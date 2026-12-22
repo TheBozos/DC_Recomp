@@ -27,7 +27,7 @@ namespace dc::game
     }
 
     // void CFireOmni::FireCreate(): the fire's textures and their blend made.
-    DC_ROUTINE(0x1617c0, "FireCreate__9CFireOmniFv", calls, v0)
+    DC_ROUTINE(0x1617c0, "FireCreate__9CFireOmniFv", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
@@ -259,8 +259,8 @@ namespace dc::game
         *Pointer<uint64_t>(frame + 0xe8) = texture2->tex0;
         Pointer<IntRect>(frame + 0xb0)->x = 0;
         Member(IntRect, y, frame + 0xb4) = 0;
-        Member(IntRect, w, frame + 0xb8) = 64;
-        Member(IntRect, h, frame + 0xbc) = 64;
+        Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x40)).bits;
+        Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x40)).bits;
         Pointer<IntRect>(frame + 0xa0)->x = 0;
         Member(IntRect, y, frame + 0xa4) = 0;
         Member(IntRect, w, frame + 0xa8) = n3;
@@ -271,8 +271,8 @@ namespace dc::game
         Member(IntRect, h, frame + 0x9c) = i;
         int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29a0e8, -1);
         blendTextuerTest(0, *Pointer<uint16_t>(frame + 0xe8) & 16383, (*Pointer<uint64_t>(frame + 0xe8) << 44) >> 58, (uint64_t(*Pointer<uint16_t>(frame + 0xea)) << 54) >> 58, frame + 0x90, texture22, frame + 0xa0, frame + 0xb0, Float(int(Member(IntVector, z, frame + 0x78)) >> 4), asFloat(self->rasterPhase));
-        Pointer<IntRect>(frame + 0xd0)->x = 1;
-        Member(IntRect, y, frame + 0xd4) = 1;
+        Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x1)).bits;
+        Member(IntRect, y, frame + 0xd4) = Float(Float::raw(0x1)).bits;
         Member(IntRect, w, frame + 0xd8) = n3 - 2;
         Member(IntRect, h, frame + 0xdc) = i - 2;
         Pointer<IntRect>(frame + 0xc0)->x = n;
@@ -313,24 +313,24 @@ namespace dc::game
             {
                 Pointer<IntRect>(frame + 0x120)->x = 0;
                 Member(IntRect, y, frame + 0x124) = 0;
-                Member(IntRect, w, frame + 0x128) = 64;
-                Member(IntRect, h, frame + 0x12c) = 64;
+                Member(IntRect, w, frame + 0x128) = Float(Float::raw(0x40)).bits;
+                Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x40)).bits;
                 set3DSpriteFog(0, self->texture0, frame + 0x120, frame + 0xe0, frame + 0xf0, frame + 0x16c);
-                Pointer<IntRect>(frame + 0x130)->x = 2;
-                Member(IntRect, y, frame + 0x134) = 2;
-                Member(IntRect, w, frame + 0x138) = 124;
-                Member(IntRect, h, frame + 0x13c) = 124;
+                Pointer<IntRect>(frame + 0x130)->x = Float(Float::raw(0x2)).bits;
+                Member(IntRect, y, frame + 0x134) = Float(Float::raw(0x2)).bits;
+                Member(IntRect, w, frame + 0x138) = Float(Float::raw(0x7c)).bits;
+                Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x7c)).bits;
                 set3DSpriteFog(0, self->texture1, frame + 0x130, frame + 0xe0, frame + 0xf0, frame + 0x16c);
             }
         }
         if (a6 & 2)
         {
             self->drawCount++;
-            at_1046e8(int16_t(self->seed));
+            srand(int16_t(self->seed));
             if (int(self->drawCount) >= 5)
             {
-                int at_1046f82 = at_1046f8();
-                Float f = 1.0f + asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(at_1046f82) / 2.1474836e+09f;
+                int rand2 = rand();
+                Float f = 1.0f + asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(rand2) / 2.1474836e+09f;
                 self->flickerW = f.bits;
                 self->flickerH = f.bits;
                 self->drawCount = 0;
@@ -369,15 +369,15 @@ namespace dc::game
                 }
                 Pointer<IntRect>(frame + 0x140)->x = 0;
                 Member(IntRect, y, frame + 0x144) = 0;
-                Member(IntRect, w, frame + 0x148) = 64;
-                Member(IntRect, h, frame + 0x14c) = 64;
+                Member(IntRect, w, frame + 0x148) = Float(Float::raw(0x40)).bits;
+                Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0x40)).bits;
                 set3DSpriteFog2(0, self->texture0, frame + 0x140, frame + 0xe0, frame + 0x100, frame + 0x110, frame + 0xf0, 128);
             }
         }
     }
 
     // CFireOmni::FireStep(): it calls rand, fptosi.
-    DC_FUNCTION(0x1616f0, "FireStep__9CFireOmniFv", int, CFireOmni_FireStep, (Pointer<CFireOmni> self))
+    DC_FUNCTION(0x1616f0, "FireStep__9CFireOmniFv", void, CFireOmni_FireStep, (Pointer<CFireOmni> self))
     {
         Float f = asFloat(self->flameFrame) - asFloat(*Pointer<uint32_t>(0x2a19c4));
         self->flameFrame = f.bits;
@@ -387,9 +387,7 @@ namespace dc::game
         self->scroll = f2.bits;
         if (f2 >= 128.0f)
             self->scroll = 0;
-        int fptosi2 = fptosi(Float(60000) * Float(at_1046f8()) / 2.1474836e+09f);
-        self->seed = fptosi2;
-        return fptosi2;
+        self->seed = fptosi(Float(60000) * Float(rand()) / 2.1474836e+09f);
     }
 
     // CFireOmni::SetTexture(CTexture *, CTexture *): a leaf (no calls).
@@ -401,19 +399,18 @@ namespace dc::game
     }
 
     // CFireOmni::RasterStep(): it calls rand.
-    DC_FUNCTION(0x162280, "RasterStep__9CFireOmniFv", int, CFireOmni_RasterStep, (Pointer<CFireOmni> self))
+    DC_FUNCTION(0x162280, "RasterStep__9CFireOmniFv", void, CFireOmni_RasterStep, (Pointer<CFireOmni> self))
     {
-        int at_1046f82 = at_1046f8();
-        Float f = asFloat(self->rasterPhase) + 2.0f * Float(at_1046f82) / 2.1474836e+09f;
-        self->rasterPhase = f.bits;
-        if (f < 8.0f)
-            return at_1046f82;
+        Float f = 2.0f * Float(rand()) / 2.1474836e+09f;
+        Float f2 = asFloat(self->rasterPhase) + f;
+        self->rasterPhase = f2.bits;
+        if (f2 < 8.0f)
+            return;
         self->rasterPhase = 0;
-        return at_1046f82;
     }
 
     // CWater::CWater(): it calls CVisualVu1::CVisualVu1, CFrameVu1::CFrameVu1.
-    DC_FUNCTION(0x1615c0, "__ct__6CWaterFv", int, CWater_construct, (Pointer<CWater> self))
+    DC_FUNCTION(0x1615c0, "__ct__6CWaterFv", void, CWater_construct, (Pointer<CWater> self))
     {
         CVisualVu1_construct(self.address + 112);
         self->visualVtable = 0x2a1660;
@@ -431,24 +428,22 @@ namespace dc::game
         self->damping = *Pointer<uint32_t>(0x2a18e8);
         self->heightScale = 0;
         self->slopeScale = 0;
-        return self.address;
     }
 
     // CFireOmni::CFireOmni(): it calls rand, fptosi.
-    DC_FUNCTION(0x161650, "__ct__9CFireOmniFv", int, CFireOmni_construct, (Pointer<CFireOmni> self))
+    DC_FUNCTION(0x161650, "__ct__9CFireOmniFv", void, CFireOmni_construct, (Pointer<CFireOmni> self))
     {
         self->rasterPhase = 0;
         self->scroll = 0;
         self->flameFrame = Float(15.0f).bits;
         self->flickerW = 0;
         self->flickerH = 0;
-        self->drawCount = fptosi(4.0f * Float(at_1046f8()) / 2.1474836e+09f);
+        self->drawCount = fptosi(4.0f * Float(rand()) / 2.1474836e+09f);
         self->seed = 0;
         self->word00 = 0;
         self->texture1 = 0;
         self->texture0 = 0;
         self->texSet = 0;
-        return self.address;
     }
 
     // blendTextuer(sceVif1Packet *, int, int, int, CTexture *, const CRect<i> &, const CRect<i> &, CTexture *, const

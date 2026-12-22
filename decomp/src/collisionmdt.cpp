@@ -26,7 +26,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         int i = a1;
-        int vu_maxmin32 = 0;
+        int i2 = 0;
         Float x = asFloat(a2->x);
         Float f = x + a3;
         Float y = asFloat(a2->y);
@@ -39,27 +39,27 @@ namespace dc::game
         Pointer<MdtHeader> mdtData(self->mdtData);
         int n = mdtData.address + mdtData->vertexOffset;
         int n2 = mdtData.address + mdtData->polygonOffset + 16;
-        int i2 = n2 + 8;
-        int i3 = 0;
+        int i3 = n2 + 8;
+        int i4 = 0;
         for (;;)
         {
-            if (uint32_t(i3) >= *Pointer<uint32_t>(n2 + 4))
-                return vu_maxmin32;
+            if (uint32_t(i4) >= *Pointer<uint32_t>(n2 + 4))
+                return i2;
             loopTurned();
-            *Pointer<Quad>(i) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i2) << 4));
-            *Pointer<Quad>(i + 16) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i2 + 4) << 4));
-            *Pointer<Quad>(i + 32) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i2 + 8) << 4));
-            i2 += 20;
+            *Pointer<Quad>(i) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i3) << 4));
+            *Pointer<Quad>(i + 16) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i3 + 4) << 4));
+            *Pointer<Quad>(i + 32) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i3 + 8) << 4));
+            i3 += 20;
             int n3 = i + 16;
             int n4 = i + 32;
-            vu_maxmin32 = vu_maxmin3(frame + 0x10, frame + 0x20, i, n3, n4);
+            vu_maxmin3(frame + 0x10, frame + 0x20, i, n3, n4);
             if (f4 <= asFloat(Pointer<FVector>(frame + 0x10)->x) && f5 <= asFloat(Member(FVector, y, frame + 0x14)) && f6 <= asFloat(Member(FVector, z, frame + 0x18)) && f >= asFloat(Pointer<FVector>(frame + 0x20)->x) && f2 >= asFloat(Member(FVector, y, frame + 0x24)) && f3 >= asFloat(Member(FVector, z, frame + 0x28)))
             {
-                int vu_normal2 = vu_normal(i + 48, i, n3, n4);
+                vu_normal(i + 48, i, n3, n4);
                 i += 80;
-                vu_maxmin32 = vu_normal2 + 1;
+                i2++;
             }
-            i3++;
+            i4++;
         }
     }
 
@@ -214,25 +214,25 @@ namespace dc::game
     // int CCollisionMDT::PickUpNearPoly(CCPoly *): all the model's polygons gathered.
     DC_FUNCTION(0x1258b0, "PickUpNearPoly__13CCollisionMDTFP6CCPoly", int, CCollisionMDT_PickUpNearPoly, (Pointer<CCollisionMDT> self, int a1))
     {
-        int n = 0;
+        int i = 0;
         Pointer<MdtHeader> mdtData(self->mdtData);
-        int n2 = mdtData.address + mdtData->vertexOffset;
-        int n3 = mdtData.address + mdtData->polygonOffset + 16;
-        int i = n3 + 8;
-        int i2 = 0;
+        int n = mdtData.address + mdtData->vertexOffset;
+        int n2 = mdtData.address + mdtData->polygonOffset + 16;
+        int i2 = n2 + 8;
+        int i3 = 0;
         for (;;)
         {
-            if (uint32_t(i2) >= *Pointer<uint32_t>(n3 + 4))
-                return n;
+            if (uint32_t(i3) >= *Pointer<uint32_t>(n2 + 4))
+                return i;
             loopTurned();
-            *Pointer<Quad>(a1) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i) << 4));
-            *Pointer<Quad>(a1 + 16) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i + 4) << 4));
-            *Pointer<Quad>(a1 + 32) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i + 8) << 4));
-            i += 20;
-            int vu_normal2 = vu_normal(a1 + 48, a1, a1 + 16, a1 + 32);
+            *Pointer<Quad>(a1) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i2) << 4));
+            *Pointer<Quad>(a1 + 16) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i2 + 4) << 4));
+            *Pointer<Quad>(a1 + 32) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i2 + 8) << 4));
+            i2 += 20;
+            vu_normal(a1 + 48, a1, a1 + 16, a1 + 32);
             a1 += 80;
-            n = vu_normal2 + 1;
-            i2++;
+            i++;
+            i3++;
         }
     }
 

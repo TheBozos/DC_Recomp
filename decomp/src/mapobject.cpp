@@ -60,9 +60,9 @@ namespace dc::game
     }
 
     // void CMapParts::Initialize(): a map part reset.
-    DC_FUNCTION(0x19a8c0, "Initialize__9CMapPartsFv", int, CMapParts_Initialize, (Pointer<CMapParts> self))
+    DC_FUNCTION(0x19a8c0, "Initialize__9CMapPartsFv", void, CMapParts_Initialize, (Pointer<CMapParts> self))
     {
-        int initialize = CMapObject_Initialize(self);
+        CMapObject_Initialize(self);
         self->partsInfo = 0;
         self->lastLodFrame = 0;
         self->word100 = 0;
@@ -83,7 +83,7 @@ namespace dc::game
             {
                 self->word10C = 0;
                 self->word110 = 0;
-                return initialize;
+                return;
             }
             loopTurned();
             Pointer<CMapParts> mapParts((i << 2) + self.address);
@@ -319,24 +319,24 @@ namespace dc::game
             int subFrames = self->subFrames[i];
             if (subFrames)
             {
-                int frame = CFrame_SearchFrame(subFrames, a1);
-                if (frame)
-                    return frame;
+                int frame2 = CFrame_SearchFrame(subFrames, a1);
+                if (frame2)
+                    return frame2;
             }
         }
         int mainFrame = self->mainFrame;
         if (mainFrame)
         {
-            int frame2 = CFrame_SearchFrame(mainFrame, a1);
-            if (frame2)
-                return frame2;
+            int frame3 = CFrame_SearchFrame(mainFrame, a1);
+            if (frame3)
+                return frame3;
         }
         int extraFrame = self->extraFrame;
         if (extraFrame)
         {
-            int frame3 = CFrame_SearchFrame(extraFrame, a1);
-            if (frame3)
-                return frame3;
+            int frame4 = CFrame_SearchFrame(extraFrame, a1);
+            if (frame4)
+                return frame4;
         }
         return 0;
     }
@@ -460,10 +460,10 @@ namespace dc::game
     }
 
     // CMapParts::SetRotY(int): a leaf (no calls).
-    DC_FUNCTION(0x19a850, "SetRotY__9CMapPartsFi", int, CMapParts_SetRotY, (Pointer<CMapParts> self, int a1))
+    DC_FUNCTION(0x19a850, "SetRotY__9CMapPartsFi", void, CMapParts_SetRotY, (Pointer<CMapParts> self, int a1))
     {
         self->turns = a1;
-        return callAt<int>(Pointer<CObjectFrameVtbl>(self->vtable)->setRotationXyz, int(self.address), a1, Float(0.0f), Float(0.5f * (asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(a1))), Float(0.0f));
+        callAt<void>(Pointer<CObjectFrameVtbl>(self->vtable)->setRotationXyz, int(self.address), a1, Float(0.0f), Float(0.5f * (asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(a1))), Float(0.0f));
     }
 
     // CMapParts::GetRotY(): a leaf (no calls).
@@ -479,10 +479,10 @@ namespace dc::game
         int subFrame = self->subFrame;
         if (!subFrame)
             return;
-        Pointer<CFrame> frame(CFrame_SearchFrame(subFrame, a1));
-        if (!frame)
+        Pointer<CFrame> frame2(CFrame_SearchFrame(subFrame, a1));
+        if (!frame2)
             return;
-        frame->attr.drawFlags = a2;
+        frame2->attr.drawFlags = a2;
     }
 
     // CMapParts::GetWidth(): a leaf (no calls).
@@ -781,152 +781,44 @@ namespace dc::game
     // CDungeonMap::SetNPC(int, unsigned int *, int, float *, float *, int, int, CDataAlloc2<1> *): it calls
     // CFrameAttr::CFrameAttr, CTexAnimeData::Initialize, CCharacter::InitializeTexAnime, printf, CFrame::SetAttr,
     // SetFrameAttr, sceVu0CopyVector.
-    DC_ROUTINE(0x1c1c00, "SetNPC__11CDungeonMapFiPUiiPfPfiiP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x1c1c00, "SetNPC__11CDungeonMapFiPUiiPfPfiiP14CDataAlloc2<1>", void, CDungeonMap_SetNPC, (int self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1c1c94: goto L1c1c94;
-        case 0x1c1ce8: goto L1c1ce8;
-        case 0x1c1ca8: goto L1c1ca8;
-        case 0x1c1d34: goto L1c1d34;
-        case 0x1c1d64: goto L1c1d64;
-        case 0x1c1d8c: goto L1c1d8c;
-        case 0x1c1da4: goto L1c1da4;
-        case 0x1c1db4: goto L1c1db4;
-        case 0x1c1dc8: goto L1c1dc8;
-        case 0x1c1ddc: goto L1c1ddc;
-        default: break;
-        }
-        call.open(0x130, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[23] = r[6];
-        r[30] = r[7];
-        DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xc0) = r[8].uw[0];
-        DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xb0) = r[9].uw[0];
-        DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xac) = r[10].uw[0];
-        r[20] = r[11];
-        r[3].ud[0] = 0x1330;
-        r[16].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[3].uw[0]);
-        r[19].ud[0] = sx(((r[16].uw[0] + r[4].uw[0]) + 0x4fcc) + 0x7ff8);
-        r[3].ud[0] = sx(DC_MEMBER(DngNpc, setUp, call.ram, r[19].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[21].ud[0]) < 4 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (sd(r[21].ud[0]) >= 0)
-                    goto L1c1c88;
-            }
-            goto L1c1e38;
-        L1c1c88:
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x127d40, 0x1c1c94)) // C::__ct
-                return;
-        L1c1c94:
-            r[2].ud[0] = 1;
-            DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0xdc) = static_cast<uint8_t>(r[2].uw[0]);
-            r[17] = {};
-            goto L1c1cec;
-            for (;;)
-            {
-            L1c1ca8:
-                r[2].ud[0] = 0x1f00000;
-                r[3].ud[0] = sx(0x1f02440u + (((((r[21].uw[0] << 2) + r[21].uw[0]) << 1) + r[21].uw[0]) << 8));
-                r[2].ud[0] = sx(((((r[17].uw[0] << 2) + r[17].uw[0]) << 1) + r[17].uw[0]) << 3);
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1670d0, 0x1c1ce8)) // CTexAnimeData::Initialize
-                    return;
-            L1c1ce8:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L1c1cec:
-                r[2].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c1ca8))
-                    return;
-            }
-            r[18].ud[0] = sx(r[22].uw[0] + r[16].uw[0]);
-            r[17].ud[0] = sx((r[18].uw[0] + 0x3df8) + 0x7ff8);
-            r[3].ud[0] = sx(((((r[21].uw[0] << 2) + r[21].uw[0]) << 1) + r[21].uw[0]) << 8);
-            r[2].ud[0] = 0x1f00000;
-            r[2].ud[0] = 0x1f02440;
-            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4] = r[17];
-            r[6].ud[0] = 0x20;
-            if (call.callGuest(8, 0x137ff0, 0x1c1d34)) // CCharacter::InitializeTexAnime
-                return;
-        L1c1d34:
-            r[8].ud[0] = sx(r[21].uw[0] + 0x40);
-            r[4] = r[17];
-            r[5] = r[23];
-            r[2].ud[0] = 0x2a0000;
-            r[6].ud[0] = 0x29bdf8;
-            r[7].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0x130));
-            r[9] = r[7];
-            r[10] = {};
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData2, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0xbc));
-            if (call.callGuest(8, r[25].uw[0], 0x1c1d64))
-                return;
-        L1c1d64:
-            r[2] = r[18];
-            r[17].ud[0] = sx((r[2].uw[0] + 0x3eb4) + 0x7ff8);
-            r[2].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[17].uw[0]));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29be10;
-                if (call.callGuest(8, 0x104698, 0x1c1d8c)) // printf
-                    return;
-            }
-        L1c1d8c:
-            r[4].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[17].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0xd0);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 0x40;
-            if (call.callGuest(8, 0x128b50, 0x1c1da4)) // CFrame::SetAttr
-                return;
-        L1c1da4:
-            r[4].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[17].uw[0]));
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x125ef0, 0x1c1db4)) // SetFrameAttr
-                return;
-        L1c1db4:
-            r[4].ud[0] = sx((r[18].uw[0] + 0x4fa8) + 0x7ff8);
-            r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xc0));
-            if (call.callGuest(8, 0x121830, 0x1c1dc8)) // sceVu0CopyVector
-                return;
-        L1c1dc8:
-            r[4].ud[0] = sx((r[18].uw[0] + 0x4fb8) + 0x7ff8);
-            r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xb0));
-            if (call.callGuest(8, 0x121830, 0x1c1ddc)) // sceVu0CopyVector
-                return;
-        L1c1ddc:
-            r[4].ud[0] = sx(r[16].uw[0] + r[22].uw[0]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(DngNpc, word11D0, call.ram, r[1].uw[0] - 0x3040) = r[30].uw[0];
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(DngNpc, on, call.ram, r[1].uw[0] - 0x3038) = DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xac);
-            DC_MEMBER(DngNpc, setUp, call.ram, r[19].uw[0]) = 1;
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(DngNpc, word11DC, call.ram, r[1].uw[0] - 0x3034) = r[20].uw[0];
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(DngNpc, chara.motionNo, call.ram, r[1].uw[0] - 0x35a8) = r[20].uw[0];
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(DngNpc, chara.motionFlags, call.ram, r[1].uw[0] - 0x35ac) = 0;
-            r[3].ud[0] = 0xffffffffbf800000ull;
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(DngNpc, chara.motionOverride, call.ram, r[1].uw[0] - 0x35b0) = r[3].uw[0];
-        }
-    L1c1e38:
-        call.close(0x130, saves);
+        Frame<0x130> frame;
+        uint32_t n = a4;
+        uint32_t n2 = a5;
+        uint32_t n3 = a6;
+        int n4 = a1 * 4912;
+        int n5 = n4 + self + 53188;
+        if (Member(DngNpc, setUp, uint32_t(n5)))
+            return;
+        if (a1 >= 4)
+            return;
+        if (a1 < 0)
+            return;
+        CFrameAttr_construct(frame + 0xd0);
+        Member(FrameAttributes, renderByte, frame + 0xdc) = 1;
+        for (int i = 0; turn(i < 32); i++)
+            CTexAnimeData_Initialize(i * 88 + (a1 * 2816 + 0x1f02440));
+        int n6 = self + n4;
+        Pointer<CCharacter> character(n6 + 48624);
+        CCharacter_InitializeTexAnime(character, a1 * 2816 + 0x1f02440, 32);
+        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->loadPackData2, int(character.address), a2, int(0x29bdf8), a8, int(a1 + 64), a8, 0, a7);
+        int n7 = n6 + 48812;
+        if (!Member(DngNpc, chara.rootFrame, uint32_t(n7)))
+            printf(int(0x29be10));
+        CFrame_SetAttr(Member(DngNpc, chara.rootFrame, uint32_t(n7)), frame + 0xd0, 1, 64);
+        SetFrameAttr(Member(DngNpc, chara.rootFrame, uint32_t(n7)), 1);
+        sceVu0CopyVector(n6 + 53152, n);
+        sceVu0CopyVector(n6 + 53168, n2);
+        int n8 = n4 + self;
+        Member(DngNpc, word11D0, uint32_t(n8 + 53184)) = a3;
+        Member(DngNpc, on, uint32_t(n8 + 53192)) = n3;
+        Member(DngNpc, setUp, uint32_t(n5)) = 1;
+        Member(DngNpc, word11DC, uint32_t(n8 + 53196)) = a7;
+        Member(DngNpc, chara.motionNo, uint32_t(n8 + 51800)) = a7;
+        Member(DngNpc, chara.motionFlags, uint32_t(n8 + 51796)) = 0;
+        Member(DngNpc, chara.motionOverride, uint32_t(n8 + 51792)) = Float(-1.0f).bits;
     }
-    DC_RESUMES(0x1c1c00, 0x1c1c94, 0x1c1ce8, 0x1c1ca8, 0x1c1d34, 0x1c1d64, 0x1c1d8c, 0x1c1da4, 0x1c1db4, 0x1c1dc8,
-               0x1c1ddc);
 
     // CObjectFrame::SetMoment(CVector3<f>): a leaf (no calls).
     DC_FUNCTION(0x1579e0, "SetMoment__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetMoment, (Pointer<CObjectFrame> self, int a1))
@@ -963,7 +855,7 @@ namespace dc::game
 
     // LoadMapObject(CMapParts *, unsigned int **, CDataAlloc2<1> *): it calls LoadMDSFileLOD, CFrameAttr::CFrameAttr,
     // CFrame::SetAttr, SetFrameAttr, CObjectFrame::SetFrame, LoadMDSFile, LoadCollisionFile.
-    DC_FUNCTION(0x19b790, "LoadMapObject__FP9CMapPartsPPUiP14CDataAlloc2<1>", int, LoadMapObject2, (Pointer<CMapParts> a0, int a1, int a2))
+    DC_FUNCTION(0x19b790, "LoadMapObject__FP9CMapPartsPPUiP14CDataAlloc2<1>", void, LoadMapObject2, (Pointer<CMapParts> a0, int a1, int a2))
     {
         Frame<0xe0> frame;
         LoadMDSFileLOD(frame + 0x70, a1, a2, 1);
@@ -984,47 +876,30 @@ namespace dc::game
             }
             i++;
         }
-        Member(FrameAttributes, attrFloat, frame + 0x84) = 0x42c80000;
+        Member(FrameAttributes, attrFloat, frame + 0x84) = Float(100.0f).bits;
         Member(FrameAttributes, scissor, uint32_t(n)) = 1;
         CFrame_SetAttr(Member(LoadMapObjectFrame, lodFrames[0], frame + 0x70), frame + 0x80, 1, 0);
-        Pointer<LoadMapObjectFrame> setFrameAttr(SetFrameAttr(Member(LoadMapObjectFrame, lodFrames[0], frame + 0x70), 1));
+        SetFrameAttr(Member(LoadMapObjectFrame, lodFrames[0], frame + 0x70), 1);
         for (int i2 = 0; turn(i2 < 4); i2++)
-        {
-            setFrameAttr = Pointer<LoadMapObjectFrame>((i2 << 2) + (frame + 0));
-            CObjectFrame_SetFrame(a0, setFrameAttr->lodFrames[0], i2);
-        }
+            CObjectFrame_SetFrame(a0, Pointer<LoadMapObjectFrame>(frame + 0)->lodFrames[i2], i2);
         int n4 = *Pointer<uint32_t>(a1 + 16);
         if (n4)
-        {
-            setFrameAttr = Pointer<LoadMapObjectFrame>(LoadMDSFile2(n4, a2, 14, 0, 0));
-            a0->extraModelA = setFrameAttr.address;
-        }
+            a0->extraModelA = LoadMDSFile2(n4, a2, 14, 0, 0);
         int n5 = *Pointer<uint32_t>(a1 + 20);
         if (n5)
-        {
-            setFrameAttr = Pointer<LoadMapObjectFrame>(LoadCollisionFile2(n5, a2));
-            a0->collisionFrame = setFrameAttr.address;
-        }
+            a0->collisionFrame = LoadCollisionFile2(n5, a2);
         else
             a0->collisionFrame = 0;
         int n6 = *Pointer<uint32_t>(a1 + 24);
         if (n6)
-        {
-            setFrameAttr = Pointer<LoadMapObjectFrame>(LoadMDSFile2(n6, a2, 0, 0, 0));
-            a0->extraModelB = setFrameAttr.address;
-        }
+            a0->extraModelB = LoadMDSFile2(n6, a2, 0, 0, 0);
         int n7 = *Pointer<uint32_t>(a1 + 28);
         if (n7)
-        {
-            setFrameAttr = Pointer<LoadMapObjectFrame>(LoadMDSFile2(n7, a2, 0, 0, 0));
-            a0->subFrame = setFrameAttr.address;
-        }
+            a0->subFrame = LoadMDSFile2(n7, a2, 0, 0, 0);
         int n8 = *Pointer<uint32_t>(a1 + 32);
         if (!n8)
-            return setFrameAttr.address;
-        int loadCollisionFile2 = LoadCollisionFile2(n8, a2);
-        a0->collisionFrame2 = loadCollisionFile2;
-        return loadCollisionFile2;
+            return;
+        a0->collisionFrame2 = LoadCollisionFile2(n8, a2);
     }
 
     // CFrameAttr::CFrameAttr(): it calls CFrameAttr::Initialize.

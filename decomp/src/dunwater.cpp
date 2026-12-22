@@ -386,7 +386,7 @@ namespace dc::game
             {
                 if (i >= 0 && i < 20 && i2 >= 0 && i2 < 20)
                 {
-                    n2 = (i2 + (((i << 2) + i) << 2)) << 4;
+                    n2 = (i2 + i * 20) << 4;
                     n3 = n2 + self.address;
                     dngCell = Pointer<DngCell>(n3 + 40016);
                     if (dngCell->part != 0xffffffff && asFloat(Member(DngCell, word08, uint32_t(n3 + 40024))) <= 160.0f * (3.0f + asFloat(self->viewLevel)))
@@ -395,7 +395,7 @@ namespace dc::game
                         for (;;)
                         {
                             part = dngCell->part;
-                            n4 = self.address + (((((part << 3) - part) << 2) + part) << 4);
+                            n4 = self.address + part * 464;
                             n5 = n4 + 1168;
                             if (i3 >= int16_t(Member(CDungeonParts, pointCount, uint32_t(n4 + 1186))))
                                 break;
@@ -409,8 +409,8 @@ namespace dc::game
                             n8 = int8_t(*Pointer<uint8_t>(i3 + n5 + 128));
                             word04 = Member(DngCell, word04, uint32_t(n2 + self.address + 40020));
                             n9 = 4 - word04;
-                            n10 = (n9 << 4) - n9;
-                            f2 = asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(((n10 << 2) - n10) << 1) / 180.0f;
+                            n10 = n9 * 15;
+                            f2 = asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(n10 * 6) / 180.0f;
                             if (word04)
                             {
                                 sinf2 = sinf(f2);
@@ -497,7 +497,7 @@ namespace dc::game
             {
                 if (i >= 0 && i < 20 && i2 >= 0 && i2 < 20)
                 {
-                    n = (i2 + (((i << 2) + i) << 2)) << 4;
+                    n = (i2 + i * 20) << 4;
                     n2 = n + self.address;
                     dngCell = Pointer<DngCell>(n2 + 40016);
                     if (dngCell->part != 0xffffffff && asFloat(Member(DngCell, word08, uint32_t(n2 + 40024))) <= 240.0f && Member(DngCell, word0C, uint32_t(n2 + 40028)) == 1)
@@ -506,7 +506,7 @@ namespace dc::game
                         for (;;)
                         {
                             part = dngCell->part;
-                            n3 = self.address + (((((part << 3) - part) << 2) + part) << 4);
+                            n3 = self.address + part * 464;
                             n4 = n3 + 1168;
                             if (i3 >= int16_t(Member(CDungeonParts, pointCount, uint32_t(n3 + 1186))))
                                 break;
@@ -517,8 +517,8 @@ namespace dc::game
                             f3 = asFloat(*Pointer<uint32_t>(n5 + 40));
                             word04 = Member(DngCell, word04, uint32_t(n + self.address + 40020));
                             n6 = 4 - word04;
-                            n7 = (n6 << 4) - n6;
-                            f4 = asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(((n7 << 2) - n7) << 1) / 180.0f;
+                            n7 = n6 * 15;
+                            f4 = asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(n7 * 6) / 180.0f;
                             if (word04)
                             {
                                 f5 = -f3 * sinf(f4);
@@ -667,7 +667,7 @@ namespace dc::game
                 if (DistVector2(n3, frame + 0x90) <= 400.0f)
                 {
                     CFrame_SetPosition(atlaBallCollision, n3);
-                    i += CFrame_PickUpNearPoly(atlaBallCollision, a1 + (((i << 2) + i) << 4), frame + 0x70);
+                    i += CFrame_PickUpNearPoly(atlaBallCollision, a1 + i * 80, frame + 0x70);
                 }
             }
             i2++;
@@ -691,8 +691,8 @@ namespace dc::game
                     n3 = i + a1;
                     if (n3 >= 0 && n3 < 20)
                     {
-                        n4 = i2 + (a0 + (((n3 << 2) + n3) << 2));
-                        if (Pointer<BuildMapCell>((((((n4 << 3) + n4) << 1) + n4) << 2) + 0x1d56da0)->kind != 0xffffffff)
+                        n4 = i2 + (a0 + n3 * 20);
+                        if (Pointer<BuildMapCell>(n4 * 76 + 0x1d56da0)->kind != 0xffffffff)
                             n = 0;
                     }
                 }
@@ -713,8 +713,8 @@ namespace dc::game
             for (int i4 = 0; turn(i4 < a2); i4++)
             {
                 n5 = a1 + i3;
-                n6 = i4 + (a0 + (((n5 << 2) + n5) << 2));
-                n7 = ((((n6 << 3) + n6) << 1) + n6) << 2;
+                n6 = i4 + (a0 + n5 * 20);
+                n7 = n6 * 76;
                 Pointer<BuildMapCell>(n7 + 0x1d56da0)->kind = 17;
                 Element(BuildMapCell, rooms, uint32_t((a4 << 2) + (n7 + 0x1d56da8))) = 1;
                 n8 = n7 + 0x1d56de8;
@@ -797,19 +797,19 @@ namespace dc::game
             loopTurned();
             for (int i2 = 0; turn(i2 < 20); i2++)
             {
-                n = i2 + (((i << 2) + i) << 2);
-                n2 = ((((n << 3) + n) << 1) + n) << 2;
+                n = i2 + i * 20;
+                n2 = n * 76;
                 n3 = n2 + 0x1d56de8;
                 if ((Member(BuildMapCell, flags, uint32_t(n3)) & 2) == 2)
                 {
                     n4 = 15;
                     n5 = i - 1;
-                    n6 = i2 + (((n5 << 2) + n5) << 2);
-                    n7 = ((((n6 << 3) + n6) << 1) + n6) << 2;
+                    n6 = i2 + n5 * 20;
+                    n7 = n6 * 76;
                     flags = Member(BuildMapCell, flags, uint32_t(n7 + 0x1d56de8));
                     n8 = i + 1;
-                    n9 = i2 + (((n8 << 2) + n8) << 2);
-                    n10 = ((((n9 << 3) + n9) << 1) + n9) << 2;
+                    n9 = i2 + n8 * 20;
+                    n10 = n9 * 76;
                     flags2 = Member(BuildMapCell, flags, uint32_t(n10 + 0x1d56de8));
                     flags3 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34));
                     flags4 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56d9c));
@@ -850,7 +850,7 @@ namespace dc::game
                     }
                     for (i4 = 0; turn(i4 < 15); i4++)
                     {
-                        n16 = ((i4 << 1) + i4) << 2;
+                        n16 = i4 * 12;
                         if (n4 == Pointer<PartsFilterRule>(n16 + 0x279ee0)->from)
                         {
                             Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n16 + 0x279ee4));
@@ -864,16 +864,16 @@ namespace dc::game
                     if (i)
                     {
                         n18 = i - 1;
-                        n19 = i2 + (((n18 << 2) + n18) << 2);
-                        n20 = Member(BuildMapCell, flags, uint32_t((((((n19 << 3) + n19) << 1) + n19) << 2) + 0x1d56de8)) & 1;
+                        n19 = i2 + n18 * 20;
+                        n20 = Member(BuildMapCell, flags, uint32_t(n19 * 76 + 0x1d56de8)) & 1;
                     }
                     else
                         n20 = 0;
                     if (i != 19)
                     {
                         n21 = i + 1;
-                        n22 = i2 + (((n21 << 2) + n21) << 2);
-                        n23 = Member(BuildMapCell, flags, uint32_t((((((n22 << 3) + n22) << 1) + n22) << 2) + 0x1d56de8)) & 1;
+                        n22 = i2 + n21 * 20;
+                        n23 = Member(BuildMapCell, flags, uint32_t(n22 * 76 + 0x1d56de8)) & 1;
                     }
                     else
                         n23 = 0;
@@ -895,7 +895,7 @@ namespace dc::game
                         n17 = n17 & -5;
                     for (i5 = 0; turn(i5 < 8); i5++)
                     {
-                        n26 = ((i5 << 1) + i5) << 2;
+                        n26 = i5 * 12;
                         if (n17 == Pointer<PartsFilterRule>(n26 + 0x279fa0)->from)
                         {
                             Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n26 + 0x279fa4));
@@ -907,12 +907,12 @@ namespace dc::game
                 {
                     n27 = 0;
                     n28 = i - 1;
-                    n29 = i2 + (((n28 << 2) + n28) << 2);
-                    if ((Member(BuildMapCell, flags, uint32_t((((((n29 << 3) + n29) << 1) + n29) << 2) + 0x1d56de8)) & 1) == 1)
+                    n29 = i2 + n28 * 20;
+                    if ((Member(BuildMapCell, flags, uint32_t(n29 * 76 + 0x1d56de8)) & 1) == 1)
                         n27 = 1;
                     n30 = i + 1;
-                    n31 = i2 + (((n30 << 2) + n30) << 2);
-                    if ((Member(BuildMapCell, flags, uint32_t((((((n31 << 3) + n31) << 1) + n31) << 2) + 0x1d56de8)) & 1) == 1)
+                    n31 = i2 + n30 * 20;
+                    if ((Member(BuildMapCell, flags, uint32_t(n31 * 76 + 0x1d56de8)) & 1) == 1)
                         n27 = n27 | 8;
                     if ((Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34)) & 1) == 1)
                         n27 = n27 | 2;
@@ -920,7 +920,7 @@ namespace dc::game
                         n27 = n27 | 4;
                     for (i6 = 0; turn(i6 < 4); i6++)
                     {
-                        n32 = ((i6 << 1) + i6) << 2;
+                        n32 = i6 * 12;
                         if (n27 == Pointer<PartsFilterRule>(n32 + 0x279eb0)->from)
                             Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n32 + 0x279eb4));
                     }
@@ -932,7 +932,7 @@ namespace dc::game
                 }
                 if ((Member(BuildMapCell, flags, uint32_t(n3)) & 64) == 64)
                 {
-                    if (100.0f * Float(at_1046f8()) / 2.1474836e+09f <= 50.0f)
+                    if (100.0f * Float(rand()) / 2.1474836e+09f <= 50.0f)
                         Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 45;
                     else
                         Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 46;
@@ -948,14 +948,14 @@ namespace dc::game
                     if (i)
                     {
                         n34 = i - 1;
-                        n35 = i2 + (((n34 << 2) + n34) << 2);
-                        flags8 = Member(BuildMapCell, flags, uint32_t((((((n35 << 3) + n35) << 1) + n35) << 2) + 0x1d56de8));
+                        n35 = i2 + n34 * 20;
+                        flags8 = Member(BuildMapCell, flags, uint32_t(n35 * 76 + 0x1d56de8));
                     }
                     if (i != 19)
                     {
                         n36 = i + 1;
-                        n37 = i2 + (((n36 << 2) + n36) << 2);
-                        flags7 = Member(BuildMapCell, flags, uint32_t((((((n37 << 3) + n37) << 1) + n37) << 2) + 0x1d56de8));
+                        n37 = i2 + n36 * 20;
+                        flags7 = Member(BuildMapCell, flags, uint32_t(n37 * 76 + 0x1d56de8));
                     }
                     if (i2 != 19)
                         flags6 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34));
@@ -979,7 +979,7 @@ namespace dc::game
                         n33 = n33 | 64;
                     for (i7 = 0; turn(i7 < 6); i7++)
                     {
-                        n38 = ((i7 << 1) + i7) << 2;
+                        n38 = i7 * 12;
                         if (n33 == Pointer<PartsFilterRule>(n38 + 0x27a000)->from)
                             Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n38 + 0x27a004));
                     }
@@ -994,14 +994,14 @@ namespace dc::game
                     if (i)
                     {
                         n40 = i - 1;
-                        n41 = i2 + (((n40 << 2) + n40) << 2);
-                        flags12 = Member(BuildMapCell, flags, uint32_t((((((n41 << 3) + n41) << 1) + n41) << 2) + 0x1d56de8));
+                        n41 = i2 + n40 * 20;
+                        flags12 = Member(BuildMapCell, flags, uint32_t(n41 * 76 + 0x1d56de8));
                     }
                     if (i != 19)
                     {
                         n42 = i + 1;
-                        n43 = i2 + (((n42 << 2) + n42) << 2);
-                        flags11 = Member(BuildMapCell, flags, uint32_t((((((n43 << 3) + n43) << 1) + n43) << 2) + 0x1d56de8));
+                        n43 = i2 + n42 * 20;
+                        flags11 = Member(BuildMapCell, flags, uint32_t(n43 * 76 + 0x1d56de8));
                     }
                     if (i2 != 19)
                         flags10 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34));
@@ -1017,7 +1017,7 @@ namespace dc::game
                         n39 = n39 | 4;
                     for (i8 = 0; turn(i8 < 2); i8++)
                     {
-                        n44 = ((i8 << 1) + i8) << 2;
+                        n44 = i8 * 12;
                         if (n39 == Pointer<PartsFilterRule>(n44 + 0x27a050)->from)
                             Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n44 + 0x27a054));
                     }

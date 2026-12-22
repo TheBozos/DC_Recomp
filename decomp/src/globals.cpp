@@ -52,7 +52,7 @@ namespace dc::game
     DC_FUNCTION(0x1697c0, "check_key_mode__Fi", int, check_key_mode, (int buttons))
     {
         uint64_t n = uint64_t(buttons);
-        return n == 65535 ? 1 : uint64_t(int(world().keyMode)) & n;
+        return n == 65535 ? 1 : (uint64_t(int(world().keyMode)) & n) != 0;
     }
 
     // void CSaveData::AddPlayTime(int frames): + 0x1D4, the play time in frames.
@@ -124,7 +124,7 @@ namespace dc::game
     DC_FUNCTION(0x140b90, "init_all__Fv", void, init_all, ())
     {
         World &w = world();
-        at_116c48(0);
+        at_116c48();
         at_10b010(0);
         at_10b950(2);
         do
@@ -133,7 +133,7 @@ namespace dc::game
         do
         {
         } while (turn(!at_119510()));
-        at_116c48(0);
+        at_116c48();
         at_10b010(0);
         at_10b950(2);
         at_117de0();
@@ -167,7 +167,7 @@ namespace dc::game
             n = 1;
         if (n2 == 13)
             return 0;
-        return (n ^ 1) & 255;
+        return (n != 0 ^ 1) & 255;
     }
 
     // keyCtrl(float, float, MOTION_INFO *): a leaf (no calls).
@@ -254,14 +254,14 @@ namespace dc::game
         int n2 = *Pointer<uint32_t>(n);
         if (!*Pointer<uint8_t>(n2))
             return;
-        if (!at_105420(n2, 0x251a80))
+        if (!strcmp(n2, 0x251a80))
             return;
-        at_105568(0x251a80);
+        strcpy(0x251a80, *Pointer<uint32_t>(n));
         int address = overlayLoadAddress().address;
         int i = 0x251b00;
         int i2 = frame + 0x30;
         int i3 = 4;
-        while (turn(true))
+        do
         {
             Quad quad = *Pointer<Quad>(i);
             Quad quad2 = *Pointer<Quad>(i + 16);
@@ -277,11 +277,11 @@ namespace dc::game
                 mwLoadOverlay(frame + 0x30, address);
                 return;
             }
-        }
+        } while (turn(true));
     }
 
     // LoadSndTxt(): it calls CSound::LoadSeInf, CSound::LoadSqInf, SndInitSeTable.
-    DC_ROUTINE(0x140e90, "LoadSndTxt__Fv", calls, v0)
+    DC_ROUTINE(0x140e90, "LoadSndTxt__Fv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {};
@@ -362,101 +362,23 @@ namespace dc::game
     // MoveImageTest(sceVif1Packet *, int, int, int, const CRect<i> &, int, int, int, int, int, int): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_ROUTINE(0x140660, "MoveImageTest__FP13sceVif1PacketiiiRC8CRect<i>iiiiii", calls, v0)
+    DC_FUNCTION(0x140660, "MoveImageTest__FP13sceVif1PacketiiiRC8CRect<i>iiiiii", int, MoveImageTest, (int a0, int a1, int a2, int a3, Pointer<IntRect> a4, int a5, int a6, int a7, int a8, int a9, int a10))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1406b4: goto L1406b4;
-        case 0x1406c4: goto L1406c4;
-        case 0x1406dc: goto L1406dc;
-        case 0x140744: goto L140744;
-        case 0x140788: goto L140788;
-        case 0x1407a8: goto L1407a8;
-        case 0x1407bc: goto L1407bc;
-        case 0x1407c8: goto L1407c8;
-        case 0x1407d4: goto L1407d4;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[16] = r[10];
-        r[23] = r[11];
-        r[5] = {};
-        if (call.callGuest(8, 0x120c80, 0x1406b4)) // sceVif1PkCnt
-            return;
-    L1406b4:
-        r[4] = r[22];
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1406c4)) // sceVif1PkOpenDirectCode
-            return;
-    L1406c4:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4] = r[22];
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1406dc)) // sceVif1PkOpenGifTag
-            return;
-    L1406dc:
-        r[3].ud[0] = static_cast<uint64_t>(sd(r[21].ud[0] << 32) >> 32) | (static_cast<uint64_t>(sd(r[20].ud[0] << 32) >> 32) << 16);
-        r[2].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) << 32;
-        r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[19].ud[0] << 32) >> 32) << 24) | r[3].ud[0]);
-        r[3].ud[0] = (static_cast<uint64_t>(sd(r[16].ud[0] << 32) >> 32) << 48) | r[3].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(sd(r[23].ud[0] << 32) >> 32) << 56;
-        r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[4] = r[22];
-        r[5].ud[0] = 0x50;
-        if (call.callGuest(8, 0x121028, 0x140744)) // sceVif1PkAddGsAD
-            return;
-    L140744:
-        r[3].ud[0] = (sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0x90)) << 32) | (sx(DC_FIELD(IntRect, x, call.ram, r[18].uw[0])) | (sx(DC_FIELD(IntRect, y, call.ram, r[18].uw[0])) << 16));
-        r[3].ud[0] = (sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0x98)) << 48) | r[3].ud[0];
-        r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg11, call.ram, call.sp() + 0xa0)) << 59;
-        r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[4] = r[22];
-        r[5].ud[0] = 0x51;
-        if (call.callGuest(8, 0x121028, 0x140788)) // sceVif1PkAddGsAD
-            return;
-    L140788:
-        r[3].ud[0] = sx(DC_FIELD(IntRect, w, call.ram, r[18].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(IntRect, h, call.ram, r[18].uw[0])) << 32;
-        r[6].ud[0] = r[3].ud[0] | r[2].ud[0];
-        r[4] = r[22];
-        r[5].ud[0] = 0x52;
-        if (call.callGuest(8, 0x121028, 0x1407a8)) // sceVif1PkAddGsAD
-            return;
-    L1407a8:
-        r[4] = r[22];
-        r[5].ud[0] = 0x53;
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x121028, 0x1407bc)) // sceVif1PkAddGsAD
-            return;
-    L1407bc:
-        r[4] = r[22];
-        if (call.callGuest(8, 0x120ed8, 0x1407c8)) // sceVif1PkCloseGifTag
-            return;
-    L1407c8:
-        r[4] = r[22];
-        if (call.callGuest(8, 0x120e90, 0x1407d4)) // sceVif1PkCloseDirectCode
-            return;
-    L1407d4:
-    out:
-        call.close(0x90, saves);
+        sceVif1PkCnt(a0, 0);
+        sceVif1PkOpenDirectCode(a0, 0);
+        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(0x1c752c0));
+        sceVif1PkAddGsAD(a0, 80, (uint64_t(a7) << 56) | ((uint64_t(a6) << 48) | ((uint64_t(a5) << 32) | ((uint64_t(a3) << 24) | (uint64_t(a1) | (uint64_t(a2) << 16))))));
+        sceVif1PkAddGsAD(a0, 81, (uint64_t(a10) << 59) | ((uint64_t(a9) << 48) | ((uint64_t(a8) << 32) | (uint64_t(int(a4->x)) | (uint64_t(int(a4->y)) << 16)))));
+        sceVif1PkAddGsAD(a0, 82, uint64_t(int(a4->w)) | (uint64_t(int(a4->h)) << 32));
+        sceVif1PkAddGsAD(a0, 83, 2);
+        sceVif1PkCloseGifTag(a0);
+        return sceVif1PkCloseDirectCode(a0);
     }
-    DC_RESUMES(0x140660, 0x1406b4, 0x1406c4, 0x1406dc, 0x140744, 0x140788, 0x1407a8, 0x1407bc, 0x1407c8, 0x1407d4);
     DC_REPLACED(0x140660);
 
     // SetEnv(sceVif1Packet *): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x140da0, "SetEnv__FP13sceVif1Packet", int, SetEnv, (int a0))
+    DC_FUNCTION(0x140da0, "SetEnv__FP13sceVif1Packet", void, SetEnv, (int a0))
     {
         sceVif1PkCnt(a0, 0);
         sceVif1PkOpenDirectCode(a0, 0);
@@ -467,7 +389,7 @@ namespace dc::game
         sceVif1PkAddGsAD(a0, 66, *Pointer<uint64_t>(0x2a23e8));
         sceVif1PkAddGsAD(a0, 8, 5);
         sceVif1PkCloseGifTag(a0);
-        return sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCloseDirectCode(a0);
     }
     DC_REPLACED(0x140da0);
 }

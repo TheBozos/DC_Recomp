@@ -42,12 +42,12 @@ namespace dc::game
             w.dunLoaderSelect = 0;
             w.dunLoaderStarted = 1;
         }
-        dunLoaderFont().textLen = at_105058(dunLoaderFont().textLen + 0x1f068fc, 0x1dc3530);
+        dunLoaderFont().textLen = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(0x1dc3530));
         for (int i = 0; turn(i < 7); i++)
         {
-            at_105568(frame + 0x30);
-            int at_1050582 = at_105058(dunLoaderFont().textLen + 0x1f068fc, w.dunLoaderSelect == i ? 0x1dc3550 : 0x1dc3560);
-            dunLoaderFont().textLen += at_1050582;
+            strcpy(frame + 0x30, *Pointer<uint32_t>((i << 2) + 0x1dc2940));
+            int sprintf2 = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(w.dunLoaderSelect == i ? 0x1dc3550 : 0x1dc3560), int(i + 1), int(frame + 0x30));
+            dunLoaderFont().textLen += sprintf2;
         }
         if (CGamePad_Down(kPad, 4096))
         {

@@ -81,213 +81,117 @@ namespace dc::game
     }
 
     // void CFrame::SetTransMatrix(float *q): the local rotation from the quaternion q, its translation row kept.
-    DC_ROUTINE(0x1285a0, "SetTransMatrix__6CFrameFPf", calls, none)
+    DC_FUNCTION(0x1285a0, "SetTransMatrix__6CFrameFPf", void, CFrame_SetTransMatrix2, (Pointer<CFrame> self, Address quaternion))
     {
-        if (call.from == 0x1285cc) // run on after QuatToMat: this in a2, the row on the stack
-        {
-            const uint32_t copy = call.sp() + 0x10;
-            call.leave(3, copy);
-            call.leaveQuad(3, at(call.ram, copy, 16));
-            std::memcpy(&Ptr<CFrame>{call.ram, call.ctx->r[6].uw[0]}->local.row[3], at(call.ram, copy, 16), 16);
-            return call.close(0x20, {{31, 0}});
-        }
-        CFrame &frame = *call.ptr<CFrame>(0);
-        const uint32_t self = call.arg(0), q = call.arg(1);
-        call.open(0x20, {{31, 0}});
-        call.leaveCopy(6, 4); // this, kept in a2 across the call
-        frame.matrixValid = 0;
-        const uint32_t copy = call.sp() + 0x10; // the translation row, kept on the stack across the call
-        std::memcpy(at(call.ram, copy, 16), &frame.local.row[3], 16);
-        call.leave(3, copy);
-        call.leaveCopy(4, 5); // QuatToMat(q, &local)
-        call.leave(5, self + offsetof(CFrame, local));
-        if (call.callSite(8, 0x127bf0, 0x1285cc))
-            return;
-        quatToMat(call, reinterpret_cast<const float *>(at(call.ram, q, 16)), &frame.local.row[0].x);
-        call.leave(3, copy);
-        call.leaveQuad(3, at(call.ram, copy, 16)); // the row back, through v1
-        std::memcpy(&frame.local.row[3], at(call.ram, copy, 16), 16);
-        call.close(0x20, {{31, 0}});
+        self->matrixValid = 0;
+        const Vec4 translation = self->local.row[3];
+        QuatToMat(quaternion, int(self.address + offsetof(CFrame, local)));
+        self->local.row[3] = translation;
     }
-    DC_RESUMES(0x1285a0, 0x1285cc);
 
     // void CFrame::SetPosition(float x, float y, float z), SetPosition(float *): a new position invalidates the
     // matrix; the same one does nothing (but `touched`).
-    DC_ROUTINE(0x127e80, "SetPosition__6CFrameFfff", leaf, none)
+    DC_FUNCTION(0x127e80, "SetPosition__6CFrameFfff", void, CFrame_SetPosition2, (Pointer<CFrame> self, Float x, Float y, Float z))
     {
-        CFrame &frame = *call.ptr<CFrame>(0);
-        const float x = call.farg(0), y = call.farg(1), z = call.farg(2);
-        frame.touched = 1;
-        call.leave(3, 1);
-        bool unchanged = same(call, frame.position.x, x);
-        call.leaveF(0, frame.position.x);
-        if (unchanged)
-            unchanged = same(call, frame.position.y, y), call.leaveF(0, frame.position.y);
-        if (unchanged)
-            unchanged = same(call, frame.position.z, z), call.leaveF(0, frame.position.z);
-        if (!unchanged)
-        {
-            frame.position.x = x, frame.position.y = y, frame.position.z = z;
-            frame.matrixValid = 0;
-        }
+        self->touched = 1;
+        if (Float(self->position.x) == x && Float(self->position.y) == y && Float(self->position.z) == z)
+            return;
+        self->position.x = float(x);
+        self->position.y = float(y);
+        self->position.z = float(z);
+        self->matrixValid = 0;
     }
-    DC_ROUTINE(0x127ee0, "SetPosition__6CFrameFPf", leaf, none)
+    DC_FUNCTION(0x127ee0, "SetPosition__6CFrameFPf", void, CFrame_SetPosition, (Pointer<CFrame> self, Pointer<float> xyz))
     {
-        CFrame &frame = *call.ptr<CFrame>(0);
-        const float *p = reinterpret_cast<const float *>(at(call.ram, call.arg(1), 12));
-        frame.touched = 1;
-        call.leave(3, 1);
-        call.leaveF(2, p[0]);
-        bool unchanged = same(call, frame.position.x, p[0]);
-        if (unchanged)
-            call.leaveF(1, frame.position.y), unchanged = same(call, frame.position.y, p[1]);
-        if (unchanged)
-            call.leaveF(1, frame.position.z), unchanged = same(call, frame.position.z, p[2]);
-        if (!unchanged)
-        {
-            frame.position.x = p[0], frame.position.y = p[1], frame.position.z = p[2];
-            frame.matrixValid = 0;
-        }
-        call.leaveF(0, p[2]); // read again after the stores (the same value unless p overlaps the frame)
+        self->touched = 1;
+        if (Float(self->position.x) == xyz[0] && Float(self->position.y) == xyz[1] && Float(self->position.z) == xyz[2])
+            return;
+        self->position.x = xyz[0];
+        self->position.y = xyz[1];
+        self->position.z = xyz[2];
+        self->matrixValid = 0;
     }
 
     // void CFrame::SetScale(float x, float y, float z), SetScale(float *): as SetPosition, without `touched`.
-    DC_ROUTINE(0x127f50, "SetScale__6CFrameFfff", leaf, none)
+    DC_FUNCTION(0x127f50, "SetScale__6CFrameFfff", void, CFrame_SetScale2, (Pointer<CFrame> self, Float x, Float y, Float z))
     {
-        CFrame &frame = *call.ptr<CFrame>(0);
-        const float x = call.farg(0), y = call.farg(1), z = call.farg(2);
-        bool unchanged = same(call, frame.scale.x, x);
-        call.leaveF(0, frame.scale.x);
-        if (unchanged)
-            unchanged = same(call, frame.scale.y, y), call.leaveF(0, frame.scale.y);
-        if (unchanged)
-            unchanged = same(call, frame.scale.z, z), call.leaveF(0, frame.scale.z);
-        if (!unchanged)
-        {
-            frame.scale.x = x, frame.scale.y = y, frame.scale.z = z;
-            frame.matrixValid = 0;
-        }
+        if (Float(self->scale.x) == x && Float(self->scale.y) == y && Float(self->scale.z) == z)
+            return;
+        self->scale.x = float(x);
+        self->scale.y = float(y);
+        self->scale.z = float(z);
+        self->matrixValid = 0;
     }
-    DC_ROUTINE(0x127fb0, "SetScale__6CFrameFPf", leaf, none)
+    DC_FUNCTION(0x127fb0, "SetScale__6CFrameFPf", void, CFrame_SetScale, (Pointer<CFrame> self, Pointer<float> xyz))
     {
-        CFrame &frame = *call.ptr<CFrame>(0);
-        const float *p = reinterpret_cast<const float *>(at(call.ram, call.arg(1), 12));
-        call.leaveF(2, p[0]);
-        bool unchanged = same(call, frame.scale.x, p[0]);
-        if (unchanged)
-            call.leaveF(1, frame.scale.y), unchanged = same(call, frame.scale.y, p[1]);
-        if (unchanged)
-            call.leaveF(1, frame.scale.z), unchanged = same(call, frame.scale.z, p[2]);
-        if (!unchanged)
-        {
-            frame.scale.x = p[0], frame.scale.y = p[1], frame.scale.z = p[2];
-            frame.matrixValid = 0;
-        }
-        call.leaveF(0, p[2]);
+        if (Float(self->scale.x) == xyz[0] && Float(self->scale.y) == xyz[1] && Float(self->scale.z) == xyz[2])
+            return;
+        self->scale.x = xyz[0];
+        self->scale.y = xyz[1];
+        self->scale.z = xyz[2];
+        self->matrixValid = 0;
     }
 
     // void CFrame::GetRotation(float *out): the Euler angles (16 bytes, sceVu0CopyVector), or zeros.
-    DC_ROUTINE(0x128e30, "GetRotation__6CFrameFPf", calls, none)
+    DC_FUNCTION(0x128e30, "GetRotation__6CFrameFPf", void, CFrame_GetRotation, (Pointer<CFrame> self, Pointer<float> out))
     {
-        if (call.from == 0x128e70)
-            return call.close(0x10, {{31, 0}});
-        const CFrame &frame = *call.ptr<CFrame>(0);
-        const uint32_t self = call.arg(0), out = call.arg(1);
-        call.open(0x10, {{31, 0}});
-        call.leaveCopy(6, 4);
-        call.leave(3, frame.noRotation);
-        if (frame.noRotation)
+        if (self->noRotation)
         {
-            for (uint32_t i = 0; i < 4; ++i)
-                *Ptr<uint32_t>{call.ram, out + 4 * i} = 0;
+            for (int i = 0; i < 4; ++i)
+                out[i] = 0.0f;
         }
         else
         {
-            call.leaveCopy(4, 5);
-            call.leave(5, self + offsetof(CFrame, rotation));
-            if (call.callSite(8, 0x121830, 0x128e70))
-                return;
-            copyVector(call, out, self + offsetof(CFrame, rotation));
+            sceVu0CopyVector(int(out.address), int(self.address + offsetof(CFrame, rotation)));
         }
-        call.close(0x10, {{31, 0}});
     }
-    DC_RESUMES(0x128e30, 0x128e70);
 
     // void CFrame::SetRotType(int type): bit 1 of the type also sets bit 0.
-    DC_ROUTINE(0x128e80, "SetRotType__6CFrameFi", leaf, none)
+    DC_FUNCTION(0x128e80, "SetRotType__6CFrameFi", void, CFrame_SetRotType, (int self, int type))
     {
-        CFrame &frame = *call.ptr<CFrame>(0);
-        frame.rotType = call.arg(1);
-        const uint64_t bit = call.ctx->r[5].ud[0] & 2;
-        call.leave64(3, bit);
-        if (bit)
-        {
-            frame.rotType |= 1;
-            call.leave(3, frame.rotType);
-        }
+        uint32_t n = self;
+        Pointer<CFrame>(n)->rotType = type;
+        if (!(type & 2))
+            return;
+        Pointer<CFrame>(n)->rotType |= 1;
     }
 
     // void CFrame::GetWorldPosition(float *out, float *local): local (w set to 1) through the frame's world matrix
     // (GetLWMatrix, guest code, into a matrix on the stack; then sceVu0ApplyMatrix).
-    DC_FUNCTION(0x128d60, "GetWorldPosition__6CFrameFPfPf", void, CFrame_GetWorldPosition, (int self, int out, int local))
+    DC_FUNCTION(0x128d60, "GetWorldPosition__6CFrameFPfPf", void, CFrame_GetWorldPosition, (Pointer<CFrame> self, Pointer<Vec4> out, Pointer<Vec4> local))
     {
-        Frame<0x70> frame;
-        *Pointer<uint32_t>(local + 12) = 0x3f800000;
-        CFrame_GetLWMatrix(self, frame + 0x30);
-        sceVu0ApplyMatrix(out, frame + 0x30, local);
+        Local<Mat4> world;
+        local->w = 1.0f;
+        CFrame_GetLWMatrix(self, &world);
+        sceVu0ApplyMatrix(int(out.address), int((&world).address), int(local.address));
     }
 
     // void CFrame::SetRotation(float x, float y, float z): Euler angles; a new rotation invalidates the matrix and
     // sets `changed` bit 0.
-    DC_ROUTINE(0x128dc0, "SetRotation__6CFrameFfff", leaf, none)
+    DC_FUNCTION(0x128dc0, "SetRotation__6CFrameFfff", void, CFrame_SetRotation, (Pointer<CFrame> self, Float x, Float y, Float z))
     {
-        CFrame &frame = *call.ptr<CFrame>(0);
-        const float x = call.farg(0), y = call.farg(1), z = call.farg(2);
-        frame.touched = 1;
-        frame.noRotation = 0;
-        frame.unknown23c = 0;
-        call.leave(3, 1);
-        bool unchanged = same(call, frame.rotation[0], x);
-        call.leaveF(0, frame.rotation[0]);
-        if (unchanged)
-            unchanged = same(call, frame.rotation[1], y), call.leaveF(0, frame.rotation[1]);
-        if (unchanged)
-            unchanged = same(call, frame.rotation[2], z), call.leaveF(0, frame.rotation[2]);
-        if (!unchanged)
-        {
-            frame.matrixValid = 0;
-            frame.rotType |= 1;
-            call.leave(3, frame.rotType);
-            frame.rotation[0] = x, frame.rotation[1] = y, frame.rotation[2] = z;
-        }
+        self->touched = 1;
+        self->noRotation = 0;
+        self->unknown23c = 0;
+        if (Float(self->rotation[0]) == x && Float(self->rotation[1]) == y && Float(self->rotation[2]) == z)
+            return;
+        self->rotation[0] = float(x);
+        self->rotation[1] = float(y);
+        self->rotation[2] = float(z);
+        self->matrixValid = 0;
+        self->rotType |= 1;
     }
 
     // float *CFrame::GetInverseMatrix(): the inverse of the frame's world matrix (GetLWMatrix, not decompiled, into
     // a matrix on the stack, then sceVu0InversMatrix), kept in the frame.
-    DC_ROUTINE(0x128510, "GetInverseMatrix__6CFrameFv", calls, v0)
+    DC_FUNCTION(0x128510, "GetInverseMatrix__6CFrameFv", int, CFrame_GetInverseMatrix, (Pointer<CFrame> self))
     {
-        constexpr uint32_t kGetLWMatrix = 0x1281b0;
-        switch (call.from)
-        {
-        case 0x12852c: goto invert;
-        case 0x12853c: goto done;
-        default: break;
-        }
-        call.open(0x60, {{31, 0x10}, {16, 0}});
-        call.leaveCopy(16, 4); // this, kept across the call
-        call.leave(5, call.sp() + 0x20); // GetLWMatrix(this, world)
-        if (call.callGuest(8, kGetLWMatrix, 0x12852c))
-            return;
-    invert:
-        call.leave(4, call.ctx->r[16].uw[0] + offsetof(CFrame, inverse)), call.leave(5, call.sp() + 0x20);
-        if (call.callSite(8, 0x1216c8, 0x12853c))
-            return;
-        inverseMatrix(call, call.ctx->r[16].uw[0] + offsetof(CFrame, inverse), call.sp() + 0x20);
-    done:
-        call.ret(call.ctx->r[16].uw[0] + offsetof(CFrame, inverse));
-        call.close(0x60, {{31, 0x10}, {16, 0}});
+        Local<Mat4> world;
+        CFrame_GetLWMatrix(self, &world);
+        const uint32_t inverse = self.address + offsetof(CFrame, inverse);
+        sceVu0InversMatrix(int(inverse), int((&world).address));
+        return int(inverse);
     }
-    DC_RESUMES(0x128510, 0x12852c, 0x12853c);
     namespace
     {
         // CFrame *CFrame::SearchFrame(char *name), one level of it: this frame (+ 0x118 its name, StrCmp) or the first
@@ -403,14 +307,14 @@ namespace dc::game
     }
 
     // DevInit(): it calls sceDmaReset, sceDmaGetEnv, sceDmaPutEnv, sceGsResetPath.
-    DC_FUNCTION(0x127ba0, "DevInit__Fv", int, DevInit, ())
+    DC_FUNCTION(0x127ba0, "DevInit__Fv", void, DevInit, ())
     {
         Frame<0x30> frame;
-        at_10c3d0(1);
-        at_10c698(frame + 0x10);
+        sceDmaReset(1);
+        sceDmaGetEnv(frame + 0x10);
         *Pointer<uint16_t>(frame + 0x16) = 256;
-        at_10c4c0(frame + 0x10);
-        return at_1123d0();
+        sceDmaPutEnv(frame + 0x10);
+        sceGsResetPath();
     }
 
     // CFrame::SetParent(CFrame *): it calls CFrame::SetChild.
@@ -472,7 +376,7 @@ namespace dc::game
     }
 
     // CFrame::ScaleBoundBox(float *): it calls sceVu0AddVector, sceVu0ScaleVector, sceVu0SubVector.
-    DC_FUNCTION(0x128920, "ScaleBoundBox__6CFrameFPf", int, CFrame_ScaleBoundBox, (Pointer<decomp::CFrame> self, Pointer<FVector> a1))
+    DC_FUNCTION(0x128920, "ScaleBoundBox__6CFrameFPf", void, CFrame_ScaleBoundBox, (Pointer<decomp::CFrame> self, Pointer<FVector> a1))
     {
         Frame<0xd0> frame;
         Pointer<FVector>(frame + 0xa0)->x = self->boxAX;
@@ -510,13 +414,13 @@ namespace dc::game
         for (;;)
         {
             if (i >= 8)
-                return 0x3f000000;
+                return;
             loopTurned();
             int n6 = (i << 4) + self.address;
             Member(FVector, w, uint32_t(n6 + 60)) = Float(1.0f).bits;
             Pointer<FVector>(n6 + 48)->x = Pointer<FVector>(Pointer<ScaleBoundBoxFrame>(frame + 0)->corners[i & 1])->x;
-            Member(FVector, y, uint32_t(n6 + 52)) = Pointer<FVector>(Pointer<ScaleBoundBoxFrame>(frame + 0)->corners[i & 2])->y;
-            Member(FVector, z, uint32_t(n6 + 56)) = Pointer<FVector>(Pointer<ScaleBoundBoxFrame>(frame + 0)->corners[i & 4])->z;
+            Member(FVector, y, uint32_t(n6 + 52)) = Pointer<FVector>(Pointer<ScaleBoundBoxFrame>(frame + 0)->corners[(i & 2) != 0])->y;
+            Member(FVector, z, uint32_t(n6 + 56)) = Pointer<FVector>(Pointer<ScaleBoundBoxFrame>(frame + 0)->corners[(i & 4) != 0])->z;
             i++;
         }
     }
@@ -752,88 +656,34 @@ namespace dc::game
     }
 
     // CFrame::GetFrameNum(): it calls CFrame::GetFrameNum.
-    DC_ROUTINE(0x128020, "GetFrameNum__6CFrameFv", calls, v0)
+    DC_FUNCTION(0x128020, "GetFrameNum__6CFrameFv", int, CFrame_GetFrameNum, (Pointer<decomp::CFrame> self))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x12804c: goto L12804c;
-        case 0x128040: goto L128040;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xffffffd0);
-        sq(call.ram, (call.sp() + 0x20), &r[31]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[16].ud[0] = 1;
-        r[17].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[4].uw[0]));
-        goto L128058;
+        int i = 1;
+        Pointer<decomp::CFrame> child(self->child);
         for (;;)
         {
-        L128040:
-            r[4] = r[17];
-            recursed = true;
-            if (call.callGuest(8, 0x128020, 0x12804c)) // CFrame::GetFrameNum
-                return;
-            if (call.recursionReturned(0x12804c))
-                return;
-        L12804c:
-            r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-            r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
-        L128058:
-            if (r[17].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x128040))
-                return;
+            if (!child)
+                return i;
+            loopTurned();
+            i += CFrame_GetFrameNum(child);
+            child = Pointer<decomp::CFrame>(child->brother);
         }
-        r[2] = r[16];
-        lq(call.ram, (call.sp() + 0x20), &r[31]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x30);
-        call.recursedReturn(recursed, {0x12804c});
-        return;
     }
-    DC_RESUMES(0x128020, 0x12804c, 0x128040);
 
     // CFrame::SetBrother(CFrame *): it calls CFrame::SetBrother.
-    DC_ROUTINE(0x1280d0, "SetBrother__6CFrameFP6CFrame", calls, v0)
+    DC_FUNCTION(0x1280d0, "SetBrother__6CFrameFP6CFrame", void, CFrame_SetBrother, (Pointer<decomp::CFrame> self, int a1))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        switch (call.from)
+        if (!a1)
+            return;
+        int brother = self->brother;
+        if (brother)
         {
-        case 0x1280f8: goto L1280f8;
-        default: break;
+            CFrame_SetBrother(brother, a1);
+            return;
         }
-        r[29].ud[0] = sx(call.sp() + 0xfffffff0);
-        sq(call.ram, call.sp(), &r[31]);
-        if (r[5].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[4].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                r[4] = r[3];
-                recursed = true;
-                if (call.callGuest(8, 0x1280d0, 0x1280f8)) // CFrame::SetBrother
-                    return;
-                if (call.recursionReturned(0x1280f8))
-                    return;
-            L1280f8:
-                goto L12810c;
-            }
-            DC_FIELD(CFrame, brother, call.ram, r[4].uw[0]) = r[5].uw[0];
-            r[3].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[4].uw[0]));
-            DC_FIELD(CFrame, word140, call.ram, r[3].uw[0]) = r[4].uw[0];
-        }
-    L12810c:
-        lq(call.ram, call.sp(), &r[31]);
-        r[29].ud[0] = sx(call.sp() + 0x10);
-        call.recursedReturn(recursed, {0x1280f8});
-        return;
+        self->brother = a1;
+        Pointer<decomp::CFrame>(self->brother)->word140 = self.address;
     }
-    DC_RESUMES(0x1280d0, 0x1280f8);
 
     // CFrame::GetLWMatrix(float (*)[4]): it calls sceVu0CopyMatrix, sceVu0CopyVector, sceVu0RotMatrixX,
     // sceVu0RotMatrixY, sceVu0RotMatrixZ, sceVu0AddVector, CFrame::GetLWMatrix.
@@ -1125,326 +975,106 @@ namespace dc::game
 
     // CFrame::GetBoundBox(CBoxVu0 *, int): it calls sceVu0CopyVector, sceVu0ApplyMatrix, VectorMaxMin,
     // CFrame::GetBoundBox.
-    DC_ROUTINE(0x128790, "GetBoundBox__6CFrameFP7CBoxVu0i", calls, v0)
+    DC_FUNCTION(0x128790, "GetBoundBox__6CFrameFP7CBoxVu0i", void, CFrame_GetBoundBox, (Pointer<decomp::CFrame> self, int a1, int a2))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        switch (call.from)
+        Frame<0xa0> frame;
+        Pointer<FVector>(frame + 0x50)->x = self->boxBX;
+        Member(FVector, y, frame + 0x54) = self->boxBY;
+        Member(FVector, z, frame + 0x58) = self->boxBZ;
+        Member(FVector, w, frame + 0x5c) = Float(1.0f).bits;
+        Pointer<FVector>(frame + 0x60)->x = self->boxAX;
+        Member(FVector, y, frame + 0x64) = self->boxAY;
+        Member(FVector, z, frame + 0x68) = self->boxAZ;
+        Member(FVector, w, frame + 0x6c) = Float(1.0f).bits;
+        if (!self->parent)
         {
-        case 0x12880c: goto L12880c;
-        case 0x12881c: goto L12881c;
-        case 0x128838: goto L128838;
-        case 0x128848: goto L128848;
-        case 0x128870: goto L128870;
-        case 0x12888c: goto L12888c;
-        case 0x128854: goto L128854;
-        case 0x1288c4: goto L1288c4;
-        case 0x1288e4: goto L1288e4;
-        case 0x1288b0: goto L1288b0;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xffffff60);
-        sq(call.ram, (call.sp() + 0x40), &r[31]);
-        sq(call.ram, (call.sp() + 0x30), &r[19]);
-        sq(call.ram, (call.sp() + 0x20), &r[18]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = DC_FIELD(CFrame, boxBX, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54) = DC_FIELD(CFrame, boxBY, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58) = DC_FIELD(CFrame, boxBZ, call.ram, r[4].uw[0]);
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = r[2].uw[0];
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = DC_FIELD(CFrame, boxAX, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = DC_FIELD(CFrame, boxAY, call.ram, r[4].uw[0]);
-        f[0] = DC_FIELD(CFrame, boxAZ, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CFrame, parent, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
-        {
-            r[4].ud[0] = sx(r[17].uw[0] + 0x10);
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x121830, 0x12880c)) // sceVu0CopyVector
-                return;
-        L12880c:
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x60);
-            if (call.callGuest(8, 0x121830, 0x12881c)) // sceVu0CopyVector
-                return;
-        L12881c:
+            sceVu0CopyVector(a1 + 16, frame + 0x50);
+            sceVu0CopyVector(a1, frame + 0x60);
         }
         else
         {
-            r[4] = r[17];
-            r[5].ud[0] = sx(r[18].uw[0] + 0x1d0);
-            r[6].ud[0] = sx(r[18].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121588, 0x128838)) // sceVu0ApplyMatrix
-                return;
-        L128838:
-            r[4].ud[0] = sx(r[17].uw[0] + 0x10);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x121830, 0x128848)) // sceVu0CopyVector
-                return;
-        L128848:
-            r[19].ud[0] = 1;
-            goto L128890;
-            for (;;)
+            sceVu0ApplyMatrix(a1, self.address + 464, self.address + 48);
+            sceVu0CopyVector(a1 + 16, a1);
+            for (int i = 1; turn(i < 8); i++)
             {
-            L128854:
-                r[2].ud[0] = sx(r[18].uw[0] + (r[19].uw[0] << 4));
-                r[4].ud[0] = sx(call.sp() + 0x70);
-                r[5].ud[0] = sx(r[18].uw[0] + 0x1d0);
-                r[6].ud[0] = sx(r[2].uw[0] + 0x30);
-                if (call.callGuest(8, 0x121588, 0x128870)) // sceVu0ApplyMatrix
-                    return;
-            L128870:
-                r[4] = r[17];
-                r[5].ud[0] = sx(r[17].uw[0] + 0x10);
-                r[6].ud[0] = sx(call.sp() + 0x70);
-                r[7] = r[17];
-                r[8] = r[5];
-                if (call.callGuest(8, 0x123090, 0x12888c)) // VectorMaxMin
-                    return;
-            L12888c:
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            L128890:
-                r[3].ud[0] = sd(r[19].ud[0]) < 8 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x128854))
-                    return;
+                sceVu0ApplyMatrix(frame + 0x70, self.address + 464, self.address + (i << 4) + 48);
+                int n = a1 + 16;
+                VectorMaxMin2(a1, n, frame + 0x70, a1, n);
             }
         }
-        if (r[16].ud[0] != 0)
+        if (a2)
         {
-            r[16].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[18].uw[0]));
-            goto L1288ec;
-            for (;;)
+            for (Pointer<decomp::CFrame> child(self->child); turn(child); child = Pointer<decomp::CFrame>(child->brother))
             {
-            L1288b0:
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                r[6].ud[0] = 1;
-                recursed = true;
-                if (call.callGuest(8, 0x128790, 0x1288c4)) // CFrame::GetBoundBox
-                    return;
-                if (call.recursionReturned(0x1288c4))
-                    return;
-            L1288c4:
-                r[4] = r[17];
-                r[5].ud[0] = sx(r[17].uw[0] + 0x10);
-                r[6] = r[17];
-                r[7] = r[5];
-                r[8].ud[0] = sx(call.sp() + 0x80);
-                r[9].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x1230c0, 0x1288e4)) // VectorMaxMin
-                    return;
-            L1288e4:
-                r[16].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[16].uw[0]));
-            L1288ec:
-                if (r[16].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1288b0))
-                    return;
+                CFrame_GetBoundBox(child, frame + 0x80, 1);
+                int n2 = a1 + 16;
+                VectorMaxMin3(a1, n2, a1, n2, frame + 0x80, frame + 0x90);
             }
         }
-        lq(call.ram, (call.sp() + 0x40), &r[31]);
-        lq(call.ram, (call.sp() + 0x30), &r[19]);
-        lq(call.ram, (call.sp() + 0x20), &r[18]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0xa0);
-        call.recursedReturn(recursed, {0x1288c4});
-        return;
     }
-    DC_RESUMES(0x128790, 0x12880c, 0x12881c, 0x128838, 0x128848, 0x128870, 0x12888c, 0x128854, 0x1288c4, 0x1288e4,
-               0x1288b0);
 
     // CFrame::SetAttr(CFrameAttr &, int, int): it calls CFrame::SetAttr.
-    DC_ROUTINE(0x128b50, "SetAttr__6CFrameFR10CFrameAttrii", calls, v0)
+    DC_FUNCTION(0x128b50, "SetAttr__6CFrameFR10CFrameAttrii", void, CFrame_SetAttr, (Pointer<decomp::CFrame> self, Pointer<FrameAttributes> a1, int a2, int a3))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        switch (call.from)
+        if (!a3)
         {
-        case 0x128b80: goto L128b80;
-        case 0x128d30: goto L128d30;
-        case 0x128d18: goto L128d18;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xffffffc0);
-        sq(call.ram, (call.sp() + 0x30), &r[31]);
-        sq(call.ram, (call.sp() + 0x20), &r[18]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[17] = r[5];
-        r[16] = r[7];
-        if (r[16].ud[0] == 0)
-        {
-            r[8].ud[0] = sx(r[4].uw[0] + 0xb0);
-            r[7].ud[0] = 3;
-            r[9] = r[17];
-            for (;;)
+            int i = self.address + 176;
+            int i2 = 3;
+            int i3 = a1.address;
+            do
             {
-            L128b80:
-                lq(call.ram, r[9].uw[0], &r[5]);
-                lq(call.ram, (r[9].uw[0] + 0x10), &r[3]);
-                r[9].ud[0] = sx(r[9].uw[0] + 0x20);
-                r[7].ud[0] = sx(r[7].uw[0] - 0x1);
-                sq(call.ram, r[8].uw[0], &r[5]);
-                sq(call.ram, (r[8].uw[0] + 0x10), &r[3]);
-                r[8].ud[0] = sx(r[8].uw[0] + 0x20);
-                if (sd(r[7].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x128b80))
-                    return;
-            }
+                Quad quad = *Pointer<Quad>(i3);
+                Quad quad2 = *Pointer<Quad>(i3 + 16);
+                i3 += 32;
+                i2--;
+                *Pointer<Quad>(i) = quad;
+                *Pointer<Quad>(i + 16) = quad2;
+                i += 32;
+            } while (turn(i2 > 0));
         }
         else
         {
-            r[3].ud[0] = r[16].ud[0] & 0x1;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, drawFlags, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.drawFlags, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x2;
-            if (r[3].ud[0] != 0)
-            {
-                f[0] = DC_FIELD(FrameAttributes, attrFloat, call.ram, r[17].uw[0]);
-                DC_FIELD(CFrame, attr.attrFloat, call.ram, r[4].uw[0]) = f[0];
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x4;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, scissor, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.scissor, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x8;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte09, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.byte09, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x10;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, visualDirty, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.visualDirty, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x20;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, renderBit, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.renderBit, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x40;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, renderByte, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.renderByte, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x80;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0D, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.byte0D, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x100;
-            if (r[3].ud[0] != 0)
-            {
-                f[0] = DC_FIELD(FrameAttributes, word10, call.ram, r[17].uw[0]);
-                DC_FIELD(CFrame, attr.word10, call.ram, r[4].uw[0]) = f[0];
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x200;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, ownLight, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.ownLight, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x400;
-            if (r[3].ud[0] != 0)
-            {
-                lq(call.ram, (r[17].uw[0] + 0x20), &r[3]);
-                sq(call.ram, (r[4].uw[0] + 0xd0), &r[3]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x800;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, alphaRef, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.alphaRef, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x1000;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, zWrite, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.zWrite, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x2000;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, renderAttr, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.renderAttr, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x4000;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, billboard, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.billboard, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = r[16].ud[0] & 0x8000;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, blend, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.blend, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            }
-            r[3].ud[0] = 0x10000;
-            r[3].ud[0] = r[16].ud[0] & r[3].ud[0];
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, zAlways, call.ram, r[17].uw[0])));
-                DC_FIELD(CFrame, attr.zAlways, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            }
+            if (a3 & 1)
+                self->attr.drawFlags = a1->drawFlags;
+            if (a3 & 2)
+                self->attr.attrFloat = a1->attrFloat;
+            if (a3 & 4)
+                self->attr.scissor = a1->scissor;
+            if (a3 & 8)
+                self->attr.byte09 = a1->byte09;
+            if (a3 & 16)
+                self->attr.visualDirty = a1->visualDirty;
+            if (a3 & 32)
+                self->attr.renderBit = a1->renderBit;
+            if (a3 & 64)
+                self->attr.renderByte = a1->renderByte;
+            if (a3 & 128)
+                self->attr.byte0D = a1->byte0D;
+            if (a3 & 256)
+                self->attr.word10 = a1->word10;
+            if (a3 & 512)
+                self->attr.ownLight = a1->ownLight;
+            if (a3 & 1024)
+                *Pointer<Quad>(self.address + 208) = *Pointer<Quad>(a1.address + 32);
+            if (a3 & 2048)
+                self->attr.alphaRef = a1->alphaRef;
+            if (a3 & 4096)
+                self->attr.zWrite = a1->zWrite;
+            if (a3 & 8192)
+                self->attr.renderAttr = a1->renderAttr;
+            if (a3 & 16384)
+                self->attr.billboard = a1->billboard;
+            if (a3 & 32768)
+                self->attr.blend = a1->blend;
+            if (a3 & 0x10000)
+                self->attr.zAlways = a1->zAlways;
         }
-        if (r[6].ud[0] != 0)
+        if (a2)
         {
-            r[18].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[4].uw[0]));
-            goto L128d38;
-            for (;;)
-            {
-            L128d18:
-                r[4] = r[18];
-                r[5] = r[17];
-                r[6].ud[0] = 1;
-                r[7] = r[16];
-                recursed = true;
-                if (call.callGuest(8, 0x128b50, 0x128d30)) // CFrame::SetAttr
-                    return;
-                if (call.recursionReturned(0x128d30))
-                    return;
-            L128d30:
-                r[18].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[18].uw[0]));
-            L128d38:
-                if (r[18].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x128d18))
-                    return;
-            }
+            for (Pointer<decomp::CFrame> child(self->child); turn(child); child = Pointer<decomp::CFrame>(child->brother))
+                CFrame_SetAttr(child, a1, 1, a3);
         }
-        lq(call.ram, (call.sp() + 0x30), &r[31]);
-        lq(call.ram, (call.sp() + 0x20), &r[18]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x40);
-        call.recursedReturn(recursed, {0x128d30});
-        return;
     }
-    DC_RESUMES(0x128b50, 0x128b80, 0x128d30, 0x128d18);
 
     // SetShadowData(unsigned int *, float (*)[4]): a leaf (no calls).
     DC_FUNCTION(0x134c90, "SetShadowData__FPUiPA4_f", int, SetShadowData, (int a0, int a1))
@@ -2431,7 +2061,7 @@ namespace dc::game
 
     // ShadowMatrix(float (*)[4], float (*)[4], float *, float *): it calls sceVu0CopyVector, sceVu0InnerProduct,
     // sceVu0Normalize.
-    DC_FUNCTION(0x128f00, "ShadowMatrix__FPA4_fPA4_fPfPf", int, ShadowMatrix, (Pointer<FMatrix> a0, Pointer<FMatrix> a1, int a2, int a3))
+    DC_FUNCTION(0x128f00, "ShadowMatrix__FPA4_fPA4_fPfPf", void, ShadowMatrix, (Pointer<FMatrix> a0, Pointer<FMatrix> a1, int a2, int a3))
     {
         Frame<0x90> frame;
         Pointer<FVector>(frame + 0x60)->x = a1->m00;
@@ -2480,7 +2110,6 @@ namespace dc::game
         a0->m13 = 0;
         a0->m23 = 0;
         a0->m33 = (f9 * -f8).bits;
-        return 0x3f800000;
     }
 
     // CFrame::DrawVu1(unsigned int *, RenderInfo *): a leaf (no calls).
@@ -2496,12 +2125,13 @@ namespace dc::game
         int n = (self.address + (used << 4)) & 63;
         if (n)
             self->used = used + (uint32_t(64 - n) >> 4);
-        if (int(self->used) < 1690000)
+        int used2 = self->used;
+        if (used2 < 1690000)
             return;
-        at_104698(0x298dd0);
-        while (turn(true))
+        printf(int(0x298dd0), used2, 1690000);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // SetTextureInfo(CTexture *, char *, unsigned char *): it calls strcmp, SetTextureInfo.
@@ -2514,7 +2144,7 @@ namespace dc::game
             if (uint32_t(i2) >= *Pointer<uint32_t>(a2 + 4))
                 return;
             loopTurned();
-            if (!a1 || !*Pointer<uint8_t>(a1) || !at_105420(i, a1))
+            if (!a1 || !*Pointer<uint8_t>(a1) || !strcmp(i, a1))
                 SetTextureInfo(a0, i, a2 + *Pointer<uint32_t>(i + 32));
             i2++;
             i += 48;
@@ -2522,11 +2152,10 @@ namespace dc::game
     }
 
     // CFrameVu1::__as(CFrameVu1 &): it calls CFrame::__as.
-    DC_FUNCTION(0x12a2b0, "__as__9CFrameVu1FR9CFrameVu1", int, CFrameVu1_assign, (Pointer<CFrameVu1> self, Pointer<CFrameVu1> a1))
+    DC_FUNCTION(0x12a2b0, "__as__9CFrameVu1FR9CFrameVu1", void, CFrameVu1_assign, (Pointer<CFrameVu1> self, Pointer<CFrameVu1> a1))
     {
         CFrame_assign(self, a1);
         self->visual = a1->visual;
-        return self.address;
     }
 
     // CDataAlloc2<1>::CDataAlloc2<1>(int): a leaf (no calls).
@@ -2554,15 +2183,14 @@ namespace dc::game
     }
 
     // CFrame::__as(CFrame &): it calls memcpy.
-    DC_FUNCTION(0x128eb0, "__as__6CFrameFR6CFrame", int, CFrame_assign, (Pointer<decomp::CFrame> self, int a1))
+    DC_FUNCTION(0x128eb0, "__as__6CFrameFR6CFrame", void, CFrame_assign, (Pointer<decomp::CFrame> self, int a1))
     {
-        at_1033b0(self.address, a1, 608);
+        memcpy(self.address, a1, 608);
         self->brother = 0;
         self->child = 0;
         self->parent = 0;
         self->matrixValid = 0;
         self->noRotation = 0;
-        return self.address;
     }
 
     // CFrame::CFrame(): it calls CFrameAttr::CFrameAttr, CFrame::Initialize.
@@ -2584,11 +2212,10 @@ namespace dc::game
     }
 
     // CVisual::CVisual(): a leaf (no calls).
-    DC_FUNCTION(0x134b60, "__ct__7CVisualFv", int, CVisual_construct, (Pointer<CVisual> self))
+    DC_FUNCTION(0x134b60, "__ct__7CVisualFv", void, CVisual_construct, (Pointer<CVisual> self))
     {
         self->vtable = 0x2a1168;
         callAt<void>(Pointer<CVisualVtbl>(self->vtable)->initialize, int(self.address));
-        return self.address;
     }
 
     // CVisualVu1::CVisualVu1(): it calls CVisual::CVisual.

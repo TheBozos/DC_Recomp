@@ -253,7 +253,20 @@ class Webs:
             e[0] == 'cv' and saved(e[2])
         for o in good:
             if o not in reads and o < 0x40 and not all(saved(e) for e in sets.get(o, [])):
-                raise Unsupported('a slot written, never read')
+                raise Unsupported(f'a slot written, never read {o:#x}')
+        def passed(e):
+            if e[0] == 'mem':
+                o = self.direct(e[2])
+                if o is not None and o >= self.L.frame:
+                    l = ('sa', 8 + (o - self.L.frame >> 3))
+                    if o - self.L.frame & 7 or l not in self.own or SIZE[e[1]] > 4:
+                        raise Unsupported('stack arguments')
+                    return conv(('loc', 'i32', l), e[1])
+            return subs(e, passed)
+        if any(o >= self.L.frame for o in reads) and not any(o >= self.L.frame for o in list(sets) + esc):
+            for b in g.b.values():
+                b.s, b.t = [remap(s, passed) for s in b.s], tremap(b.t, passed)
+            acc = {o: t for o, t in acc.items() if o < self.L.frame}
         if any(o >= self.L.frame for o in acc) or any(o >= self.L.frame for o in esc):
             raise Unsupported('stack arguments')
 
@@ -404,7 +417,10 @@ class Webs:
 
     def valid(self, live, l, params):
         """Whether a location holds a value here (an argument's register: not a call's leavings, not the caller's)."""
-        for d in self.of(live, l):
+        ds = list(self.of(live, l))
+        if not ds:
+            return False
+        for d in ds:
             _, n, i = self.defs[d]
             if i == 'entry':
                 if l not in params:
@@ -524,6 +540,15 @@ class Webs:
         self.params = {l: ('w', find(d)) for l, d in self.entry.items()}
         self.junk = {('w', find(d)) for d, (l, n, i) in enumerate(self.defs) if i == 'entry' and l not in self.own or
                      n is not None and g.b[n].s[i][0] == 'call' and g.b[n].s[i][4] != ('w', find(d))}
+        self.left = {}
+        for d, (l, n, i) in enumerate(self.defs):
+            w = ('w', find(d))
+            if w in self.junk:
+                if i == 'entry':
+                    if l not in self.own:
+                        self.left.setdefault(w, set()).add('entry')
+                elif n is not None and g.b[n].s[i][0] == 'call' and g.b[n].s[i][4] != w:
+                    self.left.setdefault(w, set()).add(str(g.b[n].s[i][3].get('sym', '?')) if isinstance(g.b[n].s[i][3], dict) else '?')
 
     # -- the variables' types
     def types(self):
@@ -704,10 +729,22 @@ class Webs:
             if u.get(w):
                 l = self.info.get(w)
                 own = any(e is not None for e in d.get(w, []))
-                if own and l and keeps(l):
+                if own and l and (keeps(l) or self.left.get(w) == {'entry'} and not argument(l)):
                     self.maybe.add(w)  # set on some of the ways here only, in the original too
                     continue
-                raise Unsupported(('maybe unset ' if own else 'unset ') + (l[0] + str(l[1]) if l else '?'))
+                if l in (('r', 2), ('f', 0)) and self.left.get(w) == {'entry'} and not self.elsewhere(w):
+                    self.maybe.add(w)  # the caller's leavings, handed back on some of the ways out: a result never set
+                    if not own:
+                        f = lambda e: k(e[1], 0) if e[0] == 'loc' and e[2] == w else subs(e, f)
+                        for b in self.g.b.values():
+                            b.t = tremap(b.t, f)
+                    continue
+                raise Unsupported(('maybe unset ' if own else 'unset ') + (l[0] + str(l[1]) if l else '?') + ' left by ' + ', '.join(sorted(self.left.get(w, ()))))
+
+    def elsewhere(self, w):
+        """Whether a variable is read by more than the way out."""
+        return any(w in locs(e) for b in self.g.b.values() for s in b.s for e in exprs(s)) or \
+            any(w in locs(e) for b in self.g.b.values() if b.t[0] != 'ret' for e in texprs(b.t))
 
     def fold(self):
         for _ in range(40):
@@ -886,6 +923,10 @@ def plain(e):
     if e[0] == 'cmp' and e[3][0] == e[4][0] == 'k':
         return compare(e[2], e[3], e[4])
     return e
+
+
+def argument(l):
+    return l[0] == 'r' and 4 <= l[1] <= 11 or l[0] == 'f' and 12 <= l[1] <= 19 or l[0] == 's'
 
 
 def keeps(l):

@@ -28,25 +28,15 @@ namespace dc::game
     }
 
     // void CCharacter::GetPosition(float *out): + 0x10, as sceVu0CopyVector.
-    DC_ROUTINE(0x1390b0, "GetPosition__10CCharacterFPf", calls, none)
+    DC_FUNCTION(0x1390b0, "GetPosition__10CCharacterFPf", void, CCharacter_GetPosition, (int self, int out))
     {
-        if (call.from == 0x1390cc)
-            return call.close(0x10, {{31, 0}});
-        const uint32_t self = call.arg(0), out = call.arg(1);
-        call.open(0x10, {{31, 0}});
-        call.leaveCopy(2, 4), call.leaveCopy(4, 5);
-        call.leave(5, self + 0x10);
-        if (call.callSite(8, 0x121830, 0x1390cc))
-            return;
-        copyVector(call, out, self + 0x10);
-        call.close(0x10, {{31, 0}});
+        sceVu0CopyVector(out, self + 16);
     }
-    DC_RESUMES(0x1390b0, 0x1390cc);
 
     // void CCharacter::TextureAnime(int frame): the texture animation at + 0xDC (guest code).
-    DC_FUNCTION(0x138050, "TextureAnime__10CCharacterFi", void, CCharacter_TextureAnime, (int self, int frame))
+    DC_FUNCTION(0x138050, "TextureAnime__10CCharacterFi", void, CCharacter_TextureAnime, (int self, int frame2))
     {
-        CTextureAnime_TexAnime(self + 220, frame);
+        CTextureAnime_TexAnime(self + 220, frame2);
     }
 
     // bool CNPCharacter::CheckDraw(): drawn when it is on (+ 0x146C) and shown (+ 0xBC) and its fade (+ 0xCEC) is
@@ -91,63 +81,45 @@ namespace dc::game
     // end (+ 0x400); the motion returned, frame - start in *offset, the others if asked for. None: v0 cleared whole.
     // The original's registers: t3 the slot, t2 the offset (-1), v1 the slot's address then what it last read; t4-t6
     // as it leaves them; the loop's head 0x1383C4.
-    DC_ROUTINE(0x1383b0, "GetMotionParam__10CCharacterFiPiPiPiPi", leaf, v0)
+    DC_FUNCTION(0x1383b0, "GetMotionParam__10CCharacterFiPiPiPiPi", int, CCharacter_GetMotionParam, (int self, int frame2, int offset, int start, int end, int index))
     {
-        auto &r = call.ctx->r;
-        auto word = [&](uint32_t a) { return sx64(*Ptr<uint32_t>{call.ram, a}); };
-        if (call.from != 0x1383c4)
+        int n, n2, i, n3, n4, n5, n6;
+        n = -1;
+        n2 = 0;
+        i = 0;
+        for (;;)
         {
-            r[10].ud[0] = sx64(0xffffffffu);
-            r[2] = {}, r[11] = {};
-        }
-        else
-        {
-        slot:
-            r[3].ud[0] = sx64(r[11].uw[0] << 2);
-            r[3].ud[0] = sx64(r[3].uw[0] + r[4].uw[0]);
-            r[13].ud[0] = word(r[3].uw[0] + 0xc20);
-            if (r[13].ud[0] != 0)
+            if (i >= 8)
+                goto L1;
+            loopTurned();
+            n3 = (i << 2) + self;
+            n4 = *Pointer<uint32_t>(n3 + 3104);
+            if (n4)
             {
-                r[12].ud[0] = word(r[3].uw[0] + 0x3e0);
-                r[1].ud[0] = sd64(r[5].ud[0]) < sd64(r[12].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] == 0)
+                n5 = *Pointer<uint32_t>(n3 + 992);
+                if (frame2 >= n5)
                 {
-                    r[14].ud[0] = sx64(r[3].uw[0] + 0x400);
-                    r[3].ud[0] = word(r[3].uw[0] + 0x400);
-                    r[1].ud[0] = sd64(r[5].ud[0]) < sd64(r[3].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[10].ud[0] = sx64(r[5].uw[0] - r[12].uw[0]);
-                        r[2] = r[13];
-                        if (r[7].ud[0] != 0)
-                            *Ptr<uint32_t>{call.ram, r[7].uw[0]} = r[12].uw[0];
-                        if (r[8].ud[0] != 0)
-                        {
-                            r[3].ud[0] = word(r[14].uw[0]);
-                            *Ptr<uint32_t>{call.ram, r[8].uw[0]} = r[3].uw[0];
-                        }
-                        if (r[9].ud[0] != 0)
-                            *Ptr<uint32_t>{call.ram, r[9].uw[0]} = r[11].uw[0];
-                        goto found;
-                    }
+                    n6 = n3 + 1024;
+                    if (frame2 < int(*Pointer<uint32_t>(n3 + 1024)))
+                        break;
                 }
             }
-            r[11].ud[0] = sx64(r[11].uw[0] + 1);
+            i++;
         }
-        r[3].ud[0] = sd64(r[11].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1383c4))
-                return;
-            goto slot;
-        }
-    found:
-        if (sd64(r[10].ud[0]) >= 0)
-            *Ptr<uint32_t>{call.ram, r[6].uw[0]} = r[10].uw[0];
-        else
-            r[2] = {};
+        n = frame2 - n5;
+        n2 = n4;
+        if (start)
+            *Pointer<uint32_t>(start) = n5;
+        if (end)
+            *Pointer<uint32_t>(end) = *Pointer<uint32_t>(n6);
+        if (index)
+            *Pointer<uint32_t>(index) = i;
+    L1:
+        if (n < 0)
+            return 0;
+        *Pointer<uint32_t>(offset) = n;
+        return n2;
     }
-    DC_RESUMES(0x1383b0, 0x1383c4);
 
     // void CCharacter::FootSoundEnable(int on): + 0xDDC.
     DC_FUNCTION(0x138220, "FootSoundEnable__10CCharacterFi", void, CCharacter_FootSoundEnable, (Pointer<CCharacter> self, int on))
@@ -320,7 +292,7 @@ namespace dc::game
                         if (footSoundId < 0 || self->footSoundWait)
                             break;
                         loopTurned();
-                        int n8 = self.address + (((i3 << 2) + i3) << 2);
+                        int n8 = self.address + i3 * 20;
                         Pointer<CharaFootSound> charaFootSound(n8 + 3424);
                         Float f8 = Float(int(Pointer<CharaFootSound>(n8 + 3424)->frame));
                         if (f8 >= 0.0f && charaFootSound->motion == Member(CharacterStepFrame, motionSlot, frame + 0x5c) && f8 >= time && f8 < time2)
@@ -336,7 +308,7 @@ namespace dc::game
                 {
                     for (int i4 = 0; turn(i4 < 32 && self->eventsOn); i4++)
                     {
-                        int n9 = self.address + (((i4 << 2) + i4) << 2);
+                        int n9 = self.address + i4 * 20;
                         Pointer<CharaEvent> charaEvent(n9 + 3560);
                         Float f9 = Float(int(Pointer<CharaEvent>(n9 + 3560)->frame));
                         if (f9 >= 0.0f && charaEvent->motion == Member(CharacterStepFrame, motionSlot, frame + 0x5c) && f9 >= time && f9 < time2)
@@ -580,8 +552,8 @@ namespace dc::game
             character->motionKeyStart[0] = -1;
             character->motionKeyEnd[0] = -1;
             int n = self.address + (i5 << 7);
-            at_103568(n + 1056, 0, 128);
-            at_103568(n + 2080, 0, 128);
+            memset(n + 1056, 0, 128);
+            memset(n + 2080, 0, 128);
         }
         self->bodyRadius = Float(7.0f).bits;
         self->shopTalkScale = Float(17.0f).bits;
@@ -605,14 +577,14 @@ namespace dc::game
         self->motionKeyEnd[0] = 256;
         for (int i7 = 0; turn(i7 < 16); i7++)
         {
-            Pointer<CCharacter> character2((((i7 << 2) + i7) << 2) + self.address);
+            Pointer<CCharacter> character2(i7 * 20 + self.address);
             character2->slots1068[0].time = 0xbf800000;
             character2->slots1068[0].id = -1;
             character2->slots1068[0].word0C = 0;
         }
         for (int i8 = 0; turn(i8 < 6); i8++)
         {
-            int n2 = (((i8 << 2) + i8) << 2) + self.address;
+            int n2 = i8 * 20 + self.address;
             Member(CharaFootSound, foot, uint32_t(n2 + 3432)) = -1;
             Pointer<CharaFootSound>(n2 + 3424)->frame = -1;
         }
@@ -654,7 +626,7 @@ namespace dc::game
             Pointer<TitleLightSet> titleLightSet(n3 + (frame + 0));
             if (0.0f != asFloat(titleLightSet->dirX[92]) || 0.0f != asFloat(titleLightSet->dirY[92]) || 0.0f != asFloat(titleLightSet->dirZ[92]))
                 break;
-            int n4 = ((i2 << 1) + i2) << 4;
+            int n4 = i2 * 48;
             if (Member(CFakePointLight, active, uint32_t(n4 + self.address + 3368)))
             {
                 callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x1b0));
@@ -723,7 +695,7 @@ namespace dc::game
     }
 
     // void CCharacter::SetFootSound(float, float, int): a foot sound set on the motion's frames.
-    DC_FUNCTION(0x1380e0, "SetFootSound__10CCharacterFffi", int, CCharacter_SetFootSound, (int self, Float a1, Float a2, int a3))
+    DC_FUNCTION(0x1380e0, "SetFootSound__10CCharacterFffi", void, CCharacter_SetFootSound, (int self, Float a1, Float a2, int a3))
     {
         int i, n, i2, n2;
         Pointer<CharaFootSound> charaFootSound, charaFootSound2;
@@ -733,7 +705,7 @@ namespace dc::game
             if (i >= 6)
                 goto L1;
             loopTurned();
-            n = self + (((i << 2) + i) << 2);
+            n = self + i * 20;
             charaFootSound = Pointer<CharaFootSound>(n + 3424);
             if (Float(int(Pointer<CharaFootSound>(n + 3424)->frame)) < 0.0f)
                 break;
@@ -747,16 +719,16 @@ namespace dc::game
         for (;;)
         {
             if (i2 >= 6)
-                return 1;
+                return;
             loopTurned();
-            n2 = self + (((i2 << 2) + i2) << 2);
+            n2 = self + i2 * 20;
             charaFootSound2 = Pointer<CharaFootSound>(n2 + 3424);
             if (Float(int(Pointer<CharaFootSound>(n2 + 3424)->frame)) < 0.0f)
             {
                 charaFootSound2->frame = fptosi(a2);
                 charaFootSound2->foot = 1;
                 charaFootSound2->motion = a3;
-                return 1;
+                return;
             }
             i2++;
         }
@@ -795,9 +767,9 @@ namespace dc::game
             if (i >= 32)
                 return;
             loopTurned();
-            if (a1 < 0 || Member(CharaEvent, motion, uint32_t((((i << 2) + i) << 2) + self + 3572)) == a1)
+            if (a1 < 0 || Member(CharaEvent, motion, uint32_t(i * 20 + self + 3572)) == a1)
             {
-                int n = (((i << 2) + i) << 2) + self;
+                int n = i * 20 + self;
                 Member(CharaEvent, sound, uint32_t(n + 3568)) = -1;
                 Pointer<CharaEvent>(n + 3560)->frame = -1;
                 Member(CharaEvent, word10, uint32_t(n + 3576)) = 0;
@@ -815,7 +787,7 @@ namespace dc::game
             if (i >= 2)
                 return;
             loopTurned();
-            int n = (((i << 1) + i) << 4) + self;
+            int n = i * 48 + self;
             Member(CFakePointLight, active, uint32_t(n + 3368)) = 0;
             Member(CFakePointLight, positionW, uint32_t(n + 3372)) = Float(-1.0f).bits;
             i++;
@@ -967,7 +939,8 @@ namespace dc::game
         int i6 = 0;
         int i7 = 0;
         int i8 = 0;
-        for (int i9 = 0; turn(i9 < 3); i9++)
+        int i9;
+        for (i9 = 0; turn(i9 < 3); i9++)
         {
             int n = i9 << 4;
             int n2 = (i9 << 2) + (frame + 0);
@@ -1189,7 +1162,7 @@ namespace dc::game
                 }
             }
             else
-                at_104698(0x298f18);
+                printf(int(0x298f18), n5, i4, i5, i6, i7, i8, i9);
             if (!i)
             {
                 for (int i13 = 0; turn(i13 < 5); i13++)
@@ -1223,7 +1196,7 @@ namespace dc::game
         int i, n, n2, n3, n4, n5;
         for (i = 0; turn(i < 2); i++)
         {
-            n = ((i << 1) + i) << 4;
+            n = i * 48;
             n2 = n + self;
             n3 = n2 + 3368;
             if (!Member(CFakePointLight, active, uint32_t(n2 + 3368)))
@@ -1275,7 +1248,7 @@ namespace dc::game
             if (i >= 32)
                 return;
             loopTurned();
-            Pointer<CCharacter> character(self + (((i << 2) + i) << 2));
+            Pointer<CCharacter> character(self + i * 20);
             n = character.address + 3560;
             if (Float(int(character->events[0].frame)) < 0.0f)
                 break;
@@ -1451,155 +1424,143 @@ namespace dc::game
     }
 
     // CActionSeq::SetPos(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x154fc0, "SetPos__10CActionSeqFPf", int, CActionSeq_SetPos, (int self, int a1))
+    DC_FUNCTION(0x154fc0, "SetPos__10CActionSeqFPf", void, CActionSeq_SetPos, (int self, int a1))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 1;
         sceVu0CopyVector(nextMoveSeq.address + 16, a1);
         sceVu0CopyVector(self + 48, a1);
         nextMoveSeq->frames = 0;
-        return 1;
     }
 
     // CActionSeq::RotRefSeq(float *, float): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x155040, "RotRefSeq__10CActionSeqFPff", int, CActionSeq_RotRefSeq, (int self, int a1, Float a2))
+    DC_FUNCTION(0x155040, "RotRefSeq__10CActionSeqFPff", void, CActionSeq_RotRefSeq, (int self, int a1, Float a2))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 4;
         sceVu0CopyVector(nextMoveSeq.address + 16, a1);
         nextMoveSeq->params[3] = a2.bits;
         nextMoveSeq->frames = 0;
-        return 4;
     }
 
     // CActionSeq::RotAngleSeq(float, float): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x1550b0, "RotAngleSeq__10CActionSeqFff", int, CActionSeq_RotAngleSeq, (int self, Float a1, Float a2))
+    DC_FUNCTION(0x1550b0, "RotAngleSeq__10CActionSeqFff", void, CActionSeq_RotAngleSeq, (int self, Float a1, Float a2))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 6;
         nextMoveSeq->params[0] = 0;
         nextMoveSeq->params[1] = a1.bits;
         nextMoveSeq->params[2] = 0;
         nextMoveSeq->params[3] = a2.bits;
         nextMoveSeq->frames = 0;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::RotMoveSeq(float): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x155110, "RotMoveSeq__10CActionSeqFf", int, CActionSeq_RotMoveSeq, (int self, Float a1))
+    DC_FUNCTION(0x155110, "RotMoveSeq__10CActionSeqFf", void, CActionSeq_RotMoveSeq, (int self, Float a1))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 5;
         nextMoveSeq->params[3] = a1.bits;
         nextMoveSeq->frames = 0;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::ClearRotSeq(): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x155160, "ClearRotSeq__10CActionSeqFv", int, CActionSeq_ClearRotSeq, (int self))
+    DC_FUNCTION(0x155160, "ClearRotSeq__10CActionSeqFv", void, CActionSeq_ClearRotSeq, (int self))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 7;
         nextMoveSeq->frames = 0;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::WaitRotSeq(): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x1551a0, "WaitRotSeq__10CActionSeqFv", int, CActionSeq_WaitRotSeq, (int self))
+    DC_FUNCTION(0x1551a0, "WaitRotSeq__10CActionSeqFv", void, CActionSeq_WaitRotSeq, (int self))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 8;
         nextMoveSeq->frames = 0;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::SetRot(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x1551e0, "SetRot__10CActionSeqFPf", int, CActionSeq_SetRot, (int self, int a1))
+    DC_FUNCTION(0x1551e0, "SetRot__10CActionSeqFPf", void, CActionSeq_SetRot, (int self, int a1))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 10;
         sceVu0CopyVector(nextMoveSeq.address + 16, a1);
         nextMoveSeq->frames = 0;
-        return 10;
     }
 
     // CActionSeq::SetDelayRot(int): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x155240, "SetDelayRot__10CActionSeqFi", int, CActionSeq_SetDelayRot, (int self, int a1))
+    DC_FUNCTION(0x155240, "SetDelayRot__10CActionSeqFi", void, CActionSeq_SetDelayRot, (int self, int a1))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 11;
         nextMoveSeq->frames = a1;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::MotionTrg(int): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x155280, "MotionTrg__10CActionSeqFi", int, CActionSeq_MotionTrg, (int self, int a1))
+    DC_FUNCTION(0x155280, "MotionTrg__10CActionSeqFi", void, CActionSeq_MotionTrg, (int self, int a1))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 14;
         nextMoveSeq->frames = a1;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::AnimeTrg(int): it calls CActionSeq::NextMoveSeq.
-    DC_FUNCTION(0x1552c0, "AnimeTrg__10CActionSeqFi", int, CActionSeq_AnimeTrg, (int self, int a1))
+    DC_FUNCTION(0x1552c0, "AnimeTrg__10CActionSeqFi", void, CActionSeq_AnimeTrg, (int self, int a1))
     {
         Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
         if (!nextMoveSeq)
-            return nextMoveSeq.address;
+            return;
         nextMoveSeq->kind = 18;
         nextMoveSeq->frames = a1;
-        return nextMoveSeq.address;
     }
 
     // CActionSeq::MotionSeq(int, int, float, int): it calls CActionSeq::NextMotionSeq.
-    DC_FUNCTION(0x155300, "MotionSeq__10CActionSeqFiifi", int, CActionSeq_MotionSeq, (int self, int a1, int a2, Float a3, int a4))
+    DC_FUNCTION(0x155300, "MotionSeq__10CActionSeqFiifi", void, CActionSeq_MotionSeq, (int self, int a1, int a2, Float a3, int a4))
     {
         Pointer<ActSeq> nextMotionSeq(CActionSeq_NextMotionSeq(self));
         if (!nextMotionSeq)
-            return nextMotionSeq.address;
+            return;
         nextMotionSeq->kind = 12;
         nextMotionSeq->frames = 0;
         nextMotionSeq->params[0] = a1;
         nextMotionSeq->params[1] = a2;
         nextMotionSeq->params[2] = a3.bits;
         nextMotionSeq->params[3] = a4 & 4;
-        return nextMotionSeq.address;
     }
 
     // CActionSeq::AnimeSeq(int, int, int, int): it calls CActionSeq::NextAnimeSeq.
-    DC_FUNCTION(0x155380, "AnimeSeq__10CActionSeqFiiii", int, CActionSeq_AnimeSeq, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x155380, "AnimeSeq__10CActionSeqFiiii", void, CActionSeq_AnimeSeq, (int self, int a1, int a2, int a3, int a4))
     {
         Pointer<ActSeq> nextAnimeSeq(CActionSeq_NextAnimeSeq(self));
         if (!nextAnimeSeq)
-            return nextAnimeSeq.address;
+            return;
         nextAnimeSeq->kind = 15;
         nextAnimeSeq->frames = a3;
         nextAnimeSeq->params[0] = a1;
         nextAnimeSeq->params[1] = a2;
         nextAnimeSeq->params[2] = 0;
         if (a3 <= 0)
-            return nextAnimeSeq.address;
+            return;
         nextAnimeSeq->params[2] = a4;
-        return nextAnimeSeq.address;
     }
 
     // CActionSeq::CheckEnd(): a leaf (no calls).
@@ -1613,7 +1574,7 @@ namespace dc::game
             n = 1;
         int n2 = self->moveHead < 1;
         if (n2)
-            n2 = n;
+            n2 = n != 0;
         if (n2)
             return self->animeHead < 1 & 255;
         return n2 & 255;
@@ -1632,29 +1593,28 @@ namespace dc::game
 
     // CNPCharacter::PlaySeq(): it calls CNPCharacter::CheckSeq, CNPCharacter::GetNowSeq, sceVu0SubVector,
     // sceVu0Normalize, sceVu0ScaleVector, sceVu0CopyVector, DistVector, CNPCharacter::NextSeq and others.
-    DC_FUNCTION(0x156140, "PlaySeq__12CNPCharacterFv", int, CNPCharacter_PlaySeq, (Pointer<CNPCharacter> self))
+    DC_FUNCTION(0x156140, "PlaySeq__12CNPCharacterFv", void, CNPCharacter_PlaySeq, (Pointer<CNPCharacter> self))
     {
         Frame<0x70> frame;
-        int seq = CNPCharacter_CheckSeq(self);
-        if (!seq)
-            return seq;
+        if (!CNPCharacter_CheckSeq(self))
+            return;
         if (!self->seqOn)
-            return seq;
+            return;
         Pointer<NpcSeq> nowSeq(CNPCharacter_GetNowSeq(self));
-        int nextSeq = callAt<int>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x30));
+        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x30));
         int kind = nowSeq->kind;
         if (kind == 2)
         {
             nowSeq->waitFrames--;
             if (int(nowSeq->waitFrames) < 0)
-                nextSeq = CNPCharacter_NextSeq(self);
+                CNPCharacter_NextSeq(self);
             self->motionNo = 0;
             self->motionFlags = 0;
             self->motionOverride = 0xbf800000;
-            return nextSeq;
+            return;
         }
         if (kind != 1)
-            return nextSeq;
+            return;
         sceVu0SubVector(frame + 0x40, nowSeq.address + 16, frame + 0x30);
         Member(FVector, y, frame + 0x44) = 0;
         int n = frame + 0x40;
@@ -1677,15 +1637,14 @@ namespace dc::game
         Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(Member(FVector, z, frame + 0x48)));
         Float angleInterpolate = AngleInterpolate(asFloat(self->rotY), atan2f2, asFloat(*Pointer<uint32_t>(0x2a1870)), 0);
         callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->setRotationXyz, int(self.address), Float(0.0f), Float(angleInterpolate), Float(0.0f));
-        int n3 = callAt<int>(Pointer<CCharacterVtbl>(self->vtable)->setPositionPtr, int(self.address), int(frame + 0x50));
+        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->setPositionPtr, int(self.address), int(frame + 0x50));
         self->motionNo = 1;
         self->motionFlags = 0;
         self->motionOverride = 0xbf800000;
-        return n3;
     }
 
     // CNPCharacter::SetSeq(float *, float): it calls CNPCharacter::GetNextSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x1563a0, "SetSeq__12CNPCharacterFPff", int, CNPCharacter_SetSeq, (int self, int a1, Float a2))
+    DC_FUNCTION(0x1563a0, "SetSeq__12CNPCharacterFPff", void, CNPCharacter_SetSeq, (int self, int a1, Float a2))
     {
         Pointer<NpcSeq> nextSeq(CNPCharacter_GetNextSeq(self));
         nextSeq->kind = 1;
@@ -1693,7 +1652,6 @@ namespace dc::game
         nextSeq->speed = a2.bits;
         nextSeq->speed2 = a2.bits;
         nextSeq->speed3 = a2.bits;
-        return 1;
     }
 
     // CNPCharacter::DrawShadow(): it calls CCharacter::DrawShadow.
@@ -1801,80 +1759,33 @@ namespace dc::game
 
     // CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, CDataAlloc2<1> *): it calls
     // ReadInfo.
-    DC_ROUTINE(0x139820,
-               "LoadPackData__10CCharacterFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x139820, "LoadPackData__10CCharacterFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P14CDataAlloc2<1>", void, CCharacter_LoadPackData2, (int self, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x139840: goto L139840;
-        default: break;
-        }
-        call.open(0x20, saves);
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = 0;
-        r[10] = {};
-        r[11] = {};
-        if (call.callGuest(8, 0x139d10, 0x139840)) // ReadInfo
-            return;
-    L139840:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<StackArgs>(frame + 0)->arg9 = 0;
+        Member(StackArgs, arg10, frame + 0x8) = 0;
+        ReadInfo(self, a1, a2, a3, a4, a5, 0, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
     }
-    DC_RESUMES(0x139820, 0x139840);
 
     // CCharacter::LoadPackData2(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int): it calls
     // ReadInfo.
-    DC_ROUTINE(0x139850, "LoadPackData2__10CCharacterFPUiPcP14CDataAlloc2<1>iP14CDataAlloc2<1>i", calls, v0)
+    DC_FUNCTION(0x139850, "LoadPackData2__10CCharacterFPUiPcP14CDataAlloc2<1>iP14CDataAlloc2<1>i", void, CCharacter_LoadPackData23, (int self, int a1, int a2, int a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x13987c: goto L13987c;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2] = r[8];
-        r[11] = r[9];
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[10].ud[0];
-        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = 0;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[10] = r[2];
-        if (call.callGuest(8, 0x139d10, 0x13987c)) // ReadInfo
-            return;
-    L13987c:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a6);
+        Member(StackArgs, arg10, frame + 0x8) = 0;
+        ReadInfo(self, a1, a2, a3, a3, a3, a4, a5, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
     }
-    DC_RESUMES(0x139850, 0x13987c);
 
     // CCharacter::LoadPackData3(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int, int): it calls
     // ReadInfo.
-    DC_ROUTINE(0x139890, "LoadPackData3__10CCharacterFPUiPcP14CDataAlloc2<1>iP14CDataAlloc2<1>ii", calls, v0)
+    DC_FUNCTION(0x139890, "LoadPackData3__10CCharacterFPUiPcP14CDataAlloc2<1>iP14CDataAlloc2<1>ii", void, CCharacter_LoadPackData3, (int self, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x1398c0: goto L1398c0;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[3] = r[8];
-        r[2] = r[9];
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[11].ud[0];
-        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[10].ud[0];
-        r[8] = r[7];
-        r[9] = r[7];
-        r[10] = r[3];
-        r[11] = r[2];
-        if (call.callGuest(8, 0x139d10, 0x1398c0)) // ReadInfo
-            return;
-    L1398c0:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a7);
+        Member(StackArgs, arg10, frame + 0x8) = uint64_t(a6);
+        ReadInfo(self, a1, a2, a3, a3, a3, a4, a5, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
     }
-    DC_RESUMES(0x139890, 0x1398c0);
 
     // CActionSeq::Play(): it calls DeleteSeq, sceVu0CopyVector, sceVu0SubVector, sceVu0ScaleVector, sceVu0AddVector,
     // AngleInterpolate, AngleCmp, atan2f and others.
@@ -2214,29 +2125,26 @@ namespace dc::game
     }
 
     // CVisualPolyVu1::__as(const CVisualPolyVu1 &): it calls CVisualVu1::__as.
-    DC_FUNCTION(0x143360, "__as__14CVisualPolyVu1FRC14CVisualPolyVu1", int, CVisualPolyVu1_assign, (int self, int a1))
+    DC_FUNCTION(0x143360, "__as__14CVisualPolyVu1FRC14CVisualPolyVu1", void, CVisualPolyVu1_assign, (int self, int a1))
     {
         CVisualVu1_assign(self, a1);
-        return self;
     }
 
     // CVisualVu1::__as(const CVisualVu1 &): it calls CVisual::__as.
-    DC_FUNCTION(0x143390, "__as__10CVisualVu1FRC10CVisualVu1", int, CVisualVu1_assign, (Pointer<CVisualVu1> self, Pointer<CVisualVu1> a1))
+    DC_FUNCTION(0x143390, "__as__10CVisualVu1FRC10CVisualVu1", void, CVisualVu1_assign, (Pointer<CVisualVu1> self, Pointer<CVisualVu1> a1))
     {
         CVisual_assign(self, a1);
         self->word10 = a1->word10;
         self->word14 = a1->word14;
         self->vuData = a1->vuData;
         self->vuDataSize = a1->vuDataSize;
-        return self.address;
     }
 
     // CVisual::__as(const CVisual &): a leaf (no calls).
-    DC_FUNCTION(0x1433f0, "__as__7CVisualFRC7CVisual", int, CVisual_assign, (Pointer<CVisual> self, Pointer<CVisual> a1))
+    DC_FUNCTION(0x1433f0, "__as__7CVisualFRC7CVisual", void, CVisual_assign, (Pointer<CVisual> self, Pointer<CVisual> a1))
     {
         self->word00 = a1->word00;
         self->word04 = a1->word04;
-        return self.address;
     }
 
     // CategoryAttr::CategoryAttr(): it calls CategoryAttr::Initialize.
@@ -2274,8 +2182,8 @@ namespace dc::game
     }
 
     // CTextureAnime::CTextureAnime(): it calls CTextureAnime::CTextureAnime.
-    DC_FUNCTION(0x143620, "__ct__13CTextureAnimeFv", int, CTextureAnime_construct, (int self))
+    DC_FUNCTION(0x143620, "__ct__13CTextureAnimeFv", void, CTextureAnime_construct, (int self))
     {
-        return CTextureAnime_construct2(self, 0, 0);
+        CTextureAnime_construct2(self, 0, 0);
     }
 }

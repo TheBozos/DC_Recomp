@@ -124,18 +124,52 @@ namespace dc::decomp
         DcPort g_port;
 
         // A routine's body: DC's C++, or the shared routine bound there.
+        bool g_nativeRan = false; // a native routine ran since the check in progress cleared it
+
+        // The temporaries a caller had before a native routine, put back after it but for the result: the original's
+        // compiler keeps values in the ones a function it knows leaves alone, and a caller in the register form (or
+        // recompiled) counts on them.
+        struct Temporaries
+        {
+            explicit Temporaries(const R5900Context &c) : hi(c.hi), lo(c.lo), hi1(c.hi1), lo1(c.lo1)
+            {
+                std::memcpy(low, &c.r[1], sizeof low);
+                std::memcpy(high, &c.r[24], sizeof high);
+                std::memcpy(floats, c.fu, sizeof floats);
+            }
+            void back(R5900Context &c, Result result) const
+            {
+                const auto v0 = c.r[2];
+                const uint32_t f0 = c.fu[0];
+                std::memcpy(&c.r[1], low, sizeof low);
+                std::memcpy(&c.r[24], high, sizeof high);
+                std::memcpy(c.fu, floats, sizeof floats);
+                c.hi = hi, c.lo = lo, c.hi1 = hi1, c.lo1 = lo1;
+                if (result == Result::v0)
+                    c.r[2] = v0;
+                else if (result == Result::f0)
+                    c.fu[0] = f0;
+            }
+            uint8_t low[15 * 16], high[2 * 16];
+            uint32_t floats[20];
+            uint64_t hi, lo, hi1, lo1;
+        };
+
         void invoke(const Routine &r, const Call &call)
         {
             if (r.native)
             {
+                g_nativeRan = true;
                 // Its return address stays here (its own calls write ra), its machine is the context it is called on.
                 const Machine was = std::exchange(g_machine, Machine{call.ram, call.ctx, call.rt});
                 const uint64_t ra = call.ctx->r[31].ud[0];
+                const Temporaries kept(*call.ctx);
                 // Not the address it returns to itself: the engine takes a routine that comes back at the return
                 // address it was entered with as one that just returned.
                 g_machine.site = kNativeSites[ra == kNativeSites[0]];
                 r.body(call);
                 call.ctx->r[31].ud[0] = ra;
+                kept.back(*call.ctx, r.result);
                 g_machine = was;
                 return;
             }
@@ -574,7 +608,10 @@ namespace dc::decomp
             const uint64_t limit = ctx->cycleLimit;
             ctx->cycleLimit = ~0ull;
             g_noStops = true;
+            const bool ranBefore = std::exchange(g_nativeRan, false);
             invoke(*b.routine, Call{ram, ctx, rt, from});
+            const bool nativeRan = g_nativeRan;
+            g_nativeRan |= ranBefore;
             g_noStops = false;
             const bool soundTouched = !g_sound.armed;
             g_sound.armed = false;
@@ -668,8 +705,9 @@ namespace dc::decomp
                 report(b, what, o, d);
                 ok = false;
             }
-            // A native routine (DC_FUNCTION) answers for its result and the registers a call preserves, no temporary.
-            const bool native = b.routine->native;
+            // A native routine (DC_FUNCTION) answers for its result and the registers a call preserves, no temporary; nor
+            // does one that ran a native routine, whose temporaries are left in the registers.
+            const bool native = nativeRan;
             const auto answersFor = [&](int r) {
                 return !native || (r >= 16 && r <= 23) || r >= 28 || (r == 2 && b.routine->result == Result::v0);
             };
@@ -777,6 +815,7 @@ namespace dc::decomp
             int through = 0;           // the depth (from there) down to which its routines return through the dispatcher
             // Set aside: where it goes on, and its own part of g_running.
             uint32_t site = 0, sp = 0;
+            uint64_t stop = 0; // g_ran at that stop
             std::vector<Running> running;
         };
         void drop(Base *b)
@@ -787,6 +826,7 @@ namespace dc::decomp
         std::vector<Base *> g_idle;   // stacks to use again
         std::vector<Base *> g_aside;  // set aside, the innermost of a thread last
         Base *g_base = nullptr;       // the one that runs
+        uint64_t g_ran = 0;           // times a stack was entered or gone on: one stop sets its thread's aside with none between
 
         void baseBody()
         {
@@ -813,6 +853,7 @@ namespace dc::decomp
             const Machine machine = g_machine;
             b->caller = fiber::running();
             g_base = b;
+            ++g_ran;
             g_entered += outcall;
             fiber::switchTo(b->stack);
             g_entered -= outcall;
@@ -845,13 +886,14 @@ namespace dc::decomp
         {
             const Machine self = g_machine;
             Base &b = *g_base;
-            b.site = site, b.sp = sp, b.ctx = self.ctx;
+            b.site = site, b.sp = sp, b.ctx = self.ctx, b.stop = g_ran;
             const int levels = g_depth - b.depth;
             b.through = levels;
             b.running.assign(g_running + std::min(b.depth, kRunning), g_running + std::min(g_depth, kRunning));
             g_depth = b.depth;
-            // A stack this thread set aside below this one's sp is dead: its routines were left for good.
-            std::erase_if(g_aside, [&](Base *a) { return a->ctx == b.ctx && a->sp < b.sp && (drop(a), true); });
+            // A stack this thread set aside below this one's sp is dead, its routines left for good, unless this very
+            // stop set it aside: it is this one's callee, stopped on the way out here.
+            std::erase_if(g_aside, [&](Base *a) { return a->ctx == b.ctx && a->sp < b.sp && a->stop != b.stop && (drop(a), true); });
             g_aside.push_back(&b);
             if (g_traceStacks)
                 std::fprintf(stderr, "[dc:decomp] aside: %s at 0x%06x sp 0x%08x pc 0x%06x, %d levels\n", b.bound->routine->symbol, site, b.sp, b.ctx->pc, levels);

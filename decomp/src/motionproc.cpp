@@ -312,7 +312,7 @@ namespace dc::game
         if (a2->bbpName)
         {
             a0->bbpData = CDataAlloc2_1_Alloc(a1, (int(a2->bbpSize) >> 4) + 1);
-            at_1033b0(a0->bbpData, a2->bbpData, a2->bbpSize);
+            memcpy(a0->bbpData, a2->bbpData, a2->bbpSize);
         }
         if (a2->motName)
         {
@@ -331,7 +331,7 @@ namespace dc::game
                 int n = motData.address + 32;
                 int n2 = n1_Alloc->keyCount << 5;
                 motData = Pointer<MotFileList>(n + n2);
-                at_1033b0(n1_Alloc->keys, n, n2);
+                memcpy(n1_Alloc->keys, n, n2);
                 int motKeys = a0->motKeys;
                 if (!motKeys)
                     n1_Alloc->next = 0;
@@ -370,7 +370,7 @@ namespace dc::game
             int n5 = wgtData.address + 32;
             int n6 = n1_Alloc2->keyCount << 5;
             wgtData = Pointer<MotFileList>(n5 + n6);
-            at_1033b0(n1_Alloc2->keys, n5, n6);
+            memcpy(n1_Alloc2->keys, n5, n6);
             int wgtKeys = a0->wgtKeys;
             if (!wgtKeys)
                 n1_Alloc2->next = 0;
@@ -397,203 +397,87 @@ namespace dc::game
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF *): a frame tree's animation data
     // set up.
-    DC_ROUTINE(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", calls, v0)
+    DC_FUNCTION(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", int, AnimeDataInit2, (int a0, Pointer<MotionType> a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xe0> frame;
+        Pointer<MotionKeyList> wgtKeys(a1->wgtKeys);
+        int frame2 = -1;
+        int frameNum = CFrame_GetFrameNum(a0);
+        for (int i = 0; turn(i < frameNum); i++)
         {
-        case 0x1493e8: goto L1493e8;
-        case 0x149438: goto L149438;
-        case 0x1493f8: goto L1493f8;
-        case 0x1494b0: goto L1494b0;
-        case 0x149514: goto L149514;
-        case 0x149550: goto L149550;
-        case 0x14956c: goto L14956c;
-        case 0x149594: goto L149594;
-        case 0x1495e4: goto L1495e4;
-        case 0x149610: goto L149610;
-        case 0x149654: goto L149654;
-        case 0x14961c: goto L14961c;
-        case 0x149474: goto L149474;
-        default: break;
+            int n = a0 + i * 624;
+            Pointer<FrameInf> frameInf(a3 + i * 208);
+            a1 = Pointer<MotionType>(n + 464);
+            sceVu0CopyMatrix(frameInf.address + 16, a1.address);
+            frameInf->parent = int(*Pointer<uint32_t>(n + 272) - a0) / 624;
         }
-        call.open(0xe0, saves);
-        r[22] = r[4];
-        r[23] = r[6];
-        r[21] = r[7];
-        r[17].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[5].uw[0]));
-        r[18].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x128020, 0x1493e8)) // C::GetFrameNum
-            return;
-    L1493e8:
-        r[30] = r[2];
-        r[19] = {};
-        goto L149460;
+        int n7;
+        int frame7;
         for (;;)
         {
-        L1493f8:
-            r[16].ud[0] = sx(r[22].uw[0] + (((((r[19].uw[0] << 2) + r[19].uw[0]) << 3) - r[19].uw[0]) << 4));
-            r[2].ud[0] = sx(((((r[19].uw[0] << 1) + r[19].uw[0]) << 2) + r[19].uw[0]) << 4);
-            r[20].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-            r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x1d0);
-            if (call.callGuest(8, 0x121840, 0x149438)) // sceVu0CopyMatrix
-                return;
-        L149438:
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x110) - r[22].uw[0]);
-            r[2].ud[0] = 0x270;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            if (r[2].ud[0] == 0)
+            if (!wgtKeys)
+                return 1;
+            loopTurned();
+            if (wgtKeys->kind != 200)
             {
-                call.ctx->pc = 0x149450; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[2].ud[0] = call.ctx->lo;
-            DC_FIELD(FrameInf, parent, call.ram, r[20].uw[0]) = r[2].uw[0];
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L149460:
-            r[2].ud[0] = sd(r[19].ud[0]) < sd(r[30].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1493f8))
-                return;
-        }
-        goto L149678;
-        for (;;)
-        {
-        L149474:
-            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, kind, call.ram, r[17].uw[0]));
-            r[2].ud[0] = 0xc8;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[4].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, r[17].uw[0]));
-                r[2].ud[0] = sx(word(call, (r[22].uw[0] + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 4)) + 0x110));
-                r[19] = {};
-                goto L1494d4;
-            L1494b0:
-                r[3].ud[0] = sx(r[22].uw[0] + (((((r[19].uw[0] << 2) + r[19].uw[0]) << 3) - r[19].uw[0]) << 4));
-                if (r[2].ud[0] != r[3].ud[0])
+                int parentFrame = wgtKeys->parentFrame;
+                int n2 = *Pointer<uint32_t>(a0 + parentFrame * 624 + 272);
+                for (int i2 = 0; turn(uint32_t(i2) < uint32_t(parentFrame)); i2++)
                 {
-                    r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                L1494d4:
-                    r[3].ud[0] = r[19].ud[0] < r[4].ud[0] ? 1 : 0;
-                    if (r[3].ud[0] != 0)
-                    {
-                        if (call.checkpoint(32, 0x1494b0))
-                            return;
-                        goto L1494b0;
-                    }
+                    if (n2 == a0 + i2 * 624)
+                        break;
                 }
-                r[4].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                if (r[18].ud[0] != r[4].ud[0])
+                int frame3 = wgtKeys->frame;
+                if (frame2 != frame3)
                 {
-                    r[16].ud[0] = sx(r[22].uw[0] + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 4));
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x110));
-                    r[19] = {};
-                    goto L149538;
-                L149514:
-                    r[3].ud[0] = sx(r[22].uw[0] + (((((r[19].uw[0] << 2) + r[19].uw[0]) << 3) - r[19].uw[0]) << 4));
-                    if (r[2].ud[0] != r[3].ud[0])
+                    int n3 = a0 + frame3 * 624;
+                    int n4 = *Pointer<uint32_t>(n3 + 272);
+                    for (int i3 = 0; turn(uint32_t(i3) < uint32_t(frame3)); i3++)
                     {
-                        r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                    L149538:
-                        r[3].ud[0] = r[19].ud[0] < r[4].ud[0] ? 1 : 0;
-                        if (r[3].ud[0] != 0)
+                        if (n4 == a0 + i3 * 624)
+                            break;
+                    }
+                    Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(n3));
+                    if (visual)
+                    {
+                        int n5 = callAt<int>(Pointer<CVisualVu1Vtbl>(visual->vtable)->getMDTDataAddress, int(visual.address), int(a1.address));
+                        int n6 = n5 + *Pointer<uint32_t>(n5 + 16);
+                        int n1_Alloc = CDataAlloc2_1_Alloc(a2, (*Pointer<uint32_t>(n5 + 12) << 4 >> 4) + 1);
+                        int frame4 = wgtKeys->frame;
+                        Pointer<FrameInf>(frame4 * 208 + a3)->bones = n1_Alloc;
+                        int frame5 = wgtKeys->frame;
+                        Pointer<FrameInf>(frame5 * 208 + a3)->boneQuads = *Pointer<uint32_t>(n5 + 12);
+                        sceVu0UnitMatrix(frame + 0xa0);
+                        int frame6 = wgtKeys->frame;
+                        a1 = Pointer<MotionType>(a3 + frame6 * 208 + 16);
+                        sceVu0CopyMatrix(frame + 0xa0, a1.address);
+                        for (int i4 = 0; turn(uint32_t(i4) < *Pointer<uint32_t>(n5 + 12)); i4++)
                         {
-                            if (call.checkpoint(32, 0x149514))
-                                return;
-                            goto L149514;
+                            n7 = i4 << 4;
+                            frame7 = wgtKeys->frame;
+                            a1 = Pointer<MotionType>(frame + 0xa0);
+                            sceVu0ApplyMatrix(Pointer<FrameInf>(frame7 * 208 + a3)->bones + n7, a1.address, n6 + n7);
                         }
                     }
-                    r[4] = r[16];
-                    if (call.callGuest(8, 0x12a220, 0x149550)) // CFrameVu1::GetVisual
-                        return;
-                L149550:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[4] = r[2];
-                        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
-                        if (call.callGuest(8, r[25].uw[0], 0x14956c))
-                            return;
-                    L14956c:
-                        r[18] = r[2];
-                        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
-                        r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        r[2].ud[0] = sx((word(call, r[2].uw[0] + 0xc) << 4) >> 4);
-                        r[5].ud[0] = sx(r[2].uw[0] + 0x1);
-                        r[4] = r[23];
-                        if (call.callGuest(8, 0x1278a0, 0x149594)) // CDataAlloc2_1_::Alloc
-                            return;
-                    L149594:
-                        r[4].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                        DC_MEMBER(FrameInf, bones, call.ram, ((((((r[4].uw[0] << 1) + r[4].uw[0]) << 2) + r[4].uw[0]) << 4) + r[21].uw[0]) + 0x8) = r[2].uw[0];
-                        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                        r[2].ud[0] = sx((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]);
-                        DC_FIELD(FrameInf, boneQuads, call.ram, r[2].uw[0]) = word(call, r[18].uw[0] + 0xc);
-                        r[4].ud[0] = sx(call.sp() + 0xa0);
-                        if (call.callGuest(8, 0x1218a8, 0x1495e4)) // sceVu0UnitMatrix
-                            return;
-                    L1495e4:
-                        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                        r[2].ud[0] = sx(r[21].uw[0] + (((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
-                        r[4].ud[0] = sx(call.sp() + 0xa0);
-                        r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-                        if (call.callGuest(8, 0x121840, 0x149610)) // sceVu0CopyMatrix
-                            return;
-                    L149610:
-                        r[19] = {};
-                        goto L149658;
-                        for (;;)
-                        {
-                        L14961c:
-                            r[5].ud[0] = sx(r[19].uw[0] << 4);
-                            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                            r[2].ud[0] = sx(DC_MEMBER(FrameInf, bones, call.ram, ((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]) + 0x8));
-                            r[4].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
-                            r[6].ud[0] = sx(r[16].uw[0] + r[5].uw[0]);
-                            r[5].ud[0] = sx(call.sp() + 0xa0);
-                            if (call.callGuest(8, 0x121588, 0x149654)) // sceVu0ApplyMatrix
-                                return;
-                        L149654:
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                        L149658:
-                            r[2].ud[0] = r[19].ud[0] < sx(word(call, r[18].uw[0] + 0xc)) ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x14961c))
-                                return;
-                        }
-                    }
-                    r[18].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
+                    frame2 = wgtKeys->frame;
                 }
             }
-            r[17].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, r[17].uw[0]));
-        L149678:
-            if (r[17].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x149474))
-                return;
+            wgtKeys = Pointer<MotionKeyList>(wgtKeys->next);
         }
-        r[2].ud[0] = 1;
-        call.close(0xe0, saves);
     }
-    DC_RESUMES(0x1493a0, 0x1493e8, 0x149438, 0x1493f8, 0x1494b0, 0x149514, 0x149550, 0x14956c, 0x149594, 0x1495e4,
-               0x149610, 0x149654, 0x14961c, 0x149474);
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF **): the same, for a list of frame
     // infos.
     DC_FUNCTION(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", int, AnimeDataInit, (int a0, int a1, int a2, int a3))
     {
         int n = CFrame_GetFrameNum(a0) + 10;
-        *Pointer<uint32_t>(a3) = CDataAlloc2_1_Alloc64(a2, (uint32_t(((((n << 1) + n) << 2) + n) << 4) >> 4) + 1);
+        *Pointer<uint32_t>(a3) = CDataAlloc2_1_Alloc64(a2, (uint32_t(n * 208) >> 4) + 1);
         return AnimeDataInit2(a0, a1, a2, *Pointer<uint32_t>(a3));
     }
 
     // SetMotionEX(CFrame *, tagMOTION_TYPE *, MOTION_INFO *, MOTION_STATE *, tagFRAME_INF *): it calls fptoui,
     // MotionProc, LookAt, MotionProc2.
-    DC_FUNCTION(0x148d00, "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", int, SetMotionEX, (int a0, Pointer<MotionType> a1, Pointer<MotionInfo> a2, Pointer<MotionState> a3, int a4))
+    DC_FUNCTION(0x148d00, "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", void, SetMotionEX, (int a0, Pointer<MotionType> a1, Pointer<MotionInfo> a2, Pointer<MotionState> a3, int a4))
     {
         int motion = a3->motion;
         if (a3->motionPlaying != motion || a3->blending)
@@ -601,8 +485,7 @@ namespace dc::game
             if (!a3->blending)
                 a3->blend = 0;
             a3->blending = 1;
-            int fptoui2 = fptoui(asFloat(a3->time));
-            a3->key = fptoui2;
+            a3->key = fptoui(asFloat(a3->time));
             a3->blend = (asFloat(a3->blend) + asFloat(a3->blendStep)).bits;
             a3->motionPlaying = a3->motion;
             if (asFloat(a3->blend) >= 1.0f)
@@ -621,28 +504,24 @@ namespace dc::game
                 a3->blend = 0;
                 a3->blending = 0;
             }
-            int motKeys = a1->motKeys;
-            while (turn(motKeys))
+            for (int motKeys = a1->motKeys; turn(motKeys); motKeys = MotionProc(a0, a3, motKeys))
             {
-                fptoui2 = MotionProc(a0, a3, motKeys);
-                motKeys = fptoui2;
             }
             if (a3->lookAtOn)
             {
                 int lookTarget = a3->lookTarget;
                 if (lookTarget)
-                    fptoui2 = LookAt2(a3->lookFrame, lookTarget, a3->lookConstraint);
+                    LookAt2(a3->lookFrame, lookTarget, a3->lookConstraint);
                 else
-                    fptoui2 = LookAt(a3->lookFrame, a3.address + 48, a3->lookConstraint);
+                    LookAt(a3->lookFrame, a3.address + 48, a3->lookConstraint);
             }
             int wgtKeys = a1->wgtKeys;
             for (;;)
             {
                 if (!wgtKeys)
-                    return fptoui2;
+                    return;
                 loopTurned();
-                fptoui2 = MotionProc2(a0, a1, a4, wgtKeys);
-                wgtKeys = fptoui2;
+                wgtKeys = MotionProc2(a0, a1, a4, wgtKeys);
             }
         }
         a3->motionPlaying = motion;
@@ -674,11 +553,11 @@ namespace dc::game
             wgtKeys2 = MotionProc2(a0, a1, a4, wgtKeys2);
         Float f5 = asFloat(a3->time) + asFloat(*Pointer<uint32_t>((a3->motion << 4) + a2.address + 8));
         a3->time = f5.bits;
-        int fptoui3 = fptoui(f5);
+        int fptoui2 = fptoui(f5);
         int n = (a3->motion << 4) + a2.address;
         int n2 = *Pointer<uint32_t>(n + 4);
-        if (uint32_t(fptoui3) < uint32_t(n2))
-            return fptoui3;
+        if (uint32_t(fptoui2) < uint32_t(n2))
+            return;
         a3->time = (asFloat(a3->time) - (Float(n2) - Float(int(*Pointer<uint32_t>(n))))).bits;
         a3->key = a2[int(a3->motion)].startFrame;
         a3->nextKey = a3->key + 1;
@@ -692,7 +571,6 @@ namespace dc::game
             f6 = f7 + f7;
         }
         a3->blend = (asFloat(a3->time) - f6).bits;
-        return fptoui3;
     }
 
     // NextMotionTime_GET_EX(MOTION_INFO *, MOTION_STATE *): it calls fptosi.
@@ -712,7 +590,7 @@ namespace dc::game
     }
 
     // SetRotationMatrixFromDir(float (*)[4], float *, float): it calls cosf, sinf, sceVu0UnitMatrix, sceVu0Normalize.
-    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", int, SetRotationMatrixFromDir, (Pointer<FMatrix> a0, int a1, Float a2))
+    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", void, SetRotationMatrixFromDir, (Pointer<FMatrix> a0, int a1, Float a2))
     {
         Frame<0x50> frame;
         Float cosf2 = cosf(a2);
@@ -734,12 +612,11 @@ namespace dc::game
         a0->m21 = (f * (asFloat(Member(FVector, z, uint32_t(n2))) * asFloat(Member(FVector, y, uint32_t(n)))) + asFloat(Pointer<FVector>(frame + 0x40)->x) * sinf2).bits;
         Float z = asFloat(Member(FVector, z, uint32_t(n2)));
         a0->m22 = (cosf2 + f * (z * z)).bits;
-        return 0x3f800000;
     }
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,
     // sceVu0Normalize, sceVu0SubVector, sceVu0InnerProduct, DistVector, sceVu0OuterProduct and others.
-    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", int, LookAt, (Pointer<CFrameVu1> a0, int a1, int a2))
+    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", void, LookAt, (Pointer<CFrameVu1> a0, int a1, int a2))
     {
         Frame<0x190> frame;
         sceVu0UnitMatrix(frame + 0xd0);
@@ -761,7 +638,7 @@ namespace dc::game
         Member(FVector, w, frame + 0x6c) = Float(1.0f).bits;
         Float distVector = DistVector(frame + 0x60);
         if (distVector <= asFloat(*Pointer<uint32_t>(0x2a18ac)))
-            return 0;
+            return;
         sceVu0Normalize(frame + 0x80, frame + 0x60);
         Member(FVector, w, frame + 0x8c) = Float(1.0f).bits;
         sceVu0Normalize(frame + 0x70, frame + 0x50);
@@ -772,35 +649,30 @@ namespace dc::game
         sceVu0OuterProduct(frame + 0x90, frame + 0xa0, frame + 0x70);
         sceVu0Normalize(frame + 0xb0, frame + 0x90);
         Member(FVector, w, frame + 0xbc) = Float(1.0f).bits;
-        int n = frame + 0xb0;
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x80, n);
+        Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x80, frame + 0xb0);
         if (sceVu0InnerProduct2 >= asFloat(*Pointer<uint32_t>(0x2a18b0)))
-            return 0;
-        int n2 = frame + 0x150;
-        sceVu0UnitMatrix(n2);
-        Float acosf2 = acosf(n2, n, sceVu0InnerProduct2);
+            return;
+        sceVu0UnitMatrix(frame + 0x150);
+        Float acosf2 = acosf(sceVu0InnerProduct2);
         Float f = asFloat(*Pointer<uint32_t>(0x2a18b4));
         if (acosf2 > f)
             acosf2 = f;
-        int n3 = frame + 0x70;
-        int n4 = frame + 0x80;
-        Float acosf3 = acosf(n3, n4, sceVu0InnerProduct(n3, n4));
+        Float acosf3 = acosf(sceVu0InnerProduct(frame + 0x70, frame + 0x80));
         if (acosf3 <= asFloat(*Pointer<uint32_t>(0x2a18b8)))
             SetRotationMatrixFromDir(frame + 0x150, frame + 0xa0, acosf2);
         else
             SetRotationMatrixFromDir(frame + 0x150, frame + 0xa0, -acosf2);
-        int n5 = frame + 0x110;
-        MulMatrix(n5, frame + 0x150, n5);
+        int n = frame + 0x110;
+        MulMatrix(n, frame + 0x150, n);
         CFrame_SetTransMatrix(a0, frame + 0x110);
-        return 0;
     }
 
     // LookAt(CFrameVu1 *, CFrameVu1 *, _FRAMECONSTRAINT): it calls CFrame::GetLWMatrix, LookAt.
-    DC_FUNCTION(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", int, LookAt2, (int a0, int a1, int a2))
+    DC_FUNCTION(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", void, LookAt2, (int a0, int a1, int a2))
     {
         Frame<0x70> frame;
         CFrame_GetLWMatrix(a1, frame + 0x30);
-        return LookAt(a0, frame + 0x60, a2);
+        LookAt(a0, frame + 0x60, a2);
     }
 
     // PickUpNearPoly(CCPoly *, CBoxVu0, CCPoly *, int): it calls VectorMaxMin, memcpy.

@@ -4233,11 +4233,11 @@ namespace dc::game
         word18 = w.edExchangeInfo.word18;
         for (i = 0; turn(i < 10); i++)
         {
-            n = (i << 5) + i;
-            n2 = (n + (n << 2)) << 5;
+            n = i * 33;
+            n2 = n * 160;
             n3 = n2 + 0x1d27004;
             Member(CNPCharacter, shown, uint32_t(n3)) = 0;
-            villagerInfo = Pointer<VillagerInfo>(a0 + (((i << 3) + i) << 4));
+            villagerInfo = Pointer<VillagerInfo>(a0 + i * 144);
             if (villagerInfo->placed)
             {
                 sceVu0CopyVector(frame + 0xa0, villagerInfo.address + 112);
@@ -4298,8 +4298,8 @@ namespace dc::game
             if (f < 150.0f)
             {
                 n8 = *Pointer<uint32_t>(n7 + 224);
-                n9 = (n8 << 5) + n8;
-                Member(CNPCharacter, shown, uint32_t(((n9 + (n9 << 2)) << 5) + 0x1d27004)) = 1;
+                n9 = n8 * 33;
+                Member(CNPCharacter, shown, uint32_t(n9 * 160 + 0x1d27004)) = 1;
             }
         }
         i3 = 0;
@@ -4308,8 +4308,8 @@ namespace dc::game
             if (i3 >= 10)
                 return;
             loopTurned();
-            n10 = (i3 << 5) + i3;
-            n11 = (n10 + (n10 << 2)) << 5;
+            n10 = i3 * 33;
+            n11 = n10 * 160;
             n12 = n11 + 0x1d25b90;
             CNPCharacter_Step(n12);
             CNPCharacter_ShadowStep(n12);
@@ -4341,7 +4341,7 @@ namespace dc::game
                         Member(BoxCorners, minY, frame + 0x174) = Float(-1000.0f).bits;
                         collisionFrame = CMapObject_GetCollisionFrame(parts);
                         if (collisionFrame)
-                            pickUpEditAreaPoly += CFrame_PickUpNearPoly(collisionFrame, n1_Alloc + (((pickUpEditAreaPoly << 2) + pickUpEditAreaPoly) << 4), frame + 0x160);
+                            pickUpEditAreaPoly += CFrame_PickUpNearPoly(collisionFrame, n1_Alloc + pickUpEditAreaPoly * 80, frame + 0x160);
                     }
                     if (pickUpEditAreaPoly > 0)
                     {
@@ -4397,8 +4397,8 @@ namespace dc::game
             }
             for (int i2 = 0; turn(i2 < a2 && a4); i2++)
             {
-                int n5 = (i2 << 5) + i2;
-                uint32_t n6 = (n5 + (n5 << 2)) << 5;
+                int n5 = i2 * 33;
+                uint32_t n6 = n5 * 160;
                 Pointer<CCharacter> character(a3 + n6);
                 if (CNPCharacter_CheckDraw(character))
                 {
@@ -4409,9 +4409,9 @@ namespace dc::game
                         if (*Pointer<uint32_t>(n8) & 1)
                         {
                             Pointer<CNPCharacter> nPCharacter(n6 + a3);
-                            int n9 = nPCharacter->on;
+                            int n9 = nPCharacter->on != 0;
                             if (n9)
-                                n9 = nPCharacter->homeReady;
+                                n9 = nPCharacter->homeReady != 0;
                             if (n9 & 255)
                             {
                                 *Pointer<uint32_t>(n8) = 0;
@@ -4442,8 +4442,8 @@ namespace dc::game
                 if (*Pointer<uint32_t>(a4 + (i3 << 2)) & 2)
                 {
                     int n10 = 0;
-                    int n11 = (i3 << 5) + i3;
-                    int n12 = (n11 + (n11 << 2)) << 5;
+                    int n11 = i3 * 33;
+                    int n12 = n11 * 160;
                     Pointer<CNPCharacter> nPCharacter3(n12 + a3);
                     if (nPCharacter3->on && nPCharacter3->homeReady)
                         n10 = 1;
@@ -4471,14 +4471,14 @@ namespace dc::game
             if (!a4)
                 return;
             loopTurned();
-            int n13 = (i4 << 5) + i4;
-            int n14 = (n13 + (n13 << 2)) << 5;
+            int n13 = i4 * 33;
+            int n14 = n13 * 160;
             Pointer<CNPCharacter> nPCharacter5(a3 + n14);
             if (CNPCharacter_CheckDraw(nPCharacter5) && *Pointer<uint32_t>(a4 + (i4 << 2)) & 1)
             {
-                int n15 = nPCharacter5->on;
+                int n15 = nPCharacter5->on != 0;
                 if (n15)
-                    n15 = nPCharacter5->homeReady;
+                    n15 = nPCharacter5->homeReady != 0;
                 if (n15 & 255)
                 {
                     Pointer<CNPCharacter> nPCharacter6(n14 + a3);
@@ -4504,15 +4504,15 @@ namespace dc::game
             if (i >= a2)
                 return n;
             loopTurned();
-            int n2 = (i << 5) + i;
-            int n3 = (n2 + (n2 << 2)) << 5;
+            int n2 = i * 33;
+            int n3 = n2 * 160;
             Pointer<CNPCharacter> nPCharacter(n3 + a1);
             int n4 = nPCharacter.address + 5188;
             if (int(nPCharacter->talkInfo) >= 0)
             {
-                int n5 = nPCharacter->on;
+                int n5 = nPCharacter->on != 0;
                 if (n5)
-                    n5 = nPCharacter->homeReady;
+                    n5 = nPCharacter->homeReady != 0;
                 if (n5 & 255)
                 {
                     Pointer<CNPCharacter>(n3 + a1)->word1468 = 0;
@@ -4538,7 +4538,7 @@ namespace dc::game
                             Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0xb0)->x), asFloat(Member(FVector, z, uint32_t(n8))));
                             callAt<void>(Pointer<CCharacterVtbl>(nPCharacter2->vtable)->getRotationPtr, int(nPCharacter2.address), int(frame + 0xd0));
                             int talkInfo = Member(CNPCharacter, talkInfo, uint32_t(n4));
-                            if (!AngleCmp(atan2f2, asFloat(*Pointer<uint32_t>(frame + 0xd4)), asFloat(*Pointer<uint32_t>(0x2a1a4c))) || *Pointer<uint32_t>((((talkInfo << 3) + talkInfo) << 4) + edEventInfo().villagerInfo + 108) || Pointer<CNPCharacter>(n3 + a1)->talkVariants)
+                            if (!AngleCmp(atan2f2, asFloat(*Pointer<uint32_t>(frame + 0xd4)), asFloat(*Pointer<uint32_t>(0x2a1a4c))) || *Pointer<uint32_t>(talkInfo * 144 + edEventInfo().villagerInfo + 108) || Pointer<CNPCharacter>(n3 + a1)->talkVariants)
                             {
                                 if (n < 0)
                                 {
@@ -4572,8 +4572,8 @@ namespace dc::game
             *Pointer<uint32_t>(a3 + n) = i;
             int n2 = a4 + n;
             *Pointer<uint32_t>(n2) = 0xbf800000;
-            int n3 = (i << 5) + i;
-            Pointer<CNPCharacter> nPCharacter(((n3 + (n3 << 2)) << 5) + a2);
+            int n3 = i * 33;
+            Pointer<CNPCharacter> nPCharacter(n3 * 160 + a2);
             int n4 = nPCharacter.address + 5236;
             if (nPCharacter->shown)
             {
@@ -4628,7 +4628,7 @@ namespace dc::game
     }
 
     // int EdEventNPCStep(): the villagers' frame during an event.
-    DC_FUNCTION(0x1987d0, "EdEventNPCStep__Fv", int, EdEventNPCStep, ())
+    DC_FUNCTION(0x1987d0, "EdEventNPCStep__Fv", void, EdEventNPCStep, ())
     {
         Frame<0x50> frame;
         Pointer<CCharacter> player(edEventInfo().player);
@@ -4646,8 +4646,8 @@ namespace dc::game
         }
         for (int i = 0; turn(i < int(edEventInfo().villagerCount)); i++)
         {
-            int n = (i << 5) + i;
-            int n2 = (n + (n << 2)) << 5;
+            int n = i * 33;
+            int n2 = n * 160;
             *Pointer<uint32_t>(n2 + edEventInfo().villagers + 3224) = clothWind;
             if (!Element(EdEventInfo, npcStopOf, uint32_t((i << 2) + 0x1d3d344)))
             {
@@ -4667,10 +4667,10 @@ namespace dc::game
         for (;;)
         {
             if (i2 >= int(edEventInfo().villagerCount))
-                return 1;
+                return;
             loopTurned();
-            int n3 = (i2 << 5) + i2;
-            int n4 = (n3 + (n3 << 2)) << 5;
+            int n3 = i2 * 33;
+            int n4 = n3 * 160;
             *Pointer<uint32_t>(n4 + edEventInfo().villagers + 3224) = clothWind;
             if (!Element(EdEventInfo, npcStopOf, uint32_t((i2 << 2) + 0x1d3d344)))
             {
@@ -4691,14 +4691,14 @@ namespace dc::game
         int word18 = w.edExchangeInfo.word18;
         for (int i = 0; turn(i < 10); i++)
         {
-            int n = (i << 5) + i;
-            int n2 = (n + (n << 2)) << 5;
+            int n = i * 33;
+            int n2 = n * 160;
             if (int(Member(CNPCharacter, talkInfo, uint32_t(n2 + 0x1d26fd4))) >= 0)
             {
                 int n3 = n2 + 0x1d27004;
                 Member(CNPCharacter, shown, uint32_t(n3)) = 0;
                 int n4 = n2 + 0x1d25b90;
-                int n5 = a0 + (((i << 3) + i) << 4);
+                int n5 = a0 + i * 144;
                 CCharacter_SetPosition(n4, n5 + 112);
                 CCharacter_SetRotation(n4, n5 + 128);
                 if (Member(CNPCharacter, rootFrame, uint32_t(n2 + 0x1d25c4c)))
@@ -4715,8 +4715,8 @@ namespace dc::game
             if (f < 150.0f)
             {
                 int n7 = *Pointer<uint32_t>(n6 + 144);
-                int n8 = (n7 << 5) + n7;
-                Member(CNPCharacter, shown, uint32_t(((n8 + (n8 << 2)) << 5) + 0x1d27004)) = 1;
+                int n8 = n7 * 33;
+                Member(CNPCharacter, shown, uint32_t(n8 * 160 + 0x1d27004)) = 1;
             }
         }
         int i3 = 0;
@@ -4725,8 +4725,8 @@ namespace dc::game
             if (i3 >= 10)
                 return;
             loopTurned();
-            int n9 = (i3 << 5) + i3;
-            int n10 = (n9 + (n9 << 2)) << 5;
+            int n9 = i3 * 33;
+            int n10 = n9 * 160;
             if (int(Member(CNPCharacter, talkInfo, uint32_t(n10 + 0x1d26fd4))) < 0)
                 Member(CNPCharacter, shown, uint32_t(n10 + 0x1d27004)) = 1;
             int n11 = n10 + 0x1d25b90;

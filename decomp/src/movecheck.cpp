@@ -27,12 +27,12 @@ namespace dc::game
 
     // int MoveCheck(float *, float *, float *, MoveCheckInfo *, CCPoly *, int, int): a move checked against the
     // collision polygons: where it stops, the wall hit.
-    DC_FUNCTION(0x14a680, "MoveCheck__FPfPfPfP13MoveCheckInfoP6CCPolyii", int, MoveCheck, (Pointer<FVector> a0, Pointer<FVector> a1, Pointer<FVector> a2, Pointer<MoveCheckInfo> a3, int a4, int a5, int a6))
+    DC_FUNCTION(0x14a680, "MoveCheck__FPfPfPfP13MoveCheckInfoP6CCPolyii", void, MoveCheck, (Pointer<FVector> a0, Pointer<FVector> a1, Pointer<FVector> a2, Pointer<MoveCheckInfo> a3, int a4, int a5, int a6))
     {
         Frame<0x180> frame;
-        uint32_t n, n2, n7, n8;
-        int n3, n4, n5, n6, hit, n9, i, n10, i2, i3;
-        int i4, i5, i6, i7, n11;
+        uint32_t n, n2, n7;
+        int n3, n4, n5, n6, hit, n8, i, n9, i2, i3;
+        int i4, i5, i6, i7, n10;
         Float y, f;
         Quad quad, quad2;
         n = a5;
@@ -62,8 +62,7 @@ namespace dc::game
         Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) + asFloat(a1->y)).bits;
         Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, uint32_t(n4))) + asFloat(a1->z)).bits;
         hit = CheckHit(a4, n, frame + 0xf0, frame + 0x100, frame + 0xe0, 0, n2);
-        n7 = hit < 0 ^ 1;
-        if (!n7)
+        if (!(hit < 0 ^ 1))
         {
             Pointer<FVector>(frame + 0xf0)->x = Pointer<FVector>(frame + 0x100)->x;
             Member(FVector, y, uint32_t(n3)) = Member(FVector, y, uint32_t(n5));
@@ -74,10 +73,10 @@ namespace dc::game
         }
         else
         {
-            n8 = a4 + (((hit << 2) + hit) << 4);
-            n9 = n8 + 48;
-            sceVu0Normalize(n9, n9);
-            y = asFloat(Pointer<CollisionPoly>(n8)->normal.y);
+            n7 = a4 + hit * 80;
+            n8 = n7 + 48;
+            sceVu0Normalize(n8, n8);
+            y = asFloat(Pointer<CollisionPoly>(n7)->normal.y);
             if (y < 0.5f && y > -0.5f)
             {
                 Pointer<FVector>(frame + 0x100)->x = *Pointer<uint32_t>(a0.address);
@@ -112,8 +111,8 @@ namespace dc::game
             Member(FVector, z, frame + 0x168) = (asFloat(Member(FVector, z, frame + 0x168)) + asFloat(*Pointer<uint32_t>(0x2a1894))).bits;
             i++;
         }
-        n10 = frame + 0x140;
-        sceVu0Normalize(n10, n10);
+        n9 = frame + 0x140;
+        sceVu0Normalize(n9, n9);
         i2 = frame + 0x110;
         i3 = a3.address + 16;
         i4 = 5;
@@ -155,14 +154,13 @@ namespace dc::game
             a2->y = Member(FVector, y, uint32_t(n5));
             a2->z = Member(FVector, z, uint32_t(n6));
         }
-        n11 = frame + 0x170;
-        *Pointer<Quad>(n11) = *Pointer<Quad>(a2.address);
+        n10 = frame + 0x170;
+        *Pointer<Quad>(n10) = *Pointer<Quad>(a2.address);
         Member(MoveCheckFrame, widthPos.y, frame + 0x174) = (asFloat(Member(MoveCheckFrame, widthPos.y, frame + 0x174)) + 4.0f).bits;
-        if (!CheckWidth(a4, n, n11, 5.0f, frame + 0x100, n2))
-            return n7;
+        if (!CheckWidth(a4, n, n10, 5.0f, frame + 0x100, n2))
+            return;
         a2->x = Pointer<FVector>(frame + 0x100)->x;
         a2->z = Member(FVector, z, uint32_t(n6));
-        return n7;
     }
 
     // CheckHit(CCPoly *, int, float *, float *, float *, int, int): it calls VectorMaxMin, sceVu0SubVector,
@@ -799,272 +797,111 @@ namespace dc::game
                0x14a588);
 
     // GetFootPoly(float *, float, CCPoly *, float *, CCPoly *, int, int): it calls sceVu0CopyVector, CheckHits.
-    DC_ROUTINE(0x14abb0, "GetFootPoly__FPffP6CCPolyPfP6CCPolyii", calls, v0)
+    DC_FUNCTION(0x14abb0, "GetFootPoly__FPffP6CCPolyPfP6CCPolyii", int, GetFootPoly, (int a0, Float a1, Pointer<CollisionPoly> a2, int a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {21, 0x70}, {20, 0x60}, {19, 0x50},
-                                                                    {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        switch (call.from)
+        Frame<0x550> frame;
+        sceVu0CopyVector(frame + 0x110, a0);
+        sceVu0CopyVector(frame + 0x120, a0);
+        Member(FVector, y, frame + 0x124) = (asFloat(Member(FVector, y, frame + 0x124)) - a1).bits;
+        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a6);
+        int hits = CheckHits(a4, a5, frame + 0x110, frame + 0x120, 32, frame + 0x90, frame + 0x130, 1, *Pointer<uint32_t>(frame + 0));
+        Member(GetFootPolyFrame, attrs[0], frame + 0x530) = 0;
+        int n = frame + 0x532;
+        Member(GetFootPolyFrame, attrs[1], uint32_t(n)) = 0;
+        int n2 = frame + 0x534;
+        Member(GetFootPolyFrame, attrs[2], uint32_t(n2)) = 0;
+        *Pointer<Quad>(frame + 0x540) = *Pointer<Quad>(frame + 0x530);
+        if (hits > 0)
         {
-        case 0x14ac00: goto L14ac00;
-        case 0x14ac10: goto L14ac10;
-        case 0x14ac48: goto L14ac48;
-        case 0x14ac94: goto L14ac94;
-        case 0x14acc0: goto L14acc0;
-        case 0x14accc: goto L14accc;
-        default: break;
+            int hitPolys = Member(GetFootPolyFrame, hitPolys[0], frame + 0x90);
+            int i = a4 + hitPolys * 80;
+            int i2 = 5;
+            int i3 = a2.address;
+            do
+            {
+                Quad quad = *Pointer<Quad>(i);
+                i += 16;
+                i2--;
+                *Pointer<Quad>(i3) = quad;
+                i3 += 16;
+            } while (turn(i2 > 0));
+            sceVu0CopyVector(a3, frame + 0x130);
         }
-        call.open(0x550, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10) = f[20];
-        r[18] = r[4];
-        f[20] = f[12];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[17] = r[8];
-        r[16] = r[9];
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5] = r[18];
-        if (call.callGuest(8, 0x121830, 0x14ac00)) // sceVu0CopyVector
-            return;
-    L14ac00:
-        r[4].ud[0] = sx(call.sp() + 0x120);
-        r[5] = r[18];
-        if (call.callGuest(8, 0x121830, 0x14ac10)) // sceVu0CopyVector
-            return;
-    L14ac10:
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124), f[20]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124) = f[0];
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[16].ud[0];
-        r[4] = r[19];
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x110);
-        r[7].ud[0] = sx(call.sp() + 0x120);
-        r[8].ud[0] = 0x20;
-        r[9].ud[0] = sx(call.sp() + 0x90);
-        r[10].ud[0] = sx(call.sp() + 0x130);
-        r[11].ud[0] = 1;
-        if (call.callGuest(8, 0x14a230, 0x14ac48)) // CheckHits
-            return;
-    L14ac48:
-        r[16] = r[2];
-        DC_MEMBER(GetFootPolyFrame, attrs[0], call.ram, call.sp() + 0x530) = static_cast<uint16_t>(0);
-        r[17].ud[0] = sx(call.sp() + 0x532);
-        DC_MEMBER(GetFootPolyFrame, attrs[1], call.ram, r[17].uw[0]) = static_cast<uint16_t>(0);
-        r[18].ud[0] = sx(call.sp() + 0x534);
-        DC_MEMBER(GetFootPolyFrame, attrs[2], call.ram, r[18].uw[0]) = static_cast<uint16_t>(0);
-        r[2].ud[0] = sx(call.sp() + 0x530);
-        r[3].ud[0] = sx(call.sp() + 0x540);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        if (sd(r[16].ud[0]) > 0)
+        for (int i4 = 0; turn(i4 < hits); i4++)
         {
-            r[3].ud[0] = sx(DC_MEMBER(GetFootPolyFrame, hitPolys[0], call.ram, call.sp() + 0x90));
-            r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
-            r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-            r[3].ud[0] = 5;
-            r[4] = r[21];
-            for (;;)
-            {
-            L14ac94:
-                lq(call.ram, r[5].uw[0], &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                sq(call.ram, r[4].uw[0], &r[2]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                if (sd(r[3].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x14ac94))
-                    return;
-            }
-            r[4] = r[20];
-            r[5].ud[0] = sx(call.sp() + 0x130);
-            if (call.callGuest(8, 0x121830, 0x14acc0)) // sceVu0CopyVector
-                return;
+            int hitPolys2 = Pointer<GetFootPolyFrame>(frame + 0)->hitPolys[i4];
+            int n3 = a4 + hitPolys2 * 80 + 64;
+            if (!Member(GetFootPolyFrame, attrs[0], frame + 0x530))
+                Member(GetFootPolyFrame, attrs[0], frame + 0x530) = Member(CollisionPoly, attr40, uint32_t(n3));
+            if (!Member(GetFootPolyFrame, attrs[1], uint32_t(n)))
+                Member(GetFootPolyFrame, attrs[1], uint32_t(n)) = *Pointer<uint16_t>(n3 + 2);
+            if (!Member(GetFootPolyFrame, attrs[2], uint32_t(n2)))
+                Member(GetFootPolyFrame, attrs[2], uint32_t(n2)) = Member(CollisionPoly, attr44, uint32_t(n3 + 4));
         }
-    L14acc0:
-        r[4] = {};
-        goto L14ad2c;
-        for (;;)
-        {
-        L14accc:
-            r[3].ud[0] = sx(DC_ELEMENT(GetFootPolyFrame, hitPolys, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0x90));
-            r[3].ud[0] = sx((r[19].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4)) + 0x40);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetFootPolyFrame, attrs[0], call.ram, call.sp() + 0x530)));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr40, call.ram, r[3].uw[0]))));
-                DC_MEMBER(GetFootPolyFrame, attrs[0], call.ram, call.sp() + 0x530) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetFootPolyFrame, attrs[1], call.ram, r[17].uw[0])));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x2)));
-                DC_MEMBER(GetFootPolyFrame, attrs[1], call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetFootPolyFrame, attrs[2], call.ram, r[18].uw[0])));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr44, call.ram, r[3].uw[0] + 0x4))));
-                DC_MEMBER(GetFootPolyFrame, attrs[2], call.ram, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L14ad2c:
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x14accc))
-                return;
-        }
-        r[2].ud[0] = sx(call.sp() + 0x530);
-        f[3] = word(call, r[2].uw[0]);
-        f[2] = word(call, r[2].uw[0] + 0x4);
-        f[1] = word(call, r[2].uw[0] + 0x8);
-        f[0] = word(call, r[2].uw[0] + 0xc);
-        DC_FIELD(CollisionPoly, attr40, call.ram, r[21].uw[0]) = f[3];
-        DC_FIELD(CollisionPoly, attr44, call.ram, r[21].uw[0]) = f[2];
-        DC_FIELD(CollisionPoly, word48, call.ram, r[21].uw[0]) = f[1];
-        DC_FIELD(CollisionPoly, word4C, call.ram, r[21].uw[0]) = f[0];
-        r[2].ud[0] = sd(r[0].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10);
-        call.close(0x550, saves);
+        int n4 = frame + 0x530;
+        Float f = asFloat(*Pointer<uint32_t>(n4 + 4));
+        Float f2 = asFloat(*Pointer<uint32_t>(n4 + 8));
+        Float f3 = asFloat(*Pointer<uint32_t>(n4 + 12));
+        a2->attr40 = *Pointer<uint32_t>(n4);
+        a2->attr44 = f.bits;
+        a2->word48 = f2.bits;
+        a2->word4C = f3.bits;
+        return hits > 0;
     }
-    DC_RESUMES(0x14abb0, 0x14ac00, 0x14ac10, 0x14ac48, 0x14ac94, 0x14acc0, 0x14accc);
 
     // GetEventPoly(float *, float *, CCPoly *, int *, float *, CCPoly *, int, int): it calls sceVu0CopyVector,
     // sceVu0AddVector, CheckHits.
-    DC_ROUTINE(0x14ad90, "GetEventPoly__FPfPfP6CCPolyPiPfP6CCPolyii", calls, v0)
+    DC_FUNCTION(0x14ad90, "GetEventPoly__FPfPfP6CCPolyPiPfP6CCPolyii", int, GetEventPoly, (int a0, int a1, Pointer<CollisionPoly> a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
-                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x350> frame;
+        sceVu0CopyVector(frame + 0x120, a0);
+        sceVu0AddVector(frame + 0x130, a0, a1);
+        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a7);
+        int hits = CheckHits(a5, a6, frame + 0x120, frame + 0x130, 32, frame + 0xa0, frame + 0x140, 1, *Pointer<uint32_t>(frame + 0));
+        Member(GetEventPolyFrame, attrs[0], frame + 0x340) = 0;
+        int n = frame + 0x342;
+        Member(GetEventPolyFrame, attrs[1], uint32_t(n)) = 0;
+        int n2 = frame + 0x344;
+        Member(GetEventPolyFrame, attrs[2], uint32_t(n2)) = 0;
+        *Pointer<uint32_t>(a3) = -1;
+        if (hits > 0)
         {
-        case 0x14ade8: goto L14ade8;
-        case 0x14adfc: goto L14adfc;
-        case 0x14ae28: goto L14ae28;
-        case 0x14ae6c: goto L14ae6c;
-        case 0x14aea0: goto L14aea0;
-        case 0x14aeac: goto L14aeac;
-        default: break;
+            int hitPolys = Member(GetEventPolyFrame, hitPolys[0], frame + 0xa0);
+            int i = a5 + hitPolys * 80;
+            int i2 = 5;
+            int i3 = a2.address;
+            do
+            {
+                Quad quad = *Pointer<Quad>(i);
+                i += 16;
+                i2--;
+                *Pointer<Quad>(i3) = quad;
+                i3 += 16;
+            } while (turn(i2 > 0));
+            *Pointer<uint32_t>(a3) = Member(GetEventPolyFrame, hitPolys[0], frame + 0xa0);
+            sceVu0CopyVector(a4, frame + 0x140);
         }
-        call.open(0x350, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[16] = r[10];
-        r[23] = r[11];
-        r[4].ud[0] = sx(call.sp() + 0x120);
-        r[5] = r[22];
-        if (call.callGuest(8, 0x121830, 0x14ade8)) // sceVu0CopyVector
-            return;
-    L14ade8:
-        r[4].ud[0] = sx(call.sp() + 0x130);
-        r[5] = r[22];
-        r[6] = r[21];
-        if (call.callGuest(8, 0x1217a0, 0x14adfc)) // sceVu0AddVector
-            return;
-    L14adfc:
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[23].ud[0];
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x120);
-        r[7].ud[0] = sx(call.sp() + 0x130);
-        r[8].ud[0] = 0x20;
-        r[9].ud[0] = sx(call.sp() + 0xa0);
-        r[10].ud[0] = sx(call.sp() + 0x140);
-        r[11].ud[0] = 1;
-        if (call.callGuest(8, 0x14a230, 0x14ae28)) // CheckHits
-            return;
-    L14ae28:
-        r[16] = r[2];
-        DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340) = static_cast<uint16_t>(0);
-        r[21].ud[0] = sx(call.sp() + 0x342);
-        DC_MEMBER(GetEventPolyFrame, attrs[1], call.ram, r[21].uw[0]) = static_cast<uint16_t>(0);
-        r[22].ud[0] = sx(call.sp() + 0x344);
-        DC_MEMBER(GetEventPolyFrame, attrs[2], call.ram, r[22].uw[0]) = static_cast<uint16_t>(0);
-        r[2].ud[0] = sx(0xffffffff);
-        word(call, r[19].uw[0]) = r[2].uw[0];
-        if (sd(r[16].ud[0]) > 0)
+        for (int i4 = 0; turn(i4 < hits); i4++)
         {
-            r[3].ud[0] = sx(DC_MEMBER(GetEventPolyFrame, hitPolys[0], call.ram, call.sp() + 0xa0));
-            r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
-            r[5].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-            r[3].ud[0] = 5;
-            r[4] = r[20];
-            for (;;)
-            {
-            L14ae6c:
-                lq(call.ram, r[5].uw[0], &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                sq(call.ram, r[4].uw[0], &r[2]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                if (sd(r[3].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x14ae6c))
-                    return;
-            }
-            r[2].ud[0] = sx(DC_MEMBER(GetEventPolyFrame, hitPolys[0], call.ram, call.sp() + 0xa0));
-            word(call, r[19].uw[0]) = r[2].uw[0];
-            r[4] = r[18];
-            r[5].ud[0] = sx(call.sp() + 0x140);
-            if (call.callGuest(8, 0x121830, 0x14aea0)) // sceVu0CopyVector
-                return;
+            int hitPolys2 = Pointer<GetEventPolyFrame>(frame + 0)->hitPolys[i4];
+            int n3 = a5 + hitPolys2 * 80 + 64;
+            if (!Member(GetEventPolyFrame, attrs[0], frame + 0x340))
+                Member(GetEventPolyFrame, attrs[0], frame + 0x340) = Member(CollisionPoly, attr40, uint32_t(n3));
+            if (!Member(GetEventPolyFrame, attrs[1], uint32_t(n)))
+                Member(GetEventPolyFrame, attrs[1], uint32_t(n)) = *Pointer<uint16_t>(n3 + 2);
+            if (!Member(GetEventPolyFrame, attrs[2], uint32_t(n2)))
+                Member(GetEventPolyFrame, attrs[2], uint32_t(n2)) = Member(CollisionPoly, attr44, uint32_t(n3 + 4));
         }
-    L14aea0:
-        r[4] = {};
-        goto L14af0c;
-        for (;;)
-        {
-        L14aeac:
-            r[3].ud[0] = sx(DC_ELEMENT(GetEventPolyFrame, hitPolys, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0xa0));
-            r[3].ud[0] = sx((r[17].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4)) + 0x40);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340)));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr40, call.ram, r[3].uw[0]))));
-                DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[1], call.ram, r[21].uw[0])));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x2)));
-                DC_MEMBER(GetEventPolyFrame, attrs[1], call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[2], call.ram, r[22].uw[0])));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr44, call.ram, r[3].uw[0] + 0x4))));
-                DC_MEMBER(GetEventPolyFrame, attrs[2], call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L14af0c:
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x14aeac))
-                return;
-        }
-        r[2].ud[0] = sx(call.sp() + 0x340);
-        f[3] = word(call, r[2].uw[0]);
-        f[2] = word(call, r[2].uw[0] + 0x4);
-        f[1] = word(call, r[2].uw[0] + 0x8);
-        f[0] = word(call, r[2].uw[0] + 0xc);
-        DC_FIELD(CollisionPoly, attr40, call.ram, r[20].uw[0]) = f[3];
-        DC_FIELD(CollisionPoly, attr44, call.ram, r[20].uw[0]) = f[2];
-        DC_FIELD(CollisionPoly, word48, call.ram, r[20].uw[0]) = f[1];
-        DC_FIELD(CollisionPoly, word4C, call.ram, r[20].uw[0]) = f[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340)));
-        call.close(0x350, saves);
+        int n4 = frame + 0x340;
+        Float f = asFloat(*Pointer<uint32_t>(n4 + 4));
+        Float f2 = asFloat(*Pointer<uint32_t>(n4 + 8));
+        Float f3 = asFloat(*Pointer<uint32_t>(n4 + 12));
+        a2->attr40 = *Pointer<uint32_t>(n4);
+        a2->attr44 = f.bits;
+        a2->word48 = f2.bits;
+        a2->word4C = f3.bits;
+        return int16_t(Member(GetEventPolyFrame, attrs[0], frame + 0x340));
     }
-    DC_RESUMES(0x14ad90, 0x14ade8, 0x14adfc, 0x14ae28, 0x14ae6c, 0x14aea0, 0x14aeac);
 
     // CheckWidth(CCPoly *, int, float *, float, float *, int): it calls sceVu0CopyVector, CheckHit, sceVu0Normalize.
     DC_FUNCTION(0x14af70, "CheckWidth__FP6CCPolyiPffPfi", int, CheckWidth, (int a0, int a1, int a2, Float a3, Pointer<FVector> a4, int a5))
@@ -1084,7 +921,7 @@ namespace dc::game
         int hit = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit << 2) + hit) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit * 80 + 48);
             Float y = asFloat(Member(FVector, y, frame + 0xf4));
             if (y < 0.5f && y > -0.5f)
             {
@@ -1098,7 +935,7 @@ namespace dc::game
         int hit2 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit2 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit2 << 2) + hit2) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit2 * 80 + 48);
             Float y2 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y2 < 0.5f && y2 > -0.5f)
             {
@@ -1133,7 +970,7 @@ namespace dc::game
         int hit3 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit3 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit3 << 2) + hit3) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit3 * 80 + 48);
             Float y3 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y3 < 0.5f && y3 > -0.5f)
             {
@@ -1147,7 +984,7 @@ namespace dc::game
         int hit4 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit4 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit4 << 2) + hit4) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit4 * 80 + 48);
             Float y4 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y4 < 0.5f && y4 > -0.5f)
             {
@@ -1182,7 +1019,7 @@ namespace dc::game
         int hit5 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit5 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit5 << 2) + hit5) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit5 * 80 + 48);
             Float y5 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y5 < 0.5f && y5 > -0.5f)
             {
@@ -1196,7 +1033,7 @@ namespace dc::game
         int hit6 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit6 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit6 << 2) + hit6) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit6 * 80 + 48);
             Float y6 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y6 < 0.5f && y6 > -0.5f)
             {
@@ -1222,7 +1059,7 @@ namespace dc::game
         int hit7 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit7 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit7 << 2) + hit7) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit7 * 80 + 48);
             Float y7 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y7 < 0.5f && y7 > -0.5f)
             {
@@ -1236,7 +1073,7 @@ namespace dc::game
         int hit8 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit8 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit8 << 2) + hit8) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit8 * 80 + 48);
             Float y8 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y8 < 0.5f && y8 > -0.5f)
             {
@@ -1275,7 +1112,7 @@ namespace dc::game
         int hit = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit << 2) + hit) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit * 80 + 48);
             Float y = asFloat(Member(FVector, y, frame + 0xf4));
             if (y < 0.5f && y > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * f + asFloat(Member(FVector, z, frame + 0xf8)) * f < 0.0f)
             {
@@ -1289,7 +1126,7 @@ namespace dc::game
         int hit2 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit2 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit2 << 2) + hit2) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit2 * 80 + 48);
             Float y2 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y2 < 0.5f && y2 > -0.5f)
             {
@@ -1328,7 +1165,7 @@ namespace dc::game
         int hit3 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit3 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit3 << 2) + hit3) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit3 * 80 + 48);
             Float y3 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y3 < 0.5f && y3 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * f + asFloat(Member(FVector, z, frame + 0xf8)) * -f < 0.0f)
             {
@@ -1342,7 +1179,7 @@ namespace dc::game
         int hit4 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit4 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit4 << 2) + hit4) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit4 * 80 + 48);
             Float y4 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y4 < 0.5f && y4 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * -f + asFloat(Member(FVector, z, frame + 0xf8)) * f < 0.0f)
             {
@@ -1377,7 +1214,7 @@ namespace dc::game
         int hit5 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit5 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit5 << 2) + hit5) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit5 * 80 + 48);
             Float y5 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y5 < 0.5f && y5 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * a3 < 0.0f)
             {
@@ -1391,7 +1228,7 @@ namespace dc::game
         int hit6 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit6 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit6 << 2) + hit6) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit6 * 80 + 48);
             Float y6 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y6 < 0.5f && y6 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * -a3 < 0.0f)
             {
@@ -1417,7 +1254,7 @@ namespace dc::game
         int hit7 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
         if (hit7 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit7 << 2) + hit7) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit7 * 80 + 48);
             Float y7 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y7 < 0.5f && y7 > -0.5f && asFloat(Member(FVector, z, frame + 0xf8)) * a3 < 0.0f)
             {
@@ -1431,7 +1268,7 @@ namespace dc::game
         int hit8 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
         if (hit8 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + (((hit8 << 2) + hit8) << 4) + 48);
+            sceVu0Normalize(frame + 0xf0, a0 + hit8 * 80 + 48);
             Float y8 = asFloat(Member(FVector, y, frame + 0xf4));
             if (y8 < 0.5f && y8 > -0.5f && asFloat(Member(FVector, z, frame + 0xf8)) * -a3 < 0.0f)
             {

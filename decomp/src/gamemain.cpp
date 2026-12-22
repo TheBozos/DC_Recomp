@@ -34,7 +34,7 @@ namespace dc::game
     // 801 the title's two modes (0, 1), 1000 the ending (13, saveMenuMode 2); the trial's end (CheckTrialEnd) gives
     // mode 11; then it waits for the reads (ReadBGSync). The mode, the sub-map, the ending flag and the statics left
     // guest RAM for the native world (world.h: main...). It never returns: DC_WAITS (the check runs it as "on").
-    DC_ROUTINE(0x1410b0, "main", calls, v0)
+    DC_ROUTINE(0x1410b0, "main", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;

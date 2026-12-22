@@ -423,11 +423,10 @@ namespace dc::game
     }
 
     // EdExitMenu(): it calls CGamePad::AutoRepeatOff, CGamePad::MenuModeOff, MGFlipWaitVSync.
-    DC_FUNCTION(0x172f30, "EdExitMenu__Fv", int, EdExitMenu, ())
+    DC_FUNCTION(0x172f30, "EdExitMenu__Fv", void, EdExitMenu, ())
     {
         CGamePad_AutoRepeatOff(0x1cbc540);
         CGamePad_MenuModeOff(0x1cbc540);
         MGFlipWaitVSync(0);
-        return 0x1cc0000;
     }
 }

@@ -53,9 +53,9 @@ namespace dc::game
             wEffectModelBuffer().used = 0;
         }
         if (!CSHOT_EFFECT_Entry2(kShotA, effect, pack, 16, kShotAlloc, 6))
-            at_104698(0x1dc3130);
+            printf(int(0x1dc3130));
         else
-            at_104698(0x1dc3150);
+            printf(int(0x1dc3150));
         if (int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara) == 5)
             CSHOT_EFFECT_Entry2(kShotB, *Pointer<uint32_t>(0x1dc2214), w.dunCharaShotData, 16, kShotAlloc, 6);
         if (int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara) == 3)
@@ -92,7 +92,7 @@ namespace dc::game
         charaModelBuffer().used = 0;
         CCharacter_Initialize(kChara);
         for (int i = 0; turn(i < 64); i++)
-            CTexAnimeData_Initialize((((((i << 2) + i) << 1) + i) << 3) + 0x1f05040);
+            CTexAnimeData_Initialize(i * 88 + 0x1f05040);
         CCharacter_InitializeTexAnime(kChara, 0x1f05040, 64);
         CCharacter_LoadPackData23(kChara, pack, 0x1dc3168, kEffects, 17, kEffects, 0);
         w.dunPlayerChara = 0;
@@ -132,7 +132,7 @@ namespace dc::game
             *Pointer<uint64_t>(n3 + 16) = n4;
             int packFile2 = GetPackFile2(pack, 0x1dc3188, frame + 0x1d8);
             int n5 = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            at_1033b0(n5, packFile2, *Pointer<uint32_t>(frame + 0x1d8));
+            memcpy(n5, packFile2, *Pointer<uint32_t>(frame + 0x1d8));
             *Pointer<uint32_t>(frame + 0x1d8) = (((int(*Pointer<uint32_t>(frame + 0x1d8)) >> 6) + 1) << 6) >> 4;
             CDataAlloc2_1_Alloc(kEffects, *Pointer<uint32_t>(frame + 0x1d8));
             *Pointer<uint32_t>(frame + 0x1c0) = n5;
@@ -140,7 +140,7 @@ namespace dc::game
             CTextureManager_LoadTextureBlockEX(kTextureManager, 70, frame + 0x1c0);
             int packFile22 = GetPackFile2(pack, 0x1dc3198, frame + 0x1d8);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            at_1033b0(w.dunCharaShotData, packFile22, *Pointer<uint32_t>(frame + 0x1d8));
+            memcpy(w.dunCharaShotData, packFile22, *Pointer<uint32_t>(frame + 0x1d8));
             *Pointer<uint32_t>(frame + 0x1d8) = (((int(*Pointer<uint32_t>(frame + 0x1d8)) >> 6) + 1) << 6) >> 4;
             CDataAlloc2_1_Alloc(kEffects, *Pointer<uint32_t>(frame + 0x1d8));
         }
@@ -148,7 +148,7 @@ namespace dc::game
         {
             int packFile23 = GetPackFile2(pack, 0x1dc31a8, frame + 0x1dc);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            at_1033b0(w.dunCharaShotData, packFile23, *Pointer<uint32_t>(frame + 0x1dc));
+            memcpy(w.dunCharaShotData, packFile23, *Pointer<uint32_t>(frame + 0x1dc));
             *Pointer<uint32_t>(frame + 0x1dc) = (((int(*Pointer<uint32_t>(frame + 0x1dc)) >> 6) + 1) << 6) >> 4;
             CDataAlloc2_1_Alloc(kEffects, *Pointer<uint32_t>(frame + 0x1dc));
         }
@@ -184,7 +184,7 @@ namespace dc::game
         {
             int dunStatus = world().dunStatus;
             int weaponSlots = int8_t(Pointer<CDngStatusData>(a0 + dunStatus)->weaponSlots[0]);
-            int weaponId = int16_t(Pointer<WeaponHave>((((weaponSlots << 5) - weaponSlots) << 3) + (a0 * 2728 + dunStatus) + 17676)->weaponId);
+            int weaponId = int16_t(Pointer<WeaponHave>(weaponSlots * 248 + (a0 * 2728 + dunStatus) + 17676)->weaponId);
             int n = 0;
             btActStatus().weaponEffectKind = 0;
             if (weaponId == 365)
@@ -256,7 +256,7 @@ namespace dc::game
             return;
         if (element >= 6)
             return;
-        int n = (element << 1) + element;
+        int n = element * 3;
         int n2 = Member(ElementColor, blue, uint32_t(n + 0x1dc2812)) >> 2;
         int n3 = n2 & 255;
         int n4 = Member(ElementColor, green, uint32_t(n + 0x1dc2811)) >> 2;

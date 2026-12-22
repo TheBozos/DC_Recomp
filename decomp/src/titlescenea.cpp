@@ -41,506 +41,147 @@ namespace dc::game
 
     // void DrawProcA(): sp + 0x30 the light's matrix, + 0x70 the lit copy of 0x251BC0, + 0xB0 the lit copy of
     // 0x1DDB250, + 0xF0 the camera's position, + 0x100 the ambient, + 0x110 the camera's, + 0x128 the alpha.
-    DC_OVERLAY_ROUTINE(title, 0x1dcbd90, "DrawProcA__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dcbd90, "DrawProcA__Fv", void, DrawProcA, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x140> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        // ReloadTexture(&textures, no packet, group).
-        const auto reload = [&](uint32_t group, uint32_t ret) {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5] = {};
-            r[6].ud[0] = group;
-            return call.callGuest(8, kReloadTexture, ret);
-        };
-        const auto thunder = [&](uint32_t se, uint32_t ret) {
-            r[4].ud[0] = se;
-            r[5].ud[0] = sx(0xffffffff);
-            r[6] = {};
-            return call.callGuest(8, kSePlay, ret); // SndSePlay
-        };
-        // A light colour (at a) lifted to the brightness s0 when below it, into sp + to.
-        const auto lift = [&](uint32_t a, uint32_t to) {
-            f[1] = word(call, a);
-            f[0] = bozo::ps2f::fromInt(r[4].uw[0]);
-            const bool lt = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(lt);
-            if (lt)
-            {
-                r[2].ud[0] = sx(r[5].uw[0] + call.sp());
-                word(call, r[2].uw[0] + to) = f[0];
-            }
-        };
-        const auto virtualCall = [&](uint32_t slot, uint32_t ret) {
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + slot));
-            return call.callGuest(8, r[25].uw[0], ret);
-        };
-        switch (call.from)
+        int i = 0x1ddb250;
+        int i2 = frame + 0x30;
+        int i3 = 4;
+        do
         {
-        case 0x1dcbdb0: goto copy;
-        case 0x1dcbde0: goto copied1;
-        case 0x1dcbdf0: goto copied2;
-        case 0x1dcbe28: goto random1;
-        case 0x1dcbe5c: goto random2;
-        case 0x1dcbe90: goto storm;
-        case 0x1dcbf10: goto lights;
-        case 0x1dcbf1c: goto light;
-        case 0x1dcc098: goto scaled1;
-        case 0x1dcc0bc: goto characters;
-        case 0x1dcc0c8: goto character;
-        case 0x1dcc118: goto reloaded;
-        case 0x1dcc138: goto stepped;
-        case 0x1dcc148: goto clothed;
-        case 0x1dcc15c: goto lit;
-        case 0x1dcc168: goto characterNext;
-        case 0x1dcc18c: goto unlit;
-        case 0x1dcc1a4: goto mapTextures;
-        case 0x1dcc1b8: goto object;
-        case 0x1dcc1d0: goto cameraPos;
-        case 0x1dcc1e8: goto objectStepped;
-        case 0x1dcc214: goto flashed;
-        case 0x1dcc23c: goto noFlash;
-        case 0x1dcc244: goto random3;
-        case 0x1dcc2b8: goto flashed;
-        case 0x1dcc2e8: goto ambient;
-        case 0x1dcc360: goto alphaSet;
-        case 0x1dcc374: goto objectDrawn;
-        case 0x1dcc384: goto ambientBack;
-        case 0x1dcc394: goto alphaBack;
-        case 0x1dcc3ac: goto mapGroup;
-        case 0x1dcc3bc: goto mapDrawn;
-        case 0x1dcc3c4: goto packet;
-        case 0x1dcc3dc: goto packetReloaded;
-        case 0x1dcc410: goto camera;
-        case 0x1dcc420: goto fireStepped;
-        case 0x1dcc430: goto fires;
-        case 0x1dcc43c: goto fire;
-        case 0x1dcc4f0: goto fireNext;
-        case 0x1dcc51c: goto fireGroup;
-        case 0x1dcc54c: goto out;
-        default: break;
-        }
-        call.open(0x140, saves);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddb250);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[3].ud[0] = 4;
-        for (;;)
-        {
-        copy:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dcbdb0))
-                return;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = sx(kLight);
-        if (call.callGuest(8, 0x121840, 0x1dcbde0)) // sceVu0CopyMatrix
-            return;
-    copied1:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x121840, 0x1dcbdf0))
-            return;
-    copied2:
-        r[2].ud[0] = sbyte(w.titleFlashStarted);
-        if (r[2].ud[0] == 0)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        sceVu0CopyMatrix(frame + 0x70, kLight);
+        sceVu0CopyMatrix(frame + 0xb0, frame + 0x30);
+        if (!w.titleFlashStarted)
         {
             w.titleFlash = 0;
-            r[2].ud[0] = 1;
             w.titleFlashStarted = 1;
         }
-        r[2].ud[0] = sbyte(w.titleBrightStarted);
-        if (r[2].ud[0] == 0)
+        if (!w.titleBrightStarted)
         {
             w.titleBright = 0;
-            r[2].ud[0] = 1;
             w.titleBrightStarted = 1;
         }
-        if (call.callGuest(8, kRand, 0x1dcbe28)) // rand
-            return;
-    random1:
-        r[3].ud[0] = 0x7f;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        if (r[2].ud[0] == 0)
+        if (!(rand() % 127))
         {
-            r[2].ud[0] = 0xfe;
-            w.titleBright = 0xfe;
-            r[2].ud[0] = 4;
+            w.titleBright = 254;
             w.titleFlash = 4;
-            if (call.callGuest(8, kRand, 0x1dcbe5c))
-                return;
-        random2:
-            r[3].ud[0] = 6;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            r[2].ud[0] = call.ctx->hi;
-            r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (thunder(sx(r[2].uw[0] + 0x43), 0x1dcbe90))
-                    return;
-            }
+            int n = rand() % 6;
+            if (n < 6)
+                SndSePlay(n + 67, -1, 0);
         }
-    storm:
-        r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = sx(titleScript(call.ram).step);
-        if (r[2].ud[0] == 0)
+        if (!titleScript().step && asFloat(Member(CCharacter, motionFrame, uint32_t(w.titleSceneSlot * 4528 + 0x1e4c6e0))) > 20.0f && !w.titleThunderOnce)
         {
-            r[3].ud[0] = sx(world().titleSceneSlot);
-            r[2].ud[0] = 0x11b0;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = 0x1e50000;
-            f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e4c6e0 + r[3].uw[0]);
-            r[2].ud[0] = 0x41a00000;
-            f[0] = 0x41a00000; // 20.0f
-            {
-                const bool le = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(le);
-                if (le)
-                    goto lights;
-            }
-            r[2].ud[0] = sx(w.titleThunderOnce);
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 1;
-                w.titleThunderOnce = 1;
-                r[2].ud[0] = 0xfe;
-                w.titleBright = 0xfe;
-                r[2].ud[0] = 4;
-                w.titleFlash = 4;
-                if (thunder(0x4a, 0x1dcbf10))
-                    return;
-            }
+            w.titleThunderOnce = 1;
+            w.titleBright = 254;
+            w.titleFlash = 4;
+            SndSePlay(74, -1, 0);
         }
-    lights:
-        r[3] = {};
-        goto lightsTest;
-        for (;;)
+        for (int i4 = 0; turn(i4 < 4); i4++)
         {
-        light:
-            r[5].ud[0] = sx(r[3].uw[0] << 4);
-            r[4].ud[0] = sx(static_cast<uint32_t>(w.titleBright));
-            for (const uint32_t i : {0u, 4u, 8u})
-            {
-                r[2].ud[0] = 0x250000;
-                r[2].ud[0] = sx(kLight + i + r[5].uw[0]);
-                lift(r[2].uw[0], 0x70 + i);
-            }
-            for (const uint32_t i : {0u, 4u, 8u})
-            {
-                r[2].ud[0] = sx(r[5].uw[0] + call.sp());
-                lift(r[2].uw[0] + 0x30 + i, 0xb0 + i);
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(static_cast<uint32_t>(w.titleBright) - 2);
-                w.titleBright = static_cast<int32_t>(r[2].uw[0]);
-            }
-            r[3].ud[0] = sx(r[3].uw[0] + 1);
-        lightsTest:
-            r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dcbf1c))
-                return;
+            int n2 = i4 << 4;
+            int titleBright = w.titleBright;
+            Float f = Float(titleBright);
+            if (asFloat(*Pointer<uint32_t>(n2 + 0x251bc0)) < f)
+                *Pointer<uint32_t>(n2 + (frame + 0) + 112) = f.bits;
+            Float f2 = Float(titleBright);
+            if (asFloat(*Pointer<uint32_t>(n2 + 0x251bc4)) < f2)
+                *Pointer<uint32_t>(n2 + (frame + 0) + 116) = f2.bits;
+            Float f3 = Float(titleBright);
+            if (asFloat(*Pointer<uint32_t>(n2 + 0x251bc8)) < f3)
+                *Pointer<uint32_t>(n2 + (frame + 0) + 120) = f3.bits;
+            Float f4 = Float(titleBright);
+            if (asFloat(*Pointer<uint32_t>(n2 + (frame + 0) + 48)) < f4)
+                *Pointer<uint32_t>(n2 + (frame + 0) + 176) = f4.bits;
+            Float f5 = Float(titleBright);
+            if (asFloat(*Pointer<uint32_t>(n2 + (frame + 0) + 52)) < f5)
+                *Pointer<uint32_t>(n2 + (frame + 0) + 180) = f5.bits;
+            Float f6 = Float(titleBright);
+            if (asFloat(*Pointer<uint32_t>(n2 + (frame + 0) + 56)) < f6)
+                *Pointer<uint32_t>(n2 + (frame + 0) + 184) = f6.bits;
+            if (titleBright >= 3)
+                w.titleBright -= 2;
         }
-        r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(titleScript(call.ram).step);
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
+        if (titleScript().step == 2)
         {
-            r[2].ud[0] = 0x40000000;
-            f[13] = 0x40000000; // 2.0f
-            f[14] = f[13];
-            f[12] = f[13];
-            r[2].ud[0] = 0x1df0000;
-            r[4].ud[0] = sx(0x1df6900);
-            if (call.callGuest(8, 0x139250, 0x1dcc098)) // CCharacter::SetScale
-                return;
-        scaled1:
-            r[2].ud[0] = 0x40000000;
-            f[12] = 0x40000000;
-            f[13] = f[12];
-            f[14] = f[12];
-            r[2].ud[0] = 0x1e00000;
-            r[4].ud[0] = sx(0x1df8c60);
-            if (call.callGuest(8, 0x139250, 0x1dcc0bc))
-                return;
+            CCharacter_SetScale2(0x1df6900, 2.0f, 2.0f, 2.0f);
+            CCharacter_SetScale2(0x1df8c60, 2.0f, 2.0f, 2.0f);
         }
-    characters:
-        r[16] = {};
-        goto charactersTest;
-        for (;;)
+        for (int i5 = 0; turn(i5 < 9); i5++)
         {
-        character:
-            r[3].ud[0] = sx(r[16].uw[0] * 52);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1e2e9f0 + r[3].uw[0]);
-            if (r[2].ud[0] != 0)
+            if (Pointer<CScriptActor>(i5 * 52 + 0x1e2e9f0)->on)
             {
-                r[2].ud[0] = 0x1e40000;
-                r[2].ud[0] = sx(0x1e3d010 + r[16].uw[0]);
-                if (reload(static_cast<uint32_t>(sbyte(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[2].uw[0]))), 0x1dcc118))
-                    return;
-            reloaded:
-                r[2].ud[0] = 0x11b0;
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                r[2].ud[0] = 0x1df0000;
-                r[2].ud[0] = sx(0x1defee0);
-                r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4] = r[17];
-                if (call.callGuest(8, 0x138530, 0x1dcc138)) // CCharacter::Step
-                    return;
-            stepped:
-                r[4] = r[17];
-                r[5] = {};
-                if (call.callGuest(8, 0x138e50, 0x1dcc148)) // CCharacter::ClothStep
-                    return;
-            clothed:
-                r[2].ud[0] = 0x250000;
-                r[4].ud[0] = sx(0x251b80);
-                r[5].ud[0] = sx(call.sp() + 0xb0);
-                if (call.callGuest(8, kSetPLight, 0x1dcc15c)) // MGSetPLight
-                    return;
-            lit:
-                r[4] = r[17];
-                if (call.callGuest(8, 0x139310, 0x1dcc168)) // CCharacter::Draw
-                    return;
+                CTextureManager_ReloadTexture(kTextures, 0, int8_t(Element(CharaTexLoad, texSlot, uint32_t(i5 + 0x1e3d010))));
+                int n3 = i5 * 4528 + 0x1defee0;
+                CCharacter_Step(n3);
+                CCharacter_ClothStep(n3, 0);
+                MGSetPLight(0x251b80, frame + 0xb0);
+                CCharacter_Draw(n3);
             }
-        characterNext:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        charactersTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dcc0c8))
-                return;
         }
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = sx(0x251b80);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, kSetPLight, 0x1dcc18c))
-            return;
-    unlit:
-        if (reload(0xa, 0x1dcc1a4))
-            return;
-    mapTextures:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = sx(0x1e1ba30);
-        r[5] = {};
-        if (call.callGuest(8, 0x143980, 0x1dcc1b8)) // CMap::GetObject
-            return;
-    object:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(0x1e2e680);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x124670, 0x1dcc1d0)) // CCamera::GetPos
-            return;
-    cameraPos:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (virtualCall(0x14, 0x1dcc1e8))
-            return;
-    objectStepped:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.titleFlash));
-        r[4] = r[16];
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1de02c8);
-        if (w.titleFlash != 0)
-        {
-            r[6].ud[0] = 1;
-            if (virtualCall(0x90, 0x1dcc214))
-                return;
-        }
+        MGSetPLight(0x251b80, frame + 0x70);
+        CTextureManager_ReloadTexture(kTextures, 0, 10);
+        int object = CMap_GetObject(0x1e1ba30, 0);
+        CCamera_GetPos(0x1e2e680, frame + 0xf0);
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(object + 160) + 20), object, int(frame + 0xf0));
+        if (w.titleFlash)
+            callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(object + 160) + 144), object, int(0x1de02c8), 1);
         else
         {
-            r[6] = {};
-            if (virtualCall(0x90, 0x1dcc23c))
-                return;
-        noFlash:
-            if (call.callGuest(8, kRand, 0x1dcc244))
-                return;
-        random3:
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            r[2].ud[0] = call.ctx->hi;
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = 0x41200000;
-            f[0] = 0x41200000; // 10.0f
-            f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[4].ud[0] = sx(world().opObjAnimeCount);
-            r[2].ud[0] = 0x1e20000;
-            opObjAnimes(call.ram, r[4].uw[0] - 1).speed[0] = f[0]; // the last one's x speed
-            r[3].ud[0] = sx((r[4].uw[0] - 1) * 0x90);
-            r[2].ud[0] = sx(0x1e1c520);
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            if (call.callGuest(8, 0x1661e0, 0x1dcc2b8)) // ObjAnimePlay
-                return;
+            callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(object + 160) + 144), object, int(0x1de02c8), 0);
+            int rand2 = rand();
+            int opObjAnimeCount = w.opObjAnimeCount;
+            opObjAnimes(g_machine.ram, uint32_t(opObjAnimeCount - 1)).speed[0] = (Float(rand2 % 10) / 10.0f).bits;
+            ObjAnimePlay((opObjAnimeCount - 1) * 144 + 0x1e1c520);
         }
-    flashed:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.titleFlash));
-        if (sd(r[2].ud[0]) > 0)
-        {
-            r[2].ud[0] = sx(r[2].uw[0] - 1);
-            w.titleFlash = static_cast<int32_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(0x1ddb290);
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        if (call.callGuest(8, kSetAmbient, 0x1dcc2e8)) // MGSetAmbient
-            return;
-    ambient:
-        r[5].ud[0] = sx(call.sp() + 0x128);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7408)};
-        DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = r[2].ud[0];
-        r[6] = {};
+        int titleFlash = w.titleFlash;
+        if (titleFlash > 0)
+            w.titleFlash = titleFlash - 1;
+        int n4 = frame + 0x100;
+        *Pointer<Quad>(n4) = *Pointer<Quad>(0x1ddb290);
+        MGSetAmbient(n4);
+        Pointer<GsAlphaReg> gsAlphaReg(frame + 0x128);
+        gsAlphaReg->value = *Pointer<uint64_t>(0x2a23e8);
         // The sceGsAlpha's first byte: A 0, B 2, C 0, D 1.
-        for (const auto [mask, bits] : {std::pair<uint64_t, uint64_t>{0xfffffffffffffffcull, 0},
-                                        {0xfffffffffffffff3ull, 8}, {0xffffffffffffffcfull, 0},
-                                        {0xffffffffffffff3full, 0x40}})
+        Pointer<GsAlphaFields>(frame + 0x128)->blend &= -4;
+        Pointer<GsAlphaFields>(frame + 0x128)->blend = (Pointer<GsAlphaFields>(frame + 0x128)->blend & -13) | 8;
+        Pointer<GsAlphaFields>(frame + 0x128)->blend &= -49;
+        Pointer<GsAlphaFields>(frame + 0x128)->blend = (Pointer<GsAlphaFields>(frame + 0x128)->blend & -193) | 64;
+        setAlphaFlag(0, gsAlphaReg);
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(object + 160) + 148), object);
+        MGSetAmbient(2432000);
+        setAlphaFlag(0, 0x2a23e8);
+        CTextureManager_ReloadTexture(kTextures, 0, 10);
+        CMap_Draw(0x1e1a450);
+        CTextureManager_ReloadTexture(kTextures, GetVif1Packet(), 0);
+        w.titleCamera = Member(CCharacter, rootFrame, uint32_t(w.titleSceneSlot * 4528 + 0x1e4c4ac));
+        sceVu0CopyVector(frame + 0x110, w.titleCamera + 544);
+        CFireOmni_FireStep(kFire);
+        CFireOmni_FireCreate(kFire);
+        for (int i6 = 0; turn(i6 < int(w.opObjCount)); i6++)
         {
-            r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128);
-            r[3].ud[0] = bits;
-            r[2].ud[0] = (r[4].ud[0] & mask) | bits;
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
+            int n5 = i6 << 4;
+            Float z = asFloat(Member(FVector, z, uint32_t(n5 + 0x1e1d728)));
+            Float y = asFloat(Member(FVector, y, uint32_t(n5 + 0x1e1d724)));
+            titleFire().posX = (10.0f * asFloat(Pointer<FVector>(n5 + 0x1e1d720)->x)).bits;
+            titleFire().posY = (10.0f * y).bits;
+            titleFire().posZ = (10.0f * z).bits;
+            titleFire().posW = 0x3f800000;
+            CFireOmni_DrawFire(kFire, 1, 1, 0x1e2e680, frame + 0x110, asFloat(Element(OpFires, size, uint32_t((i6 << 2) + 0x1e1dd20))), 15, 15.0f);
         }
-        r[4] = {};
-        if (call.callGuest(8, kSetAlpha, 0x1dcc360)) // setAlphaFlag
-            return;
-    alphaSet:
-        r[4] = r[16];
-        if (virtualCall(0x94, 0x1dcc374)) // the object's draw
-            return;
-    objectDrawn:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = sx(0x251c00);
-        if (call.callGuest(8, kSetAmbient, 0x1dcc384))
-            return;
-    ambientBack:
-        r[4] = {};
-        r[5].ud[0] = sx(call.gpRelative(-0x7408));
-        if (call.callGuest(8, kSetAlpha, 0x1dcc394))
-            return;
-    alphaBack:
-        if (reload(0xa, 0x1dcc3ac))
-            return;
-    mapGroup:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = sx(0x1e1a450);
-        if (call.callGuest(8, 0x1439c0, 0x1dcc3bc)) // CMap::Draw
-            return;
-    mapDrawn:
-        if (call.callGuest(8, 0x12e280, 0x1dcc3c4)) // GetVif1Packet
-            return;
-    packet:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5] = r[2];
-        r[6] = {};
-        if (call.callGuest(8, kReloadTexture, 0x1dcc3dc))
-            return;
-    packetReloaded:
-        r[3].ud[0] = sx(world().titleSceneSlot);
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1e50000;
-        world().titleCamera = DC_MEMBER(CCharacter, rootFrame, call.ram, 0x1e4c4ac + r[3].uw[0]);
-        r[2].ud[0] = sx(world().titleCamera);
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1dcc410)) // sceVu0CopyVector
-            return;
-    camera:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kFire);
-        if (call.callGuest(8, 0x1616f0, 0x1dcc420)) // CFireOmni::FireStep
-            return;
-    fireStepped:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kFire);
-        if (call.callGuest(8, 0x1617c0, 0x1dcc430)) // CFireOmni::FireCreate
-            return;
-    fires:
-        r[16] = {};
-        goto firesTest;
-        for (;;)
-        {
-        fire:
-            r[3].ud[0] = sx(r[16].uw[0] << 4);
-            r[2].ud[0] = 0x1e20000;
-            f[3] = DC_MEMBER(FVector, z, call.ram, 0x1e1d728 + r[3].uw[0]);
-            r[2].ud[0] = 0x1e20000;
-            f[2] = DC_MEMBER(FVector, y, call.ram, 0x1e1d724 + r[3].uw[0]);
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = 0x41200000;
-            f[1] = 0x41200000; // 10.0f
-            r[1].ud[0] = 0x1e30000;
-            titleFire(call.ram).posX = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, 0x1e1d720 + r[3].uw[0]));
-            titleFire(call.ram).posY = bozo::fmul(call.ctx, f[1], f[2]);
-            f[0] = bozo::fmul(call.ctx, f[1], f[3]);
-            titleFire(call.ram).posZ = f[0];
-            r[2].ud[0] = 0x3f800000;
-            titleFire(call.ram).posW = 0x3f800000; // 1.0f
-            r[2].ud[0] = 0x1e20000;
-            r[3].ud[0] = sx(0x1e1dd20u + (r[16].uw[0] << 2));
-            r[2].ud[0] = 0x41700000;
-            f[13] = 0x41700000; // 15.0f
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(kFire);
-            r[5].ud[0] = 1;
-            r[6] = r[5];
-            r[7].ud[0] = sx(0x1e2e680);
-            r[8].ud[0] = sx(call.sp() + 0x110);
-            f[12] = DC_ELEMENT(OpFires, size, call.ram, r[3].uw[0]);
-            r[9].ud[0] = 0xf;
-            if (call.callGuest(8, 0x161ac0, 0x1dcc4f0)) // CFireOmni::DrawFire
-                return;
-        fireNext:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        firesTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(world().opObjCount)) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dcc43c))
-                return;
-        }
-        if (reload(0x16, 0x1dcc51c))
-            return;
-    fireGroup:
-        r[2].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(0x1ddb2a0);
-        r[4].ud[0] = sx(call.sp() + 0x130);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[3].uw[0]};
-        f[0] = word(call, r[3].uw[0] + 8);
-        *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[2].ud[0];
-        word(call, r[4].uw[0] + 8) = f[0];
-        r[5].ud[0] = 3;
-        r[6].ud[0] = 0x20;
-        r[7] = {};
-        if (call.callGuest(8, 0x1652c0, 0x1dcc54c)) // DepthOfField
-            return;
-    out:
-        call.close(0x140, saves);
+        CTextureManager_ReloadTexture(kTextures, 0, 22);
+        int n6 = frame + 0x130;
+        Float f7 = asFloat(*Pointer<uint32_t>(0x1ddb2a8));
+        *Pointer<uint64_t>(n6) = *Pointer<uint64_t>(0x1ddb2a0);
+        *Pointer<uint32_t>(n6 + 8) = f7.bits;
+        DepthOfField(n6, 3, 32, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dcbd90, 0x1dcbdb0, 0x1dcbde0, 0x1dcbdf0, 0x1dcbe28, 0x1dcbe5c, 0x1dcbe90, 0x1dcbf10,
-                       0x1dcbf1c, 0x1dcc098, 0x1dcc0bc, 0x1dcc0c8, 0x1dcc118, 0x1dcc138, 0x1dcc148, 0x1dcc15c,
-                       0x1dcc168, 0x1dcc18c, 0x1dcc1a4, 0x1dcc1b8, 0x1dcc1d0, 0x1dcc1e8, 0x1dcc214, 0x1dcc23c,
-                       0x1dcc244, 0x1dcc2b8, 0x1dcc2e8, 0x1dcc360, 0x1dcc374, 0x1dcc384, 0x1dcc394, 0x1dcc3ac,
-                       0x1dcc3bc, 0x1dcc3c4, 0x1dcc3dc, 0x1dcc410, 0x1dcc420, 0x1dcc430, 0x1dcc43c, 0x1dcc4f0,
-                       0x1dcc51c, 0x1dcc54c);
 
     // void InitProcA(): the title's scene A set up: its camera (titleCamera), models and lights.
     DC_OVERLAY_ROUTINE(title, 0x1dcb560, "InitProcA__Fv", calls, none)
@@ -1175,7 +816,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i = 0; turn(i < 9); i++)
         {
-            if (Pointer<CScriptActor>((((((i << 1) + i) << 2) + i) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i * 52 + 0x1e2e9f0)->on)
             {
                 int n = i * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -1185,7 +826,7 @@ namespace dc::game
         MGEndDrawShadow(52);
         for (int i2 = 0; turn(i2 < 9); i2++)
         {
-            if (Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on)
             {
                 sceVu0CopyMatrix(frame + 0x50, 0x251b80);
                 sceVu0CopyMatrix(frame + 0x90, 0x251bc0);
@@ -1243,7 +884,7 @@ namespace dc::game
         CTextureManager_ReloadTexture(0x1c75870, 0, 10);
         for (int i = 0; turn(i < 26); i++)
         {
-            Pointer<CMapObject> mapObject((((i << 4) - i) << 4) + 0x1e1f6b0);
+            Pointer<CMapObject> mapObject(i * 240 + 0x1e1f6b0);
             callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->draw, int(mapObject.address));
         }
         WaterProcess_title();
@@ -1252,7 +893,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i2 = 0; turn(i2 < 9); i2++)
         {
-            if (Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on)
             {
                 int n = i2 * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -1262,7 +903,7 @@ namespace dc::game
         MGEndDrawShadow(52);
         for (int i3 = 0; turn(i3 < 9); i3++)
         {
-            if (Pointer<CScriptActor>((((((i3 << 1) + i3) << 2) + i3) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i3 * 52 + 0x1e2e9f0)->on)
             {
                 CTextureManager_ReloadTexture(0x1c75870, 0, int8_t(Element(CharaTexLoad, texSlot, uint32_t(i3 + 0x1e3d010))));
                 int n2 = i3 * 4528 + 0x1defee0;
@@ -1313,7 +954,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i = 0; turn(i < 9); i++)
         {
-            if (Pointer<CScriptActor>((((((i << 1) + i) << 2) + i) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i * 52 + 0x1e2e9f0)->on)
             {
                 int n = i * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -1323,7 +964,7 @@ namespace dc::game
         MGEndDrawShadow(52);
         for (int i2 = 0; turn(i2 < 9); i2++)
         {
-            if (i2 != 3 && Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on)
+            if (i2 != 3 && Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on)
             {
                 CTextureManager_ReloadTexture(0x1c75870, 0, int8_t(Element(CharaTexLoad, texSlot, uint32_t(i2 + 0x1e3d010))));
                 int n2 = i2 * 4528 + 0x1defee0;
@@ -1359,9 +1000,9 @@ namespace dc::game
     {
         World &w = world();
         int opObjAnimeCount = w.opObjAnimeCount;
-        OBJ_ANIME_SEQ_Initialize((((opObjAnimeCount << 3) + opObjAnimeCount) << 4) + 0x1e1c520);
+        OBJ_ANIME_SEQ_Initialize(opObjAnimeCount * 144 + 0x1e1c520);
         int opObjAnimeCount2 = w.opObjAnimeCount;
-        int n = ((opObjAnimeCount2 << 3) + opObjAnimeCount2) << 4;
+        int n = opObjAnimeCount2 * 144;
         Member(ObjAnimeSeq, type, uint32_t(n + 0x1e1c530)) = 0;
         Member(ObjAnimeSeq, mode, uint32_t(n + 0x1e1c534)) = 0;
         Member(ObjAnimeSeq, start[0], uint32_t(n + 0x1e1c540)) = a2->x;
@@ -1370,9 +1011,9 @@ namespace dc::game
         Member(ObjAnimeSeq, speed[0], uint32_t(n + 0x1e1c560)) = a3->x;
         Member(ObjAnimeSeq, speed[1], uint32_t(n + 0x1e1c564)) = a3->y;
         Member(ObjAnimeSeq, speed[2], uint32_t(n + 0x1e1c568)) = a3->z;
-        at_105568(n + 0x1e1c520);
+        strcpy(n + 0x1e1c520, a0);
         int opObjAnimeCount3 = w.opObjAnimeCount;
-        InitObjAnime(a1, (((opObjAnimeCount3 << 3) + opObjAnimeCount3) << 4) + 0x1e1c520);
+        InitObjAnime(a1, opObjAnimeCount3 * 144 + 0x1e1c520);
         w.opObjAnimeCount++;
     }
 
@@ -1416,7 +1057,7 @@ namespace dc::game
         *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x1ddb360);
         charaDataBuffer().used = 0;
         for (int i4 = 0; turn(i4 < 30); i4++)
-            CTexAnimeData_Initialize((((((i4 << 2) + i4) << 1) + i4) << 3) + 0x1e50af0);
+            CTexAnimeData_Initialize(i4 * 88 + 0x1e50af0);
         CCharacter_InitializeTexAnime(0x1df33f0, 0x1e50af0, 30);
         CCharacter_TexAnimeOn(0x1df33f0, 0);
         CCharacter_LoadPackData(0x1defee0, w.readBuffer, 0x1de0408, 0x1e3d020, 0);
@@ -1570,12 +1211,12 @@ namespace dc::game
         CFrameAttr_construct(frame + 0x360);
         for (int i7 = 0; turn(i7 < 26); i7++)
         {
-            int n2 = ((i7 << 2) + i7) << 2;
+            int n2 = i7 * 20;
             int loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, Pointer<TitleInitProcCFrame>(n2 + (frame + 0))->objects[0].name, 0), 0x1defeb0, 2, 0, 0);
             Member(FrameAttributes, renderByte, frame + 0x36c) = 1;
             CFrame_SetAttr(loadMDSFile2, frame + 0x360, 1, 64);
             SetFrameAttr(loadMDSFile2, 1);
-            int n3 = ((i7 << 4) - i7) << 4;
+            int n3 = i7 * 240;
             Pointer<CMapObject> mapObject(n3 + 0x1e1f6b0);
             CMapObject_Initialize(mapObject);
             CObjectFrame_SetFrame(mapObject, loadMDSFile2, 0);
@@ -1666,7 +1307,7 @@ namespace dc::game
         Member(TitleInitProcDFrame, packNames[2], uint32_t(n + 8)) = name2.bits;
         charaDataBuffer().used = 0;
         for (int i4 = 0; turn(i4 < 30); i4++)
-            CTexAnimeData_Initialize((((((i4 << 2) + i4) << 1) + i4) << 3) + 0x1e50af0);
+            CTexAnimeData_Initialize(i4 * 88 + 0x1e50af0);
         CCharacter_InitializeTexAnime(0x1defee0, 0x1e50af0, 30);
         CCharacter_LoadPackData(0x1defee0, w.readBuffer, 0x1de0408, 0x1e3d020, 0);
         for (int i5 = 0; turn(i5 < 3); i5++)
@@ -1769,7 +1410,7 @@ namespace dc::game
         *Pointer<uint64_t>(frame + 0x1a8) = *Pointer<uint64_t>(0x2a22a0);
         charaDataBuffer().used = 0;
         for (int i4 = 0; turn(i4 < 30); i4++)
-            CTexAnimeData_Initialize((((((i4 << 2) + i4) << 1) + i4) << 3) + 0x1e50af0);
+            CTexAnimeData_Initialize(i4 * 88 + 0x1e50af0);
         CCharacter_InitializeTexAnime(0x1defee0, 0x1e50af0, 30);
         CCharacter_InitializeTexAnime(0x1df1090, 0x1e50af0, 30);
         CCharacter_LoadPackData(0x1defee0, w.readBuffer, 0x1de0408, 0x1e3d020, 0);
@@ -1870,7 +1511,7 @@ namespace dc::game
         *Pointer<uint64_t>(n + 16) = names45;
         charaDataBuffer().used = 0;
         for (int i4 = 0; turn(i4 < 30); i4++)
-            CTexAnimeData_Initialize((((((i4 << 2) + i4) << 1) + i4) << 3) + 0x1e50af0);
+            CTexAnimeData_Initialize(i4 * 88 + 0x1e50af0);
         CCharacter_InitializeTexAnime(0x1defee0, 0x1e50af0, 30);
         CCharacter_LoadPackData(0x1defee0, w.readBuffer, 0x1de0408, 0x1e3d020, 0);
         for (int i5 = 0; turn(i5 < 6); i5++)
@@ -2377,7 +2018,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i = 0; turn(i < 9); i++)
         {
-            if (Pointer<CScriptActor>((((((i << 1) + i) << 2) + i) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i * 52 + 0x1e2e9f0)->on)
             {
                 int n = i * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -2391,7 +2032,7 @@ namespace dc::game
             if (i2 >= 9)
                 return;
             loopTurned();
-            if (Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on)
             {
                 Pointer<CharaTexLoad> charaTexLoad(i2 + 0x1e3d010);
                 CTextureManager_ReloadTexture(0x1c75870, 0, int8_t(charaTexLoad->texSlot[0]));
@@ -2407,14 +2048,14 @@ namespace dc::game
 
     // WaterProcess(): it calls MGGetFBuffTex, CTextureManager::GetTexture, MGMoveImage, MGSetGsZBUF,
     // CFrame::SetPosition, rand, fptodp, dpmul and others.
-    DC_OVERLAY_FUNCTION(title, 0x1dcb020, "WaterProcess__Fv", int, WaterProcess_title, ())
+    DC_OVERLAY_FUNCTION(title, 0x1dcb020, "WaterProcess__Fv", void, WaterProcess_title, ())
     {
         Frame<0x70> frame;
         MGGetFBuffTex(frame + 0x58);
         Pointer<IntRect>(frame + 0x20)->x = 0;
         Member(IntRect, y, frame + 0x24) = 0;
-        Member(IntRect, w, frame + 0x28) = 640;
-        Member(IntRect, h, frame + 0x2c) = 224;
+        Member(IntRect, w, frame + 0x28) = Float(Float::raw(0x280)).bits;
+        Member(IntRect, h, frame + 0x2c) = Float(Float::raw(0xe0)).bits;
         Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x1ddffa0, -1));
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x60);
         gsTex0Reg->value = texture2->tex0;
@@ -2428,7 +2069,7 @@ namespace dc::game
             int n = frame + 0x30;
             *Pointer<Quad>(n) = *Pointer<Quad>(0x1ddb180);
             CFrame_SetPosition(0x1e3cda0, n);
-            uint64_t dpmul2 = dpmul(0x4012000000000000, fptodp(Float(at_1046f8())));
+            uint64_t dpmul2 = dpmul(0x4012000000000000, fptodp(Float(rand())));
             CWater_Shake(0x1e3ccf0, 12, 4, dptofp(dpadd(0x3fe0000000000000, dpdiv(dpmul2, litodp(0x7fffffff)))));
         }
         else
@@ -2436,12 +2077,12 @@ namespace dc::game
             CCamera_GetRef(0x1e2e680, frame + 0x40);
             *Pointer<uint32_t>(frame + 0x44) = 0;
             CFrame_SetPosition(0x1e3cda0, frame + 0x40);
-            int fptosi2 = fptosi(32.0f * Float(at_1046f8()) / 2.1474836e+09f);
-            CWater_Shake(0x1e3ccf0, fptosi2, fptosi(32.0f * Float(at_1046f8()) / 2.1474836e+09f), -0.5f);
+            int fptosi2 = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
+            CWater_Shake(0x1e3ccf0, fptosi2, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
         }
         CWater_Hamon(0x1e3ccf0);
         CWater_DrawVu1(0x1e3ccf0, 0x1c75520, GetVif1Packet(), 0);
-        return MGSetGsZBUF(0x2a23e0);
+        MGSetGsZBUF(0x2a23e0);
     }
 
     // DrawProcD(): it calls CTextureManager::ReloadTexture, CMap::Draw, CTextureManager::GetTexture, MGBeginDrawShadow,
@@ -2457,7 +2098,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i = 0; turn(i < 9); i++)
         {
-            if (Pointer<CScriptActor>((((((i << 1) + i) << 2) + i) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i * 52 + 0x1e2e9f0)->on)
             {
                 int n = i * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -2476,7 +2117,7 @@ namespace dc::game
                 return DepthOfField(n2, 2, 32, 0);
             }
             loopTurned();
-            if (Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on)
             {
                 Pointer<CharaTexLoad> charaTexLoad(i2 + 0x1e3d010);
                 CTextureManager_ReloadTexture(0x1c75870, 0, int8_t(charaTexLoad->texSlot[0]));
@@ -2509,7 +2150,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i = 0; turn(i < 9); i++)
         {
-            if (i != 5 && Pointer<CScriptActor>((((((i << 1) + i) << 2) + i) << 2) + 0x1e2e9f0)->on)
+            if (i != 5 && Pointer<CScriptActor>(i * 52 + 0x1e2e9f0)->on)
             {
                 int n = i * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -2528,7 +2169,7 @@ namespace dc::game
                 return DepthOfField(n2, 2, 32, 0);
             }
             loopTurned();
-            if (Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on && i2 != 5)
+            if (Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on && i2 != 5)
             {
                 Pointer<CharaTexLoad> charaTexLoad(i2 + 0x1e3d010);
                 CTextureManager_ReloadTexture(0x1c75870, 0, int8_t(charaTexLoad->texSlot[0]));
@@ -2555,7 +2196,7 @@ namespace dc::game
         MGBeginDrawShadow(int(texture2->tex0));
         for (int i = 0; turn(i < 9); i++)
         {
-            if (Pointer<CScriptActor>((((((i << 1) + i) << 2) + i) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i * 52 + 0x1e2e9f0)->on)
             {
                 int n = i * 4528 + 0x1defee0;
                 CCharacter_ShadowStep(n);
@@ -2574,7 +2215,7 @@ namespace dc::game
                 return DepthOfField(n2, 2, 32, 0);
             }
             loopTurned();
-            if (Pointer<CScriptActor>((((((i2 << 1) + i2) << 2) + i2) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i2 * 52 + 0x1e2e9f0)->on)
             {
                 CTextureManager_ReloadTexture(0x1c75870, 0, int8_t(Element(CharaTexLoad, texSlot, uint32_t(i2 + 0x1e3d010))));
                 int n3 = i2 * 4528 + 0x1defee0;

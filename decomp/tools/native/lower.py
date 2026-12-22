@@ -215,10 +215,57 @@ class NonConst(Unsupported):
     pass
 
 
+FROM = ('.', ('id', 'call'), 'from')
+
+
+def prune(s):
+    """A statement (or a list) without the ways into a routine at a return address: it is entered at its head only."""
+    if isinstance(s, list):
+        return [y for y in (prune(x) for x in s) if y is not None]
+    if s[0] == '{}':
+        b = prune(s[1])
+        return (s[0], b) + s[2:] if b or not s[1] else None
+    if s[0] == 'if':
+        c = false(s[1])
+        yes, no = prune(s[2]), prune(s[3]) if s[3] else None
+        if c is False:
+            return no
+        return ('if', s[1], yes or ('{}', []), no) + s[4:]
+    if s[0] == 'for' and s[1:2] and not (s[1] and s[1][0] == 'range'):
+        b = prune(s[4])
+        return s[:4] + (b,) + s[5:] if b is not None else None
+    if s[0] in ('while', 'do', 'switch'):
+        return tuple(prune(x) or ('{}', []) if isinstance(x, tuple) and x and x[0] in ('{}', 'if', 'for', 'while', 'do', 'switch') else x for x in s)
+    return s
+
+
+def false(c):
+    """False for a condition that asks for a return address, else None."""
+    if c[0] == 'b' and c[1] == '==' and FROM in (c[2], c[3]):
+        return False
+    if c[0] == 'b' and c[1] == '&&' and (false(c[2]) is False or false(c[3]) is False):
+        return False
+    if c[0] == 'b' and c[1] == '||' and false(c[2]) is False and false(c[3]) is False:
+        return False
+    return None
+
+
+def idioms(s):
+    """The few ways of writing the sources have that the parser is spared."""
+    R = r'(?:call\.ctx->)?r\[(\w+)\]\.uw\[i\]'
+    s = re.sub(r'for \(uint32_t i = 0; i < 4; \+\+i\)\s*' + R + r' = word\(call, ([^;]*?) \+ i \* 4\);', r'load128(call, \1, \2);', s)
+    s = re.sub(r'for \(uint32_t i = 0; i < 4; \+\+i\)\s*word\(call, ([^;]*?) \+ i \* 4\) = ' + R + ';', r'store128(call, \2, \1);', s)
+    s = s.replace('[[fallthrough]];', '')
+    s = re.sub(r'\bnB\(call, ([\w().]+)\)', r'\1', s)
+    s = re.sub(r'bozo::fcompare\(call\.ctx, ([^;]*)\);(\s*)([^;{}]*)bozo::fcond\(call\.ctx\)', r'\2\3\1', s)
+    # two arrays in one declaration
+    return re.sub(r'(static constexpr \w+ )(\w+\[\w*\] = \{[^{}]*\}), (\w+\[\w*\] = \{[^{}]*\});', r'\1\2; \1\3;', s)
+
+
 def helpers(text, types):
     """The file's own functions (not routines), for inlining: name -> (parameters, body text)."""
     out = {}
-    for m in re.finditer(r'^( {4,8})((?:(?:inline|constexpr|static)\s+)*)((?:const )?[A-Za-z_][\w:<>]*(?: ?[&*])?) ?(\w+)\(([^()]*(?:\{\}[^()]*)?)\)\s*(?:const\s*)?\{', text, re.M):
+    for m in re.finditer(r'^( {4,8})((?:(?:inline|constexpr|static)\s+)*)((?:const )?[A-Za-z_][\w:<>]*(?: ?[&*])?) ?(\w+)\(((?:[^()]|\(&\s*\w+\))*(?:\{\}[^()]*)?)\)\s*(?:const\s*)?\{', text, re.M):
         if m[3] in ('return', 'else', 'if', 'switch', 'namespace', 'struct') or m[4] in ('if', 'for', 'switch', 'while') or m[4].startswith('DC_'):
             continue
         try:
@@ -229,9 +276,40 @@ def helpers(text, types):
         for p in split(m[5]):
             p = re.sub(r'\[\[\w+\]\]', '', p).strip()
             if p:
+                q = re.match(r'(?:const\s+)?\w+\s+(\w+)::\*\s*(\w+)()$', p)
+                if q:
+                    ps.append(('mptr', q[2], None))
+                    continue
+                q = re.match(r'(?:const\s+)?([\w:<>]+)\s*\(&\s*(\w+)\)\[\w*\]()$', p) or re.match(r'(?:const\s+)?std::initializer_list<([\w:]+)>\s*&?\s*(\w+)()$', p)
+                if q:
+                    ps.append((q[1] + '[]', q[2], None))
+                    continue
                 q = re.match(r'(?:const\s+)?([\w:<>]+(?:\s*[&*])*)\s*(\w+)?(?:\s*=\s*(.*))?$', p)
                 ps.append((q[1].replace(' ', ''), q[2] or '_', q[3]) if q else None)
-        out[m[4]] = (m[3].replace('const ', '').replace(' ', ''), ps, text[m.end():e - 1])
+        out[m[4]] = (m[3].replace('const ', '').replace(' ', ''), ps, idioms(text[m.end():e - 1]))
+    # the constant tables a helper is given: {type: [(field, default)]}, {name: (type, text)}
+    out['#structs'] = st = {}
+    bare = re.sub(r'//[^\n]*', '', text)
+    for m in re.finditer(r'^ {4,}struct (\w+)\s*\{([^{}()]*)\};', bare, re.M):
+        fs = []
+        for d in m[2].split(';'):
+            q = re.match(r'(?:const\s+)?(?:unsigned\s+)?[\w:<>]+(?:\s+\w+::)?\s*\*?\s*(\w+(?:\s*=[^,]*)?(?:\s*,\s*\w+(?:\s*=[^,]*)?)*)$', d.strip())
+            if not d.strip():
+                continue
+            if not q:
+                fs = None
+                break
+            for n in q[1].split(','):
+                n, _, v = n.partition('=')
+                fs.append((n.strip(), v.strip() or None))
+        if fs:
+            st[m[1]] = fs
+    out['#consts'] = cs = {}
+    for m in re.finditer(r'constexpr (\w+) (\w+)\s*=?\s*\{([^;]*)\};', bare):
+        if m[1] in st:
+            cs[m[2]] = (m[1], m[3])
+    out['#arrays'] = {m[2]: (m[1], m[3]) for m in re.finditer(r'constexpr ([\w:]+) (\w+)\[\w*\](?:\[\d+\])?\s*=?\s*\{([^;]*)\};', bare)}
+    out['#counts'] = {m[1]: m[2] for m in re.finditer(r'constexpr \w+ (\w+) = (sizeof[^;]*);', bare)}
     return out
 
 
@@ -248,6 +326,8 @@ def split(s):
 
 
 class Lower:
+    last = None
+
     def __init__(self, types, consts, funcs, image, module):
         self.T, self.consts, self.funcs, self.image, self.module = types, consts, funcs, image, module
         self.blocks, self.cur = [], None
@@ -319,8 +399,98 @@ class Lower:
             return ({'r': 'r', 'fu': 'f', 'f': 'fh'}[b[2]], n[2])
         return None
 
+    def table(self, T, args):
+        """A constant struct written out, by its fields."""
+        fs = self.funcs['#structs'][T]
+        if len(args) > len(fs):
+            raise Unsupported('fields of ' + T)
+        return ('table', 'table', {n: self.ev(args[i]) if i < len(args) else self.ev(Parser(v).expr()) if v else k('i32', 0)
+                                   for i, (n, v) in enumerate(fs)})
+
+    def constant(self, a):
+        """The table, or the field of one, that a names, or None."""
+        if a[0] == 'id':
+            v = self.look(a[1])
+            if v:
+                return v[1] if v[0] == 'const' and v[1][0] == 'table' else None
+            if a[1] in self.funcs['#consts']:
+                T, text = self.funcs['#consts'][a[1]]
+                return self.table(T, Parser(text + '}').args('}'))
+        if a[0] == '.':
+            v = self.constant(a[1])
+            if v and v[0] == 'table':
+                return v[2].get(a[2])
+        return None
+
+    def array(self, a):
+        """The constant array a names: (its name, items, their type), or None."""
+        if a[0] != 'id':
+            return None
+        v = self.look(a[1])
+        if v:
+            return (v[3] if len(v) > 3 else a[1],) + v[1:3] if v[0] == 'array' else None
+        if a[1] in self.funcs['#arrays']:
+            T, text = self.funcs['#arrays'][a[1]]
+            return a[1], Parser(text + '}').args('}'), T
+        return None
+
+    def indexed(self, a):
+        """An element of a constant array (or a field of one): its value, or the array with an index only known as it
+        runs, ('tab', type, 'name|C++ type|what each holds|how', the indices)."""
+        path = []
+        while True:
+            if a[0] == 'id' and self.look(a[1]) and self.look(a[1])[0] == 'alias':
+                a = self.look(a[1])[1]
+            elif a[0] in ('.', '[]'):
+                path.insert(0, a[2])
+                a = a[1]
+            else:
+                break
+        t = self.array(a)
+        if not t or not path or isinstance(path[0], str) or len(path) > 2:
+            return None
+        name, items, T = t
+        i = self.ev(path[0])
+        S = self.funcs['#structs'].get(T)
+
+        def item(x):
+            if len(path) == 1:
+                if x[0] == '{}':
+                    raise Unsupported('use of ' + name)
+                return self.ev(x)
+            if isinstance(path[1], str):
+                if not S or x[0] != '{}':
+                    raise Unsupported('use of ' + name)
+                return self.table(T, x[2])[2][path[1]]
+            j = self.ev(path[1])
+            if j[0] != 'k' or x[0] != '{}':
+                raise Unsupported('use of ' + name)
+            return self.ev(x[2][j[2]]) if j[2] < len(x[2]) else k('i32', 0)
+        if i[0] == 'k':
+            return item(items[i[2]])
+        vs = [item(x) for x in items]
+        ty = INT.get(T) if not S else None
+        if ty is None:
+            ty = 'i32' if all(v[0] == 'k' and v[1] == 'i32' for v in vs) else 'u32'
+        if any(v[0] != 'k' for v in vs) or ty not in ('i32', 'u32', 'i8', 'u8', 'i16', 'u16'):
+            raise Unsupported('use of ' + name)
+        vs = [conv(v, ty) for v in vs]
+        n = name + (path[1][:1].upper() + path[1][1:] if len(path) == 2 and isinstance(path[1], str) else str(self.ev(path[1])[2]) if len(path) == 2 else '')
+        return ('tab', ty, n + '|' + ty + '|' + ', '.join(str(v[2]) if -10 < v[2] < 256 else hex(v[2]) for v in vs), conv(i, 'i32'))
+
     def lval(self, a):
         op = a[0]
+        if op == '.*':
+            m = self.ev(a[2])
+            if m[0] != 'mptr':
+                raise Unsupported('member pointer')
+            b = self.lval(a[1])
+            t = self.T.member(b[1], m[2])
+            if b[0] != 'lv' or not t:
+                raise Unsupported('member pointer')
+            return ('lv', t[0] if not t[1] else ('arr', t[0], tuple(t[1])), b[2], b[3] + (('.', m[2]),))
+        if op == 'call' and a[1][0] == '.' and a[1][2] == 'get' and not a[2]:
+            return self.lval(a[1][1])
         if op == 'id':
             v = self.look(a[1])
             if v is None:
@@ -329,11 +499,15 @@ class Lower:
                 return ('loc', v[1], None, self.vtype[v[1][1]])
             if v[0] == 'ref':
                 return v[1]
+            if v[0] == 'fvar':
+                return ('loc', v[1], 'fv', 'f32')
             raise Unsupported('use of ' + a[1])
         if op == '.':
             if a[1] == ('.', ('id', 'call'), 'ctx'):
                 if a[2] in ('hi', 'lo', 'hi1', 'lo1'):
                     return ('loc', (a[2][:2],) if a[2][-1] != '1' else (a[2],), None, 'u64')
+                if a[2] in ('pc', 'fcr31'):  # (the sticky flags nobody reads; (a division by zero's break says where it is)
+                    return ('loc', ('pc',), None, 'u32')
                 if a[2] == 'facc':
                     return ('loc', ('acc',), None, 'u32')
                 raise Unsupported('ctx->' + a[2])
@@ -362,6 +536,10 @@ class Lower:
                     if i[0] != 'k':
                         raise NonConst('register part')
                     t = {'ud': 'u64', 'sd': 'i64', 'uw': 'u32', 'sw': 'i32'}.get(a[1][2])
+                    if t == 'u64' and i[2] == 1:  # (v0 cleared whole)
+                        return ('loc', ('r', r[1]), 'ud1', 'u64')
+                    if t in ('u32', 'i32') and 0 < i[2] < 4 and a[1][2] in ('uw', 'sw'):
+                        return ('part', r[1], i[2], t)
                     if not t or i[2] != 0:
                         raise Unsupported('register part ' + a[1][2] + str(i[2]))
                     return ('loc', ('r', r[1]), t, t)
@@ -382,7 +560,19 @@ class Lower:
                 if m:
                     T = INT.get(m[1], m[1])
                     return self.at(T, conv(self.ev(i[2][1]), 'u32'))
+            if i[0] == 'call' and i[1] == ('id', 'at') and len(i[2]) == 3:
+                n = self.ev(i[2][2])[2]
+                return self.at({1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64', 16: 'q'}[n], conv(self.ev(i[2][1]), 'u32'))
+            if i[0] == 'call' and i[1][0] == '.' and i[1][2][0] == 'ptr':
+                return self.lval(i)
+            if i[0] == 'id' and self.look(i[1]) and self.look(i[1])[0] == 'ref' and len(self.look(i[1])) > 2:
+                return self.look(i[1])[1]
             raise Unsupported('dereference')
+        if op == '{}' and a[1] and re.match(r'(?:decomp::)?Ptr<', a[1]):  # Ptr<T>{...}->
+            return self.lval(('u', '*', a))
+        if op == 'call' and a[1][0] == '.' and a[1][1] == ('id', 'call') and a[1][2][0] == 'ptr':
+            T = a[1][2][1]
+            return self.at(INT.get(T, T), self.call(('.', ('id', 'call'), 'arg'), a[2]))
         if op == 'call' and a[1][0] == 'id':
             f, args = a[1][1], a[2]
             if f == 'world':
@@ -433,9 +623,13 @@ class Lower:
     def load(self, l):
         if l[0] == 'loc':
             _, loc, part, t = l
+            if loc[0] == 'pc':
+                return k('u32', 0)
+            if part == 'ud1':
+                raise Unsupported('high half read')
             if part == 'q':
                 return self.zero(loc, 'q')
-            if part == 'fh':
+            if part in ('fh', 'fv'):
                 return asf(('loc', 'u32', loc))
             if part:
                 return conv(self.zero(loc, 'u64'), t)
@@ -451,20 +645,22 @@ class Lower:
         if loc == ('r', 0):
             return k(t, 0) if t != 'q' else ('k', 'q', 0)
         if loc == ('r', 29):
-            if self.spd is None:
-                raise Unsupported('sp')
+            if self.spd is None:  # a leaf's: the caller's frame, or below it
+                if self.frame:
+                    raise Unsupported('sp')
+                self.spd = 0
             return conv(('sp', 'u32', self.spd), 'i32') if False else ('sx', 'u64', ('sp', 'u32', self.spd))
         if loc == ('r', 28):
             return k('u64', self.image.gp)
-        if loc == ('r', 31):
-            raise Unsupported('ra')
         return ('loc', 'q' if t == 'q' else 'u64', loc)
 
     def store(self, l, e):
         if l[0] == 'loc':
             _, loc, part, t = l
+            if loc[0] == 'pc' or part == 'ud1':
+                return
             if loc[0] == 'r':
-                if loc[1] in (28, 29, 31):
+                if loc[1] in (28, 29):
                     if loc[1] == 29:
                         raise Unsupported('sp written')
                     return
@@ -474,7 +670,7 @@ class Lower:
                     self.put('set', loc, conv(e, 'u64'))
                 else:
                     raise Unsupported('half register written')
-            elif part == 'fh':
+            elif part in ('fh', 'fv'):
                 self.put('set', loc, bits(e))
             elif loc[0] == 'f' or t == 'u32' and loc[0] == 'acc':
                 self.put('set', loc, conv(e, 'u32'))
@@ -494,6 +690,27 @@ class Lower:
     # -- expressions
     def ev(self, a):
         op = a[0]
+        if op in ('id', '.'):
+            v = self.constant(a)
+            if v:
+                return v
+        if op in ('.', '[]'):
+            v = self.indexed(a)
+            if v:
+                return v
+        if op == 'id' and self.look(a[1]) is None and a[1] in self.funcs['#counts']:
+            return self.ev(Parser(self.funcs['#counts'][a[1]]).expr())
+        if op == 'b' and a[1] == '/' and a[2][0] == 'call' and a[2][1] == ('id', 'sizeof') and self.array(a[2][2][0]):
+            return k('i32', len(self.array(a[2][2][0])[1]))
+        if op == '.*':
+            return self.load(self.lval(a))
+        if op == '{}' and a[1] in self.funcs['#structs']:
+            return self.table(a[1], a[2])
+        if op == 'u' and a[1] == '&' and a[2][0] == 'id' and '::' in a[2][1]:
+            T, _, f = a[2][1].rpartition('::')
+            T = T if self.T.structs.get(T) else 'decomp::' + T
+            if self.T.member(T, f):
+                return ('mptr', 'mptr', f)
         if op == 'n':
             t, v = a[2].lower(), a[1]
             ty = 'u64' if 'u' in t and 'l' in t or v >= 1 << 63 else 'i64' if 'l' in t else 'u32' if 'u' in t and v < 1 << 32 else \
@@ -507,11 +724,15 @@ class Lower:
             n = a[1]
             if n in ('true', 'false'):
                 return k('b', n == 'true')
+            if n == 'nullptr':
+                return k('i32', 0)
             v = self.look(n)
             if v:
                 if v[0] == 'const':
                     return v[1]
                 return self.load(self.lval(a))
+            if n.endswith('ps2f::kFlagDivZeroSeen'):
+                return k('u32', 0)
             v = self.consts.get(n.split('::')[-1])
             if v is None:
                 v = self.T.consts.get(n.split('::')[-1])
@@ -550,6 +771,8 @@ class Lower:
                 r = self.reg(a[2])
                 if r:
                     return ('regptr', 'ptr', r)
+                if a[2][0] == 'id' and 'aves' in a[2][1]:
+                    return ('str', 'str', '')
                 raise Unsupported('address')
             e = self.ev(a[2])
             if a[1] == '!':
@@ -589,10 +812,26 @@ class Lower:
             c = conv(self.ev(a[1]), 'b')
             if c[0] == 'k':
                 return self.ev(a[2] if c[2] else a[3])
-            n = len(self.cur.s), self.cur
+            n, head = len(self.cur.s), self.cur
             x, y = self.ev(a[2]), self.ev(a[3])
-            if (len(self.cur.s), self.cur) != n:
-                raise Unsupported('effect in a conditional')
+            if (len(self.cur.s), self.cur) != (n, head):  # what either side does belongs to it alone
+                if self.cur is not head:
+                    raise Unsupported('effect in a conditional')
+                del head.s[n:]
+                yes, no, out = self.block(), self.block(), self.block()
+                head.t = ('if', c, yes.n, no.n)
+                ends = []
+                for b, e in ((yes, a[2]), (no, a[3])):
+                    self.cur = b
+                    v = self.ev(e)
+                    ends.append((self.cur, v))
+                    self.cur.t = ('goto', out.n)
+                t = ends[0][1][1] if ends[0][1][1] == ends[1][1][1] else common(ends[0][1][1], ends[1][1][1])
+                v = self.fresh('u32' if t == 'f32' else t)
+                for b, e in ends:
+                    b.s.append(('set', v, bits(e) if t == 'f32' else e if e[1] == t else conv(e, t)))
+                self.cur = out
+                return asf(('loc', 'u32', v)) if t == 'f32' else ('loc', t, v)
             t = 'f32' if x[1] == y[1] == 'f32' else common(x[1], y[1])
             if t == 'f32':
                 return asf(('?', 'u32', c, bits(x), bits(y)))
@@ -637,9 +876,11 @@ class Lower:
                 self.put({32: 'turn', 8: 'jt'}[n[2]])
                 return k('b', 0)
             if m == 'callSite':
-                self.put('site', self.target(args[1]))
+                t = self.target(args[1])
+                self.put('site', t)
+                self.at_site = self.cur, t
                 return k('b', 0)
-            if m in ('jump', 'left'):
+            if m in ('jump', 'left', 'recursedReturn', 'recursionReturned'):
                 return k('b', 0)
             if m == 'open':
                 if self.spd is not None and self.spd != self.frame:
@@ -655,7 +896,8 @@ class Lower:
             if m == 'sp':
                 return self.zero(('r', 29), 'u64') and ('sp', 'u32', self.spd)
             if m == 'gpRelative':
-                return k('u32', self.image.gp + wrap(self.ev(args[0])[2], 'i16'))
+                e = self.ev(args[0])
+                return k('u32', self.image.gp + wrap(e[2], 'i16')) if e[0] == 'k' else conv(arith('+', conv(e, 'u32'), k('u32', self.image.gp)), 'u32')
             if m == 'arg':
                 i = self.ev(args[0])[2]
                 return conv(('loc', 'u64', ('r', (4 if i < 4 else 8) + (i & 3))), 'u32')
@@ -684,8 +926,25 @@ class Lower:
         h = self.look(n)
         if h is None and n in self.funcs:
             h = self.funcs[n]
+        if n in ('load128', 'store128') and h:  # a register's 16 bytes, word by word
+            r = self.ev(args[1 if n == 'load128' else 2])
+            if r[0] != 'k':
+                raise Unsupported(n)
+            r, l = ('r', r[2]), self.at('q', conv(self.ev(args[2 if n == 'load128' else 1]), 'u32'))
+            if n == 'load128':
+                self.put('set', r, ('mem', 'q', l))
+            else:
+                self.put('store', l, self.zero(r, 'q'))
+            return k('b', 0)
         std = {'sx', 'sd', 'word', 'half', 'byte', 'dword', 'gpWord'}
-        if h and n not in std:
+        if n == 'void':
+            self.ev(args[0])
+            return k('b', 0)
+        if n in ('bozo::fcompare', 'static_assert'):
+            return k('b', 0)
+        if n == 'std::memcpy':
+            return self.memcpy(args)
+        if h and (n not in std or h[0] == 'fn' and self.look(n)):
             v = self.inline(n, h, args, False)
             return v if v else k('b', 0)
         if n == 'sx':
@@ -701,6 +960,8 @@ class Lower:
             if p[0] != 'regptr' or p[2][0] != 'r':
                 raise Unsupported('quad to memory')
             l = self.at('q', conv(self.ev(args[1]), 'u32'))
+            if p[2] == ('r', 31) and l[2][2][0] == 'sp':  # ra kept in the frame
+                return k('b', 0)
             if n == 'lq':
                 self.put('set', p[2], ('mem', 'q', l))
             else:
@@ -727,6 +988,9 @@ class Lower:
             x, y = self.ev(args[0]), self.ev(args[1])
             x, y = (bits(z) if z[1] == 'f32' else conv(z, 'u32') for z in (x, y))
             return ('fcmp', 'b', {'lt': '<', 'le': '<=', 'eq': '==', 'less': '<', 'lessEqual': '<=', 'equal': '=='}[s], x, y)
+        if s == 'isZero':
+            e = self.ev(args[0])
+            return ('fcmp', 'b', '==', bits(e) if e[1] == 'f32' else conv(e, 'u32'), k('u32', 0))
         if s == 'fromInt':
             e = ('i2f', 'u32', conv(self.ev(args[0]), 'i32'))
             return asf(e) if n == 'ps2::fromInt' else e
@@ -766,6 +1030,29 @@ class Lower:
             return self.load(self.lval(('call', f, args)))
         raise Unsupported('call ' + n)
 
+    def memcpy(self, args):
+        """One value between a register (or a local) and memory."""
+        n = self.ev(args[2])
+        T = {16: 'q', 8: 'u64', 4: 'u32'}.get(n[2]) if n[0] == 'k' else None
+        if not T:
+            raise Unsupported('memcpy')
+        ls = []
+        for a in args[:2]:
+            if a[0] == 'u' and a[1] == '&':
+                l = self.lval(a[2])
+                if l[0] == 'lv' or {'q': 16, 'ud': 8, 'u64': 8}.get(l[2], SIZE.get(l[3])) != n[2]:
+                    raise Unsupported('memcpy')
+            elif a[0] == 'call' and a[1][1] == 'at':
+                p = a[2][1]
+                if n[2] == 16 and p[0] == 'b' and p[1] == '&' and p[3] == ('u', '~', p[3][2]) and p[3][2][1] == 15:
+                    p = p[2]
+                l = self.at(T, conv(self.ev(p), 'u32'))
+            else:
+                raise Unsupported('memcpy')
+            ls.append(l)
+        self.store(ls[0], self.load(ls[1]))
+        return k('b', 0)
+
     def raw(self, n, args):
         if n == 'gpWord':
             return self.at('u32', k('u32', self.image.gp + wrap(self.ev(args[1])[2], 'i16')))
@@ -797,7 +1084,20 @@ class Lower:
                 a = Parser(dflt).expr()
             else:
                 a = args[i]
-            if t in ('Call', 'Call&', 'uint8_t*', 'R5900Context*'):
+            if t.replace('decomp::', '') in ('Call', 'Call&', 'uint8_t*', 'R5900Context*'):
+                continue
+            if t.endswith('[]'):
+                v = ('_', a[2], t[:-2]) if a[0] == '{}' else self.array(a)
+                if not v:
+                    raise Unsupported('helper array ' + name)
+                scope[n] = ('array',) + v[1:] + (v[0],)
+                continue
+            if t.rstrip('&') in self.funcs['#structs']:
+                T = t.rstrip('&')
+                v = self.table(T, a[2]) if a[0] == '{}' else self.constant(a)
+                if not v or v[0] != 'table':
+                    raise Unsupported('helper table ' + name)
+                scope[n] = ('const', v)
                 continue
             if t.endswith('&'):
                 scope[n] = ('ref', self.lval(a))
@@ -805,6 +1105,9 @@ class Lower:
             e = self.ev(a)
             if e[0] == 'fn':
                 scope[n] = e[2]
+                continue
+            if e[0] == 'mptr':
+                scope[n] = ('const', e)
                 continue
             if t != 'auto':
                 if t not in INT:
@@ -846,8 +1149,24 @@ class Lower:
 
     # -- statements
     def body(self, ss):
+        skip = False
         for s in ss:
+            if skip:
+                if s[0] == 'note':
+                    continue
+                skip = False
+                if s[0] == 'x' and s[1][0] == 'call' and s[1][1] == ('.', ('id', 'call'), 'ret'):  # its result
+                    x = s[1][2][0]
+                    while x[0] == 'cast':
+                        x = x[2]
+                    s = ('x', x) if x[0] == 'call' and x[1][0] == 'id' and x[1][1] in self.funcs else s
+                if s[0] == 'x' and s[1][0] == 'call' and s[1][1][0] == 'id' and s[1][1][1] in self.funcs and self.look(s[1][1][1]) is None:
+                    b, t = self.at_site
+                    b.s[b.s.index(('site', t))] = ('call', t)  # the function called, not its text
+                    continue
             self.stmt(s)
+            if s[0] == 'if' and s[1][0] == 'call' and s[1][1] == ('.', ('id', 'call'), 'callSite'):
+                skip = True
 
     def cond(self, c, yes, no):
         """A branch on the AST condition c."""
@@ -859,6 +1178,10 @@ class Lower:
         if c[0] == 'u' and c[1] == '!':
             return self.cond(c[2], no, yes)
         e = conv(self.ev(c), 'b')
+        if e[0] == 'cmp' and e[2] in ('==', '!=') and (e[3][0] == 'k' and e[4][0] == 'tab' or e[4][0] == 'k' and e[3][0] == 'tab'):
+            t, x = (e[4], e[3]) if e[3][0] == 'k' else (e[3], e[4])
+            if x[2] not in [int(v, 0) for v in t[2].split('|')[2].split(', ')]:
+                e = k('b', e[2] == '!=')  # (none of the table's)
         if e[0] == 'k':
             self.cur.t = ('goto', (yes if e[2] else no).n)
         else:
@@ -866,6 +1189,8 @@ class Lower:
 
     def stmt(self, s):
         op = s[0]
+        if op not in ('{}', 'if', 'for', 'while', 'do', 'switch', 'note'):
+            Lower.last = s  # (what a refusal is about, for --report)
         if op == 'note':
             if not self.quiet:
                 self.put('note', s[1])
@@ -899,7 +1224,7 @@ class Lower:
             c = s[2] if op in ('for', 'do') else s[1]
             self.go(body if op == 'do' else head)
             self.brk.append(out)
-            self.cont.append(step if op == 'for' else head)
+            self.cont.append(head if op == 'do' else step)
             if op != 'do':
                 if c:
                     self.cond(c, body, out)
@@ -907,7 +1232,7 @@ class Lower:
                     self.cur.t = ('goto', body.n)
                 self.cur = body
             self.stmt(s[4] if op == 'for' else s[2] if op == 'while' else s[1])
-            self.go(step if op == 'for' else head)
+            self.go(head if op == 'do' else step)
             if op == 'do':
                 self.cond(c, body, out)
             else:
@@ -974,7 +1299,14 @@ class Lower:
                     self.brk.pop()
                     self.go(out)
                 return
-            raise Unsupported('switch on a constant')
+            # straight to the case: the statements before it are nobody's
+            out = self.block()
+            i = s[2][1].index(has[0])
+            self.brk.append(out)
+            self.body([x for x in s[2][1][i + 1:] if x[0] not in ('case', 'default')])
+            self.brk.pop()
+            self.go(out)
+            return
         out = self.block()
         head = self.cur
         self.sw.append([[], None])
@@ -1025,13 +1357,15 @@ class Lower:
 
     def indexes(self, s, name):
         """Whether the statement indexes registers (or a helper does) by name."""
-        found = []
+        found, by = [], {name}
 
         def walk(x, inreg):
             if isinstance(x, tuple):
-                if x[:1] == ('id',) and x[1] == name and inreg:
+                if x[:1] == ('id',) and x[1] in by and inreg:
                     found.append(1)
-                r = inreg or (x[:1] == ('[]',) and (x[1] in (('id', 'r'), ('id', 'f')) or x[1][:1] == ('.',) and x[1][2] in ('r', 'fu', 'f')))
+                if x[:1] == ('decl',) and len(x) > 3 and isinstance(x[2], str) and any(repr(('id', n)) in repr(x[3]) for n in by):
+                    by.add(x[2])
+                r = inreg or (x[:1] == ('[]',) and (x[1] in (('id', 'r'), ('id', 'f'), ('id', 'fu')) or x[1][:1] == ('.',) and x[1][2] in ('r', 'fu', 'f', 'uw', 'sw', 'ud', 'sd')))
                 for y in x:
                     walk(y, r)
             elif isinstance(x, list):
@@ -1043,18 +1377,34 @@ class Lower:
     def range_for(self, s):
         _, (_, ty, name, seq), _, _, body = s
         if seq[0] == '{}':
-            items = seq[2]
+            items, of = seq[2], None
         elif seq[0] == 'id' and self.look(seq[1]) and self.look(seq[1])[0] == 'array':
-            items = self.look(seq[1])[1]
+            items, of = self.look(seq[1])[1:]
         else:
             raise Unsupported('range for')
         out = self.block()
         for x in items:
             self.env.append({})
-            e = self.ev(x)
+            if x[0] == '{}':
+                of = x[1] or of or ty.rstrip('&')
+            if isinstance(name, tuple):
+                if x[0] != '{}' or len(x[2]) != len(name):
+                    raise Unsupported('range for values')
+                for n, y in zip(name, x[2]):
+                    e = self.ev(y)
+                    if e[0] not in ('k', 'sp', 'mptr'):
+                        v = self.fresh(e[1])
+                        self.put('set', v, e)
+                        self.env[-1][n] = ('var', v)
+                    else:
+                        self.env[-1][n] = ('const', e)
+                self.turn_of(body, out)
+                self.env.pop()
+                continue
+            e = self.table(of, x[2]) if x[0] == '{}' and of in self.funcs['#structs'] else self.ev(x)
             if INT.get(ty):
                 e = conv(e, INT[ty])
-            if e[0] != 'k':
+            if e[0] not in ('k', 'table'):
                 raise Unsupported('range for values')
             self.env[-1][name] = ('const', e)
             self.turn_of(body, out)
@@ -1072,7 +1422,7 @@ class Lower:
         self.go(end)
 
     def decl(self, s):
-        _, ty, name, init = s
+        _, ty, name, init, fixed = s
         env = self.env[-1]
         if 'initializer_list' in ty or name == 'saves':
             return
@@ -1085,7 +1435,20 @@ class Lower:
         if ty.endswith('[]'):
             if init[0] != '{}':
                 raise Unsupported('array')
-            env[name] = ('array', init[2])
+            env[name] = ('array', init[2], ty[:-2])
+            return
+        if ty.endswith('&') and init[0] == '[]' and self.array(init[1]):
+            i = self.ev(init[2])
+            n = name + '#'
+            if i[0] == 'k':
+                env[n] = ('const', i)
+            else:
+                env[n] = ('var', self.fresh('i32'))
+                self.put('set', env[n][1], conv(i, 'i32'))
+            env[name] = ('alias', ('[]', init[1], ('id', n)))
+            return
+        if ty.endswith('*') and init and self.array(init):
+            env[name] = ('array',) + self.array(init)[1:] + (init[1],)
             return
         if ty.endswith('&'):
             l = self.lval(init)
@@ -1093,7 +1456,13 @@ class Lower:
                 l = self.pin(l)
             env[name] = ('ref', l)
             return
+        if ty.endswith('*') and init and init[0] == 'call' and init[1][0] == '.' and init[1][2][0] == 'ptr':
+            env[name] = ('ref', self.pin(self.lval(init)), 'pointer')
+            return
         t = INT.get(ty)
+        if init is None and t == 'f32':
+            env[name] = ('fvar', self.fresh('u32'))
+            return
         if init is None:
             if not t:
                 raise Unsupported('declaration of a ' + ty)
@@ -1111,13 +1480,12 @@ class Lower:
             e = asf(e)
         else:
             e = conv(e, t) if e[1] != t else e
-        if name == 'recursed':
-            raise Unsupported('recursion')
-        v = self.fresh(t)
+        if e[0] in ('k', 'sp') and fixed:
+            env[name] = ('const', e)
+            return
+        v = self.fresh('u32' if t == 'f32' else t)
         self.put('set', v, bits(e) if t == 'f32' else e)
-        if t == 'f32':
-            raise Unsupported('float local')
-        env[name] = ('var', v)
+        env[name] = ('fvar' if t == 'f32' else 'var', v)
 
     def pin(self, l):
         """The reference's address, taken now."""

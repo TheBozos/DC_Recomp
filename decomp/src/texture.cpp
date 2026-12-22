@@ -60,35 +60,13 @@ namespace dc::game
     }
 
     // CTexture *CTextureManager::GetTexture(char *name, int): by name; nullptr when not found.
-    DC_ROUTINE(0x1312d0, "GetTexture__15CTextureManagerFPci", calls, v0)
+    DC_FUNCTION(0x1312d0, "GetTexture__15CTextureManagerFPci", int, CTextureManager_GetTexture2, (int self, int name, int a2))
     {
-        switch (call.from)
-        {
-        case 0x1312e8: goto found;
-        case 0x13130c: goto done;
-        default: break;
-        }
-        call.open(0x20, {{31, 0x10}, {16, 0}});
-        call.leaveCopy(16, 4); // this, kept across the call
-        if (call.callSite(8, 0x131250, 0x1312e8))
-            return;
-        handle(call, 0);
-        if (call.left())
-            return;
-    found:
-        if (static_cast<int64_t>(call.ctx->r[2].ud[0]) < 0)
-            call.ctx->r[2] = {};
-        else
-        {
-            call.leaveCopy(4, 16), call.leaveCopy(5, 2); // GetTexture(this, handle)
-            if (call.callSite(8, 0x131290, 0x13130c))
-                return;
-            call.ret(texture(call, call.ctx->r[16].uw[0], static_cast<int32_t>(call.ctx->r[5].uw[0])));
-        }
-    done:
-        call.close(0x20, {{31, 0x10}, {16, 0}});
+        int textureHandle = CTextureManager_GetTextureHandle(self, name, a2);
+        if (textureHandle < 0)
+            return 0;
+        return CTextureManager_GetTexture(self, textureHandle);
     }
-    DC_RESUMES(0x1312d0, 0x1312e8, 0x13130c);
 
     namespace
     {

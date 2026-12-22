@@ -87,12 +87,12 @@ namespace dc::game
                 int n3 = (i << 2) + (frame + 0);
                 int n4 = *Pointer<int16_t>(n3 + 144);
                 int i2 = *Pointer<int16_t>(n3 + 146);
-                Pointer<IntRect>(frame + 0x70)->x = 216;
+                Pointer<IntRect>(frame + 0x70)->x = Float(Float::raw(0xd8)).bits;
                 Member(IntRect, y, frame + 0x74) = 0;
                 int n5 = frame + 0x78;
-                Member(IntRect, w, uint32_t(n5)) = 40;
+                Member(IntRect, w, uint32_t(n5)) = Float(Float::raw(0x28)).bits;
                 int n6 = frame + 0x7c;
-                Member(IntRect, h, uint32_t(n6)) = 20;
+                Member(IntRect, h, uint32_t(n6)) = Float(Float::raw(0x14)).bits;
                 int i3 = 0;
                 while (turn(i3 < 2))
                 {
@@ -116,118 +116,57 @@ namespace dc::game
     // 0x6B2C's table + 0x42C8, by character) gives the icon: 0x40 5, 0x20 2, 0x10 4, 8 1, 4 3 (the last set wins),
     // none -1; 0 when its HP (+ 0x12, a half) is 0 or less, or its 2 flag is set. The icon (column icon / 3, row
     // icon % 3) drawn 68 x 36 at (x, y + 4 sin(phase)), 35 high, with the alpha, from btStatus2Texture.
-    DC_ROUTINE(0x207bc0, "CharaStatusMsgDraw__Fiiiii", calls, none)
+    DC_FUNCTION(0x207bc0, "CharaStatusMsgDraw__Fiiiii", void, CharaStatusMsgDraw, (int x, int y, int chara, int scaled, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x80> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (!w.charaStatusStarted)
         {
-        case 0x207c18: goto sine;
-        case 0x207c40: goto bob;
-        case 0x207d60: goto drawn;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[17] = r[7];
-        r[16] = r[8];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.charaStatusStarted)));
-        if (r[2].ud[0] == 0)
-        {
-            f[0] = gpWord(call, -0x7d14); // -pi
-            w.charaStatusPhase = f[0];
-            r[2].ud[0] = 1;
+            w.charaStatusPhase = *Pointer<uint32_t>(0x2a1adc);
             w.charaStatusStarted = 1;
         }
-        f[12] = w.charaStatusPhase;
-        if (call.callGuest(8, 0x11d8a0, 0x207c18)) // sinf
-            return;
-    sine:
-        r[2].ud[0] = 0x40800000;
-        f[1] = 0x40800000; // 4
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = bozo::ps2f::fromInt(r[19].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x207c40)) // fptosi
-            return;
-    bob:
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(world().menuUserStatus);
-        r[3].ud[0] = sx((r[18].uw[0] << 2) + r[6].uw[0]);
-        r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
-        for (const auto [bit, icon] : {std::pair{0x40u, 5u}, {0x20u, 2u}, {0x10u, 4u}, {0x8u, 1u}, {0x4u, 3u}})
+        int fptosi2 = fptosi(Float(y) + 4.0f * sinf(asFloat(w.charaStatusPhase)));
+        int n = -1;
+        Pointer<CDngStatusData> menuUserStatus(w.menuUserStatus);
+        int statusErrors = menuUserStatus->statusErrors[chara];
+        if (statusErrors & 64)
+            n = 5;
+        if (statusErrors & 32)
+            n = 2;
+        if (statusErrors & 16)
+            n = 4;
+        if (statusErrors & 8)
+            n = 1;
+        if (statusErrors & 4)
+            n = 3;
+        if (int16_t(menuUserStatus->hp[chara]) <= 0)
+            n = 0;
+        else if (statusErrors & 2)
+            n = 0;
+        if (n >= 0)
         {
-            r[3].ud[0] = r[4].ud[0] & bit;
-            if (r[3].ud[0] != 0)
-                r[5].ud[0] = icon;
+            int n2 = n / 3;
+            int n3 = n % 3;
+            Pointer<IntRect>(frame + 0x70)->x = n2 * 68 + 120;
+            Member(IntRect, y, frame + 0x74) = n3 * 36 + 20;
+            Member(IntRect, w, frame + 0x78) = Float(Float::raw(0x44)).bits;
+            Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x24)).bits;
+            Pointer<IntRect>(frame + 0x60)->x = x;
+            Member(IntRect, y, frame + 0x64) = fptosi2;
+            Member(IntRect, w, frame + 0x68) = Float(Float::raw(0x44)).bits;
+            Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0x23)).bits;
+            DrawMenu2DSprite(w.btStatus2Texture, frame + 0x60, frame + 0x70, alpha);
         }
-        r[3].ud[0] = sx((r[18].uw[0] << 1) + r[6].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12))));
-        if (sd(r[3].ud[0]) <= 0)
-            r[5] = {};
+        Float f;
+        if (scaled)
+            f = 50.0f * Float(int8_t(Pointer<CDngStatusData>(w.menuUserStatus)->partySize));
         else
-        {
-            r[3].ud[0] = r[4].ud[0] & 2;
-            if (r[3].ud[0] != 0)
-                r[5] = {};
-        }
-        if (sd(r[5].ud[0]) < 0)
-            goto drawn;
-        r[3].ud[0] = 3;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
-        r[4].ud[0] = call.ctx->lo;
-        r[6].ud[0] = sx((((r[4].uw[0] << 4) + r[4].uw[0]) << 2) + 0x78);
-        r[3].ud[0] = 3;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
-        r[4].ud[0] = call.ctx->hi;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[6].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = (((r[4].uw[0] << 3) + r[4].uw[0]) << 2) + 0x14;
-        r[4].ud[0] = 0x44;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = 0x44;
-        r[3].ud[0] = 0x24;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = 0x24;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[20].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = 0x44;
-        r[2].ud[0] = 0x23;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = 0x23;
-        r[4].ud[0] = sx(world().btStatus2Texture);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x207d60)) // DrawMenu2DSprite
+            f = 50.0f;
+        Float f2 = asFloat(*Pointer<uint32_t>(0x2a18a0));
+        Float f3 = asFloat(w.charaStatusPhase) + f2 / f;
+        w.charaStatusPhase = f3.bits;
+        if (f3 < f2)
             return;
-    drawn:
-        if (r[17].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(world().menuUserStatus);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[3].uw[0]))));
-            f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-            r[3].ud[0] = 0x42480000;
-            f[0] = 0x42480000; // 50
-            f[0] = bozo::fmul(call.ctx, f[0], f[1]);
-        }
-        else
-        {
-            r[3].ud[0] = 0x42480000;
-            f[0] = 0x42480000;
-        }
-        f[2] = gpWord(call, -0x7f50); // pi
-        f[1] = bozo::fdiv(call.ctx, f[2], f[0]);
-        f[0] = bozo::fadd(call.ctx, w.charaStatusPhase, f[1]);
-        w.charaStatusPhase = f[0];
-        call.leaveCondition(bozo::ps2f::lt(f[0], f[2]));
-        if (!bozo::ps2f::lt(f[0], f[2]))
-        {
-            f[0] = gpWord(call, -0x7d14);
-            w.charaStatusPhase = f[0];
-        }
-        call.close(0x80, saves);
+        w.charaStatusPhase = *Pointer<uint32_t>(0x2a1adc);
     }
-    DC_RESUMES(0x207bc0, 0x207c18, 0x207c40, 0x207d60);
 }

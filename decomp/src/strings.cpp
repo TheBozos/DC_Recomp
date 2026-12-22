@@ -169,8 +169,22 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x13eef0, "search_tree__FP9NAME_TREEPc", calls, v0) { searchTree(call, call.from); }
-    DC_RESUMES(0x13eef0, 0x13ef14, 0x13ef34, 0x13ef44);
+    DC_FUNCTION(0x13eef0, "search_tree__FP9NAME_TREEPc", int, search_tree, (int a0, int a1))
+    {
+        if (!strcasecmp(*Pointer<uint32_t>(a0), a1))
+            return a0;
+        int n = *Pointer<uint32_t>(a0 + 8);
+        for (;;)
+        {
+            if (!n)
+                return 0;
+            loopTurned();
+            int search_tree2 = search_tree(n, a1);
+            if (search_tree2)
+                return search_tree2;
+            n = *Pointer<uint32_t>(n + 12);
+        }
+    }
 
     // ReadBGSync(): it calls ReadBG.
     DC_FUNCTION(0x13ee30, "ReadBGSync__Fv", int, ReadBGSync, ())
@@ -193,8 +207,8 @@ namespace dc::game
     // BreakReadBG(): it calls sceCdBreak, InitReadBG.
     DC_FUNCTION(0x13eec0, "BreakReadBG__Fv", int, BreakReadBG, ())
     {
-        int at_10b4f02 = at_10b4f0();
+        int sceCdBreak2 = sceCdBreak();
         InitReadBG();
-        return at_10b4f02;
+        return sceCdBreak2;
     }
 }

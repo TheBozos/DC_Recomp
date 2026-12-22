@@ -38,210 +38,79 @@ namespace dc::game
     // (194, 214) of statusTexture at (312, y), and the item's icon (DrawIconParts) at (316, y + 6). The pulse
     // steps on (back to 0 at 60), the texture at 0x1DA6A1C reloaded, the message window made (187, unless it is
     // already), shown at alpha 128 and drawn at (52, 338).
-    DC_ROUTINE(0x202120, "DrawTrushItem__Fv", calls, none)
+    DC_FUNCTION(0x202120, "DrawTrushItem__Fv", void, DrawTrushItem, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xe0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int i, itemCategory, n, n2, i2, i3, fptosi2, i4, i5, n3;
+        Pointer<DrawTrushItemFrame> drawTrushItemFrame, drawTrushItemFrame2;
+        Float f, f2;
+        for (i = 0; turn(i < 7); i++)
         {
-        case 0x202148: goto clear;
-        case 0x202178: goto checked;
-        case 0x2021ec: goto reloaded;
-        case 0x202238: goto sine;
-        case 0x202260: goto pulse;
-        case 0x202270: goto kind;
-        case 0x2022a4: goto item;
-        case 0x2022fc: goto framed;
-        case 0x202328: goto drawn;
-        case 0x20239c: goto reloaded2;
-        case 0x2023c0: goto made;
-        case 0x2023f0: goto out;
-        default: break;
+            drawTrushItemFrame = Pointer<DrawTrushItemFrame>((i << 2) + (frame + 0));
+            drawTrushItemFrame->items[0] = 0;
+            drawTrushItemFrame->counts[0] = 0;
         }
-        call.open(0xe0, saves);
-        r[3] = {};
-        goto clearTest;
-        for (;;)
-        {
-        clear:
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-            DC_ELEMENT(DrawTrushItemFrame, items, call.ram, r[2].uw[0] + 0x60) = 0;
-            DC_ELEMENT(DrawTrushItemFrame, counts, call.ram, r[2].uw[0] + 0x80) = 0;
-            r[3].ud[0] = sx(r[3].uw[0] + 1);
-        clearTest:
-            r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 7 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x202148))
-                return;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x20f4d0, 0x202178)) // CheckItemThrow
+        if (!CheckItemThrow(frame + 0x60, frame + 0x80) && !*Pointer<int16_t>(0x1d9ebfc))
             return;
-    checked:
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sh(0x1d9ebfc, call);
-            if (r[3].ud[0] == 0)
-                goto out;
-        }
-        r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
-        for (const auto [from, to] : {std::pair{0x293470u, 0xc0u}, {0x293480u, 0xd0u}})
-        {
-            r[4].ud[0] = sx(from);
-            r[3].ud[0] = sx(call.sp() + to);
-            r[2].ud[0] = *Ptr<uint64_t>{call.ram, from};
-            f[0] = word(call, from + 8);
-            *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-            word(call, r[3].uw[0] + 8) = f[0];
-        }
-        r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0xd0));
-        r[18].ud[0] = 0x7e;
-        r[4].ud[0] = sx(world().menuTexture);
-        if (call.callGuest(8, kMenuTextureReload, 0x2021ec))
-            return;
-    reloaded:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.trushStarted)));
-        if (r[2].ud[0] == 0)
+        itemCategory = itemMenuMode().itemCategory;
+        n = frame + 0xc0;
+        f = asFloat(*Pointer<uint32_t>(0x293478));
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x293470);
+        *Pointer<uint32_t>(n + 8) = f.bits;
+        n2 = frame + 0xd0;
+        f2 = asFloat(*Pointer<uint32_t>(0x293488));
+        *Pointer<uint64_t>(n2) = *Pointer<uint64_t>(0x293480);
+        *Pointer<uint32_t>(n2 + 8) = f2.bits;
+        i2 = *Pointer<uint32_t>((itemCategory << 2) + (frame + 0) + 208);
+        i3 = 126;
+        MenuTextureReload(w.menuTexture);
+        if (!w.trushStarted)
         {
             w.trushFrame = 0;
-            r[2].ud[0] = 1;
             w.trushStarted = 1;
         }
-        f[0] = gpWord(call, -0x7f50); // pi
-        f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(w.trushFrame - 60));
-        r[2].ud[0] = 0x42700000;
-        f[0] = 0x42700000; // 60
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x11d8a0, 0x202238)) // sinf
-            return;
-    sine:
-        r[2].ud[0] = 0x42400000;
-        f[1] = 0x42400000; // 48
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x42e00000;
-        f[0] = 0x42e00000; // 112
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x202260)) // fptosi
-            return;
-    pulse:
-        r[19] = r[2];
-        r[20] = {};
-        goto kindTest;
-    kind:
-        r[2].ud[0] = 1;
-        r[3].ud[0] = sx(1u << ((r[20].uw[0] + 1) & 31));
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sh(0x1d9ebfa, call) & r[3].ud[0];
-        if (!(r[2].ud[0] == 0 || r[16].ud[0] != r[20].ud[0]))
+        fptosi2 = fptosi(112.0f + 48.0f * sinf(asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(int(w.trushFrame - 60)) / 60.0f));
+        i4 = 0;
+        for (;;)
         {
-            r[16] = {};
-            goto itemTest;
-            for (;;)
-            {
-            item:
-                r[2].ud[0] = 0xc2;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = 0xc2;
-                r[2].ud[0] = 0xd6;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = 0xd6;
-                r[3].ud[0] = 0x2a;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = 0x2a;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = 0x2a;
-                r[2].ud[0] = 0x138;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0x138;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[18].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = 0x2a;
-                r[2].ud[0] = 0x29;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = 0x29;
-                r[7].ud[0] = r[19].ud[0] & 0xff;
-                r[8] = r[7];
-                r[9] = r[7];
-                r[4].ud[0] = sx(world().statusTexture);
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                r[6].ud[0] = sx(call.sp() + 0xb0);
-                r[10].ud[0] = 0x80;
-                if (call.callGuest(8, 0x22cf90, 0x2022fc)) // DrawMenu2DSprite
-                    return;
-            framed:
-                r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                r[6].ud[0] = sx(r[18].uw[0] + 6);
-                r[4].ud[0] = sx(DC_ELEMENT(DrawTrushItemFrame, items, call.ram, r[2].uw[0] + 0x60));
-                r[5].ud[0] = 0x13c;
-                r[7] = {};
-                r[8].ud[0] = 0x280;
-                r[9].ud[0] = 0x80;
-                r[10].ud[0] = sx(DC_ELEMENT(DrawTrushItemFrame, counts, call.ram, r[2].uw[0] + 0x80));
-                if (call.callGuest(8, 0x22d5a0, 0x202328)) // DrawIconParts
-                    return;
-            drawn:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x2e);
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-                r[17].ud[0] = sx(r[17].uw[0] + 1);
-            itemTest:
-                r[3].ud[0] = sx(r[20].uw[0] << 1);
-                r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sh(0x1d9ebfe + r[3].uw[0], call)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x2022a4))
-                    return;
-            }
+            if (i4 >= 3)
+                goto L1;
+            loopTurned();
+            if (*Pointer<int16_t>(0x1d9ebfa) & (1 << ((i4 + 1) & 31)) && itemCategory == i4)
+                break;
+            i4++;
         }
-        else
+        i5 = 0;
+        while (turn(i5 < *Pointer<int16_t>((i4 << 1) + 0x1d9ebfe)))
         {
-            r[20].ud[0] = sx(r[20].uw[0] + 1);
-        kindTest:
-            r[2].ud[0] = static_cast<int64_t>(r[20].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x202270))
-                    return;
-                goto kind;
-            }
+            Pointer<IntRect>(frame + 0xb0)->x = Float(Float::raw(0xc2)).bits;
+            Member(IntRect, y, frame + 0xb4) = Float(Float::raw(0xd6)).bits;
+            Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x2a)).bits;
+            Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x2a)).bits;
+            Pointer<IntRect>(frame + 0xa0)->x = Float(Float::raw(0x138)).bits;
+            Member(IntRect, y, frame + 0xa4) = i3;
+            Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x2a)).bits;
+            Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x29)).bits;
+            n3 = fptosi2 & 255;
+            DrawMenu2DSprite2(w.statusTexture, frame + 0xa0, frame + 0xb0, n3, n3, n3, 128);
+            drawTrushItemFrame2 = Pointer<DrawTrushItemFrame>((i2 << 2) + (frame + 0));
+            DrawIconParts(drawTrushItemFrame2->items[0], 316, i3 + 6, 0, 640, 128, drawTrushItemFrame2->counts[0]);
+            i3 += 46;
+            i5++;
+            i2++;
         }
-        w.trushFrame = w.trushFrame + 1;
-        r[2].ud[0] = sx(w.trushFrame);
-        r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 60 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+    L1:
+        w.trushFrame++;
+        if (int(w.trushFrame) >= 60)
             w.trushFrame = 0;
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(atoraNameMes(call.ram).fontTexture);
-        if (call.callGuest(8, kMenuTextureReload, 0x20239c))
-            return;
-    reloaded2:
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(atoraNameMes(call.ram).mesId);
-        r[5].ud[0] = 0xbb;
-        if (r[2].ud[0] != r[5].ud[0])
-        {
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(kMes);
-            if (call.callGuest(8, 0x150550, 0x2023c0)) // ClsMes::MakeMesWin
-                return;
-        }
-    made:
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).fitToText = 1;
-        r[2].ud[0] = 0x80;
-        atoraNameMes(call.ram).alpha = 0x80;
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(kMes);
-        r[5].ud[0] = 0x34;
-        r[6].ud[0] = 0x152;
-        if (call.callGuest(8, 0x22cea0, 0x2023f0)) // DrawMenuClsMes
-            return;
-    out:
-        call.close(0xe0, saves);
+        MenuTextureReload(atoraNameMes().fontTexture);
+        if (atoraNameMes().mesId != 187)
+            ClsMes_MakeMesWin(kMes, 187);
+        atoraNameMes().fitToText = 1;
+        atoraNameMes().alpha = 128;
+        DrawMenuClsMes(kMes, 52, 338);
     }
-    DC_RESUMES(0x202120, 0x202148, 0x202178, 0x2021ec, 0x202238, 0x202260, 0x202270, 0x2022a4, 0x2022fc, 0x202328,
-               0x20239c, 0x2023c0, 0x2023f0);
 
     // int ItemThrowStep(float *, float *): a thrown item's step (its flight and its fall on the floor map).
     DC_FUNCTION(0x1d4260, "ItemThrowStep__FPfPf", int, ItemThrowStep, (Pointer<FVector> a0, Pointer<FVector> a1))
@@ -263,8 +132,8 @@ namespace dc::game
         {
             for (int i2 = 0; turn(i2 < 16); i2++)
             {
-                n = (i << 3) + i;
-                n2 = (n + (n << 3)) << 4;
+                n = i * 9;
+                n2 = n * 144;
                 n3 = n2 + w.nowMonstorUnit;
                 n4 = i2 << 2;
                 if (Element(MonsterUnitWork, used, uint32_t(n4 + n3 + 0x55450)))
@@ -283,7 +152,7 @@ namespace dc::game
             sceVu0CopyVector(a0.address, frame + 0x70);
             return 0;
         }
-        sceVu0CopyVector(frame + 0xa0, n1_Alloc + (((hit << 2) + hit) << 4) + 48);
+        sceVu0CopyVector(frame + 0xa0, n1_Alloc + hit * 80 + 48);
         int n5 = frame + 0xa0;
         sceVu0Normalize(n5, n5);
         ReflectionPlane(frame + 0xa0, frame + 0x90, a0, a1);
@@ -299,7 +168,7 @@ namespace dc::game
 
     // setShotVector(float *, float, float, float): it calls sceVu0UnitMatrix, sceVu0RotMatrixX, sceVu0RotMatrixY,
     // sceVu0ApplyMatrix.
-    DC_FUNCTION(0x1d4100, "setShotVector__FPffff", int, setShotVector, (Pointer<FVector> a0, Float a1, Float a2, Float a3))
+    DC_FUNCTION(0x1d4100, "setShotVector__FPffff", void, setShotVector, (Pointer<FVector> a0, Float a1, Float a2, Float a3))
     {
         Frame<0xb0> frame;
         a0->x = 0;
@@ -311,16 +180,14 @@ namespace dc::game
         int n = frame + 0x30;
         sceVu0RotMatrixY(n, n, a2);
         sceVu0ApplyMatrix(a0.address, frame + 0x30, a0.address);
-        return 0x3f800000;
     }
 
     // getCharacterVector(float *, float): it calls CFrame::GetRotation, sceVu0UnitMatrix, sceVu0RotMatrixY,
     // sceVu0RotMatrixX, sceVu0MulMatrix, sceVu0ApplyMatrix.
-    DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", int, getCharacterVector, (int a0, Float a1))
+    DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", void, getCharacterVector, (int a0, Float a1))
     {
         Frame<0x110> frame;
-        Quad quad = *Pointer<Quad>(0x27ead0);
-        *Pointer<Quad>(frame + 0x30) = quad;
+        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x27ead0);
         CFrame_GetRotation(charaMain().rootFrame, frame + 0x40);
         sceVu0UnitMatrix(frame + 0x90);
         int n = frame + 0x90;
@@ -330,7 +197,6 @@ namespace dc::game
         sceVu0RotMatrixX(n2, n2, a1);
         sceVu0MulMatrix(frame + 0x50, frame + 0x90, frame + 0xd0);
         sceVu0ApplyMatrix(a0, frame + 0x50, frame + 0x30);
-        return quad.low;
     }
 
     // CMainItemModel::GetFreeCashNo(): a leaf (no calls).
@@ -378,7 +244,7 @@ namespace dc::game
         int n3 = n + 0x1f067e0;
         int n4 = *Pointer<uint32_t>(n3) + (*Pointer<uint32_t>(n2) << 4);
         CDataAlloc2_1_Alloc(n3, (a4 >> 4) + 1);
-        at_1033b0(n4, a3, a4);
+        memcpy(n4, a3, a4);
         CTextureManager_DeleteTextureBlock(0x1c75870, freeCashNo + 56);
         CTextureManager_CleanUpBuffer(0x1c75870);
         int n5 = frame + 0x90;
@@ -414,7 +280,7 @@ namespace dc::game
         {
             mainItemModel4->cashFrames[0] = 0;
             self->cashRefs[int(Element(CMainItemModel, cashes, uint32_t(n2)))] = 0;
-            at_104698(0x29ce88);
+            printf(int(0x29ce88), int(mainItemModel3.address), int(mainItemModel2.address));
         }
         Pointer<CMainItemModel>(n + self.address)->states[0] = -1;
         Element(CMainItemModel, cashes, uint32_t(n2)) = -1;
@@ -429,14 +295,14 @@ namespace dc::game
             return -1;
         int n = freeModelNo << 2;
         Pointer<CMainItemModel>(n + self)->states[0] = 1;
-        int n2 = self + (((((freeModelNo << 3) + freeModelNo) << 1) + freeModelNo) << 5) + 208;
+        int n2 = self + freeModelNo * 608 + 208;
         CFrame_SetPosition2(n2, 0.0f, 0.0f, 0.0f);
         CFrame_SetRotation(n2, asFloat(*Pointer<uint32_t>(0x2a18b8)), 0.0f, 0.0f);
         Pointer<CMainItemModel> mainItemModel2((a1 << 2) + self);
         Pointer<CMainItemModel>(n + self)->cashes[0] = mainItemModel2->cashes[0];
         int n3 = (mainItemModel2->cashes[0] << 2) + self;
         ++*Pointer<uint32_t>(n3 + 48);
-        at_104698(0x29cea0);
+        printf(int(0x29cea0), freeModelNo, int(*Pointer<uint32_t>((mainItemModel2->cashes[0] << 2) + self + 48)));
         return freeModelNo;
     }
 }

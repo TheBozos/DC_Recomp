@@ -35,8 +35,8 @@ namespace dc::game
     DC_FUNCTION(0x1e39f0, "_SET_BODY_COL__FP12RS_STACKDATAi", int, _SET_BODY_COL, (int args, int count))
     {
         World &w = world();
-        int n, stackString3, n2, currentUnit, i, nowMonstorUnit, n3, n4, n5, frame;
-        int i2, i3;
+        int n, stackString3, n2, currentUnit, i, nowMonstorUnit, n3, n4, n5, frame2;
+        int n6, i2, i3;
         Float stackFloat3, stackFloat32, stackFloat33;
         n = args + 8;
         stackString3 = GetStackString3(args);
@@ -57,28 +57,29 @@ namespace dc::game
                 goto L1;
             loopTurned();
             nowMonstorUnit = w.nowMonstorUnit;
-            n3 = (currentUnit << 3) + currentUnit;
-            n4 = (n3 + (n3 << 3)) << 4;
+            n3 = currentUnit * 9;
+            n4 = n3 * 144;
             n5 = i << 2;
             if (!Element(MonsterUnitWork, used, uint32_t(n5 + (n4 + nowMonstorUnit) + 0x55450)))
             {
-                frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
-                if (frame)
+                frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
+                if (frame2)
                     break;
-                at_104698(0x29d090 /* "[%d]body col -> %s\n" */);
+                n6 = currentUnit * 5;
+                printf(int(0x29d090 /* "[%d]body col -> %s\n" */), int(Member(MonsterSlot, baseModel, uint32_t(n6 * 80 + w.nowMonstorUnit + 0x1e3ec))), stackString3);
                 w.bodyColourSlot = -1;
             }
             i++;
         }
         *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55450) = 1;
-        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55350) = frame;
+        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55350) = frame2;
         *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55390) = stackFloat3.bits;
         *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x553d0) = stackFloat32.bits;
         *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55410) = stackFloat33.bits;
         for (i2 = 0; turn(i2 < 5); i2++)
-            Element(MonsterUnitWork, para5, uint32_t((i2 << 2) + ((((i << 2) + i) << 2) + (n4 + w.nowMonstorUnit)) + 0x55490)) = 100;
+            Element(MonsterUnitWork, para5, uint32_t((i2 << 2) + (i * 20 + (n4 + w.nowMonstorUnit)) + 0x55490)) = 100;
         for (i3 = 0; turn(i3 < 6); i3++)
-            Element(MonsterUnitWork, charRate, uint32_t((i3 << 2) + ((((i << 1) + i) << 3) + (n4 + w.nowMonstorUnit)) + 0x555d0)) = 100;
+            Element(MonsterUnitWork, charRate, uint32_t((i3 << 2) + (i * 24 + (n4 + w.nowMonstorUnit)) + 0x555d0)) = 100;
         w.bodyColourSlot = i;
     L1:
         return 1;
@@ -99,14 +100,14 @@ namespace dc::game
             return 1;
         if (stackInt3 < 10)
         {
-            int n = (currentUnit << 3) + currentUnit;
-            Element(MonsterUnitWork, para5, uint32_t((stackInt3 << 2) + ((((bodyColourSlot << 2) + bodyColourSlot) << 2) + (((n + (n << 3)) << 4) + nowMonstorUnit.address)) + 0x55490)) = stackInt32;
+            int n = currentUnit * 9;
+            Element(MonsterUnitWork, para5, uint32_t((stackInt3 << 2) + (bodyColourSlot * 20 + (n * 144 + nowMonstorUnit.address)) + 0x55490)) = stackInt32;
         }
         if (stackInt3 < 10)
             return 1;
-        int n2 = (currentUnit << 3) + currentUnit;
+        int n2 = currentUnit * 9;
         int bodyColourSlot2 = w.bodyColourSlot;
-        *Pointer<uint32_t>((stackInt3 << 2) + ((((bodyColourSlot2 << 1) + bodyColourSlot2) << 3) + (((n2 + (n2 << 3)) << 4) + w.nowMonstorUnit)) + 0x555a8) = stackInt32;
+        *Pointer<uint32_t>((stackInt3 << 2) + (bodyColourSlot2 * 24 + (n2 * 144 + w.nowMonstorUnit)) + 0x555a8) = stackInt32;
         return 1;
     }
 }

@@ -61,24 +61,26 @@ namespace dc::game
     }
 
     // void CObject::SetMass(float).
-    DC_ROUTINE(0x156c80, "SetMass__7CObjectFf", leaf, none) { call.ptr<CObject>(0)->mass = call.farg(0); }
+    DC_FUNCTION(0x156c80, "SetMass__7CObjectFf", void, CObject_SetMass, (Pointer<CObject> self, Float a1))
+    {
+        self->mass = float(a1);
+    }
 
     // void CObject::SetPosition(CVector3<float>): x, y, z only.
-    DC_ROUTINE(0x156c90, "SetPosition__7CObjectF11CVector3<f>", leaf, none)
+    DC_FUNCTION(0x156c90, "SetPosition__7CObjectF11CVector3<f>", void, CObject_SetPosition, (Pointer<CObject> self, Pointer<Vec4> value))
     {
-        const Vec4 v = byValue(call, 1);
-        xyz(call.ptr<CObject>(0)->position, v);
-        byValueCopied(call, v, 0x10, false);
-        leftInF0(call, v);
+        self->position.x = value->x;
+        self->position.y = value->y;
+        self->position.z = value->z;
     }
 
     // void CObject::SetPosition(float x, float y, float z).
-    DC_ROUTINE(0x156cd0, "SetPosition__7CObjectFfff", leaf, none)
+    DC_FUNCTION(0x156cd0, "SetPosition__7CObjectFfff", void, CObject_SetPosition3, (int self, Float x, Float y, Float z))
     {
-        Vec4 &p = call.ptr<CObject>(0)->position;
-        p.x = call.farg(0);
-        p.y = call.farg(1);
-        p.z = call.farg(2);
+        uint32_t n = self;
+        Pointer<CObject>(n)->position.x = float(x);
+        Pointer<CObject>(n)->position.y = float(y);
+        Pointer<CObject>(n)->position.z = float(z);
     }
 
     // The CVector3<float> setters copy the whole 16 bytes, w included.
@@ -97,55 +99,102 @@ namespace dc::game
             leftInV1(call, v);
         }
     }
-    DC_ROUTINE(0x156cf0, "SetVelocity__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::velocity); }
-    DC_ROUTINE(0x156d20, "SetAcceleration__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::acceleration); }
-    DC_ROUTINE(0x156d50, "SetGravity__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::gravity); }
-    DC_ROUTINE(0x156d80, "SetMoment__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::moment); }
-    DC_ROUTINE(0x156db0, "SetRotation__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::rotation); }
-    DC_ROUTINE(0x156e20, "SetRotVelocity__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::rotVelocity); }
-    DC_ROUTINE(0x156e50, "SetRotAcceleration__7CObjectF11CVector3<f>", leaf, none) { set16(call, &CObject::rotAcceleration); }
+    DC_FUNCTION(0x156cf0, "SetVelocity__7CObjectF11CVector3<f>", void, CObject_SetVelocity, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->velocity = *value;
+    }
+    DC_FUNCTION(0x156d20, "SetAcceleration__7CObjectF11CVector3<f>", void, CObject_SetAcceleration, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->acceleration = *value;
+    }
+    DC_FUNCTION(0x156d50, "SetGravity__7CObjectF11CVector3<f>", void, CObject_SetGravity, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->gravity = *value;
+    }
+    DC_FUNCTION(0x156d80, "SetMoment__7CObjectF11CVector3<f>", void, CObject_SetMoment, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->moment = *value;
+    }
+    DC_FUNCTION(0x156db0, "SetRotation__7CObjectF11CVector3<f>", void, CObject_SetRotation, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->rotation = *value;
+    }
+    DC_FUNCTION(0x156e20, "SetRotVelocity__7CObjectF11CVector3<f>", void, CObject_SetRotVelocity, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->rotVelocity = *value;
+    }
+    DC_FUNCTION(0x156e50, "SetRotAcceleration__7CObjectF11CVector3<f>", void, CObject_SetRotAcceleration, (Pointer<CObject> self, Pointer<Vec4> value))
+    {
+        self->rotAcceleration = *value;
+    }
 
     // void CObject::SetRotation(float x, float y, float z).
-    DC_ROUTINE(0x156de0, "SetRotation__7CObjectFfff", leaf, none)
+    DC_FUNCTION(0x156de0, "SetRotation__7CObjectFfff", void, CObject_SetRotation3, (int self, Float x, Float y, Float z))
     {
-        Vec4 &r = call.ptr<CObject>(0)->rotation;
-        r.x = call.farg(0);
-        r.y = call.farg(1);
-        r.z = call.farg(2);
+        uint32_t n = self;
+        Pointer<CObject>(n)->rotation.x = float(x);
+        Pointer<CObject>(n)->rotation.y = float(y);
+        Pointer<CObject>(n)->rotation.z = float(z);
     }
 
     // void CObject::SetRotation(float *xyz).
-    DC_ROUTINE(0x156e00, "SetRotation__7CObjectFPf", leaf, none)
+    DC_FUNCTION(0x156e00, "SetRotation__7CObjectFPf", void, CObject_SetRotation2, (Pointer<CObject> self, Pointer<float> xyz))
     {
-        Vec4 &r = call.ptr<CObject>(0)->rotation;
-        xyz(r, call.ram, call.arg(1));
-        leftInF0(call, r);
+        self->rotation.x = xyz[0];
+        self->rotation.y = xyz[1];
+        self->rotation.z = xyz[2];
     }
 
     // float CObject::GetMass().
-    DC_ROUTINE(0x156e80, "GetMass__7CObjectFv", leaf, f0) { call.retFloat(call.ptr<CObject>(0)->mass); }
+    DC_FUNCTION(0x156e80, "GetMass__7CObjectFv", Float, CObject_GetMass, (Pointer<CObject> self))
+    {
+        return Float(self->mass);
+    }
 
     // void CObject::GetPosition(CVector3<float> *): x, y, z only.
-    DC_ROUTINE(0x156e90, "GetPosition__7CObjectFP11CVector3<f>", leaf, none)
+    DC_FUNCTION(0x156e90, "GetPosition__7CObjectFP11CVector3<f>", void, CObject_GetPosition, (Pointer<CObject> self, Pointer<Vec4> out))
     {
-        toFloats(call.ram, call.arg(1), call.ptr<CObject>(0)->position);
-        leftInF0(call, call.ptr<CObject>(0)->position);
+        out->x = self->position.x;
+        out->y = self->position.y;
+        out->z = self->position.z;
     }
 
     // The other CVector3<float> getters copy the whole 16 bytes.
-    DC_ROUTINE(0x156eb0, "GetVelocity__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::velocity); }
-    DC_ROUTINE(0x156ec0, "GetAcceleration__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::acceleration); }
-    DC_ROUTINE(0x156ed0, "GetGravity__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::gravity); }
-    DC_ROUTINE(0x156ee0, "GetMoment__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::moment); }
-    DC_ROUTINE(0x156f10, "GetRotation__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::rotation); }
-    DC_ROUTINE(0x156f20, "GetRotVelocity__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::rotVelocity); }
-    DC_ROUTINE(0x156f30, "GetRotAcceleration__7CObjectFP11CVector3<f>", leaf, none) { get16(call, &CObject::rotAcceleration); }
+    DC_FUNCTION(0x156eb0, "GetVelocity__7CObjectFP11CVector3<f>", void, CObject_GetVelocity2, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->velocity;
+    }
+    DC_FUNCTION(0x156ec0, "GetAcceleration__7CObjectFP11CVector3<f>", void, CObject_GetAcceleration2, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->acceleration;
+    }
+    DC_FUNCTION(0x156ed0, "GetGravity__7CObjectFP11CVector3<f>", void, CObject_GetGravity2, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->gravity;
+    }
+    DC_FUNCTION(0x156ee0, "GetMoment__7CObjectFP11CVector3<f>", void, CObject_GetMoment2, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->moment;
+    }
+    DC_FUNCTION(0x156f10, "GetRotation__7CObjectFP11CVector3<f>", void, CObject_GetRotation3, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->rotation;
+    }
+    DC_FUNCTION(0x156f20, "GetRotVelocity__7CObjectFP11CVector3<f>", void, CObject_GetRotVelocity2, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->rotVelocity;
+    }
+    DC_FUNCTION(0x156f30, "GetRotAcceleration__7CObjectFP11CVector3<f>", void, CObject_GetRotAcceleration2, (Pointer<CObject> self, Pointer<Vec4> out))
+    {
+        *out = self->rotAcceleration;
+    }
 
     // void CObject::GetRotation(float *xyz).
-    DC_ROUTINE(0x156ef0, "GetRotation__7CObjectFPf", leaf, none)
+    DC_FUNCTION(0x156ef0, "GetRotation__7CObjectFPf", void, CObject_GetRotation2, (Pointer<CObject> self, Pointer<float> xyz))
     {
-        toFloats(call.ram, call.arg(1), call.ptr<CObject>(0)->rotation);
-        leftInF0(call, call.ptr<CObject>(0)->rotation);
+        xyz[0] = self->rotation.x;
+        xyz[1] = self->rotation.y;
+        xyz[2] = self->rotation.z;
     }
 
     // The members' addresses.
@@ -179,63 +228,56 @@ namespace dc::game
     }
 
     // void CObject::SetScale(float x, float y, float z), SetScale(float *), GetScale(float *).
-    DC_ROUTINE(0x156fb0, "SetScale__7CObjectFfff", leaf, none)
+    DC_FUNCTION(0x156fb0, "SetScale__7CObjectFfff", void, CObject_SetScale2, (int self, Float x, Float y, Float z))
     {
-        Vec4 &s = call.ptr<CObject>(0)->scale;
-        s.x = call.farg(0);
-        s.y = call.farg(1);
-        s.z = call.farg(2);
+        uint32_t n = self;
+        Pointer<CObject>(n)->scale.x = float(x);
+        Pointer<CObject>(n)->scale.y = float(y);
+        Pointer<CObject>(n)->scale.z = float(z);
     }
-    DC_ROUTINE(0x156fd0, "SetScale__7CObjectFPf", leaf, none)
+    DC_FUNCTION(0x156fd0, "SetScale__7CObjectFPf", void, CObject_SetScale, (Pointer<CObject> self, Pointer<float> xyz))
     {
-        Vec4 &v = call.ptr<CObject>(0)->scale;
-        xyz(v, call.ram, call.arg(1));
-        leftInF0(call, v);
+        self->scale.x = xyz[0];
+        self->scale.y = xyz[1];
+        self->scale.z = xyz[2];
     }
-    DC_ROUTINE(0x156ff0, "GetScale__7CObjectFPf", leaf, none)
+    DC_FUNCTION(0x156ff0, "GetScale__7CObjectFPf", void, CObject_GetScale, (Pointer<CObject> self, Pointer<float> xyz))
     {
-        toFloats(call.ram, call.arg(1), call.ptr<CObject>(0)->scale);
-        leftInF0(call, call.ptr<CObject>(0)->scale);
+        xyz[0] = self->scale.x;
+        xyz[1] = self->scale.y;
+        xyz[2] = self->scale.z;
     }
 
     // void CObject::Initialize(float mass): moment and scale (1, 1, 1), position (0, 0, 0), the other vectors zero.
     // The vectors are set from one CVector3<float> zero(0, 0, 0) on the stack, copied whole: its w was never written,
     // so every one of them gets the stale stack word there as w (the word 4 bytes under the caller's sp). Kept, as the
     // game does it; moment and scale keep the w they had.
-    DC_ROUTINE(0x157050, "Initialize__7CObjectFf", leaf, none)
+    DC_FUNCTION(0x157050, "Initialize__7CObjectFf", void, CObject_Initialize, (Pointer<CObject> self, Float mass))
     {
-        CObject &o = *call.ptr<CObject>(0);
-        o.mass = call.farg(0);
-        o.moment.x = o.moment.y = o.moment.z = 1.0f;
-        o.scale.x = o.scale.y = o.scale.z = 1.0f;
-        o.position.x = o.position.y = o.position.z = 0.0f;
-        Vec4 zero{0.0f, 0.0f, 0.0f, 0.0f};
-        std::memcpy(&zero.w, decomp::at(call.ram, call.ctx->r[29].uw[0] - 4u, 4), 4);
-        o.gravity = o.acceleration = o.velocity = zero;
-        o.rotAcceleration = o.rotVelocity = o.rotation = zero;
-        leftInV1(call, zero);
+        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word of the stack there.
+        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(g_machine.ctx->r[29].uw[0] - 4)};
+        self->mass = float(mass);
+        self->moment.x = self->moment.y = self->moment.z = 1.0f;
+        self->scale.x = self->scale.y = self->scale.z = 1.0f;
+        self->position.x = self->position.y = self->position.z = 0.0f;
+        self->gravity = self->acceleration = self->velocity = zero;
+        self->rotAcceleration = self->rotVelocity = self->rotation = zero;
     }
 
     // CObject &CObject::operator=(const CObject &): mass and the vectors (the vtable stays); returns this (the whole
     // 128-bit register, as the original's move does).
-    DC_ROUTINE(0x1431e0, "__as__7CObjectFRC7CObject", leaf, v0)
+    DC_FUNCTION(0x1431e0, "__as__7CObjectFRC7CObject", void, CObject_assign, (Pointer<CObject> self, Pointer<CObject> from))
     {
-        CObject &to = *call.ptr<CObject>(0);
-        const CObject &from = *call.ptr<CObject>(1);
-        to.mass = from.mass;
-        to.position = from.position;
-        to.velocity = from.velocity;
-        to.acceleration = from.acceleration;
-        to.gravity = from.gravity;
-        to.moment = from.moment;
-        to.rotation = from.rotation;
-        to.rotVelocity = from.rotVelocity;
-        to.rotAcceleration = from.rotAcceleration;
-        to.scale = from.scale;
-        call.ctx->r[2] = call.ctx->r[4];
-        // As the original leaves them: the position's four floats through f3..f0 (x in f3, w in f0).
-        call.leaveF(3, from.position.x), call.leaveF(2, from.position.y);
-        call.leaveF(1, from.position.z), call.leaveF(0, from.position.w);
+        self->mass = from->mass;
+        self->position = from->position;
+        self->velocity = from->velocity;
+        self->acceleration = from->acceleration;
+        self->gravity = from->gravity;
+        self->moment = from->moment;
+        self->rotation = from->rotation;
+        self->rotVelocity = from->rotVelocity;
+        self->rotAcceleration = from->rotAcceleration;
+        self->scale = from->scale;
     }
 
     // CObject::GetDistance(CObject &): it calls sceVu0CopyVector, DistVector.
@@ -280,9 +322,9 @@ namespace dc::game
             int frames = self->frames[i];
             if (frames)
             {
-                Pointer<CFrame> frame(CFrame_SearchFrame(frames, a1));
-                if (frame)
-                    frame->attr.drawFlags = a2;
+                Pointer<CFrame> frame2(CFrame_SearchFrame(frames, a1));
+                if (frame2)
+                    frame2->attr.drawFlags = a2;
             }
             i++;
         }
@@ -373,7 +415,7 @@ namespace dc::game
     }
 
     // CWater::__as(CWater &): it calls CVisualPolyVu1::__as, CFrameVu1::__as.
-    DC_FUNCTION(0x143260, "__as__6CWaterFR6CWater", int, CWater_assign, (Pointer<CWater> self, Pointer<CWater> a1))
+    DC_FUNCTION(0x143260, "__as__6CWaterFR6CWater", void, CWater_assign, (Pointer<CWater> self, Pointer<CWater> a1))
     {
         self->rows = a1->rows;
         self->columns = a1->columns;
@@ -404,6 +446,5 @@ namespace dc::game
         self->slopeScale = a1->slopeScale;
         self->vuDataBuilt = a1->vuDataBuilt;
         CFrameVu1_assign(self.address + 176, a1.address + 176);
-        return self.address;
     }
 }

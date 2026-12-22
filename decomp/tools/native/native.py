@@ -25,7 +25,7 @@ from emit import Emit
 from flow import CLOBBER, FLT_ARGS, INT_ARGS, Graph, Webs, exprs, locs, texprs, walk
 from image import Image
 from layout import Types
-from lower import Lower, conv, helpers
+from lower import idioms, prune,  Lower, conv, helpers
 from shape import loops, shape
 
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -52,8 +52,22 @@ HOOKED = [0x16A9C0, 0x1DAE9C, 0x1DB39F4, 0x1DB3EA0, 0x1DB5C10, 0x1DAE1F4, 0x1DB9
 RESERVED = {'main', 'exit', 'abort', 'signal', 'time', 'read', 'write', 'open', 'close', 'errno', 'free', 'malloc', 'assert', 'std', 'functions', 'world'}
 
 
+def hands():
+    """The routines written by hand: symbol -> (result, parameters, body), from blocks begun `//@ symbol result (parameters)`."""
+    out = {}
+    for p in glob.glob(os.path.join(ROOT, '..', 'build', 'pending', 'hand', '*.cpp')):
+        for b in re.split(r'^//@ ', read(p), flags=re.M)[1:]:
+            h, _, body = b.partition('\n')
+            m = re.match(r'(\S+) (\w+) \((.*)\)$', h)
+            out[m[1]] = m[2], m[3], body.strip('\n')
+    return out
+
+
 def read(p):
     return open(p, encoding='utf-8', errors='surrogateescape', newline='').read().replace('\r\n', '\n')
+
+
+HAND = hands()
 
 
 def demangle(sym):
@@ -132,7 +146,7 @@ def demangle(sym):
         elif c in 'dxl':
             ps.append('l')
         elif c.isdigit() or c == 'Q':
-            ps.append('p')
+            ps.append('l' if d == '12' and s[:i].endswith('12RS_STACKDATA') else 'p')  # (a script's value: two words, in one register)
         else:
             ps.append('i')
     n = m[1]
@@ -298,15 +312,34 @@ def tables(g, image):
         yield v
 
 
+def frames(body):
+    """The stack pointer moved in the open, as call.open and call.close."""
+    def move(m):
+        n = sum(int(x.rstrip('ul'), 16) for x in m.groups() if x) & 0xffffffff
+        return f'call.open({0x100000000 - n:#x}, {{}});' if n >> 31 else f'call.close({n:#x}, {{}});'
+    body = re.sub(r'r\[1\]\.ud\[0\] = (0x\w+);\s*(?:r\[1\]\.ud\[0\] = r\[1\]\.ud\[0\] \| (0x\w+);\s*)?r\[29\]\.ud\[0\] = sx\(call\.sp\(\) \+ r\[1\]\.uw\[0\]\);', move, body)
+    return re.sub(r'r\[29\]\.ud\[0\] = sx\(call\.sp\(\) \+ (0x\w+)\);', move, body)
+
+
+def stacked(target, sigs, module):
+    """The words of the frame's bottom a call to a function of more than eight arguments passes."""
+    s = sigs.find(target[2], module) if target[0] == 'k' else None
+    n = sum(t != 'f' for t in s['params'] or []) if s else 0
+    return tuple(('mem', 'u32', ('lv', 'u32', ('at', 'u32', ('sp', 'u32', 8 * i)), ())) for i in range(max(0, n - 8)))
+
+
 def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     """One routine converted: (signature, body lines); with collect, its calls' facts only."""
     module = m[2] or ''
     a = int(m[3], 16)
     e = find_brace(text, m.end())
     img = F.img[module or 'dc']
+    own = text[m.end():e]
+    if 'struct ' in own:  # its own table types
+        funcs = {**funcs, '#structs': {**funcs['#structs'], **helpers(own, T)['#structs']}}
     L = Lower(T, consts, funcs, img, module)
     L.cur = L.block()
-    L.body(Parser(text[m.end() + 1:e - 1]).statements())
+    L.body(prune(Parser(idioms(frames(text[m.end() + 1:e - 1]))).statements()))
     g = Graph(L.blocks)
     for v in tables(g, img):
         L.vtype[v[1]] = 'i32'
@@ -326,15 +359,13 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
             ps[FLT_ARGS[f]] = 'f'
             f += 1
         else:
-            if i >= 8:
-                raise Unsupported('nine parameters')
-            ps[INT_ARGS[i]] = t
+            ps[INT_ARGS[i] if i < 8 else ('sa', i)] = t
             i += 1
 
     def sig_of(target):
         return own
     for b in g.b.values():
-        b.s = [s if s[0] != 'call' else ('call', s[1], (), None) for s in b.s]
+        b.s = [s if s[0] != 'call' else ('call', s[1], stacked(s[1], sigs, module), None) for s in b.s]
     W = Webs(g, sig_of, ps, L)
     W.clob = lambda t: sigs.clobbers(t[2], module) if t[0] == 'k' else None
     W.slots()
@@ -423,7 +454,7 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
                 u = 'v'
                 sig = {'addr': s[1][2] if s[1][0] == 'k' else None, 'params': (sig['params'] if sig else []) + ['i'] * (p - sum(t != 'f' for t in (sig or {'params': []})['params'])) +
                        ['f'] * (q if not sig else 0), 'ret': sig['ret'] if sig else None, 'varargs': True, 'name': sig['name'] if sig else None}
-            b.s[i] = ('call', s[1], (), sig)
+            b.s[i] = ('call', s[1], s[2], sig)
     # an unknown callee's result, by what is read after it
     used = {}
 
@@ -454,8 +485,10 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
                         args.append(('loc', 'u32', FLT_ARGS[f]))
                         f += 1
                     else:
-                        if i >= 8:
-                            raise Unsupported('nine arguments')
+                        if i >= 8:  # as its slot of the frame held it
+                            args.append(conv(s[2][i - 8], 'u64' if t == 'l' else 'i32'))
+                            i += 1
+                            continue
                         args.append(conv(('loc', 'u64', INT_ARGS[i]), 'u64' if t == 'l' else 'q' if t == 'q' else 'i32') if t != 'q' else ('loc', 'q', INT_ARGS[i]))
                         i += 1
                 s = ('call', s[1], tuple(args), s[3])
@@ -491,6 +524,40 @@ def docs(text, at):
     return [] if m[2].strip() in ('', 'void') else out
 
 
+CALL = re.compile(r'if \(call\.callGuest\(8, 0x\w+, 0x\w+\)\)(?:[ \t]*//[^\n]*)?\s*return;')
+
+
+def unread(body, i):
+    """Whether what a call left in v0 and f0 is plainly not looked at: both set, or another call made, straight after."""
+    left = {'r[2]', 'f[0]'}
+    for s in re.split(r'[;{}\n]', re.sub(r'//[^\n]*|^\s*\w+:', '', body[i:i + 4000], flags=re.M)):
+        s = s.strip()
+        if not s:
+            continue
+        if re.match(r'if \(call\.(callGuest|checkpoint)\(', s) and ('callGuest' in s) and not any(x in s for x in left):
+            return True
+        if re.match(r'(goto|break|continue|return|case|default|for|while|switch|do|else)\b', s):
+            return False
+        t, eq, v = s.partition(' = ')
+        w = next((x for x in left if t in (x, x + '.ud[0]')), None) if eq else None
+        if any(x in (v if w else s) for x in left) or 'fu[0]' in s:
+            return False
+        if w:
+            left.discard(w)
+            if not left:
+                return True
+    return False
+
+
+def names_called(text, m, consts):
+    """(address, module) of what a routine that can't be read may call: every address it writes or names."""
+    body = text[m.end():find_brace(text, m.end())]
+    body = CALL.sub(lambda c: '' if unread(body, c.end()) else c[0], body)
+    out = {int(x, 16) for x in re.findall(r'\b0x[0-9a-f]{6,7}\b', body)}
+    out |= {consts[x] for x in re.findall(r'\bk[A-Z]\w*', body) if x in consts}
+    return {(x, m[2] or '') for x in out}
+
+
 def collect_file(args):
     gen, path, table = args
     F = Files(gen)
@@ -498,16 +565,19 @@ def collect_file(args):
     T = F.of(text)
     funcs = helpers(F.hh + text, T)
     sigs = Signatures(table)
-    calls, live, bad, fl = [], {}, [], set()
+    calls, live, bad, fl, blind = [], {}, [], set(), set()
+    consts_of = dict(F.T.consts, **T.consts)
     for m in ROUTINE.finditer(text):
         try:
             live[key(int(m[3], 16), m[2])] = routine(F, T, T.consts, funcs, text, m, sigs, calls, fl)
         except Unsupported as x:
+            blind |= names_called(text, m, consts_of)
             bad.append((os.path.basename(path), m[4], str(x)))
         except Exception as x:
+            blind |= names_called(text, m, consts_of)
             f = traceback.extract_tb(x.__traceback__)[-1]
             bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}'))
-    return calls, live, bad, fl
+    return calls, live, bad, fl, blind
 
 
 def names_table():
@@ -525,6 +595,10 @@ def names_table():
             t[key(int(m[1], 16), '')] = {'sym': m[2], 'module': '', 'ret': None, 'ours': False}
     for s in t.values():
         s['name'], ps, s['method'], va = demangle(s['sym'])
+        if s['sym'] == 'pop__10CRunScriptFv':  # its result's place first
+            ps = ['p'] + ps
+        if ps is not None and s['sym'].startswith('__dt__'):  # a destructor is told whether to free its object too
+            ps = ps + ['i']
         s['params'] = ps
         s['mangled'] = ps is not None
         if s['sym'] in SDK:
@@ -550,16 +624,66 @@ def run(gen, files, fn, extra, jobs=8):
         return list(ex.map(fn, [(gen, p) + extra for p in files], chunksize=1))
 
 
+def said():
+    """The names the sources' comments give the library's functions: callGuest(8, 0x105058, 0x233a10)) // sprintf."""
+    out = {}
+    for p in glob.glob(SRC + '/*.cpp'):
+        for m in re.finditer(r'call(?:Guest|Site)\(8, (0x\w+), 0x\w+\)\)[ \t]*// ([A-Za-z_]\w*)$', read(p), re.M):
+            out.setdefault(int(m[1], 16), {}).setdefault(m[2], 0)
+            out[int(m[1], 16)][m[2]] += 1
+    return {a: max(n, key=n.get) for a, n in out.items()}
+
+
 def addresses(gen):
     """The values that may be a function's address handed about: the images' words, the sources' constants."""
     out = set()
     for m in ('dc', 'title', 'dun'):
-        d = Image(f'{gen}/{m}.elf').d
-        out.update(memoryview(d[:len(d) & ~3]).cast('I'))
+        i = Image(f'{gen}/{m}.elf')
+        for s in i.seg:  # what is loaded: not the symbols
+            if s[0] == 1:
+                out.update(memoryview(i.d[s[1]:s[1] + (s[4] & ~3)]).cast('I'))
     for p in glob.glob(SRC + '/*.cpp'):
         t = re.sub(r'DC_\w*(?:ROUTINE|FUNCTION|RESUMES|WAITS|WAITS_FOR|REPLACED|SHARED)\([^)]*|(?:callGuest|callSite)\(8, 0x\w+|tailCall\(0x\w+|//[^\n]*|constexpr Function<0x\w+', '', read(p))
         out.update(int(x, 16) for x in re.findall(r'\b0x[0-9a-f]+\b', t))
     return out
+
+
+def arguments(gen, t):
+    """The argument registers each routine reads, itself or by a call it ends in, from the game's own code."""
+    imgs = {m or '': Image(f'{gen}/{m or "dc"}.elf') for m in ('', 'title', 'dun')}
+    reads, wants = {}, {}
+    sg = Signatures(t)
+
+    def key_of(m, c):
+        return (m if m and imgs[m].word(c) is not None else '', c)
+    todo = [(m, int(a, 16)) for m, a in (kk.split(':') if ':' in kk else ('', kk) for kk in t)]
+    now = set(todo)
+    while now:
+        x = now.pop()
+        m, a = x
+
+        def known(c, tail):
+            y = key_of(m, c)
+            wants.setdefault(y, set()).add(x)
+            if y not in reads:
+                reads[y] = frozenset()
+                now.add(y)
+            ch = sg.clobbers(c, m)
+            s = sg.find(c, m)
+            most = ALL
+            if s and s['params'] is not None and (s['ours'] or s['mangled'] or s.get('varargs')):  # as it is declared
+                n = sum(x != 'f' for x in s['params'])
+                most = frozenset(INT_ARGS[:n] + FLT_ARGS[:len(s['params']) - n])
+            return reads[y] & most, ALL if ch is None else frozenset(ch)
+        got = imgs[m].arguments(a, known)
+        if got != reads.get(x):
+            reads[x] = got
+            now |= wants.get(x, set())
+    of = lambda kk: (kk.split(':')[0] if ':' in kk else '', int(kk.split(':')[-1], 16))
+    return {kk: reads[of(kk)] for kk in t}, {kk: imgs[of(kk)[0]].stacked.get(of(kk)[1], 0) for kk in t}
+
+
+ALL = frozenset(INT_ARGS + FLT_ARGS)
 
 
 def clobbers(gen, t):
@@ -611,8 +735,9 @@ def signatures(gen):
     res = run(gen, files, collect_file, (probe,))
     lo, rets, bad, odd, hands = {}, {}, [], [], {}
     sg = Signatures(t)
-    flo = set()
-    for calls, live, b, fl in res:
+    flo, blind = set(), set()
+    for calls, live, b, fl, bl in res:
+        blind |= bl
         bad += b
         for kk, (i, f, other, gives) in live.items():
             s = t[kk]
@@ -636,6 +761,26 @@ def signatures(gen):
                 rets.setdefault(kk, set()).add(u)
             for x in back:
                 hands.setdefault((at, x), set()).add(kk)
+    # the library's functions (their symbols give no types): what they read
+    imgs = {m: Image(f'{gen}/{m or "dc"}.elf') for m in ('', 'title', 'dun')}
+    names = said()
+    for kk, s in t.items():
+        if s['ours'] or s['params'] is not None:
+            continue
+        a = int(kk.split(':')[-1], 16)
+        if s['sym'] == 'at_' + kk.split(':')[-1][2:] and a in names:
+            s['name'] = names[a]
+        if imgs[s['module']].variadic(a):
+            s['varargs'] = True
+            s['params'] = ['i'] * min(lo.get(kk, (0, 0))[0], 8)
+    reads, more = arguments(gen, t)
+    for kk, s in t.items():
+        if s['params'] is None and not s['ours']:
+            s['live'] = tuple(max([n + 1 for n, l in enumerate(ls) if l in reads[kk]] or [0]) for ls in (INT_ARGS, FLT_ARGS))
+            if s['live'][0] == 8:
+                s['live'] = (8 + more[kk], s['live'][1])
+        elif s['params'] is not None and more[kk] and sum(x != 'f' for x in s['params']) != 8 + more[kk]:
+            odd.append((s['sym'], 'on the stack', more[kk], 'declared', s['params']))
     # what a routine leaves in v0 or f0 is a result when it sets it, or a call of its own that gives one does
     given = [{kk for kk, s in t.items() if not s.get('gives') or s['gives'][q][0]} for q in (0, 1)]
     for q in (0, 1):
@@ -652,7 +797,7 @@ def signatures(gen):
                             break
     taken = addresses(gen)
     # one leaves a result on every way out, unless it leaves what its caller, or a call that gives none, had there
-    every = [{kk for kk, s in t.items() if s['ret'] != 'v' and (not s.get('gives') or s['gives'][q][2])} & given[q] for q in (0, 1)]
+    every = [{kk for kk, s in t.items() if s['ret'] not in (('v', 'f') if q == 0 else ('v', 'i', 'l')) and (not s.get('gives') or s['gives'][q][2])} & given[q] for q in (0, 1)]
     for q in (0, 1):
         change = True
         while change:
@@ -670,6 +815,11 @@ def signatures(gen):
     todo = [(kk, x) for kk, u in rets.items() for x in u]
     todo += [(kk, marks[s['ret']]) for kk, s in t.items() if s['ours'] and s['ret'] in marks and int(kk.split(':')[-1], 16) in taken
              and kk in every[s['ret'] == 'f']]
+    # and by a routine this can't read, for all it knows, when it is set on every way out
+    for a, module in blind:
+        s = sg.find(a, module)
+        if s and s['ours'] and s['ret'] in marks and key(a, s['module']) in every[s['ret'] == 'f']:
+            todo.append((key(a, s['module']), marks[s['ret']]))
     seen2 = set()
     while todo:
         kk, x = todo.pop()
@@ -697,6 +847,8 @@ def signatures(gen):
             s['ret'] = 'v'  # nothing reads what it leaves there
         if s['ret'] == 'i' and 'f' in u and kk in given[1]:
             s['ret'] = 'f'
+        elif s['ret'] == 'f' and base.get(kk) == {'i'} and kk in given[0]:
+            s['ret'] = 'i'  # (its header said f0)
         if s['ret'] in (None, 'v') and u:
             u2 = {x for x in base.get(kk, ()) if kk in given[x == 'f']} or {x for x in u if kk in given[x == 'f']}
             s['ret'] = ('f' if 'f' in u2 and not s['ours'] else 'i' if 'i' in u2 else 'f') if u2 else 'v'
@@ -787,7 +939,17 @@ def convert_file(args):
         if m[3] in waits:
             bad.append((os.path.basename(path), m[4], 'waits for a frame'))
             continue
+        if m[4] in HAND:
+            own = sigs.find(int(m[3], 16), m[2] or '')
+            rt, ps, body = HAND[m[4]]
+            new = f'DC_{m[1] or ""}FUNCTION({m[2] + ", " if m[2] else ""}{m[3]}, "{m[4]}", {rt}, {own["name"]}, ({ps}))\n    {{\n{body}\n    }}'
+            end = find_brace(text, m.end())
+            r = re.compile(r'\s*DC_(?:OVERLAY_)?RESUMES\((?:\w+, )?' + m[3] + r',[^)]*\);').match(text, end)
+            edits.append((m.start(), r.end() if r else end, new))
+            done.append((os.path.basename(path), m[4], body.count('\n') + 1, 0))
+            continue
         try:
+            Lower.last = None
             own, W, L, body = routine(F, T, T.consts, funcs, text, m, sigs)
             pn = docs(text, text.rindex('\n', 0, m.start()) + 1)
             if pn is not None and own['method'] and len(pn) == len(own['params']) - 1:
@@ -795,10 +957,13 @@ def convert_file(args):
             if pn is not None and len(pn) != len(own['params']):
                 pn = None
 
+            if pn and W.memframe:  # (frame is the stack's)
+                pn = ['cframe' if n == 'frame' else n for n in pn]
+
             def callee(a):
                 s = sigs.find(a, m[2] or '')
                 return (s['name'], s) if s else (None, None)
-            E = Emit(W, own, pn, callee, fnames | views | ({'frame'} if W.memframe else set()), strings, floats)
+            E = Emit(W, own, pn, callee, fnames | views | {'frame'}, strings, floats)
             lines = E.run(body, 2)
             out = '\n'.join(lines)
             if E.used_world > 1:
@@ -817,11 +982,17 @@ def convert_file(args):
             edits.append((m.start(), r.end() if r else end, new))
             done.append((os.path.basename(path), m[4], len(lines), out.count('goto ')))
         except Unsupported as x:
-            bad.append((os.path.basename(path), m[4], str(x)))
+            bad.append((os.path.basename(path), m[4], str(x), str(Lower.last)[:260]))
         except Exception as x:
             f = traceback.extract_tb(x.__traceback__)[-1]
-            bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}'))
+            bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}', str(Lower.last)[:260]))
     shown = [e[2] for e in edits]
+    taken = {e[0] for e in edits}
+    for m in ROUTINE.finditer(text):  # those kept in the register form: a result nobody reads is none
+        s = sigs.find(int(m[3], 16), m[2] or '')
+        if m.start() not in taken and s and s['ret'] == 'v' and m[6] in ('v0', 'f0'):
+            edits.append((m.start(6), m.end(6), 'none'))
+    edits.sort()
     if write and edits:
         for a, b, new in reversed(edits):
             text = text[:a] + new + text[b:]
@@ -833,7 +1004,7 @@ def convert_file(args):
 
 def summary(bad, n=45):
     c = {}
-    for f, s, w in bad:
+    for _, s, w, *_ in bad:
         c.setdefault(re.sub(r'0x\w+|\b\d+\b', '#', w)[:90], []).append(s)
     for w, ss in sorted(c.items(), key=lambda x: -len(x[1]))[:n]:
         print(f'{len(ss):5} {w}   {ss[0]}')
@@ -848,6 +1019,7 @@ def main():
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--only', default='')
+    ap.add_argument('--why', default='', help='a file for the routines left, each with the statement it fails on')
     ap.add_argument('--waits', action='store_true', help='the routines a frame ends in too (DC_WAITS)')
     a = ap.parse_args()
     if a.signatures:
@@ -872,6 +1044,9 @@ def main():
                 print(s + '\n')
     print(len(done), 'converted,', sum(d[2] for d in done), 'lines,', sum(d[3] for d in done), 'gotos in', sum(1 for d in done if d[3]), 'routines;', len(bad), 'left')
     summary(bad)
+    if a.why:
+        with open(a.why, 'w', encoding='utf-8') as f:
+            f.writelines(f'{b[2][:60]:60} {b[1][:44]:44} {b[0]} {b[3] if len(b) > 3 else ""}\n' for b in sorted(bad, key=lambda b: b[2]))
 
 
 if __name__ == '__main__':

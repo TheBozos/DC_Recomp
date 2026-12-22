@@ -5,6 +5,7 @@
 #include "vector.h"
 
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -57,205 +58,63 @@ namespace dc::game
 
     // CFrame::PickUpNearPoly(CCPoly *, const CBoxVu0 &): it calls CFrame::GetLWMatrix, CFrame::GetInverseMatrix,
     // ApplyMatrixN, VectorMaxMin, pre_trance_normal, trance_normal, CFrame::PickUpNearPoly.
-    DC_ROUTINE(0x12a390, "PickUpNearPoly__6CFrameFP6CCPolyRC7CBoxVu0", calls, v0)
+    DC_FUNCTION(0x12a390, "PickUpNearPoly__6CFrameFP6CCPolyRC7CBoxVu0", int, CFrame_PickUpNearPoly, (Pointer<CFrame> self, int a1, int a2))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        switch (call.from)
-        {
-        case 0x12a400: goto L12a400;
-        case 0x12a40c: goto L12a40c;
-        case 0x12a430: goto L12a430;
-        case 0x12a4b0: goto L12a4b0;
-        case 0x12a4d0: goto L12a4d0;
-        case 0x12a4f0: goto L12a4f0;
-        case 0x12a510: goto L12a510;
-        case 0x12a52c: goto L12a52c;
-        case 0x12a540: goto L12a540;
-        case 0x12a564: goto L12a564;
-        case 0x12a54c: goto L12a54c;
-        case 0x12a5b8: goto L12a5b8;
-        case 0x12a594: goto L12a594;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xfffffde0);
-        sq(call.ram, (call.sp() + 0x50), &r[31]);
-        sq(call.ram, (call.sp() + 0x40), &r[20]);
-        sq(call.ram, (call.sp() + 0x30), &r[19]);
-        sq(call.ram, (call.sp() + 0x20), &r[18]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[8] = r[19];
-        r[16] = {};
-        r[3].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[4].uw[0]));
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2] = {};
-        }
+        Frame<0x220> frame;
+        int i = a1;
+        int i2 = 0;
+        int collisionFlags = self->collisionFlags;
+        int n;
+        if (collisionFlags == 4)
+            n = 0;
         else
         {
-            r[2].ud[0] = sx(DC_FIELD(CFrame, collision, call.ram, r[20].uw[0]));
-            if (r[2].ud[0] != 0)
+            if (self->collision && collisionFlags & 1)
             {
-                r[2].ud[0] = r[3].ud[0] & 0x1;
-                if (r[2].ud[0] != 0)
+                CFrame_GetLWMatrix(self, frame + 0x1c0);
+                int inverseMatrix = CFrame_GetInverseMatrix(self);
+                *Pointer<Quad>(frame + 0x1a0) = *Pointer<Quad>(a2 + 16);
+                *Pointer<Quad>(frame + 0x1b0) = *Pointer<Quad>(a2);
+                for (int i3 = 0; turn(i3 < 8); i3++)
                 {
-                    r[5].ud[0] = sx(call.sp() + 0x1c0);
-                    if (call.callGuest(8, 0x1281b0, 0x12a400)) // C::GetLWMatrix
-                        return;
-                L12a400:
-                    r[4] = r[20];
-                    if (call.callGuest(8, 0x128510, 0x12a40c)) // CFrame::GetInverseMatrix
-                        return;
-                L12a40c:
-                    lq(call.ram, (r[18].uw[0] + 0x10), &r[4]);
-                    r[3].ud[0] = sx(call.sp() + 0x1a0);
-                    sq(call.ram, r[3].uw[0], &r[4]);
-                    lq(call.ram, r[18].uw[0], &r[4]);
-                    r[3].ud[0] = sx(call.sp() + 0x1b0);
-                    sq(call.ram, r[3].uw[0], &r[4]);
-                    r[3] = {};
-                    goto L12a48c;
-                    for (;;)
+                    Pointer<PickUpNearPolyFrame> pickUpNearPolyFrame((i3 << 4) + (frame + 0));
+                    pickUpNearPolyFrame->corners[0].w = Float(1.0f).bits;
+                    pickUpNearPolyFrame->corners[0].x = Pointer<PickUpNearPolyFrame>(((i3 & 1) << 4) + (frame + 0))->box.maxX;
+                    pickUpNearPolyFrame->corners[0].y = Pointer<PickUpNearPolyFrame>((((i3 & 2) != 0) << 4) + (frame + 0))->box.maxY;
+                    pickUpNearPolyFrame->corners[0].z = Pointer<PickUpNearPolyFrame>((((i3 & 4) != 0) << 4) + (frame + 0))->box.maxZ;
+                }
+                ApplyMatrixN(frame + 0xe0, inverseMatrix, frame + 0x60, 8);
+                VectorMaxMin3(frame + 0x160, frame + 0x170, frame + 0xe0, frame + 0xf0, frame + 0x100, frame + 0x110);
+                VectorMaxMin3(frame + 0x180, frame + 0x190, frame + 0x120, frame + 0x130, frame + 0x140, frame + 0x150);
+                int n2 = frame + 0x180;
+                int n3 = frame + 0x170;
+                int n4 = frame + 0x190;
+                VectorMaxMin3(frame + 0x200, frame + 0x210, frame + 0x160, n2, n3, n4);
+                Pointer<CCollision> collision(self->collision);
+                i2 = callAt<int>(*Pointer<uint32_t>(collision->vtable + 28), int(collision.address), a1, int(frame + 0x200), n2, n3, n4);
+                i = a1;
+                pre_trance_normal(frame + 0x1c0);
+                int i4 = 0;
+                while (turn(i4 < i2))
+                {
+                    trance_normal(i, i + 16, i + 32, i + 48);
+                    i4++;
+                    i += 80;
+                }
+            }
+            if (!(self->collisionFlags & 2))
+            {
+                for (Pointer<CFrame> child(self->child); turn(child); child = Pointer<CFrame>(child->brother))
+                {
+                    if (!(self->collisionFlags & 4))
                     {
-                    L12a430:
-                        r[5].ud[0] = sx((r[3].uw[0] << 4) + call.sp());
-                        DC_MEMBER(PickUpNearPolyFrame, corners[0].w, call.ram, r[5].uw[0] + 0x6c) = 0x3f800000;
-                        r[4].ud[0] = 0 < (r[3].ud[0] & 0x1) ? 1 : 0;
-                        DC_MEMBER(PickUpNearPolyFrame, corners[0].x, call.ram, r[5].uw[0] + 0x60) = DC_MEMBER(PickUpNearPolyFrame, box.maxX, call.ram, ((r[4].uw[0] << 4) + call.sp()) + 0x1a0);
-                        r[4].ud[0] = 0 < (r[3].ud[0] & 0x2) ? 1 : 0;
-                        DC_MEMBER(PickUpNearPolyFrame, corners[0].y, call.ram, r[5].uw[0] + 0x64) = DC_MEMBER(PickUpNearPolyFrame, box.maxY, call.ram, ((r[4].uw[0] << 4) + call.sp()) + 0x1a4);
-                        r[4].ud[0] = 0 < (r[3].ud[0] & 0x4) ? 1 : 0;
-                        r[4].ud[0] = sx((r[4].uw[0] << 4) + call.sp());
-                        f[0] = DC_MEMBER(PickUpNearPolyFrame, box.maxZ, call.ram, r[4].uw[0] + 0x1a8);
-                        DC_MEMBER(PickUpNearPolyFrame, corners[0].z, call.ram, r[5].uw[0] + 0x68) = f[0];
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L12a48c:
-                        r[4].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
-                        if (r[4].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x12a430))
-                            return;
-                    }
-                    r[4].ud[0] = sx(call.sp() + 0xe0);
-                    r[5] = r[2];
-                    r[6].ud[0] = sx(call.sp() + 0x60);
-                    r[7].ud[0] = 8;
-                    if (call.callGuest(8, 0x1237e0, 0x12a4b0)) // ApplyMatrixN
-                        return;
-                L12a4b0:
-                    r[4].ud[0] = sx(call.sp() + 0x160);
-                    r[5].ud[0] = sx(call.sp() + 0x170);
-                    r[6].ud[0] = sx(call.sp() + 0xe0);
-                    r[7].ud[0] = sx(call.sp() + 0xf0);
-                    r[8].ud[0] = sx(call.sp() + 0x100);
-                    r[9].ud[0] = sx(call.sp() + 0x110);
-                    if (call.callGuest(8, 0x1230c0, 0x12a4d0)) // VectorMaxMin
-                        return;
-                L12a4d0:
-                    r[4].ud[0] = sx(call.sp() + 0x180);
-                    r[5].ud[0] = sx(call.sp() + 0x190);
-                    r[6].ud[0] = sx(call.sp() + 0x120);
-                    r[7].ud[0] = sx(call.sp() + 0x130);
-                    r[8].ud[0] = sx(call.sp() + 0x140);
-                    r[9].ud[0] = sx(call.sp() + 0x150);
-                    if (call.callGuest(8, 0x1230c0, 0x12a4f0)) // VectorMaxMin
-                        return;
-                L12a4f0:
-                    r[4].ud[0] = sx(call.sp() + 0x200);
-                    r[5].ud[0] = sx(call.sp() + 0x210);
-                    r[6].ud[0] = sx(call.sp() + 0x160);
-                    r[7].ud[0] = sx(call.sp() + 0x180);
-                    r[8].ud[0] = sx(call.sp() + 0x170);
-                    r[9].ud[0] = sx(call.sp() + 0x190);
-                    if (call.callGuest(8, 0x1230c0, 0x12a510)) // VectorMaxMin
-                        return;
-                L12a510:
-                    r[4].ud[0] = sx(DC_FIELD(CFrame, collision, call.ram, r[20].uw[0]));
-                    r[5] = r[19];
-                    r[6].ud[0] = sx(call.sp() + 0x200);
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CCollision, vtable, call.ram, r[4].uw[0]) + 0x1c));
-                    if (call.callGuest(8, r[25].uw[0], 0x12a52c))
-                        return;
-                L12a52c:
-                    r[16] = r[2];
-                    r[8] = r[19];
-                    r[4].ud[0] = sx(call.sp() + 0x1c0);
-                    if (call.callGuest(8, 0x12a300, 0x12a540)) // pre_trance_normal
-                        return;
-                L12a540:
-                    r[3] = {};
-                    goto L12a56c;
-                    for (;;)
-                    {
-                    L12a54c:
-                        r[4] = r[8];
-                        r[5].ud[0] = sx(r[8].uw[0] + 0x10);
-                        r[6].ud[0] = sx(r[8].uw[0] + 0x20);
-                        r[7].ud[0] = sx(r[8].uw[0] + 0x30);
-                        if (call.callGuest(8, 0x12a320, 0x12a564)) // trance_normal
-                            return;
-                    L12a564:
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                        r[8].ud[0] = sx(r[8].uw[0] + 0x50);
-                    L12a56c:
-                        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x12a54c))
-                            return;
+                        i2 += CFrame_PickUpNearPoly(child, i, a2);
+                        i = a1 + i2 * 80;
                     }
                 }
             }
-            r[2].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[20].uw[0])) & 0x2;
-            if (r[2].ud[0] == 0)
-            {
-                r[17].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[20].uw[0]));
-                goto L12a5d4;
-                for (;;)
-                {
-                L12a594:
-                    r[2].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[20].uw[0])) & 0x4;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4] = r[17];
-                        r[5] = r[8];
-                        r[6] = r[18];
-                        recursed = true;
-                        if (call.callGuest(8, 0x12a390, 0x12a5b8)) // CFrame::PickUpNearPoly
-                            return;
-                        if (call.recursionReturned(0x12a5b8))
-                            return;
-                    L12a5b8:
-                        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-                        r[2].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 4);
-                        r[8].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    }
-                    r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
-                L12a5d4:
-                    if (r[17].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x12a594))
-                        return;
-                }
-            }
-            r[2] = r[16];
+            n = i2;
         }
-        lq(call.ram, (call.sp() + 0x50), &r[31]);
-        lq(call.ram, (call.sp() + 0x40), &r[20]);
-        lq(call.ram, (call.sp() + 0x30), &r[19]);
-        lq(call.ram, (call.sp() + 0x20), &r[18]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x220);
-        call.recursedReturn(recursed, {0x12a5b8});
-        return;
+        return n;
     }
-    DC_RESUMES(0x12a390, 0x12a400, 0x12a40c, 0x12a430, 0x12a4b0, 0x12a4d0, 0x12a4f0, 0x12a510, 0x12a52c, 0x12a540,
-               0x12a564, 0x12a54c, 0x12a5b8, 0x12a594);
 }

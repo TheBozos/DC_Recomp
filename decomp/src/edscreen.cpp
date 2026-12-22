@@ -95,9 +95,37 @@ namespace dc::game
     }
 
     // void EdFadeIn(int frames, float r, float g, float b): from opaque (128) down. v1 as the original leaves it.
-    DC_ROUTINE(0x189710, "EdFadeIn__Fifff", leaf, none) { fadeStart(call, 1, kOpaque); }
+    DC_FUNCTION(0x189710, "EdFadeIn__Fifff", void, EdFadeIn, (int frames, Float r, Float g, Float b))
+    {
+        World &w = world();
+        if (!w.edFadeDir || frames < 0)
+            fadeColour().alpha = Float(128.0f).bits;
+        w.edFadeDir = 1;
+        w.edFadeDone = 0;
+        if (frames < 0)
+            w.edFadeStep = 0;
+        else
+            w.edFadeStep = (128.0f / Float(frames)).bits;
+        *Pointer<uint32_t>(0x1d3d1c0) = r.bits;
+        *Pointer<uint32_t>(0x1d3d1c4) = g.bits;
+        *Pointer<uint32_t>(0x1d3d1c8) = b.bits;
+    }
     // void EdFadeOut(int frames, float r, float g, float b): from clear (0) up.
-    DC_ROUTINE(0x189790, "EdFadeOut__Fifff", leaf, none) { fadeStart(call, -1, 0); }
+    DC_FUNCTION(0x189790, "EdFadeOut__Fifff", void, EdFadeOut, (int frames, Float r, Float g, Float b))
+    {
+        World &w = world();
+        if (!w.edFadeDir || frames < 0)
+            fadeColour().alpha = 0;
+        w.edFadeDir = -1;
+        w.edFadeDone = 0;
+        if (frames < 0)
+            w.edFadeStep = 0;
+        else
+            w.edFadeStep = (128.0f / Float(frames)).bits;
+        *Pointer<uint32_t>(0x1d3d1c0) = r.bits;
+        *Pointer<uint32_t>(0x1d3d1c4) = g.bits;
+        *Pointer<uint32_t>(0x1d3d1c8) = b.bits;
+    }
 
     // int EdFadeOutCheck(): the fade has ended.
     DC_FUNCTION(0x189810, "EdFadeOutCheck__Fv", int, EdFadeOutCheck, ())
@@ -242,190 +270,75 @@ namespace dc::game
     // void EdStepOpenItemBox(): a frame of the box: the count down (below 0: over); the box posed, its lid (SearchFrame
     // "FUTA", rotation type 2) turned: opening, -(c - c (n - 20) / 20) about x for the last 20 frames (c the
     // .sdata angle at gp - 0x7F38); shutting (never set), k * -(c (n - 5) / 5 ...) as the original. s0 the lid.
-    DC_ROUTINE(0x173b30, "EdStepOpenItemBox__Fv", calls, none)
+    DC_FUNCTION(0x173b30, "EdStepOpenItemBox__Fv", void, EdStepOpenItemBox, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        auto gpFloat = [&](int16_t o) { return word(call, call.gpRelative(o)); };
-        switch (call.from)
+        if (!w.itemBoxOpening && !w.itemBoxShut)
+            return;
+        w.itemBoxFrames--;
+        if (w.itemBoxFrames < 0)
         {
-        case 0x173b98: goto posed;
-        case 0x173bbc: goto turned;
-        case 0x173bd0: goto lid;
-        case 0x173be4: goto typed;
-        case 0x173c48:
-        case 0x173ce4: goto done;
-        default: break;
+            w.itemBoxOpening = 0;
+            w.itemBoxShut = 0;
+            return;
         }
-        call.open(0x20, saves);
-        r[3].ud[0] = get(w.itemBoxOpening);
-        if (r[3].ud[0] == 0)
+        int itemBoxFrame = w.itemBoxFrame;
+        if (!itemBoxFrame)
+            return;
+        CFrame_SetPosition(itemBoxFrame, kBoxPos);
+        CFrame_SetRotation(w.itemBoxFrame, asFloat(itemBoxRot().x), asFloat(itemBoxRot().y), asFloat(itemBoxRot().z));
+        int frame2 = CFrame_SearchFrame(w.itemBoxFrame, 0x29a310);
+        CFrame_SetRotType(frame2, 2);
+        Float f2;
+        if (w.itemBoxOpening)
         {
-            r[3].ud[0] = get(w.itemBoxShut);
-            if (r[3].ud[0] == 0)
-                goto done;
-        }
-        w.itemBoxFrames -= 1;
-        r[3].ud[0] = get(w.itemBoxFrames);
-        if (sd(r[3].ud[0]) < 0)
-        {
-            w.itemBoxOpening = 0, w.itemBoxShut = 0;
-            goto done;
-        }
-        r[4].ud[0] = get(w.itemBoxFrame);
-        if (r[4].ud[0] == 0)
-            goto done;
-        r[2].ud[0] = 0x1d20000;
-        r[5].ud[0] = kBoxPos;
-        if (call.callGuest(8, kSetFramePosition, 0x173b98))
-            return;
-    posed:
-        r[4].ud[0] = get(w.itemBoxFrame);
-        r[1].ud[0] = 0x1d20000;
-        f[12] = itemBoxRot(call.ram).x, f[13] = itemBoxRot(call.ram).y, f[14] = itemBoxRot(call.ram).z;
-        if (call.callGuest(8, kSetFrameRotation, 0x173bbc))
-            return;
-    turned:
-        r[4].ud[0] = get(w.itemBoxFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a310;
-        if (call.callGuest(8, 0x128700, 0x173bd0)) // CFrame::SearchFrame
-            return;
-    lid:
-        r[16] = r[2];
-        r[4] = r[16];
-        r[5].ud[0] = 2;
-        if (call.callGuest(8, 0x128e80, 0x173be4)) // CFrame::SetRotType
-            return;
-    typed:
-        r[3].ud[0] = get(w.itemBoxOpening);
-        if (r[3].ud[0] != 0)
-        {
-            r[3].ud[0] = get(w.itemBoxFrames);
-            r[1].ud[0] = sd(r[3].ud[0]) < 21 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                goto done;
-            f[2] = gpFloat(-0x7f38);
-            f[1] = fmul(f[2], bozo::ps2f::fromInt(r[3].uw[0] - 20));
-            r[2].ud[0] = 0x41a00000;
-            f[0] = fdiv(call, f[1], 0x41a00000u);
-            f[0] = fsub(f[2], f[0]);
-            f[12] = f[0] ^ 0x80000000u;
+            int itemBoxFrames = w.itemBoxFrames;
+            if (itemBoxFrames < 21)
+                return;
+            Float f = asFloat(*Pointer<uint32_t>(0x2a18b8));
+            f2 = -(f - f * Float(itemBoxFrames - 20) / 20.0f);
         }
         else
         {
-            r[3].ud[0] = get(w.itemBoxFrames);
-            r[2].ud[0] = ((sd(r[3].ud[0]) < 6 ? 1 : 0) ^ 1) & 0xff;
-            if (r[2].ud[0] != 0)
+            int itemBoxFrames2 = w.itemBoxFrames;
+            Float f4;
+            if ((itemBoxFrames2 < 6 ^ 1) & 255)
             {
-                f[2] = gpFloat(-0x7f38);
-                f[1] = fmul(f[2], bozo::ps2f::fromInt(r[3].uw[0] - 5));
-                r[2].ud[0] = 0x40a00000;
-                f[0] = fdiv(call, f[1], 0x40a00000u);
-                f[0] = fsub(f[2], f[0]);
+                Float f3 = asFloat(*Pointer<uint32_t>(0x2a18b8));
+                f4 = f3 - f3 * Float(itemBoxFrames2 - 5) / 5.0f;
             }
             else
-            {
-                f[0] = gpFloat(-0x7f38);
-                f[1] = fmul(f[0], bozo::ps2f::fromInt(r[3].uw[0]));
-                r[2].ud[0] = 0x40a00000;
-                f[0] = fdiv(call, f[1], 0x40a00000u);
-            }
-            f[1] = f[0] ^ 0x80000000u;
-            f[0] = gpFloat(-0x7d64);
-            f[12] = fmul(f[0], f[1]);
+                f4 = asFloat(*Pointer<uint32_t>(0x2a18b8)) * Float(itemBoxFrames2) / 5.0f;
+            f2 = asFloat(*Pointer<uint32_t>(0x2a1a8c)) * -f4;
         }
-        f[13] = 0, f[14] = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, kSetFrameRotation, w.itemBoxOpening != 0 ? 0x173c48 : 0x173ce4))
-            return;
-    done:
-        call.close(0x20, saves);
+        CFrame_SetRotation(frame2, f2, 0.0f, 0.0f);
     }
-    DC_RESUMES(0x173b30, 0x173b98, 0x173bbc, 0x173bd0, 0x173be4, 0x173c48, 0x173ce4);
 
     // void EdDrawOpenItemBox(): while the box opens: the box posed again, the ambient kept (MGGetAmbient to sp + 0x10,
     // copied to sp + 0x20), its alpha 128 n / 20 for the last 20 frames, set while opening; the item drawn
     // (CFrameVu1 0x12ED80); the ambient put back.
-    DC_ROUTINE(0x173d00, "EdDrawOpenItemBox__Fv", calls, none)
+    DC_FUNCTION(0x173d00, "EdDrawOpenItemBox__Fv", void, EdDrawOpenItemBox, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x30> frame;
         World &w = world();
-        switch (call.from)
+        if (!w.itemBoxOpening && !w.itemBoxShut)
+            return;
+        int itemBoxFrame = w.itemBoxFrame;
+        if (itemBoxFrame)
         {
-        case 0x173d3c: goto posed;
-        case 0x173d60: goto turned;
-        case 0x173d6c: goto ambient;
-        case 0x173d7c: goto kept;
-        case 0x173dd0: goto lit;
-        case 0x173ddc: goto drawn;
-        case 0x173de8: goto done;
-        default: break;
+            CFrame_SetPosition(itemBoxFrame, kBoxPos);
+            CFrame_SetRotation(w.itemBoxFrame, asFloat(itemBoxRot().x), asFloat(itemBoxRot().y), asFloat(itemBoxRot().z));
         }
-        call.open(0x30, {{31, 0}});
-        r[3].ud[0] = get(w.itemBoxOpening);
-        if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = get(w.itemBoxShut);
-            if (r[3].ud[0] == 0)
-                goto done;
-        }
-        r[4].ud[0] = get(w.itemBoxFrame);
-        if (r[4].ud[0] == 0)
-            goto turned;
-        r[2].ud[0] = 0x1d20000;
-        r[5].ud[0] = kBoxPos;
-        if (call.callGuest(8, kSetFramePosition, 0x173d3c))
-            return;
-    posed:
-        r[4].ud[0] = get(w.itemBoxFrame);
-        r[1].ud[0] = 0x1d20000;
-        f[12] = itemBoxRot(call.ram).x, f[13] = itemBoxRot(call.ram).y, f[14] = itemBoxRot(call.ram).z;
-        if (call.callGuest(8, kSetFrameRotation, 0x173d60))
-            return;
-    turned:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x12dd30, 0x173d6c)) // MGGetAmbient
-            return;
-    ambient:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, kCopyVector, 0x173d7c))
-            return;
-    kept:
-        r[3].ud[0] = get(w.itemBoxFrames);
-        r[1].ud[0] = sd(r[3].ud[0]) < 20 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = kOpaque;
-            f[1] = kOpaque;
-            f[1] = fmul(f[1], bozo::ps2f::fromInt(r[3].uw[0]));
-            r[2].ud[0] = 0x41a00000;
-            f[0] = fdiv(call, f[1], 0x41a00000u);
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x1c) = f[0];
-        }
-        r[2].ud[0] = get(w.itemBoxOpening);
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0x10);
-            if (call.callGuest(8, 0x12dd00, 0x173dd0)) // MGSetAmbient
-                return;
-        }
-    lit:
-        r[4].ud[0] = get(w.itemBoxItem);
-        if (call.callGuest(8, 0x12ed80, 0x173ddc)) // CFrameVu1 draw
-            return;
-    drawn:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x12dd00, 0x173de8)) // MGSetAmbient
-            return;
-    done:
-        call.close(0x30, {{31, 0}});
+        MGGetAmbient(frame + 0x10);
+        sceVu0CopyVector(frame + 0x20, frame + 0x10);
+        int itemBoxFrames = w.itemBoxFrames;
+        if (itemBoxFrames < 20)
+            Member(FVector, w, frame + 0x1c) = (128.0f * Float(itemBoxFrames) / 20.0f).bits;
+        if (w.itemBoxOpening)
+            MGSetAmbient(frame + 0x10);
+        MGDraw(w.itemBoxItem);
+        MGSetAmbient(frame + 0x20);
     }
-    DC_RESUMES(0x173d00, 0x173d3c, 0x173d60, 0x173d6c, 0x173d7c, 0x173dd0, 0x173ddc, 0x173de8);
 
     // EdSetLightParam(float, int, EDIT_MAP_INFO *, CFrameVu1 *): it calls fptosi, MGSetBGColor, sceVu0CopyVector,
     // sceVu0ScaleVector, sceVu0AddVector, fptoui, MGSetFogParm, MGSetAmbient and others.
@@ -445,7 +358,7 @@ namespace dc::game
         if (a1)
         {
             MGSetBGColor2(0.0f, 0.0f, 0.0f, 0.0f);
-            int i = (((fptosi2 << 2) + fptosi2) << 2) + a2.address + 2224;
+            int i = fptosi2 * 20 + a2.address + 2224;
             int i2 = frame + 0xb0;
             int i3 = 5;
             do
@@ -463,8 +376,8 @@ namespace dc::game
         }
         else
         {
-            editFog = Pointer<EditFog>(a2.address + (((fptosi2 << 2) + fptosi2) << 2) + 2224);
-            editFog2 = Pointer<EditFog>(a2.address + (((n << 2) + n) << 2) + 2224);
+            editFog = Pointer<EditFog>(a2.address + fptosi2 * 20 + 2224);
+            editFog2 = Pointer<EditFog>(a2.address + n * 20 + 2224);
             sceVu0CopyVector(frame + 0xe0, a2.address + (fptosi2 << 4) + 1840);
             sceVu0CopyVector(frame + 0xf0, a2.address + (n << 4) + 1840);
             int n3 = frame + 0xe0;
@@ -674,11 +587,12 @@ namespace dc::game
             }
             loopTurned();
             *Pointer<uint32_t>((i4 << 2) + a1.address + 88) = i2;
-            at_105568(i2);
-            int n3 = i2 + at_105680(a0.address + (i4 << 5) + 100);
-            *Pointer<uint8_t>(n3) = 0;
-            *Pointer<uint8_t>(n3 + 1) = 0;
-            i2 = n3 + 2;
+            int n3 = a0.address + (i4 << 5) + 100;
+            strcpy(i2, n3);
+            int n4 = i2 + strlen(n3);
+            *Pointer<uint8_t>(n4) = 0;
+            *Pointer<uint8_t>(n4 + 1) = 0;
+            i2 = n4 + 2;
             i4++;
         }
     }

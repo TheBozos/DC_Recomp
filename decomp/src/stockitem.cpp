@@ -28,10 +28,10 @@ namespace dc::game
     // void CStockItem::Initialize(): the stock cleared.
     DC_FUNCTION(0x23f590, "Initialize__10CStockItemFv", void, CStockItem_Initialize, (int self))
     {
-        at_103568(self, 0, 120);
-        at_103568(self + 120, 0, 120);
-        at_103568(self + 240, 0, 7440);
-        at_103568(self + 7680, 0, 960);
+        memset(self, 0, 120);
+        memset(self + 120, 0, 120);
+        memset(self + 240, 0, 7440);
+        memset(self + 7680, 0, 960);
     }
 
     // int CStockItem::SearchSpace(int, int): a free place of a kind.
@@ -46,7 +46,7 @@ namespace dc::game
         }
         if (a2 == 1)
         {
-            int weaponId = int16_t(Pointer<WeaponHave>((((a1 << 5) - a1) << 3) + self.address + 240)->weaponId);
+            int weaponId = int16_t(Pointer<WeaponHave>(a1 * 248 + self.address + 240)->weaponId);
             if (weaponId >= 257)
                 return weaponId;
             return 0;
@@ -103,16 +103,16 @@ namespace dc::game
     DC_FUNCTION(0x23f710, "SetWepToPos__10CStockItemFiP11WEAPON_HAVE", void, CStockItem_SetWepToPos, (int self, int a1, int a2))
     {
         Frame<0x130> frame;
-        int n = self + (((a1 << 5) - a1) << 3) + 240;
-        at_1033b0(frame + 0x30, n, 248);
-        at_1033b0(n, a2, 248);
-        at_1033b0(a2, frame + 0x30, 248);
+        int n = self + a1 * 248 + 240;
+        memcpy(frame + 0x30, n, 248);
+        memcpy(n, a2, 248);
+        memcpy(a2, frame + 0x30, 248);
     }
 
     // WEAPON_HAVE *CStockItem::GetWeaponInfo(int, WEAPON_HAVE *): the weapon at a place, copied.
-    DC_FUNCTION(0x23f790, "GetWeaponInfo__10CStockItemFiP11WEAPON_HAVE", int, CStockItem_GetWeaponInfo, (int self, int a1, int a2))
+    DC_FUNCTION(0x23f790, "GetWeaponInfo__10CStockItemFiP11WEAPON_HAVE", void, CStockItem_GetWeaponInfo, (int self, int a1, int a2))
     {
-        return at_1033b0(a2, self + (((a1 << 5) - a1) << 3) + 240, 248);
+        memcpy(a2, self + a1 * 248 + 240, 248);
     }
 
     // void CStockItem::SetAttachToPos(int, ATTACH_LIST *): an attachment put at a place.
@@ -120,15 +120,15 @@ namespace dc::game
     {
         Frame<0x50> frame;
         int n = self + (a1 << 5) + 7680;
-        at_1033b0(frame + 0x30, n, 32);
-        at_1033b0(n, a2, 32);
-        at_1033b0(a2, frame + 0x30, 32);
+        memcpy(frame + 0x30, n, 32);
+        memcpy(n, a2, 32);
+        memcpy(a2, frame + 0x30, 32);
     }
 
     // ATTACH_LIST *CStockItem::GetAttachInfo(int, ATTACH_LIST *): the attachment at a place, copied.
-    DC_FUNCTION(0x23f850, "GetAttachInfo__10CStockItemFiP11ATTACH_LIST", int, CStockItem_GetAttachInfo, (int self, int a1, int a2))
+    DC_FUNCTION(0x23f850, "GetAttachInfo__10CStockItemFiP11ATTACH_LIST", void, CStockItem_GetAttachInfo, (int self, int a1, int a2))
     {
-        return at_1033b0(a2, self + (a1 << 5) + 7680, 32);
+        memcpy(a2, self + (a1 << 5) + 7680, 32);
     }
 
     // int CStockItem::SearchItem(int): an item's place in the stock (printed if none).
@@ -177,7 +177,7 @@ namespace dc::game
                 if (i3 >= 30)
                     goto L1;
                 loopTurned();
-                if (int16_t(Pointer<WeaponHave>((((i3 << 5) - i3) << 3) + self.address + 240)->weaponId) == a1)
+                if (int16_t(Pointer<WeaponHave>(i3 * 248 + self.address + 240)->weaponId) == a1)
                     break;
                 i3++;
             }
@@ -185,9 +185,9 @@ namespace dc::game
         }
     L1:
         if (n)
-            at_104698(0x29fc00);
+            printf(int(0x29fc00), a1);
         else
-            at_104698(0x29fc20);
+            printf(int(0x29fc20), a1);
         return n;
     }
 
@@ -224,7 +224,7 @@ namespace dc::game
         if (i < 81)
             i += 256;
         Pointer<WeaponData> weaponData(GetWeaponData(i));
-        at_103568(a1.address, 0, 248);
+        memset(a1.address, 0, 248);
         a1->weaponId = i;
         a1->attack = weaponData->attack;
         a1->endurance = weaponData->endurance;
@@ -251,7 +251,7 @@ namespace dc::game
         a1->statusFlags = weaponData->statusFlags;
         if (IsDefaultWeapon(int16_t(a1->weaponId)) >= 0)
             return;
-        int n3 = at_1046f8() % 1000;
+        int n3 = rand() % 1000;
         if (n3 >= 1000)
             return;
         if (n3 < 10)
@@ -292,7 +292,7 @@ namespace dc::game
     DC_FUNCTION(0x2256e0, "TransWepNoNewToOld__Fi", int, TransWepNoNewToOld, (int a0))
     {
         int i = a0;
-        at_104698(0x29ee10);
+        printf(int(0x29ee10), i);
         int n = i < 257;
         if (!n)
         {
@@ -309,7 +309,7 @@ namespace dc::game
             else if (i >= 363 && i < 374)
                 i -= 293;
         }
-        at_104698(0x29ee30);
+        printf(int(0x29ee30), i);
         return i;
     }
 
@@ -363,7 +363,7 @@ namespace dc::game
             return;
         if (!a1)
             return;
-        at_1033b0(a1, GetAttachData(a0), 32);
+        memcpy(a1, GetAttachData(a0), 32);
     }
 
     // ItemDataToHaveCopy(int): it calls GetItemData, rand, printf.
@@ -377,14 +377,14 @@ namespace dc::game
         int amounts = int16_t(itemData->amounts[0]);
         if (a0 == 235)
         {
-            int i = at_1046f8() % 360;
+            int i = rand() % 360;
             if (i < 180)
                 i += 180;
-            amounts = ((i << 4) - i) << 2;
+            amounts = i * 60;
         }
         if (a0 >= 132 && a0 < 136)
-            amounts = at_1046f8() % 5 + 3;
-        at_104698(0x29f258);
+            amounts = rand() % 5 + 3;
+        printf(int(0x29f258), amounts);
         return amounts;
     }
 
@@ -444,7 +444,7 @@ namespace dc::game
             i5 += 16;
         } while (turn(i6 > 0));
         int n = frame + 0x60;
-        at_105058(n, n);
+        sprintf(n, n, int(w.eastKing.which));
         Pointer<TextureFileEntry>(frame + 0x3c)->name = GetPackFile2(readBGFile->data, frame + 0x60, 0);
         CTextureManager_DeleteTextureBlock(0x1c75870, w.eastKing.argument);
         CTextureManager_CleanUpTextureList(0x1c75870);
@@ -519,13 +519,13 @@ namespace dc::game
     // GetActCnt(): it calls rand.
     DC_FUNCTION(0x2400e0, "GetActCnt__Fv", int, GetActCnt, ())
     {
-        return at_1046f8() % 100 + 20;
+        return rand() % 100 + 20;
     }
 
     // GetActCnt2(): it calls rand.
     DC_FUNCTION(0x240130, "GetActCnt2__Fv", int, GetActCnt2, ())
     {
-        return at_1046f8() % 30 + 20;
+        return rand() % 30 + 20;
     }
 
     // CFish::FindFood(): it calls CFish::GetPosition, DistVector, rand_check.
@@ -613,10 +613,10 @@ namespace dc::game
     // rand_check(float): it calls rand, fptosi.
     DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float a0))
     {
-        int at_1046f82 = at_1046f8();
+        int rand2 = rand();
         Float f = 1000.0f * a0;
         fptosi(f);
-        if (at_1046f82 % 1000 >= fptosi(f))
+        if (rand2 % 1000 >= fptosi(f))
             return 0;
         return 1;
     }
@@ -671,9 +671,9 @@ namespace dc::game
                     self->moveMode = 1;
                 else
                 {
-                    int at_1046f82 = at_1046f8();
-                    int i = at_1046f82 & 1;
-                    if (at_1046f82 < 0 && i)
+                    int rand2 = rand();
+                    int i = rand2 & 1;
+                    if (rand2 < 0 && i)
                         i -= 2;
                     self->moveMode = i;
                 }
@@ -681,12 +681,12 @@ namespace dc::game
                 self->targetSpeed = 0;
                 if (self->moveMode)
                 {
-                    Float f3 = Float(at_1046f8()) / 2.1474836e+09f;
+                    Float f3 = Float(rand()) / 2.1474836e+09f;
                     Float f4 = asFloat(*Pointer<uint32_t>(0x2a1a88)) * f3;
                     self->targetRotY = f4.bits;
                     self->targetRotY = AngleLimit(f4).bits;
                     self->moveTimer += 30;
-                    Float f5 = 0.5f * Float(at_1046f8()) / 2.1474836e+09f;
+                    Float f5 = 0.5f * Float(rand()) / 2.1474836e+09f;
                     self->targetSpeed = (asFloat(*Pointer<uint32_t>(0x2a1a8c)) + f5).bits;
                 }
             }
@@ -705,7 +705,7 @@ namespace dc::game
             if (self->state == 8)
             {
                 Float atan2f2 = atan2f(asFloat(self->foodPosX) - asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(self->foodPosZ) - asFloat(Member(FVector, z, frame + 0x48)));
-                Float f6 = Float(at_1046f8()) / 2.1474836e+09f;
+                Float f6 = Float(rand()) / 2.1474836e+09f;
                 Float f7 = atan2f2 + asFloat(*Pointer<uint32_t>(0x2a1a8c)) * f6;
                 self->targetRotY = f7.bits;
                 self->targetRotY = AngleLimit(f7).bits;
@@ -713,7 +713,7 @@ namespace dc::game
             }
             if (self->state == 11)
             {
-                Float f8 = Float(at_1046f8()) / 2.1474836e+09f;
+                Float f8 = Float(rand()) / 2.1474836e+09f;
                 Float f9 = asFloat(*Pointer<uint32_t>(0x2a1a88)) * f8;
                 self->targetRotY = f9.bits;
                 self->targetRotY = AngleLimit(f9).bits;

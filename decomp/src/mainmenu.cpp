@@ -99,7 +99,7 @@ namespace dc::game
         w.menuWeaponModelRead = 0;
         MenuClsMes_InitMes(kMes);
         menuMes().workArea = w.menuModelBuffer;
-        at_104698(0x29d608 /* "msg work area\n" */);
+        printf(int(0x29d608 /* "msg work area\n" */));
         w.menuModelBuffer += 272;
         w.menuModelBuffer = MenuCalcBufAlignment(w.menuModelBuffer);
         w.stayTexture = CTextureManager_GetTexture2(kTextures, 0x29d618 /* "stayframe" */, -1);
@@ -139,7 +139,7 @@ namespace dc::game
         {
             int n5 = i << 3;
             Pointer<IconPlace>(n5 + kMarks)->x = Float(-150.0f).bits;
-            Member(IconPlace, y, uint32_t(n5 + 0x1d90424)) = Float((((i << 2) + i) << 3) + 48).bits;
+            Member(IconPlace, y, uint32_t(n5 + 0x1d90424)) = Float(i * 40 + 48).bits;
         }
         if (CheckItemThrow(0, 0))
         {
@@ -671,7 +671,7 @@ namespace dc::game
     // int BattleMenuAtoraKey(): the Atla screen's keys: coming in (the back-out flag 1, ToFromSelect(0)) or going
     // back (0, ToFromSelect(1): the command 4, ForBackMenu from screen 0x14), else MenuAtoraSelectKey (100: back
     // out); the fade's step; 1.
-    DC_FUNCTION(0x207df0, "BattleMenuAtoraKey__Fv", int, BattleMenuAtoraKey, ())
+    DC_FUNCTION(0x207df0, "BattleMenuAtoraKey__Fv", void, BattleMenuAtoraKey, ())
     {
         World &w = world();
         int menuScreenFade = w.menuScreenFade;
@@ -702,10 +702,9 @@ namespace dc::game
         if (w.menuScreenFade == -1)
         {
             w.battleEffectCount = 0;
-            return 1;
+            return;
         }
         w.battleEffectCount = (asFloat(w.battleEffectCount) + 1.0f).bits;
-        return 1;
     }
 
     // The option, save and manual screens' keys share their start: coming in (ToFromSelect(0)) or going back
@@ -781,7 +780,7 @@ namespace dc::game
     }
 
     // int BattleManualKey(): the manual's keys (0x234530); back once GetNowManualMenuMode is 1; 0.
-    DC_FUNCTION(0x20b090, "BattleManualKey__Fv", int, BattleManualKey, ())
+    DC_FUNCTION(0x20b090, "BattleManualKey__Fv", void, BattleManualKey, ())
     {
         World &w = world();
         int toFromSelect = 0;
@@ -803,15 +802,14 @@ namespace dc::game
             w.battleEffectCount = (asFloat(w.battleEffectCount) + 1.0f).bits;
         MenuManualKey();
         if (GetNowManualMenuMode() != 1)
-            return 0;
+            return;
         w.menuScreenFade = 0;
         if (!toFromSelect)
-            return 0;
+            return;
         w.battleMenuCommand = 8;
         w.battleMenuFlag = 23;
         ForBackMenu();
         w.battleMenuFlag = 0;
-        return 0;
     }
 
     // void DrawBattleMain(): the icon bar's frame: the cursor's place a quarter of the way to its icon's (-44 across),
@@ -819,195 +817,70 @@ namespace dc::game
     // flag: 0x13, 0x11, 0x12, 0x1D, or the first's from the table at gp - 0x77C8 by 0x1F3FB0); from the dungeon
     // the limit's message in its window (its place by the language); the cursor's frame (DrawMenuWaku) at its icon
     // and the cursor (DrawMenuObjectVibe).
-    DC_ROUTINE(0x1f4560, "DrawBattleMain__Fv", calls, none)
+    DC_FUNCTION(0x1f4560, "DrawBattleMain__Fv", void, DrawBattleMain, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        GetMenuIconPos(w.battleMenuCursor, frame + 0x50);
+        Float x = asFloat(w.sysCur.x);
+        w.sysCur.x = (x + (Float(int(*Pointer<uint32_t>(frame + 0x50) - 44)) - x) / 4.0f).bits;
+        Float y = asFloat(w.sysCur.y);
+        w.sysCur.y = (y + (Float(int(*Pointer<uint32_t>(frame + 0x54))) - y) / 4.0f).bits;
+        GetMenuModeMax();
+        BtlMenuMekeIconInfo(frame + 0x30, w.menuMode);
+        Pointer<MenuIconInfo> menuIconInfo(GetMenuIconInfo(*Pointer<uint32_t>((w.battleMenuCursor << 2) + (frame + 0) + 48)));
+        int n = *Pointer<int16_t>(menuIconInfo.address + 36);
+        if (w.battleMenuCursor == 4)
         {
-        case 0x1f4580: goto placed;
-        case 0x1f45e8: goto counted;
-        case 0x1f45f8: goto info;
-        case 0x1f4610: goto icon;
-        case 0x1f4634: goto flagged;
-        case 0x1f4690: goto first;
-        case 0x1f46f0: goto made;
-        case 0x1f4704: goto limit;
-        case 0x1f472c: goto limitMade;
-        case 0x1f4744: goto reloaded;
-        case 0x1f47a4: goto stepped;
-        case 0x1f47b4: goto waku;
-        case 0x1f481c: goto drawn;
-        case 0x1f482c: goto cursorX;
-        case 0x1f4840: goto cursorY;
-        case 0x1f4858: goto out;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[4].ud[0] = sx(w.battleMenuCursor);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1f4110, 0x1f4580)) // GetMenuIconPos
-            return;
-    placed:
-        f[0] = word(call, call.sp() + 0x54);
-        r[1].ud[0] = 0x1d90000;
-        f[3] = world().sysCur.x;
-        r[2].ud[0] = 0x40800000;
-        f[2] = 0x40800000; // 4.0f
-        f[1] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, bozo::ps2f::fromInt(word(call, call.sp() + 0x50) - 44), f[3]), f[2]);
-        world().sysCur.x = bozo::fadd(call.ctx, f[3], f[1]);
-        f[1] = world().sysCur.y;
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, bozo::fsub(call.ctx, bozo::ps2f::fromInt(f[0]), f[1]), f[2]));
-        world().sysCur.y = f[0];
-        if (call.callGuest(8, 0x1f40a0, 0x1f45e8)) // GetMenuModeMax
-            return;
-    counted:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(world().menuMode);
-        if (call.callGuest(8, 0x1f4160, 0x1f45f8)) // BtlMenuMekeIconInfo
-            return;
-    info:
-        r[2].ud[0] = sx((w.battleMenuCursor << 2) + call.sp());
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
-        if (call.callGuest(8, 0x22df40, 0x1f4610))
-            return;
-    icon:
-        r[16] = r[2];
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x24}));
-        r[3].ud[0] = sx(w.battleMenuCursor);
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto mes;
-        r[4].ud[0] = sx(world().menuMode);
-        if (call.callGuest(8, 0x20bec0, 0x1f4634)) // NowGetGameFlagForBtlMenu
-            return;
-    flagged:
-        for (const auto [flag, mes] : {std::pair<uint32_t, uint32_t>{2, 0x13}, {1, 0x11}, {0xa, 0x12}, {0xb, 0x1d}})
-        {
-            r[3].ud[0] = flag;
-            if (r[2].ud[0] == r[3].ud[0])
+            int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(w.menuMode);
+            if (nowGetGameFlagForBtlMenu == 2)
+                n = 19;
+            else if (nowGetGameFlagForBtlMenu == 1)
+                n = 17;
+            else if (nowGetGameFlagForBtlMenu == 10)
+                n = 18;
+            else if (nowGetGameFlagForBtlMenu == 11)
+                n = 29;
+            else if (!nowGetGameFlagForBtlMenu)
             {
-                r[17].ud[0] = mes;
-                goto mes;
+                int n2 = frame + 0x58;
+                int n3 = *Pointer<int16_t>(0x2a202c);
+                *Pointer<uint32_t>(n2) = *Pointer<uint32_t>(0x2a2028);
+                *Pointer<uint16_t>(n2 + 4) = n3;
+                int n4 = (GetEscapeDngFlag() << 1) + (frame + 0);
+                n = *Pointer<int16_t>(n4 + 88);
             }
         }
-        if (r[2].ud[0] != 0)
-            goto mes;
-        r[3].ud[0] = sx(call.sp() + 0x58);
-        f[0] = gpWord(call, -0x77c8);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, call.gpRelative(-0x77c4)}));
-        word(call, r[3].uw[0]) = f[0];
-        *Ptr<uint16_t>{call.ram, r[3].uw[0] + 4} = static_cast<uint16_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x1f3fb0, 0x1f4690))
-            return;
-    first:
-        r[2].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x58}));
-    mes:
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(commonMenuMes2(call.ram).mesId);
-        if (r[2].ud[0] != r[17].ud[0])
+        if (commonMenuMes2().mesId != n)
+            ClsMes_MakeMesWin(0x1da2350, n);
+        if (!w.menuMode)
         {
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(0x1da2350);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x150550, 0x1f46f0)) // ClsMes::MakeMesWin
-                return;
-        }
-    made:
-        r[2].ud[0] = sx(world().menuMode);
-        if (r[2].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x1f44f0, 0x1f4704)) // GetLimmitMsg
-                return;
-        limit:
-            r[17] = r[2];
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes1(call.ram).mesId);
-            if (r[2].ud[0] != r[17].ud[0])
+            int limmitMsg = GetLimmitMsg();
+            if (commonMenuMes1().mesId != limmitMsg)
+                ClsMes_MakeMesWin(0x1da0b90, limmitMsg);
+            if (limmitMsg >= 0)
             {
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(0x1da0b90);
-                r[5] = r[17];
-                if (call.callGuest(8, 0x150550, 0x1f472c))
-                    return;
-            }
-        limitMade:
-            if (sd(r[17].ud[0]) >= 0)
-            {
-                r[1].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(commonMenuMes1(call.ram).fontTexture);
-                if (call.callGuest(8, 0x22d0e0, 0x1f4744))
-                    return;
-            reloaded:
-                r[2].ud[0] = sx(world().menuLanguage);
-                r[1].ud[0] = 0x1da0000;
-                if (sd(r[2].ud[0]) > 0)
+                MenuTextureReload(commonMenuMes1().fontTexture);
+                if (w.menuLanguage > 0)
                 {
-                    commonMenuMes1(call.ram).x = 0x44;
-                    r[2].ud[0] = 0x156;
-                    commonMenuMes1(call.ram).y = 0x156;
+                    commonMenuMes1().x = 68;
+                    commonMenuMes1().y = 342;
                 }
                 else
                 {
-                    commonMenuMes1(call.ram).x = 0x50;
-                    r[2].ud[0] = 0x14a;
-                    commonMenuMes1(call.ram).y = 0x14a;
+                    commonMenuMes1().x = 80;
+                    commonMenuMes1().y = 330;
                 }
-                r[2].ud[0] = 1;
-                commonMenuMes1(call.ram).fitToText = 1;
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(0x1da0b90);
-                if (call.callGuest(8, 0x14dd90, 0x1f47a4)) // ClsMes::Step
-                    return;
-            stepped:
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(0x1da0b90);
-                if (call.callGuest(8, 0x153310, 0x1f47b4)) // DrawMesWin
-                    return;
+                commonMenuMes1().fitToText = 1;
+                ClsMes_Step(0x1da0b90);
+                ClsMes_DrawMesWin(0x1da0b90);
             }
         }
-    waku:
-        r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, iconWidth, call.ram, r[16].uw[0]) + 0x4a);
-        r[3].ud[0] = sx(w.battleMenuCursor << 3);
-        r[2].ud[0] = 0x41000000;
-        f[0] = 0x41000000; // 8.0f
-        f[13] = bozo::fsub(call.ctx, word(call, 0x1d90424 + r[3].uw[0]), f[0]);
-        f[1] = word(call, 0x1d90420 + r[3].uw[0]);
-        r[2].ud[0] = 0x41900000;
-        f[0] = 0x41900000; // 18.0f
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[5].ud[0] = 0x22;
-        r[6] = {};
-        r[7].ud[0] = sx(world().stayTexture);
-        r[8].ud[0] = 0x80;
-        if (call.callGuest(8, 0x217b00, 0x1f481c)) // DrawMenuWaku
-            return;
-    drawn:
-        r[1].ud[0] = 0x1d90000;
-        f[12] = world().sysCur.x;
-        if (call.callGuest(8, 0x1110b0, 0x1f482c)) // fptosi
-            return;
-    cursorX:
-        r[16] = r[2];
-        r[1].ud[0] = 0x1d90000;
-        f[12] = world().sysCur.y;
-        if (call.callGuest(8, 0x1110b0, 0x1f4840))
-            return;
-    cursorY:
-        r[4] = r[16];
-        r[5] = r[2];
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x216f40, 0x1f4858)) // DrawMenuObjectVibe
-            return;
-    out:
-        call.close(0x60, saves);
+        int n5 = w.battleMenuCursor << 3;
+        DrawMenuWaku(asFloat(*Pointer<uint32_t>(n5 + 0x1d90420)) - 18.0f, asFloat(*Pointer<uint32_t>(n5 + 0x1d90424)) - 8.0f, menuIconInfo->iconWidth + 74, 34, 0, w.stayTexture, 128);
+        int fptosi2 = fptosi(asFloat(w.sysCur.x));
+        DrawMenuObjectVibe(fptosi2, fptosi(asFloat(w.sysCur.y)), 1, 64);
     }
-    DC_RESUMES(0x1f4560, 0x1f4580, 0x1f45e8, 0x1f45f8, 0x1f4610, 0x1f4634, 0x1f4690, 0x1f46f0, 0x1f4704, 0x1f472c,
-               0x1f4744, 0x1f47a4, 0x1f47b4, 0x1f481c, 0x1f482c, 0x1f4840, 0x1f4858);
 
     // int ToFromSelect(int way): the icon bar going out to a screen (0) or back (1): each icon a quarter of the
     // way to its place (going out: off the left edge (-224, or -258 by the language) below the others, the chosen
@@ -1134,7 +1007,7 @@ namespace dc::game
                                                 goto L1;
                                             loopTurned();
                                             // The slot on top (place 0): its character joins unless past the party, dead or marked.
-                                            n2 = ((i << 1) + i) << 2;
+                                            n2 = i * 12;
                                             if (!Member(SysCharaSlot, slot, uint32_t(n2 + 0x292b51)))
                                             {
                                                 chara3 = int8_t(Pointer<SysCharaSlot>(n2 + 0x292b50)->chara);
@@ -1289,7 +1162,7 @@ namespace dc::game
                             if (i5 >= count)
                                 break;
                             loopTurned();
-                            n5 = (((i5 << 1) + i5) << 2) + 0x292b51;
+                            n5 = i5 * 12 + 0x292b51;
                             Member(SysCharaSlot, slot, uint32_t(n5))--;
                             if (int8_t(Member(SysCharaSlot, slot, uint32_t(n5))) == -1)
                                 Member(SysCharaSlot, slot, uint32_t(n5)) = count - 1;
@@ -1306,7 +1179,7 @@ namespace dc::game
                             if (i6 >= count2)
                                 break;
                             loopTurned();
-                            n6 = (((i6 << 1) + i6) << 2) + 0x292b51;
+                            n6 = i6 * 12 + 0x292b51;
                             Member(SysCharaSlot, slot, uint32_t(n6))++;
                             if (count2 == int8_t(Member(SysCharaSlot, slot, uint32_t(n6))))
                                 Member(SysCharaSlot, slot, uint32_t(n6)) = 0;
@@ -1316,7 +1189,7 @@ namespace dc::game
                     // The slot on top (place 0)'s help message: 30 + its character, 39 past the party.
                     for (i7 = 0; turn(i7 < 6); i7++)
                     {
-                        n7 = ((i7 << 1) + i7) << 2;
+                        n7 = i7 * 12;
                         if (!Member(SysCharaSlot, slot, uint32_t(n7 + 0x292b51)))
                         {
                             chara5 = int8_t(Pointer<SysCharaSlot>(n7 + 0x292b50)->chara);
@@ -1408,7 +1281,7 @@ namespace dc::game
         // The equipped weapon: the status + 0x450C + chara x 0xAA8 + its slot (+ 0x4340) x 248.
         int menuUserStatus = w.menuUserStatus;
         int weaponSlots = int8_t(Pointer<CDngStatusData>(a2 + menuUserStatus)->weaponSlots[0]);
-        Pointer<WeaponHave> weaponHave(menuUserStatus + a2 * 2728 + 17676 + (((weaponSlots << 5) - weaponSlots) << 3));
+        Pointer<WeaponHave> weaponHave(menuUserStatus + a2 * 2728 + 17676 + weaponSlots * 248);
         if (weaponHave)
         {
             int retCTex = RetCTex(int16_t(weaponHave->weaponId), frame + 0x1f8, frame + 0x1fc);
@@ -1459,7 +1332,7 @@ namespace dc::game
             if (i >= count)
                 break;
             loopTurned();
-            int n = ((i << 1) + i) << 2;
+            int n = i * 12;
             int n2 = n + 0x292b51;
             Member(SysCharaSlot, slot, uint32_t(n2)) = i - chara;
             Pointer<SysCharaSlot>(n + 0x292b50)->chara = i;
@@ -1516,8 +1389,8 @@ namespace dc::game
             else
             {
                 wait = w.menuCharaRing.wait;
-                fptosi2 = 128 - ((wait << 1) + wait);
-                n = 128 - (((wait << 2) + wait) << 1);
+                fptosi2 = 128 - wait * 3;
+                n = 128 - wait * 10;
             }
             if (n >= 129)
                 n = 128;
@@ -1535,15 +1408,15 @@ namespace dc::game
             MGSetGsALPHA(gsAlphaReg);
             Pointer<IntRect>(frame + 0xd0)->x = 0;
             Member(IntRect, y, frame + 0xd4) = 0;
-            Member(IntRect, w, frame + 0xd8) = 128;
-            Member(IntRect, h, frame + 0xdc) = 128;
-            Pointer<IntRect>(frame + 0xc0)->x = 298;
-            Member(IntRect, y, frame + 0xc4) = 50;
-            Member(IntRect, w, frame + 0xc8) = 280;
-            Member(IntRect, h, frame + 0xcc) = 280;
+            Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x80)).bits;
+            Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x80)).bits;
+            Pointer<IntRect>(frame + 0xc0)->x = Float(Float::raw(0x12a)).bits;
+            Member(IntRect, y, frame + 0xc4) = Float(Float::raw(0x32)).bits;
+            Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x118)).bits;
+            Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x118)).bits;
             texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29d7e0, -1);
-            n2 = (n << 3) - n;
-            DrawMenu2DSprite(texture2, frame + 0xc0, frame + 0xd0, ((n2 + (n2 << 2)) << 2) >> 7);
+            n2 = n * 7;
+            DrawMenu2DSprite(texture2, frame + 0xc0, frame + 0xd0, (n2 * 20) >> 7);
             MGSetGsALPHA(0);
             state2 = w.menuCharaRing.state;
             if (state2 != 4 && state2 != 5)
@@ -1557,7 +1430,7 @@ namespace dc::game
                             frame2 = asFloat(w.menuCharaRing.frame);
                             f = asFloat(w.menuCharaSelectX) / 20.0f * frame2;
                             menuSixthTurn = asFloat(w.menuSixthTurn);
-                            n3 = ((i << 1) + i) << 2;
+                            n3 = i * 12;
                             f2 = asFloat(*Pointer<uint32_t>(0x2a18a0)) + (menuSixthTurn * (Float(int8_t(Member(SysCharaSlot, slot, uint32_t(n3 + 0x292b51)))) - 1.0f) + menuSixthTurn / 20.0f * frame2);
                             Member(SysCharaSlot, x, uint32_t(n3 + 0x292b54)) = (f * cosf(f2)).bits;
                             Member(SysCharaSlot, y, uint32_t(n3 + 0x292b58)) = (f * sinf(f2)).bits;
@@ -1569,7 +1442,7 @@ namespace dc::game
                     for (i2 = 0; turn(i2 < w.menuCharaRing.count); i2++)
                     {
                         menuCharaSelectX = asFloat(w.menuCharaSelectX);
-                        n4 = ((i2 << 1) + i2) << 2;
+                        n4 = i2 * 12;
                         f3 = asFloat(*Pointer<uint32_t>(0x2a18a0)) + (asFloat(w.menuSixthTurn) * Float(int8_t(Member(SysCharaSlot, slot, uint32_t(n4 + 0x292b51)))) + asFloat(w.menuTurnStep) * asFloat(w.menuCharaRing.frame));
                         cos2 = cos(fptodp(f3));
                         Member(SysCharaSlot, x, uint32_t(n4 + 0x292b54)) = dptofp(dpmul(fptodp(menuCharaSelectX), cos2)).bits;
@@ -1584,7 +1457,7 @@ namespace dc::game
                 for (i3 = 0; turn(i3 < w.menuCharaRing.count); i3++)
                 {
                     menuCharaSelectX2 = asFloat(w.menuCharaSelectX);
-                    n5 = ((i3 << 1) + i3) << 2;
+                    n5 = i3 * 12;
                     f4 = asFloat(*Pointer<uint32_t>(0x2a18a0)) + (asFloat(w.menuSixthTurn) * Float(int8_t(Member(SysCharaSlot, slot, uint32_t(n5 + 0x292b51)))) + asFloat(w.menuTurnStep) * Float(w.menuCharaRing.wait));
                     cos3 = cos(fptodp(f4));
                     Member(SysCharaSlot, x, uint32_t(n5 + 0x292b54)) = dptofp(dpmul(fptodp(menuCharaSelectX2), cos3)).bits;
@@ -1599,7 +1472,7 @@ namespace dc::game
                 if (i4 >= count)
                     break;
                 loopTurned();
-                n6 = ((i4 << 1) + i4) << 2;
+                n6 = i4 * 12;
                 n7 = n6 + 0x292b54;
                 f5 = 394.0f + asFloat(Member(SysCharaSlot, x, uint32_t(n7)));
                 f6 = f5;
@@ -1743,10 +1616,10 @@ namespace dc::game
                     n17 = 60;
                     for (i5 = 0; turn(i5 < 6); i5++)
                     {
-                        if (!Member(SysCharaSlot, slot, uint32_t((((i5 << 1) + i5) << 2) + 0x292b51)))
+                        if (!Member(SysCharaSlot, slot, uint32_t(i5 * 12 + 0x292b51)))
                             break;
                     }
-                    if (int8_t(Pointer<SysCharaSlot>((((i5 << 1) + i5) << 2) + 0x292b50)->chara) >= int8_t(Pointer<CDngStatusData>(w.menuUserStatus)->partySize))
+                    if (int8_t(Pointer<SysCharaSlot>(i5 * 12 + 0x292b50)->chara) >= int8_t(Pointer<CDngStatusData>(w.menuUserStatus)->partySize))
                     {
                         n17 = 160;
                         cos4 = cos(fptodp(asFloat(*Pointer<uint32_t>(0x2a18a0))));
@@ -2006,758 +1879,292 @@ namespace dc::game
     }
 
     // int GetLimmitMsg(): the limit's message number.
-    DC_FUNCTION(0x1f44f0, "GetLimmitMsg__Fv", void, GetLimmitMsg, ())
+    DC_FUNCTION(0x1f44f0, "GetLimmitMsg__Fv", int, GetLimmitMsg, ())
     {
         int n = Pointer<CDngStatusData>(world().menuUserStatus)->limitZone + 1;
         if (uint32_t(n) >= 13)
-            return;
+            return 0;
         jumpTable();
         switch (n)
         {
         case 0:
-            return;
+            return -1;
         case 1:
         case 2:
         case 3:
         case 4:
         case 5:
         case 6:
-            return;
+            return 416;
         case 7:
         case 8:
         case 9:
         case 10:
-            return;
+            return 0;
         case 11:
-            return;
+            return 414;
         default:
-            return;
+            return 415;
         }
     }
 
     // void DrawOtherCharaStatus(int, int, int, int): the other characters' status drawn.
-    DC_ROUTINE(0x1f4870, "DrawOtherCharaStatus__Fiiii", calls, none)
+    DC_FUNCTION(0x1f4870, "DrawOtherCharaStatus__Fiiii", void, DrawOtherCharaStatus, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
-                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x140> frame;
+        int n = a0 - 5;
+        int i = a1 + 3;
+        if (i >= 221)
+            i--;
+        int menuUserStatus = world().menuUserStatus;
+        Pointer<CDngStatusData> dngStatusData((a2 << 1) + menuUserStatus);
+        Float f = Float(int16_t(dngStatusData->hp[0]));
+        Float f2 = Float(int16_t(dngStatusData->hpMax[0]));
+        if (f2 < 1.0f)
+            f2 = 1.0f;
+        int weaponSlots = int8_t(Pointer<CDngStatusData>(a2 + menuUserStatus)->weaponSlots[0]);
+        Pointer<WeaponHave> weaponHave(menuUserStatus + a2 * 2728 + 17676 + weaponSlots * 248);
+        if (weaponHave)
         {
-        case 0x1f4988: goto L1f4988;
-        case 0x1f499c: goto L1f499c;
-        case 0x1f4a0c: goto L1f4a0c;
-        case 0x1f4a28: goto L1f4a28;
-        case 0x1f4a6c: goto L1f4a6c;
-        case 0x1f4ad8: goto L1f4ad8;
-        case 0x1f4b20: goto L1f4b20;
-        case 0x1f4b40: goto L1f4b40;
-        case 0x1f4b88: goto L1f4b88;
-        case 0x1f4b9c: goto L1f4b9c;
-        case 0x1f4bc8: goto L1f4bc8;
-        case 0x1f4c10: goto L1f4c10;
-        case 0x1f4c80: goto L1f4c80;
-        case 0x1f4cb4: goto L1f4cb4;
-        default: break;
-        }
-        call.open(0x140, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[7];
-        r[16].ud[0] = sx(r[4].uw[0] - 0x5);
-        r[17].ud[0] = sx(r[5].uw[0] + 0x3);
-        r[1].ud[0] = sd(r[17].ud[0]) < 221 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(r[17].uw[0] - 0x1);
-        }
-        r[19].ud[0] = sx(w.menuUserStatus);
-        r[7].ud[0] = sx((r[6].uw[0] << 1) + r[19].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[7].uw[0] + 0x12)));
-        f[20] = bozo::ps2f::fromInt(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[7].uw[0] + 0x6)));
-        f[21] = bozo::ps2f::fromInt(r[3].uw[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1f4910;
-        }
-        f[21] = f[0];
-    L1f4910:
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[6].uw[0] + r[19].uw[0]) + 0x4340)));
-        r[3].ud[0] = 0xaa8;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[3].uw[0]);
-        r[8].ud[0] = sx((r[19].uw[0] + r[3].uw[0]) + 0x450c);
-        r[3].ud[0] = sx(r[8].uw[0] + (((r[7].uw[0] << 5) - r[7].uw[0]) << 3));
-        if (r[3].ud[0] != 0)
-        {
-            f[22] = DC_MEMBER(WeaponHave, whp, call.ram, r[3].uw[0] + 0x10);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[3].uw[0] + 0xc)));
-            f[23] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = 0x3f800000;
-            f[0] = r[2].uw[0];
+            Float whp = asFloat(weaponHave->whp);
+            Float f3 = Float(int16_t(weaponHave->maxWhp));
+            if (f3 < 1.0f)
+                f3 = 1.0f;
+            int n2 = a2 << 2;
+            int fptosi2 = fptosi(asFloat(Pointer<CDngStatusData>(n2 + menuUserStatus)->water[0]));
+            int fptosi3 = fptosi(asFloat(Pointer<CDngStatusData>(n2 + menuUserStatus)->waterMax[0]));
+            *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x292e50);
+            *Pointer<uint32_t>(frame + 0xa0) = f.bits;
+            *Pointer<uint32_t>(frame + 0xa4) = f2.bits;
+            *Pointer<uint32_t>(frame + 0xa8) = whp.bits;
+            *Pointer<uint32_t>(frame + 0xac) = f3.bits;
+            Pointer<IntRect>(frame + 0xc0)->x = (n - 3) << 4;
+            Member(IntRect, y, frame + 0xc4) = ((i - 2) >> 1) << 4;
+            Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x3a0)).bits;
+            Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x30)).bits;
+            MGFillBox(frame + 0xc0, 20, 20, 20, a3 & 255);
+            int fptosi4 = fptosi(52.0f * f / f2);
+            int n3 = n << 4;
+            Pointer<IntRect>(frame + 0xd0)->x = n3;
+            int n4 = (i >> 1) << 4;
+            Member(IntRect, y, frame + 0xd4) = n4;
+            Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x340)).bits;
+            Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x20)).bits;
+            MGFillBox(frame + 0xd0, 79, 79, 79, a3 & 255);
+            Pointer<IntRect>(frame + 0xb0)->x = n3;
+            Member(IntRect, y, frame + 0xb4) = n4;
+            Member(IntRect, w, frame + 0xb8) = fptosi4 << 4;
+            Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x20)).bits;
+            int n5 = 77;
+            int n6 = 231;
+            int n7 = 165;
+            if (asFloat(*Pointer<uint32_t>(0x2a1ad8)) >= Float(fptosi4))
             {
-                const bool c = bozo::ps2f::lt(f[23], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1f4974;
+                n5 = 214;
+                n6 = 118;
+                n7 = 234;
             }
-            f[23] = f[0];
-        L1f4974:
-            r[20].ud[0] = sx(r[6].uw[0] << 2);
-            r[2].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
-            f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
-            if (call.callGuest(8, 0x1110b0, 0x1f4988)) // fptosi
-                return;
-        L1f4988:
-            r[18] = r[2];
-            r[2].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
-            f[12] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0] + 0x42ec);
-            if (call.callGuest(8, 0x1110b0, 0x1f499c)) // fptosi
-                return;
-        L1f499c:
-            r[23] = r[2];
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x292e50;
-            r[3].ud[0] = sx(call.sp() + 0xa0);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, call.sp() + 0xa0) = f[20];
-            word(call, call.sp() + 0xa4) = f[21];
-            word(call, call.sp() + 0xa8) = f[22];
-            word(call, call.sp() + 0xac) = f[23];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = (r[16].uw[0] - 0x3) << 4;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] - 0x2) >> 1) << 4;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = 0x3a0;
-            r[2].ud[0] = 0x30;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0xc0);
-            r[5].ud[0] = 0x14;
-            r[6] = r[5];
-            r[7] = r[5];
-            if (call.callGuest(8, 0x12fa70, 0x1f4a0c)) // MGFillBox
-                return;
-        L1f4a0c:
-            r[2].ud[0] = 0x42500000;
-            f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[20]);
-            f[12] = bozo::fdiv(call.ctx, f[0], f[21]);
-            if (call.callGuest(8, 0x1110b0, 0x1f4a28)) // fptosi
-                return;
-        L1f4a28:
-            r[22] = r[2];
-            r[19].ud[0] = sx(r[16].uw[0] << 4);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[19].uw[0];
-            r[20].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 1) << 4);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[20].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = 0x340;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5].ud[0] = 0x4f;
-            r[6] = r[5];
-            r[7] = r[5];
-            if (call.callGuest(8, 0x12fa70, 0x1f4a6c)) // MGFillBox
-                return;
-        L1f4a6c:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[19].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[20].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[22].uw[0] << 4;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = 0x20;
-            r[2].ud[0] = 0x4d;
-            r[3].ud[0] = 0xe7;
-            r[4].ud[0] = 0xa5;
-            f[1] = gpWord(call, -0x7d18);
-            f[0] = bozo::ps2f::fromInt(r[22].uw[0]);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1f4abc;
-            }
-            r[2].ud[0] = 0xd6;
-            r[3].ud[0] = 0x76;
-            r[4].ud[0] = 0xea;
-        L1f4abc:
-            r[5].ud[0] = r[2].ud[0] & 0xff;
-            r[6].ud[0] = r[3].ud[0] & 0xff;
-            r[7].ud[0] = r[4].ud[0] & 0xff;
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0xb0);
-            if (call.callGuest(8, 0x12fa70, 0x1f4ad8)) // MGFillBox
-                return;
-        L1f4ad8:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = (r[16].uw[0] + 0x1) << 4;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] + 0x4) >> 1) << 4;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = 0x3a0;
-            r[2].ud[0] = 0x30;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            r[5].ud[0] = 0x14;
-            r[6] = r[5];
-            r[7] = r[5];
-            if (call.callGuest(8, 0x12fa70, 0x1f4b20)) // MGFillBox
-                return;
-        L1f4b20:
-            r[2].ud[0] = 0x42500000;
-            f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[22]);
-            f[20] = bozo::fdiv(call.ctx, f[0], f[23]);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x1f4b40)) // fptosi
-                return;
-        L1f4b40:
-            r[19].ud[0] = sx((r[16].uw[0] + 0x4) << 4);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = r[19].uw[0];
-            r[20].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] + 0x6) >> 1) << 4);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = r[20].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = 0x340;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = 0x4f;
-            r[6] = r[5];
-            r[7] = r[5];
-            if (call.callGuest(8, 0x12fa70, 0x1f4b88)) // MGFillBox
-                return;
-        L1f4b88:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = r[19].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = r[20].uw[0];
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x1f4b9c)) // fptosi
-                return;
-        L1f4b9c:
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[2].uw[0] << 4;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0x100);
-            r[5].ud[0] = 0xff;
-            r[6].ud[0] = 0xb1;
-            r[7].ud[0] = 0x49;
-            if (call.callGuest(8, 0x12fa70, 0x1f4bc8)) // MGFillBox
-                return;
-        L1f4bc8:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = (r[16].uw[0] + 0x5) << 4;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] + 0xa) >> 1) << 4;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = 0x3a0;
-            r[2].ud[0] = 0x40;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0x110);
-            r[5].ud[0] = 0x14;
-            r[6] = r[5];
-            r[7] = r[5];
-            if (call.callGuest(8, 0x12fa70, 0x1f4c10)) // MGFillBox
-                return;
-        L1f4c10:
-            r[2].ud[0] = sx(((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + r[18].uw[0]) << 2);
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[23].uw[0]);
-            if (r[23].ud[0] == 0)
-            {
-                call.ctx->pc = 0x1f4c30; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[18].ud[0] = call.ctx->lo;
-            r[16].ud[0] = sx((r[16].uw[0] + 0x8) << 4);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[16].uw[0];
-            r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] + 0xc) >> 1) << 4);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = 0x340;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0x120);
-            r[5].ud[0] = 0x4f;
-            r[6] = r[5];
-            r[7] = r[5];
-            if (call.callGuest(8, 0x12fa70, 0x1f4c80)) // MGFillBox
-                return;
-        L1f4c80:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[18].uw[0] << 4;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
-            r[8].ud[0] = r[21].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            r[5].ud[0] = 0xc8;
-            r[6].ud[0] = 0xef;
-            r[7].ud[0] = 0xf2;
-            if (call.callGuest(8, 0x12fa70, 0x1f4cb4)) // MGFillBox
-                return;
+            MGFillBox(frame + 0xb0, n5 & 255, n6 & 255, n7 & 255, a3 & 255);
+            Pointer<IntRect>(frame + 0xe0)->x = (n + 1) << 4;
+            Member(IntRect, y, frame + 0xe4) = ((i + 4) >> 1) << 4;
+            Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x3a0)).bits;
+            Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x30)).bits;
+            MGFillBox(frame + 0xe0, 20, 20, 20, a3 & 255);
+            Float f4 = 52.0f * whp / f3;
+            fptosi(f4);
+            int n8 = (n + 4) << 4;
+            Pointer<IntRect>(frame + 0xf0)->x = n8;
+            int n9 = ((i + 6) >> 1) << 4;
+            Member(IntRect, y, frame + 0xf4) = n9;
+            Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x340)).bits;
+            Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x20)).bits;
+            MGFillBox(frame + 0xf0, 79, 79, 79, a3 & 255);
+            Pointer<IntRect>(frame + 0x100)->x = n8;
+            Member(IntRect, y, frame + 0x104) = n9;
+            Member(IntRect, w, frame + 0x108) = fptosi(f4) << 4;
+            Member(IntRect, h, frame + 0x10c) = Float(Float::raw(0x20)).bits;
+            MGFillBox(frame + 0x100, 255, 177, 73, a3 & 255);
+            Pointer<IntRect>(frame + 0x110)->x = (n + 5) << 4;
+            Member(IntRect, y, frame + 0x114) = ((i + 10) >> 1) << 4;
+            Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x3a0)).bits;
+            Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x40)).bits;
+            MGFillBox(frame + 0x110, 20, 20, 20, a3 & 255);
+            int n10 = (n + 8) << 4;
+            Pointer<IntRect>(frame + 0x120)->x = n10;
+            int n11 = ((i + 12) >> 1) << 4;
+            Member(IntRect, y, frame + 0x124) = n11;
+            Member(IntRect, w, frame + 0x128) = Float(Float::raw(0x340)).bits;
+            Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x20)).bits;
+            MGFillBox(frame + 0x120, 79, 79, 79, a3 & 255);
+            Pointer<IntRect>(frame + 0x130)->x = n10;
+            Member(IntRect, y, frame + 0x134) = n11;
+            Member(IntRect, w, frame + 0x138) = (fptosi2 * 52 / fptosi3) << 4;
+            Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x20)).bits;
+            MGFillBox(frame + 0x130, 200, 239, 242, a3 & 255);
         }
-    L1f4cb4:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x140, saves);
     }
-    DC_RESUMES(0x1f4870, 0x1f4988, 0x1f499c, 0x1f4a0c, 0x1f4a28, 0x1f4a6c, 0x1f4ad8, 0x1f4b20, 0x1f4b40, 0x1f4b88,
-               0x1f4b9c, 0x1f4bc8, 0x1f4c10, 0x1f4c80, 0x1f4cb4);
 
     // void DngComStatus(int, int, int, int): the character's status drawn in the main menu.
-    DC_ROUTINE(0x1f4d00, "DngComStatus__Fiiii", calls, none)
+    DC_FUNCTION(0x1f4d00, "DngComStatus__Fiiii", void, DngComStatus, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x250> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1f4d60: goto L1f4d60;
-        case 0x1f4efc: goto L1f4efc;
-        case 0x1f4f50: goto L1f4f50;
-        case 0x1f4fa4: goto L1f4fa4;
-        case 0x1f4ffc: goto L1f4ffc;
-        case 0x1f5034: goto L1f5034;
-        case 0x1f50a0: goto L1f50a0;
-        case 0x1f50b4: goto L1f50b4;
-        case 0x1f5100: goto L1f5100;
-        case 0x1f5110: goto L1f5110;
-        case 0x1f5138: goto L1f5138;
-        case 0x1f5148: goto L1f5148;
-        case 0x1f5168: goto L1f5168;
-        case 0x1f4ec0: goto L1f4ec0;
-        case 0x1f51a0: goto L1f51a0;
-        case 0x1f5218: goto L1f5218;
-        case 0x1f51c8: goto L1f51c8;
-        case 0x1f527c: goto L1f527c;
-        case 0x1f52a0: goto L1f52a0;
-        case 0x1f531c: goto L1f531c;
-        case 0x1f52c4: goto L1f52c4;
-        case 0x1f5340: goto L1f5340;
-        case 0x1f5380: goto L1f5380;
-        case 0x1f53e4: goto L1f53e4;
-        default: break;
-        }
-        call.open(0x250, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0xfc) = r[4].uw[0];
-        r[21] = r[5];
-        r[23] = r[6];
-        r[20] = r[7];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29d4d8;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1f4d60)) // CTextureManager::GetTexture
+        Pointer<ArgSpills>(frame + 0xfc)->r4 = a0;
+        int i = a1;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29d4d8 /* "charastb" */, -1);
+        int n = Pointer<ArgSpills>(frame + 0xfc)->r4 - 6;
+        *Pointer<uint64_t>(frame + 0x230) = *Pointer<uint64_t>(0x2a2030);
+        int menuUserStatus = w.menuUserStatus;
+        Pointer<CDngStatusData> dngStatusData((a2 << 1) + menuUserStatus);
+        Float f = Float(int16_t(dngStatusData->hp[0]));
+        Float f2 = Float(int16_t(dngStatusData->hpMax[0]));
+        if (f2 < 1.0f)
+            f2 = 32.0f;
+        int weaponSlots = int8_t(Pointer<CDngStatusData>(a2 + menuUserStatus)->weaponSlots[0]);
+        Pointer<WeaponHave> weaponHave(menuUserStatus + a2 * 2728 + 17676 + weaponSlots * 248);
+        if (!weaponHave)
             return;
-    L1f4d60:
-        r[16] = r[2];
-        r[17].ud[0] = sx(DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0xfc) - 0x6);
-        dword(call, call.sp() + 0x230) = dword(call, call.gpRelative(-0x77c0));
-        r[7].ud[0] = sx(w.menuUserStatus);
-        r[6].ud[0] = sx((r[23].uw[0] << 1) + r[7].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[6].uw[0] + 0x12)));
-        f[20] = bozo::ps2f::fromInt(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[6].uw[0] + 0x6)));
-        f[21] = bozo::ps2f::fromInt(r[3].uw[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
+        Float whp = asFloat(weaponHave->whp);
+        Float f3 = Float(int16_t(weaponHave->maxWhp));
+        if (f3 < 1.0f)
+            f3 = 32.0f;
+        *Pointer<Quad>(frame + 0x100) = *Pointer<Quad>(0x292e60);
+        Member(DngComStatusFrame, gauges[0], frame + 0x100) = f.bits;
+        Member(DngComStatusFrame, gauges[1], frame + 0x104) = f2.bits;
+        Member(DngComStatusFrame, gauges[2], frame + 0x108) = whp.bits;
+        Member(DngComStatusFrame, gauges[3], frame + 0x10c) = f3.bits;
+        *Pointer<uint64_t>(frame + 0x238) = *Pointer<uint64_t>(0x2a2038);
+        int n2 = frame + 0x110;
+        uint64_t dword10 = dngComStatusInit().dword10;
+        *Pointer<Quad>(n2) = *Pointer<Quad>(0x292e70);
+        *Pointer<uint64_t>(n2 + 16) = dword10;
+        *Pointer<uint64_t>(frame + 0x240) = *Pointer<uint64_t>(0x2a2040);
+        Member(DngComStatusFrame, gaugeY, frame + 0xc0) = 80;
+        int i2 = i & 1;
+        if (i < 0 && i2)
+            i2 -= 2;
+        if (!i2)
+            i--;
+        for (int i3 = 0; turn(i3 < 2); i3++)
         {
-            const bool c = bozo::ps2f::lt(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1f4dc8;
+            Member(DngComStatusFrame, pairOffset, frame + 0xd0) = i3 << 3;
+            int n3 = Member(DngComStatusFrame, pairOffset, frame + 0xd0) + (frame + 0) + 260;
+            int n4 = i3 << 2;
+            int fptosi2 = fptosi(148.0f * asFloat(*Pointer<uint32_t>(n3)) / asFloat(Pointer<DngComStatusFrame>(n4 + (frame + 0))->gaugeScales[0]));
+            Pointer<IntRect>(frame + 0x150)->x = Float(Float::raw(0x10)).bits;
+            Member(IntRect, y, frame + 0x154) = Float(Float::raw(0xb0)).bits;
+            Member(IntRect, w, frame + 0x158) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x15c) = Float(Float::raw(0x10)).bits;
+            Pointer<IntRect>(frame + 0x140)->x = n + 16;
+            Member(IntRect, y, frame + 0x144) = i + 5;
+            Member(IntRect, w, frame + 0x148) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0xf)).bits;
+            DrawMenu2DSprite(texture2, frame + 0x140, frame + 0x150, a3);
+            Pointer<IntRect>(frame + 0x170)->x = Float(Float::raw(0x14)).bits;
+            Member(IntRect, y, frame + 0x174) = Float(Float::raw(0xb0)).bits;
+            Member(IntRect, w, frame + 0x178) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x17c) = Float(Float::raw(0x10)).bits;
+            Pointer<IntRect>(frame + 0x160)->x = n + 20;
+            Member(IntRect, y, frame + 0x164) = i + 5;
+            Member(IntRect, w, frame + 0x168) = fptosi2;
+            Member(IntRect, h, frame + 0x16c) = Float(Float::raw(0xf)).bits;
+            DrawMenu2DSprite(texture2, frame + 0x160, frame + 0x170, a3);
+            Pointer<IntRect>(frame + 0x190)->x = Float(Float::raw(0x18)).bits;
+            Member(IntRect, y, frame + 0x194) = Float(Float::raw(0xb0)).bits;
+            Member(IntRect, w, frame + 0x198) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x19c) = Float(Float::raw(0x10)).bits;
+            Pointer<IntRect>(frame + 0x180)->x = n + 19 + fptosi2;
+            Member(IntRect, y, frame + 0x184) = i + 5;
+            Member(IntRect, w, frame + 0x188) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x18c) = Float(Float::raw(0xf)).bits;
+            DrawMenu2DSprite(texture2, frame + 0x180, frame + 0x190, a3);
+            Member(DngComStatusFrame, gauge, frame + 0xe0) = Member(DngComStatusFrame, pairOffset, frame + 0xd0) + (frame + 0) + 256;
+            Member(DngComStatusFrame, barWidth, frame + 0xbc) = fptosi(Float(fptosi2) * asFloat(Element(DngComStatusFrame, gauges, Member(DngComStatusFrame, gauge, frame + 0xe0))) / asFloat(*Pointer<uint32_t>(n3)));
+            if (!i3)
+            {
+                if (f < asFloat(*Pointer<uint32_t>(0x2a1a80)) * f2)
+                {
+                    Pointer<DngComStatusFrame> dngComStatusFrame(n4 + (frame + 0));
+                    dngComStatusFrame->colourSteps[0]++;
+                }
+                if (f < asFloat(*Pointer<uint32_t>(0x2a1a38)) * f2)
+                {
+                    Pointer<DngComStatusFrame> dngComStatusFrame2(n4 + (frame + 0));
+                    dngComStatusFrame2->colourSteps[0]++;
+                }
+            }
+            memcpy(frame + 0x130, GetGradationColorInfo2(Pointer<DngComStatusFrame>(n4 + (frame + 0))->colourSteps[0]), 16);
+            Member(SpriteRgba, alpha, frame + 0x13f) = a3;
+            Member(SpriteRgba, alpha, frame + 0x13b) = a3;
+            Member(SpriteRgba, alpha, frame + 0x137) = a3;
+            Member(SpriteRgba, alpha, frame + 0x133) = a3;
+            Pointer<IntRect>(frame + 0x1a0)->x = n + 20;
+            Member(IntRect, y, frame + 0x1a4) = i + 6;
+            Member(IntRect, w, frame + 0x1a8) = Member(DngComStatusFrame, barWidth, frame + 0xbc);
+            Member(IntRect, h, frame + 0x1ac) = Float(Float::raw(0x6)).bits;
+            DrawMenuColorGradation(frame + 0x1a0, frame + 0x130, frame + 0x134, frame + 0x138, frame + 0x13c);
+            int i4;
+            for (i4 = n + 76 + fptosi2; turn(int(Pointer<ArgSpills>(frame + 0xfc)->r4 + 154) < i4); i4--)
+            {
+            }
+            Member(DngComStatusFrame, shown[0], frame + 0x248) = GetDispVolumeForFloat(asFloat(Element(DngComStatusFrame, gauges, Member(DngComStatusFrame, gauge, frame + 0xe0))));
+            Member(DngComStatusFrame, shown[1], frame + 0x24c) = GetDispVolumeForFloat(asFloat(*Pointer<uint32_t>(n3)));
+            DrawStatusNumberNowAndMax(frame + 0x248, i4, i + 6, 1, a3);
+            i += 16;
+            Member(DngComStatusFrame, gaugeY, frame + 0xc0) += 16;
         }
-        r[3].ud[0] = 0x42000000;
-        f[21] = r[3].uw[0];
-    L1f4dc8:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[23].uw[0] + r[7].uw[0]) + 0x4340)));
-        r[3].ud[0] = 0xaa8;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[23].uw[0], r[3].uw[0]);
-        r[7].ud[0] = sx((r[7].uw[0] + r[3].uw[0]) + 0x450c);
-        r[3].ud[0] = sx(r[7].uw[0] + (((r[6].uw[0] << 5) - r[6].uw[0]) << 3));
-        if (r[3].ud[0] != 0)
+        int n5 = a2 << 2;
+        int n6 = fptosi(asFloat(Pointer<CDngStatusData>(n5 + w.menuUserStatus)->waterMax[0])) / 10;
+        int i5 = n + 18;
+        for (int i6 = 0; turn(i6 < n6 - 1); i6++)
         {
-            f[1] = DC_MEMBER(WeaponHave, whp, call.ram, r[3].uw[0] + 0x10);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[3].uw[0] + 0xc)));
-            f[2] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = 0x3f800000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[2], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1f4e30;
-            }
-            r[2].ud[0] = 0x42000000;
-            f[2] = r[2].uw[0];
-        L1f4e30:
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x292e60;
-            r[3].ud[0] = sx(call.sp() + 0x100);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            DC_MEMBER(DngComStatusFrame, gauges[0], call.ram, call.sp() + 0x100) = f[20];
-            DC_MEMBER(DngComStatusFrame, gauges[1], call.ram, call.sp() + 0x104) = f[21];
-            DC_MEMBER(DngComStatusFrame, gauges[2], call.ram, call.sp() + 0x108) = f[1];
-            DC_MEMBER(DngComStatusFrame, gauges[3], call.ram, call.sp() + 0x10c) = f[2];
-            r[3].ud[0] = sx(call.sp() + 0x238);
-            dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x77b8));
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x292e70;
-            r[6].ud[0] = sx(call.sp() + 0x110);
-            lq(call.ram, r[2].uw[0], &r[3]);
-            r[2].ud[0] = dngComStatusInit(call.ram).dword10;
-            sq(call.ram, r[6].uw[0], &r[3]);
-            dword(call, r[6].uw[0] + 0x10) = r[2].ud[0];
-            r[3].ud[0] = sx(call.sp() + 0x240);
-            dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x77b0));
-            DC_MEMBER(DngComStatusFrame, gaugeY, call.ram, call.sp() + 0xc0) = 0x50;
-            r[2].ud[0] = r[21].ud[0] & 0x1;
-            if (sd(r[21].ud[0]) < 0)
-            {
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(r[2].uw[0] - 0x2);
-                }
-            }
-            if (r[2].ud[0] == 0)
-            {
-                r[21].ud[0] = sx(r[21].uw[0] - 0x1);
-            }
-            r[18] = {};
-            goto L1f517c;
-            for (;;)
-            {
-            L1f4ec0:
-                DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) = r[18].uw[0] << 3;
-                r[30].ud[0] = sx((DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) + call.sp()) + 0x104);
-                f[1] = bozo::fmul(call.ctx, 0x43140000u, word(call, r[30].uw[0]));
-                r[19].ud[0] = sx(r[18].uw[0] << 2);
-                r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-                f[0] = DC_ELEMENT(DngComStatusFrame, gaugeScales, call.ram, r[2].uw[0] + 0x238);
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1f4efc)) // fptosi
-                    return;
-            L1f4efc:
-                r[22] = r[2];
-                r[4].ud[0] = 0x10;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = r[4].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = 0xb0;
-                r[3].ud[0] = 4;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = r[4].uw[0];
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = r[17].uw[0] + 0x10;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = r[21].uw[0] + 0x5;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[3].uw[0];
-                r[2].ud[0] = 0xf;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[2].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x140);
-                r[6].ud[0] = sx(call.sp() + 0x150);
-                r[7] = r[20];
-                if (call.callGuest(8, 0x22cf20, 0x1f4f50)) // DrawMenu2DSprite
-                    return;
-            L1f4f50:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = 0x14;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = 0xb0;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = 4;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x17c) = 0x10;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x160) = r[17].uw[0] + 0x14;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x164) = r[21].uw[0] + 0x5;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x168) = r[22].uw[0];
-                r[2].ud[0] = 0xf;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x16c) = r[2].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x160);
-                r[6].ud[0] = sx(call.sp() + 0x170);
-                r[7] = r[20];
-                if (call.callGuest(8, 0x22cf20, 0x1f4fa4)) // DrawMenu2DSprite
-                    return;
-            L1f4fa4:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x190) = 0x18;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x194) = 0xb0;
-                r[3].ud[0] = 4;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x198) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x19c) = 0x10;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = (r[17].uw[0] + 0x13) + r[22].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x184) = r[21].uw[0] + 0x5;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x188) = r[3].uw[0];
-                r[2].ud[0] = 0xf;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x18c) = r[2].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x180);
-                r[6].ud[0] = sx(call.sp() + 0x190);
-                r[7] = r[20];
-                if (call.callGuest(8, 0x22cf20, 0x1f4ffc)) // DrawMenu2DSprite
-                    return;
-            L1f4ffc:
-                DC_MEMBER(DngComStatusFrame, gauge, call.ram, call.sp() + 0xe0) = (DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) + call.sp()) + 0x100;
-                r[2].ud[0] = sx(DC_MEMBER(DngComStatusFrame, gauge, call.ram, call.sp() + 0xe0));
-                f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[22].uw[0]), DC_ELEMENT(DngComStatusFrame, gauges, call.ram, r[2].uw[0]));
-                f[0] = word(call, r[30].uw[0]);
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1f5034)) // fptosi
-                    return;
-            L1f5034:
-                DC_MEMBER(DngComStatusFrame, barWidth, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-                if (r[18].ud[0] == 0)
-                {
-                    f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[21]);
-                    {
-                        const bool c = bozo::ps2f::lt(f[20], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1f5068;
-                    }
-                    r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-                    r[2].ud[0] = sx(DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) + 0x1);
-                    DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) = r[2].uw[0];
-                L1f5068:
-                    f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7db8), f[21]);
-                    {
-                        const bool c = bozo::ps2f::lt(f[20], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1f5090;
-                    }
-                    r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-                    r[2].ud[0] = sx(DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) + 0x1);
-                    DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) = r[2].uw[0];
-                }
-            L1f5090:
-                r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-                r[4].ud[0] = sx(DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[2].uw[0] + 0x240));
-                if (call.callGuest(8, 0x1f3ee0, 0x1f50a0)) // GetGradationColorInfo2
-                    return;
-            L1f50a0:
-                r[4].ud[0] = sx(call.sp() + 0x130);
-                r[5] = r[2];
-                r[6].ud[0] = 0x10;
-                if (call.callGuest(8, 0x1033b0, 0x1f50b4)) // memcpy
-                    return;
-            L1f50b4:
-                DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x13f) = static_cast<uint8_t>(r[20].uw[0]);
-                DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x13b) = static_cast<uint8_t>(r[20].uw[0]);
-                DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x137) = static_cast<uint8_t>(r[20].uw[0]);
-                DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x133) = static_cast<uint8_t>(r[20].uw[0]);
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1a0) = r[17].uw[0] + 0x14;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1a4) = r[21].uw[0] + 0x6;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1a8) = DC_MEMBER(DngComStatusFrame, barWidth, call.ram, call.sp() + 0xbc);
-                r[2].ud[0] = 6;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ac) = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x1a0);
-                r[5].ud[0] = sx(call.sp() + 0x130);
-                r[6].ud[0] = sx(call.sp() + 0x134);
-                r[7].ud[0] = sx(call.sp() + 0x138);
-                r[8].ud[0] = sx(call.sp() + 0x13c);
-                if (call.callGuest(8, 0x22d3d0, 0x1f5100)) // DrawMenuColorGradation
-                    return;
-            L1f5100:
-                r[2].ud[0] = sx(r[17].uw[0] + 0x4c);
-                r[19].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-                goto L1f5114;
-                for (;;)
-                {
-                L1f5110:
-                    r[19].ud[0] = sx(r[19].uw[0] - 0x1);
-                L1f5114:
-                    r[2].ud[0] = sd(sx(DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0xfc) + 0x9a)) < sd(r[19].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1f5110))
-                        return;
-                }
-                r[2].ud[0] = sx(DC_MEMBER(DngComStatusFrame, gauge, call.ram, call.sp() + 0xe0));
-                f[12] = DC_ELEMENT(DngComStatusFrame, gauges, call.ram, r[2].uw[0]);
-                if (call.callGuest(8, 0x22abc0, 0x1f5138)) // GetDispVolumeForFloat
-                    return;
-            L1f5138:
-                DC_MEMBER(DngComStatusFrame, shown[0], call.ram, call.sp() + 0x248) = r[2].uw[0];
-                f[12] = word(call, r[30].uw[0]);
-                if (call.callGuest(8, 0x22abc0, 0x1f5148)) // GetDispVolumeForFloat
-                    return;
-            L1f5148:
-                DC_MEMBER(DngComStatusFrame, shown[1], call.ram, call.sp() + 0x24c) = r[2].uw[0];
-                r[6].ud[0] = sx(r[21].uw[0] + 0x6);
-                r[4].ud[0] = sx(call.sp() + 0x248);
-                r[5] = r[19];
-                r[7].ud[0] = 1;
-                r[8] = r[20];
-                if (call.callGuest(8, 0x20b1b0, 0x1f5168)) // DrawStatusNumberNowAndMax
-                    return;
-            L1f5168:
-                r[21].ud[0] = sx(r[21].uw[0] + 0x10);
-                r[2].ud[0] = sx(DC_MEMBER(DngComStatusFrame, gaugeY, call.ram, call.sp() + 0xc0) + 0x10);
-                DC_MEMBER(DngComStatusFrame, gaugeY, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1f517c:
-                r[2].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1f4ec0))
-                    return;
-            }
-            r[19].ud[0] = sx(r[23].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + w.menuUserStatus);
-            f[12] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0] + 0x42ec);
-            if (call.callGuest(8, 0x1110b0, 0x1f51a0)) // fptosi
-                return;
-        L1f51a0:
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            if (r[3].ud[0] == 0)
-            {
-                call.ctx->pc = 0x1f51b0; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[23].ud[0] = call.ctx->lo;
-            r[18].ud[0] = sx(r[17].uw[0] + 0x12);
-            r[22] = {};
-            goto L1f5220;
-            for (;;)
-            {
-            L1f51c8:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1c0) = 0x22;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1c4) = 0x9c;
-                r[3].ud[0] = 0x12;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1c8) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1cc) = 0x14;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1b0) = r[18].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1b4) = r[21].uw[0] + 0x5;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1b8) = r[3].uw[0];
-                r[2].ud[0] = 0x13;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1bc) = r[2].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x1b0);
-                r[6].ud[0] = sx(call.sp() + 0x1c0);
-                r[7] = r[20];
-                if (call.callGuest(8, 0x22cf20, 0x1f5218)) // DrawMenu2DSprite
-                    return;
-            L1f5218:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x12);
-                r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-            L1f5220:
-                r[2].ud[0] = sd(r[22].ud[0]) < sd(sx(r[23].uw[0] - 0x1)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1f51c8))
-                    return;
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1e0) = 0x34;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1e4) = 0x9c;
-            r[4].ud[0] = 0x18;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1e8) = r[4].uw[0];
-            r[3].ud[0] = 0x14;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ec) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1d0) = r[18].uw[0];
-            r[2].ud[0] = sx(r[21].uw[0] + 0x5);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1d4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1d8) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1dc) = r[3].uw[0];
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x1d0);
-            r[6].ud[0] = sx(call.sp() + 0x1e0);
-            r[7] = r[20];
-            if (call.callGuest(8, 0x22cf20, 0x1f527c)) // DrawMenu2DSprite
-                return;
-        L1f527c:
-            r[22].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(((r[20].uw[0] << 2) + r[20].uw[0]) << 4) >> 7));
-            r[2].ud[0] = sx(r[19].uw[0] + w.menuUserStatus);
-            f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
-            if (call.callGuest(8, 0x1110b0, 0x1f52a0)) // fptosi
-                return;
-        L1f52a0:
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            if (r[3].ud[0] == 0)
-            {
-                call.ctx->pc = 0x1f52b0; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[18].ud[0] = call.ctx->lo;
-            r[20] = {};
-            goto L1f5320;
-            for (;;)
-            {
-            L1f52c4:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x200) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x204) = 0x88;
-                r[5].ud[0] = 0x10;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x208) = r[5].uw[0];
-                r[4].ud[0] = 0x14;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x20c) = r[4].uw[0];
-                r[3].ud[0] = sx(r[17].uw[0] + 0x13);
-                r[2].ud[0] = sx(r[3].uw[0] + (((r[20].uw[0] << 3) + r[20].uw[0]) << 1));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1f0) = r[2].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1f4) = r[21].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1f8) = r[5].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1fc) = r[4].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x1f0);
-                r[6].ud[0] = sx(call.sp() + 0x200);
-                r[7] = r[22];
-                if (call.callGuest(8, 0x22cf20, 0x1f531c)) // DrawMenu2DSprite
-                    return;
-            L1f531c:
-                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-            L1f5320:
-                r[2].ud[0] = sd(r[20].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1f52c4))
-                    return;
-            }
-            r[2].ud[0] = sx(r[19].uw[0] + w.menuUserStatus);
-            f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
-            if (call.callGuest(8, 0x1110b0, 0x1f5340)) // fptosi
-                return;
-        L1f5340:
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            r[3].ud[0] = call.ctx->hi;
-            if (r[3].ud[0] != 0)
-            {
-                f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-                r[2].ud[0] = 0x40200000;
-                f[0] = r[2].uw[0];
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1f5380)) // fptosi
-                    return;
-            L1f5380:
-                r[2].ud[0] = sx(3u - r[2].uw[0]);
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x220) = r[2].uw[0] << 4;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x224) = 0x88;
-                r[5].ud[0] = 0x10;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x228) = r[5].uw[0];
-                r[4].ud[0] = 0x14;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x22c) = r[4].uw[0];
-                r[3].ud[0] = sx(r[17].uw[0] + 0x13);
-                r[2].ud[0] = sx(r[3].uw[0] + (((r[18].uw[0] << 3) + r[18].uw[0]) << 1));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x210) = r[2].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x214) = r[21].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x218) = r[5].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x21c) = r[4].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x210);
-                r[6].ud[0] = sx(call.sp() + 0x220);
-                r[7] = r[22];
-                if (call.callGuest(8, 0x22cf20, 0x1f53e4)) // DrawMenu2DSprite
-                    return;
-            }
+            Pointer<IntRect>(frame + 0x1c0)->x = Float(Float::raw(0x22)).bits;
+            Member(IntRect, y, frame + 0x1c4) = Float(Float::raw(0x9c)).bits;
+            Member(IntRect, w, frame + 0x1c8) = Float(Float::raw(0x12)).bits;
+            Member(IntRect, h, frame + 0x1cc) = Float(Float::raw(0x14)).bits;
+            Pointer<IntRect>(frame + 0x1b0)->x = i5;
+            Member(IntRect, y, frame + 0x1b4) = i + 5;
+            Member(IntRect, w, frame + 0x1b8) = Float(Float::raw(0x12)).bits;
+            Member(IntRect, h, frame + 0x1bc) = Float(Float::raw(0x13)).bits;
+            DrawMenu2DSprite(texture2, frame + 0x1b0, frame + 0x1c0, a3);
+            i5 += 18;
         }
-    L1f53e4:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x250, saves);
+        Pointer<IntRect>(frame + 0x1e0)->x = Float(Float::raw(0x34)).bits;
+        Member(IntRect, y, frame + 0x1e4) = Float(Float::raw(0x9c)).bits;
+        Member(IntRect, w, frame + 0x1e8) = Float(Float::raw(0x18)).bits;
+        Member(IntRect, h, frame + 0x1ec) = Float(Float::raw(0x14)).bits;
+        Pointer<IntRect>(frame + 0x1d0)->x = i5;
+        Member(IntRect, y, frame + 0x1d4) = i + 5;
+        Member(IntRect, w, frame + 0x1d8) = Float(Float::raw(0x18)).bits;
+        Member(IntRect, h, frame + 0x1dc) = Float(Float::raw(0x14)).bits;
+        DrawMenu2DSprite(texture2, frame + 0x1d0, frame + 0x1e0, a3);
+        int n7 = (a3 * 80) >> 7;
+        int n8 = fptosi(asFloat(Pointer<CDngStatusData>(n5 + w.menuUserStatus)->water[0])) / 10;
+        for (int i7 = 0; turn(i7 < n8); i7++)
+        {
+            Pointer<IntRect>(frame + 0x200)->x = 0;
+            Member(IntRect, y, frame + 0x204) = Float(Float::raw(0x88)).bits;
+            Member(IntRect, w, frame + 0x208) = Float(Float::raw(0x10)).bits;
+            Member(IntRect, h, frame + 0x20c) = Float(Float::raw(0x14)).bits;
+            Pointer<IntRect>(frame + 0x1f0)->x = n + 19 + i7 * 18;
+            Member(IntRect, y, frame + 0x1f4) = i;
+            Member(IntRect, w, frame + 0x1f8) = Float(Float::raw(0x10)).bits;
+            Member(IntRect, h, frame + 0x1fc) = Float(Float::raw(0x14)).bits;
+            DrawMenu2DSprite(texture2, frame + 0x1f0, frame + 0x200, n7);
+        }
+        int n9 = fptosi(asFloat(Pointer<CDngStatusData>(n5 + w.menuUserStatus)->water[0])) % 10;
+        if (!n9)
+            return;
+        Pointer<IntRect>(frame + 0x220)->x = (3 - fptosi(Float(n9) / 2.5f)) << 4;
+        Member(IntRect, y, frame + 0x224) = Float(Float::raw(0x88)).bits;
+        Member(IntRect, w, frame + 0x228) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x22c) = Float(Float::raw(0x14)).bits;
+        Pointer<IntRect>(frame + 0x210)->x = n + 19 + n8 * 18;
+        Member(IntRect, y, frame + 0x214) = i;
+        Member(IntRect, w, frame + 0x218) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x21c) = Float(Float::raw(0x14)).bits;
+        DrawMenu2DSprite(texture2, frame + 0x210, frame + 0x220, n7);
     }
-    DC_RESUMES(0x1f4d00, 0x1f4d60, 0x1f4efc, 0x1f4f50, 0x1f4fa4, 0x1f4ffc, 0x1f5034, 0x1f50a0, 0x1f50b4, 0x1f5100,
-               0x1f5110, 0x1f5138, 0x1f5148, 0x1f5168, 0x1f4ec0, 0x1f51a0, 0x1f5218, 0x1f51c8, 0x1f527c, 0x1f52a0,
-               0x1f531c, 0x1f52c4, 0x1f5340, 0x1f5380, 0x1f53e4);
 
     // int NowGetGameFlagForBtlMenu(int): a game flag for the menu.
     DC_FUNCTION(0x20bec0, "NowGetGameFlagForBtlMenu__Fi", int, NowGetGameFlagForBtlMenu, (int a0))
@@ -2824,12 +2231,12 @@ namespace dc::game
         Frame<0xa0> frame;
         World &w = world();
         int fptosi2 = fptosi(Float(a1) + 4.0f * sinf(dptofp(dpdiv(dpmul(*Pointer<uint64_t>(0x2a1820), dpsub(litodp(int(w.cursorVibeCnt) % 79), 0x4044000000000000)), 0x4044000000000000))));
-        Pointer<IntRect>(frame + 0x70)->x = 98;
-        Member(IntRect, y, frame + 0x74) = 20;
+        Pointer<IntRect>(frame + 0x70)->x = Float(Float::raw(0x62)).bits;
+        Member(IntRect, y, frame + 0x74) = Float(Float::raw(0x14)).bits;
         int n = frame + 0x78;
-        Member(IntRect, w, uint32_t(n)) = 26;
+        Member(IntRect, w, uint32_t(n)) = Float(Float::raw(0x1a)).bits;
         int n2 = frame + 0x7c;
-        Member(IntRect, h, uint32_t(n2)) = 24;
+        Member(IntRect, h, uint32_t(n2)) = Float(Float::raw(0x18)).bits;
         Pointer<IntRect>(frame + 0x80)->x = a0;
         Member(IntRect, y, frame + 0x84) = fptosi2;
         Member(IntRect, w, frame + 0x88) = Member(IntRect, w, uint32_t(n));
@@ -2861,45 +2268,45 @@ namespace dc::game
         if (statusFlags == 1)
             return;
         int statusCount = int16_t(self->statusCount);
-        int i = a2 - (((statusCount << 2) + statusCount) << 1);
-        Pointer<IntRect>(frame + 0x100)->x = 128;
-        Member(IntRect, y, frame + 0x104) = 104;
-        Member(IntRect, w, frame + 0x108) = 82;
-        Member(IntRect, h, frame + 0x10c) = 24;
+        int i = a2 - statusCount * 10;
+        Pointer<IntRect>(frame + 0x100)->x = Float(Float::raw(0x80)).bits;
+        Member(IntRect, y, frame + 0x104) = Float(Float::raw(0x68)).bits;
+        Member(IntRect, w, frame + 0x108) = Float(Float::raw(0x52)).bits;
+        Member(IntRect, h, frame + 0x10c) = Float(Float::raw(0x18)).bits;
         Pointer<IntRect>(frame + 0xf0)->x = a1 + 30;
         Member(IntRect, y, frame + 0xf4) = i - 23;
-        Member(IntRect, w, frame + 0xf8) = 82;
-        Member(IntRect, h, frame + 0xfc) = 23;
+        Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x52)).bits;
+        Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x17)).bits;
         DrawMenu2DSprite(w.perBrdTexture, frame + 0xf0, frame + 0x100, int16_t(self->alpha));
-        Pointer<IntRect>(frame + 0x120)->x = 128;
-        Member(IntRect, y, frame + 0x124) = 128;
-        Member(IntRect, w, frame + 0x128) = 32;
-        Member(IntRect, h, frame + 0x12c) = 32;
+        Pointer<IntRect>(frame + 0x120)->x = Float(Float::raw(0x80)).bits;
+        Member(IntRect, y, frame + 0x124) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, w, frame + 0x128) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x20)).bits;
         Pointer<IntRect>(frame + 0x110)->x = a1 - 36;
         Member(IntRect, y, frame + 0x114) = a2 - 10;
-        Member(IntRect, w, frame + 0x118) = 32;
-        Member(IntRect, h, frame + 0x11c) = 32;
+        Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x20)).bits;
         DrawMenu2DSprite(w.perBrdTexture, frame + 0x110, frame + 0x120, int16_t(self->alpha));
-        Pointer<IntRect>(frame + 0xb0)->x = 32;
+        Pointer<IntRect>(frame + 0xb0)->x = Float(Float::raw(0x20)).bits;
         int n = frame + 0xb4;
-        Member(IntRect, y, uint32_t(n)) = 128;
+        Member(IntRect, y, uint32_t(n)) = Float(Float::raw(0x80)).bits;
         int n2 = frame + 0xb8;
-        Member(IntRect, w, uint32_t(n2)) = 32;
+        Member(IntRect, w, uint32_t(n2)) = Float(Float::raw(0x20)).bits;
         int n3 = frame + 0xbc;
-        Member(IntRect, h, uint32_t(n3)) = 24;
-        Pointer<IntRect>(frame + 0xc0)->x = 64;
+        Member(IntRect, h, uint32_t(n3)) = Float(Float::raw(0x18)).bits;
+        Pointer<IntRect>(frame + 0xc0)->x = Float(Float::raw(0x40)).bits;
         int n4 = frame + 0xc4;
-        Member(IntRect, y, uint32_t(n4)) = 128;
-        Member(IntRect, w, frame + 0xc8) = 20;
-        Member(IntRect, h, frame + 0xcc) = 24;
-        Pointer<IntRect>(frame + 0xd0)->x = 120;
-        Member(IntRect, y, frame + 0xd4) = 128;
-        Member(IntRect, w, frame + 0xd8) = 8;
-        Member(IntRect, h, frame + 0xdc) = 24;
-        Pointer<IntRect>(frame + 0xe0)->x = 236;
-        Member(IntRect, y, frame + 0xe4) = 80;
-        Member(IntRect, w, frame + 0xe8) = 20;
-        Member(IntRect, h, frame + 0xec) = 20;
+        Member(IntRect, y, uint32_t(n4)) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x14)).bits;
+        Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x18)).bits;
+        Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x78)).bits;
+        Member(IntRect, y, frame + 0xd4) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x8)).bits;
+        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x18)).bits;
+        Pointer<IntRect>(frame + 0xe0)->x = Float(Float::raw(0xec)).bits;
+        Member(IntRect, y, frame + 0xe4) = Float(Float::raw(0x50)).bits;
+        Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x14)).bits;
+        Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x14)).bits;
         uint32_t texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29d4f8, -1);
         for (int i2 = 1; turn(i2 < 14); i2++)
         {
@@ -2909,15 +2316,15 @@ namespace dc::game
             {
                 if (IsWeaponOptionGoodOrBad(i2))
                 {
-                    Member(IntRect, y, frame + 0xd4) = 128;
-                    Member(IntRect, y, uint32_t(n4)) = 128;
-                    Member(IntRect, y, uint32_t(n)) = 128;
+                    Member(IntRect, y, frame + 0xd4) = Float(Float::raw(0x80)).bits;
+                    Member(IntRect, y, uint32_t(n4)) = Float(Float::raw(0x80)).bits;
+                    Member(IntRect, y, uint32_t(n)) = Float(Float::raw(0x80)).bits;
                 }
                 else
                 {
-                    Member(IntRect, y, frame + 0xd4) = 104;
-                    Member(IntRect, y, uint32_t(n4)) = 104;
-                    Member(IntRect, y, uint32_t(n)) = 104;
+                    Member(IntRect, y, frame + 0xd4) = Float(Float::raw(0x68)).bits;
+                    Member(IntRect, y, uint32_t(n4)) = Float(Float::raw(0x68)).bits;
+                    Member(IntRect, y, uint32_t(n)) = Float(Float::raw(0x68)).bits;
                 }
                 int i3 = i2;
                 if (i2 >= 8)
@@ -2934,7 +2341,7 @@ namespace dc::game
                 DrawMenu2DSprite(w.perBrdTexture, frame + 0x130, frame + 0xb0, int16_t(self->alpha));
                 Pointer<IntRect>(frame + 0x140)->x = a1 + Member(IntRect, w, uint32_t(n2));
                 Member(IntRect, y, frame + 0x144) = i;
-                Member(IntRect, w, frame + 0x148) = 100;
+                Member(IntRect, w, frame + 0x148) = Float(Float::raw(0x64)).bits;
                 Member(IntRect, h, frame + 0x14c) = Member(IntRect, h, frame + 0xcc);
                 DrawMenu2DSprite(w.perBrdTexture, frame + 0x140, frame + 0xc0, int16_t(self->alpha));
                 Pointer<IntRect>(frame + 0x150)->x = a1 + Member(IntRect, w, uint32_t(n2)) + 100;
@@ -2944,8 +2351,8 @@ namespace dc::game
                 DrawMenu2DSprite(w.perBrdTexture, frame + 0x150, frame + 0xd0, int16_t(self->alpha));
                 Pointer<IntRect>(frame + 0x160)->x = a1 + 2;
                 Member(IntRect, y, frame + 0x164) = i + 2;
-                Member(IntRect, w, frame + 0x168) = 20;
-                Member(IntRect, h, frame + 0x16c) = 21;
+                Member(IntRect, w, frame + 0x168) = Float(Float::raw(0x14)).bits;
+                Member(IntRect, h, frame + 0x16c) = Float(Float::raw(0x15)).bits;
                 DrawMenu2DSprite(texture2, frame + 0x160, frame + 0xe0, int16_t(self->alpha));
                 i += int(Member(IntRect, h, uint32_t(n3)));
             }
@@ -2953,7 +2360,7 @@ namespace dc::game
         MenuTextureReload(Pointer<ClsMes>(self->clsMes)->fontTexture);
         int n5 = a1 + 11;
         int statusCount2 = int16_t(self->statusCount);
-        int i4 = a2 - (((statusCount2 << 2) + statusCount2) << 1);
+        int i4 = a2 - statusCount2 * 10;
         int i5 = 0;
         for (;;)
         {
@@ -2966,7 +2373,7 @@ namespace dc::game
             loopTurned();
             Pointer<ClsMes> clsMes(self->clsMes);
             int mesLen_system = ClsMes_GetMesLen_system(clsMes, clsMes->textVars[i5]);
-            int n6 = n5 + 17 - ((mesLen_system << 2) + mesLen_system);
+            int n6 = n5 + 17 - mesLen_system * 5;
             int clsMes2 = self->clsMes;
             if (i5 >= 0 && i5 < 10)
             {
@@ -3291,7 +2698,7 @@ namespace dc::game
     }
 
     // int DngWeaponEquipModelBuild(int, int, ...): the equipped weapon's model built for the menu.
-    DC_FUNCTION(0x20dd60, "DngWeaponEquipModelBuild__FiiP1", int, DngWeaponEquipModelBuild, (int a0, int a1, int a2))
+    DC_FUNCTION(0x20dd60, "DngWeaponEquipModelBuild__FiiP1", void, DngWeaponEquipModelBuild, (int a0, int a1, int a2))
     {
         CTextureManager_DeleteTextureBlock(0x1c75870, a1);
         Pointer<MenuWeaponModelSlot> menuWeaponModelData(GetMenuWeaponModelData(0));
@@ -3301,7 +2708,7 @@ namespace dc::game
         if (dunStatus)
         {
             int weaponSlots = int8_t(Pointer<CDngStatusData>(a0 + dunStatus)->weaponSlots[0]);
-            n = int16_t(Pointer<WeaponHave>((((weaponSlots << 5) - weaponSlots) << 3) + (a0 * 2728 + dunStatus) + 17676)->weaponId) - GetDefaultWeaponNo(a0);
+            n = int16_t(Pointer<WeaponHave>(weaponSlots * 248 + (a0 * 2728 + dunStatus) + 17676)->weaponId) - GetDefaultWeaponNo(a0);
         }
         Pointer<MenuWeaponModelSlot> menuWeaponModelData3(GetMenuWeaponModelData(n));
         if (!menuWeaponModelData3)
@@ -3310,32 +2717,16 @@ namespace dc::game
             menuWeaponModelData3->model = menuWeaponModelData2->model;
         LoadWeapon2(menuWeaponModelData->model, menuWeaponModelData2->model, menuWeaponModelData3->model, a0, 1);
         MenuWeaponEffectSet(1);
-        return 1;
     }
 
     // int BtlMenuBufferSet(int): the battle menu's buffer, in the read buffer.
-    DC_ROUTINE(0x22bbb0, "BtlMenuBufferSet__Fi", leaf, v0)
+    DC_FUNCTION(0x22bbb0, "BtlMenuBufferSet__Fi", int, BtlMenuBufferSet, (int a0))
     {
-        auto &r = call.ctx->r;
-        World &w = world();
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            if (r[4].ud[0] != 0)
-            {
-                goto L22bbf0;
-            }
-            r[2].ud[0] = sx(w.readBuffer);
-        }
-        else
-        {
-            r[1].ud[0] = 0x1d20000;
-            r[3].ud[0] = sx(edMenuBuffer(call.ram).used << 4);
-            r[1].ud[0] = 0x1d20000;
-            r[2].ud[0] = sx(edMenuBuffer(call.ram).base + r[3].uw[0]);
-        }
-    L22bbf0:
-        return;
+        if (a0 == 1)
+            return edMenuBuffer().base + (edMenuBuffer().used << 4);
+        if (a0)
+            return 0;
+        return world().readBuffer;
     }
 
     // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, int): a menu sprite (its alpha).
@@ -3405,250 +2796,127 @@ namespace dc::game
 
     // void FadeTexX(int, int, int, int, char *, int): a texture drawn fading in along x (the menus' titles), by
     // sprites.
-    DC_ROUTINE(0x22d9f0, "FadeTexX__FiiiiPci", calls, v0)
+    DC_FUNCTION(0x22d9f0, "FadeTexX__FiiiiPci", void, FadeTexX, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x170> frame;
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, a4, -1));
+        Pointer<CTexture>(frame + 0x90)->group = texture2->group;
+        Member(CTexture, width, frame + 0x92) = texture2->width;
+        Member(CTexture, height, frame + 0x94) = texture2->height;
+        Member(CTexture, kind, frame + 0x96) = texture2->kind;
+        int i = texture2.address + 8;
+        int i2 = frame + 0x98;
+        int i3 = 4;
+        do
         {
-        case 0x22da40: goto L22da40;
-        case 0x22da6c: goto L22da6c;
-        case 0x22db34: goto L22db34;
-        case 0x22db94: goto L22db94;
-        case 0x22dbc4: goto L22dbc4;
-        case 0x22dc1c: goto L22dc1c;
-        case 0x22dc4c: goto L22dc4c;
-        case 0x22dc9c: goto L22dc9c;
-        case 0x22dccc: goto L22dccc;
-        case 0x22dd20: goto L22dd20;
-        case 0x22dd50: goto L22dd50;
-        case 0x22dd5c: goto L22dd5c;
-        default: break;
-        }
-        call.open(0x170, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[17] = r[7];
-        r[16] = r[9];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[8];
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x22da40)) // CTextureManager::GetTexture
+            int n = *Pointer<uint32_t>(i);
+            int n2 = *Pointer<uint32_t>(i + 4);
+            i += 8;
+            i3--;
+            *Pointer<uint32_t>(i2) = n;
+            *Pointer<uint32_t>(i2 + 4) = n2;
+            i2 += 8;
+        } while (turn(i3 > 0));
+        int n3 = frame + 0xb8;
+        Member(CTexture, tex0, uint32_t(n3)) = texture2->tex0;
+        Member(CTexture, tex1, frame + 0xc0) = texture2->tex1;
+        int n4 = frame + 0xc8;
+        Member(CTexture, pixels, uint32_t(n4)) = texture2->pixels;
+        Member(CTexture, pixels1, uint32_t(n4 + 4)) = texture2->pixels1;
+        Member(CTexture, pixels2, uint32_t(n4 + 8)) = texture2->pixels2;
+        Member(CTexture, pixels3, uint32_t(n4 + 12)) = texture2->pixels3;
+        Member(CTexture, palette, frame + 0xd8) = texture2->palette;
+        Member(CTexture, preSwizzled, frame + 0xdc) = texture2->preSwizzled;
+        if (!(frame + 0x90))
             return;
-    L22da40:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[2].uw[0])));
-        DC_MEMBER(CTexture, group, call.ram, call.sp() + 0x90) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, width, call.ram, r[2].uw[0])));
-        DC_MEMBER(CTexture, width, call.ram, call.sp() + 0x92) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, height, call.ram, r[2].uw[0])));
-        DC_MEMBER(CTexture, height, call.ram, call.sp() + 0x94) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[2].uw[0])));
-        DC_MEMBER(CTexture, kind, call.ram, call.sp() + 0x96) = static_cast<uint16_t>(r[3].uw[0]);
-        r[7].ud[0] = sx(r[2].uw[0] + 0x8);
-        r[6].ud[0] = sx(call.sp() + 0x98);
-        r[5].ud[0] = 4;
-        for (;;)
+        *Pointer<uint8_t>(n3 + 4) &= -5;
+        Pointer<GsTexaReg> gsTexaReg(frame + 0x160);
+        gsTexaReg->value = *Pointer<uint64_t>(0x2a23f0);
+        *Pointer<uint8_t>(frame + 0x161) = (*Pointer<uint8_t>(frame + 0x161) & -129) | 128;
+        *Pointer<uint8_t>(frame + 0x160) = 128;
+        MGSetGsTEXA(gsTexaReg);
+        Member(SpriteRgba, blue, frame + 0x16e) = 64;
+        Member(SpriteRgba, green, frame + 0x16d) = 64;
+        Pointer<SpriteRgba>(frame + 0x16c)->red = 64;
+        Member(SpriteRgba, blue, frame + 0x16a) = 64;
+        Member(SpriteRgba, green, frame + 0x169) = 64;
+        Pointer<SpriteRgba>(frame + 0x168)->red = 64;
+        if (a1)
         {
-        L22da6c:
-            r[4].ud[0] = sx(word(call, r[7].uw[0]));
-            r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-            r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-            r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-            word(call, r[6].uw[0]) = r[4].uw[0];
-            word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            if (sd(r[5].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x22da6c))
-                return;
+            Member(SpriteRgba, alpha, frame + 0x16f) = 128;
+            Member(SpriteRgba, alpha, frame + 0x16b) = 128;
+            Pointer<IntRect>(frame + 0xf0)->x = 0;
+            Member(IntRect, y, frame + 0xf4) = 0;
+            Member(IntRect, w, frame + 0xf8) = a0;
+            Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x1bf)).bits;
+            Pointer<IntRect>(frame + 0xe0)->x = 0;
+            Member(IntRect, y, frame + 0xe4) = 0;
+            Member(IntRect, w, frame + 0xe8) = a0;
+            Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x1c0)).bits;
+            int vif1Packet = GetVif1Packet();
+            Pointer<StackArgs>(frame + 0)->arg9 = 1;
+            int n5 = frame + 0x168;
+            int n6 = frame + 0x16c;
+            set2DSprite7(vif1Packet, frame + 0x90, frame + 0xe0, frame + 0xf0, n5, n6, n5, n6, *Pointer<uint32_t>(frame + 0));
         }
-        r[5].ud[0] = sx(call.sp() + 0xb8);
-        DC_MEMBER(CTexture, tex0, call.ram, r[5].uw[0]) = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
-        DC_MEMBER(CTexture, tex1, call.ram, call.sp() + 0xc0) = DC_FIELD(CTexture, tex1, call.ram, r[2].uw[0]);
-        r[3].ud[0] = sx(call.sp() + 0xc8);
-        f[3] = DC_FIELD(CTexture, pixels, call.ram, r[2].uw[0]);
-        f[2] = DC_FIELD(CTexture, pixels1, call.ram, r[2].uw[0]);
-        f[1] = DC_FIELD(CTexture, pixels2, call.ram, r[2].uw[0]);
-        f[0] = DC_FIELD(CTexture, pixels3, call.ram, r[2].uw[0]);
-        DC_MEMBER(CTexture, pixels, call.ram, r[3].uw[0]) = f[3];
-        DC_MEMBER(CTexture, pixels1, call.ram, r[3].uw[0] + 0x4) = f[2];
-        DC_MEMBER(CTexture, pixels2, call.ram, r[3].uw[0] + 0x8) = f[1];
-        DC_MEMBER(CTexture, pixels3, call.ram, r[3].uw[0] + 0xc) = f[0];
-        DC_MEMBER(CTexture, palette, call.ram, call.sp() + 0xd8) = DC_FIELD(CTexture, palette, call.ram, r[2].uw[0]);
-        DC_MEMBER(CTexture, preSwizzled, call.ram, call.sp() + 0xdc) = DC_FIELD(CTexture, preSwizzled, call.ram, r[2].uw[0]);
-        r[3].ud[0] = sx(call.sp() + 0x90);
-        if (r[3].ud[0] != 0)
+        int n7 = frame + 0x16b;
+        Member(SpriteRgba, alpha, uint32_t(n7)) = 128;
+        int n8 = frame + 0x16f;
+        Member(SpriteRgba, alpha, uint32_t(n8)) = 0;
+        if (a5 == 1)
+            Member(SpriteRgba, alpha, uint32_t(n8)) = 64;
+        Pointer<IntRect>(frame + 0x110)->x = a0;
+        Member(IntRect, y, frame + 0x114) = 0;
+        Member(IntRect, w, frame + 0x118) = a1;
+        Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x1bf)).bits;
+        Pointer<IntRect>(frame + 0x100)->x = a0;
+        Member(IntRect, y, frame + 0x104) = 0;
+        Member(IntRect, w, frame + 0x108) = a1;
+        Member(IntRect, h, frame + 0x10c) = Float(Float::raw(0x1c0)).bits;
+        int vif1Packet2 = GetVif1Packet();
+        Pointer<StackArgs>(frame + 0)->arg9 = 1;
+        int n9 = frame + 0x168;
+        int n10 = frame + 0x16c;
+        set2DSprite7(vif1Packet2, frame + 0x90, frame + 0x100, frame + 0x110, n9, n10, n9, n10, *Pointer<uint32_t>(frame + 0));
+        Member(SpriteRgba, alpha, uint32_t(n7)) = 0;
+        Member(SpriteRgba, alpha, uint32_t(n8)) = 128;
+        if (a5 == 1)
+            Member(SpriteRgba, alpha, uint32_t(n7)) = 64;
+        Pointer<IntRect>(frame + 0x130)->x = a2;
+        Member(IntRect, y, frame + 0x134) = 0;
+        Member(IntRect, w, frame + 0x138) = a3;
+        Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x1bf)).bits;
+        Pointer<IntRect>(frame + 0x120)->x = a2;
+        Member(IntRect, y, frame + 0x124) = 0;
+        Member(IntRect, w, frame + 0x128) = a3;
+        Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x1c0)).bits;
+        int vif1Packet3 = GetVif1Packet();
+        Pointer<StackArgs>(frame + 0)->arg9 = 1;
+        int n11 = frame + 0x168;
+        int n12 = frame + 0x16c;
+        set2DSprite7(vif1Packet3, frame + 0x90, frame + 0x120, frame + 0x130, n11, n12, n11, n12, *Pointer<uint32_t>(frame + 0));
+        if (a3)
         {
-            r[4].ud[0] = byte(call, r[5].uw[0] + 0x4);
-            r[2].ud[0] = 0 & 0x1;
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffb)) | r[3].ud[0];
-            byte(call, r[5].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(call.sp() + 0x160);
-            DC_FIELD(GsTexaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7400));
-            r[5].ud[0] = byte(call, call.sp() + 0x161);
-            r[3].ud[0] = 0 + 0x80;
-            r[2].ud[0] = (r[5].ud[0] & sx(0xffffff7f)) | r[3].ud[0];
-            byte(call, call.sp() + 0x161) = static_cast<uint8_t>(r[2].uw[0]);
-            r[2].ud[0] = 0x80;
-            byte(call, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
-            if (call.callGuest(8, 0x12f060, 0x22db34)) // MGSetGsTEXA
-                return;
-        L22db34:
-            r[2].ud[0] = 0x40;
-            DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x16e) = static_cast<uint8_t>(r[2].uw[0]);
-            DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0x16d) = static_cast<uint8_t>(r[2].uw[0]);
-            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x16c) = static_cast<uint8_t>(r[2].uw[0]);
-            DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x16a) = static_cast<uint8_t>(r[2].uw[0]);
-            DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0x169) = static_cast<uint8_t>(r[2].uw[0]);
-            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x168) = static_cast<uint8_t>(r[2].uw[0]);
-            if (r[19].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x80;
-                DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x16f) = static_cast<uint8_t>(r[2].uw[0]);
-                DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x16b) = static_cast<uint8_t>(r[2].uw[0]);
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = 0;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[20].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = 0x1bf;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = 0;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[20].uw[0];
-                r[2].ud[0] = 0x1c0;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
-                if (call.callGuest(8, 0x12e280, 0x22db94)) // GetVif1Packet
-                    return;
-            L22db94:
-                r[3].ud[0] = 1;
-                DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-                r[4] = r[2];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                r[6].ud[0] = sx(call.sp() + 0xe0);
-                r[7].ud[0] = sx(call.sp() + 0xf0);
-                r[8].ud[0] = sx(call.sp() + 0x168);
-                r[9].ud[0] = sx(call.sp() + 0x16c);
-                r[10] = r[8];
-                r[11] = r[9];
-                if (call.callGuest(8, 0x15c980, 0x22dbc4)) // set2DSprite
-                    return;
-            }
-        L22dbc4:
-            r[22].ud[0] = sx(call.sp() + 0x16b);
-            DC_MEMBER(SpriteRgba, alpha, call.ram, r[22].uw[0]) = static_cast<uint8_t>(0x80);
-            r[21].ud[0] = sx(call.sp() + 0x16f);
-            DC_MEMBER(SpriteRgba, alpha, call.ram, r[21].uw[0]) = static_cast<uint8_t>(0);
-            r[2].ud[0] = 1;
-            if (r[16].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = 0x40;
-                DC_MEMBER(SpriteRgba, alpha, call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = r[20].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = 0x1bf;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = r[20].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[19].uw[0];
-            r[2].ud[0] = 0x1c0;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = r[2].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x22dc1c)) // GetVif1Packet
-                return;
-        L22dc1c:
-            r[3].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-            r[4] = r[2];
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            r[6].ud[0] = sx(call.sp() + 0x100);
-            r[7].ud[0] = sx(call.sp() + 0x110);
-            r[8].ud[0] = sx(call.sp() + 0x168);
-            r[9].ud[0] = sx(call.sp() + 0x16c);
-            r[10] = r[8];
-            r[11] = r[9];
-            if (call.callGuest(8, 0x15c980, 0x22dc4c)) // set2DSprite
-                return;
-        L22dc4c:
-            DC_MEMBER(SpriteRgba, alpha, call.ram, r[22].uw[0]) = static_cast<uint8_t>(0);
-            DC_MEMBER(SpriteRgba, alpha, call.ram, r[21].uw[0]) = static_cast<uint8_t>(0x80);
-            r[2].ud[0] = 1;
-            if (r[16].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = 0x40;
-                DC_MEMBER(SpriteRgba, alpha, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[18].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[17].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = 0x1bf;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[18].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[17].uw[0];
-            r[2].ud[0] = 0x1c0;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[2].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x22dc9c)) // GetVif1Packet
-                return;
-        L22dc9c:
-            r[3].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-            r[4] = r[2];
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            r[6].ud[0] = sx(call.sp() + 0x120);
-            r[7].ud[0] = sx(call.sp() + 0x130);
-            r[8].ud[0] = sx(call.sp() + 0x168);
-            r[9].ud[0] = sx(call.sp() + 0x16c);
-            r[10] = r[8];
-            r[11] = r[9];
-            if (call.callGuest(8, 0x15c980, 0x22dccc)) // set2DSprite
-                return;
-        L22dccc:
-            if (r[17].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x80;
-                DC_MEMBER(SpriteRgba, alpha, call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-                DC_MEMBER(SpriteRgba, alpha, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-                r[3].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = r[3].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = 0;
-                r[2].ud[0] = sx(0x280u - r[18].uw[0]);
-                r[4].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[4].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = 0x1bf;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = r[3].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[4].uw[0];
-                r[2].ud[0] = 0x1c0;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[2].uw[0];
-                if (call.callGuest(8, 0x12e280, 0x22dd20)) // GetVif1Packet
-                    return;
-            L22dd20:
-                r[3].ud[0] = 1;
-                DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-                r[4] = r[2];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                r[6].ud[0] = sx(call.sp() + 0x140);
-                r[7].ud[0] = sx(call.sp() + 0x150);
-                r[8].ud[0] = sx(call.sp() + 0x168);
-                r[9].ud[0] = sx(call.sp() + 0x16c);
-                r[10] = r[8];
-                r[11] = r[9];
-                if (call.callGuest(8, 0x15c980, 0x22dd50)) // set2DSprite
-                    return;
-            }
-        L22dd50:
-            r[4] = {};
-            if (call.callGuest(8, 0x12f060, 0x22dd5c)) // MGSetGsTEXA
-                return;
+            Member(SpriteRgba, alpha, uint32_t(n8)) = 128;
+            Member(SpriteRgba, alpha, uint32_t(n7)) = 128;
+            int n13 = a2 + a3;
+            Pointer<IntRect>(frame + 0x150)->x = n13;
+            Member(IntRect, y, frame + 0x154) = 0;
+            int n14 = 640 - a2 - a3;
+            Member(IntRect, w, frame + 0x158) = n14;
+            Member(IntRect, h, frame + 0x15c) = Float(Float::raw(0x1bf)).bits;
+            Pointer<IntRect>(frame + 0x140)->x = n13;
+            Member(IntRect, y, frame + 0x144) = 0;
+            Member(IntRect, w, frame + 0x148) = n14;
+            Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0x1c0)).bits;
+            int vif1Packet4 = GetVif1Packet();
+            Pointer<StackArgs>(frame + 0)->arg9 = 1;
+            int n15 = frame + 0x168;
+            int n16 = frame + 0x16c;
+            set2DSprite7(vif1Packet4, frame + 0x90, frame + 0x140, frame + 0x150, n15, n16, n15, n16, *Pointer<uint32_t>(frame + 0));
         }
-    L22dd5c:
-    out:
-        call.close(0x170, saves);
+        MGSetGsTEXA(0);
     }
-    DC_RESUMES(0x22d9f0, 0x22da40, 0x22da6c, 0x22db34, 0x22db94, 0x22dbc4, 0x22dc1c, 0x22dc4c, 0x22dc9c, 0x22dccc,
-               0x22dd20, 0x22dd50, 0x22dd5c);
 
     // void DrawMainMenuIcon(int, int, int, int, int, int): a main menu icon (GetMenuIconInfo) drawn by sprite.
     DC_FUNCTION(0x22dfa0, "DrawMainMenuIcon__Fiiiiii", void, DrawMainMenuIcon, (int a0, int a1, int a2, int a3, int a4, int a5))
@@ -3731,47 +2999,47 @@ namespace dc::game
         setbilinear(0);
         Pointer<IntRect>(frame + 0xb0)->x = a5;
         Member(IntRect, y, frame + 0xb4) = a6;
-        Member(IntRect, w, frame + 0xb8) = 16;
-        Member(IntRect, h, frame + 0xbc) = 14;
+        Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0xe)).bits;
         Pointer<IntRect>(frame + 0xa0)->x = a0;
         Member(IntRect, y, frame + 0xa4) = a1;
-        Member(IntRect, w, frame + 0xa8) = 16;
-        Member(IntRect, h, frame + 0xac) = 14;
-        int n3 = (a4 << 2) + a4;
-        int n4 = ((n3 + (n3 << 2)) << 2) >> 7;
+        Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0xac) = Float(Float::raw(0xe)).bits;
+        int n3 = a4 * 5;
+        int n4 = (n3 * 20) >> 7;
         set2DSprite3(0, a7, frame + 0xa0, frame + 0xb0, n4 & 255);
         Pointer<IntRect>(frame + 0xd0)->x = a5;
         Member(IntRect, y, frame + 0xd4) = a6 + 14;
-        Member(IntRect, w, frame + 0xd8) = 16;
-        Member(IntRect, h, frame + 0xdc) = 36;
+        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x24)).bits;
         Pointer<IntRect>(frame + 0xc0)->x = a0;
         Member(IntRect, y, frame + 0xc4) = a1 + 14;
-        Member(IntRect, w, frame + 0xc8) = 16;
+        Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x10)).bits;
         Member(IntRect, h, frame + 0xcc) = n2;
         set2DSprite3(0, a7, frame + 0xc0, frame + 0xd0, n4 & 255);
         Pointer<IntRect>(frame + 0xf0)->x = a5;
         Member(IntRect, y, frame + 0xf4) = a6 + 50;
-        Member(IntRect, w, frame + 0xf8) = 16;
-        Member(IntRect, h, frame + 0xfc) = 14;
+        Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0xe)).bits;
         Pointer<IntRect>(frame + 0xe0)->x = a0;
         int n5 = n2 + (a1 + 14);
         Member(IntRect, y, frame + 0xe4) = n5;
-        Member(IntRect, w, frame + 0xe8) = 16;
-        Member(IntRect, h, frame + 0xec) = 14;
+        Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0xec) = Float(Float::raw(0xe)).bits;
         set2DSprite3(0, a7, frame + 0xe0, frame + 0xf0, n4 & 255);
         Pointer<IntRect>(frame + 0x110)->x = a5 + 16;
         Member(IntRect, y, frame + 0x114) = a6;
-        Member(IntRect, w, frame + 0x118) = 32;
-        Member(IntRect, h, frame + 0x11c) = 14;
+        Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0xe)).bits;
         Pointer<IntRect>(frame + 0x100)->x = a0 + 16;
         Member(IntRect, y, frame + 0x104) = a1;
         Member(IntRect, w, frame + 0x108) = n;
-        Member(IntRect, h, frame + 0x10c) = 14;
+        Member(IntRect, h, frame + 0x10c) = Float(Float::raw(0xe)).bits;
         set2DSprite3(0, a7, frame + 0x100, frame + 0x110, n4 & 255);
         Pointer<IntRect>(frame + 0x130)->x = a5 + 16;
         Member(IntRect, y, frame + 0x134) = a6 + 14;
-        Member(IntRect, w, frame + 0x138) = 32;
-        Member(IntRect, h, frame + 0x13c) = 36;
+        Member(IntRect, w, frame + 0x138) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x24)).bits;
         Pointer<IntRect>(frame + 0x120)->x = a0 + 16;
         Member(IntRect, y, frame + 0x124) = a1 + 14;
         Member(IntRect, w, frame + 0x128) = n;
@@ -3779,40 +3047,40 @@ namespace dc::game
         set2DSprite3(0, a7, frame + 0x120, frame + 0x130, n4 & 255);
         Pointer<IntRect>(frame + 0x150)->x = a5 + 16;
         Member(IntRect, y, frame + 0x154) = a6 + 50;
-        Member(IntRect, w, frame + 0x158) = 32;
-        Member(IntRect, h, frame + 0x15c) = 14;
+        Member(IntRect, w, frame + 0x158) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x15c) = Float(Float::raw(0xe)).bits;
         Pointer<IntRect>(frame + 0x140)->x = a0 + 16;
         Member(IntRect, y, frame + 0x144) = n5;
         Member(IntRect, w, frame + 0x148) = n;
-        Member(IntRect, h, frame + 0x14c) = 14;
+        Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0xe)).bits;
         set2DSprite3(0, a7, frame + 0x140, frame + 0x150, n4 & 255);
         Pointer<IntRect>(frame + 0x170)->x = a5 + 48;
         Member(IntRect, y, frame + 0x174) = a6;
-        Member(IntRect, w, frame + 0x178) = 16;
-        Member(IntRect, h, frame + 0x17c) = 14;
+        Member(IntRect, w, frame + 0x178) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x17c) = Float(Float::raw(0xe)).bits;
         int n6 = n + (a0 + 16);
         Pointer<IntRect>(frame + 0x160)->x = n6;
         Member(IntRect, y, frame + 0x164) = a1;
-        Member(IntRect, w, frame + 0x168) = 16;
-        Member(IntRect, h, frame + 0x16c) = 14;
+        Member(IntRect, w, frame + 0x168) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x16c) = Float(Float::raw(0xe)).bits;
         set2DSprite3(0, a7, frame + 0x160, frame + 0x170, n4 & 255);
         Pointer<IntRect>(frame + 0x190)->x = a5 + 48;
         Member(IntRect, y, frame + 0x194) = a6 + 14;
-        Member(IntRect, w, frame + 0x198) = 16;
-        Member(IntRect, h, frame + 0x19c) = 36;
+        Member(IntRect, w, frame + 0x198) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x19c) = Float(Float::raw(0x24)).bits;
         Pointer<IntRect>(frame + 0x180)->x = n6;
         Member(IntRect, y, frame + 0x184) = a1 + 14;
-        Member(IntRect, w, frame + 0x188) = 16;
+        Member(IntRect, w, frame + 0x188) = Float(Float::raw(0x10)).bits;
         Member(IntRect, h, frame + 0x18c) = n2;
         set2DSprite3(0, a7, frame + 0x180, frame + 0x190, n4 & 255);
         Pointer<IntRect>(frame + 0x1b0)->x = a5 + 48;
         Member(IntRect, y, frame + 0x1b4) = a6 + 50;
-        Member(IntRect, w, frame + 0x1b8) = 16;
-        Member(IntRect, h, frame + 0x1bc) = 14;
+        Member(IntRect, w, frame + 0x1b8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x1bc) = Float(Float::raw(0xe)).bits;
         Pointer<IntRect>(frame + 0x1a0)->x = n6;
         Member(IntRect, y, frame + 0x1a4) = n5;
-        Member(IntRect, w, frame + 0x1a8) = 16;
-        Member(IntRect, h, frame + 0x1ac) = 14;
+        Member(IntRect, w, frame + 0x1a8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x1ac) = Float(Float::raw(0xe)).bits;
         set2DSprite3(0, a7, frame + 0x1a0, frame + 0x1b0, n4 & 255);
     }
 
@@ -3985,7 +3253,7 @@ namespace dc::game
     {
         int n = a0 + 1;
         int i = (n << 4) + 80;
-        int n2 = (((a0 << 2) + a0) << 3) + 54;
+        int n2 = a0 * 40 + 54;
         if (n >= 5)
             i -= ((a0 - 4) << 5) + 16;
         a1->x = i;
@@ -4045,72 +3313,44 @@ namespace dc::game
     }
 
     // MapNoTransFunc(int): a leaf (no calls).
-    DC_ROUTINE(0x20ad80, "MapNoTransFunc__Fi", leaf, v0)
+    DC_FUNCTION(0x20ad80, "MapNoTransFunc__Fi", int, MapNoTransFunc, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
+        Frame<0x60> frame;
+        int mapNumbers = 0;
+        if (a0 < 10)
         {
-        case 0x20ade4: goto L20ade4;
-        default: break;
+            int n = frame + 0x48;
+            int map4 = int16_t(mapNoTrans().map4);
+            *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x2938f0);
+            Member(MapNoTransFuncFrame, mapNumbers[4], uint32_t(n + 8)) = map4;
+            mapNumbers = int16_t(Pointer<MapNoTransFuncFrame>(frame + 0)->mapNumbers[a0]);
         }
-        call.open(0x60, saves);
-        r[1].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        if (a0 >= 11 && a0 < 200)
         {
-            r[2].ud[0] = 0x290000;
-            r[5].ud[0] = sx(call.sp() + 0x48);
-            r[3].ud[0] = dword(call, 0x2938f0u);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(mapNoTrans(call.ram).map4));
-            dword(call, r[5].uw[0]) = r[3].ud[0];
-            DC_MEMBER(MapNoTransFuncFrame, mapNumbers[4], call.ram, r[5].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MapNoTransFuncFrame, mapNumbers, call.ram, ((r[4].uw[0] << 1) + call.sp()) + 0x48)));
-        }
-        r[3].ud[0] = sd(r[4].ud[0]) < 11 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 200 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            int i = 0x293900;
+            int i2 = frame + 0;
+            int i3 = 4;
+            do
             {
-                r[2].ud[0] = 0x290000;
-                r[6].ud[0] = 0x293900;
-                r[5].ud[0] = sx(call.sp() + 0x0);
-                r[3].ud[0] = 4;
-                for (;;)
-                {
-                L20ade4:
-                    lq(call.ram, r[6].uw[0], &r[2]);
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                    sq(call.ram, r[5].uw[0], &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                    if (sd(r[3].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x20ade4))
-                        return;
-                }
-                f[3] = word(call, r[6].uw[0]);
-                r[2].ud[0] = byte(call, r[6].uw[0] + 0x4);
-                word(call, r[5].uw[0]) = f[3];
-                byte(call, r[5].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + call.sp()) - 0xb)));
-            }
+                Quad quad = *Pointer<Quad>(i);
+                i += 16;
+                i3--;
+                *Pointer<Quad>(i2) = quad;
+                i2 += 16;
+            } while (turn(i3 > 0));
+            int n2 = *Pointer<uint8_t>(i + 4);
+            *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+            *Pointer<uint8_t>(i2 + 4) = n2;
+            mapNumbers = int8_t(*Pointer<uint8_t>(a0 + (frame + 0) - 11));
         }
-        r[3].ud[0] = sd(r[4].ud[0]) < 200 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(call.sp() + 0x58);
-            f[0] = gpWord(call, -0x7720);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x771c))));
-            word(call, r[3].uw[0]) = f[0];
-            half(call, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, ((r[4].uw[0] - 0xc8) + call.sp()) + 0x58)));
-        }
-    out:
-        call.close(0x60, saves);
+        if (a0 < 200)
+            return mapNumbers;
+        int n3 = frame + 0x58;
+        int n4 = int16_t(*Pointer<uint16_t>(0x2a20d4));
+        *Pointer<uint32_t>(n3) = *Pointer<uint32_t>(0x2a20d0);
+        *Pointer<uint16_t>(n3 + 4) = n4;
+        return int8_t(*Pointer<uint8_t>(a0 - 200 + (frame + 0) + 88));
     }
-    DC_RESUMES(0x20ad80, 0x20ade4);
 
     // BattleManualInit(int *, ...): it calls InitMenuManual.
     DC_FUNCTION(0x20b070, "BattleManualInit__FPiP1", void, BattleManualInit, (int a0, int a1))
@@ -4125,7 +3365,7 @@ namespace dc::game
     }
 
     // DrawStatusNumberNowAndMax(int *, int, int, int, int): it calls DrawMenuNumber, DrawMenu2DSprite.
-    DC_FUNCTION(0x20b1b0, "DrawStatusNumberNowAndMax__FPiiiii", int, DrawStatusNumberNowAndMax, (int a0, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x20b1b0, "DrawStatusNumberNowAndMax__FPiiiii", void, DrawStatusNumberNowAndMax, (int a0, int a1, int a2, int a3, int a4))
     {
         Frame<0x90> frame;
         World &w = world();
@@ -4134,16 +3374,16 @@ namespace dc::game
             Member(ScreenRect, y, frame + 0x64) += 12;
         int drawMenuNumber = DrawMenuNumber(*Pointer<uint32_t>(a0 + 4), a1, a2, w.stayTexture, frame + 0x60, a3, a4);
         int y = Member(ScreenRect, y, frame + 0x64);
-        Pointer<IntRect>(frame + 0x80)->x = 120;
+        Pointer<IntRect>(frame + 0x80)->x = Float(Float::raw(0x78)).bits;
         Member(IntRect, y, frame + 0x84) = y;
-        Member(IntRect, w, frame + 0x88) = 12;
-        Member(IntRect, h, frame + 0x8c) = 12;
+        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0xc)).bits;
         Pointer<IntRect>(frame + 0x70)->x = drawMenuNumber - 11;
         Member(IntRect, y, frame + 0x74) = a2;
-        Member(IntRect, w, frame + 0x78) = 12;
-        Member(IntRect, h, frame + 0x7c) = 12;
+        Member(IntRect, w, frame + 0x78) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0xc)).bits;
         DrawMenu2DSprite(w.stayTexture, frame + 0x70, frame + 0x80, a4);
-        return DrawMenuNumber(*Pointer<uint32_t>(a0), drawMenuNumber - 11, a2, w.stayTexture, frame + 0x60, a3, a4);
+        DrawMenuNumber(*Pointer<uint32_t>(a0), drawMenuNumber - 11, a2, w.stayTexture, frame + 0x60, a3, a4);
     }
 
     // MenuClsMes::InitMes(): a leaf (no calls).
@@ -4281,26 +3521,24 @@ namespace dc::game
     }
 
     // LoadFileMenuData(char *, unsigned int *): it calls GetPathReadDifferntLang, strcat, LoadFile.
-    DC_FUNCTION(0x22bb40, "LoadFileMenuData__FPcPUi", int, LoadFileMenuData, (int a0, int a1))
+    DC_FUNCTION(0x22bb40, "LoadFileMenuData__FPcPUi", void, LoadFileMenuData, (int a0, int a1))
     {
         Frame<0x40> frame;
         GetPathReadDifferntLang(0x1da8fd0);
         strcat(0x1da8fd0, a0);
         LoadFile(0x1da8fd0, a1, frame + 0x3c);
-        return Pointer<FileSize>(frame + 0x3c)->size;
     }
 
     // Get3DPosTo2DPos(CFrame *, int *): it calls CFrame::GetWorldPosition, MGRotTransPers2D.
-    DC_FUNCTION(0x22c020, "Get3DPosTo2DPos__FP6CFramePi", int, Get3DPosTo2DPos, (int a0, Pointer<IntVector> a1))
+    DC_FUNCTION(0x22c020, "Get3DPosTo2DPos__FP6CFramePi", void, Get3DPosTo2DPos, (int a0, Pointer<IntVector> a1))
     {
         Frame<0x50> frame;
         int n = frame + 0x30;
         *Pointer<Quad>(n) = *Pointer<Quad>(0x294590);
         CFrame_GetWorldPosition(a0, frame + 0x20, n);
-        int mGRotTransPers2D = MGRotTransPers2D(frame + 0x40, frame + 0x20, 0);
+        MGRotTransPers2D(frame + 0x40, frame + 0x20, 0);
         a1->x = *Pointer<uint32_t>(frame + 0x40);
         a1->y = *Pointer<uint32_t>(frame + 0x44);
-        return mGRotTransPers2D;
     }
 
     // GetMenuCommonFontW(int, int): a leaf (no calls).
@@ -4357,7 +3595,7 @@ namespace dc::game
             int n = a0 + 12;
             Pointer<MenuClipY>(frame + 0xe0)->y = a1 + 10;
             int n2 = a5 - 1;
-            *Pointer<uint32_t>(frame + 0xe4) = (((n2 << 3) + n2) << 1) + 132;
+            *Pointer<uint32_t>(frame + 0xe4) = n2 * 18 + 132;
             Pointer<MenuClipV>(frame + 0xe8)->v = 176;
             Pointer<MenuClipHeight>(frame + 0xec)->height = 20;
             MenuTextureClip(frame + 0xe0, frame + 0xe8, frame + 0xec, a2, a3 - 2);
@@ -4368,7 +3606,7 @@ namespace dc::game
                 int v = Pointer<MenuClipV>(frame + 0xe8)->v;
                 Pointer<IntRect>(frame + 0xa0)->x = *Pointer<uint32_t>(frame + 0xe4);
                 Member(IntRect, y, frame + 0xa4) = v;
-                Member(IntRect, w, frame + 0xa8) = 18;
+                Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x12)).bits;
                 Member(IntRect, h, frame + 0xac) = height;
                 if (a7)
                     DrawObjectVibe(n, y, w.stayTexture, frame + 0xa0, 128, 128);
@@ -4376,7 +3614,7 @@ namespace dc::game
                 {
                     Pointer<IntRect>(frame + 0xc0)->x = n;
                     Member(IntRect, y, frame + 0xc4) = y;
-                    Member(IntRect, w, frame + 0xc8) = 18;
+                    Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x12)).bits;
                     Member(IntRect, h, frame + 0xcc) = height;
                     DrawMenu2DSprite(w.stayTexture, frame + 0xc0, frame + 0xa0, a6);
                 }
@@ -4394,7 +3632,7 @@ namespace dc::game
         int v2 = Pointer<MenuClipV>(frame + 0xe8)->v;
         Pointer<IntRect>(frame + 0xb0)->x = *Pointer<uint32_t>(frame + 0xe4);
         Member(IntRect, y, frame + 0xb4) = v2;
-        Member(IntRect, w, frame + 0xb8) = 32;
+        Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x20)).bits;
         Member(IntRect, h, frame + 0xbc) = height2;
         if (a7)
         {
@@ -4404,7 +3642,7 @@ namespace dc::game
         int y2 = Pointer<MenuClipY>(frame + 0xe0)->y;
         Pointer<IntRect>(frame + 0xd0)->x = a0;
         Member(IntRect, y, frame + 0xd4) = y2;
-        Member(IntRect, w, frame + 0xd8) = 32;
+        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x20)).bits;
         Member(IntRect, h, frame + 0xdc) = height2;
         DrawMenu2DSprite(retCTex, frame + 0xd0, frame + 0xb0, int64_t(uint64_t(a6) << 39) >> 39);
     }
@@ -4420,569 +3658,241 @@ namespace dc::game
 
     // ClsMes::DrawMesWin_sub(CTexture *, int, int, int): it calls AreaAddPos, LinerInterpolation, fptosi, SetspRGBA,
     // set2DSprite.
-    DC_ROUTINE(0x152030, "DrawMesWin_sub__6ClsMesFP8CTextureiii", calls, v0)
+    DC_FUNCTION(0x152030, "DrawMesWin_sub__6ClsMesFP8CTextureiii", void, ClsMes_DrawMesWin_sub, (Pointer<ClsMes> self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xb0}, {30, 0xa0}, {23, 0x90}, {22, 0x80},
-                                                                    {21, 0x70}, {20, 0x60}, {19, 0x50}, {18, 0x40},
-                                                                    {17, 0x30}, {16, 0x20}};
-        switch (call.from)
+        Frame<0x2f0> frame;
+        World &w = world();
+        uint32_t n = a4;
+        Member(DrawMesWinSubFrame, box[0], frame + 0x170) = self->frameX;
+        int n2 = frame + 0x174;
+        Member(DrawMesWinSubFrame, box[1], uint32_t(n2)) = self->frameY;
+        int n3 = frame + 0x178;
+        Member(DrawMesWinSubFrame, box[2], uint32_t(n3)) = self->frameX + self->frameWidth;
+        int n4 = frame + 0x17c;
+        Member(DrawMesWinSubFrame, box[3], uint32_t(n4)) = self->frameY + self->frameHeight;
+        Member(DrawMesWinSubFrame, point[0], frame + 0x2e0) = self->centerX;
+        int n5 = frame + 0x2e4;
+        Member(DrawMesWinSubFrame, point[1], uint32_t(n5)) = self->centerY;
+        int n6 = frame + 0x170;
+        AreaAddPos(n6, frame + 0x2e0, n6);
+        if (self->tailOn)
         {
-        case 0x1520e4: goto L1520e4;
-        case 0x152114: goto L152114;
-        case 0x152138: goto L152138;
-        case 0x15215c: goto L15215c;
-        case 0x152198: goto L152198;
-        case 0x1521c4: goto L1521c4;
-        case 0x152204: goto L152204;
-        case 0x152210: goto L152210;
-        case 0x152238: goto L152238;
-        case 0x152244: goto L152244;
-        case 0x152264: goto L152264;
-        case 0x152280: goto L152280;
-        case 0x1522c0: goto L1522c0;
-        case 0x1522dc: goto L1522dc;
-        case 0x152338: goto L152338;
-        case 0x15236c: goto L15236c;
-        case 0x152378: goto L152378;
-        case 0x152394: goto L152394;
-        case 0x1523a0: goto L1523a0;
-        case 0x1523b4: goto L1523b4;
-        case 0x1523c4: goto L1523c4;
-        case 0x152450: goto L152450;
-        case 0x15245c: goto L15245c;
-        case 0x152478: goto L152478;
-        case 0x152484: goto L152484;
-        case 0x152498: goto L152498;
-        case 0x1524a8: goto L1524a8;
-        case 0x152588: goto L152588;
-        case 0x1525e4: goto L1525e4;
-        case 0x152644: goto L152644;
-        case 0x152698: goto L152698;
-        case 0x1526ec: goto L1526ec;
-        case 0x152744: goto L152744;
-        case 0x1527a0: goto L1527a0;
-        case 0x152800: goto L152800;
-        case 0x152868: goto L152868;
-        case 0x1528e0: goto L1528e0;
-        default: break;
-        }
-        call.open(0x2f0, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0x1c) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x18) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10) = f[20];
-        r[19] = r[4];
-        r[21] = r[5];
-        r[23] = r[6];
-        r[30] = r[7];
-        DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0x16c) = r[8].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, box[0], call.ram, call.sp() + 0x170) = DC_FIELD(ClsMes, frameX, call.ram, r[4].uw[0]);
-        r[20].ud[0] = sx(call.sp() + 0x174);
-        DC_MEMBER(DrawMesWinSubFrame, box[1], call.ram, r[20].uw[0]) = DC_FIELD(ClsMes, frameY, call.ram, r[4].uw[0]);
-        r[18].ud[0] = sx(call.sp() + 0x178);
-        DC_MEMBER(DrawMesWinSubFrame, box[2], call.ram, r[18].uw[0]) = DC_FIELD(ClsMes, frameX, call.ram, r[4].uw[0]) + DC_FIELD(ClsMes, frameWidth, call.ram, r[4].uw[0]);
-        r[3].ud[0] = sx(DC_FIELD(ClsMes, frameY, call.ram, r[4].uw[0]));
-        r[17].ud[0] = sx(call.sp() + 0x17c);
-        DC_MEMBER(DrawMesWinSubFrame, box[3], call.ram, r[17].uw[0]) = r[3].uw[0] + DC_FIELD(ClsMes, frameHeight, call.ram, r[4].uw[0]);
-        DC_MEMBER(DrawMesWinSubFrame, point[0], call.ram, call.sp() + 0x2e0) = DC_FIELD(ClsMes, centerX, call.ram, r[4].uw[0]);
-        r[2].ud[0] = sx(DC_FIELD(ClsMes, centerY, call.ram, r[4].uw[0]));
-        r[16].ud[0] = sx(call.sp() + 0x2e4);
-        DC_MEMBER(DrawMesWinSubFrame, point[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x170);
-        r[5].ud[0] = sx(call.sp() + 0x2e0);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x14c620, 0x1520e4)) // AreaAddPos
-            return;
-    L1520e4:
-        r[2].ud[0] = sx(DC_FIELD(ClsMes, tailOn, call.ram, r[19].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            DC_MEMBER(DrawMesWinSubFrame, point[0], call.ram, call.sp() + 0x2e0) = DC_FIELD(ClsMes, tailTipX, call.ram, r[19].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(ClsMes, tailTipY, call.ram, r[19].uw[0]));
-            DC_MEMBER(DrawMesWinSubFrame, point[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x170);
-            r[5].ud[0] = sx(call.sp() + 0x2e0);
-            r[6] = r[4];
-            if (call.callGuest(8, 0x14c620, 0x152114)) // AreaAddPos
-                return;
-        L152114:
-            DC_MEMBER(DrawMesWinSubFrame, point[0], call.ram, call.sp() + 0x2e0) = DC_FIELD(ClsMes, tailCorner0X, call.ram, r[19].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(ClsMes, tailCorner0Y, call.ram, r[19].uw[0]));
-            DC_MEMBER(DrawMesWinSubFrame, point[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x170);
-            r[5].ud[0] = sx(call.sp() + 0x2e0);
-            r[6] = r[4];
-            if (call.callGuest(8, 0x14c620, 0x152138)) // AreaAddPos
-                return;
-        L152138:
-            DC_MEMBER(DrawMesWinSubFrame, point[0], call.ram, call.sp() + 0x2e0) = DC_FIELD(ClsMes, tailCorner1X, call.ram, r[19].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(ClsMes, tailCorner1Y, call.ram, r[19].uw[0]));
-            DC_MEMBER(DrawMesWinSubFrame, point[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x170);
-            r[5].ud[0] = sx(call.sp() + 0x2e0);
-            r[6] = r[4];
-            if (call.callGuest(8, 0x14c620, 0x15215c)) // AreaAddPos
-                return;
-        L15215c:
-            r[3].ud[0] = sx(DC_FIELD(ClsMes, balloonShape, call.ram, r[19].uw[0]));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
+            Member(DrawMesWinSubFrame, point[0], frame + 0x2e0) = self->tailTipX;
+            Member(DrawMesWinSubFrame, point[1], uint32_t(n5)) = self->tailTipY;
+            int n7 = frame + 0x170;
+            AreaAddPos(n7, frame + 0x2e0, n7);
+            Member(DrawMesWinSubFrame, point[0], frame + 0x2e0) = self->tailCorner0X;
+            Member(DrawMesWinSubFrame, point[1], uint32_t(n5)) = self->tailCorner0Y;
+            int n8 = frame + 0x170;
+            AreaAddPos(n8, frame + 0x2e0, n8);
+            Member(DrawMesWinSubFrame, point[0], frame + 0x2e0) = self->tailCorner1X;
+            Member(DrawMesWinSubFrame, point[1], uint32_t(n5)) = self->tailCorner1Y;
+            int n9 = frame + 0x170;
+            AreaAddPos(n9, frame + 0x2e0, n9);
+            if (self->balloonShape == 2)
             {
-                DC_MEMBER(DrawMesWinSubFrame, point[0], call.ram, call.sp() + 0x2e0) = DC_FIELD(ClsMes, tailTipX, call.ram, r[19].uw[0]) - 0x5;
-                r[2].ud[0] = sx(DC_FIELD(ClsMes, tailTipY, call.ram, r[19].uw[0]) - 0x5);
-                DC_MEMBER(DrawMesWinSubFrame, point[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x170);
-                r[5].ud[0] = sx(call.sp() + 0x2e0);
-                r[6] = r[4];
-                if (call.callGuest(8, 0x14c620, 0x152198)) // AreaAddPos
-                    return;
-            L152198:
-                DC_MEMBER(DrawMesWinSubFrame, point[0], call.ram, call.sp() + 0x2e0) = DC_FIELD(ClsMes, tailTipX, call.ram, r[19].uw[0]) + 0x5;
-                r[2].ud[0] = sx(DC_FIELD(ClsMes, tailTipY, call.ram, r[19].uw[0]) + 0x5);
-                DC_MEMBER(DrawMesWinSubFrame, point[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x170);
-                r[5].ud[0] = sx(call.sp() + 0x2e0);
-                r[6] = r[4];
-                if (call.callGuest(8, 0x14c620, 0x1521c4)) // AreaAddPos
-                    return;
+                Member(DrawMesWinSubFrame, point[0], frame + 0x2e0) = self->tailTipX - 5;
+                Member(DrawMesWinSubFrame, point[1], uint32_t(n5)) = self->tailTipY - 5;
+                int n10 = frame + 0x170;
+                AreaAddPos(n10, frame + 0x2e0, n10);
+                Member(DrawMesWinSubFrame, point[0], frame + 0x2e0) = self->tailTipX + 5;
+                Member(DrawMesWinSubFrame, point[1], uint32_t(n5)) = self->tailTipY + 5;
+                int n11 = frame + 0x170;
+                AreaAddPos(n11, frame + 0x2e0, n11);
             }
         }
-    L1521c4:
-        r[3].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, box[0], call.ram, call.sp() + 0x170));
-        DC_MEMBER(DrawMesWinSubFrame, boxTop, call.ram, call.sp() + 0xc0) = DC_MEMBER(DrawMesWinSubFrame, box[1], call.ram, r[20].uw[0]);
-        r[4].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, box[3], call.ram, r[17].uw[0]));
-        r[18].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, box[2], call.ram, r[18].uw[0]) - r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, boxTop, call.ram, call.sp() + 0xc0));
-        r[17].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
-        f[12] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, centerX, call.ram, r[19].uw[0]));
-        f[0] = r[3].uw[0];
-        f[13] = bozo::ps2f::fromInt(f[0]);
-        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        if (call.callGuest(8, 0x14c600, 0x152204)) // LinerInterpolation
-            return;
-    L152204:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x152210)) // fptosi
-            return;
-    L152210:
-        r[22] = r[2];
-        f[12] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, centerY, call.ram, r[19].uw[0]));
-        r[2].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, boxTop, call.ram, call.sp() + 0xc0));
-        f[0] = r[2].uw[0];
-        f[13] = bozo::ps2f::fromInt(f[0]);
-        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        if (call.callGuest(8, 0x14c600, 0x152238)) // LinerInterpolation
-            return;
-    L152238:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x152244)) // fptosi
-            return;
-    L152244:
-        r[16] = r[2];
-        f[20] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x152264)) // fptosi
-            return;
-    L152264:
-        r[18] = r[2];
-        f[0] = bozo::ps2f::fromInt(r[17].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x152280)) // fptosi
-            return;
-    L152280:
-        r[20] = r[2];
-        r[17] = r[16];
-        r[16].ud[0] = sx(r[16].uw[0] - DC_MEMBER(DrawMesWinSubFrame, boxTop, call.ram, call.sp() + 0xc0));
-        r[23].ud[0] = sx(r[22].uw[0] + r[23].uw[0]);
-        r[17].ud[0] = sx(r[17].uw[0] + r[30].uw[0]);
-        r[3].ud[0] = sx(DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0x16c));
-        if (r[3].ud[0] == 0)
-            goto L152870;
-        r[4].ud[0] = sx(call.sp() + 0x2e8);
-        r[5].ud[0] = 0x80;
-        r[6] = r[5];
-        r[7] = r[5];
-        r[8] = r[5];
-        if (call.callGuest(8, 0x152010, 0x1522c0)) // SetspRGBA
-            return;
-    L1522c0:
-        r[4].ud[0] = sx(call.sp() + 0x2ec);
-        r[5].ud[0] = 0x60;
-        r[6] = r[5];
-        r[7] = r[5];
-        r[8].ud[0] = 0x80;
-        if (call.callGuest(8, 0x152010, 0x1522dc)) // SetspRGBA
-            return;
-    L1522dc:
-        r[2].ud[0] = sx(world().mesAbsDrawOff);
-        if (r[2].ud[0] == 0)
+        int box = Member(DrawMesWinSubFrame, box[0], frame + 0x170);
+        uint32_t box2 = Member(DrawMesWinSubFrame, box[1], uint32_t(n2));
+        int n12 = Member(DrawMesWinSubFrame, box[2], uint32_t(n3)) - box;
+        int n13 = Member(DrawMesWinSubFrame, box[3], uint32_t(n4)) - box2;
+        int fptosi2 = fptosi(LinerInterpolation(Float(int(self->centerX)), Float(box), asFloat(self->fade)));
+        int fptosi3 = fptosi(LinerInterpolation(Float(int(self->centerY)), Float(int(box2)), asFloat(self->fade)));
+        Float fade = asFloat(self->fade);
+        int fptosi4 = fptosi(Float(n12) * fade);
+        int fptosi5 = fptosi(Float(n13) * fade);
+        int n14 = fptosi3 - box2;
+        int n15 = fptosi2 + a2;
+        int n16 = fptosi3 + a3;
+        if (!n)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x190) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x194) = r[16].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x198) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x19c) = r[20].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = r[23].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x184) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x188) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x18c) = r[20].uw[0];
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x180);
-            r[7].ud[0] = sx(call.sp() + 0x190);
-            r[8].ud[0] = sx(call.sp() + 0x2ec);
-            r[9] = r[8];
-            r[10] = r[8];
-            r[11] = r[8];
-            if (call.callGuest(8, 0x15c980, 0x152338)) // set2DSprite
-                return;
-        }
-    L152338:
-        f[0] = DC_FIELD(ClsMes, frameX, call.ram, r[19].uw[0]);
-        f[20] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameY, call.ram, r[19].uw[0]));
-        f[21] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameWidth, call.ram, r[19].uw[0]));
-        f[22] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameHeight, call.ram, r[19].uw[0]));
-        f[1] = DC_FIELD(ClsMes, centerX, call.ram, r[19].uw[0]);
-        f[12] = bozo::ps2f::fromInt(f[1]);
-        f[13] = bozo::ps2f::fromInt(f[0]);
-        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        if (call.callGuest(8, 0x14c600, 0x15236c)) // LinerInterpolation
-            return;
-    L15236c:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x152378)) // fptosi
-            return;
-    L152378:
-        r[22] = r[2];
-        f[0] = DC_FIELD(ClsMes, centerY, call.ram, r[19].uw[0]);
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        f[13] = f[20];
-        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        if (call.callGuest(8, 0x14c600, 0x152394)) // LinerInterpolation
-            return;
-    L152394:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x1523a0)) // fptosi
-            return;
-    L1523a0:
-        r[17] = r[2];
-        f[20] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[21], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x1523b4)) // fptosi
-            return;
-    L1523b4:
-        r[23] = r[2];
-        f[12] = bozo::fmul(call.ctx, f[22], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x1523c4)) // fptosi
-            return;
-    L1523c4:
-        DC_MEMBER(DrawMesWinSubFrame, height, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-        f[4] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameWidth, call.ram, r[19].uw[0]));
-        f[2] = 0x40c00000;
-        f[13] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameX, call.ram, r[19].uw[0])), bozo::fdiv(call.ctx, f[4], f[2]));
-        f[3] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameHeight, call.ram, r[19].uw[0]));
-        f[21] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameY, call.ram, r[19].uw[0])), bozo::fdiv(call.ctx, f[3], f[2]));
-        f[2] = 0x40000000;
-        r[2].ud[0] = 0x40400000;
-        f[1] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[4]), f[1]);
-        f[23] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[3]), f[1]);
-        f[0] = DC_FIELD(ClsMes, centerX, call.ram, r[19].uw[0]);
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        f[14] = f[20];
-        if (call.callGuest(8, 0x14c600, 0x152450)) // LinerInterpolation
-            return;
-    L152450:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x15245c)) // fptosi
-            return;
-    L15245c:
-        r[16] = r[2];
-        f[0] = DC_FIELD(ClsMes, centerY, call.ram, r[19].uw[0]);
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        f[13] = f[21];
-        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        if (call.callGuest(8, 0x14c600, 0x152478)) // LinerInterpolation
-            return;
-    L152478:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x152484)) // fptosi
-            return;
-    L152484:
-        r[18] = r[2];
-        f[20] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[22], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x152498)) // fptosi
-            return;
-    L152498:
-        r[19] = r[2];
-        f[12] = bozo::fmul(call.ctx, f[23], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x1524a8)) // fptosi
-            return;
-    L1524a8:
-        r[20] = r[2];
-        DC_MEMBER(DrawMesWinSubFrame, middleX, call.ram, call.sp() + 0x150) = r[16].uw[0] + r[19].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, topY, call.ram, call.sp() + 0xdc) = r[17].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, middleY, call.ram, call.sp() + 0xe0) = r[18].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, bottomY, call.ram, call.sp() + 0xf0) = r[18].uw[0] + r[2].uw[0];
-        r[30].ud[0] = sx(r[16].uw[0] - r[22].uw[0]);
-        r[23].ud[0] = sx(((r[22].uw[0] + r[23].uw[0]) - r[16].uw[0]) - r[19].uw[0]);
-        DC_MEMBER(DrawMesWinSubFrame, topHeight, call.ram, call.sp() + 0x100) = r[18].uw[0] - r[17].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, bottomHeight, call.ram, call.sp() + 0x110) = ((r[17].uw[0] + DC_MEMBER(DrawMesWinSubFrame, height, call.ram, call.sp() + 0xd8)) - r[18].uw[0]) - r[20].uw[0];
-        r[3].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, boxTop, call.ram, call.sp() + 0xc0));
-        r[17].ud[0] = sx(r[17].uw[0] - r[3].uw[0]);
-        r[18].ud[0] = sx(r[18].uw[0] - r[3].uw[0]);
-        DC_MEMBER(DrawMesWinSubFrame, relBottomY, call.ram, call.sp() + 0x120) = r[18].uw[0] + r[2].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, relTopHeight, call.ram, call.sp() + 0x130) = r[18].uw[0] - r[17].uw[0];
-        DC_MEMBER(DrawMesWinSubFrame, relBottomHeight, call.ram, call.sp() + 0x140) = ((r[17].uw[0] + DC_MEMBER(DrawMesWinSubFrame, height, call.ram, call.sp() + 0xd8)) - r[18].uw[0]) - r[20].uw[0];
-        r[3].ud[0] = sx(world().mesAbsDrawOff);
-        if (r[3].ud[0] == 0)
-        {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1b0) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1b4) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1b8) = r[30].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1bc) = DC_MEMBER(DrawMesWinSubFrame, relTopHeight, call.ram, call.sp() + 0x130);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1a0) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1a4) = DC_MEMBER(DrawMesWinSubFrame, topY, call.ram, call.sp() + 0xdc);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1a8) = r[30].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ac) = DC_MEMBER(DrawMesWinSubFrame, topHeight, call.ram, call.sp() + 0x100);
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x1a0);
-            r[7].ud[0] = sx(call.sp() + 0x1b0);
-            r[8].ud[0] = sx(call.sp() + 0x2ec);
-            r[9] = r[8];
-            r[10] = r[8];
-            r[11].ud[0] = sx(call.sp() + 0x2e8);
-            if (call.callGuest(8, 0x15c980, 0x152588)) // set2DSprite
-                return;
-        L152588:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1d0) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1d4) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1d8) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1dc) = DC_MEMBER(DrawMesWinSubFrame, relTopHeight, call.ram, call.sp() + 0x130);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1c0) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1c4) = DC_MEMBER(DrawMesWinSubFrame, topY, call.ram, call.sp() + 0xdc);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1c8) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1cc) = DC_MEMBER(DrawMesWinSubFrame, topHeight, call.ram, call.sp() + 0x100);
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x1c0);
-            r[7].ud[0] = sx(call.sp() + 0x1d0);
-            r[8].ud[0] = sx(call.sp() + 0x2ec);
-            r[9] = r[8];
-            r[10].ud[0] = sx(call.sp() + 0x2e8);
-            r[11] = r[10];
-            if (call.callGuest(8, 0x15c980, 0x1525e4)) // set2DSprite
-                return;
-        L1525e4:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1f0) = DC_MEMBER(DrawMesWinSubFrame, middleX, call.ram, call.sp() + 0x150);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1f4) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1f8) = r[23].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1fc) = DC_MEMBER(DrawMesWinSubFrame, relTopHeight, call.ram, call.sp() + 0x130);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1e0) = DC_MEMBER(DrawMesWinSubFrame, middleX, call.ram, call.sp() + 0x150);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1e4) = DC_MEMBER(DrawMesWinSubFrame, topY, call.ram, call.sp() + 0xdc);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1e8) = r[23].uw[0];
-            r[2].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, topHeight, call.ram, call.sp() + 0x100));
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ec) = r[2].uw[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x1e0);
-            r[7].ud[0] = sx(call.sp() + 0x1f0);
-            r[8].ud[0] = sx(call.sp() + 0x2ec);
-            r[9] = r[8];
-            r[10].ud[0] = sx(call.sp() + 0x2e8);
-            r[11] = r[8];
-            if (call.callGuest(8, 0x15c980, 0x152644)) // set2DSprite
-                return;
-        L152644:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x210) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x214) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x218) = r[30].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x21c) = r[20].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x200) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x204) = DC_MEMBER(DrawMesWinSubFrame, middleY, call.ram, call.sp() + 0xe0);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x208) = r[30].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x20c) = r[20].uw[0];
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x200);
-            r[7].ud[0] = sx(call.sp() + 0x210);
-            r[8].ud[0] = sx(call.sp() + 0x2ec);
-            r[9].ud[0] = sx(call.sp() + 0x2e8);
-            r[10] = r[8];
-            r[11] = r[9];
-            if (call.callGuest(8, 0x15c980, 0x152698)) // set2DSprite
-                return;
-        L152698:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x230) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x234) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x238) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x23c) = r[20].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x220) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x224) = DC_MEMBER(DrawMesWinSubFrame, middleY, call.ram, call.sp() + 0xe0);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x228) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x22c) = r[20].uw[0];
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x220);
-            r[7].ud[0] = sx(call.sp() + 0x230);
-            r[8].ud[0] = sx(call.sp() + 0x2e8);
-            r[9] = r[8];
-            r[10] = r[8];
-            r[11] = r[8];
-            if (call.callGuest(8, 0x15c980, 0x1526ec)) // set2DSprite
-                return;
-        L1526ec:
-            r[2].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, middleX, call.ram, call.sp() + 0x150));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x250) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x254) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x258) = r[23].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x25c) = r[20].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x240) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x244) = DC_MEMBER(DrawMesWinSubFrame, middleY, call.ram, call.sp() + 0xe0);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x248) = r[23].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x24c) = r[20].uw[0];
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x240);
-            r[7].ud[0] = sx(call.sp() + 0x250);
-            r[8].ud[0] = sx(call.sp() + 0x2e8);
-            r[9].ud[0] = sx(call.sp() + 0x2ec);
-            r[10] = r[8];
-            r[11] = r[9];
-            if (call.callGuest(8, 0x15c980, 0x152744)) // set2DSprite
-                return;
-        L152744:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x270) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x274) = DC_MEMBER(DrawMesWinSubFrame, relBottomY, call.ram, call.sp() + 0x120);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x278) = r[30].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x27c) = DC_MEMBER(DrawMesWinSubFrame, relBottomHeight, call.ram, call.sp() + 0x140);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x260) = r[22].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x264) = DC_MEMBER(DrawMesWinSubFrame, bottomY, call.ram, call.sp() + 0xf0);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x268) = r[30].uw[0];
-            r[2].ud[0] = sx(DC_MEMBER(DrawMesWinSubFrame, bottomHeight, call.ram, call.sp() + 0x110));
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x26c) = r[2].uw[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x260);
-            r[7].ud[0] = sx(call.sp() + 0x270);
-            r[8].ud[0] = sx(call.sp() + 0x2ec);
-            r[9].ud[0] = sx(call.sp() + 0x2e8);
-            r[10] = r[8];
-            r[11] = r[8];
-            if (call.callGuest(8, 0x15c980, 0x1527a0)) // set2DSprite
-                return;
-        L1527a0:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x290) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x294) = DC_MEMBER(DrawMesWinSubFrame, relBottomY, call.ram, call.sp() + 0x120);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x298) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x29c) = DC_MEMBER(DrawMesWinSubFrame, relBottomHeight, call.ram, call.sp() + 0x140);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x280) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x284) = DC_MEMBER(DrawMesWinSubFrame, bottomY, call.ram, call.sp() + 0xf0);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x288) = r[19].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x28c) = DC_MEMBER(DrawMesWinSubFrame, bottomHeight, call.ram, call.sp() + 0x110);
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x280);
-            r[7].ud[0] = sx(call.sp() + 0x290);
-            r[8].ud[0] = sx(call.sp() + 0x2e8);
-            r[9] = r[8];
-            r[10].ud[0] = sx(call.sp() + 0x2ec);
-            r[11] = r[10];
-            if (call.callGuest(8, 0x15c980, 0x152800)) // set2DSprite
-                return;
-        L152800:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2b0) = DC_MEMBER(DrawMesWinSubFrame, middleX, call.ram, call.sp() + 0x150);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2b4) = DC_MEMBER(DrawMesWinSubFrame, relBottomY, call.ram, call.sp() + 0x120);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2b8) = r[23].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2bc) = DC_MEMBER(DrawMesWinSubFrame, relBottomHeight, call.ram, call.sp() + 0x140);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2a0) = DC_MEMBER(DrawMesWinSubFrame, middleX, call.ram, call.sp() + 0x150);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2a4) = DC_MEMBER(DrawMesWinSubFrame, bottomY, call.ram, call.sp() + 0xf0);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2a8) = r[23].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2ac) = DC_MEMBER(DrawMesWinSubFrame, bottomHeight, call.ram, call.sp() + 0x110);
-            r[2].ud[0] = 1;
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x2a0);
-            r[7].ud[0] = sx(call.sp() + 0x2b0);
-            r[8].ud[0] = sx(call.sp() + 0x2e8);
-            r[9].ud[0] = sx(call.sp() + 0x2ec);
-            r[10] = r[9];
-            r[11] = r[9];
-            if (call.callGuest(8, 0x15c980, 0x152868)) // set2DSprite
-                return;
-        L152868:
-            goto L1528e0;
-        L152870:
-            r[3].ud[0] = sx(world().mesAbsDrawOff);
-            if (r[3].ud[0] == 0)
+            if (!w.mesAbsDrawOff)
             {
-                r[2].ud[0] = sx(DC_FIELD(ClsMes, alpha, call.ram, r[19].uw[0]));
-                r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                }
-                else
-                {
-                    r[2].ud[0] = 0x80;
-                }
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2d0) = r[22].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2d4) = r[16].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2d8) = r[18].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2dc) = r[20].uw[0];
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2c0) = r[23].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2c4) = r[17].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2c8) = r[18].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2cc) = r[20].uw[0];
-                r[11].ud[0] = r[2].ud[0] & 0xff;
-                r[4].ud[0] = 0;
-                r[5] = r[21];
-                r[6].ud[0] = sx(call.sp() + 0x2c0);
-                r[7].ud[0] = sx(call.sp() + 0x2d0);
-                r[8] = {};
-                r[9] = {};
-                r[10] = {};
-                if (call.callGuest(8, 0x15c630, 0x1528e0)) // set2DSprite
-                    return;
+                int alpha = self->alpha;
+                if (alpha >= 128)
+                    alpha = 128;
+                Pointer<IntRect>(frame + 0x2d0)->x = fptosi2;
+                Member(IntRect, y, frame + 0x2d4) = n14;
+                Member(IntRect, w, frame + 0x2d8) = fptosi4;
+                Member(IntRect, h, frame + 0x2dc) = fptosi5;
+                Pointer<IntRect>(frame + 0x2c0)->x = n15;
+                Member(IntRect, y, frame + 0x2c4) = n16;
+                Member(IntRect, w, frame + 0x2c8) = fptosi4;
+                Member(IntRect, h, frame + 0x2cc) = fptosi5;
+                set2DSprite6(0, a1, frame + 0x2c0, frame + 0x2d0, 0, 0, 0, alpha & 255);
             }
         }
-    L1528e0:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0x1c);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x18);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10);
-    out:
-        call.close(0x2f0, saves);
+        else
+        {
+            SetspRGBA(frame + 0x2e8, 128, 128, 128, 128);
+            SetspRGBA(frame + 0x2ec, 96, 96, 96, 128);
+            if (!w.mesAbsDrawOff)
+            {
+                Pointer<IntRect>(frame + 0x190)->x = fptosi2;
+                Member(IntRect, y, frame + 0x194) = n14;
+                Member(IntRect, w, frame + 0x198) = fptosi4;
+                Member(IntRect, h, frame + 0x19c) = fptosi5;
+                Pointer<IntRect>(frame + 0x180)->x = n15;
+                Member(IntRect, y, frame + 0x184) = n16;
+                Member(IntRect, w, frame + 0x188) = fptosi4;
+                Member(IntRect, h, frame + 0x18c) = fptosi5;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n17 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x180, frame + 0x190, n17, n17, n17, n17, *Pointer<uint32_t>(frame + 0));
+            }
+            Float f = Float(int(self->frameY));
+            Float f2 = Float(int(self->frameWidth));
+            Float f3 = Float(int(self->frameHeight));
+            int fptosi6 = fptosi(LinerInterpolation(Float(int(self->centerX)), Float(int(self->frameX)), asFloat(self->fade)));
+            int fptosi7 = fptosi(LinerInterpolation(Float(int(self->centerY)), f, asFloat(self->fade)));
+            Float fade2 = asFloat(self->fade);
+            int fptosi8 = fptosi(f2 * fade2);
+            uint32_t fptosi9 = fptosi(f3 * fade2);
+            Float f4 = Float(int(self->frameWidth));
+            Float f5 = Float(int(self->frameHeight));
+            Float f6 = Float(int(self->frameY)) + f5 / 6.0f;
+            int fptosi10 = fptosi(LinerInterpolation(Float(int(self->centerX)), Float(int(self->frameX)) + f4 / 6.0f, fade2));
+            int fptosi11 = fptosi(LinerInterpolation(Float(int(self->centerY)), f6, asFloat(self->fade)));
+            Float fade3 = asFloat(self->fade);
+            int fptosi12 = fptosi(2.0f * f4 / 3.0f * fade3);
+            int fptosi13 = fptosi(2.0f * f5 / 3.0f * fade3);
+            uint32_t n18 = fptosi10 + fptosi12;
+            uint32_t n19 = fptosi7;
+            uint32_t n20 = fptosi11;
+            uint32_t n21 = fptosi11 + fptosi13;
+            int n22 = fptosi10 - fptosi6;
+            int n23 = fptosi6 + fptosi8 - fptosi10 - fptosi12;
+            uint32_t n24 = fptosi11 - fptosi7;
+            uint32_t n25 = fptosi7 + fptosi9 - fptosi11 - fptosi13;
+            int n26 = box2;
+            int n27 = fptosi7 - n26;
+            int n28 = fptosi11 - n26;
+            uint32_t n29 = n28 + fptosi13;
+            uint32_t n30 = n28 - n27;
+            uint32_t n31 = n27 + fptosi9 - n28 - fptosi13;
+            if (!w.mesAbsDrawOff)
+            {
+                Pointer<IntRect>(frame + 0x1b0)->x = fptosi6;
+                Member(IntRect, y, frame + 0x1b4) = n27;
+                Member(IntRect, w, frame + 0x1b8) = n22;
+                Member(IntRect, h, frame + 0x1bc) = n30;
+                Pointer<IntRect>(frame + 0x1a0)->x = fptosi6;
+                Member(IntRect, y, frame + 0x1a4) = n19;
+                Member(IntRect, w, frame + 0x1a8) = n22;
+                Member(IntRect, h, frame + 0x1ac) = n24;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n32 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x1a0, frame + 0x1b0, n32, n32, n32, frame + 0x2e8, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x1d0)->x = fptosi10;
+                Member(IntRect, y, frame + 0x1d4) = n27;
+                Member(IntRect, w, frame + 0x1d8) = fptosi12;
+                Member(IntRect, h, frame + 0x1dc) = n30;
+                Pointer<IntRect>(frame + 0x1c0)->x = fptosi10;
+                Member(IntRect, y, frame + 0x1c4) = n19;
+                Member(IntRect, w, frame + 0x1c8) = fptosi12;
+                Member(IntRect, h, frame + 0x1cc) = n24;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n33 = frame + 0x2ec;
+                int n34 = frame + 0x2e8;
+                set2DSprite7(0, a1, frame + 0x1c0, frame + 0x1d0, n33, n33, n34, n34, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x1f0)->x = n18;
+                Member(IntRect, y, frame + 0x1f4) = n27;
+                Member(IntRect, w, frame + 0x1f8) = n23;
+                Member(IntRect, h, frame + 0x1fc) = n30;
+                Pointer<IntRect>(frame + 0x1e0)->x = n18;
+                Member(IntRect, y, frame + 0x1e4) = n19;
+                Member(IntRect, w, frame + 0x1e8) = n23;
+                Member(IntRect, h, frame + 0x1ec) = n24;
+                Pointer<StackArgs>(frame + 0)->arg9 = 0;
+                int n35 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x1e0, frame + 0x1f0, n35, n35, frame + 0x2e8, n35, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x210)->x = fptosi6;
+                Member(IntRect, y, frame + 0x214) = n28;
+                Member(IntRect, w, frame + 0x218) = n22;
+                Member(IntRect, h, frame + 0x21c) = fptosi13;
+                Pointer<IntRect>(frame + 0x200)->x = fptosi6;
+                Member(IntRect, y, frame + 0x204) = n20;
+                Member(IntRect, w, frame + 0x208) = n22;
+                Member(IntRect, h, frame + 0x20c) = fptosi13;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n36 = frame + 0x2ec;
+                int n37 = frame + 0x2e8;
+                set2DSprite7(0, a1, frame + 0x200, frame + 0x210, n36, n37, n36, n37, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x230)->x = fptosi10;
+                Member(IntRect, y, frame + 0x234) = n28;
+                Member(IntRect, w, frame + 0x238) = fptosi12;
+                Member(IntRect, h, frame + 0x23c) = fptosi13;
+                Pointer<IntRect>(frame + 0x220)->x = fptosi10;
+                Member(IntRect, y, frame + 0x224) = n20;
+                Member(IntRect, w, frame + 0x228) = fptosi12;
+                Member(IntRect, h, frame + 0x22c) = fptosi13;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n38 = frame + 0x2e8;
+                set2DSprite7(0, a1, frame + 0x220, frame + 0x230, n38, n38, n38, n38, *Pointer<uint32_t>(frame + 0));
+                int n39 = n18;
+                Pointer<IntRect>(frame + 0x250)->x = n39;
+                Member(IntRect, y, frame + 0x254) = n28;
+                Member(IntRect, w, frame + 0x258) = n23;
+                Member(IntRect, h, frame + 0x25c) = fptosi13;
+                Pointer<IntRect>(frame + 0x240)->x = n39;
+                Member(IntRect, y, frame + 0x244) = n20;
+                Member(IntRect, w, frame + 0x248) = n23;
+                Member(IntRect, h, frame + 0x24c) = fptosi13;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n40 = frame + 0x2e8;
+                int n41 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x240, frame + 0x250, n40, n41, n40, n41, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x270)->x = fptosi6;
+                Member(IntRect, y, frame + 0x274) = n29;
+                Member(IntRect, w, frame + 0x278) = n22;
+                Member(IntRect, h, frame + 0x27c) = n31;
+                Pointer<IntRect>(frame + 0x260)->x = fptosi6;
+                Member(IntRect, y, frame + 0x264) = n21;
+                Member(IntRect, w, frame + 0x268) = n22;
+                Member(IntRect, h, frame + 0x26c) = n25;
+                Pointer<StackArgs>(frame + 0)->arg9 = 0;
+                int n42 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x260, frame + 0x270, n42, frame + 0x2e8, n42, n42, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x290)->x = fptosi10;
+                Member(IntRect, y, frame + 0x294) = n29;
+                Member(IntRect, w, frame + 0x298) = fptosi12;
+                Member(IntRect, h, frame + 0x29c) = n31;
+                Pointer<IntRect>(frame + 0x280)->x = fptosi10;
+                Member(IntRect, y, frame + 0x284) = n21;
+                Member(IntRect, w, frame + 0x288) = fptosi12;
+                Member(IntRect, h, frame + 0x28c) = n25;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n43 = frame + 0x2e8;
+                int n44 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x280, frame + 0x290, n43, n43, n44, n44, *Pointer<uint32_t>(frame + 0));
+                Pointer<IntRect>(frame + 0x2b0)->x = n18;
+                Member(IntRect, y, frame + 0x2b4) = n29;
+                Member(IntRect, w, frame + 0x2b8) = n23;
+                Member(IntRect, h, frame + 0x2bc) = n31;
+                Pointer<IntRect>(frame + 0x2a0)->x = n18;
+                Member(IntRect, y, frame + 0x2a4) = n21;
+                Member(IntRect, w, frame + 0x2a8) = n23;
+                Member(IntRect, h, frame + 0x2ac) = n25;
+                Pointer<StackArgs>(frame + 0)->arg9 = 1;
+                int n45 = frame + 0x2ec;
+                set2DSprite7(0, a1, frame + 0x2a0, frame + 0x2b0, frame + 0x2e8, n45, n45, n45, *Pointer<uint32_t>(frame + 0));
+            }
+        }
     }
-    DC_RESUMES(0x152030, 0x1520e4, 0x152114, 0x152138, 0x15215c, 0x152198, 0x1521c4, 0x152204, 0x152210, 0x152238,
-               0x152244, 0x152264, 0x152280, 0x1522c0, 0x1522dc, 0x152338, 0x15236c, 0x152378, 0x152394, 0x1523a0,
-               0x1523b4, 0x1523c4, 0x152450, 0x15245c, 0x152478, 0x152484, 0x152498, 0x1524a8, 0x152588, 0x1525e4,
-               0x152644, 0x152698, 0x1526ec, 0x152744, 0x1527a0, 0x152800, 0x152868, 0x1528e0);
 
     // ClsMes::MakeFukidashi(sceVif1Packet *): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, CTextureManager::GetTexture, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode and others.
-    DC_FUNCTION(0x151ad0, "MakeFukidashi__6ClsMesFP13sceVif1Packet", int, ClsMes_MakeFukidashi, (Pointer<ClsMes> self, int a1))
+    DC_FUNCTION(0x151ad0, "MakeFukidashi__6ClsMesFP13sceVif1Packet", void, ClsMes_MakeFukidashi, (Pointer<ClsMes> self, int a1))
     {
         Frame<0xb0> frame;
         MGGetFBuffTex(frame + 0x90);
@@ -5011,8 +3921,8 @@ namespace dc::game
         MGSetGsTEST(frame + 0xa8);
         Pointer<IntRect>(frame + 0x60)->x = 0;
         Member(IntRect, y, frame + 0x64) = 0;
-        Member(IntRect, w, frame + 0x68) = 10240;
-        Member(IntRect, h, frame + 0x6c) = 3584;
+        Member(IntRect, w, frame + 0x68) = Float(Float::raw(0x2800)).bits;
+        Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0xe00)).bits;
         MGFillBox(frame + 0x60, 0, 0, 0, 0);
         MGSetGsZBUF(frame + 0xa0);
         MGSetGsTEST(frame + 0xa8);
@@ -5044,12 +3954,12 @@ namespace dc::game
                     alpha = 128;
                 Pointer<IntRect>(frame + 0x80)->x = 0;
                 Member(IntRect, y, frame + 0x84) = 0;
-                Member(IntRect, w, frame + 0x88) = 128;
-                Member(IntRect, h, frame + 0x8c) = 128;
+                Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x80)).bits;
+                Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0x80)).bits;
                 Pointer<IntRect>(frame + 0x70)->x = i2 << 7;
                 Member(IntRect, y, frame + 0x74) = i << 7;
-                Member(IntRect, w, frame + 0x78) = 128;
-                Member(IntRect, h, frame + 0x7c) = 128;
+                Member(IntRect, w, frame + 0x78) = Float(Float::raw(0x80)).bits;
+                Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x80)).bits;
                 Myset2DSprite(*Pointer<uint32_t>(0x2a23c4), texture22, frame + 0x70, frame + 0x80, 128, 128, 128, alpha & 255);
             }
         }
@@ -5062,7 +3972,7 @@ namespace dc::game
         sceVif1PkAddGsAD(a1, 78, *Pointer<uint64_t>(0x2a23e0));
         sceVif1PkAddGsAD(a1, 66, *Pointer<uint64_t>(0x2a23e8));
         sceVif1PkCloseGifTag(a1);
-        return sceVif1PkCloseDirectCode(a1);
+        sceVif1PkCloseDirectCode(a1);
     }
     DC_REPLACED(0x151ad0);
 }

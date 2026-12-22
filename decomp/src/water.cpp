@@ -24,15 +24,15 @@ namespace dc::game
     }
 
     // void CWater::DrawVu1(RenderInfo *, sceVif1Packet *, ...): the water's packet built.
-    DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", int, CWater_DrawVu1, (Pointer<CWater> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, int a1, int a2, int a3))
     {
         Frame<0x90> frame;
         if (CWater_CheckClip(self))
-            return 0;
+            return;
         CFrame_GetLWMatrix(self.address + 176, frame + 0x40);
-        CWater_CreateVUData(self, *Pointer<uint32_t>((((*Pointer<uint32_t>(0x2a23b0) ^ 1) & 255) << 2) + self.address + 100), 0x1c75520);
+        CWater_CreateVUData(self, *Pointer<uint32_t>((((*Pointer<uint32_t>(0x2a23b0) != 0 ^ 1) & 255) << 2) + self.address + 100), 0x1c75520);
         *Pointer<uint32_t>(a1 + 804) = 0;
-        return callAt<int>(Pointer<CVisualVu1Vtbl>(self->visualVtable)->drawVu1Packet, int(self.address + 112), a2, int(frame + 0x40), a1, 15, 0, 0, 0);
+        callAt<int>(Pointer<CVisualVu1Vtbl>(self->visualVtable)->drawVu1Packet, int(self.address + 112), a2, int(frame + 0x40), a1, 15, 0, 0, 0);
     }
 
     // CWater::CheckClip(): it calls CFrame::GetWorldPosition, VectorMaxMin, MGClipBox.
@@ -110,57 +110,29 @@ namespace dc::game
     }
 
     // CWater::Shake(int, int, float): a leaf (no calls).
-    DC_ROUTINE(0x161370, "Shake__6CWaterFiif", leaf, v0)
+    DC_FUNCTION(0x161370, "Shake__6CWaterFiif", void, CWater_Shake, (Pointer<CWater> self, int a1, int a2, Float a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        r[3].ud[0] = sx(DC_FIELD(CWater, rows, call.ram, r[4].uw[0]));
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
-        if (r[3].ud[0] == 0)
-        {
-            call.ctx->pc = 0x161380; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[5].ud[0] = call.ctx->hi;
-        r[7].ud[0] = sx(DC_FIELD(CWater, columns, call.ram, r[4].uw[0]));
-        bozo::div(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[7].uw[0]);
-        if (r[7].ud[0] == 0)
-        {
-            call.ctx->pc = 0x161398; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[6].ud[0] = call.ctx->hi;
-        if (sd(r[5].ud[0]) <= 0)
-        {
-            r[5].ud[0] = 1;
-        }
-        if (sd(r[6].ud[0]) <= 0)
-        {
-            r[6].ud[0] = 1;
-        }
-        r[3].ud[0] = sx(r[3].uw[0] - 0x2);
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5] = r[3];
-        }
-        r[3].ud[0] = sx(r[7].uw[0] - 0x2);
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[6] = r[3];
-        }
-        r[6].ud[0] = sx(r[6].uw[0] << 2);
-        r[3].ud[0] = sx(DC_FIELD(CWater, heights, call.ram, r[4].uw[0]));
-        r[4].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[7].uw[0]);
-        r[3].ud[0] = sx(r[4].uw[0] + (r[3].uw[0] << 2));
-        f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0]), f[12]);
-        word(call, r[3].uw[0]) = f[0];
-        return;
+        int rows = self->rows;
+        int n = a1 % rows;
+        int columns = self->columns;
+        int n2 = a2 % columns;
+        if (n <= 0)
+            n = 1;
+        if (n2 <= 0)
+            n2 = 1;
+        int n3 = rows - 2;
+        if (n3 < n)
+            n = n3;
+        int n4 = columns - 2;
+        if (n4 < n2)
+            n2 = n4;
+        int n5 = self->heights + (n2 << 2) + ((n * columns) << 2);
+        *Pointer<uint32_t>(n5) = (asFloat(*Pointer<uint32_t>(n5)) + a3).bits;
     }
 
     // CWater::SetSize(int, int, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Align64,
     // CWater::CreateVUData, CDataAlloc2_1_::Alloc64.
-    DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", int, CWater_SetSize, (Pointer<CWater> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int a1, int a2, int a3))
     {
         Frame<0x3b0> frame;
         Pointer<CDataAlloc2> dataAlloc2(a3);
@@ -198,8 +170,7 @@ namespace dc::game
         int createVUData = CWater_CreateVUData(self, self->vuDataA, frame + 0x60);
         CDataAlloc2_1_Alloc(dataAlloc2, createVUData);
         self->vuDataB = CDataAlloc2_1_Alloc64(dataAlloc2, createVUData);
-        int createVUData2 = CWater_CreateVUData(self, self->vuDataB, frame + 0x60);
+        CWater_CreateVUData(self, self->vuDataB, frame + 0x60);
         self->vuDataBuilt = 1;
-        return createVUData2;
     }
 }

@@ -70,7 +70,7 @@ namespace dc::game
             loopTurned();
             int n4 = wantedCount << 2;
             Element(EventItemSelect, wanted, uint32_t(n4 + 0x1da8b2c)) = *Pointer<uint32_t>(wanted + n4);
-            at_104698(0x29ed38);
+            printf(int(0x29ed38), int(*Pointer<uint32_t>(wanted + (int8_t(eventItemSelect().wantedCount) << 2))));
             int wantedCount2 = int8_t(eventItemSelect().wantedCount);
             if (int(*Pointer<uint32_t>(wanted + (wantedCount2 << 2))) < 0)
                 break;
@@ -79,9 +79,9 @@ namespace dc::game
         eventItemSelect().choice = -1;
         eventItemSelect().vanish = vanish;
         if (eventItemSelect().vanish)
-            at_104698(0x29ed50);
+            printf(int(0x29ed50));
         else
-            at_104698(0x29ed70);
+            printf(int(0x29ed70));
         int n5 = frame + 0x90;
         uint64_t n6 = *Pointer<uint64_t>(0x294100);
         *Pointer<Quad>(n5) = *Pointer<Quad>(0x2940f0);
@@ -182,7 +182,6 @@ namespace dc::game
     {
         Frame<0x1a0> frame;
         World &w = world();
-        // The eased place: from to the place (an int, as a float) by a quarter.
         if (w.eventItemLoaded)
         {
             int n = 128;
@@ -226,7 +225,7 @@ namespace dc::game
                 DrawEventItemBoard(*Pointer<uint32_t>(frame + 0xbc), eventItemRows2, fptosi3, fptosi4, n, n2);
                 eventItemRows2 += 40;
             }
-            at_103568(frame + 0xc0, 0, 200);
+            memset(frame + 0xc0, 0, 200);
             int i3 = 0;
             int i4 = 0;
             for (;;)
@@ -509,7 +508,7 @@ namespace dc::game
                 }
                 else
                 {
-                    at_104698(0x29edf0 /* "Miss\tselected itemNo = %d\n" */);
+                    printf(int(0x29edf0 /* "Miss\tselected itemNo = %d\n" */), int(*Pointer<uint32_t>(chosen)), i7);
                     ComMenuSePlay(1);
                     n = 1;
                     if (eventItemSelect().kind)
@@ -568,18 +567,18 @@ namespace dc::game
         Pointer<IntRect>(frame + 0xa0)->x = a2;
         Member(IntRect, y, frame + 0xa4) = 0;
         Member(IntRect, w, frame + 0xa8) = a3;
-        Member(IntRect, h, frame + 0xac) = 148;
+        Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x94)).bits;
         int n2 = *Pointer<uint32_t>(frame + 0x88);
         Pointer<IntRect>(frame + 0x90)->x = *Pointer<uint32_t>(frame + 0x80);
         Member(IntRect, y, frame + 0x94) = n;
         Member(IntRect, w, frame + 0x98) = n2;
-        Member(IntRect, h, frame + 0x9c) = 148;
+        Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0x94)).bits;
         DrawMenu2DSprite(a0, frame + 0x90, frame + 0xa0, a5);
         int n3 = n + 148;
         Pointer<IntRect>(frame + 0xc0)->x = a2;
-        Member(IntRect, y, frame + 0xc4) = 148;
+        Member(IntRect, y, frame + 0xc4) = Float(Float::raw(0x94)).bits;
         Member(IntRect, w, frame + 0xc8) = a3;
-        Member(IntRect, h, frame + 0xcc) = 20;
+        Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x14)).bits;
         int n4 = *Pointer<uint32_t>(frame + 0x8c) + 50;
         Pointer<IntRect>(frame + 0xb0)->x = *Pointer<uint32_t>(frame + 0x80);
         Member(IntRect, y, frame + 0xb4) = n3;
@@ -587,13 +586,13 @@ namespace dc::game
         Member(IntRect, h, frame + 0xbc) = n4;
         DrawMenu2DSprite(a0, frame + 0xb0, frame + 0xc0, a5);
         Pointer<IntRect>(frame + 0xe0)->x = a2;
-        Member(IntRect, y, frame + 0xe4) = 198;
+        Member(IntRect, y, frame + 0xe4) = Float(Float::raw(0xc6)).bits;
         Member(IntRect, w, frame + 0xe8) = a3;
-        Member(IntRect, h, frame + 0xec) = 30;
+        Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x1e)).bits;
         Pointer<IntRect>(frame + 0xd0)->x = *Pointer<uint32_t>(frame + 0x80);
         Member(IntRect, y, frame + 0xd4) = n3 + n4;
         Member(IntRect, w, frame + 0xd8) = n2;
-        Member(IntRect, h, frame + 0xdc) = 30;
+        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x1e)).bits;
         DrawMenu2DSprite(a0, frame + 0xd0, frame + 0xe0, a5);
     }
 }

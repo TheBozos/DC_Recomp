@@ -53,7 +53,7 @@ namespace dc::game
         w.mapInfoWater = 0;
         w.mapInfoLastWater = 0;
         w.mapInfoDebug = 0;
-        while (turn(true))
+        do
         {
             int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x30);
             if (nextTAG < 0)
@@ -63,7 +63,7 @@ namespace dc::game
                 return;
             }
             callAt<void>(*Pointer<uint32_t>((nextTAG << 2) + kHandlers), int(frame + 0x454));
-        }
+        } while (turn(true));
     }
 
     // void CommandDEBUG(void **args): the DEBUG flag set.
@@ -80,10 +80,10 @@ namespace dc::game
         int mapInfoMotionParts = w.mapInfoMotionParts;
         if (mapInfoMotionParts >= 4)
             return;
-        int n = (mapInfoMotionParts << 2) + mapInfoMotionParts;
-        int n2 = w.interiorInfo + ((n + (n << 2)) << 2) + 15664;
+        int n = mapInfoMotionParts * 5;
+        int n2 = w.interiorInfo + n * 20 + 15664;
         w.mapInfoMotionParts = mapInfoMotionParts + 1;
-        at_105568(n2);
+        strcpy(n2, kPartsPrefix);
         strcat(n2, args->args[0]);
         uint32_t n3 = 0;
         for (;;)
@@ -97,119 +97,64 @@ namespace dc::game
     // void CommandWATER_SURFACE(void **args): the next of eight water surfaces (0xC0 bytes each from interiorInfo's +
     // 0x3EC0): its name args[0], two ints, three vectors of three floats (w 1), four floats, six ints; - 1 at + 0x18;
     // it becomes the last surface.
-    DC_ROUTINE(0x1a0240, "CommandWATER_SURFACE__FPPv", calls, none)
+    DC_FUNCTION(0x1a0240, "CommandWATER_SURFACE__FPPv", void, CommandWATER_SURFACE2, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        // Each argument's word to the surface: its offset there, and whether the original moves it through f0.
-        struct Copy
-        {
-            uint8_t to;
-            bool viaFloat;
-        };
-        static constexpr Copy kCopies[21] = {{0x10, false}, {0x14, false}, {0x20, true}, {0x24, true}, {0x28, true},
-                                             {0x2c, false}, {0x30, true},  {0x34, true},  {0x38, true}, {0x3c, false},
-                                             {0x40, true},  {0x44, true},  {0x48, true},  {0x4c, false}, {0x60, true},
-                                             {0x64, true},  {0x68, true},  {0x6c, true},  {0x50, false}, {0x54, false},
-                                             {0x58, false}};
-        uint32_t arg = 4;
-        if (call.from == 0x1a0294)
-            goto named;
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[4].ud[0] = sx(w.mapInfoWater);
-        r[1].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) << 6);
-        r[16].ud[0] = sx((world().interiorInfo + r[3].uw[0]) + 0x3ec0);
-        r[2].ud[0] = sx(r[4].uw[0] + 1);
-        w.mapInfoWater = r[2].uw[0];
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-        r[4] = r[16];
-        if (call.callGuest(8, kStrcpy, 0x1a0294))
+        int mapInfoWater = w.mapInfoWater;
+        if (mapInfoWater >= 8)
             return;
-    named:
-        for (const Copy &c : kCopies)
-        {
-            if (c.to == 0x2c || c.to == 0x3c || c.to == 0x4c) // the vectors' w: 1.0f
-            {
-                if (c.to == 0x2c)
-                    r[4].ud[0] = 0x3f800000;
-                word(call, r[16].uw[0] + c.to) = r[4].uw[0];
-                continue;
-            }
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + arg));
-            arg += 4;
-            if (c.viaFloat)
-            {
-                f[0] = word(call, r[3].uw[0]);
-                word(call, r[16].uw[0] + c.to) = f[0];
-            }
-            else
-            {
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
-                word(call, r[16].uw[0] + c.to) = r[3].uw[0];
-            }
-        }
-        for (const uint8_t to : {0x70, 0x74, 0x78})
-        {
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + arg));
-            arg += 4;
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
-            word(call, r[16].uw[0] + to) = r[3].uw[0];
-        }
-        r[3].ud[0] = sx(0xffffffff);
-        word(call, r[16].uw[0] + 0x18) = 0xffffffff;
-        w.mapInfoLastWater = r[16].uw[0];
-    out:
-        call.close(0x30, saves);
+        int n = w.interiorInfo + mapInfoWater * 192 + 16064;
+        w.mapInfoWater = mapInfoWater + 1;
+        strcpy(n, args->args[0]);
+        *Pointer<uint32_t>(n + 16) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4));
+        *Pointer<uint32_t>(n + 20) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8));
+        *Pointer<uint32_t>(n + 32) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 12));
+        *Pointer<uint32_t>(n + 36) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 16));
+        *Pointer<uint32_t>(n + 40) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 20));
+        *Pointer<uint32_t>(n + 44) = 0x3f800000;
+        *Pointer<uint32_t>(n + 48) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 24));
+        *Pointer<uint32_t>(n + 52) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 28));
+        *Pointer<uint32_t>(n + 56) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 32));
+        *Pointer<uint32_t>(n + 60) = 0x3f800000;
+        *Pointer<uint32_t>(n + 64) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 36));
+        *Pointer<uint32_t>(n + 68) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 40));
+        *Pointer<uint32_t>(n + 72) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 44));
+        *Pointer<uint32_t>(n + 76) = 0x3f800000;
+        *Pointer<uint32_t>(n + 96) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 48));
+        *Pointer<uint32_t>(n + 100) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 52));
+        *Pointer<uint32_t>(n + 104) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 56));
+        *Pointer<uint32_t>(n + 108) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 60));
+        *Pointer<uint32_t>(n + 80) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 64));
+        *Pointer<uint32_t>(n + 84) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 68));
+        *Pointer<uint32_t>(n + 88) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 72));
+        *Pointer<uint32_t>(n + 112) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 76));
+        *Pointer<uint32_t>(n + 116) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 80));
+        *Pointer<uint32_t>(n + 120) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 84));
+        *Pointer<uint32_t>(n + 24) = -1;
+        w.mapInfoLastWater = n;
     }
-    DC_RESUMES(0x1a0240, 0x1a0294);
     // void CommandWATER_SHAKE(void **args): on the last water surface, the first of its shakes (16 bytes each from
     // + 0x80) whose two floats (+ 0x88, + 0x8C) are both 0 takes args[0..1] (ints, as floats) and args[3], args[2].
     // The search is unbounded, as in the original.
-    DC_ROUTINE(0x1a03d0, "CommandWATER_SHAKE__FPPv", leaf, none)
+    DC_FUNCTION(0x1a03d0, "CommandWATER_SHAKE__FPPv", void, CommandWATER_SHAKE2, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        if (call.from == 0x1a03e0)
-            goto shake;
-        r[6].ud[0] = sx(world().mapInfoLastWater);
-        if (r[6].ud[0] == 0)
+        int mapInfoLastWater = world().mapInfoLastWater;
+        if (!mapInfoLastWater)
             return;
-        r[3] = {};
-        for (;;)
+        int i = 0;
+        int n;
+        do
         {
-        shake:
-            r[5].ud[0] = sx((r[3].uw[0] << 4) + r[6].uw[0]);
-            f[0] = word(call, r[5].uw[0] + 0x8c);
-            f[1] = 0;
-            call.leaveCondition(bozo::ps2f::eq(f[1], f[0]));
-            if (bozo::ps2f::eq(f[1], f[0]))
-            {
-                f[0] = word(call, r[5].uw[0] + 0x88);
-                call.leaveCondition(bozo::ps2f::eq(f[1], f[0]));
-                if (bozo::ps2f::eq(f[1], f[0]))
-                    break;
-            }
-            r[3].ud[0] = sx(r[3].uw[0] + 1);
-            if (call.checkpoint(32, 0x1a03e0))
-                return;
-        }
-        for (const auto [from, to, toFloat] : {std::tuple{0u, 0x80u, true}, std::tuple{4u, 0x84u, true},
-                                               std::tuple{0xcu, 0x88u, false}, std::tuple{8u, 0x8cu, false}})
-        {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + from));
-            f[0] = word(call, r[3].uw[0]);
-            if (toFloat)
-                f[0] = bozo::ps2f::fromInt(f[0]);
-            word(call, r[5].uw[0] + to) = f[0];
-        }
+            n = (i << 4) + mapInfoLastWater;
+            if (0.0f == asFloat(*Pointer<uint32_t>(n + 140)) && 0.0f == asFloat(*Pointer<uint32_t>(n + 136)))
+                break;
+            i++;
+        } while (turn(true));
+        *Pointer<uint32_t>(n + 128) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(args)))).bits;
+        *Pointer<uint32_t>(n + 132) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(args + 4)))).bits;
+        *Pointer<uint32_t>(n + 136) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n + 140) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
     }
-    DC_RESUMES(0x1a03d0, 0x1a03e0);
 
     // void SetCameraPos(CFrame *frame, CCamera *camera, CCharacter *who): the map's camera boxes: the first 8 records
     // of kind 7 among the map's info (gp - 0x6D40, its count gp - 0x6D3C) copied into 8 stack frames (the flag at
@@ -219,288 +164,120 @@ namespace dc::game
     // frames past leaving it (interiorMapWord, which EditInLoop clears too); the camera then sits at that frame's world
     // position 17 up from the default (0x26A6A0) and looks at who. Its 60-frame counter (a function static with its
     // started byte) left guest RAM for the native world (world.h: cameraPosCount).
-    DC_ROUTINE(0x19e520, "SetCameraPos__FP6CFrameP7CCameraP10CCharacter", calls, none)
+    DC_FUNCTION(0x19e520, "SetCameraPos__FP6CFrameP7CCameraP10CCharacter", void, SetCameraPos, (int cframe, int camera, Pointer<CCharacter> who))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x1860> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        static constexpr uint32_t kFrames[8] = {0xf0, 0x3e0, 0x6d0, 0x9c0, 0xcb0, 0xfa0, 0x1290, 0x1580};
-        static constexpr uint32_t kMade[8] = {0x19e56c, 0x19e578, 0x19e584, 0x19e590, 0x19e59c, 0x19e5a8, 0x19e5b4,
-                                              0x19e5c0};
-        uint32_t made = 0;
-        switch (call.from)
+        static constexpr uint32_t kFrames[] = {240, 0x3e0, 0x6d0, 0x9c0, 0xcb0, 0xfa0, 0x1290, 0x1580};
+        uint32_t n;
+        Pointer<EditPartFunction> mapRecords;
+        int i, i2, frame2, frame3, n2, n3, i3, inverseMatrix, interiorCameraFrame, n4;
+        int n5;
+        Pointer<CameraBox> cameraBox, cameraBox2;
+        Float f, f2, f3;
+        n = 0;
+        mapRecords = Pointer<EditPartFunction>(w.mapRecords);
+        callAt<void>(Pointer<CCharacterVtbl>(who->vtable)->getPositionPtr, int(who.address), int(frame + 0x70), int(who.address));
+        while (n < 8)
         {
-        case 0x19e560: goto posed;
-        case 0x19e56c: made = 1; goto construct;
-        case 0x19e578: made = 2; goto construct;
-        case 0x19e584: made = 3; goto construct;
-        case 0x19e590: made = 4; goto construct;
-        case 0x19e59c: made = 5; goto construct;
-        case 0x19e5a8: made = 6; goto construct;
-        case 0x19e5b4: made = 7; goto construct;
-        case 0x19e5c0: made = 8; goto construct;
-        case 0x19e5d0: goto record;
-        case 0x19e618: goto corner1;
-        case 0x19e628: goto corner2;
-        case 0x19e634: goto unit;
-        case 0x19e64c: goto searched;
-        case 0x19e664: goto matrixGot;
-        case 0x19e678: goto multiplied;
-        case 0x19e688: goto boxSet;
-        case 0x19e6e0: goto box;
-        case 0x19e720: goto inverted;
-        case 0x19e73c: goto applied;
-        case 0x19e87c: goto worldPos;
-        case 0x19e8a8: goto camPos;
-        case 0x19e8b8: goto camRef;
-        case 0x19e8d4: goto camNextPos;
-        case 0x19e8f0: goto out;
-        default: break;
+            CFrame_construct(frame + 0 + kFrames[int(n)]);
+            n++;
         }
-        call.open(0x1860, saves);
-        r[20] = r[5];
-        r[17].ud[0] = sx(w.mapRecords);
-        r[4] = r[6];
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[6].uw[0]) + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x19e560)) // who's position (virtual)
-            return;
-    posed:
-    construct:
-        for (; made < 8; ++made)
+        i = 0;
+        i2 = 0;
+        while (turn(i2 < w.mapRecordCount))
         {
-            r[4].ud[0] = sx(call.sp() + kFrames[made]);
-            if (call.callGuest(8, 0x12a1c0, kMade[made])) // CFrame::CFrame
-                return;
-        }
-        r[18] = {};
-        r[16] = {};
-        goto recordTest;
-    record:
-        r[4].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[17].uw[0]));
-        r[3].ud[0] = 7;
-        if (r[4].ud[0] != 7)
-            goto recordNext;
-        r[19].ud[0] = sx(((((((r[18].uw[0] << 1) + r[18].uw[0]) << 4) - r[18].uw[0]) << 4) + call.sp()) + 0x90);
-        r[2].ud[0] = sx(DC_FIELD(EditPartFunction, id, call.ram, r[17].uw[0]));
-        DC_FIELD(CameraBox, id, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[21].ud[0] = sx(DC_FIELD(EditPartFunction, frame, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(r[19].uw[0] + 0x2d0);
-        r[5].ud[0] = sx(r[17].uw[0] + 0x60);
-        if (call.callGuest(8, 0x121830, 0x19e618)) // sceVu0CopyVector
-            return;
-    corner1:
-        r[4].ud[0] = sx(r[19].uw[0] + 0x2c0);
-        r[5].ud[0] = sx(r[17].uw[0] + 0x70);
-        if (call.callGuest(8, 0x121830, 0x19e628))
-            return;
-    corner2:
-        r[4].ud[0] = sx(call.sp() + 0x1810);
-        if (call.callGuest(8, 0x1218a8, 0x19e634)) // sceVu0UnitMatrix
-            return;
-    unit:
-        if (r[21].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-            r[4] = r[21];
-            if (call.callGuest(8, 0x128700, 0x19e64c)) // CFrame::SearchFrame
-                return;
-        searched:
-            if (r[2].ud[0] != 0)
+            if (mapRecords->kind == 7)
             {
-                r[4] = r[2];
-                r[5].ud[0] = sx(call.sp() + 0x1810);
-                if (call.callGuest(8, 0x1281b0, 0x19e664)) // CFrame::GetLWMatrix
-                    return;
+                cameraBox = Pointer<CameraBox>(i * 752 + (frame + 0) + 144);
+                cameraBox->id = mapRecords->id;
+                frame2 = mapRecords->frame;
+                sceVu0CopyVector(cameraBox.address + 720, mapRecords.address + 96);
+                sceVu0CopyVector(cameraBox.address + 704, mapRecords.address + 112);
+                sceVu0UnitMatrix(frame + 0x1810);
+                if (frame2)
+                {
+                    frame3 = CFrame_SearchFrame(frame2, mapRecords.address + 48);
+                    if (frame3)
+                        CFrame_GetLWMatrix(frame3, frame + 0x1810);
+                }
+                n2 = frame + 0x1810;
+                sceVu0MulMatrix(n2, n2, mapRecords.address + 128);
+                CFrame_SetTransMatrix(cameraBox.address + 96, frame + 0x1810);
+                i++;
+                if (i >= 8)
+                    break;
             }
+            i2++;
+            mapRecords = Pointer<EditPartFunction>(mapRecords.address + 192);
         }
-    matrixGot:
-        r[4].ud[0] = sx(call.sp() + 0x1810);
-        r[5] = r[4];
-        r[6].ud[0] = sx(r[17].uw[0] + 0x80);
-        if (call.callGuest(8, 0x1215b8, 0x19e678)) // sceVu0MulMatrix
+        if (i <= 0)
             return;
-    multiplied:
-        r[4].ud[0] = sx(r[19].uw[0] + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0x1810);
-        if (call.callGuest(8, 0x128560, 0x19e688)) // CFrame::SetTransMatrix
-            return;
-    boxSet:
-        r[18].ud[0] = sx(r[18].uw[0] + 1);
-        r[1].ud[0] = static_cast<int64_t>(r[18].ud[0]) < 8 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-        recordNext:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-            r[17].ud[0] = sx(r[17].uw[0] + 0xc0);
-        recordTest:
-            r[3].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sx(static_cast<uint32_t>(w.mapRecordCount))) ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x19e5d0))
-                    return;
-                goto record;
-            }
-        }
-        if (static_cast<int64_t>(r[18].ud[0]) <= 0)
-            goto out;
-        r[17] = {};
-        r[3].ud[0] = sx(w.cameraPosCountStarted);
-        if (r[3].ud[0] == 0)
+        n3 = 0;
+        if (!w.cameraPosCountStarted)
         {
             w.cameraPosCount = 0;
-            r[3].ud[0] = 1;
             w.cameraPosCountStarted = 1;
         }
-        r[16] = {};
-        goto boxTest;
-    box:
-        r[19].ud[0] = sx(((((((r[16].uw[0] << 1) + r[16].uw[0]) << 4) - r[16].uw[0]) << 4) + call.sp()) + 0x90);
-        r[3].ud[0] = sx(DC_FIELD(CameraBox, id, call.ram, r[19].uw[0]));
-        if (r[3].ud[0] == 0)
+        i3 = 0;
+        for (;;)
         {
-            r[17] = r[19];
-            goto boxNext;
+            if (i3 >= i)
+                goto L1;
+            loopTurned();
+            cameraBox2 = Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144);
+            if (!cameraBox2->id)
+                n3 = cameraBox2.address;
+            else
+            {
+                inverseMatrix = CFrame_GetInverseMatrix(cameraBox2.address + 96);
+                *Pointer<uint32_t>(frame + 0x7c) = 0x3f800000;
+                sceVu0ApplyMatrix(frame + 0x80, inverseMatrix, frame + 0x70);
+                f = asFloat(*Pointer<uint32_t>(frame + 0x80));
+                if (f >= asFloat(cameraBox2->boxMin.x))
+                {
+                    f2 = asFloat(*Pointer<uint32_t>(frame + 0x84));
+                    if (f2 >= asFloat(cameraBox2->boxMin.y))
+                    {
+                        f3 = asFloat(*Pointer<uint32_t>(frame + 0x88));
+                        if (f3 >= asFloat(cameraBox2->boxMin.z) && f <= asFloat(cameraBox2->boxMax.x) && f2 <= asFloat(cameraBox2->boxMax.y) && f3 <= asFloat(cameraBox2->boxMax.z))
+                            break;
+                    }
+                }
+            }
+            i3++;
         }
-        r[4].ud[0] = sx(r[19].uw[0] + 0x60);
-        if (call.callGuest(8, 0x128510, 0x19e720)) // CFrame::GetInverseMatrix
-            return;
-    inverted:
-        r[3].ud[0] = 0x3f800000;
-        local(0x7c) = 0x3f800000; // 1.0f
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x121588, 0x19e73c)) // sceVu0ApplyMatrix
-            return;
-    applied:
-    {
-        f[1] = local(0x80);
-        f[0] = DC_FIELD(CameraBox, boxMin.x, call.ram, r[19].uw[0]);
-        bool c = bozo::ps2f::lt(f[1], f[0]);
-        call.leaveCondition(c);
-        if (c)
-            goto boxNext;
-        f[2] = local(0x84);
-        f[0] = DC_FIELD(CameraBox, boxMin.y, call.ram, r[19].uw[0]);
-        c = bozo::ps2f::lt(f[2], f[0]);
-        call.leaveCondition(c);
-        if (c)
-            goto boxNext;
-        f[3] = local(0x88);
-        f[0] = DC_FIELD(CameraBox, boxMin.z, call.ram, r[19].uw[0]);
-        c = bozo::ps2f::lt(f[3], f[0]);
-        call.leaveCondition(c);
-        if (c)
-            goto boxNext;
-        f[0] = DC_FIELD(CameraBox, boxMax.x, call.ram, r[19].uw[0]);
-        c = bozo::ps2f::le(f[1], f[0]);
-        call.leaveCondition(c);
-        if (!c)
-            goto boxNext;
-        f[0] = DC_FIELD(CameraBox, boxMax.y, call.ram, r[19].uw[0]);
-        c = bozo::ps2f::le(f[2], f[0]);
-        call.leaveCondition(c);
-        if (!c)
-            goto boxNext;
-        f[0] = DC_FIELD(CameraBox, boxMax.z, call.ram, r[19].uw[0]);
-        c = bozo::ps2f::le(f[3], f[0]);
-        call.leaveCondition(c);
-        if (!c)
-            goto boxNext;
-        r[17] = r[19];
-        goto found;
-    }
-    boxNext:
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    boxTest:
-        r[3].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(r[18].ud[0]) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x19e6e0))
-                return;
-            goto box;
-        }
-    found:
-        w.cameraPosCount += 1;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.cameraPosCount));
-        r[1].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 61 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        n3 = cameraBox2.address;
+    L1:
+        w.cameraPosCount++;
+        if (w.cameraPosCount >= 61)
             w.cameraPosCount = 0;
-        r[3].ud[0] = sx(w.interiorCameraFrame);
-        if (r[3].ud[0] == 0)
-            w.interiorCameraFrame = r[17].uw[0];
-        if (r[17].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = sx(world().interiorMapWord);
-        if (static_cast<int64_t>(r[3].ud[0]) <= 0)
+        if (!w.interiorCameraFrame)
+            w.interiorCameraFrame = n3;
+        if (!n3)
+            return;
+        if (w.interiorMapWord <= 0)
         {
-            w.interiorCameraFrame = r[17].uw[0];
-            world().interiorMapWord = 0;
+            w.interiorCameraFrame = n3;
+            w.interiorMapWord = 0;
         }
-        r[4].ud[0] = sx(w.interiorCameraFrame);
-        if (r[17].ud[0] == r[4].ud[0])
-        {
-            r[3].ud[0] = 0x14;
-            world().interiorMapWord = 0x14;
-        }
+        interiorCameraFrame = w.interiorCameraFrame;
+        if (n3 == interiorCameraFrame)
+            w.interiorMapWord = 20;
         else
-        {
-            r[3].ud[0] = sx(world().interiorMapWord);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            world().interiorMapWord = r[3].uw[0];
-        }
-        if (r[4].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(0x26a6a0);
-        r[5].ud[0] = sx(call.sp() + 0x1850);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x60);
-        r[6] = r[5];
-        if (call.callGuest(8, 0x128d60, 0x19e87c)) // CFrame::GetWorldPosition
+            w.interiorMapWord--;
+        if (!interiorCameraFrame)
             return;
-    worldPos:
-        r[16].ud[0] = sx(call.sp() + 0x74);
-        f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
-        r[2].ud[0] = 0x41880000;
-        f[0] = 0x41880000; // 17.0f
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
-        r[4] = r[20];
-        r[5].ud[0] = sx(call.sp() + 0x1850);
-        if (call.callGuest(8, 0x124290, 0x19e8a8)) // CCamera::SetPos
-            return;
-    camPos:
-        r[4] = r[20];
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x124310, 0x19e8b8)) // CCamera::SetRef
-            return;
-    camRef:
-        r[4] = r[20];
-        r[5] = {};
-        f[12] = local(0x1850);
-        f[13] = local(0x1854);
-        f[14] = local(0x1858);
-        if (call.callGuest(8, 0x1242d0, 0x19e8d4)) // CCamera::SetNextPos
-            return;
-    camNextPos:
-        r[4] = r[20];
-        r[5] = {};
-        f[12] = local(0x70);
-        f[13] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
-        f[14] = local(0x78);
-        if (call.callGuest(8, 0x124380, 0x19e8f0)) // CCamera::SetNextRef
-            return;
-    out:
-        call.close(0x1860, saves);
+        n4 = frame + 0x1850;
+        *Pointer<Quad>(n4) = *Pointer<Quad>(0x26a6a0);
+        CFrame_GetWorldPosition(interiorCameraFrame + 96, n4, n4);
+        n5 = frame + 0x74;
+        Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n5))) + 17.0f).bits;
+        CCamera_SetPos(camera, frame + 0x1850);
+        CCamera_SetRef(camera, frame + 0x70);
+        CCamera_SetNextPos(camera, 0, asFloat(*Pointer<uint32_t>(frame + 0x1850)), asFloat(*Pointer<uint32_t>(frame + 0x1854)), asFloat(*Pointer<uint32_t>(frame + 0x1858)));
+        CCamera_SetNextRef(camera, 0, asFloat(*Pointer<uint32_t>(frame + 0x70)), asFloat(Member(FVector, y, uint32_t(n5))), asFloat(*Pointer<uint32_t>(frame + 0x78)));
     }
-    DC_RESUMES(0x19e520, 0x19e560, 0x19e56c, 0x19e578, 0x19e584, 0x19e590, 0x19e59c, 0x19e5a8, 0x19e5b4, 0x19e5c0,
-               0x19e5d0, 0x19e618, 0x19e628, 0x19e634, 0x19e64c, 0x19e664, 0x19e678, 0x19e688, 0x19e6e0, 0x19e720,
-               0x19e73c, 0x19e87c, 0x19e8a8, 0x19e8b8, 0x19e8d4, 0x19e8f0);
 
     // CMapPartsInfo *SearchMapJump(float *pos, float *dir): the map's first jump record (kind 2; world.h:
     // mapRecords, mapRecordCount) whose point (its frame's world position of + 0x40, w 1) is under 10 from pos and
@@ -549,10 +326,9 @@ namespace dc::game
             mapRecords = Pointer<EditPartFunction>(mapRecords.address + 192);
         }
         callAt<void>(*Pointer<uint32_t>(chara->vtable + 24), int(chara.address), i, Float(asFloat(mapRecords->point.x)), Float(asFloat(mapRecords->point.y)), Float(asFloat(mapRecords->point.z)));
-        fptodp(asFloat(mapRecords->point.x));
-        fptodp(asFloat(mapRecords->point.y));
-        fptodp(asFloat(mapRecords->point.z));
-        at_104698(0x29b320);
+        int fptodp2 = fptodp(asFloat(mapRecords->point.x));
+        int fptodp3 = fptodp(asFloat(mapRecords->point.y));
+        printf(int(0x29b320), fptodp2, fptodp3, int(fptodp(asFloat(mapRecords->point.z))));
         Float angleLimit = AngleLimit(asFloat(*Pointer<uint32_t>(0x2a1918)) + asFloat(mapRecords->dir.y));
         callAt<void>(*Pointer<uint32_t>(chara->vtable + 48), int(chara.address), Float(0.0f), Float(angleLimit), Float(0.0f));
     }
@@ -560,7 +336,7 @@ namespace dc::game
     // int GetDoorPos(int door, float *pos, float *dir, int *motion, int *kind): the map's door record (kind 10, or 11)
     // numbered door: its point (+ 0x40) and direction (+ 0x50) copied, its motion (+ 0x70, a float) as an int and the
     // door's motion for it (EdGetDoorMotion, kind 10 or not) stored; 1 for kind 11, else 0. -1 when none.
-    DC_FUNCTION(0x19e420, "GetDoorPos__FiPfPfPiPi", int, GetDoorPos, (int door, int pos, int dir, int motion, int kind))
+    DC_FUNCTION(0x19e420, "GetDoorPos__FiPfPfPiPi", void, GetDoorPos, (int door, int pos, int dir, int motion, int kind))
     {
         World &w = world();
         Pointer<EditPartFunction> mapRecords(w.mapRecords);
@@ -568,7 +344,7 @@ namespace dc::game
         for (;;)
         {
             if (i >= w.mapRecordCount)
-                return -1;
+                return;
             loopTurned();
             int kind2 = mapRecords->kind;
             if ((kind2 == 10 || kind2 == 11) && mapRecords->id == door)
@@ -580,7 +356,6 @@ namespace dc::game
         sceVu0CopyVector(dir, mapRecords.address + 80);
         *Pointer<uint32_t>(motion) = fptosi(asFloat(mapRecords->params.x));
         *Pointer<uint32_t>(kind) = EdGetDoorMotion(*Pointer<uint32_t>(motion), (mapRecords->kind ^ 10) < 1);
-        return (mapRecords->kind ^ 11) < 1;
     }
 
     // void CommandAMBIENT(void **): the inside view's own AMBIENT tag: the ambient light.
@@ -651,7 +426,7 @@ namespace dc::game
     }
 
     // LoadPTS(CMapParts *, unsigned int *): it calls LoadMDSFile, CObjectFrame::SetFrame, LoadCollisionFile.
-    DC_FUNCTION(0x19f6f0, "LoadPTS__FP9CMapPartsPUi", int, LoadPTS, (Pointer<CMapParts> a0, Pointer<PtsPart> a1))
+    DC_FUNCTION(0x19f6f0, "LoadPTS__FP9CMapPartsPUi", void, LoadPTS2, (Pointer<CMapParts> a0, Pointer<PtsPart> a1))
     {
         Frame<0x70> frame;
         Pointer<PtsInfo> ptsInfo(a1.address + a1->infoOffset);
@@ -668,7 +443,7 @@ namespace dc::game
         } while (turn(i3 > 0));
         *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
         if (int(a1->lodSizes[0]) <= 0)
-            return 0;
+            return;
         Member(LoadPTSFrame, lods[0], frame + 0x30) = a1.address + a1->lodOffsets[0];
         if (int(a1->lodSizes[1]) > 0)
             Member(LoadPTSFrame, lods[1], frame + 0x34) = a1.address + a1->lodOffsets[1];
@@ -702,7 +477,6 @@ namespace dc::game
         Member(FVector, z, frame + 0x68) = ptsInfo->positionZ;
         callAt<void>(Pointer<CObjectFrameVtbl>(a0->vtable)->setPositionPtr, int(a0.address), n);
         callAt<void>(Pointer<CObjectFrameVtbl>(a0->vtable)->setRotationXyz, int(a0.address), Float(asFloat(ptsInfo->rotationX)), Float(asFloat(ptsInfo->rotationY)), Float(asFloat(ptsInfo->rotationZ)));
-        return 0;
     }
 
     // GetFuncPoint(int, unsigned int *, EPARTS_FUNC_DATA *): a leaf (no calls).
@@ -739,7 +513,7 @@ namespace dc::game
 
     // setTexAnim(): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, fptosi, CTextureManager::GetTexture and others.
-    DC_FUNCTION(0x19f9b0, "setTexAnim__Fv", int, setTexAnim, ())
+    DC_FUNCTION(0x19f9b0, "setTexAnim__Fv", void, setTexAnim, ())
     {
         Frame<0x30> frame;
         World &w = world();
@@ -752,14 +526,14 @@ namespace dc::game
         int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b368, -1);
         int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29b378, -1);
         if (!texture2)
-            return texture22;
+            return;
         if (!texture22)
-            return texture22;
+            return;
         Pointer<IntRect>(frame + 0x20)->x = 0;
         Member(IntRect, y, frame + 0x24) = w.setTexAnimCount << 6;
-        Member(IntRect, w, frame + 0x28) = 64;
-        Member(IntRect, h, frame + 0x2c) = 64;
-        return MGMoveImage(texture2 + 40, frame + 0x20, texture22 + 40, 0, 0, 0);
+        Member(IntRect, w, frame + 0x28) = Float(Float::raw(0x40)).bits;
+        Member(IntRect, h, frame + 0x2c) = Float(Float::raw(0x40)).bits;
+        MGMoveImage(texture2 + 40, frame + 0x20, texture22 + 40, 0, 0, 0);
     }
 
     // CommandPEOPLE(void **): a leaf (no calls).
@@ -861,8 +635,8 @@ namespace dc::game
                 n = -1;
             else
             {
-                n2 = (partsNo << 3) - partsNo;
-                mapParts = Pointer<CMapParts>(partsTable + (((n2 << 2) - n2) << 5));
+                n2 = partsNo * 7;
+                mapParts = Pointer<CMapParts>(partsTable + n2 * 96);
                 if (int(mapParts->index) < 0)
                     n = -1;
                 else
@@ -897,8 +671,8 @@ namespace dc::game
                                 partsID = CEditArea_SearchPartsID(Element(CEditGround, areas, uint32_t(n4)), a2, a3, a4);
                                 if (partsID >= 0 && !CheckDelete(areas, mapParts, a2, a3, a4))
                                 {
-                                    n5 = (partsID << 3) - partsID;
-                                    n6 = (((n5 << 2) - n5) << 5) + self.address;
+                                    n5 = partsID * 7;
+                                    n6 = n5 * 96 + self.address;
                                     if (Member(CMapParts, partsKind, uint32_t(n6 + 328)) != 2 || Member(CMapParts, index, uint32_t(n6 + 280)) != 1)
                                     {
                                         n = -1;
@@ -960,7 +734,7 @@ namespace dc::game
                                     }
                                 }
                             }
-                            at_1033b0(mapParts2.address, mapParts.address, 672);
+                            memcpy(mapParts2.address, mapParts.address, 672);
                             CMapParts_SetRotY(mapParts2, rotY);
                             CEditArea_GetGrid(Element(CEditGround, areas, uint32_t(n4)), frame + 0xd0, a2, a3, a4);
                             width2 = CMapParts_GetWidth(mapParts);
@@ -1025,61 +799,54 @@ namespace dc::game
     // CEditGround::SetRiverParts(float, float, float, int, int): it calls CEditGround::GetAreaCode, CEditArea::GetPos,
     // CEditArea::GetPartsID, CEditGround::DeleteMapParts, CEditArea::SetRiverParts, CObjectFrame::SetFrame,
     // CMapObject::GetCollisionFrame, CFrame::SetPosition and others.
-    DC_FUNCTION(0x1a0c10, "SetRiverParts__11CEditGroundFfffii", int, CEditGround_SetRiverParts, (Pointer<CEditGround> self, Float a1, Float a2, Float a3, int a4, int a5))
+    DC_FUNCTION(0x1a0c10, "SetRiverParts__11CEditGroundFfffii", void, CEditGround_SetRiverParts, (Pointer<CEditGround> self, Float a1, Float a2, Float a3, int a4, int a5))
     {
         Frame<0xa0> frame;
         int areaCode = CEditGround_GetAreaCode(self, a1, a2, a3);
-        int n;
-        if (areaCode < 0)
-            n = 0;
-        else
+        if (areaCode >= 0)
         {
             int areas = self->areas[areaCode];
             CEditArea_GetPos(areas, frame + 0x70, a1, a2, a3);
             Pointer<IntVector>(frame + 0x70)->x += a4;
-            int n2 = frame + 0x78;
-            Member(IntVector, z, uint32_t(n2)) += a5;
-            int partsID = CEditArea_GetPartsID(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n2)));
-            if (partsID < 0)
-                n = 0;
-            else
+            int n = frame + 0x78;
+            Member(IntVector, z, uint32_t(n)) += a5;
+            int partsID = CEditArea_GetPartsID(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n)));
+            if (partsID >= 0)
             {
-                int n3 = (partsID << 3) - partsID;
-                int n4 = self.address + (((n3 << 2) - n3) << 5);
-                Pointer<CMapParts> mapParts(n4 + 48);
-                int partsKind = Member(CMapParts, partsKind, uint32_t(n4 + 328));
+                int n2 = partsID * 7;
+                int n3 = self.address + n2 * 96;
+                Pointer<CMapParts> mapParts(n3 + 48);
+                int partsKind = Member(CMapParts, partsKind, uint32_t(n3 + 328));
                 if ((partsKind == 2 || partsKind == 3 || partsKind == 5) && self->riverParts)
                 {
                     if (partsKind == 3 || partsKind == 5)
                     {
-                        CEditArea_GetPos2(areas, frame + 0x80, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, y, frame + 0x74), Member(IntVector, z, uint32_t(n2)));
+                        CEditArea_GetPos2(areas, frame + 0x80, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, y, frame + 0x74), Member(IntVector, z, uint32_t(n)));
                         CEditGround_DeleteMapParts(self, frame + 0x98, frame + 0x9c, 1.0f + asFloat(Pointer<FVector3>(frame + 0x80)->x), asFloat(Member(FVector3, y, frame + 0x84)), 1.0f + asFloat(Member(FVector3, z, frame + 0x88)));
                     }
-                    int setRiverParts = CEditArea_SetRiverParts(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n2)));
-                    if (setRiverParts < 0)
-                        n = 0;
-                    else
+                    int setRiverParts = CEditArea_SetRiverParts(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n)));
+                    if (setRiverParts >= 0)
                     {
-                        int n5 = (setRiverParts & 4080) >> 4;
-                        int n6 = setRiverParts & 15;
-                        int n7 = n5 - 1;
-                        if (n7 >= 0 && n7 < 16)
+                        int n4 = (setRiverParts & 4080) >> 4;
+                        int n5 = setRiverParts & 15;
+                        int n6 = n4 - 1;
+                        if (n6 >= 0 && n6 < 16)
                         {
-                            if (n6 >= 3)
-                                n6 = -1;
+                            if (n5 >= 3)
+                                n5 = -1;
                             for (int i = 0; turn(i < 4); i++)
                             {
-                                int n8 = n5 - 1;
-                                int n9 = (n8 << 3) - n8;
-                                CObjectFrame_SetFrame(mapParts, *Pointer<uint32_t>((i << 2) + (self->riverParts + (((n9 << 2) - n9) << 5)) + 176), i);
+                                int n7 = n4 - 1;
+                                int n8 = n7 * 7;
+                                CObjectFrame_SetFrame(mapParts, *Pointer<uint32_t>((i << 2) + (self->riverParts + n8 * 96) + 176), i);
                             }
-                            int n10 = n5 - 1;
-                            int n11 = (n10 << 3) - n10;
-                            int n12 = ((n11 << 2) - n11) << 5;
-                            mapParts->collisionFrame = CMapObject_GetCollisionFrame(self->riverParts + n12);
-                            mapParts->extraModelA = *Pointer<uint32_t>(self->riverParts + n12 + 212);
-                            mapParts->extraModelB = *Pointer<uint32_t>(self->riverParts + n12 + 216);
-                            Pointer<CMapParts> mapParts2(self->riverParts + n12);
+                            int n9 = n4 - 1;
+                            int n10 = n9 * 7;
+                            int n11 = n10 * 96;
+                            mapParts->collisionFrame = CMapObject_GetCollisionFrame(self->riverParts + n11);
+                            mapParts->extraModelA = *Pointer<uint32_t>(self->riverParts + n11 + 212);
+                            mapParts->extraModelB = *Pointer<uint32_t>(self->riverParts + n11 + 216);
+                            Pointer<CMapParts> mapParts2(self->riverParts + n11);
                             int collisionFrame2 = mapParts2->collisionFrame2;
                             int collisionFrame22;
                             if (!collisionFrame2)
@@ -1091,24 +858,18 @@ namespace dc::game
                                 collisionFrame22 = mapParts2->collisionFrame2;
                             }
                             mapParts->collisionFrame2 = collisionFrame22;
-                            mapParts->subFrame = *Pointer<uint32_t>(self->riverParts + n12 + 260);
-                            mapParts->index = *Pointer<uint32_t>(n12 + self->riverParts + 232);
-                            mapParts->partsKind = *Pointer<uint32_t>(n12 + self->riverParts + 280);
-                            int n13 = n12 + self->riverParts;
-                            Quad quad = *Pointer<Quad>(n13 + 320);
-                            *Pointer<Quad>(mapParts.address + 304) = *Pointer<Quad>(n13 + 304);
+                            mapParts->subFrame = *Pointer<uint32_t>(self->riverParts + n11 + 260);
+                            mapParts->index = *Pointer<uint32_t>(n11 + self->riverParts + 232);
+                            mapParts->partsKind = *Pointer<uint32_t>(n11 + self->riverParts + 280);
+                            int n12 = n11 + self->riverParts;
+                            Quad quad = *Pointer<Quad>(n12 + 320);
+                            *Pointer<Quad>(mapParts.address + 304) = *Pointer<Quad>(n12 + 304);
                             *Pointer<Quad>(mapParts.address + 320) = quad;
-                            CMapParts_SetRotY(mapParts, n6);
-                            n = 1;
+                            CMapParts_SetRotY(mapParts, n5);
                         }
-                        else
-                            n = 0;
                     }
                 }
-                else
-                    n = 0;
             }
         }
-        return n;
     }
 }

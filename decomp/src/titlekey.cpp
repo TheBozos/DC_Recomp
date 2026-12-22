@@ -314,10 +314,10 @@ namespace dc::game
                        0x1dafe38, 0x1dafe58, 0x1dafe74, 0x1dafe7c, 0x1dafe84, 0x1dafeb0);
 
     // SoundStop(): it calls SndStopAllSe, CSound::Stop, CSound::StopVoice.
-    DC_OVERLAY_FUNCTION(title, 0x1dafed0, "SoundStop__Fv", int, SoundStop, ())
+    DC_OVERLAY_FUNCTION(title, 0x1dafed0, "SoundStop__Fv", void, SoundStop, ())
     {
         SndStopAllSe();
         CSound_Stop(0x2a252c, 0);
-        return CSound_StopVoice(0x2a252c, 0);
+        CSound_StopVoice(0x2a252c, 0);
     }
 }

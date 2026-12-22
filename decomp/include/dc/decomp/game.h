@@ -153,17 +153,28 @@ namespace dc::decomp
             loopTurned();
         return more;
     }
+    template <typename T>
+    bool turn(Pointer<T> p) { return turn(p != nullptr); }
 
     namespace abi
     {
-        // The calling convention: integers and pointers in a0-a3 then t0-t3, floats in f12 on; v0 or f0 back.
+        // The calling convention: integers and pointers in a0-a3 then t0-t3, the ninth on in the caller's frame, 8 bytes
+        // each; floats in f12 on; v0 or f0 back.
         inline constexpr int kArg[8] = {4, 5, 6, 7, 8, 9, 10, 11};
+        inline uint64_t &onStack(int i) { return *reinterpret_cast<uint64_t *>(at(g_machine.ram, g_machine.ctx->r[29].uw[0] + 8 * (i - 8), 8)); }
         template <typename T>
         void put(int &ints, int &floats, T v)
         {
             R5900Context *c = g_machine.ctx;
             if constexpr (std::is_same_v<T, Float>)
                 c->fu[12 + floats++] = v.bits;
+            else if (ints >= 8)
+            {
+                if constexpr (requires { v.address; })
+                    onStack(ints++) = static_cast<int64_t>(static_cast<int32_t>(v.address));
+                else if constexpr (!std::is_same_v<T, Quad>)
+                    onStack(ints++) = sizeof(T) == 8 ? static_cast<uint64_t>(v) : static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v)));
+            }
             else if constexpr (requires { v.address; })
                 c->r[kArg[ints++]].sd[0] = static_cast<int32_t>(v.address);
             else if constexpr (std::is_same_v<T, Quad>)
@@ -182,10 +193,15 @@ namespace dc::decomp
             const R5900Context *c = g_machine.ctx;
             if constexpr (std::is_same_v<T, Float>)
                 return Float::raw(c->fu[12 + floats++]);
-            else if constexpr (requires(T t) { t.address; })
-                return T(c->r[kArg[ints++]].uw[0]);
             else
-                return static_cast<T>(c->r[kArg[ints++]].ud[0]);
+            {
+                const uint64_t v = ints < 8 ? c->r[kArg[ints]].ud[0] : onStack(ints);
+                ++ints;
+                if constexpr (requires(T t) { t.address; })
+                    return T(static_cast<uint32_t>(v));
+                else
+                    return static_cast<T>(v);
+            }
         }
         template <typename R>
         R result()
@@ -232,9 +248,13 @@ namespace dc::decomp
     template <typename R, typename... P>
     R callAt(uint32_t address, P... p)
     {
+        constexpr int words = (0 + ... + (std::is_same_v<P, Float> ? 0 : 1)) - 8;
+        constexpr int32_t room = words > 0 ? (words * 8 + 15) & ~15 : 0;
         [[maybe_unused]] int ints = 0, floats = 0;
+        g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] - room;
         (abi::put<P>(ints, floats, p), ...);
         callRoutine(address);
+        g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] + room;
         if constexpr (!std::is_void_v<R>)
             return abi::result<R>();
     }
@@ -260,11 +280,7 @@ namespace dc::decomp
     {
         R operator()(std::type_identity_t<P>... p) const
         {
-            [[maybe_unused]] int ints = 0, floats = 0;
-            (abi::put<P>(ints, floats, p), ...);
-            callRoutine(Address);
-            if constexpr (!std::is_void_v<R>)
-                return abi::result<R>();
+            return callAt<R, P...>(Address, p...);
         }
     };
 }

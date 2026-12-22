@@ -34,34 +34,13 @@ namespace dc::game
     // void CBound::SetDir(float *eye, float *at): its view (+ 0x80, sceVu0CameraMatrix with the up vector at
     // 0x251560, copied to the frame) and that view transposed (+ 0x40). s0 this; v1 and a3 copies of the arguments, v0
     // the up vector, as the original leaves them for the camera routine (guest code).
-    DC_ROUTINE(0x13d840, "SetDir__6CBoundFPfPf", calls, none)
+    DC_FUNCTION(0x13d840, "SetDir__6CBoundFPfPf", void, CBound_SetDir2, (int self, int eye, int at2))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x13d87c: goto viewed;
-        case 0x13d88c: goto done;
-        default: break;
-        }
-        call.open(0x30, {{31, 0x10}, {16, 0}});
-        r[16] = r[4], r[3] = r[5], r[7] = r[6];
-        r[2].ud[0] = 0x251560;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        std::memcpy(&r[2], at(call.ram, 0x251560, 16), 16);
-        std::memcpy(at(call.ram, call.sp() + 0x20, 16), &r[2], 16);
-        r[4].ud[0] = sx(r[16].uw[0] + 0x80);
-        r[6] = r[3];
-        if (call.callGuest(8, 0x121bb8, 0x13d87c))
-            return;
-    viewed:
-        r[4].ud[0] = sx(r[16].uw[0] + 0x40);
-        r[5].ud[0] = sx(r[16].uw[0] + 0x80);
-        if (call.callGuest(8, 0x121680, 0x13d88c))
-            return;
-    done:
-        call.close(0x30, {{31, 0x10}, {16, 0}});
+        Frame<0x30> frame;
+        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x251560);
+        sceVu0CameraMatrix(self + 128, frame + 0x20, eye, at2);
+        sceVu0TransposeMatrix(self + 64, self + 128);
     }
-    DC_RESUMES(0x13d840, 0x13d87c, 0x13d88c);
 
     // int keylock(): the editor's key lock (world.h: edKeyLock), its low two bits.
     DC_FUNCTION(0x1699e0, "keylock__Fv", int, keylock, ())
@@ -100,21 +79,10 @@ namespace dc::game
     }
 
     // void CMapParts::GetPosition(float *out): + 0x10, as sceVu0CopyVector.
-    DC_ROUTINE(0x19a7b0, "GetPosition__9CMapPartsFPf", calls, none)
+    DC_FUNCTION(0x19a7b0, "GetPosition__9CMapPartsFPf", void, CMapParts_GetPosition, (int self, int out))
     {
-        auto &r = call.ctx->r;
-        if (call.from != 0x19a7cc)
-        {
-            call.open(0x10, {{31, 0}});
-            r[2] = r[4], r[4] = r[5];
-            r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-            if (call.callSite(8, 0x121830, 0x19a7cc))
-                return;
-            copyVector(call, r[4].uw[0], r[5].uw[0]);
-        }
-        call.close(0x10, {{31, 0}});
+        sceVu0CopyVector(out, self + 16);
     }
-    DC_RESUMES(0x19a7b0, 0x19a7cc);
 
     // void *CDataAlloc2<1>::Alloc(int n): n 16-byte units from the pool (+ 0x00 its base, + 0x08 used, + 0x0C its
     // size). Past its size the game prints the overflow (guest code) and hangs there, a loop with a checkpoint.
@@ -123,16 +91,17 @@ namespace dc::game
         uint32_t n = self;
         int n2 = *Pointer<uint32_t>(n + 8);
         int n3 = n2 + a1;
-        if (int(*Pointer<uint32_t>(n + 12)) >= n3)
+        int n4 = *Pointer<uint32_t>(n + 12);
+        if (n4 >= n3)
         {
-            int n4 = *Pointer<uint32_t>(n) + (n2 << 4);
+            int n5 = *Pointer<uint32_t>(n) + (n2 << 4);
             *Pointer<uint32_t>(n + 8) = n3;
-            return n4;
+            return n5;
         }
-        at_104698(0x298dd0);
-        while (turn(true))
+        printf(int(0x298dd0), n2, n4);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // ITEM_INFO *GetCommonItemInfo(int item): the common items' table (0x27DE50, 8 bytes each); items 1-80 at
@@ -192,14 +161,24 @@ namespace dc::game
         call.close(0x20, {{31, 0x10}, {16, 0}});
         call.recursedReturn(recursed, {0x13dcd0});
     }
-    DC_ROUTINE(0x13dc70, "UpDate__6CBoundFv", calls, none) { boundUpDate(call, call.from); }
-    DC_RESUMES(0x13dc70, 0x13dcac, 0x13dcbc, 0x13dcd0);
+    DC_FUNCTION(0x13dc70, "UpDate__6CBoundFv", void, CBound_UpDate, (Pointer<CBound> self))
+    {
+        uint32_t attached = self->attached;
+        if (attached == 2)
+            CBound_UpDateDirPos(self);
+        else if (attached == 1)
+            CBound_UpDateDir(self);
+        int word00 = self->word00;
+        if (!word00)
+            return;
+        CBound_UpDate(word00);
+    }
 
     // int CNPCharacter::CheckSeq(): whether its sequence changed (+ 0x11B4 against + 0x11B8). v1 the first.
     DC_FUNCTION(0x156450, "CheckSeq__12CNPCharacterFv", int, CNPCharacter_CheckSeq, (int self))
     {
         uint32_t n = self;
-        return *Pointer<uint32_t>(n + 4532) ^ *Pointer<uint32_t>(n + 4536);
+        return (*Pointer<uint32_t>(n + 4532) ^ *Pointer<uint32_t>(n + 4536)) != 0;
     }
 
     // int StatusErrCheck(int mask): the current character's (byte + 4 of the user status) status bits (+ 0x42C8 + 4
@@ -207,7 +186,7 @@ namespace dc::game
     DC_FUNCTION(0x1b1930, "StatusErrCheck__Fi", int, StatusErrCheck, (int mask))
     {
         uint32_t dunStatus = world().dunStatus;
-        return *Pointer<uint32_t>(dunStatus + (*Pointer<int8_t>(dunStatus + 4) << 2) + 17096) & mask;
+        return (*Pointer<uint32_t>(dunStatus + (*Pointer<int8_t>(dunStatus + 4) << 2) + 17096) & mask) != 0;
     }
 
     // int GetMenuLangFlag(): the menu's language (a gp word).
@@ -249,30 +228,16 @@ namespace dc::game
     // character) is above 0, unless its half-word at + 0x8A68 is set and + 0x8A5C is not above 0. 1, or v0 cleared
     // whole. a1 the
     // character times 2, v1 this plus it, at v1 + 0x10000 (the original's lui).
-    DC_ROUTINE(0x1be890, "CheckLife__11CUserStatusFv", leaf, v0)
+    DC_FUNCTION(0x1be890, "CheckLife__11CUserStatusFv", int, CUserStatus_CheckLife, (int self))
     {
-        auto &r = call.ctx->r;
-        const uint32_t self = call.arg(0);
-        auto half = [&](uint32_t a) { return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, a})); };
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, self + 4}));
-        r[5].ud[0] = sx(r[2].uw[0] << 1);
-        r[3].ud[0] = sx(r[5].uw[0] + self);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x10000);
-        r[2].ud[0] = half(r[3].uw[0] + 0x8a68);
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = half(r[3].uw[0] + 0x8a5c);
-            if (static_cast<int64_t>(r[2].ud[0]) <= 0)
-            {
-                r[2] = {};
-                return;
-            }
-        }
-        r[2].ud[0] = half(r[5].uw[0] + self + 0x12);
-        if (static_cast<int64_t>(r[2].ud[0]) > 0)
-            r[2].ud[0] = 1;
-        else
-            r[2] = {};
+        uint32_t n = self;
+        int n2 = *Pointer<int8_t>(n + 4) << 1;
+        int n3 = n2 + n;
+        if (*Pointer<int16_t>(n3 + 35432) && *Pointer<int16_t>(n3 + 35420) <= 0)
+            return 0;
+        if (*Pointer<int16_t>(n2 + n + 18) > 0)
+            return 1;
+        return 0;
     }
 
     // CSound::GetMidiState(): its MIDI state's address (0x1CE8240).
@@ -322,54 +287,18 @@ namespace dc::game
     // CFrame *CMapObject::GetCollisionFrame(): its collision frame (+ 0xD0), when it has collision (+ 0xC4), placed
     // as the object: its matrix (+ 0x10, 0x127EE0), position (+ 0x60, CFrame::SetPosition 0x128DC0... as called),
     // rotation (+ 0x90, 0x127F50). nullptr: v0 cleared whole. s0 this.
-    DC_ROUTINE(0x1574f0, "GetCollisionFrame__10CMapObjectFv", calls, v0)
+    DC_FUNCTION(0x1574f0, "GetCollisionFrame__10CMapObjectFv", int, CMapObject_GetCollisionFrame, (Pointer<CMapObject> self))
     {
-        auto &r = call.ctx->r;
-        auto &fu = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        auto frame = [&] { r[4].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[16].uw[0] + 0xd0}); };
-        auto three = [&](uint32_t o) {
-            for (int i = 0; i < 3; ++i)
-                fu[12 + i] = *Ptr<uint32_t>{call.ram, r[16].uw[0] + o + 4 * i};
-        };
-        switch (call.from)
-        {
-        case 0x15753c: goto matrix;
-        case 0x157554: goto position;
-        case 0x15756c: goto rotation;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[2].ud[0] = sx(DC_FIELD(CMapObject, shown, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-            goto done;
-        }
-        frame();
-        if (r[4].ud[0] == 0)
-        {
-            r[2] = {};
-            goto done;
-        }
-        r[5].ud[0] = sx(r[16].uw[0] + 0x10);
-        if (call.callGuest(8, 0x127ee0, 0x15753c))
-            return;
-    matrix:
-        frame(), three(0x60);
-        if (call.callGuest(8, 0x128dc0, 0x157554))
-            return;
-    position:
-        frame(), three(0x90);
-        if (call.callGuest(8, 0x127f50, 0x15756c))
-            return;
-    rotation:
-        r[2].ud[0] = sx(DC_FIELD(CMapObject, collisionFrame, call.ram, r[16].uw[0]));
-    done:
-        call.close(0x20, saves);
+        if (!self->shown)
+            return 0;
+        int n = *Pointer<uint32_t>(self.address + 208);
+        if (!n)
+            return 0;
+        CFrame_SetPosition(n, self.address + 16);
+        CFrame_SetRotation(*Pointer<uint32_t>(self.address + 208), asFloat(*Pointer<uint32_t>(self.address + 96)), asFloat(*Pointer<uint32_t>(self.address + 100)), asFloat(*Pointer<uint32_t>(self.address + 104)));
+        CFrame_SetScale2(*Pointer<uint32_t>(self.address + 208), asFloat(*Pointer<uint32_t>(self.address + 144)), asFloat(*Pointer<uint32_t>(self.address + 148)), asFloat(*Pointer<uint32_t>(self.address + 152)));
+        return self->collisionFrame;
     }
-    DC_RESUMES(0x1574f0, 0x15753c, 0x157554, 0x15756c);
 
     // int FrameOnOff(CFrame *root, char *name, int on): the named frame's (SearchFrame) on/off half-word (+ 0xB0).
     // v0 cleared whole either way. s0 on.
@@ -379,10 +308,10 @@ namespace dc::game
             return 0;
         if (!name)
             return 0;
-        int frame = CFrame_SearchFrame(root, name);
-        if (!frame)
+        int frame2 = CFrame_SearchFrame(root, name);
+        if (!frame2)
             return 0;
-        *Pointer<uint16_t>(frame + 176) = on;
+        *Pointer<uint16_t>(frame2 + 176) = on;
         return 0;
     }
 
@@ -391,63 +320,38 @@ namespace dc::game
     // first); 300-399 and 400-499 from the map's and the voice set's tables (sndSeMapTable into 0x265BA0, sndVoiceNo
     // into 0x266580),
     // when one is loaded; else from the common table. Out of range: v0 cleared whole. Registers as the original's.
-    DC_ROUTINE(0x15a0b0, "GetSeInfo__Fi", leaf, v0)
+    DC_FUNCTION(0x15a0b0, "GetSeInfo__Fi", int, GetSeInfo, (int se))
     {
-        auto &r = call.ctx->r;
-        auto word = [&](uint32_t a) { return sx(*Ptr<uint32_t>{call.ram, a}); };
-        auto lt = [](uint64_t a, int64_t b) { return static_cast<int64_t>(a) < b ? 1ull : 0ull; };
-        const uint32_t se = r[4].uw[0];
-        // A bank's entry: base + 6 (se - first), the multiply as the original's shifts (v1 se - first, v0 the result).
-        auto entry = [&](uint32_t base, uint32_t first) {
-            r[3].ud[0] = sx(se - first);
-            r[2].ud[0] = sx(base + (r[3].uw[0] * 3) * 2);
-        };
-        if (static_cast<int64_t>(r[4].ud[0]) < 0)
-            return void(r[2] = {});
-        r[2].ud[0] = lt(r[4].ud[0], 2800);
-        if (r[2].ud[0] == 0)
-            return void(r[2] = {});
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().sndSeBankTable));
-        if (static_cast<int64_t>(r[3].ud[0]) >= 0)
+        World &w = world();
+        uint32_t n = se;
+        if (se < 0)
+            return 0;
+        if (se >= 2800)
+            return 0;
+        int sndSeBankTable = w.sndSeBankTable;
+        if (sndSeBankTable >= 0 && se >= 100 && se < 300)
+            return *Pointer<uint32_t>((sndSeBankTable << 2) + 0x2a1ed8) + (n - 100) * 6;
+        if (se >= 300 && se < 400)
         {
-            r[2].ud[0] = lt(r[4].ud[0], 100);
-            if (r[2].ud[0] == 0)
+            int sndSeMapTable = w.sndSeMapTable;
+            if (sndSeMapTable >= 0)
             {
-                r[1].ud[0] = lt(r[4].ud[0], 300);
-                if (r[1].ud[0] != 0)
-                {
-                    r[5].ud[0] = sx(call.gpRelative(-0x7918) + (r[3].uw[0] << 2));
-                    r[3].ud[0] = sx(se - 100);
-                    r[3].ud[0] = sx((r[3].uw[0] * 3) << 1);
-                    r[2].ud[0] = word(r[5].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    return;
-                }
+                int n2 = *Pointer<uint32_t>((sndSeMapTable << 2) + 0x265ba0);
+                if (n2)
+                    return n2 + (n - 300) * 3 * 2;
             }
         }
-        for (const auto [first, last, slot, list] : {std::tuple{300u, 400ll, &World::sndSeMapTable, 0x265ba0u},
-                                                     std::tuple{400u, 500ll, &World::sndVoiceNo, 0x266580u}})
+        if (se >= 400 && se < 500)
         {
-            r[2].ud[0] = lt(r[4].ud[0], first);
-            if (r[2].ud[0] != 0)
-                continue;
-            r[1].ud[0] = lt(r[4].ud[0], last);
-            if (r[1].ud[0] == 0)
-                continue;
-            r[2].ud[0] = sx(static_cast<uint32_t>(world().*slot));
-            if (static_cast<int64_t>(r[2].ud[0]) < 0)
-                continue;
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(list + r[3].uw[0]);
-            r[5].ud[0] = word(r[2].uw[0]);
-            if (r[5].ud[0] == 0)
-                continue;
-            entry(r[5].uw[0], first);
-            return;
+            int sndVoiceNo = w.sndVoiceNo;
+            if (sndVoiceNo >= 0)
+            {
+                int n3 = *Pointer<uint32_t>((sndVoiceNo << 2) + 0x266580);
+                if (n3)
+                    return n3 + (n - 400) * 3 * 2;
+            }
         }
-        r[2].ud[0] = sx(se * 3);
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[2].ud[0] = sx(0x25dfb0 + r[3].uw[0]);
+        return n * 6 + 0x25dfb0;
     }
 
     // CTexture *RetCTex(short item, int &u, int &v): an item's icon. 0 without its info or with no icon (+ 4 < 0); else
@@ -496,11 +400,10 @@ namespace dc::game
 
     // GetPathReadDifferntLang(char *): it calls GetMenuTextureDir, strcpy, GetMenuLangFlag, GetNowSelectLanguage,
     // strcat.
-    DC_FUNCTION(0x22ba50, "GetPathReadDifferntLang__FPc", int, GetPathReadDifferntLang, (int a0))
+    DC_FUNCTION(0x22ba50, "GetPathReadDifferntLang__FPc", void, GetPathReadDifferntLang, (int a0))
     {
-        GetMenuTextureDir();
-        at_105568(a0);
-        return strcat(a0, GetNowSelectLanguage(GetMenuLangFlag()));
+        strcpy(a0, GetMenuTextureDir());
+        strcat(a0, GetNowSelectLanguage(GetMenuLangFlag()));
     }
 
     // LoadFileBGMenuData(...): it calls GetPathReadDifferntLang, strcat, LoadFileBG.
@@ -521,12 +424,13 @@ namespace dc::game
         int i = 0;
         for (;;)
         {
-            int n = *Pointer<uint32_t>(a0 + (i << 2));
-            if (n == -1)
+            int n = a0 + (i << 2);
+            int n2 = *Pointer<uint32_t>(n);
+            if (n2 == -1)
                 return;
             loopTurned();
-            CTextureManager_DeleteTextureBlock(0x1c75870, n);
-            at_104698(0x29f180);
+            CTextureManager_DeleteTextureBlock(0x1c75870, n2);
+            printf(int(0x29f180), int(*Pointer<uint32_t>(n)));
             i++;
         }
     }
@@ -553,8 +457,8 @@ namespace dc::game
             n4 = 128;
         Pointer<IntRect>(frame + 0x10)->x = 0;
         Member(IntRect, y, frame + 0x14) = 0;
-        Member(IntRect, w, frame + 0x18) = 10240;
-        Member(IntRect, h, frame + 0x1c) = 7168;
+        Member(IntRect, w, frame + 0x18) = Float(Float::raw(0x2800)).bits;
+        Member(IntRect, h, frame + 0x1c) = Float(Float::raw(0x1c00)).bits;
         return MGFillBox(frame + 0x10, n, n2, n3, n4);
     }
 
@@ -566,12 +470,12 @@ namespace dc::game
 
     // FrameImageDraw(int, int): it calls CTextureManager::GetTexture, GetVif1Packet, CTextureManager::ReloadTexture,
     // MGSetGsTEXA, set2DSprite.
-    DC_FUNCTION(0x22d2b0, "FrameImageDraw__Fii", int, FrameImageDraw, (int a0, int a1))
+    DC_FUNCTION(0x22d2b0, "FrameImageDraw__Fii", void, FrameImageDraw, (int a0, int a1))
     {
         Frame<0x50> frame;
         Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x29f198, -1));
         if (!texture2)
-            return texture2.address;
+            return;
         int vif1Packet = GetVif1Packet();
         CTextureManager_ReloadTexture(0x1c75870, vif1Packet, int16_t(texture2->group));
         *Pointer<uint8_t>(texture2.address + 44) &= -5;
@@ -583,7 +487,7 @@ namespace dc::game
         int vif1Packet2 = GetVif1Packet();
         int n = a0 & 255;
         set2DSprite6(vif1Packet2, texture2, 0x1da6a90, 0x1da6a90, n, n, n, a1 & 255);
-        return MGSetGsTEXA(0);
+        MGSetGsTEXA(0);
     }
 
     // MenuTextureClip(int &, int &, int &, int, int): a leaf (no calls).
@@ -613,7 +517,7 @@ namespace dc::game
     {
         if (a0 < 0)
             return 0;
-        return (((((a0 << 3) + a0) << 1) + a0) << 2) + 0x27a6c0;
+        return a0 * 76 + 0x27a6c0;
     }
 
     // GetItemTypeInfo(int, char *): it calls GetCommonItemInfo.
@@ -632,7 +536,7 @@ namespace dc::game
         Frame<0x20> frame;
         int itemTypeInfo = GetItemTypeInfo(a0, frame + 0x1c);
         if (int8_t(*Pointer<uint8_t>(frame + 0x1c)) == 1 && itemTypeInfo >= 0)
-            return (((itemTypeInfo << 2) + itemTypeInfo) << 2) + 0x27d0a0;
+            return itemTypeInfo * 20 + 0x27d0a0;
         return 0;
     }
 
@@ -735,7 +639,7 @@ namespace dc::game
         if (!SkipSpace(a0))
             return 0;
         int i = 0;
-        while (turn(true))
+        do
         {
             int pos = a0->pos;
             int n = *Pointer<uint8_t>(a0->text + pos);
@@ -749,7 +653,7 @@ namespace dc::game
                 break;
             Pointer<InfoSearchCommandFrame>(i + (frame + 0))->word[0] = n;
             i++;
-        }
+        } while (turn(true));
         Pointer<InfoSearchCommandFrame>(i + (frame + 0))->word[0] = 0;
         int i2 = 0;
         for (;;)
@@ -760,7 +664,7 @@ namespace dc::game
                 return 1;
             }
             loopTurned();
-            if (!at_105420(Pointer<InfoCommandDef>((((i2 << 4) + i2) << 2) + 0x250f60)->name, frame + 0x50))
+            if (!strcmp(Pointer<InfoCommandDef>(i2 * 68 + 0x250f60)->name, frame + 0x50))
             {
                 *Pointer<uint32_t>(a1) = i2;
                 return 1;
@@ -844,24 +748,23 @@ namespace dc::game
     }
 
     // CWind::GetWind(float *): it calls sceVu0ScaleVector.
-    DC_FUNCTION(0x13b4c0, "GetWind__5CWindFPf", int, CWind_GetWind, (Pointer<CWind> self, int a1))
+    DC_FUNCTION(0x13b4c0, "GetWind__5CWindFPf", void, CWind_GetWind, (Pointer<CWind> self, int a1))
     {
         sceVu0ScaleVector(a1, self.address + 16, asFloat(self->velocity));
-        return self.address;
     }
 
     // CWind::Step(): it calls rand.
     DC_FUNCTION(0x13b530, "Step__5CWindFv", int, CWind_Step, (Pointer<CWind> self))
     {
-        int at_1046f82 = at_1046f8();
-        Float f = asFloat(self->gust) + asFloat(*Pointer<uint32_t>(0x2a188c)) * (Float(at_1046f82) / 2.1474836e+09f - 0.5f);
+        int rand2 = rand();
+        Float f = asFloat(self->gust) + asFloat(*Pointer<uint32_t>(0x2a188c)) * (Float(rand2) / 2.1474836e+09f - 0.5f);
         self->gust = f.bits;
         if (f < 0.0f)
             self->gust = 0;
         if (asFloat(self->gust) <= 1.0f)
-            return at_1046f82;
+            return rand2;
         self->gust = Float(1.0f).bits;
-        return at_1046f82;
+        return rand2;
     }
 
     // CCloth::Draw(): it calls CFrameVu1::CFrameVu1, CFrameVu1::SetVisual, CFrameAttr::CFrameAttr, CFrame::SetAttr,
@@ -888,8 +791,8 @@ namespace dc::game
             Pointer<CFrame> frame2((i << 4) + (frame + 0));
             frame2->boxCorners[2].w = Float(1.0f).bits;
             frame2->boxCorners[2].x = Pointer<FVector>(Pointer<ClothDrawFrame>(frame + 0)->corners[i & 1])->x;
-            frame2->boxCorners[2].y = Pointer<FVector>(Pointer<ClothDrawFrame>(frame + 0)->corners[i & 2])->y;
-            frame2->boxCorners[2].z = Pointer<FVector>(Pointer<ClothDrawFrame>(frame + 0)->corners[i & 4])->z;
+            frame2->boxCorners[2].y = Pointer<FVector>(Pointer<ClothDrawFrame>(frame + 0)->corners[(i & 2) != 0])->y;
+            frame2->boxCorners[2].z = Pointer<FVector>(Pointer<ClothDrawFrame>(frame + 0)->corners[(i & 4) != 0])->z;
         }
         CFrameAttr_construct(frame + 0x290);
         Member(FrameAttributes, renderByte, frame + 0x29c) = 0;
@@ -935,7 +838,7 @@ namespace dc::game
 
     // CCloth::Step(int): it calls CCloth::Clear, CFrame::GetLWMatrix, sceVu0ApplyMatrix, sceVu0SubVector, vuabs,
     // StretchBind2, sceVu0CopyVector, CBound::UpDate and others.
-    DC_ROUTINE(0x13b8a0, "Step__6CClothFi", calls, v0)
+    DC_ROUTINE(0x13b8a0, "Step__6CClothFi", calls, none)
     {
         auto &vf = call.ctx->vu0_vf;
         auto &acc = call.ctx->vu0_acc;
@@ -1886,7 +1789,7 @@ namespace dc::game
     }
 
     // CBound::SetDir(CFrame *, float *, float *, float *, float, float): it calls CBound::ChangeDir.
-    DC_FUNCTION(0x13d4c0, "SetDir__6CBoundFP6CFramePfPfPfff", int, CBound_SetDir3, (Pointer<CBound> self, int a1, int a2, int a3, int a4, Float a5, Float a6))
+    DC_FUNCTION(0x13d4c0, "SetDir__6CBoundFP6CFramePfPfPfff", void, CBound_SetDir3, (Pointer<CBound> self, int a1, int a2, int a3, int a4, Float a5, Float a6))
     {
         self->attached = 1;
         self->frame = a1;
@@ -1901,9 +1804,8 @@ namespace dc::game
         if (asFloat(self->sizeY) > 0.0f)
             self->invSizeY = (1.0f / a6).bits;
         if (asFloat(self->sizeZ) <= 0.0f)
-            return 1;
+            return;
         self->invSizeZ = (1.0f / sizeZ).bits;
-        return 1;
     }
 
     // CBound::ChangeDir(float *, float *, float *): it calls sceVu0CopyVector.
@@ -1957,103 +1859,47 @@ namespace dc::game
     }
 
     // CBound::SetDir(float *): it calls sceVu0Normalize, vuabs, sceVu0UnitMatrix, sceVu0TransposeMatrix.
-    DC_ROUTINE(0x13d8a0, "SetDir__6CBoundFPf", calls, v0)
+    DC_FUNCTION(0x13d8a0, "SetDir__6CBoundFPf", void, CBound_SetDir, (Pointer<CBound> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
-        switch (call.from)
+        sceVu0Normalize(self.address + 208, a1);
+        int n = self.address + 208;
+        Float vuabs2 = vuabs(n);
+        Float dirY = asFloat(self->dirY);
+        self->dirY = 0;
+        Float vuabs3 = vuabs(n);
+        self->dirY = dirY.bits;
+        Float f = 0.0f;
+        Float f2;
+        if (0.0f == vuabs3)
+            f2 = 1.0f;
+        else
         {
-        case 0x13d8cc: goto L13d8cc;
-        case 0x13d8d8: goto L13d8d8;
-        case 0x13d8ec: goto L13d8ec;
-        case 0x13d964: goto L13d964;
-        case 0x13d9c4: goto L13d9c4;
-        default: break;
+            f2 = asFloat(self->dirZ) / vuabs3;
+            f = -asFloat(self->dirX) / vuabs3;
         }
-        call.open(0x30, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[4].ud[0] = sx(r[16].uw[0] + 0xd0);
-        if (call.callGuest(8, 0x121648, 0x13d8cc)) // sceVu0Normalize
-            return;
-    L13d8cc:
-        r[4].ud[0] = sx(r[16].uw[0] + 0xd0);
-        if (call.callGuest(8, 0x13b450, 0x13d8d8)) // vuabs
-            return;
-    L13d8d8:
-        f[2] = f[0];
-        f[1] = DC_FIELD(CBound, dirY, call.ram, r[16].uw[0]);
-        DC_FIELD(CBound, dirY, call.ram, r[16].uw[0]) = 0;
-        if (call.callGuest(8, 0x13b450, 0x13d8ec)) // vuabs
-            return;
-    L13d8ec:
-        DC_FIELD(CBound, dirY, call.ram, r[16].uw[0]) = f[1];
-        f[21] = 0;
-        {
-            const bool c = bozo::ps2f::eq(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L13d918;
-        }
-        r[2].ud[0] = 0x3f800000;
-        f[20] = r[2].uw[0];
-        goto L13d92c;
-    L13d918:
-        f[20] = bozo::fdiv(call.ctx, DC_FIELD(CBound, dirZ, call.ram, r[16].uw[0]), f[0]);
-        f[1] = DC_FIELD(CBound, dirX, call.ram, r[16].uw[0]) ^ 0x80000000;
-        f[21] = bozo::fdiv(call.ctx, f[1], f[0]);
-    L13d92c:
-        f[1] = 0;
-        {
-            const bool c = bozo::ps2f::eq(f[1], f[2]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L13d94c;
-        }
-        r[2].ud[0] = 0x3f800000;
-        f[2] = r[2].uw[0];
-    L13d94c:
-        f[22] = bozo::fdiv(call.ctx, f[0], f[2]);
-        f[0] = DC_FIELD(CBound, dirY, call.ram, r[16].uw[0]);
-        f[23] = bozo::fdiv(call.ctx, f[0], f[2]);
-        r[4].ud[0] = sx(r[16].uw[0] + 0x80);
-        if (call.callGuest(8, 0x1218a8, 0x13d964)) // sceVu0UnitMatrix
-            return;
-    L13d964:
-        DC_FIELD(CBound, m00, call.ram, r[16].uw[0]) = f[20];
-        DC_FIELD(CBound, m01, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, f[21] ^ 0x80000000, f[23]);
-        DC_FIELD(CBound, m02, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, f[21], f[22]);
-        DC_FIELD(CBound, m03, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CBound, m10, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CBound, m11, call.ram, r[16].uw[0]) = f[22] ^ 0x80000000;
-        DC_FIELD(CBound, m12, call.ram, r[16].uw[0]) = f[23] ^ 0x80000000;
-        DC_FIELD(CBound, m13, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CBound, m20, call.ram, r[16].uw[0]) = f[21];
-        DC_FIELD(CBound, m21, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, f[20], f[23]);
-        f[0] = bozo::fmul(call.ctx, f[20] ^ 0x80000000, f[22]);
-        DC_FIELD(CBound, m22, call.ram, r[16].uw[0]) = f[0];
-        DC_FIELD(CBound, m23, call.ram, r[16].uw[0]) = 0;
-        r[4].ud[0] = sx(r[16].uw[0] + 0x40);
-        r[5].ud[0] = sx(r[16].uw[0] + 0x80);
-        if (call.callGuest(8, 0x121680, 0x13d9c4)) // sceVu0TransposeMatrix
-            return;
-    L13d9c4:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x30, saves);
+        if (0.0f == vuabs2)
+            vuabs2 = 1.0f;
+        Float f3 = vuabs3 / vuabs2;
+        Float f4 = asFloat(self->dirY) / vuabs2;
+        sceVu0UnitMatrix(self.address + 128);
+        self->m00 = f2.bits;
+        self->m01 = (-f * f4).bits;
+        self->m02 = (f * f3).bits;
+        self->m03 = 0;
+        self->m10 = 0;
+        self->m11 = (-f3).bits;
+        self->m12 = (-f4).bits;
+        self->m13 = 0;
+        self->m20 = f.bits;
+        self->m21 = (f2 * f4).bits;
+        self->m22 = (-f2 * f3).bits;
+        self->m23 = 0;
+        sceVu0TransposeMatrix(self.address + 64, self.address + 128);
     }
-    DC_RESUMES(0x13d8a0, 0x13d8cc, 0x13d8d8, 0x13d8ec, 0x13d964, 0x13d9c4);
 
     // CBound::UpDateDirPos(): it calls CFrame::GetLWMatrix, sceVu0ApplyMatrix, sceVu0CopyVector, sceVu0SubVector,
     // sceVu0ScaleVector, sceVu0AddVector, CBound::SetDir.
-    DC_FUNCTION(0x13d9f0, "UpDateDirPos__6CBoundFv", int, CBound_UpDateDirPos, (Pointer<CBound> self))
+    DC_FUNCTION(0x13d9f0, "UpDateDirPos__6CBoundFv", void, CBound_UpDateDirPos, (Pointer<CBound> self))
     {
         Frame<0xb0> frame;
         if (self->frame)
@@ -2095,11 +1941,11 @@ namespace dc::game
             self->invSizeY = (1.0f / sizeY).bits;
         if (asFloat(self->sizeZ) > 0.0f)
             self->invSizeZ = (1.0f / sizeZ).bits;
-        return CBound_SetDir(self, frame + 0x80);
+        CBound_SetDir(self, frame + 0x80);
     }
 
     // CBound::InitParam(): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x13dcf0, "InitParam__6CBoundFv", int, CBound_InitParam, (Pointer<CBound> self))
+    DC_FUNCTION(0x13dcf0, "InitParam__6CBoundFv", void, CBound_InitParam, (Pointer<CBound> self))
     {
         self->centerX = 0;
         self->centerY = 0;
@@ -2107,14 +1953,13 @@ namespace dc::game
         self->centerW = 0x3f800000;
         self->word00 = 0;
         self->word04 = 0;
-        self->word30 = 0x3f000000;
+        self->word30 = Float(0.5f).bits;
         self->frame2 = 0;
         self->frame = 0;
         sceVu0CopyVector(self.address + 240, self.address + 192);
         sceVu0CopyVector(self.address + 256, self.address + 192);
         self->stretchB = Float(1.0f).bits;
         self->stretchA = Float(1.0f).bits;
-        return 0x3f000000;
     }
 
     // CBound::Sizeof(): a leaf (no calls).
@@ -2128,7 +1973,7 @@ namespace dc::game
     {
         if (a1 >= 10 || a1 < 0)
             return 0;
-        Pointer<CMap> map((((a1 << 4) - a1) << 4) + self);
+        Pointer<CMap> map(a1 * 240 + self);
         map->objects[0].index = a4;
         map->objects[0].category = a3;
         int n = map.address + 384;
@@ -2154,7 +1999,7 @@ namespace dc::game
     DC_FUNCTION(0x143980, "GetObject__4CMapFi", int, CMap_GetObject, (int self, int a1))
     {
         if (a1 < 10 && a1 >= 0)
-            return self + (((a1 << 4) - a1) << 4) + 384;
+            return self + a1 * 240 + 384;
         return 0;
     }
 
@@ -2167,12 +2012,12 @@ namespace dc::game
             if (i >= 10)
                 return;
             loopTurned();
-            Pointer<CMap> map(self.address + (((i << 4) - i) << 4));
+            Pointer<CMap> map(self.address + i * 240);
             Pointer<CMapObject> mapObject(map.address + 384);
             int category = map->objects[0].category;
             if (category >= 0)
             {
-                Pointer<CategoryAttr> categoryAttr(self.address + (((category << 1) + category) << 3));
+                Pointer<CategoryAttr> categoryAttr(self.address + category * 24);
                 if (asFloat(categoryAttr->lodDistance0) > 0.0f && self->drawFlag)
                     callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->drawLOD, int(mapObject.address), int(categoryAttr.address), int(categoryAttr->lodFirst), int(categoryAttr->lodLast), 0);
                 else
@@ -2187,7 +2032,7 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 16); i++)
         {
-            Pointer<CategoryAttr> categoryAttr(self.address + (((i << 1) + i) << 3));
+            Pointer<CategoryAttr> categoryAttr(self.address + i * 24);
             categoryAttr->lodDistance0 = Float(-1.0f).bits;
             categoryAttr->lodFirst = 0;
             categoryAttr->lodLast = 3;
@@ -2201,7 +2046,7 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            CMapObject_Initialize(self.address + (((i2 << 4) - i2) << 4) + 384);
+            CMapObject_Initialize(self.address + i2 * 240 + 384);
             i2++;
         }
     }
@@ -2281,19 +2126,18 @@ namespace dc::game
     }
 
     // CNPCharacter::SetWait(int): it calls CNPCharacter::GetNextSeq.
-    DC_FUNCTION(0x156410, "SetWait__12CNPCharacterFi", int, CNPCharacter_SetWait, (int self, int a1))
+    DC_FUNCTION(0x156410, "SetWait__12CNPCharacterFi", void, CNPCharacter_SetWait, (int self, int a1))
     {
         Pointer<NpcSeq> nextSeq(CNPCharacter_GetNextSeq(self));
         nextSeq->kind = 2;
         nextSeq->waitFrames = a1;
-        return 1;
     }
 
     // CNPCharacter::GetNextSeq(): a leaf (no calls).
     DC_FUNCTION(0x156470, "GetNextSeq__12CNPCharacterFv", int, CNPCharacter_GetNextSeq, (Pointer<CNPCharacter> self))
     {
         int seqNext = self->seqNext;
-        int n = self.address + (((seqNext << 2) + seqNext) << 4) + 4544;
+        int n = self.address + seqNext * 80 + 4544;
         self->seqNext = seqNext + 1;
         if (int(self->seqNext) < 8)
             return n;
@@ -2305,21 +2149,19 @@ namespace dc::game
     DC_FUNCTION(0x1564b0, "GetNowSeq__12CNPCharacterFv", int, CNPCharacter_GetNowSeq, (Pointer<CNPCharacter> self))
     {
         int seqNow = self->seqNow;
-        return self.address + (((seqNow << 2) + seqNow) << 4) + 4544;
+        return self.address + seqNow * 80 + 4544;
     }
 
     // CNPCharacter::NextSeq(): it calls CNPCharacter::GetNowSeq, CNPCharacter::CheckSeq.
-    DC_FUNCTION(0x1564d0, "NextSeq__12CNPCharacterFv", int, CNPCharacter_NextSeq, (Pointer<CNPCharacter> self))
+    DC_FUNCTION(0x1564d0, "NextSeq__12CNPCharacterFv", void, CNPCharacter_NextSeq, (Pointer<CNPCharacter> self))
     {
         Pointer<NpcSeq>(CNPCharacter_GetNowSeq(self))->kind = 0;
-        int seq = CNPCharacter_CheckSeq(self);
-        if (!seq)
-            return seq;
+        if (!CNPCharacter_CheckSeq(self))
+            return;
         self->seqNow++;
         if (int(self->seqNow) < 8)
-            return seq;
+            return;
         self->seqNow = 0;
-        return seq;
     }
 
     // CNPCharacter::Draw(): it calls MGGetAmbient, sceVu0CopyVector, MGSetAmbient, CCharacter::Draw.
@@ -2353,39 +2195,39 @@ namespace dc::game
             int frames = self->frames[i];
             if (frames)
             {
-                Pointer<CFrame> frame(CFrame_SearchFrame(frames, a1));
-                if (frame)
-                    frame->attr.drawFlags = a2;
+                Pointer<CFrame> frame2(CFrame_SearchFrame(frames, a1));
+                if (frame2)
+                    frame2->attr.drawFlags = a2;
             }
         }
         int shadowFrame = self->shadowFrame;
         if (shadowFrame)
         {
-            Pointer<CFrame> frame2(CFrame_SearchFrame(shadowFrame, a1));
-            if (frame2)
-                frame2->attr.drawFlags = a2;
+            Pointer<CFrame> frame3(CFrame_SearchFrame(shadowFrame, a1));
+            if (frame3)
+                frame3->attr.drawFlags = a2;
         }
         int shadeFrame = self->shadeFrame;
         if (shadeFrame)
         {
-            Pointer<CFrame> frame3(CFrame_SearchFrame(shadeFrame, a1));
-            if (frame3)
-                frame3->attr.drawFlags = a2;
+            Pointer<CFrame> frame4(CFrame_SearchFrame(shadeFrame, a1));
+            if (frame4)
+                frame4->attr.drawFlags = a2;
         }
         int collisionFrame = self->collisionFrame;
         if (collisionFrame)
         {
-            Pointer<CFrame> frame4(CFrame_SearchFrame(collisionFrame, a1));
-            if (frame4)
-                frame4->collisionFlags = a2;
+            Pointer<CFrame> frame5(CFrame_SearchFrame(collisionFrame, a1));
+            if (frame5)
+                frame5->collisionFlags = a2;
         }
         int collisionFrame2 = self->collisionFrame2;
         if (!collisionFrame2)
             return;
-        Pointer<CFrame> frame5(CFrame_SearchFrame(collisionFrame2, a1));
-        if (!frame5)
+        Pointer<CFrame> frame6(CFrame_SearchFrame(collisionFrame2, a1));
+        if (!frame6)
             return;
-        frame5->collisionFlags = a2;
+        frame6->collisionFlags = a2;
     }
 
     // CMapObject::Draw(): it calls CObjectFrame::Draw.
@@ -2456,8 +2298,8 @@ namespace dc::game
             else
                 loopTurned();
         }
-        int n = (command << 2) + command;
-        int n2 = ((n + (n << 2)) << 2) + self->tags;
+        int n = command * 5;
+        int n2 = n * 20 + self->tags;
         if (int(*Pointer<uint32_t>(n2 + 4)) >= 0)
         {
             int arg = CScriptInterpreter_GetArg(self, n2 + 4);
@@ -2465,11 +2307,13 @@ namespace dc::game
                 return -1;
             if (arg < 0)
             {
-                at_104698(0x29a028);
-                at_104698(0x29a038);
-                while (turn(true))
+                printf(int(0x29a028));
+                int command2 = self->command;
+                int n3 = command2 * 5;
+                printf(int(0x29a038), int(*Pointer<uint32_t>(self->tags + n3 * 20)));
+                do
                 {
-                }
+                } while (turn(true));
             }
         }
         return self->command;
@@ -2490,7 +2334,7 @@ namespace dc::game
     }
 
     // CScriptInterpreter::SetScript(char *, int): it calls PreProcess.
-    DC_FUNCTION(0x15f270, "SetScript__18CScriptInterpreterFPci", int, CScriptInterpreter_SetScript, (Pointer<CScriptInterpreter> self, int a1, int a2))
+    DC_FUNCTION(0x15f270, "SetScript__18CScriptInterpreterFPci", void, CScriptInterpreter_SetScript, (Pointer<CScriptInterpreter> self, int a1, int a2))
     {
         self->script = a1;
         self->scriptSize = a2;
@@ -2498,7 +2342,6 @@ namespace dc::game
         self->bufferUsed = 0;
         self->command = -1;
         PreProcess2(self);
-        return -1;
     }
 
     // CScriptInterpreter::ControlCode(): it calls SkipSpace, memcmp, printf, CScriptInterpreter::CallFunction.
@@ -2511,7 +2354,7 @@ namespace dc::game
         if (!memcmp(self->script + self->readPos, 2728000, 2))
         {
             n = 2;
-            at_104698(0x29a048);
+            printf(int(0x29a048));
         }
         if (n == 1)
             return 1;
@@ -2602,8 +2445,8 @@ namespace dc::game
             if (i3 >= int(self->functionCount))
                 goto L1;
             loopTurned();
-            n4 = ((((i3 << 1) + i3) << 2) + i3) << 3;
-            if (!at_105420(*Pointer<uint32_t>(self->functions + n4), frame + 0x80))
+            n4 = i3 * 104;
+            if (!strcmp(*Pointer<uint32_t>(self->functions + n4), frame + 0x80))
                 break;
             i3++;
         }
@@ -2643,8 +2486,8 @@ namespace dc::game
                 {
                     if (!n8)
                     {
-                        at_105568(i6);
-                        n5 = ((at_105680(i7) >> 2) + 1) << 2;
+                        strcpy(i6, i7);
+                        n5 = ((strlen(i7) >> 2) + 1) << 2;
                     }
                 }
                 else
@@ -2676,11 +2519,6 @@ namespace dc::game
         }
         int i2 = 0;
         int i3 = 0;
-        int readPos2;
-        int n6;
-        int n7;
-        int n9;
-        int n10;
         int token;
         int n11;
         int token2;
@@ -2712,12 +2550,12 @@ namespace dc::game
             }
             else if (!SkipSpace3(self))
                 return 0;
-            while (turn(true))
+            do
             {
-                readPos2 = self->readPos;
-                n6 = *Pointer<uint8_t>(self->script + readPos2);
+                int readPos2 = self->readPos;
+                int n6 = *Pointer<uint8_t>(self->script + readPos2);
                 self->readPos = readPos2 + 1;
-                n7 = 1;
+                int n7 = 1;
                 if (int(self->scriptSize) < int(self->readPos))
                     n7 = 0;
                 if (!n7)
@@ -2726,7 +2564,7 @@ namespace dc::game
                     break;
                 Pointer<ScriptGetArgFrame>(i4 + (frame + 0))->token[0] = n6;
                 i4++;
-            }
+            } while (turn(true));
             Pointer<ScriptGetArgFrame>(i4 + (frame + 0))->token[0] = 0;
             int n8 = *Pointer<uint32_t>(a1 + n);
             if (n8 != 2)
@@ -2738,19 +2576,20 @@ namespace dc::game
                         return -1;
                     if (int8_t(Member(ScriptGetArgFrame, token[0], frame + 0xa0)) != 34)
                         return -1;
-                    while (turn(true))
+                    int n9;
+                    do
                     {
                         n9 = i5 + (frame + 0) + 160;
-                        n10 = int8_t(*Pointer<uint8_t>(n9));
+                        int n10 = int8_t(*Pointer<uint8_t>(n9));
                         if (n10 == 34)
                             break;
                         if (!n10)
                             return -1;
                         i5++;
-                    }
+                    } while (turn(true));
                     *Pointer<uint8_t>(n9) = 0;
-                    at_105568(*Pointer<uint32_t>(n3));
-                    i2 += (((at_105680(*Pointer<uint32_t>(n3)) + 1) >> 2) + 1) << 2;
+                    strcpy(*Pointer<uint32_t>(n3), frame + 0xa1);
+                    i2 += (((strlen(*Pointer<uint32_t>(n3)) + 1) >> 2) + 1) << 2;
                 }
                 else
                 {
@@ -2800,7 +2639,7 @@ namespace dc::game
         if (!SkipSpace3(self))
             return 0;
         int i = 0;
-        while (turn(true))
+        do
         {
             int readPos = self->readPos;
             int n = *Pointer<uint8_t>(self->script + readPos);
@@ -2814,7 +2653,7 @@ namespace dc::game
                 break;
             *Pointer<uint8_t>(i + (frame + 0) + 80) = n;
             i++;
-        }
+        } while (turn(true));
         *Pointer<uint8_t>(i + (frame + 0) + 80) = 0;
         int n3 = int8_t(*Pointer<uint8_t>(frame + 0x50));
         if (n3 < 65 || n3 >= 91)
@@ -2824,14 +2663,14 @@ namespace dc::game
         }
         for (int i2 = 0; turn(i2 < int(self->tagCount)); i2++)
         {
-            int n4 = (i2 << 2) + i2;
-            if (!at_105420(*Pointer<uint32_t>(self->tags + ((n4 + (n4 << 2)) << 2)), frame + 0x50))
+            int n4 = i2 * 5;
+            if (!strcmp(*Pointer<uint32_t>(self->tags + n4 * 20), frame + 0x50))
             {
                 *Pointer<uint32_t>(a1) = i2;
                 return 1;
             }
         }
-        if (!at_105420(frame + 0x50, 0x29a050))
+        if (!strcmp(frame + 0x50, 0x29a050))
             return 0;
         *Pointer<uint32_t>(a1) = -1;
         return 1;
@@ -2904,170 +2743,39 @@ namespace dc::game
     // CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float): it calls CCamera::GetRef, DistVector,
     // CCameraFollow::SetDistance, CCameraFollow::GetDistance, atan2f, CCameraFollow::SetAngle, CCameraFollow::AddAngle,
     // CCameraFollow::AddHeight.
-    DC_ROUTINE(0x169b70, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", calls, v0)
+    DC_FUNCTION(0x169b70, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", void, CameraAutoMove, (int a0, int a1, int a2, Float a3, Float a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x169ba8: goto L169ba8;
-        case 0x169bdc: goto L169bdc;
-        case 0x169bf0: goto L169bf0;
-        case 0x169c00: goto L169c00;
-        case 0x169cc8: goto L169cc8;
-        case 0x169cd8: goto L169cd8;
-        case 0x169d00: goto L169d00;
-        case 0x169d1c: goto L169d1c;
-        case 0x169d28: goto L169d28;
-        case 0x169d58: goto L169d58;
-        default: break;
-        }
-        call.open(0x60, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[17] = r[6];
-        f[21] = f[12];
-        f[20] = f[13];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1246a0, 0x169ba8)) // CCamera::GetRef
-            return;
-    L169ba8:
-        word(call, call.sp() + 0x50) = bozo::fsub(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        f[1] = word(call, r[17].uw[0] + 0x8);
-        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
-        r[17].ud[0] = sx(call.sp() + 0x58);
-        word(call, r[17].uw[0]) = f[0];
-        word(call, call.sp() + 0x54) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x123560, 0x169bdc)) // DistVector
-            return;
-    L169bdc:
-        f[1] = gpWord(call, -0x7f80);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b70, 0x169bf0)) // CCamera::SetDistance
-            return;
-    L169bf0:
-        f[22] = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b80, 0x169c00)) // CCameraFollow::GetDistance
-            return;
-    L169c00:
-        f[1] = gpWord(call, -0x78d8);
-        f[2] = bozo::fsub(call.ctx, f[0], f[1]);
-        f[0] = f[22];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L169c30;
-        }
-        f[1] = f[2] ^ 0x80000000;
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, f[1], f[0]);
-    L169c30:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L169c58;
-        }
-        r[2].ud[0] = 0x41700000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, f[2], f[0]);
-    L169c58:
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[22], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L169c78;
-        }
-        f[22] = f[0];
-    L169c78:
-        f[0] = gpWord(call, -0x7dd0);
-        {
-            const bool c = bozo::ps2f::lt(f[22], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L169c90;
-        }
-        f[22] = f[0];
-    L169c90:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L169cb8;
-        }
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fmul(call.ctx, f[22], f[0]);
-    L169cb8:
-        f[12] = word(call, call.sp() + 0x50);
-        f[13] = word(call, r[17].uw[0]);
-        if (call.callGuest(8, 0x11dd40, 0x169cc8)) // atan2f
-            return;
-    L169cc8:
-        r[4] = r[16];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124b20, 0x169cd8)) // CCamera::SetAngle
-            return;
-    L169cd8:
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L169d08;
-        }
-        f[1] = f[22] ^ 0x80000000;
-        f[0] = gpWord(call, -0x7f64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b50, 0x169d00)) // CCameraFollow::AddAngle
-            return;
-    L169d00:
-        goto L169d1c;
-    L169d08:
-        f[0] = gpWord(call, -0x7f64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[22]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b50, 0x169d1c)) // CCameraFollow::AddAngle
-            return;
-    L169d1c:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b80, 0x169d28)) // CCameraFollow::GetDistance
-            return;
-    L169d28:
-        f[2] = gpWord(call, -0x7e00);
-        f[1] = bozo::fmul(call.ctx, f[2], gpWord(call, -0x78d8));
-        {
-            const bool c = bozo::ps2f::lt(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L169d58;
-        }
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124bd0, 0x169d58)) // CCameraFollow::AddHeight
-            return;
-    L169d58:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x60, saves);
+        Frame<0x60> frame;
+        CCamera_GetRef(a0, frame + 0x40);
+        *Pointer<uint32_t>(frame + 0x50) = (asFloat(*Pointer<uint32_t>(a2)) - asFloat(Pointer<FVector>(frame + 0x40)->x)).bits;
+        int n = frame + 0x58;
+        *Pointer<uint32_t>(n) = (asFloat(*Pointer<uint32_t>(a2 + 8)) - asFloat(Member(FVector, z, frame + 0x48))).bits;
+        *Pointer<uint32_t>(frame + 0x54) = 0;
+        Float distVector = DistVector(frame + 0x50);
+        CCameraFollow_SetDistance(a0, asFloat(*Pointer<uint32_t>(0x2a1870)) + distVector);
+        Float f = 0.0f;
+        Float distance = CCameraFollow_GetDistance(a0);
+        Float f2 = distance - asFloat(*Pointer<uint32_t>(0x2a1f18));
+        if (f2 < 0.0f)
+            f = -f2 / 10.0f;
+        if (f2 > 0.0f)
+            f = f2 / 15.0f;
+        if (f > 2.0f)
+            f = 2.0f;
+        Float f3 = asFloat(*Pointer<uint32_t>(0x2a1a20));
+        if (f < f3)
+            f = f3;
+        if (f2 < 0.0f)
+            f *= 2.0f;
+        CCameraFollow_SetAngle(a0, atan2f(asFloat(*Pointer<uint32_t>(frame + 0x50)), asFloat(*Pointer<uint32_t>(n))));
+        if (a3 < a4)
+            CCameraFollow_AddAngle(a0, asFloat(*Pointer<uint32_t>(0x2a188c)) * -f);
+        else
+            CCameraFollow_AddAngle(a0, asFloat(*Pointer<uint32_t>(0x2a188c)) * f);
+        Float distance2 = CCameraFollow_GetDistance(a0);
+        if (distance2 < asFloat(*Pointer<uint32_t>(0x2a19f0)) * asFloat(*Pointer<uint32_t>(0x2a1f18)))
+            CCameraFollow_AddHeight(a0, 1.0f);
     }
-    DC_RESUMES(0x169b70, 0x169ba8, 0x169bdc, 0x169bf0, 0x169c00, 0x169cc8, 0x169cd8, 0x169d00, 0x169d1c, 0x169d28,
-               0x169d58);
 
     // CDebugFont::Draw(): it calls CTextureManager::GetTexture, openGiftag, sceVif1PkAddGsAD, MGGetFBuffTex,
     // closeGiftag, set2DSprite.
@@ -3431,7 +3139,7 @@ namespace dc::game
     DC_FUNCTION(0x127250, "CreateCollisionMDT__FPUiP14CDataAlloc2<1>", int, CreateCollisionMDT, (int a0, int a1))
     {
         Pointer<MdtHeader> n1_Alloc64(CDataAlloc2_1_Alloc64(a1, (*Pointer<uint32_t>(a0 + 8) >> 4) + 1));
-        at_1033b0(n1_Alloc64.address, a0, *Pointer<uint32_t>(a0 + 8));
+        memcpy(n1_Alloc64.address, a0, *Pointer<uint32_t>(a0 + 8));
         Pointer<CCollisionMDT> operator_new2(operator_new(64, CDataAlloc2_1_Alloc(a1, 4)));
         if (operator_new2)
         {
@@ -3449,7 +3157,7 @@ namespace dc::game
         uint32_t n4 = n3 + 16;
         int i = n4 + 8;
         int n5 = *Pointer<uint32_t>(n3 + 20);
-        int n1_Alloc = CDataAlloc2_1_Alloc(a1, uint32_t(((n5 << 3) - n5) << 4) >> 4);
+        int n1_Alloc = CDataAlloc2_1_Alloc(a1, uint32_t(n5 * 112) >> 4);
         int i2 = 0;
         for (;;)
         {
@@ -3461,7 +3169,7 @@ namespace dc::game
                 return operator_new2.address;
             }
             loopTurned();
-            int n7 = n1_Alloc + (((i2 << 3) - i2) << 4);
+            int n7 = n1_Alloc + i2 * 112;
             *Pointer<Quad>(n7) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i) << 4));
             int n8 = n7 + 16;
             *Pointer<Quad>(n7 + 16) = *Pointer<Quad>(n + (*Pointer<uint32_t>(i + 4) << 4));
@@ -3471,7 +3179,7 @@ namespace dc::game
             if (n1_Alloc64->recordTableOffset && n10 >= 0)
                 *Pointer<Quad>(n7 + 64) = *Pointer<Quad>(n2 + (n10 << 4));
             else
-                at_103568(n7 + 64, 0, 16);
+                memset(n7 + 64, 0, 16);
             i += 20;
             VectorMaxMin2(n7 + 80, n7 + 96, n7, n8, n9);
             PlaneNormal(n7 + 48, n7, n8, n9);
@@ -3529,197 +3237,47 @@ namespace dc::game
 
     // CopyFrameVu1(CFrameVu1 *, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, __nw, CFrameVu1::CFrameVu1,
     // CFrameVu1::__as, CopyFrameVu1, CFrame::SetParent.
-    DC_ROUTINE(0x127610, "CopyFrameVu1__FP9CFrameVu1P14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x127610, "CopyFrameVu1__FP9CFrameVu1P14CDataAlloc2<1>", int, CopyFrameVu1, (Pointer<CFrameVu1> a0, int a1))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x127650: goto L127650;
-        case 0x127660: goto L127660;
-        case 0x127678: goto L127678;
-        case 0x127690: goto L127690;
-        case 0x1276a0: goto L1276a0;
-        case 0x1276bc: goto L1276bc;
-        case 0x1276cc: goto L1276cc;
-        case 0x1276ac: goto L1276ac;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xffffffc0);
-        sq(call.ram, (call.sp() + 0x30), &r[31]);
-        sq(call.ram, (call.sp() + 0x20), &r[18]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[17] = r[4];
-        r[18] = r[5];
-        if (r[17].ud[0] == 0)
-        {
-            r[2] = {};
-        }
+        int n;
+        if (!a0)
+            n = 0;
         else
         {
-            r[4] = r[18];
-            r[5].ud[0] = 0x27;
-            if (call.callGuest(8, 0x1278a0, 0x127650)) // CDataAlloc2_1_::Alloc
-                return;
-        L127650:
-            r[4].ud[0] = 0x270;
-            r[5] = r[2];
-            if (call.callGuest(8, 0x127b80, 0x127660)) // __nw
-                return;
-        L127660:
-            r[16] = r[2];
-            if (r[16].ud[0] != 0)
-            {
-                r[4] = r[16];
-                if (call.callGuest(8, 0x12a260, 0x127678)) // C::__ct
-                    return;
-            L127678:
-                r[16] = r[2];
-            }
-            r[4] = r[16];
-            r[25].ud[0] = sx(DC_MEMBER(CFrameVtbl, initialize, call.ram, DC_FIELD(CFrame, vtable, call.ram, r[16].uw[0]) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x127690))
-                return;
-        L127690:
-            r[4] = r[16];
-            r[5] = r[17];
-            if (call.callGuest(8, 0x12a2b0, 0x1276a0)) // C::__as
-                return;
-        L1276a0:
-            r[17].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[17].uw[0]));
-            goto L1276d4;
-            for (;;)
-            {
-            L1276ac:
-                r[4] = r[17];
-                r[5] = r[18];
-                recursed = true;
-                if (call.callGuest(8, 0x127610, 0x1276bc)) // CopyFrameVu1
-                    return;
-                if (call.recursionReturned(0x1276bc))
-                    return;
-            L1276bc:
-                r[4] = r[2];
-                r[5] = r[16];
-                if (call.callGuest(8, 0x128080, 0x1276cc)) // CFrame::SetParent
-                    return;
-            L1276cc:
-                r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
-            L1276d4:
-                if (r[17].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1276ac))
-                    return;
-            }
-            r[2] = r[16];
+            int n1_Alloc = CDataAlloc2_1_Alloc(a1, 39);
+            Pointer<CFrame> operator_new2(operator_new(624, n1_Alloc));
+            if (operator_new2)
+                operator_new2 = Pointer<CFrame>(CFrameVu1_construct(operator_new2));
+            callAt<void>(Pointer<CFrameVtbl>(operator_new2->vtable)->initialize, int(operator_new2.address), n1_Alloc);
+            CFrameVu1_assign(operator_new2, a0);
+            for (Pointer<CFrame> child(a0->frame.child); turn(child); child = Pointer<CFrame>(child->brother))
+                CFrame_SetParent(CopyFrameVu1(child, a1), operator_new2);
+            n = operator_new2.address;
         }
-        lq(call.ram, (call.sp() + 0x30), &r[31]);
-        lq(call.ram, (call.sp() + 0x20), &r[18]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x40);
-        call.recursedReturn(recursed, {0x1276bc});
-        return;
+        return n;
     }
-    DC_RESUMES(0x127610, 0x127650, 0x127660, 0x127678, 0x127690, 0x1276a0, 0x1276bc, 0x1276cc, 0x1276ac);
 
     // CopyFrame(CFrame *, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, __nw, CFrame::CFrame, CFrame::__as,
     // CopyFrame, CFrame::SetParent.
-    DC_ROUTINE(0x127700, "CopyFrame__FP6CFrameP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x127700, "CopyFrame__FP6CFrameP14CDataAlloc2<1>", int, CopyFrame, (Pointer<CFrame> a0, int a1))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x127740: goto L127740;
-        case 0x127750: goto L127750;
-        case 0x127768: goto L127768;
-        case 0x127780: goto L127780;
-        case 0x127790: goto L127790;
-        case 0x1277ac: goto L1277ac;
-        case 0x1277bc: goto L1277bc;
-        case 0x12779c: goto L12779c;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xffffffc0);
-        sq(call.ram, (call.sp() + 0x30), &r[31]);
-        sq(call.ram, (call.sp() + 0x20), &r[18]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[17] = r[4];
-        r[18] = r[5];
-        if (r[17].ud[0] == 0)
-        {
-            r[2] = {};
-        }
+        int n;
+        if (!a0)
+            n = 0;
         else
         {
-            r[4] = r[18];
-            r[5].ud[0] = 0x26;
-            if (call.callGuest(8, 0x1278a0, 0x127740)) // CDataAlloc2_1_::Alloc
-                return;
-        L127740:
-            r[4].ud[0] = 0x260;
-            r[5] = r[2];
-            if (call.callGuest(8, 0x127b80, 0x127750)) // __nw
-                return;
-        L127750:
-            r[16] = r[2];
-            if (r[16].ud[0] != 0)
-            {
-                r[4] = r[16];
-                if (call.callGuest(8, 0x12a1c0, 0x127768)) // C::__ct
-                    return;
-            L127768:
-                r[16] = r[2];
-            }
-            r[4] = r[16];
-            r[25].ud[0] = sx(DC_MEMBER(CFrameVtbl, initialize, call.ram, DC_FIELD(CFrame, vtable, call.ram, r[16].uw[0]) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x127780))
-                return;
-        L127780:
-            r[4] = r[16];
-            r[5] = r[17];
-            if (call.callGuest(8, 0x128eb0, 0x127790)) // C::__as
-                return;
-        L127790:
-            r[17].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[17].uw[0]));
-            goto L1277c4;
-            for (;;)
-            {
-            L12779c:
-                r[4] = r[17];
-                r[5] = r[18];
-                recursed = true;
-                if (call.callGuest(8, 0x127700, 0x1277ac)) // CopyFrame
-                    return;
-                if (call.recursionReturned(0x1277ac))
-                    return;
-            L1277ac:
-                r[4] = r[2];
-                r[5] = r[16];
-                if (call.callGuest(8, 0x128080, 0x1277bc)) // CFrame::SetParent
-                    return;
-            L1277bc:
-                r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
-            L1277c4:
-                if (r[17].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x12779c))
-                    return;
-            }
-            r[2] = r[16];
+            int n1_Alloc = CDataAlloc2_1_Alloc(a1, 38);
+            Pointer<CFrame> operator_new2(operator_new(608, n1_Alloc));
+            if (operator_new2)
+                operator_new2 = Pointer<CFrame>(CFrame_construct(operator_new2));
+            callAt<void>(Pointer<CFrameVtbl>(operator_new2->vtable)->initialize, int(operator_new2.address), n1_Alloc);
+            CFrame_assign(operator_new2, a0);
+            for (Pointer<CFrame> child(a0->child); turn(child); child = Pointer<CFrame>(child->brother))
+                CFrame_SetParent(CopyFrame(child, a1), operator_new2);
+            n = operator_new2.address;
         }
-        lq(call.ram, (call.sp() + 0x30), &r[31]);
-        lq(call.ram, (call.sp() + 0x20), &r[18]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x40);
-        call.recursedReturn(recursed, {0x1277ac});
-        return;
+        return n;
     }
-    DC_RESUMES(0x127700, 0x127740, 0x127750, 0x127768, 0x127780, 0x127790, 0x1277ac, 0x1277bc, 0x12779c);
 
     // CDataAlloc2<1>::Alloc64(int): it calls CDataAlloc2_1_::Align64, printf.
     DC_FUNCTION(0x127900, "Alloc64__14CDataAlloc2<1>Fi", int, CDataAlloc2_1_Alloc64, (Pointer<CDataAlloc2> self, int a1))
@@ -3728,12 +3286,14 @@ namespace dc::game
         int used = self->used;
         int n = self->base + (used << 4);
         self->used = used + a1;
-        if (int(self->used) < int(self->size))
+        int used2 = self->used;
+        int size = self->size;
+        if (used2 < size)
             return n;
-        at_104698(0x298dd0);
-        while (turn(true))
+        printf(int(0x298dd0), used2, size);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // CDataAlloc2<1>::Align64(): it calls printf.
@@ -3743,12 +3303,14 @@ namespace dc::game
         int n = (self->base + (used << 4)) & 63;
         if (n)
             self->used = used + ((64 - n) >> 4);
-        if (int(self->used) < int(self->size))
+        int used2 = self->used;
+        int size = self->size;
+        if (used2 < size)
             return;
-        at_104698(0x298dd0);
-        while (turn(true))
+        printf(int(0x298dd0), used2, size);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // CDataAlloc<1,1690000>::Alloc64(int): it calls CDataAlloc_1_1690000_::Align64, printf.
@@ -3758,12 +3320,13 @@ namespace dc::game
         int used = self->used;
         int n = self.address + (used << 4);
         self->used = used + a1;
-        if (int(self->used) < 1690000)
+        int used2 = self->used;
+        if (used2 < 1690000)
             return n;
-        at_104698(0x298dd0);
-        while (turn(true))
+        printf(int(0x298dd0), used2, 1690000);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // CCloth::Initialize(CDataAlloc2<1> *): it calls CDataAlloc2_1_::Align64, CCloth::CreateVUData,
@@ -4147,7 +3710,7 @@ namespace dc::game
                 {
                     n12 = *Pointer<uint32_t>(n11 + 4);
                     n13 = *Pointer<uint32_t>(n11 + 8);
-                    at_1033b0(self.address + 96, n4 + (((n13 << 1) + n13) << 5), 96);
+                    memcpy(self.address + 96, n4 + n13 * 96, 96);
                     n14 = n11 + 12;
                     i4 = n14;
                     for (i5 = 0; turn(i5 < n12); i5++)
@@ -4159,7 +3722,7 @@ namespace dc::game
                         }
                         i4 += 12;
                     }
-                    n11 = n14 + (((n12 << 1) + n12) << 2);
+                    n11 = n14 + n12 * 12;
                 }
                 i2++;
             }
@@ -4168,19 +3731,19 @@ namespace dc::game
     }
 
     // CDataAlloc<1,6000>::Alloc(int): it calls printf.
-    DC_FUNCTION(0x143720, "Alloc__18CDataAlloc<1,6000>Fi", int, CDataAlloc_1_6000_Alloc, (Pointer<CDataAlloc6000> self, int a1))
+    DC_FUNCTION(0x143720, "Alloc__18CDataAlloc<1,6000>Fi", void, CDataAlloc_1_6000_Alloc, (Pointer<CDataAlloc6000> self, int a1))
     {
         int used = self->used;
         int n = used + a1;
         if (n < 6001)
         {
             self->used = n;
-            return self.address + (used << 4);
+            return;
         }
-        at_104698(0x2996b0);
-        while (turn(true))
+        printf(int(0x2996b0), used, 6000);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // CDataAlloc<1,6000>::Align64(): it calls printf.
@@ -4190,12 +3753,13 @@ namespace dc::game
         int n = (self.address + (used << 4)) & 63;
         if (n)
             self->used = used + (uint32_t(64 - n) >> 4);
-        if (int(self->used) < 6000)
+        int used2 = self->used;
+        if (used2 < 6000)
             return;
-        at_104698(0x2996b0);
-        while (turn(true))
+        printf(int(0x2996b0), used2, 6000);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // set3DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, int *, int *, int *, int *, unsigned char): it calls
@@ -4210,11 +3774,10 @@ namespace dc::game
     }
 
     // CWind::CWind(): it calls rand.
-    DC_FUNCTION(0x13b5e0, "__ct__5CWindFv", int, CWind_construct, (Pointer<CWind> self))
+    DC_FUNCTION(0x13b5e0, "__ct__5CWindFv", void, CWind_construct, (Pointer<CWind> self))
     {
         self->velocity = 0;
-        self->gust = (Float(at_1046f8()) / 2.1474836e+09f).bits;
-        return self.address;
+        self->gust = (Float(rand()) / 2.1474836e+09f).bits;
     }
 
     // CCloth::CCloth(int, int, float): it calls CVisualVu1::CVisualVu1, CCloth::InitParam.
@@ -4279,14 +3842,13 @@ namespace dc::game
     }
 
     // CDataAlloc<1,6000>::CDataAlloc<1,6000>(): a leaf (no calls).
-    DC_FUNCTION(0x143850, "__ct__18CDataAlloc<1,6000>Fv", int, CDataAlloc_1_6000_construct, (Pointer<CDataAlloc6000> self))
+    DC_FUNCTION(0x143850, "__ct__18CDataAlloc<1,6000>Fv", void, CDataAlloc_1_6000_construct, (Pointer<CDataAlloc6000> self))
     {
         self->used = 0;
-        return self.address;
     }
 
     // CScriptInterpreter::CScriptInterpreter(): a leaf (no calls).
-    DC_FUNCTION(0x15f2b0, "__ct__18CScriptInterpreterFv", int, CScriptInterpreter_construct, (Pointer<CScriptInterpreter> self))
+    DC_FUNCTION(0x15f2b0, "__ct__18CScriptInterpreterFv", void, CScriptInterpreter_construct, (Pointer<CScriptInterpreter> self))
     {
         self->scriptSize = 0;
         self->readPos = 0;
@@ -4298,7 +3860,6 @@ namespace dc::game
         self->command = -1;
         self->tags = 0;
         self->functions = 0;
-        return self.address;
     }
 
     // CCloth::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
@@ -4400,7 +3961,7 @@ namespace dc::game
                     i4 += 32;
                 }
             }
-            int n17 = (n5 << 1) + n5;
+            int n17 = n5 * 3;
             int n18 = n9 + (n17 << 2);
             int n19 = a1 + (n6 << 2);
             *Pointer<uint32_t>(n19) |= (n17 + 2) << 16;
@@ -4417,27 +3978,27 @@ namespace dc::game
         int n20 = n4 + 4;
         int n21 = n20 & 3;
         if (n20 >= 0)
-            return ((n4 + 4) >> 2) + n21;
+            return ((n4 + 4) >> 2) + (n21 != 0);
         if (n21)
-            return ((n4 + 4) >> 2) + (n21 - 4);
-        return ((n4 + 4) >> 2) + n21;
+            return ((n4 + 4) >> 2) + (n21 - 4 != 0);
+        return ((n4 + 4) >> 2) + (n21 != 0);
     }
     DC_REPLACED(0x13c5f0);
 
     // openGiftag(sceVif1Packet *): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag.
-    DC_FUNCTION(0x13dea0, "openGiftag__FP13sceVif1Packet", int, openGiftag, (int a0))
+    DC_FUNCTION(0x13dea0, "openGiftag__FP13sceVif1Packet", void, openGiftag, (int a0))
     {
         sceVif1PkCnt(a0, 0);
         sceVif1PkOpenDirectCode(a0, 0);
-        return sceVif1PkOpenGifTag(a0, *Pointer<Quad>(0x1c752c0));
+        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(0x1c752c0));
     }
     DC_REPLACED(0x13dea0);
 
     // closeGiftag(sceVif1Packet *): it calls sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x13df00, "closeGiftag__FP13sceVif1Packet", int, closeGiftag, (int a0))
+    DC_FUNCTION(0x13df00, "closeGiftag__FP13sceVif1Packet", void, closeGiftag, (int a0))
     {
         sceVif1PkCloseGifTag(a0);
-        return sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCloseDirectCode(a0);
     }
     DC_REPLACED(0x13df00);
 }

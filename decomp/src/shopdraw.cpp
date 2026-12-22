@@ -281,7 +281,7 @@ namespace dc::game
         {
             for (int i4 = 0; turn(i4 < 30); i4++)
             {
-                if (int16_t(Pointer<WeaponHave>((((i4 << 5) - i4) << 3) + w.shopBag + 240)->weaponId) >= 257)
+                if (int16_t(Pointer<WeaponHave>(i4 * 248 + w.shopBag + 240)->weaponId) >= 257)
                     i++;
             }
         }
@@ -302,7 +302,7 @@ namespace dc::game
         int n3 = x + 20;
         int goodsFirstRow = shopMenu().goodsFirstRow;
         Float goodsScrollY = asFloat(shopMenu().goodsScrollY);
-        Float f = goodsScrollY + (Float(y + 6 - (((goodsFirstRow << 2) + goodsFirstRow) << 3)) - goodsScrollY) / 4.0f;
+        Float f = goodsScrollY + (Float(y + 6 - goodsFirstRow * 40) - goodsScrollY) / 4.0f;
         shopMenu().goodsScrollY = f.bits;
         int fptosi2 = fptosi(f);
         DrawPerBoardDraw(0, 100, n3, fptosi2, n, n2, w.shopTexture, alpha);
@@ -380,7 +380,7 @@ namespace dc::game
         int n3 = x + 20;
         int goodsFirstRow = shopMenu().goodsFirstRow;
         Float goodsScrollY = asFloat(shopMenu().goodsScrollY);
-        Float f = goodsScrollY + (Float(y + 6 - (((goodsFirstRow << 2) + goodsFirstRow) << 3)) - goodsScrollY) / 4.0f;
+        Float f = goodsScrollY + (Float(y + 6 - goodsFirstRow * 40) - goodsScrollY) / 4.0f;
         shopMenu().goodsScrollY = f.bits;
         int fptosi2 = fptosi(f);
         DrawPerBoardDraw(0, 30, n3, fptosi2, n, n2, w.shopTexture, 128);
@@ -389,7 +389,7 @@ namespace dc::game
         for (int i3 = 0; turn(i3 < 30); i3++)
         {
             int shopList = w.shopList;
-            int n4 = ((i3 << 6) - i3) << 2;
+            int n4 = i3 * 252;
             Pointer<ShopGood> shopGood(shopList + n4);
             int item = int16_t(shopGood->item);
             int values = 0;
@@ -439,13 +439,13 @@ namespace dc::game
             if (phase == 1)
             {
                 int phaseFrames = shopMenu().phaseFrames;
-                n = 128 - ((phaseFrames << 1) + phaseFrames);
+                n = 128 - phaseFrames * 3;
             }
         }
         else
         {
             int phaseFrames2 = shopMenu().phaseFrames;
-            n = (phaseFrames2 << 1) + phaseFrames2 + 64;
+            n = phaseFrames2 * 3 + 64;
         }
         if (n < 64)
             n = 64;
@@ -589,7 +589,7 @@ namespace dc::game
             else
             {
                 int n2 = 1;
-                if (int16_t(Pointer<ShopGood>(w.shopList + (((i3 << 6) - i3) << 2))->item) < 81)
+                if (int16_t(Pointer<ShopGood>(w.shopList + i3 * 252)->item) < 81)
                     n2 = 0;
                 if (!shopMenu().focus && i3 == shopMenu().cursor)
                     n2 = 0;
@@ -669,7 +669,7 @@ namespace dc::game
             Pointer<WeaponHave> weaponHave(w.shopParty + i3 * 2728 + 17676);
             for (int i4 = 0; turn(i4 < 10); i4++)
             {
-                n3 = (i3 << 2) + i3;
+                n3 = i3 * 5;
                 if (*Pointer<uint32_t>(w.shopWeaponFlags + (n3 << 3) + (i4 << 2)) == 1)
                 {
                     weaponId = int16_t(weaponHave[i4].weaponId);
@@ -683,93 +683,24 @@ namespace dc::game
 
     // DrawLocalTicket(int, int, int, int, int, int, int): it calls CalItemMoney, DrawBigSellTicket,
     // DrawSmallSellTicket.
-    DC_ROUTINE(0x1ecbc0, "DrawLocalTicket__Fiiiiiii", calls, v0)
+    DC_FUNCTION(0x1ecbc0, "DrawLocalTicket__Fiiiiiii", void, DrawLocalTicket, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        if (a4 != shopMenu().cursor || int16_t(shopMenu().focus) != 1)
         {
-        case 0x1ecc0c: goto L1ecc0c;
-        case 0x1ecc8c: goto L1ecc8c;
-        case 0x1eccfc: goto L1eccfc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[14] = r[4];
-        r[13] = r[5];
-        r[12] = r[6];
-        r[11] = r[7];
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(shopMenu(call.ram).cursor);
-        if (r[8].ud[0] == r[2].ud[0])
-        {
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).focus));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[4] = r[9];
-                r[5] = {};
-                if (call.callGuest(8, 0x1eb2d0, 0x1ecc0c)) // CalItemMoney
-                    return;
-            L1ecc0c:
-                r[5] = r[2];
-                if (sd(r[5].ud[0]) < 0)
-                {
-                    r[5].ud[0] = 1;
-                }
-                r[7].ud[0] = 5;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[7].uw[0]);
-                r[4].ud[0] = call.ctx->hi;
-                r[3].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 3);
-                r[6].ud[0] = sx(r[14].uw[0] + r[3].uw[0]);
-                bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[7].uw[0]);
-                if (r[7].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x1ecc4c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[4].ud[0] = call.ctx->lo;
-                r[3].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 3);
-                r[7].ud[0] = sx(r[13].uw[0] + r[3].uw[0]);
-                r[1].ud[0] = sd(r[7].ud[0]) < sd(r[12].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[1].ud[0] = sd(r[7].ud[0]) < sd(r[11].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                        goto L1eccfc;
-                }
-                r[4] = {};
-                r[8].ud[0] = 0x80;
-                if (call.callGuest(8, 0x1ec950, 0x1ecc8c)) // DrawBigSellTicket
-                    return;
-            L1ecc8c:
-                goto L1eccfc;
-            }
-        }
-        r[4].ud[0] = 5;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[4].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 3);
-        r[6].ud[0] = sx(r[14].uw[0] + r[2].uw[0]);
-        bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[4].uw[0]);
-        if (r[4].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1eccc4; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[3].ud[0] = call.ctx->lo;
-        r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 3);
-        r[7].ud[0] = sx(r[13].uw[0] + r[2].uw[0]);
-        r[4] = {};
-        r[5] = r[6];
-        r[6] = r[7];
-        r[7] = r[12];
-        r[8] = r[11];
-        r[9] = r[10];
-        if (call.callGuest(8, 0x1ec870, 0x1eccfc)) // DrawSmallSellTicket
+            int n = a4 % 5;
+            int n2 = a4 / 5;
+            DrawSmallSellTicket(0, a0 + n * 40, a1 + n2 * 40, a2, a3, a6);
             return;
-    L1eccfc:
-    out:
-        call.close(0x10, saves);
+        }
+        int calItemMoney = CalItemMoney(a5, 0);
+        if (calItemMoney < 0)
+            calItemMoney = 1;
+        int n3 = a4 % 5;
+        int n4 = a0 + n3 * 40;
+        int n5 = a4 / 5;
+        int n6 = a1 + n5 * 40;
+        if (n6 < a2 && n6 >= a3)
+            return;
+        DrawBigSellTicket(0, calItemMoney, n4, n6, 128);
     }
-    DC_RESUMES(0x1ecbc0, 0x1ecc0c, 0x1ecc8c, 0x1eccfc);
 }

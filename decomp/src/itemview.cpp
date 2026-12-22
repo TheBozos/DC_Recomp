@@ -57,155 +57,55 @@ namespace dc::game
 
     // bool EnterItemPolygonView(): true once the item's model is loaded and placed; false while the reads go on, the
     // view is on or already loaded, or a file is missing.
-    DC_ROUTINE(0x22ad20, "EnterItemPolygonView__Fv", calls, v0)
+    DC_FUNCTION(0x22ad20, "EnterItemPolygonView__Fv", int, EnterItemPolygonView, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        // memcpy(to, sp + from's 16 bytes).
-        const auto copy = [&](uint32_t to, uint32_t ret) {
-            r[2].ud[0] = 0x290000;
-            r[4].ud[0] = sx(to);
-            r[6].ud[0] = 0x10;
-            return call.callGuest(8, kMemcpy, ret);
-        };
-        switch (call.from)
+        Frame<0x90> frame;
+        World &w = world();
+        if (ReadBGSync() || w.itemViewOn || w.itemViewLoaded)
+            return 0;
+        int i = 0x294320;
+        int i2 = frame + 0x30;
+        int i3 = 2;
+        do
         {
-        case 0x22ad38: goto synced;
-        case 0x22ad68: goto info;
-        case 0x22ada4: goto model;
-        case 0x22adb4: goto textures;
-        case 0x22add4: goto deleted;
-        case 0x22ade4: goto cleaned;
-        case 0x22adfc: goto loaded;
-        case 0x22ae80: goto modelLoaded;
-        case 0x22aee4: goto placed;
-        case 0x22aefc: goto turned;
-        case 0x22af14: goto scaled;
-        default: break;
-        }
-        call.open(0x90, saves);
-        if (call.callGuest(8, 0x13ee30, 0x22ad38)) // ReadBGSync
-            return;
-    synced:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(world().itemViewOn);
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(world().itemViewLoaded);
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x290000;
-                    r[5].ud[0] = sx(0x294320);
-                    r[4].ud[0] = sx(call.sp() + 0x30);
-                    r[3].ud[0] = 2;
-                info:
-                    lq(call.ram, r[5].uw[0], &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                    r[3].ud[0] = sx(r[3].uw[0] - 1);
-                    sq(call.ram, r[4].uw[0], &r[2]);
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                    if (sd(r[3].ud[0]) > 0)
-                    {
-                        if (call.checkpoint(32, 0x22ad68))
-                            return;
-                        goto info;
-                    }
-                    f[2] = word(call, r[5].uw[0]);
-                    word(call, r[4].uw[0]) = f[2];
-                    r[2].ud[0] = sx(world().itemMenuTexBlock);
-                    DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x34) = r[2].uw[0];
-                    DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x40) = r[2].uw[0];
-                    r[4] = {};
-                    if (call.callGuest(8, kGetReadBGFile, 0x22ada4))
-                        return;
-                model:
-                    r[16] = r[2];
-                    r[4].ud[0] = 1;
-                    if (call.callGuest(8, kGetReadBGFile, 0x22adb4))
-                        return;
-                textures:
-                    r[17] = r[2];
-                    DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x3c) = DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]);
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(kTextures);
-                    r[5].ud[0] = sx(world().itemMenuTexBlock);
-                    if (call.callGuest(8, 0x133700, 0x22add4)) // CTextureManager::DeleteTextureBlock
-                        return;
-                deleted:
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(kTextures);
-                    if (call.callGuest(8, 0x133a60, 0x22ade4)) // CTextureManager::CleanUpTextureList
-                        return;
-                cleaned:
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(kTextures);
-                    r[5].ud[0] = sx(0xffffffff);
-                    r[6].ud[0] = sx(call.sp() + 0x30);
-                    if (call.callGuest(8, 0x1340c0, 0x22adfc)) // CTextureManager::LoadTextureBlockEX
-                        return;
-                loaded:
-                    if (r[16].ud[0] == 0 || r[17].ud[0] == 0)
-                    {
-                        r[2] = {};
-                        goto out;
-                    }
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[17].uw[0])) >> 4) << 4);
-                    r[1].ud[0] = 0x1db0000;
-                    menuItemCashBuffer(call.ram).base = (DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]) + r[3].uw[0]) + 0x10;
-                    r[2].ud[0] = 0x6080;
-                    menuItemCashBuffer(call.ram).size = 0x6080;
-                    menuItemCashBuffer(call.ram).used = 0;
-                    r[2].ud[0] = 1;
-                    world().itemViewLoaded = 1;
-                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-                    r[2].ud[0] = 0x1db0000;
-                    r[5].ud[0] = sx(0x1da8d90);
-                    r[6] = {};
-                    r[7] = {};
-                    r[8] = {};
-                    if (call.callGuest(8, 0x1262b0, 0x22ae80)) // LoadMDSFile
-                        return;
-                modelLoaded:
-                    world().itemViewFrame = r[2].uw[0];
-                    r[2].ud[0] = 0x290000;
-                    r[2].ud[0] = sx(0x294350);
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    lq(call.ram, r[2].uw[0], &r[2]);
-                    sq(call.ram, r[5].uw[0], &r[2]);
-                    for (const auto [from, to] : {std::pair<uint32_t, uint32_t>{0x294360, 0x70}, {0x294370, 0x80}})
-                    {
-                        r[2].ud[0] = 0x290000;
-                        r[4].ud[0] = sx(from);
-                        r[3].ud[0] = sx(call.sp() + to);
-                        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[4].uw[0]};
-                        f[0] = word(call, r[4].uw[0] + 8);
-                        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-                        word(call, r[3].uw[0] + 8) = f[0];
-                    }
-                    if (copy(kPlace, 0x22aee4)) // r5: sp + 0x60
-                        return;
-                placed:
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (copy(kTurn, 0x22aefc))
-                        return;
-                turned:
-                    r[5].ud[0] = sx(call.sp() + 0x80);
-                    if (copy(kScale, 0x22af14))
-                        return;
-                scaled:
-                    r[2].ud[0] = 1;
-                    goto out;
-                }
-            }
-        }
-        r[2] = {};
-    out:
-        call.close(0x90, saves);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        int itemMenuTexBlock = w.itemMenuTexBlock;
+        Member(TextureFileEntry, slot, frame + 0x34) = itemMenuTexBlock;
+        Member(TextureFileEntry, slot, frame + 0x40) = itemMenuTexBlock;
+        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        Pointer<ReadBGRequest> readBGFile2(GetReadBGFile(1));
+        Pointer<TextureFileEntry>(frame + 0x3c)->name = readBGFile2->data;
+        CTextureManager_DeleteTextureBlock(kTextures, w.itemMenuTexBlock);
+        CTextureManager_CleanUpTextureList(kTextures);
+        CTextureManager_LoadTextureBlockEX(kTextures, -1, frame + 0x30);
+        if (!readBGFile || !readBGFile2)
+            return 0;
+        menuItemCashBuffer().base = readBGFile2->data + ((int(readBGFile2->size) >> 4) << 4) + 16;
+        menuItemCashBuffer().size = 24704;
+        menuItemCashBuffer().used = 0;
+        w.itemViewLoaded = 1;
+        w.itemViewFrame = LoadMDSFile2(readBGFile->data, 0x1da8d90, 0, 0, 0);
+        int n = frame + 0x60;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x294350);
+        int n2 = frame + 0x70;
+        Float f = asFloat(*Pointer<uint32_t>(0x294368));
+        *Pointer<uint64_t>(n2) = *Pointer<uint64_t>(0x294360);
+        *Pointer<uint32_t>(n2 + 8) = f.bits;
+        int n3 = frame + 0x80;
+        Float f2 = asFloat(*Pointer<uint32_t>(0x294378));
+        *Pointer<uint64_t>(n3) = *Pointer<uint64_t>(0x294370);
+        *Pointer<uint32_t>(n3 + 8) = f2.bits;
+        memcpy(kPlace, n, 16);
+        memcpy(kTurn, frame + 0x70, 16);
+        memcpy(kScale, frame + 0x80, 16);
+        return 1;
     }
-    DC_RESUMES(0x22ad20, 0x22ad38, 0x22ad68, 0x22ada4, 0x22adb4, 0x22add4, 0x22ade4, 0x22adfc, 0x22ae80, 0x22aee4,
-               0x22aefc, 0x22af14);
 
     // void LocalDrawItemPolygonView(): MenuPolygonDraw's pass (see the file's comment).
     DC_FUNCTION(0x22af40, "LocalDrawItemPolygonView__Fv", void, LocalDrawItemPolygonView, ())
@@ -312,9 +212,9 @@ namespace dc::game
         if (CGamePad_Down(kPad, 64))
         {
             ComMenuSePlay(1);
-            int at_1046f82 = at_1046f8();
+            int rand2 = rand();
             int convDebugSelectToExcelListNo2 = ConvDebugSelectToExcelListNo(debugItemGet().select);
-            CDngStatusData_GetItem(w.menuUserStatus, convDebugSelectToExcelListNo2, at_1046f82 % 3 + 1);
+            CDngStatusData_GetItem(w.menuUserStatus, convDebugSelectToExcelListNo2, rand2 % 3 + 1);
         }
         if (CGamePad_Down(kPad, 32))
         {
@@ -377,12 +277,12 @@ namespace dc::game
             return;
         if (!w.itemViewLoaded)
         {
-            int at_1050582 = at_105058(itemViewFont().textLen + 0x1da8dbc, 0x29f100 /* "-----ItemData View-----\n" */);
-            itemViewFont().textLen += at_1050582;
-            int at_1050583 = at_105058(itemViewFont().textLen + 0x1da8dbc, *Pointer<uint32_t>(0x2943c0));
-            itemViewFont().textLen += at_1050583;
-            int at_1050584 = at_105058(itemViewFont().textLen + 0x1da8dbc, *Pointer<uint32_t>(0x2943c4));
-            itemViewFont().textLen += at_1050584;
+            int sprintf2 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(0x29f100 /* "-----ItemData View-----\n" */), i2, i);
+            itemViewFont().textLen += sprintf2;
+            int sprintf3 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(*Pointer<uint32_t>(0x2943c0)), n);
+            itemViewFont().textLen += sprintf3;
+            int sprintf4 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(*Pointer<uint32_t>(0x2943c4)), int(frame + 0x30));
+            itemViewFont().textLen += sprintf4;
             *Pointer<uint8_t>(frame + 0x30) = 0;
         }
         if (CGamePad_Down(kPad, 16))

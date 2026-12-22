@@ -33,12 +33,11 @@ namespace dc::game
     }
 
     // CSaveData::CSaveData(): the menu cursor placed (InitPos), then Initialize.
-    DC_FUNCTION(0x158d30, "__ct__9CSaveDataFv", int, CSaveData_construct, (Pointer<CSaveData> self))
+    DC_FUNCTION(0x158d30, "__ct__9CSaveDataFv", void, CSaveData_construct, (Pointer<CSaveData> self))
     {
         self->menuCursor.reset = 0;
         CMenuCursor_InitPos(self.address + 1616);
         CSaveData_Initialize(self);
-        return self.address;
     }
 
     // SV_CONFIG_SYS *CSaveData::GetConfigData(): the config (at the data's start).
@@ -52,7 +51,7 @@ namespace dc::game
     {
         self->configCursorPos = int16_t(self->menuCursor.reset);
         self->config15 = self->dngStatus.minimapMode;
-        at_103568(a1, 0, 64);
+        memset(a1, 0, 64);
         int i = 0;
         for (;;)
         {
@@ -60,7 +59,7 @@ namespace dc::game
                 return;
             loopTurned();
             for (int i2 = 0; turn(i2 < 18); i2++)
-                *Pointer<uint8_t>(a1 + (((i << 3) + i) << 1) + i2) = *Pointer<uint8_t>(self.address + (i2 << 2));
+                *Pointer<uint8_t>(a1 + i * 18 + i2) = *Pointer<uint8_t>(self.address + (i2 << 2));
             i++;
         }
     }
@@ -152,12 +151,10 @@ namespace dc::game
     }
 
     // int CSaveData::AddDay(int): days added (SetDay).
-    DC_FUNCTION(0x157d10, "AddDay__9CSaveDataFi", int, CSaveData_AddDay, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x157d10, "AddDay__9CSaveDataFi", void, CSaveData_AddDay, (Pointer<CSaveData> self, int a1))
     {
-        int n = self->day + a1;
-        self->day = n;
+        self->day += a1;
         CSaveData_SetDay(self, self->day);
-        return n;
     }
 
     // void CSaveData::SetFishingPoint(int): the fishing points (+0x1DC) set.
@@ -204,17 +201,17 @@ namespace dc::game
         int i = a1 & 31;
         if (a1 < 0 && i)
             i -= 32;
-        return self->gameFlags[n] & (1 << (i & 31));
+        return (self->gameFlags[n] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetGameFlag(int, int): a game flag set or cleared.
-    DC_FUNCTION(0x158280, "SetGameFlag__9CSaveDataFii", int, CSaveData_SetGameFlag, (int self, int a1, int a2))
+    DC_FUNCTION(0x158280, "SetGameFlag__9CSaveDataFii", void, CSaveData_SetGameFlag, (int self, int a1, int a2))
     {
         if (a1 < 0)
-            return 0;
+            return;
         int n = a1 >> 5;
         if (n >= 256)
-            return 0;
+            return;
         int i = a1 & 31;
         if (a1 < 0 && i)
             i -= 32;
@@ -223,7 +220,6 @@ namespace dc::game
         Element(CSaveData, gameFlags, uint32_t(n3)) &= ~n2;
         if (a2)
             Element(CSaveData, gameFlags, uint32_t(n3)) |= n2;
-        return a2;
     }
 
     // int CSaveData::GetGameIntFlag(int): an int flag (+0x10668).
@@ -235,12 +231,11 @@ namespace dc::game
     }
 
     // int CSaveData::SetGameIntFlag(int, int): an int flag set.
-    DC_FUNCTION(0x158360, "SetGameIntFlag__9CSaveDataFii", int, CSaveData_SetGameIntFlag, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x158360, "SetGameIntFlag__9CSaveDataFii", void, CSaveData_SetGameIntFlag, (Pointer<CSaveData> self, int a1, int a2))
     {
         if (a1 >= 32)
-            return 0;
+            return;
         self->gameIntFlags[a1] = a2;
-        return a2;
     }
 
     // void *CSaveData::GetGrdData(int): the ground data (+0x67C).
@@ -257,7 +252,7 @@ namespace dc::game
         if (a1 < 0 || a1 >= 6)
             return 0;
         if (a2 >= 0 && a2 < 24)
-            return self + a1 * 3000 + (((a2 << 1) + a2) << 3) + 1764;
+            return self + a1 * 3000 + a2 * 24 + 1764;
         return 0;
     }
 
@@ -274,19 +269,19 @@ namespace dc::game
         int i = a2 & 31;
         if (a2 < 0 && i)
             i -= 32;
-        return self->mapFlags[a1 * 16 + n] & (1 << (i & 31));
+        return (self->mapFlags[a1 * 16 + n] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapFlag(int, int, int): a map flag set or cleared.
-    DC_FUNCTION(0x158440, "SetMapFlag__9CSaveDataFiii", int, CSaveData_SetMapFlag, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x158440, "SetMapFlag__9CSaveDataFiii", void, CSaveData_SetMapFlag, (int self, int a1, int a2, int a3))
     {
         if (a1 < 0 || a1 >= 80)
-            return 0;
+            return;
         if (a2 < 0)
-            return 0;
+            return;
         int n = a2 >> 5;
         if (n >= 16)
-            return 0;
+            return;
         int i = a2 & 31;
         if (a2 < 0 && i)
             i -= 32;
@@ -295,7 +290,6 @@ namespace dc::game
         Element(CSaveData, mapFlags, uint32_t(n3)) &= ~n2;
         if (a3)
             Element(CSaveData, mapFlags, uint32_t(n3)) |= n2;
-        return a3;
     }
 
     // int CSaveData::GetMapInitFlag(int, int): a map-init flag (bits from +0x11AE8, 16 words a map).
@@ -311,19 +305,19 @@ namespace dc::game
         int i = a2 & 31;
         if (a2 < 0 && i)
             i -= 32;
-        return self->mapInitFlags[a1 * 16 + n] & (1 << (i & 31));
+        return (self->mapInitFlags[a1 * 16 + n] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapInitFlag(int, int, int): a map-init flag set or cleared.
-    DC_FUNCTION(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", int, CSaveData_SetMapInitFlag, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", void, CSaveData_SetMapInitFlag, (int self, int a1, int a2, int a3))
     {
         if (a1 < 0 || a1 >= 80)
-            return 0;
+            return;
         if (a2 < 0)
-            return 0;
+            return;
         int n = a2 >> 5;
         if (n >= 16)
-            return 0;
+            return;
         int i = a2 & 31;
         if (a2 < 0 && i)
             i -= 32;
@@ -332,7 +326,6 @@ namespace dc::game
         Element(CSaveData, mapInitFlags, uint32_t(n3)) &= ~n2;
         if (a3)
             Element(CSaveData, mapInitFlags, uint32_t(n3)) |= n2;
-        return a3;
     }
 
     // void CSaveData::GetParts(int, int *): a part's counts (16 bytes each from +0x924).
@@ -359,19 +352,19 @@ namespace dc::game
             if (a1 < 0 || a1 >= 6)
                 return 0;
             if (a2 >= 0 && a2 < 20)
-                return self + a1 * 3000 + (((a2 << 1) + a2) << 2) + 4420;
+                return self + a1 * 3000 + a2 * 12 + 4420;
             return 0;
         }
         int i = 0;
-        while (turn(true))
+        do
         {
             int n = *Pointer<uint32_t>((i << 2) + 2482000);
             if (n < 0)
                 return 0;
             if (a1 == n)
-                return self + (((i << 1) + i) << 2) + 21196;
+                return self + i * 12 + 21196;
             i++;
-        }
+        } while (turn(true));
     }
 
     // int CSaveData::VisitMap(int, int): whether a map was visited, or marks it.
@@ -452,7 +445,7 @@ namespace dc::game
     // void CSaveData::Initialize(): the save data cleared (memset), the dungeon status and the stock set up.
     DC_FUNCTION(0x158b60, "Initialize__9CSaveDataFv", void, CSaveData_Initialize, (Pointer<CSaveData> self))
     {
-        at_103568(self.address, 0, 0x131c0);
+        memset(self.address, 0, 0x131c0);
         self->word1CC = -1;
         self->nowTime = 0;
         for (int i = 0; turn(i < 6); i++)
@@ -466,10 +459,10 @@ namespace dc::game
         int i5;
         while (turn(i3 < 6))
         {
-            at_103568(saveGround.address, 0, 3000);
+            memset(saveGround.address, 0, 3000);
             for (int i4 = 0; turn(i4 < 24); i4++)
             {
-                savePartInfo = Pointer<SavePartInfo>(saveGround.address + (((i4 << 1) + i4) << 3) + 104);
+                savePartInfo = Pointer<SavePartInfo>(saveGround.address + i4 * 24 + 104);
                 for (i5 = 0; turn(i5 < 6); i5++)
                     savePartInfo->piecesGot[i5] = 0;
             }
@@ -480,9 +473,9 @@ namespace dc::game
         }
         CDngStatusData_Initialize(self.address + 21516);
         CStockItem_Initialize(self.address + 57512);
-        at_103568(self.address, 0, 72);
-        at_103568(self.address + 0x10268, 0, 1024);
-        at_103568(self.address + 0x106e8, 0, 4);
+        memset(self.address, 0, 72);
+        memset(self.address + 0x10268, 0, 1024);
+        memset(self.address + 0x106e8, 0, 4);
     }
 
     // void CSaveData::SetFishingRank(int, float): a fish's rank set by its size.
@@ -614,8 +607,8 @@ namespace dc::game
             return 0;
         if (a1 < 0 || a1 >= 100)
             return 0;
-        int n = (a0 << 4) - a0;
-        return (((a1 << 1) + a1) << 2) + (((n + (n << 2)) << 4) + 0x25af00);
+        int n = a0 * 15;
+        return a1 * 12 + (n * 80 + 0x25af00);
     }
 
     // GetEditAtraPartsData(int, int): a leaf (no calls).
@@ -624,7 +617,7 @@ namespace dc::game
         if (a0 < 0 || a0 >= 6)
             return 0;
         if (a1 >= 0 && a1 < 24)
-            return (((((a1 << 1) + a1) << 4) - a1) << 2) + (a0 * 4700 + 0x2540d0);
+            return a1 * 188 + (a0 * 4700 + 0x2540d0);
         return 0;
     }
 
@@ -669,8 +662,8 @@ namespace dc::game
                 setbilinear(1);
                 Pointer<IntRect>(frame + 0x120)->x = 0;
                 Member(IntRect, y, frame + 0x124) = 0;
-                Member(IntRect, w, frame + 0x128) = 64;
-                Member(IntRect, h, frame + 0x12c) = 64;
+                Member(IntRect, w, frame + 0x128) = Float(Float::raw(0x40)).bits;
+                Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x40)).bits;
                 Pointer<IntRect>(frame + 0x110)->x = n4;
                 Member(IntRect, y, frame + 0x114) = n5;
                 Member(IntRect, w, frame + 0x118) = fptosi2;
@@ -702,8 +695,8 @@ namespace dc::game
         fptosi(f);
         Pointer<IntRect>(frame + 0x130)->x = 0;
         Member(IntRect, y, frame + 0x134) = 0;
-        Member(IntRect, w, frame + 0x138) = 10240;
-        Member(IntRect, h, frame + 0x13c) = 3584;
+        Member(IntRect, w, frame + 0x138) = Float(Float::raw(0x2800)).bits;
+        Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0xe00)).bits;
         int n8 = fptosi(f) & 255;
         MGFillBox(frame + 0x130, Member(LensFlareFrame, red, frame + 0xbf), Member(LensFlareFrame, green, frame + 0xbe), Member(LensFlareFrame, blue, frame + 0xbd), n8);
     }

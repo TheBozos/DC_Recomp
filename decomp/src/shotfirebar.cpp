@@ -77,7 +77,7 @@ namespace dc::game
                     Pointer<CCollisionData> dunCollision4(w.dunCollision);
                     int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
                     int lastSet5 = dunCollision4->lastSet;
-                    Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->attribute = weaponElementAttr;
+                    Pointer<CollisionEntry>(lastSet5 * 160 + dunCollision4.address)->attribute = weaponElementAttr;
                 }
                 int n3 = (i << 4) + self;
                 for (uint32_t n4 = 0; n4 < 12; n4 += 4)
@@ -122,19 +122,19 @@ namespace dc::game
                         CCollisionData_Set(w.dunCollision, n5, Pointer<CShot>(n + self)->power[0], 1, 3.0f, 0.0f, 2, 2, 0, 0);
                         Pointer<CCollisionData> dunCollision(w.dunCollision);
                         int lastSet = dunCollision->lastSet;
-                        Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->tagKind = 1;
+                        Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->tagKind = 1;
                         int lastSet2 = dunCollision->lastSet;
-                        Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision.address)->tagId = 0;
+                        Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision.address)->tagId = 0;
                         Pointer<CCollisionData> dunCollision2(w.dunCollision);
                         int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
                         int lastSet3 = dunCollision2->lastSet;
-                        Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision2.address)->attribute = weaponElementAttr;
+                        Pointer<CollisionEntry>(lastSet3 * 160 + dunCollision2.address)->attribute = weaponElementAttr;
                         Pointer<CCollisionData> dunCollision3(w.dunCollision);
                         int lastSet4 = dunCollision3->lastSet;
-                        Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision3.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+                        Pointer<CollisionEntry>(lastSet4 * 160 + dunCollision3.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
                         Pointer<CCollisionData> dunCollision4(w.dunCollision);
                         int lastSet5 = dunCollision4->lastSet;
-                        Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->word64 = w.nowWeaponHave + 28;
+                        Pointer<CollisionEntry>(lastSet5 * 160 + dunCollision4.address)->word64 = w.nowWeaponHave + 28;
                         Element(CShot, active, uint32_t(n2)) = 0;
                     }
                 }
@@ -244,21 +244,21 @@ namespace dc::game
                                 shotEffect2 = Pointer<CShotEffect>(n + self.address);
                                 dunCollision = Pointer<CCollisionData>(w.dunCollision);
                                 lastSet = dunCollision->lastSet;
-                                Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->tagKind = int16_t(shotEffect2->userIds[0]);
+                                Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->tagKind = int16_t(shotEffect2->userIds[0]);
                                 lastSet2 = dunCollision->lastSet;
-                                Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision.address)->tagId = setArg2;
+                                Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision.address)->tagId = setArg2;
                                 dunCollision2 = Pointer<CCollisionData>(w.dunCollision);
                                 lastSet3 = dunCollision2->lastSet;
-                                Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision2.address)->word6C = shotEffect->wepStatus[0];
+                                Pointer<CollisionEntry>(lastSet3 * 160 + dunCollision2.address)->word6C = shotEffect->wepStatus[0];
                                 dunCollision3 = Pointer<CCollisionData>(w.dunCollision);
                                 lastSet4 = dunCollision3->lastSet;
-                                Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision3.address)->word64 = shotEffect->vsMonsters[0];
+                                Pointer<CollisionEntry>(lastSet4 * 160 + dunCollision3.address)->word64 = shotEffect->vsMonsters[0];
                                 dunCollision4 = Pointer<CCollisionData>(w.dunCollision);
                                 lastSet5 = dunCollision4->lastSet;
-                                Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->ownerUnit = int16_t(shotEffect2->userIds2[0]);
+                                Pointer<CollisionEntry>(lastSet5 * 160 + dunCollision4.address)->ownerUnit = int16_t(shotEffect2->userIds2[0]);
                                 dunCollision5 = Pointer<CCollisionData>(w.dunCollision);
                                 lastSet6 = dunCollision5->lastSet;
-                                Pointer<CollisionEntry>((((lastSet6 << 2) + lastSet6) << 5) + dunCollision5.address)->word68 = shotEffect->enemyAttrs[0];
+                                Pointer<CollisionEntry>(lastSet6 * 160 + dunCollision5.address)->word68 = shotEffect->enemyAttrs[0];
                                 if (Pointer<BtShotEffect>(self->shotData)->hitKind == 3)
                                 {
                                     n14 = (i << 4) + self.address;
@@ -275,14 +275,14 @@ namespace dc::game
                                         dunCollision6 = w.dunCollision;
                                         sceVu0Normalize(frame + 0x150, frame + 0x140);
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision6 + (((set << 2) + set) << 5) + 32, frame + 0x150, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, frame + 0x150, 1.0f);
                                     }
                                     else
                                     {
                                         dunCollision7 = w.dunCollision;
                                         sceVu0Normalize(frame + 0x160, n14 + 40768);
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision7 + (((set << 2) + set) << 5) + 32, frame + 0x160, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision7 + set * 160 + 32, frame + 0x160, 1.0f);
                                     }
                                 }
                                 *Pointer<uint8_t>(n12) = Pointer<CShotEffect>(i + self.address)->waits[0];
@@ -421,18 +421,18 @@ namespace dc::game
                         Pointer<CCollisionData> dunCollision(w.dunCollision);
                         int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
                         int lastSet = dunCollision->lastSet;
-                        Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->attribute = weaponElementAttr;
+                        Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->attribute = weaponElementAttr;
                         Pointer<CCollisionData> dunCollision2(w.dunCollision);
                         int lastSet2 = dunCollision2->lastSet;
-                        Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision2.address)->word64 = w.nowWeaponHave + 28;
+                        Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision2.address)->word64 = w.nowWeaponHave + 28;
                         Pointer<CCollisionData> dunCollision3(w.dunCollision);
                         int lastSet3 = dunCollision3->lastSet;
-                        Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision3.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+                        Pointer<CollisionEntry>(lastSet3 * 160 + dunCollision3.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
                         Pointer<CCollisionData> dunCollision4(w.dunCollision);
                         int lastSet4 = dunCollision4->lastSet;
-                        Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision4.address)->tagKind = 5;
+                        Pointer<CollisionEntry>(lastSet4 * 160 + dunCollision4.address)->tagKind = 5;
                         int lastSet5 = dunCollision4->lastSet;
-                        Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->tagId = 6;
+                        Pointer<CollisionEntry>(lastSet5 * 160 + dunCollision4.address)->tagId = 6;
                         Element(CShotMachinegun, age, uint32_t(n2)) = 0;
                     }
                     Pointer<FVector> fVector2(n3 + self);
@@ -454,7 +454,7 @@ namespace dc::game
         Pointer<CollisionPoly> n1_Alloc(CDataAlloc2_1_Alloc(w.workBuffer, 1280));
         int setCollisionData2 = setCollisionData(w.nowDngMap, n1_Alloc, a1, 20.0f, 1.5f);
         if (setCollisionData2 >= 256)
-            at_104698(0x29b4c0);
+            printf(int(0x29b4c0), setCollisionData2);
         Pointer<FVector>(frame + 0xc0)->x = (asFloat(a1->x) + asFloat(*Pointer<uint32_t>(a2))).bits;
         Member(FVector, y, frame + 0xc4) = (asFloat(a1->y) + asFloat(*Pointer<uint32_t>(a2 + 4))).bits;
         Member(FVector, z, frame + 0xc8) = (asFloat(a1->z) + asFloat(*Pointer<uint32_t>(a2 + 8))).bits;
@@ -483,8 +483,8 @@ namespace dc::game
             int n9;
             for (int i = 0; turn(i < 16); i++)
             {
-                int n2 = (i << 2) + i;
-                int n3 = ((n2 + (n2 << 2)) << 4) + w.nowMonstorUnit;
+                int n2 = i * 5;
+                int n3 = n2 * 80 + w.nowMonstorUnit;
                 if (Pointer<MonsterSlot>(n3 + 0x1e3d0)->state != 0xffffffff)
                 {
                     if (i >= 0 && i < 17)
@@ -493,8 +493,8 @@ namespace dc::game
                     {
                         for (int i2 = 0; turn(i2 < 16); i2++)
                         {
-                            n4 = (i << 3) + i;
-                            n5 = (n4 + (n4 << 3)) << 4;
+                            n4 = i * 9;
+                            n5 = n4 * 144;
                             n6 = n5 + w.nowMonstorUnit;
                             n7 = i2 << 2;
                             if (Element(MonsterUnitWork, used, uint32_t(n7 + n6 + 0x55450)))
@@ -639,270 +639,114 @@ namespace dc::game
     // CSHOT_EFFECT::Set(float *, float *, int, int, int, CFrame *, int): it calls printf, sceVu0SubVector,
     // sceVu0Normalize, LookAtMatrixZ, CFrame::SetTransMatrix, CFrame::DeleteReference, CFrame::SetReference,
     // sceVu0ScaleVectorXYZ.
-    DC_ROUTINE(0x1add60, "Set__12CSHOT_EFFECTFPfPfiiiP6CFramei", calls, v0)
+    DC_FUNCTION(0x1add60, "Set__12CSHOT_EFFECTFPfPfiiiP6CFramei", int, CSHOT_EFFECT_Set, (Pointer<CShotEffect> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xf0> frame;
+        uint32_t n, n2;
+        int n3, i, n4, n5, n6, n7, n8, n9, n10, n11;
+        int n12;
+        Pointer<BtShotEffect> shotData;
+        Pointer<CCharacter> character;
+        Pointer<CShotEffect> shotEffect, shotEffect2, shotEffect3;
+        n = a4;
+        n2 = a5;
+        n3 = -1;
+        self->lastPart = -1;
+        shotData = Pointer<BtShotEffect>(self->shotData);
+        if (!shotData)
+            return printf(int(0x29b500), int(shotData.address), a2, a3, a4, a5, a6, a7);
+        i = 0;
+        for (;;)
         {
-        case 0x1addd0: goto L1addd0;
-        case 0x1adde4: goto L1adde4;
-        case 0x1adeac: goto L1adeac;
-        case 0x1adebc: goto L1adebc;
-        case 0x1adee4: goto L1adee4;
-        case 0x1adf00: goto L1adf00;
-        case 0x1adf18: goto L1adf18;
-        case 0x1adf3c: goto L1adf3c;
-        case 0x1adf68: goto L1adf68;
-        case 0x1adf8c: goto L1adf8c;
-        case 0x1adfb0: goto L1adfb0;
-        case 0x1ae080: goto L1ae080;
-        default: break;
+            if (i >= int(self->partCount))
+                goto L1;
+            loopTurned();
+            if (!self->partOn[i])
+                break;
+            i++;
         }
-        call.open(0xf0, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[30] = r[7];
-        DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xac) = r[8].uw[0];
-        DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xa8) = r[9].uw[0];
-        r[19] = r[10];
-        r[16].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0) = r[16].uw[0];
-        r[5].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
-        if (r[5].ud[0] == 0)
+        n3 = i;
+    L1:
+        if (n3 == -1)
+            return 0;
+        n4 = 0;
+        if (int16_t(shotData->motions[0]) == -1)
+            n4 = 1;
+        n5 = n3 << 1;
+        n6 = n5 + self.address + 40944;
+        Element(CShotEffect, steps, uint32_t(n6)) = n4;
+        if (a7 != -1)
+            Element(CShotEffect, steps, uint32_t(n6)) = a7;
+        if (!Pointer<BtShotEffect>(self->shotData)->fixed)
         {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29b500;
-            if (call.callGuest(8, 0x104698, 0x1addd0)) // printf
-                return;
-        L1addd0:
-        }
-        else
-        {
-            r[4] = {};
-            goto L1ade10;
-        L1adde4:
-            r[1].ud[0] = sx(((r[4].uw[0] << 1) + r[21].uw[0]) + 0x10000u);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000)));
-            if (r[3].ud[0] == 0)
+            *Pointer<uint32_t>(a1 + 12) = 0x3f800000;
+            *Pointer<uint32_t>(a2 + 12) = 0x3f800000;
+            n7 = self.address + (n3 << 4) + 40768;
+            sceVu0SubVector(n7, a2, a1);
+            sceVu0Normalize(n7, n7);
+            if (!a6)
             {
-                r[16] = r[4];
+                if (Pointer<BtShotEffect>(self->shotData)->faceShot)
+                {
+                    LookAtMatrixZ(frame + 0xb0, n7);
+                    CFrame_SetTransMatrix(Member(CCharacter, rootFrame, uint32_t(n3 * 4528 + self.address + 4732)), frame + 0xb0);
+                }
+                CFrame_DeleteReference(Member(CCharacter, rootFrame, uint32_t(n3 * 4528 + self.address + 4732)));
             }
             else
             {
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1ade10:
-                r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-                r[3].ud[0] = sd(r[4].ud[0]) < sd(sx(DC_MEMBER(CShotEffect, partCount, call.ram, r[1].uw[0] - 0x5eb4))) ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x1adde4))
-                        return;
-                    goto L1adde4;
-                }
+                n8 = n3 * 4528;
+                CFrame_SetReference(Member(CCharacter, rootFrame, uint32_t(n8 + self.address + 4732)), a6);
+                n9 = self.address + n8;
+                character = Pointer<CCharacter>(n9 + 4544);
+                callAt<void>(Pointer<CCharacterVtbl>(Member(CCharacter, vtable, uint32_t(n9 + 4704)))->setPositionXyz, int(character.address), a6, a1, a3, a4, a5, a6, a7, Float(0.0f), Float(0.0f), Float(0.0f));
+                callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->setRotationXyz, int(character.address), Float(0.0f), Float(asFloat(*Pointer<uint32_t>(0x2a1ae8))), Float(0.0f));
             }
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[16].ud[0] != r[3].ud[0])
-            {
-                r[4] = {};
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, motions[0], call.ram, r[5].uw[0])));
-                if (r[2].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                }
-                r[23].ud[0] = sx(r[16].uw[0] << 1);
-                r[17].ud[0] = sx(((r[23].uw[0] + r[21].uw[0]) + 0x1ff8) + 0x7ff8);
-                DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[11].ud[0] != r[2].ud[0])
-                {
-                    DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[11].uw[0]);
-                }
-                r[2].ud[0] = sx(DC_FIELD(BtShotEffect, fixed, call.ram, DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0])));
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x3f800000;
-                    word(call, r[20].uw[0] + 0xc) = r[2].uw[0];
-                    word(call, r[6].uw[0] + 0xc) = r[2].uw[0];
-                    r[2].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 4));
-                    r[18].ud[0] = sx((r[2].uw[0] + 0x1f48) + 0x7ff8);
-                    r[4] = r[18];
-                    r[5] = r[6];
-                    r[6] = r[20];
-                    if (call.callGuest(8, 0x1217b8, 0x1adeac)) // sceVu0SubVector
-                        return;
-                L1adeac:
-                    r[4] = r[18];
-                    r[5] = r[18];
-                    if (call.callGuest(8, 0x121648, 0x1adebc)) // sceVu0Normalize
-                        return;
-                L1adebc:
-                    if (r[19].ud[0] == 0)
-                    {
-                        r[2].ud[0] = sx(DC_FIELD(BtShotEffect, faceShot, call.ram, DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0])));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[4].ud[0] = sx(call.sp() + 0xb0);
-                            r[5] = r[18];
-                            if (call.callGuest(8, 0x1236d0, 0x1adee4)) // LookAtMatrixZ
-                                return;
-                        L1adee4:
-                            r[2].ud[0] = 0x11b0;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                            r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0] + 0x127c));
-                            r[5].ud[0] = sx(call.sp() + 0xb0);
-                            if (call.callGuest(8, 0x128560, 0x1adf00)) // C::SetTransMatrix
-                                return;
-                        }
-                    L1adf00:
-                        r[2].ud[0] = 0x11b0;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                        r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0] + 0x127c));
-                        if (call.callGuest(8, 0x1281a0, 0x1adf18)) // C::DeleteReference
-                            return;
-                    L1adf18:
-                    }
-                    else
-                    {
-                        r[2].ud[0] = 0x11b0;
-                        r[22].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[22].uw[0] + r[21].uw[0]);
-                        r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0] + 0x127c));
-                        r[5] = r[19];
-                        if (call.callGuest(8, 0x128180, 0x1adf3c)) // C::SetReference
-                            return;
-                    L1adf3c:
-                        f[12] = 0;
-                        f[13] = f[12];
-                        r[2].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
-                        r[22].ud[0] = sx(r[2].uw[0] + 0x11c0);
-                        f[14] = f[12];
-                        r[4] = r[22];
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionXyz, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[2].uw[0] + 0x1260) + 0x18));
-                        if (call.callGuest(8, r[25].uw[0], 0x1adf68))
-                            return;
-                    L1adf68:
-                        f[14] = 0;
-                        f[12] = f[14];
-                        r[4] = r[22];
-                        f[13] = gpWord(call, -0x7d08);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[22].uw[0] + 0xa0) + 0x30));
-                        if (call.callGuest(8, r[25].uw[0], 0x1adf8c))
-                            return;
-                    }
-                L1adf8c:
-                    r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                    r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-                    r[4] = r[18];
-                    r[5] = r[18];
-                    f[12] = DC_ELEMENT(BtShotEffect, speeds, call.ram, r[2].uw[0] + 0x18);
-                    if (call.callGuest(8, 0x122118, 0x1adfb0)) // sceVu0ScaleVectorXYZ
-                        return;
-                }
-            L1adfb0:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, motions[0], call.ram, r[2].uw[0])));
-                    r[2].ud[0] = 0x11b0;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[4].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                    DC_MEMBER(CCharacter, motionNo, call.ram, r[4].uw[0] + 0x1e28) = r[3].uw[0];
-                    DC_MEMBER(CCharacter, motionFlags, call.ram, r[4].uw[0] + 0x1e24) = 6;
-                    r[2].ud[0] = 0xffffffffbf800000ull;
-                    DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0x1e20) = r[2].uw[0];
-                    r[2].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, motions[0], call.ram, r[2].uw[0])));
-                    r[3].ud[0] = sx(r[2].uw[0] << 4);
-                    r[2].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, r[4].uw[0] + 0x1504) + r[3].uw[0]);
-                    f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0]));
-                    DC_MEMBER(CCharacter, motionFrame, call.ram, r[4].uw[0] + 0x14b0) = f[0];
-                }
-                else
-                {
-                    r[2].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, motions[1], call.ram, r[2].uw[0])));
-                    r[2].ud[0] = 0x11b0;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[4].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                    DC_MEMBER(CCharacter, motionNo, call.ram, r[4].uw[0] + 0x1e28) = r[3].uw[0];
-                    DC_MEMBER(CCharacter, motionFlags, call.ram, r[4].uw[0] + 0x1e24) = 4;
-                    r[2].ud[0] = 0xffffffffbf800000ull;
-                    DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0x1e20) = r[2].uw[0];
-                    r[2].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, motions[1], call.ram, r[2].uw[0])));
-                    r[3].ud[0] = sx(r[2].uw[0] << 4);
-                    r[2].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, r[4].uw[0] + 0x1504) + r[3].uw[0]);
-                    f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0]));
-                    DC_MEMBER(CCharacter, motionFrame, call.ram, r[4].uw[0] + 0x14b0) = f[0];
-                }
-                if (r[19].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x11b0;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = sx(r[2].uw[0] + 0x11c0);
-                    r[5] = r[20];
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[2].uw[0] + 0x1260) + 0x14));
-                    if (call.callGuest(8, r[25].uw[0], 0x1ae080))
-                        return;
-                }
-            L1ae080:
-                r[5].ud[0] = sx((r[16].uw[0] << 2) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, damages, call.ram, r[1].uw[0] - 0x5ff0) = DC_FIELD(BtShotEffect, damage, call.ram, DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, recWord38, call.ram, r[1].uw[0] - 0x6030) = DC_FIELD(BtShotEffect, word38, call.ram, DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                r[3].ud[0] = 1;
-                r[4].ud[0] = sx(r[23].uw[0] + r[21].uw[0]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000) = static_cast<uint16_t>(r[3].uw[0]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, userIds, call.ram, r[1].uw[0] - 0x5fb0) = static_cast<uint16_t>(r[30].uw[0]);
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, setArg2, call.ram, r[1].uw[0] - 0x5f90) = DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xac);
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, wepStatus, call.ram, r[1].uw[0] - 0x5fd0) = r[3].uw[0];
-                r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, setArg3, call.ram, r[1].uw[0] - 0x6040) = static_cast<uint16_t>(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xa8));
-                r[3].ud[0] = sx(0xffffffff);
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, loops, call.ram, r[1].uw[0] - 0x5f50) = r[3].uw[0];
-                r[2].ud[0] = 0xffffffffbf800000ull;
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, randomRates, call.ram, r[1].uw[0] - 0x5f30) = r[2].uw[0];
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, lifeTimes, call.ram, r[1].uw[0] - 0x5f10) = r[3].uw[0];
-                r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-                DC_MEMBER(CShotEffect, wordA148, call.ram, r[1].uw[0] - 0x5eb8) = 0;
-                r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-                DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0) = r[16].uw[0];
-                r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, userIds2, call.ram, r[1].uw[0] - 0x5fa0) = static_cast<uint16_t>(r[3].uw[0]);
-                r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, enemyAttrs, call.ram, r[1].uw[0] - 0x5ef0) = r[3].uw[0];
-                r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, noSound, call.ram, r[1].uw[0] - 0x5ed0) = static_cast<uint8_t>(0);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, waits, call.ram, r[1].uw[0] - 0x5ec8) = static_cast<uint8_t>(0);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, waitMarks, call.ram, r[1].uw[0] - 0x5ec0) = static_cast<uint8_t>(0);
-                r[2] = r[16];
-            }
+            sceVu0ScaleVectorXYZ(n7, n7, asFloat(Pointer<BtShotEffect>(self->shotData)->speeds[int16_t(Element(CShotEffect, steps, uint32_t(n6)))]));
         }
-        call.close(0xf0, saves);
+        if (!Element(CShotEffect, steps, uint32_t(n6)))
+        {
+            n10 = n3 * 4528 + self.address;
+            Member(CCharacter, motionNo, uint32_t(n10 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[0]);
+            Member(CCharacter, motionFlags, uint32_t(n10 + 7716)) = 6;
+            Member(CCharacter, motionOverride, uint32_t(n10 + 7712)) = Float(-1.0f).bits;
+            Member(CCharacter, motionFrame, uint32_t(n10 + 5296)) = Float(int(Pointer<MotionInfo>(Member(CCharacter, keyData, uint32_t(n10 + 5380)) + (int16_t(Pointer<BtShotEffect>(self->shotData)->motions[0]) << 4))->startFrame)).bits;
+        }
+        else
+        {
+            n11 = n3 * 4528 + self.address;
+            Member(CCharacter, motionNo, uint32_t(n11 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[1]);
+            Member(CCharacter, motionFlags, uint32_t(n11 + 7716)) = 4;
+            Member(CCharacter, motionOverride, uint32_t(n11 + 7712)) = Float(-1.0f).bits;
+            Member(CCharacter, motionFrame, uint32_t(n11 + 5296)) = Float(int(Pointer<MotionInfo>(Member(CCharacter, keyData, uint32_t(n11 + 5380)) + (int16_t(Pointer<BtShotEffect>(self->shotData)->motions[1]) << 4))->startFrame)).bits;
+        }
+        if (!a6)
+        {
+            n12 = self.address + n3 * 4528;
+            callAt<void>(Pointer<CCharacterVtbl>(Member(CCharacter, vtable, uint32_t(n12 + 4704)))->setPositionPtr, int(n12 + 4544), a1);
+        }
+        shotEffect = Pointer<CShotEffect>((n3 << 2) + self.address);
+        shotEffect->damages[0] = Pointer<BtShotEffect>(self->shotData)->damage;
+        shotEffect->recWord38[0] = Pointer<BtShotEffect>(self->shotData)->word38;
+        shotEffect2 = Pointer<CShotEffect>(n5 + self.address);
+        shotEffect2->partOn[0] = 1;
+        shotEffect2->userIds[0] = a3;
+        shotEffect->setArg2[0] = n;
+        shotEffect->wepStatus[0] = 1;
+        shotEffect2->setArg3[0] = n2;
+        shotEffect->loops[0] = -1;
+        shotEffect->randomRates[0] = Float(-1.0f).bits;
+        shotEffect->lifeTimes[0] = -1;
+        self->wordA148 = 0;
+        self->lastPart = n3;
+        shotEffect2->userIds2[0] = 65535;
+        shotEffect->enemyAttrs[0] = -1;
+        shotEffect3 = Pointer<CShotEffect>(n3 + self.address);
+        shotEffect3->noSound[0] = 0;
+        shotEffect3->waits[0] = 0;
+        shotEffect3->waitMarks[0] = 0;
+        return n3;
     }
-    DC_RESUMES(0x1add60, 0x1addd0, 0x1adde4, 0x1adeac, 0x1adebc, 0x1adee4, 0x1adf00, 0x1adf18, 0x1adf3c, 0x1adf68,
-               0x1adf8c, 0x1adfb0, 0x1ae080);
 
     // CSHOT_EFFECT::SetWait(int): a leaf (no calls).
     DC_FUNCTION(0x1ae1c0, "SetWait__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetWait, (Pointer<CShotEffect> self, int a1))
@@ -1035,7 +879,7 @@ namespace dc::game
     }
 
     // CSHOT_MACHINGUN::Set(float *, float *, int, int): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", int, CSHOT_MACHINGUN_Set, (Pointer<CShotMachinegun> self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", void, CSHOT_MACHINGUN_Set, (Pointer<CShotMachinegun> self, int a1, int a2, int a3, int a4))
     {
         int n, i, n2;
         Pointer<CShotMachinegun> shotMachinegun;
@@ -1053,7 +897,7 @@ namespace dc::game
         n = i;
     L1:
         if (n == -1)
-            return -1;
+            return;
         n2 = self.address + (n << 4);
         sceVu0CopyVector(n2, a1);
         sceVu0CopyVector(n2 + 256, a2);
@@ -1061,7 +905,6 @@ namespace dc::game
         shotMachinegun->power[0] = a3;
         shotMachinegun->word240[0] = a4;
         shotMachinegun->age[0] = 1;
-        return n;
     }
 
     // CHIT_MACHINGUN_EFFECT::Set(float *): it calls sceVu0CopyVector.
@@ -1088,59 +931,20 @@ namespace dc::game
     }
 
     // CHIT_MACHINGUN_EFFECT::Draw(): it calls set3DCellModel.
-    DC_ROUTINE(0x1aea20, "Draw__21CHIT_MACHINGUN_EFFECTFv", calls, v0)
+    DC_FUNCTION(0x1aea20, "Draw__21CHIT_MACHINGUN_EFFECTFv", void, CHIT_MACHINGUN_EFFECT_Draw, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1aeaa8: goto L1aeaa8;
-        case 0x1aea40: goto L1aea40;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16] = {};
-        goto L1aeaac;
+        int i = 0;
         for (;;)
         {
-        L1aea40:
-            r[3].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + r[17].uw[0]) + 0x100));
-            if (sd(r[3].ud[0]) >= 0)
-            {
-                r[2].ud[0] = 6;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                if (r[2].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x1aea64; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[3].ud[0] = call.ctx->lo;
-                r[3].ud[0] = sx(2u - r[3].uw[0]);
-                r[4].ud[0] = sx(r[17].uw[0] + (r[16].uw[0] << 4));
-                f[12] = 0x40a00000;
-                r[6].ud[0] = sx(r[3].uw[0] << 4);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29b520;
-                r[7].ud[0] = 0x70;
-                r[8].ud[0] = 0x10;
-                r[9] = r[8];
-                r[10].ud[0] = 0x80;
-                if (call.callGuest(8, 0x1abb00, 0x1aeaa8)) // set3DCellModel
-                    return;
-            }
-        L1aeaa8:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1aeaac:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1aea40))
+            if (i >= 16)
                 return;
+            loopTurned();
+            int n = *Pointer<uint32_t>((i << 2) + self + 256);
+            if (n >= 0)
+                set3DCellModel2(self + (i << 4), 0x29b520, 5.0f, (2 - n / 6) << 4, 112, 16, 16, 128);
+            i++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1aea20, 0x1aeaa8, 0x1aea40);
 
     // CHIT_MACHINGUN_EFFECT::Step(): a leaf (no calls).
     DC_FUNCTION(0x1aead0, "Step__21CHIT_MACHINGUN_EFFECTFv", void, CHIT_MACHINGUN_EFFECT_Step, (int self))
@@ -1161,7 +965,7 @@ namespace dc::game
 
     // CSHOT_FIREBAR::Init(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ,
     // sceVu0CopyVector.
-    DC_FUNCTION(0x1aeb20, "Init__13CSHOT_FIREBARFPfPfii", int, CSHOT_FIREBAR_Init, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> a1, Pointer<FVector> a2, int a3, int a4))
+    DC_FUNCTION(0x1aeb20, "Init__13CSHOT_FIREBARFPfPfii", void, CSHOT_FIREBAR_Init, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> a1, Pointer<FVector> a2, int a3, int a4))
     {
         Frame<0x80> frame;
         a2->w = Float(1.0f).bits;
@@ -1174,7 +978,7 @@ namespace dc::game
             {
                 self->word9FC = a3;
                 self->wordAFC = a4;
-                return -1;
+                return;
             }
             loopTurned();
             sceVu0CopyVector(self.address + ((i + self->firstFlame) << 4), a1.address);
@@ -1193,7 +997,7 @@ namespace dc::game
     }
 
     // CSHOT_FIREBAR::Set(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ, rand.
-    DC_FUNCTION(0x1aed40, "Set__13CSHOT_FIREBARFPfPfii", int, CSHOT_FIREBAR_Set, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> a1, Pointer<FVector> a2, int a3, int a4))
+    DC_FUNCTION(0x1aed40, "Set__13CSHOT_FIREBARFPfPfii", void, CSHOT_FIREBAR_Set, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> a1, Pointer<FVector> a2, int a3, int a4))
     {
         Frame<0x70> frame;
         a2->w = Float(1.0f).bits;
@@ -1203,7 +1007,7 @@ namespace dc::game
         for (;;)
         {
             if (i >= 24)
-                return -1;
+                return;
             loopTurned();
             Float f = Float(i);
             Pointer<CSHOT_FIREBAR> sHOT_FIREBAR(self.address + ((i + self->firstFlame) << 4));
@@ -1214,7 +1018,7 @@ namespace dc::game
             Pointer<CSHOT_FIREBAR> sHOT_FIREBAR3(((i + self->firstFlame) << 4) + self.address);
             sHOT_FIREBAR3->vel[0].z = ((asFloat(a1->z) + asFloat(Member(FVector, z, frame + 0x68)) * f - asFloat(sHOT_FIREBAR3->pos[0].z)) / f2).bits;
             self->state[i + self->firstFlame] = 0;
-            Float f3 = 3.0f * Float(at_1046f8()) / 2.1474836e+09f;
+            Float f3 = 3.0f * Float(rand()) / 2.1474836e+09f;
             Float f4 = Float(i);
             self->turn[i + self->firstFlame] = (3.0f + asFloat(*Pointer<uint32_t>(0x2a1a80)) * f4 + f3).bits;
             self->fade[i + self->firstFlame] = (180.0f - 8.0f * f4).bits;
@@ -1729,7 +1533,7 @@ namespace dc::game
         Frame<0xd0> frame;
         if (self->shotData)
             return 0;
-        at_105058(frame + 0x90, 0x29b4f8);
+        sprintf(int(frame + 0x90), int(0x29b4f8), a1, a3, a4, a5);
         self->textureGroup = a3;
         callAt<void>(Pointer<CCharacterVtbl>(self->chara.vtable)->initialize, int(self.address + 16));
         callAt<void>(Pointer<CCharacterVtbl>(self->chara.vtable)->loadPackData3, int(self.address + 16), a2, int(frame + 0x90), a4, a3, a4, 1, 16);
@@ -2001,7 +1805,7 @@ namespace dc::game
     }
 
     // CSHOT_EFFECT::ReEntry(BT_SHOT_EFFECT *, CDataAlloc2<1> *): it calls CObject::__as, CopyFrameVu1.
-    DC_FUNCTION(0x1ad810, "ReEntry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTP14CDataAlloc2<1>", int, CSHOT_EFFECT_ReEntry, (Pointer<CShotEffect> self, int a1, int a2))
+    DC_FUNCTION(0x1ad810, "ReEntry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTP14CDataAlloc2<1>", void, CSHOT_EFFECT_ReEntry, (Pointer<CShotEffect> self, int a1, int a2))
     {
         int i = 0;
         for (;;)
@@ -2009,7 +1813,7 @@ namespace dc::game
             if (i >= int(self->partCount))
             {
                 self->shotData = a1;
-                return 1;
+                return;
             }
             loopTurned();
             int n = i * 4528;

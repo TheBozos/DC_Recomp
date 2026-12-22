@@ -44,13 +44,13 @@ namespace dc::game
                 {
                     callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->getPositionPtr, int(character.address), int(frame + 0x60));
                     Float randomRates = asFloat(Element(CShotEffect, randomRates, uint32_t(n2)));
-                    Float f = 2.0f * (randomRates * Float(at_1046f8())) / 2.1474836e+09f;
+                    Float f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
                     Pointer<FVector>(frame + 0x70)->x = (asFloat(Pointer<FVector>(frame + 0x60)->x) + f - randomRates).bits;
                     Float randomRates2 = asFloat(Element(CShotEffect, randomRates, uint32_t(n2)));
-                    Float f2 = 2.0f * (randomRates2 * Float(at_1046f8())) / 2.1474836e+09f;
+                    Float f2 = 2.0f * (randomRates2 * Float(rand())) / 2.1474836e+09f;
                     Member(FVector, y, frame + 0x74) = (asFloat(Member(FVector, y, frame + 0x64)) + f2 - randomRates2).bits;
                     Float randomRates3 = asFloat(Element(CShotEffect, randomRates, uint32_t(n2)));
-                    Float f3 = 2.0f * (randomRates3 * Float(at_1046f8())) / 2.1474836e+09f;
+                    Float f3 = 2.0f * (randomRates3 * Float(rand())) / 2.1474836e+09f;
                     Member(FVector, z, frame + 0x78) = (asFloat(Member(FVector, z, frame + 0x68)) + f3 - randomRates3).bits;
                     Member(FVector, w, frame + 0x7c) = Float(1.0f).bits;
                     callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->setPositionPtr, int(character.address), int(frame + 0x70));

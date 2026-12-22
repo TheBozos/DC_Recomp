@@ -160,8 +160,6 @@ namespace dc::game
     {
         Frame<0x20> frame;
         World &w = world();
-        // The allocator's top (+ 8, quadwords) as an address.
-        // Alloc(kAlloc, the size read rounded up past a 64-byte line, in quadwords).
         *Pointer<uint32_t>(0x1f06850) = w.readBuffer;
         *Pointer<uint32_t>(0x1f0685c) = 280000;
         *Pointer<uint32_t>(0x1f06858) = 0;
@@ -437,20 +435,20 @@ namespace dc::game
                 w.dunBattleTold = 1;
                 int nowDngMap = w.nowDngMap;
                 int btAtraShortRow = w.btAtraShortRow;
-                int n = Member(DngEvent, index, uint32_t((((btAtraShortRow << 2) + btAtraShortRow) << 4) + nowDngMap + 36216)) << 5;
+                int n = Member(DngEvent, index, uint32_t(btAtraShortRow * 80 + nowDngMap + 36216)) << 5;
                 CCharacter_SetPosition(0x1eb4ca0, nowDngMap + n + 48256);
                 CCharacter_SetRotation3(0x1eb4ca0, 0.0f, 0.0f, 0.0f);
                 shortAtraEffect().motionNo = 0;
                 shortAtraEffect().motionFlags = 6;
                 shortAtraEffect().motionOverride = Float(-1.0f).bits;
                 w.dunLampLevel = 0;
-                int n2 = (chara << 4) - chara;
+                int n2 = chara * 15;
                 Pointer<DngMap> nowDngMap2(w.nowDngMap);
                 int atlaNo = Pointer<DngMap>(n + nowDngMap2.address)->atlaBalls[0].atlaNo;
-                int n3 = *Pointer<uint32_t>((((atlaNo << 1) + atlaNo) << 2) + (((n2 + (n2 << 2)) << 4) + w.dunStatus) + 8312);
+                int n3 = *Pointer<uint32_t>(atlaNo * 12 + (n2 * 80 + w.dunStatus) + 8312);
                 w.btAtraShortMes = n3;
                 int btAtraShortRow2 = w.btAtraShortRow;
-                nowDngMap2->atlaBalls[int(Member(DngEvent, index, uint32_t((((btAtraShortRow2 << 2) + btAtraShortRow2) << 4) + nowDngMap2.address + 36216)))].active = 0;
+                nowDngMap2->atlaBalls[int(Member(DngEvent, index, uint32_t(btAtraShortRow2 * 80 + nowDngMap2.address + 36216)))].active = 0;
                 int btAtraShortRow3 = w.btAtraShortRow;
                 Pointer<DngMap>(w.nowDngMap)->events[btAtraShortRow3].kind = -1;
                 getAtraToSaveData(n3, Pointer<DngMap>(n + w.nowDngMap)->atlaBalls[0].atlaNo, w.saveDataPtr, chara, slot);
@@ -690,7 +688,6 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         World &w = world();
-        // The battle paused, the event's message on, the event 0, step 0.
         Pointer<DngMap> nowDngMap(w.nowDngMap);
         int btBoxIndex = w.btBoxIndex;
         int unit = nowDngMap->treasureBoxes[int(nowDngMap->events[btBoxIndex].index)].unit;
@@ -729,16 +726,16 @@ namespace dc::game
         if (!*Pointer<uint32_t>((unit << 2) + 0x27e6cc))
             unit = 102;
         int createAttachVolume2 = createAttachVolume(unit, chara);
-        at_104698(0x29c690 /* "get attach vol = %d\n" */);
+        printf(int(0x29c690 /* "get attach vol = %d\n" */), createAttachVolume2);
         w.btItem = unit;
         w.btItemCount = createAttachVolume2;
-        at_105568(frame + 0x60);
+        strcpy(frame + 0x60, 0x29c6b0 /* "dun/item/main_data/" */);
         strcat(frame + 0x60, *Pointer<uint32_t>((unit << 2) + 0x27e6cc));
-        at_105568(frame + 0xa0);
+        strcpy(frame + 0xa0, frame + 0x60);
         strcat(frame + 0x60, 0x29c6c8 /* ".mds" */);
         strcat(frame + 0xa0, 0x29c6d0 /* ".img" */);
-        at_104698(0x29c6d8 /* "[%d]%s\n" */);
-        at_104698(0x29c6d8 /* "[%d]%s\n" */);
+        printf(int(0x29c6d8 /* "[%d]%s\n" */), unit, int(frame + 0x60));
+        printf(int(0x29c6d8 /* "[%d]%s\n" */), unit, int(frame + 0xa0));
         btCashBuffer().base = w.readBuffer;
         btCashBuffer().size = 280000;
         btCashBuffer().used = 0;
@@ -817,7 +814,6 @@ namespace dc::game
         int btBoxStep, n, btBigKind;
         Pointer<DngMap> nowDngMap, nowDngMap2;
         Float motionFrame, motionFrame2, f, f2, f3, f4;
-        // The battle paused, the event's message off.
         btBoxStep = w.btBoxStep;
         if (btBoxStep == 10)
         {
@@ -983,7 +979,6 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         World &w = world();
-        // The battle paused, the event's message on, the event 0.
         Pointer<DngMap> nowDngMap(w.nowDngMap);
         int unit = nowDngMap->treasureBoxes[int(nowDngMap->events[w.btBoxIndex].index)].unit;
         ResetMovePower();
@@ -1524,7 +1519,7 @@ namespace dc::game
             return;
         }
         int n = a1 - 81;
-        int n2 = ((n << 2) + n) << 2;
+        int n2 = n * 20;
         int n3 = n2 + 0x27d0a8;
         if (int16_t(Member(UseItemData, kind, uint32_t(n3))) & 4)
         {
@@ -1576,7 +1571,7 @@ namespace dc::game
         Frame<0x20> frame;
         int itemTypeInfo = GetItemTypeInfo(a0, frame + 0x1c);
         if (int8_t(*Pointer<uint8_t>(frame + 0x1c)) == 2 && itemTypeInfo >= 0)
-            return (((((itemTypeInfo << 3) + itemTypeInfo) << 1) + itemTypeInfo) << 2) + 0x27a6c0;
+            return itemTypeInfo * 76 + 0x27a6c0;
         return 0;
     }
 
@@ -1622,7 +1617,7 @@ namespace dc::game
                 return;
             loopTurned();
             self->states[i2] = -1;
-            int n = self.address + (((((i2 << 3) + i2) << 1) + i2) << 5) + 208;
+            int n = self.address + i2 * 608 + 208;
             CFrame_SetPosition2(n, 0.0f, 0.0f, 0.0f);
             CFrame_SetRotation(n, asFloat(*Pointer<uint32_t>(0x2a18a0)), 0.0f, 0.0f);
             i2++;
@@ -1648,7 +1643,7 @@ namespace dc::game
             n2 = 4;
         if (n2 != -1)
             return n2;
-        if (int16_t(*Pointer<uint16_t>((((n << 2) + n) << 2) + 0x27ca54)) & 2)
+        if (int16_t(*Pointer<uint16_t>(n * 20 + 0x27ca54)) & 2)
             return 1;
         if (n == 235)
             return 3;

@@ -144,7 +144,7 @@ namespace dc::game
         {
             *Pointer<uint32_t>(0x1da3b64) = -1;
             int n3 = *Pointer<uint32_t>(0x1daa880);
-            n2 = (((((n3 << 5) - n3) << 2) + n3) << 3) + 1000;
+            n2 = n3 * 1000 + 1000;
             *Pointer<uint32_t>(0x1da3ba8) = 1;
             *Pointer<uint32_t>(0x1da3b10) = 134;
             *Pointer<uint32_t>(0x1da3b14) = 238;
@@ -155,7 +155,7 @@ namespace dc::game
             *Pointer<uint32_t>(0x1da3b64) = 8;
             int n4 = *Pointer<uint32_t>(0x1daa880);
             int n5 = *Pointer<uint32_t>(0x1daa884) + 1;
-            n2 = *Pointer<int16_t>(0x1daa894) + ((((((n4 << 5) - n4) << 2) + n4) << 3) + 1100 + (((n5 << 2) + n5) << 1));
+            n2 = *Pointer<int16_t>(0x1daa894) + (n4 * 1000 + 1100 + n5 * 10);
             *Pointer<uint32_t>(0x1da3b10) = 120;
             *Pointer<uint32_t>(0x1da3b14) = 344;
         }
@@ -572,39 +572,22 @@ namespace dc::game
 
     // void ExitManualMenu(): the manual's three textures deleted, the second object's window closed and the
     // manual's message hidden.
-    DC_ROUTINE(0x234490, "ExitManualMenu__Fv", calls, none)
+    DC_FUNCTION(0x234490, "ExitManualMenu__Fv", void, ExitManualMenu, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        if (call.from == 0x2344d8)
-            goto deleted;
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x2957f0);
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        load128(call, 2, r[2].uw[0]);
-        store128(call, r[4].uw[0], 2);
-        r[2].ud[0] = sh(hB(call, kTex0));
-        DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x10) = r[2].uw[0];
-        r[2].ud[0] = sh(hB(call, kTex1));
-        DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x14) = r[2].uw[0];
-        r[2].ud[0] = sh(hB(call, kTex2));
-        DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x18) = r[2].uw[0];
-        if (call.callGuest(8, kMenuTextureDelete, 0x2344d8))
-            return;
-    deleted:
-        r[3].ud[0] = 1;
-        wA(call, 0x51dc) = 1;
-        r[3].ud[0] = sx(0xffffffff);
-        wA(call, 0x5250) = r[3].uw[0];
-        wA(call, 0x3ba8) = 0;
-        mes(call, 4);
-        DC_FIELD(ClsMes, cursorLine, call.ram, r[4].uw[0]) = r[3].uw[0];
-        mes(call, 3);
-        DC_FIELD(ClsMes, fitToText, call.ram, r[3].uw[0]) = 0;
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        World &w = world();
+        int n = frame + 0x10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x2957f0);
+        Pointer<IntVector>(frame + 0x10)->x = *Pointer<int16_t>(0x1daa870);
+        Member(IntVector, y, frame + 0x14) = *Pointer<int16_t>(0x1daa872);
+        Member(IntVector, z, frame + 0x18) = *Pointer<int16_t>(0x1daa874);
+        MenuTextureDelete(n);
+        *Pointer<uint32_t>(0x1da51dc) = 1;
+        *Pointer<uint32_t>(0x1da5250) = -1;
+        *Pointer<uint32_t>(0x1da3ba8) = 0;
+        Pointer<ClsMes>(w.manualMes)->cursorLine = -1;
+        Pointer<ClsMes>(w.manualMes)->fitToText = 0;
     }
-    DC_RESUMES(0x234490, 0x2344d8);
 
     // int MenuManualKey(): the background reads served, then by step (a jump table at 0x29F360): 0, the message
     // buffer set (then step 2); 1, the exit after 32 frames (1 returned); 2, the contents: the cursor (-2 on the
@@ -614,523 +597,198 @@ namespace dc::game
     // 4, the page: o/x/d-pad (0x204A) the next message page or image (past the last, back to the contents), with
     // the image counts of three pages corrected; 0x8085 the previous; 0x20 back to the contents. 0, or 1 when the
     // manual is left.
-    DC_ROUTINE(0x234530, "MenuManualKey__Fv", calls, v0)
+    DC_FUNCTION(0x234530, "MenuManualKey__Fv", int, MenuManualKey, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {
-            {31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x60> frame;
+        World &w = world();
+        ReadBG();
+        int n = *Pointer<int16_t>(0x1daa87c);
+        if (uint32_t(n) >= 6)
+            return 0;
+        jumpTable();
+        switch (n)
         {
-        case 0x234550: goto served;
-        case 0x23458c: goto buffered;
-        case 0x2345d8: goto exited;
-        case 0x234664: goto up;
-        case 0x234698: goto down;
-        case 0x2346b8: goto moved;
-        case 0x234684: goto upPlayed;
-        case 0x234750: goto ok;
-        case 0x234794: goto entered;
-        case 0x2347c8: goto out;
-        case 0x2347e4: goto back;
-        case 0x234818: goto preset1;
-        case 0x234830: goto buffered1;
-        case 0x23483c: goto windows;
-        case 0x234878: goto preset2;
-        case 0x23489c: goto buffered2;
-        case 0x2348ac: goto backPlayed;
-        case 0x2348dc: goto out;
-        case 0x23490c: goto next;
-        case 0x234924: goto state1;
-        case 0x234940: goto pagePlayed;
-        case 0x234958: goto state2;
-        case 0x23496c: goto counted;
-        case 0x234a7c: goto out;
-        case 0x234a98: goto previous;
-        case 0x234ba0: goto out;
-        case 0x234bbc: goto leave;
-        case 0x234be4: goto out;
-        case 0x234c1c: goto imagesEntered;
-        default: break;
-        }
-        call.open(0x60, saves);
-        if (call.callGuest(8, kReadBG, 0x234550))
-            return;
-    served:
-        r[16] = r[0];
-        r[4].ud[0] = sh(hB(call, kStep));
-        r[1].ud[0] = r[4].ud[0] < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto out;
+        case 0:
+            if (!SetManualMsgBuffer())
+                return 0;
+            *Pointer<int16_t>(0x1daa87c) = 2;
+            return 0;
+        case 1:
+            ++*Pointer<uint32_t>(0x1daa888);
+            if (int(*Pointer<uint32_t>(0x1daa888)) < 33)
+                return 0;
+            ExitManualMenu();
+            return 1;
+        case 2:
         {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = sx(0x29f360);
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-            const uint32_t target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+            int n2 = *Pointer<int16_t>(0x1daa87a);
+            int n3 = 0;
+            int partLimits = 0;
+            int n4 = 0;
+            if (n2 == -2)
             {
-            case 0x234584: goto setBuffer;
-            case 0x2345a8: goto exiting;
-            case 0x2345e4: goto contents;
-            case 0x234bec: goto images;
-            case 0x2348e4: goto pages;
-            case 0x234c5c: goto leaving;
-            default: goto out; // the table is the ELF's own (.rodata): these six
+                n3 = 0;
+                partLimits = 3;
+                n4 = 0x1daa880;
             }
-        }
-
-    setBuffer:
-        if (call.callGuest(8, kSetManualMsgBuffer, 0x23458c))
-            return;
-    buffered:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = 2;
-        hB(call, kStep) = 2;
-        goto out;
-
-    exiting:
-        r[2].ud[0] = sx(wB(call, kTimer));
-        wB(call, kTimer) = r[2].uw[0] + 1;
-        r[2].ud[0] = sx(wB(call, kTimer));
-        r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto out;
-        if (call.callGuest(8, kExitManualMenu, 0x2345d8))
-            return;
-    exited:
-        r[16].ud[0] = 1;
-        goto out;
-
-    contents:
-        // The cursor (s3) and its range (s1..s2): the part (0..3) or the page (0..the part's count).
-        r[3].ud[0] = sh(hB(call, kCursor));
-        r[2].ud[0] = sx(0xfffffffe);
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[17] = r[0];
-            r[18].ud[0] = 3;
-            r[2].ud[0] = kB;
-            r[19].ud[0] = sx(lo(kB, kPart));
-        }
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x295800);
-            r[3].ud[0] = sx(call.sp() + 0x50);
-            load128(call, 2, r[2].uw[0]);
-            store128(call, r[3].uw[0], 2);
-            r[17] = r[0];
-            r[2].ud[0] = sx(wB(call, kPart));
-            r[18].ud[0] = sx(DC_ELEMENT(MenuManualKeyFrame, partLimits, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x50));
-            r[2].ud[0] = kB;
-            r[19].ud[0] = sx(lo(kB, kPage));
-        }
-        if (r[19].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xfffffffe);
-            hB(call, kCursor) = -2;
-            wB(call, kPage) = 0;
-        }
-        else
-        {
-            pad(call, 0x1000);
-            if (call.callGuest(8, kPadPushed, 0x234664))
-                return;
-        up:
-            if (r[2].ud[0] != 0)
+            if (n2 == -1)
             {
-                r[2].ud[0] = sx(word(call, r[19].uw[0]) - 1);
-                word(call, r[19].uw[0]) = r[2].uw[0];
-                r[4] = r[0];
-                if (call.callGuest(8, kSePlay, 0x234684))
-                    return;
+                *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x295800);
+                n3 = 0;
+                partLimits = Pointer<MenuManualKeyFrame>(frame + 0)->partLimits[int(*Pointer<uint32_t>(0x1daa880))];
+                n4 = 0x1daa884;
             }
-        upPlayed:
-            pad(call, 0x4000);
-            if (call.callGuest(8, kPadPushed, 0x234698))
-                return;
-        down:
-            if (r[2].ud[0] != 0)
+            if (!n4)
             {
-                r[2].ud[0] = sx(word(call, r[19].uw[0]) + 1);
-                word(call, r[19].uw[0]) = r[2].uw[0];
-                r[4] = r[0];
-                if (call.callGuest(8, kSePlay, 0x2346b8))
-                    return;
-            }
-        moved:
-            r[2].ud[0] = sx(word(call, r[19].uw[0]));
-            r[1].ud[0] = sd(r[2].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                word(call, r[19].uw[0]) = r[18].uw[0];
-            r[2].ud[0] = sx(word(call, r[19].uw[0]));
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                word(call, r[19].uw[0]) = r[17].uw[0];
-            r[3].ud[0] = sh(hB(call, kCursor));
-            r[2].ud[0] = sx(0xfffffffe);
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = sx(word(call, r[19].uw[0]));
-                mes(call, 3);
-                DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
-                r[2].ud[0] = sx(0xffffffff);
-                wA(call, 0x5250) = r[2].uw[0];
+                *Pointer<int16_t>(0x1daa87a) = -2;
+                *Pointer<uint32_t>(0x1daa884) = 0;
             }
             else
             {
-                r[2].ud[0] = sx(word(call, r[19].uw[0]));
-                wA(call, 0x5250) = r[2].uw[0];
-            }
-        }
-        pad(call, 0x40);
-        if (call.callGuest(8, kPadPushed, 0x234750))
-            return;
-    ok:
-        if (r[2].ud[0] != 0)
-        {
-            r[3].ud[0] = sh(hB(call, kCursor));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                hB(call, kCursor) = static_cast<int16_t>(r[3].uw[0] + 1);
-                r[2].ud[0] = 3;
-                hB(call, kStep) = 3;
-                hB(call, kImage) = 0;
-                if (call.callGuest(8, kManualImgLoad, 0x234794))
-                    return;
-            }
-            else
-            {
-                r[2].ud[0] = sx(0xfffffffe);
-                if (r[3].ud[0] == r[2].ud[0])
+                if (CGamePad_Down(kPad, 4096))
                 {
-                    r[2].ud[0] = sx(r[3].uw[0] + 1);
-                    hB(call, kCursor) = static_cast<int16_t>(r[2].uw[0]);
-                    wA(call, 0x5250) = 0;
+                    --*Pointer<uint32_t>(n4);
+                    ComMenuSePlay(0);
                 }
-            }
-        entered:
-            r[4].ud[0] = 1;
-            if (call.callGuest(8, kSePlay, 0x2347c8))
-                return;
-            goto out;
-        }
-        pad(call, 0x20);
-        if (call.callGuest(8, kPadPushed, 0x2347e4))
-            return;
-    back:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = sh(hB(call, kCursor));
-        r[1].ud[0] = sd(r[3].ud[0]) < -1 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 1;
-            hB(call, kStep) = 1;
-            mes(call, 4);
-            if (call.callGuest(8, kPreset, 0x234818))
-                return;
-        preset1:
-            mes2(call);
-            r[5].ud[0] = sx(wB(call, kText));
-            if (call.callGuest(8, kSetBuff, 0x234830))
-                return;
-        buffered1:
-            r[5] = r[0];
-            for (;;)
-            {
-                r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x23483c))
-                    return;
-            windows:
-                r[4].ud[0] = sx(0xffffffff);
-                r[3].ud[0] = sx(r[5].uw[0] << 2);
-                r[2].ud[0] = kA;
-                r[2].ud[0] = sx(0x1da51f0u + r[3].uw[0]);
-                DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]) = r[4].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 1);
-            }
-            mes2(call);
-            r[5].ud[0] = 4;
-            if (call.callGuest(8, kPreset, 0x234878))
-                return;
-        preset2:
-            r[2].ud[0] = sh(hB(call, kSavedHeight));
-            wA(call, 0x3b18) = r[2].uw[0];
-            mes(call, 4);
-            r[5].ud[0] = sx(wB(call, kText2));
-            if (call.callGuest(8, kSetBuff, 0x23489c))
-                return;
-        buffered2:
-            mes(call, 4);
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, kPreset, 0x2348ac))
-                return;
-        }
-        else
-        {
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = sx(r[3].uw[0] - 1);
-                hB(call, kCursor) = static_cast<int16_t>(r[2].uw[0]);
-                word(call, r[19].uw[0]) = 0;
-            }
-        }
-    backPlayed:
-        r[4].ud[0] = 2;
-        if (call.callGuest(8, kSePlay, 0x2348dc))
-            return;
-        goto out;
-
-    pages:
-        r[2].ud[0] = sx(0xffffffff);
-        wA(call, 0x5250) = r[2].uw[0];
-        mes(call, 3);
-        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
-        pad(call, 0x204a);
-        if (call.callGuest(8, kPadPushed, 0x23490c))
-            return;
-    next:
-        if (r[2].ud[0] != 0)
-        {
-            mes2(call);
-            if (call.callGuest(8, kState, 0x234924))
-                return;
-        state1:
-            r[3].ud[0] = 5;
-            if (r[2].ud[0] == r[3].ud[0])
-            {
-                mes2(call);
-                if (call.callGuest(8, kGoNextPage, 0x234940))
-                    return;
-            }
-            else
-            {
-                mes2(call);
-                if (call.callGuest(8, kState, 0x234958))
-                    return;
-            state2:
-                r[3].ud[0] = 3;
-                if (r[2].ud[0] == r[3].ud[0])
+                if (CGamePad_Down(kPad, 16384))
                 {
-                    if (call.callGuest(8, kGetNowManualPartTgaNum, 0x23496c))
-                        return;
-                counted:
-                    r[3].ud[0] = sh(hB(call, kImageCount));
-                    hB(call, kImageCount) = static_cast<int16_t>(r[3].uw[0] + 1);
-                    r[3].ud[0] = sh(hB(call, kImage));
-                    r[3].ud[0] = sx(r[3].uw[0] + 1);
-                    hB(call, kImage) = static_cast<int16_t>(r[3].uw[0]);
-                    r[5].ud[0] = sx(wB(call, kPart));
-                    {
-                        // The pages whose image count is one less (part 0 page 4 image 1, part 1 page 1 image 5, part 2
-                        // page 3 image 1), as the original tests them.
-                        bool fewer = false;
-                        if (r[5].ud[0] == 0)
-                        {
-                            r[4].ud[0] = sx(wB(call, kPage));
-                            r[3].ud[0] = 4;
-                            if (r[4].ud[0] == r[3].ud[0])
-                            {
-                                r[4].ud[0] = sh(hB(call, kImage));
-                                r[3].ud[0] = 1;
-                                fewer = r[4].ud[0] == r[3].ud[0];
-                            }
-                        }
-                        if (!fewer)
-                        {
-                            r[4].ud[0] = 1;
-                            if (r[5].ud[0] == r[4].ud[0])
-                            {
-                                r[3].ud[0] = sx(wB(call, kPage));
-                                if (r[3].ud[0] == r[4].ud[0])
-                                {
-                                    r[4].ud[0] = sh(hB(call, kImage));
-                                    r[3].ud[0] = 5;
-                                    fewer = r[4].ud[0] == r[3].ud[0];
-                                }
-                            }
-                        }
-                        if (!fewer)
-                        {
-                            r[3].ud[0] = 2;
-                            if (r[5].ud[0] == r[3].ud[0])
-                            {
-                                r[4].ud[0] = sx(wB(call, kPage));
-                                r[3].ud[0] = 3;
-                                if (r[4].ud[0] == r[3].ud[0])
-                                {
-                                    r[4].ud[0] = sh(hB(call, kImage));
-                                    r[3].ud[0] = 1;
-                                    fewer = r[4].ud[0] == r[3].ud[0];
-                                }
-                            }
-                        }
-                        if (fewer)
-                        {
-                            r[3].ud[0] = sh(hB(call, kImageCount));
-                            r[3].ud[0] = sx(r[3].uw[0] - 1);
-                            hB(call, kImageCount) = static_cast<int16_t>(r[3].uw[0]);
-                        }
-                    }
-                    r[3].ud[0] = sh(hB(call, kImageCount));
-                    r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = 2;
-                        hB(call, kStep) = 2;
-                        r[2].ud[0] = sx(0xffffffff);
-                        hB(call, kCursor) = -1;
-                    }
+                    ++*Pointer<uint32_t>(n4);
+                    ComMenuSePlay(0);
                 }
-            }
-        pagePlayed:
-            r[4].ud[0] = 1;
-            if (call.callGuest(8, kSePlay, 0x234a7c))
-                return;
-            goto out;
-        }
-        pad(call, 0x8085);
-        if (call.callGuest(8, kPadPushed, 0x234a98))
-            return;
-    previous:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(wB(call, kPart));
-            {
-                bool fewer = false;
-                if (r[4].ud[0] == 0)
+                if (int(*Pointer<uint32_t>(n4)) < n3)
+                    *Pointer<uint32_t>(n4) = partLimits;
+                if (partLimits < int(*Pointer<uint32_t>(n4)))
+                    *Pointer<uint32_t>(n4) = n3;
+                if (*Pointer<int16_t>(0x1daa87a) == -2)
                 {
-                    r[3].ud[0] = sx(wB(call, kPage));
-                    r[2].ud[0] = 4;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[3].ud[0] = sh(hB(call, kImage));
-                        r[2].ud[0] = 1;
-                        fewer = r[3].ud[0] == r[2].ud[0];
-                    }
-                }
-                if (!fewer)
-                {
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[2].ud[0] = sx(wB(call, kPage));
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[3].ud[0] = sh(hB(call, kImage));
-                            r[2].ud[0] = 5;
-                            fewer = r[3].ud[0] == r[2].ud[0];
-                        }
-                    }
-                }
-                if (!fewer)
-                {
-                    r[2].ud[0] = 2;
-                    if (r[4].ud[0] == r[2].ud[0])
-                    {
-                        r[3].ud[0] = sx(wB(call, kPage));
-                        r[2].ud[0] = 3;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[3].ud[0] = sh(hB(call, kImage));
-                            r[2].ud[0] = 1;
-                            fewer = r[3].ud[0] == r[2].ud[0];
-                        }
-                    }
-                }
-                if (fewer)
-                {
-                    r[2].ud[0] = sh(hB(call, kImage));
-                    r[2].ud[0] = sx(r[2].uw[0] - 1);
-                    hB(call, kImage) = static_cast<int16_t>(r[2].uw[0]);
+                    Pointer<ClsMes>(w.manualMes)->cursorLine = *Pointer<uint32_t>(n4);
+                    *Pointer<uint32_t>(0x1da5250) = -1;
                 }
                 else
+                    *Pointer<uint32_t>(0x1da5250) = *Pointer<uint32_t>(n4);
+            }
+            if (CGamePad_Down(kPad, 64))
+            {
+                int n5 = *Pointer<int16_t>(0x1daa87a);
+                if (n5 == -1)
                 {
-                    r[2].ud[0] = sh(hB(call, kImageCount));
-                    r[1].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sh(hB(call, kImage));
-                        hB(call, kImage) = static_cast<int16_t>(r[2].uw[0] - 1);
-                        r[2].ud[0] = sh(hB(call, kImageCount));
-                        r[2].ud[0] = sx(r[2].uw[0] - 1);
-                        hB(call, kImageCount) = static_cast<int16_t>(r[2].uw[0]);
-                    }
+                    *Pointer<int16_t>(0x1daa87a) = n5 + 1;
+                    *Pointer<int16_t>(0x1daa87c) = 3;
+                    *Pointer<int16_t>(0x1daa894) = 0;
+                    ManualImgLoad();
+                }
+                else if (n5 == -2)
+                {
+                    *Pointer<int16_t>(0x1daa87a) = n5 + 1;
+                    *Pointer<uint32_t>(0x1da5250) = 0;
+                }
+                ComMenuSePlay(1);
+                return 0;
+            }
+            if (!CGamePad_Down(kPad, 32))
+                return 0;
+            int n6 = *Pointer<int16_t>(0x1daa87a);
+            if (n6 < -1)
+            {
+                *Pointer<int16_t>(0x1daa87c) = 1;
+                ClsMes_Preset(w.manualMes, 1);
+                ClsMes_SetBuff(kMes2, *Pointer<uint32_t>(0x1daa898));
+                for (int i = 0; turn(i < 10); i++)
+                    Element(ClsMes, textVars, uint32_t((i << 2) + 0x1da51f0)) = -1;
+                ClsMes_Preset(kMes2, 4);
+                *Pointer<uint32_t>(0x1da3b18) = *Pointer<int16_t>(0x1daa87e);
+                ClsMes_SetBuff(w.manualMes, *Pointer<uint32_t>(0x1daa89c));
+                ClsMes_Preset(w.manualMes, 1);
+            }
+            else if (n6 == -1)
+            {
+                *Pointer<int16_t>(0x1daa87a) = n6 - 1;
+                *Pointer<uint32_t>(n4) = 0;
+            }
+            ComMenuSePlay(2);
+            return 0;
+        }
+        case 3:
+            *Pointer<uint32_t>(0x1da5250) = -1;
+            Pointer<ClsMes>(w.manualMes)->cursorLine = -1;
+            ++*Pointer<uint32_t>(0x1daa888);
+            ManualImgEnter();
+            if (!*Pointer<int16_t>(0x1daa878))
+                return 0;
+            if (int(*Pointer<uint32_t>(0x1daa888)) < 33)
+                return 0;
+            *Pointer<int16_t>(0x1daa87c) = 5;
+            *Pointer<uint32_t>(0x1daa888) = 0;
+            return 0;
+        case 4:
+            *Pointer<uint32_t>(0x1da5250) = -1;
+            Pointer<ClsMes>(w.manualMes)->cursorLine = -1;
+            if (!CGamePad_Down(kPad, 8266))
+            {
+                if (!CGamePad_Down(kPad, 32901))
+                {
+                    if (!CGamePad_Down(kPad, 32))
+                        return 0;
+                    *Pointer<int16_t>(0x1daa87a) = -1;
+                    *Pointer<int16_t>(0x1daa87c) = 2;
+                    ComMenuSePlay(2);
+                    return 0;
+                }
+                int n7 = *Pointer<uint32_t>(0x1daa880);
+                bool c = false;
+                if (!n7 && *Pointer<uint32_t>(0x1daa884) == 4)
+                    c = *Pointer<int16_t>(0x1daa894) == 1;
+                if (!c && n7 == 1 && *Pointer<uint32_t>(0x1daa884) == 1)
+                    c = *Pointer<int16_t>(0x1daa894) == 5;
+                if (!c && n7 == 2 && *Pointer<uint32_t>(0x1daa884) == 3)
+                    c = *Pointer<int16_t>(0x1daa894) == 1;
+                if (c)
+                    --*Pointer<int16_t>(0x1daa894);
+                else if (*Pointer<int16_t>(0x1daa896) > 0)
+                {
+                    --*Pointer<int16_t>(0x1daa894);
+                    --*Pointer<int16_t>(0x1daa896);
+                }
+                ComMenuSePlay(2);
+                return 0;
+            }
+            if (ClsMes_State(kMes2) == 5)
+                ClsMes_GoNextPage(kMes2);
+            else if (ClsMes_State(kMes2) == 3)
+            {
+                int nowManualPartTgaNum = GetNowManualPartTgaNum();
+                ++*Pointer<int16_t>(0x1daa896);
+                ++*Pointer<int16_t>(0x1daa894);
+                int n8 = *Pointer<uint32_t>(0x1daa880);
+                // The pages whose image count is one less (part 0 page 4 image 1, part 1 page 1 image 5, part 2
+                // page 3 image 1), as the original tests them.
+                bool c2 = false;
+                if (!n8 && *Pointer<uint32_t>(0x1daa884) == 4)
+                    c2 = *Pointer<int16_t>(0x1daa894) == 1;
+                if (!c2 && n8 == 1 && *Pointer<uint32_t>(0x1daa884) == 1)
+                    c2 = *Pointer<int16_t>(0x1daa894) == 5;
+                if (!c2 && n8 == 2 && *Pointer<uint32_t>(0x1daa884) == 3)
+                    c2 = *Pointer<int16_t>(0x1daa894) == 1;
+                if (c2)
+                    --*Pointer<int16_t>(0x1daa896);
+                if (*Pointer<int16_t>(0x1daa896) >= nowManualPartTgaNum)
+                {
+                    *Pointer<int16_t>(0x1daa87c) = 2;
+                    *Pointer<int16_t>(0x1daa87a) = -1;
                 }
             }
-            r[4].ud[0] = 2;
-            if (call.callGuest(8, kSePlay, 0x234ba0))
-                return;
-            goto out;
+            ComMenuSePlay(1);
+            return 0;
+        default:
+            *Pointer<uint32_t>(0x1da5250) = -1;
+            Pointer<ClsMes>(w.manualMes)->cursorLine = -1;
+            ++*Pointer<uint32_t>(0x1daa888);
+            if (int(*Pointer<uint32_t>(0x1daa888)) < 33)
+                return 0;
+            *Pointer<int16_t>(0x1daa87c) = 4;
+            return 0;
         }
-        pad(call, 0x20);
-        if (call.callGuest(8, kPadPushed, 0x234bbc))
-            return;
-    leave:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(0xffffffff);
-        hB(call, kCursor) = -1;
-        r[4].ud[0] = 2;
-        hB(call, kStep) = 2;
-        if (call.callGuest(8, kSePlay, 0x234be4))
-            return;
-        goto out;
-
-    images:
-        r[2].ud[0] = sx(0xffffffff);
-        wA(call, 0x5250) = r[2].uw[0];
-        mes(call, 3);
-        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(wB(call, kTimer));
-        r[2].ud[0] = sx(r[2].uw[0] + 1);
-        wB(call, kTimer) = r[2].uw[0];
-        if (call.callGuest(8, kManualImgEnter, 0x234c1c))
-            return;
-    imagesEntered:
-        r[2].ud[0] = sh(hB(call, kWaiting));
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(wB(call, kTimer));
-        r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto out;
-        r[2].ud[0] = 5;
-        hB(call, kStep) = 5;
-        wB(call, kTimer) = 0;
-        goto out;
-
-    leaving:
-        r[2].ud[0] = sx(0xffffffff);
-        wA(call, 0x5250) = r[2].uw[0];
-        mes(call, 3);
-        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(wB(call, kTimer));
-        wB(call, kTimer) = r[2].uw[0] + 1;
-        r[2].ud[0] = sx(wB(call, kTimer));
-        r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto out;
-        r[2].ud[0] = 4;
-        hB(call, kStep) = 4;
-    out:
-        r[2] = r[16];
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x234530, 0x234550, 0x23458c, 0x2345d8, 0x234664, 0x234684, 0x234698, 0x2346b8, 0x234750, 0x234794,
-        0x2347c8, 0x2347e4, 0x234818, 0x234830, 0x23483c, 0x234878, 0x23489c, 0x2348ac, 0x2348dc, 0x23490c, 0x234924,
-        0x234940, 0x234958, 0x23496c, 0x234a7c, 0x234a98, 0x234ba0, 0x234bbc, 0x234be4, 0x234c1c, 0x234584, 0x2345a8,
-        0x2345e4, 0x234bec, 0x2348e4, 0x234c5c);
 
     // DrawPrevNextCursor(): it calls CTextureManager::GetTexture, GetNowManualPartTgaNum, DrawMenu2DSprite.
     DC_FUNCTION(0x233a90, "DrawPrevNextCursor__Fv", void, DrawPrevNextCursor, ())
@@ -1139,13 +797,13 @@ namespace dc::game
         int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29f320, -1);
         if (!texture2)
             return;
-        Pointer<IntRect>(frame + 0x70)->x = 64;
+        Pointer<IntRect>(frame + 0x70)->x = Float(Float::raw(0x40)).bits;
         int n = frame + 0x74;
         Member(IntRect, y, uint32_t(n)) = 0;
         int n2 = frame + 0x78;
-        Member(IntRect, w, uint32_t(n2)) = 32;
+        Member(IntRect, w, uint32_t(n2)) = Float(Float::raw(0x20)).bits;
         int n3 = frame + 0x7c;
-        Member(IntRect, h, uint32_t(n3)) = 32;
+        Member(IntRect, h, uint32_t(n3)) = Float(Float::raw(0x20)).bits;
         *Pointer<uint64_t>(frame + 0x98) = *Pointer<uint64_t>(0x2a21c0);
         int nowManualPartTgaNum = GetNowManualPartTgaNum();
         int i = 0;
@@ -1159,7 +817,7 @@ namespace dc::game
                 if (i == 1 && int16_t(manualMenu().pictureIndex) == nowManualPartTgaNum - 1)
                     return;
                 Pointer<IntRect>(frame + 0x80)->x = Pointer<DrawPrevNextCursorFrame>(frame + 0)->cursorXs[i];
-                Member(IntRect, y, frame + 0x84) = 262;
+                Member(IntRect, y, frame + 0x84) = Float(Float::raw(0x106)).bits;
                 Member(IntRect, w, frame + 0x88) = Member(IntRect, w, uint32_t(n2));
                 Member(IntRect, h, frame + 0x8c) = Member(IntRect, h, uint32_t(n3));
                 DrawMenu2DSprite(texture2, frame + 0x80, frame + 0x70, 128);
@@ -1186,7 +844,7 @@ namespace dc::game
             MenuTextureReload(int16_t(manualMenu().textureBlock1));
             int nowManualPartTgaNum = GetNowManualPartTgaNum();
             int pictureIndex = int16_t(manualMenu().pictureIndex);
-            int n = 0 - (((pictureIndex << 2) + pictureIndex) << 7);
+            int n = 0 - pictureIndex * 640;
             Float f = Float(int(n - manualMenu().imageX));
             int fptosi2 = fptosi(f / 4.0f);
             manualMenu().imageX += fptosi2;
@@ -1212,11 +870,11 @@ namespace dc::game
                 Pointer<IntRect>(frame + 0x60)->x = Pointer<MenuClipY>(frame + 0x88)->y;
                 Member(IntRect, y, frame + 0x64) = 0;
                 Member(IntRect, w, frame + 0x68) = height;
-                Member(IntRect, h, frame + 0x6c) = 448;
+                Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0x1c0)).bits;
                 Pointer<IntRect>(frame + 0x70)->x = Pointer<MenuClipV>(frame + 0x84)->v;
                 Member(IntRect, y, frame + 0x74) = 0;
                 Member(IntRect, w, frame + 0x78) = height;
-                Member(IntRect, h, frame + 0x7c) = 448;
+                Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x1c0)).bits;
                 int textures = Element(ManualTextures, textures, uint32_t((i << 2) + 0x1daa8b0));
                 if (textures)
                     set2DSprite6(GetVif1Packet(), textures, frame + 0x60, frame + 0x70, 100, 100, 100, 128);

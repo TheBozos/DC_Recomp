@@ -54,8 +54,8 @@ namespace dc::game
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
         int n = 0;
-        int n2 = (currentUnit << 2) + currentUnit;
-        int n3 = (n2 + (n2 << 2)) << 4;
+        int n2 = currentUnit * 5;
+        int n3 = n2 * 80;
         if (0.0f == asFloat(Member(MonsterSlot, move, uint32_t(n3 + nowMonstorUnit.address + 0x1e450))))
             n = 1;
         int n4 = a0 + 8;
@@ -88,8 +88,8 @@ namespace dc::game
         Member(FVector, z, frame + 0x58) = GetStackFloat3(n3).bits;
         Member(ChkMoveInfoScriptFrame, pos.y, frame + 0x44) = (asFloat(Member(ChkMoveInfoScriptFrame, pos.y, frame + 0x44)) + 5.0f).bits;
         Member(FVector, y, uint32_t(n4)) = (asFloat(Member(FVector, y, uint32_t(n4))) + 5.0f).bits;
-        int n6 = (currentUnit << 2) + currentUnit;
-        int n7 = ((n6 + (n6 << 2)) << 4) + w.nowMonstorUnit;
+        int n6 = currentUnit * 5;
+        int n7 = n6 * 80 + w.nowMonstorUnit;
         if (CheckHit(Member(MonsterSlot, polys, uint32_t(n7 + 0x1e41c)), Member(MonsterSlot, polyCount, uint32_t(n7 + 0x1e420)), frame + 0x40, frame + 0x50, frame + 0x60, 0, 0) >= 0)
             n = 0;
         SetStack5(n5, n);
@@ -103,8 +103,8 @@ namespace dc::game
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
         int n = 0;
-        int n2 = (currentUnit << 2) + currentUnit;
-        if (0.0f == asFloat(Member(MonsterSlot, rotation, uint32_t(((n2 + (n2 << 2)) << 4) + nowMonstorUnit.address + 0x1e454))))
+        int n2 = currentUnit * 5;
+        if (0.0f == asFloat(Member(MonsterSlot, rotation, uint32_t(n2 * 80 + nowMonstorUnit.address + 0x1e454))))
             n = 1;
         SetStack5(a0, n);
         return 1;
@@ -268,7 +268,7 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        Member(MonsterSounds, loopSe, uint32_t((((currentUnit << 4) + currentUnit) << 4) + nowMonstorUnit.address + 0x5ef5c)) = -1;
+        Member(MonsterSounds, loopSe, uint32_t(currentUnit * 272 + nowMonstorUnit.address + 0x5ef5c)) = -1;
         return 1;
     }
 
@@ -289,8 +289,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 3) + currentUnit;
-        SetStack5(a0, Member(MonsterUnitWork, word500, uint32_t(((n + (n << 3)) << 4) + nowMonstorUnit.address + 0x55750)));
+        int n = currentUnit * 9;
+        SetStack5(a0, Member(MonsterUnitWork, word500, uint32_t(n * 144 + nowMonstorUnit.address + 0x55750)));
         return 1;
     }
 
@@ -624,8 +624,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        int n2 = ((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e3e0;
+        int n = currentUnit * 5;
+        int n2 = n * 80 + nowMonstorUnit.address + 0x1e3e0;
         int bin2 = Member(MonsterSlot, bin2, uint32_t(n2));
         Member(MonsterSlot, bin2, uint32_t(n2)) = bin2;
         SetStack5(a0, bin2);
@@ -694,8 +694,8 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int n = a0 + 8;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n2 = (currentUnit << 2) + currentUnit;
-        int n3 = (n2 + (n2 << 2)) << 4;
+        int n2 = currentUnit * 5;
+        int n3 = n2 * 80;
         Member(MonsterSlot, lookAtX, uint32_t(n3 + w.nowMonstorUnit + 0x1e440)) = stackFloat3.bits;
         int n4 = n + 8;
         Float stackFloat32 = GetStackFloat3(n);
@@ -776,7 +776,7 @@ namespace dc::game
     {
         int stackInt3 = GetStackInt3(a0);
         Pointer<CMonstorUnit>(world().nowMonstorUnit)->pendingEvent = stackInt3;
-        at_104698(0x29d038);
+        printf(int(0x29d038));
         return 1;
     }
 
@@ -786,8 +786,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, bin2, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e3e0)) = stackInt3;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, bin2, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e3e0)) = stackInt3;
         return 1;
     }
 
@@ -797,8 +797,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, collisionWidth, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e418)) = stackFloat3.bits;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, collisionWidth, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e418)) = stackFloat3.bits;
         return 1;
     }
 
@@ -806,7 +806,7 @@ namespace dc::game
     DC_FUNCTION(0x1e3db0, "_SET_DMG_COL__FP12RS_STACKDATAi", int, _SET_DMG_COL, (int a0, int a1))
     {
         World &w = world();
-        int n, stackString3, n2, currentUnit, i, n3, n4, frame;
+        int n, stackString3, n2, currentUnit, i, n3, n4, frame2, n5;
         Float stackFloat3, stackFloat32, stackFloat33;
         Pointer<CMonstorUnit> nowMonstorUnit;
         n = a0 + 8;
@@ -829,11 +829,11 @@ namespace dc::game
                 break;
             i++;
         }
-        frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit.address + 0x1fd8c)), stackString3);
-        if (frame)
+        frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit.address + 0x1fd8c)), stackString3);
+        if (frame2)
         {
             Element(DamageCols, used, uint32_t(n4 + (n3 + w.nowMonstorUnit) + 0x5a650)) = 1;
-            Element(DamageCols, frame, uint32_t(n4 + (n3 + w.nowMonstorUnit) + 0x5a450)) = frame;
+            Element(DamageCols, frame, uint32_t(n4 + (n3 + w.nowMonstorUnit) + 0x5a450)) = frame2;
             Element(DamageCols, radius, uint32_t(n4 + (n3 + w.nowMonstorUnit) + 0x5a490)) = stackFloat3.bits;
             Element(DamageCols, frameFrom, uint32_t(n4 + (n3 + w.nowMonstorUnit) + 0x5a5d0)) = stackFloat32.bits;
             Element(DamageCols, frameTo, uint32_t(n4 + (n3 + w.nowMonstorUnit) + 0x5a610)) = stackFloat33.bits;
@@ -841,7 +841,8 @@ namespace dc::game
         }
         else
         {
-            at_104698(0x29d0b0);
+            n5 = currentUnit * 5;
+            printf(int(0x29d0b0), int(Member(MonsterSlot, baseModel, uint32_t(n5 * 80 + w.nowMonstorUnit + 0x1e3ec))), stackString3);
             Member(DamageCols, lastSlot, uint32_t(n3 + w.nowMonstorUnit + 0x5a690)) = -1;
         }
     L1:
@@ -883,8 +884,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, gravity, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e4a6)) = stackInt3;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, gravity, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e4a6)) = stackInt3;
         return 1;
     }
 
@@ -925,8 +926,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, lockOnDist, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e4e8)) = stackFloat3.bits;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, lockOnDist, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e4e8)) = stackFloat3.bits;
         return 1;
     }
 
@@ -936,8 +937,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, lockOnSw, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e4ec)) = stackInt3;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, lockOnSw, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e4ec)) = stackInt3;
         return 1;
     }
 
@@ -948,7 +949,7 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int n = a0 + 8;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n2 = ((currentUnit << 4) + currentUnit) << 4;
+        int n2 = currentUnit * 272;
         Member(MonsterSounds, loopFrom, uint32_t(n2 + w.nowMonstorUnit + 0x5ef50)) = stackFloat3.bits;
         int n3 = n + 8;
         Float stackFloat32 = GetStackFloat3(n);
@@ -1023,10 +1024,10 @@ namespace dc::game
         int stackInt3 = GetStackInt3(a0);
         int stackInt32 = GetStackInt3(a0 + 8);
         int nowMonstorUnit = w.nowMonstorUnit;
-        int n = (stackInt3 << 2) + stackInt3;
-        int n2 = (n + (n << 2)) << 4;
-        int n3 = (stackInt32 << 2) + stackInt32;
-        int n4 = (n3 + (n3 << 2)) << 4;
+        int n = stackInt3 * 5;
+        int n2 = n * 80;
+        int n3 = stackInt32 * 5;
+        int n4 = n3 * 80;
         sceVu0CopyVector(nowMonstorUnit + n2 + 0x1e430, nowMonstorUnit + n4 + 0x1e430);
         int n5 = w.nowMonstorUnit + 0x1e450;
         Member(MonsterSlot, move, uint32_t(n5 + n2)) = Member(MonsterSlot, move, uint32_t(n5 + n4));
@@ -1041,8 +1042,8 @@ namespace dc::game
         int stackInt3 = GetStackInt3(a0);
         int n2 = n + 8;
         int stackInt32 = GetStackInt3(n);
-        int n3 = (stackInt3 << 2) + stackInt3;
-        int n4 = (n3 + (n3 << 2)) << 4;
+        int n3 = stackInt3 * 5;
+        int n4 = n3 * 80;
         Member(MonsterSlot, hitDmgVol, uint32_t(n4 + w.nowMonstorUnit + 0x1e490)) = -1;
         Member(MonsterSlot, nextMotionOverride, uint32_t(n4 + w.nowMonstorUnit + 0x1e4c0)) = Float(-1.0f).bits;
         if (a1 == 2)
@@ -1151,8 +1152,8 @@ namespace dc::game
         Member(FVector, y, uint32_t(n4)) = (asFloat(Member(FVector, y, uint32_t(n4))) - asFloat(Member(FVector, y, frame + 0x44))).bits;
         Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n5))) - asFloat(Member(FVector, z, frame + 0x48))).bits;
         Member(FVector, w, frame + 0x3c) = Float(1.0f).bits;
-        int n6 = (stackInt3 << 2) + stackInt3;
-        int n7 = (n6 + (n6 << 2)) << 4;
+        int n6 = stackInt3 * 5;
+        int n7 = n6 * 80;
         sceVu0Normalize(w.nowMonstorUnit + n7 + 0x1e430, frame + 0x30);
         Float stackFloat33 = GetStackFloat3(n3 + 8);
         Member(MonsterSlot, move, uint32_t(n7 + w.nowMonstorUnit + 0x1e450)) = stackFloat33.bits;
@@ -1163,8 +1164,8 @@ namespace dc::game
     DC_FUNCTION(0x1e4cc0, "_SET_MONSTOR_MOVE_CANSEL__FP12RS_STACKDATAi", int, _SET_MONSTOR_MOVE_CANSEL, (int a0, int a1))
     {
         int stackInt3 = GetStackInt3(a0);
-        int n = (stackInt3 << 2) + stackInt3;
-        Member(MonsterSlot, move, uint32_t(((n + (n << 2)) << 4) + world().nowMonstorUnit + 0x1e450)) = 0;
+        int n = stackInt3 * 5;
+        Member(MonsterSlot, move, uint32_t(n * 80 + world().nowMonstorUnit + 0x1e450)) = 0;
         return 1;
     }
 
@@ -1191,8 +1192,8 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int n = a0 + 8;
         int stackInt3 = GetStackInt3(a0);
-        int n2 = (currentUnit << 2) + currentUnit;
-        int n3 = (n2 + (n2 << 2)) << 4;
+        int n2 = currentUnit * 5;
+        int n3 = n2 * 80;
         Member(MonsterSlot, hitDmgVol, uint32_t(n3 + w.nowMonstorUnit + 0x1e490)) = -1;
         Member(MonsterSlot, nextMotionOverride, uint32_t(n3 + w.nowMonstorUnit + 0x1e4c0)) = Float(-1.0f).bits;
         int n4 = 0;
@@ -1307,8 +1308,8 @@ namespace dc::game
         for (;;)
         {
             int nowMonstorUnit = w.nowMonstorUnit;
-            int n2 = (currentUnit << 2) + currentUnit;
-            if (i >= int16_t(Member(MonsterSlot, partCount, uint32_t(((n2 + (n2 << 2)) << 4) + nowMonstorUnit + 0x1e484))))
+            int n2 = currentUnit * 5;
+            if (i >= int16_t(Member(MonsterSlot, partCount, uint32_t(n2 * 80 + nowMonstorUnit + 0x1e484))))
                 return 1;
             loopTurned();
             *Pointer<uint32_t>(i * 4528 + (n + nowMonstorUnit) + 0x21178) = stackFloat3.bits;
@@ -1348,8 +1349,8 @@ namespace dc::game
         Member(FVector, y, uint32_t(n3)) = (asFloat(Member(FVector, y, uint32_t(n3))) - asFloat(Member(FVector, y, frame + 0x44))).bits;
         Member(FVector, z, uint32_t(n4)) = (asFloat(Member(FVector, z, uint32_t(n4))) - asFloat(Member(FVector, z, frame + 0x48))).bits;
         Member(FVector, w, frame + 0x3c) = Float(1.0f).bits;
-        int n5 = (currentUnit << 2) + currentUnit;
-        int n6 = (n5 + (n5 << 2)) << 4;
+        int n5 = currentUnit * 5;
+        int n6 = n5 * 80;
         sceVu0Normalize(w.nowMonstorUnit + n6 + 0x1e430, frame + 0x30);
         Float stackFloat33 = GetStackFloat3(n2 + 8);
         int nowMonstorUnit2 = w.nowMonstorUnit;
@@ -1365,8 +1366,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, move, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e450)) = 0;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, move, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e450)) = 0;
         return 1;
     }
 
@@ -1380,29 +1381,30 @@ namespace dc::game
         int i = 0;
         int n;
         int n2;
-        int frame;
+        int frame2;
         for (;;)
         {
             if (i >= 12)
                 return 1;
             loopTurned();
             int nowMonstorUnit = w.nowMonstorUnit;
-            n = ((((currentUnit << 2) + currentUnit) << 1) + currentUnit) << 5;
+            n = currentUnit * 352;
             n2 = i << 2;
             if (!Element(MoveCols, used, uint32_t(n2 + (n + nowMonstorUnit) + 0x5d970)))
             {
-                frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
-                if (frame)
+                frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
+                if (frame2)
                     break;
-                at_104698(0x29d070);
+                int n3 = currentUnit * 5;
+                printf(int(0x29d070), int(Member(MonsterSlot, baseModel, uint32_t(n3 * 80 + w.nowMonstorUnit + 0x1e3ec))), stackString3);
             }
             i++;
         }
         Element(MoveCols, used, uint32_t(n2 + (n + w.nowMonstorUnit) + 0x5d970)) = 1;
-        Element(MoveCols, frame, uint32_t(n2 + (n + w.nowMonstorUnit) + 0x5d910)) = frame;
+        Element(MoveCols, frame, uint32_t(n2 + (n + w.nowMonstorUnit) + 0x5d910)) = frame2;
         Element(MoveCols, radius, uint32_t(n2 + (n + w.nowMonstorUnit) + 0x5d940)) = stackFloat3.bits;
-        int n3 = n + w.nowMonstorUnit;
-        Member(MoveCols, count, uint32_t(n3 + 0x5d9a0))++;
+        int n4 = n + w.nowMonstorUnit;
+        Member(MoveCols, count, uint32_t(n4 + 0x5d9a0))++;
         return 1;
     }
 
@@ -1432,10 +1434,10 @@ namespace dc::game
             return 1;
         int n = w.nowMonstorUnit + 0x1fd8c;
         int rootFrame = Member(MonsterModel, charas[0].rootFrame, uint32_t(n + currentUnit * 13584));
-        int frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(n + stackInt3 * 13584)), stackString3);
-        if (!frame)
+        int frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(n + stackInt3 * 13584)), stackString3);
+        if (!frame2)
             return 1;
-        CFrame_SetReference(rootFrame, frame);
+        CFrame_SetReference(rootFrame, frame2);
         return 1;
     }
 
@@ -1447,8 +1449,8 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int n = a0 + 8;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n2 = (currentUnit << 2) + currentUnit;
-        int n3 = (n2 + (n2 << 2)) << 4;
+        int n2 = currentUnit * 5;
+        int n3 = n2 * 80;
         Member(MonsterSlot, lookAtX, uint32_t(n3 + w.nowMonstorUnit + 0x1e440)) = stackFloat3.bits;
         int n4 = n + 8;
         Float stackFloat32 = GetStackFloat3(n);
@@ -1482,8 +1484,8 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int n = a0 + 8;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n2 = (currentUnit << 2) + currentUnit;
-        int n3 = (n2 + (n2 << 2)) << 4;
+        int n2 = currentUnit * 5;
+        int n3 = n2 * 80;
         Member(MonsterSlot, lookAtX, uint32_t(n3 + w.nowMonstorUnit + 0x1e440)) = stackFloat3.bits;
         int n4 = n + 8;
         Float stackFloat32 = GetStackFloat3(n);
@@ -1508,8 +1510,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, rotation, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e454)) = 0;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, rotation, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e454)) = 0;
         return 1;
     }
 
@@ -1519,8 +1521,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, shadowFlag, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e4a2)) = stackInt3;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, shadowFlag, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e4a2)) = stackInt3;
         return 1;
     }
 
@@ -1530,14 +1532,14 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        if (int16_t(Member(MonsterSlot, shot, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e47c))) == -1)
+        int n = currentUnit * 5;
+        if (int16_t(Member(MonsterSlot, shot, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e47c))) == -1)
             return 1;
         int n2 = a0 + 8;
         int stackString3 = GetStackString3(a0);
         int n3 = n2 + 8;
         Float stackFloat3 = GetStackFloat3(n2);
-        int n4 = ((currentUnit << 1) + currentUnit) << 4;
+        int n4 = currentUnit * 48;
         Pointer<MonsterShot>(n4 + w.nowMonstorUnit + 0x5ff50)->offsetX = stackFloat3.bits;
         int n5 = n3 + 8;
         Float stackFloat32 = GetStackFloat3(n3);
@@ -1549,13 +1551,13 @@ namespace dc::game
         int nowMonstorUnit2 = w.nowMonstorUnit;
         if (!Member(MonsterShot, state, uint32_t(n4 + nowMonstorUnit2 + 0x5ff74)))
         {
-            int frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit2 + 0x1fd8c)), stackString3);
-            if (!frame)
+            int frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit2 + 0x1fd8c)), stackString3);
+            if (!frame2)
             {
-                at_104698(0x29d0d0);
+                printf(int(0x29d0d0));
                 return 1;
             }
-            Member(MonsterShot, frame, uint32_t(n4 + w.nowMonstorUnit + 0x5ff70)) = frame;
+            Member(MonsterShot, frame, uint32_t(n4 + w.nowMonstorUnit + 0x5ff70)) = frame2;
             Member(MonsterShot, state, uint32_t(n4 + w.nowMonstorUnit + 0x5ff74)) = 1;
         }
         Member(MonsterShot, dmg, uint32_t(n4 + w.nowMonstorUnit + 0x5ff78)) = -1;
@@ -1573,15 +1575,15 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        if (int16_t(Member(MonsterSlot, shot2, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e47e))) == -1)
+        int n = currentUnit * 5;
+        if (int16_t(Member(MonsterSlot, shot2, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e47e))) == -1)
             return 1;
-        at_104698(0x29d0e8);
+        printf(int(0x29d0e8), a1);
         int n2 = a0 + 8;
         int stackString3 = GetStackString3(a0);
         int n3 = n2 + 8;
         Float stackFloat3 = GetStackFloat3(n2);
-        int n4 = ((currentUnit << 1) + currentUnit) << 4;
+        int n4 = currentUnit * 48;
         Pointer<MonsterShot>(n4 + w.nowMonstorUnit + 0x60250)->offsetX = stackFloat3.bits;
         int n5 = n3 + 8;
         Float stackFloat32 = GetStackFloat3(n3);
@@ -1593,13 +1595,13 @@ namespace dc::game
         int nowMonstorUnit2 = w.nowMonstorUnit;
         if (!Member(MonsterShot, state, uint32_t(n4 + nowMonstorUnit2 + 0x60274)))
         {
-            int frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit2 + 0x1fd8c)), stackString3);
-            if (!frame)
+            int frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit2 + 0x1fd8c)), stackString3);
+            if (!frame2)
             {
-                at_104698(0x29d0d0);
+                printf(int(0x29d0d0));
                 return 1;
             }
-            Member(MonsterShot, frame, uint32_t(n4 + w.nowMonstorUnit + 0x60270)) = frame;
+            Member(MonsterShot, frame, uint32_t(n4 + w.nowMonstorUnit + 0x60270)) = frame2;
             Member(MonsterShot, state, uint32_t(n4 + w.nowMonstorUnit + 0x60274)) = 1;
         }
         Member(MonsterShot, dmg, uint32_t(n4 + w.nowMonstorUnit + 0x60278)) = -1;
@@ -1627,7 +1629,7 @@ namespace dc::game
             if (i >= 16)
                 goto L1;
             loopTurned();
-            n2 = (i << 2) + ((((currentUnit << 4) + currentUnit) << 4) + nowMonstorUnit.address);
+            n2 = (i << 2) + (currentUnit * 272 + nowMonstorUnit.address);
             if (Element(MonsterSounds, frameSe, uint32_t(n2 + 0x5eed0)) == 0xffffffff)
                 break;
             i++;
@@ -1639,7 +1641,7 @@ namespace dc::game
             return 1;
         n3 = a0 + 8;
         stackFloat3 = GetStackFloat3(a0);
-        n4 = ((currentUnit << 4) + currentUnit) << 4;
+        n4 = currentUnit * 272;
         n5 = n << 2;
         Element(MonsterSounds, frameFrom, uint32_t(n5 + (n4 + w.nowMonstorUnit) + 0x5ee50)) = stackFloat3.bits;
         stackFloat32 = GetStackFloat3(n3);
@@ -1660,8 +1662,8 @@ namespace dc::game
             return 1;
         if (stackInt3 < 0 || stackInt3 >= 5)
             stackInt3 = 0;
-        int n2 = (stackInt33 << 2) + stackInt33;
-        Element(MonsterSlot, halves02A, uint32_t((stackInt3 << 1) + (((n2 + (n2 << 2)) << 4) + world().nowMonstorUnit) + 0x1e3fa)) = stackInt32;
+        int n2 = stackInt33 * 5;
+        Element(MonsterSlot, halves02A, uint32_t((stackInt3 << 1) + (n2 * 80 + world().nowMonstorUnit) + 0x1e3fa)) = stackInt32;
         return 1;
     }
 
@@ -1678,12 +1680,12 @@ namespace dc::game
         if (stackInt32)
         {
             CCharacter_TexAnimeOn(w.nowMonstorUnit + stackInt33 * 13584 + 0x1fcd0, stackInt3);
-            at_104698(0x29d0f8);
+            printf(int(0x29d0f8), stackInt3);
         }
         else
         {
             CCharacter_TexAnimeOff(w.nowMonstorUnit + stackInt33 * 13584 + 0x1fcd0, stackInt3);
-            at_104698(0x29d108);
+            printf(int(0x29d108), stackInt3);
         }
         return 1;
     }
@@ -1703,14 +1705,14 @@ namespace dc::game
         }
         if (!stackInt3)
         {
-            int n3 = (currentUnit << 2) + currentUnit;
-            if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(((n3 + (n3 << 2)) << 4) + w.nowMonstorUnit + 0x1e4f0))) <= 0.0f)
+            int n3 = currentUnit * 5;
+            if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(n3 * 80 + w.nowMonstorUnit + 0x1e4f0))) <= 0.0f)
                 n2 = 1;
         }
         else
         {
-            int n4 = (currentUnit << 2) + currentUnit;
-            if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(((n4 + (n4 << 2)) << 4) + w.nowMonstorUnit + 0x1e4f0))) >= 128.0f)
+            int n4 = currentUnit * 5;
+            if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(n4 * 80 + w.nowMonstorUnit + 0x1e4f0))) >= 128.0f)
                 n2 = 1;
         }
         SetStack5(n, n2);
@@ -1723,8 +1725,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        SetStack5(a0, Member(MonsterSlot, dmgId, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e494)));
+        int n = currentUnit * 5;
+        SetStack5(a0, Member(MonsterSlot, dmgId, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e494)));
         return 1;
     }
 
@@ -1734,8 +1736,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        SetStack6(a0, asFloat(Member(MonsterSlot, height, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e488))));
+        int n = currentUnit * 5;
+        SetStack6(a0, asFloat(Member(MonsterSlot, height, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e488))));
         return 1;
     }
 
@@ -1745,8 +1747,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        SetStack5(a0, Member(MonsterSlot, hitDmgVol, uint32_t(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e490)));
+        int n = currentUnit * 5;
+        SetStack5(a0, Member(MonsterSlot, hitDmgVol, uint32_t(n * 80 + nowMonstorUnit.address + 0x1e490)));
         return 1;
     }
 
@@ -1756,8 +1758,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        int n2 = ((n + (n << 2)) << 4) + nowMonstorUnit.address;
+        int n = currentUnit * 5;
+        int n2 = n * 80 + nowMonstorUnit.address;
         SetStack6(a0, 100.0f * (Float(int(Member(MonsterSlot, life, uint32_t(n2 + 0x1e3f4)))) / Float(int(Member(MonsterSlot, maxLife, uint32_t(n2 + 0x1e3f0))))));
         return 1;
     }
@@ -1778,8 +1780,8 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int n = a0 + 8;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n2 = (currentUnit << 2) + currentUnit;
-        int n3 = (n2 + (n2 << 2)) << 4;
+        int n2 = currentUnit * 5;
+        int n3 = n2 * 80;
         Member(MonsterSlot, alpha, uint32_t(n3 + w.nowMonstorUnit + 0x1e4f4)) = stackFloat3.bits;
         if (a1 != 2)
         {
@@ -1797,8 +1799,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, clipLevel, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e474)) = stackFloat3.bits;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, clipLevel, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e474)) = stackFloat3.bits;
         return 1;
     }
 
@@ -1808,8 +1810,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, colOff, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e478)) = stackInt3;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, colOff, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e478)) = stackInt3;
         return 1;
     }
 
@@ -1819,8 +1821,8 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        Pointer<MonsterSlot>(((n + (n << 2)) << 4) + nowMonstorUnit.address + 0x1e3d0)->state = -1;
+        int n = currentUnit * 5;
+        Pointer<MonsterSlot>(n * 80 + nowMonstorUnit.address + 0x1e3d0)->state = -1;
         Pointer<CMonstorUnit> nowMonstorUnit2(w.nowMonstorUnit);
         nowMonstorUnit2->liveCount--;
         return 1;
@@ -1840,8 +1842,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, fall, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e458)) = stackInt3;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, fall, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e458)) = stackInt3;
         return 1;
     }
 
@@ -1851,8 +1853,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        int n2 = (n + (n << 2)) << 4;
+        int n = currentUnit * 5;
+        int n2 = n * 80;
         int nowMonstorUnit = w.nowMonstorUnit;
         Member(MonsterSlot, life, uint32_t(n2 + nowMonstorUnit + 0x1e3f4)) = fptosi(Float(int(Member(MonsterSlot, maxLife, uint32_t(n2 + nowMonstorUnit + 0x1e3f0)))) * stackFloat3);
         return 1;
@@ -1864,8 +1866,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, lockOnDist, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e4e8)) = stackFloat3.bits;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, lockOnDist, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e4e8)) = stackFloat3.bits;
         return 1;
     }
 
@@ -1883,14 +1885,14 @@ namespace dc::game
             stackFloat3 = GetStackFloat3(n);
             stackFloat32 = GetStackFloat3(n + 8);
         }
-        int frame = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + w.nowMonstorUnit + 0x1fd8c)), stackString3);
-        if (!frame)
-            at_104698(0x29d050);
+        int frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + w.nowMonstorUnit + 0x1fd8c)), stackString3);
+        if (!frame2)
+            printf(int(0x29d050), stackString3);
         else
         {
-            int n2 = (currentUnit << 2) + currentUnit;
-            int n3 = (n2 + (n2 << 2)) << 4;
-            Member(MonsterSlot, lockOnTrg, uint32_t(n3 + w.nowMonstorUnit + 0x1e4cc)) = frame;
+            int n2 = currentUnit * 5;
+            int n3 = n2 * 80;
+            Member(MonsterSlot, lockOnTrg, uint32_t(n3 + w.nowMonstorUnit + 0x1e4cc)) = frame2;
             Member(MonsterSlot, lockOnWidth, uint32_t(n3 + w.nowMonstorUnit + 0x1e4e0)) = stackFloat3.bits;
             Member(MonsterSlot, lockOnHeight, uint32_t(n3 + w.nowMonstorUnit + 0x1e4e4)) = stackFloat32.bits;
         }
@@ -1904,8 +1906,8 @@ namespace dc::game
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         int stackInt3 = GetStackInt3(a0);
         int nowMonstorUnit = w.nowMonstorUnit;
-        int n = (currentUnit << 2) + currentUnit;
-        int n2 = (n + (n << 2)) << 4;
+        int n = currentUnit * 5;
+        int n2 = n * 80;
         int n3 = n2 + nowMonstorUnit;
         if (int(Member(MonsterSlot, life, uint32_t(n3 + 0x1e3f4))) > 0 && Member(MonsterSlot, wordE4, uint32_t(n3 + 0x1e4b4)))
             stackInt3 = 0;
@@ -1924,8 +1926,8 @@ namespace dc::game
         {
             int n2 = a0 + 8;
             Float stackFloat3 = GetStackFloat3(a0);
-            int n3 = (currentUnit << 2) + currentUnit;
-            int n4 = (n3 + (n3 << 2)) << 4;
+            int n3 = currentUnit * 5;
+            int n4 = n3 * 80;
             Member(MonsterSlot, flashR, uint32_t(n4 + w.nowMonstorUnit + 0x1e500)) = stackFloat3.bits;
             int n5 = n2 + 8;
             Float stackFloat32 = GetStackFloat3(n2);
@@ -1936,19 +1938,19 @@ namespace dc::game
         }
         else
         {
-            int n6 = (currentUnit << 2) + currentUnit;
-            int n7 = (n6 + (n6 << 2)) << 4;
+            int n6 = currentUnit * 5;
+            int n7 = n6 * 80;
             int n8 = n7 + nowMonstorUnit.address;
             int wordC8 = Member(MonsterSlot, wordC8, uint32_t(n8 + 0x1e498));
-            int n9 = ((wordC8 << 1) + wordC8) << 2;
+            int n9 = wordC8 * 12;
             Member(MonsterSlot, flashR, uint32_t(n8 + 0x1e500)) = Float(int(Pointer<StatusPallet>(n9 + 0x291850)->red)).bits;
             Member(MonsterSlot, flashG, uint32_t(n7 + w.nowMonstorUnit + 0x1e504)) = Float(int(Member(StatusPallet, green, uint32_t(n9 + 0x291854)))).bits;
             Member(MonsterSlot, flashB, uint32_t(n7 + w.nowMonstorUnit + 0x1e508)) = Float(int(Member(StatusPallet, blue, uint32_t(n9 + 0x291858)))).bits;
         }
         int n10 = n;
         int stackInt3 = GetStackInt3(n10);
-        int n11 = (currentUnit << 2) + currentUnit;
-        int n12 = (n11 + (n11 << 2)) << 4;
+        int n11 = currentUnit * 5;
+        int n12 = n11 * 80;
         Member(MonsterSlot, pallet, uint32_t(n12 + w.nowMonstorUnit + 0x1e534)) = stackInt3;
         Float stackFloat34 = GetStackFloat3(n10 + 8);
         Member(MonsterSlot, pulseStep, uint32_t(n12 + w.nowMonstorUnit + 0x1e538)) = stackFloat34.bits;
@@ -1962,8 +1964,8 @@ namespace dc::game
         World &w = world();
         int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
         Float stackFloat3 = GetStackFloat3(a0);
-        int n = (currentUnit << 2) + currentUnit;
-        Member(MonsterSlot, shadowLen, uint32_t(((n + (n << 2)) << 4) + w.nowMonstorUnit + 0x1e49c)) = stackFloat3.bits;
+        int n = currentUnit * 5;
+        Member(MonsterSlot, shadowLen, uint32_t(n * 80 + w.nowMonstorUnit + 0x1e49c)) = stackFloat3.bits;
         return 1;
     }
 
@@ -1973,7 +1975,7 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = (((currentUnit << 4) + currentUnit) << 4) + nowMonstorUnit.address + 0x5ef5c;
+        int n = currentUnit * 272 + nowMonstorUnit.address + 0x5ef5c;
         int loopSe = Member(MonsterSounds, loopSe, uint32_t(n));
         if (loopSe == -1)
             return 1;
@@ -2019,7 +2021,7 @@ namespace dc::game
     DC_FUNCTION(0x1e3140, "_GET_RAND__FP12RS_STACKDATAi", int, _GET_RAND, (int a0, int a1))
     {
         int stackInt3 = GetStackInt3(a0);
-        SetStack5(a0 + 8, fptosi(Float(stackInt3) * Float(at_1046f8()) / 2.1474836e+09f));
+        SetStack5(a0 + 8, fptosi(Float(stackInt3) * Float(rand()) / 2.1474836e+09f));
         return 1;
     }
 
@@ -2027,7 +2029,7 @@ namespace dc::game
     DC_FUNCTION(0x1e31d0, "_GET_RANDF__FP12RS_STACKDATAi", int, _GET_RANDF, (int a0, int a1))
     {
         Float stackFloat3 = GetStackFloat3(a0);
-        SetStack6(a0 + 8, Float(fptosi(stackFloat3 * Float(at_1046f8()) / 2.1474836e+09f)));
+        SetStack6(a0 + 8, Float(fptosi(stackFloat3 * Float(rand()) / 2.1474836e+09f)));
         return 1;
     }
 
@@ -2100,11 +2102,11 @@ namespace dc::game
     // BtSetEventExtendTable(): it calls printf.
     DC_FUNCTION(0x1e67a0, "BtSetEventExtendTable__Fv", void, BtSetEventExtendTable, ())
     {
-        int i, i2, n, func2, i3, no;
+        int i, i2, n, func2, i3, no, no2;
         for (i = 0; turn(i < 256); i++)
             Element(BtScriptGlobals, extFuncs, uint32_t((i << 2) + 0x1d8fcb0)) = 0;
         i2 = 0;
-        while (turn(true))
+        do
         {
             n = i2 << 3;
             func2 = Pointer<BtExtendFunc>(n + 0x2918a0)->func;
@@ -2112,26 +2114,27 @@ namespace dc::game
                 return;
             for (i3 = 0; turn(i3 < i2); i3++)
             {
-                if (Member(BtExtendFunc, no, uint32_t(n + 0x2918a4)) == Member(BtExtendFunc, no, uint32_t((i3 << 3) + 0x2918a4)))
+                no = Member(BtExtendFunc, no, uint32_t(n + 0x2918a4));
+                if (no == Member(BtExtendFunc, no, uint32_t((i3 << 3) + 0x2918a4)))
                     goto L1;
             }
-            no = Member(BtExtendFunc, no, uint32_t(n + 0x2918a4));
-            if (no >= 0 && no < 256)
-                Element(BtScriptGlobals, extFuncs, uint32_t((no << 2) + 0x1d8fcb0)) = func2;
+            no2 = Member(BtExtendFunc, no, uint32_t(n + 0x2918a4));
+            if (no2 >= 0 && no2 < 256)
+                Element(BtScriptGlobals, extFuncs, uint32_t((no2 << 2) + 0x1d8fcb0)) = func2;
             else
-                at_104698(0x29d140);
+                printf(int(0x29d140));
             i2++;
-        }
+        } while (turn(true));
     L1:
-        at_104698(0x29d120);
-        while (turn(true))
+        printf(int(0x29d120), no, i3, n, func2);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // BtSetEventScript(CRunScript *, char *, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CRunScript::load,
     // CRunScript::ext_func.
-    DC_ROUTINE(0x1e66f0, "BtSetEventScript__FP10CRunScriptPcP14CDataAlloc2<1>", calls, v0)
+    DC_ROUTINE(0x1e66f0, "BtSetEventScript__FP10CRunScriptPcP14CDataAlloc2<1>", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},

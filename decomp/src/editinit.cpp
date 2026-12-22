@@ -2672,7 +2672,7 @@ namespace dc::game
         Frame<0xc00> frame;
         World &w = world();
         int editMapList, i, n, i2, i3, i4, i5, i6, editMapList2, partsInfo;
-        int subKind, n2, n3, n4, i7, pTS, i8, n5, kind, at_1828b02 = 0;
+        int subKind, n2, n3, n4, i7, pTS, i8, n5, kind, loadPTS3 = 0;
         int frames, frames2, frames3, frames4, n6;
         Pointer<MapPartsInfo> mapPartsInfo;
         Pointer<CMapParts> mapParts;
@@ -2714,23 +2714,23 @@ namespace dc::game
                 {
                     if (subKind != 3 && subKind != 2)
                         goto L1;
-                    n2 = (i2 << 3) - i2;
-                    mapParts = Pointer<CMapParts>(w.edParts23 + (((n2 << 2) - n2) << 5));
+                    n2 = i2 * 7;
+                    mapParts = Pointer<CMapParts>(w.edParts23 + n2 * 96);
                     Member(LoadObjectPartsFrame, index, frame + 0x10c) = i2;
                     i2++;
                 }
                 else
                 {
-                    n3 = (i3 << 3) - i3;
-                    mapParts = Pointer<CMapParts>(w.edParts1 + (((n3 << 2) - n3) << 5));
+                    n3 = i3 * 7;
+                    mapParts = Pointer<CMapParts>(w.edParts1 + n3 * 96);
                     Member(LoadObjectPartsFrame, index, frame + 0x10c) = i3;
                     i3++;
                 }
             }
             else
             {
-                n4 = (i6 << 3) - i6;
-                mapParts = Pointer<CMapParts>(w.edBuildParts + (((n4 << 2) - n4) << 5));
+                n4 = i6 * 7;
+                mapParts = Pointer<CMapParts>(w.edBuildParts + n4 * 96);
                 partsInfo = CEditPartsInfo_GetPartsInfo(0x1d19bf0, i6);
                 Member(LoadObjectPartsFrame, index, frame + 0x10c) = i6;
             }
@@ -2740,8 +2740,8 @@ namespace dc::game
                 if (i7 >= i5)
                     goto L2;
                 loopTurned();
-                Member(LoadObjectPartsFrame, entryOffset, frame + 0x110) = ((i7 << 3) + i7) << 2;
-                if (!at_105420(mapPartsInfo.address, Member(LoadObjectPartsFrame, entryOffset, frame + 0x110) + (frame + 0) + 768))
+                Member(LoadObjectPartsFrame, entryOffset, frame + 0x110) = i7 * 36;
+                if (!strcmp(mapPartsInfo.address, Member(LoadObjectPartsFrame, entryOffset, frame + 0x110) + (frame + 0) + 768))
                     break;
                 i7++;
             }
@@ -2759,8 +2759,8 @@ namespace dc::game
                     if (i8 >= 24)
                         goto L3;
                     loopTurned();
-                    n5 = (i8 << 3) - i8;
-                    if (mapPartsInfo->subKind == Pointer<CMapParts>((((n5 << 2) - n5) << 5) + w.edBuildParts)->partsKind)
+                    n5 = i8 * 7;
+                    if (mapPartsInfo->subKind == Pointer<CMapParts>(n5 * 96 + w.edBuildParts)->partsKind)
                         break;
                     i8++;
                 }
@@ -2775,18 +2775,18 @@ namespace dc::game
             mapParts->liftY = mapPartsInfo->float264;
             mapParts->word114 = mapPartsInfo->arg240;
             if (Member(LoadObjectPartsFrame, hasPts, frame + 0xf0))
-                at_1828b02 = at_1828b0(mapParts.address, pTS, mapPartsInfo.address, Member(LoadObjectPartsFrame, objAnimes, frame + 0xa0), Member(LoadObjectPartsFrame, partsEffects, frame + 0xb0), Member(LoadObjectPartsFrame, objTimers, frame + 0xc0), Member(LoadObjectPartsFrame, eventPoints, frame + 0xd0), Member(LoadObjectPartsFrame, parentParts, frame + 0xe0));
+                loadPTS3 = LoadPTS3(mapParts.address, pTS, mapPartsInfo.address, Member(LoadObjectPartsFrame, objAnimes, frame + 0xa0), Member(LoadObjectPartsFrame, partsEffects, frame + 0xb0), Member(LoadObjectPartsFrame, objTimers, frame + 0xc0), Member(LoadObjectPartsFrame, eventPoints, frame + 0xd0), Member(LoadObjectPartsFrame, parentParts, frame + 0xe0));
             else
             {
                 if (partsInfo)
                 {
-                    at_1828b02 = ePartsInfoBuff().base + (ePartsInfoBuff().used << 4);
-                    CDataAlloc2_1_Alloc(0x1d331b0, (EdInitToEPInfo(w.editMapList + (((((i6 << 3) + i6) << 3) + i6) << 2) + 0x12150, at_1828b02) >> 4) + 1);
+                    loadPTS3 = ePartsInfoBuff().base + (ePartsInfoBuff().used << 4);
+                    CDataAlloc2_1_Alloc(0x1d331b0, (EdInitToEPInfo(w.editMapList + i6 * 292 + 0x12150, loadPTS3) >> 4) + 1);
                 }
-                at_183010(mapParts.address, mapPartsInfo.address, Member(LoadObjectPartsFrame, objAnimes, frame + 0xa0), Member(LoadObjectPartsFrame, partsEffects, frame + 0xb0), Member(LoadObjectPartsFrame, objTimers, frame + 0xc0), Member(LoadObjectPartsFrame, eventPoints, frame + 0xd0));
+                LoadPTS(mapParts.address, mapPartsInfo.address);
             }
             if (partsInfo)
-                CEditPartsInfo_Initialize2(0x1d19bf0, i6, at_1828b02);
+                CEditPartsInfo_Initialize2(0x1d19bf0, i6, loadPTS3);
             mapParts->partsInfo = CEditPartsInfo_GetPartsInfo(0x1d19bf0, Member(LoadObjectPartsFrame, partsNo, frame + 0x108));
             frames = mapParts->frames[3];
             if (frames)
@@ -2811,8 +2811,8 @@ namespace dc::game
             }
             if (!Member(LoadObjectPartsFrame, parentParts, frame + 0xe0))
             {
-                n6 = ((i5 << 3) + i5) << 2;
-                at_105568(n6 + (frame + 0) + 768);
+                n6 = i5 * 36;
+                strcpy(n6 + (frame + 0) + 768, mapPartsInfo.address);
                 Pointer<LoadObjectPartsFrame>(n6 + (frame + 0))->loaded[0].parts = mapParts.address;
                 i5++;
             }
@@ -2837,8 +2837,8 @@ namespace dc::game
             }
             loopTurned();
             int partsInfo = CEditPartsInfo_GetPartsInfo(0x1d19bf0, nextParts);
-            int n = (nextParts << 3) - nextParts;
-            EdPartsObjectOnOff(w.edBuildParts + (((n << 2) - n) << 5), partsInfo, 0);
+            int n = nextParts * 7;
+            EdPartsObjectOnOff(w.edBuildParts + n * 96, partsInfo, 0);
             nextParts = CEditPartsInfo_GetNextParts(0x1d19bf0, nextParts);
         }
     }
@@ -2886,7 +2886,7 @@ namespace dc::game
     DC_FUNCTION(0x125990, "InitializeDataBuffer__Fv", void, InitializeDataBuffer, ())
     {
         dataAllocCount().count = 0;
-        at_103568((dataAllocCount().count << 4) + 0x2ab080, 0, 0x19c9900);
+        memset((dataAllocCount().count << 4) + 0x2ab080, 0, 0x19c9900);
         waterData().base = CDataAlloc_1_1690000_Alloc64(0x2ab080, 10);
         waterData().size = 10;
         waterData().used = 0;
@@ -2914,7 +2914,7 @@ namespace dc::game
         LoadFile(a0, w.readBuffer, 0);
         CMainChara_Initialize(0x1d331c0);
         for (int i = 0; turn(i < 128); i++)
-            CTexAnimeData_Initialize((((((i << 2) + i) << 1) + i) << 3) + 0x1d37450);
+            CTexAnimeData_Initialize(i * 88 + 0x1d37450);
         CCharacter_InitializeTexAnime(0x1d331c0, 0x1d37450, 128);
         CCharacter_LoadPackData23(0x1d331c0, w.readBuffer, a1, n, 8, n, 0);
         CFrameAttr_construct(frame + 0x40);
@@ -2927,17 +2927,17 @@ namespace dc::game
 
     // int EdLoadVillager(unsigned int *, char *, CNPCharacter *, CDataAlloc2<1> *): a villager loaded (its model,
     // motions and script).
-    DC_FUNCTION(0x1860c0, "EdLoadVillager__FPUiPcP12CNPCharacterP14CDataAlloc2<1>", int, EdLoadVillager2, (int a0, int a1, Pointer<CNPCharacter> a2, int a3))
+    DC_FUNCTION(0x1860c0, "EdLoadVillager__FPUiPcP12CNPCharacterP14CDataAlloc2<1>", void, EdLoadVillager2, (int a0, int a1, Pointer<CNPCharacter> a2, int a3))
     {
         Frame<0x120> frame;
         int textureGroup = a2->textureGroup;
-        at_105568(frame + 0x60);
+        strcpy(frame + 0x60, a1);
         a2->textureGroup = textureGroup;
-        at_105568(a2.address + 5192);
+        strcpy(a2.address + 5192, frame + 0x60);
         if (GetPackFile2(a0, 0x29b0b8, 0))
-            at_105058(frame + 0x80, 0x29b0b8);
+            sprintf(int(frame + 0x80), int(0x29b0b8));
         else
-            at_105058(frame + 0x80, 0x29b078);
+            sprintf(int(frame + 0x80), int(0x29b078), a1);
         callAt<void>(Pointer<CCharacterVtbl>(a2->vtable)->loadPackData2, int(a2.address), a0, int(frame + 0x80), a3, textureGroup, a3, 0);
         if (a2->rootFrame)
         {
@@ -2964,7 +2964,6 @@ namespace dc::game
             a2->motionOverride = 0xbf800000;
         }
         a2->textureGroup = textureGroup;
-        return 1;
     }
 
     // void EdLoadVillager(char *, CNPCharacter *, CDataAlloc2<1> *): a villager loaded by name.
@@ -2975,7 +2974,7 @@ namespace dc::game
         if (!a0 || !*Pointer<uint8_t>(a0))
             return;
         GetEditDataDir(frame + 0x80);
-        at_105058(frame + 0x40, 0x29b0a8);
+        sprintf(int(frame + 0x40), int(0x29b0a8), int(frame + 0x80), a0);
         if (!LoadFile2(frame + 0x40, w.readBuffer, 0, 0))
             return;
         EdLoadVillager2(w.readBuffer, a0, a1, a2);
@@ -3003,7 +3002,7 @@ namespace dc::game
                     return;
                 loopTurned();
                 n = 1;
-                villagerInfo = Pointer<VillagerInfo>((((i << 3) + i) << 4) + a1.address);
+                villagerInfo = Pointer<VillagerInfo>(i * 144 + a1.address);
                 number = villagerInfo->number;
                 if (number >= 0)
                 {
@@ -3021,8 +3020,8 @@ namespace dc::game
                     }
                     else
                         n = 0;
-                    n3 = (i << 5) + i;
-                    nPCharacter = Pointer<CNPCharacter>(a0 + ((n3 + (n3 << 2)) << 5));
+                    n3 = i * 33;
+                    nPCharacter = Pointer<CNPCharacter>(a0 + n3 * 160);
                     CNPCharacter_ClearSeq(nPCharacter);
                     nPCharacter->talkVariants = 0;
                     nPCharacter->talkInfo = villagerInfo->number;
@@ -3039,7 +3038,7 @@ namespace dc::game
         RestoreVillagerInfo(a1);
         n4 = i2 >> 1;
         Member(EdInitVilagerPositionFrame, toPlace, frame + 0xa0) = i2 - n4;
-        Member(EdInitVilagerPositionFrame, seed, frame + 0xbc) = at_1046f8();
+        Member(EdInitVilagerPositionFrame, seed, frame + 0xbc) = rand();
         for (i3 = 0; turn(i3 < 10); i3++)
             a1[i3].placed = 0;
         while (turn(a1[i2].name[0]))
@@ -3047,7 +3046,7 @@ namespace dc::game
         i4 = 0;
         for (i5 = 0; turn(i5 < 10); i5++)
         {
-            villagerInfo2 = Pointer<VillagerInfo>((((i5 << 3) + i5) << 4) + a1.address);
+            villagerInfo2 = Pointer<VillagerInfo>(i5 * 144 + a1.address);
             n5 = villagerInfo2.address + 64;
             if (!villagerInfo2->placed && !villagerInfo2->walks)
             {
@@ -3060,7 +3059,7 @@ namespace dc::game
         while (turn(i4 < n4))
         {
             randomVillager = GetRandomVillager(a1);
-            villagerInfo3 = Pointer<VillagerInfo>((((randomVillager << 3) + randomVillager) << 4) + a1.address);
+            villagerInfo3 = Pointer<VillagerInfo>(randomVillager * 144 + a1.address);
             villagerInfo3->placed = 1;
             villagerInfo3->walks = 0;
             i4++;
@@ -3070,7 +3069,7 @@ namespace dc::game
             randomMoveVillager = GetRandomMoveVillager(a1);
             if (randomMoveVillager < 0)
                 break;
-            n6 = ((randomMoveVillager << 3) + randomMoveVillager) << 4;
+            n6 = randomMoveVillager * 144;
             villagerInfo4 = Pointer<VillagerInfo>(n6 + a1.address);
             Member(EdInitVilagerPositionFrame, placedFlag, frame + 0xd0) = villagerInfo4.address + 64;
             villagerInfo4->placed = 1;
@@ -3089,7 +3088,7 @@ namespace dc::game
                 {
                     n8 = i7;
                     i7++;
-                    sceVu0CopyVector((n8 << 4) + (frame + 0) + 272, a1.address + (((i8 << 3) + i8) << 4) + 112);
+                    sceVu0CopyVector((n8 << 4) + (frame + 0) + 272, a1.address + i8 * 144 + 112);
                 }
             }
             for (i9 = 0; turn(i9 < i7); i9++)
@@ -3102,7 +3101,7 @@ namespace dc::game
                 sceVu0CopyVector(frame + 0x1d0, partsObject + 16);
                 Member(EdInitVilagerPositionFrame, partPos.w, uint32_t(n9)) = Float(200.0f).bits;
             }
-            while (turn(true))
+            do
             {
                 if (CEditGround_GetRandomPlanePos(a2, frame + 0x1c0, frame + 0x110, i7, frame + 0x1d0))
                     goto L1;
@@ -3110,7 +3109,7 @@ namespace dc::game
                 if (w > 500.0f)
                     break;
                 Member(EdInitVilagerPositionFrame, partPos.w, uint32_t(n9)) = (w + 100.0f).bits;
-            }
+            } while (turn(true));
             Member(EdInitVilagerPositionFrame, partPos.w, uint32_t(n9)) = Float(-1.0f).bits;
             if (CEditGround_GetRandomPlanePos(a2, frame + 0x1c0, frame + 0x110, i7, frame + 0x1d0))
             {
@@ -3128,7 +3127,7 @@ namespace dc::game
         randomVillager2 = GetRandomVillager(a1);
         while (turn(randomVillager2 >= 0))
         {
-            villagerInfo5 = Pointer<VillagerInfo>((((randomVillager2 << 3) + randomVillager2) << 4) + a1.address);
+            villagerInfo5 = Pointer<VillagerInfo>(randomVillager2 * 144 + a1.address);
             villagerInfo5->placed = 1;
             villagerInfo5->walks = 0;
             randomVillager2 = GetRandomVillager(a1);
@@ -3138,11 +3137,11 @@ namespace dc::game
         {
             if (i10 >= 10)
             {
-                at_1046e8(Member(EdInitVilagerPositionFrame, seed, frame + 0xbc));
+                srand(Member(EdInitVilagerPositionFrame, seed, frame + 0xbc));
                 return;
             }
             loopTurned();
-            villagerInfo6 = Pointer<VillagerInfo>(a1.address + (((i10 << 3) + i10) << 4));
+            villagerInfo6 = Pointer<VillagerInfo>(a1.address + i10 * 144);
             if (villagerInfo6->placed)
             {
                 sceVu0CopyVector(frame + 0x1e0, villagerInfo6.address + 112);
@@ -3151,14 +3150,14 @@ namespace dc::game
                 partsNo = villagerInfo6->partsNo;
                 if (partsNo < 0)
                 {
-                    n11 = (i10 << 5) + i10;
-                    Pointer<CNPCharacter>(((n11 + (n11 << 2)) << 5) + a0)->partsNo = partsNo;
+                    n11 = i10 * 33;
+                    Pointer<CNPCharacter>(n11 * 160 + a0)->partsNo = partsNo;
                     n10 = 1;
                 }
                 else
                 {
-                    n12 = (i10 << 5) + i10;
-                    Pointer<CNPCharacter>(((n12 + (n12 << 2)) << 5) + a0)->partsNo = partsNo;
+                    n12 = i10 * 33;
+                    Pointer<CNPCharacter>(n12 * 160 + a0)->partsNo = partsNo;
                     if (CEditGround_GetPartsObject(a2, villagerInfo6->partsNo))
                     {
                         partsInfo = Pointer<EditPartRecord>(CEditPartsInfo_GetPartsInfo(0x1d19bf0, villagerInfo6->partsNo));
@@ -3184,8 +3183,8 @@ namespace dc::game
                     else
                         n10 = 0;
                 }
-                n14 = (i10 << 5) + i10;
-                nPCharacter2 = Pointer<CNPCharacter>(a0 + ((n14 + (n14 << 2)) << 5));
+                n14 = i10 * 33;
+                nPCharacter2 = Pointer<CNPCharacter>(a0 + n14 * 160);
                 CNPCharacter_ClearSeq(nPCharacter2);
                 nPCharacter2->talkVariants = villagerInfo6->walks;
                 nPCharacter2->talkInfo = villagerInfo6->number;
@@ -3209,7 +3208,7 @@ namespace dc::game
         packetWorkBuffer().size = 2048;
         w.workBuffer = 0x1c74990;
         Pointer<CDataAlloc2>(w.workBuffer)->used = 0;
-        at_104698(0x298d88);
+        printf(int(0x298d88), int(dataAllocCount().count), 1690000);
     }
 
     // void EdInitVilager(VILLAGER_INFO *, CEditGround *, ...): the town's villagers loaded and placed.
@@ -3225,19 +3224,19 @@ namespace dc::game
             if (i >= 10)
                 return;
             loopTurned();
-            Pointer<VillagerInfo> villagerInfo(a0 + (((i << 3) + i) << 4));
+            Pointer<VillagerInfo> villagerInfo(a0 + i * 144);
             int n = (i << 2) + (frame + 0) + 128;
             *Pointer<uint32_t>(n) = villagerInfo.address;
             villagerInfo->placed = 0;
-            int n2 = (i << 5) + i;
-            int n3 = (n2 + (n2 << 2)) << 5;
+            int n2 = i * 33;
+            int n3 = n2 * 160;
             int n4 = n3 + 0x1d25b90;
             CNPCharacter_Initialize(n4);
             Member(CNPCharacter, textureGroup, uint32_t(n3 + 0x1d2701c)) = i + 54;
             int n5 = *Pointer<uint32_t>(n);
-            at_105568(n4 + 5192);
+            strcpy(n4 + 5192, n5);
             GetEditDataDir(frame + 0xf0);
-            at_105058(frame + 0xb0, 0x29b0a8);
+            sprintf(int(frame + 0xb0), int(0x29b0a8), int(frame + 0xf0), n5);
             if (a2)
             {
                 LoadFileBG(frame + 0xb0, readBuffer, frame + 0x13c);
@@ -3256,7 +3255,7 @@ namespace dc::game
             return;
         if (a0 >= 16)
             return;
-        int n = ((a0 << 1) + a0) << 2;
+        int n = a0 * 12;
         if (a2 < int(Member(VillagerAppear, priority, uint32_t(n + 0x1d3cb64))))
             return;
         Member(VillagerAppear, moveTo, uint32_t(n + 0x1d3cb68)) = a1;
@@ -3271,7 +3270,7 @@ namespace dc::game
             if (i >= 10)
                 return;
             loopTurned();
-            int n = ((i << 3) + i) << 4;
+            int n = i * 144;
             int i2 = n + 0x1d3cc20;
             int i3 = a0 + n;
             int i4 = 9;
@@ -3288,7 +3287,7 @@ namespace dc::game
     }
 
     // EdSelectVillager(VILLAGER_INFO *, float, EDIT_MAP_INFO *): it calls EdInitVillagerTable, EdGetTime.
-    DC_FUNCTION(0x1857e0, "EdSelectVillager__FP13VILLAGER_INFOfP13EDIT_MAP_INFO", int, EdSelectVillager, (Pointer<VillagerInfo> a0, Float a1, int a2))
+    DC_FUNCTION(0x1857e0, "EdSelectVillager__FP13VILLAGER_INFOfP13EDIT_MAP_INFO", void, EdSelectVillager, (Pointer<VillagerInfo> a0, Float a1, int a2))
     {
         int i, i2, i3, state, i4, table, state2, n, i5, i6;
         int n2, chosen, n3, i7, i8, i9, i10, chosen2, moveTo, i11;
@@ -3302,7 +3301,7 @@ namespace dc::game
         i2 = 0;
         for (i3 = 0; turn(i3 < 16 && i2 < 6); i3++)
         {
-            state = Pointer<VillagerAppear>((((i3 << 1) + i3) << 2) + 0x1d3cb60)->state;
+            state = Pointer<VillagerAppear>(i3 * 12 + 0x1d3cb60)->state;
             if (state == 4 || state == 2)
             {
                 Element(VillagerControl, chosen, uint32_t((i2 << 2) + 0x1d3cb30)) = i3;
@@ -3314,7 +3313,7 @@ namespace dc::game
             table = Element(VillagerControl, table, uint32_t((i4 << 2) + 0x1d3cb00));
             if (table < 0)
                 break;
-            state2 = Pointer<VillagerAppear>((((table << 1) + table) << 2) + 0x1d3cb60)->state;
+            state2 = Pointer<VillagerAppear>(table * 12 + 0x1d3cb60)->state;
             if (state2 != 3 && state2 != 1)
             {
                 n = 0;
@@ -3345,9 +3344,9 @@ namespace dc::game
                 a0[i6].name[0] = 0;
             else
             {
-                n3 = ((i6 << 3) + i6) << 4;
+                n3 = i6 * 144;
                 i7 = a0.address + n3;
-                i8 = (((chosen << 3) + chosen) << 4) + a2 + 0x18400;
+                i8 = chosen * 144 + a2 + 0x18400;
                 i9 = 9;
                 i10 = i7;
                 do
@@ -3359,7 +3358,7 @@ namespace dc::game
                     i10 += 16;
                 } while (turn(i9 > 0));
                 chosen2 = Element(VillagerControl, chosen, uint32_t(n2));
-                villagerAppear = Pointer<VillagerAppear>((((chosen2 << 1) + chosen2) << 2) + 0x1d3cb60);
+                villagerAppear = Pointer<VillagerAppear>(chosen2 * 12 + 0x1d3cb60);
                 if (villagerAppear->state)
                 {
                     moveTo = villagerAppear->moveTo;
@@ -3379,9 +3378,8 @@ namespace dc::game
             }
         }
         if (i6 >= 9)
-            return i6;
+            return;
         a0[i6].name[0] = 0;
-        return i6;
     }
 
     // EdCheckVillagerIn(int, VILLAGER_INFO *): it calls CEditPartsInfo::GetPartsInfo.
@@ -3389,7 +3387,7 @@ namespace dc::game
     {
         if (a0 < 0 || a0 >= 16)
             return 0;
-        int state = Pointer<VillagerAppear>((((a0 << 1) + a0) << 2) + 0x1d3cb60)->state;
+        int state = Pointer<VillagerAppear>(a0 * 12 + 0x1d3cb60)->state;
         if (state != 1)
         {
             if (state)
@@ -3439,166 +3437,68 @@ namespace dc::game
     }
 
     // GetRandomVillager(VILLAGER_INFO *): it calls rand.
-    DC_ROUTINE(0x185d50, "GetRandomVillager__FP13VILLAGER_INFO", calls, v0)
+    DC_FUNCTION(0x185d50, "GetRandomVillager__FP13VILLAGER_INFO", int, GetRandomVillager, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x50> frame;
+        int i = 0x269970;
+        int i2 = frame + 0x20;
+        int i3 = 2;
+        do
         {
-        case 0x185d6c: goto L185d6c;
-        case 0x185da0: goto L185da0;
-        case 0x185e04: goto L185e04;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[2].ud[0] = 0x270000;
-        r[6].ud[0] = 0x269970;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 2;
-        for (;;)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
+        int i4 = 0;
+        for (int i5 = 0; turn(i5 < 10); i5++)
         {
-        L185d6c:
-            lq(call.ram, r[6].uw[0], &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x185d6c))
-                return;
-        }
-        r[2].ud[0] = dword(call, r[6].uw[0]);
-        dword(call, r[5].uw[0]) = r[2].ud[0];
-        r[16] = {};
-        r[5] = {};
-        goto L185ddc;
-        for (;;)
-        {
-        L185da0:
-            r[3].ud[0] = sx((((r[5].uw[0] << 3) + r[5].uw[0]) << 4) + r[4].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]));
-            if (r[2].ud[0] == 0)
+            Pointer<VillagerInfo> villagerInfo(i5 * 144 + a0);
+            if (!villagerInfo->placed && villagerInfo->name[0])
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(VillagerInfo, name[0], call.ram, r[3].uw[0])));
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                    DC_ELEMENT(GetRandomVillagerFrame, candidates, call.ram, r[2].uw[0] + 0x20) = r[5].uw[0];
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                }
+                Pointer<GetRandomVillagerFrame>(frame + 0)->candidates[i4] = i5;
+                i4++;
             }
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L185ddc:
-            r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x185da0))
-                return;
         }
-        if (sd(r[16].ud[0]) <= 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            if (call.callGuest(8, 0x1046f8, 0x185e04)) // rand
-                return;
-        L185e04:
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[16].uw[0]);
-            if (r[16].ud[0] == 0)
-            {
-                call.ctx->pc = 0x185e10; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[2].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sx(DC_ELEMENT(GetRandomVillagerFrame, candidates, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x20));
-        }
-        call.close(0x50, saves);
+        if (i4 <= 0)
+            return -1;
+        int rand2 = rand();
+        return Pointer<GetRandomVillagerFrame>(frame + 0)->candidates[rand2 % i4];
     }
-    DC_RESUMES(0x185d50, 0x185d6c, 0x185da0, 0x185e04);
 
     // GetRandomMoveVillager(VILLAGER_INFO *): it calls rand.
-    DC_ROUTINE(0x185e40, "GetRandomMoveVillager__FP13VILLAGER_INFO", calls, v0)
+    DC_FUNCTION(0x185e40, "GetRandomMoveVillager__FP13VILLAGER_INFO", int, GetRandomMoveVillager, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x50> frame;
+        int i = 0x2699a0;
+        int i2 = frame + 0x20;
+        int i3 = 2;
+        do
         {
-        case 0x185e5c: goto L185e5c;
-        case 0x185e90: goto L185e90;
-        case 0x185f00: goto L185f00;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[2].ud[0] = 0x270000;
-        r[6].ud[0] = 0x2699a0;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 2;
-        for (;;)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
+        int i4 = 0;
+        for (int i5 = 0; turn(i5 < 10); i5++)
         {
-        L185e5c:
-            lq(call.ram, r[6].uw[0], &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x185e5c))
-                return;
-        }
-        r[2].ud[0] = dword(call, r[6].uw[0]);
-        dword(call, r[5].uw[0]) = r[2].ud[0];
-        r[16] = {};
-        r[5] = {};
-        goto L185ed8;
-        for (;;)
-        {
-        L185e90:
-            r[3].ud[0] = sx((((r[5].uw[0] << 3) + r[5].uw[0]) << 4) + r[4].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]));
-            if (r[2].ud[0] == 0)
+            Pointer<VillagerInfo> villagerInfo(i5 * 144 + a0);
+            if (!villagerInfo->placed && villagerInfo->name[0] && villagerInfo->walks)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(VillagerInfo, name[0], call.ram, r[3].uw[0])));
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[3].uw[0]));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                        DC_ELEMENT(GetRandomMoveVillagerFrame, candidates, call.ram, r[2].uw[0] + 0x20) = r[5].uw[0];
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                    }
-                }
+                Pointer<GetRandomMoveVillagerFrame>(frame + 0)->candidates[i4] = i5;
+                i4++;
             }
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L185ed8:
-            r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x185e90))
-                return;
         }
-        if (sd(r[16].ud[0]) <= 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            if (call.callGuest(8, 0x1046f8, 0x185f00)) // rand
-                return;
-        L185f00:
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[16].uw[0]);
-            if (r[16].ud[0] == 0)
-            {
-                call.ctx->pc = 0x185f0c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[2].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sx(DC_ELEMENT(GetRandomMoveVillagerFrame, candidates, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x20));
-        }
-        call.close(0x50, saves);
+        if (i4 <= 0)
+            return -1;
+        int rand2 = rand();
+        return Pointer<GetRandomMoveVillagerFrame>(frame + 0)->candidates[rand2 % i4];
     }
-    DC_RESUMES(0x185e40, 0x185e5c, 0x185e90, 0x185f00);
 
     // EdInitVillagerOnOff(CNPCharacter *, VILLAGER_INFO *, CEditGround *): it calls CEditGround::GetPartsObject,
     // CEditPartsInfo::GetPartsInfo, CEditPartsInfo::CheckComplete, CEditPartsInfo::GetCompEvent.
@@ -3614,15 +3514,15 @@ namespace dc::game
             if (i >= 10)
                 return;
             loopTurned();
-            villagerInfo = Pointer<VillagerInfo>(a1 + (((i << 3) + i) << 4));
+            villagerInfo = Pointer<VillagerInfo>(a1 + i * 144);
             if (villagerInfo->placed)
             {
                 n = 0;
                 partsNo = villagerInfo->partsNo;
                 if (partsNo >= 0)
                 {
-                    n2 = (i << 5) + i;
-                    nPCharacter = Pointer<CNPCharacter>(((n2 + (n2 << 2)) << 5) + a0);
+                    n2 = i * 33;
+                    nPCharacter = Pointer<CNPCharacter>(n2 * 160 + a0);
                     if (int(nPCharacter->talkInfo) >= 0)
                     {
                         nPCharacter->partsNo = partsNo;
@@ -3637,12 +3537,12 @@ namespace dc::game
                         goto L1;
                     }
                 }
-                n3 = (i << 5) + i;
-                Pointer<CNPCharacter>(((n3 + (n3 << 2)) << 5) + a0)->partsNo = partsNo;
+                n3 = i * 33;
+                Pointer<CNPCharacter>(n3 * 160 + a0)->partsNo = partsNo;
                 n = 1;
             L1:
-                n4 = (i << 5) + i;
-                Pointer<CNPCharacter>(((n4 + (n4 << 2)) << 5) + a0)->homeReady = n;
+                n4 = i * 33;
+                Pointer<CNPCharacter>(n4 * 160 + a0)->homeReady = n;
             }
             i++;
         }
@@ -3693,302 +3593,142 @@ namespace dc::game
     }
 
     // SetFrameAttr(CFrame *, int): it calls htoi, SetFrameAttr.
-    DC_ROUTINE(0x125ef0, "SetFrameAttr__FP6CFramei", calls, v0)
+    DC_FUNCTION(0x125ef0, "SetFrameAttr__FP6CFramei", void, SetFrameAttr, (Pointer<CFrame> a0, int a1))
     {
-        bool recursed = false; // the generated code's (Call::recursedReturn)
-        auto &r = call.ctx->r;
-        switch (call.from)
+        Frame<0x40> frame;
+        int n, n2, i, n3, n4, n5, code, code2, code3, n6;
+        int n7;
+        Pointer<CFrame> child;
+        n = 1;
+        a0->attr.scissor = 1;
+        a0->attr.attrFloat = Float(150.0f).bits;
+        n2 = a0.address + 280;
+        if (!a0->name)
+            n = 0;
+        i = n2 + 1;
+        do
         {
-        case 0x125f30: goto L125f30;
-        case 0x12617c: goto L12617c;
-        case 0x125f6c: goto L125f6c;
-        case 0x126284: goto L126284;
-        case 0x126274: goto L126274;
-        default: break;
-        }
-        r[29].ud[0] = sx(call.sp() + 0xffffffc0);
-        sq(call.ram, (call.sp() + 0x20), &r[31]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[12] = r[4];
-        r[16] = r[5];
-        r[10].ud[0] = 1;
-        DC_FIELD(CFrame, attr.scissor, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[10].uw[0]);
-        DC_FIELD(CFrame, attr.attrFloat, call.ram, r[4].uw[0]) = 0x43160000;
-        r[11].ud[0] = sx(r[12].uw[0] + 0x118);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrame, name, call.ram, r[4].uw[0])));
-        if (r[3].ud[0] == 0)
+            n3 = int8_t(*Pointer<uint8_t>(i));
+            if (!n3)
+                break;
+            if (n3 == 95 && int8_t(*Pointer<uint8_t>(i - 1)) == 95)
+                goto L1;
+            i++;
+        } while (turn(true));
+        n = 0;
+    L1:
+        while (turn(n))
         {
-            r[10] = {};
-        }
-        r[11].ud[0] = sx(r[11].uw[0] + 0x1);
-    L125f30:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0])));
-        if (r[3].ud[0] == 0)
-        {
-            r[10] = {};
-            goto L126258;
-        }
-        r[4].ud[0] = 0x5f;
-        if (r[3].ud[0] == r[4].ud[0])
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0] - 0x1)));
-            if (r[3].ud[0] == r[4].ud[0])
-                goto L126258;
-        }
-        r[11].ud[0] = sx(r[11].uw[0] + 0x1);
-        if (call.checkpoint(32, 0x125f30))
-            return;
-        goto L125f30;
-    L125f6c:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0])));
-        if (r[3].ud[0] != 0)
-        {
-            r[4].ud[0] = 0x56;
-            if (r[3].ud[0] != r[4].ud[0])
+            n4 = int8_t(*Pointer<uint8_t>(i));
+            if (!n4)
+                break;
+            if (n4 != 86 && n4 != 118)
             {
-                r[4].ud[0] = 0x76;
-                if (r[3].ud[0] != r[4].ud[0])
+                if (n4 != 79 && n4 != 111)
                 {
-                    r[4].ud[0] = 0x4f;
-                    if (r[3].ud[0] != r[4].ud[0])
+                    if (n4 != 84 && n4 != 116)
                     {
-                        r[4].ud[0] = 0x6f;
-                        if (r[3].ud[0] != r[4].ud[0])
+                        if (n4 != 66 && n4 != 98)
                         {
-                            r[4].ud[0] = 0x54;
-                            if (r[3].ud[0] != r[4].ud[0])
+                            if (n4 != 77 && n4 != 109)
                             {
-                                r[4].ud[0] = 0x74;
-                                if (r[3].ud[0] != r[4].ud[0])
+                                if (n4 != 83 && n4 != 115)
                                 {
-                                    r[4].ud[0] = 0x42;
-                                    if (r[3].ud[0] != r[4].ud[0])
+                                    if (n4 != 70 && n4 != 102)
                                     {
-                                        r[4].ud[0] = 0x62;
-                                        if (r[3].ud[0] != r[4].ud[0])
+                                        if (n4 != 90 && n4 != 122)
                                         {
-                                            r[4].ud[0] = 0x4d;
-                                            if (r[3].ud[0] != r[4].ud[0])
+                                            if (n4 != 65 && n4 != 97)
                                             {
-                                                r[4].ud[0] = 0x6d;
-                                                if (r[3].ud[0] != r[4].ud[0])
+                                                if (n4 != 78 && n4 != 110)
                                                 {
-                                                    r[4].ud[0] = 0x53;
-                                                    if (r[3].ud[0] != r[4].ud[0])
+                                                    if (n4 == 67 || n4 == 99)
                                                     {
-                                                        r[4].ud[0] = 0x73;
-                                                        if (r[3].ud[0] != r[4].ud[0])
-                                                        {
-                                                            r[4].ud[0] = 0x46;
-                                                            if (r[3].ud[0] != r[4].ud[0])
-                                                            {
-                                                                r[4].ud[0] = 0x66;
-                                                                if (r[3].ud[0] != r[4].ud[0])
-                                                                {
-                                                                    r[4].ud[0] = 0x5a;
-                                                                    if (r[3].ud[0] != r[4].ud[0])
-                                                                    {
-                                                                        r[4].ud[0] = 0x7a;
-                                                                        if (r[3].ud[0] != r[4].ud[0])
-                                                                        {
-                                                                            r[4].ud[0] = 0x41;
-                                                                            if (r[3].ud[0] != r[4].ud[0])
-                                                                            {
-                                                                                r[4].ud[0] = 0x61;
-                                                                                if (r[3].ud[0] != r[4].ud[0])
-                                                                                {
-                                                                                    r[4].ud[0] = 0x4e;
-                                                                                    if (r[3].ud[0] != r[4].ud[0])
-                                                                                    {
-                                                                                        r[4].ud[0] = 0x6e;
-                                                                                        if (r[3].ud[0] != r[4].ud[0])
-                                                                                        {
-                                                                                            r[4].ud[0] = 0x43;
-                                                                                            if (r[3].ud[0] != r[4].ud[0])
-                                                                                            {
-                                                                                                r[4].ud[0] = 0x63;
-                                                                                                if (r[3].ud[0] != r[4].ud[0])
-                                                                                                {
-                                                                                                    goto L126254;
-                                                                                                }
-                                                                                            }
-                                                                                            r[3].ud[0] = 1;
-                                                                                            DC_FIELD(CFrame, attr.ownLight, call.ram, r[12].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                                                                                            r[3].ud[0] = 0x43000000;
-                                                                                            DC_FIELD(CFrame, attr.ambientR, call.ram, r[12].uw[0]) = r[3].uw[0];
-                                                                                            DC_FIELD(CFrame, attr.ambientG, call.ram, r[12].uw[0]) = r[3].uw[0];
-                                                                                            DC_FIELD(CFrame, attr.ambientB, call.ram, r[12].uw[0]) = r[3].uw[0];
-                                                                                            DC_FIELD(CFrame, attr.ambientA, call.ram, r[12].uw[0]) = r[3].uw[0];
-                                                                                            goto L126254;
-                                                                                        }
-                                                                                    }
-                                                                                    DC_FIELD(CFrame, attr.scissor, call.ram, r[12].uw[0]) = static_cast<uint8_t>(0);
-                                                                                    goto L126254;
-                                                                                }
-                                                                            }
-                                                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0] + 0x1)));
-                                                                            DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c) = static_cast<uint8_t>(r[3].uw[0]);
-                                                                            r[11].ud[0] = sx(r[11].uw[0] + 0x2);
-                                                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0])));
-                                                                            r[5].ud[0] = sx(call.sp() + 0x3d);
-                                                                            DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                                                                            DC_MEMBER(SetFrameAttrFrame, code[2], call.ram, call.sp() + 0x3e) = static_cast<uint8_t>(0);
-                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c)));
-                                                                            r[3].ud[0] = sd(r[4].ud[0]) < 97 ? 1 : 0;
-                                                                            if (r[3].ud[0] == 0)
-                                                                            {
-                                                                                r[1].ud[0] = sd(r[4].ud[0]) < 123 ? 1 : 0;
-                                                                                if (r[1].ud[0] != 0)
-                                                                                {
-                                                                                    r[3].ud[0] = sx(r[4].uw[0] - 0x20);
-                                                                                    DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c) = static_cast<uint8_t>(r[3].uw[0]);
-                                                                                }
-                                                                            }
-                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0])));
-                                                                            r[3].ud[0] = sd(r[4].ud[0]) < 97 ? 1 : 0;
-                                                                            if (r[3].ud[0] == 0)
-                                                                            {
-                                                                                r[1].ud[0] = sd(r[4].ud[0]) < 123 ? 1 : 0;
-                                                                                if (r[1].ud[0] != 0)
-                                                                                {
-                                                                                    r[3].ud[0] = sx(r[4].uw[0] - 0x20);
-                                                                                    DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                                                                                }
-                                                                            }
-                                                                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c)));
-                                                                            r[4].ud[0] = 0x50;
-                                                                            if (r[6].ud[0] == r[4].ud[0])
-                                                                            {
-                                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0])));
-                                                                                if (r[3].ud[0] == r[4].ud[0])
-                                                                                {
-                                                                                    r[3].ud[0] = 1;
-                                                                                    DC_FIELD(CFrame, attr.blend, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                                                                                    goto L126254;
-                                                                                }
-                                                                            }
-                                                                            r[4].ud[0] = 0x4e;
-                                                                            if (r[6].ud[0] == r[4].ud[0])
-                                                                            {
-                                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0])));
-                                                                                if (r[3].ud[0] == r[4].ud[0])
-                                                                                {
-                                                                                    r[3].ud[0] = sx(0xffffffff);
-                                                                                    DC_FIELD(CFrame, attr.blend, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                                                                                    goto L126254;
-                                                                                }
-                                                                            }
-                                                                            r[4].ud[0] = sx(call.sp() + 0x3c);
-                                                                            if (call.callGuest(8, 0x125e20, 0x12617c)) // htoi
-                                                                                return;
-                                                                        L12617c:
-                                                                            DC_FIELD(CFrame, attr.alphaRef, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                                                            goto L126254;
-                                                                        }
-                                                                    }
-                                                                    DC_FIELD(CFrame, attr.zWrite, call.ram, r[12].uw[0]) = static_cast<uint8_t>(0);
-                                                                    goto L126254;
-                                                                }
-                                                            }
-                                                            DC_FIELD(CFrame, attr.renderByte, call.ram, r[12].uw[0]) = static_cast<uint8_t>(0);
-                                                            goto L126254;
-                                                        }
+                                                        a0->attr.ownLight = 1;
+                                                        a0->attr.ambientR = 0x43000000;
+                                                        a0->attr.ambientG = 0x43000000;
+                                                        a0->attr.ambientB = 0x43000000;
+                                                        a0->attr.ambientA = 0x43000000;
                                                     }
-                                                    r[3].ud[0] = 1;
-                                                    DC_FIELD(CFrame, attr.renderBit, call.ram, r[12].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                                                    goto L126254;
                                                 }
+                                                else
+                                                    a0->attr.scissor = 0;
                                             }
-                                            r[3].ud[0] = 1;
-                                            DC_FIELD(CFrame, attr.renderAttr, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                                            goto L126254;
+                                            else
+                                            {
+                                                Member(SetFrameAttrFrame, code[0], frame + 0x3c) = *Pointer<uint8_t>(i + 1);
+                                                i += 2;
+                                                n5 = frame + 0x3d;
+                                                Member(SetFrameAttrFrame, code[1], uint32_t(n5)) = *Pointer<uint8_t>(i);
+                                                Member(SetFrameAttrFrame, code[2], frame + 0x3e) = 0;
+                                                code = int8_t(Member(SetFrameAttrFrame, code[0], frame + 0x3c));
+                                                if (code >= 97 && code < 123)
+                                                    Member(SetFrameAttrFrame, code[0], frame + 0x3c) = code - 32;
+                                                code2 = int8_t(Member(SetFrameAttrFrame, code[1], uint32_t(n5)));
+                                                if (code2 >= 97 && code2 < 123)
+                                                    Member(SetFrameAttrFrame, code[1], uint32_t(n5)) = code2 - 32;
+                                                code3 = int8_t(Member(SetFrameAttrFrame, code[0], frame + 0x3c));
+                                                if (code3 == 80 && int8_t(Member(SetFrameAttrFrame, code[1], uint32_t(n5))) == 80)
+                                                    a0->attr.blend = 1;
+                                                else if (code3 == 78 && int8_t(Member(SetFrameAttrFrame, code[1], uint32_t(n5))) == 78)
+                                                    a0->attr.blend = 65535;
+                                                else
+                                                    a0->attr.alphaRef = htoi(frame + 0x3c);
+                                            }
                                         }
+                                        else
+                                            a0->attr.zWrite = 0;
                                     }
-                                    r[11].ud[0] = sx(r[11].uw[0] + 0x1);
-                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0])));
-                                    if (r[4].ud[0] == 0)
-                                    {
-                                        r[11].ud[0] = sx(r[11].uw[0] - 0x1);
-                                        goto L126254;
-                                    }
-                                    r[3].ud[0] = 0x59;
-                                    if (r[4].ud[0] != r[3].ud[0])
-                                    {
-                                        r[3].ud[0] = 0x79;
-                                        if (r[4].ud[0] != r[3].ud[0])
-                                            goto L1261fc;
-                                    }
-                                    r[3].ud[0] = 2;
-                                    DC_FIELD(CFrame, attr.billboard, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                                L1261fc:
-                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0])));
-                                    r[3].ud[0] = 0x41;
-                                    if (r[4].ud[0] != r[3].ud[0])
-                                    {
-                                        r[3].ud[0] = 0x61;
-                                        if (r[4].ud[0] != r[3].ud[0])
-                                            goto L126254;
-                                    }
-                                    r[3].ud[0] = 3;
-                                    DC_FIELD(CFrame, attr.billboard, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                                    goto L126254;
+                                    else
+                                        a0->attr.renderByte = 0;
                                 }
+                                else
+                                    a0->attr.renderBit = 1;
                             }
-                            r[3].ud[0] = 1;
-                            DC_FIELD(CFrame, attr.lightsToAmbient, call.ram, r[12].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                            goto L126254;
+                            else
+                                a0->attr.renderAttr = 1;
+                        }
+                        else
+                        {
+                            i++;
+                            n6 = int8_t(*Pointer<uint8_t>(i));
+                            if (!n6)
+                                i--;
+                            else
+                            {
+                                if (n6 == 89 || n6 == 121)
+                                    a0->attr.billboard = 2;
+                                n7 = int8_t(*Pointer<uint8_t>(i));
+                                if (n7 == 65 || n7 == 97)
+                                    a0->attr.billboard = 3;
+                            }
                         }
                     }
-                    r[3].ud[0] = 1;
-                    DC_FIELD(CFrame, attr.zAlways, call.ram, r[12].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                    goto L126254;
+                    else
+                        a0->attr.lightsToAmbient = 1;
                 }
+                else
+                    a0->attr.zAlways = 1;
             }
-            r[3].ud[0] = 2;
-            DC_FIELD(CFrame, attr.drawFlags, call.ram, r[12].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            DC_FIELD(CFrame, collisionFlags, call.ram, r[12].uw[0]) = r[3].uw[0];
-        L126254:
-            r[11].ud[0] = sx(r[11].uw[0] + 0x1);
-        L126258:
-            if (r[10].ud[0] != 0)
+            else
             {
-                if (call.checkpoint(32, 0x125f6c))
-                    return;
-                goto L125f6c;
+                a0->attr.drawFlags = 2;
+                a0->collisionFlags = 2;
             }
+            i++;
         }
-        if (r[16].ud[0] != 0)
+        if (!a1)
+            return;
+        child = Pointer<CFrame>(a0->child);
+        for (;;)
         {
-            r[17].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[12].uw[0]));
-            goto L12628c;
-            for (;;)
-            {
-            L126274:
-                r[4] = r[17];
-                r[5] = r[16];
-                recursed = true;
-                if (call.callGuest(8, 0x125ef0, 0x126284)) // SetFrameAttr
-                    return;
-                if (call.recursionReturned(0x126284))
-                    return;
-            L126284:
-                r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
-            L12628c:
-                if (r[17].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x126274))
-                    return;
-            }
+            if (!child)
+                return;
+            loopTurned();
+            SetFrameAttr(child, a1);
+            child = Pointer<CFrame>(child->brother);
         }
-        lq(call.ram, (call.sp() + 0x20), &r[31]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x40);
-        call.recursedReturn(recursed, {0x126284});
-        return;
     }
-    DC_RESUMES(0x125ef0, 0x125f30, 0x12617c, 0x125f6c, 0x126284, 0x126274);
 
     // SetDataBuffer(CDataAlloc2<1> *, int): it calls CDataAlloc_1_1690000_::Alloc64.
     DC_FUNCTION(0x125a90, "SetDataBuffer__FP14CDataAlloc2<1>i", int, SetDataBuffer, (Pointer<CDataAlloc2> a0, int a1))

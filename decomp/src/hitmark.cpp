@@ -81,9 +81,9 @@ namespace dc::game
         Member(IntVector, y, frame + 0x44) = Member(IntVector, y, frame + 0x54);
         Member(IntVector, z, frame + 0x48) = Member(IntVector, z, frame + 0x58);
         Pointer<IntRect>(frame + 0x60)->x = 0;
-        Member(IntRect, y, frame + 0x64) = 32;
-        Member(IntRect, w, frame + 0x68) = 48;
-        Member(IntRect, h, frame + 0x6c) = 48;
+        Member(IntRect, y, frame + 0x64) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, w, frame + 0x68) = Float(Float::raw(0x30)).bits;
+        Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0x30)).bits;
         set3DSprite2(0, CTextureManager_GetTexture2(0x1c75870, 0x29b6f8, -1), frame + 0x60, frame + 0x20, frame + 0x30, frame + 0x40, frame + 0x50, 128);
     }
 
@@ -184,9 +184,9 @@ namespace dc::game
                 if (angles < asFloat(*Pointer<uint32_t>(0x2a1db8)))
                     Element(CHealEffect, angles, uint32_t(n4)) = (angles + asFloat(*Pointer<uint32_t>(0x2a1dbc))).bits;
                 Pointer<FVector>(frame + 0x80)->x = 0;
-                int at_1046f82 = at_1046f8();
+                int rand2 = rand();
                 int n5 = i2 << 4;
-                Member(FVector, y, frame + 0x84) = (asFloat(Member(FVector, y, uint32_t(n5 + self.address + 20))) + asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(at_1046f82) / 2.1474836e+09f).bits;
+                Member(FVector, y, frame + 0x84) = (asFloat(Member(FVector, y, uint32_t(n5 + self.address + 20))) + asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(rand2) / 2.1474836e+09f).bits;
                 Member(FVector, z, frame + 0x88) = (sinf2 * asFloat(Pointer<CHealEffect>(n + self.address)->radii[0])).bits;
                 sceVu0UnitMatrix(frame + 0x90);
                 sceVu0RotMatrixY(frame + 0xd0, frame + 0x90, asFloat(Element(CHealEffect, angles, uint32_t(n4))));
@@ -200,7 +200,7 @@ namespace dc::game
                 if (i == 32)
                 {
                     self->active = 0;
-                    at_104698(0x29b6f0);
+                    printf(int(0x29b6f0));
                 }
             }
             i2++;
@@ -238,9 +238,9 @@ namespace dc::game
     }
 
     // CHitMark::Set(float *, float *, int, float, float, float, float, int, float): it calls sceVu0Normalize, rand.
-    DC_FUNCTION(0x1b2e90, "Set__8CHitMarkFPfPfiffffif", int, CHitMark_Set, (Pointer<CHitMark> self, int a1, Pointer<FVector> a2, int a3, Float a4, Float a5, Float a6, Float a7, int a8, Float a9))
+    DC_FUNCTION(0x1b2e90, "Set__8CHitMarkFPfPfiffffif", void, CHitMark_Set, (Pointer<CHitMark> self, int a1, Pointer<FVector> a2, int a3, Float a4, Float a5, Float a6, Float a7, int a8, Float a9))
     {
-        int at_1046f82 = callAt<int>(*Pointer<uint32_t>(self->vtable + 20), int(self.address), a1, int(a2.address), a3, a8, Float(a4), Float(a5), Float(a6), Float(a7), Float(a9));
+        callAt<void>(*Pointer<uint32_t>(self->vtable + 20), int(self.address), a1, int(a2.address), a3, a8, Float(a4), Float(a5), Float(a6), Float(a7), Float(a9));
         self->kind = a3;
         self->spread = a4.bits;
         self->fadeStep = a5.bits;
@@ -257,29 +257,29 @@ namespace dc::game
             if (i >= a8)
             {
                 self->sparkCount = 32;
-                return at_1046f82;
+                return;
             }
             loopTurned();
-            Float f = Float(at_1046f8()) / 2.1474836e+09f - 0.5f;
+            Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
             int n = i << 4;
             Pointer<FVector>(n + self.address + 176)->x = f.bits;
-            Member(FVector, y, uint32_t(n + self.address + 180)) = (Float(at_1046f8()) / 2.1474836e+09f - 0.5f).bits;
-            Float f2 = Float(at_1046f8()) / 2.1474836e+09f - 0.5f;
+            Member(FVector, y, uint32_t(n + self.address + 180)) = (Float(rand()) / 2.1474836e+09f - 0.5f).bits;
+            Float f2 = Float(rand()) / 2.1474836e+09f - 0.5f;
             int n2 = n + self.address;
             Member(FVector, z, uint32_t(n2 + 184)) = f2.bits;
             Member(FVector, w, uint32_t(n2 + 188)) = Float(1.0f).bits;
             Float spread = asFloat(self->spread);
-            Float f3 = spread * Float(at_1046f8());
+            Float f3 = spread * Float(rand());
             Pointer<FVector>(n + self.address + 688)->x = (asFloat(a2->x) + f3 / 2.1474836e+09f - spread / 2.0f).bits;
             Float spread2 = asFloat(self->spread);
-            Float f4 = spread2 * Float(at_1046f8());
+            Float f4 = spread2 * Float(rand());
             Member(FVector, y, uint32_t(n + self.address + 692)) = (asFloat(a2->x) + f4 / 2.1474836e+09f - spread2 / 2.0f).bits;
             Float spread3 = asFloat(self->spread);
-            Float f5 = spread3 * Float(at_1046f8());
+            Float f5 = spread3 * Float(rand());
             Member(FVector, z, uint32_t(n + self.address + 696)) = (asFloat(a2->x) + f5 / 2.1474836e+09f - spread3 / 2.0f).bits;
-            at_1046f82 = at_1046f8();
+            int rand2 = rand();
             Pointer<CHitMark> hitMark((i << 2) + self.address);
-            hitMark->sparkLife[0] = (asFloat(*Pointer<uint32_t>(0x2a1870)) + asFloat(*Pointer<uint32_t>(0x2a1af8)) * Float(at_1046f82) / 2.1474836e+09f).bits;
+            hitMark->sparkLife[0] = (asFloat(*Pointer<uint32_t>(0x2a1870)) + asFloat(*Pointer<uint32_t>(0x2a1af8)) * Float(rand2) / 2.1474836e+09f).bits;
             hitMark->sparkOn[0] = 1;
             i++;
         }
@@ -329,44 +329,44 @@ namespace dc::game
                                     {
                                         Pointer<IntRect>(frame + 0xa0)->x = 0;
                                         Member(IntRect, y, frame + 0xa4) = 0;
-                                        Member(IntRect, w, frame + 0xa8) = 16;
-                                        Member(IntRect, h, frame + 0xac) = 16;
+                                        Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x10)).bits;
+                                        Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x10)).bits;
                                         set3DSprite2(0, texture2, frame + 0xa0, frame + 0x40, frame + 0x50, frame + 0x60, frame + 0x70, 128);
                                     }
                                 }
                                 else
                                 {
-                                    Pointer<IntRect>(frame + 0xb0)->x = 48;
-                                    Member(IntRect, y, frame + 0xb4) = 16;
-                                    Member(IntRect, w, frame + 0xb8) = 16;
-                                    Member(IntRect, h, frame + 0xbc) = 16;
+                                    Pointer<IntRect>(frame + 0xb0)->x = Float(Float::raw(0x30)).bits;
+                                    Member(IntRect, y, frame + 0xb4) = Float(Float::raw(0x10)).bits;
+                                    Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x10)).bits;
+                                    Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x10)).bits;
                                     set3DSprite2(0, texture2, frame + 0xb0, frame + 0x40, frame + 0x50, frame + 0x60, frame + 0x70, 128);
                                 }
                             }
                             else
                             {
-                                Pointer<IntRect>(frame + 0xc0)->x = 64;
+                                Pointer<IntRect>(frame + 0xc0)->x = Float(Float::raw(0x40)).bits;
                                 Member(IntRect, y, frame + 0xc4) = 0;
-                                Member(IntRect, w, frame + 0xc8) = 16;
-                                Member(IntRect, h, frame + 0xcc) = 16;
+                                Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x10)).bits;
+                                Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x10)).bits;
                                 set3DSprite2(0, texture2, frame + 0xc0, frame + 0x40, frame + 0x50, frame + 0x60, frame + 0x70, 128);
                             }
                         }
                         else
                         {
-                            Pointer<IntRect>(frame + 0xd0)->x = 16;
+                            Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x10)).bits;
                             Member(IntRect, y, frame + 0xd4) = 0;
-                            Member(IntRect, w, frame + 0xd8) = 32;
-                            Member(IntRect, h, frame + 0xdc) = 32;
+                            Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x20)).bits;
+                            Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x20)).bits;
                             set3DSprite2(0, texture2, frame + 0xd0, frame + 0x40, frame + 0x50, frame + 0x60, frame + 0x70, 64);
                         }
                     }
                     else
                     {
-                        Pointer<IntRect>(frame + 0xe0)->x = 104;
-                        Member(IntRect, y, frame + 0xe4) = 32;
-                        Member(IntRect, w, frame + 0xe8) = 24;
-                        Member(IntRect, h, frame + 0xec) = 24;
+                        Pointer<IntRect>(frame + 0xe0)->x = Float(Float::raw(0x68)).bits;
+                        Member(IntRect, y, frame + 0xe4) = Float(Float::raw(0x20)).bits;
+                        Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x18)).bits;
+                        Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x18)).bits;
                         set3DSprite2(0, texture2, frame + 0xe0, frame + 0x40, frame + 0x50, frame + 0x60, frame + 0x70, 128);
                     }
                 }
@@ -402,32 +402,32 @@ namespace dc::game
     }
 
     // CMotionModel::Step(): it calls SetMotionEX.
-    DC_FUNCTION(0x1b6cd0, "Step__12CMotionModelFv", int, CMotionModel_Step, (Pointer<CMotionModel> self))
+    DC_FUNCTION(0x1b6cd0, "Step__12CMotionModelFv", void, CMotionModel_Step, (Pointer<CMotionModel> self))
     {
         self->motionNow = self->motionRequest;
         if (self->motionNow != self->motionLast)
             self->nextKey = *Pointer<uint32_t>(self->motionInfo + (self->motionRequest << 4));
-        return SetMotionEX(self->frame, self.address + 16, self->motionInfo, self.address + 32, self->frameInfo);
+        SetMotionEX(self->frame, self.address + 16, self->motionInfo, self.address + 32, self->frameInfo);
     }
 
     // CMotionModel::Draw(): it calls MGDraw.
     DC_FUNCTION(0x1b6d40, "Draw__12CMotionModelFv", void, CMotionModel_Draw, (Pointer<CMotionModel> self))
     {
-        int frame = self->frame;
-        if (!frame)
+        int frame2 = self->frame;
+        if (!frame2)
             return;
-        MGDraw(frame);
+        MGDraw(frame2);
     }
 
     // CMotionModel::LoadPack(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, MOTION_INFO *, int): it calls
     // strcpy, strcat, GetPackFile, printf, exit, LoadMDSFile, CreateAnimeDataEX, AnimeDataInit.
-    DC_FUNCTION(0x1b6a30, "LoadPack__12CMotionModelFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P11MOTION_INFOi", int, CMotionModel_LoadPack, (Pointer<CMotionModel> self, int a1, int a2, int a3, int a4, Pointer<MotionInfo> a5, int a6))
+    DC_FUNCTION(0x1b6a30, "LoadPack__12CMotionModelFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P11MOTION_INFOi", void, CMotionModel_LoadPack, (Pointer<CMotionModel> self, int a1, int a2, int a3, int a4, Pointer<MotionInfo> a5, int a6))
     {
         Frame<0x1e0> frame;
-        at_105568(frame + 0xd0);
-        at_105568(frame + 0x110);
-        at_105568(frame + 0x150);
-        at_105568(frame + 0x190);
+        strcpy(frame + 0xd0, a2);
+        strcpy(frame + 0x110, a2);
+        strcpy(frame + 0x150, a2);
+        strcpy(frame + 0x190, a2);
         strcat(frame + 0xd0, 0x29bb38);
         strcat(frame + 0x110, 0x29bb40);
         strcat(frame + 0x150, 0x29bb48);
@@ -438,11 +438,11 @@ namespace dc::game
         int packFile2 = GetPackFile2(a1, frame + 0xd0, frame + 0x1dc);
         if (!packFile2)
         {
-            at_104698(0x29bb60);
+            printf(int(0x29bb60), int(frame + 0xd0));
             game_exit2(-1);
         }
         self->frame = LoadMDSFile2(packFile2, a3, n, 0, 0);
-        at_104698(0x29bb78);
+        printf(int(0x29bb78), int(frame + 0xd0));
         Member(MotionFileInfo, motName, frame + 0xac) = frame + 0x150;
         int n2 = frame + 0x110;
         Pointer<MotionFileInfo>(frame + 0xa0)->bbpName = n2;
@@ -462,9 +462,9 @@ namespace dc::game
             Member(MotionFileInfo, motName, frame + 0xac) = 0;
         if (!*Pointer<uint32_t>(n5))
             Member(MotionFileInfo, wgtName, frame + 0xb8) = 0;
-        int createAnimeDataEX = CreateAnimeDataEX(self.address + 16, a4, frame + 0xa0);
+        CreateAnimeDataEX(self.address + 16, a4, frame + 0xa0);
         if (a6)
-            createAnimeDataEX = AnimeDataInit(self->frame, self.address + 16, a3, self.address + 112);
+            AnimeDataInit(self->frame, self.address + 16, a3, self.address + 112);
         self->motionInfo = a5.address;
         self->motionTime = Float(int(a5->startFrame)).bits;
         self->blendStep = 0x3f800000;
@@ -472,7 +472,6 @@ namespace dc::game
         self->motionLast = 0;
         self->blending = 0;
         self->motionRequest = 0;
-        return createAnimeDataEX;
     }
 
     // LoadMDSFilePack(unsigned int *, char *, CDataAlloc2<1> *): it calls GetPackFile, printf, exit, LoadMDSFile.
@@ -482,7 +481,7 @@ namespace dc::game
         int packFile2 = GetPackFile2(a0, a1, frame + 0x4c);
         if (!packFile2)
         {
-            at_104698(0x29bb90);
+            printf(int(0x29bb90), a1);
             game_exit2(-1);
         }
         return LoadMDSFile2(packFile2, a2, 0, 0, 0);

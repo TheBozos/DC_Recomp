@@ -182,7 +182,7 @@ namespace dc::game
         w.edHelpIconY = 0;
         w.edHelpX = 320 - (int(editSystemMes().cellW * 40) >> 1);
         w.edHelpY = 380;
-        EdSetHelpMes(on + 100, 2, -1, 0, -1);
+        EdSetHelpMes((on != 0) + 100, 2, -1, 0, -1);
     }
 
     // void EdWalkToEditMes(int delay): the walk-to-edit line (0x6E, 0x78 frames) after a delay.
@@ -200,48 +200,32 @@ namespace dc::game
     // void EdEditBuildHelpMes(int show): the build mode's line (0x78) with the part's name (GetAtraMsgNo for the
     // current map), shown once per switch from the move mode (edBuildHelpLeft counts the frames it waits); none for a
     // negative show. Its value list is a copy of 0x266F90 on the stack (sp + 0x10), its first the name.
-    DC_ROUTINE(0x173880, "EdEditBuildHelpMes__Fi", calls, none)
+    DC_FUNCTION(0x173880, "EdEditBuildHelpMes__Fi", void, EdEditBuildHelpMes, (int show))
     {
-        auto &r = call.ctx->r;
+        Frame<0x20> frame;
         World &w = world();
-        switch (call.from)
+        if (show < 0)
+            return;
+        if (w.edBuildHelpLeft > 0)
         {
-        case 0x1738dc: goto named;
-        case 0x17391c: goto done;
-        default: break;
-        }
-        call.open(0x20, {{31, 0}});
-        r[5] = r[4];
-        if (sd(r[5].ud[0]) < 0)
-            goto done;
-        r[3].ud[0] = get(w.edBuildHelpLeft);
-        if (sd(r[3].ud[0]) > 0)
-        {
-            w.edBuildHelpLeft -= 1;
-            r[3].ud[0] = get(w.edBuildHelpLeft);
-            goto done;
+            w.edBuildHelpLeft--;
+            return;
         }
         w.edBuildHelpLeft = 0;
-        r[2].ud[0] = 1;
         w.edMoveHelpLeft = 1;
-        r[3].ud[0] = sx(call.sp() + 0x10);
-        std::memcpy(&r[2], at(call.ram, 0x266f90, 16), 16);
-        std::memcpy(at(call.ram, call.sp() + 0x10, 16), &r[2], 16);
-        r[4].ud[0] = sx(static_cast<uint32_t>(world().mapNo));
-        if (call.callGuest(8, 0x218cc0, 0x1738dc)) // GetAtraMsgNo(map, part)
-            return;
-    named:
-        word(call, call.sp() + 0x10) = r[2].uw[0];
-        w.edHelpIconX = 0x230, w.edHelpIconY = 0x32, w.edHelpX = 0x28, w.edHelpY = 0x17c;
-        r[2].ud[0] = 0x17c;
-        helpArgs(call, 0x78, 2, 0xffffffffu, call.sp() + 0x10);
-        r[8] = r[6];
-        if (call.callGuest(8, kSetHelpMes, 0x17391c))
-            return;
-    done:
-        call.close(0x20, {{31, 0}});
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266f90);
+        *Pointer<uint32_t>(frame + 0x10) = GetAtraMsgNo(w.mapNo, show);
+        w.edHelpIconX = 560;
+        w.edHelpIconY = 50;
+        w.edHelpX = 40;
+        w.edHelpY = 380;
+        int n;
+        if (frame + 0x10)
+            n = frame + 0x10;
+        else
+            n = 0;
+        EdSetHelpMes(120, 2, -1, n, -1);
     }
-    DC_RESUMES(0x173880, 0x1738dc, 0x17391c);
 
     // void EdEditMoveHelpMes(): the move mode's line (0x82), once per switch from the build mode.
     DC_FUNCTION(0x173930, "EdEditMoveHelpMes__Fv", void, EdEditMoveHelpMes, ())
@@ -263,29 +247,19 @@ namespace dc::game
 
     // void EdFishingWalkHelpMes(int bait): the fishing walk's line (0xC8, or 0xC9 with bait >= 0) with the bait's
     // name (bait + 0x64) first in a copy of 0x266FA0 on the stack; 9 frames... as passed (a1 2, a2 9).
-    DC_ROUTINE(0x1739b0, "EdFishingWalkHelpMes__Fi", calls, none)
+    DC_FUNCTION(0x1739b0, "EdFishingWalkHelpMes__Fi", void, EdFishingWalkHelpMes, (int bait))
     {
-        auto &r = call.ctx->r;
-        if (call.from == 0x173a08)
-            return call.close(0x20, {{31, 0}});
-        call.open(0x20, {{31, 0}});
-        world().edHelpIconX = 0, world().edHelpIconY = 0;
-        r[3].ud[0] = sx(call.sp() + 0x10);
-        std::memcpy(&r[2], at(call.ram, 0x266fa0, 16), 16);
-        std::memcpy(at(call.ram, call.sp() + 0x10, 16), &r[2], 16);
-        word(call, call.sp() + 0x10) = r[4].uw[0] + 0x64;
-        r[2].ud[0] = 0xc8;
-        if (sd(r[4].ud[0]) >= 0)
-            r[2].ud[0] = 0xc9;
-        r[4] = r[2];
-        r[5].ud[0] = 2, r[6].ud[0] = 9;
-        r[7].ud[0] = sx(call.sp() + 0x10);
-        r[8].ud[0] = sx(0xffffffffu);
-        if (call.callGuest(8, kSetHelpMes, 0x173a08))
-            return;
-        call.close(0x20, {{31, 0}});
+        Frame<0x20> frame;
+        World &w = world();
+        w.edHelpIconX = 0;
+        w.edHelpIconY = 0;
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266fa0);
+        *Pointer<uint32_t>(frame + 0x10) = bait + 100;
+        int n = 200;
+        if (bait >= 0)
+            n = 201;
+        EdSetHelpMes(n, 2, 9, frame + 0x10, -1);
     }
-    DC_RESUMES(0x1739b0, 0x173a08);
 
     // void EdFishingLostEsaMes(): the "bait lost" line (0xD2, 0xB4 frames, 8).
     DC_FUNCTION(0x173a30, "EdFishingLostEsaMes__Fv", void, EdFishingLostEsaMes, ())

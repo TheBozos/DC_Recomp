@@ -74,7 +74,7 @@ class Emit:
         i = f = 0
         self.plist = []
         for n, t in enumerate(self.sig['params']):
-            l = ('f', 12 + f) if t == 'f' else ('r', 4 + i)
+            l = ('f', 12 + f) if t == 'f' else ('r', 4 + i) if i < 8 else ('sa', i)
             f, i = (f + 1, i) if t == 'f' else (f, i + 1)
             w = W.params.get(l)
             want = self.pnames[n] if self.pnames and n < len(self.pnames) else None
@@ -188,7 +188,7 @@ class Emit:
             e = e[2]
         if e[0] == '<<' and e[3][0] == 'k':
             m = self.multiple(e[2])
-            return (m[0] << e[3][2], m[1]) if m else None
+            return (m[0] << (e[3][2] & 31), m[1]) if m else None
         if e[0] == '*' and e[3][0] == 'k':
             m = self.multiple(e[2])
             return (m[0] * e[3][2], m[1]) if m else None
@@ -331,12 +331,17 @@ class Emit:
             if ty[0] == '*':
                 return f'{n}.address', 20
             return n, 20
+        if op == 'tab':
+            n, ty, vs = e[2].split('|')
+            self.tables[n] = (ty, vs)
+            return f'{n}[{self.ex(e[3])}]', 20
         if op == 'sp':
             return f'frame + {e[2]:#x}' if e[2] else 'frame + 0', 12
         if op == 'cv':
             i = e[2]
-            if i[1] == 'b' and t in ('i32', 'u32'):
-                return self.e(i)
+            if i[1] == 'b' and t != 'q':
+                x, q = self.number(i)
+                return (x, q) if t in ('i32', 'u32') else (f'{CT[t]}({x})', 20)
             if t in ('i32', 'u32') and SIZE.get(i[1], 16) < 4 and (t == 'i32' or i[0] != 'k'):
                 if t == 'i32' or i[1] not in SIGNED:
                     return (self.e(i) if t == 'i32' else (f'uint32_t({self.ex(i)})', 20))
@@ -350,6 +355,10 @@ class Emit:
         if op in ('+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>'):
             p = PREC[op]
             a, b = e[2], e[3]
+            if t in ('i32', 'u32') and op in ('+', '-', '<<'):
+                m = self.multiple(e)
+                if m[0] > 2 and m[1] is not e and (op != '<<' or self.multiple(a)[0] != 1):
+                    return f'{self.ex(self.unsigned_too(m[1]), 13)} * {m[0]}', 13
             if t in ('i32', 'u32') and op in ('+', '-', '*', '&', '|', '^', '<<'):
                 a = self.unsigned_too(a)
                 b = self.unsigned_too(b)
@@ -456,6 +465,17 @@ class Emit:
         if x[0] == 'k':
             return self.ex(k(t, x[2]), p) + ('u' if t == 'u32' else '')
         return f'{CT[t]}({self.ex(x)})'
+
+    def number(self, i):
+        """A condition's text where its value 0 or 1 is used: `x & 2` alone would be 2."""
+        if i[0] == 'cmp' and i[2] == '!=' and i[4][0] == 'k' and i[4][2] == 0:
+            a = i[3]
+            while a[0] == 'cv' and SIZE.get(a[2][1], 0) in (1, 2, 4) and SIZE[a[1]] >= SIZE[a[2][1]]:
+                a = a[2]
+            if a[0] == '&' and a[3][0] == 'k' and a[3][2] == 1 or a[1] == 'b':
+                return self.e(a)
+            return f'{self.ex(a, 9)} != 0', 8
+        return self.e(i)
 
     def truth(self, a):
         """a != 0 as a condition."""
@@ -743,8 +763,14 @@ class Emit:
                 for i in range(0, len(ns), 10):
                     lines.append(f'{c} {", ".join(ns[i:i + 10])};')
             lines = ['    ' * indent + x for x in lines]
+        self.tables = {}
         lines += self.block(body, indent)
-        return lines
+        import textwrap
+        heads = []
+        for n, (t, vs) in sorted(self.tables.items()):
+            heads += [' ' * 4 * indent + x if not i else ' ' * 4 * (indent + 1) + x for i, x in
+                      enumerate(textwrap.wrap(f'static constexpr {CT[t]} {n}[] = {{{vs}}};', 116 - 4 * indent))]
+        return heads + lines
 
     def refs(self, s):
         """The variables a structured statement mentions."""

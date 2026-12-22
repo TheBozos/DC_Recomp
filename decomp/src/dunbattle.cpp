@@ -33,998 +33,380 @@ namespace dc::game
     // the life added (CUserStatus::AddNowLife), the hit sound 0xA2 (SndSePlay, then 30 frames' wait), the units'
     // ambient animation, the hit values (HitValueEntry into the ring at 0x1EC4940: btDamageEffectSlot, 16 slots of
     // 32 bytes, a function static). Its statics left guest RAM for the native world (world.h: btDamage...).
-    DC_OVERLAY_ROUTINE(dun, 0x1dbafd0, "BtCheckDamageProc__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dbafd0, "BtCheckDamageProc__Fv", int, BtCheckDamageProc, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x170> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1dbb09c: goto L1dbb09c;
-        case 0x1dbb0e0: goto L1dbb0e0;
-        case 0x1dbb15c: goto L1dbb15c;
-        case 0x1dbb1bc: goto L1dbb1bc;
-        case 0x1dbb1fc: goto L1dbb1fc;
-        case 0x1dbb2b8: goto L1dbb2b8;
-        case 0x1dbb2c0: goto L1dbb2c0;
-        case 0x1dbb2f4: goto L1dbb2f4;
-        case 0x1dbb374: goto L1dbb374;
-        case 0x1dbb3f4: goto L1dbb3f4;
-        case 0x1dbb414: goto L1dbb414;
-        case 0x1dbb440: goto L1dbb440;
-        case 0x1dbb458: goto L1dbb458;
-        case 0x1dbb494: goto L1dbb494;
-        case 0x1dbb4ac: goto L1dbb4ac;
-        case 0x1dbb510: goto L1dbb510;
-        case 0x1dbb528: goto L1dbb528;
-        case 0x1dbb584: goto L1dbb584;
-        case 0x1dbb59c: goto L1dbb59c;
-        case 0x1dbb600: goto L1dbb600;
-        case 0x1dbb618: goto L1dbb618;
-        case 0x1dbb674: goto L1dbb674;
-        case 0x1dbb68c: goto L1dbb68c;
-        case 0x1dbb6f0: goto L1dbb6f0;
-        case 0x1dbb708: goto L1dbb708;
-        case 0x1dbb764: goto L1dbb764;
-        case 0x1dbb77c: goto L1dbb77c;
-        case 0x1dbb7e8: goto L1dbb7e8;
-        case 0x1dbb804: goto L1dbb804;
-        case 0x1dbb834: goto L1dbb834;
-        case 0x1dbb8a8: goto L1dbb8a8;
-        case 0x1dbb8cc: goto L1dbb8cc;
-        case 0x1dbb8e0: goto L1dbb8e0;
-        case 0x1dbb918: goto L1dbb918;
-        case 0x1dbb93c: goto L1dbb93c;
-        case 0x1dbb9a0: goto L1dbb9a0;
-        case 0x1dbb9bc: goto L1dbb9bc;
-        case 0x1dbb9cc: goto L1dbb9cc;
-        case 0x1dbbac0: goto L1dbbac0;
-        case 0x1dbbadc: goto L1dbbadc;
-        case 0x1dbbaf8: goto L1dbbaf8;
-        case 0x1dbbb68: goto L1dbbb68;
-        case 0x1dbbbf4: goto L1dbbbf4;
-        case 0x1dbbc18: goto L1dbbc18;
-        case 0x1dbbc2c: goto L1dbbc2c;
-        case 0x1dbbc64: goto L1dbbc64;
-        case 0x1dbbc88: goto L1dbbc88;
-        case 0x1dbbd10: goto L1dbbd10;
-        case 0x1dbbd4c: goto L1dbbd4c;
-        case 0x1dbbe48: goto L1dbbe48;
-        case 0x1dbbe7c: goto L1dbbe7c;
-        default: break;
-        }
-        call.open(0x170, saves);
-        r[22] = {};
-        r[30] = {};
-        r[2].ud[0] = sb(w.btDamageSoundWaitSet);
-        if (r[2].ud[0] == 0)
+        int n = 0;
+        int n2 = 0;
+        if (!w.btDamageSoundWaitSet)
         {
             w.btDamageSoundWait = 0;
-            r[2].ud[0] = 1;
-            w.btDamageSoundWaitSet = static_cast<uint8_t>(r[2].uw[0]);
+            w.btDamageSoundWaitSet = 1;
         }
-        r[2].ud[0] = sx(w.btDamageSoundWait);
-        if (sd(r[2].ud[0]) > 0)
+        int btDamageSoundWait = w.btDamageSoundWait;
+        if (btDamageSoundWait > 0)
+            w.btDamageSoundWait = btDamageSoundWait - 1;
+        if (w.debugStatus.setting50 == 2)
         {
-            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-            w.btDamageSoundWait = r[2].uw[0];
+            Pointer<CDngStatusData> dunStatus(w.dunStatus);
+            Pointer<CDngStatusData> dngStatusData((int8_t(dunStatus->chara) << 1) + dunStatus.address);
+            dngStatusData->hp[0] = dngStatusData->hpMax[0];
+            return 0;
         }
-        r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(world().debugStatus.setting50);
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
+        if (!btActStatus().hitRecover && !btActStatus().attackGuard)
         {
-            r[3].ud[0] = sx(world().dunStatus);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-            r[3].ud[0] = sx((r[2].uw[0] << 1) + r[3].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6)));
-            DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2] = {};
-        }
-        else
-        {
-            r[1].ud[0] = 0x1dc0000;
-            r[2].ud[0] = sx(btActStatus(call.ram).hitRecover);
-            if (r[2].ud[0] == 0)
+            sceVu0CopyVector(frame + 0xa0, 0x1ea1d30);
+            int n3 = frame + 0x110;
+            uint64_t heights45 = dunCharaHitHeights().heights45;
+            *Pointer<Quad>(n3) = *Pointer<Quad>(0x1dc1b40);
+            *Pointer<uint64_t>(n3 + 16) = heights45;
+            int hitUser = CCollisionData_CheckHitUser(w.dunCollision, frame + 0xa0, 1, asFloat(Pointer<BtCheckDamageProcFrame>(frame + 0)->heights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)]));
+            if (hitUser != -1)
             {
-                r[1].ud[0] = 0x1dc0000;
-                r[2].ud[0] = sx(btActStatus(call.ram).attackGuard);
-                if (r[2].ud[0] == 0)
+                n = 1;
+                if (btActStatus().attackRunning == 6)
+                    n2 = 1;
+                bombInfo().aiming = 0;
+                bombInfo().throwStep = -1;
+                btActStatus().padOn = 1;
+                btActStatus().attackRunning = 0;
+                btActStatus().attackProtect = 0;
+                if (activeItem().modelHandle != 0xffffffff)
                 {
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[2].ud[0] = 0x1ea0000;
-                    r[5].ud[0] = 0x1ea1d30;
-                    if (call.callGuest(8, 0x121830, 0x1dbb09c))
-                        return;
-                L1dbb09c:
-                    r[5].ud[0] = sx(world().dunStatus);
-                    r[2].ud[0] = 0x1dc0000;
-                    r[2].ud[0] = 0x1dc1b40;
-                    r[4].ud[0] = sx(call.sp() + 0x110);
-                    lq(call.ram, r[2].uw[0], &r[3]);
-                    r[2].ud[0] = dunCharaHitHeights(call.ram).heights45;
-                    sq(call.ram, r[4].uw[0], &r[3]);
-                    dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-                    r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                    f[12] = DC_ELEMENT(BtCheckDamageProcFrame, heights, call.ram, r[2].uw[0] + 0x110);
-                    r[4].ud[0] = sx(world().dunCollision);
-                    r[5].ud[0] = sx(call.sp() + 0xa0);
-                    r[6].ud[0] = 1;
-                    if (call.callGuest(8, 0x1b5920, 0x1dbb0e0))
-                        return;
-                L1dbb0e0:
-                    r[16] = r[2];
-                    r[2].ud[0] = sx(0xffffffff);
-                    if (r[16].ud[0] != r[2].ud[0])
+                    CMainItemModel_AllReleasItem(activeItem().modelMan);
+                    activeItem().modelHandle = -1;
+                }
+                btActStatus().lungeSpeed = 0;
+                btActStatus().ozumondPending = 0;
+                btActStatus().gauge = Float(100.0f).bits;
+                w.dunHudFlag3 = 0;
+                w.dunHudFlag4 = 0;
+                int dunRubyShot = w.dunRubyShot;
+                if (dunRubyShot != -1 && int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara) == 3)
+                {
+                    CSHOT_EFFECT_OffEffect(w.dunShotEffect, dunRubyShot);
+                    w.dunRubyShot = -1;
+                }
+                int n4 = hitUser * 160;
+                Pointer<CollisionEntry> collisionEntry(w.dunCollision + n4);
+                int word34 = collisionEntry->word34;
+                Pointer<CDngStatusData> dunStatus2(w.dunStatus);
+                int defense = dunStatus2->defense[int8_t(dunStatus2->chara)];
+                if (StatusErrCheck(8))
+                    defense = defense << 1;
+                int n5 = word34 - defense;
+                if (n5 <= 0)
+                    n5 = 0;
+                int n6 = *Pointer<uint32_t>(n4 + w.dunCollision + 88);
+                int n7 = -1;
+                if (n6 != -1)
+                {
+                    n7 = (n6 - 200) / 5;
+                    int nowMonstorUnit = w.nowMonstorUnit;
+                    if (n7 >= 0 && n7 < 16)
                     {
-                        r[22].ud[0] = 1;
-                        r[1].ud[0] = 0x1dc0000;
-                        r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
-                        r[2].ud[0] = 6;
-                        if (r[3].ud[0] == r[2].ud[0])
+                        int n8 = n7 * 5;
+                        Member(MonsterSlot, hitDmgVol, uint32_t(n8 * 80 + nowMonstorUnit + 0x1e490)) = n5;
+                    }
+                    Pointer<MonsterModel> monsterModel(w.nowMonstorUnit + n7 * 13584 + 0x1fcd0);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0xb0));
+                }
+                int fptosi2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+                if (collisionEntry->attribute & 0x40000 && fptosi2 < 20 && n7 != -1)
+                {
+                    Pointer<CDngStatusData> dunStatus3(w.dunStatus);
+                    int n9 = dunStatus3.address + 17222;
+                    int money = dunStatus3->money;
+                    if (money >= 11)
+                    {
+                        int n10 = money / 5;
+                        Member(CDngStatusData, money, uint32_t(n9)) -= n10;
+                        SndSePlay(223, -1, 0);
+                        int n11 = n7 * 5;
+                        int n12 = n11 * 80 + w.nowMonstorUnit;
+                        Member(MonsterSlot, dropItem, uint32_t(n12 + 0x1e40c)) += n10;
+                        dngMessMan().messageId = 181;
+                        dngMessMan().framesLeft = 180;
+                        dngMessMan().altWindow = 0;
+                    }
+                }
+                if (collisionEntry->attribute & 4096 && fptosi2 < 65)
+                    BtSetStatusErr(8);
+                if (collisionEntry->attribute & 0x100000)
+                    BtSetStatusErr(4);
+                if (collisionEntry->attribute & 256 && fptosi2 < 65)
+                {
+                    int actItemSlot = CDngStatusData_CheckActItemSlot(w.dunStatus, 132);
+                    if (actItemSlot == -1)
+                        BtSetStatusErr(4);
+                    else
+                    {
+                        int n13 = (actItemSlot << 2) + w.dunStatus + 35604;
+                        int n14 = Element(CDngStatusData, activeItemUses, uint32_t(n13)) - 1;
+                        Element(CDngStatusData, activeItemUses, uint32_t(n13)) = n14;
+                        if (n14 <= 0)
                         {
-                            r[30] = r[22];
+                            DelActiveItem(actItemSlot + 1);
+                            dngMessMan().messageId = 183;
+                            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(132);
+                            dngMessMan().framesLeft = 180;
+                            dngMessMan().altWindow = 0;
                         }
-                        r[1].ud[0] = 0x1eb0000;
-                        bombInfo(call.ram).aiming = 0;
-                        r[3].ud[0] = sx(0xffffffff);
-                        r[1].ud[0] = 0x1eb0000;
-                        bombInfo(call.ram).throwStep = r[3].uw[0];
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).padOn = static_cast<uint16_t>(1);
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).attackRunning = 0;
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).attackProtect = 0;
-                        r[1].ud[0] = 0x1ec0000;
-                        r[2].ud[0] = sx(activeItem(call.ram).modelHandle);
-                        if (r[2].ud[0] != r[3].ud[0])
+                    }
+                }
+                if (collisionEntry->attribute & 512 && fptosi2 < 65)
+                {
+                    Pointer<CDngStatusData> dunStatus4(w.dunStatus);
+                    if (!(dunStatus4->statusErrors[int8_t(dunStatus4->chara)] & 16))
+                    {
+                        int actItemSlot2 = CDngStatusData_CheckActItemSlot(dunStatus4, 135);
+                        if (actItemSlot2 == -1)
                         {
-                            r[1].ud[0] = 0x1ec0000;
-                            r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                            if (call.callGuest(8, 0x1d4940, 0x1dbb15c))
-                                return;
-                        L1dbb15c:
-                            r[2].ud[0] = sx(0xffffffff);
-                            r[1].ud[0] = 0x1ec0000;
-                            activeItem(call.ram).modelHandle = r[2].uw[0];
-                        }
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).lungeSpeed = 0;
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).ozumondPending = 0;
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).gauge = 0x42c80000u;
-                        world().dunHudFlag3 = 0;
-                        world().dunHudFlag4 = 0;
-                        r[5].ud[0] = sx(world().dunRubyShot);
-                        r[2].ud[0] = sx(0xffffffff);
-                        if (r[5].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = sx(world().dunStatus);
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
-                            r[2].ud[0] = 3;
-                            if (r[3].ud[0] == r[2].ud[0])
-                            {
-                                r[4].ud[0] = sx(world().dunShotEffect);
-                                if (call.callGuest(8, 0x1acc10, 0x1dbb1bc))
-                                    return;
-                            L1dbb1bc:
-                                r[2].ud[0] = sx(0xffffffff);
-                                world().dunRubyShot = r[2].uw[0];
-                            }
-                        }
-                        r[21].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 5);
-                        r[20].ud[0] = sx(world().dunCollision + r[21].uw[0]);
-                        r[17].ud[0] = sx(DC_MEMBER(CollisionEntry, word34, call.ram, r[20].uw[0] + 0x34));
-                        r[3].ud[0] = sx(world().dunStatus);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                        r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-                        r[18].ud[0] = sx(DC_ELEMENT(CDngStatusData, defense, call.ram, r[2].uw[0] + 0x4348));
-                        r[4].ud[0] = 8;
-                        if (call.callGuest(8, 0x1b1930, 0x1dbb1fc))
-                            return;
-                    L1dbb1fc:
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[18].ud[0] = sx(r[18].uw[0] << 1);
-                        }
-                        r[17].ud[0] = sx(r[17].uw[0] - r[18].uw[0]);
-                        if (sd(r[17].ud[0]) <= 0)
-                        {
-                            r[17] = {};
-                        }
-                        r[2].ud[0] = sx(word(call, (r[21].uw[0] + world().dunCollision) + 0x58));
-                        r[18].ud[0] = sx(0xffffffff);
-                        if (r[2].ud[0] != r[18].ud[0])
-                        {
-                            r[3].ud[0] = sx(r[2].uw[0] - 0xc8);
-                            r[2].ud[0] = 5;
-                            bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                            if (r[2].ud[0] == 0)
-                            {
-                                call.ctx->pc = 0x1dbb244; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                            }
-                            r[18].ud[0] = call.ctx->lo;
-                            r[4].ud[0] = sx(world().nowMonstorUnit);
-                            if (sd(r[18].ud[0]) >= 0)
-                            {
-                                r[1].ud[0] = sd(r[18].ud[0]) < 16 ? 1 : 0;
-                                if (r[1].ud[0] != 0)
-                                {
-                                    r[3].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
-                                    r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
-                                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                    DC_MEMBER(MonsterSlot, hitDmgVol, call.ram, r[1].uw[0] - 0x1b70) = r[17].uw[0];
-                                }
-                            }
-                            r[2].ud[0] = 0x3510;
-                            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = sx(world().nowMonstorUnit + r[3].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[5].ud[0] = sx(call.sp() + 0xb0);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                            if (call.callGuest(8, r[25].uw[0], 0x1dbb2b8))
-                                return;
-                        }
-                    L1dbb2b8:
-                        if (call.callGuest(8, 0x1046f8, 0x1dbb2c0))
-                            return;
-                    L1dbb2c0:
-                        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                        f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-                        r[2].ud[0] = 0x4f000000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                        if (call.callGuest(8, 0x1110b0, 0x1dbb2f4))
-                            return;
-                    L1dbb2f4:
-                        r[19] = r[2];
-                        r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50));
-                        r[2].ud[0] = 0x40000;
-                        r[2].ud[0] = r[3].ud[0] & r[2].ud[0];
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = sd(r[19].ud[0]) < 20 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[2].ud[0] = sx(0xffffffff);
-                                if (r[18].ud[0] != r[2].ud[0])
-                                {
-                                    r[2].ud[0] = sx(world().dunStatus);
-                                    r[4].ud[0] = sx(r[2].uw[0] + 0x4346);
-                                    r[3].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[2].uw[0]);
-                                    r[1].ud[0] = sd(r[3].ud[0]) < 11 ? 1 : 0;
-                                    if (r[1].ud[0] == 0)
-                                    {
-                                        r[2].ud[0] = 5;
-                                        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                                        if (r[2].ud[0] == 0)
-                                        {
-                                            call.ctx->pc = 0x1dbb34c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                                        }
-                                        r[23].ud[0] = call.ctx->lo;
-                                        r[2].ud[0] = DC_MEMBER(CDngStatusData, money, call.ram, r[4].uw[0]);
-                                        r[2].ud[0] = sx(r[2].uw[0] - r[23].uw[0]);
-                                        DC_MEMBER(CDngStatusData, money, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                        r[4].ud[0] = 0xdf;
-                                        r[5].ud[0] = sx(0xffffffff);
-                                        r[6] = {};
-                                        if (call.callGuest(8, 0x15a6b0, 0x1dbb374))
-                                            return;
-                                    L1dbb374:
-                                        r[4].ud[0] = sx(world().nowMonstorUnit);
-                                        r[3].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
-                                        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
-                                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4) + r[23].uw[0]);
-                                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                        DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4) = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = 0xb5;
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                    }
-                                }
-                            }
-                        }
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50)) & 0x1000;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = sd(r[19].ud[0]) < 65 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[4].ud[0] = 8;
-                                if (call.callGuest(8, 0x1b1bb0, 0x1dbb3f4))
-                                    return;
-                            }
-                        }
-                    L1dbb3f4:
-                        r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50));
-                        r[2].ud[0] = 0x100000;
-                        r[2].ud[0] = r[3].ud[0] & r[2].ud[0];
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[4].ud[0] = 4;
-                            if (call.callGuest(8, 0x1b1bb0, 0x1dbb414))
-                                return;
-                        }
-                    L1dbb414:
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50)) & 0x100;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = sd(r[19].ud[0]) < 65 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[4].ud[0] = sx(world().dunStatus);
-                                r[5].ud[0] = 0x84;
-                                if (call.callGuest(8, 0x1be460, 0x1dbb440))
-                                    return;
-                            L1dbb440:
-                                r[3].ud[0] = sx(0xffffffff);
-                                if (r[2].ud[0] == r[3].ud[0])
-                                {
-                                    r[4].ud[0] = 4;
-                                    if (call.callGuest(8, 0x1b1bb0, 0x1dbb458))
-                                        return;
-                                L1dbb458:
-                                    goto L1dbb4c8;
-                                }
-                                r[4].ud[0] = sx((((r[2].uw[0] << 2) + world().dunStatus) + 0xb1c) + 0x7ff8);
-                                r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) - 0x1);
-                                DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) = r[3].uw[0];
-                                if (sd(r[3].ud[0]) <= 0)
-                                {
-                                    r[4].ud[0] = sx(r[2].uw[0] + 0x1);
-                                    if (call.callGuest(8, 0x1dbf9d0, 0x1dbb494)) // DelActiveItem
-                                        return;
-                                L1dbb494:
-                                    r[2].ud[0] = 0xb7;
-                                    r[1].ud[0] = 0x1ea0000;
-                                    dngMessMan(call.ram).messageId = r[2].uw[0];
-                                    r[4].ud[0] = 0x84;
-                                    if (call.callGuest(8, 0x1d1000, 0x1dbb4ac))
-                                        return;
-                                L1dbb4ac:
-                                    r[1].ud[0] = 0x1ea0000;
-                                    dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                                    r[2].ud[0] = 0xb4;
-                                    r[1].ud[0] = 0x1ea0000;
-                                    dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                    r[1].ud[0] = 0x1ea0000;
-                                    dngMessMan(call.ram).altWindow = 0;
-                                }
-                            }
-                        }
-                    L1dbb4c8:
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50)) & 0x200;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = sd(r[19].ud[0]) < 65 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[4].ud[0] = sx(world().dunStatus);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x10;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[5].ud[0] = 0x87;
-                                    if (call.callGuest(8, 0x1be460, 0x1dbb510))
-                                        return;
-                                L1dbb510:
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    if (r[2].ud[0] == r[3].ud[0])
-                                    {
-                                        r[4].ud[0] = 0x10;
-                                        if (call.callGuest(8, 0x1b1bb0, 0x1dbb528))
-                                            return;
-                                    L1dbb528:
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = 0xbb;
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                        goto L1dbb5b8;
-                                    }
-                                    r[4].ud[0] = sx((((r[2].uw[0] << 2) + world().dunStatus) + 0xb1c) + 0x7ff8);
-                                    r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) - 0x1);
-                                    DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) = r[3].uw[0];
-                                    if (sd(r[3].ud[0]) <= 0)
-                                    {
-                                        r[4].ud[0] = sx(r[2].uw[0] + 0x1);
-                                        if (call.callGuest(8, 0x1dbf9d0, 0x1dbb584)) // DelActiveItem
-                                            return;
-                                    L1dbb584:
-                                        r[2].ud[0] = 0xb7;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = r[2].uw[0];
-                                        r[4].ud[0] = 0x87;
-                                        if (call.callGuest(8, 0x1d1000, 0x1dbb59c))
-                                            return;
-                                    L1dbb59c:
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                    }
-                                }
-                            }
-                        }
-                    L1dbb5b8:
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50)) & 0x400;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = sd(r[19].ud[0]) < 65 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[4].ud[0] = sx(world().dunStatus);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x20;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[5].ud[0] = 0x85;
-                                    if (call.callGuest(8, 0x1be460, 0x1dbb600))
-                                        return;
-                                L1dbb600:
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    if (r[2].ud[0] == r[3].ud[0])
-                                    {
-                                        r[4].ud[0] = 0x20;
-                                        if (call.callGuest(8, 0x1b1bb0, 0x1dbb618))
-                                            return;
-                                    L1dbb618:
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = 0xb9;
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                        goto L1dbb6a8;
-                                    }
-                                    r[4].ud[0] = sx((((r[2].uw[0] << 2) + world().dunStatus) + 0xb1c) + 0x7ff8);
-                                    r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) - 0x1);
-                                    DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) = r[3].uw[0];
-                                    if (sd(r[3].ud[0]) <= 0)
-                                    {
-                                        r[4].ud[0] = sx(r[2].uw[0] + 0x1);
-                                        if (call.callGuest(8, 0x1dbf9d0, 0x1dbb674)) // DelActiveItem
-                                            return;
-                                    L1dbb674:
-                                        r[2].ud[0] = 0xb7;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = r[2].uw[0];
-                                        r[4].ud[0] = 0x85;
-                                        if (call.callGuest(8, 0x1d1000, 0x1dbb68c))
-                                            return;
-                                    L1dbb68c:
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                    }
-                                }
-                            }
-                        }
-                    L1dbb6a8:
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50)) & 0x800;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[1].ud[0] = sd(r[19].ud[0]) < 65 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[4].ud[0] = sx(world().dunStatus);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x40;
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[5].ud[0] = 0x86;
-                                    if (call.callGuest(8, 0x1be460, 0x1dbb6f0))
-                                        return;
-                                L1dbb6f0:
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    if (r[2].ud[0] == r[3].ud[0])
-                                    {
-                                        r[4].ud[0] = 0x40;
-                                        if (call.callGuest(8, 0x1b1bb0, 0x1dbb708))
-                                            return;
-                                    L1dbb708:
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = 0xba;
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                        goto L1dbb798;
-                                    }
-                                    r[4].ud[0] = sx((((r[2].uw[0] << 2) + world().dunStatus) + 0xb1c) + 0x7ff8);
-                                    r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) - 0x1);
-                                    DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) = r[3].uw[0];
-                                    if (sd(r[3].ud[0]) <= 0)
-                                    {
-                                        r[4].ud[0] = sx(r[2].uw[0] + 0x1);
-                                        if (call.callGuest(8, 0x1dbf9d0, 0x1dbb764)) // DelActiveItem
-                                            return;
-                                    L1dbb764:
-                                        r[2].ud[0] = 0xb7;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).messageId = r[2].uw[0];
-                                        r[4].ud[0] = 0x86;
-                                        if (call.callGuest(8, 0x1d1000, 0x1dbb77c))
-                                            return;
-                                    L1dbb77c:
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                                        r[2].ud[0] = 0xb4;
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-                                        r[1].ud[0] = 0x1ea0000;
-                                        dngMessMan(call.ram).altWindow = 0;
-                                    }
-                                }
-                            }
-                        }
-                    L1dbb798:
-                        r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[20].uw[0] + 0x50));
-                        r[2].ud[0] = 0x80000;
-                        r[2].ud[0] = r[3].ud[0] & r[2].ud[0];
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(world().dunStatus);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, ((r[2].uw[0] << 1) + r[3].uw[0]) + 0x6)));
-                            r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-                        }
-                        r[5].ud[0] = sx(r[21].uw[0] + world().dunCollision);
-                        r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, word4C, call.ram, r[5].uw[0] + 0x4c));
-                        r[2].ud[0] = 3;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[4].ud[0] = sx(call.sp() + 0xc0);
-                            if (call.callGuest(8, 0x121830, 0x1dbb7e8))
-                                return;
-                        L1dbb7e8:
-                            r[2].ud[0] = 0x1cc0000;
-                            r[4].ud[0] = 0x1cbc540;
-                            r[5].ud[0] = 1;
-                            r[6].ud[0] = 0xe6;
-                            r[7].ud[0] = 0x16;
-                            if (call.callGuest(8, 0x12b940, 0x1dbb804))
-                                return;
-                        L1dbb804:
-                            r[1].ud[0] = 0x1dc0000;
-                            r[3].ud[0] = sx(btActStatus(call.ram).attackKind);
-                            r[2].ud[0] = 9;
-                            if (r[3].ud[0] == r[2].ud[0])
-                            {
-                                r[3].ud[0] = sx(world().dunCollision + r[21].uw[0]);
-                                r[2].ud[0] = 0x1dc0000;
-                                r[4].ud[0] = 0x1dc2570;
-                                r[5].ud[0] = sx(r[3].uw[0] + 0x20);
-                                if (call.callGuest(8, 0x121830, 0x1dbb834))
-                                    return;
-                            L1dbb834:
-                                f[1] = 0x41200000;
-                                r[1].ud[0] = 0x1dc0000;
-                                r[1].ud[0] = 0x1dc0000;
-                                velo(call.ram).velX = bozo::fdiv(call.ctx, blowVelo(call.ram).x, f[1]);
-                                r[1].ud[0] = 0x1dc0000;
-                                f[0] = bozo::fdiv(call.ctx, blowVelo(call.ram).z, f[1]);
-                                r[1].ud[0] = 0x1dc0000;
-                                velo(call.ram).velZ = f[0];
-                                r[4].ud[0] = sx(world().dunCollision);
-                                r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, (r[21].uw[0] + r[4].uw[0]) + 0x48));
-                                r[2].ud[0] = 3;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    r[2].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
-                                    DC_ELEMENT(CCollisionData, used, call.ram, r[2].uw[0] + 0x3c00) = 0;
-                                }
-                                r[2].ud[0] = sx(w.btDamageSoundWait);
-                                if (sd(r[2].ud[0]) > 0)
-                                    goto L1dbba8c;
-                                r[4].ud[0] = 0xa2;
-                                r[5].ud[0] = sx(0xffffffff);
-                                r[6] = {};
-                                if (call.callGuest(8, 0x15a6b0, 0x1dbb8a8))
-                                    return;
-                            L1dbb8a8:
-                                r[2].ud[0] = 0x1e;
-                                w.btDamageSoundWait = r[2].uw[0];
-                                goto L1dbba8c;
-                            }
-                            r[4].ud[0] = 0x1af;
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1dbb8cc))
-                                return;
-                        L1dbb8cc:
-                            r[4].ud[0] = 0xa1;
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1dbb8e0))
-                                return;
-                        L1dbb8e0:
-                            r[1].ud[0] = 0x1dc0000;
-                            btActStatus(call.ram).hurtFrames = static_cast<uint16_t>(0xf);
-                            f[12] = 0x43200000;
-                            f[14] = 0x437f0000;
-                            r[2].ud[0] = 0x3f800000;
-                            f[13] = r[2].uw[0];
-                            f[15] = 0;
-                            f[16] = f[15];
-                            if (call.callGuest(8, 0x1dc1000, 0x1dbb918))
-                                return;
-                        L1dbb918:
-                            r[4].ud[0] = sx(world().dunStatus);
-                            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                            r[6].ud[0] = static_cast<uint64_t>(sd(sx(0 - r[17].uw[0]) << 48) >> 48);
-                            r[2].ud[0] = 0x41200000;
-                            f[12] = r[2].uw[0];
-                            if (call.callGuest(8, 0x1be710, 0x1dbb93c))
-                                return;
-                        L1dbb93c:
-                            r[2].ud[0] = 0x1dc0000;
-                            r[2].ud[0] = 0x1dc2840;
-                            r[5].ud[0] = sx(call.sp() + 0xd0);
-                            lq(call.ram, r[2].uw[0], &r[2]);
-                            sq(call.ram, r[5].uw[0], &r[2]);
-                            r[6].ud[0] = sx(world().dunStatus);
-                            r[2].ud[0] = 0x1dc0000;
-                            r[2].ud[0] = 0x1dc1b40;
-                            r[4].ud[0] = sx(call.sp() + 0x130);
-                            lq(call.ram, r[2].uw[0], &r[3]);
-                            r[2].ud[0] = dunCharaHitHeights(call.ram).heights45;
-                            sq(call.ram, r[4].uw[0], &r[3]);
-                            dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
-                            r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                            f[0] = DC_ELEMENT(BtCheckDamageProcFrame, blowHeights, call.ram, r[2].uw[0] + 0x130);
-                            DC_MEMBER(BtCheckDamageProcFrame, blowPos.y, call.ram, call.sp() + 0xd4) = f[0];
-                            r[4].ud[0] = sx(world().dunHitValues);
-                            r[6] = r[17];
-                            r[7].ud[0] = 2;
-                            r[1].ud[0] = 0x1ea0000;
-                            r[8].ud[0] = sx(charaMain(call.ram).rootFrame);
-                            if (call.callGuest(8, 0x1b6300, 0x1dbb9a0))
-                                return;
-                        L1dbb9a0:
-                            r[3].ud[0] = sx(world().dunCollision + r[21].uw[0]);
-                            r[2].ud[0] = 0x1dc0000;
-                            r[4].ud[0] = 0x1dc2570;
-                            r[5].ud[0] = sx(r[3].uw[0] + 0x20);
-                            if (call.callGuest(8, 0x121830, 0x1dbb9bc))
-                                return;
-                        L1dbb9bc:
-                            r[2].ud[0] = 0x1dc0000;
-                            r[4].ud[0] = 0x1dc2570;
-                            if (call.callGuest(8, 0x1dc0e80, 0x1dbb9cc)) // unitBlowActionRot
-                                return;
-                        L1dbb9cc:
-                            r[4].ud[0] = sx(world().dunCollision);
-                            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, (r[21].uw[0] + r[4].uw[0]) + 0x48));
-                            r[2].ud[0] = 3;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
-                                DC_ELEMENT(CCollisionData, used, call.ram, r[2].uw[0] + 0x3c00) = 0;
-                            }
-                            r[3].ud[0] = sx(world().dunStatus);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, ((r[2].uw[0] << 1) + r[3].uw[0]) + 0x12)));
-                            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[1].ud[0] = 0x1dc0000;
-                                btActStatus(call.ram).attackRunning = 5u;
-                                r[1].ud[0] = 0x1dc0000;
-                                btActStatus(call.ram).motion = 6u;
-                                r[1].ud[0] = 0x1ea0000;
-                                r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                                f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0] + 0x60));
-                                r[1].ud[0] = 0x1ea0000;
-                                charaMain(call.ram).motionFrame = f[0];
-                            }
-                            else
-                            {
-                                r[2].ud[0] = 4;
-                                r[1].ud[0] = 0x1dc0000;
-                                btActStatus(call.ram).attackRunning = r[2].uw[0];
-                                r[1].ud[0] = 0x1dc0000;
-                                btActStatus(call.ram).motion = r[2].uw[0];
-                                r[1].ud[0] = 0x1ea0000;
-                                r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                                f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0] + 0x40));
-                                r[1].ud[0] = 0x1ea0000;
-                                charaMain(call.ram).motionFrame = f[0];
-                            }
-                            world().dunBattleTold = 1;
-                            world().dunTarget = 0;
-                            r[2].ud[0] = 0xa0;
-                            r[1].ud[0] = 0x1dc0000;
-                            btActStatus(call.ram).hitRecover = r[2].uw[0];
-                        }
-                    L1dbba8c:
-                        r[3].ud[0] = sx(world().dunCollision);
-                        r[4].ud[0] = sx(DC_MEMBER(CollisionEntry, word4C, call.ram, (r[21].uw[0] + r[3].uw[0]) + 0x4c));
-                        r[2].ud[0] = 2;
-                        if (r[4].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 4;
-                            if (r[4].ud[0] != r[2].ud[0])
-                                goto L1dbbe7c;
-                        }
-                        r[5].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
-                        r[4].ud[0] = sx(call.sp() + 0xe0);
-                        if (call.callGuest(8, 0x121830, 0x1dbbac0))
-                            return;
-                    L1dbbac0:
-                        r[2].ud[0] = 0x1cc0000;
-                        r[4].ud[0] = 0x1cbc540;
-                        r[5].ud[0] = 1;
-                        r[6].ud[0] = 0xdc;
-                        r[7].ud[0] = 0xc;
-                        if (call.callGuest(8, 0x12b940, 0x1dbbadc))
-                            return;
-                    L1dbbadc:
-                        if (r[30].ud[0] != 0)
-                        {
-                            r[4].ud[0] = sx(call.sp() + 0xf0);
-                            r[2].ud[0] = 0x1ea0000;
-                            r[5].ud[0] = 0x1ea1d30;
-                            if (call.callGuest(8, 0x121830, 0x1dbbaf8))
-                                return;
-                        L1dbbaf8:
-                            r[2].ud[0] = sx(0xffffffff);
-                            if (r[18].ud[0] != r[2].ud[0])
-                            {
-                                f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = f[0];
-                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4) = 0;
-                                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-                                f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8));
-                                DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8) = f[0];
-                            }
-                            else
-                            {
-                                f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0));
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = f[0];
-                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4) = 0;
-                                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-                                f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xe8));
-                                DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8) = f[0];
-                            }
-                            r[2].ud[0] = 0x1ec0000;
-                            r[4].ud[0] = 0x1ec4940;
-                            r[5].ud[0] = sx(call.sp() + 0xe0);
-                            if (call.callGuest(8, 0x121830, 0x1dbbb68))
-                                return;
-                        L1dbbb68:
-                            r[1].ud[0] = 0x1ec0000;
-                            myHitPointMark(call.ram).shown = 1;
-                            r[1].ud[0] = 0x1ec0000;
-                            myHitPointMark(call.ram).blink = 0;
-                            r[1].ud[0] = 0x1ec0000;
-                            myHitPointMark(call.ram).timer = 0x10;
-                            f[1] = 0x40000000;
-                            r[1].ud[0] = 0x1dc0000;
-                            velo(call.ram).velX = bozo::fdiv(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0), f[1]);
-                            f[0] = bozo::fdiv(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8), f[1]);
-                            r[1].ud[0] = 0x1dc0000;
-                            velo(call.ram).velZ = f[0];
-                            r[4].ud[0] = sx(world().dunCollision);
-                            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, (r[21].uw[0] + r[4].uw[0]) + 0x48));
-                            r[2].ud[0] = 3;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
-                                DC_ELEMENT(CCollisionData, used, call.ram, r[2].uw[0] + 0x3c00) = 0;
-                            }
-                            r[2].ud[0] = sx(w.btDamageSoundWait);
-                            if (sd(r[2].ud[0]) > 0)
-                                goto L1dbbe7c;
-                            r[4].ud[0] = 0xa2;
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1dbbbf4))
-                                return;
-                        L1dbbbf4:
-                            r[2].ud[0] = 0x1e;
-                            w.btDamageSoundWait = r[2].uw[0];
-                            goto L1dbbe7c;
-                        }
-                        r[4].ud[0] = 0x1ae;
-                        r[5].ud[0] = sx(0xffffffff);
-                        r[6] = {};
-                        if (call.callGuest(8, 0x15a6b0, 0x1dbbc18))
-                            return;
-                    L1dbbc18:
-                        r[4].ud[0] = 0xa1;
-                        r[5].ud[0] = sx(0xffffffff);
-                        r[6] = {};
-                        if (call.callGuest(8, 0x15a6b0, 0x1dbbc2c))
-                            return;
-                    L1dbbc2c:
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).hurtFrames = static_cast<uint16_t>(0x19);
-                        f[12] = 0x42a00000;
-                        f[13] = 0x3f800000;
-                        r[2].ud[0] = 0x437f0000;
-                        f[14] = r[2].uw[0];
-                        f[15] = 0;
-                        f[16] = f[15];
-                        if (call.callGuest(8, 0x1dc1000, 0x1dbbc64))
-                            return;
-                    L1dbbc64:
-                        r[4].ud[0] = sx(world().dunStatus);
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                        r[6].ud[0] = static_cast<uint64_t>(sd(sx(0 - r[17].uw[0]) << 48) >> 48);
-                        r[2].ud[0] = 0x41200000;
-                        f[12] = r[2].uw[0];
-                        if (call.callGuest(8, 0x1be710, 0x1dbbc88))
-                            return;
-                    L1dbbc88:
-                        r[4].ud[0] = sx(world().dunCollision);
-                        r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, (r[21].uw[0] + r[4].uw[0]) + 0x48));
-                        r[2].ud[0] = 3;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
-                            DC_ELEMENT(CCollisionData, used, call.ram, r[2].uw[0] + 0x3c00) = 0;
-                        }
-                        r[2].ud[0] = 0x1dc0000;
-                        r[2].ud[0] = 0x1dc2850;
-                        r[5].ud[0] = sx(call.sp() + 0x100);
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, r[5].uw[0], &r[2]);
-                        r[6].ud[0] = sx(world().dunStatus);
-                        r[2].ud[0] = 0x1dc0000;
-                        r[2].ud[0] = 0x1dc1b40;
-                        r[4].ud[0] = sx(call.sp() + 0x150);
-                        lq(call.ram, r[2].uw[0], &r[3]);
-                        r[2].ud[0] = dunCharaHitHeights(call.ram).heights45;
-                        sq(call.ram, r[4].uw[0], &r[3]);
-                        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
-                        r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                        f[0] = DC_ELEMENT(BtCheckDamageProcFrame, trapHeights, call.ram, r[2].uw[0] + 0x150);
-                        DC_MEMBER(BtCheckDamageProcFrame, trapPos.y, call.ram, call.sp() + 0x104) = f[0];
-                        r[4].ud[0] = sx(world().dunHitValues);
-                        r[6] = r[17];
-                        r[7].ud[0] = 2;
-                        r[1].ud[0] = 0x1ea0000;
-                        r[8].ud[0] = sx(charaMain(call.ram).rootFrame);
-                        if (call.callGuest(8, 0x1b6300, 0x1dbbd10))
-                            return;
-                    L1dbbd10:
-                        r[2].ud[0] = sb(w.btDamageEffectSlotSet);
-                        if (r[2].ud[0] == 0)
-                        {
-                            w.btDamageEffectSlot = 0;
-                            r[2].ud[0] = 1;
-                            w.btDamageEffectSlotSet = static_cast<uint8_t>(r[2].uw[0]);
-                        }
-                        r[2].ud[0] = sx(w.btDamageEffectSlot);
-                        r[3].ud[0] = sx(r[2].uw[0] << 5);
-                        r[2].ud[0] = 0x1ec0000;
-                        r[2].ud[0] = 0x1ec4940;
-                        r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        r[4] = r[16];
-                        r[5].ud[0] = sx(call.sp() + 0xe0);
-                        if (call.callGuest(8, 0x121830, 0x1dbbd4c))
-                            return;
-                    L1dbbd4c:
-                        DC_FIELD(CHitPointMark, shown, call.ram, r[16].uw[0]) = 1;
-                        DC_FIELD(CHitPointMark, blink, call.ram, r[16].uw[0]) = 0;
-                        DC_FIELD(CHitPointMark, timer, call.ram, r[16].uw[0]) = 0x10;
-                        r[3].ud[0] = sx(w.btDamageEffectSlot);
-                        r[2].ud[0] = sd(r[3].ud[0]) < 15 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            w.btDamageEffectSlot = 0;
+                            BtSetStatusErr(16);
+                            dngMessMan().messageId = 187;
+                            dngMessMan().framesLeft = 180;
+                            dngMessMan().altWindow = 0;
                         }
                         else
                         {
-                            r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                            w.btDamageEffectSlot = r[2].uw[0];
+                            int n15 = (actItemSlot2 << 2) + w.dunStatus + 35604;
+                            int n16 = Element(CDngStatusData, activeItemUses, uint32_t(n15)) - 1;
+                            Element(CDngStatusData, activeItemUses, uint32_t(n15)) = n16;
+                            if (n16 <= 0)
+                            {
+                                DelActiveItem(actItemSlot2 + 1);
+                                dngMessMan().messageId = 183;
+                                dngMessMan().itemName1 = GetCommonItemDataSystemMsg(135);
+                                dngMessMan().framesLeft = 180;
+                                dngMessMan().altWindow = 0;
+                            }
                         }
-                        f[1] = w.dunMoveDist;
-                        f[0] = gpWord(call, -0x7c24);
+                    }
+                }
+                if (collisionEntry->attribute & 1024 && fptosi2 < 65)
+                {
+                    Pointer<CDngStatusData> dunStatus5(w.dunStatus);
+                    if (!(dunStatus5->statusErrors[int8_t(dunStatus5->chara)] & 32))
+                    {
+                        int actItemSlot3 = CDngStatusData_CheckActItemSlot(dunStatus5, 133);
+                        if (actItemSlot3 == -1)
                         {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1dbbdb8;
+                            BtSetStatusErr(32);
+                            dngMessMan().messageId = 185;
+                            dngMessMan().framesLeft = 180;
+                            dngMessMan().altWindow = 0;
                         }
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).attackRunning = 0;
-                        r[2].ud[0] = 0x1d;
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).motion = r[2].uw[0];
-                        goto L1dbbde4;
-                    L1dbbdb8:
-                        r[2].ud[0] = 4;
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).attackRunning = r[2].uw[0];
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).motion = r[2].uw[0];
-                        r[1].ud[0] = 0x1ea0000;
-                        r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                        f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0] + 0x40));
-                        r[1].ud[0] = 0x1ea0000;
-                        charaMain(call.ram).motionFrame = f[0];
-                    L1dbbde4:
-                        world().dunBattleTold = 1;
-                        r[1].ud[0] = 0x1dc0000;
-                        btActStatus(call.ram).hitRecover = 0x50u;
-                        r[3].ud[0] = sx(word(call, (r[21].uw[0] + world().dunCollision) + 0x4c));
-                        r[2].ud[0] = 4;
-                        if (r[3].ud[0] == r[2].ud[0])
+                        else
                         {
-                            r[1].ud[0] = 0x1dc0000;
-                            btActStatus(call.ram).hitRecover = 8u;
-                            f[12] = 0x41200000;
-                            f[13] = 0x3f800000;
-                            r[2].ud[0] = 0x437f0000;
-                            f[14] = r[2].uw[0];
-                            f[15] = 0;
-                            f[16] = f[15];
-                            if (call.callGuest(8, 0x1dc1000, 0x1dbbe48))
-                                return;
-                        L1dbbe48:
-                            goto L1dbbe7c;
+                            int n17 = (actItemSlot3 << 2) + w.dunStatus + 35604;
+                            int n18 = Element(CDngStatusData, activeItemUses, uint32_t(n17)) - 1;
+                            Element(CDngStatusData, activeItemUses, uint32_t(n17)) = n18;
+                            if (n18 <= 0)
+                            {
+                                DelActiveItem(actItemSlot3 + 1);
+                                dngMessMan().messageId = 183;
+                                dngMessMan().itemName1 = GetCommonItemDataSystemMsg(133);
+                                dngMessMan().framesLeft = 180;
+                                dngMessMan().altWindow = 0;
+                            }
                         }
-                        f[12] = 0x42a00000;
-                        f[14] = 0x437f0000;
-                        r[2].ud[0] = 0x3f800000;
-                        f[13] = r[2].uw[0];
-                        f[15] = 0;
-                        f[16] = f[15];
-                        if (call.callGuest(8, 0x1dc1000, 0x1dbbe7c))
-                            return;
+                    }
+                }
+                if (collisionEntry->attribute & 2048 && fptosi2 < 65)
+                {
+                    Pointer<CDngStatusData> dunStatus6(w.dunStatus);
+                    if (!(dunStatus6->statusErrors[int8_t(dunStatus6->chara)] & 64))
+                    {
+                        int actItemSlot4 = CDngStatusData_CheckActItemSlot(dunStatus6, 134);
+                        if (actItemSlot4 == -1)
+                        {
+                            BtSetStatusErr(64);
+                            dngMessMan().messageId = 186;
+                            dngMessMan().framesLeft = 180;
+                            dngMessMan().altWindow = 0;
+                        }
+                        else
+                        {
+                            int n19 = (actItemSlot4 << 2) + w.dunStatus + 35604;
+                            int n20 = Element(CDngStatusData, activeItemUses, uint32_t(n19)) - 1;
+                            Element(CDngStatusData, activeItemUses, uint32_t(n19)) = n20;
+                            if (n20 <= 0)
+                            {
+                                DelActiveItem(actItemSlot4 + 1);
+                                dngMessMan().messageId = 183;
+                                dngMessMan().itemName1 = GetCommonItemDataSystemMsg(134);
+                                dngMessMan().framesLeft = 180;
+                                dngMessMan().altWindow = 0;
+                            }
+                        }
+                    }
+                }
+                if (collisionEntry->attribute & 0x80000)
+                {
+                    Pointer<CDngStatusData> dunStatus7(w.dunStatus);
+                    n5 = int16_t(dunStatus7->hpMax[int8_t(dunStatus7->chara)]) >> 1;
+                }
+                Pointer<CollisionEntry> collisionEntry2(n4 + w.dunCollision);
+                if (collisionEntry2->word4C == 3)
+                {
+                    sceVu0CopyVector(frame + 0xc0, collisionEntry2.address);
+                    CGamePad_SetVibration(0x1cbc540, 1, 230, 22);
+                    if (btActStatus().attackKind == 9)
+                    {
+                        sceVu0CopyVector(0x1dc2570, w.dunCollision + n4 + 32);
+                        velo().velX = (asFloat(blowVelo().x) / 10.0f).bits;
+                        velo().velZ = (asFloat(blowVelo().z) / 10.0f).bits;
+                        Pointer<CCollisionData> dunCollision(w.dunCollision);
+                        if (Pointer<CollisionEntry>(n4 + dunCollision.address)->targetMask != 3)
+                            dunCollision->used[hitUser] = 0;
+                        if (w.btDamageSoundWait <= 0)
+                        {
+                            SndSePlay(162, -1, 0);
+                            w.btDamageSoundWait = 30;
+                        }
+                    }
+                    else
+                    {
+                        SndSePlay(431, -1, 0);
+                        SndSePlay(161, -1, 0);
+                        btActStatus().hurtFrames = 15;
+                        setUnitAmbientAnime(160.0f, 1.0f, 255.0f, 0.0f, 0.0f);
+                        Pointer<CDngStatusData> dunStatus8(w.dunStatus);
+                        CUserStatus_AddNowLife(dunStatus8, int8_t(dunStatus8->chara), int16_t(0 - n5), 10.0f);
+                        int n21 = frame + 0xd0;
+                        *Pointer<Quad>(n21) = *Pointer<Quad>(0x1dc2840);
+                        int n22 = frame + 0x130;
+                        uint64_t heights452 = dunCharaHitHeights().heights45;
+                        *Pointer<Quad>(n22) = *Pointer<Quad>(0x1dc1b40);
+                        *Pointer<uint64_t>(n22 + 16) = heights452;
+                        Member(BtCheckDamageProcFrame, blowPos.y, frame + 0xd4) = Pointer<BtCheckDamageProcFrame>(frame + 0)->blowHeights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)];
+                        HitValueEntry(w.dunHitValues, n21, n5, 2, charaMain().rootFrame);
+                        sceVu0CopyVector(0x1dc2570, w.dunCollision + n4 + 32);
+                        unitBlowActionRot(0x1dc2570);
+                        Pointer<CCollisionData> dunCollision2(w.dunCollision);
+                        if (Pointer<CollisionEntry>(n4 + dunCollision2.address)->targetMask != 3)
+                            dunCollision2->used[hitUser] = 0;
+                        Pointer<CDngStatusData> dunStatus9(w.dunStatus);
+                        if (n5 < int16_t(dunStatus9->hp[int8_t(dunStatus9->chara)]))
+                        {
+                            btActStatus().attackRunning = 5;
+                            btActStatus().motion = 6;
+                            charaMain().motionFrame = Float(int(Pointer<MotionInfo>(charaMain().keyData + 96)->startFrame)).bits;
+                        }
+                        else
+                        {
+                            btActStatus().attackRunning = 4;
+                            btActStatus().motion = 4;
+                            charaMain().motionFrame = Float(int(Pointer<MotionInfo>(charaMain().keyData + 64)->startFrame)).bits;
+                        }
+                        w.dunBattleTold = 1;
+                        w.dunTarget = 0;
+                        btActStatus().hitRecover = 160;
+                    }
+                }
+                int dunCollision3 = w.dunCollision;
+                int word4C = Pointer<CollisionEntry>(n4 + dunCollision3)->word4C;
+                if (word4C == 2 || word4C == 4)
+                {
+                    sceVu0CopyVector(frame + 0xe0, dunCollision3 + n4);
+                    CGamePad_SetVibration(0x1cbc540, 1, 220, 12);
+                    if (n2)
+                    {
+                        sceVu0CopyVector(frame + 0xf0, 0x1ea1d30);
+                        if (n7 != -1)
+                        {
+                            Pointer<FVector>(frame + 0xf0)->x = (asFloat(Pointer<FVector>(frame + 0xf0)->x) - asFloat(Pointer<FVector>(frame + 0xb0)->x)).bits;
+                            Member(FVector, y, frame + 0xf4) = 0;
+                            Member(FVector, z, frame + 0xf8) = (asFloat(Member(FVector, z, frame + 0xf8)) - asFloat(Member(FVector, z, frame + 0xb8))).bits;
+                        }
+                        else
+                        {
+                            Pointer<FVector>(frame + 0xf0)->x = (asFloat(Pointer<FVector>(frame + 0xf0)->x) - asFloat(Pointer<FVector>(frame + 0xe0)->x)).bits;
+                            Member(FVector, y, frame + 0xf4) = 0;
+                            Member(FVector, z, frame + 0xf8) = (asFloat(Member(FVector, z, frame + 0xf8)) - asFloat(Member(FVector, z, frame + 0xe8))).bits;
+                        }
+                        sceVu0CopyVector(0x1ec4940, frame + 0xe0);
+                        myHitPointMark().shown = 1;
+                        myHitPointMark().blink = 0;
+                        myHitPointMark().timer = 16;
+                        velo().velX = (asFloat(Pointer<FVector>(frame + 0xf0)->x) / 2.0f).bits;
+                        velo().velZ = (asFloat(Member(FVector, z, frame + 0xf8)) / 2.0f).bits;
+                        Pointer<CCollisionData> dunCollision4(w.dunCollision);
+                        if (Pointer<CollisionEntry>(n4 + dunCollision4.address)->targetMask != 3)
+                            dunCollision4->used[hitUser] = 0;
+                        if (w.btDamageSoundWait <= 0)
+                        {
+                            SndSePlay(162, -1, 0);
+                            w.btDamageSoundWait = 30;
+                        }
+                    }
+                    else
+                    {
+                        SndSePlay(430, -1, 0);
+                        SndSePlay(161, -1, 0);
+                        btActStatus().hurtFrames = 25;
+                        setUnitAmbientAnime(80.0f, 1.0f, 255.0f, 0.0f, 0.0f);
+                        Pointer<CDngStatusData> dunStatus10(w.dunStatus);
+                        CUserStatus_AddNowLife(dunStatus10, int8_t(dunStatus10->chara), int16_t(0 - n5), 10.0f);
+                        Pointer<CCollisionData> dunCollision5(w.dunCollision);
+                        if (Pointer<CollisionEntry>(n4 + dunCollision5.address)->targetMask != 3)
+                            dunCollision5->used[hitUser] = 0;
+                        int n23 = frame + 0x100;
+                        *Pointer<Quad>(n23) = *Pointer<Quad>(0x1dc2850);
+                        int n24 = frame + 0x150;
+                        uint64_t heights453 = dunCharaHitHeights().heights45;
+                        *Pointer<Quad>(n24) = *Pointer<Quad>(0x1dc1b40);
+                        *Pointer<uint64_t>(n24 + 16) = heights453;
+                        Member(BtCheckDamageProcFrame, trapPos.y, frame + 0x104) = Pointer<BtCheckDamageProcFrame>(frame + 0)->trapHeights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)];
+                        HitValueEntry(w.dunHitValues, n23, n5, 2, charaMain().rootFrame);
+                        if (!w.btDamageEffectSlotSet)
+                        {
+                            w.btDamageEffectSlot = 0;
+                            w.btDamageEffectSlotSet = 1;
+                        }
+                        Pointer<CHitPointMark> hitPointMark((w.btDamageEffectSlot << 5) + 0x1ec4940);
+                        sceVu0CopyVector(hitPointMark.address, frame + 0xe0);
+                        hitPointMark->shown = 1;
+                        hitPointMark->blink = 0;
+                        hitPointMark->timer = 16;
+                        int btDamageEffectSlot = w.btDamageEffectSlot;
+                        if (btDamageEffectSlot >= 15)
+                            w.btDamageEffectSlot = 0;
+                        else
+                            w.btDamageEffectSlot = btDamageEffectSlot + 1;
+                        if (asFloat(w.dunMoveDist) < asFloat(*Pointer<uint32_t>(0x2a1bcc)))
+                        {
+                            btActStatus().attackRunning = 4;
+                            btActStatus().motion = 4;
+                            charaMain().motionFrame = Float(int(Pointer<MotionInfo>(charaMain().keyData + 64)->startFrame)).bits;
+                        }
+                        else
+                        {
+                            btActStatus().attackRunning = 0;
+                            btActStatus().motion = 29;
+                        }
+                        w.dunBattleTold = 1;
+                        btActStatus().hitRecover = 80;
+                        if (*Pointer<uint32_t>(n4 + w.dunCollision + 76) == 4)
+                        {
+                            btActStatus().hitRecover = 8;
+                            setUnitAmbientAnime(10.0f, 1.0f, 255.0f, 0.0f, 0.0f);
+                        }
+                        else
+                            setUnitAmbientAnime(80.0f, 1.0f, 255.0f, 0.0f, 0.0f);
                     }
                 }
             }
-        L1dbbe7c:
-            r[1].ud[0] = 0x1d50000;
-            r[2].ud[0] = sx(world().debugStatus.setting50);
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[3].ud[0] = sx(world().dunStatus);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                r[3].ud[0] = sx((r[2].uw[0] << 1) + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6)));
-                DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[2] = r[22];
         }
-        call.close(0x170, saves);
+        if (w.debugStatus.setting50 > 0)
+        {
+            Pointer<CDngStatusData> dunStatus11(w.dunStatus);
+            Pointer<CDngStatusData> dngStatusData2((int8_t(dunStatus11->chara) << 1) + dunStatus11.address);
+            dngStatusData2->hp[0] = dngStatusData2->hpMax[0];
+        }
+        return n;
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dbafd0, 0x1dbb09c, 0x1dbb0e0, 0x1dbb15c, 0x1dbb1bc, 0x1dbb1fc, 0x1dbb2b8, 0x1dbb2c0,
-                            0x1dbb2f4, 0x1dbb374, 0x1dbb3f4, 0x1dbb414, 0x1dbb440, 0x1dbb458, 0x1dbb494, 0x1dbb4ac,
-                            0x1dbb510, 0x1dbb528, 0x1dbb584, 0x1dbb59c, 0x1dbb600, 0x1dbb618, 0x1dbb674, 0x1dbb68c,
-                            0x1dbb6f0, 0x1dbb708, 0x1dbb764, 0x1dbb77c, 0x1dbb7e8, 0x1dbb804, 0x1dbb834, 0x1dbb8a8,
-                            0x1dbb8cc, 0x1dbb8e0, 0x1dbb918, 0x1dbb93c, 0x1dbb9a0, 0x1dbb9bc, 0x1dbb9cc, 0x1dbbac0,
-                            0x1dbbadc, 0x1dbbaf8, 0x1dbbb68, 0x1dbbbf4, 0x1dbbc18, 0x1dbbc2c, 0x1dbbc64, 0x1dbbc88,
-                            0x1dbbd10, 0x1dbbd4c, 0x1dbbe48, 0x1dbbe7c);
 
     // void motionDrive(): one frame of the dungeon's motions: the characters and motion models stepped
     // (CCharacter::Step, CMotionModel::Step), their frames placed and turned (CFrame::SearchFrame, SetRotType,
@@ -1191,8 +573,8 @@ namespace dc::game
             {
                 if (!Element(EdEventInfo, npcStopOf, uint32_t((i << 2) + 0x1d3d344)))
                 {
-                    int n4 = (i << 5) + i;
-                    int n5 = ((n4 + (n4 << 2)) << 5) + 0x1ea8460;
+                    int n4 = i * 33;
+                    int n5 = n4 * 160 + 0x1ea8460;
                     CNPCharacter_ShadowStep(n5);
                     CNPCharacter_Step(n5);
                 }
@@ -1209,13 +591,13 @@ namespace dc::game
             int chara2 = int8_t(dunStatus->chara);
             int n6 = dunStatus.address + 17216;
             int n7 = int8_t(*Pointer<uint8_t>(n6 + chara2));
-            int n8 = dunStatus.address + chara2 * 2728 + (((n7 << 5) - n7) << 3);
+            int n8 = dunStatus.address + chara2 * 2728 + n7 * 248;
             Pointer<WeaponHave> weaponHave(n8 + 17676);
             if (asFloat(Member(WeaponHave, whp, uint32_t(n8 + 17692))) <= 10.0f)
             {
                 int n9 = int8_t(chara2);
                 int n10 = int8_t(*Pointer<uint8_t>(n6 + n9));
-                if (int16_t(Pointer<WeaponHave>((((n10 << 5) - n10) << 3) + (n9 * 2728 + dunStatus.address) + 17676)->weaponId) != *Pointer<uint32_t>((n9 << 2) + 0x1dc1b00))
+                if (int16_t(Pointer<WeaponHave>(n10 * 248 + (n9 * 2728 + dunStatus.address) + 17676)->weaponId) != *Pointer<uint32_t>((n9 << 2) + 0x1dc1b00))
                 {
                     if (!w.motionSoundWaitSet)
                     {
@@ -1223,7 +605,7 @@ namespace dc::game
                         w.motionSoundWaitSet = 1;
                     }
                     int fptosi2 = fptosi(asFloat(weaponHave->whp));
-                    int n11 = ((fptosi2 << 2) + fptosi2) << 1;
+                    int n11 = fptosi2 * 10;
                     if (n11 < 11)
                         n11 = 10;
                     int motionSoundWait = w.motionSoundWait;
@@ -1395,7 +777,7 @@ namespace dc::game
         }
         if (int16_t(btActStatus().hurtFrames) > 0)
         {
-            btActStatus().hurtShake = fptosi(16.0f * Float(at_1046f8()) / 2.1474836e+09f) - 8;
+            btActStatus().hurtShake = fptosi(16.0f * Float(rand()) / 2.1474836e+09f) - 8;
             btActStatus().hurtFrames--;
         }
         btActStatus().sinceAttack++;
@@ -1429,21 +811,21 @@ namespace dc::game
         CDngMessageMan_SetStatus_Dry(0x1ea7690, waterMax, water, asFloat(dunStatus6->water[int8_t(dunStatus6->chara)]));
         BtStatusAlarmAnime();
         for (int i3 = 0; turn(i3 < w.teigiFrameAnimCount); i3++)
-            ObjAnimePlay((((i3 << 3) + i3) << 4) + 0x1d81f20);
+            ObjAnimePlay(i3 * 144 + 0x1d81f20);
         int nowDngMap = w.nowDngMap;
         CFireOmni_FireStep(nowDngMap + 80);
         CFireOmni_RasterStep(nowDngMap + 80);
         CWeaponEffect_Step(0x1e58f40);
         for (int i4 = 0; turn(i4 < 4); i4++)
-            CWeaponElement_Step((((i4 << 5) - i4) << 6) + 0x1e59480);
+            CWeaponElement_Step(i4 * 1984 + 0x1e59480);
         for (int i5 = 0; turn(i5 < 32); i5++)
-            CHitValue_Step((((i5 << 1) + i5) << 5) + 0x1ec7940);
+            CHitValue_Step(i5 * 96 + 0x1ec7940);
         CMainItemModel_Step(0x1ec5060);
         CHitMark_Step(0x1ebdae0);
         for (int i6 = 0; turn(i6 < 16); i6++)
         {
-            int n21 = (i6 << 4) + i6;
-            CHitMark_Step((((n21 << 2) - n21) << 5) + 0x1ebe140);
+            int n21 = i6 * 17;
+            CHitMark_Step(n21 * 96 + 0x1ebe140);
             int n22 = i6 << 5;
             CHitPointMark_Step(n22 + 0x1ec4740);
             CHitPointMark_Step(n22 + 0x1ec4940);
@@ -1475,7 +857,7 @@ namespace dc::game
         if (int(btActStatus().shakeFrames) > 0)
         {
             Float shakeAmount = asFloat(btActStatus().shakeAmount);
-            btActStatus().shakeOffset = (2.0f * (shakeAmount * Float(at_1046f8())) / 2.1474836e+09f - shakeAmount).bits;
+            btActStatus().shakeOffset = (2.0f * (shakeAmount * Float(rand())) / 2.1474836e+09f - shakeAmount).bits;
             btActStatus().shakeAmount = (asFloat(btActStatus().shakeAmount) - asFloat(btActStatus().shakeDecay)).bits;
             btActStatus().shakeFrames--;
         }
@@ -1494,7 +876,7 @@ namespace dc::game
         CRandomItem_Step(w.dunRandomItem);
         CStealItem_Step(0x1ea8300);
         for (int i7 = 0; turn(i7 < 3); i7++)
-            CItemBombEffect_Step((((i7 << 1) + i7) << 6) + 0x1effed0);
+            CItemBombEffect_Step(i7 * 192 + 0x1effed0);
         for (int i8 = 0; turn(i8 < 5); i8++)
             CSHOT_EFFECT_Step(i8 * 41312 + 0x1e5b380);
         CShockWave_Step(w.dunBombLight);
@@ -1515,13 +897,13 @@ namespace dc::game
     // character's turn (setShotVector, 5.0), the shot started in the first free one of the shots (dunShots: their
     // 12 places and velocities at + 0x40 / + 0x1C0, active flags at + 0x3D0), its sound; the sword's damage
     // (SwordDmgCheck1).
-    DC_OVERLAY_FUNCTION(dun, 0x1dbc930, "BattleActionPlay_Jinn__FP10CCharacteri", void, BattleActionPlay_Jinn, (Pointer<CCharacter> c, int frame2))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbc930, "BattleActionPlay_Jinn__FP10CCharacteri", void, BattleActionPlay_Jinn, (Pointer<CCharacter> c, int cframe))
     {
         Frame<0xe0> frame;
         World &w = world();
         Float motionFrame, f, f2;
-        int attack, frame3, n, n2, n3, dunShots, i, n4, n5, n6;
-        int frame4, dunShots2, i2, n7, n8, n9;
+        int attack, frame2, n, n2, n3, dunShots, i, n4, n5, n6;
+        int frame3, dunShots2, i2, n7, n8, n9;
         Pointer<FVector> rotation;
         Pointer<CShot> shot, shot2, shot3, shot4;
         motionFrame = asFloat(c->motionFrame);
@@ -1545,17 +927,17 @@ namespace dc::game
         if (btActStatus().attackKind == 13)
         {
             btActStatus().motion = 13;
-            if (!frame2)
+            if (!cframe)
             {
                 if (motionFrame > 251.0f && motionFrame < 252.0f)
                 {
                     SndSePlay(401, -1, 0);
                     SndSePlay(421, -1, 0);
                     *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x1dc28c0);
-                    frame3 = CFrame_SearchFrame(Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, 0x1dc3398);
-                    if (frame3)
+                    frame2 = CFrame_SearchFrame(Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, 0x1dc3398);
+                    if (frame2)
                     {
-                        CFrame_GetWorldPosition(frame3, frame + 0x80, frame + 0xa0);
+                        CFrame_GetWorldPosition(frame2, frame + 0x80, frame + 0xa0);
                         if (!w.dunTarget)
                         {
                             rotation = Pointer<FVector>(CObject_GetRotation(0x1ea1d20));
@@ -1609,10 +991,10 @@ namespace dc::game
                 SndSePlay(401, -1, 0);
                 SndSePlay(421, -1, 0);
                 *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x1dc28d0);
-                frame4 = CFrame_SearchFrame(Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, 0x1dc3398);
-                if (frame4)
+                frame3 = CFrame_SearchFrame(Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, 0x1dc3398);
+                if (frame3)
                 {
-                    CFrame_GetWorldPosition(frame4, frame + 0xb0, frame + 0xd0);
+                    CFrame_GetWorldPosition(frame3, frame + 0xb0, frame + 0xd0);
                     setShotVector(frame + 0xc0, 3.5f, asFloat(w.dunEyeYaw), asFloat(w.dunEyePitch));
                     dunShots2 = w.dunShots;
                     i2 = 0;
@@ -2091,7 +1473,7 @@ namespace dc::game
         Pointer<CDngStatusData> dunStatus(w.dunStatus);
         int chara = int8_t(dunStatus->chara);
         int weaponSlots = int8_t(Pointer<CDngStatusData>(chara + dunStatus.address)->weaponSlots[0]);
-        BtGetWeaponNamePath2(frame + 0xa0, frame + 0xe0, a3, int16_t(Pointer<WeaponHave>((((weaponSlots << 5) - weaponSlots) << 3) + (chara * 2728 + dunStatus.address) + 17676)->weaponId) - Pointer<LoadWeapon2Frame>(n3 + (frame + 0))->firstWeapons[0]);
+        BtGetWeaponNamePath2(frame + 0xa0, frame + 0xe0, a3, int16_t(Pointer<WeaponHave>(weaponSlots * 248 + (chara * 2728 + dunStatus.address) + 17676)->weaponId) - Pointer<LoadWeapon2Frame>(n3 + (frame + 0))->firstWeapons[0]);
         CCharacter_Initialize(0x1ea4080);
         CCharacter_LoadPackData3(0x1ea4080, a2, frame + 0xe0, 0x1f06670, 29, 0x1f06670, 1, 0);
         EquipWeaponFrame(0x1ea4080, a3, w.dunWeaponFlag);
@@ -2102,7 +1484,7 @@ namespace dc::game
         Pointer<CDngStatusData> dunStatus2(w.dunStatus);
         int chara2 = int8_t(dunStatus2->chara);
         int weaponSlots2 = int8_t(Pointer<CDngStatusData>(chara2 + dunStatus2.address)->weaponSlots[0]);
-        MenuWeaponSpSet(w.dunPlayerChara, dunStatus2.address + chara2 * 2728 + (((weaponSlots2 << 5) - weaponSlots2) << 3) + 17676);
+        MenuWeaponSpSet(w.dunPlayerChara, dunStatus2.address + chara2 * 2728 + weaponSlots2 * 248 + 17676);
         btActStatus().gauge = Float(100.0f).bits;
         btActStatus().ozumondPending = 0;
     }
@@ -2355,21 +1737,21 @@ namespace dc::game
     {
         World &w = world();
         w.dunPlayerChara = a0;
-        int frame;
+        int frame2;
         if (a2 && a1 == 1)
-            frame = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8);
+            frame2 = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8);
         else
-            frame = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0);
-        if (!frame)
+            frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0);
+        if (!frame2)
         {
-            at_104698(0x1dc30f0);
+            printf(int(0x1dc30f0));
             return;
         }
         Pointer<CCharacter> dunPlayerChara(w.dunPlayerChara);
         callAt<void>(Pointer<CCharacterVtbl>(dunPlayerChara->vtable)->setPositionXyz, int(dunPlayerChara.address), Float(0.0f), Float(0.0f), Float(0.0f));
         Pointer<CCharacter> dunPlayerChara2(w.dunPlayerChara);
         callAt<void>(Pointer<CCharacterVtbl>(dunPlayerChara2->vtable)->setRotationXyz, int(dunPlayerChara2.address), Float(0.0f), Float(0.0f), Float(0.0f));
-        int n = frame;
+        int n = frame2;
         CFrame_SetReference(Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, n);
         Pointer<CCharacter> dunPlayerChara3(w.dunPlayerChara);
         callAt<void>(Pointer<CCharacterVtbl>(dunPlayerChara3->vtable)->step, int(dunPlayerChara3.address), n);
@@ -2613,34 +1995,33 @@ namespace dc::game
             return;
         Pointer<IntRect>(frame + 0x30)->x = n - 1;
         Member(IntRect, y, frame + 0x34) = gaugeY - 1;
-        Member(IntRect, w, frame + 0x38) = 66;
-        Member(IntRect, h, frame + 0x3c) = 6;
+        Member(IntRect, w, frame + 0x38) = Float(Float::raw(0x42)).bits;
+        Member(IntRect, h, frame + 0x3c) = Float(Float::raw(0x6)).bits;
         set2DSpriteC4(0, frame + 0x30, 0x2a2308, 0x2a230c, 0x2a2308, 0x2a230c);
         int gaugeY2 = enemyLifeGage().gaugeY;
         Pointer<IntRect>(frame + 0x40)->x = n;
         Member(IntRect, y, frame + 0x44) = gaugeY2;
-        Member(IntRect, w, frame + 0x48) = 64;
-        Member(IntRect, h, frame + 0x4c) = 4;
+        Member(IntRect, w, frame + 0x48) = Float(Float::raw(0x40)).bits;
+        Member(IntRect, h, frame + 0x4c) = Float(Float::raw(0x4)).bits;
         set2DSpriteC4(0, frame + 0x40, 0x2a2310, 0x2a2310, 0x2a2310, 0x2a2310);
         int gaugeY3 = enemyLifeGage().gaugeY;
         Pointer<IntRect>(frame + 0x50)->x = n;
         Member(IntRect, y, frame + 0x54) = gaugeY3;
         Member(IntRect, w, frame + 0x58) = fptosi2;
-        Member(IntRect, h, frame + 0x5c) = 4;
+        Member(IntRect, h, frame + 0x5c) = Float(Float::raw(0x4)).bits;
         set2DSpriteC4(0, frame + 0x50, 0x2a2300, 0x2a2304, 0x2a2300, 0x2a2304);
     }
 
     // EquipReAttach(CCharacter *, int): it calls CFrame::SearchFrame, CFrame::SetReference.
-    DC_OVERLAY_FUNCTION(dun, 0x1db9590, "EquipReAttach__FP10CCharacteri", int, EquipReAttach, (Pointer<CCharacter> a0, int a1))
+    DC_OVERLAY_FUNCTION(dun, 0x1db9590, "EquipReAttach__FP10CCharacteri", void, EquipReAttach, (Pointer<CCharacter> a0, int a1))
     {
-        int frame;
+        int frame2;
         if (a1)
-            frame = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8);
+            frame2 = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8);
         else
-            frame = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0);
+            frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0);
         callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->setPositionXyz, int(a0.address), Float(0.0f), Float(0.0f), Float(0.0f));
-        int n = callAt<int>(Pointer<CCharacterVtbl>(a0->vtable)->setRotationXyz, int(a0.address), Float(0.0f), Float(0.0f), Float(0.0f));
-        CFrame_SetReference(a0->rootFrame, frame);
-        return n;
+        callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->setRotationXyz, int(a0.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        CFrame_SetReference(a0->rootFrame, frame2);
     }
 }

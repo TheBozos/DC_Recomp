@@ -39,10 +39,9 @@ namespace dc::game
     DC_FUNCTION(0x20e1a0, "StartLoadCharaMDS__FP1ii", int, StartLoadCharaMDS, (int buffer, int chara, int slot))
     {
         Frame<0xb0> frame;
-        GetMenuTextureDir();
-        at_105568(frame + 0x40);
+        strcpy(frame + 0x40, GetMenuTextureDir());
         strcat(frame + 0x40, 0x29e050);
-        at_105058(frame + 0x80, 0x29e060);
+        sprintf(int(frame + 0x80), int(0x29e060), int(chara + 1));
         strcat(frame + 0x40, frame + 0x80);
         int menuCalcBufAlignment = MenuCalcBufAlignment(buffer);
         world().menuCharaSlot = slot;
@@ -60,7 +59,7 @@ namespace dc::game
     {
         Frame<0x1a0> frame;
         World &w = world();
-        at_105058(frame + 0x40, 0x29e090);
+        sprintf(int(frame + 0x40), int(0x29e090), int(chara + 1));
         int i = 2702000;
         int i2 = frame + 0x60;
         int i3 = 2;
@@ -83,7 +82,7 @@ namespace dc::game
         // The character's data follows the pack's (its size rounded down to 16, then 16 more).
         int data = readBGFile->data;
         int n = data + ((int(readBGFile->size) >> 4) << 4) + 16;
-        at_105058(frame + 0x40, 0x29e0a0);
+        sprintf(int(frame + 0x40), int(0x29e0a0), int(chara + 1));
         CCharacter_Initialize(kChara);
         // The character's allocator (0x1D90410): from the data's end, 0xDC00 bytes, nothing used.
         menuExCashBuffer().base = n;
@@ -152,7 +151,7 @@ namespace dc::game
         w.charaChangeVoice = MenuCalcBufAlignment(w.charaChangeVoice);
         if (SndVoiceLoadBG(w.charaChangeChara, w.charaChangeVoice, frame + 0x1c))
             return;
-        at_104698(0x29e150);
+        printf(int(0x29e150));
     }
     // int StartReadWepMDS(P1 *buffer, int chara): any background read finished (or broken off when one runs); the
     // character's weapon model "commenu/c<0x2939D0's name>wtes.chr" read into the buffer (aligned as the menu
@@ -213,7 +212,7 @@ namespace dc::game
     // save data (dunStatus) its message (0x29E120) printed: -1. Else its weapon's effect (Get_Main_EffectPtr, on
     // the held weapon's + 0x16) read there by name (0x29DDB0): 1. The paths at sp + 0x20, sp + 0x60,
     // sp + 0xA0 and sp + 0xB0; the size at sp + 0xDC.
-    DC_ROUTINE(0x20e5b0, "CharaChangeInitToGL__FP1i", calls, v0)
+    DC_ROUTINE(0x20e5b0, "CharaChangeInitToGL__FP1i", calls, none)
     {
         auto &r = call.ctx->r;
         World &w = world();
@@ -417,9 +416,9 @@ namespace dc::game
         MainChara_Effect(w.wepEffectPointer, w.wepEffectBuffer, 0);
     }
     // The weapon effect's pointer (Get_Main_EffectPtr's) and its file's buffer.
-    DC_FUNCTION(0x20d070, "GetDngWepEffectPointer__Fv", int, GetDngWepEffectPointer, ())
+    DC_FUNCTION(0x20d070, "GetDngWepEffectPointer__Fv", void, GetDngWepEffectPointer, ())
     {
-        return world().wepEffectPointer;
+
     }
     DC_FUNCTION(0x20d080, "GetWepEffectMenuReadBuf__Fv", int, GetWepEffectMenuReadBuf, ())
     {
@@ -433,20 +432,20 @@ namespace dc::game
     // int DngWepEffectReadStart(): the held weapon's effect (Get_Main_EffectPtr on the save data's character, gp -
     // 0x6B2C's + 4) kept; its file (by 0x29DDB0, at sp + 0x10) read in the background into the buffer, aligned as
     // the menu aligns; the menu's effect read flag set. The pointer.
-    DC_FUNCTION(0x20d0b0, "DngWepEffectReadStart__Fv", int, DngWepEffectReadStart, ())
+    DC_FUNCTION(0x20d0b0, "DngWepEffectReadStart__Fv", void, DngWepEffectReadStart, ())
     {
         Frame<0x60> frame;
         World &w = world();
         Pointer<CDngStatusData> menuUserStatus(w.menuUserStatus);
         int chara = int8_t(menuUserStatus->chara);
         int weaponSlots = int8_t(Pointer<CDngStatusData>(chara + menuUserStatus.address)->weaponSlots[0]);
-        w.wepEffectPointer = Get_Main_EffectPtr(chara, int8_t(Pointer<WeaponHave>(menuUserStatus.address + chara * 2728 + 17676 + (((weaponSlots << 5) - weaponSlots) << 3))->element));
-        at_105058(frame + 0x10, 0x29ddb0);
+        w.wepEffectPointer = Get_Main_EffectPtr(chara, int8_t(Pointer<WeaponHave>(menuUserStatus.address + chara * 2728 + 17676 + weaponSlots * 248)->element));
+        sprintf(int(frame + 0x10), int(0x29ddb0), int(w.wepEffectPointer));
         w.wepEffectBuffer = GetWepEffectMenuReadBuf();
         w.wepEffectBuffer = MenuCalcBufAlignment(w.wepEffectBuffer);
         LoadFileBG(frame + 0x10, w.wepEffectBuffer, frame + 0x5c);
         SetMenuCharaEffectReadFlag(1);
-        return GetDngWepEffectPointer();
+        GetDngWepEffectPointer();
     }
 
     // void MenuWeaponEffectSet(int arg): the menu's effect read flag cleared; MainChara_Effect (the dun overlay)
@@ -465,10 +464,10 @@ namespace dc::game
     }
 
     // GetCharaChangeReadCharaFilePath(char *, int): it calls strcpy, strcat.
-    DC_FUNCTION(0x20e530, "GetCharaChangeReadCharaFilePath__FPci", int, GetCharaChangeReadCharaFilePath, (int a0, int a1))
+    DC_FUNCTION(0x20e530, "GetCharaChangeReadCharaFilePath__FPci", void, GetCharaChangeReadCharaFilePath, (int a0, int a1))
     {
-        at_105568(a0);
+        strcpy(a0, 0x293b90);
         strcat(a0, *Pointer<uint32_t>((a1 << 2) + 0x293bd0));
-        return strcat(a0, 0x29df18);
+        strcat(a0, 0x29df18);
     }
 }

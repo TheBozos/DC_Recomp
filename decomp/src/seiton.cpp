@@ -318,12 +318,75 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kShopItemSub); }
-    DC_RESUMES(0x1ebc70, 0x1ebc9c, 0x1ebcf0, 0x1ebcfc, 0x1ebd1c, 0x1ebd38, 0x1ebd54);
+    DC_FUNCTION(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", int, SeitonShopItemBoardSub, (Pointer<ItemPack> a0))
+    {
+        World &w = world();
+        int seitonShopItem = w.seitonShopItem;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            *Pointer<uint32_t>((seitonShopItem << 2) + 0x2927d0) = i;
+            seitonShopItem++;
+            if (seitonShopItem >= 9)
+                seitonShopItem = 0;
+        }
+        *Pointer<uint32_t>(0x2927d0) = 9;
+        int n = 0;
+        int i2 = 0;
+        int shopItemFlags;
+        for (;;)
+        {
+            if (i2 >= *Pointer<int8_t>(a0.address) - 1)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < *Pointer<int8_t>(a0.address)); i3++)
+            {
+                if (CompItem1(int16_t(a0->items[i2]), int16_t(a0->items[i3])) > 0)
+                {
+                    SwapItem(a0, i2, i3);
+                    shopItemFlags = w.shopItemFlags;
+                    MenuDataSwap3(shopItemFlags + (i2 << 2), shopItemFlags + (i3 << 2));
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
     DC_ROUTINE(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kItemSub); }
     DC_RESUMES(0x231920, 0x23194c, 0x2319a0, 0x2319ac, 0x2319cc, 0x2319e8);
-    DC_ROUTINE(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kShopAttachSub); }
-    DC_RESUMES(0x1ebf40, 0x1ebf74, 0x1ebfc8, 0x1ebfd4, 0x1ebff4, 0x1ec00c, 0x1ec028);
+    DC_FUNCTION(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", int, SeitonShopAttachBoardSub, (int a0))
+    {
+        int seitonShopAttach = world().seitonShopAttach;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            *Pointer<uint32_t>((seitonShopAttach << 2) + 0x292800) = i;
+            seitonShopAttach++;
+            if (seitonShopAttach >= 5)
+                seitonShopAttach = 0;
+        }
+        *Pointer<uint32_t>(0x292800) = 5;
+        int n = 0;
+        int i2 = 0;
+        int n2;
+        int n3;
+        for (;;)
+        {
+            if (i2 >= 39)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < 40); i3++)
+            {
+                n2 = a0 + (i2 << 5);
+                n3 = a0 + (i3 << 5);
+                if (CompAttach1(n2, n3) > 0)
+                {
+                    MenuDataSwap5(n2, n3);
+                    MenuDataSwap3(n2 + 120, n3 + 120);
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
     DC_ROUTINE(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kAttachSub); }
     DC_RESUMES(0x231c70, 0x231ca4, 0x231cf8, 0x231d04, 0x231d24, 0x231d3c);
     DC_ROUTINE(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", calls, v0) { sub(call, kChargeItemSub); }
@@ -333,41 +396,123 @@ namespace dc::game
     DC_ROUTINE(0x21c160, "SeitonAtoraTipBoardSub__Fv", calls, v0) { sub(call, kTipSub); }
     DC_RESUMES(0x21c160, 0x21c184, 0x21c1e0, 0x21c1ec, 0x21c20c, 0x21c224);
 
-    DC_ROUTINE(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", calls, none)
+    DC_FUNCTION(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", void, SeitonShopItemBoard, (int a0))
     {
-        board(call, {Check::item, false, &World::seitonShopItem, 0x1ebc70, 0x1ebde4, 0x1ebdd8, 9, 1, 3, 0});
+        World &w = world();
+        if (!a0)
+            return;
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 9)
+                return;
+            loopTurned();
+            if (SeitonShopItemBoardSub(a0))
+                return;
+            w.seitonShopItem++;
+            if (w.seitonShopItem >= 9)
+                w.seitonShopItem = 1;
+            i++;
+        }
     }
-    DC_RESUMES(0x1ebdb0, 0x1ebdd8, 0x1ebde4);
-    DC_ROUTINE(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", calls, none)
+    DC_FUNCTION(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", void, SeitonItemBoard, (int a0))
     {
-        board(call, {Check::item, false, &World::seitonItem, 0x231920, 0x231a74, 0x231a68, 9, 1, 3, 0});
+        World &w = world();
+        if (!a0)
+            return;
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 9)
+                return;
+            loopTurned();
+            if (SeitonItemBoardSub(a0))
+                return;
+            w.seitonItem++;
+            if (w.seitonItem >= 9)
+                w.seitonItem = 1;
+            i++;
+        }
     }
-    DC_RESUMES(0x231a40, 0x231a68, 0x231a74);
-    DC_ROUTINE(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", void, SeitonShopAttachBoard, (int a0))
     {
-        board(call, {Check::attach, false, &World::seitonShopAttach, 0x1ebf40, 0x1ec0c0, 0x1ec0b4, 5, 0, 2, 0});
+        World &w = world();
+        if (!a0)
+            return;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            if (SeitonShopAttachBoardSub(a0))
+                break;
+            w.seitonShopAttach++;
+            if (w.seitonShopAttach >= 5)
+                w.seitonShopAttach = 0;
+        }
     }
-    DC_RESUMES(0x1ec080, 0x1ec0b4, 0x1ec0c0);
-    DC_ROUTINE(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", void, SeitonAttachBoard, (int a0))
     {
-        board(call, {Check::attach, false, &World::seitonAttach, 0x231c70, 0x231dd0, 0x231dc4, 5, 0, 2, 0});
+        World &w = world();
+        if (!a0)
+            return;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            if (SeitonAttachBoardSub(a0))
+                break;
+            w.seitonAttach++;
+            if (w.seitonAttach >= 5)
+                w.seitonAttach = 0;
+        }
     }
-    DC_RESUMES(0x231d90, 0x231dc4, 0x231dd0);
-    DC_ROUTINE(0x23fc70, "SeitonItem__10CStockItemFv", calls, none)
+    DC_FUNCTION(0x23fc70, "SeitonItem__10CStockItemFv", void, CStockItem_SeitonItem, (int self))
     {
-        board(call, {Check::none, false, &World::seitonChargeItem, 0x23fb40, 0x23fc9c, 0x23fc90, 9, 1, 3, 0});
+        World &w = world();
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 9)
+                return;
+            loopTurned();
+            if (CStockItem_SeitonChargeItemBoardSub(self))
+                return;
+            w.seitonChargeItem++;
+            if (w.seitonChargeItem >= 9)
+                w.seitonChargeItem = 1;
+            i++;
+        }
     }
-    DC_RESUMES(0x23fc70, 0x23fc90, 0x23fc9c);
-    DC_ROUTINE(0x23ff10, "SeitonAttach__10CStockItemFv", calls, none)
+    DC_FUNCTION(0x23ff10, "SeitonAttach__10CStockItemFv", void, CStockItem_SeitonAttach, (int self))
     {
-        board(call, {Check::none, false, &World::seitonChargeAttach, 0x23fdf0, 0x23ff3c, 0x23ff30, 5, 0, 3, 0x1e00});
+        World &w = world();
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 5)
+                return;
+            loopTurned();
+            if (SeitonAttachBoardSub2(self + 7680))
+                return;
+            w.seitonChargeAttach++;
+            if (w.seitonChargeAttach >= 5)
+                w.seitonChargeAttach = 0;
+            i++;
+        }
     }
-    DC_RESUMES(0x23ff10, 0x23ff30, 0x23ff3c);
-    DC_ROUTINE(0x21c270, "SeitonAtoraTipBoard__Fv", calls, none)
+    DC_FUNCTION(0x21c270, "SeitonAtoraTipBoard__Fv", void, SeitonAtoraTipBoard, ())
     {
-        board(call, {Check::none, true, &World::seitonAtoraTip, 0x21c160, 0x21c290, 0x21c288, 3, 1, 3, 0});
+        World &w = world();
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 3)
+                return;
+            loopTurned();
+            if (SeitonAtoraTipBoardSub())
+                return;
+            w.seitonAtoraTip++;
+            if (w.seitonAtoraTip >= 3)
+                w.seitonAtoraTip = 1;
+            i++;
+        }
     }
-    DC_RESUMES(0x21c270, 0x21c288, 0x21c290);
 
     // CompItem1(int, int): it calls GetItemData.
     DC_FUNCTION(0x1ebb50, "CompItem1__Fii", int, CompItem1, (int a0, int a1))
@@ -420,36 +565,15 @@ namespace dc::game
     }
 
     // GetTipKind(int): a leaf (no calls).
-    DC_ROUTINE(0x21c020, "GetTipKind__Fi", leaf, v0)
+    DC_FUNCTION(0x21c020, "GetTipKind__Fi", int, GetTipKind, (int a0))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) >= 0)
-        {
-            r[3].ud[0] = sd(r[4].ud[0]) < 100 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-                goto L21c040;
-        }
-        r[2] = {};
-        goto L21c07c;
-    L21c040:
-        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L21c07c;
-            }
-        }
-        r[3].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[2].ud[0] = 2;
-            goto L21c07c;
-        }
-    L21c07c:
-        return;
+        if (a0 < 0 || a0 >= 100)
+            return 0;
+        if (a0 >= 0 && a0 < 40)
+            return 1;
+        if (a0 >= 40)
+            return 2;
+        return 0;
     }
 
     // CompTip(int, int): it calls GetTipKind.

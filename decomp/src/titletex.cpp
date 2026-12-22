@@ -6,6 +6,7 @@
 // that its first jump skips and that the port retires (reaching one throws): kept only for the resumes. Their phases
 // and positions left guest RAM for the native world (world.h: titleTexAnime..., titleTexAnim..., cloudScroll...).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -121,572 +122,194 @@ namespace dc::game
     // void setTexAnime(): textures 0x1DDEB68 (destination) and 0x1DDEB70 (source); the band at the phase (from 0, up
     // by 0.5 a frame, back to 0 past 7) moved by MoveImageTest(0, dst base, dst width, 0, rect, src base, src width,
     // 0) with rect (0, 64 * (int)phase, 64, 64) at sp + 0x80. The dead packet's tag at sp + 0x70 (from 0x1DD77B0).
-    DC_OVERLAY_ROUTINE(title, 0x1dbb8a0, "setTexAnime__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbb8a0, "setTexAnime__Fv", void, setTexAnime, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {19, 0x50}, {18, 0x40}, {17, 0x30},
-                                                                    {16, 0x20}};
-        static constexpr uint32_t kDead[6] = {0x1dbb8dc, 0x1dbb8ec, 0x1dbb900, 0x1dbb914, 0x1dbb920, 0x1dbb92c};
-        switch (call.from)
-        {
-        case 0x1dbb8dc: case 0x1dbb8ec: case 0x1dbb900: case 0x1dbb914: case 0x1dbb920: case 0x1dbb92c:
-            goto dead;
-        case 0x1dbb938: goto terminated;
-        case 0x1dbb954: goto first;
-        case 0x1dbb974: goto second;
-        case 0x1dbb9e8: goto band;
-        case 0x1dbba34: goto moved;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(0x1dd77b0);
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        load128(call, 2, r[2].uw[0]);
-        store128(call, r[3].uw[0], 2);
-        goto live;
-    dead:
-        // Never run: the packet (its tag from sp + 0x70), then sceVif1PkTerminate.
-        if (deadPacket(call, call.sp() + 0x70, kDead, call.from))
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd77b0);
+        int texture2 = CTextureManager_GetTexture2(kTextures, 0x1ddeb68, -1);
+        int texture22 = CTextureManager_GetTexture2(kTextures, 0x1ddeb70, -1);
+        if (!texture2)
             return;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120c28, 0x1dbb938)) // sceVif1PkTerminate
+        if (!texture22)
             return;
-    terminated:
-    live:
-        if (texture(call, 0x1ddeb68, 0x1dbb954))
-            return;
-    first:
-        r[17] = r[2];
-        if (texture(call, 0x1ddeb70, 0x1dbb974))
-            return;
-    second:
-        if (r[17].ud[0] == 0 || r[2].ud[0] == 0)
-            goto out;
-        tex0(call, r[17].uw[0], 3, 3, 16, 17);
-        tex0(call, r[2].uw[0], 3, 2, 18, 19);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleTexAnimeStarted)));
-        if (r[2].ud[0] == 0)
+        uint32_t n = texture2;
+        int n2 = *Pointer<uint32_t>(n + 40) & 16383;
+        int n3 = int(*Pointer<uint64_t>(n + 40) >> 14) & 63;
+        uint32_t n4 = texture22;
+        int n5 = *Pointer<uint32_t>(n4 + 40) & 16383;
+        int n6 = int(*Pointer<uint64_t>(n4 + 40) >> 14) & 63;
+        if (!w.titleTexAnimeStarted)
         {
             w.titleTexAnimePhase = 0;
-            r[2].ud[0] = 1;
             w.titleTexAnimeStarted = 1;
         }
-        f[12] = w.titleTexAnimePhase;
-        if (call.callGuest(8, kFptosi, 0x1dbb9e8))
+        int fptosi2 = fptosi(asFloat(w.titleTexAnimePhase));
+        Pointer<IntRect>(frame + 0x80)->x = 0;
+        Member(IntRect, y, frame + 0x84) = fptosi2 << 6;
+        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x40)).bits;
+        Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0x40)).bits;
+        for (uint32_t n7 = 0; n7 < 3; n7++)
+            *Pointer<uint64_t>(frame + 0 + 8 * n7) = 0;
+        MoveImageTest(0, n5, n6, 0, frame + 0x80, n2, n3, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        Float f = asFloat(w.titleTexAnimePhase) + 0.5f;
+        w.titleTexAnimePhase = f.bits;
+        if (f <= 7.0f)
             return;
-    band:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[2].uw[0] << 6;
-        r[2].ud[0] = 0x40;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = 0x40;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = 0x40;
-        for (uint32_t i = 0; i < 3; ++i)
-            *Ptr<uint64_t>{call.ram, call.sp() + 8 * i} = 0;
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6] = r[19];
-        r[7] = r[0];
-        r[8].ud[0] = sx(call.sp() + 0x80);
-        r[9] = r[16];
-        r[10] = r[17];
-        r[11] = r[0];
-        if (call.callGuest(8, 0x140660, 0x1dbba34)) // MoveImageTest
-            return;
-    moved:
-        r[3].ud[0] = 0x3f000000;
-        f[0] = 0x3f000000; // 0.5
-        f[1] = bozo::fadd(call.ctx, w.titleTexAnimePhase, f[0]);
-        w.titleTexAnimePhase = f[1];
-        r[3].ud[0] = 0x40e00000;
-        f[0] = 0x40e00000; // 7
-        call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
-        if (!bozo::ps2f::le(f[1], f[0]))
-            w.titleTexAnimePhase = 0;
-    out:
-        call.close(0x90, saves);
+        w.titleTexAnimePhase = 0;
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbb8a0, 0x1dbb8dc, 0x1dbb8ec, 0x1dbb900, 0x1dbb914, 0x1dbb920, 0x1dbb92c, 0x1dbb938,
-                       0x1dbb954, 0x1dbb974, 0x1dbb9e8, 0x1dbba34);
 
     // void setTexAnim(): the phase (up by gp - 0x7D64's while under 7, else back to 0) as an int is the frame;
     // textures 0x1DDF9E8 and 0x1DDF9F0; MGMoveImage(dst TEX0, rect (0, 64 * frame, 64, 64) at sp + 0x20, src TEX0,
     // 0, 0, 0). Two dead packets (their tag from 0x1C752C0), one before and one after.
-    DC_OVERLAY_ROUTINE(title, 0x1dc3ad0, "setTexAnim__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc3ad0, "setTexAnim__Fv", void, setTexAnim_title, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x30> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        static constexpr uint32_t kDead1[6] = {0x1dc3aec, 0x1dc3afc, 0x1dc3b14, 0x1dc3b28, 0x1dc3b34, 0x1dc3b40};
-        static constexpr uint32_t kDead2[6] = {0x1dc3c28, 0x1dc3c38, 0x1dc3c50, 0x1dc3c64, 0x1dc3c70, 0x1dc3c7c};
-        switch (call.from)
-        {
-        case 0x1dc3aec: case 0x1dc3afc: case 0x1dc3b14: case 0x1dc3b28: case 0x1dc3b34:
-            goto dead1;
-        case 0x1dc3b40: goto live;
-        case 0x1dc3b84: goto frame;
-        case 0x1dc3ba4: goto first;
-        case 0x1dc3bc4: goto second;
-        case 0x1dc3c18: goto out;
-        case 0x1dc3c28: case 0x1dc3c38: case 0x1dc3c50: case 0x1dc3c64: case 0x1dc3c70:
-            goto dead2;
-        case 0x1dc3c7c: goto out;
-        default: break;
-        }
-        call.open(0x30, saves);
-        goto live;
-    dead1:
-        // Never run: the packet before.
-        if (deadPacket(call, 0x1c752c0, kDead1, call.from))
-            return;
-    live:
-        f[1] = w.titleTexAnimPhase;
-        r[2].ud[0] = 0x40e00000;
-        f[0] = 0x40e00000; // 7
-        call.leaveCondition(bozo::ps2f::lt(f[1], f[0]));
-        if (bozo::ps2f::lt(f[1], f[0]))
-        {
-            f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7d64));
-            w.titleTexAnimPhase = f[0];
-        }
+        Float titleTexAnimPhase = asFloat(w.titleTexAnimPhase);
+        if (titleTexAnimPhase < 7.0f)
+            w.titleTexAnimPhase = (titleTexAnimPhase + asFloat(*Pointer<uint32_t>(0x2a1a8c))).bits;
         else
             w.titleTexAnimPhase = 0;
-        f[12] = w.titleTexAnimPhase;
-        if (call.callGuest(8, kFptosi, 0x1dc3b84))
+        w.titleTexAnimFrame = fptosi(asFloat(w.titleTexAnimPhase));
+        int texture2 = CTextureManager_GetTexture2(kTextures, 0x1ddf9e8, -1);
+        int texture22 = CTextureManager_GetTexture2(kTextures, 0x1ddf9f0, -1);
+        if (!texture2)
             return;
-    frame:
-        w.titleTexAnimFrame = r[2].uw[0];
-        if (texture(call, 0x1ddf9e8, 0x1dc3ba4))
+        if (!texture22)
             return;
-    first:
-        r[16] = r[2];
-        if (texture(call, 0x1ddf9f0, 0x1dc3bc4))
-            return;
-    second:
-        if (r[16].ud[0] == 0 || r[2].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = sx(w.titleTexAnimFrame << 6);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x20) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x24) = r[3].uw[0];
-        r[3].ud[0] = 0x40;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x28) = 0x40;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2c) = 0x40;
-        r[4].ud[0] = sx(r[16].uw[0] + 0x28);
-        r[6].ud[0] = sx(r[2].uw[0] + 0x28);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[7] = r[0];
-        r[8] = r[0];
-        r[9] = r[0];
-        if (call.callGuest(8, 0x12f210, 0x1dc3c18)) // MGMoveImage
-            return;
-        goto out;
-    dead2:
-        // Never run: the packet after.
-        if (deadPacket(call, 0x1c752c0, kDead2, call.from))
-            return;
-    out:
-        call.close(0x30, saves);
+        Pointer<IntRect>(frame + 0x20)->x = 0;
+        Member(IntRect, y, frame + 0x24) = w.titleTexAnimFrame << 6;
+        Member(IntRect, w, frame + 0x28) = Float(Float::raw(0x40)).bits;
+        Member(IntRect, h, frame + 0x2c) = Float(Float::raw(0x40)).bits;
+        MGMoveImage(texture2 + 40, frame + 0x20, texture22 + 40, 0, 0, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc3ad0, 0x1dc3aec, 0x1dc3afc, 0x1dc3b14, 0x1dc3b28, 0x1dc3b34, 0x1dc3b40, 0x1dc3b84,
-                       0x1dc3ba4, 0x1dc3bc4, 0x1dc3c18, 0x1dc3c28, 0x1dc3c38, 0x1dc3c50, 0x1dc3c64, 0x1dc3c70,
-                       0x1dc3c7c);
     // void setCloudTexScroll(): the cloud texture's scroll: the position runs down from 126 by 0.5 a frame (back to
     // 126 at 0); as an int it splits 0x1DDDF98's 128-line texture into the two bands moved into 0x1DDDF90's by
     // MoveImageTest (from the GS base pointers, which the port maps to its texture records): lines from the
     // position on to the top, then (when it is not 0) the lines above it to the bottom. The dead packet's tag at sp
     // + 0x70 (from 0x1DD67D0).
-    DC_OVERLAY_ROUTINE(title, 0x1db8550, "setCloudTexScroll__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1db8550, "setCloudTexScroll__Fv", void, setCloudTexScroll, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {19, 0x50}, {18, 0x40}, {17, 0x30},
-                                                                    {16, 0x20}};
-        static constexpr uint32_t kDead[6] = {0x1db85bc, 0x1db85cc, 0x1db85e0, 0x1db85f4, 0x1db8600, 0x1db860c};
-        // MoveImageTest(0, dst base, dst width, 0, rect, src base, src width, 0) with the three stack words.
-        const auto move = [&](uint32_t rect, uint64_t second, uint32_t site) {
-            *Ptr<uint64_t>{call.ram, call.sp()} = 0;
-            *Ptr<uint64_t>{call.ram, call.sp() + 8} = second;
-            *Ptr<uint64_t>{call.ram, call.sp() + 0x10} = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[18];
-            r[6] = r[19];
-            r[7] = {};
-            r[8].ud[0] = sx(call.sp() + rect);
-            r[9] = r[17];
-            r[10] = r[16];
-            r[11] = {};
-            return call.callGuest(8, 0x140660, site); // MoveImageTest
-        };
-        switch (call.from)
-        {
-        case 0x1db85bc: case 0x1db85cc: case 0x1db85e0: case 0x1db85f4: case 0x1db8600: case 0x1db860c:
-            goto dead;
-        case 0x1db8618: goto live;
-        case 0x1db8664: goto position;
-        case 0x1db8684: goto first;
-        case 0x1db86a4: goto second;
-        case 0x1db874c: goto moved;
-        case 0x1db87a4: goto out;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.cloudScrollLineStarted)));
-        if (r[2].ud[0] == 0)
+        if (!w.cloudScrollLineStarted)
         {
             w.cloudScrollLine = 0;
-            r[2].ud[0] = 1;
             w.cloudScrollLineStarted = 1;
         }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.cloudScrollStarted)));
-        if (r[2].ud[0] == 0)
+        if (!w.cloudScrollStarted)
         {
             w.cloudScroll = 0;
-            r[2].ud[0] = 1;
             w.cloudScrollStarted = 1;
         }
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(0x1dd67d0);
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        load128(call, 2, r[2].uw[0]);
-        store128(call, r[3].uw[0], 2);
-        goto live;
-    dead:
-        // Never run: the packet (its tag from sp + 0x70), then sceVif1PkTerminate.
-        if (deadPacket(call, call.sp() + 0x70, kDead, call.from))
-            return;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120c28, 0x1db8618)) // sceVif1PkTerminate
-            return;
-    live:
-        f[1] = w.cloudScroll;
-        f[0] = 0;
-        call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
-        if (bozo::ps2f::le(f[1], f[0]))
-        {
-            r[2].ud[0] = 0x42fc0000;
-            w.cloudScroll = 0x42fc0000; // 126
-        }
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd67d0);
+        Float cloudScroll = asFloat(w.cloudScroll);
+        if (cloudScroll <= 0.0f)
+            w.cloudScroll = Float(126.0f).bits;
         else
+            w.cloudScroll = (cloudScroll - 0.5f).bits;
+        w.cloudScrollLine = fptosi(asFloat(w.cloudScroll));
+        int texture2 = CTextureManager_GetTexture2(kTextures, 0x1dddf90, -1);
+        int texture22 = CTextureManager_GetTexture2(kTextures, 0x1dddf98, -1);
+        if (!texture2)
+            return;
+        if (!texture22)
+            return;
+        int n = *Pointer<uint32_t>(texture2 + 40) & 16383;
+        int n2 = *Pointer<uint32_t>(texture22 + 40) & 16383;
+        int n3 = int(*Pointer<uint64_t>(texture2 + 40) >> 14) & 63;
+        int n4 = int(*Pointer<uint64_t>(texture22 + 40) >> 14) & 63;
+        int cloudScrollLine = w.cloudScrollLine;
+        if (cloudScrollLine != 128)
         {
-            r[2].ud[0] = 0x3f000000;
-            f[0] = 0x3f000000; // 0.5
-            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-            w.cloudScroll = f[0];
+            Pointer<IntRect>(frame + 0x80)->x = 0;
+            Member(IntRect, y, frame + 0x84) = cloudScrollLine;
+            Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x80)).bits;
+            Member(IntRect, h, frame + 0x8c) = 128 - cloudScrollLine;
+            *Pointer<uint64_t>(frame + 0) = 0;
+            *Pointer<uint64_t>(frame + 0x8) = 0;
+            *Pointer<uint64_t>(frame + 0x10) = 0;
+            MoveImageTest(0, n2, n4, 0, frame + 0x80, n, n3, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
         }
-        f[12] = w.cloudScroll;
-        if (call.callGuest(8, kFptosi, 0x1db8664))
+        int cloudScrollLine2 = w.cloudScrollLine;
+        if (!cloudScrollLine2)
             return;
-    position:
-        w.cloudScrollLine = r[2].uw[0];
-        if (texture(call, 0x1dddf90, 0x1db8684))
-            return;
-    first:
-        r[16] = r[2];
-        if (texture(call, 0x1dddf98, 0x1db86a4))
-            return;
-    second:
-        if (r[16].ud[0] == 0 || r[2].ud[0] == 0)
-            goto out;
-        r[17].ud[0] = sx(word(call, r[16].uw[0] + 0x28)) & 0x3fff;
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-        r[18].ud[0] = r[3].ud[0] & 0x3fff;
-        for (const auto [tex, width] : {std::pair{16, 16}, {2, 19}})
-        {
-            r[3].ud[0] = *Ptr<uint64_t>{call.ram, r[tex].uw[0] + 0x28};
-            r[3].ud[0] = (r[3].ud[0] >> 14) & 0x3f;
-            r[width].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(r[3].ud[0] << 32) >> 32);
-        }
-        r[4].ud[0] = sx(w.cloudScrollLine);
-        r[3].ud[0] = 0x80;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto moved;
-        r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[4].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = 0x80;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
-        if (move(0x80, 0, 0x1db874c))
-            return;
-    moved:
-        r[3].ud[0] = sx(w.cloudScrollLine);
-        if (r[3].ud[0] == 0)
-            goto out;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = 0;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = 0x80;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[3].uw[0];
-        r[2].ud[0] = sx(0x80u - r[3].uw[0]);
-        if (move(0x90, r[2].ud[0], 0x1db87a4))
-            return;
-    out:
-        call.close(0xa0, saves);
+        Pointer<IntRect>(frame + 0x90)->x = 0;
+        Member(IntRect, y, frame + 0x94) = 0;
+        Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, h, frame + 0x9c) = cloudScrollLine2;
+        *Pointer<uint64_t>(frame + 0) = 0;
+        *Pointer<uint64_t>(frame + 0x8) = uint64_t(128 - cloudScrollLine2);
+        *Pointer<uint64_t>(frame + 0x10) = 0;
+        MoveImageTest(0, n2, n4, 0, frame + 0x90, n, n3, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
     }
-    DC_OVERLAY_RESUMES(title, 0x1db8550, 0x1db85bc, 0x1db85cc, 0x1db85e0, 0x1db85f4, 0x1db8600, 0x1db860c, 0x1db8618,
-                       0x1db8664, 0x1db8684, 0x1db86a4, 0x1db874c, 0x1db87a4);
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest and others.
-    DC_OVERLAY_ROUTINE(title, 0x1dbba90, "FaceChange__Fi", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dbba90, "FaceChange__Fi", void, FaceChange_title, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {22, 0x80}, {21, 0x70}, {20, 0x60},
-                                                                    {19, 0x50}, {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        switch (call.from)
+        Frame<0xc0> frame;
+        int n = a0 * 44;
+        int texIdA = Pointer<Face>(n + 0x1dd77c0)->texIdA;
+        if (!texIdA)
+            return;
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, texIdA, -1));
+        Pointer<CTexture> texture22(CTextureManager_GetTexture2(0x1c75870, Member(Face, texIdB, uint32_t(n + 0x1dd77c4)), -1));
+        if (!texture2)
+            return;
+        if (!texture22)
+            return;
+        int n2 = uint32_t(texture22->tex0) & 16383;
+        int n3 = uint32_t(texture2->tex0) & 16383;
+        int n4 = int(texture22->tex0 >> 14) & 63;
+        int n5 = int(texture2->tex0 >> 14) & 63;
+        int n6 = a0 * 52;
+        int n7 = n + 0x1dd77d8;
+        Member(Face, faceIndexA, uint32_t(n7)) = Member(CScriptActor, eyeCell, uint32_t(n6 + 0x1de1b44));
+        int cellHeightA = Member(Face, cellHeightA, uint32_t(n + 0x1dd77cc));
+        int n8 = n + 0x1dd77e0;
+        int baseY = Member(Face, baseY, uint32_t(n8));
+        int n9 = cellHeightA * (Member(Face, faceIndexA, uint32_t(n7)) + 1);
+        Pointer<IntRect>(frame + 0xa0)->x = 0;
+        Member(IntRect, y, frame + 0xa4) = baseY - n9;
+        Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, h, frame + 0xac) = cellHeightA;
+        Pointer<StackArgs>(frame + 0)->arg9 = 0;
+        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightA - Member(Face, offsetA, uint32_t(n + 0x1dd77c8))));
+        Member(StackArgs, arg11, frame + 0x10) = 0;
+        MoveImageTest(0, n2, n4, 19, frame + 0xa0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        int n10 = n6 + 0x1de1b50;
+        Float talkTime = asFloat(Member(CScriptActor, talkTime, uint32_t(n10)));
+        Float motionSpeed = asFloat(opScript().motionSpeed);
+        if (talkTime < motionSpeed)
         {
-        case 0x1dbbac8: goto L1dbbac8;
-        case 0x1dbbad8: goto L1dbbad8;
-        case 0x1dbbaf0: goto L1dbbaf0;
-        case 0x1dbbb04: goto L1dbbb04;
-        case 0x1dbbb10: goto L1dbbb10;
-        case 0x1dbbb1c: goto L1dbbb1c;
-        case 0x1dbbb5c: goto L1dbbb5c;
-        case 0x1dbbb84: goto L1dbbb84;
-        case 0x1dbbc98: goto L1dbbc98;
-        case 0x1dbbcf8: goto L1dbbcf8;
-        case 0x1dbbd1c: goto L1dbbd1c;
-        case 0x1dbbe10: goto L1dbbe10;
-        case 0x1dbbe20: goto L1dbbe20;
-        case 0x1dbbe30: goto L1dbbe30;
-        case 0x1dbbe48: goto L1dbbe48;
-        case 0x1dbbe5c: goto L1dbbe5c;
-        case 0x1dbbe68: goto L1dbbe68;
-        case 0x1dbbe74: goto L1dbbe74;
-        default: break;
+            Member(CScriptActor, mouthCell, uint32_t(n6 + 0x1de1b4c)) = 0;
+            Member(CScriptActor, talking, uint32_t(n6 + 0x1de1b54)) = 0;
         }
-        call.open(0xc0, saves);
-        r[20] = r[4];
-        goto L1dbbb1c;
-        if (call.callGuest(8, 0x120c80, 0x1dbbac8)) // sceVif1PkCnt
-            return;
-    L1dbbac8:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1dbbad8)) // sceVif1PkOpenDirectCode
-            return;
-    L1dbbad8:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1dbbaf0)) // sceVif1PkOpenGifTag
-            return;
-    L1dbbaf0:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = {};
-        if (call.callGuest(8, 0x121028, 0x1dbbb04)) // sceVif1PkAddGsAD
-            return;
-    L1dbbb04:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1dbbb10)) // sceVif1PkCloseGifTag
-            return;
-    L1dbbb10:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x1dbbb1c)) // sceVif1PkCloseDirectCode
-            return;
-    L1dbbb1c:
-        r[19].ud[0] = sx(((((r[20].uw[0] << 2) + r[20].uw[0]) << 1) + r[20].uw[0]) << 2);
-        r[3].ud[0] = 0x1dd0000;
-        r[3].ud[0] = sx(0x1dd77c0u + r[19].uw[0]);
-        r[5].ud[0] = sx(DC_FIELD(Face, texIdA, call.ram, r[3].uw[0]));
-        if (r[5].ud[0] != 0)
+        else
         {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x1dbbb5c)) // CTextureManager::GetTexture
-                return;
-        L1dbbb5c:
-            r[18] = r[2];
-            r[2].ud[0] = 0x1dd0000;
-            r[3].ud[0] = sx(0x1dd77c4u + r[19].uw[0]);
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = sx(DC_MEMBER(Face, texIdB, call.ram, r[3].uw[0]));
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x1dbbb84)) // CTextureManager::GetTexture
-                return;
-        L1dbbb84:
-            if (r[18].ud[0] != 0)
+            Member(CScriptActor, talkTime, uint32_t(n10)) = (talkTime - motionSpeed).bits;
+            if (Member(CScriptActor, talking, uint32_t(n6 + 0x1de1b54)) && !(fptosi(100.0f * asFloat(Member(CScriptActor, talkTime, uint32_t(n10)))) % 6))
             {
-                if (r[2].ud[0] != 0)
-                    goto L1dbbb9c;
+                int rand2 = rand();
+                int i = rand2 & 3;
+                if (rand2 < 0 && i)
+                    i -= 4;
+                Member(CScriptActor, mouthCell, uint32_t(n6 + 0x1de1b4c)) = i;
             }
-            goto L1dbbe74;
-        L1dbbb9c:
-            r[22].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]))) & 0x3fff;
-            r[16].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[18].uw[0]))) & 0x3fff;
-            r[17].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]) >> 14) & 0x3f) << 32) >> 32);
-            r[18].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[18].uw[0]) >> 14) & 0x3f) << 32) >> 32);
-            r[20].ud[0] = sx(((((r[20].uw[0] << 1) + r[20].uw[0]) << 2) + r[20].uw[0]) << 2);
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(0x1de1b44u + r[20].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0]));
-            r[2].ud[0] = 0x1dd0000;
-            r[4].ud[0] = sx(0x1dd77d8u + r[19].uw[0]);
-            DC_MEMBER(Face, faceIndexA, call.ram, r[4].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1dd0000;
-            r[2].ud[0] = sx(0x1dd77ccu + r[19].uw[0]);
-            r[5].ud[0] = sx(DC_MEMBER(Face, cellHeightA, call.ram, r[2].uw[0]));
-            r[2].ud[0] = 0x1dd0000;
-            r[21].ud[0] = sx(0x1dd77e0u + r[19].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(Face, baseY, call.ram, r[21].uw[0]));
-            r[2].ud[0] = sx(DC_MEMBER(Face, faceIndexA, call.ram, r[4].uw[0]) + 0x1);
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[3].uw[0] - r[2].uw[0];
-            r[2].ud[0] = 0x80;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[5].uw[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[2].ud[0] = 0x1dd0000;
-            r[2].ud[0] = sx(0x1dd77c8u + r[19].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] - DC_MEMBER(Face, offsetA, call.ram, r[2].uw[0]));
-            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[2].ud[0];
-            DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[22];
-            r[6] = r[17];
-            r[7].ud[0] = 0x13;
-            r[8].ud[0] = sx(call.sp() + 0xa0);
-            r[9] = r[16];
-            r[10] = r[18];
-            r[11] = r[7];
-            if (call.callGuest(8, 0x140660, 0x1dbbc98)) // MoveImageTest
-                return;
-        L1dbbc98:
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = 0x1de1b50;
-            r[3].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
-            f[0] = DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            f[1] = opScript(call.ram).motionSpeed;
-            {
-                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbbd4c;
-            }
-            f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-            DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]) = f[0];
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(0x1de1b54u + r[20].uw[0]);
-            r[2].ud[0] = DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0]);
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x42c80000;
-                f[1] = r[2].uw[0];
-                f[0] = DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]);
-                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1dbbcf8)) // fptosi
-                    return;
-            L1dbbcf8:
-                r[3].ud[0] = 6;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-                r[2].ud[0] = call.ctx->hi;
-                if (r[2].ud[0] == 0)
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x1dbbd1c)) // rand
-                        return;
-                L1dbbd1c:
-                    r[3].ud[0] = r[2].ud[0] & 0x3;
-                    if (sd(r[2].ud[0]) < 0)
-                    {
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(r[3].uw[0] - 0x4);
-                        }
-                    }
-                    r[2].ud[0] = 0x1de0000;
-                    r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-                    DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]) = r[3].uw[0];
-                    goto L1dbbd6c;
-                L1dbbd4c:
-                    r[2].ud[0] = 0x1de0000;
-                    r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-                    DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]) = 0;
-                    r[2].ud[0] = 0x1de0000;
-                    r[2].ud[0] = sx(0x1de1b54u + r[20].uw[0]);
-                    DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0]) = static_cast<uint8_t>(0);
-                }
-            }
-        L1dbbd6c:
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]));
-            r[2].ud[0] = 0x1dd0000;
-            r[4].ud[0] = sx(0x1dd77dcu + r[19].uw[0]);
-            DC_MEMBER(Face, faceIndexB, call.ram, r[4].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1dd0000;
-            r[2].ud[0] = sx(0x1dd77d4u + r[19].uw[0]);
-            r[5].ud[0] = sx(DC_MEMBER(Face, cellHeightB, call.ram, r[2].uw[0]));
-            r[2].ud[0] = sx(DC_MEMBER(Face, faceIndexB, call.ram, r[4].uw[0]) + 0x1);
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(Face, baseY, call.ram, r[21].uw[0]) - r[3].uw[0]);
-            r[2].ud[0] = 0x80;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[3].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[5].uw[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[2].ud[0] = 0x1dd0000;
-            r[2].ud[0] = sx(0x1dd77d0u + r[19].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] - DC_MEMBER(Face, offsetB, call.ram, r[2].uw[0]));
-            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[2].ud[0];
-            DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[22];
-            r[6] = r[17];
-            r[7].ud[0] = 0x13;
-            r[8].ud[0] = sx(call.sp() + 0xb0);
-            r[9] = r[16];
-            r[10] = r[18];
-            r[11] = r[7];
-            if (call.callGuest(8, 0x140660, 0x1dbbe10)) // MoveImageTest
-                return;
-        L1dbbe10:
-            goto L1dbbe74;
-            if (call.callGuest(8, 0x120c80, 0x1dbbe20)) // sceVif1PkCnt
-                return;
-        L1dbbe20:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5] = {};
-            if (call.callGuest(8, 0x120e38, 0x1dbbe30)) // sceVif1PkOpenDirectCode
-                return;
-        L1dbbe30:
-            r[2].ud[0] = 0x1c70000;
-            r[2].ud[0] = 0x1c752c0;
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            lq(call.ram, r[2].uw[0], &r[5]);
-            if (call.callGuest(8, 0x120ec0, 0x1dbbe48)) // sceVif1PkOpenGifTag
-                return;
-        L1dbbe48:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x3f;
-            r[6] = {};
-            if (call.callGuest(8, 0x121028, 0x1dbbe5c)) // sceVif1PkAddGsAD
-                return;
-        L1dbbe5c:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120ed8, 0x1dbbe68)) // sceVif1PkCloseGifTag
-                return;
-        L1dbbe68:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120e90, 0x1dbbe74)) // sceVif1PkCloseDirectCode
-                return;
         }
-    L1dbbe74:
-    out:
-        call.close(0xc0, saves);
+        int n11 = n + 0x1dd77dc;
+        Member(Face, faceIndexB, uint32_t(n11)) = Member(CScriptActor, mouthCell, uint32_t(n6 + 0x1de1b4c));
+        int cellHeightB = Member(Face, cellHeightB, uint32_t(n + 0x1dd77d4));
+        int n12 = Member(Face, baseY, uint32_t(n8)) - cellHeightB * (Member(Face, faceIndexB, uint32_t(n11)) + 1);
+        Pointer<IntRect>(frame + 0xb0)->x = Float(Float::raw(0x80)).bits;
+        Member(IntRect, y, frame + 0xb4) = n12;
+        Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, h, frame + 0xbc) = cellHeightB;
+        Pointer<StackArgs>(frame + 0)->arg9 = 0;
+        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightB - Member(Face, offsetB, uint32_t(n + 0x1dd77d0))));
+        Member(StackArgs, arg11, frame + 0x10) = 0;
+        MoveImageTest(0, n2, n4, 19, frame + 0xb0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbba90, 0x1dbbac8, 0x1dbbad8, 0x1dbbaf0, 0x1dbbb04, 0x1dbbb10, 0x1dbbb1c, 0x1dbbb5c,
-                              0x1dbbb84, 0x1dbbc98, 0x1dbbcf8, 0x1dbbd1c, 0x1dbbe10, 0x1dbbe20, 0x1dbbe30, 0x1dbbe48,
-                              0x1dbbe5c, 0x1dbbe68, 0x1dbbe74);
 }

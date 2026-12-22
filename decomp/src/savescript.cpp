@@ -217,7 +217,7 @@ namespace dc::game
         if (stackInt < 0 || stackInt >= 6)
             return 0;
         int weaponSlots = int8_t(Pointer<CDngStatusData>(stackInt + dngStatus)->weaponSlots[0]);
-        SetStack(n, TransWepNoNewToOld(int16_t(Pointer<WeaponHave>((((weaponSlots << 5) - weaponSlots) << 3) + (stackInt * 2728 + dngStatus) + 17676)->weaponId)));
+        SetStack(n, TransWepNoNewToOld(int16_t(Pointer<WeaponHave>(weaponSlots * 248 + (stackInt * 2728 + dngStatus) + 17676)->weaponId)));
         return 1;
     }
 
@@ -293,89 +293,33 @@ namespace dc::game
     }
 
     // int _SGET_REQUEST(RS_STACKDATA *, int): the script command that pushes a request's state (GetGrdData).
-    DC_ROUTINE(0x195890, "_SGET_REQUEST__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x195890, "_SGET_REQUEST__FP12RS_STACKDATAi", int, _SGET_REQUEST, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        World &w = world();
+        int n = a0 + 8;
+        int n2 = GetStackInt(a0) - 1;
+        Pointer<SaveGround> grdData(CSaveData_GetGrdData(w.saveDataPtr, n2));
+        if (!grdData)
         {
-        case 0x1958a8: goto L1958a8;
-        case 0x1958b8: goto L1958b8;
-        case 0x1958d0: goto L1958d0;
-        case 0x1958ec: goto L1958ec;
-        case 0x195930: goto L195930;
-        case 0x19596c: goto L19596c;
-        default: break;
+            SetStack(n, 0);
+            return 0;
         }
-        call.open(0x20, saves);
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x1958a8)) // GetStackInt
-            return;
-    L1958a8:
-        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157fb0, 0x1958b8)) // CSaveData::GetGrdData
-            return;
-    L1958b8:
-        if (r[2].ud[0] == 0)
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 24); i2++)
         {
-            r[4] = r[16];
-            r[5] = {};
-            if (call.callGuest(8, 0x18a3e0, 0x1958d0)) // SetStack
-                return;
-        L1958d0:
-            r[2] = {};
+            if (grdData->requests[i2])
+                i++;
         }
+        int goalCount = grdData->goalCount;
+        if (i == goalCount)
+            SetStack(n, 100);
         else
         {
-            r[5] = {};
-            r[4] = {};
-            goto L195908;
-            for (;;)
-            {
-            L1958ec:
-                r[3].ud[0] = sx(DC_ELEMENT(SaveGround, requests, call.ram, ((r[4].uw[0] << 2) + r[2].uw[0]) + 0x4));
-                if (r[3].ud[0] != 0)
-                {
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                }
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L195908:
-                r[3].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1958ec))
-                    return;
-            }
-            r[6].ud[0] = sx(DC_FIELD(SaveGround, goalCount, call.ram, r[2].uw[0]));
-            if (r[5].ud[0] == r[6].ud[0])
-            {
-                r[4] = r[16];
-                r[5].ud[0] = 0x64;
-                if (call.callGuest(8, 0x18a3e0, 0x195930)) // SetStack
-                    return;
-            L195930:
-            }
-            else
-            {
-                r[4] = r[16];
-                r[3].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-                r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
-                bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[6].uw[0]);
-                if (r[6].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x19595c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[5].ud[0] = call.ctx->lo;
-                if (call.callGuest(8, 0x18a3e0, 0x19596c)) // SetStack
-                    return;
-            }
-        L19596c:
-            r[2].ud[0] = 1;
+            int n3 = i * 5;
+            SetStack(n, n3 * 20 / goalCount);
         }
-        call.close(0x20, saves);
+        return 1;
     }
-    DC_RESUMES(0x195890, 0x1958a8, 0x1958b8, 0x1958d0, 0x1958ec, 0x195930, 0x19596c);
 
     // _GET_NPC_PARTS_NO(RS_STACKDATA *, int): it calls GetStackInt, SetStack.
     DC_FUNCTION(0x18e9f0, "_GET_NPC_PARTS_NO__FP12RS_STACKDATAi", int, _GET_NPC_PARTS_NO, (int a0, int a1))
@@ -386,7 +330,7 @@ namespace dc::game
         int stackInt = GetStackInt(a0);
         if (stackInt < 0 || stackInt >= 16)
             return 0;
-        SetStack(n, *Pointer<uint32_t>((((stackInt << 3) + stackInt) << 4) + edEventInfo().villagerInfo + 72));
+        SetStack(n, *Pointer<uint32_t>(stackInt * 144 + edEventInfo().villagerInfo + 72));
         return 1;
     }
 
@@ -842,8 +786,9 @@ namespace dc::game
             {
                 int n4 = n2;
                 n2 = n4 + 8;
-                *Pointer<uint32_t>((i2 << 2) + mes.address + 5840) = GetStackInt(n4);
-                at_104698(0x29b0f8);
+                int stackInt2 = GetStackInt(n4);
+                *Pointer<uint32_t>((i2 << 2) + mes.address + 5840) = stackInt2;
+                printf(int(0x29b0f8), int(i2 - 4), stackInt2);
             }
         }
         ClsMes_MakeMesWin(mes, stackInt);
@@ -1245,7 +1190,7 @@ namespace dc::game
         int actSeq = GetActSeq(GetStackInt(a0));
         if (!actSeq)
             return 0;
-        SetStack(n, (CActionSeq_CheckEnd(actSeq) ^ 1) & 255);
+        SetStack(n, (CActionSeq_CheckEnd(actSeq) != 0 ^ 1) & 255);
         return 1;
     }
 
@@ -1358,14 +1303,14 @@ namespace dc::game
     DC_FUNCTION(0x195160, "_SSET_MAP_FLAG__FP12RS_STACKDATAi", int, _SSET_MAP_FLAG, (int a0, int a1))
     {
         int stackInt = GetStackInt(a0);
-        EdSetMapFlag(stackInt, (GetStackInt(a0 + 8) ^ 1) & 255);
+        EdSetMapFlag(stackInt, (GetStackInt(a0 + 8) != 0 ^ 1) & 255);
         return 1;
     }
 
     // _SGET_MAP_FLAG(RS_STACKDATA *, int): it calls GetStackInt, EdGetMapFlag, SetStack.
     DC_FUNCTION(0x1951c0, "_SGET_MAP_FLAG__FP12RS_STACKDATAi", int, _SGET_MAP_FLAG, (int a0, int a1))
     {
-        SetStack(a0 + 8, (EdGetMapFlag(GetStackInt(a0)) ^ 1) & 255);
+        SetStack(a0 + 8, (EdGetMapFlag(GetStackInt(a0)) != 0 ^ 1) & 255);
         return 1;
     }
 

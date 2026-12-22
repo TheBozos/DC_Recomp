@@ -48,7 +48,7 @@ namespace dc::game
         w.monsterNameMes = 0;
         if (!mes)
         {
-            at_104698(0x29e1a0);
+            printf(int(0x29e1a0), text, colours);
             return;
         }
         w.monsterNameMes = mes.address;
@@ -100,7 +100,7 @@ namespace dc::game
         w.monsterNameDraw = 1;
         Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
         if (configData)
-            w.monsterNameDraw = (configData->monsterNames ^ 1) & 255;
+            w.monsterNameDraw = (configData->monsterNames != 0 ^ 1) & 255;
         w.monsterName2 = 0;
     }
     // void MonsterNameMake(int monster): the window's message 3000 + monster unless already (a mark of
@@ -132,7 +132,7 @@ namespace dc::game
         if (!monsterNameMes)
             return;
         int cols = monsterNameMes->cols;
-        monsterNameMes->x = x - int(int64_t(uint64_t((cols << 3) - cols) << 33) >> 33);
+        monsterNameMes->x = x - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
         int i = y & 1;
         if (y < 0 && i)
             i -= 2;

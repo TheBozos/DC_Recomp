@@ -111,170 +111,72 @@ namespace dc::game
     // eight sparks (32 x 32 from (32, 96), gp - 0x7128's texture, by 0x15C310) flying out along 0x266E10's eight
     // directions (normalised in place) 2 x (30 - frames) far from (x + 24, 352), fading as 128 x (30 - 2 x frames) / 30
     // (doubles) is subtracted from 128.
-    DC_ROUTINE(0x169490, "draw_ok__Fi", calls, none)
+    DC_FUNCTION(0x169490, "draw_ok__Fi", void, draw_ok, (int x))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xf0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int drawOkFrames = w.drawOkFrames;
+        if (drawOkFrames <= 0)
+            return;
+        *Pointer<uint32_t>(frame + 0x90) = 0;
+        *Pointer<uint32_t>(frame + 0x94) = 208;
+        *Pointer<uint32_t>(frame + 0x98) = 26;
+        *Pointer<uint32_t>(frame + 0x9c) = 16;
+        *Pointer<uint32_t>(frame + 0xa0) = 0;
+        *Pointer<uint32_t>(frame + 0xa4) = 224;
+        *Pointer<uint32_t>(frame + 0xa8) = 40;
+        *Pointer<uint32_t>(frame + 0xac) = 16;
+        *Pointer<uint32_t>(frame + 0xb0) = 32;
+        *Pointer<uint32_t>(frame + 0xb4) = 96;
+        *Pointer<uint32_t>(frame + 0xb8) = 32;
+        *Pointer<uint32_t>(frame + 0xbc) = 32;
+        int n = frame + 0x90;
+        if (w.drawOkWhat)
+            n = frame + 0xa0;
+        int n2 = drawOkFrames / 3;
+        int i = n2 & 1;
+        if (n2 < 0 && i)
+            i -= 2;
+        if (i)
         {
-        case 0x169594: goto word1;
-        case 0x1695b0: goto sparks;
-        case 0x1695c4: goto spark;
-        case 0x1695e4: goto normalised;
-        case 0x16961c: goto scaled;
-        case 0x169630: goto sparkX;
-        case 0x169644: goto sparkY;
-        case 0x169678: goto widened;
-        case 0x16968c: goto multiplied;
-        case 0x1696a0: goto divided;
-        case 0x1696ac: goto faded;
-        case 0x1696d4: goto sparkBase;
-        case 0x1696f0: goto next;
-        default: break;
+            int n3 = *Pointer<uint32_t>(n + 8);
+            int n4 = *Pointer<uint32_t>(n + 12);
+            Pointer<IntRect>(frame + 0xd0)->x = 200 - (n3 >> 1);
+            Member(IntRect, y, frame + 0xd4) = 318 - n4;
+            Member(IntRect, w, frame + 0xd8) = n3;
+            Member(IntRect, h, frame + 0xdc) = n4;
+            int vif1Packet = GetVif1Packet();
+            set2DSprite2(vif1Packet, w.ebOkTexture, frame + 0xd0, *Pointer<uint32_t>(n), *Pointer<uint32_t>(n + 4));
         }
-        call.open(0xf0, saves);
-        r[17] = r[4];
-        r[5].ud[0] = sx(w.drawOkFrames);
-        if (sd(r[5].ud[0]) <= 0)
-            goto out;
-        for (const auto [off, v] : {std::pair{0x90u, 0u}, {0x94u, 0xd0u}, {0x98u, 0x1au}, {0x9cu, 0x10u}, {0xa0u, 0u},
-                                    {0xa4u, 0xe0u}, {0xa8u, 0x28u}, {0xacu, 0x10u}, {0xb0u, 0x20u}, {0xb4u, 0x60u},
-                                    {0xb8u, 0x20u}, {0xbcu, 0x20u}})
-            word(call, call.sp() + off) = v;
-        r[3].ud[0] = 0x60;
-        r[4].ud[0] = 0x20;
-        r[16].ud[0] = sx(call.sp() + 0x90);
-        r[3].ud[0] = sx(w.drawOkWhat);
-        if (r[3].ud[0] != 0)
-            r[16].ud[0] = sx(call.sp() + 0xa0);
-        r[3].ud[0] = 3;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
-        r[4].ud[0] = call.ctx->lo;
-        r[3].ud[0] = r[4].ud[0] & 1;
-        if (sd(r[4].ud[0]) < 0 && r[3].ud[0] != 0)
-            r[3].ud[0] = sx(r[3].uw[0] - 2);
-        if (r[3].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 8));
-            r[5].ud[0] = sx(0xc8u - static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
-            r[2].ud[0] = sx(0x13eu - r[3].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[5].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[3].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x169594))
-                return;
-        word1:
-            r[4] = r[2];
-            r[5].ud[0] = sx(w.ebOkTexture);
-            r[6].ud[0] = sx(call.sp() + 0xd0);
-            r[7].ud[0] = sx(word(call, r[16].uw[0]));
-            r[8].ud[0] = sx(word(call, r[16].uw[0] + 4));
-            if (call.callGuest(8, 0x15bd00, 0x1695b0))
-                return;
-        }
-    sparks:
-        r[16].ud[0] = sx(call.sp() + 0xb0);
-        r[23].ud[0] = sx(r[17].uw[0] + 0x18);
-        r[17] = {};
-        goto test;
+        int n5 = frame + 0xb0;
+        int n6 = x + 24;
+        int i2 = 0;
         for (;;)
         {
-        spark:
-            r[3].ud[0] = sx(r[17].uw[0] << 4);
-            r[2].ud[0] = 0x260000;
-            r[2].ud[0] = sx(0x266e10);
-            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4] = r[18];
-            r[5] = r[18];
-            if (call.callGuest(8, 0x121648, 0x1695e4)) // sceVu0Normalize
+            if (i2 >= 8)
                 return;
-        normalised:
-            r[3].ud[0] = 0x1e;
-            f[1] = bozo::ps2f::fromInt(r[3].uw[0] - w.drawOkFrames);
-            r[2].ud[0] = 0x40000000;
-            f[0] = 0x40000000; // 2
-            f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-            r[4].ud[0] = sx(call.sp() + 0xc0);
-            r[5] = r[18];
-            if (call.callGuest(8, 0x1217e8, 0x16961c)) // sceVu0ScaleVector
-                return;
-        scaled:
-            r[21].ud[0] = sx(word(call, r[16].uw[0] + 8));
-            r[18].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-            f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0);
-            if (call.callGuest(8, 0x1110b0, 0x169630)) // fptosi
-                return;
-        sparkX:
-            r[2].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-            r[22].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
-            f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4);
-            if (call.callGuest(8, 0x1110b0, 0x169644)) // fptosi
-                return;
-        sparkY:
-            r[20].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
-            r[18].ud[0] = sx(((r[2].uw[0] + 0x160) - r[20].uw[0]) - 2);
-            r[3].ud[0] = 0x1e;
-            r[2].ud[0] = sx(r[3].uw[0] - (w.drawOkFrames << 1));
-            f[0] = r[2].uw[0];
-            f[12] = bozo::ps2f::fromInt(f[0]);
-            if (call.callGuest(8, 0x111240, 0x169678)) // fptodp
-                return;
-        widened:
-            r[3].ud[0] = 0x40600000;
-            r[4].ud[0] = r[3].ud[0] << 32; // 128.0
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x16968c)) // dpmul
-                return;
-        multiplied:
-            r[3].ud[0] = 0x403e0000;
-            r[5].ud[0] = r[3].ud[0] << 32; // 30.0
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1696a0)) // dpdiv
-                return;
-        divided:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x1104a8, 0x1696ac)) // dptoli
-                return;
-        faded:
-            r[3].ud[0] = 0x80;
-            r[19].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-            if (sd(r[19].ud[0]) > 0)
+            loopTurned();
+            int n7 = (i2 << 4) + 0x266e10;
+            sceVu0Normalize(n7, n7);
+            sceVu0ScaleVector(frame + 0xc0, n7, 2.0f * Float(int(30 - w.drawOkFrames)));
+            int n8 = *Pointer<uint32_t>(n5 + 8);
+            int n9 = n6 + fptosi(asFloat(Pointer<FVector>(frame + 0xc0)->x)) - (n8 >> 1);
+            int fptosi2 = fptosi(asFloat(Member(FVector, y, frame + 0xc4)));
+            int n10 = *Pointer<uint32_t>(n5 + 12);
+            int n11 = fptosi2 + 352 - n10 - 2;
+            int n12 = 128 - dptoli(dpdiv(dpmul(0x4060000000000000, fptodp(Float(int(30 - (w.drawOkFrames << 1))))), 0x403e000000000000));
+            if (n12 > 0)
             {
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[22].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[18].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[21].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[20].uw[0];
-                if (call.callGuest(8, 0x12e280, 0x1696d4))
-                    return;
-            sparkBase:
-                r[8].ud[0] = r[19].ud[0] & 0xff;
-                r[4] = r[2];
-                r[5].ud[0] = sx(w.editButtonTexture);
-                r[6].ud[0] = sx(call.sp() + 0xe0);
-                r[7].ud[0] = sx(call.sp() + 0xb0);
-                if (call.callGuest(8, 0x15c310, 0x1696f0))
-                    return;
+                Pointer<IntRect>(frame + 0xe0)->x = n9;
+                Member(IntRect, y, frame + 0xe4) = n11;
+                Member(IntRect, w, frame + 0xe8) = n8;
+                Member(IntRect, h, frame + 0xec) = n10;
+                int vif1Packet2 = GetVif1Packet();
+                set2DSprite3(vif1Packet2, w.editButtonTexture, frame + 0xe0, frame + 0xb0, n12 & 255);
             }
-        next:
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-        test:
-            r[3].ud[0] = sd(r[17].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1695c4))
-                return;
+            i2++;
         }
-    out:
-        call.close(0xf0, saves);
     }
-    DC_RESUMES(0x169490, 0x169594, 0x1695b0, 0x1695c4, 0x1695e4, 0x16961c, 0x169630, 0x169644, 0x169678, 0x16968c,
-               0x1696a0, 0x1696ac, 0x1696d4, 0x1696f0);
     // void EBInitIntro(): the buttons' texture (0x29A1D0) and the OK's (0x29A1D8) found, else nothing;
     // then the intro's frame cleared, the intro on and the screen's rectangle (640 x 448, as 0x280, 0, 0, 0x1C0) to
     // 0x1D18F60.
@@ -345,8 +247,8 @@ namespace dc::game
         int fptosi3 = fptosi(f);
         Pointer<IntRect>(frame + 0x80)->x = u;
         Member(IntRect, y, frame + 0x84) = v;
-        Member(IntRect, w, frame + 0x88) = 32;
-        Member(IntRect, h, frame + 0x8c) = 32;
+        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0x20)).bits;
         Pointer<IntRect>(frame + 0x70)->x = x - ((fptosi2 - 32) >> 1);
         Member(IntRect, y, frame + 0x74) = y - ((fptosi3 - 32) >> 1);
         Member(IntRect, w, frame + 0x78) = fptosi2;
@@ -406,7 +308,7 @@ namespace dc::game
             return;
         int i = 0;
         int n;
-        while (turn(true))
+        do
         {
             n = i << 2;
             int n2 = *Pointer<uint32_t>(motions + n);
@@ -414,13 +316,13 @@ namespace dc::game
                 break;
             Pointer<EbMotionEntry>(((n + i) << 2) + kMotions)->motion = n2;
             i++;
-        }
+        } while (turn(true));
         Pointer<EbMotionEntry>(((n + i) << 2) + kMotions)->motion = -1;
         w.ebCharacter = who;
         int i2 = 0;
-        while (turn(true))
+        do
         {
-            int n3 = ((i2 << 2) + i2) << 2;
+            int n3 = i2 * 20;
             int motion = Pointer<EbMotionEntry>(n3 + kMotions)->motion;
             if (motion < 0)
             {
@@ -441,7 +343,7 @@ namespace dc::game
             w.ebLength += fptosi2;
             Member(EbMotionEntry, frames, uint32_t(n3 + 0x266ba0)) = fptosi2;
             i2++;
-        }
+        } while (turn(true));
     }
 
     // void EBSetKey(float time, int button, int kind): a key (when fewer than 64) at the frame time falls on: the
@@ -457,13 +359,13 @@ namespace dc::game
         ebKeyCount = w.ebKeyCount;
         if (ebKeyCount >= 64)
             return;
-        ebKey = Pointer<EbKey>((((ebKeyCount << 3) - ebKeyCount) << 2) + kKeys);
+        ebKey = Pointer<EbKey>(ebKeyCount * 28 + kKeys);
         w.ebKeyCount = ebKeyCount + 1;
         ebKey->frame = 0;
         i = 0;
-        while (turn(true))
+        do
         {
-            ebMotionEntry = Pointer<EbMotionEntry>((((i << 2) + i) << 2) + kMotions);
+            ebMotionEntry = Pointer<EbMotionEntry>(i * 20 + kMotions);
             if (int(ebMotionEntry->motion) < 0)
                 goto L1;
             start = asFloat(ebMotionEntry->start);
@@ -471,7 +373,7 @@ namespace dc::game
                 break;
             ebKey->frame += ebMotionEntry->frames;
             i++;
-        }
+        } while (turn(true));
         ebKey->frame = fptosi(Float(int(ebKey->frame)) + (time - start) / asFloat(ebMotionEntry->speed));
     L1:
         ebKey->button = button;
@@ -495,60 +397,39 @@ namespace dc::game
         w.ebIntro = 0;
         w.ebEndWait = 0;
         init_draw_ok();
-        while (turn(true))
+        do
         {
             if (!SndSPSeSyncBG())
             {
                 InitReadBG();
                 return;
             }
-        }
+        } while (turn(true));
     }
 
     // int EBIntroLoop(): 1 when no intro; else the wipe's two edges (0x1D18F60, 0x1D18F68) at 640 - x and x, x
     // growing 6.4 a frame to 640, and past 100 frames the full screen (0, 0, 640, 448) there and 1; else 0.
-    DC_ROUTINE(0x1685c0, "EBIntroLoop__Fv", leaf, v0)
+    DC_FUNCTION(0x1685c0, "EBIntroLoop__Fv", int, EBIntroLoop, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x0> frame;
         World &w = world();
-        const uint32_t sp = r[29].uw[0] - 0x10;
-        r[2].ud[0] = sx(w.ebIntro);
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 1;
-            return;
-        }
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
-        r[3].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 7);
-        r[2].ud[0] = 0x64;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[4].ud[0] = call.ctx->lo;
-        r[1].ud[0] = sd(r[4].ud[0]) < 641 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            r[4].ud[0] = 0x280;
-        r[3].ud[0] = 0x280;
-        r[1].ud[0] = 0x1d20000;
-        ebDrawRect(call.ram).x = r[3].uw[0] - r[4].uw[0];
-        ebDrawRect(call.ram).w = r[4].uw[0];
-        w.ebIntroFrame = static_cast<int32_t>(static_cast<uint32_t>(w.ebIntroFrame) + 1);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
-        r[1].ud[0] = sd(r[2].ud[0]) < 101 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-            return;
-        }
-        word(call, sp) = 0;
-        word(call, sp + 4) = 0;
-        word(call, sp + 8) = r[3].uw[0];
-        r[2].ud[0] = 0x1c0;
-        word(call, sp + 0xc) = 0x1c0;
-        r[4].ud[0] = sx(sp);
-        r[2].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(0x1d18f60);
-        lq(call.ram, r[4].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = 1;
+        if (!w.ebIntro)
+            return 1;
+        int ebIntroFrame = w.ebIntroFrame;
+        int n = ebIntroFrame * 640 / 100;
+        if (n >= 641)
+            n = 640;
+        ebDrawRect().x = 640 - n;
+        ebDrawRect().w = n;
+        w.ebIntroFrame++;
+        if (w.ebIntroFrame < 101)
+            return 0;
+        *Pointer<uint32_t>(frame + -0x10) = 0;
+        *Pointer<uint32_t>(frame + -0xc) = 0;
+        *Pointer<uint32_t>(frame + -0x8) = 640;
+        *Pointer<uint32_t>(frame + -0x4) = 448;
+        *Pointer<Quad>(0x1d18f60) = *Pointer<Quad>(frame + -0x10);
+        return 1;
     }
 
     // int EBLoop(): 1 when the sequence is off; while it ends, the end's wait counted down (0), then EBExit and the
@@ -588,7 +469,7 @@ namespace dc::game
         int n = 0;
         for (int i = 0; turn(i < w.ebKeyCount); i++)
         {
-            Pointer<EbKey> ebKey2((((i << 3) - i) << 2) + kKeys);
+            Pointer<EbKey> ebKey2(i * 28 + kKeys);
             Float f = Float(int(w.ebFrame - ebKey2->frame)) * ebPixelsPerFrame;
             int n2 = 0;
             int kind = ebKey2->kind;
@@ -653,7 +534,7 @@ namespace dc::game
             if (i2 >= ebKeyCount)
                 break;
             loopTurned();
-            Pointer<EbKey> ebKey3((((i2 << 3) - i2) << 2) + kKeys);
+            Pointer<EbKey> ebKey3(i2 * 28 + kKeys);
             if (!ebKey3->passed)
                 break;
             if (*Pointer<uint32_t>(ebKey3.address + 4) != ebKey3->pressed)
@@ -685,7 +566,7 @@ namespace dc::game
             SndSPSePlay(47, -1);
         }
         w.ebEndWait = 160;
-        w.ebResult = w.ebAllHit + 1;
+        w.ebResult = (w.ebAllHit != 0) + 1;
         return 0;
     }
 
@@ -761,17 +642,17 @@ namespace dc::game
         }
         // three bands: (0, 0xA00, 0x2800, 0x100), (0xA80, 0xA00, 0x400, 0x100), (0xC00, 0xA00, 0x100, 0x100)
         Member(EBDrawFrame, bands[0].x, frame + 0x60) = 0;
-        Member(EBDrawFrame, bands[0].y, frame + 0x64) = 2560;
-        Member(EBDrawFrame, bands[0].w, frame + 0x68) = 10240;
-        Member(EBDrawFrame, bands[0].h, frame + 0x6c) = 256;
-        Member(EBDrawFrame, bands[1].x, frame + 0x70) = 2688;
-        Member(EBDrawFrame, bands[1].y, frame + 0x74) = 2560;
-        Member(EBDrawFrame, bands[1].w, frame + 0x78) = 1024;
-        Member(EBDrawFrame, bands[1].h, frame + 0x7c) = 256;
-        Member(EBDrawFrame, bands[2].x, frame + 0x80) = 3072;
-        Member(EBDrawFrame, bands[2].y, frame + 0x84) = 2560;
-        Member(EBDrawFrame, bands[2].w, frame + 0x88) = 256;
-        Member(EBDrawFrame, bands[2].h, frame + 0x8c) = 256;
+        Member(EBDrawFrame, bands[0].y, frame + 0x64) = Float(Float::raw(0xa00)).bits;
+        Member(EBDrawFrame, bands[0].w, frame + 0x68) = Float(Float::raw(0x2800)).bits;
+        Member(EBDrawFrame, bands[0].h, frame + 0x6c) = Float(Float::raw(0x100)).bits;
+        Member(EBDrawFrame, bands[1].x, frame + 0x70) = Float(Float::raw(0xa80)).bits;
+        Member(EBDrawFrame, bands[1].y, frame + 0x74) = Float(Float::raw(0xa00)).bits;
+        Member(EBDrawFrame, bands[1].w, frame + 0x78) = Float(Float::raw(0x400)).bits;
+        Member(EBDrawFrame, bands[1].h, frame + 0x7c) = Float(Float::raw(0x100)).bits;
+        Member(EBDrawFrame, bands[2].x, frame + 0x80) = Float(Float::raw(0xc00)).bits;
+        Member(EBDrawFrame, bands[2].y, frame + 0x84) = Float(Float::raw(0xa00)).bits;
+        Member(EBDrawFrame, bands[2].w, frame + 0x88) = Float(Float::raw(0x100)).bits;
+        Member(EBDrawFrame, bands[2].h, frame + 0x8c) = Float(Float::raw(0x100)).bits;
         if (!world().ebIntro)
         {
             if (!world().ebRunning)
@@ -785,7 +666,7 @@ namespace dc::game
             Float ebPixelsPerFrame = asFloat(world().ebPixelsPerFrame);
             for (int ebKeysDone = world().ebKeysDone; turn(ebKeysDone < world().ebKeyCount); ebKeysDone++)
             {
-                Pointer<EbKey> ebKey((((ebKeysDone << 3) - ebKeysDone) << 2) + kKeys);
+                Pointer<EbKey> ebKey(ebKeysDone * 28 + kKeys);
                 Float f = 200.0f - Float(int(world().ebFrame - ebKey->frame)) * ebPixelsPerFrame;
                 fptosi(f);
                 int fptosi2 = fptosi(f);
@@ -796,7 +677,7 @@ namespace dc::game
             if (ebKeysDone2 <= 0)
                 return;
             int n7 = ebKeysDone2 - 1;
-            Float f2 = 200.0f - Float(int(world().ebFrame - Pointer<EbKey>((((n7 << 3) - n7) << 2) + kKeys)->frame)) * ebPixelsPerFrame;
+            Float f2 = 200.0f - Float(int(world().ebFrame - Pointer<EbKey>(n7 * 28 + kKeys)->frame)) * ebPixelsPerFrame;
             fptosi(f2);
             draw_ok(fptosi(f2));
             return;

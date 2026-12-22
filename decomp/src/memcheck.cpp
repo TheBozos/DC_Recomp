@@ -40,8 +40,8 @@ namespace dc::game
         CTextureManager_EnterTextureFile(kTextures, 0x251fd0);
         CTextureManager_LoadTextureBlock(kTextures, -1, w.readBuffer);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 0.0f);
-        if (at_11df80())
-            at_104698(0x299590);
+        if (sceMcInit())
+            printf(int(0x299590));
         w.memCheckState = 0;
         w.memCheckWait = 2;
         w.memCheckA = 0;
@@ -290,7 +290,7 @@ namespace dc::game
         int i4 = a1.address + 4832;
         int i5 = self.address + 4832;
         int i6 = 8;
-        while (turn(true))
+        do
         {
             int n3 = *Pointer<uint32_t>(i4);
             int n4 = *Pointer<uint32_t>(i4 + 4);
@@ -304,11 +304,11 @@ namespace dc::game
                 self->word1320 = a1->word1320;
                 return self.address;
             }
-        }
+        } while (turn(true));
     }
 
     // CCharacter::__as(const CCharacter &): it calls CObject::__as.
-    DC_FUNCTION(0x142da0, "__as__10CCharacterFRC10CCharacter", int, CCharacter_assign, (Pointer<CCharacter> self, Pointer<CCharacter> a1))
+    DC_FUNCTION(0x142da0, "__as__10CCharacterFRC10CCharacter", void, CCharacter_assign, (Pointer<CCharacter> self, Pointer<CCharacter> a1))
     {
         CObject_assign(self, a1);
         self->bodyRadius = a1->bodyRadius;
@@ -537,7 +537,7 @@ namespace dc::game
         int i43 = a1.address + 4200;
         int i44 = self.address + 4200;
         int i45 = 40;
-        while (turn(true))
+        do
         {
             int n25 = *Pointer<uint32_t>(i43);
             int n26 = *Pointer<uint32_t>(i43 + 4);
@@ -547,7 +547,7 @@ namespace dc::game
             *Pointer<uint32_t>(i44 + 4) = n26;
             i44 += 8;
             if (i45 <= 0)
-                return self.address;
-        }
+                return;
+        } while (turn(true));
     }
 }

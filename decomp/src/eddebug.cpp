@@ -128,8 +128,9 @@ namespace dc::game
         }
         if (!w.edDebugFont)
             return;
-        w.edDebugFrame++;
-        at_105058(frame + 0x10, 0x29a268);
+        int edDebugFrame = w.edDebugFrame;
+        w.edDebugFrame = edDebugFrame + 1;
+        sprintf(int(frame + 0x10), int(0x29a268), edDebugFrame);
         EdDPrint(frame + 0x10);
         if (!w.edDebugOn)
         {
@@ -161,12 +162,12 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        int at_117e182 = at_117e18(0x29a270, 1538);
-        if (at_117e182 < 0)
+        int sceOpen2 = sceOpen(int(0x29a270), 1538);
+        if (sceOpen2 < 0)
             return;
         Pointer<CDebugFont> edDebugFont(w.edDebugFont);
-        at_118460(at_117e182, edDebugFont.address + 28, edDebugFont->textLen);
-        at_117fd8(at_117e182);
+        sceWrite(sceOpen2, edDebugFont.address + 28, edDebugFont->textLen);
+        sceClose(sceOpen2);
     }
 
     // int AddStr(CDebugFont *font, char *s): s appended to the font's text (+ 0x1C, its length + 0x18); the
@@ -174,11 +175,11 @@ namespace dc::game
     DC_FUNCTION(0x1703d0, "AddStr__FP10CDebugFontPc", int, AddStr, (int font, int s))
     {
         World &w = world();
-        int at_1056802 = at_105680(s);
-        at_105568(font + *Pointer<uint32_t>(font + 24) + 28);
+        int strlen2 = strlen(s);
+        strcpy(font + *Pointer<uint32_t>(font + 24) + 28, s);
         Pointer<CDebugFont> edDebugFont(w.edDebugFont);
-        edDebugFont->textLen += at_1056802;
-        return at_1056802;
+        edDebugFont->textLen += strlen2;
+        return strlen2;
     }
 
     // void EdDPrintVector(char *name, float *v): with the debug print on and a font, "name x y z" (0x29A280) added.
@@ -190,10 +191,9 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        fptodp(asFloat(*Pointer<uint32_t>(v)));
-        fptodp(asFloat(*Pointer<uint32_t>(v + 4)));
-        fptodp(asFloat(*Pointer<uint32_t>(v + 8)));
-        at_105058(frame + 0x50, 0x29a280);
+        int fptodp2 = fptodp(asFloat(*Pointer<uint32_t>(v)));
+        int fptodp3 = fptodp(asFloat(*Pointer<uint32_t>(v + 4)));
+        sprintf(int(frame + 0x50), int(0x29a280), name, fptodp2, fptodp3, int(fptodp(asFloat(*Pointer<uint32_t>(v + 8)))));
         AddStr(w.edDebugFont, frame + 0x50);
     }
 
@@ -213,396 +213,114 @@ namespace dc::game
     // (sticks and buttons 8/4: sideways, at the speed 0x2A1A14 times the distance; 0x40: three times as fast;
     // 0x80 without 0xC: ref moved too), the projection by 0x2000/0x8000 (+-1, kept in 100..2000), and ref's bound
     // drawn.
-    DC_ROUTINE(0x170550, "EdDMoveCamera__FPfPf", calls, none)
+    DC_FUNCTION(0x170550, "EdDMoveCamera__FPfPf", void, EdDMoveCamera, (int eye, int ref))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const auto cond = [&](bool c) { call.leaveCondition(c); return c; };
-        switch (call.from)
+        Frame<0x2f0> frame;
+        if (world().edDebugOn)
         {
-        case 0x17059c: goto offset;
-        case 0x1705b8: goto distance;
-        case 0x1705cc: goto angle;
-        case 0x1705e0: goto stickX;
-        case 0x1705f8: goto left;
-        case 0x17061c: goto right;
-        case 0x170640: goto stickY;
-        case 0x170654: goto stickZ;
-        case 0x170664: goto cos1;
-        case 0x170674: goto sin1;
-        case 0x170690: goto cos2;
-        case 0x1706a0: goto sin2;
-        case 0x1706c0: goto fast;
-        case 0x1706e0: goto scaled;
-        case 0x1706f4: goto eyeMoved;
-        case 0x170708: goto button80;
-        case 0x170724: goto buttonC;
-        case 0x170740: goto refMoved;
-        case 0x170748: goto projection;
-        case 0x170760: goto wider;
-        case 0x17078c: goto narrower;
-        case 0x1707f0: goto projected;
-        case 0x1707fc: goto frameMade;
-        case 0x170814: goto cornerNext;
-        case 0x17088c: goto placed;
-        case 0x170898: goto out;
-        default: break;
+            sceVu0SubVector(frame + 0x60, ref, eye);
+            Float x = asFloat(Pointer<FVector>(frame + 0x60)->x);
+            int n = frame + 0x68;
+            Float z = asFloat(Member(FVector, z, uint32_t(n)));
+            Float sqrtf2 = sqrtf(x * x + z * z);
+            Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0x60)->x), asFloat(Member(FVector, z, uint32_t(n))));
+            Float f = -CGamePad_GetLXf(kPad);
+            if (CGamePad_On(kPad, 8))
+                f = asFloat(*Pointer<uint32_t>(kSpeed)) * sqrtf2;
+            if (CGamePad_On(kPad, 4))
+                f = asFloat(*Pointer<uint32_t>(kSpeed)) * -sqrtf2;
+            Float f2 = -CGamePad_GetRYf(kPad);
+            Float f3 = -CGamePad_GetLYf(kPad);
+            Float f4 = f * cosf(atan2f2);
+            *Pointer<uint32_t>(frame + 0x70) = (f4 + f3 * sinf(atan2f2)).bits;
+            *Pointer<uint32_t>(frame + 0x74) = f2.bits;
+            Float f5 = f3 * cosf(atan2f2);
+            *Pointer<uint32_t>(frame + 0x78) = (f5 - f * sinf(atan2f2)).bits;
+            if (CGamePad_On(kPad, 64))
+            {
+                int n2 = frame + 0x70;
+                sceVu0ScaleVector(n2, n2, 3.0f);
+            }
+            sceVu0AddVector(eye, eye, frame + 0x70);
+            if (CGamePad_On(kPad, 128) && !CGamePad_On(kPad, 12))
+                sceVu0AddVector(ref, ref, frame + 0x70);
+            Float mGGetProjection = MGGetProjection();
+            if (CGamePad_On(kPad, 8192))
+                mGGetProjection += 1.0f;
+            if (CGamePad_On(kPad, 32768))
+                mGGetProjection -= 1.0f;
+            if (mGGetProjection < 100.0f)
+                mGGetProjection = 100.0f;
+            if (mGGetProjection > 2000.0f)
+                mGGetProjection = 2000.0f;
+            MGSetProjection(mGGetProjection);
+            CFrame_construct(frame + 0x80);
+            int n3 = frame + 0x2e8;
+            *Pointer<uint64_t>(n3) = moveCameraSigns().signs;
+            Float f6;
+            for (int i = 0; turn(i < 8); i++)
+            {
+                for (uint32_t n4 = 0; n4 < 3; n4++)
+                {
+                    f6 = asFloat(*Pointer<uint32_t>((((uint64_t(i) & (1 << n4)) != 0) << 2) + (frame + 0) + 744));
+                    if (!n4)
+                        n3 = (i << 4) + (frame + 0);
+                    *Pointer<uint32_t>(n3 + 176 + n4 * 4) = f6.bits;
+                }
+                *Pointer<uint32_t>(n3 + 188) = 0x3f800000;
+            }
+            CFrame_SetPosition(frame + 0x80, ref);
+            DrawBound(frame + 0x80);
         }
-        call.open(0x2f0, kCameraSaves);
-        saveFloats(call);
-        r[17] = r[4], r[16] = r[5];
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().edDebugOn));
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[17];
-        if (call.callGuest(8, kSub, 0x17059c))
-            return;
-    offset:
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
-        r[18].ud[0] = sx(call.sp() + 0x68);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-        f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
-        if (call.callGuest(8, kSqrtf, 0x1705b8))
-            return;
-    distance:
-        f[20] = f[0];
-        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        f[13] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-        if (call.callGuest(8, kAtan2f, 0x1705cc))
-            return;
-    angle:
-        f[21] = f[0];
-        pad(call);
-        if (call.callGuest(8, kStickX, 0x1705e0))
-            return;
-    stickX:
-        f[22] = f[0] ^ kSign;
-        pad(call);
-        r[5].ud[0] = 8;
-        if (call.callGuest(8, kButton, 0x1705f8))
-            return;
-    left:
-        if (r[2].ud[0] != 0)
-        {
-            f[0] = word(call, kSpeed);
-            f[22] = bozo::fmul(call.ctx, f[0], f[20]);
-        }
-        pad(call);
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, kButton, 0x17061c))
-            return;
-    right:
-        if (r[2].ud[0] != 0)
-        {
-            f[1] = f[20] ^ kSign;
-            f[0] = word(call, kSpeed);
-            f[22] = bozo::fmul(call.ctx, f[0], f[1]);
-        }
-        pad(call);
-        if (call.callGuest(8, kStickY, 0x170640))
-            return;
-    stickY:
-        f[23] = f[0] ^ kSign;
-        pad(call);
-        if (call.callGuest(8, kStickZ, 0x170654))
-            return;
-    stickZ:
-        f[24] = f[0] ^ kSign;
-        f[12] = f[21];
-        if (call.callGuest(8, kCosf, 0x170664))
-            return;
-    cos1:
-        move(call, 0);
-        if (call.callGuest(8, kSinf, 0x170674))
-            return;
-    sin1:
-        move(call, 1);
-        if (call.callGuest(8, kCosf, 0x170690))
-            return;
-    cos2:
-        move(call, 2);
-        if (call.callGuest(8, kSinf, 0x1706a0))
-            return;
-    sin2:
-        move(call, 3);
-        pad(call);
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, kButton, 0x1706c0))
-            return;
-    fast:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x40400000;
-            f[12] = 0x40400000;
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            r[5] = r[4];
-            if (call.callGuest(8, kScale, 0x1706e0))
-                return;
-        }
-    scaled:
-        r[4] = r[17], r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, kAdd, 0x1706f4))
-            return;
-    eyeMoved:
-        pad(call);
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, kButton, 0x170708))
-            return;
-    button80:
-        if (r[2].ud[0] == 0)
-            goto refMoved;
-        pad(call);
-        r[5].ud[0] = 0xc;
-        if (call.callGuest(8, kButton, 0x170724))
-            return;
-    buttonC:
-        if (r[2].ud[0] != 0)
-            goto refMoved;
-        r[4] = r[16], r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, kAdd, 0x170740))
-            return;
-    refMoved:
-        if (call.callGuest(8, kGetProjection, 0x170748))
-            return;
-    projection:
-        f[20] = f[0];
-        pad(call);
-        r[5].ud[0] = 0x2000;
-        if (call.callGuest(8, kButton, 0x170760))
-            return;
-    wider:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x3f800000;
-            f[0] = 0x3f800000;
-            f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-        }
-        pad(call);
-        r[5].ud[0] = 0x8000;
-        if (call.callGuest(8, kButton, 0x17078c))
-            return;
-    narrower:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x3f800000;
-            f[0] = 0x3f800000;
-            f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-        }
-        r[2].ud[0] = 0x42c80000;
-        f[0] = 0x42c80000;
-        if (cond(bozo::ps2f::lt(f[20], f[0])))
-            f[20] = f[0];
-        r[2].ud[0] = 0x44fa0000;
-        f[0] = 0x44fa0000;
-        if (!cond(bozo::ps2f::le(f[20], f[0])))
-            f[20] = f[0];
-        f[12] = f[20];
-        if (call.callGuest(8, kSetProjection, 0x1707f0))
-            return;
-    projected:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kFrameCtor, 0x1707fc))
-            return;
-    frameMade:
-        r[3].ud[0] = sx(call.sp() + 0x2e8);
-        r[2].ud[0] = moveCameraSigns(call.ram).signs;
-        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x170814))
-                return;
-        cornerNext:
-            corner(call);
-        }
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[16];
-        if (call.callGuest(8, kSetFramePos, 0x17088c))
-            return;
-    placed:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kDrawBound, 0x170898))
-            return;
-    out:
-        restoreFloats(call);
-        call.close(0x2f0, kCameraSaves);
     }
-    DC_RESUMES(0x170550, 0x17059c, 0x1705b8, 0x1705cc, 0x1705e0, 0x1705f8, 0x17061c, 0x170640, 0x170654, 0x170664,
-        0x170674, 0x170690, 0x1706a0, 0x1706c0, 0x1706e0, 0x1706f4, 0x170708, 0x170724, 0x170740, 0x170748, 0x170760,
-        0x17078c, 0x1707f0, 0x1707fc, 0x170814, 0x17088c, 0x170898);
 
     // void EdDMoveCameraRef(float *eye, float *ref): EdDMoveCamera turned around: ref moved (sideways the other
     // way, y unturned), eye with it on 0x80 without 0xC; no projection change; the bound at eye, from 0x2A1F30.
-    DC_ROUTINE(0x1708d0, "EdDMoveCameraRef__FPfPf", calls, none)
+    DC_FUNCTION(0x1708d0, "EdDMoveCameraRef__FPfPf", void, EdDMoveCameraRef, (int eye, int ref))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        switch (call.from)
+        Frame<0x2f0> frame;
+        if (world().edDebugOn)
         {
-        case 0x17091c: goto offset;
-        case 0x170938: goto distance;
-        case 0x17094c: goto angle;
-        case 0x170960: goto stickX;
-        case 0x170978: goto left;
-        case 0x1709a0: goto right;
-        case 0x1709c0: goto stickY;
-        case 0x1709d4: goto stickZ;
-        case 0x1709e4: goto cos1;
-        case 0x1709f4: goto sin1;
-        case 0x170a10: goto cos2;
-        case 0x170a20: goto sin2;
-        case 0x170a40: goto refMoved;
-        case 0x170a54: goto button80;
-        case 0x170a70: goto buttonC;
-        case 0x170a8c: goto eyeMoved;
-        case 0x170a98: goto frameMade;
-        case 0x170ab0: goto cornerNext;
-        case 0x170b28: goto placed;
-        case 0x170b34: goto out;
-        default: break;
+            sceVu0SubVector(frame + 0x60, ref, eye);
+            Float x = asFloat(Pointer<FVector>(frame + 0x60)->x);
+            int n = frame + 0x68;
+            Float z = asFloat(Member(FVector, z, uint32_t(n)));
+            Float sqrtf2 = sqrtf(x * x + z * z);
+            Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0x60)->x), asFloat(Member(FVector, z, uint32_t(n))));
+            Float f = -CGamePad_GetLXf(kPad);
+            if (CGamePad_On(kPad, 8))
+                f = asFloat(*Pointer<uint32_t>(kSpeed)) * -sqrtf2;
+            if (CGamePad_On(kPad, 4))
+                f = asFloat(*Pointer<uint32_t>(kSpeed)) * sqrtf2;
+            Float rYf = CGamePad_GetRYf(kPad);
+            Float f2 = -CGamePad_GetLYf(kPad);
+            Float f3 = f * cosf(atan2f2);
+            *Pointer<uint32_t>(frame + 0x70) = (f3 + f2 * sinf(atan2f2)).bits;
+            *Pointer<uint32_t>(frame + 0x74) = rYf.bits;
+            Float f4 = f2 * cosf(atan2f2);
+            *Pointer<uint32_t>(frame + 0x78) = (f4 - f * sinf(atan2f2)).bits;
+            sceVu0AddVector(ref, ref, frame + 0x70);
+            if (CGamePad_On(kPad, 128) && !CGamePad_On(kPad, 12))
+                sceVu0AddVector(eye, eye, frame + 0x70);
+            CFrame_construct(frame + 0x80);
+            int n2 = frame + 0x2e8;
+            *Pointer<uint64_t>(n2) = moveCameraRefSigns().signs;
+            Float f5;
+            for (int i = 0; turn(i < 8); i++)
+            {
+                for (uint32_t n3 = 0; n3 < 3; n3++)
+                {
+                    f5 = asFloat(*Pointer<uint32_t>((((uint64_t(i) & (1 << n3)) != 0) << 2) + (frame + 0) + 744));
+                    if (!n3)
+                        n2 = (i << 4) + (frame + 0);
+                    *Pointer<uint32_t>(n2 + 176 + n3 * 4) = f5.bits;
+                }
+                *Pointer<uint32_t>(n2 + 188) = 0x3f800000;
+            }
+            CFrame_SetPosition(frame + 0x80, ref);
+            DrawBound(frame + 0x80);
         }
-        call.open(0x2f0, kCameraSaves);
-        saveFloats(call);
-        r[17] = r[4], r[16] = r[5];
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().edDebugOn));
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[17];
-        if (call.callGuest(8, kSub, 0x17091c))
-            return;
-    offset:
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
-        r[18].ud[0] = sx(call.sp() + 0x68);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-        f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
-        if (call.callGuest(8, kSqrtf, 0x170938))
-            return;
-    distance:
-        f[20] = f[0];
-        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        f[13] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-        if (call.callGuest(8, kAtan2f, 0x17094c))
-            return;
-    angle:
-        f[21] = f[0];
-        pad(call);
-        if (call.callGuest(8, kStickX, 0x170960))
-            return;
-    stickX:
-        f[22] = f[0] ^ kSign;
-        pad(call);
-        r[5].ud[0] = 8;
-        if (call.callGuest(8, kButton, 0x170978))
-            return;
-    left:
-        if (r[2].ud[0] != 0)
-        {
-            f[1] = f[20] ^ kSign;
-            f[0] = word(call, kSpeed);
-            f[22] = bozo::fmul(call.ctx, f[0], f[1]);
-        }
-        pad(call);
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, kButton, 0x1709a0))
-            return;
-    right:
-        if (r[2].ud[0] != 0)
-        {
-            f[0] = word(call, kSpeed);
-            f[22] = bozo::fmul(call.ctx, f[0], f[20]);
-        }
-        pad(call);
-        if (call.callGuest(8, kStickY, 0x1709c0))
-            return;
-    stickY:
-        f[23] = f[0];
-        pad(call);
-        if (call.callGuest(8, kStickZ, 0x1709d4))
-            return;
-    stickZ:
-        f[24] = f[0] ^ kSign;
-        f[12] = f[21];
-        if (call.callGuest(8, kCosf, 0x1709e4))
-            return;
-    cos1:
-        move(call, 0);
-        if (call.callGuest(8, kSinf, 0x1709f4))
-            return;
-    sin1:
-        move(call, 1);
-        if (call.callGuest(8, kCosf, 0x170a10))
-            return;
-    cos2:
-        move(call, 2);
-        if (call.callGuest(8, kSinf, 0x170a20))
-            return;
-    sin2:
-        move(call, 3);
-        r[4] = r[16], r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, kAdd, 0x170a40))
-            return;
-    refMoved:
-        pad(call);
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, kButton, 0x170a54))
-            return;
-    button80:
-        if (r[2].ud[0] == 0)
-            goto eyeMoved;
-        pad(call);
-        r[5].ud[0] = 0xc;
-        if (call.callGuest(8, kButton, 0x170a70))
-            return;
-    buttonC:
-        if (r[2].ud[0] != 0)
-            goto eyeMoved;
-        r[4] = r[17], r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, kAdd, 0x170a8c))
-            return;
-    eyeMoved:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kFrameCtor, 0x170a98))
-            return;
-    frameMade:
-        r[3].ud[0] = sx(call.sp() + 0x2e8);
-        r[2].ud[0] = moveCameraRefSigns(call.ram).signs;
-        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x170ab0))
-                return;
-        cornerNext:
-            corner(call);
-        }
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[16];
-        if (call.callGuest(8, kSetFramePos, 0x170b28))
-            return;
-    placed:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kDrawBound, 0x170b34))
-            return;
-    out:
-        restoreFloats(call);
-        call.close(0x2f0, kCameraSaves);
     }
-    DC_RESUMES(0x1708d0, 0x17091c, 0x170938, 0x17094c, 0x170960, 0x170978, 0x1709a0, 0x1709c0, 0x1709d4, 0x1709e4,
-        0x1709f4, 0x170a10, 0x170a20, 0x170a40, 0x170a54, 0x170a70, 0x170a8c, 0x170a98, 0x170ab0, 0x170b28, 0x170b34);
 
     // CEditArea::Clear(): a leaf (no calls).
     DC_FUNCTION(0x16ffc0, "Clear__9CEditAreaFv", void, CEditArea_Clear, (Pointer<CEditArea> self))
@@ -620,7 +338,7 @@ namespace dc::game
             loopTurned();
             for (int i2 = 0; turn(i2 < int(self->height)); i2++)
             {
-                editArea = Pointer<CEditArea>((((i2 << 3) - i2) << 2) + ((((i << 3) - i) << 6) + self.address));
+                editArea = Pointer<CEditArea>(i2 * 28 + (i * 448 + self.address));
                 editArea->cells[0].partsNo = -1;
                 editArea->cells[0].alt = 0;
                 editArea->cells[0].word08 = 0;
@@ -634,7 +352,7 @@ namespace dc::game
     }
 
     // CEditArea::Initialize(): it calls CEditArea::SetOffset, CEditArea::SetSize, CEditArea::Clear.
-    DC_FUNCTION(0x170060, "Initialize__9CEditAreaFv", int, CEditArea_Initialize, (Pointer<CEditArea> self))
+    DC_FUNCTION(0x170060, "Initialize__9CEditAreaFv", void, CEditArea_Initialize, (Pointer<CEditArea> self))
     {
         CEditArea_SetOffset(self, 0.0f, 0.0f, 0.0f);
         CEditArea_SetSize(self, 16, 16, 1.0f, 1.0f);
@@ -642,7 +360,6 @@ namespace dc::game
         CEditArea_Clear(self);
         self->mapNo = 0;
         self->areaId = 0;
-        return 0x3f800000;
     }
 
     // CEditArea::SetMapInfo(int, int): a leaf (no calls).
@@ -705,11 +422,9 @@ namespace dc::game
     }
 
     // CEditArea::AddAlt(int, int, int): it calls CEditArea::GetAlt_i, CEditArea::SetAlt.
-    DC_FUNCTION(0x170190, "AddAlt__9CEditAreaFiii", int, CEditArea_AddAlt, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x170190, "AddAlt__9CEditAreaFiii", void, CEditArea_AddAlt, (int self, int a1, int a2, int a3))
     {
-        int alt_i = CEditArea_GetAlt_i(self, a1, a2);
-        CEditArea_SetAlt(self, a1, a2, a3 + alt_i);
-        return alt_i;
+        CEditArea_SetAlt(self, a1, a2, a3 + CEditArea_GetAlt_i(self, a1, a2));
     }
 
     // CEditArea::GetUnitSize(): a leaf (no calls).
@@ -791,8 +506,8 @@ namespace dc::game
             {
                 Pointer<EdDMoveCharaFrame> edDMoveCharaFrame((i << 4) + (frame + 0));
                 edDMoveCharaFrame->corners[0].x = Pointer<EdDMoveCharaFrame>(frame + 0)->xzRange[i & 1];
-                edDMoveCharaFrame->corners[0].y = Pointer<EdDMoveCharaFrame>(frame + 0)->yRange[i & 2];
-                edDMoveCharaFrame->corners[0].z = Pointer<EdDMoveCharaFrame>(frame + 0)->xzRange[i & 4];
+                edDMoveCharaFrame->corners[0].y = Pointer<EdDMoveCharaFrame>(frame + 0)->yRange[(i & 2) != 0];
+                edDMoveCharaFrame->corners[0].z = Pointer<EdDMoveCharaFrame>(frame + 0)->xzRange[(i & 4) != 0];
                 edDMoveCharaFrame->corners[0].w = Float(1.0f).bits;
             }
             CFrame_SetPosition(frame + 0xc0, frame + 0x60);
@@ -891,7 +606,7 @@ namespace dc::game
     // DrawLine(int *, int *, unsigned char, unsigned char, unsigned char, unsigned char): it calls GetVif1Packet,
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x171210, "DrawLine__FPiPiUcUcUcUc", int, DrawLine, (Pointer<IntVector> a0, Pointer<IntVector> a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x171210, "DrawLine__FPiPiUcUcUcUc", void, DrawLine, (Pointer<IntVector> a0, Pointer<IntVector> a1, int a2, int a3, int a4, int a5))
     {
         Frame<0xa0> frame;
         *Pointer<uint32_t>(frame + 0x9c) = 0x3f800000;
@@ -916,7 +631,7 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 71, *Pointer<uint64_t>(0x2a23d8));
         sceVif1PkAddGsAD(vif1Packet, 78, *Pointer<uint64_t>(0x2a23e0));
         sceVif1PkCloseGifTag(vif1Packet);
-        return sceVif1PkCloseDirectCode(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x171210);
 }

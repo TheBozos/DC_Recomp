@@ -74,8 +74,8 @@ namespace dc::game
         if (int(file.address) < 0 && i)
             i -= 16;
         if (i)
-            at_104698(0x298d90);
-        at_1145a0(0);
+            printf(int(0x298d90), int(file.address), attr, shadowed, lit);
+        FlushCache();
         if (!w.mdsStarted)
         {
             w.mdsLoaded = 0;
@@ -85,10 +85,10 @@ namespace dc::game
         w.mdsVisualSize = 0;
         w.mdsFrameCount = file->frameCount;
         frameCount = file->frameCount;
-        n1_Alloc = CDataAlloc2_1_Alloc(alloc, uint32_t(((((frameCount << 2) + frameCount) << 3) - frameCount) << 4) >> 4);
+        n1_Alloc = CDataAlloc2_1_Alloc(alloc, uint32_t(frameCount * 624) >> 4);
         // new[] of count * 0x270 + 16 (the count first), in doublewords as the original computes it.
         frameCount2 = uint64_t(file->frameCount);
-        game_construct_new_array2 = game_construct_new_array(operator_new_array((((int(frameCount2) << 2) + int(frameCount2) << 3) - int(frameCount2) << 4) + 16, n1_Alloc), kFrameCtor, 0, kFrameSize, frameCount2);
+        game_construct_new_array2 = game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), kFrameCtor, 0, kFrameSize, frameCount2);
         i3 = 0;
         for (;;)
         {
@@ -102,7 +102,7 @@ namespace dc::game
             i2 += 112;
             if (memcmp(mdsFrameEntry.address + 8, 0x298da8, 5))
             {
-                frame2 = Pointer<CFrame>(game_construct_new_array2 + (((((i3 << 2) + i3) << 3) - i3) << 4));
+                frame2 = Pointer<CFrame>(game_construct_new_array2 + i3 * 624);
                 callAt<void>(Pointer<CFrameVtbl>(frame2->vtable)->initialize, int(frame2.address));
                 CFrame_SetScale2(frame2, 1.0f, 1.0f, 1.0f);
                 CFrame_SetRotation(frame2, 0.0f, 0.0f, 0.0f);
@@ -116,14 +116,14 @@ namespace dc::game
                         *Pointer<uint32_t>(n2 + (n3 + (frame + 0)) + 176) = Pointer<MdsFrameEntry>(n2 + n3 + mdsFrameEntry.address)->matrix[0];
                     }
                 }
-                at_105568(frame2.address + 280);
+                strcpy(frame2.address + 280, mdsFrameEntry.address + 8);
                 CFrame_SetTransMatrix(frame2, frame + 0xb0);
                 SetFrameAttr(frame2, 0);
                 parent = mdsFrameEntry->parent;
                 if (parent < 0)
                     CFrame_SetParent(frame2, 0);
                 else
-                    CFrame_SetParent(frame2, game_construct_new_array2 + (((((parent << 2) + parent) << 3) - parent) << 4));
+                    CFrame_SetParent(frame2, game_construct_new_array2 + parent * 624);
                 model = mdsFrameEntry->model;
                 if (model)
                 {
@@ -136,7 +136,7 @@ namespace dc::game
                         frame3 = Pointer<CFrame>((i6 << 4) + frame2.address);
                         frame3->boxCorners[0].w = Float(1.0f).bits;
                         for (n4 = 0; n4 < 3; n4++)
-                            *Pointer<uint32_t>(frame3.address + 48 + n4 * 4) = *Pointer<uint32_t>(*Pointer<uint32_t>(((uint64_t(i6) & (1 << n4)) << 2) + (frame + 0) + 248) + n4 * 4);
+                            *Pointer<uint32_t>(frame3.address + 48 + n4 * 4) = *Pointer<uint32_t>(*Pointer<uint32_t>((((uint64_t(i6) & (1 << n4)) != 0) << 2) + (frame + 0) + 248) + n4 * 4);
                     }
                     *Pointer<uint32_t>(frame + 0xa4) = n;
                     i7 = *Pointer<uint32_t>(frame + 0xac);
@@ -246,7 +246,7 @@ namespace dc::game
             CDataAlloc2_1_Align64(alloc);
             // The model copied (its size + 8, in 16-byte units + 1, reserved).
             int n1_Alloc = CDataAlloc2_1_Alloc(alloc, (*Pointer<uint32_t>(model + 8) >> 4) + 1);
-            at_1033b0(n1_Alloc, model, *Pointer<uint32_t>(model + 8));
+            memcpy(n1_Alloc, model, *Pointer<uint32_t>(model + 8));
             if (n)
                 callAt<void>(Pointer<CVisualVu1Vtbl>(operator_new2->vtable)->setMDTDataAddress, int(operator_new2.address), n1_Alloc);
             int n3 = attr & 16;
@@ -277,234 +277,114 @@ namespace dc::game
 
     // ArrangeShadowMDT(unsigned int *): it calls sceVu0SubVector, sceVu0OuterProduct, sceVu0Normalize,
     // sceVu0CopyVector, printf, DistVector.
-    DC_ROUTINE(0x126b30, "ArrangeShadowMDT__FPUi", calls, v0)
+    DC_FUNCTION(0x126b30, "ArrangeShadowMDT__FPUi", void, ArrangeShadowMDT, (Pointer<MdtHeader> a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x126bb8: goto L126bb8;
-        case 0x126bdc: goto L126bdc;
-        case 0x126bf0: goto L126bf0;
-        case 0x126c0c: goto L126c0c;
-        case 0x126c28: goto L126c28;
-        case 0x126c44: goto L126c44;
-        case 0x126d2c: goto L126d2c;
-        case 0x126b94: goto L126b94;
-        case 0x126b80: goto L126b80;
-        case 0x126e18: goto L126e18;
-        case 0x126da8: goto L126da8;
-        case 0x126d7c: goto L126d7c;
-        default: break;
-        }
-        call.open(0x70c0, saves);
-        r[5].ud[0] = sx(r[4].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sx(DC_FIELD(MdtHeader, vertexOffset, call.ram, r[4].uw[0]));
-        r[17].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-        r[23].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
-        r[20].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[16] = {};
-        r[18] = {};
-        goto L126d64;
+        Frame<0x70c0> frame;
+        int n, n2, n3, i, i2, i3, n4, i4, n5, n6;
+        int n7, n8, n9, n10, n11, n12, n13, n14, n15, i5;
+        int n16, n17, n18, i6, n19, n20, n21, n22;
+        Float distVector2;
+        n = a0.address + a0->polygonOffset;
+        n2 = a0.address + a0->vertexOffset;
+        n3 = *Pointer<uint32_t>(n + 8);
+        i = n + 16;
+        i2 = 0;
+        i3 = 0;
         for (;;)
         {
-        L126b80:
-            r[22].ud[0] = sx(word(call, r[20].uw[0] + 0x4));
-            r[20].ud[0] = sx(r[20].uw[0] + 0xc);
-            r[19] = {};
-            goto L126d3c;
-            for (;;)
+            if (i3 >= n3)
+                goto L1;
+            loopTurned();
+            n4 = *Pointer<uint32_t>(i + 4);
+            i += 12;
+            for (i4 = 0; turn(i4 < n4 / 3); i4++)
             {
-            L126b94:
-                r[5].ud[0] = sx(r[17].uw[0] + (word(call, r[20].uw[0] + 0xc) << 4));
-                r[2].ud[0] = sx(word(call, r[20].uw[0]) << 4);
-                r[6].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0x7090);
-                if (call.callGuest(8, 0x1217b8, 0x126bb8)) // sceVu0SubVector
-                    return;
-            L126bb8:
-                r[5].ud[0] = sx(r[17].uw[0] + (word(call, r[20].uw[0] + 0x18) << 4));
-                r[2].ud[0] = sx(word(call, r[20].uw[0]) << 4);
-                r[6].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0x70a0);
-                if (call.callGuest(8, 0x1217b8, 0x126bdc)) // sceVu0SubVector
-                    return;
-            L126bdc:
-                r[4].ud[0] = sx(call.sp() + 0x70b0);
-                r[5].ud[0] = sx(call.sp() + 0x7090);
-                r[6].ud[0] = sx(call.sp() + 0x70a0);
-                if (call.callGuest(8, 0x121600, 0x126bf0)) // sceVu0OuterProduct
-                    return;
-            L126bf0:
-                r[2].ud[0] = sx((r[16].uw[0] << 4) + call.sp());
-                r[21].ud[0] = sx(r[2].uw[0] + 0x3090);
-                r[4] = r[21];
-                r[5].ud[0] = sx(call.sp() + 0x70b0);
-                if (call.callGuest(8, 0x121648, 0x126c0c)) // sceVu0Normalize
-                    return;
-            L126c0c:
-                r[2].ud[0] = sx(((r[16].uw[0] + 0x1) << 4) + call.sp());
-                r[4].ud[0] = sx(r[2].uw[0] + 0x3090);
-                r[5] = r[21];
-                if (call.callGuest(8, 0x121830, 0x126c28)) // sceVu0CopyVector
-                    return;
-            L126c28:
-                r[2].ud[0] = sx(((r[16].uw[0] + 0x2) << 4) + call.sp());
-                r[4].ud[0] = sx(r[2].uw[0] + 0x3090);
-                r[5] = r[21];
-                if (call.callGuest(8, 0x121830, 0x126c44)) // sceVu0CopyVector
-                    return;
-            L126c44:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
-                r[6].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 2);
-                DC_MEMBER(ShadowEdge, from, call.ram, (r[6].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[4].uw[0]);
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0xc)));
-                r[3].ud[0] = sx(call.sp() + 0x92);
-                DC_MEMBER(ShadowEdge, to, call.ram, r[3].uw[0] + r[6].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0x94);
-                DC_MEMBER(ShadowEdge, matched, call.ram, r[4].uw[0] + r[6].uw[0]) = static_cast<uint16_t>(0);
-                r[5].ud[0] = sx(call.sp() + 0x98);
-                DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[6].uw[0]) = r[20].uw[0] + 0x8;
-                word(call, r[20].uw[0] + 0x8) = 0;
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0xc)));
-                r[7].ud[0] = sx(r[16].uw[0] + 0x1);
-                r[9].ud[0] = sx(((r[7].uw[0] << 1) + r[7].uw[0]) << 2);
-                DC_MEMBER(ShadowEdge, from, call.ram, (r[9].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[8].uw[0]);
-                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x18)));
-                DC_MEMBER(ShadowEdge, to, call.ram, r[3].uw[0] + r[9].uw[0]) = static_cast<uint16_t>(r[7].uw[0]);
-                DC_MEMBER(ShadowEdge, matched, call.ram, r[4].uw[0] + r[9].uw[0]) = static_cast<uint16_t>(0);
-                DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[9].uw[0]) = r[20].uw[0] + 0x14;
-                word(call, r[20].uw[0] + 0x14) = 0;
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x18)));
-                r[7].ud[0] = sx(r[16].uw[0] + 0x2);
-                r[7].ud[0] = sx(((r[7].uw[0] << 1) + r[7].uw[0]) << 2);
-                DC_MEMBER(ShadowEdge, from, call.ram, (r[7].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[8].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
-                DC_MEMBER(ShadowEdge, to, call.ram, r[3].uw[0] + r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
-                DC_MEMBER(ShadowEdge, matched, call.ram, r[4].uw[0] + r[7].uw[0]) = static_cast<uint16_t>(0);
-                r[4].ud[0] = sx(r[20].uw[0] + 0x20);
-                r[3].ud[0] = sx(r[5].uw[0] + r[7].uw[0]);
-                DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[3].uw[0]) = r[4].uw[0];
-                word(call, r[20].uw[0] + 0x20) = 0;
-                r[16].ud[0] = sx(r[16].uw[0] + 0x3);
-                r[1].ud[0] = sd(r[16].ud[0]) < 1021 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x298db0;
-                    if (call.callGuest(8, 0x104698, 0x126d2c)) // printf
-                        return;
-                L126d2c:
-                    if (call.checkpoint(32, 0x126d2c))
-                        return;
-                    goto L126d2c;
-                }
-                r[20].ud[0] = sx(r[20].uw[0] + 0x24);
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            L126d3c:
-                r[3].ud[0] = 3;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[3].uw[0]);
-                if (r[3].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x126d4c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[3].ud[0] = call.ctx->lo;
-                r[3].ud[0] = sd(r[19].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x126b94))
-                    return;
+                sceVu0SubVector(frame + 0x7090, n2 + (*Pointer<uint32_t>(i + 12) << 4), n2 + (*Pointer<uint32_t>(i) << 4));
+                sceVu0SubVector(frame + 0x70a0, n2 + (*Pointer<uint32_t>(i + 24) << 4), n2 + (*Pointer<uint32_t>(i) << 4));
+                sceVu0OuterProduct(frame + 0x70b0, frame + 0x7090, frame + 0x70a0);
+                n5 = (i2 << 4) + (frame + 0) + 12432;
+                sceVu0Normalize(n5, frame + 0x70b0);
+                sceVu0CopyVector(((i2 + 1) << 4) + (frame + 0) + 12432, n5);
+                sceVu0CopyVector(((i2 + 2) << 4) + (frame + 0) + 12432, n5);
+                n6 = i2 * 12;
+                Pointer<ShadowEdge>(n6 + (frame + 0) + 144)->from = *Pointer<uint16_t>(i);
+                n7 = frame + 0x92;
+                Member(ShadowEdge, to, uint32_t(n7 + n6)) = *Pointer<uint16_t>(i + 12);
+                n8 = frame + 0x94;
+                Member(ShadowEdge, matched, uint32_t(n8 + n6)) = 0;
+                n9 = frame + 0x98;
+                Member(ShadowEdge, flagAddr, uint32_t(n9 + n6)) = i + 8;
+                *Pointer<uint32_t>(i + 8) = 0;
+                n10 = i2 + 1;
+                n11 = n10 * 12;
+                Pointer<ShadowEdge>(n11 + (frame + 0) + 144)->from = *Pointer<uint16_t>(i + 12);
+                Member(ShadowEdge, to, uint32_t(n7 + n11)) = *Pointer<uint16_t>(i + 24);
+                Member(ShadowEdge, matched, uint32_t(n8 + n11)) = 0;
+                Member(ShadowEdge, flagAddr, uint32_t(n9 + n11)) = i + 20;
+                *Pointer<uint32_t>(i + 20) = 0;
+                n12 = int16_t(*Pointer<uint16_t>(i + 24));
+                n13 = i2 + 2;
+                n14 = n13 * 12;
+                Pointer<ShadowEdge>(n14 + (frame + 0) + 144)->from = n12;
+                n15 = int16_t(*Pointer<uint16_t>(i));
+                Member(ShadowEdge, to, uint32_t(n7 + n14)) = n15;
+                Member(ShadowEdge, matched, uint32_t(n8 + n14)) = 0;
+                Member(ShadowEdge, flagAddr, uint32_t(n9 + n14)) = i + 32;
+                *Pointer<uint32_t>(i + 32) = 0;
+                i2 += 3;
+                if (i2 >= 1021)
+                    goto L2;
+                i += 36;
             }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L126d64:
-            r[3].ud[0] = sd(r[18].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x126b80))
-                return;
+            i3++;
         }
-        r[17] = {};
-        goto L126e70;
+    L2:
+        printf(int(0x298db0), n9, n15, n14, n12, n11);
+        do
+        {
+        } while (turn(true));
+    L1:
+        i5 = 0;
         for (;;)
         {
-        L126d7c:
-            r[20].ud[0] = sx(((r[17].uw[0] << 1) + r[17].uw[0]) << 2);
-            r[23].ud[0] = sx(call.sp() + 0x94);
-            r[22].ud[0] = sx(r[23].uw[0] + r[20].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, matched, call.ram, r[22].uw[0])));
-            if (r[3].ud[0] == 0)
+            if (i5 >= i2 - 1)
+                return;
+            loopTurned();
+            n16 = i5 * 12;
+            n17 = frame + 0x94;
+            n18 = n17 + n16;
+            if (!Member(ShadowEdge, matched, uint32_t(n18)))
             {
-                r[18].ud[0] = sx(r[17].uw[0] + 0x1);
-                goto L126e60;
+                i6 = i5 + 1;
                 for (;;)
                 {
-                L126da8:
-                    r[19].ud[0] = sx(((r[18].uw[0] << 1) + r[18].uw[0]) << 2);
-                    r[21].ud[0] = sx(r[23].uw[0] + r[19].uw[0]);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, matched, call.ram, r[21].uw[0])));
-                    if (r[3].ud[0] == 0)
+                    if (i6 >= i2)
+                        goto L3;
+                    loopTurned();
+                    n19 = i6 * 12;
+                    n20 = n17 + n19;
+                    if (!Member(ShadowEdge, matched, uint32_t(n20)))
                     {
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, from, call.ram, (r[20].uw[0] + call.sp()) + 0x90)));
-                        r[5].ud[0] = sx(call.sp() + 0x92);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, to, call.ram, r[5].uw[0] + r[19].uw[0])));
-                        if (r[4].ud[0] == r[3].ud[0])
+                        n21 = frame + 0x92;
+                        if (int16_t(Pointer<ShadowEdge>(n16 + (frame + 0) + 144)->from) == int16_t(Member(ShadowEdge, to, uint32_t(n21 + n19))) && int16_t(Member(ShadowEdge, to, uint32_t(n21 + n16))) == int16_t(Pointer<ShadowEdge>(n19 + (frame + 0) + 144)->from))
                         {
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, to, call.ram, r[5].uw[0] + r[20].uw[0])));
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, from, call.ram, (r[19].uw[0] + call.sp()) + 0x90)));
-                            if (r[4].ud[0] == r[3].ud[0])
-                            {
-                                r[3].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
-                                r[2].ud[0] = sx((r[18].uw[0] << 4) + call.sp());
-                                r[4].ud[0] = sx(r[3].uw[0] + 0x3090);
-                                r[5].ud[0] = sx(r[2].uw[0] + 0x3090);
-                                if (call.callGuest(8, 0x123590, 0x126e18)) // DistVector
-                                    return;
-                            L126e18:
-                                f[1] = gpWord(call, -0x7f6c);
-                                {
-                                    const bool c = bozo::ps2f::lt(f[0], f[1]);
-                                    call.leaveCondition(c);
-                                    if (!c)
-                                        goto L126e5c;
-                                }
-                                r[4].ud[0] = 1;
-                                DC_MEMBER(ShadowEdge, matched, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0x98);
-                                word(call, DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[20].uw[0])) = r[4].uw[0];
-                                DC_MEMBER(ShadowEdge, matched, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                                r[3].ud[0] = sx(DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[19].uw[0]));
-                                word(call, r[3].uw[0]) = r[4].uw[0];
-                                goto L126e6c;
-                            }
+                            distVector2 = DistVector2((i5 << 4) + (frame + 0) + 12432, (i6 << 4) + (frame + 0) + 12432);
+                            if (distVector2 < asFloat(*Pointer<uint32_t>(0x2a1884)))
+                                break;
                         }
                     }
-                L126e5c:
-                    r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                L126e60:
-                    r[3].ud[0] = sd(r[18].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x126da8))
-                        return;
+                    i6++;
                 }
+                Member(ShadowEdge, matched, uint32_t(n18)) = 1;
+                n22 = frame + 0x98;
+                *Pointer<uint32_t>(Member(ShadowEdge, flagAddr, uint32_t(n22 + n16))) = 1;
+                Member(ShadowEdge, matched, uint32_t(n20)) = 1;
+                *Pointer<uint32_t>(Member(ShadowEdge, flagAddr, uint32_t(n22 + n19))) = 1;
             }
-        L126e6c:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L126e70:
-            r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(r[16].uw[0] - 0x1)) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x126d7c))
-                return;
+        L3:
+            i5++;
         }
-    out:
-        call.close(0x70c0, saves);
     }
-    DC_RESUMES(0x126b30, 0x126bb8, 0x126bdc, 0x126bf0, 0x126c0c, 0x126c28, 0x126c44, 0x126d2c, 0x126b94, 0x126b80,
-               0x126e18, 0x126da8, 0x126d7c);
 
     // LoadMDSFileLOD(CFrameVu1 **, unsigned int **, CDataAlloc2<1> *, int): it calls LoadMDSFile.
     DC_FUNCTION(0x126eb0, "LoadMDSFileLOD__FPP9CFrameVu1PPUiP14CDataAlloc2<1>i", void, LoadMDSFileLOD, (int a0, int a1, int a2, int a3))
@@ -535,9 +415,9 @@ namespace dc::game
         int frameCount = a0->frameCount;
         if (!frameCount)
             return 0;
-        int n1_Alloc = CDataAlloc2_1_Alloc(a1, uint32_t(((((frameCount << 2) + frameCount) << 3) - frameCount) << 4) >> 4);
+        int n1_Alloc = CDataAlloc2_1_Alloc(a1, uint32_t(frameCount * 624) >> 4);
         uint64_t frameCount2 = uint64_t(a0->frameCount);
-        int game_construct_new_array2 = game_construct_new_array(operator_new_array((((int(frameCount2) << 2) + int(frameCount2) << 3) - int(frameCount2) << 4) + 16, n1_Alloc), 0x12a260, 0, 624, frameCount2);
+        int game_construct_new_array2 = game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), 0x12a260, 0, 624, frameCount2);
         int i2 = 0;
         int i4;
         int n;
@@ -550,7 +430,7 @@ namespace dc::game
             loopTurned();
             Pointer<MdsFrameEntry> mdsFrameEntry(i);
             i += 112;
-            Pointer<CFrame> frame2(game_construct_new_array2 + (((((i2 << 2) + i2) << 3) - i2) << 4));
+            Pointer<CFrame> frame2(game_construct_new_array2 + i2 * 624);
             callAt<void>(Pointer<CFrameVtbl>(frame2->vtable)->initialize, int(frame2.address));
             for (int i3 = 0; turn(i3 < 4); i3++)
             {
@@ -561,13 +441,13 @@ namespace dc::game
                     *Pointer<uint32_t>(n + (n2 + (frame + 0)) + 128) = Pointer<MdsFrameEntry>(n + n2 + mdsFrameEntry.address)->matrix[0];
                 }
             }
-            at_105568(frame2.address + 280);
+            strcpy(frame2.address + 280, mdsFrameEntry.address + 8);
             CFrame_SetTransMatrix(frame2, frame + 0x80);
             int parent = mdsFrameEntry->parent;
             if (parent < 0)
                 CFrame_SetParent(frame2, 0);
             else
-                CFrame_SetParent(frame2, game_construct_new_array2 + (((((parent << 2) + parent) << 3) - parent) << 4));
+                CFrame_SetParent(frame2, game_construct_new_array2 + parent * 624);
             int model = mdsFrameEntry->model;
             if (model)
             {
@@ -581,8 +461,8 @@ namespace dc::game
                     frame3 = Pointer<CFrame>((i5 << 4) + frame2.address);
                     frame3->boxCorners[0].w = Float(1.0f).bits;
                     frame3->boxCorners[0].x = Pointer<FVector>(Pointer<LoadCollisionFileFrame>(frame + 0)->corners[i5 & 1])->x;
-                    frame3->boxCorners[0].y = Pointer<FVector>(Pointer<LoadCollisionFileFrame>(frame + 0)->corners[i5 & 2])->y;
-                    frame3->boxCorners[0].z = Pointer<FVector>(Pointer<LoadCollisionFileFrame>(frame + 0)->corners[i5 & 4])->z;
+                    frame3->boxCorners[0].y = Pointer<FVector>(Pointer<LoadCollisionFileFrame>(frame + 0)->corners[(i5 & 2) != 0])->y;
+                    frame3->boxCorners[0].z = Pointer<FVector>(Pointer<LoadCollisionFileFrame>(frame + 0)->corners[(i5 & 4) != 0])->z;
                 }
             }
             i2++;

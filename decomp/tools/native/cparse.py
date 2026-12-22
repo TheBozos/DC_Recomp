@@ -176,7 +176,16 @@ class Parser:
                 e = ('[]', e, i)
             elif t in ('.', '->'):
                 self.next()
-                e = ('.', e, self.next())
+                if self.peek() == '*':  # object.*member
+                    self.next()
+                    e = ('.*', e, self.postfix(self.primary()))
+                    continue
+                n = self.next()
+                if n == 'ptr' and self.peek() == '<':  # call.ptr<T>(i)
+                    self.next()
+                    n = ('ptr', self.type())
+                    self.need('>')
+                e = ('.', e, n)
             elif t in ('++', '--'):
                 self.next()
                 e = ('post', t, e)
@@ -204,7 +213,16 @@ class Parser:
                     while self.peek() in ('const',):
                         self.next()
                     ty = self.type()
-                    params.append((ty, self.next(), None))
+                    if self.peek() == '(':  # (&name)[N]
+                        self.next()
+                        self.need('&')
+                        params.append((ty + '[]', self.next(), None))
+                        self.need(')')
+                        self.need('[')
+                        while self.next() != ']':
+                            pass
+                    else:
+                        params.append((ty, self.next(), None))
                     if self.peek() == ',':
                         self.next()
                 self.next()
@@ -244,6 +262,9 @@ class Parser:
                 name += tok
                 if tok != '::' and self.peek() != '::':
                     break
+            if name in ('std::pair', 'std::tuple') and self.peek() == '<':
+                while self.next() != '>':
+                    pass
             if self.peek() == '{' and name not in ('else',):
                 self.next()
                 return ('{}', name, self.args('}'))
@@ -295,6 +316,13 @@ class Parser:
                 while self.peek() == 'const':
                     self.next()
                 ty, name = self.type(), self.next()
+                if name == '[':  # auto [a, b]
+                    name = ()
+                    while self.peek() != ']':
+                        name += (self.next(),)
+                        if self.peek() == ',':
+                            self.next()
+                    self.next()
                 if self.peek() != ':':
                     raise Unsupported('')
                 self.next()
@@ -362,6 +390,11 @@ class Parser:
             self.next()
             self.next()
             return ('label', t)
+        if t == 'struct' and self.peek(2) == '{':  # read by lower.helpers
+            while self.next() != '}':
+                pass
+            self.need(';')
+            return ('{}', [])
         if self.is_decl():
             return self.declaration()
         e = self.expr()
@@ -393,7 +426,7 @@ class Parser:
                 init = None
             else:
                 raise Unsupported('declaration of ' + name)
-            out.append(('decl', ty + arr, name, init))
+            out.append(('decl', ty + arr, name, init, const))
             if self.peek() != ',':
                 break
             self.next()

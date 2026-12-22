@@ -5179,7 +5179,7 @@ namespace dc::game
     // through NameExchg, read into the temporary texture buffer (LoadTempTexture into 0x1F066C0, 8), the buffer's
     // size in qwords taken from the allocator at 0x1F066C0, the texture by its name from the second table (0x1DC2920:
     // dunStartLogoTexture, MainDraw draws it) and the name kept at 0x1F06880. The size in qwords.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1180, "LoadStartLogo__Fi", calls, v0)
+    DC_OVERLAY_ROUTINE(dun, 0x1dc1180, "LoadStartLogo__Fi", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
@@ -5828,8 +5828,8 @@ namespace dc::game
                 int n = i << 2;
                 if (Element(EdEventInfo, npcDrawShadowOf, uint32_t(n + 0x1d3d2c4)) && Element(EdEventInfo, npcDrawOf, uint32_t(n + 0x1d3d284)))
                 {
-                    int n2 = (i << 5) + i;
-                    CNPCharacter_DrawShadow(((n2 + (n2 << 2)) << 5) + 0x1ea8460);
+                    int n2 = i * 33;
+                    CNPCharacter_DrawShadow(n2 * 160 + 0x1ea8460);
                 }
             }
         }
@@ -7263,20 +7263,19 @@ namespace dc::game
     }
 
     // MemoryMapDump(): it calls printf, CTextureManager::print_buff_info.
-    DC_OVERLAY_FUNCTION(dun, 0x1dac070, "MemoryMapDump__Fv", int, MemoryMapDump, ())
+    DC_OVERLAY_FUNCTION(dun, 0x1dac070, "MemoryMapDump__Fv", void, MemoryMapDump, ())
     {
-        at_104698(0x1dc2c40);
-        at_104698(0x1dc2c60);
-        at_104698(0x1dc2c80);
-        at_104698(0x1dc2ca0);
-        at_104698(0x1dc2cc0);
-        at_104698(0x1dc2ce0);
-        at_104698(0x1dc2d00);
-        at_104698(0x1dc2d20);
-        at_104698(0x1dc2d40);
-        at_104698(0x1dc2d60);
+        printf(int(0x1dc2c40), int(mainModelBuffer().used), 38000);
+        printf(int(0x1dc2c60), int(motionData().used), 10000);
+        printf(int(0x1dc2c80), int(charaModelBuffer().used), 210000);
+        printf(int(0x1dc2ca0), int(masekiModelBuffer().used), 65000);
+        printf(int(0x1dc2cc0), int(mapModelBuffer().used), 688000);
+        printf(int(0x1dc2ce0), int(monstorModelBuffer().used), int(monstorModelBuffer().size));
+        printf(int(0x1dc2d00), int(btSystemScriptFileBuffer().used), 35000);
+        printf(int(0x1dc2d20), int(btStartLogoBuffer().used), 5000);
+        printf(int(0x1dc2d40), int(btMesBuffer().used), 10500);
+        printf(int(0x1dc2d60), int(btSteebMesBuffer().used), 3500);
         CTextureManager_print_buff_info(0x1c75870);
-        return 0x1c70000;
     }
 
     // ResetMovePower(): a leaf (no calls).

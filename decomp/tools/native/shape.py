@@ -370,7 +370,7 @@ def loops(ss):
             elif b and b[0][0] == 'if' and b[0][2] == [('break',)] and not b[0][3]:
                 s = ('while', negate(b[0][1]), b[1:])
             elif b and b[-1] == TURN and not has(b[:-1], 'continue'):
-                s = ('while', ('turn', 'b', ('k', 'b', 1)), b[:-1])
+                s = ('do', b[:-1], ('turn', 'b', ('k', 'b', 1)))
             else:
                 s = ('while', ('k', 'b', 1), b)
             if s[0] == 'while' and s[2] and out:  # i = a; while (i < n) { ...; i++; }

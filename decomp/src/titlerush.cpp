@@ -897,10 +897,10 @@ namespace dc::game
         if (asFloat(Member(CCharacter, motionFrame, uint32_t(n2))) > f)
             Member(CCharacter, motionFrame, uint32_t(n2)) = f.bits;
         for (i = 0; turn(i < int(w.opObjAnimeCount - 1)); i++)
-            ObjAnimePlay((((i << 3) + i) << 4) + 0x1e1c520);
+            ObjAnimePlay(i * 144 + 0x1e1c520);
         for (i2 = 0; turn(i2 < 9); i2++)
         {
-            n3 = ((((i2 << 1) + i2) << 2) + i2) << 2;
+            n3 = i2 * 52;
             if (Pointer<CScriptActor>(n3 + 0x1e2e9f0)->on)
             {
                 n4 = n3 + 0x1e2e9f8;
@@ -1034,7 +1034,7 @@ namespace dc::game
         *Pointer<uint32_t>(i7) = *Pointer<uint32_t>(i6);
         for (i9 = 0; turn(i9 < 9); i9++)
         {
-            if (Pointer<CScriptActor>((((((i9 << 1) + i9) << 2) + i9) << 2) + 0x1e2e9f0)->on)
+            if (Pointer<CScriptActor>(i9 * 52 + 0x1e2e9f0)->on)
             {
                 if (!titleScript().act)
                     frame2 = CFrame_SearchFrame(Member(CCharacter, rootFrame, uint32_t(w.titleSceneSlot * 4528 + 0x1e4c4ac)), Pointer<RushMotionProcessFrame>(frame + 0)->frameNames[i9]);
@@ -1255,215 +1255,58 @@ namespace dc::game
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest.
-    DC_OVERLAY_ROUTINE(title, 0x1dc8930, "FaceChange__Fi", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dc8930, "FaceChange__Fi", void, FaceChange4, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {20, 0x60}, {19, 0x50}, {18, 0x40},
-                                                                    {17, 0x30}, {16, 0x20}};
-        switch (call.from)
+        Frame<0xa0> frame;
+        int texIdA = titleFace().texIdA;
+        if (!texIdA)
+            return;
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, texIdA, -1));
+        Pointer<CTexture> texture22(CTextureManager_GetTexture2(0x1c75870, titleFace().texIdB, -1));
+        if (!texture2)
+            return;
+        if (!texture22)
+            return;
+        int n = uint32_t(texture22->tex0) & 16383;
+        int n2 = uint32_t(texture2->tex0) & 16383;
+        int n3 = int(texture22->tex0 >> 14) & 63;
+        int n4 = int(texture2->tex0 >> 14) & 63;
+        int n5 = a0 * 52;
+        titleFace().faceIndexA = Member(CScriptActor, eyeCell, uint32_t(n5 + 0x1de1b44));
+        int faceIndexA = titleFace().faceIndexA;
+        int n6;
+        if (faceIndexA < 10)
+            n6 = 0;
+        else if (faceIndexA < 18)
         {
-        case 0x1dc8960: goto L1dc8960;
-        case 0x1dc8970: goto L1dc8970;
-        case 0x1dc8988: goto L1dc8988;
-        case 0x1dc899c: goto L1dc899c;
-        case 0x1dc89a8: goto L1dc89a8;
-        case 0x1dc89b4: goto L1dc89b4;
-        case 0x1dc89d8: goto L1dc89d8;
-        case 0x1dc89f8: goto L1dc89f8;
-        case 0x1dc8b2c: goto L1dc8b2c;
-        case 0x1dc8bc4: goto L1dc8bc4;
-        case 0x1dc8bd4: goto L1dc8bd4;
-        case 0x1dc8be4: goto L1dc8be4;
-        case 0x1dc8bfc: goto L1dc8bfc;
-        case 0x1dc8c10: goto L1dc8c10;
-        case 0x1dc8c1c: goto L1dc8c1c;
-        case 0x1dc8c28: goto L1dc8c28;
-        default: break;
+            n6 = 128;
+            faceIndexA -= 10;
         }
-        call.open(0xa0, saves);
-        r[20] = r[4];
-        goto L1dc89b4;
-        if (call.callGuest(8, 0x120c80, 0x1dc8960)) // sceVif1PkCnt
-            return;
-    L1dc8960:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1dc8970)) // sceVif1PkOpenDirectCode
-            return;
-    L1dc8970:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1dc8988)) // sceVif1PkOpenGifTag
-            return;
-    L1dc8988:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = {};
-        if (call.callGuest(8, 0x121028, 0x1dc899c)) // sceVif1PkAddGsAD
-            return;
-    L1dc899c:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1dc89a8)) // sceVif1PkCloseGifTag
-            return;
-    L1dc89a8:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x1dc89b4)) // sceVif1PkCloseDirectCode
-            return;
-    L1dc89b4:
-        r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(titleFace(call.ram).texIdA);
-        if (r[5].ud[0] != 0)
+        else
         {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x1dc89d8)) // CTextureManager::GetTexture
-                return;
-        L1dc89d8:
-            r[16] = r[2];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[1].ud[0] = 0x1de0000;
-            r[5].ud[0] = sx(titleFace(call.ram).texIdB);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x1dc89f8)) // CTextureManager::GetTexture
-                return;
-        L1dc89f8:
-            if (r[16].ud[0] != 0)
-            {
-                if (r[2].ud[0] != 0)
-                    goto L1dc8a10;
-            }
-            goto L1dc8c28;
-        L1dc8a10:
-            r[17].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]))) & 0x3fff;
-            r[3].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0])));
-            r[18].ud[0] = r[3].ud[0] & 0x3fff;
-            r[19].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]) >> 14) & 0x3f) << 32) >> 32);
-            r[16].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) >> 14) & 0x3f) << 32) >> 32);
-            r[20].ud[0] = sx(((((r[20].uw[0] << 1) + r[20].uw[0]) << 2) + r[20].uw[0]) << 2);
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(0x1de1b44u + r[20].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            titleFace(call.ram).faceIndexA = DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(titleFace(call.ram).faceIndexA);
-            r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[4] = {};
-            }
-            else
-            {
-                r[1].ud[0] = sd(r[2].ud[0]) < 18 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[4].ud[0] = 0x80;
-                    r[2].ud[0] = sx(r[2].uw[0] - 0xa);
-                    goto L1dc8ab8;
-                }
-                r[4].ud[0] = 0x100;
-                r[2].ud[0] = sx(r[2].uw[0] - 0x12);
-            }
-        L1dc8ab8:
-            r[1].ud[0] = 0x1de0000;
-            r[5].ud[0] = sx(titleFace(call.ram).cellHeightA);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(titleFace(call.ram).baseY - r[3].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[4].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[2].uw[0];
-            r[2].ud[0] = 0x80;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[5].uw[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(r[3].uw[0] - titleFace(call.ram).offsetA);
-            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[2].ud[0];
-            DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6] = r[19];
-            r[7].ud[0] = 0x13;
-            r[8].ud[0] = sx(call.sp() + 0x80);
-            r[9] = r[18];
-            r[10] = r[16];
-            r[11] = r[7];
-            if (call.callGuest(8, 0x140660, 0x1dc8b2c)) // MoveImageTest
-                return;
-        L1dc8b2c:
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            titleFace(call.ram).faceIndexB = DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(titleFace(call.ram).cellHeightB);
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(titleFace(call.ram).faceIndexB + 0x1);
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(titleFace(call.ram).baseY - r[3].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = 0x180;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[3].uw[0];
-            r[2].ud[0] = 0x80;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[4].uw[0];
-            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
-            r[3].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(r[3].uw[0] - titleFace(call.ram).offsetB);
-            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[2].ud[0];
-            DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6] = r[19];
-            r[7].ud[0] = 0x13;
-            r[8].ud[0] = sx(call.sp() + 0x90);
-            r[9] = r[18];
-            r[10] = r[16];
-            r[11] = r[7];
-            if (call.callGuest(8, 0x140660, 0x1dc8bc4)) // MoveImageTest
-                return;
-        L1dc8bc4:
-            goto L1dc8c28;
-            if (call.callGuest(8, 0x120c80, 0x1dc8bd4)) // sceVif1PkCnt
-                return;
-        L1dc8bd4:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5] = {};
-            if (call.callGuest(8, 0x120e38, 0x1dc8be4)) // sceVif1PkOpenDirectCode
-                return;
-        L1dc8be4:
-            r[2].ud[0] = 0x1c70000;
-            r[2].ud[0] = 0x1c752c0;
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            lq(call.ram, r[2].uw[0], &r[5]);
-            if (call.callGuest(8, 0x120ec0, 0x1dc8bfc)) // sceVif1PkOpenGifTag
-                return;
-        L1dc8bfc:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x3f;
-            r[6] = {};
-            if (call.callGuest(8, 0x121028, 0x1dc8c10)) // sceVif1PkAddGsAD
-                return;
-        L1dc8c10:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120ed8, 0x1dc8c1c)) // sceVif1PkCloseGifTag
-                return;
-        L1dc8c1c:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120e90, 0x1dc8c28)) // sceVif1PkCloseDirectCode
-                return;
+            n6 = 256;
+            faceIndexA -= 18;
         }
-    L1dc8c28:
-    out:
-        call.close(0xa0, saves);
+        int cellHeightA = titleFace().cellHeightA;
+        int n7 = titleFace().baseY - cellHeightA * (faceIndexA + 1);
+        Pointer<IntRect>(frame + 0x80)->x = n6;
+        Member(IntRect, y, frame + 0x84) = n7;
+        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, h, frame + 0x8c) = cellHeightA;
+        Pointer<StackArgs>(frame + 0)->arg9 = 0;
+        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightA - titleFace().offsetA));
+        Member(StackArgs, arg11, frame + 0x10) = 0;
+        MoveImageTest(0, n, n3, 19, frame + 0x80, n2, n4, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        titleFace().faceIndexB = Member(CScriptActor, mouthCell, uint32_t(n5 + 0x1de1b4c));
+        int cellHeightB = titleFace().cellHeightB;
+        int n8 = titleFace().baseY - cellHeightB * (titleFace().faceIndexB + 1);
+        Pointer<IntRect>(frame + 0x90)->x = Float(Float::raw(0x180)).bits;
+        Member(IntRect, y, frame + 0x94) = n8;
+        Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x80)).bits;
+        Member(IntRect, h, frame + 0x9c) = cellHeightB;
+        Pointer<StackArgs>(frame + 0)->arg9 = 0;
+        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightB - titleFace().offsetB));
+        Member(StackArgs, arg11, frame + 0x10) = 0;
+        MoveImageTest(0, n, n3, 19, frame + 0x90, n2, n4, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc8930, 0x1dc8960, 0x1dc8970, 0x1dc8988, 0x1dc899c, 0x1dc89a8, 0x1dc89b4, 0x1dc89d8,
-                              0x1dc89f8, 0x1dc8b2c, 0x1dc8bc4, 0x1dc8bd4, 0x1dc8be4, 0x1dc8bfc, 0x1dc8c10, 0x1dc8c1c,
-                              0x1dc8c28);
 }

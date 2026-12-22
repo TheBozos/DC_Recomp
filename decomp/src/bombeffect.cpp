@@ -40,7 +40,7 @@ namespace dc::game
             if (i >= 3)
                 return -1;
             loopTurned();
-            n = ((i << 1) + i) << 6;
+            n = i * 192;
             if (!CItemBombEffect_CheckBomb(w.dunBombEffects + n))
                 break;
             i++;
@@ -53,9 +53,9 @@ namespace dc::game
         {
             Pointer<CCollisionData> dunCollision(w.dunCollision);
             int lastSet = dunCollision->lastSet;
-            Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->hitTimer = 10;
+            Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->hitTimer = 10;
             int lastSet2 = dunCollision->lastSet;
-            Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision.address)->hitInterval = 10;
+            Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision.address)->hitInterval = 10;
         }
         if (scale <= 1.0f)
             return set;
@@ -75,7 +75,7 @@ namespace dc::game
 
     // CItemBombEffect::Draw(CCamera *): it calls CCamera::GetPos, MGSetGsALPHA, MGSetGsZBUF, sceVu0Normalize,
     // MGRotTransPers3DSprite, CTextureManager::GetTexture, fptoui, set3DSprite.
-    DC_FUNCTION(0x1d5b30, "Draw__15CItemBombEffectFP7CCamera", int, CItemBombEffect_Draw, (Pointer<CItemBombEffect> self, int a1))
+    DC_FUNCTION(0x1d5b30, "Draw__15CItemBombEffectFP7CCamera", void, CItemBombEffect_Draw, (Pointer<CItemBombEffect> self, int a1))
     {
         Frame<0x130> frame;
         CCamera_GetPos(a1, frame + 0xa0);
@@ -96,7 +96,8 @@ namespace dc::game
             if (i >= 5)
             {
                 MGSetGsALPHA(0);
-                return MGSetGsZBUF(0);
+                MGSetGsZBUF(0);
+                return;
             }
             loopTurned();
             int n = i << 2;
@@ -137,8 +138,8 @@ namespace dc::game
                     Member(IntVector4, w, frame + 0x10c) = Member(IntVector4, w, frame + 0xec);
                     Pointer<IntRect>(frame + 0x110)->x = n4;
                     Member(IntRect, y, frame + 0x114) = n5;
-                    Member(IntRect, w, frame + 0x118) = 64;
-                    Member(IntRect, h, frame + 0x11c) = 64;
+                    Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x40)).bits;
+                    Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x40)).bits;
                     int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29ceb8, -1);
                     set3DSprite2(0, texture2, frame + 0x110, frame + 0xd0, frame + 0xf0, frame + 0x100, frame + 0xe0, fptoui(asFloat(Pointer<CItemBombEffect>(n + self.address)->puffAlpha[0])));
                 }
@@ -231,7 +232,7 @@ namespace dc::game
             sceVu0CopyVector(self.address + (i << 4), a1);
             Pointer<CItemBombEffect> itemBombEffect((i << 2) + self.address);
             itemBombEffect->puffPhase[0] = 0;
-            itemBombEffect->puffFrame[0] = 0 - ((i << 1) + i);
+            itemBombEffect->puffFrame[0] = 0 - i * 3;
             itemBombEffect->puffAlpha[0] = Float(128.0f).bits;
             itemBombEffect->puffSize[0] = Float(20.0f).bits;
             itemBombEffect->puffActive[0] = 1;
@@ -315,10 +316,10 @@ namespace dc::game
         gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
         Member(GsZbufFields, mask, frame + 0xec) = (Member(GsZbufFields, mask, frame + 0xec) & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        Pointer<IntRect>(frame + 0xd0)->x = 128;
+        Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x80)).bits;
         Member(IntRect, y, frame + 0xd4) = 0;
-        Member(IntRect, w, frame + 0xd8) = 64;
-        Member(IntRect, h, frame + 0xdc) = 64;
+        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x40)).bits;
+        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x40)).bits;
         int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29ceb8, -1);
         set3DSprite2(0, texture2, frame + 0xd0, frame + 0x70, frame + 0x80, frame + 0x90, frame + 0xa0, fptoui(asFloat(self->alpha)));
         MGSetGsALPHA(0);

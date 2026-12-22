@@ -113,193 +113,78 @@ namespace dc::game
     // int SaveMenuTextureEnter(): once the menu's background file is read (0, while it is not), its texture block
     // loaded, the menu's texture and the boards' four looked up, the menu's messages set (fade 0 or 2), the menu's
     // window state set, and the memory card's icon (the file's three parts) made. 1.
-    DC_ROUTINE(0x222640, "SaveMenuTextureEnter__Fv", calls, v0)
+    DC_FUNCTION(0x222640, "SaveMenuTextureEnter__Fv", int, SaveMenuTextureEnter, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xc0> frame;
+        World &w = world();
+        ReadBG();
+        if (ReadBGSync())
+            return 0;
+        int i = 0x293fe0;
+        int i2 = frame + 0x50;
+        int i3 = 2;
+        do
         {
-        case 0x222660: goto served;
-        case 0x222668: goto synced;
-        case 0x222680: goto copyInfo;
-        case 0x2226c0: goto file;
-        case 0x2226dc: goto packed;
-        case 0x2226fc: goto deleted;
-        case 0x22270c: goto blockSynced;
-        case 0x222724: goto loaded;
-        case 0x222740: goto textured;
-        case 0x222764: goto slot;
-        case 0x222784: goto slotTextured;
-        case 0x2227e0: goto mesPacked;
-        case 0x2227f0: goto mesSet;
-        case 0x22282c: goto copyIcon;
-        case 0x22285c: goto part;
-        case 0x222884: goto partPacked;
-        case 0x2228b0: goto buffSet;
-        case 0x2228c4: goto iconSet;
-        case 0x2228d4: goto made;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        if (call.callGuest(8, kReadBG, 0x222660))
-            return;
-    served:
-        if (call.callGuest(8, kReadBGSync, 0x222668))
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        int textureId = w.saveMenu.textureId;
+        *Pointer<uint32_t>(frame + 0x54) = textureId;
+        *Pointer<uint32_t>(frame + 0x60) = textureId;
+        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        int packFile2 = GetPackFile2(readBGFile->data, 0x29ece0, 0);
+        *Pointer<uint32_t>(frame + 0x5c) = packFile2;
+        CTextureManager_DeleteTextureBlock(kTextures, w.saveMenu.textureId);
+        CTextureManager_CleanUpTextureList(kTextures);
+        CTextureManager_LoadTextureBlockEX(kTextures, -1, frame + 0x50);
+        w.saveTexture = CTextureManager_GetTexture2(kTextures, 0x29ecf0, -1);
+        *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x294010);
+        for (int i4 = 0; turn(i4 < 4); i4++)
         {
-            r[2] = r[0];
-            goto out;
+            int n = i4 << 2;
+            *Pointer<uint32_t>(n + kSlotTextures) = CTextureManager_GetTexture2(kTextures, Pointer<SaveMenuTextureEnterFrame>(n + (frame + 0))->slotTexNames[0], -1);
         }
-        if (copyQuads(call, 5, 4, 0x293fe0, 0x50, 2, 0x222680, false))
-            return;
-        goto infoCopied;
-    copyInfo:
-        if (copyQuads(call, 5, 4, 0, 0, 0, 0x222680, true))
-            return;
-    infoCopied:
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = sx(nB(call, world().saveMenu.textureId));
-        stack(call, 0x54) = r[2].uw[0];
-        stack(call, 0x60) = r[2].uw[0];
-        r[4] = r[0];
-        if (call.callGuest(8, kGetReadBGFile, 0x2226c0))
-            return;
-    file:
-        r[16] = r[2];
-        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29ece0);
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x2226dc))
-            return;
-    packed:
-        r[17] = r[2];
-        stack(call, 0x5c) = r[17].uw[0];
-        textures(call);
-        r[5].ud[0] = sx(nB(call, world().saveMenu.textureId));
-        if (call.callGuest(8, kDeleteTextureBlock, 0x2226fc))
-            return;
-    deleted:
-        textures(call);
-        if (call.callGuest(8, kTextureBlockSync, 0x22270c))
-            return;
-    blockSynced:
-        textures(call);
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, kLoadTextureBlockEX, 0x222724))
-            return;
-    loaded:
-        textures(call);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29ecf0);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x222740))
-            return;
-    textured:
-        world().saveTexture = r[2].uw[0];
-        copyQuad(call, 0x294010, 0x80);
-        r[18] = r[0];
+        int mode = w.saveMenu.mode;
+        if (!mode || mode == 2)
+            InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29eb18, 0));
+        *Pointer<uint32_t>(0x1da23e8) = 1;
+        *Pointer<uint32_t>(0x1da3a80) = 1;
+        *Pointer<uint32_t>(0x1da3a7c) = 0;
+        *Pointer<uint32_t>(0x1da3a98) = 1;
+        int n2 = packFile2 + readBGFile->size;
+        int i5 = 0x294020;
+        int i6 = frame + 0x90;
+        int i7 = 2;
+        do
+        {
+            Quad quad2 = *Pointer<Quad>(i5);
+            i5 += 16;
+            i7--;
+            *Pointer<Quad>(i6) = quad2;
+            i6 += 16;
+        } while (turn(i7 > 0));
+        *Pointer<uint32_t>(i6) = *Pointer<uint32_t>(i5);
+        int i8 = 0;
         for (;;)
         {
-            r[2].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x222764))
-                return;
-        slot:
-            r[19].ud[0] = sx(r[18].uw[0] << 2);
-            r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-            textures(call);
-            r[5].ud[0] = sx(DC_ELEMENT(SaveMenuTextureEnterFrame, slotTexNames, call.ram, r[3].uw[0] + 0x80));
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, kGetTexture, 0x222784))
-                return;
-        slotTextured:
-            r[3].ud[0] = sx(kSlotTextures);
-            r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
-            word(call, r[3].uw[0]) = r[2].uw[0];
-            r[18].ud[0] = sx(r[18].uw[0] + 1);
+            if (i8 >= 3)
+            {
+                CMemoryCardAccess_SetBuff(kCard, n2);
+                CMemoryCardAccess_SetIconData(kCard, frame + 0x90);
+                CMemoryCardAccess_MakeMcIconSysInfo(kCard);
+                return 1;
+            }
+            loopTurned();
+            int n3 = i8 * 12;
+            Pointer<PackFileRequest> packFileRequest(n3 + (frame + 0) + 144);
+            Pointer<SaveMenuTextureEnterFrame>(n3 + (frame + 0))->parts[0].file = GetPackFile2(readBGFile->data, packFileRequest->name, packFileRequest.address + 8);
+            i8++;
         }
-        r[3].ud[0] = sx(nB(call, world().saveMenu.mode));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == 0 || r[3].ud[0] == 2)
-        {
-            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(0x29eb18);
-            r[6] = r[0];
-            if (call.callGuest(8, kGetPackFile, 0x2227e0))
-                return;
-        mesPacked:
-            r[4] = r[0];
-            r[5] = r[2];
-            if (call.callGuest(8, kInitMenuMesSet, 0x2227f0))
-                return;
-        }
-    mesSet:
-        r[2].ud[0] = 1;
-        wA(call, 0x23e8) = 1;
-        wA(call, 0x3a80) = 1;
-        wA(call, 0x3a7c) = 0;
-        wA(call, 0x3a98) = 1;
-        r[2].ud[0] = sx(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0]));
-        r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-        if (copyQuads(call, 5, 4, 0x294020, 0x90, 2, 0x22282c, false))
-            return;
-        goto iconCopied;
-    copyIcon:
-        if (copyQuads(call, 5, 4, 0, 0, 0, 0x22282c, true))
-            return;
-    iconCopied:
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[18] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x22285c))
-                return;
-        part:
-            r[19].ud[0] = sx(((r[18].uw[0] << 1) + r[18].uw[0]) << 2);
-            r[2].ud[0] = sx((r[19].uw[0] + call.sp()) + 0x90);
-            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(DC_MEMBER(PackFileRequest, name, call.ram, r[2].uw[0]));
-            r[6].ud[0] = sx(r[2].uw[0] + 8);
-            if (call.callGuest(8, kGetPackFile, 0x222884))
-                return;
-        partPacked:
-            r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-            DC_MEMBER(SaveMenuTextureEnterFrame, parts[0].file, call.ram, r[3].uw[0] + 0x94) = r[2].uw[0];
-            r[18].ud[0] = sx(r[18].uw[0] + 1);
-        }
-        card(call);
-        r[5] = r[17];
-        if (call.callGuest(8, kSetBuff, 0x2228b0))
-            return;
-    buffSet:
-        card(call);
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kSetIconData, 0x2228c4))
-            return;
-    iconSet:
-        card(call);
-        if (call.callGuest(8, kMakeMcIconSysInfo, 0x2228d4))
-            return;
-    made:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0xc0, saves);
     }
-    DC_RESUMES(0x222640, 0x222660, 0x222668, 0x222680, 0x2226c0, 0x2226dc, 0x2226fc, 0x22270c, 0x222724, 0x222740,
-        0x222764, 0x222784, 0x2227e0, 0x2227f0, 0x22282c, 0x22285c, 0x222884, 0x2228b0, 0x2228c4, 0x2228d4);
 
     namespace
     {
@@ -319,1120 +204,639 @@ namespace dc::game
     // void DrawNewFileTemplete(int x, int y, int alpha): an empty slot's board at (x, y rounded up to even): its three
     // strips of frame (each a left end, a middle and a right end), fading in by row, and the "new file" text in the
     // language's sprite.
-    DC_ROUTINE(0x223460, "DrawNewFileTemplete__Fiii", calls, none)
+    DC_FUNCTION(0x223460, "DrawNewFileTemplete__Fiii", void, DrawNewFileTemplete, (int x, int y, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        // GetSaveBoardAlphaInfo(a0 from register s + k, a1, &sp[0x180], &sp[0x184], 0x80).
-        const auto alphaInfo = [&](uint32_t a0, uint32_t a1) {
-            r[4].ud[0] = sx(a0);
-            r[5].ud[0] = a1;
-            r[6].ud[0] = sx(call.sp() + 0x180);
-            r[7].ud[0] = sx(call.sp() + 0x184);
-            r[8].ud[0] = 0x80;
-        };
-        // DrawMenu2DSprite(0 (a0 from register a0from), texture, &sp[screen], &sp[tex], the two colours twice, 1).
-        const auto sprite = [&](uint32_t screen, uint32_t tex) {
-            r[2].ud[0] = 1;
-            *Ptr<uint64_t>{call.ram, call.sp()} = r[2].ud[0];
-            r[4].ud[0] = 0;
-            r[5].ud[0] = sx(world().saveTexture);
-            r[6].ud[0] = sx(call.sp() + screen);
-            r[7].ud[0] = sx(call.sp() + tex);
-            r[8].ud[0] = sx(call.sp() + 0x188);
-            r[9] = r[8];
-            r[10].ud[0] = sx(call.sp() + 0x18c);
-            r[11] = r[10];
-        };
-        switch (call.from)
-        {
-        case 0x2234e8: goto row1;
-        case 0x223558: goto left1;
-        case 0x2235bc: goto right1;
-        case 0x223624: goto middle1;
-        case 0x223640: goto row2;
-        case 0x2236b4: goto left2;
-        case 0x22371c: goto right2;
-        case 0x223788: goto middle2;
-        case 0x2237a4: goto row3;
-        case 0x223818: goto left3;
-        case 0x223880: goto right3;
-        case 0x22389c: goto text;
-        case 0x2238ec: goto language;
-        case 0x22391c: goto out;
-        default: break;
-        }
-        call.open(0x190, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[2].ud[0] = r[5].ud[0] & 1;
-        if (sd(r[18].ud[0]) < 0 && r[2].ud[0] != 0)
-            r[2].ud[0] = sx(r[2].uw[0] - 2);
-        if (r[2].ud[0] != 0)
-            r[18].ud[0] = sx(r[18].uw[0] + 1);
-        word(call, call.sp() + 0x188) = gpWord(call, -0x7688);
-        r[16].ud[0] = sx(call.sp() + 0x18b);
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-        r[2].ud[0] = sx(call.sp() + 0x18c);
-        f[0] = gpWord(call, -0x7684);
-        word(call, r[2].uw[0]) = f[0];
-        r[17].ud[0] = sx(call.sp() + 0x18f);
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-        alphaInfo(r[18].uw[0], 0x10);
-        if (call.callGuest(8, kAlphaInfo, 0x2234e8))
-            return;
-    row1:
-        alphaBytes(call, 2, 0x180, 0x184, 16, 17);
-        r[2].ud[0] = 0x120;
-        stack(call, 0x70) = 0x120;
-        r[2].ud[0] = 0x88;
-        stack(call, 0x74) = 0x88;
-        r[2] = r[5];
-        stack(call, 0x78) = r[2].uw[0];
-        stack(call, 0x7c) = r[2].uw[0];
-        rect(call, 0x60, r[19].uw[0], r[18].uw[0], r[2].uw[0], 0xf);
-        sprite(0x60, 0x70);
-        if (call.callGuest(8, kSpriteEx, 0x223558))
-            return;
-    left1:
-        rect(call, 0x90, 0x140, 0x88, 0x10, 0x10);
-        r[3].ud[0] = 0x10;
-        rect(call, 0x80, r[19].uw[0] + 0x170, r[18].uw[0], 0x10, 0xf);
-        sprite(0x80, 0x90);
-        if (call.callGuest(8, kSpriteEx, 0x2235bc))
-            return;
-    right1:
-        rect(call, 0xb0, 0x130, 0x88, 0x10, 0x10);
-        rect(call, 0xa0, r[19].uw[0] + 0x10, r[18].uw[0], 0x160, 0xf);
-        sprite(0xa0, 0xb0);
-        if (call.callGuest(8, kSpriteEx, 0x223624))
-            return;
-    middle1:
-        alphaInfo(r[18].uw[0] + 0x78, 0x10);
-        if (call.callGuest(8, kAlphaInfo, 0x223640))
-            return;
-    row2:
-        alphaBytes(call, 2, 0x180, 0x184, 16, 17);
-        r[3] = r[5];
-        rect(call, 0xd0, 0x120, 0xa8, r[3].uw[0], r[3].uw[0]);
-        rect(call, 0xc0, r[19].uw[0], r[18].uw[0] + 0x78, r[3].uw[0], 0xf);
-        sprite(0xc0, 0xd0);
-        if (call.callGuest(8, kSpriteEx, 0x2236b4))
-            return;
-    left2:
-        r[3].ud[0] = 0x10;
-        rect(call, 0xf0, 0x140, 0xa8, 0x10, 0x10);
-        rect(call, 0xe0, r[19].uw[0] + 0x170, r[18].uw[0] + 0x78, 0x10, 0xf);
-        sprite(0xe0, 0xf0);
-        if (call.callGuest(8, kSpriteEx, 0x22371c))
-            return;
-    right2:
-        rect(call, 0x110, 0x130, 0xa8, 0x10, 0x10);
-        rect(call, 0x100, r[19].uw[0] + 0x10, r[18].uw[0] + 0x78, 0x160, 0xf);
-        sprite(0x100, 0x110);
-        if (call.callGuest(8, kSpriteEx, 0x223788))
-            return;
-    middle2:
-        alphaInfo(r[18].uw[0] + 0x10, 0x68);
-        if (call.callGuest(8, kAlphaInfo, 0x2237a4))
-            return;
-    row3:
-        alphaBytes(call, 2, 0x180, 0x184, 16, 17);
-        r[3].ud[0] = 0x10;
-        rect(call, 0x130, 0x120, 0x98, 0x10, 0x10);
-        rect(call, 0x120, r[19].uw[0], r[18].uw[0] + 0xf, 0x10, 0x69);
-        sprite(0x120, 0x130);
-        if (call.callGuest(8, kSpriteEx, 0x223818))
-            return;
-    left3:
-        r[3].ud[0] = 0x10;
-        rect(call, 0x150, 0x140, 0x98, 0x10, 0x10);
-        rect(call, 0x140, r[19].uw[0] + 0x170, r[18].uw[0] + 0xf, 0x10, 0x69);
-        sprite(0x140, 0x150);
-        if (call.callGuest(8, kSpriteEx, 0x223880))
-            return;
-    right3:
-        alphaInfo(r[18].uw[0] + 0x35, 0x1e);
-        if (call.callGuest(8, kAlphaInfo, 0x22389c))
-            return;
-    text:
-        alphaBytes(call, 2, 0x180, 0x184, 16, 17);
-        r[4].ud[0] = 0x74;
-        r[3] = r[5];
-        rect(call, 0x170, 0x10c, 0xb8, 0x74, r[3].uw[0]);
-        rect(call, 0x160, r[19].uw[0] + 0x86, r[18].uw[0] + 0x35, 0x74, r[3].uw[0]);
-        r[2].ud[0] = sx(r[18].uw[0] + 0x35);
-        if (call.callGuest(8, kLanguage, 0x2238ec))
-            return;
-    language:
-        r[3].ud[0] = 1;
-        *Ptr<uint64_t>{call.ram, call.sp()} = r[3].ud[0];
-        r[4] = r[2];
-        r[5].ud[0] = sx(world().saveTexture);
-        r[6].ud[0] = sx(call.sp() + 0x160);
-        r[7].ud[0] = sx(call.sp() + 0x170);
-        r[8].ud[0] = sx(call.sp() + 0x188);
-        r[9] = r[8];
-        r[10].ud[0] = sx(call.sp() + 0x18c);
-        r[11] = r[10];
-        if (call.callGuest(8, kSpriteEx, 0x22391c))
-            return;
-    out:
-        call.close(0x190, saves);
+        Frame<0x190> frame;
+        World &w = world();
+        int i = y;
+        int i2 = y & 1;
+        if (i < 0 && i2)
+            i2 -= 2;
+        if (i2)
+            i++;
+        *Pointer<uint32_t>(frame + 0x188) = *Pointer<uint32_t>(0x2a2168);
+        int n = frame + 0x18b;
+        *Pointer<uint8_t>(n) = alpha;
+        *Pointer<uint32_t>(frame + 0x18c) = *Pointer<uint32_t>(0x2a216c);
+        int n2 = frame + 0x18f;
+        *Pointer<uint8_t>(n2) = alpha;
+        GetSaveBoardAlphaInfo(i, 16, frame + 0x180, frame + 0x184, 128);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
+        *Pointer<uint32_t>(frame + 0x70) = 288;
+        *Pointer<uint32_t>(frame + 0x74) = 136;
+        *Pointer<uint32_t>(frame + 0x78) = 16;
+        *Pointer<uint32_t>(frame + 0x7c) = 16;
+        *Pointer<uint32_t>(frame + 0x60) = x;
+        *Pointer<uint32_t>(frame + 0x64) = i;
+        *Pointer<uint32_t>(frame + 0x68) = 16;
+        *Pointer<uint32_t>(frame + 0x6c) = 15;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n3 = frame + 0x188;
+        int n4 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0x60, frame + 0x70, n3, n3, n4, n4, *Pointer<uint32_t>(frame + 0));
+        *Pointer<uint32_t>(frame + 0x90) = 320;
+        *Pointer<uint32_t>(frame + 0x94) = 136;
+        *Pointer<uint32_t>(frame + 0x98) = 16;
+        *Pointer<uint32_t>(frame + 0x9c) = 16;
+        *Pointer<uint32_t>(frame + 0x80) = x + 368;
+        *Pointer<uint32_t>(frame + 0x84) = i;
+        *Pointer<uint32_t>(frame + 0x88) = 16;
+        *Pointer<uint32_t>(frame + 0x8c) = 15;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n5 = frame + 0x188;
+        int n6 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0x80, frame + 0x90, n5, n5, n6, n6, *Pointer<uint32_t>(frame + 0));
+        *Pointer<uint32_t>(frame + 0xb0) = 304;
+        *Pointer<uint32_t>(frame + 0xb4) = 136;
+        *Pointer<uint32_t>(frame + 0xb8) = 16;
+        *Pointer<uint32_t>(frame + 0xbc) = 16;
+        *Pointer<uint32_t>(frame + 0xa0) = x + 16;
+        *Pointer<uint32_t>(frame + 0xa4) = i;
+        *Pointer<uint32_t>(frame + 0xa8) = 352;
+        *Pointer<uint32_t>(frame + 0xac) = 15;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n7 = frame + 0x188;
+        int n8 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0xa0, frame + 0xb0, n7, n7, n8, n8, *Pointer<uint32_t>(frame + 0));
+        GetSaveBoardAlphaInfo(i + 120, 16, frame + 0x180, frame + 0x184, 128);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
+        *Pointer<uint32_t>(frame + 0xd0) = 288;
+        *Pointer<uint32_t>(frame + 0xd4) = 168;
+        *Pointer<uint32_t>(frame + 0xd8) = 16;
+        *Pointer<uint32_t>(frame + 0xdc) = 16;
+        *Pointer<uint32_t>(frame + 0xc0) = x;
+        *Pointer<uint32_t>(frame + 0xc4) = i + 120;
+        *Pointer<uint32_t>(frame + 0xc8) = 16;
+        *Pointer<uint32_t>(frame + 0xcc) = 15;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n9 = frame + 0x188;
+        int n10 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0xc0, frame + 0xd0, n9, n9, n10, n10, *Pointer<uint32_t>(frame + 0));
+        *Pointer<uint32_t>(frame + 0xf0) = 320;
+        *Pointer<uint32_t>(frame + 0xf4) = 168;
+        *Pointer<uint32_t>(frame + 0xf8) = 16;
+        *Pointer<uint32_t>(frame + 0xfc) = 16;
+        *Pointer<uint32_t>(frame + 0xe0) = x + 368;
+        *Pointer<uint32_t>(frame + 0xe4) = i + 120;
+        *Pointer<uint32_t>(frame + 0xe8) = 16;
+        *Pointer<uint32_t>(frame + 0xec) = 15;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n11 = frame + 0x188;
+        int n12 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0xe0, frame + 0xf0, n11, n11, n12, n12, *Pointer<uint32_t>(frame + 0));
+        *Pointer<uint32_t>(frame + 0x110) = 304;
+        *Pointer<uint32_t>(frame + 0x114) = 168;
+        *Pointer<uint32_t>(frame + 0x118) = 16;
+        *Pointer<uint32_t>(frame + 0x11c) = 16;
+        *Pointer<uint32_t>(frame + 0x100) = x + 16;
+        *Pointer<uint32_t>(frame + 0x104) = i + 120;
+        *Pointer<uint32_t>(frame + 0x108) = 352;
+        *Pointer<uint32_t>(frame + 0x10c) = 15;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n13 = frame + 0x188;
+        int n14 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0x100, frame + 0x110, n13, n13, n14, n14, *Pointer<uint32_t>(frame + 0));
+        GetSaveBoardAlphaInfo(i + 16, 104, frame + 0x180, frame + 0x184, 128);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
+        *Pointer<uint32_t>(frame + 0x130) = 288;
+        *Pointer<uint32_t>(frame + 0x134) = 152;
+        *Pointer<uint32_t>(frame + 0x138) = 16;
+        *Pointer<uint32_t>(frame + 0x13c) = 16;
+        *Pointer<uint32_t>(frame + 0x120) = x;
+        *Pointer<uint32_t>(frame + 0x124) = i + 15;
+        *Pointer<uint32_t>(frame + 0x128) = 16;
+        *Pointer<uint32_t>(frame + 0x12c) = 105;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n15 = frame + 0x188;
+        int n16 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0x120, frame + 0x130, n15, n15, n16, n16, *Pointer<uint32_t>(frame + 0));
+        *Pointer<uint32_t>(frame + 0x150) = 320;
+        *Pointer<uint32_t>(frame + 0x154) = 152;
+        *Pointer<uint32_t>(frame + 0x158) = 16;
+        *Pointer<uint32_t>(frame + 0x15c) = 16;
+        *Pointer<uint32_t>(frame + 0x140) = x + 368;
+        *Pointer<uint32_t>(frame + 0x144) = i + 15;
+        *Pointer<uint32_t>(frame + 0x148) = 16;
+        *Pointer<uint32_t>(frame + 0x14c) = 105;
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n17 = frame + 0x188;
+        int n18 = frame + 0x18c;
+        set2DSprite7(0, w.saveTexture, frame + 0x140, frame + 0x150, n17, n17, n18, n18, *Pointer<uint32_t>(frame + 0));
+        GetSaveBoardAlphaInfo(i + 53, 30, frame + 0x180, frame + 0x184, 128);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
+        *Pointer<uint32_t>(frame + 0x170) = 268;
+        *Pointer<uint32_t>(frame + 0x174) = 184;
+        *Pointer<uint32_t>(frame + 0x178) = 116;
+        *Pointer<uint32_t>(frame + 0x17c) = 30;
+        *Pointer<uint32_t>(frame + 0x160) = x + 134;
+        *Pointer<uint32_t>(frame + 0x164) = i + 53;
+        *Pointer<uint32_t>(frame + 0x168) = 116;
+        *Pointer<uint32_t>(frame + 0x16c) = 30;
+        int vif1Packet = GetVif1Packet();
+        *Pointer<uint64_t>(frame + 0) = 1;
+        int n19 = frame + 0x188;
+        int n20 = frame + 0x18c;
+        set2DSprite7(vif1Packet, w.saveTexture, frame + 0x160, frame + 0x170, n19, n19, n20, n20, *Pointer<uint32_t>(frame + 0));
     }
-    DC_RESUMES(0x223460, 0x2234e8, 0x223558, 0x2235bc, 0x223624, 0x223640, 0x2236b4, 0x22371c, 0x223788, 0x2237a4,
-        0x223818, 0x223880, 0x22389c, 0x2238ec, 0x22391c);
 
     // void DrawSaveBoard(SAVEDATA_INFO *info, CTexture **textures, int x, int y, int unused, int alpha): a saved game's
     // board at (x, y): its frame, the saved floor's digits, the characters' names, the play time (h:mm:ss, at most
     // 99:59:59 + ...), the saved hours' digits, the dungeon's map icon (14 a row, its second texture past 14) and its
     // item boxes, each colour's alpha by its row (GetSaveBoardAlphaInfo).
-    DC_ROUTINE(0x222aa0, "DrawSaveBoard__FP13SAVEDATA_INFOPP8CTextureiiii", calls, none)
+    DC_FUNCTION(0x222aa0, "DrawSaveBoard__FP13SAVEDATA_INFOPP8CTextureiiii", void, DrawSaveBoard, (Pointer<McFileInfo> info, int textures, int x, int y, int unused, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-            {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        // GetSaveBoardAlphaInfo(a0, a1, &sp[0x340], &sp[0x344], alpha).
-        const auto alphaInfo = [&](int a0, uint32_t a1) {
-            r[4] = r[a0];
-            r[5].ud[0] = a1;
-            r[6].ud[0] = sx(call.sp() + 0x340);
-            r[7].ud[0] = sx(call.sp() + 0x344);
-            r[8] = r[19];
-        };
-        // DrawMenu2DSprite(texture, &sp[screen], &sp[tex], the two colours twice).
-        const auto sprite = [&](uint32_t screen, uint32_t tex) {
-            r[4].ud[0] = sx(world().saveTexture);
-            r[5].ud[0] = sx(call.sp() + screen);
-            r[6].ud[0] = sx(call.sp() + tex);
-            r[7].ud[0] = sx(call.sp() + 0x338);
-            r[8] = r[7];
-            r[9].ud[0] = sx(call.sp() + 0x33c);
-            r[10] = r[9];
-        };
-        // v0 = register a / 10 (lo) or % 10 (hi), through v1 = 10.
-        const auto tenth = [&](uint32_t value) {
-            r[3].ud[0] = 0xa;
-            r[2].ud[0] = sx(value);
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        };
-        // A number's digits right to left (digits at sp + n, count at sp + count, x in s0, y at sp + y): the digit's
-        // cell clipped to the menu's 0x1C0 (MenuTextureClip), drawn, the number divided by ten.
-        const auto digitClip = [&](uint32_t n, uint32_t yAt, uint32_t cellX) {
-            stack(call, yAt) = r[17].uw[0];
-            tenth(stack(call, n));
-            r[3].ud[0] = call.ctx->hi;
-            r[30].ud[0] = sx(stack(call, 0x178));
-            r[2].ud[0] = sx(r[30].uw[0] - 1);
-            r[16].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[30].uw[0], r[3].uw[0]);
-            r[2].ud[0] = sx(stack(call, 0x170));
-            stack(call, cellX) = r[2].uw[0] + r[3].uw[0];
-            r[2].ud[0] = sx(stack(call, 0x174));
-            stack(call, yAt + 4) = r[2].uw[0];
-            r[2].ud[0] = sx(stack(call, 0x17c));
-            stack(call, yAt + 8) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + yAt);
-            r[5].ud[0] = sx(call.sp() + yAt + 4);
-            r[6].ud[0] = sx(call.sp() + yAt + 8);
-            r[7] = r[0];
-            r[8].ud[0] = 0x1c0;
-        };
-        const auto digitDraw = [&](uint32_t yAt, uint32_t cellX, uint32_t screen) {
-            r[4].ud[0] = sx(stack(call, yAt + 8));
-            r[3].ud[0] = sx(stack(call, yAt + 4));
-            r[2].ud[0] = sx(stack(call, cellX));
-            rect(call, screen + 0x10, r[2].uw[0], r[3].uw[0], r[30].uw[0], r[4].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] - 1);
-            r[2].ud[0] = sx(stack(call, yAt));
-            rect(call, screen, r[16].uw[0], r[2].uw[0], r[30].uw[0], r[3].uw[0]);
-            sprite(screen, screen + 0x10);
-        };
-        const auto digitNext = [&](uint32_t n, uint32_t count) {
-            tenth(stack(call, n));
-            r[2].ud[0] = call.ctx->lo;
-            stack(call, n) = r[2].uw[0];
-            r[2].ud[0] = sx(stack(call, count));
-            r[2].ud[0] = sx(r[2].uw[0] - 1);
-            stack(call, count) = r[2].uw[0];
-        };
-        // The play time's three numbers' two digits each: digit (lo or hi of / 10) as the cell's x.
-        const auto timeDigit = [&](bool high, uint32_t screen) {
-            tenth(stack(call, 0xf0));
-            r[2].ud[0] = high ? call.ctx->hi : call.ctx->lo;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[30].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(stack(call, 0x180));
-            stack(call, screen + 0x10) = r[2].uw[0] + r[3].uw[0];
-            r[2].ud[0] = sx(stack(call, 0x130));
-            stack(call, screen + 0x14) = r[2].uw[0];
-            stack(call, screen + 0x18) = r[30].uw[0];
-            r[2].ud[0] = sx(stack(call, 0x140));
-            stack(call, screen + 0x1c) = r[2].uw[0];
-            if (high)
-            {
-                r[2].ud[0] = sx(r[16].uw[0] + r[30].uw[0]);
-                stack(call, screen) = r[2].uw[0];
-            }
-            else
-                stack(call, screen) = r[16].uw[0];
-            stack(call, screen + 4) = r[17].uw[0];
-            stack(call, screen + 8) = r[30].uw[0];
-            r[2].ud[0] = sx(stack(call, 0x140));
-            stack(call, screen + 0xc) = r[2].uw[0];
-            sprite(screen, screen + 0x10);
-        };
-        // v1 = 7 after v0 = register a / 7: lo * 0x88 (as shifts) in v0, the % 7 * 20 in v1.
-        const auto iconCell = [&]() {
-            r[2].ud[0] = 7;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-            r[3].ud[0] = call.ctx->lo;
-            r[2].ud[0] = sx(((r[3].uw[0] << 4) + r[3].uw[0]) << 3);
-            r[3].ud[0] = 7;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-            r[4].ud[0] = call.ctx->hi;
-            r[3].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 2);
-        };
-        switch (call.from)
+        Frame<0x360> frame;
+        World &w = world();
+        *Pointer<uint32_t>(frame + 0x16c) = textures;
+        if (!info)
+            return;
+        *Pointer<uint32_t>(frame + 0x338) = *Pointer<uint32_t>(0x2a2160);
+        int n = frame + 0x33b;
+        *Pointer<uint8_t>(n) = alpha;
+        *Pointer<uint32_t>(frame + 0x33c) = *Pointer<uint32_t>(0x2a2164);
+        int n2 = frame + 0x33f;
+        *Pointer<uint8_t>(n2) = alpha;
+        GetSaveBoardAlphaInfo(y, 136, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        *Pointer<uint32_t>(frame + 0x230) = 0;
+        *Pointer<uint32_t>(frame + 0x234) = 0;
+        *Pointer<uint32_t>(frame + 0x238) = 384;
+        *Pointer<uint32_t>(frame + 0x23c) = 136;
+        *Pointer<uint32_t>(frame + 0x220) = x;
+        *Pointer<uint32_t>(frame + 0x224) = y;
+        *Pointer<uint32_t>(frame + 0x228) = 384;
+        *Pointer<uint32_t>(frame + 0x22c) = 135;
+        int n3 = frame + 0x338;
+        int n4 = frame + 0x33c;
+        DrawMenu2DSprite3(w.saveTexture, frame + 0x220, frame + 0x230, n3, n3, n4, n4);
+        int i = x + 84;
+        int n5 = y + 8;
+        *Pointer<Quad>(frame + 0x170) = *Pointer<Quad>(0x294050);
+        GetSaveBoardAlphaInfo(y, 16, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        if (info)
         {
-        case 0x222b2c: goto frameAlpha;
-        case 0x222b8c: goto framed;
-        case 0x222bc4: goto floorAlpha;
-        case 0x222bf0: goto floorCounted;
-        case 0x222bfc: goto floorDigit;
-        case 0x222c60: goto floorClipped;
-        case 0x222cb8: goto floorDrawn;
-        case 0x222d18: goto namesAlpha;
-        case 0x222d50: goto named;
-        case 0x222d94: goto timeAlpha;
-        case 0x222db0: goto timeRead;
-        case 0x222e60: goto timeNumber;
-        case 0x222efc: goto timeHigh;
-        case 0x222f74: goto timeLow;
-        case 0x222fc8: goto colonAlpha;
-        case 0x22301c: goto colon1;
-        case 0x22305c: goto colon2;
-        case 0x223080: goto hoursAlpha;
-        case 0x2230a4: goto hoursCounted;
-        case 0x2230b0: goto hoursDigit;
-        case 0x223114: goto hoursClipped;
-        case 0x22316c: goto hoursDrawn;
-        case 0x2231bc: goto copyIcons;
-        case 0x2232cc: goto iconAlpha;
-        case 0x22332c: goto iconDrawn;
-        case 0x223354: goto boxesAlpha;
-        case 0x223370: goto box;
-        case 0x2233cc: goto boxDrawn;
-        case 0x223400: goto boxRowAlpha;
-        default: break;
-        }
-        call.open(0x360, saves);
-        r[21] = r[4];
-        stack(call, 0x16c) = r[5].uw[0];
-        r[23] = r[6];
-        r[20] = r[7];
-        r[19] = r[9];
-        if (r[21].ud[0] == 0)
-            goto out;
-        word(call, call.sp() + 0x338) = gpWord(call, -0x7690);
-        r[22].ud[0] = sx(call.sp() + 0x33b);
-        byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[19].uw[0]);
-        r[2].ud[0] = sx(call.sp() + 0x33c);
-        f[0] = gpWord(call, -0x768c);
-        word(call, r[2].uw[0]) = f[0];
-        r[18].ud[0] = sx(call.sp() + 0x33f);
-        byte(call, r[18].uw[0]) = static_cast<uint8_t>(r[19].uw[0]);
-        alphaInfo(20, 0x88);
-        if (call.callGuest(8, kAlphaInfo, 0x222b2c))
-            return;
-    frameAlpha:
-        alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        r[3].ud[0] = 0x180;
-        r[2] = r[5];
-        rect(call, 0x230, 0, 0, 0x180, r[2].uw[0]);
-        rect(call, 0x220, r[23].uw[0], r[20].uw[0], 0x180, 0x87);
-        r[2].ud[0] = 0x87;
-        sprite(0x220, 0x230);
-        if (call.callGuest(8, kSpriteGradient, 0x222b8c))
-            return;
-    framed:
-        r[16].ud[0] = sx(r[23].uw[0] + 0x54);
-        r[17].ud[0] = sx(r[20].uw[0] + 8);
-        copyQuad(call, 0x294050, 0x170);
-        alphaInfo(20, 0x10);
-        if (call.callGuest(8, kAlphaInfo, 0x222bc4))
-            return;
-    floorAlpha:
-        alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        if (r[21].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(DC_FIELD(McFileInfo, number, call.ram, r[21].uw[0]));
-            stack(call, 0xc0) = r[2].uw[0];
-            r[4].ud[0] = sx(stack(call, 0xc0));
-            if (call.callGuest(8, kDigits, 0x222bf0))
-                return;
-        floorCounted:
-            stack(call, 0xb0) = r[2].uw[0];
-            for (;;)
+            *Pointer<uint32_t>(frame + 0xc0) = info->number;
+            *Pointer<uint32_t>(frame + 0xb0) = GetNumberKeta(*Pointer<uint32_t>(frame + 0xc0));
+            while (turn(int(*Pointer<uint32_t>(frame + 0xb0)) > 0))
             {
-                r[2].ud[0] = 0 < sd(sx(stack(call, 0xb0))) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x222bfc))
-                    return;
-            floorDigit:
-                digitClip(0xc0, 0x348, 0x120);
-                if (call.callGuest(8, kTextureClip, 0x222c60))
-                    return;
-            floorClipped:
-                digitDraw(0x348, 0x120, 0x240);
-                if (call.callGuest(8, kSpriteGradient, 0x222cb8))
-                    return;
-            floorDrawn:
-                digitNext(0xc0, 0xb0);
+                *Pointer<uint32_t>(frame + 0x348) = n5;
+                int n6 = *Pointer<uint32_t>(frame + 0x178);
+                i -= n6 - 1;
+                *Pointer<uint32_t>(frame + 0x120) = *Pointer<uint32_t>(frame + 0x170) + n6 * (int(*Pointer<uint32_t>(frame + 0xc0)) % 10);
+                *Pointer<uint32_t>(frame + 0x34c) = *Pointer<uint32_t>(frame + 0x174);
+                *Pointer<uint32_t>(frame + 0x350) = *Pointer<uint32_t>(frame + 0x17c);
+                MenuTextureClip(frame + 0x348, frame + 0x34c, frame + 0x350, 0, 448);
+                int n7 = *Pointer<uint32_t>(frame + 0x350);
+                *Pointer<uint32_t>(frame + 0x250) = *Pointer<uint32_t>(frame + 0x120);
+                *Pointer<uint32_t>(frame + 0x254) = *Pointer<uint32_t>(frame + 0x34c);
+                *Pointer<uint32_t>(frame + 0x258) = n6;
+                *Pointer<uint32_t>(frame + 0x25c) = n7;
+                *Pointer<uint32_t>(frame + 0x240) = i;
+                *Pointer<uint32_t>(frame + 0x244) = *Pointer<uint32_t>(frame + 0x348);
+                *Pointer<uint32_t>(frame + 0x248) = n6;
+                *Pointer<uint32_t>(frame + 0x24c) = n7 - 1;
+                int n8 = frame + 0x338;
+                int n9 = frame + 0x33c;
+                DrawMenu2DSprite3(w.saveTexture, frame + 0x240, frame + 0x250, n8, n8, n9, n9);
+                *Pointer<uint32_t>(frame + 0xc0) = int(*Pointer<uint32_t>(frame + 0xc0)) / 10;
+                --*Pointer<uint32_t>(frame + 0xb0);
             }
         }
-        r[16].ud[0] = sx(r[23].uw[0] + 0x1a);
-        r[17].ud[0] = sx(r[20].uw[0] + 0x1c);
-        alphaInfo(20, 0x16);
-        if (call.callGuest(8, kAlphaInfo, 0x222d18))
-            return;
-    namesAlpha:
-        alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        r[4].ud[0] = sx(r[16].uw[0] + 8);
-        r[6].ud[0] = sx(r[21].uw[0] + 8);
-        if (r[6].ud[0] != 0)
-        {
-            r[5] = r[17];
-            r[7].ud[0] = sx(stack(call, 0x16c));
-            r[8].ud[0] = sx(stack(call, 0x338));
-            r[9].ud[0] = sx(stack(call, 0x33c));
-            if (call.callGuest(8, kCharaName, 0x222d50))
-                return;
-        }
-    named:
-        copyQuad(call, 0x294060, 0x180);
-        stack(call, 0xd0) = r[23].uw[0] + 0x92;
-        r[2].ud[0] = sx(stack(call, 0xd0));
-        r[16].ud[0] = sx(r[2].uw[0] + 0xa);
-        r[17].ud[0] = sx(r[20].uw[0] + 0x36);
-        alphaInfo(17, 0x12);
-        if (call.callGuest(8, kAlphaInfo, 0x222d94))
-            return;
-    timeAlpha:
-        alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        f[12] = DC_FIELD(McFileInfo, playTime, call.ram, r[21].uw[0]);
-        if (call.callGuest(8, kFptosi, 0x222db0))
-            return;
-    timeRead:
+        int n10 = y + 28;
+        GetSaveBoardAlphaInfo(y, 22, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        int n11 = x + 34;
+        int n12 = info.address + 8;
+        if (n12)
+            DrawSaveBoardCharaName2(n11, n10, n12, *Pointer<uint32_t>(frame + 0x16c), *Pointer<uint32_t>(frame + 0x338), *Pointer<uint32_t>(frame + 0x33c));
+        *Pointer<Quad>(frame + 0x180) = *Pointer<Quad>(0x294060);
+        *Pointer<uint32_t>(frame + 0xd0) = x + 146;
+        int i2 = *Pointer<uint32_t>(frame + 0xd0) + 10;
+        int n13 = y + 54;
+        GetSaveBoardAlphaInfo(n13, 18, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        int fptosi2 = fptosi(asFloat(info->playTime));
         // Seconds (the frames / 60, at most 0x14996C4 frames: 99:59:59 + ...), then hours, minutes, seconds.
-        r[4].ud[0] = 0x1490000;
-        r[3].ud[0] = sd(r[2].ud[0]) < sd(r[4].ud[0] | 0x9700) ? 1 : 0;
-        if (r[3].ud[0] == 0)
-            r[2].ud[0] = r[4].ud[0] | 0x96c4;
-        r[3].ud[0] = 0x3c;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->lo;
-        r[3].ud[0] = 0xe10;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[5].ud[0] = call.ctx->lo;
-        stack(call, 0x328) = r[5].uw[0];
-        r[3].ud[0] = 0x3c;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[4].ud[0] = call.ctx->lo;
-        r[3].ud[0] = sx(r[4].uw[0] - (((r[5].uw[0] << 4) - r[5].uw[0]) << 2));
-        r[4].ud[0] = 0x3c;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        stack(call, 0x32c) = r[3].uw[0];
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        stack(call, 0x330) = r[2].uw[0];
-        r[2].ud[0] = 2;
-        stack(call, 0xe0) = 2;
-        for (;;)
+        if (fptosi2 >= 0x1499700)
+            fptosi2 = 0x14996c4;
+        int n14 = fptosi2 / 60;
+        int n15 = n14 / 3600;
+        *Pointer<uint32_t>(frame + 0x328) = n15;
+        *Pointer<uint32_t>(frame + 0x32c) = (n14 / 60 - n15 * 60) % 60;
+        *Pointer<uint32_t>(frame + 0x330) = n14 % 60;
+        *Pointer<uint32_t>(frame + 0xe0) = 2;
+        while (turn(int(*Pointer<uint32_t>(frame + 0xe0)) >= 0))
         {
-            r[2].ud[0] = sx(stack(call, 0xe0));
-            if (sd(r[2].ud[0]) < 0)
-                break;
-            if (call.checkpoint(32, 0x222e60))
-                return;
-        timeNumber:
-            r[2].ud[0] = sx(stack(call, 0xe0));
-            stack(call, 0xf0) = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x328);
-            r[2].ud[0] = sx(stack(call, 0x18c));
-            stack(call, 0x140) = r[2].uw[0];
-            r[30].ud[0] = sx(stack(call, 0x188));
-            r[2].ud[0] = sx(stack(call, 0x184));
-            stack(call, 0x130) = r[2].uw[0];
-            timeDigit(false, 0x260);
-            if (call.callGuest(8, kSpriteGradient, 0x222efc))
-                return;
-        timeHigh:
-            timeDigit(true, 0x280);
-            if (call.callGuest(8, kSpriteGradient, 0x222f74))
-                return;
-        timeLow:
-            r[16].ud[0] = sx(r[16].uw[0] - 0x1e);
-            r[2].ud[0] = sx(stack(call, 0xe0));
-            r[2].ud[0] = sx(r[2].uw[0] - 1);
-            stack(call, 0xe0) = r[2].uw[0];
+            *Pointer<uint32_t>(frame + 0xf0) = *Pointer<uint32_t>((*Pointer<uint32_t>(frame + 0xe0) << 2) + (frame + 0) + 808);
+            *Pointer<uint32_t>(frame + 0x140) = *Pointer<uint32_t>(frame + 0x18c);
+            int n16 = *Pointer<uint32_t>(frame + 0x188);
+            *Pointer<uint32_t>(frame + 0x130) = *Pointer<uint32_t>(frame + 0x184);
+            *Pointer<uint32_t>(frame + 0x270) = *Pointer<uint32_t>(frame + 0x180) + n16 * (int(*Pointer<uint32_t>(frame + 0xf0)) / 10);
+            *Pointer<uint32_t>(frame + 0x274) = *Pointer<uint32_t>(frame + 0x130);
+            *Pointer<uint32_t>(frame + 0x278) = n16;
+            *Pointer<uint32_t>(frame + 0x27c) = *Pointer<uint32_t>(frame + 0x140);
+            *Pointer<uint32_t>(frame + 0x260) = i2;
+            *Pointer<uint32_t>(frame + 0x264) = n13;
+            *Pointer<uint32_t>(frame + 0x268) = n16;
+            *Pointer<uint32_t>(frame + 0x26c) = *Pointer<uint32_t>(frame + 0x140);
+            int n17 = frame + 0x338;
+            int n18 = frame + 0x33c;
+            DrawMenu2DSprite3(w.saveTexture, frame + 0x260, frame + 0x270, n17, n17, n18, n18);
+            *Pointer<uint32_t>(frame + 0x290) = *Pointer<uint32_t>(frame + 0x180) + n16 * (int(*Pointer<uint32_t>(frame + 0xf0)) % 10);
+            *Pointer<uint32_t>(frame + 0x294) = *Pointer<uint32_t>(frame + 0x130);
+            *Pointer<uint32_t>(frame + 0x298) = n16;
+            *Pointer<uint32_t>(frame + 0x29c) = *Pointer<uint32_t>(frame + 0x140);
+            *Pointer<uint32_t>(frame + 0x280) = i2 + n16;
+            *Pointer<uint32_t>(frame + 0x284) = n13;
+            *Pointer<uint32_t>(frame + 0x288) = n16;
+            *Pointer<uint32_t>(frame + 0x28c) = *Pointer<uint32_t>(frame + 0x140);
+            int n19 = frame + 0x338;
+            int n20 = frame + 0x33c;
+            DrawMenu2DSprite3(w.saveTexture, frame + 0x280, frame + 0x290, n19, n19, n20, n20);
+            i2 -= 30;
+            --*Pointer<uint32_t>(frame + 0xe0);
         }
-        rect(call, 0x190, 0x100, 0xb8, 0xc, 0x12);
-        r[5].ud[0] = 0x12;
-        r[2].ud[0] = 0xc;
-        r[4] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x340);
-        r[7].ud[0] = sx(call.sp() + 0x344);
-        r[8] = r[19];
-        if (call.callGuest(8, kAlphaInfo, 0x222fc8))
-            return;
-    colonAlpha:
-        alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        r[2].ud[0] = sx(stack(call, 0xd0));
-        r[16].ud[0] = sx(r[2].uw[0] + 2);
-        r[2] = r[5];
-        rect(call, 0x2a0, r[16].uw[0], r[17].uw[0], 0xc, r[2].uw[0]);
-        sprite(0x2a0, 0x190);
-        if (call.callGuest(8, kSpriteGradient, 0x22301c))
-            return;
-    colon1:
-        rect(call, 0x2b0, r[16].uw[0] - 0x1e, r[17].uw[0], 0xc, 0x12);
-        r[2].ud[0] = 0x12;
-        sprite(0x2b0, 0x190);
-        if (call.callGuest(8, kSpriteGradient, 0x22305c))
-            return;
-    colon2:
-        r[16].ud[0] = sx(r[23].uw[0] + 0x88);
-        r[17].ud[0] = sx(r[20].uw[0] + 0x52);
-        alphaInfo(17, 0x12);
-        if (call.callGuest(8, kAlphaInfo, 0x223080))
-            return;
-    hoursAlpha:
-        alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        r[2].ud[0] = sx(DC_FIELD(McFileInfo, questSum, call.ram, r[21].uw[0]));
-        stack(call, 0x110) = r[2].uw[0];
-        r[4].ud[0] = sx(stack(call, 0x110));
-        if (call.callGuest(8, kDigits, 0x2230a4))
-            return;
-    hoursCounted:
-        stack(call, 0x100) = r[2].uw[0];
-        for (;;)
+        *Pointer<uint32_t>(frame + 0x190) = 256;
+        *Pointer<uint32_t>(frame + 0x194) = 184;
+        *Pointer<uint32_t>(frame + 0x198) = 12;
+        *Pointer<uint32_t>(frame + 0x19c) = 18;
+        GetSaveBoardAlphaInfo(n13, 18, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        int n21 = *Pointer<uint32_t>(frame + 0xd0) + 2;
+        *Pointer<uint32_t>(frame + 0x2a0) = n21;
+        *Pointer<uint32_t>(frame + 0x2a4) = n13;
+        *Pointer<uint32_t>(frame + 0x2a8) = 12;
+        *Pointer<uint32_t>(frame + 0x2ac) = 18;
+        int n22 = frame + 0x338;
+        int n23 = frame + 0x33c;
+        DrawMenu2DSprite3(w.saveTexture, frame + 0x2a0, frame + 0x190, n22, n22, n23, n23);
+        *Pointer<uint32_t>(frame + 0x2b0) = n21 - 30;
+        *Pointer<uint32_t>(frame + 0x2b4) = n13;
+        *Pointer<uint32_t>(frame + 0x2b8) = 12;
+        *Pointer<uint32_t>(frame + 0x2bc) = 18;
+        int n24 = frame + 0x338;
+        int n25 = frame + 0x33c;
+        DrawMenu2DSprite3(w.saveTexture, frame + 0x2b0, frame + 0x190, n24, n24, n25, n25);
+        int i3 = x + 136;
+        int n26 = y + 82;
+        GetSaveBoardAlphaInfo(n26, 18, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        *Pointer<uint32_t>(frame + 0x110) = info->questSum;
+        *Pointer<uint32_t>(frame + 0x100) = GetNumberKeta(*Pointer<uint32_t>(frame + 0x110));
+        while (turn(int(*Pointer<uint32_t>(frame + 0x100)) > 0))
         {
-            r[2].ud[0] = 0 < sd(sx(stack(call, 0x100))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2230b0))
-                return;
-        hoursDigit:
-            digitClip(0x110, 0x354, 0x150);
-            if (call.callGuest(8, kTextureClip, 0x223114))
-                return;
-        hoursClipped:
-            digitDraw(0x354, 0x150, 0x2c0);
-            if (call.callGuest(8, kSpriteGradient, 0x22316c))
-                return;
-        hoursDrawn:
-            digitNext(0x110, 0x100);
+            *Pointer<uint32_t>(frame + 0x354) = n26;
+            int n27 = *Pointer<uint32_t>(frame + 0x178);
+            i3 -= n27 - 1;
+            *Pointer<uint32_t>(frame + 0x150) = *Pointer<uint32_t>(frame + 0x170) + n27 * (int(*Pointer<uint32_t>(frame + 0x110)) % 10);
+            *Pointer<uint32_t>(frame + 0x358) = *Pointer<uint32_t>(frame + 0x174);
+            *Pointer<uint32_t>(frame + 0x35c) = *Pointer<uint32_t>(frame + 0x17c);
+            MenuTextureClip(frame + 0x354, frame + 0x358, frame + 0x35c, 0, 448);
+            int n28 = *Pointer<uint32_t>(frame + 0x35c);
+            *Pointer<uint32_t>(frame + 0x2d0) = *Pointer<uint32_t>(frame + 0x150);
+            *Pointer<uint32_t>(frame + 0x2d4) = *Pointer<uint32_t>(frame + 0x358);
+            *Pointer<uint32_t>(frame + 0x2d8) = n27;
+            *Pointer<uint32_t>(frame + 0x2dc) = n28;
+            *Pointer<uint32_t>(frame + 0x2c0) = i3;
+            *Pointer<uint32_t>(frame + 0x2c4) = *Pointer<uint32_t>(frame + 0x354);
+            *Pointer<uint32_t>(frame + 0x2c8) = n27;
+            *Pointer<uint32_t>(frame + 0x2cc) = n28 - 1;
+            int n29 = frame + 0x338;
+            int n30 = frame + 0x33c;
+            DrawMenu2DSprite3(w.saveTexture, frame + 0x2c0, frame + 0x2d0, n29, n29, n30, n30);
+            *Pointer<uint32_t>(frame + 0x110) = int(*Pointer<uint32_t>(frame + 0x110)) / 10;
+            --*Pointer<uint32_t>(frame + 0x100);
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
-        r[6].ud[0] = sx(DC_FIELD(McFileInfo, mapNo, call.ram, r[21].uw[0]));
-        if (copyQuads(call, 5, 4, 0x294070, 0x1a0, 7, 0x2231bc, false))
-            return;
-        goto iconsCopied;
-    copyIcons:
-        if (copyQuads(call, 5, 4, 0, 0, 0, 0x2231bc, true))
-            return;
-    iconsCopied:
-        r[3].ud[0] = *Ptr<uint64_t>{call.ram, r[5].uw[0]};
-        f[2] = word(call, r[5].uw[0] + 8);
-        *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[3].ud[0];
-        word(call, r[4].uw[0] + 8) = f[2];
-        r[2].ud[0] = sx((r[6].uw[0] << 1) + call.sp());
-        r[3].ud[0] = sx(r[2].uw[0] + 0x1a0);
-        r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(*Ptr<int16_t>{call.ram, r[3].uw[0]})));
-        r[1].ud[0] = sd(r[4].ud[0]) < 14 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        int mapNo = info->mapNo;
+        int i4 = 0x294070;
+        int i5 = frame + 0x1a0;
+        int i6 = 7;
+        do
         {
-            iconCell();
-            r[9].ud[0] = sx(r[3].uw[0] + 0xb8);
+            Quad quad = *Pointer<Quad>(i4);
+            i4 += 16;
+            i6--;
+            *Pointer<Quad>(i5) = quad;
+            i5 += 16;
+        } while (turn(i6 > 0));
+        Float f = asFloat(*Pointer<uint32_t>(i4 + 8));
+        *Pointer<uint64_t>(i5) = *Pointer<uint64_t>(i4);
+        *Pointer<uint32_t>(i5 + 8) = f.bits;
+        int n31 = (mapNo << 1) + (frame + 0) + 416;
+        int n32 = *Pointer<int16_t>(n31);
+        int n34;
+        int n36;
+        if (n32 < 14)
+        {
+            int n33 = n32 / 7;
+            n34 = n33 * 136;
+            int n35 = n32 % 7;
+            n36 = n35 * 20 + 184;
         }
         else
         {
-            r[2].ud[0] = sx(r[4].uw[0] - 14);
-            *Ptr<uint16_t>{call.ram, r[3].uw[0]} = static_cast<uint16_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(*Ptr<int16_t>{call.ram, r[3].uw[0]})));
-            iconCell();
-            r[9].ud[0] = sx(r[3].uw[0] + 0x144);
+            *Pointer<uint16_t>(n31) = n32 - 14;
+            int n37 = *Pointer<int16_t>(n31);
+            int n38 = n37 / 7;
+            n34 = n38 * 136;
+            int n39 = n37 % 7;
+            n36 = n39 * 20 + 324;
         }
-        r[16].ud[0] = sx(r[23].uw[0] + 0x23);
-        r[17].ud[0] = sx(r[20].uw[0] + 0x63);
-        r[4] = r[17];
-        r[5].ud[0] = 0x14;
-        r[6].ud[0] = sx(call.sp() + 0x340);
-        r[7].ud[0] = sx(call.sp() + 0x344);
-        r[8] = r[19];
-        if (call.callGuest(8, kAlphaInfo, 0x2232cc))
-            return;
-    iconAlpha:
-        // The icon's cell (v0, t1) carried over the call, as the original does.
-        alphaBytes(call, 3, 0x340, 0x344, 22, 18);
-        stack(call, 0x2f0) = r[2].uw[0];
-        stack(call, 0x2f4) = r[9].uw[0];
-        r[3].ud[0] = 0x88;
-        stack(call, 0x2f8) = 0x88;
-        r[2] = r[5];
-        stack(call, 0x2fc) = r[2].uw[0];
-        rect(call, 0x2e0, r[16].uw[0], r[17].uw[0], 0x88, 0x15);
-        r[2].ud[0] = 0x15;
-        sprite(0x2e0, 0x2f0);
-        if (call.callGuest(8, kSpriteGradient, 0x22332c))
-            return;
-    iconDrawn:
-        r[23].ud[0] = sx(r[23].uw[0] + 0xcf);
-        r[16] = r[23];
-        r[17].ud[0] = sx(r[20].uw[0] + 0x1a);
-        alphaInfo(17, 0x30);
-        if (call.callGuest(8, kAlphaInfo, 0x223354))
-            return;
-    boxesAlpha:
-        alphaBytes(call, 3, 0x340, 0x344, 22, 18);
+        int n40 = y + 99;
+        GetSaveBoardAlphaInfo(n40, 20, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
+        *Pointer<uint32_t>(frame + 0x2f0) = n34;
+        *Pointer<uint32_t>(frame + 0x2f4) = n36;
+        *Pointer<uint32_t>(frame + 0x2f8) = 136;
+        *Pointer<uint32_t>(frame + 0x2fc) = 20;
+        *Pointer<uint32_t>(frame + 0x2e0) = x + 35;
+        *Pointer<uint32_t>(frame + 0x2e4) = n40;
+        *Pointer<uint32_t>(frame + 0x2e8) = 136;
+        *Pointer<uint32_t>(frame + 0x2ec) = 21;
+        int n41 = frame + 0x338;
+        int n42 = frame + 0x33c;
+        DrawMenu2DSprite3(w.saveTexture, frame + 0x2e0, frame + 0x2f0, n41, n41, n42, n42);
+        int n43 = x + 207;
+        int i7 = n43;
+        int i8 = y + 26;
+        GetSaveBoardAlphaInfo(i8, 48, frame + 0x340, frame + 0x344, alpha);
+        *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+        *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
         // The item boxes: info's count (a byte), three a row.
-        r[20] = r[0];
+        int i9 = 0;
         for (;;)
         {
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(
-                DC_FIELD(McFileInfo, partySize, call.ram, r[21].uw[0])))));
-            r[3].ud[0] = sd(r[20].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x223370))
+            if (i9 >= int8_t(info->partySize))
                 return;
-        box:
-            r[2].ud[0] = sx(((r[20].uw[0] << 1) + r[20].uw[0]) << 4);
-            rect(call, 0x310, r[2].uw[0], 0x88, 0x30, 0x30);
-            rect(call, 0x300, r[16].uw[0], r[17].uw[0], 0x30, 0x31);
-            r[2].ud[0] = 0x31;
-            sprite(0x300, 0x310);
-            if (call.callGuest(8, kSpriteGradient, 0x2233cc))
-                return;
-        boxDrawn:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x38);
-            r[3].ud[0] = 2;
-            if (r[20].ud[0] == 2)
+            loopTurned();
+            *Pointer<uint32_t>(frame + 0x310) = i9 * 48;
+            *Pointer<uint32_t>(frame + 0x314) = 136;
+            *Pointer<uint32_t>(frame + 0x318) = 48;
+            *Pointer<uint32_t>(frame + 0x31c) = 48;
+            *Pointer<uint32_t>(frame + 0x300) = i7;
+            *Pointer<uint32_t>(frame + 0x304) = i8;
+            *Pointer<uint32_t>(frame + 0x308) = 48;
+            *Pointer<uint32_t>(frame + 0x30c) = 49;
+            int n44 = frame + 0x338;
+            int n45 = frame + 0x33c;
+            DrawMenu2DSprite3(w.saveTexture, frame + 0x300, frame + 0x310, n44, n44, n45, n45);
+            i7 += 56;
+            if (i9 == 2)
             {
-                r[16] = r[23];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x34);
-                alphaInfo(17, 0x30);
-                if (call.callGuest(8, kAlphaInfo, 0x223400))
-                    return;
-            boxRowAlpha:
-                alphaBytes(call, 3, 0x340, 0x344, 22, 18);
+                i7 = n43;
+                i8 += 52;
+                GetSaveBoardAlphaInfo(i8, 48, frame + 0x340, frame + 0x344, alpha);
+                *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x340);
+                *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x344);
             }
-            r[20].ud[0] = sx(r[20].uw[0] + 1);
+            i9++;
         }
-    out:
-        call.close(0x360, saves);
     }
-    DC_RESUMES(0x222aa0, 0x222b2c, 0x222b8c, 0x222bc4, 0x222bf0, 0x222bfc, 0x222c60, 0x222cb8, 0x222d18, 0x222d50,
-        0x222d94, 0x222db0, 0x222e60, 0x222efc, 0x222f74, 0x222fc8, 0x22301c, 0x22305c, 0x223080, 0x2230a4, 0x2230b0,
-        0x223114, 0x22316c, 0x2231bc, 0x2232cc, 0x22332c, 0x223354, 0x223370, 0x2233cc, 0x223400);
 
     // void DrawMenuSave(char *): with the menu on, its fade, its window (fading by step), the twelve slots scrolled
     // into place (a board each, or an empty one; not while the card is being formatted or checked), the message
     // window placed by the step (and the card's function), the cursor breathing over the chosen slot, and the
     // step's buttons or the main menu's icon.
-    DC_ROUTINE(0x2203d0, "DrawMenuSave__FPc", calls, none)
+    DC_FUNCTION(0x2203d0, "DrawMenuSave__FPc", void, DrawMenuSave, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x100> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        const auto cond = [&](bool c) { call.leaveCondition(c); return c; };
-        // The message window's place (two floats at sp + 0xF8) and its kind (5).
-        const auto place = [&](uint32_t x, uint32_t y) {
-            stack(call, 0xf8) = x;
-            stack(call, 0xfc) = y;
-            r[2].ud[0] = 5;
-            wA(call, 0x23a4) = 5;
-        };
-        // DrawMenu2DSprite(texture, &sp[screen], &sp[tex], alpha).
-        const auto sprite = [&](uint32_t screen, uint32_t tex) {
-            r[4].ud[0] = sx(w.saveTexture);
-            r[5].ud[0] = sx(call.sp() + screen);
-            r[6].ud[0] = sx(call.sp() + tex);
-            r[7] = r[16];
-        };
-        switch (call.from)
-        {
-        case 0x220410: goto modeSet;
-        case 0x220458: goto filled;
-        case 0x2204d8: goto framed;
-        case 0x220520: goto scrolled;
-        case 0x220628: goto funcNo;
-        case 0x220654: goto slot;
-        case 0x220694: goto newX;
-        case 0x2206a4: goto newY;
-        case 0x2206b8: goto slotDrawn;
-        case 0x2206d0: goto boardX;
-        case 0x2206e0: goto boardY;
-        case 0x220704: goto slotDrawn;
-        case 0x22073c: goto slots;
-        case 0x220764: goto placeFunc;
-        case 0x220960: goto windowed;
-        case 0x2209ac: goto mesX;
-        case 0x2209bc: goto mesY;
-        case 0x2209d4: goto mesDrawn;
-        case 0x220a44: goto func1;
-        case 0x220a60: goto func2;
-        case 0x220ad0: goto cosDone;
-        case 0x220b08: goto sinDone;
-        case 0x220b58: goto shadowX;
-        case 0x220b74: goto shadowY;
-        case 0x220ba4: goto shadowDrawn;
-        case 0x220bb0: goto cursorX;
-        case 0x220bc0: goto cursorY;
-        case 0x220be4: goto cursorDrawn;
-        case 0x220cec: goto button1;
-        case 0x220d3c: goto out;
-        case 0x220d64: goto out;
-        default: break;
-        }
-        call.open(0x100, saves);
-        stack(call, 4) = f[21];
-        stack(call, 0) = f[20];
-        r[3].ud[0] = sx(nB(call, world().saveMenu.on));
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[4] = r[0];
-        if (call.callGuest(8, kMenuDrawMode, 0x220410))
+        int n, step, timer, n2, step2, n3, i, n4, fptosi2, fptosi3;
+        int funcNo, fptosi4, n5, n6, step3, n7, n8, step4, mode;
+        Float f, f2, f3, f4;
+        if (!w.saveMenu.on)
             return;
-    modeSet:
-        r[3].ud[0] = sx(nB(call, world().saveMenu.mode));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == 2)
+        setbilinear(0);
+        if (w.saveMenu.mode == 2)
+            AllFillBoxForMenu(0, 0, 0, 128);
+        n = 128;
+        step = w.saveMenu.step;
+        if (step == 1)
         {
-            r[4] = r[0], r[5] = r[0], r[6] = r[0];
-            r[7].ud[0] = 0x80;
-            if (call.callGuest(8, kAllFillBox, 0x220458))
-                return;
+            n = 128 - (w.saveMenu.timer << 2);
+            if (n < 0)
+                n = 0;
         }
-        else
-            r[2].ud[0] = 1;
-    filled:
-        // The window's alpha (s0): 0x80, fading out at step 1 (4 a frame) or in at step 0 (6 a frame).
-        r[16].ud[0] = 0x80;
-        r[3].ud[0] = sx(nB(call, world().saveMenu.step));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == 1)
+        else if (!step)
         {
-            r[2].ud[0] = sx(nB(call, world().saveMenu.timer));
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[16].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
-            if (sd(r[16].ud[0]) < 0)
-                r[16] = r[0];
+            timer = w.saveMenu.timer;
+            n = timer * 6;
+            if (n >= 129)
+                n = 128;
         }
-        else if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(nB(call, world().saveMenu.timer));
-            r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
-            r[16].ud[0] = sx(r[2].uw[0] << 1);
-            r[1].ud[0] = sd(r[16].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                r[16].ud[0] = 0x80;
-        }
-        r[4].ud[0] = sx(nB(call, world().saveMenu.textureId));
-        if (call.callGuest(8, kMenuWindow, 0x2204d8))
-            return;
-    framed:
+        MenuTextureReload(w.saveMenu.textureId);
         // The slots' scroll: 150 - 150 * the chosen slot, eased by a quarter (an int).
-        r[2].ud[0] = 0x43160000;
-        f[1] = 0x43160000;
-        f[0] = nB(call, world().saveMenu.slot);
-        f[20] = bozo::fsub(call.ctx, f[1], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(f[0])));
-        f[0] = nB(call, world().saveMenu.scrolled);
-        f[2] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fsub(call.ctx, f[20], f[2]);
-        r[2].ud[0] = 0x40800000;
-        f[0] = bozo::fdiv(call.ctx, f[1], 0x40800000u);
-        f[12] = bozo::fadd(call.ctx, f[2], f[0]);
-        if (call.callGuest(8, kFptosi, 0x220520))
-            return;
-    scrolled:
-        nB(call, world().saveMenu.scrolled) = r[2].uw[0];
-        f[0] = nB(call, world().saveMenu.scrolled);
-        f[20] = bozo::ps2f::fromInt(f[0]);
-        // The boards' alpha argument (s1): 0x40 at the steps that dim them; whether the slots show (a0).
-        r[17].ud[0] = 0x80;
-        r[5].ud[0] = sx(nB(call, world().saveMenu.step));
-        for (const uint32_t step : {0x13u, 0x11u, 0xeu, 0xdu, 0xcu, 9u})
+        f = Float(w.saveMenu.scrolled);
+        w.saveMenu.scrolled = fptosi(f + (150.0f - 150.0f * Float(w.saveMenu.slot) - f) / 4.0f);
+        f2 = Float(w.saveMenu.scrolled);
+        n2 = 128;
+        step2 = w.saveMenu.step;
+        if (step2 == 19)
+            n2 = 64;
+        else if (step2 == 17)
+            n2 = 64;
+        else if (step2 == 14)
+            n2 = 64;
+        else if (step2 == 13)
+            n2 = 64;
+        else if (step2 == 12)
+            n2 = 64;
+        else if (step2 == 9)
+            n2 = 64;
+        n3 = 0;
+        if (step2 == 13)
+            n3 = 1;
+        else if (step2 == 12)
+            n3 = 1;
+        else if (step2 == 9)
+            n3 = 1;
+        else if (step2 == 8)
+            n3 = 1;
+        else if (step2 == 7)
+            n3 = 1;
+        if (step2 == 1 && !w.saveMenu.mode && w.saveMenu.newFile)
+            n3 = 1;
+        if (n3 && uint32_t(CMemoryCardAccess_GetFuncNo(kCard) - 4) >= 2)
         {
-            r[2].ud[0] = step;
-            if (r[5].ud[0] == step)
+            for (i = 0; turn(i < 12); i++)
             {
-                r[17].ud[0] = 0x40;
-                break;
-            }
-        }
-        r[4] = r[0];
-        for (const uint32_t step : {0xdu, 0xcu, 9u, 8u, 7u})
-        {
-            r[2].ud[0] = step;
-            if (r[5].ud[0] == step)
-            {
-                r[4].ud[0] = 1;
-                break;
-            }
-        }
-        r[3].ud[0] = 1;
-        if (r[5].ud[0] == 1)
-        {
-            r[2].ud[0] = sx(nB(call, world().saveMenu.mode));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(nB(call, world().saveMenu.newFile));
-                if (r[2].ud[0] != 0)
-                    r[4] = r[3];
-            }
-        }
-        if (r[4].ud[0] != 0)
-        {
-            card(call);
-            if (call.callGuest(8, kGetFuncNo, 0x220628))
-                return;
-        funcNo:
-            r[2].ud[0] = sx(r[2].uw[0] - 4);
-            r[1].ud[0] = r[2].ud[0] < 2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = kB;
-                r[2].ud[0] = sx(0x1da8754);
-                if (r[2].ud[0] == 0)
+                n4 = i * 56 + 0x1da879c;
+                if (n4)
                 {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = sx(0x29eb70);
-                    if (call.callGuest(8, kPrintf, 0x22073c))
-                        return;
-                    goto slots;
-                }
-                r[18] = r[0];
-                for (;;)
-                {
-                    r[2].ud[0] = sd(r[18].ud[0]) < 12 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x220654))
-                        return;
-                slot:
-                    r[3].ud[0] = sx(((r[18].uw[0] << 3) - r[18].uw[0]) << 3);
-                    r[2].ud[0] = sx(kCard);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[19].ud[0] = sx(r[2].uw[0] + 0x51c);
-                    if (r[19].ud[0] != 0)
+                    if (!*Pointer<uint32_t>(n4))
                     {
-                        r[2].ud[0] = sx(word(call, r[19].uw[0]));
-                        r[2].ud[0] = 0x430c0000;
-                        f[12] = 0x430c0000;
-                        if (word(call, r[19].uw[0]) == 0)
-                        {
-                            if (call.callGuest(8, kFptosi, 0x220694))
-                                return;
-                        newX:
-                            r[19] = r[2];
-                            f[12] = f[20];
-                            if (call.callGuest(8, kFptosi, 0x2206a4))
-                                return;
-                        newY:
-                            r[4] = r[19];
-                            r[5] = r[2];
-                            r[6] = r[16];
-                            if (call.callGuest(8, kDrawNewFileTemplete, 0x2206b8))
-                                return;
-                        }
-                        else
-                        {
-                            if (call.callGuest(8, kFptosi, 0x2206d0))
-                                return;
-                        boardX:
-                            r[20] = r[2];
-                            f[12] = f[20];
-                            if (call.callGuest(8, kFptosi, 0x2206e0))
-                                return;
-                        boardY:
-                            r[4] = r[19];
-                            r[3].ud[0] = kB;
-                            r[5].ud[0] = sx(kSlotTextures);
-                            r[6] = r[20];
-                            r[7] = r[2];
-                            r[8] = r[17];
-                            r[9] = r[16];
-                            if (call.callGuest(8, kDrawSaveBoard, 0x220704))
-                                return;
-                        }
-                    slotDrawn:
-                        r[2].ud[0] = 0x43160000;
-                        f[0] = 0x43160000;
-                        f[20] = bozo::fadd(call.ctx, f[20], f[0]);
+                        fptosi2 = fptosi(140.0f);
+                        DrawNewFileTemplete(fptosi2, fptosi(f2), n);
                     }
-                    r[18].ud[0] = sx(r[18].uw[0] + 1);
+                    else
+                    {
+                        fptosi3 = fptosi(140.0f);
+                        DrawSaveBoard(n4, kSlotTextures, fptosi3, fptosi(f2), n2, n);
+                    }
+                    f2 += 150.0f;
                 }
             }
         }
-    slots:
-        r[3].ud[0] = sx(call.sp() + 0xf8);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7698)};
-        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-        r[2].ud[0] = sx(0xffffffff);
-        wA(call, 0x23a4) = r[2].uw[0];
-        card(call);
-        if (call.callGuest(8, kGetFuncNo, 0x220764))
-            return;
-    placeFunc:
+        *Pointer<uint64_t>(frame + 0xf8) = *Pointer<uint64_t>(0x2a2158);
+        *Pointer<uint32_t>(0x1da23a4) = -1;
+        funcNo = CMemoryCardAccess_GetFuncNo(kCard);
         // The message window's place: by the card's function (7: formatting), else, while saving (1), by the step.
-        r[3].ud[0] = 7;
-        if (r[2].ud[0] == 7)
-            place(0x43580000, 0x43340000);
-        else if (r[3].ud[0] = 1, r[2].ud[0] == 1)
+        if (funcNo == 7)
         {
-            r[3].ud[0] = sx(nB(call, world().saveMenu.step));
-            switch (r[3].uw[0])
+            *Pointer<uint32_t>(frame + 0xf8) = 0x43580000;
+            *Pointer<uint32_t>(frame + 0xfc) = 0x43340000;
+            *Pointer<uint32_t>(0x1da23a4) = 5;
+        }
+        else if (funcNo == 1)
+        {
+            switch (uint64_t(w.saveMenu.step))
             {
-            case 0xe:
-                place(0x43660000, 0x430c0000);
-                [[fallthrough]];
-            case 0x16: // and 0xE run on through 0xB's place, as the original's cases fall through
-                place(0x43440000, 0x430c0000);
-                [[fallthrough]];
-            case 0xb:
-            case 0x19:
-            case 0x13:
-                place(0x43440000, 0x430c0000);
+            case 14:
+                *Pointer<uint32_t>(frame + 0xf8) = 0x43660000;
+                *Pointer<uint32_t>(frame + 0xfc) = 0x430c0000;
+                *Pointer<uint32_t>(0x1da23a4) = 5;
                 break;
-            case 0xc:
+            case 22:
+                break;
+            case 11:
+            case 25:
+            case 19:
+                goto L1;
+            case 12:
             case 9:
-                place(0x43760000, 0x431c0000);
-                break;
-            case 0x11:
+                *Pointer<uint32_t>(frame + 0xf8) = 0x43760000;
+                *Pointer<uint32_t>(frame + 0xfc) = 0x431c0000;
+                *Pointer<uint32_t>(0x1da23a4) = 5;
+                goto L2;
+            case 17:
             case 3:
-            case 0x10:
-            case 0xf:
-                place(0x43380000, 0x43180000);
-                break;
+            case 16:
+            case 15:
+                *Pointer<uint32_t>(frame + 0xf8) = 0x43380000;
+                *Pointer<uint32_t>(frame + 0xfc) = 0x43180000;
+                *Pointer<uint32_t>(0x1da23a4) = 5;
+                goto L2;
             case 2:
-                place(0x43700000, 0x431a0000);
-                break;
+                *Pointer<uint32_t>(frame + 0xf8) = 0x43700000;
+                *Pointer<uint32_t>(frame + 0xfc) = 0x431a0000;
+                *Pointer<uint32_t>(0x1da23a4) = 5;
+                goto L2;
             default:
-                r[2].ud[0] = 2; // the last step compared
-                break;
+                goto L2;
             }
+            *Pointer<uint32_t>(frame + 0xf8) = 0x43440000;
+            *Pointer<uint32_t>(frame + 0xfc) = 0x430c0000;
+            *Pointer<uint32_t>(0x1da23a4) = 5;
+        L1:
+            *Pointer<uint32_t>(frame + 0xf8) = 0x43440000;
+            *Pointer<uint32_t>(frame + 0xfc) = 0x430c0000;
+            *Pointer<uint32_t>(0x1da23a4) = 5;
         }
         else
-            place(0x43380000, 0x43180000);
-        r[4].ud[0] = sx(wA(call, 0x3a9c));
-        if (call.callGuest(8, kMenuWindow, 0x220960))
-            return;
-    windowed:
-        wA(call, 0x3a24) = r[16].uw[0];
-        r[2].ud[0] = sx(wA(call, 0x3a24));
-        r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
-        if (r[1].ud[0] == 0)
         {
-            r[2].ud[0] = 0x80;
-            wA(call, 0x3a24) = 0x80;
+            *Pointer<uint32_t>(frame + 0xf8) = 0x43380000;
+            *Pointer<uint32_t>(frame + 0xfc) = 0x43180000;
+            *Pointer<uint32_t>(0x1da23a4) = 5;
         }
-        r[2].ud[0] = sx(wA(call, 0x3a24));
-        if (sd(r[2].ud[0]) < 0)
-            wA(call, 0x3a24) = 0;
-        f[12] = stack(call, 0xf8);
-        if (call.callGuest(8, kFptosi, 0x2209ac))
-            return;
-    mesX:
-        r[17] = r[2];
-        f[12] = stack(call, 0xfc);
-        if (call.callGuest(8, kFptosi, 0x2209bc))
-            return;
-    mesY:
-        r[3].ud[0] = kA;
-        r[4].ud[0] = sx(kMes);
-        r[5] = r[17];
-        r[6] = r[2];
-        if (call.callGuest(8, kDrawMenuClsMes, 0x2209d4))
-            return;
-    mesDrawn:
-        // The cursor's place (s1, s2): none (-1), or the slot's 0x78, 0xBC at step 7 unless the card is busy (4, 5);
+    L2:
+        MenuTextureReload(*Pointer<uint32_t>(0x1da3a9c));
+        *Pointer<uint32_t>(0x1da3a24) = n;
+        if (int(*Pointer<uint32_t>(0x1da3a24)) >= 129)
+            *Pointer<uint32_t>(0x1da3a24) = 128;
+        if (int(*Pointer<uint32_t>(0x1da3a24)) < 0)
+            *Pointer<uint32_t>(0x1da3a24) = 0;
+        fptosi4 = fptosi(asFloat(*Pointer<uint32_t>(frame + 0xf8)));
+        DrawMenuClsMes(kMes, fptosi4, fptosi(asFloat(*Pointer<uint32_t>(frame + 0xfc))));
         // the chosen slot + 2 as the message's cursor at steps 2 and 3.
-        r[17].ud[0] = sx(0xffffffff);
-        r[18] = r[17];
-        wA(call, 0x3a90) = r[17].uw[0];
-        r[4].ud[0] = sx(nB(call, world().saveMenu.step));
-        r[3].ud[0] = 7;
-        if (r[4].ud[0] == 7)
+        n5 = -1;
+        n6 = -1;
+        *Pointer<uint32_t>(0x1da3a90) = -1;
+        step3 = w.saveMenu.step;
+        if (step3 == 7)
         {
-            card(call);
-            if (call.callGuest(8, kGetFuncNo, 0x220a44))
-                return;
-        func1:
-            r[3].ud[0] = 4;
-            if (r[2].ud[0] == 4)
-                goto placed;
-            card(call);
-            if (call.callGuest(8, kGetFuncNo, 0x220a60))
-                return;
-        func2:
-            r[3].ud[0] = 5;
-            if (r[2].ud[0] == 5)
-                goto placed;
-            r[17].ud[0] = 0x78;
-            r[18].ud[0] = 0xbc;
-        }
-        else
-        {
-            r[3].ud[0] = 3;
-            if (r[4].ud[0] == 3 || (r[3].ud[0] = 2, r[4].ud[0] == 2))
+            if (CMemoryCardAccess_GetFuncNo(kCard) != 4 && CMemoryCardAccess_GetFuncNo(kCard) != 5)
             {
-                r[3].ud[0] = sx(nB(call, world().saveMenu.slot));
-                r[3].ud[0] = sx(r[3].uw[0] + 2);
-                wA(call, 0x3a90) = r[3].uw[0];
+                n5 = 120;
+                n6 = 188;
             }
         }
-    placed:
-        r[1].ud[0] = 0 < sd(r[17].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        else if (step3 == 3 || step3 == 2)
+            *Pointer<uint32_t>(0x1da3a90) = w.saveMenu.slot + 2;
+        if (n5 > 0 && n6 > 0)
         {
-            r[1].ud[0] = 0 < sd(r[18].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            if (!w.saveBlinkStarted)
             {
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(w.saveBlinkStarted))));
-                if (r[2].ud[0] == 0)
-                {
-                    w.saveBlink = 0;
-                    r[2].ud[0] = 1;
-                    w.saveBlinkStarted = 1;
-                }
-                copyQuad(call, 0x293fd0, 0x70);
-                f[1] = bozo::ps2f::fromInt(static_cast<uint32_t>(w.saveBlink));
-                f[0] = gpWord(call, -0x7e4c);
-                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                if (call.callGuest(8, kCosf, 0x220ad0))
-                    return;
-            cosDone:
-                r[2].ud[0] = 0x40e00000;
-                f[1] = bozo::fmul(call.ctx, 0x40e00000u, f[0]);
-                f[20] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[17].uw[0]), f[1]);
-                f[1] = bozo::ps2f::fromInt(static_cast<uint32_t>(w.saveBlink));
-                f[0] = gpWord(call, -0x7e48);
-                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                if (call.callGuest(8, kSinf, 0x220b08))
-                    return;
-            sinDone:
-                r[2].ud[0] = 0x40a00000;
-                f[2] = 0x40a00000;
-                f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-                f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
-                f[21] = bozo::fadd(call.ctx, f[0], f[1]);
-                rect(call, 0x80, 0x160, 0xd6, 0x20, 0x20);
-                r[2].ud[0] = 0x20;
-                r[18].ud[0] = sx(stack(call, 0x7c));
-                r[17].ud[0] = sx(stack(call, 0x78));
-                f[12] = bozo::fadd(call.ctx, f[2], f[20]);
-                if (call.callGuest(8, kFptosi, 0x220b58))
-                    return;
-            shadowX:
-                stack(call, 0x90) = r[2].uw[0];
-                r[2].ud[0] = 0x40400000;
-                f[0] = 0x40400000;
-                f[12] = bozo::fadd(call.ctx, f[0], f[21]);
-                if (call.callGuest(8, kFptosi, 0x220b74))
-                    return;
-            shadowY:
-                stack(call, 0x94) = r[2].uw[0];
-                stack(call, 0x98) = r[17].uw[0];
-                stack(call, 0x9c) = r[18].uw[0];
-                r[4].ud[0] = sx(w.saveTexture);
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                r[6].ud[0] = sx(call.sp() + 0x80);
-                r[7] = r[0], r[8] = r[0], r[9] = r[0];
-                r[10] = r[16];
-                if (call.callGuest(8, kSpriteRGB, 0x220ba4))
-                    return;
-            shadowDrawn:
-                f[12] = f[20];
-                if (call.callGuest(8, kFptosi, 0x220bb0))
-                    return;
-            cursorX:
-                stack(call, 0xa0) = r[2].uw[0];
-                f[12] = f[21];
-                if (call.callGuest(8, kFptosi, 0x220bc0))
-                    return;
-            cursorY:
-                stack(call, 0xa4) = r[2].uw[0];
-                stack(call, 0xa8) = r[17].uw[0];
-                stack(call, 0xac) = r[18].uw[0];
-                sprite(0xa0, 0x80);
-                if (call.callGuest(8, kSprite, 0x220be4))
-                    return;
-            cursorDrawn:
-                w.saveBlink = static_cast<int32_t>(static_cast<uint32_t>(w.saveBlink) + 1);
-                f[1] = bozo::ps2f::fromInt(static_cast<uint32_t>(w.saveBlink));
-                r[3].ud[0] = 0x10000;
-                r[3].ud[0] = r[3].ud[0] | 0x9b53;
-                f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-                if (!cond(bozo::ps2f::lt(f[1], f[0])))
-                    w.saveBlink = 0;
+                w.saveBlink = 0;
+                w.saveBlinkStarted = 1;
             }
+            *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x293fd0);
+            f3 = Float(n5) + 7.0f * cosf(asFloat(*Pointer<uint32_t>(0x2a19a4)) * Float(w.saveBlink));
+            f4 = Float(n6) + 5.0f * sinf(asFloat(*Pointer<uint32_t>(0x2a19a8)) * Float(w.saveBlink));
+            *Pointer<uint32_t>(frame + 0x80) = 352;
+            *Pointer<uint32_t>(frame + 0x84) = 214;
+            *Pointer<uint32_t>(frame + 0x88) = 32;
+            *Pointer<uint32_t>(frame + 0x8c) = 32;
+            n7 = *Pointer<uint32_t>(frame + 0x7c);
+            n8 = *Pointer<uint32_t>(frame + 0x78);
+            *Pointer<uint32_t>(frame + 0x90) = fptosi(5.0f + f3);
+            *Pointer<uint32_t>(frame + 0x94) = fptosi(3.0f + f4);
+            *Pointer<uint32_t>(frame + 0x98) = n8;
+            *Pointer<uint32_t>(frame + 0x9c) = n7;
+            DrawMenu2DSprite2(w.saveTexture, frame + 0x90, frame + 0x80, 0, 0, 0, n);
+            *Pointer<uint32_t>(frame + 0xa0) = fptosi(f3);
+            *Pointer<uint32_t>(frame + 0xa4) = fptosi(f4);
+            *Pointer<uint32_t>(frame + 0xa8) = n8;
+            *Pointer<uint32_t>(frame + 0xac) = n7;
+            DrawMenu2DSprite(w.saveTexture, frame + 0xa0, frame + 0x80, n);
+            w.saveBlink++;
+            if (Float(w.saveBlink) >= Float(105299))
+                w.saveBlink = 0;
         }
-        r[4].ud[0] = sx(nB(call, world().saveMenu.step));
-        if (r[4].ud[0] == 0 || (r[3].ud[0] = 3, r[4].ud[0] == 3) || (r[3].ud[0] = 1, r[4].ud[0] == 1))
-        {
-            r[3].ud[0] = sx(nB(call, world().saveMenu.timer));
-            r[3].ud[0] = sx(r[3].uw[0] + 1);
-            nB(call, world().saveMenu.timer) = r[3].uw[0];
-        }
+        step4 = w.saveMenu.step;
+        if (step4 && step4 != 3 && step4 != 1)
+            w.saveMenu.timer = 0;
         else
-            nB(call, world().saveMenu.timer) = 0;
-        r[4].ud[0] = sx(nB(call, world().saveMenu.mode));
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == 2)
+            w.saveMenu.timer++;
+        mode = w.saveMenu.mode;
+        if (mode == 2)
         {
-            r[4].ud[0] = 0x46;
-            r[5].ud[0] = 0x32;
-            r[6].ud[0] = 5;
-            r[7].ud[0] = 1;
-            r[8].ud[0] = 0x80;
-            r[9] = r[16];
-            if (call.callGuest(8, kDrawMainMenuIcon, 0x220d64))
-                return;
-            goto out;
+            DrawMainMenuIcon(70, 50, 5, 1, 128, n);
+            return;
         }
-        if (r[4].ud[0] != 0)
-            goto out;
-        r[3].ud[0] = 0x3a;
-        rect(call, 0xc0, 0x110, 0xd8, 0x3a, 0x28);
-        rect(call, 0xb0, 0x46, 0x32, 0x3a, 0x27);
-        r[2].ud[0] = 0x27;
-        sprite(0xb0, 0xc0);
-        if (call.callGuest(8, kSprite, 0x220cec))
+        if (mode)
             return;
-    button1:
-        r[4].ud[0] = 0x4a;
-        r[3].ud[0] = 0x1e;
-        rect(call, 0xe0, 0x110, 0x100, 0x4a, 0x1e);
-        rect(call, 0xd0, 0x86, 0x37, 0x4a, 0x1e);
-        r[2].ud[0] = 0x37;
-        sprite(0xd0, 0xe0);
-        if (call.callGuest(8, kSprite, 0x220d3c))
-            return;
-    out:
-        f[21] = stack(call, 4);
-        f[20] = stack(call, 0);
-        call.close(0x100, saves);
+        *Pointer<uint32_t>(frame + 0xc0) = 272;
+        *Pointer<uint32_t>(frame + 0xc4) = 216;
+        *Pointer<uint32_t>(frame + 0xc8) = 58;
+        *Pointer<uint32_t>(frame + 0xcc) = 40;
+        *Pointer<uint32_t>(frame + 0xb0) = 70;
+        *Pointer<uint32_t>(frame + 0xb4) = 50;
+        *Pointer<uint32_t>(frame + 0xb8) = 58;
+        *Pointer<uint32_t>(frame + 0xbc) = 39;
+        DrawMenu2DSprite(w.saveTexture, frame + 0xb0, frame + 0xc0, n);
+        *Pointer<uint32_t>(frame + 0xe0) = 272;
+        *Pointer<uint32_t>(frame + 0xe4) = 256;
+        *Pointer<uint32_t>(frame + 0xe8) = 74;
+        *Pointer<uint32_t>(frame + 0xec) = 30;
+        *Pointer<uint32_t>(frame + 0xd0) = 134;
+        *Pointer<uint32_t>(frame + 0xd4) = 55;
+        *Pointer<uint32_t>(frame + 0xd8) = 74;
+        *Pointer<uint32_t>(frame + 0xdc) = 30;
+        DrawMenu2DSprite(w.saveTexture, frame + 0xd0, frame + 0xe0, n);
     }
-    DC_RESUMES(0x2203d0, 0x220410, 0x220458, 0x2204d8, 0x220520, 0x220628, 0x220654, 0x220694, 0x2206a4, 0x2206b8,
-        0x2206d0, 0x2206e0, 0x220704, 0x22073c, 0x220764, 0x220960, 0x2209ac, 0x2209bc, 0x2209d4, 0x220a44, 0x220a60,
-        0x220ad0, 0x220b08, 0x220b58, 0x220b74, 0x220ba4, 0x220bb0, 0x220bc0, 0x220be4, 0x220cec, 0x220d3c, 0x220d64);
 
     // void InitMenuSave(int, int, void *): the save screen's set-up: its buffer aligned (MenuCalcBufAlignment), its
     // data read in the background (StartReadBG, LoadFileBGMenuData), the card access (CMemoryCardAccess::InitForMC),
@@ -1479,8 +883,8 @@ namespace dc::game
         else
         {
             Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr))->config14 = uint32_t(mode ^ 2) < 1;
-            CSaveData_GetConfigData(w.saveDataPtr);
-            at_104698(0x29eb40);
+            Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
+            printf(int(0x29eb40), int(configData->config14));
             w.saveMenuConfigRead = uint32_t(w.saveMenu.mode ^ 2) < 1;
             w.saveMenu.mode = 2;
             CGamePad_SetAutoRepeat(0x1cbc540, 40960, 30, 5);
@@ -1561,7 +965,7 @@ namespace dc::game
         else
         {
             int slot4 = w.saveMenu.slot;
-            if (Member(McAccess, files[0].used, uint32_t((((slot4 << 3) - slot4) << 3) + 0x1da879c)))
+            if (Member(McAccess, files[0].used, uint32_t(slot4 * 56 + 0x1da879c)))
                 w.saveMenu.step = 12;
             else
                 ComMenuSePlay(2);
@@ -1575,7 +979,7 @@ namespace dc::game
     {
         World &w = world();
         int slot = mcAccess().slot;
-        Pointer<MemoryCardInfo> memoryCardInfo((((slot << 3) + slot) << 2) + 0x1da8754);
+        Pointer<MemoryCardInfo> memoryCardInfo(slot * 36 + 0x1da8754);
         if (!McCheckMCPs2(memoryCardInfo))
         {
             w.saveMenu.step = 14;
@@ -1608,7 +1012,7 @@ namespace dc::game
     {
         World &w = world();
         int slot = mcAccess().slot;
-        if (Member(McAccess, cards[0].formatted, uint32_t((((slot << 3) + slot) << 2) + 0x1da875c)))
+        if (Member(McAccess, cards[0].formatted, uint32_t(slot * 36 + 0x1da875c)))
         {
             CMemoryCardAccess_SetFuncNo(0x1da8280, 10);
             return 1;

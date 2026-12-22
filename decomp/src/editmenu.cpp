@@ -111,283 +111,113 @@ namespace dc::game
 
     // int EditMenuSelect(): 0. s0 the menu's count, then the menu buffer (the menus' last argument); s1 the cursor
     // before.
-    DC_ROUTINE(0x2119b0, "EditMenuSelect__Fv", calls, v0)
+    DC_FUNCTION(0x2119b0, "EditMenuSelect__Fv", int, EditMenuSelect, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        const auto cursor = [&] {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().edCur.row)));
-        };
-        const auto setCursor = [&](uint32_t v) { world().edCur.row = static_cast<uint8_t>(v); };
-        const auto down = [&](uint32_t button, uint32_t ret) {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(kPad);
-            r[5].ud[0] = button;
-            return call.callGuest(8, kDown, ret); // CGamePad::Down
-        };
-        uint32_t target = 0;
-        switch (call.from)
+        int editMenuMax = GetEditMenuMax();
+        int row = w.edCur.row;
+        if (CGamePad_Down(kPad, 36864))
         {
-        case 0x2119c8: goto counted;
-        case 0x2119e8: goto up;
-        case 0x211a34: goto downPressed;
-        case 0x211a90: goto moved;
-        case 0x211aa4: goto cancel;
-        case 0x211ab8: goto cancelled;
-        case 0x211ae0: goto ok;
-        case 0x211b28: goto chosen;
-        case 0x211b6c: case 0x211bfc: case 0x211c0c: case 0x211c88: case 0x211cb0: case 0x211cd4:
-            target = call.from;
-            goto jump;
-        case 0x211b94: goto atlaArea;
-        case 0x211bc0: goto printed;
-        case 0x211bd8: goto atla1;
-        case 0x211be4: goto atlaSelect;
-        case 0x211c38: goto loaded;
-        case 0x211c4c: goto clear;
-        case 0x211ca8: goto out;
-        case 0x211ccc: goto out;
-        case 0x211d20: goto out;
-        default: break;
+            w.edCur.row--;
+            if (w.edCur.row < 0)
+                w.edCur.row = editMenuMax - 1;
         }
-        call.open(0x60, saves);
-        if (call.callGuest(8, 0x2102e0, 0x2119c8)) // GetEditMenuMax
-            return;
-    counted:
-        r[16] = r[2];
-        r[1].ud[0] = 0x1da0000;
-        r[17].ud[0] = cursor();
-        if (down(0x9000, 0x2119e8)) // up
-            return;
-    up:
-        if (r[2].ud[0] != 0)
+        if (CGamePad_Down(kPad, 24576))
         {
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(static_cast<uint32_t>(cursor()) - 1);
-            setCursor(r[2].uw[0]);
-            r[2].ud[0] = cursor();
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[2].ud[0] = sx(r[16].uw[0] - 1);
-                setCursor(r[2].uw[0]);
-            }
+            w.edCur.row++;
+            if (int(uint32_t(w.edCur.row) - 1) >= editMenuMax - 1)
+                w.edCur.row = 0;
         }
-        if (down(0x6000, 0x211a34)) // down
-            return;
-    downPressed:
-        if (r[2].ud[0] != 0)
+        if (row != w.edCur.row)
+            ComMenuSePlay(0);
+        if (CGamePad_Down(kPad, 32))
         {
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(static_cast<uint32_t>(cursor()) + 1);
-            setCursor(r[2].uw[0]);
-            r[3].ud[0] = sx(r[16].uw[0] - 1);
-            r[2].ud[0] = sx(static_cast<uint32_t>(cursor()) - 1);
-            r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = 0x1da0000;
-                setCursor(0);
-            }
+            ComMenuSePlay(2);
+            w.editMenuMode = 15;
+            w.editMenuSub = 0;
+            return 0;
         }
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = cursor();
-        if (r[17].ud[0] != r[2].ud[0])
+        if (!CGamePad_Down(kPad, 64))
+            return 0;
+        int n = frame + 0x30;
+        uint64_t n2 = *Pointer<uint64_t>(0x293d30);
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x293d20);
+        *Pointer<uint64_t>(n + 16) = n2;
+        w.editMenuMode = *Pointer<uint32_t>((w.edCur.row << 2) + (frame + 0) + 48);
+        ComMenuSePlay(1);
+        w.editMenuSub = 0;
+        commonMenuMes2().mesId = -1;
+        int editMenuBuffer = w.editMenuBuffer;
+        int n3 = w.editMenuMode - 9;
+        if (uint32_t(n3) >= 6)
+            return 0;
+        jumpTable();
+        switch (n3)
         {
-            r[4] = {};
-            if (call.callGuest(8, kSe, 0x211a90)) // ComMenuSePlay
-                return;
-        }
-    moved:
-        if (down(0x20, 0x211aa4)) // cancel
-            return;
-    cancel:
-        if (r[2].ud[0] != 0)
+        case 0:
         {
-            r[4].ud[0] = 2;
-            if (call.callGuest(8, kSe, 0x211ab8))
-                return;
-        cancelled:
-            r[2].ud[0] = 0xf;
-            world().editMenuMode = 0xf;
-            world().editMenuSub = 0;
-            goto out;
+            *Pointer<uint64_t>(frame + 0x48) = *Pointer<uint64_t>(0x2a2138);
+            *Pointer<uint32_t>(frame + 0x48) = w.editMenuGroup;
+            *Pointer<uint32_t>(frame + 0x4c) = w.editMenuRect[0];
+            int nowMapTransAtraMap = GetNowMapTransAtraMap(w.mapNo);
+            if (nowMapTransAtraMap < 0)
+                nowMapTransAtraMap = 0;
+            else if (nowMapTransAtraMap >= 5)
+                nowMapTransAtraMap = 0;
+            printf(int(0x29e460 /* "now atra load area = %d\n" */), nowMapTransAtraMap);
+            InitMenuAtora1(2, w.edNowMap, frame + 0x48, editMenuBuffer);
+            InitMenuAtoraSelect(w.edNowMap);
+            w.editMenuShown = 1;
+            w.editMenuShownTime = 0;
+            w.editMenuMesRemake = 1;
+            return 0;
         }
-        if (down(0x40, 0x211ae0)) // OK
-            return;
-    ok:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(0x293d20);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, r[2].uw[0] + 0x10);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, ((static_cast<uint32_t>(cursor()) << 2) + call.sp()) + 0x30));
-        world().editMenuMode = r[2].uw[0];
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kSe, 0x211b28))
-            return;
-    chosen:
-        world().editMenuSub = 0;
-        r[2].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes2(call.ram).mesId = 0xffffffff;
-        r[16].ud[0] = sx(w.editMenuBuffer);
-        r[2].ud[0] = sx(world().editMenuMode);
-        r[4].ud[0] = sx(r[2].uw[0] - 9);
-        r[1].ud[0] = r[4].ud[0] < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = 0x2a0000;
-        r[3].ud[0] = sx(0x29e480);
-        r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-        target = r[2].uw[0];
-        if (call.checkpoint(8, target))
-            return;
-        if (call.jump(target))
-            return;
-    jump:
-        switch (target)
+        case 1:
+            w.editMenuMode = 4;
+            return 0;
+        case 2:
         {
-        case 0x211b6c: goto atla;
-        case 0x211bfc: goto mode4;
-        case 0x211c0c: goto edit;
-        case 0x211c88: goto save;
-        case 0x211cb0: goto option;
-        case 0x211cd4: goto manual;
-        default: break;
+            w.edPartsInfo = 0x1d19bf0;
+            int edPartsInfo = w.edPartsInfo;
+            if (!edPartsInfo)
+                CEditPartsInfo_Load(edPartsInfo, 0, w.saveDataPtr, 1);
+            w.editMenuSub = 1;
+            for (int i = 0; turn(i < 3); i++)
+                *Pointer<uint32_t>((i << 2) + 0x1d9ef60) = 0;
+            w.editMenuAnalyzeSpeed = 0;
+            w.analyzeBackFrame = 0;
+            w.editMenuAnalyzeStep = 0;
+            w.editMenuReturned = 0;
+            return 0;
         }
-        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
-        return;
-    atla:
-        r[3].ud[0] = sx(call.sp() + 0x48);
-        dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x76b8));
-        word(call, call.sp() + 0x48) = world().editMenuGroup;
-        r[2].ud[0] = sx(w.editMenuRect[0]);
-        word(call, call.sp() + 0x4c) = r[2].uw[0];
-        r[4].ud[0] = sx(world().mapNo);
-        if (call.callGuest(8, 0x22bd10, 0x211b94)) // GetNowMapTransAtraMap
-            return;
-    atlaArea:
-        if (sd(r[2].ud[0]) < 0)
-            r[2] = {};
-        else
+        case 3:
+            w.editMenuReturned = 0;
+            w.editMenuShown = 1;
+            w.editMenuMesRemake = 1;
+            InitMenuSave(1, w.editMenuRect[0], editMenuBuffer);
+            return 0;
+        case 4:
+            w.editMenuMesRemake = 1;
+            w.editMenuShown = 1;
+            InitMenuOption(1, w.editMenuRect[0], editMenuBuffer);
+            return 0;
+        default:
         {
-            r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                r[2] = {};
+            w.editMenuReturned = 0;
+            w.editMenuShown = 1;
+            int n4 = frame + 0x50;
+            Float f = asFloat(*Pointer<uint32_t>(0x293d40));
+            *Pointer<uint64_t>(n4) = *Pointer<uint64_t>(0x293d38);
+            *Pointer<uint32_t>(n4 + 8) = f.bits;
+            *Pointer<uint32_t>(frame + 0x50) = w.editMenuRect[1];
+            *Pointer<uint32_t>(frame + 0x54) = w.editMenuRect[0];
+            *Pointer<uint32_t>(frame + 0x58) = w.editMenuRect[2];
+            InitMenuManual(n4, editMenuBuffer);
+            return 0;
         }
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29e460); // "now atra load area = %d\n"
-        r[5] = r[2];
-        if (call.callGuest(8, 0x104698, 0x211bc0)) // printf
-            return;
-    printed:
-        r[4].ud[0] = 2;
-        r[5].ud[0] = sx(world().edNowMap);
-        r[6].ud[0] = sx(call.sp() + 0x48);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x21a130, 0x211bd8)) // InitMenuAtora1
-            return;
-    atla1:
-        r[4].ud[0] = sx(world().edNowMap);
-        if (call.callGuest(8, 0x21a440, 0x211be4)) // InitMenuAtoraSelect
-            return;
-    atlaSelect:
-        r[2].ud[0] = 1;
-        world().editMenuShown = 1;
-        world().editMenuShownTime = 0;
-        w.editMenuMesRemake = 1;
-        goto out;
-    mode4:
-        r[2].ud[0] = 4;
-        world().editMenuMode = 4;
-        goto out;
-    edit:
-        r[2].ud[0] = sx(0x1d19bf0);
-        w.edPartsInfo = r[2].uw[0];
-        r[4].ud[0] = sx(w.edPartsInfo);
-        if (r[4].ud[0] == 0) // never: the parts info is a fixed place
-        {
-            r[5] = {};
-            r[6].ud[0] = sx(world().saveDataPtr);
-            r[7].ud[0] = 1;
-            if (call.callGuest(8, 0x19a3f0, 0x211c38)) // CEditPartsInfo::Load
-                return;
         }
-    loaded:
-        r[2].ud[0] = 1;
-        world().editMenuSub = 1;
-        r[4] = {};
-        goto clears;
-        for (;;)
-        {
-        clear:
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(0x1d9ef60 + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        clears:
-            r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x211c4c))
-                return;
-        }
-        world().editMenuAnalyzeSpeed = 0;
-        w.analyzeBackFrame = 0;
-        w.editMenuAnalyzeStep = 0;
-        world().editMenuReturned = 0;
-        goto out;
-    save:
-        world().editMenuReturned = 0;
-        r[4].ud[0] = 1;
-        world().editMenuShown = 1;
-        w.editMenuMesRemake = 1;
-        r[5].ud[0] = sx(w.editMenuRect[0]);
-        r[6] = r[16];
-        if (call.callGuest(8, 0x21fb10, 0x211ca8)) // InitMenuSave
-            return;
-        goto out;
-    option:
-        r[4].ud[0] = 1;
-        w.editMenuMesRemake = 1;
-        world().editMenuShown = 1;
-        r[5].ud[0] = sx(w.editMenuRect[0]);
-        r[6] = r[16];
-        if (call.callGuest(8, 0x21e4d0, 0x211ccc)) // InitMenuOption
-            return;
-        goto out;
-    manual:
-        world().editMenuReturned = 0;
-        r[2].ud[0] = 1;
-        world().editMenuShown = 1;
-        r[2].ud[0] = 0x290000;
-        r[3].ud[0] = sx(0x293d38);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = dword(call, r[3].uw[0]);
-        f[0] = word(call, r[3].uw[0] + 8);
-        dword(call, r[4].uw[0]) = r[2].ud[0];
-        word(call, r[4].uw[0] + 8) = f[0];
-        for (const auto [at, i] : {std::pair{0x50u, 1}, {0x54u, 0}, {0x58u, 2}})
-        {
-            r[2].ud[0] = sx(w.editMenuRect[i]);
-            word(call, call.sp() + at) = r[2].uw[0];
-        }
-        r[5] = r[16];
-        if (call.callGuest(8, 0x233dd0, 0x211d20)) // InitMenuManual
-            return;
-    out:
-        r[2] = {};
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x2119b0, 0x2119c8, 0x2119e8, 0x211a34, 0x211a90, 0x211aa4, 0x211ab8, 0x211ae0, 0x211b28, 0x211b6c,
-               0x211b94, 0x211bc0, 0x211bd8, 0x211be4, 0x211bfc, 0x211c0c, 0x211c38, 0x211c4c, 0x211c88, 0x211ca8,
-               0x211cb0, 0x211ccc, 0x211cd4, 0x211d20);
 
     // void AnalyzeBackDraw(int a, int alpha): the frame on (0..269); 13 columns from frame / 5 - 54, 54 apart, of 5
     // tiles from 60 down, 54 apart, each clipped to rows 80..284: DrawMenu2DSprite of the menu's texture (gp -
@@ -510,7 +340,7 @@ namespace dc::game
             loopTurned();
             int n5 = i << 3;
             Pointer<IconPlace>(n5 + 0x1d9ef20)->x = Float(*Pointer<int16_t>((i << 1) + (frame + 0) + 80)).bits;
-            Member(IconPlace, y, uint32_t(n5 + 0x1d9ef24)) = Float((((i << 2) + i) << 3) + 74).bits;
+            Member(IconPlace, y, uint32_t(n5 + 0x1d9ef24)) = Float(i * 40 + 74).bits;
             i++;
         }
     }
@@ -520,229 +350,90 @@ namespace dc::game
     // message's place (the language's offsets), and with the help shown (gp - 0x69C4): its slide (world.h:
     // editMenuHelpSlide) in to 128 by 8, or out to 0 when closing (mode 15), the window drawn, its message window
     // made when asked (world.h: editMenuMesRemake, editMenuMesLines) and stepped; bilinear back on.
-    DC_ROUTINE(0x210fb0, "EditMenuDraw__Fv", calls, none)
+    DC_FUNCTION(0x210fb0, "EditMenuDraw__Fv", void, EditMenuDraw, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x30> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        struct Mode
+        MenuTextureReload(w.editMenuGroup);
+        setbilinear(0);
+        FrameImageDraw(w.editMenuFrameAlpha, 128);
+        int editMenuMode = w.editMenuMode;
+        if (uint32_t(editMenuMode) < 22)
         {
-            uint32_t target, draw;
-        };
-        static constexpr Mode kModes[] = {
-            {0x211010, 0x2112c0}, // EditMenuStart
-            {0x211020, 0x211780}, // EditMenuSelectDraw
-            {0x211030, 0x2129c0}, // ToAnalyzeEditDraw
-            {0x211040, 0x2120d0}, // AtoraMoveDraw
-            {0x211050, 0x212d60}, // AnalyzeEditDraw
-            {0x211060, 0x212f80}, // FromAnalyzeEditDraw
-            {0x211070, 0x211eb0}, // AtoraSelectDraw
-            {0x211080, 0x213080}, // EditSaveDraw
-            {0x211090, 0x2131e0}, // OptionDraw
-            {0x2110a0, 0x213450}, // EdMenuManualDraw
-            {0x2110b0, 0x211d40}, // EditMenuToExitDraw
-        };
-        constexpr uint32_t kMes = 0x1da2350, kTextureReload = 0x22d0e0, kBilinear = 0x15bc10, kFptosi = 0x1110b0;
-        const auto slide = [&] { return static_cast<uint64_t>(static_cast<int64_t>(w.editMenuHelpSlide)); };
-        uint32_t target = 0;
-        switch (call.from)
-        {
-        case 0x210fc8: goto reloaded;
-        case 0x210fd4: goto bilinear;
-        case 0x210fe4: goto framed;
-        case 0x211010: case 0x211020: case 0x211030: case 0x211040: case 0x211050: case 0x211060: case 0x211070:
-        case 0x211080: case 0x211090: case 0x2110a0: case 0x2110b0:
-            target = call.from;
-            goto jump;
-        case 0x211018: case 0x211028: case 0x211038: case 0x211048: case 0x211058: case 0x211068: case 0x211078:
-        case 0x211088: case 0x211098: case 0x2110a8: case 0x2110b8:
-            goto drawn;
-        case 0x2110f0: goto helpReloaded;
-        case 0x211100: goto msgOffset;
-        case 0x211118: goto winOffset;
-        case 0x211130: goto x;
-        case 0x211150: goto y;
-        case 0x211210: goto shown;
-        case 0x211224: goto winX;
-        case 0x211234: goto winY;
-        case 0x211250: goto window;
-        case 0x211270: goto made;
-        case 0x211284: goto stepped;
-        case 0x211294: goto mesDrawn;
-        case 0x2112a0: goto out;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[4].ud[0] = sx(world().editMenuGroup);
-        if (call.callGuest(8, kTextureReload, 0x210fc8)) // MenuTextureReload
-            return;
-    reloaded:
-        r[4] = {};
-        if (call.callGuest(8, kBilinear, 0x210fd4)) // setbilinear
-            return;
-    bilinear:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.editMenuFrameAlpha));
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, 0x22d2b0, 0x210fe4)) // FrameImageDraw
-            return;
-    framed:
-        r[4].ud[0] = sx(world().editMenuMode);
-        r[1].ud[0] = r[4].ud[0] < 0x16 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto drawn;
-        r[2].ud[0] = 0x2a0000;
-        r[3].ud[0] = sx(0x29e380);
-        r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-        target = r[2].uw[0];
-        if (call.checkpoint(8, target))
-            return;
-        if (call.jump(target))
-            return;
-    jump:
-        if (target == 0x2110b8)
-            goto drawn;
-        for (const Mode &m : kModes)
-            if (m.target == target)
+            uint32_t n = *Pointer<uint32_t>((editMenuMode << 2) + 0x29e380);
+            jumpTable();
+            if (n != 0x2110b8)
             {
-                if (call.callGuest(8, m.draw, m.target == 0x2110b0 ? 0x2110b8 : m.target + 8))
-                    return;
-                goto drawn;
+                if (n == 0x211010)
+                    EditMenuStart();
+                else if (n == 0x211020)
+                    EditMenuSelectDraw();
+                else if (n == 0x211030)
+                    ToAnalyzeEditDraw();
+                else if (n == 0x211040)
+                    AtoraMoveDraw();
+                else if (n == 0x211050)
+                    AnalyzeEditDraw();
+                else if (n == 0x211060)
+                    FromAnalyzeEditDraw();
+                else if (n == 0x211070)
+                    AtoraSelectDraw();
+                else if (n == 0x211080)
+                    EditSaveDraw();
+                else if (n == 0x211090)
+                    OptionDraw();
+                else if (n == 0x2110a0)
+                    EdMenuManualDraw();
+                else
+                {
+                    if (n != 0x2110b0)
+                    {
+                        callAt<void>(n, editMenuMode);
+                        return;
+                    }
+                    EditMenuToExitDraw();
+                }
             }
-        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
-        return;
-    drawn:
-        world().cursorVibeCnt = world().cursorVibeCnt + 1;
-        r[3].ud[0] = sx(world().cursorVibeCnt);
-        r[2].ud[0] = 0x405f7e00;
-        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] == 0)
-            world().cursorVibeCnt = 0;
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
-        if (call.callGuest(8, kTextureReload, 0x2110f0))
-            return;
-    helpReloaded:
-        r[4].ud[0] = sx(call.sp() + 0x28);
-        r[5].ud[0] = sx(call.sp() + 0x2c);
-        if (call.callGuest(8, 0x22e3c0, 0x211100)) // GetMainMenuRightHelpMsgLangOffset
-            return;
-    msgOffset:
-        r[4].ud[0] = sx(call.gpRelative(-0x6980));
-        r[5].ud[0] = sx(call.gpRelative(-0x697c));
-        r[6].ud[0] = sx(call.gpRelative(-0x6978));
-        r[7].ud[0] = sx(call.gpRelative(-0x6974));
-        if (call.callGuest(8, 0x22e310, 0x211118)) // GetMainMenuRightHelpWinLangOffset
-            return;
-    winOffset:
-        f[1] = gpWord(call, -0x6980);
-        f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x28));
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, kFptosi, 0x211130)) // __fixsfsi
-            return;
-    x:
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes2(call.ram).x = r[2].uw[0];
-        f[1] = gpWord(call, -0x697c);
-        f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x2c));
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, kFptosi, 0x211150))
-            return;
-    y:
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes2(call.ram).y = r[2].uw[0];
-        r[2].ud[0] = sx(w.editMenuHelpShown);
-        if (r[2].ud[0] != 0)
+        }
+        w.cursorVibeCnt++;
+        if (int(w.cursorVibeCnt) >= 0x405f7e00)
+            w.cursorVibeCnt = 0;
+        MenuTextureReload(commonMenuMes2().fontTexture);
+        GetMainMenuRightHelpMsgLangOffset(frame + 0x28, frame + 0x2c);
+        GetMainMenuRightHelpWinLangOffset(0x2a2e70, 0x2a2e74, 0x2a2e78, 0x2a2e7c);
+        commonMenuMes2().x = fptosi(asFloat(*Pointer<uint32_t>(0x2a2e70)) + Float(int(*Pointer<uint32_t>(frame + 0x28))));
+        commonMenuMes2().y = fptosi(asFloat(*Pointer<uint32_t>(0x2a2e74)) + Float(int(*Pointer<uint32_t>(frame + 0x2c))));
+        if (w.editMenuHelpShown)
         {
-            r[3].ud[0] = sx(world().editMenuMode);
-            r[2].ud[0] = 0xf;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (w.editMenuMode == 15)
             {
-                w.editMenuHelpSlide = static_cast<int16_t>(static_cast<uint32_t>(slide()) - 8);
-                r[2].ud[0] = slide();
-                if (sd(r[2].ud[0]) < 0)
+                w.editMenuHelpSlide -= 8;
+                if (w.editMenuHelpSlide < 0)
                     w.editMenuHelpSlide = 0;
-                r[2].ud[0] = slide();
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).alpha = r[2].uw[0];
+                commonMenuMes2().alpha = w.editMenuHelpSlide;
             }
             else
             {
-                w.editMenuHelpSlide = static_cast<int16_t>(static_cast<uint32_t>(slide()) + 8);
-                r[2].ud[0] = slide();
-                r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x80;
-                    w.editMenuHelpSlide = 0x80;
-                }
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).alpha = commonMenuMes2(call.ram).alpha + 8;
-                r[2].ud[0] = sx(commonMenuMes2(call.ram).alpha);
-                r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x80;
-                    r[1].ud[0] = 0x1da0000;
-                    commonMenuMes2(call.ram).alpha = 0x80;
-                }
+                w.editMenuHelpSlide += 8;
+                if (w.editMenuHelpSlide >= 129)
+                    w.editMenuHelpSlide = 128;
+                commonMenuMes2().alpha += 8;
+                if (int(commonMenuMes2().alpha) >= 129)
+                    commonMenuMes2().alpha = 128;
             }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(world().editMenuReturned));
-            if (call.callGuest(8, 0x210e30, 0x211210)) // GetDrawHelpWindow
-                return;
-        shown:
-            if (r[2].ud[0] != 0)
+            if (GetDrawHelpWindow(w.editMenuReturned))
             {
-                f[12] = gpWord(call, -0x6980);
-                if (call.callGuest(8, kFptosi, 0x211224))
-                    return;
-            winX:
-                r[16] = r[2];
-                f[12] = gpWord(call, -0x697c);
-                if (call.callGuest(8, kFptosi, 0x211234))
-                    return;
-            winY:
-                r[6].ud[0] = slide();
-                r[4] = r[16];
-                r[5] = r[2];
-                f[12] = gpWord(call, -0x6978);
-                f[13] = gpWord(call, -0x6974);
-                if (call.callGuest(8, 0x217a60, 0x211250)) // MenuHelpWinDraw
-                    return;
-            window:
-                r[2].ud[0] = sx(w.editMenuMesRemake);
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x1da0000;
-                    r[4].ud[0] = sx(kMes);
-                    r[5].ud[0] = sx(w.editMenuMesLines);
-                    if (call.callGuest(8, 0x150550, 0x211270)) // ClsMes::MakeMesWin
-                        return;
-                made:
-                    w.editMenuMesRemake = r[2].uw[0];
-                }
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(kMes);
-                if (call.callGuest(8, 0x14dd90, 0x211284)) // ClsMes::Step
-                    return;
-            stepped:
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(kMes);
-                if (call.callGuest(8, 0x153310, 0x211294)) // ClsMes::DrawMesWin
-                    return;
+                int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(0x2a2e70)));
+                int fptosi3 = fptosi(asFloat(*Pointer<uint32_t>(0x2a2e74)));
+                MenuHelpWinDraw(fptosi2, fptosi3, asFloat(*Pointer<uint32_t>(0x2a2e78)), asFloat(*Pointer<uint32_t>(0x2a2e7c)), w.editMenuHelpSlide);
+                if (w.editMenuMesRemake)
+                    w.editMenuMesRemake = ClsMes_MakeMesWin(0x1da2350, w.editMenuMesLines);
+                ClsMes_Step(0x1da2350);
+                ClsMes_DrawMesWin(0x1da2350);
             }
         }
-    mesDrawn:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kBilinear, 0x2112a0))
-            return;
-    out:
-        call.close(0x30, saves);
+        setbilinear(1);
     }
-    DC_RESUMES(0x210fb0, 0x210fc8, 0x210fd4, 0x210fe4, 0x211010, 0x211018, 0x211020, 0x211028, 0x211030, 0x211038,
-               0x211040, 0x211048, 0x211050, 0x211058, 0x211060, 0x211068, 0x211070, 0x211078, 0x211080, 0x211088,
-               0x211090, 0x211098, 0x2110a0, 0x2110a8, 0x2110b0, 0x2110b8, 0x2110f0, 0x211100, 0x211118, 0x211130,
-               0x211150, 0x211210, 0x211224, 0x211234, 0x211250, 0x211270, 0x211284, 0x211294, 0x2112a0);
 
     // void ToAnalyzeEditDraw(): the slide into the analysis screen, by the sub-step (gp - 0x69A4, a frame): the
     // menu's three panels, the frame image faded out from the right (640 less 16 a frame, by 80), the moving icon,
@@ -757,7 +448,7 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             *Pointer<uint32_t>(frame + 0x50) = 128;
-            *Pointer<uint32_t>(frame + 0x54) = ((i << 2) + i) << 4;
+            *Pointer<uint32_t>(frame + 0x54) = i * 80;
             *Pointer<uint32_t>(frame + 0x58) = 126;
             *Pointer<uint32_t>(frame + 0x5c) = 80;
             *Pointer<uint32_t>(frame + 0x40) = i * 181 + 86;
@@ -785,7 +476,7 @@ namespace dc::game
         AnalyzeBackDraw(n, n2);
         int analyzeBarDraw = 0;
         int editMenuSub2 = w.editMenuSub;
-        Float f2 = Float(((editMenuSub2 << 2) + editMenuSub2) << 2);
+        Float f2 = Float(editMenuSub2 * 20);
         if (640.0f < f2)
             f2 = 640.0f;
         if (560.0f < f2)
@@ -850,7 +541,7 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             *Pointer<uint32_t>(frame + 0x40) = 128;
-            *Pointer<uint32_t>(frame + 0x44) = ((i << 2) + i) << 4;
+            *Pointer<uint32_t>(frame + 0x44) = i * 80;
             *Pointer<uint32_t>(frame + 0x48) = 126;
             *Pointer<uint32_t>(frame + 0x4c) = 80;
             *Pointer<uint32_t>(frame + 0x30) = i * 181 + 86;
@@ -927,7 +618,6 @@ namespace dc::game
     {
         Frame<0xe0> frame;
         World &w = world();
-        // CTextureManager::GetTexture(&textures, name, group).
         int n = frame + 0xc8;
         int n2 = int16_t(*Pointer<uint16_t>(0x2a2124));
         *Pointer<uint32_t>(n) = *Pointer<uint32_t>(0x2a2120);
@@ -967,7 +657,7 @@ namespace dc::game
         if (editMenuFrameAlpha >= 65)
             w.editMenuFrameAlpha = editMenuFrameAlpha - 4;
         int editMenuSub = w.editMenuSub;
-        int n9 = (editMenuSub << 3) - editMenuSub;
+        int n9 = editMenuSub * 7;
         if (n9 >= 129)
             n9 = 128;
         for (int i4 = 0; turn(i4 < GetEditMenuMax()); i4++)
@@ -1149,7 +839,7 @@ namespace dc::game
                 w.edCur.row = 0;
                 w.edCur.x = Float((w.edCur.row << 4) + 48).bits;
                 int row = w.edCur.row;
-                w.edCur.y = Float((((row << 2) + row) << 3) + 76).bits;
+                w.edCur.y = Float(row * 40 + 76).bits;
             }
         }
         else if (editMenuShown == 1)
@@ -1202,7 +892,7 @@ namespace dc::game
     {
         DrawMoveMenuIcon();
         int editMenuSub = world().editMenuSub;
-        int n = 128 - (((editMenuSub << 2) + editMenuSub) << 1);
+        int n = 128 - editMenuSub * 10;
         if (n < 0)
             n = 0;
         AnalyzeBackDraw(n, 64);
@@ -1222,7 +912,7 @@ namespace dc::game
         w.edCur.row = 2;
         w.edCur.x = Float((w.edCur.row << 4) + 48).bits;
         int row = w.edCur.row;
-        w.edCur.y = Float((((row << 2) + row) << 3) + 76).bits;
+        w.edCur.y = Float(row * 40 + 76).bits;
         w.editMenuMode = 2;
     }
 
@@ -1504,7 +1194,7 @@ namespace dc::game
             while (turn(numberKeta))
             {
                 n6 = fptosi5 % 10;
-                n7 = (((n6 << 1) + n6) << 2) + n6;
+                n7 = n6 * 13;
                 n8 = 111;
                 if (n6 >= 9)
                 {
@@ -1620,92 +1310,46 @@ namespace dc::game
     // through a jump table (0x29E320, 22 modes: the select, Atla's move and select, the analysis' way in, screen and
     // way out, the save, option and manual screens, the exit), then the menu drawn. Returns the routine's result
     // where it has one, else 0.
-    DC_ROUTINE(0x210ea0, "EditMenuLoop__Fv", calls, v0)
+    DC_FUNCTION(0x210ea0, "EditMenuLoop__Fv", int, EditMenuLoop, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        struct Mode
+        ReadBG();
+        int editMenuSelect = 0;
+        int editMenuMode = world().editMenuMode;
+        if (uint32_t(editMenuMode) < 22)
         {
-            uint32_t target, routine;
-            bool result;
-        };
-        static constexpr Mode kModes[] = {
-            {0x210ee4, 0x2119b0, true},  // EditMenuSelect
-            {0x210ef8, 0x212d10, false}, // ToAnalyzeEdit
-            {0x210f08, 0x2120e0, true},  // AtoraMove
-            {0x210f1c, 0x212f20, true},  // AnalyzeEdit
-            {0x210f30, 0x211f40, true},  // AtoraSelect
-            {0x210f44, 0x212fd0, false}, // FromAnalyzeEdit
-            {0x210f54, 0x213100, false}, // EditSaveKey
-            {0x210f64, 0x213250, false}, // EdOptionSelect
-            {0x210f74, 0x213350, false}, // EdMenuManualKey
-            {0x210f84, 0x211d60, true},  // EditMenuToExit
-        };
-        uint32_t target = 0;
-        for (const Mode &m : kModes)
-        {
-            if (call.from == m.target)
+            uint32_t n = *Pointer<uint32_t>((editMenuMode << 2) + 0x29e320);
+            jumpTable();
+            if (n != 0x210f90)
             {
-                target = m.target;
-                goto jump;
-            }
-            if (call.from == m.target + 8)
-            {
-                if (m.result)
-                    r[16] = r[2];
-                goto draw;
-            }
-        }
-        switch (call.from)
-        {
-        case 0x210eb4: goto read;
-        case 0x210f90: goto draw;
-        case 0x210f98: goto out;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (call.callGuest(8, 0x13ece0, 0x210eb4)) // ReadBG
-            return;
-    read:
-        r[16] = {};
-        r[4].ud[0] = sx(world().editMenuMode);
-        r[1].ud[0] = r[4].ud[0] < 0x16 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = sx(0x29e320);
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-            target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-        jump:
-            if (target != 0x210f90)
-            {
-                for (const Mode &m : kModes)
-                    if (m.target == target)
-                    {
-                        if (call.callGuest(8, m.routine, m.target + 8))
-                            return;
-                        if (m.result)
-                            r[16] = r[2];
-                        goto draw;
-                    }
-                call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
-                return;
+                if (n == 0x210ee4)
+                    editMenuSelect = EditMenuSelect();
+                else if (n == 0x210ef8)
+                    ToAnalyzeEdit();
+                else if (n == 0x210f08)
+                    editMenuSelect = AtoraMove();
+                else if (n == 0x210f1c)
+                    editMenuSelect = AnalyzeEdit();
+                else if (n == 0x210f30)
+                    editMenuSelect = AtoraSelect();
+                else if (n == 0x210f44)
+                    FromAnalyzeEdit();
+                else if (n == 0x210f54)
+                    EditSaveKey();
+                else if (n == 0x210f64)
+                    EdOptionSelect();
+                else if (n == 0x210f74)
+                    EdMenuManualKey();
+                else
+                {
+                    if (n != 0x210f84)
+                        return callAt<int>(n, editMenuMode);
+                    editMenuSelect = EditMenuToExit();
+                }
             }
         }
-    draw:
-        if (call.callGuest(8, 0x210fb0, 0x210f98)) // EditMenuDraw
-            return;
-    out:
-        r[2] = r[16];
-        call.close(0x20, saves);
+        EditMenuDraw();
+        return editMenuSelect;
     }
-    DC_RESUMES(0x210ea0, 0x210eb4, 0x210ee4, 0x210eec, 0x210ef8, 0x210f00, 0x210f08, 0x210f10, 0x210f1c, 0x210f24,
-               0x210f30, 0x210f38, 0x210f44, 0x210f4c, 0x210f54, 0x210f5c, 0x210f64, 0x210f6c, 0x210f74, 0x210f7c,
-               0x210f84, 0x210f8c, 0x210f90, 0x210f98);
 
     // float AnalyzeRequestPer(): the town's residents' requests met, as a rate (0..1).
     DC_FUNCTION(0x212270, "AnalyzeRequestPer__Fv", Float, AnalyzeRequestPer, ())
@@ -1728,7 +1372,7 @@ namespace dc::game
     }
 
     // GetEditMenuIconPos(int, int *): it calls GetEditMenuMax.
-    DC_FUNCTION(0x2103f0, "GetEditMenuIconPos__FiPi", int, GetEditMenuIconPos, (int a0, Pointer<IntVector> a1))
+    DC_FUNCTION(0x2103f0, "GetEditMenuIconPos__FiPi", void, GetEditMenuIconPos, (int a0, Pointer<IntVector> a1))
     {
         Frame<0x50> frame;
         int n = frame + 0x38;
@@ -1761,8 +1405,7 @@ namespace dc::game
             }
         }
         a1->x = Pointer<GetEditMenuIconPosFrame>(a0 + (frame + 0))->iconXs[0];
-        a1->y = (((a0 << 2) + a0) << 3) + 74;
-        return editMenuMax;
+        a1->y = a0 * 40 + 74;
     }
 
     // CalMoveToMenuIcon(): it calls GetEditMenuMax, GetEditMenuIconPos, fptosi, abs.

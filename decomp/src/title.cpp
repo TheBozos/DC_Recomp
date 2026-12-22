@@ -511,49 +511,49 @@ namespace dc::game
             Pointer<GsTestFields>(frame + 0x480)->alphaTest &= -2;
             MGSetGsTEST(frame + 0x480);
             setbilinear(1);
-            Pointer<IntRect>(frame + 0x210)->x = 1;
+            Pointer<IntRect>(frame + 0x210)->x = Float(Float::raw(0x1)).bits;
             Member(IntRect, y, frame + 0x214) = 0;
-            Member(IntRect, w, frame + 0x218) = 639;
-            Member(IntRect, h, frame + 0x21c) = 45;
+            Member(IntRect, w, frame + 0x218) = Float(Float::raw(0x27f)).bits;
+            Member(IntRect, h, frame + 0x21c) = Float(Float::raw(0x2d)).bits;
             Pointer<IntRect>(frame + 0x200)->x = 0;
             Member(IntRect, y, frame + 0x204) = 0;
-            Member(IntRect, w, frame + 0x208) = 640;
-            Member(IntRect, h, frame + 0x20c) = 85;
+            Member(IntRect, w, frame + 0x208) = Float(Float::raw(0x280)).bits;
+            Member(IntRect, h, frame + 0x20c) = Float(Float::raw(0x55)).bits;
             int vif1Packet = GetVif1Packet();
             set2DSprite3(vif1Packet, CTextureManager_GetTexture2(0x1c75870, 0x1de0e90, -1), frame + 0x200, frame + 0x210, 112);
             for (int i7 = 1; turn(i7 < 4); i7++)
             {
-                Pointer<IntRect>(frame + 0x230)->x = 1;
-                int n4 = (i7 << 3) - i7;
-                int n5 = (n4 << 2) - n4;
+                Pointer<IntRect>(frame + 0x230)->x = Float(Float::raw(0x1)).bits;
+                int n4 = i7 * 7;
+                int n5 = n4 * 3;
                 Member(IntRect, y, frame + 0x234) = n5 << 1;
-                Member(IntRect, w, frame + 0x238) = 639;
-                Member(IntRect, h, frame + 0x23c) = 45;
+                Member(IntRect, w, frame + 0x238) = Float(Float::raw(0x27f)).bits;
+                Member(IntRect, h, frame + 0x23c) = Float(Float::raw(0x2d)).bits;
                 Pointer<IntRect>(frame + 0x220)->x = 0;
                 Member(IntRect, y, frame + 0x224) = (n5 << 2) + 1;
-                Member(IntRect, w, frame + 0x228) = 640;
-                Member(IntRect, h, frame + 0x22c) = 84;
+                Member(IntRect, w, frame + 0x228) = Float(Float::raw(0x280)).bits;
+                Member(IntRect, h, frame + 0x22c) = Float(Float::raw(0x54)).bits;
                 int vif1Packet2 = GetVif1Packet();
                 set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(0x1c75870, 0x1de0e90, -1), frame + 0x220, frame + 0x230, 114);
             }
-            Pointer<IntRect>(frame + 0x250)->x = 1;
-            Member(IntRect, y, frame + 0x254) = 167;
-            Member(IntRect, w, frame + 0x258) = 639;
-            Member(IntRect, h, frame + 0x25c) = 57;
+            Pointer<IntRect>(frame + 0x250)->x = Float(Float::raw(0x1)).bits;
+            Member(IntRect, y, frame + 0x254) = Float(Float::raw(0xa7)).bits;
+            Member(IntRect, w, frame + 0x258) = Float(Float::raw(0x27f)).bits;
+            Member(IntRect, h, frame + 0x25c) = Float(Float::raw(0x39)).bits;
             Pointer<IntRect>(frame + 0x240)->x = 0;
-            Member(IntRect, y, frame + 0x244) = 336;
-            Member(IntRect, w, frame + 0x248) = 640;
-            Member(IntRect, h, frame + 0x24c) = 105;
+            Member(IntRect, y, frame + 0x244) = Float(Float::raw(0x150)).bits;
+            Member(IntRect, w, frame + 0x248) = Float(Float::raw(0x280)).bits;
+            Member(IntRect, h, frame + 0x24c) = Float(Float::raw(0x69)).bits;
             int vif1Packet3 = GetVif1Packet();
             set2DSprite3(vif1Packet3, CTextureManager_GetTexture2(0x1c75870, 0x1de0e90, -1), frame + 0x240, frame + 0x250, 114);
-            Pointer<IntRect>(frame + 0x270)->x = 1;
-            Member(IntRect, y, frame + 0x274) = 220;
-            Member(IntRect, w, frame + 0x278) = 639;
-            Member(IntRect, h, frame + 0x27c) = 3;
+            Pointer<IntRect>(frame + 0x270)->x = Float(Float::raw(0x1)).bits;
+            Member(IntRect, y, frame + 0x274) = Float(Float::raw(0xdc)).bits;
+            Member(IntRect, w, frame + 0x278) = Float(Float::raw(0x27f)).bits;
+            Member(IntRect, h, frame + 0x27c) = Float(Float::raw(0x3)).bits;
             Pointer<IntRect>(frame + 0x260)->x = 0;
-            Member(IntRect, y, frame + 0x264) = 440;
-            Member(IntRect, w, frame + 0x268) = 640;
-            Member(IntRect, h, frame + 0x26c) = 8;
+            Member(IntRect, y, frame + 0x264) = Float(Float::raw(0x1b8)).bits;
+            Member(IntRect, w, frame + 0x268) = Float(Float::raw(0x280)).bits;
+            Member(IntRect, h, frame + 0x26c) = Float(Float::raw(0x8)).bits;
             int vif1Packet4 = GetVif1Packet();
             set2DSprite3(vif1Packet4, CTextureManager_GetTexture2(0x1c75870, 0x1de0e90, -1), frame + 0x260, frame + 0x270, 114);
             MGSetGsTEST(0);
@@ -565,12 +565,12 @@ namespace dc::game
         *Pointer<uint16_t>(frame + 0x48a) = (*Pointer<uint16_t>(frame + 0x48a) & -1009) | 16;
         Pointer<IntRect>(frame + 0x290)->x = 0;
         Member(IntRect, y, frame + 0x294) = 0;
-        Member(IntRect, w, frame + 0x298) = 10240;
-        Member(IntRect, h, frame + 0x29c) = 3584;
+        Member(IntRect, w, frame + 0x298) = Float(Float::raw(0x2800)).bits;
+        Member(IntRect, h, frame + 0x29c) = Float(Float::raw(0xe00)).bits;
         Pointer<IntRect>(frame + 0x280)->x = 0;
         Member(IntRect, y, frame + 0x284) = 0;
-        Member(IntRect, w, frame + 0x288) = 10240;
-        Member(IntRect, h, frame + 0x28c) = 3584;
+        Member(IntRect, w, frame + 0x288) = Float(Float::raw(0x2800)).bits;
+        Member(IntRect, h, frame + 0x28c) = Float(Float::raw(0xe00)).bits;
         MGStretchMoveImage(frame + 0x488, frame + 0x280, gsTex0Reg, frame + 0x290);
         MGClearZBuffer(0);
         int titleMode5 = w.titleMode;
@@ -603,34 +603,34 @@ namespace dc::game
             CLogo_Draw(0x1e5dee0);
             Pointer<IntRect>(frame + 0x2b0)->x = 0;
             Member(IntRect, y, frame + 0x2b4) = 0;
-            Member(IntRect, w, frame + 0x2b8) = 288;
-            Member(IntRect, h, frame + 0x2bc) = 170;
+            Member(IntRect, w, frame + 0x2b8) = Float(Float::raw(0x120)).bits;
+            Member(IntRect, h, frame + 0x2bc) = Float(Float::raw(0xaa)).bits;
             Pointer<IntRect>(frame + 0x2a0)->x = 0;
-            Member(IntRect, y, frame + 0x2a4) = 62;
-            Member(IntRect, w, frame + 0x2a8) = 288;
-            Member(IntRect, h, frame + 0x2ac) = 170;
+            Member(IntRect, y, frame + 0x2a4) = Float(Float::raw(0x3e)).bits;
+            Member(IntRect, w, frame + 0x2a8) = Float(Float::raw(0x120)).bits;
+            Member(IntRect, h, frame + 0x2ac) = Float(Float::raw(0xaa)).bits;
             int vif1Packet5 = GetVif1Packet();
             int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x1de0ea0, -1);
             set2DSprite3(vif1Packet5, texture22, frame + 0x2a0, frame + 0x2b0, CScFader_Get(0x2a3428, w.titleLogoAlpha) & 255);
-            Pointer<IntRect>(frame + 0x2d0)->x = 288;
-            Member(IntRect, y, frame + 0x2d4) = 50;
-            Member(IntRect, w, frame + 0x2d8) = 72;
-            Member(IntRect, h, frame + 0x2dc) = 190;
-            Pointer<IntRect>(frame + 0x2c0)->x = 288;
-            Member(IntRect, y, frame + 0x2c4) = 112;
-            Member(IntRect, w, frame + 0x2c8) = 72;
-            Member(IntRect, h, frame + 0x2cc) = 190;
+            Pointer<IntRect>(frame + 0x2d0)->x = Float(Float::raw(0x120)).bits;
+            Member(IntRect, y, frame + 0x2d4) = Float(Float::raw(0x32)).bits;
+            Member(IntRect, w, frame + 0x2d8) = Float(Float::raw(0x48)).bits;
+            Member(IntRect, h, frame + 0x2dc) = Float(Float::raw(0xbe)).bits;
+            Pointer<IntRect>(frame + 0x2c0)->x = Float(Float::raw(0x120)).bits;
+            Member(IntRect, y, frame + 0x2c4) = Float(Float::raw(0x70)).bits;
+            Member(IntRect, w, frame + 0x2c8) = Float(Float::raw(0x48)).bits;
+            Member(IntRect, h, frame + 0x2cc) = Float(Float::raw(0xbe)).bits;
             int vif1Packet6 = GetVif1Packet();
             int texture23 = CTextureManager_GetTexture2(0x1c75870, 0x1de0ea0, -1);
             set2DSprite3(vif1Packet6, texture23, frame + 0x2c0, frame + 0x2d0, CScFader_Get(0x2a3428, w.titleLogoAlpha) & 255);
-            Pointer<IntRect>(frame + 0x2f0)->x = 360;
-            Member(IntRect, y, frame + 0x2f4) = 80;
-            Member(IntRect, w, frame + 0x2f8) = 412;
-            Member(IntRect, h, frame + 0x2fc) = 160;
-            Pointer<IntRect>(frame + 0x2e0)->x = 360;
-            Member(IntRect, y, frame + 0x2e4) = 142;
-            Member(IntRect, w, frame + 0x2e8) = 412;
-            Member(IntRect, h, frame + 0x2ec) = 160;
+            Pointer<IntRect>(frame + 0x2f0)->x = Float(Float::raw(0x168)).bits;
+            Member(IntRect, y, frame + 0x2f4) = Float(Float::raw(0x50)).bits;
+            Member(IntRect, w, frame + 0x2f8) = Float(Float::raw(0x19c)).bits;
+            Member(IntRect, h, frame + 0x2fc) = Float(Float::raw(0xa0)).bits;
+            Pointer<IntRect>(frame + 0x2e0)->x = Float(Float::raw(0x168)).bits;
+            Member(IntRect, y, frame + 0x2e4) = Float(Float::raw(0x8e)).bits;
+            Member(IntRect, w, frame + 0x2e8) = Float(Float::raw(0x19c)).bits;
+            Member(IntRect, h, frame + 0x2ec) = Float(Float::raw(0xa0)).bits;
             int vif1Packet7 = GetVif1Packet();
             int texture24 = CTextureManager_GetTexture2(0x1c75870, 0x1de0ea0, -1);
             set2DSprite3(vif1Packet7, texture24, frame + 0x2e0, frame + 0x2f0, CScFader_Get(0x2a3428, w.titleLogoAlpha) & 255);
@@ -639,13 +639,13 @@ namespace dc::game
             if (CScFader_Get(0x2a3428, 128) == 128)
                 CSprite_Draw(0x1e5de70);
             Pointer<IntRect>(frame + 0x310)->x = 0;
-            Member(IntRect, y, frame + 0x314) = 64;
-            Member(IntRect, w, frame + 0x318) = 512;
-            Member(IntRect, h, frame + 0x31c) = 64;
-            Pointer<IntRect>(frame + 0x300)->x = 64;
-            Member(IntRect, y, frame + 0x304) = 362;
-            Member(IntRect, w, frame + 0x308) = 512;
-            Member(IntRect, h, frame + 0x30c) = 64;
+            Member(IntRect, y, frame + 0x314) = Float(Float::raw(0x40)).bits;
+            Member(IntRect, w, frame + 0x318) = Float(Float::raw(0x200)).bits;
+            Member(IntRect, h, frame + 0x31c) = Float(Float::raw(0x40)).bits;
+            Pointer<IntRect>(frame + 0x300)->x = Float(Float::raw(0x40)).bits;
+            Member(IntRect, y, frame + 0x304) = Float(Float::raw(0x16a)).bits;
+            Member(IntRect, w, frame + 0x308) = Float(Float::raw(0x200)).bits;
+            Member(IntRect, h, frame + 0x30c) = Float(Float::raw(0x40)).bits;
             int vif1Packet8 = GetVif1Packet();
             int texture25 = CTextureManager_GetTexture2(0x1c75870, 0x1de0ea8, -1);
             set2DSprite3(vif1Packet8, texture25, frame + 0x300, frame + 0x310, CScFader_Get(0x2a3428, w.titleScene) & 255);
@@ -653,12 +653,12 @@ namespace dc::game
             {
                 Pointer<IntRect>(frame + 0x330)->x = 0;
                 Member(IntRect, y, frame + 0x334) = 0;
-                Member(IntRect, w, frame + 0x338) = 512;
-                Member(IntRect, h, frame + 0x33c) = 64;
-                Pointer<IntRect>(frame + 0x320)->x = 64;
-                Member(IntRect, y, frame + 0x324) = 296;
-                Member(IntRect, w, frame + 0x328) = 512;
-                Member(IntRect, h, frame + 0x32c) = 64;
+                Member(IntRect, w, frame + 0x338) = Float(Float::raw(0x200)).bits;
+                Member(IntRect, h, frame + 0x33c) = Float(Float::raw(0x40)).bits;
+                Pointer<IntRect>(frame + 0x320)->x = Float(Float::raw(0x40)).bits;
+                Member(IntRect, y, frame + 0x324) = Float(Float::raw(0x128)).bits;
+                Member(IntRect, w, frame + 0x328) = Float(Float::raw(0x200)).bits;
+                Member(IntRect, h, frame + 0x32c) = Float(Float::raw(0x40)).bits;
                 int vif1Packet9 = GetVif1Packet();
                 int texture26 = CTextureManager_GetTexture2(0x1c75870, 0x1de0ea8, -1);
                 set2DSprite3(vif1Packet9, texture26, frame + 0x320, frame + 0x330, CScFader_Get(0x2a3428, w.titleSceneB) & 255);
@@ -688,34 +688,34 @@ namespace dc::game
                         {
                             Pointer<IntRect>(frame + 0x350)->x = 0;
                             Member(IntRect, y, frame + 0x354) = 0;
-                            Member(IntRect, w, frame + 0x358) = 256;
-                            Member(IntRect, h, frame + 0x35c) = 32;
-                            Pointer<IntRect>(frame + 0x340)->x = 193;
-                            Member(IntRect, y, frame + 0x344) = 280;
-                            Member(IntRect, w, frame + 0x348) = 256;
-                            Member(IntRect, h, frame + 0x34c) = 32;
+                            Member(IntRect, w, frame + 0x358) = Float(Float::raw(0x100)).bits;
+                            Member(IntRect, h, frame + 0x35c) = Float(Float::raw(0x20)).bits;
+                            Pointer<IntRect>(frame + 0x340)->x = Float(Float::raw(0xc1)).bits;
+                            Member(IntRect, y, frame + 0x344) = Float(Float::raw(0x118)).bits;
+                            Member(IntRect, w, frame + 0x348) = Float(Float::raw(0x100)).bits;
+                            Member(IntRect, h, frame + 0x34c) = Float(Float::raw(0x20)).bits;
                             int vif1Packet10 = GetVif1Packet();
                             int texture27 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                             set2DSprite3(vif1Packet10, texture27, frame + 0x340, frame + 0x350, CScFader_Get(0x2a3428, w.titleSceneE) & 255);
                             Pointer<IntRect>(frame + 0x370)->x = 0;
-                            Member(IntRect, y, frame + 0x374) = 32;
-                            Member(IntRect, w, frame + 0x378) = 256;
-                            Member(IntRect, h, frame + 0x37c) = 32;
-                            Pointer<IntRect>(frame + 0x360)->x = 193;
-                            Member(IntRect, y, frame + 0x364) = 312;
-                            Member(IntRect, w, frame + 0x368) = 256;
-                            Member(IntRect, h, frame + 0x36c) = 32;
+                            Member(IntRect, y, frame + 0x374) = Float(Float::raw(0x20)).bits;
+                            Member(IntRect, w, frame + 0x378) = Float(Float::raw(0x100)).bits;
+                            Member(IntRect, h, frame + 0x37c) = Float(Float::raw(0x20)).bits;
+                            Pointer<IntRect>(frame + 0x360)->x = Float(Float::raw(0xc1)).bits;
+                            Member(IntRect, y, frame + 0x364) = Float(Float::raw(0x138)).bits;
+                            Member(IntRect, w, frame + 0x368) = Float(Float::raw(0x100)).bits;
+                            Member(IntRect, h, frame + 0x36c) = Float(Float::raw(0x20)).bits;
                             int vif1Packet11 = GetVif1Packet();
                             int texture28 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                             set2DSprite3(vif1Packet11, texture28, frame + 0x360, frame + 0x370, CScFader_Get(0x2a3428, 32) & 255);
                             Pointer<IntRect>(frame + 0x390)->x = 0;
-                            Member(IntRect, y, frame + 0x394) = 64;
-                            Member(IntRect, w, frame + 0x398) = 256;
-                            Member(IntRect, h, frame + 0x39c) = 32;
-                            Pointer<IntRect>(frame + 0x380)->x = 193;
-                            Member(IntRect, y, frame + 0x384) = 344;
-                            Member(IntRect, w, frame + 0x388) = 256;
-                            Member(IntRect, h, frame + 0x38c) = 32;
+                            Member(IntRect, y, frame + 0x394) = Float(Float::raw(0x40)).bits;
+                            Member(IntRect, w, frame + 0x398) = Float(Float::raw(0x100)).bits;
+                            Member(IntRect, h, frame + 0x39c) = Float(Float::raw(0x20)).bits;
+                            Pointer<IntRect>(frame + 0x380)->x = Float(Float::raw(0xc1)).bits;
+                            Member(IntRect, y, frame + 0x384) = Float(Float::raw(0x158)).bits;
+                            Member(IntRect, w, frame + 0x388) = Float(Float::raw(0x100)).bits;
+                            Member(IntRect, h, frame + 0x38c) = Float(Float::raw(0x20)).bits;
                             int vif1Packet12 = GetVif1Packet();
                             int texture29 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                             set2DSprite3(vif1Packet12, texture29, frame + 0x380, frame + 0x390, CScFader_Get(0x2a3428, 32) & 255);
@@ -725,34 +725,34 @@ namespace dc::game
                     {
                         Pointer<IntRect>(frame + 0x3b0)->x = 0;
                         Member(IntRect, y, frame + 0x3b4) = 0;
-                        Member(IntRect, w, frame + 0x3b8) = 256;
-                        Member(IntRect, h, frame + 0x3bc) = 32;
-                        Pointer<IntRect>(frame + 0x3a0)->x = 193;
-                        Member(IntRect, y, frame + 0x3a4) = 280;
-                        Member(IntRect, w, frame + 0x3a8) = 256;
-                        Member(IntRect, h, frame + 0x3ac) = 32;
+                        Member(IntRect, w, frame + 0x3b8) = Float(Float::raw(0x100)).bits;
+                        Member(IntRect, h, frame + 0x3bc) = Float(Float::raw(0x20)).bits;
+                        Pointer<IntRect>(frame + 0x3a0)->x = Float(Float::raw(0xc1)).bits;
+                        Member(IntRect, y, frame + 0x3a4) = Float(Float::raw(0x118)).bits;
+                        Member(IntRect, w, frame + 0x3a8) = Float(Float::raw(0x100)).bits;
+                        Member(IntRect, h, frame + 0x3ac) = Float(Float::raw(0x20)).bits;
                         int vif1Packet13 = GetVif1Packet();
                         int texture210 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                         set2DSprite3(vif1Packet13, texture210, frame + 0x3a0, frame + 0x3b0, CScFader_Get(0x2a3428, 32) & 255);
                         Pointer<IntRect>(frame + 0x3d0)->x = 0;
-                        Member(IntRect, y, frame + 0x3d4) = 32;
-                        Member(IntRect, w, frame + 0x3d8) = 256;
-                        Member(IntRect, h, frame + 0x3dc) = 32;
-                        Pointer<IntRect>(frame + 0x3c0)->x = 193;
-                        Member(IntRect, y, frame + 0x3c4) = 312;
-                        Member(IntRect, w, frame + 0x3c8) = 256;
-                        Member(IntRect, h, frame + 0x3cc) = 32;
+                        Member(IntRect, y, frame + 0x3d4) = Float(Float::raw(0x20)).bits;
+                        Member(IntRect, w, frame + 0x3d8) = Float(Float::raw(0x100)).bits;
+                        Member(IntRect, h, frame + 0x3dc) = Float(Float::raw(0x20)).bits;
+                        Pointer<IntRect>(frame + 0x3c0)->x = Float(Float::raw(0xc1)).bits;
+                        Member(IntRect, y, frame + 0x3c4) = Float(Float::raw(0x138)).bits;
+                        Member(IntRect, w, frame + 0x3c8) = Float(Float::raw(0x100)).bits;
+                        Member(IntRect, h, frame + 0x3cc) = Float(Float::raw(0x20)).bits;
                         int vif1Packet14 = GetVif1Packet();
                         int texture211 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                         set2DSprite3(vif1Packet14, texture211, frame + 0x3c0, frame + 0x3d0, CScFader_Get(0x2a3428, w.titleSceneE) & 255);
                         Pointer<IntRect>(frame + 0x3f0)->x = 0;
-                        Member(IntRect, y, frame + 0x3f4) = 64;
-                        Member(IntRect, w, frame + 0x3f8) = 256;
-                        Member(IntRect, h, frame + 0x3fc) = 32;
-                        Pointer<IntRect>(frame + 0x3e0)->x = 193;
-                        Member(IntRect, y, frame + 0x3e4) = 344;
-                        Member(IntRect, w, frame + 0x3e8) = 256;
-                        Member(IntRect, h, frame + 0x3ec) = 32;
+                        Member(IntRect, y, frame + 0x3f4) = Float(Float::raw(0x40)).bits;
+                        Member(IntRect, w, frame + 0x3f8) = Float(Float::raw(0x100)).bits;
+                        Member(IntRect, h, frame + 0x3fc) = Float(Float::raw(0x20)).bits;
+                        Pointer<IntRect>(frame + 0x3e0)->x = Float(Float::raw(0xc1)).bits;
+                        Member(IntRect, y, frame + 0x3e4) = Float(Float::raw(0x158)).bits;
+                        Member(IntRect, w, frame + 0x3e8) = Float(Float::raw(0x100)).bits;
+                        Member(IntRect, h, frame + 0x3ec) = Float(Float::raw(0x20)).bits;
                         int vif1Packet15 = GetVif1Packet();
                         int texture212 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                         set2DSprite3(vif1Packet15, texture212, frame + 0x3e0, frame + 0x3f0, CScFader_Get(0x2a3428, 32) & 255);
@@ -762,34 +762,34 @@ namespace dc::game
                 {
                     Pointer<IntRect>(frame + 0x410)->x = 0;
                     Member(IntRect, y, frame + 0x414) = 0;
-                    Member(IntRect, w, frame + 0x418) = 256;
-                    Member(IntRect, h, frame + 0x41c) = 32;
-                    Pointer<IntRect>(frame + 0x400)->x = 193;
-                    Member(IntRect, y, frame + 0x404) = 280;
-                    Member(IntRect, w, frame + 0x408) = 256;
-                    Member(IntRect, h, frame + 0x40c) = 32;
+                    Member(IntRect, w, frame + 0x418) = Float(Float::raw(0x100)).bits;
+                    Member(IntRect, h, frame + 0x41c) = Float(Float::raw(0x20)).bits;
+                    Pointer<IntRect>(frame + 0x400)->x = Float(Float::raw(0xc1)).bits;
+                    Member(IntRect, y, frame + 0x404) = Float(Float::raw(0x118)).bits;
+                    Member(IntRect, w, frame + 0x408) = Float(Float::raw(0x100)).bits;
+                    Member(IntRect, h, frame + 0x40c) = Float(Float::raw(0x20)).bits;
                     int vif1Packet16 = GetVif1Packet();
                     int texture213 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                     set2DSprite3(vif1Packet16, texture213, frame + 0x400, frame + 0x410, CScFader_Get(0x2a3428, 32) & 255);
                     Pointer<IntRect>(frame + 0x430)->x = 0;
-                    Member(IntRect, y, frame + 0x434) = 32;
-                    Member(IntRect, w, frame + 0x438) = 256;
-                    Member(IntRect, h, frame + 0x43c) = 32;
-                    Pointer<IntRect>(frame + 0x420)->x = 193;
-                    Member(IntRect, y, frame + 0x424) = 312;
-                    Member(IntRect, w, frame + 0x428) = 256;
-                    Member(IntRect, h, frame + 0x42c) = 32;
+                    Member(IntRect, y, frame + 0x434) = Float(Float::raw(0x20)).bits;
+                    Member(IntRect, w, frame + 0x438) = Float(Float::raw(0x100)).bits;
+                    Member(IntRect, h, frame + 0x43c) = Float(Float::raw(0x20)).bits;
+                    Pointer<IntRect>(frame + 0x420)->x = Float(Float::raw(0xc1)).bits;
+                    Member(IntRect, y, frame + 0x424) = Float(Float::raw(0x138)).bits;
+                    Member(IntRect, w, frame + 0x428) = Float(Float::raw(0x100)).bits;
+                    Member(IntRect, h, frame + 0x42c) = Float(Float::raw(0x20)).bits;
                     int vif1Packet17 = GetVif1Packet();
                     int texture214 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                     set2DSprite3(vif1Packet17, texture214, frame + 0x420, frame + 0x430, CScFader_Get(0x2a3428, 32) & 255);
                     Pointer<IntRect>(frame + 0x450)->x = 0;
-                    Member(IntRect, y, frame + 0x454) = 64;
-                    Member(IntRect, w, frame + 0x458) = 256;
-                    Member(IntRect, h, frame + 0x45c) = 32;
-                    Pointer<IntRect>(frame + 0x440)->x = 193;
-                    Member(IntRect, y, frame + 0x444) = 344;
-                    Member(IntRect, w, frame + 0x448) = 256;
-                    Member(IntRect, h, frame + 0x44c) = 32;
+                    Member(IntRect, y, frame + 0x454) = Float(Float::raw(0x40)).bits;
+                    Member(IntRect, w, frame + 0x458) = Float(Float::raw(0x100)).bits;
+                    Member(IntRect, h, frame + 0x45c) = Float(Float::raw(0x20)).bits;
+                    Pointer<IntRect>(frame + 0x440)->x = Float(Float::raw(0xc1)).bits;
+                    Member(IntRect, y, frame + 0x444) = Float(Float::raw(0x158)).bits;
+                    Member(IntRect, w, frame + 0x448) = Float(Float::raw(0x100)).bits;
+                    Member(IntRect, h, frame + 0x44c) = Float(Float::raw(0x20)).bits;
                     int vif1Packet18 = GetVif1Packet();
                     int texture215 = CTextureManager_GetTexture2(0x1c75870, 0x1de0eb0, -1);
                     set2DSprite3(vif1Packet18, texture215, frame + 0x440, frame + 0x450, CScFader_Get(0x2a3428, w.titleSceneE) & 255);
@@ -811,12 +811,12 @@ namespace dc::game
         Member(CTexture, tex0, frame + 0x1d8) = Pointer<GsTex0Reg>(frame + 0x498)->value;
         Pointer<IntRect>(frame + 0x470)->x = 0;
         Member(IntRect, y, frame + 0x474) = 0;
-        Member(IntRect, w, frame + 0x478) = 640;
-        Member(IntRect, h, frame + 0x47c) = 224;
+        Member(IntRect, w, frame + 0x478) = Float(Float::raw(0x280)).bits;
+        Member(IntRect, h, frame + 0x47c) = Float(Float::raw(0xe0)).bits;
         Pointer<IntRect>(frame + 0x460)->x = 0;
         Member(IntRect, y, frame + 0x464) = 0;
-        Member(IntRect, w, frame + 0x468) = 640;
-        Member(IntRect, h, frame + 0x46c) = 448;
+        Member(IntRect, w, frame + 0x468) = Float(Float::raw(0x280)).bits;
+        Member(IntRect, h, frame + 0x46c) = Float(Float::raw(0x1c0)).bits;
         set2DSprite6(0, frame + 0x1b0, frame + 0x460, frame + 0x470, 128, 128, 128, 35);
     }
 
@@ -861,7 +861,7 @@ namespace dc::game
     }
 
     // CLogo::CLogo(): a leaf (no calls).
-    DC_OVERLAY_FUNCTION(title, 0x1dd3e00, "__ct__5CLogoFv", int, CLogo_construct, (Pointer<CLogo> self))
+    DC_OVERLAY_FUNCTION(title, 0x1dd3e00, "__ct__5CLogoFv", void, CLogo_construct, (Pointer<CLogo> self))
     {
         int i = 0;
         for (;;)
@@ -870,7 +870,7 @@ namespace dc::game
             {
                 self->fadeFrame = 0;
                 *Pointer<uint32_t>(self.address + 76) = 0;
-                return self.address;
+                return;
             }
             loopTurned();
             *Pointer<uint32_t>(self.address + (i << 2)) = 0;
@@ -879,20 +879,13 @@ namespace dc::game
     }
 
     // CLogo::Init(): it calls CFrame::SetPosition.
-    DC_OVERLAY_FUNCTION(title, 0x1dd3e40, "Init__5CLogoFv", int, CLogo_Init, (Pointer<CLogo> self))
+    DC_OVERLAY_FUNCTION(title, 0x1dd3e40, "Init__5CLogoFv", void, CLogo_Init, (Pointer<CLogo> self))
     {
-        int i = 0;
-        int n;
-        for (;;)
+        for (int i = 0; turn(i < 9); i++)
         {
-            n = i < 9;
-            if (!n)
-                break;
-            loopTurned();
-            int n2 = self.address + (i << 2);
-            *Pointer<uint32_t>(n2) = 0;
-            *Pointer<uint32_t>(n2 + 36) = 40;
-            i++;
+            int n = self.address + (i << 2);
+            *Pointer<uint32_t>(n) = 0;
+            *Pointer<uint32_t>(n + 36) = 40;
         }
         self->fadeFrame = 0;
         *Pointer<uint32_t>(self.address + 76) = 0;
@@ -905,7 +898,7 @@ namespace dc::game
         for (;;)
         {
             if (i2 >= 9)
-                return n;
+                return;
             loopTurned();
             Member(CCharacter, motionFrame, uint32_t(i2 * 4528 + 0x1e54230)) = Float(1.0f).bits;
             i2++;
@@ -1022,7 +1015,7 @@ namespace dc::game
     }
 
     // CSprite::CSprite(): a leaf (no calls).
-    DC_OVERLAY_FUNCTION(title, 0x1dd4420, "__ct__7CSpriteFv", int, CSprite_construct, (Pointer<CSprite> self))
+    DC_OVERLAY_FUNCTION(title, 0x1dd4420, "__ct__7CSpriteFv", void, CSprite_construct, (Pointer<CSprite> self))
     {
         int i = 0;
         for (;;)
@@ -1031,7 +1024,7 @@ namespace dc::game
             {
                 self->heading = *Pointer<uint32_t>(0x2a18f4);
                 self->started = 0;
-                return self.address;
+                return;
             }
             loopTurned();
             int n = self.address + (i << 2);
@@ -1062,630 +1055,176 @@ namespace dc::game
     }
 
     // CSprite::Move(): it calls fptodp, atan2, dptofp, sin, dpmul, cos.
-    DC_OVERLAY_ROUTINE(title, 0x1dd44c0, "Move__7CSpriteFv", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dd44c0, "Move__7CSpriteFv", void, CSprite_Move, (Pointer<CSprite> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        if (!self->started)
+            self->started = 1;
+        for (int i = 0; turn(i < 11); i++)
         {
-        case 0x1dd44f8: goto L1dd44f8;
-        case 0x1dd464c: goto L1dd464c;
-        case 0x1dd4660: goto L1dd4660;
-        case 0x1dd4670: goto L1dd4670;
-        case 0x1dd467c: goto L1dd467c;
-        case 0x1dd46c8: goto L1dd46c8;
-        case 0x1dd46d4: goto L1dd46d4;
-        case 0x1dd46e8: goto L1dd46e8;
-        case 0x1dd46f4: goto L1dd46f4;
-        case 0x1dd470c: goto L1dd470c;
-        case 0x1dd4718: goto L1dd4718;
-        case 0x1dd472c: goto L1dd472c;
-        case 0x1dd4738: goto L1dd4738;
-        default: break;
+            int n = self.address + ((10 - i) << 2);
+            int n2 = self.address + ((11 - i) << 2);
+            *Pointer<uint32_t>(n2) = *Pointer<uint32_t>(n);
+            *Pointer<uint32_t>(n2 + 48) = *Pointer<uint32_t>(n + 48);
         }
-        call.open(0x40, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[3].ud[0] = sx(DC_FIELD(CSprite, started, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
+        Float trailX0 = asFloat(self->trailX0);
+        if (trailX0 >= 700.0f)
+            return;
+        Float f = 0;
+        Float f2 = 0;
+        if (trailX0 < 700.0f)
         {
-            r[3].ud[0] = 1;
-            DC_FIELD(CSprite, started, call.ram, r[16].uw[0]) = r[3].uw[0];
+            f = 700.0f;
+            f2 = 94.0f;
         }
-        r[7] = {};
-        goto L1dd452c;
-        for (;;)
+        if (trailX0 < 510.0f)
         {
-        L1dd44f8:
-            r[3].ud[0] = sx(0xau - r[7].uw[0]);
-            r[6].ud[0] = sx(r[16].uw[0] + (r[3].uw[0] << 2));
-            r[3].ud[0] = sx(0xbu - r[7].uw[0]);
-            r[3].ud[0] = sx(r[16].uw[0] + (r[3].uw[0] << 2));
-            word(call, r[3].uw[0]) = word(call, r[6].uw[0]);
-            f[0] = word(call, r[6].uw[0] + 0x30);
-            word(call, r[3].uw[0] + 0x30) = f[0];
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L1dd452c:
-            r[3].ud[0] = sd(r[7].ud[0]) < 11 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dd44f8))
-                return;
+            f = 510.0f;
+            f2 = 154.0f;
         }
-        f[2] = DC_FIELD(CSprite, trailX0, call.ram, r[16].uw[0]);
-        r[3].ud[0] = 0x442f0000;
-        f[0] = r[3].uw[0];
+        if (trailX0 < 400.0f)
         {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd4744;
+            f = 400.0f;
+            f2 = 194.0f;
         }
+        if (trailX0 < 320.0f)
         {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd4574;
+            f = 320.0f;
+            f2 = 154.0f;
         }
-        f[1] = f[0];
-        r[2].ud[0] = 0x42bc0000;
-        f[20] = r[2].uw[0];
-    L1dd4574:
-        r[2].ud[0] = 0x43ff0000;
-        f[0] = r[2].uw[0];
+        if (trailX0 < 230.0f)
         {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd459c;
+            f = 250.0f;
+            f2 = 94.0f;
         }
-        f[1] = f[0];
-        r[2].ud[0] = 0x431a0000;
-        f[20] = r[2].uw[0];
-    L1dd459c:
-        r[2].ud[0] = 0x43c80000;
-        f[0] = r[2].uw[0];
+        if (trailX0 < 150.0f)
         {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd45c4;
+            f = 150.0f;
+            f2 = 154.0f;
         }
-        f[1] = f[0];
-        r[2].ud[0] = 0x43420000;
-        f[20] = r[2].uw[0];
-    L1dd45c4:
-        r[2].ud[0] = 0x43a00000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd45ec;
-        }
-        f[1] = f[0];
-        r[2].ud[0] = 0x431a0000;
-        f[20] = r[2].uw[0];
-    L1dd45ec:
-        r[2].ud[0] = 0x43660000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd4618;
-        }
-        f[1] = 0x437a0000;
-        r[2].ud[0] = 0x42bc0000;
-        f[20] = r[2].uw[0];
-    L1dd4618:
-        r[2].ud[0] = 0x43160000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd4640;
-        }
-        f[1] = f[0];
-        r[2].ud[0] = 0x431a0000;
-        f[20] = r[2].uw[0];
-    L1dd4640:
-        f[12] = bozo::fsub(call.ctx, f[1], f[2]);
-        if (call.callGuest(8, 0x111240, 0x1dd464c)) // fptodp
-            return;
-    L1dd464c:
-        r[17] = r[2];
-        f[0] = DC_FIELD(CSprite, trailY0, call.ram, r[16].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[20], f[0]);
-        if (call.callGuest(8, 0x111240, 0x1dd4660)) // fptodp
-            return;
-    L1dd4660:
-        r[4] = r[17];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x11da18, 0x1dd4670)) // atan2
-            return;
-    L1dd4670:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1dd467c)) // dptofp
-            return;
-    L1dd467c:
-        f[2] = DC_FIELD(CSprite, heading, call.ram, r[16].uw[0]);
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dd469c;
-        }
-        f[1] = bozo::fsub(call.ctx, f[2], gpWord(call, -0x7f30));
-        DC_FIELD(CSprite, heading, call.ram, r[16].uw[0]) = f[1];
-    L1dd469c:
-        f[1] = DC_FIELD(CSprite, heading, call.ram, r[16].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd46bc;
-        }
-        f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7f30));
-        DC_FIELD(CSprite, heading, call.ram, r[16].uw[0]) = f[0];
-    L1dd46bc:
-        f[12] = DC_FIELD(CSprite, heading, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x111240, 0x1dd46c8)) // fptodp
-            return;
-    L1dd46c8:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x11d310, 0x1dd46d4)) // sin
-            return;
-    L1dd46d4:
-        r[3].ud[0] = 0x401e0000;
-        r[4].ud[0] = r[3].ud[0] << 32;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fe78, 0x1dd46e8)) // dpmul
-            return;
-    L1dd46e8:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1dd46f4)) // dptofp
-            return;
-    L1dd46f4:
-        f[1] = DC_FIELD(CSprite, trailX0, call.ram, r[16].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        DC_FIELD(CSprite, trailX0, call.ram, r[16].uw[0]) = f[0];
-        f[12] = DC_FIELD(CSprite, heading, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x111240, 0x1dd470c)) // fptodp
-            return;
-    L1dd470c:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x11cfd0, 0x1dd4718)) // cos
-            return;
-    L1dd4718:
-        r[3].ud[0] = 0x401e0000;
-        r[4].ud[0] = r[3].ud[0] << 32;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fe78, 0x1dd472c)) // dpmul
-            return;
-    L1dd472c:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1dd4738)) // dptofp
-            return;
-    L1dd4738:
-        f[1] = DC_FIELD(CSprite, trailY0, call.ram, r[16].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        DC_FIELD(CSprite, trailY0, call.ram, r[16].uw[0]) = f[0];
-    L1dd4744:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x40, saves);
+        uint64_t fptodp2 = fptodp(f - trailX0);
+        Float dptofp2 = dptofp(atan2(fptodp2, fptodp(f2 - asFloat(self->trailY0))));
+        Float heading = asFloat(self->heading);
+        if (heading > dptofp2)
+            self->heading = (heading - asFloat(*Pointer<uint32_t>(0x2a18c0))).bits;
+        Float heading2 = asFloat(self->heading);
+        if (heading2 < dptofp2)
+            self->heading = (heading2 + asFloat(*Pointer<uint32_t>(0x2a18c0))).bits;
+        Float dptofp3 = dptofp(dpmul(0x401e000000000000, sin(fptodp(asFloat(self->heading)))));
+        self->trailX0 = (asFloat(self->trailX0) + dptofp3).bits;
+        Float dptofp4 = dptofp(dpmul(0x401e000000000000, cos(fptodp(asFloat(self->heading)))));
+        self->trailY0 = (asFloat(self->trailY0) + dptofp4).bits;
     }
-    DC_OVERLAY_RESUMES(title, 0x1dd44c0, 0x1dd44f8, 0x1dd464c, 0x1dd4660, 0x1dd4670, 0x1dd467c, 0x1dd46c8, 0x1dd46d4,
-                              0x1dd46e8, 0x1dd46f4, 0x1dd470c, 0x1dd4718, 0x1dd472c, 0x1dd4738);
 
     // CSprite::Draw(): it calls fptosi, GetVif1Packet, CTextureManager::GetTexture, rand, CScFader::Get, set2DSprite.
-    DC_OVERLAY_ROUTINE(title, 0x1dd4760, "Draw__7CSpriteFv", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dd4760, "Draw__7CSpriteFv", void, CSprite_Draw, (Pointer<CSprite> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x100> frame;
+        if (asFloat(self->trailX0) >= 700.0f)
+            return;
+        int n = frame + 0xe8;
+        int n2 = *Pointer<uint8_t>(0x2a22dc);
+        *Pointer<uint32_t>(n) = *Pointer<uint32_t>(0x2a22d8);
+        *Pointer<uint8_t>(n + 4) = n2;
+        for (int i = 0; turn(i < 5); i++)
         {
-        case 0x1dd47f8: goto L1dd47f8;
-        case 0x1dd4810: goto L1dd4810;
-        case 0x1dd481c: goto L1dd481c;
-        case 0x1dd4838: goto L1dd4838;
-        case 0x1dd4858: goto L1dd4858;
-        case 0x1dd4864: goto L1dd4864;
-        case 0x1dd488c: goto L1dd488c;
-        case 0x1dd48a8: goto L1dd48a8;
-        case 0x1dd47c0: goto L1dd47c0;
-        case 0x1dd48d4: goto L1dd48d4;
-        case 0x1dd4908: goto L1dd4908;
-        case 0x1dd4914: goto L1dd4914;
-        case 0x1dd4958: goto L1dd4958;
-        case 0x1dd4974: goto L1dd4974;
-        case 0x1dd4994: goto L1dd4994;
-        case 0x1dd49a0: goto L1dd49a0;
-        case 0x1dd49c4: goto L1dd49c4;
-        case 0x1dd49e0: goto L1dd49e0;
-        case 0x1dd49fc: goto L1dd49fc;
-        case 0x1dd4a3c: goto L1dd4a3c;
-        case 0x1dd4a48: goto L1dd4a48;
-        case 0x1dd4a8c: goto L1dd4a8c;
-        case 0x1dd4aa8: goto L1dd4aa8;
-        case 0x1dd4ac8: goto L1dd4ac8;
-        case 0x1dd4ad4: goto L1dd4ad4;
-        case 0x1dd4af8: goto L1dd4af8;
-        case 0x1dd4b14: goto L1dd4b14;
-        case 0x1dd4b60: goto L1dd4b60;
-        case 0x1dd4bac: goto L1dd4bac;
-        case 0x1dd4bb8: goto L1dd4bb8;
-        case 0x1dd4c00: goto L1dd4c00;
-        case 0x1dd4c1c: goto L1dd4c1c;
-        case 0x1dd4c3c: goto L1dd4c3c;
-        case 0x1dd4c54: goto L1dd4c54;
-        case 0x1dd4c70: goto L1dd4c70;
-        case 0x1dd4b44: goto L1dd4b44;
-        default: break;
+            Pointer<IntRect>(frame + 0x70)->x = 0;
+            Member(IntRect, y, frame + 0x74) = 0;
+            Member(IntRect, w, frame + 0x78) = Float(Float::raw(0x40)).bits;
+            Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x40)).bits;
+            int n3 = i << 2;
+            int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(n3 + self.address + 48)) - 16.0f);
+            Float f = asFloat(*Pointer<uint32_t>(self.address + n3));
+            fptosi(f);
+            Pointer<IntRect>(frame + 0x60)->x = fptosi(f);
+            Member(IntRect, y, frame + 0x64) = fptosi2;
+            Member(IntRect, w, frame + 0x68) = Float(Float::raw(0x40)).bits;
+            Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0x40)).bits;
+            int vif1Packet = GetVif1Packet();
+            int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x1de0f08, -1);
+            int rand2 = rand();
+            set2DSprite3(vif1Packet, texture2, frame + 0x60, frame + 0x70, CScFader_Get(0x2a3428, rand2 % *Pointer<uint8_t>(i + (frame + 0) + 232)) & 255);
         }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[19] = r[4];
-        f[1] = DC_FIELD(CSprite, trailX0, call.ram, r[4].uw[0]);
-        r[3].ud[0] = 0x442f0000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd4c80;
-        }
-        r[3].ud[0] = sx(call.sp() + 0xe8);
-        f[0] = gpWord(call, -0x7518);
-        r[2].ud[0] = byte(call, call.gpRelative(-0x7514));
-        word(call, r[3].uw[0]) = f[0];
-        byte(call, r[3].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
-        r[17] = {};
-        goto L1dd48ac;
+        Pointer<IntRect>(frame + 0x90)->x = 0;
+        Member(IntRect, y, frame + 0x94) = 0;
+        Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0x20)).bits;
+        int rand3 = rand();
+        int i2 = rand3 & 15;
+        if (rand3 < 0 && i2)
+            i2 -= 16;
+        int fptosi3 = fptosi(asFloat(self->trailY0) + Float(i2));
+        int rand4 = rand();
+        int i3 = rand4 & 7;
+        if (rand4 < 0 && i3)
+            i3 -= 8;
+        Pointer<IntRect>(frame + 0x80)->x = fptosi(8.0f + (asFloat(self->trailX0) - Float(i3)));
+        Member(IntRect, y, frame + 0x84) = fptosi3;
+        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0x10)).bits;
+        int vif1Packet2 = GetVif1Packet();
+        int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x1de0f10, -1);
+        int rand5 = rand();
+        int i4 = rand5 & 127;
+        if (rand5 < 0 && i4)
+            i4 -= 128;
+        set2DSprite3(vif1Packet2, texture22, frame + 0x80, frame + 0x90, CScFader_Get(0x2a3428, i4) & 255);
+        Pointer<IntRect>(frame + 0xb0)->x = 0;
+        Member(IntRect, y, frame + 0xb4) = 0;
+        Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x20)).bits;
+        int rand6 = rand();
+        int fptosi4 = fptosi(asFloat(self->trailY0) + Float(rand6 % 24) - 6.0f);
+        int rand7 = rand();
+        int i5 = rand7 & 15;
+        if (rand7 < 0 && i5)
+            i5 -= 16;
+        Pointer<IntRect>(frame + 0xa0)->x = fptosi(8.0f + (asFloat(self->trailX0) - Float(i5)));
+        Member(IntRect, y, frame + 0xa4) = fptosi4;
+        Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x10)).bits;
+        int vif1Packet3 = GetVif1Packet();
+        int texture23 = CTextureManager_GetTexture2(0x1c75870, 0x1de0f10, -1);
+        int rand8 = rand();
+        int i6 = rand8 & 127;
+        if (rand8 < 0 && i6)
+            i6 -= 128;
+        set2DSprite3(vif1Packet3, texture23, frame + 0xa0, frame + 0xb0, CScFader_Get(0x2a3428, i6) & 255);
+        int n4 = frame + 0xf0;
+        int faderNo8To9 = int16_t(titleSpriteFaders().faderNo8To9);
+        int faderNo10 = titleSpriteFaders().faderNo10;
+        *Pointer<uint64_t>(n4) = *Pointer<uint64_t>(0x1ddbd58);
+        *Pointer<uint16_t>(n4 + 8) = faderNo8To9;
+        *Pointer<uint8_t>(n4 + 10) = faderNo10;
+        int i7 = 1;
         for (;;)
         {
-        L1dd47c0:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0;
-            r[2].ud[0] = 0x40;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
-            r[18].ud[0] = sx(r[17].uw[0] << 2);
-            f[1] = word(call, (r[18].uw[0] + r[19].uw[0]) + 0x30);
-            r[2].ud[0] = 0x41800000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1dd47f8)) // fptosi
+            if (i7 >= 12)
                 return;
-        L1dd47f8:
-            r[16] = r[2];
-            r[2].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
-            f[20] = word(call, r[2].uw[0]);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x1dd4810)) // fptosi
-                return;
-        L1dd4810:
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x1dd481c)) // fptosi
-                return;
-        L1dd481c:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[16].uw[0];
-            r[2].ud[0] = 0x40;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x1dd4838)) // GetVif1Packet
-                return;
-        L1dd4838:
-            r[16] = r[2];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1de0f08;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x1dd4858)) // CTextureManager::GetTexture
-                return;
-        L1dd4858:
-            r[18] = r[2];
-            if (call.callGuest(8, 0x1046f8, 0x1dd4864)) // rand
-                return;
-        L1dd4864:
-            r[3].ud[0] = byte(call, (r[17].uw[0] + call.sp()) + 0xe8);
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            if (r[3].ud[0] == 0)
-            {
-                call.ctx->pc = 0x1dd4878; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[5].ud[0] = call.ctx->hi;
-            r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-            if (call.callGuest(8, 0x1dd51f0, 0x1dd488c)) // CSc::Get
-                return;
-        L1dd488c:
-            r[8].ud[0] = r[2].ud[0] & 0xff;
-            r[4] = r[16];
-            r[5] = r[18];
-            r[6].ud[0] = sx(call.sp() + 0x60);
-            r[7].ud[0] = sx(call.sp() + 0x70);
-            if (call.callGuest(8, 0x15c310, 0x1dd48a8)) // set2DSprite
-                return;
-        L1dd48a8:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1dd48ac:
-            r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dd47c0))
-                return;
+            loopTurned();
+            Pointer<IntRect>(frame + 0xd0)->x = 0;
+            Member(IntRect, y, frame + 0xd4) = 0;
+            Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x20)).bits;
+            Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x20)).bits;
+            int rand9 = rand();
+            int i8 = rand9 & 15;
+            if (rand9 < 0 && i8)
+                i8 -= 16;
+            int n5 = i7 << 2;
+            int fptosi5 = fptosi(4.0f + (asFloat(*Pointer<uint32_t>(n5 + self.address + 48)) + Float(i8)));
+            int rand10 = rand();
+            int i9 = rand10 & 7;
+            if (rand10 < 0 && i9)
+                i9 -= 8;
+            Pointer<IntRect>(frame + 0xc0)->x = fptosi(8.0f + (asFloat(*Pointer<uint32_t>(self.address + n5)) - Float(i9)));
+            Member(IntRect, y, frame + 0xc4) = fptosi5;
+            Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x8)).bits;
+            Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x8)).bits;
+            int vif1Packet4 = GetVif1Packet();
+            int texture24 = CTextureManager_GetTexture2(0x1c75870, 0x1de0f10, -1);
+            set2DSprite3(vif1Packet4, texture24, frame + 0xc0, frame + 0xd0, CScFader_Get(0x2a3428, *Pointer<uint8_t>(i7 + (frame + 0) + 240)) & 255);
+            i7++;
         }
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = 0;
-        r[2].ud[0] = 0x20;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1dd48d4)) // rand
-            return;
-    L1dd48d4:
-        r[3].ud[0] = r[2].ud[0] & 0xf;
-        if (sd(r[2].ud[0]) < 0)
-        {
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[3].uw[0] - 0x10);
-            }
-        }
-        f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-        f[0] = DC_FIELD(CSprite, trailY0, call.ram, r[19].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1dd4908)) // fptosi
-            return;
-    L1dd4908:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1046f8, 0x1dd4914)) // rand
-            return;
-    L1dd4914:
-        r[3].ud[0] = r[2].ud[0] & 0x7;
-        if (sd(r[2].ud[0]) < 0)
-        {
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[3].uw[0] - 0x8);
-            }
-        }
-        f[1] = bozo::fsub(call.ctx, DC_FIELD(CSprite, trailX0, call.ram, r[19].uw[0]), bozo::ps2f::fromInt(r[3].uw[0]));
-        r[2].ud[0] = 0x41000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1dd4958)) // fptosi
-            return;
-    L1dd4958:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[16].uw[0];
-        r[2].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd4974)) // GetVif1Packet
-            return;
-    L1dd4974:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0f10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd4994)) // CTextureManager::GetTexture
-            return;
-    L1dd4994:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1046f8, 0x1dd49a0)) // rand
-            return;
-    L1dd49a0:
-        r[5].ud[0] = r[2].ud[0] & 0x7f;
-        if (sd(r[2].ud[0]) < 0)
-        {
-            if (r[5].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(r[5].uw[0] - 0x80);
-            }
-        }
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd49c4)) // CSc::Get
-            return;
-    L1dd49c4:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x80);
-        r[7].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x15c310, 0x1dd49e0)) // set2DSprite
-            return;
-    L1dd49e0:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = 0;
-        r[2].ud[0] = 0x20;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1dd49fc)) // rand
-            return;
-    L1dd49fc:
-        r[3].ud[0] = 0x18;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        f[1] = bozo::fadd(call.ctx, DC_FIELD(CSprite, trailY0, call.ram, r[19].uw[0]), bozo::ps2f::fromInt(r[2].uw[0]));
-        r[2].ud[0] = 0x40c00000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1dd4a3c)) // fptosi
-            return;
-    L1dd4a3c:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1046f8, 0x1dd4a48)) // rand
-            return;
-    L1dd4a48:
-        r[3].ud[0] = r[2].ud[0] & 0xf;
-        if (sd(r[2].ud[0]) < 0)
-        {
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[3].uw[0] - 0x10);
-            }
-        }
-        f[1] = bozo::fsub(call.ctx, DC_FIELD(CSprite, trailX0, call.ram, r[19].uw[0]), bozo::ps2f::fromInt(r[3].uw[0]));
-        r[2].ud[0] = 0x41000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1dd4a8c)) // fptosi
-            return;
-    L1dd4a8c:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[16].uw[0];
-        r[2].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[2].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd4aa8)) // GetVif1Packet
-            return;
-    L1dd4aa8:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0f10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd4ac8)) // CTextureManager::GetTexture
-            return;
-    L1dd4ac8:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1046f8, 0x1dd4ad4)) // rand
-            return;
-    L1dd4ad4:
-        r[5].ud[0] = r[2].ud[0] & 0x7f;
-        if (sd(r[2].ud[0]) < 0)
-        {
-            if (r[5].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(r[5].uw[0] - 0x80);
-            }
-        }
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd4af8)) // CSc::Get
-            return;
-    L1dd4af8:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0xa0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x15c310, 0x1dd4b14)) // set2DSprite
-            return;
-    L1dd4b14:
-        r[3].ud[0] = 0x1de0000;
-        r[6].ud[0] = sx(call.sp() + 0xf0);
-        r[5].ud[0] = dword(call, 0x1ddbd58u);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(titleSpriteFaders(call.ram).faderNo8To9));
-        r[3].ud[0] = titleSpriteFaders(call.ram).faderNo10;
-        dword(call, r[6].uw[0]) = r[5].ud[0];
-        half(call, r[6].uw[0] + 0x8) = static_cast<uint16_t>(r[4].uw[0]);
-        byte(call, r[6].uw[0] + 0xa) = static_cast<uint8_t>(r[3].uw[0]);
-        r[17].ud[0] = 1;
-        goto L1dd4c74;
-        for (;;)
-        {
-        L1dd4b44:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = 0;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-            if (call.callGuest(8, 0x1046f8, 0x1dd4b60)) // rand
-                return;
-        L1dd4b60:
-            r[3].ud[0] = r[2].ud[0] & 0xf;
-            if (sd(r[2].ud[0]) < 0)
-            {
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x10);
-                }
-            }
-            r[18].ud[0] = sx(r[17].uw[0] << 2);
-            f[1] = bozo::fadd(call.ctx, word(call, (r[18].uw[0] + r[19].uw[0]) + 0x30), bozo::ps2f::fromInt(r[3].uw[0]));
-            r[2].ud[0] = 0x40800000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x1dd4bac)) // fptosi
-                return;
-        L1dd4bac:
-            r[16] = r[2];
-            if (call.callGuest(8, 0x1046f8, 0x1dd4bb8)) // rand
-                return;
-        L1dd4bb8:
-            r[3].ud[0] = r[2].ud[0] & 0x7;
-            if (sd(r[2].ud[0]) < 0)
-            {
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x8);
-                }
-            }
-            f[1] = bozo::fsub(call.ctx, word(call, r[19].uw[0] + r[18].uw[0]), bozo::ps2f::fromInt(r[3].uw[0]));
-            r[2].ud[0] = 0x41000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x1dd4c00)) // fptosi
-                return;
-        L1dd4c00:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[16].uw[0];
-            r[2].ud[0] = 8;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x1dd4c1c)) // GetVif1Packet
-                return;
-        L1dd4c1c:
-            r[16] = r[2];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1de0f10;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x1dd4c3c)) // CTextureManager::GetTexture
-                return;
-        L1dd4c3c:
-            r[18] = r[2];
-            r[2].ud[0] = sx(r[17].uw[0] + call.sp());
-            r[5].ud[0] = byte(call, r[2].uw[0] + 0xf0);
-            r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-            if (call.callGuest(8, 0x1dd51f0, 0x1dd4c54)) // CSc::Get
-                return;
-        L1dd4c54:
-            r[8].ud[0] = r[2].ud[0] & 0xff;
-            r[4] = r[16];
-            r[5] = r[18];
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x15c310, 0x1dd4c70)) // set2DSprite
-                return;
-        L1dd4c70:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1dd4c74:
-            r[3].ud[0] = sd(r[17].ud[0]) < 12 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dd4b44))
-                return;
-        }
-    L1dd4c80:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dd4760, 0x1dd47f8, 0x1dd4810, 0x1dd481c, 0x1dd4838, 0x1dd4858, 0x1dd4864, 0x1dd488c,
-                              0x1dd48a8, 0x1dd47c0, 0x1dd48d4, 0x1dd4908, 0x1dd4914, 0x1dd4958, 0x1dd4974, 0x1dd4994,
-                              0x1dd49a0, 0x1dd49c4, 0x1dd49e0, 0x1dd49fc, 0x1dd4a3c, 0x1dd4a48, 0x1dd4a8c, 0x1dd4aa8,
-                              0x1dd4ac8, 0x1dd4ad4, 0x1dd4af8, 0x1dd4b14, 0x1dd4b60, 0x1dd4bac, 0x1dd4bb8, 0x1dd4c00,
-                              0x1dd4c1c, 0x1dd4c3c, 0x1dd4c54, 0x1dd4c70, 0x1dd4b44);
 
     // CSprite::Se(): a leaf (no calls).
     DC_OVERLAY_FUNCTION(title, 0x1dd4cb0, "Se__7CSpriteFv", int, CSprite_Se, (Pointer<CSprite> self))
@@ -1694,7 +1233,7 @@ namespace dc::game
     }
 
     // CCursol::CCursol(): a leaf (no calls).
-    DC_OVERLAY_FUNCTION(title, 0x1dd4cc0, "__ct__7CCursolFv", int, CCursol_construct, (Pointer<CCursol> self))
+    DC_OVERLAY_FUNCTION(title, 0x1dd4cc0, "__ct__7CCursolFv", void, CCursol_construct, (Pointer<CCursol> self))
     {
         self->selected = 0;
         self->posY = Float(288.0f).bits;
@@ -1704,7 +1243,6 @@ namespace dc::game
         self->rowLevel2 = 0;
         self->rowLevel1 = 0;
         self->rowLevel0 = 0;
-        return self.address;
     }
 
     // CCursol::Init(): a leaf (no calls).
@@ -1925,7 +1463,7 @@ namespace dc::game
     }
 
     // TiPlayVolSE(int, int, int, float): it calls CSound::GetSeNo, CSound::GetSeInfTbl, fptosi, CSound::SE_Play.
-    DC_OVERLAY_FUNCTION(title, 0x1dd5240, "TiPlayVolSE__Fiiif", int, TiPlayVolSE, (int a0, int a1, int a2, Float a3))
+    DC_OVERLAY_FUNCTION(title, 0x1dd5240, "TiPlayVolSE__Fiiif", void, TiPlayVolSE, (int a0, int a1, int a2, Float a3))
     {
         int seNo = CSound_GetSeNo(0x2a252c, a1, a2);
         int seInfTbl2 = CSound_GetSeInfTbl(0x2a252c);
@@ -1934,6 +1472,6 @@ namespace dc::game
             fptosi2 = 0;
         if (fptosi2 >= 128)
             fptosi2 = 127;
-        return CSound_SE_Play4(0x2a252c, a0, a1, a2, 64, 127, fptosi2, 0);
+        CSound_SE_Play4(0x2a252c, a0, a1, a2, 64, 127, fptosi2, 0);
     }
 }

@@ -39,140 +39,82 @@ namespace dc::game
     // offset (-0x6C08, -0x7908 in 1/16 and 1/8 pixel) to screen pixels), drawn as four 16 x 16 sprites (set2DSprite,
     // without bilinear filtering) with the size (16 * size, the first time) as their alpha's byte; then the target's
     // life. s0 the texture, s1 and s2 the corners' y words; f20..f22 the arguments.
-    DC_OVERLAY_ROUTINE(dun, 0x1dbfed0, "DrawtargetCursor__FPffff", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dbfed0, "DrawtargetCursor__FPffff", void, DrawtargetCursor, (int pos, Float x, Float y, Float size))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xf0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        // A sprite: its texture rectangle (u, v, 16, 16) at sp + tex, its screen one (x, y word, 16, 16) at sp + at.
-        const auto sprite = [&](uint32_t at, uint32_t tex, uint32_t u, uint32_t v, uint32_t x, uint32_t yWord) {
-            word(call, call.sp() + tex) = u;
-            word(call, call.sp() + tex + 4) = v;
-            r[3].ud[0] = 0x10;
-            word(call, call.sp() + tex + 8) = 0x10;
-            word(call, call.sp() + tex + 12) = 0x10;
-            r[4].ud[0] = sx(word(call, yWord));
-            r[2].ud[0] = sx(word(call, call.sp() + x));
-            word(call, call.sp() + at) = r[2].uw[0];
-            word(call, call.sp() + at + 4) = r[4].uw[0];
-            word(call, call.sp() + at + 8) = 0x10;
-            word(call, call.sp() + at + 12) = 0x10;
-            r[8].ud[0] = w.targetCursorSize & 0xff;
-            r[4].ud[0] = 0;
-            r[5] = r[16];
-            r[6].ud[0] = sx(call.sp() + at);
-            r[7].ud[0] = sx(call.sp() + tex);
-        };
-        switch (call.from)
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x1dc33c8, -1);
+        setbilinear(0);
+        *Pointer<uint32_t>(pos + 12) = 0x3f800000;
+        if (MGRotTransPers3DSprite(frame + 0x50, frame + 0x60, pos, x, y, 0))
         {
-        case 0x1dbff1c: goto textured;
-        case 0x1dbff2c: goto unfiltered;
-        case 0x1dbff54: goto projected;
-        case 0x1dbffe8: goto sized;
-        case 0x1dc0040: goto sprite1;
-        case 0x1dc0088: goto sprite2;
-        case 0x1dc00d4: goto sprite3;
-        case 0x1dc011c: goto drawn;
-        case 0x1dc0128: goto filtered;
-        case 0x1dc0130: goto out;
-        default: break;
-        }
-        call.open(0xf0, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[17] = r[4];
-        f[22] = f[12];
-        f[21] = f[13];
-        f[20] = f[14];
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(0x1c75870); // the CTextureManager
-        r[5].ud[0] = sx(0x1dc33c8);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dbff1c)) // CTextureManager::GetTexture(name, -1)
-            return;
-    textured:
-        r[16] = r[2];
-        r[4] = r[0];
-        if (call.callGuest(8, kSetBilinear, 0x1dbff2c))
-            return;
-    unfiltered:
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[17].uw[0] + 0xc) = 0x3f800000;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[17];
-        f[12] = f[22];
-        f[13] = f[21];
-        r[7] = r[0];
-        if (call.callGuest(8, 0x12e740, 0x1dbff54)) // MGRotTransPers3DSprite
-            return;
-    projected:
-        if (r[2].ud[0] != 0)
-        {
-            r[17].ud[0] = sx(call.sp() + 0x54);
-            r[18].ud[0] = sx(call.sp() + 0x64);
-            for (const auto [at, offset] : {std::pair{call.sp() + 0x50, 0xffff93f8u}, std::pair{r[17].uw[0], 0xffff86f8u},
-                                            std::pair{call.sp() + 0x60, 0xffff93f8u}, std::pair{r[18].uw[0], 0xffff86f8u}})
+            int n = frame + 0x54;
+            int n2 = frame + 0x64;
+            *Pointer<uint32_t>(frame + 0x50) -= 27656;
+            uint32_t n3 = n;
+            *Pointer<uint32_t>(n3) -= 30984;
+            *Pointer<uint32_t>(frame + 0x60) -= 27656;
+            uint32_t n4 = n2;
+            *Pointer<uint32_t>(n4) -= 30984;
+            *Pointer<uint32_t>(frame + 0x50) = int(*Pointer<uint32_t>(frame + 0x50)) >> 4;
+            uint32_t n5 = n;
+            *Pointer<uint32_t>(n5) = int(*Pointer<uint32_t>(n5)) >> 3;
+            *Pointer<uint32_t>(frame + 0x60) = int(*Pointer<uint32_t>(frame + 0x60)) >> 4;
+            uint32_t n6 = n2;
+            *Pointer<uint32_t>(n6) = int(*Pointer<uint32_t>(n6)) >> 3;
+            if (!w.targetCursorStarted)
             {
-                r[2].ud[0] = sx(word(call, at) + offset);
-                word(call, at) = r[2].uw[0];
+                w.targetCursorSize = fptosi(16.0f * size);
+                w.targetCursorStarted = 1;
             }
-            for (const auto [at, shift] : {std::pair{call.sp() + 0x50, 4}, std::pair{r[17].uw[0], 3},
-                                           std::pair{call.sp() + 0x60, 4}, std::pair{r[18].uw[0], 3}})
-            {
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, at)) >> shift));
-                word(call, at) = r[2].uw[0];
-            }
-            r[2].ud[0] = sbyte(w.targetCursorStarted);
-            if (r[2].ud[0] != 0)
-                goto counted;
-            r[2].ud[0] = 0x41800000; // 16.0f
-            f[0] = 0x41800000;
-            f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-            if (call.callGuest(8, kFptosi, 0x1dbffe8))
-                return;
-        sized:
-            w.targetCursorSize = r[2].uw[0];
-            r[2].ud[0] = 1;
-            w.targetCursorStarted = 1;
-        counted:
-            sprite(0x70, 0x80, 0, 0x20, 0x50, r[17].uw[0]);
-            if (call.callGuest(8, kSet2DSprite, 0x1dc0040))
-                return;
-        sprite1:
-            sprite(0x90, 0xa0, 0, 0, 0x60, r[17].uw[0]);
-            if (call.callGuest(8, kSet2DSprite, 0x1dc0088))
-                return;
-        sprite2:
-            sprite(0xb0, 0xc0, 0, 0x30, 0x50, r[18].uw[0]);
-            if (call.callGuest(8, kSet2DSprite, 0x1dc00d4))
-                return;
-        sprite3:
-            sprite(0xd0, 0xe0, 0, 0x10, 0x60, r[18].uw[0]);
-            if (call.callGuest(8, kSet2DSprite, 0x1dc011c))
-                return;
+            *Pointer<uint32_t>(frame + 0x80) = 0;
+            *Pointer<uint32_t>(frame + 0x84) = 32;
+            *Pointer<uint32_t>(frame + 0x88) = 16;
+            *Pointer<uint32_t>(frame + 0x8c) = 16;
+            int n7 = *Pointer<uint32_t>(n);
+            *Pointer<uint32_t>(frame + 0x70) = *Pointer<uint32_t>(frame + 0x50);
+            *Pointer<uint32_t>(frame + 0x74) = n7;
+            *Pointer<uint32_t>(frame + 0x78) = 16;
+            *Pointer<uint32_t>(frame + 0x7c) = 16;
+            set2DSprite3(0, texture2, frame + 0x70, frame + 0x80, w.targetCursorSize & 255);
+            *Pointer<uint32_t>(frame + 0xa0) = 0;
+            *Pointer<uint32_t>(frame + 0xa4) = 0;
+            *Pointer<uint32_t>(frame + 0xa8) = 16;
+            *Pointer<uint32_t>(frame + 0xac) = 16;
+            int n8 = *Pointer<uint32_t>(n);
+            *Pointer<uint32_t>(frame + 0x90) = *Pointer<uint32_t>(frame + 0x60);
+            *Pointer<uint32_t>(frame + 0x94) = n8;
+            *Pointer<uint32_t>(frame + 0x98) = 16;
+            *Pointer<uint32_t>(frame + 0x9c) = 16;
+            set2DSprite3(0, texture2, frame + 0x90, frame + 0xa0, w.targetCursorSize & 255);
+            *Pointer<uint32_t>(frame + 0xc0) = 0;
+            *Pointer<uint32_t>(frame + 0xc4) = 48;
+            *Pointer<uint32_t>(frame + 0xc8) = 16;
+            *Pointer<uint32_t>(frame + 0xcc) = 16;
+            int n9 = *Pointer<uint32_t>(n2);
+            *Pointer<uint32_t>(frame + 0xb0) = *Pointer<uint32_t>(frame + 0x50);
+            *Pointer<uint32_t>(frame + 0xb4) = n9;
+            *Pointer<uint32_t>(frame + 0xb8) = 16;
+            *Pointer<uint32_t>(frame + 0xbc) = 16;
+            set2DSprite3(0, texture2, frame + 0xb0, frame + 0xc0, w.targetCursorSize & 255);
+            *Pointer<uint32_t>(frame + 0xe0) = 0;
+            *Pointer<uint32_t>(frame + 0xe4) = 16;
+            *Pointer<uint32_t>(frame + 0xe8) = 16;
+            *Pointer<uint32_t>(frame + 0xec) = 16;
+            int n10 = *Pointer<uint32_t>(n2);
+            *Pointer<uint32_t>(frame + 0xd0) = *Pointer<uint32_t>(frame + 0x60);
+            *Pointer<uint32_t>(frame + 0xd4) = n10;
+            *Pointer<uint32_t>(frame + 0xd8) = 16;
+            *Pointer<uint32_t>(frame + 0xdc) = 16;
+            set2DSprite3(0, texture2, frame + 0xd0, frame + 0xe0, w.targetCursorSize & 255);
         }
-    drawn:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kSetBilinear, 0x1dc0128))
-            return;
-    filtered:
-        if (call.callGuest(8, 0x1dbfd10, 0x1dc0130)) // DrawTargetLife
-            return;
-    out:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xf0, saves);
+        setbilinear(1);
+        DrawTargetLife();
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dbfed0, 0x1dbff1c, 0x1dbff2c, 0x1dbff54, 0x1dbffe8, 0x1dc0040, 0x1dc0088, 0x1dc00d4,
-                       0x1dc011c, 0x1dc0128, 0x1dc0130);
 
     // float setUnitDamageColor(int start): a unit's damage flash, its colour 128 + 80 sin(phase) while it runs
     // (started by start, the phase stepping by 0x2A1DC4's float to 0x2A1DC8's), back to 128 after.
-    DC_OVERLAY_FUNCTION(dun, 0x1dc0f20, "setUnitDamageColor__Fi", void, setUnitDamageColor, (int start))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc0f20, "setUnitDamageColor__Fi", Float, setUnitDamageColor, (int start))
     {
         World &w = world();
         if (!w.damageColorStarted)
@@ -191,14 +133,15 @@ namespace dc::game
             w.damagePhase = 0;
         }
         if (!w.damageOn)
-            return;
+            return asFloat(w.damageColor);
         Float f = asFloat(w.damagePhase) + asFloat(*Pointer<uint32_t>(0x2a1dc4));
         w.damagePhase = f.bits;
         w.damageColor = (128.0f + 80.0f * sinf(f)).bits;
         if (asFloat(w.damagePhase) < asFloat(*Pointer<uint32_t>(0x2a1dc8)))
-            return;
+            return asFloat(w.damageColor);
         w.damageOn = 0;
         w.damageColor = Float(128.0f).bits;
+        return asFloat(w.damageColor);
     }
 
     // void RsetUnitAmbientAnime(): the pulse off.
@@ -297,7 +240,7 @@ namespace dc::game
             *Pointer<uint32_t>(n6) = 0;
             int nowMonstorUnit = w.nowMonstorUnit;
             int n7 = n5 + i4;
-            int n8 = (n7 + (n7 << 2)) << 4;
+            int n8 = n7 * 80;
             int n9 = n8 + nowMonstorUnit;
             if (Pointer<MonsterSlot>(n9 + 0x1e3d0)->state == 2 && int(Member(MonsterSlot, life, uint32_t(n9 + 0x1e3f4))) > 0)
             {
@@ -426,8 +369,8 @@ namespace dc::game
             if (w.dunLockOnIndex != sorted)
             {
                 dngMes2().mesId = -1;
-                int n15 = (sorted << 2) + sorted;
-                MonsterNameMake(int16_t(Member(MonsterSlot, half042, uint32_t(((n15 + (n15 << 2)) << 4) + w.nowMonstorUnit + 0x1e412))));
+                int n15 = sorted * 5;
+                MonsterNameMake(int16_t(Member(MonsterSlot, half042, uint32_t(n15 * 80 + w.nowMonstorUnit + 0x1e412))));
             }
         }
         w.dunLockOnIndex = sorted;
@@ -452,8 +395,8 @@ namespace dc::game
         int n2 = 1;
         int nowMonstorUnit = w.nowMonstorUnit;
         int dunLockOnIndex = w.dunLockOnIndex;
-        int n3 = (dunLockOnIndex << 2) + dunLockOnIndex;
-        int n4 = (n3 + (n3 << 2)) << 4;
+        int n3 = dunLockOnIndex * 5;
+        int n4 = n3 * 80;
         int n5 = n4 + nowMonstorUnit;
         if (Pointer<MonsterSlot>(n5 + 0x1e3d0)->state != 2 || int(Member(MonsterSlot, life, uint32_t(n5 + 0x1e3f4))) <= 0)
             n2 = 0;
@@ -465,8 +408,8 @@ namespace dc::game
         Float distVector2 = DistVector2(frame + 0x60, frame + 0x50);
         int nowMonstorUnit2 = w.nowMonstorUnit;
         int dunLockOnIndex2 = w.dunLockOnIndex;
-        int n6 = (dunLockOnIndex2 << 2) + dunLockOnIndex2;
-        int n7 = (n6 + (n6 << 2)) << 4;
+        int n6 = dunLockOnIndex2 * 5;
+        int n7 = n6 * 80;
         if (distVector2 >= asFloat(Member(MonsterSlot, lockOnDist, uint32_t(n7 + nowMonstorUnit2 + 0x1e4e8))) * f)
             n2 = 0;
         if (int16_t(Member(MonsterSlot, half040, uint32_t(n7 + nowMonstorUnit2 + 0x1e410))) != 2)
@@ -477,8 +420,8 @@ namespace dc::game
             Member(FVector, y, frame + 0x74) = 0;
             Float distVector22 = DistVector2(frame + 0x70, frame + 0x80);
             int dunLockOnIndex3 = w.dunLockOnIndex;
-            int n8 = (dunLockOnIndex3 << 2) + dunLockOnIndex3;
-            if (distVector22 <= 8.0f + asFloat(Member(MonsterSlot, radius, uint32_t(((n8 + (n8 << 2)) << 4) + w.nowMonstorUnit + 0x1e414))) && asFloat(Member(FVector, y, frame + 0x64)) > 10.0f + asFloat(Member(FVector, y, frame + 0x54)))
+            int n8 = dunLockOnIndex3 * 5;
+            if (distVector22 <= 8.0f + asFloat(Member(MonsterSlot, radius, uint32_t(n8 * 80 + w.nowMonstorUnit + 0x1e414))) && asFloat(Member(FVector, y, frame + 0x64)) > 10.0f + asFloat(Member(FVector, y, frame + 0x54)))
                 n2 = 0;
             Float f2 = asFloat(Member(FVector, y, frame + 0x64)) - asFloat(Member(FVector, y, frame + 0x54));
             if (f2 < 0.0f)
@@ -491,14 +434,14 @@ namespace dc::game
         int n10 = frame + 0x5c;
         Member(FVector, w, uint32_t(n10)) = Float(1.0f).bits;
         int dunLockOnIndex4 = w.dunLockOnIndex;
-        int n11 = (dunLockOnIndex4 << 2) + dunLockOnIndex4;
-        int n12 = ((n11 + (n11 << 2)) << 4) + w.nowMonstorUnit;
+        int n11 = dunLockOnIndex4 * 5;
+        int n12 = n11 * 80 + w.nowMonstorUnit;
         if (Member(MonsterSlot, lockOnTrg, uint32_t(n12 + 0x1e4cc)))
             sceVu0CopyVector(frame + 0x50, n12 + 0x1e4d0);
         sceVu0CopyVector(0x1dc4500, frame + 0x50);
         int dunLockOnIndex5 = w.dunLockOnIndex;
-        int n13 = (dunLockOnIndex5 << 2) + dunLockOnIndex5;
-        int n14 = ((n13 + (n13 << 2)) << 4) + w.nowMonstorUnit;
+        int n13 = dunLockOnIndex5 * 5;
+        int n14 = n13 * 80 + w.nowMonstorUnit;
         Float dunCursorScale = asFloat(w.dunCursorScale);
         Float f3 = (12.0f + dunCursorScale) * asFloat(Member(MonsterSlot, lockOnWidth, uint32_t(n14 + 0x1e4e0)));
         Float f4 = (6.0f + dunCursorScale / 2.0f) * asFloat(Member(MonsterSlot, lockOnHeight, uint32_t(n14 + 0x1e4e4)));
@@ -515,8 +458,8 @@ namespace dc::game
         if (MGRotTransPers(frame + 0x90, frame + 0x50, 0))
         {
             int dunLockOnIndex6 = w.dunLockOnIndex;
-            int n15 = (dunLockOnIndex6 << 2) + dunLockOnIndex6;
-            MonsterNameMake(int16_t(Member(MonsterSlot, half042, uint32_t(((n15 + (n15 << 2)) << 4) + w.nowMonstorUnit + 0x1e412))));
+            int n15 = dunLockOnIndex6 * 5;
+            MonsterNameMake(int16_t(Member(MonsterSlot, half042, uint32_t(n15 * 80 + w.nowMonstorUnit + 0x1e412))));
             int n16 = frame + 0x94;
             MonsterNamePosSet(int(*Pointer<uint32_t>(frame + 0x90) - 27648) >> 4, int(*Pointer<uint32_t>(n16) - 30976) >> 4);
             enemyLifeGage().gaugeX = int(*Pointer<uint32_t>(frame + 0x90) - 27648) >> 4;
@@ -533,13 +476,13 @@ namespace dc::game
         if ((weaponId == 303 || weaponId == 312) && w.dunTarget)
         {
             int dunLockOnIndex7 = w.dunLockOnIndex;
-            int n17 = (dunLockOnIndex7 << 2) + dunLockOnIndex7;
-            if (int16_t(Member(MonsterSlot, half042, uint32_t(((n17 + (n17 << 2)) << 4) + w.nowMonstorUnit + 0x1e412))) > 0 && fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f) < 3)
+            int n17 = dunLockOnIndex7 * 5;
+            if (int16_t(Member(MonsterSlot, half042, uint32_t(n17 * 80 + w.nowMonstorUnit + 0x1e412))) > 0 && fptosi(100.0f * Float(rand()) / 2.1474836e+09f) < 3)
             {
                 int dunLockOnIndex8 = w.dunLockOnIndex;
-                int n18 = (dunLockOnIndex8 << 2) + dunLockOnIndex8;
-                int half042 = int16_t(Member(MonsterSlot, half042, uint32_t(((n18 + (n18 << 2)) << 4) + w.nowMonstorUnit + 0x1e412)));
-                CDngMessageMan_SetSteevMes(0x1ea7690, (((half042 << 2) + half042) << 1) + 4000);
+                int n18 = dunLockOnIndex8 * 5;
+                int half042 = int16_t(Member(MonsterSlot, half042, uint32_t(n18 * 80 + w.nowMonstorUnit + 0x1e412)));
+                CDngMessageMan_SetSteevMes(0x1ea7690, half042 * 10 + 4000);
             }
         }
         if (n2)
@@ -604,193 +547,90 @@ namespace dc::game
     }
 
     // int Run_TrapCircle(MAP_TRAP_CIRCLE *): a trap circle's effect on the player (ailments, the weapon).
-    DC_OVERLAY_ROUTINE(dun, 0x1dbfa70, "Run_TrapCircle__FP15MAP_TRAP_CIRCLE", calls, v0)
+    DC_OVERLAY_FUNCTION(dun, 0x1dbfa70, "Run_TrapCircle__FP15MAP_TRAP_CIRCLE", int, Run_TrapCircle, (Pointer<TrapCircle> a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        World &w = world();
+        if (!a0)
+            return 0;
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int n = dunStatus.address + 17222;
+        int money = dunStatus->money;
+        int chara = int8_t(dunStatus->chara);
+        int n2 = int8_t(*Pointer<uint8_t>(dunStatus.address + 17216 + chara));
+        int n3 = n2 * 248;
+        int n4 = dunStatus.address + chara * 2728 + n3 + 17676;
+        int n5 = -1;
+        int n6 = 0;
+        int effect = a0->effect;
+        int n7 = int16_t(*Pointer<uint16_t>(n3 + (chara * 2728 + dunStatus.address) + 17676));
+        int n8 = *Pointer<uint32_t>((chara << 2) + 0x1dc1b00);
+        if (n7 == n8 || n7 == n8 + 1)
+            effect = 0;
+        if (uint32_t(effect) < 10)
         {
-        case 0x1dbfb4c: goto L1dbfb4c;
-        case 0x1dbfb64: goto L1dbfb64;
-        case 0x1dbfbbc: goto L1dbfbbc;
-        case 0x1dbfbcc: goto L1dbfbcc;
-        case 0x1dbfbdc: goto L1dbfbdc;
-        case 0x1dbfbec: goto L1dbfbec;
-        case 0x1dbfc04: goto L1dbfc04;
-        case 0x1dbfc40: goto L1dbfc40;
-        case 0x1dbfc50: goto L1dbfc50;
-        case 0x1dbfc60: goto L1dbfc60;
-        case 0x1dbfb58: goto L1dbfb58;
-        case 0x1dbfb80: goto L1dbfb80;
-        case 0x1dbfbf8: goto L1dbfbf8;
-        case 0x1dbfc24: goto L1dbfc24;
-        case 0x1dbfc84: goto L1dbfc84;
-        case 0x1dbfc90: goto L1dbfc90;
-        case 0x1dbfca4: goto L1dbfca4;
-        default: break;
-        }
-        call.open(0x80, saves);
-        if (r[4].ud[0] != 0)
-        {
-            r[20].ud[0] = sx(world().dunStatus);
-            r[22].ud[0] = sx(r[20].uw[0] + 0x4346);
-            r[21].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]);
-            r[2] = r[21];
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[20].uw[0])));
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[20].uw[0] + 0x4340) + r[8].uw[0])));
-            r[3].ud[0] = sx((r[6].uw[0] << 5) - r[6].uw[0]);
-            r[7].ud[0] = sx(r[3].uw[0] << 3);
-            r[6].ud[0] = 0xaa8;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[6].uw[0]);
-            r[3].ud[0] = sx((r[20].uw[0] + r[3].uw[0]) + r[7].uw[0]);
-            r[19].ud[0] = sx(r[3].uw[0] + 0x450c);
-            r[16].ud[0] = sx(0xffffffff);
-            r[17] = {};
-            r[18].ud[0] = sx(DC_FIELD(TrapCircle, effect, call.ram, r[4].uw[0]));
-            r[3].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[8].uw[0], r[6].uw[0]);
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + (r[3].uw[0] + r[20].uw[0])) + 0x450c)));
-            r[6].ud[0] = sx(r[8].uw[0] << 2);
-            r[3].ud[0] = 0x1dc0000;
-            r[3].ud[0] = sx(0x1dc1b00u + r[6].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
-            if (r[7].ud[0] == r[3].ud[0])
-                goto L1dbfb20;
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            if (r[7].ud[0] == r[3].ud[0])
+            jumpTable();
+            switch (effect)
             {
-            L1dbfb20:
-                r[18] = {};
-            }
-            r[1].ud[0] = r[18].ud[0] < 0xa ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            case 0:
+                BtSetStatusErr(8);
+                n6 = 225;
+                break;
+            case 1:
             {
-                r[3].ud[0] = 0x1dc0000;
-                r[6].ud[0] = 0x1dc33a0;
-                r[3].ud[0] = sx(word(call, (r[18].uw[0] << 2) + r[6].uw[0]));
-                {
-                    const uint32_t target = r[3].uw[0];
-                    if (call.checkpoint(8, target))
-                        return;
-                    if (call.jump(target))
-                        return;
-                    switch (target)
-                    {
-                    case 0x1dbfb4c: goto L1dbfb4c;
-                    case 0x1dbfb64: goto L1dbfb64;
-                    case 0x1dbfbbc: goto L1dbfbbc;
-                    case 0x1dbfbcc: goto L1dbfbcc;
-                    case 0x1dbfbdc: goto L1dbfbdc;
-                    case 0x1dbfbec: goto L1dbfbec;
-                    case 0x1dbfc04: goto L1dbfc04;
-                    case 0x1dbfc40: goto L1dbfc40;
-                    case 0x1dbfc50: goto L1dbfc50;
-                    case 0x1dbfc60: goto L1dbfc60;
-                    default: break;
-                    }
-                    call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                    return;
-                }
-            L1dbfb4c:
-                r[4].ud[0] = 8;
-                if (call.callGuest(8, 0x1b1bb0, 0x1dbfb58)) // BtSetStatusErr
-                    return;
-            L1dbfb58:
-                r[17].ud[0] = 0xe1;
-                goto L1dbfc68;
-            L1dbfb64:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                f[0] = gpWord(call, -0x7cf8);
-                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1dbfb80)) // fptosi
-                    return;
-            L1dbfb80:
-                r[4].ud[0] = sx(r[2].uw[0] + 0xa);
-                r[3].ud[0] = 0xffff;
-                r[2].ud[0] = sd(sx(r[21].uw[0] + r[4].uw[0])) < sd(r[3].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                }
+                int n9 = fptosi(Float(money) * asFloat(*Pointer<uint32_t>(0x2a1af8))) + 10;
+                if (money + n9 >= 65535)
+                    dunStatus->money = 65535;
                 else
-                {
-                    r[2].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                    DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                }
-                r[17].ud[0] = 0xe1;
-                goto L1dbfc68;
-            L1dbfbbc:
-                r[16] = {};
-                r[17].ud[0] = 0xe1;
-                goto L1dbfc68;
-            L1dbfbcc:
-                r[16].ud[0] = 2;
-                r[17].ud[0] = 0xe1;
-                goto L1dbfc68;
-            L1dbfbdc:
-                r[16].ud[0] = 4;
-                r[17].ud[0] = 0xe1;
-                goto L1dbfc68;
-            L1dbfbec:
-                r[4].ud[0] = sx(world().nowMonstorUnit);
-                if (call.callGuest(8, 0x1d8360, 0x1dbfbf8)) // CMonstorUnit::AllBin2
-                    return;
-            L1dbfbf8:
-                r[17].ud[0] = 0xe2;
-                goto L1dbfc68;
-            L1dbfc04:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7ba0), f[1]);
-                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1dbfc24)) // fptosi
-                    return;
-            L1dbfc24:
-                if (sd(r[2].ud[0]) <= 0)
-                {
-                    r[2] = {};
-                }
-                DC_MEMBER(CDngStatusData, money, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                r[17].ud[0] = 0xe2;
-                goto L1dbfc68;
-            L1dbfc40:
-                r[16].ud[0] = 1;
-                r[17].ud[0] = 0xe2;
-                goto L1dbfc68;
-            L1dbfc50:
-                r[16].ud[0] = 3;
-                r[17].ud[0] = 0xe2;
-                goto L1dbfc68;
-            L1dbfc60:
-                r[16].ud[0] = 5;
-                r[17].ud[0] = 0xe2;
+                    dunStatus->money += n9;
+                n6 = 225;
+                break;
             }
-        L1dbfc68:
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[16].ud[0] != r[2].ud[0])
+            case 2:
+                n5 = 0;
+                n6 = 225;
+                break;
+            case 3:
+                n5 = 2;
+                n6 = 225;
+                break;
+            case 4:
+                n5 = 4;
+                n6 = 225;
+                break;
+            case 5:
+                CMonstorUnit_AllBin2(w.nowMonstorUnit);
+                n6 = 226;
+                break;
+            case 6:
             {
-                r[4] = r[19];
-                r[5] = r[16];
-                if (call.callGuest(8, 0x20fce0, 0x1dbfc84)) // WeaponDataChangeByRGate
-                    return;
-            L1dbfc84:
-                r[4].ud[0] = sx(world().nowWeaponHave);
-                if (call.callGuest(8, 0x225aa0, 0x1dbfc90)) // SetWeaponAttachStatus
-                    return;
+                Float f = Float(money);
+                int fptosi2 = fptosi(f - asFloat(*Pointer<uint32_t>(0x2a1c50)) * f);
+                if (fptosi2 <= 0)
+                    fptosi2 = 0;
+                Member(CDngStatusData, money, uint32_t(n)) = fptosi2;
+                n6 = 226;
+                break;
             }
-        L1dbfc90:
-            r[4] = r[17];
-            r[5].ud[0] = sx(0xffffffff);
-            r[6] = {};
-            if (call.callGuest(8, 0x15a6b0, 0x1dbfca4)) // SndSePlay
-                return;
-        L1dbfca4:
-            r[2] = r[18];
+            case 7:
+                n5 = 1;
+                n6 = 226;
+                break;
+            case 8:
+                n5 = 3;
+                n6 = 226;
+                break;
+            default:
+                n5 = 5;
+                n6 = 226;
+                break;
+            }
         }
-        call.close(0x80, saves);
+        if (n5 != -1)
+        {
+            WeaponDataChangeByRGate(n4, n5);
+            SetWeaponAttachStatus(w.nowWeaponHave);
+        }
+        SndSePlay(n6, -1, 0);
+        return effect;
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dbfa70, 0x1dbfb4c, 0x1dbfb64, 0x1dbfbbc, 0x1dbfbcc, 0x1dbfbdc, 0x1dbfbec, 0x1dbfc04,
-                            0x1dbfc40, 0x1dbfc50, 0x1dbfc60, 0x1dbfb58, 0x1dbfb80, 0x1dbfbf8, 0x1dbfc24, 0x1dbfc84,
-                            0x1dbfc90, 0x1dbfca4);
 }

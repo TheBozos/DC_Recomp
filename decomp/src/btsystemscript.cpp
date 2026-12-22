@@ -212,8 +212,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         edEventInfo().player = 0x1ea1d20;
         for (int i = 0; turn(i < 6); i++)
         {
-            int n = (i << 5) + i;
-            Member(CNPCharacter, rootFrame, uint32_t(((n + (n << 2)) << 5) + 0x1ea851c)) = 0;
+            int n = i * 33;
+            Member(CNPCharacter, rootFrame, uint32_t(n * 160 + 0x1ea851c)) = 0;
         }
         edEventInfo().villagers = 0x1ea8460;
         edEventInfo().charaBlockBase = 32;
@@ -239,7 +239,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         btEventInfo().fadeBetween = 1;
         for (int i3 = 0; turn(i3 < 32); i3++)
         {
-            int n2 = ((i3 << 1) + i3) << 2;
+            int n2 = i3 * 12;
             Pointer<BtObjHandle>(n2 + 0x1d56800)->frame = 0;
             Member(BtObjHandle, npc, uint32_t(n2 + 0x1d56804)) = 0;
         }
@@ -264,12 +264,12 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Member(FVector, y, frame + 0x34) = (asFloat(Member(FVector, y, frame + 0x34)) + 16.0f).bits;
         Member(FVector, z, frame + 0x38) = (asFloat(Member(FVector, z, frame + 0x38)) - 3.0f).bits;
         int dunNumber = w.dunNumber;
-        int setBombEffect = SetBombEffect(frame + 0x30, 1, (((dunNumber << 2) + dunNumber) << 2) + 20, asFloat(*Pointer<uint32_t>(0x2a1940)));
+        int setBombEffect = SetBombEffect(frame + 0x30, 1, dunNumber * 20 + 20, asFloat(*Pointer<uint32_t>(0x2a1940)));
         if (setBombEffect != -1)
         {
             int dunCollision = w.dunCollision;
             sceVu0Normalize(frame + 0x50, frame + 0x40);
-            sceVu0ScaleVectorXYZ(dunCollision + (((setBombEffect << 2) + setBombEffect) << 5) + 32, frame + 0x50, asFloat(*Pointer<uint32_t>(0x2a1940)));
+            sceVu0ScaleVectorXYZ(dunCollision + setBombEffect * 160 + 32, frame + 0x50, asFloat(*Pointer<uint32_t>(0x2a1940)));
         }
         btActStatus().bombWait = 30;
         return 1;
@@ -370,9 +370,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // int CHK_ATRA_HAVE(RS_STACKDATA *, int): whether an Atla is had (GetAtraTipNowHave).
     DC_FUNCTION(0x1bc7f0, "_CHK_ATRA_HAVE__FP12RS_STACKDATAi", int, _CHK_ATRA_HAVE, (int a0, int a1))
     {
+        World &w = world();
         int stackInt2 = GetStackInt2(a0);
-        int atraTipNowHave = GetAtraTipNowHave(stackInt2, int8_t(Pointer<CDngStatusData>(world().dunStatus)->dungeon));
-        at_104698(0x29bd28);
+        int atraTipNowHave = GetAtraTipNowHave(stackInt2, int8_t(Pointer<CDngStatusData>(w.dunStatus)->dungeon));
+        printf(int(0x29bd28), stackInt2, int(int8_t(Pointer<CDngStatusData>(w.dunStatus)->dungeon)), atraTipNowHave);
         SetStack3(a0 + 8, atraTipNowHave);
         return 1;
     }
@@ -381,7 +382,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bc990, "_GET_NOW_USER_ID__FP12RS_STACKDATAi", int, _GET_NOW_USER_ID, (int a0, int a1))
     {
         int chara = int8_t(Pointer<CDngStatusData>(world().dunStatus)->chara);
-        at_104698(0x29bd38);
+        printf(int(0x29bd38), chara);
         SetStack3(a0, chara);
         return 1;
     }
@@ -478,7 +479,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // int GetPieroItem(int, int, int *, int *): the clown's prize item picked.
     DC_FUNCTION(0x1bfab0, "GetPieroItem__FiiPiPi", void, GetPieroItem, (int a0, int a1, int a2, int a3))
     {
-        Pointer<PieroPrizeSet> prizes(Element(DunPrizeTables, prizes, uint32_t(((a0 + ((a1 << 3) - a1)) << 2) + 0x279cf0)));
+        Pointer<PieroPrizeSet> prizes(Element(DunPrizeTables, prizes, uint32_t(((a0 + a1 * 7) << 2) + 0x279cf0)));
         int n = a0 << 2;
         int chances = Element(DunPrizeTables, chances, uint32_t(n + 0x279d30));
         if (int8_t(Pointer<CDngStatusData>(world().dunStatus)->floor) < int(Element(DunPrizeTables, deepFloors, uint32_t(n + 0x279d70))))
@@ -489,10 +490,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int fptosi3 = -1;
             while (turn(fptosi2 == -1))
             {
-                fptosi2 = fptosi(Float(count0) * Float(at_1046f8()) / 2.1474836e+09f);
+                fptosi2 = fptosi(Float(count0) * Float(rand()) / 2.1474836e+09f);
                 if (fptosi2 >= count0)
                     fptosi2 = 0;
-                int fptosi4 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+                int fptosi4 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
                 if (int16_t(*Pointer<uint16_t>((prizes->items0[fptosi2] << 1) + chances - 2)) >= fptosi4)
                     fptosi2 = -1;
             }
@@ -505,10 +506,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     return;
                 }
                 loopTurned();
-                fptosi3 = fptosi(Float(count1) * Float(at_1046f8()) / 2.1474836e+09f);
+                fptosi3 = fptosi(Float(count1) * Float(rand()) / 2.1474836e+09f);
                 if (fptosi3 >= count1)
                     fptosi3 = 0;
-                int fptosi5 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+                int fptosi5 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
                 if (int16_t(*Pointer<uint16_t>((prizes->items1[fptosi3] << 1) + chances - 2)) >= fptosi5)
                     fptosi3 = -1;
             }
@@ -519,10 +520,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         int fptosi7 = -1;
         while (turn(fptosi6 == -1))
         {
-            fptosi6 = fptosi(Float(count02) * Float(at_1046f8()) / 2.1474836e+09f);
+            fptosi6 = fptosi(Float(count02) * Float(rand()) / 2.1474836e+09f);
             if (fptosi6 >= count02)
                 fptosi6 = 0;
-            int fptosi8 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+            int fptosi8 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
             if (int16_t(*Pointer<uint16_t>((prizes->items0[fptosi6 + 130] << 1) + chances - 2)) >= fptosi8)
                 fptosi6 = -1;
         }
@@ -535,10 +536,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 return;
             }
             loopTurned();
-            fptosi7 = fptosi(Float(count12) * Float(at_1046f8()) / 2.1474836e+09f);
+            fptosi7 = fptosi(Float(count12) * Float(rand()) / 2.1474836e+09f);
             if (fptosi7 >= count12)
                 fptosi7 = 0;
-            int fptosi9 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+            int fptosi9 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
             if (int16_t(*Pointer<uint16_t>((prizes->items1[fptosi7 + 130] << 1) + chances - 2)) >= fptosi9)
                 fptosi7 = -1;
         }
@@ -555,14 +556,14 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL(GetObjHDL(stackInt2));
         if (stackInt22 != -1)
         {
-            int searchFrame = CDungeonParts_GetSearchFrame(w.nowDngMap + (((((stackInt22 << 3) - stackInt22) << 2) + stackInt22) << 4) + 1168, stackString2);
+            int searchFrame = CDungeonParts_GetSearchFrame(w.nowDngMap + stackInt22 * 464 + 1168, stackString2);
             if (searchFrame)
             {
                 objHDL->frame = searchFrame;
                 objHDL->kind = 0;
                 return 1;
             }
-            at_104698(0x29bcd0);
+            printf(int(0x29bcd0), stackString2);
             objHDL->frame = 0;
             objHDL->kind = 0;
             return 1;
@@ -574,7 +575,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             objHDL->kind = 0;
             return 1;
         }
-        at_104698(0x29bd00);
+        printf(int(0x29bd00), stackString2);
         objHDL->frame = 0;
         objHDL->kind = 0;
         return 1;
@@ -589,7 +590,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL(GetObjHDL(stackInt2));
         if (stackInt22 < 0 || stackInt22 >= 4)
         {
-            at_104698(0x29bd48);
+            printf(int(0x29bd48));
             return 1;
         }
         Pointer<DngNpc> dngNpc(w.nowDngMap + stackInt22 * 4912 + 48624);
@@ -809,10 +810,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     *Pointer<uint32_t>(n5) = Pointer<IntVector>(frame + 0xa0)->x;
                     *Pointer<uint32_t>(frame + 0xc4) = *Pointer<uint32_t>(frame + 0xd4);
                     *Pointer<uint32_t>(frame + 0xc8) = *Pointer<uint32_t>(frame + 0xd8);
-                    Pointer<IntRect>(frame + 0x180)->x = 96;
+                    Pointer<IntRect>(frame + 0x180)->x = Float(Float::raw(0x60)).bits;
                     Member(IntRect, y, frame + 0x184) = cells;
-                    Member(IntRect, w, frame + 0x188) = 64;
-                    Member(IntRect, h, frame + 0x18c) = 48;
+                    Member(IntRect, w, frame + 0x188) = Float(Float::raw(0x40)).bits;
+                    Member(IntRect, h, frame + 0x18c) = Float(Float::raw(0x30)).bits;
                     set3DSprite2(0, texture2, frame + 0x180, frame + 0xa0, n4, n5, n3, fptoui(asFloat(Element(CWeaponElement, alphas, uint32_t(n2)))));
                 }
             }
@@ -846,27 +847,27 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (i2 >= int16_t(self->count))
                 return fptosi2;
             loopTurned();
-            Float f = 2.0f + 6.0f * Float(at_1046f8()) / 2.1474836e+09f;
+            Float f = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
             int n = i2 << 2;
             Pointer<CWeaponElement> weaponElement2(n + self.address);
             weaponElement2->sizes[0] = f.bits;
             weaponElement2->scales[0] = Float(1.0f).bits;
-            Pointer<CWeaponElement>(n + self.address)->alphas[0] = (1.0f + 48.0f * Float(at_1046f8()) / 2.1474836e+09f).bits;
+            Pointer<CWeaponElement>(n + self.address)->alphas[0] = (1.0f + 48.0f * Float(rand()) / 2.1474836e+09f).bits;
             int n2 = i2 << 1;
             Pointer<CWeaponElement>(n2 + self.address)->fading[0] = 0;
             Float spread = asFloat(self->spread);
-            Float f2 = 2.0f * (spread * Float(at_1046f8())) / 2.1474836e+09f - spread;
+            Float f2 = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
             int n3 = i2 << 4;
             Pointer<FVector>(n3 + self.address + 32)->x = f2.bits;
             Float spread2 = asFloat(self->spread);
-            Member(FVector, y, uint32_t(n3 + self.address + 36)) = (spread2 * Float(at_1046f8()) / 2.1474836e+09f - spread2 / 2.0f).bits;
+            Member(FVector, y, uint32_t(n3 + self.address + 36)) = (spread2 * Float(rand()) / 2.1474836e+09f - spread2 / 2.0f).bits;
             Float spread3 = asFloat(self->spread);
-            Float f3 = 2.0f * (spread3 * Float(at_1046f8())) / 2.1474836e+09f - spread3;
+            Float f3 = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
             int n4 = n3 + self.address;
             Member(FVector, z, uint32_t(n4 + 40)) = f3.bits;
             Member(FVector, w, uint32_t(n4 + 44)) = Float(1.0f).bits;
-            fptosi2 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-            Pointer<CWeaponElement>(n2 + self.address)->cells[0] = ((fptosi2 << 1) + fptosi2) << 4;
+            fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+            Pointer<CWeaponElement>(n2 + self.address)->cells[0] = fptosi2 * 48;
             i2++;
         }
     }
@@ -874,7 +875,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // CWeaponElement::Step_Fire(): it calls rand, fptosi.
     DC_FUNCTION(0x1b9e20, "Step_Fire__14CWeaponElementFv", void, CWeaponElement_Step_Fire, (Pointer<CWeaponElement> self))
     {
-        int i, i2, n, n2, at_1046f82, n3, n4, fptosi2, n5, emitTime;
+        int i, i2, n, n2, rand2, n3, n4, fptosi2, n5, emitTime;
         int i3, n6, n7, n8, n9, n10, fptosi3;
         Pointer<CWeaponElement> weaponElement, weaponElement2, weaponElement3, weaponElement4, weaponElement5;
         Float f, f2, f3, f4, spread, f5, spread2, spread3, f6, f7;
@@ -888,9 +889,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 i++;
             else
             {
-                at_1046f82 = at_1046f8();
+                rand2 = rand();
                 n3 = (i2 << 4) + self.address;
-                Member(FVector, y, uint32_t(n3 + 36)) = (asFloat(Member(FVector, y, uint32_t(n3 + 36))) + (asFloat(*Pointer<uint32_t>(0x2a1c04)) + asFloat(*Pointer<uint32_t>(0x2a1d34)) * Float(at_1046f82) / 2.1474836e+09f)).bits;
+                Member(FVector, y, uint32_t(n3 + 36)) = (asFloat(Member(FVector, y, uint32_t(n3 + 36))) + (asFloat(*Pointer<uint32_t>(0x2a1c04)) + asFloat(*Pointer<uint32_t>(0x2a1d34)) * Float(rand2) / 2.1474836e+09f)).bits;
                 weaponElement2 = Pointer<CWeaponElement>(n + self.address);
                 n4 = weaponElement2.address + 1184;
                 f = asFloat(weaponElement2->scales[0]) - asFloat(*Pointer<uint32_t>(0x2a1c04));
@@ -902,8 +903,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 }
                 if (int16_t(self->cellTimer) == 4)
                 {
-                    fptosi2 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                    self->cells[i2] = ((fptosi2 << 1) + fptosi2) << 4;
+                    fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[i2] = fptosi2 * 48;
                 }
                 weaponElement3 = Pointer<CWeaponElement>((i2 << 1) + self.address);
                 n5 = weaponElement3.address + 1722;
@@ -946,27 +947,27 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                         break;
                     i3++;
                 }
-                f4 = 2.0f + 6.0f * Float(at_1046f8()) / 2.1474836e+09f;
+                f4 = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
                 weaponElement5 = Pointer<CWeaponElement>(n6 + self.address);
                 weaponElement5->sizes[0] = f4.bits;
                 weaponElement5->scales[0] = Float(1.0f).bits;
-                Element(CWeaponElement, alphas, uint32_t(n7)) = (1.0f + 48.0f * Float(at_1046f8()) / 2.1474836e+09f).bits;
+                Element(CWeaponElement, alphas, uint32_t(n7)) = (1.0f + 48.0f * Float(rand()) / 2.1474836e+09f).bits;
                 n8 = i3 << 1;
                 Pointer<CWeaponElement>(n8 + self.address)->fading[0] = 0;
                 spread = asFloat(self->spread);
-                f5 = 2.0f * (spread * Float(at_1046f8())) / 2.1474836e+09f - spread;
+                f5 = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                 n9 = i3 << 4;
                 Pointer<FVector>(n9 + self.address + 32)->x = f5.bits;
                 spread2 = asFloat(self->spread);
-                Member(FVector, y, uint32_t(n9 + self.address + 36)) = (spread2 * Float(at_1046f8()) / 2.1474836e+09f - spread2 / 2.0f).bits;
+                Member(FVector, y, uint32_t(n9 + self.address + 36)) = (spread2 * Float(rand()) / 2.1474836e+09f - spread2 / 2.0f).bits;
                 spread3 = asFloat(self->spread);
-                f6 = 2.0f * (spread3 * Float(at_1046f8())) / 2.1474836e+09f - spread3;
+                f6 = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
                 n10 = n9 + self.address;
                 Member(FVector, z, uint32_t(n10 + 40)) = f6.bits;
                 Member(FVector, w, uint32_t(n10 + 44)) = Float(1.0f).bits;
-                fptosi3 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                Pointer<CWeaponElement>(n8 + self.address)->cells[0] = ((fptosi3 << 1) + fptosi3) << 4;
-                f7 = Float(at_1046f8());
+                fptosi3 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                Pointer<CWeaponElement>(n8 + self.address)->cells[0] = fptosi3 * 48;
+                f7 = Float(rand());
                 self->emitWait = fptosi(Float(int16_t(self->emitInterval)) * f7 / 2.1474836e+09f) + 1;
             }
         }
@@ -1011,10 +1012,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     *Pointer<uint32_t>(n5) = Pointer<IntVector>(frame + 0x90)->x;
                     *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
                     *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    Pointer<IntRect>(frame + 0xf0)->x = 48;
+                    Pointer<IntRect>(frame + 0xf0)->x = Float(Float::raw(0x30)).bits;
                     Member(IntRect, y, frame + 0xf4) = cells;
-                    Member(IntRect, w, frame + 0xf8) = 48;
-                    Member(IntRect, h, frame + 0xfc) = 48;
+                    Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x30)).bits;
+                    Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x30)).bits;
                     set3DSprite2(0, texture2, frame + 0xf0, frame + 0x90, n4, n5, n3, fptoui(asFloat(Element(CWeaponElement, alphas, uint32_t(n)))));
                 }
             }
@@ -1347,13 +1348,13 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int boltTimes = int16_t(weaponElement2->boltTimes[0]);
             if (boltTimes <= 0)
             {
-                Float f2 = Float(at_1046f8());
+                Float f2 = Float(rand());
                 Pointer<CWeaponElement>(n3 + self.address)->boltFrom[0] = fptosi(Float(int16_t(self->count)) * f2 / 2.1474836e+09f);
-                Float f3 = Float(at_1046f8());
+                Float f3 = Float(rand());
                 Pointer<CWeaponElement>(n3 + self.address)->boltTo[0] = fptosi(Float(int16_t(self->count)) * f3 / 2.1474836e+09f);
-                int fptosi2 = fptosi(6.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                Element(CWeaponElement, boltTimes, uint32_t(n4)) = (fptosi2 << 1) + fptosi2 + 3;
-                Pointer<CWeaponElement>(n3 + self.address)->boltFrames[0] = fptosi(4.0f * Float(at_1046f8()) / 2.1474836e+09f);
+                int fptosi2 = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
+                Element(CWeaponElement, boltTimes, uint32_t(n4)) = fptosi2 * 3 + 3;
+                Pointer<CWeaponElement>(n3 + self.address)->boltFrames[0] = fptosi(4.0f * Float(rand()) / 2.1474836e+09f);
             }
             else if (!(boltTimes % 3))
             {
@@ -1393,8 +1394,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
                     Pointer<IntRect>(frame + 0x110)->x = 0;
                     Member(IntRect, y, frame + 0x114) = 0;
-                    Member(IntRect, w, frame + 0x118) = 48;
-                    Member(IntRect, h, frame + 0x11c) = 48;
+                    Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x30)).bits;
+                    Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x30)).bits;
                     set3DSprite2(0, texture2, frame + 0x110, frame + 0x90, n3, n4, n2, fptoui(asFloat(Element(CWeaponElement, alphas, uint32_t(n)))));
                 }
             }
@@ -1429,15 +1430,15 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int y = drawThunderFrame->boltCells[0].y;
             Pointer<IntRect>(frame + 0x120)->x = drawThunderFrame->boltCells[0].x;
             Member(IntRect, y, frame + 0x124) = y;
-            Member(IntRect, w, frame + 0x128) = 24;
-            Member(IntRect, h, frame + 0x12c) = 104;
+            Member(IntRect, w, frame + 0x128) = Float(Float::raw(0x18)).bits;
+            Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x68)).bits;
             set3DSprite2(0, texture2, frame + 0x120, frame + 0x90, n8, n9, n10, fptoui(asFloat(*Pointer<uint32_t>(0x2a1c24)) * asFloat(self->alphas[int16_t(weaponElement2->boltFrom[0])])));
             i2++;
         }
     }
 
     // BtSystemScriptEventInfoInit(): it calls EdEventAllClear.
-    DC_FUNCTION(0x1bb060, "BtSystemScriptEventInfoInit__Fv", int, BtSystemScriptEventInfoInit, ())
+    DC_FUNCTION(0x1bb060, "BtSystemScriptEventInfoInit__Fv", void, BtSystemScriptEventInfoInit, ())
     {
         btEventInfo().nextEvent = -1;
         btEventInfo().runEvent = -1;
@@ -1460,8 +1461,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         edEventInfo().player = 0x1ea1d20;
         for (int i = 0; turn(i < 6); i++)
         {
-            int n = (i << 5) + i;
-            Member(CNPCharacter, rootFrame, uint32_t(((n + (n << 2)) << 5) + 0x1ea851c)) = 0;
+            int n = i * 33;
+            Member(CNPCharacter, rootFrame, uint32_t(n * 160 + 0x1ea851c)) = 0;
         }
         edEventInfo().villagers = 0x1ea8460;
         edEventInfo().charaBlockBase = 32;
@@ -1475,7 +1476,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             {
                 edEventInfo().mesWin[1] = 0x1ebab60;
                 edEventInfo().mesWin[2] = 0x1ebc320;
-                return EdEventAllClear();
+                EdEventAllClear();
+                return;
             }
             loopTurned();
             Element(EdEventInfo, mesWin, uint32_t((i2 << 2) + 0x1d3d3d0)) = 0;
@@ -1487,8 +1489,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bb200, "GetObjHDL__Fi", int, GetObjHDL, (int a0))
     {
         if (a0 >= 0 && a0 < 32)
-            return (((a0 << 1) + a0) << 2) + 0x1d56800;
-        at_104698(0x29bc90);
+            return a0 * 12 + 0x1d56800;
+        printf(int(0x29bc90));
         return 0;
     }
 
@@ -1533,9 +1535,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL(GetObjHDL(stackInt2));
         if (!objHDL->kind)
         {
-            int frame = objHDL->frame;
-            if (frame)
-                CFrame_SetPosition2(frame, stackFloat2, stackFloat22, stackFloat23);
+            int frame2 = objHDL->frame;
+            if (frame2)
+                CFrame_SetPosition2(frame2, stackFloat2, stackFloat22, stackFloat23);
         }
         if (objHDL->kind == 1)
         {
@@ -1559,13 +1561,13 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL(GetObjHDL(stackInt2));
         if (!objHDL->kind)
         {
-            int frame = objHDL->frame;
-            if (frame)
+            int frame2 = objHDL->frame;
+            if (frame2)
             {
-                CFrame_SetRotType(frame, 2);
+                CFrame_SetRotType(frame2, 2);
                 Float angleLimit = AngleLimit(stackFloat2);
                 Float angleLimit2 = AngleLimit(stackFloat22);
-                CFrame_SetRotation(frame, angleLimit, angleLimit2, AngleLimit(stackFloat23));
+                CFrame_SetRotation(frame2, angleLimit, angleLimit2, AngleLimit(stackFloat23));
             }
         }
         if (objHDL->kind == 1)
@@ -1590,14 +1592,14 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL(GetObjHDL(stackInt2));
         if (!objHDL->kind)
         {
-            Pointer<CFrame> frame(objHDL->frame);
-            if (frame)
+            Pointer<CFrame> frame2(objHDL->frame);
+            if (frame2)
             {
                 int n = 2;
                 if (stackInt22)
                     n = 1;
-                frame->attr.drawFlags = n;
-                frame->collisionFlags = n;
+                frame2->attr.drawFlags = n;
+                frame2->collisionFlags = n;
             }
         }
         if (objHDL->kind != 1)
@@ -1720,7 +1722,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_WAITS(0x1bce40);
 
     // _RESET_MAIN_CHR(RS_STACKDATA *, int): it calls selectChrUnit.
-    DC_ROUTINE(0x1bcee0, "_RESET_MAIN_CHR__FP12RS_STACKDATAi", calls, v0)
+    DC_ROUTINE(0x1bcee0, "_RESET_MAIN_CHR__FP12RS_STACKDATAi", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
@@ -1779,8 +1781,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         btEventInfo().beeNo = GetStackInt2(a0);
         int beeNo = btEventInfo().beeNo;
-        int n = (beeNo << 5) + beeNo;
-        InitBee(Member(CNPCharacter, rootFrame, uint32_t(((n + (n << 2)) << 5) + 0x1ea851c)), 15);
+        int n = beeNo * 33;
+        InitBee(Member(CNPCharacter, rootFrame, uint32_t(n * 160 + 0x1ea851c)), 15);
         return 1;
     }
 
@@ -1848,9 +1850,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // AddSystemEventScript(): it calls printf.
     DC_FUNCTION(0x1bd800, "AddSystemEventScript__Fv", void, AddSystemEventScript, ())
     {
-        int i, n, func2, i2, no;
+        int i, n, func2, i2, no, no2;
         i = 0;
-        while (turn(true))
+        do
         {
             n = i << 3;
             func2 = Pointer<BtExtendFunc>(n + 0x26b310)->func;
@@ -1858,21 +1860,22 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 return;
             for (i2 = 0; turn(i2 < i); i2++)
             {
-                if (Member(BtExtendFunc, no, uint32_t(n + 0x26b314)) == Member(BtExtendFunc, no, uint32_t((i2 << 3) + 0x26b314)))
+                no = Member(BtExtendFunc, no, uint32_t(n + 0x26b314));
+                if (no == Member(BtExtendFunc, no, uint32_t((i2 << 3) + 0x26b314)))
                     goto L1;
             }
-            no = Member(BtExtendFunc, no, uint32_t(n + 0x26b314));
-            if (no >= 0 && no < 1500)
-                *Pointer<uint32_t>((no << 2) + 0x1d4a630) = func2;
+            no2 = Member(BtExtendFunc, no, uint32_t(n + 0x26b314));
+            if (no2 >= 0 && no2 < 1500)
+                *Pointer<uint32_t>((no2 << 2) + 0x1d4a630) = func2;
             else
-                at_104698(0x29bd80);
+                printf(int(0x29bd80));
             i++;
-        }
+        } while (turn(true));
     L1:
-        at_104698(0x29bd60);
-        while (turn(true))
+        printf(int(0x29bd60), no, i2, n, func2);
+        do
         {
-        }
+        } while (turn(true));
     }
 
     // PresetSmallItemNo_Get(int, int, int, int): it calls memcpy, GetNumHowManyItemsHave, printf, rand, fptosi.
@@ -1880,25 +1883,25 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         Frame<0x5d0> frame;
         Pointer<SmallItemList> smallItemList;
-        int n, at_1033b02, i, n2, n3, n4, i2, n5, floor2, n6;
+        int n, memcpy2, i, n2, n3, n4, i2, n5, floor2, n6;
         int i3, n7, i4, i5, items, i6, fptosi2, i7, fptosi3, candidates;
         int i8, i9, items2, i10, fptosi4, i11, fptosi5, candidates2;
         Pointer<PresetSmallItemFrame> presetSmallItemFrame, presetSmallItemFrame2;
         Float f, f2;
-        smallItemList = Pointer<SmallItemList>(*Pointer<uint32_t>(((a0 + ((a2 << 3) - a2)) << 2) + 0x2763d0));
+        smallItemList = Pointer<SmallItemList>(*Pointer<uint32_t>(((a0 + a2 * 7) << 2) + 0x2763d0));
         n = a0 << 2;
-        at_1033b02 = at_1033b0(frame + 0x2b0, n + 0x279d30, 380);
+        memcpy2 = memcpy(frame + 0x2b0, n + 0x279d30, 380);
         for (i = 257; turn(i < 380); i++)
         {
-            at_1033b02 = GetNumHowManyItemsHave(i);
-            if (at_1033b02 > 0)
+            memcpy2 = GetNumHowManyItemsHave(i);
+            if (memcpy2 > 0)
             {
-                if (at_1033b02 == 1)
+                if (memcpy2 == 1)
                 {
                     n2 = (i << 1) + (frame + 0);
                     Element(PresetSmallItemFrame, chances, uint32_t(n2 + 686)) -= 10;
                 }
-                if (at_1033b02 >= 2)
+                if (memcpy2 >= 2)
                 {
                     n3 = (i << 1) + (frame + 0);
                     Element(PresetSmallItemFrame, chances, uint32_t(n3 + 686)) -= 20;
@@ -1910,7 +1913,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         }
         i2 = 0;
         n5 = -1;
-        while (turn(true))
+        do
         {
             floor2 = smallItemList[i2].floor;
             if (floor2 == -1)
@@ -1919,7 +1922,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (n6 == floor2)
                 n5 = n6;
             i2++;
-        }
+        } while (turn(true));
         if (n5 == -1)
         {
             if (a1 < int(Element(DunPrizeTables, deepFloors, uint32_t(n + 0x279d70))))
@@ -1928,18 +1931,18 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 n5 = 255;
         }
         i3 = 0;
-        while (turn(true))
+        do
         {
-            n7 = ((i3 << 6) + i3) << 3;
+            n7 = i3 * 520;
             if (n5 == Pointer<SmallItemList>(smallItemList.address + n7)->floor)
                 break;
             i3++;
             if (i3 >= 128)
             {
-                at_104698(0x29bde0);
+                printf(int(0x29bde0), i3, n5);
                 return -1;
             }
-        }
+        } while (turn(true));
         if (a3)
         {
             i4 = 0;
@@ -1961,14 +1964,14 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             i6 = 0;
             do
             {
-                f = Float(i5) * Float(at_1046f8()) / 2.1474836e+09f;
+                f = Float(i5) * Float(rand()) / 2.1474836e+09f;
                 fptosi2 = fptosi(f);
                 i7 = fptosi2;
                 if (f - Float(fptosi2) > 0.0f)
                     i7++;
                 if (i7 < 0 || i7 >= i5)
                     i7 = 0;
-                fptosi3 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+                fptosi3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
                 candidates = Pointer<PresetSmallItemFrame>(frame + 0)->candidates[i7];
                 if (int16_t(presetSmallItemFrame->chances[candidates - 345]) < fptosi3)
                     goto L1;
@@ -1979,7 +1982,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             return candidates;
         }
         if (a3)
-            return at_1033b02;
+            return memcpy2;
         i8 = 0;
         i9 = 0;
         for (;;)
@@ -2001,14 +2004,14 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         i10 = 0;
         do
         {
-            f2 = Float(i9) * Float(at_1046f8()) / 2.1474836e+09f;
+            f2 = Float(i9) * Float(rand()) / 2.1474836e+09f;
             fptosi4 = fptosi(f2);
             i11 = fptosi4;
             if (f2 - Float(fptosi4) > 0.0f)
                 i11++;
             if (i11 < 0 || i11 >= i9)
                 i11 = 0;
-            fptosi5 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+            fptosi5 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
             candidates2 = Pointer<PresetSmallItemFrame>(frame + 0)->candidates[i11];
             if (int16_t(presetSmallItemFrame2->chances[candidates2 - 345]) < fptosi5)
                 goto L2;

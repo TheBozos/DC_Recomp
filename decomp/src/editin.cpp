@@ -51,334 +51,95 @@ namespace dc::game
 
     // int EditInInit(float scale, char *name): 0. s0 name, then the villager and the background file; s1 the
     // villager's offset, then the file's copy; f20 scale (saved at sp + 0).
-    DC_ROUTINE(0x19be30, "EditInInit__FfPc", calls, v0)
+    DC_FUNCTION(0x19be30, "EditInInit__FfPc", void, EditInInit, (Float scale, int name))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        MGSetFogParm(Float(10000), Float(50000), 0, 0, 0, 255.0f, 255.0f);
+        memset(w.interiorInfo, 0, 17600);
+        Pointer<InteriorInfo>(w.interiorInfo)->projection = Float(800.0f).bits;
+        strcpy(w.interiorInfo, name);
+        PlayTimeCountFlag(1);
+        w.simpleEvent = 0;
+        LoadScript2();
+        w.interiorScale = scale.bits;
+        fptosi(scale / 3.0f);
+        edNPCBuffer().used = 0;
+        for (int i = 0; turn(i < 10); i++)
         {
-        case 0x19be90: goto fog;
-        case 0x19bea4: goto cleared;
-        case 0x19bec0: goto named;
-        case 0x19becc: goto counting;
-        case 0x19bed8: goto script;
-        case 0x19bef4: goto third;
-        case 0x19bf08: goto villager;
-        case 0x19bf30: goto initialised;
-        case 0x19bf5c: goto textures;
-        case 0x19bf68: goto file;
-        case 0x19bf90: goto allocated;
-        case 0x19bfa8: goto copied;
-        case 0x19bfb8: goto info;
-        case 0x19bfc0: goto data;
-        case 0x19c00c: goto printed;
-        case 0x19c014: goto charas;
-        case 0x19c03c: goto render;
-        case 0x19c050: goto light;
-        case 0x19c060: goto ambient;
-        case 0x19c070: goto colour;
-        case 0x19c0b0: goto faded;
-        case 0x19c0cc: goto fadeIn;
-        case 0x19c100: goto placed;
-        case 0x19c124: goto moved;
-        case 0x19c130: goto jumped;
-        case 0x19c148: goto turned;
-        case 0x19c180: goto position;
-        case 0x19c1a8: goto heard;
-        case 0x19c1c0: goto again;
-        case 0x19c1d0: goto door;
-        case 0x19c1d8: goto moveInit;
-        case 0x19c1f0: goto follow;
-        case 0x19c240: goto events;
-        case 0x19c248: goto work;
-        case 0x19c26c: goto workPrinted;
-        case 0x19c274: goto frameImage;
-        case 0x19c280: goto menus;
-        case 0x19c288: goto out;
-        default: break;
+            int n = i * 33;
+            int n2 = n * 160;
+            CNPCharacter_Initialize(n2 + kVillagers);
+            *Pointer<uint32_t>(n2 + 0x1d2701c) = 54;
         }
-        call.open(0x60, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[20] = f[12];
-        r[16] = r[4];
-        f[12] = bozo::ps2f::fromInt(0x2710u); // fog 10000 .. 50000, colour (0, 0, 0), 255, 255
-        f[0] = 0xc350;
-        f[13] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x437f0000;
-        f[14] = r[2].uw[0];
-        f[15] = f[14];
-        r[4] = {};
-        r[5] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x12e010, 0x19be90)) // MGSetFogParm
-            return;
-    fog:
-        r[4].ud[0] = sx(world().interiorInfo);
-        r[5] = {};
-        r[6].ud[0] = 0x44c0;
-        if (call.callGuest(8, 0x103568, 0x19bea4)) // memset
-            return;
-    cleared:
-        r[3].ud[0] = 0x44480000; // 800.0
-        r[2].ud[0] = sx(world().interiorInfo);
-        DC_FIELD(InteriorInfo, projection, call.ram, r[2].uw[0]) = r[3].uw[0];
-        r[4].ud[0] = sx(world().interiorInfo);
-        r[5] = r[16];
-        if (call.callGuest(8, 0x105568, 0x19bec0)) // strcpy
-            return;
-    named:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, 0x140f20, 0x19becc)) // PlayTimeCountFlag
-            return;
-    counting:
-        world().simpleEvent = 0;
-        if (call.callGuest(8, 0x19b9a0, 0x19bed8)) // LoadScript
-            return;
-    script:
-        world().interiorScale = f[20];
-        r[2].ud[0] = 0x40400000;
-        f[0] = 0x40400000;
-        f[12] = bozo::fdiv(call.ctx, f[20], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x19bef4)) // fptosi(scale / 3), unused
-            return;
-    third:
-        r[1].ud[0] = 0x1d20000;
-        edNPCBuffer(call.ram).used = 0;
-        r[16] = {};
-        for (;;)
+        LoadTexture2();
+        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(1));
+        if (readBGFile)
         {
-            r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x19bf08))
-                return;
-        villager:
-            r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-            r[17].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            r[2].ud[0] = sx(kVillagers);
-            r[4].ud[0] = sx(kVillagers + r[17].uw[0]);
-            if (call.callGuest(8, 0x1569e0, 0x19bf30)) // CNPCharacter::Initialize
-                return;
-        initialised:
-            r[3].ud[0] = 0x36;
-            r[2].ud[0] = sx(kVillagers + 0x148c + r[17].uw[0]); // 0x1D2701C
-            word(call, r[2].uw[0]) = 0x36;
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
+            int n1_Alloc = CDataAlloc2_1_Alloc(kAllocator, (int(readBGFile->size) >> 4) + 1);
+            memcpy(n1_Alloc, readBGFile->data, readBGFile->size);
+            LoadInfo(n1_Alloc, readBGFile->size);
         }
-        static_assert(kVillagers + 0x148c == 0x1d2701c && kVillagerSize == 0x14a0);
-        if (call.callGuest(8, 0x19ecb0, 0x19bf5c)) // LoadTexture
-            return;
-    textures:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, 0x13ec60, 0x19bf68)) // GetReadBGFile
-            return;
-    file:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) + 1);
-            r[2].ud[0] = 0x1d20000;
-            r[4].ud[0] = sx(kAllocator);
-            if (call.callGuest(8, 0x1278a0, 0x19bf90)) // CDataAlloc2<1>::Alloc
-                return;
-        allocated:
-            r[17] = r[2];
-            r[6].ud[0] = sx(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0]));
-            r[4] = r[17];
-            r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            if (call.callGuest(8, 0x1033b0, 0x19bfa8)) // memcpy
-                return;
-        copied:
-            r[4] = r[17];
-            r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0]));
-            if (call.callGuest(8, 0x19fb70, 0x19bfb8)) // LoadInfo
-                return;
-        }
-    info:
-        if (call.callGuest(8, 0x19eed0, 0x19bfc0)) // LoadData
-            return;
-    data: // the allocator's work area after its used blocks, its free blocks; printf("buffer %d\n", free)
-        r[1].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(edNPCBuffer(call.ram).used);
-        r[3].ud[0] = sx(edNPCBuffer(call.ram).base + (r[4].uw[0] << 4));
-        r[5].ud[0] = sx(edNPCBuffer(call.ram).size - r[4].uw[0]);
-        edVillagerBuffer(call.ram).base = r[3].uw[0];
-        edVillagerBuffer(call.ram).size = r[5].uw[0];
-        edVillagerBuffer(call.ram).used = 0;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29b2b8; // "buffer %d\n"
-        if (call.callGuest(8, 0x104698, 0x19c00c)) // printf
-            return;
-    printed:
-        if (call.callGuest(8, 0x19eec0, 0x19c014)) // LoadChara
-            return;
-    charas:
-        r[2].ud[0] = 0x40a00000;
-        f[13] = 0x40a00000; // 5.0
-        r[3].ud[0] = sx(world().interiorInfo);
-        r[2].ud[0] = 0xffff;
-        f[0] = 0xffff;
-        f[14] = bozo::ps2f::fromInt(f[0]);
-        f[12] = DC_FIELD(InteriorInfo, projection, call.ram, r[3].uw[0]);
-        if (call.callGuest(8, 0x12d6e0, 0x19c03c)) // MGSetRenderInfo
-            return;
-    render:
-        r[2].ud[0] = sx(world().interiorInfo);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x4e0);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x520);
-        if (call.callGuest(8, 0x12dc20, 0x19c050)) // MGSetPLight
-            return;
-    light:
-        r[2].ud[0] = sx(world().interiorInfo);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x4d0);
-        if (call.callGuest(8, 0x12dd00, 0x19c060)) // MGSetAmbient
-            return;
-    ambient:
-        r[2].ud[0] = sx(world().interiorInfo);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x560);
-        if (call.callGuest(8, 0x12e210, 0x19c070)) // MGSetBGColor
-            return;
-    colour:
-        r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(world().edExchangeInfo.chara);
-        world().interiorChara = r[2].uw[0];
-        r[2].ud[0] = 1;
+        LoadData();
+        int used = edNPCBuffer().used;
+        int n3 = edNPCBuffer().size - used;
+        edVillagerBuffer().base = edNPCBuffer().base + (used << 4);
+        edVillagerBuffer().size = n3;
+        edVillagerBuffer().used = 0;
+        printf(int(0x29b2b8 /* "buffer %d\n" */), n3);
+        LoadChara();
+        MGSetRenderInfo(asFloat(Pointer<InteriorInfo>(w.interiorInfo)->projection), 5.0f, Float(65535));
+        int interiorInfo = w.interiorInfo;
+        MGSetPLight(interiorInfo + 1248, interiorInfo + 1312);
+        MGSetAmbient(w.interiorInfo + 1232);
+        MGSetBGColor(w.interiorInfo + 1376);
+        w.interiorChara = w.edExchangeInfo.chara;
         w.interiorCameraDistance = 1;
-        r[4].ud[0] = sx(world().interiorChara);
-        if (r[4].ud[0] != 0)
+        int interiorChara = w.interiorChara;
+        if (interiorChara)
+            callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara + 160) + 24), interiorChara, Float(0.0f), Float(0.0f), Float(0.0f));
+        EdFadeIn(64, 0.0f, 0.0f, 0.0f);
+        w.interiorDoorWord = 0;
+        w.interiorGameMode = 0;
+        Pointer<CMainChara>(w.interiorChara)->chara.clothWind = 0;
+        int interiorChara2 = w.interiorChara;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara2 + 160) + 24), interiorChara2, Float(0.0f), Float(0.0f), Float(0.0f));
+        int interiorChara3 = w.interiorChara;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara3 + 160) + 48), interiorChara3, Float(0.0f), Float(0.0f), Float(0.0f));
+        GetMapJumpPos(w.interiorChara);
+        int interiorChara4 = w.interiorChara;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara4 + 160) + 148), interiorChara4, int(-1));
+        if (int(*Pointer<uint32_t>(0x2a2828)) >= 0)
         {
-            f[13] = 0;
-            f[12] = f[13];
-            f[14] = f[13];
-            if (virtualCall(call, 0x18, 0x19c0b0))
-                return;
+            *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x26a640);
+            int interiorChara5 = w.interiorChara;
+            callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara5 + 160) + 160), interiorChara5, int(frame + 0x40));
+            Member(FVector, z, frame + 0x48) = (asFloat(Member(FVector, z, frame + 0x48)) - 10.0f).bits;
+            SndSetCamera2(frame + 0x40, frame + 0x50);
+            int interiorChara6 = w.interiorChara;
+            callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara6 + 160) + 160), interiorChara6, int(frame + 0x40));
+            EdDoorCloseSe(*Pointer<uint32_t>(0x2a2828), frame + 0x40);
         }
-    faded:
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[4].ud[0] = 0x40;
-        if (call.callGuest(8, 0x189710, 0x19c0cc)) // EdFadeIn
-            return;
-    fadeIn:
-        world().interiorDoorWord = 0;
-        world().interiorGameMode = 0;
-        r[2].ud[0] = sx(world().interiorChara);
-        DC_FIELD(CMainChara, chara.clothWind, call.ram, r[2].uw[0]) = 0;
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[4].ud[0] = sx(world().interiorChara);
-        if (virtualCall(call, 0x18, 0x19c100))
-            return;
-    placed:
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[4].ud[0] = sx(world().interiorChara);
-        if (virtualCall(call, 0x30, 0x19c124))
-            return;
-    moved:
-        r[4].ud[0] = sx(world().interiorChara);
-        if (call.callGuest(8, 0x19e2f0, 0x19c130)) // GetMapJumpPos
-            return;
-    jumped:
-        r[4].ud[0] = sx(world().interiorChara);
-        r[5].ud[0] = ~0ull;
-        if (virtualCall(call, 0x94, 0x19c148))
-            return;
-    turned:
-        r[2].ud[0] = sx(gpWord(call, kDoor));
-        if (sd(r[2].ud[0]) >= 0) // a door: its closing sound at the player, 10 lower
-        {
-            r[2].ud[0] = 0x26a640;
-            r[3].ud[0] = sx(call.sp() + 0x50);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            r[4].ud[0] = sx(world().interiorChara);
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (virtualCall(call, 0xa0, 0x19c180))
-                return;
-        position:
-            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
-            r[2].ud[0] = 0x41200000;
-            f[0] = bozo::fsub(call.ctx, f[1], 0x41200000u);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48) = f[0];
-            r[4].ud[0] = sx(call.sp() + 0x40);
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x159740, 0x19c1a8)) // SndSetCamera
-                return;
-        heard:
-            r[4].ud[0] = sx(world().interiorChara);
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (virtualCall(call, 0xa0, 0x19c1c0))
-                return;
-        again:
-            r[4].ud[0] = sx(gpWord(call, kDoor));
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x172160, 0x19c1d0)) // EdDoorCloseSe
-                return;
-        }
-    door:
-        if (call.callGuest(8, 0x169fd0, 0x19c1d8)) // EdMoveCharaInit
-            return;
-    moveInit:
+        EdMoveCharaInit();
         w.interiorCameraFrame = 0;
-        world().interiorMapWord = 0;
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = kFollow;
-        if (call.callGuest(8, 0x124b10, 0x19c1f0)) // CCameraFollow::FollowOff
-            return;
-    follow:
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = kFollow;
-        world().interiorCamera = kFollow;
-        world().interiorStartEvent = static_cast<uint32_t>(w.interiorEvent);
-        r[2].ud[0] = ~0ull;
-        world().interiorSystemEvent = r[2].uw[0];
-        world().interiorEvents[0] = 0;
-        world().interiorEvents[1] = 0;
-        world().interiorEvents[2] = 0;
-        world().interiorEvents[3] = 0;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).interiorPartsCount = world().interiorPartsNum;
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4d5f0;
-        edEventInfo(call.ram).interiorParts = 0x1d4d5f0;
-        if (call.callGuest(8, 0x197220, 0x19c240)) // EdInitEventParam
-            return;
-    events:
-        if (call.callGuest(8, 0x19bda0, 0x19c248)) // InitWorkBuffer
-            return;
-    work: // printf("buffer %d\n", the work buffer's size - its used blocks)
-        r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(edWorkBuffer(call.ram).size);
-        r[5].ud[0] = sx(r[3].uw[0] - edWorkBuffer(call.ram).used);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29b2b8;
-        if (call.callGuest(8, 0x104698, 0x19c26c)) // printf
-            return;
-    workPrinted:
-        if (call.callGuest(8, 0x173ed0, 0x19c274)) // EdSaveFrameImageInit
-            return;
-    frameImage:
-        r[4].ud[0] = ~0ull;
-        if (call.callGuest(8, 0x172cd0, 0x19c280)) // EdInitMenu
-            return;
-    menus:
-        if (call.callGuest(8, 0x171800, 0x19c288)) // EdInitSoundSrc
-            return;
-    out:
-        r[2] = {};
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x60, saves);
+        w.interiorMapWord = 0;
+        CCameraFollow_FollowOff(kFollow);
+        w.interiorCamera = kFollow;
+        w.interiorStartEvent = w.interiorEvent;
+        w.interiorSystemEvent = -1;
+        w.interiorEvents[0] = 0;
+        w.interiorEvents[1] = 0;
+        w.interiorEvents[2] = 0;
+        w.interiorEvents[3] = 0;
+        edEventInfo().interiorPartsCount = w.interiorPartsNum;
+        edEventInfo().interiorParts = 0x1d4d5f0;
+        EdInitEventParam();
+        InitWorkBuffer2();
+        printf(int(0x29b2b8 /* "buffer %d\n" */), int(edWorkBuffer().size - edWorkBuffer().used));
+        EdSaveFrameImageInit();
+        EdInitMenu(-1);
+        EdInitSoundSrc();
     }
-    DC_RESUMES(0x19be30, 0x19be90, 0x19bea4, 0x19bec0, 0x19becc, 0x19bed8, 0x19bef4, 0x19bf08, 0x19bf30, 0x19bf5c,
-               0x19bf68, 0x19bf90, 0x19bfa8, 0x19bfb8, 0x19bfc0, 0x19c00c, 0x19c014, 0x19c03c, 0x19c050, 0x19c060,
-               0x19c070, 0x19c0b0, 0x19c0cc, 0x19c100, 0x19c124, 0x19c130, 0x19c148, 0x19c180, 0x19c1a8, 0x19c1c0,
-               0x19c1d0, 0x19c1d8, 0x19c1f0, 0x19c240, 0x19c248, 0x19c26c, 0x19c274, 0x19c280, 0x19c288);
 
     // void MoveCamera(CCameraFollow *follow), the interior's: the right stick turns the camera (its x by a step) and
     // raises it (its y, the height kept above 30), buttons 8 and 4 turn it by fixed steps, and button 0x10 steps its
@@ -410,20 +171,19 @@ namespace dc::game
     // for the name, or where the player and camera are; then the fade out (100 frames), the ten villagers' words
     // cleared and the event to run on arrival (0x80 when none). s0 the time; s1 runEvent; s2 event; s3 door;
     // s4 entrance; s5 name.
-    DC_FUNCTION(0x17ede0, "GotoInterior__FPciiP14ED_EVENT_PARAMi", int, GotoInterior, (int name, int entrance, int door, Pointer<EdEventParam> event, int runEvent))
+    DC_FUNCTION(0x17ede0, "GotoInterior__FPciiP14ED_EVENT_PARAMi", void, GotoInterior, (int name, int entrance, int door, Pointer<EdEventParam> event, int runEvent))
     {
         Frame<0x150> frame;
         World &w = world();
-        // The camera's reference at the place, 14 higher.
         int n = door;
         int n2 = frame + 0x70;
         Float f = asFloat(*Pointer<uint32_t>(0x269490));
         *Pointer<Quad>(n2) = *Pointer<Quad>(0x269480);
         *Pointer<uint32_t>(n2 + 16) = f.bits;
-        EdGetTime(asFloat(w.editNowTime));
-        at_105568(0x1d1b500);
-        at_105058(frame + 0x90, 0x29ac68 /* "%sin/%s/%s%s" */);
-        at_105058(0x1d35980, 0x29ac78 /* "%s" */);
+        int edGetTime = EdGetTime(asFloat(w.editNowTime));
+        strcpy(0x1d1b500, name);
+        sprintf(int(frame + 0x90), int(0x29ac68 /* "%sin/%s/%s%s" */), int(0x1d1b3e0), name, name, int(*Pointer<uint32_t>((edGetTime << 2) + (frame + 0) + 112)));
+        sprintf(int(0x1d35980), int(0x29ac78 /* "%s" */), int(frame + 0x90));
         w.interiorEntrance = entrance;
         edNPCBuffer().used = 0;
         if (!event)
@@ -493,14 +253,13 @@ namespace dc::game
         EdFadeOut(100, 0.0f, 0.0f, 0.0f);
         for (int i = 0; turn(i < 10); i++)
         {
-            int n3 = (i << 5) + i;
-            Member(CNPCharacter, shown, uint32_t(((n3 + (n3 << 2)) << 5) + 0x1d27004)) = 0;
+            int n3 = i * 33;
+            Member(CNPCharacter, shown, uint32_t(n3 * 160 + 0x1d27004)) = 0;
         }
         w.interiorEvent = runEvent;
         if (runEvent >= 0)
-            return 1;
+            return;
         w.interiorEvent = 128;
-        return 1;
     }
 
     // void MainDraw(): the interior's frame, unless paused (gp - 0x6F94): the event flag (mode 5), two words from
@@ -517,562 +276,160 @@ namespace dc::game
     // GS use, reported plainly: the texture groups go through GetVif1Packet's packet to ReloadTexture, the frame
     // buffer copy (MGGetFBuffTex, MGMoveImage) and the Z buffer's state (MGSetGsZBUF), MGFillBox and set2DSprite
     // are GS packet calls; the port runs them natively.
-    DC_ROUTINE(0x19d2d0, "MainDraw__Fv", calls, none)
+    DC_FUNCTION(0x19d2d0, "MainDraw__Fv", void, MainDraw2, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x120> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        constexpr uint32_t kTextures = 0x1c75870, kPacket = 0x12e280, kReload = 0x133070, kGetTexture = 0x1312d0,
-                           kZbuf = 0x12eec0, kMesWin = 0x153310, kCharacters = 0x1d4f030;
-        constexpr int16_t kEffectGroup = -0x6fb8;
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto rect = [&](uint32_t at, uint32_t x, uint32_t y, uint32_t width, uint32_t height) {
-            local(at) = x;
-            local(at + 4) = y;
-            local(at + 8) = width;
-            local(at + 0xc) = height;
-        };
-        const auto mode = [&] { return sx(world().interiorGameMode); };
-        // CTextureManager::ReloadTexture(&textures, the packet in v0, group).
-        const auto reload = [&](uint32_t group, uint32_t ret) {
-            r[3].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5] = r[2];
-            r[6].ud[0] = group;
-            return call.callGuest(8, kReload, ret);
-        };
-        const auto character = [&] {
-            r[2].ud[0] = 0x11b0;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], 0x11b0);
-            r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = sx(kCharacters);
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        };
-        const auto mesWin = [&](uint32_t mes, uint32_t ret) {
-            r[2].ud[0] = 0x1d20000;
-            r[4].ud[0] = sx(mes);
-            return call.callGuest(8, kMesWin, ret); // ClsMes::DrawMesWin
-        };
-        const auto guard = [&](uint32_t &value, uint8_t &started) {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(started)));
-            if (r[2].ud[0] == 0)
-            {
-                value = 0;
-                r[2].ud[0] = 1;
-                started = 1;
-            }
-        };
-        switch (call.from)
-        {
-        case 0x19d348: goto placed;
-        case 0x19d360: goto truncated;
-        case 0x19d374: goto packet1;
-        case 0x19d38c: goto reloaded1;
-        case 0x19d3a0: goto animated;
-        case 0x19d3a8: goto animSet;
-        case 0x19d3c8: goto part;
-        case 0x19d404: goto partDrawn;
-        case 0x19d424: goto fbuff;
-        case 0x19d458: goto waterBuff;
-        case 0x19d480: goto moved;
-        case 0x19d494: goto ref;
-        case 0x19d4c0: goto zbufOff;
-        case 0x19d4cc: goto water;
-        case 0x19d4d8: goto zbufOn;
-        case 0x19d4f0: goto backSprites;
-        case 0x19d508: goto items;
-        case 0x19d51c: goto viewMode;
-        case 0x19d550: goto shown;
-        case 0x19d5b0: goto charactersDrawn;
-        case 0x19d5b8: goto packet2;
-        case 0x19d5d0: goto reloaded2;
-        case 0x19d608: goto effectStepped;
-        case 0x19d614: goto macroStepped;
-        case 0x19d624: goto groupStepped;
-        case 0x19d630: goto step;
-        case 0x19d64c: goto stepped;
-        case 0x19d664: goto effectStepped2;
-        case 0x19d684: goto effect;
-        case 0x19d694: goto checked;
-        case 0x19d6b0: goto effectDrawn;
-        case 0x19d6d4: goto groupDrawn;
-        case 0x19d6e0: goto draw;
-        case 0x19d6e8: goto packet3;
-        case 0x19d700: goto reloaded3;
-        case 0x19d71c: goto drawn;
-        case 0x19d744: goto reloaded4;
-        case 0x19d758: goto cursor;
-        case 0x19d770: goto sprites;
-        case 0x19d7a0: goto reloaded5;
-        case 0x19d7b0: goto mes1;
-        case 0x19d7d0: goto mes2;
-        case 0x19d7e0: goto mes3;
-        case 0x19d7f4: case 0x19d808: goto names;
-        case 0x19d810: goto systemStepped;
-        case 0x19d818: goto systemDrawn;
-        case 0x19d88c: goto packet4;
-        case 0x19d8a4: goto reloaded6;
-        case 0x19d8d8: goto filled;
-        case 0x19d8e4: goto bilinearOff;
-        case 0x19d91c: goto packet5;
-        case 0x19d938: goto pauseTexture;
-        case 0x19d954: goto fadeIn;
-        case 0x19d95c: goto out;
-        default: break;
-        }
-        call.open(0x120, saves);
-        r[3].ud[0] = sx(w.edDrawOff);
-        if (r[3].ud[0] != 0)
-            goto out;
-        r[3].ud[0] = mode();
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 1;
-            world().texAnimeStopped = 1;
-        }
+        if (w.edDrawOff)
+            return;
+        if (w.interiorGameMode == 5)
+            w.texAnimeStopped = 1;
         else
-            world().texAnimeStopped = 0;
-        r[1].ud[0] = 0x1d40000;
-        world().edMapFlag[0] = edEventInfo(call.ram).drawBack;
-        r[2].ud[0] = sx(edEventInfo(call.ram).drawShadow);
-        world().edMapFlag[1] = r[2].uw[0];
-        r[4].ud[0] = sx(world().interiorChara);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (virtualCall(call, 0xa0, 0x19d348))
-            return;
-    placed:
-        r[2].ud[0] = 0x40400000;
-        f[1] = 0x40400000; // 3.0f
-        f[0] = world().interiorScale;
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x19d360)) // __fixsfsi, unused
-            return;
-    truncated:
-        r[2].ud[0] = sx(world().edMapFlag[0]);
-        if (r[2].ud[0] == 0)
+            w.texAnimeStopped = 0;
+        w.edMapFlag[0] = edEventInfo().drawBack;
+        w.edMapFlag[1] = edEventInfo().drawShadow;
+        int interiorChara = w.interiorChara;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(interiorChara + 160) + 160), interiorChara, int(frame + 0x50));
+        fptosi(asFloat(w.interiorScale) / 3.0f);
+        if (!w.edMapFlag[0])
         {
-            if (call.callGuest(8, kPacket, 0x19d374)) // GetVif1Packet
-                return;
-        packet1:
-            if (reload(0xf, 0x19d38c))
-                return;
-        reloaded1:
-            r[2].ud[0] = 0x1d50000;
-            r[4].ud[0] = sx(0x1d4bda0);
-            r[5].ud[0] = 0xf;
-            if (call.callGuest(8, 0x167170, 0x19d3a0)) // CTextureAnime::TexAnime
-                return;
-        animated:
-            if (call.callGuest(8, 0x19f9b0, 0x19d3a8)) // setTexAnim
-                return;
-        animSet:
-            r[2].ud[0] = 0x270000;
-            r[2].ud[0] = sx(0x26a650);
-            r[3].ud[0] = sx(call.sp() + 0x60);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            r[16] = {};
-            goto parts;
-            for (;;)
+            CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 15);
+            CTextureAnime_TexAnime(0x1d4bda0, 15);
+            setTexAnim();
+            *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x26a650);
+            for (int i = 0; turn(i < w.interiorPartsNum); i++)
             {
-            part:
-                r[3].ud[0] = sx((r[16].uw[0] << 3) - r[16].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = sx(0x1d4d5f0);
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                f[12] = world().interiorScale;
-                r[5].ud[0] = sx(call.sp() + 0x60);
-                r[6] = {};
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x19b260, 0x19d404)) // CMapParts::DrawParts
-                    return;
-            partDrawn:
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-            parts:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(world().interiorPartsNum)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x19d3c8))
-                    return;
+                int n = i * 7;
+                CMapParts_DrawParts(n * 96 + 0x1d4d5f0, asFloat(w.interiorScale), frame + 0x60, 0, 0, 0);
             }
         }
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        if (call.callGuest(8, 0x12f130, 0x19d424)) // MGGetFBuffTex
-            return;
-    fbuff:
-        rect(0x70, 0, 0, 0x280, 0xe0);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29b310); // "water_buff"
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x19d458)) // CTextureManager::GetTexture
-            return;
-    waterBuff:
-        r[6].ud[0] = sx(call.sp() + 0x108);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x28};
-        DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[7] = {};
-        r[8] = {};
-        r[9] = {};
-        if (call.callGuest(8, 0x12f210, 0x19d480)) // MGMoveImage
-            return;
-    moved:
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(kFollow);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x1246a0, 0x19d494)) // CCamera::GetRef
-            return;
-    ref:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7410)};
-        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
-        r[5].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x114};
-        r[3].ud[0] = 1;
-        r[2].ud[0] = r[5].ud[0] & sx(0xfffffffe);
-        r[2].ud[0] |= r[3].ud[0];
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x114} = static_cast<uint8_t>(r[2].uw[0]);
-        if (call.callGuest(8, kZbuf, 0x19d4c0)) // MGSetGsZBUF
-            return;
-    zbufOff:
-        r[4].ud[0] = sx(world().interiorCamera);
-        if (call.callGuest(8, 0x19d980, 0x19d4cc)) // DrawWaterSurface
-            return;
-    water:
-        r[4].ud[0] = sx(call.gpRelative(-0x7410));
-        if (call.callGuest(8, kZbuf, 0x19d4d8))
-            return;
-    zbufOn:
-        r[3].ud[0] = mode();
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            if (call.callGuest(8, 0x198c70, 0x19d4f0)) // EdEventBackSpriteDraw
-                return;
-        }
-    backSprites:
-        r[3].ud[0] = mode();
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            if (call.callGuest(8, 0x173380, 0x19d508)) // EdDrawItem
-                return;
-        }
-    items:
-        r[17] = {};
-        r[18].ud[0] = 3;
-        r[19].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x16a120, 0x19d51c)) // EdCheckViewMode
-            return;
-    viewMode:
-        if (r[2].ud[0] != 0)
-            r[18] = {};
-        r[4].ud[0] = mode();
-        r[2].ud[0] = 2;
-        if (r[4].ud[0] == r[2].ud[0])
-        {
-            r[19] = {};
-        }
+        MGGetFBuffTex(frame + 0x100);
+        *Pointer<uint32_t>(frame + 0x70) = 0;
+        *Pointer<uint32_t>(frame + 0x74) = 0;
+        *Pointer<uint32_t>(frame + 0x78) = 640;
+        *Pointer<uint32_t>(frame + 0x7c) = 224;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b310 /* "water_buff" */, -1);
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x108);
+        gsTex0Reg->value = *Pointer<uint64_t>(texture2 + 40);
+        MGMoveImage(frame + 0x100, frame + 0x70, gsTex0Reg, 0, 0, 0);
+        CCamera_GetRef(kFollow, frame + 0x80);
+        Pointer<GsZbufReg> gsZbufReg(frame + 0x110);
+        gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
+        *Pointer<uint8_t>(frame + 0x114) = (*Pointer<uint8_t>(frame + 0x114) & -2) | 1;
+        MGSetGsZBUF(gsZbufReg);
+        DrawWaterSurface(w.interiorCamera);
+        MGSetGsZBUF(0x2a23e0);
+        if (w.interiorGameMode == 4)
+            EdEventBackSpriteDraw();
+        if (w.interiorGameMode == 4)
+            EdDrawItem();
+        int n2 = 0;
+        int n3 = 3;
+        int n4 = frame + 0x90;
+        if (EdCheckViewMode())
+            n3 = 0;
+        int interiorGameMode = w.interiorGameMode;
+        if (interiorGameMode == 2)
+            n4 = 0;
         else
         {
-            r[16] = {};
-            goto shownTest;
-            for (;;)
+            for (int i2 = 0; turn(i2 < 10); i2++)
+                *Pointer<uint32_t>((i2 << 2) + (frame + 0) + 144) = 3;
+        }
+        if (interiorGameMode == 4)
+        {
+            n2 = 0x1d3d1d0;
+            n3 = 3;
+        }
+        EdDrawCharacter(w.interiorChara, n3, 10, kVillagers, n4, 1, n2);
+        CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 24);
+        *Pointer<Quad>(frame + 0xc0) = *Pointer<Quad>(0x26a660);
+        if (w.interiorGameMode != 5 || !w.edPaused)
+        {
+            EditEffectStep();
+            EffectMacroStep(frame + 0xc0);
+            CEffectGroup_Step(0x2a2838, 1);
+            for (int i3 = 0; turn(i3 < 4); i3++)
+                CCharacter_Step(i3 * 4528 + 0x1d4f030);
+        }
+        EditEffectStep2();
+        if (!w.edMapFlag[0])
+        {
+            int i4 = w.interiorInfo + 7472;
+            int i5 = 0;
+            while (turn(i5 < w.mapEffectCount))
             {
-            shown:
-                r[3].ud[0] = 3;
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x90) = 3;
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-            shownTest:
-                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x19d550))
-                    return;
+                if (CheckEditEffect(i4, asFloat(w.interiorScale)))
+                    DrawEditEffect(i4, w.interiorCamera, 0x2a2838);
+                i5++;
+                i4 += 112;
             }
         }
-        r[2].ud[0] = 4;
-        if (r[4].ud[0] == r[2].ud[0])
+        CEffectGroup_Draw(0x2a2838);
+        for (int i6 = 0; turn(i6 < 4); i6++)
         {
-            r[2].ud[0] = 0x1d40000;
-            r[17].ud[0] = sx(0x1d3d1d0);
-            r[18].ud[0] = 3;
+            CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), i6 + 50);
+            CCharacter_Draw(i6 * 4528 + 0x1d4f030);
         }
-        r[4].ud[0] = sx(world().interiorChara);
-        r[5] = r[18];
-        r[6].ud[0] = 0xa;
-        r[2].ud[0] = 0x1d20000;
-        r[7].ud[0] = sx(kVillagers);
-        r[8] = r[19];
-        r[9].ud[0] = 1;
-        r[10] = r[17];
-        if (call.callGuest(8, 0x1725f0, 0x19d5b0)) // EdDrawCharacter
-            return;
-    charactersDrawn:
-        if (call.callGuest(8, kPacket, 0x19d5b8))
-            return;
-    packet2:
-        if (reload(0x18, 0x19d5d0))
-            return;
-    reloaded2:
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = sx(0x26a660);
-        r[3].ud[0] = sx(call.sp() + 0xc0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[3].ud[0] = mode();
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
+        CTextureManager_ReloadTexture(0x1c75870, 0, 20);
+        EdDrawSysCursor(w.interiorInfo + 11056, 32);
+        if (w.interiorGameMode == 4)
+            EdEventSpriteDraw();
+        if (uint32_t(w.interiorGameMode - 3) < 2)
         {
-            r[2].ud[0] = sx(w.edPaused);
-            if (r[2].ud[0] != 0)
-                goto effects2;
-        }
-        if (call.callGuest(8, 0x166d10, 0x19d608)) // EditEffectStep
-            return;
-    effectStepped:
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        if (call.callGuest(8, 0x164b30, 0x19d614)) // EffectMacroStep
-            return;
-    macroStepped:
-        r[4].ud[0] = sx(call.gpRelative(kEffectGroup));
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x1649f0, 0x19d624)) // CEffectGroup::Step
-            return;
-    groupStepped:
-        r[16] = {};
-        goto steps;
-        for (;;)
-        {
-        step:
-            character();
-            if (call.callGuest(8, 0x138530, 0x19d64c)) // CCharacter::Step
-                return;
-        stepped:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        steps:
-            r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x19d630))
-                return;
-        }
-    effects2:
-        if (call.callGuest(8, 0x166de0, 0x19d664)) // EditEffectStep2
-            return;
-    effectStepped2:
-        r[2].ud[0] = sx(world().edMapFlag[0]);
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(world().interiorInfo);
-            r[17].ud[0] = sx(r[2].uw[0] + 0x1d30);
-            r[16] = {};
-            goto effectTest;
-        effect:
-            r[4] = r[17];
-            f[12] = world().interiorScale;
-            if (call.callGuest(8, 0x166bb0, 0x19d694)) // CheckEditEffect
-                return;
-        checked:
-            if (r[2].ud[0] != 0)
+            CTextureManager_ReloadTexture(0x1c75870, 0, editMes1().fontTexture);
+            ClsMes_DrawMesWin(0x1d1b550);
+            if (w.interiorGameMode == 4)
             {
-                r[4] = r[17];
-                r[5].ud[0] = sx(world().interiorCamera);
-                r[6].ud[0] = sx(call.gpRelative(kEffectGroup));
-                if (call.callGuest(8, 0x166e10, 0x19d6b0)) // DrawEditEffect
-                    return;
-            }
-        effectDrawn:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-            r[17].ud[0] = sx(r[17].uw[0] + 0x70);
-        effectTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(static_cast<uint32_t>(w.mapEffectCount))) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x19d684))
-                    return;
-                goto effect;
+                ClsMes_DrawMesWin(0x1d1e4d0);
+                ClsMes_DrawMesWin(0x1d22c10);
             }
         }
-        r[4].ud[0] = sx(call.gpRelative(kEffectGroup));
-        if (call.callGuest(8, 0x164a60, 0x19d6d4)) // CEffectGroup::Draw
-            return;
-    groupDrawn:
-        r[16] = {};
-        goto drawTest;
-        for (;;)
-        {
-        draw:
-            if (call.callGuest(8, kPacket, 0x19d6e8))
-                return;
-        packet3:
-            r[6].ud[0] = sx(r[16].uw[0] + 0x32);
-            r[3].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5] = r[2];
-            if (call.callGuest(8, kReload, 0x19d700))
-                return;
-        reloaded3:
-            character();
-            if (call.callGuest(8, 0x139310, 0x19d71c)) // CCharacter::Draw
-                return;
-        drawn:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        drawTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x19d6e0))
-                return;
-        }
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = 0;
-        r[6].ud[0] = 0x14;
-        if (call.callGuest(8, kReload, 0x19d744))
-            return;
-    reloaded4:
-        r[2].ud[0] = sx(world().interiorInfo);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x2b30);
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x17cbf0, 0x19d758)) // EdDrawSysCursor
-            return;
-    cursor:
-        r[3].ud[0] = mode();
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            if (call.callGuest(8, 0x1989d0, 0x19d770)) // EdEventSpriteDraw
-                return;
-        }
-    sprites:
-        r[2].ud[0] = sx(static_cast<uint32_t>(mode()) - 3u);
-        r[1].ud[0] = r[2].ud[0] < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = 0;
-            r[1].ud[0] = 0x1d20000;
-            r[6].ud[0] = sx(editMes1(call.ram).fontTexture);
-            if (call.callGuest(8, kReload, 0x19d7a0))
-                return;
-        reloaded5:
-            if (mesWin(0x1d1b550, 0x19d7b0))
-                return;
-        mes1:
-            r[3].ud[0] = mode();
-            r[2].ud[0] = 4;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                if (mesWin(0x1d1e4d0, 0x19d7d0))
-                    return;
-            mes2:
-                if (mesWin(0x1d22c10, 0x19d7e0))
-                    return;
-            }
-        }
-    mes3:
-        r[2].ud[0] = mode();
-        if (r[2].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x20ee70, 0x19d7f4)) // MonsterNameDraw
-                return;
-        }
+        if (!w.interiorGameMode)
+            MonsterNameDraw();
         else
+            MonsterNameMake(-1);
+        EdSystemMesStep();
+        EdSystemMesDraw();
+        if (!w.interiorMainDrawStarted[0])
         {
-            r[4].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x20ed90, 0x19d808)) // MonsterNameMake
-                return;
+            w.interiorMainDrawStatic[0] = 0;
+            w.interiorMainDrawStarted[0] = 1;
         }
-    names:
-        if (call.callGuest(8, 0x173660, 0x19d810)) // EdSystemMesStep
-            return;
-    systemStepped:
-        if (call.callGuest(8, 0x173750, 0x19d818)) // EdSystemMesDraw
-            return;
-    systemDrawn:
-        guard(w.interiorMainDrawStatic[0], w.interiorMainDrawStarted[0]);
-        guard(w.interiorMainDrawStatic[1], w.interiorMainDrawStarted[1]);
-        r[2].ud[0] = sx(gpWord(call, -0x70bc));
-        if (r[2].ud[0] != 0)
-            goto fadeIn;
-        r[3].ud[0] = sx(call.sp() + 0x118);
-        f[0] = gpWord(call, -0x7858); // "pause"
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, call.gpRelative(-0x7854)}));
-        word(call, r[3].uw[0]) = f[0];
-        *Ptr<uint16_t>{call.ram, r[3].uw[0] + 4} = static_cast<uint16_t>(r[2].uw[0]);
-        r[3].ud[0] = mode();
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] != r[2].ud[0])
+        if (!w.interiorMainDrawStarted[1])
         {
-            r[2].ud[0] = sx(w.edPaused);
-            if (r[2].ud[0] == 0)
-                goto fadeIn;
+            w.interiorMainDrawStatic[1] = 0;
+            w.interiorMainDrawStarted[1] = 1;
         }
-        if (call.callGuest(8, kPacket, 0x19d88c))
-            return;
-    packet4:
-        if (reload(0x14, 0x19d8a4))
-            return;
-    reloaded6:
-        rect(0xd0, 0, 0, 0x2800, 0xe00);
-        r[2].ud[0] = 0xe00;
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5] = {};
-        r[6] = {};
-        r[7] = {};
-        r[8].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12fa70, 0x19d8d8)) // MGFillBox
-            return;
-    filled:
-        r[4] = {};
-        if (call.callGuest(8, 0x15bc10, 0x19d8e4)) // setbilinear
-            return;
-    bilinearOff:
-        r[4].ud[0] = 0x80;
-        r[3].ud[0] = 0x28;
-        rect(0xf0, 0, 0, 0x80, 0x28);
-        r[2].ud[0] = 0xcc;
-        rect(0xe0, 0x100, 0xcc, 0x80, 0x28);
-        if (call.callGuest(8, kPacket, 0x19d91c))
-            return;
-    packet5:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(call.sp() + 0x118);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x19d938))
-            return;
-    pauseTexture:
-        r[4] = r[16];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xf0);
-        r[8].ud[0] = 0x80;
-        if (call.callGuest(8, 0x15c310, 0x19d954)) // set2DSprite
-            return;
-    fadeIn:
-        if (call.callGuest(8, 0x189860, 0x19d95c)) // EdFadeInOut
-            return;
-    out:
-        call.close(0x120, saves);
+        if (!*Pointer<uint32_t>(0x2a2734))
+        {
+            int n5 = frame + 0x118;
+            int n6 = *Pointer<int16_t>(0x2a1f9c);
+            *Pointer<uint32_t>(n5) = *Pointer<uint32_t>(0x2a1f98);
+            *Pointer<uint16_t>(n5 + 4) = n6;
+            if (w.interiorGameMode == 5 || w.edPaused)
+            {
+                CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 20);
+                *Pointer<uint32_t>(frame + 0xd0) = 0;
+                *Pointer<uint32_t>(frame + 0xd4) = 0;
+                *Pointer<uint32_t>(frame + 0xd8) = 10240;
+                *Pointer<uint32_t>(frame + 0xdc) = 3584;
+                MGFillBox(frame + 0xd0, 0, 0, 0, 64);
+                setbilinear(0);
+                *Pointer<uint32_t>(frame + 0xf0) = 0;
+                *Pointer<uint32_t>(frame + 0xf4) = 0;
+                *Pointer<uint32_t>(frame + 0xf8) = 128;
+                *Pointer<uint32_t>(frame + 0xfc) = 40;
+                *Pointer<uint32_t>(frame + 0xe0) = 256;
+                *Pointer<uint32_t>(frame + 0xe4) = 204;
+                *Pointer<uint32_t>(frame + 0xe8) = 128;
+                *Pointer<uint32_t>(frame + 0xec) = 40;
+                int vif1Packet = GetVif1Packet();
+                set2DSprite3(vif1Packet, CTextureManager_GetTexture2(0x1c75870, frame + 0x118, -1), frame + 0xe0, frame + 0xf0, 128);
+            }
+        }
+        EdFadeInOut();
     }
-    DC_RESUMES(0x19d2d0, 0x19d348, 0x19d360, 0x19d374, 0x19d38c, 0x19d3a0, 0x19d3a8, 0x19d3c8, 0x19d404, 0x19d424,
-               0x19d458, 0x19d480, 0x19d494, 0x19d4c0, 0x19d4cc, 0x19d4d8, 0x19d4f0, 0x19d508, 0x19d51c, 0x19d550,
-               0x19d5b0, 0x19d5b8, 0x19d5d0, 0x19d608, 0x19d614, 0x19d624, 0x19d630, 0x19d64c, 0x19d664, 0x19d684,
-               0x19d694, 0x19d6b0, 0x19d6d4, 0x19d6e0, 0x19d6e8, 0x19d700, 0x19d71c, 0x19d744, 0x19d758, 0x19d770,
-               0x19d7a0, 0x19d7b0, 0x19d7d0, 0x19d7e0, 0x19d7f4, 0x19d808, 0x19d810, 0x19d818, 0x19d88c, 0x19d8a4,
-               0x19d8d8, 0x19d8e4, 0x19d91c, 0x19d938, 0x19d954, 0x19d95c);
 
     // void LoadData(): an interior's data. The map info (gp - 0x6D40: 0x6000 bytes and 16 per allocated block of the
     // data allocator) and 0x600 bytes of the allocator; its 128 records' kinds cleared and its count (gp - 0x6D3C) 0.
@@ -1090,11 +447,10 @@ namespace dc::game
     {
         Frame<0x1c0> frame;
         World &w = world();
-        // r[to] = the map info's record r[i] (0xC0 each), r[tmp] its offset.
         w.mapRecords = operator_new_array(24576, edNPCBuffer().base + (edNPCBuffer().used << 4));
         CDataAlloc2_1_Alloc(kAllocator, 1536);
         for (int i = 0; turn(i < 128); i++)
-            Pointer<EditPartFunction>((((i << 1) + i) << 6) + w.mapRecords)->kind = 0;
+            Pointer<EditPartFunction>(i * 192 + w.mapRecords)->kind = 0;
         w.mapRecordCount = 0;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
         int data = 0;
@@ -1106,18 +462,18 @@ namespace dc::game
         Pointer<CMapParts> mapParts2;
         int mapRecordCount2;
         int interiorObjAnimes;
-        while (turn(true))
+        do
         {
             int pTS2 = SearchPTS2(data, i2);
             if (!pTS2)
                 break;
-            int n = (i2 << 3) - i2;
-            Pointer<CMapParts> mapParts((((n << 2) - n) << 5) + 0x1d4d5f0);
-            LoadPTS(mapParts, pTS2);
+            int n = i2 * 7;
+            Pointer<CMapParts> mapParts(n * 96 + 0x1d4d5f0);
+            LoadPTS2(mapParts, pTS2);
             mapParts->index = i2;
             mapParts->category = 15;
             int mapRecordCount = w.mapRecordCount;
-            int funcPoint = GetFuncPoint(i2, pTS2, w.mapRecords + (((mapRecordCount << 1) + mapRecordCount) << 6));
+            int funcPoint = GetFuncPoint(i2, pTS2, w.mapRecords + mapRecordCount * 192);
             w.mapRecordCount += funcPoint;
             int interiorEntrance = w.interiorEntrance;
             if (interiorEntrance >= 0)
@@ -1162,7 +518,7 @@ namespace dc::game
                 collisionFrame22 = mapParts->collisionFrame2;
             }
             *Pointer<uint32_t>(frame + 0x170) = collisionFrame22;
-            int i8 = w.mapRecords + (((mapRecordCount << 1) + mapRecordCount) << 6);
+            int i8 = w.mapRecords + mapRecordCount * 192;
             w.mapEffectCount = 32;
             for (int i9 = 0; turn(i9 < 24); i9++)
             {
@@ -1178,14 +534,14 @@ namespace dc::game
                 loopTurned();
                 EnterPartsEffect(mapParts, i8, w.interiorInfo + 7472, 32);
                 interiorObjAnimes = w.interiorObjAnimes;
-                if (interiorObjAnimes < 32 && InitObjAnime4(frame + 0x150, 9, i8, w.interiorInfo + (((interiorObjAnimes << 3) + interiorObjAnimes) << 4) + 2864))
+                if (interiorObjAnimes < 32 && InitObjAnime4(frame + 0x150, 9, i8, w.interiorInfo + interiorObjAnimes * 144 + 2864))
                     w.interiorObjAnimes++;
                 mapRecordCount++;
                 i8 += 192;
             }
             EdInitEventPoint(mapParts, 0, w.mapRecords, mapRecordCount2, w.interiorInfo + 11056, 32);
             i2++;
-        }
+        } while (turn(true));
         w.interiorPartsNum = i2;
         int i10 = 0;
         int mapRecordCount3;
@@ -1195,17 +551,17 @@ namespace dc::game
             if (i10 >= mapRecordCount3)
                 break;
             loopTurned();
-            int n5 = ((i10 << 1) + i10) << 6;
+            int n5 = i10 * 192;
             Pointer<EditPartFunction> editPartFunction(n5 + w.mapRecords);
             int frame2 = editPartFunction->frame;
-            int n6 = (frame2 << 3) - frame2;
-            editPartFunction->frame = Member(CMapParts, frames[0], uint32_t((((n6 << 2) - n6) << 5) + 0x1d4d6a0));
+            int n6 = frame2 * 7;
+            editPartFunction->frame = Member(CMapParts, frames[0], uint32_t(n6 * 96 + 0x1d4d6a0));
             int mapFlag = Pointer<EditPartFunction>(n5 + w.mapRecords)->mapFlag;
             if (mapFlag > 0 && !CSaveData_GetMapInitFlag(w.saveDataPtr, w.mapNo, mapFlag))
             {
                 CSaveData_SetMapInitFlag(w.saveDataPtr, w.mapNo, Pointer<EditPartFunction>(n5 + w.mapRecords)->mapFlag, 1);
                 Pointer<EditPartFunction> editPartFunction2(n5 + w.mapRecords);
-                CSaveData_SetMapFlag(w.saveDataPtr, w.mapNo, editPartFunction2->mapFlag, (editPartFunction2->startState ^ 1) & 255);
+                CSaveData_SetMapFlag(w.saveDataPtr, w.mapNo, editPartFunction2->mapFlag, (editPartFunction2->startState != 0 ^ 1) & 255);
             }
             i10++;
         }
@@ -1221,8 +577,8 @@ namespace dc::game
         }
         for (int i12 = 0; turn(i12 < 4); i12++)
         {
-            int n7 = (i12 << 2) + i12;
-            int n8 = w.interiorInfo + ((n7 + (n7 << 2)) << 2) + 15664;
+            int n7 = i12 * 5;
+            int n8 = w.interiorInfo + n7 * 20 + 15664;
             int n9 = i12 * 4528 + 0x1d4f030;
             CCharacter_Initialize(n9);
             if (*Pointer<int8_t>(n8))
@@ -1238,7 +594,7 @@ namespace dc::game
             }
         }
         for (int i13 = 0; turn(i13 <= 0); i13++)
-            Member(CGroundWater, on, uint32_t((((((i13 << 4) - i13) << 2) - i13) << 4) + 0x1d53710)) = 0;
+            Member(CGroundWater, on, uint32_t(i13 * 944 + 0x1d53710)) = 0;
         int i14 = 0;
         int n14;
         int n15;
@@ -1247,11 +603,11 @@ namespace dc::game
             if (i14 > 0)
                 return;
             loopTurned();
-            Pointer<InteriorInfo> interiorInfo(w.interiorInfo + (((i14 << 1) + i14) << 6));
+            Pointer<InteriorInfo> interiorInfo(w.interiorInfo + i14 * 192);
             Pointer<WaterSurfaceInfo> waterSurfaceInfo(interiorInfo.address + 16064);
             if (int(interiorInfo->waterSurface.sizeX) <= 0)
                 return;
-            Pointer<CGroundWater> groundWater((((((i14 << 4) - i14) << 2) - i14) << 4) + 0x1d536f0);
+            Pointer<CGroundWater> groundWater(i14 * 944 + 0x1d536f0);
             int n13 = groundWater.address + 144;
             *Pointer<Quad>(frame + 0x180) = *Pointer<Quad>(0x26a770);
             *Pointer<uint32_t>(frame + 0x180) = *Pointer<uint32_t>(waterSurfaceInfo.address + 32);
@@ -1270,7 +626,7 @@ namespace dc::game
             *Pointer<uint32_t>(frame + 0x1b4) = *Pointer<uint32_t>(waterSurfaceInfo.address + 36);
             *Pointer<uint32_t>(frame + 0x1b8) = *Pointer<uint32_t>(waterSurfaceInfo.address + 56);
             groundWater->on = 1;
-            at_105568(groundWater.address);
+            strcpy(groundWater.address, waterSurfaceInfo.address);
             groundWater->partsNo = waterSurfaceInfo->partsNo;
             sceVu0CopyVector(groundWater.address + 64, waterSurfaceInfo.address + 64);
             for (int i15 = 0; turn(i15 < 3); i15++)
@@ -1313,7 +669,7 @@ namespace dc::game
         EdMoveChara();
         if (w.edDebugCamera && CGamePad_Down(0x1cbc540, 32))
         {
-            w.interiorFreeCamera = (w.interiorFreeCamera ^ 1) & 255;
+            w.interiorFreeCamera = (w.interiorFreeCamera != 0 ^ 1) & 255;
             CCamera_GetPos(0x1d53ab0, 0x1d54940);
         }
         if (w.interiorFreeCamera)
@@ -2777,10 +2133,10 @@ namespace dc::game
             if (i2 >= world().interiorPartsNum)
                 return i;
             loopTurned();
-            int n = (i2 << 3) - i2;
-            int collisionFrame = CMapObject_GetCollisionFrame((((n << 2) - n) << 5) + 0x1d4d5f0);
+            int n = i2 * 7;
+            int collisionFrame = CMapObject_GetCollisionFrame(n * 96 + 0x1d4d5f0);
             if (collisionFrame)
-                i += CFrame_PickUpNearPoly(collisionFrame, a0 + (((i << 2) + i) << 4), a1);
+                i += CFrame_PickUpNearPoly(collisionFrame, a0 + i * 80, a1);
             i2++;
         }
     }
@@ -2803,8 +2159,8 @@ namespace dc::game
             nPCharacter = nullptr;
             if (i >= 0)
             {
-                n = (i << 5) + i;
-                nPCharacter = Pointer<CNPCharacter>(((n + (n << 2)) << 5) + 0x1d25b90);
+                n = i * 33;
+                nPCharacter = Pointer<CNPCharacter>(n * 160 + 0x1d25b90);
                 n2 = i << 2;
                 npcCollisionOf = Element(EdEventInfo, npcCollisionOf, uint32_t(n2 + 0x1d3d244));
                 if (!CNPCharacter_CheckDraw(nPCharacter))
@@ -2836,7 +2192,7 @@ namespace dc::game
             CCharacter_FootSoundEnable(interiorChara2, 0);
             collision2 = GetCollision2(n1_Alloc, frame + 0xa0);
             if (collision2 >= 301)
-                at_104698(0x29b330);
+                printf(int(0x29b330), collision2);
             if (collision2 <= 0)
                 Member(FVector, y, frame + 0x94) = 0;
             else
@@ -2875,19 +2231,19 @@ namespace dc::game
         World &w = world();
         edScriptBuffer().used = 0;
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        at_105058(frame + 0x120, 0x29b278);
-        at_105568(frame + 0xe0);
-        int at_1056802 = at_105680(frame + 0xe0);
-        if (at_1056802 > 0)
+        sprintf(int(frame + 0x120), int(0x29b278), int(w.languageCode));
+        strcpy(frame + 0xe0, w.interiorInfo);
+        int strlen2 = strlen(frame + 0xe0);
+        if (strlen2 > 0)
         {
-            int n = at_1056802 + (frame + 0) + 223;
+            int n = strlen2 + (frame + 0) + 223;
             int n2 = int8_t(*Pointer<uint8_t>(n));
             if (n2 == 109 || n2 == 110 || n2 == 101)
                 *Pointer<uint8_t>(n) = 0;
         }
         strcat(frame + 0xe0, frame + 0x120);
-        at_104698(0x29b280);
-        at_105568(frame + 0xa0);
+        printf(int(0x29b280), int(frame + 0xe0));
+        strcpy(frame + 0xa0, w.interiorInfo);
         int i = frame + 0xa0;
         int n3 = i;
         for (;;)
@@ -2901,7 +2257,7 @@ namespace dc::game
             i++;
         }
         *Pointer<uint8_t>(n3) = 0;
-        at_105058(frame + 0x20, 0x29b290);
+        sprintf(int(frame + 0x20), int(0x29b290), int(frame + 0xa0));
         if (LoadFile2(frame + 0x20, w.edEventData, frame + 0x13c, 0))
         {
             CDataAlloc2_1_Alloc(0x1d1b3a0, (int(Pointer<FileSize>(frame + 0x13c)->size) >> 4) + 1);
@@ -3004,10 +2360,10 @@ namespace dc::game
                     fptosi2 = fptosi(asFloat(Pointer<CGroundWater>(n + groundWater.address)->shakes[0].row));
                     fptosi3 = fptosi(asFloat(Pointer<CGroundWater>(n + groundWater.address)->shakes[0].column));
                     if (fptosi2 < 0)
-                        fptosi2 = fptosi(Float(int(groundWater->water.rows)) * Float(at_1046f8()) / 2.1474836e+09f);
+                        fptosi2 = fptosi(Float(int(groundWater->water.rows)) * Float(rand()) / 2.1474836e+09f);
                     if (fptosi3 < 0)
-                        fptosi3 = fptosi(Float(int(groundWater->water.rows)) * Float(at_1046f8()) / 2.1474836e+09f);
-                    f = Float(at_1046f8());
+                        fptosi3 = fptosi(Float(int(groundWater->water.rows)) * Float(rand()) / 2.1474836e+09f);
+                    f = Float(rand());
                     CWater_Shake(groundWater.address + 144, fptosi2, fptosi3, asFloat(Member(CGroundWater, shakes[0].height, uint32_t(n2))) + asFloat(Pointer<CGroundWater>(n + groundWater.address)->shakes[0].spread) * f / 2.1474836e+09f);
                 }
                 CWater_Hamon(groundWater.address + 144);
@@ -3020,14 +2376,14 @@ namespace dc::game
     // LoadTexture(): it calls GetReadBGFile, CTextureAnime::Initialize, strcmp, GetPackFileExt,
     // CTexAnimeData::Initialize, CTextureManager::LoadTextureBlockEX, CTextureAnime::LoadCFGFile,
     // CDataAlloc2_1_::Alloc.
-    DC_FUNCTION(0x19ecb0, "LoadTexture__Fv", int, LoadTexture2, ())
+    DC_FUNCTION(0x19ecb0, "LoadTexture__Fv", void, LoadTexture2, ())
     {
         Frame<0x60> frame;
         Pointer<ReadBGRequest> readBGFile;
         int i, n, n2, n3 = 0, i2;
         readBGFile = Pointer<ReadBGRequest>(GetReadBGFile(2));
         if (!readBGFile)
-            return 0;
+            return;
         i = readBGFile.address + 12;
         for (;;)
         {
@@ -3043,7 +2399,7 @@ namespace dc::game
     L1:
         n2 = 0;
         CTextureAnime_Initialize(0x1d4bda0, 0, 0);
-        if (!at_105420(i, 0x29b348))
+        if (!strcmp(i, 0x29b348))
             editInTexData().tex0 = readBGFile->data;
         else
         {
@@ -3055,14 +2411,13 @@ namespace dc::game
                 n2 = *Pointer<uint32_t>(frame + 0x58);
                 n3 = *Pointer<uint32_t>(frame + 0x5c);
                 for (i2 = 0; turn(i2 < 64); i2++)
-                    CTexAnimeData_Initialize((((((i2 << 2) + i2) << 1) + i2) << 3) + 0x1d4bf90);
+                    CTexAnimeData_Initialize(i2 * 88 + 0x1d4bf90);
             }
         }
         CTextureManager_LoadTextureBlockEX(0x1c75870, 15, 0x26a6b0);
         if (n2)
             CTextureAnime_LoadCFGFile(0x1d4bda0, n2, n3);
         CDataAlloc2_1_Alloc(0x1d1b350, (int(readBGFile->size) >> 4) + 1);
-        return 0;
     }
 
     // LoadChara(): a leaf (no calls).

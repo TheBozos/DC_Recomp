@@ -27,16 +27,16 @@ namespace dc::game
     }
 
     // void CRunEffect::Draw(): the run's dust drawn.
-    DC_FUNCTION(0x163480, "Draw__10CRunEffectFv", int, CRunEffect_Draw, (Pointer<CRunEffect> self))
+    DC_FUNCTION(0x163480, "Draw__10CRunEffectFv", void, CRunEffect_Draw, (Pointer<CRunEffect> self))
     {
         Frame<0x100> frame;
         World &w = world();
         int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29a0f0, -1);
         int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29a0f8, -1);
         if (!texture2)
-            return texture22;
+            return;
         if (!texture22)
-            return texture22;
+            return;
         int n = frame + 0xc0;
         *Pointer<Quad>(n) = *Pointer<Quad>(0x266910);
         MGCalcColor(frame + 0xb0, n);
@@ -69,12 +69,11 @@ namespace dc::game
         int i = 0;
         for (;;)
         {
-            int n4 = i < 8;
-            if (!n4)
-                return n4;
+            if (i >= 8)
+                return;
             loopTurned();
             Pointer<CRunEffect> runEffect((i << 2) + self.address);
-            int n5 = runEffect.address + 176;
+            int n4 = runEffect.address + 176;
             int framesLeft = runEffect->framesLeft[0];
             if (framesLeft)
             {
@@ -89,22 +88,22 @@ namespace dc::game
                     Member(IntVector, y, frame + 0xa4) = Member(IntVector, y, frame + 0x84);
                     Member(IntVector, z, frame + 0xa8) = Member(IntVector, z, frame + 0x88);
                     Member(IntVector4, w, frame + 0xac) = Member(IntVector4, w, frame + 0x8c);
-                    int framesLeft2 = uint8_t(Element(CRunEffect, framesLeft, uint32_t(n5)));
-                    Member(SpriteRgba, alpha, frame + 0xff) = ((framesLeft2 << 2) + framesLeft2) << 1;
+                    int framesLeft2 = uint8_t(Element(CRunEffect, framesLeft, uint32_t(n4)));
+                    Member(SpriteRgba, alpha, frame + 0xff) = framesLeft2 * 10;
                     if (w.runDustSide)
                     {
                         Pointer<IntRect>(frame + 0xd0)->x = 0;
                         Member(IntRect, y, frame + 0xd4) = 0;
-                        Member(IntRect, w, frame + 0xd8) = 32;
-                        Member(IntRect, h, frame + 0xdc) = 32;
+                        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x20)).bits;
+                        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x20)).bits;
                         set3DSprite3(0, texture2, frame + 0xd0, frame + 0x70, frame + 0x90, frame + 0xa0, frame + 0x80, frame + 0xfc);
                     }
                     else
                     {
                         Pointer<IntRect>(frame + 0xe0)->x = 0;
                         Member(IntRect, y, frame + 0xe4) = 0;
-                        Member(IntRect, w, frame + 0xe8) = 32;
-                        Member(IntRect, h, frame + 0xec) = 32;
+                        Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x20)).bits;
+                        Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x20)).bits;
                         set3DSprite3(0, texture22, frame + 0xe0, frame + 0x70, frame + 0x90, frame + 0xa0, frame + 0x80, frame + 0xfc);
                     }
                 }
@@ -269,7 +268,7 @@ namespace dc::game
     }
 
     // CEffect::SetEffect(CEffectParam *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x163ee0, "SetEffect__7CEffectFP12CEffectParam", int, CEffect_SetEffect, (Pointer<CEffect> self, Pointer<CEffectParam> a1))
+    DC_FUNCTION(0x163ee0, "SetEffect__7CEffectFP12CEffectParam", void, CEffect_SetEffect, (Pointer<CEffect> self, Pointer<CEffectParam> a1))
     {
         self->active = 1;
         self->frame = 0;
@@ -300,19 +299,18 @@ namespace dc::game
         {
             self->alpha = a1->alpha;
             self->alphaStep = (-asFloat(a1->alpha) / Float(int16_t(self->life))).bits;
-            return 0x3f800000;
+            return;
         }
         if (fadeMode == 1)
         {
             self->alpha = a1->alpha;
             self->alphaStep = ((1.0f - asFloat(a1->alpha)) / Float(int16_t(self->life))).bits;
-            return 0x3f800000;
+            return;
         }
         if (fadeMode)
-            return 0x3f800000;
+            return;
         self->alpha = a1->alpha;
         self->alphaStep = 0;
-        return 0x3f800000;
     }
 
     // CCandleEffect::Draw(): it calls MGRotTransPers3DSprite, MGSetGsZBUF, fptosi, MGSetGsALPHA, GetVif1Packet,
@@ -350,8 +348,8 @@ namespace dc::game
         MGSetGsALPHA(frame + 0x88);
         Pointer<IntRect>(frame + 0x70)->x = i << 5;
         Member(IntRect, y, frame + 0x74) = (n3 >> 2) << 5;
-        Member(IntRect, w, frame + 0x78) = 32;
-        Member(IntRect, h, frame + 0x7c) = 32;
+        Member(IntRect, w, frame + 0x78) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x20)).bits;
         int vif1Packet = GetVif1Packet();
         set3DSprite(vif1Packet, self->texture, frame + 0x70, frame + 0x50, frame + 0x60, frame + 0x9c);
         MGSetGsALPHA(0x2a23e8);
@@ -387,7 +385,7 @@ namespace dc::game
     // blendTextuerTest(sceVif1Packet *, int, int, int, const CRect<i> &, CTexture *, const CRect<i> &, const CRect<i>
     // &, float, float): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, fptosi, rand, sceVif1PkCloseGifTag and others.
-    DC_FUNCTION(0x162d80, "blendTextuerTest__FP13sceVif1PacketiiiRC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>ff", int, blendTextuerTest, (int a0, int a1, int a2, int a3, Pointer<IntRect> a4, int a5, Pointer<IntRect> a6, Pointer<IntRect> a7, Float a8, Float a9))
+    DC_FUNCTION(0x162d80, "blendTextuerTest__FP13sceVif1PacketiiiRC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>ff", void, blendTextuerTest, (int a0, int a1, int a2, int a3, Pointer<IntRect> a4, int a5, Pointer<IntRect> a6, Pointer<IntRect> a7, Float a8, Float a9))
     {
         Frame<0xe0> frame;
         uint32_t n = a5;
@@ -441,8 +439,8 @@ namespace dc::game
             i2++;
             if (i2 >= 8)
             {
-                int at_1046f82 = at_1046f8();
-                f2 = asFloat(*Pointer<uint32_t>(0x2a1da8)) * Float(at_1046f82) / 2.1474836e+09f;
+                int rand2 = rand();
+                f2 = asFloat(*Pointer<uint32_t>(0x2a1da8)) * Float(rand2) / 2.1474836e+09f;
             }
             if (i2 >= 8)
                 i2 = 0;
@@ -468,7 +466,7 @@ namespace dc::game
         sceVif1PkAddGsAD(a0, 66, *Pointer<uint64_t>(0x2a23e8));
         sceVif1PkAddGsAD(a0, 63, 0);
         sceVif1PkCloseGifTag(a0);
-        return sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCloseDirectCode(a0);
     }
     DC_REPLACED(0x162d80);
 }

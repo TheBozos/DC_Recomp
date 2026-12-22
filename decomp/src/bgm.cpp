@@ -50,93 +50,41 @@ namespace dc::game
     // the sound (LoadSoundFileFromPack), the tune noted (not playing); then its info file (the name up to its '.',
     // + 0x299F80's extension) looked up in the pack and, when there, its reverb set. s2 no, s0 data, s1 name; a0 the
     // name's copy at sp + 0x40.
-    DC_ROUTINE(0x159810, "SetBGMFile__FiPUiPc", calls, none)
+    DC_FUNCTION(0x159810, "SetBGMFile__FiPUiPc", void, SetBGMFile, (int no, int data, int name))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x159838: goto stopped;
-        case 0x15984c: goto handed;
-        case 0x159860: goto copy;
-        case 0x1598a4: goto named;
-        case 0x1598b8: goto found;
-        case 0x1598d4: goto info;
-        case 0x1598f0: goto reverb;
-        case 0x159908: goto done;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[18] = r[4], r[16] = r[5], r[17] = r[6];
-        if (call.callGuest(8, kBgmStop, 0x159838))
-            return;
-    stopped:
-        r[4].ud[0] = sound(call);
-        r[5] = r[17], r[6] = r[16];
-        if (call.callGuest(8, 0x1440d0, 0x15984c)) // CSound::LoadSoundFileFromPack
-            return;
-    handed:
-        world().bgmNo = static_cast<int32_t>(r[18].uw[0]);
-        world().bgmState = 0;
-        r[4].ud[0] = sx(call.sp() + 0x40);
+        Frame<0xa0> frame;
+        World &w = world();
+        int i = name;
+        SndBgmStop();
+        CSound_LoadSoundFileFromPack(0x2a252c, i, data);
+        w.bgmNo = no;
+        w.bgmState = 0;
+        int i2 = frame + 0x40;
         for (;;)
         {
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, r[17].uw[0], 1))));
-            if (r[5].ud[0] == 0)
+            int n = int8_t(*Pointer<uint8_t>(i));
+            if (!n)
                 break;
-            if (call.checkpoint(32, 0x159860))
-                return;
-        copy:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(r[5].ud[0])));
-            r[2].ud[0] = 0x2e;
-            if (r[3].ud[0] == 0x2e)
+            loopTurned();
+            if (int8_t(n) == 46)
                 break;
-            *at(call.ram, r[4].uw[0], 1) = static_cast<uint8_t>(r[5].uw[0]);
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
+            *Pointer<uint8_t>(i2) = n;
+            i++;
+            i2++;
         }
-        *at(call.ram, r[4].uw[0], 1) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x299f80;
-        if (call.callGuest(8, 0x1052f0, 0x1598a4)) // strcat
+        *Pointer<uint8_t>(i2) = 0;
+        strcat(frame + 0x40, 0x299f80);
+        int packFile2 = GetPackFile2(data, frame + 0x40, frame + 0x9c);
+        if (!packFile2)
             return;
-    named:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[6].ud[0] = sx(call.sp() + 0x9c);
-        if (call.callGuest(8, 0x13f720, 0x1598b8)) // GetPackFile
-            return;
-    found:
-        r[5] = r[2];
-        if (r[5].ud[0] == 0)
-            goto done;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, infoSize, call.ram, call.sp() + 0x9c));
-        if (call.callGuest(8, 0x15bab0, 0x1598d4)) // LoadSoundInfo
-            return;
-    info:
-        r[16].ud[0] = sx(call.sp() + 0x84);
-        r[4].ud[0] = sound(call);
-        r[5] = {};
-        r[6].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbMode, call.ram, call.sp() + 0x80));
-        r[7].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbDepth, call.ram, r[16].uw[0]));
-        if (call.callGuest(8, 0x143c50, 0x1598f0)) // CSound::SetReverb
-            return;
-    reverb:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x299f90;
-        r[5].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbMode, call.ram, call.sp() + 0x80));
-        r[6].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbDepth, call.ram, r[16].uw[0]));
-        if (call.callGuest(8, kPrintf, 0x159908))
-            return;
-    done:
-        call.close(0xa0, saves);
+        LoadSoundInfo(frame + 0x80, packFile2, Member(SetBGMFileFrame, infoSize, frame + 0x9c));
+        int n2 = frame + 0x84;
+        CSound_SetReverb(0x2a252c, 0, Member(SetBGMFileFrame, info.reverbMode, frame + 0x80), Member(SetBGMFileFrame, info.reverbDepth, uint32_t(n2)));
+        printf(int(0x299f90), int(Member(SetBGMFileFrame, info.reverbMode, frame + 0x80)), int(Member(SetBGMFileFrame, info.reverbDepth, uint32_t(n2))));
     }
-    DC_RESUMES(0x159810, 0x159838, 0x15984c, 0x159860, 0x1598a4, 0x1598b8, 0x1598d4, 0x1598f0, 0x159908);
 
     // int SndBgmInit(): no tune, nothing playing, volume and fade cleared. 1.
-    DC_FUNCTION(0x159930, "SndBgmInit__Fv", int, SndBgmInit, ())
+    DC_FUNCTION(0x159930, "SndBgmInit__Fv", void, SndBgmInit, ())
     {
         World &w = world();
         w.bgmNo = -1;
@@ -146,22 +94,20 @@ namespace dc::game
         w.bgmFadeTo = 0;
         w.bgmFadeStep = 0;
         w.bgmFadeVol = 0;
-        return 1;
     }
 
     // int SndBgmLoad(int no): the tune loaded (unless it is already): its file (GetBGMFile) read to the buffer, then
     // SetBGMFile. 1 when loaded. s0 no.
-    DC_FUNCTION(0x159960, "SndBgmLoad__Fi", int, SndBgmLoad, (int no))
+    DC_FUNCTION(0x159960, "SndBgmLoad__Fi", void, SndBgmLoad, (int no))
     {
         Frame<0xb0> frame;
         World &w = world();
         if (w.bgmNo == no)
-            return 0;
+            return;
         GetBGMFile(no, frame + 0x20, frame + 0xa0);
         if (!LoadFile2(frame + 0x20, w.sndReadBuffer, 0, 0))
-            return 0;
+            return;
         SetBGMFile(no, w.sndReadBuffer, frame + 0xa0);
-        return 1;
     }
 
     // int SndBgmLoadBG(int no, unsigned *to, int *done): the tune's file read in the background (LoadFileBG) unless
@@ -176,7 +122,7 @@ namespace dc::game
         if (w.bgmNo == no)
             return 0;
         GetBGMFile(no, frame + 0x40, 0x1cfb490);
-        at_104698(0x299fa8);
+        printf(int(0x299fa8), no);
         if (!LoadFileBG(frame + 0x40, to, done))
             return 0;
         w.bgmBgNo = no;
@@ -275,88 +221,35 @@ namespace dc::game
     // void SndBgmFadeIn(int frames, int to, int from): a fade up to `to` (< 0: the default volume) from `from`
     // (< 0: the volume now), when they differ from the default: the fade's volume starts at from / default (as the
     // original divides), its step (to - that) / frames. s1 frames, s0 from; a1 to.
-    DC_ROUTINE(0x159e40, "SndBgmFadeIn__Fiii", calls, none)
+    DC_FUNCTION(0x159e40, "SndBgmFadeIn__Fiii", void, SndBgmFadeIn, (int frames, int to, int from))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x159e70: goto toDefault;
-        case 0x159e88: goto fromNow;
-        case 0x159e94: goto compared;
-        case 0x159ea4: goto fade;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4], r[16] = r[6];
-        if (sd(r[17].ud[0]) <= 0)
-            goto done;
-        if (sd(r[5].ud[0]) < 0)
-        {
-            if (call.callGuest(8, kGetDefaultBgmVol, 0x159e70))
-                return;
-        toDefault:
-            r[5] = r[2];
-        }
-        w.bgmFadeTo = static_cast<int32_t>(r[5].uw[0]);
-        if (sd(r[16].ud[0]) < 0)
-        {
-            if (call.callGuest(8, kGetBgmVol, 0x159e88))
-                return;
-        fromNow:
-            r[16] = r[2];
-        }
-        if (call.callGuest(8, kGetDefaultBgmVol, 0x159e94))
+        int sndGetBgmVol = from;
+        if (frames <= 0)
             return;
-    compared:
-        if (r[16].ud[0] == r[2].ud[0])
-            goto done;
-        if (call.callGuest(8, kGetDefaultBgmVol, 0x159ea4))
+        if (to < 0)
+            to = SndGetDefaultBgmVol();
+        w.bgmFadeTo = to;
+        if (sndGetBgmVol < 0)
+            sndGetBgmVol = SndGetBgmVol();
+        if (sndGetBgmVol == SndGetDefaultBgmVol())
             return;
-    fade:
-        f[1] = fromInt(r[2].uw[0]);
-        f[0] = fdiv(call, fromInt(r[16].uw[0]), f[1]);
-        w.bgmFadeVol = f[0];
-        r[3].ud[0] = 1;
+        w.bgmFadeVol = (Float(sndGetBgmVol) / Float(SndGetDefaultBgmVol())).bits;
         w.bgmFade = 1;
-        f[1] = fsub(fromInt(static_cast<uint32_t>(w.bgmFadeTo)), w.bgmFadeVol);
-        f[0] = fdiv(call, f[1], fromInt(r[17].uw[0]));
-        w.bgmFadeStep = f[0];
-    done:
-        call.close(0x30, saves);
+        w.bgmFadeStep = ((Float(w.bgmFadeTo) - asFloat(w.bgmFadeVol)) / Float(frames)).bits;
     }
-    DC_RESUMES(0x159e40, 0x159e70, 0x159e88, 0x159e94, 0x159ea4);
 
     // void SndBgmFadeOut(int frames, int to): a fade down to `to` from the volume now. s0 frames.
-    DC_ROUTINE(0x159f10, "SndBgmFadeOut__Fii", calls, none)
+    DC_FUNCTION(0x159f10, "SndBgmFadeOut__Fii", void, SndBgmFadeOut, (int frames, int to))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        if (call.from != 0x159f34)
-        {
-            call.open(0x20, saves);
-            r[16] = r[4];
-            if (sd(r[16].ud[0]) <= 0)
-                goto done;
-            w.bgmFadeTo = static_cast<int32_t>(r[5].uw[0]);
-            if (call.callGuest(8, kGetBgmVol, 0x159f34))
-                return;
-        }
-        f[0] = fromInt(r[2].uw[0]);
-        w.bgmFadeVol = f[0];
-        r[3].ud[0] = sx(0xffffffffu);
+        if (frames <= 0)
+            return;
+        w.bgmFadeTo = to;
+        w.bgmFadeVol = Float(SndGetBgmVol()).bits;
         w.bgmFade = -1;
-        f[1] = fsub(fromInt(static_cast<uint32_t>(w.bgmFadeTo)), w.bgmFadeVol);
-        f[0] = fdiv(call, f[1], fromInt(r[16].uw[0]));
-        w.bgmFadeStep = f[0];
-    done:
-        call.close(0x20, saves);
+        w.bgmFadeStep = ((Float(w.bgmFadeTo) - asFloat(w.bgmFadeVol)) / Float(frames)).bits;
     }
-    DC_RESUMES(0x159f10, 0x159f34);
 
     // void SndBgmFadeInOut(): a frame of the fade: the volume steps; a step below 1e-4 (either way) ends it, as does
     // reaching the target (then the volume is the target); the volume set (fptosi, SndSetBgmVol).
@@ -474,24 +367,23 @@ namespace dc::game
     }
 
     // SndSetCamera(float *, float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x159740, "SndSetCamera__FPfPf", int, SndSetCamera2, (int a0, int a1))
+    DC_FUNCTION(0x159740, "SndSetCamera__FPfPf", void, SndSetCamera2, (int a0, int a1))
     {
         sceVu0CopyVector(0x1cfb510, a0);
         sceVu0CopyVector(0x1cfb520, a1);
-        return 0x1d00000;
     }
 
     // GetBGMFile(int, char *, char *): it calls sprintf.
     DC_FUNCTION(0x159790, "GetBGMFile__FiPcPc", int, GetBGMFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        at_105058(frame + 0x30, 0x299f50);
-        at_105058(a1, 0x299f60);
-        return at_105058(a2, 0x299f78);
+        sprintf(int(frame + 0x30), int(0x299f50), a0);
+        sprintf(a1, int(0x299f60), int(frame + 0x30));
+        return sprintf(a2, int(0x299f78), int(frame + 0x30));
     }
 
     // SndBgmFadeOutStop(): it calls SndGetBgmVol, sceGsSyncV, fptosi, SndSetBgmVol, SndStep, SndBgmStop.
-    DC_ROUTINE(0x159c50, "SndBgmFadeOutStop__Fv", calls, v0)
+    DC_ROUTINE(0x159c50, "SndBgmFadeOutStop__Fv", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
@@ -889,8 +781,8 @@ namespace dc::game
                 }
                 if (int16_t(self->cellTimer) == 4)
                 {
-                    fptosi2 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                    self->cells[i2] = ((fptosi2 << 1) + fptosi2) << 4;
+                    fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[i2] = fptosi2 * 48;
                 }
                 weaponElement2 = Pointer<CWeaponElement>((i2 << 1) + self.address);
                 n4 = weaponElement2.address + 1722;
@@ -933,27 +825,27 @@ namespace dc::game
                         break;
                     i3++;
                 }
-                f4 = 2.0f + 6.0f * Float(at_1046f8()) / 2.1474836e+09f;
+                f4 = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
                 weaponElement4 = Pointer<CWeaponElement>(n5 + self.address);
                 weaponElement4->sizes[0] = f4.bits;
                 weaponElement4->scales[0] = Float(1.0f).bits;
-                Element(CWeaponElement, alphas, uint32_t(n6)) = (1.0f + 48.0f * Float(at_1046f8()) / 2.1474836e+09f).bits;
+                Element(CWeaponElement, alphas, uint32_t(n6)) = (1.0f + 48.0f * Float(rand()) / 2.1474836e+09f).bits;
                 n7 = i3 << 1;
                 Pointer<CWeaponElement>(n7 + self.address)->fading[0] = 0;
                 spread = asFloat(self->spread);
-                f5 = 2.0f * (spread * Float(at_1046f8())) / 2.1474836e+09f - spread;
+                f5 = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                 n8 = i3 << 4;
                 Pointer<FVector>(n8 + self.address + 32)->x = f5.bits;
                 spread2 = asFloat(self->spread);
-                Member(FVector, y, uint32_t(n8 + self.address + 36)) = (spread2 * Float(at_1046f8()) / 2.1474836e+09f - spread2 / 2.0f).bits;
+                Member(FVector, y, uint32_t(n8 + self.address + 36)) = (spread2 * Float(rand()) / 2.1474836e+09f - spread2 / 2.0f).bits;
                 spread3 = asFloat(self->spread);
-                f6 = 2.0f * (spread3 * Float(at_1046f8())) / 2.1474836e+09f - spread3;
+                f6 = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
                 n9 = n8 + self.address;
                 Member(FVector, z, uint32_t(n9 + 40)) = f6.bits;
                 Member(FVector, w, uint32_t(n9 + 44)) = Float(1.0f).bits;
-                fptosi3 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                Pointer<CWeaponElement>(n7 + self.address)->cells[0] = ((fptosi3 << 1) + fptosi3) << 4;
-                f7 = Float(at_1046f8());
+                fptosi3 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                Pointer<CWeaponElement>(n7 + self.address)->cells[0] = fptosi3 * 48;
+                f7 = Float(rand());
                 self->emitWait = fptosi(Float(int16_t(self->emitInterval)) * f7 / 2.1474836e+09f) + 1;
             }
         }
@@ -998,10 +890,10 @@ namespace dc::game
                     *Pointer<uint32_t>(n5) = Pointer<IntVector>(frame + 0x90)->x;
                     *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
                     *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    Pointer<IntRect>(frame + 0xf0)->x = 208;
+                    Pointer<IntRect>(frame + 0xf0)->x = Float(Float::raw(0xd0)).bits;
                     Member(IntRect, y, frame + 0xf4) = cells;
-                    Member(IntRect, w, frame + 0xf8) = 48;
-                    Member(IntRect, h, frame + 0xfc) = 48;
+                    Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x30)).bits;
+                    Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x30)).bits;
                     set3DSprite2(0, texture2, frame + 0xf0, frame + 0x90, n4, n5, n3, fptoui(asFloat(Element(CWeaponElement, alphas, uint32_t(n)))));
                 }
             }
@@ -1191,7 +1083,7 @@ namespace dc::game
     // CWeaponElement::Step_Cold(): it calls rand, fptosi.
     DC_FUNCTION(0x1b87c0, "Step_Cold__14CWeaponElementFv", void, CWeaponElement_Step_Cold, (Pointer<CWeaponElement> self))
     {
-        int i, i2, n, n2, at_1046f82, n3, n4, fptosi2, n5, emitTime;
+        int i, i2, n, n2, rand2, n3, n4, fptosi2, n5, emitTime;
         int i3, n6, n7, n8, n9, n10, fptosi3;
         Pointer<CWeaponElement> weaponElement, weaponElement2, weaponElement3, weaponElement4, weaponElement5;
         Float f, f2, f3, f4, spread, f5, spread2, spread3, f6, f7;
@@ -1205,9 +1097,9 @@ namespace dc::game
                 i++;
             else
             {
-                at_1046f82 = at_1046f8();
+                rand2 = rand();
                 n3 = (i2 << 4) + self.address;
-                Member(FVector, y, uint32_t(n3 + 36)) = (asFloat(Member(FVector, y, uint32_t(n3 + 36))) - (asFloat(*Pointer<uint32_t>(0x2a1870)) + asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(at_1046f82) / 2.1474836e+09f)).bits;
+                Member(FVector, y, uint32_t(n3 + 36)) = (asFloat(Member(FVector, y, uint32_t(n3 + 36))) - (asFloat(*Pointer<uint32_t>(0x2a1870)) + asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(rand2) / 2.1474836e+09f)).bits;
                 weaponElement2 = Pointer<CWeaponElement>(n + self.address);
                 n4 = weaponElement2.address + 1184;
                 f = asFloat(weaponElement2->scales[0]) - asFloat(*Pointer<uint32_t>(0x2a1c04));
@@ -1219,8 +1111,8 @@ namespace dc::game
                 }
                 if (int16_t(self->cellTimer) == 4)
                 {
-                    fptosi2 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                    self->cells[i2] = ((fptosi2 << 1) + fptosi2) << 4;
+                    fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[i2] = fptosi2 * 48;
                 }
                 weaponElement3 = Pointer<CWeaponElement>((i2 << 1) + self.address);
                 n5 = weaponElement3.address + 1722;
@@ -1263,27 +1155,27 @@ namespace dc::game
                         break;
                     i3++;
                 }
-                f4 = 3.0f + 6.0f * Float(at_1046f8()) / 2.1474836e+09f;
+                f4 = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
                 weaponElement5 = Pointer<CWeaponElement>(n6 + self.address);
                 weaponElement5->sizes[0] = f4.bits;
                 weaponElement5->scales[0] = Float(1.0f).bits;
-                Element(CWeaponElement, alphas, uint32_t(n7)) = (1.0f + 48.0f * Float(at_1046f8()) / 2.1474836e+09f).bits;
+                Element(CWeaponElement, alphas, uint32_t(n7)) = (1.0f + 48.0f * Float(rand()) / 2.1474836e+09f).bits;
                 n8 = i3 << 1;
                 Pointer<CWeaponElement>(n8 + self.address)->fading[0] = 0;
                 spread = asFloat(self->spread);
-                f5 = 2.0f * (spread * Float(at_1046f8())) / 2.1474836e+09f - spread;
+                f5 = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                 n9 = i3 << 4;
                 Pointer<FVector>(n9 + self.address + 32)->x = f5.bits;
                 spread2 = asFloat(self->spread);
-                Member(FVector, y, uint32_t(n9 + self.address + 36)) = (spread2 / 2.0f + spread2 * Float(at_1046f8()) / 2.1474836e+09f).bits;
+                Member(FVector, y, uint32_t(n9 + self.address + 36)) = (spread2 / 2.0f + spread2 * Float(rand()) / 2.1474836e+09f).bits;
                 spread3 = asFloat(self->spread);
-                f6 = 2.0f * (spread3 * Float(at_1046f8())) / 2.1474836e+09f - spread3;
+                f6 = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
                 n10 = n9 + self.address;
                 Member(FVector, z, uint32_t(n10 + 40)) = f6.bits;
                 Member(FVector, w, uint32_t(n10 + 44)) = Float(1.0f).bits;
-                fptosi3 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                Pointer<CWeaponElement>(n8 + self.address)->cells[0] = ((fptosi3 << 1) + fptosi3) << 4;
-                f7 = Float(at_1046f8());
+                fptosi3 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                Pointer<CWeaponElement>(n8 + self.address)->cells[0] = fptosi3 * 48;
+                f7 = Float(rand());
                 self->emitWait = fptosi(Float(int16_t(self->emitInterval)) * f7 / 2.1474836e+09f) + 1;
             }
         }
@@ -1328,10 +1220,10 @@ namespace dc::game
                     *Pointer<uint32_t>(n5) = Pointer<IntVector>(frame + 0x90)->x;
                     *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
                     *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    Pointer<IntRect>(frame + 0xf0)->x = 160;
+                    Pointer<IntRect>(frame + 0xf0)->x = Float(Float::raw(0xa0)).bits;
                     Member(IntRect, y, frame + 0xf4) = cells;
-                    Member(IntRect, w, frame + 0xf8) = 48;
-                    Member(IntRect, h, frame + 0xfc) = 48;
+                    Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x30)).bits;
+                    Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x30)).bits;
                     set3DSprite2(0, texture2, frame + 0xf0, frame + 0x90, n4, n5, n3, fptoui(asFloat(Element(CWeaponElement, alphas, uint32_t(n)))));
                 }
             }
@@ -1571,7 +1463,7 @@ namespace dc::game
     DC_FUNCTION(0x1b92d0, "Step_Wind__14CWeaponElementFv", void, CWeaponElement_Step_Wind, (Pointer<CWeaponElement> self))
     {
         int i, i2, n, n2, n3, n4, fptosi2, n5, n6, emitTime;
-        int i3, n7, n8, n9, n10, n11, n12, at_1046f82, at_1046f83, at_1046f84;
+        int i3, n7, n8, n9, n10, n11, n12, rand2, rand3, rand4;
         int fptosi3;
         Pointer<CWeaponElement> weaponElement, weaponElement2, weaponElement3, weaponElement4, weaponElement5;
         Float f, f2, f3, f4, spread, f5, spread2, spread3, f6, f7;
@@ -1605,8 +1497,8 @@ namespace dc::game
                 }
                 if (int16_t(self->cellTimer) == 4)
                 {
-                    fptosi2 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                    Pointer<CWeaponElement>(n3 + self.address)->cells[0] = ((fptosi2 << 1) + fptosi2) << 4;
+                    fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    Pointer<CWeaponElement>(n3 + self.address)->cells[0] = fptosi2 * 48;
                 }
                 weaponElement3 = Pointer<CWeaponElement>(n + self.address);
                 n5 = weaponElement3.address + 1460;
@@ -1643,37 +1535,37 @@ namespace dc::game
                         break;
                     i3++;
                 }
-                f4 = 2.0f + 4.0f * Float(at_1046f8()) / 2.1474836e+09f;
+                f4 = 2.0f + 4.0f * Float(rand()) / 2.1474836e+09f;
                 weaponElement5 = Pointer<CWeaponElement>(n7 + self.address);
                 weaponElement5->sizes[0] = f4.bits;
                 weaponElement5->scales[0] = Float(1.0f).bits;
-                Element(CWeaponElement, alphas, uint32_t(n8)) = (1.0f + 48.0f * Float(at_1046f8()) / 2.1474836e+09f).bits;
+                Element(CWeaponElement, alphas, uint32_t(n8)) = (1.0f + 48.0f * Float(rand()) / 2.1474836e+09f).bits;
                 n9 = i3 << 1;
                 Pointer<CWeaponElement>(n9 + self.address)->fading[0] = 0;
                 spread = asFloat(self->spread);
-                f5 = 2.0f * (spread * Float(at_1046f8())) / 2.1474836e+09f - spread;
+                f5 = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                 n10 = i3 << 4;
                 Pointer<FVector>(n10 + self.address + 32)->x = f5.bits;
                 spread2 = asFloat(self->spread);
-                Member(FVector, y, uint32_t(n10 + self.address + 36)) = (2.0f * (spread2 * Float(at_1046f8())) / 2.1474836e+09f - spread2).bits;
+                Member(FVector, y, uint32_t(n10 + self.address + 36)) = (2.0f * (spread2 * Float(rand())) / 2.1474836e+09f - spread2).bits;
                 spread3 = asFloat(self->spread);
-                f6 = 2.0f * (spread3 * Float(at_1046f8())) / 2.1474836e+09f - spread3;
+                f6 = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
                 n11 = n10 + self.address;
                 Member(FVector, z, uint32_t(n11 + 40)) = f6.bits;
                 Member(FVector, w, uint32_t(n11 + 44)) = Float(1.0f).bits;
                 n12 = n11 + 544;
                 sceVu0CopyVector(n12, n11 + 32);
                 sceVu0Normalize(n12, n12);
-                at_1046f82 = at_1046f8();
-                sceVu0ScaleVector(n12, n12, asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(at_1046f82) / 2.1474836e+09f);
-                at_1046f83 = at_1046f8();
+                rand2 = rand();
+                sceVu0ScaleVector(n12, n12, asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(rand2) / 2.1474836e+09f);
+                rand3 = rand();
                 f7 = asFloat(*Pointer<uint32_t>(0x2a1c34));
-                Pointer<CWeaponElement>(n7 + self.address)->angles[0] = (2.0f * (f7 * Float(at_1046f83)) / 2.1474836e+09f - f7).bits;
-                at_1046f84 = at_1046f8();
-                Pointer<CWeaponElement>(n7 + self.address)->spins[0] = (asFloat(*Pointer<uint32_t>(0x2a1d80)) + asFloat(*Pointer<uint32_t>(0x2a1d7c)) * Float(at_1046f84) / 2.1474836e+09f).bits;
-                fptosi3 = fptosi(5.0f * Float(at_1046f8()) / 2.1474836e+09f);
-                Pointer<CWeaponElement>(n9 + self.address)->cells[0] = ((fptosi3 << 1) + fptosi3) << 4;
-                f8 = Float(at_1046f8());
+                Pointer<CWeaponElement>(n7 + self.address)->angles[0] = (2.0f * (f7 * Float(rand3)) / 2.1474836e+09f - f7).bits;
+                rand4 = rand();
+                Pointer<CWeaponElement>(n7 + self.address)->spins[0] = (asFloat(*Pointer<uint32_t>(0x2a1d80)) + asFloat(*Pointer<uint32_t>(0x2a1d7c)) * Float(rand4) / 2.1474836e+09f).bits;
+                fptosi3 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                Pointer<CWeaponElement>(n9 + self.address)->cells[0] = fptosi3 * 48;
+                f8 = Float(rand());
                 self->emitWait = fptosi(Float(int16_t(self->emitInterval)) * f8 / 2.1474836e+09f) + 1;
             }
         }

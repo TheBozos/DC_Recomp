@@ -154,8 +154,33 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", calls, v0) { riverChain(call, call.from); }
-    DC_RESUMES(0x16fd00, 0x16fdc0, 0x16fe30, 0x16fe60, 0x16fe90, 0x16fec0);
+    DC_FUNCTION(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", int, CEditArea_CheckRiverChain, (int self, int a1, int a2, int a3, int a4))
+    {
+        World &w = world();
+        if (a1 >= 0 && a2 >= 0 && a1 < 16 && a2 < 16)
+        {
+            int n = (a2 << 2) + ((a1 << 6) + self);
+            int n2 = n + 7208;
+            if (!*Pointer<uint32_t>(n + 7208))
+            {
+                *Pointer<uint32_t>(n2) = 1;
+                if (!w.riverPartStarted)
+                {
+                    w.riverPartExtra = 0;
+                    w.riverPartStarted = 1;
+                }
+                w.riverPartExtra = CEditArea_GetPartsExtra(self, a1, a2);
+                int riverPartExtra = w.riverPartExtra;
+                if (riverPartExtra == 2 || riverPartExtra == 3 || riverPartExtra == 5)
+                {
+                    if ((a1 != a3 || a2 != a4) && !CEditArea_CheckRiverChain(self, a1 - 1, a2, a3, a4) && !CEditArea_CheckRiverChain(self, a1 + 1, a2, a3, a4) && !CEditArea_CheckRiverChain(self, a1, a2 - 1, a3, a4))
+                        return CEditArea_CheckRiverChain(self, a1, a2 + 1, a3, a4) != 0;
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    }
 
     // CEditArea::PickUpPoly(CCPoly *, CBoxVu0): it calls CEditArea::GetPos, CEditArea::PickUpPoly.
     DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (int self, int a1, int a2))

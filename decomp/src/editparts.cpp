@@ -69,55 +69,23 @@ namespace dc::game
     // int CEditPartsInfo::CheckComplete(int i): part i's six pieces all done: none with a state >= 0 (+ 0x24) and
     // + 0x2C zero. The original's registers: v0 the part (GetPartsInfo's answer), a1 the piece's index, a0 the piece,
     // v1 what it last read; its loop's head 0x19A050.
-    DC_ROUTINE(0x19a020, "CheckComplete__14CEditPartsInfoFi", calls, v0)
+    DC_FUNCTION(0x19a020, "CheckComplete__14CEditPartsInfoFi", int, CEditPartsInfo_CheckComplete, (int self, int i))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x19a030: goto found;
-        case 0x19a050: goto piece;
-        default: break;
-        }
-        call.open(0x10, {{31, 0}});
-        if (call.callSite(8, 0x199fd0, 0x19a030))
-            return;
-        call.ret(partsInfo(call, call.arg(0), static_cast<int32_t>(call.arg(1))));
-    found:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-            goto done;
-        }
-        r[5] = {};
-        goto test;
+        int partsInfo = CEditPartsInfo_GetPartsInfo(self, i);
+        if (!partsInfo)
+            return 0;
+        int i2 = 0;
         for (;;)
         {
-        piece:
-            r[3].ud[0] = sx(r[5].uw[0] << 5);
-            r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            r[3].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[4].uw[0] + 0x24});
-            if (sd(r[3].ud[0]) >= 0)
-            {
-                r[3].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[4].uw[0] + 0x2c});
-                if (r[3].ud[0] == 0)
-                {
-                    r[2] = {};
-                    goto done;
-                }
-            }
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        test:
-            r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x19a050))
-                return;
+            if (i2 >= 6)
+                return 1;
+            loopTurned();
+            int n = (i2 << 5) + partsInfo;
+            if (int(*Pointer<uint32_t>(n + 36)) >= 0 && !*Pointer<uint32_t>(n + 44))
+                return 0;
+            i2++;
         }
-        r[2].ud[0] = 1;
-    done:
-        call.close(0x10, {{31, 0}});
     }
-    DC_RESUMES(0x19a020, 0x19a030, 0x19a050);
 
     // CEditObject *CEditGround::GetPartsObject(int id): the placed object with that id (+ 0xF0) among those in use
     // (+ 0xE8 >= 0), nullptr (v0 cleared whole) if none. v0 walks the objects, a0 counts them, v1 what it last
@@ -165,36 +133,21 @@ namespace dc::game
 
     // int CEditArea::CheckArea(float x, float y, float z): (x, z) inside the grid, edges included. 1, or v0 cleared
     // whole; f0-f3 and FCR31.C as the original's compares leave them.
-    DC_ROUTINE(0x16f090, "CheckArea__9CEditAreaFfff", leaf, v0)
+    DC_FUNCTION(0x16f090, "CheckArea__9CEditAreaFfff", int, CEditArea_CheckArea, (int self, Float x, Float y, Float z))
     {
-        auto &r = call.ctx->r;
-        const uint32_t self = call.arg(0);
-        const float x = call.farg(0), z = call.farg(2);
-        const float left = fword(call, self + 0x10), near = fword(call, self + 0x18), cell = fword(call, self + 0x20);
-        call.leaveF(1, left);
-        bool c = ps2::less(x, left);
-        call.leaveCondition(c);
-        if (c)
-            return void(r[2] = {});
-        call.leaveF(3, near);
-        c = ps2::less(z, near);
-        call.leaveCondition(c);
-        if (c)
-            return void(r[2] = {});
-        call.leaveF(2, cell);
-        float edge = ps2::add(left, ps2::mul(cell, wordInt(call, self + 8)));
-        call.leaveF(0, edge);
-        c = ps2::lessEqual(x, edge);
-        call.leaveCondition(c);
-        if (!c)
-            return void(r[2] = {});
-        edge = ps2::add(near, ps2::mul(cell, wordInt(call, self + 0xc)));
-        call.leaveF(0, edge);
-        c = ps2::lessEqual(z, edge);
-        call.leaveCondition(c);
-        if (!c)
-            return void(r[2] = {});
-        r[2].ud[0] = 1;
+        uint32_t n = self;
+        uint32_t n2 = *Pointer<uint32_t>(n + 16);
+        uint32_t n3 = *Pointer<uint32_t>(n + 24);
+        uint32_t n4 = *Pointer<uint32_t>(n + 32);
+        if (x < Float::raw(n2))
+            return 0;
+        if (z < Float::raw(n3))
+            return 0;
+        if (x > Float::raw(n2) + Float::raw(n4) * Float(int(*Pointer<uint32_t>(n + 8))))
+            return 0;
+        if (z <= Float::raw(n3) + Float::raw(n4) * Float(int(*Pointer<uint32_t>(n + 12))))
+            return 1;
+        return 0;
     }
 
     // int CEditArea::GetCode(int i, int j): the cell's code, -1 outside the grid. v1 the row (this + 0x1C0 i) when
@@ -360,15 +313,14 @@ namespace dc::game
     // int FadeOutToEvent(int event, int priority): with the editor's events on (gp - 0x78D0), and no fade to an event
     // pending (edFadeEventPending) or one of a lower priority (edFadePriority below this one): the event and its
     // priority kept, the fade to black started (0x189790: colour 0, 0, 0 over 60 frames); 1. Otherwise 0.
-    DC_FUNCTION(0x177b70, "FadeOutToEvent__Fii", int, FadeOutToEvent, (int event, int priority))
+    DC_FUNCTION(0x177b70, "FadeOutToEvent__Fii", void, FadeOutToEvent, (int event, int priority))
     {
         World &w = world();
         if (!*Pointer<uint32_t>(0x2a1f20) || (w.edFadeEventPending && w.edFadePriority >= priority))
-            return 0;
+            return;
         w.edFadeEventPending = event;
         w.edFadePriority = priority;
         EdFadeOut(60, 0.0f, 0.0f, 0.0f);
-        return 1;
     }
 
 
@@ -381,7 +333,7 @@ namespace dc::game
             if (i >= 24)
                 return;
             loopTurned();
-            Member(EditPartRecord, placedCount, uint32_t((((((i << 3) - i) << 2) + i) << 3) + self + 112)) = 0;
+            Member(EditPartRecord, placedCount, uint32_t(i * 232 + self + 112)) = 0;
             i++;
         }
     }
@@ -389,7 +341,7 @@ namespace dc::game
     // void CEditPartsInfo::Initialize(int, EPARTS_INFO_HEADER *): the info set up from its header.
     DC_FUNCTION(0x19a740, "Initialize__14CEditPartsInfoFiP18EPARTS_INFO_HEADER", void, CEditPartsInfo_Initialize2, (int self, int a1, Pointer<EditPartsInfoHeader> a2))
     {
-        int n = ((((a1 << 3) - a1) << 2) + a1) << 3;
+        int n = a1 * 232;
         int n2 = n + self;
         Pointer<EditPartRecord>(n2 + 100)->partNo = a1;
         Member(EditPartRecord, inUse, uint32_t(n2 + 108)) = 0;
@@ -439,7 +391,7 @@ namespace dc::game
     DC_FUNCTION(0x19a210, "GetNextParts__14CEditPartsInfoFi", int, CEditPartsInfo_GetNextParts, (int self, int a1))
     {
         int i = a1;
-        while (turn(true))
+        do
         {
             i++;
             int partsInfo = CEditPartsInfo_GetPartsInfo(self, i);
@@ -447,7 +399,7 @@ namespace dc::game
                 return -1;
             if (CheckPartsInfo(partsInfo))
                 return i;
-        }
+        } while (turn(true));
     }
 
     // int CEditPartsInfo::GetNextPartsNum(int): the parts left (CheckPartsInfo).
@@ -473,9 +425,9 @@ namespace dc::game
     DC_FUNCTION(0x19a570, "Initialize__14CEditPartsInfoFi", void, CEditPartsInfo_Initialize, (Pointer<EditPartsInfo> self, int a1))
     {
         Frame<0x100> frame;
-        at_103568(frame + 0x40, 0, 188);
+        memset(frame + 0x40, 0, 188);
         for (int i = 0; turn(i < 6); i++)
-            *Pointer<uint32_t>((((i << 3) - i) << 2) + (frame + 0) + 88) = -1;
+            *Pointer<uint32_t>(i * 28 + (frame + 0) + 88) = -1;
         self->word1624 = 0;
         int i2 = 0;
         Pointer<AtlaPartsData> editAtraPartsData;
@@ -497,7 +449,7 @@ namespace dc::game
                 editAtraPartsData = Pointer<AtlaPartsData>(GetEditAtraPartsData(a1, i2));
             else
                 editAtraPartsData = Pointer<AtlaPartsData>(frame + 0x40);
-            int n = ((((i2 << 3) - i2) << 2) + i2) << 3;
+            int n = i2 * 232;
             int n2 = n + self.address;
             Pointer<EditPartRecord>(n2 + 100)->partNo = i2;
             Member(EditPartRecord, inUse, uint32_t(n2 + 108)) = 0;
@@ -508,7 +460,7 @@ namespace dc::game
             Member(EditPartRecord, atla14, uint32_t(n2 + 120)) = editAtraPartsData->value10;
             for (int i3 = 0; turn(i3 < 6); i3++)
             {
-                n3 = ((i3 << 3) - i3) << 2;
+                n3 = i3 * 28;
                 atlaPartsData = Pointer<AtlaPartsData>(n3 + editAtraPartsData.address);
                 n4 = i3 << 5;
                 editPartsInfo2 = Pointer<EditPartsInfo>(n4 + (n + self.address));
@@ -554,7 +506,7 @@ namespace dc::game
             Pointer<SavePartInfo> editPartsInfo2(CSaveData_GetEditPartsInfo(a2, a1, i));
             if (editPartsInfo2)
             {
-                int n = ((((i << 3) - i) << 2) + i) << 3;
+                int n = i * 232;
                 int n2 = n + self.address;
                 Member(EditPartRecord, inUse, uint32_t(n2 + 108)) = int16_t(editPartsInfo2->inUse);
                 Member(EditPartRecord, flags, uint32_t(n2 + 104)) = editPartsInfo2->flags;
@@ -592,7 +544,7 @@ namespace dc::game
             Pointer<SavePartInfo> editPartsInfo2(CSaveData_GetEditPartsInfo(a2, a1, i));
             if (editPartsInfo2)
             {
-                int n2 = ((((i << 3) - i) << 2) + i) << 3;
+                int n2 = i * 232;
                 int n3 = n2 + self.address;
                 editPartsInfo2->inUse = Member(EditPartRecord, inUse, uint32_t(n3 + 108));
                 editPartsInfo2->flags = Member(EditPartRecord, flags, uint32_t(n3 + 104));
@@ -623,19 +575,19 @@ namespace dc::game
             Pointer<EditPartsInfo>(self->partsInfo)->requests[0] = 1;
         if (a1->parts[64])
         {
-            Pointer<IntRect>(frame + 0x480)->x = 10;
+            Pointer<IntRect>(frame + 0x480)->x = Float(Float::raw(0xa)).bits;
             Member(IntRect, y, frame + 0x484) = 0;
-            Member(IntRect, w, frame + 0x488) = 4;
-            Member(IntRect, h, frame + 0x48c) = 5;
+            Member(IntRect, w, frame + 0x488) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x48c) = Float(Float::raw(0x5)).bits;
             if (CEditGround_CheckPartsRect(self, 1, 0, frame + 0x480))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[1] = 1;
         }
         if (a1->parts[128])
         {
-            Pointer<IntRect>(frame + 0x490)->x = 2;
-            Member(IntRect, y, frame + 0x494) = 8;
-            Member(IntRect, w, frame + 0x498) = 9;
-            Member(IntRect, h, frame + 0x49c) = 4;
+            Pointer<IntRect>(frame + 0x490)->x = Float(Float::raw(0x2)).bits;
+            Member(IntRect, y, frame + 0x494) = Float(Float::raw(0x8)).bits;
+            Member(IntRect, w, frame + 0x498) = Float(Float::raw(0x9)).bits;
+            Member(IntRect, h, frame + 0x49c) = Float(Float::raw(0x4)).bits;
             if (!CEditGround_CheckPartsRect(self, 2, 0, frame + 0x490))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[2] = 1;
         }
@@ -695,8 +647,8 @@ namespace dc::game
                 return;
             loopTurned();
             int parts2 = Pointer<NornRequestFrame>(frame + 0)->parts[i2];
-            int n = (parts2 << 3) - parts2;
-            if (int(Member(CMapParts, partsNo, uint32_t((((n << 2) - n) << 5) + self.address + 288))) < 7)
+            int n = parts2 * 7;
+            if (int(Member(CMapParts, partsNo, uint32_t(n * 96 + self.address + 288))) < 7)
                 i++;
             if (i >= 2)
             {
@@ -1453,7 +1405,7 @@ namespace dc::game
     {
         if (!a0)
             return;
-        at_103568(a0.address, 0, 136);
+        memset(a0.address, 0, 136);
         a0->alpha = 128;
         a0->blue = 128;
         a0->green = 128;
@@ -1466,12 +1418,12 @@ namespace dc::game
     DC_FUNCTION(0x18a1f0, "GetObjAnime__Fi", int, GetObjAnime, (int a0))
     {
         if (a0 >= 0 && a0 < 16)
-            return (((a0 << 3) + a0) << 4) + 0x1d3e5a0;
+            return a0 * 144 + 0x1d3e5a0;
         return 0;
     }
 
     // EdInitHashigo(ED_EVENT_INFO *, ED_EVENT_PARAM *): it calls sceVu0CopyVector, fptosi.
-    DC_FUNCTION(0x16d720, "EdInitHashigo__FP13ED_EVENT_INFOP14ED_EVENT_PARAM", int, EdInitHashigo, (Pointer<EdEventInfo> a0, Pointer<EdEventParam> a1))
+    DC_FUNCTION(0x16d720, "EdInitHashigo__FP13ED_EVENT_INFOP14ED_EVENT_PARAM", void, EdInitHashigo, (Pointer<EdEventInfo> a0, Pointer<EdEventParam> a1))
     {
         if (a1->kind == 4)
         {
@@ -1486,11 +1438,9 @@ namespace dc::game
             a0->iArgs[0] = 1;
         }
         sceVu0CopyVector(a0.address + 992, a1.address + 48);
-        int fptosi2 = fptosi(asFloat(Pointer<EdEventPoint>(a1->point)->size.w));
-        a0->fArgs[0] = fptosi2;
+        a0->fArgs[0] = fptosi(asFloat(Pointer<EdEventPoint>(a1->point)->size.w));
         a0->iArgs[1] = Pointer<EdEventPoint>(a1->point)->side;
         a0->iArgs[2] = Pointer<EdEventPoint>(a1->point)->value20;
-        return fptosi2;
     }
 
     // EdInitGotoInterior(ED_EVENT_INFO *, ED_EVENT_PARAM *): it calls sceVu0CopyVector.
@@ -1672,11 +1622,11 @@ namespace dc::game
     // CEditArea::SetMapParts(int, CMapParts *, float, float, float, int): it calls CMapParts::GetWidth,
     // CMapParts::GetHeight, CEditArea::GetPos, CMapParts::GetInfoData, CEditArea::SetCode, CEditArea::AddAlt,
     // CEditArea::SetPartsNo, CEditArea::SetPartsID and others.
-    DC_FUNCTION(0x16e010, "SetMapParts__9CEditAreaFiP9CMapPartsfffi", int, CEditArea_SetMapParts, (Pointer<CEditArea> self, int a1, int a2, Float a3, Float a4, Float a5, int a6))
+    DC_FUNCTION(0x16e010, "SetMapParts__9CEditAreaFiP9CMapPartsfffi", void, CEditArea_SetMapParts, (Pointer<CEditArea> self, int a1, int a2, Float a3, Float a4, Float a5, int a6))
     {
         Frame<0xd0> frame;
-        int n = (a1 << 3) - a1;
-        Pointer<CMapParts> mapParts(a2 + (((n << 2) - n) << 5));
+        int n = a1 * 7;
+        Pointer<CMapParts> mapParts(a2 + n * 96);
         mapParts->unitSize = self->unitSize;
         uint32_t width = CMapParts_GetWidth(mapParts);
         int height = CMapParts_GetHeight(mapParts);
@@ -1690,7 +1640,7 @@ namespace dc::game
             if (i >= int(width))
             {
                 self->gridChanged = 1;
-                return 1;
+                return;
             }
             loopTurned();
             for (int i2 = 0; turn(i2 < height); i2++)
@@ -1718,14 +1668,14 @@ namespace dc::game
     // CEditArea::DeleteMapParts(int, CMapParts *, float, float, float): it calls CEditArea::GetPos,
     // CMapParts::GetWidth, CMapParts::GetHeight, CMapParts::GetInfoData, CEditArea::GetPartsID, CEditArea::AddAlt,
     // CMapParts::GetPosition, CEditArea::GetAlt and others.
-    DC_FUNCTION(0x16e210, "DeleteMapParts__9CEditAreaFiP9CMapPartsfff", int, CEditArea_DeleteMapParts, (Pointer<CEditArea> self, int a1, int a2, Float a3, Float a4, Float a5))
+    DC_FUNCTION(0x16e210, "DeleteMapParts__9CEditAreaFiP9CMapPartsfff", void, CEditArea_DeleteMapParts, (Pointer<CEditArea> self, int a1, int a2, Float a3, Float a4, Float a5))
     {
         Frame<0xd0> frame;
         CEditArea_GetPos(self, frame + 0xb0, a3, a4, a5);
         if (a1 < 0)
-            return 0;
-        int n = (a1 << 3) - a1;
-        int n2 = a2 + (((n << 2) - n) << 5);
+            return;
+        int n = a1 * 7;
+        int n2 = a2 + n * 96;
         uint32_t width = CMapParts_GetWidth(n2);
         uint32_t height = CMapParts_GetHeight(n2);
         int i = 0;
@@ -1740,7 +1690,7 @@ namespace dc::game
             if (i >= int(width))
             {
                 self->gridChanged = 1;
-                return 1;
+                return;
             }
             loopTurned();
             for (int i2 = 0; turn(i2 < int(height)); i2++)
@@ -1756,8 +1706,8 @@ namespace dc::game
                         CEditArea_AddAlt(self, n3, n4, 0 - infoData);
                         if (partsID >= 0)
                         {
-                            n5 = (partsID << 3) - partsID;
-                            mapParts = Pointer<CMapParts>(a2 + (((n5 << 2) - n5) << 5));
+                            n5 = partsID * 7;
+                            mapParts = Pointer<CMapParts>(a2 + n5 * 96);
                             CMapParts_GetPosition(mapParts, frame + 0xc0);
                             Member(DeleteMapPartsFrame, pos.y, frame + 0xc4) = CEditArea_GetAlt(self, n3, n4).bits;
                             callAt<void>(Pointer<CObjectFrameVtbl>(mapParts->vtable)->setPositionPtr, int(mapParts.address), int(frame + 0xc0), n4);
@@ -1799,35 +1749,35 @@ namespace dc::game
         Member(SetRiverPartsFrame, linked[2], uint32_t(n2)) = uint32_t(partsExtra3 ^ 2) < 1;
         n3 = frame + 0x7c;
         Member(SetRiverPartsFrame, linked[3], uint32_t(n3)) = uint32_t(partsExtra4 ^ 2) < 1;
-        n4 = Member(SetRiverPartsFrame, linked[0], frame + 0x70);
+        n4 = Member(SetRiverPartsFrame, linked[0], frame + 0x70) != 0;
         if (!n4)
             n4 = uint32_t(partsExtra ^ 3) < 1;
         Member(SetRiverPartsFrame, linked[0], frame + 0x70) = n4 & 255;
-        n5 = Member(SetRiverPartsFrame, linked[1], uint32_t(n));
+        n5 = Member(SetRiverPartsFrame, linked[1], uint32_t(n)) != 0;
         if (!n5)
             n5 = uint32_t(partsExtra2 ^ 3) < 1;
         Member(SetRiverPartsFrame, linked[1], uint32_t(n)) = n5 & 255;
-        n6 = Member(SetRiverPartsFrame, linked[2], uint32_t(n2));
+        n6 = Member(SetRiverPartsFrame, linked[2], uint32_t(n2)) != 0;
         if (!n6)
             n6 = uint32_t(partsExtra3 ^ 3) < 1;
         Member(SetRiverPartsFrame, linked[2], uint32_t(n2)) = n6 & 255;
-        n7 = Member(SetRiverPartsFrame, linked[3], uint32_t(n3));
+        n7 = Member(SetRiverPartsFrame, linked[3], uint32_t(n3)) != 0;
         if (!n7)
             n7 = uint32_t(partsExtra4 ^ 3) < 1;
         Member(SetRiverPartsFrame, linked[3], uint32_t(n3)) = n7 & 255;
-        n8 = Member(SetRiverPartsFrame, linked[0], frame + 0x70);
+        n8 = Member(SetRiverPartsFrame, linked[0], frame + 0x70) != 0;
         if (!n8)
             n8 = uint32_t(partsExtra ^ 5) < 1;
         Member(SetRiverPartsFrame, linked[0], frame + 0x70) = n8 & 255;
-        n9 = Member(SetRiverPartsFrame, linked[1], uint32_t(n));
+        n9 = Member(SetRiverPartsFrame, linked[1], uint32_t(n)) != 0;
         if (!n9)
             n9 = uint32_t(partsExtra2 ^ 5) < 1;
         Member(SetRiverPartsFrame, linked[1], uint32_t(n)) = n9 & 255;
-        n10 = Member(SetRiverPartsFrame, linked[2], uint32_t(n2));
+        n10 = Member(SetRiverPartsFrame, linked[2], uint32_t(n2)) != 0;
         if (!n10)
             n10 = uint32_t(partsExtra3 ^ 5) < 1;
         Member(SetRiverPartsFrame, linked[2], uint32_t(n2)) = n10 & 255;
-        n11 = Member(SetRiverPartsFrame, linked[3], uint32_t(n3));
+        n11 = Member(SetRiverPartsFrame, linked[3], uint32_t(n3)) != 0;
         if (!n11)
             n11 = uint32_t(partsExtra4 ^ 5) < 1;
         Member(SetRiverPartsFrame, linked[3], uint32_t(n3)) = n11 & 255;
@@ -2052,13 +2002,13 @@ namespace dc::game
     }
 
     // CEditArea::GetPartsBox(CBoxVu0 *): it calls memcpy.
-    DC_FUNCTION(0x16eed0, "GetPartsBox__9CEditAreaFP7CBoxVu0", int, CEditArea_GetPartsBox, (int self, int a1))
+    DC_FUNCTION(0x16eed0, "GetPartsBox__9CEditAreaFP7CBoxVu0", void, CEditArea_GetPartsBox, (int self, int a1))
     {
-        return at_1033b0(a1, self + 8240, 32);
+        memcpy(a1, self + 8240, 32);
     }
 
     // CEditArea::MakePartsBox(): it calls CEditArea::GetPos.
-    DC_FUNCTION(0x16ef00, "MakePartsBox__9CEditAreaFv", int, CEditArea_MakePartsBox, (Pointer<CEditArea> self))
+    DC_FUNCTION(0x16ef00, "MakePartsBox__9CEditAreaFv", void, CEditArea_MakePartsBox, (Pointer<CEditArea> self))
     {
         Frame<0x60> frame;
         int n = 0;
@@ -2069,7 +2019,7 @@ namespace dc::game
         {
             for (int i2 = 0; turn(i2 < int(self->height)); i2++)
             {
-                editArea = Pointer<CEditArea>((((i2 << 3) - i2) << 2) + ((((i << 3) - i) << 6) + self.address));
+                editArea = Pointer<CEditArea>(i2 * 28 + (i * 448 + self.address));
                 if (int(editArea->cells[0].partsNo) >= 0 && int(editArea->cells[0].partsId) >= 0)
                 {
                     if (n < i)
@@ -2095,7 +2045,6 @@ namespace dc::game
         self->partsBoxMinY = Member(FVector3, y, uint32_t(n4));
         self->partsBoxMinZ = Member(FVector3, z, uint32_t(n5));
         self->partsBoxMinW = 0x3f800000;
-        return 0x3f800000;
     }
 
     // CEditArea::CheckAreaRect(float, float, float, int, int): it calls CEditArea::GetPos.
@@ -2214,8 +2163,8 @@ namespace dc::game
             int n = Member(IntVector, z, frame + 0x48) - 1;
             Pointer<IntRect>(frame + 0x50)->x = Pointer<IntVector>(frame + 0x40)->x - 1;
             Member(IntRect, y, frame + 0x54) = n;
-            Member(IntRect, w, frame + 0x58) = 2;
-            Member(IntRect, h, frame + 0x5c) = 2;
+            Member(IntRect, w, frame + 0x58) = Float(Float::raw(0x2)).bits;
+            Member(IntRect, h, frame + 0x5c) = Float(Float::raw(0x2)).bits;
             pickUpPoly = CEditArea_PickUpPoly(self, a1, frame + 0x50);
         }
         return pickUpPoly;
@@ -2224,70 +2173,57 @@ namespace dc::game
     // CEditGround::SetRoadParts(float, float, float, int, int): it calls CEditGround::GetAreaCode, CEditArea::GetPos,
     // CEditArea::GetPartsID, CEditArea::SetRoadParts, CObjectFrame::SetFrame, CMapObject::GetCollisionFrame,
     // CMapParts::SetRotY.
-    DC_FUNCTION(0x1a0fe0, "SetRoadParts__11CEditGroundFfffii", int, CEditGround_SetRoadParts, (Pointer<CEditGround> self, Float a1, Float a2, Float a3, int a4, int a5))
+    DC_FUNCTION(0x1a0fe0, "SetRoadParts__11CEditGroundFfffii", void, CEditGround_SetRoadParts, (Pointer<CEditGround> self, Float a1, Float a2, Float a3, int a4, int a5))
     {
         Frame<0x80> frame;
         int areaCode = CEditGround_GetAreaCode(self, a1, a2, a3);
-        int n;
-        if (areaCode < 0)
-            n = 0;
-        else
+        if (areaCode >= 0)
         {
             int areas = self->areas[areaCode];
             CEditArea_GetPos(areas, frame + 0x70, a1, a2, a3);
             Pointer<IntVector>(frame + 0x70)->x += a4;
-            int n2 = frame + 0x78;
-            Member(IntVector, z, uint32_t(n2)) += a5;
-            int partsID = CEditArea_GetPartsID(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n2)));
-            if (partsID < 0)
-                n = 0;
-            else
+            int n = frame + 0x78;
+            Member(IntVector, z, uint32_t(n)) += a5;
+            int partsID = CEditArea_GetPartsID(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n)));
+            if (partsID >= 0)
             {
-                int n3 = (partsID << 3) - partsID;
-                int n4 = self.address + (((n3 << 2) - n3) << 5);
-                Pointer<CMapParts> mapParts(n4 + 48);
-                if (Member(CMapParts, partsKind, uint32_t(n4 + 328)) == 1 && self->roadParts)
+                int n2 = partsID * 7;
+                int n3 = self.address + n2 * 96;
+                Pointer<CMapParts> mapParts(n3 + 48);
+                if (Member(CMapParts, partsKind, uint32_t(n3 + 328)) == 1 && self->roadParts)
                 {
-                    int setRoadParts = CEditArea_SetRoadParts(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n2)));
-                    if (setRoadParts < 0)
-                        n = 0;
-                    else
+                    int setRoadParts = CEditArea_SetRoadParts(areas, Pointer<IntVector>(frame + 0x70)->x, Member(IntVector, z, uint32_t(n)));
+                    if (setRoadParts >= 0)
                     {
-                        int n5 = (setRoadParts & 4080) >> 4;
-                        int n6 = setRoadParts & 15;
-                        int n7 = n5 - 1;
-                        if (n7 >= 0 && n7 < 6)
+                        int n4 = (setRoadParts & 4080) >> 4;
+                        int n5 = setRoadParts & 15;
+                        int n6 = n4 - 1;
+                        if (n6 >= 0 && n6 < 6)
                         {
-                            if (n6 >= 3)
-                                n6 = -1;
+                            if (n5 >= 3)
+                                n5 = -1;
                             for (int i = 0; turn(i < 4); i++)
                             {
-                                int n8 = n5 - 1;
-                                int n9 = (n8 << 3) - n8;
-                                CObjectFrame_SetFrame(mapParts, *Pointer<uint32_t>((i << 2) + (self->roadParts + (((n9 << 2) - n9) << 5)) + 176), i);
+                                int n7 = n4 - 1;
+                                int n8 = n7 * 7;
+                                CObjectFrame_SetFrame(mapParts, *Pointer<uint32_t>((i << 2) + (self->roadParts + n8 * 96) + 176), i);
                             }
-                            int n10 = n5 - 1;
-                            int n11 = (n10 << 3) - n10;
-                            int n12 = ((n11 << 2) - n11) << 5;
-                            mapParts->collisionFrame = CMapObject_GetCollisionFrame(self->roadParts + n12);
-                            CMapParts_SetRotY(mapParts, n6);
-                            mapParts->index = *Pointer<uint32_t>(n12 + self->roadParts + 232);
-                            mapParts->partsKind = *Pointer<uint32_t>(n12 + self->roadParts + 280);
-                            int n13 = n12 + self->roadParts;
-                            Quad quad = *Pointer<Quad>(n13 + 320);
-                            *Pointer<Quad>(mapParts.address + 304) = *Pointer<Quad>(n13 + 304);
+                            int n9 = n4 - 1;
+                            int n10 = n9 * 7;
+                            int n11 = n10 * 96;
+                            mapParts->collisionFrame = CMapObject_GetCollisionFrame(self->roadParts + n11);
+                            CMapParts_SetRotY(mapParts, n5);
+                            mapParts->index = *Pointer<uint32_t>(n11 + self->roadParts + 232);
+                            mapParts->partsKind = *Pointer<uint32_t>(n11 + self->roadParts + 280);
+                            int n12 = n11 + self->roadParts;
+                            Quad quad = *Pointer<Quad>(n12 + 320);
+                            *Pointer<Quad>(mapParts.address + 304) = *Pointer<Quad>(n12 + 304);
                             *Pointer<Quad>(mapParts.address + 320) = quad;
-                            n = 1;
                         }
-                        else
-                            n = 0;
                     }
                 }
-                else
-                    n = 0;
             }
         }
-        return n;
     }
 
     // CEditGround::DeleteMapParts(int *, int *, float, float, float): it calls CEditGround::GetAreaCode,
@@ -2308,8 +2244,8 @@ namespace dc::game
                 n = -1;
             else
             {
-                int n2 = (partsID << 3) - partsID;
-                int n3 = ((n2 << 2) - n2) << 5;
+                int n2 = partsID * 7;
+                int n3 = n2 * 96;
                 Pointer<CMapParts> mapParts(self.address + n3 + 48);
                 if (CheckDelete(areas, mapParts, a3, a4, a5))
                     n = -1;
@@ -2362,7 +2298,7 @@ namespace dc::game
                         CMapParts_GetPosition(mapParts, frame + 0xb0);
                         int partsNo = mapParts->partsNo;
                         *Pointer<uint32_t>(a1) = partsNo;
-                        at_1033b0(mapParts.address, self->riverParts + 672, 672);
+                        memcpy(mapParts.address, self->riverParts + 672, 672);
                         callAt<void>(Pointer<CObjectFrameVtbl>(mapParts->vtable)->setPositionPtr, int(mapParts.address), int(frame + 0xb0));
                         CMapParts_SetRotY(mapParts, rotY);
                         CEditArea_SetMapParts(areas, partsID, self.address + 48, a3, a4, a5, rotY);
@@ -2427,8 +2363,8 @@ namespace dc::game
         int partsID = CEditGround_GetPartsID(self, a1, a2, a3);
         if (partsID < 0)
             return 0;
-        int n = (partsID << 3) - partsID;
-        return self + (((n << 2) - n) << 5) + 48;
+        int n = partsID * 7;
+        return self + n * 96 + 48;
     }
 
     // CEditGround::CheckEffect(): a leaf (no calls).
@@ -2445,8 +2381,8 @@ namespace dc::game
             return;
         if (a1 >= 128)
             return;
-        int n = (a1 << 3) - a1;
-        int n2 = (((n << 2) - n) << 5) + self.address;
+        int n = a1 * 7;
+        int n2 = n * 96 + self.address;
         if (Member(CMapParts, partsKind, uint32_t(n2 + 328)))
             return;
         self->effectPart = a1;
@@ -2469,14 +2405,14 @@ namespace dc::game
         int effectPart = self->effectPart;
         if (effectPart >= 0 && effectPart < 128)
             n = 0;
-        int n2 = n & 255;
+        int n2 = (n & 255) != 0;
         if (!n2)
             n2 = int(self->effectTime) > 0 ^ 1;
-        int n3 = n2 & 255;
+        int n3 = (n2 & 255) != 0;
         if (!n3)
         {
-            int n4 = (effectPart << 3) - effectPart;
-            n3 = int(Member(CMapParts, index, uint32_t((((n4 << 2) - n4) << 5) + self.address + 280))) < 0;
+            int n4 = effectPart * 7;
+            n3 = int(Member(CMapParts, index, uint32_t(n4 * 96 + self.address + 280))) < 0;
         }
         if (n3 & 255)
         {
@@ -2486,994 +2422,354 @@ namespace dc::game
         }
         self->effectTime--;
         int effectPart2 = self->effectPart;
-        int n5 = (effectPart2 << 3) - effectPart2;
-        CMapParts_GetPosition(self.address + (((n5 << 2) - n5) << 5) + 48, frame + 0x30);
+        int n5 = effectPart2 * 7;
+        CMapParts_GetPosition(self.address + n5 * 96 + 48, frame + 0x30);
         int n6 = frame + 0x34;
         *Pointer<uint32_t>(n6) = (asFloat(*Pointer<uint32_t>(n6)) + asFloat(self->effectStep)).bits;
         int effectPart3 = self->effectPart;
-        int n7 = (effectPart3 << 3) - effectPart3;
-        int n8 = self.address + (((n7 << 2) - n7) << 5);
+        int n7 = effectPart3 * 7;
+        int n8 = self.address + n7 * 96;
         callAt<void>(Pointer<CObjectFrameVtbl>(Member(CMapParts, vtable, uint32_t(n8 + 208)))->setPositionPtr, int(n8 + 48), int(frame + 0x30));
         if (int(self->effectTime) > 0)
             return;
         *Pointer<uint32_t>(n6) = self->effectTo;
         int effectPart4 = self->effectPart;
-        int n9 = (effectPart4 << 3) - effectPart4;
-        int n10 = self.address + (((n9 << 2) - n9) << 5);
+        int n9 = effectPart4 * 7;
+        int n10 = self.address + n9 * 96;
         callAt<void>(Pointer<CObjectFrameVtbl>(Member(CMapParts, vtable, uint32_t(n10 + 208)))->setPositionPtr, int(n10 + 48), int(frame + 0x30));
     }
 
     // CEditGround::SetFocusParts(float, float, float): it calls CEditGround::GetAreaCode, CEditArea::SearchPartsID,
     // CheckDelete, CEditGround::GetPartsID.
-    DC_FUNCTION(0x1a1d00, "SetFocusParts__11CEditGroundFfff", int, CEditGround_SetFocusParts, (Pointer<CEditGround> self, Float a1, Float a2, Float a3))
+    DC_FUNCTION(0x1a1d00, "SetFocusParts__11CEditGroundFfff", void, CEditGround_SetFocusParts, (Pointer<CEditGround> self, Float a1, Float a2, Float a3))
     {
         self->focusPart = -1;
         int areaCode = CEditGround_GetAreaCode(self, a1, a2, a3);
-        int focusPart;
-        if (areaCode < 0)
-            focusPart = -1;
-        else
+        if (areaCode >= 0)
         {
             int areas = self->areas[areaCode];
             int partsID = CEditArea_SearchPartsID(areas, a1, a2, a3);
-            if (partsID < 0)
-                focusPart = -1;
-            else
+            if (partsID >= 0)
             {
-                int n = (partsID << 3) - partsID;
-                if (CheckDelete(areas, self.address + (((n << 2) - n) << 5) + 48, a1, a2, a3))
-                    focusPart = -1;
-                else
-                {
+                int n = partsID * 7;
+                if (!CheckDelete(areas, self.address + n * 96 + 48, a1, a2, a3))
                     self->focusPart = CEditGround_GetPartsID(self, a1, a2, a3);
-                    focusPart = self->focusPart;
-                }
             }
         }
-        return focusPart;
     }
 
     // CEditGround::EditAreaClip(CCamera *, float): it calls CCamera::GetPos, CCamera::GetRef, sceVu0SubVector,
     // CEditGround::GetAreaCode, sceVu0Normalize, sceVu0ScaleVector, sceVu0AddVector, sceVu0CopyVector and others.
-    DC_ROUTINE(0x1a1e30, "EditAreaClip__11CEditGroundFP7CCameraf", calls, v0)
+    DC_FUNCTION(0x1a1e30, "EditAreaClip__11CEditGroundFP7CCameraf", void, CEditGround_EditAreaClip, (Pointer<CEditGround> self, int a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x170> frame;
+        int n = frame + 0xb0;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x26ae50);
+        if (!a1)
         {
-        case 0x1a1e94: goto L1a1e94;
-        case 0x1a1ea4: goto L1a1ea4;
-        case 0x1a1eb8: goto L1a1eb8;
-        case 0x1a1ed0: goto L1a1ed0;
-        case 0x1a1eec: goto L1a1eec;
-        case 0x1a1f00: goto L1a1f00;
-        case 0x1a1f18: goto L1a1f18;
-        case 0x1a1f2c: goto L1a1f2c;
-        case 0x1a1f44: goto L1a1f44;
-        case 0x1a1f54: goto L1a1f54;
-        case 0x1a1f8c: goto L1a1f8c;
-        case 0x1a1f98: goto L1a1f98;
-        case 0x1a1fcc: goto L1a1fcc;
-        case 0x1a1fd8: goto L1a1fd8;
-        case 0x1a1fe8: goto L1a1fe8;
-        case 0x1a2010: goto L1a2010;
-        case 0x1a2038: goto L1a2038;
-        case 0x1a2048: goto L1a2048;
-        case 0x1a208c: goto L1a208c;
-        case 0x1a20c8: goto L1a20c8;
-        case 0x1a20e0: goto L1a20e0;
-        case 0x1a20f4: goto L1a20f4;
-        case 0x1a2104: goto L1a2104;
-        case 0x1a2140: goto L1a2140;
-        case 0x1a2154: goto L1a2154;
-        case 0x1a2200: goto L1a2200;
-        case 0x1a2274: goto L1a2274;
-        case 0x1a234c: goto L1a234c;
-        case 0x1a23c0: goto L1a23c0;
-        case 0x1a1f64: goto L1a1f64;
-        case 0x1a249c: goto L1a249c;
-        case 0x1a24d0: goto L1a24d0;
-        case 0x1a2448: goto L1a2448;
-        case 0x1a260c: goto L1a260c;
-        default: break;
-        }
-        call.open(0x170, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[17] = r[5];
-        f[21] = f[12];
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x26ae50;
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        if (r[17].ud[0] == 0)
-            goto L1a1f34;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x124670, 0x1a1e94)) // CCamera::GetPos
-            return;
-    L1a1e94:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        if (call.callGuest(8, 0x1246a0, 0x1a1ea4)) // CCamera::GetRef
-            return;
-    L1a1ea4:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[6].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x1217b8, 0x1a1eb8)) // sceVu0SubVector
-            return;
-    L1a1eb8:
-        r[4] = r[16];
-        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
-        f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4);
-        f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
-        if (call.callGuest(8, 0x1a16b0, 0x1a1ed0)) // CEditGround::GetAreaCode
-            return;
-    L1a1ed0:
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            r[5].ud[0] = sx(call.sp() + 0xc0);
-            r[6].ud[0] = sx(call.sp() + 0xb0);
-            if (call.callGuest(8, 0x1217b8, 0x1a1eec)) // sceVu0SubVector
-                return;
-        L1a1eec:
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4) = 0;
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x1a1f00)) // sceVu0Normalize
-                return;
-        L1a1f00:
-            r[2].ud[0] = 0x43fa0000;
-            f[12] = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x1217e8, 0x1a1f18)) // sceVu0ScaleVector
-                return;
-        L1a1f18:
-            r[4].ud[0] = sx(call.sp() + 0xc0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xe0);
-            if (call.callGuest(8, 0x1217a0, 0x1a1f2c)) // sceVu0AddVector
-                return;
-        L1a1f2c:
-            goto L1a1f54;
-        L1a1f34:
-            r[4] = r[5];
-            r[5].ud[0] = sx(call.sp() + 0xc0);
-            if (call.callGuest(8, 0x121830, 0x1a1f44)) // sceVu0CopyVector
-                return;
-        L1a1f44:
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5].ud[0] = sx(call.sp() + 0xc0);
-            if (call.callGuest(8, 0x121830, 0x1a1f54)) // sceVu0CopyVector
-                return;
-        }
-    L1a1f54:
-        f[20] = 0;
-        r[17] = {};
-        goto L1a23f8;
-    L1a1f64:
-        r[20].ud[0] = sx(r[17].uw[0] << 2);
-        r[3].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-        r[18].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[3].uw[0] + 0x4));
-        if (r[18].ud[0] != 0)
-        {
-            r[19].ud[0] = sx(call.sp() + 0xa0);
-            r[4] = r[18];
-            r[5] = r[19];
-            if (call.callGuest(8, 0x170150, 0x1a1f8c)) // CEditArea::GetOffset
-                return;
-        L1a1f8c:
-            r[4] = r[18];
-            if (call.callGuest(8, 0x170210, 0x1a1f98)) // CEditArea::GetUnitAlt
-                return;
-        L1a1f98:
-            f[1] = bozo::fmul(call.ctx, 0x40000000u, f[0]);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0xa4), f[1]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xa4) = f[0];
-            r[2].ud[0] = 0x3f800000;
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0xac) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[5] = r[19];
-            if (call.callGuest(8, 0x121830, 0x1a1fcc)) // sceVu0CopyVector
-                return;
-        L1a1fcc:
-            r[4] = r[18];
-            if (call.callGuest(8, 0x170200, 0x1a1fd8)) // CEditArea::GetUnitSize
-                return;
-        L1a1fd8:
-            f[22] = f[0];
-            r[4] = r[18];
-            if (call.callGuest(8, 0x170170, 0x1a1fe8)) // CEditArea::GetWidth
-                return;
-        L1a1fe8:
-            f[1] = bozo::fmul(call.ctx, f[22], bozo::ps2f::fromInt(r[2].uw[0]));
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(EditAreaClipFrame, box[0].x, call.ram, call.sp() + 0x90), f[1]);
-            DC_MEMBER(EditAreaClipFrame, box[0].x, call.ram, call.sp() + 0x90) = f[0];
-            r[4] = r[18];
-            if (call.callGuest(8, 0x170210, 0x1a2010)) // CEditArea::GetUnitAlt
-                return;
-        L1a2010:
-            r[2].ud[0] = 0x42000000;
-            f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[0]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(EditAreaClipFrame, box[0].y, call.ram, call.sp() + 0x94), f[1]);
-            DC_MEMBER(EditAreaClipFrame, box[0].y, call.ram, call.sp() + 0x94) = f[0];
-            r[4] = r[18];
-            if (call.callGuest(8, 0x170200, 0x1a2038)) // CEditArea::GetUnitSize
-                return;
-        L1a2038:
-            f[22] = f[0];
-            r[4] = r[18];
-            if (call.callGuest(8, 0x170180, 0x1a2048)) // CEditArea::GetHeight
-                return;
-        L1a2048:
-            f[1] = bozo::fmul(call.ctx, f[22], bozo::ps2f::fromInt(r[2].uw[0]));
-            r[21].ud[0] = sx(call.sp() + 0x98);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(EditAreaClipFrame, box[0].z, call.ram, r[21].uw[0]), f[1]);
-            DC_MEMBER(EditAreaClipFrame, box[0].z, call.ram, r[21].uw[0]) = f[0];
-            r[3].ud[0] = 0xffffffffbf800000ull;
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[22].ud[0] = sx(r[2].uw[0] + 0xf0);
-            DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = r[3].uw[0];
-            r[18].ud[0] = sx(r[2].uw[0] + 0x100);
-            DC_ELEMENT(EditAreaClipFrame, areaDots, call.ram, r[18].uw[0]) = r[3].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            if (call.callGuest(8, 0x12ec80, 0x1a208c)) // MGClipBox
-                return;
-        L1a208c:
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-                DC_ELEMENT(CEditGround, areaShown, call.ram, r[3].uw[0] + 0x14) = 0;
-            }
-            else
-            {
-                r[3].ud[0] = 1;
-                r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-                r[20].ud[0] = sx(r[2].uw[0] + 0x14);
-                DC_ELEMENT(CEditGround, areaShown, call.ram, r[2].uw[0] + 0x14) = r[3].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x120);
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                r[6] = r[19];
-                if (call.callGuest(8, 0x1217a0, 0x1a20c8)) // sceVu0AddVector
-                    return;
-            L1a20c8:
-                r[2].ud[0] = 0x3f000000;
-                f[12] = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x120);
-                r[5] = r[4];
-                if (call.callGuest(8, 0x1217e8, 0x1a20e0)) // sceVu0ScaleVector
-                    return;
-            L1a20e0:
-                r[4].ud[0] = sx(call.sp() + 0x110);
-                r[5].ud[0] = sx(call.sp() + 0x120);
-                r[6].ud[0] = sx(call.sp() + 0xb0);
-                if (call.callGuest(8, 0x1217b8, 0x1a20f4)) // sceVu0SubVector
-                    return;
-            L1a20f4:
-                r[4].ud[0] = sx(call.sp() + 0x110);
-                r[5].ud[0] = sx(call.sp() + 0xd0);
-                if (call.callGuest(8, 0x121620, 0x1a2104)) // sceVu0InnerProduct
-                    return;
-            L1a2104:
-                DC_ELEMENT(EditAreaClipFrame, areaDots, call.ram, r[18].uw[0]) = f[0];
-                f[1] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a2130;
-                }
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-            L1a2130:
-                r[4].ud[0] = sx(call.sp() + 0x150);
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x121830, 0x1a2140)) // sceVu0CopyVector
-                    return;
-            L1a2140:
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x154) = 0;
-                r[4].ud[0] = sx(call.sp() + 0x160);
-                r[5] = r[19];
-                if (call.callGuest(8, 0x121830, 0x1a2154)) // sceVu0CopyVector
-                    return;
-            L1a2154:
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x164) = 0;
-                f[1] = DC_MEMBER(EditAreaClipFrame, box[0].x, call.ram, call.sp() + 0x90);
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130) = f[1];
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x134) = 0;
-                f[3] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xa8);
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138) = f[3];
-                f[0] = DC_MEMBER(FVector, x, call.ram, r[19].uw[0]);
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140) = f[0];
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x144) = 0;
-                f[4] = DC_MEMBER(EditAreaClipFrame, box[0].z, call.ram, r[21].uw[0]);
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x148) = f[4];
-                r[3] = {};
-                r[6] = {};
-                f[2] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0);
-                {
-                    const bool c = bozo::ps2f::lt(f[2], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1a21a0;
-                }
-                r[3].ud[0] = sx(0xffffffff);
-            L1a21a0:
-                {
-                    const bool c = bozo::ps2f::le(f[2], f[1]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a21b4;
-                }
-                r[3].ud[0] = 1;
-            L1a21b4:
-                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[3]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1a21cc;
-                }
-                r[6].ud[0] = sx(0xffffffff);
-            L1a21cc:
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[4]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a21e0;
-                }
-                r[6].ud[0] = 1;
-            L1a21e0:
-                if (sd(r[3].ud[0]) < 0)
-                {
-                    if (sd(r[6].ud[0]) < 0)
-                    {
-                        r[4].ud[0] = sx(call.sp() + 0xc0);
-                        r[5].ud[0] = sx(call.sp() + 0x160);
-                        if (call.callGuest(8, 0x123590, 0x1a2200)) // DistVector
-                            return;
-                    L1a2200:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
-                        goto L1a23c4;
-                    }
-                }
-                if (r[3].ud[0] == 0)
-                {
-                    if (sd(r[6].ud[0]) < 0)
-                    {
-                        f[1] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x168));
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1a2248;
-                        }
-                        f[1] = f[1] ^ 0x80000000;
-                    L1a2248:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
-                        goto L1a23c4;
-                    }
-                }
-                if (sd(r[3].ud[0]) > 0)
-                {
-                    if (sd(r[6].ud[0]) < 0)
-                    {
-                        r[4].ud[0] = sx(call.sp() + 0xc0);
-                        r[5].ud[0] = sx(call.sp() + 0x130);
-                        if (call.callGuest(8, 0x123590, 0x1a2274)) // DistVector
-                            return;
-                    L1a2274:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
-                        goto L1a23c4;
-                    }
-                }
-                if (sd(r[3].ud[0]) < 0)
-                {
-                    if (r[6].ud[0] == 0)
-                    {
-                        f[1] = bozo::fsub(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160));
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1a22bc;
-                        }
-                        f[1] = f[1] ^ 0x80000000;
-                    L1a22bc:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
-                        goto L1a23c4;
-                    }
-                }
-                if (r[3].ud[0] == 0)
-                {
-                    if (r[6].ud[0] == 0)
-                    {
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = 0;
-                        goto L1a23c4;
-                    }
-                }
-                if (sd(r[3].ud[0]) > 0)
-                {
-                    if (r[6].ud[0] == 0)
-                    {
-                        f[1] = bozo::fsub(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x150));
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1a2320;
-                        }
-                        f[1] = f[1] ^ 0x80000000;
-                    L1a2320:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
-                        goto L1a23c4;
-                    }
-                }
-                if (sd(r[3].ud[0]) < 0)
-                {
-                    if (sd(r[6].ud[0]) > 0)
-                    {
-                        r[4].ud[0] = sx(call.sp() + 0xc0);
-                        r[5].ud[0] = sx(call.sp() + 0x140);
-                        if (call.callGuest(8, 0x123590, 0x1a234c)) // DistVector
-                            return;
-                    L1a234c:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
-                        goto L1a23c4;
-                    }
-                }
-                if (r[3].ud[0] == 0)
-                {
-                    if (sd(r[6].ud[0]) > 0)
-                    {
-                        f[1] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x158));
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1a2394;
-                        }
-                        f[1] = f[1] ^ 0x80000000;
-                    L1a2394:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
-                        goto L1a23c4;
-                    }
-                }
-                if (sd(r[3].ud[0]) > 0)
-                {
-                    if (sd(r[6].ud[0]) > 0)
-                    {
-                        r[4].ud[0] = sx(call.sp() + 0xc0);
-                        r[5].ud[0] = sx(call.sp() + 0x150);
-                        if (call.callGuest(8, 0x123590, 0x1a23c0)) // DistVector
-                            return;
-                    L1a23c0:
-                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
-                    }
-                }
-            L1a23c4:
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[21], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a23f4;
-                }
-                f[0] = DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]);
-                {
-                    const bool c = bozo::ps2f::le(f[0], f[21]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a23f4;
-                }
-                DC_ELEMENT(CEditGround, areaShown, call.ram, r[20].uw[0]) = 0;
-            }
-        L1a23f4:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1a23f8:
-            r[3].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1a1f64))
-                    return;
-                goto L1a1f64;
-            }
-        }
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1a2434;
-        }
-        r[3].ud[0] = 0xffffffffbf800000ull;
-        r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-        DC_MEMBER(CEditGround, clipDist, call.ram, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
-        goto L1a2694;
-    L1a2434:
-        r[17].ud[0] = sx(0xffffffff);
-        r[7] = r[17];
-        r[18] = {};
-        goto L1a24d8;
-    L1a2448:
-        r[8].ud[0] = sx(r[18].uw[0] << 2);
-        r[6].ud[0] = sx(r[8].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[6].uw[0] + 0x4));
-        if (r[3].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(DC_ELEMENT(CEditGround, areaShown, call.ram, r[6].uw[0] + 0x14));
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[8].uw[0] + call.sp());
-                f[12] = DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[3].uw[0] + 0xf0);
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::lt(f[12], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a24d4;
-                }
-                if (sd(r[17].ud[0]) < 0)
-                {
-                    r[17] = r[18];
-                    if (call.callGuest(8, 0x1110b0, 0x1a249c)) // fptosi
-                        return;
-                L1a249c:
-                    r[7] = r[2];
-                    goto L1a24d4;
-                }
-                f[0] = bozo::ps2f::fromInt(r[7].uw[0]);
-                {
-                    const bool c = bozo::ps2f::le(f[0], f[12]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a24d4;
-                }
-                r[17] = r[18];
-                if (call.callGuest(8, 0x1110b0, 0x1a24d0)) // fptosi
-                    return;
-            L1a24d0:
-                r[7] = r[2];
-            }
-        L1a24d4:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L1a24d8:
-            r[3].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1a2448))
-                    return;
-                goto L1a2448;
-            }
-        }
-        r[5].ud[0] = sx(DC_FIELD(CEditGround, town, call.ram, r[16].uw[0]));
-        r[3].ud[0] = 2;
-        if (r[5].ud[0] != r[3].ud[0])
-        {
-            r[4].ud[0] = 1;
-            if (r[5].ud[0] != r[4].ud[0])
-            {
-                goto L1a2694;
-            }
-            f[1] = DC_MEMBER(EditAreaClipFrame, areaDepths[0], call.ram, call.sp() + 0xf0);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1a253c;
-            }
-            r[3].ud[0] = sx(DC_FIELD(CEditGround, areaShown[2], call.ram, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                DC_FIELD(CEditGround, areaShown[0], call.ram, r[16].uw[0]) = 0;
-                DC_FIELD(CEditGround, areaShown[2], call.ram, r[16].uw[0]) = r[4].uw[0];
-                goto L1a2550;
-            L1a253c:
-                r[3].ud[0] = sx(DC_FIELD(CEditGround, areaShown[0], call.ram, r[16].uw[0]));
-                if (r[3].ud[0] != 0)
-                {
-                    DC_FIELD(CEditGround, areaShown[0], call.ram, r[16].uw[0]) = r[4].uw[0];
-                    DC_FIELD(CEditGround, areaShown[2], call.ram, r[16].uw[0]) = 0;
-                }
-            }
-        L1a2550:
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[21], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1a25e8;
-            }
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CEditGround, clipDist, call.ram, r[1].uw[0] + 0x5f2c);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1a25a0;
-            }
-            r[3].ud[0] = 0x44960000;
-            f[0] = r[3].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1a2694;
-            }
-        L1a25a0:
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            DC_MEMBER(CEditGround, clipX, call.ram, r[1].uw[0] + 0x5f20) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            DC_MEMBER(CEditGround, clipY, call.ram, r[1].uw[0] + 0x5f24) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            DC_MEMBER(CEditGround, clipZ, call.ram, r[1].uw[0] + 0x5f28) = f[0];
-            r[3].ud[0] = 0x44960000;
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            DC_MEMBER(CEditGround, clipDist, call.ram, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
-            goto L1a2694;
-        L1a25e8:
-            r[3].ud[0] = 0xffffffffbf800000ull;
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            DC_MEMBER(CEditGround, clipDist, call.ram, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
+            sceVu0CopyVector(n, frame + 0xc0);
+            sceVu0CopyVector(frame + 0xd0, frame + 0xc0);
         }
         else
         {
-            r[5] = {};
-            goto L1a2688;
-        L1a260c:
-            r[6].ud[0] = sx(r[5].uw[0] << 2);
-            r[4].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
-            r[3].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[4].uw[0] + 0x4));
-            if (r[3].ud[0] != 0)
+            CCamera_GetPos(a1, n);
+            CCamera_GetRef(a1, frame + 0xc0);
+            sceVu0SubVector(frame + 0xd0, frame + 0xc0, frame + 0xb0);
+            if (CEditGround_GetAreaCode(self, asFloat(Pointer<FVector>(frame + 0xb0)->x), asFloat(Member(FVector, y, frame + 0xb4)), asFloat(Member(FVector, z, frame + 0xb8))) < 0)
             {
-                if (r[5].ud[0] == r[17].ud[0])
+                sceVu0SubVector(frame + 0xe0, frame + 0xc0, frame + 0xb0);
+                Member(FVector, y, frame + 0xe4) = 0;
+                int n2 = frame + 0xe0;
+                sceVu0Normalize(n2, n2);
+                int n3 = frame + 0xe0;
+                sceVu0ScaleVector(n3, n3, 500.0f);
+                sceVu0AddVector(frame + 0xc0, frame + 0xb0, frame + 0xe0);
+            }
+        }
+        Float f = 0.0f;
+        for (int i = 0; turn(i < 4); i++)
+        {
+            int n4 = i << 2;
+            int areas = Pointer<CEditGround>(n4 + self.address)->areas[0];
+            if (!areas)
+                break;
+            Pointer<FVector> fVector(frame + 0xa0);
+            CEditArea_GetOffset(areas, fVector);
+            Float f2 = 2.0f * CEditArea_GetUnitAlt(areas);
+            Member(FVector, y, frame + 0xa4) = (asFloat(Member(FVector, y, frame + 0xa4)) - f2).bits;
+            Member(FVector, w, frame + 0xac) = Float(1.0f).bits;
+            sceVu0CopyVector(frame + 0x90, fVector.address);
+            Float unitSize = CEditArea_GetUnitSize(areas);
+            Float f3 = unitSize * Float(CEditArea_GetWidth(areas));
+            Member(EditAreaClipFrame, box[0].x, frame + 0x90) = (asFloat(Member(EditAreaClipFrame, box[0].x, frame + 0x90)) + f3).bits;
+            Float f4 = 32.0f * CEditArea_GetUnitAlt(areas);
+            Member(EditAreaClipFrame, box[0].y, frame + 0x94) = (asFloat(Member(EditAreaClipFrame, box[0].y, frame + 0x94)) + f4).bits;
+            Float unitSize2 = CEditArea_GetUnitSize(areas);
+            Float f5 = unitSize2 * Float(CEditArea_GetHeight(areas));
+            int n5 = frame + 0x98;
+            Member(EditAreaClipFrame, box[0].z, uint32_t(n5)) = (asFloat(Member(EditAreaClipFrame, box[0].z, uint32_t(n5))) + f5).bits;
+            int n6 = n4 + (frame + 0);
+            int n7 = n6 + 240;
+            Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = Float(-1.0f).bits;
+            int n8 = n6 + 256;
+            Element(EditAreaClipFrame, areaDots, uint32_t(n8)) = Float(-1.0f).bits;
+            if (MGClipBox(frame + 0x90))
+                Pointer<CEditGround>(n4 + self.address)->areaShown[0] = 0;
+            else
+            {
+                Pointer<CEditGround> editGround(n4 + self.address);
+                int n9 = editGround.address + 20;
+                editGround->areaShown[0] = 1;
+                sceVu0AddVector(frame + 0x120, frame + 0x90, fVector.address);
+                int n10 = frame + 0x120;
+                sceVu0ScaleVector(n10, n10, 0.5f);
+                sceVu0SubVector(frame + 0x110, frame + 0x120, frame + 0xb0);
+                Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x110, frame + 0xd0);
+                Element(EditAreaClipFrame, areaDots, uint32_t(n8)) = sceVu0InnerProduct2.bits;
+                if (sceVu0InnerProduct2 > 0.0f)
+                    f += 1.0f;
+                sceVu0CopyVector(frame + 0x150, frame + 0x90);
+                Member(FVector, y, frame + 0x154) = 0;
+                sceVu0CopyVector(frame + 0x160, fVector.address);
+                Member(FVector, y, frame + 0x164) = 0;
+                Float x = asFloat(Member(EditAreaClipFrame, box[0].x, frame + 0x90));
+                Pointer<FVector>(frame + 0x130)->x = x.bits;
+                Member(FVector, y, frame + 0x134) = 0;
+                Float z = asFloat(Member(FVector, z, frame + 0xa8));
+                Member(FVector, z, frame + 0x138) = z.bits;
+                Float x2 = asFloat(fVector->x);
+                Pointer<FVector>(frame + 0x140)->x = x2.bits;
+                Member(FVector, y, frame + 0x144) = 0;
+                Float z2 = asFloat(Member(EditAreaClipFrame, box[0].z, uint32_t(n5)));
+                Member(FVector, z, frame + 0x148) = z2.bits;
+                int n11 = 0;
+                int n12 = 0;
+                Float x3 = asFloat(Pointer<FVector>(frame + 0xc0)->x);
+                if (x3 < x2)
+                    n11 = -1;
+                if (x3 > x)
+                    n11 = 1;
+                Float z3 = asFloat(Member(FVector, z, frame + 0xc8));
+                if (z3 < z)
+                    n12 = -1;
+                if (z3 > z2)
+                    n12 = 1;
+                if (n11 < 0 && n12 < 0)
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = DistVector2(frame + 0xc0, frame + 0x160).bits;
+                else if (!n11 && n12 < 0)
                 {
-                    r[3].ud[0] = 1;
-                    DC_ELEMENT(CEditGround, areaShown, call.ram, r[4].uw[0] + 0x14) = r[3].uw[0];
+                    Float f6 = z3 - asFloat(Member(FVector, z, frame + 0x168));
+                    if (f6 < 0.0f)
+                        f6 = -f6;
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = f6.bits;
                 }
-                else
+                else if (n11 > 0 && n12 < 0)
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = DistVector2(frame + 0xc0, frame + 0x130).bits;
+                else if (n11 < 0 && !n12)
                 {
-                    DC_ELEMENT(CEditGround, areaShown, call.ram, r[4].uw[0] + 0x14) = 0;
+                    Float f7 = x3 - asFloat(Pointer<FVector>(frame + 0x160)->x);
+                    if (f7 < 0.0f)
+                        f7 = -f7;
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = f7.bits;
                 }
-                r[3].ud[0] = sx(r[6].uw[0] + call.sp());
-                f[1] = DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[3].uw[0] + 0xf0);
-                f[0] = 0;
+                else if (!n11 && !n12)
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = 0;
+                else if (n11 > 0 && !n12)
                 {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1a2684;
+                    Float f8 = x3 - asFloat(Pointer<FVector>(frame + 0x150)->x);
+                    if (f8 < 0.0f)
+                        f8 = -f8;
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = f8.bits;
                 }
-                r[3].ud[0] = 0x44160000;
-                f[0] = r[3].uw[0];
+                else if (n11 < 0 && n12 > 0)
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = DistVector2(frame + 0xc0, frame + 0x140).bits;
+                else if (!n11 && n12 > 0)
                 {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1a2684;
+                    Float f9 = z3 - asFloat(Member(FVector, z, frame + 0x158));
+                    if (f9 < 0.0f)
+                        f9 = -f9;
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = f9.bits;
                 }
-                r[4].ud[0] = 1;
-                r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
-                DC_ELEMENT(CEditGround, areaShown, call.ram, r[3].uw[0] + 0x14) = r[4].uw[0];
-            L1a2684:
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L1a2688:
-                r[3].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-                if (r[3].ud[0] != 0)
+                else if (n11 > 0 && n12 > 0)
+                    Element(EditAreaClipFrame, areaDepths, uint32_t(n7)) = DistVector2(frame + 0xc0, frame + 0x150).bits;
+                if (a2 > 0.0f && asFloat(Element(EditAreaClipFrame, areaDepths, uint32_t(n7))) > a2)
+                    Element(CEditGround, areaShown, uint32_t(n9)) = 0;
+            }
+        }
+        if (a2 < 0.0f)
+            self->clipDist = Float(-1.0f).bits;
+        else
+        {
+            int n13 = -1;
+            int fptosi2 = -1;
+            for (int i2 = 0; turn(i2 < 4); i2++)
+            {
+                int n14 = i2 << 2;
+                Pointer<CEditGround> editGround2(n14 + self.address);
+                if (!editGround2->areas[0])
+                    break;
+                if (editGround2->areaShown[0])
                 {
-                    if (call.checkpoint(32, 0x1a260c))
-                        return;
-                    goto L1a260c;
+                    Float areaDepths = asFloat(Pointer<EditAreaClipFrame>(n14 + (frame + 0))->areaDepths[0]);
+                    if (areaDepths >= 0.0f)
+                    {
+                        if (n13 < 0)
+                        {
+                            n13 = i2;
+                            fptosi2 = fptosi(areaDepths);
+                        }
+                        else if (Float(fptosi2) > areaDepths)
+                        {
+                            n13 = i2;
+                            fptosi2 = fptosi(areaDepths);
+                        }
+                    }
+                }
+            }
+            int town = self->town;
+            if (town != 2)
+            {
+                if (town == 1)
+                {
+                    if (asFloat(Member(EditAreaClipFrame, areaDepths[0], frame + 0xf0)) <= asFloat(Member(FVector, z, frame + 0xf8)))
+                    {
+                        if (self->areaShown[0])
+                        {
+                            self->areaShown[0] = 1;
+                            self->areaShown[2] = 0;
+                        }
+                    }
+                    else if (self->areaShown[2])
+                    {
+                        self->areaShown[0] = 0;
+                        self->areaShown[2] = 1;
+                    }
+                    if (a2 <= 0.0f)
+                        self->clipDist = Float(-1.0f).bits;
+                    else
+                    {
+                        Float clipDist = asFloat(self->clipDist);
+                        if (clipDist < 0.0f || clipDist >= 1200.0f)
+                        {
+                            self->clipX = Pointer<FVector>(frame + 0xb0)->x;
+                            self->clipY = Member(FVector, y, frame + 0xb4);
+                            self->clipZ = Member(FVector, z, frame + 0xb8);
+                            self->clipDist = Float(1200.0f).bits;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                for (int i3 = 0; turn(i3 < 4); i3++)
+                {
+                    int n15 = i3 << 2;
+                    Pointer<CEditGround> editGround3(n15 + self.address);
+                    if (!editGround3->areas[0])
+                        break;
+                    if (i3 == n13)
+                        editGround3->areaShown[0] = 1;
+                    else
+                        editGround3->areaShown[0] = 0;
+                    Float areaDepths2 = asFloat(Pointer<EditAreaClipFrame>(n15 + (frame + 0))->areaDepths[0]);
+                    if (areaDepths2 > 0.0f && areaDepths2 < 600.0f)
+                        Pointer<CEditGround>(n15 + self.address)->areaShown[0] = 1;
                 }
             }
         }
-    L1a2694:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x170, saves);
     }
-    DC_RESUMES(0x1a1e30, 0x1a1e94, 0x1a1ea4, 0x1a1eb8, 0x1a1ed0, 0x1a1eec, 0x1a1f00, 0x1a1f18, 0x1a1f2c, 0x1a1f44,
-               0x1a1f54, 0x1a1f8c, 0x1a1f98, 0x1a1fcc, 0x1a1fd8, 0x1a1fe8, 0x1a2010, 0x1a2038, 0x1a2048, 0x1a208c,
-               0x1a20c8, 0x1a20e0, 0x1a20f4, 0x1a2104, 0x1a2140, 0x1a2154, 0x1a2200, 0x1a2274, 0x1a234c, 0x1a23c0,
-               0x1a1f64, 0x1a249c, 0x1a24d0, 0x1a2448, 0x1a260c);
 
     // CEditGround::GetRandomPlanePos(float *, float (*)[4], int, float *): it calls CEditArea::GetWidth,
     // CEditArea::GetHeight, CEditArea::GetPartsID, CEditArea::GetPartsExtra, CEditArea::GetPos, CEditArea::GetAlt,
     // DistVector, CEditArea::GetAlt_i and others.
-    DC_ROUTINE(0x1a26d0, "GetRandomPlanePos__11CEditGroundFPfPA4_fiPf", calls, v0)
+    DC_FUNCTION(0x1a26d0, "GetRandomPlanePos__11CEditGroundFPfPA4_fiPf", int, CEditGround_GetRandomPlanePos, (Pointer<CEditGround> self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x2120> frame;
+        int i, i2, i3, i4, n, i5, i6, n2, r8, i7;
+        int rand2, cells, n3, n4, n5;
+        Pointer<CEditGround> editGround, editGround2;
+        Float distVector2, distVector22, f, alt, f2;
+        Member(ArgSpills, r5, frame + 0xe0) = a1;
+        Member(ArgSpills, r6, frame + 0xd0) = a2;
+        Member(ArgSpills, r7, frame + 0xcc) = a3;
+        Member(ArgSpills, r8, frame + 0xc0) = a4;
+        i = 0;
+        i2 = 0;
+        i3 = 0;
+        while (self->areas[i3])
         {
-        case 0x1a271c: goto L1a271c;
-        case 0x1a2778: goto L1a2778;
-        case 0x1a2788: goto L1a2788;
-        case 0x1a27b8: goto L1a27b8;
-        case 0x1a27d4: goto L1a27d4;
-        case 0x1a2800: goto L1a2800;
-        case 0x1a281c: goto L1a281c;
-        case 0x1a2858: goto L1a2858;
-        case 0x1a28a0: goto L1a28a0;
-        case 0x1a2880: goto L1a2880;
-        case 0x1a28f4: goto L1a28f4;
-        case 0x1a27a4: goto L1a27a4;
-        case 0x1a2798: goto L1a2798;
-        case 0x1a2760: goto L1a2760;
-        case 0x1a2984: goto L1a2984;
-        case 0x1a29e0: goto L1a29e0;
-        case 0x1a29ec: goto L1a29ec;
-        case 0x1a2a20: goto L1a2a20;
-        case 0x1a2a34: goto L1a2a34;
-        default: break;
+            i2++;
+            i3++;
+            loopTurned();
         }
-        call.open(0x2120, saves);
-        r[22] = r[4];
-        DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xe0) = r[5].uw[0];
-        DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xd0) = r[6].uw[0];
-        DC_MEMBER(ArgSpills, r7, call.ram, call.sp() + 0xcc) = r[7].uw[0];
-        DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xc0) = r[8].uw[0];
-        r[16] = {};
-        r[30] = {};
-        r[17] = {};
-    L1a271c:
-        r[2].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, ((r[17].uw[0] << 2) + r[22].uw[0]) + 0x4));
-        if (r[2].ud[0] != 0)
+        if (!i2)
+            return 0;
+        for (i4 = 0; turn(i4 < i2); i4++)
         {
-            r[30].ud[0] = sx(r[30].uw[0] + 0x1);
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            if (call.checkpoint(32, 0x1a271c))
-                return;
-            goto L1a271c;
-        }
-        if (r[30].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[19] = {};
-            goto L1a295c;
-            for (;;)
+            editGround = Pointer<CEditGround>((i4 << 2) + self.address);
+            n = editGround.address + 4;
+            Member(GetRandomPlanePosFrame, areaWidth, frame + 0xa8) = CEditArea_GetWidth(editGround->areas[0]);
+            Member(GetRandomPlanePosFrame, areaHeight, frame + 0xac) = CEditArea_GetHeight(Element(CEditGround, areas, uint32_t(n)));
+            for (i5 = 2; turn(i5 < int(Member(GetRandomPlanePosFrame, areaWidth, frame + 0xa8) - 2)); i5++)
             {
-            L1a2760:
-                r[2].ud[0] = sx((r[19].uw[0] << 2) + r[22].uw[0]);
-                r[21].ud[0] = sx(r[2].uw[0] + 0x4);
-                r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[2].uw[0] + 0x4));
-                if (call.callGuest(8, 0x170170, 0x1a2778)) // CEditArea::GetWidth
-                    return;
-            L1a2778:
-                DC_MEMBER(GetRandomPlanePosFrame, areaWidth, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-                r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
-                if (call.callGuest(8, 0x170180, 0x1a2788)) // CEditArea::GetHeight
-                    return;
-            L1a2788:
-                DC_MEMBER(GetRandomPlanePosFrame, areaHeight, call.ram, call.sp() + 0xac) = r[2].uw[0];
-                r[17].ud[0] = 2;
-                goto L1a2944;
-                for (;;)
+                for (i6 = 2; turn(i6 < int(Member(GetRandomPlanePosFrame, areaHeight, frame + 0xac) - 2)); i6++)
                 {
-                L1a2798:
-                    r[18].ud[0] = 2;
-                    goto L1a292c;
-                    for (;;)
+                    if (CEditArea_GetPartsID(Element(CEditGround, areas, uint32_t(n)), i5, i6) < 0 || CEditArea_GetPartsExtra(Element(CEditGround, areas, uint32_t(n)), i5, i6) == 1)
                     {
-                    L1a27a4:
-                        r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
-                        r[5] = r[17];
-                        r[6] = r[18];
-                        if (call.callGuest(8, 0x16db50, 0x1a27b8)) // CEditArea::GetPartsID
-                            return;
-                    L1a27b8:
-                        if (sd(r[2].ud[0]) >= 0)
+                        n2 = 0;
+                        CEditArea_GetPos2(Element(CEditGround, areas, uint32_t(n)), frame + 0x2100, i5, 0, i6);
+                        Member(GetRandomPlanePosFrame, partPos.x, frame + 0x20f0) = Pointer<FVector3>(frame + 0x2100)->x;
+                        Member(GetRandomPlanePosFrame, partPos.y, frame + 0x20f4) = CEditArea_GetAlt(Element(CEditGround, areas, uint32_t(n)), i5, i6).bits;
+                        Member(GetRandomPlanePosFrame, partPos.z, frame + 0x20f8) = Member(FVector3, z, frame + 0x2108);
+                        r8 = Member(ArgSpills, r8, frame + 0xc0);
+                        if (asFloat(*Pointer<uint32_t>(r8 + 12)) > 0.0f)
                         {
-                            r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
-                            r[5] = r[17];
-                            r[6] = r[18];
-                            if (call.callGuest(8, 0x16de90, 0x1a27d4)) // CEditArea::GetPartsExtra
-                                return;
-                        L1a27d4:
-                            r[3].ud[0] = 1;
-                            if (r[2].ud[0] != r[3].ud[0])
-                                goto L1a2928;
+                            distVector2 = DistVector2(r8, frame + 0x20f0);
+                            if (distVector2 > asFloat(*Pointer<uint32_t>(Member(ArgSpills, r8, frame + 0xc0) + 12)))
+                                n2 = 1;
                         }
-                        r[23] = {};
-                        r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
-                        r[5].ud[0] = sx(call.sp() + 0x2100);
-                        r[6] = r[17];
-                        r[7] = {};
-                        r[8] = r[18];
-                        if (call.callGuest(8, 0x16d920, 0x1a2800)) // CEditArea::GetPos
-                            return;
-                    L1a2800:
-                        f[0] = DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x2100);
-                        DC_MEMBER(GetRandomPlanePosFrame, partPos.x, call.ram, call.sp() + 0x20f0) = f[0];
-                        r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
-                        r[5] = r[17];
-                        r[6] = r[18];
-                        if (call.callGuest(8, 0x16dd60, 0x1a281c)) // CEditArea::GetAlt
-                            return;
-                    L1a281c:
-                        DC_MEMBER(GetRandomPlanePosFrame, partPos.y, call.ram, call.sp() + 0x20f4) = f[0];
-                        DC_MEMBER(GetRandomPlanePosFrame, partPos.z, call.ram, call.sp() + 0x20f8) = DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x2108);
-                        r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xc0));
-                        f[1] = word(call, r[2].uw[0] + 0xc);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1a2874;
-                        }
-                        r[4] = r[2];
-                        r[5].ud[0] = sx(call.sp() + 0x20f0);
-                        if (call.callGuest(8, 0x123590, 0x1a2858)) // DistVector
-                            return;
-                    L1a2858:
-                        r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xc0));
-                        f[1] = word(call, r[2].uw[0] + 0xc);
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1a2874;
-                        }
-                        r[23].ud[0] = 1;
-                    L1a2874:
-                        r[20] = {};
-                        goto L1a28d0;
+                        i7 = 0;
                         for (;;)
                         {
-                        L1a2880:
-                            DC_MEMBER(GetRandomPlanePosFrame, pointOffset, call.ram, call.sp() + 0xb0) = r[20].uw[0] << 4;
-                            r[3].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xd0));
-                            r[2].ud[0] = sx(DC_MEMBER(GetRandomPlanePosFrame, pointOffset, call.ram, call.sp() + 0xb0));
-                            r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                            r[5].ud[0] = sx(call.sp() + 0x20f0);
-                            if (call.callGuest(8, 0x123590, 0x1a28a0)) // DistVector
-                                return;
-                        L1a28a0:
-                            r[3].ud[0] = sx(DC_MEMBER(GetRandomPlanePosFrame, pointOffset, call.ram, call.sp() + 0xb0));
-                            r[2].ud[0] = sx(r[3].uw[0] + DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xd0));
-                            f[1] = word(call, r[2].uw[0] + 0xc);
-                            {
-                                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1a28cc;
-                            }
-                            r[23].ud[0] = 1;
-                            goto L1a28e0;
-                        L1a28cc:
-                            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                        L1a28d0:
-                            r[2].ud[0] = sd(r[20].ud[0]) < sd(sx(DC_MEMBER(ArgSpills, r7, call.ram, call.sp() + 0xcc))) ? 1 : 0;
-                            if (r[2].ud[0] == 0)
+                            if (i7 >= int(Member(ArgSpills, r7, frame + 0xcc)))
+                                goto L1;
+                            loopTurned();
+                            Member(GetRandomPlanePosFrame, pointOffset, frame + 0xb0) = i7 << 4;
+                            distVector22 = DistVector2(Member(ArgSpills, r6, frame + 0xd0) + Member(GetRandomPlanePosFrame, pointOffset, frame + 0xb0), frame + 0x20f0);
+                            if (distVector22 < asFloat(*Pointer<uint32_t>(Member(GetRandomPlanePosFrame, pointOffset, frame + 0xb0) + Member(ArgSpills, r6, frame + 0xd0) + 12)))
                                 break;
-                            if (call.checkpoint(32, 0x1a2880))
-                                return;
+                            i7++;
                         }
-                    L1a28e0:
-                        r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
-                        r[5] = r[17];
-                        r[6] = r[18];
-                        if (call.callGuest(8, 0x16dce0, 0x1a28f4)) // CEditArea::GetAlt_i
-                            return;
-                    L1a28f4:
-                        if (sd(r[2].ud[0]) > 0)
+                        n2 = 1;
+                    L1:
+                        if (CEditArea_GetAlt_i(Element(CEditGround, areas, uint32_t(n)), i5, i6) > 0)
+                            n2 = 1;
+                        if (!n2)
                         {
-                            r[23].ud[0] = 1;
+                            Pointer<GetRandomPlanePosFrame>(frame + 0)->cells[i] = (i4 << 16) | (i5 | (i6 << 8));
+                            i++;
                         }
-                        if (r[23].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(r[19].uw[0] << 16) | (r[17].ud[0] | sx(r[18].uw[0] << 8));
-                            r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                            DC_ELEMENT(GetRandomPlanePosFrame, cells, call.ram, r[2].uw[0] + 0xf0) = r[3].uw[0];
-                            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                        }
-                    L1a2928:
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                    L1a292c:
-                        r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_MEMBER(GetRandomPlanePosFrame, areaHeight, call.ram, call.sp() + 0xac) - 0x2)) ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1a27a4))
-                            return;
                     }
-                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                L1a2944:
-                    r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_MEMBER(GetRandomPlanePosFrame, areaWidth, call.ram, call.sp() + 0xa8) - 0x2)) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1a2798))
-                        return;
                 }
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            L1a295c:
-                r[2].ud[0] = sd(r[19].ud[0]) < sd(r[30].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1a2760))
-                    return;
             }
-            if (r[16].ud[0] == 0)
-            {
-                r[2] = {};
-                goto L1a2a58;
-            }
-            if (call.callGuest(8, 0x1046f8, 0x1a2984)) // rand
-                return;
-        L1a2984:
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[16].uw[0]);
-            if (r[16].ud[0] == 0)
-            {
-                call.ctx->pc = 0x1a2990; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[2].ud[0] = call.ctx->hi;
-            r[3].ud[0] = sx(DC_ELEMENT(GetRandomPlanePosFrame, cells, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xf0));
-            r[16].ud[0] = r[3].ud[0] & 0xff;
-            r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 8)) & 0xff;
-            r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 16)) & 0xff;
-            r[2].ud[0] = sx((r[19].uw[0] << 2) + r[22].uw[0]);
-            r[18].ud[0] = sx(r[2].uw[0] + 0x4);
-            r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[2].uw[0] + 0x4));
-            r[5].ud[0] = sx(call.sp() + 0x2110);
-            r[6] = r[16];
-            r[7] = {};
-            r[8] = r[17];
-            if (call.callGuest(8, 0x16d920, 0x1a29e0)) // CEditArea::GetPos
-                return;
-        L1a29e0:
-            r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[18].uw[0]));
-            if (call.callGuest(8, 0x170200, 0x1a29ec)) // CEditArea::GetUnitSize
-                return;
-        L1a29ec:
-            f[1] = bozo::fmul(call.ctx, 0x3f000000u, f[0]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x2110), f[1]);
-            r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xe0));
-            word(call, r[2].uw[0]) = f[0];
-            r[4].ud[0] = sx(DC_FIELD(CEditGround, areas[0], call.ram, r[22].uw[0]));
-            r[5] = r[16];
-            r[6] = r[17];
-            if (call.callGuest(8, 0x16dd60, 0x1a2a20)) // CEditArea::GetAlt
-                return;
-        L1a2a20:
-            r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xe0));
-            word(call, r[2].uw[0] + 0x4) = f[0];
-            r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[18].uw[0]));
-            if (call.callGuest(8, 0x170200, 0x1a2a34)) // CEditArea::GetUnitSize
-                return;
-        L1a2a34:
-            f[1] = bozo::fmul(call.ctx, 0x3f000000u, f[0]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x2118), f[1]);
-            word(call, DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xe0) + 0x8) = f[0];
-            r[2].ud[0] = 1;
         }
-    L1a2a58:
-    out:
-        call.close(0x2120, saves);
+        if (!i)
+            return 0;
+        rand2 = rand();
+        cells = Pointer<GetRandomPlanePosFrame>(frame + 0)->cells[rand2 % i];
+        n3 = cells & 255;
+        n4 = (cells >> 8) & 255;
+        editGround2 = Pointer<CEditGround>((((cells >> 16) & 255) << 2) + self.address);
+        n5 = editGround2.address + 4;
+        CEditArea_GetPos2(editGround2->areas[0], frame + 0x2110, n3, 0, n4);
+        f = 0.5f * CEditArea_GetUnitSize(Element(CEditGround, areas, uint32_t(n5)));
+        *Pointer<uint32_t>(Member(ArgSpills, r5, frame + 0xe0)) = (asFloat(Pointer<FVector3>(frame + 0x2110)->x) + f).bits;
+        alt = CEditArea_GetAlt(self->areas[0], n3, n4);
+        *Pointer<uint32_t>(Member(ArgSpills, r5, frame + 0xe0) + 4) = alt.bits;
+        f2 = 0.5f * CEditArea_GetUnitSize(Element(CEditGround, areas, uint32_t(n5)));
+        *Pointer<uint32_t>(Member(ArgSpills, r5, frame + 0xe0) + 8) = (asFloat(Member(FVector3, z, frame + 0x2118)) + f2).bits;
+        return 1;
     }
-    DC_RESUMES(0x1a26d0, 0x1a271c, 0x1a2778, 0x1a2788, 0x1a27b8, 0x1a27d4, 0x1a2800, 0x1a281c, 0x1a2858, 0x1a28a0,
-               0x1a2880, 0x1a28f4, 0x1a27a4, 0x1a2798, 0x1a2760, 0x1a2984, 0x1a29e0, 0x1a29ec, 0x1a2a20, 0x1a2a34);
 
     // CEditGround::GetNearParts(CMapParts **, int, CBoxVu0 *, CBoxVu0 *): it calls CMapParts::CheckBox,
     // CMapParts::CheckBox2.
@@ -3505,8 +2801,8 @@ namespace dc::game
             if (i5 >= 64)
                 return i2;
             loopTurned();
-            int n2 = (i5 << 3) - i5;
-            int n3 = (((n2 << 2) - n2) << 5) + self;
+            int n2 = i5 * 7;
+            int n3 = n2 * 96 + self;
             if (int(Member(CMapParts, index, uint32_t(n3 + 0x16028))) >= 0)
             {
                 int n4 = n3 + 0x15f40;
@@ -3530,8 +2826,8 @@ namespace dc::game
         Frame<0x70> frame;
         for (int i = 0; turn(i < 128); i++)
         {
-            int n = (i << 3) - i;
-            CMapParts_Initialize(self.address + (((n << 2) - n) << 5) + 48);
+            int n = i * 7;
+            CMapParts_Initialize(self.address + n * 96 + 48);
         }
         for (int i2 = 0; turn(i2 < 4); i2++)
         {
@@ -3590,8 +2886,8 @@ namespace dc::game
         }
         for (int i2 = 0; turn(i2 < 64); i2++)
         {
-            int n = (i2 << 3) - i2;
-            CMapParts_Initialize(self.address + (((n << 2) - n) << 5) + 0x15f40);
+            int n = i2 * 7;
+            CMapParts_Initialize(self.address + n * 96 + 0x15f40);
         }
         for (int i3 = 0; turn(i3 <= 0); i3++)
             Pointer<CEditGround>((i3 << 2) + self.address)->word20740 = 0;
@@ -3744,7 +3040,7 @@ namespace dc::game
 
     // CEditGround::RequestCheck(): it calls memset, CEditGround::NornRequest, CEditGround::MatatagiRequest,
     // CEditGround::QueensRequest, CEditGround::MuskaRequest, CEditGround::YellowRequest, CEditPartsInfo::CheckComplete.
-    DC_ROUTINE(0x1a5fe0, "RequestCheck__11CEditGroundFv", calls, v0)
+    DC_ROUTINE(0x1a5fe0, "RequestCheck__11CEditGroundFv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
@@ -3932,14 +3228,14 @@ namespace dc::game
         {
             Pointer<IntRect>(frame + 0x8b0)->x = 0;
             Member(IntRect, y, frame + 0x8b4) = 0;
-            Member(IntRect, w, frame + 0x8b8) = 4;
-            Member(IntRect, h, frame + 0x8bc) = 1;
+            Member(IntRect, w, frame + 0x8b8) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x8bc) = Float(Float::raw(0x1)).bits;
             if (CEditGround_CheckPartsRect(self, 0, 0, frame + 0x8b0))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[0] = 1;
             Pointer<IntRect>(frame + 0x8c0)->x = 0;
-            Member(IntRect, y, frame + 0x8c4) = 5;
-            Member(IntRect, w, frame + 0x8c8) = 1;
-            Member(IntRect, h, frame + 0x8cc) = 1;
+            Member(IntRect, y, frame + 0x8c4) = Float(Float::raw(0x5)).bits;
+            Member(IntRect, w, frame + 0x8c8) = Float(Float::raw(0x1)).bits;
+            Member(IntRect, h, frame + 0x8cc) = Float(Float::raw(0x1)).bits;
             if (CEditGround_CheckPartsRect(self, 0, 1, frame + 0x8c0))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[0] = 1;
         }
@@ -3959,8 +3255,8 @@ namespace dc::game
                     goto L1;
                 loopTurned();
                 parts = Pointer<MatatagiRequestFrame>(frame + 0)->parts[i2];
-                n2 = (parts << 3) - parts;
-                if (Member(CMapParts, partsNo, uint32_t((((n2 << 2) - n2) << 5) + self.address + 288)) == 15)
+                n2 = parts * 7;
+                if (Member(CMapParts, partsNo, uint32_t(n2 * 96 + self.address + 288)) == 15)
                     i++;
                 if (i >= 4)
                     break;
@@ -3997,9 +3293,9 @@ namespace dc::game
         if (a1->parts[256])
         {
             Pointer<IntRect>(frame + 0x8d0)->x = 0;
-            Member(IntRect, y, frame + 0x8d4) = 5;
-            Member(IntRect, w, frame + 0x8d8) = 7;
-            Member(IntRect, h, frame + 0x8dc) = 3;
+            Member(IntRect, y, frame + 0x8d4) = Float(Float::raw(0x5)).bits;
+            Member(IntRect, w, frame + 0x8d8) = Float(Float::raw(0x7)).bits;
+            Member(IntRect, h, frame + 0x8dc) = Float(Float::raw(0x3)).bits;
             if (CEditGround_CheckPartsRect(self, 4, 2, frame + 0x8d0))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[4] = 1;
         }
@@ -4043,8 +3339,8 @@ namespace dc::game
                 return;
             loopTurned();
             parts22 = Pointer<MatatagiRequestFrame>(frame + 0)->parts2[i4];
-            n3 = (parts22 << 3) - parts22;
-            partsNo = Member(CMapParts, partsNo, uint32_t((((n3 << 2) - n3) << 5) + self.address + 288));
+            n3 = parts22 * 7;
+            partsNo = Member(CMapParts, partsNo, uint32_t(n3 * 96 + self.address + 288));
             if (partsNo == 16)
                 i3++;
             if (partsNo == 17)
@@ -4080,14 +3376,14 @@ namespace dc::game
         {
             Pointer<IntRect>(frame + 0x90)->x = 0;
             Member(IntRect, y, frame + 0x94) = 0;
-            Member(IntRect, w, frame + 0x98) = 1;
-            Member(IntRect, h, frame + 0x9c) = 7;
+            Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x1)).bits;
+            Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0x7)).bits;
             if (CEditGround_CheckPartsRect(self, 0, 1, frame + 0x90))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[0] = 1;
             Pointer<IntRect>(frame + 0xa0)->x = 0;
             Member(IntRect, y, frame + 0xa4) = 0;
-            Member(IntRect, w, frame + 0xa8) = 1;
-            Member(IntRect, h, frame + 0xac) = 8;
+            Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x1)).bits;
+            Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x8)).bits;
             if (CEditGround_CheckPartsRect(self, 0, 2, frame + 0xa0))
                 Pointer<EditPartsInfo>(self->partsInfo)->requests[0] = 1;
         }
@@ -4231,7 +3527,7 @@ namespace dc::game
                 if (x >= 0 && x < int(self->width) && i2 >= 0 && i2 < int(self->height) && CEditArea_GetCode(self, x, i2) != 129)
                 {
                     CEditArea_GetPos2(self, frame + 0xb0, x, 0, i2);
-                    at_103568(frame + 0x110, 0, 16);
+                    memset(frame + 0x110, 0, 16);
                     *Pointer<uint16_t>(frame + 0x112) = *Pointer<uint16_t>((self->mapNo << 2) + 0x266ed0);
                     f = asFloat(*Pointer<uint32_t>(0x2a18bc));
                     Pointer<FVector>(frame + 0xc0)->x = (asFloat(Pointer<FVector3>(frame + 0xb0)->x) - f * asFloat(self->unitSize)).bits;
@@ -4307,8 +3603,8 @@ namespace dc::game
                 return 0;
             loopTurned();
             int parts = Pointer<CheckPartsRectFrame>(frame + 0)->parts[i];
-            int n = (parts << 3) - parts;
-            if (Member(CMapParts, partsNo, uint32_t((((n << 2) - n) << 5) + self.address + 288)) == a1)
+            int n = parts * 7;
+            if (Member(CMapParts, partsNo, uint32_t(n * 96 + self.address + 288)) == a1)
                 return 1;
             i++;
         }
@@ -4350,7 +3646,7 @@ namespace dc::game
     // CEditGround::GetRectParts(CRect<i> *, CMapParts *, int, int): it calls CMapParts::GetPosition,
     // CEditGround::GetAreaCode, CEditArea::GetPos, CMapParts::GetRotY, CMapParts::SetRotY, CMapParts::GetWidth,
     // CMapParts::GetHeight.
-    DC_ROUTINE(0x1a6410, "GetRectParts__11CEditGroundFP8CRect<i>P9CMapPartsii", calls, v0)
+    DC_ROUTINE(0x1a6410, "GetRectParts__11CEditGroundFP8CRect<i>P9CMapPartsii", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
@@ -4667,7 +3963,7 @@ namespace dc::game
         self->peoplePoints[0] = 0;
         self->groundModel1 = 0;
         self->groundModel0 = 0;
-        self->word20748 = 0x3f800000;
+        self->word20748 = Float(1.0f).bits;
         CEditGround_Initialize(self);
         return self.address;
     }

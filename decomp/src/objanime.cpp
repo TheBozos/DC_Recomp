@@ -594,10 +594,10 @@ namespace dc::game
     }
 
     // InitObjAnime(CFrame **, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", int, InitObjAnime2, (int a0, Pointer<ObjAnimeSeq> a1))
+    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", void, InitObjAnime2, (int a0, Pointer<ObjAnimeSeq> a1))
     {
         if (int(a1->type) < 0)
-            return 0;
+            return;
         for (int i = 0; turn(i < 10); i++)
             a1->frames[i] = 0;
         int i2 = 0;
@@ -606,7 +606,7 @@ namespace dc::game
             if (i2 >= 4)
             {
                 sceVu0CopyVector(a1.address + 80, a1.address + 32);
-                return 1;
+                return;
             }
             loopTurned();
             int n = i2 << 2;
@@ -626,12 +626,12 @@ namespace dc::game
     }
 
     // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", int, InitObjAnime3, (int a0, int a1, Pointer<ObjAnimeSeq> a2))
+    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (int a0, int a1, Pointer<ObjAnimeSeq> a2))
     {
         int n = a1;
         int i = 0;
         if (int(a2->type) < 0)
-            return 0;
+            return;
         if (n >= 11)
             n = 10;
         for (int i2 = 0; turn(i2 < 10); i2++)
@@ -642,7 +642,7 @@ namespace dc::game
             if (i3 >= n)
             {
                 sceVu0CopyVector(a2.address + 80, a2.address + 32);
-                return 1;
+                return;
             }
             loopTurned();
             int n2 = *Pointer<uint32_t>(a0 + (i3 << 2));
@@ -668,7 +668,7 @@ namespace dc::game
             return 0;
         a3->type = fptosi(asFloat(a2->point.x));
         a3->mode = fptosi(asFloat(a2->point.y));
-        at_105568(a3.address);
+        strcpy(a3.address, a2.address + 48);
         sceVu0CopyVector(a3.address + 32, a2.address + 80);
         int fptosi2 = fptosi(asFloat(a2->point.z));
         if (fptosi2 > 0)

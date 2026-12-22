@@ -84,19 +84,21 @@ namespace dc::game
     }
 
     // void BtStatusAlarmInit(): the alpha 0x80, the phase 0, the colour table's 32 bytes (gp - 0x6C58..).
-    DC_ROUTINE(0x1b0260, "BtStatusAlarmInit__Fv", leaf, none)
+    DC_FUNCTION(0x1b0260, "BtStatusAlarmInit__Fv", void, BtStatusAlarmInit, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr uint8_t kColours[32] = {0x40, 0xc1, 0x82, 0x80, 0xff, 0x80, 0x00, 0x80, 0xff, 0x00, 0xc6,
-                                                 0x80, 0xff, 0x00, 0x00, 0x80, 0x00, 0x81, 0xff, 0x80, 0xff, 0x20,
-                                                 0x00, 0x80, 0x3f, 0x00, 0x31, 0x80, 0x3f, 0x00, 0x00, 0x80};
-        r[5].ud[0] = 0x80;
-        world().btAlarmAlpha = 0x80;
-        world().btAlarmPhase = 0;
-        for (uint32_t i = 0; i < 32; ++i)
-            *Ptr<uint8_t>{call.ram, call.gpRelative(-0x6c58) + i} = kColours[i];
-        r[3].ud[0] = 0x31;
-        r[4].ud[0] = 0x3f;
+        World &w = world();
+        static constexpr uint8_t kColours[] = {64, 193, 130, 128, 255, 128, 0, 128, 255, 0, 198, 128, 255, 0, 0,
+            128, 0, 129, 255, 128, 255, 32, 0, 128, 63, 0, 49, 128, 63, 0, 0, 128};
+        w.btAlarmAlpha = 128;
+        w.btAlarmPhase = 0;
+        uint32_t n = 0;
+        for (;;)
+        {
+            if (n >= 32)
+                return;
+            *Pointer<uint8_t>(n + 0x2a2b98) = kColours[int(n)];
+            n++;
+        }
     }
 
     // void BtStatusAlarmAnime(): the phase on by gp - 0x7A58's (wrapped at gp - 0x7F50's, 2 pi); the alpha and the
@@ -118,95 +120,31 @@ namespace dc::game
     // dpmul, dptoli; CUserStatus::AddNowLife with 10.0f), the damage shown (HitValueEntry over dunHitValues's with the
     // colours at 0x26B060 and the character's place among the five at 0x26B040, 0x1EA1DDC's frame). Then
     // BtStatusErrColorSet.
-    DC_ROUTINE(0x1b1a50, "BtStatusErrStep__Fv", calls, none)
+    DC_FUNCTION(0x1b1a50, "BtStatusErrStep__Fv", void, BtStatusErrStep, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x70> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int n = dunStatus.address + 4;
+        w.btErrFrames++;
+        if (dunStatus->statusErrors[int8_t(dunStatus->chara)] & 16 && int(w.btErrFrames) >= 180)
         {
-        case 0x1b1ac0: goto converted;
-        case 0x1b1ad0: goto multiplied;
-        case 0x1b1adc: goto damage;
-        case 0x1b1b08: goto hit;
-        case 0x1b1b6c: goto tail;
-        case 0x1b1b88: goto out;
-        default: break;
+            int chara = int8_t(Member(CDngStatusData, chara, uint32_t(n)));
+            int dptoli2 = dptoli(dpmul(*Pointer<uint64_t>(0x2a1860), litodp(int16_t(dunStatus->hpMax[chara]))));
+            CUserStatus_AddNowLife(dunStatus, int8_t(chara), int16_t(0 - dptoli2), 10.0f);
+            int n2 = frame + 0x40;
+            *Pointer<Quad>(n2) = *Pointer<Quad>(0x26b060);
+            int n3 = frame + 0x50;
+            uint64_t n4 = *Pointer<uint64_t>(0x26b050);
+            *Pointer<Quad>(n3) = *Pointer<Quad>(0x26b040);
+            *Pointer<uint64_t>(n3 + 16) = n4;
+            *Pointer<uint32_t>(frame + 0x44) = Pointer<BtStatusErrStepFrame>(frame + 0)->hitHeights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)];
+            HitValueEntry(w.dunHitValues, n2, dptoli2, 2, charaMain().rootFrame);
         }
-        call.open(0x70, saves);
-        r[17].ud[0] = sx(world().dunStatus);
-        r[4].ud[0] = sx(r[17].uw[0] + 4);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[17].uw[0]))));
-        r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[17].uw[0]) + 0x42c8));
-        w.btErrFrames = w.btErrFrames + 1;
-        r[2].ud[0] = r[3].ud[0] & 0x10;
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sd(sx(w.btErrFrames)) < 180 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[4].uw[0]))));
-                r[2].ud[0] = sx((r[18].uw[0] << 1) + r[17].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[2].uw[0] + 0x6))));
-                r[16].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7f90)};
-                if (call.callGuest(8, 0x1103f0, 0x1b1ac0)) // litodp
-                    return;
-            converted:
-                r[4] = r[16];
-                r[5] = r[2];
-                if (call.callGuest(8, 0x10fe78, 0x1b1ad0)) // dpmul
-                    return;
-            multiplied:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x1104a8, 0x1b1adc)) // dptoli
-                    return;
-            damage:
-                r[16] = r[2];
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(r[18].ud[0] << 56) >> 56);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sx(0 - r[16].uw[0]) << 48) >> 48);
-                r[2].ud[0] = 0x41200000;
-                f[12] = 0x41200000; // 10
-                r[4] = r[17];
-                if (call.callGuest(8, 0x1be710, 0x1b1b08))
-                    return;
-            hit:
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x26b060);
-                r[5].ud[0] = sx(call.sp() + 0x40);
-                load128(call, 2, r[2].uw[0]);
-                store128(call, r[5].uw[0], 2);
-                r[6].ud[0] = sx(world().dunStatus);
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x26b040);
-                r[4].ud[0] = sx(call.sp() + 0x50);
-                load128(call, 3, r[2].uw[0]);
-                r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
-                store128(call, r[4].uw[0], 3);
-                *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0]))));
-                r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                f[0] = DC_ELEMENT(BtStatusErrStepFrame, hitHeights, call.ram, r[2].uw[0] + 0x50);
-                word(call, call.sp() + 0x44) = f[0];
-                r[4].ud[0] = sx(world().dunHitValues);
-                r[6] = r[16];
-                r[7].ud[0] = 2;
-                r[1].ud[0] = 0x1ea0000;
-                r[8].ud[0] = sx(charaMain(call.ram).rootFrame);
-                if (call.callGuest(8, 0x1b6300, 0x1b1b6c)) // HitValueEntry
-                    return;
-            }
-        }
-    tail:
-        r[2].ud[0] = sd(sx(w.btErrFrames)) < 180 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        if (int(w.btErrFrames) >= 180)
             w.btErrFrames = 0;
-        if (call.callGuest(8, 0x1b1960, 0x1b1b88)) // BtStatusErrColorSet
-            return;
-    out:
-        call.close(0x70, saves);
+        BtStatusErrColorSet();
     }
-    DC_RESUMES(0x1b1a50, 0x1b1ac0, 0x1b1ad0, 0x1b1adc, 0x1b1b08, 0x1b1b6c, 0x1b1b88);
     // void WaterSplash_Init(): the splashes off (btWaterSplashed, 0x1D564F0) and the six cleared (32 bytes each from
     // 0x1D56500: their life at + 0x14), the spawn timer 0.
     DC_FUNCTION(0x1af360, "WaterSplash_Init__Fv", void, WaterSplash_Init, ())
@@ -298,10 +236,10 @@ namespace dc::game
             for (i2 = 0; turn(i2 < 16); i2++)
             {
                 nowDngMap = w.nowDngMap;
-                part = Pointer<DngCell>(((i2 + (((i << 2) + i) << 2)) << 4) + nowDngMap + 40016)->part;
+                part = Pointer<DngCell>(((i2 + i * 20) << 4) + nowDngMap + 40016)->part;
                 if (part != -1)
                 {
-                    n = nowDngMap + (((((part << 3) - part) << 2) + part) << 4);
+                    n = nowDngMap + part * 464;
                     n2 = n + 1312;
                     if (Member(CDungeonParts, waterSet, uint32_t(n + 1312)))
                     {
@@ -371,8 +309,8 @@ namespace dc::game
         for (int i = 0; turn(i < 16); i++)
         {
             int nowMonstorUnit = w.nowMonstorUnit;
-            int n = (i << 2) + i;
-            int n2 = ((n + (n << 2)) << 4) + nowMonstorUnit;
+            int n = i * 5;
+            int n2 = n * 80 + nowMonstorUnit;
             if (Pointer<MonsterSlot>(n2 + 0x1e3d0)->state != 0xffffffff)
             {
                 if (i >= 0 && i < 17)
@@ -409,30 +347,30 @@ namespace dc::game
         int statusErrors = dunStatus->statusErrors[int8_t(dunStatus->chara)];
         if (statusErrors & 4)
         {
-            w.statusColor.r = 0x42ff0000;
-            w.statusColor.g = 0x42ff0000;
-            w.statusColor.b = 0x42ff0000;
+            w.statusColor.r = Float(127.5f).bits;
+            w.statusColor.g = Float(127.5f).bits;
+            w.statusColor.b = Float(127.5f).bits;
             n = 1;
         }
         if (statusErrors & 64)
         {
-            w.statusColor.r = 0x42480000;
-            w.statusColor.g = 0x42960000;
-            w.statusColor.b = 0x42ff0000;
+            w.statusColor.r = Float(50.0f).bits;
+            w.statusColor.g = Float(75.0f).bits;
+            w.statusColor.b = Float(127.5f).bits;
             n = 1;
         }
         if (statusErrors & 16)
         {
-            w.statusColor.r = 0x423c0000;
-            w.statusColor.g = 0x3f000000;
-            w.statusColor.b = 0x427f0000;
+            w.statusColor.r = Float(47.0f).bits;
+            w.statusColor.g = Float(0.5f).bits;
+            w.statusColor.b = Float(63.75f).bits;
             n = 1;
         }
         if (!(statusErrors & 8))
             return n;
-        w.statusColor.r = 0x42ff0000;
-        w.statusColor.g = 0x42a00000;
-        w.statusColor.b = 0x41700000;
+        w.statusColor.r = Float(127.5f).bits;
+        w.statusColor.g = Float(80.0f).bits;
+        w.statusColor.b = Float(15.0f).bits;
         return 1;
     }
 
@@ -528,14 +466,14 @@ namespace dc::game
                 Pointer<BtStatusErrDrawFrame> btStatusErrDrawFrame((i4 << 3) + (frame + 0));
                 int y = btStatusErrDrawFrame->cells[0].y;
                 int x = btStatusErrDrawFrame->cells[0].x;
-                Pointer<IntRect>(frame + 0xb0)->x = (((x << 5) - x) << 1) + 132;
-                Member(IntRect, y, frame + 0xb4) = (((y << 3) + y) << 2) + 84;
-                Member(IntRect, w, frame + 0xb8) = 62;
-                Member(IntRect, h, frame + 0xbc) = 36;
-                Pointer<IntRect>(frame + 0xa0)->x = 430;
+                Pointer<IntRect>(frame + 0xb0)->x = x * 62 + 132;
+                Member(IntRect, y, frame + 0xb4) = y * 36 + 84;
+                Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x3e)).bits;
+                Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x24)).bits;
+                Pointer<IntRect>(frame + 0xa0)->x = Float(Float::raw(0x1ae)).bits;
                 Member(IntRect, y, frame + 0xa4) = a0 - 10;
-                Member(IntRect, w, frame + 0xa8) = 62;
-                Member(IntRect, h, frame + 0xac) = 35;
+                Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x3e)).bits;
+                Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x23)).bits;
                 set2DSprite(0, texture2, frame + 0xa0, frame + 0xb0);
             }
             i4--;
@@ -544,1303 +482,510 @@ namespace dc::game
 
     // void topStatusInfo(int, int, int): the dungeon's status display: the characters' life and water bars, the
     // ailments, the alarm, the weapon, the map's marks (the status at dunStatus).
-    DC_ROUTINE(0x1b04f0, "topStatusInfo__Fiii", calls, none)
+    DC_FUNCTION(0x1b04f0, "topStatusInfo__Fiii", void, topStatusInfo, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x520> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        uint32_t n = a2;
+        int n2 = a0 - 10 + int16_t(btActStatus().hurtShake);
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b550, -1);
+        int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29b540, -1);
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        Pointer<CDngStatusData> dngStatusData((int8_t(dunStatus->chara) << 1) + dunStatus.address);
+        Float f = Float(int16_t(dngStatusData->hp[0]));
+        Float f2 = Float(int16_t(dngStatusData->hpMax[0]));
+        int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(0x2a1e00)) * f2);
+        if (fptosi2 < 2)
+            fptosi2 = 2;
+        int n3 = (fptosi2 >> 2) + 1;
+        if (n3 < 2)
+            n3 = 2;
+        int btAlarmAlpha = 128;
+        if (f <= asFloat(*Pointer<uint32_t>(0x2a1d0c)) * f2)
+            btAlarmAlpha = w.btAlarmAlpha;
+        int btGetStatusPal = BtGetStatusPal(0, f2, f);
+        int btGetStatusPal2 = BtGetStatusPal2(0, f2, f);
+        Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x68)).bits;
+        Member(IntRect, y, frame + 0xd4) = Float(Float::raw(0x70)).bits;
+        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0xc0)->x = Float(Float::raw(0x30)).bits;
+        Member(IntRect, y, frame + 0xc4) = n2;
+        Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0xc0, frame + 0xd0, btAlarmAlpha & 255);
+        for (int i = 0; turn(i < n3 - 2); i++)
         {
-        case 0x1b0560: goto L1b0560;
-        case 0x1b0580: goto L1b0580;
-        case 0x1b05c4: goto L1b05c4;
-        case 0x1b0624: goto L1b0624;
-        case 0x1b063c: goto L1b063c;
-        case 0x1b0690: goto L1b0690;
-        case 0x1b06f0: goto L1b06f0;
-        case 0x1b069c: goto L1b069c;
-        case 0x1b0758: goto L1b0758;
-        case 0x1b0780: goto L1b0780;
-        case 0x1b07c0: goto L1b07c0;
-        case 0x1b07d0: goto L1b07d0;
-        case 0x1b07ec: goto L1b07ec;
-        case 0x1b0848: goto L1b0848;
-        case 0x1b0854: goto L1b0854;
-        case 0x1b0870: goto L1b0870;
-        case 0x1b08bc: goto L1b08bc;
-        case 0x1b0920: goto L1b0920;
-        case 0x1b0980: goto L1b0980;
-        case 0x1b0998: goto L1b0998;
-        case 0x1b09f0: goto L1b09f0;
-        case 0x1b0a54: goto L1b0a54;
-        case 0x1b09fc: goto L1b09fc;
-        case 0x1b0ac0: goto L1b0ac0;
-        case 0x1b0ae8: goto L1b0ae8;
-        case 0x1b0b28: goto L1b0b28;
-        case 0x1b0b64: goto L1b0b64;
-        case 0x1b0b74: goto L1b0b74;
-        case 0x1b0bc0: goto L1b0bc0;
-        case 0x1b0c04: goto L1b0c04;
-        case 0x1b0c40: goto L1b0c40;
-        case 0x1b0c50: goto L1b0c50;
-        case 0x1b0c98: goto L1b0c98;
-        case 0x1b0cf4: goto L1b0cf4;
-        case 0x1b0d00: goto L1b0d00;
-        case 0x1b0d1c: goto L1b0d1c;
-        case 0x1b0d6c: goto L1b0d6c;
-        case 0x1b0dfc: goto L1b0dfc;
-        case 0x1b0e08: goto L1b0e08;
-        case 0x1b0e8c: goto L1b0e8c;
-        case 0x1b0e2c: goto L1b0e2c;
-        case 0x1b0ea8: goto L1b0ea8;
-        case 0x1b0f28: goto L1b0f28;
-        case 0x1b0f34: goto L1b0f34;
-        case 0x1b0fb4: goto L1b0fb4;
-        case 0x1b0f58: goto L1b0f58;
-        case 0x1b0fd0: goto L1b0fd0;
-        case 0x1b1010: goto L1b1010;
-        case 0x1b1078: goto L1b1078;
-        case 0x1b1168: goto L1b1168;
-        case 0x1b1180: goto L1b1180;
-        case 0x1b11e0: goto L1b11e0;
-        case 0x1b1248: goto L1b1248;
-        case 0x1b12d4: goto L1b12d4;
-        case 0x1b1340: goto L1b1340;
-        case 0x1b1130: goto L1b1130;
-        case 0x1b139c: goto L1b139c;
-        case 0x1b13f4: goto L1b13f4;
-        case 0x1b1448: goto L1b1448;
-        case 0x1b149c: goto L1b149c;
-        case 0x1b151c: goto L1b151c;
-        case 0x1b15cc: goto L1b15cc;
-        case 0x1b1648: goto L1b1648;
-        case 0x1b169c: goto L1b169c;
-        case 0x1b16e4: goto L1b16e4;
-        case 0x1b1730: goto L1b1730;
-        case 0x1b177c: goto L1b177c;
-        case 0x1b17e0: goto L1b17e0;
-        case 0x1b1834: goto L1b1834;
-        case 0x1b18e8: goto L1b18e8;
-        default: break;
+            Pointer<IntRect>(frame + 0xf0)->x = Float(Float::raw(0x6c)).bits;
+            Member(IntRect, y, frame + 0xf4) = Float(Float::raw(0x70)).bits;
+            Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x10)).bits;
+            Pointer<IntRect>(frame + 0xe0)->x = (i << 2) + 52;
+            Member(IntRect, y, frame + 0xe4) = n2;
+            Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x10)).bits;
+            set2DSprite3(0, texture2, frame + 0xe0, frame + 0xf0, btAlarmAlpha & 255);
         }
-        call.open(0x520, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[20] = r[5];
-        DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xbc) = r[6].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).hurtShake));
-        r[21].ud[0] = sx((r[21].uw[0] - 0xa) + r[2].uw[0]);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29b550;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1b0560)) // CTextureManager::GetTexture
-            return;
-    L1b0560:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29b540;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1b0580)) // CTextureManager::GetTexture
-            return;
-    L1b0580:
-        r[18] = r[2];
-        r[3].ud[0] = sx(w.dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-        r[3].ud[0] = sx((r[2].uw[0] << 1) + r[3].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12)));
-        f[20] = bozo::ps2f::fromInt(r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6)));
-        f[21] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[0] = gpWord(call, -0x79f0);
-        f[12] = bozo::fmul(call.ctx, f[0], f[21]);
-        if (call.callGuest(8, 0x1110b0, 0x1b05c4)) // fptosi
-            return;
-    L1b05c4:
-        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        Pointer<IntRect>(frame + 0x110)->x = Float(Float::raw(0x70)).bits;
+        Member(IntRect, y, frame + 0x114) = Float(Float::raw(0x70)).bits;
+        Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x10)).bits;
+        int n4 = (n3 - 1) << 2;
+        Pointer<IntRect>(frame + 0x100)->x = n4 + 48;
+        Member(IntRect, y, frame + 0x104) = n2;
+        Member(IntRect, w, frame + 0x108) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0x10c) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0x100, frame + 0x110, btAlarmAlpha & 255);
+        if (f > 0.0f)
         {
-            r[2].ud[0] = 2;
+            int fptosi3 = fptosi(asFloat(*Pointer<uint32_t>(0x2a1e00)) * f);
+            Pointer<IntRect>(frame + 0x120)->x = Float(Float::raw(0x34)).bits;
+            Member(IntRect, y, frame + 0x124) = n2 + 5;
+            Member(IntRect, w, frame + 0x128) = fptosi3 - 2;
+            Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x6)).bits;
+            set2DSpriteC4(0, frame + 0x120, btGetStatusPal, btGetStatusPal2, btGetStatusPal, btGetStatusPal2);
         }
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
-        r[19].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[1].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        int n5 = n4 + 56;
+        int valuePrint = ValuePrint(n5, n2 + 7, fptosi(f), 0, btAlarmAlpha & 255);
+        int n6 = n5 + valuePrint * 10;
+        Pointer<IntRect>(frame + 0x140)->x = Float(Float::raw(0x78)).bits;
+        Member(IntRect, y, frame + 0x144) = Float(Float::raw(0xb0)).bits;
+        Member(IntRect, w, frame + 0x148) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0xc)).bits;
+        Pointer<IntRect>(frame + 0x130)->x = n6;
+        Member(IntRect, y, frame + 0x134) = n2 + 7;
+        Member(IntRect, w, frame + 0x138) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0xc)).bits;
+        set2DSprite3(0, texture22, frame + 0x130, frame + 0x140, btAlarmAlpha & 255);
+        ValuePrint(n6 + 10, n2 + 7, fptosi(f2), 0, btAlarmAlpha & 255);
+        Pointer<IntRect>(frame + 0x160)->x = Float(Float::raw(0x40)).bits;
+        Member(IntRect, y, frame + 0x164) = Float(Float::raw(0xa0)).bits;
+        Member(IntRect, w, frame + 0x168) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x16c) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x150)->x = Float(Float::raw(0x20)).bits;
+        Member(IntRect, y, frame + 0x154) = n2;
+        Member(IntRect, w, frame + 0x158) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x15c) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0x150, frame + 0x160, btAlarmAlpha & 255);
+        Pointer<CDngStatusData> dunStatus2(w.dunStatus);
+        int chara = int8_t(dunStatus2->chara);
+        int n7 = int8_t(*Pointer<uint8_t>(dunStatus2.address + 17216 + chara));
+        int n8 = n7 * 248;
+        Float f3 = Float(int16_t(*Pointer<uint16_t>(dunStatus2.address + chara * 2728 + n8 + 17688)));
+        Float whp = asFloat(Member(WeaponHave, whp, uint32_t(dunStatus2.address + chara * 2728 + n8 + 17692)));
+        Float f4 = asFloat(*Pointer<uint32_t>(0x2a1e04)) * f3;
+        int fptosi4 = fptosi(f4);
+        if (fptosi4 < 2)
+            fptosi4 = 2;
+        int n9 = (fptosi4 >> 2) + 2;
+        if (n9 < 2)
+            n9 = 2;
+        int btAlarmAlpha2 = 128;
+        if (whp <= asFloat(*Pointer<uint32_t>(0x2a1d0c)) * f3)
+            btAlarmAlpha2 = w.btAlarmAlpha;
+        int btGetStatusPal3 = BtGetStatusPal(1, f3, whp);
+        int btGetStatusPal22 = BtGetStatusPal2(1, f3, whp);
+        Pointer<IntRect>(frame + 0x180)->x = Float(Float::raw(0x68)).bits;
+        Member(IntRect, y, frame + 0x184) = Float(Float::raw(0x70)).bits;
+        Member(IntRect, w, frame + 0x188) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0x18c) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x170)->x = Float(Float::raw(0x30)).bits;
+        Member(IntRect, y, frame + 0x174) = n2 + 17;
+        Member(IntRect, w, frame + 0x178) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0x17c) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0x170, frame + 0x180, btAlarmAlpha2 & 255);
+        for (int i2 = 0; turn(i2 < n9 - 2); i2++)
         {
-            r[19].ud[0] = 2;
+            Pointer<IntRect>(frame + 0x1a0)->x = Float(Float::raw(0x6c)).bits;
+            Member(IntRect, y, frame + 0x1a4) = Float(Float::raw(0x70)).bits;
+            Member(IntRect, w, frame + 0x1a8) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x1ac) = Float(Float::raw(0x10)).bits;
+            Pointer<IntRect>(frame + 0x190)->x = (i2 << 2) + 52;
+            Member(IntRect, y, frame + 0x194) = n2 + 17;
+            Member(IntRect, w, frame + 0x198) = Float(Float::raw(0x4)).bits;
+            Member(IntRect, h, frame + 0x19c) = Float(Float::raw(0x10)).bits;
+            set2DSprite3(0, texture2, frame + 0x190, frame + 0x1a0, btAlarmAlpha2 & 255);
         }
-        r[16].ud[0] = 0x80;
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7ae4), f[21]);
+        Pointer<IntRect>(frame + 0x1c0)->x = Float(Float::raw(0x70)).bits;
+        Member(IntRect, y, frame + 0x1c4) = Float(Float::raw(0x70)).bits;
+        Member(IntRect, w, frame + 0x1c8) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0x1cc) = Float(Float::raw(0x10)).bits;
+        int n10 = (n9 - 1) << 2;
+        Pointer<IntRect>(frame + 0x1b0)->x = n10 + 48;
+        Member(IntRect, y, frame + 0x1b4) = n2 + 17;
+        Member(IntRect, w, frame + 0x1b8) = Float(Float::raw(0x4)).bits;
+        Member(IntRect, h, frame + 0x1bc) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0x1b0, frame + 0x1c0, btAlarmAlpha2 & 255);
+        if (whp > 0.0f)
         {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b0610;
+            int fptosi5 = fptosi(asFloat(*Pointer<uint32_t>(0x2a1e04)) * whp);
+            Pointer<IntRect>(frame + 0x1d0)->x = Float(Float::raw(0x34)).bits;
+            Member(IntRect, y, frame + 0x1d4) = n2 + 22;
+            Member(IntRect, w, frame + 0x1d8) = fptosi5 - 2;
+            Member(IntRect, h, frame + 0x1dc) = Float(Float::raw(0x6)).bits;
+            set2DSpriteC4(0, frame + 0x1d0, btGetStatusPal3, btGetStatusPal22, btGetStatusPal3, btGetStatusPal22);
         }
-        r[16].ud[0] = sx(w.btAlarmAlpha);
-    L1b0610:
-        r[4] = {};
-        f[12] = f[21];
-        f[13] = f[20];
-        if (call.callGuest(8, 0x1b03f0, 0x1b0624)) // BtGetStatusPal
-            return;
-    L1b0624:
-        r[23] = r[2];
-        r[4] = {};
-        f[12] = f[21];
-        f[13] = f[20];
-        if (call.callGuest(8, 0x1b0470, 0x1b063c)) // BtGetStatusPal2
-            return;
-    L1b063c:
-        r[22] = r[2];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0x68;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = 0x70;
-        r[4].ud[0] = 4;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[4].uw[0];
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[3].uw[0];
-        r[2].ud[0] = 0x30;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[21].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0xc0);
-        r[7].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x15c310, 0x1b0690)) // set2DSprite
-            return;
-    L1b0690:
-        r[30] = {};
-        goto L1b06f4;
-        for (;;)
+        Pointer<CDngStatusData> dunStatus3(w.dunStatus);
+        int chara2 = int8_t(dunStatus3->chara);
+        int weaponSlots = int8_t(Pointer<CDngStatusData>(chara2 + dunStatus3.address)->weaponSlots[0]);
+        Pointer<WeaponHave> weaponHave(dunStatus3.address + chara2 * 2728 + weaponSlots * 248 + 17676);
+        uint32_t weaponMaxExp = GetWeaponMaxExp(weaponHave);
+        int fptosi6 = fptosi(f4);
+        Pointer<IntRect>(frame + 0x1e0)->x = Float(Float::raw(0x340)).bits;
+        int n11 = ((n2 + 31) >> 1) << 4;
+        Member(IntRect, y, frame + 0x1e4) = n11;
+        Member(IntRect, w, frame + 0x1e8) = (fptosi6 - 1) << 4;
+        Member(IntRect, h, frame + 0x1ec) = Float(Float::raw(0x10)).bits;
+        MGFillBox(frame + 0x1e0, 64, 64, 64, btAlarmAlpha2 & 255);
+        int abs2 = int16_t(weaponHave->abs);
+        if (abs2 > 0)
         {
-        L1b069c:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = 0x6c;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = 0x70;
-            r[4].ud[0] = 4;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[4].uw[0];
-            r[3].ud[0] = 0x10;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = r[3].uw[0];
-            r[2].ud[0] = sx((r[30].uw[0] << 2) + 0x34);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[21].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[3].uw[0];
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0xe0);
-            r[7].ud[0] = sx(call.sp() + 0xf0);
-            if (call.callGuest(8, 0x15c310, 0x1b06f0)) // set2DSprite
-                return;
-        L1b06f0:
-            r[30].ud[0] = sx(r[30].uw[0] + 0x1);
-        L1b06f4:
-            r[2].ud[0] = sd(r[30].ud[0]) < sd(sx(r[19].uw[0] - 0x2)) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b069c))
-                return;
+            int fptosi7 = fptosi(Float(abs2) * (Float(fptosi6) / Float(int(weaponMaxExp))));
+            Pointer<IntRect>(frame + 0x1f0)->x = Float(Float::raw(0x340)).bits;
+            Member(IntRect, y, frame + 0x1f4) = n11;
+            Member(IntRect, w, frame + 0x1f8) = (fptosi7 - 1) << 4;
+            Member(IntRect, h, frame + 0x1fc) = Float(Float::raw(0x10)).bits;
+            MGFillBox(frame + 0x1f0, 0, 162, 255, btAlarmAlpha2 & 255);
         }
-        r[2].ud[0] = 0x70;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = r[2].uw[0];
-        r[4].ud[0] = 4;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = r[4].uw[0];
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[3].uw[0];
-        r[19].ud[0] = sx((r[19].uw[0] - 0x1) << 2);
-        r[2].ud[0] = sx(r[19].uw[0] + 0x30);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = r[21].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x100);
-        r[7].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x15c310, 0x1b0758)) // set2DSprite
-            return;
-    L1b0758:
-        f[0] = 0;
+        int n12 = n10 + 56;
+        int fptosi8 = fptosi(whp);
+        if (whp - Float(fptosi8) > 0.0f)
+            fptosi8++;
+        int valuePrint2 = ValuePrint(n12, n2 + 24, fptosi8, 0, btAlarmAlpha2 & 255);
+        int n13 = n12 + valuePrint2 * 10;
+        Pointer<IntRect>(frame + 0x210)->x = Float(Float::raw(0x78)).bits;
+        Member(IntRect, y, frame + 0x214) = Float(Float::raw(0xb0)).bits;
+        Member(IntRect, w, frame + 0x218) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0x21c) = Float(Float::raw(0xc)).bits;
+        Pointer<IntRect>(frame + 0x200)->x = n13;
+        Member(IntRect, y, frame + 0x204) = n2 + 24;
+        Member(IntRect, w, frame + 0x208) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0x20c) = Float(Float::raw(0xc)).bits;
+        set2DSprite3(0, texture22, frame + 0x200, frame + 0x210, btAlarmAlpha2 & 255);
+        ValuePrint(n13 + 10, n2 + 24, fptosi(f3), 0, btAlarmAlpha2 & 255);
+        Pointer<IntRect>(frame + 0x230)->x = Float(Float::raw(0x40)).bits;
+        Member(IntRect, y, frame + 0x234) = Float(Float::raw(0xb0)).bits;
+        Member(IntRect, w, frame + 0x238) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x23c) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x220)->x = Float(Float::raw(0x20)).bits;
+        Member(IntRect, y, frame + 0x224) = n2 + 16;
+        Member(IntRect, w, frame + 0x228) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x22c) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0x220, frame + 0x230, btAlarmAlpha2 & 255);
+        Pointer<CDngStatusData> dunStatus4(w.dunStatus);
+        Pointer<CDngStatusData> dngStatusData2((int8_t(dunStatus4->chara) << 2) + dunStatus4.address);
+        Float waterMax = asFloat(dngStatusData2->waterMax[0]);
+        Float water = asFloat(dngStatusData2->water[0]);
+        int btAlarmAlpha3 = 128;
+        if (water < asFloat(*Pointer<uint32_t>(0x2a1a38)) * waterMax)
+            btAlarmAlpha3 = w.btAlarmAlpha;
+        Pointer<IntRect>(frame + 0x250)->x = Float(Float::raw(0x64)).bits;
+        Member(IntRect, y, frame + 0x254) = Float(Float::raw(0x84)).bits;
+        Member(IntRect, w, frame + 0x258) = Float(Float::raw(0x12)).bits;
+        Member(IntRect, h, frame + 0x25c) = Float(Float::raw(0x14)).bits;
+        Pointer<IntRect>(frame + 0x240)->x = Float(Float::raw(0x20)).bits;
+        Member(IntRect, y, frame + 0x244) = n2 + 34;
+        Member(IntRect, w, frame + 0x248) = Float(Float::raw(0x12)).bits;
+        Member(IntRect, h, frame + 0x24c) = Float(Float::raw(0x14)).bits;
+        set2DSprite3(0, texture2, frame + 0x240, frame + 0x250, btAlarmAlpha3 & 255);
+        int n14 = fptosi(waterMax) / 10;
+        for (int i3 = 0; turn(i3 < n14); i3++)
         {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b07c0;
+            Pointer<IntRect>(frame + 0x270)->x = Float(Float::raw(0x64)).bits;
+            Member(IntRect, y, frame + 0x274) = Float(Float::raw(0x98)).bits;
+            Member(IntRect, w, frame + 0x278) = Float(Float::raw(0x12)).bits;
+            Member(IntRect, h, frame + 0x27c) = Float(Float::raw(0x14)).bits;
+            Pointer<IntRect>(frame + 0x260)->x = i3 * 18 + 50;
+            Member(IntRect, y, frame + 0x264) = n2 + 34;
+            Member(IntRect, w, frame + 0x268) = Float(Float::raw(0x12)).bits;
+            Member(IntRect, h, frame + 0x26c) = Float(Float::raw(0x14)).bits;
+            set2DSprite3(0, texture2, frame + 0x260, frame + 0x270, btAlarmAlpha3 & 255);
         }
-        f[0] = gpWord(call, -0x79f0);
-        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x1b0780)) // fptosi
-            return;
-    L1b0780:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0x34;
-        r[3].ud[0] = sx(r[21].uw[0] + 0x5);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[3].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[2].uw[0] - 0x2;
-        r[2].ud[0] = 6;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[2].uw[0];
-        r[4].ud[0] = 0;
-        r[5].ud[0] = sx(call.sp() + 0x120);
-        r[6] = r[23];
-        r[7] = r[22];
-        r[8] = r[23];
-        r[9] = r[22];
-        if (call.callGuest(8, 0x15e120, 0x1b07c0)) // set2DSpriteC4
-            return;
-    L1b07c0:
-        r[19].ud[0] = sx(r[19].uw[0] + 0x38);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x1b07d0)) // fptosi
-            return;
-    L1b07d0:
-        r[5].ud[0] = sx(r[21].uw[0] + 0x7);
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[19];
-        r[6] = r[2];
-        r[7] = {};
-        if (call.callGuest(8, 0x1b0060, 0x1b07ec)) // ValuePrint
-            return;
-    L1b07ec:
-        r[19].ud[0] = sx(r[19].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 1));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0x78;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0xb0;
-        r[3].ud[0] = 0xc;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[19].uw[0];
-        r[2].ud[0] = sx(r[21].uw[0] + 0x7);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x130);
-        r[7].ud[0] = sx(call.sp() + 0x140);
-        if (call.callGuest(8, 0x15c310, 0x1b0848)) // set2DSprite
-            return;
-    L1b0848:
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1110b0, 0x1b0854)) // fptosi
-            return;
-    L1b0854:
-        r[4].ud[0] = sx(r[19].uw[0] + 0xa);
-        r[5].ud[0] = sx(r[21].uw[0] + 0x7);
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[6] = r[2];
-        r[7] = {};
-        if (call.callGuest(8, 0x1b0060, 0x1b0870)) // ValuePrint
-            return;
-    L1b0870:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x160) = 0x40;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x164) = 0xa0;
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x168) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x16c) = r[3].uw[0];
-        r[2].ud[0] = 0x20;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = r[21].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x150);
-        r[7].ud[0] = sx(call.sp() + 0x160);
-        if (call.callGuest(8, 0x15c310, 0x1b08bc)) // set2DSprite
-            return;
-    L1b08bc:
-        r[8].ud[0] = sx(w.dunStatus);
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[8].uw[0])));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[8].uw[0] + 0x4340) + r[7].uw[0])));
-        r[2].ud[0] = sx((r[3].uw[0] << 5) - r[3].uw[0]);
-        r[6].ud[0] = sx(r[2].uw[0] << 3);
-        r[3].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[3].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[8].uw[0] + r[2].uw[0]) + r[6].uw[0]) + 0x4518)));
-        f[0] = r[2].uw[0];
-        f[20] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[7].uw[0], r[3].uw[0]);
-        r[2].ud[0] = sx((r[8].uw[0] + r[2].uw[0]) + r[6].uw[0]);
-        f[21] = DC_MEMBER(WeaponHave, whp, call.ram, r[2].uw[0] + 0x451c);
-        f[0] = gpWord(call, -0x79ec);
-        f[22] = bozo::fmul(call.ctx, f[0], f[20]);
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1110b0, 0x1b0920)) // fptosi
-            return;
-    L1b0920:
-        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        if (fptosi(waterMax) % 10)
         {
-            r[2].ud[0] = 2;
+            Pointer<IntRect>(frame + 0x290)->x = Float(Float::raw(0x64)).bits;
+            Member(IntRect, y, frame + 0x294) = Float(Float::raw(0xac)).bits;
+            Member(IntRect, w, frame + 0x298) = Float(Float::raw(0x18)).bits;
+            Member(IntRect, h, frame + 0x29c) = Float(Float::raw(0x14)).bits;
+            Pointer<IntRect>(frame + 0x280)->x = n14 * 18 + 50;
+            Member(IntRect, y, frame + 0x284) = n2 + 34;
+            Member(IntRect, w, frame + 0x288) = Float(Float::raw(0x12)).bits;
+            Member(IntRect, h, frame + 0x28c) = Float(Float::raw(0x14)).bits;
+            set2DSprite3(0, texture2, frame + 0x280, frame + 0x290, btAlarmAlpha3 & 255);
         }
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
-        r[19].ud[0] = sx(r[2].uw[0] + 0x2);
-        r[1].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        int n15 = fptosi(water) / 10;
+        for (int i4 = 0; turn(i4 < n15); i4++)
         {
-            r[19].ud[0] = 2;
+            Pointer<IntRect>(frame + 0x2b0)->x = 0;
+            Member(IntRect, y, frame + 0x2b4) = Float(Float::raw(0x48)).bits;
+            Member(IntRect, w, frame + 0x2b8) = Float(Float::raw(0x10)).bits;
+            Member(IntRect, h, frame + 0x2bc) = Float(Float::raw(0x14)).bits;
+            Pointer<IntRect>(frame + 0x2a0)->x = i4 * 18 + 51;
+            Member(IntRect, y, frame + 0x2a4) = n2 + 34;
+            Member(IntRect, w, frame + 0x2a8) = Float(Float::raw(0x10)).bits;
+            Member(IntRect, h, frame + 0x2ac) = Float(Float::raw(0x14)).bits;
+            set2DSprite3(0, texture2, frame + 0x2a0, frame + 0x2b0, 80);
         }
-        r[16].ud[0] = 0x80;
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7ae4), f[20]);
+        int n16 = fptosi(water) % 10;
+        if (n16)
         {
-            const bool c = bozo::ps2f::le(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b096c;
+            Pointer<IntRect>(frame + 0x2d0)->x = (3 - fptosi(Float(n16) / 2.5f)) << 4;
+            Member(IntRect, y, frame + 0x2d4) = Float(Float::raw(0x48)).bits;
+            Member(IntRect, w, frame + 0x2d8) = Float(Float::raw(0x10)).bits;
+            Member(IntRect, h, frame + 0x2dc) = Float(Float::raw(0x14)).bits;
+            Pointer<IntRect>(frame + 0x2c0)->x = n15 * 18 + 51;
+            Member(IntRect, y, frame + 0x2c4) = n2 + 34;
+            Member(IntRect, w, frame + 0x2c8) = Float(Float::raw(0x10)).bits;
+            Member(IntRect, h, frame + 0x2cc) = Float(Float::raw(0x14)).bits;
+            set2DSprite3(0, texture2, frame + 0x2c0, frame + 0x2d0, 80);
         }
-        r[16].ud[0] = sx(w.btAlarmAlpha);
-    L1b096c:
-        r[4].ud[0] = 1;
-        f[12] = f[20];
-        f[13] = f[21];
-        if (call.callGuest(8, 0x1b03f0, 0x1b0980)) // BtGetStatusPal
-            return;
-    L1b0980:
-        r[23] = r[2];
-        r[4].ud[0] = 1;
-        f[12] = f[20];
-        f[13] = f[21];
-        if (call.callGuest(8, 0x1b0470, 0x1b0998)) // BtGetStatusPal2
-            return;
-    L1b0998:
-        r[22] = r[2];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = 0x68;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x184) = 0x70;
-        r[4].ud[0] = 4;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x188) = r[4].uw[0];
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x18c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = 0x30;
-        r[2].ud[0] = sx(r[21].uw[0] + 0x11);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x17c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x170);
-        r[7].ud[0] = sx(call.sp() + 0x180);
-        if (call.callGuest(8, 0x15c310, 0x1b09f0)) // set2DSprite
-            return;
-    L1b09f0:
-        r[30] = {};
-        goto L1b0a58;
-        for (;;)
+        if (!w.statusPulseASet)
         {
-        L1b09fc:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1a0) = 0x6c;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1a4) = 0x70;
-            r[4].ud[0] = 4;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1a8) = r[4].uw[0];
-            r[3].ud[0] = 0x10;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ac) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x190) = (r[30].uw[0] << 2) + 0x34;
-            r[2].ud[0] = sx(r[21].uw[0] + 0x11);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x194) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x198) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x19c) = r[3].uw[0];
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x190);
-            r[7].ud[0] = sx(call.sp() + 0x1a0);
-            if (call.callGuest(8, 0x15c310, 0x1b0a54)) // set2DSprite
-                return;
-        L1b0a54:
-            r[30].ud[0] = sx(r[30].uw[0] + 0x1);
-        L1b0a58:
-            r[2].ud[0] = sd(r[30].ud[0]) < sd(sx(r[19].uw[0] - 0x2)) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b09fc))
-                return;
+            w.statusPulseA = *Pointer<uint32_t>(0x2a1e08);
+            w.statusPulseASet = 1;
         }
-        r[2].ud[0] = 0x70;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1c0) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1c4) = r[2].uw[0];
-        r[4].ud[0] = 4;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1c8) = r[4].uw[0];
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1cc) = r[3].uw[0];
-        r[30].ud[0] = sx((r[19].uw[0] - 0x1) << 2);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1b0) = r[30].uw[0] + 0x30;
-        r[2].ud[0] = sx(r[21].uw[0] + 0x11);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1b4) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1b8) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1bc) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x1b0);
-        r[7].ud[0] = sx(call.sp() + 0x1c0);
-        if (call.callGuest(8, 0x15c310, 0x1b0ac0)) // set2DSprite
-            return;
-    L1b0ac0:
-        f[0] = 0;
+        Float f5 = asFloat(w.statusPulseA) + asFloat(*Pointer<uint32_t>(0x2a19b0));
+        w.statusPulseA = f5.bits;
+        if (f5 >= asFloat(*Pointer<uint32_t>(0x2a18a0)))
+            w.statusPulseA = (asFloat(w.statusPulseA) - asFloat(*Pointer<uint32_t>(0x2a1e0c))).bits;
+        if (!w.statusPulseBSet)
         {
-            const bool c = bozo::ps2f::le(f[21], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b0b28;
+            w.statusPulseB = *Pointer<uint32_t>(0x2a1e10);
+            w.statusPulseBSet = 1;
         }
-        f[0] = gpWord(call, -0x79ec);
-        f[12] = bozo::fmul(call.ctx, f[0], f[21]);
-        if (call.callGuest(8, 0x1110b0, 0x1b0ae8)) // fptosi
-            return;
-    L1b0ae8:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1d0) = 0x34;
-        r[3].ud[0] = sx(r[21].uw[0] + 0x16);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1d4) = r[3].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1d8) = r[2].uw[0] - 0x2;
-        r[2].ud[0] = 6;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1dc) = r[2].uw[0];
-        r[4].ud[0] = 0;
-        r[5].ud[0] = sx(call.sp() + 0x1d0);
-        r[6] = r[23];
-        r[7] = r[22];
-        r[8] = r[23];
-        r[9] = r[22];
-        if (call.callGuest(8, 0x15e120, 0x1b0b28)) // set2DSpriteC4
-            return;
-    L1b0b28:
-        r[5].ud[0] = sx(w.dunStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
-        r[3].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx((r[5].uw[0] + r[2].uw[0]) + r[3].uw[0]);
-        r[22].ud[0] = sx(r[2].uw[0] + 0x450c);
-        r[4] = r[22];
-        if (call.callGuest(8, 0x232080, 0x1b0b64)) // GetWeaponMaxExp
-            return;
-    L1b0b64:
-        word(call, call.sp() + 0xb8) = r[2].uw[0];
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1110b0, 0x1b0b74)) // fptosi
-            return;
-    L1b0b74:
-        r[23] = r[2];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1e0) = 0x340;
-        r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0] + 0x1f) >> 1) << 4);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1e4) = r[19].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1e8) = (r[23].uw[0] - 0x1) << 4;
-        r[2].ud[0] = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ec) = r[2].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = sx(call.sp() + 0x1e0);
-        r[5].ud[0] = 0x40;
-        r[6] = r[5];
-        r[7] = r[5];
-        if (call.callGuest(8, 0x12fa70, 0x1b0bc0)) // MGFillBox
-            return;
-    L1b0bc0:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, abs, call.ram, r[22].uw[0])));
-        if (sd(r[3].ud[0]) > 0)
+        Float f6 = asFloat(w.statusPulseB) + asFloat(*Pointer<uint32_t>(0x2a1e14));
+        w.statusPulseB = f6.bits;
+        if (f6 >= 0.0f)
+            w.statusPulseB = (asFloat(w.statusPulseB) - asFloat(*Pointer<uint32_t>(0x2a18a0))).bits;
+        int n17 = w.dunStatus + 17248;
+        for (int i5 = 0; turn(i5 < 3); i5++)
         {
-            r[2].ud[0] = sx(word(call, call.sp() + 0xb8));
-            f[1] = bozo::fdiv(call.ctx, bozo::ps2f::fromInt(r[23].uw[0]), bozo::ps2f::fromInt(r[2].uw[0]));
-            f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-            f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x1b0c04)) // fptosi
-                return;
-        L1b0c04:
-            r[3].ud[0] = 0x340;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1f0) = r[3].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1f4) = r[19].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1f8) = (r[2].uw[0] - 0x1) << 4;
-            r[2].ud[0] = 0x10;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1fc) = r[2].uw[0];
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4].ud[0] = sx(call.sp() + 0x1f0);
-            r[5] = {};
-            r[6].ud[0] = 0xa2;
-            r[7].ud[0] = 0xff;
-            if (call.callGuest(8, 0x12fa70, 0x1b0c40)) // MGFillBox
-                return;
-        }
-    L1b0c40:
-        r[19].ud[0] = sx(r[30].uw[0] + 0x38);
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1110b0, 0x1b0c50)) // fptosi
-            return;
-    L1b0c50:
-        f[1] = bozo::fsub(call.ctx, f[21], bozo::ps2f::fromInt(r[2].uw[0]));
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b0c7c;
-        }
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-    L1b0c7c:
-        r[5].ud[0] = sx(r[21].uw[0] + 0x18);
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[19];
-        r[6] = r[2];
-        r[7] = {};
-        if (call.callGuest(8, 0x1b0060, 0x1b0c98)) // ValuePrint
-            return;
-    L1b0c98:
-        r[19].ud[0] = sx(r[19].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 1));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x210) = 0x78;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x214) = 0xb0;
-        r[3].ud[0] = 0xc;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x218) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x21c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x200) = r[19].uw[0];
-        r[2].ud[0] = sx(r[21].uw[0] + 0x18);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x204) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x208) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x20c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x200);
-        r[7].ud[0] = sx(call.sp() + 0x210);
-        if (call.callGuest(8, 0x15c310, 0x1b0cf4)) // set2DSprite
-            return;
-    L1b0cf4:
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x1b0d00)) // fptosi
-            return;
-    L1b0d00:
-        r[4].ud[0] = sx(r[19].uw[0] + 0xa);
-        r[5].ud[0] = sx(r[21].uw[0] + 0x18);
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[6] = r[2];
-        r[7] = {};
-        if (call.callGuest(8, 0x1b0060, 0x1b0d1c)) // ValuePrint
-            return;
-    L1b0d1c:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x230) = 0x40;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x234) = 0xb0;
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x238) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x23c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x220) = 0x20;
-        r[2].ud[0] = sx(r[21].uw[0] + 0x10);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x224) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x228) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x22c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x220);
-        r[7].ud[0] = sx(call.sp() + 0x230);
-        if (call.callGuest(8, 0x15c310, 0x1b0d6c)) // set2DSprite
-            return;
-    L1b0d6c:
-        r[3].ud[0] = sx(w.dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-        r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-        f[20] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0] + 0x42ec);
-        f[21] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
-        r[16].ud[0] = 0x80;
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7db8), f[20]);
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b0da8;
-        }
-        r[16].ud[0] = sx(w.btAlarmAlpha);
-    L1b0da8:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x250) = 0x64;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x254) = 0x84;
-        r[4].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x258) = r[4].uw[0];
-        r[3].ud[0] = 0x14;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x25c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x240) = 0x20;
-        r[2].ud[0] = sx(r[21].uw[0] + 0x22);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x244) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x248) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x24c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x240);
-        r[7].ud[0] = sx(call.sp() + 0x250);
-        if (call.callGuest(8, 0x15c310, 0x1b0dfc)) // set2DSprite
-            return;
-    L1b0dfc:
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x1b0e08)) // fptosi
-            return;
-    L1b0e08:
-        r[3].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        if (r[3].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1b0e18; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[22].ud[0] = call.ctx->lo;
-        r[19] = {};
-        goto L1b0e90;
-        for (;;)
-        {
-        L1b0e2c:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x270) = 0x64;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x274) = 0x98;
-            r[4].ud[0] = 0x12;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x278) = r[4].uw[0];
-            r[3].ud[0] = 0x14;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x27c) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x260) = (((r[19].uw[0] << 3) + r[19].uw[0]) << 1) + 0x32;
-            r[2].ud[0] = sx(r[21].uw[0] + 0x22);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x264) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x268) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x26c) = r[3].uw[0];
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x260);
-            r[7].ud[0] = sx(call.sp() + 0x270);
-            if (call.callGuest(8, 0x15c310, 0x1b0e8c)) // set2DSprite
-                return;
-        L1b0e8c:
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1b0e90:
-            r[2].ud[0] = sd(r[19].ud[0]) < sd(r[22].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b0e2c))
-                return;
-        }
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x1b0ea8)) // fptosi
-            return;
-    L1b0ea8:
-        r[3].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        if (r[2].ud[0] != 0)
-        {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x290) = 0x64;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x294) = 0xac;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x298) = 0x18;
-            r[3].ud[0] = 0x14;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x29c) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x280) = (((r[22].uw[0] << 3) + r[22].uw[0]) << 1) + 0x32;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x284) = r[21].uw[0] + 0x22;
-            r[2].ud[0] = 0x12;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x288) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x28c) = r[3].uw[0];
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x280);
-            r[7].ud[0] = sx(call.sp() + 0x290);
-            if (call.callGuest(8, 0x15c310, 0x1b0f28)) // set2DSprite
-                return;
-        }
-    L1b0f28:
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1110b0, 0x1b0f34)) // fptosi
-            return;
-    L1b0f34:
-        r[3].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        if (r[3].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1b0f44; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[16].ud[0] = call.ctx->lo;
-        r[19] = {};
-        goto L1b0fb8;
-        for (;;)
-        {
-        L1b0f58:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2b0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2b4) = 0x48;
-            r[4].ud[0] = 0x10;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2b8) = r[4].uw[0];
-            r[3].ud[0] = 0x14;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2bc) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2a0) = (((r[19].uw[0] << 3) + r[19].uw[0]) << 1) + 0x33;
-            r[2].ud[0] = sx(r[21].uw[0] + 0x22);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2a4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2a8) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2ac) = r[3].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x2a0);
-            r[7].ud[0] = sx(call.sp() + 0x2b0);
-            r[8].ud[0] = 0x50;
-            if (call.callGuest(8, 0x15c310, 0x1b0fb4)) // set2DSprite
-                return;
-        L1b0fb4:
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1b0fb8:
-            r[2].ud[0] = sd(r[19].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b0f58))
-                return;
-        }
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1110b0, 0x1b0fd0)) // fptosi
-            return;
-    L1b0fd0:
-        r[3].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        if (r[2].ud[0] != 0)
-        {
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = 0x40200000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1b1010)) // fptosi
-                return;
-        L1b1010:
-            r[2].ud[0] = sx(3u - r[2].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2d0) = r[2].uw[0] << 4;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2d4) = 0x48;
-            r[4].ud[0] = 0x10;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2d8) = r[4].uw[0];
-            r[3].ud[0] = 0x14;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2dc) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2c0) = (((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + 0x33;
-            r[2].ud[0] = sx(r[21].uw[0] + 0x22);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2c4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2c8) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2cc) = r[3].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x2c0);
-            r[7].ud[0] = sx(call.sp() + 0x2d0);
-            r[8].ud[0] = 0x50;
-            if (call.callGuest(8, 0x15c310, 0x1b1078)) // set2DSprite
-                return;
-        }
-    L1b1078:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.statusPulseASet));
-        if (r[2].ud[0] == 0)
-        {
-            f[0] = gpWord(call, -0x79e8);
-            w.statusPulseA = f[0];
-            r[2].ud[0] = 1;
-            w.statusPulseASet = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        f[1] = bozo::fadd(call.ctx, w.statusPulseA, gpWord(call, -0x7e40));
-        w.statusPulseA = f[1];
-        f[0] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b10c8;
-        }
-        f[1] = w.statusPulseA;
-        f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x79e4));
-        w.statusPulseA = f[0];
-    L1b10c8:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.statusPulseBSet));
-        if (r[2].ud[0] == 0)
-        {
-            f[0] = gpWord(call, -0x79e0);
-            w.statusPulseB = f[0];
-            r[2].ud[0] = 1;
-            w.statusPulseBSet = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        f[1] = bozo::fadd(call.ctx, w.statusPulseB, gpWord(call, -0x79dc));
-        w.statusPulseB = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b111c;
-        }
-        f[1] = w.statusPulseB;
-        f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7f50));
-        w.statusPulseB = f[0];
-    L1b111c:
-        r[2].ud[0] = sx(w.dunStatus);
-        r[22].ud[0] = sx(r[2].uw[0] + 0x4360);
-        r[16] = {};
-        goto L1b1344;
-        for (;;)
-        {
-        L1b1130:
-            r[30] = {};
-            r[4] = {};
-            r[2].ud[0] = sx(w.dunPulseOn);
-            if (r[2].ud[0] != 0)
+            int n18 = 0;
+            if (w.dunPulseOn && int16_t(Element(CDngStatusData, slotItems, uint32_t((i5 << 1) + n17 + 2))) == 156)
+                n18 = fptosi(64.0f * sinf(asFloat(w.statusPulseB))) + 63;
+            Pointer<IntRect>(frame + 0x2f0)->x = Float(Float::raw(0x24)).bits;
+            Member(IntRect, y, frame + 0x2f4) = Float(Float::raw(0x5c)).bits;
+            Member(IntRect, w, frame + 0x2f8) = Float(Float::raw(0x24)).bits;
+            Member(IntRect, h, frame + 0x2fc) = Float(Float::raw(0x24)).bits;
+            int n19 = i5 * 40;
+            Pointer<IntRect>(frame + 0x2e0)->x = n19 + 294;
+            Member(IntRect, y, frame + 0x2e4) = n2 + 2;
+            Member(IntRect, w, frame + 0x2e8) = Float(Float::raw(0x24)).bits;
+            Member(IntRect, h, frame + 0x2ec) = Float(Float::raw(0x24)).bits;
+            set2DSprite3(0, texture2, frame + 0x2e0, frame + 0x2f0, (n18 + 128) & 255);
+            int n20 = i5 << 1;
+            if (int16_t(Element(CDngStatusData, slotItems, uint32_t(n20 + n17 + 2))) != -1)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, ((r[16].uw[0] << 1) + r[22].uw[0]) + 0x2)));
-                r[2].ud[0] = 0x9c;
-                if (r[3].ud[0] == r[2].ud[0])
+                Pointer<IntRect>(frame + 0x310)->x = (i5 << 5) + 32;
+                Member(IntRect, y, frame + 0x314) = 0;
+                Member(IntRect, w, frame + 0x318) = Float(Float::raw(0x1f)).bits;
+                Member(IntRect, h, frame + 0x31c) = Float(Float::raw(0x1f)).bits;
+                Pointer<IntRect>(frame + 0x300)->x = n19 + 296;
+                Member(IntRect, y, frame + 0x304) = n2 + 4;
+                Member(IntRect, w, frame + 0x308) = Float(Float::raw(0x1f)).bits;
+                Member(IntRect, h, frame + 0x30c) = Float(Float::raw(0x1f)).bits;
+                set2DSprite(0, texture2, frame + 0x300, frame + 0x310);
+                int n21 = n20 + n17;
+                int n22 = n21 + 8;
+                int slotCounts = int16_t(Element(CDngStatusData, slotCounts, uint32_t(n21 + 8)));
+                if (slotCounts >= 2)
                 {
-                    f[12] = w.statusPulseB;
-                    if (call.callGuest(8, 0x11d8a0, 0x1b1168)) // sinf
-                        return;
-                L1b1168:
-                    r[2].ud[0] = 0x42800000;
-                    f[1] = r[2].uw[0];
-                    f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                    if (call.callGuest(8, 0x1110b0, 0x1b1180)) // fptosi
-                        return;
-                L1b1180:
-                    r[4].ud[0] = sx(r[2].uw[0] + 0x3f);
+                    int n23 = slotCounts / 10;
+                    if (n23 > 0)
+                    {
+                        Pointer<IntRect>(frame + 0x330)->x = n23 * 12;
+                        Member(IntRect, y, frame + 0x334) = Float(Float::raw(0xd4)).bits;
+                        Member(IntRect, w, frame + 0x338) = Float(Float::raw(0xc)).bits;
+                        Member(IntRect, h, frame + 0x33c) = Float(Float::raw(0xc)).bits;
+                        Pointer<IntRect>(frame + 0x320)->x = n19 + 303;
+                        Member(IntRect, y, frame + 0x324) = n2 + 23;
+                        Member(IntRect, w, frame + 0x328) = Float(Float::raw(0xc)).bits;
+                        Member(IntRect, h, frame + 0x32c) = Float(Float::raw(0xc)).bits;
+                        set2DSprite(0, texture22, frame + 0x320, frame + 0x330);
+                    }
+                    int n24 = int16_t(Element(CDngStatusData, slotCounts, uint32_t(n22))) % 10;
+                    Pointer<IntRect>(frame + 0x350)->x = n24 * 12;
+                    Member(IntRect, y, frame + 0x354) = Float(Float::raw(0xd4)).bits;
+                    Member(IntRect, w, frame + 0x358) = Float(Float::raw(0xc)).bits;
+                    Member(IntRect, h, frame + 0x35c) = Float(Float::raw(0xc)).bits;
+                    Pointer<IntRect>(frame + 0x340)->x = n19 + 315;
+                    Member(IntRect, y, frame + 0x344) = n2 + 23;
+                    Member(IntRect, w, frame + 0x348) = Float(Float::raw(0xc)).bits;
+                    Member(IntRect, h, frame + 0x34c) = Float(Float::raw(0xc)).bits;
+                    set2DSprite(0, texture22, frame + 0x340, frame + 0x350);
                 }
             }
-            r[3].ud[0] = 0x24;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2f0) = r[3].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2f4) = 0x5c;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2f8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2fc) = r[3].uw[0];
-            r[19].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 3);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x2e0) = r[19].uw[0] + 0x126;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x2e4) = r[21].uw[0] + 0x2;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x2e8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2ec) = r[3].uw[0];
-            r[2].ud[0] = sx(r[4].uw[0] + 0x80);
-            r[8].ud[0] = r[2].ud[0] & 0xff;
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x2e0);
-            r[7].ud[0] = sx(call.sp() + 0x2f0);
-            if (call.callGuest(8, 0x15c310, 0x1b11e0)) // set2DSprite
-                return;
-        L1b11e0:
-            r[23].ud[0] = sx(r[16].uw[0] << 1);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, (r[23].uw[0] + r[22].uw[0]) + 0x2)));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x310) = (r[16].uw[0] << 5) + 0x20;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x314) = 0;
-                r[3].ud[0] = 0x1f;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x318) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x31c) = r[3].uw[0];
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x300) = r[19].uw[0] + 0x128;
-                r[2].ud[0] = sx((r[21].uw[0] + 0x4) + r[30].uw[0]);
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x304) = r[2].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x308) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x30c) = r[3].uw[0];
-                r[4].ud[0] = 0;
-                r[5] = r[17];
-                r[6].ud[0] = sx(call.sp() + 0x300);
-                r[7].ud[0] = sx(call.sp() + 0x310);
-                if (call.callGuest(8, 0x15c000, 0x1b1248)) // set2DSprite
-                    return;
-            L1b1248:
-                r[2].ud[0] = sx(r[23].uw[0] + r[22].uw[0]);
-                r[23].ud[0] = sx(r[2].uw[0] + 0x8);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[2].uw[0] + 0x8)));
-                r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0xa;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    if (r[2].ud[0] == 0)
-                    {
-                        call.ctx->pc = 0x1b1270; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                    }
-                    r[3].ud[0] = call.ctx->lo;
-                    if (sd(r[3].ud[0]) > 0)
-                    {
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x330) = ((r[3].uw[0] << 1) + r[3].uw[0]) << 2;
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x334) = 0xd4;
-                        r[3].ud[0] = 0xc;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x338) = r[3].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x33c) = r[3].uw[0];
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x320) = r[19].uw[0] + 0x12f;
-                        r[2].ud[0] = sx(r[21].uw[0] + 0x17);
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x324) = r[2].uw[0];
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x328) = r[3].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x32c) = r[3].uw[0];
-                        r[4].ud[0] = 0;
-                        r[5] = r[18];
-                        r[6].ud[0] = sx(call.sp() + 0x320);
-                        r[7].ud[0] = sx(call.sp() + 0x330);
-                        if (call.callGuest(8, 0x15c000, 0x1b12d4)) // set2DSprite
-                            return;
-                    }
-                L1b12d4:
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[23].uw[0])));
-                    r[2].ud[0] = 0xa;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[3].ud[0] = call.ctx->hi;
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x350) = ((r[3].uw[0] << 1) + r[3].uw[0]) << 2;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x354) = 0xd4;
-                    r[3].ud[0] = 0xc;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x358) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x35c) = r[3].uw[0];
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x340) = r[19].uw[0] + 0x13b;
-                    r[2].ud[0] = sx(r[21].uw[0] + 0x17);
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x344) = r[2].uw[0];
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x348) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x34c) = r[3].uw[0];
-                    r[4].ud[0] = 0;
-                    r[5] = r[18];
-                    r[6].ud[0] = sx(call.sp() + 0x340);
-                    r[7].ud[0] = sx(call.sp() + 0x350);
-                    if (call.callGuest(8, 0x15c000, 0x1b1340)) // set2DSprite
-                        return;
-                }
-            }
-        L1b1340:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1b1344:
-            r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b1130))
-                return;
         }
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x370) = 0x9a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x374) = 1;
-        r[4].ud[0] = 0x66;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x378) = r[4].uw[0];
-        r[3].ud[0] = 0x29;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x37c) = r[3].uw[0];
-        r[2].ud[0] = 0x1fc;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x360) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x364) = r[21].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x368) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x36c) = r[3].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x360);
-        r[7].ud[0] = sx(call.sp() + 0x370);
-        if (call.callGuest(8, 0x15c000, 0x1b139c)) // set2DSprite
-            return;
-    L1b139c:
-        r[2].ud[0] = sx(world().btUraDungeon);
-        if (r[2].ud[0] != 0)
+        Pointer<IntRect>(frame + 0x370)->x = Float(Float::raw(0x9a)).bits;
+        Member(IntRect, y, frame + 0x374) = Float(Float::raw(0x1)).bits;
+        Member(IntRect, w, frame + 0x378) = Float(Float::raw(0x66)).bits;
+        Member(IntRect, h, frame + 0x37c) = Float(Float::raw(0x29)).bits;
+        Pointer<IntRect>(frame + 0x360)->x = Float(Float::raw(0x1fc)).bits;
+        Member(IntRect, y, frame + 0x364) = n2;
+        Member(IntRect, w, frame + 0x368) = Float(Float::raw(0x66)).bits;
+        Member(IntRect, h, frame + 0x36c) = Float(Float::raw(0x29)).bits;
+        set2DSprite(0, texture2, frame + 0x360, frame + 0x370);
+        if (w.btUraDungeon)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x390) = 0xda;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x394) = 0x2b;
-            r[4].ud[0] = 0x26;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x398) = r[4].uw[0];
-            r[3].ud[0] = 0x29;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x39c) = r[3].uw[0];
-            r[2].ud[0] = 0x23c;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x380) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x384) = r[21].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x388) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x38c) = r[3].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x380);
-            r[7].ud[0] = sx(call.sp() + 0x390);
-            if (call.callGuest(8, 0x15c000, 0x1b13f4)) // set2DSprite
-                return;
+            Pointer<IntRect>(frame + 0x390)->x = Float(Float::raw(0xda)).bits;
+            Member(IntRect, y, frame + 0x394) = Float(Float::raw(0x2b)).bits;
+            Member(IntRect, w, frame + 0x398) = Float(Float::raw(0x26)).bits;
+            Member(IntRect, h, frame + 0x39c) = Float(Float::raw(0x29)).bits;
+            Pointer<IntRect>(frame + 0x380)->x = Float(Float::raw(0x23c)).bits;
+            Member(IntRect, y, frame + 0x384) = n2;
+            Member(IntRect, w, frame + 0x388) = Float(Float::raw(0x26)).bits;
+            Member(IntRect, h, frame + 0x38c) = Float(Float::raw(0x29)).bits;
+            set2DSprite(0, texture2, frame + 0x380, frame + 0x390);
         }
-    L1b13f4:
-        r[2].ud[0] = sx(world().equipMasuisyou);
-        if (r[2].ud[0] != 0)
+        if (w.equipMasuisyou)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x3b0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x3b4) = 0xa0;
-            r[3].ud[0] = 0x20;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x3b8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3bc) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x3a0) = 0x1fe;
-            r[2].ud[0] = sx(r[21].uw[0] + 0x5);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x3a4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x3a8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3ac) = r[3].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x3a0);
-            r[7].ud[0] = sx(call.sp() + 0x3b0);
-            if (call.callGuest(8, 0x15c000, 0x1b1448)) // set2DSprite
-                return;
+            Pointer<IntRect>(frame + 0x3b0)->x = 0;
+            Member(IntRect, y, frame + 0x3b4) = Float(Float::raw(0xa0)).bits;
+            Member(IntRect, w, frame + 0x3b8) = Float(Float::raw(0x20)).bits;
+            Member(IntRect, h, frame + 0x3bc) = Float(Float::raw(0x20)).bits;
+            Pointer<IntRect>(frame + 0x3a0)->x = Float(Float::raw(0x1fe)).bits;
+            Member(IntRect, y, frame + 0x3a4) = n2 + 5;
+            Member(IntRect, w, frame + 0x3a8) = Float(Float::raw(0x20)).bits;
+            Member(IntRect, h, frame + 0x3ac) = Float(Float::raw(0x20)).bits;
+            set2DSprite(0, texture2, frame + 0x3a0, frame + 0x3b0);
         }
-    L1b1448:
-        r[2].ud[0] = sx(w.dunMapReady);
-        if (r[2].ud[0] != 0)
+        if (w.dunMapReady)
         {
-            r[3].ud[0] = 0x20;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x3d0) = r[3].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x3d4) = 0xa0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x3d8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3dc) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x3c0) = 0x21e;
-            r[2].ud[0] = sx(r[21].uw[0] + 0x5);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x3c4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x3c8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3cc) = r[3].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x3c0);
-            r[7].ud[0] = sx(call.sp() + 0x3d0);
-            if (call.callGuest(8, 0x15c000, 0x1b149c)) // set2DSprite
-                return;
+            Pointer<IntRect>(frame + 0x3d0)->x = Float(Float::raw(0x20)).bits;
+            Member(IntRect, y, frame + 0x3d4) = Float(Float::raw(0xa0)).bits;
+            Member(IntRect, w, frame + 0x3d8) = Float(Float::raw(0x20)).bits;
+            Member(IntRect, h, frame + 0x3dc) = Float(Float::raw(0x20)).bits;
+            Pointer<IntRect>(frame + 0x3c0)->x = Float(Float::raw(0x21e)).bits;
+            Member(IntRect, y, frame + 0x3c4) = n2 + 5;
+            Member(IntRect, w, frame + 0x3c8) = Float(Float::raw(0x20)).bits;
+            Member(IntRect, h, frame + 0x3cc) = Float(Float::raw(0x20)).bits;
+            set2DSprite(0, texture2, frame + 0x3c0, frame + 0x3d0);
         }
-    L1b149c:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, w.dunStatus)));
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = sx(0x26b000u + r[3].uw[0]);
-        r[3].ud[0] = sx(DC_ELEMENT(DunStatusTables, floorCounts, call.ram, r[2].uw[0]));
-        r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xbc) + 0x1);
-        if (r[2].ud[0] == r[3].ud[0])
+        int n25 = n + 1;
+        if (n25 == Element(DunStatusTables, floorCounts, uint32_t((int8_t(Pointer<CDngStatusData>(w.dunStatus)->dungeon) << 2) + 0x26b000)))
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x3f0) = 0x78;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x3f4) = 0x9e;
-            r[3].ud[0] = 0x26;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x3f8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3fc) = 0x12;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x3e0) = 0x23c;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x3e4) = r[21].uw[0] + 0x12;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x3e8) = r[3].uw[0];
-            r[2].ud[0] = 0x11;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3ec) = r[2].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[18];
-            r[6].ud[0] = sx(call.sp() + 0x3e0);
-            r[7].ud[0] = sx(call.sp() + 0x3f0);
-            if (call.callGuest(8, 0x15c000, 0x1b151c)) // set2DSprite
-                return;
-        L1b151c:
+            Pointer<IntRect>(frame + 0x3f0)->x = Float(Float::raw(0x78)).bits;
+            Member(IntRect, y, frame + 0x3f4) = Float(Float::raw(0x9e)).bits;
+            Member(IntRect, w, frame + 0x3f8) = Float(Float::raw(0x26)).bits;
+            Member(IntRect, h, frame + 0x3fc) = Float(Float::raw(0x12)).bits;
+            Pointer<IntRect>(frame + 0x3e0)->x = Float(Float::raw(0x23c)).bits;
+            Member(IntRect, y, frame + 0x3e4) = n2 + 18;
+            Member(IntRect, w, frame + 0x3e8) = Float(Float::raw(0x26)).bits;
+            Member(IntRect, h, frame + 0x3ec) = Float(Float::raw(0x11)).bits;
+            set2DSprite(0, texture22, frame + 0x3e0, frame + 0x3f0);
         }
         else
         {
-            r[2].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[16].ud[0] = 0x245;
-            }
+            int n26;
+            if (n25 >= 10)
+                n26 = 581;
             else
+                n26 = 575;
+            int n27 = n + 1;
+            if (n27 >= 10)
             {
-                r[16].ud[0] = 0x23f;
+                int n28 = n27 / 10;
+                Pointer<IntRect>(frame + 0x410)->x = n28 * 12;
+                Member(IntRect, y, frame + 0x414) = Float(Float::raw(0x9e)).bits;
+                Member(IntRect, w, frame + 0x418) = Float(Float::raw(0xc)).bits;
+                Member(IntRect, h, frame + 0x41c) = Float(Float::raw(0x12)).bits;
+                Pointer<IntRect>(frame + 0x400)->x = n26 - 4;
+                Member(IntRect, y, frame + 0x404) = n2 + 18;
+                Member(IntRect, w, frame + 0x408) = Float(Float::raw(0xe)).bits;
+                Member(IntRect, h, frame + 0x40c) = Float(Float::raw(0x11)).bits;
+                set2DSprite(0, texture22, frame + 0x400, frame + 0x410);
             }
-            r[3].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xbc) + 0x1);
-            r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0xa;
-                bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                if (r[2].ud[0] == 0)
-                {
-                    call.ctx->pc = 0x1b1564; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                }
-                r[3].ud[0] = call.ctx->lo;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x410) = ((r[3].uw[0] << 1) + r[3].uw[0]) << 2;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x414) = 0x9e;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x418) = 0xc;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x41c) = 0x12;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x400) = r[16].uw[0] - 0x4;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x404) = r[21].uw[0] + 0x12;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x408) = 0xe;
-                r[2].ud[0] = 0x11;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x40c) = r[2].uw[0];
-                r[4].ud[0] = 0;
-                r[5] = r[18];
-                r[6].ud[0] = sx(call.sp() + 0x400);
-                r[7].ud[0] = sx(call.sp() + 0x410);
-                if (call.callGuest(8, 0x15c000, 0x1b15cc)) // set2DSprite
-                    return;
-            }
-        L1b15cc:
-            r[3].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xbc) + 0x1);
-            r[2].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[3].ud[0] = call.ctx->hi;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x430) = ((r[3].uw[0] << 1) + r[3].uw[0]) << 2;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x434) = 0x9e;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x438) = 0xc;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x43c) = 0x12;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x420) = r[16].uw[0] + 0x9;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x424) = r[21].uw[0] + 0x12;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x428) = 0xe;
-            r[2].ud[0] = 0x11;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x42c) = r[2].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[18];
-            r[6].ud[0] = sx(call.sp() + 0x420);
-            r[7].ud[0] = sx(call.sp() + 0x430);
-            if (call.callGuest(8, 0x15c000, 0x1b1648)) // set2DSprite
-                return;
+            int n29 = int(n + 1) % 10;
+            Pointer<IntRect>(frame + 0x430)->x = n29 * 12;
+            Member(IntRect, y, frame + 0x434) = Float(Float::raw(0x9e)).bits;
+            Member(IntRect, w, frame + 0x438) = Float(Float::raw(0xc)).bits;
+            Member(IntRect, h, frame + 0x43c) = Float(Float::raw(0x12)).bits;
+            Pointer<IntRect>(frame + 0x420)->x = n26 + 9;
+            Member(IntRect, y, frame + 0x424) = n2 + 18;
+            Member(IntRect, w, frame + 0x428) = Float(Float::raw(0xe)).bits;
+            Member(IntRect, h, frame + 0x42c) = Float(Float::raw(0x11)).bits;
+            set2DSprite(0, texture22, frame + 0x420, frame + 0x430);
         }
-    L1b1648:
-        r[20].ud[0] = sx(((r[20].uw[0] << 2) + r[20].uw[0]) << 3);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x450) = 0x4a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x454) = 0x48;
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x458) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x45c) = r[3].uw[0];
-        r[2].ud[0] = sx(r[20].uw[0] + 0xfc);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x440) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x444) = r[21].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x448) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x44c) = r[3].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x440);
-        r[7].ud[0] = sx(call.sp() + 0x450);
-        if (call.callGuest(8, 0x15c000, 0x1b169c)) // set2DSprite
-            return;
-    L1b169c:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x470) = 0x5a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x474) = 0x48;
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x478) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x47c) = r[3].uw[0];
-        r[2].ud[0] = sx(r[20].uw[0] + 0x113);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x460) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x464) = r[21].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x468) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x46c) = r[3].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x460);
-        r[7].ud[0] = sx(call.sp() + 0x470);
-        if (call.callGuest(8, 0x15c000, 0x1b16e4)) // set2DSprite
-            return;
-    L1b16e4:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x490) = 0x4a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x494) = 0x58;
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x498) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x49c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x480) = r[20].uw[0] + 0xfc;
-        r[2].ud[0] = sx(r[21].uw[0] + 0x16);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x484) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x488) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x48c) = r[3].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x480);
-        r[7].ud[0] = sx(call.sp() + 0x490);
-        if (call.callGuest(8, 0x15c000, 0x1b1730)) // set2DSprite
-            return;
-    L1b1730:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x4b0) = 0x5a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x4b4) = 0x58;
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x4b8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4bc) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x4a0) = r[20].uw[0] + 0x113;
-        r[2].ud[0] = sx(r[21].uw[0] + 0x16);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x4a4) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x4a8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4ac) = r[3].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x4a0);
-        r[7].ud[0] = sx(call.sp() + 0x4b0);
-        if (call.callGuest(8, 0x15c000, 0x1b177c)) // set2DSprite
-            return;
-    L1b177c:
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).hurtShake));
-        r[21].ud[0] = sx(r[21].uw[0] - r[2].uw[0]);
-        r[16].ud[0] = sx(r[21].uw[0] + 0x6a);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x4d0) = 0x78;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x4d4) = 0x37;
-        r[4].ud[0] = 0x2a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x4d8) = r[4].uw[0];
-        r[3].ud[0] = 0x1d;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4dc) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x4c0) = 0x18;
-        r[2].ud[0] = 0x18c;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x4c4) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x4c8) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4cc) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x4c0);
-        r[7].ud[0] = sx(call.sp() + 0x4d0);
-        if (call.callGuest(8, 0x15c310, 0x1b17e0)) // set2DSprite
-            return;
-    L1b17e0:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x4f0) = 0xa2;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x4f4) = 0x37;
-        r[4].ud[0] = 0x2b;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x4f8) = r[4].uw[0];
-        r[3].ud[0] = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4fc) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x4e0) = 0x45;
-        r[2].ud[0] = 0x188;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x4e4) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x4e8) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4ec) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x4e0);
-        r[7].ud[0] = sx(call.sp() + 0x4f0);
-        if (call.callGuest(8, 0x15c310, 0x1b1834)) // set2DSprite
-            return;
-    L1b1834:
-        r[3].ud[0] = sx(w.dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-        r[6] = {};
-        r[7] = {};
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[5].uw[0] + r[3].uw[0]) + 0x4340)));
-        r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = sx(0x26b020u + (r[5].uw[0] << 2));
-        r[3].ud[0] = sx(DC_ELEMENT(DunStatusTables, charaWeapons, call.ram, r[2].uw[0]));
-        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-        if (r[4].ud[0] == r[2].ud[0])
+        int n30 = a1 * 40;
+        Pointer<IntRect>(frame + 0x450)->x = Float(Float::raw(0x4a)).bits;
+        Member(IntRect, y, frame + 0x454) = Float(Float::raw(0x48)).bits;
+        Member(IntRect, w, frame + 0x458) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x45c) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x440)->x = n30 + 252;
+        Member(IntRect, y, frame + 0x444) = n2;
+        Member(IntRect, w, frame + 0x448) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x44c) = Float(Float::raw(0x10)).bits;
+        set2DSprite(0, texture22, frame + 0x440, frame + 0x450);
+        Pointer<IntRect>(frame + 0x470)->x = Float(Float::raw(0x5a)).bits;
+        Member(IntRect, y, frame + 0x474) = Float(Float::raw(0x48)).bits;
+        Member(IntRect, w, frame + 0x478) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x47c) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x460)->x = n30 + 275;
+        Member(IntRect, y, frame + 0x464) = n2;
+        Member(IntRect, w, frame + 0x468) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x46c) = Float(Float::raw(0x10)).bits;
+        set2DSprite(0, texture22, frame + 0x460, frame + 0x470);
+        Pointer<IntRect>(frame + 0x490)->x = Float(Float::raw(0x4a)).bits;
+        Member(IntRect, y, frame + 0x494) = Float(Float::raw(0x58)).bits;
+        Member(IntRect, w, frame + 0x498) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x49c) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x480)->x = n30 + 252;
+        Member(IntRect, y, frame + 0x484) = n2 + 22;
+        Member(IntRect, w, frame + 0x488) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x48c) = Float(Float::raw(0x10)).bits;
+        set2DSprite(0, texture22, frame + 0x480, frame + 0x490);
+        Pointer<IntRect>(frame + 0x4b0)->x = Float(Float::raw(0x5a)).bits;
+        Member(IntRect, y, frame + 0x4b4) = Float(Float::raw(0x58)).bits;
+        Member(IntRect, w, frame + 0x4b8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x4bc) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x4a0)->x = n30 + 275;
+        Member(IntRect, y, frame + 0x4a4) = n2 + 22;
+        Member(IntRect, w, frame + 0x4a8) = Float(Float::raw(0x10)).bits;
+        Member(IntRect, h, frame + 0x4ac) = Float(Float::raw(0x10)).bits;
+        set2DSprite(0, texture22, frame + 0x4a0, frame + 0x4b0);
+        int n31 = n2 - int16_t(btActStatus().hurtShake) + 106;
+        Pointer<IntRect>(frame + 0x4d0)->x = Float(Float::raw(0x78)).bits;
+        Member(IntRect, y, frame + 0x4d4) = Float(Float::raw(0x37)).bits;
+        Member(IntRect, w, frame + 0x4d8) = Float(Float::raw(0x2a)).bits;
+        Member(IntRect, h, frame + 0x4dc) = Float(Float::raw(0x1d)).bits;
+        Pointer<IntRect>(frame + 0x4c0)->x = Float(Float::raw(0x18)).bits;
+        Member(IntRect, y, frame + 0x4c4) = Float(Float::raw(0x18c)).bits;
+        Member(IntRect, w, frame + 0x4c8) = Float(Float::raw(0x2a)).bits;
+        Member(IntRect, h, frame + 0x4cc) = Float(Float::raw(0x1d)).bits;
+        set2DSprite3(0, texture2, frame + 0x4c0, frame + 0x4d0, n31 & 255);
+        Pointer<IntRect>(frame + 0x4f0)->x = Float(Float::raw(0xa2)).bits;
+        Member(IntRect, y, frame + 0x4f4) = Float(Float::raw(0x37)).bits;
+        Member(IntRect, w, frame + 0x4f8) = Float(Float::raw(0x2b)).bits;
+        Member(IntRect, h, frame + 0x4fc) = Float(Float::raw(0x10)).bits;
+        Pointer<IntRect>(frame + 0x4e0)->x = Float(Float::raw(0x45)).bits;
+        Member(IntRect, y, frame + 0x4e4) = Float(Float::raw(0x188)).bits;
+        Member(IntRect, w, frame + 0x4e8) = Float(Float::raw(0x2b)).bits;
+        Member(IntRect, h, frame + 0x4ec) = Float(Float::raw(0x10)).bits;
+        set2DSprite3(0, texture2, frame + 0x4e0, frame + 0x4f0, n31 & 255);
+        Pointer<CDngStatusData> dunStatus5(w.dunStatus);
+        int chara3 = int8_t(dunStatus5->chara);
+        int n32 = 0;
+        int n33 = 0;
+        int weaponSlots2 = int8_t(Pointer<CDngStatusData>(chara3 + dunStatus5.address)->weaponSlots[0]);
+        int weaponId = int16_t(Pointer<WeaponHave>(weaponSlots2 * 248 + (chara3 * 2728 + dunStatus5.address) + 17676)->weaponId);
+        int charaWeapons = Element(DunStatusTables, charaWeapons, uint32_t((chara3 << 2) + 0x26b020));
+        if (weaponId == charaWeapons + 1)
+            n33 = 32;
+        if (weaponId == charaWeapons)
         {
-            r[7].ud[0] = 0x20;
+            n32 = 32;
+            n33 = 32;
         }
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[6].ud[0] = 0x20;
-            r[7] = r[6];
-        }
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x510) = r[6].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x514) = r[7].uw[0];
-        r[3].ud[0] = 0x20;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x518) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x51c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x500) = 0x1d;
-        r[2].ud[0] = 0x184;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x504) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x508) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x50c) = r[3].uw[0];
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4].ud[0] = 0;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x500);
-        r[7].ud[0] = sx(call.sp() + 0x510);
-        if (call.callGuest(8, 0x15c310, 0x1b18e8)) // set2DSprite
-            return;
-    L1b18e8:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x520, saves);
+        Pointer<IntRect>(frame + 0x510)->x = n32;
+        Member(IntRect, y, frame + 0x514) = n33;
+        Member(IntRect, w, frame + 0x518) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x51c) = Float(Float::raw(0x20)).bits;
+        Pointer<IntRect>(frame + 0x500)->x = Float(Float::raw(0x1d)).bits;
+        Member(IntRect, y, frame + 0x504) = Float(Float::raw(0x184)).bits;
+        Member(IntRect, w, frame + 0x508) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x50c) = Float(Float::raw(0x20)).bits;
+        set2DSprite3(0, texture2, frame + 0x500, frame + 0x510, n31 & 255);
     }
-    DC_RESUMES(0x1b04f0, 0x1b0560, 0x1b0580, 0x1b05c4, 0x1b0624, 0x1b063c, 0x1b0690, 0x1b06f0, 0x1b069c, 0x1b0758,
-               0x1b0780, 0x1b07c0, 0x1b07d0, 0x1b07ec, 0x1b0848, 0x1b0854, 0x1b0870, 0x1b08bc, 0x1b0920, 0x1b0980,
-               0x1b0998, 0x1b09f0, 0x1b0a54, 0x1b09fc, 0x1b0ac0, 0x1b0ae8, 0x1b0b28, 0x1b0b64, 0x1b0b74, 0x1b0bc0,
-               0x1b0c04, 0x1b0c40, 0x1b0c50, 0x1b0c98, 0x1b0cf4, 0x1b0d00, 0x1b0d1c, 0x1b0d6c, 0x1b0dfc, 0x1b0e08,
-               0x1b0e8c, 0x1b0e2c, 0x1b0ea8, 0x1b0f28, 0x1b0f34, 0x1b0fb4, 0x1b0f58, 0x1b0fd0, 0x1b1010, 0x1b1078,
-               0x1b1168, 0x1b1180, 0x1b11e0, 0x1b1248, 0x1b12d4, 0x1b1340, 0x1b1130, 0x1b139c, 0x1b13f4, 0x1b1448,
-               0x1b149c, 0x1b151c, 0x1b15cc, 0x1b1648, 0x1b169c, 0x1b16e4, 0x1b1730, 0x1b177c, 0x1b17e0, 0x1b1834,
-               0x1b18e8);
 
     // int CheckHealZone(): whether the player stands in a heal zone of the floor map.
     DC_FUNCTION(0x1af6e0, "CheckHealZone__Fv", int, CheckHealZone, ())
@@ -1852,10 +997,10 @@ namespace dc::game
         int n = frame + 0x58;
         int fptosi3 = fptosi((80.0f + asFloat(Member(FVector, z, uint32_t(n)))) / 160.0f);
         int nowDngMap = world().nowDngMap;
-        int part = Pointer<DngCell>(((fptosi2 + (((fptosi3 << 2) + fptosi3) << 2)) << 4) + nowDngMap + 40016)->part;
+        int part = Pointer<DngCell>(((fptosi2 + fptosi3 * 20) << 4) + nowDngMap + 40016)->part;
         if (part == -1)
             return 0;
-        int n2 = nowDngMap + (((((part << 3) - part) << 2) + part) << 4);
+        int n2 = nowDngMap + part * 464;
         int n3 = n2 + 1568;
         if (!Member(CDungeonParts, hasHealZone, uint32_t(n2 + 1592)))
             return 0;
@@ -1884,120 +1029,53 @@ namespace dc::game
     }
 
     // void ValuePrint(int, int, int, int, unsigned char): a number drawn with the status font, digit by digit.
-    DC_ROUTINE(0x1b0060, "ValuePrint__FiiiiUc", calls, v0)
+    DC_FUNCTION(0x1b0060, "ValuePrint__FiiiiUc", int, ValuePrint, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xf0> frame;
+        int i = a0;
+        int i2 = a2;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b540, -1);
+        int n = a3 * 12 + 176;
+        int n2 = 0;
+        int n3 = i2 / 100;
+        if (n3 > 0)
         {
-        case 0x1b00b8: goto L1b00b8;
-        case 0x1b013c: goto L1b013c;
-        case 0x1b01c0: goto L1b01c0;
-        case 0x1b0224: goto L1b0224;
-        default: break;
+            Pointer<IntRect>(frame + 0xa0)->x = n3 * 12;
+            Member(IntRect, y, frame + 0xa4) = n;
+            Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0xc)).bits;
+            Member(IntRect, h, frame + 0xac) = Float(Float::raw(0xc)).bits;
+            Pointer<IntRect>(frame + 0x90)->x = i;
+            Member(IntRect, y, frame + 0x94) = a1;
+            Member(IntRect, w, frame + 0x98) = Float(Float::raw(0xc)).bits;
+            Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0xc)).bits;
+            set2DSprite3(0, texture2, frame + 0x90, frame + 0xa0, a4);
+            int n4 = n3 * 5;
+            i2 -= n4 * 20;
+            i += 12;
+            n2 = 1;
         }
-        call.open(0xf0, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[19] = r[6];
-        r[16] = r[7];
-        r[18] = r[8];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29b540;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1b00b8)) // CTextureManager::GetTexture
-            return;
-    L1b00b8:
-        r[23] = r[2];
-        r[2].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 2);
-        r[22].ud[0] = sx(r[2].uw[0] + 0xb0);
-        r[16] = {};
-        r[2].ud[0] = 0x64;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1b00e0; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[17].ud[0] = call.ctx->lo;
-        if (sd(r[17].ud[0]) > 0)
-        {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = ((r[17].uw[0] << 1) + r[17].uw[0]) << 2;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[22].uw[0];
-            r[2].ud[0] = 0xc;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[2].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[21].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[20].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[23];
-            r[6].ud[0] = sx(call.sp() + 0x90);
-            r[7].ud[0] = sx(call.sp() + 0xa0);
-            r[8] = r[18];
-            if (call.callGuest(8, 0x15c310, 0x1b013c)) // set2DSprite
-                return;
-        L1b013c:
-            r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
-            r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
-            r[19].ud[0] = sx(r[19].uw[0] - r[2].uw[0]);
-            r[21].ud[0] = sx(r[21].uw[0] + 0xc);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        }
-        r[2].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1b016c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[17].ud[0] = call.ctx->lo;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = ((r[17].uw[0] << 1) + r[17].uw[0]) << 2;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[22].uw[0];
-        r[2].ud[0] = 0xc;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[21].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[20].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[23];
-        r[6].ud[0] = sx(call.sp() + 0xb0);
-        r[7].ud[0] = sx(call.sp() + 0xc0);
-        r[8] = r[18];
-        if (call.callGuest(8, 0x15c310, 0x1b01c0)) // set2DSprite
-            return;
-    L1b01c0:
-        r[2].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[2].uw[0]);
-        r[17].ud[0] = call.ctx->hi;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = ((r[17].uw[0] << 1) + r[17].uw[0]) << 2;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[22].uw[0];
-        r[3].ud[0] = 0xc;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[3].uw[0];
-        r[2].ud[0] = sx(r[21].uw[0] + 0xc);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[20].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[3].uw[0];
-        r[4].ud[0] = 0;
-        r[5] = r[23];
-        r[6].ud[0] = sx(call.sp() + 0xd0);
-        r[7].ud[0] = sx(call.sp() + 0xe0);
-        r[8] = r[18];
-        if (call.callGuest(8, 0x15c310, 0x1b0224)) // set2DSprite
-            return;
-    L1b0224:
-        r[2].ud[0] = sx(r[16].uw[0] + 0x2);
-    out:
-        call.close(0xf0, saves);
+        int n5 = i2 / 10;
+        Pointer<IntRect>(frame + 0xc0)->x = n5 * 12;
+        Member(IntRect, y, frame + 0xc4) = n;
+        Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0xcc) = Float(Float::raw(0xc)).bits;
+        Pointer<IntRect>(frame + 0xb0)->x = i;
+        Member(IntRect, y, frame + 0xb4) = a1;
+        Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0xc)).bits;
+        set2DSprite3(0, texture2, frame + 0xb0, frame + 0xc0, a4);
+        int n6 = i2 % 10;
+        Pointer<IntRect>(frame + 0xe0)->x = n6 * 12;
+        Member(IntRect, y, frame + 0xe4) = n;
+        Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0xec) = Float(Float::raw(0xc)).bits;
+        Pointer<IntRect>(frame + 0xd0)->x = i + 12;
+        Member(IntRect, y, frame + 0xd4) = a1;
+        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0xc)).bits;
+        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0xc)).bits;
+        set2DSprite3(0, texture2, frame + 0xd0, frame + 0xe0, a4);
+        return n2 + 2;
     }
-    DC_RESUMES(0x1b0060, 0x1b00b8, 0x1b013c, 0x1b01c0, 0x1b0224);
 
     // CSHOT_FIREBAR::Draw(): it calls CTextureManager::ReloadTexture, fptosi, set3DCellModel.
     DC_FUNCTION(0x1af1e0, "Draw__13CSHOT_FIREBARFv", void, CSHOT_FIREBAR_Draw, (int self))
@@ -2058,7 +1136,7 @@ namespace dc::game
 
     // DrawWaterLing(): it calls CTextureManager::GetTexture, MGSetGsALPHA, MGSetGsZBUF, MGRotTransPers, fptoui,
     // set3DSprite.
-    DC_FUNCTION(0x1afae0, "DrawWaterLing__Fv", int, DrawWaterLing, ())
+    DC_FUNCTION(0x1afae0, "DrawWaterLing__Fv", void, DrawWaterLing, ())
     {
         Frame<0x100> frame;
         int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b538, -1);
@@ -2080,7 +1158,8 @@ namespace dc::game
             if (i >= 6)
             {
                 MGSetGsALPHA(0);
-                return MGSetGsZBUF(0);
+                MGSetGsZBUF(0);
+                return;
             }
             loopTurned();
             int n = i << 5;
@@ -2119,9 +1198,9 @@ namespace dc::game
                 {
                     Float f5 = asFloat(*Pointer<uint32_t>(0x2a1dd4)) * Float(int(Member(WaterLing, life, uint32_t(n2))));
                     Pointer<IntRect>(frame + 0xe0)->x = 0;
-                    Member(IntRect, y, frame + 0xe4) = 64;
-                    Member(IntRect, w, frame + 0xe8) = 64;
-                    Member(IntRect, h, frame + 0xec) = 64;
+                    Member(IntRect, y, frame + 0xe4) = Float(Float::raw(0x40)).bits;
+                    Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x40)).bits;
+                    Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x40)).bits;
                     set3DSprite2(0, texture2, frame + 0xe0, frame + 0xa0, frame + 0xb0, frame + 0xc0, frame + 0xd0, fptoui(f5));
                 }
             }
@@ -2160,137 +1239,22 @@ namespace dc::game
     // setItemToReserved(char *, int, int, char *, int, int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode,
     // CTextureManager::GetTexture, MoveImageTest.
-    DC_ROUTINE(0x1b1ef0, "setItemToReserved__FPciiPcii", calls, v0)
+    DC_FUNCTION(0x1b1ef0, "setItemToReserved__FPciiPcii", void, setItemToReserved, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {21, 0x70}, {20, 0x60}, {19, 0x50},
-                                                                    {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        switch (call.from)
-        {
-        case 0x1b1f38: goto L1b1f38;
-        case 0x1b1f48: goto L1b1f48;
-        case 0x1b1f60: goto L1b1f60;
-        case 0x1b1f74: goto L1b1f74;
-        case 0x1b1f80: goto L1b1f80;
-        case 0x1b1f8c: goto L1b1f8c;
-        case 0x1b1fa4: goto L1b1fa4;
-        case 0x1b1fc0: goto L1b1fc0;
-        case 0x1b2030: goto L1b2030;
-        case 0x1b2040: goto L1b2040;
-        case 0x1b2050: goto L1b2050;
-        case 0x1b2068: goto L1b2068;
-        case 0x1b207c: goto L1b207c;
-        case 0x1b2088: goto L1b2088;
-        case 0x1b2094: goto L1b2094;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[16] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[5] = {};
-        goto L1b1f8c;
-        if (call.callGuest(8, 0x120c80, 0x1b1f38)) // sceVif1PkCnt
-            return;
-    L1b1f38:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1b1f48)) // sceVif1PkOpenDirectCode
-            return;
-    L1b1f48:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1b1f60)) // sceVif1PkOpenGifTag
-            return;
-    L1b1f60:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = {};
-        if (call.callGuest(8, 0x121028, 0x1b1f74)) // sceVif1PkAddGsAD
-            return;
-    L1b1f74:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1b1f80)) // sceVif1PkCloseGifTag
-            return;
-    L1b1f80:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x1b1f8c)) // sceVif1PkCloseDirectCode
-            return;
-    L1b1f8c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[16];
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1b1fa4)) // CTextureManager::GetTexture
-            return;
-    L1b1fa4:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[19];
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1b1fc0)) // CTextureManager::GetTexture
-            return;
-    L1b1fc0:
-        r[5].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]))) & 0x3fff;
-        r[9].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]))) & 0x3fff;
-        r[3].ud[0] = (DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) >> 14) & 0x3f;
-        r[6].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32);
-        r[10].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]) >> 14) & 0x3f) << 32) >> 32);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[21].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[20].uw[0];
-        r[2].ud[0] = 0x20;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[18].ud[0];
-        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[17].ud[0];
-        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
-        r[4].ud[0] = 0;
-        r[7].ud[0] = 0x13;
-        r[8].ud[0] = sx(call.sp() + 0x90);
-        r[11] = r[7];
-        if (call.callGuest(8, 0x140660, 0x1b2030)) // MoveImageTest
-            return;
-    L1b2030:
-        r[5] = {};
-        goto L1b2094;
-        if (call.callGuest(8, 0x120c80, 0x1b2040)) // sceVif1PkCnt
-            return;
-    L1b2040:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1b2050)) // sceVif1PkOpenDirectCode
-            return;
-    L1b2050:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1b2068)) // sceVif1PkOpenGifTag
-            return;
-    L1b2068:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = {};
-        if (call.callGuest(8, 0x121028, 0x1b207c)) // sceVif1PkAddGsAD
-            return;
-    L1b207c:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1b2088)) // sceVif1PkCloseGifTag
-            return;
-    L1b2088:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x1b2094)) // sceVif1PkCloseDirectCode
-            return;
-    L1b2094:
-    out:
-        call.close(0xa0, saves);
+        Frame<0xa0> frame;
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, a0, -1));
+        Pointer<CTexture> texture22(CTextureManager_GetTexture2(0x1c75870, a3, -1));
+        int n = uint32_t(texture2->tex0) & 16383;
+        int n2 = uint32_t(texture22->tex0) & 16383;
+        int n3 = int(texture2->tex0 >> 14) & 63;
+        int n4 = int(texture22->tex0 >> 14) & 63;
+        Pointer<IntRect>(frame + 0x90)->x = a1;
+        Member(IntRect, y, frame + 0x94) = a2;
+        Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0x20)).bits;
+        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a4);
+        Member(StackArgs, arg10, frame + 0x8) = uint64_t(a5);
+        Member(StackArgs, arg11, frame + 0x10) = 0;
+        MoveImageTest(0, n, n3, 19, frame + 0x90, n2, n4, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
     }
-    DC_RESUMES(0x1b1ef0, 0x1b1f38, 0x1b1f48, 0x1b1f60, 0x1b1f74, 0x1b1f80, 0x1b1f8c, 0x1b1fa4, 0x1b1fc0, 0x1b2030,
-               0x1b2040, 0x1b2050, 0x1b2068, 0x1b207c, 0x1b2088, 0x1b2094);
 }

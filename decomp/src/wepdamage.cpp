@@ -61,8 +61,8 @@ namespace dc::game
             abs2 = 0;
         if (weaponMaxExp <= 0)
             weaponMaxExp = 99;
-        int n5 = (abs2 << 5) + abs2;
-        uint32_t n6 = ((n5 << 2) - n5) / weaponMaxExp;
+        int n5 = abs2 * 33;
+        uint32_t n6 = n5 * 3 / weaponMaxExp;
         *Pointer<uint32_t>(frame + 0xf0) = 256;
         *Pointer<uint32_t>(frame + 0xf4) = 112;
         *Pointer<uint32_t>(frame + 0xf8) = 8;
@@ -90,7 +90,7 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x108) = (maxWhp + 1) << 4;
         *Pointer<uint32_t>(frame + 0x10c) = 80;
         MGFillBox(frame + 0x100, 79, 79, 79, alpha & 255);
-        at_1033b0(frame + 0xc0, GetGradationColorInfo2(25), 16);
+        memcpy(frame + 0xc0, GetGradationColorInfo2(25), 16);
         *Pointer<uint8_t>(frame + 0xcf) = alpha;
         *Pointer<uint8_t>(frame + 0xcb) = alpha;
         *Pointer<uint8_t>(frame + 0xc7) = alpha;
@@ -129,7 +129,7 @@ namespace dc::game
         DrawMenu2DSprite(w.wepStatusTexture, frame + 0x140, frame + 0x150, alpha);
         int numberKeta = GetNumberKeta(weaponMaxExp);
         int n12 = n11 + *Pointer<uint32_t>(frame + 0xbc);
-        int n13 = *Pointer<uint32_t>(frame + 0xb0) + (((numberKeta << 1) + numberKeta) << 3);
+        int n13 = *Pointer<uint32_t>(frame + 0xb0) + numberKeta * 24;
         DrawMenuNumber(weaponMaxExp, n13, n12, w.wepStatusTexture, frame + 0xd0, 1, alpha);
         int n14 = n13 - (numberKeta << 4);
         int n15 = *Pointer<uint32_t>(n9);
@@ -483,7 +483,7 @@ namespace dc::game
         chara = int8_t(dunStatus->chara);
         weaponSlots = int8_t(Pointer<CDngStatusData>(chara + dunStatus.address)->weaponSlots[0]);
         n2 = chara * 2728;
-        n3 = dunStatus.address + n2 + (((weaponSlots << 5) - weaponSlots) << 3);
+        n3 = dunStatus.address + n2 + weaponSlots * 248;
         weaponHave = Pointer<WeaponHave>(n3 + 17676);
         if (int16_t(Pointer<WeaponHave>(n3 + 17676)->weaponId) == 268 && !CSaveData_GetGameFlag(w.saveDataPtr, 48))
             return 0;
@@ -495,7 +495,7 @@ namespace dc::game
         charaItems = Pointer<BattleSubWeaponDmgFrame>(frame + 0)->charaItems[chara];
         dunStatus2 = w.dunStatus;
         weaponSlots2 = int8_t(Pointer<CDngStatusData>(chara + dunStatus2)->weaponSlots[0]);
-        if (charaItems == int16_t(Pointer<WeaponHave>((((weaponSlots2 << 5) - weaponSlots2) << 3) + (n2 + dunStatus2) + 17676)->weaponId))
+        if (charaItems == int16_t(Pointer<WeaponHave>(weaponSlots2 * 248 + (n2 + dunStatus2) + 17676)->weaponId))
             return 0;
         whp = asFloat(weaponHave->whp);
         f2 = whp - ((1.5f - asFloat(*Pointer<uint32_t>(0x2a1c04)) * Float(int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->endurance))) * f + asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(a1));
@@ -522,7 +522,7 @@ namespace dc::game
             n4 = dngStatusData.address + 17216;
             weaponSlots3 = int8_t(dngStatusData->weaponSlots[0]);
             n5 = n2 + dunStatus3;
-            weaponId = int16_t(Pointer<WeaponHave>((((weaponSlots3 << 5) - weaponSlots3) << 3) + n5 + 17676)->weaponId);
+            weaponId = int16_t(Pointer<WeaponHave>(weaponSlots3 * 248 + n5 + 17676)->weaponId);
             n6 = charaItems + 1;
             if (n6 == weaponId)
             {
@@ -628,10 +628,11 @@ namespace dc::game
         }
         if (!a0)
             return n;
-        at_104698(0x29d8c8);
-        if (int8_t(a0->element) == 5)
+        printf(int(0x29d8c8), int(int8_t(a0->element)), a2);
+        int element = int8_t(a0->element);
+        if (element == 5)
             return n;
-        at_104698(0x29d8e0);
+        printf(int(0x29d8e0), int(int8_t(*Pointer<uint8_t>(element + a1 + 23))));
         return n;
     }
 

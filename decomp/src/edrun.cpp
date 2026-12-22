@@ -245,7 +245,7 @@ namespace dc::game
     // the table at 0x269C50 (function, number pairs, to the first null): a number already used prints 0x29B140 and
     // stops there for good; one out of range prints 0x29B160. The table set (CRunScript::ext_func), the event not
     // ended (simpleEvent): true.
-    DC_ROUTINE(0x196cf0, "EdSetEventScript__FPcPcP14CDataAlloc2<1>", calls, v0)
+    DC_ROUTINE(0x196cf0, "EdSetEventScript__FPcPcP14CDataAlloc2<1>", calls, none)
     {
         auto &r = call.ctx->r;
         World &w = world();
@@ -426,7 +426,7 @@ namespace dc::game
     // _CLEAR_VILLAGER_BUFF) when there is an event stack, the 320 texture animations cleared and given to the
     // player's character (unless 0x1D3D220) and to each villager (its vtable's + 0xC4 first), each villager's texture
     // block deleted; the player's three animation words reset (0, 0, -1.0f). 1.
-    DC_FUNCTION(0x197220, "EdInitEventParam__Fv", int, EdInitEventParam, ())
+    DC_FUNCTION(0x197220, "EdInitEventParam__Fv", void, EdInitEventParam, ())
     {
         World &w = world();
         EdInitEventParamSimple();
@@ -439,7 +439,7 @@ namespace dc::game
             edVillagerBuffer().used = 0;
         }
         for (int i = 0; turn(i < 320); i++)
-            CTexAnimeData_Initialize(((i * 11) << 3) + 0x1d41970);
+            CTexAnimeData_Initialize(i * 88 + 0x1d41970);
         if (!edEventInfo().playerTexAnime)
             CCharacter_InitializeTexAnime(edEventInfo().player, 0x1d41970, 320);
         for (int i2 = 0; turn(i2 < int(edEventInfo().villagerCount)); i2++)
@@ -452,11 +452,10 @@ namespace dc::game
         }
         Pointer<CCharacter> player(edEventInfo().player);
         if (!player)
-            return 1;
+            return;
         player->motionNo = 0;
         player->motionFlags = 0;
         player->motionOverride = Float(-1.0f).bits;
-        return 1;
     }
 
     // char *get_pack_file(): the event script's active pack file (the table at 0x1D4A4D0 by the active index).
@@ -495,7 +494,7 @@ namespace dc::game
     // sequences (CActionSeq::Initialize over the 266), the two sprite tables (32 x 4), texture blocks 45..49
     // deleted, the 32 object handles (0x1D3D620, 0x700 bytes), the character at 0x1D48FB0, the sprites while there
     // are (InitSprite), the object animations (ClearObjAnime(-1)); 1.
-    DC_FUNCTION(0x196f00, "EdInitEventParamSimple__Fv", int, EdInitEventParamSimple, ())
+    DC_FUNCTION(0x196f00, "EdInitEventParamSimple__Fv", void, EdInitEventParamSimple, ())
     {
         World &w = world();
         edEventInfo().nextEvent = -1;
@@ -537,14 +536,14 @@ namespace dc::game
             *Pointer<uint32_t>(n2 + 0x1d3f01c) = 0;
         }
         for (int i3 = 0; turn(i3 < 10); i3++)
-            CActionSeq_Initialize(((i3 * 13) << 4) + 0x1d41150, 0x1d3f010, 266);
+            CActionSeq_Initialize(i3 * 208 + 0x1d41150, 0x1d3f010, 266);
         CSpriteTable_Initialize(0x1d48e70, 0x1d48770, 32, 4);
         CSpriteTable_ClearPointer(0x1d48e70);
         CSpriteTable_Initialize(0x1d48f10, 0x1d48770, 32, 4);
         CSpriteTable_ClearPointer(0x1d48f10);
         for (int i4 = 45; turn(i4 < 50); i4++)
             CTextureManager_DeleteTextureBlock(0x1c75870, i4);
-        at_103568(0x1d3d620, 0, 1792);
+        memset(0x1d3d620, 0, 1792);
         w.edEventDebugCamera = 0;
         w.edEventPaused = 0;
         for (int i5 = 0; turn(i5 <= 0); i5++)
@@ -560,7 +559,6 @@ namespace dc::game
         ClearObjAnime(-1);
         edEventInfo().windW = Float(-1.0f).bits;
         edEventInfo().soundOffCount = 0;
-        return 1;
     }
 
     // int _GET_DUNGEON_FLOOR(RS_STACKDATA *ret, int count): the dungeon floor onto the script's stack; 1.
@@ -706,7 +704,7 @@ namespace dc::game
         int i = 0x269ae0;
         int i2 = frame + 0x10;
         int i3 = 4;
-        while (turn(true))
+        do
         {
             Quad quad = *Pointer<Quad>(i);
             Quad quad2 = *Pointer<Quad>(i + 16);
@@ -722,7 +720,7 @@ namespace dc::game
                 w.edScriptMenu = 9;
                 return 1;
             }
-        }
+        } while (turn(true));
     }
 
     // int _NAME_REGISTRY(RS_STACKDATA *, int): the name entry for the stack's number, the town menu 6.
@@ -1036,9 +1034,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SET_CURRENT_DIR(RS_STACKDATA *, int): it calls GetStackString, strcpy.
     DC_FUNCTION(0x18c250, "_SET_CURRENT_DIR__FP12RS_STACKDATAi", int, _SET_CURRENT_DIR, (int a0, int a1))
     {
-        if (!GetStackString(a0))
+        int stackString = GetStackString(a0);
+        if (!stackString)
             return 0;
-        at_105568(0x1d3eea0);
+        strcpy(0x1d3eea0, stackString);
         return 1;
     }
 
@@ -1067,7 +1066,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         else
         {
-            at_1033b0((((stackInt << 3) + stackInt) << 4) + 0x1d329d0, villagerInfo, 144);
+            memcpy(stackInt * 144 + 0x1d329d0, villagerInfo, 144);
             nPC->partsNo = *Pointer<uint32_t>(villagerInfo + 72);
             nPC->talkInfo = *Pointer<uint32_t>(villagerInfo + 68);
         }
@@ -1157,7 +1156,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18d1a0, "_CHECK_IN_VILLAGER__FP12RS_STACKDATAi", int, _CHECK_IN_VILLAGER, (int a0, int a1))
     {
         int stackInt = GetStackInt(a0);
-        SetStack(a0 + 8, EdCheckVillagerIn(stackInt, edEventInfo().villagerInfo + (((stackInt << 3) + stackInt) << 4)));
+        SetStack(a0 + 8, EdCheckVillagerIn(stackInt, edEventInfo().villagerInfo + stackInt * 144));
         return 1;
     }
 
@@ -1294,16 +1293,16 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int rootFrame = scene->rootFrame;
         if (!rootFrame)
             return 0;
-        int frame = CFrame_SearchFrame(rootFrame, stackString);
-        if (!frame)
+        int frame2 = CFrame_SearchFrame(rootFrame, stackString);
+        if (!frame2)
             return 0;
         int n2 = *Pointer<uint32_t>(player + 188);
         if (!n2)
             return 0;
-        CFrame_SetReference(n2, frame);
+        CFrame_SetReference(n2, frame2);
         int n3 = *Pointer<uint32_t>(player + 192);
         if (n3)
-            CFrame_SetReference(n3, frame);
+            CFrame_SetReference(n3, frame2);
         return 1;
     }
 
@@ -1390,7 +1389,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int size = readBGFile->size;
         int data = readBGFile->data;
         int n1_Alloc = CDataAlloc2_1_Alloc(get_buffer(), (size >> 4) + 1);
-        at_1033b0(n1_Alloc, data, size);
+        memcpy(n1_Alloc, data, size);
         Member(TextureFileEntry, slot, frame + 0x54) = 40;
         Member(TextureFileEntry, value, frame + 0x58) = 0;
         Pointer<TextureFileEntry>(frame + 0x50)->name = n1_Alloc;
@@ -1417,15 +1416,15 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara(GetChara(GetStackInt(a0)));
         int n2 = n + 8;
         int stackString = GetStackString(n);
-        int frame = 0;
+        int frame2 = 0;
         if (stackString && *Pointer<uint8_t>(stackString))
-            frame = CFrame_SearchFrame(chara->rootFrame, stackString);
-        if (!frame)
-            frame = chara->rootFrame;
+            frame2 = CFrame_SearchFrame(chara->rootFrame, stackString);
+        if (!frame2)
+            frame2 = chara->rootFrame;
         int itemFrame = GetItemFrame(GetStackInt(n2));
         if (!itemFrame)
             return 0;
-        CFrame_SetReference(itemFrame, frame);
+        CFrame_SetReference(itemFrame, frame2);
         return 1;
     }
 
@@ -1459,12 +1458,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int stackString = GetStackString(n);
         if (!stackString)
             return 0;
-        int frame;
+        int frame2;
         if (*Pointer<uint8_t>(stackString))
-            frame = CFrame_SearchFrame(chara->rootFrame, stackString);
+            frame2 = CFrame_SearchFrame(chara->rootFrame, stackString);
         else
-            frame = chara->rootFrame;
-        int n3 = frame;
+            frame2 = chara->rootFrame;
+        int n3 = frame2;
         if (!n3)
             return 0;
         Pointer<CCharacter> chara2(GetChara(GetStackInt(n2)));
@@ -1586,8 +1585,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return _GET_CHARA_TALK_POS(n, a1 - 1);
         if (stackInt < 0 || stackInt >= int(edEventInfo().villagerCount))
             return 0;
-        int n2 = (stackInt << 5) + stackInt;
-        GetScrPosFromChar(edEventInfo().villagers + ((n2 + (n2 << 2)) << 5), frame + 0x38);
+        int n2 = stackInt * 33;
+        GetScrPosFromChar(edEventInfo().villagers + n2 * 160, frame + 0x38);
         SetStack(n, Member(GetNpcTalkPosScriptFrame, screenPos.x, frame + 0x38));
         SetStack(n + 8, Member(GetNpcTalkPosScriptFrame, screenPos.y, frame + 0x3c));
         return 1;
@@ -1944,7 +1943,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x190800, "_CHECK_VILLAGER__FP12RS_STACKDATAi", int, _CHECK_VILLAGER, (int a0, int a1))
     {
         int stackInt = GetStackInt(a0);
-        SetStack(a0 + 8, EdCheckVillager(stackInt, edEventInfo().villagerInfo + (((stackInt << 3) + stackInt) << 4), edEventInfo().ground));
+        SetStack(a0 + 8, EdCheckVillager(stackInt, edEventInfo().villagerInfo + stackInt * 144, edEventInfo().ground));
         return 1;
     }
 
@@ -1969,8 +1968,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (stackInt2 < 0 || stackInt2 >= int(edEventInfo().fixPartsCount))
             return 0;
         int stackString = GetStackString(n2);
-        int n3 = (stackInt2 << 3) - stackInt2;
-        int setObjHandle2 = SetObjHandle2(stackInt, edEventInfo().fixParts + (((n3 << 2) - n3) << 5), stackString);
+        int n3 = stackInt2 * 7;
+        int setObjHandle2 = SetObjHandle2(stackInt, edEventInfo().fixParts + n3 * 96, stackString);
         int n4 = 1;
         if (!setObjHandle2)
             n4 = 0;
@@ -1991,8 +1990,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (stackInt2 < 0 || stackInt2 >= int(edEventInfo().editPartsCount))
             return 0;
         int stackString = GetStackString(n2);
-        int n3 = (stackInt2 << 3) - stackInt2;
-        int setObjHandle2 = SetObjHandle2(stackInt, edEventInfo().editParts + (((n3 << 2) - n3) << 5), stackString);
+        int n3 = stackInt2 * 7;
+        int setObjHandle2 = SetObjHandle2(stackInt, edEventInfo().editParts + n3 * 96, stackString);
         int n4 = 1;
         if (!setObjHandle2)
             n4 = 0;
@@ -2013,8 +2012,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (stackInt2 < 0 || stackInt2 >= int(edEventInfo().interiorPartsCount))
             return 0;
         int stackString = GetStackString(n2);
-        int n3 = (stackInt2 << 3) - stackInt2;
-        int setObjHandle2 = SetObjHandle2(stackInt, edEventInfo().interiorParts + (((n3 << 2) - n3) << 5), stackString);
+        int n3 = stackInt2 * 7;
+        int setObjHandle2 = SetObjHandle2(stackInt, edEventInfo().interiorParts + n3 * 96, stackString);
         int n4 = 1;
         if (!setObjHandle2)
             n4 = 0;
@@ -2045,7 +2044,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<ObjectHandle> objHandle(GetObjHandle(GetStackInt(a0)));
         if (!objHandle)
             return 0;
-        at_103568(objHandle.address, 0, 56);
+        memset(objHandle.address, 0, 56);
         if (n >= 13)
             n = 12;
         int i = 0;
@@ -2255,8 +2254,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int n = 0;
         if (talkNpc >= 0 && talkNpc < int(edEventInfo().villagerCount))
         {
-            int n2 = (talkNpc << 5) + talkNpc;
-            n = *Pointer<uint32_t>(edEventInfo().villagers + ((n2 + (n2 << 2)) << 5) + 5244);
+            int n2 = talkNpc * 33;
+            n = *Pointer<uint32_t>(edEventInfo().villagers + n2 * 160 + 5244);
         }
         SetStack(a0, n);
         return 1;
@@ -2271,12 +2270,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> player(edEventInfo().player);
         callAt<void>(Pointer<CCharacterVtbl>(player->vtable)->getPositionPtr, int(player.address), int(frame + 0x50));
         int talkNpc = edEventInfo().talkNpc;
-        int n = (talkNpc << 5) + talkNpc;
-        Pointer<CNPCharacter> nPCharacter(edEventInfo().villagers + ((n + (n << 2)) << 5));
+        int n = talkNpc * 33;
+        Pointer<CNPCharacter> nPCharacter(edEventInfo().villagers + n * 160);
         callAt<void>(Pointer<CCharacterVtbl>(nPCharacter->vtable)->getPositionPtr, int(nPCharacter.address), int(frame + 0x60));
         int talkNpc2 = edEventInfo().talkNpc;
-        int n2 = (talkNpc2 << 5) + talkNpc2;
-        if (!*Pointer<uint32_t>(((n2 + (n2 << 2)) << 5) + edEventInfo().villagers + 5244))
+        int n2 = talkNpc2 * 33;
+        if (!*Pointer<uint32_t>(n2 * 160 + edEventInfo().villagers + 5244))
             stackInt = 0;
         sceVu0SubVector(frame + 0x70, frame + 0x60, frame + 0x50);
         Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0x70)->x), asFloat(Member(FVector, z, frame + 0x78)));
@@ -2750,7 +2749,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1930e0, "_DRAW_BACK__FP12RS_STACKDATAi", int, _DRAW_BACK, (int a0, int a1))
     {
         int n = a0 + 8;
-        edEventInfo().drawBack = (GetStackInt(a0) ^ 1) & 255;
+        edEventInfo().drawBack = (GetStackInt(a0) != 0 ^ 1) & 255;
         Float stackFloat = -1.0f;
         if (a1 >= 2)
         {
@@ -2775,7 +2774,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _DRAW_SHADOW(RS_STACKDATA *, int): it calls GetStackInt.
     DC_FUNCTION(0x1931b0, "_DRAW_SHADOW__FP12RS_STACKDATAi", int, _DRAW_SHADOW, (int a0, int a1))
     {
-        edEventInfo().drawShadow = (GetStackInt(a0) ^ 1) & 255;
+        edEventInfo().drawShadow = (GetStackInt(a0) != 0 ^ 1) & 255;
         return 1;
     }
 
@@ -2799,7 +2798,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         if (!edEventInfo().ground)
             return 1;
-        int n = (GetStackInt(a0) ^ 1) & 255;
+        int n = (GetStackInt(a0) != 0 ^ 1) & 255;
         Pointer<CEditGround>(edEventInfo().ground)->waterOff = n;
         return 1;
     }
@@ -2979,14 +2978,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 1;
         }
         int i = 0;
-        while (turn(true))
+        do
         {
             int sprite2 = GetSprite(i);
             if (!sprite2)
                 return 1;
             InitSprite(sprite2);
             i++;
-        }
+        } while (turn(true));
     }
 
     // _SP_SET_TEX(RS_STACKDATA *, int): it calls GetStackInt, GetSprite, GetStackString, CTextureManager::GetTexture.
@@ -3014,7 +3013,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 0;
         int i = sprite.address + 56;
         int i2 = 5;
-        while (turn(true))
+        do
         {
             uint64_t n7 = *Pointer<uint64_t>(texture2);
             uint64_t n8 = *Pointer<uint64_t>(texture2 + 8);
@@ -3025,7 +3024,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             i += 16;
             if (i2 <= 0)
                 return 1;
-        }
+        } while (turn(true));
     }
 
     // _SP_SET_POS(RS_STACKDATA *, int): it calls GetStackInt, GetSprite.
@@ -3568,150 +3567,44 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
 
     // _LOAD_FISHING_DATA(RS_STACKDATA *, int): it calls GetStackInt, FishingInit, FishingLoad, FishingLoadFish,
     // GetStackFloat, FishingSetRect, FishingSetWaterLevel, CEditGround::PickUpPoly and others.
-    DC_ROUTINE(0x1969a0, "_LOAD_FISHING_DATA__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x1969a0, "_LOAD_FISHING_DATA__FP12RS_STACKDATAi", int, _LOAD_FISHING_DATA, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        switch (call.from)
+        Frame<0x14050> frame;
+        int n = a0 + 8;
+        int stackInt = GetStackInt(a0);
+        FishingInit();
+        FishingLoad(0x1d1b360, 8);
+        FishingLoadFish(stackInt, 0x1d1b360, 54);
+        int n2 = n + 8;
+        Member(BoxCorners, minX, frame + 0x40) = GetStackFloat(n).bits;
+        Member(BoxCorners, minY, frame + 0x44) = Float(-1000.0f).bits;
+        int n3 = n2 + 8;
+        Member(BoxCorners, minZ, frame + 0x48) = GetStackFloat(n2).bits;
+        int n4 = n3 + 8;
+        Pointer<BoxCorners>(frame + 0x30)->maxX = GetStackFloat(n3).bits;
+        Member(BoxCorners, maxY, frame + 0x34) = Float(1000.0f).bits;
+        int n5 = n4 + 8;
+        Member(BoxCorners, maxZ, frame + 0x38) = GetStackFloat(n4).bits;
+        FishingSetRect(frame + 0x30);
+        Float stackFloat = GetStackFloat(n5);
+        FishingSetWaterLevel(stackFloat, GetStackFloat(n5 + 8));
+        int pickUpPoly = 0;
+        int ground = edEventInfo().ground;
+        if (ground)
         {
-        case 0x1969c4: goto L1969c4;
-        case 0x1969d0: goto L1969d0;
-        case 0x1969e4: goto L1969e4;
-        case 0x1969fc: goto L1969fc;
-        case 0x196a0c: goto L196a0c;
-        case 0x196a28: goto L196a28;
-        case 0x196a3c: goto L196a3c;
-        case 0x196a58: goto L196a58;
-        case 0x196a68: goto L196a68;
-        case 0x196a78: goto L196a78;
-        case 0x196a88: goto L196a88;
-        case 0x196a94: goto L196a94;
-        case 0x196abc: goto L196abc;
-        case 0x196ad4: goto L196ad4;
-        case 0x196af0: goto L196af0;
-        case 0x196b08: goto L196b08;
-        default: break;
-        }
-        r[1].ud[0] = 0xfffffffffffe0000ull;
-        r[1].ud[0] = r[1].ud[0] | 0xbfb0;
-        r[29].ud[0] = sx(call.sp() + r[1].uw[0]);
-        sq(call.ram, (call.sp() + 0x20), &r[31]);
-        sq(call.ram, (call.sp() + 0x10), &r[17]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x1969c4)) // GetStackInt
-            return;
-    L1969c4:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1a9070, 0x1969d0)) // FishingInit
-            return;
-    L1969d0:
-        r[2].ud[0] = 0x1d20000;
-        r[4].ud[0] = 0x1d1b360;
-        r[5].ud[0] = 8;
-        if (call.callGuest(8, 0x1a87e0, 0x1969e4)) // FishingLoad
-            return;
-    L1969e4:
-        r[4] = r[16];
-        r[2].ud[0] = 0x1d20000;
-        r[5].ud[0] = 0x1d1b360;
-        r[6].ud[0] = 0x36;
-        if (call.callGuest(8, 0x1a88f0, 0x1969fc)) // FishingLoadFish
-            return;
-    L1969fc:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196a0c)) // GetStackFloat
-            return;
-    L196a0c:
-        DC_MEMBER(BoxCorners, minX, call.ram, call.sp() + 0x40) = f[0];
-        r[2].ud[0] = 0xffffffffc47a0000ull;
-        DC_MEMBER(BoxCorners, minY, call.ram, call.sp() + 0x44) = r[2].uw[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196a28)) // GetStackFloat
-            return;
-    L196a28:
-        DC_MEMBER(BoxCorners, minZ, call.ram, call.sp() + 0x48) = f[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196a3c)) // GetStackFloat
-            return;
-    L196a3c:
-        DC_MEMBER(BoxCorners, maxX, call.ram, call.sp() + 0x30) = f[0];
-        r[2].ud[0] = 0x447a0000;
-        DC_MEMBER(BoxCorners, maxY, call.ram, call.sp() + 0x34) = r[2].uw[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196a58)) // GetStackFloat
-            return;
-    L196a58:
-        DC_MEMBER(BoxCorners, maxZ, call.ram, call.sp() + 0x38) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1a9260, 0x196a68)) // FishingSetRect
-            return;
-    L196a68:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196a78)) // GetStackFloat
-            return;
-    L196a78:
-        f[12] = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x196a88)) // GetStackFloat
-            return;
-    L196a88:
-        f[13] = f[0];
-        if (call.callGuest(8, 0x1a9190, 0x196a94)) // FishingSetWaterLevel
-            return;
-    L196a94:
-        r[16] = {};
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).ground);
-        if (r[4].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            r[6].ud[0] = sx(call.sp() + 0x30);
-            r[7] = {};
-            if (call.callGuest(8, 0x1a4f50, 0x196abc)) // CEditGround::PickUpPoly
-                return;
-        L196abc:
-            r[16] = r[2];
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29b100;
-            r[5] = r[16];
-            if (call.callGuest(8, 0x104698, 0x196ad4)) // printf
-                return;
-        L196ad4:
-            r[1].ud[0] = sd(r[16].ud[0]) < 1025 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            pickUpPoly = CEditGround_PickUpPoly(ground, frame + 0x50, frame + 0x30, 0);
+            printf(int(0x29b100), pickUpPoly);
+            if (pickUpPoly >= 1025)
             {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29b110;
-                if (call.callGuest(8, 0x104698, 0x196af0)) // printf
-                    return;
-            L196af0:
-                if (call.checkpoint(32, 0x196af0))
-                    return;
-                goto L196af0;
+                printf(int(0x29b110));
+                do
+                {
+                } while (turn(true));
             }
         }
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[16];
-        if (call.callGuest(8, 0x1a91e0, 0x196b08)) // FishingSetCPoly
-            return;
-    L196b08:
-        r[2].ud[0] = 1;
-        lq(call.ram, (call.sp() + 0x20), &r[31]);
-        lq(call.ram, (call.sp() + 0x10), &r[17]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0x4050;
-        r[29].ud[0] = sx(call.sp() + r[1].uw[0]);
-        return;
+        FishingSetCPoly(frame + 0x50, pickUpPoly);
+        return 1;
     }
-    DC_RESUMES(0x1969a0, 0x1969c4, 0x1969d0, 0x1969e4, 0x1969fc, 0x196a0c, 0x196a28, 0x196a3c, 0x196a58, 0x196a68,
-               0x196a78, 0x196a88, 0x196a94, 0x196abc, 0x196ad4, 0x196af0, 0x196b08);
 
     // _GOTO_FISHING(RS_STACKDATA *, int): it calls GetChara, CFrame::SearchFrame, CFrame::GetWorldPosition,
     // FishLineInit.

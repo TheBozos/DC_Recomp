@@ -113,85 +113,43 @@ namespace dc::game
     // int _SET_WORLD_COORD(RS_STACKDATA *args, int count): the script's command. Six floats (the point's xyz, the
     // turn's xyz) set the coordinates (SetWorldCoord); any other count clears them (the point and turn zero, both
     // matrices unit). 1. The args pointer moves on in v1, which GetStackFloat leaves alone.
-    DC_ROUTINE(0x18bc30, "_SET_WORLD_COORD__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x18bc30, "_SET_WORLD_COORD__FP12RS_STACKDATAi", int, _SET_WORLD_COORD, (int args, int count))
     {
-        auto &r = call.ctx->r;
-        auto &fu = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        static constexpr uint32_t kLabel[6] = {0x18bc50, 0x18bc68, 0x18bc80, 0x18bca4, 0x18bcbc, 0x18bcd0};
-        static constexpr uint32_t kDest[6] = {kPoint, kPoint + 4, kPoint + 8, kTurn, kTurn + 4, kTurn + 8};
+        static constexpr uint32_t kDest[] = {0x1d3eee0, 0x1d3eee4, 0x1d3eee8, 0x1d3eef0, 0x1d3eef4, 0x1d3eef8};
         int i = 0;
-        switch (call.from)
+        if (count != 6)
         {
-        case 0x18bc50: i = 0; goto got;
-        case 0x18bc68: i = 1; goto got;
-        case 0x18bc80: i = 2; goto got;
-        case 0x18bca4: i = 3; goto got;
-        case 0x18bcbc: i = 4; goto got;
-        case 0x18bcd0: i = 5; goto got;
-        case 0x18bcf8: goto end;
-        case 0x18bd40: goto unit;
-        case 0x18bd50: goto inverse;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 6;
-        if (r[5].ud[0] == r[2].ud[0])
-        {
-            r[3].ud[0] = sx(r[4].uw[0] + 8);
-            if (call.callGuest(8, kGetStackFloat, kLabel[0]))
-                return;
-            for (;;)
-            {
-            got:
-                r[1].ud[0] = kHi;
-                word(call, kDest[i]) = fu[0];
-                if (i == 2)
-                {
-                    r[2].ud[0] = kOne;
-                    r[1].ud[0] = kHi;
-                    worldCoordPoint(call.ram).w = kOne;
-                }
-                if (i == 5)
-                    break;
-                r[4] = r[3];
-                if (i < 4)
-                    r[3].ud[0] = sx(r[4].uw[0] + 8);
-                ++i;
-                if (call.callGuest(8, kGetStackFloat, kLabel[i]))
-                    return;
-            }
-            r[1].ud[0] = kHi;
-            worldCoordTurn(call.ram).w = 0;
-            r[2].ud[0] = kHi;
-            r[4].ud[0] = sx(kPoint);
-            r[2].ud[0] = kHi;
-            r[5].ud[0] = sx(kTurn);
-            if (call.callGuest(8, kSetWorldCoord, 0x18bcf8))
-                return;
-        }
-        else
-        {
-            r[1].ud[0] = kHi;
-            for (const uint32_t a : {kPoint + 8, kPoint + 4, kPoint, kTurn + 8, kTurn + 4, kTurn})
-                word(call, a) = 0;
-            r[2].ud[0] = kHi;
-            r[4].ud[0] = sx(kMatrix);
-            if (call.callGuest(8, kUnitMatrix, 0x18bd40))
-                return;
-        unit:
-            r[2].ud[0] = kHi;
-            r[4].ud[0] = sx(kInverse);
-            if (call.callGuest(8, kUnitMatrix, 0x18bd50))
-                return;
-        inverse:
+            *Pointer<uint32_t>(0x1d3eee8) = 0;
+            *Pointer<uint32_t>(0x1d3eee4) = 0;
+            *Pointer<uint32_t>(kPoint) = 0;
+            *Pointer<uint32_t>(0x1d3eef8) = 0;
+            *Pointer<uint32_t>(0x1d3eef4) = 0;
+            *Pointer<uint32_t>(kTurn) = 0;
+            sceVu0UnitMatrix(kMatrix);
+            sceVu0UnitMatrix(kInverse);
             world().worldCoordSet = 0;
+            return 1;
         }
-    end:
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
+        int n = args + 8;
+        Float stackFloat = GetStackFloat(args);
+        for (;;)
+        {
+            *Pointer<uint32_t>(kDest[i]) = stackFloat.bits;
+            if (i == 2)
+                worldCoordPoint().w = Float(1.0f).bits;
+            if (i == 5)
+            {
+                worldCoordTurn().w = 0;
+                SetWorldCoord(kPoint, kTurn);
+                return 1;
+            }
+            int n2 = n;
+            if (i < 4)
+                n = n2 + 8;
+            i++;
+            stackFloat = GetStackFloat(n2);
+        }
     }
-    DC_RESUMES(0x18bc30, 0x18bc50, 0x18bc68, 0x18bc80, 0x18bca4, 0x18bcbc, 0x18bcd0, 0x18bcf8, 0x18bd40, 0x18bd50);
 
     // int RunEvent(CRunScript *script, int entry, CDataAlloc2<1> *alloc): the script's work memory (0x1D1B370: the
     // allocator's free space, from its next block, and its size) given, the coordinates cleared, the script run;
@@ -313,19 +271,19 @@ namespace dc::game
 
     // init_obj_anime(int, int, int, int, float *, float *, float *): it calls GetObjAnime, GetObjHandle,
     // sceVu0CopyVector, InitObjAnime.
-    DC_FUNCTION(0x18add0, "init_obj_anime__FiiiiPfPfPf", int, init_obj_anime, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
+    DC_FUNCTION(0x18add0, "init_obj_anime__FiiiiPfPfPf", void, init_obj_anime, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
     {
         Pointer<ObjAnimeSeq> objAnime(GetObjAnime(a0));
         int objHandle = GetObjHandle(a1);
         if (!objAnime || !objHandle)
-            return 0;
+            return;
         objAnime->type = a2;
         objAnime->mode = a3;
         objAnime->frameName = 0;
         sceVu0CopyVector(objAnime.address + 64, a4);
         sceVu0CopyVector(objAnime.address + 32, a5);
         sceVu0CopyVector(objAnime.address + 48, a6);
-        return InitObjAnime3(objHandle + 8, 12, objAnime);
+        InitObjAnime3(objHandle + 8, 12, objAnime);
     }
 
     // sync_obj_obj(OBJ_HANDLE *, OBJ_HANDLE *): it calls CFrame::SetReference.
@@ -406,12 +364,12 @@ namespace dc::game
     DC_FUNCTION(0x18b090, "GetActSeq__Fi", int, GetActSeq, (int a0))
     {
         if (a0 >= 0 && a0 < 10)
-            return (((((a0 << 1) + a0) << 2) + a0) << 4) + 0x1d41150;
+            return a0 * 208 + 0x1d41150;
         return 0;
     }
 
     // turn_chara(CCharacter *, float *, float): it calls sceVu0SubVector, atan2f, AngleInterpolate.
-    DC_FUNCTION(0x18b0e0, "turn_chara__FP10CCharacterPff", int, turn_chara, (Pointer<CCharacter> a0, int a1, Float a2))
+    DC_FUNCTION(0x18b0e0, "turn_chara__FP10CCharacterPff", void, turn_chara, (Pointer<CCharacter> a0, int a1, Float a2))
     {
         Frame<0x70> frame;
         callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->getPositionPtr, int(a0.address), int(frame + 0x40), Float(a2));
@@ -421,7 +379,7 @@ namespace dc::game
         int n = frame + 0x54;
         Float f = asFloat(*Pointer<uint32_t>(n));
         *Pointer<uint32_t>(n) = AngleInterpolate(f, atan2f2, a2, 0).bits;
-        return callAt<int>(Pointer<CCharacterVtbl>(a0->vtable)->setRotationPtr, int(a0.address), int(frame + 0x50), Float(f), Float(atan2f2), Float(a2));
+        callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->setRotationPtr, int(a0.address), int(frame + 0x50), Float(f), Float(atan2f2), Float(a2));
     }
 
     // GetScene(int): a leaf (no calls).
@@ -435,8 +393,8 @@ namespace dc::game
     {
         if (a0 < 0 || a0 >= int(edEventInfo().villagerCount))
             return 0;
-        int n = (a0 << 5) + a0;
-        return edEventInfo().villagers + ((n + (n << 2)) << 5);
+        int n = a0 * 33;
+        return edEventInfo().villagers + n * 160;
     }
 
     // GetChara(int): a leaf (no calls).
@@ -446,8 +404,8 @@ namespace dc::game
             return edEventInfo().player;
         if (a0 < 0 || a0 >= int(edEventInfo().villagerCount))
             return 0;
-        int n = (a0 << 5) + a0;
-        return edEventInfo().villagers + ((n + (n << 2)) << 5);
+        int n = a0 * 33;
+        return edEventInfo().villagers + n * 160;
     }
 
     // GetItemFrame(int): a leaf (no calls).
@@ -477,7 +435,7 @@ namespace dc::game
     DC_FUNCTION(0x18b320, "GetVillagerInfo__Fi", int, GetVillagerInfo, (int a0))
     {
         if (a0 >= 0 && a0 < 16)
-            return edEventInfo().villagerInfo + (((a0 << 3) + a0) << 4);
+            return edEventInfo().villagerInfo + a0 * 144;
         return 0;
     }
 
@@ -540,44 +498,15 @@ namespace dc::game
     }
 
     // GetRotation(RS_STACKDATA *, float *): it calls GetStackFloat, GetWorldRot.
-    DC_ROUTINE(0x18b6d0, "GetRotation__FP12RS_STACKDATAPf", calls, v0)
+    DC_FUNCTION(0x18b6d0, "GetRotation__FP12RS_STACKDATAPf", void, GetRotation, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x18b6e4: goto L18b6e4;
-        case 0x18b6f8: goto L18b6f8;
-        case 0x18b708: goto L18b708;
-        case 0x18b71c: goto L18b71c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18b6e4)) // GetStackFloat
-            return;
-    L18b6e4:
-        word(call, r[5].uw[0]) = f[0];
-        r[4] = r[3];
-        r[3].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18b6f8)) // GetStackFloat
-            return;
-    L18b6f8:
-        word(call, r[5].uw[0] + 0x4) = f[0];
-        r[4] = r[3];
-        if (call.callGuest(8, 0x18a3a0, 0x18b708)) // GetStackFloat
-            return;
-    L18b708:
-        word(call, r[5].uw[0] + 0x8) = f[0];
-        word(call, r[5].uw[0] + 0xc) = 0;
-        r[4] = r[5];
-        if (call.callGuest(8, 0x18b4d0, 0x18b71c)) // GetWorldRot
-            return;
-    L18b71c:
-        call.close(0x10, saves);
+        int n = a0 + 8;
+        *Pointer<uint32_t>(a1) = GetStackFloat(a0).bits;
+        *Pointer<uint32_t>(a1 + 4) = GetStackFloat(n).bits;
+        *Pointer<uint32_t>(a1 + 8) = GetStackFloat(n + 8).bits;
+        *Pointer<uint32_t>(a1 + 12) = 0;
+        GetWorldRot(a1, a1);
     }
-    DC_RESUMES(0x18b6d0, 0x18b6e4, 0x18b6f8, 0x18b708, 0x18b71c);
 
     // SetRotation(RS_STACKDATA *, float *): it calls GetLocalRot, SetStack.
     DC_FUNCTION(0x18b730, "SetRotation__FP12RS_STACKDATAPf", void, SetRotation, (int a0, Pointer<FVector> a1))
@@ -591,12 +520,15 @@ namespace dc::game
     }
 
     // GetFileName(char *, char *): it calls strcpy, strcat.
-    DC_FUNCTION(0x18b7b0, "GetFileName__FPcPc", int, GetFileName, (int a0, int a1))
+    DC_FUNCTION(0x18b7b0, "GetFileName__FPcPc", void, GetFileName, (int a0, int a1))
     {
         if (int8_t(*Pointer<uint8_t>(a1)) == 47)
-            return at_105568(a0);
-        at_105568(a0);
-        return strcat(a0, a1);
+        {
+            strcpy(a0, a1 + 1);
+            return;
+        }
+        strcpy(a0, 0x1d3eea0);
+        strcat(a0, a1);
     }
 
     // _TEST(RS_STACKDATA *, int): a leaf (no calls).
@@ -681,7 +613,7 @@ namespace dc::game
     {
         if (a1 <= 0)
             return 0;
-        SetStack(a0, at_1046f8());
+        SetStack(a0, rand());
         return 1;
     }
 
@@ -705,8 +637,7 @@ namespace dc::game
         int n = a0 + 8;
         edEventInfo().interiorNo = GetStackInt(a0);
         int n2 = n + 8;
-        GetStackString(n);
-        at_105568(0x1d3d480);
+        strcpy(0x1d3d480, GetStackString(n));
         if (a1 >= 3)
             edEventInfo().interiorArg = GetStackInt(n2);
         else
@@ -716,7 +647,7 @@ namespace dc::game
     }
 
     // EdResumeEvent(): it calls CRunScript::resume.
-    DC_ROUTINE(0x1977b0, "EdResumeEvent__Fv", calls, v0)
+    DC_ROUTINE(0x1977b0, "EdResumeEvent__Fv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
@@ -738,7 +669,7 @@ namespace dc::game
     DC_WAITS(0x1977b0);
 
     // EdEventSkip(): it calls CRunScript::skip.
-    DC_ROUTINE(0x1977e0, "EdEventSkip__Fv", calls, v0)
+    DC_ROUTINE(0x1977e0, "EdEventSkip__Fv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
@@ -762,7 +693,7 @@ namespace dc::game
     // EdEventAllClear(): it calls CCharacter::ClearTexAnime, CTexAnimeData::Initialize, CCharacter::InitializeTexAnime,
     // CCharacter::DeleteExtendTexture, CCharacter::DeleteExtendMotion, GetNPC, CTextureManager::DeleteTextureBlock,
     // CCharacter::SetMotionCamera and others.
-    DC_FUNCTION(0x197810, "EdEventAllClear__Fv", int, EdEventAllClear, ())
+    DC_FUNCTION(0x197810, "EdEventAllClear__Fv", void, EdEventAllClear, ())
     {
         CCharacter_ClearTexAnime(edEventInfo().player);
         if (edEventInfo().playerTexAnime)
@@ -775,7 +706,7 @@ namespace dc::game
                 if (i >= playerTexAnimeCount)
                     break;
                 loopTurned();
-                CTexAnimeData_Initialize(edEventInfo().playerTexAnime + (((((i << 2) + i) << 1) + i) << 3));
+                CTexAnimeData_Initialize(edEventInfo().playerTexAnime + i * 88);
                 i++;
             }
             CCharacter_InitializeTexAnime(edEventInfo().player, edEventInfo().playerTexAnime, playerTexAnimeCount);
@@ -808,9 +739,9 @@ namespace dc::game
         for (;;)
         {
             if (i5 >= 10)
-                return 1;
+                return;
             loopTurned();
-            CActionSeq_ClearSeq((((((i5 << 1) + i5) << 2) + i5) << 4) + 0x1d41150);
+            CActionSeq_ClearSeq(i5 * 208 + 0x1d41150);
             i5++;
         }
     }

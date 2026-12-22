@@ -474,15 +474,16 @@ namespace dc::game
 
     // CEditGround::GetPartsBox(CBoxVu0 *, float, float, float): it calls CEditGround::GetAreaCode,
     // CEditArea::GetPartsBox.
-    DC_FUNCTION(0x1a2c80, "GetPartsBox__11CEditGroundFP7CBoxVu0fff", int, CEditGround_GetPartsBox, (Pointer<CEditGround> self, Pointer<BoxCorners> a1, Float a2, Float a3, Float a4))
+    DC_FUNCTION(0x1a2c80, "GetPartsBox__11CEditGroundFP7CBoxVu0fff", void, CEditGround_GetPartsBox, (Pointer<CEditGround> self, Pointer<BoxCorners> a1, Float a2, Float a3, Float a4))
     {
         int areaCode = CEditGround_GetAreaCode(self, a2, a3, a4);
         if (areaCode >= 0)
         {
             int areas = self->areas[areaCode];
-            if (areas)
-                return CEditArea_GetPartsBox(areas, a1);
-            return areaCode;
+            if (!areas)
+                return;
+            CEditArea_GetPartsBox(areas, a1);
+            return;
         }
         a1->maxZ = 0;
         a1->maxY = 0;
@@ -492,7 +493,6 @@ namespace dc::game
         a1->minY = 0;
         a1->minX = 0;
         a1->minW = 0x3f800000;
-        return areaCode;
     }
 
     // CEditGround::GetPeoplePos(int, float *): it calls CEditGround::GetPartsObject, sceVu0CopyVector,
@@ -561,8 +561,8 @@ namespace dc::game
         *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x26ae60);
         for (i = 0; turn(i < 64); i++)
         {
-            n = (i << 3) - i;
-            n2 = (((n << 2) - n) << 5) + self.address;
+            n = i * 7;
+            n2 = n * 96 + self.address;
             if (Member(CMapParts, category, uint32_t(n2 + 0x16024)) == a2)
                 CMapParts_DrawParts(n2 + 0x15f40, a1, frame + 0x90, a5, a6, 0);
         }
@@ -627,10 +627,10 @@ namespace dc::game
                     fptosi2 = fptosi(asFloat(Pointer<CGroundWater>(n + groundWater.address)->shakes[0].row));
                     fptosi3 = fptosi(asFloat(Pointer<CGroundWater>(n + groundWater.address)->shakes[0].column));
                     if (fptosi2 < 0)
-                        fptosi2 = fptosi(Float(int(groundWater->water.rows)) * Float(at_1046f8()) / 2.1474836e+09f);
+                        fptosi2 = fptosi(Float(int(groundWater->water.rows)) * Float(rand()) / 2.1474836e+09f);
                     if (fptosi3 < 0)
-                        fptosi3 = fptosi(Float(int(groundWater->water.rows)) * Float(at_1046f8()) / 2.1474836e+09f);
-                    f = Float(at_1046f8());
+                        fptosi3 = fptosi(Float(int(groundWater->water.rows)) * Float(rand()) / 2.1474836e+09f);
+                    f = Float(rand());
                     CWater_Shake(groundWater.address + 144, fptosi2, fptosi3, asFloat(Member(CGroundWater, shakes[0].height, uint32_t(n2))) + asFloat(Pointer<CGroundWater>(n + groundWater.address)->shakes[0].spread) * f / 2.1474836e+09f);
                 }
                 CWater_Hamon(groundWater.address + 144);
@@ -770,8 +770,8 @@ namespace dc::game
             if (i2 >= 64)
                 return;
             loopTurned();
-            int n2 = (i2 << 3) - i2;
-            int n3 = (((n2 << 2) - n2) << 5) + self.address;
+            int n2 = i2 * 7;
+            int n3 = n2 * 96 + self.address;
             if (Member(CMapParts, category, uint32_t(n3 + 0x16024)) == a1)
             {
                 Pointer<CMapParts> mapParts3(n3 + 0x15f40);
@@ -828,8 +828,8 @@ namespace dc::game
             if (i2 >= 64)
                 return;
             loopTurned();
-            n = (i2 << 3) - i2;
-            n2 = (((n << 2) - n) << 5) + self.address;
+            n = i2 * 7;
+            n2 = n * 96 + self.address;
             if (Member(CMapParts, category, uint32_t(n2 + 0x16024)) == a1)
             {
                 n3 = n2 + 0x16044;
@@ -891,7 +891,7 @@ namespace dc::game
                         CMapObject_DrawShade(mapParts);
                         if (mapParts->extraModelA)
                         {
-                            n2 = a1;
+                            n2 = a1 != 0;
                             if (asFloat(Member(FVector, z, uint32_t(n))) > 300.0f)
                                 n2 = 1;
                             CMapObject_DrawShadow(mapParts, n2);
@@ -909,8 +909,8 @@ namespace dc::game
             if (i2 >= 64)
                 return;
             loopTurned();
-            n3 = (i2 << 3) - i2;
-            mapObject = Pointer<CMapObject>(self.address + (((n3 << 2) - n3) << 5) + 0x15f40);
+            n3 = i2 * 7;
+            mapObject = Pointer<CMapObject>(self.address + n3 * 96 + 0x15f40);
             if (int(mapObject->category) >= 0 && int(mapObject->index) >= 0)
             {
                 sceVu0CopyVector(frame + 0x70, mapObject.address + 16);
@@ -923,7 +923,7 @@ namespace dc::game
                     CMapObject_DrawShade(mapObject);
                     if (mapObject->shadowFrame)
                     {
-                        n5 = a1;
+                        n5 = a1 != 0;
                         if (asFloat(Member(FVector, z, uint32_t(n4))) > 300.0f)
                             n5 = 1;
                         CMapObject_DrawShadow(mapObject, n5);
@@ -967,14 +967,14 @@ namespace dc::game
             if (i3 >= 64)
                 return;
             loopTurned();
-            n2 = (i3 << 3) - i3;
-            CMapParts_DrawEffect(self.address + (((n2 << 2) - n2) << 5) + 0x15f40, a1, a2, a3);
+            n2 = i3 * 7;
+            CMapParts_DrawEffect(self.address + n2 * 96 + 0x15f40, a1, a2, a3);
             i3++;
         }
     }
 
     // CEditGround::Save(char *): it calls CMapParts::GetPosition, WriteFile.
-    DC_FUNCTION(0x1a4780, "Save__11CEditGroundFPc", int, CEditGround_Save, (Pointer<CEditGround> self, int a1))
+    DC_FUNCTION(0x1a4780, "Save__11CEditGroundFPc", void, CEditGround_Save, (Pointer<CEditGround> self, int a1))
     {
         Frame<0x1020> frame;
         Pointer<TownPartsFile> townPartsFile;
@@ -987,8 +987,8 @@ namespace dc::game
         townPartsFile->count = 0;
         for (i = 0; turn(i < 128); i++)
         {
-            n = (i << 3) - i;
-            n2 = self.address + (((n << 2) - n) << 5);
+            n = i * 7;
+            n2 = self.address + n * 96;
             mapParts = Pointer<CMapParts>(n2 + 48);
             index = Member(CMapParts, index, uint32_t(n2 + 280));
             if (index >= 0)
@@ -1002,8 +1002,8 @@ namespace dc::game
                         if (i2 >= 24)
                             goto L1;
                         loopTurned();
-                        n3 = (i2 << 3) - i2;
-                        mapParts2 = Pointer<CMapParts>((((n3 << 2) - n3) << 5) + self->partsTable);
+                        n3 = i2 * 7;
+                        mapParts2 = Pointer<CMapParts>(n3 * 96 + self->partsTable);
                         if (partsKind == mapParts2->partsKind)
                             break;
                         i2++;
@@ -1028,7 +1028,7 @@ namespace dc::game
         townPartsRecord->z = 0;
         n4 = frame + 0x70;
         townPartsFile->size = townPartsRecord.address + 16 - n4;
-        return WriteFile(0x29b430, n4, int16_t(townPartsFile->size));
+        WriteFile(0x29b430, n4, int16_t(townPartsFile->size));
     }
 
     // CEditGround::Load(char *): it calls CEditGround::Clear, LoadFile2, CMapParts::ChangeAltData,
@@ -1055,8 +1055,8 @@ namespace dc::game
             partsNo = int16_t(townPartsRecord->partsNo);
             if (partsNo < 0 || partsNo >= 24)
                 break;
-            n2 = (partsNo << 3) - partsNo;
-            if (CMapParts_ChangeAltData(self->partsTable + (((n2 << 2) - n2) << 5)))
+            n2 = partsNo * 7;
+            if (CMapParts_ChangeAltData(self->partsTable + n2 * 96))
                 CEditGround_SetMapParts(self, int16_t(townPartsRecord->partsNo), 1.0f + asFloat(townPartsRecord->x), asFloat(townPartsRecord->y), 1.0f + asFloat(townPartsRecord->z), int16_t(townPartsRecord->turns));
             i++;
             townPartsRecord = Pointer<TownPartsRecord>(townPartsRecord.address + 16);
@@ -1069,8 +1069,8 @@ namespace dc::game
             if (partsNo2 < 0 || partsNo2 >= 24)
                 break;
             n3 = self->partsTable + 280;
-            n4 = (partsNo2 << 3) - partsNo2;
-            n5 = *Pointer<uint32_t>(n3 + (((n4 << 2) - n4) << 5));
+            n4 = partsNo2 * 7;
+            n5 = *Pointer<uint32_t>(n3 + n4 * 96);
             if (n5 != 3 && n5 != 5)
                 CEditGround_SetMapParts(self, partsNo2, 1.0f + asFloat(townPartsRecord2->x), asFloat(townPartsRecord2->y), 1.0f + asFloat(townPartsRecord2->z), int16_t(townPartsRecord2->turns));
             else
@@ -1081,8 +1081,8 @@ namespace dc::game
                     if (i3 >= 24)
                         goto L1;
                     loopTurned();
-                    n6 = (i3 << 3) - i3;
-                    if (*Pointer<uint32_t>(n3 + (((n6 << 2) - n6) << 5)) == 2)
+                    n6 = i3 * 7;
+                    if (*Pointer<uint32_t>(n3 + n6 * 96) == 2)
                         break;
                     i3++;
                 }
@@ -1099,8 +1099,8 @@ namespace dc::game
             partsNo3 = int16_t(townPartsRecord3->partsNo);
             if (partsNo3 < 0 || partsNo3 >= 24)
                 break;
-            n7 = (partsNo3 << 3) - partsNo3;
-            partsKind = Pointer<CMapParts>((((n7 << 2) - n7) << 5) + self->partsTable)->partsKind;
+            n7 = partsNo3 * 7;
+            partsKind = Pointer<CMapParts>(n7 * 96 + self->partsTable)->partsKind;
             if (partsKind == 5 || partsKind == 3)
                 CEditGround_SetMapParts(self, partsNo3, 1.0f + asFloat(townPartsRecord3->x), asFloat(townPartsRecord3->y), 1.0f + asFloat(townPartsRecord3->z), int16_t(townPartsRecord3->turns));
             i4++;
@@ -1136,8 +1136,8 @@ namespace dc::game
             return;
         for (i = 0; turn(i < 128); i++)
         {
-            n = (i << 3) - i;
-            n2 = self.address + (((n << 2) - n) << 5);
+            n = i * 7;
+            n2 = self.address + n * 96;
             mapParts = Pointer<CMapParts>(n2 + 48);
             index = Member(CMapParts, index, uint32_t(n2 + 280));
             if (index >= 0)
@@ -1151,8 +1151,8 @@ namespace dc::game
                         if (i2 >= 24)
                             goto L1;
                         loopTurned();
-                        n3 = (i2 << 3) - i2;
-                        mapParts2 = Pointer<CMapParts>((((n3 << 2) - n3) << 5) + self->partsTable);
+                        n3 = i2 * 7;
+                        mapParts2 = Pointer<CMapParts>(n3 * 96 + self->partsTable);
                         if (partsKind == mapParts2->partsKind)
                             break;
                         i2++;
@@ -1243,7 +1243,7 @@ namespace dc::game
                 if (collisionFrame && CMapParts_CheckBox(i3, frame + 0x80))
                 {
                     int pickUpNearPoly = CFrame_PickUpNearPoly(collisionFrame, i2, frame + 0x80);
-                    i2 += ((pickUpNearPoly << 2) + pickUpNearPoly) << 4;
+                    i2 += pickUpNearPoly * 80;
                     i += pickUpNearPoly;
                 }
             }
@@ -1252,8 +1252,8 @@ namespace dc::game
         }
         for (int i5 = 0; turn(i5 < 64); i5++)
         {
-            int n2 = (i5 << 3) - i5;
-            int n3 = (((n2 << 2) - n2) << 5) + self.address;
+            int n2 = i5 * 7;
+            int n3 = n2 * 96 + self.address;
             if (int(Member(CMapParts, index, uint32_t(n3 + 0x16028))) >= 0)
             {
                 int n4 = n3 + 0x15f40;
@@ -1261,7 +1261,7 @@ namespace dc::game
                 if (collisionFrame2 && CMapParts_CheckBox2(n4, frame + 0x80))
                 {
                     int pickUpNearPoly2 = CFrame_PickUpNearPoly(collisionFrame2, i2, frame + 0x80);
-                    i2 += ((pickUpNearPoly2 << 2) + pickUpNearPoly2) << 4;
+                    i2 += pickUpNearPoly2 * 80;
                     i += pickUpNearPoly2;
                 }
             }
@@ -1276,7 +1276,7 @@ namespace dc::game
             if (areas)
             {
                 int pickUpPoly2 = CEditArea_PickUpPoly2(areas, i2, frame + 0x80);
-                i2 += ((pickUpPoly2 << 2) + pickUpPoly2) << 4;
+                i2 += pickUpPoly2 * 80;
                 i += pickUpPoly2;
             }
             i6++;
@@ -1322,7 +1322,7 @@ namespace dc::game
                 if (collisionFrame22 && CMapParts_CheckBox(mapParts, a2))
                 {
                     int pickUpNearPoly = CFrame_PickUpNearPoly(collisionFrame22, i2, a2);
-                    i2 += ((pickUpNearPoly << 2) + pickUpNearPoly) << 4;
+                    i2 += pickUpNearPoly * 80;
                     i += pickUpNearPoly;
                 }
             }
@@ -1332,8 +1332,8 @@ namespace dc::game
         int collisionFrame24;
         for (int i4 = 0; turn(i4 < 64 && a3 & 1); i4++)
         {
-            int n = (i4 << 3) - i4;
-            int n2 = ((n << 2) - n) << 5;
+            int n = i4 * 7;
+            int n2 = n * 96;
             int n3 = n2 + self;
             if (int(Member(CMapParts, index, uint32_t(n3 + 0x16028))) >= 0)
             {
@@ -1351,7 +1351,7 @@ namespace dc::game
                 if (collisionFrame24 && CMapParts_CheckBox(self + n2 + 0x15f40, a2))
                 {
                     int pickUpNearPoly2 = CFrame_PickUpNearPoly(collisionFrame24, i2, a2);
-                    i2 += ((pickUpNearPoly2 << 2) + pickUpNearPoly2) << 4;
+                    i2 += pickUpNearPoly2 * 80;
                     i += pickUpNearPoly2;
                 }
             }

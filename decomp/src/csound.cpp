@@ -68,7 +68,7 @@ namespace dc::game
     // int CSound::Init(int, int, int, int): the driver started (ezMidiInit, set_spu with the four), its IOP buffer
     // taken once (ezMidi(0x8010, 0x4000)), the MIDI stream's six blocks (0x200 bytes each) and the channels' states
     // set; 1 when sceMSIn_Init fails, else 0. s3..s0 the four.
-    DC_ROUTINE(0x144d60, "Init__6CSoundFiiii", calls, v0)
+    DC_ROUTINE(0x144d60, "Init__6CSoundFiiii", calls, none)
     {
         auto &r = call.ctx->r;
         World &w = world();
@@ -370,7 +370,7 @@ namespace dc::game
                 if (!a1)
                 {
                     if (a2 >= int(midiState().bankACount))
-                        return at_104698(0x2998f0);
+                        return printf(int(0x2998f0), a2, a2);
                     int n = a2 << 2;
                     bankAIop = Element(MidiState, bankAIop, uint32_t(n + 0x1ce8248));
                     n2 = *Pointer<uint32_t>(Element(MidiState, bankAEe, uint32_t(n + 0x1ce8270)) + 12);
@@ -379,7 +379,7 @@ namespace dc::game
             else
             {
                 if (a2 >= int(midiState().bankECount))
-                    return at_104698(0x2998f0);
+                    return printf(int(0x2998f0), a2, a2);
                 int n3 = a2 << 2;
                 bankAIop = Element(MidiState, bankEIop, uint32_t(n3 + 0x1ce8348));
                 n2 = *Pointer<uint32_t>(Element(MidiState, bankEEe, uint32_t(n3 + 0x1ce8370)) + 12);
@@ -388,12 +388,12 @@ namespace dc::game
         else
         {
             if (a2 >= int(midiState().bankICount))
-                return at_104698(0x2998f0);
+                return printf(int(0x2998f0), a2, a2);
             int n4 = a2 << 2;
             bankAIop = Element(MidiState, bankIIop, uint32_t(n4 + 0x1ce8448));
             n2 = *Pointer<uint32_t>(Element(MidiState, bankIEe, uint32_t(n4 + 0x1ce8470)) + 12);
         }
-        at_104698(0x299930);
+        printf(int(0x299930), a1, a2);
         ezMidi(a1 + 64, bankAIop);
         ezMidi(a1 + 176, n2);
         ezMidi(a1 + 48, 0);
@@ -405,7 +405,7 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Member(LoadSoundFileFromPackFrame, separators, frame + 0x4c) = *Pointer<uint16_t>(0x2a1ea0);
-        at_104698(0x2997a8);
+        printf(int(0x2997a8), a1, a2);
         int strtok2 = strtok(GetPackFile2(a2, a1, frame + 0x44), frame + 0x4c);
         for (;;)
         {
@@ -433,7 +433,7 @@ namespace dc::game
                         midiState().bankACount++;
                     }
                     else
-                        at_104698(0x299800);
+                        printf(int(0x299800), int(0x1cece40));
                 }
                 if (!strncmp(0x1cece45, 0x299840, 1))
                 {
@@ -451,7 +451,7 @@ namespace dc::game
                         midiState().bankECount++;
                     }
                     else
-                        at_104698(0x299800);
+                        printf(int(0x299800), int(0x1cece40));
                 }
                 if (!strncmp(0x1cece45, 0x299848, 1))
                 {
@@ -469,7 +469,7 @@ namespace dc::game
                         midiState().bankICount++;
                     }
                     else
-                        at_104698(0x299800);
+                        printf(int(0x299800), int(0x1cece40));
                 }
             }
             if (!strncmp(0x1cece46, 0x299850, 3))
@@ -477,15 +477,15 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 0x2997f0, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile24 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile25 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_A(self, packFile24, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile25, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
                 }
                 if (!strncmp(0x1cece45, 0x299860, 1))
                 {
-                    at_105568(0x1cece60);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece60, 0x1cece40);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile26 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile27 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_C(self, packFile26, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile27, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -493,7 +493,7 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 0x299840, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile28 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile29 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_E(self, packFile28, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile29, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -501,7 +501,7 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 0x299848, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile210 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile211 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_I(self, packFile210, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile211, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -509,7 +509,7 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 0x299868, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile212 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile213 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_G(self, packFile212, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile213, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -517,7 +517,7 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 2726000, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile214 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile215 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_M(self, packFile214, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile215, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -525,7 +525,7 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 0x299878, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile216 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile217 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_Q(self, packFile216, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile217, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -533,7 +533,7 @@ namespace dc::game
                 if (!strncmp(0x1cece45, 0x299880, 1))
                 {
                     strncpy(0x1cece60, 0x1cece40, 9);
-                    at_105568(0x1cece67);
+                    strcpy(0x1cece67, 0x299858);
                     int packFile218 = GetPackFile2(a2, 0x1cece40, frame + 0x44);
                     int packFile219 = GetPackFile2(a2, 0x1cece60, frame + 0x48);
                     CSound_LoadHdBd_S(self, packFile218, Member(LoadSoundFileFromPackFrame, size, frame + 0x44), packFile219, Member(LoadSoundFileFromPackFrame, bodySize, frame + 0x48));
@@ -565,7 +565,7 @@ namespace dc::game
     }
 
     // int CSound::LoadSeInf(char *, unsigned int *): the sound effects' table read from its file.
-    DC_FUNCTION(0x144bc0, "LoadSeInf__6CSoundFPcPUi", int, CSound_LoadSeInf, (int self, int a1, int a2))
+    DC_FUNCTION(0x144bc0, "LoadSeInf__6CSoundFPcPUi", void, CSound_LoadSeInf, (int self, int a1, int a2))
     {
         Frame<0x30> frame;
         LoadFile(a1, a2, frame + 0x28);
@@ -582,7 +582,7 @@ namespace dc::game
         for (;;)
         {
             if (!strtok2)
-                return Pointer<FileSize>(frame + 0x28)->size;
+                return;
             loopTurned();
             strncpy(frame + 0x2c, strtok2, 4);
             int atoi2 = atoi(frame + 0x2c);
@@ -599,7 +599,7 @@ namespace dc::game
     }
 
     // int CSound::LoadSqInf(char *, unsigned int *): the sequences' table read from its file.
-    DC_FUNCTION(0x144a90, "LoadSqInf__6CSoundFPcPUi", int, CSound_LoadSqInf, (int self, int a1, int a2))
+    DC_FUNCTION(0x144a90, "LoadSqInf__6CSoundFPcPUi", void, CSound_LoadSqInf, (int self, int a1, int a2))
     {
         Frame<0x30> frame;
         LoadFile(a1, a2, frame + 0x28);
@@ -615,11 +615,10 @@ namespace dc::game
         for (;;)
         {
             if (!strtok2)
-                return Pointer<FileSize>(frame + 0x28)->size;
+                return;
             loopTurned();
             strncpy((sqInfTbl().count << 4) + 0x1ce8640, strtok2, 9);
-            strtok(0, frame + 0x20);
-            at_105568(frame + 0x2c);
+            strcpy(frame + 0x2c, strtok(0, frame + 0x20));
             int atoi2 = atoi(frame + 0x2c);
             *Pointer<uint32_t>((sqInfTbl().count << 4) + 0x1ce864c) = atoi2;
             sqInfTbl().count++;
@@ -630,25 +629,26 @@ namespace dc::game
     // CSound::StopVoice(int): it calls sceSdRemote, printf.
     DC_FUNCTION(0x143bf0, "StopVoice__6CSoundFi", int, CSound_StopVoice, (int self, int a1))
     {
-        sceSdRemote(1, 32816, a1 | 5632);
-        return at_104698(0x2996d0);
+        sceSdRemote(1, 32816, int(a1 | 5632), int(0xffffff));
+        return printf(int(0x2996d0), a1);
     }
 
     // CSound::SetReverb(int, int, int): it calls sceSdRemote.
     DC_FUNCTION(0x143c50, "SetReverb__6CSoundFiii", int, CSound_SetReverb, (int self, int a1, int a2, int a3))
     {
         Frame<0x60> frame;
-        sceSdRemote(1, 32880, 10);
-        sceSdRemote(1, 32848, a1 | 7424);
+        sceSdRemote(1, 32880, 10, 128);
+        sceSdRemote(1, 32848, int(a1 | 7424), int(0x1fffff - (a1 << 17)));
         Member(SetReverbFrame, attr.depthL, frame + 0x48) = 0;
         Member(SetReverbFrame, attr.depthR, frame + 0x4a) = 0;
         Member(SetReverbFrame, attr.mode, frame + 0x44) = a2 | 256;
-        sceSdRemote(1, 33072, a1);
-        sceSdRemote(1, 32880, a1 | 2);
-        sceSdRemote(1, 32784, a1 | 2944);
-        sceSdRemote(1, 32784, a1 | 3200);
-        sceSdRemote(1, 32784, a1 | 2432);
-        return sceSdRemote(1, 32784, a1 | 2688);
+        sceSdRemote(1, 33072, a1, int(frame + 0x40));
+        sceSdRemote(1, 32880, int(a1 | 2), 1);
+        int n = (a3 << 8) & 65535;
+        sceSdRemote(1, 32784, int(a1 | 2944), n);
+        sceSdRemote(1, 32784, int(a1 | 3200), n);
+        sceSdRemote(1, 32784, int(a1 | 2432), 16383);
+        return sceSdRemote(1, 32784, int(a1 | 2688), 16383);
     }
 
     // set_spu(int, int, int, int): it calls sceSdRemoteInit, sceSdRemote.
@@ -659,78 +659,79 @@ namespace dc::game
         Member(ArgSpills, r5, frame + 0x54) = a1;
         Member(ArgSpills, r6, frame + 0x58) = a2;
         Member(ArgSpills, r7, frame + 0x5c) = a3;
-        sceSdRemoteInit(a0, a1, a2, a3);
+        sceSdRemoteInit();
         sceSdRemote(1, 32768, 0);
-        int sceSdRemote2 = sceSdRemote(1, 32880, 10);
+        int sceSdRemote2 = sceSdRemote(1, 32880, 10, 128);
         int i = 0;
         for (;;)
         {
             if (i >= 2)
                 return sceSdRemote2;
             loopTurned();
-            sceSdRemote(1, 32848, i | 7424);
+            sceSdRemote(1, 32848, int(i | 7424), int(0x1fffff - (i << 17)));
             Member(SetSpuFrame, attr.depthL, frame + 0x38) = 0;
             Member(SetSpuFrame, attr.depthR, frame + 0x3a) = 0;
-            Member(SetSpuFrame, attr.mode, frame + 0x34) = *Pointer<uint32_t>((i << 2) + (frame + 0) + 80) | 256;
-            sceSdRemote(1, 33072, i);
-            sceSdRemote(1, 32880, i | 2);
-            sceSdRemote(1, 32784, i | 2944);
-            sceSdRemote(1, 32784, i | 3200);
-            sceSdRemote(1, 32784, i | 2432);
-            sceSdRemote2 = sceSdRemote(1, 32784, i | 2688);
+            int n = i << 2;
+            Member(SetSpuFrame, attr.mode, frame + 0x34) = *Pointer<uint32_t>(n + (frame + 0) + 80) | 256;
+            sceSdRemote(1, 33072, i, int(frame + 0x30));
+            sceSdRemote(1, 32880, int(i | 2), 1);
+            int n2 = (*Pointer<uint32_t>(n + (frame + 0) + 88) << 8) & 65535;
+            sceSdRemote(1, 32784, int(i | 2944), n2);
+            sceSdRemote(1, 32784, int(i | 3200), n2);
+            sceSdRemote(1, 32784, int(i | 2432), 16383);
+            sceSdRemote2 = sceSdRemote(1, 32784, int(i | 2688), 16383);
             i++;
         }
     }
 
     // TransHdBd(int, int, int, int): it calls printf, sceSifInitIopHeap, sceSifAllocIopHeap, ezTransToIOP, FlushCache,
     // ezMidi, sceSifFreeIopHeap.
-    DC_FUNCTION(0x143ee0, "TransHdBd__Fiiii", int, TransHdBd, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x143ee0, "TransHdBd__Fiiii", void, TransHdBd, (int a0, int a1, int a2, int a3))
     {
         if (!a3)
         {
-            at_104698(0x2996f0);
+            printf(int(0x2996f0), a1, a2, a3);
             gBank().headSize = 0;
             gBank().bodyAddr = 0;
-            return -1;
+            return;
         }
         if (!a1)
         {
-            at_104698(0x299720);
+            printf(int(0x299720), a1, a2, a3);
             gBank().headSize = 0;
             gBank().bodyAddr = 0;
-            return -1;
+            return;
         }
-        at_118888();
-        int at_1189102 = at_118910(a3 + 16);
-        if (!at_1189102)
+        sceSifInitIopHeap();
+        int sceSifAllocIopHeap2 = sceSifAllocIopHeap(a3 + 16);
+        if (!sceSifAllocIopHeap2)
         {
-            at_104698(0x299750);
-            return -1;
+            printf(int(0x299750));
+            return;
         }
-        if (ezTransToIOP(at_1189102, a2, a3))
-            at_104698(0x299770);
-        gBank().headAddr = at_1189102;
+        if (ezTransToIOP(sceSifAllocIopHeap2, a2, a3))
+            printf(int(0x299770));
+        gBank().headAddr = sceSifAllocIopHeap2;
         gBank().headSize = a3;
-        at_1145a0(0);
+        FlushCache();
         ezMidi(36976, 0x1ce8200);
-        at_118888();
-        at_118980(at_1189102);
-        at_118888();
-        int at_1189103 = at_118910(a1 + 16);
-        if (!at_1189103)
+        sceSifInitIopHeap();
+        sceSifFreeIopHeap(sceSifAllocIopHeap2);
+        sceSifInitIopHeap();
+        int sceSifAllocIopHeap3 = sceSifAllocIopHeap(a1 + 16);
+        if (!sceSifAllocIopHeap3)
         {
-            at_104698(0x299750);
-            return -1;
+            printf(int(0x299750));
+            return;
         }
-        at_104698(0x299790);
-        if (ezTransToIOP(at_1189103, a0, a1))
-            at_104698(0x299770);
-        gBank().bodyAddr = at_1189103;
-        return 0;
+        printf(int(0x299790), sceSifAllocIopHeap3);
+        if (ezTransToIOP(sceSifAllocIopHeap3, a0, a1))
+            printf(int(0x299770));
+        gBank().bodyAddr = sceSifAllocIopHeap3;
     }
 
     // CSound::SQ_Play(int, int, int): it calls printf, ezMidi.
-    DC_FUNCTION(0x1453f0, "SQ_Play__6CSoundFiii", int, CSound_SQ_Play2, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1453f0, "SQ_Play__6CSoundFiii", void, CSound_SQ_Play2, (int self, int a1, int a2, int a3))
     {
         int bankAIop = 0;
         if (a1 != 2)
@@ -740,35 +741,44 @@ namespace dc::game
                 if (!a1)
                 {
                     if (a2 >= int(midiState().bankACount))
-                        return at_104698(0x2998f0);
+                    {
+                        printf(int(0x2998f0), a2, a2, a3);
+                        return;
+                    }
                     bankAIop = Element(MidiState, bankAIop, uint32_t((a2 << 2) + 0x1ce8248));
                 }
             }
             else
             {
                 if (a2 >= int(midiState().bankECount))
-                    return at_104698(0x2998f0);
+                {
+                    printf(int(0x2998f0), a2, a2, a3);
+                    return;
+                }
                 bankAIop = Element(MidiState, bankEIop, uint32_t((a2 << 2) + 0x1ce8348));
             }
         }
         else
         {
             if (a2 >= int(midiState().bankICount))
-                return at_104698(0x2998f0);
+            {
+                printf(int(0x2998f0), a2, a2, a3);
+                return;
+            }
             bankAIop = Element(MidiState, bankIIop, uint32_t((a2 << 2) + 0x1ce8448));
         }
         ezMidi(a1 + 32, 0);
-        at_104698(0x299930);
+        printf(int(0x299930), a1);
         ezMidi(a1 + 64, bankAIop);
         ezMidi(a1 + 176, a3);
         ezMidi(a1 + 48, 0);
-        return ezMidi(a1, 0);
+        ezMidi(a1, 0);
     }
 
     // CSound::SQ_RePlay(int): it calls printf, ezMidi.
     DC_FUNCTION(0x1455a0, "SQ_RePlay__6CSoundFi", int, CSound_SQ_RePlay, (int self, int a1))
     {
-        at_104698(0x299950);
+        printf(int(0x299950), a1);
         return ezMidi(a1, 0);
     }
 
@@ -803,7 +813,7 @@ namespace dc::game
                 break;
             }
         }
-        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192, a3, a4);
+        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192);
         Pointer<HsSynthMessage>(frame + 0xa8)->status = 249;
         int n3 = frame + 0xa9;
         Member(HsSynthMessage, data[0], uint32_t(n3)) = 0;
@@ -841,13 +851,13 @@ namespace dc::game
     }
 
     // CSound::SE_Play(int, int, int, int): it calls CSound::SE_Play.
-    DC_FUNCTION(0x145850, "SE_Play__6CSoundFiiii", int, CSound_SE_Play2, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x145850, "SE_Play__6CSoundFiiii", void, CSound_SE_Play2, (int self, int a1, int a2, int a3, int a4))
     {
-        return CSound_SE_Play4(self, a1, a2, a3, 64, 127, 127, a4);
+        CSound_SE_Play4(self, a1, a2, a3, 64, 127, 127, a4);
     }
 
     // CSound::SE_SetVol(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
-    DC_FUNCTION(0x145880, "SE_SetVol__6CSoundFiiiii", int, CSound_SE_SetVol, (int self, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x145880, "SE_SetVol__6CSoundFiiiii", void, CSound_SE_SetVol, (int self, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0x60> frame;
         int n = a1 - 10;
@@ -877,7 +887,7 @@ namespace dc::game
                 break;
             }
         }
-        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192, a3, a4);
+        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192);
         Pointer<HsSynthMessage>(frame + 0x58)->status = 253;
         Member(HsSynthMessage, data[0], frame + 0x59) = 0;
         Member(HsSynthMessage, data[1], frame + 0x5a) = 0;
@@ -885,7 +895,7 @@ namespace dc::game
         Member(HsSynthMessage, data[3], frame + 0x5c) = a5;
         Member(HsSynthMessage, data[4], frame + 0x5d) = a4;
         Member(HsSynthMessage, data[5], frame + 0x5e) = 0;
-        return sceMSIn_PutHsMsg(0x1ce7570, n2, frame + 0x58);
+        sceMSIn_PutHsMsg(0x1ce7570, n2, frame + 0x58);
     }
 
     // CSound::SE_SetPan(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
@@ -919,7 +929,7 @@ namespace dc::game
                 break;
             }
         }
-        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192, a3, a4);
+        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192);
         Pointer<HsSynthMessage>(frame + 0x58)->status = 253;
         Member(HsSynthMessage, data[0], frame + 0x59) = 1;
         Member(HsSynthMessage, data[1], frame + 0x5a) = 0;
@@ -931,10 +941,10 @@ namespace dc::game
     }
 
     // CSound::SE_SetPan(int, int, int, int): it calls CSound::SE_SetPan.
-    DC_FUNCTION(0x145aa0, "SE_SetPan__6CSoundFiiii", int, CSound_SE_SetPan, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x145aa0, "SE_SetPan__6CSoundFiiii", void, CSound_SE_SetPan, (int self, int a1, int a2, int a3, int a4))
     {
         int n = a2 << 2;
-        return CSound_SE_SetPan2(self, a1, Member(SeInfTbl, entries[0].program, uint32_t(n + 0x1ce9f50)), Member(SeInfTbl, entries[0].note, uint32_t(n + 0x1ce9f51)), a3, a4);
+        CSound_SE_SetPan2(self, a1, Member(SeInfTbl, entries[0].program, uint32_t(n + 0x1ce9f50)), Member(SeInfTbl, entries[0].note, uint32_t(n + 0x1ce9f51)), a3, a4);
     }
 
     // CSound::SE_Stop(int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
@@ -968,7 +978,7 @@ namespace dc::game
                 break;
             }
         }
-        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192, a3, a4);
+        sceMSIn_PutMsg(0x1ce7570, n2, ((a2 & 127) << 8) | 192);
         Pointer<HsSynthMessage>(frame + 0x48)->status = 253;
         Member(HsSynthMessage, data[0], frame + 0x49) = 16;
         Member(HsSynthMessage, data[1], frame + 0x4a) = 0;
@@ -1058,7 +1068,7 @@ namespace dc::game
     DC_FUNCTION(0x146910, "Stop__6CSoundFi", int, CSound_Stop, (int self, int a1))
     {
         ezMidi(a1 + 32, 0);
-        return at_104698(0x299a10);
+        return printf(int(0x299a10), a1);
     }
 
     // CSound::SetVol(int, int): it calls ezMidi.
@@ -1068,28 +1078,28 @@ namespace dc::game
     }
 
     // CSound::SetStereoMode(int): it calls ezMidi.
-    DC_FUNCTION(0x146990, "SetStereoMode__6CSoundFi", int, CSound_SetStereoMode, (int self, int a1))
+    DC_FUNCTION(0x146990, "SetStereoMode__6CSoundFi", void, CSound_SetStereoMode, (int self, int a1))
     {
-        return ezMidi(192, a1);
+        ezMidi(192, a1);
     }
 
     // CSound::LoadHdBd_A(int, int, int, int): it calls ezMidi, sceSifInitIopHeap, sceSifFreeIopHeap, TransHdBd.
-    DC_FUNCTION(0x1469c0, "LoadHdBd_A__6CSoundFiiii", int, CSound_LoadHdBd_A, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x1469c0, "LoadHdBd_A__6CSoundFiiii", void, CSound_LoadHdBd_A, (int self, int a1, int a2, int a3, int a4))
     {
         if (midiState().bankAData)
         {
             if (ezMidi(32912, 0))
                 ezMidi(32, 0);
-            at_118888();
-            at_118980(midiState().bankAData);
+            sceSifInitIopHeap();
+            sceSifFreeIopHeap(midiState().bankAData);
             midiState().bankAData = 0;
             for (int i = 0; turn(i < int(midiState().bankACount)); i++)
             {
                 int n = (i << 2) + 0x1ce8248;
                 if (Element(MidiState, bankAIop, uint32_t(n)))
                 {
-                    at_118888();
-                    at_118980(Element(MidiState, bankAIop, uint32_t(n)));
+                    sceSifInitIopHeap();
+                    sceSifFreeIopHeap(Element(MidiState, bankAIop, uint32_t(n)));
                 }
             }
             midiState().bankACount = 0;
@@ -1100,21 +1110,20 @@ namespace dc::game
         ezMidi(36944, 0x1ce8200);
         ezMidi(160, 12320);
         ezMidi(176, 0);
-        return 0;
     }
 
     // CSound::LoadHdBd_C(int, int, int, int): it calls ezMidi, sceSifInitIopHeap, sceSifFreeIopHeap, TransHdBd.
-    DC_FUNCTION(0x146b40, "LoadHdBd_C__6CSoundFiiii", int, CSound_LoadHdBd_C, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x146b40, "LoadHdBd_C__6CSoundFiiii", void, CSound_LoadHdBd_C, (int self, int a1, int a2, int a3, int a4))
     {
         if (midiState().bankCData)
         {
             ezMidi(47, 0);
             ezMidi(33, 0);
-            at_118888();
-            at_118980(midiState().bankCData);
+            sceSifInitIopHeap();
+            sceSifFreeIopHeap(midiState().bankCData);
             midiState().bankCData = 0;
-            at_118888();
-            at_118980(midiState().bankEData);
+            sceSifInitIopHeap();
+            sceSifFreeIopHeap(midiState().bankEData);
             midiState().bankEData = 0;
             midiState().bankCOffset = 0x7d010;
             midiState().bankEOffset = 0x7d010;
@@ -1123,8 +1132,8 @@ namespace dc::game
                 int n = (i << 2) + 0x1ce82c8;
                 if (Element(MidiState, bankCIop, uint32_t(n)))
                 {
-                    at_118888();
-                    at_118980(Element(MidiState, bankCIop, uint32_t(n)));
+                    sceSifInitIopHeap();
+                    sceSifFreeIopHeap(Element(MidiState, bankCIop, uint32_t(n)));
                 }
             }
             midiState().bankCCount = 0;
@@ -1133,8 +1142,8 @@ namespace dc::game
                 int n2 = (i2 << 2) + 0x1ce8348;
                 if (Element(MidiState, bankEIop, uint32_t(n2)))
                 {
-                    at_118888();
-                    at_118980(Element(MidiState, bankEIop, uint32_t(n2)));
+                    sceSifInitIopHeap();
+                    sceSifFreeIopHeap(Element(MidiState, bankEIop, uint32_t(n2)));
                 }
             }
             midiState().bankECount = 0;
@@ -1146,6 +1155,5 @@ namespace dc::game
         ezMidi(36959, 0x1ce8200);
         ezMidi(175, 12400);
         ezMidi(191, 0);
-        return 0;
     }
 }

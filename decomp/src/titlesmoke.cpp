@@ -696,7 +696,7 @@ namespace dc::game
 
     // WaterProcess(): it calls setTexScroll, setTexAnim, MGGetFBuffTex, CTextureManager::GetTexture, MGMoveImage,
     // CCamera::GetRef, CFrame::SetPosition, MGSetGsZBUF and others.
-    DC_OVERLAY_FUNCTION(title, 0x1dc32a0, "WaterProcess__Fv", int, WaterProcess, ())
+    DC_OVERLAY_FUNCTION(title, 0x1dc32a0, "WaterProcess__Fv", void, WaterProcess, ())
     {
         Frame<0x60> frame;
         setTexScroll_title();
@@ -704,8 +704,8 @@ namespace dc::game
         MGGetFBuffTex(frame + 0x48);
         Pointer<IntRect>(frame + 0x20)->x = 0;
         Member(IntRect, y, frame + 0x24) = 0;
-        Member(IntRect, w, frame + 0x28) = 640;
-        Member(IntRect, h, frame + 0x2c) = 224;
+        Member(IntRect, w, frame + 0x28) = Float(Float::raw(0x280)).bits;
+        Member(IntRect, h, frame + 0x2c) = Float(Float::raw(0xe0)).bits;
         Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x1ddf9c8, -1));
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x50);
         gsTex0Reg->value = texture2->tex0;
@@ -717,11 +717,11 @@ namespace dc::game
         gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
         Member(GsZbufFields, mask, frame + 0x5c) = (Member(GsZbufFields, mask, frame + 0x5c) & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        int fptosi2 = fptosi(32.0f * Float(at_1046f8()) / 2.1474836e+09f);
-        CWater_Shake(0x1e2b3b0, fptosi2, fptosi(32.0f * Float(at_1046f8()) / 2.1474836e+09f), -0.5f);
+        int fptosi2 = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
+        CWater_Shake(0x1e2b3b0, fptosi2, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
         CWater_Hamon(0x1e2b3b0);
         CWater_DrawVu1(0x1e2b3b0, 0x1c75520, GetVif1Packet(), 0);
-        return MGSetGsZBUF(0x2a23e0);
+        MGSetGsZBUF(0x2a23e0);
     }
 
     // KageCheck(int): a leaf (no calls).
@@ -754,186 +754,61 @@ namespace dc::game
 
     // LightSet(float, float, float, int): it calls sceVu0Normalize, sceVu0CopyMatrix, DistVector, fptosi, rand,
     // MGSetPLight, sceVu0CopyVector, MGSetAmbient.
-    DC_OVERLAY_ROUTINE(title, 0x1dc35b0, "LightSet__Ffffi", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dc35b0, "LightSet__Ffffi", void, LightSet, (Float a0, Float a1, Float a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0xc0> frame;
+        Pointer<FVector>(frame + 0x40)->x = (-a0).bits;
+        if (!a3)
+            Member(FVector, y, frame + 0x44) = *Pointer<uint32_t>(0x2a1be0);
+        else
+            Member(FVector, y, frame + 0x44) = *Pointer<uint32_t>(0x2a1be4);
+        int n = frame + 0x48;
+        Member(FVector, z, uint32_t(n)) = (asFloat(*Pointer<uint32_t>(0x2a1be8)) - a2).bits;
+        int n2 = frame + 0x40;
+        sceVu0Normalize(n2, n2);
+        titleLightMatrix().m00 = Pointer<FVector>(frame + 0x40)->x;
+        int n3 = frame + 0x44;
+        titleLightMatrix().m10 = Member(FVector, y, uint32_t(n3));
+        titleLightMatrix().m20 = Member(FVector, z, uint32_t(n));
+        Pointer<FVector>(frame + 0x40)->x = a0.bits;
+        Member(FVector, y, uint32_t(n3)) = *Pointer<uint32_t>(0x2a1bec);
+        Member(FVector, z, uint32_t(n)) = (a2 - asFloat(*Pointer<uint32_t>(0x2a1be8))).bits;
+        int n4 = frame + 0x40;
+        sceVu0Normalize(n4, n4);
+        titleLightMatrix().m01 = Pointer<FVector>(frame + 0x40)->x;
+        titleLightMatrix().m11 = Member(FVector, y, uint32_t(n3));
+        titleLightMatrix().m21 = Member(FVector, z, uint32_t(n));
+        sceVu0CopyMatrix(frame + 0x50, 0x251bc0);
+        Pointer<FVector>(frame + 0x90)->x = a0.bits;
+        Member(FVector, y, frame + 0x94) = a1.bits;
+        Member(FVector, z, frame + 0x98) = a2.bits;
+        Member(FVector, w, frame + 0x9c) = 0;
+        Pointer<FVector>(frame + 0xa0)->x = 0;
+        Member(FVector, y, frame + 0xa4) = 0;
+        Member(FVector, z, frame + 0xa8) = *Pointer<uint32_t>(0x2a1be8);
+        Member(FVector, w, frame + 0xac) = 0;
+        int n5 = fptosi(DistVector2(frame + 0x90, frame + 0xa0)) / 20;
+        if (n5 >= 61)
+            n5 = 60;
+        Pointer<FMatrix>(frame + 0x50)->m00 = (asFloat(Pointer<FMatrix>(frame + 0x50)->m00) - Float(n5)).bits;
+        int rand2 = rand();
+        Pointer<FMatrix>(frame + 0x50)->m00 = (asFloat(Pointer<FMatrix>(frame + 0x50)->m00) + Float(rand2 % 20 - 10)).bits;
+        MGSetPLight(0x251b80, frame + 0x50);
+        sceVu0CopyVector(frame + 0xb0, 2432000);
+        if (opScript().act != 7)
         {
-        case 0x1dc3620: goto L1dc3620;
-        case 0x1dc3670: goto L1dc3670;
-        case 0x1dc36a8: goto L1dc36a8;
-        case 0x1dc36dc: goto L1dc36dc;
-        case 0x1dc36e8: goto L1dc36e8;
-        case 0x1dc3730: goto L1dc3730;
-        case 0x1dc3774: goto L1dc3774;
-        case 0x1dc3788: goto L1dc3788;
-        case 0x1dc37ac: goto L1dc37ac;
-        case 0x1dc37b8: goto L1dc37b8;
-        case 0x1dc3850: goto L1dc3850;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[22] = f[12];
-        f[21] = f[13];
-        f[20] = f[14];
-        f[0] = f[22] ^ 0x80000000;
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40) = f[0];
-        if (r[4].ud[0] == 0)
-        {
-            f[0] = gpWord(call, -0x7c10);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44) = f[0];
+            int n6 = fptosi(DistVector2(frame + 0x90, frame + 0xa0)) / 10;
+            if (n6 >= 21)
+                n6 = 20;
+            Float f = asFloat(Pointer<FVector>(frame + 0xb0)->x) + 20.0f;
+            Pointer<FVector>(frame + 0xb0)->x = f.bits;
+            Pointer<FVector>(frame + 0xb0)->x = (f - Float(n6)).bits;
         }
         else
         {
-            f[0] = gpWord(call, -0x7c0c);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44) = f[0];
+            Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xb0)->x) + 25.0f).bits;
+            Member(FVector, y, frame + 0xb4) = (asFloat(Member(FVector, y, frame + 0xb4)) + 10.0f).bits;
         }
-        f[0] = bozo::fsub(call.ctx, gpWord(call, -0x7c08), f[20]);
-        r[16].ud[0] = sx(call.sp() + 0x48);
-        DC_MEMBER(FVector, z, call.ram, r[16].uw[0]) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x1dc3620)) // sceVu0Normalize
-            return;
-    L1dc3620:
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m00 = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        r[17].ud[0] = sx(call.sp() + 0x44);
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m10 = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m20 = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40) = f[22];
-        DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = gpWord(call, -0x7c04);
-        f[0] = bozo::fsub(call.ctx, f[20], gpWord(call, -0x7c08));
-        DC_MEMBER(FVector, z, call.ram, r[16].uw[0]) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x1dc3670)) // sceVu0Normalize
-            return;
-    L1dc3670:
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m01 = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m11 = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m21 = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251bc0;
-        if (call.callGuest(8, 0x121840, 0x1dc36a8)) // sceVu0CopyMatrix
-            return;
-    L1dc36a8:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = f[22];
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94) = f[21];
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[20];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x9c) = 0;
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = 0;
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xa4) = 0;
-        f[0] = gpWord(call, -0x7c08);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0xa8) = f[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xac) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x123590, 0x1dc36dc)) // DistVector
-            return;
-    L1dc36dc:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x1110b0, 0x1dc36e8)) // fptosi
-            return;
-    L1dc36e8:
-        r[3].ud[0] = 0x14;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        if (r[3].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1dc36f8; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-        }
-        r[3].ud[0] = call.ctx->lo;
-        r[1].ud[0] = sd(r[3].ud[0]) < 61 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[3].ud[0] = 0x3c;
-        }
-        f[1] = DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x50);
-        f[0] = bozo::fsub(call.ctx, f[1], bozo::ps2f::fromInt(r[3].uw[0]));
-        DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x50) = f[0];
-        if (call.callGuest(8, 0x1046f8, 0x1dc3730)) // rand
-            return;
-    L1dc3730:
-        r[3].ud[0] = 0x14;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0] - 0xa);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x50), f[1]);
-        DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x50) = f[0];
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251b80;
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x12dc20, 0x1dc3774)) // MGSetPLight
-            return;
-    L1dc3774:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251c00;
-        if (call.callGuest(8, 0x121830, 0x1dc3788)) // sceVu0CopyVector
-            return;
-    L1dc3788:
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).act);
-        r[2].ud[0] = 7;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[5].ud[0] = sx(call.sp() + 0xa0);
-            if (call.callGuest(8, 0x123590, 0x1dc37ac)) // DistVector
-                return;
-        L1dc37ac:
-            f[12] = f[0];
-            if (call.callGuest(8, 0x1110b0, 0x1dc37b8)) // fptosi
-                return;
-        L1dc37b8:
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            if (r[3].ud[0] == 0)
-            {
-                call.ctx->pc = 0x1dc37c8; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            }
-            r[3].ud[0] = call.ctx->lo;
-            r[1].ud[0] = sd(r[3].ud[0]) < 21 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[3].ud[0] = 0x14;
-            }
-            r[2].ud[0] = 0x41a00000;
-            f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), r[2].uw[0]);
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = f[1];
-            f[0] = bozo::fsub(call.ctx, f[1], bozo::ps2f::fromInt(r[3].uw[0]));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = f[0];
-        }
-        else
-        {
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), 0x41c80000u);
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4);
-            r[2].ud[0] = 0x41200000;
-            f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4) = f[0];
-        }
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x12dd00, 0x1dc3850)) // MGSetAmbient
-            return;
-    L1dc3850:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0xc0, saves);
+        MGSetAmbient(frame + 0xb0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc35b0, 0x1dc3620, 0x1dc3670, 0x1dc36a8, 0x1dc36dc, 0x1dc36e8, 0x1dc3730, 0x1dc3774,
-                              0x1dc3788, 0x1dc37ac, 0x1dc37b8, 0x1dc3850);
 }

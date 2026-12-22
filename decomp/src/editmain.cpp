@@ -43,589 +43,190 @@ namespace dc::game
 
     // void MainEditMode(): sp + 0x60 the map's wind vector, sp + 0x70 the wind's direction, sp + 0x80 / + 0x90 the
     // frame names; s0 the clock unchanged (then the loops' counter), s1 the hour, s2 an hour key pressed.
-    DC_ROUTINE(0x17dea0, "MainEditMode__Fv", calls, none)
+    DC_FUNCTION(0x17dea0, "MainEditMode__Fv", void, MainEditMode, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto saveData = [&] { r[4].ud[0] = sx(world().saveDataPtr); };
-        const auto pad = [&](uint32_t target, uint32_t button, uint32_t ret) {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(kPad);
-            r[5].ud[0] = button;
-            return call.callGuest(8, target, ret);
-        };
-        switch (call.from)
-        {
-        case 0x17def0: goto ambient;
-        case 0x17df00: goto lit;
-        case 0x17df20: goto lit;
-        case 0x17df2c: goto water;
-        case 0x17df40: goto vector;
-        case 0x17df74: goto stick;
-        case 0x17df84: goto stickX;
-        case 0x17df98: goto stickY;
-        case 0x17dfac: goto angle;
-        case 0x17dfbc: goto cos1;
-        case 0x17dfcc: goto sin1;
-        case 0x17dfec: goto cos2;
-        case 0x17dffc: goto sin2;
-        case 0x17e030: goto dirSet;
-        case 0x17e044: goto velocitySet;
-        case 0x17e054: goto windStepped;
-        case 0x17e070: goto villager;
-        case 0x17e090: goto villagerStepped;
-        case 0x17e0ac: goto anime;
-        case 0x17e0dc: goto flag;
-        case 0x17e0f0: goto animeNext;
-        case 0x17e11c: goto nowTime;
-        case 0x17e130: goto hour;
-        case 0x17e140: goto nowTime2;
-        case 0x17e164: goto timeSet;
-        case 0x17e18c: goto config;
-        case 0x17e1e4: goto counted;
-        case 0x17e1f8: goto dayKey;
-        case 0x17e24c: goto hourOn;
-        case 0x17e264: goto hourOnAdded;
-        case 0x17e278: goto hourBack;
-        case 0x17e290: goto hourBackAdded;
-        case 0x17e2a8: goto nextKey;
-        case 0x17e2bc: goto whole;
-        case 0x17e310: goto nextSet;
-        case 0x17e31c: goto nowTime3;
-        case 0x17e344: goto indoor;
-        case 0x17e350: goto newHour;
-        case 0x17e39c: goto sound;
-        case 0x17e3c0: goto stepped;
-        case 0x17e3e8: goto ambientSound;
-        case 0x17e3fc: goto ambientSound;
-        case 0x17e408: goto window;
-        case 0x17e414: goto night;
-        case 0x17e490: goto frame;
-        case 0x17e4d0: goto frameOn;
-        case 0x17e4e4: goto frameNext;
-        case 0x17e548: goto timed;
-        case 0x17e59c: goto checked;
-        case 0x17e5cc: goto timedNext;
-        case 0x17e5ec: goto found;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        local(0xc) = f[23];
-        local(8) = f[22];
-        local(4) = f[21];
-        local(0) = f[20];
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).lightChanged);
-        if (r[2].ud[0] == 0)
-        {
-            f[12] = world().editNowTime;
-            r[4].ud[0] = sx(world().edDrawSwitches[3]);
-            r[5].ud[0] = sx(world().editMapList);
-            r[6].ud[0] = sx(w.edSky5Frame);
-            if (call.callGuest(8, 0x188d50, 0x17df20)) // EdSetLightParam
-                return;
-        }
+        if (!edEventInfo().lightChanged)
+            EdSetLightParam(asFloat(w.editNowTime), w.edDrawSwitches[3], w.editMapList, w.edSky5Frame);
         else
         {
-            r[2].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(0x1d3d500);
-            r[2].ud[0] = 0x1d40000;
-            r[5].ud[0] = sx(0x1d3d540);
-            if (call.callGuest(8, 0x12dc20, 0x17def0)) // MGSetPLight
-                return;
-        ambient:
-            r[2].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(0x1d3d580);
-            if (call.callGuest(8, 0x12dd00, 0x17df00)) // MGSetAmbient
-                return;
+            MGSetPLight(0x1d3d500, 0x1d3d540);
+            MGSetAmbient(0x1d3d580);
         }
-    lit:
-        r[4].ud[0] = sx(world().editGround);
-        if (call.callGuest(8, 0x1a3150, 0x17df2c)) // CEditGround::StepWater
-            return;
-    water:
-        r[2].ud[0] = sx(world().editMapList);
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x60);
-        if (call.callGuest(8, 0x121830, 0x17df40)) // sceVu0CopyVector
-            return;
-    vector:
-        r[1].ud[0] = 0x1d40000;
-        f[1] = edEventInfo(call.ram).windW;
-        f[0] = 0;
+        CEditGround_StepWater(w.editGround);
+        sceVu0CopyVector(frame + 0x60, w.editMapList + 96);
+        if (asFloat(edEventInfo().windW) > 0.0f)
+            sceVu0CopyVector(frame + 0x60, 0x1d3d400);
+        Float lXf2 = CGamePad_GetLXf2(kPad);
+        Float lYf2 = CGamePad_GetLYf2(kPad);
+        Float angle = CCameraFollow_GetAngle(0x1d34540);
+        Float f = lXf2 * cosf(angle);
+        Float f2 = f + lYf2 * sinf(angle);
+        *Pointer<uint32_t>(frame + 0x70) = (asFloat(*Pointer<uint32_t>(frame + 0x60)) + f2).bits;
+        Float f3 = lYf2 * cosf(angle);
+        Float f4 = f3 - lXf2 * sinf(angle);
+        *Pointer<uint32_t>(frame + 0x78) = (asFloat(*Pointer<uint32_t>(frame + 0x68)) + f4).bits;
+        *Pointer<uint32_t>(frame + 0x74) = *Pointer<uint32_t>(frame + 0x64);
+        *Pointer<uint32_t>(frame + 0x7c) = 0;
+        CWind_SetDir(kWind, frame + 0x70);
+        CWind_SetVelocity(kWind, asFloat(*Pointer<uint32_t>(frame + 0x6c)));
+        CWind_Step(kWind);
+        Pointer<CMainChara>(w.edChara)->chara.clothWind = kWind;
+        for (int i = 0; turn(i < 4); i++)
         {
-            const bool le = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(le);
-            if (le)
-                goto stick;
+            int n = w.edVillagers + i * 4528;
+            callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(n + 160) + 8), n);
         }
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[2].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(0x1d3d400);
-        if (call.callGuest(8, 0x121830, 0x17df74))
-            return;
-    stick:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        if (call.callGuest(8, 0x12b790, 0x17df84)) // CGamePad::GetLXf2
-            return;
-    stickX:
-        f[21] = f[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        if (call.callGuest(8, 0x12b7d0, 0x17df98)) // CGamePad::GetLYf2
-            return;
-    stickY:
-        f[22] = f[0];
-        r[2].ud[0] = 0x1d30000;
-        r[4].ud[0] = sx(0x1d34540);
-        if (call.callGuest(8, 0x124b40, 0x17dfac)) // CCameraFollow::GetAngle
-            return;
-    angle:
-        f[23] = f[0];
-        f[12] = f[23];
-        if (call.callGuest(8, kCos, 0x17dfbc))
-            return;
-    cos1:
-        f[20] = bozo::fmul(call.ctx, f[21], f[0]);
-        f[12] = f[23];
-        if (call.callGuest(8, kSin, 0x17dfcc))
-            return;
-    sin1:
-        f[1] = bozo::fadd(call.ctx, f[20], bozo::fmul(call.ctx, f[22], f[0]));
-        f[0] = local(0x60);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        local(0x70) = f[0];
-        f[12] = f[23];
-        if (call.callGuest(8, kCos, 0x17dfec))
-            return;
-    cos2:
-        f[20] = bozo::fmul(call.ctx, f[22], f[0]);
-        f[12] = f[23];
-        if (call.callGuest(8, kSin, 0x17dffc))
-            return;
-    sin2:
-        f[1] = bozo::fsub(call.ctx, f[20], bozo::fmul(call.ctx, f[21], f[0]));
-        f[0] = local(0x68);
-        local(0x78) = bozo::fadd(call.ctx, f[0], f[1]);
-        f[0] = local(0x64);
-        local(0x74) = f[0];
-        local(0x7c) = 0;
-        r[2].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(kWind);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x13b480, 0x17e030)) // CWind::SetDir
-            return;
-    dirSet:
-        r[2].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(kWind);
-        f[12] = local(0x6c);
-        if (call.callGuest(8, 0x13b4b0, 0x17e044)) // CWind::SetVelocity
-            return;
-    velocitySet:
-        r[2].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(kWind);
-        if (call.callGuest(8, 0x13b530, 0x17e054)) // CWind::Step
-            return;
-    windStepped:
-        r[2].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(kWind);
-        r[2].ud[0] = sx(world().edChara);
-        DC_FIELD(CMainChara, chara.clothWind, call.ram, r[2].uw[0]) = r[3].uw[0];
-        r[16] = {};
-        goto villagersTest;
+        int i2 = 0;
         for (;;)
         {
-        villager:
-            r[2].ud[0] = 0x11b0;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], 0x11b0);
-            r[2].ud[0] = sx(w.edVillagers);
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 8));
-            if (call.callGuest(8, r[25].uw[0], 0x17e090)) // the villager's Step
-                return;
-        villagerStepped:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        villagersTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            Pointer<EditMapInfo> editMapList(w.editMapList);
+            if (i2 >= int(editMapList->objAnimeCount))
                 break;
-            if (call.checkpoint(32, 0x17e070))
-                return;
+            loopTurned();
+            Pointer<ObjAnimeSeq> objAnimeSeq(editMapList.address + i2 * 144 + 0x1a260);
+            int word88 = objAnimeSeq->word88;
+            if (word88 <= 0 || !EdGetMapFlag(word88))
+                ObjAnimePlay(objAnimeSeq);
+            i2++;
         }
-        r[16] = {};
-        goto animesTest;
-        for (;;)
+        Float nowTime = CSaveData_GetNowTime(w.saveDataPtr);
+        int n2 = 1;
+        int edGetTime = EdGetTime(asFloat(w.editNowTime));
+        Float nowTime2 = CSaveData_GetNowTime(w.saveDataPtr);
+        Float editNowTime = asFloat(w.editNowTime);
+        if (editNowTime != nowTime2)
+            n2 = 0;
+        CSaveData_SetNowTime(w.saveDataPtr, editNowTime);
+        if (!w.editModeDayOnStarted)
         {
-        anime:
-            r[2].ud[0] = sx(r[3].uw[0] + (r[16].uw[0] * 0x90));
-            r[1].ud[0] = 0x1a260;
-            r[17].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, word88, call.ram, r[17].uw[0]));
-            if (sd(r[4].ud[0]) > 0)
-            {
-                if (call.callGuest(8, 0x178050, 0x17e0dc)) // EdGetMapFlag
-                    return;
-            flag:
-                if (r[2].ud[0] != 0)
-                    goto animeNext;
-            }
-            r[4] = r[17];
-            if (call.callGuest(8, 0x1661e0, 0x17e0f0)) // ObjAnimePlay
-                return;
-        animeNext:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        animesTest:
-            r[3].ud[0] = sx(world().editMapList);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(EditMapInfo, objAnimeCount, call.ram, r[1].uw[0] - 0x5dc0))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x17e0ac))
-                return;
-        }
-        saveData();
-        if (call.callGuest(8, kGetNowTime, 0x17e11c)) // CSaveData::GetNowTime
-            return;
-    nowTime:
-        f[20] = f[0];
-        r[16].ud[0] = 1;
-        f[12] = world().editNowTime;
-        if (call.callGuest(8, kEdGetTime, 0x17e130))
-            return;
-    hour:
-        r[17] = r[2];
-        saveData();
-        if (call.callGuest(8, kGetNowTime, 0x17e140))
-            return;
-    nowTime2:
-        f[12] = world().editNowTime;
-        {
-            const bool eq = bozo::ps2f::eq(f[12], f[0]);
-            call.leaveCondition(eq);
-            if (!eq)
-                r[16] = {};
-        }
-        saveData();
-        if (call.callGuest(8, kSetNowTime, 0x17e164)) // CSaveData::SetNowTime
-            return;
-    timeSet:
-        r[2].ud[0] = sbyte(w.editModeDayOnStarted);
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 1;
             w.editModeDayOn = 1;
             w.editModeDayOnStarted = 1;
         }
-        f[21] = gpWord(call, -0x7cb4);
-        saveData();
-        if (call.callGuest(8, 0x157b30, 0x17e18c)) // CSaveData::GetConfigData
-            return;
-    config:
-        r[2].ud[0] = sx(DC_FIELD(CSaveData, daySpeed, call.ram, r[2].uw[0]));
-        if (r[2].ud[0] == 0)
+        Float f5 = asFloat(*Pointer<uint32_t>(0x2a1b3c));
+        Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
+        if (!configData->daySpeed)
+            f5 /= 2.0f;
+        if (w.edStopDay)
+            f5 = 0.0f;
+        if (w.editModeDayOn && w.gameMode == 1)
+            CSaveData_AddNowTime(w.saveDataPtr, f5);
+        if (CGamePad_Down2(kPad, 16384))
+            w.editModeDayOn = !w.editModeDayOn;
+        if (asFloat(w.editNowTime) >= 12.0f)
+            w.editNowTime = 0;
+        if (CGamePad_On2(kPad, 8192))
+            CSaveData_AddNowTime(w.saveDataPtr, asFloat(*Pointer<uint32_t>(0x2a1b40)));
+        if (CGamePad_On2(kPad, 32768))
+            CSaveData_AddNowTime(w.saveDataPtr, asFloat(*Pointer<uint32_t>(0x2a1b44)));
+        int n3 = 0;
+        if (CGamePad_Down2(kPad, 4096))
         {
-            r[2].ud[0] = 0x40000000;
-            f[0] = 0x40000000; // 2.0f
-            f[21] = bozo::fdiv(call.ctx, f[21], f[0]);
+            Float f6 = 1.0f + Float(fptosi(asFloat(w.editNowTime)));
+            w.editNowTime = f6.bits;
+            if (f6 >= 12.0f)
+                w.editNowTime = 0;
+            n3 = 1;
+            CSaveData_SetNowTime(w.saveDataPtr, asFloat(w.editNowTime));
         }
-        r[2].ud[0] = sx(world().edStopDay);
-        if (r[2].ud[0] != 0)
-            f[21] = 0;
-        r[2].ud[0] = sx(w.editModeDayOn);
-        if (r[2].ud[0] != 0)
+        w.editNowTime = CSaveData_GetNowTime(w.saveDataPtr).bits;
+        if (Pointer<EditMapInfo>(w.editMapList)->timeStop)
         {
-            r[3].ud[0] = sx(world().gameMode);
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
+            w.editNowTime = 0;
+            CSaveData_SetNowTime(w.saveDataPtr, nowTime);
+        }
+        int edGetTime2 = EdGetTime(asFloat(w.editNowTime));
+        if (n2 && w.editModeDayOn && edGetTime != edGetTime2 && !n3)
+        {
+            if (w.mapNo < 4)
+                w.edStopDay = 1;
+            else
+                EdStartDrawDay();
+        }
+        if (w.gameMode == 1)
+        {
+            CMenuItemStep_LoopStep(0x1dabc10, 60);
+            if (w.soundOffCount <= 0)
             {
-                saveData();
-                f[12] = f[21];
-                if (call.callGuest(8, kAddNowTime, 0x17e1e4)) // CSaveData::AddNowTime
-                    return;
-            }
-        }
-    counted:
-        if (pad(kDown2, 0x4000, 0x17e1f8)) // CGamePad::Down2
-            return;
-    dayKey:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(w.editModeDayOn) != 0 ? 0 : 1;
-            w.editModeDayOn = r[2].uw[0];
-        }
-        f[1] = world().editNowTime;
-        r[2].ud[0] = 0x41400000;
-        f[0] = 0x41400000; // 12.0f
-        {
-            const bool lt = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(lt);
-            if (!lt)
-                world().editNowTime = 0;
-        }
-        if (pad(kOn2, 0x2000, 0x17e24c)) // CGamePad::On2
-            return;
-    hourOn:
-        if (r[2].ud[0] != 0)
-        {
-            saveData();
-            f[12] = gpWord(call, -0x7cb0);
-            if (call.callGuest(8, kAddNowTime, 0x17e264))
-                return;
-        }
-    hourOnAdded:
-        if (pad(kOn2, 0x8000, 0x17e278))
-            return;
-    hourBack:
-        if (r[2].ud[0] != 0)
-        {
-            saveData();
-            f[12] = gpWord(call, -0x7cac);
-            if (call.callGuest(8, kAddNowTime, 0x17e290))
-                return;
-        }
-    hourBackAdded:
-        r[18] = {};
-        if (pad(kDown2, 0x1000, 0x17e2a8))
-            return;
-    nextKey:
-        if (r[2].ud[0] != 0)
-        {
-            f[12] = world().editNowTime;
-            if (call.callGuest(8, 0x1110b0, 0x17e2bc)) // fptosi
-                return;
-        whole:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = 0x3f800000;
-            f[0] = 0x3f800000; // 1.0f
-            f[1] = bozo::fadd(call.ctx, f[0], f[1]);
-            world().editNowTime = f[1];
-            r[2].ud[0] = 0x41400000;
-            f[0] = 0x41400000;
-            {
-                const bool lt = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(lt);
-                if (!lt)
-                    world().editNowTime = 0;
-            }
-            r[18].ud[0] = 1;
-            saveData();
-            f[12] = world().editNowTime;
-            if (call.callGuest(8, kSetNowTime, 0x17e310))
-                return;
-        }
-    nextSet:
-        saveData();
-        if (call.callGuest(8, kGetNowTime, 0x17e31c))
-            return;
-    nowTime3:
-        world().editNowTime = f[0];
-        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, world().editMapList));
-        if (r[2].ud[0] != 0)
-        {
-            world().editNowTime = 0;
-            saveData();
-            f[12] = f[20];
-            if (call.callGuest(8, kSetNowTime, 0x17e344))
-                return;
-        }
-    indoor:
-        f[12] = world().editNowTime;
-        if (call.callGuest(8, kEdGetTime, 0x17e350))
-            return;
-    newHour:
-        if (r[16].ud[0] == 0)
-            goto sound;
-        r[3].ud[0] = sx(w.editModeDayOn);
-        if (r[3].ud[0] == 0 || r[17].ud[0] == r[2].ud[0] || r[18].ud[0] != 0)
-            goto sound;
-        r[2].ud[0] = sx(world().mapNo);
-        r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-            world().edStopDay = 1;
-            goto sound;
-        }
-        if (call.callGuest(8, 0x17d010, 0x17e39c)) // EdStartDrawDay
-            return;
-    sound:
-        r[3].ud[0] = sx(world().gameMode);
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 0x1db0000;
-            r[4].ud[0] = sx(0x1dabc10);
-            r[5].ud[0] = 0x3c;
-            if (call.callGuest(8, 0x2356d0, 0x17e3c0)) // CMenuItemStep::LoopStep
-                return;
-        stepped:
-            r[2].ud[0] = sx(world().soundOffCount);
-            if (sd(r[2].ud[0]) <= 0)
-            {
-                r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, world().editMapList));
-                if (r[2].ud[0] == 0)
-                {
-                    f[12] = world().editNowTime;
-                    if (call.callGuest(8, 0x171480, 0x17e3e8)) // EdSetBgmVol
-                        return;
-                }
+                if (!Pointer<EditMapInfo>(w.editMapList)->timeStop)
+                    EdSetBgmVol(asFloat(w.editNowTime));
                 else
-                {
-                    r[4] = {};
-                    if (call.callGuest(8, 0x159b30, 0x17e3fc)) // SndBgmPlay
-                        return;
-                }
-            ambientSound:
-                f[12] = world().editNowTime;
-                if (call.callGuest(8, 0x177720, 0x17e408)) // PlayAmbient
-                    return;
+                    SndBgmPlay(0);
+                PlayAmbient(asFloat(w.editNowTime));
             }
         }
-    window:
-        f[12] = world().editNowTime;
-        if (call.callGuest(8, kEdGetTime, 0x17e414))
-            return;
-    night:
-        r[4].ud[0] = (r[2].ud[0] ^ 2) < 1 ? 1 : 0;
-        r[3].ud[0] = sbyte(w.editModeWindowStarted);
-        if (r[3].ud[0] == 0)
+        int n4 = uint32_t(EdGetTime(asFloat(w.editNowTime)) ^ 2) < 1;
+        if (!w.editModeWindowStarted)
         {
             w.editModeWindow = 0;
-            r[3].ud[0] = 1;
             w.editModeWindowStarted = 1;
         }
-        r[17].ud[0] = 1;
-        r[18].ud[0] = 2;
-        if (r[4].ud[0] != 0)
+        int n5 = 1;
+        int n6 = 2;
+        if (n4)
         {
-            r[17] = r[18];
-            r[18].ud[0] = 1;
+            n5 = 2;
+            n6 = 1;
         }
-        for (const auto [name, at] : {std::pair<uint32_t, uint32_t>{0x269460, 0x80}, {0x269470, 0x90}}) // "win1"
+        int n7 = frame + 0x80;
+        int n8 = *Pointer<int16_t>(0x269468);
+        *Pointer<uint64_t>(n7) = *Pointer<uint64_t>(0x269460);
+        *Pointer<uint16_t>(n7 + 8) = n8;
+        int n9 = frame + 0x90;
+        int n10 = *Pointer<int16_t>(0x269478);
+        *Pointer<uint64_t>(n9) = *Pointer<uint64_t>(0x269470);
+        *Pointer<uint16_t>(n9 + 8) = n10;
+        for (int i3 = 0; turn(i3 < 4); i3++)
         {
-            r[3].ud[0] = 0x270000;
-            r[3].ud[0] = sx(name);
-            r[5].ud[0] = sx(call.sp() + at);
-            r[4].ud[0] = *Ptr<uint64_t>{call.ram, r[3].uw[0]};
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 8}));
-            *Ptr<uint64_t>{call.ram, r[5].uw[0]} = r[4].ud[0];
-            *Ptr<uint16_t>{call.ram, r[5].uw[0] + 8} = static_cast<uint16_t>(r[3].uw[0]);
+            int n11 = *Pointer<uint32_t>((i3 << 2) + (w.edBuildParts + w.editModeWindow * 672) + 176);
+            FrameOnOff(n11, frame + 0x80, n5);
+            FrameOnOff(n11, frame + 0x90, n6);
         }
-        r[16] = {};
-        goto framesTest;
-        for (;;)
-        {
-        frame:
-            r[3].ud[0] = sx(w.edBuildParts + (static_cast<uint32_t>(w.editModeWindow) * 0x2a0));
-            r[2].ud[0] = sx((r[16].uw[0] << 2) + r[3].uw[0]);
-            r[19].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0x80);
-            r[6] = r[17];
-            if (call.callGuest(8, kFrameOnOff, 0x17e4d0)) // FrameOnOff
-                return;
-        frameOn:
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            r[6] = r[18];
-            if (call.callGuest(8, kFrameOnOff, 0x17e4e4))
-                return;
-        frameNext:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        framesTest:
-            r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x17e490))
-                return;
-        }
-        w.editModeWindow = w.editModeWindow + 1;
-        r[3].ud[0] = sd(sx(w.editModeWindow)) < 24 ? 1 : 0;
-        if (r[3].ud[0] == 0)
+        w.editModeWindow++;
+        if (w.editModeWindow >= 24)
             w.editModeWindow = 0;
-        r[3].ud[0] = sbyte(w.editModeTimedStarted);
-        if (r[3].ud[0] == 0)
+        if (!w.editModeTimedStarted)
         {
             w.editModeTimed = 0;
-            r[3].ud[0] = 1;
             w.editModeTimedStarted = 1;
         }
-        r[3].ud[0] = sx(world().editMapList);
-        r[1].ud[0] = 0x22260;
-        r[16].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-        r[17] = {};
-        goto timedTest;
+        int n12 = w.editMapList + 0x22260;
+        int i4 = 0;
         for (;;)
         {
-        timed:
-            r[4].ud[0] = sx(w.editModeTimed);
-            r[1].ud[0] = sx(world().editMapList + 0x20000u);
-            r[3].ud[0] = sd(r[4].ud[0]) < sd(sx(DC_MEMBER(EditMapInfo, objTimerCount, call.ram, r[1].uw[0] - 0x5db4))) ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            if (i4 >= 2)
+                return;
+            loopTurned();
+            if (w.editModeTimed >= int(Pointer<EditMapInfo>(w.editMapList)->objTimerCount))
                 w.editModeTimed = 0;
-            r[3].ud[0] = sx(w.editModeTimed << 5);
-            r[18].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
-            r[3].ud[0] = sbyte(*Ptr<uint8_t>{call.ram, r[18].uw[0]});
-            if (r[3].ud[0] != 0)
+            int n13 = n12 + (w.editModeTimed << 5);
+            if (*Pointer<uint8_t>(n13))
             {
-                r[19].ud[0] = 1;
-                f[12] = world().editNowTime;
-                f[13] = word(call, r[18].uw[0] + 0x18);
-                f[14] = word(call, r[18].uw[0] + 0x1c);
-                if (call.callGuest(8, 0x187dd0, 0x17e59c)) // EdCheckTime
-                    return;
-            checked:
-                if (r[2].ud[0] == 0)
-                    r[19].ud[0] = 2;
-                r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x10));
-                if (r[4].ud[0] != 0)
+                int n14 = 1;
+                Float editNowTime2 = asFloat(w.editNowTime);
+                Float f7 = asFloat(*Pointer<uint32_t>(n13 + 24));
+                Float f8 = asFloat(*Pointer<uint32_t>(n13 + 28));
+                if (!EdCheckTime(editNowTime2, f7, f8))
+                    n14 = 2;
+                int n15 = *Pointer<uint32_t>(n13 + 16);
+                if (n15)
+                    callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(n15 + 160) + 144), n15, n13, n14, Float(editNowTime2), Float(f7), Float(f8));
+                else
                 {
-                    r[5] = r[18];
-                    r[6] = r[19];
-                    r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x90));
-                    if (call.callGuest(8, r[25].uw[0], 0x17e5cc)) // the model's show / hide
-                        return;
-                    goto timedNext;
-                }
-                r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x14));
-                if (r[4].ud[0] != 0)
-                {
-                    r[5] = r[18];
-                    if (call.callGuest(8, 0x128700, 0x17e5ec)) // CFrame::SearchFrame
-                        return;
-                found:
-                    if (r[2].ud[0] != 0)
-                        DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
+                    int n16 = *Pointer<uint32_t>(n13 + 20);
+                    if (n16)
+                    {
+                        Pointer<CFrame> frame2(CFrame_SearchFrame(n16, n13));
+                        if (frame2)
+                            frame2->attr.drawFlags = n14;
+                    }
                 }
             }
-        timedNext:
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-            w.editModeTimed = w.editModeTimed + 1;
-            r[3].ud[0] = sx(w.editModeTimed);
-        timedTest:
-            r[3].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x17e548))
-                return;
+            i4++;
+            w.editModeTimed++;
         }
-        f[23] = local(0xc);
-        f[22] = local(8);
-        f[21] = local(4);
-        f[20] = local(0);
-        call.close(0xa0, saves);
     }
-    DC_RESUMES(0x17dea0, 0x17def0, 0x17df00, 0x17df20, 0x17df2c, 0x17df40, 0x17df74, 0x17df84, 0x17df98, 0x17dfac,
-               0x17dfbc, 0x17dfcc, 0x17dfec, 0x17dffc, 0x17e030, 0x17e044, 0x17e054, 0x17e070, 0x17e090, 0x17e0ac,
-               0x17e0dc, 0x17e0f0, 0x17e11c, 0x17e130, 0x17e140, 0x17e164, 0x17e18c, 0x17e1e4, 0x17e1f8, 0x17e24c,
-               0x17e264, 0x17e278, 0x17e290, 0x17e2a8, 0x17e2bc, 0x17e310, 0x17e31c, 0x17e344, 0x17e350, 0x17e39c,
-               0x17e3c0, 0x17e3e8, 0x17e3fc, 0x17e408, 0x17e414, 0x17e490, 0x17e4d0, 0x17e4e4, 0x17e548, 0x17e59c,
-               0x17e5cc, 0x17e5ec);
 
     // void LoadTexture(): the town editor's textures and models, put after the edit allocator's (0x1D3A050) used part:
     // CTextureManager::Initialize (0x3FE0 entries) and SetBuffer (320000 bytes there); the message window's pack
@@ -638,7 +239,7 @@ namespace dc::game
     // images by the map's list (gp - 0x6FA0's names at + 0x9E0, 72 apart) and its texture animations (texanime.cfg, 64
     // slots at 0x1D35E50) - or, without the pack, the list's images from the load buffer and no animations. The
     // textures' used part (0x1C7A6A8..) taken from the edit allocator (aligned to 64). 0.
-    DC_ROUTINE(0x180c00, "LoadTexture__Fv", calls, v0)
+    DC_ROUTINE(0x180c00, "LoadTexture__Fv", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
@@ -1445,7 +1046,7 @@ namespace dc::game
                 *Pointer<uint32_t>(frame + 0x20c) = *Pointer<uint32_t>(frame + 0xcc);
                 set2DSprite3(GetVif1Packet(), texture2, frame + 0x200, frame + 0xc0, fptosi2 & 255);
                 int n20 = n18 + *Pointer<uint32_t>(n5);
-                *Pointer<uint32_t>(frame + 0xd0) += ((n2 << 1) + n2) << 3;
+                *Pointer<uint32_t>(frame + 0xd0) += n2 * 24;
                 *Pointer<uint32_t>(frame + 0x210) = n20;
                 *Pointer<uint32_t>(frame + 0x214) = 212;
                 *Pointer<uint32_t>(frame + 0x218) = *Pointer<uint32_t>(frame + 0xd8);
@@ -1513,856 +1114,266 @@ namespace dc::game
     // picks one up; the ground cleared, saved or loaded by keys; the message window by the part under the cursor.
     // Its two function statics and their guards left guest RAM (world.h: editCursorZoom, editCursorStatic). s0 the
     // part's area (then the next mode), s1 / s2 the cursor's z / y, s3 the area (then the sound), s4 / s5 the focus.
-    DC_ROUTINE(0x1800c0, "MoveEditCursor__Fv", calls, none)
+    DC_FUNCTION(0x1800c0, "MoveEditCursor__Fv", void, MoveEditCursor, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x120> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {21, 0x70}, {20, 0x60}, {19, 0x50},
-                                                                    {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        constexpr uint32_t kCamera = 0x1d34840, kMes = 0x1d21450, kCopy = 0x121830,
-                           kAreaCode = 0x1a16b0, kPadDown = 0x169990, kUnitSize = 0x170200, kGetAlt = 0x1a1760,
-                           kMesWin = 0x150550, kDelete = 0x1a1290, kWidth = 0x19aa20, kHeight = 0x19aa80,
-                           kPosition = 0x19a7b0;
-        constexpr int16_t kCursor = -0x7890, kHalf = -0x7f60,
-                          kAngleStep = -0x7ed8;
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto camera = [&] {
-            r[2].ud[0] = 0x1d30000;
-            r[4].ud[0] = sx(kCamera);
-        };
-        const auto mode = [&]() -> int32_t & {
-            r[1].ud[0] = 0x1d20000;
-            return world().editMenuStatus.mode;
-        };
-        // The cursor (sp + 0x90, s2, s1) in f12..f14.
-        const auto cursor = [&] {
-            f[12] = local(0x90);
-            f[13] = word(call, r[18].uw[0]);
-            f[14] = word(call, r[17].uw[0]);
-        };
-        const auto groundAt = [&](uint32_t target, uint32_t ret) {
-            r[4].ud[0] = sx(world().editGround);
-            cursor();
-            return call.callGuest(8, target, ret);
-        };
-        const auto padDown = [&](uint32_t button, uint32_t ret) {
-            r[4].ud[0] = button;
-            r[5].ud[0] = 2;
-            return call.callGuest(8, kPadDown, ret); // EdPadDown
-        };
-        const auto cursorFrame = [&](uint32_t dst, uint32_t ret) {
-            r[2].ud[0] = sx(gpWord(call, kCursor));
-            r[4].ud[0] = sx(call.sp() + dst);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-            return call.callGuest(8, kCopy, ret); // sceVu0CopyVector
-        };
-        // The zoom's entry of a table on the stack.
-        const auto zoomed = [&](uint32_t table) -> uint32_t & {
-            r[2].ud[0] = sx((static_cast<uint32_t>(w.editCursorZoom) << 2) + call.sp());
-            return word(call, r[2].uw[0] + table);
-        };
-        const auto table = [&](uint32_t src, uint32_t dst) {
-            r[2].ud[0] = 0x270000;
-            r[4].ud[0] = sx(src);
-            r[3].ud[0] = sx(call.sp() + dst);
-            r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[4].uw[0]};
-            f[0] = word(call, r[4].uw[0] + 8);
-            *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-            word(call, r[3].uw[0] + 8) = f[0];
-        };
-        // The part's angle: 0x2A2934's steps times the step, halved.
-        const auto angle = [&] {
-            f[1] = bozo::fmul(call.ctx, gpWord(call, kAngleStep), bozo::ps2f::fromInt(world().edAngle));
-            r[2].ud[0] = 0x40000000;
-            f[0] = r[2].uw[0];
-        };
-        const auto mesWin = [&](uint32_t arg, uint32_t ret) {
-            r[2].ud[0] = 0x1d20000;
-            r[4].ud[0] = sx(kMes);
-            r[5].ud[0] = sx(arg);
-            return call.callGuest(8, kMesWin, ret); // ClsMes::MakeMesWin
-        };
-        switch (call.from)
-        {
-        case 0x180190: goto cameraAngle;
-        case 0x1801a0: goto stickX;
-        case 0x1801b0: goto stickY;
-        case 0x1801c8: goto copied;
-        case 0x1801e8: goto area;
-        case 0x180200: goto padArea;
-        case 0x180238: goto unit;
-        case 0x18024c: goto up;
-        case 0x180268: goto down;
-        case 0x180284: goto left;
-        case 0x1802a0: goto right;
-        case 0x1802b8: goto cos1;
-        case 0x1802c8: goto sin1;
-        case 0x1802dc: goto cos2;
-        case 0x1802ec: goto sin2;
-        case 0x180308: goto copied2;
-        case 0x180330: goto areaNext;
-        case 0x1803a0: goto limited;
-        case 0x1803f4: goto grid;
-        case 0x180400: goto gridUnit;
-        case 0x180438: goto placed;
-        case 0x180448: goto moved;
-        case 0x180468: goto distanced;
-        case 0x180488: goto heightened;
-        case 0x1804c0: goto distance4;
-        case 0x1804e8: goto height4;
-        case 0x18051c: goto scaled;
-        case 0x180548: goto positioned;
-        case 0x18055c: goto partPosition;
-        case 0x1805a0: goto turnLeft;
-        case 0x1805d0: goto turnRight;
-        case 0x18064c: goto interpolated;
-        case 0x180678: goto parts;
-        case 0x1806b8: goto setKey;
-        case 0x1806f8: goto set;
-        case 0x180710: goto effect;
-        case 0x180724: goto sound;
-        case 0x180738: goto info;
-        case 0x1807a4: goto deleteKey;
-        case 0x1807cc: goto deleted;
-        case 0x1807e4: goto focus;
-        case 0x180804: goto focused;
-        case 0x180814: goto pickKey;
-        case 0x180830: goto pickWidth;
-        case 0x180840: goto pickHeight;
-        case 0x180860: goto pickPos1;
-        case 0x180874: goto pickPos2;
-        case 0x18088c: goto pickAlt;
-        case 0x1808a8: goto pickPos3;
-        case 0x1808d4: goto picked;
-        case 0x180940: goto clearKey;
-        case 0x180954: goto cleared;
-        case 0x180968: goto saveKey;
-        case 0x180980: goto saved;
-        case 0x180994: goto loadKey;
-        case 0x1809ac: goto loaded;
-        case 0x1809c4: goto areaCode;
-        case 0x1809e4: goto alt;
-        case 0x180a0c: goto altSet;
-        case 0x180a28: goto framePos;
-        case 0x180a3c: goto copied3;
-        case 0x180a50: goto width;
-        case 0x180a68: goto height;
-        case 0x180a7c: goto msgNo;
-        case 0x180aa8: goto mesNew;
-        case 0x180ac8: goto mesMoved;
-        case 0x180aec: goto mesShown;
-        case 0x180b14: goto mesDone;
-        case 0x180b40: goto followOn;
-        case 0x180b5c: goto followed;
-        case 0x180b7c: goto walk;
-        case 0x180b88: goto helpMain;
-        case 0x180ba8: goto helpBuild;
-        case 0x180bc4: goto out;
-        default: break;
-        }
-        call.open(0x120, saves);
-        local(0x10) = f[24];
-        local(0xc) = f[23];
-        local(8) = f[22];
-        local(4) = f[21];
-        local(0) = f[20];
-        table(0x269498, 0xe0);
-        table(0x2694a8, 0xf0);
-        r[2].ud[0] = sbyte(w.editCursorZoomStarted);
-        if (r[2].ud[0] == 0)
+        int n, n2, n3, n4, n5, areaCode, areas, n6, edAngle, edAngle2;
+        int mode, n7, setMapParts, totalCount, n8, n9, nowFocusParts, width, n10, n11;
+        int nowFocusParts2;
+        Float f, f2, f3, angle, edGetLXf, edGetLYf, unitSize, f4, f5, f6;
+        Float f7, f8, f9, f10, f11, alt, f12;
+        bool c;
+        Pointer<EditPartRecord> partsInfo;
+        n = frame + 0xe0;
+        f = asFloat(*Pointer<uint32_t>(0x2694a0));
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x269498);
+        *Pointer<uint32_t>(n + 8) = f.bits;
+        n2 = frame + 0xf0;
+        f2 = asFloat(*Pointer<uint32_t>(0x2694b0));
+        *Pointer<uint64_t>(n2) = *Pointer<uint64_t>(0x2694a8);
+        *Pointer<uint32_t>(n2 + 8) = f2.bits;
+        if (!w.editCursorZoomStarted)
         {
             w.editCursorZoom = 0;
-            r[2].ud[0] = 1;
             w.editCursorZoomStarted = 1;
         }
-        table(0x2694b8, 0x100);
-        r[3].ud[0] = sx(world().mapNo);
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            f[1] = local(0x100);
-            f[0] = bozo::fmul(call.ctx, f[1], gpWord(call, kHalf));
-            local(0x100) = f[0];
-        }
-        camera();
-        if (call.callGuest(8, 0x124b40, 0x180190)) // CCameraFollow::GetAngle
-            return;
-    cameraAngle:
-        f[21] = f[0];
-        r[4].ud[0] = 2;
-        if (call.callGuest(8, 0x1698a0, 0x1801a0)) // EdGetLXf
-            return;
-    stickX:
-        f[24] = f[0];
-        r[4].ud[0] = 2;
-        if (call.callGuest(8, 0x1698f0, 0x1801b0)) // EdGetLYf
-            return;
-    stickY:
-        f[23] = f[0];
-        if (cursorFrame(0x90, 0x1801c8))
-            return;
-    copied:
-        r[18].ud[0] = sx(call.sp() + 0x94);
-        r[17].ud[0] = sx(call.sp() + 0x98);
-        if (groundAt(kAreaCode, 0x1801e8)) // CEditGround::GetAreaCode
-            return;
-    area:
-        r[19] = r[2];
-        r[16] = {};
-        if (padDown(0xf000, 0x180200))
-            return;
-    padArea:
+        n3 = frame + 0x100;
+        f3 = asFloat(*Pointer<uint32_t>(0x2694c0));
+        *Pointer<uint64_t>(n3) = *Pointer<uint64_t>(0x2694b8);
+        *Pointer<uint32_t>(n3 + 8) = f3.bits;
+        if (w.mapNo == 4)
+            *Pointer<uint32_t>(frame + 0x100) = (asFloat(*Pointer<uint32_t>(frame + 0x100)) * asFloat(*Pointer<uint32_t>(0x2a1890))).bits;
+        angle = CCameraFollow_GetAngle(0x1d34840);
+        edGetLXf = EdGetLXf(2);
+        edGetLYf = EdGetLYf(2);
+        sceVu0CopyVector(frame + 0x90, *Pointer<uint32_t>(0x2a1f60) + 544);
+        n4 = frame + 0x94;
+        n5 = frame + 0x98;
+        areaCode = CEditGround_GetAreaCode(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
+        areas = 0;
         // The d-pad: the area's part moves by its unit.
-        if (r[2].ud[0] != 0)
+        if (EdPadDown(61440, 2))
         {
-            if (sd(r[19].ud[0]) >= 0)
+            if (areaCode >= 0)
+                areas = Pointer<CEditGround>(w.editGround)->areas[areaCode];
+            if (areas)
             {
-                r[3].ud[0] = sx(world().editGround);
-                r[2].ud[0] = sx((r[19].uw[0] << 2) + r[3].uw[0]);
-                r[16].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[2].uw[0] + 0x4));
-            }
-            if (r[16].ud[0] != 0)
-            {
-                r[4] = r[16];
-                if (call.callGuest(8, kUnitSize, 0x180238)) // CEditArea::GetUnitSize
-                    return;
-            unit:
-                f[20] = f[0];
-                if (padDown(0x1000, 0x18024c))
-                    return;
-            up:
-                if (r[2].ud[0] != 0)
-                    f[23] = f[20] ^ 0x80000000u;
-                if (padDown(0x4000, 0x180268))
-                    return;
-            down:
-                if (r[2].ud[0] != 0)
-                    f[23] = f[20];
-                if (padDown(0x2000, 0x180284))
-                    return;
-            left:
-                if (r[2].ud[0] != 0)
-                    f[24] = f[20];
-                if (padDown(0x8000, 0x1802a0))
-                    return;
-            right:
-                if (r[2].ud[0] != 0)
-                    f[24] = f[20] ^ 0x80000000u;
+                unitSize = CEditArea_GetUnitSize(areas);
+                if (EdPadDown(4096, 2))
+                    edGetLYf = -unitSize;
+                if (EdPadDown(16384, 2))
+                    edGetLYf = unitSize;
+                if (EdPadDown(8192, 2))
+                    edGetLXf = unitSize;
+                if (EdPadDown(32768, 2))
+                    edGetLXf = -unitSize;
             }
         }
         // The move turned by the camera's angle: x' = x cos + y sin, z' = y cos - x sin.
-        f[12] = f[21];
-        if (call.callGuest(8, kCos, 0x1802b8)) // cosf
-            return;
-    cos1:
-        f[20] = bozo::fmul(call.ctx, f[24], f[0]);
-        f[12] = f[21];
-        if (call.callGuest(8, kSin, 0x1802c8)) // sinf
-            return;
-    sin1:
-        f[0] = bozo::fmul(call.ctx, f[23], f[0]);
-        f[22] = bozo::fadd(call.ctx, f[20], f[0]);
-        f[12] = f[21];
-        if (call.callGuest(8, kCos, 0x1802dc))
-            return;
-    cos2:
-        f[20] = bozo::fmul(call.ctx, f[23], f[0]);
-        f[12] = f[21];
-        if (call.callGuest(8, kSin, 0x1802ec))
-            return;
-    sin2:
-        f[0] = bozo::fmul(call.ctx, f[24], f[0]);
-        f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-        if (cursorFrame(0x90, 0x180308))
-            return;
-    copied2:
-        if (r[16].ud[0] != 0)
+        f4 = edGetLXf * cosf(angle);
+        f5 = f4 + edGetLYf * sinf(angle);
+        f6 = edGetLYf * cosf(angle);
+        f7 = f6 - edGetLXf * sinf(angle);
+        sceVu0CopyVector(frame + 0x90, *Pointer<uint32_t>(0x2a1f60) + 544);
+        if (areas)
         {
-            // On a part: the move kept only while the next place is on the ground's area.
-            f[0] = local(0x90);
-            f[12] = bozo::fadd(call.ctx, f[0], f[22]);
-            f[0] = word(call, r[17].uw[0]);
-            f[14] = bozo::fadd(call.ctx, f[0], f[20]);
-            r[4].ud[0] = sx(world().editGround);
-            f[13] = word(call, r[18].uw[0]);
-            if (call.callGuest(8, kAreaCode, 0x180330))
-                return;
-        areaNext:
-            if (sd(r[2].ud[0]) < 0)
+            if (CEditGround_GetAreaCode(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)) + f5, asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)) + f7) < 0)
             {
-                f[22] = 0;
-                f[20] = f[22];
+                f5 = 0.0f;
+                f7 = 0.0f;
             }
         }
         else
         {
             // Off a part: ten times the zoom's speed.
-            f[2] = zoomed(0x100);
-            r[2].ud[0] = 0x41200000;
-            f[1] = r[2].uw[0];
-            f[22] = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[1], f[22]), f[2]);
-            f[0] = bozo::fmul(call.ctx, f[1], f[20]);
-            f[20] = bozo::fmul(call.ctx, f[0], f[2]);
+            f8 = asFloat(*Pointer<uint32_t>((w.editCursorZoom << 2) + (frame + 0) + 256));
+            f5 = 10.0f * f5 * f8;
+            f7 = 10.0f * f7 * f8;
         }
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = sx(0x2694d0);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        local(0xa0) = f[22];
-        local(0xa8) = f[20];
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x189b80, 0x1803a0)) // LimitEditCursorPos
-            return;
-    limited:
+        n6 = frame + 0xa0;
+        *Pointer<Quad>(n6) = *Pointer<Quad>(0x2694d0);
+        *Pointer<uint32_t>(frame + 0xa0) = f5.bits;
+        *Pointer<uint32_t>(frame + 0xa8) = f7.bits;
+        LimitEditCursorPos(frame + 0x90, n6);
+        c = 0.0f == asFloat(*Pointer<uint32_t>(frame + 0xa0));
+        if (c)
+            c = 0.0f == asFloat(*Pointer<uint32_t>(frame + 0xa8));
+        if (!c)
+            w.drawPartsNameCount = 0;
+        if (areas)
         {
-            f[1] = 0;
-            f[0] = local(0xa0);
-            bool c = bozo::ps2f::eq(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-            {
-                f[0] = local(0xa8);
-                c = bozo::ps2f::eq(f[1], f[0]);
-                call.leaveCondition(c);
-            }
-            if (!c) // it moved: the message's wait ends
-                world().drawPartsNameCount = 0;
+            CEditArea_GetGrid(areas, frame + 0xb0, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
+            f9 = CEditArea_GetUnitSize(areas) / 2.0f;
+            *Pointer<uint32_t>(frame + 0x90) = (asFloat(*Pointer<uint32_t>(frame + 0xb0)) + f9).bits;
+            *Pointer<uint32_t>(n5) = (asFloat(*Pointer<uint32_t>(frame + 0xb8)) + f9).bits;
+            CFrame_SetPosition(*Pointer<uint32_t>(0x2a1f60), frame + 0x90);
         }
-        if (r[16].ud[0] != 0)
-        {
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            cursor();
-            if (call.callGuest(8, 0x16ec90, 0x1803f4)) // CEditArea::GetGrid
-                return;
-        grid:
-            r[4] = r[16];
-            if (call.callGuest(8, kUnitSize, 0x180400))
-                return;
-        gridUnit:
-            r[2].ud[0] = 0x40000000;
-            f[1] = bozo::fdiv(call.ctx, f[0], r[2].uw[0]);
-            f[0] = local(0xb0);
-            local(0x90) = bozo::fadd(call.ctx, f[0], f[1]);
-            f[0] = local(0xb8);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-            word(call, r[17].uw[0]) = f[0];
-            r[4].ud[0] = sx(gpWord(call, kCursor));
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            if (call.callGuest(8, 0x127ee0, 0x180438)) // CFrame::SetPosition(float *)
-                return;
-        }
-    placed:
-        camera();
-        if (call.callGuest(8, 0x17f2c0, 0x180448)) // MoveCamera
-            return;
-    moved:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.editCursorZoom) << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
-        camera();
-        f[12] = DC_ELEMENT(MoveEditCursorFrame, zoomDistances, call.ram, r[3].uw[0] + 0xe0);
-        if (call.callGuest(8, 0x124b70, 0x180468)) // CCameraFollow::SetDistance
-            return;
-    distanced:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.editCursorZoom) << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
-        camera();
-        f[12] = DC_ELEMENT(MoveEditCursorFrame, zoomHeights, call.ram, r[3].uw[0] + 0xf0);
-        if (call.callGuest(8, 0x124bb0, 0x180488)) // CCameraFollow::SetHeight
-            return;
-    heightened:
-        r[3].ud[0] = sx(world().mapNo);
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
+        MoveCamera(0x1d34840);
+        CCameraFollow_SetDistance(0x1d34840, asFloat(Pointer<MoveEditCursorFrame>(frame + 0)->zoomDistances[w.editCursorZoom]));
+        CCameraFollow_SetHeight(0x1d34840, asFloat(Pointer<MoveEditCursorFrame>(frame + 0)->zoomHeights[w.editCursorZoom]));
+        if (w.mapNo == 4)
         {
             // Map 4: the distance and height scaled, the speed halved.
-            {
-                uint32_t &d = zoomed(0xe0);
-                f[1] = gpWord(call, -0x7d64);
-                f[0] = d;
-            }
-            f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-            camera();
-            if (call.callGuest(8, 0x124b70, 0x1804c0))
-                return;
-        distance4:
-            {
-                uint32_t &h = zoomed(0xf0);
-                f[1] = gpWord(call, kHalf);
-                f[0] = h;
-            }
-            f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-            camera();
-            if (call.callGuest(8, 0x124bb0, 0x1804e8))
-                return;
-        height4:
-            f[1] = local(0x100);
-            f[0] = bozo::fmul(call.ctx, f[1], gpWord(call, kHalf));
-            local(0x100) = f[0];
+            CCameraFollow_SetDistance(0x1d34840, asFloat(*Pointer<uint32_t>(0x2a1a8c)) * asFloat(*Pointer<uint32_t>((w.editCursorZoom << 2) + (frame + 0) + 224)));
+            CCameraFollow_SetHeight(0x1d34840, asFloat(*Pointer<uint32_t>(0x2a1890)) * asFloat(*Pointer<uint32_t>((w.editCursorZoom << 2) + (frame + 0) + 240)));
+            *Pointer<uint32_t>(frame + 0x100) = (asFloat(*Pointer<uint32_t>(frame + 0x100)) * asFloat(*Pointer<uint32_t>(0x2a1890))).bits;
         }
-        f[12] = zoomed(0x100);
-        r[4].ud[0] = sx(gpWord(call, kCursor));
-        f[13] = f[12];
-        f[14] = f[12];
-        if (call.callGuest(8, 0x127f50, 0x18051c)) // CFrame::SetScale
-            return;
-    scaled:
-        r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.editCursorZoom))) < 2 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        f10 = asFloat(*Pointer<uint32_t>((w.editCursorZoom << 2) + (frame + 0) + 256));
+        CFrame_SetScale2(*Pointer<uint32_t>(0x2a1f60), f10, f10, f10);
+        if (w.editCursorZoom >= 2)
             w.editCursorZoom = 0;
-        r[4].ud[0] = sx(gpWord(call, kCursor));
-        cursor();
-        if (call.callGuest(8, 0x127e80, 0x180548)) // CFrame::SetPosition
-            return;
-    positioned:
-        if (cursorFrame(0xc0, 0x18055c))
-            return;
-    partPosition:
+        CFrame_SetPosition2(*Pointer<uint32_t>(0x2a1f60), asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
+        sceVu0CopyVector(frame + 0xc0, *Pointer<uint32_t>(0x2a1f60) + 544);
         // The part's angle turned by keys (2 left, 1 right) once it reached the last one; -1..2, wrapping.
+        if (asFloat(*Pointer<uint32_t>(0x2a1918)) * Float(int(w.edAngle)) / 2.0f == asFloat(w.edAngleNow))
         {
-            angle();
-            f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-            f[0] = world().edAngleNow;
-            const bool c = bozo::ps2f::eq(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto wrap;
-        }
-        r[4].ud[0] = 2;
-        r[5] = r[4];
-        if (call.callGuest(8, kPadDown, 0x1805a0))
-            return;
-    turnLeft:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(world().edAngle);
-            world().edAngleWas = r[2].uw[0];
-            r[2].ud[0] = sx(r[2].uw[0] - 1);
-            world().edAngle = r[2].uw[0];
-        }
-        else
-        {
-            if (padDown(1, 0x1805d0))
-                return;
-        turnRight:
-            if (r[2].ud[0] != 0)
+            if (EdPadDown(2, 2))
             {
-                r[2].ud[0] = sx(world().edAngle);
-                world().edAngleWas = r[2].uw[0];
-                r[2].ud[0] = sx(r[2].uw[0] + 1);
-                world().edAngle = r[2].uw[0];
+                edAngle = w.edAngle;
+                w.edAngleWas = edAngle;
+                w.edAngle = edAngle - 1;
+            }
+            else if (EdPadDown(1, 2))
+            {
+                edAngle2 = w.edAngle;
+                w.edAngleWas = edAngle2;
+                w.edAngle = edAngle2 + 1;
             }
         }
-    wrap:
-        r[2].ud[0] = sx(world().edAngle);
-        r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-            world().edAngle = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(world().edAngle);
-        r[1].ud[0] = sd(r[2].ud[0]) < -1 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 2;
-            world().edAngle = 2;
-        }
-        angle();
-        f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[12] = world().edAngleNow;
-        f[14] = gpWord(call, -0x7f80);
-        r[4] = {};
-        if (call.callGuest(8, 0x1239d0, 0x18064c)) // AngleInterpolate
-            return;
-    interpolated:
-        world().edAngleNow = f[0];
-        r[16].ud[0] = sx(mode());
-        r[2].ud[0] = sx(world().nowFocusParts);
-        world().edPartsWas = r[2].uw[0];
-        if (groundAt(0x1a1960, 0x180678)) // CEditGround::GetParts
-            return;
-    parts:
-        world().nowFocusParts = r[2].uw[0];
-        r[2].ud[0] = sbyte(w.editCursorStaticStarted);
-        if (r[2].ud[0] == 0)
+        if (int(w.edAngle) >= 3)
+            w.edAngle = -1;
+        if (int(w.edAngle) < -1)
+            w.edAngle = 2;
+        w.edAngleNow = AngleInterpolate(asFloat(w.edAngleNow), asFloat(*Pointer<uint32_t>(0x2a1918)) * Float(int(w.edAngle)) / 2.0f, asFloat(*Pointer<uint32_t>(0x2a1870)), 0).bits;
+        mode = w.editMenuStatus.mode;
+        w.edPartsWas = w.nowFocusParts;
+        w.nowFocusParts = CEditGround_GetParts(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
+        if (!w.editCursorStaticStarted)
         {
             w.editCursorStatic = 0;
-            r[2].ud[0] = 1;
             w.editCursorStaticStarted = 1;
         }
         // Build (modes 0 and 1): a key sets the part.
-        r[2].ud[0] = sx(mode());
-        r[1].ud[0] = r[2].ud[0] < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        if (uint32_t(w.editMenuStatus.mode) < 2 && EdPadDown(64, 2))
         {
-            if (padDown(0x40, 0x1806b8))
-                return;
-        setKey:
-            if (r[2].ud[0] != 0)
+            n7 = 13;
+            if (w.mapNo == 4)
+                n7 = 333;
+            setMapParts = CEditGround_SetMapParts(w.editGround, w.edCursorPart, asFloat(*Pointer<uint32_t>(frame + 0xc0)), asFloat(*Pointer<uint32_t>(frame + 0xc4)), asFloat(*Pointer<uint32_t>(frame + 0xc8)), w.edAngle);
+            if (setMapParts >= 0)
             {
-                r[19].ud[0] = 0xd;
-                r[3].ud[0] = sx(world().mapNo);
-                r[2].ud[0] = 4;
-                if (r[3].ud[0] == r[2].ud[0])
-                    r[19].ud[0] = 0x14d;
-                r[4].ud[0] = sx(world().editGround);
-                r[5].ud[0] = sx(world().edCursorPart);
-                f[12] = local(0xc0);
-                f[13] = local(0xc4);
-                f[14] = local(0xc8);
-                r[6].ud[0] = sx(world().edAngle);
-                if (call.callGuest(8, 0x1a0470, 0x1806f8)) // CEditGround::SetMapParts
-                    return;
-            set:
-                if (sd(r[2].ud[0]) >= 0)
+                CEditGround_SetBuildEffect(w.editGround, setMapParts);
+                SndSePlay(n7, -1, 0);
+                partsInfo = Pointer<EditPartRecord>(CEditPartsInfo_GetPartsInfo(0x1d19bf0, w.edCursorPart));
+                // Mode 1, or the part's last one set: back to the move mode, the part and its angle dropped.
+                if (w.editMenuStatus.mode != 1)
                 {
-                    r[4].ud[0] = sx(world().editGround);
-                    r[5] = r[2];
-                    if (call.callGuest(8, 0x1a19e0, 0x180710)) // CEditGround::SetBuildEffect
-                        return;
-                effect:
-                    r[4] = r[19];
-                    r[5].ud[0] = sx(0xffffffff);
-                    r[6] = {};
-                    if (call.callGuest(8, 0x15a6b0, 0x180724)) // SndSePlay
-                        return;
-                sound:
-                    r[2].ud[0] = 0x1d20000;
-                    r[4].ud[0] = sx(0x1d19bf0);
-                    r[5].ud[0] = sx(world().edCursorPart);
-                    if (call.callGuest(8, 0x199fd0, 0x180738)) // CEditPartsInfo::GetPartsInfo
-                        return;
-                info:
-                    // Mode 1, or the part's last one set: back to the move mode, the part and its angle dropped.
-                    r[4].ud[0] = sx(mode());
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] != r[3].ud[0])
-                    {
-                        if (r[2].ud[0] == 0)
-                            goto moveMode;
-                        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[2].uw[0]));
-                        if (sd(r[3].ud[0]) <= 0)
-                            goto moveMode;
-                        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[2].uw[0]));
-                        if (r[2].ud[0] != r[3].ud[0])
-                            goto moveMode;
-                    }
-                    r[16].ud[0] = 3;
-                    r[2].ud[0] = sx(0xffffffff);
-                    world().edCursorPart = r[2].uw[0];
-                    world().edAngle = 0;
-                    world().edAngleWas = 0;
+                    if (!partsInfo)
+                        goto L1;
+                    totalCount = partsInfo->totalCount;
+                    if (totalCount <= 0 || partsInfo->placedCount != totalCount)
+                        goto L1;
                 }
+                mode = 3;
+                w.edCursorPart = -1;
+                w.edAngle = 0;
+                w.edAngleWas = 0;
             }
         }
-    moveMode:
+    L1:
         // Move (mode 3): a key deletes the part under the cursor, the part focused, a key picks one up.
-        r[3].ud[0] = sx(mode());
-        r[2].ud[0] = 3;
-        if (r[3].ud[0] == r[2].ud[0])
+        if (w.editMenuStatus.mode == 3)
         {
-            if (padDown(0x80, 0x1807a4))
-                return;
-        deleteKey:
-            if (r[2].ud[0] != 0)
+            if (EdPadDown(128, 2) && CEditGround_DeleteMapParts(w.editGround, frame + 0x110, frame + 0x114, asFloat(*Pointer<uint32_t>(frame + 0xc0)), asFloat(*Pointer<uint32_t>(frame + 0xc4)), asFloat(*Pointer<uint32_t>(frame + 0xc8))) >= 0)
+                DoEdSePlay(14, -1);
+            n8 = frame + 0xc4;
+            n9 = frame + 0xc8;
+            CEditGround_SetFocusParts(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0xc0)), asFloat(*Pointer<uint32_t>(n8)), asFloat(*Pointer<uint32_t>(n9)));
+            if (EdPadDown(64, 2))
             {
-                r[4].ud[0] = sx(world().editGround);
-                r[5].ud[0] = sx(call.sp() + 0x110);
-                r[6].ud[0] = sx(call.sp() + 0x114);
-                f[12] = local(0xc0);
-                f[13] = local(0xc4);
-                f[14] = local(0xc8);
-                if (call.callGuest(8, kDelete, 0x1807cc)) // CEditGround::DeleteMapParts
-                    return;
-            deleted:
-                if (sd(r[2].ud[0]) >= 0)
+                nowFocusParts = w.nowFocusParts;
+                if (nowFocusParts)
                 {
-                    r[4].ud[0] = 0xe;
-                    r[5].ud[0] = sx(0xffffffff);
-                    if (call.callGuest(8, 0x18a110, 0x1807e4)) // EdSePlay
-                        return;
-                }
-            }
-        focus:
-            r[20].ud[0] = sx(call.sp() + 0xc4);
-            r[19].ud[0] = sx(call.sp() + 0xc8);
-            r[4].ud[0] = sx(world().editGround);
-            f[12] = local(0xc0);
-            f[13] = word(call, r[20].uw[0]);
-            f[14] = word(call, r[19].uw[0]);
-            if (call.callGuest(8, 0x1a1d00, 0x180804)) // CEditGround::SetFocusParts
-                return;
-        focused:
-            if (padDown(0x40, 0x180814))
-                return;
-        pickKey:
-            if (r[2].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(world().nowFocusParts);
-                if (r[4].ud[0] != 0)
-                {
-                    if (call.callGuest(8, kWidth, 0x180830)) // CMapParts::GetWidth
-                        return;
-                pickWidth:
-                    r[21] = r[2];
-                    r[4].ud[0] = sx(world().nowFocusParts);
-                    if (call.callGuest(8, kHeight, 0x180840)) // CMapParts::GetHeight
-                        return;
-                pickHeight:
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[2].uw[0]);
-                    if (sd(r[2].ud[0]) > 0)
+                    width = CMapParts_GetWidth(nowFocusParts);
+                    if (width * CMapParts_GetHeight(w.nowFocusParts) > 0)
                     {
                         // A part with an area: its place kept (0x1D35C40, 0x1D359C0 with the ground's height), the cursor on it.
-                        r[4].ud[0] = sx(world().nowFocusParts);
-                        r[2].ud[0] = 0x1d30000;
-                        r[5].ud[0] = sx(0x1d35c40);
-                        if (call.callGuest(8, kPosition, 0x180860)) // CMapParts::GetPosition
-                            return;
-                    pickPos1:
-                        r[4].ud[0] = sx(world().nowFocusParts);
-                        r[2].ud[0] = 0x1d30000;
-                        r[5].ud[0] = sx(0x1d359c0);
-                        if (call.callGuest(8, kPosition, 0x180874))
-                            return;
-                    pickPos2:
-                        if (groundAt(kGetAlt, 0x18088c)) // CEditGround::GetAlt
-                            return;
-                    pickAlt:
-                        r[1].ud[0] = 0x1d30000;
-                        nowPartsCursorPos(call.ram).y = f[0];
-                        f[20] = word(call, r[18].uw[0]);
-                        r[4].ud[0] = sx(world().nowFocusParts);
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        if (call.callGuest(8, kPosition, 0x1808a8))
-                            return;
-                    pickPos3:
-                        word(call, r[18].uw[0]) = f[20];
-                        r[1].ud[0] = 0x1d30000;
-                        nowCursorPos(call.ram).y = f[20];
+                        CMapParts_GetPosition(w.nowFocusParts, 0x1d35c40);
+                        CMapParts_GetPosition(w.nowFocusParts, 0x1d359c0);
+                        nowPartsCursorPos().y = CEditGround_GetAlt(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5))).bits;
+                        f11 = asFloat(*Pointer<uint32_t>(n4));
+                        CMapParts_GetPosition(w.nowFocusParts, frame + 0x90);
+                        *Pointer<uint32_t>(n4) = f11.bits;
+                        nowCursorPos().y = f11.bits;
                     }
                 }
-                r[4].ud[0] = sx(world().editGround);
-                r[5].ud[0] = sx(call.sp() + 0x118);
-                r[6].ud[0] = sx(call.sp() + 0x11c);
-                f[12] = local(0xc0);
-                f[13] = word(call, r[20].uw[0]);
-                f[14] = word(call, r[19].uw[0]);
-                if (call.callGuest(8, kDelete, 0x1808d4))
-                    return;
-            picked:
-                if (sd(r[2].ud[0]) >= 0)
+                if (CEditGround_DeleteMapParts(w.editGround, frame + 0x118, frame + 0x11c, asFloat(*Pointer<uint32_t>(frame + 0xc0)), asFloat(*Pointer<uint32_t>(n8)), asFloat(*Pointer<uint32_t>(n9))) >= 0)
                 {
                     // Picked up: build mode 1 with the part and its angle.
-                    r[16].ud[0] = 1;
-                    r[4].ud[0] = sx(local(0x118));
-                    world().edCursorPart = r[4].uw[0];
-                    r[3].ud[0] = sx(local(0x11c));
-                    world().edAngle = r[3].uw[0];
-                    f[1] = bozo::fmul(call.ctx, gpWord(call, kAngleStep), bozo::ps2f::fromInt(r[3].uw[0]));
-                    r[2].ud[0] = 0x40000000;
-                    f[0] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-                    world().edAngleNow = f[0];
-                    world().edAngleWas = r[3].uw[0];
-                    r[1].ud[0] = 0x1d20000;
-                    world().editMenuStatus.part = r[4].uw[0];
+                    mode = 1;
+                    n10 = *Pointer<uint32_t>(frame + 0x118);
+                    w.edCursorPart = n10;
+                    n11 = *Pointer<uint32_t>(frame + 0x11c);
+                    w.edAngle = n11;
+                    w.edAngleNow = (asFloat(*Pointer<uint32_t>(0x2a1918)) * Float(n11) / 2.0f).bits;
+                    w.edAngleWas = n11;
+                    w.editMenuStatus.part = n10;
                 }
             }
         }
-        mode() = r[16].uw[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, kDown2, 0x180940)) // CGamePad::Down
-            return;
-    clearKey:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(world().editGround);
-            if (call.callGuest(8, 0x1a5510, 0x180954)) // CEditGround::Clear
-                return;
-        }
-    cleared:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, kDown2, 0x180968))
-            return;
-    saveKey:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(world().editGround);
-            r[5] = {};
-            if (call.callGuest(8, 0x1a4780, 0x180980)) // CEditGround::Save
-                return;
-        }
-    saved:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x10;
-        if (call.callGuest(8, kDown2, 0x180994))
-            return;
-    loadKey:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(world().editGround);
-            r[5] = {};
-            if (call.callGuest(8, 0x1a4910, 0x1809ac)) // CEditGround::Load
-                return;
-        }
-    loaded:
+        w.editMenuStatus.mode = mode;
+        if (CGamePad_Down2(kPad, 64))
+            CEditGround_Clear(w.editGround);
+        if (CGamePad_Down2(kPad, 32))
+            CEditGround_Save(w.editGround, 0);
+        if (CGamePad_Down2(kPad, 16))
+            CEditGround_Load(w.editGround, 0);
         // On the ground's area the cursor stays above the ground.
-        if (groundAt(kAreaCode, 0x1809c4))
-            return;
-    areaCode:
-        if (sd(r[2].ud[0]) >= 0)
+        if (CEditGround_GetAreaCode(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5))) >= 0)
         {
-            if (groundAt(kGetAlt, 0x1809e4))
-                return;
-        alt:
-            {
-                f[13] = word(call, r[18].uw[0]);
-                const bool c = bozo::ps2f::lt(f[13], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto framed;
-            }
-            r[4].ud[0] = sx(world().editGround);
-            f[12] = local(0x90);
-            f[14] = word(call, r[17].uw[0]);
-            if (call.callGuest(8, kGetAlt, 0x180a0c))
-                return;
-        altSet:
-            word(call, r[18].uw[0]) = f[0];
+            alt = CEditGround_GetAlt(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
+            f12 = asFloat(*Pointer<uint32_t>(n4));
+            if (f12 < alt)
+                *Pointer<uint32_t>(n4) = CEditGround_GetAlt(w.editGround, asFloat(*Pointer<uint32_t>(frame + 0x90)), f12, asFloat(*Pointer<uint32_t>(n5))).bits;
         }
-    framed:
-        r[4].ud[0] = sx(gpWord(call, kCursor));
-        cursor();
-        if (call.callGuest(8, 0x127e80, 0x180a28))
-            return;
-    framePos:
-        r[2].ud[0] = 0x1d30000;
-        r[4].ud[0] = sx(0x1d35c50);
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kCopy, 0x180a3c))
-            return;
-    copied3:
+        CFrame_SetPosition2(*Pointer<uint32_t>(0x2a1f60), asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
+        sceVu0CopyVector(0x1d35c50, frame + 0x90);
         // The message window: the part's atora message (a new part closes the old one), held while it moves.
-        r[4].ud[0] = sx(world().nowFocusParts);
-        if (r[4].ud[0] != 0)
+        nowFocusParts2 = w.nowFocusParts;
+        if (nowFocusParts2)
         {
-            if (call.callGuest(8, kWidth, 0x180a50))
-                return;
-        width:
-            r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            if (CMapParts_GetWidth(nowFocusParts2) >= 2)
+                CMapParts_GetHeight(w.nowFocusParts);
+            editNameMes().textVars[0] = GetAtraMsgNo(w.mapNo, Pointer<CMapParts>(w.nowFocusParts)->partsNo);
+            if (w.edPartsWas != w.nowFocusParts)
+                ClsMes_MakeMesWin(0x1d21450, -1);
+            if (w.drawPartsNameCount > 0)
             {
-                r[4].ud[0] = sx(world().nowFocusParts);
-                if (call.callGuest(8, kHeight, 0x180a68))
-                    return;
+                ClsMes_MakeMesWin(0x1d21450, -1);
+                w.partsNameNum = -1;
             }
-        height:
-            r[2].ud[0] = sx(world().nowFocusParts);
-            r[4].ud[0] = sx(world().mapNo);
-            r[5].ud[0] = sx(DC_FIELD(CMapParts, partsNo, call.ram, r[2].uw[0]));
-            if (call.callGuest(8, 0x218cc0, 0x180a7c)) // GetAtraMsgNo
-                return;
-        msgNo:
-            r[1].ud[0] = 0x1d20000;
-            editNameMes(call.ram).textVars[0] = r[2].uw[0];
-            r[3].ud[0] = sx(world().edPartsWas);
-            r[2].ud[0] = sx(world().nowFocusParts);
-            if (r[3].ud[0] != r[2].ud[0])
+            else
             {
-                if (mesWin(0xffffffff, 0x180aa8))
-                    return;
+                ClsMes_MakeMesWin(0x1d21450, 1);
+                w.partsNameNum = editNameMes().cols;
             }
-        mesNew:
-            r[2].ud[0] = sx(world().drawPartsNameCount);
-            if (sd(r[2].ud[0]) > 0)
-            {
-                if (mesWin(0xffffffff, 0x180ac8))
-                    return;
-            mesMoved:
-                r[2].ud[0] = sx(0xffffffff);
-                world().partsNameNum = r[2].uw[0];
-                goto mesDone;
-            }
-            if (mesWin(1, 0x180aec))
-                return;
-        mesShown:
-            r[1].ud[0] = 0x1d20000;
-            r[2].ud[0] = sx(editNameMes(call.ram).cols);
-            world().partsNameNum = r[2].uw[0];
         }
         else
-        {
-            if (mesWin(0xffffffff, 0x180b14))
-                return;
-        }
-    mesDone:
-        r[2].ud[0] = sx(world().drawPartsNameCount);
-        world().drawPartsNameCount = r[2].uw[0] - 1;
-        r[2].ud[0] = sx(world().drawPartsNameCount);
-        if (sd(r[2].ud[0]) < 0)
-            world().drawPartsNameCount = 0;
-        camera();
-        if (call.callGuest(8, 0x124b00, 0x180b40)) // CCameraFollow::FollowOn
-            return;
-    followOn:
-        camera();
-        cursor();
-        if (call.callGuest(8, 0x124ae0, 0x180b5c)) // CCameraFollow::SetFollow
-            return;
-    followed:
+            ClsMes_MakeMesWin(0x1d21450, -1);
+        w.drawPartsNameCount--;
+        if (w.drawPartsNameCount < 0)
+            w.drawPartsNameCount = 0;
+        CCameraFollow_FollowOn(0x1d34840);
+        CCameraFollow_SetFollow(0x1d34840, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(n4)), asFloat(*Pointer<uint32_t>(n5)));
         // The help line by the mode: the walk's (-1, with CheckEditToWalk), the build's, the move's.
-        r[4].ud[0] = sx(mode());
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x17fd20, 0x180b7c)) // CheckEditToWalk
-                return;
-        walk:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x1737c0, 0x180b88)) // EdEditMainHelpMes
-                return;
-        }
-    helpMain:
-        r[3].ud[0] = sx(mode());
-        r[1].ud[0] = r[3].ud[0] < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(world().edCursorPart);
-            if (call.callGuest(8, 0x173880, 0x180ba8)) // EdEditBuildHelpMes
-                return;
-        }
-    helpBuild:
-        r[4].ud[0] = sx(mode());
-        r[3].ud[0] = 3;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            if (call.callGuest(8, 0x173930, 0x180bc4)) // EdEditMoveHelpMes
-                return;
-        }
-    out:
-        f[24] = local(0x10);
-        f[23] = local(0xc);
-        f[22] = local(8);
-        f[21] = local(4);
-        f[20] = local(0);
-        call.close(0x120, saves);
+        if (w.editMenuStatus.mode == -1)
+            EdEditMainHelpMes(CheckEditToWalk(frame + 0xd0));
+        if (uint32_t(w.editMenuStatus.mode) < 2)
+            EdEditBuildHelpMes(w.edCursorPart);
+        if (w.editMenuStatus.mode == 3)
+            EdEditMoveHelpMes();
     }
-    DC_RESUMES(0x1800c0, 0x180190, 0x1801a0, 0x1801b0, 0x1801c8, 0x1801e8, 0x180200, 0x180238, 0x18024c, 0x180268,
-               0x180284, 0x1802a0, 0x1802b8, 0x1802c8, 0x1802dc, 0x1802ec, 0x180308, 0x180330, 0x1803a0, 0x1803f4,
-               0x180400, 0x180438, 0x180448, 0x180468, 0x180488, 0x1804c0, 0x1804e8, 0x18051c, 0x180548, 0x18055c,
-               0x1805a0, 0x1805d0, 0x18064c, 0x180678, 0x1806b8, 0x1806f8, 0x180710, 0x180724, 0x180738, 0x1807a4,
-               0x1807cc, 0x1807e4, 0x180804, 0x180814, 0x180830, 0x180840, 0x180860, 0x180874, 0x18088c, 0x1808a8,
-               0x1808d4, 0x180940, 0x180954, 0x180968, 0x180980, 0x180994, 0x1809ac, 0x1809c4, 0x1809e4, 0x180a0c,
-               0x180a28, 0x180a3c, 0x180a50, 0x180a68, 0x180a7c, 0x180aa8, 0x180ac8, 0x180aec, 0x180b14, 0x180b40,
-               0x180b5c, 0x180b7c, 0x180b88, 0x180ba8, 0x180bc4);
 
     // void MoveCamera(CCameraFollow *camera) at 0x17F2C0: the right stick turns and raises the follow camera (its
     // height up to 30, unless edDebugCamera), the shoulder buttons turn it.
@@ -2413,7 +1424,7 @@ namespace dc::game
             {
                 if (Pointer<EdEventParam>(0x1d196a0)->kind == 1)
                 {
-                    if (!at_105420(edMoveCharaInfo().eventParam.point + 48, 0x29ac80))
+                    if (!strcmp(edMoveCharaInfo().eventParam.point + 48, 0x29ac80))
                         RunEvent(130, 0x1d34540);
                     else if (EdPadDown(64, 1) && !EdCheckViewMode() && !w.edEventLock)
                     {
@@ -5299,8 +4310,8 @@ namespace dc::game
         callAt<void>(Pointer<CCharacterVtbl>(edChara5->chara.vtable)->clothStep, int(edChara5.address), 0);
         for (int i = 0; turn(i < 10); i++)
         {
-            int n2 = (i << 5) + i;
-            int n3 = (n2 + (n2 << 2)) << 5;
+            int n2 = i * 33;
+            int n3 = n2 * 160;
             Member(CNPCharacter, fadeStepOnce, uint32_t(n3 + 0x1d27018)) = 128;
             Member(CNPCharacter, shown, uint32_t(n3 + 0x1d27004)) = 0;
         }
@@ -5313,8 +4324,8 @@ namespace dc::game
                 if (i2 >= 10)
                     return;
                 loopTurned();
-                int n4 = (i2 << 5) + i2;
-                int n5 = ((n4 + (n4 << 2)) << 5) + 0x1d25b90;
+                int n4 = i2 * 33;
+                int n5 = n4 * 160 + 0x1d25b90;
                 CNPCharacter_Step(n5);
                 CCharacter_ClothStep(n5, 0);
                 i2++;
@@ -5698,10 +4709,9 @@ namespace dc::game
     }
 
     // int GotoDungeon(): the dungeon asked for.
-    DC_FUNCTION(0x17ece0, "GotoDungeon__Fv", int, GotoDungeon, ())
+    DC_FUNCTION(0x17ece0, "GotoDungeon__Fv", void, GotoDungeon, ())
     {
         world().gotoDungeon = 1;
-        return 1;
     }
 
     // void PauseOffCheck(): back from the menu once the pause is off.
@@ -5796,8 +4806,8 @@ namespace dc::game
             nPCharacter = nullptr;
             if (i >= 0)
             {
-                n = (i << 5) + i;
-                nPCharacter = Pointer<CNPCharacter>(((n + (n << 2)) << 5) + 0x1d25b90);
+                n = i * 33;
+                nPCharacter = Pointer<CNPCharacter>(n * 160 + 0x1d25b90);
                 n2 = i << 2;
                 npcCollisionOf = Element(EdEventInfo, npcCollisionOf, uint32_t(n2 + 0x1d3d244));
                 if (!CNPCharacter_CheckDraw(nPCharacter))
@@ -5832,7 +4842,7 @@ namespace dc::game
                 CCharacter_FootSoundEnable(edChara2, 0);
             collision = GetCollision(n1_Alloc, frame + 0xa0);
             if (collision >= 201)
-                at_104698(0x29ac90);
+                printf(int(0x29ac90), collision);
             if (collision > 0)
             {
                 Member(FVector, y, uint32_t(n3)) = (asFloat(Member(FVector, y, uint32_t(n3))) + 20.0f).bits;
@@ -5969,8 +4979,8 @@ namespace dc::game
         int n2 = *Pointer<uint32_t>(n) - 32;
         Pointer<IntRect>(frame + 0x50)->x = *Pointer<uint32_t>(frame + 0x40) - 10;
         Member(IntRect, y, frame + 0x54) = n2;
-        Member(IntRect, w, frame + 0x58) = 32;
-        Member(IntRect, h, frame + 0x5c) = 32;
+        Member(IntRect, w, frame + 0x58) = Float(Float::raw(0x20)).bits;
+        Member(IntRect, h, frame + 0x5c) = Float(Float::raw(0x20)).bits;
         set2DSprite2(0, CTextureManager_GetTexture2(0x1c75870, 2731000, -1), frame + 0x50, 0, 0);
         *Pointer<uint32_t>(frame + 0x40) = 320;
         *Pointer<uint32_t>(n) = 224;
@@ -6006,12 +5016,12 @@ namespace dc::game
         editNameMes().lines[0].y = n8 + 14;
         Pointer<IntRect>(frame + 0x70)->x = 0;
         Member(IntRect, y, frame + 0x74) = n6;
-        Member(IntRect, w, frame + 0x78) = 220;
-        Member(IntRect, h, frame + 0x7c) = 48;
+        Member(IntRect, w, frame + 0x78) = Float(Float::raw(0xdc)).bits;
+        Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x30)).bits;
         Pointer<IntRect>(frame + 0x60)->x = n9;
         Member(IntRect, y, frame + 0x64) = n8;
-        Member(IntRect, w, frame + 0x68) = 220;
-        Member(IntRect, h, frame + 0x6c) = 48;
+        Member(IntRect, w, frame + 0x68) = Float(Float::raw(0xdc)).bits;
+        Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0x30)).bits;
         set2DSprite3(0, CTextureManager_GetTexture2(0x1c75870, 0x29ac00, -1), frame + 0x60, frame + 0x70, 96);
     }
 
@@ -6022,7 +5032,7 @@ namespace dc::game
         World &w = world();
         edScriptBuffer().used = 0;
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        at_105058(frame + 0xa0, 0x29a918);
+        sprintf(int(frame + 0xa0), int(0x29a918), int(w.languageCode));
         GetEditDataDir(frame + 0x20);
         GetEditDataDir(frame + 0x60);
         strcat(frame + 0x20, 0x29a920);
@@ -6116,29 +5126,30 @@ namespace dc::game
     // GetLanguageName(char *): it calls sprintf.
     DC_FUNCTION(0x177790, "GetLanguageName__FPc", void, GetLanguageName, (int a0))
     {
-        if (int(world().languageCode) > 0)
+        int languageCode = world().languageCode;
+        if (languageCode > 0)
         {
-            at_105058(a0, 0x29a910);
+            sprintf(a0, int(0x29a910), languageCode);
             return;
         }
         *Pointer<uint8_t>(a0) = 0;
     }
 
     // GetEditDataDir(char *): it calls strcpy.
-    DC_FUNCTION(0x1777d0, "GetEditDataDir__FPc", int, GetEditDataDir, (int a0))
+    DC_FUNCTION(0x1777d0, "GetEditDataDir__FPc", void, GetEditDataDir, (int a0))
     {
-        return at_105568(a0);
+        strcpy(a0, 0x1d1b3e0);
     }
 
     // cat_end(): a leaf (no calls).
-    DC_FUNCTION(0x1797b0, "cat_end__Fv", int, cat_end, ())
+    DC_FUNCTION(0x1797b0, "cat_end__Fv", void, cat_end, ())
     {
         int i = 0;
         int i2 = 0;
         for (;;)
         {
             if (i2 >= 10)
-                return i;
+                return;
             loopTurned();
             i += i2;
             i2++;

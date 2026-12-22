@@ -34,7 +34,7 @@ namespace dc::game
     }
 
     // SyncDCache(): it calls _sceSDC.
-    DC_ROUTINE(0x114bd8, "SyncDCache", calls, v0)
+    DC_ROUTINE(0x114bd8, "SyncDCache", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {};
@@ -93,20 +93,14 @@ namespace dc::game
     DC_REPLACED(0x114bd8); // the engine answers it by name
 
     // iSyncDCache(): a leaf (no calls).
-    DC_ROUTINE(0x114c50, "iSyncDCache", leaf, v0)
+    DC_FUNCTION(0x114c50, "iSyncDCache", void, iSyncDCache, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = 0xffffffffffff0000ull;
-        r[2].ud[0] = r[2].ud[0] | 0xffc0;
-        r[5].ud[0] = r[5].ud[0] & r[2].ud[0];
-        r[4].ud[0] = r[4].ud[0] & r[2].ud[0];
-        call.tailCall(0x114b30); // _sceSDC, a tail call (it returns to the caller)
-        return;
+        game_sceSDC(a0 & -64, a1 & -64);
     }
     DC_REPLACED(0x114c50);
 
     // InvalidDCache(): it calls _sceIDC.
-    DC_ROUTINE(0x114d10, "InvalidDCache", calls, v0)
+    DC_ROUTINE(0x114d10, "InvalidDCache", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {};
@@ -165,20 +159,14 @@ namespace dc::game
     DC_REPLACED(0x114d10); // the engine answers it by name
 
     // iInvalidDCache(): a leaf (no calls).
-    DC_ROUTINE(0x114d88, "iInvalidDCache", leaf, v0)
+    DC_FUNCTION(0x114d88, "iInvalidDCache", void, iInvalidDCache, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = 0xffffffffffff0000ull;
-        r[2].ud[0] = r[2].ud[0] | 0xffc0;
-        r[5].ud[0] = r[5].ud[0] & r[2].ud[0];
-        r[4].ud[0] = r[4].ud[0] & r[2].ud[0];
-        call.tailCall(0x114c68); // _sceIDC, a tail call (it returns to the caller)
-        return;
+        game_sceIDC(a0 & -64, a1 & -64);
     }
     DC_REPLACED(0x114d88); // the engine answers it by name
 
     // iSuspendThread(): it calls _iSuspendThread, iSignalSema.
-    DC_ROUTINE(0x115328, "iSuspendThread", calls, v0)
+    DC_ROUTINE(0x115328, "iSuspendThread", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {};
@@ -243,70 +231,32 @@ namespace dc::game
     DC_REPLACED(0x115328); // the engine answers it by name
 
     // sceVif1PkRef(): it calls sceVif1PkTerminate.
-    DC_ROUTINE(0x120cd8, "sceVif1PkRef", calls, v0)
+    DC_FUNCTION(0x120cd8, "sceVif1PkRef", int, sceVif1PkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x120d14: goto L120d14;
-        default: break;
-        }
-        call.open(0x70, saves);
-        dword(call, call.sp() + 0x30) = r[19].ud[0];
-        r[19].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x50) = r[21].ud[0];
-        dword(call, call.sp() + 0x40) = r[20].ud[0];
-        r[21].ud[0] = r[8].ud[0] + 0;
-        dword(call, call.sp() + 0x20) = r[18].ud[0];
-        r[20].ud[0] = r[7].ud[0] + 0;
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[18].ud[0] = r[5].ud[0] + 0;
-        dword(call, call.sp()) = r[16].ud[0];
-        r[17].ud[0] = r[6].ud[0] + 0;
-        dword(call, call.sp() + 0x60) = r[31].ud[0];
-        r[16].ud[0] = r[9].ud[0] + 0;
-        if (call.callGuest(8, 0x120c28, 0x120d14)) // sceVif1PkTerminate
-            return;
-    L120d14:
-        r[4].ud[0] = 0x30000000;
-        r[2].ud[0] = sx(word(call, r[19].uw[0]));
-        r[3].ud[0] = 0xffffffff9fff0000ull;
-        r[16].ud[0] = r[16].ud[0] | (r[17].ud[0] | r[4].ud[0]);
-        word(call, r[2].uw[0]) = r[16].uw[0];
-        r[18].ud[0] = r[18].ud[0] & (r[3].ud[0] | 0xffff);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
-        r[31].ud[0] = dword(call, call.sp() + 0x60);
-        r[3].ud[0] = sx(r[2].uw[0] + 0xc);
-        word(call, r[2].uw[0]) = r[18].uw[0];
-        word(call, r[19].uw[0]) = r[3].uw[0];
-        word(call, r[2].uw[0] + 0x4) = r[20].uw[0];
-        word(call, r[2].uw[0] + 0x8) = r[21].uw[0];
-        r[21].ud[0] = dword(call, call.sp() + 0x50);
-        r[20].ud[0] = dword(call, call.sp() + 0x40);
-        r[19].ud[0] = dword(call, call.sp() + 0x30);
-        r[18].ud[0] = dword(call, call.sp() + 0x20);
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        call.close(0x70, saves);
+        sceVif1PkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(n) = a5 | (a2 | 0x30000000);
+        int n2 = n + 4;
+        *Pointer<uint32_t>(n2) = a1 & 0x9fffffff;
+        *Pointer<uint32_t>(a0) = n2 + 12;
+        *Pointer<uint32_t>(n2 + 4) = a3;
+        *Pointer<uint32_t>(n2 + 8) = a4;
+        return n2;
     }
-    DC_RESUMES(0x120cd8, 0x120d14);
     DC_REPLACED(0x120cd8);
 
     // sceVif1PkAddCode(): a leaf (no calls).
-    DC_FUNCTION(0x121010, "sceVif1PkAddCode", int, sceVif1PkAddCode, (int a0, int a1))
+    DC_FUNCTION(0x121010, "sceVif1PkAddCode", void, sceVif1PkAddCode, (int a0, int a1))
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(n) = a1;
-        int n2 = n + 4;
-        *Pointer<uint32_t>(a0) = n2;
-        return n2;
+        *Pointer<uint32_t>(a0) = n + 4;
     }
     DC_REPLACED(0x121010);
 
     // sceVif1PkRefLoadImage(): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, sceVif1PkAlign, sceVif1PkAddCode and others.
-    DC_ROUTINE(0x121058, "sceVif1PkRefLoadImage", calls, v0)
+    DC_ROUTINE(0x121058, "sceVif1PkRefLoadImage", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {};
@@ -492,7 +442,7 @@ namespace dc::game
     DC_REPLACED(0x121058);
 
     // iTerminateThread(): a leaf (no calls).
-    DC_ROUTINE(0x114180, "iTerminateThread", leaf, v0)
+    DC_ROUTINE(0x114180, "iTerminateThread", leaf, none)
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = sx(0xffffffda);
@@ -513,7 +463,7 @@ namespace dc::game
     DC_REPLACED(0x1142a0); // the engine answers it by name
 
     // iResumeThread(): a leaf (no calls).
-    DC_ROUTINE(0x1142c0, "iResumeThread", leaf, v0)
+    DC_ROUTINE(0x1142c0, "iResumeThread", leaf, none)
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = sx(0xffffffc6);
@@ -564,142 +514,48 @@ namespace dc::game
     DC_REPLACED(0x120770); // the port's native renderer builds its packets
 
     // sceGifPkCnt(): it calls sceGifPkTerminate.
-    DC_ROUTINE(0x1207c8, "sceGifPkCnt", calls, v0)
+    DC_FUNCTION(0x1207c8, "sceGifPkCnt", void, sceGifPkCnt, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x1207f4: goto L1207f4;
-        default: break;
-        }
-        call.open(0x50, saves);
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[17].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x30) = r[19].ud[0];
-        dword(call, call.sp() + 0x20) = r[18].ud[0];
-        r[19].ud[0] = r[6].ud[0] + 0;
-        dword(call, call.sp()) = r[16].ud[0];
-        r[18].ud[0] = r[5].ud[0] + 0;
-        dword(call, call.sp() + 0x40) = r[31].ud[0];
-        r[16].ud[0] = r[7].ud[0] + 0;
-        if (call.callGuest(8, 0x120770, 0x1207f4)) // sceGifPkTerminate
-            return;
-    L1207f4:
-        r[3].ud[0] = sx(word(call, r[17].uw[0]));
-        r[4].ud[0] = 0x10000000;
-        r[16].ud[0] = r[16].ud[0] | r[4].ud[0];
-        word(call, r[17].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[3].uw[0]) = r[16].uw[0];
-        r[3].ud[0] = sx(r[3].uw[0] + 0x4);
-        r[31].ud[0] = dword(call, call.sp() + 0x40);
-        r[2].ud[0] = sx(r[3].uw[0] + 0xc);
-        word(call, r[3].uw[0] + 0x4) = r[18].uw[0];
-        word(call, r[17].uw[0]) = r[2].uw[0];
-        word(call, r[3].uw[0] + 0x8) = r[19].uw[0];
-        r[19].ud[0] = dword(call, call.sp() + 0x30);
-        r[18].ud[0] = dword(call, call.sp() + 0x20);
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        word(call, r[3].uw[0]) = 0;
-        call.close(0x50, saves);
+        int sceGifPkTerminate2 = sceGifPkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(a0 + 8) = sceGifPkTerminate2;
+        *Pointer<uint32_t>(n) = a3 | 0x10000000;
+        int n2 = n + 4;
+        *Pointer<uint32_t>(n2 + 4) = a1;
+        *Pointer<uint32_t>(a0) = n2 + 12;
+        *Pointer<uint32_t>(n2 + 8) = a2;
+        *Pointer<uint32_t>(n2) = 0;
     }
-    DC_RESUMES(0x1207c8, 0x1207f4);
     DC_REPLACED(0x1207c8); // the port's native renderer builds its packets
 
     // sceGifPkRef(): it calls sceGifPkTerminate.
-    DC_ROUTINE(0x120840, "sceGifPkRef", calls, v0)
+    DC_FUNCTION(0x120840, "sceGifPkRef", int, sceGifPkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x12087c: goto L12087c;
-        default: break;
-        }
-        call.open(0x70, saves);
-        dword(call, call.sp() + 0x30) = r[19].ud[0];
-        r[19].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x50) = r[21].ud[0];
-        dword(call, call.sp() + 0x40) = r[20].ud[0];
-        r[21].ud[0] = r[8].ud[0] + 0;
-        dword(call, call.sp() + 0x20) = r[18].ud[0];
-        r[20].ud[0] = r[7].ud[0] + 0;
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[18].ud[0] = r[5].ud[0] + 0;
-        dword(call, call.sp()) = r[16].ud[0];
-        r[17].ud[0] = r[6].ud[0] + 0;
-        dword(call, call.sp() + 0x60) = r[31].ud[0];
-        r[16].ud[0] = r[9].ud[0] + 0;
-        if (call.callGuest(8, 0x120770, 0x12087c)) // sceGifPkTerminate
-            return;
-    L12087c:
-        r[4].ud[0] = 0x30000000;
-        r[2].ud[0] = sx(word(call, r[19].uw[0]));
-        r[3].ud[0] = 0xffffffff9fff0000ull;
-        r[16].ud[0] = r[16].ud[0] | (r[17].ud[0] | r[4].ud[0]);
-        word(call, r[2].uw[0]) = r[16].uw[0];
-        r[18].ud[0] = r[18].ud[0] & (r[3].ud[0] | 0xffff);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
-        r[31].ud[0] = dword(call, call.sp() + 0x60);
-        r[3].ud[0] = sx(r[2].uw[0] + 0xc);
-        word(call, r[2].uw[0]) = r[18].uw[0];
-        word(call, r[19].uw[0]) = r[3].uw[0];
-        word(call, r[2].uw[0] + 0x4) = r[20].uw[0];
-        word(call, r[2].uw[0] + 0x8) = r[21].uw[0];
-        r[21].ud[0] = dword(call, call.sp() + 0x50);
-        r[20].ud[0] = dword(call, call.sp() + 0x40);
-        r[19].ud[0] = dword(call, call.sp() + 0x30);
-        r[18].ud[0] = dword(call, call.sp() + 0x20);
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        call.close(0x70, saves);
+        sceGifPkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(n) = a5 | (a2 | 0x30000000);
+        int n2 = n + 4;
+        *Pointer<uint32_t>(n2) = a1 & 0x9fffffff;
+        *Pointer<uint32_t>(a0) = n2 + 12;
+        *Pointer<uint32_t>(n2 + 4) = a3;
+        *Pointer<uint32_t>(n2 + 8) = a4;
+        return n2;
     }
-    DC_RESUMES(0x120840, 0x12087c);
     DC_REPLACED(0x120840); // the port's native renderer builds its packets
 
     // sceGifPkEnd(): it calls sceGifPkTerminate.
-    DC_ROUTINE(0x1208d8, "sceGifPkEnd", calls, v0)
+    DC_FUNCTION(0x1208d8, "sceGifPkEnd", void, sceGifPkEnd, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x120904: goto L120904;
-        default: break;
-        }
-        call.open(0x50, saves);
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[17].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x30) = r[19].ud[0];
-        dword(call, call.sp() + 0x20) = r[18].ud[0];
-        r[19].ud[0] = r[6].ud[0] + 0;
-        dword(call, call.sp()) = r[16].ud[0];
-        r[18].ud[0] = r[5].ud[0] + 0;
-        dword(call, call.sp() + 0x40) = r[31].ud[0];
-        r[16].ud[0] = r[7].ud[0] + 0;
-        if (call.callGuest(8, 0x120770, 0x120904)) // sceGifPkTerminate
-            return;
-    L120904:
-        r[3].ud[0] = sx(word(call, r[17].uw[0]));
-        r[4].ud[0] = 0x70000000;
-        r[16].ud[0] = r[16].ud[0] | r[4].ud[0];
-        word(call, r[17].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[3].uw[0]) = r[16].uw[0];
-        r[3].ud[0] = sx(r[3].uw[0] + 0x4);
-        r[31].ud[0] = dword(call, call.sp() + 0x40);
-        r[2].ud[0] = sx(r[3].uw[0] + 0xc);
-        word(call, r[3].uw[0] + 0x4) = r[18].uw[0];
-        word(call, r[17].uw[0]) = r[2].uw[0];
-        word(call, r[3].uw[0] + 0x8) = r[19].uw[0];
-        r[19].ud[0] = dword(call, call.sp() + 0x30);
-        r[18].ud[0] = dword(call, call.sp() + 0x20);
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        word(call, r[3].uw[0]) = 0;
-        call.close(0x50, saves);
+        int sceGifPkTerminate2 = sceGifPkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(a0 + 8) = sceGifPkTerminate2;
+        *Pointer<uint32_t>(n) = a3 | 0x70000000;
+        int n2 = n + 4;
+        *Pointer<uint32_t>(n2 + 4) = a1;
+        *Pointer<uint32_t>(a0) = n2 + 12;
+        *Pointer<uint32_t>(n2 + 8) = a2;
+        *Pointer<uint32_t>(n2) = 0;
     }
-    DC_RESUMES(0x1208d8, 0x120904);
     DC_REPLACED(0x1208d8); // the port's native renderer builds its packets
 
     // sceGifPkReserve(): a leaf (no calls).
@@ -712,86 +568,56 @@ namespace dc::game
     DC_REPLACED(0x120950); // the port's native renderer builds its packets
 
     // sceGifPkOpenGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120968, "sceGifPkOpenGifTag", int, sceGifPkOpenGifTag, (int a0, Quad a1))
+    DC_FUNCTION(0x120968, "sceGifPkOpenGifTag", void, sceGifPkOpenGifTag, (int a0, Quad a1))
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<Quad>(n) = a1;
         *Pointer<uint32_t>(a0) = n + 16;
         *Pointer<uint32_t>(a0 + 12) = n;
-        return n;
     }
     DC_REPLACED(0x120968); // the port's native renderer builds its packets
 
     // sceGifPkCloseGifTag(): a leaf (no calls).
-    DC_ROUTINE(0x120980, "sceGifPkCloseGifTag", leaf, v0)
+    DC_FUNCTION(0x120980, "sceGifPkCloseGifTag", int, sceGifPkCloseGifTag, (int a0))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int n = *Pointer<uint32_t>(a0 + 12);
+        int n2 = 16;
+        int n3 = *Pointer<uint32_t>(a0);
+        uint64_t n4 = *Pointer<uint64_t>(n);
+        int i = n3;
+        uint64_t n5 = n4 & 0xc00000000000000;
+        int n6 = ((n3 - n) >> 3) - 2;
+        uint64_t n7 = n4 >> 60;
+        int n8 = uint32_t(n6) >> 1;
+        if (n7)
+            n2 = n7;
+        if (n5)
+            n8 = n6;
+        *Pointer<uint32_t>(a0 + 12) = 0;
+        uint64_t n9 = uint64_t(uint32_t(n8 + n2 - 1) / uint32_t(n2));
+        *Pointer<uint64_t>(n) = n4 + n9;
+        if (i & 12)
         {
-        case 0x1209f8: goto L1209f8;
-        default: break;
+            do
+            {
+                *Pointer<uint32_t>(i) = 0;
+                i += 4;
+                n9 = uint64_t(i & 12);
+            } while (turn(n9));
         }
-        r[10].ud[0] = r[4].ud[0] + 0;
-        r[7].ud[0] = 0xc000;
-        r[8].ud[0] = sx(word(call, r[10].uw[0] + 0xc));
-        r[5].ud[0] = 0x10;
-        r[2].ud[0] = sx(word(call, r[10].uw[0]));
-        r[6].ud[0] = dword(call, r[8].uw[0]);
-        r[9].ud[0] = r[2].ud[0] + 0;
-        r[7].ud[0] = r[6].ud[0] & (r[7].ud[0] << 44);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0] - r[8].uw[0]) >> 3) - 0x2);
-        r[4].ud[0] = r[6].ud[0] >> 60;
-        r[2].ud[0] = sx(r[3].uw[0] >> 1);
-        if (r[4].ud[0] != 0) r[5].ud[0] = r[4].ud[0];
-        if (r[7].ud[0] != 0) r[2].ud[0] = r[3].ud[0];
-        if (r[5].ud[0] == 0)
-        {
-            call.ctx->pc = 0x1209c4;
-            bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            goto L1209c8;
-        }
-    L1209c8:
-        word(call, r[10].uw[0] + 0xc) = 0;
-        r[2].ud[0] = sx((r[2].uw[0] + r[5].uw[0]) - 0x1);
-        r[3].ud[0] = r[9].ud[0] & 0xc;
-        bozo::divu(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[5].uw[0]);
-        r[2].ud[0] = call.ctx->lo;
-        r[2].ud[0] = (r[2].ud[0] << 32) >> 32;
-        r[6].ud[0] = r[6].ud[0] + r[2].ud[0];
-        {
-            const bool c = r[3].ud[0] == 0;
-            dword(call, r[8].uw[0]) = r[6].ud[0];
-            if (c)
-                goto L120a14;
-        }
-        for (;;)
-        {
-        L1209f8:
-            word(call, r[9].uw[0]) = 0;
-            r[9].ud[0] = sx(r[9].uw[0] + 0x4);
-            r[2].ud[0] = r[9].ud[0] & 0xc;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1209f8))
-                return;
-        }
-    L120a14:
-        word(call, r[10].uw[0]) = r[9].uw[0];
-        return;
+        *Pointer<uint32_t>(a0) = i;
+        return n9;
     }
-    DC_RESUMES(0x120980, 0x1209f8);
     DC_REPLACED(0x120980); // the port's native renderer builds its packets
 
     // sceGifPkAddGsAD(): a leaf (no calls).
-    DC_FUNCTION(0x120a20, "sceGifPkAddGsAD", int, sceGifPkAddGsAD, (int a0, int a1, uint64_t a2))
+    DC_FUNCTION(0x120a20, "sceGifPkAddGsAD", void, sceGifPkAddGsAD, (int a0, int a1, uint64_t a2))
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint64_t>(n) = a2;
         int n2 = n + 8;
         *Pointer<uint64_t>(n2) = uint64_t(uint32_t(a1));
-        int n3 = n2 + 8;
-        *Pointer<uint32_t>(a0) = n3;
-        return n3;
+        *Pointer<uint32_t>(a0) = n2 + 8;
     }
     DC_REPLACED(0x120a20); // the port's native renderer builds its packets
 
@@ -1002,157 +828,61 @@ namespace dc::game
     DC_REPLACED(0x120c28); // the port's native renderer builds its packets
 
     // sceVif1PkCnt(): it calls sceVif1PkTerminate.
-    DC_ROUTINE(0x120c80, "sceVif1PkCnt", calls, v0)
+    DC_FUNCTION(0x120c80, "sceVif1PkCnt", void, sceVif1PkCnt, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x120c9c: goto L120c9c;
-        default: break;
-        }
-        call.open(0x30, saves);
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[17].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp()) = r[16].ud[0];
-        dword(call, call.sp() + 0x20) = r[31].ud[0];
-        r[16].ud[0] = r[5].ud[0] + 0;
-        if (call.callGuest(8, 0x120c28, 0x120c9c)) // sceVif1PkTerminate
-            return;
-    L120c9c:
-        r[4].ud[0] = sx(word(call, r[17].uw[0]));
-        r[3].ud[0] = 0x10000000;
-        r[16].ud[0] = r[16].ud[0] | r[3].ud[0];
-        word(call, r[17].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[4].uw[0]) = r[16].uw[0];
-        r[4].ud[0] = sx(r[4].uw[0] + 0x4);
-        word(call, r[17].uw[0] + 0xc) = 0;
-        r[2].ud[0] = sx(r[4].uw[0] + 0x4);
-        r[31].ud[0] = dword(call, call.sp() + 0x20);
-        word(call, r[17].uw[0]) = r[2].uw[0];
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        word(call, r[4].uw[0]) = 0;
-        call.close(0x30, saves);
+        int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
+        *Pointer<uint32_t>(n) = a1 | 0x10000000;
+        int n2 = n + 4;
+        *Pointer<uint32_t>(a0 + 12) = 0;
+        *Pointer<uint32_t>(a0) = n2 + 4;
+        *Pointer<uint32_t>(n2) = 0;
     }
-    DC_RESUMES(0x120c80, 0x120c9c);
     DC_REPLACED(0x120c80); // the port's native renderer builds its packets
 
     // sceVif1PkCall(): it calls sceVif1PkTerminate.
-    DC_ROUTINE(0x120d70, "sceVif1PkCall", calls, v0)
+    DC_FUNCTION(0x120d70, "sceVif1PkCall", void, sceVif1PkCall, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x120d94: goto L120d94;
-        default: break;
-        }
-        call.open(0x40, saves);
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[17].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x20) = r[18].ud[0];
-        dword(call, call.sp()) = r[16].ud[0];
-        r[18].ud[0] = r[5].ud[0] + 0;
-        dword(call, call.sp() + 0x30) = r[31].ud[0];
-        r[16].ud[0] = r[6].ud[0] + 0;
-        if (call.callGuest(8, 0x120c28, 0x120d94)) // sceVif1PkTerminate
-            return;
-    L120d94:
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
-        r[3].ud[0] = 0x50000000;
-        r[16].ud[0] = r[16].ud[0] | r[3].ud[0];
-        r[4].ud[0] = 0xffffffff9fff0000ull;
-        word(call, r[5].uw[0]) = r[16].uw[0];
-        r[4].ud[0] = r[4].ud[0] | 0xffff;
-        r[5].ud[0] = sx(r[5].uw[0] + 0x4);
-        r[18].ud[0] = r[18].ud[0] & r[4].ud[0];
-        r[3].ud[0] = sx(r[5].uw[0] + 0x4);
-        word(call, r[17].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[5].uw[0]) = r[18].uw[0];
-        word(call, r[17].uw[0]) = r[3].uw[0];
-        word(call, r[17].uw[0] + 0xc) = 0;
-        r[31].ud[0] = dword(call, call.sp() + 0x30);
-        r[18].ud[0] = dword(call, call.sp() + 0x20);
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        call.close(0x40, saves);
+        int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(n) = a2 | 0x50000000;
+        int n2 = n + 4;
+        *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
+        *Pointer<uint32_t>(n2) = a1 & 0x9fffffff;
+        *Pointer<uint32_t>(a0) = n2 + 4;
+        *Pointer<uint32_t>(a0 + 12) = 0;
     }
-    DC_RESUMES(0x120d70, 0x120d94);
     DC_REPLACED(0x120d70); // the port's native renderer builds its packets
 
     // sceVif1PkEnd(): it calls sceVif1PkTerminate.
-    DC_ROUTINE(0x120de0, "sceVif1PkEnd", calls, v0)
+    DC_FUNCTION(0x120de0, "sceVif1PkEnd", void, sceVif1PkEnd, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x120dfc: goto L120dfc;
-        default: break;
-        }
-        call.open(0x30, saves);
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        r[17].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp()) = r[16].ud[0];
-        dword(call, call.sp() + 0x20) = r[31].ud[0];
-        r[16].ud[0] = r[5].ud[0] + 0;
-        if (call.callGuest(8, 0x120c28, 0x120dfc)) // sceVif1PkTerminate
-            return;
-    L120dfc:
-        r[4].ud[0] = sx(word(call, r[17].uw[0]));
-        r[3].ud[0] = 0x70000000;
-        r[16].ud[0] = r[16].ud[0] | r[3].ud[0];
-        word(call, r[17].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[4].uw[0]) = r[16].uw[0];
-        r[4].ud[0] = sx(r[4].uw[0] + 0x4);
-        word(call, r[17].uw[0] + 0xc) = 0;
-        r[2].ud[0] = sx(r[4].uw[0] + 0x4);
-        r[31].ud[0] = dword(call, call.sp() + 0x20);
-        word(call, r[17].uw[0]) = r[2].uw[0];
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        word(call, r[4].uw[0]) = 0;
-        call.close(0x30, saves);
+        int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
+        *Pointer<uint32_t>(n) = a1 | 0x70000000;
+        int n2 = n + 4;
+        *Pointer<uint32_t>(a0 + 12) = 0;
+        *Pointer<uint32_t>(a0) = n2 + 4;
+        *Pointer<uint32_t>(n2) = 0;
     }
-    DC_RESUMES(0x120de0, 0x120dfc);
     DC_REPLACED(0x120de0); // the port's native renderer builds its packets
 
     // sceVif1PkOpenDirectCode(): it calls sceVif1PkAlign.
-    DC_ROUTINE(0x120e38, "sceVif1PkOpenDirectCode", calls, v0)
+    DC_FUNCTION(0x120e38, "sceVif1PkOpenDirectCode", int, sceVif1PkOpenDirectCode, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x120e5c: goto L120e5c;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[6].ud[0] = 3;
-        dword(call, call.sp() + 0x10) = r[17].ud[0];
-        dword(call, call.sp()) = r[16].ud[0];
-        r[17].ud[0] = r[5].ud[0] + 0;
-        r[16].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x20) = r[31].ud[0];
-        r[5].ud[0] = 2;
-        if (call.callGuest(8, 0x120f90, 0x120e5c)) // sceVif1PkAlign
-            return;
-    L120e5c:
-        r[5].ud[0] = sx(word(call, r[16].uw[0]));
-        r[2].ud[0] = 0xffffffffd0000000ull;
-        r[4].ud[0] = 0x50000000;
-        r[31].ud[0] = dword(call, call.sp() + 0x20);
-        r[3].ud[0] = sx(r[5].uw[0] + 0x4);
-        if (r[17].ud[0] != 0) r[4].ud[0] = r[2].ud[0];
-        word(call, r[16].uw[0]) = r[3].uw[0];
-        word(call, r[16].uw[0] + 0xc) = r[5].uw[0];
-        r[17].ud[0] = dword(call, call.sp() + 0x10);
-        r[16].ud[0] = dword(call, call.sp());
-        word(call, r[5].uw[0]) = r[4].uw[0];
-        call.close(0x30, saves);
+        sceVif1PkAlign(a0, 2, 3);
+        int n = *Pointer<uint32_t>(a0);
+        int n2 = 0x50000000;
+        int n3 = n + 4;
+        if (a1)
+            n2 = 0xd0000000;
+        *Pointer<uint32_t>(a0) = n3;
+        *Pointer<uint32_t>(a0 + 12) = n;
+        *Pointer<uint32_t>(n) = n2;
+        return 0xd0000000;
     }
-    DC_RESUMES(0x120e38, 0x120e5c);
     DC_REPLACED(0x120e38); // the port's native renderer builds its packets
 
     // sceVif1PkCloseDirectCode(): a leaf (no calls).
@@ -1168,74 +898,43 @@ namespace dc::game
     DC_REPLACED(0x120e90); // the port's native renderer builds its packets
 
     // sceVif1PkOpenGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120ec0, "sceVif1PkOpenGifTag", int, sceVif1PkOpenGifTag, (int a0, Quad a1))
+    DC_FUNCTION(0x120ec0, "sceVif1PkOpenGifTag", void, sceVif1PkOpenGifTag, (int a0, Quad a1))
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<Quad>(n) = a1;
         *Pointer<uint32_t>(a0) = n + 16;
         *Pointer<uint32_t>(a0 + 20) = n;
-        return n;
     }
     DC_REPLACED(0x120ec0); // the port's native renderer builds its packets
 
     // sceVif1PkCloseGifTag(): a leaf (no calls).
-    DC_ROUTINE(0x120ed8, "sceVif1PkCloseGifTag", leaf, v0)
+    DC_FUNCTION(0x120ed8, "sceVif1PkCloseGifTag", void, sceVif1PkCloseGifTag, (int a0))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int n = *Pointer<uint32_t>(a0 + 20);
+        int n2 = 16;
+        int n3 = *Pointer<uint32_t>(a0);
+        uint64_t n4 = *Pointer<uint64_t>(n);
+        int i = n3;
+        uint64_t n5 = n4 & 0xc00000000000000;
+        int n6 = ((n3 - n) >> 3) - 2;
+        uint64_t n7 = n4 >> 60;
+        int n8 = uint32_t(n6) >> 1;
+        if (n7)
+            n2 = n7;
+        if (n5)
+            n8 = n6;
+        *Pointer<uint32_t>(a0 + 20) = 0;
+        *Pointer<uint64_t>(n) = n4 + uint64_t(uint32_t(n8 + n2 - 1) / uint32_t(n2));
+        if (i & 12)
         {
-        case 0x120f50: goto L120f50;
-        default: break;
+            do
+            {
+                *Pointer<uint32_t>(i) = 0;
+                i += 4;
+            } while (turn(i & 12));
         }
-        r[10].ud[0] = r[4].ud[0] + 0;
-        r[7].ud[0] = 0xc000;
-        r[8].ud[0] = sx(word(call, r[10].uw[0] + 0x14));
-        r[5].ud[0] = 0x10;
-        r[2].ud[0] = sx(word(call, r[10].uw[0]));
-        r[6].ud[0] = dword(call, r[8].uw[0]);
-        r[9].ud[0] = r[2].ud[0] + 0;
-        r[7].ud[0] = r[6].ud[0] & (r[7].ud[0] << 44);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0] - r[8].uw[0]) >> 3) - 0x2);
-        r[4].ud[0] = r[6].ud[0] >> 60;
-        r[2].ud[0] = sx(r[3].uw[0] >> 1);
-        if (r[4].ud[0] != 0) r[5].ud[0] = r[4].ud[0];
-        if (r[7].ud[0] != 0) r[2].ud[0] = r[3].ud[0];
-        if (r[5].ud[0] == 0)
-        {
-            call.ctx->pc = 0x120f1c;
-            bozo_break(call.ram, call.ctx, call.rt, 0x7);
-            goto L120f20;
-        }
-    L120f20:
-        word(call, r[10].uw[0] + 0x14) = 0;
-        r[2].ud[0] = sx((r[2].uw[0] + r[5].uw[0]) - 0x1);
-        r[3].ud[0] = r[9].ud[0] & 0xc;
-        bozo::divu(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[5].uw[0]);
-        r[2].ud[0] = call.ctx->lo;
-        r[2].ud[0] = (r[2].ud[0] << 32) >> 32;
-        r[6].ud[0] = r[6].ud[0] + r[2].ud[0];
-        {
-            const bool c = r[3].ud[0] == 0;
-            dword(call, r[8].uw[0]) = r[6].ud[0];
-            if (c)
-                goto L120f6c;
-        }
-        for (;;)
-        {
-        L120f50:
-            word(call, r[9].uw[0]) = 0;
-            r[9].ud[0] = sx(r[9].uw[0] + 0x4);
-            r[2].ud[0] = r[9].ud[0] & 0xc;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x120f50))
-                return;
-        }
-    L120f6c:
-        word(call, r[10].uw[0]) = r[9].uw[0];
-        return;
+        *Pointer<uint32_t>(a0) = i;
     }
-    DC_RESUMES(0x120ed8, 0x120f50);
     DC_REPLACED(0x120ed8); // the port's native renderer builds its packets
 
     // sceVif1PkReserve(): a leaf (no calls).
@@ -1248,7 +947,7 @@ namespace dc::game
     DC_REPLACED(0x120f78); // the port's native renderer builds its packets
 
     // sceVif1PkAlign(): a leaf (no calls).
-    DC_FUNCTION(0x120f90, "sceVif1PkAlign", int, sceVif1PkAlign, (int a0, int a1, int a2))
+    DC_FUNCTION(0x120f90, "sceVif1PkAlign", void, sceVif1PkAlign, (int a0, int a1, int a2))
     {
         int n = *Pointer<uint32_t>(a0);
         int n2 = -1u >> ((32 - ((a1 + 2) & 31)) & 31);
@@ -1256,21 +955,19 @@ namespace dc::game
         int n4 = n3 + 1;
         if (uint32_t(n3) < uint32_t(n))
             n3 = n4 + n2;
-        int n5 = uint32_t(n) < uint32_t(n3);
-        int n6 = n + 4;
-        if (!n5)
-            return n5;
+        int n5 = n + 4;
+        if (uint32_t(n) >= uint32_t(n3))
+            return;
         *Pointer<uint32_t>(n) = 0;
         for (;;)
         {
-            *Pointer<uint32_t>(a0) = n6;
-            int n7 = uint32_t(n6) < uint32_t(n3);
-            if (!n7)
-                return n7;
+            *Pointer<uint32_t>(a0) = n5;
+            if (uint32_t(n5) >= uint32_t(n3))
+                return;
             loopTurned();
-            int n8 = n6;
-            n6 = n8 + 4;
-            *Pointer<uint32_t>(n8) = 0;
+            int n6 = n5;
+            n5 = n6 + 4;
+            *Pointer<uint32_t>(n6) = 0;
         }
     }
     DC_REPLACED(0x120f90); // the port's native renderer builds its packets
@@ -1290,7 +987,7 @@ namespace dc::game
     DC_REPLACED(0x121028); // the port's native renderer builds its packets
 
     // kputchar(): a leaf (no calls).
-    DC_ROUTINE(0x115aa8, "kputchar", leaf, v0)
+    DC_ROUTINE(0x115aa8, "kputchar", leaf, none)
     {
         auto &r = call.ctx->r;
         switch (call.from)
@@ -1318,7 +1015,7 @@ namespace dc::game
     DC_RESUMES(0x115aa8, 0x115ab0);
 
     // sceVpu0Reset(): a leaf (no calls).
-    DC_ROUTINE(0x122268, "sceVpu0Reset", leaf, v0)
+    DC_ROUTINE(0x122268, "sceVpu0Reset", leaf, none)
     {
         auto &r = call.ctx->r;
         r[2].ud[0] = 0x10000000;

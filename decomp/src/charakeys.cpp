@@ -848,19 +848,19 @@ namespace dc::game
             CCollisionData_Set(w.dunCollision, frame + 0x50, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
             Pointer<CCollisionData> dunCollision(w.dunCollision);
             int lastSet = dunCollision->lastSet;
-            Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->word64 = w.nowWeaponHave + 28;
+            Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->word64 = w.nowWeaponHave + 28;
             Pointer<CCollisionData> dunCollision2(w.dunCollision);
             int lastSet2 = dunCollision2->lastSet;
-            Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision2.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+            Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision2.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
             Pointer<CCollisionData> dunCollision3(w.dunCollision);
             int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
             int lastSet3 = dunCollision3->lastSet;
-            Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision3.address)->attribute = weaponElementAttr;
+            Pointer<CollisionEntry>(lastSet3 * 160 + dunCollision3.address)->attribute = weaponElementAttr;
             Pointer<CCollisionData> dunCollision4(w.dunCollision);
             int lastSet4 = dunCollision4->lastSet;
-            Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision4.address)->tagKind = 2;
+            Pointer<CollisionEntry>(lastSet4 * 160 + dunCollision4.address)->tagKind = 2;
             int lastSet5 = dunCollision4->lastSet;
-            Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->tagId = 1;
+            Pointer<CollisionEntry>(lastSet5 * 160 + dunCollision4.address)->tagId = 1;
         }
         if (motionFrame >= 482.0f && motionFrame < asFloat(*Pointer<uint32_t>(0x2a1cbc)))
         {
@@ -999,19 +999,19 @@ namespace dc::game
         World &w = world();
         Pointer<CCollisionData> dunCollision(w.dunCollision);
         int lastSet = dunCollision->lastSet;
-        Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->word64 = w.nowWeaponHave + 28;
+        Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->word64 = w.nowWeaponHave + 28;
         Pointer<CCollisionData> dunCollision2(w.dunCollision);
         int lastSet2 = dunCollision2->lastSet;
-        Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision2.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+        Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision2.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
         Pointer<CCollisionData> dunCollision3(w.dunCollision);
         int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
         int lastSet3 = dunCollision3->lastSet;
-        Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision3.address)->attribute = weaponElementAttr;
+        Pointer<CollisionEntry>(lastSet3 * 160 + dunCollision3.address)->attribute = weaponElementAttr;
         Pointer<CCollisionData> dunCollision4(w.dunCollision);
         int lastSet4 = dunCollision4->lastSet;
-        Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision4.address)->tagKind = a1;
+        Pointer<CollisionEntry>(lastSet4 * 160 + dunCollision4.address)->tagKind = a1;
         int lastSet5 = dunCollision4->lastSet;
-        Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->tagId = a0;
+        Pointer<CollisionEntry>(lastSet5 * 160 + dunCollision4.address)->tagId = a0;
     }
 
     // GetFishFileName(int): a leaf (no calls).

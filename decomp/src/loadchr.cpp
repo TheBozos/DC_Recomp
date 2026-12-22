@@ -53,7 +53,7 @@ namespace dc::game
             if (stackString)
             {
                 GetFileName(frame + 0x50, stackString);
-                at_104698(0x29b0f0);
+                printf(int(0x29b0f0), int(frame + 0x50));
                 int n3 = (i2 << 2) + kFiles;
                 *Pointer<uint32_t>(n3) = readBuffer;
                 LoadFileBG(frame + 0x50, *Pointer<uint32_t>(n3), frame + 0xdc);
@@ -154,8 +154,8 @@ namespace dc::game
             {
                 int _buffer = get_buffer();
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (int(Member(LoadCharaTextureScriptFrame, fileSize, frame + 0x15c)) >> 4) + 1);
-                at_1033b0(n1_Alloc, packFile2, Member(LoadCharaTextureScriptFrame, fileSize, frame + 0x15c));
-                Pointer<LoadCharaTextureScriptFrame> loadCharaTextureScriptFrame((((i << 1) + i) << 2) + (frame + 0));
+                memcpy(n1_Alloc, packFile2, Member(LoadCharaTextureScriptFrame, fileSize, frame + 0x15c));
+                Pointer<LoadCharaTextureScriptFrame> loadCharaTextureScriptFrame(i * 12 + (frame + 0));
                 loadCharaTextureScriptFrame->textures[0].slot = n2;
                 loadCharaTextureScriptFrame->textures[0].value = 0;
                 loadCharaTextureScriptFrame->textures[0].name = n1_Alloc;
@@ -188,8 +188,8 @@ namespace dc::game
             {
                 int _buffer = get_buffer();
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (int(Member(LoadSpriteTextureScriptFrame, fileSize, frame + 0x13c)) >> 4) + 1);
-                at_1033b0(n1_Alloc, packFile2, Member(LoadSpriteTextureScriptFrame, fileSize, frame + 0x13c));
-                Pointer<LoadSpriteTextureScriptFrame> loadSpriteTextureScriptFrame((((i << 1) + i) << 2) + (frame + 0));
+                memcpy(n1_Alloc, packFile2, Member(LoadSpriteTextureScriptFrame, fileSize, frame + 0x13c));
+                Pointer<LoadSpriteTextureScriptFrame> loadSpriteTextureScriptFrame(i * 12 + (frame + 0));
                 loadSpriteTextureScriptFrame->textures[0].slot = 45;
                 loadSpriteTextureScriptFrame->textures[0].value = 0;
                 loadSpriteTextureScriptFrame->textures[0].name = n1_Alloc;
@@ -221,8 +221,8 @@ namespace dc::game
             {
                 int _buffer = get_buffer();
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (int(Member(LoadBgSpriteTextureScriptFrame, fileSize, frame + 0x13c)) >> 4) + 1);
-                at_1033b0(n1_Alloc, packFile2, Member(LoadBgSpriteTextureScriptFrame, fileSize, frame + 0x13c));
-                Pointer<LoadBgSpriteTextureScriptFrame> loadBgSpriteTextureScriptFrame((((i << 1) + i) << 2) + (frame + 0));
+                memcpy(n1_Alloc, packFile2, Member(LoadBgSpriteTextureScriptFrame, fileSize, frame + 0x13c));
+                Pointer<LoadBgSpriteTextureScriptFrame> loadBgSpriteTextureScriptFrame(i * 12 + (frame + 0));
                 loadBgSpriteTextureScriptFrame->textures[0].slot = 46;
                 loadBgSpriteTextureScriptFrame->textures[0].value = 0;
                 loadBgSpriteTextureScriptFrame->textures[0].name = n1_Alloc;
@@ -257,8 +257,8 @@ namespace dc::game
             {
                 int _buffer = get_buffer();
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (int(Member(LoadTextureScriptFrame, fileSize, frame + 0x14c)) >> 4) + 1);
-                at_1033b0(n1_Alloc, packFile2, Member(LoadTextureScriptFrame, fileSize, frame + 0x14c));
-                Pointer<LoadTextureScriptFrame> loadTextureScriptFrame((((i << 1) + i) << 2) + (frame + 0));
+                memcpy(n1_Alloc, packFile2, Member(LoadTextureScriptFrame, fileSize, frame + 0x14c));
+                Pointer<LoadTextureScriptFrame> loadTextureScriptFrame(i * 12 + (frame + 0));
                 loadTextureScriptFrame->textures[0].slot = n2;
                 loadTextureScriptFrame->textures[0].value = 0;
                 loadTextureScriptFrame->textures[0].name = n1_Alloc;

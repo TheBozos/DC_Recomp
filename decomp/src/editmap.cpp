@@ -345,7 +345,7 @@ namespace dc::game
     DC_FUNCTION(0x1741e0, "InitInfo__Fv", void, InitInfo, ())
     {
         World &w = world();
-        at_103568(w.editMapInfo, 0, 0x2c260);
+        memset(w.editMapInfo, 0, 0x2c260);
         // Each table: its first word set before the loop (as the original), then each entry's.
         Pointer<EditMapInfo>(w.editMapInfo)->objAnimes[0].type = -1;
         for (int i = 0; turn(i < 128); i++)
@@ -379,99 +379,47 @@ namespace dc::game
     // arguments (ints as they are, strings packed in words) written into sp + 0x90 after it; then the ends marked, the
     // counters kept in the info, for maps 0..4 the 16 entrances' names and places from 0x267070, and with no lights
     // of its own the 12 default ones from 0x266FB0. 1.
-    DC_ROUTINE(0x174390, "LoadEditMapData__FP13EDIT_MAP_INFOPci", calls, v0)
+    DC_FUNCTION(0x174390, "LoadEditMapData__FP13EDIT_MAP_INFOPci", void, LoadEditMapData, (int info, int file, int map))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x103a0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kFrame = 0x103a0, kArgs = 0xfa90; // the interpreter at sp + 0xFB10, its arguments at sp + 0xFF34
-        const auto info = [&] { return w.editMapInfo; };
-        switch (call.from)
+        static constexpr uint32_t kNames[] = {0x25a0, 0x25e0, 0x2620, 0x2660};
+        int i, n, readBuffer, n2, i2, n3, n4, n5, i3, n6;
+        int nextTAG, n7, n8, n9, i4, i5, n10, n11, n12, n13;
+        int i6, editMapInfo, editMapModels, i7, i8, n15, n16;
+        uint64_t n14;
+        Pointer<VillagerInfo> villagerInfo;
+        Pointer<VillagerDefault> villagerDefault;
+        uint32_t n17;
+        Pointer<EditMapInfo> editMapInfo2;
+        w.editMapInfo = info;
+        i = file;
+        for (;;)
         {
-        case 0x1743d4: goto dotCheck;
-        case 0x17441c: goto loaded2;
-        case 0x174440: goto loaded;
-        case 0x174460: goto emptied;
-        case 0x1744d0: goto named;
-        case 0x1745d0: goto slot;
-        case 0x174610: goto compared;
-        case 0x17462c: goto record;
-        case 0x174640: goto argument;
-        case 0x17467c: goto measured;
-        case 0x1746c4: goto recordTest;
-        case 0x1746f0: goto made;
-        case 0x174708: goto handed;
-        case 0x174724: goto tagged;
-        case 0x174740: goto nextTag;
-        case 0x174750: goto tagGot;
-        case 0x174784: goto handled;
-        case 0x1747b4: goto field;
-        case 0x1747e8: goto fieldMeasured;
-        case 0x174808: goto fieldZeroed;
-        case 0x174818: goto fieldCopied;
-        case 0x1749d8: goto entranceNamed;
-        case 0x174978: goto entrance;
-        case 0x174a20: goto light;
-        default: break;
+            n = int8_t(*Pointer<uint8_t>(i));
+            if (!n)
+                goto L1;
+            loopTurned();
+            if (int8_t(n) == 46)
+                break;
+            i++;
         }
-        call.open(kFrame, saves);
-        r[16] = r[5];
-        r[21] = r[6];
-        w.editMapInfo = r[4].uw[0];
-        r[17] = r[16];
-        goto dotTest;
-    dotCheck:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(r[2].ud[0] << 56) >> 56);
-        r[2].ud[0] = 0x2e;
-        if (r[3].ud[0] == 0x2e)
+        i++;
+    L1:
+        if (!LoadFile2(file, w.readBuffer, frame + 0x8c, 0))
         {
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
+            *Pointer<uint8_t>(i + 2) = 103;
+            LoadFile(file, w.readBuffer, frame + 0x8c);
         }
-        else
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-        dotTest:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1743d4))
-                    return;
-                goto dotCheck;
-            }
-        }
-        r[5].ud[0] = sx(world().readBuffer);
-        r[4] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x8c);
-        r[7] = {};
-        if (call.callGuest(8, 0x13f3d0, 0x17441c)) // LoadFile2
-            return;
-    loaded2:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x67;
-            byte(call, r[17].uw[0] + 2) = 0x67; // 'g'
-            r[5].ud[0] = sx(world().readBuffer);
-            r[4] = r[16];
-            r[6].ud[0] = sx(call.sp() + 0x8c);
-            if (call.callGuest(8, 0x13f360, 0x174440)) // LoadFile
-                return;
-        }
-    loaded:
-        r[18].ud[0] = sx(world().readBuffer);
-        r[16].ud[0] = sx(call.sp() + 0x90);
+        readBuffer = w.readBuffer;
+        n2 = frame + 0x90;
         w.editMapLight = 0;
-        r[1].ud[0] = 0x1d20000;
-        editMapDir(call.ram).firstChar = 0;
+        editMapDir().firstChar = 0;
         w.editMapCompiled = 0;
-        if (call.callGuest(8, 0x1741e0, 0x174460)) // InitInfo
-            return;
-    emptied:
+        InitInfo();
         w.editMapImages = 0;
         w.editMapCleared = 0;
         w.editMapModels = 0;
-        r[2].ud[0] = 1;
         w.editMapObjAnimes = 1;
         w.editMapCountB = 1;
         w.editMapCountC = 1;
@@ -482,356 +430,157 @@ namespace dc::game
         w.editMapSky = 0;
         w.editMapModel = 0;
         w.editMapTalker = 0;
-        r[2].ud[0] = sx(0xffffffffu);
         w.editMapPartsNo = -1;
         w.editMapJumpTarget = 0;
-        r[1].ud[0] = 0x1d20000;
-        mapJumpName(call.ram).firstChar = 0;
+        mapJumpName().firstChar = 0;
         w.editMapTimeTable = 0;
         w.editMapWaterSurface = 0;
         w.editMapAreaRects = 0;
         w.editMapMotionParts = 0;
-        r[4].ud[0] = get(info());
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29a7c8); // "scene.scn"
-        if (call.callGuest(8, kStrcpy, 0x1744d0))
-            return;
-    named:
-    {
-        // The defaults: each store as the original makes it (r2 the info, r3 / r4 the value).
-        const auto set = [&](uint32_t off, uint32_t v) {
-            r[2].ud[0] = get(info());
-            word(call, r[2].uw[0] + off) = v;
-        };
-        const auto setHigh = [&](uint32_t off, uint32_t v) {
-            r[2].ud[0] = get(info());
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000);
-            word(call, r[2].uw[0] + off) = v;
-        };
-        r[3].ud[0] = 1;
-        set(0x1be0, 1);
-        set(0x1be4, 0);
-        set(0x1be8, 1);
-        r[3].ud[0] = 0x43a00000;
-        setHigh(0x183ec, 0x43a00000); // 320.0f
-        r[3].ud[0] = 0x44390000;
-        setHigh(0x183f0, 0x44390000); // 740.0f
-        r[4].ud[0] = 2;
-        setHigh(0x183f4, 2);
-        r[3].ud[0] = 0x34;
-        setHigh(0x183f8, 0x34);
-        r[3].ud[0] = 0x20;
-        setHigh(0x183fc, 0x20);
-        r[3].ud[0] = sx(0xffffffffu);
-        set(0x48, 0xffffffff);
-        set(0x4c, 0xffffffff);
-        set(0x50, 2);
-        r[3].ud[0] = 4;
-        set(0x54, 4);
-        r[3].ud[0] = 5;
-        set(0x58, 5);
-        r[3].ud[0] = 0x1e;
-        set(0x5c, 0x1e);
-        set(0x44, 0);
-        f[0] = gpWord(call, -0x7f84);
-        set(0x60, f[0]);
-        set(0x64, 0);
-        f[0] = gpWord(call, -0x7f80);
-        set(0x68, f[0]);
-        f[0] = gpWord(call, -0x7f78);
-        set(0x6c, f[0]);
-    }
-        r[5] = {};
-        goto slotTest;
-    slot:
-        r[4].ud[0] = sx(0xffffffffu);
-        r[3].ud[0] = get(info());
-        r[2].ud[0] = sx((r[5].uw[0] << 2) + r[3].uw[0]);
-        r[1].ud[0] = sx(r[2].uw[0] + 0x20000);
-        DC_ELEMENT(EditMapInfo, peopleList, call.ram, r[2].uw[0] + 0x1a200) = 0xffffffff;
-        r[5].ud[0] = sx(r[5].uw[0] + 1);
-    slotTest:
-        r[2].ud[0] = lessThan(r[5].ud[0], 16) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        strcpy(w.editMapInfo, 0x29a7c8 /* "scene.scn" */);
+        *Pointer<uint32_t>(w.editMapInfo + 7136) = 1;
+        *Pointer<uint32_t>(w.editMapInfo + 7140) = 0;
+        *Pointer<uint32_t>(w.editMapInfo + 7144) = 1;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183ec) = 0x43a00000;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183f0) = 0x44390000;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183f4) = 2;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183f8) = 52;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183fc) = 32;
+        *Pointer<uint32_t>(w.editMapInfo + 72) = -1;
+        *Pointer<uint32_t>(w.editMapInfo + 76) = -1;
+        *Pointer<uint32_t>(w.editMapInfo + 80) = 2;
+        *Pointer<uint32_t>(w.editMapInfo + 84) = 4;
+        *Pointer<uint32_t>(w.editMapInfo + 88) = 5;
+        *Pointer<uint32_t>(w.editMapInfo + 92) = 30;
+        *Pointer<uint32_t>(w.editMapInfo + 68) = 0;
+        *Pointer<uint32_t>(w.editMapInfo + 96) = *Pointer<uint32_t>(0x2a186c);
+        *Pointer<uint32_t>(w.editMapInfo + 100) = 0;
+        *Pointer<uint32_t>(w.editMapInfo + 104) = *Pointer<uint32_t>(0x2a1870);
+        *Pointer<uint32_t>(w.editMapInfo + 108) = *Pointer<uint32_t>(0x2a1878);
+        for (i2 = 0; turn(i2 < 16); i2++)
+            Pointer<EditMapInfo>(w.editMapInfo)->peopleList[i2] = -1;
+        if (!strcmp(i, 0x29a7d8 /* "cfb" */))
         {
-            if (call.checkpoint(32, 0x1745d0))
-                return;
-            goto slot;
-        }
-        r[4] = r[17];
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29a7d8); // "cfb"
-        if (call.callGuest(8, 0x105420, 0x174610)) // strcmp
-            return;
-    compared:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 1;
             w.editMapCompiled = 1;
-            r[16] = r[18];
-            goto recordTest;
-            for (;;)
+            n3 = readBuffer;
+            while (turn(n3 - readBuffer < int(Pointer<FileSize>(frame + 0x8c)->size)))
             {
-            record:
-                r[17].ud[0] = sx(word(call, r[16].uw[0]));
-                r[16].ud[0] = sx(r[16].uw[0] + 4);
-                if (static_cast<int64_t>(r[17].ud[0]) < 0)
-                    goto ended;
-                r[19] = {};
-            argument:
-                r[3].ud[0] = sx(word(call, r[16].uw[0]));
-                r[16].ud[0] = sx(r[16].uw[0] + 4);
-                if (!(static_cast<int64_t>(r[3].ud[0]) < 0))
-                {
-                    r[2].ud[0] = sx((r[19].uw[0] << 2) + call.sp());
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000);
-                    word(call, r[2].uw[0] + kArgs) = r[16].uw[0];
-                    r[19].ud[0] = sx(r[19].uw[0] + 1);
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[16].ud[0] = sx(r[16].uw[0] + 4);
-                        if (call.checkpoint(32, 0x174640))
-                            return;
-                        goto argument;
-                    }
-                    r[4] = r[16];
-                    if (call.callGuest(8, kStrlen, 0x17467c))
-                        return;
-                measured:
-                    r[2].ud[0] = sx(((r[2].uw[0] + 4) >> 2) << 2);
-                    r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-                    if (call.checkpoint(32, 0x174640))
-                        return;
-                    goto argument;
-                }
-                r[4].ud[0] = sx((call.sp() + 0x7a98) + 0x7ff8);
-                r[3].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(kHandlers + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
-                if (call.callGuest(8, r[2].uw[0], 0x1746c4)) // the tag's handler
-                    return;
-            recordTest:
-                r[3].ud[0] = sx(r[16].uw[0] - r[18].uw[0]);
-                r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < static_cast<int64_t>(sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x8c))) ? 1 : 0;
-                if (r[2].ud[0] == 0)
+                n4 = *Pointer<uint32_t>(n3);
+                n5 = n3 + 4;
+                if (n4 < 0)
                     break;
-                if (call.checkpoint(32, 0x17462c))
-                    return;
+                i3 = 0;
+                for (;;)
+                {
+                    n6 = *Pointer<uint32_t>(n5);
+                    n3 = n5 + 4;
+                    if (n6 < 0)
+                        break;
+                    *Pointer<uint32_t>((i3 << 2) + (frame + 0) + 64144) = n3;
+                    i3++;
+                    if (n6)
+                    {
+                        n5 = n3 + 4;
+                        loopTurned();
+                    }
+                    else
+                    {
+                        n5 = n3 + ((uint32_t(strlen(n3) + 4) >> 2) << 2);
+                        loopTurned();
+                    }
+                }
+                callAt<void>(*Pointer<uint32_t>((n4 << 2) + kHandlers), int(frame + 0xfa90));
             }
         }
         else
         {
-            r[4].ud[0] = sx((call.sp() + 0x7b18) + 0x7ff8);
-            if (call.callGuest(8, 0x15f2b0, 0x1746f0)) // CScriptInterpreter::CScriptInterpreter
-                return;
-        made:
-            r[4].ud[0] = sx((call.sp() + 0x7b18) + 0x7ff8);
-            r[5] = r[18];
-            r[6].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x8c));
-            if (call.callGuest(8, 0x15f270, 0x174708)) // CScriptInterpreter::SetScript
-                return;
-        handed:
-            r[2].ud[0] = 0x260000;
-            r[5].ud[0] = sx(kTags);
-            r[4].ud[0] = sx((call.sp() + 0x7b18) + 0x7ff8);
-            r[6].ud[0] = 0x3d;
-            if (call.callGuest(8, 0x15f250, 0x174724)) // CScriptInterpreter::SetTAG
-                return;
-        tagged:
-            r[4].ud[0] = sx((call.sp() + 0x7b18) + 0x7ff8);
-            r[2].ud[0] = 0x270000;
-            r[5].ud[0] = sx(kFunctions);
-            r[6].ud[0] = 1;
-            if (call.callGuest(8, 0x15f260, 0x174740)) // CScriptInterpreter::SetFunction
-                return;
-        nextTag:
-            r[4].ud[0] = sx((call.sp() + 0x7b18) + 0x7ff8);
-            if (call.callGuest(8, 0x15f100, 0x174750)) // CScriptInterpreter::GetNextTAG
-                return;
-        tagGot:
-            r[17] = r[2];
-            if (!(static_cast<int64_t>(r[17].ud[0]) < 0))
+            CScriptInterpreter_construct(frame + 0xfb10);
+            CScriptInterpreter_SetScript(frame + 0xfb10, readBuffer, Pointer<FileSize>(frame + 0x8c)->size);
+            CScriptInterpreter_SetTAG(frame + 0xfb10, kTags, 61);
+            CScriptInterpreter_SetFunction(frame + 0xfb10, kFunctions, 1);
+            do
             {
-                r[22].ud[0] = sx((call.sp() + 0x7f3c) + 0x7ff8);
-                r[4] = r[22];
-                r[3].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(kHandlers + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
-                if (call.callGuest(8, r[2].uw[0], 0x174784)) // the tag's handler
-                    return;
-            handled:
-                word(call, r[16].uw[0]) = r[17].uw[0];
-                r[16].ud[0] = sx(r[16].uw[0] + 4);
-                r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
-                r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
-                r[2].ud[0] = sx(kTags + r[3].uw[0]);
-                r[17].ud[0] = sx(r[2].uw[0] + 4); // the tag's argument kinds (100 bytes a tag)
-                r[18] = {};
-            field:
-                r[2].ud[0] = sx(word(call, r[17].uw[0]));
-                r[17].ud[0] = sx(r[17].uw[0] + 4);
-                if (!(static_cast<int64_t>(r[2].ud[0]) < 0))
+                nextTAG = CScriptInterpreter_GetNextTAG(frame + 0xfb10);
+                if (nextTAG < 0)
+                    break;
+                n7 = frame + 0xff34;
+                callAt<void>(*Pointer<uint32_t>((nextTAG << 2) + kHandlers), n7);
+                *Pointer<uint32_t>(n2) = nextTAG;
+                n8 = n2 + 4;
+                n9 = nextTAG * 5;
+                i4 = n9 * 20 + 0x2679d4;
+                i5 = 0;
+                do
                 {
-                    word(call, r[16].uw[0]) = r[2].uw[0];
-                    r[16].ud[0] = sx(r[16].uw[0] + 4);
-                    if (r[2].ud[0] == 0)
+                    n10 = *Pointer<uint32_t>(i4);
+                    i4 += 4;
+                    if (n10 < 0)
+                        break;
+                    *Pointer<uint32_t>(n8) = n10;
+                    n11 = n8 + 4;
+                    if (!n10)
                     {
-                        r[2].ud[0] = sx(r[18].uw[0] << 2);
-                        r[19].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                        r[4].ud[0] = sx(word(call, r[19].uw[0]));
-                        if (call.callGuest(8, kStrlen, 0x1747e8))
-                            return;
-                    fieldMeasured:
-                        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0] + 4) >> 2));
-                        r[20].ud[0] = sx(r[2].uw[0] << 2);
-                        r[4] = r[16];
-                        r[5] = {};
-                        r[6] = r[20];
-                        if (call.callGuest(8, kMemset, 0x174808))
-                            return;
-                    fieldZeroed:
-                        r[5].ud[0] = sx(word(call, r[19].uw[0]));
-                        r[4] = r[16];
-                        if (call.callGuest(8, kStrcpy, 0x174818))
-                            return;
-                    fieldCopied:
-                        r[16].ud[0] = sx(r[16].uw[0] + r[20].uw[0]);
+                        n12 = n7 + (i5 << 2);
+                        n13 = ((strlen(*Pointer<uint32_t>(n12)) + 4) >> 2) << 2;
+                        memset(n11, 0, n13);
+                        strcpy(n11, *Pointer<uint32_t>(n12));
+                        n8 = n11 + n13;
                     }
                     else
                     {
-                        r[2].ud[0] = sx(word(call, word(call, r[22].uw[0] + (r[18].uw[0] << 2))));
-                        word(call, r[16].uw[0]) = r[2].uw[0];
-                        r[16].ud[0] = sx(r[16].uw[0] + 4);
+                        *Pointer<uint32_t>(n11) = *Pointer<uint32_t>(*Pointer<uint32_t>(n7 + (i5 << 2)));
+                        n8 = n11 + 4;
                     }
-                    r[18].ud[0] = sx(r[18].uw[0] + 1);
-                    if (call.checkpoint(32, 0x1747b4))
-                        return;
-                    goto field;
-                }
-                r[2].ud[0] = sx(0xffffffffu);
-                word(call, r[16].uw[0]) = 0xffffffff;
-                r[16].ud[0] = sx(r[16].uw[0] + 4);
-                if (call.checkpoint(32, 0x174740))
-                    return;
-                goto nextTag;
-            }
-            r[2].ud[0] = sx(0xffffffffu);
-            word(call, r[16].uw[0]) = 0xffffffff;
+                    i5++;
+                } while (turn(true));
+                *Pointer<uint32_t>(n8) = -1;
+                n2 = n8 + 4;
+            } while (turn(true));
+            *Pointer<uint32_t>(n2) = -1;
         }
-    ended:
-    {
-        r[4].ud[0] = get(info());
-        r[3].ud[0] = get(w.editMapImages);
-        DC_MEMBER(EditMapInfo, images[0].name, call.ram, (r[3].uw[0] * 72 + r[4].uw[0]) + 0x9e0) = 0;
-        r[5].ud[0] = sx(0xffffffffu);
-        r[4].ud[0] = get(info());
-        r[3].ud[0] = get(w.editMapImages);
-        r[2].ud[0] = sx(r[3].uw[0] * 72 + r[4].uw[0]);
-        DC_MEMBER(EditMapInfo, images[0].value40, call.ram, r[2].uw[0] + 0xa20) = 0xffffffff;
+        Pointer<EditMapInfo>(w.editMapInfo)->images[w.editMapImages].name = 0;
+        Pointer<EditMapInfo>(w.editMapInfo)->images[w.editMapImages].value40 = -1;
         // The last model's four name bytes, its index x 0x2D8 (mult, mult1, mult, mult).
-        static constexpr uint32_t kNames[4] = {0x25a0, 0x25e0, 0x2620, 0x2660};
-        r[4].ud[0] = 0x2d8;
-        for (int i = 0; i < 4; ++i)
+        for (i6 = 0; i6 < 4; i6++)
         {
-            r[3].ud[0] = get(info());
-            r[2].ud[0] = get(w.editMapModels);
-            r[2].ud[0] = i == 1 ? bozo::mult(call.ctx->hi1, call.ctx->lo1, r[2].uw[0], r[4].uw[0])
-                                : bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            byte(call, r[2].uw[0] + kNames[i]) = 0;
+            editMapInfo = w.editMapInfo;
+            editMapModels = w.editMapModels;
+            n14 = uint64_t(editMapModels * 728);
+            *Pointer<uint8_t>(int(n14) + editMapInfo + kNames[i6]) = 0;
         }
-        const auto keep = [&](uint32_t off, int32_t v) {
-            r[3].ud[0] = get(v);
-            r[2].ud[0] = get(info());
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000);
-            word(call, r[2].uw[0] + off) = r[3].uw[0];
-        };
-        keep(0x1a240, w.editMapObjAnimes);
-        keep(0x1a248, w.editMapCountB);
-        keep(0x1a244, w.editMapCountC);
-        keep(0x1a24c, w.editMapCountD);
-        keep(0x1a250, w.editMapEntrances);
-    }
-        if (!(static_cast<int64_t>(r[21].ud[0]) < 0))
+        *Pointer<uint32_t>(w.editMapInfo + 0x1a240) = w.editMapObjAnimes;
+        *Pointer<uint32_t>(w.editMapInfo + 0x1a248) = w.editMapCountB;
+        *Pointer<uint32_t>(w.editMapInfo + 0x1a244) = w.editMapCountC;
+        *Pointer<uint32_t>(w.editMapInfo + 0x1a24c) = w.editMapCountD;
+        *Pointer<uint32_t>(w.editMapInfo + 0x1a250) = w.editMapEntrances;
+        if (map >= 0 && map < 5)
         {
-            r[1].ud[0] = lessThan(r[21].ud[0], 5) ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            for (i7 = 0; turn(i7 < 16); i7++)
             {
-                r[16] = {};
-                goto entranceTest;
-            entrance:
-                r[2].ud[0] = get(info());
-                r[1].ud[0] = 0x18400;
-                r[17].ud[0] = sx((r[2].uw[0] + (r[16].uw[0] * 0x90)) + r[1].uw[0]);
-                r[2].ud[0] = 0x260000;
-                r[3].ud[0] = sx(0x267070u + ((r[21].uw[0] * 25) << 4));
-                r[2].ud[0] = sx(r[16].uw[0] * 20);
-                r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4] = r[17];
-                r[5].ud[0] = sx(DC_FIELD(VillagerDefault, name, call.ram, r[18].uw[0]));
-                if (call.callGuest(8, kStrcpy, 0x1749d8))
-                    return;
-            entranceNamed:
-                DC_MEMBER(VillagerInfo, number, call.ram, r[17].uw[0] + 0x44) = r[16].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(VillagerDefault, partsNo, call.ram, r[18].uw[0] + 4))));
-                DC_MEMBER(VillagerInfo, partsNo, call.ram, r[17].uw[0] + 0x48) = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(VillagerDefault, partsEntry, call.ram, r[18].uw[0] + 6))));
-                DC_MEMBER(VillagerInfo, partsEntry, call.ram, r[17].uw[0] + 0x4c) = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(VillagerDefault, waitCompEvent, call.ram, r[18].uw[0] + 0x10))));
-                DC_MEMBER(VillagerInfo, waitCompEvent, call.ram, r[17].uw[0] + 0x5c) = r[2].uw[0];
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-            entranceTest:
-                r[2].ud[0] = lessThan(r[16].ud[0], 16) ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x174978))
-                        return;
-                    goto entrance;
-                }
+                villagerInfo = Pointer<VillagerInfo>(w.editMapInfo + i7 * 144 + 0x18400);
+                villagerDefault = Pointer<VillagerDefault>(i7 * 20 + (map * 400 + 0x267070));
+                strcpy(villagerInfo.address, villagerDefault->name);
+                villagerInfo->number = i7;
+                villagerInfo->partsNo = int16_t(villagerDefault->partsNo);
+                villagerInfo->partsEntry = int16_t(villagerDefault->partsEntry);
+                villagerInfo->waitCompEvent = int16_t(villagerDefault->waitCompEvent);
             }
         }
-        r[2].ud[0] = get(info());
-        r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, timeStop, call.ram, r[2].uw[0] + 0x40));
-        if (r[2].ud[0] != 0)
-            goto done;
-        r[3] = {};
-        goto lightTest;
-        for (;;)
+        if (!Pointer<EditMapInfo>(w.editMapInfo)->timeStop)
         {
-        light:
-            r[4].ud[0] = sx(r[3].uw[0] << 4);
-            r[5].ud[0] = sx(r[3].uw[0] << 6);
-            for (uint32_t k = 0; k < 3; ++k)
+            for (i8 = 0; turn(i8 < 12); i8++)
             {
-                r[2].ud[0] = sx(0x266fb0 + 4 * k + r[4].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
-                r[2].ud[0] = get(info());
-                r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-                word(call, r[2].uw[0] + 0x130 + 0x10 * k) = f[0];
+                n15 = i8 << 4;
+                n16 = i8 << 6;
+                for (n17 = 0; n17 < 3; n17++)
+                    *Pointer<uint32_t>(n16 + w.editMapInfo + 304 + 16 * n17) = *Pointer<uint32_t>(4 * n17 + 0x266fb0 + n15);
             }
-            r[3].ud[0] = sx(r[3].uw[0] + 1);
-        lightTest:
-            r[2].ud[0] = lessThan(r[3].ud[0], 12) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x174a20))
-                return;
         }
-    done:
-        r[3].ud[0] = get(info());
-        r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, soundSet, call.ram, r[3].uw[0] + 0x4c));
-        if (static_cast<int64_t>(r[2].ud[0]) < 0)
-        {
-            r[2].ud[0] = 1;
-            DC_MEMBER(EditMapInfo, ambientOff, call.ram, r[3].uw[0] + 0x44) = 1;
-        }
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x103a0;
-        call.close(kFrame, saves);
+        editMapInfo2 = Pointer<EditMapInfo>(w.editMapInfo);
+        if (int(editMapInfo2->soundSet) >= 0)
+            return;
+        editMapInfo2->ambientOff = 1;
     }
-    DC_RESUMES(0x174390, 0x1743d4, 0x17441c, 0x174440, 0x174460, 0x1744d0, 0x1745d0, 0x174610, 0x17462c, 0x174640,
-               0x17467c, 0x1746c4, 0x1746f0, 0x174708, 0x174724, 0x174740, 0x174750, 0x174784, 0x1747b4, 0x1747e8,
-               0x174808, 0x174818, 0x174978, 0x1749d8, 0x174a20);
 
     // The handlers. Each gets the list of its arguments' addresses (a0): an int or float argument is the word at its
     // address, a string argument the address itself. The "current owner" (editMapSky / editMapModel / editMapPart) is
@@ -839,9 +588,9 @@ namespace dc::game
     // eight slots.
 
     // void CommandSCN(void **args): the scene's name, copied to the info's head.
-    DC_FUNCTION(0x174ae0, "CommandSCN__FPPv", void, CommandSCN, (int args))
+    DC_FUNCTION(0x174ae0, "CommandSCN__FPPv", void, CommandSCN, (Pointer<InfoArgs> args))
     {
-        at_105568(world().editMapInfo);
+        strcpy(world().editMapInfo, args->args[0]);
     }
 
     // void CommandLIGHT_NO(void **args): the light the next commands set, 1..12 (kept 0..11).
@@ -907,30 +656,17 @@ namespace dc::game
 
     // void CommandFOG(void **args): the light's fog (20 bytes at +0x8B0): near, far, its colour's three bytes, and
     // two floats.
-    DC_ROUTINE(0x174d70, "CommandFOG__FPPv", leaf, none)
+    DC_FUNCTION(0x174d70, "CommandFOG__FPPv", void, CommandFOG, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const World &w = world();
-        const uint32_t args = r[4].uw[0];
-        static constexpr uint32_t kTo[7] = {0x8b0, 0x8b4, 0x8b8, 0x8b9, 0x8ba, 0x8bc, 0x8c0};
-        for (uint32_t k = 0; k < 7; ++k)
-        {
-            r[3].ud[0] = sx(word(call, args + 4 * k));
-            const bool isByte = k >= 2 && k <= 4;
-            if (isByte)
-                r[7].ud[0] = byte(call, r[3].uw[0]);
-            else
-                f[0] = word(call, r[3].uw[0]);
-            const bool last = k == 6;
-            r[last ? 5 : 6].ud[0] = get(w.editMapInfo);
-            r[last ? 4 : 5].ud[0] = get(w.editMapLight);
-            r[3].ud[0] = sx(static_cast<uint32_t>(w.editMapLight) * 20 + w.editMapInfo);
-            if (isByte)
-                byte(call, r[3].uw[0] + kTo[k]) = static_cast<uint8_t>(r[7].uw[0]);
-            else
-                word(call, r[3].uw[0] + kTo[k]) = f[0];
-        }
+        World &w = world();
+        uint32_t n = args;
+        *Pointer<uint32_t>(w.editMapLight * 20 + w.editMapInfo + 2224) = *Pointer<uint32_t>(*Pointer<uint32_t>(n));
+        *Pointer<uint32_t>(w.editMapLight * 20 + w.editMapInfo + 2228) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 4));
+        *Pointer<uint8_t>(w.editMapLight * 20 + w.editMapInfo + 2232) = *Pointer<uint8_t>(*Pointer<uint32_t>(n + 8));
+        *Pointer<uint8_t>(w.editMapLight * 20 + w.editMapInfo + 2233) = *Pointer<uint8_t>(*Pointer<uint32_t>(n + 12));
+        *Pointer<uint8_t>(w.editMapLight * 20 + w.editMapInfo + 2234) = *Pointer<uint8_t>(*Pointer<uint32_t>(n + 16));
+        *Pointer<uint32_t>(w.editMapLight * 20 + w.editMapInfo + 2236) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 20));
+        *Pointer<uint32_t>(w.editMapLight * 20 + w.editMapInfo + 2240) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 24));
     }
 
     // void CommandBG_COL(void **args): the light's background colour (+0x730).
@@ -959,55 +695,19 @@ namespace dc::game
 
     // void CommandDOF(void **args): the depth of field (+0x183D0): two times (ConvertTime of args 0 and 1), then an
     // int, two floats and two ints.
-    DC_ROUTINE(0x174f80, "CommandDOF__FPPv", calls, none)
+    DC_FUNCTION(0x174f80, "CommandDOF__FPPv", void, CommandDOF, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x174fa0: goto first;
-        case 0x174fc0: goto second;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[2].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        f[12] = word(call, r[2].uw[0]);
-        if (call.callGuest(8, kConvertTime, 0x174fa0))
-            return;
-    first:
-        r[2].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(w.editMapInfo + 0x20000);
-        word(call, w.editMapInfo + 0x183d0) = f[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 4));
-        f[12] = word(call, r[2].uw[0]);
-        if (call.callGuest(8, kConvertTime, 0x174fc0))
-            return;
-    second:
-    {
-        r[3].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(w.editMapInfo + 0x20000);
-        word(call, w.editMapInfo + 0x183d4) = f[0];
-        struct Field { uint32_t from, to; bool isInt; };
-        static constexpr Field kFields[5] = {{8, 0x183e0, true}, {0xc, 0x183d8, false}, {0x10, 0x183dc, false},
-                                             {0x14, 0x183e4, true}, {0x18, 0x183e8, true}};
-        for (const Field &field : kFields)
-        {
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + field.from));
-            if (field.isInt)
-                r[4].ud[0] = sx(word(call, r[3].uw[0]));
-            else
-                f[0] = word(call, r[3].uw[0]);
-            r[3].ud[0] = get(w.editMapInfo);
-            r[1].ud[0] = sx(w.editMapInfo + 0x20000);
-            word(call, w.editMapInfo + field.to) = field.isInt ? r[4].uw[0] : f[0];
-        }
+        World &w = world();
+        Float convertTime = ConvertTime(asFloat(*Pointer<uint32_t>(args->args[0])));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183d0) = convertTime.bits;
+        Float convertTime2 = ConvertTime(asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4))));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183d4) = convertTime2.bits;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183e0) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183d8) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 12));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183dc) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 16));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183e4) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 20));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183e8) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 24));
     }
-        call.close(0x20, saves);
-    }
-    DC_RESUMES(0x174f80, 0x174fa0, 0x174fc0);
 
     // void CommandIMGSub(int a, int b, char *name): the next image (72 bytes at +0x9E0): a and b at +0x40 / +0x44,
     // its file the map's folder + name.
@@ -1017,7 +717,7 @@ namespace dc::game
         int n = w.editMapImages * 72 + w.editMapInfo;
         *Pointer<uint32_t>(n + 2592) = a;
         *Pointer<uint32_t>(n + 2596) = b;
-        at_105058(w.editMapInfo + w.editMapImages * 72 + 2528, kPathFormat);
+        sprintf(int(w.editMapInfo + w.editMapImages * 72 + 2528), kPathFormat, kMapDir, name);
         w.editMapImages++;
     }
 
@@ -1030,8 +730,8 @@ namespace dc::game
             return;
         if (n >= 5)
             return;
-        int n2 = ((n << 5) - n) << 3;
-        at_105058(w.editMapInfo + n2 + 7152, kPathFormat);
+        int n2 = n * 248;
+        sprintf(int(w.editMapInfo + n2 + 7152), kPathFormat, kMapDir, int(*Pointer<uint32_t>(args + 4)));
         w.editMapSky = w.editMapInfo + n2 + 7152;
         w.editMapModel = 0;
         w.editMapPart = 0;
@@ -1046,8 +746,8 @@ namespace dc::game
             return;
         if (n >= 4)
             return;
-        int n2 = ((n << 5) - n) << 3;
-        at_105058(w.editMapInfo + n2 + 8392, kPathFormat);
+        int n2 = n * 248;
+        sprintf(int(w.editMapInfo + n2 + 8392), kPathFormat, kMapDir, int(*Pointer<uint32_t>(args + 4)));
         w.editMapSky = w.editMapInfo + n2 + 8392;
         w.editMapModel = 0;
         w.editMapPart = 0;
@@ -1076,147 +776,155 @@ namespace dc::game
 
     // void CommandWATER_SURFACE(void **args): the next of 8 water surfaces (192 bytes at +0x17CD0): its name, two
     // ints, three vectors (w 1.0), a fourth, six ints; the current parts number noted (+0x18); the last surface kept.
-    DC_ROUTINE(0x1757e0, "CommandWATER_SURFACE__FPPv", calls, none)
+    DC_FUNCTION(0x1757e0, "CommandWATER_SURFACE__FPPv", void, CommandWATER_SURFACE, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from == 0x17583c)
-            goto named;
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[4].ud[0] = get(w.editMapWaterSurfaces);
-        r[1].ud[0] = w.editMapWaterSurfaces < 8 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto done;
-        r[3].ud[0] = sx(r[4].uw[0] * 192);
-        r[1].ud[0] = 0x17cd0;
-        r[16].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x17cd0);
-        r[2].ud[0] = sx(r[4].uw[0] + 1);
-        w.editMapWaterSurfaces = static_cast<int32_t>(r[2].uw[0]);
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-        r[4] = r[16];
-        if (call.callGuest(8, kStrcpy, 0x17583c))
+        int editMapWaterSurfaces = w.editMapWaterSurfaces;
+        if (w.editMapWaterSurfaces >= 8)
             return;
-    named:
-    {
-        struct Field { uint32_t from, to; bool isInt; };
-        static constexpr Field kFields[] = {
-            {0x4, 0x10, true},   {0x8, 0x14, true},   {0xc, 0x20, false},  {0x10, 0x24, false}, {0x14, 0x28, false},
-            {0x18, 0x30, false}, {0x1c, 0x34, false}, {0x20, 0x38, false}, {0x24, 0x40, false}, {0x28, 0x44, false},
-            {0x2c, 0x48, false}, {0x30, 0x60, false}, {0x34, 0x64, false}, {0x38, 0x68, false}, {0x3c, 0x6c, false},
-            {0x40, 0x50, true},  {0x44, 0x54, true},  {0x48, 0x58, true},  {0x4c, 0x70, true},  {0x50, 0x74, true},
-            {0x54, 0x78, true}};
-        const uint32_t s = r[16].uw[0];
-        for (const Field &field : kFields)
-        {
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + field.from));
-            if (field.isInt)
-            {
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
-                word(call, s + field.to) = r[3].uw[0];
-            }
-            else
-            {
-                f[0] = word(call, r[3].uw[0]);
-                word(call, s + field.to) = f[0];
-            }
-            if (field.to == 0x28 || field.to == 0x38 || field.to == 0x48)
-            {
-                r[4].ud[0] = 0x3f800000;
-                word(call, s + field.to + 4) = 0x3f800000; // 1.0f
-            }
-        }
-        r[3].ud[0] = get(w.editMapPartsNo);
-        word(call, s + 0x18) = r[3].uw[0];
-        w.editMapWaterSurface = s;
+        int n = w.editMapInfo + editMapWaterSurfaces * 192 + 0x17cd0;
+        w.editMapWaterSurfaces = editMapWaterSurfaces + 1;
+        strcpy(n, args->args[0]);
+        uint32_t n2 = n;
+        *Pointer<uint32_t>(n2 + 16) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4));
+        *Pointer<uint32_t>(n2 + 20) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8));
+        *Pointer<uint32_t>(n2 + 32) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 12));
+        *Pointer<uint32_t>(n2 + 36) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 16));
+        *Pointer<uint32_t>(n2 + 40) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 20));
+        *Pointer<uint32_t>(n2 + 44) = 0x3f800000;
+        *Pointer<uint32_t>(n2 + 48) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 24));
+        *Pointer<uint32_t>(n2 + 52) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 28));
+        *Pointer<uint32_t>(n2 + 56) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 32));
+        *Pointer<uint32_t>(n2 + 60) = 0x3f800000;
+        *Pointer<uint32_t>(n2 + 64) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 36));
+        *Pointer<uint32_t>(n2 + 68) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 40));
+        *Pointer<uint32_t>(n2 + 72) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 44));
+        *Pointer<uint32_t>(n2 + 76) = 0x3f800000;
+        *Pointer<uint32_t>(n2 + 96) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 48));
+        *Pointer<uint32_t>(n2 + 100) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 52));
+        *Pointer<uint32_t>(n2 + 104) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 56));
+        *Pointer<uint32_t>(n2 + 108) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 60));
+        *Pointer<uint32_t>(n2 + 80) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 64));
+        *Pointer<uint32_t>(n2 + 84) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 68));
+        *Pointer<uint32_t>(n2 + 88) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 72));
+        *Pointer<uint32_t>(n2 + 112) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 76));
+        *Pointer<uint32_t>(n2 + 116) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 80));
+        *Pointer<uint32_t>(n2 + 120) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 84));
+        *Pointer<uint32_t>(n2 + 24) = w.editMapPartsNo;
+        w.editMapWaterSurface = n2;
     }
-    done:
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x1757e0, 0x17583c);
 
     // void CommandWATER_SHAKE(void **args): the last surface's first free shake (16 bytes from +0x80; free when its
     // two floats are 0): two ints as floats, then args 3 and 2.
-    DC_ROUTINE(0x175970, "CommandWATER_SHAKE__FPPv", leaf, none)
+    DC_FUNCTION(0x175970, "CommandWATER_SHAKE__FPPv", void, CommandWATER_SHAKE, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        if (call.from != 0x175980)
-        {
-            r[6].ud[0] = get(world().editMapWaterSurface);
-            if (r[6].ud[0] == 0)
-                return;
-            r[3] = {};
-        }
-    shake:
-        r[5].ud[0] = sx((r[3].uw[0] << 4) + r[6].uw[0]);
-        f[0] = word(call, r[5].uw[0] + 0x8c);
-        f[1] = 0;
-        {
-            bool free = bozo::ps2f::eq(f[1], f[0]);
-            call.leaveCondition(free);
-            if (free)
-            {
-                f[0] = word(call, r[5].uw[0] + 0x88);
-                free = bozo::ps2f::eq(f[1], f[0]);
-                call.leaveCondition(free);
-            }
-            if (free)
-            {
-                static constexpr uint32_t kFrom[4] = {0, 4, 0xc, 8};
-                for (uint32_t k = 0; k < 4; ++k)
-                {
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + kFrom[k]));
-                    f[0] = word(call, r[3].uw[0]);
-                    if (k < 2)
-                        f[0] = bozo::ps2f::fromInt(f[0]);
-                    word(call, r[5].uw[0] + 0x80 + 4 * k) = f[0];
-                }
-                return;
-            }
-        }
-        r[3].ud[0] = sx(r[3].uw[0] + 1);
-        if (call.checkpoint(32, 0x175980))
+        static constexpr uint32_t kFrom[] = {0, 4, 12, 8};
+        int editMapWaterSurface = world().editMapWaterSurface;
+        if (!editMapWaterSurface)
             return;
-        goto shake;
+        int i = 0;
+        int n;
+        do
+        {
+            n = (i << 4) + editMapWaterSurface;
+            bool c = 0.0f == asFloat(*Pointer<uint32_t>(n + 140));
+            if (c)
+                c = 0.0f == asFloat(*Pointer<uint32_t>(n + 136));
+            if (c)
+                break;
+            i++;
+        } while (turn(true));
+        uint32_t n2 = 0;
+        for (;;)
+        {
+            if (n2 >= 4)
+                return;
+            Float f = asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(args + kFrom[int(n2)])));
+            if (n2 < 2)
+                f = Float(int(f.bits));
+            *Pointer<uint32_t>(n + 128 + 4 * n2) = f.bits;
+            n2++;
+        }
     }
-    DC_RESUMES(0x175970, 0x175980);
 
     // void CommandEDITAREA(void **args): edit area args[0] (92 bytes at +0xDBA0): its file, two ints and five
     // floats.
     DC_FUNCTION(0x175a10, "CommandEDITAREA__FPPv", void, CommandEDITAREA, (int args))
     {
         int n = world().editMapInfo + *Pointer<uint32_t>(*Pointer<uint32_t>(args)) * 92 + 56224;
-        if (!*Pointer<uint8_t>(*Pointer<uint32_t>(args + 4)))
+        int n2 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n2))
             *Pointer<uint8_t>(n) = 0;
         else
-            at_105058(n, kPathFormat);
-        uint32_t n2 = 0;
+            sprintf(n, kPathFormat, kMapDir, n2);
+        uint32_t n3 = 0;
         for (;;)
         {
-            if (n2 >= 7)
+            if (n3 >= 7)
                 return;
-            int n3 = *Pointer<uint32_t>(args + 8 + 4 * n2);
-            *Pointer<uint32_t>(n + 64 + 4 * n2) = *Pointer<uint32_t>(n3);
-            n2++;
+            int n4 = *Pointer<uint32_t>(args + 8 + 4 * n3);
+            *Pointer<uint32_t>(n + 64 + 4 * n3) = *Pointer<uint32_t>(n4);
+            n3++;
         }
     }
 
     // void CommandBLD_PARTS(void **args): building part args[0] (0..23; 0x2D8 bytes at +0xDD10), kinds 2, 0.
-    DC_ROUTINE(0x175c90, "CommandBLD_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x175c90, "CommandBLD_PARTS__FPPv", void, CommandBLD_PARTS, (int args))
     {
-        partsCommand(call, {0x175d10, 0x175d20, 0, 24, true, false, 2, 0});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 2;
+        *Pointer<uint32_t>(n2 + 580) = 0;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x175c90, 0x175d10, 0x175d20);
 
     // void CommandGRD_PARTS(void **args): ground part args[0], kinds 1, 0.
-    DC_ROUTINE(0x175d80, "CommandGRD_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x175d80, "CommandGRD_PARTS__FPPv", void, CommandGRD_PARTS, (int args))
     {
-        partsCommand(call, {0x175e00, 0x175e10, 0, 24, true, false, 1, 0});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 0;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x175d80, 0x175e00, 0x175e10);
 
     // void CommandPARTS_INFO(void **args): the current parts number's info (292 bytes at +0x12150): its width and
     // depth, its layout (32 halves: '0'..'9' as 0..9, 'x' 0x80, 'd' 0x81, up to width x depth of them), an int and six
@@ -1263,40 +971,106 @@ namespace dc::game
             i++;
         }
         initPartsInfo->word48 = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
-        int i5 = 4;
-        int i6 = 0;
+        int n3 = 4;
+        int i5 = 0;
         for (;;)
         {
-            if (i6 >= 6)
+            if (i5 >= 6)
                 return;
             loopTurned();
-            *Pointer<uint32_t>((i6 << 2) + initPartsInfo.address + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + (i5 << 2)));
-            i5 += 2;
-            at_105568(initPartsInfo.address + (i6 << 5) + 100);
-            i6++;
+            *Pointer<uint32_t>((i5 << 2) + initPartsInfo.address + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + (n3 << 2)));
+            int n4 = n3 + 1;
+            n3 = n4 + 1;
+            strcpy(initPartsInfo.address + (i5 << 5) + 100, *Pointer<uint32_t>(args + (n4 << 2)));
+            i5++;
         }
     }
 
     // void CommandROAD_PARTS(void **args): road part args[0], kinds 1, 1.
-    DC_ROUTINE(0x176080, "CommandROAD_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x176080, "CommandROAD_PARTS__FPPv", void, CommandROAD_PARTS, (int args))
     {
-        partsCommand(call, {0x176100, 0x176110, 0, 24, true, false, 1, 1});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 1;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x176080, 0x176100, 0x176110);
 
     // void CommandROAD(void **args): road args[0] (0..5; 0x2D8 bytes at +0x13CB0; the parts number kept), kinds 1, 1.
-    DC_ROUTINE(0x176170, "CommandROAD__FPPv", calls, none)
+    DC_FUNCTION(0x176170, "CommandROAD__FPPv", void, CommandROAD, (int args))
     {
-        partsCommand(call, {0x1761f0, 0x176200, 0, 6, false, true, 1, 1});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 6)
+            return;
+        int n2 = w.editMapInfo + n * 728 + 0x13cb0;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 1;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x176170, 0x1761f0, 0x176200);
 
     // void CommandRIVER_PARTS(void **args): river part args[0], kinds 1, 2.
-    DC_ROUTINE(0x176260, "CommandRIVER_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x176260, "CommandRIVER_PARTS__FPPv", void, CommandRIVER_PARTS, (int args))
     {
-        partsCommand(call, {0x1762e0, 0x1762f0, 0, 24, true, false, 1, 2});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 2;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x176260, 0x1762e0, 0x1762f0);
 
     // void CommandRIVER(void **args): river args[0] (0..15; 0x2D8 bytes at +0x14DC0): its model, an int, a float,
     // kinds 1 (river 7: 0x15) and 2 (river 6: 3); rivers 0..7 a second file (+0x1C0) and made the current owner.
@@ -1310,11 +1084,12 @@ namespace dc::game
         if (n >= 16)
             return;
         Pointer<MapPartsInfo> mapPartsInfo(w.editMapInfo + n * 728 + 0x14dc0);
-        if (!*Pointer<uint8_t>(*Pointer<uint32_t>(args.address + 4)))
+        int n2 = *Pointer<uint32_t>(args.address + 4);
+        if (!*Pointer<uint8_t>(n2))
             mapPartsInfo->names[0].first = 0;
         else
         {
-            at_105058(frame + 0x40, kPathFormat);
+            sprintf(int(frame + 0x40), kPathFormat, kMapDir, n2);
             GenMdsName(mapPartsInfo, frame + 0x40);
         }
         mapPartsInfo->arg240 = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8));
@@ -1327,233 +1102,215 @@ namespace dc::game
             mapPartsInfo->subKind = 3;
         if (n + 8 >= 16)
             return;
-        if (!*Pointer<uint8_t>(args->args[4]))
+        int args2 = args->args[4];
+        if (!*Pointer<uint8_t>(args2))
             mapPartsInfo->names[7].first = 0;
         else
-            at_105058(mapPartsInfo.address + 448, kPathFormat);
+            sprintf(int(mapPartsInfo.address + 448), kPathFormat, kMapDir, args2);
         w.editMapSky = 0;
         w.editMapModel = 0;
         w.editMapPart = mapPartsInfo.address;
     }
 
     // void CommandBRIDGE_PARTS(void **args): bridge part args[0], kinds 1, 3.
-    DC_ROUTINE(0x1764b0, "CommandBRIDGE_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x1764b0, "CommandBRIDGE_PARTS__FPPv", void, CommandBRIDGE_PARTS, (int args))
     {
-        partsCommand(call, {0x176530, 0x176540, 0, 24, true, false, 1, 3});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 3;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x1764b0, 0x176530, 0x176540);
 
     // void CommandLAKE_PARTS(void **args): lake part args[0] with its second file (+0x1C0), kinds 1, 4.
-    DC_ROUTINE(0x1765a0, "CommandLAKE_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x1765a0, "CommandLAKE_PARTS__FPPv", void, CommandLAKE_PARTS, (int args))
     {
-        partsCommand(call, {0x176620, 0x176630, 0x176650, 24, true, false, 1, 4});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+            sprintf(int(n2 + 448), kPathFormat, kMapDir, int(*Pointer<uint32_t>(args + 16)));
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 4;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x1765a0, 0x176620, 0x176630, 0x176650);
 
     // void CommandON_RIVER_PARTS(void **args): on-river part args[0] with its second file, kinds 1, 5.
-    DC_ROUTINE(0x1766b0, "CommandON_RIVER_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x1766b0, "CommandON_RIVER_PARTS__FPPv", void, CommandON_RIVER_PARTS, (int args))
     {
-        partsCommand(call, {0x176730, 0x176740, 0x176760, 24, true, false, 1, 5});
+        Frame<0xb0> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        if (n < 0)
+            return;
+        if (n >= 24)
+            return;
+        w.editMapPartsNo = n;
+        int n2 = w.editMapInfo + n * 728 + 56592;
+        int n3 = *Pointer<uint32_t>(args + 4);
+        if (!*Pointer<uint8_t>(n3))
+            *Pointer<uint8_t>(n2) = 0;
+        else
+        {
+            sprintf(int(frame + 0x30), kPathFormat, kMapDir, n3);
+            GenMdsName(n2, frame + 0x30);
+            sprintf(int(n2 + 448), kPathFormat, kMapDir, int(*Pointer<uint32_t>(args + 16)));
+        }
+        *Pointer<uint32_t>(n2 + 576) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n2 + 612) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n2 + 584) = 1;
+        *Pointer<uint32_t>(n2 + 580) = 5;
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = n2;
     }
-    DC_RESUMES(0x1766b0, 0x176730, 0x176740, 0x176760);
 
     // void CommandOBJ_ANIME(void **args): the next of 128 object animations (144 bytes at +0x1A260; "obj_anime
     // over!!!" past them): its kind (0..3, else nothing more), an int, its name, three vectors; its number put in the
     // current owner's first free slot (sky +0x98, model or part +0x268; 8 halves), then counted.
-    DC_ROUTINE(0x1767c0, "CommandOBJ_ANIME__FPPv", calls, none)
+    DC_FUNCTION(0x1767c0, "CommandOBJ_ANIME__FPPv", void, CommandOBJ_ANIME, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        static constexpr uint32_t kTo[] = {32, 36, 40, 64, 68, 72, 48, 52, 56};
+        int editMapObjAnimes, n, editMapSky, n3 = 0, editMapModel, editMapPart, i, n4;
+        Pointer<ObjAnimeSeq> objAnimeSeq;
+        uint32_t n2;
+        editMapObjAnimes = w.editMapObjAnimes;
+        if (w.editMapObjAnimes >= 128)
         {
-        case 0x1767f8: goto done;
-        case 0x176868: goto named;
-        case 0x176910: goto slot;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[4].ud[0] = get(w.editMapObjAnimes);
-        r[3].ud[0] = w.editMapObjAnimes < 128 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29a830; // "obj_anime over!!!\n"
-            if (call.callGuest(8, kPrintf, 0x1767f8))
-                return;
-            goto done;
-        }
-        r[3].ud[0] = sx(r[4].uw[0] * 9);
-        r[4].ud[0] = sx(r[4].uw[0] * 144);
-        r[1].ud[0] = 0x1a260;
-        r[16].ud[0] = sx((w.editMapInfo + r[4].uw[0]) + 0x1a260);
-        r[3].ud[0] = sx(arg(call, r[18].uw[0], 0));
-        DC_MEMBER(ObjAnimeSeq, type, call.ram, r[16].uw[0] + 0x10) = r[3].uw[0];
-        if (sd(r[3].ud[0]) < 0)
-            goto done;
-        r[3].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-            goto done;
-        r[2].ud[0] = sx(arg(call, r[18].uw[0], 1));
-        DC_MEMBER(ObjAnimeSeq, mode, call.ram, r[16].uw[0] + 0x14) = r[2].uw[0];
-        r[5].ud[0] = sx(word(call, r[18].uw[0] + 8));
-        r[4] = r[16];
-        if (call.callGuest(8, kStrcpy, 0x176868))
+            printf(int(0x29a830 /* "obj_anime over!!!\n" */));
             return;
-    named:
-    {
-        static constexpr uint32_t kTo[9] = {0x20, 0x24, 0x28, 0x40, 0x44, 0x48, 0x30, 0x34, 0x38};
-        for (uint32_t k = 0; k < 9; ++k)
-        {
-            r[3].ud[0] = sx(word(call, r[18].uw[0] + 0xc + 4 * k));
-            f[0] = word(call, r[3].uw[0]);
-            word(call, r[16].uw[0] + kTo[k]) = f[0];
         }
-        r[3].ud[0] = get(w.editMapSky);
-        if (r[3].ud[0] != 0)
-            r[17].ud[0] = sx(r[3].uw[0] + 0x98);
-        r[3].ud[0] = get(w.editMapModel);
-        if (r[3].ud[0] != 0)
-            r[17].ud[0] = sx(r[3].uw[0] + 0x268);
-        r[3].ud[0] = get(w.editMapPart);
-        if (r[3].ud[0] != 0)
-            r[17].ud[0] = sx(r[3].uw[0] + 0x268);
-        r[4] = {};
-        goto slotTest;
+        objAnimeSeq = Pointer<ObjAnimeSeq>(w.editMapInfo + editMapObjAnimes * 144 + 0x1a260);
+        n = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        objAnimeSeq->type = n;
+        if (n < 0)
+            return;
+        if (n >= 4)
+            return;
+        objAnimeSeq->mode = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
+        strcpy(objAnimeSeq.address, *Pointer<uint32_t>(args + 8));
+        for (n2 = 0; n2 < 9; n2++)
+            *Pointer<uint32_t>(objAnimeSeq.address + kTo[int(n2)]) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12 + 4 * n2));
+        editMapSky = w.editMapSky;
+        if (editMapSky)
+            n3 = editMapSky + 152;
+        editMapModel = w.editMapModel;
+        if (editMapModel)
+            n3 = editMapModel + 616;
+        editMapPart = w.editMapPart;
+        if (editMapPart)
+            n3 = editMapPart + 616;
+        i = 0;
+        for (;;)
+        {
+            if (i >= 8)
+                goto L1;
+            loopTurned();
+            n4 = n3 + (i << 1);
+            if (int16_t(*Pointer<uint16_t>(n4)) <= 0)
+                break;
+            i++;
+        }
+        *Pointer<uint16_t>(n4) = w.editMapObjAnimes;
+    L1:
+        w.editMapObjAnimes++;
     }
-    slot:
-        r[5].ud[0] = sx(r[17].uw[0] + (r[4].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[5].uw[0]))));
-        if (sd(r[3].ud[0]) <= 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.editMapObjAnimes)));
-            half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            goto counted;
-        }
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    slotTest:
-        r[3].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x176910))
-                return;
-            goto slot;
-        }
-    counted:
-        ++w.editMapObjAnimes;
-        r[3].ud[0] = get(w.editMapObjAnimes);
-    done:
-        call.close(0x40, saves);
-    }
-    DC_RESUMES(0x1767c0, 0x1767f8, 0x176868, 0x176910);
 
     // void CommandENTRANCE(void **args): an entrance (144 bytes at +0x23260; "event over!!!" past 256) into the slot
     // before the count's: kind 1, the last map jump's name and target, its side ('L' / 'l' -1, 'R' / 'r' 1, else 0),
     // three vectors (point, turn, size: + 0x50, + 0x70, + 0x60); unless a sky is the current owner, its number put in
     // the model's or part's first free slot (+0x2C8) and the count back up.
-    DC_ROUTINE(0x1769b0, "CommandENTRANCE__FPPv", calls, none)
+    DC_FUNCTION(0x1769b0, "CommandENTRANCE__FPPv", void, CommandENTRANCE, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        static constexpr uint32_t kTo[] = {80, 84, 88, 112, 116, 120, 96, 100, 104};
+        int editMapEntrances, args2, editMapModel, n3 = 0, editMapPart, i, n4;
+        Pointer<EdEventPoint> edEventPoint;
+        uint64_t n;
+        uint32_t n2;
+        editMapEntrances = w.editMapEntrances;
+        if (w.editMapEntrances >= 256)
         {
-        case 0x1769ec: goto done;
-        case 0x176a40: goto named;
-        case 0x176b44: goto slot;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[18] = r[4];
-        r[3].ud[0] = get(w.editMapEntrances);
-        r[2].ud[0] = w.editMapEntrances < 256 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29a848; // "event over!!!\n"
-            if (call.callGuest(8, kPrintf, 0x1769ec))
-                return;
-            goto done;
-        }
-        w.editMapEntrances = static_cast<int32_t>(r[3].uw[0] - 1);
-        r[3].ud[0] = get(w.editMapEntrances);
-        r[2].ud[0] = sx(r[3].uw[0] * 9);
-        r[3].ud[0] = sx(r[3].uw[0] * 144);
-        r[1].ud[0] = 0x23260;
-        r[16].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x23260);
-        r[2].ud[0] = 1;
-        DC_FIELD(EdEventPoint, kind, call.ram, r[16].uw[0]) = 1;
-        r[19].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[18].uw[0]));
-        r[4].ud[0] = sx(r[16].uw[0] + 0x30);
-        r[2].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(kJumpName);
-        if (call.callGuest(8, kStrcpy, 0x176a40))
+            printf(int(0x29a848 /* "event over!!!\n" */));
             return;
-    named:
-    {
-        r[3].ud[0] = get(w.editMapJumpTarget);
-        DC_FIELD(EdEventPoint, target, call.ram, r[16].uw[0]) = r[3].uw[0];
-        DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 0;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
-        const uint64_t side = r[4].ud[0];
-        if ((r[3].ud[0] = 0x4c, side == 0x4c) || (r[3].ud[0] = 0x6c, side == 0x6c))
-        {
-            r[3].ud[0] = sx(0xffffffffu);
-            DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 0xffffffff;
         }
-        else if ((r[3].ud[0] = 0x52, side == 0x52) || (r[3].ud[0] = 0x72, side == 0x72))
+        w.editMapEntrances = editMapEntrances - 1;
+        edEventPoint = Pointer<EdEventPoint>(w.editMapInfo + w.editMapEntrances * 144 + 0x23260);
+        edEventPoint->kind = 1;
+        args2 = args->args[0];
+        strcpy(edEventPoint.address + 48, kJumpName);
+        edEventPoint->target = w.editMapJumpTarget;
+        edEventPoint->side = 0;
+        n = uint64_t(int8_t(*Pointer<uint8_t>(args2)));
+        if (n != 76 && n != 108)
         {
-            r[3].ud[0] = 1;
-            DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 1;
+            if (n == 82 || n == 114)
+                edEventPoint->side = 1;
         }
-        static constexpr uint32_t kTo[9] = {0x50, 0x54, 0x58, 0x70, 0x74, 0x78, 0x60, 0x64, 0x68};
-        for (uint32_t k = 0; k < 9; ++k)
+        else
+            edEventPoint->side = -1;
+        for (n2 = 0; n2 < 9; n2++)
+            *Pointer<uint32_t>(edEventPoint.address + kTo[int(n2)]) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4 + 4 * n2));
+        if (w.editMapSky)
+            return;
+        editMapModel = w.editMapModel;
+        if (editMapModel)
+            n3 = editMapModel + 712;
+        editMapPart = w.editMapPart;
+        if (editMapPart)
+            n3 = editMapPart + 712;
+        i = 0;
+        for (;;)
         {
-            r[3].ud[0] = sx(word(call, r[18].uw[0] + 4 + 4 * k));
-            f[0] = word(call, r[3].uw[0]);
-            word(call, r[16].uw[0] + kTo[k]) = f[0];
+            if (i >= 8)
+                goto L1;
+            loopTurned();
+            n4 = n3 + (i << 1);
+            if (int16_t(*Pointer<uint16_t>(n4)) <= 0)
+                break;
+            i++;
         }
-        r[3].ud[0] = get(w.editMapSky);
-        if (r[3].ud[0] != 0)
-            goto done;
-        r[3].ud[0] = get(w.editMapModel);
-        if (r[3].ud[0] != 0)
-            r[17].ud[0] = sx(r[3].uw[0] + 0x2c8);
-        r[3].ud[0] = get(w.editMapPart);
-        if (r[3].ud[0] != 0)
-            r[17].ud[0] = sx(r[3].uw[0] + 0x2c8);
-        r[4] = {};
-        goto slotTest;
+        *Pointer<uint16_t>(n4) = w.editMapEntrances;
+    L1:
+        w.editMapEntrances++;
     }
-    slot:
-        r[5].ud[0] = sx(r[17].uw[0] + (r[4].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[5].uw[0]))));
-        if (sd(r[3].ud[0]) <= 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.editMapEntrances)));
-            half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            goto counted;
-        }
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    slotTest:
-        r[3].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x176b44))
-                return;
-            goto slot;
-        }
-    counted:
-        ++w.editMapEntrances;
-        r[3].ud[0] = get(w.editMapEntrances);
-    done:
-        call.close(0x50, saves);
-    }
-    DC_RESUMES(0x1769b0, 0x1769ec, 0x176a40, 0x176b44);
 
     // void CommandMAPJUMP(void **args): the map jump's target (args[0]) and name (args[1], at 0x1D19B30) noted; an
     // entrance for it at the count (kind 1, the name and target, 10.0 its size), its number in the model's or part's
@@ -1564,16 +1321,16 @@ namespace dc::game
         int editMapEntrances, editMapModel, n = 0, editMapPart, i, n2;
         Pointer<EdEventPoint> edEventPoint;
         w.editMapJumpTarget = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
-        at_105568(kJumpName);
+        strcpy(kJumpName, *Pointer<uint32_t>(args + 4));
         editMapEntrances = w.editMapEntrances;
         if (w.editMapEntrances >= 256)
         {
-            at_104698(0x29a848 /* "event over!!!\n" */);
+            printf(int(0x29a848 /* "event over!!!\n" */));
             return;
         }
         edEventPoint = Pointer<EdEventPoint>(w.editMapInfo + editMapEntrances * 144 + 0x23260);
         edEventPoint->kind = 1;
-        at_105568(edEventPoint.address + 48);
+        strcpy(edEventPoint.address + 48, kJumpName);
         edEventPoint->target = w.editMapJumpTarget;
         edEventPoint->side = 0;
         edEventPoint->size.x = Float(10.0f).bits;
@@ -1693,42 +1450,26 @@ namespace dc::game
     }
 
     // void CommandSKY_FOLLOW(void **args): the sky's three follow flags (+0x1BE0).
-    DC_ROUTINE(0x176ef0, "CommandSKY_FOLLOW__FPPv", leaf, none)
+    DC_FUNCTION(0x176ef0, "CommandSKY_FOLLOW__FPPv", void, CommandSKY_FOLLOW, (int args))
     {
-        auto &r = call.ctx->r;
-        const World &w = world();
-        const uint32_t args = r[4].uw[0];
-        for (uint32_t k = 0; k < 3; ++k)
-        {
-            const int value = k == 2 ? 4 : 5;
-            r[value].ud[0] = sx(word(call, word(call, args + 4 * k)));
-            r[3].ud[0] = get(w.editMapInfo);
-            word(call, w.editMapInfo + 0x1be0 + 4 * k) = r[value].uw[0];
-        }
+        World &w = world();
+        uint32_t n = args;
+        *Pointer<uint32_t>(w.editMapInfo + 7136) = *Pointer<uint32_t>(*Pointer<uint32_t>(n));
+        *Pointer<uint32_t>(w.editMapInfo + 7140) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 4));
+        *Pointer<uint32_t>(w.editMapInfo + 7144) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 8));
     }
 
     // void CommandSHADOW_LEVEL(void **args): the shadow's level (+0x183F4), two floats (+0x183EC) and two ints
     // (+0x183F8).
-    DC_ROUTINE(0x176f30, "CommandSHADOW_LEVEL__FPPv", leaf, none)
+    DC_FUNCTION(0x176f30, "CommandSHADOW_LEVEL__FPPv", void, CommandSHADOW_LEVEL, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const World &w = world();
-        const uint32_t args = r[4].uw[0];
-        struct Field { uint32_t to; int reg; }; // reg: the int's register, or -1 a float
-        static constexpr Field kFields[5] = {{0x183f4, 5}, {0x183ec, -1}, {0x183f0, -1}, {0x183f8, 5}, {0x183fc, 4}};
-        for (uint32_t k = 0; k < 5; ++k)
-        {
-            const Field &field = kFields[k];
-            r[3].ud[0] = sx(word(call, args + 4 * k));
-            if (field.reg >= 0)
-                r[field.reg].ud[0] = sx(word(call, r[3].uw[0]));
-            else
-                f[0] = word(call, r[3].uw[0]);
-            r[3].ud[0] = get(w.editMapInfo);
-            r[1].ud[0] = sx(w.editMapInfo + 0x20000);
-            word(call, w.editMapInfo + field.to) = field.reg >= 0 ? r[field.reg].uw[0] : f[0];
-        }
+        World &w = world();
+        uint32_t n = args;
+        *Pointer<uint32_t>(w.editMapInfo + 0x183f4) = *Pointer<uint32_t>(*Pointer<uint32_t>(n));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183ec) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 4));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183f0) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 8));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183f8) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 12));
+        *Pointer<uint32_t>(w.editMapInfo + 0x183fc) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 16));
     }
 
     // void CommandEDITAREA_RECT(void **args): the next of 8 edit area boxes (32 bytes at +0x182D0): VectorMaxMin of
@@ -1758,15 +1499,17 @@ namespace dc::game
     // void CommandBGM_NO(void **args): the map's tune (+0x48), printed.
     DC_FUNCTION(0x177060, "CommandBGM_NO__FPPv", void, CommandBGM_NO, (int args))
     {
-        *Pointer<uint32_t>(world().editMapInfo + 72) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
-        at_104698(0x29a858 /* "bgm = %d\n" */);
+        World &w = world();
+        *Pointer<uint32_t>(w.editMapInfo + 72) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        printf(int(0x29a858 /* "bgm = %d\n" */), int(*Pointer<uint32_t>(w.editMapInfo + 72)));
     }
 
     // void CommandSOUND_SET(void **args): the map's sound set (+0x4C), printed.
     DC_FUNCTION(0x1770a0, "CommandSOUND_SET__FPPv", void, CommandSOUND_SET, (int args))
     {
-        *Pointer<uint32_t>(world().editMapInfo + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
-        at_104698(0x29a870 /* "sound set = %d\n" */);
+        World &w = world();
+        *Pointer<uint32_t>(w.editMapInfo + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        printf(int(0x29a870 /* "sound set = %d\n" */), int(*Pointer<uint32_t>(w.editMapInfo + 76)));
     }
 
     // void CommandREVERBE(void **args): the two reverbs: each a name looked up (strcasecmp) in the 11 names at
@@ -1795,8 +1538,8 @@ namespace dc::game
             *Pointer<uint32_t>(w.editMapInfo + 88 + 4 * n) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4 + 8 * n));
             if (n)
             {
-                at_104698(0x29a8f0);
-                at_104698(0x29a900);
+                printf(int(0x29a8f0), int(*Pointer<uint32_t>((*Pointer<uint32_t>(w.editMapInfo + 80) << 2) + kReverbs)), int(*Pointer<uint32_t>(w.editMapInfo + 88)));
+                printf(int(0x29a900), int(*Pointer<uint32_t>((*Pointer<uint32_t>(w.editMapInfo + 84) << 2) + kReverbs)), int(*Pointer<uint32_t>(w.editMapInfo + 92)));
                 return;
             }
             n = 1;
@@ -1807,7 +1550,7 @@ namespace dc::game
 
     // void CommandMOTION_PARTS(void **args): the next of 4 motion parts (100 bytes at +0x17B40): its name and six
     // floats.
-    DC_FUNCTION(0x177260, "CommandMOTION_PARTS__FPPv", void, CommandMOTION_PARTS, (int args))
+    DC_FUNCTION(0x177260, "CommandMOTION_PARTS__FPPv", void, CommandMOTION_PARTS, (Pointer<InfoArgs> args))
     {
         World &w = world();
         int editMapMotionParts = w.editMapMotionParts;
@@ -1815,55 +1558,62 @@ namespace dc::game
             return;
         int n = w.editMapInfo + editMapMotionParts * 100 + 0x17b40;
         w.editMapMotionParts = editMapMotionParts + 1;
-        at_105568(n);
+        strcpy(n, args->args[0]);
         uint32_t n2 = 0;
         for (;;)
         {
             if (n2 >= 6)
                 return;
-            *Pointer<uint32_t>(n + 64 + 4 * n2) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4 + 4 * n2));
+            *Pointer<uint32_t>(n + 64 + 4 * n2) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4 + 4 * n2));
             n2++;
         }
     }
 
     // void CommandPEOPLE2(void **args): the next person, the talking kind: its name, -1 -1, two ints, a float, its
     // place 0 (w 1.0), no talk event (-1, 0); made the talker TALK_EVENT / TALK_ROT / TALK_DIR set.
-    DC_FUNCTION(0x177330, "CommandPEOPLE2__FPPv", void, CommandPEOPLE23, (int args))
+    DC_ROUTINE(0x177330, "CommandPEOPLE2__FPPv", calls, none)
     {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
         World &w = world();
-        int editMapPeople = w.editMapPeople;
-        bool c;
-        int n = 0;
-        if (w.editMapPeople >= 16)
-            c = false;
-        else
-        {
-            n = w.editMapInfo + editMapPeople * 144 + 0x18400;
-            *Pointer<uint32_t>(n + 68) = editMapPeople;
-            editMapPeople = n;
-            c = true;
-        }
-        if (!c)
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        if (call.from == 0x177388)
+            goto named;
+        call.open(0x30, saves);
+        if (!personHead(call))
+            goto done;
+        if (call.callGuest(8, kStrcpy, 0x177388))
             return;
-        at_105568(editMapPeople);
-        uint32_t n2 = n;
-        Pointer<VillagerInfo>(n2)->partsNo = -1;
-        Pointer<VillagerInfo>(n2)->partsEntry = -1;
-        Pointer<VillagerInfo>(n2)->word50 = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
-        Pointer<VillagerInfo>(n2)->walks = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
-        Pointer<VillagerInfo>(n2)->walkSpeed = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
-        Pointer<VillagerInfo>(n2)->pos.x = 0;
-        Pointer<VillagerInfo>(n2)->pos.y = 0;
-        Pointer<VillagerInfo>(n2)->pos.z = 0;
-        Pointer<VillagerInfo>(n2)->pos.w = Float(1.0f).bits;
-        Pointer<VillagerInfo>(n2)->rot.x = 0;
-        Pointer<VillagerInfo>(n2)->rot.y = 0;
-        Pointer<VillagerInfo>(n2)->rot.z = 0;
-        Pointer<VillagerInfo>(n2)->talkEvent = -1;
-        Pointer<VillagerInfo>(n2)->talkEventOn = 0;
-        w.editMapTalker = n2;
-        w.editMapPeople++;
+    named:
+    {
+        const uint32_t p = r[16].uw[0];
+        r[4].ud[0] = sx(0xffffffffu);
+        DC_MEMBER(VillagerInfo, partsNo, call.ram, p + 0x48) = 0xffffffff;
+        DC_MEMBER(VillagerInfo, partsEntry, call.ram, p + 0x4c) = 0xffffffff;
+        r[3].ud[0] = sx(arg(call, r[17].uw[0], 1));
+        DC_MEMBER(VillagerInfo, word50, call.ram, p + 0x50) = r[3].uw[0];
+        r[3].ud[0] = sx(arg(call, r[17].uw[0], 2));
+        DC_MEMBER(VillagerInfo, walks, call.ram, p + 0x54) = r[3].uw[0];
+        f[0] = word(call, word(call, r[17].uw[0] + 0xc));
+        DC_MEMBER(VillagerInfo, walkSpeed, call.ram, p + 0x58) = f[0];
+        DC_MEMBER(VillagerInfo, pos.x, call.ram, p + 0x70) = 0;
+        DC_MEMBER(VillagerInfo, pos.y, call.ram, p + 0x74) = 0;
+        DC_MEMBER(VillagerInfo, pos.z, call.ram, p + 0x78) = 0;
+        r[3].ud[0] = 0x3f800000;
+        DC_MEMBER(VillagerInfo, pos.w, call.ram, p + 0x7c) = 0x3f800000; // 1.0f
+        DC_MEMBER(VillagerInfo, rot.x, call.ram, p + 0x80) = 0;
+        DC_MEMBER(VillagerInfo, rot.y, call.ram, p + 0x84) = 0;
+        DC_MEMBER(VillagerInfo, rot.z, call.ram, p + 0x88) = 0;
+        DC_MEMBER(VillagerInfo, talkEvent, call.ram, p + 0x60) = 0xffffffff;
+        DC_MEMBER(VillagerInfo, talkEventOn, call.ram, p + 0x64) = 0;
+        w.editMapTalker = p;
+        ++w.editMapPeople;
+        r[3].ud[0] = get(w.editMapPeople);
     }
+    done:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x177330, 0x177388);
 
     // void CommandSE_AMBIENT_OFF(void **args): the map's ambient sound off (+0x44).
     DC_FUNCTION(0x177410, "CommandSE_AMBIENT_OFF__FPPv", void, CommandSE_AMBIENT_OFF, (int args))
@@ -1954,9 +1704,9 @@ namespace dc::game
     }
 
     // CommandCD(void **): it calls strcpy.
-    DC_FUNCTION(0x1741a0, "CommandCD__FPPv", int, CommandCD, (int a0))
+    DC_FUNCTION(0x1741a0, "CommandCD__FPPv", int, CommandCD, (Pointer<InfoArgs> a0))
     {
-        return at_105568(0x1d19af0);
+        return strcpy(0x1d19af0, a0->args[0]);
     }
 
 
@@ -2053,24 +1803,24 @@ namespace dc::game
     // GenMdsName(MAP_PARTS_INFO *, char *): it calls strlen, sprintf.
     DC_FUNCTION(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", int, GenMdsName, (int a0, int a1))
     {
-        int n = a1 + (at_105680(a1) - 3);
+        int n = a1 + (strlen(a1) - 3);
         if (int8_t(*Pointer<uint8_t>(n)) != 112 || int8_t(*Pointer<uint8_t>(n + 1)) != 116 || int8_t(*Pointer<uint8_t>(n + 2)) != 115)
         {
-            at_105058(a0, 0x29a7f0);
-            at_105058(a0 + 64, 0x29a7f8);
-            at_105058(a0 + 128, 0x29a800);
-            at_105058(a0 + 192, 0x29a808);
-            at_105058(a0 + 256, 2730000);
-            at_105058(a0 + 320, 0x29a818);
-            at_105058(a0 + 384, 0x29a820);
-            return at_105058(a0 + 448, 0x29a390);
+            sprintf(a0, int(0x29a7f0), a1);
+            sprintf(int(a0 + 64), int(0x29a7f8), a1);
+            sprintf(int(a0 + 128), int(0x29a800), a1);
+            sprintf(int(a0 + 192), int(0x29a808), a1);
+            sprintf(int(a0 + 256), 2730000, a1);
+            sprintf(int(a0 + 320), int(0x29a818), a1);
+            sprintf(int(a0 + 384), int(0x29a820), a1);
+            return sprintf(int(a0 + 448), int(0x29a390));
         }
         int i = a1;
         for (;;)
         {
             int n2 = int8_t(*Pointer<uint8_t>(i));
             if (!n2)
-                return at_105058(a0, 0x29a7e8);
+                return sprintf(a0, int(0x29a7e8), a1);
             loopTurned();
             if (int8_t(n2) == 46)
                 *Pointer<uint8_t>(i) = 0;

@@ -37,66 +37,40 @@ namespace dc::game
     // DATA_HEADER *SearchFile(char *path): the path's node, directory by directory from the tree's root (each name
     // up to a '/' copied to sp + 0x20 and looked up below the last: search_tree); its file's header (+ 4), 0 when a
     // name is not there. s0 the path.
-    DC_ROUTINE(0x13e980, "SearchFile__FPc", calls, v0)
+    DC_FUNCTION(0x13e980, "SearchFile__FPc", int, SearchFile, (int path))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x13e9a0: goto character;
-        case 0x13e9c4: goto directory;
-        case 0x13ea14: goto file;
-        default: break;
-        }
-        call.open(0x120, saves);
-        r[16] = r[4];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[4].ud[0] = get(world().fileTree);
+        Frame<0x120> frame;
+        int i = path;
+        int i2 = frame + 0x20;
+        int fileTree = world().fileTree;
         for (;;)
         {
-            r[6].ud[0] = sb(byte(call, r[16].uw[0]));
-            if (r[6].ud[0] == 0)
+            int n = int8_t(*Pointer<uint8_t>(i));
+            if (!n)
                 break;
-            if (call.checkpoint(32, 0x13e9a0))
-                return;
-        character:
-            r[3].ud[0] = sb(static_cast<uint8_t>(r[6].ud[0]));
-            r[2].ud[0] = 0x2f;
-            if (r[3].ud[0] != 0x2f)
+            loopTurned();
+            if (int8_t(uint8_t(n)) != 47)
             {
-                byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-                r[5].ud[0] = sx(r[5].uw[0] + 1);
-                continue;
+                *Pointer<uint8_t>(i2) = n;
+                i++;
+                i2++;
             }
-            byte(call, r[5].uw[0]) = 0;
-            r[5].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, kSearchTree, 0x13e9c4)) // search_tree
-                return;
-        directory:
-            r[4] = r[2];
-            if (r[4].ud[0] == 0)
+            else
             {
-                r[2] = r[0];
-                goto done;
+                *Pointer<uint8_t>(i2) = 0;
+                fileTree = search_tree(fileTree, frame + 0x20);
+                if (!fileTree)
+                    return 0;
+                i++;
+                i2 = frame + 0x20;
             }
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-            r[5].ud[0] = sx(call.sp() + 0x20);
         }
-        byte(call, r[5].uw[0]) = 0;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, kSearchTree, 0x13ea14)) // search_tree
-            return;
-    file:
-        r[4] = r[2];
-        if (r[4].ud[0] != 0)
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        else
-            r[2] = r[0];
-    done:
-        call.close(0x120, saves);
+        *Pointer<uint8_t>(i2) = 0;
+        int search_tree2 = search_tree(fileTree, frame + 0x20);
+        if (search_tree2)
+            return *Pointer<uint32_t>(search_tree2 + 4);
+        return 0;
     }
-    DC_RESUMES(0x13e980, 0x13e9a0, 0x13e9c4, 0x13ea14);
 
     // int LoadFileBG(char *path, void *dest, int *size): a background read in the first free slot of 32 (0x1CBB0C0,
     // 0x9C bytes each: busy, two words, the path (+ 0xC), dest (+ 0x8C), size (+ 0x90), first sector (+ 0x94),
@@ -124,20 +98,20 @@ namespace dc::game
             return 0;
         if (dest >= 0x2000001)
         {
-            at_104698(0x299078);
-            while (turn(true))
+            printf(int(0x299078), dest, size);
+            do
             {
-            }
+            } while (turn(true));
         }
         int i2 = dest & 63;
         if (dest < 0 && i2)
             i2 -= 64;
         if (i2)
-            at_104698(0x299090);
+            printf(int(0x299090), dest, path);
         Pointer<DataFileHeader> file(SearchFile(path));
         if (!file)
             return 0;
-        at_105568(readBGRequest.address + 12);
+        strcpy(readBGRequest.address + 12, path);
         readBGRequest->busy = 1;
         readBGRequest->readId = 0;
         readBGRequest->done = 0;
@@ -156,162 +130,90 @@ namespace dc::game
     // growing down from tree + size; add_tree); the last's file header (20 bytes after the nodes, copy_data_head).
     // The bytes left are printed. fp the record, s7 index, s6 the parent, s5 tree, s4 the node, s3 the path, s2 the
     // record's number, s1 the names' end, s0 the next node; the name at sp + 0xB0, size at sp + 0xAC.
-    DC_ROUTINE(0x13efd0, "create_word_tree__FPciPc", calls, v0)
+    DC_FUNCTION(0x13efd0, "create_word_tree__FPciPc", int, create_word_tree, (int index, int size, int tree))
     {
-        auto &r = call.ctx->r;
+        Frame<0x1b0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x13f05c: goto record;
-        case 0x13f078: goto slash;
-        case 0x13f0b4: goto name;
-        case 0x13f0ec: goto searched;
-        case 0x13f110: goto cleared;
-        case 0x13f120: goto measured;
-        case 0x13f138: goto copied;
-        case 0x13f14c: goto added;
-        case 0x13f174: goto headed;
-        case 0x13f1d0: goto printed;
-        default: break;
-        }
-        call.open(0x1b0, saves);
-        {
-            r[23] = r[4];
-            DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xac) = r[5].uw[0];
-            r[21] = r[6];
-            r[16] = r[21];
-            r[17].ud[0] = sx((r[6].uw[0] + r[5].uw[0]) - 1);
-            w.fileTree = as(r[21].uw[0]);
-            const uint32_t root = r[21].uw[0];
-            r[2].ud[0] = sx(root);
-            word(call, root + 0xc) = 0;
-            word(call, root + 8) = 0;
-            word(call, root + 4) = 0;
-            r[3].ud[0] = sx(root + 0x10);
-            word(call, root) = r[3].uw[0];
-            byte(call, r[6].uw[0] + 0x10) = 0;
-            r[16].ud[0] = sx(r[16].uw[0] + 0x20);
-            r[2].ud[0] = sx(word(call, r[4].uw[0]) >> 5);
-            w.fileCount = as(r[2].uw[0]);
-            r[18] = r[0];
-        }
+        uint32_t n, n2;
+        int i, i2, i3, n3, n4, i4, n5, i5, i6, fileTree;
+        int n6, search_tree2;
+        n = size;
+        i = tree + size - 1;
+        w.fileTree = tree;
+        n2 = tree;
+        *Pointer<uint32_t>(n2 + 12) = 0;
+        *Pointer<uint32_t>(n2 + 8) = 0;
+        *Pointer<uint32_t>(n2 + 4) = 0;
+        *Pointer<uint32_t>(n2) = n2 + 16;
+        *Pointer<uint8_t>(tree + 16) = 0;
+        i2 = tree + 32;
+        w.fileCount = *Pointer<uint32_t>(index) >> 5;
+        i3 = 0;
         for (;;)
         {
-            r[2].ud[0] = get(w.fileCount);
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1u : 0u;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13f05c))
-                return;
-        record:
-            r[30].ud[0] = sx(r[23].uw[0] + (r[18].uw[0] << 5));
-            r[2].ud[0] = sx(word(call, r[30].uw[0]));
-            r[4].ud[0] = sx(r[2].uw[0] + r[23].uw[0]);
-            r[19] = r[4];
+            if (i3 >= w.fileCount)
+            {
+                printf(int(0x2990d0), int(n - (i - i2)));
+                return tree;
+            }
+            loopTurned();
+            n3 = index + (i3 << 5);
+            n4 = *Pointer<uint32_t>(n3) + index;
+            i4 = n4;
             for (;;)
             {
-                r[2].ud[0] = sb(byte(call, r[19].uw[0]));
-                if (r[2].ud[0] == 0)
+                n5 = int8_t(*Pointer<uint8_t>(i4));
+                if (!n5)
                     break;
-                if (call.checkpoint(32, 0x13f078))
-                    return;
-            slash:
-                r[3].ud[0] = sb(static_cast<uint8_t>(r[2].ud[0]));
-                r[2].ud[0] = 0x5c;
-                if (r[3].ud[0] == 0x5c)
-                {
-                    r[2].ud[0] = 0x2f;
-                    byte(call, r[19].uw[0]) = 0x2f;
-                }
-                r[19].ud[0] = sx(r[19].uw[0] + 1);
+                loopTurned();
+                if (int8_t(uint8_t(n5)) == 92)
+                    *Pointer<uint8_t>(i4) = 47;
+                i4++;
             }
-            r[19] = r[4];
-            r[4].ud[0] = sx(call.sp() + 0xb0);
-            r[22].ud[0] = get(w.fileTree);
+            i5 = n4;
+            i6 = frame + 0xb0;
+            fileTree = w.fileTree;
             for (;;)
             {
-            name:
-                r[3].ud[0] = sb(byte(call, r[19].uw[0]));
-                r[2].ud[0] = 0x2f;
-                if (r[3].ud[0] != 0x2f && r[3].ud[0] != 0)
+                n6 = int8_t(*Pointer<uint8_t>(i5));
+                if (n6 != 47 && n6)
                 {
-                    byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                    r[19].ud[0] = sx(r[19].uw[0] + 1);
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                    if (call.checkpoint(32, 0x13f0b4))
-                        return;
-                    continue;
+                    *Pointer<uint8_t>(i6) = n6;
+                    i5++;
+                    i6++;
+                    loopTurned();
                 }
-                byte(call, r[4].uw[0]) = 0;
-                r[2].ud[0] = sb(byte(call, call.sp() + 0xb0));
-                if (r[2].ud[0] == 0)
-                    break;
-                r[4] = r[22];
-                r[5].ud[0] = sx(call.sp() + 0xb0);
-                if (call.callGuest(8, kSearchTree, 0x13f0ec)) // search_tree
-                    return;
-            searched:
-                r[20] = r[2];
-                if (r[20].ud[0] == 0)
+                else
                 {
-                    r[20] = r[16];
-                    r[4] = r[16], r[5] = r[0], r[6].ud[0] = 0x10;
-                    if (call.callGuest(8, 0x103568, 0x13f110)) // memset
-                        return;
-                cleared:
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x10);
-                    r[4].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x105680, 0x13f120)) // strlen
-                        return;
-                measured:
-                    r[2].ud[0] = sx(r[2].uw[0] + 1);
-                    r[17].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, kStrcpy, 0x13f138))
-                        return;
-                copied:
-                    word(call, r[20].uw[0]) = r[17].uw[0];
-                    r[4] = r[22], r[5] = r[20];
-                    if (call.callGuest(8, 0x13ef80, 0x13f14c)) // add_tree
-                        return;
+                    *Pointer<uint8_t>(i6) = 0;
+                    if (!*Pointer<uint8_t>(frame + 0xb0))
+                        goto L1;
+                    search_tree2 = search_tree(fileTree, frame + 0xb0);
+                    if (!search_tree2)
+                    {
+                        search_tree2 = i2;
+                        memset(i2, 0, 16);
+                        i2 += 16;
+                        i -= strlen(frame + 0xb0) + 1;
+                        strcpy(i, frame + 0xb0);
+                        *Pointer<uint32_t>(search_tree2) = i;
+                        add_tree(fileTree, search_tree2);
+                    }
+                    fileTree = search_tree2;
+                    i6 = frame + 0xb0;
+                    if (!*Pointer<uint8_t>(i5))
+                        break;
+                    i5++;
+                    loopTurned();
                 }
-            added:
-                r[22] = r[20];
-                r[4].ud[0] = sx(call.sp() + 0xb0);
-                r[2].ud[0] = sb(byte(call, r[19].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    word(call, r[20].uw[0] + 4) = r[16].uw[0];
-                    r[4].ud[0] = sx(word(call, r[20].uw[0] + 4));
-                    r[5] = r[30];
-                    if (call.callGuest(8, 0x13e950, 0x13f174)) // copy_data_head
-                        return;
-                headed:
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x14);
-                    break;
-                }
-                r[19].ud[0] = sx(r[19].uw[0] + 1);
-                if (call.checkpoint(32, 0x13f0b4))
-                    return;
             }
-            r[18].ud[0] = sx(r[18].uw[0] + 1);
+            *Pointer<uint32_t>(search_tree2 + 4) = i2;
+            copy_data_head(*Pointer<uint32_t>(search_tree2 + 4), n3);
+            i2 += 20;
+        L1:
+            i3++;
         }
-        r[3].ud[0] = sx(r[17].uw[0] - r[16].uw[0]);
-        r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xac) - r[3].uw[0]);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x2990d0); // the bytes used
-        if (call.callGuest(8, kPrintf, 0x13f1d0))
-            return;
-    printed:
-        r[2] = r[21];
-        call.close(0x1b0, saves);
     }
-    DC_RESUMES(0x13efd0, 0x13f05c, 0x13f078, 0x13f0b4, 0x13f0ec, 0x13f110, 0x13f120, 0x13f138, 0x13f14c, 0x13f174,
-               0x13f1d0);
 
     // void InitCDFile(): DATA.DAT found on the disc (sceCdSearchFile, again until found and the drive is idle with no
     // error), its first sector noted; DATA.HD2 read whole into the frame (sp + 0x30; sceOpen, its size from sceLseek,
@@ -438,12 +340,12 @@ namespace dc::game
         Member(CDReadFrame, mode.dataPattern, frame + 0x4e) = 0;
         for (;;)
         {
-            if (!at_10a4c0(*Pointer<uint32_t>(file + 12) + world().fileDataSector, *Pointer<uint32_t>(file + 16), dest, frame + 0x4c))
+            if (!sceCdRead(*Pointer<uint32_t>(file + 12) + world().fileDataSector, *Pointer<uint32_t>(file + 16), dest, frame + 0x4c))
                 loopTurned();
             else
             {
                 at_10ad98(0);
-                if (!at_10b6f8())
+                if (!sceCdGetError())
                     break;
                 loopTurned();
             }
@@ -455,14 +357,13 @@ namespace dc::game
 
     // int LoadPackFile(char *path, void *dest, int *size): the pack read whole (LoadFile2(path, dest, size, 0)) and
     // noted as the loaded one; 0 (and none loaded) when it could not be.
-    DC_FUNCTION(0x13f6a0, "LoadPackFile__FPcPUiPi", int, LoadPackFile, (int path, int dest, int size))
+    DC_FUNCTION(0x13f6a0, "LoadPackFile__FPcPUiPi", void, LoadPackFile, (int path, int dest, int size))
     {
         World &w = world();
         w.filePack = dest;
         if (LoadFile2(path, dest, size, 0))
-            return 1;
+            return;
         w.filePack = 0;
-        return 0;
     }
 
     // void *GetPackFile(char *name, int *size): the file in the loaded pack (GetPackFile(pack, name, size)).
@@ -472,132 +373,59 @@ namespace dc::game
     }
 
     // int LoadFile2(char *, void *, int *, int): a file read into a buffer (its size returned).
-    DC_ROUTINE(0x13f3d0, "LoadFile2__FPcPvPii", calls, v0)
+    DC_FUNCTION(0x13f3d0, "LoadFile2__FPcPvPii", int, LoadFile2, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x13f430: goto L13f430;
-        case 0x13f48c: goto L13f48c;
-        case 0x13f4b0: goto L13f4b0;
-        case 0x13f4dc: goto L13f4dc;
-        case 0x13f4f4: goto L13f4f4;
-        case 0x13f528: goto L13f528;
-        case 0x13f53c: goto L13f53c;
-        default: break;
-        }
-        call.open(0x260, saves);
-        r[18] = r[5];
-        r[17] = r[6];
-        if (r[17].ud[0] != 0)
-        {
-            word(call, r[17].uw[0]) = 0;
-        }
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = 0x251680;
-        r[3].ud[0] = sx(call.sp() + 0x140);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = 0x251690;
-        r[3].ud[0] = sx(call.sp() + 0x150);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[5] = r[4];
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        goto L13f450;
-    L13f430:
-        r[3].ud[0] = static_cast<uint64_t>(sd(r[7].ud[0] << 56) >> 56);
-        r[2].ud[0] = 0x3a;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            byte(call, r[6].uw[0]) = static_cast<uint8_t>(r[7].uw[0]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L13f450:
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
-            if (r[7].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x13f430))
-                    return;
-                goto L13f430;
-            }
-        }
-        if (r[7].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(r[5].uw[0] + 0x1);
-            goto L13f470;
-        }
-    L13f470:
-        r[16] = r[4];
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x299170;
-        r[6].ud[0] = 4;
-        if (call.callGuest(8, 0x103318, 0x13f48c)) // memcmp
-            return;
-    L13f48c:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x250000;
-            r[4].ud[0] = 0x251580;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x299178;
-            r[6].ud[0] = 4;
-            if (call.callGuest(8, 0x103318, 0x13f4b0)) // memcmp
-                return;
-        L13f4b0:
-            if (r[2].ud[0] != 0)
-                goto L13f4b8;
-        }
-    L13f4b8:
-        r[1].ud[0] = 0x2000000;
-        r[1].ud[0] = sd(r[18].ud[0]) < sd(r[1].ud[0] | 0x1) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x299078;
-            if (call.callGuest(8, 0x104698, 0x13f4dc)) // printf
-                return;
-        L13f4dc:
-            if (call.checkpoint(32, 0x13f4dc))
-                return;
-            goto L13f4dc;
-        }
-        r[2].ud[0] = 0x250000;
-        r[6].ud[0] = 0x2516a0;
-        r[5].ud[0] = sx(call.sp() + 0x160);
-        r[4].ud[0] = 8;
+        Frame<0x260> frame;
+        if (a2)
+            *Pointer<uint32_t>(a2) = 0;
+        *Pointer<Quad>(frame + 0x140) = *Pointer<Quad>(0x251680);
+        *Pointer<Quad>(frame + 0x150) = *Pointer<Quad>(0x251690);
+        int i = a0;
+        int i2 = frame + 0x40;
+        int n;
         for (;;)
         {
-        L13f4f4:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-            if (sd(r[4].ud[0]) <= 0)
+            n = int8_t(*Pointer<uint8_t>(i));
+            if (!n)
                 break;
-            if (call.checkpoint(32, 0x13f4f4))
-                return;
+            loopTurned();
+            if (int8_t(n) == 58)
+                break;
+            *Pointer<uint8_t>(i2) = n;
+            i2++;
+            i++;
         }
-        r[4].ud[0] = sx(call.sp() + 0x160);
-        r[5] = r[16];
-        if (call.callGuest(8, 0x1052f0, 0x13f528)) // strcat
-            return;
-    L13f528:
-        r[4].ud[0] = sx(call.sp() + 0x160);
-        r[5] = r[18];
-        r[6] = r[17];
-        if (call.callGuest(8, 0x13f560, 0x13f53c)) // CDRead
-            return;
-    L13f53c:
-        call.close(0x260, saves);
+        if (n)
+            a0 = i + 1;
+        int n2 = a0;
+        if (memcmp(frame + 0x40, 0x299170, 4))
+            memcmp(0x251580, 0x299178, 4);
+        if (a1 >= 0x2000001)
+        {
+            printf(int(0x299078));
+            do
+            {
+            } while (turn(true));
+        }
+        int i3 = 0x2516a0;
+        int i4 = frame + 0x160;
+        int i5 = 8;
+        do
+        {
+            Quad quad = *Pointer<Quad>(i3);
+            Quad quad2 = *Pointer<Quad>(i3 + 16);
+            i3 += 32;
+            i5--;
+            *Pointer<Quad>(i4) = quad;
+            *Pointer<Quad>(i4 + 16) = quad2;
+            i4 += 32;
+            if (i5 <= 0)
+            {
+                strcat(frame + 0x160, n2);
+                return CDRead(frame + 0x160, a1, a2);
+            }
+        } while (turn(true));
     }
-    DC_RESUMES(0x13f3d0, 0x13f430, 0x13f48c, 0x13f4b0, 0x13f4dc, 0x13f4f4, 0x13f528, 0x13f53c);
 
     // void add_tree(NAME_TREE *, NAME_TREE *): a name added to a name tree (the pack files' headers).
     DC_FUNCTION(0x13ef80, "add_tree__FP9NAME_TREEP9NAME_TREE", void, add_tree, (Pointer<NameTree> a0, int a1))
@@ -608,7 +436,7 @@ namespace dc::game
             a0->firstChild = a1;
             return;
         }
-        while (turn(true))
+        do
         {
             int next = firstChild->next;
             if (!next)
@@ -617,7 +445,7 @@ namespace dc::game
                 return;
             }
             firstChild = Pointer<NameTree>(next);
-        }
+        } while (turn(true));
     }
 
     // void copy_data_head(DATA_HEADER *, DATA_HEADER_READ *): a pack file's header copied from its read form.
@@ -653,7 +481,7 @@ namespace dc::game
             if (i2 >= int(*Pointer<uint32_t>(a0 + 4)))
                 return 0;
             loopTurned();
-            if (!at_105420(n, i))
+            if (!strcmp(n, i))
                 return a0 + *Pointer<uint32_t>(i + 16);
             i2++;
             i += 48;
@@ -667,7 +495,7 @@ namespace dc::game
             return 0;
         if (a1 >= int(*Pointer<uint32_t>(a0 + 4)))
             return 0;
-        return a0 + *Pointer<uint32_t>(a0 + (((a1 << 1) + a1) << 4) + 32);
+        return a0 + *Pointer<uint32_t>(a0 + a1 * 48 + 32);
     }
 
     // CDispCtrl::FadeOutStart(float): a leaf (no calls).
@@ -700,13 +528,13 @@ namespace dc::game
     }
 
     // CDispCtrl::FadeOut(sceVif1Packet *): it calls fptoui, MGFillBox.
-    DC_FUNCTION(0x13e680, "FadeOut__9CDispCtrlFP13sceVif1Packet", int, CDispCtrl_FadeOut, (Pointer<CDispCtrl> self, int a1))
+    DC_FUNCTION(0x13e680, "FadeOut__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeOut, (Pointer<CDispCtrl> self, int a1))
     {
         Frame<0x50> frame;
         if (self->mode != 1)
-            return 1;
+            return;
         if (0.0f == asFloat(self->rate) && 0.0f == asFloat(self->speed))
-            return 1;
+            return;
         Float f = asFloat(self->rate) + asFloat(self->speed);
         self->rate = f.bits;
         if (f > 128.0f)
@@ -717,8 +545,8 @@ namespace dc::game
             {
                 Pointer<IntRect>(frame + 0x40)->x = i << 4;
                 Member(IntRect, y, frame + 0x44) = i2 << 4;
-                Member(IntRect, w, frame + 0x48) = 1024;
-                Member(IntRect, h, frame + 0x4c) = 512;
+                Member(IntRect, w, frame + 0x48) = Float(Float::raw(0x400)).bits;
+                Member(IntRect, h, frame + 0x4c) = Float(Float::raw(0x200)).bits;
                 MGFillBox(frame + 0x40, 0, 0, 0, fptoui(asFloat(self->rate)));
             }
         }
@@ -727,45 +555,36 @@ namespace dc::game
             self->rate = Float(128.0f).bits;
             self->speed = 0;
         }
-        return 0x43000000;
     }
 
     // CDispCtrl::FadeIn(sceVif1Packet *): it calls fptoui, MGFillBox.
-    DC_FUNCTION(0x13e7f0, "FadeIn__9CDispCtrlFP13sceVif1Packet", int, CDispCtrl_FadeIn, (Pointer<CDispCtrl> self, int a1))
+    DC_FUNCTION(0x13e7f0, "FadeIn__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeIn, (Pointer<CDispCtrl> self, int a1))
     {
         Frame<0x50> frame;
         if (self->mode != 2)
-            return 2;
+            return;
         if (0.0f == asFloat(self->rate) && 0.0f == asFloat(self->speed))
-            return 2;
+            return;
         Float f = asFloat(self->rate) - asFloat(self->speed);
         self->rate = f.bits;
         if (f < 0.0f)
             self->rate = 0;
-        int i = 0;
-        int n;
-        for (;;)
+        for (int i = 0; turn(i < 640); i += 64)
         {
-            n = i < 640;
-            if (!n)
-                break;
-            loopTurned();
             for (int i2 = 0; turn(i2 < 224); i2 += 32)
             {
                 Pointer<IntRect>(frame + 0x40)->x = i << 4;
                 Member(IntRect, y, frame + 0x44) = i2 << 4;
-                Member(IntRect, w, frame + 0x48) = 1024;
-                Member(IntRect, h, frame + 0x4c) = 512;
+                Member(IntRect, w, frame + 0x48) = Float(Float::raw(0x400)).bits;
+                Member(IntRect, h, frame + 0x4c) = Float(Float::raw(0x200)).bits;
                 MGFillBox(frame + 0x40, 0, 0, 0, fptoui(asFloat(self->rate)));
             }
-            i += 64;
         }
         if (asFloat(self->rate) <= 0.0f)
         {
             self->rate = 0;
             self->speed = 0;
         }
-        return n;
     }
 
     // InitMemoryFile(): a leaf (no calls).
@@ -779,20 +598,19 @@ namespace dc::game
     {
         if (LoadFile2(a0, a1, a2, 0))
             return 1;
-        at_104698(0x299150);
-        game_assert(0x299138, 740, 0x299140);
+        printf(int(0x299150), a0);
+        game_assert(0x299138, 740);
         return 1;
     }
 
     // WriteFile(char *, void *, int): it calls sceOpen, sceWrite, sceClose.
-    DC_FUNCTION(0x13f620, "WriteFile__FPcPvi", int, WriteFile, (int a0, int a1, int a2))
+    DC_FUNCTION(0x13f620, "WriteFile__FPcPvi", void, WriteFile, (int a0, int a1, int a2))
     {
-        int at_117e182 = at_117e18(a0, 1538);
-        if (at_117e182 < 0)
-            return 0;
-        at_118460(at_117e182, a1, a2);
-        at_117fd8(at_117e182);
-        return 1;
+        int sceOpen2 = sceOpen(a0, 1538, a2);
+        if (sceOpen2 < 0)
+            return;
+        sceWrite(sceOpen2, a1, a2);
+        sceClose(sceOpen2);
     }
 
     // GetPackFile(unsigned int *, char *, int *): it calls strcasecmp.

@@ -53,7 +53,7 @@ namespace dc::game
     // each one's arguments read (GetArg, into 16 buffers of 256 bytes at sp + 0x30, their pointers at sp + 0x1030)
     // and its handler called. An unknown command or bad arguments are printed. The cloth (0 without a frame or
     // memory). s1 frame, s0 in; the command's index at sp + 0x107C.
-    DC_FUNCTION(0x13f9c0, "InitCloth__FP9CFrameVu1R9input_strP14CDataAlloc2<1>", int, InitCloth, (int frame2, int in, int alloc))
+    DC_FUNCTION(0x13f9c0, "InitCloth__FP9CFrameVu1R9input_strP14CDataAlloc2<1>", int, InitCloth, (int cframe, int in, int alloc))
     {
         Frame<0x1080> frame;
         World &w = world();
@@ -62,9 +62,9 @@ namespace dc::game
         if (operator_new2)
             operator_new2 = CCloth_construct(operator_new2, 16, 16, 1.0f);
         w.clothCloth = operator_new2;
-        w.clothFrame = frame2;
+        w.clothFrame = cframe;
         w.clothBoundTail = 0;
-        if (!frame2 || !operator_new2)
+        if (!cframe || !operator_new2)
             return 0;
         SkipSpace2(in);
         for (int i = 0; turn(i < 16); i++)
@@ -74,15 +74,15 @@ namespace dc::game
             int command = Member(InitClothFrame, command, frame + 0x107c);
             if (command < 9 && command >= 0)
             {
-                int arg2 = GetArg2(in, (((command << 4) + command) << 2) + 0x2517a4, frame + 0x1030);
+                int arg2 = GetArg2(in, command * 68 + 0x2517a4, frame + 0x1030);
                 if (!arg2)
                     break;
                 if (arg2 < 0)
-                    at_104698(0x2991e8);
+                    printf(int(0x2991e8));
                 callAt<void>(*Pointer<uint32_t>((Member(InitClothFrame, command, frame + 0x107c) << 2) + 0x251a10), int(frame + 0x1030));
             }
             else
-                at_104698(0x2991d0);
+                printf(int(0x2991d0));
         }
         return w.clothCloth;
     }
@@ -112,190 +112,114 @@ namespace dc::game
     DC_FUNCTION(0x13fbe0, "CommandFRAME__FPPv", void, CommandFRAME, (Pointer<InfoArgs> a0))
     {
         World &w = world();
-        Pointer<CFrameVu1> frame(CFrame_SearchFrame(w.clothFrame, a0->args[0]));
-        Pointer<CCloth>(w.clothCloth)->anchorFrame = frame.address;
-        if (!frame)
+        Pointer<CFrameVu1> frame2(CFrame_SearchFrame(w.clothFrame, a0->args[0]));
+        Pointer<CCloth>(w.clothCloth)->anchorFrame = frame2.address;
+        if (!frame2)
             return;
-        frame->frame.attr.drawFlags = 2;
-        Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(frame));
+        frame2->frame.attr.drawFlags = 2;
+        Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(frame2));
         int n = callAt<int>(Pointer<CVisualVu1Vtbl>(visual->vtable)->getMDTDataAddress, int(visual.address));
         Pointer<CCloth> clothCloth(w.clothCloth);
         callAt<void>(Pointer<CClothVtbl>(clothCloth->vtable)->initializeMdt, int(clothCloth.address), n, int(w.clothAlloc));
     }
 
     // NORMAL n, WINDEFFECT w; FOLLOW x y z, K x y z, GRAVITY x y z: the cloth's floats.
-    DC_ROUTINE(0x13fc60, "CommandNORMAL__FPPv", leaf, none) { floats<0x58>(call); }
-    DC_ROUTINE(0x13fc80, "CommandFOLLOW__FPPv", leaf, none) { floats<0xd0, 0xd4, 0xd8>(call); }
-    DC_ROUTINE(0x13fcc0, "CommandK__FPPv", leaf, none) { floats<0xe0, 0xe4, 0xe8>(call); }
-    DC_ROUTINE(0x13fd00, "CommandWINDEFFECT__FPPv", leaf, none) { floats<0x54>(call); }
-    DC_ROUTINE(0x13fd20, "CommandGRAVITY__FPPv", leaf, none) { floats<0xc0, 0xc4, 0xc8>(call); }
+    DC_FUNCTION(0x13fc60, "CommandNORMAL__FPPv", void, CommandNORMAL, (Pointer<Pointer<float>> args))
+    {
+        *Pointer<float>(get(world().clothCloth) + 0x58) = *args[0];
+    }
+    DC_FUNCTION(0x13fc80, "CommandFOLLOW__FPPv", void, CommandFOLLOW, (Pointer<Pointer<float>> args))
+    {
+        *Pointer<float>(get(world().clothCloth) + 0xd0) = *args[0];
+        *Pointer<float>(get(world().clothCloth) + 0xd4) = *args[1];
+        *Pointer<float>(get(world().clothCloth) + 0xd8) = *args[2];
+    }
+    DC_FUNCTION(0x13fcc0, "CommandK__FPPv", void, CommandK, (Pointer<Pointer<float>> args))
+    {
+        *Pointer<float>(get(world().clothCloth) + 0xe0) = *args[0];
+        *Pointer<float>(get(world().clothCloth) + 0xe4) = *args[1];
+        *Pointer<float>(get(world().clothCloth) + 0xe8) = *args[2];
+    }
+    DC_FUNCTION(0x13fd00, "CommandWINDEFFECT__FPPv", void, CommandWINDEFFECT, (Pointer<Pointer<float>> args))
+    {
+        *Pointer<float>(get(world().clothCloth) + 0x54) = *args[0];
+    }
+    DC_FUNCTION(0x13fd20, "CommandGRAVITY__FPPv", void, CommandGRAVITY, (Pointer<Pointer<float>> args))
+    {
+        *Pointer<float>(get(world().clothCloth) + 0xc0) = *args[0];
+        *Pointer<float>(get(world().clothCloth) + 0xc4) = *args[1];
+        *Pointer<float>(get(world().clothCloth) + 0xc8) = *args[2];
+    }
 
     // POLYDIVE flags: up to 16 characters, each one other than '0' setting its column's flag (cloth + 0x7110 + 4i).
-    DC_ROUTINE(0x13fd60, "CommandPOLYDIVE__FPPv", leaf, none)
+    DC_FUNCTION(0x13fd60, "CommandPOLYDIVE__FPPv", void, CommandPOLYDIVE, (int a0))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x13fd70: goto column;
-        default: break;
-        }
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
-        r[7] = r[0];
+        int i = *Pointer<uint32_t>(a0);
+        int i2 = 0;
         for (;;)
         {
-            r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1u : 0u;
-            if (r[3].ud[0] == 0)
+            if (i2 >= 16)
                 return;
-            if (call.checkpoint(32, 0x13fd70))
+            loopTurned();
+            int n = int8_t(*Pointer<uint8_t>(i));
+            if (!n)
                 return;
-        column:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, r[6].uw[0], 1))));
-            if (r[3].ud[0] == 0)
-                return;
-            r[3].ud[0] ^= 0x30;
-            r[5].ud[0] = r[3].ud[0] != 0 ? 1u : 0u;
-            r[4].ud[0] = get(world().clothCloth);
-            r[3].ud[0] = sx((r[7].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0x7110) = r[5].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 1);
-            r[7].ud[0] = sx(r[7].uw[0] + 1);
+            *Pointer<uint32_t>((i2 << 2) + world().clothCloth + 28944) = (n ^ 48) != 0;
+            i++;
+            i2++;
         }
     }
-    DC_RESUMES(0x13fd60, 0x13fd70);
 
     // BOUND frame m00 m01 m02 ... m32 radius: a collision bound (CBound(1, 1, 1), 0x130 bytes in the allocator) on the
     // named frame, its matrix from the 12 floats (rows at sp + 0x60, w 1 but the last 0; SetDir), its size the last
     // row's (+ 0x10..), the size's inverses where positive (+ 0x20..), its radius (+ 0x30); appended to the cloth's
     // bounds (the first at cloth + 0x44, each the previous's + 0). s2 args, s1 the bound, s0 the argument read.
-    DC_ROUTINE(0x13fdb0, "CommandBOUND__FPPv", calls, none)
+    DC_FUNCTION(0x13fdb0, "CommandBOUND__FPPv", void, CommandBOUND, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &fu = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        auto arg = [&](uint32_t i) {
-            r[2].ud[0] = sx(i << 2);
-            r[2].ud[0] = sx(word(call, r[18].uw[0] + r[2].uw[0]));
-            return word(call, r[2].uw[0]);
-        };
-        auto inverse = [&](uint32_t size, int f, uint32_t to) {
-            fu[1] = word(call, r[17].uw[0] + size);
-            fu[0] = 0;
-            const bool atMost = bozo::ps2f::le(fu[1], fu[0]);
-            call.leaveCondition(atMost);
-            if (atMost)
-                return;
-            r[3].ud[0] = kOne;
-            fu[0] = kOne;
-            if (bozo::ps2f::isZero(fu[f]))
-                call.ctx->fcr31 |= bozo::ps2f::kFlagDivZeroSeen;
-            fu[0] = ps2::bits(ps2::div(ps2::value(fu[0]), ps2::value(fu[f])));
-            word(call, r[17].uw[0] + to) = fu[0];
-        };
-        switch (call.from)
+        Pointer<CBound> operator_new2(operator_new(304, CDataAlloc2_1_Alloc(w.clothAlloc, 20)));
+        if (operator_new2)
+            operator_new2 = Pointer<CBound>(CBound_construct(operator_new2, 1.0f, 1.0f, 1.0f));
+        if (!operator_new2)
+            return;
+        int i = 1;
+        int frame2 = CFrame_SearchFrame(w.clothFrame, *Pointer<uint32_t>(a0));
+        if (!frame2)
+            return;
+        for (int i2 = 0; turn(i2 < 4); i2++)
         {
-        case 0x13fde0: goto allocated;
-        case 0x13fdf0: goto made;
-        case 0x13fe1c: goto built;
-        case 0x13fe4c: goto found;
-        case 0x13fe64: goto row;
-        case 0x13fef8: goto set;
-        default: break;
+            int n = (i2 << 4) + (frame + 0);
+            *Pointer<uint32_t>(n + 96) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + (i << 2)));
+            *Pointer<uint32_t>(n + 100) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + ((i + 1) << 2)));
+            *Pointer<uint32_t>(n + 104) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + ((i + 2) << 2)));
+            i += 3;
+            *Pointer<uint32_t>(n + 108) = kOne;
         }
-        call.open(0xa0, saves);
-        r[18] = r[4];
-        r[4].ud[0] = get(w.clothAlloc);
-        r[5].ud[0] = 0x14;
-        if (call.callGuest(8, kAlloc, 0x13fde0)) // CDataAlloc2<1>::Alloc
-            return;
-    allocated:
-        r[4].ud[0] = 0x130, r[5] = r[2];
-        if (call.callGuest(8, kNew, 0x13fdf0)) // operator new(size, alloc)
-            return;
-    made:
-        r[17] = r[2];
-        if (r[17].ud[0] != 0)
-        {
-            r[2].ud[0] = kOne;
-            fu[14] = kOne, fu[12] = kOne, fu[13] = kOne;
-            r[4] = r[17];
-            if (call.callGuest(8, 0x13dd70, 0x13fe1c)) // CBound::CBound(1, 1, 1)
-                return;
-        built:
-            r[17] = r[2];
-        }
-        if (r[17].ud[0] == 0)
-            goto done;
-        r[16] = r[0];
-        r[2] = r[16];
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-        r[2].ud[0] = sx(r[18].uw[0] + (r[2].uw[0] << 2));
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = get(w.clothFrame);
-        if (call.callGuest(8, kSearchFrame, 0x13fe4c)) // CFrame::SearchFrame
-            return;
-    found:
-        r[5] = r[2];
-        if (r[5].ud[0] == 0)
-            goto done;
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1u : 0u;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13fe64))
-                return;
-        row:
-            fu[0] = arg(r[16].uw[0]);
-            r[3].ud[0] = sx((r[4].uw[0] << 4) + call.sp());
-            word(call, r[3].uw[0] + 0x60) = fu[0];
-            fu[0] = arg(r[16].uw[0] + 1);
-            word(call, r[3].uw[0] + 0x64) = fu[0];
-            fu[0] = arg(r[16].uw[0] + 2);
-            word(call, r[3].uw[0] + 0x68) = fu[0];
-            r[16].ud[0] = sx(r[16].uw[0] + 3);
-            r[2].ud[0] = kOne;
-            word(call, r[3].uw[0] + 0x6c) = kOne;
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        word(call, call.sp() + 0x6c) = 0;
-        r[20].ud[0] = sx(call.sp() + 0x90);
-        r[19].ud[0] = sx(call.sp() + 0x94);
-        r[4] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        r[7].ud[0] = sx(call.sp() + 0x80);
-        r[8].ud[0] = sx(call.sp() + 0x60);
-        fu[12] = word(call, r[20].uw[0]);
-        fu[13] = word(call, r[19].uw[0]);
-        if (call.callGuest(8, 0x13d4c0, 0x13fef8)) // CBound::SetDir
-            return;
-    set:
-        fu[4] = word(call, call.sp() + 0x98);
-        fu[3] = word(call, r[19].uw[0]);
-        fu[2] = word(call, r[20].uw[0]);
-        DC_FIELD(CBound, sizeX, call.ram, r[17].uw[0]) = fu[2];
-        DC_FIELD(CBound, sizeY, call.ram, r[17].uw[0]) = fu[3];
-        DC_FIELD(CBound, sizeZ, call.ram, r[17].uw[0]) = fu[4];
-        inverse(0x10, 2, 0x20);
-        inverse(0x14, 3, 0x24);
-        inverse(0x18, 4, 0x28);
-        fu[0] = word(call, word(call, r[18].uw[0] + (r[16].uw[0] << 2)));
-        DC_FIELD(CBound, word30, call.ram, r[17].uw[0]) = fu[0];
-        r[3].ud[0] = get(w.clothBoundTail);
-        if (r[3].ud[0] != 0)
-            word(call, r[3].uw[0]) = r[17].uw[0];
+        *Pointer<uint32_t>(frame + 0x6c) = 0;
+        int n2 = frame + 0x90;
+        int n3 = frame + 0x94;
+        CBound_SetDir3(operator_new2, frame2, frame + 0x70, frame + 0x80, frame + 0x60, asFloat(*Pointer<uint32_t>(n2)), asFloat(*Pointer<uint32_t>(n3)));
+        Float f = asFloat(*Pointer<uint32_t>(frame + 0x98));
+        Float f2 = asFloat(*Pointer<uint32_t>(n3));
+        Float f3 = asFloat(*Pointer<uint32_t>(n2));
+        operator_new2->sizeX = f3.bits;
+        operator_new2->sizeY = f2.bits;
+        operator_new2->sizeZ = f.bits;
+        if (asFloat(*Pointer<uint32_t>(operator_new2.address + 16)) > 0.0f)
+            *Pointer<uint32_t>(operator_new2.address + 32) = (1.0f / f3).bits;
+        if (asFloat(*Pointer<uint32_t>(operator_new2.address + 20)) > 0.0f)
+            *Pointer<uint32_t>(operator_new2.address + 36) = (1.0f / f2).bits;
+        if (asFloat(*Pointer<uint32_t>(operator_new2.address + 24)) > 0.0f)
+            *Pointer<uint32_t>(operator_new2.address + 40) = (1.0f / f).bits;
+        operator_new2->word30 = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + (i << 2)));
+        int clothBoundTail = w.clothBoundTail;
+        if (clothBoundTail)
+            *Pointer<uint32_t>(clothBoundTail) = operator_new2.address;
         else
-        {
-            r[3].ud[0] = get(w.clothCloth);
-            DC_FIELD(CCloth, bounds, call.ram, r[3].uw[0]) = r[17].uw[0];
-        }
-        w.clothBoundTail = as(r[17].uw[0]);
-    done:
-        call.close(0xa0, saves);
+            Pointer<CCloth>(w.clothCloth)->bounds = operator_new2.address;
+        w.clothBoundTail = operator_new2.address;
     }
-    DC_RESUMES(0x13fdb0, 0x13fde0, 0x13fdf0, 0x13fe1c, 0x13fe4c, 0x13fe64, 0x13fef8);
 
     // GetPackFileExt(unsigned int *, char *, unsigned int **, int, int *, char **): it calls GetPackFile, strcasecmp.
     DC_FUNCTION(0x13f870, "GetPackFileExt__FPUiPcPPUiiPiPPc", int, GetPackFileExt, (int a0, int a1, int a2, int a3, int a4, int a5))
@@ -304,7 +228,7 @@ namespace dc::game
         int i, i2, packFile3, name, n, n2;
         i = 0;
         i2 = 0;
-        while (turn(true))
+        do
         {
             packFile3 = GetPackFile3(a0, i2, frame + 0xac, frame + 0xa8);
             if (!packFile3)
@@ -335,7 +259,7 @@ namespace dc::game
                     return i;
             }
             i2++;
-        }
+        } while (turn(true));
     }
 
     // GetArg(input_str &, int *, void **): it calls SkipSpace, CheckChar, strcpy, atoi, atof, dptofp.
@@ -352,11 +276,6 @@ namespace dc::game
             i++;
         } while (turn(int(*Pointer<uint32_t>(a1 + (n << 2))) >= 0));
         int i2 = 0;
-        int pos;
-        int n2;
-        int n3;
-        int n6;
-        int n7;
         int token;
         int n8;
         int token2;
@@ -369,12 +288,12 @@ namespace dc::game
             int i3 = 0;
             if (!SkipSpace2(a0))
                 return 0;
-            while (turn(true))
+            do
             {
-                pos = a0->pos;
-                n2 = *Pointer<uint8_t>(a0->text + pos);
+                int pos = a0->pos;
+                int n2 = *Pointer<uint8_t>(a0->text + pos);
                 a0->pos = pos + 1;
-                n3 = 1;
+                int n3 = 1;
                 if (int(a0->size) < int(a0->pos))
                     n3 = 0;
                 if (!n3)
@@ -383,7 +302,7 @@ namespace dc::game
                     break;
                 Pointer<ClothGetArgFrame>(i3 + (frame + 0))->token[0] = n2;
                 i3++;
-            }
+            } while (turn(true));
             Pointer<ClothGetArgFrame>(i3 + (frame + 0))->token[0] = 0;
             int n4 = i2 << 2;
             int n5 = *Pointer<uint32_t>(a1 + n4);
@@ -396,18 +315,19 @@ namespace dc::game
                         return -1;
                     if (int8_t(Member(ClothGetArgFrame, token[0], frame + 0x80)) != 34)
                         return -1;
-                    while (turn(true))
+                    int n6;
+                    do
                     {
                         n6 = i4 + (frame + 0) + 128;
-                        n7 = int8_t(*Pointer<uint8_t>(n6));
+                        int n7 = int8_t(*Pointer<uint8_t>(n6));
                         if (n7 == 34)
                             break;
                         if (!n7)
                             return -1;
                         i4++;
-                    }
+                    } while (turn(true));
                     *Pointer<uint8_t>(n6) = 0;
-                    at_105568(*Pointer<uint32_t>(a2 + n4));
+                    strcpy(*Pointer<uint32_t>(a2 + n4), frame + 0x81);
                 }
                 else
                 {
@@ -455,7 +375,7 @@ namespace dc::game
         if (!SkipSpace2(a0))
             return 0;
         int i = 0;
-        while (turn(true))
+        do
         {
             int pos = a0->pos;
             int n = *Pointer<uint8_t>(a0->text + pos);
@@ -469,7 +389,7 @@ namespace dc::game
                 break;
             Pointer<ClothSearchCommandFrame>(i + (frame + 0))->word[0] = n;
             i++;
-        }
+        } while (turn(true));
         Pointer<ClothSearchCommandFrame>(i + (frame + 0))->word[0] = 0;
         int i2 = 0;
         for (;;)
@@ -480,7 +400,7 @@ namespace dc::game
                 return 1;
             }
             loopTurned();
-            if (!at_105420(*Pointer<uint32_t>((((i2 << 4) + i2) << 2) + 0x2517a0), frame + 0x50))
+            if (!strcmp(*Pointer<uint32_t>(i2 * 68 + 0x2517a0), frame + 0x50))
             {
                 *Pointer<uint32_t>(a1) = i2;
                 return 1;

@@ -69,8 +69,8 @@ namespace dc::game
             if (CGamePad_Down(kPad, 64) && ClsMes_State(kMes) == 3)
             {
                 int which = int16_t(uint16_t(w.eastKing.which));
-                int n2 = (which << 2) + which;
-                if (*Pointer<int8_t>(which + 0x295648) + (((n2 + (n2 << 2)) << 2) + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
+                int n2 = which * 5;
+                if (*Pointer<int8_t>(which + 0x295648) + (n2 * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
                 {
                     w.eastKing.state = 1;
                     w.eastKing.frames = 0;
@@ -131,7 +131,7 @@ namespace dc::game
         GetPathReadDifferntLang(frame + 0x40);
         strcat(frame + 0x40, 0x29f298 /* "eastk/st%d.pak" */);
         int n = frame + 0x40;
-        at_105058(n, n);
+        sprintf(n, n, int(which + 1));
         w.eastKing.buffer = buffer;
         w.eastKing.buffer = MenuCalcBufAlignment(w.eastKing.buffer);
         StartReadBG();
@@ -147,8 +147,8 @@ namespace dc::game
         w.eastKing.state = 0;
         w.eastKing.frames = 0;
         int which2 = int16_t(uint16_t(w.eastKing.which));
-        int n2 = (which2 << 2) + which2;
-        w.eastKingMsg.message = ((n2 + (n2 << 2)) << 2) + 100;
+        int n2 = which2 * 5;
+        w.eastKingMsg.message = n2 * 20 + 100;
         w.eastKingMsg.half02 = 0;
         w.eastKingMsg.level = 0;
         w.eastKingMsg.shown = 0;

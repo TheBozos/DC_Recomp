@@ -259,238 +259,73 @@ namespace dc::game
     // runtime/dc_native.cpp, no GS), as a CTexture, drawn over the screen, (0, 0) 640 x 448 from 640 x 224, alpha
     // 0x23. A VIF1 packet's end (sceVif1Pk*) after the view matrix is never run (its jump skips it), kept only for
     // the resumes: the port retires those builders, so reaching one throws.
-    DC_OVERLAY_ROUTINE(title, 0x1dc9e70, "DrawProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc9e70, "DrawProcess__Fv", void, DrawProcess_title, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x190> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kCamera = 0x1e2e680;
+        static constexpr int kDraws0[] = {0x1dcbd90, 0x1dccd20, 0x1dcdae0, 0x1dce480, 0x1dcebe0, 0x1dcf4a0,
+            0x1dcfcf0, 0x1dd08e0, 0x1dd14c0, 0x1dd1800};
         // The modes' draws and their return sites.
-        static constexpr uint32_t kDraws[10][2] = {
-            {0x1dcbd90, 0x1dc9f8c}, {0x1dccd20, 0x1dc9f9c}, {0x1dcdae0, 0x1dc9fac}, {0x1dce480, 0x1dc9fbc},
-            {0x1dcebe0, 0x1dc9fcc}, {0x1dcf4a0, 0x1dc9fdc}, {0x1dcfcf0, 0x1dc9fec}, {0x1dd08e0, 0x1dc9ffc},
-            {0x1dd14c0, 0x1dca00c}, {0x1dd1800, 0x1dca01c}};
-        uint32_t n = 0; // the mode's draw: the table's target 0x1DC9F84 + 16 n
-        switch (call.from)
+        if (game_dpfeq(0x4060000000000000, fptodp(CDispFade_GetRate(0x1e2e970))))
+            return;
+        CCamera_GetPos(0x1e2e680, frame + 0x20);
+        SndSetCamera(0x1e2e680);
+        CCamera_GetCameraMatrix(0x1e2e680, frame + 0x30);
+        CCameraFollow_Step(0x1e2e680, 1);
+        sceVu0UnitMatrix(frame + 0xb0);
+        sceVu0MulMatrix(frame + 0x70, frame + 0xb0, frame + 0x30);
+        MGSetViewMatrix2(frame + 0x70, frame + 0x20);
+        int act = titleScript().act;
+        if (uint32_t(act) < 10)
         {
-        case 0x1dc9f84: case 0x1dc9f94: case 0x1dc9fa4: case 0x1dc9fb4: case 0x1dc9fc4: case 0x1dc9fd4:
-        case 0x1dc9fe4: case 0x1dc9ff4: case 0x1dca004: case 0x1dca014:
-            n = (call.from - 0x1dc9f84) / 16;
-            goto draw;
-        case 0x1dc9e8c: goto rate;
-        case 0x1dc9e98: goto rateDouble;
-        case 0x1dc9eac: goto compared;
-        case 0x1dc9ec8: goto position;
-        case 0x1dc9ed8: goto listener;
-        case 0x1dc9eec: goto matrix;
-        case 0x1dc9f00: goto stepped;
-        case 0x1dc9f0c: goto unit;
-        case 0x1dc9f20: goto multiplied;
-        case 0x1dc9f30: goto viewed;
-        case 0x1dc9f48: goto dead2;
-        case 0x1dc9f54: goto mode;
-        case 0x1dc9f8c: case 0x1dc9f9c: case 0x1dc9fac: case 0x1dc9fbc: case 0x1dc9fcc: case 0x1dc9fdc:
-        case 0x1dc9fec: case 0x1dc9ffc: case 0x1dca00c: case 0x1dca01c: goto drawn;
-        case 0x1dca06c: goto reloaded;
-        case 0x1dca0a4: goto blinkPacket;
-        case 0x1dca0c4: goto blinkTexture;
-        case 0x1dca0e0: goto blinked;
-        case 0x1dca104: goto keyed;
-        case 0x1dca134: goto backTex;
-        case 0x1dca140: goto constructed;
-        case 0x1dca1a0: goto out;
-        default: break;
-        }
-        call.open(0x190, saves);
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(0x1e2e970);
-        if (call.callGuest(8, 0x1dad240, 0x1dc9e8c)) // CDispFade::GetRate
-            return;
-    rate:
-        call.ctx->fu[12] = call.ctx->fu[0];
-        if (call.callGuest(8, 0x111240, 0x1dc9e98)) // fptodp
-            return;
-    rateDouble:
-        r[3].ud[0] = 0x40600000;
-        r[4].ud[0] = r[3].ud[0] << 32; // 128.0
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1000c0, 0x1dc9eac)) // _dpfeq
-            return;
-    compared:
-        if (r[2].ud[0] != 0)
-            goto out;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x124670, 0x1dc9ec8)) // CCamera::GetPos
-            return;
-    position:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        if (call.callGuest(8, 0x1596f0, 0x1dc9ed8)) // SndSetCamera
-            return;
-    listener:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1243e0, 0x1dc9eec)) // CCamera::GetCameraMatrix
-            return;
-    matrix:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x1247d0, 0x1dc9f00)) // CCameraFollow::Step
-            return;
-    stepped:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x1218a8, 0x1dc9f0c)) // sceVu0UnitMatrix
-            return;
-    unit:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        r[6].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1215b8, 0x1dc9f20)) // sceVu0MulMatrix
-            return;
-    multiplied:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x12dfa0, 0x1dc9f30)) // MGSetViewMatrix
-            return;
-    viewed:
-        goto mode;
-        // Never run (the jump above skips it): a VIF1 packet's end (sceVif1Pk*, which the port retires: reaching one
-        // throws), kept only for the resumes.
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[6] = {};
-        if (call.callGuest(8, 0x120d70, 0x1dc9f48))
-            return;
-    dead2:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120c28, 0x1dc9f54)) // sceVif1PkTerminate
-            return;
-    mode:
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(titleScript(call.ram).act);
-        r[1].ud[0] = r[4].ud[0] < 10 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto drawn;
-        {
-            r[2].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1ddff30);
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-            const uint32_t target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
+            uint32_t n = *Pointer<uint32_t>((act << 2) + 0x1ddff30);
+            jumpTable();
             // The table is the overlay's own: its targets are 0x1DC9F84 + 16 n, each calling the n-th draw.
-            n = (target - 0x1dc9f84) / 16;
-            if (target < 0x1dc9f84 || n >= 10 || (target - 0x1dc9f84) % 16 != 0)
-                goto drawn;
+            uint32_t n2 = (n - 0x1dc9f84) / 16u;
+            if (n >= 0x1dc9f84 && n2 < 10 && !((n - 0x1dc9f84) % 16u))
+                callAt<void>(uint32_t(kDraws0[int(n2)]), act);
         }
-    draw:
-        if (call.callGuest(8, kDraws[n][0], kDraws[n][1]))
-            return;
-    drawn:
-        r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(titleScript(call.ram).act);
-        r[2].ud[0] = 9;
-        if (r[3].ud[0] != r[2].ud[0])
+        if (titleScript().act != 9)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleBlinkStarted)));
-            if (r[2].ud[0] == 0)
+            if (!w.titleBlinkStarted)
             {
                 w.titleBlink = 0;
-                r[2].ud[0] = 1;
                 w.titleBlinkStarted = 1;
             }
-            r[2].ud[0] = sx(w.titleMenuShown);
-            if (r[2].ud[0] != 0)
+            if (w.titleMenuShown)
             {
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = sx(kTextures);
-                r[5].ud[0] = 0;
-                r[6].ud[0] = 0x14;
-                if (call.callGuest(8, kReloadTexture, 0x1dca06c))
-                    return;
-            reloaded:
-                rect(call, 0x150, 0, 0, 0x100, 0x20);
-                r[4].ud[0] = 0x100;
-                r[3].ud[0] = 0x20;
-                rect(call, 0x140, 0xc0, 0x168, 0x100, 0x20);
-                r[2].ud[0] = 0x168;
-                if (call.callGuest(8, kGetVif1Packet, 0x1dca0a4))
-                    return;
-            blinkPacket:
-                r[16] = r[2];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = sx(kTextures);
-                r[2].ud[0] = 0x1de0000;
-                r[5].ud[0] = sx(0x1ddff28);
-                r[6].ud[0] = sx(0xffffffffu);
-                if (call.callGuest(8, kGetTexture, 0x1dca0c4))
-                    return;
-            blinkTexture:
-                r[8].ud[0] = static_cast<uint8_t>(w.titleBlink);
-                r[4] = r[16];
-                r[5] = r[2];
-                r[6].ud[0] = sx(call.sp() + 0x140);
-                r[7].ud[0] = sx(call.sp() + 0x150);
-                if (call.callGuest(8, kSprite, 0x1dca0e0))
-                    return;
-            blinked:
-                r[2].ud[0] = sx(w.titleBlink + 2) & 0x7f;
-                w.titleBlink = r[2].uw[0];
+                CTextureManager_ReloadTexture(kTextures, 0, 20);
+                *Pointer<uint32_t>(frame + 0x150) = 0;
+                *Pointer<uint32_t>(frame + 0x154) = 0;
+                *Pointer<uint32_t>(frame + 0x158) = 256;
+                *Pointer<uint32_t>(frame + 0x15c) = 32;
+                *Pointer<uint32_t>(frame + 0x140) = 192;
+                *Pointer<uint32_t>(frame + 0x144) = 360;
+                *Pointer<uint32_t>(frame + 0x148) = 256;
+                *Pointer<uint32_t>(frame + 0x14c) = 32;
+                int vif1Packet = GetVif1Packet();
+                int texture2 = CTextureManager_GetTexture2(kTextures, 0x1ddff28, -1);
+                set2DSprite3(vif1Packet, texture2, frame + 0x140, frame + 0x150, uint8_t(w.titleBlink));
+                w.titleBlink = (w.titleBlink + 2) & 127;
             }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(0x1cbc540);
-            r[5].ud[0] = 0xf0;
-            if (call.callGuest(8, 0x12b870, 0x1dca104)) // CGamePad::Down
-                return;
-        keyed:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(w.titleMenuShown) ^ 1;
-                w.titleMenuShown = r[2].uw[0];
-            }
-            r[2].ud[0] = sx(w.titleMenuShown);
-            if (r[2].ud[0] == 0)
+            if (CGamePad_Down(0x1cbc540, 240))
+                w.titleMenuShown = w.titleMenuShown ^ 1;
+            if (!w.titleMenuShown)
                 w.titleBlink = 0;
         }
-        r[4].ud[0] = sx(call.sp() + 0x188);
-        if (call.callGuest(8, 0x12f1a0, 0x1dca134)) // MGGetFBuffBackTex
-            return;
-    backTex:
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x130ef0, 0x1dca140)) // CTexture::CTexture
-            return;
-    constructed:
-        r[2].ud[0] = sx(call.sp() + 0x188);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0]};
-        *Ptr<uint64_t>{call.ram, call.sp() + 0x118} = r[2].ud[0];
-        rect(call, 0x170, 0, 0, 0x280, 0xe0);
-        r[3].ud[0] = 0x280;
-        rect(call, 0x160, 0, 0, 0x280, 0x1c0);
-        r[2].ud[0] = 0x1c0;
-        r[4].ud[0] = 0;
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        r[6].ud[0] = sx(call.sp() + 0x160);
-        r[7].ud[0] = sx(call.sp() + 0x170);
-        r[8].ud[0] = 0x80;
-        r[9] = r[8];
-        r[10] = r[8];
-        r[11].ud[0] = 0x23;
-        if (call.callGuest(8, 0x15c630, 0x1dca1a0)) // set2DSprite(..., Uc, Uc, Uc, Uc)
-            return;
-    out:
-        call.close(0x190, saves);
+        MGGetFBuffBackTex(frame + 0x188);
+        CTexture_construct(frame + 0xf0);
+        *Pointer<uint64_t>(frame + 0x118) = *Pointer<uint64_t>(frame + 0x188);
+        *Pointer<uint32_t>(frame + 0x170) = 0;
+        *Pointer<uint32_t>(frame + 0x174) = 0;
+        *Pointer<uint32_t>(frame + 0x178) = 640;
+        *Pointer<uint32_t>(frame + 0x17c) = 224;
+        *Pointer<uint32_t>(frame + 0x160) = 0;
+        *Pointer<uint32_t>(frame + 0x164) = 0;
+        *Pointer<uint32_t>(frame + 0x168) = 640;
+        *Pointer<uint32_t>(frame + 0x16c) = 448;
+        set2DSprite6(0, frame + 0xf0, frame + 0x160, frame + 0x170, 128, 128, 128, 35);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc9e70, 0x1dc9e8c, 0x1dc9e98, 0x1dc9eac, 0x1dc9ec8, 0x1dc9ed8, 0x1dc9eec, 0x1dc9f00,
-                       0x1dc9f0c, 0x1dc9f20, 0x1dc9f30, 0x1dc9f48, 0x1dc9f54, 0x1dc9f84, 0x1dc9f94, 0x1dc9fa4,
-                       0x1dc9fb4, 0x1dc9fc4, 0x1dc9fd4, 0x1dc9fe4, 0x1dc9ff4, 0x1dca004, 0x1dca014, 0x1dc9f8c,
-                       0x1dc9f9c, 0x1dc9fac, 0x1dc9fbc, 0x1dc9fcc, 0x1dc9fdc, 0x1dc9fec, 0x1dc9ffc, 0x1dca00c,
-                       0x1dca01c, 0x1dca06c,
-                       0x1dca0a4, 0x1dca0c4, 0x1dca0e0, 0x1dca104, 0x1dca134, 0x1dca140, 0x1dca1a0);
 
     // void RollLight(float *at): on the title's steps 111..113 (0x1DE1B00), a light from a frame's world matrix (step
     // 111: the frame named at 0x1DDFE18 in the character model gp - 0x67FC picks; else the one named at 0x1DDFE10 in

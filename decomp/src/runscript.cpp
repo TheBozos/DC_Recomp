@@ -72,35 +72,22 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x23d980, "check_stack__10CRunScriptFv", calls, none) { checkStack(call, call.from); }
-    DC_RESUMES(0x23d980, 0x23d9a4);
+    DC_FUNCTION(0x23d980, "check_stack__10CRunScriptFv", void, CRunScript_check_stack, (int self))
+    {
+        uint32_t n = self;
+        if (Pointer<CRunScript>(n)->top < Pointer<CRunScript>(n)->limit)
+            return;
+        stkoverflow();
+    }
 
     // void CRunScript::push(RS_STACKDATA): the slot comes whole in a1 (64 bits: type, value), kept on the stack.
-    DC_ROUTINE(0x23d9c0, "push__10CRunScriptF12RS_STACKDATA", calls, none)
+    DC_FUNCTION(0x23d9c0, "push__10CRunScriptF12RS_STACKDATA", void, CRunScript_push, (Pointer<CRunScript> self, uint64_t data))
     {
-        if (call.from != 0x23d9dc)
-        {
-            call.open(0x30, {{31, 0x10}, {16, 0}});
-            call.ctx->r[16] = call.ctx->r[4];
-            *Ptr<uint64_t>{call.ram, call.sp() + 0x28} = call.ctx->r[5].ud[0];
-            if (call.callSite(8, kCheckStack, 0x23d9dc))
-                return;
-            checkStack(call, 0);
-            if (call.left())
-                return;
-        }
-        const uint32_t copy = call.sp() + 0x28;
-        CRunScript &script = *Ptr<CRunScript>{call.ram, call.ctx->r[16].uw[0]};
-        const uint32_t slot = script.top;
-        call.leave(4, slot);
-        script.top = slot + sizeof(RS_STACKDATA);
-        call.leave(3, copy);
-        const RS_STACKDATA data = *Ptr<RS_STACKDATA>{call.ram, copy};
-        call.leaveFBits(1, static_cast<uint32_t>(data.type)), call.leaveFBits(0, data.value);
-        *Ptr<RS_STACKDATA>{call.ram, slot} = data;
-        call.close(0x30, {{31, 0x10}, {16, 0}});
+        CRunScript_check_stack(self);
+        const Pointer<uint64_t> slot(self->top);
+        self->top = slot.address + sizeof(RS_STACKDATA);
+        *slot = data;
     }
-    DC_RESUMES(0x23d9c0, 0x23d9dc);
 
     // void CRunScript::push_int(int), push_ptr(RS_STACKDATA *): this in s1, the value in s0 across check_stack.
     namespace
@@ -121,75 +108,66 @@ namespace dc::game
             call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
         }
     }
-    DC_ROUTINE(0x23da10, "push_int__10CRunScriptFi", calls, none) { pushWord(call, kInt, 0x23da30); }
-    DC_RESUMES(0x23da10, 0x23da30);
-    DC_ROUTINE(0x23dac0, "push_ptr__10CRunScriptFP12RS_STACKDATA", calls, none) { pushWord(call, kPointer, 0x23dae0); }
-    DC_RESUMES(0x23dac0, 0x23dae0);
+    DC_FUNCTION(0x23da10, "push_int__10CRunScriptFi", void, CRunScript_push_int, (int self, int a1))
+    {
+        CRunScript_check_stack(self);
+        uint32_t n = self;
+        uint32_t top = Pointer<CRunScript>(n)->top;
+        Pointer<RS_STACKDATA>(top)->type = kInt;
+        Pointer<CRunScript>(n)->top = top + 8;
+        Pointer<RS_STACKDATA>(top)->value = a1;
+    }
+    DC_FUNCTION(0x23dac0, "push_ptr__10CRunScriptFP12RS_STACKDATA", void, CRunScript_push_ptr, (int self, int a1))
+    {
+        CRunScript_check_stack(self);
+        uint32_t n = self;
+        uint32_t top = Pointer<CRunScript>(n)->top;
+        Pointer<RS_STACKDATA>(top)->type = kPointer;
+        Pointer<CRunScript>(n)->top = top + 8;
+        Pointer<RS_STACKDATA>(top)->value = a1;
+    }
 
     // void CRunScript::push_float(float): this in s0, the value in f20 (saved as a word) across check_stack.
-    DC_ROUTINE(0x23db20, "push_float__10CRunScriptFf", calls, none)
+    DC_FUNCTION(0x23db20, "push_float__10CRunScriptFf", void, CRunScript_push_float, (int self, Float a1))
     {
-        if (call.from != 0x23db40)
-        {
-            call.open(0x30, {{31, 0x20}, {16, 0x10}});
-            *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-            call.ctx->r[16] = call.ctx->r[4];
-            call.ctx->fu[20] = call.ctx->fu[12];
-            if (call.callSite(8, kCheckStack, 0x23db40))
-                return;
-            checkStack(call, 0);
-            if (call.left())
-                return;
-        }
-        pushTyped(call, call.ctx->r[16].uw[0], kFloat, call.ctx->fu[20]);
-        call.close(0x30, {{31, 0x20}, {16, 0x10}});
-        call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp() - 0x30};
+        CRunScript_check_stack(self);
+        uint32_t n = self;
+        uint32_t top = Pointer<CRunScript>(n)->top;
+        Pointer<RS_STACKDATA>(top)->type = kFloat;
+        Pointer<CRunScript>(n)->top = top + 8;
+        Pointer<RS_STACKDATA>(top)->value = a1.bits;
     }
-    DC_RESUMES(0x23db20, 0x23db40);
 
     // RS_STACKDATA CRunScript::pop(): the top slot, returned through a0 (this in a1); through a2, v1, f1, f0.
-    DC_ROUTINE(0x23db80, "pop__10CRunScriptFv", leaf, none)
+    DC_FUNCTION(0x23db80, "pop__10CRunScriptFv", void, CRunScript_pop, (Pointer<RS_STACKDATA> result, Pointer<CRunScript> self))
     {
-        CRunScript &script = *Ptr<CRunScript>{call.ram, call.arg(1)};
-        const uint32_t top = script.top;
-        const RS_STACKDATA slot = *Ptr<RS_STACKDATA>{call.ram, top - static_cast<uint32_t>(sizeof(RS_STACKDATA))};
-        script.top = top - sizeof(RS_STACKDATA);
-        *Ptr<RS_STACKDATA>{call.ram, call.arg(0)} = slot;
-        call.leave(6, top), call.leave(3, top - sizeof(RS_STACKDATA));
-        call.leaveFBits(1, static_cast<uint32_t>(slot.type)), call.leaveFBits(0, slot.value);
+        self->top -= sizeof(RS_STACKDATA);
+        *result = *Pointer<RS_STACKDATA>(self->top);
     }
 
     // float GetStackFloat(RS_STACKDATA *): the value as a float (an int converted). v0: the type.
-    DC_ROUTINE(0x1e1690, "GetStackFloat__FP12RS_STACKDATA", leaf, f0)
+    DC_FUNCTION(0x1e1690, "GetStackFloat__FP12RS_STACKDATA", Float, GetStackFloat3, (int a0))
     {
-        const RS_STACKDATA &slot = *call.ptr<RS_STACKDATA>(0);
-        call.retFloat(slot.type == kInt ? ps2::fromInt(static_cast<int32_t>(slot.value)) : ps2::value(slot.value));
-        call.leave(2, static_cast<uint32_t>(slot.type));
+        uint32_t n = a0;
+        return Pointer<RS_STACKDATA>(n)->type == kInt ? Float(int(Pointer<RS_STACKDATA>(n)->value)) : asFloat(Pointer<RS_STACKDATA>(n)->value);
     }
 
     // void SetStack(RS_STACKDATA *, float): when the slot is a pointer, the slot it points to takes the float.
-    DC_ROUTINE(0x1e16f0, "SetStack__FP12RS_STACKDATAf", leaf, none)
+    DC_FUNCTION(0x1e16f0, "SetStack__FP12RS_STACKDATAf", void, SetStack6, (int a0, Float a1))
     {
-        const RS_STACKDATA &slot = *call.ptr<RS_STACKDATA>(0);
-        call.leave(5, static_cast<uint32_t>(slot.type));
-        call.leave(3, kPointer);
-        if (slot.type == kPointer)
-        {
-            Ptr<RS_STACKDATA>{call.ram, slot.value}->value = ps2::bits(call.farg(0));
-            call.leave(3, slot.value);
-        }
+        uint32_t n = a0;
+        if (Pointer<RS_STACKDATA>(n)->type != kPointer)
+            return;
+        Pointer<RS_STACKDATA>(Pointer<RS_STACKDATA>(n)->value)->value = a1.bits;
     }
 
     // bool is_true(RS_STACKDATA v): v (64 bits in a0) stored at sp - 8 as the original's frame has it; its value
     // (v1) and type: true unless both 0.
-    DC_ROUTINE(0x23d7b0, "is_true__F12RS_STACKDATA", leaf, v0)
+    DC_FUNCTION(0x23d7b0, "is_true__F12RS_STACKDATA", int, is_true, (uint64_t v))
     {
-        auto &r = call.ctx->r;
-        const uint32_t slot = call.sp() - 0x10 + 8;
-        *Ptr<uint64_t>{call.ram, slot} = r[4].ud[0];
-        const uint32_t type = *Ptr<uint32_t>{call.ram, slot}, value = *Ptr<uint32_t>{call.ram, slot + 4};
-        call.leave(3, value);
-        r[2].ud[0] = (type == 0 && value == 0) ? 0 : 1;
+        Frame<0x0> frame;
+        *Pointer<uint64_t>(frame + -0x8) = v;
+        return *Pointer<uint32_t>(frame + -0x8) || *Pointer<uint32_t>(frame + -0x4);
     }
 
     // int CRunScript::ext(RS_STACKDATA *args, int count): calls script extension args[0].value (a function of the
@@ -200,18 +178,18 @@ namespace dc::game
         int value = args->value;
         if (value < 0 || value >= int(self->extCount))
         {
-            at_104698(0x29f840);
+            printf(int(0x29f840), value, count);
             return;
         }
         int n = *Pointer<uint32_t>(self->extTable + (value << 2));
         if (!n)
         {
-            at_104698(0x29f840);
+            printf(int(0x29f840), value, count);
             return;
         }
         if (callAt<int>(uint32_t(n), int(args.address + 8), int(count - 1), count))
             return;
-        at_104698(0x29f860);
+        printf(int(0x29f860), int(args->value));
     }
 
     // GetStackInt(RS_STACKDATA *): it calls fptosi.
@@ -248,14 +226,11 @@ namespace dc::game
             loopTurned();
             int type = scriptStackData->type;
             if (!type)
-                at_104698(0x29f7f0);
+                printf(int(0x29f7f0), int(scriptStackData->value));
             else if (type == 2)
-                at_104698(0x29f7f8);
+                printf(int(0x29f7f8), int(scriptStackData->value));
             else if (type == 1)
-            {
-                fptodp(asFloat(scriptStackData->value));
-                at_104698(0x29f800);
-            }
+                printf(int(0x29f800), int(fptodp(asFloat(scriptStackData->value))));
             fflush(Pointer<Reent>(impurePtr().reent)->stdoutFile);
             i++;
             scriptStackData = Pointer<ScriptStackData>(scriptStackData.address + 8);
@@ -311,10 +286,10 @@ namespace dc::game
     }
 
     // chk_int(RS_STACKDATA, funcdata *): it calls fprintf, exit.
-    DC_FUNCTION(0x23d740, "chk_int__F12RS_STACKDATAP8funcdata", int, chk_int, (int a0, Pointer<ScriptFunction> a1))
+    DC_FUNCTION(0x23d740, "chk_int__F12RS_STACKDATAP8funcdata", int, chk_int, (uint64_t a0, Pointer<ScriptFunction> a1))
     {
         Frame<0x20> frame;
-        Pointer<ScriptStackValue>(frame + 0x18)->packed = uint64_t(a0);
+        Pointer<ScriptStackValue>(frame + 0x18)->packed = a0;
         int value = Member(ScriptStackData, value, frame + 0x1c);
         if (!Pointer<ScriptStackData>(frame + 0x18)->type)
             return value;
@@ -324,22 +299,22 @@ namespace dc::game
     }
 
     // divby0error(): it calls runerror.
-    DC_FUNCTION(0x23d7f0, "divby0error__Fv", int, divby0error, ())
+    DC_FUNCTION(0x23d7f0, "divby0error__Fv", void, divby0error, ())
     {
-        return runerror(0x29f7d0);
+        runerror(0x29f7d0);
     }
 
     // modby0error(): it calls runerror.
-    DC_FUNCTION(0x23d820, "modby0error__Fv", int, modby0error, ())
+    DC_FUNCTION(0x23d820, "modby0error__Fv", void, modby0error, ())
     {
-        return runerror(0x29f7e0);
+        runerror(0x29f7e0);
     }
 
     // CRunScript::push_str(char *): it calls CRunScript::check_stack.
     DC_FUNCTION(0x23da60, "push_str__10CRunScriptFPc", void, CRunScript_push_str, (Pointer<decomp::CRunScript> self, int a1))
     {
         CRunScript_check_stack(self);
-        Pointer<ScriptStackData>(self->stackTop)->type = 2;
+        Pointer<ScriptStackData>(self->stackTop)->type = Float(Float::raw(0x2)).bits;
         Pointer<ScriptStackData> stackTop(self->stackTop);
         self->stackTop = stackTop.address + 8;
         stackTop->value = a1;
@@ -350,7 +325,7 @@ namespace dc::game
     {
         if (self->callStackTop >= self->callStackLimit)
         {
-            at_104698(0x29f810);
+            printf(int(0x29f810), int(a1.address), a2);
             game_exit2(-2);
         }
         Pointer<RsCallData>(self->callStackTop)->returnCode = a2;
@@ -362,7 +337,7 @@ namespace dc::game
         self->callStackTop += 12;
         Pointer<ScriptFunction> curFunc(self->curFunc);
         int argCount = curFunc->argCount;
-        at_103568(self->frameBase + (argCount << 3), 0, (curFunc->frameSlots - argCount) << 3);
+        memset(self->frameBase + (argCount << 3), 0, (curFunc->frameSlots - argCount) << 3);
         CRunScript_check_stack(self);
         return self->code + a1->codeOffset;
     }
@@ -384,7 +359,7 @@ namespace dc::game
         self->callStackBase = a4;
         self->callStackSize = a5;
         self->stackLimit = self->stackBase + (a3 << 3);
-        self->callStackLimit = self->callStackBase + (((a5 << 1) + a5) << 2);
+        self->callStackLimit = self->callStackBase + a5 * 12;
         self->program = a1.address;
         self->code = a1.address + a1->codeOffset;
     }
@@ -397,12 +372,10 @@ namespace dc::game
     }
 
     // CRunScript::ext_func(...): a leaf (no calls).
-    DC_ROUTINE(0x23de30, "ext_func__10CRunScriptFPPFP12RS_STACKDATAi_ii", leaf, v0)
+    DC_FUNCTION(0x23de30, "ext_func__10CRunScriptFPPFP12RS_STACKDATAi_ii", void, CRunScript_ext_func, (Pointer<decomp::CRunScript> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CRunScript, extTable, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(CRunScript, extCount, call.ram, r[4].uw[0]) = r[6].uw[0];
-        return;
+        self->extTable = a1;
+        self->extCount = a2;
     }
 
     // CRunScript::run(int): it calls printf, CRunScript::check_stack, memset, CRunScript::exe.
@@ -535,7 +508,7 @@ namespace dc::game
     }
 
     // CRunScript::skip(): it calls CRunScript::resume.
-    DC_ROUTINE(0x23e050, "skip__10CRunScriptFv", calls, v0)
+    DC_ROUTINE(0x23e050, "skip__10CRunScriptFv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
@@ -557,7 +530,7 @@ namespace dc::game
 
     // CRunScript::exe(vmcode_t *): it calls CRunScript::push, CRunScript::pop, chk_int, CRunScript::push_ptr,
     // CRunScript::push_int, CRunScript::push_str, CRunScript::push_float, is_true and others.
-    DC_ROUTINE(0x23e080, "exe__10CRunScriptFP8vmcode_t", calls, v0)
+    DC_ROUTINE(0x23e080, "exe__10CRunScriptFP8vmcode_t", calls, none)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
@@ -2322,7 +2295,7 @@ namespace dc::game
     DC_WAITS_FOR(0x23e080, kEdEventScript);
 
     // CRunScript::resume(): it calls CRunScript::exe.
-    DC_ROUTINE(0x23de40, "resume__10CRunScriptFv", calls, v0)
+    DC_ROUTINE(0x23de40, "resume__10CRunScriptFv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};

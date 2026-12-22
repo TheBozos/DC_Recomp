@@ -818,7 +818,7 @@ namespace dc::game
         Frame<0x90> frame;
         if (!a1)
         {
-            at_104698(0x29f3f8);
+            printf(int(0x29f3f8), a1, a2, a3, a4);
             return;
         }
         self->textureGroup = a4;
@@ -828,7 +828,7 @@ namespace dc::game
         CWeaponLevelUp_CMenuEffectDataLoad(self, a3, 1);
         self->word12D8 = a2;
         self->weaponHave = a1;
-        at_103568(self.address + 248, 0, 32);
+        memset(self.address + 248, 0, 32);
         self->breakRecord.itemId = 90;
         self->breakRecord.weaponId = Pointer<WeaponHave>(self->weaponHave)->weaponId;
         self->breakRecord.weaponLevel = Pointer<WeaponHave>(self->weaponHave)->level;
@@ -848,7 +848,7 @@ namespace dc::game
         for (int i3 = 0; turn(i3 < 10); i3++)
             Pointer<AttachList>(i3 + self.address)->vsValues[248] = fptosi(Float(int8_t(Pointer<WeaponHave>(i3 + self->weaponHave)->vsValues[0])) * asFloat(*Pointer<uint32_t>(0x2a1890)));
         int statusFlags = int16_t(int16_t(Pointer<WeaponHave>(self->weaponHave)->statusFlags));
-        at_103568(frame + 0x60, 0, 32);
+        memset(frame + 0x60, 0, 32);
         Member(AttachList, weaponId, frame + 0x62) = self->breakRecord.weaponId;
         for (int i4 = 0; turn(i4 < 6); i4++)
         {
@@ -873,7 +873,7 @@ namespace dc::game
         int weaponOptionStatus = int16_t(CheckWeaponOptionStatus(int16_t(statusFlags)));
         int dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
         Pointer<AttachList> attachList(dngStatus + 34044 + (GetBoardSpace(90, frame + 0x8c) << 5));
-        at_1033b0(attachList.address, self.address + 248, 32);
+        memcpy(attachList.address, self.address + 248, 32);
         attachList->itemId = 90;
         attachList->weaponLevel = Pointer<WeaponHave>(self->weaponHave)->level;
         attachList->weaponId = Pointer<WeaponHave>(self->weaponHave)->weaponId;
@@ -919,7 +919,7 @@ namespace dc::game
         if (a2 == 2 && IsLastWeapon(int16_t(self->weaponIndex)))
         {
             seNos = 21;
-            at_104698(0x29f3c8);
+            printf(int(0x29f3c8));
         }
         strcat(frame + 0x70, *Pointer<uint32_t>((fileNos << 2) + (frame + 0) + 80));
         StartReadBG();
@@ -929,7 +929,7 @@ namespace dc::game
             self->loadBuffer += ((int(Member(WeaponLevelUpEffectLoadFrame, fileSize, frame + 0xec)) >> 4) + 1) << 4;
             self->loadBuffer = MenuCalcBufAlignment(self->loadBuffer);
             SndSPSeLoadBG(seNos, self->loadBuffer, frame + 0xec);
-            at_104698(0x29f3e0);
+            printf(int(0x29f3e0), int(Member(WeaponLevelUpEffectLoadFrame, fileSize, frame + 0xec)));
             self->loadBuffer += ((int(Member(WeaponLevelUpEffectLoadFrame, fileSize, frame + 0xec)) >> 4) + 1) << 4;
         }
         ReadBG();
@@ -938,8 +938,8 @@ namespace dc::game
     // CWeaponLevelUp::Initialize(): it calls memset.
     DC_FUNCTION(0x2361f0, "Initialize__14CWeaponLevelUpFv", int, CWeaponLevelUp_Initialize, (Pointer<CWeaponLevelUp> self))
     {
-        at_103568(self.address, -1, 248);
-        int at_1035682 = at_103568(self.address + 248, 0, 32);
+        memset(self.address, -1, 248);
+        int memset2 = memset(self.address + 248, 0, 32);
         self->model.rootFrame = 0;
         self->loadBuffer = 0;
         self->weaponHave = 0;
@@ -956,17 +956,20 @@ namespace dc::game
         self->half12EA = 0;
         self->byte12E0 = 0;
         self->byte12E1 = 0;
-        return at_1035682;
+        return memset2;
     }
 
     // CWeaponLevelUp::SetLevelUpValue(WEAPON_HAVE *, CCharacter *, i *): it calls printf,
     // CWeaponLevelUp::CMenuEffectDataLoad, memcpy, GetWeaponData, memset, AttachMentValuePlus, CheckWeaponOptionStatus,
     // rand.
-    DC_FUNCTION(0x236280, "SetLevelUpValue__14CWeaponLevelUpFP11WEAPON_HAVEP10CCharacterP1i", int, CWeaponLevelUp_SetLevelUpValue, (Pointer<CWeaponLevelUp> self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x236280, "SetLevelUpValue__14CWeaponLevelUpFP11WEAPON_HAVEP10CCharacterP1i", void, CWeaponLevelUp_SetLevelUpValue, (Pointer<CWeaponLevelUp> self, int a1, int a2, int a3, int a4))
     {
         Frame<0x80> frame;
         if (!a1)
-            return at_104698(0x29f3f8);
+        {
+            printf(int(0x29f3f8), a1, a2, a3, a4);
+            return;
+        }
         self->textureGroup = a4;
         self->kind = 0;
         self->motionNo = 0;
@@ -974,9 +977,9 @@ namespace dc::game
         self->brokenAttachCount = 0;
         self->word12D8 = a2;
         self->weaponHave = a1;
-        at_1033b0(self.address, self->weaponHave, 248);
+        memcpy(self.address, self->weaponHave, 248);
         Pointer<WeaponData> weaponData(GetWeaponData(int16_t(self->weapon.weaponId)));
-        at_103568(frame + 0x60, 0, 32);
+        memset(frame + 0x60, 0, 32);
         int n = 1 | int16_t(self->weapon.statusFlags);
         for (int i = 0; turn(i < 6); i++)
         {
@@ -1038,8 +1041,8 @@ namespace dc::game
         }
         if (int16_t(self->weapon.maxWhp) >= 99)
             self->weapon.maxWhp = 99;
-        at_103568(self.address + 4844, 0, 10);
-        at_103568(self.address + 4854, 0, 10);
+        memset(self.address + 4844, 0, 10);
+        memset(self.address + 4854, 0, 10);
         int i4 = 0;
         for (int i5 = 0; turn(i5 < 5); i5++)
         {
@@ -1062,8 +1065,8 @@ namespace dc::game
                 i4++;
             }
         }
-        at_103568(self->weaponHave + 40, 0, 192);
-        at_103568(self.address + 40, 0, 192);
+        memset(self->weaponHave + 40, 0, 192);
+        memset(self.address + 40, 0, 192);
         for (int i6 = 0; turn(i6 < 6); i6++)
             Pointer<AttachList>((i6 << 5) + self->weaponHave + 40)->itemId = 65535;
         int n10 = 0;
@@ -1072,9 +1075,9 @@ namespace dc::game
         {
             if (i7 >= 5)
             {
-                int at_1033b02 = at_1033b0(self->weaponHave, self.address, 248);
+                memcpy(self->weaponHave, self.address, 248);
                 self->scene = 1;
-                return at_1033b02;
+                return;
             }
             loopTurned();
             int slots = int8_t(Pointer<WeaponData>(i7 + weaponData.address)->slots[0]);
@@ -1082,7 +1085,7 @@ namespace dc::game
             {
                 if (n10)
                     Pointer<CWeaponLevelUp>(i7 + self.address)->weapon.attachBytes[0] = 0;
-                else if (at_1046f8() % 50 == 5)
+                else if (rand() % 50 == 5)
                 {
                     Pointer<CWeaponLevelUp>(i7 + self.address)->weapon.attachBytes[0] = 3;
                     n10 = 1;
@@ -1095,7 +1098,7 @@ namespace dc::game
     }
 
     // CWeaponLevelUp::SetLevelUpWeaponData(): it calls GetWeaponData, rand.
-    DC_FUNCTION(0x236770, "SetLevelUpWeaponData__14CWeaponLevelUpFv", int, CWeaponLevelUp_SetLevelUpWeaponData, (Pointer<CWeaponLevelUp> self))
+    DC_FUNCTION(0x236770, "SetLevelUpWeaponData__14CWeaponLevelUpFv", void, CWeaponLevelUp_SetLevelUpWeaponData, (Pointer<CWeaponLevelUp> self))
     {
         Pointer<WeaponData> weaponData(GetWeaponData(int16_t(Pointer<WeaponHave>(self->weaponHave)->weaponId)));
         Pointer<WeaponHave> weaponHave(self->weaponHave);
@@ -1125,14 +1128,13 @@ namespace dc::game
         if (magicMax < int16_t(weaponHave8->magic))
             Member(WeaponHave, magic, uint32_t(n4)) = magicMax;
         int n5 = self->weaponHave + 12;
-        int at_1046f82 = at_1046f8();
-        Member(WeaponHave, maxWhp, uint32_t(n5)) = int16_t(Member(WeaponHave, maxWhp, uint32_t(n5))) + 1 + at_1046f82 % 3;
+        int rand2 = rand();
+        Member(WeaponHave, maxWhp, uint32_t(n5)) = int16_t(Member(WeaponHave, maxWhp, uint32_t(n5))) + 1 + rand2 % 3;
         Pointer<WeaponHave> weaponHave9(self->weaponHave);
         int n6 = weaponHave9.address + 12;
         if (int16_t(weaponHave9->maxWhp) >= 100)
             Member(WeaponHave, maxWhp, uint32_t(n6)) = 99;
         Pointer<WeaponHave>(self->weaponHave)->abs = 0;
-        return at_1046f82;
     }
 
     // CWeaponLevelUp::SetBuildUp(WEAPON_HAVE *, CCharacter *, i *): it calls CWeaponLevelUp::CMenuEffectDataLoad,
@@ -1148,13 +1150,13 @@ namespace dc::game
         CWeaponLevelUp_CMenuEffectDataLoad(self, a3, int16_t(self->kind));
         self->word12D8 = a2;
         self->weaponHave = a1.address;
-        at_1033b0(self.address, self->weaponHave, 248);
+        memcpy(self.address, self->weaponHave, 248);
         SetWeaponBuildValue(self, int16_t(self->weaponIndex));
         int weaponId = int16_t(a1->weaponId);
         if (weaponId != 278 && weaponId != 279)
             return;
         ClearFishMardanGarayanNum();
-        at_104698(0x29f410);
+        printf(int(0x29f410));
     }
 
     // CWeaponLevelUp::WepRecover(WEAPON_HAVE *, CCharacter *, i *): it calls CWeaponLevelUp::CMenuEffectDataLoad.
@@ -1247,7 +1249,7 @@ namespace dc::game
     // CWeaponLevelUp::CheckSnd(): it calls printf, SndGetBgmVol, SndSetBgmVol, CWeaponLevelUp::InitSnd.
     DC_FUNCTION(0x236f90, "CheckSnd__14CWeaponLevelUpFv", void, CWeaponLevelUp_CheckSnd, (Pointer<CWeaponLevelUp> self))
     {
-        at_104698(0x29f428);
+        printf(int(0x29f428));
         if (int16_t(self->bgmRestore) > 0 || self->bgmStep)
         {
             int sndGetBgmVol = SndGetBgmVol();

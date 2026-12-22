@@ -61,29 +61,15 @@ namespace dc::game
         int n2 = a2 >> 5;
         if (n2 >= kFlagWords)
             return 0;
-        return *Pointer<uint32_t>(n2 * 4 + a1 * 64 + n + kMapFlags) & (1 << (a2 & 31));
+        return (*Pointer<uint32_t>(n2 * 4 + a1 * 64 + n + kMapFlags) & (1 << (a2 & 31))) != 0;
     }
 
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.
-    DC_ROUTINE(0x178050, "EdGetMapFlag__Fi", calls, v0)
+    DC_FUNCTION(0x178050, "EdGetMapFlag__Fi", int, EdGetMapFlag, (int flag))
     {
-        if (call.from == 0x178080) // run on after GetMapFlag
-            return call.close(0x10, {{31, 0}});
-        const int32_t flag = static_cast<int32_t>(call.arg(0));
-        call.open(0x10, {{31, 0}});
-        call.leaveCopy(6, 4);
+        World &w = world();
         if (flag <= 0)
-            call.ctx->r[2] = {};
-        else
-        {
-            const uint32_t save = world().saveDataPtr;
-            const uint32_t map = static_cast<uint32_t>(world().mapNo);
-            call.leave(4, save), call.leave(5, map);
-            if (call.callSite(8, 0x1583a0, 0x178080))
-                return;
-            mapFlag(call, save, static_cast<int32_t>(map), flag);
-        }
-        call.close(0x10, {{31, 0}});
+            return 0;
+        return CSaveData_GetMapFlag(w.saveDataPtr, w.mapNo, flag);
     }
-    DC_RESUMES(0x178050, 0x178080);
 }

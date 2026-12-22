@@ -25,9 +25,9 @@ namespace dc::game
     DC_FUNCTION(0x1bc4a0, "_SET_DUNGEON_MAP__FP12RS_STACKDATAi", int, _SET_DUNGEON_MAP, (int args, int count))
     {
         World &w = world();
-        GetStackString2(args);
+        int stackString2 = GetStackString2(args);
         w.dungeonMap = GetStackInt2(args + 8);
-        at_105568(0x1d56980);
+        strcpy(0x1d56980, stackString2);
         mainDungeonMap().mapNumber = w.dungeonMap;
         return 1;
     }

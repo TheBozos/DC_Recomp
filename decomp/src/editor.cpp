@@ -106,81 +106,37 @@ namespace dc::game
     // flag (+ 0x14, when > 0) not set, the hour inside its window (+ 0x18 to + 0x1C, which may wrap past midnight),
     // and its frame (+ 0x20, when there) and every parent (+ 0x110) on (+ 0xB0 bit 0). 1, or v0 cleared whole. s0
     // info, f20 now; v1 walks the frames, its loop's head 0x166CC8.
-    DC_ROUTINE(0x166bb0, "CheckEditEffect__FP16EDIT_EFFECT_INFOf", calls, v0)
+    DC_FUNCTION(0x166bb0, "CheckEditEffect__FP16EDIT_EFFECT_INFOf", int, CheckEditEffect, (int info, Float now))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
-        auto word = [&](uint32_t a) { return sx(*Ptr<uint32_t>{call.ram, a}); };
-        auto on = [&] {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0xb0})) & 1;
-            return r[2].ud[0] != 0;
-        };
-        switch (call.from)
+        int n, n4, n5;
+        uint32_t n2, n3;
+        if (int(*Pointer<uint32_t>(info + 16)) > 0)
         {
-        case 0x166bf4: goto flagged;
-        case 0x166cc8: goto frame;
-        default: break;
-        }
-        call.open(0x30, saves);
-        *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-        r[16] = r[4], call.ctx->fu[20] = call.ctx->fu[12];
-        r[2].ud[0] = word(r[4].uw[0] + 0x10);
-        if (static_cast<int64_t>(r[2].ud[0]) <= 0)
-            goto no;
-        r[4].ud[0] = word(r[16].uw[0] + 0x14);
-        if (static_cast<int64_t>(r[4].ud[0]) > 0)
-        {
-            if (call.callGuest(8, 0x178050, 0x166bf4)) // EdGetMapFlag
-                return;
-        flagged:
-            if (r[2].ud[0] != 0)
-                goto no;
-        }
-        {
-            const uint32_t fromBits = *Ptr<uint32_t>{call.ram, r[16].uw[0] + 0x18};
-            const uint32_t toBits = *Ptr<uint32_t>{call.ram, r[16].uw[0] + 0x1c};
-            call.ctx->fu[0] = fromBits, call.ctx->fu[1] = toBits;
-            const float from = ps2::value(fromBits), to = ps2::value(toBits), now = ps2::value(call.ctx->fu[20]);
-            auto test = [&](bool c) { call.leaveCondition(c); return c; };
-            if (!test(ps2::lessEqual(from, to)) && !test(ps2::lessEqual(from, now)) && test(ps2::lessEqual(to, now)))
-                goto no; // a window past midnight, now in its gap
-            if (test(ps2::less(from, to)))
+            n = *Pointer<uint32_t>(info + 20);
+            if (n <= 0 || !EdGetMapFlag(n))
             {
-                if (!test(ps2::lessEqual(from, now)))
-                    goto no;
-                if (test(ps2::lessEqual(to, now)))
-                    goto no;
-            }
-        }
-        r[3].ud[0] = word(r[16].uw[0] + 0x20);
-        if (r[3].ud[0] != 0)
-        {
-            if (on())
-            {
-                r[3].ud[0] = word(r[3].uw[0] + 0x110);
-                for (;;)
+                n2 = *Pointer<uint32_t>(info + 24);
+                n3 = *Pointer<uint32_t>(info + 28);
+                if ((Float::raw(n2) <= Float::raw(n3) || Float::raw(n2) <= now || Float::raw(n3) > now) && (Float::raw(n2) >= Float::raw(n3) || (Float::raw(n2) <= now && Float::raw(n3) > now)))
                 {
-                    if (r[3].ud[0] == 0)
-                        goto yes;
-                    if (call.checkpoint(32, 0x166cc8))
-                        return;
-                frame:
-                    if (!on())
-                        goto no;
-                    r[3].ud[0] = word(r[3].uw[0] + 0x110);
+                    n4 = *Pointer<uint32_t>(info + 32);
+                    if (n4)
+                    {
+                        if (!(*Pointer<int16_t>(n4 + 176) & 1))
+                            goto L1;
+                        for (n5 = *Pointer<uint32_t>(n4 + 272); turn(n5); n5 = *Pointer<uint32_t>(n5 + 272))
+                        {
+                            if (!(*Pointer<int16_t>(n5 + 176) & 1))
+                                goto L1;
+                        }
+                    }
+                    return 1;
                 }
             }
-        no:
-            r[2] = {};
-            goto done;
         }
-    yes:
-        r[2].ud[0] = 1;
-    done:
-        call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp()};
-        call.close(0x30, saves);
+    L1:
+        return 0;
     }
-    DC_RESUMES(0x166bb0, 0x166bf4, 0x166cc8);
 
     // InitEditEffect(CFrame *, EDIT_EFFECT_INFO *): it calls CFrame::SearchFrame.
     DC_FUNCTION(0x166970, "InitEditEffect__FP6CFrameP16EDIT_EFFECT_INFO", void, InitEditEffect, (int a0, Pointer<EditEffectInfo> a1))
@@ -234,7 +190,10 @@ namespace dc::game
         else
             a2->kind = 7;
         a2->mapFlag = a1->mapFlag;
-        at_105568(a2.address);
+        if (a1->frameName)
+            strcpy(a2.address, a1.address + 48);
+        else
+            strcpy(a2.address, a0 + 280);
         a2->hourFrom = ConvertTime(asFloat(a1->hourFrom)).bits;
         a2->hourTo = ConvertTime(asFloat(a1->hourTo)).bits;
         int i = 0;
@@ -260,21 +219,19 @@ namespace dc::game
 
     // EditEffectStep(): it calls CFireOmni::FireStep, CCandleEffect::Step, CTextureManager::GetTexture,
     // CCandleEffect::SetTexture, CFireOmni::SetTexture.
-    DC_FUNCTION(0x166d10, "EditEffectStep__Fv", int, EditEffectStep, ())
+    DC_FUNCTION(0x166d10, "EditEffectStep__Fv", void, EditEffectStep, ())
     {
         CFireOmni_FireStep(0x1d18ef0);
         CCandleEffect_Step(0x1d18f30);
         CCandleEffect_SetTexture(0x1d18f30, CTextureManager_GetTexture2(0x1c75870, 0x29a150, -1));
         int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29a158, -1);
-        int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29a168, -1);
-        CFireOmni_SetTexture(0x1d18ef0, texture2, texture22);
-        return texture22;
+        CFireOmni_SetTexture(0x1d18ef0, texture2, CTextureManager_GetTexture2(0x1c75870, 0x29a168, -1));
     }
 
     // EditEffectStep2(): it calls CFireOmni::FireCreate.
-    DC_FUNCTION(0x166de0, "EditEffectStep2__Fv", int, EditEffectStep2, ())
+    DC_FUNCTION(0x166de0, "EditEffectStep2__Fv", void, EditEffectStep2, ())
     {
-        return CFireOmni_FireCreate(0x1d18ef0);
+        CFireOmni_FireCreate(0x1d18ef0);
     }
 
     // EdMenuLoop(ClsMes *): it calls ClsMes::Step, CGamePad::Down, ClsMes::State, ClsMes::InitMesWinTbl,

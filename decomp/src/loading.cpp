@@ -31,7 +31,7 @@ namespace dc::game
     }
 
     // wait_now_loading_vsync(): it calls clear_now_loading_vsync_end, check_now_loading_vsync_end.
-    DC_ROUTINE(0x153f70, "wait_now_loading_vsync__Fv", calls, v0)
+    DC_ROUTINE(0x153f70, "wait_now_loading_vsync__Fv", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};

@@ -1272,8 +1272,8 @@ LINUX_PYTHON3 = '''#!/bin/sh
 exec python3 "$@"
 '''
 
-# The ELF programs a Linux release carries: its launcher.
-LINUX_PROGRAMS = (LINUX_LAUNCHER,)
+# The ELF files a Linux release carries: its launcher, and the library of online co-op's invite codes.
+LINUX_PROGRAMS = (LINUX_LAUNCHER, 'kit/deps/wyrmyon-src/libwyrmyon_link_udp.so')
 
 LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_JSON, 'kit/python3', 'LICENSES/DC_Recomp/LICENSE',
                   'LICENSES/TMB_Recomp/LICENSE', 'LICENSES/BozoEngine/LICENSE', 'source/release.ini', 'kit/kit_manifest.json',
@@ -1283,7 +1283,7 @@ LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_J
 
 def verify_tar(path, top=TOP):
     """The Linux release audited as verify_zip audits the zip: one top folder, only files and folders, no game file,
-    no ELF but the launcher, the files a Linux release must have."""
+    no ELF but LINUX_PROGRAMS, the files a Linux release must have."""
     problems = []
     with tarfile.open(path) as tf:
         members = tf.getmembers()

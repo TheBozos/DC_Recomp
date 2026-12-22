@@ -146,9 +146,9 @@ def dispatch_slot_chain(site, word):
             'limit': 'adjacent loads only; object/table writers and target set remain open'}
 
 
-def declared_dun_tables(root, images):
+def declared_dun_tables(root, game, images):
     """Four constructor-established table candidates, not a whole-program type proof."""
-    symbols = list(elf_symbols((root / 'game/SCUS_971.11').read_bytes()))
+    symbols = list(elf_symbols((game / 'SCUS_971.11').read_bytes()))
     objects = {name: (pc, size) for name, pc, size, kind, _ in symbols if kind == 1}
     names = {pc: name for name, pc, _, kind, _ in symbols if kind == 2}
     word = image_words(images / 'dc.elf', root / 'recomp/dc_native.patches')
@@ -211,6 +211,7 @@ def main():
     parser.add_argument('--root', type=pathlib.Path, required=True)
     parser.add_argument('--registry', type=pathlib.Path, required=True)
     parser.add_argument('--images', type=pathlib.Path)
+    parser.add_argument('--game', type=pathlib.Path, help="the extracted disc files (default: the root's game/)")
     parser.add_argument('--trace', type=pathlib.Path, action='append', default=[])
     args = parser.parse_args()
     if args.trace and not args.images:
@@ -237,7 +238,8 @@ def main():
               'limit': 'compiler switch cases expand CFG; fallback targets, mutable slots and inline cursor dataflow remain open; traces prove observed edges only'}
     facts, entries, externals, skipped, image_externals = {}, {}, {}, {}, {}
     if args.images:
-        report['dun_declared_table_candidates'] = declared_dun_tables(root, args.images)
+        game = args.game or root / 'game'
+        report['dun_declared_table_candidates'] = declared_dun_tables(root, game, args.images)
         # A registry entry cannot intercept a generated direct C++ call unless
         # codegen declared it external. Check resident and overlay dispatch.
         for filename in ('dc_externals.txt', 'dc_overlay_externals.txt'):
@@ -349,7 +351,7 @@ def main():
             for pc, fact in group.items() if fact['kind'] != 'return' and not replaced_body(image, fact['owner'], overrides)
             and (image, pc) not in reached]
         report['pointer_alias_audit'] = audit_images(root, args.images, entries, overrides, replaced_body, image_words,
-                                                    list(elf_symbols((root/'game/SCUS_971.11').read_bytes())))
+                                                    list(elf_symbols((game / 'SCUS_971.11').read_bytes())), game)
         if report['pointer_alias_audit']['admitted_packet_alias_accesses']:
             raise ValueError('recognized admitted alias accesses a retired packet global')
         if report['pointer_alias_audit']['admitted_bulk_packet_overlaps']:

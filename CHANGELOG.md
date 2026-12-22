@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.6] - 2026-12-22
+
+### Fixed
+- Widescreen: the towns' day clock no longer jumps to the left for a frame now and then while you walk (its face, or its
+  hand alone), nor do the dungeon's attack gauge and the rest of its HUD.
+- Widescreen: no more missing wedge of ground at the side of the picture in dungeons (a map section beside the party
+  was skipped whole).
+- Widescreen: the load screen no longer shows a small grey box, an empty message window, at the top left.
+
 ## [0.8.5] - 2026-12-14
 
 ### Added

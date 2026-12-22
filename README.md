@@ -238,7 +238,8 @@ with VSync enabled. **F8** captures a frame when a capture directory is configur
 
 **Save states:** **F5** saves the whole game at that moment into the selected slot, **F7** loads it back, **F6** /
 **Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. A state belongs to the build that made it: after
-an update, use the game's own memory-card saves. `--save-state FILE --save-state-at FRAME` and
+version's state does not load in an older one (the game says so and carries on). For progress you want to keep, use the
+game's own memory-card saves. `--save-state FILE --save-state-at FRAME` and
 `--load-state FILE [--load-state-at FRAME]` do the same from the command line.
 
 The game's **Options** entry page offers **Game Options** (the original settings), **Graphics**, **Cheats**,

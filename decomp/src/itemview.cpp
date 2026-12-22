@@ -9,6 +9,7 @@
 // flag and on flag left guest RAM for the native world (world.h: itemViewFrame, itemViewLoaded, itemViewOn). The debug
 // item list (DebugItemGetKey, DrawItemDataView) is the view's other user.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -25,31 +26,25 @@ namespace dc::game
 
     namespace
     {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-
         constexpr uint32_t kPad = 0x1cbc540, kPlace = 0x2942f0, kTurn = 0x294300, kScale = 0x294310;
-        constexpr uint32_t kAlignment = 0x22bc00, kLoadFileBG = 0x13eab0, kGetReadBGFile = 0x13ec60,
-                           kTextures = 0x1c75870, kMemcpy = 0x1033b0, kOn2 = 0x12b840;
     }
 
     // int InitItemPolygonView(int item, void *buffer): 0 when started (or no model for the item), 1 when a read
     // could not be queued. The model's path at sp + 0x20, the textures' at sp + 0x60.
-    DC_FUNCTION(0x22ac30, "InitItemPolygonView__FiP1", int, InitItemPolygonView, (int item, int buffer))
+    DC_FUNCTION(0x22ac30, "InitItemPolygonView__FiP1", int, InitItemPolygonView, (int item, int buffer2))
     {
         Frame<0xb0> frame;
+        Pointer<FileSize> fileSize(frame + 0xac);
         World &w = world();
         if (item < 81 || item >= 257)
             return 0;
         BtGetItemNamePath(frame + 0x20, frame + 0x60, item);
         StartReadBG();
         w.itemViewLoaded = 0;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer);
-        if (!LoadFileBG(frame + 0x20, menuCalcBufAlignment, frame + 0xac))
+        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2);
+        if (!LoadFileBG(frame + 0x20, menuCalcBufAlignment, fileSize))
             return 1;
-        if (!LoadFileBG(frame + 0x60, MenuCalcBufAlignment(menuCalcBufAlignment + ((int(Pointer<FileSize>(frame + 0xac)->size) >> 4) << 4) + 16), frame + 0xac))
+        if (!LoadFileBG(frame + 0x60, MenuCalcBufAlignment(menuCalcBufAlignment + ((fileSize->size >> 4) << 4) + 16), fileSize))
             return 1;
         w.itemViewFrame = 0;
         return 0;
@@ -60,11 +55,13 @@ namespace dc::game
     DC_FUNCTION(0x22ad20, "EnterItemPolygonView__Fv", int, EnterItemPolygonView, ())
     {
         Frame<0x90> frame;
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
         World &w = world();
         if (ReadBGSync() || w.itemViewOn || w.itemViewLoaded)
             return 0;
         int i = 0x294320;
-        int i2 = frame + 0x30;
+        int i2 = textureFileEntry.address;
         int i3 = 2;
         do
         {
@@ -76,32 +73,29 @@ namespace dc::game
         } while (turn(i3 > 0));
         *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
         int itemMenuTexBlock = w.itemMenuTexBlock;
-        Member(TextureFileEntry, slot, frame + 0x34) = itemMenuTexBlock;
-        Member(TextureFileEntry, slot, frame + 0x40) = itemMenuTexBlock;
+        textureFileEntry->slot = itemMenuTexBlock;
+        textureFileEntry2->slot = itemMenuTexBlock;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
         Pointer<ReadBGRequest> readBGFile2(GetReadBGFile(1));
-        Pointer<TextureFileEntry>(frame + 0x3c)->name = readBGFile2->data;
-        CTextureManager_DeleteTextureBlock(kTextures, w.itemMenuTexBlock);
-        CTextureManager_CleanUpTextureList(kTextures);
-        CTextureManager_LoadTextureBlockEX(kTextures, -1, frame + 0x30);
+        textureFileEntry2->name = readBGFile2->data;
+        CTextureManager_DeleteTextureBlock(TexManager, w.itemMenuTexBlock);
+        CTextureManager_CleanUpTextureList(TexManager);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         if (!readBGFile || !readBGFile2)
             return 0;
-        menuItemCashBuffer().base = readBGFile2->data + ((int(readBGFile2->size) >> 4) << 4) + 16;
+        menuItemCashBuffer().base = readBGFile2->data + ((readBGFile2->size >> 4) << 4) + 16;
         menuItemCashBuffer().size = 24704;
         menuItemCashBuffer().used = 0;
         w.itemViewLoaded = 1;
-        w.itemViewFrame = LoadMDSFile2(readBGFile->data, 0x1da8d90, 0, 0, 0);
-        int n = frame + 0x60;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x294350);
-        int n2 = frame + 0x70;
-        Float f = asFloat(*Pointer<uint32_t>(0x294368));
-        *Pointer<uint64_t>(n2) = *Pointer<uint64_t>(0x294360);
-        *Pointer<uint32_t>(n2 + 8) = f.bits;
-        int n3 = frame + 0x80;
-        Float f2 = asFloat(*Pointer<uint32_t>(0x294378));
-        *Pointer<uint64_t>(n3) = *Pointer<uint64_t>(0x294370);
-        *Pointer<uint32_t>(n3 + 8) = f2.bits;
-        memcpy(kPlace, n, 16);
+        w.itemViewFrame = LoadMDSFile2(readBGFile->data, MenuItemCashBuffer, 0, 0, 0);
+        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x294350);
+        Float f2 = asFloat(*Pointer<uint32_t>(0x294368));
+        *Pointer<uint64_t>(frame + 0x70) = *Pointer<uint64_t>(0x294360);
+        *Pointer<uint32_t>(frame + 0x70 + 8) = f2.bits;
+        Float f3 = asFloat(*Pointer<uint32_t>(0x294378));
+        *Pointer<uint64_t>(frame + 0x80) = *Pointer<uint64_t>(0x294370);
+        *Pointer<uint32_t>(frame + 0x80 + 8) = f3.bits;
+        memcpy(kPlace, frame + 0x60, 16);
         memcpy(kTurn, frame + 0x70, 16);
         memcpy(kScale, frame + 0x80, 16);
         return 1;
@@ -117,46 +111,42 @@ namespace dc::game
             return;
         if (!w.itemViewOn)
             return;
-        Float rXf = CGamePad_GetRXf(kPad);
-        Float rYf = CGamePad_GetRYf(kPad);
-        itemViewTurn().x = (asFloat(itemViewTurn().x) + rYf / 32.0f).bits;
-        itemViewTurn().y = (asFloat(itemViewTurn().y) + rXf / 32.0f).bits;
+        Float rXf = CGamePad_GetRXf(GamePad);
+        Float rYf = CGamePad_GetRYf(GamePad);
+        itemViewTurn().x += rYf / 32.0f;
+        itemViewTurn().y += rXf / 32.0f;
         for (int i = 0; turn(i < 3); i++)
         {
-            int n = (i << 2) + kTurn;
-            Float f = asFloat(*Pointer<uint32_t>(n));
-            if (f < asFloat(*Pointer<uint32_t>(0x2a1adc)))
-                *Pointer<uint32_t>(n) = (f + asFloat(*Pointer<uint32_t>(0x2a1afc))).bits;
-            Float f2 = asFloat(*Pointer<uint32_t>(n));
-            if (f2 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
-                *Pointer<uint32_t>(n) = (f2 - asFloat(*Pointer<uint32_t>(0x2a1afc))).bits;
+            Float f2 = asFloat(*(menudebugrot + i * 4).as<uint32_t>());
+            if (f2 < -3.1415927f)
+                *(menudebugrot + i * 4).as<uint32_t>() = (f2 + 6.2831855f).bits;
+            Float f3 = asFloat(*(menudebugrot + i * 4).as<uint32_t>());
+            if (f3 > 3.1415927f)
+                *(menudebugrot + i * 4).as<uint32_t>() = (f3 - 6.2831855f).bits;
         }
-        if (CGamePad_Down2(kPad, 32))
+        if (CGamePad_Down2(GamePad, 32))
             w.itemViewLoaded = 0;
-        if (CGamePad_On2(kPad, 16))
+        if (CGamePad_On2(GamePad, 16))
         {
-            for (int i2 = 0; turn(i2 < 3); i2++)
+            for (int i = 0; turn(i < 3); i++)
             {
-                int n2 = (i2 << 2) + kScale;
-                Float f3 = asFloat(*Pointer<uint32_t>(n2));
-                if (f3 <= 5.0f)
-                    *Pointer<uint32_t>(n2) = (f3 + asFloat(*Pointer<uint32_t>(0x2a1870))).bits;
+                Float f2 = asFloat(menudebugrscale[i]);
+                if (f2 <= 5.0f)
+                    menudebugrscale[i] = (f2 + 0.1f).bits;
             }
         }
-        if (CGamePad_On2(kPad, 128))
+        if (CGamePad_On2(GamePad, 128))
         {
-            for (int i3 = 0; turn(i3 < 3); i3++)
+            for (int i = 0; turn(i < 3); i++)
             {
-                int n3 = (i3 << 2) + kScale;
-                Float f4 = asFloat(*Pointer<uint32_t>(n3));
-                Float f5 = asFloat(*Pointer<uint32_t>(0x2a1870));
-                if (f5 < f4)
-                    *Pointer<uint32_t>(n3) = (f4 - f5).bits;
+                Float f2 = asFloat(menudebugrscale[i]);
+                if (0.1f < f2)
+                    menudebugrscale[i] = (f2 - 0.1f).bits;
             }
         }
-        CFrame_SetRotation(w.itemViewFrame, asFloat(itemViewTurn().x), asFloat(itemViewTurn().y), asFloat(itemViewTurn().z));
-        CFrame_SetScale(w.itemViewFrame, kScale);
-        CFrame_SetPosition(w.itemViewFrame, kPlace);
+        CFrame_SetRotation(w.itemViewFrame, itemViewTurn().x, itemViewTurn().y, itemViewTurn().z);
+        CFrame_SetScale(w.itemViewFrame, menudebugrscale);
+        CFrame_SetPosition(w.itemViewFrame, menudebugpos);
         MGDraw(w.itemViewFrame);
     }
 
@@ -177,17 +167,17 @@ namespace dc::game
     {
         World &w = world();
         int n = 0;
-        int select = debugItemGet().select;
+        int select2 = debugItemGet().select;
         int page = debugItemGet().page;
-        if (CGamePad_Down(kPad, 4096))
+        if (CGamePad_Down(GamePad, 4096))
             debugItemGet().select -= 8;
-        if (CGamePad_Down(kPad, 16384))
+        if (CGamePad_Down(GamePad, 16384))
             debugItemGet().select += 8;
-        if (CGamePad_Down(kPad, 8192))
+        if (CGamePad_Down(GamePad, 8192))
             debugItemGet().select++;
-        if (CGamePad_Down(kPad, 32768))
+        if (CGamePad_Down(GamePad, 32768))
             debugItemGet().select--;
-        if (CGamePad_Down(kPad, 256))
+        if (CGamePad_Down(GamePad, 256))
         {
             if (debugItemGet().view)
                 debugItemGet().view = 0;
@@ -196,33 +186,33 @@ namespace dc::game
             int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
             w.itemViewOn = InitItemPolygonView(convDebugSelectToExcelListNo, w.menuModelBuffer);
         }
-        if (CGamePad_Down(kPad, 5))
+        if (CGamePad_Down(GamePad, 5))
             debugItemGet().select -= 64;
-        if (CGamePad_Down(kPad, 10))
+        if (CGamePad_Down(GamePad, 10))
             debugItemGet().select += 64;
-        int select2 = debugItemGet().select;
-        if (select2 < 0)
-            debugItemGet().select = select2 + 320;
         int select3 = debugItemGet().select;
-        if (select3 >= 320)
-            debugItemGet().select = select3 - 320;
-        debugItemGet().page = int(debugItemGet().select) >> 6;
-        if (select != debugItemGet().select || page != debugItemGet().page)
+        if (select3 < 0)
+            debugItemGet().select = select3 + 320;
+        int select4 = debugItemGet().select;
+        if (select4 >= 320)
+            debugItemGet().select = select4 - 320;
+        debugItemGet().page = debugItemGet().select >> 6;
+        if (select2 != debugItemGet().select || page != debugItemGet().page)
             ComMenuSePlay(0);
-        if (CGamePad_Down(kPad, 64))
+        if (CGamePad_Down(GamePad, 64))
         {
             ComMenuSePlay(1);
             int rand2 = rand();
-            int convDebugSelectToExcelListNo2 = ConvDebugSelectToExcelListNo(debugItemGet().select);
-            CDngStatusData_GetItem(w.menuUserStatus, convDebugSelectToExcelListNo2, rand2 % 3 + 1);
+            int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
+            CDngStatusData_GetItem(w.menuUserStatus, convDebugSelectToExcelListNo, rand2 % 3 + 1);
         }
-        if (CGamePad_Down(kPad, 32))
+        if (CGamePad_Down(GamePad, 32))
         {
             n = -1;
             commonMenuMes2().mesId = -1;
             ComMenuSePlay(2);
         }
-        if (!CGamePad_Down2(kPad, 64))
+        if (!CGamePad_Down2(GamePad, 64))
             return n;
         int i = 257;
         for (;;)
@@ -236,7 +226,7 @@ namespace dc::game
             Pointer<WeaponData> weaponData(GetWeaponData(i));
             if (weaponData)
             {
-                int statusFlags = int16_t(weaponData->statusFlags);
+                int statusFlags = weaponData->statusFlags;
                 if (statusFlags && statusFlags != 1)
                     CDngStatusData_GetItem(w.menuUserStatus, i, 0);
             }
@@ -279,13 +269,13 @@ namespace dc::game
         {
             int sprintf2 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(0x29f100 /* "-----ItemData View-----\n" */), i2, i);
             itemViewFont().textLen += sprintf2;
-            int sprintf3 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(*Pointer<uint32_t>(0x2943c0)), n);
+            int sprintf3 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(*ItemTemplete), n);
             itemViewFont().textLen += sprintf3;
-            int sprintf4 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(*Pointer<uint32_t>(0x2943c4)), int(frame + 0x30));
+            int sprintf4 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(ItemTemplete[1]), int(frame + 0x30));
             itemViewFont().textLen += sprintf4;
             *Pointer<uint8_t>(frame + 0x30) = 0;
         }
-        if (CGamePad_Down(kPad, 16))
+        if (CGamePad_Down(GamePad, 16))
         {
             int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
             w.itemViewOn = InitItemPolygonView(convDebugSelectToExcelListNo, w.menuModelBuffer);
@@ -306,31 +296,29 @@ namespace dc::game
     DC_FUNCTION(0x22b5b0, "DebugItemGetDraw__Fv", void, DebugItemGetDraw, ())
     {
         Frame<0xb0> frame;
+        Pointer<DebugItemGetDrawFrame> debugItemGetDrawFrame(frame + 0x0);
         World &w = world();
-        int n = frame + 0x40;
-        Float f = asFloat(*Pointer<uint32_t>(0x294390));
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x294380);
-        *Pointer<uint32_t>(n + 16) = f.bits;
+        Float f2 = asFloat(*Pointer<uint32_t>(0x294390));
+        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x294380);
+        *Pointer<uint32_t>(frame + 0x40 + 16) = f2.bits;
         int itemIconTexture = w.itemIconTexture;
         *Pointer<uint32_t>(frame + 0x40) = itemIconTexture;
         *Pointer<uint32_t>(frame + 0x44) = itemIconTexture;
-        int weaponIconTexture = w.weaponIconTexture;
+        int weaponIconTexture = w.weaponIconTexture.address;
         *Pointer<uint32_t>(frame + 0x48) = weaponIconTexture;
         *Pointer<uint32_t>(frame + 0x4c) = weaponIconTexture;
         *Pointer<uint32_t>(frame + 0x50) = weaponIconTexture;
-        int n2 = frame + 0x60;
-        Float f2 = asFloat(*Pointer<uint32_t>(0x2943b0));
-        *Pointer<Quad>(n2) = *Pointer<Quad>(0x2943a0);
-        *Pointer<uint32_t>(n2 + 16) = f2.bits;
+        Float f3 = asFloat(*Pointer<uint32_t>(0x2943b0));
+        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x2943a0);
+        *Pointer<uint32_t>(frame + 0x60 + 16) = f3.bits;
         int page = debugItemGet().page;
-        Pointer<DebugItemGetDrawFrame> debugItemGetDrawFrame((page << 2) + (frame + 0));
-        Pointer<CTexture> pageTextures(debugItemGetDrawFrame->pageTextures[0]);
-        int pageOffsets = debugItemGetDrawFrame->pageOffsets[0];
-        int n3 = 256;
+        Pointer<CTexture> pageTextures = debugItemGetDrawFrame->pageTextures[page];
+        int pageOffsets = debugItemGetDrawFrame->pageOffsets[page];
+        int n = 256;
         if (page == 4)
-            n3 = 128;
+            n = 128;
         if (pageTextures)
-            MenuTextureReload(int16_t(pageTextures->group));
+            MenuTextureReload(pageTextures->group);
         *Pointer<uint32_t>(frame + 0x80) = 1120;
         *Pointer<uint32_t>(frame + 0x84) = 640;
         *Pointer<uint32_t>(frame + 0x88) = 4096;
@@ -339,27 +327,27 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0xa0) = 0;
         *Pointer<uint32_t>(frame + 0xa4) = pageOffsets;
         *Pointer<uint32_t>(frame + 0xa8) = 256;
-        *Pointer<uint32_t>(frame + 0xac) = n3;
+        *Pointer<uint32_t>(frame + 0xac) = n;
         *Pointer<uint32_t>(frame + 0x90) = 70;
         *Pointer<uint32_t>(frame + 0x94) = 80;
         *Pointer<uint32_t>(frame + 0x98) = 256;
-        *Pointer<uint32_t>(frame + 0x9c) = n3;
+        *Pointer<uint32_t>(frame + 0x9c) = n;
         DrawMenu2DSprite(pageTextures, frame + 0x90, frame + 0xa0, 128);
         int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
         if (debugItemGet().view)
             DrawItemDataView(convDebugSelectToExcelListNo);
-        int n4 = debugItemGet().select - (debugItemGet().page << 6);
-        int i = n4 & 7;
-        if (n4 < 0 && i)
+        int n2 = debugItemGet().select - (debugItemGet().page << 6);
+        int i = n2 & 7;
+        if (n2 < 0 && i)
             i -= 8;
-        DrawMenuObjectVibe((i << 5) + 46, ((n4 >> 3) << 5) + 80, 1, 64);
+        DrawMenuObjectVibe((i << 5) + 46, ((n2 >> 3) << 5) + 80, 1, 64);
         Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(convDebugSelectToExcelListNo));
         if (!commonItemInfo)
             return;
-        int n5 = int16_t(commonItemInfo->message) + 500;
-        if (commonMenuMes2().mesId == n5)
+        int n3 = commonItemInfo->message + 500;
+        if (commonMenuMes2().mesId == n3)
             return;
-        ClsMes_MakeMesWin(0x1da2350, n5);
+        ClsMes_MakeMesWin(CommonMenuMes2, n3);
     }
 
     // GetDispVolumeForFloat(float): it calls fptosi, fptodp, _dpfgt.

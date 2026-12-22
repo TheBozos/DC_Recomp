@@ -14,9 +14,14 @@ class Types:
         self.offsets = {}
         self.views = {}
         self.consts = {}
+        self._laid = {}
+        self.unions = set()
+        self.records = frozenset()
 
     def read(self, text):
         text = re.sub(r'//[^\n]*', '', text)
+        self._laid = {}
+        self.unions.update(re.findall(r'\bunion\s+(\w+)\s*\{', text))
         for m in re.finditer(r'\n\s*(?:struct|class|union)\s+(?:alignas\(\d+\)\s+)?(\w+)\s*(?:final\s*)?\{', text):
             i, d = m.end(), 1
             while d:
@@ -76,6 +81,48 @@ class Types:
     def member(self, T, f):
         s = self.structs.get(T)
         return s.get(f) if s else None
+
+    def laid(self, T):
+        """A struct's members where the compiler puts them: [(offset, name, type, dims, the type's size)], or None when that is
+        not what its asserts say."""
+        if T not in self._laid:
+            self._laid[T] = None  # (while it is worked out)
+            self._laid[T] = self._lay(T)
+        return self._laid[T] and self._laid[T][0]
+
+    def _lay(self, T):
+        s = self.structs.get(T)
+        if not s or T in self.unions:
+            return None
+        out, at, most = [], 0, 1
+        for f, (t, dims) in s.items():
+            if t in SIZE:
+                n = al = SIZE[t]
+            elif self.laid(t) is None:
+                return None
+            else:
+                n, al = self._laid[t][1:]
+            if (T, f) in self.offsets:
+                if self.offsets[T, f] < at:
+                    return None
+                at = self.offsets[T, f]
+            at = (at + al - 1) // al * al
+            out.append((at, f, t, dims, n))
+            many = 1
+            for d in dims:
+                if d is None:
+                    return None
+                many *= d
+            at += n * many
+            most = max(most, al)
+        size = (at + most - 1) // most * most
+        if T in self.sizes:
+            if self.sizes[T] < at:
+                return None
+            size = self.sizes[T]
+            if T in ('Vec4', 'Mat4'):
+                most = 16
+        return out, size, most
 
     def size(self, T):
         return SIZE.get(T) or self.sizes.get(T)

@@ -7,6 +7,8 @@
 // see GuestHome in core/install.cpp.
 #pragma once
 
+#include "dc/decomp/types.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -17,6 +19,46 @@ namespace bozo::state
 
 namespace dc::decomp
 {
+    struct AttachList;
+    struct CBound;
+    struct CCamera;
+    struct CCharacter;
+    struct CCloth;
+    struct CCollisionData;
+    struct CDataAlloc2;
+    struct CDebugFont;
+    struct CDngStatusData;
+    struct CEditGround;
+    struct CFish;
+    struct CFrame;
+    struct CMainChara;
+    struct CMapParts;
+    struct CMonstorUnit;
+    struct CNPCharacter;
+    struct CSaveData;
+    struct CShockWave;
+    struct CShot;
+    struct CShotEffectPack;
+    struct CStockItem;
+    struct CTexture;
+    struct ClsMes;
+    struct DngMap;
+    struct DranMapField;
+    struct EditMapInfo;
+    struct EditPartFunction;
+    struct EditPartsInfo;
+    struct HaveItem;
+    struct InteriorInfo;
+    struct ItemPack;
+    struct MapPartsInfo;
+    struct PersonalBoard;
+    struct SaveCharaName;
+    struct ScriptStackData;
+    struct ShopGood;
+    struct VillagerInfo;
+    struct WeaponHave;
+    struct WorldMapPlace;
+
     // The name entry's state (NameSelect, 0x1DABC40..0x1DABC6C in .bss; src/nameenter.cpp): a typed record. Its
     // offsets and float bits are the original's; the two halves at + 0x12 and + 0x2A, which nothing reads, stay in
     // guest RAM.
@@ -31,8 +73,8 @@ namespace dc::decomp
         int32_t cursor = 0;       // + 0x0C: the cursor's cell in the table
         int16_t state = 0;        // + 0x10: the entry's step: 1 at the start, 2 and 6 timed, 3 done
         int32_t frames = 0;       // + 0x14: frames in the step
-        uint32_t x = 0;           // + 0x18: the frame's x (float bits, 100.0)
-        uint32_t y = 0;           // + 0x1C: the frame's y (float bits, 242.0)
+        Float x = 0.0f;           // + 0x18: the frame's x (100.0)
+        Float y = 0.0f;           // + 0x1C: the frame's y (242.0)
         int32_t blink = 0;        // + 0x20: the cursor's blink counter
         int16_t lang = 0;         // + 0x24: GetMenuLangFlag's answer
         int16_t textureBlock = 0; // + 0x26: the menu's texture block (InitNameRegist's second argument)
@@ -43,8 +85,8 @@ namespace dc::decomp
     // src/weaponmenu.cpp): a typed record. Its third word, which nothing reads, stays in guest RAM.
     struct SysCur
     {
-        uint32_t x = 0; // + 0x00: the menus' cursor's x, eased toward its target (float bits)
-        uint32_t y = 0; // + 0x04: its y (float bits)
+        Float x = 0.0f; // + 0x00: the menus' cursor's x, eased toward its target
+        Float y = 0.0f; // + 0x04: its y
     };
 
     // The fish record board's state (FishRecordMenu, 0x1D903C0..0x1D903E4 in .bss; src/fishing.cpp, src/saveusers.cpp,
@@ -112,9 +154,9 @@ namespace dc::decomp
     // a typed record.
     struct StatusColor
     {
-        uint32_t r = 0; // + 0x00: the status window's colour by the character's ailment (BtStatusErrColorSet): red (float bits)
-        uint32_t g = 0; // + 0x04: green (float bits)
-        uint32_t b = 0; // + 0x08: blue (float bits)
+        Float r = 0.0f; // + 0x00: the status window's colour by the character's ailment (BtStatusErrColorSet): red
+        Float g = 0.0f; // + 0x04: green
+        Float b = 0.0f; // + 0x08: blue
     };
 
     // The opening book's state (OpenBook, 0x1DABC70..0x1DABC7E in .bss, halfwords; src/openingbook.cpp,
@@ -148,8 +190,8 @@ namespace dc::decomp
     // The town menu's cursor (EdCur, 0x1D9EF50..0x1D9EF5C in .bss; src/editmenu.cpp): a typed record.
     struct EdCur
     {
-        uint32_t x = 0; // + 0x00: the town menu's cursor's x (float bits; 48.0 at EditMenuInit)
-        uint32_t y = 0; // + 0x04: its y (float bits; 76.0 at EditMenuInit)
+        Float x = 0.0f; // + 0x00: the town menu's cursor's x (48.0 at EditMenuInit)
+        Float y = 0.0f; // + 0x04: its y (76.0 at EditMenuInit)
         int8_t row = 0; // + 0x08: the row it is on (EditMenuSelect's keys)
     };
 
@@ -166,7 +208,7 @@ namespace dc::decomp
     // record.
     struct EdExchangeInfo
     {
-        int32_t chara = 0;  // + 0x00: the character the town's player is (the interior's character takes it; EdMoveVillager's)
+        Pointer<CCharacter> chara;  // + 0x00: the character the town's player is (the interior's character takes it; EdMoveVillager's)
         int32_t word0C = 0; // + 0x0C: read by the event points (EdGetEvent, EdSearchEvent, EdEventPointDraw) and EdMoveVillager
         int32_t word10 = 0; // + 0x10: EdEventPointDraw's and EditLoop's
         int32_t word14 = 0; // + 0x14: EdEventPointDraw's and EditLoop's
@@ -179,7 +221,7 @@ namespace dc::decomp
         int16_t chara = 0;  // + 0x00: the character in focus in the battle menu's ring (0..5)
         int8_t count = 0;   // + 0x02: the characters in the ring (6 at the start)
         int8_t state = 0;   // + 0x03: the ring's state (0 still, 1 opening, 2, 3 turning, 4, 5)
-        uint32_t frame = 0; // + 0x04: the state's progress (float bits, + 1.0 a frame)
+        Float frame = 0.0f; // + 0x04: the state's progress (+ 1.0 a frame)
         int32_t wait = 0;   // + 0x08: the frames waited before the change is taken
     };
 
@@ -190,7 +232,7 @@ namespace dc::decomp
         int32_t argument = 0; // + 0x00: the word InitEastKingEvent's second argument points to
         int16_t which = 0;    // + 0x0A: the event's number (InitEastKingEvent's first argument)
         int16_t ready = 0;    // + 0x0C: set once its textures and music are in (cleared at the start)
-        uint32_t buffer = 0;  // + 0x10: the event's file buffer (MenuCalcBufAlignment's; LoadFileBG reads into it)
+        int32_t buffer = 0;  // + 0x10: the event's file buffer (MenuCalcBufAlignment's; LoadFileBG reads into it)
         int16_t state = 0;    // + 0x14: the event's state (1, 2, 4)
         int32_t frames = 0;   // + 0x18: the state's frame count
     };
@@ -227,7 +269,7 @@ namespace dc::decomp
     {
         int16_t escapeDungeon = 0;     // was 0x2A2D54 (gp - 0x6A9C, .sbss): leaving the dungeon by an escape item
         int16_t interiorOut = 0;       // was 0x2A2D58 (gp - 0x6A98, .sbss): leaving an interior to the town
-        uint32_t keyMode = 0xffff;     // was 0x2A1F14 (gp - 0x78DC, .sdata = 0xFFFF): the town's enabled buttons
+        int32_t keyMode = 0xffff;     // was 0x2A1F14 (gp - 0x78DC, .sdata = 0xFFFF): the town's enabled buttons
         uint32_t playTimeCounting = 1; // was 0x2A1E94 (gp - 0x795C, .sdata = 1): PlayTimeCount adds frames while set
         int16_t menuCharaEffectRead = 0; // was 0x2A2DD0 (gp - 0x6A20, .sbss): the menu's character effect is loaded
         int16_t oldEffectKind = 0;       // was 0x2A2DD4 (gp - 0x6A1C, .sbss): written, never read
@@ -240,8 +282,8 @@ namespace dc::decomp
         int32_t systemMesDelay = 0; // was 0x2A2660 (gp - 0x7190, .sbss): frames before it shows
         int32_t systemMesWait = 0;  // was 0x2A2664 (gp - 0x718C, .sbss): 2 frames left wait for the button
         // The sine table's (src/trig.cpp), as float bits.
-        uint32_t sinSize = 0x44800000;  // was 0x2A1E80 (gp - 0x7970, .sdata = 1024.0): its steps
-        uint32_t sinSteps = 0x4322f983; // was 0x2A1E84 (gp - 0x796C, .sdata = 1024 / 2pi): steps per radian
+        Float sinSize = 1024.0f;  // was 0x2A1E80 (gp - 0x7970, .sdata = 1024.0): its steps
+        Float sinSteps = 162.97466f; // was 0x2A1E84 (gp - 0x796C, .sdata = 1024 / 2pi): steps per radian
         // The town editor's messages (src/edmes.cpp): its system message and its help line, one window.
         int32_t edSystemMes = -1;    // was 0x2A1F48 (gp - 0x78A8, .sdata = -1): the system message, none when <= 0
         int32_t edHelpMes = -1;      // was 0x2A1F4C (gp - 0x78A4, .sdata = -1): the help line's message
@@ -258,14 +300,14 @@ namespace dc::decomp
         int32_t edMoveHelpLeft = 0;  // was 0x2A2794 (gp - 0x705C, .sbss): frames before the move mode's line shows
         // The pad's read (src/gamepad.cpp, pad_button_read): the buttons last read (active high) and its guard.
         uint16_t padLastButtons = 0; // was 0x2A23A0 (gp - 0x7450, .sbss, a half)
-        uint8_t padLastStarted = 0;  // was 0x2A23A4 (gp - 0x744C, .sbss): a byte
+        int8_t padLastStarted = 0;  // was 0x2A23A4 (gp - 0x744C, .sbss): a byte
         // The background music (src/bgm.cpp); SndBgmInit sets bgmNo to -1 at boot.
         int32_t bgmNo = 0;            // was 0x2A25F4 (gp - 0x71FC, .sbss): the loaded tune, -1 none
         int32_t bgmState = 0;         // was 0x2A25F8 (gp - 0x71F8, .sbss): 0 stopped, 1 playing, 2 paused
         int32_t bgmVol = 0;           // was 0x2A25FC (gp - 0x71F4, .sbss): its volume, 0..127
         int32_t bgmFade = 0;          // was 0x2A2600 (gp - 0x71F0, .sbss): 1 fading in, -1 out, 0 none
-        uint32_t bgmFadeVol = 0;      // was 0x2A2604 (gp - 0x71EC, .sbss): the fade's volume (a PS2 float's bits)
-        uint32_t bgmFadeStep = 0;     // was 0x2A2608 (gp - 0x71E8, .sbss): its step a frame (float bits)
+        Float bgmFadeVol = 0.0f;      // was 0x2A2604 (gp - 0x71EC, .sbss): the fade's volume (a PS2 float's bits)
+        Float bgmFadeStep = 0.0f;     // was 0x2A2608 (gp - 0x71E8, .sbss): its step a frame
         int32_t bgmFadeTo = 0;        // was 0x2A260C (gp - 0x71E4, .sbss): its target volume
         // The rest of the sound module's (src/sound.cpp); SndInitialize sets most to -1 at boot.
         int32_t sndReadBuffer = 0; // was 0x2A25E0 (gp - 0x7210, .sbss): whole files' read buffer
@@ -289,13 +331,13 @@ namespace dc::decomp
         int32_t sndSPSeBgTo = 0;  // was 0x2A2644 (gp - 0x71AC, .sbss): where to
         int32_t sndInitDone = 0;  // was 0x2A2648 (gp - 0x71A8, .sbss): SndInit has run
         int32_t sePlayed = 0;     // was 0x2A264C (gp - 0x71A4, .sbss): cleared, never read
-        uint8_t sePlayFirst = 0;  // was 0x2A2650 (gp - 0x71A0, .sbss): a byte: an SE has played
+        int8_t sePlayFirst = 0;  // was 0x2A2650 (gp - 0x71A0, .sbss): a byte: an SE has played
         int32_t sndInfoCount = 0; // was 0x2A2654 (gp - 0x719C, .sbss): cleared, never read
         int32_t sndInfo = 0;      // was 0x2A2658 (gp - 0x7198, .sbss): the SND_INFO the tags fill
         // The town editor's fade and opened item box (src/edscreen.cpp).
         int32_t edFadeDir = 0;        // was 0x2A29F8 (gp - 0x6DF8, .sbss): 1 fading in, -1 out, 0 none
         int32_t edFadeDone = 0;       // was 0x2A29FC (gp - 0x6DF4, .sbss): the fade has ended
-        uint32_t edFadeStep = 0;      // was 0x2A2A00 (gp - 0x6DF0, .sbss): alpha a frame (float bits)
+        Float edFadeStep = 0.0f;      // was 0x2A2A00 (gp - 0x6DF0, .sbss): alpha a frame
         int32_t itemBoxOpening = 0;   // was 0x2A2798 (gp - 0x7058, .sbss): the item box opens
         int32_t itemBoxShut = 0;      // was 0x2A279C (gp - 0x7054, .sbss): (never set)
         int32_t itemBoxFrames = 0;    // was 0x2A27A0 (gp - 0x7050, .sbss): frames left
@@ -307,10 +349,10 @@ namespace dc::decomp
         // The battle music's mix (src/bgm.cpp).
         int32_t battleMusicOn = 0;    // was 0x2A2BD8 (gp - 0x6C18, .sbss): enemies are near
         int32_t battleMusicWait = 0;  // was 0x2A2BDC (gp - 0x6C14, .sbss): frames before it falls (never set)
-        uint32_t battleMusicLevel = 0; // was 0x2A2BE0 (gp - 0x6C10, .sbss): 0..cap (float bits)
+        Float battleMusicLevel = 0.0f; // was 0x2A2BE0 (gp - 0x6C10, .sbss): 0..cap
         // The cloth being set up (src/cloth.cpp).
-        int32_t clothCloth = 0;       // was 0x2A24FC (gp - 0x72F4, .sbss): the CCloth
-        int32_t clothBoundTail = 0;   // was 0x2A2500 (gp - 0x72F0, .sbss): its last CBound
+        Pointer<CCloth> clothCloth;       // was 0x2A24FC (gp - 0x72F4, .sbss): the CCloth
+        Pointer<CBound> clothBoundTail;   // was 0x2A2500 (gp - 0x72F0, .sbss): its last CBound
         int32_t clothFrame = 0;       // was 0x2A2504 (gp - 0x72EC, .sbss): the CFrameVu1 it hangs from
         int32_t clothAlloc = 0;       // was 0x2A2508 (gp - 0x72E8, .sbss): the CDataAlloc2<1> it is made in
         // The texture-animation script being run (src/texanime.cpp).
@@ -339,34 +381,34 @@ namespace dc::decomp
         int32_t thunderSeen = 0;      // was 0x2A2750 (gp - 0x70A0, .sbss): the first has struck
         int32_t thunderWait = 0;      // was 0x2A2754 (gp - 0x709C, .sbss): frames to the next
         // The town editor's event points on the ground (src/edevent.cpp).
-        uint8_t edEventPolyMade = 0;  // was 0x2A29F4 (gp - 0x6DFC, .sbss, a byte): its character is made
+        int8_t edEventPolyMade = 0;  // was 0x2A29F4 (gp - 0x6DFC, .sbss, a byte): its character is made
         // The weapon menu's attach mode (src/weaponmenu.cpp).
         int32_t weaponMenuAttachClear = 0; // was 0x2A2D98 (gp - 0x6A58, .sbss): cleared each frame, never read
         // was 0x2A2DE0 (gp - 0x6A10, .sbss): the weapon menu's model build buffer (EnterWeaponModel sets it)
         uint32_t weaponModelBuildBuffer = 0;
         // The menus' window frame (src/menuwaku.cpp).
         int32_t menuWakuFrame = 0;    // was 0x2A2EEC (gp - 0x6904, .sbss): the corners' cycle, 0..29
-        uint8_t menuWakuStarted = 0;  // was 0x2A2EF0 (gp - 0x6900, .sbss, a byte)
+        int8_t menuWakuStarted = 0;  // was 0x2A2EF0 (gp - 0x6900, .sbss, a byte)
         // The memory card's type search (src/memcard.cpp).
         int32_t mcWasFormatted = 0;   // was 0x2A2E84 (gp - 0x696C, .sbss): formatted when the search began
         // CTextureManager::EnterTexture (src/texture.cpp).
         int32_t textureEnterBase = 0;    // was 0x2A2470 (gp - 0x7380, .sbss): 0x3E80 from the first call, never read
-        uint8_t textureEnterStarted = 0; // was 0x2A2474 (gp - 0x737C, .sbss, a byte)
+        int8_t textureEnterStarted = 0; // was 0x2A2474 (gp - 0x737C, .sbss, a byte)
         // The town editor's part cursor (src/partscursor.cpp).
         int32_t partsCursorWord = 0;    // was 0x2A2B20 (gp - 0x6CD0, .sbss): -1 from the first call, never read
-        uint8_t partsCursorStarted = 0; // was 0x2A2B24 (gp - 0x6CCC, .sbss, a byte)
+        int8_t partsCursorStarted = 0; // was 0x2A2B24 (gp - 0x6CCC, .sbss, a byte)
         // The opening's book (src/openingbook.cpp).
         int32_t openingBookBuffer = 0;  // was 0x2A2FCC (gp - 0x6824, .sbss): the name entry's buffer, after the file
         // The memory card's save directory (src/memcard.cpp: MakeDir).
         int32_t mcDirFile = 0;    // was 0x2A2E88 (gp - 0x6968, .sbss): the listed file being written, -1 before
-        uint8_t mcDirStarted = 0; // was 0x2A2E8C (gp - 0x6964, .sbss, a byte)
+        int8_t mcDirStarted = 0; // was 0x2A2E8C (gp - 0x6964, .sbss, a byte)
         // The map's animated objects (src/objanime.cpp).
         int32_t objAnimeStopped = 0; // was 0x2A267C (gp - 0x7174, .sbss): every sequence held
         // The sound driver's EE side (src/csound.cpp).
         int32_t csoundIopBuffer = 0;   // was 0x2A2588 (gp - 0x7268, .sbss): the IOP buffer ezMidi gave
         int32_t csoundClearedWord = 0; // was 0x2A258C (gp - 0x7264, .sbss): cleared by Init, never read
         int32_t csoundFirstWord = 0;   // was 0x2A2590 (gp - 0x7260, .sbss): cleared at the first Init, never read
-        uint8_t csoundStarted = 0;     // was 0x2A2594 (gp - 0x725C, .sbss, a byte)
+        int8_t csoundStarted = 0;     // was 0x2A2594 (gp - 0x725C, .sbss, a byte)
         // The menus' sort orders (src/seiton.cpp): the order each list's sort command is on.
         int32_t seitonShopItem = 1;      // was 0x2A2000 (gp - 0x77F0, .sdata = 1)
         int32_t seitonShopAttach = 1;    // was 0x2A2004 (gp - 0x77EC, .sdata = 1)
@@ -377,36 +419,36 @@ namespace dc::decomp
         int32_t seitonChargeAttach = 1;  // was 0x2A221C (gp - 0x75D4, .sdata = 1): the stock's
         // The town editor's river check (src/riverchain.cpp).
         int32_t riverPartExtra = 0;  // was 0x2A2728 (gp - 0x70C8, .sbss): the kind of the part last looked at
-        uint8_t riverPartStarted = 0; // was 0x2A272C (gp - 0x70C4, .sbss, a byte)
+        int8_t riverPartStarted = 0; // was 0x2A272C (gp - 0x70C4, .sbss, a byte)
         // A model file's load (src/mds.cpp).
         int32_t mdsVisualSize = 0; // was 0x2A2390 (gp - 0x7460, .sbss): the visuals' packets, added up
         int32_t mdsFrameCount = 0; // was 0x2A2394 (gp - 0x745C, .sbss): the last file's frames
         int32_t mdsLoaded = 0;     // was 0x2A2398 (gp - 0x7458, .sbss): 0 while a file loads, 1 after
-        uint8_t mdsStarted = 0;    // was 0x2A239C (gp - 0x7454, .sbss, a byte)
+        int8_t mdsStarted = 0;    // was 0x2A239C (gp - 0x7454, .sbss, a byte)
         // The town editor's debug print (src/eddebug.cpp).
         int32_t edDebugOn = 1;     // was 0x2A1F24 (gp - 0x78CC, .sdata = 1): EdDDebug turns it off
-        uint32_t edDebugFont = 0;  // was 0x2A2740 (gp - 0x70B0, .sbss): the CDebugFont (guest)
+        Pointer<CDebugFont> edDebugFont;  // was 0x2A2740 (gp - 0x70B0, .sbss): the CDebugFont (guest)
         int32_t edDebugFrame = 0;  // was 0x2A2744 (gp - 0x70AC, .sbss): frames drawn
-        uint8_t edDebugStarted = 0; // was 0x2A2748 (gp - 0x70A8, .sbss, a byte)
+        int8_t edDebugStarted = 0; // was 0x2A2748 (gp - 0x70A8, .sbss, a byte)
         // The in-game manual (src/menumanual.cpp).
-        uint32_t manualMes = 0; // was 0x2A2F9C (gp - 0x6854, .sbss): its message object (guest, 0x1DA9080)
+        Pointer<ClsMes> manualMes; // was 0x2A2F9C (gp - 0x6854, .sbss): its message object (guest, 0x1DA9080)
         // The main menu's options (src/optionmenu.cpp).
         uint32_t optionTexture = 0;     // was 0x2A2EC8 (gp - 0x6928, .sbss): their texture (guest CTexture)
         int32_t optionBlink = 0;        // was 0x2A2F08 (gp - 0x68E8, .sbss): the cursor's breathing, 0..29
-        uint8_t optionBlinkStarted = 0; // was 0x2A2F0C (gp - 0x68E4, .sbss, a byte)
+        int8_t optionBlinkStarted = 0; // was 0x2A2F0C (gp - 0x68E4, .sbss, a byte)
         int32_t optionSpin = 0;         // was 0x2A2F10 (gp - 0x68E0, .sbss): the cursor's mark's turn
-        uint8_t optionSpinStarted = 0;  // was 0x2A2F14 (gp - 0x68DC, .sbss, a byte)
+        int8_t optionSpinStarted = 0;  // was 0x2A2F14 (gp - 0x68DC, .sbss, a byte)
         // The save menu (src/savemenu.cpp).
         uint32_t saveTexture = 0;     // was 0x2A2EC4 (gp - 0x692C, .sbss): its texture (guest CTexture)
         int32_t saveBlink = 0;        // was 0x2A2F18 (gp - 0x68D8, .sbss): the cursor's breathing
-        uint8_t saveBlinkStarted = 0; // was 0x2A2F1C (gp - 0x68D4, .sbss, a byte)
+        int8_t saveBlinkStarted = 0; // was 0x2A2F1C (gp - 0x68D4, .sbss, a byte)
         // A character's info file being read (src/readinfo.cpp).
         int32_t infoAlloc = 0; // was 0x2A247C (gp - 0x7374, .sbss): the model allocator (CDataAlloc2<1>)
-        int32_t infoMotionAlloc = 0; // was 0x2A2480 (gp - 0x7370, .sbss): the motions' allocator
+        Pointer<CDataAlloc2> infoMotionAlloc; // was 0x2A2480 (gp - 0x7370, .sbss): the motions' allocator
         int32_t infoAllocC = 0; // was 0x2A2484 (gp - 0x736C, .sbss): the third allocator argument, kept, never read
         int32_t infoAllocD = 0; // was 0x2A2488 (gp - 0x7368, .sbss): the fourth, kept, never read
         int32_t infoTextureBlock = 0; // was 0x2A248C (gp - 0x7364, .sbss): the texture block
-        int32_t infoChara = 0; // was 0x2A2490 (gp - 0x7360, .sbss): the CCharacter being read
+        Pointer<CCharacter> infoChara; // was 0x2A2490 (gp - 0x7360, .sbss): the CCharacter being read
         int32_t infoVertexAnime = 0; // was 0x2A2494 (gp - 0x735C, .sbss): the model has vertex animation
         int32_t infoFlags = 0; // was 0x2A2498 (gp - 0x7358, .sbss): the flags argument
         int32_t infoShadowVertexAnime = 0; // was 0x2A249C (gp - 0x7354, .sbss): the shadow has vertex animation
@@ -433,28 +475,28 @@ namespace dc::decomp
         // The dungeon overlay's unit effects (src/dununit.cpp).
         // was 0x2A36D8 (gp - 0x6118, .sbss): the cursor's size, its low byte the sprites' alpha
         uint32_t targetCursorSize = 0;
-        uint8_t targetCursorStarted = 0; // was 0x2A36DC (gp - 0x6114, .sbss): a byte
-        uint32_t damageColor = 0; // was 0x2A36E0 (gp - 0x6110, .sbss): the flash's colour (a float)
-        uint8_t damageColorStarted = 0; // was 0x2A36E4 (gp - 0x610C, .sbss): a byte
-        uint32_t damagePhase = 0; // was 0x2A36E8 (gp - 0x6108, .sbss): its phase (a float)
-        uint8_t damagePhaseStarted = 0; // was 0x2A36EC (gp - 0x6104, .sbss): a byte
+        int8_t targetCursorStarted = 0; // was 0x2A36DC (gp - 0x6114, .sbss): a byte
+        Float damageColor = 0.0f; // was 0x2A36E0 (gp - 0x6110, .sbss): the flash's colour (a float)
+        int8_t damageColorStarted = 0; // was 0x2A36E4 (gp - 0x610C, .sbss): a byte
+        Float damagePhase = 0.0f; // was 0x2A36E8 (gp - 0x6108, .sbss): its phase (a float)
+        int8_t damagePhaseStarted = 0; // was 0x2A36EC (gp - 0x6104, .sbss): a byte
         int32_t damageOn = 0; // was 0x2A36F0 (gp - 0x6100, .sbss): it runs
-        uint32_t ambientPeriod = 0; // was 0x2A36F4 (gp - 0x60FC, .sbss): the pulse's period (a float)
-        uint32_t ambientPhase = 0; // was 0x2A36F8 (gp - 0x60F8, .sbss): its phase (a float)
+        Float ambientPeriod = 0.0f; // was 0x2A36F4 (gp - 0x60FC, .sbss): the pulse's period (a float)
+        Float ambientPhase = 0.0f; // was 0x2A36F8 (gp - 0x60F8, .sbss): its phase (a float)
         int32_t ambientCount = 0; // was 0x2A36FC (gp - 0x60F4, .sbss): its turns left
         int32_t ambientOn = 0; // was 0x2A3700 (gp - 0x60F0, .sbss): it runs
         // The title overlay's smoke and scrolling textures (src/titlesmoke.cpp).
         int32_t titleSmokeCount = 0; // was 0x2A3114 (gp - 0x66DC, .sbss): the first title smoke's frame, 0..7
-        uint8_t titleSmokeStarted = 0; // was 0x2A3118 (gp - 0x66D8, .sbss): a byte
+        int8_t titleSmokeStarted = 0; // was 0x2A3118 (gp - 0x66D8, .sbss): a byte
         int32_t titleScrollOffset = 0; // was 0x2A3174 (gp - 0x667C, .sbss): the first title scroll's position in pixels
-        uint8_t titleScrollOffsetStarted = 0; // was 0x2A3178 (gp - 0x6678, .sbss): a byte
-        uint32_t titleScroll = 0; // was 0x2A317C (gp - 0x6674, .sbss): its position (a float)
-        uint8_t titleScrollStarted = 0; // was 0x2A3180 (gp - 0x6670, .sbss): a byte
+        int8_t titleScrollOffsetStarted = 0; // was 0x2A3178 (gp - 0x6678, .sbss): a byte
+        Float titleScroll = 0.0f; // was 0x2A317C (gp - 0x6674, .sbss): its position (a float)
+        int8_t titleScrollStarted = 0; // was 0x2A3180 (gp - 0x6670, .sbss): a byte
         int32_t titleSmoke2Count = 0; // was 0x2A3258 (gp - 0x6598, .sbss): the second title smoke's frame, 0..7
-        uint8_t titleSmoke2Started = 0; // was 0x2A325C (gp - 0x6594, .sbss): a byte
+        int8_t titleSmoke2Started = 0; // was 0x2A325C (gp - 0x6594, .sbss): a byte
         // was 0x2A3260 (gp - 0x6590, .sbss): the second title scroll's position in pixels
         int32_t titleScroll2Offset = 0;
-        uint32_t titleScroll2 = 0; // was 0x2A3264 (gp - 0x658C, .sbss): its position (a float)
+        Float titleScroll2 = 0.0f; // was 0x2A3264 (gp - 0x658C, .sbss): its position (a float)
         // The title's instructions screen (src/setsumei.cpp).
         int32_t setsumeiBlinkA = 0; // was 0x2A32F0 (gp - 0x6500, .sbss): the first blink clock's frame, 0..30
         uint8_t setsumeiBlinkAStarted = 0; // was 0x2A32F4 (gp - 0x64FC, .sbss): a byte
@@ -474,31 +516,31 @@ namespace dc::decomp
         uint8_t setsumeiAlphaC1Started = 0; // was 0x2A332C (gp - 0x64C4, .sbss): a byte
         int32_t setsumeiAlphaC2 = 0; // was 0x2A3330 (gp - 0x64C0, .sbss): its third group's
         uint8_t setsumeiAlphaC2Started = 0; // was 0x2A3334 (gp - 0x64BC, .sbss): a byte
-        uint32_t setsumeiX1 = 0; // was 0x2A3338 (gp - 0x64B8, .sbss): the first homing object's x (a float)
+        Float setsumeiX1 = 0.0f; // was 0x2A3338 (gp - 0x64B8, .sbss): the first homing object's x (a float)
         uint8_t setsumeiX1Started = 0; // was 0x2A333C (gp - 0x64B4, .sbss): a byte
-        uint32_t setsumeiY1 = 0; // was 0x2A3340 (gp - 0x64B0, .sbss): its y
+        Float setsumeiY1 = 0.0f; // was 0x2A3340 (gp - 0x64B0, .sbss): its y
         uint8_t setsumeiY1Started = 0; // was 0x2A3344 (gp - 0x64AC, .sbss): a byte
-        uint32_t setsumeiAngle1 = 0; // was 0x2A3348 (gp - 0x64A8, .sbss): its heading
+        Float setsumeiAngle1 = 0.0f; // was 0x2A3348 (gp - 0x64A8, .sbss): its heading
         uint8_t setsumeiAngle1Started = 0; // was 0x2A334C (gp - 0x64A4, .sbss): a byte
-        uint32_t setsumeiX2 = 0; // was 0x2A3350 (gp - 0x64A0, .sbss): the second homing object's x
+        Float setsumeiX2 = 0.0f; // was 0x2A3350 (gp - 0x64A0, .sbss): the second homing object's x
         uint8_t setsumeiX2Started = 0; // was 0x2A3354 (gp - 0x649C, .sbss): a byte
-        uint32_t setsumeiY2 = 0; // was 0x2A3358 (gp - 0x6498, .sbss): its y
+        Float setsumeiY2 = 0.0f; // was 0x2A3358 (gp - 0x6498, .sbss): its y
         uint8_t setsumeiY2Started = 0; // was 0x2A335C (gp - 0x6494, .sbss): a byte
-        uint32_t setsumeiAngle2 = 0; // was 0x2A3360 (gp - 0x6490, .sbss): its heading
+        Float setsumeiAngle2 = 0.0f; // was 0x2A3360 (gp - 0x6490, .sbss): its heading
         uint8_t setsumeiAngle2Started = 0; // was 0x2A3364 (gp - 0x648C, .sbss): a byte
-        uint32_t setsumeiX3 = 0; // was 0x2A3368 (gp - 0x6488, .sbss): the third homing object's x
+        Float setsumeiX3 = 0.0f; // was 0x2A3368 (gp - 0x6488, .sbss): the third homing object's x
         uint8_t setsumeiX3Started = 0; // was 0x2A336C (gp - 0x6484, .sbss): a byte
-        uint32_t setsumeiY3 = 0; // was 0x2A3370 (gp - 0x6480, .sbss): its y
+        Float setsumeiY3 = 0.0f; // was 0x2A3370 (gp - 0x6480, .sbss): its y
         uint8_t setsumeiY3Started = 0; // was 0x2A3374 (gp - 0x647C, .sbss): a byte
-        uint32_t setsumeiAngle3 = 0; // was 0x2A3378 (gp - 0x6478, .sbss): its heading
+        Float setsumeiAngle3 = 0.0f; // was 0x2A3378 (gp - 0x6478, .sbss): its heading
         uint8_t setsumeiAngle3Started = 0; // was 0x2A337C (gp - 0x6474, .sbss): a byte
-        uint32_t setsumeiX4 = 0; // was 0x2A3380 (gp - 0x6470, .sbss): the first flying object's x
+        Float setsumeiX4 = 0.0f; // was 0x2A3380 (gp - 0x6470, .sbss): the first flying object's x
         uint8_t setsumeiX4Started = 0; // was 0x2A3384 (gp - 0x646C, .sbss): a byte
-        uint32_t setsumeiY4 = 0; // was 0x2A3388 (gp - 0x6468, .sbss): its y
+        Float setsumeiY4 = 0.0f; // was 0x2A3388 (gp - 0x6468, .sbss): its y
         uint8_t setsumeiY4Started = 0; // was 0x2A338C (gp - 0x6464, .sbss): a byte
-        uint32_t setsumeiX5 = 0; // was 0x2A3390 (gp - 0x6460, .sbss): the second flying object's x
+        Float setsumeiX5 = 0.0f; // was 0x2A3390 (gp - 0x6460, .sbss): the second flying object's x
         uint8_t setsumeiX5Started = 0; // was 0x2A3394 (gp - 0x645C, .sbss): a byte
-        uint32_t setsumeiY5 = 0; // was 0x2A3398 (gp - 0x6458, .sbss): its y
+        Float setsumeiY5 = 0.0f; // was 0x2A3398 (gp - 0x6458, .sbss): its y
         uint8_t setsumeiY5Started = 0; // was 0x2A339C (gp - 0x6454, .sbss): a byte
         // The town editor's buttons and the pressed button's bounce (src/editbutton.cpp).
         int32_t editButtonSelect = -1; // was 0x2A1F10 (gp - 0x78E0, .sdata = -1): the selection, none -1
@@ -517,10 +559,10 @@ namespace dc::decomp
         // The memory check (src/memcheck.cpp).
         uint32_t memCheckA = 0; // was 0x2A2580 (gp - 0x7270, .sbss): cleared by MemCheckInit
         uint32_t memCheckB = 0; // was 0x2A2584 (gp - 0x726C, .sbss): cleared by MemCheckInit
-        uint32_t memCheckState = 0; // was 0x2A2578 (gp - 0x7278, .sbss): the check's state, 0 to 4
-        uint32_t memCheckWait = 0;  // was 0x2A257C (gp - 0x7274, .sbss): frames before the save check
+        int32_t memCheckState = 0; // was 0x2A2578 (gp - 0x7278, .sbss): the check's state, 0 to 4
+        int32_t memCheckWait = 0;  // was 0x2A257C (gp - 0x7274, .sbss): frames before the save check
         // The battle's character change (src/menuchara.cpp).
-        uint32_t charaChangeBuffer = 0; // was 0x2A2E00 (gp - 0x69F0, .sbss): its buffer (guest)
+        int32_t charaChangeBuffer = 0; // was 0x2A2E00 (gp - 0x69F0, .sbss): its buffer (guest)
         uint32_t charaChangeVoice = 0;  // was 0x2A2E04 (gp - 0x69EC, .sbss): the voice's buffer (guest)
         uint32_t wepMdsBuffer = 0;      // was 0x2A2DCC (gp - 0x6A24, .sbss): the weapon model's buffer (guest)
         // A map's info script (src/mapinfo.cpp).
@@ -539,32 +581,32 @@ namespace dc::decomp
         // The battle's status effects (src/btstatus.cpp).
         uint32_t healWaterTime = 0; // was 0x2A2B88 (gp - 0x6C68, .sbss): frames to the next heal
         uint32_t healWaterOn = 0;   // was 0x2A2B8C (gp - 0x6C64, .sbss): the heal effect shown
-        uint32_t btAlarmPhase = 0;  // was 0x2A2B94 (gp - 0x6C5C, .sbss): the alarm's phase (a float)
-        uint32_t btErrFrames = 0;   // was 0x2A2BC8 (gp - 0x6C28, .sbss): frames to the status damage
+        Float btAlarmPhase = 0.0f;  // was 0x2A2B94 (gp - 0x6C5C, .sbss): the alarm's phase (a float)
+        int32_t btErrFrames = 0;   // was 0x2A2BC8 (gp - 0x6C28, .sbss): frames to the status damage
         // The title's key wait and spirit king (src/titlekey.cpp).
         uint32_t titleWait = 0;          // was 0x2A3030 (gp - 0x67C0, .sbss): the start alpha taken
-        uint8_t titleWaitStarted = 0;    // was 0x2A3034 (gp - 0x67BC, .sbss): a byte
+        int8_t titleWaitStarted = 0;    // was 0x2A3034 (gp - 0x67BC, .sbss): a byte
         uint32_t titleWait2 = 0;         // was 0x2A3038 (gp - 0x67B8, .sbss): cleared with it
-        uint8_t titleWait2Started = 0;   // was 0x2A303C (gp - 0x67B4, .sbss): a byte
-        uint32_t seireiKingFrames = 0;   // was 0x2A32E8 (gp - 0x6508, .sbss): frames to its next step
-        uint8_t seireiKingStarted = 0;   // was 0x2A32EC (gp - 0x6504, .sbss): a byte
+        int8_t titleWait2Started = 0;   // was 0x2A303C (gp - 0x67B4, .sbss): a byte
+        int32_t seireiKingFrames = 0;   // was 0x2A32E8 (gp - 0x6508, .sbss): frames to its next step
+        int8_t seireiKingStarted = 0;   // was 0x2A32EC (gp - 0x6504, .sbss): a byte
         // was 0x2A2B18 (gp - 0x6CD8, .sbss): the water surfaces read (up to 8; src/mapinfo.cpp)
         uint32_t mapInfoWater = 0;
         // The event script's character loads (src/loadchr.cpp).
         uint32_t loadChrPending = 0; // was 0x2A2A10 (gp - 0x6DE0, .sbss): reads started, not yet synced
-        uint32_t monsterNameMes = 0;     // was 0x2A2E08 (gp - 0x69E8, .sbss): the monster name window (guest ClsMes)
+        Pointer<ClsMes> monsterNameMes;     // was 0x2A2E08 (gp - 0x69E8, .sbss): the monster name window (guest ClsMes)
         // was 0x2A2E0C (gp - 0x69E4, .sbss): the escape question's second window (guest)
-        uint32_t escapeMes = 0;
+        Pointer<ClsMes> escapeMes;
         uint32_t escapeTexture = 0;      // was 0x2A2E18 (gp - 0x69D8, .sbss): its picture's texture (guest)
-        uint16_t escapeTextureBlock = 0; // was 0x2A2E1C (gp - 0x69D4, .sbss, a half): the picture's texture block
-        uint16_t escapeAnswered = 0;     // was 0x2A2E20 (gp - 0x69D0, .sbss, a half): answered
-        uint16_t escapeFade = 0x80;      // was 0x2A20DC (gp - 0x7714, .sdata, a half; 128): the screen's fade
-        uint16_t escapeChoice = 1;       // was 0x2A20E0 (gp - 0x7710, .sdata, a half; 1): 1 or 2
+        int16_t escapeTextureBlock = 0; // was 0x2A2E1C (gp - 0x69D4, .sbss, a half): the picture's texture block
+        int16_t escapeAnswered = 0;     // was 0x2A2E20 (gp - 0x69D0, .sbss, a half): answered
+        int16_t escapeFade = 0x80;      // was 0x2A20DC (gp - 0x7714, .sdata, a half; 128): the screen's fade
+        int16_t escapeChoice = 1;       // was 0x2A20E0 (gp - 0x7710, .sdata, a half; 1): 1 or 2
         // was 0x2A2FA0 (gp - 0x6850, .sbss, a half): the music playing before the East King's
-        uint16_t eastKingPrevBgm = 0;
+        int16_t eastKingPrevBgm = 0;
         uint32_t eastKingBgmBuffer = 0;  // was 0x2A2FA8 (gp - 0x6848, .sbss): the event music's buffer (guest)
         uint32_t edSkip = 0;             // was 0x2A2A30 (gp - 0x6DC0, .sbss): the event script's skip count (_SKIP's)
-        uint32_t edEventStack = 0;       // was 0x2A2A48 (gp - 0x6DA8, .sbss): the event script's stack record (guest)
+        Pointer<CDataAlloc2> edEventStack;       // was 0x2A2A48 (gp - 0x6DA8, .sbss): the event script's stack record (guest)
         // was 0x2A2A4C (gp - 0x6DA4, .sbss): the event script's active pack file (0..15)
         uint32_t edActiveFile = 0;
         uint32_t edActiveBuffer = 0;     // was 0x2A2A50 (gp - 0x6DA0, .sbss): its active buffer's kind (1: 0x1D1B380)
@@ -572,30 +614,30 @@ namespace dc::decomp
         // on, the pause (EdEventPause flips it), the debug camera's mode (0..2) and character (-1 the player), their
         // statics' guards (bytes).
         uint32_t edEventFieldShown = 0;  // was 0x2A2A14 (gp - 0x6DDC, .sbss)
-        uint32_t edEventMenuStep = 0;    // was 0x2A2A1C (gp - 0x6DD4, .sbss)
+        int32_t edEventMenuStep = 0;    // was 0x2A2A1C (gp - 0x6DD4, .sbss)
         uint32_t edEventDebugCamera = 0; // was 0x2A2A28 (gp - 0x6DC8, .sbss)
         uint32_t edEventPaused = 0;      // was 0x2A2A2C (gp - 0x6DC4, .sbss)
-        uint32_t edEventDebugMode = 0;   // was 0x2A2A54 (gp - 0x6D9C, .sbss)
-        uint8_t edEventDebugModeSet = 0; // was 0x2A2A58 (gp - 0x6D98, .sbss, a byte)
-        uint32_t edEventDebugChara = 0;  // was 0x2A2A5C (gp - 0x6D94, .sbss)
-        uint8_t edEventDebugCharaSet = 0; // was 0x2A2A60 (gp - 0x6D90, .sbss, a byte)
+        int32_t edEventDebugMode = 0;   // was 0x2A2A54 (gp - 0x6D9C, .sbss)
+        int8_t edEventDebugModeSet = 0; // was 0x2A2A58 (gp - 0x6D98, .sbss, a byte)
+        int32_t edEventDebugChara = 0;  // was 0x2A2A5C (gp - 0x6D94, .sbss)
+        int8_t edEventDebugCharaSet = 0; // was 0x2A2A60 (gp - 0x6D90, .sbss, a byte)
         // was 0x2A36A4 (gp - 0x614C, .sbss): BattleActionPlay_Ozumond's effect, every 10
         int32_t ozumondEffectTimer = 0;
         uint8_t ozumondEffectStarted = 0; // was 0x2A36A8 (gp - 0x6148, .sbss, a byte): its static's guard
         int32_t ozumondShotTimer = 0;    // was 0x2A36AC (gp - 0x6144, .sbss): its machine-gun shot, every 10
         uint8_t ozumondShotStarted = 0;  // was 0x2A36B0 (gp - 0x6140, .sbss, a byte): its static's guard
         // was 0x2A2994 (gp - 0x6E5C, .sbss, a float): EdDrawSysCursor's arrow bob (2.5 down to 0)
-        uint32_t edCursorBob = 0;
+        Float edCursorBob = 0.0f;
         uint8_t edCursorBobStarted = 0;  // was 0x2A2998 (gp - 0x6E58, .sbss, a byte): its static's guard
         // The town editor's models (src/editmain.cpp, LoadTexture; src/edevent.cpp, EdDrawSysCursor), guest frames.
         uint32_t edNameMarkModel = 0;    // was 0x2A28FC (gp - 0x6EF4): cursor01.mds, a villager's name mark
         uint32_t edArrowModel = 0;       // was 0x2A2900 (gp - 0x6EF0): cursor02.mds, a villager's arrow (x 2.5)
-        uint32_t edPointCursorModel = 0; // was 0x2A2904 (gp - 0x6EEC): bic.mds, the active point's cursor
+        Pointer<CFrame> edPointCursorModel; // was 0x2A2904 (gp - 0x6EEC): bic.mds, the active point's cursor
         uint32_t stayFrameTexture = 0;   // was 0x2A280C (gp - 0x6FE4): "stayframe"'s texture (InitSave, LoadTexture)
         // The town's day banner (src/editmain.cpp, DrawDay): its seconds left (a float's bits) and shown.
-        uint32_t edDayTimer = 0; // was 0x2A29A4 (gp - 0x6E4C)
+        Float edDayTimer = 0.0f; // was 0x2A29A4 (gp - 0x6E4C)
         int32_t edDayShown = 0;  // was 0x2A29A8 (gp - 0x6E48)
-        uint32_t edCursorSpin = 0;       // was 0x2A299C (gp - 0x6E54, .sbss, a float): the point cursor's angle
+        Float edCursorSpin = 0.0f;       // was 0x2A299C (gp - 0x6E54, .sbss, a float): the point cursor's angle
         uint8_t edCursorSpinStarted = 0; // was 0x2A29A0 (gp - 0x6E50, .sbss, a byte): its static's guard
         int32_t cameraPosCount = 0;      // was 0x2A2AF4 (gp - 0x6CFC, .sbss): SetCameraPos's 60-frame counter
         uint8_t cameraPosCountStarted = 0; // was 0x2A2AF8 (gp - 0x6CF8, .sbss, a byte): its static's guard
@@ -611,80 +653,80 @@ namespace dc::decomp
         int32_t atoraTalkFrame = 0;      // was 0x2A2EFC (gp - 0x68F4, .sbss): DrawAtoraSelect's frames (0..10000000)
         uint32_t atoraSelectBuffer = 0;  // was 0x2A2EE4 (gp - 0x690C, .sbss): the parts page's read buffer
         // was 0x2A32E0 (gp - 0x6510, .sbss): the title's rolling light's angle (float bits)
-        uint32_t rollLightAngle = 0;
-        uint8_t rollLightStarted = 0;    // was 0x2A32E4 (gp - 0x650C, .sbss, a byte): its first call done
+        Float rollLightAngle = 0.0f;
+        int8_t rollLightStarted = 0;    // was 0x2A32E4 (gp - 0x650C, .sbss, a byte): its first call done
         uint32_t opBgmMode = 0;          // was 0x2A301C (gp - 0x67D4, .sbss): the opening music's play form
         uint32_t opBgmCue = 0;           // was 0x2A3020 (gp - 0x67D0, .sbss): its next cue (127 at first)
         uint32_t opBgmIndex = 0;         // was 0x2A3024 (gp - 0x67CC, .sbss): the cue table's index
-        uint32_t prizumAngle1 = 0;       // was 0x2A32D0 (gp - 0x6520, .sbss): Atla's prism's first angle (float bits)
-        uint8_t prizumStarted1 = 0;      // was 0x2A32D4 (gp - 0x651C, .sbss, a byte): its first call done
-        uint32_t prizumAngle2 = 0;       // was 0x2A32D8 (gp - 0x6518, .sbss): the second angle (float bits)
-        uint8_t prizumStarted2 = 0;      // was 0x2A32DC (gp - 0x6514, .sbss, a byte): its first call done
+        Float prizumAngle1 = 0.0f;       // was 0x2A32D0 (gp - 0x6520, .sbss): Atla's prism's first angle
+        int8_t prizumStarted1 = 0;      // was 0x2A32D4 (gp - 0x651C, .sbss, a byte): its first call done
+        Float prizumAngle2 = 0.0f;       // was 0x2A32D8 (gp - 0x6518, .sbss): the second angle
+        int8_t prizumStarted2 = 0;      // was 0x2A32DC (gp - 0x6514, .sbss, a byte): its first call done
         // was 0x2A3010 (gp - 0x67E0, .sbss): the opening scene's furthest end (float bits)
-        uint32_t opMotionEnd = 0;
+        Float opMotionEnd = 0.0f;
         uint32_t opMessLast = 0;         // was 0x2A3040 (gp - 0x67B0, .sbss): the opening subtitles' last message
-        uint8_t opMessStarted = 0;       // was 0x2A3044 (gp - 0x67AC, .sbss, a byte): its first call done
-        uint32_t opMessBlink = 0;        // was 0x2A3048 (gp - 0x67A8, .sbss): the "next" mark's blink counter (0..31)
-        uint8_t opMessBlinkStarted = 0;  // was 0x2A304C (gp - 0x67A4, .sbss, a byte): its first call done
+        int8_t opMessStarted = 0;       // was 0x2A3044 (gp - 0x67AC, .sbss, a byte): its first call done
+        int32_t opMessBlink = 0;        // was 0x2A3048 (gp - 0x67A8, .sbss): the "next" mark's blink counter (0..31)
+        int8_t opMessBlinkStarted = 0;  // was 0x2A304C (gp - 0x67A4, .sbss, a byte): its first call done
         // was 0x2A2FA4 (gp - 0x684C, .sbss, a half): the music's volume before the East King's event
-        uint16_t eastKingBgmVol = 0;
+        int16_t eastKingBgmVol = 0;
         // was 0x2A26F4 (gp - 0x70FC, .sbss): the town editor's eye camera pitch (float bits)
-        uint32_t edEyePitch = 0;
+        Float edEyePitch = 0.0f;
         // was 0x2A26F0 (gp - 0x7100, .sbss): its yaw (float bits; EdMoveChara reads it)
-        uint32_t edEyeYaw = 0;
+        Float edEyeYaw = 0.0f;
         // was 0x2A2B40 (gp - 0x6CB0, .sbss): the bait's place among the 13, -1 none (FishingInit)
         int32_t fishingBait = 0;
-        uint32_t fishingAngleFish = 0;  // was 0x2A2B5C (gp - 0x6C94, .sbss): the fish being angled (guest)
-        uint32_t fishingBattleFish = 0; // was 0x2A2B60 (gp - 0x6C90, .sbss): the fish fighting (guest; src/fishing.cpp)
+        Pointer<CFish> fishingAngleFish;  // was 0x2A2B5C (gp - 0x6C94, .sbss): the fish being angled (guest)
+        Pointer<CFish> fishingBattleFish; // was 0x2A2B60 (gp - 0x6C90, .sbss): the fish fighting (guest; src/fishing.cpp)
         // was 0x2A2B84 (gp - 0x6C6C, .sbss): frames to the next splash (src/btstatus.cpp)
-        uint32_t waterSplashTimer = 0;
+        int32_t waterSplashTimer = 0;
         // was 0x2A2B1C (gp - 0x6CD4, .sbss): the last water surface read (guest; src/mapinfo.cpp)
         uint32_t mapInfoLastWater = 0;
         // was 0x2A369C (gp - 0x6154, .sbss): Ozumond's action wait, 30 (src/ozumond.cpp)
         uint32_t ozumondWait = 0;
         // The title's texture animations (src/titletex.cpp).
-        uint32_t titleTexAnimePhase = 0;  // was 0x2A31BC (gp - 0x6634, .sbss): setTexAnime's phase (a float)
-        uint8_t titleTexAnimeStarted = 0; // was 0x2A31C0 (gp - 0x6630, .sbss): a byte
+        Float titleTexAnimePhase = 0.0f;  // was 0x2A31BC (gp - 0x6634, .sbss): setTexAnime's phase (a float)
+        int8_t titleTexAnimeStarted = 0; // was 0x2A31C0 (gp - 0x6630, .sbss): a byte
         uint32_t titleTexAnimFrame = 0;   // was 0x2A3268 (gp - 0x6588, .sbss): setTexAnim's frame
-        uint32_t titleTexAnimPhase = 0;   // was 0x2A326C (gp - 0x6584, .sbss): its phase (a float)
-        uint32_t cloudScrollLine = 0;       // was 0x2A3184 (gp - 0x666C, .sbss): the cloud scroll's line (int)
-        uint8_t cloudScrollLineStarted = 0; // was 0x2A3188 (gp - 0x6668, .sbss): a byte
-        uint32_t cloudScroll = 0;           // was 0x2A318C (gp - 0x6664, .sbss): its position (a float)
-        uint8_t cloudScrollStarted = 0;     // was 0x2A3190 (gp - 0x6660, .sbss): a byte
+        Float titleTexAnimPhase = 0.0f;   // was 0x2A326C (gp - 0x6584, .sbss): its phase (a float)
+        int32_t cloudScrollLine = 0;       // was 0x2A3184 (gp - 0x666C, .sbss): the cloud scroll's line (int)
+        int8_t cloudScrollLineStarted = 0; // was 0x2A3188 (gp - 0x6668, .sbss): a byte
+        Float cloudScroll = 0.0f;           // was 0x2A318C (gp - 0x6664, .sbss): its position (a float)
+        int8_t cloudScrollStarted = 0;     // was 0x2A3190 (gp - 0x6660, .sbss): a byte
         uint8_t rushEnding = 0;  // was 0x2A33A4 (gp - 0x644C, .sbss, a byte): the title's rush run ending
         uint32_t rushFrames = 0; // was 0x2A33A8 (gp - 0x6448, .sbss): its fade's count, by 8 to 128
         uint32_t rushWord = 0;   // was 0x2A33AC (gp - 0x6444, .sbss): set by RushInit, never read
         // SoundProcess's statics (.sbss, each a word and its guard byte): the music started, the ambience stopped,
         // the step sound's 33-frame count, the foot sound's and the cues' five-frame waits.
         uint32_t rushBgmPlayed = 0;      // was 0x2A33E4 (gp - 0x640C)
-        uint8_t rushBgmPlayedSet = 0;    // was 0x2A33E8 (gp - 0x6408)
+        int8_t rushBgmPlayedSet = 0;    // was 0x2A33E8 (gp - 0x6408)
         uint32_t rushAmbientStopped = 0; // was 0x2A33EC (gp - 0x6404)
-        uint8_t rushAmbientStoppedSet = 0; // was 0x2A33F0 (gp - 0x6400)
-        uint32_t rushStepTimer = 0;      // was 0x2A33F4 (gp - 0x63FC)
-        uint8_t rushStepTimerSet = 0;    // was 0x2A33F8 (gp - 0x63F8)
+        int8_t rushAmbientStoppedSet = 0; // was 0x2A33F0 (gp - 0x6400)
+        int32_t rushStepTimer = 0;      // was 0x2A33F4 (gp - 0x63FC)
+        int8_t rushStepTimerSet = 0;    // was 0x2A33F8 (gp - 0x63F8)
         uint32_t rushFootWait = 0;       // was 0x2A33FC (gp - 0x63F4)
-        uint8_t rushFootWaitSet = 0;     // was 0x2A3400 (gp - 0x63F0)
+        int8_t rushFootWaitSet = 0;     // was 0x2A3400 (gp - 0x63F0)
         uint32_t rushCueWait = 0;        // was 0x2A3404 (gp - 0x63EC)
-        uint8_t rushCueWaitSet = 0;      // was 0x2A3408 (gp - 0x63E8)
-        uint32_t trushFrame = 0;  // was 0x2A2DA4 (gp - 0x6A4C, .sbss): the item-throw window's pulse, 0..59
-        uint8_t trushStarted = 0; // was 0x2A2DA8 (gp - 0x6A48, .sbss): a byte
-        uint32_t titleSpin = 0;       // was 0x2A33B4 (gp - 0x643C, .sbss): the title ring's turn (a float)
+        int8_t rushCueWaitSet = 0;      // was 0x2A3408 (gp - 0x63E8)
+        int32_t trushFrame = 0;  // was 0x2A2DA4 (gp - 0x6A4C, .sbss): the item-throw window's pulse, 0..59
+        int8_t trushStarted = 0; // was 0x2A2DA8 (gp - 0x6A48, .sbss): a byte
+        Float titleSpin = 0.0f;       // was 0x2A33B4 (gp - 0x643C, .sbss): the title ring's turn (a float)
         uint32_t titleMenuShown = 0;  // was 0x2A33B8 (gp - 0x6438, .sbss): the title menu shown (0xF0 toggles)
-        uint32_t titleStartAlpha = 0; // was 0x2A33BC (gp - 0x6434, .sbss): "press start"'s alpha, to 128
-        uint32_t titleStartWait = 0;  // was 0x2A33C0 (gp - 0x6430, .sbss): its frames before the fade
-        uint32_t atraLightPhase = 0;  // was 0x2A33C8 (gp - 0x6428, .sbss): the light on Atla's pulse (a float)
+        int32_t titleStartAlpha = 0; // was 0x2A33BC (gp - 0x6434, .sbss): "press start"'s alpha, to 128
+        int32_t titleStartWait = 0;  // was 0x2A33C0 (gp - 0x6430, .sbss): its frames before the fade
+        Float atraLightPhase = 0.0f;  // was 0x2A33C8 (gp - 0x6428, .sbss): the light on Atla's pulse (a float)
         uint32_t titleBlink = 0;        // was 0x2A33DC (gp - 0x6414, .sbss): the menu's blink, by 2 mod 128
-        uint8_t titleBlinkStarted = 0;  // was 0x2A33E0 (gp - 0x6410, .sbss): a byte
+        int8_t titleBlinkStarted = 0;  // was 0x2A33E0 (gp - 0x6410, .sbss): a byte
         uint32_t nowLoadingWord = 0; // was 0x2A25B8 (gp - 0x7238, .sbss): cleared by init_now_loading, never read
         uint32_t nowLoadingOff = 0;  // was 0x2A25D4 (gp - 0x721C, .sbss): the next "now loading" skipped
         uint32_t titleEffectBuffer = 0; // was 0x2A30D0 (gp - 0x6720, .sbss): the opening's effect buffer (guest)
         uint32_t titleShadowModel = 0;  // was 0x2A30BC (gp - 0x6734, .sbss): the opening's shadow model (guest)
-        uint32_t edEventSpin = 0;            // was 0x2A29DC (gp - 0x6E14, .sbss): the event marker's turn (a float)
-        uint8_t edEventSpinStarted = 0;      // was 0x2A29E0 (gp - 0x6E10, .sbss): a byte
-        uint32_t edEventTwinkle = 0;         // was 0x2A29E4 (gp - 0x6E0C, .sbss): the event sprite's size (a float)
-        uint8_t edEventTwinkleStarted = 0;   // was 0x2A29E8 (gp - 0x6E08, .sbss): a byte
-        uint32_t edEventWait = 0;            // was 0x2A29EC (gp - 0x6E04, .sbss): its wait before growing
-        uint8_t edEventWaitStarted = 0;      // was 0x2A29F0 (gp - 0x6E00, .sbss): a byte
+        Float edEventSpin = 0.0f;            // was 0x2A29DC (gp - 0x6E14, .sbss): the event marker's turn (a float)
+        int8_t edEventSpinStarted = 0;      // was 0x2A29E0 (gp - 0x6E10, .sbss): a byte
+        Float edEventTwinkle = 0.0f;         // was 0x2A29E4 (gp - 0x6E0C, .sbss): the event sprite's size (a float)
+        int8_t edEventTwinkleStarted = 0;   // was 0x2A29E8 (gp - 0x6E08, .sbss): a byte
+        int32_t edEventWait = 0;            // was 0x2A29EC (gp - 0x6E04, .sbss): its wait before growing
+        int8_t edEventWaitStarted = 0;      // was 0x2A29F0 (gp - 0x6E00, .sbss): a byte
         uint32_t edEventScriptSet = 0;       // was 0x2A2A08 (gp - 0x6DE8, .sbss): an event script is set
         uint32_t edEventInitWord = 0;        // was 0x2A2A0C (gp - 0x6DE4, .sbss): cleared by EdEventInit, never read
         uint32_t wepEffectPointer = 0;   // was 0x2A2DD8 (gp - 0x6A18, .sbss): the weapon effect (guest)
@@ -699,35 +741,35 @@ namespace dc::decomp
         int16_t monsterNameDraw = 0; // was 0x2A2E10 (gp - 0x69E0, .sbss, a half): the name drawn
         int16_t monsterName2 = 0;    // was 0x2A2E14 (gp - 0x69DC, .sbss, a half): cleared by MonsterNameInit
         // The town editor's menus (src/edmenu.cpp).
-        uint32_t edMenuFrames = 0;    // was 0x2A2758 (gp - 0x7098, .sbss): frames since EdInitMenu, held at 4
+        int32_t edMenuFrames = 0;    // was 0x2A2758 (gp - 0x7098, .sbss): frames since EdInitMenu, held at 4
         uint32_t edMenuShop = 0;      // was 0x2A2764 (gp - 0x708C, .sbss): EdSetShopNo's shop
         uint32_t edMenuNameChara = 0; // was 0x2A2768 (gp - 0x7088, .sbss): EdSetNameRegChara's character
         uint32_t edMenuKind = 0;      // was 0x2A275C (gp - 0x7094, .sbss): the menu open (EdInitMenu's kind)
         // A character's status icon in the menus (src/charastatus.cpp).
-        uint32_t charaStatusPhase = 0;  // was 0x2A2DB4 (gp - 0x6A3C, .sbss): its bob's phase (a float)
-        uint8_t charaStatusStarted = 0; // was 0x2A2DB8 (gp - 0x6A38, .sbss): a byte
-        uint32_t itemNaviFrame = 0;     // was 0x2A2DAC (gp - 0x6A44, .sbss): the item arrows' 60-frame cycle
-        uint8_t itemNaviStarted = 0;    // was 0x2A2DB0 (gp - 0x6A40, .sbss): a byte
+        Float charaStatusPhase = 0.0f;  // was 0x2A2DB4 (gp - 0x6A3C, .sbss): its bob's phase (a float)
+        int8_t charaStatusStarted = 0; // was 0x2A2DB8 (gp - 0x6A38, .sbss): a byte
+        int32_t itemNaviFrame = 0;     // was 0x2A2DAC (gp - 0x6A44, .sbss): the item arrows' 60-frame cycle
+        int8_t itemNaviStarted = 0;    // was 0x2A2DB0 (gp - 0x6A40, .sbss): a byte
         uint32_t titlePause = 0;        // was 0x2A3028 (gp - 0x67C8, .sbss): the title demo's pause resumed
-        uint8_t titlePauseStarted = 0;  // was 0x2A302C (gp - 0x67C4, .sbss): a byte
+        int8_t titlePauseStarted = 0;  // was 0x2A302C (gp - 0x67C4, .sbss): a byte
         uint32_t dunLoaderSelect = 0;   // was 0x2A3704 (gp - 0x60EC, .sbss): the loader menu's choice, 0 to 6
-        uint8_t dunLoaderStarted = 0;   // was 0x2A3708 (gp - 0x60E8, .sbss): a byte
+        int8_t dunLoaderStarted = 0;   // was 0x2A3708 (gp - 0x60E8, .sbss): a byte
         // The Atla tips' relation marks (src/atoratip.cpp).
         uint32_t atoraHoleGray = 0;      // was 0x2A2EA8 (gp - 0x6948, .sbss): the gray hole texture (guest)
         uint32_t atoraHoleGold = 0;      // was 0x2A2EAC (gp - 0x6944, .sbss): the gold hole texture (guest)
         uint32_t atoraTipTexture = 0;    // was 0x2A2EB0 (gp - 0x6940, .sbss): chips below 40 (obtip, guest)
         uint32_t atoraPersonTexture = 0; // was 0x2A2EB4 (gp - 0x693C, .sbss): the other chips (obperson, guest)
-        uint32_t atoraTipFrame = 0;  // was 0x2A2EF4 (gp - 0x68FC, .sbss): the blink cycle's frame count
-        uint8_t atoraTipStarted = 0; // was 0x2A2EF8 (gp - 0x68F8, .sbss): a byte
+        int32_t atoraTipFrame = 0;  // was 0x2A2EF4 (gp - 0x68FC, .sbss): the blink cycle's frame count
+        int8_t atoraTipStarted = 0; // was 0x2A2EF8 (gp - 0x68F8, .sbss): a byte
         int32_t atoraFrame = 0;      // was 0x2A2F00 (gp - 0x68F0, .sbss): DrawAtora's frame count (to 320000)
         // The title's cloud (src/titlecloud.cpp).
-        uint32_t titleCloudSize = 0;   // was 0x2A310C (gp - 0x66E4, .sbss): its scale (a float)
-        uint8_t titleCloudStarted = 0; // was 0x2A3110 (gp - 0x66E0, .sbss): a byte
+        Float titleCloudSize = 0.0f;   // was 0x2A310C (gp - 0x66E4, .sbss): its scale (a float)
+        int8_t titleCloudStarted = 0; // was 0x2A3110 (gp - 0x66E0, .sbss): a byte
         // The fire bar shot (src/shotfirebar.cpp).
-        uint32_t fireBarFrame = 0;  // was 0x2A2B7C (gp - 0x6C74, .sbss): its 30-frame hit cycle
-        uint8_t fireBarStarted = 0; // was 0x2A2B80 (gp - 0x6C70, .sbss): a byte
+        int32_t fireBarFrame = 0;  // was 0x2A2B7C (gp - 0x6C74, .sbss): its 30-frame hit cycle
+        int8_t fireBarStarted = 0; // was 0x2A2B80 (gp - 0x6C70, .sbss): a byte
         // The town's map data loader and its commands (src/editmap.cpp).
-        uint32_t editMapInfo = 0;         // was 0x2A27B0 (gp - 0x7040, .sbss): the EDIT_MAP_INFO being loaded (guest)
+        Pointer<EditMapInfo> editMapInfo;         // was 0x2A27B0 (gp - 0x7040, .sbss): the EDIT_MAP_INFO being loaded (guest)
         int32_t editMapImages = 0;        // was 0x2A27B4 (gp - 0x703C, .sbss): its images so far
         int32_t editMapCleared = 0;       // was 0x2A27B8 (gp - 0x7038, .sbss): cleared by the loader, never read
         int32_t editMapModels = 0;        // was 0x2A27BC (gp - 0x7034, .sbss): its models so far
@@ -743,9 +785,9 @@ namespace dc::decomp
         int32_t editMapTimeTable = 0;     // was 0x2A27E4 (gp - 0x700C, .sbss): the timetable TIME_TABLE fills (0..6)
         uint32_t editMapSky = 0;          // was 0x2A27E8 (gp - 0x7008, .sbss): the current owner, a sky or sun (guest)
         uint32_t editMapModel = 0;        // was 0x2A27EC (gp - 0x7004, .sbss): the current owner, a model (guest)
-        uint32_t editMapPart = 0;         // was 0x2A27F0 (gp - 0x7000, .sbss): the current owner, a part (guest)
+        Pointer<MapPartsInfo> editMapPart;         // was 0x2A27F0 (gp - 0x7000, .sbss): the current owner, a part (guest)
         uint32_t editMapWaterSurface = 0; // was 0x2A27F4 (gp - 0x6FFC, .sbss): the last water surface (guest)
-        uint32_t editMapTalker = 0;       // was 0x2A27F8 (gp - 0x6FF8, .sbss): the last PEOPLE2 (guest)
+        Pointer<VillagerInfo> editMapTalker;       // was 0x2A27F8 (gp - 0x6FF8, .sbss): the last PEOPLE2 (guest)
         int32_t editMapPartsNo = 0;       // was 0x2A27FC (gp - 0x6FF4, .sbss): the last part number (-1 at first)
         int32_t editMapCompiled = 0;      // was 0x2A2800 (gp - 0x6FF0, .sbss): the map data was compiled (.cfb)
         int32_t editMapAreaRects = 0;     // was 0x2A2804 (gp - 0x6FEC, .sbss): its edit area boxes so far
@@ -769,13 +811,13 @@ namespace dc::decomp
         int32_t interiorEvent = 0;          // was 0x2A282C (gp - 0x6FC4, .sbss): the event on arrival, 0x80 none
         int32_t interiorThroughDoor = 0;    // was 0x2A2928 (gp - 0x6EC8, .sbss): the way in was a door
         int32_t interiorEntrance = 0;       // was 0x2A2820 (gp - 0x6FD0): GotoInterior's entrance (LoadData's parts)
-        uint32_t mapRecords = 0;            // was 0x2A2AB0 (gp - 0x6D40): the map info's records (0xC0 each, guest)
+        Pointer<EditPartFunction> mapRecords;            // was 0x2A2AB0 (gp - 0x6D40): the map info's records (0xC0 each, guest)
         int32_t mapRecordCount = 0;         // was 0x2A2AB4 (gp - 0x6D3C): their count
         int32_t mapEffectCount = 0;         // was 0x2A2AA8 (gp - 0x6D48): the map's edit effects (32, LoadInfo's)
 
         // The dungeon's main unit draw (src/dunmain.cpp, Draw_MainUnit): its ambient pulse.
-        uint32_t mainUnitPulse = 0;       // was 0x2A3628 (gp - 0x61C8, .sbss): the angle (float, 0..pi by pi / 32)
-        uint8_t mainUnitPulseStarted = 0; // was 0x2A362C (gp - 0x61C4, .sbss): its first-call byte
+        Float mainUnitPulse = 0.0f;       // was 0x2A3628 (gp - 0x61C8, .sbss): the angle (float, 0..pi by pi / 32)
+        int8_t mainUnitPulseStarted = 0; // was 0x2A362C (gp - 0x61C4, .sbss): its first-call byte
 
         // The dungeon script's body colours (src/bodycol.cpp).
         int32_t bodyColourSlot = 0; // was 0x2A2C70 (gp - 0x6B80, .sbss): the slot set last, -1 when not found
@@ -789,7 +831,7 @@ namespace dc::decomp
         int32_t ebLength = 0;                 // was 0x2A26A0 (gp - 0x7150, .sbss): the motions' frames
         int32_t ebResult = 0;                 // was 0x2A26A4 (gp - 0x714C, .sbss): -1 missed, 1 late, 2 all hit
         int32_t ebKeysDone = 0;               // was 0x2A26A8 (gp - 0x7148, .sbss)
-        uint32_t ebCharacter = 0;             // was 0x2A26B0 (gp - 0x7140, .sbss): who moves (guest)
+        Pointer<CCharacter> ebCharacter;             // was 0x2A26B0 (gp - 0x7140, .sbss): who moves (guest)
         uint32_t ebEndSound = 0;              // was 0x2A26B4 (gp - 0x713C, .sbss): fade the BGM before the end
         uint32_t ebLoadSound = 0;             // was 0x2A26B8 (gp - 0x7138, .sbss): the finish's sound
         uint32_t ebNeverSet = 0;              // was 0x2A26BC (gp - 0x7134, .sbss): read by EBLoop, written nowhere
@@ -798,7 +840,7 @@ namespace dc::decomp
         int32_t ebKeyCount = 0;               // was 0x2A26D0 (gp - 0x7120, .sbss): at most 64
         uint32_t ebAllHit = 1;                // was 0x2A1F04 (gp - 0x78EC, .sdata = 1)
         uint32_t ebCopied = 0xbf800000;       // was 0x2A1F08 (gp - 0x78E8, .sdata = -1.0f): written, read nowhere
-        uint32_t ebPixelsPerFrame = 0x3f800000; // was 0x2A1F0C (gp - 0x78E4, .sdata = 1.0f): 4 x EBInit's scale
+        Float ebPixelsPerFrame = 1.0f; // was 0x2A1F0C (gp - 0x78E4, .sdata = 1.0f): 4 x EBInit's scale
 
         // The title's opening, its loop and loads (src/opening.cpp: OpeningInit, MotionProcess, OpeningLoop,
         // LoadMessage, LoadSceneBG; src/titlekey.cpp: PauseProcess).
@@ -816,21 +858,21 @@ namespace dc::decomp
         int32_t ozumondHTimer = 0;     // was 0x2A36B4 (gp - 0x613C, .sbss): the gun's shots, every 10 frames
         int32_t ozumondFTimer = 0;     // was 0x2A36A0 (gp - 0x6150, .sbss): the flame's damage, 8 / 30 frames
         uint32_t ozumondFStatic = 0;   // was 0x2A36B8 (gp - 0x6138, .sbss): 0 at first, 10 at the end; read nowhere
-        uint8_t ozumondFStarted = 0;   // was 0x2A36BC (gp - 0x6134, .sbss, a byte): its guard
+        int8_t ozumondFStarted = 0;   // was 0x2A36BC (gp - 0x6134, .sbss, a byte): its guard
 
         // The dungeon map's water (src/dunwater.cpp, CDungeonMap::DrawWater), a function static.
         int32_t dunWaterTimer = 0;   // was 0x2A2BEC (gp - 0x6C04, .sbss): 0..29, the water's parameters at 30
-        uint8_t dunWaterStarted = 0; // was 0x2A2BF0 (gp - 0x6C00, .sbss, a byte): its guard
+        int8_t dunWaterStarted = 0; // was 0x2A2BF0 (gp - 0x6C00, .sbss, a byte): its guard
 
         // A weapon's damage panel (src/wepdamage.cpp, DrawWepDamageDraw), a function static.
         int32_t wepDamageFrame = 0;   // was 0x2A2D80 (gp - 0x6A70, .sbss): its pulse's frames, 0 past 1,000,000
-        uint8_t wepDamageStarted = 0; // was 0x2A2D84 (gp - 0x6A6C, .sbss, a byte): its guard
+        int8_t wepDamageStarted = 0; // was 0x2A2D84 (gp - 0x6A6C, .sbss, a byte): its guard
         // The weapon select dialog (src/wepdamage.cpp, DrawWeaponSelectDialog): its repair line's and build-up line's
         // pulse frames (0 past 1,000,000) and their statics' guards.
         int32_t weaponSelectRepairFrame = 0;   // was 0x2A2D88 (gp - 0x6A68, .sbss)
-        uint8_t weaponSelectRepairStarted = 0; // was 0x2A2D8C (gp - 0x6A64, .sbss, a byte)
+        int8_t weaponSelectRepairStarted = 0; // was 0x2A2D8C (gp - 0x6A64, .sbss, a byte)
         int32_t weaponSelectBuildFrame = 0;    // was 0x2A2D90 (gp - 0x6A60, .sbss)
-        uint8_t weaponSelectBuildStarted = 0;  // was 0x2A2D94 (gp - 0x6A5C, .sbss, a byte)
+        int8_t weaponSelectBuildStarted = 0;  // was 0x2A2D94 (gp - 0x6A5C, .sbss, a byte)
 
         // The dungeon-entry menu (src/dunenter.cpp, DunEnterDraw): its cursor's breath, 0..29, and its guard.
         int32_t dunEnterCursorFrame = 0;   // was 0x2A2F60 (gp - 0x6890, .sbss)
@@ -838,39 +880,39 @@ namespace dc::decomp
         // The interior's MainDraw (src/editin.cpp): two function statics, each a word cleared once and its started
         // byte; nothing else reads them.
         uint32_t interiorMainDrawStatic[2] = {}; // was 0x2A2AE4, 0x2A2AEC (gp - 0x6D0C, - 0x6D04, .sbss)
-        uint8_t interiorMainDrawStarted[2] = {}; // was 0x2A2AE8, 0x2A2AF0 (gp - 0x6D08, - 0x6D00, .sbss, bytes)
-        uint8_t dunEnterCursorStarted = 0; // was 0x2A2F64 (gp - 0x688C, .sbss, a byte)
+        int8_t interiorMainDrawStarted[2] = {}; // was 0x2A2AE8, 0x2A2AF0 (gp - 0x6D08, - 0x6D00, .sbss, bytes)
+        int8_t dunEnterCursorStarted = 0; // was 0x2A2F64 (gp - 0x688C, .sbss, a byte)
 
         // Fishing (src/fishing.cpp): the fish's texture group, -99 none (FishingInit, FishingLoadFish).
         int32_t fishingTextureGroup = 0; // was 0x2A2B50 (gp - 0x6CA0, .sbss)
-        uint32_t fishingFish = 0;        // was 0x2A2B58 (gp - 0x6C98, .sbss): the six CFish (guest), 0 none
+        Pointer<CFish> fishingFish;        // was 0x2A2B58 (gp - 0x6C98, .sbss): the six CFish (guest), 0 none
         int32_t fishingFishCount = 0;    // was 0x2A2B64 (gp - 0x6C8C, .sbss): the pond's fish, 4 or 5
 
         // The opening's scene B motion (src/opening.cpp, OpB_MotionProcess), a function static.
         int32_t opBMotionFrame = 0;   // was 0x2A31A4 (gp - 0x664C, .sbss): the scene's frame last seen
-        uint8_t opBMotionStarted = 0; // was 0x2A31A8 (gp - 0x6648, .sbss, a byte): its guard
+        int8_t opBMotionStarted = 0; // was 0x2A31A8 (gp - 0x6648, .sbss, a byte): its guard
 
         // The opening's scene A (src/opening.cpp, OpA_InitProcess, LoadMotionData).
         int32_t opAMotion = 0;    // was 0x2A30D8 (gp - 0x6718, .sbss): the dancers' next motion, 1..10
         int32_t opAMotionEnd = 0; // was 0x2A30DC (gp - 0x6714, .sbss): 1 once the dancer's frame passed 225
-        uint8_t titleCloudUp = 0; // was 0x2A30B8 (gp - 0x6738, a byte): the title's cloud reached step 2 (DrawCloud)
+        int8_t titleCloudUp = 0; // was 0x2A30B8 (gp - 0x6738, a byte): the title's cloud reached step 2 (DrawCloud)
         int32_t opAShake = 0;     // was 0x2A311C (gp - 0x66D4): scene A's camera shake divisor (3, 5, 10, 15)
-        uint32_t opALift = 0;     // was 0x2A3120 (gp - 0x66D0): the third character's lift at kind 36 (a float)
+        Float opALift = 0.0f;     // was 0x2A3120 (gp - 0x66D0): the third character's lift at kind 36 (a float)
         // OpA_DrawProcess's (.sbss; floats but the frame counts; a guard byte after each static): the shade, the extra
         // characters' frames, the fog's wait, the light, the fog, the light's wait, the title's scale and its way.
-        uint32_t opAShade = 0;           // was 0x2A30C0 (gp - 0x6730)
-        uint32_t opAExtraFrames = 0;     // was 0x2A30D4 (gp - 0x671C)
+        Float opAShade = 0.0f;           // was 0x2A30C0 (gp - 0x6730)
+        Float opAExtraFrames = 0.0f;     // was 0x2A30D4 (gp - 0x671C)
         int32_t opAFogWait = 0;          // was 0x2A30E0 (gp - 0x6710)
-        uint32_t opALight = 0;           // was 0x2A30E4 (gp - 0x670C)
-        uint8_t opALightSet = 0;         // was 0x2A30E8 (gp - 0x6708)
-        uint32_t opAFog = 0;             // was 0x2A30EC (gp - 0x6704)
-        uint8_t opAFogSet = 0;           // was 0x2A30F0 (gp - 0x6700)
+        Float opALight = 0.0f;           // was 0x2A30E4 (gp - 0x670C)
+        int8_t opALightSet = 0;         // was 0x2A30E8 (gp - 0x6708)
+        Float opAFog = 0.0f;             // was 0x2A30EC (gp - 0x6704)
+        int8_t opAFogSet = 0;           // was 0x2A30F0 (gp - 0x6700)
         int32_t opALightWait = 0;        // was 0x2A30F4 (gp - 0x66FC)
-        uint8_t opALightWaitSet = 0;     // was 0x2A30F8 (gp - 0x66F8)
+        int8_t opALightWaitSet = 0;     // was 0x2A30F8 (gp - 0x66F8)
         uint32_t opATitleScale = 0;      // was 0x2A30FC (gp - 0x66F4)
-        uint8_t opATitleScaleSet = 0;    // was 0x2A3100 (gp - 0x66F0)
+        int8_t opATitleScaleSet = 0;    // was 0x2A3100 (gp - 0x66F0)
         int32_t opATitleGrowing = 0;     // was 0x2A3104 (gp - 0x66EC)
-        uint8_t opATitleGrowingSet = 0;  // was 0x2A3108 (gp - 0x66E8)
+        int8_t opATitleGrowingSet = 0;  // was 0x2A3108 (gp - 0x66E8)
         // OPMdsLoad's, from the opening scene list's tags (the tag's id at 0x1DD5xxx in the name): written there,
         // read nowhere unless said. .sdata ones keep their initial values.
         int32_t opMdsTagEB8 = 1;          // was 0x2A2224 (gp - 0x75CC, .sdata = 1)
@@ -879,7 +921,7 @@ namespace dc::decomp
         uint8_t opMdsTagE00[3] = {0x60, 0xa0, 0xef}; // was 0x2A2244.. (gp - 0x75AC, .sdata, 3 bytes): a colour
         uint32_t opMdsTagE50[3] = {};     // was 0x2A3050.. (gp - 0x67A0, .sbss, a byte in each of 3 words): a colour
         int32_t opMdsTagE30Set = 0;       // was 0x2A305C (gp - 0x6794): 1 once the screen's values were set
-        uint32_t opMdsTagE70[7] = {};     // was 0x2A3060.. (gp - 0x6790): two ints then five floats
+        Float opMdsTagE70[7] = {};     // was 0x2A3060.. (gp - 0x6790): two ints then five floats
         int32_t opMdsCount610 = 0;        // was 0x2A307C (gp - 0x6774): the entries put in 0x1E0E610's table
         int32_t opMdsCount710 = 0;        // was 0x2A3080 (gp - 0x6770): the entries put in 0x1E0E710's table
         int32_t opMdsTagED0[2] = {};      // was 0x2A3084.. (gp - 0x676C): two ints
@@ -893,14 +935,14 @@ namespace dc::decomp
         // 255 down by 4), the statics' guard bytes.
         int32_t opCCuePlayed = 0;         // was 0x2A31E8 (gp - 0x6608)
         int32_t opCFlash = 0;             // was 0x2A3248 (gp - 0x65A8)
-        uint8_t opCFlashSet = 0;          // was 0x2A324C (gp - 0x65A4)
+        int8_t opCFlashSet = 0;          // was 0x2A324C (gp - 0x65A4)
         int32_t opCFlashLevel = 0;        // was 0x2A3250 (gp - 0x65A0)
-        uint8_t opCFlashLevelSet = 0;     // was 0x2A3254 (gp - 0x659C)
+        int8_t opCFlashLevelSet = 0;     // was 0x2A3254 (gp - 0x659C)
         // The rush's MotionProcess statics: the motion's last cue frame and the frames at the script's step 19.
         int32_t rushMotionCue = 0;        // was 0x2A33CC (gp - 0x6424)
-        uint8_t rushMotionCueSet = 0;     // was 0x2A33D0 (gp - 0x6420)
+        int8_t rushMotionCueSet = 0;     // was 0x2A33D0 (gp - 0x6420)
         int32_t rushScriptFrames = 0;     // was 0x2A33D4 (gp - 0x641C)
-        uint8_t rushScriptFramesSet = 0;  // was 0x2A33D8 (gp - 0x6418)
+        int8_t rushScriptFramesSet = 0;  // was 0x2A33D8 (gp - 0x6418)
         // The opening's music stop word: cleared before each OpBgmPlay; PauseProcess resumes the music unless it
         // is -1 (nothing sets it). OpB_InitProcess's models of its fifth and sixth entries and a word it clears.
         int32_t opBgmStop = 0;            // was 0x2A2FEC (gp - 0x6804)
@@ -935,9 +977,9 @@ namespace dc::decomp
         int32_t edEventFlag4 = 0;        // was 0x2A2894 (gp - 0x6F5C)
         uint32_t edIbox1Model = 0;       // was 0x2A290C (gp - 0x6EE4)
         int32_t edClearedWord[2] = {};   // was 0x2A2918.. (gp - 0x6ED8)
-        uint8_t edMessageBuilt = 0;      // was 0x2A294C (gp - 0x6EA4)
+        int8_t edMessageBuilt = 0;      // was 0x2A294C (gp - 0x6EA4)
         int32_t edInitOnce = 0;          // was 0x2A2950 (gp - 0x6EA0)
-        uint8_t edInitOnceSet = 0;       // was 0x2A2954 (gp - 0x6E9C)
+        int8_t edInitOnceSet = 0;       // was 0x2A2954 (gp - 0x6E9C)
         int32_t debugMenuPickedAlt = 0;  // was 0x2A2530 (gp - 0x72C0)
         // The town editor's MainDraw: the map's two flags (copies of 0x1D3D4AC, 0x1D3D4B0; editin's step copies them
         // too: the first hides the ground, the parts, the effects and the event points), one black frame (nothing
@@ -949,47 +991,47 @@ namespace dc::decomp
         // with their guard bytes: a 30-frame wait after the 0x20 button, the music to fade back in after the fishing
         // (SndBgmFadeIn), one only cleared, the frames in the fishing's state (90 and 120), its long wait (600 and
         // 1251 frames), the stride (a float: footsteps at 10 and 20).
-        uint32_t edMoveRange = 0x42a00000; // was 0x2A1F1C (gp - 0x78D4, .sdata = 80.0f)
+        Float edMoveRange = 80.0f; // was 0x2A1F1C (gp - 0x78D4, .sdata = 80.0f)
         int32_t edMovePressWait = 0;        // was 0x2A26F8 (gp - 0x70F8)
-        uint8_t edMovePressWaitSet = 0;     // was 0x2A26FC (gp - 0x70F4)
+        int8_t edMovePressWaitSet = 0;     // was 0x2A26FC (gp - 0x70F4)
         int32_t edMoveBgm = 0;              // was 0x2A2700 (gp - 0x70F0)
-        uint8_t edMoveBgmSet = 0;           // was 0x2A2704 (gp - 0x70EC)
+        int8_t edMoveBgmSet = 0;           // was 0x2A2704 (gp - 0x70EC)
         int32_t edMoveUnused = 0;           // was 0x2A2708 (gp - 0x70E8)
-        uint8_t edMoveUnusedSet = 0;        // was 0x2A270C (gp - 0x70E4)
+        int8_t edMoveUnusedSet = 0;        // was 0x2A270C (gp - 0x70E4)
         int32_t edMoveStateFrames = 0;      // was 0x2A2710 (gp - 0x70E0)
-        uint8_t edMoveStateFramesSet = 0;   // was 0x2A2714 (gp - 0x70DC)
+        int8_t edMoveStateFramesSet = 0;   // was 0x2A2714 (gp - 0x70DC)
         int32_t edMoveFishFrames = 0;       // was 0x2A2718 (gp - 0x70D8)
-        uint8_t edMoveFishFramesSet = 0;    // was 0x2A271C (gp - 0x70D4)
-        uint32_t edMoveStride = 0;          // was 0x2A2720 (gp - 0x70D0)
-        uint8_t edMoveStrideSet = 0;        // was 0x2A2724 (gp - 0x70CC)
+        int8_t edMoveFishFramesSet = 0;    // was 0x2A271C (gp - 0x70D4)
+        Float edMoveStride = 0.0f;          // was 0x2A2720 (gp - 0x70D0)
+        int8_t edMoveStrideSet = 0;        // was 0x2A2724 (gp - 0x70CC)
         // The dungeon's autoCamTrial: the distance to what blocks the party (a float, 80 when nothing), its statics
         // (one only cleared, the frames to the next test: 0..60) with their guard bytes.
-        uint32_t camTrialDistance = 0;             // was 0x2A36C0 (gp - 0x6130)
+        Float camTrialDistance = 0.0f;             // was 0x2A36C0 (gp - 0x6130)
         int32_t camTrialUnused = 0;                // was 0x2A36C4 (gp - 0x612C)
-        uint8_t camTrialUnusedSet = 0;             // was 0x2A36C8 (gp - 0x6128)
+        int8_t camTrialUnusedSet = 0;             // was 0x2A36C8 (gp - 0x6128)
         int32_t camTrialFrames = 0;                // was 0x2A36CC (gp - 0x6124)
-        uint8_t camTrialFramesSet = 0;             // was 0x2A36D0 (gp - 0x6120)
+        int8_t camTrialFramesSet = 0;             // was 0x2A36D0 (gp - 0x6120)
         // The dungeon's BtCheckDamageProc statics with their guard bytes: the hit sound's wait (30 frames), the hit
         // values' ring slot (0..15).
         int32_t btDamageSoundWait = 0;             // was 0x2A368C (gp - 0x6164)
-        uint8_t btDamageSoundWaitSet = 0;          // was 0x2A3690 (gp - 0x6160)
+        int8_t btDamageSoundWaitSet = 0;          // was 0x2A3690 (gp - 0x6160)
         int32_t btDamageEffectSlot = 0;            // was 0x2A3694 (gp - 0x615C)
-        uint8_t btDamageEffectSlotSet = 0;         // was 0x2A3698 (gp - 0x6158)
+        int8_t btDamageEffectSlotSet = 0;         // was 0x2A3698 (gp - 0x6158)
         // The dungeon's motionDrive statics with their guard bytes: a part's spin (a float), the status error
         // sound's wait, the frames to the next life regeneration (240).
-        uint32_t motionSpin = 0;                   // was 0x2A3674 (gp - 0x617C)
-        uint8_t motionSpinSet = 0;                 // was 0x2A3678 (gp - 0x6178)
+        Float motionSpin = 0.0f;                   // was 0x2A3674 (gp - 0x617C)
+        int8_t motionSpinSet = 0;                 // was 0x2A3678 (gp - 0x6178)
         int32_t motionSoundWait = 0;               // was 0x2A367C (gp - 0x6174)
-        uint8_t motionSoundWaitSet = 0;            // was 0x2A3680 (gp - 0x6170)
+        int8_t motionSoundWaitSet = 0;            // was 0x2A3680 (gp - 0x6170)
         int32_t motionRegenFrames = 0;             // was 0x2A3684 (gp - 0x616C)
-        uint8_t motionRegenFramesSet = 0;          // was 0x2A3688 (gp - 0x6168)
+        int8_t motionRegenFramesSet = 0;          // was 0x2A3688 (gp - 0x6168)
         // The dungeon's (GameInit, src/dunmain.cpp): a state (.sdata 1, GameInit sets 2; never read), three words it
         // clears and one it sets (never read), the lamp's level (a float: Draw_MainUnit, the Atla minigame), a flag
         // the Atla minigame sets (never read), the "stayframe" and "shadow_buf" textures (never read).
         int32_t dunInitState = 1;                  // was 0x2A22E0 (gp - 0x7510, .sdata = 1)
         int32_t dunClearedWord[3] = {};            // was 0x2A346C, 0x2A3474, 0x2A34A8 (gp - 0x6384, - 0x637C, - 0x6348)
         int32_t dunSetWord = 0;                    // was 0x2A34E8 (gp - 0x6308)
-        uint32_t dunLampLevel = 0;                 // was 0x2A3520 (gp - 0x62D0)
+        Float dunLampLevel = 0.0f;                 // was 0x2A3520 (gp - 0x62D0)
         int32_t dunMiniFlag = 0;                   // was 0x2A3528 (gp - 0x62C8)
         uint32_t dunStayFrameTexture = 0;          // was 0x2A3614 (gp - 0x61DC)
         uint32_t dunShadowBufTexture = 0;          // was 0x2A3618 (gp - 0x61D8)
@@ -1002,11 +1044,11 @@ namespace dc::decomp
         int32_t btAtraShortStarted = 0;            // was 0x2A351C (gp - 0x62D4)
         int32_t dunLampState = 0;                  // was 0x2A3524 (gp - 0x62CC)
         int32_t btSmallBoxShown = 0;               // was 0x2A3538 (gp - 0x62B8)
-        uint32_t btItemModel = 0;                  // was 0x2A3548 (gp - 0x62A8)
+        int32_t btItemModel = 0;                  // was 0x2A3548 (gp - 0x62A8)
         int32_t btBigBoxShown = 0;                 // was 0x2A3550 (gp - 0x62A0)
         uint32_t dunWepReadyTexture = 0;           // was 0x2A3610 (gp - 0x61E0)
-        uint32_t dunDrawSpin[4] = {};              // was 0x2A3630, 0x2A3638, 0x2A3640, 0x2A3648 (gp - 0x61C0..)
-        uint8_t dunDrawSpinSet[4] = {};            // was 0x2A3634, 0x2A363C, 0x2A3644, 0x2A364C (gp - 0x61BC..)
+        Float dunDrawSpin[4] = {};              // was 0x2A3630, 0x2A3638, 0x2A3640, 0x2A3648 (gp - 0x61C0..)
+        int8_t dunDrawSpinSet[4] = {};            // was 0x2A3634, 0x2A363C, 0x2A3644, 0x2A364C (gp - 0x61BC..)
         // The editor's key lock (bits 0 and 1: EdMoveChara sets them, keylock reads them), the fishing's state (2, 3,
         // 4...) and its message count; the town editor's thunder (_DRAW_THUNDER; MainDraw), the dungeon's all-draw flag
         // (_ALL_DRAW_FLAG).
@@ -1022,8 +1064,8 @@ namespace dc::decomp
         int32_t edPaused = 0;                      // was 0x2A286C (gp - 0x6F84)
         int32_t btWaterSplashed = 0;               // was 0x2A3504 (gp - 0x62EC)
         uint32_t dunStartLogoTexture = 0;          // was 0x2A360C (gp - 0x61E4)
-        uint32_t dunBombEffects = 0;               // was 0x2A35E4 (gp - 0x620C)
-        uint32_t dunBombLight = 0;                 // was 0x2A35E8 (gp - 0x6208)
+        int32_t dunBombEffects = 0;               // was 0x2A35E4 (gp - 0x620C)
+        Pointer<CShockWave> dunBombLight;                 // was 0x2A35E8 (gp - 0x6208)
         // The dungeon's models from its LoadData: the empty box ("kara0N.mds"; GameInit hands it on), the bomb lock
         // and the item mark ("bic.mds"), both drawn by MainDraw.
         uint32_t dunKaraModel = 0;                 // was 0x2A34FC (gp - 0x62F4)
@@ -1033,21 +1075,21 @@ namespace dc::decomp
         // reads it) and the dungeon's shots (GameInit: 0x1EC8540; motionDrive steps them, MainDraw draws them,
         // BattleActionPlay_Jinn starts one).
         int32_t atoraSelectLoaded = 0;             // was 0x2A2ED8 (gp - 0x6918)
-        uint32_t dunShots = 0;                     // was 0x2A35D4 (gp - 0x621C)
+        Pointer<CShot> dunShots;                     // was 0x2A35D4 (gp - 0x621C)
         // The town editor's ground (EditInit allocates the arrays; LoadGroundData and LoadObjectParts fill them):
         // the areas (CEditArea), the built parts by number and the parts of kind 1 and of kinds 2 and 3 (CMapParts),
         // the villagers (CCharacter), sky 5's frame, the PTS file and the map's pack.
-        uint32_t edAreas = 0;                      // was 0x2A28DC (gp - 0x6F14)
-        uint32_t edBuildParts = 0;                 // was 0x2A28E0 (gp - 0x6F10)
-        uint32_t edParts23 = 0;                    // was 0x2A28E4 (gp - 0x6F0C)
-        uint32_t edParts1 = 0;                     // was 0x2A28E8 (gp - 0x6F08)
-        uint32_t edVillagers = 0;                  // was 0x2A28EC (gp - 0x6F04)
+        int32_t edAreas = 0;                      // was 0x2A28DC (gp - 0x6F14)
+        Pointer<CMapParts> edBuildParts;                 // was 0x2A28E0 (gp - 0x6F10)
+        int32_t edParts23 = 0;                    // was 0x2A28E4 (gp - 0x6F0C)
+        int32_t edParts1 = 0;                     // was 0x2A28E8 (gp - 0x6F08)
+        int32_t edVillagers = 0;                  // was 0x2A28EC (gp - 0x6F04)
         uint32_t edSky5Frame = 0;                  // was 0x2A28F8 (gp - 0x6EF8)
         uint32_t edPtsBuffer = 0;                  // was 0x2A29D4 (gp - 0x6E1C)
         uint32_t edGroundPack = 0;                 // was 0x2A29D8 (gp - 0x6E18)
         // The opening's scene C: its glow's phase (float bits, 0 to 1), the demon beam's body point (0..5), the
         // music's started flag and count (OpC_InitProcess clears them, OpC_SoundProcess runs them).
-        uint32_t opCGlow = 0;                      // was 0x2A31E4 (gp - 0x660C)
+        Float opCGlow = 0.0f;                      // was 0x2A31E4 (gp - 0x660C)
         int32_t opCBeamPoint = 0;                  // was 0x2A31E0 (gp - 0x6610)
         int32_t opCMusicStarted = 0;               // was 0x2A31EC (gp - 0x6604)
         int32_t opCMusicCount = 0;                 // was 0x2A31F0 (gp - 0x6600)
@@ -1057,9 +1099,9 @@ namespace dc::decomp
         int32_t edViewMode = 0;                    // was 0x2A26E0 (gp - 0x7110)
         int32_t edDrawOff = 0;                     // was 0x2A285C (gp - 0x6F94)
         uint32_t edCamPosObject = 0;               // was 0x2A2A44 (gp - 0x6DAC)
-        uint32_t edCamRefChara = 0;                // was 0x2A2A3C (gp - 0x6DB4)
+        Pointer<CCharacter> edCamRefChara;                // was 0x2A2A3C (gp - 0x6DB4)
         uint32_t edCamRefObject = 0;               // was 0x2A2A40 (gp - 0x6DB0)
-        uint32_t edUseItemRecord = 0;              // was 0x2A2A20 (gp - 0x6DD0)
+        Pointer<ScriptStackData> edUseItemRecord;              // was 0x2A2A20 (gp - 0x6DD0)
         int32_t saveMenuConfigRead = 0;            // was 0x2A2510 (gp - 0x72E0)
         int32_t btItemIconLoaded = 0;              // was 0x2A35C8 (gp - 0x6228)
         uint32_t atoraPlateTexture = 0;            // was 0x2A2EA4 (gp - 0x694C)
@@ -1112,8 +1154,8 @@ namespace dc::decomp
         // The treasure box opened, -1 none (the minigames).
         int32_t btBoxIndex = 0;                    // was 0x2A35AC (gp - 0x6244)
         // A distance (float bits; motionDrive reads it).
-        uint32_t dunMoveDist = 0;                  // was 0x2A35B8 (gp - 0x6238)
-        uint32_t dunMoveDist2 = 0;                 // was 0x2A35BC (gp - 0x6234): another (float bits)
+        Float dunMoveDist = 0.0f;                  // was 0x2A35B8 (gp - 0x6238)
+        Float dunMoveDist2 = 0.0f;                 // was 0x2A35BC (gp - 0x6234): another
         // The play time running (MainDraw; GameInit clears).
         int32_t dunPlayStarted = 0;                // was 0x2A35C4 (gp - 0x622C)
         int32_t dunTrapIndex = 0;                  // was 0x2A35CC (gp - 0x6224): a trap or zone, -1 none
@@ -1126,13 +1168,13 @@ namespace dc::decomp
         int32_t dunCamSpeedSet = 0;                // was 0x2A3620 (gp - 0x61D0): the camera's speed set
         int32_t dunMoveReset = 0;                  // was 0x2A3624 (gp - 0x61CC): the move's reset (MainDraw; GameInit)
         // The follow camera's distance kept (float bits).
-        uint32_t dunCamDistance = 0;               // was 0x2A3650 (gp - 0x61A0)
-        uint32_t dunCamHeight = 0;                 // was 0x2A3654 (gp - 0x619C): its height kept (float bits)
+        Float dunCamDistance = 0.0f;               // was 0x2A3650 (gp - 0x61A0)
+        Float dunCamHeight = 0.0f;                 // was 0x2A3654 (gp - 0x619C): its height kept
         // The stick's turn (float bits; autoCamTrial reads it).
-        uint32_t dunCamAngle = 0;                  // was 0x2A3658 (gp - 0x6198)
+        Float dunCamAngle = 0.0f;                  // was 0x2A3658 (gp - 0x6198)
         // three function statics of MoveChara and their first-call bytes:
-        uint32_t dunMoveStatic[3] = {};            // was 0x2A365C, 0x2A3664, 0x2A366C (gp - 0x6194..)
-        uint8_t dunMoveStaticSet[3] = {};          // was 0x2A3660, 0x2A3668, 0x2A3670 (gp - 0x6190..)
+        int32_t dunMoveStatic[3] = {};            // was 0x2A365C, 0x2A3664, 0x2A366C (gp - 0x6194..)
+        int8_t dunMoveStaticSet[3] = {};          // was 0x2A3660, 0x2A3668, 0x2A3670 (gp - 0x6190..)
         // The dungeon's loop (GameLoop), its floor title and mini map, the script's menus, the Atla parts info:
         // The floor title's frame (FloorTitleOn 0; MoveChara), .sdata -1.
         int32_t dunFloorTitleFrame = -1;           // was 0x2A22EC (gp - 0x7504)
@@ -1162,7 +1204,7 @@ namespace dc::decomp
         // The floor's battle script running (BtSystemScriptInit 1, After 0; MainDraw, MoveChara).
         int32_t btScriptActive = 0;                // was 0x2A347C (gp - 0x6374)
         // The town editor's parts info (CEditPartsInfo; 0x1D19BF0 once set).
-        uint32_t edPartsInfo = 0;                  // was 0x2A2ECC (gp - 0x6924)
+        Pointer<EditPartsInfo> edPartsInfo;                  // was 0x2A2ECC (gp - 0x6924)
         // The dungeon's event mode (BtSystemScriptInit 1, After 0; GameInit, MainDraw, MoveChara, motionDrive).
         int32_t dunEventMode = 0;                  // was 0x2A3608 (gp - 0x61E8)
         // The dungeon's lock-on and eye camera, the HUD flags, the town's script camera and event lock:
@@ -1171,7 +1213,7 @@ namespace dc::decomp
         // The third HUD flag (the minigames; ResetStatusInfo, BattleActionDrink, MoveChara).
         int32_t dunHudFlag4 = 0;                   // was 0x2A34D4 (gp - 0x631C)
         // The town follow camera's character (the script's _SET_CAMERA..., _CAMERA_STEP; EdEventMode).
-        uint32_t edFollowChara = 0;                // was 0x2A2A38 (gp - 0x6DB8)
+        Pointer<CCharacter> edFollowChara;                // was 0x2A2A38 (gp - 0x6DB8)
         // A town event running (CheckKeyLock, EdSetFlag, MoveChara; EdInit clears).
         int32_t edEventLock = 0;                   // was 0x2A2874 (gp - 0x6F7C)
         // The lock-on set (SetNearLockOnTarget; LockOffTargte clears).
@@ -1185,14 +1227,14 @@ namespace dc::decomp
         // The lock-on cursor's model (LoadData; SetNearLockOnTarget places it, DrawMonstorCursor draws it).
         uint32_t dunLockOnFrame = 0;               // was 0x2A3574 (gp - 0x627C)
         // The target cursor's grow (float bits; 8.0f when set, shrinking by 0.5f).
-        uint32_t dunCursorScale = 0;               // was 0x2A36D4 (gp - 0x611C)
+        Float dunCursorScale = 0.0f;               // was 0x2A36D4 (gp - 0x611C)
         // The eye camera's turn (float bits; InitEyeCamera from the character).
-        uint32_t dunEyeYaw = 0;                    // was 0x2A349C (gp - 0x6354)
+        Float dunEyeYaw = 0.0f;                    // was 0x2A349C (gp - 0x6354)
         // Its tilt (float bits).
-        uint32_t dunEyePitch = 0;                  // was 0x2A34A0 (gp - 0x6350)
+        Float dunEyePitch = 0.0f;                  // was 0x2A34A0 (gp - 0x6350)
         // The town's talk, the fishing spot, the quick character change, the dungeon's main character and actions:
         // The villager talked to (CNPCharacter; EdTalkModeInit, EdNowTalkChara).
-        uint32_t edTalkChara = 0;                  // was 0x2A2A64 (gp - 0x6D8C)
+        Pointer<CNPCharacter> edTalkChara;                  // was 0x2A2A64 (gp - 0x6D8C)
         // Its talk's info id (EdNowTalkCharaInfoID).
         int32_t edTalkInfo = 0;                    // was 0x2A2A68 (gp - 0x6D88)
         // Which of its three talks (a random 0..2 when it has several).
@@ -1206,13 +1248,13 @@ namespace dc::decomp
         // The talk's page.
         int32_t edTalkPage = 0;                    // was 0x2A2A7C (gp - 0x6D74)
         // The fishing spot's water level (float bits; FishingSetWaterLevel).
-        uint32_t fishWaterLevel = 0;               // was 0x2A2B28 (gp - 0x6CC8)
+        Float fishWaterLevel = 0.0f;               // was 0x2A2B28 (gp - 0x6CC8)
         // Its second (float bits).
         uint32_t fishWaterLevel2 = 0;              // was 0x2A2B2C (gp - 0x6CC4)
         // The ground under the water (float bits; FishingSetGroundLevel).
-        uint32_t fishGroundLevel = 0;              // was 0x2A2B30 (gp - 0x6CC0)
+        Float fishGroundLevel = 0.0f;              // was 0x2A2B30 (gp - 0x6CC0)
         // Its second (float bits).
-        uint32_t fishGroundLevel2 = 0;             // was 0x2A2B34 (gp - 0x6CBC)
+        Float fishGroundLevel2 = 0.0f;             // was 0x2A2B34 (gp - 0x6CBC)
         // The line's float touching (FishLineStep).
         // The six fish drawn (FishingLoadFish 1, 0 for the spot 3; FishingDrawFish, FishLineDraw), .sdata 1.
         int32_t fishDrawAll = 1;                   // was 0x2A1FA0 (gp - 0x7850)
@@ -1225,10 +1267,10 @@ namespace dc::decomp
         // The rod tip's frame (FishingLoad; FishLineDraw).
         uint32_t fishRodFrame = 0;                 // was 0x2A2B48 (gp - 0x6CA8)
         // The spot's data file (FishingLoad; FishingInit -99).
-        uint32_t fishData = 0;                     // was 0x2A2B4C (gp - 0x6CA4)
+        int32_t fishData = 0;                     // was 0x2A2B4C (gp - 0x6CA4)
         int32_t fishLineHit = 0;                   // was 0x2A2B38 (gp - 0x6CB8)
         // The spot's collision polygons (FishingLoad, FishingSetCPoly; FishLineStep).
-        uint32_t fishPolys = 0;                    // was 0x2A2B68 (gp - 0x6C88)
+        int32_t fishPolys = 0;                    // was 0x2A2B68 (gp - 0x6C88)
         // Their count.
         int32_t fishPolyCount = 0;                 // was 0x2A2B6C (gp - 0x6C84)
         // The quick character change's place (StartQuickChange's argument).
@@ -1240,13 +1282,13 @@ namespace dc::decomp
         // Its texture (CharaChangeLoop).
         uint32_t ccTexture = 0;                    // was 0x2A2F7C (gp - 0x6874)
         // The dungeon status it changes (CDngStatusData).
-        uint32_t ccStatus = 0;                     // was 0x2A2F80 (gp - 0x6870)
+        Pointer<CDngStatusData> ccStatus;                     // was 0x2A2F80 (gp - 0x6870)
         // Its window's rate (float bits; .sdata 60.0f, StartQuickChange sets it).
-        uint32_t ccRate = 0x42700000;              // was 0x2A2188 (gp - 0x7668)
+        Float ccRate = 60.0f;              // was 0x2A2188 (gp - 0x7668)
         // Ruby's shot effect, -1 none (BattleActionPlay_Ruby; motionDrive clears it).
         int32_t dunRubyShot = 0;                   // was 0x2A3494 (gp - 0x635C)
         // The main character (CCharacter; its frame and place: GameInit, MainDraw, the actions).
-        uint32_t dunMainChara = 0;                 // was 0x2A3500 (gp - 0x62F0)
+        int32_t dunMainChara = 0;                 // was 0x2A3500 (gp - 0x62F0)
         // The active item's slot (the status's + 0x4360; BattleActionDrink, BattleActionThlow).
         int32_t dunItemSlot = 0;                   // was 0x2A3598 (gp - 0x6258)
         // The quick change's cursor (16 bits).
@@ -1265,15 +1307,15 @@ namespace dc::decomp
         // The main menu's "nonchara" texture (DrawCharaSelect).
         uint32_t menuNoCharaTexture = 0;           // was 0x2A2D14 (gp - 0x6ADC)
         // The character select's turn step (float bits; InitMenuChara, DrawCharaSelect).
-        uint32_t menuTurnStep = 0;                 // was 0x2A2D5C (gp - 0x6A94)
+        Float menuTurnStep = 0.0f;                 // was 0x2A2D5C (gp - 0x6A94)
         // A sixth of a turn (float bits; the main menu's init).
-        uint32_t menuSixthTurn = 0;                // was 0x2A2D60 (gp - 0x6A90)
+        Float menuSixthTurn = 0.0f;                // was 0x2A2D60 (gp - 0x6A90)
         // The character select's x (float bits; .sdata 118.0f).
-        uint32_t menuCharaSelectX = 0x42ec0000;    // was 0x2A2014 (gp - 0x77DC)
+        Float menuCharaSelectX = 118.0f;    // was 0x2A2014 (gp - 0x77DC)
         // Ungaga's attack state (UngagaKey_Play).
         int32_t ungagaState = 0;                   // was 0x2A2FD0 (gp - 0x6820)
         // Its first-call byte.
-        uint8_t ungagaStateSet = 0;                // was 0x2A2FD4 (gp - 0x681C)
+        int8_t ungagaStateSet = 0;                // was 0x2A2FD4 (gp - 0x681C)
         // The free map's texture (GameInit; BtCleatRandomMap, BtCleatFreeMap).
         uint32_t dunFreeMapTexture = 0;            // was 0x2A361C (gp - 0x61D4)
         // The title's model (TitleInit).
@@ -1281,19 +1323,19 @@ namespace dc::decomp
         // The title screen's mode (TitleLoop, TitleDraw).
         int32_t titleMode = 0;                     // was 0x2A3420 (gp - 0x63D0)
         // The title's scene (CSc; TitleInit, TitleLoop, TitleDraw).
-        uint32_t titleScene = 0;                   // was 0x2A342C (gp - 0x63C4)
+        int32_t titleScene = 0;                   // was 0x2A342C (gp - 0x63C4)
         // A second scene (CSc).
         uint32_t titleSceneB = 0;                  // was 0x2A3430 (gp - 0x63C0)
         // A third.
         uint32_t titleSceneC = 0;                  // was 0x2A3434 (gp - 0x63BC)
         // The logo's alpha (CLogo::Move).
-        uint32_t titleLogoAlpha = 0;              // was 0x2A3438 (gp - 0x63B8)
+        int32_t titleLogoAlpha = 0;              // was 0x2A3438 (gp - 0x63B8)
         // The title's step.
         int32_t titleStep = 0;                     // was 0x2A343C (gp - 0x63B4)
         // Its fade.
         uint32_t titleFade = 0;                    // was 0x2A3440 (gp - 0x63B0)
         // A second fade.
-        uint32_t titleFadeB = 0;                   // was 0x2A3444 (gp - 0x63AC)
+        int32_t titleFadeB = 0;                   // was 0x2A3444 (gp - 0x63AC)
         // The scene out (CSc::Out).
         int32_t titleOut = 0;                      // was 0x2A344C (gp - 0x63A4)
         // A wait.
@@ -1303,27 +1345,27 @@ namespace dc::decomp
         // The title's flag (a byte).
         uint8_t titleFlag = 0;                     // was 0x2A3448 (gp - 0x63A8)
         // A second (a byte).
-        uint8_t titleFlagB = 0;                    // was 0x2A3458 (gp - 0x6398)
+        int8_t titleFlagB = 0;                    // was 0x2A3458 (gp - 0x6398)
         // The characters' step hold, the world map, the Atla tips, the opening's dancers and maps:
         // The characters' steps held (the town paused sets it; CCharacter::Step, ShadowStep, ClothStep).
         int32_t charaStepHold = 0;                 // was 0x2A2478 (gp - 0x7378)
         // The world map's place entry (the table at 0x2935C0, 16 bytes each; MenuMoveKey, DrawMenuMove).
-        uint32_t worldMapEntry = 0;                // was 0x2A2DBC (gp - 0x6A34)
+        Pointer<WorldMapPlace> worldMapEntry;                // was 0x2A2DBC (gp - 0x6A34)
         // The world map's marker frame (LoadWorldMap, MenuMoveKey).
         uint32_t worldMapFrame = 0;                // was 0x2A2DC0 (gp - 0x6A30)
         // The world map's texture (LoadWorldMap, DrawMenuMove, DrawMapCheck).
         uint32_t worldMapTexture = 0;              // was 0x2A2DC4 (gp - 0x6A2C)
         // The Atla tips' info (AtoraTipInfoInit; AtoraBoardKey, AtoraTipKey, AtoraMenuTipCancel).
-        uint32_t atoraTipInfo = 0;                 // was 0x2A2ED4 (gp - 0x691C)
+        Pointer<HaveItem> atoraTipInfo;                 // was 0x2A2ED4 (gp - 0x691C)
         // The opening's dancer scene, 0..2 (MoveDancers, DrawDancer, OpB_DrawProcess).
         int32_t opDancerScene = 0;                 // was 0x2A2FF4 (gp - 0x67FC)
         // The opening's second part's scene (OpB_DrawProcess).
-        uint32_t opBScene = 0;                     // was 0x2A30B4 (gp - 0x673C)
+        int32_t opBScene = 0;                     // was 0x2A30B4 (gp - 0x673C)
         // The opening's two map models (files 4 and 5: MapLoad, MapLoad2; OpC_InitProcess's loop over both).
         uint32_t opMapModels[2] = {};              // was 0x2A31C8, 0x2A31CC (gp - 0x6628, - 0x6624)
         // The name entry, the fish record board, the dungeon entry board:
         // The name entry's name (its buffer; InitNameRegist; CheckName's NameCompare).
-        uint32_t nameEnterName = 0;                // was 0x2A2FAC (gp - 0x6844)
+        Pointer<SaveCharaName> nameEnterName;                // was 0x2A2FAC (gp - 0x6844)
         // The character named (InitNameRegist).
         uint32_t nameEnterChara = 0;               // was 0x2A2FB0 (gp - 0x6840)
         // The name entry's first texture (NameEnterDraw...).
@@ -1337,16 +1379,16 @@ namespace dc::decomp
         // The fish record board's texture (the fishing menu's init; FishRecordViewBoard...).
         uint32_t fishRecordTexture = 0;            // was 0x2A2CB8 (gp - 0x6B38)
         // The dungeon entry board's texture (its menu's init; DunEnterBoard...).
-        uint32_t dunEnterTexture = 0;              // was 0x2A2F54 (gp - 0x689C)
+        Pointer<CTexture> dunEnterTexture;              // was 0x2A2F54 (gp - 0x689C)
         // The name entry's table (a byte).
-        uint8_t nameEnterKana = 0;                 // was 0x2A2FC4 (gp - 0x682C)
+        int8_t nameEnterKana = 0;                 // was 0x2A2FC4 (gp - 0x682C)
         // Its cursor set (a byte).
-        uint8_t nameEnterCursorSet = 0;            // was 0x2A2FC8 (gp - 0x6828)
+        int8_t nameEnterCursorSet = 0;            // was 0x2A2FC8 (gp - 0x6828)
         // The personal board:
         // The personal board's weapons (InitPersonalBoardMode; the board's pushes and draws, CommonIconDraw).
-        uint32_t pbWeapons = 0;                    // was 0x2A2F90 (gp - 0x6860)
+        Pointer<CDngStatusData> pbWeapons;                    // was 0x2A2F90 (gp - 0x6860)
         // The personal board (PERSONAL_BOARD: its menu kind first; InitPersonalBoardMode; PersonalBoardTagDraw...).
-        uint32_t pbBoard = 0;                      // was 0x2A2F98 (gp - 0x6858)
+        Pointer<PersonalBoard> pbBoard;                      // was 0x2A2F98 (gp - 0x6858)
         // The item and weapon menus:
         // The menu's fade on the screens it opens (-1 while it backs out; DrawBtlMenuBar, ItemMenuMainKey).
         int32_t menuScreenFade = -1;               // was 0x2A2020 (gp - 0x77D0)
@@ -1367,14 +1409,14 @@ namespace dc::decomp
         // The weapon menu's blink frame (WeaponMenuDraw: % 50, wrapped at 1000001).
         int32_t weaponMenuBlink = 0;               // was 0x2A2D9C (gp - 0x6A54)
         // Its first-draw byte.
-        uint8_t weaponMenuBlinkSet = 0;            // was 0x2A2DA0 (gp - 0x6A50)
+        int8_t weaponMenuBlinkSet = 0;            // was 0x2A2DA0 (gp - 0x6A50)
         // The menus' core state:
         // The menus' language (the menu's texture and messages by it).
         int32_t menuLanguage = 1;                  // was 0x2A200C (gp - 0x77E4)
         // The menu's mode (the main menu's screens; the item views by it).
         uint32_t menuMode = 0;                     // was 0x2A2CC8 (gp - 0x6B28)
         // The menu's model buffer (the weapon and item models built in it).
-        uint32_t menuModelBuffer = 0;              // was 0x2A2CD4 (gp - 0x6B1C)
+        int32_t menuModelBuffer = 0;              // was 0x2A2CD4 (gp - 0x6B1C)
         // The menu's texture (reloaded on the screens' changes).
         uint32_t menuTexture = 0;                  // was 0x2A2CDC (gp - 0x6B14)
         // The menu's texture block (the weapon menu's, the personal board's).
@@ -1382,30 +1424,30 @@ namespace dc::decomp
         // The menu's equipped weapon's model (DngWeaponEquipModelBuild).
         uint32_t menuWeaponModel = 0;              // was 0x2A2CF0 (gp - 0x6B00)
         // The menu's weapon model read (1 while reading; SetWeaponBuildValue clears it).
-        uint32_t menuWeaponModelRead = 0;          // was 0x2A2CF4 (gp - 0x6AFC)
+        int32_t menuWeaponModelRead = 0;          // was 0x2A2CF4 (gp - 0x6AFC)
         // The menu's character (its CCharacter, stepped in the menus).
-        uint32_t menuChara = 0;                    // was 0x2A2CFC (gp - 0x6AF4)
+        int32_t menuChara = 0;                    // was 0x2A2CFC (gp - 0x6AF4)
         // The menu's weapon (its WEAPON_HAVE; its model read, its messages).
-        uint32_t menuWeapon = 0;                   // was 0x2A2D04 (gp - 0x6AEC)
+        Pointer<WeaponHave> menuWeapon;                   // was 0x2A2D04 (gp - 0x6AEC)
         // The menu's items (the status' items: their count from + 0xE).
-        uint32_t menuItems = 0;                    // was 0x2A2D50 (gp - 0x6AA0)
+        Pointer<ItemPack> menuItems;                    // was 0x2A2D50 (gp - 0x6AA0)
         // The menu's have data (InitHaveData, MenuDataSwap).
-        uint32_t menuHaveData = 0;                 // was 0x2A2D64 (gp - 0x6A8C)
+        Pointer<HaveItem> menuHaveData;                 // was 0x2A2D64 (gp - 0x6A8C)
         // The weapon select's wave (a float, its sinf phase).
-        uint32_t weaponSelectWave = 0;             // was 0x2A2D68 (gp - 0x6A88)
+        Float weaponSelectWave = 0.0f;             // was 0x2A2D68 (gp - 0x6A88)
         // The weapon select's scroll (a float).
-        uint32_t weaponSelectScroll = 0;           // was 0x2A2D6C (gp - 0x6A84)
+        Float weaponSelectScroll = 0.0f;           // was 0x2A2D6C (gp - 0x6A84)
         // The weapon select's scroll speed (a float, 2.0 at its start).
-        uint32_t weaponSelectSpeed = 0;            // was 0x2A2D70 (gp - 0x6A80)
+        Float weaponSelectSpeed = 0.0f;            // was 0x2A2D70 (gp - 0x6A80)
         // The menus' user status, textures; the system message; the dungeon's weapon flag:
         // The system message's entry (0x1CBCA00, 16 bytes each; LoadSystemMessage, InitSystemMes, InitMenuMesSet).
         uint32_t systemMesEntry = 0;               // was 0x2A2528 (gp - 0x72C8)
         // The menu's user status (its CUserStatus: the characters, their weapons at + 0xAA8 each).
-        uint32_t menuUserStatus = 0;               // was 0x2A2CC4 (gp - 0x6B2C)
+        Pointer<CDngStatusData> menuUserStatus;               // was 0x2A2CC4 (gp - 0x6B2C)
         // The "wepstatus" texture (BtlMenuTexBlockEnter; the weapon status' draws).
         uint32_t wepStatusTexture = 0;             // was 0x2A2D1C (gp - 0x6AD4)
         // The "perbrd" texture (BtlMenuTexBlockEnter; the menus' boards, cursors and marks).
-        uint32_t perBrdTexture = 0;                // was 0x2A2F94 (gp - 0x685C)
+        Pointer<CTexture> perBrdTexture;                // was 0x2A2F94 (gp - 0x685C)
         // The dungeon's weapon frame flag (set after the character turns; EquipWeaponFrame, LoadWeapon2,
         // SwordDmgCheck1).
         uint32_t dunWeaponFlag = 0;                // was 0x2A34E4 (gp - 0x630C)
@@ -1413,7 +1455,7 @@ namespace dc::decomp
         // The debug information's page (DebugInfomationIF cycles it; DebugInfomationDraw).
         uint32_t debugInfoPage = 0;                // was 0x2A2BD4 (gp - 0x6C1C)
         // The random map's count (buildRandomMap, setRoomDivid, setRoomObject).
-        uint32_t randomMapCount = 0;               // was 0x2A2BF4 (gp - 0x6BFC)
+        int32_t randomMapCount = 0;               // was 0x2A2BF4 (gp - 0x6BFC)
         // The opening's pause (the cues, the face changes and the water rings stop while it is set).
         uint32_t opPause = 0;                      // was 0x2A2FF8 (gp - 0x67F8)
         // The opening script's entries read (OPAnalyz).
@@ -1421,9 +1463,9 @@ namespace dc::decomp
         // The opening script's entry's arguments read (the title's checkArg).
         uint32_t opScriptArgs = 0;                 // was 0x2A3090 (gp - 0x6760)
         // The title's camera (from 0x1DEFF9C; InitProcA, DrawProcB / C / H).
-        uint32_t titleCamera = 0;                  // was 0x2A33A0 (gp - 0x6450)
+        int32_t titleCamera = 0;                  // was 0x2A33A0 (gp - 0x6450)
         // The dungeon's follow camera (its CCameraFollow; CameraAutoMove, the eye camera, the battle).
-        uint32_t dunCamera = 0;                    // was 0x2A3498 (gp - 0x6358)
+        Pointer<CCamera> dunCamera;                    // was 0x2A3498 (gp - 0x6358)
         // The dungeon's event manager (0x1DF36B0, its CDungeonEventMan; _SET_EVENT_SW, the debug information).
         uint32_t dunEventMan = 0;                  // was 0x2A34C0 (gp - 0x6330)
         // The dungeon's keys and actions:
@@ -1432,39 +1474,39 @@ namespace dc::decomp
         // The dungeon's current shot effect (the keys' shots, the weapon's effect).
         uint32_t dunShotEffect = 0;                // was 0x2A34EC (gp - 0x6304)
         // The dungeon's player character (its CCharacter; its weapon's effect on its frame at + 0xBC).
-        uint32_t dunPlayerChara = 0;               // was 0x2A34F0 (gp - 0x6300)
+        Pointer<CCharacter> dunPlayerChara;               // was 0x2A34F0 (gp - 0x6300)
         // The battle told of an action (the keys' On routines set it).
         uint32_t dunBattleTold = 0;                // was 0x2A356C (gp - 0x6284)
         // The dungeon's target (the shots and the camera aim at it).
         uint32_t dunTarget = 0;                    // was 0x2A3588 (gp - 0x6268)
         // The shops:
         // The shop's party (the characters' data the shop reads).
-        uint32_t shopParty = 0;                    // was 0x2A2C74 (gp - 0x6B7C)
+        Pointer<CDngStatusData> shopParty;                    // was 0x2A2C74 (gp - 0x6B7C)
         // The shop's bag (the items carried).
-        uint32_t shopBag = 0;                      // was 0x2A2C7C (gp - 0x6B74)
+        Pointer<CStockItem> shopBag;                      // was 0x2A2C7C (gp - 0x6B74)
         // The shop's flags.
-        uint32_t shopFlags = 0;                    // was 0x2A2C80 (gp - 0x6B70)
+        int32_t shopFlags = 0;                    // was 0x2A2C80 (gp - 0x6B70)
         // The shop's items' flags.
         uint32_t shopItemFlags = 0;                // was 0x2A2C84 (gp - 0x6B6C)
         // The shop's weapons' flags.
-        uint32_t shopWeaponFlags = 0;              // was 0x2A2C88 (gp - 0x6B68)
+        int32_t shopWeaponFlags = 0;              // was 0x2A2C88 (gp - 0x6B68)
         // The shop's attachments' flags.
-        uint32_t shopAttachFlags = 0;              // was 0x2A2C8C (gp - 0x6B64)
+        int32_t shopAttachFlags = 0;              // was 0x2A2C8C (gp - 0x6B64)
         // The shop's goods' list.
-        uint32_t shopList = 0;                     // was 0x2A2C90 (gp - 0x6B60)
+        Pointer<ShopGood> shopList;                     // was 0x2A2C90 (gp - 0x6B60)
         // The shop's items had (0x1D90108; ShopMenuInit).
-        uint32_t shopHaveItems = 0;                // was 0x2A2CA8 (gp - 0x6B48)
+        Pointer<HaveItem> shopHaveItems;                // was 0x2A2CA8 (gp - 0x6B48)
         // The shop's weapons had (0x1D9011C; InitHaveWep).
-        uint32_t shopHaveWeapons = 0;              // was 0x2A2CAC (gp - 0x6B44)
+        Pointer<WeaponHave> shopHaveWeapons;              // was 0x2A2CAC (gp - 0x6B44)
         // The shop's attachments had (0x1D90214; InitHaveAttach).
-        uint32_t shopHaveAttach = 0;               // was 0x2A2CB0 (gp - 0x6B40)
+        Pointer<AttachList> shopHaveAttach;               // was 0x2A2CB0 (gp - 0x6B40)
         // The shop's no-input frames (a half; ShopNoInput, the icons' moves).
         int16_t shopNoInput = 0;                   // was 0x2A2CB4 (gp - 0x6B3C)
         // The title's objects and scenes:
         // The title's object animations set (SetObjAnime: 144-byte entries; the scenes' inits clear it).
-        uint32_t opObjAnimeCount = 0;              // was 0x2A30A4 (gp - 0x674C)
+        int32_t opObjAnimeCount = 0;              // was 0x2A30A4 (gp - 0x674C)
         // The title's objects (16-byte entries at 0x1E1D720; the scenes' inits clear it).
-        uint32_t opObjCount = 0;                   // was 0x2A30A8 (gp - 0x6748)
+        int32_t opObjCount = 0;                   // was 0x2A30A8 (gp - 0x6748)
         // The title scene's slot (0x11B0-byte entries; -1 none; the scenes' inits).
         int32_t titleSceneSlot = 0;                // was 0x2A33B0 (gp - 0x6440)
         // The monsters' units, damage and drops:
@@ -1477,34 +1519,34 @@ namespace dc::decomp
         // The dungeon's hit values (the damage shown: HitValueEntry; CheckDmg, CheckPosition).
         uint32_t dunHitValues = 0;                 // was 0x2A35D0 (gp - 0x6220)
         // The dungeon's monster data (BtLoadMonstor, SetupBaseModel, CMonstorUnit::Step).
-        uint32_t dunMonsterData = 0;               // was 0x2A35D8 (gp - 0x6218)
+        Pointer<CShotEffectPack> dunMonsterData;               // was 0x2A35D8 (gp - 0x6218)
         // Its first-call byte.
-        uint8_t monDmgStaticSet = 0;               // was 0x2A2C6C (gp - 0x6B84)
+        int8_t monDmgStaticSet = 0;               // was 0x2A2C6C (gp - 0x6B84)
         // The dungeon's number and collision data:
         // The dungeon's number (0..; set on the dungeon's start and loads; its files and maps by it).
-        uint32_t dunNumber = 0;                    // was 0x2A3594 (gp - 0x625C)
+        int32_t dunNumber = 0;                    // was 0x2A3594 (gp - 0x625C)
         // The floor's collision data (its CCollisionData: the shots', bombs' and monsters' hits).
-        uint32_t dunCollision = 0;                 // was 0x2A35E0 (gp - 0x6210)
+        Pointer<CCollisionData> dunCollision;                 // was 0x2A35E0 (gp - 0x6210)
         // The option menu:
         // The option menu's config (an SV_CONFIG_SYS * into the save data: GetConfigData; InitMenuOption,
         // ExitMenuOption).
-        uint32_t menuOptionConfig = 0;             // was 0x2A2F04 (gp - 0x68EC)
+        Pointer<CSaveData> menuOptionConfig;             // was 0x2A2F04 (gp - 0x68EC)
         // The dungeon-entry menu:
         // The dungeon-entry menu's frames while loading (InitDunEnterMenu clears it, DunEnterMenuKey counts).
         uint32_t dunEnterLoadFrame = 0;            // was 0x2A2F50 (gp - 0x68A0)
         // The dungeon-entry menu's dungeon status (a CDngStatusData * into the save data, from gp - 0x6388).
-        uint32_t dunEnterStatus = 0;               // was 0x2A2F5C (gp - 0x6894)
+        int32_t dunEnterStatus = 0;               // was 0x2A2F5C (gp - 0x6894)
         // The dungeon's status and its display:
         // The dungeon's CDngStatusData * (the save data's, + 0x540C; GameInit sets it; the warp and the cheats read
         // it).
-        uint32_t dunStatus = 0;                    // was 0x2A3468 (gp - 0x6388)
+        Pointer<CDngStatusData> dunStatus;                    // was 0x2A3468 (gp - 0x6388)
         // The alarm's alpha (BtStatusAlarmInit, BtStatusAlarmAnime; topStatusInfo draws with it).
         int32_t btAlarmAlpha = 0;                  // was 0x2A2B90 (gp - 0x6C60)
         // topStatusInfo's statics: two angles it adds a step to each frame (floats), each set once.
-        uint32_t statusPulseA = 0;                 // was 0x2A2BB8 (gp - 0x6C38)
-        uint8_t statusPulseASet = 0;               // was 0x2A2BBC (gp - 0x6C34)
-        uint32_t statusPulseB = 0;                 // was 0x2A2BC0 (gp - 0x6C30)
-        uint8_t statusPulseBSet = 0;               // was 0x2A2BC4 (gp - 0x6C2C)
+        Float statusPulseA = 0.0f;                 // was 0x2A2BB8 (gp - 0x6C38)
+        int8_t statusPulseASet = 0;               // was 0x2A2BBC (gp - 0x6C34)
+        Float statusPulseB = 0.0f;                 // was 0x2A2BC0 (gp - 0x6C30)
+        int8_t statusPulseBSet = 0;               // was 0x2A2BC4 (gp - 0x6C2C)
         // The floor's map made (BtCleatRandomMap, BtCleatFreeMap): the mini map and the status draw it.
         int32_t dunMapReady = 0;                   // was 0x2A359C (gp - 0x6254)
         // The status's pulse on (the dungeon's main loop; topStatusInfo).
@@ -1517,7 +1559,7 @@ namespace dc::decomp
         // An interior's free camera (pad 0x20 switches it; the camera's place kept).
         int32_t interiorFreeCamera = 1;            // was 0x2A1F90 (gp - 0x7860, .sdata = 1)
         // The game's CSaveData * (main sets it to save_data, 0x1CD4140).
-        uint32_t saveDataPtr = 0;                  // was 0x2A250C (gp - 0x72E4)
+        Pointer<CSaveData> saveDataPtr;                  // was 0x2A250C (gp - 0x72E4)
         // The dungeon main enters (LoaderLoop, the debug menu, EditLoop's map jumps).
         int32_t mainDungeon = 0;                   // was 0x2A2514 (gp - 0x72DC)
         // The loaded town (0..5; the warp reads it too).
@@ -1525,7 +1567,7 @@ namespace dc::decomp
         // EditInit's villager pick (EdSelectVillager).
         int32_t edVillagerPick = 0;                // was 0x2A2814 (gp - 0x6FDC)
         // The door's objects (+ 0x20 of its event's info; GotoInterior, the map info).
-        uint32_t edDoorObjects = 0;                // was 0x2A2824 (gp - 0x6FCC)
+        int32_t edDoorObjects = 0;                // was 0x2A2824 (gp - 0x6FCC)
         // The town's frames since it started (MainMode runs from the second).
         int32_t edFrames = 0;                      // was 0x2A2880 (gp - 0x6F70)
         // Frames since the last map jump (cleared by MapJump).
@@ -1551,56 +1593,56 @@ namespace dc::decomp
         // The background read's frames (to 140).
         int32_t edLoadFrames = 0;                  // was 0x2A2930 (gp - 0x6EC0)
         // The edit cursor's angle (a float).
-        uint32_t edAngle = 0;                      // was 0x2A2934 (gp - 0x6EBC)
+        int32_t edAngle = 0;                      // was 0x2A2934 (gp - 0x6EBC)
         // Its last angle (a float).
         uint32_t edAngleWas = 0;                   // was 0x2A2938 (gp - 0x6EB8)
         // Its angle now (a float).
-        uint32_t edAngleNow = 0;                   // was 0x2A293C (gp - 0x6EB4)
+        Float edAngleNow = 0.0f;                   // was 0x2A293C (gp - 0x6EB4)
         // The cursor's last parts.
         int32_t edPartsWas = 0;                    // was 0x2A2944 (gp - 0x6EAC)
         // EditLoop's statics: a word it sets to -1 once and never reads.
         int32_t edViewLast = 0;                    // was 0x2A2958 (gp - 0x6E98)
-        uint8_t edViewLastSet = 0;                 // was 0x2A295C (gp - 0x6E94)
+        int8_t edViewLastSet = 0;                 // was 0x2A295C (gp - 0x6E94)
         // The map list's top row (14 shown) and cursor.
         int32_t edMapListTop = 0;                  // was 0x2A2960 (gp - 0x6E90)
-        uint8_t edMapListTopSet = 0;               // was 0x2A2964 (gp - 0x6E8C)
+        int8_t edMapListTopSet = 0;               // was 0x2A2964 (gp - 0x6E8C)
         int32_t edMapListCursor = 0;               // was 0x2A2968 (gp - 0x6E88)
-        uint8_t edMapListCursorSet = 0;            // was 0x2A296C (gp - 0x6E84)
+        int8_t edMapListCursorSet = 0;            // was 0x2A296C (gp - 0x6E84)
         // Two words it clears once and never reads.
         int32_t edListUnused = 0;                  // was 0x2A2970 (gp - 0x6E80)
-        uint8_t edListUnusedSet = 0;               // was 0x2A2974 (gp - 0x6E7C)
+        int8_t edListUnusedSet = 0;               // was 0x2A2974 (gp - 0x6E7C)
         int32_t edModeUnused = 0;                  // was 0x2A2978 (gp - 0x6E78)
-        uint8_t edModeUnusedSet = 0;               // was 0x2A297C (gp - 0x6E74)
+        int8_t edModeUnusedSet = 0;               // was 0x2A297C (gp - 0x6E74)
         // Frames after the pad's 0x80 clears the events (4).
         int32_t edEventClearDelay = 0;             // was 0x2A2980 (gp - 0x6E70)
-        uint8_t edEventClearDelaySet = 0;          // was 0x2A2984 (gp - 0x6E6C)
+        int8_t edEventClearDelaySet = 0;          // was 0x2A2984 (gp - 0x6E6C)
         // The mode to return to (GameMode).
         int32_t edReturnMode = 0;                  // was 0x2A2988 (gp - 0x6E68)
         // EditLoop's answer after a map jump (1).
         int32_t edJumpResult = 0;                  // was 0x2A298C (gp - 0x6E64)
-        uint8_t edJumpResultSet = 0;               // was 0x2A2990 (gp - 0x6E60)
+        int8_t edJumpResultSet = 0;               // was 0x2A2990 (gp - 0x6E60)
         // EditInLoop's GameMode: 0 free walk, 1 talk, 4 event (the warp reads it too).
         int32_t interiorGameMode = 0;              // was 0x2A2A84 (gp - 0x6D6C)
         // A word of the map info's (EditInInit and EditInLoop clear it).
         int32_t interiorMapWord = 0;               // was 0x2A2A8C (gp - 0x6D64)
         // The interior's boxes (LoadData).
-        uint32_t interiorBoxes = 0;                // was 0x2A2A90 (gp - 0x6D60)
+        int32_t interiorBoxes = 0;                // was 0x2A2A90 (gp - 0x6D60)
         // A word of the door's (ClothStep, EdDoorOpenSe).
         int32_t interiorDoorWord = 0;              // was 0x2A2A94 (gp - 0x6D5C)
         // The interior's camera mode.
-        int32_t interiorCamera = 0;                // was 0x2A2A98 (gp - 0x6D58)
+        Pointer<CCamera> interiorCamera;                // was 0x2A2A98 (gp - 0x6D58)
         // The interior's scale (a float).
-        uint32_t interiorScale = 0;                // was 0x2A2AA0 (gp - 0x6D50)
+        Float interiorScale = 0.0f;                // was 0x2A2AA0 (gp - 0x6D50)
         // The interior's object animations (32).
-        uint32_t interiorObjAnimes = 0;            // was 0x2A2AA4 (gp - 0x6D4C)
+        int32_t interiorObjAnimes = 0;            // was 0x2A2AA4 (gp - 0x6D4C)
         // The interior's four event words.
         int32_t interiorEvents[4] = {};            // was 0x2A2AC0 (gp - 0x6D30)
         // EditInLoop's statics: as EditLoop's.
         int32_t interiorEventClearDelay = 0;       // was 0x2A2AD0 (gp - 0x6D20)
-        uint8_t interiorEventClearDelaySet = 0;    // was 0x2A2AD4 (gp - 0x6D1C)
+        int8_t interiorEventClearDelaySet = 0;    // was 0x2A2AD4 (gp - 0x6D1C)
         int32_t interiorReturnMode = 0;            // was 0x2A2AD8 (gp - 0x6D18)
         int32_t interiorJumpResult = 0;            // was 0x2A2ADC (gp - 0x6D14)
-        uint8_t interiorJumpResultSet = 0;         // was 0x2A2AE0 (gp - 0x6D10)
+        int8_t interiorJumpResultSet = 0;         // was 0x2A2AE0 (gp - 0x6D10)
         // The map move's escape (mapmove, the menus, the events).
         int32_t mapEscape = 0;                     // was 0x2A2CBC (gp - 0x6B34)
         // The town's loop and its modes:
@@ -1620,23 +1662,23 @@ namespace dc::decomp
         // The town's system event to start (RunSystemEvent).
         int32_t startSystemEvent = 0;              // was 0x2A28C4 (gp - 0x6F2C)
         // The town's ground (its pEditGround: EditMode, EventMode, GetCollision, CheckEditToWalk).
-        uint32_t editGround = 0;                   // was 0x2A28D8 (gp - 0x6F18)
+        Pointer<CEditGround> editGround;                   // was 0x2A28D8 (gp - 0x6F18)
         // The camera while talking (TalkMode's NowCamera).
-        uint32_t talkCamera = 0;                   // was 0x2A28F0 (gp - 0x6F00)
+        Pointer<CCamera> talkCamera;                   // was 0x2A28F0 (gp - 0x6F00)
         // A door opening (OpenDoorMode).
         int32_t doorOpen = 0;                      // was 0x2A2924 (gp - 0x6ECC)
         // The town's debug move (CheckEditToWalk).
         int32_t edDebugMove = 0;                   // was 0x2A273C (gp - 0x70B4)
         // ParamDraw's: the part whose name it shows (-1: none), the part in focus, the frames its name has shown.
         int32_t partsNameNum = -1;                 // was 0x2A1F64 (gp - 0x788C)
-        int32_t nowFocusParts = 0;                 // was 0x2A2940 (gp - 0x6EB0)
+        Pointer<CMapParts> nowFocusParts;                 // was 0x2A2940 (gp - 0x6EB0)
         int32_t drawPartsNameCount = 0;            // was 0x2A2948 (gp - 0x6EA8)
         // Inside a house (the script's CHECK_PLACE), and the music before going in (SET_OUT_BGM_NO, GET_OUT_BGM_NO).
         int32_t edInterior = 0;                    // was 0x2A281C (gp - 0x6FD4)
         int32_t edBeforeInBgm = 0;                 // was 0x2A2830 (gp - 0x6FC0)
         // The inside view's own: its character (VillagerCollision), its parts' count (GetCollision), the event and the
         // system event to start (RunEvent, RunSystemEvent).
-        uint32_t interiorChara = 0;                // was 0x2A2A9C (gp - 0x6D54)
+        Pointer<CMainChara> interiorChara;                // was 0x2A2A9C (gp - 0x6D54)
         int32_t interiorPartsNum = 0;              // was 0x2A2AAC (gp - 0x6D44)
         int32_t interiorStartEvent = 0;            // was 0x2A2AB8 (gp - 0x6D38)
         int32_t interiorSystemEvent = 0;           // was 0x2A2ABC (gp - 0x6D34)
@@ -1648,10 +1690,10 @@ namespace dc::decomp
         int32_t simpleEvent = 0;                   // was 0x2A2A04 (gp - 0x6DEC)
         // CGamePad::UpDate's statics: a frame count and its set-once flag (a byte).
         int32_t padRepeatCount = 0;                // was 0x2A23A8 (gp - 0x7448)
-        uint8_t padCountSet = 0;                   // was 0x2A23AC (gp - 0x7444)
+        int8_t padCountSet = 0;                   // was 0x2A23AC (gp - 0x7444)
         // The maps in play, the town's character and scripts, the dungeon's floor map and weapon:
         // The town's character (a CCharacter *, 0x1D331C0 from the start; EdLoadMainChara loads it).
-        uint32_t edChara = 0x1D331C0u;             // was 0x2A1F54 (gp - 0x789C)
+        Pointer<CMainChara> edChara = Pointer<CMainChara>(0x1D331C0u);             // was 0x2A1F54 (gp - 0x789C)
         // The map in play (the towns' and the dungeons' number; the warp reads it).
         int32_t mapNo = 0;                         // was 0x2A2518 (gp - 0x72D8)
         // The town's event scripts and system event scripts (LoadScript loads them).
@@ -1659,17 +1701,17 @@ namespace dc::decomp
         uint32_t edSystemEventData = 0;            // was 0x2A2858 (gp - 0x6F98)
         // The inside view's info (its LoadScript; its map info's tags write the light, fog, colour and projection
         // there).
-        uint32_t interiorInfo = 0;                 // was 0x2A2A80 (gp - 0x6D70)
+        Pointer<InteriorInfo> interiorInfo;                 // was 0x2A2A80 (gp - 0x6D70)
         // The dungeon's floor map (a CDungeonMap *).
-        uint32_t nowDngMap = 0;                    // was 0x2A34B8 (gp - 0x6338)
+        Pointer<DngMap> nowDngMap;                    // was 0x2A34B8 (gp - 0x6338)
         // The equipped weapon (a WEAPON_HAVE * into the save data).
-        uint32_t nowWeaponHave = 0;                // was 0x2A34F4 (gp - 0x62FC)
+        Pointer<WeaponHave> nowWeaponHave;                // was 0x2A34F4 (gp - 0x62FC)
         // The read buffer (read_buffer): where the files read from the disc land before they are unpacked (each loader
         // sets it: the menus, the towns, the inside view, the dungeon, the opening, the fishing).
-        uint32_t readBuffer = 0;                   // was 0x2A2384 (gp - 0x746C)
+        int32_t readBuffer = 0;                   // was 0x2A2384 (gp - 0x746C)
         // The monster units' table in play (NowMonstorUnit: 0x510 bytes a unit, the current one at + 0x90; the
         // dungeon's monster scripts reach their units through it).
-        uint32_t nowMonstorUnit = 0;               // was 0x2A34D0 (gp - 0x6320)
+        Pointer<CMonstorUnit> nowMonstorUnit;               // was 0x2A34D0 (gp - 0x6320)
         // CRunEffect::Draw's switch (sw): flipped each step, which side the dust puffs on.
         uint32_t runDustSide = 0;                  // was 0x2A2668 (gp - 0x7188)
         // CTextureAnime::stop_anime: the texture animations held (the town editor's event mode, the draw's pause).
@@ -1681,43 +1723,43 @@ namespace dc::decomp
         // BtlMenuReadEndFlag: the menu's textures all read.
         uint32_t battleMenuReadEnd = 0;            // was 0x2A2CD8 (gp - 0x6B18)
         // BtlHelpWinAlpha: the menu's help window's alpha (its fade).
-        uint32_t battleHelpAlpha = 0;              // was 0x2A2D3C (gp - 0x6AB4)
+        int32_t battleHelpAlpha = 0;              // was 0x2A2D3C (gp - 0x6AB4)
         // BtEquipMasuisyou: the magic crystal (the minimap's monsters) equipped.
         uint32_t equipMasuisyou = 0;               // was 0x2A35A0 (gp - 0x6250)
         // BattleMenuFlag: the battle menu's state, set by the item, weapon and map menus and cleared on their exit.
-        uint32_t battleMenuFlag = 0xFFFFFFFFu;     // was 0x2A2010 (gp - 0x77E0)
+        int32_t battleMenuFlag = -1;     // was 0x2A2010 (gp - 0x77E0)
         // BtlEffectCt: the menu's level-up effect's timer (a float's bits).
-        uint32_t battleEffectCount = 0;            // was 0x2A2D74 (gp - 0x6A7C)
+        Float battleEffectCount = 0.0f;            // was 0x2A2D74 (gp - 0x6A7C)
         // StayTex: the menus' resident texture (set by their inits, read by their draws).
         uint32_t stayTexture = 0;                  // was 0x2A2E90 (gp - 0x6960)
         // NowDranMapField: the dungeon's current map field (a CDranMapField *).
-        uint32_t nowDranMapField = 0;              // was 0x2A34BC (gp - 0x6334)
+        Pointer<DranMapField> nowDranMapField;              // was 0x2A34BC (gp - 0x6334)
         // setTexAnimCnt: setTexAnim's counter (its texture animation's frame).
         uint32_t setTexAnimCount = 0;              // was 0x2A2AFC (gp - 0x6CF4)
         // setTexAnimCntf: setTexAnim's float counter (its bits), reset to 0 by it.
-        uint32_t setTexAnimTime = 0;               // was 0x2A2B00 (gp - 0x6CF0)
+        Float setTexAnimTime = 0.0f;               // was 0x2A2B00 (gp - 0x6CF0)
         // MesAbsDrawOff: the message windows' absolute-draw switch (DrawMesWin and DrawMesWin_sub read it).
         uint32_t mesAbsDrawOff = 0;                // was 0x2A25A4 (gp - 0x724C)
         // EditMapInfo: the town editor's map table (an EDIT_MAP_INFO *).
-        uint32_t editMapList = 0;                  // was 0x2A2850 (gp - 0x6FA0)
+        Pointer<EditMapInfo> editMapList;                  // was 0x2A2850 (gp - 0x6FA0)
         // NowTime: the town's clock (a float's bits; EdGetClock and EdSetClock).
-        uint32_t editNowTime = 0;                  // was 0x2A28F4 (gp - 0x6EFC)
+        Float editNowTime = 0.0f;                  // was 0x2A28F4 (gp - 0x6EFC)
         // LanguageCode: the game's language (LoadSystemMessage, the menus' and the scripts' file names).
-        uint32_t languageCode = 1;                 // was 0x2A1E88 (gp - 0x7968)
+        int32_t languageCode = 1;                 // was 0x2A1E88 (gp - 0x7968)
         // NextMapNo: the map the town loop goes to next (main, MapJump, MenuLoop; the port's warp).
         uint32_t nextMapNo = 0xFFFFFFFFu;          // was 0x2A1E90 (gp - 0x7960)
         // StartEventNo: the event a map starts with (main, MapJump, EditInit).
-        uint32_t startEventNo = 0;                 // was 0x2A2524 (gp - 0x72CC)
+        int32_t startEventNo = 0;                 // was 0x2A2524 (gp - 0x72CC)
         // exit_loop: the town editor's loop ends (EdExitLoop sets it; the port's warp reads it).
         uint32_t editExitLoop = 0;                 // was 0x2A287C (gp - 0x6F74)
         // Cursor: the language select's cursor (LangsetInit, LangsetLoop).
-        uint32_t langsetCursor = 0;                // was 0x2A2FDC (gp - 0x6814)
+        int32_t langsetCursor = 0;                // was 0x2A2FDC (gp - 0x6814)
         // Proc: the language select's step (LangsetInit, LangsetLoop).
         uint32_t langsetProc = 0;                  // was 0x2A2FE0 (gp - 0x6810)
         // DmaCH8: DMA channel 8's register block (0x1000D000), set by MGInit.
         uint32_t dmaCh8 = 0;                       // was 0x2A23C0 (gp - 0x7430)
         // CursorVibeCnt: the menus' cursor wobble counter (the battle, edit, shop and title menus).
-        uint32_t cursorVibeCnt = 0;                // was 0x2A2EE8 (gp - 0x6908)
+        int32_t cursorVibeCnt = 0;                // was 0x2A2EE8 (gp - 0x6908)
         // end_flag: the loading screen is over (check_now_loading, init_now_loading; its vblank callback returns at
         // once).
         uint32_t loadingEnd = 1;                   // was 0x2A1ED0 (gp - 0x7920)
@@ -1726,15 +1768,15 @@ namespace dc::decomp
         // call_back_active: VSyncCallBack is running (MGInitVSyncCallBack waits while it is).
         uint32_t vsyncCallbackActive = 0;          // was 0x2A240C (gp - 0x73E4)
         // nl_start_cnt: the loading screen's frames before it shows (init_now_loading, VSyncCallBack_Load).
-        uint32_t loadingStartCount = 0;            // was 0x2A25BC (gp - 0x7234)
+        int32_t loadingStartCount = 0;            // was 0x2A25BC (gp - 0x7234)
         // col_cnt: the loading screen's fade (a float).
-        uint32_t loadingColour = 0;                // was 0x2A25C0 (gp - 0x7230)
+        Float loadingColour = 0.0f;                // was 0x2A25C0 (gp - 0x7230)
         // col_add: the fade's step (a float).
-        uint32_t loadingColourStep = 0;            // was 0x2A25C4 (gp - 0x722C)
+        Float loadingColourStep = 0.0f;            // was 0x2A25C4 (gp - 0x722C)
         // logo_count: the loading screen's logo animation.
         uint32_t loadingLogoCount = 0;             // was 0x2A25C8 (gp - 0x7228)
         // count: the loading screen's frame count.
-        uint32_t loadingCount = 0;                 // was 0x2A25CC (gp - 0x7224)
+        int32_t loadingCount = 0;                 // was 0x2A25CC (gp - 0x7224)
         // map_title_no: the map whose title the loading screen shows (0x321: the logo).
         uint32_t loadingTitleNo = 0;               // was 0x2A25D0 (gp - 0x7220)
         // now_loading_vsync_end: VSyncCallBack_Load's frame is done (wait_now_loading_vsync spins on it).
@@ -1774,21 +1816,21 @@ namespace dc::decomp
         uint32_t captureFrameInit = 0;             // was 0x2A2448 (gp - 0x73A8)
         // WorkBuffer: the frame's work-buffer allocator (base, + 8 the 16-byte units used, + 0xC the capacity;
         // SetPacketReadBuffer, BufferAllClear, MGBeginFrame; the collision and the camera's walls take theirs from it).
-        uint32_t workBuffer = 0;                   // was 0x2A2388 (gp - 0x7468)
+        Pointer<CDataAlloc2> workBuffer;                   // was 0x2A2388 (gp - 0x7468)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
-        uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
+        Pointer<ScriptStackData> edWorldMapResult;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority
         // Scene A's sounds (OpA_SoundProcess): ten function statics, each a word and its started byte, 0x2A3124 +
         // 8 * i and the byte after (gp - 0x66CC.., .sbss): the music, four rests, a played flag, two reset words (the
         // second 128.0f), the next scene read and the sound file loaded.
         uint32_t opASound[10] = {};
-        uint8_t opASoundStarted[10] = {};
+        int8_t opASoundStarted[10] = {};
         uint32_t opCSound[7] = {};        // was 0x2A3210.. (gp - 0x65E0, every 8 bytes): OpC_SoundProcess's statics
         uint8_t opCSoundStarted[7] = {};  // was 0x2A3214.. (a byte each): their started guards
-        uint32_t opCMotion[3] = {};       // was 0x2A31F8.. (gp - 0x65F8, every 8 bytes): OpC_MotionProcess's statics
-        uint8_t opCMotionStarted[3] = {}; // was 0x2A31FC.. (a byte each): their started guards
+        Float opCMotion[3] = {};       // was 0x2A31F8.. (gp - 0x65F8, every 8 bytes): OpC_MotionProcess's statics
+        int8_t opCMotionStarted[3] = {}; // was 0x2A31FC.. (a byte each): their started guards
         uint32_t opCSoundFrame = 0;       // was 0x2A31F4 (gp - 0x65FC): scene C's sound cue frame (from kind 70)
         uint32_t opCEffectBuffer = 0;     // was 0x2A31D0 (gp - 0x6620): scene C's effect buffer (guest, 0x3200 bytes)
         uint32_t dunCharaShotData = 0;    // was 0x2A35DC (gp - 0x6214, .sbss): Osmond's / Ruby's effect file (guest)
@@ -1801,10 +1843,10 @@ namespace dc::decomp
                 opDSoundFade2Started = 0, opDSoundStopStarted = 0;
         int32_t opDStepRest = 0;        // was 0x2A32B0: the dancer's step sounds' rest (4 frames)
         int32_t opDMotionStep = 0;      // was 0x2A3278 (gp - 0x6578, .sbss): OpD_MotionProcess's last step seen
-        uint8_t opDMotionStarted = 0;   // was 0x2A327C (gp - 0x6574, .sbss, a byte): its guard
-        uint8_t opDStepRestStarted = 0; // was 0x2A32B4: its guard
+        int8_t opDMotionStarted = 0;   // was 0x2A327C (gp - 0x6574, .sbss, a byte): its guard
+        int8_t opDStepRestStarted = 0; // was 0x2A32B4: its guard
         uint32_t opDFade[3] = {};       // was 0x2A32B8.. (gp - 0x6538, every 8 bytes): OpD_DrawProcess's sprite fades
-        uint8_t opDFadeStarted[3] = {}; // was 0x2A32BC.. (a byte each): their started guards
+        int8_t opDFadeStarted[3] = {}; // was 0x2A32BC.. (a byte each): their started guards
         int32_t opDAmbient = 0;         // was 0x2A3270 (gp - 0x6580, .sbss): the sky's ambient (OpD_InitProcess: 0)
 
         // The battle's pickups (src/btmini.cpp, BtGetGateKey_Init / _Loop, BtGetAttach_Init / _Loop).
@@ -1812,13 +1854,13 @@ namespace dc::decomp
         int32_t btGetStep = 0;     // was 0x2A2C54 (gp - 0x6B9C, .sbss): the pickup's step, 0..3
         // Atla found in a dungeon (BtAtraGetShort_Loop, src/btmini.cpp): its message and the window's fade (a float).
         uint32_t btAtraShortMes = 0; // was 0x2A2C34 (gp - 0x6BBC, .sbss)
-        uint32_t btAtraMesFade = 0;  // was 0x2A352C (gp - 0x62C4, .sbss): 0.0f up to 128.0f by 4
+        Float btAtraMesFade = 0.0f;  // was 0x2A352C (gp - 0x62C4, .sbss): 0.0f up to 128.0f by 4
         uint32_t btItem = 0;      // was 0x2A2C2C (gp - 0x6BC4, .sbss): a treasure's or attachment's item
         uint32_t btItemCount = 0; // was 0x2A2C30 (gp - 0x6BC0, .sbss): its count (an attachment's volume)
         uint32_t btAtraShortStep = 0;   // was 0x2A2C1C (gp - 0x6BD4, .sbss): Atla found's step (0..5)
-        uint32_t btAtraShortRow = 0;    // was 0x2A2C38 (gp - 0x6BB8, .sbss): the floor's box that held Atla
+        int32_t btAtraShortRow = 0;    // was 0x2A2C38 (gp - 0x6BB8, .sbss): the floor's box that held Atla
         uint32_t btAtraShortEffect = 0; // was 0x2A3530 (gp - 0x62C0, .sbss): the sparkle's file (guest)
-        uint32_t btTreasureScale = 0; // was 0x2A3534 (gp - 0x62BC, .sbss): a small treasure box item's scale (float)
+        Float btTreasureScale = 0.0f; // was 0x2A3534 (gp - 0x62BC, .sbss): a small treasure box item's scale (float)
 
         // The analysis screen's background (src/editmenu.cpp, AnalyzeBackDraw; EditMenuSelect clears it).
         int16_t analyzeBackFrame = 0; // was 0x2A2E64 (gp - 0x698C, .sbss, a half): 0..269
@@ -1833,21 +1875,21 @@ namespace dc::decomp
         // BattleMenuTexEnter, given to Atla's window by MenuAtoraAfterFadeIn.
         uint32_t atoraMesFile = 0; // was 0x2A2ED0 (gp - 0x6920, .sbss)
         uint32_t editModeDayOn = 0;         // was 0x2A29AC (gp - 0x6E44, .sbss): MainEditMode's day counting on (1)
-        uint8_t editModeDayOnStarted = 0;   // was 0x2A29B0 (gp - 0x6E40, .sbss, a byte): its static's guard
+        int8_t editModeDayOnStarted = 0;   // was 0x2A29B0 (gp - 0x6E40, .sbss, a byte): its static's guard
         int32_t editModeWindow = 0;         // was 0x2A29B4 (gp - 0x6E3C, .sbss): the house whose windows it sets
-        uint8_t editModeWindowStarted = 0;  // was 0x2A29B8 (gp - 0x6E38, .sbss, a byte): its static's guard
+        int8_t editModeWindowStarted = 0;  // was 0x2A29B8 (gp - 0x6E38, .sbss, a byte): its static's guard
         int32_t editModeTimed = 0;          // was 0x2A29BC (gp - 0x6E34, .sbss): the next timed part it checks
-        uint8_t editModeTimedStarted = 0;   // was 0x2A29C0 (gp - 0x6E30, .sbss, a byte): its static's guard
+        int8_t editModeTimedStarted = 0;   // was 0x2A29C0 (gp - 0x6E30, .sbss, a byte): its static's guard
         int32_t editCursorZoom = 0;         // was 0x2A29C4 (gp - 0x6E2C, .sbss): MoveEditCursor's zoom (0..2)
-        uint8_t editCursorZoomStarted = 0;  // was 0x2A29C8 (gp - 0x6E28, .sbss, a byte): its static's guard
+        int8_t editCursorZoomStarted = 0;  // was 0x2A29C8 (gp - 0x6E28, .sbss, a byte): its static's guard
         int32_t editCursorStatic = 0;       // was 0x2A29CC (gp - 0x6E24, .sbss): its other static (only zeroed)
-        uint8_t editCursorStaticStarted = 0; // was 0x2A29D0 (gp - 0x6E20, .sbss, a byte): its static's guard
+        int8_t editCursorStaticStarted = 0; // was 0x2A29D0 (gp - 0x6E20, .sbss, a byte): its static's guard
         int32_t mapJumpLoaded = 0;   // was 0x2A2BCC (gp - 0x6C24, .sbss): BtMapJumpLoad's map is loaded (1)
         int32_t mapJumpMessages = 0; // was 0x2A2BD0 (gp - 0x6C20, .sbss): the floor band whose messages are loaded
         int32_t titleFlash = 0;        // was 0x2A340C (gp - 0x63E4, .sbss): scene A's lightning frames left
-        uint8_t titleFlashStarted = 0; // was 0x2A3410: its first-call byte
+        int8_t titleFlashStarted = 0; // was 0x2A3410: its first-call byte
         int32_t titleBright = 0;       // was 0x2A3414 (gp - 0x63DC): the lightning's brightness, 254 down by 2s
-        uint8_t titleBrightStarted = 0; // was 0x2A3418: its first-call byte
+        int8_t titleBrightStarted = 0; // was 0x2A3418: its first-call byte
         uint32_t titleThunderOnce = 0; // was 0x2A33C4 (gp - 0x642C): the thunder when the character passes 20
         uint32_t btBoxStep = 0;     // was 0x2A2C18 (gp - 0x6BD8, .sbss): a treasure box's step (10: an empty one)
         uint32_t btBigItem = 0;     // was 0x2A2C20 (gp - 0x6BD0): a big treasure box's item
@@ -1870,31 +1912,31 @@ namespace dc::decomp
         uint32_t battleMenuKataTexture = 0;     // was 0x2A2D28 (gp - 0x6AC8, .sbss): "kata"
         // The menus' copy of the save data's address (src/mainmenu.cpp BattleMenuInit, src/mapmove.cpp).
         uint32_t menuSaveData = 0; // was 0x2A2CC0 (gp - 0x6B30, .sbss)
-        uint32_t btBigScale = 0;  // was 0x2A354C (gp - 0x62A4, .sbss): a big treasure box item's scale (float bits)
-        uint32_t btBigTarget = 0; // was 0x2A2C28 (gp - 0x6BC8, .sbss): its full size, 1 or 2 (float bits)
-        uint32_t eventItemScroll = 0;  // was 0x2A2F2C (gp - 0x68C4, .sbss): the item list's scroll bar (float bits)
-        uint32_t eventItemX = 0;       // was 0x2A2F20 (gp - 0x68D0, .sbss): the event item list's x (float bits)
-        uint32_t eventItemY = 0;       // was 0x2A2F24 (gp - 0x68CC): its y (float bits)
+        Float btBigScale = 0.0f;  // was 0x2A354C (gp - 0x62A4, .sbss): a big treasure box item's scale
+        Float btBigTarget = 0.0f; // was 0x2A2C28 (gp - 0x6BC8, .sbss): its full size, 1 or 2
+        Float eventItemScroll = 0.0f;  // was 0x2A2F2C (gp - 0x68C4, .sbss): the item list's scroll bar
+        Float eventItemX = 0.0f;       // was 0x2A2F20 (gp - 0x68D0, .sbss): the event item list's x
+        Float eventItemY = 0.0f;       // was 0x2A2F24 (gp - 0x68CC): its y
         uint32_t eventItemRows = 0;    // was 0x2A2F28 (gp - 0x68C8): its rows' scrolled y, easing to the chosen row's
-        uint32_t eventItemCursorX = 0; // was 0x2A2F48 (gp - 0x68A8): its cursor's x, easing (float bits)
-        uint32_t eventItemCursorY = 0; // was 0x2A2F4C (gp - 0x68A4): its cursor's y, easing (float bits)
+        Float eventItemCursorX = 0.0f; // was 0x2A2F48 (gp - 0x68A8): its cursor's x, easing
+        Float eventItemCursorY = 0.0f; // was 0x2A2F4C (gp - 0x68A4): its cursor's y, easing
         uint32_t eventItemBoard = 0;     // was 0x2A2F30 (gp - 0x68C0): the event list's board texture ("eventmnu")
         uint32_t eventItemFishBoard = 0; // was 0x2A2F34 (gp - 0x68BC): the fishing list's ("fishmnu")
-        uint32_t eventItemPack = 0;      // was 0x2A2F38 (gp - 0x68B8): the bag (ITEM_PACK *) it lists
+        Pointer<ItemPack> eventItemPack;      // was 0x2A2F38 (gp - 0x68B8): the bag (ITEM_PACK *) it lists
         uint32_t eventItemBlock = 0;     // was 0x2A2F3C (gp - 0x68B4): its texture block
         uint32_t eventItemLoaded = 0;    // was 0x2A2F40 (gp - 0x68B0): its textures and messages loaded
-        uint32_t itemShopHeld = 0; // was 0x2A2C94 (gp - 0x6B5C, .sbss): the item shop's held goods (guest)
+        Pointer<ShopGood> itemShopHeld; // was 0x2A2C94 (gp - 0x6B5C, .sbss): the item shop's held goods (guest)
         uint32_t shopTexture = 0;  // was 0x2A2C78 (gp - 0x6B78, .sbss): "shop"'s texture (a guest pointer)
         uint32_t atoraVilTag = 0;  // was 0x2A2EBC (gp - 0x6934, .sbss): "viltag"'s texture (a guest pointer)
         uint32_t atoraVilName = 0; // was 0x2A2EC0 (gp - 0x6930, .sbss): "vilname"'s texture (a guest pointer)
         uint32_t itemIconTexture = 0; // was 0x2A2E98 (gp - 0x6958, .sbss): "itemicon"'s texture (a guest pointer)
-        uint32_t weaponIconTexture = 0; // was 0x2A2EA0 (gp - 0x6950, .sbss): "wepicon"'s texture (a guest pointer)
+        Pointer<CTexture> weaponIconTexture; // was 0x2A2EA0 (gp - 0x6950, .sbss): "wepicon"'s texture (a guest pointer)
         uint32_t mainMenuTexBlock3 = 0;    // was 0x2A2D00 (gp - 0x6AF0, .sbss): the main menu's 4th texture block
         uint32_t mainMenuLevelUpShown = 0; // was 0x2A2D78 (gp - 0x6A78, .sbss): a weapon's level-up shown
-        uint32_t editMenuMode = 0; // was 0x2A2E44 (gp - 0x69AC, .sbss): the town menu's mode (EditMenuLoop's 22)
+        int32_t editMenuMode = 0; // was 0x2A2E44 (gp - 0x69AC, .sbss): the town menu's mode (EditMenuLoop's 22)
         uint32_t editMenuSub = 0;       // was 0x2A2E4C (gp - 0x69A4, .sbss): the menu's sub-step (a count of frames)
         int16_t editMenuShown = 0;      // was 0x2A2E68 (gp - 0x6988, .sbss, a half): the icons moving, 1 away, 2 back
-        uint32_t editMenuShownTime = 0; // was 0x2A2E6C (gp - 0x6984, .sbss): their move's time (a float)
+        Float editMenuShownTime = 0.0f; // was 0x2A2E6C (gp - 0x6984, .sbss): their move's time (a float)
         int16_t editMenuReturned = 0;   // was 0x2A2E80 (gp - 0x6970, .sbss, a half): 1 back from a screen
         uint32_t itemViewFrame = 0; // was 0x2A2F84 (gp - 0x686C, .sbss): the item polygon view's model frame (guest)
         uint32_t itemViewLoaded = 0; // was 0x2A2F88 (gp - 0x6868, .sbss): its model loaded (key 0x20 ends the view)

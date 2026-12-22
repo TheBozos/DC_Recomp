@@ -1,6 +1,7 @@
 // CCharacter (0x1390b0..): accessors, and its frame's steps (Step, ShadowStep, ClothStep; world.h: charaStepHold).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -15,17 +16,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // void CCharacter::GetPosition(float *out): + 0x10, as sceVu0CopyVector.
     DC_FUNCTION(0x1390b0, "GetPosition__10CCharacterFPf", void, CCharacter_GetPosition, (int self, int out))
@@ -43,12 +33,11 @@ namespace dc::game
     // above 0. v0 cleared whole when not (f0 0 and f1 the fade, FCR31.C the compare, once it gets there).
     DC_FUNCTION(0x156670, "CheckDraw__12CNPCharacterFv", int, CNPCharacter_CheckDraw, (int self))
     {
-        uint32_t n = self;
-        if (!*Pointer<uint32_t>(n + 5228))
+        if (!*Pointer<uint32_t>(self + 5228))
             return 0;
-        if (!*Pointer<uint32_t>(n + 188))
+        if (!*Pointer<uint32_t>(self + 188))
             return 0;
-        if (asFloat(*Pointer<uint32_t>(n + 3308)) <= 0.0f)
+        if (asFloat(*Pointer<uint32_t>(self + 3308)) <= 0.0f)
             return 0;
         return 1;
     }
@@ -57,23 +46,16 @@ namespace dc::game
     // shadow (+ 0x1474). v1 the last flag read.
     DC_FUNCTION(0x1560f0, "ShadowStep__12CNPCharacterFv", void, CNPCharacter_ShadowStep, (int self))
     {
-        uint32_t n = self;
         bool c = true;
-        if (!*Pointer<uint32_t>(n + 5228))
+        if (!*Pointer<uint32_t>(self + 5228))
             c = false;
-        else if (!*Pointer<uint32_t>(n + 188))
+        else if (!*Pointer<uint32_t>(self + 188))
             c = false;
-        else if (!*Pointer<uint32_t>(n + 5236))
+        else if (!*Pointer<uint32_t>(self + 5236))
             c = false;
         if (!c)
             return;
         CCharacter_ShadowStep(self);
-    }
-
-    namespace
-    {
-        uint64_t sx64(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd64(uint64_t v) { return static_cast<int64_t>(v); }
     }
 
     // int CCharacter::GetMotionParam(int frame, int *offset, int *start, int *end, int *index): the motion whose
@@ -81,43 +63,33 @@ namespace dc::game
     // end (+ 0x400); the motion returned, frame - start in *offset, the others if asked for. None: v0 cleared whole.
     // The original's registers: t3 the slot, t2 the offset (-1), v1 the slot's address then what it last read; t4-t6
     // as it leaves them; the loop's head 0x1383C4.
-    DC_FUNCTION(0x1383b0, "GetMotionParam__10CCharacterFiPiPiPiPi", int, CCharacter_GetMotionParam, (int self, int frame2, int offset, int start, int end, int index))
+    DC_FUNCTION(0x1383b0, "GetMotionParam__10CCharacterFiPiPiPiPi", int, CCharacter_GetMotionParam, (int self, int frame2, int offset2, int start, int end, int index))
     {
-        int n, n2, i, n3, n4, n5, n6;
-        n = -1;
-        n2 = 0;
-        i = 0;
-        for (;;)
+        int n = -1;
+        int n2 = 0;
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (i >= 8)
-                goto L1;
-            loopTurned();
-            n3 = (i << 2) + self;
-            n4 = *Pointer<uint32_t>(n3 + 3104);
-            if (n4)
+            int n3 = *Pointer<uint32_t>(i * 4 + self + 3104);
+            if (n3)
             {
-                n5 = *Pointer<uint32_t>(n3 + 992);
-                if (frame2 >= n5)
+                int n4 = *Pointer<uint32_t>(i * 4 + self + 992);
+                if (frame2 >= n4 && frame2 < int(*Pointer<uint32_t>(i * 4 + self + 1024)))
                 {
-                    n6 = n3 + 1024;
-                    if (frame2 < int(*Pointer<uint32_t>(n3 + 1024)))
-                        break;
+                    n = frame2 - n4;
+                    n2 = n3;
+                    if (start)
+                        *Pointer<uint32_t>(start) = n4;
+                    if (end)
+                        *Pointer<uint32_t>(end) = *Pointer<uint32_t>(i * 4 + self + 1024);
+                    if (index)
+                        *Pointer<uint32_t>(index) = i;
+                    break;
                 }
             }
-            i++;
         }
-        n = frame2 - n5;
-        n2 = n4;
-        if (start)
-            *Pointer<uint32_t>(start) = n5;
-        if (end)
-            *Pointer<uint32_t>(end) = *Pointer<uint32_t>(n6);
-        if (index)
-            *Pointer<uint32_t>(index) = i;
-    L1:
         if (n < 0)
             return 0;
-        *Pointer<uint32_t>(offset) = n;
+        *Pointer<uint32_t>(offset2) = n;
         return n2;
     }
 
@@ -129,15 +101,15 @@ namespace dc::game
 
     // void CCharacter::SetPosition(float x, float y, float z): its own (0x156CD0), then its two frames' (+ 0xBC,
     // + 0xC0, CFrame::SetPosition, when there). s0 this, f22 f21 f20 x y z.
-    DC_FUNCTION(0x138fb0, "SetPosition__10CCharacterFfff", void, CCharacter_SetPosition3, (int self, Float x, Float y, Float z))
+    DC_FUNCTION(0x138fb0, "SetPosition__10CCharacterFfff", void, CCharacter_SetPosition3, (int self, Float x4, Float y4, Float z))
     {
-        CObject_SetPosition3(self, x, y, z);
+        CObject_SetPosition3(self, x4, y4, z);
         int n = *Pointer<uint32_t>(self + 188);
         if (n)
-            CFrame_SetPosition2(n, x, y, z);
+            CFrame_SetPosition2(n, x4, y4, z);
         int n2 = *Pointer<uint32_t>(self + 192);
         if (n2)
-            CFrame_SetPosition2(n2, x, y, z);
+            CFrame_SetPosition2(n2, x4, y4, z);
     }
 
     // void CCharacter::GetWorldPosition(float *out): its position from its virtual (vtable + 0xA0: GetPosition),
@@ -157,172 +129,163 @@ namespace dc::game
     DC_FUNCTION(0x138530, "Step__10CCharacterFv", void, CCharacter_Step, (Pointer<CCharacter> self))
     {
         Frame<0x60> frame;
+        Pointer<CharacterStepFrame> characterStepFrame(frame + 0x0);
         self->motionState = 0;
         if (int(self->motionNo) >= 0)
         {
-            Member(CharacterStepFrame, motionIndex, frame + 0x58) = -1;
+            characterStepFrame->motionIndex = -1;
             Pointer<MotionSlot> motionParam(CCharacter_GetMotionParam(self, self->motionNo, frame + 0x58, 0, 0, frame + 0x5c));
             if (motionParam && motionParam->motionInfo)
             {
-                Float time = asFloat(motionParam->state.time);
+                Float time = motionParam->state.time;
                 self->motionState = 2;
-                Pointer<MotionInfo> motionInfo(motionParam->motionInfo + (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4));
-                if (motionInfo && time >= Float(int(motionInfo->startFrame)))
+                Pointer<MotionInfo> motionInfo(motionParam->motionInfo.address + (characterStepFrame->motionIndex << 4));
+                if (motionInfo && time >= Float(motionInfo->startFrame))
                 {
-                    Float f = Float(int(motionInfo->endFrame));
-                    if (time <= f && f - asFloat(motionInfo->step) - asFloat(*Pointer<uint32_t>(0x2a18bc)) <= time)
+                    Float f2 = Float(motionInfo->endFrame);
+                    if (time <= f2 && f2 - motionInfo->step - 0.01f <= time)
                         self->motionState = 3;
                 }
-                motionParam->state.motion = Member(CharacterStepFrame, motionIndex, frame + 0x58);
+                motionParam->state.motion = characterStepFrame->motionIndex;
                 if (motionParam->state.motion != motionParam->state.motionPlaying)
                 {
                     int motionNo = self->motionNo;
                     if (motionNo != 1 && motionNo != 2)
                     {
-                        motionParam->state.nextKey = *Pointer<uint32_t>(motionParam->motionInfo + (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4));
+                        motionParam->state.nextKey = *Pointer<uint32_t>(motionParam->motionInfo.address + (characterStepFrame->motionIndex << 4));
                         self->motionState = 1;
                     }
                     else
                     {
-                        motionParam->state.nextKey = NextMotionTime_GET_EX(motionParam->motionInfo, motionParam.address + 16);
+                        motionParam->state.nextKey = NextMotionTime_GET_EX(motionParam->motionInfo, AddressOf(motionParam, state));
                         motionParam->state.nextKey += 2;
                     }
                 }
-                int n = (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4) + motionParam->motionInfo;
-                int n2 = n + 8;
+                int n = (characterStepFrame->motionIndex << 4) + motionParam->motionInfo.address;
                 Float f2 = asFloat(*Pointer<uint32_t>(n + 8));
-                Float blendStep = asFloat(motionParam->state.blendStep);
-                Float motionOverride = asFloat(self->motionOverride);
+                Float blendStep = motionParam->state.blendStep;
+                Float motionOverride = self->motionOverride;
                 if (motionOverride > 0.0f)
-                    *Pointer<uint32_t>(n2) = motionOverride.bits;
+                    *Pointer<uint32_t>(n + 8) = motionOverride.bits;
                 if (self->motionFlags & 1 || world().charaStepHold)
                 {
-                    *Pointer<uint32_t>((Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4) + motionParam->motionInfo + 8) = 0;
-                    motionParam->state.blendStep = 0;
+                    *Pointer<uint32_t>((characterStepFrame->motionIndex << 4) + motionParam->motionInfo.address + 8) = 0;
+                    motionParam->state.blendStep = 0.0f;
                 }
                 if (self->motionFlags & 2)
                 {
-                    int n3 = (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4) + motionParam->motionInfo;
-                    if (asFloat(*Pointer<uint32_t>(0x2a18bc)) + (asFloat(motionParam->state.time) + f2) >= Float(int(*Pointer<uint32_t>(n3 + 4))))
-                        *Pointer<uint32_t>(n3 + 8) = 0;
+                    int n2 = (characterStepFrame->motionIndex << 4) + motionParam->motionInfo.address;
+                    if (0.01f + (motionParam->state.time + f2) >= Float(int(*Pointer<uint32_t>(n2 + 4))))
+                        *Pointer<uint32_t>(n2 + 8) = 0;
                 }
                 if (self->motionFlags & 4)
                 {
-                    motionParam->state.blendStep = Float(1.0f).bits;
-                    motionParam->state.key = *Pointer<uint32_t>(motionParam->motionInfo + (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4));
-                    motionParam->state.nextKey = *Pointer<uint32_t>(motionParam->motionInfo + (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4));
-                    motionParam->state.time = Float(int(Pointer<MotionInfo>(motionParam->motionInfo + (Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4))->startFrame)).bits;
+                    motionParam->state.blendStep = 1.0f;
+                    motionParam->state.key = *Pointer<uint32_t>(motionParam->motionInfo.address + (characterStepFrame->motionIndex << 4));
+                    motionParam->state.nextKey = *Pointer<uint32_t>(motionParam->motionInfo.address + (characterStepFrame->motionIndex << 4));
+                    motionParam->state.time = Float(Pointer<MotionInfo>(motionParam->motionInfo.address + (characterStepFrame->motionIndex << 4))->startFrame);
                 }
                 self->motionFlags &= -5;
-                SetMotionEX(self->rootFrame, motionParam, motionParam->motionInfo, motionParam.address + 16, motionParam->frameInf);
-                int motionInfo2 = motionParam->motionInfo;
+                SetMotionEX(self->rootFrame, motionParam, motionParam->motionInfo, AddressOf(motionParam, state), motionParam->frameInf);
+                int motionInfo2 = motionParam->motionInfo.address;
                 if (motionInfo2)
                 {
-                    *Pointer<uint32_t>((Member(CharacterStepFrame, motionIndex, frame + 0x58) << 4) + motionInfo2 + 8) = f2.bits;
-                    motionParam->state.blendStep = blendStep.bits;
+                    *Pointer<uint32_t>((characterStepFrame->motionIndex << 4) + motionInfo2 + 8) = f2.bits;
+                    motionParam->state.blendStep = blendStep;
                 }
                 if (self->lightDim)
                 {
-                    Float f3 = asFloat(self->lightScale) - asFloat(*Pointer<uint32_t>(0x2a18c0));
-                    self->lightScale = f3.bits;
-                    Float lightScaleMin = asFloat(self->lightScaleMin);
+                    Float f3 = self->lightScale - 0.08f;
+                    self->lightScale = f3;
+                    Float lightScaleMin = self->lightScaleMin;
                     if (f3 < lightScaleMin)
-                        self->lightScale = lightScaleMin.bits;
+                        self->lightScale = lightScaleMin;
                 }
                 else
                 {
-                    Float f4 = asFloat(self->lightScale) + asFloat(*Pointer<uint32_t>(0x2a18c0));
-                    self->lightScale = f4.bits;
-                    if (f4 > 1.0f)
-                        self->lightScale = Float(1.0f).bits;
+                    Float f3 = self->lightScale + 0.08f;
+                    self->lightScale = f3;
+                    if (f3 > 1.0f)
+                        self->lightScale = 1.0f;
                 }
                 int tintTarget = self->tintTarget;
                 if (tintTarget >= 0 && tintTarget < 2)
                 {
                     for (int i = 0; turn(i < 3); i++)
                     {
-                        int n4 = i << 2;
-                        Pointer<CCharacter> character(n4 + self.address);
-                        int n5 = character.address + 3280;
-                        int n6 = 1;
-                        if (asFloat(Pointer<CCharacter>(n4 + self.address)->tintColors[self->tintTarget * 4]) <= asFloat(character->tint[0]))
-                            n6 = 0;
-                        if (n6)
+                        int n2 = 1;
+                        if (self->tintColors[self->tintTarget * 4 + i] <= self->tint[i])
+                            n2 = 0;
+                        if (n2)
                         {
-                            Element(CCharacter, tint, uint32_t(n5)) = (asFloat(Element(CCharacter, tint, uint32_t(n5))) + 10.0f).bits;
-                            Float tintColors = asFloat(Pointer<CCharacter>(n4 + self.address)->tintColors[self->tintTarget * 4]);
-                            if (tintColors < asFloat(Element(CCharacter, tint, uint32_t(n5))))
-                                Element(CCharacter, tint, uint32_t(n5)) = tintColors.bits;
+                            self->tint[i] += 10.0f;
+                            Float tintColors = self->tintColors[self->tintTarget * 4 + i];
+                            if (tintColors < self->tint[i])
+                                self->tint[i] = tintColors;
                         }
-                        Float tint = asFloat(Element(CCharacter, tint, uint32_t(n5)));
-                        if (asFloat(Pointer<CCharacter>(n4 + self.address)->tintColors[self->tintTarget * 4]) < tint)
+                        Float tint = self->tint[i];
+                        if (self->tintColors[self->tintTarget * 4 + i] < tint)
                         {
-                            Element(CCharacter, tint, uint32_t(n5)) = (tint - 10.0f).bits;
-                            Float tintColors2 = asFloat(Pointer<CCharacter>(n4 + self.address)->tintColors[self->tintTarget * 4]);
-                            if (tintColors2 > asFloat(Element(CCharacter, tint, uint32_t(n5))))
-                                Element(CCharacter, tint, uint32_t(n5)) = tintColors2.bits;
+                            self->tint[i] = tint - 10.0f;
+                            Float tintColors = self->tintColors[self->tintTarget * 4 + i];
+                            if (tintColors > self->tint[i])
+                                self->tint[i] = tintColors;
                         }
                     }
                 }
                 else
                 {
-                    for (int i2 = 0; turn(i2 < 3); i2++)
+                    for (int i = 0; turn(i < 3); i++)
                     {
-                        Pointer<CCharacter> character2((i2 << 2) + self.address);
-                        int n7 = character2.address + 3280;
-                        Float f5 = asFloat(character2->tint[0]) - 10.0f;
-                        character2->tint[0] = f5.bits;
-                        if (f5 < 0.0f)
-                            Element(CCharacter, tint, uint32_t(n7)) = 0;
+                        Float f3 = self->tint[i] - 10.0f;
+                        self->tint[i] = f3;
+                        if (f3 < 0.0f)
+                            self->tint[i] = 0.0f;
                     }
                 }
-                Float time2 = asFloat(motionParam->state.time);
-                callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getWorldPosition, int(self.address), int(frame + 0x40));
-                Float f6 = time - time2;
-                Float f7;
-                if (f6 < 0.0f)
-                    f7 = -f6;
+                Float time2 = motionParam->state.time;
+                callAt<void>(self->vtable->getWorldPosition, int(self.address), int(frame + 0x40));
+                Float f3 = time - time2;
+                Float f4;
+                if (f3 < 0.0f)
+                    f4 = -f3;
                 else
-                    f7 = f6;
-                if (f7 < 1.0f)
+                    f4 = f3;
+                if (f4 < 1.0f)
                 {
-                    for (int i3 = 0; i3 < 6 && self->footSoundOn; i3++)
+                    for (int i = 0; i < 6 && self->footSoundOn; i++)
                     {
                         int footSoundId = self->footSoundId;
                         if (footSoundId < 0 || self->footSoundWait)
                             break;
                         loopTurned();
-                        int n8 = self.address + i3 * 20;
-                        Pointer<CharaFootSound> charaFootSound(n8 + 3424);
-                        Float f8 = Float(int(Pointer<CharaFootSound>(n8 + 3424)->frame));
-                        if (f8 >= 0.0f && charaFootSound->motion == Member(CharacterStepFrame, motionSlot, frame + 0x5c) && f8 >= time && f8 < time2)
+                        Float f5 = Float(self->footSounds[i].frame);
+                        if (f5 >= 0.0f && self->footSounds[i].motion == characterStepFrame->motionSlot && f5 >= time && f5 < time2)
                         {
-                            SndPlayFootSound(footSoundId, charaFootSound->foot, frame + 0x40);
+                            SndPlayFootSound(footSoundId, self->footSounds[i].foot, frame + 0x40);
                             self->footSoundWait = 5;
                         }
                     }
                 }
-                if (f6 < 0.0f)
-                    f6 = -f6;
-                if (f6 < 1.0f)
+                if (f3 < 0.0f)
+                    f3 = -f3;
+                if (f3 < 1.0f)
                 {
-                    for (int i4 = 0; turn(i4 < 32 && self->eventsOn); i4++)
+                    for (int i = 0; turn(i < 32 && self->eventsOn); i++)
                     {
-                        int n9 = self.address + i4 * 20;
-                        Pointer<CharaEvent> charaEvent(n9 + 3560);
-                        Float f9 = Float(int(Pointer<CharaEvent>(n9 + 3560)->frame));
-                        if (f9 >= 0.0f && charaEvent->motion == Member(CharacterStepFrame, motionSlot, frame + 0x5c) && f9 >= time && f9 < time2)
+                        Float f5 = Float(self->events[i].frame);
+                        if (f5 >= 0.0f && self->events[i].motion == characterStepFrame->motionSlot && f5 >= time && f5 < time2)
                         {
-                            int kind = charaEvent->kind;
+                            int kind = self->events[i].kind;
                             if (kind == 1)
-                                SndSePlay(charaEvent->sound, -1, 0);
+                                SndSePlay(self->events[i].sound, -1, 0);
                             else if (!kind && self->footSoundOn)
-                                SndPlayFootSound(self->footSoundId, charaEvent->sound, frame + 0x40);
+                                SndPlayFootSound(self->footSoundId, self->events[i].sound, frame + 0x40);
                         }
                     }
                 }
                 self->footSoundWait--;
-                if (int(self->footSoundWait) < 0)
+                if (self->footSoundWait < 0)
                     self->footSoundWait = 0;
             }
         }
@@ -339,15 +302,14 @@ namespace dc::game
         Pointer<MotionSlot> motionSlot(nullptr);
         for (int i = 0; turn(i < 8); i++)
         {
-            Pointer<CCharacter> character((i << 2) + self.address);
-            int motionTypes = character->motionTypes[0];
+            int motionTypes = self->motionTypes[i].address;
             if (motionTypes)
             {
-                int motionKeyStart = character->motionKeyStart[0];
-                if (motionNo >= motionKeyStart && motionNo < int(character->motionKeyEnd[0]))
+                int motionKeyStart = self->motionKeyStart[i];
+                if (motionNo >= motionKeyStart && motionNo < self->motionKeyEnd[i])
                 {
                     n = motionNo - motionKeyStart;
-                    shadowMotionTypes = Pointer<MotionSlot>(character->shadowMotionTypes[0]);
+                    shadowMotionTypes = self->shadowMotionTypes[i];
                     motionSlot = Pointer<MotionSlot>(motionTypes);
                 }
             }
@@ -356,21 +318,20 @@ namespace dc::game
             return;
         if (n < 0)
             return;
-        int motionInfo = motionSlot->motionInfo;
+        int motionInfo = motionSlot->motionInfo.address;
         if (!motionInfo)
             return;
-        int motionInfo2 = shadowMotionTypes->motionInfo;
+        int motionInfo2 = shadowMotionTypes->motionInfo.address;
         if (!motionInfo2)
             return;
-        int n2 = n << 4;
-        Float step = asFloat(Pointer<MotionInfo>(n2 + motionInfo)->step);
+        Float step2 = Pointer<MotionInfo>(n * 16 + motionInfo)->step;
         if (self->motionFlags & 1 || world().charaStepHold)
-            Pointer<MotionInfo>(n2 + motionInfo2)->step = 0;
+            Pointer<MotionInfo>(n * 16 + motionInfo2)->step = 0.0f;
         if (self->motionFlags & 2)
         {
-            int n3 = n2 + shadowMotionTypes->motionInfo;
-            if (asFloat(*Pointer<uint32_t>(0x2a1894)) + (asFloat(shadowMotionTypes->state.time) + step) >= Float(int(*Pointer<uint32_t>(n3 + 4))))
-                *Pointer<uint32_t>(n3 + 8) = 0;
+            int n2 = n * 16 + shadowMotionTypes->motionInfo.address;
+            if (0.001f + (shadowMotionTypes->state.time + step2) >= Float(int(*Pointer<uint32_t>(n2 + 4))))
+                *Pointer<uint32_t>(n2 + 8) = 0;
         }
         if (!self->partFrame)
             return;
@@ -382,44 +343,39 @@ namespace dc::game
         shadowMotionTypes->state.nextKey = motionSlot->state.nextKey;
         shadowMotionTypes->state.motionPlaying = motionSlot->state.motionPlaying;
         shadowMotionTypes->state.blending = motionSlot->state.blending;
-        SetMotionEX(self->partFrame, shadowMotionTypes, shadowMotionTypes->motionInfo, shadowMotionTypes.address + 16, shadowMotionTypes->frameInf);
-        *Pointer<uint32_t>(n2 + shadowMotionTypes->motionInfo + 8) = step.bits;
+        SetMotionEX(self->partFrame, shadowMotionTypes, shadowMotionTypes->motionInfo, AddressOf(shadowMotionTypes, state), shadowMotionTypes->frameInf);
+        *Pointer<uint32_t>(n * 16 + shadowMotionTypes->motionInfo.address + 8) = step2.bits;
     }
 
     // void CCharacter::ClothStep(int): its cloth stepped.
     DC_FUNCTION(0x138e50, "ClothStep__10CCharacterFi", void, CCharacter_ClothStep, (Pointer<CCharacter> self, int a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x40);
         if (world().charaStepHold)
             return;
-        sceVu0CopyVector(frame + 0x40, self.address + 16);
-        int rootFrame = self->rootFrame;
+        sceVu0CopyVector(vector.address, int(AddressOf(self, posX).address));
+        int rootFrame = self->rootFrame.address;
         if (rootFrame)
         {
-            CFrame_SetPosition2(rootFrame, asFloat(self->posX), asFloat(self->posY), asFloat(self->posZ));
-            CFrame_SetRotation(self->rootFrame, asFloat(self->rotX), asFloat(self->rotY), asFloat(self->rotZ));
-            int parent = Pointer<CFrame>(self->rootFrame)->parent;
+            CFrame_SetPosition2(rootFrame, self->posX, self->posY, self->posZ);
+            CFrame_SetRotation(self->rootFrame, self->rotX, self->rotY, self->rotZ);
+            int parent = self->rootFrame->parent.address;
             if (parent)
             {
-                self->posW = 0x3f800000;
-                CFrame_GetWorldPosition(parent, frame + 0x40, self.address + 16);
+                self->posW = 1.0f;
+                CFrame_GetWorldPosition(parent, vector, AddressOf(self, posX));
             }
         }
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-                return;
-            loopTurned();
-            int n = i << 2;
-            Pointer<CCloth> clothSlots(Element(CCharacter, clothSlots, uint32_t(self->cloths + n)));
+            Pointer<CCloth> clothSlots = Element(CCharacter, clothSlots, uint32_t(self->cloths + i * 4));
             if (clothSlots)
             {
                 clothSlots->wind = self->clothWind;
-                Pointer<CCloth>(Element(CCharacter, clothSlots, uint32_t(self->cloths + n)))->floorY = Member(FVector, y, frame + 0x44);
-                CCloth_Step(*Pointer<uint32_t>(self->cloths + n), a1);
+                Element(CCharacter, clothSlots, uint32_t(self->cloths + i * 4))->floorY = vector->y;
+                CCloth_Step(*Pointer<uint32_t>(self->cloths + i * 4), a1);
             }
-            i++;
         }
     }
 
@@ -427,14 +383,14 @@ namespace dc::game
     DC_FUNCTION(0x143530, "__ct__10CCharacterFv", void, CCharacter_construct, (Pointer<CCharacter> self))
     {
         CObject_construct(self);
-        self->vtable = 0x2a12b0;
-        CTextureAnime_construct(self.address + 220);
-        MotionParam_construct(self.address + 736);
-        MotionParam_construct(self.address + 864);
-        game_construct_array(self.address + 1056, 0x143610, 0, 128, 8);
-        game_construct_array(self.address + 2080, 0x143610, 0, 128, 8);
-        game_construct_array(self.address + 3328, 0x156b60, 0, 48, 2);
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->initialize, int(self.address));
+        self->vtable = CCharacterVtable;
+        CTextureAnime_construct(AddressOf(self, texAnime));
+        MotionParam_construct(AddressOf(self, gap2D4[12]));
+        MotionParam_construct(AddressOf(self, gap35C[4]));
+        game_construct_array(int(AddressOf(self, gap420[0]).address), 0x143610, 0, 128, 8);
+        game_construct_array(int(AddressOf(self, gap420[1024]).address), 0x143610, 0, 128, 8);
+        game_construct_array(int(AddressOf(self, pointLights[0]).address), 0x156b60, 0, 48, 2);
+        callAt<void>(self->vtable->initialize, int(self.address));
     }
 
     // void CCharacter::Initialize(): a character reset: its frames, motions, events, lights, foot sounds and texture
@@ -443,13 +399,13 @@ namespace dc::game
     {
         Frame<0x50> frame;
         CObject_Initialize(self, 1.0f);
-        self->rootFrame = 0;
+        self->rootFrame = nullptr;
         self->motionNo = 0;
         self->partFrame = 0;
-        self->motionOverride = Float(-1.0f).bits;
+        self->motionOverride = -1.0f;
         self->frameData = 0;
         self->shadowFrameData = 0;
-        self->keyData = 0;
+        self->keyData = nullptr;
         self->wordC6C = 0;
         self->word358 = 0;
         self->motion0Data = 0;
@@ -457,8 +413,8 @@ namespace dc::game
         self->word348 = 0;
         self->word350 = 0;
         self->word354 = 0;
-        int i = self.address + 736;
-        int i2 = self.address + 864;
+        int i = int(AddressOf(self, gap2D4[12]).address);
+        int i2 = int(AddressOf(self, gap35C[4]).address);
         int i3 = 4;
         do
         {
@@ -472,53 +428,50 @@ namespace dc::game
         } while (turn(i3 > 0));
         self->shadowMotion0Data = 0;
         self->motionFlags = 0;
-        self->cloths = self.address + 3192;
+        self->cloths = int(AddressOf(self, clothSlots[0]).address);
         for (int i4 = 0; turn(i4 < 4); i4++)
-            *Pointer<uint32_t>(self->cloths + (i4 << 2)) = 0;
+            *Pointer<uint32_t>(self->cloths + i4 * 4) = 0;
         self->clothWind = 0;
-        for (int i5 = 0; turn(i5 < 8); i5++)
+        for (int i4 = 0; turn(i4 < 8); i4++)
         {
-            Pointer<CCharacter> character((i5 << 2) + self.address);
-            character->motionTypes[0] = 0;
-            character->shadowMotionTypes[0] = 0;
-            character->motionKeyStart[0] = -1;
-            character->motionKeyEnd[0] = -1;
-            int n = self.address + (i5 << 7);
+            self->motionTypes[i4] = nullptr;
+            self->shadowMotionTypes[i4] = nullptr;
+            self->motionKeyStart[i4] = -1;
+            self->motionKeyEnd[i4] = -1;
+            int n = self.address + (i4 << 7);
             memset(n + 1056, 0, 128);
             memset(n + 2080, 0, 128);
         }
-        self->bodyRadius = Float(7.0f).bits;
-        self->shopTalkScale = Float(17.0f).bits;
-        self->bodySizeC = Float(60.0f).bits;
+        self->bodyRadius = 7.0f;
+        self->shopTalkScale = 17.0f;
+        self->bodySizeC = 60.0f;
         self->lightDim = 0;
-        self->lightScale = Float(1.0f).bits;
+        self->lightScale = 1.0f;
         self->wordCF4 = 0;
         self->wordCF8 = 0;
-        self->lightScaleMin = *Pointer<uint32_t>(0x2a1868);
-        self->ambientAddR = 0;
-        self->ambientAddG = 0;
-        self->ambientAddB = 0;
-        self->ambientAlpha = Float(-1.0f).bits;
+        self->lightScaleMin = 0.7f;
+        self->ambientAddR = 0.0f;
+        self->ambientAddG = 0.0f;
+        self->ambientAddB = 0.0f;
+        self->ambientAlpha = -1.0f;
         *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x250f50);
-        for (int i6 = 0; turn(i6 < 2); i6++)
-            sceVu0CopyVector(self.address + (i6 << 4) + 3248, frame + 0x40);
-        sceVu0CopyVector(self.address + 3280, frame + 0x40);
-        self->motionTypes[0] = self.address + 736;
-        self->shadowMotionTypes[0] = self.address + 864;
+        for (int i4 = 0; turn(i4 < 2); i4++)
+            sceVu0CopyVector(self.address + (i4 << 4) + 3248, frame + 0x40);
+        sceVu0CopyVector(int(AddressOf(self, tint[0]).address), frame + 0x40);
+        self->motionTypes[0] = AddressOf(self, gap2D4[12]).as<MotionSlot>();
+        self->shadowMotionTypes[0] = AddressOf(self, gap35C[4]).as<MotionSlot>();
         self->motionKeyStart[0] = 0;
         self->motionKeyEnd[0] = 256;
-        for (int i7 = 0; turn(i7 < 16); i7++)
+        for (int i4 = 0; turn(i4 < 16); i4++)
         {
-            Pointer<CCharacter> character2(i7 * 20 + self.address);
-            character2->slots1068[0].time = 0xbf800000;
-            character2->slots1068[0].id = -1;
-            character2->slots1068[0].word0C = 0;
+            self->slots1068[i4].time = -1.0f;
+            self->slots1068[i4].id = -1;
+            self->slots1068[i4].word0C = 0;
         }
-        for (int i8 = 0; turn(i8 < 6); i8++)
+        for (int i4 = 0; turn(i4 < 6); i4++)
         {
-            int n2 = i8 * 20 + self.address;
-            Member(CharaFootSound, foot, uint32_t(n2 + 3432)) = -1;
-            Pointer<CharaFootSound>(n2 + 3424)->frame = -1;
+            self->footSounds[i4].foot = -1;
+            self->footSounds[i4].frame = -1;
         }
         self->footSoundWait = 0;
         self->footSoundId = 0;
@@ -535,55 +488,49 @@ namespace dc::game
     DC_FUNCTION(0x139310, "Draw__10CCharacterFv", void, CCharacter_Draw, (Pointer<CCharacter> self))
     {
         Frame<0x1d0> frame;
-        int rootFrame = self->rootFrame;
+        Pointer<TitleLightSet> titleLightSet(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x90);
+        Pointer<FVector> vector2(frame + 0x1c0);
+        int rootFrame = self->rootFrame.address;
         if (rootFrame)
         {
-            CFrame_SetPosition2(rootFrame, asFloat(self->posX), asFloat(self->posY), asFloat(self->posZ));
-            CFrame_SetRotation(self->rootFrame, asFloat(self->rotX), asFloat(self->rotY), asFloat(self->rotZ));
-            CFrame_SetScale2(self->rootFrame, asFloat(self->scaleX), asFloat(self->scaleY), asFloat(self->scaleZ));
+            CFrame_SetPosition2(rootFrame, self->posX, self->posY, self->posZ);
+            CFrame_SetRotation(self->rootFrame, self->rotX, self->rotY, self->rotZ);
+            CFrame_SetScale2(self->rootFrame, self->scaleX, self->scaleY, self->scaleZ);
         }
         int n = 1;
-        if (asFloat(self->lightScale) >= 1.0f)
+        if (self->lightScale >= 1.0f)
             n = 0;
         int n2 = n & 255;
-        MGGetAmbient(frame + 0x90);
+        MGGetAmbient(vector);
         MGGetPLight(frame + 0xb0, frame + 0xf0);
         sceVu0CopyMatrix(frame + 0x130, frame + 0xf0);
         sceVu0CopyMatrix(frame + 0x170, frame + 0xb0);
-        sceVu0CopyVector(frame + 0xa0, frame + 0x90);
+        sceVu0CopyVector(frame + 0xa0, vector.address);
         int i = 3;
         for (int i2 = 0; turn(i2 < 2); i2++)
         {
-            int n3 = i << 2;
-            Pointer<TitleLightSet> titleLightSet(n3 + (frame + 0));
-            if (0.0f != asFloat(titleLightSet->dirX[92]) || 0.0f != asFloat(titleLightSet->dirY[92]) || 0.0f != asFloat(titleLightSet->dirZ[92]))
+            if (0.0f != titleLightSet->dirX[i + 92] || 0.0f != titleLightSet->dirY[i + 92] || 0.0f != titleLightSet->dirZ[i + 92])
                 break;
-            int n4 = i2 * 48;
-            if (Member(CFakePointLight, active, uint32_t(n4 + self.address + 3368)))
+            if (self->pointLights[i2].active)
             {
-                callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x1b0));
-                sceVu0SubVector(frame + 0x1c0, self.address + n4 + 3328, frame + 0x1b0);
-                Float distVector = DistVector(frame + 0x1c0);
-                int n5 = n4 + self.address;
-                int n6 = n5 + 3364;
-                if (distVector <= asFloat(Member(CFakePointLight, farDist, uint32_t(n5 + 3364))))
+                callAt<void>(self->vtable->getPositionPtr, int(self.address), int(frame + 0x1b0));
+                sceVu0SubVector(vector2.address, int(AddressOf(self, pointLights[i2]).address), frame + 0x1b0);
+                Float distVector = DistVector(vector2);
+                if (distVector <= self->pointLights[i2].farDist)
                 {
-                    int n7 = frame + 0x1c0;
-                    sceVu0Normalize(n7, n7);
-                    Pointer<TitleLightSet> titleLightSet2(n3 + (frame + 0));
-                    titleLightSet2->dirX[44] = Pointer<FVector>(frame + 0x1c0)->x;
-                    titleLightSet2->dirY[44] = Member(FVector, y, frame + 0x1c4);
-                    titleLightSet2->dirZ[44] = Member(FVector, z, frame + 0x1c8);
-                    Float f = 1.0f;
-                    Float nearDist = asFloat(Member(CFakePointLight, nearDist, uint32_t(n4 + self.address + 3360)));
+                    sceVu0Normalize(vector2.address, vector2.address);
+                    titleLightSet->dirX[i + 44] = vector2->x;
+                    titleLightSet->dirY[i + 44] = vector2->y;
+                    titleLightSet->dirZ[i + 44] = vector2->z;
+                    Float f2 = 1.0f;
+                    Float nearDist = self->pointLights[i2].nearDist;
                     if (distVector > nearDist)
-                        f = 1.0f - (distVector - nearDist) / (asFloat(Member(CFakePointLight, farDist, uint32_t(n6))) - nearDist);
-                    int n8 = n4 + self.address;
-                    Pointer<TitleLightSet> titleLightSet3((i << 4) + (frame + 0));
-                    titleLightSet3->colours[11].x = (asFloat(Member(CFakePointLight, colorR, uint32_t(n8 + 3344))) * f).bits;
-                    titleLightSet3->colours[11].y = (asFloat(Member(CFakePointLight, colorG, uint32_t(n8 + 3348))) * f).bits;
-                    titleLightSet3->colours[11].z = (asFloat(Member(CFakePointLight, colorB, uint32_t(n8 + 3352))) * f).bits;
-                    titleLightSet3->colours[11].w = Member(CFakePointLight, colorA, uint32_t(n8 + 3356));
+                        f2 = 1.0f - (distVector - nearDist) / (self->pointLights[i2].farDist - nearDist);
+                    titleLightSet->colours[i + 11].x = self->pointLights[i2].colorR * f2;
+                    titleLightSet->colours[i + 11].y = self->pointLights[i2].colorG * f2;
+                    titleLightSet->colours[i + 11].z = self->pointLights[i2].colorB * f2;
+                    titleLightSet->colours[i + 11].w = self->pointLights[i2].colorA;
                     i--;
                     if (i < 3)
                         break;
@@ -592,77 +539,61 @@ namespace dc::game
         }
         if (n2)
         {
-            int n9 = frame + 0x90;
-            sceVu0ScaleVectorXYZ(n9, n9, asFloat(self->lightScale));
-            for (int i3 = 0; turn(i3 < 4); i3++)
+            sceVu0ScaleVectorXYZ(vector.address, vector.address, self->lightScale);
+            for (int i2 = 0; turn(i2 < 4); i2++)
             {
-                int n10 = (i3 << 4) + (frame + 0) + 240;
-                sceVu0ScaleVectorXYZ(n10, n10, asFloat(self->lightScale));
+                int n3 = (i2 << 4) + titleLightSet.address + 240;
+                sceVu0ScaleVectorXYZ(n3, n3, self->lightScale);
             }
         }
-        Pointer<FVector>(frame + 0x90)->x = (asFloat(Pointer<FVector>(frame + 0x90)->x) + (asFloat(self->ambientAddR) + asFloat(self->tint[0]))).bits;
-        Member(FVector, y, frame + 0x94) = (asFloat(Member(FVector, y, frame + 0x94)) + (asFloat(self->ambientAddG) + asFloat(self->tint[1]))).bits;
-        Member(FVector, z, frame + 0x98) = (asFloat(Member(FVector, z, frame + 0x98)) + (asFloat(self->ambientAddB) + asFloat(self->tint[2]))).bits;
-        Float ambientAlpha = asFloat(self->ambientAlpha);
+        vector->x += self->ambientAddR + self->tint[0];
+        vector->y += self->ambientAddG + self->tint[1];
+        vector->z += self->ambientAddB + self->tint[2];
+        Float ambientAlpha = self->ambientAlpha;
         if (ambientAlpha >= 0.0f)
-            Member(FVector, w, frame + 0x9c) = ambientAlpha.bits;
-        MGSetAmbient(frame + 0x90);
+            vector->w = ambientAlpha;
+        MGSetAmbient(vector);
         MGSetPLight(frame + 0xb0, frame + 0xf0);
         MGDraw(self->rootFrame);
-        int i4 = 0;
+        int i2 = 0;
         for (;;)
         {
-            if (i4 >= 4)
+            if (i2 >= 4)
             {
                 MGSetAmbient(frame + 0xa0);
                 MGSetPLight(frame + 0x170, frame + 0x130);
                 return;
             }
             loopTurned();
-            int n11 = *Pointer<uint32_t>(self->cloths + (i4 << 2));
-            if (n11)
-                CCloth_Draw(n11);
-            i4++;
+            int n3 = *Pointer<uint32_t>(self->cloths + i2 * 4);
+            if (n3)
+                CCloth_Draw(n3);
+            i2++;
         }
     }
 
     // void CCharacter::SetFootSound(float, float, int): a foot sound set on the motion's frames.
     DC_FUNCTION(0x1380e0, "SetFootSound__10CCharacterFffi", void, CCharacter_SetFootSound, (int self, Float a1, Float a2, int a3))
     {
-        int i, n, i2, n2;
-        Pointer<CharaFootSound> charaFootSound, charaFootSound2;
-        i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i >= 6)
-                goto L1;
-            loopTurned();
-            n = self + i * 20;
-            charaFootSound = Pointer<CharaFootSound>(n + 3424);
-            if (Float(int(Pointer<CharaFootSound>(n + 3424)->frame)) < 0.0f)
-                break;
-            i++;
-        }
-        charaFootSound->frame = fptosi(a1);
-        charaFootSound->foot = 0;
-        charaFootSound->motion = a3;
-    L1:
-        i2 = 0;
-        for (;;)
-        {
-            if (i2 >= 6)
-                return;
-            loopTurned();
-            n2 = self + i2 * 20;
-            charaFootSound2 = Pointer<CharaFootSound>(n2 + 3424);
-            if (Float(int(Pointer<CharaFootSound>(n2 + 3424)->frame)) < 0.0f)
+            if (Float(Pointer<CharaFootSound>(self + i * 20 + 3424)->frame) < 0.0f)
             {
-                charaFootSound2->frame = fptosi(a2);
-                charaFootSound2->foot = 1;
-                charaFootSound2->motion = a3;
+                Pointer<CharaFootSound>(self + i * 20 + 3424)->frame = fptosi(a1);
+                Member(CharaFootSound, foot, uint32_t(self + i * 20 + 3432)) = 0;
+                Member(CharaFootSound, motion, uint32_t(self + i * 20 + 3436)) = a3;
+                break;
+            }
+        }
+        for (int i = 0; turn(i < 6); i++)
+        {
+            if (Float(Pointer<CharaFootSound>(self + i * 20 + 3424)->frame) < 0.0f)
+            {
+                Pointer<CharaFootSound>(self + i * 20 + 3424)->frame = fptosi(a2);
+                Member(CharaFootSound, foot, uint32_t(self + i * 20 + 3432)) = 1;
+                Member(CharaFootSound, motion, uint32_t(self + i * 20 + 3436)) = a3;
                 return;
             }
-            i2++;
         }
     }
 
@@ -670,7 +601,7 @@ namespace dc::game
     DC_FUNCTION(0x139150, "SetRotation__10CCharacterFfff", void, CCharacter_SetRotation3, (Pointer<CCharacter> self, Float a1, Float a2, Float a3))
     {
         CObject_SetRotation3(self, a1, a2, a3);
-        int rootFrame = self->rootFrame;
+        int rootFrame = self->rootFrame.address;
         if (rootFrame)
             CFrame_SetRotation(rootFrame, a1, a2, a3);
         int partFrame = self->partFrame;
@@ -682,7 +613,7 @@ namespace dc::game
     DC_FUNCTION(0x139250, "SetScale__10CCharacterFfff", void, CCharacter_SetScale2, (Pointer<CCharacter> self, Float a1, Float a2, Float a3))
     {
         CObject_SetScale2(self, a1, a2, a3);
-        int rootFrame = self->rootFrame;
+        int rootFrame = self->rootFrame.address;
         if (rootFrame)
             CFrame_SetScale2(rootFrame, a1, a2, a3);
         int partFrame = self->partFrame;
@@ -693,36 +624,24 @@ namespace dc::game
     // void CCharacter::ClearEvent(int): an event slot (or all of them) cleared.
     DC_FUNCTION(0x138300, "ClearEvent__10CCharacterFi", void, CCharacter_ClearEvent, (int self, int a1))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i >= 32)
-                return;
-            loopTurned();
             if (a1 < 0 || Member(CharaEvent, motion, uint32_t(i * 20 + self + 3572)) == a1)
             {
-                int n = i * 20 + self;
-                Member(CharaEvent, sound, uint32_t(n + 3568)) = -1;
-                Pointer<CharaEvent>(n + 3560)->frame = -1;
-                Member(CharaEvent, word10, uint32_t(n + 3576)) = 0;
+                Member(CharaEvent, sound, uint32_t(i * 20 + self + 3568)) = -1;
+                Pointer<CharaEvent>(i * 20 + self + 3560)->frame = -1;
+                Member(CharaEvent, word10, uint32_t(i * 20 + self + 3576)) = 0;
             }
-            i++;
         }
     }
 
     // void CCharacter::ClearPointLight(): the point lights cleared.
     DC_FUNCTION(0x137ea0, "ClearPointLight__10CCharacterFv", void, CCharacter_ClearPointLight, (int self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 2); i++)
         {
-            if (i >= 2)
-                return;
-            loopTurned();
-            int n = i * 48 + self;
-            Member(CFakePointLight, active, uint32_t(n + 3368)) = 0;
-            Member(CFakePointLight, positionW, uint32_t(n + 3372)) = Float(-1.0f).bits;
-            i++;
+            Member(CFakePointLight, active, uint32_t(i * 48 + self + 3368)) = 0;
+            Member(CFakePointLight, positionW, uint32_t(i * 48 + self + 3372)) = Float(-1.0f).bits;
         }
     }
 
@@ -730,14 +649,14 @@ namespace dc::game
     DC_FUNCTION(0x156a70, "__ct__12CNPCharacterFv", void, CNPCharacter_construct, (Pointer<CNPCharacter> self))
     {
         CObject_construct2(self, 1.0f);
-        self->vtable = 0x2a12b0;
-        CTextureAnime_construct2(self.address + 220, 0, 0);
-        game_construct_array(self.address + 1056, 0x143610, 0, 128, 8);
-        game_construct_array(self.address + 2080, 0x143610, 0, 128, 8);
-        game_construct_array(self.address + 3328, 0x156b60, 0, 48, 2);
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->initialize, int(self.address));
-        self->vtable = 0x2a13c0;
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->initialize, int(self.address));
+        self->vtable = CCharacterVtable;
+        CTextureAnime_construct2(AddressOf(self, gap0C8[20]), 0, 0);
+        game_construct_array(int(AddressOf(self, gap0C8[856]).address), 0x143610, 0, 128, 8);
+        game_construct_array(int(AddressOf(self, gap0C8[1880]).address), 0x143610, 0, 128, 8);
+        game_construct_array(int(AddressOf(self, gapCF0[16]).address), 0x156b60, 0, 48, 2);
+        callAt<void>(self->vtable->initialize, int(self.address));
+        self->vtable = CNPCharacterVtable.as<CCharacterVtbl>();
+        callAt<void>(self->vtable->initialize, int(self.address));
     }
 
     // void CNPCharacter::Initialize(): a villager reset (CCharacter's, then its sequences).
@@ -746,13 +665,13 @@ namespace dc::game
         CCharacter_Initialize(self);
         self->on = 0;
         self->shown = 0;
-        self->ambientR = 0;
-        self->ambientG = 0;
-        self->ambientB = 0;
-        self->fade = 0;
+        self->ambientR = 0.0f;
+        self->ambientG = 0.0f;
+        self->ambientB = 0.0f;
+        self->fade = 0.0f;
         self->fadeStep = 0;
         self->fadeStepOnce = -1;
-        self->wordB0 = Float(7.0f).bits;
+        self->wordB0 = 7.0f;
         self->textureGroup = 0;
         self->word1468 = 0;
         self->talkVariants = 0;
@@ -771,15 +690,8 @@ namespace dc::game
         self->seqNow = 0;
         self->seqNext = 0;
         self->seqOn = 1;
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 8)
-                return;
-            loopTurned();
+        for (int i = 0; turn(i < 8); i++)
             self->seqs[i].kind = 0;
-            i++;
-        }
     }
 
     // int CNPCharacter::Step(): a villager's frame: its sequence checked, its motion and shadow stepped.
@@ -797,32 +709,32 @@ namespace dc::game
             fadeStep = fadeStepOnce;
         self->fadeStepOnce = -1;
         if (self->shown)
-            self->fade = (asFloat(self->fade) + Float(fadeStep)).bits;
+            self->fade += Float(fadeStep);
         else
-            self->fade = (asFloat(self->fade) - Float(fadeStep)).bits;
-        if (asFloat(self->fade) < 0.0f)
-            self->fade = 0;
-        if (asFloat(self->fade) > 128.0f)
-            self->fade = Float(128.0f).bits;
+            self->fade -= Float(fadeStep);
+        if (self->fade < 0.0f)
+            self->fade = 0.0f;
+        if (self->fade > 128.0f)
+            self->fade = 128.0f;
         CNPCharacter_PlaySeq(self);
     }
 
     // CFakePointLight::CFakePointLight(): a fake point light set up.
     DC_FUNCTION(0x156b60, "__ct__15CFakePointLightFv", void, CFakePointLight_construct, (Pointer<CFakePointLight> self))
     {
-        self->colorA = Float(128.0f).bits;
-        self->colorB = Float(128.0f).bits;
-        self->colorG = Float(128.0f).bits;
-        self->colorR = Float(128.0f).bits;
-        self->nearDist = Float(10.0f).bits;
-        self->farDist = Float(70.0f).bits;
+        self->colorA = 128.0f;
+        self->colorB = 128.0f;
+        self->colorG = 128.0f;
+        self->colorR = 128.0f;
+        self->nearDist = 10.0f;
+        self->farDist = 70.0f;
         self->active = 0;
     }
 
     // CObject::CObject(float): an object set up (its vtable, position, rotation, scale).
     DC_FUNCTION(0x157010, "__ct__7CObjectFf", void, CObject_construct2, (Pointer<decomp::CObject> self, Float a1))
     {
-        self->vtable = 0x2a15d0;
+        self->vtable = CObjectVtable.address;
         CObject_Initialize(self, a1);
     }
 
@@ -850,19 +762,20 @@ namespace dc::game
     // zcross(float, float *, float *, float *): a leaf (no calls).
     DC_FUNCTION(0x1373e0, "zcross__FfPfPfPf", void, zcross, (Float a0, Pointer<FVector> a1, Pointer<FVector> a2, Pointer<FVector> a3))
     {
-        Float x = asFloat(a1->x);
-        Float z = asFloat(a1->z);
-        Float f = (a0 - z) / (asFloat(a2->z) - z);
-        a3->x = (x + f * (asFloat(a2->x) - x)).bits;
-        a3->y = (asFloat(a1->y) + f * (asFloat(a2->y) - asFloat(a1->y))).bits;
-        a3->z = a0.bits;
-        a3->w = Float(1.0f).bits;
+        Float x4 = a1->x;
+        Float z = a1->z;
+        Float f2 = (a0 - z) / (a2->z - z);
+        a3->x = x4 + f2 * (a2->x - x4);
+        a3->y = a1->y + f2 * (a2->y - a1->y);
+        a3->z = a0;
+        a3->w = 1.0f;
     }
 
     // scissior(float (*)[4], float (*)[4], float (*)[4], float): it calls zcross, printf.
     DC_FUNCTION(0x137440, "scissior__FPA4_fPA4_fPA4_ff", int, scissior, (int a0, int a1, int a2, Float a3))
     {
         Frame<0x110> frame;
+        Pointer<ScissiorFrame> scissiorFrame(frame + 0x0);
         int i = 0;
         int i2 = 0;
         int i3 = 0;
@@ -874,246 +787,239 @@ namespace dc::game
         int i9;
         for (i9 = 0; turn(i9 < 3); i9++)
         {
-            int n = i9 << 4;
-            int n2 = (i9 << 2) + (frame + 0);
-            int n3 = n2 + 240;
-            *Pointer<uint32_t>(n3) = (asFloat(*Pointer<uint32_t>(n + a1 + 8)) - a3).bits;
-            int n4 = n2 + 256;
-            *Pointer<uint32_t>(n4) = (asFloat(*Pointer<uint32_t>(n + a2 + 8)) - a3).bits;
-            if (asFloat(*Pointer<uint32_t>(n3)) <= 0.0f)
+            *Pointer<uint32_t>(i9 * 4 + scissiorFrame.address + 240) = (asFloat(*Pointer<uint32_t>(i9 * 16 + a1 + 8)) - a3).bits;
+            *Pointer<uint32_t>(i9 * 4 + scissiorFrame.address + 256) = (asFloat(*Pointer<uint32_t>(i9 * 16 + a2 + 8)) - a3).bits;
+            if (asFloat(*Pointer<uint32_t>(i9 * 4 + scissiorFrame.address + 240)) <= 0.0f)
                 i4++;
             else
                 i2++;
-            if (asFloat(*Pointer<uint32_t>(n4)) <= 0.0f)
+            if (asFloat(*Pointer<uint32_t>(i9 * 4 + scissiorFrame.address + 256)) <= 0.0f)
                 i5++;
             else
                 i3++;
         }
-        Float depthA = asFloat(Member(ScissiorFrame, depthA[1], frame + 0xf4));
-        Float f = asFloat(Member(ScissiorFrame, depthA[0], frame + 0xf0)) * depthA;
-        if (f < 0.0f)
-            i6 = 1;
-        Float depthA2 = asFloat(Member(ScissiorFrame, depthA[2], frame + 0xf8));
-        Float f2 = depthA * depthA2;
+        Float depthA = scissiorFrame->depthA[1];
+        Float f2 = scissiorFrame->depthA[0] * depthA;
         if (f2 < 0.0f)
-            i6++;
-        Float f3 = depthA2 * asFloat(Member(ScissiorFrame, depthA[0], frame + 0xf0));
+            i6 = 1;
+        Float depthA2 = scissiorFrame->depthA[2];
+        Float f3 = depthA * depthA2;
         if (f3 < 0.0f)
             i6++;
-        Float depthB = asFloat(Member(ScissiorFrame, depthB[1], frame + 0x104));
-        Float f4 = asFloat(Member(ScissiorFrame, depthB[0], frame + 0x100)) * depthB;
+        Float f4 = depthA2 * scissiorFrame->depthA[0];
         if (f4 < 0.0f)
-            i8 = 1;
-        Float depthB2 = asFloat(Member(ScissiorFrame, depthB[2], frame + 0x108));
-        Float f5 = depthB * depthB2;
+            i6++;
+        Float depthB = scissiorFrame->depthB[1];
+        Float f5 = scissiorFrame->depthB[0] * depthB;
         if (f5 < 0.0f)
-            i8++;
-        Float f6 = depthB2 * asFloat(Member(ScissiorFrame, depthB[0], frame + 0x100));
+            i8 = 1;
+        Float depthB2 = scissiorFrame->depthB[2];
+        Float f6 = depthB * depthB2;
         if (f6 < 0.0f)
             i8++;
-        Float f7 = asFloat(Member(ScissiorFrame, depthA[0], frame + 0xf0)) * asFloat(Member(ScissiorFrame, depthB[0], frame + 0x100));
+        Float f7 = depthB2 * scissiorFrame->depthB[0];
         if (f7 < 0.0f)
-            i7 = 1;
-        Float f8 = depthA * depthB;
+            i8++;
+        Float f8 = scissiorFrame->depthA[0] * scissiorFrame->depthB[0];
         if (f8 < 0.0f)
-            i7++;
-        Float f9 = depthA2 * depthB2;
+            i7 = 1;
+        Float f9 = depthA * depthB;
         if (f9 < 0.0f)
             i7++;
-        int n5 = i7 + (i6 + i8);
-        int n6;
-        if (!n5)
+        Float f10 = depthA2 * depthB2;
+        if (f10 < 0.0f)
+            i7++;
+        int n = i7 + (i6 + i8);
+        int n2;
+        if (!n)
         {
             for (int i10 = 0; turn(i10 < 5); i10++)
-                *Pointer<Quad>(a0 + (i10 << 4)) = *Pointer<Quad>(a1);
-            n6 = 0;
+                *Pointer<Quad>(a0 + i10 * 16) = *Pointer<Quad>(a1);
+            n2 = 0;
         }
         else
         {
-            if (n5 == 4 && !i7)
+            if (n == 4 && !i7)
             {
-                if (f < 0.0f)
+                if (f2 < 0.0f)
                 {
                     i = 1;
                     zcross(a3, a1, a1 + 16, a0);
                 }
-                if (f2 < 0.0f)
-                {
-                    int n7 = i;
-                    i++;
-                    zcross(a3, a1 + 16, a1 + 32, a0 + (n7 << 4));
-                }
                 if (f3 < 0.0f)
                 {
-                    int n8 = i;
+                    int n3 = i;
                     i++;
-                    zcross(a3, a1 + 32, a1, a0 + (n8 << 4));
-                }
-                if (asFloat(Member(ScissiorFrame, depthB[0], frame + 0x100)) * depthB2 < 0.0f)
-                {
-                    int n9 = i;
-                    i++;
-                    zcross(a3, a2, a2 + 32, a0 + (n9 << 4));
-                }
-                if (depthB2 * depthB < 0.0f)
-                {
-                    int n10 = i;
-                    i++;
-                    zcross(a3, a2 + 32, a2 + 16, a0 + (n10 << 4));
-                }
-                if (depthB * asFloat(Member(ScissiorFrame, depthB[0], frame + 0x100)) < 0.0f)
-                {
-                    int n11 = i;
-                    i++;
-                    zcross(a3, a2 + 16, a2, a0 + (n11 << 4));
-                }
-            }
-            else if (uint32_t(n5 - 3) < 2)
-            {
-                if (f7 < 0.0f)
-                {
-                    i = 1;
-                    zcross(a3, a1, a2, a0);
-                }
-                if (f < 0.0f)
-                {
-                    int n12 = i;
-                    i++;
-                    zcross(a3, a1, a1 + 16, a0 + (n12 << 4));
+                    zcross(a3, a1 + 16, a1 + 32, a0 + (n3 << 4));
                 }
                 if (f4 < 0.0f)
                 {
-                    int n13 = i;
+                    int n3 = i;
                     i++;
-                    zcross(a3, a2, a2 + 16, a0 + (n13 << 4));
+                    zcross(a3, a1 + 32, a1, a0 + (n3 << 4));
                 }
-                if (f8 < 0.0f)
+                if (scissiorFrame->depthB[0] * depthB2 < 0.0f)
                 {
-                    int n14 = i;
+                    int n3 = i;
                     i++;
-                    zcross(a3, a1 + 16, a2 + 16, a0 + (n14 << 4));
+                    zcross(a3, a2, a2 + 32, a0 + (n3 << 4));
                 }
-                if (f5 < 0.0f)
+                if (depthB2 * depthB < 0.0f)
                 {
-                    int n15 = i;
+                    int n3 = i;
                     i++;
-                    zcross(a3, a2 + 16, a2 + 32, a0 + (n15 << 4));
+                    zcross(a3, a2 + 32, a2 + 16, a0 + (n3 << 4));
                 }
-                if (f2 < 0.0f)
+                if (depthB * scissiorFrame->depthB[0] < 0.0f)
                 {
-                    int n16 = i;
+                    int n3 = i;
                     i++;
-                    zcross(a3, a1 + 16, a1 + 32, a0 + (n16 << 4));
-                }
-                if (f9 < 0.0f)
-                {
-                    int n17 = i;
-                    i++;
-                    zcross(a3, a1 + 32, a2 + 32, a0 + (n17 << 4));
-                }
-                if (f3 < 0.0f)
-                {
-                    int n18 = i;
-                    i++;
-                    zcross(a3, a1 + 32, a1, a0 + (n18 << 4));
-                }
-                if (f6 < 0.0f)
-                {
-                    int n19 = i;
-                    i++;
-                    zcross(a3, a2 + 32, a2, a0 + (n19 << 4));
+                    zcross(a3, a2 + 16, a2, a0 + (n3 << 4));
                 }
             }
-            else if (n5 == 5)
+            else if (uint32_t(n - 3) < 2)
             {
-                int i11 = 0;
-                int n20 = 0;
-                if (f7 < 0.0f)
+                if (f8 < 0.0f)
                 {
                     i = 1;
                     zcross(a3, a1, a2, a0);
                 }
-                else if (f8 < 0.0f)
+                if (f2 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a1, a1 + 16, a0 + (n3 << 4));
+                }
+                if (f5 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a2, a2 + 16, a0 + (n3 << 4));
+                }
+                if (f9 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a1 + 16, a2 + 16, a0 + (n3 << 4));
+                }
+                if (f6 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a2 + 16, a2 + 32, a0 + (n3 << 4));
+                }
+                if (f3 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a1 + 16, a1 + 32, a0 + (n3 << 4));
+                }
+                if (f10 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a1 + 32, a2 + 32, a0 + (n3 << 4));
+                }
+                if (f4 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a1 + 32, a1, a0 + (n3 << 4));
+                }
+                if (f7 < 0.0f)
+                {
+                    int n3 = i;
+                    i++;
+                    zcross(a3, a2 + 32, a2, a0 + (n3 << 4));
+                }
+            }
+            else if (n == 5)
+            {
+                int i10 = 0;
+                int n3 = 0;
+                if (f8 < 0.0f)
                 {
                     i = 1;
-                    zcross(a3, a1 + 16, a2 + 16, a0);
-                    i11 = 1;
+                    zcross(a3, a1, a2, a0);
                 }
                 else if (f9 < 0.0f)
                 {
                     i = 1;
-                    zcross(a3, a1 + 32, a2 + 32, a0);
-                    i11 = 2;
+                    zcross(a3, a1 + 16, a2 + 16, a0);
+                    i10 = 1;
                 }
-                for (int i12 = 0; turn(i12 < 3); i12++)
+                else if (f10 < 0.0f)
                 {
-                    int n21 = i11 + 1;
-                    if (n21 >= 3)
-                        n21 = 0;
-                    if (!n20)
+                    i = 1;
+                    zcross(a3, a1 + 32, a2 + 32, a0);
+                    i10 = 2;
+                }
+                for (int i11 = 0; turn(i11 < 3); i11++)
+                {
+                    int n4 = i10 + 1;
+                    if (n4 >= 3)
+                        n4 = 0;
+                    if (!n3)
                     {
-                        int n22 = i11 << 2;
-                        *Pointer<uint32_t>(frame + 0xd0) = n21 << 2;
-                        if (asFloat(*Pointer<uint32_t>(n22 + (frame + 0) + 240)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xd0) + (frame + 0) + 240)) < 0.0f)
+                        *Pointer<uint32_t>(frame + 0xd0) = n4 << 2;
+                        if (asFloat(*Pointer<uint32_t>(i10 * 4 + scissiorFrame.address + 240)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xd0) + scissiorFrame.address + 240)) < 0.0f)
                         {
-                            int n23 = i;
+                            int n5 = i;
                             i++;
-                            zcross(a3, a1 + (i11 << 4), a1 + (n21 << 4), a0 + (n23 << 4));
-                            n20 = 0;
+                            zcross(a3, a1 + (i10 << 4), a1 + (n4 << 4), a0 + (n5 << 4));
+                            n3 = 0;
                         }
-                        if (asFloat(*Pointer<uint32_t>(n22 + (frame + 0) + 256)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xd0) + (frame + 0) + 256)) < 0.0f)
+                        if (asFloat(*Pointer<uint32_t>(i10 * 4 + scissiorFrame.address + 256)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xd0) + scissiorFrame.address + 256)) < 0.0f)
                         {
-                            int n24 = i;
+                            int n5 = i;
                             i++;
-                            zcross(a3, a2 + (i11 << 4), a2 + (n21 << 4), a0 + (n24 << 4));
-                            n20 = 1;
+                            zcross(a3, a2 + (i10 << 4), a2 + (n4 << 4), a0 + (n5 << 4));
+                            n3 = 1;
                         }
                     }
                     else
                     {
-                        int n25 = i11 << 2;
-                        *Pointer<uint32_t>(frame + 0xe0) = n21 << 2;
-                        if (asFloat(*Pointer<uint32_t>(n25 + (frame + 0) + 256)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xe0) + (frame + 0) + 256)) < 0.0f)
+                        *Pointer<uint32_t>(frame + 0xe0) = n4 << 2;
+                        if (asFloat(*Pointer<uint32_t>(i10 * 4 + scissiorFrame.address + 256)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xe0) + scissiorFrame.address + 256)) < 0.0f)
                         {
-                            int n26 = i;
+                            int n5 = i;
                             i++;
-                            zcross(a3, a2 + (i11 << 4), a2 + (n21 << 4), a0 + (n26 << 4));
-                            n20 = 1;
+                            zcross(a3, a2 + (i10 << 4), a2 + (n4 << 4), a0 + (n5 << 4));
+                            n3 = 1;
                         }
-                        if (asFloat(*Pointer<uint32_t>(n25 + (frame + 0) + 240)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xe0) + (frame + 0) + 240)) < 0.0f)
+                        if (asFloat(*Pointer<uint32_t>(i10 * 4 + scissiorFrame.address + 240)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(frame + 0xe0) + scissiorFrame.address + 240)) < 0.0f)
                         {
-                            int n27 = i;
+                            int n5 = i;
                             i++;
-                            zcross(a3, a1 + (i11 << 4), a1 + (n21 << 4), a0 + (n27 << 4));
-                            n20 = 0;
+                            zcross(a3, a1 + (i10 << 4), a1 + (n4 << 4), a0 + (n5 << 4));
+                            n3 = 0;
                         }
                     }
-                    i11++;
-                    if (i11 >= 3)
-                        i11 = 0;
+                    i10++;
+                    if (i10 >= 3)
+                        i10 = 0;
                 }
             }
             else
-                printf(int(0x298f18), n5, i4, i5, i6, i7, i8, i9);
+                printf(int(0x298f18 /* "%d*******\n" */), n, i4, i5, i6, i7, i8, i9);
             if (!i)
             {
-                for (int i13 = 0; turn(i13 < 5); i13++)
-                    *Pointer<Quad>(a0 + (i13 << 4)) = *Pointer<Quad>(a1);
+                for (int i10 = 0; turn(i10 < 5); i10++)
+                    *Pointer<Quad>(a0 + i10 * 16) = *Pointer<Quad>(a1);
             }
             else
             {
-                for (int i14 = i; turn(i14 < 5); i14++)
-                    *Pointer<Quad>(a0 + (i14 << 4)) = *Pointer<Quad>(a0 + ((i14 - i) << 4));
+                for (int i10 = i; turn(i10 < 5); i10++)
+                    *Pointer<Quad>(a0 + i10 * 16) = *Pointer<Quad>(a0 + ((i10 - i) << 4));
             }
-            n6 = i;
+            n2 = i;
         }
-        return n6;
+        return n2;
     }
 
     // CVisualVu1::SetMDTDataAddress(unsigned int *): a leaf (no calls).
     DC_FUNCTION(0x137e80, "SetMDTDataAddress__10CVisualVu1FPUi", void, CVisualVu1_SetMDTDataAddress, (int self, int a1))
     {
-
     }
 
     // CVisualVu1::GetMDTDataAddress(): a leaf (no calls).
@@ -1125,31 +1031,23 @@ namespace dc::game
     // CCharacter::SetPointLight(float *, float, float, float, float, float, float): it calls sceVu0CopyVector.
     DC_FUNCTION(0x137ee0, "SetPointLight__10CCharacterFPfffffff", int, CCharacter_SetPointLight, (int self, int a1, Float a2, Float a3, Float a4, Float a5, Float a6, Float a7))
     {
-        int i, n, n2, n3, n4, n5;
-        for (i = 0; turn(i < 2); i++)
+        for (int i = 0; turn(i < 2); i++)
         {
-            n = i * 48;
-            n2 = n + self;
-            n3 = n2 + 3368;
-            if (!Member(CFakePointLight, active, uint32_t(n2 + 3368)))
-                goto L1;
+            if (!Member(CFakePointLight, active, uint32_t(i * 48 + self + 3368)))
+            {
+                Member(CFakePointLight, active, uint32_t(i * 48 + self + 3368)) = 1;
+                sceVu0CopyVector(i * 48 + self + 3328, a1);
+                Member(CFakePointLight, positionW, uint32_t(i * 48 + self + 3372)) = *Pointer<uint32_t>(a1 + 12);
+                Member(CFakePointLight, nearDist, uint32_t(i * 48 + self + 3360)) = a2;
+                Member(CFakePointLight, farDist, uint32_t(i * 48 + self + 3364)) = a3;
+                Member(CFakePointLight, colorR, uint32_t(i * 48 + self + 3344)) = a4;
+                Member(CFakePointLight, colorG, uint32_t(i * 48 + self + 3348)) = a5;
+                Member(CFakePointLight, colorB, uint32_t(i * 48 + self + 3352)) = a6;
+                Member(CFakePointLight, colorA, uint32_t(i * 48 + self + 3356)) = a7;
+                return 1;
+            }
         }
-        n4 = 0;
-        goto L2;
-    L1:
-        Member(CFakePointLight, active, uint32_t(n3)) = 1;
-        sceVu0CopyVector(n2 + 3328, a1);
-        n5 = n + self;
-        Member(CFakePointLight, positionW, uint32_t(n5 + 3372)) = *Pointer<uint32_t>(a1 + 12);
-        Member(CFakePointLight, nearDist, uint32_t(n5 + 3360)) = a2.bits;
-        Member(CFakePointLight, farDist, uint32_t(n5 + 3364)) = a3.bits;
-        Member(CFakePointLight, colorR, uint32_t(n5 + 3344)) = a4.bits;
-        Member(CFakePointLight, colorG, uint32_t(n5 + 3348)) = a5.bits;
-        Member(CFakePointLight, colorB, uint32_t(n5 + 3352)) = a6.bits;
-        Member(CFakePointLight, colorA, uint32_t(n5 + 3356)) = a7.bits;
-        n4 = 1;
-    L2:
-        return n4;
+        return 0;
     }
 
     // CCharacter::InitializeTexAnime(CTexAnimeData *, int): it calls CTextureAnime::Initialize.
@@ -1171,40 +1069,32 @@ namespace dc::game
     }
 
     // CCharacter::SetEvent(float, int, int, int): it calls fptosi.
-    DC_FUNCTION(0x138240, "SetEvent__10CCharacterFfiii", void, CCharacter_SetEvent, (int self, Float a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x138240, "SetEvent__10CCharacterFfiii", void, CCharacter_SetEvent, (Pointer<CCharacter> self, Float a1, int a2, int a3, int a4))
     {
         int i = 0;
-        int n;
         for (;;)
         {
             if (i >= 32)
                 return;
             loopTurned();
-            Pointer<CCharacter> character(self + i * 20);
-            n = character.address + 3560;
-            if (Float(int(character->events[0].frame)) < 0.0f)
+            if (Float(self->events[i].frame) < 0.0f)
                 break;
             i++;
         }
-        *Pointer<uint32_t>(n) = fptosi(a1);
-        *Pointer<uint32_t>(n + 4) = a2;
-        *Pointer<uint32_t>(n + 8) = a3;
-        *Pointer<uint32_t>(n + 12) = a4;
+        self->events[i].frame = fptosi(a1);
+        self->events[i].kind = a2;
+        self->events[i].sound = a3;
+        self->events[i].motion = a4;
     }
 
     // CCharacter::SetMotionCamera(CCamera *): a leaf (no calls).
     DC_FUNCTION(0x138370, "SetMotionCamera__10CCharacterFP7CCamera", void, CCharacter_SetMotionCamera, (Pointer<CCharacter> self, int a1))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (i >= 8)
-                return;
-            loopTurned();
-            Pointer<MotionSlot> motionTypes(self->motionTypes[i]);
+            Pointer<MotionSlot> motionTypes = self->motionTypes[i];
             if (motionTypes)
-                motionTypes->state.camera = a1;
-            i++;
+                motionTypes->state.camera = Pointer<decomp::CCamera>(a1);
         }
     }
 
@@ -1215,7 +1105,7 @@ namespace dc::game
         Pointer<MotionSlot> motionParam(CCharacter_GetMotionParam(self, a1, frame + 0x1c, 0, 0, 0));
         if (!motionParam)
             return 0;
-        int motionInfo = motionParam->motionInfo;
+        int motionInfo = motionParam->motionInfo.address;
         if (!motionInfo)
             return 0;
         return motionInfo + (*Pointer<uint32_t>(frame + 0x1c) << 4);
@@ -1227,65 +1117,60 @@ namespace dc::game
         Frame<0x20> frame;
         Pointer<MotionSlot> motionParam(CCharacter_GetMotionParam(self, self->motionNo, frame + 0x1c, 0, 0, 0));
         if (motionParam)
-            return asFloat(motionParam->state.time);
+            return motionParam->state.time;
         return Float(0.0f);
     }
 
     // CCharacter::ClothFloor(int): a leaf (no calls).
     DC_FUNCTION(0x138f70, "ClothFloor__10CCharacterFi", void, CCharacter_ClothFloor, (Pointer<CCharacter> self, int a1))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-                return;
-            loopTurned();
-            Pointer<CCloth> clothSlots(Pointer<CCharacter>(self->cloths)->clothSlots[i - 798]);
+            Pointer<CCloth> clothSlots = Element(CCharacter, clothSlots, uint32_t(self->cloths + i * 4));
             if (clothSlots)
                 clothSlots->floorOn = a1;
-            i++;
         }
     }
 
     // CCharacter::SetPosition(float *): it calls CCharacter::SetPosition.
     DC_FUNCTION(0x1390e0, "SetPosition__10CCharacterFPf", void, CCharacter_SetPosition, (int self, Pointer<FVector> a1))
     {
-        CCharacter_SetPosition3(self, asFloat(a1->x), asFloat(a1->y), asFloat(a1->z));
+        CCharacter_SetPosition3(self, a1->x, a1->y, a1->z);
     }
 
     // CCharacter::SetRotation(float *): it calls CCharacter::SetRotation.
     DC_FUNCTION(0x1391e0, "SetRotation__10CCharacterFPf", void, CCharacter_SetRotation, (int self, Pointer<FVector> a1))
     {
-        CCharacter_SetRotation3(self, asFloat(a1->x), asFloat(a1->y), asFloat(a1->z));
+        CCharacter_SetRotation3(self, a1->x, a1->y, a1->z);
     }
 
     // CCharacter::SetScale(float *): it calls CCharacter::SetScale.
     DC_FUNCTION(0x1392e0, "SetScale__10CCharacterFPf", void, CCharacter_SetScale, (int self, Pointer<FVector> a1))
     {
-        CCharacter_SetScale2(self, asFloat(a1->x), asFloat(a1->y), asFloat(a1->z));
+        CCharacter_SetScale2(self, a1->x, a1->y, a1->z);
     }
 
     // CCharacter::DrawShadow(): it calls CFrame::SetScale, CFrame::SetRotation, CFrame::SetPosition, MGDrawShadowFast.
     DC_FUNCTION(0x139700, "DrawShadow__10CCharacterFv", void, CCharacter_DrawShadow, (Pointer<CCharacter> self))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x30);
         if (!self->partFrame)
             return;
         *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x250f40);
-        Float scaleX = asFloat(self->scaleX);
-        Float scaleY = asFloat(self->scaleY);
-        Float scaleZ = asFloat(self->scaleZ);
+        Float scaleX = self->scaleX;
+        Float scaleY = self->scaleY;
+        Float scaleZ = self->scaleZ;
         CFrame_SetScale2(self->partFrame, scaleX, scaleY, scaleZ);
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getRotationPtr, int(self.address), int(frame + 0x30), Float(scaleX), Float(scaleY), Float(scaleZ));
-        int n = frame + 0x34;
-        Float x = asFloat(Pointer<FVector>(frame + 0x30)->x);
-        Float y = asFloat(Member(FVector, y, uint32_t(n)));
-        Float z = asFloat(Member(FVector, z, frame + 0x38));
-        CFrame_SetRotation(self->partFrame, x, y, z);
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x30), Float(x), Float(y), Float(z));
-        CFrame_SetPosition(self->partFrame, frame + 0x30);
-        Member(FVector, y, uint32_t(n)) = (asFloat(Member(FVector, y, uint32_t(n))) - asFloat(*Pointer<uint32_t>(0x2a1888))).bits;
-        MGDrawShadowFast(self->partFrame, frame + 0x30, frame + 0x40);
+        callAt<void>(self->vtable->getRotationPtr, int(self.address), int(vector.address), Float(scaleX), Float(scaleY), Float(scaleZ));
+        Float x4 = vector->x;
+        Float y4 = vector->y;
+        Float z = vector->z;
+        CFrame_SetRotation(self->partFrame, x4, y4, z);
+        callAt<void>(self->vtable->getPositionPtr, int(self.address), int(vector.address), Float(x4), Float(y4), Float(z));
+        CFrame_SetPosition(self->partFrame, vector);
+        vector->y -= 12.8f;
+        MGDrawShadowFast(self->partFrame, vector, frame + 0x40);
     }
 
     // CCharacter::DeleteExtendTexture(int): it calls CTextureAnime::LoadCFGFile, CTextureManager::DeleteTextureBlock,
@@ -1293,43 +1178,39 @@ namespace dc::game
     DC_FUNCTION(0x1398d0, "DeleteExtendTexture__10CCharacterFi", void, CCharacter_DeleteExtendTexture, (Pointer<CCharacter> self, int a1))
     {
         Frame<0x50> frame;
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
         int infoCopy = self->infoCopy;
         if (infoCopy)
-            CTextureAnime_LoadCFGFile(self.address + 220, infoCopy, self->infoSize);
+            CTextureAnime_LoadCFGFile(AddressOf(self, texAnime), infoCopy, self->infoSize);
         if (!self->texName1 && !self->texName2 && !self->texName3)
             return;
-        Member(TextureFileEntry, slot, frame + 0x34) = a1;
-        Member(TextureFileEntry, value, frame + 0x38) = 0;
-        Pointer<TextureFileEntry>(frame + 0x30)->name = self->texName0;
-        Member(TextureFileEntry, slot, frame + 0x40) = 0;
-        Member(TextureFileEntry, value, frame + 0x44) = 0;
-        Pointer<TextureFileEntry>(frame + 0x3c)->name = 0;
-        CTextureManager_DeleteTextureBlock(0x1c75870, a1);
-        CTextureManager_LoadTextureBlockEX(0x1c75870, a1, frame + 0x30);
+        textureFileEntry->slot = a1;
+        textureFileEntry->value = 0;
+        textureFileEntry->name = self->texName0;
+        textureFileEntry2->slot = 0;
+        textureFileEntry2->value = 0;
+        textureFileEntry2->name = 0;
+        CTextureManager_DeleteTextureBlock(TexManager, a1);
+        CTextureManager_LoadTextureBlockEX(TexManager, a1, textureFileEntry);
     }
 
     // CCharacter::DeleteExtendMotion(): a leaf (no calls).
-    DC_FUNCTION(0x139990, "DeleteExtendMotion__10CCharacterFv", void, CCharacter_DeleteExtendMotion, (int self))
+    DC_FUNCTION(0x139990, "DeleteExtendMotion__10CCharacterFv", void, CCharacter_DeleteExtendMotion, (Pointer<CCharacter> self))
     {
-        int i = 1;
-        for (;;)
+        for (int i = 1; turn(i < 8); i++)
         {
-            if (i >= 8)
-                return;
-            loopTurned();
-            Pointer<CCharacter> character((i << 2) + self);
-            character->motionTypes[0] = 0;
-            character->shadowMotionTypes[0] = 0;
-            character->motionKeyStart[0] = -1;
-            character->motionKeyEnd[0] = -1;
-            i++;
+            self->motionTypes[i] = nullptr;
+            self->shadowMotionTypes[i] = nullptr;
+            self->motionKeyStart[i] = -1;
+            self->motionKeyEnd[i] = -1;
         }
     }
 
     // CategoryAttr::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x143440, "Initialize__12CategoryAttrFv", void, CategoryAttr_Initialize, (Pointer<CategoryAttr> self))
     {
-        self->lodDistance0 = Float(-1.0f).bits;
+        self->lodDistance0 = -1.0f;
         self->lodFirst = 0;
         self->lodLast = 3;
     }
@@ -1337,22 +1218,15 @@ namespace dc::game
     // CBombEffect::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x143490, "Initialize__11CBombEffectFv", void, CBombEffect_Initialize, (Pointer<CBombEffect> self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 8)
-                return;
-            loopTurned();
+        for (int i = 0; turn(i < 8); i++)
             self->active[i] = 0;
-            i++;
-        }
     }
 
     // CMajinBeem::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x1434f0, "Initialize__10CMajinBeemFv", void, CMajinBeem_Initialize, (Pointer<CMajinBeem> self))
     {
         self->active = 0;
-        self->glowAlpha = 0;
+        self->glowAlpha = 0.0f;
     }
 
     // CActionSeq::SetPos(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
@@ -1362,7 +1236,7 @@ namespace dc::game
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 1;
-        sceVu0CopyVector(nextMoveSeq.address + 16, a1);
+        sceVu0CopyVector(int(AddressOf(nextMoveSeq, params[0]).address), a1);
         sceVu0CopyVector(self + 48, a1);
         nextMoveSeq->frames = 0;
     }
@@ -1374,8 +1248,8 @@ namespace dc::game
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 4;
-        sceVu0CopyVector(nextMoveSeq.address + 16, a1);
-        nextMoveSeq->params[3] = a2.bits;
+        sceVu0CopyVector(int(AddressOf(nextMoveSeq, params[0]).address), a1);
+        nextMoveSeq->params[3] = a2;
         nextMoveSeq->frames = 0;
     }
 
@@ -1386,10 +1260,10 @@ namespace dc::game
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 6;
-        nextMoveSeq->params[0] = 0;
-        nextMoveSeq->params[1] = a1.bits;
-        nextMoveSeq->params[2] = 0;
-        nextMoveSeq->params[3] = a2.bits;
+        nextMoveSeq->params[0] = 0.0f;
+        nextMoveSeq->params[1] = a1;
+        nextMoveSeq->params[2] = 0.0f;
+        nextMoveSeq->params[3] = a2;
         nextMoveSeq->frames = 0;
     }
 
@@ -1400,7 +1274,7 @@ namespace dc::game
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 5;
-        nextMoveSeq->params[3] = a1.bits;
+        nextMoveSeq->params[3] = a1;
         nextMoveSeq->frames = 0;
     }
 
@@ -1431,7 +1305,7 @@ namespace dc::game
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 10;
-        sceVu0CopyVector(nextMoveSeq.address + 16, a1);
+        sceVu0CopyVector(int(AddressOf(nextMoveSeq, params[0]).address), a1);
         nextMoveSeq->frames = 0;
     }
 
@@ -1473,10 +1347,10 @@ namespace dc::game
             return;
         nextMotionSeq->kind = 12;
         nextMotionSeq->frames = 0;
-        nextMotionSeq->params[0] = a1;
-        nextMotionSeq->params[1] = a2;
-        nextMotionSeq->params[2] = a3.bits;
-        nextMotionSeq->params[3] = a4 & 4;
+        nextMotionSeq->params[0].bits = a1;
+        nextMotionSeq->params[1].bits = a2;
+        nextMotionSeq->params[2] = a3;
+        nextMotionSeq->params[3].bits = a4 & 4;
     }
 
     // CActionSeq::AnimeSeq(int, int, int, int): it calls CActionSeq::NextAnimeSeq.
@@ -1487,28 +1361,28 @@ namespace dc::game
             return;
         nextAnimeSeq->kind = 15;
         nextAnimeSeq->frames = a3;
-        nextAnimeSeq->params[0] = a1;
-        nextAnimeSeq->params[1] = a2;
-        nextAnimeSeq->params[2] = 0;
+        nextAnimeSeq->params[0].bits = a1;
+        nextAnimeSeq->params[1].bits = a2;
+        nextAnimeSeq->params[2] = 0.0f;
         if (a3 <= 0)
             return;
-        nextAnimeSeq->params[2] = a4;
+        nextAnimeSeq->params[2].bits = a4;
     }
 
     // CActionSeq::CheckEnd(): a leaf (no calls).
     DC_FUNCTION(0x155400, "CheckEnd__10CActionSeqFv", int, CActionSeq_CheckEnd, (Pointer<CActionSeq> self))
     {
         int n = 0;
-        Pointer<ActSeq> motionHead(self->motionHead);
+        Pointer<ActSeq> motionHead = self->motionHead;
         if (!motionHead)
             n = 1;
-        else if (motionHead->params[1] != 7)
+        else if (motionHead->params[1].bits != 7)
             n = 1;
-        int n2 = self->moveHead < 1;
+        int n2 = self->moveHead.address < 1;
         if (n2)
             n2 = n != 0;
         if (n2)
-            return self->animeHead < 1 & 255;
+            return self->animeHead.address < 1 & 255;
         return n2 & 255;
     }
 
@@ -1517,9 +1391,9 @@ namespace dc::game
     {
         if (!a0)
             return 0;
-        int next = a0->next;
+        int next = a0->next.address;
         a0->kind = 0;
-        a0->next = 0;
+        a0->next = nullptr;
         return next;
     }
 
@@ -1528,51 +1402,51 @@ namespace dc::game
     DC_FUNCTION(0x156140, "PlaySeq__12CNPCharacterFv", void, CNPCharacter_PlaySeq, (Pointer<CNPCharacter> self))
     {
         Frame<0x70> frame;
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x60);
         if (!CNPCharacter_CheckSeq(self))
             return;
         if (!self->seqOn)
             return;
         Pointer<NpcSeq> nowSeq(CNPCharacter_GetNowSeq(self));
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x30));
+        callAt<void>(self->vtable->getPositionPtr, int(self.address), int(frame + 0x30));
         int kind = nowSeq->kind;
         if (kind == 2)
         {
             nowSeq->waitFrames--;
-            if (int(nowSeq->waitFrames) < 0)
+            if (nowSeq->waitFrames < 0)
                 CNPCharacter_NextSeq(self);
             self->motionNo = 0;
             self->motionFlags = 0;
-            self->motionOverride = 0xbf800000;
+            self->motionOverride = -1.0f;
             return;
         }
         if (kind != 1)
             return;
-        sceVu0SubVector(frame + 0x40, nowSeq.address + 16, frame + 0x30);
-        Member(FVector, y, frame + 0x44) = 0;
-        int n = frame + 0x40;
-        sceVu0Normalize(n, n);
-        int n2 = frame + 0x40;
-        sceVu0ScaleVector(n2, n2, asFloat(nowSeq->speed));
-        sceVu0CopyVector(frame + 0x60, frame + 0x30);
-        Member(FVector, y, frame + 0x64) = nowSeq->target.y;
-        Float distVector2 = DistVector2(nowSeq.address + 16, frame + 0x60);
-        if (distVector2 <= asFloat(nowSeq->speed))
+        sceVu0SubVector(vector.address, int(AddressOf(nowSeq, target).address), frame + 0x30);
+        vector->y = 0.0f;
+        sceVu0Normalize(vector.address, vector.address);
+        sceVu0ScaleVector(vector.address, vector.address, nowSeq->speed);
+        sceVu0CopyVector(vector2.address, frame + 0x30);
+        vector2->y = nowSeq->target.y;
+        Float distVector2 = DistVector2(AddressOf(nowSeq, target), vector2);
+        if (distVector2 <= nowSeq->speed)
         {
-            sceVu0CopyVector(frame + 0x50, nowSeq.address + 16);
+            sceVu0CopyVector(frame + 0x50, int(AddressOf(nowSeq, target).address));
             CNPCharacter_NextSeq(self);
             self->motionNo = 0;
             self->motionFlags = 0;
-            self->motionOverride = 0xbf800000;
+            self->motionOverride = -1.0f;
         }
         else
-            sceVu0AddVector(frame + 0x50, frame + 0x30, frame + 0x40);
-        Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(Member(FVector, z, frame + 0x48)));
-        Float angleInterpolate = AngleInterpolate(asFloat(self->rotY), atan2f2, asFloat(*Pointer<uint32_t>(0x2a1870)), 0);
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->setRotationXyz, int(self.address), Float(0.0f), Float(angleInterpolate), Float(0.0f));
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->setPositionPtr, int(self.address), int(frame + 0x50));
+            sceVu0AddVector(frame + 0x50, frame + 0x30, vector.address);
+        Float atan2f2 = atan2f(vector->x, vector->z);
+        Float angleInterpolate = AngleInterpolate(self->rotY, atan2f2, 0.1f, 0);
+        callAt<void>(self->vtable->setRotationXyz, int(self.address), Float(0.0f), Float(angleInterpolate), Float(0.0f));
+        callAt<void>(self->vtable->setPositionPtr, int(self.address), int(frame + 0x50));
         self->motionNo = 1;
         self->motionFlags = 0;
-        self->motionOverride = 0xbf800000;
+        self->motionOverride = -1.0f;
     }
 
     // CNPCharacter::SetSeq(float *, float): it calls CNPCharacter::GetNextSeq, sceVu0CopyVector.
@@ -1580,10 +1454,10 @@ namespace dc::game
     {
         Pointer<NpcSeq> nextSeq(CNPCharacter_GetNextSeq(self));
         nextSeq->kind = 1;
-        sceVu0CopyVector(nextSeq.address + 16, a1);
-        nextSeq->speed = a2.bits;
-        nextSeq->speed2 = a2.bits;
-        nextSeq->speed3 = a2.bits;
+        sceVu0CopyVector(int(AddressOf(nextSeq, target).address), a1);
+        nextSeq->speed = a2;
+        nextSeq->speed2 = a2;
+        nextSeq->speed3 = a2;
     }
 
     // CNPCharacter::DrawShadow(): it calls CCharacter::DrawShadow.
@@ -1611,55 +1485,54 @@ namespace dc::game
     DC_FUNCTION(0x156710, "PickUpPoly__10CCharacterFPfP6CCPoly", int, CCharacter_PickUpPoly, (Pointer<CCharacter> self, int a1, int a2))
     {
         Frame<0xc0> frame;
-        callAt<void>(Pointer<CCharacterVtbl>(self->vtable)->getPositionPtr, int(self.address), int(frame + 0x50), a2);
-        Float bodyRadius = asFloat(self->bodyRadius);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> vector4(frame + 0x90);
+        Pointer<FVector> vector5(frame + 0xa0);
+        Pointer<FVector> vector6(frame + 0xb0);
+        callAt<void>(self->vtable->getPositionPtr, int(self.address), int(vector.address), a2);
+        Float bodyRadius = self->bodyRadius;
         if (bodyRadius < 2.0f)
             bodyRadius = 2.0f;
-        sceVu0SubVector(frame + 0x60, a1, frame + 0x50);
-        Member(FVector, y, frame + 0x64) = 0;
-        Float distVector = DistVector(frame + 0x60);
+        sceVu0SubVector(vector2.address, a1, vector.address);
+        vector2->y = 0.0f;
+        Float distVector = DistVector(vector2);
         if (distVector > 4.0f * bodyRadius || distVector < bodyRadius)
             return 0;
-        Float shopTalkScale = asFloat(self->shopTalkScale);
-        Float y = asFloat(Member(FVector, y, frame + 0x54));
-        Float f = asFloat(*Pointer<uint32_t>(a1 + 4));
-        if (y + shopTalkScale < f)
+        Float shopTalkScale = self->shopTalkScale;
+        Float y4 = vector->y;
+        Float f2 = asFloat(*Pointer<uint32_t>(a1 + 4));
+        if (y4 + shopTalkScale < f2)
             return 0;
-        if (y - shopTalkScale > f)
+        if (y4 - shopTalkScale > f2)
             return 0;
-        int n = frame + 0x60;
-        sceVu0Normalize(n, n);
-        Pointer<FVector>(frame + 0x80)->x = (20.0f * -asFloat(Member(FVector, z, frame + 0x68))).bits;
-        Member(FVector, y, frame + 0x84) = Float(30.0f).bits;
-        int n2 = frame + 0x88;
-        Member(FVector, z, uint32_t(n2)) = (20.0f * asFloat(Pointer<FVector>(frame + 0x60)->x)).bits;
-        Member(FVector, w, frame + 0x8c) = Float(1.0f).bits;
-        sceVu0CopyVector(frame + 0x90, frame + 0x80);
-        Pointer<FVector>(frame + 0x90)->x = Pointer<FVector>(frame + 0x80)->x ^ 0x80000000;
-        Member(FVector, z, frame + 0x98) = Member(FVector, z, uint32_t(n2)) ^ 0x80000000;
-        sceVu0CopyVector(frame + 0xa0, frame + 0x80);
-        Member(FVector, y, frame + 0xa4) = Float(-30.0f).bits;
-        sceVu0CopyVector(frame + 0xb0, frame + 0x90);
-        Member(FVector, y, frame + 0xb4) = Float(-30.0f).bits;
-        sceVu0ScaleVector(frame + 0x70, frame + 0x60, bodyRadius);
-        int n3 = frame + 0x70;
-        sceVu0AddVector(n3, n3, frame + 0x50);
-        int n4 = frame + 0x80;
-        sceVu0AddVector(n4, n4, frame + 0x70);
-        int n5 = frame + 0x90;
-        sceVu0AddVector(n5, n5, frame + 0x70);
-        int n6 = frame + 0xa0;
-        sceVu0AddVector(n6, n6, frame + 0x70);
-        int n7 = frame + 0xb0;
-        sceVu0AddVector(n7, n7, frame + 0x70);
-        sceVu0CopyVector(a2, frame + 0x80);
-        sceVu0CopyVector(a2 + 16, frame + 0x90);
-        sceVu0CopyVector(a2 + 32, frame + 0xa0);
-        sceVu0CopyVector(a2 + 48, frame + 0x60);
-        sceVu0CopyVector(a2 + 80, frame + 0xa0);
-        sceVu0CopyVector(a2 + 96, frame + 0x90);
-        sceVu0CopyVector(a2 + 112, frame + 0xb0);
-        sceVu0CopyVector(a2 + 128, frame + 0x60);
+        sceVu0Normalize(vector2.address, vector2.address);
+        vector3->x = 20.0f * -vector2->z;
+        vector3->y = 30.0f;
+        vector3->z = 20.0f * vector2->x;
+        vector3->w = 1.0f;
+        sceVu0CopyVector(vector4.address, vector3.address);
+        vector4->x = -vector3->x;
+        vector4->z = -vector3->z;
+        sceVu0CopyVector(vector5.address, vector3.address);
+        vector5->y = -30.0f;
+        sceVu0CopyVector(vector6.address, vector4.address);
+        vector6->y = -30.0f;
+        sceVu0ScaleVector(frame + 0x70, vector2.address, bodyRadius);
+        sceVu0AddVector(frame + 0x70, frame + 0x70, vector.address);
+        sceVu0AddVector(vector3.address, vector3.address, frame + 0x70);
+        sceVu0AddVector(vector4.address, vector4.address, frame + 0x70);
+        sceVu0AddVector(vector5.address, vector5.address, frame + 0x70);
+        sceVu0AddVector(vector6.address, vector6.address, frame + 0x70);
+        sceVu0CopyVector(a2, vector3.address);
+        sceVu0CopyVector(a2 + 16, vector4.address);
+        sceVu0CopyVector(a2 + 32, vector5.address);
+        sceVu0CopyVector(a2 + 48, vector2.address);
+        sceVu0CopyVector(a2 + 80, vector5.address);
+        sceVu0CopyVector(a2 + 96, vector4.address);
+        sceVu0CopyVector(a2 + 112, vector6.address);
+        sceVu0CopyVector(a2 + 128, vector2.address);
         return 2;
     }
 
@@ -1667,9 +1540,10 @@ namespace dc::game
     DC_FUNCTION(0x139110, "SetPosition__10CCharacterF11CVector3<f>", int, CCharacter_SetPosition2, (int self, int a1))
     {
         Frame<0x20> frame;
+        Pointer<FVector> vector(frame + 0x10);
         Quad quad = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0x10) = quad;
-        CCharacter_SetPosition3(self, asFloat(Pointer<FVector>(frame + 0x10)->x), asFloat(Member(FVector, y, frame + 0x14)), asFloat(Member(FVector, z, frame + 0x18)));
+        *Pointer<Quad>(vector.address) = quad;
+        CCharacter_SetPosition3(self, vector->x, vector->y, vector->z);
         return quad.low;
     }
 
@@ -1677,16 +1551,17 @@ namespace dc::game
     DC_FUNCTION(0x139210, "SetRotation__10CCharacterF11CVector3<f>", int, CCharacter_SetRotation2, (int self, int a1))
     {
         Frame<0x20> frame;
+        Pointer<FVector> vector(frame + 0x10);
         Quad quad = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0x10) = quad;
-        CCharacter_SetRotation3(self, asFloat(Pointer<FVector>(frame + 0x10)->x), asFloat(Member(FVector, y, frame + 0x14)), asFloat(Member(FVector, z, frame + 0x18)));
+        *Pointer<Quad>(vector.address) = quad;
+        CCharacter_SetRotation3(self, vector->x, vector->y, vector->z);
         return quad.low;
     }
 
     // CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *): a leaf (no calls).
     DC_FUNCTION(0x1397f0, "LoadPackData__10CCharacterFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>", int, CCharacter_LoadPackData, (Pointer<CCharacter> self, int a1, int a2, int a3, int a4))
     {
-        return callAt<int>(Pointer<CCharacterVtbl>(self->vtable)->loadPackDataAlloc3, int(self.address), a1, a2, a3, a3, a4);
+        return callAt<int>(self->vtable->loadPackDataAlloc3, int(self.address), a1, a2, a3, a3, a4);
     }
 
     // CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, CDataAlloc2<1> *): it calls
@@ -1715,26 +1590,44 @@ namespace dc::game
     DC_FUNCTION(0x1554a0, "Play__10CActionSeqFv", void, CActionSeq_Play, (Pointer<CActionSeq> self))
     {
         Frame<0xa0> frame;
-        Pointer<ActSeq> moveHead, rotQueue, motionHead, motionHead2, animeHead;
-        int kind, n, n2, n3, chara, params, n4, params2, params3, n5;
-        int frames, n6;
-        Float angleInterpolate, x, atan2f2, angleInterpolate2, nowTime, f, f2, f3, f4, y;
-        Pointer<CCharacter> chara2, chara3, chara4, chara5, chara6;
-        Pointer<MotionInfo> motionInfo;
-        Pointer<MotionSlot> motionParam;
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector2(frame + 0x80);
         if (!self->moveHead && !self->motionHead && !self->animeHead)
             return;
         for (;;)
         {
-            moveHead = Pointer<ActSeq>(self->moveHead);
+            Pointer<ActSeq> moveHead = self->moveHead;
             if (!moveHead)
-                goto L1;
-            loopTurned();
-            kind = moveHead->kind;
-            if (kind == 2)
-                goto L2;
-            if (kind == 8)
                 break;
+            loopTurned();
+            int kind = moveHead->kind;
+            if (kind == 2)
+            {
+                self->moveFrame++;
+                if (self->moveFrame >= moveHead->frames)
+                {
+                    sceVu0CopyVector(int(AddressOf(self, gap008[8]).address), int(AddressOf(moveHead, params[0]).address));
+                    sceVu0CopyVector(int(AddressOf(self, gap008[24]).address), int(AddressOf(moveHead, params[0]).address));
+                    self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
+                    self->moveFrame = 0;
+                }
+                else
+                {
+                    sceVu0SubVector(frame + 0x50, int(AddressOf(moveHead, params[0]).address), int(AddressOf(self, gap008[24]).address));
+                    sceVu0ScaleVector(frame + 0x50, frame + 0x50, Float(self->moveFrame) / Float(moveHead->frames));
+                    sceVu0AddVector(int(AddressOf(self, gap008[8]).address), int(AddressOf(self, gap008[24]).address), frame + 0x50);
+                }
+                break;
+            }
+            if (kind == 8)
+            {
+                if (!self->rotDone)
+                    break;
+                self->rotMode = 0;
+                self->rotDone = 0;
+                self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
+                break;
+            }
             if (kind != 7)
             {
                 if (kind != 5)
@@ -1752,40 +1645,40 @@ namespace dc::game
                                         if (kind != 18)
                                         {
                                             if (kind != 14)
-                                                goto L1;
+                                                break;
                                             if (self->motionTrigger)
                                             {
-                                                self->motionHead = DeleteSeq(self->motionHead);
+                                                self->motionHead = Pointer<ActSeq>(DeleteSeq(self->motionHead));
                                                 if (!self->motionHead)
-                                                    self->motionTail = 0;
+                                                    self->motionTail = nullptr;
                                             }
                                             if (self->motionHead)
                                             {
                                                 self->motionTrigger = 1;
                                                 self->motionTriggerWait = moveHead->frames;
                                             }
-                                            self->moveHead = DeleteSeq(moveHead);
+                                            self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                                         }
                                         else
                                         {
                                             self->animeTrigger = 1;
                                             self->animeTriggerWait = moveHead->frames;
-                                            self->moveHead = DeleteSeq(moveHead);
+                                            self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                                         }
                                     }
                                     else
                                     {
-                                        sceVu0CopyVector(self.address + 16, moveHead.address + 16);
-                                        sceVu0CopyVector(self.address + 32, moveHead.address + 16);
-                                        self->moveHead = DeleteSeq(moveHead);
+                                        sceVu0CopyVector(int(AddressOf(self, gap008[8]).address), int(AddressOf(moveHead, params[0]).address));
+                                        sceVu0CopyVector(int(AddressOf(self, gap008[24]).address), int(AddressOf(moveHead, params[0]).address));
+                                        self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                                         self->moveFrame = 0;
                                     }
                                 }
                                 else
                                 {
-                                    sceVu0CopyVector(self.address + 144, moveHead.address + 16);
-                                    sceVu0CopyVector(self.address + 144, moveHead.address + 16);
-                                    self->moveHead = DeleteSeq(moveHead);
+                                    sceVu0CopyVector(int(AddressOf(self, rotX).address), int(AddressOf(moveHead, params[0]).address));
+                                    sceVu0CopyVector(int(AddressOf(self, rotX).address), int(AddressOf(moveHead, params[0]).address));
+                                    self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                                     self->moveFrame = 0;
                                 }
                             }
@@ -1793,258 +1686,233 @@ namespace dc::game
                             {
                                 self->rotMode = 1;
                                 self->rotDone = 0;
-                                sceVu0CopyVector(self.address + 112, moveHead.address + 16);
-                                self->moveHead = DeleteSeq(moveHead);
+                                sceVu0CopyVector(int(AddressOf(self, gap064[12]).address), int(AddressOf(moveHead, params[0]).address));
+                                self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                             }
                         }
                         else
                         {
                             self->rotMode = 3;
                             self->rotDone = 0;
-                            sceVu0CopyVector(self.address + 112, moveHead.address + 16);
-                            self->moveHead = DeleteSeq(moveHead);
+                            sceVu0CopyVector(int(AddressOf(self, gap064[12]).address), int(AddressOf(moveHead, params[0]).address));
+                            self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                         }
                     }
                     else
                     {
                         self->rotDelay = moveHead->frames;
-                        self->moveHead = DeleteSeq(moveHead);
+                        self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                     }
                 }
                 else
                 {
                     self->rotMode = 2;
                     self->rotDone = 0;
-                    sceVu0CopyVector(self.address + 112, moveHead.address + 16);
-                    self->moveHead = DeleteSeq(moveHead);
+                    sceVu0CopyVector(int(AddressOf(self, gap064[12]).address), int(AddressOf(moveHead, params[0]).address));
+                    self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
                 }
             }
             else
             {
                 self->rotMode = 0;
                 self->rotDone = 0;
-                self->moveHead = DeleteSeq(moveHead);
+                self->moveHead = Pointer<ActSeq>(DeleteSeq(moveHead));
             }
         }
-        if (!self->rotDone)
-            goto L1;
-        self->rotMode = 0;
-        self->rotDone = 0;
-        self->moveHead = DeleteSeq(moveHead);
-        goto L1;
-    L2:
-        self->moveFrame++;
-        if (int(self->moveFrame) >= int(moveHead->frames))
-        {
-            sceVu0CopyVector(self.address + 16, moveHead.address + 16);
-            sceVu0CopyVector(self.address + 32, moveHead.address + 16);
-            self->moveHead = DeleteSeq(moveHead);
-            self->moveFrame = 0;
-        }
-        else
-        {
-            sceVu0SubVector(frame + 0x50, moveHead.address + 16, self.address + 32);
-            n = frame + 0x50;
-            sceVu0ScaleVector(n, n, Float(int(self->moveFrame)) / Float(int(moveHead->frames)));
-            sceVu0AddVector(self.address + 16, self.address + 32, frame + 0x50);
-        }
-    L1:
         if (!self->moveHead)
-            self->moveTail = 0;
+            self->moveTail = nullptr;
         for (;;)
         {
-            rotQueue = Pointer<ActSeq>(self->rotQueue);
+            Pointer<ActSeq> rotQueue = self->rotQueue;
             if (!rotQueue)
-                goto L3;
+                break;
             loopTurned();
             if (rotQueue->kind != 10)
+            {
+                self->rotFrame++;
+                if (self->rotFrame >= rotQueue->frames)
+                {
+                    sceVu0CopyVector(int(AddressOf(self, rotX).address), int(AddressOf(rotQueue, params[0]).address));
+                    sceVu0CopyVector(int(AddressOf(self, gap09C[4]).address), int(AddressOf(rotQueue, params[0]).address));
+                    self->rotQueue = Pointer<ActSeq>(DeleteSeq(rotQueue));
+                    self->rotFrame = 0;
+                }
+                else
+                {
+                    sceVu0SubVector(frame + 0x60, int(AddressOf(rotQueue, params[0]).address), int(AddressOf(self, gap09C[4]).address));
+                    sceVu0ScaleVector(frame + 0x60, frame + 0x60, Float(self->rotFrame) / Float(rotQueue->frames));
+                    sceVu0AddVector(int(AddressOf(self, rotX).address), int(AddressOf(self, gap09C[4]).address), frame + 0x60);
+                }
                 break;
-            sceVu0CopyVector(self.address + 144, rotQueue.address + 16);
-            sceVu0CopyVector(self.address + 160, rotQueue.address + 16);
-            self->rotQueue = DeleteSeq(rotQueue);
+            }
+            sceVu0CopyVector(int(AddressOf(self, rotX).address), int(AddressOf(rotQueue, params[0]).address));
+            sceVu0CopyVector(int(AddressOf(self, gap09C[4]).address), int(AddressOf(rotQueue, params[0]).address));
+            self->rotQueue = Pointer<ActSeq>(DeleteSeq(rotQueue));
             self->rotFrame = 0;
         }
-        self->rotFrame++;
-        if (int(self->rotFrame) >= int(rotQueue->frames))
-        {
-            sceVu0CopyVector(self.address + 144, rotQueue.address + 16);
-            sceVu0CopyVector(self.address + 160, rotQueue.address + 16);
-            self->rotQueue = DeleteSeq(rotQueue);
-            self->rotFrame = 0;
-        }
-        else
-        {
-            sceVu0SubVector(frame + 0x60, rotQueue.address + 16, self.address + 160);
-            n2 = frame + 0x60;
-            sceVu0ScaleVector(n2, n2, Float(int(self->rotFrame)) / Float(int(rotQueue->frames)));
-            sceVu0AddVector(self.address + 144, self.address + 160, frame + 0x60);
-        }
-    L3:
         if (self->rotMode && !self->rotDelay)
         {
-            n3 = frame + 0x70;
-            *Pointer<Quad>(n3) = *Pointer<Quad>(0x2540b0);
+            *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x2540b0);
             if (self->rotMode == 1)
-                sceVu0SubVector(n3, self.address + 112, self.address + 16);
+                sceVu0SubVector(vector.address, int(AddressOf(self, gap064[12]).address), int(AddressOf(self, gap008[8]).address));
             if (self->rotMode == 4)
-                sceVu0CopyVector(frame + 0x70, self.address + 112);
+                sceVu0CopyVector(vector.address, int(AddressOf(self, gap064[12]).address));
             if (self->rotMode == 2)
-                sceVu0SubVector(frame + 0x70, self.address + 16, self.address + 32);
+                sceVu0SubVector(vector.address, int(AddressOf(self, gap008[8]).address), int(AddressOf(self, gap008[24]).address));
             if (self->rotMode == 3)
             {
-                angleInterpolate = AngleInterpolate(asFloat(self->rotY), asFloat(self->rotTargetY), asFloat(self->rotSpeed), 0);
-                self->rotY = angleInterpolate.bits;
-                if (!AngleCmp(angleInterpolate, asFloat(self->rotTargetY), asFloat(*Pointer<uint32_t>(0x2a1894))))
+                Float angleInterpolate = AngleInterpolate(self->rotY, self->rotTargetY, self->rotSpeed, 0);
+                self->rotY = angleInterpolate;
+                if (!AngleCmp(angleInterpolate, self->rotTargetY, 0.001f))
                     self->rotDone = 1;
             }
             else
             {
-                x = asFloat(Pointer<FVector>(frame + 0x70)->x);
-                if (0.0f == x && 0.0f == asFloat(Member(FVector, z, frame + 0x78)))
+                Float x4 = vector->x;
+                if (0.0f == x4 && 0.0f == vector->z)
                     self->rotDone = 1;
                 else
                 {
-                    atan2f2 = atan2f(x, asFloat(Member(FVector, z, frame + 0x78)));
-                    angleInterpolate2 = AngleInterpolate(asFloat(self->rotY), atan2f2, asFloat(self->rotSpeed), 0);
-                    self->rotY = angleInterpolate2.bits;
-                    if (!AngleCmp(angleInterpolate2, atan2f2, asFloat(*Pointer<uint32_t>(0x2a1894))))
+                    Float atan2f2 = atan2f(x4, vector->z);
+                    Float angleInterpolate = AngleInterpolate(self->rotY, atan2f2, self->rotSpeed, 0);
+                    self->rotY = angleInterpolate;
+                    if (!AngleCmp(angleInterpolate, atan2f2, 0.001f))
                         self->rotDone = 1;
                 }
             }
         }
         self->rotDelay--;
-        if (int(self->rotDelay) < 0)
+        if (self->rotDelay < 0)
             self->rotDelay = 0;
-        chara = self->chara;
-        if (chara)
+        int chara2 = self->chara.address;
+        if (chara2)
         {
-            nowTime = CCharacter_GetNowTime(chara);
-            motionHead = Pointer<ActSeq>(self->motionHead);
+            Float nowTime = CCharacter_GetNowTime(chara2);
+            Pointer<ActSeq> motionHead = self->motionHead;
             if (motionHead)
             {
-                params = motionHead->params[0];
-                chara2 = Pointer<CCharacter>(self->chara);
-                if (params == chara2->motionNo)
+                int params = motionHead->params[0].bits;
+                Pointer<CCharacter> chara3 = self->chara;
+                if (params == chara3->motionNo)
                 {
-                    motionInfo = Pointer<MotionInfo>(CCharacter_GetMotionInfo(chara2, params));
-                    if (motionInfo && Pointer<ActSeq>(self->motionHead)->params[1] == 7)
+                    Pointer<MotionInfo> motionInfo(CCharacter_GetMotionInfo(chara3, params));
+                    if (motionInfo && self->motionHead->params[1].bits == 7)
                     {
-                        f = Float(int(motionInfo->endFrame));
-                        if (f > nowTime && Float(int(motionInfo->startFrame)) < nowTime && f - asFloat(motionInfo->step) - asFloat(*Pointer<uint32_t>(0x2a1a50)) <= nowTime)
+                        Float f2 = Float(motionInfo->endFrame);
+                        if (f2 > nowTime && Float(motionInfo->startFrame) < nowTime && f2 - motionInfo->step - 0.01f <= nowTime)
                         {
-                            chara3 = Pointer<CCharacter>(self->chara);
-                            motionParam = Pointer<MotionSlot>(CCharacter_GetMotionParam(chara3, chara3->motionNo, frame + 0x9c, 0, 0, 0));
+                            Pointer<CCharacter> chara4 = self->chara;
+                            Pointer<MotionSlot> motionParam(CCharacter_GetMotionParam(chara4, chara4->motionNo, frame + 0x9c, 0, 0, 0));
                             if (motionParam)
-                                motionParam->state.time = Float(fptosi(asFloat(*Pointer<uint32_t>(0x2a1b0c)) + asFloat(motionParam->state.time))).bits;
-                            self->motionHead = DeleteSeq(self->motionHead);
+                                motionParam->state.time = Float(fptosi(0.999f + motionParam->state.time));
+                            self->motionHead = Pointer<ActSeq>(DeleteSeq(self->motionHead));
                             if (!self->motionHead)
-                                self->motionTail = 0;
+                                self->motionTail = nullptr;
                         }
                     }
                 }
             }
         }
-        if (self->motionTrigger && int(self->motionTriggerWait) <= 0)
+        if (self->motionTrigger && self->motionTriggerWait <= 0)
         {
-            motionHead2 = Pointer<ActSeq>(self->motionHead);
-            if (motionHead2)
+            Pointer<ActSeq> motionHead = self->motionHead;
+            if (motionHead)
             {
-                chara4 = Pointer<CCharacter>(self->chara);
-                if (chara4)
+                Pointer<CCharacter> chara3 = self->chara;
+                if (chara3)
                 {
-                    n4 = 0;
-                    params2 = motionHead2->params[1];
-                    if (params2 == 7 || params2 == 6)
-                        n4 = 2;
-                    params3 = motionHead2->params[0];
-                    if (chara4->motionNo != params3)
-                        n4 = n4 | motionHead2->params[3];
-                    chara4->motionNo = params3;
-                    chara4->motionFlags = n4;
-                    chara4->motionOverride = Float(-1.0f).bits;
-                    Pointer<CCharacter>(self->chara)->motionOverride = motionHead2->params[2];
+                    int n = 0;
+                    int params = motionHead->params[1].bits;
+                    if (params == 7 || params == 6)
+                        n = 2;
+                    int params2 = motionHead->params[0].bits;
+                    if (chara3->motionNo != params2)
+                        n = n | motionHead->params[3].bits;
+                    chara3->motionNo = params2;
+                    chara3->motionFlags = n;
+                    chara3->motionOverride = -1.0f;
+                    self->chara->motionOverride = motionHead->params[2];
                 }
             }
         }
-        if (self->animeTrigger && int(self->animeTriggerWait) <= 0 && self->chara)
+        if (self->animeTrigger && self->animeTriggerWait <= 0 && self->chara)
         {
-            n5 = 0;
+            int n = 0;
             for (;;)
             {
-                animeHead = Pointer<ActSeq>(self->animeHead);
+                Pointer<ActSeq> animeHead = self->animeHead;
                 if (!animeHead)
                     break;
                 loopTurned();
                 if (animeHead->kind != 15)
-                    self->animeHead = DeleteSeq(animeHead);
+                    self->animeHead = Pointer<ActSeq>(DeleteSeq(animeHead));
                 else
                 {
-                    frames = animeHead->frames;
+                    int frames = animeHead->frames;
                     if (!frames)
                     {
-                        if (animeHead->params[0] == 0xffffffff && !animeHead->params[1])
+                        if (animeHead->params[0].bits == 0xffffffff && !animeHead->params[1].bits)
                             CCharacter_ClearTexAnime(self->chara);
-                        if (animeHead->params[1])
-                            CCharacter_TexAnimeOn(self->chara, animeHead->params[0]);
+                        if (animeHead->params[1].bits)
+                            CCharacter_TexAnimeOn(self->chara, animeHead->params[0].bits);
                         else
-                            CCharacter_TexAnimeOff(self->chara, animeHead->params[0]);
-                        self->animeHead = DeleteSeq(animeHead);
+                            CCharacter_TexAnimeOff(self->chara, animeHead->params[0].bits);
+                        self->animeHead = Pointer<ActSeq>(DeleteSeq(animeHead));
                         self->animeFrame = 0;
                         continue;
                     }
-                    if (int(self->animeFrame) >= frames)
+                    if (self->animeFrame >= frames)
                     {
-                        if (animeHead->params[2])
-                            CCharacter_TexAnimeOff(self->chara, animeHead->params[0]);
-                        self->animeHead = DeleteSeq(animeHead);
+                        if (animeHead->params[2].bits)
+                            CCharacter_TexAnimeOff(self->chara, animeHead->params[0].bits);
+                        self->animeHead = Pointer<ActSeq>(DeleteSeq(animeHead));
                         self->animeFrame = 0;
                         continue;
                     }
-                    if (animeHead->params[0] == 0xffffffff && !animeHead->params[1])
+                    if (animeHead->params[0].bits == 0xffffffff && !animeHead->params[1].bits)
                         CCharacter_ClearTexAnime(self->chara);
-                    if (animeHead->params[1])
-                        CCharacter_TexAnimeOn(self->chara, animeHead->params[0]);
+                    if (animeHead->params[1].bits)
+                        CCharacter_TexAnimeOn(self->chara, animeHead->params[0].bits);
                     else
-                        CCharacter_TexAnimeOff(self->chara, animeHead->params[0]);
-                    n5 = 1;
+                        CCharacter_TexAnimeOff(self->chara, animeHead->params[0].bits);
+                    n = 1;
                 }
-                if (n5)
+                if (n)
                     break;
             }
             self->animeFrame++;
             if (!self->animeHead)
             {
-                self->animeTail = 0;
+                self->animeTail = nullptr;
                 self->animeTrigger = 0;
             }
         }
         self->motionTriggerWait--;
-        if (int(self->motionTriggerWait) < 0)
+        if (self->motionTriggerWait < 0)
             self->motionTriggerWait = 0;
         self->animeTriggerWait--;
-        if (int(self->animeTriggerWait) < 0)
+        if (self->animeTriggerWait < 0)
             self->animeTriggerWait = 0;
-        chara5 = Pointer<CCharacter>(self->chara);
-        if (!chara5)
+        Pointer<CCharacter> chara3 = self->chara;
+        if (!chara3)
             return;
-        callAt<void>(Pointer<CCharacterVtbl>(chara5->vtable)->setPositionPtr, int(chara5.address), int(self.address + 16));
-        Pointer<FVector>(frame + 0x80)->x = self->rotX;
-        n6 = frame + 0x84;
-        Member(FVector, y, uint32_t(n6)) = self->rotY;
-        Member(FVector, z, frame + 0x88) = self->rotZ;
-        Member(FVector, w, frame + 0x8c) = 0;
-        f2 = asFloat(Member(FVector, y, uint32_t(n6))) / asFloat(*Pointer<uint32_t>(0x2a1b10));
+        callAt<void>(chara3->vtable->setPositionPtr, int(chara3.address), int(AddressOf(self, gap008[8]).address));
+        vector2->x = self->rotX;
+        vector2->y = self->rotY;
+        vector2->z = self->rotZ;
+        vector2->w = 0.0f;
+        Float f2 = vector2->y / 6.2831855f;
         fptosi(f2);
-        f3 = Float(fptosi(f2));
-        f4 = asFloat(Member(FVector, y, uint32_t(n6))) - asFloat(*Pointer<uint32_t>(0x2a18a0)) * (2.0f * f3);
-        Member(FVector, y, uint32_t(n6)) = f4.bits;
-        if (f4 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
-            Member(FVector, y, uint32_t(n6)) = (asFloat(Member(FVector, y, uint32_t(n6))) - asFloat(*Pointer<uint32_t>(0x2a1b10))).bits;
-        y = asFloat(Member(FVector, y, uint32_t(n6)));
-        if (y < asFloat(*Pointer<uint32_t>(0x2a1b14)))
-            Member(FVector, y, uint32_t(n6)) = (y + asFloat(*Pointer<uint32_t>(0x2a1b18))).bits;
-        chara6 = Pointer<CCharacter>(self->chara);
-        callAt<void>(Pointer<CCharacterVtbl>(chara6->vtable)->setRotationPtr, int(chara6.address), int(frame + 0x80), Float(f2));
+        Float f3 = Float(fptosi(f2));
+        Float f4 = vector2->y - 3.1415927f * (2.0f * f3);
+        vector2->y = f4;
+        if (f4 > 3.1415927f)
+            vector2->y -= 6.2831855f;
+        Float y4 = vector2->y;
+        if (y4 < -3.1415927f)
+            vector2->y = y4 + 6.2831855f;
+        Pointer<CCharacter> chara4 = self->chara;
+        callAt<void>(chara4->vtable->setRotationPtr, int(chara4.address), int(vector2.address), Float(f2));
     }
 
     // CVisualPolyVu1::__as(const CVisualPolyVu1 &): it calls CVisualVu1::__as.

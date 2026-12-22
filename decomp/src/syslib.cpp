@@ -6,6 +6,7 @@
 // 0.7.91's shared ones reach their hardware registers as RAM, which ends the run (the game calls neither in play).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -28,7 +29,6 @@ namespace dc::game
             bozo::store<uint32_t>(call.ram, call.ctx, call.rt, a, v);
         }
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
     }
@@ -236,11 +236,10 @@ namespace dc::game
         sceVif1PkTerminate(a0);
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(n) = a5 | (a2 | 0x30000000);
-        int n2 = n + 4;
-        *Pointer<uint32_t>(n2) = a1 & 0x9fffffff;
-        *Pointer<uint32_t>(a0) = n2 + 12;
-        *Pointer<uint32_t>(n2 + 4) = a3;
-        *Pointer<uint32_t>(n2 + 8) = a4;
+        *Pointer<uint32_t>(n + 4) = a1 & 0x9fffffff;
+        *Pointer<uint32_t>(a0) = n + 16;
+        *Pointer<uint32_t>(n + 8) = a3;
+        *Pointer<uint32_t>(n + 12) = a4;
     }
     DC_REPLACED(0x120cd8);
 
@@ -258,14 +257,15 @@ namespace dc::game
     DC_FUNCTION(0x121058, "sceVif1PkRefLoadImage", void, sceVif1PkRefLoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
     {
         Frame<0xc0> frame;
+        Pointer<StackArgs> stackArgs(frame + 0x0);
         int i = a5;
         int i2 = a4;
         uint64_t vifTagHi = loadImageTags().vifTagHi;
-        Pointer<StackArgs>(frame + 0)->arg9 = loadImageTags().vifTagLo;
-        Member(StackArgs, arg10, frame + 0x8) = vifTagHi;
+        stackArgs->arg9 = loadImageTags().vifTagLo;
+        stackArgs->arg10 = vifTagHi;
         sceVif1PkCnt(a0, 0);
         sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(frame + 0));
+        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(stackArgs.address));
         sceVif1PkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
         sceVif1PkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
         sceVif1PkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
@@ -378,11 +378,10 @@ namespace dc::game
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(a0 + 8) = sceGifPkTerminate2;
         *Pointer<uint32_t>(n) = a3 | 0x10000000;
-        int n2 = n + 4;
-        *Pointer<uint32_t>(n2 + 4) = a1;
-        *Pointer<uint32_t>(a0) = n2 + 12;
-        *Pointer<uint32_t>(n2 + 8) = a2;
-        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(n + 8) = a1;
+        *Pointer<uint32_t>(a0) = n + 16;
+        *Pointer<uint32_t>(n + 12) = a2;
+        *Pointer<uint32_t>(n + 4) = 0;
     }
     DC_REPLACED(0x1207c8); // the port's native renderer builds its packets
 
@@ -392,11 +391,10 @@ namespace dc::game
         sceGifPkTerminate(a0);
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(n) = a5 | (a2 | 0x30000000);
-        int n2 = n + 4;
-        *Pointer<uint32_t>(n2) = a1 & 0x9fffffff;
-        *Pointer<uint32_t>(a0) = n2 + 12;
-        *Pointer<uint32_t>(n2 + 4) = a3;
-        *Pointer<uint32_t>(n2 + 8) = a4;
+        *Pointer<uint32_t>(n + 4) = a1 & 0x9fffffff;
+        *Pointer<uint32_t>(a0) = n + 16;
+        *Pointer<uint32_t>(n + 8) = a3;
+        *Pointer<uint32_t>(n + 12) = a4;
     }
     DC_REPLACED(0x120840); // the port's native renderer builds its packets
 
@@ -407,11 +405,10 @@ namespace dc::game
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(a0 + 8) = sceGifPkTerminate2;
         *Pointer<uint32_t>(n) = a3 | 0x70000000;
-        int n2 = n + 4;
-        *Pointer<uint32_t>(n2 + 4) = a1;
-        *Pointer<uint32_t>(a0) = n2 + 12;
-        *Pointer<uint32_t>(n2 + 8) = a2;
-        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(n + 8) = a1;
+        *Pointer<uint32_t>(a0) = n + 16;
+        *Pointer<uint32_t>(n + 12) = a2;
+        *Pointer<uint32_t>(n + 4) = 0;
     }
     DC_REPLACED(0x1208d8); // the port's native renderer builds its packets
 
@@ -469,9 +466,8 @@ namespace dc::game
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint64_t>(n) = a2;
-        int n2 = n + 8;
-        *Pointer<uint64_t>(n2) = uint64_t(uint32_t(a1));
-        *Pointer<uint32_t>(a0) = n2 + 8;
+        *Pointer<uint64_t>(n + 8) = uint64_t(uint32_t(a1));
+        *Pointer<uint32_t>(a0) = n + 16;
     }
     DC_REPLACED(0x120a20); // the port's native renderer builds its packets
 
@@ -480,13 +476,14 @@ namespace dc::game
     DC_FUNCTION(0x120a48, "sceGifPkRefLoadImage", void, sceGifPkRefLoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
     {
         Frame<0xc0> frame;
+        Pointer<StackArgs> stackArgs(frame + 0x0);
         int i = a5;
         int i2 = a4;
         uint64_t gifTagHi = loadImageTags().gifTagHi;
-        Pointer<StackArgs>(frame + 0)->arg9 = loadImageTags().gifTagLo;
-        Member(StackArgs, arg10, frame + 0x8) = gifTagHi;
+        stackArgs->arg9 = loadImageTags().gifTagLo;
+        stackArgs->arg10 = gifTagHi;
         sceGifPkCnt(a0, 0, 0, 0);
-        sceGifPkOpenGifTag(a0, *Pointer<Quad>(frame + 0));
+        sceGifPkOpenGifTag(a0, *Pointer<Quad>(stackArgs.address));
         sceGifPkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
         sceGifPkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
         sceGifPkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
@@ -564,10 +561,9 @@ namespace dc::game
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
         *Pointer<uint32_t>(n) = a1 | 0x10000000;
-        int n2 = n + 4;
         *Pointer<uint32_t>(a0 + 12) = 0;
-        *Pointer<uint32_t>(a0) = n2 + 4;
-        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(a0) = n + 8;
+        *Pointer<uint32_t>(n + 4) = 0;
     }
     DC_REPLACED(0x120c80); // the port's native renderer builds its packets
 
@@ -577,10 +573,9 @@ namespace dc::game
         int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(n) = a2 | 0x50000000;
-        int n2 = n + 4;
         *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
-        *Pointer<uint32_t>(n2) = a1 & 0x9fffffff;
-        *Pointer<uint32_t>(a0) = n2 + 4;
+        *Pointer<uint32_t>(n + 4) = a1 & 0x9fffffff;
+        *Pointer<uint32_t>(a0) = n + 8;
         *Pointer<uint32_t>(a0 + 12) = 0;
     }
     DC_REPLACED(0x120d70); // the port's native renderer builds its packets
@@ -592,10 +587,9 @@ namespace dc::game
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
         *Pointer<uint32_t>(n) = a1 | 0x70000000;
-        int n2 = n + 4;
         *Pointer<uint32_t>(a0 + 12) = 0;
-        *Pointer<uint32_t>(a0) = n2 + 4;
-        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(a0) = n + 8;
+        *Pointer<uint32_t>(n + 4) = 0;
     }
     DC_REPLACED(0x120de0); // the port's native renderer builds its packets
 
@@ -706,11 +700,10 @@ namespace dc::game
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(n) = a2;
-        int n2 = n + 4;
-        *Pointer<uint32_t>(n2) = int64_t(a2) >> 32;
-        *Pointer<uint32_t>(a0) = n2 + 12;
-        *Pointer<uint32_t>(n2 + 4) = a1;
-        *Pointer<uint32_t>(n2 + 8) = 0;
+        *Pointer<uint32_t>(n + 4) = int64_t(a2) >> 32;
+        *Pointer<uint32_t>(a0) = n + 16;
+        *Pointer<uint32_t>(n + 8) = a1;
+        *Pointer<uint32_t>(n + 12) = 0;
     }
     DC_REPLACED(0x121028); // the port's native renderer builds its packets
 

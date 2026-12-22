@@ -8,6 +8,7 @@
 // band whose messages are loaded left guest RAM for the native world (world.h: mapJumpLoaded, mapJumpMessages).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -23,13 +24,6 @@ namespace dc::game
 
     namespace
     {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-
         constexpr uint32_t kMapName = 0x1d565c0, kMapAlloc = 0x1f06650, kMesAlloc = 0x1f066b0;
     }
 
@@ -37,7 +31,7 @@ namespace dc::game
     DC_FUNCTION(0x1b20c0, "BtMapJumpCashClear__Fv", void, BtMapJumpCashClear, ())
     {
         World &w = world();
-        *Pointer<uint8_t>(kMapName) = 0;
+        *BtCfgCash = 0;
         w.mapJumpLoaded = 0;
         w.mapJumpMessages = -1;
     }
@@ -45,13 +39,13 @@ namespace dc::game
     // int BtMapJumpLoad(char *name): s3 the name, s0 the floor band (then the work buffer it borrows), s1 the
     // message buffer (then a character index), s2 the characters; sp + 0x50 the map data's path, + 0x90 the
     // config's, + 0xD0 the messages', + 0x110 a frame attribute, + 0x178 / + 0x17C the files' sizes.
-    DC_FUNCTION(0x1b20e0, "BtMapJumpLoad__FPc", void, BtMapJumpLoad, (int name))
+    DC_FUNCTION(0x1b20e0, "BtMapJumpLoad__FPc", void, BtMapJumpLoad, (int name2))
     {
         Frame<0x180> frame;
         World &w = world();
-        Pointer<CDngStatusData> dunStatus(w.dunStatus);
-        int dungeon = int8_t(dunStatus->dungeon);
-        int floor2 = int8_t(dunStatus->floor);
+        Pointer<CDngStatusData> dunStatus = w.dunStatus;
+        int dungeon = dunStatus->dungeon;
+        int floor2 = dunStatus->floor;
         if (dungeon >= 6)
         {
             if (floor2 >= 20)
@@ -67,108 +61,104 @@ namespace dc::game
         {
             btSteebMesBuffer().used = 0;
             int n = btSteebMesBuffer().base + (btSteebMesBuffer().used << 4);
-            if (int8_t(dunStatus->dungeon) == 6)
-                sprintf(int(frame + 0xd0), int(0x29b560), int(dungeon - 5), int(w.languageCode));
+            if (dunStatus->dungeon == 6)
+                sprintf(int(frame + 0xd0), int(0x29b560 /* "dun/message/ww_mes/steve07_%d_%d.mes" */), int(dungeon - 5), int(w.languageCode));
             else
-                sprintf(int(frame + 0xd0), int(0x29b590), int(dungeon + 1), int(w.languageCode));
+                sprintf(int(frame + 0xd0), int(0x29b590 /* "dun/message/ww_mes/steve0%d_%d.mes" */), int(dungeon + 1), int(w.languageCode));
             LoadFile(frame + 0xd0, n, frame + 0x178);
             wait_now_loading_vsync();
-            ClsMes_SetBuff(0x1eb93a0, n);
-            CDataAlloc2_1_Alloc(kMesAlloc, (((int(*Pointer<uint32_t>(frame + 0x178)) >> 6) + 1) << 6) >> 4);
-            CDataAlloc2_1_Align64(kMesAlloc);
+            ClsMes_SetBuff(DngMesStb, n);
+            CDataAlloc2_1_Alloc(BtSteebMesBuffer, (((int(*Pointer<uint32_t>(frame + 0x178)) >> 6) + 1) << 6) >> 4);
+            CDataAlloc2_1_Align64(BtSteebMesBuffer);
             w.mapJumpMessages = dungeon;
         }
-        CTextureManager_DeleteTextureBlock(0x1c75870, 42);
-        CMonstorUnit_CleanViewMonstor(0x1df87d0, 0);
-        w.nowDngMap = 0x1dc4be0;
-        w.dunEventMan = 0x1df36b0;
-        if (!strcmp(kMapName, name) && w.mapJumpLoaded)
+        CTextureManager_DeleteTextureBlock(TexManager, 42);
+        CMonstorUnit_CleanViewMonstor(MainMonstorUnit, 0);
+        w.nowDngMap = MainDungeonMap;
+        w.dunEventMan = DngEventMan.address;
+        if (!strcmp(kMapName, name2) && w.mapJumpLoaded)
             return;
-        strcpy(kMapName, name);
+        strcpy(kMapName, name2);
         mapModelBuffer().used = 0;
         int readBuffer = w.readBuffer;
         w.readBuffer = w.dunDataBuffer;
-        Pointer<DranMapField> nowDranMapField(w.nowDranMapField);
+        Pointer<DranMapField> nowDranMapField = w.nowDranMapField;
         for (int i = 0; turn(i < 12); i++)
         {
-            Pointer<CCharacter> character(nowDranMapField.address + i * 4528);
-            callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->initialize, int(character.address));
-            Pointer<DranMapField> dranMapField2((i << 2) + nowDranMapField.address);
-            dranMapField2->colFrames[0] = 0;
-            dranMapField2->pieceStates[0] = 3;
+            callAt<void>(nowDranMapField->models[i].vtable->initialize, int(AddressOf(nowDranMapField, models[i]).address));
+            nowDranMapField->colFrames[i] = nullptr;
+            nowDranMapField->pieceStates[i] = 3;
         }
         nowDranMapField->modelCount = 0;
         nowDranMapField->colCount = 0;
-        CDungeonMap_initSubmap(0x1dc4be0, kMapAlloc);
-        for (int i2 = 0; turn(i2 < 64); i2++)
+        CDungeonMap_initSubmap(MainDungeonMap, MapModelBuffer);
+        for (int i = 0; turn(i < 64); i++)
         {
-            Pointer<CDungeonEvent> dungeonEvent((i2 << 6) + 0x1df36b0);
-            *Pointer<uint8_t>(dungeonEvent.address) = 0;
-            dungeonEvent->word20 = -1;
-            dungeonEvent->partsId = -1;
-            dungeonEvent->active = 0;
-            dungeonEvent->used = 0;
+            *Pointer<uint8_t>(AddressOf(DngEventMan, events[i]).address) = 0;
+            DngEventMan->events[i].word20 = -1;
+            DngEventMan->events[i].partsId = -1;
+            DngEventMan->events[i].active = 0;
+            DngEventMan->events[i].used = 0;
         }
-        for (int i3 = 0; turn(i3 < 96); i3++)
+        for (int i = 0; turn(i < 96); i++)
         {
-            Pointer<CDungeonEventMan> dungeonEventMan((i3 << 6) + 0x1df36b0);
-            dungeonEventMan->slots[0].event = 0;
-            dungeonEventMan->slots[0].active = 0;
-            dungeonEventMan->slots[0].used = 0;
-            dungeonEventMan->slots[0].word30 = 0;
-            dungeonEventMan->slots[0].word3C = -1;
+            DngEventMan->slots[i].event = nullptr;
+            DngEventMan->slots[i].active = 0;
+            DngEventMan->slots[i].used = 0;
+            DngEventMan->slots[i].word30 = 0;
+            DngEventMan->slots[i].word3C = -1;
         }
-        strcpy(frame + 0x50, 0x29b5b8);
-        strcat(frame + 0x50, name);
-        strcat(frame + 0x50, 0x29b5c8);
-        strcpy(frame + 0x90, 0x29b5d0);
-        strcat(frame + 0x90, name);
-        strcat(frame + 0x90, 0x29b5d8);
+        strcpy(frame + 0x50, 0x29b5b8 /* "dun/mpd_pack/" */);
+        strcat(frame + 0x50, name2);
+        strcat(frame + 0x50, 0x29b5c8 /* ".mpd" */);
+        strcpy(frame + 0x90, 0x29b5d0 /* "dun/" */);
+        strcat(frame + 0x90, name2);
+        strcat(frame + 0x90, 0x29b5d8 /* ".cfg" */);
         TEIGIAnalyz(frame + 0x90);
         *Pointer<uint32_t>(frame + 0x17c) = 0;
         LoadFile(frame + 0x50, w.readBuffer, frame + 0x17c);
         wait_now_loading_vsync();
-        int n2 = *Pointer<uint32_t>(frame + 0x17c);
-        if (n2 >= 6400000)
+        int n = *Pointer<uint32_t>(frame + 0x17c);
+        if (n >= 6400000)
         {
-            printf(int(0x29b5e0), n2);
+            printf(int(0x29b5e0 /* "MAPDATA BUFFER OVER!! %d\n" */), n);
             game_exit2(1);
         }
-        TEIGIImgLoad(w.readBuffer, kMapAlloc);
+        TEIGIImgLoad(w.readBuffer, MapModelBuffer);
         TEIGIMdsLoad(w.readBuffer, 0);
         CFrameAttr_construct(frame + 0x110);
         *Pointer<uint8_t>(frame + 0x11c) = 1;
         *Pointer<uint32_t>(frame + 0x114) = 0x42c80000;
         *Pointer<uint8_t>(frame + 0x118) = 0;
         *Pointer<uint8_t>(frame + 0x11b) = 0;
-        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b600, kMapAlloc);
-        *Pointer<uint32_t>(w.nowDngMap + 48232) = loadMDSFilePack;
-        int loadMDSFilePack2 = LoadMDSFilePack(w.readBuffer, 0x29b610, kMapAlloc);
-        *Pointer<uint32_t>(w.nowDngMap + 48228) = loadMDSFilePack2;
-        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x29b620, kMapAlloc);
-        *Pointer<uint32_t>(w.nowDngMap + 48236) = loadCollisionFilePack;
-        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48232), frame + 0x110, 1, 0);
-        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48228), frame + 0x110, 1, 0);
-        int loadMDSFilePack3 = LoadMDSFilePack(w.readBuffer, 0x29b630, kMapAlloc);
-        *Pointer<uint32_t>(w.nowDngMap + 48244) = loadMDSFilePack3;
-        int loadMDSFilePack4 = LoadMDSFilePack(w.readBuffer, 0x29b640, kMapAlloc);
-        *Pointer<uint32_t>(w.nowDngMap + 48240) = loadMDSFilePack4;
-        int loadCollisionFilePack2 = LoadCollisionFilePack(w.readBuffer, 0x29b650, kMapAlloc);
-        *Pointer<uint32_t>(w.nowDngMap + 48248) = loadCollisionFilePack2;
-        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48244), frame + 0x110, 1, 0);
-        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48240), frame + 0x110, 1, 0);
-        CMotionModel_LoadPack(0x1eb5e50, w.readBuffer, 0x29b660, kMapAlloc, kMapAlloc, 0x1dc2510, 0);
-        CMotionModel_LoadPack(0x1eb5f90, w.readBuffer, 0x29b680, kMapAlloc, kMapAlloc, 0x1dc2530, 0);
+        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b600 /* "ibox_0.mds" */, MapModelBuffer);
+        w.nowDngMap->treasureBoxModel0 = loadMDSFilePack;
+        int loadMDSFilePack2 = LoadMDSFilePack(w.readBuffer, 0x29b610 /* "ibox_t.mds" */, MapModelBuffer);
+        w.nowDngMap->treasureBoxTop0 = loadMDSFilePack2;
+        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x29b620 /* "ibox_a.mds" */, MapModelBuffer);
+        w.nowDngMap->treasureBoxCollision = loadCollisionFilePack;
+        CFrame_SetAttr(w.nowDngMap->treasureBoxModel0, frame + 0x110, 1, 0);
+        CFrame_SetAttr(w.nowDngMap->treasureBoxTop0, frame + 0x110, 1, 0);
+        int loadMDSFilePack3 = LoadMDSFilePack(w.readBuffer, 0x29b630 /* "iboxs_0.mds" */, MapModelBuffer);
+        w.nowDngMap->treasureBoxModel1 = loadMDSFilePack3;
+        int loadMDSFilePack4 = LoadMDSFilePack(w.readBuffer, 0x29b640 /* "iboxs_t.mds" */, MapModelBuffer);
+        w.nowDngMap->treasureBoxTop1 = loadMDSFilePack4;
+        int loadCollisionFilePack2 = LoadCollisionFilePack(w.readBuffer, 0x29b650 /* "iboxs_a.mds" */, MapModelBuffer);
+        w.nowDngMap->treasureBoxCollision1 = loadCollisionFilePack2;
+        CFrame_SetAttr(w.nowDngMap->treasureBoxModel1, frame + 0x110, 1, 0);
+        CFrame_SetAttr(w.nowDngMap->treasureBoxTop1, frame + 0x110, 1, 0);
+        CMotionModel_LoadPack(g_itemOpenSmall, w.readBuffer, 0x29b660 /* "dun/etc/itemget_s/d01i02m" */, MapModelBuffer, MapModelBuffer, itemOpenSmall_info, 0);
+        CMotionModel_LoadPack(g_itemOpenBig, w.readBuffer, 0x29b680 /* "dun/etc/itemget_b/d01i01m" */, MapModelBuffer, MapModelBuffer, itemOpenBig_info, 0);
         int used = mapModelBuffer().used;
         monstorModelBuffer().base = mapModelBuffer().base + (used << 4);
         monstorModelBuffer().size = 688000 - used;
         monstorModelBuffer().used = 0;
         w.readBuffer = readBuffer;
-        printf(int(0x29b6a0), 688000);
-        int n3 = *Pointer<uint32_t>(0x1f06658);
-        printf(int(0x29b6b0), int(*Pointer<uint32_t>(kMapAlloc) + (n3 << 4)), n3, int(*Pointer<uint32_t>(0x1f0665c)));
-        int n4 = *Pointer<uint32_t>(0x1f066d8);
-        printf(int(0x29b6d0), int(*Pointer<uint32_t>(0x1f066d0) + (n4 << 4)), n4, int(*Pointer<uint32_t>(0x1f066dc)));
+        printf(int(0x29b6a0 /* "TotalMem = %d\n" */), 688000);
+        int n2 = MapModelBuffer->used;
+        printf(int(0x29b6b0 /* "MapVisualData   [%x]  %d/%d\n" */), int(MapModelBuffer->base + (n2 << 4)), n2, int(MapModelBuffer->size));
+        int n3 = MonstorModelBuffer->used;
+        printf(int(0x29b6d0 /* "MonstorData     [%x]  %d/%d\n" */), int(MonstorModelBuffer->base + (n3 << 4)), n3, int(MonstorModelBuffer->size));
         w.mapJumpLoaded = 1;
     }
     DC_WAITS(0x1b20e0);
@@ -177,38 +167,38 @@ namespace dc::game
     DC_FUNCTION(0x184eb0, "EdMapJump__FiPc", void, EdMapJump, (int a0, int a1))
     {
         Frame<0xa0> frame;
+        Pointer<FileSize> fileSize(frame + 0x9c);
         if (!a1)
             return;
         if (!*Pointer<uint8_t>(a1))
             return;
-        int n = frame + 0x30;
         Float word10 = asFloat(edMapJumpInit().word10);
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x269950);
-        *Pointer<uint32_t>(n + 16) = word10.bits;
+        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x269950);
+        *Pointer<uint32_t>(frame + 0x30 + 16) = word10.bits;
         StartReadBG();
         int readBuffer = world().readBuffer;
-        sprintf(int(frame + 0x50), int(0x29b070), a1);
-        if (!LoadFileBG(frame + 0x50, readBuffer, frame + 0x9c))
+        sprintf(int(frame + 0x50), int(0x29b070 /* "%s.scn" */), a1);
+        if (!LoadFileBG(frame + 0x50, readBuffer, fileSize))
         {
             *Pointer<uint8_t>(strlen(a1) + a1 - 1) = 0;
-            sprintf(int(frame + 0x50), int(0x29b070), a1);
-            if (!LoadFileBG(frame + 0x50, readBuffer, frame + 0x9c))
+            sprintf(int(frame + 0x50), int(0x29b070 /* "%s.scn" */), a1);
+            if (!LoadFileBG(frame + 0x50, readBuffer, fileSize))
                 return;
         }
-        int n2 = readBuffer + (((((int(Pointer<FileSize>(frame + 0x9c)->size) >> 6) + 1) << 6) >> 4) << 4);
-        sprintf(int(frame + 0x50), int(0x29b078), a1);
-        LoadFileBG(frame + 0x50, n2, frame + 0x9c);
-        int n3 = edNPCBuffer().base + (edNPCBuffer().used << 4);
-        sprintf(int(frame + 0x50), int(0x29b080), a1);
-        if (!LoadFileBG(frame + 0x50, n3, frame + 0x9c))
+        int n = readBuffer + (((((fileSize->size >> 6) + 1) << 6) >> 4) << 4);
+        sprintf(int(frame + 0x50), int(0x29b078 /* "%s.cfg" */), a1);
+        LoadFileBG(frame + 0x50, n, fileSize);
+        int n2 = edNPCBuffer().base + (edNPCBuffer().used << 4);
+        sprintf(int(frame + 0x50), int(0x29b080 /* "%s.pak" */), a1);
+        if (!LoadFileBG(frame + 0x50, n2, fileSize))
         {
-            sprintf(int(frame + 0x50), int(0x29b088), a1);
-            if (!LoadFileBG(frame + 0x50, n3, frame + 0x9c))
+            sprintf(int(frame + 0x50), int(0x29b088 /* "%s.img" */), a1);
+            if (!LoadFileBG(frame + 0x50, n2, fileSize))
                 return;
         }
-        if (int(Pointer<FileSize>(frame + 0x9c)->size) < 0x200001)
+        if (fileSize->size < 0x200001)
             return;
-        printf(int(0x29b090));
+        printf(int(0x29b090 /* "img size over!!!\n" */));
         do
         {
         } while (turn(true));
@@ -221,7 +211,7 @@ namespace dc::game
         Frame<0xc0> frame;
         World &w = world();
         int word0C = w.edExchangeInfo.word0C;
-        int i = w.editMapList + 0x23260;
+        int i = int(AddressOf(w.editMapList, eventPoints[0]).address);
         int i2 = 0;
         for (;;)
         {
@@ -256,10 +246,10 @@ namespace dc::game
         }
         a0->kind = *Pointer<uint32_t>(i + 16);
         a0->partsObject = *Pointer<uint32_t>(i + 12);
-        sceVu0CopyVector(a0.address + 16, frame + 0x80);
-        sceVu0CopyVector(a0.address + 32, frame + 0xa0);
-        sceVu0CopyVector(a0.address + 48, frame + 0x90);
-        a0->point = i;
+        sceVu0CopyVector(int(AddressOf(a0, gap008[8]).address), frame + 0x80);
+        sceVu0CopyVector(int(AddressOf(a0, gap008[24]).address), frame + 0xa0);
+        sceVu0CopyVector(int(AddressOf(a0, gap008[40]).address), frame + 0x90);
+        a0->point = Pointer<EdEventPoint>(i);
         return 1;
     }
 
@@ -267,73 +257,55 @@ namespace dc::game
     DC_FUNCTION(0x1850a0, "EdPartsObjectOnOff__FP9CMapPartsP14EDITPARTS_INFOi", void, EdPartsObjectOnOff, (Pointer<CMapParts> a0, int a1, int a2))
     {
         Frame<0x510> frame;
+        Pointer<EdPartsObjectOnOffFrame> edPartsObjectOnOffFrame(frame + 0x0);
         *Pointer<uint64_t>(frame + 0x500) = *Pointer<uint64_t>(0x2a1f80);
         *Pointer<uint64_t>(frame + 0x508) = *Pointer<uint64_t>(0x2a1f88);
-        int i = 0;
-        int n3;
-        int n4;
-        int n5;
-        int n6;
-        int n7;
-        for (;;)
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i >= 6)
-                return;
-            loopTurned();
-            int n = (i << 5) + a1;
-            int tipId = Pointer<EditPartPiece>(n + 36)->tipId;
+            int tipId = Pointer<EditPartPiece>(i * 32 + a1 + 36)->tipId;
             if (tipId >= 0 && tipId < 36)
             {
-                int n2 = Member(EditPartPiece, got, uint32_t(n + 44)) != 0;
+                int n = Member(EditPartPiece, got, uint32_t(i * 32 + a1 + 44)) != 0;
                 for (int i2 = 0; turn(i2 < 32); i2++)
                 {
-                    n3 = (i2 << 2) + (frame + 0) + 1152;
-                    *Pointer<uint32_t>(n3) = (i2 << 5) + (frame + 0) + 128;
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(n3)) = 0;
+                    *Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152) = (i2 << 5) + edPartsObjectOnOffFrame.address + 128;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152)) = 0;
                 }
                 GetElementObjName(a1, frame + 0x480, i, a2);
-                int i3 = 0;
+                int i2 = 0;
                 for (;;)
                 {
-                    n4 = (i3 << 2) + (frame + 0) + 1152;
-                    n5 = *Pointer<uint32_t>(n4);
-                    n6 = int8_t(*Pointer<uint8_t>(n5));
-                    if (!n6)
+                    int n2 = *Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152);
+                    int n3 = int8_t(*Pointer<uint8_t>(n2));
+                    if (!n3)
                         break;
                     loopTurned();
-                    if (int8_t(n6) == 42)
+                    if (int8_t(n3) == 42)
                     {
-                        if (n2)
-                            callAt<void>(Pointer<CObjectFrameVtbl>(a0->vtable)->frameObjectOnOff, int(a0.address), int(n5 + 1), int(Member(EdPartsObjectOnOffFrame, onOffValues[1], frame + 0x504)));
+                        if (n)
+                            callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), int(n2 + 1), int(edPartsObjectOnOffFrame->onOffValues[1]));
                         else
-                            callAt<void>(Pointer<CObjectFrameVtbl>(a0->vtable)->frameObjectOnOff, int(a0.address), int(n5 + 1), 0);
+                            callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), int(n2 + 1), 0);
                     }
-                    n7 = *Pointer<uint32_t>(n4);
-                    if (int8_t(*Pointer<uint8_t>(n7)) == 45)
-                        callAt<void>(Pointer<CObjectFrameVtbl>(a0->vtable)->frameObjectOnOff, int(a0.address), int(n7 + 1), int(Pointer<EdPartsObjectOnOffFrame>(frame + 0)->onOffValues[(n2 != 0 ^ 1) & 255]));
+                    int n4 = *Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152);
+                    if (int8_t(*Pointer<uint8_t>(n4)) == 45)
+                        callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), int(n4 + 1), int(edPartsObjectOnOffFrame->onOffValues[(n != 0 ^ 1) & 255]));
                     else
-                        callAt<void>(Pointer<CObjectFrameVtbl>(a0->vtable)->frameObjectOnOff, int(a0.address), n7, int(Pointer<EdPartsObjectOnOffFrame>(frame + 0)->onOffValues[n2]));
-                    i3++;
+                        callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), n4, int(edPartsObjectOnOffFrame->onOffValues[n]));
+                    i2++;
                 }
             }
-            i++;
         }
     }
 
     // EdInitVillagerControl(): a leaf (no calls).
     DC_FUNCTION(0x1852b0, "EdInitVillagerControl__Fv", void, EdInitVillagerControl, ())
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 16); i++)
         {
-            if (i >= 16)
-                return;
-            loopTurned();
-            int n = i * 12;
-            Pointer<VillagerAppear>(n + 0x1d3cb60)->state = 0;
-            Member(VillagerAppear, moveTo, uint32_t(n + 0x1d3cb68)) = -1;
-            Member(VillagerAppear, priority, uint32_t(n + 0x1d3cb64)) = -1;
-            i++;
+            appear[i].state = 0;
+            appear[i].moveTo = -1;
+            appear[i].priority = -1;
         }
     }
 
@@ -341,64 +313,45 @@ namespace dc::game
     DC_FUNCTION(0x185320, "EdCreateVillagerTable__FP13EDIT_MAP_INFO", void, EdCreateVillagerTable, (Pointer<EditMapInfo> a0))
     {
         Frame<0xa0> frame;
+        Pointer<EdCreateVillagerTableFrame> edCreateVillagerTableFrame(frame + 0x0);
         int i = 0;
         for (int i2 = 0; turn(i2 < 16); i2++)
-            Pointer<EdCreateVillagerTableFrame>(frame + 0)->people[i2] = -1;
-        for (int i3 = 0; turn(i3 < 15); i3++)
+            edCreateVillagerTableFrame->people[i2] = -1;
+        for (int i2 = 0; turn(i2 < 15); i2++)
         {
-            int peopleList = a0->peopleList[i3];
+            int peopleList = a0->peopleList[i2];
             if (peopleList >= 0)
             {
-                Pointer<EdCreateVillagerTableFrame>(frame + 0)->people[i] = peopleList;
+                edCreateVillagerTableFrame->people[i] = peopleList;
                 i++;
             }
         }
         if (i <= 0)
             return;
-        int i4 = 0;
-        int rand2;
-        int rand3;
-        int n;
-        int people;
-        int n2;
-        int n3;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 4); i2++)
         {
-            if (i4 >= 4)
-                return;
-            loopTurned();
-            for (int i5 = 0; turn(i5 < 100); i5++)
+            for (int i3 = 0; turn(i3 < 100); i3++)
             {
-                rand2 = rand();
-                rand3 = rand();
-                n = ((rand2 % i) << 2) + (frame + 0) + 96;
-                people = Element(EdCreateVillagerTableFrame, people, uint32_t(n));
-                n2 = ((rand3 % i) << 2) + (frame + 0) + 96;
+                int rand2 = rand();
+                int rand3 = rand();
+                int n = ((rand2 % i) << 2) + edCreateVillagerTableFrame.address + 96;
+                int people = Element(EdCreateVillagerTableFrame, people, uint32_t(n));
+                int n2 = ((rand3 % i) << 2) + edCreateVillagerTableFrame.address + 96;
                 Element(EdCreateVillagerTableFrame, people, uint32_t(n)) = Element(EdCreateVillagerTableFrame, people, uint32_t(n2));
                 Element(EdCreateVillagerTableFrame, people, uint32_t(n2)) = people;
             }
-            for (int i6 = 0; turn(i6 < 10); i6++)
-            {
-                n3 = i6 << 2;
-                Pointer<EditMapInfo>(n3 + a0.address)->timeTables[i4 * 16] = Pointer<EdCreateVillagerTableFrame>(n3 + (frame + 0))->people[0];
-            }
-            i4++;
+            for (int i3 = 0; turn(i3 < 10); i3++)
+                a0->timeTables[i2 * 16 + i3] = edCreateVillagerTableFrame->people[i3];
         }
     }
 
     // EdInitVillagerTable(float, EDIT_MAP_INFO *): it calls EdGetTime.
     DC_FUNCTION(0x1854c0, "EdInitVillagerTable__FfP13EDIT_MAP_INFO", void, EdInitVillagerTable, (Float a0, int a1))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 10); i++)
         {
-            if (i >= 10)
-                return;
-            loopTurned();
-            int n = i << 2;
-            int n2 = n + ((EdGetTime(a0) << 6) + a1) + 0x20000;
-            Element(VillagerControl, table, uint32_t(n + 0x1d3cb00)) = Element(EditMapInfo, timeTables, uint32_t(n2 - 29440));
-            i++;
+            int n = i * 4 + ((EdGetTime(a0) << 6) + a1) + 0x20000;
+            Element(VillagerControl, table, (appear_table + i * 4).address) = Element(EditMapInfo, timeTables, uint32_t(n - 29440));
         }
     }
 
@@ -409,12 +362,10 @@ namespace dc::game
             return;
         if (a0 >= 16)
             return;
-        int n = a0 * 12;
-        int n2 = n + 0x1d3cb64;
-        if (a1 < int(Member(VillagerAppear, priority, uint32_t(n2))))
+        if (a1 < appear[a0].priority)
             return;
-        Pointer<VillagerAppear>(n + 0x1d3cb60)->state = 2;
-        Member(VillagerAppear, priority, uint32_t(n2)) = a1;
+        appear[a0].state = 2;
+        appear[a0].priority = a1;
     }
 
     // EdVillagerAppearIn(int, int): a leaf (no calls).
@@ -424,12 +375,10 @@ namespace dc::game
             return;
         if (a0 >= 16)
             return;
-        int n = a0 * 12;
-        int n2 = n + 0x1d3cb64;
-        if (a1 < int(Member(VillagerAppear, priority, uint32_t(n2))))
+        if (a1 < appear[a0].priority)
             return;
-        Pointer<VillagerAppear>(n + 0x1d3cb60)->state = 1;
-        Member(VillagerAppear, priority, uint32_t(n2)) = a1;
+        appear[a0].state = 1;
+        appear[a0].priority = a1;
     }
 
     // EdVillagerAppearOff(int, int): a leaf (no calls).
@@ -439,12 +388,10 @@ namespace dc::game
             return;
         if (a0 >= 16)
             return;
-        int n = a0 * 12;
-        int n2 = n + 0x1d3cb64;
-        if (a1 < int(Member(VillagerAppear, priority, uint32_t(n2))))
+        if (a1 < appear[a0].priority)
             return;
-        Pointer<VillagerAppear>(n + 0x1d3cb60)->state = 3;
-        Member(VillagerAppear, priority, uint32_t(n2)) = a1;
+        appear[a0].state = 3;
+        appear[a0].priority = a1;
     }
 
     // EdVillagerAppearOn(int, int): a leaf (no calls).
@@ -454,12 +401,10 @@ namespace dc::game
             return;
         if (a0 >= 16)
             return;
-        int n = a0 * 12;
-        int n2 = n + 0x1d3cb64;
-        if (a1 < int(Member(VillagerAppear, priority, uint32_t(n2))))
+        if (a1 < appear[a0].priority)
             return;
-        Pointer<VillagerAppear>(n + 0x1d3cb60)->state = 4;
-        Member(VillagerAppear, priority, uint32_t(n2)) = a1;
+        appear[a0].state = 4;
+        appear[a0].priority = a1;
     }
 
     // BtSet3DCellModel(float *, CTexture *, float, int, int, int, int, int): it calls MGRotTransPers3DSprite,
@@ -467,20 +412,25 @@ namespace dc::game
     DC_FUNCTION(0x1b27f0, "BtSet3DCellModel__FPfP8CTexturefiiiii", void, BtSet3DCellModel, (int a0, int a1, Float a2, int a3, int a4, int a5, int a6, int a7))
     {
         Frame<0xc0> frame;
+        Pointer<IntVector> intVector(frame + 0x70);
+        Pointer<IntVector> intVector2(frame + 0x80);
+        Pointer<IntVector> intVector3(frame + 0x90);
+        Pointer<IntVector> intVector4(frame + 0xa0);
+        Pointer<IntRect> intRect(frame + 0xb0);
         *Pointer<uint32_t>(a0 + 12) = 0x3f800000;
-        if (MGRotTransPers3DSprite(frame + 0x70, frame + 0xa0, a0, a2, a2 / 2.0f, 0) != 1)
+        if (MGRotTransPers3DSprite(intVector, intVector4, a0, a2, a2 / 2.0f, 0) != 1)
             return;
-        Pointer<IntVector>(frame + 0x80)->x = Pointer<IntVector>(frame + 0xa0)->x;
-        Member(IntVector, y, frame + 0x84) = Member(IntVector, y, frame + 0x74);
-        Member(IntVector, z, frame + 0x88) = Member(IntVector, z, frame + 0x78);
-        Pointer<IntVector>(frame + 0x90)->x = Pointer<IntVector>(frame + 0x70)->x;
-        Member(IntVector, y, frame + 0x94) = Member(IntVector, y, frame + 0xa4);
-        Member(IntVector, z, frame + 0x98) = Member(IntVector, z, frame + 0xa8);
-        Pointer<IntRect>(frame + 0xb0)->x = a3;
-        Member(IntRect, y, frame + 0xb4) = a4;
-        Member(IntRect, w, frame + 0xb8) = a5;
-        Member(IntRect, h, frame + 0xbc) = a6;
-        set3DSprite2(0, a1, frame + 0xb0, frame + 0x70, frame + 0x80, frame + 0x90, frame + 0xa0, a7 & 255);
+        intVector2->x = intVector4->x;
+        intVector2->y = intVector->y;
+        intVector2->z = intVector->z;
+        intVector3->x = intVector->x;
+        intVector3->y = intVector4->y;
+        intVector3->z = intVector4->z;
+        intRect->x = a3;
+        intRect->y = a4;
+        intRect->w = a5;
+        intRect->h = a6;
+        set3DSprite2(0, a1, intRect, intVector, intVector2, intVector3, intVector4, a7 & 255);
     }
 
     // CHealEffect::Set(float *): it calls sceVu0CopyVector, rand.
@@ -488,29 +438,16 @@ namespace dc::game
     {
         sceVu0CopyVector(self.address, a1);
         self->active = 1;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i >= 32)
-                return;
-            loopTurned();
-            Float f = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
-            int n = i << 2;
-            Pointer<CHealEffect>(n + self.address)->radii[0] = f.bits;
-            int rand2 = rand();
-            Pointer<CHealEffect>(n + self.address)->angles[0] = (asFloat(*Pointer<uint32_t>(0x2a1d20)) * Float(rand2) / 2.1474836e+09f - asFloat(*Pointer<uint32_t>(0x2a18a0))).bits;
-            Float f2 = 5.0f * Float(rand()) / 2.1474836e+09f;
-            Pointer<CHealEffect>(n + self.address)->spins[0] = (asFloat(*Pointer<uint32_t>(0x2a1d30)) * f2).bits;
-            int rand3 = rand();
-            Pointer<CHealEffect> healEffect2(n + self.address);
-            healEffect2->sizes[0] = (asFloat(*Pointer<uint32_t>(0x2a1b5c)) + asFloat(*Pointer<uint32_t>(0x2a1d34)) * Float(rand3) / 2.1474836e+09f).bits;
-            healEffect2->alphas[0] = 0;
-            int rand4 = rand();
-            Pointer<CHealEffect> healEffect3(n + self.address);
-            healEffect3->phases[0] = (asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(rand4) / 2.1474836e+09f).bits;
-            healEffect3->phases[0] = 0;
-            Member(FVector, y, uint32_t((i << 4) + self.address + 20)) = (2.0f + 10.0f * Float(rand()) / 2.1474836e+09f).bits;
-            i++;
+            self->radii[i] = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
+            self->angles[i] = 6.2831855f * Float(rand()) / 2.1474836e+09f - 3.1415927f;
+            self->spins[i] = 0.034906585f * (5.0f * Float(rand()) / 2.1474836e+09f);
+            self->sizes[i] = 0.4f + 0.6f * Float(rand()) / 2.1474836e+09f;
+            self->alphas[i] = 0.0f;
+            self->phases[i] = 0.1f * Float(rand()) / 2.1474836e+09f;
+            self->phases[i] = 0.0f;
+            self->offsets[i].y = 2.0f + 10.0f * Float(rand()) / 2.1474836e+09f;
         }
     }
 }

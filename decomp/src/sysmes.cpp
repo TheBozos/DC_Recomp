@@ -4,6 +4,7 @@
 // which it touches it.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -18,20 +19,9 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    {
-        constexpr uint32_t kWindow = 0x1cfb630;          // ClsMes: the window
-        constexpr uint32_t kMakeMesWin = 0x150550;       // ClsMes::MakeMesWin(int message)
-        constexpr uint32_t kMesStep = 0x14dd90;          // ClsMes::Step()
-        constexpr uint32_t kPadDown = 0x12b870, kPad = 0x1cbc540; // CGamePad::Down(button), the first pad
+    { // CGamePad::Down(button), the first pad
         constexpr uint32_t kButton = 0x40;               // the button a waiting message waits for
 
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
     // int SystemMesCheck(): whether a system message is up (frames left > 0).
@@ -44,7 +34,7 @@ namespace dc::game
     DC_FUNCTION(0x1600d0, "ClearSystemMes__Fv", void, ClearSystemMes, ())
     {
         World &w = world();
-        ClsMes_MakeMesWin(kWindow, -1);
+        ClsMes_MakeMesWin(SystemMessage, -1);
         w.systemMes = -1;
         w.systemMesLeft = 0;
         w.systemMesWait = 0;
@@ -65,8 +55,8 @@ namespace dc::game
         if (w.systemMesLeft == 1)
             ClearSystemMes();
         if (w.systemMes > 0)
-            ClsMes_Step(kWindow);
-        if (w.systemMesWait && w.systemMesLeft == 2 && !CGamePad_Down(kPad, kButton))
+            ClsMes_Step(SystemMessage);
+        if (w.systemMesWait && w.systemMesLeft == 2 && !CGamePad_Down(GamePad, kButton))
             return;
         if (w.systemMesLeft <= 0)
             return;
@@ -84,61 +74,60 @@ namespace dc::game
             return;
         if (w.systemMes <= 0)
             return;
-        CTextureManager_ReloadTexture(0x1c75870, 0, systemMessage().fontTexture);
-        int n = *Pointer<uint32_t>(0x1cfb648);
+        CTextureManager_ReloadTexture(TexManager, 0, systemMessage().fontTexture);
+        int n = SystemMessage->cols;
         setbilinear(0);
-        *Pointer<uint32_t>(kWindow) = 320 - int(int64_t(uint64_t(n * 7) << 33) >> 33);
-        *Pointer<uint32_t>(0x1cfb634) = 345;
-        *Pointer<uint32_t>(0x1cfb684) = w.systemMesPos;
-        ClsMes_DrawMesWin(kWindow);
+        SystemMessage->x = 320 - int(int64_t(uint64_t(n * 7) << 33) >> 33);
+        SystemMessage->y = 345;
+        SystemMessage->anchorMode = w.systemMesPos;
+        ClsMes_DrawMesWin(SystemMessage);
     }
 
     // void SetSystemMes(int message, int frames, int pos, int wait, int *a, int *b): a message up: its two lists of 4
     // values copied (to 0x1CFCD10 and 0x1CFCD38, -1 for a negative one, when given), the window made, the state set.
     // s2 message, s1 frames, s0 pos; a1 the index, t0/t1 the lists; the loops' heads 0x160688 and 0x1606D8.
-    DC_FUNCTION(0x160650, "SetSystemMes__FiiiiPiPi", void, SetSystemMes, (int message, int frames, int pos, int wait, int a, int b))
+    DC_FUNCTION(0x160650, "SetSystemMes__FiiiiPiPi", void, SetSystemMes, (int message, int frames, int pos3, int wait2, int a2, int b))
     {
         World &w = world();
-        w.systemMesWait = wait;
-        if (a)
+        w.systemMesWait = wait2;
+        if (a2)
         {
             for (int i = 0; turn(i < 4); i++)
             {
-                int n = (i << 2) + 0x1cfcd10;
-                *Pointer<uint32_t>(n) = -1;
-                int n2 = *Pointer<uint32_t>(a);
-                if (n2 >= 0)
-                    *Pointer<uint32_t>(n) = n2;
-                a += 4;
+                SystemMessage->textVars[i] = -1;
+                int n = *Pointer<uint32_t>(a2);
+                if (n >= 0)
+                    SystemMessage->textVars[i] = n;
+                a2 += 4;
             }
         }
         if (b)
         {
-            for (int i2 = 0; turn(i2 < 4); i2++)
+            for (int i = 0; turn(i < 4); i++)
             {
-                int n3 = (i2 << 2) + 0x1cfcd38;
-                *Pointer<uint32_t>(n3) = -1;
-                int n4 = *Pointer<uint32_t>(b);
-                if (n4 >= 0)
-                    *Pointer<uint32_t>(n3) = n4;
+                SystemMessage->numbers[i] = -1;
+                int n = *Pointer<uint32_t>(b);
+                if (n >= 0)
+                    SystemMessage->numbers[i] = n;
                 b += 4;
             }
         }
-        ClsMes_MakeMesWin(kWindow, message);
+        ClsMes_MakeMesWin(SystemMessage, message);
         w.systemMes = message;
         w.systemMesLeft = frames;
-        w.systemMesPos = pos;
+        w.systemMesPos = pos3;
     }
 
     // void LoadSystemMessage(): the system messages loaded (by the language) and set (InitSystemMes).
     DC_FUNCTION(0x140f70, "LoadSystemMessage__Fv", void, LoadSystemMessage, ())
     {
         Frame<0x60> frame;
+        Pointer<FileSize> fileSize(frame + 0x5c);
         World &w = world();
         systemMesBuffer().used = 0;
-        CDataAlloc_1_6000_Align64(0x1cbca00);
-        w.systemMesEntry = (systemMesBuffer().used << 4) + 0x1cbca00;
-        int i = 0x251c10;
+        CDataAlloc_1_6000_Align64(g_SystemMesBuffer);
+        w.systemMesEntry = AddressOf(g_SystemMesBuffer, gap000[systemMesBuffer().used * 16]).address;
+        int i = 0x251c10 /* "meswin/system" */;
         int i2 = frame + 0x10;
         int i3 = 4;
         do
@@ -151,11 +140,11 @@ namespace dc::game
         } while (turn(i3 > 0));
         int languageCode = w.languageCode;
         if (languageCode > 0)
-            sprintf(int(frame + 0x10), int(0x2993a0), languageCode);
-        strcat(frame + 0x10, 0x2993b8);
-        if (!LoadFile2(frame + 0x10, w.systemMesEntry, frame + 0x5c, 0))
-            LoadFile(0x2993c0, w.systemMesEntry, frame + 0x5c);
-        CDataAlloc_1_6000_Alloc(0x1cbca00, (int(Pointer<FileSize>(frame + 0x5c)->size) >> 4) + 1);
+            sprintf(int(frame + 0x10), int(0x2993a0 /* "meswin/system_%d" */), languageCode);
+        strcat(frame + 0x10, 0x2993b8 /* ".mes" */);
+        if (!LoadFile2(frame + 0x10, w.systemMesEntry, fileSize, 0))
+            LoadFile(0x2993c0 /* "meswin/systeme.bin" */, w.systemMesEntry, fileSize);
+        CDataAlloc_1_6000_Alloc(g_SystemMesBuffer, (fileSize->size >> 4) + 1);
         InitSystemMes();
     }
 
@@ -164,7 +153,7 @@ namespace dc::game
     {
         Frame<0x70> frame;
         World &w = world();
-        int i = 0x266810;
+        int i = 0x266810 /* "meswin/system_a" */;
         int i2 = frame + 0x20;
         int i3 = 4;
         do
@@ -177,26 +166,26 @@ namespace dc::game
         } while (turn(i3 > 0));
         int languageCode = w.languageCode;
         if (languageCode > 0)
-            sprintf(int(frame + 0x20), int(0x29a060), languageCode);
-        strcat(frame + 0x20, 0x29a078);
-        if (!LoadFile2(frame + 0x20, 0x1cfce00, frame + 0x6c, 0))
-            LoadFile(0x29a080, 0x1cfce00, frame + 0x6c);
-        ClsMes_Preset(0x1cfb630, 1);
+            sprintf(int(frame + 0x20), int(0x29a060 /* "meswin/system_a_%d" */), languageCode);
+        strcat(frame + 0x20, 0x29a078 /* ".mes" */);
+        if (!LoadFile2(frame + 0x20, mes_data, frame + 0x6c, 0))
+            LoadFile(0x29a080 /* "meswin/system_ae.bin" */, mes_data, frame + 0x6c);
+        ClsMes_Preset(SystemMessage, 1);
         systemMessage().balloon = 0;
         systemMessage().fitToText = 1;
-        systemMessage().textSpeed = 0;
-        systemMessage().textSpeedNormal = 0;
+        systemMessage().textSpeed = 0.0f;
+        systemMessage().textSpeedNormal = 0.0f;
         systemMessage().frameStyle = 0;
         systemMessage().endCursor = 0;
-        systemMessage().fadeStep = Float(1.0f).bits;
+        systemMessage().fadeStep = 1.0f;
         systemMessage().maxCols = 26;
         systemMessage().maxRows = 1;
         systemMessage().centerText = 0;
         systemMessage().frameStyle = 2;
-        systemMessage().glyphBuf = 0x1d08980;
+        systemMessage().glyphBuf = mes_buff.address;
         systemMessage().fontTexture = 26;
-        ClsMes_SetBuff(0x1cfb630, 0x1cfce00);
-        ClsMes_SetBuff_system(0x1cfb630, w.systemMesEntry);
+        ClsMes_SetBuff(SystemMessage, mes_data);
+        ClsMes_SetBuff_system(SystemMessage, w.systemMesEntry);
     }
 
     // void ClsMes::SetBuff(short *): a message object's buffer set.
@@ -212,8 +201,7 @@ namespace dc::game
     {
         Frame<0x80> frame;
         *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x266850);
-        int n = frame + 0x70;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x266860);
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x266860);
         *Pointer<uint32_t>(frame + 0x70) = a1;
         systemMessage().numberZero = 0;
         systemMessage().numberSigned = 1;
@@ -233,11 +221,11 @@ namespace dc::game
             i = 10;
             Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
             if (!commonItemInfo)
-                printf(int(0x29a0a0), a0, a2, a3);
+                printf(int(0x29a0a0 /* "item_no: %d  is NULL\n" */), a0, a2, a3);
             else
-                *Pointer<uint32_t>(frame + 0x60) = int16_t(commonItemInfo->message) + 100;
+                *Pointer<uint32_t>(frame + 0x60) = commonItemInfo->message + 100;
         }
-        SetSystemMes(i, a2, 8, a3, frame + 0x60, n);
+        SetSystemMes(i, a2, 8, a3, frame + 0x60, frame + 0x70);
     }
 
     // AtraGetMes(int, int, int): it calls GetAtraMsgNo, SetSystemMes.
@@ -253,20 +241,18 @@ namespace dc::game
     DC_FUNCTION(0x160440, "TecGetMes__Fii", void, TecGetMes, (int a0, int a1))
     {
         Frame<0x20> frame;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x266880);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266880);
         *Pointer<uint32_t>(frame + 0x10) = a0 + 500;
-        SetSystemMes(50, a1, 8, 1, n, 0);
+        SetSystemMes(50, a1, 8, 1, frame + 0x10, 0);
     }
 
     // MaxUpMes(int, int): it calls SetSystemMes.
     DC_FUNCTION(0x160490, "MaxUpMes__Fii", void, MaxUpMes, (int a0, int a1))
     {
         Frame<0x20> frame;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x266890);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266890);
         *Pointer<uint32_t>(frame + 0x10) = a0;
-        SetSystemMes(51, a1, 8, 1, 0, n);
+        SetSystemMes(51, a1, 8, 1, 0, frame + 0x10);
     }
 
     // DeadMes(int, int): it calls SetSystemMes.
@@ -275,10 +261,9 @@ namespace dc::game
         Frame<0x20> frame;
         if (a0 < 0 || a0 >= 6)
             a0 = 0;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x2668a0);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x2668a0);
         *Pointer<uint32_t>(frame + 0x10) = a0 + 50;
-        SetSystemMes(60, a1, 8, 1, n, 0);
+        SetSystemMes(60, a1, 8, 1, frame + 0x10, 0);
     }
 
     // AllDeadMes(int): it calls SetSystemMes.
@@ -293,10 +278,9 @@ namespace dc::game
         Frame<0x20> frame;
         if (a0 < 0 || a0 >= 6)
             a0 = 1;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x2668b0);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x2668b0);
         *Pointer<uint32_t>(frame + 0x10) = a0 + 50;
-        SetSystemMes(70, a1, 8, 0, n, 0);
+        SetSystemMes(70, a1, 8, 0, frame + 0x10, 0);
     }
 
     // DontGetItemMes(int): it calls SetSystemMes.
@@ -339,10 +323,10 @@ namespace dc::game
     // CWater::SetParam(float, float, float, float): a leaf (no calls).
     DC_FUNCTION(0x1607a0, "SetParam__6CWaterFffff", void, CWater_SetParam, (Pointer<CWater> self, Float a1, Float a2, Float a3, Float a4))
     {
-        self->ripple = a1.bits;
-        self->damping = a2.bits;
-        self->heightScale = a3.bits;
-        self->slopeScale = a4.bits;
+        self->ripple = a1;
+        self->damping = a2;
+        self->heightScale = a3;
+        self->slopeScale = a4;
     }
 
     // CWater::SetColor(unsigned char, unsigned char, unsigned char, unsigned char): a leaf (no calls).
@@ -359,16 +343,17 @@ namespace dc::game
     DC_FUNCTION(0x1607e0, "CreateVUData__6CWaterFPUiP10RenderInfo", int, CWater_CreateVUData, (Pointer<CWater> self, int a1, int a2))
     {
         Frame<0x20180> frame;
+        Pointer<FVector> vector(frame + 0xe0);
         int red = self->red;
-        Float f;
+        Float f2;
         if (red >= 0)
-            f = Float(red);
+            f2 = Float(red);
         else
         {
-            Float f2 = Float(int((uint32_t(red) >> 1) | (red & 1)));
-            f = f2 + f2;
+            Float f3 = Float(int((uint32_t(red) >> 1) | (red & 1)));
+            f2 = f3 + f3;
         }
-        *Pointer<uint32_t>(frame + 0x70) = f.bits;
+        *Pointer<uint32_t>(frame + 0x70) = f2.bits;
         int green = self->green;
         Float f3;
         if (green >= 0)
@@ -380,25 +365,25 @@ namespace dc::game
         }
         *Pointer<uint32_t>(frame + 0x74) = f3.bits;
         int blue = self->blue;
-        Float f5;
+        Float f4;
         if (blue >= 0)
-            f5 = Float(blue);
+            f4 = Float(blue);
         else
         {
-            Float f6 = Float(int((uint32_t(blue) >> 1) | (blue & 1)));
+            Float f5 = Float(int((uint32_t(blue) >> 1) | (blue & 1)));
+            f4 = f5 + f5;
+        }
+        *Pointer<uint32_t>(frame + 0x78) = f4.bits;
+        int alpha = self->alpha;
+        Float f5;
+        if (alpha >= 0)
+            f5 = Float(alpha);
+        else
+        {
+            Float f6 = Float(int((uint32_t(alpha) >> 1) | (alpha & 1)));
             f5 = f6 + f6;
         }
-        *Pointer<uint32_t>(frame + 0x78) = f5.bits;
-        int alpha = self->alpha;
-        Float f7;
-        if (alpha >= 0)
-            f7 = Float(alpha);
-        else
-        {
-            Float f8 = Float(int((uint32_t(alpha) >> 1) | (alpha & 1)));
-            f7 = f8 + f8;
-        }
-        *Pointer<uint32_t>(frame + 0x7c) = f7.bits;
+        *Pointer<uint32_t>(frame + 0x7c) = f5.bits;
         *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x2668c0);
         *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x2668d0);
         *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x2668e0);
@@ -409,181 +394,152 @@ namespace dc::game
         sceVu0MulMatrix(frame + 0x130, a2 + 208, frame + 0xf0);
         for (int i = 0; turn(i < 3); i++)
         {
-            int n = i << 2;
-            int n2 = n + self.address;
-            Float f9 = asFloat(*Pointer<uint32_t>(n2 + 32));
-            int n3 = n + (frame + 0);
-            *Pointer<uint32_t>(n3 + 208) = ((asFloat(*Pointer<uint32_t>(n2 + 48)) - f9) / Float(int(self->rows - 1))).bits;
-            *Pointer<uint32_t>(n3 + 224) = ((asFloat(*Pointer<uint32_t>(n2 + 64)) - f9) / Float(int(self->columns - 1))).bits;
+            Float f6 = asFloat(*Pointer<uint32_t>(i * 4 + self.address + 32));
+            *Pointer<uint32_t>(i * 4 + (frame + 0) + 208) = ((asFloat(*Pointer<uint32_t>(int(AddressOf(self, gap02C[i * 4 + 4]).address))) - f6) / Float(self->rows - 1)).bits;
+            *Pointer<uint32_t>(i * 4 + (frame + 0) + 224) = ((asFloat(*Pointer<uint32_t>(int(AddressOf(self, gap02C[i * 4 + 20]).address))) - f6) / Float(self->columns - 1)).bits;
         }
-        Member(FVector, w, frame + 0xec) = 0;
+        vector->w = 0.0f;
         *Pointer<uint32_t>(frame + 0xdc) = 0;
-        Member(FVector, y, frame + 0xe4) = 0;
-        int n4 = frame + 0xd4;
-        *Pointer<uint32_t>(n4) = 0;
-        pretest(frame + 0x130, frame + 0xe0);
-        int n5 = 0;
+        vector->y = 0.0f;
+        *Pointer<uint32_t>(frame + 0xd4) = 0;
+        pretest(frame + 0x130, vector);
+        int n = 0;
         *Pointer<uint32_t>(frame + 0x20000 + 380) = 0x3f800000;
-        int i2 = 0;
-        Float f10 = 0.0f;
-        int n9;
-        while (turn(i2 < int(self->rows)))
+        int i = 0;
+        Float f6 = 0.0f;
+        while (turn(i < self->rows))
         {
-            *Pointer<uint32_t>(frame + 0x20000 + 368) = (asFloat(self->cornerX) + f10 * asFloat(*Pointer<uint32_t>(frame + 0xd0))).bits;
-            int n6 = frame + 0x20174;
-            *Pointer<uint32_t>(n6) = (asFloat(self->cornerY) + f10 * asFloat(*Pointer<uint32_t>(n4))).bits;
-            *Pointer<uint32_t>(frame + 0x20000 + 376) = (asFloat(self->cornerZ) + f10 * asFloat(*Pointer<uint32_t>(frame + 0xd8))).bits;
+            *Pointer<uint32_t>(frame + 0x20000 + 368) = (self->cornerX + f6 * asFloat(*Pointer<uint32_t>(frame + 0xd0))).bits;
+            *Pointer<uint32_t>(frame + 0x20174) = (self->cornerY + f6 * asFloat(*Pointer<uint32_t>(frame + 0xd4))).bits;
+            *Pointer<uint32_t>(frame + 0x20000 + 376) = (self->cornerZ + f6 * asFloat(*Pointer<uint32_t>(frame + 0xd8))).bits;
             int columns = self->columns;
-            int i3 = self->heights + ((i2 * columns) << 2);
-            int i4 = i3 - (columns << 2);
-            if (!i2)
-                i4 = i3;
-            int n7 = (i2 << 10) + (frame + 0);
-            int n8 = n7 + 368;
-            int i5 = n7 + 0x10170;
-            for (int i6 = 0; turn(i6 < int(self->columns)); i6++)
+            int i2 = self->heights + ((i * columns) << 2);
+            int i3 = i2 - (columns << 2);
+            if (!i)
+                i3 = i2;
+            int n2 = (i << 10) + (frame + 0);
+            int n3 = n2 + 368;
+            int i4 = n2 + 0x10170;
+            for (int i5 = 0; turn(i5 < self->columns); i5++)
             {
-                n9 = n8;
-                n8 = n9 + 16;
-                Trans_AddCell(n9, frame + 0x20170);
-                *Pointer<uint32_t>(n6) = (asFloat(*Pointer<uint32_t>(i3)) * asFloat(self->heightScale)).bits;
-                *Pointer<uint32_t>(i5) = (asFloat(*Pointer<uint32_t>(frame + 0x90)) + asFloat(self->slopeScale) * (asFloat(*Pointer<uint32_t>(i4)) - asFloat(*Pointer<uint32_t>(i3)))).bits;
-                *Pointer<uint32_t>(i5 + 4) = (asFloat(*Pointer<uint32_t>(frame + 0x94)) + asFloat(self->slopeScale) * (asFloat(*Pointer<uint32_t>(i3)) - asFloat(*Pointer<uint32_t>(i3 + 4)))).bits;
-                i5 += 16;
+                int n4 = n3;
+                n3 = n4 + 16;
+                Trans_AddCell(n4, frame + 0x20170);
+                *Pointer<uint32_t>(frame + 0x20174) = (asFloat(*Pointer<uint32_t>(i2)) * self->heightScale).bits;
+                *Pointer<uint32_t>(i4) = (asFloat(*Pointer<uint32_t>(frame + 0x90)) + self->slopeScale * (asFloat(*Pointer<uint32_t>(i3)) - asFloat(*Pointer<uint32_t>(i2)))).bits;
+                *Pointer<uint32_t>(i4 + 4) = (asFloat(*Pointer<uint32_t>(frame + 0x94)) + self->slopeScale * (asFloat(*Pointer<uint32_t>(i2)) - asFloat(*Pointer<uint32_t>(i2 + 4)))).bits;
+                i4 += 16;
+                i2 += 4;
                 i3 += 4;
-                i4 += 4;
             }
-            i2++;
-            f10 += 1.0f;
+            i++;
+            f6 += 1.0f;
         }
-        Pointer<CTexture> texture(CTextureManager_GetTexture(0x1c75870, CTextureManager_GetTextureHandle(0x1c75870, 0x29a0b8, -1)));
-        int n10 = frame + 0x68;
-        *Pointer<uint64_t>(n10) = texture->tex0;
+        Pointer<CTexture> texture(CTextureManager_GetTexture(TexManager, CTextureManager_GetTextureHandle(TexManager, 0x29a0b8 /* "work" */, -1)));
+        *Pointer<uint64_t>(frame + 0x68) = texture->tex0;
         *Pointer<uint8_t>(frame + 0x6c) &= -5;
         int setTEX0;
         if (self->vuDataBuilt)
             setTEX0 = 16;
         else
-            setTEX0 = SetTEX0(a1, *Pointer<uint64_t>(n10), 0);
-        int i7 = 0;
-        Float f11 = 0.0f;
-        int n14;
-        int n15;
-        int n16;
-        int n17;
-        int n18;
-        int n19;
-        int i15;
-        int n20;
-        int i16;
-        int i17;
-        int i18;
-        int n21;
-        int n22;
-        int n23;
-        int n24;
-        int n25;
+            setTEX0 = SetTEX0(a1, *Pointer<uint64_t>(frame + 0x68), 0);
+        int i2 = 0;
+        Float f7 = 0.0f;
+        int n2;
         for (;;)
         {
-            if (i7 >= int(self->rows - 1))
+            if (i2 >= self->rows - 1)
             {
                 self->visualVuDataSize = setTEX0 >> 2;
                 return self->visualVuDataSize;
             }
             loopTurned();
-            int columns2 = self->columns;
-            int i8 = self->heights + ((i7 * columns2) << 2);
-            int n11 = columns2 << 2;
-            int i9 = i8 + n11;
-            int i10 = i8 - n11;
-            if (!i7)
-                i10 = i8;
-            int n12 = (i7 << 10) + (frame + 0);
-            int i11 = n12 + 368;
-            int n13 = ((i7 + 1) << 10) + (frame + 0);
-            int i12 = n13 + 368;
-            int i13 = n12 + 0x10170;
-            int i14 = n13 + 0x10170;
-            while (turn(columns2 > 0))
+            int columns = self->columns;
+            int i3 = self->heights + ((i2 * columns) << 2);
+            int n3 = columns << 2;
+            int i4 = i3 + n3;
+            int i5 = i3 - n3;
+            if (!i2)
+                i5 = i3;
+            int n4 = (i2 << 10) + (frame + 0);
+            int i6 = n4 + 368;
+            int n5 = ((i2 + 1) << 10) + (frame + 0);
+            int i7 = n5 + 368;
+            int i8 = n4 + 0x10170;
+            int i9 = n5 + 0x10170;
+            while (turn(columns > 0))
             {
-                n14 = 27;
-                if (columns2 < 27)
-                    n14 = columns2;
-                n15 = n14 << 1;
+                int n6 = 27;
+                if (columns < 27)
+                    n6 = columns;
+                int n7 = n6 << 1;
                 if (!self->vuDataBuilt)
-                    *Pointer<Quad>(a1 + (setTEX0 << 2)) = *Pointer<Quad>(frame + 0xc0);
-                n16 = setTEX0 + 3;
+                    *Pointer<Quad>(a1 + setTEX0 * 4) = *Pointer<Quad>(frame + 0xc0);
                 if (self->vuDataBuilt)
-                    n17 = setTEX0 + 8;
+                    n2 = setTEX0 + 8;
                 else
                 {
-                    n18 = a1 + ((setTEX0 + 4) << 2);
-                    *Pointer<uint32_t>(n18) = n15 | 32768;
-                    *Pointer<uint32_t>(n18 + 4) = 0x309e4000;
-                    *Pointer<uint32_t>(n18 + 8) = 1043;
-                    *Pointer<uint32_t>(n18 + 12) = 0;
-                    n17 = setTEX0 + 8;
+                    *Pointer<uint32_t>(a1 + ((setTEX0 + 4) << 2)) = n7 | 32768;
+                    *Pointer<uint32_t>(a1 + ((setTEX0 + 4) << 2) + 4) = 0x309e4000;
+                    *Pointer<uint32_t>(a1 + ((setTEX0 + 4) << 2) + 8) = 1043;
+                    *Pointer<uint32_t>(a1 + ((setTEX0 + 4) << 2) + 12) = 0;
+                    n2 = setTEX0 + 8;
                 }
                 if (!self->vuDataBuilt)
-                    *Pointer<uint32_t>(a1 + (n17 << 2)) = n15;
-                n19 = n17 + 4;
-                i15 = a1 + (n19 << 2);
-                n20 = n15 << 4;
-                i16 = i15 + n20;
-                i17 = i16 + n20;
-                for (i18 = 0; turn(i18 < n14); i18++)
+                    *Pointer<uint32_t>(a1 + n2 * 4) = n7;
+                int i10 = a1 + ((n2 + 4) << 2);
+                int n8 = n7 << 4;
+                int i11 = i10 + n8;
+                int i12 = i11 + n8;
+                for (int i13 = 0; turn(i13 < n6); i13++)
                 {
-                    *Pointer<Quad>(i15) = *Pointer<Quad>(i11);
-                    i11 += 16;
-                    *Pointer<Quad>(i15 + 16) = *Pointer<Quad>(i12);
-                    i12 += 16;
-                    i15 += 32;
-                    n21 = frame + 0x70;
-                    *Pointer<Quad>(i16) = *Pointer<Quad>(n21);
-                    *Pointer<Quad>(i16 + 16) = *Pointer<Quad>(n21);
-                    i16 += 32;
-                    *Pointer<Quad>(i17) = *Pointer<Quad>(i13);
-                    i13 += 16;
-                    *Pointer<Quad>(i17 + 16) = *Pointer<Quad>(i14);
-                    i14 += 16;
-                    i17 += 32;
+                    *Pointer<Quad>(i10) = *Pointer<Quad>(i6);
+                    i6 += 16;
+                    *Pointer<Quad>(i10 + 16) = *Pointer<Quad>(i7);
+                    i7 += 16;
+                    i10 += 32;
+                    *Pointer<Quad>(i11) = *Pointer<Quad>(frame + 0x70);
+                    *Pointer<Quad>(i11 + 16) = *Pointer<Quad>(frame + 0x70);
+                    i11 += 32;
+                    *Pointer<Quad>(i12) = *Pointer<Quad>(i8);
+                    i8 += 16;
+                    *Pointer<Quad>(i12 + 16) = *Pointer<Quad>(i9);
+                    i9 += 16;
+                    i12 += 32;
                 }
-                i8 -= 4;
-                i9 -= 4;
-                i10 -= 4;
-                i11 -= 16;
-                i12 -= 16;
-                i13 -= 16;
-                i14 -= 16;
-                n22 = n14 * 3;
-                n23 = n19 + (n22 << 3);
-                n24 = (n22 << 1) + 2;
+                i3 -= 4;
+                i4 -= 4;
+                i5 -= 4;
+                i6 -= 16;
+                i7 -= 16;
+                i8 -= 16;
+                i9 -= 16;
+                int n9 = n6 * 6 + 2;
                 if (self->vuDataBuilt)
-                    setTEX0 = n23 + 4;
+                    setTEX0 = n2 + 4 + n6 * 24 + 4;
                 else
                 {
-                    n25 = a1 + (n16 << 2);
-                    *Pointer<uint32_t>(n25) |= n24 << 16;
-                    if (!n5)
+                    *Pointer<uint32_t>(a1 + ((setTEX0 + 3) << 2)) |= n9 << 16;
+                    if (!n)
                     {
-                        *Pointer<Quad>(a1 + (n23 << 2)) = *Pointer<Quad>(frame + 0xa0);
-                        n5 = 1;
+                        *Pointer<Quad>(a1 + ((n2 + 4 + n6 * 24) << 2)) = *Pointer<Quad>(frame + 0xa0);
+                        n = 1;
                     }
                     else
-                        *Pointer<Quad>(a1 + (n23 << 2)) = *Pointer<Quad>(frame + 0xb0);
-                    setTEX0 = n23 + 4;
+                        *Pointer<Quad>(a1 + ((n2 + 4 + n6 * 24) << 2)) = *Pointer<Quad>(frame + 0xb0);
+                    setTEX0 = n2 + 4 + n6 * 24 + 4;
                 }
-                columns2 -= 27;
+                columns -= 27;
             }
             if (self->vuDataBuilt)
                 setTEX0 += 4;
             else
             {
-                *Pointer<Quad>(a1 + (setTEX0 << 2)) = *Pointer<Quad>(frame + 0x80);
+                *Pointer<Quad>(a1 + setTEX0 * 4) = *Pointer<Quad>(frame + 0x80);
                 setTEX0 += 4;
             }
-            i7++;
-            f11 += 1.0f;
+            i2++;
+            f7 += 1.0f;
         }
     }
     DC_REPLACED(0x1607e0);

@@ -782,6 +782,7 @@ class Webs:
             for w, es in d.items():
                 if None in es or not es:
                     continue
+                es = [e[2] if e[0] == 'cv' and e[2][0] == 'sp' and self.vt[w] in ('i32', 'u32') else e for e in es]
                 if u.get(w) and all(e[0] in ('k', 'sp') and e[:3] == es[0][:3] for e in es):
                     repl[w] = es[0]
                 elif len(es) == 1 and es[0][0] == 'loc' and es[0][2] != w and len(d.get(es[0][2], [])) == 1 and self.vt[w] == self.vt[es[0][2]]:
@@ -812,6 +813,132 @@ class Webs:
                 break
             self.g.clean()
         self.g.clean()
+
+    pool = None
+
+    def constant_pool(self):
+        """The compiler's own constants, read from where it kept them: their values."""
+        def f(e):
+            e = subs(e, f)
+            if e[0] == 'mem' and e[1] in ('u32', 'u64', 'i32') and e[2][2][0] == 'at' and e[2][2][1] in SIZE and not e[2][3] and e[2][2][2][0] == 'k':
+                v = self.pool.literal(e[2][2][2][2] & 0xffffffff, SIZE[e[1]])
+                if v is not None:
+                    return ('k', e[1], v)
+            return e
+        for b in self.g.b.values():
+            b.s = [remap(s, f) for s in b.s]
+            b.t = tremap(b.t, f)
+
+    def addresses(self):
+        """An address the original worked out once and kept (i * 5, * 80, + the object) worked out where it is used, from
+        the index: only so can the member be named. Only where nothing it is made of has changed since."""
+        done = False
+        for _ in range(12):
+            d, u = self.count()
+            cand = {}
+            for b in self.g.b.values():
+                for s in b.s:
+                    if s[0] == 'set' and len(d[s[1]]) == 1 and self.vt[s[1]] in ('i32', 'u32') and u.get(s[1]) and \
+                            s[2][0] in ('+', '-', '*', '<<', 'cv') and offset(times(s[2])) and s[1] not in locs(s[2]) and locs(s[2]):
+                        cand[s[1]] = times(s[2])
+            if not cand:
+                break
+            # those an address is made with, itself or by another
+            inside, plainly = set(), {}
+
+            def see(e, deep):
+                if e[0] == 'loc':
+                    if deep:
+                        inside.add(e[2])
+                    else:
+                        plainly[e[2]] = plainly.get(e[2], 0) + 1
+                elif e[0] == 'mem':
+                    lsubs(e[2], lambda x: (see(x, True), x)[1])
+                else:
+                    subs(e, lambda x: (see(x, deep), x)[1])
+            made = []
+            for b in self.g.b.values():
+                for s in b.s:
+                    if s[0] == 'set' and s[1] in cand:
+                        made.append((s[1], locs(s[2])))
+                        continue
+                    if s[0] == 'store':
+                        lsubs(s[1], lambda x: (see(x, True), x)[1])
+                        see(s[2], False)
+                    else:
+                        for e in exprs(s):
+                            see(e, False)
+                for e in texprs(b.t):
+                    see(e, False)
+            again = True
+            while again:
+                again = False
+                for w, ls in made:
+                    if w in inside and not inside >= set(ls):
+                        inside.update(ls)
+                        again = True
+            cand = {w: e for w, e in cand.items() if w in inside and (plainly.get(w, 0) < 2 or large(e))}
+            cand = {w: e for w, e in cand.items() if not any(l in cand for l in locs(e))}  # the innermost first
+            if not cand:
+                break
+            bit = {w: 1 << i for i, w in enumerate(cand)}
+            every = (1 << len(cand)) - 1
+            kills = {}
+            for w, e in cand.items():
+                for l in locs(e):
+                    kills[l] = kills.get(l, 0) | bit[w]
+
+            def through(b, now, use=None):
+                for s in b.s:
+                    if use:
+                        for e in exprs(s):
+                            use(e, now)
+                    w = s[1] if s[0] == 'set' else s[4] if s[0] == 'call' else None
+                    if w is not None:
+                        now &= ~kills.get(w, 0)
+                        now |= bit.get(w, 0)
+                if use:
+                    for e in texprs(b.t):
+                        use(e, now)
+                return now
+            order, preds = self.g.order(), self.g.preds()
+            out = {n: every for n in order}
+
+            def into(n):
+                now = every if n != self.g.root else 0
+                for p in preds[n]:
+                    if p in out:
+                        now &= out[p]
+                return now
+            change = True
+            while change:
+                change = False
+                for n in order:
+                    x = through(self.g.b[n], into(n))
+                    if x != out[n]:
+                        out[n], change = x, True
+            bad = [0]
+
+            def use(e, now):
+                for l in locs(e):
+                    if bit.get(l, 0) & ~now:
+                        bad[0] |= bit[l]
+            for n in order:
+                through(self.g.b[n], into(n), use)
+            good = {w: e for w, e in cand.items() if not bit[w] & bad[0]}
+            if not good:
+                break
+            f = lambda e: self.fit(good[e[2]], e[1]) if e[0] == 'loc' and e[2] in good else simp(subs(e, f), self)
+            for b in self.g.b.values():
+                b.s = [remap(s, f) for s in b.s if not (s[0] == 'set' and s[1] in good)]
+                b.t = tremap(b.t, f)
+            done = True
+        # and in the addresses themselves
+        f = lambda e: ('mem', e[1], lsubs(e[2], lambda x: times(f(x)))) if e[0] == 'mem' else subs(e, f)
+        for b in self.g.b.values():
+            b.s = [('store', lsubs(s[1], lambda x: times(f(x))), f(s[2])) if s[0] == 'store' else remap(s, f) for s in b.s]
+            b.t = tremap(b.t, f)
+        return True
 
     def fit(self, e, t):
         return e if e[1] == t else conv(e, t)
@@ -942,6 +1069,63 @@ class Webs:
                     change = True
                     break
         self.g.clean()
+
+
+def multiple(e):
+    """(c, x) when a word is c * x written with shifts and sums of one x."""
+    if e[0] == 'cv' and SIZE.get(e[1]) == 4 and SIZE.get(e[2][1]) == 4:
+        return multiple(e[2])
+    if e[0] in ('<<', '*') and e[3][0] == 'k':
+        c, x = multiple(e[2])
+        return (c << (e[3][2] & 31) if e[0] == '<<' else c * e[3][2]), x
+    if e[0] in ('+', '-'):
+        (a, x), (b, y) = multiple(e[2]), multiple(e[3])
+        if x == y and x[0] != 'k':
+            return a + b if e[0] == '+' else a - b, x
+    return 1, e
+
+
+def times(e):
+    """(i + (i << 2)) << 4 -> i * 80, and so in the sums it is part of."""
+    if e[0] == 'cv' and SIZE.get(e[1]) == 4 and SIZE.get(e[2][1]) == 4:
+        return e[:2] + (times(e[2]),)
+    if e[0] not in ('+', '-', '<<', '*') or SIZE.get(e[1]) != 4:
+        return e
+    c, x = multiple(e)
+    if x is not e and x[0] == 'loc' and 1 < c < 1 << 30 and not (e[0] == '*' and e[2][0] == 'loc'):
+        return ('*', e[1], conv(x, e[1]), ('k', e[1], c))
+    return e[:2] + (times(e[2]), times(e[3])) if e[0] in ('+', '-') else e
+
+
+def offset(e, n=15):
+    """Whether an expression is only sums and constant multiples of variables and constants, and short."""
+    todo, at = [e], 0
+    while todo:
+        x = todo.pop()
+        at += 1
+        if at > n:
+            return False
+        if x[0] in ('k', 'loc', 'sp'):
+            if x[0] == 'loc' and SIZE.get(x[1]) != 4:
+                return False
+            continue
+        if x[0] == 'cv' and SIZE.get(x[1]) == 4 and SIZE.get(x[2][1]) == 4:
+            at -= 1
+            todo.append(x[2])
+        elif x[0] in ('+', '-') or x[0] in ('*', '<<') and x[3][0] == 'k':
+            todo += [x[2], x[3]]
+        else:
+            return False
+    return True
+
+
+def large(e):
+    """Whether it is plainly an address or an offset: a multiple, or far from what it is counted from."""
+    if e[0] == 'cv':
+        return large(e[2])
+    if e[0] in ('*', '<<'):
+        return True
+    return e[0] in ('+', '-') and (e[3][0] == 'k' and abs(wrap(e[3][2], 'i32')) >= 0x80 or large(e[2]) or large(e[3]))
 
 
 def plain(e):

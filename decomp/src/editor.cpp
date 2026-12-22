@@ -4,6 +4,7 @@
 // code runs on after a stop inside them and reads the flag's old guest word.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -17,15 +18,8 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    {
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        constexpr uint32_t kFrameImage = 0x1d19aa0; // CTexture, 0x50 bytes (5 quadwords)
-        constexpr uint32_t kFrameImageSave = 0x1d19ac8; // inside it: what the save routine is given
+    { // inside it: what the save routine is given
 
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        void set(const Call &call, int r, uint32_t v) { call.ctx->r[r].ud[0] = sx(v); }
     }
 
     // void EdSaveFrameImage(CTexture texture): the texture (passed by value: a0 is the caller's copy) copied to a
@@ -55,15 +49,15 @@ namespace dc::game
         World &w = world();
         if (!w.saveFrameImage)
             return;
-        MGMoveFrameBuffImage(kFrameImageSave, 0, 0, 0);
-        CTexture_Initialize(kFrameImage);
+        MGMoveFrameBuffImage(AddressOf(frame_image_tex, tex0), 0, 0, 0);
+        CTexture_Initialize(frame_image_tex);
         w.saveFrameImage = 0;
     }
 
     // void EdSaveFrameImageInit(): the frame image initialized (CTexture::Initialize), nothing waiting.
     DC_FUNCTION(0x173ed0, "EdSaveFrameImageInit__Fv", void, EdSaveFrameImageInit, ())
     {
-        CTexture_Initialize(kFrameImage);
+        CTexture_Initialize(frame_image_tex);
         world().saveFrameImage = 0;
     }
 
@@ -73,33 +67,30 @@ namespace dc::game
     // info, f20 now; v1 walks the frames, its loop's head 0x166CC8.
     DC_FUNCTION(0x166bb0, "CheckEditEffect__FP16EDIT_EFFECT_INFOf", int, CheckEditEffect, (int info, Float now))
     {
-        int n, n4, n5;
-        uint32_t n2, n3;
         if (int(*Pointer<uint32_t>(info + 16)) > 0)
         {
-            n = *Pointer<uint32_t>(info + 20);
+            int n = *Pointer<uint32_t>(info + 20);
             if (n <= 0 || !EdGetMapFlag(n))
             {
-                n2 = *Pointer<uint32_t>(info + 24);
-                n3 = *Pointer<uint32_t>(info + 28);
+                uint32_t n2 = *Pointer<uint32_t>(info + 24);
+                uint32_t n3 = *Pointer<uint32_t>(info + 28);
                 if ((Float::raw(n2) <= Float::raw(n3) || Float::raw(n2) <= now || Float::raw(n3) > now) && (Float::raw(n2) >= Float::raw(n3) || (Float::raw(n2) <= now && Float::raw(n3) > now)))
                 {
-                    n4 = *Pointer<uint32_t>(info + 32);
+                    int n4 = *Pointer<uint32_t>(info + 32);
                     if (n4)
                     {
                         if (!(*Pointer<int16_t>(n4 + 176) & 1))
-                            goto L1;
-                        for (n5 = *Pointer<uint32_t>(n4 + 272); turn(n5); n5 = *Pointer<uint32_t>(n5 + 272))
+                            return 0;
+                        for (int n5 = *Pointer<uint32_t>(n4 + 272); turn(n5); n5 = *Pointer<uint32_t>(n5 + 272))
                         {
                             if (!(*Pointer<int16_t>(n5 + 176) & 1))
-                                goto L1;
+                                return 0;
                         }
                     }
                     return 1;
                 }
             }
         }
-    L1:
         return 0;
     }
 
@@ -156,11 +147,11 @@ namespace dc::game
             a2->kind = 7;
         a2->mapFlag = a1->mapFlag;
         if (a1->frameName)
-            strcpy(a2.address, a1.address + 48);
+            strcpy(a2.address, int(AddressOf(a1, frameName).address));
         else
             strcpy(a2.address, a0 + 280);
-        a2->hourFrom = ConvertTime(asFloat(a1->hourFrom)).bits;
-        a2->hourTo = ConvertTime(asFloat(a1->hourTo)).bits;
+        a2->hourFrom = ConvertTime(a1->hourFrom);
+        a2->hourTo = ConvertTime(a1->hourTo);
         int i = 0;
         for (;;)
         {
@@ -171,13 +162,10 @@ namespace dc::game
                 return 1;
             }
             loopTurned();
-            int n = i << 2;
-            int n2 = n + a1.address;
-            int n3 = n + a2.address;
-            *Pointer<uint32_t>(n3 + 48) = *Pointer<uint32_t>(n2 + 64);
-            *Pointer<uint32_t>(n3 + 64) = *Pointer<uint32_t>(n2 + 80);
-            *Pointer<uint32_t>(n3 + 80) = *Pointer<uint32_t>(n2 + 96);
-            *Pointer<uint32_t>(n3 + 96) = *Pointer<uint32_t>(n2 + 112);
+            *Pointer<uint32_t>(int(AddressOf(a2, gap024[i * 4 + 12]).address)) = *Pointer<uint32_t>(i * 4 + a1.address + 64);
+            *Pointer<uint32_t>(i * 4 + a2.address + 64) = *Pointer<uint32_t>(i * 4 + a1.address + 80);
+            *Pointer<uint32_t>(i * 4 + a2.address + 80) = *Pointer<uint32_t>(i * 4 + a1.address + 96);
+            *Pointer<uint32_t>(i * 4 + a2.address + 96) = *Pointer<uint32_t>(i * 4 + a1.address + 112);
             i++;
         }
     }
@@ -186,17 +174,17 @@ namespace dc::game
     // CCandleEffect::SetTexture, CFireOmni::SetTexture.
     DC_FUNCTION(0x166d10, "EditEffectStep__Fv", void, EditEffectStep, ())
     {
-        CFireOmni_FireStep(0x1d18ef0);
-        CCandleEffect_Step(0x1d18f30);
-        CCandleEffect_SetTexture(0x1d18f30, CTextureManager_GetTexture2(0x1c75870, 0x29a150, -1));
-        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29a158, -1);
-        CFireOmni_SetTexture(0x1d18ef0, texture2, CTextureManager_GetTexture2(0x1c75870, 0x29a168, -1));
+        CFireOmni_FireStep(Fire);
+        CCandleEffect_Step(Candle);
+        CCandleEffect_SetTexture(Candle, CTextureManager_GetTexture2(TexManager, 0x29a150 /* "rousoku" */, -1));
+        int texture2 = CTextureManager_GetTexture2(TexManager, 0x29a158 /* "lightling" */, -1);
+        CFireOmni_SetTexture(Fire, texture2, CTextureManager_GetTexture2(TexManager, 0x29a168 /* "blender" */, -1));
     }
 
     // EditEffectStep2(): it calls CFireOmni::FireCreate.
     DC_FUNCTION(0x166de0, "EditEffectStep2__Fv", void, EditEffectStep2, ())
     {
-        CFireOmni_FireCreate(0x1d18ef0);
+        CFireOmni_FireCreate(Fire);
     }
 
     // EdMenuLoop(ClsMes *): it calls ClsMes::Step, CGamePad::Down, ClsMes::State, ClsMes::InitMesWinTbl,
@@ -206,7 +194,7 @@ namespace dc::game
         if (!a0)
             return 1;
         ClsMes_Step(a0);
-        if (CGamePad_Down(0x1cbc540, 96))
+        if (CGamePad_Down(GamePad, 96))
         {
             if (ClsMes_State(a0) == 3)
             {
@@ -218,11 +206,11 @@ namespace dc::game
                 a0->lineCount = 0;
                 a0->textWidthPx = 0;
                 a0->textHeightPx = 0;
-                a0->fade = 0;
+                a0->fade = 0.0f;
                 a0->fadeIn = 1;
                 a0->textSpeed = a0->textSpeedNormal;
                 a0->pageEnd = 0;
-                a0->shownChars = 0;
+                a0->shownChars = 0.0f;
                 a0->entriesDone = 0;
                 a0->pageStart = 0;
                 a0->pageLast = 0;
@@ -235,8 +223,8 @@ namespace dc::game
                 a0->alpha = 128;
                 for (int i = 0; turn(i < 10); i++)
                     a0->textVars[i] = -1;
-                for (int i2 = 0; turn(i2 < 8); i2++)
-                    a0->numbers[i2] = 0;
+                for (int i = 0; turn(i < 8); i++)
+                    a0->numbers[i] = 0;
                 a0->number = 0;
                 a0->numberSigned = 0;
                 a0->numberZero = 1;
@@ -246,22 +234,17 @@ namespace dc::game
                 a0->cursorLine = -1;
                 a0->cursorY = 0;
                 a0->cursorOnly = 0;
-                int i3 = 0;
-                for (;;)
+                for (int i = 0; turn(i < 10); i++)
                 {
-                    if (i3 >= 10)
-                        return 1;
-                    loopTurned();
-                    int n = (i3 << 3) + a0.address;
-                    Pointer<MesLinePos>(n + 5968)->x = -1;
-                    Member(MesLinePos, y, uint32_t(n + 5972)) = -1;
-                    i3++;
+                    a0->lines[i].x = -1;
+                    a0->lines[i].y = -1;
                 }
+                return 1;
             }
             if (ClsMes_State(a0) == 5)
                 ClsMes_GoNextPage(a0);
             else
-                a0->textSpeed = 0;
+                a0->textSpeed = 0.0f;
         }
         return 0;
     }

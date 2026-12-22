@@ -5,6 +5,7 @@
 // counters, the pause's state and the first-call bytes (function statics) left guest RAM for the native world
 // (world.h: titleWait..., seireiKing..., titlePause...).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -17,17 +18,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        constexpr uint32_t kMenu = 0x1e0cdf0,
-                           kPad = 0x1cbc540, kKing = 0x1e2e490, kScenes = 0x1e09bc0, kSceneModels = 0x1e0998c;
-
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // void WaitKeyProcess(): see above. The scene (gp - 0x67FC, 0x11B0 bytes each from 0x1E09BC0) gives the alpha
     // (gp - 0x67E0); nothing while opPause is set; the pad at 0x1CBC540 (0x12B870: 0x20 START, 0x40 the cross);
@@ -49,34 +39,34 @@ namespace dc::game
         {
             w.titleWait = 0;
             w.titleWait2 = 0;
-            opMes1().textSpeed = Float(1.0f).bits;
-            opMes1().textSpeedNormal = Float(1.0f).bits;
+            opMes1().textSpeed = 1.0f;
+            opMes1().textSpeedNormal = 1.0f;
             return;
         }
         if (!w.titleWait)
         {
-            w.opMotionEnd = *Pointer<uint32_t>(w.opDancerScene * 4528 + kScenes);
+            w.opMotionEnd = Cam[w.opDancerScene].motionFrame;
             w.titleWait = 1;
         }
         if (w.opPause)
             return;
-        if (!CGamePad_Down(kPad, 32) && !CGamePad_Down(kPad, 64))
+        if (!CGamePad_Down(GamePad, 32) && !CGamePad_Down(GamePad, 64))
             return;
-        if (ClsMes_State(kMenu) == 5)
+        if (ClsMes_State(Mes1) == 5)
         {
-            opMes1().textSpeed = Float(1.0f).bits;
-            opMes1().textSpeedNormal = Float(1.0f).bits;
-            ClsMes_GoNextPage(kMenu);
+            opMes1().textSpeed = 1.0f;
+            opMes1().textSpeedNormal = 1.0f;
+            ClsMes_GoNextPage(Mes1);
             return;
         }
-        if (ClsMes_State(kMenu) == 3)
+        if (ClsMes_State(Mes1) == 3)
         {
             opScript().waiting = 0;
             w.titleWait = 0;
             return;
         }
-        opMes1().textSpeed = 0;
-        opMes1().textSpeedNormal = 0;
+        opMes1().textSpeed = 0.0f;
+        opMes1().textSpeedNormal = 0.0f;
     }
 
     // void EffectSeireiKing(float alpha): the scene's model (its name at 0x1E0998C + 0x11B0 * scene) looked up
@@ -87,11 +77,11 @@ namespace dc::game
     {
         Frame<0x70> frame;
         World &w = world();
-        int frame2 = CFrame_SearchFrame(*Pointer<uint32_t>(w.opDancerScene * 4528 + kSceneModels), 0x1ddfe18);
+        int frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
         if (!frame2)
             return;
         CFrame_GetLWMatrix(frame2, frame + 0x20);
-        CTextureManager_ReloadTexture(0x1c75870, 0, 4);
+        CTextureManager_ReloadTexture(TexManager, 0, 4);
         for (uint32_t n = 0; n < 3; n++)
             *Pointer<uint32_t>(frame + 0x60 + 4 * n) = *Pointer<uint32_t>(frame + 0x50 + 4 * n);
         if (!w.opPause)
@@ -102,12 +92,12 @@ namespace dc::game
                 w.seireiKingStarted = 1;
             }
             w.seireiKingFrames++;
-            if (int(w.seireiKingFrames) >= 2)
+            if (w.seireiKingFrames >= 2)
                 w.seireiKingFrames = 0;
             if (!w.seireiKingFrames)
-                CSeireiKing_Step(kKing);
+                CSeireiKing_Step(g_SeireiKing);
         }
-        CSeireiKing_Draw(kKing, frame + 0x60, alpha, 2);
+        CSeireiKing_Draw(g_SeireiKing, frame + 0x60, alpha, 2);
     }
     // void PauseProcess(): the title demo's pause, while no fade runs (CDispFade at 0x1E0E5B0 at rate 0) and the
     // demo is not ending (world.h: opEnding). A frame after a resume (the state set) the pause ends (it and opPause
@@ -124,7 +114,7 @@ namespace dc::game
             w.titlePause = 0;
             w.titlePauseStarted = 1;
         }
-        if (game_dpfne(0, fptodp(CDispFade_GetRate(0x1e0e5b0))))
+        if (game_dpfne(0, fptodp(CDispFade_GetRate(DispFade_2))))
             return;
         if (w.titlePause)
         {
@@ -137,11 +127,11 @@ namespace dc::game
         int opPause = w.opPause;
         if (!opPause)
         {
-            if (!CGamePad_Down(kPad, 2048))
+            if (!CGamePad_Down(GamePad, 2048))
                 return;
-            CSound_Stop(0x2a252c, 0);
+            CSound_Stop(CSnd, 0);
             if (opScript().act)
-                CSound_Stop(0x2a252c, 1);
+                CSound_Stop(CSnd, 1);
             uint32_t n = 0;
             for (;;)
             {
@@ -149,44 +139,44 @@ namespace dc::game
                 {
                     w.opPause = 1;
                     w.titlePause = 0;
-                    w.opMotionEnd = *Pointer<uint32_t>(w.opDancerScene * 4528 + kScenes);
+                    w.opMotionEnd = Cam[w.opDancerScene].motionFrame;
                     return;
                 }
-                CSound_SetVol(0x2a252c, 15 - n, 0);
+                CSound_SetVol(CSnd, 15 - n, 0);
                 n++;
             }
         }
         if (opPause != 1)
             return;
-        if (!CGamePad_Down(kPad, 32))
+        if (!CGamePad_Down(GamePad, 32))
         {
-            if (!CGamePad_Down(kPad, 64))
+            if (!CGamePad_Down(GamePad, 64))
                 return;
             do
             {
                 if (!ReadBGSync())
                 {
                     w.opEnding = 1;
-                    CDispFade_FadeOutStart(0x1e0e5b0, 1.0f, 0);
+                    CDispFade_FadeOutStart(DispFade_2, 1.0f, 0);
                     return;
                 }
             } while (turn(true));
         }
         w.titlePause = 1;
-        for (uint32_t n2 = 0; n2 < 4; n2++)
-            CSound_SetVol(0x2a252c, 15 - n2, 256);
+        for (uint32_t n = 0; n < 4; n++)
+            CSound_SetVol(CSnd, 15 - n, 256);
         if (opScript().act)
-            CSound_SQ_RePlay(0x2a252c, 1);
+            CSound_SQ_RePlay(CSnd, 1);
         if (w.opBgmStop == -1)
             return;
-        CSound_SQ_RePlay(0x2a252c, 0);
+        CSound_SQ_RePlay(CSnd, 0);
     }
 
     // SoundStop(): it calls SndStopAllSe, CSound::Stop, CSound::StopVoice.
     DC_OVERLAY_FUNCTION(title, 0x1dafed0, "SoundStop__Fv", void, SoundStop, ())
     {
         SndStopAllSe();
-        CSound_Stop(0x2a252c, 0);
-        CSound_StopVoice(0x2a252c, 0);
+        CSound_Stop(CSnd, 0);
+        CSound_StopVoice(CSnd, 0);
     }
 }

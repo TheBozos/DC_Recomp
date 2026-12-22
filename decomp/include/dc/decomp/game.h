@@ -15,6 +15,7 @@
 #include "dc/decomp/guest.h"
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/types.h"
 
 #include <compare>
 #include <cstdint>
@@ -28,67 +29,6 @@ namespace bozo::vu0
 
 namespace dc::decomp
 {
-    // A float with the PS2's arithmetic (ps2float.h): the FPU's add and sub truncate, there is no infinity or NaN.
-    struct Float
-    {
-        uint32_t bits = 0;
-
-        constexpr Float() = default;
-        constexpr Float(float f) : bits(__builtin_bit_cast(uint32_t, f)) {}
-        constexpr Float(double f) : Float(static_cast<float>(f)) {}
-        Float(int i) : bits(bozo::ps2f::fromInt(static_cast<uint32_t>(i))) {}
-        static constexpr Float raw(uint32_t b)
-        {
-            Float f;
-            f.bits = b;
-            return f;
-        }
-        constexpr explicit operator float() const { return __builtin_bit_cast(float, bits); }
-        explicit operator int() const { return static_cast<int>(bozo::ps2f::toInt(bits)); }
-
-        friend Float operator+(Float a, Float b) { return ps2::add(float(a), float(b)); }
-        friend Float operator-(Float a, Float b) { return ps2::sub(float(a), float(b)); }
-        friend Float operator*(Float a, Float b) { return ps2::mul(float(a), float(b)); }
-        friend Float operator/(Float a, Float b) { return ps2::div(float(a), float(b)); }
-        friend Float operator-(Float a) { return raw(a.bits ^ 0x80000000u); }
-        Float &operator+=(Float b) { return *this = *this + b; }
-        Float &operator-=(Float b) { return *this = *this - b; }
-        Float &operator*=(Float b) { return *this = *this * b; }
-        Float &operator/=(Float b) { return *this = *this / b; }
-        friend bool operator==(Float a, Float b) { return bozo::ps2f::eq(a.bits, b.bits); }
-        friend bool operator!=(Float a, Float b) { return !bozo::ps2f::eq(a.bits, b.bits); }
-        friend bool operator<(Float a, Float b) { return bozo::ps2f::lt(a.bits, b.bits); }
-        friend bool operator<=(Float a, Float b) { return bozo::ps2f::le(a.bits, b.bits); }
-        friend bool operator>(Float a, Float b) { return bozo::ps2f::lt(b.bits, a.bits); }
-        friend bool operator>=(Float a, Float b) { return bozo::ps2f::le(b.bits, a.bits); }
-    };
-
-    // A pointer as the game keeps one: a 32-bit address in its memory, typed.
-    template <typename T>
-    struct Pointer
-    {
-        uint32_t address = 0;
-
-        constexpr Pointer() = default;
-        constexpr Pointer(std::nullptr_t) {}
-        constexpr explicit Pointer(uint32_t a) : address(a) {}
-        T *get() const { return reinterpret_cast<T *>(at(g_machine.ram, address, sizeof(T))); }
-        T *operator->() const { return get(); }
-        T &operator*() const { return *get(); }
-        T &operator[](int i) const { return *(*this + i); }
-        constexpr explicit operator bool() const { return address != 0; }
-        friend constexpr Pointer operator+(Pointer p, int n) { return Pointer(p.address + static_cast<uint32_t>(n) * size()); }
-        friend constexpr Pointer operator-(Pointer p, int n) { return Pointer(p.address - static_cast<uint32_t>(n) * size()); }
-        Pointer &operator++() { return *this = *this + 1; }
-        Pointer &operator+=(int n) { return *this = *this + n; }
-        friend constexpr auto operator<=>(Pointer, Pointer) = default;
-        template <typename U>
-        constexpr Pointer<U> as() const { return Pointer<U>(address); }
-
-    private:
-        static constexpr uint32_t size() { return sizeof(T); }
-    };
-
     // A frame on the game's stack, from 0: the original reads some values it never set (a chest's height as it looks for
     // a free place), whatever its stack held. (DC_STACK_JUNK, a test's: from that word.)
     inline void cleared(uint32_t sp, uint32_t size)
@@ -117,18 +57,14 @@ namespace dc::decomp
         uint32_t address_;
     };
 
-    // A function's address argument: a Pointer of any type, or an address as the game keeps one.
-    struct Address
+    // AddressOf(): the arithmetic alone, nothing of the object is read.
+    template <typename T, typename Member>
+    auto memberAt(Pointer<T> base, Member member)
     {
-        uint32_t address = 0;
-
-        constexpr Address() = default;
-        constexpr Address(uint32_t a) : address(a) {}
-        constexpr Address(int a) : address(static_cast<uint32_t>(a)) {}
-        constexpr Address(std::nullptr_t) {}
-        template <typename T>
-        constexpr Address(Pointer<T> p) : address(p.address) {}
-    };
+        constexpr uintptr_t kAnywhere = uintptr_t{1} << 40;
+        auto &m = member(*reinterpret_cast<T *>(kAnywhere));
+        return Pointer<std::remove_reference_t<decltype(m)>>(base.address + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&m) - kAnywhere));
+    }
 
     // Sixteen bytes moved at once.
     struct alignas(16) Quad
@@ -367,6 +303,10 @@ namespace dc::decomp
     (*::dc::decomp::Pointer<std::remove_reference_t<decltype(std::declval<::dc::decomp::T &>().f)>>(                                  \
         ::dc::decomp::Address(base).address +                                                                          \
         static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&reinterpret_cast<::dc::decomp::T *>(uintptr_t{0x10000})->f) - 0x10000)))
+
+// The address of a member of the object at `base`, as the game keeps it: AddressOf(self, units[i]) is a Pointer to it.
+#define AddressOf(base, f)                                                                                             \
+    (::dc::decomp::memberAt(base, [&](auto &object) -> auto & { return object.f; }))
 
 #define DC_FUNCTION(address, symbol, returns, name, parameters)                                                        \
     static returns DC_DECOMP_CAT(dc_body_, address) parameters;                                                        \

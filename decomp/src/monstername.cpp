@@ -6,6 +6,7 @@
 // guest RAM for the native world (world.h: monsterName...); the escape question shares the window
 // (src/escapemsg.cpp).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -18,14 +19,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // void SetMonsterNameDrawFlag(int on).
     DC_FUNCTION(0x20eb60, "SetMonsterNameDrawFlag__Fi", void, SetMonsterNameDrawFlag, (int on))
@@ -45,23 +38,23 @@ namespace dc::game
     DC_FUNCTION(0x20eb80, "MonsterNameInit__FP6ClsMesPsPUc", void, MonsterNameInit, (Pointer<ClsMes> mes, int text, int colours))
     {
         World &w = world();
-        w.monsterNameMes = 0;
+        w.monsterNameMes = nullptr;
         if (!mes)
         {
-            printf(int(0x29e1a0), text, colours);
+            printf(int(0x29e1a0 /* "cls init failed\n" */), text, colours);
             return;
         }
-        w.monsterNameMes = mes.address;
+        w.monsterNameMes = mes;
         mes->cols = 70;
         mes->rows = 10;
         mes->lineCount = 0;
         mes->textWidthPx = 0;
         mes->textHeightPx = 0;
-        mes->fade = 0;
+        mes->fade = 0.0f;
         mes->fadeIn = 1;
         mes->textSpeed = mes->textSpeedNormal;
         mes->pageEnd = 0;
-        mes->shownChars = 0;
+        mes->shownChars = 0.0f;
         mes->entriesDone = 0;
         mes->pageStart = 0;
         mes->pageLast = 0;
@@ -74,8 +67,8 @@ namespace dc::game
         mes->alpha = 128;
         for (int i = 0; turn(i < 10); i++)
             mes->textVars[i] = -1;
-        for (int i2 = 0; turn(i2 < 8); i2++)
-            mes->numbers[i2] = 0;
+        for (int i = 0; turn(i < 8); i++)
+            mes->numbers[i] = 0;
         mes->number = 0;
         mes->numberSigned = 0;
         mes->numberZero = 1;
@@ -85,16 +78,15 @@ namespace dc::game
         mes->cursorLine = -1;
         mes->cursorY = 0;
         mes->cursorOnly = 0;
-        for (int i3 = 0; turn(i3 < 10); i3++)
+        for (int i = 0; turn(i < 10); i++)
         {
-            int n = (i3 << 3) + mes.address;
-            Pointer<MesLinePos>(n + 5968)->x = -1;
-            Member(MesLinePos, y, uint32_t(n + 5972)) = -1;
+            mes->lines[i].x = -1;
+            mes->lines[i].y = -1;
         }
         ClsMes_Preset(w.monsterNameMes, 4);
-        Pointer<ClsMes>(w.monsterNameMes)->fontTexture = 26;
-        Pointer<ClsMes>(w.monsterNameMes)->glyphBuf = colours;
-        Pointer<ClsMes>(w.monsterNameMes)->maxRows = 1;
+        w.monsterNameMes->fontTexture = 26;
+        w.monsterNameMes->glyphBuf = colours;
+        w.monsterNameMes->maxRows = 1;
         ClsMes_SetBuff(w.monsterNameMes, text);
         ClsMes_SetBuff_system(w.monsterNameMes, w.systemMesEntry);
         w.monsterNameDraw = 1;
@@ -108,7 +100,7 @@ namespace dc::game
     DC_FUNCTION(0x20ed90, "MonsterNameMake__Fi", void, MonsterNameMake, (int monster))
     {
         World &w = world();
-        Pointer<ClsMes> monsterNameMes(w.monsterNameMes);
+        Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (!monsterNameMes)
             return;
         int n = monster + 3000;
@@ -117,28 +109,28 @@ namespace dc::game
         ClsMes_MakeMesWin(monsterNameMes, n);
         if (n == 3000)
         {
-            Pointer<ClsMes>(w.monsterNameMes)->fitToText = 0;
+            w.monsterNameMes->fitToText = 0;
             return;
         }
-        Pointer<ClsMes>(w.monsterNameMes)->fitToText = 1;
+        w.monsterNameMes->fitToText = 1;
     }
 
     // void MonsterNamePosSet(int x, int y): the window centred on x (half 7 x its columns left) at y rounded up to
     // even.
-    DC_FUNCTION(0x20ee10, "MonsterNamePosSet__Fii", void, MonsterNamePosSet, (int x, int y))
+    DC_FUNCTION(0x20ee10, "MonsterNamePosSet__Fii", void, MonsterNamePosSet, (int x4, int y4))
     {
         World &w = world();
-        Pointer<ClsMes> monsterNameMes(w.monsterNameMes);
+        Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (!monsterNameMes)
             return;
         int cols = monsterNameMes->cols;
-        monsterNameMes->x = x - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
-        int i = y & 1;
-        if (y < 0 && i)
+        monsterNameMes->x = x4 - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
+        int i = y4 & 1;
+        if (y4 < 0 && i)
             i -= 2;
         if (i)
-            y++;
-        Pointer<ClsMes>(w.monsterNameMes)->y = y;
+            y4++;
+        w.monsterNameMes->y = y4;
     }
 
     // void MonsterNameDraw(): with the window, drawn names and the config's (saveDataPtr's) + 0x20 clear, a name
@@ -154,16 +146,16 @@ namespace dc::game
         Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
         if (configData->monsterNames)
             return;
-        Pointer<ClsMes> monsterNameMes(w.monsterNameMes);
-        if (int(monsterNameMes->mesId) < 0)
+        Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
+        if (monsterNameMes->mesId < 0)
             return;
         int n = monsterNameMes->cellW * monsterNameMes->cols + 32;
-        int x = monsterNameMes->x;
+        int x4 = monsterNameMes->x;
         bool c = false;
-        if (x >= 34 && x < 621)
+        if (x4 >= 34 && x4 < 621)
         {
-            int y = monsterNameMes->y;
-            if (y >= 30 && y < 409 && n < 251 && n >= 10)
+            int y4 = monsterNameMes->y;
+            if (y4 >= 30 && y4 < 409 && n < 251 && n >= 10)
                 c = true;
         }
         if (!c)
@@ -172,7 +164,7 @@ namespace dc::game
             return;
         }
         monsterNameMes->cursorLine = -1;
-        MenuTextureReload(Pointer<ClsMes>(w.monsterNameMes)->fontTexture);
+        MenuTextureReload(w.monsterNameMes->fontTexture);
         setbilinear(0);
         ClsMes_Step(w.monsterNameMes);
         ClsMes_DrawMesWin(w.monsterNameMes);

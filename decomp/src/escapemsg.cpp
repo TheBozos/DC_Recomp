@@ -4,6 +4,7 @@
 // its block, the answered flag and the fade and choice left guest RAM for the native world (world.h: escape...); the
 // first window is the monster name window's (src/monstername.cpp).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -17,42 +18,33 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        constexpr uint32_t kTextures = 0x1c75870, kPad = 0x1cbc540, kItemStep = 0x1dabc10, kSprintf = 0x105058,
-                           kMakeMesWin = 0x150550, kDown = 0x12b870, kSePlay = 0x22cef0, kFade = 0x22d280,
-                           kReload = 0x22d0e0, kStep = 0x14dd90, kDrawMesWin = 0x153310;
-    }
-
     // void DngEscapeMsgInit(ClsMes *name, ClsMes *question, int message): nothing without both windows or the
     // dungeon (dunStatus). Its picture (the menu texture folder's d0<n>o.img, n its number + 1) loaded from the pack
     // into block 23 (0x293C20's load record), the pad in menu mode repeating, the texture d0<n>o found. The first
     // window (the language's colour of gp - 0x7700's, x 140) made from message + 0x14, the second message 12, placed
     // 38 left of its width from 640, at 320. Choice 1, not answered, fade 128.
-    DC_FUNCTION(0x20ef90, "DngEscapeMsgInit__FP6ClsMesP6ClsMesi", void, DngEscapeMsgInit, (int name, int question, int message))
+    DC_FUNCTION(0x20ef90, "DngEscapeMsgInit__FP6ClsMesP6ClsMesi", void, DngEscapeMsgInit, (int name2, int question, int message))
     {
         Frame<0x110> frame;
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0xa0);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0xac);
+        Pointer<MesWinSize> mesWinSize(frame + 0xd0);
         World &w = world();
-        if (!name)
+        if (!name2)
             return;
         if (!question)
             return;
-        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        Pointer<CDngStatusData> dunStatus = w.dunStatus;
         if (!dunStatus)
             return;
-        int n = int8_t(dunStatus->dungeon) + 1;
+        int n = dunStatus->dungeon + 1;
         strcpy(frame + 0x60, GetMenuTextureDir());
         strcat(frame + 0x60, 0x29e1b8 /* "d0%do.img" */);
-        int n2 = frame + 0x60;
-        sprintf(n2, n2, n);
+        sprintf(int(frame + 0x60), int(frame + 0x60), n);
         LoadFile(frame + 0x60, w.readBuffer, frame + 0x10c);
         int readBuffer = w.readBuffer;
         int i = 0x293c20;
-        int i2 = frame + 0xa0;
+        int i2 = textureFileEntry.address;
         int i3 = 2;
         do
         {
@@ -63,43 +55,40 @@ namespace dc::game
             i2 += 16;
         } while (turn(i3 > 0));
         *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
-        Member(TextureFileEntry, slot, frame + 0xa4) = 23;
-        Pointer<TextureFileEntry>(frame + 0xac)->name = readBuffer;
-        Member(TextureFileEntry, slot, frame + 0xb0) = 23;
-        CTextureManager_DeleteTextureBlock(kTextures, 23);
-        CTextureManager_CleanUpTextureList(kTextures);
-        CTextureManager_LoadTextureBlockEX(kTextures, -1, frame + 0xa0);
-        CGamePad_MenuModeOn(kPad, 120);
-        CGamePad_SetAutoRepeat(kPad, 61440, 30, 5);
-        int n3 = frame + 0xe8;
-        *Pointer<uint64_t>(n3) = *Pointer<uint64_t>(0x2a20e8);
-        sprintf(n3, n3, n, 5);
-        w.escapeTexture = CTextureManager_GetTexture2(kTextures, frame + 0xe8, -1);
-        w.monsterNameMes = name;
-        w.escapeMes = question;
+        textureFileEntry->slot = 23;
+        textureFileEntry2->name = readBuffer;
+        textureFileEntry2->slot = 23;
+        CTextureManager_DeleteTextureBlock(TexManager, 23);
+        CTextureManager_CleanUpTextureList(TexManager);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
+        CGamePad_MenuModeOn(GamePad, 120);
+        CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
+        *Pointer<uint64_t>(frame + 0xe8) = *Pointer<uint64_t>(0x2a20e8 /* "d0%do" */);
+        sprintf(int(frame + 0xe8), int(frame + 0xe8), n, 5);
+        w.escapeTexture = CTextureManager_GetTexture2(TexManager, frame + 0xe8, -1);
+        w.monsterNameMes = Pointer<ClsMes>(name2);
+        w.escapeMes = Pointer<ClsMes>(question);
         int menuLangFlag = GetMenuLangFlag();
-        int n4 = frame + 0xf0;
-        int n5 = int16_t(*Pointer<uint16_t>(0x2a20f4));
-        int n6 = *Pointer<uint8_t>(0x2a20f6);
-        *Pointer<uint32_t>(n4) = *Pointer<uint32_t>(0x2a20f0);
-        *Pointer<uint16_t>(n4 + 4) = n5;
-        *Pointer<uint8_t>(n4 + 6) = n6;
-        Pointer<ClsMes>(w.monsterNameMes)->x = *Pointer<uint8_t>(menuLangFlag + (frame + 0) + 240);
-        *Pointer<uint32_t>(w.monsterNameMes + 4) = 140;
-        *Pointer<uint32_t>(w.monsterNameMes + 5820) = -1;
+        int n2 = int16_t(*Pointer<uint16_t>(0x2a20f4));
+        int n3 = *Pointer<uint8_t>(0x2a20f6);
+        *Pointer<uint32_t>(frame + 0xf0) = *Pointer<uint32_t>(0x2a20f0);
+        *Pointer<uint16_t>(frame + 0xf0 + 4) = n2;
+        *Pointer<uint8_t>(frame + 0xf0 + 6) = n3;
+        w.monsterNameMes->x = *Pointer<uint8_t>(menuLangFlag + (frame + 0) + 240);
+        w.monsterNameMes->y = 140;
+        w.monsterNameMes->mesId = -1;
         ClsMes_MakeMesWin(w.monsterNameMes, message + 20);
-        int n7 = frame + 0xf8;
-        Float f = asFloat(*Pointer<uint32_t>(0x293c50));
-        int n8 = int16_t(*Pointer<uint16_t>(0x293c54));
-        *Pointer<uint64_t>(n7) = *Pointer<uint64_t>(0x293c48);
-        *Pointer<uint32_t>(n7 + 8) = f.bits;
-        *Pointer<uint16_t>(n7 + 12) = n8;
-        *Pointer<uint32_t>(w.escapeMes + 5820) = -1;
+        Float f2 = asFloat(*Pointer<uint32_t>(0x293c50));
+        int n4 = int16_t(*Pointer<uint16_t>(0x293c54));
+        *Pointer<uint64_t>(frame + 0xf8) = *Pointer<uint64_t>(0x293c48);
+        *Pointer<uint32_t>(frame + 0xf8 + 8) = f2.bits;
+        *Pointer<uint16_t>(frame + 0xf8 + 12) = n4;
+        w.escapeMes->mesId = -1;
         ClsMes_MakeMesWin(w.escapeMes, 12);
-        Pointer<ClsMes> escapeMes(w.escapeMes);
-        ClsMes_NeedMesWinWH(escapeMes, escapeMes->mesId, frame + 0xd0);
-        Pointer<ClsMes> escapeMes2(w.escapeMes);
-        escapeMes2->x = 640 - Member(MesWinSize, widthPx, frame + 0xd8) - 38;
+        Pointer<ClsMes> escapeMes = w.escapeMes;
+        ClsMes_NeedMesWinWH(escapeMes, escapeMes->mesId, mesWinSize);
+        Pointer<ClsMes> escapeMes2 = w.escapeMes;
+        escapeMes2->x = 640 - mesWinSize->widthPx - 38;
         escapeMes2->y = 320;
         w.escapeChoice = 1;
         w.escapeAnswered = 0;
@@ -118,11 +107,11 @@ namespace dc::game
             return;
         if (!w.escapeMes)
             return;
-        MenuTextureReload(int16_t(w.escapeTextureBlock));
+        MenuTextureReload(w.escapeTextureBlock);
         DrawFullSizePicture(w.escapeTexture, 0, 0, 128);
-        MenuTextureReload(Pointer<ClsMes>(w.monsterNameMes)->fontTexture);
+        MenuTextureReload(w.monsterNameMes->fontTexture);
         setbilinear(0);
-        Pointer<ClsMes>(w.monsterNameMes)->fitToText = 1;
+        w.monsterNameMes->fitToText = 1;
         ClsMes_Step(w.monsterNameMes);
         ClsMes_Step(w.escapeMes);
         ClsMes_DrawMesWin(w.monsterNameMes);
@@ -130,16 +119,16 @@ namespace dc::game
         if (w.escapeAnswered)
         {
             w.escapeFade += 3;
-            if (int16_t(w.escapeFade) >= 129)
+            if (w.escapeFade >= 129)
                 w.escapeFade = 128;
         }
         else
         {
             w.escapeFade -= 3;
-            if (int16_t(w.escapeFade) < 0)
+            if (w.escapeFade < 0)
                 w.escapeFade = 0;
         }
-        AllFadeForMenu(int16_t(w.escapeFade));
+        AllFadeForMenu(w.escapeFade);
     }
 
     // int DngEscapeMsgLoop(): unanswered, left/right (0x5000) swaps the choice 1/2 with a sound, the first window's
@@ -151,36 +140,36 @@ namespace dc::game
         int escapeChoice = 0;
         if (w.escapeAnswered)
         {
-            if (int16_t(w.escapeFade) >= 128)
+            if (w.escapeFade >= 128)
             {
-                escapeChoice = int16_t(w.escapeChoice);
-                CGamePad_AutoRepeatOff(kPad);
-                CGamePad_MenuModeOff(kPad);
-                CMenuItemStep_CheckItemVolume(kItemStep);
-                Pointer<ClsMes>(w.monsterNameMes)->cursorLine = -1;
+                escapeChoice = w.escapeChoice;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                CMenuItemStep_CheckItemVolume(ItemVolumeStep);
+                w.monsterNameMes->cursorLine = -1;
             }
         }
         else
         {
-            if (CGamePad_Down(kPad, 20480))
+            if (CGamePad_Down(GamePad, 20480))
             {
-                int escapeChoice2 = int16_t(w.escapeChoice);
+                int escapeChoice2 = w.escapeChoice;
                 if (escapeChoice2 == 2)
                     w.escapeChoice = 1;
                 else if (escapeChoice2 == 1)
                     w.escapeChoice = 2;
                 ComMenuSePlay(0);
             }
-            Pointer<ClsMes>(w.monsterNameMes)->cursorLine = int16_t(w.escapeChoice) - 1;
-            if (CGamePad_Down(kPad, 64))
+            w.monsterNameMes->cursorLine = w.escapeChoice - 1;
+            if (CGamePad_Down(GamePad, 64))
             {
                 w.escapeAnswered = 1;
                 ComMenuSePlay(1);
             }
-            if (CGamePad_Down(kPad, 32))
+            if (CGamePad_Down(GamePad, 32))
                 ComMenuSePlay(2);
         }
-        CMenuItemStep_LoopStep(kItemStep, 60);
+        CMenuItemStep_LoopStep(ItemVolumeStep, 60);
         DngEscapeMsgDraw();
         return escapeChoice;
     }

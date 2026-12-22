@@ -1,6 +1,7 @@
 // Motion: the quaternion blend the animation code runs for every bone, every frame.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -13,34 +14,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        constexpr uint32_t kAcosf = 0x11dc40, kSinf = 0x11d8a0; // libm, single precision (guest code)
-        constexpr int16_t kSlerpLinear = -0x7f5c;               // gp: the 1 - cos below which the blend is linear
-        constexpr uint32_t kOne = 0x3f800000;
-
-        float f(const Call &call, int i) { return ps2::value(call.ctx->fu[i]); }
-        void setF(const Call &call, int i, float v) { call.ctx->fu[i] = ps2::bits(v); }
-        float fword(const Call &call, uint32_t address) { return ps2::value(*Ptr<uint32_t>{call.ram, address}); }
-        // FPU MADD: the product rounded, then the FPU's (truncating) sum.
-        float madd(float acc, float a, float b) { return ps2::add(acc, ps2::mul(a, b)); }
-        // DIV.S: a zero divisor leaves FCR31's "division by zero seen" flag.
-        float fdiv(const Call &call, float a, float b)
-        {
-            if (bozo::ps2f::isZero(ps2::bits(b)))
-                call.ctx->fcr31 |= bozo::ps2f::kFlagDivZeroSeen;
-            return ps2::div(a, b);
-        }
-        constexpr std::initializer_list<Call::Save> kSlerpSaves = {{31, 0x40}, {17, 0x30}, {16, 0x20}};
-    }
 
     // void QuatSlerp(float *a, float *b, float t, float *out): out = a * (1 - t) + b * t along the arc (sin weights),
     // or linearly when a and b are within the threshold. The quaternions are (w, x, y, z), and the original negates
@@ -57,7 +30,7 @@ namespace dc::game
         if (cosine < 0.0f) // the short way round
             cosine = -cosine, x = -x, y = -y, z = -z, w = -w;
         Float fromWeight = 1.0f - t, toWeight = t;
-        if (!(1.0f - cosine <= Float(*Pointer<float>(0x2a1894))))
+        if (!(1.0f - cosine <= 0.001f))
         {
             const Float angle = acosf(cosine);
             const Float scale = 1.0f / sinf(angle);
@@ -80,13 +53,12 @@ namespace dc::game
             sceSifInitIopHeap();
             sceSifFreeIopHeap(midiState().bankEData);
             midiState().bankEData = 0;
-            for (int i = 0; turn(i < int(midiState().bankECount)); i++)
+            for (int i = 0; turn(i < midiState().bankECount); i++)
             {
-                int n = (i << 2) + 0x1ce8348;
-                if (Element(MidiState, bankEIop, uint32_t(n)))
+                if (midi_state->bankEIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankEIop, uint32_t(n)));
+                    sceSifFreeIopHeap(midi_state->bankEIop[i]);
                 }
             }
             midiState().bankECount = 0;
@@ -94,7 +66,7 @@ namespace dc::game
         gBank().fileOffset = midiState().bankEOffset;
         TransHdBd(a1, a2, a3, a4);
         midiState().bankEData = gBank().bodyAddr;
-        ezMidi(36945, 0x1ce8200);
+        ezMidi(36945, g_gBank.address);
         ezMidi(161, 12384);
         ezMidi(177, 0);
     }
@@ -108,13 +80,12 @@ namespace dc::game
             sceSifInitIopHeap();
             sceSifFreeIopHeap(midiState().bankGData);
             midiState().bankGData = 0;
-            for (int i = 0; turn(i < int(midiState().bankGCount)); i++)
+            for (int i = 0; turn(i < midiState().bankGCount); i++)
             {
-                int n = (i << 2) + 0x1ce83c8;
-                if (Element(MidiState, bankGIop, uint32_t(n)))
+                if (midi_state->bankGIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankGIop, uint32_t(n)));
+                    sceSifFreeIopHeap(midi_state->bankGIop[i]);
                 }
             }
             midiState().bankGCount = 0;
@@ -123,7 +94,7 @@ namespace dc::game
         midiState().bankGOffset = gBank().fileOffset;
         TransHdBd(a1, a2, a3, a4);
         midiState().bankGData = gBank().bodyAddr;
-        ezMidi(36954, 0x1ce8200);
+        ezMidi(36954, g_gBank.address);
         ezMidi(170, 12352);
         ezMidi(186, 0);
     }
@@ -144,23 +115,21 @@ namespace dc::game
             midiState().bankGData = 0;
             midiState().bankIOffset = 0x16e900;
             midiState().bankGOffset = 0x16e900;
-            for (int i = 0; turn(i < int(midiState().bankICount)); i++)
+            for (int i = 0; turn(i < midiState().bankICount); i++)
             {
-                int n = (i << 2) + 0x1ce8448;
-                if (Element(MidiState, bankIIop, uint32_t(n)))
+                if (midi_state->bankIIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankIIop, uint32_t(n)));
+                    sceSifFreeIopHeap(midi_state->bankIIop[i]);
                 }
             }
             midiState().bankICount = 0;
-            for (int i2 = 0; turn(i2 < int(midiState().bankGCount)); i2++)
+            for (int i = 0; turn(i < midiState().bankGCount); i++)
             {
-                int n2 = (i2 << 2) + 0x1ce83c8;
-                if (Element(MidiState, bankGIop, uint32_t(n2)))
+                if (midi_state->bankGIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankGIop, uint32_t(n2)));
+                    sceSifFreeIopHeap(midi_state->bankGIop[i]);
                 }
             }
             midiState().bankGCount = 0;
@@ -169,10 +138,10 @@ namespace dc::game
         TransHdBd(a1, a2, a3, a4);
         midiState().bankIOffset = gBank().fileOffset;
         midiState().bankIData = gBank().bodyAddr;
-        ezMidi(36946, 0x1ce8200);
+        ezMidi(36946, g_gBank.address);
         ezMidi(162, 12368);
         ezMidi(178, 0);
-        ezMidi(36958, 0x1ce8200);
+        ezMidi(36958, g_gBank.address);
         ezMidi(174, 12352);
         ezMidi(190, 0);
     }
@@ -186,13 +155,12 @@ namespace dc::game
             sceSifInitIopHeap();
             sceSifFreeIopHeap(midiState().bankMData);
             midiState().bankMData = 0;
-            for (int i = 0; turn(i < int(midiState().bankMCount)); i++)
+            for (int i = 0; turn(i < midiState().bankMCount); i++)
             {
-                int n = (i << 2) + 0x1ce84c8;
-                if (Element(MidiState, bankMIop, uint32_t(n)))
+                if (midi_state->bankMIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankMIop, uint32_t(n)));
+                    sceSifFreeIopHeap(midi_state->bankMIop[i]);
                 }
             }
             midiState().bankMCount = 0;
@@ -200,7 +168,7 @@ namespace dc::game
         gBank().fileOffset = midiState().bankMOffset;
         TransHdBd(a1, a2, a3, a4);
         midiState().bankMData = gBank().bodyAddr;
-        ezMidi(36957, 0x1ce8200);
+        ezMidi(36957, g_gBank.address);
         ezMidi(173, 12416);
         ezMidi(189, 0);
     }
@@ -214,13 +182,12 @@ namespace dc::game
             sceSifInitIopHeap();
             sceSifFreeIopHeap(midiState().bankQData);
             midiState().bankQData = 0;
-            for (int i = 0; turn(i < int(midiState().bankQCount)); i++)
+            for (int i = 0; turn(i < midiState().bankQCount); i++)
             {
-                int n = (i << 2) + 0x1ce8548;
-                if (Element(MidiState, bankQIop, uint32_t(n)))
+                if (midi_state->bankQIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankQIop, uint32_t(n)));
+                    sceSifFreeIopHeap(midi_state->bankQIop[i]);
                 }
             }
             midiState().bankQCount = 0;
@@ -228,7 +195,7 @@ namespace dc::game
         gBank().fileOffset = midiState().bankQOffset;
         TransHdBd(a1, a2, a3, a4);
         midiState().bankQData = gBank().bodyAddr;
-        ezMidi(36956, 0x1ce8200);
+        ezMidi(36956, g_gBank.address);
         ezMidi(172, 12432);
         ezMidi(188, 0);
     }
@@ -242,13 +209,12 @@ namespace dc::game
             sceSifInitIopHeap();
             sceSifFreeIopHeap(midiState().bankSData);
             midiState().bankSData = 0;
-            for (int i = 0; turn(i < int(midiState().bankSCount)); i++)
+            for (int i = 0; turn(i < midiState().bankSCount); i++)
             {
-                int n = (i << 2) + 0x1ce85c8;
-                if (Element(MidiState, bankSIop, uint32_t(n)))
+                if (midi_state->bankSIop[i])
                 {
                     sceSifInitIopHeap();
-                    sceSifFreeIopHeap(Element(MidiState, bankSIop, uint32_t(n)));
+                    sceSifFreeIopHeap(midi_state->bankSIop[i]);
                 }
             }
             midiState().bankSCount = 0;
@@ -256,7 +222,7 @@ namespace dc::game
         gBank().fileOffset = midiState().bankSOffset;
         TransHdBd(a1, a2, a3, a4);
         midiState().bankSData = gBank().bodyAddr;
-        ezMidi(36955, 0x1ce8200);
+        ezMidi(36955, g_gBank.address);
         ezMidi(171, 12432);
         ezMidi(187, 0);
     }
@@ -268,12 +234,12 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(int(0x299750));
+            printf(int(0x299750 /* "AllocIopHeap Err\n" */));
             return;
         }
-        printf(int(0x299790), sceSifAllocIopHeap2);
+        printf(int(0x299790 /* "AllocIopHeap %d \n" */), sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, a1, a2);
-        Element(MidiState, bankAIop, uint32_t((midiState().bankACount << 2) + 0x1ce8248)) = sceSifAllocIopHeap2;
+        midi_state->bankAIop[midiState().bankACount] = sceSifAllocIopHeap2;
     }
 
     // CSound::LoadSeq_E(int, int): it calls sceSifInitIopHeap, sceSifAllocIopHeap, printf, ezTransToIOP.
@@ -283,12 +249,12 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(int(0x299750));
+            printf(int(0x299750 /* "AllocIopHeap Err\n" */));
             return;
         }
-        printf(int(0x299790), sceSifAllocIopHeap2);
+        printf(int(0x299790 /* "AllocIopHeap %d \n" */), sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, a1, a2);
-        Element(MidiState, bankEIop, uint32_t((midiState().bankECount << 2) + 0x1ce8348)) = sceSifAllocIopHeap2;
+        midi_state->bankEIop[midiState().bankECount] = sceSifAllocIopHeap2;
     }
 
     // CSound::LoadSeq_I(int, int): it calls sceSifInitIopHeap, sceSifAllocIopHeap, printf, ezTransToIOP.
@@ -298,20 +264,23 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(int(0x299750));
+            printf(int(0x299750 /* "AllocIopHeap Err\n" */));
             return;
         }
-        printf(int(0x299790), sceSifAllocIopHeap2);
+        printf(int(0x299790 /* "AllocIopHeap %d \n" */), sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, a1, a2);
-        Element(MidiState, bankIIop, uint32_t((midiState().bankICount << 2) + 0x1ce8448)) = sceSifAllocIopHeap2;
+        midi_state->bankIIop[midiState().bankICount] = sceSifAllocIopHeap2;
     }
 
     // MotionProc(CFrame *, MOTION_STATE *, Mot_List *): it calls sceVu0CopyVector, QuatSlerp, CFrame::SetTransMatrix,
     // sceVu0InterVectorXYZ, sceVu0CopyVectorXYZ, CFrame::SetScale, CFrameVu1::GetVisual, CFrame::GetWorldPosition and
     // others.
-    DC_FUNCTION(0x147d20, "MotionProc__FP6CFrameP12MOTION_STATEP8Mot_List", int, MotionProc, (int a0, Pointer<MotionState> a1, Pointer<MotionKeyList> a2))
+    DC_FUNCTION(0x147d20, "MotionProc__FP6CFrameP12MOTION_STATEP8Mot_List", int, MotionProc, (Pointer<CFrameVu1> a0, Pointer<MotionState> a1, Pointer<MotionKeyList> a2))
     {
         Frame<0xc0> frame;
+        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> vector2(frame + 0xa0);
+        Pointer<FVector> vector3(frame + 0xb0);
         Pointer<MotionKeyList> next = a2;
         int key = a1->key;
         Pointer<MotionKey> keys(nullptr);
@@ -320,33 +289,33 @@ namespace dc::game
         while (turn(int(keys.address) < frame2))
         {
             int n = (int(keys.address + frame2)) >> 1;
-            if (uint32_t(key) >= Pointer<MotionKey>(next->keys + (n << 5))->frame)
+            if (uint32_t(key) >= Pointer<MotionKey>(next->keys + n * 32)->frame)
                 keys = Pointer<MotionKey>(n + 1);
             else
                 frame2 = n;
         }
-        int n2 = keys.address - 1;
+        int n = keys.address - 1;
         int nextKey = a1->nextKey;
-        int n3;
+        int n2;
         Float blend;
         if (nextKey == key + 1)
         {
-            n3 = n2 + 1;
+            n2 = n + 1;
             Pointer<MotionKey> keys2(next->keys);
-            frame2 = keys2[n3].frame;
-            int frame3 = keys2[n2].frame;
+            frame2 = keys2[n2].frame;
+            int frame3 = keys2[n].frame;
             if (frame2 ^ (frame3 + 1))
             {
-                Float time = asFloat(a1->time);
-                Float f;
+                Float time = a1->time;
+                Float f2;
                 if (frame3 >= 0)
-                    f = Float(frame3);
+                    f2 = Float(frame3);
                 else
                 {
-                    Float f2 = Float(int((uint32_t(frame3) >> 1) | (frame3 & 1)));
-                    f = f2 + f2;
+                    Float f3 = Float(int((uint32_t(frame3) >> 1) | (frame3 & 1)));
+                    f2 = f3 + f3;
                 }
-                Float f3 = time - f;
+                Float f3 = time - f2;
                 Float f4;
                 if (frame2 >= 0)
                     f4 = Float(frame2);
@@ -355,147 +324,144 @@ namespace dc::game
                     Float f5 = Float(int((uint32_t(frame2) >> 1) | (frame2 & 1)));
                     f4 = f5 + f5;
                 }
-                Float f6;
+                Float f5;
                 if (frame3 >= 0)
-                    f6 = Float(frame3);
+                    f5 = Float(frame3);
                 else
                 {
-                    Float f7 = Float(int((uint32_t(frame3) >> 1) | (frame3 & 1)));
-                    f6 = f7 + f7;
+                    Float f6 = Float(int((uint32_t(frame3) >> 1) | (frame3 & 1)));
+                    f5 = f6 + f6;
                 }
-                blend = f3 / (f4 - f6);
+                blend = f3 / (f4 - f5);
             }
             else
-                blend = asFloat(a1->blend);
+                blend = a1->blend;
         }
         else
         {
             keys = Pointer<MotionKey>(next->keys);
-            if (nextKey == *Pointer<uint32_t>((nextKey << 5) + keys.address - 32))
-                n3 = nextKey - 1;
+            if (nextKey == *Pointer<uint32_t>(nextKey * 32 + keys.address - 32))
+                n2 = nextKey - 1;
             else
             {
-                int n4 = 0;
-                while (turn(n4 < keyCount))
+                int n3 = 0;
+                while (turn(n3 < keyCount))
                 {
-                    frame2 = (n4 + keyCount) >> 1;
+                    frame2 = (n3 + keyCount) >> 1;
                     if (uint32_t(nextKey) >= keys[frame2].frame)
-                        n4 = frame2 + 1;
+                        n3 = frame2 + 1;
                     else
                         keyCount = frame2;
                 }
-                n3 = n4 - 1;
+                n2 = n3 - 1;
             }
-            blend = asFloat(a1->blend);
+            blend = a1->blend;
         }
         if (blend >= 0.0f && blend <= 1.0f)
         {
             int keyCount2 = next->keyCount;
-            if (uint32_t(n2) < uint32_t(keyCount2) && uint32_t(n3) < uint32_t(keyCount2))
+            if (uint32_t(n) < uint32_t(keyCount2) && uint32_t(n2) < uint32_t(keyCount2))
             {
-                int frame4 = next->frame;
-                Pointer<CFrameVu1> frameVu1(a0 + frame4 * 624);
+                int frame3 = next->frame;
                 int kind = next->kind;
                 if (kind == 51)
                 {
-                    if (asFloat(Pointer<MotionKey>((n2 << 5) + next->keys)->value[0]) < 1.0f)
-                        frameVu1->frame.attr.drawFlags = 2;
+                    if (Pointer<MotionKey>(n * 32 + next->keys)->value[0] < 1.0f)
+                        a0[frame3].frame.attr.drawFlags = 2;
                     else
-                        frameVu1->frame.attr.drawFlags = 1;
+                        a0[frame3].frame.attr.drawFlags = 1;
                 }
                 else if (kind == 50)
                 {
-                    if (asFloat(Pointer<MotionKey>((n2 << 5) + next->keys)->value[0]) < 1.0f)
-                        frameVu1->frame.attr.drawFlags = 0;
+                    if (Pointer<MotionKey>(n * 32 + next->keys)->value[0] < 1.0f)
+                        a0[frame3].frame.attr.drawFlags = 0;
                     else
-                        frameVu1->frame.attr.drawFlags = 3;
+                        a0[frame3].frame.attr.drawFlags = 3;
                 }
                 else if (kind == 33)
                 {
                     if (a1->camera)
                     {
-                        int n5 = next->keys + 16;
-                        MGSetProjection(0.5f * (480.0f * (1.0f / tanf(asFloat(*Pointer<uint32_t>(0x2a18a0)) * (0.5f * ((1.0f - blend) * asFloat(*Pointer<uint32_t>(n5 + (n2 << 5))) + blend * asFloat(*Pointer<uint32_t>(n5 + (n3 << 5)))) / 180.0f)))));
+                        int n3 = next->keys + 16;
+                        MGSetProjection(0.5f * (480.0f * (1.0f / tanf(3.1415927f * (0.5f * ((1.0f - blend) * asFloat(*Pointer<uint32_t>(n3 + n * 32)) + blend * asFloat(*Pointer<uint32_t>(n3 + n2 * 32))) / 180.0f)))));
                     }
                 }
                 else if (kind == 32)
                 {
-                    int camera = a1->camera;
-                    if (camera)
+                    int camera2 = a1->camera.address;
+                    if (camera2)
                     {
-                        int n6 = next->keys + 16;
-                        CCamera_SetRoll(camera, -(asFloat(*Pointer<uint32_t>(0x2a18a0)) * (((1.0f - blend) * asFloat(*Pointer<uint32_t>(n6 + (n2 << 5))) + blend * asFloat(*Pointer<uint32_t>(n6 + (n3 << 5)))) / 180.0f)));
+                        int n3 = next->keys + 16;
+                        CCamera_SetRoll(camera2, -(3.1415927f * (((1.0f - blend) * asFloat(*Pointer<uint32_t>(n3 + n * 32)) + blend * asFloat(*Pointer<uint32_t>(n3 + n2 * 32))) / 180.0f)));
                     }
                 }
                 else if (kind == 41)
                 {
-                    Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(frameVu1));
-                    int n7 = callAt<int>(Pointer<CVisualVu1Vtbl>(visual->vtable)->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
-                    int keys3 = next->keys;
+                    Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0.address + frame3 * 624));
+                    int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
+                    int keys2 = next->keys;
                     int parentFrame = next->parentFrame;
-                    sceVu0InterVectorXYZ(n7 + *Pointer<uint32_t>(n7 + 56) + parentFrame * 96, keys3 + (n3 << 5) + 16, keys3 + (n2 << 5) + 16, blend);
-                    frameVu1->frame.attr.visualDirty = 2;
+                    sceVu0InterVectorXYZ(n3 + *Pointer<uint32_t>(n3 + 56) + parentFrame * 96, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                    a0[frame3].frame.attr.visualDirty = 2;
                 }
                 else if (kind == 40)
                 {
-                    Pointer<CVisualVu1> visual2(CFrameVu1_GetVisual(frameVu1));
-                    int n8 = callAt<int>(Pointer<CVisualVu1Vtbl>(visual2->vtable)->getMDTDataAddress, int(visual2.address), frame2, nextKey, int(keys.address), key);
-                    Pointer<MotionKey> motionKey(next->keys + 16);
-                    int parentFrame2 = next->parentFrame;
-                    *Pointer<uint32_t>(parentFrame2 * 96 + (n8 + *Pointer<uint32_t>(n8 + 56)) + 12) = (1.0f - ((1.0f - blend) * asFloat(motionKey->value[n2 * 8 - 4]) + blend * asFloat(motionKey->value[n3 * 8 - 4]))).bits;
-                    frameVu1->frame.attr.visualDirty = 2;
+                    Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0.address + frame3 * 624));
+                    int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
+                    int n4 = next->keys + 16;
+                    *Pointer<uint32_t>(next->parentFrame * 96 + (n3 + *Pointer<uint32_t>(n3 + 56)) + 12) = (1.0f - ((1.0f - blend) * Member(MotionKey, value[0], uint32_t(n4 + n * 32)) + blend * Member(MotionKey, value[0], uint32_t(n4 + n2 * 32)))).bits;
+                    a0[frame3].frame.attr.visualDirty = 2;
                 }
                 else if (kind == 31)
                 {
                     if (a1->camera)
                     {
-                        int keys4 = next->keys;
-                        sceVu0InterVectorXYZ(frame + 0x80, keys4 + (n3 << 5) + 16, keys4 + (n2 << 5) + 16, blend);
-                        int n9 = frame + 0x80;
-                        CFrame_GetWorldPosition(a0, n9, n9);
-                        CCamera_SetRef3(a1->camera, 0, asFloat(Pointer<FVector>(frame + 0x80)->x), asFloat(Member(FVector, y, frame + 0x84)), asFloat(Member(FVector, z, frame + 0x88)));
+                        int keys2 = next->keys;
+                        sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                        CFrame_GetWorldPosition(a0, vector, vector);
+                        CCamera_SetRef3(a1->camera, 0, vector->x, vector->y, vector->z);
                     }
                 }
                 else if (kind != 30)
                 {
                     if (kind == 12)
                     {
-                        Pointer<CVisualVu1> visual3(CFrameVu1_GetVisual(frameVu1));
-                        int n10 = callAt<int>(Pointer<CVisualVu1Vtbl>(visual3->vtable)->getMDTDataAddress, int(visual3.address), frame2, nextKey, int(keys.address), key);
-                        int n11 = n10 + *Pointer<uint32_t>(n10 + 16);
-                        frameVu1->frame.attr.visualDirty = 1;
-                        int frame5 = next->frame;
-                        if (blend > asFloat(*Pointer<uint32_t>(0x2a1898)) && blend < asFloat(*Pointer<uint32_t>(0x2a189c)))
+                        Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0.address + frame3 * 624));
+                        int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
+                        int n4 = n3 + *Pointer<uint32_t>(n3 + 16);
+                        a0[frame3].frame.attr.visualDirty = 1;
+                        int frame4 = next->frame;
+                        if (blend > 0.0001f && blend < 0.9999f)
                         {
-                            while (turn(frame5 == next->frame))
+                            while (turn(frame4 == next->frame))
                             {
-                                int n12 = next->parentFrame - 1;
-                                int keys5 = next->keys;
-                                sceVu0InterVectorXYZ(frame + 0x80, keys5 + (n3 << 5) + 16, keys5 + (n2 << 5) + 16, blend);
-                                sceVu0CopyVectorXYZ(n11 + (n12 << 4), frame + 0x80);
-                                next = Pointer<MotionKeyList>(next->next);
+                                int n5 = next->parentFrame - 1;
+                                int keys2 = next->keys;
+                                sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                                sceVu0CopyVectorXYZ(n4 + (n5 << 4), vector.address);
+                                next = next->next;
                                 if (!next)
                                     return 0;
                             }
                         }
                         else
                         {
-                            if (blend <= asFloat(*Pointer<uint32_t>(0x2a1898)))
+                            if (blend <= 0.0001f)
                             {
-                                while (turn(frame5 == next->frame))
+                                while (turn(frame4 == next->frame))
                                 {
-                                    sceVu0CopyVectorXYZ(n11 + ((next->parentFrame - 1) << 4), next->keys + (n2 << 5) + 16);
-                                    next = Pointer<MotionKeyList>(next->next);
+                                    sceVu0CopyVectorXYZ(n4 + ((next->parentFrame - 1) << 4), next->keys + (n << 5) + 16);
+                                    next = next->next;
                                     if (!next)
                                         return 0;
                                 }
                             }
-                            if (blend >= asFloat(*Pointer<uint32_t>(0x2a189c)))
+                            if (blend >= 0.9999f)
                             {
-                                while (turn(frame5 == next->frame))
+                                while (turn(frame4 == next->frame))
                                 {
-                                    sceVu0CopyVectorXYZ(n11 + ((next->parentFrame - 1) << 4), next->keys + (n3 << 5) + 16);
-                                    next = Pointer<MotionKeyList>(next->next);
+                                    sceVu0CopyVectorXYZ(n4 + ((next->parentFrame - 1) << 4), next->keys + (n2 << 5) + 16);
+                                    next = next->next;
                                     if (!next)
                                         return 0;
                                 }
@@ -509,79 +475,78 @@ namespace dc::game
                         {
                             if (!kind)
                             {
-                                sceVu0CopyVector(frame + 0xa0, next->keys + (n2 << 5) + 16);
-                                sceVu0CopyVector(frame + 0xb0, next->keys + (n3 << 5) + 16);
-                                if (blend > asFloat(*Pointer<uint32_t>(0x2a1898)) && blend < asFloat(*Pointer<uint32_t>(0x2a189c)))
+                                sceVu0CopyVector(vector2.address, next->keys + (n << 5) + 16);
+                                sceVu0CopyVector(vector3.address, next->keys + (n2 << 5) + 16);
+                                if (blend > 0.0001f && blend < 0.9999f)
                                 {
-                                    QuatSlerp(frame + 0xa0, frame + 0xb0, blend, frame + 0x90);
-                                    CFrame_SetTransMatrix2(frameVu1, frame + 0x90);
+                                    QuatSlerp(vector2, vector3, blend, frame + 0x90);
+                                    CFrame_SetTransMatrix2(a0.address + frame3 * 624, frame + 0x90);
                                 }
                                 else
                                 {
-                                    Pointer<FVector>(frame + 0xa0)->x = Pointer<FVector>(frame + 0xa0)->x ^ 0x80000000;
-                                    Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xb0)->x ^ 0x80000000;
-                                    if (blend <= asFloat(*Pointer<uint32_t>(0x2a1898)))
-                                        CFrame_SetTransMatrix2(frameVu1, frame + 0xa0);
-                                    if (blend >= asFloat(*Pointer<uint32_t>(0x2a189c)))
-                                        CFrame_SetTransMatrix2(frameVu1, frame + 0xb0);
+                                    vector2->x = -vector2->x;
+                                    vector3->x = -vector3->x;
+                                    if (blend <= 0.0001f)
+                                        CFrame_SetTransMatrix2(a0.address + frame3 * 624, vector2);
+                                    if (blend >= 0.9999f)
+                                        CFrame_SetTransMatrix2(a0.address + frame3 * 624, vector3);
                                 }
                             }
                         }
                         else
                         {
-                            if (blend > asFloat(*Pointer<uint32_t>(0x2a1898)) && blend < asFloat(*Pointer<uint32_t>(0x2a189c)))
+                            if (blend > 0.0001f && blend < 0.9999f)
                             {
-                                int keys6 = next->keys;
-                                sceVu0InterVectorXYZ(frame + 0x80, keys6 + (n3 << 5) + 16, keys6 + (n2 << 5) + 16, blend);
+                                int keys2 = next->keys;
+                                sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
                             }
                             else
                             {
-                                if (blend <= asFloat(*Pointer<uint32_t>(0x2a1898)))
-                                    sceVu0CopyVectorXYZ(frame + 0x80, next->keys + (n2 << 5) + 16);
-                                if (blend >= asFloat(*Pointer<uint32_t>(0x2a189c)))
-                                    sceVu0CopyVectorXYZ(frame + 0x80, next->keys + (n3 << 5) + 16);
+                                if (blend <= 0.0001f)
+                                    sceVu0CopyVectorXYZ(vector.address, next->keys + (n << 5) + 16);
+                                if (blend >= 0.9999f)
+                                    sceVu0CopyVectorXYZ(vector.address, next->keys + (n2 << 5) + 16);
                             }
-                            CFrame_SetScale2(frameVu1, asFloat(Pointer<FVector>(frame + 0x80)->x), asFloat(Member(FVector, y, frame + 0x84)), asFloat(Member(FVector, z, frame + 0x88)));
+                            CFrame_SetScale2(a0.address + frame3 * 624, vector->x, vector->y, vector->z);
                         }
                     }
                     else
                     {
-                        if (blend > asFloat(*Pointer<uint32_t>(0x2a1898)) && blend < asFloat(*Pointer<uint32_t>(0x2a189c)))
+                        if (blend > 0.0001f && blend < 0.9999f)
                         {
-                            int keys7 = next->keys;
-                            sceVu0InterVectorXYZ(frame + 0x80, keys7 + (n3 << 5) + 16, keys7 + (n2 << 5) + 16, blend);
+                            int keys2 = next->keys;
+                            sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
                         }
                         else
                         {
-                            if (blend <= asFloat(*Pointer<uint32_t>(0x2a1898)))
-                                sceVu0CopyVectorXYZ(frame + 0x80, next->keys + (n2 << 5) + 16);
-                            if (blend >= asFloat(*Pointer<uint32_t>(0x2a189c)))
-                                sceVu0CopyVectorXYZ(frame + 0x80, next->keys + (n3 << 5) + 16);
+                            if (blend <= 0.0001f)
+                                sceVu0CopyVectorXYZ(vector.address, next->keys + (n << 5) + 16);
+                            if (blend >= 0.9999f)
+                                sceVu0CopyVectorXYZ(vector.address, next->keys + (n2 << 5) + 16);
                         }
-                        frameVu1->frame.motionPosX = Pointer<FVector>(frame + 0x80)->x;
-                        frameVu1->frame.motionPosY = Member(FVector, y, frame + 0x84);
-                        frameVu1->frame.motionPosZ = Member(FVector, z, frame + 0x88);
-                        frameVu1->frame.matrixValid = 0;
+                        a0[frame3].frame.motionPosX = vector->x;
+                        a0[frame3].frame.motionPosY = vector->y;
+                        a0[frame3].frame.motionPosZ = vector->z;
+                        a0[frame3].frame.matrixValid = 0;
                     }
                 }
                 else if (a1->camera)
                 {
-                    int keys8 = next->keys;
-                    sceVu0InterVectorXYZ(frame + 0x80, keys8 + (n3 << 5) + 16, keys8 + (n2 << 5) + 16, blend);
-                    int n13 = frame + 0x80;
-                    CFrame_GetWorldPosition(a0, n13, n13);
-                    CCamera_SetPos2(a1->camera, 0, asFloat(Pointer<FVector>(frame + 0x80)->x), asFloat(Member(FVector, y, frame + 0x84)), asFloat(Member(FVector, z, frame + 0x88)));
+                    int keys2 = next->keys;
+                    sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                    CFrame_GetWorldPosition(a0, vector, vector);
+                    CCamera_SetPos2(a1->camera, 0, vector->x, vector->y, vector->z);
                 }
             }
         }
-        return next->next;
+        return next->next.address;
     }
 
     // ezMidiInit(): it calls printf.
     DC_FUNCTION(0x147970, "ezMidiInit__Fv", int, ezMidiInit, ())
     {
         portSite(0x14797c, {}, 2);
-        while (portSite(0x147998, {{4, uint32_t(0x1cecec0)}, {5, uint32_t(0x12346)}}, 2) >= 0)
+        while (portSite(0x147998, {{4, uint32_t(gCd_2.address)}, {5, uint32_t(0x12346)}}, 2) >= 0)
         {
             int i = 10000;
             int n;
@@ -594,7 +559,7 @@ namespace dc::game
                 return 1;
             loopTurned();
         }
-        printf(int(0x299a20), int(0x12346), 0);
+        printf(int(0x299a20 /* "error: sceSifBindRpc \n" */), int(0x12346), 0);
         do
         {
         } while (turn(true));
@@ -611,11 +576,11 @@ namespace dc::game
             n = 64;
         if (a0 & 4096)
         {
-            portSite(0x147a70, {{4, uint32_t(0x1cecec0)}, {5, uint32_t(a0)}, {6, 0}, {7, uint32_t(a1)}, {8, 64}, {9, uint32_t(0x1cece80)}, {10, uint32_t(n)}}, 2);
+            portSite(0x147a70, {{4, uint32_t(gCd_2.address)}, {5, uint32_t(a0)}, {6, 0}, {7, uint32_t(a1)}, {8, 64}, {9, uint32_t(sbuff_2.address)}, {10, uint32_t(n)}}, 2);
             return ezMidiBuffer().value;
         }
         ezMidiBuffer().value = a1;
-        portSite(0x147ab4, {{4, uint32_t(0x1cecec0)}, {5, uint32_t(a0)}, {6, 0}, {7, uint32_t(0x1cece80)}, {8, 16}, {9, uint32_t(0x1cece80)}, {10, uint32_t(n)}}, 2);
+        portSite(0x147ab4, {{4, uint32_t(gCd_2.address)}, {5, uint32_t(a0)}, {6, 0}, {7, uint32_t(sbuff_2.address)}, {8, 16}, {9, uint32_t(sbuff_2.address)}, {10, uint32_t(n)}}, 2);
         return ezMidiBuffer().value;
     }
 
@@ -627,12 +592,11 @@ namespace dc::game
         ezTransData().size = a2;
         ezTransData().mode = 0;
         portSite(0x147b10);
-        if (!portSite(0x147b24, {{4, uint32_t(0x1cecef0)}, {5, 1}}, 2))
+        if (!portSite(0x147b24, {{4, uint32_t(transData.address)}, {5, 1}}, 2))
             return -1;
         do
         {
-            if (portSite(0x147b48, {}, 2) < 0)
-                return 0;
-        } while (turn(true));
+        } while (turn(portSite(0x147b48, {}, 2) >= 0));
+        return 0;
     }
 }

@@ -6,6 +6,7 @@
 // titleMenuShown, titleBlink..., titleSpin, titleStartAlpha, titleStartWait, atraLightPhase); RushInit sets most of
 // them.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -20,22 +21,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        constexpr uint32_t kTextures = 0x1c75870, kGetVif1Packet = 0x12e280, kGetTexture = 0x1312d0,
-                           kSprite = 0x15c310, kReloadTexture = 0x133070;
-        void rect(const Call &call, uint32_t at, uint32_t x, uint32_t y, uint32_t w, uint32_t h)
-        {
-            word(call, call.sp() + at) = x;
-            word(call, call.sp() + at + 4) = y;
-            word(call, call.sp() + at + 8) = w;
-            word(call, call.sp() + at + 12) = h;
-        }
-    }
-
     // void AtraLight(): from 40 on the title's clock (0x1DF2530), the frame named 0x1DE0498 in the model at
     // 0x1DF22FC: its world position (from its matrix's translation) less the camera's (titleCamera, from 0x1DEFF9C,
     // its position at + 0x220), 12 higher; the light's direction is that, normalized and scaled by 500 / d^2 (d at
@@ -45,7 +30,7 @@ namespace dc::game
     {
         World &w = world();
         CCharacter &atra = opChara(g_machine.ram, 2);
-        if (asFloat(atra.motionFrame) < 40.0f)
+        if (atra.motionFrame < 40.0f)
             return;
         const Pointer<CFrame> frame(CFrame_SearchFrame(atra.rootFrame, 0x1de0498));
         if (!frame)
@@ -58,32 +43,32 @@ namespace dc::game
         own->y = placed->m31;
         own->z = placed->m32;
         CFrame_GetWorldPosition(frame.address, &at, &own);
-        w.titleCamera = opChara(g_machine.ram, 0).rootFrame;
+        w.titleCamera = opChara(g_machine.ram, 0).rootFrame.address;
         sceVu0CopyVector((&camera).address, w.titleCamera + 0x220);
-        const Float x = asFloat(at->x) - asFloat(camera->x);
-        const Float y = asFloat(at->y) - asFloat(camera->y) - 12.0f;
-        const Float z = asFloat(at->z) - asFloat(camera->z);
-        light->x = x.bits;
-        light->y = y.bits;
-        light->z = z.bits;
+        const Float x = at->x - camera->x;
+        const Float y = at->y - camera->y - 12.0f;
+        const Float z = at->z - camera->z;
+        light->x = x;
+        light->y = y;
+        light->z = z;
         Float distance = dptofp(sqrt(fptodp(x * x + y * y + z * z)));
         if (distance <= 10.0f)
             distance = 10.0f;
         const Float strength = Float(5.0f) * (Float(100.0f) / (distance * distance));
         sceVu0Normalize((&light).address, (&light).address);
         FMatrix &direction = titleLightMatrix();
-        direction.m03 = (asFloat(light->x) * strength).bits;
-        direction.m13 = (asFloat(light->y) * strength).bits;
-        direction.m23 = (asFloat(light->z) * strength).bits;
-        direction.m33 = 0;
+        direction.m03 = light->x * strength;
+        direction.m13 = light->y * strength;
+        direction.m23 = light->z * strength;
+        direction.m33 = 0.0f;
         // Its colour, pulsing.
-        const Float phase = asFloat(w.atraLightPhase);
-        const Pointer<uint32_t> colour(0x251bf0);
-        colour[0] = (asFloat(0x3f560000) * phase).bits;
-        colour[1] = (asFloat(0x3f7a0000) * phase).bits;
-        colour[2] = (asFloat(0x3f290000) * phase).bits;
-        colour[3] = (Float(0.5f) * phase).bits;
-        w.atraLightPhase = (phase + 2.0f).bits;
+        const Float phase = w.atraLightPhase;
+        const Pointer<Float> colour(0x251bf0);
+        colour[0] = 0.8359375f * phase;
+        colour[1] = 0.9765625f * phase;
+        colour[2] = 0.66015625f * phase;
+        colour[3] = 0.5f * phase;
+        w.atraLightPhase = phase + 2.0f;
         MGSetPLight(0x251b80, 0x251bc0);
     }
 
@@ -96,7 +81,7 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         World &w = world();
-        CTextureManager_ReloadTexture(kTextures, 0, 1);
+        CTextureManager_ReloadTexture(TexManager, 0, 1);
         *Pointer<uint32_t>(frame + 0x30) = 0;
         *Pointer<uint32_t>(frame + 0x34) = 0;
         *Pointer<uint32_t>(frame + 0x38) = 768;
@@ -106,9 +91,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x28) = 768;
         *Pointer<uint32_t>(frame + 0x2c) = 768;
         int vif1Packet = GetVif1Packet();
-        int texture2 = CTextureManager_GetTexture2(kTextures, 0x1de0bd8, -1);
-        set2DSprite5(vif1Packet, texture2, frame + 0x20, frame + 0x30, 384, 384, asFloat(w.titleSpin));
-        w.titleSpin = (asFloat(w.titleSpin) - asFloat(*Pointer<uint32_t>(0x2a19e4))).bits;
+        int texture2 = CTextureManager_GetTexture2(TexManager, 0x1de0bd8 /* "bg01" */, -1);
+        set2DSprite5(vif1Packet, texture2, frame + 0x20, frame + 0x30, 384, 384, w.titleSpin);
+        w.titleSpin -= 0.0005f;
         *Pointer<uint32_t>(frame + 0x50) = 0;
         *Pointer<uint32_t>(frame + 0x54) = 0;
         *Pointer<uint32_t>(frame + 0x58) = 288;
@@ -118,7 +103,7 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x48) = 288;
         *Pointer<uint32_t>(frame + 0x4c) = 160;
         int vif1Packet2 = GetVif1Packet();
-        set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(kTextures, 0x1de0be0, -1), frame + 0x40, frame + 0x50, 128);
+        set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), frame + 0x40, frame + 0x50, 128);
         *Pointer<uint32_t>(frame + 0x70) = 288;
         *Pointer<uint32_t>(frame + 0x74) = 49;
         *Pointer<uint32_t>(frame + 0x78) = 352;
@@ -128,7 +113,7 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x68) = 352;
         *Pointer<uint32_t>(frame + 0x6c) = 160;
         int vif1Packet3 = GetVif1Packet();
-        set2DSprite3(vif1Packet3, CTextureManager_GetTexture2(kTextures, 0x1de0be0, -1), frame + 0x60, frame + 0x70, 128);
+        set2DSprite3(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), frame + 0x60, frame + 0x70, 128);
         *Pointer<uint32_t>(frame + 0x90) = 0;
         *Pointer<uint32_t>(frame + 0x94) = 208;
         *Pointer<uint32_t>(frame + 0x98) = 640;
@@ -138,21 +123,20 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x88) = 640;
         *Pointer<uint32_t>(frame + 0x8c) = 48;
         int vif1Packet4 = GetVif1Packet();
-        int texture22 = CTextureManager_GetTexture2(kTextures, 0x1de0be0, -1);
+        int texture22 = CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1);
         set2DSprite3(vif1Packet4, texture22, frame + 0x80, frame + 0x90, uint8_t(w.titleStartAlpha));
         w.titleStartWait++;
-        if (int(w.titleStartWait) >= 60)
+        if (w.titleStartWait >= 60)
         {
             w.titleStartAlpha++;
-            if (int(w.titleStartAlpha) >= 128)
+            if (w.titleStartAlpha >= 128)
                 w.titleStartAlpha = 128;
         }
-        CTextureManager_ReloadTexture(kTextures, 0, 22);
-        int n = frame + 0xa0;
-        Float f = asFloat(*Pointer<uint32_t>(0x1ddbab8));
-        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x1ddbab0);
-        *Pointer<uint32_t>(n + 8) = f.bits;
-        DepthOfField(n, 3, 32, 0);
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        Float f2 = asFloat(*Pointer<uint32_t>(0x1ddbab8));
+        *Pointer<uint64_t>(frame + 0xa0) = *Pointer<uint64_t>(0x1ddbab0);
+        *Pointer<uint32_t>(frame + 0xa0 + 8) = f2.bits;
+        DepthOfField(frame + 0xa0, 3, 32, 0);
     }
     // void DrawProcess() (0x1DC9E70, the title menu's): nothing once the fade (0x1E2E970) is at 128 (_dpfeq on its
     // rate as a double). The camera (0x1E2E680): its position and matrix, the sound's listener, a step, the view
@@ -170,19 +154,19 @@ namespace dc::game
         static constexpr int kDraws0[] = {0x1dcbd90, 0x1dccd20, 0x1dcdae0, 0x1dce480, 0x1dcebe0, 0x1dcf4a0,
             0x1dcfcf0, 0x1dd08e0, 0x1dd14c0, 0x1dd1800};
         // The modes' draws and their return sites.
-        if (game_dpfeq(0x4060000000000000, fptodp(CDispFade_GetRate(0x1e2e970))))
+        if (game_dpfeq(0x4060000000000000, fptodp(CDispFade_GetRate(DispFade_3))))
             return;
-        CCamera_GetPos(0x1e2e680, frame + 0x20);
-        SndSetCamera(0x1e2e680);
-        CCamera_GetCameraMatrix(0x1e2e680, frame + 0x30);
-        CCameraFollow_Step(0x1e2e680, 1);
+        CCamera_GetPos(MainCamera_4, frame + 0x20);
+        SndSetCamera(MainCamera_4);
+        CCamera_GetCameraMatrix(MainCamera_4, frame + 0x30);
+        CCameraFollow_Step(MainCamera_4, 1);
         sceVu0UnitMatrix(frame + 0xb0);
         sceVu0MulMatrix(frame + 0x70, frame + 0xb0, frame + 0x30);
         MGSetViewMatrix2(frame + 0x70, frame + 0x20);
         int act = titleScript().act;
         if (uint32_t(act) < 10)
         {
-            uint32_t n = *Pointer<uint32_t>((act << 2) + 0x1ddff30);
+            uint32_t n = *Pointer<uint32_t>(act * 4 + 0x1ddff30);
             jumpTable();
             // The table is the overlay's own: its targets are 0x1DC9F84 + 16 n, each calling the n-th draw.
             uint32_t n2 = (n - 0x1dc9f84) / 16u;
@@ -198,7 +182,7 @@ namespace dc::game
             }
             if (w.titleMenuShown)
             {
-                CTextureManager_ReloadTexture(kTextures, 0, 20);
+                CTextureManager_ReloadTexture(TexManager, 0, 20);
                 *Pointer<uint32_t>(frame + 0x150) = 0;
                 *Pointer<uint32_t>(frame + 0x154) = 0;
                 *Pointer<uint32_t>(frame + 0x158) = 256;
@@ -208,11 +192,11 @@ namespace dc::game
                 *Pointer<uint32_t>(frame + 0x148) = 256;
                 *Pointer<uint32_t>(frame + 0x14c) = 32;
                 int vif1Packet = GetVif1Packet();
-                int texture2 = CTextureManager_GetTexture2(kTextures, 0x1ddff28, -1);
+                int texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddff28 /* "start2" */, -1);
                 set2DSprite3(vif1Packet, texture2, frame + 0x140, frame + 0x150, uint8_t(w.titleBlink));
                 w.titleBlink = (w.titleBlink + 2) & 127;
             }
-            if (CGamePad_Down(0x1cbc540, 240))
+            if (CGamePad_Down(GamePad, 240))
                 w.titleMenuShown = w.titleMenuShown ^ 1;
             if (!w.titleMenuShown)
                 w.titleBlink = 0;
@@ -243,34 +227,31 @@ namespace dc::game
     {
         Frame<0x110> frame;
         World &w = world();
-        int step = opScript().step;
-        if (step < 111)
+        int step2 = opScript().step;
+        if (step2 < 111)
             return;
-        if (step >= 114)
+        if (step2 >= 114)
             return;
         int frame2;
-        if (step == 111)
-            frame2 = CFrame_SearchFrame(Member(CCharacter, rootFrame, uint32_t(w.opDancerScene * 4528 + 0x1e0998c)), 0x1ddfe18);
+        if (step2 == 111)
+            frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
         else
-            frame2 = CFrame_SearchFrame(opChara(g_machine.ram, 11).rootFrame, 0x1ddfe10);
+            frame2 = CFrame_SearchFrame(opChara(g_machine.ram, 11).rootFrame, 0x1ddfe10 /* "atrp" */);
         CFrame_GetLWMatrix(frame2, frame + 0x40);
-        int step2 = opScript().step;
-        if (step2 != 113)
+        int step3 = opScript().step;
+        if (step3 != 113)
         {
-            if (step2 == 112 || step2 == 111)
+            if (step3 == 112 || step3 == 111)
             {
                 *Pointer<uint32_t>(frame + 0x100) = (asFloat(*Pointer<uint32_t>(frame + 0x70)) - asFloat(*Pointer<uint32_t>(at2))).bits;
-                int n = frame + 0x104;
-                *Pointer<uint32_t>(n) = *Pointer<uint32_t>(frame + 0x74);
-                int n2 = frame + 0x108;
-                *Pointer<uint32_t>(n2) = (asFloat(*Pointer<uint32_t>(frame + 0x78)) - asFloat(*Pointer<uint32_t>(at2 + 8))).bits;
-                int n3 = frame + 0x100;
-                sceVu0Normalize(n3, n3);
-                sceVu0CopyMatrix(frame + 0x80, 0x251b80);
-                sceVu0CopyMatrix(frame + 0xc0, 0x251bc0);
+                *Pointer<uint32_t>(frame + 0x104) = *Pointer<uint32_t>(frame + 0x74);
+                *Pointer<uint32_t>(frame + 0x108) = (asFloat(*Pointer<uint32_t>(frame + 0x78)) - asFloat(*Pointer<uint32_t>(at2 + 8))).bits;
+                sceVu0Normalize(frame + 0x100, frame + 0x100);
+                sceVu0CopyMatrix(frame + 0x80, light.address);
+                sceVu0CopyMatrix(frame + 0xc0, lightcolor.address);
                 *Pointer<uint32_t>(frame + 0x84) = *Pointer<uint32_t>(frame + 0x100);
-                *Pointer<uint32_t>(frame + 0x94) = *Pointer<uint32_t>(n);
-                *Pointer<uint32_t>(frame + 0xa4) = *Pointer<uint32_t>(n2);
+                *Pointer<uint32_t>(frame + 0x94) = *Pointer<uint32_t>(frame + 0x104);
+                *Pointer<uint32_t>(frame + 0xa4) = *Pointer<uint32_t>(frame + 0x108);
                 *Pointer<uint32_t>(frame + 0xd0) = 0x437f0000;
                 *Pointer<uint32_t>(frame + 0xd4) = 0x437f0000;
                 *Pointer<uint32_t>(frame + 0xd8) = 0x437f0000;
@@ -280,31 +261,26 @@ namespace dc::game
         {
             if (!w.rollLightStarted)
             {
-                w.rollLightAngle = 0;
+                w.rollLightAngle = 0.0f;
                 w.rollLightStarted = 1;
             }
-            Float f = asFloat(w.rollLightAngle) + asFloat(*Pointer<uint32_t>(0x2a19e0));
-            w.rollLightAngle = f.bits;
-            if (f > asFloat(*Pointer<uint32_t>(0x2a1bf8)))
-                w.rollLightAngle = (asFloat(w.rollLightAngle) - asFloat(*Pointer<uint32_t>(0x2a1bb4))).bits;
-            uint64_t dpmul2 = dpmul(0x4039000000000000, sin(fptodp(asFloat(w.rollLightAngle))));
+            Float f2 = w.rollLightAngle + 0.03f;
+            w.rollLightAngle = f2;
+            if (f2 > 3.14f)
+                w.rollLightAngle -= 6.28f;
+            uint64_t dpmul2 = dpmul(0x4039000000000000, sin(fptodp(w.rollLightAngle)));
             uint64_t dpadd2 = dpadd(fptodp(asFloat(*Pointer<uint32_t>(frame + 0x70))), dpmul2);
             *Pointer<uint32_t>(frame + 0x100) = dptofp(dpsub(dpadd2, fptodp(asFloat(*Pointer<uint32_t>(at2))))).bits;
-            Float dptofp2 = dptofp(dpadd(0x4014000000000000, fptodp(asFloat(*Pointer<uint32_t>(frame + 0x74)))));
-            int n4 = frame + 0x104;
-            *Pointer<uint32_t>(n4) = dptofp2.bits;
-            uint64_t dpmul3 = dpmul(0x4039000000000000, cos(fptodp(asFloat(w.rollLightAngle))));
+            *Pointer<uint32_t>(frame + 0x104) = dptofp(dpadd(0x4014000000000000, fptodp(asFloat(*Pointer<uint32_t>(frame + 0x74))))).bits;
+            uint64_t dpmul3 = dpmul(0x4039000000000000, cos(fptodp(w.rollLightAngle)));
             uint64_t dpadd3 = dpadd(fptodp(asFloat(*Pointer<uint32_t>(frame + 0x78))), dpmul3);
-            Float dptofp3 = dptofp(dpsub(dpadd3, fptodp(asFloat(*Pointer<uint32_t>(at2 + 8)))));
-            int n5 = frame + 0x108;
-            *Pointer<uint32_t>(n5) = dptofp3.bits;
-            int n6 = frame + 0x100;
-            sceVu0Normalize(n6, n6);
-            sceVu0CopyMatrix(frame + 0x80, 0x251b80);
-            sceVu0CopyMatrix(frame + 0xc0, 0x251bc0);
+            *Pointer<uint32_t>(frame + 0x108) = dptofp(dpsub(dpadd3, fptodp(asFloat(*Pointer<uint32_t>(at2 + 8))))).bits;
+            sceVu0Normalize(frame + 0x100, frame + 0x100);
+            sceVu0CopyMatrix(frame + 0x80, light.address);
+            sceVu0CopyMatrix(frame + 0xc0, lightcolor.address);
             *Pointer<uint32_t>(frame + 0x84) = *Pointer<uint32_t>(frame + 0x100);
-            *Pointer<uint32_t>(frame + 0x94) = *Pointer<uint32_t>(n4);
-            *Pointer<uint32_t>(frame + 0xa4) = *Pointer<uint32_t>(n5);
+            *Pointer<uint32_t>(frame + 0x94) = *Pointer<uint32_t>(frame + 0x104);
+            *Pointer<uint32_t>(frame + 0xa4) = *Pointer<uint32_t>(frame + 0x108);
             *Pointer<uint32_t>(frame + 0xd0) = 0x43000000;
             *Pointer<uint32_t>(frame + 0xd4) = 0x43000000;
             *Pointer<uint32_t>(frame + 0xd8) = 0x43000000;
@@ -324,81 +300,76 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dc6540, "EffectAtraPrizum__Fv", void, EffectAtraPrizum, ())
     {
         Frame<0xf0> frame;
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<GsAlphaReg> gsAlphaReg(frame + 0xe8);
         World &w = world();
         if (!opScript().actors[11].on)
             return;
         if (!w.prizumStarted1)
         {
-            w.prizumAngle1 = 0;
+            w.prizumAngle1 = 0.0f;
             w.prizumStarted1 = 1;
         }
         if (!w.prizumStarted2)
         {
-            w.prizumAngle2 = 0;
+            w.prizumAngle2 = 0.0f;
             w.prizumStarted2 = 1;
         }
         if (!w.opPause)
         {
-            Float f = asFloat(w.prizumAngle1) + asFloat(*Pointer<uint32_t>(0x2a1bfc));
-            w.prizumAngle1 = f.bits;
-            if (f > asFloat(*Pointer<uint32_t>(0x2a1c00)))
-                w.prizumAngle1 = (asFloat(w.prizumAngle1) - asFloat(*Pointer<uint32_t>(0x2a1bb4))).bits;
-            Float f2 = asFloat(w.prizumAngle2) - asFloat(*Pointer<uint32_t>(0x2a1c04));
-            w.prizumAngle2 = f2.bits;
-            if (f2 < asFloat(*Pointer<uint32_t>(0x2a1c08)))
-                w.prizumAngle2 = (asFloat(w.prizumAngle2) + asFloat(*Pointer<uint32_t>(0x2a1c0c))).bits;
+            Float f2 = w.prizumAngle1 + 0.01f;
+            w.prizumAngle1 = f2;
+            if (f2 > 3.14f)
+                w.prizumAngle1 -= 6.28f;
+            Float f3 = w.prizumAngle2 - 0.01f;
+            w.prizumAngle2 = f3;
+            if (f3 < -3.14f)
+                w.prizumAngle2 += 6.28f;
         }
-        sceVu0CopyVector(frame + 0x70, 2432000);
-        Member(FVector, w, frame + 0x7c) = Float(32.0f).bits;
-        MGSetAmbient(frame + 0x70);
-        Pointer<GsAlphaReg> gsAlphaReg(frame + 0xe8);
-        gsAlphaReg->value = *Pointer<uint64_t>(0x2a23e8);
-        *Pointer<uint8_t>(frame + 0xe8) = (*Pointer<uint8_t>(frame + 0xe8) & -4) | 3;
-        *Pointer<uint8_t>(frame + 0xe8) = (*Pointer<uint8_t>(frame + 0xe8) & -13) | 8;
-        *Pointer<uint8_t>(frame + 0xe8) = (*Pointer<uint8_t>(frame + 0xe8) & -49) | 48;
-        *Pointer<uint8_t>(frame + 0xe8) = (*Pointer<uint8_t>(frame + 0xe8) & -193) | 64;
+        sceVu0CopyVector(vector.address, ambientlight.address);
+        vector->w = 32.0f;
+        MGSetAmbient(vector);
+        gsAlphaReg->value = *mgAlpha;
+        *Pointer<uint8_t>(gsAlphaReg.address) = (*Pointer<uint8_t>(gsAlphaReg.address) & -4) | 3;
+        *Pointer<uint8_t>(gsAlphaReg.address) = (*Pointer<uint8_t>(gsAlphaReg.address) & -13) | 8;
+        *Pointer<uint8_t>(gsAlphaReg.address) = (*Pointer<uint8_t>(gsAlphaReg.address) & -49) | 48;
+        *Pointer<uint8_t>(gsAlphaReg.address) = (*Pointer<uint8_t>(gsAlphaReg.address) & -193) | 64;
         setAlphaFlag(0, gsAlphaReg);
-        CTextureManager_ReloadTexture(0x1c75870, 0, 4);
-        int frame2 = CFrame_SearchFrame(opChara(g_machine.ram, 11).rootFrame, 0x1ddfe10);
+        CTextureManager_ReloadTexture(TexManager, 0, 4);
+        int frame2 = CFrame_SearchFrame(opChara(g_machine.ram, 11).rootFrame, 0x1ddfe10 /* "atrp" */);
         if (frame2)
         {
             CFrame_GetLWMatrix(frame2, frame + 0x30);
             if (opScript().step == 112)
             {
-                int n = frame + 0x60;
-                sceVu0CopyVector(frame + 0x80, n);
+                sceVu0CopyVector(frame + 0x80, frame + 0x60);
                 sceVu0UnitMatrix(frame + 0x90);
-                int n2 = frame + 0x90;
-                sceVu0RotMatrixY(n2, n2, asFloat(w.prizumAngle1));
-                int n3 = frame + 0x30;
-                sceVu0MulMatrix(n3, n3, frame + 0x90);
-                sceVu0CopyVector(n, frame + 0x80);
+                sceVu0RotMatrixY(frame + 0x90, frame + 0x90, w.prizumAngle1);
+                sceVu0MulMatrix(frame + 0x30, frame + 0x30, frame + 0x90);
+                sceVu0CopyVector(frame + 0x60, frame + 0x80);
                 CFrame_SetTransMatrix(titleEffect().rootFrame, frame + 0x30);
                 titleEffect().motionNo = 0;
                 titleEffect().motionFlags = 0;
-                titleEffect().motionOverride = Float(-1.0f).bits;
+                titleEffect().motionOverride = -1.0f;
                 if (!w.opPause)
-                    CCharacter_Step(0x1e2d2e0);
-                CCharacter_Draw(0x1e2d2e0);
+                    CCharacter_Step(Effect);
+                CCharacter_Draw(Effect);
                 CFrame_GetLWMatrix(frame2, frame + 0x30);
-                sceVu0CopyVector(frame + 0x80, n);
+                sceVu0CopyVector(frame + 0x80, frame + 0x60);
                 sceVu0UnitMatrix(frame + 0x90);
-                int n4 = frame + 0x90;
-                sceVu0RotMatrixY(n4, n4, asFloat(w.prizumAngle2));
-                int n5 = frame + 0x30;
-                sceVu0MulMatrix(n5, n5, frame + 0x90);
-                sceVu0CopyVector(n, frame + 0x80);
+                sceVu0RotMatrixY(frame + 0x90, frame + 0x90, w.prizumAngle2);
+                sceVu0MulMatrix(frame + 0x30, frame + 0x30, frame + 0x90);
+                sceVu0CopyVector(frame + 0x60, frame + 0x80);
                 CFrame_SetTransMatrix(titleEffect().rootFrame, frame + 0x30);
                 MGDraw(titleEffect().rootFrame);
             }
         }
         if (!w.opPause)
-            CSeireiKing_Step(0x1e2e490);
-        int n6 = frame + 0x60;
-        CSeireiKing_Draw(0x1e2e490, n6, asFloat(*Pointer<uint32_t>(0x2a1a8c)), 1);
+            CSeireiKing_Step(g_SeireiKing);
+        CSeireiKing_Draw(g_SeireiKing, frame + 0x60, 0.2f, 1);
         sceVu0CopyVector(frame + 0xd0, w.opBScene + 544);
-        CSeireiKing_Draw2(0x1e2e490, 0x1e095e0, n6, frame + 0xd0);
-        setAlphaFlag(0, 0x2a23e8);
-        MGSetAmbient(2432000);
+        CSeireiKing_Draw2(g_SeireiKing, OP_MainCamera, frame + 0x60, frame + 0xd0);
+        setAlphaFlag(0, mgAlpha);
+        MGSetAmbient(ambientlight);
     }
 }

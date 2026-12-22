@@ -4,6 +4,7 @@
 // left guest RAM for the native world (world.h: atoraHoleGray..., atoraVilTag, atoraVilName, atoraCompleteTexture);
 // the parts plate's (gp - 0x694C) stays, other routines read it.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -19,54 +20,8 @@ namespace dc::game
 
     namespace
     {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kTextures = 0x1c75870, kGetTexture = 0x1312d0, kTown = 0x1da80dc;
 
-        // The textures by name ("complete", "sozai", "holegray", "holegold", "obtip", "obperson", "viltag", "vilname"):
-        // the name, the block (world.h: atoraPartsBlock or atoraVillageBlock; -1 for any) and where it is kept.
-        enum class Block { any, parts, village };
-        struct Named
-        {
-            uint32_t name;
-            Block block;
-            int16_t gp;
-        };
-        // Keys only: 0x6948..0x6938's and 0x6934/0x6930's textures are native, which keep() maps (porthomes: keys).
-        constexpr Named kNamed[8] = {{0x29ea08, Block::any, -0x6938},    {0x29ea18, Block::parts, -0x694c},
-                                     {0x29ea20, Block::parts, -0x6948},  {0x29ea30, Block::parts, -0x6944},
-                                     {0x29ea40, Block::parts, -0x6940},  {0x29ea48, Block::parts, -0x693c},
-                                     {0x29ea58, Block::village, -0x6934}, {0x29ea60, Block::village, -0x6930}};
-
-        void nameArgs(const Call &call, int i)
-        {
-            auto &r = call.ctx->r;
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = sx(kNamed[i].name);
-            r[6].ud[0] = kNamed[i].block == Block::any       ? sx(0xffffffffu)
-                         : kNamed[i].block == Block::parts ? sx(world().atoraPartsBlock)
-                                                           : sx(world().atoraVillageBlock);
-        }
-        void keep(const Call &call, int i, uint32_t texture)
-        {
-            World &w = world();
-            switch (kNamed[i].gp)
-            {
-            case -0x6948: w.atoraHoleGray = texture; break;
-            case -0x6944: w.atoraHoleGold = texture; break;
-            case -0x6940: w.atoraTipTexture = texture; break;
-            case -0x693c: w.atoraPersonTexture = texture; break;
-            case -0x6934: w.atoraVilTag = texture; break;
-            case -0x6930: w.atoraVilName = texture; break;
-            case -0x6938: w.atoraCompleteTexture = texture; break;
-            case -0x694c: w.atoraPlateTexture = texture; break;
-            default: gpWord(call, kNamed[i].gp) = texture; break;
-            }
-        }
     }
 
     // CTexture *RetCTexAtora(int chip, int &u, int &v): the town's (0x1DA80DC, a half) chip data's first word n
@@ -87,11 +42,10 @@ namespace dc::game
     DC_FUNCTION(0x2191c0, "AtoraTipHoleTexInfoGet__FiPUc", int, AtoraTipHoleTexInfoGet, (int gold, int rgb))
     {
         World &w = world();
-        uint32_t n = rgb;
         bool c = gold;
-        *Pointer<uint8_t>(n) = c ? 140 : 128;
-        *Pointer<uint8_t>(n + 1) = 128;
-        *Pointer<uint8_t>(n + 2) = c ? 80 : 128;
+        *Pointer<uint8_t>(rgb) = c ? 140 : 128;
+        *Pointer<uint8_t>(rgb + 1) = 128;
+        *Pointer<uint8_t>(rgb + 2) = c ? 80 : 128;
         return c ? w.atoraHoleGold : w.atoraHoleGray;
     }
 
@@ -146,46 +100,46 @@ namespace dc::game
     DC_FUNCTION(0x217fd0, "DrawMenuNumber__Fiii4RECTP8CTextureiiii", int, DrawMenuNumber2, (int a0, int a1, int a2, Pointer<ScreenRect> a3, int a4, int a5, int a6, int a7, int a8))
     {
         Frame<0xf0> frame;
+        Pointer<IntRect> intRect(frame + 0xc0);
+        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<MenuClipY> menuClipY(frame + 0xe4);
+        Pointer<MenuClipV> menuClipV(frame + 0xe8);
+        Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
         int n = a0;
         int i = a1;
-        int n2 = frame + 0xb0;
-        Float y = asFloat(a3->y);
+        Float y4 = asFloat(a3->y);
         Float width = asFloat(a3->width);
         Float height = asFloat(a3->height);
-        *Pointer<uint32_t>(n2) = a3->x;
-        *Pointer<uint32_t>(n2 + 4) = y.bits;
-        *Pointer<uint32_t>(n2 + 8) = width.bits;
-        *Pointer<uint32_t>(n2 + 12) = height.bits;
+        *Pointer<uint32_t>(frame + 0xb0) = a3->x;
+        *Pointer<uint32_t>(frame + 0xb0 + 4) = y4.bits;
+        *Pointer<uint32_t>(frame + 0xb0 + 8) = width.bits;
+        *Pointer<uint32_t>(frame + 0xb0 + 12) = height.bits;
         if (!a4)
             return 0;
-        int numberKeta = GetNumberKeta(a0);
-        for (;;)
+        for (int numberKeta = GetNumberKeta(a0); turn(numberKeta > 0); numberKeta--)
         {
-            if (numberKeta <= 0)
-                return i;
-            loopTurned();
-            Pointer<MenuClipY>(frame + 0xe4)->y = a2;
-            int n3 = *Pointer<uint32_t>(frame + 0xb8);
-            i -= n3 - a5;
-            uint32_t n4 = *Pointer<uint32_t>(frame + 0xb0) + n3 * (n % 10);
-            Pointer<MenuClipV>(frame + 0xe8)->v = *Pointer<uint32_t>(frame + 0xb4);
-            Pointer<MenuClipHeight>(frame + 0xec)->height = *Pointer<uint32_t>(frame + 0xbc);
-            MenuTextureClip(frame + 0xe4, frame + 0xe8, frame + 0xec, a6, a7);
-            int height2 = Pointer<MenuClipHeight>(frame + 0xec)->height;
-            int v = Pointer<MenuClipV>(frame + 0xe8)->v;
-            Pointer<IntRect>(frame + 0xd0)->x = n4;
-            Member(IntRect, y, frame + 0xd4) = v;
-            Member(IntRect, w, frame + 0xd8) = n3;
-            Member(IntRect, h, frame + 0xdc) = height2;
-            int y2 = Pointer<MenuClipY>(frame + 0xe4)->y;
-            Pointer<IntRect>(frame + 0xc0)->x = i;
-            Member(IntRect, y, frame + 0xc4) = y2;
-            Member(IntRect, w, frame + 0xc8) = n3;
-            Member(IntRect, h, frame + 0xcc) = height2 - 1;
-            DrawMenu2DSprite(a4, frame + 0xc0, frame + 0xd0, a8);
+            menuClipY->y = a2;
+            int n2 = *Pointer<uint32_t>(frame + 0xb8);
+            i -= n2 - a5;
+            uint32_t n3 = *Pointer<uint32_t>(frame + 0xb0) + n2 * (n % 10);
+            menuClipV->v = *Pointer<uint32_t>(frame + 0xb4);
+            menuClipHeight->height = *Pointer<uint32_t>(frame + 0xbc);
+            MenuTextureClip(menuClipY, menuClipV, menuClipHeight, a6, a7);
+            int height2 = menuClipHeight->height;
+            int v = menuClipV->v;
+            intRect2->x = n3;
+            intRect2->y = v;
+            intRect2->w = n2;
+            intRect2->h = height2;
+            int y5 = menuClipY->y;
+            intRect->x = i;
+            intRect->y = y5;
+            intRect->w = n2;
+            intRect->h = height2 - 1;
+            DrawMenu2DSprite(a4, intRect, intRect2, a8);
             n = n / 10;
-            numberKeta--;
         }
+        return i;
     }
 
     // GetMsgLengthMenu(ClsMes *, int): it calls ClsMes::GetTextLineDataTop_system.
@@ -211,12 +165,18 @@ namespace dc::game
     DC_FUNCTION(0x2182c0, "DrawAtoraParts__Fiiiiii", void, DrawAtoraParts, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0xb0> frame;
-        Member(ArgSpills, r5, frame + 0x6c) = a1;
+        Pointer<ArgSpills> argSpills(frame + 0x68);
+        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> intRect2(frame + 0x80);
+        Pointer<IntRect> intRect3(frame + 0x90);
+        Pointer<MenuClipV> menuClipV(frame + 0xa8);
+        Pointer<MenuClipHeight> menuClipHeight(frame + 0xac);
+        argSpills->r5 = a1;
         if (a0 < 340)
             return;
         if (a0 >= 601)
             return;
-        int r5 = Member(ArgSpills, r5, frame + 0x6c);
+        int r5 = argSpills->r5;
         if (r5 < 80)
             return;
         if (r5 >= 301)
@@ -227,36 +187,36 @@ namespace dc::game
             return;
         if (a2 < 0)
             return;
-        int retCTexAtora = RetCTexAtora(a2, frame + 0xa4, frame + 0xa8);
+        int retCTexAtora = RetCTexAtora(a2, frame + 0xa4, menuClipV);
         if (!retCTexAtora)
             return;
-        Pointer<MenuClipHeight>(frame + 0xac)->height = 36;
-        MenuTextureClip(frame + 0x6c, frame + 0xa8, frame + 0xac, a3, a4);
-        int height = Pointer<MenuClipHeight>(frame + 0xac)->height;
-        int v = Pointer<MenuClipV>(frame + 0xa8)->v;
-        Pointer<IntRect>(frame + 0x70)->x = *Pointer<uint32_t>(frame + 0xa4);
-        Member(IntRect, y, frame + 0x74) = v;
-        Member(IntRect, w, frame + 0x78) = Float(Float::raw(0x24)).bits;
-        Member(IntRect, h, frame + 0x7c) = height;
-        int n = Member(ArgSpills, r5, frame + 0x6c) + 1;
-        Pointer<IntRect>(frame + 0x80)->x = a0 + 2;
-        Member(IntRect, y, frame + 0x84) = n;
-        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x24)).bits;
-        Member(IntRect, h, frame + 0x8c) = height;
-        DrawMenu2DSprite2(retCTexAtora, frame + 0x80, frame + 0x70, 0, 0, 0, (a5 * 80) >> 7);
-        int height2 = Pointer<MenuClipHeight>(frame + 0xac)->height;
-        int r52 = Member(ArgSpills, r5, frame + 0x6c);
-        Pointer<IntRect>(frame + 0x90)->x = a0;
-        Member(IntRect, y, frame + 0x94) = r52;
-        Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x24)).bits;
-        Member(IntRect, h, frame + 0x9c) = height2;
-        DrawMenu2DSprite(retCTexAtora, frame + 0x90, frame + 0x70, a5);
+        menuClipHeight->height = 36;
+        MenuTextureClip(frame + 0x6c, menuClipV, menuClipHeight, a3, a4);
+        int height = menuClipHeight->height;
+        int v = menuClipV->v;
+        intRect->x = *Pointer<uint32_t>(frame + 0xa4);
+        intRect->y = v;
+        intRect->w = 36;
+        intRect->h = height;
+        int n = argSpills->r5 + 1;
+        intRect2->x = a0 + 2;
+        intRect2->y = n;
+        intRect2->w = 36;
+        intRect2->h = height;
+        DrawMenu2DSprite2(retCTexAtora, intRect2, intRect, 0, 0, 0, (a5 * 80) >> 7);
+        int height2 = menuClipHeight->height;
+        int r52 = argSpills->r5;
+        intRect3->x = a0;
+        intRect3->y = r52;
+        intRect3->w = 36;
+        intRect3->h = height2;
+        DrawMenu2DSprite(retCTexAtora, intRect3, intRect, a5);
     }
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
     DC_FUNCTION(0x219000, "AtoraTipGetTexPos__FiRiRi", void, AtoraTipGetTexPos, (int a0, int a1, int a2))
     {
-        int editAtraChipData = GetEditAtraChipData(int16_t(menuAtoraSel().village), a0);
+        int editAtraChipData = GetEditAtraChipData(menuAtoraSel().village, a0);
         int n = *Pointer<uint32_t>(editAtraChipData);
         if (a0 >= 40)
         {
@@ -278,25 +238,25 @@ namespace dc::game
     DC_FUNCTION(0x2190e0, "AtoraTipObjectOrPerson__Fiiiii", void, AtoraTipObjectOrPerson, (int a0, int a1, int a2, int a3, int a4))
     {
         Frame<0x80> frame;
+        Pointer<IntRect> intRect(frame + 0x50);
+        Pointer<IntRect> intRect2(frame + 0x60);
         int retCTexAtora = RetCTexAtora(a2, frame + 0x78, frame + 0x7c);
         int n = *Pointer<uint32_t>(frame + 0x7c);
-        Pointer<IntRect>(frame + 0x50)->x = *Pointer<uint32_t>(frame + 0x78);
-        Member(IntRect, y, frame + 0x54) = n;
-        int n2 = frame + 0x58;
-        Member(IntRect, w, uint32_t(n2)) = Float(Float::raw(0x24)).bits;
-        int n3 = frame + 0x5c;
-        Member(IntRect, h, uint32_t(n3)) = Float(Float::raw(0x24)).bits;
-        int n4 = 128;
-        int n5 = 128;
+        intRect->x = *Pointer<uint32_t>(frame + 0x78);
+        intRect->y = n;
+        intRect->w = 36;
+        intRect->h = 36;
+        int n2 = 128;
+        int n3 = 128;
         if (a3)
         {
-            n4 = 68;
-            n5 = 0;
+            n2 = 68;
+            n3 = 0;
         }
-        Pointer<IntRect>(frame + 0x60)->x = a0;
-        Member(IntRect, y, frame + 0x64) = a1;
-        Member(IntRect, w, frame + 0x68) = Member(IntRect, w, uint32_t(n2));
-        Member(IntRect, h, frame + 0x6c) = Member(IntRect, h, uint32_t(n3)) - 1;
-        DrawMenu2DSprite2(retCTexAtora, frame + 0x60, frame + 0x50, 128, n4 & 255, n5 & 255, a4);
+        intRect2->x = a0;
+        intRect2->y = a1;
+        intRect2->w = intRect->w;
+        intRect2->h = intRect->h - 1;
+        DrawMenu2DSprite2(retCTexAtora, intRect2, intRect, 128, n2 & 255, n3 & 255, a4);
     }
 }

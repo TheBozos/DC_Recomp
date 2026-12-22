@@ -3,6 +3,7 @@
 // for the native world (dc/decomp/world.h, decomp/README.md "Native state").
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -14,16 +15,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-    }
 
     DC_FUNCTION(0x1f3fa0, "SetEscapeDngFlag__Fi", void, SetEscapeDngFlag, (int a0))
     {
@@ -52,14 +43,13 @@ namespace dc::game
     DC_FUNCTION(0x1697c0, "check_key_mode__Fi", int, check_key_mode, (int buttons))
     {
         uint64_t n = uint64_t(buttons);
-        return n == 65535 ? 1 : (uint64_t(int(world().keyMode)) & n) != 0;
+        return n == 65535 ? 1 : (uint64_t(world().keyMode) & n) != 0;
     }
 
     // void CSaveData::AddPlayTime(int frames): + 0x1D4, the play time in frames.
-    DC_FUNCTION(0x157b90, "AddPlayTime__9CSaveDataFi", void, CSaveData_AddPlayTime, (int self, int frames))
+    DC_FUNCTION(0x157b90, "AddPlayTime__9CSaveDataFi", void, CSaveData_AddPlayTime, (Pointer<CSaveData> self, int frames))
     {
-        uint32_t n = self;
-        Pointer<CSaveData>(n)->playTime += frames;
+        self->playTime += frames;
     }
 
     // void PlayTimeCountFlag(int on); void PlayTimeCount(int): a frame more of play time while counting.
@@ -127,7 +117,7 @@ namespace dc::game
         {
             do
             {
-            } while (turn(at_119078(32 * n + 0x299240, 0, 0) < 0));
+            } while (turn(at_119078(32 * n + 0x299240 /* "cdrom0:\\MODULES\\SIO2MAN.IRX;1" */, 0, 0) < 0));
         }
         InitCDFile();
         w.vif1Channel = 0x10009000;
@@ -164,17 +154,16 @@ namespace dc::game
             a0 *= -1.0f;
         if (a1 < 0.0f)
             a1 *= -1.0f;
-        Float f;
+        Float f2;
         if (a0 < a1)
-            f = a1;
+            f2 = a1;
         else
-            f = a0;
-        Float f2 = asFloat(*Pointer<uint32_t>(0x2a1bcc)) * (asFloat(*Pointer<uint32_t>(0x2a1870)) + f);
-        *Pointer<uint32_t>(a2 + 40) = f2.bits;
-        Float f3 = asFloat(*Pointer<uint32_t>(0x2a18c4));
-        if (f2 >= f3)
-            *Pointer<uint32_t>(a2 + 40) = f3.bits;
-        if (a0 + a1 < asFloat(*Pointer<uint32_t>(0x2a1960)))
+            f2 = a0;
+        Float f3 = 0.8f * (0.1f + f2);
+        *Pointer<uint32_t>(a2 + 40) = f3.bits;
+        if (f3 >= 0.7f)
+            *Pointer<uint32_t>(a2 + 40) = 0x3f333333;
+        if (a0 + a1 < 0.85f)
             return 2;
         return 1;
     }
@@ -183,67 +172,66 @@ namespace dc::game
     DC_FUNCTION(0x140810, "unitRotation__FP9CFrameVu1f", Float, unitRotation, (int a0, Float a1))
     {
         Frame<0x50> frame;
+        Pointer<UnitRotationFrame> unitRotationFrame(frame + 0x0);
         CFrame_GetRotation(a0, frame + 0x40);
-        int n = frame + 0x44;
-        Float f = a1 - asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n)));
-        Float f2;
-        if (f <= 0.0f)
-            f2 = -1.0f * f;
+        Float f2 = a1 - unitRotationFrame->rotation.y;
+        Float f3;
+        if (f2 <= 0.0f)
+            f3 = -1.0f * f2;
         else
-            f2 = f;
-        uint64_t fptodp2 = fptodp(f2);
-        if (game_dpfle(fptodp2, *Pointer<uint64_t>(0x2a1808)))
+            f3 = f2;
+        uint64_t fptodp2 = fptodp(f3);
+        if (game_dpfle(fptodp2, 0x400921fb54442d18))
+        {
+            uint64_t fptodp3 = fptodp(f3);
+            if (game_dpfle(fptodp3, 0x3fd0c152382d7365))
+                f2 = 0.0f;
+        }
+        else
+        {
+            uint64_t fptodp3 = fptodp(dptofp(dpsub(0x401921fb54442d18, fptodp(f3))));
+            if (game_dpfle(fptodp3, 0x3fd0c152382d7365))
+                f2 = 0.0f;
+        }
+        if (f2 > 0.0f)
         {
             uint64_t fptodp3 = fptodp(f2);
-            if (game_dpfle(fptodp3, *Pointer<uint64_t>(0x2a1840)))
-                f = 0.0f;
-        }
-        else
-        {
-            uint64_t fptodp4 = fptodp(dptofp(dpsub(*Pointer<uint64_t>(0x2a1848), fptodp(f2))));
-            if (game_dpfle(fptodp4, *Pointer<uint64_t>(0x2a1840)))
-                f = 0.0f;
-        }
-        if (f > 0.0f)
-        {
-            uint64_t fptodp5 = fptodp(f);
-            if (game_dpfle(fptodp5, *Pointer<uint64_t>(0x2a1808)))
-                Member(UnitRotationFrame, rotation.y, uint32_t(n)) = (asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))) + asFloat(*Pointer<uint32_t>(0x2a1c1c))).bits;
+            if (game_dpfle(fptodp3, 0x400921fb54442d18))
+                unitRotationFrame->rotation.y += 0.2617994f;
             else
-                Member(UnitRotationFrame, rotation.y, uint32_t(n)) = (asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))) - asFloat(*Pointer<uint32_t>(0x2a1c1c))).bits;
+                unitRotationFrame->rotation.y -= 0.2617994f;
         }
-        if (f < 0.0f)
+        if (f2 < 0.0f)
         {
-            uint64_t fptodp6 = fptodp(f);
-            if (game_dpfge(fptodp6, *Pointer<uint64_t>(0x2a1850)))
-                Member(UnitRotationFrame, rotation.y, uint32_t(n)) = (asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))) - asFloat(*Pointer<uint32_t>(0x2a1c1c))).bits;
+            uint64_t fptodp3 = fptodp(f2);
+            if (game_dpfge(fptodp3, 0xc00921fb54442d18ull))
+                unitRotationFrame->rotation.y -= 0.2617994f;
             else
-                Member(UnitRotationFrame, rotation.y, uint32_t(n)) = (asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))) + asFloat(*Pointer<uint32_t>(0x2a1c1c))).bits;
+                unitRotationFrame->rotation.y += 0.2617994f;
         }
-        if (0.0f == f)
-            Member(UnitRotationFrame, rotation.y, uint32_t(n)) = a1.bits;
-        uint64_t fptodp7 = fptodp(asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))));
-        if (game_dpfle(fptodp7, *Pointer<uint64_t>(0x2a1850)))
-            Member(UnitRotationFrame, rotation.y, uint32_t(n)) = (asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))) + asFloat(*Pointer<uint32_t>(0x2a1c20))).bits;
-        uint64_t fptodp8 = fptodp(asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))));
-        if (game_dpfge(fptodp8, *Pointer<uint64_t>(0x2a1808)))
-            Member(UnitRotationFrame, rotation.y, uint32_t(n)) = (asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n))) - asFloat(*Pointer<uint32_t>(0x2a1c20))).bits;
-        return asFloat(Member(UnitRotationFrame, rotation.y, uint32_t(n)));
+        if (0.0f == f2)
+            unitRotationFrame->rotation.y = a1;
+        uint64_t fptodp3 = fptodp(unitRotationFrame->rotation.y);
+        if (game_dpfle(fptodp3, 0xc00921fb54442d18ull))
+            unitRotationFrame->rotation.y += 6.2831855f;
+        uint64_t fptodp4 = fptodp(unitRotationFrame->rotation.y);
+        if (game_dpfge(fptodp4, 0x400921fb54442d18))
+            unitRotationFrame->rotation.y -= 6.2831855f;
+        return unitRotationFrame->rotation.y;
     }
 
     // LoadOverlay(int): it calls strcmp, strcpy, strcat, mwLoadOverlay.
     DC_FUNCTION(0x140aa0, "LoadOverlay__Fi", void, LoadOverlay, (int a0))
     {
         Frame<0xb0> frame;
-        int n = (a0 << 2) + 0x251a40;
-        int n2 = *Pointer<uint32_t>(n);
-        if (!*Pointer<uint8_t>(n2))
+        int n = binfile[a0];
+        if (!*Pointer<uint8_t>(n))
             return;
-        if (!strcmp(n2, 0x251a80))
+        if (!strcmp(n, now_binfile.address))
             return;
-        strcpy(0x251a80, *Pointer<uint32_t>(n));
+        strcpy(now_binfile.address, binfile[a0]);
         int address = overlayLoadAddress().address;
-        int i = 0x251b00;
+        int i = 0x251b00 /* "cdrom0:\\" */;
         int i2 = frame + 0x30;
         int i3 = 4;
         do
@@ -257,8 +245,8 @@ namespace dc::game
             i2 += 32;
             if (i3 <= 0)
             {
-                strcat(frame + 0x30, *Pointer<uint32_t>(n));
-                strcat(frame + 0x30, 0x299218);
+                strcat(frame + 0x30, binfile[a0]);
+                strcat(frame + 0x30, 0x299218 /* ";1" */);
                 mwLoadOverlay(frame + 0x30, address);
                 return;
             }
@@ -280,7 +268,7 @@ namespace dc::game
     DC_FUNCTION(0x169800, "EdGetRXf__Fi", Float, EdGetRXf, (int a0))
     {
         if (check_key_mode(a0))
-            return CGamePad_GetRXf(0x1cbc540);
+            return CGamePad_GetRXf(GamePad);
         return Float(0.0f);
     }
 
@@ -288,7 +276,7 @@ namespace dc::game
     DC_FUNCTION(0x169850, "EdGetRYf__Fi", Float, EdGetRYf, (int a0))
     {
         if (check_key_mode(a0))
-            return CGamePad_GetRYf(0x1cbc540);
+            return CGamePad_GetRYf(GamePad);
         return Float(0.0f);
     }
 
@@ -296,7 +284,7 @@ namespace dc::game
     DC_FUNCTION(0x1698a0, "EdGetLXf__Fi", Float, EdGetLXf, (int a0))
     {
         if (check_key_mode(a0))
-            return CGamePad_GetLXf(0x1cbc540);
+            return CGamePad_GetLXf(GamePad);
         return Float(0.0f);
     }
 
@@ -307,10 +295,10 @@ namespace dc::game
     {
         sceVif1PkCnt(a0, 0);
         sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(0x1c752c0));
+        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
         sceVif1PkAddGsAD(a0, 80, (uint64_t(a7) << 56) | ((uint64_t(a6) << 48) | ((uint64_t(a5) << 32) | ((uint64_t(a3) << 24) | (uint64_t(a1) | (uint64_t(a2) << 16))))));
-        sceVif1PkAddGsAD(a0, 81, (uint64_t(a10) << 59) | ((uint64_t(a9) << 48) | ((uint64_t(a8) << 32) | (uint64_t(int(a4->x)) | (uint64_t(int(a4->y)) << 16)))));
-        sceVif1PkAddGsAD(a0, 82, uint64_t(int(a4->w)) | (uint64_t(int(a4->h)) << 32));
+        sceVif1PkAddGsAD(a0, 81, (uint64_t(a10) << 59) | ((uint64_t(a9) << 48) | ((uint64_t(a8) << 32) | (uint64_t(a4->x) | (uint64_t(a4->y) << 16)))));
+        sceVif1PkAddGsAD(a0, 82, uint64_t(a4->w) | (uint64_t(a4->h) << 32));
         sceVif1PkAddGsAD(a0, 83, 2);
         sceVif1PkCloseGifTag(a0);
         return sceVif1PkCloseDirectCode(a0);
@@ -323,11 +311,11 @@ namespace dc::game
     {
         sceVif1PkCnt(a0, 0);
         sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(0x1c752c0));
-        sceVif1PkAddGsAD(a0, 20, *Pointer<uint64_t>(0x2a23d0));
-        sceVif1PkAddGsAD(a0, 71, *Pointer<uint64_t>(0x2a23d8));
-        sceVif1PkAddGsAD(a0, 78, *Pointer<uint64_t>(0x2a23e0));
-        sceVif1PkAddGsAD(a0, 66, *Pointer<uint64_t>(0x2a23e8));
+        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(a0, 20, *mgTEX1Env.as<uint64_t>());
+        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
+        sceVif1PkAddGsAD(a0, 66, *mgAlpha);
         sceVif1PkAddGsAD(a0, 8, 5);
         sceVif1PkCloseGifTag(a0);
         sceVif1PkCloseDirectCode(a0);

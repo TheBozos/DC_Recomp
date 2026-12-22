@@ -3,6 +3,7 @@
 
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -14,50 +15,9 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        // A CVector3<float> passed by value: the caller passes the address of its copy (16 bytes, w included).
-        Vec4 byValue(const decomp::Call &call, int arg) { return *call.quad(arg); }
-        void xyz(Vec4 &to, const Vec4 &from)
-        {
-            to.x = from.x;
-            to.y = from.y;
-            to.z = from.z;
-        }
-        void xyz(Vec4 &to, uint8_t *ram, uint32_t floats)
-        {
-            std::memcpy(&to, decomp::at(ram, floats, 12), 12);
-        }
-        void toFloats(uint8_t *ram, uint32_t floats, const Vec4 &from)
-        {
-            std::memcpy(decomp::at(ram, floats, 12), &from, 12);
-        }
-
-        // As the originals leave the registers: the float copies go through f0 (z last); the 16-byte ones through
-        // v1; a CVector3 passed by value is first copied to the callee's own frame (a2 = its address).
-        void leftInF0(const decomp::Call &call, const Vec4 &v) { call.leaveF(0, v.z); }
-        void leftInV1(const decomp::Call &call, const Vec4 &v) { call.leaveQuad(3, &v); }
-        void byValueCopied(const decomp::Call &call, const Vec4 &v, uint32_t frame, bool twice)
-        {
-            leftInV1(call, v);
-            if (twice) // copied to sp+0x10, then again to sp (a1 = sp), then stored
-            {
-                call.leave(6, call.sp() - frame + 0x10);
-                call.leave(5, call.sp() - frame);
-            }
-            else
-                call.leave(6, call.sp() - frame);
-        }
-    }
-
     // void CObject::Step(): nothing (the derived classes step).
     DC_FUNCTION(0x156ba0, "Step__7CObjectFv", void, CObject_Step, (int self))
     {
-
     }
 
     // void CObject::SetMass(float).
@@ -75,30 +35,14 @@ namespace dc::game
     }
 
     // void CObject::SetPosition(float x, float y, float z).
-    DC_FUNCTION(0x156cd0, "SetPosition__7CObjectFfff", void, CObject_SetPosition3, (int self, Float x, Float y, Float z))
+    DC_FUNCTION(0x156cd0, "SetPosition__7CObjectFfff", void, CObject_SetPosition3, (Pointer<CObject> self, Float x4, Float y4, Float z))
     {
-        uint32_t n = self;
-        Pointer<CObject>(n)->position.x = float(x);
-        Pointer<CObject>(n)->position.y = float(y);
-        Pointer<CObject>(n)->position.z = float(z);
+        self->position.x = float(x4);
+        self->position.y = float(y4);
+        self->position.z = float(z);
     }
 
     // The CVector3<float> setters copy the whole 16 bytes, w included.
-    namespace
-    {
-        void set16(const decomp::Call &call, Vec4 CObject::*member)
-        {
-            const Vec4 v = byValue(call, 1);
-            call.ptr<CObject>(0).get()->*member = v;
-            byValueCopied(call, v, 0x20, true);
-        }
-        void get16(const decomp::Call &call, const Vec4 CObject::*member)
-        {
-            const Vec4 v = call.ptr<CObject>(0).get()->*member;
-            *call.quad(1) = v;
-            leftInV1(call, v);
-        }
-    }
     DC_FUNCTION(0x156cf0, "SetVelocity__7CObjectF11CVector3<f>", void, CObject_SetVelocity, (Pointer<CObject> self, Pointer<Vec4> value))
     {
         self->velocity = *value;
@@ -129,12 +73,11 @@ namespace dc::game
     }
 
     // void CObject::SetRotation(float x, float y, float z).
-    DC_FUNCTION(0x156de0, "SetRotation__7CObjectFfff", void, CObject_SetRotation3, (int self, Float x, Float y, Float z))
+    DC_FUNCTION(0x156de0, "SetRotation__7CObjectFfff", void, CObject_SetRotation3, (Pointer<CObject> self, Float x4, Float y4, Float z))
     {
-        uint32_t n = self;
-        Pointer<CObject>(n)->rotation.x = float(x);
-        Pointer<CObject>(n)->rotation.y = float(y);
-        Pointer<CObject>(n)->rotation.z = float(z);
+        self->rotation.x = float(x4);
+        self->rotation.y = float(y4);
+        self->rotation.z = float(z);
     }
 
     // void CObject::SetRotation(float *xyz).
@@ -228,12 +171,11 @@ namespace dc::game
     }
 
     // void CObject::SetScale(float x, float y, float z), SetScale(float *), GetScale(float *).
-    DC_FUNCTION(0x156fb0, "SetScale__7CObjectFfff", void, CObject_SetScale2, (int self, Float x, Float y, Float z))
+    DC_FUNCTION(0x156fb0, "SetScale__7CObjectFfff", void, CObject_SetScale2, (Pointer<CObject> self, Float x4, Float y4, Float z))
     {
-        uint32_t n = self;
-        Pointer<CObject>(n)->scale.x = float(x);
-        Pointer<CObject>(n)->scale.y = float(y);
-        Pointer<CObject>(n)->scale.z = float(z);
+        self->scale.x = float(x4);
+        self->scale.y = float(y4);
+        self->scale.z = float(z);
     }
     DC_FUNCTION(0x156fd0, "SetScale__7CObjectFPf", void, CObject_SetScale, (Pointer<CObject> self, Pointer<float> xyz))
     {
@@ -254,9 +196,8 @@ namespace dc::game
     // game does it; moment and scale keep the w they had.
     DC_FUNCTION(0x157050, "Initialize__7CObjectFf", void, CObject_Initialize, (Pointer<CObject> self, Float mass))
     {
-        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word its stack held.
-        Frame<0x10> frame;
-        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(frame + 0xc)};
+        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word of the stack there.
+        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(g_machine.ctx->r[29].uw[0] - 4)};
         self->mass = float(mass);
         self->moment.x = self->moment.y = self->moment.z = 1.0f;
         self->scale.x = self->scale.y = self->scale.z = 1.0f;
@@ -306,7 +247,7 @@ namespace dc::game
             return;
         if (a2 >= 4)
             return;
-        self->frames[a2] = a1;
+        self->frames[a2] = Pointer<CFrameVu1>(a1);
     }
 
     // CObjectFrame::FrameObjectOnOff(char *, int): it calls CFrame::SearchFrame.
@@ -314,20 +255,15 @@ namespace dc::game
     {
         if (!a1)
             return;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-                return;
-            loopTurned();
-            int frames = self->frames[i];
+            int frames = self->frames[i].address;
             if (frames)
             {
                 Pointer<CFrame> frame2(CFrame_SearchFrame(frames, a1));
                 if (frame2)
                     frame2->attr.drawFlags = a2;
             }
-            i++;
         }
     }
 
@@ -336,12 +272,12 @@ namespace dc::game
     {
         if (!self->visible)
             return;
-        int frames = self->frames[0];
+        int frames = self->frames[0].address;
         if (!frames)
             return;
-        CFrame_SetPosition(frames, self.address + 16);
-        CFrame_SetRotation(self->frames[0], asFloat(self->rotX), asFloat(self->rotY), asFloat(self->rotZ));
-        CFrame_SetScale2(self->frames[0], asFloat(self->scaleX), asFloat(self->scaleY), asFloat(self->scaleZ));
+        CFrame_SetPosition(frames, AddressOf(self, position));
+        CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
+        CFrame_SetScale2(self->frames[0], self->scaleX, self->scaleY, self->scaleZ);
         MGDraw(self->frames[0]);
     }
 
@@ -354,7 +290,7 @@ namespace dc::game
         int n2 = a3;
         if (!self->visible)
             return;
-        int frames = self->frames[0];
+        int frames = self->frames[0].address;
         if (!frames)
             return;
         if (n < 0)
@@ -374,19 +310,19 @@ namespace dc::game
         }
         else
         {
-            CFrame_SetPosition(frames, self.address + 16);
-            CFrame_SetRotation(self->frames[0], asFloat(self->rotX), asFloat(self->rotY), asFloat(self->rotZ));
+            CFrame_SetPosition(frames, AddressOf(self, position));
+            CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
             CFrame_GetLWMatrix(self->frames[0], frame + 0x70);
-            MulMatrix(frame + 0xb0, 0x1c75530, frame + 0x70);
-            Float f = asFloat(*Pointer<uint32_t>(frame + 0xe0));
-            Float f2 = asFloat(*Pointer<uint32_t>(frame + 0xe4));
-            Float f3 = asFloat(*Pointer<uint32_t>(frame + 0xe8));
-            Float f4 = f * f + f2 * f2 + f3 * f3;
+            MulMatrix(frame + 0xb0, AddressOf(g_mgRenderInfo, gap004[12]), frame + 0x70);
+            Float f2 = asFloat(*Pointer<uint32_t>(frame + 0xe0));
+            Float f3 = asFloat(*Pointer<uint32_t>(frame + 0xe4));
+            Float f4 = asFloat(*Pointer<uint32_t>(frame + 0xe8));
+            Float f5 = f2 * f2 + f3 * f3 + f4 * f4;
             int n3 = 0;
             for (int i2 = 0; turn(i2 < 4); i2++)
             {
-                Float f5 = asFloat(*Pointer<uint32_t>(a1 + (i2 << 2)));
-                if (f4 < f5 * f5)
+                Float f6 = asFloat(*Pointer<uint32_t>(a1 + i2 * 4));
+                if (f5 < f6 * f6)
                     break;
                 n3 = i2;
             }
@@ -400,15 +336,13 @@ namespace dc::game
                     break;
             }
         }
-        Pointer<CObjectFrame> objectFrame((i << 2) + self.address);
-        int n4 = objectFrame.address + 176;
-        int frames2 = objectFrame->frames[0];
+        int frames2 = self->frames[i].address;
         if (frames2)
         {
-            CFrame_SetPosition(frames2, self.address + 16);
-            CFrame_SetRotation(Element(CObjectFrame, frames, uint32_t(n4)), asFloat(self->rotX), asFloat(self->rotY), asFloat(self->rotZ));
-            CFrame_SetScale2(Element(CObjectFrame, frames, uint32_t(n4)), asFloat(self->scaleX), asFloat(self->scaleY), asFloat(self->scaleZ));
-            MGDraw(Element(CObjectFrame, frames, uint32_t(n4)));
+            CFrame_SetPosition(frames2, AddressOf(self, position));
+            CFrame_SetRotation(self->frames[i], self->rotX, self->rotY, self->rotZ);
+            CFrame_SetScale2(self->frames[i], self->scaleX, self->scaleY, self->scaleZ);
+            MGDraw(self->frames[i]);
         }
         if (!a4)
             return;
@@ -423,8 +357,8 @@ namespace dc::game
         self->heights = a1->heights;
         self->heightsA = a1->heightsA;
         self->heightsB = a1->heightsB;
-        int i = a1.address + 32;
-        int i2 = self.address + 32;
+        int i = int(AddressOf(a1, cornerX).address);
+        int i2 = int(AddressOf(self, cornerX).address);
         int i3 = 8;
         do
         {
@@ -439,8 +373,8 @@ namespace dc::game
         self->word60 = a1->word60;
         self->vuDataA = a1->vuDataA;
         self->vuDataB = a1->vuDataB;
-        CVisualPolyVu1_assign(self.address + 112, a1.address + 112);
-        *Pointer<uint32_t>(self.address + 144) = *Pointer<uint32_t>(a1.address + 144);
+        CVisualPolyVu1_assign(AddressOf(self, gap06C[4]), AddressOf(a1, gap06C[4]));
+        *Pointer<uint32_t>(int(AddressOf(self, red).address)) = *Pointer<uint32_t>(int(AddressOf(a1, red).address));
         self->ripple = a1->ripple;
         self->damping = a1->damping;
         self->heightScale = a1->heightScale;

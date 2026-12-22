@@ -7,6 +7,7 @@
 
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -24,15 +25,8 @@ namespace dc::game
     {
         constexpr int16_t kSound = -0x72c4; // gp: the CSound
         constexpr uint32_t kLoadSoundFileFromPack = 0x1440d0, kSetVol = 0x146960, kGetMidiState = 0x143b50;
-        constexpr uint32_t kLoadFile2 = 0x13f3d0, kLoadFileBG = 0x13eab0, kReadBGSync = 0x13ee30;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
         int32_t as(uint32_t v) { return static_cast<int32_t>(v); }
         uint64_t sound(const Call &call) { return sx(call.gpRelative(kSound)); }
 
@@ -49,144 +43,6 @@ namespace dc::game
         constexpr Bank kSet{&World::sndSetNo, &World::sndSetBgNo, &World::sndSetBgTo, 0x1cfb4b0, 0x15a240, 0x15a2c0};
         constexpr Bank kVoice{&World::sndVoiceNo, &World::sndVoiceBgNo, &World::sndVoiceBgTo, 0x1cfb4d0, 0x15b310,
                               0x15b390};
-        constexpr Bank kSPSe{&World::sndSPSeNo, &World::sndSPSeBgNo, &World::sndSPSeBgTo, 0x1cfb4f0, 0x15b5f0,
-                             0x15b670};
-
-        // int Snd...Load(int no): the file read whole to the read buffer (Get...File, LoadFile2) and set (Set...File),
-        // unless it is the loaded one. 1 when loaded. s0 no; frame 0xC0, the name at sp + 0x20, the pack's at + 0xA0.
-        void load(const Call &call, const Bank &b, const uint32_t (&site)[3])
-        {
-            auto &r = call.ctx->r;
-            static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-            if (call.from == site[0])
-                goto file;
-            if (call.from != site[1])
-            {
-                if (call.from == site[2])
-                    goto set;
-                call.open(0xc0, saves);
-                r[16] = r[4];
-                r[2].ud[0] = get(world().*b.no);
-                if (r[2].ud[0] == r[16].ud[0])
-                {
-                    r[2] = {};
-                    return call.close(0xc0, saves);
-                }
-                r[5].ud[0] = sx(call.sp() + 0x20);
-                r[6].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, b.getFile, site[0]))
-                    return;
-            file:
-                r[4].ud[0] = sx(call.sp() + 0x20);
-                r[5].ud[0] = get(world().sndReadBuffer);
-                r[6] = {}, r[7] = {};
-                if (call.callGuest(8, kLoadFile2, site[1]))
-                    return;
-            }
-            if (r[2].ud[0] == 0)
-            {
-                r[2] = {};
-                return call.close(0xc0, saves);
-            }
-            r[4] = r[16];
-            r[5].ud[0] = get(world().sndReadBuffer);
-            r[6].ud[0] = sx(call.sp() + 0xa0);
-            if (call.callGuest(8, b.setFile, site[2]))
-                return;
-        set:
-            r[2].ud[0] = 1;
-            call.close(0xc0, saves);
-        }
-
-        // int Snd...LoadBG(int no, unsigned *to, int *done): the file's read started in the background (LoadFileBG;
-        // *done cleared first) and noted for Snd...SyncBG, unless it is the loaded one (when `check`). 1 when started.
-        // s2 no, s1 to, s0 done; frame 0xC0, the pack's name at sp + 0x40.
-        void loadBG(const Call &call, const Bank &b, bool check, const uint32_t (&site)[2])
-        {
-            auto &r = call.ctx->r;
-            static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-            if (call.from == site[0])
-                goto file;
-            if (call.from != site[1])
-            {
-                call.open(0xc0, saves);
-                r[18] = r[4], r[17] = r[5], r[16] = r[6];
-                if (r[16].ud[0] != 0)
-                    word(call, r[16].uw[0]) = 0;
-                if (check)
-                {
-                    r[2].ud[0] = get(world().*b.no);
-                    if (r[2].ud[0] == r[18].ud[0])
-                    {
-                        r[2] = {};
-                        return call.close(0xc0, saves);
-                    }
-                }
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0x40);
-                r[2].ud[0] = 0x1d00000;
-                r[6].ud[0] = sx(b.name);
-                if (call.callGuest(8, b.getFile, site[0]))
-                    return;
-            file:
-                r[4].ud[0] = sx(call.sp() + 0x40);
-                r[5] = r[17], r[6] = r[16];
-                if (call.callGuest(8, kLoadFileBG, site[1]))
-                    return;
-            }
-            if (r[2].ud[0] == 0)
-                r[2] = {};
-            else
-            {
-                world().*b.bgNo = as(r[18].uw[0]);
-                world().*b.bgTo = as(r[17].uw[0]);
-                r[2].ud[0] = 1;
-            }
-            call.close(0xc0, saves);
-        }
-
-        // int Snd...SyncBG(): with a background read noted, 1 while it runs (ReadBGSync); once done, the file set
-        // (Set...File from the read's name) and the read forgotten. 0 then, or with none.
-        void syncBG(const Call &call, const Bank &b, const uint32_t (&site)[2])
-        {
-            auto &r = call.ctx->r;
-            World &w = world();
-            if (call.from != site[0])
-            {
-                if (call.from == site[1])
-                    goto set;
-                call.open(0x10, {{31, 0}});
-                r[2].ud[0] = get(w.*b.bgNo);
-                if (sd(r[2].ud[0]) >= 0)
-                {
-                    r[2].ud[0] = get(w.*b.bgTo);
-                    if (r[2].ud[0] != 0)
-                    {
-                        if (call.callGuest(8, kReadBGSync, site[0]))
-                            return;
-                        goto synced;
-                    }
-                }
-                r[2] = {};
-                return call.close(0x10, {{31, 0}});
-            }
-        synced:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                return call.close(0x10, {{31, 0}});
-            }
-            r[4].ud[0] = get(w.*b.bgNo);
-            r[5].ud[0] = get(w.*b.bgTo);
-            r[2].ud[0] = 0x1d00000;
-            r[6].ud[0] = sx(b.name);
-            if (call.callGuest(8, b.setFile, site[1]))
-                return;
-        set:
-            w.*b.bgNo = -1, w.*b.bgTo = 0;
-            r[2] = {};
-            call.close(0x10, {{31, 0}});
-        }
 
         // void Set...File(int no, unsigned *data, char *name) for the voice and SP SE sets: the file handed to the
         // sound (LoadSoundFileFromPack), its channel's volume full (SetVol 0x100), the set noted. s0 no.
@@ -215,12 +71,6 @@ namespace dc::game
             call.close(0x20, saves);
         }
 
-        template <uint32_t Channel>
-        void setVol(const Call &c)
-        {
-            c.ctx->r[4].ud[0] = sound(c);
-            c.ctx->r[5].ud[0] = Channel, c.ctx->r[6].ud[0] = 0x100;
-        }
     }
 
     // void SndInit(): once: the CSound initialised (Init(0, 0, 0, 0)), then SndInitialize(4, 30, 4, 5).
@@ -229,7 +79,7 @@ namespace dc::game
         World &w = world();
         if (w.sndInitDone)
             return;
-        CSound_Init(0x2a252c, 0, 0, 0, 0);
+        CSound_Init(CSnd, 0, 0, 0, 0);
         w.sndInitDone = 1;
         SndInitialize(4, 30, 4, 5);
     }
@@ -261,14 +111,14 @@ namespace dc::game
 
     // void SndSetReadBuffer(unsigned *buffer): the read buffer, rounded up to 64 bytes. a1 the remainder (made
     // negative for a negative address), v1 the step.
-    DC_FUNCTION(0x159630, "SndSetReadBuffer__FPUi", void, SndSetReadBuffer, (int buffer))
+    DC_FUNCTION(0x159630, "SndSetReadBuffer__FPUi", void, SndSetReadBuffer, (int buffer2))
     {
-        int i = buffer & 63;
-        if (buffer < 0 && i)
+        int i = buffer2 & 63;
+        if (buffer2 < 0 && i)
             i -= 64;
         if (i)
-            buffer += 64 - i;
-        world().sndReadBuffer = buffer;
+            buffer2 += 64 - i;
+        world().sndReadBuffer = buffer2;
     }
 
     DC_FUNCTION(0x159ab0, "SndBgmSyncBG__Fv", int, SndBgmSyncBG, ())
@@ -278,7 +128,7 @@ namespace dc::game
             return 0;
         if (ReadBGSync())
             return 1;
-        SetBGMFile(w.bgmBgNo, w.bgmBgTo, 0x1cfb490);
+        SetBGMFile(w.bgmBgNo, w.bgmBgTo, bgm_cfg_file);
         w.bgmBgNo = -1;
         w.bgmBgTo = 0;
         return 0;
@@ -349,7 +199,7 @@ namespace dc::game
             *Pointer<uint32_t>(a2) = 0;
         if (w.sndSetNo == a0)
             return 0;
-        GetSoundFile(a0, frame + 0x40, 0x1cfb4b0);
+        GetSoundFile(a0, frame + 0x40, snd_cfg_file);
         if (!LoadFileBG(frame + 0x40, a1, a2))
             return 0;
         w.sndSetBgNo = a0;
@@ -363,7 +213,7 @@ namespace dc::game
             return 0;
         if (ReadBGSync())
             return 1;
-        SetSoundFile(w.sndSetBgNo, w.sndSetBgTo, 0x1cfb4b0);
+        SetSoundFile(w.sndSetBgNo, w.sndSetBgTo, snd_cfg_file);
         w.sndSetBgNo = -1;
         w.sndSetBgTo = 0;
         return 0;
@@ -373,16 +223,16 @@ namespace dc::game
     // a volume < 0 played with the entry's own (SE_Play(port, its + 4, pan)), else with its two bytes
     // (SE_Play(port, b0, b1, vol, pan)); an entry whose + 4 is negative plays at 0x7F. The first play ever clears
     // sePlayed. t0 vol, t1 pan, a3 the entry.
-    DC_FUNCTION(0x15a6b0, "SndSePlay__Fiii", void, SndSePlay, (int se, int vol, int pan))
+    DC_FUNCTION(0x15a6b0, "SndSePlay__Fiii", void, SndSePlay, (int se2, int vol2, int pan))
     {
         World &w = world();
-        int n = vol;
-        int seInfo = GetSeInfo(se);
+        int n = vol2;
+        int seInfo = GetSeInfo(se2);
         if (!seInfo)
             return;
         if (*Pointer<int16_t>(seInfo + 4) < 0)
             n = 127;
-        int portNo = GetPortNo(se);
+        int portNo = GetPortNo(se2);
         if (!w.sePlayFirst)
         {
             w.sePlayed = 0;
@@ -390,10 +240,10 @@ namespace dc::game
         }
         if (n < 0)
         {
-            CSound_SE_Play(0x2a252c, portNo, *Pointer<int16_t>(seInfo + 4), pan);
+            CSound_SE_Play(CSnd, portNo, *Pointer<int16_t>(seInfo + 4), pan);
             return;
         }
-        CSound_SE_Play3(0x2a252c, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), n, pan);
+        CSound_SE_Play3(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), n, pan);
     }
 
     // The ambience (channel 1): one sequence of the set's, looping.
@@ -409,14 +259,14 @@ namespace dc::game
 
     // void SndAmbientPlay(int no): the ambience played (SQ_Play(1, no)) at its default volume, unless it already is.
     // s0 no.
-    DC_FUNCTION(0x15b110, "SndAmbientPlay__Fi", void, SndAmbientPlay, (int no))
+    DC_FUNCTION(0x15b110, "SndAmbientPlay__Fi", void, SndAmbientPlay, (int no2))
     {
         World &w = world();
-        if (w.ambientNo == no && w.ambientPlaying == 1)
+        if (w.ambientNo == no2 && w.ambientPlaying == 1)
             return;
         SndAmbientStop();
-        CSound_SQ_Play(0x2a252c, 1, no);
-        w.ambientNo = no;
+        CSound_SQ_Play(CSnd, 1, no2);
+        w.ambientNo = no2;
         w.ambientVol = SndGetAmbientDefaultVol();
         w.ambientPlaying = 1;
     }
@@ -429,15 +279,15 @@ namespace dc::game
             return;
         if (!w.ambientPlaying)
             return;
-        CSound_Stop(0x2a252c, 1);
+        CSound_Stop(CSnd, 1);
         w.ambientPlaying = 0;
     }
 
     // void SndAmbientSetVol(int vol): the ambience's volume (>= 128: 127) set (SetVol(1, vol)) when it changes.
-    DC_FUNCTION(0x15b1e0, "SndAmbientSetVol__Fi", void, SndAmbientSetVol, (int vol))
+    DC_FUNCTION(0x15b1e0, "SndAmbientSetVol__Fi", void, SndAmbientSetVol, (int vol2))
     {
         World &w = world();
-        int n = vol;
+        int n = vol2;
         if (w.ambientNo < 0)
             return;
         if (w.ambientVol == n)
@@ -447,7 +297,7 @@ namespace dc::game
         if (n >= 128)
             n = 127;
         w.ambientVol = n;
-        CSound_SetVol(0x2a252c, 1, n);
+        CSound_SetVol(CSnd, 1, n);
     }
 
     // void SndAmbientSetVolf(float scale): the ambience at its default volume times scale (fptosi). f20 kept at sp.
@@ -463,17 +313,17 @@ namespace dc::game
     DC_FUNCTION(0x15b2a0, "SndGetAmbientDefaultVol__Fv", int, SndGetAmbientDefaultVol, ())
     {
         World &w = world();
-        int midiState2 = CSound_GetMidiState(0x2a252c);
+        int midiState2 = CSound_GetMidiState(CSnd);
         if (!*Pointer<uint32_t>(midiState2 + (w.ambientNo << 2) + 304))
             return 64;
-        int midiState3 = CSound_GetMidiState(0x2a252c);
+        int midiState3 = CSound_GetMidiState(CSnd);
         return *Pointer<uint32_t>(*Pointer<uint32_t>(midiState3 + (w.ambientNo << 2) + 304) + 12);
     }
 
     DC_FUNCTION(0x15b390, "SetVoiceFile__FiPUiPc", void, SetVoiceFile, (int a0, int a1, int a2))
     {
-        CSound_LoadSoundFileFromPack(0x2a252c, a2, a1);
-        CSound_SetVol(0x2a252c, 11, 256);
+        CSound_LoadSoundFileFromPack(CSnd, a2, a1);
+        CSound_SetVol(CSnd, 11, 256);
         world().sndVoiceNo = a0;
     }
     DC_FUNCTION(0x15b3f0, "SndVoiceLoad__Fi", int, SndVoiceLoad, (int a0))
@@ -496,7 +346,7 @@ namespace dc::game
             *Pointer<uint32_t>(a2) = 0;
         if (w.sndVoiceNo == a0)
             return 0;
-        GetVoiceFile(a0, frame + 0x40, 0x1cfb4d0);
+        GetVoiceFile(a0, frame + 0x40, voice_cfg_file);
         if (!LoadFileBG(frame + 0x40, a1, a2))
             return 0;
         w.sndVoiceBgNo = a0;
@@ -510,7 +360,7 @@ namespace dc::game
             return 0;
         if (ReadBGSync())
             return 1;
-        SetVoiceFile(w.sndVoiceBgNo, w.sndVoiceBgTo, 0x1cfb4d0);
+        SetVoiceFile(w.sndVoiceBgNo, w.sndVoiceBgTo, voice_cfg_file);
         w.sndVoiceBgNo = -1;
         w.sndVoiceBgTo = 0;
         return 0;
@@ -518,8 +368,8 @@ namespace dc::game
 
     DC_FUNCTION(0x15b670, "SetSPSeFile__FiPUiPc", void, SetSPSeFile, (int a0, int a1, int a2))
     {
-        CSound_LoadSoundFileFromPack(0x2a252c, a2, a1);
-        CSound_SetVol(0x2a252c, 12, 256);
+        CSound_LoadSoundFileFromPack(CSnd, a2, a1);
+        CSound_SetVol(CSnd, 12, 256);
         world().sndSPSeNo = a0;
     }
     DC_FUNCTION(0x15b6d0, "SndSPSeLoad__Fi", void, SndSPSeLoad, (int a0))
@@ -540,7 +390,7 @@ namespace dc::game
         World &w = world();
         if (a2)
             *Pointer<uint32_t>(a2) = 0;
-        GetSPSeFile(a0, frame + 0x40, 0x1cfb4f0);
+        GetSPSeFile(a0, frame + 0x40, sp_cfg_file);
         if (!LoadFileBG(frame + 0x40, a1, a2))
             return;
         w.sndSPSeBgNo = a0;
@@ -553,7 +403,7 @@ namespace dc::game
             return 0;
         if (ReadBGSync())
             return 1;
-        SetSPSeFile(w.sndSPSeBgNo, w.sndSPSeBgTo, 0x1cfb4f0);
+        SetSPSeFile(w.sndSPSeBgNo, w.sndSPSeBgTo, sp_cfg_file);
         w.sndSPSeBgNo = -1;
         w.sndSPSeBgTo = 0;
         return 0;
@@ -577,13 +427,13 @@ namespace dc::game
         w.sndInfo = info;
         CScriptInterpreter_construct(frame + 0x50);
         CScriptInterpreter_SetScript(frame + 0x50, text, size);
-        CScriptInterpreter_SetTAG(frame + 0x50, 0x266740, 2);
+        CScriptInterpreter_SetTAG(frame + 0x50, Command_3, 2);
         do
         {
             int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x50);
             if (nextTAG < 0)
                 return;
-            callAt<void>(*Pointer<uint32_t>((nextTAG << 2) + 0x2a1ee0), int(frame + 0x474));
+            callAt<void>(CommandExe_6[nextTAG], int(frame + 0x474));
         } while (turn(true));
     }
 
@@ -593,7 +443,7 @@ namespace dc::game
     {
         uint32_t sndInfo = world().sndInfo;
         Pointer<SndInfo>(sndInfo)->reverbMode = *Pointer<uint32_t>(a0->args[0]);
-        Pointer<SndInfo>(sndInfo)->reverbDepth = *Pointer<uint32_t>(*Pointer<uint32_t>(a0.address + 4));
+        Pointer<SndInfo>(sndInfo)->reverbDepth = *Pointer<uint32_t>(a0->args[1]);
     }
 
     // void CommandTABLE(void **args): the SE tables (+ 0x08, + 0x0C).
@@ -601,7 +451,7 @@ namespace dc::game
     {
         uint32_t sndInfo = world().sndInfo;
         Pointer<SndInfo>(sndInfo)->seBankTable = *Pointer<uint32_t>(args->args[0]);
-        Pointer<SndInfo>(sndInfo)->seMapTable = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4));
+        Pointer<SndInfo>(sndInfo)->seMapTable = *Pointer<uint32_t>(args->args[1]);
     }
 
     // float SndGetVolf(int, float): a sound effect's volume, from its table.
@@ -610,11 +460,11 @@ namespace dc::game
         int seInfo = GetSeInfo(a0);
         if (!seInfo)
             return 0;
-        int seInfTbl2 = CSound_GetSeInfTbl(0x2a252c);
+        int seInfTbl2 = CSound_GetSeInfTbl(CSnd);
         int n = 64;
         int n2 = int16_t(*Pointer<uint16_t>(seInfo + 4));
         if (n2 >= 0)
-            n = int16_t(*Pointer<uint16_t>((n2 << 2) + seInfTbl2 + 2));
+            n = int16_t(*Pointer<uint16_t>(n2 * 4 + seInfTbl2 + 2));
         int fptosi2 = fptosi(Float(n) * a1);
         if (fptosi2 < 0)
             fptosi2 = 0;
@@ -626,15 +476,15 @@ namespace dc::game
     // SndExit(): it calls CSound::Stop, CSound::StopVoice, SndSeSeqInit, SndBgmInit, SndAmbientInit.
     DC_FUNCTION(0x159290, "SndExit__Fv", void, SndExit, ())
     {
-        CSound_Stop(0x2a252c, 0);
-        CSound_Stop(0x2a252c, 15);
-        CSound_Stop(0x2a252c, 1);
-        CSound_Stop(0x2a252c, 14);
-        CSound_Stop(0x2a252c, 10);
-        CSound_Stop(0x2a252c, 13);
-        CSound_Stop(0x2a252c, 12);
-        CSound_StopVoice(0x2a252c, 0);
-        CSound_StopVoice(0x2a252c, 1);
+        CSound_Stop(CSnd, 0);
+        CSound_Stop(CSnd, 15);
+        CSound_Stop(CSnd, 1);
+        CSound_Stop(CSnd, 14);
+        CSound_Stop(CSnd, 10);
+        CSound_Stop(CSnd, 13);
+        CSound_Stop(CSnd, 12);
+        CSound_StopVoice(CSnd, 0);
+        CSound_StopVoice(CSnd, 1);
         SndSeSeqInit();
         SndBgmInit();
         SndAmbientInit();
@@ -645,7 +495,7 @@ namespace dc::game
     {
         SndBgmFadeInOut();
         SndSeSeqStep();
-        CSound_Step(0x2a252c);
+        CSound_Step(CSnd);
     }
 
     // SndInitSeTable(): it calls CSound::GetSeNo.
@@ -653,78 +503,62 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 2800); i++)
         {
-            Pointer<SeTableEntry> seTableEntry(i * 6 + 0x25dfb0);
-            int program = seTableEntry->program;
+            int program = se_info[i].program;
             if (program >= 0)
-                seTableEntry->seNo = CSound_GetSeNo(0x2a252c, program, seTableEntry->note);
+                se_info[i].seNo = CSound_GetSeNo(CSnd, program, se_info[i].note);
         }
-        Pointer<SeTableEntry> seTableEntry2;
-        int program2;
-        for (int i2 = 0; turn(i2 < 100); i2++)
+        for (int i = 0; turn(i < 100); i++)
         {
-            int n = *Pointer<uint32_t>((i2 << 2) + 0x265ba0);
-            if (n)
+            Pointer<SeTableEntry> seTableEntry(cap_se_info[i]);
+            if (seTableEntry)
             {
-                for (int i3 = 0; turn(i3 < 100); i3++)
+                for (int i2 = 0; turn(i2 < 100); i2++)
                 {
-                    seTableEntry2 = Pointer<SeTableEntry>(n + i3 * 6);
-                    program2 = seTableEntry2->program;
-                    if (program2 == -128)
+                    int program = seTableEntry[i2].program;
+                    if (program == -128)
                         break;
-                    if (program2 >= 0)
-                        seTableEntry2->seNo = CSound_GetSeNo(0x2a252c, program2, seTableEntry2->note);
+                    if (program >= 0)
+                        seTableEntry[i2].seNo = CSound_GetSeNo(CSnd, program, seTableEntry[i2].note);
                 }
             }
         }
-        Pointer<SeTableEntry> seTableEntry3;
-        int program3;
-        for (int i4 = 0; turn(i4 < 2); i4++)
+        for (int i = 0; turn(i < 2); i++)
         {
-            int n2 = *Pointer<uint32_t>((i4 << 2) + 0x2a1ed8);
-            if (n2)
+            Pointer<SeTableEntry> seTableEntry(basic_se_info[i]);
+            if (seTableEntry)
             {
-                for (int i5 = 0; turn(i5 < 200); i5++)
+                for (int i2 = 0; turn(i2 < 200); i2++)
                 {
-                    seTableEntry3 = Pointer<SeTableEntry>(n2 + i5 * 6);
-                    program3 = seTableEntry3->program;
-                    if (program3 == -128)
+                    int program = seTableEntry[i2].program;
+                    if (program == -128)
                         break;
-                    if (program3 >= 0)
-                        seTableEntry3->seNo = CSound_GetSeNo(0x2a252c, program3, seTableEntry3->note);
+                    if (program >= 0)
+                        seTableEntry[i2].seNo = CSound_GetSeNo(CSnd, program, seTableEntry[i2].note);
                 }
             }
         }
-        Pointer<SeTableEntry> seTableEntry4;
-        int program4;
-        for (int i6 = 0; turn(i6 < 10); i6++)
+        for (int i = 0; turn(i < 10); i++)
         {
-            int n3 = *Pointer<uint32_t>((i6 << 2) + 0x266580);
-            if (n3)
+            Pointer<SeTableEntry> seTableEntry(voice_info[i]);
+            if (seTableEntry)
             {
-                for (int i7 = 0; turn(i7 < 100); i7++)
+                for (int i2 = 0; turn(i2 < 100); i2++)
                 {
-                    seTableEntry4 = Pointer<SeTableEntry>(n3 + i7 * 6);
-                    program4 = seTableEntry4->program;
-                    if (program4 == -128)
+                    int program = seTableEntry[i2].program;
+                    if (program == -128)
                         break;
-                    if (program4 >= 0)
-                        seTableEntry4->seNo = CSound_GetSeNo(0x2a252c, program4, seTableEntry4->note);
+                    if (program >= 0)
+                        seTableEntry[i2].seNo = CSound_GetSeNo(CSnd, program, seTableEntry[i2].note);
                 }
             }
         }
-        int i8 = 0;
-        for (;;)
+        for (int i = 0; turn(i < 64); i++)
         {
-            if (i8 >= 64)
+            int program = special_se_info[i].program;
+            if (program == -128)
                 return;
-            loopTurned();
-            Pointer<SeTableEntry> seTableEntry5(i8 * 6 + 0x2665b0);
-            int program5 = seTableEntry5->program;
-            if (program5 == -128)
-                return;
-            if (program5 >= 0)
-                seTableEntry5->seNo = CSound_GetSeNo(0x2a252c, program5, seTableEntry5->note);
-            i8++;
+            if (program >= 0)
+                special_se_info[i].seNo = CSound_GetSeNo(CSnd, program, special_se_info[i].note);
         }
     }
 
@@ -747,8 +581,8 @@ namespace dc::game
     // SndSetCamera(CCamera *): it calls CCamera::GetPos, CCamera::GetDir.
     DC_FUNCTION(0x1596f0, "SndSetCamera__FP7CCamera", void, SndSetCamera, (int a0))
     {
-        CCamera_GetPos(a0, 0x1cfb510);
-        CCamera_GetDir(a0, 0x1cfb520);
+        CCamera_GetPos(a0, camera_pos);
+        CCamera_GetDir(a0, camera_dir);
     }
 
     // GetPortNo(int): it calls GetSeInfo.
@@ -765,23 +599,23 @@ namespace dc::game
     DC_FUNCTION(0x15a240, "GetSoundFile__FiPcPc", int, GetSoundFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299fb0), a0);
-        sprintf(a1, int(0x299fc0), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78), int(frame + 0x30));
+        sprintf(int(frame + 0x30), int(0x299fb0 /* "snd%d" */), a0);
+        sprintf(a1, int(0x299fc0 /* "sound/set/%s.snd" */), int(frame + 0x30));
+        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
     }
 
     // SndStopAllSe(): it calls CSound::Stop, SndAmbientInit, CSound::StopVoice.
     DC_FUNCTION(0x15a450, "SndStopAllSe__Fv", int, SndStopAllSe, ())
     {
-        CSound_Stop(0x2a252c, 15);
-        CSound_Stop(0x2a252c, 1);
-        CSound_Stop(0x2a252c, 14);
-        CSound_Stop(0x2a252c, 10);
-        CSound_Stop(0x2a252c, 13);
-        CSound_Stop(0x2a252c, 12);
-        CSound_Stop(0x2a252c, 11);
+        CSound_Stop(CSnd, 15);
+        CSound_Stop(CSnd, 1);
+        CSound_Stop(CSnd, 14);
+        CSound_Stop(CSnd, 10);
+        CSound_Stop(CSnd, 13);
+        CSound_Stop(CSnd, 12);
+        CSound_Stop(CSnd, 11);
         SndAmbientInit();
-        return CSound_StopVoice(0x2a252c, 1);
+        return CSound_StopVoice(CSnd, 1);
     }
 
     // SndSePlay(int, float, float, int): it calls GetSeInfo, SndGetVolf, SndGetPanf, GetPortNo, CSound::SE_Play.
@@ -795,19 +629,20 @@ namespace dc::game
         if (int16_t(*Pointer<uint16_t>(seInfo + 4)) < 0)
             sndGetVolf = 127;
         int portNo = GetPortNo(a0);
-        CSound_SE_Play4(0x2a252c, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), sndGetPanf, 127, sndGetVolf, a3);
+        CSound_SE_Play4(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), sndGetPanf, 127, sndGetVolf, a3);
     }
 
     // SndSePlay(int, float *, float, float): it calls SndGetVolPan, SndSePlay.
     DC_FUNCTION(0x15a820, "SndSePlay__FiPfff", void, SndSePlay3, (int a0, int a1, Float a2, Float a3))
     {
         Frame<0x30> frame;
+        Pointer<SndSePlayAtFrame> sndSePlayAtFrame(frame + 0x0);
         if (a2 < 0.0f)
             a2 = 20.0f;
         if (a3 < 0.0f)
             a3 = 500.0f;
         SndGetVolPan(frame + 0x28, frame + 0x2c, a1, a2, a3);
-        SndSePlay2(a0, asFloat(Member(SndSePlayAtFrame, volume, frame + 0x28)), asFloat(Member(SndSePlayAtFrame, pan, frame + 0x2c)), 0);
+        SndSePlay2(a0, sndSePlayAtFrame->volume, sndSePlayAtFrame->pan, 0);
     }
 
     // SndSeStop(int, int): it calls GetSeInfo, GetPortNo, CSound::SE_Stop.
@@ -817,7 +652,7 @@ namespace dc::game
         if (!seInfo)
             return;
         int portNo = GetPortNo(a0);
-        CSound_SE_Stop(0x2a252c, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), a1);
+        CSound_SE_Stop(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), a1);
     }
 
     // SndSetSeVol(int, int, int): it calls GetSeInfo, GetPortNo, CSound::SE_SetVol.
@@ -831,7 +666,7 @@ namespace dc::game
         if (!seInfo)
             return;
         int portNo = GetPortNo(a0);
-        CSound_SE_SetVol(0x2a252c, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), a1, a2);
+        CSound_SE_SetVol(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), a1, a2);
     }
 
     // SndGetPanf(float): it calls fptosi.
@@ -860,15 +695,16 @@ namespace dc::game
             return seInfo;
         int sndGetPanf = SndGetPanf(a1);
         int portNo = GetPortNo(a0);
-        return CSound_SE_SetPan2(0x2a252c, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), sndGetPanf, a2);
+        return CSound_SE_SetPan2(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), sndGetPanf, a2);
     }
 
     // SndPlayFootSound(int, int, float *): it calls SndGetVolPan, SndSePlay.
     DC_FUNCTION(0x15ab90, "SndPlayFootSound__FiiPf", void, SndPlayFootSound, (int a0, int a1, int a2))
     {
         Frame<0x30> frame;
+        Pointer<SndPlayFootSoundFrame> sndPlayFootSoundFrame(frame + 0x0);
         SndGetVolPan(frame + 0x28, frame + 0x2c, a2, 50.0f, 300.0f);
-        SndSePlay2((a1 > 0) + ((a0 << 2) + 500), asFloat(Member(SndPlayFootSoundFrame, volume, frame + 0x28)), asFloat(Member(SndPlayFootSoundFrame, pan, frame + 0x2c)), 0);
+        SndSePlay2((a1 > 0) + ((a0 << 2) + 500), sndPlayFootSoundFrame->volume, sndPlayFootSoundFrame->pan, 0);
     }
 
     // SndGetVolPan(float *, float *, float *, float, float): it calls DistVector, sceVu0CopyVector, sceVu0Normalize,
@@ -876,78 +712,68 @@ namespace dc::game
     DC_FUNCTION(0x15ac00, "SndGetVolPan__FPfPfPfff", void, SndGetVolPan, (int a0, int a1, int a2, Float a3, Float a4))
     {
         Frame<0x80> frame;
-        Float distVector2 = DistVector2(a2, 0x1cfb510);
-        Float f = 1.0f - (distVector2 - a3) / (a4 - a3);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Float distVector2 = DistVector2(a2, camera_pos);
+        Float f2 = 1.0f - (distVector2 - a3) / (a4 - a3);
         if (distVector2 > a4)
-            f = 0.0f;
+            f2 = 0.0f;
         if (distVector2 < a3)
-            f = 1.0f;
-        *Pointer<uint32_t>(a0) = f.bits;
+            f2 = 1.0f;
+        *Pointer<uint32_t>(a0) = f2.bits;
         *Pointer<uint32_t>(a1) = 0;
-        sceVu0CopyVector(frame + 0x60, 0x1cfb520);
-        int n = frame + 0x64;
-        Member(FVector, y, uint32_t(n)) = 0;
-        int n2 = frame + 0x60;
-        sceVu0Normalize(n2, n2);
-        Pointer<FVector>(frame + 0x70)->x = Member(FVector, z, frame + 0x68);
-        Member(FVector, y, frame + 0x74) = 0;
-        Member(FVector, z, frame + 0x78) = Pointer<FVector>(frame + 0x60)->x ^ 0x80000000;
-        sceVu0SubVector(frame + 0x60, a2, 0x1cfb510);
-        Member(FVector, y, uint32_t(n)) = 0;
-        int n3 = frame + 0x60;
-        sceVu0Normalize(n3, n3);
-        Float f2 = -sceVu0InnerProduct(frame + 0x60, frame + 0x70);
-        int n4 = 1;
-        if (f2 < 0.0f)
-            n4 = -1;
-        if (f2 < 0.0f)
-            f2 = -f2;
-        Float f3 = f2 * f2;
-        Float f4 = asFloat(*Pointer<uint32_t>(0x2a18c4)) * (Float(n4) * (f3 * f3));
-        *Pointer<uint32_t>(a1) = f4.bits;
-        if (f4 < 0.0f)
-            f4 = -f4;
-        Float f5 = asFloat(*Pointer<uint32_t>(a0)) * (asFloat(*Pointer<uint32_t>(0x2a18c4)) + asFloat(*Pointer<uint32_t>(0x2a186c)) * f4);
-        *Pointer<uint32_t>(a0) = f5.bits;
-        *Pointer<uint32_t>(a0) = (f5 * asFloat(*Pointer<uint32_t>(0x2a18c8))).bits;
+        sceVu0CopyVector(vector.address, camera_dir.address);
+        vector->y = 0.0f;
+        sceVu0Normalize(vector.address, vector.address);
+        vector2->x = vector->z;
+        vector2->y = 0.0f;
+        vector2->z = -vector->x;
+        sceVu0SubVector(vector.address, a2, camera_pos.address);
+        vector->y = 0.0f;
+        sceVu0Normalize(vector.address, vector.address);
+        Float f3 = -sceVu0InnerProduct(vector.address, vector2.address);
+        int n = 1;
+        if (f3 < 0.0f)
+            n = -1;
+        if (f3 < 0.0f)
+            f3 = -f3;
+        Float f4 = f3 * f3;
+        Float f5 = 0.7f * (Float(n) * (f4 * f4));
+        *Pointer<uint32_t>(a1) = f5.bits;
+        if (f5 < 0.0f)
+            f5 = -f5;
+        Float f6 = asFloat(*Pointer<uint32_t>(a0)) * (0.7f + 0.3f * f5);
+        *Pointer<uint32_t>(a0) = f6.bits;
+        *Pointer<uint32_t>(a0) = (f6 * 1.4f).bits;
     }
 
     // InitSeSeq(SND_SE_SEQ *): a leaf (no calls).
     DC_FUNCTION(0x15ae00, "InitSeSeq__FP10SND_SE_SEQ", void, InitSeSeq, (Pointer<SeSequence> a0))
     {
-        a0->seNo = 65535;
+        a0->seNo = -1;
     }
 
     // GetSeSeq(int *, int, int): a leaf (no calls).
     DC_FUNCTION(0x15ae10, "GetSeSeq__FPiii", int, GetSeSeq, (int a0, int a1, int a2))
     {
-        int n, i, i2, n2;
-        Pointer<SeSequence> seSequence2, seSequence3;
-        n = 0;
+        int n = 0;
         *Pointer<uint32_t>(a0) = 0;
-        i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i >= 32)
-                goto L1;
-            loopTurned();
-            seSequence2 = Pointer<SeSequence>((i << 3) + 0x1cfb530);
-            if (int16_t(seSequence2->seNo) < 0)
+            if (se_seq[i].seNo < 0)
+            {
+                n = (se_seq + i).address;
                 break;
-            i++;
+            }
         }
-        n = seSequence2.address;
-    L1:
         if (a1 >= 0)
         {
-            for (i2 = 0; turn(i2 < 32); i2++)
+            for (int i = 0; turn(i < 32); i++)
             {
-                n2 = i2 << 3;
-                seSequence3 = Pointer<SeSequence>(n2 + 0x1cfb530);
-                if (a1 == int16_t(seSequence3->seNo) && a2 == int16_t(Member(SeSequence, pan, uint32_t(n2 + 0x1cfb536))))
+                if (a1 == se_seq[i].seNo && a2 == se_seq[i].pan)
                 {
                     *Pointer<uint32_t>(a0) = 1;
-                    return seSequence3.address;
+                    return (se_seq + i).address;
                 }
             }
         }
@@ -957,15 +783,8 @@ namespace dc::game
     // SndSeSeqInit(): it calls InitSeSeq.
     DC_FUNCTION(0x15aed0, "SndSeSeqInit__Fv", void, SndSeSeqInit, ())
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 32)
-                return;
-            loopTurned();
-            InitSeSeq((i << 3) + 0x1cfb530);
-            i++;
-        }
+        for (int i = 0; turn(i < 32); i++)
+            InitSeSeq(se_seq + i);
     }
 
     // SndSeSeqPlayStop(int, int, int): it calls GetSeSeq.
@@ -987,47 +806,35 @@ namespace dc::game
     // SndSeSeqStep(): it calls SndSePlay, SndSeStop, InitSeSeq.
     DC_FUNCTION(0x15afa0, "SndSeSeqStep__Fv", void, SndSeSeqStep, ())
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i >= 32)
-                return;
-            loopTurned();
-            Pointer<SeSequence> seSequence2((i << 3) + 0x1cfb530);
-            int seNo = int16_t(seSequence2->seNo);
+            int seNo = se_seq[i].seNo;
             if (seNo >= 0)
             {
-                if (!seSequence2->count)
-                    SndSePlay(seNo, -1, int16_t(seSequence2->pan));
-                if (int16_t(seSequence2->count) >= int16_t(seSequence2->length))
+                if (!se_seq[i].count)
+                    SndSePlay(seNo, -1, se_seq[i].pan);
+                if (se_seq[i].count >= se_seq[i].length)
                 {
-                    SndSeStop(int16_t(seSequence2->seNo), int16_t(seSequence2->pan));
-                    InitSeSeq(seSequence2);
+                    SndSeStop(se_seq[i].seNo, se_seq[i].pan);
+                    InitSeSeq(se_seq + i);
                 }
-                seSequence2->count++;
+                se_seq[i].count++;
             }
-            i++;
         }
     }
 
     // SndSeSeqAllStop(): it calls SndSeStop, InitSeSeq.
     DC_FUNCTION(0x15b060, "SndSeSeqAllStop__Fv", void, SndSeSeqAllStop, ())
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i >= 32)
-                return;
-            loopTurned();
-            Pointer<SeSequence> seSequence2((i << 3) + 0x1cfb530);
-            int seNo = int16_t(seSequence2->seNo);
+            int seNo = se_seq[i].seNo;
             if (seNo >= 0)
             {
-                SndSeStop(seNo, int16_t(seSequence2->pan));
-                InitSeSeq(seSequence2);
-                seSequence2->count++;
+                SndSeStop(seNo, se_seq[i].pan);
+                InitSeSeq(se_seq + i);
+                se_seq[i].count++;
             }
-            i++;
         }
     }
 
@@ -1035,16 +842,16 @@ namespace dc::game
     DC_FUNCTION(0x15b310, "GetVoiceFile__FiPcPc", int, GetVoiceFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299fd8), a0);
-        sprintf(a1, int(0x299fe0), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78), int(frame + 0x30));
+        sprintf(int(frame + 0x30), int(0x299fd8 /* "voice%d" */), a0);
+        sprintf(a1, int(0x299fe0 /* "sound/voice/%s.snd" */), int(frame + 0x30));
+        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
     }
 
     // GetSPInfo(int): a leaf (no calls).
     DC_FUNCTION(0x15b5b0, "GetSPInfo__Fi", int, GetSPInfo, (int a0))
     {
         if (a0 >= 0 && a0 < 64)
-            return a0 * 6 + 0x2665b0;
+            return (special_se_info + a0).address;
         return 0;
     }
 
@@ -1052,9 +859,9 @@ namespace dc::game
     DC_FUNCTION(0x15b5f0, "GetSPSeFile__FiPcPc", int, GetSPSeFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299ff8), a0);
-        sprintf(a1, int(0x29a000), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78), int(frame + 0x30));
+        sprintf(int(frame + 0x30), int(0x299ff8 /* "sp%d" */), a0);
+        sprintf(a1, int(0x29a000 /* "sound/special/%s.snd" */), int(frame + 0x30));
+        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
     }
 
     // SndSPSePlay(int, int): it calls GetSPInfo, CSound::SE_Play.
@@ -1068,8 +875,8 @@ namespace dc::game
         if (seNo < 0)
             n = 64;
         if (n < 0)
-            return CSound_SE_Play(0x2a252c, 12, seNo, 0);
-        return CSound_SE_Play3(0x2a252c, 12, int8_t(*Pointer<uint8_t>(sPInfo.address)), int8_t(*Pointer<uint8_t>(sPInfo.address + 1)), n, 0);
+            return CSound_SE_Play(CSnd, 12, seNo, 0);
+        return CSound_SE_Play3(CSnd, 12, int8_t(*Pointer<uint8_t>(sPInfo.address)), int8_t(*Pointer<uint8_t>(int(AddressOf(sPInfo, note).address))), n, 0);
     }
 
     // SndSPSeStop(int): it calls GetSPInfo, CSound::SE_Stop.
@@ -1078,7 +885,7 @@ namespace dc::game
         Pointer<SeTableEntry> sPInfo(GetSPInfo(a0));
         if (!sPInfo)
             return;
-        CSound_SE_Stop(0x2a252c, 12, sPInfo->program, sPInfo->note, 0);
+        CSound_SE_Stop(CSnd, 12, sPInfo->program, sPInfo->note, 0);
     }
 
     // SndSetSPSeVolf(int, float): it calls GetSPInfo, CSound::GetSeInfTbl, fptosi, CSound::SE_SetVol.
@@ -1087,13 +894,13 @@ namespace dc::game
         Pointer<SeTableEntry> sPInfo(GetSPInfo(a0));
         if (!sPInfo)
             return;
-        int seInfTbl2 = CSound_GetSeInfTbl(0x2a252c);
+        int seInfTbl2 = CSound_GetSeInfTbl(CSnd);
         int fptosi2 = fptosi(Float(int16_t(*Pointer<uint16_t>((sPInfo->seNo << 2) + seInfTbl2 + 2))) * a1);
         if (fptosi2 < 0)
             fptosi2 = 0;
         if (fptosi2 >= 128)
             fptosi2 = 127;
-        CSound_SE_SetVol(0x2a252c, 12, sPInfo->program, sPInfo->note, fptosi2, 0);
+        CSound_SE_SetVol(CSnd, 12, sPInfo->program, sPInfo->note, fptosi2, 0);
     }
 
     // SndSetSPSePanf(int, float): it calls GetSPInfo, fptosi, CSound::SE_SetPan.
@@ -1107,6 +914,6 @@ namespace dc::game
         if (!sPInfo)
             return;
         int n = fptosi(63.0f * a1) + 64;
-        CSound_SE_SetPan(0x2a252c, 12, sPInfo->seNo, n, 0);
+        CSound_SE_SetPan(CSnd, 12, sPInfo->seNo, n, 0);
     }
 }

@@ -3,6 +3,7 @@
 // (world.h: sinSize, sinSteps); their only reader and writer are here.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -17,61 +18,17 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        constexpr uint32_t kTable = 0x2aa010;
-        constexpr uint32_t kFptosi = 0x1110b0;       // __fixsfsi: guest code
-        constexpr int16_t kQuarterTurn = -0x7f38;    // gp: pi/2
+    {    // gp: pi/2
     }
 
-    // float Sinf(float x): sin(|x|) from the table, negated for x < 0. The index is (int)(|x| * steps) mod 1024 (C's
-    // remainder, then made the table's), through the game's float-to-int routine (guest code; the thread runs on
-    // after it at its return address, one for each sign).
-    void sine(const Call &call, uint32_t from)
-    {
-        bool negative;
-        switch (from)
-        {
-        case 0x123e70: negative = false; goto indexed;
-        case 0x123eb8: negative = true; goto indexed;
-        default: break;
-        }
-        {
-            const uint32_t x = call.fargBits(0);
-            call.open(0x10, {{31, 0}});
-            negative = ps2::less(call.farg(0), 0.0f);
-            call.leaveCondition(negative);
-            const float steps = ps2::value(world().sinSteps);
-            if (negative)
-                call.leaveFBits(1, x ^ 0x80000000u);
-            call.leaveF(0, steps);
-            call.leaveF(12, ps2::mul(ps2::value(negative ? x ^ 0x80000000u : x), steps));
-            if (call.callGuest(8, kFptosi, negative ? 0x123eb8 : 0x123e70))
-                return;
-        }
-    indexed:
-        const uint64_t i = call.ctx->r[2].ud[0];
-        int32_t step = static_cast<int32_t>(i & 0x3ff);
-        if (static_cast<int64_t>(i) < 0 && step != 0)
-            step -= 0x400;
-        const uint32_t at = kTable + static_cast<uint32_t>(step) * 4;
-        call.leave(3, static_cast<uint32_t>(step) * 4);
-        call.leave(2, at);
-        const uint32_t sine = *Ptr<uint32_t>{call.ram, at};
-        call.leaveFBits(0, negative ? sine ^ 0x80000000u : sine);
-        call.close(0x10, {{31, 0}});
-    }
     DC_FUNCTION(0x123e40, "Sinf__Ff", Float, Sinf, (Float a0))
     {
         bool c = a0 < 0.0f;
-        uint64_t fptosi2 = uint64_t(fptosi((c ? -a0 : a0) * asFloat(world().sinSteps)));
+        uint64_t fptosi2 = uint64_t(fptosi((c ? -a0 : a0) * world().sinSteps));
         int i = int(fptosi2) & 1023;
         if (int64_t(fptosi2) < 0 && i)
             i -= 1024;
-        uint32_t n = *Pointer<uint32_t>(i * 4 + kTable);
+        uint32_t n = SinTable[i];
         return c ? -Float::raw(n) : Float::raw(n);
     }
 
@@ -80,39 +37,15 @@ namespace dc::game
     DC_FUNCTION(0x123db0, "CreateSinTable__Fv", void, CreateSinTable, ())
     {
         World &w = world();
-        w.sinSize = 0x44800000;
-        w.sinSteps = *Pointer<uint32_t>(0x2a18cc);
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 1024)
-                return;
-            loopTurned();
-            *Pointer<uint32_t>((i << 2) + kTable) = sinf(asFloat(*Pointer<uint32_t>(0x2a18a0)) * (2.0f * Float(i)) / asFloat(w.sinSize)).bits;
-            i++;
-        }
+        w.sinSize = 1024.0f;
+        w.sinSteps = 162.97466f;
+        for (int i = 0; turn(i < 1024); i++)
+            SinTable[i] = sinf(3.1415927f * (2.0f * Float(i)) / w.sinSize).bits;
     }
 
-    // float Cosf(float x): Sinf(x + pi/2) (the quarter turn a .sdata constant; the FPU's add).
-    void cosine(const Call &call, uint32_t from)
-    {
-        if (from != 0x123f18)
-        {
-            call.open(0x10, {{31, 0}});
-            const float quarter = *Ptr<float>{call.ram, call.gpRelative(kQuarterTurn)};
-            call.leaveF(0, quarter);
-            call.leaveF(12, ps2::add(quarter, call.farg(0)));
-            if (call.callSite(8, 0x123e40, 0x123f18))
-                return;
-            sine(call, 0);
-            if (call.left())
-                return;
-        }
-        call.close(0x10, {{31, 0}});
-    }
     DC_FUNCTION(0x123f00, "Cosf__Ff", Float, Cosf, (Float a0))
     {
-        return Sinf(Float(*Pointer<float>(0x2a18b8)) + a0);
+        return Sinf(1.5707964f + a0);
     }
 
     // void RotMatrixY(float m[4][4], float angle): the rotation about y (m[0][0] = m[2][2] = cos, m[2][0] = sin,
@@ -134,47 +67,51 @@ namespace dc::game
     DC_FUNCTION(0x1236d0, "LookAtMatrixZ__FPA4_fPf", void, LookAtMatrixZ, (int a0, int a1))
     {
         Frame<0xe0> frame;
-        sceVu0UnitMatrix(frame + 0x80);
-        sceVu0CopyMatrix(frame + 0x40, frame + 0x80);
-        sceVu0Normalize(frame + 0xc0, a1);
-        sceVu0CopyVector(frame + 0xd0, frame + 0xc0);
-        Member(FVector, y, frame + 0xd4) = 0;
-        Float distVector = DistVector(frame + 0xd0);
-        DistVector(frame + 0xd0);
-        Float f = 0.0f;
-        Float f2;
+        Pointer<FMatrix> matrix(frame + 0x40);
+        Pointer<FMatrix> matrix2(frame + 0x80);
+        Pointer<FVector> vector(frame + 0xc0);
+        Pointer<FVector> vector2(frame + 0xd0);
+        sceVu0UnitMatrix(matrix2.address);
+        sceVu0CopyMatrix(matrix.address, matrix2.address);
+        sceVu0Normalize(vector.address, a1);
+        sceVu0CopyVector(vector2.address, vector.address);
+        vector2->y = 0.0f;
+        Float distVector = DistVector(vector2);
+        DistVector(vector2);
+        Float f2 = 0.0f;
+        Float f3;
         if (0.0f == distVector)
-            f2 = 1.0f;
+            f3 = 1.0f;
         else
         {
-            f = asFloat(Pointer<FVector>(frame + 0xc0)->x) / distVector;
-            f2 = asFloat(Member(FVector, z, frame + 0xc8)) / distVector;
+            f2 = vector->x / distVector;
+            f3 = vector->z / distVector;
         }
-        Member(FMatrix, m11, frame + 0x54) = distVector.bits;
-        Float y = asFloat(Member(FVector, y, frame + 0xc4));
-        Member(FMatrix, m12, frame + 0x58) = (-y).bits;
-        Member(FMatrix, m21, frame + 0x64) = y.bits;
-        Member(FMatrix, m22, frame + 0x68) = distVector.bits;
-        Pointer<FMatrix>(frame + 0x80)->m00 = f2.bits;
-        Member(FMatrix, m02, frame + 0x88) = (-f).bits;
-        Member(FMatrix, m20, frame + 0xa0) = f.bits;
-        Member(FMatrix, m22, frame + 0xa8) = f2.bits;
-        MulMatrix(a0, frame + 0x80, frame + 0x40);
+        matrix->m11 = distVector;
+        Float y4 = vector->y;
+        matrix->m12 = -y4;
+        matrix->m21 = y4;
+        matrix->m22 = distVector;
+        matrix2->m00 = f3;
+        matrix2->m02 = -f2;
+        matrix2->m20 = f2;
+        matrix2->m22 = f3;
+        MulMatrix(a0, matrix2, matrix);
     }
 
     // AngleCmp(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x123b30, "AngleCmp__Ffff", int, AngleCmp, (Float a0, Float a1, Float a2))
     {
-        Float f = a0 - a1;
-        if (0.0f == f)
+        Float f2 = a0 - a1;
+        if (0.0f == f2)
             return 0;
-        if (f > asFloat(*Pointer<uint32_t>(0x2a18a0)))
-            f -= asFloat(*Pointer<uint32_t>(0x2a1a1c));
-        if (f < asFloat(*Pointer<uint32_t>(0x2a1a3c)))
-            f += asFloat(*Pointer<uint32_t>(0x2a1a40));
-        if (f > a2)
+        if (f2 > 3.1415927f)
+            f2 -= 6.2831855f;
+        if (f2 < -3.1415927f)
+            f2 += 6.2831855f;
+        if (f2 > a2)
             return 1;
-        if (f < -a2)
+        if (f2 < -a2)
             return -1;
         return 0;
     }
@@ -182,17 +119,15 @@ namespace dc::game
     // AngleLimit(float): it calls fptosi.
     DC_FUNCTION(0x123be0, "AngleLimit__Ff", Float, AngleLimit, (Float a0))
     {
-        if (a0 < asFloat(*Pointer<uint32_t>(0x2a18a0)) && a0 > asFloat(*Pointer<uint32_t>(0x2a1928)))
+        if (a0 < 3.1415927f && a0 > -3.1415927f)
             return a0;
-        Float f = a0 / asFloat(*Pointer<uint32_t>(0x2a192c));
-        fptosi(f);
-        int fptosi2 = fptosi(f);
-        Float f2 = asFloat(*Pointer<uint32_t>(0x2a192c));
-        Float f3 = a0 - f2 * Float(fptosi2);
-        if (f3 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
-            f3 -= f2;
-        if (f3 < asFloat(*Pointer<uint32_t>(0x2a1930)))
-            f3 += asFloat(*Pointer<uint32_t>(0x2a1934));
+        Float f2 = a0 / 6.2831855f;
+        fptosi(f2);
+        Float f3 = a0 - 6.2831855f * Float(fptosi(f2));
+        if (f3 > 3.1415927f)
+            f3 -= 6.2831855f;
+        if (f3 < -3.1415927f)
+            f3 += 6.2831855f;
         return f3;
     }
 
@@ -206,8 +141,7 @@ namespace dc::game
     DC_FUNCTION(0x123cf0, "nrnd__Fv", Float, nrnd, ())
     {
         Float rnd2 = rnd();
-        Float f = rnd2 + rnd();
-        Float f2 = rnd() + f;
+        Float f2 = rnd2 + rnd();
         Float f3 = rnd() + f2;
         Float f4 = rnd() + f3;
         Float f5 = rnd() + f4;
@@ -216,103 +150,77 @@ namespace dc::game
         Float f8 = rnd() + f7;
         Float f9 = rnd() + f8;
         Float f10 = rnd() + f9;
-        return rnd() + f10 - 6.0f;
+        return rnd() + (rnd() + f10) - 6.0f;
     }
 
     // CCamera::Step(int): it calls CCamera::GetDir, sceVu0Normalize, atan2f, sqrtf.
     DC_FUNCTION(0x123f30, "Step__7CCameraFi", void, CCamera_Step, (Pointer<decomp::CCamera> self, int a1))
     {
         Frame<0x60> frame;
-        if (*Pointer<uint32_t>(0x2a2380))
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
+        if (*StopCamera__7CCamera)
             return;
-        if (asFloat(self->speed) <= 0.0f)
-            self->speed = Float(1.0f).bits;
+        if (self->speed <= 0.0f)
+            self->speed = 1.0f;
         if (a1 < 0)
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                Pointer<decomp::CCamera> camera((i << 2) + self.address);
-                camera->positionX = camera->nextPosX;
-                camera->refX = camera->nextRefX;
+                Pointer<decomp::CCamera>(i * 4 + self.address)->positionX = Pointer<decomp::CCamera>(i * 4 + self.address)->nextPosX;
+                Pointer<decomp::CCamera>(i * 4 + self.address)->refX = Pointer<decomp::CCamera>(i * 4 + self.address)->nextRefX;
             }
         }
         else
         {
-            Float speed;
-            Pointer<decomp::CCamera> camera2;
-            int n;
-            Pointer<decomp::CCamera> camera3;
-            int n2;
-            int n3;
-            Float f;
-            Pointer<decomp::CCamera> camera4;
-            int n4;
-            int n5;
-            Float f2;
-            Float nextPosX;
-            Float f3;
-            Float f4;
-            Float snapDistance;
-            Float snapDistance2;
-            for (int i2 = 0; turn(i2 < a1); i2++)
+            for (int i = 0; turn(i < a1); i++)
             {
-                for (int i3 = 0; turn(i3 < 3); i3++)
+                for (int i2 = 0; turn(i2 < 3); i2++)
                 {
-                    speed = asFloat(self->speed);
-                    if (1.0f == speed)
+                    Float speed2 = self->speed;
+                    if (1.0f == speed2)
                     {
-                        camera2 = Pointer<decomp::CCamera>((i3 << 2) + self.address);
-                        camera2->positionX = camera2->nextPosX;
-                        camera2->refX = camera2->nextRefX;
+                        Pointer<decomp::CCamera>(i2 * 4 + self.address)->positionX = Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextPosX;
+                        Pointer<decomp::CCamera>(i2 * 4 + self.address)->refX = Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextRefX;
                     }
                     else
                     {
-                        n = i3 << 2;
-                        camera3 = Pointer<decomp::CCamera>(n + self.address);
-                        n2 = camera3.address + 640;
-                        n3 = camera3.address + 608;
-                        f = (asFloat(camera3->nextPosX) - asFloat(camera3->positionX)) / speed;
-                        if (speed < 1.0f)
-                            speed = 1.0f;
-                        camera4 = Pointer<decomp::CCamera>(n + self.address);
-                        n4 = camera4.address + 656;
-                        n5 = camera4.address + 624;
-                        f2 = (asFloat(camera4->nextRefX) - asFloat(camera4->refX)) / speed;
+                        Float f2 = (Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextPosX - Pointer<decomp::CCamera>(i2 * 4 + self.address)->positionX) / speed2;
+                        if (speed2 < 1.0f)
+                            speed2 = 1.0f;
+                        Float f3 = (Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextRefX - Pointer<decomp::CCamera>(i2 * 4 + self.address)->refX) / speed2;
                         if (self->clampEyeStep == 1)
                         {
-                            if (f > 2.0f)
-                                f = 2.0f;
-                            if (f < -2.0f)
-                                f = -2.0f;
+                            if (f2 > 2.0f)
+                                f2 = 2.0f;
+                            if (f2 < -2.0f)
+                                f2 = -2.0f;
                         }
-                        Member(CCamera, positionX, uint32_t(n3)) = (asFloat(Member(CCamera, positionX, uint32_t(n3))) + f).bits;
-                        Member(CCamera, refX, uint32_t(n5)) = (asFloat(Member(CCamera, refX, uint32_t(n5))) + f2).bits;
-                        nextPosX = asFloat(Member(CCamera, nextPosX, uint32_t(n2)));
-                        f3 = asFloat(Member(CCamera, positionX, uint32_t(n3))) - nextPosX;
-                        f4 = asFloat(Member(CCamera, refX, uint32_t(n5))) - asFloat(Member(CCamera, nextRefX, uint32_t(n4)));
-                        snapDistance = asFloat(self->snapDistance);
-                        if (f3 < snapDistance && f3 > -snapDistance)
-                            Member(CCamera, positionX, uint32_t(n3)) = nextPosX.bits;
-                        snapDistance2 = asFloat(self->snapDistance);
-                        if (f4 < snapDistance2 && f4 > -snapDistance2)
-                            Member(CCamera, refX, uint32_t(n5)) = Member(CCamera, nextRefX, uint32_t(n4));
+                        Pointer<decomp::CCamera>(i2 * 4 + self.address)->positionX += f2;
+                        Pointer<decomp::CCamera>(i2 * 4 + self.address)->refX += f3;
+                        Float nextPosX = Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextPosX;
+                        Float f4 = Pointer<decomp::CCamera>(i2 * 4 + self.address)->positionX - nextPosX;
+                        Float f5 = Pointer<decomp::CCamera>(i2 * 4 + self.address)->refX - Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextRefX;
+                        Float snapDistance = self->snapDistance;
+                        if (f4 < snapDistance && f4 > -snapDistance)
+                            Pointer<decomp::CCamera>(i2 * 4 + self.address)->positionX = nextPosX;
+                        Float snapDistance2 = self->snapDistance;
+                        if (f5 < snapDistance2 && f5 > -snapDistance2)
+                            Pointer<decomp::CCamera>(i2 * 4 + self.address)->refX = Pointer<decomp::CCamera>(i2 * 4 + self.address)->nextRefX;
                     }
                 }
             }
         }
-        CCamera_GetDir(self, frame + 0x40);
-        Pointer<FVector>(frame + 0x50)->x = Pointer<FVector>(frame + 0x40)->x;
-        Member(FVector, y, frame + 0x54) = 0;
-        int n6 = frame + 0x48;
-        int n7 = frame + 0x58;
-        Member(FVector, z, uint32_t(n7)) = Member(FVector, z, uint32_t(n6));
-        Member(FVector, w, frame + 0x5c) = 0;
-        int n8 = frame + 0x50;
-        sceVu0Normalize(n8, n8);
-        self->angleH = atan2f(-asFloat(Pointer<FVector>(frame + 0x50)->x), -asFloat(Member(FVector, z, uint32_t(n7)))).bits;
-        Float x = asFloat(Pointer<FVector>(frame + 0x40)->x);
-        Float z = asFloat(Member(FVector, z, uint32_t(n6)));
-        Float sqrtf2 = sqrtf(x * x + z * z);
-        self->angleV = (-atan2f(asFloat(Member(FVector, y, frame + 0x44)), sqrtf2)).bits;
+        CCamera_GetDir(self, vector);
+        vector2->x = vector->x;
+        vector2->y = 0.0f;
+        vector2->z = vector->z;
+        vector2->w = 0.0f;
+        sceVu0Normalize(vector2.address, vector2.address);
+        self->angleH = atan2f(-vector2->x, -vector2->z);
+        Float x4 = vector->x;
+        Float z = vector->z;
+        Float sqrtf2 = sqrtf(x4 * x4 + z * z);
+        self->angleV = -atan2f(vector->y, sqrtf2);
     }
 }

@@ -1,6 +1,7 @@
 // CStockItem, the save data's stock (save_data + 0x7FF8): items, weapons and attachments kept in town.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -13,17 +14,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // void CStockItem::Initialize(): the stock cleared.
     DC_FUNCTION(0x23f590, "Initialize__10CStockItemFv", void, CStockItem_Initialize, (int self))
@@ -39,21 +29,21 @@ namespace dc::game
     {
         if (a2 == 2)
         {
-            int itemId = int16_t(Pointer<AttachList>((a1 << 5) + self.address + 7680)->itemId);
+            int itemId = self->attachments[a1].itemId;
             if (itemId < 81)
                 return 0;
             return itemId;
         }
         if (a2 == 1)
         {
-            int weaponId = int16_t(Pointer<WeaponHave>(a1 * 248 + self.address + 240)->weaponId);
+            int weaponId = self->weapons[a1].weaponId;
             if (weaponId >= 257)
                 return weaponId;
             return 0;
         }
         if (a2)
             return 0;
-        int items = int16_t(self->items[a1]);
+        int items = self->items[a1];
         if (items >= 132 && items < 256)
             return items;
         return 0;
@@ -63,40 +53,34 @@ namespace dc::game
     DC_FUNCTION(0x23ff90, "GetNowModeSpace__10CStockItemFi", int, CStockItem_GetNowModeSpace, (int self, int a1))
     {
         Frame<0x60> frame;
-        int n = frame + 0x50;
+        Pointer<GetNowModeSpaceFrame> getNowModeSpaceFrame(frame + 0x0);
         Float mode2Places = asFloat(stockModeSpaces().mode2Places);
-        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x296038);
-        Member(GetNowModeSpaceFrame, spaces[2], uint32_t(n + 8)) = mode2Places.bits;
-        int i = 0;
-        for (;;)
+        *Pointer<uint64_t>(frame + 0x50) = *Pointer<uint64_t>(0x296038);
+        getNowModeSpaceFrame->spaces[2] = mode2Places.bits;
+        for (int i = 0; turn(i < getNowModeSpaceFrame->spaces[a1]); i++)
         {
-            if (i >= int(Pointer<GetNowModeSpaceFrame>(frame + 0)->spaces[a1]))
-                return -1;
-            loopTurned();
             if (!CStockItem_SearchSpace(self, i, a1))
                 return i;
-            i++;
         }
+        return -1;
     }
 
     // void CStockItem::SetItemToPos(int, short *, short *): an item put at a place.
-    DC_FUNCTION(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", void, CStockItem_SetItemToPos, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", void, CStockItem_SetItemToPos, (Pointer<CStockItem> self, int a1, int a2, int a3))
     {
-        Pointer<CStockItem> stockItem(self + (a1 << 1));
-        int items = int16_t(stockItem->items[0]);
-        stockItem->items[0] = *Pointer<uint16_t>(a2);
+        int items = self->items[a1];
+        self->items[a1] = *Pointer<uint16_t>(a2);
         *Pointer<uint16_t>(a2) = items;
-        int counts = int16_t(stockItem->counts[0]);
-        stockItem->counts[0] = *Pointer<uint16_t>(a3);
+        int counts = self->counts[a1];
+        self->counts[a1] = *Pointer<uint16_t>(a3);
         *Pointer<uint16_t>(a3) = counts;
     }
 
     // void CStockItem::GetItemInfo(int, short *, short *): the item at a place.
-    DC_FUNCTION(0x23f6f0, "GetItemInfo__10CStockItemFiPsPs", void, CStockItem_GetItemInfo, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x23f6f0, "GetItemInfo__10CStockItemFiPsPs", void, CStockItem_GetItemInfo, (Pointer<CStockItem> self, int a1, int a2, int a3))
     {
-        Pointer<CStockItem> stockItem(self + (a1 << 1));
-        *Pointer<uint16_t>(a2) = stockItem->items[0];
-        *Pointer<uint16_t>(a3) = stockItem->counts[0];
+        *Pointer<uint16_t>(a2) = uint16_t(self->items[a1]);
+        *Pointer<uint16_t>(a3) = uint16_t(self->counts[a1]);
     }
 
     // void CStockItem::SetWepToPos(int, WEAPON_HAVE *): a weapon put at a place.
@@ -134,60 +118,49 @@ namespace dc::game
     // int CStockItem::SearchItem(int): an item's place in the stock (printed if none).
     DC_FUNCTION(0x23f890, "SearchItem__10CStockItemFi", int, CStockItem_SearchItem, (Pointer<CStockItem> self, int a1))
     {
-        int n, i, i2, i3;
         if (a1 < 81)
             return 0;
-        n = 0;
+        int n = 0;
         if ((a1 <= 0 || a1 >= 81) && a1 < 257)
         {
             if (a1 >= 81 && a1 < 132)
             {
-                i = 0;
-                for (;;)
+                for (int i = 0; turn(i < 30); i++)
                 {
-                    if (i >= 30)
-                        goto L1;
-                    loopTurned();
-                    if (int16_t(Pointer<AttachList>((i << 5) + self.address + 7680)->itemId) == a1)
+                    if (self->attachments[i].itemId == a1)
+                    {
+                        n = 1;
                         break;
-                    i++;
+                    }
                 }
-                n = 1;
             }
             else if (a1 >= 132 && a1 < 256)
             {
-                i2 = 0;
-                for (;;)
+                for (int i = 0; turn(i < 60); i++)
                 {
-                    if (i2 >= 60)
-                        goto L1;
-                    loopTurned();
-                    if (a1 == int16_t(self->items[i2]))
+                    if (a1 == self->items[i])
+                    {
+                        n = 1;
                         break;
-                    i2++;
+                    }
                 }
-                n = 1;
             }
         }
         else
         {
-            i3 = 0;
-            for (;;)
+            for (int i = 0; turn(i < 30); i++)
             {
-                if (i3 >= 30)
-                    goto L1;
-                loopTurned();
-                if (int16_t(Pointer<WeaponHave>(i3 * 248 + self.address + 240)->weaponId) == a1)
+                if (self->weapons[i].weaponId == a1)
+                {
+                    n = 1;
                     break;
-                i3++;
+                }
             }
-            n = 1;
         }
-    L1:
         if (n)
-            printf(int(0x29fc00), a1);
+            printf(int(0x29fc00 /* "itemNo [%d]  is exist!\n" */), a1);
         else
-            printf(int(0x29fc20), a1);
+            printf(int(0x29fc20 /* "itemNo [%d]  is none!\n" */), a1);
         return n;
     }
 
@@ -195,22 +168,17 @@ namespace dc::game
     DC_FUNCTION(0x232130, "GetNowItemNum__FsP9ITEM_PACK", int, GetNowItemNum, (int a0, Pointer<ItemPack> a1))
     {
         int i = 0;
-        for (int i2 = 0; turn(i2 < int8_t(a1->size)); i2++)
+        for (int i2 = 0; turn(i2 < a1->size); i2++)
         {
-            if (int16_t(a1->items[i2]) == int16_t(a0))
+            if (a1->items[i2] == int16_t(a0))
                 i++;
         }
-        int i3 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 3); i2++)
         {
-            if (i3 >= 3)
-                return i;
-            loopTurned();
-            Pointer<ItemPack> itemPack((i3 << 1) + a1.address);
-            if (int16_t(itemPack->slotItems[0]) == int16_t(a0))
-                i += int16_t(itemPack->slotCounts[0]);
-            i3++;
+            if (a1->slotItems[i2] == int16_t(a0))
+                i += a1->slotCounts[i2];
         }
+        return i;
     }
 
     // void WepDataListToHaveCopy(int, WEAPON_HAVE *): a weapon made from its data list entry (a weapon got).
@@ -226,19 +194,18 @@ namespace dc::game
         Pointer<WeaponData> weaponData(GetWeaponData(i));
         memset(a1.address, 0, 248);
         a1->weaponId = i;
-        a1->attack = weaponData->attack;
-        a1->endurance = weaponData->endurance;
-        a1->speed = weaponData->speed;
-        a1->magic = weaponData->magic;
-        a1->maxWhp = weaponData->maxWhp;
-        a1->whp = Float(int16_t(a1->maxWhp)).bits;
+        a1->attack = uint16_t(weaponData->attack);
+        a1->endurance = uint16_t(weaponData->endurance);
+        a1->speed = uint16_t(weaponData->speed);
+        a1->magic = uint16_t(weaponData->magic);
+        a1->maxWhp = uint16_t(weaponData->maxWhp);
+        a1->whp = Float(a1->maxWhp);
         int n = 5;
         int n2 = 0;
         for (int i2 = 0; turn(i2 < 5); i2++)
         {
-            Pointer<WeaponHave> weaponHave(i2 + a1.address);
-            weaponHave->elementValues[0] = weaponData->elementValues[i2];
-            int elementValues = int8_t(weaponHave->elementValues[0]);
+            Pointer<WeaponHave>(i2 + a1.address)->elementValues[0] = weaponData->elementValues[i2];
+            int elementValues = Pointer<WeaponHave>(i2 + a1.address)->elementValues[0];
             if (n2 < elementValues)
             {
                 n2 = elementValues;
@@ -246,10 +213,10 @@ namespace dc::game
             }
         }
         a1->element = n;
-        for (int i3 = 0; turn(i3 < 10); i3++)
-            Pointer<WeaponHave>(i3 + a1.address)->vsValues[0] = weaponData->vsValues[i3];
-        a1->statusFlags = weaponData->statusFlags;
-        if (IsDefaultWeapon(int16_t(a1->weaponId)) >= 0)
+        for (int i2 = 0; turn(i2 < 10); i2++)
+            Pointer<WeaponHave>(i2 + a1.address)->vsValues[0] = uint16_t(weaponData->vsValues[i2]);
+        a1->statusFlags = uint16_t(weaponData->statusFlags);
+        if (IsDefaultWeapon(a1->weaponId) >= 0)
             return;
         int n3 = rand() % 1000;
         if (n3 >= 1000)
@@ -263,36 +230,21 @@ namespace dc::game
 
     // void PlusAttachmentVolume(ATTACH_LIST *, ATTACH_LIST *, float): an attachment's values added to another's,
     // scaled.
-    DC_FUNCTION(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", void, PlusAttachmentVolume, (int a0, int a1, Float a2))
+    DC_FUNCTION(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", void, PlusAttachmentVolume, (Pointer<AttachList> a0, Pointer<AttachList> a1, Float a2))
     {
         for (int i = 0; turn(i < 4); i++)
-        {
-            int n = i << 1;
-            Pointer<AttachList> attachList(n + a0);
-            attachList->values[0] = fptosi(Float(int16_t(attachList->values[0])) + Float(int16_t(Pointer<AttachList>(n + a1)->values[0])) * a2);
-        }
-        for (int i2 = 0; turn(i2 < 5); i2++)
-        {
-            Pointer<AttachList> attachList2(i2 + a0);
-            attachList2->elements[0] = fptosi(Float(int8_t(attachList2->elements[0])) + Float(int8_t(*Pointer<uint8_t>(i2 + a1 + 16))) * a2);
-        }
-        int i3 = 0;
-        for (;;)
-        {
-            if (i3 >= 10)
-                return;
-            loopTurned();
-            Pointer<AttachList> attachList3(i3 + a0);
-            attachList3->vsValues[0] = fptosi(Float(int8_t(attachList3->vsValues[0])) + Float(int8_t(*Pointer<uint8_t>(i3 + a1 + 21))) * a2);
-            i3++;
-        }
+            a0->values[i] = fptosi(Float(a0->values[i]) + Float(a1->values[i]) * a2);
+        for (int i = 0; turn(i < 5); i++)
+            Pointer<AttachList>(i + a0.address)->elements[0] = fptosi(Float(Pointer<AttachList>(i + a0.address)->elements[0]) + Float(a1->elements[i]) * a2);
+        for (int i = 0; turn(i < 10); i++)
+            Pointer<AttachList>(i + a0.address)->vsValues[0] = fptosi(Float(Pointer<AttachList>(i + a0.address)->vsValues[0]) + Float(a1->vsValues[i]) * a2);
     }
 
     // TransWepNoNewToOld(int): it calls printf.
     DC_FUNCTION(0x2256e0, "TransWepNoNewToOld__Fi", int, TransWepNoNewToOld, (int a0))
     {
         int i = a0;
-        printf(int(0x29ee10), i);
+        printf(int(0x29ee10 /* "newitemno is %d\n" */), i);
         int n = i < 257;
         if (!n)
         {
@@ -309,49 +261,39 @@ namespace dc::game
             else if (i >= 363 && i < 374)
                 i -= 293;
         }
-        printf(int(0x29ee30), i);
+        printf(int(0x29ee30 /* "olditemno is %d\n" */), i);
         return i;
     }
 
     // DeleteItemAfterUseItem(short, ITEM_PACK *): a leaf (no calls).
     DC_FUNCTION(0x2321c0, "DeleteItemAfterUseItem__FsP9ITEM_PACK", void, DeleteItemAfterUseItem, (int a0, Pointer<ItemPack> a1))
     {
-        int n, i, n2, i2, n3;
-        Pointer<ItemPack> itemPack, itemPack2;
-        n = 0;
-        i = 0;
+        int n = 0;
+        for (int i = 0; turn(i < a1->size); i++)
+        {
+            if (a1->items[i] == int16_t(a0))
+            {
+                a1->items[i] = -1;
+                n = 1;
+                break;
+            }
+        }
+        if (n)
+            return;
+        int i = 0;
         for (;;)
         {
-            if (i >= int8_t(a1->size))
-                goto L1;
+            if (i >= 3)
+                return;
             loopTurned();
-            itemPack = Pointer<ItemPack>((i << 1) + a1.address);
-            n2 = itemPack.address + 14;
-            if (int16_t(itemPack->items[0]) == int16_t(a0))
+            if (a1->slotItems[i] == int16_t(a0))
                 break;
             i++;
         }
-        Element(ItemPack, items, uint32_t(n2)) = 65535;
-        n = 1;
-    L1:
-        if (n)
+        a1->slotCounts[i]--;
+        if (a1->slotCounts[i] > 0)
             return;
-        i2 = 0;
-        for (;;)
-        {
-            if (i2 >= 3)
-                return;
-            loopTurned();
-            itemPack2 = Pointer<ItemPack>((i2 << 1) + a1.address);
-            n3 = itemPack2.address + 2;
-            if (int16_t(itemPack2->slotItems[0]) == int16_t(a0))
-                break;
-            i2++;
-        }
-        itemPack2->slotCounts[0]--;
-        if (int16_t(itemPack2->slotCounts[0]) > 0)
-            return;
-        Element(ItemPack, slotItems, uint32_t(n3)) = 65535;
+        a1->slotItems[i] = -1;
     }
 
     // AttachDataListToHaveCopy(int, ATTACH_LIST *): it calls GetAttachData, memcpy.
@@ -374,7 +316,7 @@ namespace dc::game
         Pointer<UseItemData> itemData(GetItemData(a0));
         if (!itemData)
             return -1;
-        int amounts = int16_t(itemData->amounts[0]);
+        int amounts = itemData->amounts[0];
         if (a0 == 235)
         {
             int i = rand() % 360;
@@ -384,7 +326,7 @@ namespace dc::game
         }
         if (a0 >= 132 && a0 < 136)
             amounts = rand() % 5 + 3;
-        printf(int(0x29f258), amounts);
+        printf(int(0x29f258 /* "vol = %d\n" */), amounts);
         return amounts;
     }
 
@@ -392,15 +334,16 @@ namespace dc::game
     DC_FUNCTION(0x2327d0, "DrawFullSizePicture__FP8CTextureiii", void, DrawFullSizePicture, (int a0, int a1, int a2, int a3))
     {
         Frame<0x20> frame;
+        Pointer<IntRect> intRect(frame + 0x10);
         if (!a0)
             return;
         int h = menuDispRc().h;
         int w = menuDispRc().w;
-        Pointer<IntRect>(frame + 0x10)->x = a1;
-        Member(IntRect, y, frame + 0x14) = a2;
-        Member(IntRect, w, frame + 0x18) = w;
-        Member(IntRect, h, frame + 0x1c) = h;
-        DrawMenu2DSprite(a0, frame + 0x10, 0x1da6a90, a3);
+        intRect->x = a1;
+        intRect->y = a2;
+        intRect->w = w;
+        intRect->h = h;
+        DrawMenu2DSprite(a0, intRect, g_MenuDispRc, a3);
     }
 
     // EastKingTextureEnter(): it calls ReadBGSync, SndBgmSyncBG, GetReadBGFile, sprintf, GetPackFile,
@@ -409,6 +352,9 @@ namespace dc::game
     DC_FUNCTION(0x232830, "EastKingTextureEnter__Fv", void, EastKingTextureEnter, ())
     {
         Frame<0xb0> frame;
+        Pointer<EastKingTextureEnterFrame> eastKingTextureEnterFrame(frame + 0x0);
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
         World &w = world();
         if (w.eastKing.ready)
             return;
@@ -417,7 +363,7 @@ namespace dc::game
         if (SndBgmSyncBG())
             return;
         int i = 0x295660;
-        int i2 = frame + 0x30;
+        int i2 = textureFileEntry.address;
         int i3 = 2;
         do
         {
@@ -429,42 +375,41 @@ namespace dc::game
         } while (turn(i3 > 0));
         *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
         int argument = w.eastKing.argument;
-        Member(TextureFileEntry, slot, frame + 0x34) = argument;
-        Member(TextureFileEntry, slot, frame + 0x40) = argument;
+        textureFileEntry->slot = argument;
+        textureFileEntry2->slot = argument;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
-        int i4 = 0x295690;
+        int i4 = 0x295690 /* "st.img" */;
         int i5 = frame + 0x60;
         int i6 = 4;
         do
         {
-            Quad quad2 = *Pointer<Quad>(i4);
+            Quad quad = *Pointer<Quad>(i4);
             i4 += 16;
             i6--;
-            *Pointer<Quad>(i5) = quad2;
+            *Pointer<Quad>(i5) = quad;
             i5 += 16;
         } while (turn(i6 > 0));
-        int n = frame + 0x60;
-        sprintf(n, n, int(w.eastKing.which));
-        Pointer<TextureFileEntry>(frame + 0x3c)->name = GetPackFile2(readBGFile->data, frame + 0x60, 0);
-        CTextureManager_DeleteTextureBlock(0x1c75870, w.eastKing.argument);
-        CTextureManager_CleanUpTextureList(0x1c75870);
-        CTextureManager_LoadTextureBlockEX(0x1c75870, -1, frame + 0x30);
-        int n2 = w.eastKing.buffer + ((int(readBGFile->size) >> 4) << 4) + 16;
-        int packFile2 = GetPackFile2(readBGFile->data, 0x29f288, 0);
+        sprintf(int(frame + 0x60), int(frame + 0x60), int(w.eastKing.which));
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, frame + 0x60, 0);
+        CTextureManager_DeleteTextureBlock(TexManager, w.eastKing.argument);
+        CTextureManager_CleanUpTextureList(TexManager);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
+        int n = w.eastKing.buffer + ((readBGFile->size >> 4) << 4) + 16;
+        int packFile2 = GetPackFile2(readBGFile->data, 0x29f288 /* "eastking.bin" */, 0);
         eastKingMsgCls().cols = 70;
         eastKingMsgCls().rows = 10;
         eastKingMsgCls().lineCount = 0;
         eastKingMsgCls().textWidthPx = 0;
         eastKingMsgCls().textHeightPx = 0;
-        eastKingMsgCls().fade = 0;
+        eastKingMsgCls().fade = 0.0f;
         eastKingMsgCls().fadeIn = 1;
         eastKingMsgCls().textSpeed = eastKingMsgCls().textSpeedNormal;
         eastKingMsgCls().pageEnd = 0;
-        eastKingMsgCls().shownChars = 0;
+        eastKingMsgCls().shownChars = 0.0f;
         eastKingMsgCls().entriesDone = 0;
         eastKingMsgCls().pageStart = 0;
         eastKingMsgCls().pageLast = 0;
-        ClsMes_InitMesWinTbl(0x1da9080);
+        ClsMes_InitMesWinTbl(EastKingMsgCls);
         eastKingMsgCls().clutDefault = eastKingMsgCls().clutNow;
         eastKingMsgCls().waitFrames = 0;
         eastKingMsgCls().pageFrames = 0;
@@ -472,9 +417,9 @@ namespace dc::game
         eastKingMsgCls().mesId = -1;
         eastKingMsgCls().alpha = 128;
         for (int i7 = 0; turn(i7 < 10); i7++)
-            Element(ClsMes, textVars, uint32_t((i7 << 2) + 0x1daa760)) = -1;
-        for (int i8 = 0; turn(i8 < 8); i8++)
-            Element(ClsMes, numbers, uint32_t((i8 << 2) + 0x1daa788)) = 0;
+            EastKingMsgCls->textVars[i7] = -1;
+        for (int i7 = 0; turn(i7 < 8); i7++)
+            EastKingMsgCls->numbers[i7] = 0;
         eastKingMsgCls().number = 0;
         eastKingMsgCls().numberSigned = 0;
         eastKingMsgCls().numberZero = 1;
@@ -484,29 +429,27 @@ namespace dc::game
         eastKingMsgCls().cursorLine = -1;
         eastKingMsgCls().cursorY = 0;
         eastKingMsgCls().cursorOnly = 0;
-        for (int i9 = 0; turn(i9 < 10); i9++)
+        for (int i7 = 0; turn(i7 < 10); i7++)
         {
-            int n3 = i9 << 3;
-            Pointer<MesLinePos>(n3 + 0x1daa7d0)->x = -1;
-            Member(MesLinePos, y, uint32_t(n3 + 0x1daa7d4)) = -1;
+            EastKingMsgCls->lines[i7].x = -1;
+            EastKingMsgCls->lines[i7].y = -1;
         }
-        ClsMes_SetMesFukidashi(0x1da9080, 4);
-        int n4 = frame + 0xa8;
-        int n5 = int16_t(*Pointer<uint16_t>(0x2a21bc));
-        int n6 = *Pointer<uint8_t>(0x2a21be);
-        *Pointer<uint32_t>(n4) = *Pointer<uint32_t>(0x2a21b8);
-        *Pointer<uint16_t>(n4 + 4) = n5;
-        Member(EastKingTextureEnterFrame, langCellWs[6], uint32_t(n4 + 6)) = n6;
+        ClsMes_SetMesFukidashi(EastKingMsgCls, 4);
+        int n2 = int16_t(*Pointer<uint16_t>(0x2a21bc));
+        int n3 = *Pointer<uint8_t>(0x2a21be);
+        *Pointer<uint32_t>(frame + 0xa8) = *Pointer<uint32_t>(0x2a21b8);
+        *Pointer<uint16_t>(frame + 0xa8 + 4) = n2;
+        eastKingTextureEnterFrame->langCellWs[6] = n3;
         int menuLangFlag = GetMenuLangFlag();
-        eastKingMsgCls().cellW = int8_t(Pointer<EastKingTextureEnterFrame>(menuLangFlag + (frame + 0))->langCellWs[0]);
+        eastKingMsgCls().cellW = Pointer<EastKingTextureEnterFrame>(menuLangFlag + eastKingTextureEnterFrame.address)->langCellWs[0];
         eastKingMsgCls().cellH = 22;
         eastKingMsgCls().maxCols = 30;
-        eastKingMsgCls().textSpeed = 0;
-        eastKingMsgCls().textSpeedNormal = 0;
+        eastKingMsgCls().textSpeed = 0.0f;
+        eastKingMsgCls().textSpeedNormal = 0.0f;
         eastKingMsgCls().centerText = 1;
         eastKingMsgCls().fontTexture = 26;
-        eastKingMsgCls().glyphBuf = n2;
-        ClsMes_SetBuff(0x1da9080, packFile2);
+        eastKingMsgCls().glyphBuf = n;
+        ClsMes_SetBuff(EastKingMsgCls, packFile2);
         eastKingMsgCls().mesId = -1;
         eastKingMsgCls().word2C = 16;
         eastKingMsgCls().word30 = 16;
@@ -535,12 +478,12 @@ namespace dc::game
         if (int(self->foodKind) < 0)
             return 0;
         CFish_GetPosition(self, frame + 0x20);
-        if (asFloat(self->foodRange) <= 0.0f)
+        if (self->foodRange <= 0.0f)
             return 0;
-        Float distVector2 = DistVector2(self.address + 144, frame + 0x20);
-        if (distVector2 > asFloat(self->foodRange))
+        Float distVector2 = DistVector2(AddressOf(self, foodPosX), frame + 0x20);
+        if (distVector2 > self->foodRange)
             return 0;
-        int rand_check2 = rand_check(asFloat(*Pointer<uint32_t>(0x2a1a80)) * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int rand_check2 = rand_check(0.3f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int n = 1;
         if (!rand_check2)
             n = 0;
@@ -552,9 +495,9 @@ namespace dc::game
     {
         Frame<0x30> frame;
         CFish_GetPosition(self, frame + 0x20);
-        if (asFloat(self->foodRange) <= 0.0f)
+        if (self->foodRange <= 0.0f)
             return 0;
-        if (DistVector2(self.address + 144, frame + 0x20) > 1.0f)
+        if (DistVector2(AddressOf(self, foodPosX), frame + 0x20) > 1.0f)
             return 0;
         int rand_check2 = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int n = 1;
@@ -568,9 +511,9 @@ namespace dc::game
     {
         Frame<0x30> frame;
         CFish_GetPosition(self, frame + 0x20);
-        if (asFloat(self->foodRange) <= 0.0f)
+        if (self->foodRange <= 0.0f)
             return 0;
-        if (DistVector2(self.address + 144, frame + 0x20) > 1.0f)
+        if (DistVector2(AddressOf(self, foodPosX), frame + 0x20) > 1.0f)
             return 0;
         int rand_check2 = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int n = 1;
@@ -584,7 +527,7 @@ namespace dc::game
     {
         if (int(self->foodKind) < 0)
             return 1;
-        int rand_check2 = rand_check.from(0x2403fc)(asFloat(*Pointer<uint32_t>(0x2a1870)));
+        int rand_check2 = rand_check.from(0x2403fc)(0.1f);
         int n = 1;
         if (!rand_check2)
             n = 0;
@@ -596,7 +539,7 @@ namespace dc::game
     {
         if (int(self->foodKind) < 0)
             return 1;
-        int rand_check2 = rand_check.from(0x24044c)(asFloat(*Pointer<uint32_t>(0x2a1870)));
+        int rand_check2 = rand_check.from(0x24044c)(0.1f);
         int n = 1;
         if (!rand_check2)
             n = 0;
@@ -614,9 +557,9 @@ namespace dc::game
     DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float a0))
     {
         int rand2 = rand();
-        Float f = 1000.0f * a0;
-        fptosi(f);
-        if (rand2 % 1000 >= fptosi(f))
+        Float f2 = 1000.0f * a0;
+        fptosi(f2);
+        if (rand2 % 1000 >= fptosi(f2))
             return 0;
         return 1;
     }
@@ -626,12 +569,16 @@ namespace dc::game
     DC_FUNCTION(0x240480, "Step__5CFishFv", void, CFish_Step, (Pointer<CFish> self))
     {
         Frame<0x50c0> frame;
-        if (int(self->kind) >= 0)
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
+        Pointer<FVector> vector3(frame + 0x60);
+        Pointer<BoxCorners> boxCorners(frame + 0x5090);
+        if (self->kind >= 0)
         {
-            Float f = asFloat(*Pointer<uint32_t>(0x2a1a84));
-            Float f2 = asFloat(*Pointer<uint32_t>(0x2a1a50));
-            CFish_GetPosition(self, frame + 0x40);
-            if (int(self->stateTimer) < 0 || self->state == 0xffffffff)
+            Float f2 = 0.05f;
+            Float f3 = 0.01f;
+            CFish_GetPosition(self, vector);
+            if (self->stateTimer < 0 || self->state == -1)
             {
                 self->stateTimer = GetActCnt2();
                 int state = self->state;
@@ -661,13 +608,13 @@ namespace dc::game
                     if (CFish_LeaveFood(self))
                     {
                         self->state = 9;
-                        self->stateTimer = int(self->stateTimer) >> 1;
+                        self->stateTimer = self->stateTimer >> 1;
                     }
                 }
             }
-            if (int(self->moveTimer) <= 0)
+            if (self->moveTimer <= 0)
             {
-                if (self->moveMode == 0xffffffff)
+                if (self->moveMode == -1)
                     self->moveMode = 1;
                 else
                 {
@@ -678,88 +625,83 @@ namespace dc::game
                     self->moveMode = i;
                 }
                 self->moveTimer = GetActCnt();
-                self->targetSpeed = 0;
+                self->targetSpeed = 0.0f;
                 if (self->moveMode)
                 {
-                    Float f3 = Float(rand()) / 2.1474836e+09f;
-                    Float f4 = asFloat(*Pointer<uint32_t>(0x2a1a88)) * f3;
-                    self->targetRotY = f4.bits;
-                    self->targetRotY = AngleLimit(f4).bits;
+                    Float f4 = 6.2831855f * (Float(rand()) / 2.1474836e+09f);
+                    self->targetRotY = f4;
+                    self->targetRotY = AngleLimit(f4);
                     self->moveTimer += 30;
-                    Float f5 = 0.5f * Float(rand()) / 2.1474836e+09f;
-                    self->targetSpeed = (asFloat(*Pointer<uint32_t>(0x2a1a8c)) + f5).bits;
+                    self->targetSpeed = 0.2f + 0.5f * Float(rand()) / 2.1474836e+09f;
                 }
             }
             if (self->state == 6)
             {
-                self->targetRotY = atan2f(asFloat(self->foodPosX) - asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(self->foodPosZ) - asFloat(Member(FVector, z, frame + 0x48))).bits;
-                self->targetSpeed = *Pointer<uint32_t>(0x2a1870);
-                if (DistVector2(self.address + 144, frame + 0x40) < 1.0f)
-                    self->targetSpeed = 0;
+                self->targetRotY = atan2f(self->foodPosX - vector->x, self->foodPosZ - vector->z);
+                self->targetSpeed = 0.1f;
+                if (DistVector2(AddressOf(self, foodPosX), vector) < 1.0f)
+                    self->targetSpeed = 0.0f;
             }
             if (self->state == 7)
             {
-                self->targetRotY = atan2f(asFloat(self->foodPosX) - asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(self->foodPosZ) - asFloat(Member(FVector, z, frame + 0x48))).bits;
-                self->targetSpeed = 0;
+                self->targetRotY = atan2f(self->foodPosX - vector->x, self->foodPosZ - vector->z);
+                self->targetSpeed = 0.0f;
             }
             if (self->state == 8)
             {
-                Float atan2f2 = atan2f(asFloat(self->foodPosX) - asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(self->foodPosZ) - asFloat(Member(FVector, z, frame + 0x48)));
-                Float f6 = Float(rand()) / 2.1474836e+09f;
-                Float f7 = atan2f2 + asFloat(*Pointer<uint32_t>(0x2a1a8c)) * f6;
-                self->targetRotY = f7.bits;
-                self->targetRotY = AngleLimit(f7).bits;
-                self->targetSpeed = 0;
+                Float atan2f2 = atan2f(self->foodPosX - vector->x, self->foodPosZ - vector->z);
+                Float f4 = atan2f2 + 0.2f * (Float(rand()) / 2.1474836e+09f);
+                self->targetRotY = f4;
+                self->targetRotY = AngleLimit(f4);
+                self->targetSpeed = 0.0f;
             }
             if (self->state == 11)
             {
-                Float f8 = Float(rand()) / 2.1474836e+09f;
-                Float f9 = asFloat(*Pointer<uint32_t>(0x2a1a88)) * f8;
-                self->targetRotY = f9.bits;
-                self->targetRotY = AngleLimit(f9).bits;
-                self->targetSpeed = Float(0.5f).bits;
-                f *= 2.0f;
+                Float f4 = 6.2831855f * (Float(rand()) / 2.1474836e+09f);
+                self->targetRotY = f4;
+                self->targetRotY = AngleLimit(f4);
+                self->targetSpeed = 0.5f;
                 f2 *= 2.0f;
+                f3 *= 2.0f;
             }
             if (self->state == 9)
             {
-                Float atan2f3 = atan2f(asFloat(self->foodPosX) - asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(self->foodPosZ) - asFloat(Member(FVector, z, frame + 0x48)));
-                self->targetRotY = atan2f3.bits;
-                self->targetRotY = AngleLimit(atan2f3 - asFloat(*Pointer<uint32_t>(0x2a18a0))).bits;
-                self->targetSpeed = Float(0.5f).bits;
+                Float atan2f2 = atan2f(self->foodPosX - vector->x, self->foodPosZ - vector->z);
+                self->targetRotY = atan2f2;
+                self->targetRotY = AngleLimit(atan2f2 - 3.1415927f);
+                self->targetSpeed = 0.5f;
             }
             self->moveTimer--;
             self->stateTimer--;
-            CFish_GetRotation(self, frame + 0x50);
-            Member(FVector, z, frame + 0x58) = 0;
-            Pointer<FVector>(frame + 0x50)->x = 0;
-            int n = frame + 0x54;
-            Member(FVector, y, uint32_t(n)) = AngleInterpolate(asFloat(Member(FVector, y, uint32_t(n))), asFloat(self->targetRotY), f, 0).bits;
-            CFish_SetRotation(self, frame + 0x50);
-            Float speed = asFloat(self->speed);
-            if (speed < asFloat(self->targetSpeed))
+            CFish_GetRotation(self, vector2);
+            vector2->z = 0.0f;
+            vector2->x = 0.0f;
+            vector2->y = AngleInterpolate(vector2->y, self->targetRotY, f2, 0);
+            CFish_SetRotation(self, vector2);
+            Float speed2 = self->speed;
+            if (speed2 < self->targetSpeed)
             {
-                Float f10 = speed + f2;
-                self->speed = f10.bits;
-                Float targetSpeed = asFloat(self->targetSpeed);
-                if (f10 > targetSpeed)
-                    self->speed = targetSpeed.bits;
+                Float f4 = speed2 + f3;
+                self->speed = f4;
+                Float targetSpeed = self->targetSpeed;
+                if (f4 > targetSpeed)
+                    self->speed = targetSpeed;
             }
-            Float speed2 = asFloat(self->speed);
-            if (speed2 > asFloat(self->targetSpeed))
+            Float speed3 = self->speed;
+            if (speed3 > self->targetSpeed)
             {
-                Float f11 = speed2 - f2;
-                self->speed = f11.bits;
-                Float targetSpeed2 = asFloat(self->targetSpeed);
-                if (f11 < targetSpeed2)
-                    self->speed = targetSpeed2.bits;
+                Float f4 = speed3 - f3;
+                self->speed = f4;
+                Float targetSpeed = self->targetSpeed;
+                if (f4 < targetSpeed)
+                    self->speed = targetSpeed;
             }
-            Float sinf2 = sinf(asFloat(Member(FVector, y, uint32_t(n))));
-            Pointer<FVector>(frame + 0x60)->x = (asFloat(self->speed) * sinf2).bits;
-            Member(FVector, y, frame + 0x64) = 0;
-            Float cosf2 = cosf(asFloat(Member(FVector, y, uint32_t(n))));
-            Member(FVector, z, frame + 0x68) = (asFloat(self->speed) * cosf2).bits;
-            Member(FVector, w, frame + 0x6c) = 0;
+            Float sinf2 = sinf(vector2->y);
+            vector3->x = self->speed * sinf2;
+            vector3->y = 0.0f;
+            Float cosf2 = cosf(vector2->y);
+            vector3->z = self->speed * cosf2;
+            vector3->w = 0.0f;
             int moveMode = self->moveMode;
             if (moveMode != 2)
             {
@@ -773,42 +715,41 @@ namespace dc::game
             }
             else
                 CFish_SetMotion(self, 1, 0);
-            int state2 = self->state;
-            if (state2 == 8 || state2 == 11)
+            int state = self->state;
+            if (state == 8 || state == 11)
                 CFish_SetMotion(self, 1, 0);
-            Float secondModelScale = asFloat(self->secondModelScale);
-            callAt<void>(Pointer<CCharacterVtbl>(self->secondModelVtable)->setScaleXyz, int(self.address + 4688), Float(secondModelScale), Float(secondModelScale), Float(secondModelScale));
-            Float firstModelScale = asFloat(self->firstModelScale);
-            callAt<void>(Pointer<CCharacterVtbl>(self->firstModelVtable)->setScaleXyz, int(self.address + 160), Float(firstModelScale), Float(firstModelScale), Float(firstModelScale));
+            Float secondModelScale = self->secondModelScale;
+            callAt<void>(self->secondModelVtable->setScaleXyz, int(AddressOf(self, gapD0C[1348]).address), Float(secondModelScale), Float(secondModelScale), Float(secondModelScale));
+            Float firstModelScale = self->firstModelScale;
+            callAt<void>(self->firstModelVtable->setScaleXyz, int(AddressOf(self, gap09C[4]).address), Float(firstModelScale), Float(firstModelScale), Float(firstModelScale));
             if (self->useSecondModel)
-                callAt<void>(Pointer<CCharacterVtbl>(self->secondModelVtable)->step, int(self.address + 4688));
+                callAt<void>(self->secondModelVtable->step, int(AddressOf(self, gapD0C[1348]).address));
             else
-                callAt<void>(Pointer<CCharacterVtbl>(self->firstModelVtable)->step, int(self.address + 160));
-            CFish_GetPosition(self, frame + 0x40);
-            sceVu0AddVector(frame + 0x70, frame + 0x40, frame + 0x60);
+                callAt<void>(self->firstModelVtable->step, int(AddressOf(self, gap09C[4]).address));
+            CFish_GetPosition(self, vector);
+            sceVu0AddVector(frame + 0x70, vector.address, vector3.address);
             if (self->cpoly)
             {
-                Float x = asFloat(Pointer<FVector>(frame + 0x40)->x);
-                Pointer<BoxCorners>(frame + 0x5090)->maxX = (10.0f + x).bits;
-                Float y = asFloat(Member(FVector, y, frame + 0x44));
-                Member(BoxCorners, maxY, frame + 0x5094) = (10.0f + y).bits;
-                Float z = asFloat(Member(FVector, z, frame + 0x48));
-                Member(BoxCorners, maxZ, frame + 0x5098) = z.bits;
-                Member(BoxCorners, minX, frame + 0x50a0) = (x - 10.0f).bits;
-                Member(BoxCorners, minY, frame + 0x50a4) = y.bits;
-                Member(BoxCorners, minZ, frame + 0x50a8) = (z - 10.0f).bits;
-                int pickUpNearPoly = PickUpNearPoly(frame + 0x90, frame + 0x5090, self->cpoly, self->cpolyCount);
-                if (CheckHit(frame + 0x90, pickUpNearPoly, frame + 0x40, frame + 0x70, frame + 0x80, 0, 0) < 0)
+                Float x4 = vector->x;
+                boxCorners->maxX = 10.0f + x4;
+                Float y4 = vector->y;
+                boxCorners->maxY = 10.0f + y4;
+                Float z = vector->z;
+                boxCorners->maxZ = z;
+                boxCorners->minX = x4 - 10.0f;
+                boxCorners->minY = y4;
+                boxCorners->minZ = z - 10.0f;
+                int pickUpNearPoly = PickUpNearPoly(frame + 0x90, boxCorners, self->cpoly, self->cpolyCount);
+                if (CheckHit(frame + 0x90, pickUpNearPoly, vector, frame + 0x70, frame + 0x80, 0, 0) < 0)
                     CFish_SetPosition(self, frame + 0x70);
-                CFish_GetPosition(self, frame + 0x40);
-                CheckWidth(frame + 0x90, pickUpNearPoly, frame + 0x40, 2.0f * asFloat(self->secondModelScale), frame + 0x70, 0);
+                CFish_GetPosition(self, vector);
+                CheckWidth(frame + 0x90, pickUpNearPoly, vector, 2.0f * self->secondModelScale, frame + 0x70, 0);
                 CFish_SetPosition(self, frame + 0x70);
             }
             if (self->moveMode == 10)
             {
-                int n2 = frame + 0x50b0;
-                *Pointer<Quad>(n2) = *Pointer<Quad>(0x296560);
-                CFish_SetPosition(self, n2);
+                *Pointer<Quad>(frame + 0x50b0) = *Pointer<Quad>(0x296560);
+                CFish_SetPosition(self, frame + 0x50b0);
                 CFish_SetRotation(self, frame + 0x50b0);
             }
         }

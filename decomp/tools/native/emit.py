@@ -30,10 +30,116 @@ class Emit:
         self.name, self.typ = {}, {}
         self.pnames = names
         self.used_world = 0
+        self.kinds = {}  # what the fields are declared as (kinds.py)
 
     def is_float(self, w):
         l = self.W.info[w]
         return l[0] in ('f', 'acc')
+
+    # -- the fields' kinds
+    def named(self, l):
+        """The lvalue by the object it is in."""
+        return (self.rebase(l) if l[2][0] in ('mb', 'el', 'at') else None) or l
+
+    def kind(self, l):
+        """'F', '*CFrame', 'S' or '': what the member an lvalue names is declared as."""
+        if not self.kinds or l[1] not in SIZE:
+            return ''
+        from kinds import field
+        f = field(self.named(l), self.T)
+        c = self.kinds.get(self.of_field(f), '') if f else ''
+        return '*decomp::' + c[1:] if c[:1] == '*' and 'decomp::' + c[1:] in self.T.structs else c
+
+    def of_field(self, f):
+        """A field's name for its kind: '%' before one of a struct the source has its own of."""
+        if f[0].startswith('decomp::'):
+            return f'{f[0][8:]}.{f[1]}'
+        return ('%' if 'decomp::' + f[0] in self.T.structs else '') + f'{f[0]}.{f[1]}'
+
+    def points(self, x):
+        """The type a variable or a member points to, or None."""
+        while x[0] == 'cv' and SIZE.get(x[2][1], 16) == 4 and SIZE.get(x[1]) == 4:
+            x = x[2]
+        t = self.typ.get(x[2], '') if x[0] == 'loc' else self.kind(x[2]) if x[0] == 'mem' and SIZE.get(x[1]) == 4 else ''
+        return t[1:] if t[:1] == '*' else None
+
+    names = None  # the data's own names (globals.py)
+
+    def spot(self, e):
+        """An address counted from one of the game's own data: (the symbol, index into it or None, bytes left, terms left), or None."""
+        if not self.names:
+            return None
+        a = []
+        c = self.terms(e, a) & 0xffffffff
+        g = self.names.find(c)
+        if not g or any(self.points(x) or x[0] == 'sp' for x in a):
+            return None
+        s, name, t, size = g
+        n = self.T.size(t) or 1
+        q, r = divmod(c - s, n)
+        i, rest = None, []
+        for x in a:
+            m = self.multiple(x)
+            if m[0] > 0 and m[0] % n == 0 and (n > 1 or t in SIZE):
+                y = conv(m[1], 'i32') if m[0] == n else arith('*', conv(m[1], 'i32'), k('i32', m[0] // n))
+                i = y if i is None else arith('+', i, y)
+            else:
+                rest.append(m)
+        if q:
+            i = k('i32', q) if i is None else arith('+', i, k('i32', q))
+        self.names.used.add(name)
+        return g, i, r, rest
+
+    def known(self, x):
+        """The symbol a constant is the address of."""
+        while x[0] == 'cv' and SIZE.get(x[1]) == 4 and SIZE.get(x[2][1]) == 4:
+            x = x[2]
+        if x[0] == 'k' and self.names and len(x) == 3 and x[2] >= 0x240000:
+            g = self.names.exact(x[2] & 0xffffffff)
+            if g:
+                self.names.used.add(g[1])
+                return g
+        return None
+
+    def data(self, e, want=None):
+        """The text of an address in the game's data: GamePad, mainCharas + i, AddressOf(mainCharas + i, position)."""
+        r = self.spot(e)
+        if not r:
+            return None
+        (s, name, t, size), i, r, rest = r
+        base = name if i is None else f'{name} + {self.ex(i, 13)}'
+        if r == 0 and not rest:
+            if want and want != t and t not in SIZE:
+                p = self.inside(t, 0, [], want)
+                if p and p[1] == want:
+                    return f"AddressOf({base}, {self.path(p[0])})"
+            return (base if i is None or want in (None, t) else f'({base})') + ('' if want in (None, t) else f'.as<{want}>()')
+        if t in SIZE:
+            return None
+        p = self.inside(t, r, rest, want)
+        if not p:
+            return None
+        return f'AddressOf({base}, {self.path(p[0])})' + ('' if want in (None, p[1]) else f'.as<{want}>()')
+
+    def path(self, p):
+        return ''.join('.' + x[1] if x[0] == '.' else f'[{self.ex(x[1])}]' for x in p)[1:]
+
+    def pointer(self, x):
+        """Its text."""
+        while x[0] == 'cv':
+            x = x[2]
+        return self.name[x[2]] if x[0] == 'loc' else self.lv(x[2])
+
+    def word(self, l):
+        """A member's text where its plain word is wanted."""
+        s, c = self.lv(l), self.kind(l)
+        if c == 'F':
+            return s + '.bits'
+        if c[:1] == '*':
+            return s + '.address'
+        if c == 'S' and SIZE[l[1]] < 4:
+            return f'{CT[l[1]]}({s})'
+        return s
 
     # -- names and types
     def prepare(self, body):
@@ -93,9 +199,37 @@ class Emit:
                 self.typ[w] = 'F'
             self.name[w] = self.free(want)
             self.plist.append((self.typ[w], w, self.name[w]))
-        for w in self.order:
-            if w not in self.name:
-                self.name[w] = self.free(self.hint(w))
+        self.hints = {w: self.hint(w) for w in self.order if w not in self.name}
+        self.scopes = [set()]
+        # the frame's own objects
+        at = {}
+
+        def frame(l):
+            l = (self.rebase(l) if l[2][0] in ('mb', 'el', 'at') else None) or l
+            b = l[2]
+            if b[0] == 'at' and b[1] not in SIZE and b[1] not in TAIL:
+                a = b[2]
+                while a[0] == 'cv':
+                    a = a[2]
+                if a[0] == 'sp':
+                    c = at.setdefault(a[2], {})
+                    c[b[1]] = c.get(b[1], 0) + 1
+
+        def look(e):
+            if e[0] == 'mem':
+                frame(e[2])
+
+        def seen(s):
+            for e in exprs(s):
+                walk(e, look)
+            if s[0] == 'store':
+                frame(s[1])
+        self.framed = {}
+        self.each(body, seen, lambda e: walk(e, look))
+        for o, c in sorted(at.items()):
+            T = max(c, key=c.get)
+            n = re.sub(r'^[CF](?=[A-Z])', '', T.split('::')[-1])
+            self.framed[o] = (T, self.free(n[0].lower() + n[1:]))
 
     def free(self, n):
         n = re.sub(r'\W', '_', n) or 'n'
@@ -107,6 +241,18 @@ class Emit:
             i += 1
         self.taken.add(m)
         return m
+
+    def call_it(self, w, out=None):
+        """A variable's name where it is declared: its own there, though another place may use the same one."""
+        n = re.sub(r'\W', '_', self.hints[w]) or 'n'
+        if n[0].isdigit():
+            n = 'n' + n
+        m, i = n, 2
+        while m in self.taken or any(m in x for x in self.scopes):
+            m = f'{n}{i}'
+            i += 1
+        self.scopes[-1].add(m)
+        self.name[w] = m
 
     def hint(self, w):
         es = self.defs.get(w, [])
@@ -206,6 +352,11 @@ class Emit:
     def rebase(self, l):
         """A member reached at its own address as the object's: DC_MEMBER(T, f, p + off) -> p->f."""
         b = l[2]
+        r = self.whole(l)
+        if r:
+            return r
+        if b[0] == 'at':
+            return None
         T, path, a = b[1], b[2], b[3]
         r = self.member_at(l)
         if r:
@@ -236,6 +387,162 @@ class Emit:
                     s = self.scaled(i, m[0]) if n > 1 else i
                     if s:
                         return ('lv', l[1], ('at', T, p), (path[0], ('[', arith('+', conv(s, 'i32'), k('i32', q)))) + l[3])
+        return None
+
+    def whole(self, l):
+        """A member by the object it is in: DC_MEMBER(MonsterSlot, state, self + 0x1e3d0 + i * 400) -> self->slots[i].state."""
+        _, t, b, path = l
+        T = b[1]
+        if t not in SIZE or b[0] == 'at' and T in SIZE and path:
+            return None
+        ts, off, leaf, kind = [], 0, None, T
+        path = (tuple(b[2]) + ((('[', k('i32', 0)),) if b[0] == 'el' else ()) if b[0] != 'at' else ()) + tuple(path)
+        dims = []
+        for i, p in enumerate(path):
+            if b[0] != 'at' and i == len(b[2]) + (b[0] == 'el'):  # (the address is the named member's own)
+                ts, off = [], 0
+            if p[0] == '.':
+                m = next((x for x in self.T.laid(kind) or () if x[1] == p[1]), None)
+                if m is None:
+                    return None
+                off += m[0]
+                leaf, kind, dims, n = (kind, p[1]), m[2], list(m[3]), m[4]
+            else:
+                if not dims:
+                    return None
+                dims.pop(0)
+                st = n
+                for d in dims:
+                    st *= d
+                if p[1][0] == 'k':
+                    off += st * wrap(p[1][2], 'i32')
+                else:
+                    ts.append((st, p[1]))
+        a = []
+        own = off  # (where the member named is in its object)
+        if b[0] != 'at' and not l[3]:
+            ts, off = [], 0
+        off += self.terms(b[2] if b[0] == 'at' else b[3], a)
+        if b[0] != 'at' and not l[3] and len(a) == 1 and a[0][0] == 'sp' and not any(p[0] == '[' and p[1][0] != 'k' for p in path):
+            return ('lv', l[1], ('at', T, ('sp', 'u32', a[0][2] + off - own)), path) if a[0][2] + off >= own else None
+        bases = [x for x in a if self.points(x)]
+        if not bases and self.names:
+            e = b[2] if b[0] == 'at' else b[3]
+            if b[0] != 'at' and l[3]:
+                e = arith('+', conv(e, 'i32'), k('i32', off - self.terms(e, [])))
+            r = self.spot(e)
+            if r and r[0][2] not in SIZE:
+                (s, name, T0, size), i, q, rest = r
+                p = self.descend(T0, q, ts + [(m[0], m[1]) for m in rest], leaf, t)
+                if p:
+                    e = ('k', 'u32', s)
+                    if i is not None:
+                        e = ('+', 'u32', e, conv(arith('*', i, k('i32', self.T.size(T0))), 'u32')) if i[0] != 'k' else ('k', 'u32', s + i[2] * self.T.size(T0))
+                    return ('lv', l[1], ('at', T0, e), tuple(p))
+        for x in bases:
+            T0 = self.points(x)
+            if T0 == T and b[0] != 'at' and off < (self.T.size(T) or 0):
+                continue
+            rest = list(ts)
+            for y in a:
+                if y is not x:
+                    m = self.multiple(y)
+                    rest.append((m[0], m[1]))
+            r = self.descend(T0, off, rest, leaf, t)
+            if r:
+                return ('lv', l[1], ('at', T0, x), tuple(r))
+        return None
+
+    def descend(self, T, off, ts, leaf, t):
+        """The members and indices that lead from a T to what is at off + the terms' (size, index)."""
+        for at, f, kind, dims, n in self.T.laid(T) or ():
+            many = 1
+            for d in dims:
+                many *= d
+            if not at <= off < at + n * many:
+                continue
+            r, path, rest = off - at, [('.', f)], list(ts)
+            left = list(dims)
+            while left:
+                left.pop(0)
+                st = n
+                for d in left:
+                    st *= d
+                i, keep = None, []
+                for c, x in rest:
+                    if c and c % st == 0 and (c != 1 or self.typ.get(x[2], 'i32') == 'i32' if x[0] == 'loc' else c != 1):
+                        y = conv(x, 'i32') if c == st else arith('*', conv(x, 'i32'), k('i32', c // st))
+                        i = y if i is None else arith('+', i, y)
+                    else:
+                        keep.append((c, x))
+                q, r, rest = r // st, r % st, keep
+                path.append(('[', k('i32', q) if i is None else arith('+', i, k('i32', q)) if q else i))
+            if kind in SIZE:
+                if r == 0 and not rest and (leaf == (T, f) or leaf is None and kind == t):
+                    return path
+            else:
+                more = self.descend(kind, r, rest, leaf, t)
+                if more:
+                    return path + more
+        return None
+
+    def address_of(self, e, want=None):
+        """An address inside an object the routine holds: self.address + 0x1fcd0 + i * 13584 -> AddressOf(self, units[i])."""
+        while e[0] == 'cv' and SIZE.get(e[1]) == 4 and SIZE.get(e[2][1], 16) == 4:
+            e = e[2]
+        if e[0] not in ('+', '-') or SIZE.get(e[1]) != 4:
+            return None
+        a = []
+        off = self.terms(e, a)
+        for x in a:
+            T = self.points(x)
+            if not T:
+                continue
+            ts = [self.multiple(y) for y in a if y is not x]
+            if any(m[0] == 1 for m in ts):
+                continue
+            r = self.inside(T, off, ts, want)
+            if r:
+                path, kind = r
+                last = [d for p, d in zip(path, path[1:]) if d[0] == '[' and p[0] == '.']
+                if kind in SIZE and last and path[-1][1][0] != 'k' and path[-1][1][0] == '*' and want is None:
+                    return None
+                f = ''.join('.' + p[1] if p[0] == '.' else f'[{self.ex(p[1])}]' for p in path)[1:]
+                s = f'AddressOf({self.pointer(x)}, {f})'
+                return s if want is None or kind == want else f'{s}.as<{want}>()'
+        return None
+
+    def inside(self, T, off, ts, want):
+        """As descend(), to whatever starts there: the outermost, or the one of the type wanted."""
+        for at, f, kind, dims, n in self.T.laid(T) or ():
+            many = 1
+            for d in dims:
+                many *= d
+            if not at <= off < at + n * many:
+                continue
+            r, path, rest = off - at, [('.', f)], list(ts)
+            left = list(dims)
+            while left:
+                left.pop(0)
+                st = n
+                for d in left:
+                    st *= d
+                i, keep = None, []
+                for c, x in rest:
+                    if c and c % st == 0 and c != 1:
+                        y = conv(x, 'i32') if c == st else arith('*', conv(x, 'i32'), k('i32', c // st))
+                        i = y if i is None else arith('+', i, y)
+                    else:
+                        keep.append((c, x))
+                q, r, rest = r // st, r % st, keep
+                path.append(('[', k('i32', q) if i is None else arith('+', i, k('i32', q)) if q else i))
+            here = (path, kind) if r == 0 and not rest else None
+            if here and (want is None or kind == want or kind in SIZE):
+                return here
+            more = self.inside(kind, r, rest, want) if kind not in SIZE else None
+            if more and (not here or more[1] == want):
+                return (path + more[0], more[1])
+            return here
         return None
 
     def terms(self, e, out, sign=1):
@@ -289,7 +596,7 @@ class Emit:
             else:
                 rest.append(x)
         for i, n in arrays:
-            if c and c % n == 0 and abs(c) < n * 4096:
+            if c > 0 and c % n == 0 and c < n * 4096:
                 path[i] = ('[', arith('+', path[i][1], k('i32', c // n)) if path[i][1][0] != 'k' else k('i32', path[i][1][2] + c // n))
                 c = 0
         if c or not rest:
@@ -300,6 +607,13 @@ class Emit:
         if any(p[0] == '[' and p[1][0] == 'k' and p[1][2] < 0 for p in path):
             return None
         return ('lv', l[1], ('at', T, base), tuple(path) + l[3])
+
+    within = False  # in a sum that is no member's address: nor are its parts
+
+    def parts(self, e):
+        out = []
+        self.terms(e, out)
+        return out
 
     # -- expressions: text and its precedence
     def ex(self, e, p=0):
@@ -320,6 +634,28 @@ class Emit:
         if e[0] == 'vu':
             return self.vector(e[2], e[3:]), 20
         op, t = e[0], e[1]
+        if op in ('+', '-') and t in ('i32', 'u32'):
+            a = self.address_of(e) if not self.within else None
+            if not a and not self.within and any(self.points(x) for x in self.parts(e)):
+                self.within = True
+                try:
+                    return self.e(e)
+                finally:
+                    self.within = False
+            if a:
+                return (f'{a}.address', 20) if t == 'u32' else (f'int({a}.address)', 20)
+        if op == 'k' and t in ('i32', 'u32'):
+            g = self.known(e)
+            if g:
+                return g[1] + '.address', 20
+            if e[2] >= 0x240000 and self.names and len(e) == 3 and e[2] not in self.strings:
+                s = self.names.string(e[2])
+                if s and re.search(r'[A-Za-z0-9%]', s) and '*/' not in s:
+                    return f'{e[2]:#x} /* "{s}" */', 20
+        if op in ('+', '-') and t in ('i32', 'u32') and self.names and not self.within:
+            s = self.data(e)
+            if s:
+                return (f'{s}.address' if re.match(r'\w+$|AddressOf', s) else f'({s}).address'), 20
         if op == 'k':
             if e[2] in self.strings and t in ('i32', 'u32', 'u64'):
                 return f'{e[2]:#x} /* {self.strings[e[2]]} */', 20
@@ -343,15 +679,21 @@ class Emit:
             self.tables[n] = (ty, vs)
             return f'{n}[{self.ex(e[3])}]', 20
         if op == 'sp':
+            if e[2] in self.framed:
+                return self.framed[e[2]][1] + '.address', 20
             return f'frame + {e[2]:#x}' if e[2] else 'frame + 0', 12
         if op == 'cv':
             i = e[2]
+            if i[0] == 'mem' and t in ('i16', 'i8') and SIZE[t] == SIZE.get(i[1]) and self.kind(i[2]) == 'S':
+                return self.lv(i[2]), 20
             if i[1] == 'b' and t != 'q':
                 x, q = self.number(i)
                 return (x, q) if t in ('i32', 'u32') else (f'{CT[t]}({x})', 20)
             if t in ('i32', 'u32') and SIZE.get(i[1], 16) < 4 and (t == 'i32' or i[0] != 'k'):
                 if t == 'i32' or i[1] not in SIGNED:
                     return (self.e(i) if t == 'i32' else (f'uint32_t({self.ex(i)})', 20))
+            if t in ('i32', 'u32') and i[1] in ('i32', 'u32') and self.ctype(self.unsigned_too(i)) == t:
+                return self.e(self.unsigned_too(i))
             if t == 'q':
                 raise Unsupported('a quad made of a register')
             if i[1] == 'q':
@@ -386,6 +728,14 @@ class Emit:
                     return self.truth(a)
                 s, q = self.truth(a)
                 return '!' + (s if q >= 15 else f'({s})'), 15
+            x = a
+            while x[0] == 'cv' and SIZE.get(x[2][1], 16) <= SIZE.get(x[1], 0):
+                x = x[2]
+            if e[2] in ('==', '!=') and b[0] == 'k' and len(b) == 3 and x[0] == 'mem' and SIZE.get(x[1], 4) < 4 and x[1] in ('u8', 'u16') and self.kind(x[2]) == 'S' \
+                    and all(y in ('i32', 'u32', 'u16', 'u8') for y in (a[1],)):
+                n = 8 * SIZE[x[1]]
+                if 0 <= b[2] < 1 << n:
+                    return f'{self.lv(x[2])} {e[2]} {b[2] - (1 << n) if b[2] >> n - 1 else b[2]}', p
             if e[2] in ('==', '!=') and a[1] in ('i32', 'u32'):
                 a, b = self.unsigned_too(a), self.unsigned_too(b)
                 if b[0] == 'k' and len(b) == 3:
@@ -409,7 +759,7 @@ class Emit:
         if op == '?':
             return f'{self.ex(e[2], 3)} ? {self.ex(e[3], 3)} : {self.ex(e[4], 2)}', 2
         if op == 'mem':
-            return self.lv(e[2]), 20
+            return self.word(e[2]), 20
         if op == 'callx':
             return self.callt(e[2], e[3], e[4], t), 20
         if op == 'fcmp':
@@ -440,6 +790,8 @@ class Emit:
     def ctype(self, e):
         """The C++ type of e's text (a narrower one promoted)."""
         op, t = e[0], e[1]
+        if op == 'k' and self.known(e):
+            return 'u32'
         if op == 'k':
             return 'u32' if t in ('i32', 'u32') and not -0x10000 < wrap(e[2], 'i32') < 0x80000000 else 'i32' if t != 'u64' else t
         if op == 'loc':
@@ -450,6 +802,10 @@ class Emit:
             return 'u32' if 'u32' in (a, b) else 'i32'
         if op == '<<' and t in ('i32', 'u32'):
             return self.ctype(self.unsigned_too(e[2]))
+        if op == 'mem' and t == 'u32' and self.kind(e[2]) == 'S':
+            return 'i32'
+        if op == 'mem' and t == 'i32' and self.kind(e[2])[:1] == '*':
+            return 'u32'
         if op == 'sp' or t in ('u32',) and op == 'mem':
             return 'u32'
         if op == 'callx':
@@ -469,7 +825,7 @@ class Emit:
         x = self.unsigned_too(e)
         if self.ctype(x) == t:
             return self.ex(x, p)
-        if x[0] == 'k':
+        if x[0] == 'k' and not self.known(x):
             return self.ex(k(t, x[2]), p) + ('u' if t == 'u32' else '')
         return f'{CT[t]}({self.ex(x)})'
 
@@ -492,6 +848,8 @@ class Emit:
             a = a[2]
         if a[0] == 'loc' and self.typ[a[2]][0] == '*':
             return self.name[a[2]], 20
+        if a[0] == 'mem' and self.kind(a[2])[:1] in ('*', 'S'):
+            return self.lv(a[2]), 20
         return self.e(a)
 
     def fpair(self, a, b, p, q):
@@ -553,7 +911,7 @@ class Emit:
         elif op == 'callx' and e[4][2] == 'f':
             s = self.callt(e[2], e[3], e[4], 'F')
         elif op == 'mem':
-            s = f'Float({self.lv(e[2])})' if e[2][1] == 'f32' else f'asFloat({self.lv(e[2])})'
+            s = f'Float({self.lv(e[2])})' if e[2][1] == 'f32' else self.lv(e[2]) if self.kind(e[2]) == 'F' else f'asFloat({self.word(e[2])})'
         else:
             return f'Float::raw({self.ex(e)})'
         return f'({s})' if q < p else s
@@ -568,7 +926,7 @@ class Emit:
     # -- memory
     def lv(self, l):
         l0 = l
-        if l[2][0] in ('mb', 'el'):
+        if l[2][0] in ('mb', 'el', 'at'):
             r = self.rebase(l)
             if r:
                 l = r
@@ -589,6 +947,13 @@ class Emit:
             c = {'i32': 'int', 'u32': 'uint32_t'}.get(T, c)
             idx = None
             base = a
+            g = self.spot(a) if self.names else None
+            if g and g[2] == 0 and not g[3] and g[0][2] == T:
+                name, i = g[0][1], g[1]
+                rest = ''.join('.' + x[1] if x[0] == '.' else f'[{self.ex(x[1])}]' for x in path)
+                if i is not None:
+                    return f'{name}[{self.ex(i)}]{rest}'
+                return f'{name}->{rest[1:]}' if rest[:1] == '.' else f'(*{name}){rest}' if rest else f'*{name}'
             if T not in SIZE and a[0] == '+':
                 for x, i in ((a[2], a[3]), (a[3], a[2])):
                     s2 = self.scaled(i, T)
@@ -597,6 +962,14 @@ class Emit:
                         break
             if base[0] == 'loc' and self.typ[base[2]] == '*' + T:
                 n = self.name[base[2]]
+            elif base[0] == 'mem' and self.points(base) == T:
+                n = self.pointer(base)
+            elif base[0] == 'mem' and self.points(base) and idx is None:
+                n = f'{self.pointer(base)}.as<{c}>()'
+            elif base[0] == 'sp' and self.framed.get(base[2], ('',))[0] == T:
+                n = self.framed[base[2]][1]
+            elif g and g[2] == 0 and not g[3]:
+                n, idx = (g[0][1] if g[1] is None else f'({g[0][1]} + {self.ex(g[1], 13)})') + f'.as<{c}>()', None
             else:
                 n, idx = f'Pointer<{c}>({self.ex(a)})', None
             if idx is not None:
@@ -647,14 +1020,33 @@ class Emit:
         return text if re.match(r'\d+$', text) else f'uint32_t({text})'
 
     def typed(self, text, t):
-        return f'Float({text})' if t == 'f' else f'int64_t({text})' if t == 'l' else f'Address({text})' if t == 'p' else f'int({text})' if not re.match(r'\w+$', text) or text[0].isdigit() and text.startswith('0x') else text
+        return f'Float({text})' if t == 'f' else f'int64_t({text})' if t == 'l' else f'Address({text})' if t == 'p' else text if self.whole_int(text) else f'int({text})' if not re.match(r'\w+$', text) or text[0].isdigit() and text.startswith('0x') else text
+
+    def whole_int(self, text):
+        """Whether the text is int(...) already."""
+        if not text.startswith('int('):
+            return False
+        d = 0
+        for i, ch in enumerate(text):
+            d += {'(': 1, ')': -1}.get(ch, 0)
+            if d == 0 and i > 3:
+                return i + 1 == len(text)
+        return False
 
     def arg(self, x):
         while x[0] == 'cv' and SIZE.get(x[2][1], 16) in (4, 1, 2) and SIZE[x[1]] == 4 and not (x[2][1] == 'b'):
             x = x[2]
         if x[0] == 'loc' and self.typ[x[2]][0] == '*':
             return self.name[x[2]]
-        return self.ex(x)
+        if x[0] == 'sp' and x[2] in self.framed:
+            return self.framed[x[2]][1]
+        if x[0] == 'mem' and self.points(x):
+            return self.pointer(x)
+        if x[0] in ('k', '+', '-') and self.names and (x[0] != 'k' or x[2] >= 0x240000):
+            s = self.data(x)
+            if s:
+                return s
+        return self.address_of(x) or self.ex(x)
 
     # -- statements
     def assign(self, w, e, decl):
@@ -668,6 +1060,12 @@ class Emit:
                 x = x[2]
             if x[0] == 'loc' and self.typ[x[2]] == t:
                 v = self.name[x[2]]
+            elif x[0] == 'mem' and self.points(x):
+                v = self.pointer(x) + ('' if self.points(x) == t[1:] else f'.as<{t[1:]}>()')
+            elif self.names and (x[0] != 'k' or x[2] >= 0x240000) and self.data(x, t[1:]):
+                v = self.data(x, t[1:])
+            elif self.address_of(x, t[1:]):
+                v = self.address_of(x, t[1:])
             else:
                 v = f'Pointer<{t[1:]}>({self.ex(x)})'
                 if decl:
@@ -700,6 +1098,32 @@ class Emit:
         x = self.lv(l)
         if t == 'f32':
             return f'{x} = float({self.fl(e)});'
+        c = self.kind(l)
+        if c == 'F':
+            y = e
+            while y[0] == 'cv' and SIZE.get(y[2][1]) == 4:
+                y = y[2]
+            if y[0] == 'mem' and self.kind(y[2]) != 'F' or y[0] in ('loc', 'callx', '&', '|', '+', '-', '*') and not self.floaty(y):
+                return f'{x}.bits = {self.ex(self.unsigned_too(e))};'
+            if y[0] in ('f+', 'f-', 'f*', 'f/') and y[2] == ('mem', t, l) and not has_mem_index(l):
+                return f'{x} {y[0][1]}= {self.fl(y[3])};'
+            return f'{x} = {self.fl(y)};'
+        if c[:1] == '*':
+            y = e
+            while y[0] == 'cv' and SIZE.get(y[2][1]) == 4:
+                y = y[2]
+            if y[0] == 'k' and y[2] == 0:
+                return f'{x} = nullptr;'
+            if self.points(y):
+                return f'{x} = {self.pointer(y)}{"" if self.points(y) == c[1:] else f".as<{c[1:]}>()"};'
+            a = (self.data(y, c[1:]) if self.names else None) or self.address_of(y, c[1:])
+            if a:
+                return f'{x} = {a};'
+            return f'{x} = Pointer<{c[1:]}>({self.ex(self.unsigned_too(e))});'
+        if c == 'S' and self.strip(e, t)[0] == 'k':
+            n = 8 * SIZE[t]
+            v = self.strip(e, t)[2] & (1 << n) - 1
+            return f'{x} = {self.num("i32", v - (1 << n) if v >> n - 1 else v)};'
         if t == 'u32' and self.floaty(e):
             return f'{x} = {self.fl(e, 19)}.bits;'
         if t == 'u32' and e[0] == 'k' and self.float_member(l):
@@ -777,11 +1201,15 @@ class Emit:
         jumps = bool(gotos(body, {}))
         self.labels = {}
         self.declared = {w for _, w, _ in self.plist if w}
-        lines = []
+        lines, args = [], set(self.declared)
+        self.places = []
         if jumps:
+            top = self.jumped(body, indent)
             by = {}
+            self.labels, self.declared, self.scopes = {}, args, [set()]
             for w in self.order:
-                if w not in self.declared:
+                if w not in self.declared and w in top:
+                    self.call_it(w)
                     by.setdefault(self.typ[w], []).append(self.name[w] + (' = 0' if w in self.W.maybe and self.typ[w][0] != '*' and self.typ[w] != 'q' else ''))
                     self.declared.add(w)
             for t, ns in by.items():
@@ -801,6 +1229,59 @@ class Emit:
                       enumerate(textwrap.wrap(f'static constexpr {CT[t]} {n}[] = {{{vs}}};', 116 - 4 * indent))]
         return heads + lines
 
+    def jumped(self, body, indent):
+        """The variables a jump keeps out of their place: declared at the top."""
+        top, args = set(), set(self.declared)
+
+        def inside(ss):
+            ls, gs = set(), {}
+
+            def go(s):
+                at[id(s)] = len(at)
+                if s[0] == 'label':
+                    ls.add(s[1])
+                elif s[0] == 'goto':
+                    gs[s[1]] = gs.get(s[1], 0) + 1
+                for x in s[1:]:
+                    down(x)
+
+            def down(x):
+                if type(x) is list:
+                    for y in x:
+                        go(y) if type(y) is tuple and y and type(y[0]) is str else down(y)
+                elif type(x) is tuple and any(type(y) in (list, tuple) for y in x):
+                    for y in x:
+                        if type(y) is list:
+                            down(y)
+            down(ss)
+            return ls, gs
+        at = {}
+        whole = inside(body)[1]
+        order = dict(at)
+        where = {}
+
+        def labels(s):
+            if type(s) in (list, tuple):
+                if type(s) is tuple and len(s) > 1 and s[0] == 'label':
+                    where[s[1]] = order.get(id(s), 0)
+                for x in s:
+                    labels(x)
+        labels(body)
+        while True:
+            self.tables, self.vu, self.places, self.labels = {}, set(), [], {}
+            self.declared, self.scopes = args | top, [set()]
+            for w in top:
+                self.call_it(w)
+            self.block(body, indent)
+            more = set()
+            for w, ss, sets in self.places:
+                ls, gs = inside(ss)
+                if any(whole.get(l, 0) > gs.get(l, 0) for l in ls) or not sets and any(l not in ls and where.get(l, 0) < order[id(ss[0])] for l in gs):
+                    more.add(w)
+            if not more:
+                return top
+            top |= more
+
     def refs(self, s):
         """The variables a structured statement mentions."""
         out = set()
@@ -816,6 +1297,12 @@ class Emit:
         return out
 
     def block(self, ss, n):
+        self.scopes.append(set())
+        out = self.lines(ss, n)
+        self.scopes.pop()
+        return out
+
+    def lines(self, ss, n):
         pad = '    ' * n
         out = []
         refs = [self.refs(s) for s in ss]
@@ -843,16 +1330,22 @@ class Emit:
             loopvar = None
             if s[0] == 'for' and s[1][1] in new and last[s[1][1]] == [i] and s[1][1] not in locs(s[1][2]):
                 loopvar = s[1][1]
-            for w in new:
+            for w in sorted(new, key=lambda w: w == loopvar):
                 # declared inside the statement when nothing after it here uses it
                 if w == here or w == loopvar:
+                    if w == loopvar:
+                        self.scopes.append(set())
+                    self.call_it(w)
                     self.declared.add(w)
+                    self.places.append((w, ss[i:] if w == here else ss[i:i + 1], True))
                     continue
                 if last[w] == [i] and s[0] in ('if', 'switch', 'do', 'while', 'for') and not self.at_top(s, w):
                     continue
                 t = self.typ[w]
+                self.call_it(w)
                 out.append(pad + (f'Pointer<{t[1:]}>' if t[0] == '*' else CT[t]) + f' {self.name[w]}' + (' = 0' if w in self.W.maybe and t[0] != '*' and t != 'q' else '') + ';')
                 self.declared.add(w)
+                self.places.append((w, ss[i:], False))
             if s[0] == 's':
                 if s[1][0] == 'note':
                     out += [pad + '// ' + x for x in s[1][1] if x]
@@ -882,6 +1375,8 @@ class Emit:
                 c = self.ex(s[2])
                 out.append(f'{pad}for ({a}; {c}; {self.stmt(s[3], False).rstrip(";")})')
                 out += one(s[4]) if s[4] else [pad + '{', pad + '}']
+                if loopvar:
+                    self.scopes.pop()
             elif s[0] == 'switch':
                 out.append(f'{pad}switch ({self.ex(s[1])})')
                 out.append(pad + '{')
@@ -940,6 +1435,13 @@ class Emit:
                     return self.first_set(s[1], w)
                 if s[0] == 'for' and s[1][1] == w and w not in locs(s[1][2]):
                     return True
+                if sum(1 for x in b if w in self.refs(x)) == 1:  # nowhere but in this one's bodies
+                    if s[0] == 'for' and w not in locs(s[2]) and w != s[3][1] and not any(w in locs(e) for e in (s[1][2], s[3][2])):
+                        return self.first_set(s[4], w)
+                    if s[0] == 'while' and w not in locs(s[1]):
+                        return self.first_set(s[2], w)
+                    if s[0] == 'switch' and w not in locs(s[1]):
+                        return all(self.first_set(x, w) for _, x in s[2])
                 return False
         return True
 

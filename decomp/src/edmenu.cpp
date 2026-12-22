@@ -4,6 +4,7 @@
 // exchange or record), and EdMenuMode, which runs a frame of it. The kind, the shop, the character and the frame
 // count left guest RAM for the native world (world.h: edMenu...).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -17,18 +18,10 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void EdSetNameRegChara(int chara).
-    DC_FUNCTION(0x172cb0, "EdSetNameRegChara__Fi", void, EdSetNameRegChara, (int chara))
+    DC_FUNCTION(0x172cb0, "EdSetNameRegChara__Fi", void, EdSetNameRegChara, (int chara2))
     {
-        world().edMenuNameChara = chara;
+        world().edMenuNameChara = chara2;
     }
 
     // void EdSetShopNo(int shop).
@@ -61,63 +54,59 @@ namespace dc::game
     {
         Frame<0x30> frame;
         World &w = world();
-        bool c;
-        int n, n2, edMenuKind, dngStatus;
-        Float f;
-        c = false;
-        n = w.edMenuFrames + 1;
+        bool c = false;
+        int n = w.edMenuFrames + 1;
         w.edMenuFrames = n;
         if (n >= 4)
             w.edMenuFrames = 4;
-        if (int(w.edMenuFrames) < 4)
+        if (w.edMenuFrames < 4)
             return 0;
         if (texture)
             EdSaveFrameImage(texture);
-        CGamePad_MenuModeOn(0x1cbc540, 120);
-        n2 = frame + 0x10;
-        f = asFloat(*Pointer<uint32_t>(0x266f80));
-        *Pointer<Quad>(n2) = *Pointer<Quad>(0x266f70);
-        *Pointer<uint32_t>(n2 + 16) = f.bits;
-        edMenuKind = w.edMenuKind;
+        CGamePad_MenuModeOn(GamePad, 120);
+        Float f2 = asFloat(*Pointer<uint32_t>(0x266f80));
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266f70);
+        *Pointer<uint32_t>(frame + 0x10 + 16) = f2.bits;
+        int edMenuKind = w.edMenuKind;
         if (uint32_t(edMenuKind) < 11)
         {
             jumpTable();
+            int dngStatus;
             switch (edMenuKind)
             {
             case 1:
                 EditMenuInit(frame + 0x10, uint32_t(w.editMenuStatus.mode) < 1);
                 return 6;
             case 2:
-                BattleMenuInit(n2, 1);
-                goto L1;
+                BattleMenuInit(frame + 0x10, 1);
+                return 8;
             case 3:
             case 4:
                 ShopNoInput(frame + 0x10, w.edMenuShop, 1);
-                goto L1;
+                return 8;
             case 5:
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
                 break;
             case 6:
                 InitNameRegist(w.edMenuNameChara, 16, 0);
-                goto L1;
+                return 8;
             case 7:
                 InitMenuMove(5, 16, w.readBuffer);
-                goto L1;
+                return 8;
             case 8:
-                InitFishingExchange(0, n2, 0);
-                goto L1;
+                InitFishingExchange(0, frame + 0x10, 0);
+                return 8;
             case 9:
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
                 c = true;
                 break;
             default:
-                InitFishRecordView(0, n2, 0);
-                goto L1;
+                InitFishRecordView(0, frame + 0x10, 0);
+                return 8;
             }
             // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
-            InitEventItemSelect(16, 0x1d19a00, dngStatus + 17248, 180, 210, 1, c);
+            InitEventItemSelect(16, use_item_list, dngStatus + 17248, 180, 210, 1, c);
         }
-    L1:
         return 8;
     }
     // bool EdMenuMode(): a frame of the open menu (the kind's, 0x29A2E0's 11 entries): the battle menu's cursor and
@@ -147,7 +136,7 @@ namespace dc::game
             break;
         case 5:
         case 9:
-            commonShopLoop = EventItemSelectLoop(0x2a2760);
+            commonShopLoop = EventItemSelectLoop(use_item);
             break;
         case 6:
         {
@@ -157,9 +146,9 @@ namespace dc::game
         }
         case 7:
         {
-            int n2 = (MenuMoveKey() != 0 ^ 1) & 255;
+            int n = (MenuMoveKey() != 0 ^ 1) & 255;
             DrawMenuMove();
-            return n2;
+            return n;
         }
         case 8:
             commonShopLoop = FishingExchangeLoop();
@@ -180,28 +169,21 @@ namespace dc::game
         {
             if (i == a3)
                 return;
-            if (int(editEffectInfo->kind) <= 0)
+            if (editEffectInfo->kind <= 0)
                 break;
             i++;
             editEffectInfo = Pointer<EditEffectInfo>(editEffectInfo.address + 112);
         }
         if (!InitEditEffect2(a0->frames[0], a1, editEffectInfo))
             return;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 24); i2++)
         {
-            if (i2 >= 24)
-                return;
-            loopTurned();
-            Pointer<CMapParts> mapParts((i2 << 2) + a0.address);
-            int n = mapParts.address + 472;
-            if (!mapParts->effectUsed[0])
+            if (!a0->effectUsed[i2])
             {
-                Element(CMapParts, effectUsed, uint32_t(n)) = 1;
-                mapParts->effects[0] = editEffectInfo.address;
+                a0->effectUsed[i2] = 1;
+                a0->effects[i2] = editEffectInfo;
                 return;
             }
-            i2++;
         }
     }
 
@@ -222,39 +204,31 @@ namespace dc::game
     {
         useItemList().items[0] = 100;
         useItemList().items[1] = -1;
-        *Pointer<uint32_t>(0x2a2760) = -1;
+        *use_item = -1;
     }
 
     // EdSetUseItem(int *): it calls ConvertItemNo.
     DC_FUNCTION(0x172c00, "EdSetUseItem__FPi", void, EdSetUseItem, (int a0))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i >= 32)
+            use_item_list->items[i] = ConvertItemNo(*Pointer<uint32_t>(a0 + i * 4));
+            if (use_item_list->items[i] < 0)
                 return;
-            loopTurned();
-            int n = i << 2;
-            int convertItemNo = ConvertItemNo(*Pointer<uint32_t>(a0 + n));
-            Pointer<UseItemList> useItemList2(n + 0x1d19a00);
-            useItemList2->items[0] = convertItemNo;
-            if (int(useItemList2->items[0]) < 0)
-                return;
-            i++;
         }
     }
 
     // EdGetUseItem(): it calls InvertItemNo.
     DC_FUNCTION(0x172c80, "EdGetUseItem__Fv", int, EdGetUseItem, ())
     {
-        return InvertItemNo(*Pointer<uint32_t>(0x2a2760));
+        return InvertItemNo(*use_item);
     }
 
     // EdExitMenu(): it calls CGamePad::AutoRepeatOff, CGamePad::MenuModeOff, MGFlipWaitVSync.
     DC_FUNCTION(0x172f30, "EdExitMenu__Fv", void, EdExitMenu, ())
     {
-        CGamePad_AutoRepeatOff(0x1cbc540);
-        CGamePad_MenuModeOff(0x1cbc540);
+        CGamePad_AutoRepeatOff(GamePad);
+        CGamePad_MenuModeOff(GamePad);
         MGFlipWaitVSync(0);
     }
 }

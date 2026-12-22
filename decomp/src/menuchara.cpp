@@ -6,6 +6,7 @@
 // model's read (StartReadWepMDS, its buffer), and the weapon effect's (DngWepEffectReadStart, MenuWeaponEffectSet,
 // its pointer and buffer).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -21,29 +22,22 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kPrintf = 0x104698, kSprintf = 0x105058, kStrcpy = 0x105568, kStrcat = 0x1052f0;
         constexpr uint32_t kTextures = 0x1c75870, kChara = 0x1d90480;
 
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         void load(const Call &call, uint32_t a, int reg) { lq(call.ram, a, &call.ctx->r[reg]); }
-        void store(const Call &call, uint32_t a, int reg)
-        {
-            sq(call.ram, a, &call.ctx->r[reg]);
-        }
     }
 
     // int StartLoadCharaMDS(P1 *buffer, int chara, int slot): "<menu texture dir><0x29E050><chara + 1 as 0x29E060>"
     // read into the buffer (aligned as the menu aligns it) by LoadFileBG, after a StartReadBG when no slot is given;
     // the slot kept. 1 when the read started, else 0.
-    DC_FUNCTION(0x20e1a0, "StartLoadCharaMDS__FP1ii", int, StartLoadCharaMDS, (int buffer, int chara, int slot))
+    DC_FUNCTION(0x20e1a0, "StartLoadCharaMDS__FP1ii", int, StartLoadCharaMDS, (int buffer2, int chara2, int slot))
     {
         Frame<0xb0> frame;
         strcpy(frame + 0x40, GetMenuTextureDir());
-        strcat(frame + 0x40, 0x29e050);
-        sprintf(int(frame + 0x80), int(0x29e060), int(chara + 1));
+        strcat(frame + 0x40, 0x29e050 /* "dungeon/" */);
+        sprintf(int(frame + 0x80), int(0x29e060 /* "c0%dmodel.pak" */), int(chara2 + 1));
         strcat(frame + 0x40, frame + 0x80);
-        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer);
+        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2);
         world().menuCharaSlot = slot;
         if (!slot)
             StartReadBG();
@@ -55,13 +49,15 @@ namespace dc::game
     // void MenuCharaMDSBuild2(int chara, int motion): the pack read for the slot found, its textures loaded (the
     // block `motion` emptied first), the character made from it (texture base 0xDC00), lit, placed and scaled from
     // the tables at 0x293AE0 and 0x293B40, its motion set, a step taken; the first character's cloth settled twice.
-    DC_FUNCTION(0x20e280, "MenuCharaMDSBuild2__Fii", void, MenuCharaMDSBuild2, (int chara, int motion))
+    DC_FUNCTION(0x20e280, "MenuCharaMDSBuild2__Fii", void, MenuCharaMDSBuild2, (int chara2, int motion2))
     {
         Frame<0x1a0> frame;
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0x6c);
         World &w = world();
-        sprintf(int(frame + 0x40), int(0x29e090), int(chara + 1));
+        sprintf(int(frame + 0x40), int(0x29e090 /* "c0%ddmenu.img" */), int(chara2 + 1));
         int i = 2702000;
-        int i2 = frame + 0x60;
+        int i2 = textureFileEntry.address;
         int i3 = 2;
         do
         {
@@ -72,28 +68,28 @@ namespace dc::game
             i2 += 16;
         } while (turn(i3 > 0));
         *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
-        Member(TextureFileEntry, slot, frame + 0x64) = motion;
-        Member(TextureFileEntry, slot, frame + 0x70) = motion;
+        textureFileEntry->slot = motion2;
+        textureFileEntry2->slot = motion2;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(w.menuCharaSlot));
-        Pointer<TextureFileEntry>(frame + 0x6c)->name = GetPackFile2(readBGFile->data, frame + 0x40, frame + 0x19c);
-        CTextureManager_DeleteTextureBlock(kTextures, motion);
-        CTextureManager_CleanUpTextureList(kTextures);
-        CTextureManager_LoadTextureBlockEX(kTextures, -1, frame + 0x60);
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, frame + 0x40, frame + 0x19c);
+        CTextureManager_DeleteTextureBlock(TexManager, motion2);
+        CTextureManager_CleanUpTextureList(TexManager);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         // The character's data follows the pack's (its size rounded down to 16, then 16 more).
         int data = readBGFile->data;
-        int n = data + ((int(readBGFile->size) >> 4) << 4) + 16;
-        sprintf(int(frame + 0x40), int(0x29e0a0), int(chara + 1));
-        CCharacter_Initialize(kChara);
+        int n = data + ((readBGFile->size >> 4) << 4) + 16;
+        sprintf(int(frame + 0x40), int(0x29e0a0 /* "c0%ddmenu.cfg" */), int(chara2 + 1));
+        CCharacter_Initialize(MenuCharaFrame);
         // The character's allocator (0x1D90410): from the data's end, 0xDC00 bytes, nothing used.
         menuExCashBuffer().base = n;
         menuExCashBuffer().size = 56320;
         menuExCashBuffer().used = 0;
-        CCharacter_LoadPackData2(kChara, data, frame + 0x40, 0x1d90410, 0x1d90410, 0);
+        CCharacter_LoadPackData2(MenuCharaFrame, data, frame + 0x40, MenuExCashBuffer, MenuExCashBuffer, 0);
         CFrameAttr_construct(frame + 0x90);
         *Pointer<uint8_t>(frame + 0x9c) = 1;
         *Pointer<uint8_t>(frame + 0x98) = 0;
         *Pointer<uint8_t>(frame + 0x9b) = 0;
-        int rootFrame = menuCharaFrame().rootFrame;
+        int rootFrame = menuCharaFrame().rootFrame.address;
         if (rootFrame)
             CFrame_SetAttr(rootFrame, frame + 0x90, 1, 4);
         int i4 = 0x293ae0;
@@ -101,12 +97,12 @@ namespace dc::game
         int i6 = 3;
         do
         {
-            Quad quad2 = *Pointer<Quad>(i4);
-            Quad quad3 = *Pointer<Quad>(i4 + 16);
+            Quad quad = *Pointer<Quad>(i4);
+            Quad quad2 = *Pointer<Quad>(i4 + 16);
             i4 += 32;
             i6--;
-            *Pointer<Quad>(i5) = quad2;
-            *Pointer<Quad>(i5 + 16) = quad3;
+            *Pointer<Quad>(i5) = quad;
+            *Pointer<Quad>(i5 + 16) = quad2;
             i5 += 32;
         } while (turn(i6 > 0));
         int i7 = 0x293b40;
@@ -114,21 +110,21 @@ namespace dc::game
         int i9 = 4;
         do
         {
-            Quad quad4 = *Pointer<Quad>(i7);
+            Quad quad = *Pointer<Quad>(i7);
             i7 += 16;
             i9--;
-            *Pointer<Quad>(i8) = quad4;
+            *Pointer<Quad>(i8) = quad;
             i8 += 16;
         } while (turn(i9 > 0));
         *Pointer<uint64_t>(i8) = *Pointer<uint64_t>(i7);
-        CCharacter_SetPosition(kChara, (chara << 4) + (frame + 0) + 240);
-        SetNowCharaMotionNo(chara);
-        CCharacter_SetScale(kChara, chara * 12 + (frame + 0) + 336);
-        CCharacter_Step(kChara);
-        if (chara)
+        CCharacter_SetPosition(MenuCharaFrame, (chara2 << 4) + (frame + 0) + 240);
+        SetNowCharaMotionNo(chara2);
+        CCharacter_SetScale(MenuCharaFrame, chara2 * 12 + (frame + 0) + 336);
+        CCharacter_Step(MenuCharaFrame);
+        if (chara2)
             return;
-        CCharacter_ClothStep(kChara, -1);
-        CCharacter_ClothStep(kChara, 0);
+        CCharacter_ClothStep(MenuCharaFrame, -1);
+        CCharacter_ClothStep(MenuCharaFrame, 0);
     }
     // void CharaChangeInitToGL2(int load): the battle's character change (to the second slot). Its buffer starts at
     // CharaChangeInitToGL's; with load, "weapon" (0x29E138) is read into it first (LoadFileBGMenuData, aligned as the
@@ -139,19 +135,20 @@ namespace dc::game
     DC_FUNCTION(0x20e8b0, "CharaChangeInitToGL2__Fi", void, CharaChangeInitToGL2, (int load))
     {
         Frame<0x20> frame;
+        Pointer<CharaChangeInitToGL2Frame> charaChangeInitToGL2Frame(frame + 0x0);
         World &w = world();
         w.charaChangeBuffer = w.charaChangeStart;
         if (load)
         {
             w.charaChangeBuffer = MenuCalcBufAlignment(w.charaChangeBuffer);
-            Member(CharaChangeInitToGL2Frame, fileSize, frame + 0x1c) = LoadFileBGMenuData(0x29e138, w.charaChangeBuffer);
-            w.charaChangeBuffer = w.charaChangeBuffer + ((int(Member(CharaChangeInitToGL2Frame, fileSize, frame + 0x1c)) >> 4) << 4) + 16;
+            charaChangeInitToGL2Frame->fileSize = LoadFileBGMenuData(0x29e138 /* "wepicon.img" */, w.charaChangeBuffer);
+            w.charaChangeBuffer = w.charaChangeBuffer + ((charaChangeInitToGL2Frame->fileSize >> 4) << 4) + 16;
         }
         w.charaChangeVoice = w.charaChangeBuffer;
         w.charaChangeVoice = MenuCalcBufAlignment(w.charaChangeVoice);
         if (SndVoiceLoadBG(w.charaChangeChara, w.charaChangeVoice, frame + 0x1c))
             return;
-        printf(int(0x29e150));
+        printf(int(0x29e150 /* "*** voice read err \n" */));
     }
     // int StartReadWepMDS(P1 *buffer, int chara): any background read finished (or broken off when one runs); the
     // character's weapon model "commenu/c<0x2939D0's name>wtes.chr" read into the buffer (aligned as the menu
@@ -159,13 +156,15 @@ namespace dc::game
     // the weapon effect's buffer past that and its read started. 0 when a file is missing, else 1. The name lists
     // copied to sp + 0x70 (6 words) and sp + 0xD0; the paths built at sp + 0x30 (from the 64 bytes at 0x293990) and
     // sp + 0x90; the size at sp + 0xEC. s1 the buffer, s0 the character (times 4).
-    DC_FUNCTION(0x20d1d0, "StartReadWepMDS__FP1i", int, StartReadWepMDS, (int buffer, int chara))
+    DC_FUNCTION(0x20d1d0, "StartReadWepMDS__FP1i", int, StartReadWepMDS, (int buffer2, int chara2))
     {
         Frame<0xf0> frame;
+        Pointer<StartReadWepMdsFrame> startReadWepMdsFrame(frame + 0x0);
+        Pointer<FileSize> fileSize(frame + 0xec);
         World &w = world();
         if (ReadBGSync() == 1)
             BreakReadBG();
-        int i = 0x293990;
+        int i = 0x293990 /* "commenu/c" */;
         int i2 = frame + 0x30;
         int i3 = 4;
         do
@@ -176,30 +175,27 @@ namespace dc::game
             *Pointer<Quad>(i2) = quad;
             i2 += 16;
         } while (turn(i3 > 0));
-        int n = frame + 0x70;
-        uint64_t n2 = *Pointer<uint64_t>(0x2939e0);
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x2939d0);
-        *Pointer<uint64_t>(n + 16) = n2;
-        int n3 = chara << 2;
-        strcat(frame + 0x30, Pointer<StartReadWepMdsFrame>(n3 + (frame + 0))->modelNames[0]);
-        strcat(frame + 0x30, 0x29de30);
-        w.wepMdsBuffer = MenuCalcBufAlignment(buffer);
+        uint64_t n = *Pointer<uint64_t>(0x2939e0);
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x2939d0);
+        *Pointer<uint64_t>(frame + 0x70 + 16) = n;
+        strcat(frame + 0x30, startReadWepMdsFrame->modelNames[chara2]);
+        strcat(frame + 0x30, 0x29de30 /* "wtes.chr" */);
+        w.wepMdsBuffer = MenuCalcBufAlignment(buffer2);
         StartReadBG();
-        if (!LoadFileBG(frame + 0x30, buffer, frame + 0xec))
+        if (!LoadFileBG(frame + 0x30, buffer2, fileSize))
             return 0;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer + (((int(Pointer<FileSize>(frame + 0xec)->size) >> 4) + 1) << 4));
+        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2 + (((fileSize->size >> 4) + 1) << 4));
         GetPathReadDifferntLang(frame + 0x90);
-        int n4 = frame + 0xd0;
-        uint64_t n5 = *Pointer<uint64_t>(0x293a00);
-        *Pointer<Quad>(n4) = *Pointer<Quad>(0x2939f0);
-        *Pointer<uint64_t>(n4 + 16) = n5;
-        strcat(frame + 0x90, Pointer<StartReadWepMdsFrame>(n3 + (frame + 0))->textureNames[0]);
-        strcat(frame + 0x90, 0x29de40);
-        if (!LoadFileBG(frame + 0x90, menuCalcBufAlignment, frame + 0xec))
+        uint64_t n2 = *Pointer<uint64_t>(0x293a00);
+        *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x2939f0);
+        *Pointer<uint64_t>(frame + 0xd0 + 16) = n2;
+        strcat(frame + 0x90, startReadWepMdsFrame->textureNames[chara2]);
+        strcat(frame + 0x90, 0x29de40 /* "2.img" */);
+        if (!LoadFileBG(frame + 0x90, menuCalcBufAlignment, fileSize))
             return 0;
         if (!w.menuMode)
         {
-            SetWepEffectMenuReadBuf(menuCalcBufAlignment + (((int(Pointer<FileSize>(frame + 0xec)->size) >> 4) + 1) << 4));
+            SetWepEffectMenuReadBuf(menuCalcBufAlignment + (((fileSize->size >> 4) + 1) << 4));
             DngWepEffectReadStart();
         }
         return 1;
@@ -233,7 +229,7 @@ namespace dc::game
         // Its three weapon models, each after the last; the third is the one it holds.
         const auto held = [&](int c) {
             const int slot = Pointer<CDngStatusData>(w.dunStatus)->weaponSlots[c];
-            return Pointer<WeaponHave>(w.dunStatus + c * 0xaa8 + int8_t(slot) * 0xf8 + 0x450c);
+            return Pointer<WeaponHave>(w.dunStatus.address + c * 0xaa8 + int8_t(slot) * 0xf8 + 0x450c);
         };
         const auto load = [&](int weapon, uint32_t from, uint32_t &next) {
             BtGetWeaponNamePath2(name, texture, chara, weapon);
@@ -266,17 +262,16 @@ namespace dc::game
     DC_FUNCTION(0x20e960, "BtMenuLoadChara__Fv", void, BtMenuLoadChara, ())
     {
         World &w = world();
-        Pointer<CDngStatusData>(w.dunStatus)->chara = w.charaChangeChara;
+        w.dunStatus->chara = w.charaChangeChara;
         LoadChara2(w.charaChangeChara, 0, w.charaChangeFile, w.charaChangeWeapon0, w.charaChangeWeapon1, w.charaChangeWeapon2);
         SetWeaponAttachStatus(w.nowWeaponHave);
-        CWeaponEffect_InitSet(0x1e58f40, Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, 0x29e168, 0x29e170);
+        CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, 0x29e168 /* "dcol0" */, 0x29e170 /* "dcol1" */);
         SetWeaponColor();
         MainChara_Effect(w.wepEffectPointer, w.wepEffectBuffer, 0);
     }
     // The weapon effect's pointer (Get_Main_EffectPtr's) and its file's buffer.
     DC_FUNCTION(0x20d070, "GetDngWepEffectPointer__Fv", void, GetDngWepEffectPointer, ())
     {
-
     }
     DC_FUNCTION(0x20d080, "GetWepEffectMenuReadBuf__Fv", int, GetWepEffectMenuReadBuf, ())
     {
@@ -294,11 +289,10 @@ namespace dc::game
     {
         Frame<0x60> frame;
         World &w = world();
-        Pointer<CDngStatusData> menuUserStatus(w.menuUserStatus);
-        int chara = int8_t(menuUserStatus->chara);
-        int weaponSlots = int8_t(Pointer<CDngStatusData>(chara + menuUserStatus.address)->weaponSlots[0]);
-        w.wepEffectPointer = Get_Main_EffectPtr(chara, int8_t(Pointer<WeaponHave>(menuUserStatus.address + chara * 2728 + 17676 + weaponSlots * 248)->element));
-        sprintf(int(frame + 0x10), int(0x29ddb0), int(w.wepEffectPointer));
+        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
+        int chara2 = menuUserStatus->chara;
+        w.wepEffectPointer = Get_Main_EffectPtr(chara2, menuUserStatus->charaWeapons[chara2].weapons[Pointer<CDngStatusData>(chara2 + menuUserStatus.address)->weaponSlots[0]].element);
+        sprintf(int(frame + 0x10), int(0x29ddb0 /* "dun/mainchara/wep_eff/%s.chr" */), int(w.wepEffectPointer));
         w.wepEffectBuffer = GetWepEffectMenuReadBuf();
         w.wepEffectBuffer = MenuCalcBufAlignment(w.wepEffectBuffer);
         LoadFileBG(frame + 0x10, w.wepEffectBuffer, frame + 0x5c);
@@ -318,14 +312,14 @@ namespace dc::game
     // SetItemMenuOldAmbient(): it calls MGSetAmbient.
     DC_FUNCTION(0x20e170, "SetItemMenuOldAmbient__Fv", void, SetItemMenuOldAmbient, ())
     {
-        MGSetAmbient(0x1d9eed0);
+        MGSetAmbient(MenuCharaOldAmbient);
     }
 
     // GetCharaChangeReadCharaFilePath(char *, int): it calls strcpy, strcat.
     DC_FUNCTION(0x20e530, "GetCharaChangeReadCharaFilePath__FPci", void, GetCharaChangeReadCharaFilePath, (int a0, int a1))
     {
-        strcpy(a0, 0x293b90);
-        strcat(a0, *Pointer<uint32_t>((a1 << 2) + 0x293bd0));
-        strcat(a0, 0x29df18);
+        strcpy(a0, readFilePath.address);
+        strcat(a0, charaFile[a1]);
+        strcat(a0, 0x29df18 /* ".chr" */);
     }
 }

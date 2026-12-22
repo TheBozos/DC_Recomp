@@ -3,6 +3,7 @@
 // effect's draw, and CDungeonParts' draw.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -15,23 +16,13 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // CMapObject::CMapObject(): a map object set up (CObject's, then its own vtable and fields).
     DC_FUNCTION(0x157970, "__ct__10CMapObjectFv", int, CMapObject_construct, (Pointer<CMapObject> self))
     {
         CObject_construct2(self, 1.0f);
-        self->vtable = 0x2a1530;
+        self->vtable = CObjectFrameVtable;
         CObjectFrame_Initialize(self, 0);
-        self->vtable = 0x2a1490;
+        self->vtable = CMapObjectVtable.as<CObjectFrameVtbl>();
         CMapObject_Initialize(self);
         return self.address;
     }
@@ -46,14 +37,14 @@ namespace dc::game
         self->shadeFrame = 0;
         self->collisionFrame = 0;
         self->collisionFrame2 = 0;
-        self->shadowY = Float(-8.0f).bits;
+        self->shadowY = -8.0f;
     }
 
     // CMapParts::CMapParts(): a map part set up (CMapObject's, then its own vtable).
     DC_FUNCTION(0x19a960, "__ct__9CMapPartsFv", int, CMapParts_construct, (Pointer<CMapParts> self))
     {
         CMapObject_construct(self);
-        self->vtable = 0x2a1680;
+        self->vtable = CMapPartsVtable.as<CObjectFrameVtbl>();
         CMapParts_Initialize(self);
         return self.address;
     }
@@ -62,19 +53,19 @@ namespace dc::game
     DC_FUNCTION(0x19a8c0, "Initialize__9CMapPartsFv", void, CMapParts_Initialize, (Pointer<CMapParts> self))
     {
         CMapObject_Initialize(self);
-        self->partsInfo = 0;
+        self->partsInfo = nullptr;
         self->lastLodFrame = 0;
         self->word100 = 0;
-        self->subFrame = 0;
+        self->subFrame = nullptr;
         self->word1D4 = 0;
-        self->unitSize = 0;
+        self->unitSize = 0.0f;
         self->turns = 0;
         self->word114 = 0;
         self->partsKind = 0;
         self->areaNo = -1;
         self->partsNo = -1;
-        self->liftY = 0;
-        self->word120 = Float(-1.0f).bits;
+        self->liftY = 0.0f;
+        self->word120 = -1.0f;
         int i = 0;
         for (;;)
         {
@@ -85,9 +76,8 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            Pointer<CMapParts> mapParts((i << 2) + self.address);
-            mapParts->effectUsed[0] = 0;
-            mapParts->effects[0] = 0;
+            self->effectUsed[i] = 0;
+            self->effects[i] = nullptr;
             i++;
         }
     }
@@ -99,18 +89,18 @@ namespace dc::game
         self->changed = 0;
         int i = 1;
         self->visible = 1;
-        self->frames[0] = a1;
+        self->frames[0] = Pointer<CFrameVu1>(a1);
         for (;;)
         {
             if (i >= 4)
             {
-                self->scaleX = Float(1.0f).bits;
-                self->scaleY = Float(1.0f).bits;
-                self->scaleZ = Float(1.0f).bits;
+                self->scaleX = 1.0f;
+                self->scaleY = 1.0f;
+                self->scaleZ = 1.0f;
                 return;
             }
             loopTurned();
-            self->frames[i] = 0;
+            self->frames[i] = nullptr;
             i++;
         }
     }
@@ -119,33 +109,32 @@ namespace dc::game
     DC_FUNCTION(0x19aec0, "CheckBox2__9CMapPartsFP7CBoxVu0", int, CMapParts_CheckBox2, (Pointer<CMapParts> self, Pointer<BoxCorners> a1))
     {
         Frame<0x100> frame;
-        RotMatrixY(frame + 0x60, asFloat(self->rotationY));
-        sceVu0CopyVector(frame + 0xa0, self.address + 320);
-        int n = frame + 0xb0;
-        sceVu0CopyVector(n, self.address + 320);
-        int n2 = frame + 0xc0;
-        sceVu0CopyVector(n2, self.address + 304);
-        int n3 = frame + 0xd0;
-        sceVu0CopyVector(n3, self.address + 304);
-        Member(FVector, z, frame + 0xb8) = self->bboxMaxZ;
-        Member(FVector, z, frame + 0xc8) = self->bboxMinZ;
-        sceVu0CopyVector(frame + 0x90, self.address + 16);
-        Member(FMatrix, m33, frame + 0x9c) = Float(1.0f).bits;
-        self->bboxMinW = 0x3f800000;
-        self->bboxMaxW = 0x3f800000;
-        int n4 = frame + 0xa0;
-        sceVu0ApplyMatrix(n4, frame + 0x60, n4);
-        sceVu0ApplyMatrix(n, frame + 0x60, n);
-        sceVu0ApplyMatrix(n2, frame + 0x60, n2);
-        sceVu0ApplyMatrix(n3, frame + 0x60, n3);
-        VectorMaxMin3(frame + 0xe0, frame + 0xf0, frame + 0xa0, n, n2, n3);
-        if (asFloat(*Pointer<uint32_t>(frame + 0xe0)) < asFloat(a1->minX))
+        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xc0);
+        RotMatrixY(matrix, self->rotationY);
+        sceVu0CopyVector(frame + 0xa0, int(AddressOf(self, bboxMinX).address));
+        sceVu0CopyVector(vector.address, int(AddressOf(self, bboxMinX).address));
+        sceVu0CopyVector(vector2.address, int(AddressOf(self, bboxMaxX).address));
+        sceVu0CopyVector(frame + 0xd0, int(AddressOf(self, bboxMaxX).address));
+        vector->z = self->bboxMaxZ;
+        vector2->z = self->bboxMinZ;
+        sceVu0CopyVector(frame + 0x90, int(AddressOf(self, positionX).address));
+        matrix->m33 = 1.0f;
+        self->bboxMinW = 1.0f;
+        self->bboxMaxW = 1.0f;
+        sceVu0ApplyMatrix(frame + 0xa0, matrix.address, frame + 0xa0);
+        sceVu0ApplyMatrix(vector.address, matrix.address, vector.address);
+        sceVu0ApplyMatrix(vector2.address, matrix.address, vector2.address);
+        sceVu0ApplyMatrix(frame + 0xd0, matrix.address, frame + 0xd0);
+        VectorMaxMin3(frame + 0xe0, frame + 0xf0, frame + 0xa0, vector, vector2, frame + 0xd0);
+        if (asFloat(*Pointer<uint32_t>(frame + 0xe0)) < a1->minX)
             return 0;
-        if (asFloat(*Pointer<uint32_t>(frame + 0xe8)) < asFloat(a1->minZ))
+        if (asFloat(*Pointer<uint32_t>(frame + 0xe8)) < a1->minZ)
             return 0;
-        if (asFloat(*Pointer<uint32_t>(frame + 0xf0)) > asFloat(a1->maxX))
+        if (asFloat(*Pointer<uint32_t>(frame + 0xf0)) > a1->maxX)
             return 0;
-        if (asFloat(*Pointer<uint32_t>(frame + 0xf8)) <= asFloat(a1->maxZ))
+        if (asFloat(*Pointer<uint32_t>(frame + 0xf8)) <= a1->maxZ)
             return 1;
         return 0;
     }
@@ -154,69 +143,66 @@ namespace dc::game
     DC_FUNCTION(0x19b0a0, "DrawLOD__9CMapPartsFPfiiPi", void, CMapParts_DrawLOD, (Pointer<CMapParts> self, int a1, int a2, int a3, int a4))
     {
         Frame<0xa0> frame;
-        if (int(self->index) < 0)
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector2(frame + 0x80);
+        if (self->index < 0)
             return;
         if (!self->shown)
             return;
-        sceVu0CopyVector(frame + 0x60, self.address + 16);
-        sceVu0CopyVector(frame + 0x90, self.address + 96);
-        sceVu0CopyVector(frame + 0x70, frame + 0x60);
-        if (asFloat(self->liftY) > 0.0f)
+        sceVu0CopyVector(frame + 0x60, int(AddressOf(self, positionX).address));
+        sceVu0CopyVector(frame + 0x90, int(AddressOf(self, rotationX).address));
+        sceVu0CopyVector(vector.address, frame + 0x60);
+        if (self->liftY > 0.0f)
         {
-            Member(FVector, w, frame + 0x7c) = Float(1.0f).bits;
-            sceVu0ApplyMatrix(frame + 0x80, 0x1c75530, frame + 0x70);
-            Float f = asFloat(Member(FVector, z, frame + 0x88)) / 1000.0f;
-            if (f < asFloat(*Pointer<uint32_t>(0x2a1870)))
-                f = asFloat(*Pointer<uint32_t>(0x2a1908));
-            if (f > 2.0f)
-                f = 2.0f;
-            Float liftY = asFloat(self->liftY);
+            vector->w = 1.0f;
+            sceVu0ApplyMatrix(vector2.address, 0x1c75530, vector.address);
+            Float f2 = vector2->z / 1000.0f;
+            if (f2 < 0.1f)
+                f2 = 0.02f;
+            if (f2 > 2.0f)
+                f2 = 2.0f;
+            Float liftY = self->liftY;
             if (liftY <= 1.0f)
-                Member(FVector, y, frame + 0x74) = (asFloat(Member(FVector, y, frame + 0x74)) + f * liftY).bits;
+                vector->y += f2 * liftY;
             else
-                Member(FVector, y, frame + 0x74) = (asFloat(Member(FVector, y, frame + 0x74)) + asFloat(*Pointer<uint32_t>(0x2a1870))).bits;
+                vector->y += 0.1f;
         }
-        sceVu0CopyVector(self.address + 16, frame + 0x70);
-        sceVu0CopyVector(self.address + 96, frame + 0x90);
+        sceVu0CopyVector(int(AddressOf(self, positionX).address), vector.address);
+        sceVu0CopyVector(int(AddressOf(self, rotationX).address), frame + 0x90);
         CObjectFrame_DrawLOD(self, a1, a2, a3, a4);
-        sceVu0CopyVector(self.address + 16, frame + 0x60);
+        sceVu0CopyVector(int(AddressOf(self, positionX).address), frame + 0x60);
     }
 
     // void CMapParts::DrawEffect(CCamera *, float, CEffectGroup *): the part's edit effect drawn when it has one.
     DC_FUNCTION(0x19b550, "DrawEffect__9CMapPartsFP7CCamerafP12CEffectGroup", void, CMapParts_DrawEffect, (Pointer<CMapParts> self, int a1, Float a2, int a3))
     {
         Frame<0x90> frame;
-        if (int(self->index) < 0)
+        Pointer<FVector> vector(frame + 0x80);
+        if (self->index < 0)
             return;
         if (!self->shown)
             return;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 24); i++)
         {
-            if (i >= 24)
-                return;
-            loopTurned();
-            Pointer<CMapParts> mapParts((i << 2) + self.address);
-            int effectUsed = mapParts->effectUsed[0];
+            int effectUsed = self->effectUsed[i];
             if (effectUsed < 0)
                 return;
             if (effectUsed)
             {
-                int effects = mapParts->effects[0];
+                int effects = self->effects[i].address;
                 if (effects && CheckEditEffect(effects, a2))
                 {
-                    sceVu0CopyVector(frame + 0x70, self.address + 16);
-                    sceVu0CopyVector(frame + 0x80, self.address + 96);
-                    int frames = self->frames[0];
+                    sceVu0CopyVector(frame + 0x70, int(AddressOf(self, positionX).address));
+                    sceVu0CopyVector(vector.address, int(AddressOf(self, rotationX).address));
+                    int frames = self->frames[0].address;
                     if (frames)
                     {
                         CFrame_SetPosition(frames, frame + 0x70);
-                        CFrame_SetRotation(self->frames[0], asFloat(Pointer<FVector>(frame + 0x80)->x), asFloat(Member(FVector, y, frame + 0x84)), asFloat(Member(FVector, z, frame + 0x88)));
+                        CFrame_SetRotation(self->frames[0], vector->x, vector->y, vector->z);
                     }
                     DrawEditEffect(effects, a1, a3);
                 }
             }
-            i++;
         }
     }
 
@@ -224,34 +210,27 @@ namespace dc::game
     DC_FUNCTION(0x1c16d0, "Draw__13CDungeonPartsFv", void, CDungeonParts_Draw, (Pointer<CDungeonParts> self))
     {
         Frame<0x60> frame;
-        int i = 0;
-        for (;;)
+        Pointer<FVector> vector(frame + 0x50);
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i >= 6)
-                return;
-            loopTurned();
-            Pointer<CDungeonParts> dungeonParts((i << 2) + self.address);
-            int n = dungeonParts.address + 432;
-            int subFrames = dungeonParts->subFrames[0];
+            int subFrames = self->subFrames[i].address;
             if (subFrames)
             {
-                int fptosi2 = fptosi(Float(int16_t(self->turns)) + asFloat(dungeonParts->subTurns[0]));
+                int fptosi2 = fptosi(Float(self->turns) + self->subTurns[i]);
                 if (fptosi2 >= 4)
                     fptosi2 -= 3;
-                Float f = Float(fptosi2);
-                if (3.0f == f)
-                    f = -1.0f;
-                CFrame_SetRotation(subFrames, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * f) / 180.0f, 0.0f);
-                sceVu0CopyVector(frame + 0x50, self.address + 240);
-                int n2 = (i << 4) + self.address;
-                Pointer<FVector>(frame + 0x50)->x = (asFloat(Pointer<FVector>(frame + 0x50)->x) + asFloat(Pointer<FVector>(n2 + 272)->x)).bits;
-                Member(FVector, y, frame + 0x54) = (asFloat(Member(FVector, y, frame + 0x54)) + asFloat(Member(FVector, y, uint32_t(n2 + 276)))).bits;
-                Member(FVector, z, frame + 0x58) = (asFloat(Member(FVector, z, frame + 0x58)) + asFloat(Member(FVector, z, uint32_t(n2 + 280)))).bits;
-                Member(FVector, w, frame + 0x5c) = Float(1.0f).bits;
-                CFrame_SetPosition(Element(CDungeonParts, subFrames, uint32_t(n)), frame + 0x50);
-                MGDraw(Element(CDungeonParts, subFrames, uint32_t(n)));
+                Float f2 = Float(fptosi2);
+                if (3.0f == f2)
+                    f2 = -1.0f;
+                CFrame_SetRotation(subFrames, 0.0f, 3.1415927f * (-90.0f * f2) / 180.0f, 0.0f);
+                sceVu0CopyVector(vector.address, int(AddressOf(self, posX).address));
+                vector->x += self->subOffsets[i].x;
+                vector->y += self->subOffsets[i].y;
+                vector->z += self->subOffsets[i].z;
+                vector->w = 1.0f;
+                CFrame_SetPosition(self->subFrames[i], vector);
+                MGDraw(self->subFrames[i]);
             }
-            i++;
         }
     }
 
@@ -260,31 +239,31 @@ namespace dc::game
     {
         self->matrixValid = 0;
         self->noRotation = 1;
-        self->word140 = 0;
-        self->brother = 0;
-        self->child = 0;
-        self->parent = 0;
-        self->scaleW = 0x3f800000;
-        self->scaleZ = Float(1.0f).bits;
-        self->scaleY = 0x3f800000;
-        self->scaleX = 0x3f800000;
+        self->word140 = nullptr;
+        self->brother = nullptr;
+        self->child = nullptr;
+        self->parent = nullptr;
+        self->scaleW = 1.0f;
+        self->scaleZ = 1.0f;
+        self->scaleY = 1.0f;
+        self->scaleX = 1.0f;
         self->posW = 0;
-        self->posZ = 0;
-        self->posY = 0;
-        self->posX = 0;
+        self->posZ = 0.0f;
+        self->posY = 0.0f;
+        self->posX = 0.0f;
         self->word23C = 0;
-        self->rotZ = 0;
-        self->rotY = 0;
-        self->rotX = 0;
-        self->boxAZ = 0;
-        self->boxAY = 0;
-        self->boxAX = 0;
-        self->boxBZ = 0;
-        self->boxBY = 0;
-        self->boxBX = 0;
-        sceVu0UnitMatrix(self.address + 336);
-        sceVu0UnitMatrix(self.address + 400);
-        sceVu0UnitMatrix(self.address + 464);
+        self->rotZ = 0.0f;
+        self->rotY = 0.0f;
+        self->rotX = 0.0f;
+        self->boxAZ = 0.0f;
+        self->boxAY = 0.0f;
+        self->boxAX = 0.0f;
+        self->boxBZ = 0.0f;
+        self->boxBY = 0.0f;
+        self->boxBX = 0.0f;
+        sceVu0UnitMatrix(int(AddressOf(self, gap144[12]).address));
+        sceVu0UnitMatrix(int(AddressOf(self, gap144[76]).address));
+        sceVu0UnitMatrix(int(AddressOf(self, gap144[140]).address));
         int i = 0;
         int n;
         for (;;)
@@ -293,16 +272,15 @@ namespace dc::game
             if (!n)
                 break;
             loopTurned();
-            int n2 = (i << 4) + self.address;
-            Pointer<FVector>(n2 + 48)->x = 0;
-            Member(FVector, y, uint32_t(n2 + 52)) = 0;
-            Member(FVector, z, uint32_t(n2 + 56)) = 0;
-            Member(FVector, w, uint32_t(n2 + 60)) = Float(1.0f).bits;
+            self->boxCorners[i].x = 0.0f;
+            self->boxCorners[i].y = 0.0f;
+            self->boxCorners[i].z = 0.0f;
+            self->boxCorners[i].w = 1.0f;
             i++;
         }
-        CFrameAttr_Initialize(self.address + 176);
+        CFrameAttr_Initialize(AddressOf(self, attr));
         self->collisionFlags = 1;
-        self->collision = 0;
+        self->collision = nullptr;
         self->name = 0;
         self->rotType = 0;
         self->touched = 0;
@@ -315,7 +293,7 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 6); i++)
         {
-            int subFrames = self->subFrames[i];
+            int subFrames = self->subFrames[i].address;
             if (subFrames)
             {
                 int frame2 = CFrame_SearchFrame(subFrames, a1);
@@ -323,19 +301,19 @@ namespace dc::game
                     return frame2;
             }
         }
-        int mainFrame = self->mainFrame;
+        int mainFrame = self->mainFrame.address;
         if (mainFrame)
         {
-            int frame3 = CFrame_SearchFrame(mainFrame, a1);
-            if (frame3)
-                return frame3;
+            int frame2 = CFrame_SearchFrame(mainFrame, a1);
+            if (frame2)
+                return frame2;
         }
-        int extraFrame = self->extraFrame;
+        int extraFrame = self->extraFrame.address;
         if (extraFrame)
         {
-            int frame4 = CFrame_SearchFrame(extraFrame, a1);
-            if (frame4)
-                return frame4;
+            int frame2 = CFrame_SearchFrame(extraFrame, a1);
+            if (frame2)
+                return frame2;
         }
         return 0;
     }
@@ -343,9 +321,9 @@ namespace dc::game
     // CDungeonParts::SetHealZone(float *, float, float): it calls sceVu0CopyVector.
     DC_FUNCTION(0x1c1670, "SetHealZone__13CDungeonPartsFPfff", void, CDungeonParts_SetHealZone, (Pointer<CDungeonParts> self, int a1, Float a2, Float a3))
     {
-        sceVu0CopyVector(self.address + 400, a1);
-        self->healZoneWidth = a2.bits;
-        self->healZoneDepth = a3.bits;
+        sceVu0CopyVector(int(AddressOf(self, healZonePos).address), a1);
+        self->healZoneWidth = a2;
+        self->healZoneDepth = a3;
         self->hasHealZone = 1;
     }
 
@@ -354,55 +332,53 @@ namespace dc::game
     DC_FUNCTION(0x1c1850, "DrawCalc__13CDungeonPartsFiiii", void, CDungeonParts_DrawCalc, (Pointer<CDungeonParts> self, int a1, int a2, int a3, int a4))
     {
         Frame<0xa0> frame;
+        Pointer<FVector> vector(frame + 0x90);
         for (int i = 0; turn(i < 6); i++)
         {
-            Pointer<CDungeonParts> dungeonParts((i << 2) + self.address);
-            int n = dungeonParts.address + 432;
-            int subFrames = dungeonParts->subFrames[0];
+            int subFrames = self->subFrames[i].address;
             if (subFrames)
             {
-                int fptosi2 = fptosi(Float(int16_t(self->turns)) + asFloat(dungeonParts->subTurns[0]));
+                int fptosi2 = fptosi(Float(self->turns) + self->subTurns[i]);
                 if (fptosi2 >= 4)
                     fptosi2 -= 3;
-                Float f = Float(fptosi2);
-                if (3.0f == f)
-                    f = -1.0f;
-                CFrame_SetRotation(subFrames, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * f) / 180.0f, 0.0f);
-                sceVu0CopyVector(frame + 0x90, self.address + 240);
-                int n2 = (i << 4) + self.address;
-                Pointer<FVector>(frame + 0x90)->x = (asFloat(Pointer<FVector>(frame + 0x90)->x) + asFloat(Pointer<FVector>(n2 + 272)->x)).bits;
-                Member(FVector, y, frame + 0x94) = (asFloat(Member(FVector, y, frame + 0x94)) + asFloat(Member(FVector, y, uint32_t(n2 + 276)))).bits;
-                Member(FVector, z, frame + 0x98) = (asFloat(Member(FVector, z, frame + 0x98)) + asFloat(Member(FVector, z, uint32_t(n2 + 280)))).bits;
-                Member(FVector, w, frame + 0x9c) = Float(1.0f).bits;
-                CFrame_SetPosition(Element(CDungeonParts, subFrames, uint32_t(n)), frame + 0x90);
+                Float f2 = Float(fptosi2);
+                if (3.0f == f2)
+                    f2 = -1.0f;
+                CFrame_SetRotation(subFrames, 0.0f, 3.1415927f * (-90.0f * f2) / 180.0f, 0.0f);
+                sceVu0CopyVector(vector.address, int(AddressOf(self, posX).address));
+                vector->x += self->subOffsets[i].x;
+                vector->y += self->subOffsets[i].y;
+                vector->z += self->subOffsets[i].z;
+                vector->w = 1.0f;
+                CFrame_SetPosition(self->subFrames[i], vector);
             }
         }
-        int mainFrame = self->mainFrame;
+        int mainFrame = self->mainFrame.address;
         if (!mainFrame)
             return;
         if (a4 == 1)
         {
-            int i2 = a3 + int16_t(self->mainTurns);
-            if (i2 >= 4)
-                i2 -= 3;
-            if (i2 == 3)
-                i2 = -1;
-            CFrame_SetRotation(mainFrame, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * Float(i2)) / 180.0f, 0.0f);
+            int i = a3 + self->mainTurns;
+            if (i >= 4)
+                i -= 3;
+            if (i == 3)
+                i = -1;
+            CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(i)) / 180.0f, 0.0f);
             CFrame_SetPosition2(self->mainFrame, 160.0f * Float(a1), 0.0f, 160.0f * Float(a2));
             return;
         }
-        int fptosi3 = fptosi(asFloat(self->subTurns[0]) + Float(int16_t(self->mainTurns)));
-        if (fptosi3 >= 4)
-            fptosi3 -= 3;
-        if (fptosi3 == 3)
-            fptosi3 = -1;
-        CFrame_SetRotation(mainFrame, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * Float(fptosi3)) / 180.0f, 0.0f);
-        sceVu0CopyVector(frame + 0x90, self.address + 240);
-        Pointer<FVector>(frame + 0x90)->x = (asFloat(Pointer<FVector>(frame + 0x90)->x) + asFloat(self->subOffsets[0].x)).bits;
-        Member(FVector, y, frame + 0x94) = (asFloat(Member(FVector, y, frame + 0x94)) + asFloat(self->subOffsets[0].y)).bits;
-        Member(FVector, z, frame + 0x98) = (asFloat(Member(FVector, z, frame + 0x98)) + asFloat(self->subOffsets[0].z)).bits;
-        Member(FVector, w, frame + 0x9c) = Float(1.0f).bits;
-        CFrame_SetPosition(self->mainFrame, self.address + 272);
+        int fptosi2 = fptosi(self->subTurns[0] + Float(self->mainTurns));
+        if (fptosi2 >= 4)
+            fptosi2 -= 3;
+        if (fptosi2 == 3)
+            fptosi2 = -1;
+        CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(fptosi2)) / 180.0f, 0.0f);
+        sceVu0CopyVector(vector.address, int(AddressOf(self, posX).address));
+        vector->x += self->subOffsets[0].x;
+        vector->y += self->subOffsets[0].y;
+        vector->z += self->subOffsets[0].z;
+        vector->w = 1.0f;
+        CFrame_SetPosition(self->mainFrame, AddressOf(self, subOffsets[0]));
     }
 
     // CDungeonParts::initalize(): a leaf (no calls).
@@ -410,13 +386,12 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 6); i++)
         {
-            Pointer<CDungeonParts> dungeonParts((i << 2) + self.address);
-            dungeonParts->subFrames[0] = 0;
-            dungeonParts->subTurns[0] = 0;
+            self->subFrames[i] = nullptr;
+            self->subTurns[i] = 0.0f;
         }
         self->half000 = 0;
-        self->mainFrame = 0;
-        self->extraFrame = 0;
+        self->mainFrame = nullptr;
+        self->extraFrame = nullptr;
         self->half008 = 0;
         self->mainTurns = 0;
         self->pointCount = 0;
@@ -429,40 +404,31 @@ namespace dc::game
     // CDungeonMap::ClearNPC_Cash(): a leaf (no calls).
     DC_FUNCTION(0x1c1e70, "ClearNPC_Cash__11CDungeonMapFv", void, CDungeonMap_ClearNPC_Cash, (int self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 4)
-                return;
-            loopTurned();
+        for (int i = 0; turn(i < 4); i++)
             Member(DngNpc, drawCount, uint32_t(i * 4912 + self + 53520)) = 0;
-            i++;
-        }
     }
 
     // CDungeonMap::ReservNPC_Draw(int, float, float, float, int): a leaf (no calls).
-    DC_FUNCTION(0x1c1eb0, "ReservNPC_Draw__11CDungeonMapFifffi", void, CDungeonMap_ReservNPC_Draw, (int self, int a1, Float a2, Float a3, Float a4, int a5))
+    DC_FUNCTION(0x1c1eb0, "ReservNPC_Draw__11CDungeonMapFifffi", void, CDungeonMap_ReservNPC_Draw, (Pointer<DngNpc> self, int a1, Float a2, Float a3, Float a4, int a5))
     {
-        Pointer<DngNpc> dngNpc(a1 * 4912 + self);
-        if (!Member(DngNpc, setUp, uint32_t(dngNpc.address + 53188)))
+        if (!Member(DngNpc, setUp, a1 * 4912 + self.address + 53188))
             return;
-        if (!Member(DngNpc, on, uint32_t(dngNpc.address + 53192)))
+        if (!Member(DngNpc, on, a1 * 4912 + self.address + 53192))
             return;
-        if (!Member(DngNpc, chara.rootFrame, uint32_t(dngNpc.address + 48812)))
+        if (!Member(DngNpc, chara.rootFrame, a1 * 4912 + self.address + 48812))
             return;
-        int n = dngNpc.address + 53520;
-        dngNpc->drawPlaces[Member(DngNpc, drawCount, uint32_t(n)) + 3039].x = a2.bits;
-        dngNpc->drawPlaces[Member(DngNpc, drawCount, uint32_t(n)) + 3039].y = a3.bits;
-        dngNpc->drawPlaces[Member(DngNpc, drawCount, uint32_t(n)) + 3039].z = a4.bits;
-        Member(DngNpc, drawDirs[0], uint32_t((Member(DngNpc, drawCount, uint32_t(n)) << 2) + dngNpc.address + 53456)) = a5;
-        Member(DngNpc, drawCount, uint32_t(n))++;
+        self->drawPlaces[a1 * 307 + Member(DngNpc, drawCount, a1 * 4912 + self.address + 53520) + 3039].x = a2;
+        self->drawPlaces[a1 * 307 + Member(DngNpc, drawCount, a1 * 4912 + self.address + 53520) + 3039].y = a3;
+        self->drawPlaces[a1 * 307 + Member(DngNpc, drawCount, a1 * 4912 + self.address + 53520) + 3039].z = a4;
+        Member(DngNpc, drawDirs[0], (Member(DngNpc, drawCount, a1 * 4912 + self.address + 53520) << 2) + (a1 * 4912 + self.address) + 53456) = a5;
+        Member(DngNpc, drawCount, a1 * 4912 + self.address + 53520)++;
     }
 
     // CMapParts::SetRotY(int): a leaf (no calls).
     DC_FUNCTION(0x19a850, "SetRotY__9CMapPartsFi", void, CMapParts_SetRotY, (Pointer<CMapParts> self, int a1))
     {
         self->turns = a1;
-        callAt<void>(Pointer<CObjectFrameVtbl>(self->vtable)->setRotationXyz, int(self.address), a1, Float(0.0f), Float(0.5f * (asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(a1))), Float(0.0f));
+        callAt<void>(self->vtable->setRotationXyz, int(self.address), a1, Float(0.0f), Float(0.5f * (3.1415927f * Float(a1))), Float(0.0f));
     }
 
     // CMapParts::GetRotY(): a leaf (no calls).
@@ -475,7 +441,7 @@ namespace dc::game
     DC_FUNCTION(0x19a9b0, "FrameObjectOnOff__9CMapPartsFPci", void, CMapParts_FrameObjectOnOff, (Pointer<CMapParts> self, int a1, int a2))
     {
         CMapObject_FrameObjectOnOff(self, a1, a2);
-        int subFrame = self->subFrame;
+        int subFrame = self->subFrame.address;
         if (!subFrame)
             return;
         Pointer<CFrame> frame2(CFrame_SearchFrame(subFrame, a1));
@@ -487,7 +453,7 @@ namespace dc::game
     // CMapParts::GetWidth(): a leaf (no calls).
     DC_FUNCTION(0x19aa20, "GetWidth__9CMapPartsFv", int, CMapParts_GetWidth, (Pointer<CMapParts> self))
     {
-        Pointer<EditPartRecord> partsInfo(self->partsInfo);
+        Pointer<EditPartRecord> partsInfo = self->partsInfo;
         if (!partsInfo)
             return 1;
         int turns = self->turns;
@@ -502,7 +468,7 @@ namespace dc::game
     // CMapParts::GetHeight(): a leaf (no calls).
     DC_FUNCTION(0x19aa80, "GetHeight__9CMapPartsFv", int, CMapParts_GetHeight, (Pointer<CMapParts> self))
     {
-        Pointer<EditPartRecord> partsInfo(self->partsInfo);
+        Pointer<EditPartRecord> partsInfo = self->partsInfo;
         if (!partsInfo)
             return 1;
         int turns = self->turns;
@@ -530,84 +496,77 @@ namespace dc::game
                 if (turns)
                 {
                     if (turns == -1)
-                        n = *Pointer<uint8_t>(*Pointer<uint32_t>(Pointer<EditPartRecord>(self->partsInfo)->header + 60) + a2 + height * (width - a1 - 1));
+                        n = *Pointer<uint8_t>(self->partsInfo->header->cellMap + a2 + height * (width - a1 - 1));
                 }
                 else
-                    n = *Pointer<uint8_t>(*Pointer<uint32_t>(Pointer<EditPartRecord>(self->partsInfo)->header + 60) + a1 + a2 * width);
+                    n = *Pointer<uint8_t>(self->partsInfo->header->cellMap + a1 + a2 * width);
             }
             else
-                n = *Pointer<uint8_t>(a1 * height + (height - a2 + *Pointer<uint32_t>(Pointer<EditPartRecord>(self->partsInfo)->header + 60)) - 1);
+                n = *Pointer<uint8_t>(a1 * height + (height - a2 + self->partsInfo->header->cellMap) - 1);
         }
         else
-            n = *Pointer<uint8_t>(width * (height - a2 - 1) + (width - a1 + *Pointer<uint32_t>(Pointer<EditPartRecord>(self->partsInfo)->header + 60)) - 1);
+            n = *Pointer<uint8_t>(width * (height - a2 - 1) + (width - a1 + self->partsInfo->header->cellMap) - 1);
         return n;
     }
 
     // CMapParts::ChangeAltData(): a leaf (no calls).
     DC_FUNCTION(0x19ac40, "ChangeAltData__9CMapPartsFv", int, CMapParts_ChangeAltData, (Pointer<CMapParts> self))
     {
-        Pointer<EditPartRecord> partsInfo(self->partsInfo);
+        Pointer<EditPartRecord> partsInfo = self->partsInfo;
         if (!partsInfo)
             return 0;
-        Pointer<EditPartsInfoHeader> header(partsInfo->header);
+        Pointer<EditPartsInfoHeader> header = partsInfo->header;
         if (!header)
             return 0;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < int(partsInfo->width * partsInfo->depth)); i++)
         {
-            if (i >= int(partsInfo->width * partsInfo->depth))
-                return 0;
-            loopTurned();
             int n = int16_t(*Pointer<uint8_t>(header->cellMap + i));
             if (n && n < 128)
                 return 1;
-            i++;
         }
+        return 0;
     }
 
     // CMapParts::ChangeDigData(): a leaf (no calls).
     DC_FUNCTION(0x19ace0, "ChangeDigData__9CMapPartsFv", int, CMapParts_ChangeDigData, (Pointer<CMapParts> self))
     {
-        Pointer<EditPartRecord> partsInfo(self->partsInfo);
+        Pointer<EditPartRecord> partsInfo = self->partsInfo;
         if (!partsInfo)
             return 0;
-        Pointer<EditPartsInfoHeader> header(partsInfo->header);
+        Pointer<EditPartsInfoHeader> header = partsInfo->header;
         if (!header)
             return 0;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < int(partsInfo->width * partsInfo->depth)); i++)
         {
-            if (i >= int(partsInfo->width * partsInfo->depth))
-                return 0;
-            loopTurned();
             int n = int16_t(*Pointer<uint8_t>(header->cellMap + i));
             if (n && n == 129)
                 return 1;
-            i++;
         }
+        return 0;
     }
 
     // CMapParts::CheckBox(CBoxVu0 *): it calls RotMatrixY, sceVu0CopyVector, sceVu0ApplyMatrix, VectorMaxMin.
     DC_FUNCTION(0x19ad80, "CheckBox__9CMapPartsFP7CBoxVu0", int, CMapParts_CheckBox, (Pointer<CMapParts> self, Pointer<BoxCorners> a1))
     {
         Frame<0x90> frame;
-        RotMatrixY(frame + 0x30, asFloat(self->rotationY));
-        sceVu0CopyVector(frame + 0x60, self.address + 16);
-        Member(FMatrix, m33, frame + 0x6c) = Float(1.0f).bits;
-        self->bboxMinW = 0x3f800000;
-        self->bboxMaxW = 0x3f800000;
-        sceVu0ApplyMatrix(frame + 0x80, frame + 0x30, self.address + 304);
-        sceVu0ApplyMatrix(frame + 0x70, frame + 0x30, self.address + 320);
-        int n = frame + 0x80;
-        int n2 = frame + 0x70;
-        VectorMaxMin(n, n2, n, n2);
-        if (asFloat(Pointer<FVector>(frame + 0x80)->x) < asFloat(a1->minX))
+        Pointer<FMatrix> matrix(frame + 0x30);
+        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector2(frame + 0x80);
+        RotMatrixY(matrix, self->rotationY);
+        sceVu0CopyVector(frame + 0x60, int(AddressOf(self, positionX).address));
+        matrix->m33 = 1.0f;
+        self->bboxMinW = 1.0f;
+        self->bboxMaxW = 1.0f;
+        sceVu0ApplyMatrix(vector2.address, matrix.address, int(AddressOf(self, bboxMaxX).address));
+        sceVu0ApplyMatrix(vector.address, matrix.address, int(AddressOf(self, bboxMinX).address));
+        VectorMaxMin(vector2, vector, vector2, vector);
+        if (vector2->x < a1->minX)
             return 0;
-        if (asFloat(Member(FVector, z, frame + 0x88)) < asFloat(a1->minZ))
+        if (vector2->z < a1->minZ)
             return 0;
-        if (asFloat(Pointer<FVector>(frame + 0x70)->x) > asFloat(a1->maxX))
+        if (vector->x > a1->maxX)
             return 0;
-        if (asFloat(Member(FVector, z, frame + 0x78)) <= asFloat(a1->maxZ))
+        if (vector->z <= a1->maxZ)
             return 1;
         return 0;
     }
@@ -618,25 +577,24 @@ namespace dc::game
     DC_FUNCTION(0x19b260, "DrawParts__9CMapPartsFfPfiiPi", void, CMapParts_DrawParts, (Pointer<CMapParts> self, Float a1, int a2, int a3, int a4, int a5))
     {
         Frame<0x210> frame;
+        Pointer<MapPartsDrawPartsFrame> mapPartsDrawPartsFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x1d0);
+        Pointer<FVector> vector2(frame + 0x200);
         if (!self->shown)
             return;
         int n = 0;
         int i = 3;
-        Float f = (asFloat(self->bboxMaxX) - asFloat(self->bboxMinX) + (asFloat(self->bboxMaxZ) - asFloat(self->bboxMinZ))) * 0.25f;
+        Float f2 = (self->bboxMaxX - self->bboxMinX + (self->bboxMaxZ - self->bboxMinZ)) * 0.25f;
         for (int i2 = 0; turn(i2 < 4); i2++)
+            mapPartsDrawPartsFrame->lodDistances[i2] = f2 + asFloat(*Pointer<uint32_t>(a2 + i2 * 4));
+        for (int i2 = 0; turn(i2 < 24); i2++)
         {
-            int n2 = i2 << 2;
-            Pointer<MapPartsDrawPartsFrame>(n2 + (frame + 0))->lodDistances[0] = (f + asFloat(*Pointer<uint32_t>(a2 + n2))).bits;
-        }
-        for (int i3 = 0; turn(i3 < 24); i3++)
-        {
-            Pointer<CMapParts> mapParts((i3 << 2) + self.address);
-            int effectUsed = mapParts->effectUsed[0];
+            int effectUsed = self->effectUsed[i2];
             if (effectUsed < 0)
                 break;
             if (effectUsed)
             {
-                Pointer<EditEffectInfo> effects(mapParts->effects[0]);
+                Pointer<EditEffectInfo> effects = self->effects[i2];
                 if (effects && effects->kind == 5 && CheckEditEffect(effects, a1) && effects->frame)
                 {
                     if (!n)
@@ -646,29 +604,26 @@ namespace dc::game
                         sceVu0CopyMatrix(frame + 0x140, frame + 0x100);
                         sceVu0CopyMatrix(frame + 0x180, frame + 0xc0);
                         sceVu0CopyVector(frame + 0xb0, frame + 0xa0);
-                        sceVu0CopyVector(frame + 0x1c0, self.address + 16);
-                        sceVu0CopyVector(frame + 0x1d0, self.address + 96);
-                        int frames = self->frames[0];
+                        sceVu0CopyVector(frame + 0x1c0, int(AddressOf(self, positionX).address));
+                        sceVu0CopyVector(vector.address, int(AddressOf(self, rotationX).address));
+                        int frames = self->frames[0].address;
                         if (frames)
                         {
                             CFrame_SetPosition(frames, frame + 0x1c0);
-                            CFrame_SetRotation(self->frames[0], asFloat(Pointer<FVector>(frame + 0x1d0)->x), asFloat(Member(FVector, y, frame + 0x1d4)), asFloat(Member(FVector, z, frame + 0x1d8)));
+                            CFrame_SetRotation(self->frames[0], vector->x, vector->y, vector->z);
                         }
                         n = 1;
                     }
-                    CFrame_GetWorldPosition(effects->frame, frame + 0x1f0, effects.address + 48);
-                    sceVu0SubVector(frame + 0x200, frame + 0x1f0, frame + 0x1c0);
-                    int n3 = frame + 0x200;
-                    sceVu0Normalize(n3, n3);
-                    Pointer<TitleLightSet> titleLightSet((i << 2) + (frame + 0));
-                    titleLightSet->dirX[48] = Pointer<FVector>(frame + 0x200)->x;
-                    titleLightSet->dirY[48] = Member(FVector, y, frame + 0x204);
-                    titleLightSet->dirZ[48] = Member(FVector, z, frame + 0x208);
-                    Pointer<MapPartsDrawPartsFrame> mapPartsDrawPartsFrame((i << 4) + (frame + 0));
-                    mapPartsDrawPartsFrame->lights.colours[0].x = effects->scaleX;
-                    mapPartsDrawPartsFrame->lights.colours[0].y = effects->scaleY;
-                    mapPartsDrawPartsFrame->lights.colours[0].z = effects->scaleZ;
-                    mapPartsDrawPartsFrame->lights.colours[0].w = Float(128.0f).bits;
+                    CFrame_GetWorldPosition(effects->frame, frame + 0x1f0, AddressOf(effects, gap024[12]));
+                    sceVu0SubVector(vector2.address, frame + 0x1f0, frame + 0x1c0);
+                    sceVu0Normalize(vector2.address, vector2.address);
+                    Pointer<TitleLightSet>(mapPartsDrawPartsFrame.address)->dirX[i + 48] = vector2->x;
+                    Pointer<TitleLightSet>(mapPartsDrawPartsFrame.address)->dirY[i + 48] = vector2->y;
+                    Pointer<TitleLightSet>(mapPartsDrawPartsFrame.address)->dirZ[i + 48] = vector2->z;
+                    mapPartsDrawPartsFrame->lights.colours[i].x = effects->scaleX;
+                    mapPartsDrawPartsFrame->lights.colours[i].y = effects->scaleY;
+                    mapPartsDrawPartsFrame->lights.colours[i].z = effects->scaleZ;
+                    mapPartsDrawPartsFrame->lights.colours[i].w = 128.0f;
                     i--;
                     if (i < 0)
                         break;
@@ -708,20 +663,20 @@ namespace dc::game
             int n = int8_t(*Pointer<uint8_t>(names));
             if (!n)
             {
-                *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + (i << 2)) + i2) = 0;
+                *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + i * 4) + i2) = 0;
                 *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + ((i + 1) << 2))) = 0;
                 return;
             }
             loopTurned();
             if (int8_t(n) == 32)
             {
-                *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + (i << 2)) + i2) = 0;
+                *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + i * 4) + i2) = 0;
                 i2 = 0;
                 i++;
             }
             else
             {
-                *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + (i << 2)) + i2) = n;
+                *Pointer<uint8_t>(*Pointer<uint32_t>(a1 + i * 4) + i2) = n;
                 i2++;
             }
             names++;
@@ -733,47 +688,48 @@ namespace dc::game
     DC_FUNCTION(0x157760, "DrawShadow__10CMapObjectFi", void, CMapObject_DrawShadow, (Pointer<CMapObject> self, int a1))
     {
         Frame<0x60> frame;
+        Pointer<FVector> vector(frame + 0x40);
         if (!self->shown)
             return;
         if (!self->shadowFrame)
             return;
         *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x2540c0);
-        callAt<void>(Pointer<CObjectFrameVtbl>(self->vtable)->getRotationPtr, int(self.address), int(frame + 0x40));
-        int n = frame + 0x44;
-        CFrame_SetRotation(self->shadowFrame, asFloat(Pointer<FVector>(frame + 0x40)->x), asFloat(Member(FVector, y, uint32_t(n))), asFloat(Member(FVector, z, frame + 0x48)));
-        sceVu0CopyVector(frame + 0x40, self.address + 16);
-        CFrame_SetPosition(self->shadowFrame, frame + 0x40);
+        callAt<void>(self->vtable->getRotationPtr, int(self.address), int(vector.address));
+        CFrame_SetRotation(self->shadowFrame, vector->x, vector->y, vector->z);
+        sceVu0CopyVector(vector.address, int(AddressOf(self, position).address));
+        CFrame_SetPosition(self->shadowFrame, vector);
         if (a1)
         {
-            Member(FVector, y, uint32_t(n)) = (asFloat(Member(FVector, y, uint32_t(n))) + asFloat(self->shadowY)).bits;
-            MGDrawShadowFast2(self->shadowFrame, frame + 0x40, frame + 0x50);
+            vector->y += self->shadowY;
+            MGDrawShadowFast2(self->shadowFrame, vector, frame + 0x50);
             return;
         }
-        Member(FVector, y, uint32_t(n)) = (asFloat(Member(FVector, y, uint32_t(n))) + asFloat(self->shadowY)).bits;
-        MGDrawShadow(self->shadowFrame, frame + 0x40, frame + 0x50);
+        vector->y += self->shadowY;
+        MGDrawShadow(self->shadowFrame, vector, frame + 0x50);
     }
 
     // CMapObject::DrawShade(): it calls CFrame::SetRotation, sceVu0CopyVector, CFrame::SetPosition, MGDrawShade.
     DC_FUNCTION(0x157870, "DrawShade__10CMapObjectFv", void, CMapObject_DrawShade, (Pointer<CMapObject> self))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         if (!self->shown)
             return;
         if (!self->shadeFrame)
             return;
-        callAt<void>(Pointer<CObjectFrameVtbl>(self->vtable)->getRotationPtr, int(self.address), int(frame + 0x20));
-        CFrame_SetRotation(self->shadeFrame, asFloat(Pointer<FVector>(frame + 0x20)->x), asFloat(Member(FVector, y, frame + 0x24)), asFloat(Member(FVector, z, frame + 0x28)));
-        sceVu0CopyVector(frame + 0x20, self.address + 16);
-        CFrame_SetPosition(self->shadeFrame, frame + 0x20);
+        callAt<void>(self->vtable->getRotationPtr, int(self.address), int(vector.address));
+        CFrame_SetRotation(self->shadeFrame, vector->x, vector->y, vector->z);
+        sceVu0CopyVector(vector.address, int(AddressOf(self, position).address));
+        CFrame_SetPosition(self->shadeFrame, vector);
         MGDrawShade(self->shadeFrame);
     }
 
     // CObjectFrame::SetRotation(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x157a20, "SetRotation__12CObjectFrameFfff", void, CObjectFrame_SetRotation2, (Pointer<CObjectFrame> self, Float a1, Float a2, Float a3))
     {
-        self->rotX = a1.bits;
-        self->rotY = a2.bits;
-        self->rotZ = a3.bits;
+        self->rotX = a1;
+        self->rotY = a2;
+        self->rotZ = a3;
         self->changed = 1;
     }
 
@@ -783,50 +739,44 @@ namespace dc::game
     DC_FUNCTION(0x1c1c00, "SetNPC__11CDungeonMapFiPUiiPfPfiiP14CDataAlloc2<1>", void, CDungeonMap_SetNPC, (int self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8))
     {
         Frame<0x130> frame;
+        Pointer<FrameAttributes> frameAttributes(frame + 0xd0);
         uint32_t n = a4;
         uint32_t n2 = a5;
         uint32_t n3 = a6;
-        int n4 = a1 * 4912;
-        int n5 = n4 + self + 53188;
-        if (Member(DngNpc, setUp, uint32_t(n5)))
+        if (Member(DngNpc, setUp, uint32_t(a1 * 4912 + self + 53188)))
             return;
         if (a1 >= 4)
             return;
         if (a1 < 0)
             return;
-        CFrameAttr_construct(frame + 0xd0);
-        Member(FrameAttributes, renderByte, frame + 0xdc) = 1;
+        CFrameAttr_construct(frameAttributes);
+        frameAttributes->renderByte = 1;
         for (int i = 0; turn(i < 32); i++)
-            CTexAnimeData_Initialize(i * 88 + (a1 * 2816 + 0x1f02440));
-        int n6 = self + n4;
-        Pointer<CCharacter> character(n6 + 48624);
-        CCharacter_InitializeTexAnime(character, a1 * 2816 + 0x1f02440, 32);
-        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->loadPackData2, int(character.address), a2, int(0x29bdf8), a8, int(a1 + 64), a8, 0, a7);
-        int n7 = n6 + 48812;
-        if (!Member(DngNpc, chara.rootFrame, uint32_t(n7)))
-            printf(int(0x29be10));
-        CFrame_SetAttr(Member(DngNpc, chara.rootFrame, uint32_t(n7)), frame + 0xd0, 1, 64);
-        SetFrameAttr(Member(DngNpc, chara.rootFrame, uint32_t(n7)), 1);
-        sceVu0CopyVector(n6 + 53152, n);
-        sceVu0CopyVector(n6 + 53168, n2);
-        int n8 = n4 + self;
-        Member(DngNpc, word11D0, uint32_t(n8 + 53184)) = a3;
-        Member(DngNpc, on, uint32_t(n8 + 53192)) = n3;
-        Member(DngNpc, setUp, uint32_t(n5)) = 1;
-        Member(DngNpc, word11DC, uint32_t(n8 + 53196)) = a7;
-        Member(DngNpc, chara.motionNo, uint32_t(n8 + 51800)) = a7;
-        Member(DngNpc, chara.motionFlags, uint32_t(n8 + 51796)) = 0;
-        Member(DngNpc, chara.motionOverride, uint32_t(n8 + 51792)) = Float(-1.0f).bits;
+            CTexAnimeData_Initialize(BtNPCTexAnimeData + (i * 88 + a1 * 2816));
+        CCharacter_InitializeTexAnime(self + a1 * 4912 + 48624, BtNPCTexAnimeData + a1 * 2816, 32);
+        callAt<void>(Pointer<CCharacter>(self + a1 * 4912 + 48624)->vtable->loadPackData2, int(self + a1 * 4912 + 48624), a2, int(0x29bdf8 /* "info.cfg" */), a8, int(a1 + 64), a8, 0, a7);
+        if (!Member(DngNpc, chara.rootFrame, uint32_t(self + a1 * 4912 + 48812)))
+            printf(int(0x29be10 /* "******* NPCEntryErr\n" */));
+        CFrame_SetAttr(Member(DngNpc, chara.rootFrame, uint32_t(self + a1 * 4912 + 48812)), frameAttributes, 1, 64);
+        SetFrameAttr(Member(DngNpc, chara.rootFrame, uint32_t(self + a1 * 4912 + 48812)), 1);
+        sceVu0CopyVector(self + a1 * 4912 + 53152, n);
+        sceVu0CopyVector(self + a1 * 4912 + 53168, n2);
+        Member(DngNpc, word11D0, uint32_t(a1 * 4912 + self + 53184)) = a3;
+        Member(DngNpc, on, uint32_t(a1 * 4912 + self + 53192)) = n3;
+        Member(DngNpc, setUp, uint32_t(a1 * 4912 + self + 53188)) = 1;
+        Member(DngNpc, word11DC, uint32_t(a1 * 4912 + self + 53196)) = a7;
+        Member(DngNpc, chara.motionNo, uint32_t(a1 * 4912 + self + 51800)) = a7;
+        Member(DngNpc, chara.motionFlags, uint32_t(a1 * 4912 + self + 51796)) = 0;
+        Member(DngNpc, chara.motionOverride, uint32_t(a1 * 4912 + self + 51792)) = -1.0f;
     }
 
     // CObjectFrame::SetMoment(CVector3<f>): a leaf (no calls).
     DC_FUNCTION(0x1579e0, "SetMoment__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetMoment, (Pointer<CObjectFrame> self, int a1))
     {
         Frame<0x20> frame;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(n);
-        *Pointer<Quad>(self.address + 80) = *Pointer<Quad>(n);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(a1);
+        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(frame + 0x10);
+        *Pointer<Quad>(int(AddressOf(self, moment).address)) = *Pointer<Quad>(frame + 0x10);
         self->changed = 1;
     }
 
@@ -834,10 +784,9 @@ namespace dc::game
     DC_FUNCTION(0x157a40, "SetRotation__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetRotation, (Pointer<CObjectFrame> self, int a1))
     {
         Frame<0x20> frame;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(n);
-        *Pointer<Quad>(self.address + 96) = *Pointer<Quad>(n);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(a1);
+        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(frame + 0x10);
+        *Pointer<Quad>(int(AddressOf(self, rotX).address)) = *Pointer<Quad>(frame + 0x10);
         self->changed = 1;
     }
 
@@ -845,10 +794,9 @@ namespace dc::game
     DC_FUNCTION(0x157a80, "SetRotVelocity__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetRotVelocity, (Pointer<CObjectFrame> self, int a1))
     {
         Frame<0x20> frame;
-        int n = frame + 0x10;
-        *Pointer<Quad>(n) = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(n);
-        *Pointer<Quad>(self.address + 112) = *Pointer<Quad>(n);
+        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(a1);
+        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(frame + 0x10);
+        *Pointer<Quad>(int(AddressOf(self, rotVelocity).address)) = *Pointer<Quad>(frame + 0x10);
         self->changed = 1;
     }
 
@@ -857,48 +805,48 @@ namespace dc::game
     DC_FUNCTION(0x19b790, "LoadMapObject__FP9CMapPartsPPUiP14CDataAlloc2<1>", void, LoadMapObject2, (Pointer<CMapParts> a0, int a1, int a2))
     {
         Frame<0xe0> frame;
+        Pointer<LoadMapObjectFrame> loadMapObjectFrame(frame + 0x0);
+        Pointer<FrameAttributes> frameAttributes(frame + 0x80);
         LoadMDSFileLOD(frame + 0x70, a1, a2, 1);
-        CFrameAttr_construct(frame + 0x80);
+        CFrameAttr_construct(frameAttributes);
         int i = 1;
-        Member(FrameAttributes, renderByte, frame + 0x8c) = 1;
-        int n = frame + 0x88;
-        Member(FrameAttributes, scissor, uint32_t(n)) = 0;
-        Member(FrameAttributes, alphaRef, frame + 0xd0) = 64;
+        frameAttributes->renderByte = 1;
+        frameAttributes->scissor = 0;
+        frameAttributes->alphaRef = 64;
         while (turn(i < 4))
         {
-            int n2 = (i << 2) + (frame + 0) + 112;
-            int n3 = *Pointer<uint32_t>(n2);
-            if (n3)
+            int n = *Pointer<uint32_t>(i * 4 + loadMapObjectFrame.address + 112);
+            if (n)
             {
-                CFrame_SetAttr(n3, frame + 0x80, 1, 68);
-                SetFrameAttr(*Pointer<uint32_t>(n2), 1);
+                CFrame_SetAttr(n, frameAttributes, 1, 68);
+                SetFrameAttr(*Pointer<uint32_t>(i * 4 + loadMapObjectFrame.address + 112), 1);
             }
             i++;
         }
-        Member(FrameAttributes, attrFloat, frame + 0x84) = Float(100.0f).bits;
-        Member(FrameAttributes, scissor, uint32_t(n)) = 1;
-        CFrame_SetAttr(Member(LoadMapObjectFrame, lodFrames[0], frame + 0x70), frame + 0x80, 1, 0);
-        SetFrameAttr(Member(LoadMapObjectFrame, lodFrames[0], frame + 0x70), 1);
+        frameAttributes->attrFloat = 100.0f;
+        frameAttributes->scissor = 1;
+        CFrame_SetAttr(loadMapObjectFrame->lodFrames[0], frameAttributes, 1, 0);
+        SetFrameAttr(loadMapObjectFrame->lodFrames[0], 1);
         for (int i2 = 0; turn(i2 < 4); i2++)
-            CObjectFrame_SetFrame(a0, Pointer<LoadMapObjectFrame>(frame + 0)->lodFrames[i2], i2);
-        int n4 = *Pointer<uint32_t>(a1 + 16);
-        if (n4)
-            a0->extraModelA = LoadMDSFile2(n4, a2, 14, 0, 0);
-        int n5 = *Pointer<uint32_t>(a1 + 20);
-        if (n5)
-            a0->collisionFrame = LoadCollisionFile2(n5, a2);
+            CObjectFrame_SetFrame(a0, loadMapObjectFrame->lodFrames[i2], i2);
+        int n = *Pointer<uint32_t>(a1 + 16);
+        if (n)
+            a0->extraModelA = Pointer<CFrameVu1>(LoadMDSFile2(n, a2, 14, 0, 0));
+        int n2 = *Pointer<uint32_t>(a1 + 20);
+        if (n2)
+            a0->collisionFrame = Pointer<CFrame>(LoadCollisionFile2(n2, a2));
         else
-            a0->collisionFrame = 0;
-        int n6 = *Pointer<uint32_t>(a1 + 24);
-        if (n6)
-            a0->extraModelB = LoadMDSFile2(n6, a2, 0, 0, 0);
-        int n7 = *Pointer<uint32_t>(a1 + 28);
-        if (n7)
-            a0->subFrame = LoadMDSFile2(n7, a2, 0, 0, 0);
-        int n8 = *Pointer<uint32_t>(a1 + 32);
-        if (!n8)
+            a0->collisionFrame = nullptr;
+        int n3 = *Pointer<uint32_t>(a1 + 24);
+        if (n3)
+            a0->extraModelB = Pointer<CFrameVu1>(LoadMDSFile2(n3, a2, 0, 0, 0));
+        int n4 = *Pointer<uint32_t>(a1 + 28);
+        if (n4)
+            a0->subFrame = Pointer<CFrameVu1>(LoadMDSFile2(n4, a2, 0, 0, 0));
+        int n5 = *Pointer<uint32_t>(a1 + 32);
+        if (!n5)
             return;
-        a0->collisionFrame2 = LoadCollisionFile2(n8, a2);
+        a0->collisionFrame2 = Pointer<CFrame>(LoadCollisionFile2(n5, a2));
     }
 
     // CFrameAttr::CFrameAttr(): it calls CFrameAttr::Initialize.

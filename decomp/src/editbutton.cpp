@@ -5,6 +5,7 @@
 // the native world (world.h: editButton..., drawOk...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -18,16 +19,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        constexpr uint32_t kGetTexture = 0x1312d0, kTextures = 0x1c75870;
-
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // void init_draw_ok(): no button pressed.
     DC_FUNCTION(0x169420, "init_draw_ok__Fv", void, init_draw_ok, ())
@@ -54,16 +45,16 @@ namespace dc::game
         if (button != w.drawOkButton)
             return Float(1.0f);
         int n = 30 - w.drawOkFrames;
-        Float f;
+        Float f2;
         if (n >= 5)
         {
             if (n >= 10)
                 return Float(1.0f);
-            f = Float::raw(10 - n);
+            f2 = Float::raw(10 - n);
         }
         else
-            f = Float::raw(n);
-        return 1.0f + asFloat(*Pointer<uint32_t>(0x2a1a8c)) * Float(int(f.bits));
+            f2 = Float::raw(n);
+        return 1.0f + 0.2f * Float(int(f2.bits));
     }
 
     // void EBInit(float scale): the buttons' two textures (0x29A1D0's and 0x29A1D8's names); when both are there,
@@ -71,16 +62,16 @@ namespace dc::game
     DC_FUNCTION(0x168110, "EBInit__Ff", void, EBInit, (Float scale))
     {
         World &w = world();
-        w.editButtonTexture = CTextureManager_GetTexture2(kTextures, 0x29a1d0, -1);
+        w.editButtonTexture = CTextureManager_GetTexture2(TexManager, 0x29a1d0 /* "ebat" */, -1);
         if (!w.editButtonTexture)
             return;
-        w.ebOkTexture = CTextureManager_GetTexture2(kTextures, 0x29a1d8, -1);
+        w.ebOkTexture = CTextureManager_GetTexture2(TexManager, 0x29a1d8 /* "ebat2" */, -1);
         if (!w.ebOkTexture)
             return;
         w.ebFrame = 0;
         w.ebCopied = Float(-1.0f).bits;
         w.ebKeyCount = 0;
-        w.ebPixelsPerFrame = (4.0f * scale).bits;
+        w.ebPixelsPerFrame = 4.0f * scale;
         w.ebLength = 0;
         w.editButtonSelect = -1;
         w.editButtonA = 0;
@@ -111,9 +102,12 @@ namespace dc::game
     // eight sparks (32 x 32 from (32, 96), gp - 0x7128's texture, by 0x15C310) flying out along 0x266E10's eight
     // directions (normalised in place) 2 x (30 - frames) far from (x + 24, 352), fading as 128 x (30 - 2 x frames) / 30
     // (doubles) is subtracted from 128.
-    DC_FUNCTION(0x169490, "draw_ok__Fi", void, draw_ok, (int x))
+    DC_FUNCTION(0x169490, "draw_ok__Fi", void, draw_ok, (int x4))
     {
         Frame<0xf0> frame;
+        Pointer<FVector> vector(frame + 0xc0);
+        Pointer<IntRect> intRect(frame + 0xd0);
+        Pointer<IntRect> intRect2(frame + 0xe0);
         World &w = world();
         int drawOkFrames = w.drawOkFrames;
         if (drawOkFrames <= 0)
@@ -141,40 +135,34 @@ namespace dc::game
         {
             int n3 = *Pointer<uint32_t>(n + 8);
             int n4 = *Pointer<uint32_t>(n + 12);
-            Pointer<IntRect>(frame + 0xd0)->x = 200 - (n3 >> 1);
-            Member(IntRect, y, frame + 0xd4) = 318 - n4;
-            Member(IntRect, w, frame + 0xd8) = n3;
-            Member(IntRect, h, frame + 0xdc) = n4;
+            intRect->x = 200 - (n3 >> 1);
+            intRect->y = 318 - n4;
+            intRect->w = n3;
+            intRect->h = n4;
             int vif1Packet = GetVif1Packet();
-            set2DSprite2(vif1Packet, w.ebOkTexture, frame + 0xd0, *Pointer<uint32_t>(n), *Pointer<uint32_t>(n + 4));
+            set2DSprite2(vif1Packet, w.ebOkTexture, intRect, *Pointer<uint32_t>(n), *Pointer<uint32_t>(n + 4));
         }
-        int n5 = frame + 0xb0;
-        int n6 = x + 24;
-        int i2 = 0;
-        for (;;)
+        int n3 = x4 + 24;
+        for (int i2 = 0; turn(i2 < 8); i2++)
         {
-            if (i2 >= 8)
-                return;
-            loopTurned();
-            int n7 = (i2 << 4) + 0x266e10;
-            sceVu0Normalize(n7, n7);
-            sceVu0ScaleVector(frame + 0xc0, n7, 2.0f * Float(int(30 - w.drawOkFrames)));
-            int n8 = *Pointer<uint32_t>(n5 + 8);
-            int n9 = n6 + fptosi(asFloat(Pointer<FVector>(frame + 0xc0)->x)) - (n8 >> 1);
-            int fptosi2 = fptosi(asFloat(Member(FVector, y, frame + 0xc4)));
-            int n10 = *Pointer<uint32_t>(n5 + 12);
-            int n11 = fptosi2 + 352 - n10 - 2;
-            int n12 = 128 - dptoli(dpdiv(dpmul(0x4060000000000000, fptodp(Float(int(30 - (w.drawOkFrames << 1))))), 0x403e000000000000));
-            if (n12 > 0)
+            int n4 = (dir + i2 * 16).address;
+            sceVu0Normalize(n4, n4);
+            sceVu0ScaleVector(vector.address, n4, 2.0f * Float(int(30 - w.drawOkFrames)));
+            int n5 = *Pointer<uint32_t>(frame + 0xb0 + 8);
+            int n6 = n3 + fptosi(vector->x) - (n5 >> 1);
+            int fptosi2 = fptosi(vector->y);
+            int n7 = *Pointer<uint32_t>(frame + 0xb0 + 12);
+            int n8 = fptosi2 + 352 - n7 - 2;
+            int n9 = 128 - dptoli(dpdiv(dpmul(0x4060000000000000, fptodp(Float(int(30 - (w.drawOkFrames << 1))))), 0x403e000000000000));
+            if (n9 > 0)
             {
-                Pointer<IntRect>(frame + 0xe0)->x = n9;
-                Member(IntRect, y, frame + 0xe4) = n11;
-                Member(IntRect, w, frame + 0xe8) = n8;
-                Member(IntRect, h, frame + 0xec) = n10;
-                int vif1Packet2 = GetVif1Packet();
-                set2DSprite3(vif1Packet2, w.editButtonTexture, frame + 0xe0, frame + 0xb0, n12 & 255);
+                intRect2->x = n6;
+                intRect2->y = n8;
+                intRect2->w = n5;
+                intRect2->h = n7;
+                int vif1Packet = GetVif1Packet();
+                set2DSprite3(vif1Packet, w.editButtonTexture, intRect2, frame + 0xb0, n9 & 255);
             }
-            i2++;
         }
     }
     // void EBInitIntro(): the buttons' texture (0x29A1D0) and the OK's (0x29A1D8) found, else nothing;
@@ -197,22 +185,24 @@ namespace dc::game
 
     // void DrawButtonSub(int x, int y, int u, int v, float scale): a 32 x 32 button (from (u, v) in the buttons'
     // texture) drawn 32 x scale big, centred where the 32-pixel one would be at (x, y), by 0x15C000.
-    DC_FUNCTION(0x169340, "DrawButtonSub__Fiiiif", void, DrawButtonSub, (int x, int y, int u, int v, Float scale))
+    DC_FUNCTION(0x169340, "DrawButtonSub__Fiiiif", void, DrawButtonSub, (int x4, int y4, int u, int v, Float scale))
     {
         Frame<0x90> frame;
-        Float f = 32.0f * scale;
-        int fptosi2 = fptosi(f);
-        int fptosi3 = fptosi(f);
-        Pointer<IntRect>(frame + 0x80)->x = u;
-        Member(IntRect, y, frame + 0x84) = v;
-        Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x20)).bits;
-        Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0x20)).bits;
-        Pointer<IntRect>(frame + 0x70)->x = x - ((fptosi2 - 32) >> 1);
-        Member(IntRect, y, frame + 0x74) = y - ((fptosi3 - 32) >> 1);
-        Member(IntRect, w, frame + 0x78) = fptosi2;
-        Member(IntRect, h, frame + 0x7c) = fptosi3;
+        Pointer<IntRect> intRect(frame + 0x70);
+        Pointer<IntRect> intRect2(frame + 0x80);
+        Float f2 = 32.0f * scale;
+        int fptosi2 = fptosi(f2);
+        int fptosi3 = fptosi(f2);
+        intRect2->x = u;
+        intRect2->y = v;
+        intRect2->w = 32;
+        intRect2->h = 32;
+        intRect->x = x4 - ((fptosi2 - 32) >> 1);
+        intRect->y = y4 - ((fptosi3 - 32) >> 1);
+        intRect->w = fptosi2;
+        intRect->h = fptosi3;
         int vif1Packet = GetVif1Packet();
-        set2DSprite(vif1Packet, world().editButtonTexture, frame + 0x70, frame + 0x80);
+        set2DSprite(vif1Packet, world().editButtonTexture, intRect, intRect2);
     }
 
     // The button sequence: the motions' table (0x266B90, five words each: the motion, then its start and end frames
@@ -221,18 +211,7 @@ namespace dc::game
     namespace
     {
         constexpr uint32_t kMotions = 0x266b90, kKeys = 0x1d18f70, kPad = 0x1cbc540, kFptosi = 0x1110b0;
-        constexpr uint32_t kSePlay = 0x15a6b0, kSyncBG = 0x15b800, kFadeOut = 0x159f10, kPacket = 0x12e280;
-        constexpr uint32_t kReload = 0x133070, kFillBox = 0x12fa70, kSprite = 0x15bd00, kMotionInfo = 0x138470;
-        constexpr int16_t kDrawOff = -0x70bc;
 
-        // A key's address: kKeys + 28 i.
-        void keyAt(const Call &call, int n, int base)
-        {
-            auto &r = call.ctx->r;
-            r[3].ud[0] = sx(((r[16].uw[0] << 3) - r[16].uw[0]) << 2);
-            r[2].ud[0] = kKeys;
-            r[n].ud[0] = sx(r[base].uw[0] + r[3].uw[0]);
-        }
     }
 
     // void EBInitialize(): the sequence off.
@@ -243,10 +222,10 @@ namespace dc::game
 
     // void EBFinishSound(int fade, int load): fade the BGM out 100 frames before the end; load (and play at the end)
     // the finish's sound.
-    DC_FUNCTION(0x1681f0, "EBFinishSound__Fii", void, EBFinishSound, (int fade, int load))
+    DC_FUNCTION(0x1681f0, "EBFinishSound__Fii", void, EBFinishSound, (int fade4, int load))
     {
         World &w = world();
-        w.ebEndSound = fade;
+        w.ebEndSound = fade4;
         w.ebLoadSound = load;
     }
 
@@ -265,41 +244,38 @@ namespace dc::game
         if (!who)
             return;
         int i = 0;
-        int n;
         do
         {
-            n = i << 2;
-            int n2 = *Pointer<uint32_t>(motions + n);
-            if (n2 < 0)
+            int n = *Pointer<uint32_t>(motions + i * 4);
+            if (n < 0)
                 break;
-            Pointer<EbMotionEntry>(((n + i) << 2) + kMotions)->motion = n2;
+            eb_motion->entries[i].motion = n;
             i++;
         } while (turn(true));
-        Pointer<EbMotionEntry>(((n + i) << 2) + kMotions)->motion = -1;
-        w.ebCharacter = who;
+        eb_motion->entries[i].motion = -1;
+        w.ebCharacter = Pointer<CCharacter>(who);
         int i2 = 0;
         do
         {
-            int n3 = i2 * 20;
-            int motion = Pointer<EbMotionEntry>(n3 + kMotions)->motion;
-            if (motion < 0)
+            int motion2 = eb_motion->entries[i2].motion;
+            if (motion2 < 0)
             {
                 w.ebRunning = 1;
                 w.ebAllHit = 1;
-                CGamePad_MenuModeOn(kPad, 80);
+                CGamePad_MenuModeOn(GamePad, 80);
                 return;
             }
-            Pointer<MotionInfo> motionInfo(CCharacter_GetMotionInfo(w.ebCharacter, motion));
+            Pointer<MotionInfo> motionInfo(CCharacter_GetMotionInfo(w.ebCharacter, motion2));
             if (!motionInfo)
                 return;
-            Float f = Float(int(motionInfo->startFrame));
-            Float f2 = Float(int(motionInfo->endFrame));
-            Member(EbMotionEntry, start, uint32_t(n3 + 0x266b94)) = f.bits;
-            Member(EbMotionEntry, end, uint32_t(n3 + 0x266b98)) = f2.bits;
-            Member(EbMotionEntry, speed, uint32_t(n3 + 0x266b9c)) = motionInfo->step;
-            int fptosi2 = fptosi((f2 - f) / asFloat(motionInfo->step));
+            Float f2 = Float(motionInfo->startFrame);
+            Float f3 = Float(motionInfo->endFrame);
+            eb_motion->entries[i2].start = f2;
+            eb_motion->entries[i2].end = f3;
+            eb_motion->entries[i2].speed = motionInfo->step;
+            int fptosi2 = fptosi((f3 - f2) / motionInfo->step);
             w.ebLength += fptosi2;
-            Member(EbMotionEntry, frames, uint32_t(n3 + 0x266ba0)) = fptosi2;
+            eb_motion->entries[i2].frames = fptosi2;
             i2++;
         } while (turn(true));
     }
@@ -309,39 +285,33 @@ namespace dc::game
     DC_FUNCTION(0x168430, "EBSetKey__Ffii", void, EBSetKey, (Float time, int button, int kind))
     {
         World &w = world();
-        int n, ebKeyCount, i;
-        Pointer<EbKey> ebKey;
-        Pointer<EbMotionEntry> ebMotionEntry;
-        Float start;
-        n = kind;
-        ebKeyCount = w.ebKeyCount;
+        int n = kind;
+        int ebKeyCount = w.ebKeyCount;
         if (ebKeyCount >= 64)
             return;
-        ebKey = Pointer<EbKey>(ebKeyCount * 28 + kKeys);
         w.ebKeyCount = ebKeyCount + 1;
-        ebKey->frame = 0;
-        i = 0;
-        do
+        eb_key[ebKeyCount].frame = 0;
+        int i = 0;
+        while (eb_motion->entries[i].motion >= 0)
         {
-            ebMotionEntry = Pointer<EbMotionEntry>(i * 20 + kMotions);
-            if (int(ebMotionEntry->motion) < 0)
-                goto L1;
-            start = asFloat(ebMotionEntry->start);
-            if (time >= start && time < asFloat(ebMotionEntry->end))
+            Float start = Pointer<EbMotionEntry>(AddressOf(eb_motion, entries[i]).address)->start;
+            if (time >= start && time < Pointer<EbMotionEntry>(AddressOf(eb_motion, entries[i]).address)->end)
+            {
+                eb_key[ebKeyCount].frame = fptosi(Float(eb_key[ebKeyCount].frame) + (time - start) / Pointer<EbMotionEntry>(AddressOf(eb_motion, entries[i]).address)->speed);
                 break;
-            ebKey->frame += ebMotionEntry->frames;
+            }
+            eb_key[ebKeyCount].frame += Pointer<EbMotionEntry>(AddressOf(eb_motion, entries[i]).address)->frames;
             i++;
-        } while (turn(true));
-        ebKey->frame = fptosi(Float(int(ebKey->frame)) + (time - start) / asFloat(ebMotionEntry->speed));
-    L1:
-        ebKey->button = button;
-        ebKey->pressed = 0;
+            loopTurned();
+        }
+        eb_key[ebKeyCount].button = button;
+        eb_key[ebKeyCount].pressed = 0;
         if (n >= 6)
             n = 5;
-        ebKey->kind = n;
-        ebKey->passed = 0;
-        ebKey->done = 0;
-        ebKey->ahead = 0;
+        eb_key[ebKeyCount].kind = n;
+        eb_key[ebKeyCount].passed = 0;
+        eb_key[ebKeyCount].done = 0;
+        eb_key[ebKeyCount].ahead = 0;
     }
 
     // void EBExit(): the sequence and its intro off, the pad out of menu mode, the OK cleared; once the background
@@ -351,7 +321,7 @@ namespace dc::game
         World &w = world();
         w.ebRunning = 0;
         w.ebIntroFrame = 0;
-        CGamePad_MenuModeOff(kPad);
+        CGamePad_MenuModeOff(GamePad);
         w.ebIntro = 0;
         w.ebEndWait = 0;
         init_draw_ok();
@@ -386,7 +356,7 @@ namespace dc::game
         *Pointer<uint32_t>(frame + -0xc) = 0;
         *Pointer<uint32_t>(frame + -0x8) = 640;
         *Pointer<uint32_t>(frame + -0x4) = 448;
-        *Pointer<Quad>(0x1d18f60) = *Pointer<Quad>(frame + -0x10);
+        *draw_rect.as<Quad>() = *Pointer<Quad>(frame + -0x10);
         return 1;
     }
 
@@ -422,51 +392,50 @@ namespace dc::game
             SndSPSeLoadBG(47, w.readBuffer, frame + 0x6c);
         }
         ReadBG();
-        Float ebPixelsPerFrame = asFloat(w.ebPixelsPerFrame);
+        Float ebPixelsPerFrame = w.ebPixelsPerFrame;
         Pointer<EbKey> ebKey(nullptr);
         int n = 0;
         for (int i = 0; turn(i < w.ebKeyCount); i++)
         {
-            Pointer<EbKey> ebKey2(i * 28 + kKeys);
-            Float f = Float(int(w.ebFrame - ebKey2->frame)) * ebPixelsPerFrame;
+            Float f2 = Float(w.ebFrame - eb_key[i].frame) * ebPixelsPerFrame;
             int n2 = 0;
-            int kind = ebKey2->kind;
+            int kind = eb_key[i].kind;
             if (kind > 0)
                 n2 = (6 - kind) << 6;
-            ebKey2->ahead = 0;
-            if (f <= 0.0f)
+            eb_key[i].ahead = 0;
+            if (f2 <= 0.0f)
             {
-                if (f > -16.0f)
-                    ebKey = ebKey2;
-                if (n2 > 0 && f <= 16.0f - Float(n2))
-                    ebKey2->ahead = 1;
+                if (f2 > -16.0f)
+                    ebKey = eb_key + i;
+                if (n2 > 0 && f2 <= 16.0f - Float(n2))
+                    eb_key[i].ahead = 1;
             }
             else
             {
-                if (f < 48.0f)
-                    ebKey = ebKey2;
+                if (f2 < 48.0f)
+                    ebKey = eb_key + i;
                 else
-                    ebKey2->passed = 1;
-                if (f < 24.0f)
+                    eb_key[i].passed = 1;
+                if (f2 < 24.0f)
                     n = 1;
             }
-            if (w.ebDebug && w.ebFrame == ebKey2->frame)
+            if (w.ebDebug && w.ebFrame == eb_key[i].frame)
             {
                 SndSePlay(9, -1, 0);
                 SndSePlay(1, -1, 0);
             }
         }
-        int n3 = 0;
+        int n2 = 0;
         if (!ebKey)
         {
-            if (CGamePad_GetPadDown(kPad))
-                n3 = 1;
+            if (CGamePad_GetPadDown(GamePad))
+                n2 = 1;
         }
         else
         {
-            int padDown = CGamePad_GetPadDown(kPad);
+            int padDown = CGamePad_GetPadDown(GamePad);
             ebKey->pressed |= padDown;
-            if (ebKey->pressed == *Pointer<uint32_t>(ebKey.address + 4))
+            if (ebKey->pressed == ebKey->button)
             {
                 if (!ebKey->done)
                 {
@@ -480,26 +449,25 @@ namespace dc::game
                 }
                 ebKey->done = 1;
             }
-            int n4 = *Pointer<uint32_t>(ebKey.address + 4);
-            if (n4 ^ (n4 | ebKey->pressed))
-                n3 = 1;
+            int n3 = ebKey->button;
+            if (n3 ^ (n3 | ebKey->pressed))
+                n2 = 1;
         }
-        int i2 = 0;
+        int i = 0;
         int ebKeyCount;
         for (;;)
         {
             ebKeyCount = w.ebKeyCount;
-            if (i2 >= ebKeyCount)
+            if (i >= ebKeyCount)
                 break;
             loopTurned();
-            Pointer<EbKey> ebKey3(i2 * 28 + kKeys);
-            if (!ebKey3->passed)
+            if (!eb_key[i].passed)
                 break;
-            if (*Pointer<uint32_t>(ebKey3.address + 4) != ebKey3->pressed)
-                n3 = 1;
-            i2++;
+            if (eb_key[i].button != eb_key[i].pressed)
+                n2 = 1;
+            i++;
         }
-        if (n3 && !w.ebDebug && w.ebKeysDone < ebKeyCount && !*Pointer<uint32_t>(0x2a2734))
+        if (n2 && !w.ebDebug && w.ebKeysDone < ebKeyCount && !*EdDebugParamDrawOff)
         {
             SndBgmFadeOut(40, 0);
             w.ebEndWait = 80;
@@ -537,21 +505,24 @@ namespace dc::game
     DC_FUNCTION(0x168b80, "EBDraw__Fv", void, EBDraw, ())
     {
         Frame<0xe0> frame;
+        Pointer<EBDrawFrame> eBDrawFrame(frame + 0x0);
+        Pointer<IntRect> intRect(frame + 0x60);
+        Pointer<IntRect> intRect2(frame + 0x70);
+        Pointer<IntRect> intRect3(frame + 0x80);
+        Pointer<IntRect> intRect4(frame + 0xc0);
+        Pointer<IntRect> intRect5(frame + 0xd0);
         if (!world().ebIntro && !world().ebRunning)
             return;
         setbilinear(0);
-        if (*Pointer<uint32_t>(0x2a2734))
+        if (*EdDebugParamDrawOff)
             return;
         if (world().ebEndWait > 0)
         {
-            CTextureManager_ReloadTexture(kTextures, GetVif1Packet(), 45);
-            int n = frame + 0x5c;
-            Member(EBDrawFrame, picture.h, uint32_t(n)) = 0;
-            int n2 = frame + 0x58;
-            Member(EBDrawFrame, picture.w, uint32_t(n2)) = 0;
-            int n3 = frame + 0x54;
-            Member(EBDrawFrame, picture.y, uint32_t(n3)) = 0;
-            Member(EBDrawFrame, picture.x, frame + 0x50) = 0;
+            CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 45);
+            eBDrawFrame->picture.h = 0;
+            eBDrawFrame->picture.w = 0;
+            eBDrawFrame->picture.y = 0;
+            eBDrawFrame->picture.x = 0;
             int ebResult = world().ebResult;
             if (ebResult < 0)
             {
@@ -577,97 +548,95 @@ namespace dc::game
                 *Pointer<uint32_t>(frame + 0xbc) = 64;
                 *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(frame + 0xb0);
             }
-            int w = Member(EBDrawFrame, picture.w, uint32_t(n2));
-            int n4 = 320 - (w >> 1);
-            int h = Member(EBDrawFrame, picture.h, uint32_t(n));
-            int n5 = 224 - (h >> 1);
+            int w = eBDrawFrame->picture.w;
+            int n = 320 - (w >> 1);
+            int h = eBDrawFrame->picture.h;
+            int n2 = 224 - (h >> 1);
             if (ebResult <= 0)
             {
-                int n6 = world().ebEndWait >> 2;
-                int i = n6 & 1;
-                if (n6 < 0 && i)
+                int n3 = world().ebEndWait >> 2;
+                int i = n3 & 1;
+                if (n3 < 0 && i)
                     i -= 2;
                 if (!i)
                     return;
             }
-            Pointer<IntRect>(frame + 0xc0)->x = n4;
-            Member(IntRect, y, frame + 0xc4) = n5;
-            Member(IntRect, w, frame + 0xc8) = w;
-            Member(IntRect, h, frame + 0xcc) = h;
+            intRect4->x = n;
+            intRect4->y = n2;
+            intRect4->w = w;
+            intRect4->h = h;
             int vif1Packet = GetVif1Packet();
-            set2DSprite2(vif1Packet, world().ebOkTexture, frame + 0xc0, Member(EBDrawFrame, picture.x, frame + 0x50), Member(EBDrawFrame, picture.y, uint32_t(n3)));
+            set2DSprite2(vif1Packet, world().ebOkTexture, intRect4, eBDrawFrame->picture.x, eBDrawFrame->picture.y);
             return;
         }
         // three bands: (0, 0xA00, 0x2800, 0x100), (0xA80, 0xA00, 0x400, 0x100), (0xC00, 0xA00, 0x100, 0x100)
-        Member(EBDrawFrame, bands[0].x, frame + 0x60) = 0;
-        Member(EBDrawFrame, bands[0].y, frame + 0x64) = Float(Float::raw(0xa00)).bits;
-        Member(EBDrawFrame, bands[0].w, frame + 0x68) = Float(Float::raw(0x2800)).bits;
-        Member(EBDrawFrame, bands[0].h, frame + 0x6c) = Float(Float::raw(0x100)).bits;
-        Member(EBDrawFrame, bands[1].x, frame + 0x70) = Float(Float::raw(0xa80)).bits;
-        Member(EBDrawFrame, bands[1].y, frame + 0x74) = Float(Float::raw(0xa00)).bits;
-        Member(EBDrawFrame, bands[1].w, frame + 0x78) = Float(Float::raw(0x400)).bits;
-        Member(EBDrawFrame, bands[1].h, frame + 0x7c) = Float(Float::raw(0x100)).bits;
-        Member(EBDrawFrame, bands[2].x, frame + 0x80) = Float(Float::raw(0xc00)).bits;
-        Member(EBDrawFrame, bands[2].y, frame + 0x84) = Float(Float::raw(0xa00)).bits;
-        Member(EBDrawFrame, bands[2].w, frame + 0x88) = Float(Float::raw(0x100)).bits;
-        Member(EBDrawFrame, bands[2].h, frame + 0x8c) = Float(Float::raw(0x100)).bits;
+        eBDrawFrame->bands[0].x = 0;
+        eBDrawFrame->bands[0].y = 2560;
+        eBDrawFrame->bands[0].w = 10240;
+        eBDrawFrame->bands[0].h = 256;
+        eBDrawFrame->bands[1].x = 2688;
+        eBDrawFrame->bands[1].y = 2560;
+        eBDrawFrame->bands[1].w = 1024;
+        eBDrawFrame->bands[1].h = 256;
+        eBDrawFrame->bands[2].x = 3072;
+        eBDrawFrame->bands[2].y = 2560;
+        eBDrawFrame->bands[2].w = 256;
+        eBDrawFrame->bands[2].h = 256;
         if (!world().ebIntro)
         {
             if (!world().ebRunning)
                 return;
-            CTextureManager_ReloadTexture(kTextures, GetVif1Packet(), 45);
-            MGFillBox(frame + 0x60, 0, 40, 160, 64);
-            MGFillBox(frame + 0x70, 255, 255, 255, 32);
-            MGFillBox(frame + 0x80, 255, 255, 255, 32);
-            Pointer<CCharacter> ebCharacter(world().ebCharacter);
+            CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 45);
+            MGFillBox(intRect, 0, 40, 160, 64);
+            MGFillBox(intRect2, 255, 255, 255, 32);
+            MGFillBox(intRect3, 255, 255, 255, 32);
+            Pointer<CCharacter> ebCharacter = world().ebCharacter;
             CCharacter_GetMotionInfo(ebCharacter, ebCharacter->motionNo);
-            Float ebPixelsPerFrame = asFloat(world().ebPixelsPerFrame);
+            Float ebPixelsPerFrame = world().ebPixelsPerFrame;
             for (int ebKeysDone = world().ebKeysDone; turn(ebKeysDone < world().ebKeyCount); ebKeysDone++)
             {
-                Pointer<EbKey> ebKey(ebKeysDone * 28 + kKeys);
-                Float f = 200.0f - Float(int(world().ebFrame - ebKey->frame)) * ebPixelsPerFrame;
-                fptosi(f);
-                int fptosi2 = fptosi(f);
+                Float f2 = 200.0f - Float(world().ebFrame - eb_key[ebKeysDone].frame) * ebPixelsPerFrame;
+                fptosi(f2);
+                int fptosi2 = fptosi(f2);
                 Float button_scale2 = button_scale(ebKeysDone);
-                DrawButton(ebKey->button, fptosi2, 320, button_scale2, ebKey->ahead);
+                DrawButton(eb_key[ebKeysDone].button, fptosi2, 320, button_scale2, eb_key[ebKeysDone].ahead);
             }
-            int ebKeysDone2 = world().ebKeysDone;
-            if (ebKeysDone2 <= 0)
+            int ebKeysDone = world().ebKeysDone;
+            if (ebKeysDone <= 0)
                 return;
-            int n7 = ebKeysDone2 - 1;
-            Float f2 = 200.0f - Float(int(world().ebFrame - Pointer<EbKey>(n7 * 28 + kKeys)->frame)) * ebPixelsPerFrame;
+            Float f2 = 200.0f - Float(world().ebFrame - eb_key[ebKeysDone - 1].frame) * ebPixelsPerFrame;
             fptosi(f2);
             draw_ok(fptosi(f2));
             return;
         }
-        CTextureManager_ReloadTexture(kTextures, GetVif1Packet(), 45);
-        int n8 = ebDrawRect().x << 4;
-        Pointer<IntRect>(frame + 0x60)->x += n8;
-        Pointer<IntRect>(frame + 0x70)->x += n8;
-        Pointer<IntRect>(frame + 0x80)->x += n8;
-        MGFillBox(frame + 0x60, 0, 40, 160, 64);
-        MGFillBox(frame + 0x70, 255, 255, 255, 32);
-        MGFillBox(frame + 0x80, 255, 255, 255, 32);
-        int n9 = world().ebIntroFrame >> 2;
-        int i2 = n9 & 1;
-        if (n9 < 0 && i2)
-            i2 -= 2;
-        if (i2)
+        CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 45);
+        int n = ebDrawRect().x << 4;
+        intRect->x += n;
+        intRect2->x += n;
+        intRect3->x += n;
+        MGFillBox(intRect, 0, 40, 160, 64);
+        MGFillBox(intRect2, 255, 255, 255, 32);
+        MGFillBox(intRect3, 255, 255, 255, 32);
+        int n2 = world().ebIntroFrame >> 2;
+        int i = n2 & 1;
+        if (n2 < 0 && i)
+            i -= 2;
+        if (i)
         {
             int width = caution().width;
             int height = caution().height;
-            Pointer<IntRect>(frame + 0xd0)->x = 320 - (width >> 1);
-            Member(IntRect, y, frame + 0xd4) = 224 - (height >> 1);
-            Member(IntRect, w, frame + 0xd8) = width;
-            Member(IntRect, h, frame + 0xdc) = height;
-            int vif1Packet2 = GetVif1Packet();
-            set2DSprite2(vif1Packet2, world().ebOkTexture, frame + 0xd0, caution().texU, caution().texV);
+            intRect5->x = 320 - (width >> 1);
+            intRect5->y = 224 - (height >> 1);
+            intRect5->w = width;
+            intRect5->h = height;
+            int vif1Packet = GetVif1Packet();
+            set2DSprite2(vif1Packet, world().ebOkTexture, intRect5, caution().texU, caution().texV);
         }
         int ebIntroFrame = world().ebIntroFrame;
-        int i3 = ebIntroFrame & 7;
-        if (ebIntroFrame < 0 && i3)
-            i3 -= 8;
-        if (i3)
+        int i2 = ebIntroFrame & 7;
+        if (ebIntroFrame < 0 && i2)
+            i2 -= 8;
+        if (i2)
             return;
         SndSePlay(8, -1, 0);
     }
@@ -675,7 +644,6 @@ namespace dc::game
     // CommandTEX_ANIME_END(void **): a leaf (no calls).
     DC_FUNCTION(0x1680f0, "CommandTEX_ANIME_END__FPPv", void, CommandTEX_ANIME_END, (int a0))
     {
-
     }
 
     // DrawButton(int, int, int, float, int): it calls DrawButtonSub.

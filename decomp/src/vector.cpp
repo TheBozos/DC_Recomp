@@ -6,6 +6,7 @@
 
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -17,10 +18,6 @@ namespace dc::game
 
     namespace
     {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-
         // libvu0's 4x4 transposition through the MMI (pextlw, pextuw, pcpyld, pcpyud on a0's rows in t0-t3, the
         // interleaved halves in t4-t7): what it leaves in t0-t7, given the four rows it read.
         Mat4 transposeLeaving(const Call &call, const Mat4 &m, bool lastRow)
@@ -61,6 +58,7 @@ namespace dc::game
     DC_FUNCTION(0x12a390, "PickUpNearPoly__6CFrameFP6CCPolyRC7CBoxVu0", int, CFrame_PickUpNearPoly, (Pointer<CFrame> self, int a1, int a2))
     {
         Frame<0x220> frame;
+        Pointer<PickUpNearPolyFrame> pickUpNearPolyFrame(frame + 0x0);
         int i = a1;
         int i2 = 0;
         int collisionFlags = self->collisionFlags;
@@ -77,34 +75,30 @@ namespace dc::game
                 *Pointer<Quad>(frame + 0x1b0) = *Pointer<Quad>(a2);
                 for (int i3 = 0; turn(i3 < 8); i3++)
                 {
-                    Pointer<PickUpNearPolyFrame> pickUpNearPolyFrame((i3 << 4) + (frame + 0));
-                    pickUpNearPolyFrame->corners[0].w = Float(1.0f).bits;
-                    pickUpNearPolyFrame->corners[0].x = Pointer<PickUpNearPolyFrame>(((i3 & 1) << 4) + (frame + 0))->box.maxX;
-                    pickUpNearPolyFrame->corners[0].y = Pointer<PickUpNearPolyFrame>((((i3 & 2) != 0) << 4) + (frame + 0))->box.maxY;
-                    pickUpNearPolyFrame->corners[0].z = Pointer<PickUpNearPolyFrame>((((i3 & 4) != 0) << 4) + (frame + 0))->box.maxZ;
+                    pickUpNearPolyFrame->corners[i3].w = 1.0f;
+                    pickUpNearPolyFrame->corners[i3].x = Pointer<PickUpNearPolyFrame>(((i3 & 1) << 4) + pickUpNearPolyFrame.address)->box.maxX;
+                    pickUpNearPolyFrame->corners[i3].y = Pointer<PickUpNearPolyFrame>((((i3 & 2) != 0) << 4) + pickUpNearPolyFrame.address)->box.maxY;
+                    pickUpNearPolyFrame->corners[i3].z = Pointer<PickUpNearPolyFrame>((((i3 & 4) != 0) << 4) + pickUpNearPolyFrame.address)->box.maxZ;
                 }
                 ApplyMatrixN(frame + 0xe0, inverseMatrix, frame + 0x60, 8);
                 VectorMaxMin3(frame + 0x160, frame + 0x170, frame + 0xe0, frame + 0xf0, frame + 0x100, frame + 0x110);
                 VectorMaxMin3(frame + 0x180, frame + 0x190, frame + 0x120, frame + 0x130, frame + 0x140, frame + 0x150);
-                int n2 = frame + 0x180;
-                int n3 = frame + 0x170;
-                int n4 = frame + 0x190;
-                VectorMaxMin3(frame + 0x200, frame + 0x210, frame + 0x160, n2, n3, n4);
-                Pointer<CCollision> collision(self->collision);
-                i2 = callAt<int>(*Pointer<uint32_t>(collision->vtable + 28), int(collision.address), a1, int(frame + 0x200), n2, n3, n4);
+                VectorMaxMin3(frame + 0x200, frame + 0x210, frame + 0x160, frame + 0x180, frame + 0x170, frame + 0x190);
+                Pointer<CCollision> collision = self->collision;
+                i2 = callAt<int>(*Pointer<uint32_t>(collision->vtable + 28), int(collision.address), a1, int(frame + 0x200), int(frame + 0x180), int(frame + 0x170), int(frame + 0x190));
                 i = a1;
                 pre_trance_normal(frame + 0x1c0);
-                int i4 = 0;
-                while (turn(i4 < i2))
+                int i3 = 0;
+                while (turn(i3 < i2))
                 {
                     trance_normal(i, i + 16, i + 32, i + 48);
-                    i4++;
+                    i3++;
                     i += 80;
                 }
             }
             if (!(self->collisionFlags & 2))
             {
-                for (Pointer<CFrame> child(self->child); turn(child); child = Pointer<CFrame>(child->brother))
+                for (Pointer<CFrame> child = self->child; turn(child); child = child->brother)
                 {
                     if (!(self->collisionFlags & 4))
                     {

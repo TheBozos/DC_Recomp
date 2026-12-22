@@ -3,6 +3,7 @@
 // dungeonMap); this command is its only reader and writer. `_SET_EVENT_SW` sets an event switch through the
 // dungeon's event manager (world.h: dunEventMan).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -14,12 +15,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-    }
-
     // int _SET_DUNGEON_MAP(RS_STACKDATA *args, int count): 1. The args pointer moves on in v1, which GetStackString
     // leaves alone.
     DC_FUNCTION(0x1bc4a0, "_SET_DUNGEON_MAP__FP12RS_STACKDATAi", int, _SET_DUNGEON_MAP, (int args, int count))
@@ -27,16 +22,16 @@ namespace dc::game
         World &w = world();
         int stackString2 = GetStackString2(args);
         w.dungeonMap = GetStackInt2(args + 8);
-        strcpy(0x1d56980, stackString2);
+        strcpy(BtLoadMapFileName.address, stackString2);
         mainDungeonMap().mapNumber = w.dungeonMap;
         return 1;
     }
 
     // int _ALL_DRAW_FLAG(RS_STACKDATA *args, int count): with one argument the dungeon's all-draw flag set from it
     // (GetStackInt: dunAllDraw, which motionDrive and MainDraw read); 1.
-    DC_FUNCTION(0x1bcfa0, "_ALL_DRAW_FLAG__FP12RS_STACKDATAi", int, _ALL_DRAW_FLAG, (int args, int count))
+    DC_FUNCTION(0x1bcfa0, "_ALL_DRAW_FLAG__FP12RS_STACKDATAi", int, _ALL_DRAW_FLAG, (int args, int count2))
     {
-        if (count != 1)
+        if (count2 != 1)
             return 1;
         world().dunAllDraw = GetStackInt2(args);
         return 1;
@@ -56,25 +51,26 @@ namespace dc::game
     DC_FUNCTION(0x1bc100, "_GET_OBJHDL_POS__FP12RS_STACKDATAi", int, _GET_OBJHDL_POS, (int a0, int a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x40);
         *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x26b2e0);
         int n = a0 + 8;
         Pointer<BtObjHandle> objHDL(GetObjHDL(GetStackInt2(a0)));
         if (!objHDL->kind)
         {
-            int frame2 = objHDL->frame;
+            int frame2 = objHDL->frame.address;
             if (frame2)
-                CFrame_GetWorldPosition(frame2, frame + 0x40, frame + 0x30);
+                CFrame_GetWorldPosition(frame2, vector, frame + 0x30);
         }
         if (objHDL->kind == 1)
         {
-            Pointer<DngNpc> npc(objHDL->npc);
+            Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(Pointer<CCharacterVtbl>(npc->chara.vtable)->getPositionPtr, int(npc.address), int(frame + 0x40));
+                callAt<void>(npc->chara.vtable->getPositionPtr, int(npc.address), int(vector.address));
         }
         int n2 = n + 8;
-        SetStack4(n, asFloat(Pointer<FVector>(frame + 0x40)->x));
-        SetStack4(n2, asFloat(Member(FVector, y, frame + 0x44)));
-        SetStack4(n2 + 8, asFloat(Member(FVector, z, frame + 0x48)));
+        SetStack4(n, vector->x);
+        SetStack4(n2, vector->y);
+        SetStack4(n2 + 8, vector->z);
         return 1;
     }
 
@@ -82,31 +78,33 @@ namespace dc::game
     DC_FUNCTION(0x1bc1f0, "_GET_OBJHDL_ROT__FP12RS_STACKDATAi", int, _GET_OBJHDL_ROT, (int a0, int a1))
     {
         Frame<0x80> frame;
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x26b2f0);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FMatrix> matrix(frame + 0x40);
+        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x26b2f0);
         int n = a0 + 8;
         Pointer<BtObjHandle> objHDL(GetObjHDL(GetStackInt2(a0)));
         if (!objHDL->kind)
         {
-            int frame2 = objHDL->frame;
+            int frame2 = objHDL->frame.address;
             if (frame2)
             {
-                CFrame_GetLWMatrix(frame2, frame + 0x40);
-                Pointer<FVector>(frame + 0x30)->x = 0;
-                Member(FVector, y, frame + 0x34) = atan2f(asFloat(Member(FMatrix, m20, frame + 0x60)), asFloat(Member(FMatrix, m22, frame + 0x68))).bits;
-                Member(FVector, z, frame + 0x38) = 0;
-                Member(FVector, w, frame + 0x3c) = Float(1.0f).bits;
+                CFrame_GetLWMatrix(frame2, matrix);
+                vector->x = 0.0f;
+                vector->y = atan2f(matrix->m20, matrix->m22);
+                vector->z = 0.0f;
+                vector->w = 1.0f;
             }
         }
         if (objHDL->kind == 1)
         {
-            Pointer<DngNpc> npc(objHDL->npc);
+            Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(Pointer<CCharacterVtbl>(npc->chara.vtable)->getRotationPtr, int(npc.address), int(frame + 0x30));
+                callAt<void>(npc->chara.vtable->getRotationPtr, int(npc.address), int(vector.address));
         }
         int n2 = n + 8;
-        SetStack4(n, asFloat(Pointer<FVector>(frame + 0x30)->x));
-        SetStack4(n2, asFloat(Member(FVector, y, frame + 0x34)));
-        SetStack4(n2 + 8, asFloat(Member(FVector, z, frame + 0x38)));
+        SetStack4(n, vector->x);
+        SetStack4(n2, vector->y);
+        SetStack4(n2 + 8, vector->z);
         return 1;
     }
 
@@ -121,9 +119,9 @@ namespace dc::game
     DC_FUNCTION(0x1bc320, "_GET_EVENT_POS__FP12RS_STACKDATAi", int, _GET_EVENT_POS, (int a0, int a1))
     {
         int n = a0 + 8;
-        SetStack4(a0, asFloat(btEventInfo().posX));
-        SetStack4(n, asFloat(btEventInfo().posY));
-        SetStack4(n + 8, asFloat(btEventInfo().posZ));
+        SetStack4(a0, btEventInfo().posX);
+        SetStack4(n, btEventInfo().posY);
+        SetStack4(n + 8, btEventInfo().posZ);
         return 1;
     }
 
@@ -131,9 +129,9 @@ namespace dc::game
     DC_FUNCTION(0x1bc380, "_GET_EVENT_ROT__FP12RS_STACKDATAi", int, _GET_EVENT_ROT, (int a0, int a1))
     {
         int n = a0 + 8;
-        SetStack4(a0, asFloat(btEventInfo().rotX));
-        SetStack4(n, asFloat(btEventInfo().rotY));
-        SetStack4(n + 8, asFloat(btEventInfo().rotZ));
+        SetStack4(a0, btEventInfo().rotX);
+        SetStack4(n, btEventInfo().rotY);
+        SetStack4(n + 8, btEventInfo().rotZ);
         return 1;
     }
 

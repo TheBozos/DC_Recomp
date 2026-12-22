@@ -5,6 +5,7 @@
 // resumes: the port retires those builders, so reaching one throws.
 #include "dc/decomp/records.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -16,16 +17,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        constexpr uint32_t kPrint = 0x1f068e0, kPad = 0x1cbc540, kSprintf = 0x105058;
-
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // bool LoaderLoop(): the title (0x1DC3530) printed, then each name (0x1DC2940's seven, copied to sp + 0x30) as
     // 0x1DC3550's line (the chosen one) or 0x1DC3560's with its number; the pad's 0x1000 up, 0x4000 down (0 to 6);
@@ -42,36 +33,36 @@ namespace dc::game
             w.dunLoaderSelect = 0;
             w.dunLoaderStarted = 1;
         }
-        dunLoaderFont().textLen = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(0x1dc3530));
+        dunLoaderFont().textLen = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(0x1dc3530 /* "- MapInfomationFile Loader -\n" */));
         for (int i = 0; turn(i < 7); i++)
         {
-            strcpy(frame + 0x30, *Pointer<uint32_t>((i << 2) + 0x1dc2940));
-            int sprintf2 = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(w.dunLoaderSelect == i ? 0x1dc3550 : 0x1dc3560), int(i + 1), int(frame + 0x30));
+            strcpy(frame + 0x30, MapInfoNameArea[i]);
+            int sprintf2 = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(w.dunLoaderSelect == i ? 0x1dc3550 /* ">>[%2d] %s\n" */ : 0x1dc3560 /* "  [%2d] %s\n" */), int(i + 1), int(frame + 0x30));
             dunLoaderFont().textLen += sprintf2;
         }
-        if (CGamePad_Down(kPad, 4096))
+        if (CGamePad_Down(GamePad, 4096))
         {
             int dunLoaderSelect = w.dunLoaderSelect;
             if (dunLoaderSelect)
                 w.dunLoaderSelect = dunLoaderSelect - 1;
         }
-        if (CGamePad_Down(kPad, 16384))
+        if (CGamePad_Down(GamePad, 16384))
         {
-            int dunLoaderSelect2 = w.dunLoaderSelect;
-            if (dunLoaderSelect2 != 6)
-                w.dunLoaderSelect = dunLoaderSelect2 + 1;
+            int dunLoaderSelect = w.dunLoaderSelect;
+            if (dunLoaderSelect != 6)
+                w.dunLoaderSelect = dunLoaderSelect + 1;
         }
-        if (CGamePad_Down(kPad, 2048) || CGamePad_Down(kPad, 96))
+        if (CGamePad_Down(GamePad, 2048) || CGamePad_Down(GamePad, 96))
         {
-            int dunLoaderSelect3 = w.dunLoaderSelect;
-            w.dunNumber = dunLoaderSelect3;
-            w.mainDungeon = dunLoaderSelect3;
+            int dunLoaderSelect = w.dunLoaderSelect;
+            w.dunNumber = dunLoaderSelect;
+            w.mainDungeon = dunLoaderSelect;
             MapJump(w.dunNumber + 200, -1);
             MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
             n = 1;
         }
-        CTextureManager_ReloadTexture(0x1c75870, 0, 12);
-        CDebugFont_Draw(kPrint);
+        CTextureManager_ReloadTexture(TexManager, 0, 12);
+        CDebugFont_Draw(CDbgMsg);
         return n;
     }
 }

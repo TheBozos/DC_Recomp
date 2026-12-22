@@ -2,6 +2,7 @@
 // the characters' in town and in the dungeon; the cheats' no-clip hook wraps it).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -15,152 +16,136 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // int MoveCheck(float *, float *, float *, MoveCheckInfo *, CCPoly *, int, int): a move checked against the
     // collision polygons: where it stops, the wall hit.
-    DC_FUNCTION(0x14a680, "MoveCheck__FPfPfPfP13MoveCheckInfoP6CCPolyii", void, MoveCheck, (Pointer<FVector> a0, Pointer<FVector> a1, Pointer<FVector> a2, Pointer<MoveCheckInfo> a3, int a4, int a5, int a6))
+    DC_FUNCTION(0x14a680, "MoveCheck__FPfPfPfP13MoveCheckInfoP6CCPolyii", void, MoveCheck, (Pointer<FVector> a0, Pointer<FVector> a1, Pointer<FVector> a2, Pointer<MoveCheckInfo> a3, Pointer<CollisionPoly> a4, int a5, int a6))
     {
         Frame<0x180> frame;
-        uint32_t n, n2, n7;
-        int n3, n4, n5, n6, hit, n8, i, n9, i2, i3;
-        int i4, i5, i6, i7, n10;
-        Float y, f;
-        Quad quad, quad2;
-        n = a5;
-        n2 = a6;
+        Pointer<MoveCheckFrame> moveCheckFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0xf0);
+        Pointer<FVector> vector3(frame + 0x100);
+        Pointer<FVector> vector4(frame + 0x160);
+        int i, i2, i3, i4, i5, i6;
+        uint32_t n = a5;
+        uint32_t n2 = a6;
         a2->x = a0->x;
         a2->y = a0->y;
         a2->z = a0->z;
-        Pointer<FVector>(frame + 0xf0)->x = (asFloat(a0->x) + asFloat(a1->x)).bits;
-        n3 = frame + 0xf4;
-        Member(FVector, y, uint32_t(n3)) = (17.0f + asFloat(a0->y)).bits;
-        n4 = frame + 0xf8;
-        Member(FVector, z, uint32_t(n4)) = (asFloat(a0->z) + asFloat(a1->x)).bits;
-        Pointer<FVector>(frame + 0x100)->x = Pointer<FVector>(frame + 0xf0)->x;
-        n5 = frame + 0x104;
-        Member(FVector, y, uint32_t(n5)) = (4.0f + asFloat(a0->y) + asFloat(a1->y)).bits;
-        n6 = frame + 0x108;
-        Member(FVector, z, uint32_t(n6)) = Member(FVector, z, uint32_t(n4));
-        if (CheckHit(a4, n, frame + 0xf0, frame + 0x100, frame + 0xe0, 0, a6) >= 0)
+        vector2->x = a0->x + a1->x;
+        vector2->y = 17.0f + a0->y;
+        vector2->z = a0->z + a1->x;
+        vector3->x = vector2->x;
+        vector3->y = 4.0f + a0->y + a1->y;
+        vector3->z = vector2->z;
+        if (CheckHit(a4, n, vector2, vector3, vector, 0, a6) >= 0)
         {
-            a1->z = 0;
-            a1->x = 0;
+            a1->z = 0.0f;
+            a1->x = 0.0f;
         }
-        Pointer<FVector>(frame + 0xf0)->x = *Pointer<uint32_t>(a0.address);
-        Member(FVector, y, uint32_t(n3)) = (4.0f + asFloat(*Pointer<uint32_t>(a0.address + 4))).bits;
-        Member(FVector, z, uint32_t(n4)) = *Pointer<uint32_t>(a0.address + 8);
-        Pointer<FVector>(frame + 0x100)->x = (asFloat(Pointer<FVector>(frame + 0xf0)->x) + asFloat(a1->x)).bits;
-        Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) + asFloat(a1->y)).bits;
-        Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, uint32_t(n4))) + asFloat(a1->z)).bits;
-        hit = CheckHit(a4, n, frame + 0xf0, frame + 0x100, frame + 0xe0, 0, n2);
+        vector2->x = a0->x;
+        vector2->y = 4.0f + a0->y;
+        vector2->z = a0->z;
+        vector3->x = vector2->x + a1->x;
+        vector3->y = vector2->y + a1->y;
+        vector3->z = vector2->z + a1->z;
+        int hit = CheckHit(a4, n, vector2, vector3, vector, 0, n2);
         if (!(hit < 0 ^ 1))
         {
-            Pointer<FVector>(frame + 0xf0)->x = Pointer<FVector>(frame + 0x100)->x;
-            Member(FVector, y, uint32_t(n3)) = Member(FVector, y, uint32_t(n5));
-            Member(FVector, z, uint32_t(n4)) = Member(FVector, z, uint32_t(n6));
-            Pointer<FVector>(frame + 0x100)->x = Pointer<FVector>(frame + 0xf0)->x;
-            Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) - 4.0f).bits;
-            Member(FVector, z, uint32_t(n6)) = Member(FVector, z, uint32_t(n4));
+            vector2->x = vector3->x;
+            vector2->y = vector3->y;
+            vector2->z = vector3->z;
+            vector3->x = vector2->x;
+            vector3->y = vector2->y - 4.0f;
+            vector3->z = vector2->z;
         }
         else
         {
-            n7 = a4 + hit * 80;
-            n8 = n7 + 48;
-            sceVu0Normalize(n8, n8);
-            y = asFloat(Pointer<CollisionPoly>(n7)->normal.y);
-            if (y < 0.5f && y > -0.5f)
+            int n3 = a4.address + hit * 80 + 48;
+            sceVu0Normalize(n3, n3);
+            Float y4 = a4[hit].normal.y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
-                Pointer<FVector>(frame + 0x100)->x = *Pointer<uint32_t>(a0.address);
-                Member(FVector, y, uint32_t(n5)) = *Pointer<uint32_t>(a0.address + 4);
-                Member(FVector, z, uint32_t(n6)) = *Pointer<uint32_t>(a0.address + 8);
+                vector3->x = a0->x;
+                vector3->y = a0->y;
+                vector3->z = a0->z;
             }
             else
             {
-                Pointer<FVector>(frame + 0xf0)->x = Pointer<FVector>(frame + 0xe0)->x;
-                Member(FVector, y, uint32_t(n3)) = (4.0f + asFloat(Member(FVector, y, frame + 0xe4))).bits;
-                Member(FVector, z, uint32_t(n4)) = Member(FVector, z, frame + 0xe8);
-                Pointer<FVector>(frame + 0x100)->x = Pointer<FVector>(frame + 0xf0)->x;
-                Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) - 4.0f).bits;
-                Member(FVector, z, uint32_t(n6)) = Member(FVector, z, uint32_t(n4));
+                vector2->x = vector->x;
+                vector2->y = 4.0f + vector->y;
+                vector2->z = vector->z;
+                vector3->x = vector2->x;
+                vector3->y = vector2->y - 4.0f;
+                vector3->z = vector2->z;
             }
         }
         a3->polyFound = 0;
         a3->onFloor = 0;
-        f = 2.0f;
-        if (asFloat(a1->y) > asFloat(*Pointer<uint32_t>(0x2a1870)))
-            f = 0.0f;
-        sceVu0CopyVector(frame + 0x160, frame + 0xf0);
-        i = 0;
+        Float f2 = 2.0f;
+        if (a1->y > 0.1f)
+            f2 = 0.0f;
+        sceVu0CopyVector(vector4.address, vector2.address);
+        int i7 = 0;
         for (;;)
         {
-            if (i >= 2)
+            if (i7 >= 2)
                 goto L1;
             loopTurned();
-            if (GetFootPoly(frame + 0x160, 15.0f, frame + 0x110, frame + 0xe0, a4, n, n2))
+            if (GetFootPoly(vector4, 15.0f, frame + 0x110, vector, a4, n, n2))
                 break;
-            Pointer<FVector>(frame + 0x160)->x = (asFloat(Pointer<FVector>(frame + 0x160)->x) + asFloat(*Pointer<uint32_t>(0x2a1a08))).bits;
-            Member(FVector, z, frame + 0x168) = (asFloat(Member(FVector, z, frame + 0x168)) + asFloat(*Pointer<uint32_t>(0x2a1894))).bits;
-            i++;
+            vector4->x += 0.01f;
+            vector4->z += 0.001f;
+            i7++;
         }
-        n9 = frame + 0x140;
-        sceVu0Normalize(n9, n9);
-        i2 = frame + 0x110;
-        i3 = a3.address + 16;
-        i4 = 5;
+        sceVu0Normalize(frame + 0x140, frame + 0x140);
+        i = frame + 0x110;
+        i2 = int(AddressOf(a3, poly).address);
+        i3 = 5;
         do
         {
-            quad = *Pointer<Quad>(i2);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
             i2 += 16;
-            i4--;
-            *Pointer<Quad>(i3) = quad;
-            i3 += 16;
-        } while (turn(i4 > 0));
-        i5 = frame + 0x110;
-        i6 = a3.address + 112;
-        i7 = 5;
+        } while (turn(i3 > 0));
+        i4 = frame + 0x110;
+        i5 = int(AddressOf(a3, poly2).address);
+        i6 = 5;
         do
         {
-            quad2 = *Pointer<Quad>(i5);
+            Quad quad = *Pointer<Quad>(i4);
+            i4 += 16;
+            i6--;
+            *Pointer<Quad>(i5) = quad;
             i5 += 16;
-            i7--;
-            *Pointer<Quad>(i6) = quad2;
-            i6 += 16;
-        } while (turn(i7 > 0));
+        } while (turn(i6 > 0));
         a3->polyFound = 1;
-        *Pointer<Quad>(a3.address + 192) = *Pointer<Quad>(frame + 0xe0);
-        if (asFloat(Member(FVector, y, frame + 0xe4)) <= asFloat(Member(FVector, y, uint32_t(n3))) + asFloat(a1->y) - 4.0f - f)
+        *Pointer<Quad>(int(AddressOf(a3, foot).address)) = *Pointer<Quad>(vector.address);
+        if (vector->y <= vector2->y + a1->y - 4.0f - f2)
             a3->onFloor = 0;
         else
             a3->onFloor = 1;
     L1:
         if (a3->onFloor)
         {
-            a2->x = Pointer<FVector>(frame + 0xe0)->x;
-            a2->y = Member(FVector, y, frame + 0xe4);
-            a2->z = Member(FVector, z, frame + 0xe8);
+            a2->x = vector->x;
+            a2->y = vector->y;
+            a2->z = vector->z;
         }
         else
         {
-            a2->x = Pointer<FVector>(frame + 0x100)->x;
-            a2->y = Member(FVector, y, uint32_t(n5));
-            a2->z = Member(FVector, z, uint32_t(n6));
+            a2->x = vector3->x;
+            a2->y = vector3->y;
+            a2->z = vector3->z;
         }
-        n10 = frame + 0x170;
-        *Pointer<Quad>(n10) = *Pointer<Quad>(a2.address);
-        Member(MoveCheckFrame, widthPos.y, frame + 0x174) = (asFloat(Member(MoveCheckFrame, widthPos.y, frame + 0x174)) + 4.0f).bits;
-        if (!CheckWidth(a4, n, n10, 5.0f, frame + 0x100, n2))
+        *Pointer<Quad>(frame + 0x170) = *Pointer<Quad>(a2.address);
+        moveCheckFrame->widthPos.y += 4.0f;
+        if (!CheckWidth(a4, n, frame + 0x170, 5.0f, vector3, n2))
             return;
-        a2->x = Pointer<FVector>(frame + 0x100)->x;
-        a2->z = Member(FVector, z, uint32_t(n6));
+        a2->x = vector3->x;
+        a2->z = vector3->z;
     }
 
     // CheckHit(CCPoly *, int, float *, float *, float *, int, int): it calls VectorMaxMin, sceVu0SubVector,
@@ -168,54 +153,54 @@ namespace dc::game
     DC_FUNCTION(0x149d50, "CheckHit__FP6CCPolyiPfPfPfii", int, CheckHit, (int a0, int a1, Pointer<FVector> a2, int a3, int a4, int a5, int a6))
     {
         Frame<0x130> frame;
+        Pointer<CheckHitFrame> checkHitFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0xc0);
         R5900Context *ctx = g_machine.ctx;
-        int i, n2, n3, i2;
-        uint32_t n;
-        Float sceVu0InnerProduct2, sceVu0InnerProduct3, x, y, z, f, f2 = 0;
-        i = a0;
-        n = a6;
-        n2 = -1;
-        n3 = 0;
+        int i = a0;
+        uint32_t n = a6;
+        int n2 = -1;
+        int n3 = 0;
         VectorMaxMin(frame + 0x100, frame + 0x110, a2, a3);
         loadVector(ctx->vu0_vf[10], frame + 0x100);
         loadVector(ctx->vu0_vf[11], frame + 0x110);
-        i2 = 0;
+        int i2 = 0;
+        Float f2 = 0;
         for (;;)
         {
             if (i2 >= a1)
-                goto L1;
+                return n2;
             loopTurned();
             if (!(int16_t(*Pointer<uint16_t>(i + 70)) & n))
             {
                 VectorMaxMin2(frame + 0xf0, frame + 0xe0, i, i + 16, i + 32);
-                if (asFloat(Member(CheckHitFrame, segmentMax.x, frame + 0x100)) >= asFloat(Member(CheckHitFrame, polyMin.x, frame + 0xe0)) && asFloat(Member(CheckHitFrame, segmentMax.y, frame + 0x104)) >= asFloat(Member(CheckHitFrame, polyMin.y, frame + 0xe4)) && asFloat(Member(CheckHitFrame, segmentMax.z, frame + 0x108)) >= asFloat(Member(CheckHitFrame, polyMin.z, frame + 0xe8)) && asFloat(Member(CheckHitFrame, segmentMin.x, frame + 0x110)) <= asFloat(Member(CheckHitFrame, polyMax.x, frame + 0xf0)) && asFloat(Member(CheckHitFrame, segmentMin.y, frame + 0x114)) <= asFloat(Member(CheckHitFrame, polyMax.y, frame + 0xf4)) && asFloat(Member(CheckHitFrame, segmentMin.z, frame + 0x118)) <= asFloat(Member(CheckHitFrame, polyMax.z, frame + 0xf8)))
+                if (checkHitFrame->segmentMax.x >= checkHitFrame->polyMin.x && checkHitFrame->segmentMax.y >= checkHitFrame->polyMin.y && checkHitFrame->segmentMax.z >= checkHitFrame->polyMin.z && checkHitFrame->segmentMin.x <= checkHitFrame->polyMax.x && checkHitFrame->segmentMin.y <= checkHitFrame->polyMax.y && checkHitFrame->segmentMin.z <= checkHitFrame->polyMax.z)
                 {
                     sceVu0SubVector(frame + 0x120, a2.address, i);
-                    sceVu0InnerProduct2 = sceVu0InnerProduct(i + 48, frame + 0x120);
+                    Float sceVu0InnerProduct2 = sceVu0InnerProduct(i + 48, frame + 0x120);
                     sceVu0SubVector(frame + 0x120, a3, i);
-                    sceVu0InnerProduct3 = sceVu0InnerProduct(i + 48, frame + 0x120);
-                    if ((sceVu0InnerProduct2 <= 0.0f || sceVu0InnerProduct3 <= 0.0f) && (sceVu0InnerProduct2 >= 0.0f || sceVu0InnerProduct3 >= 0.0f) && IntersectionPoint_line_poly3(a2, a3, i, i + 16, i + 32, i + 48, frame + 0xc0))
+                    Float sceVu0InnerProduct3 = sceVu0InnerProduct(i + 48, frame + 0x120);
+                    if ((sceVu0InnerProduct2 <= 0.0f || sceVu0InnerProduct3 <= 0.0f) && (sceVu0InnerProduct2 >= 0.0f || sceVu0InnerProduct3 >= 0.0f) && IntersectionPoint_line_poly3(a2, a3, i, i + 16, i + 32, i + 48, vector))
                     {
                         if (!a5)
                             break;
-                        Member(CheckHitFrame, toHit.x, frame + 0xd0) = (asFloat(a2->x) - asFloat(Pointer<FVector>(frame + 0xc0)->x)).bits;
-                        Member(CheckHitFrame, toHit.y, frame + 0xd4) = (asFloat(a2->y) - asFloat(Member(FVector, y, frame + 0xc4))).bits;
-                        Member(CheckHitFrame, toHit.z, frame + 0xd8) = (asFloat(a2->z) - asFloat(Member(FVector, z, frame + 0xc8))).bits;
-                        x = asFloat(Member(CheckHitFrame, toHit.x, frame + 0xd0));
-                        y = asFloat(Member(CheckHitFrame, toHit.y, frame + 0xd4));
-                        z = asFloat(Member(CheckHitFrame, toHit.z, frame + 0xd8));
-                        f = x * x + y * y + z * z;
+                        checkHitFrame->toHit.x = a2->x - vector->x;
+                        checkHitFrame->toHit.y = a2->y - vector->y;
+                        checkHitFrame->toHit.z = a2->z - vector->z;
+                        Float x4 = checkHitFrame->toHit.x;
+                        Float y4 = checkHitFrame->toHit.y;
+                        Float z = checkHitFrame->toHit.z;
+                        Float f3 = x4 * x4 + y4 * y4 + z * z;
                         if (!n3)
                         {
                             n2 = i2;
-                            f2 = f;
-                            sceVu0CopyVector(a4, frame + 0xc0);
+                            f2 = f3;
+                            sceVu0CopyVector(a4, vector.address);
                         }
-                        else if (f2 > f)
+                        else if (f2 > f3)
                         {
                             n2 = i2;
-                            f2 = f;
-                            sceVu0CopyVector(a4, frame + 0xc0);
+                            f2 = f3;
+                            sceVu0CopyVector(a4, vector.address);
                         }
                         n3 = 1;
                     }
@@ -225,8 +210,7 @@ namespace dc::game
             i += 80;
         }
         n2 = i2;
-        sceVu0CopyVector(a4, frame + 0xc0);
-    L1:
+        sceVu0CopyVector(a4, vector.address);
         return n2;
     }
 
@@ -234,30 +218,31 @@ namespace dc::game
     DC_FUNCTION(0x14a080, "CheckHitVertical__FP6CCPolyiPffPfi", int, CheckHitVertical, (int a0, int a1, Pointer<FVector> a2, Float a3, int a4, int a5))
     {
         Frame<0xa0> frame;
+        Pointer<FVector> vector(frame + 0x90);
         int i = a0;
         int n = -1;
-        Pointer<FVector>(frame + 0x90)->x = a2->x;
-        Member(FVector, y, frame + 0x94) = (asFloat(a2->y) + a3).bits;
-        Member(FVector, z, frame + 0x98) = a2->z;
+        vector->x = a2->x;
+        vector->y = a2->y + a3;
+        vector->z = a2->z;
         int i2 = 0;
         Float f2 = 0;
         while (turn(i2 < a1))
         {
-            if (!(int16_t(*Pointer<uint16_t>(i + 70)) & a5) && IntersectionPoint_line_poly3(a2, frame + 0x90, i, i + 16, i + 32, i + 48, a4))
+            if (!(int16_t(*Pointer<uint16_t>(i + 70)) & a5) && IntersectionPoint_line_poly3(a2, vector, i, i + 16, i + 32, i + 48, a4))
             {
                 if (a3 <= 0.0f)
                 {
-                    Float f = asFloat(*Pointer<uint32_t>(a4 + 4));
-                    if (asFloat(a2->y) > f && (n < 0 || (n >= 0 && f2 <= f)))
+                    Float f3 = asFloat(*Pointer<uint32_t>(a4 + 4));
+                    if (a2->y > f3 && (n < 0 || (n >= 0 && f2 <= f3)))
                     {
-                        f2 = f;
+                        f2 = f3;
                         n = i2;
                     }
                 }
                 else
                 {
                     Float f3 = asFloat(*Pointer<uint32_t>(a4 + 4));
-                    if (asFloat(a2->y) < f3 && (n < 0 || (n >= 0 && f2 >= f3)))
+                    if (a2->y < f3 && (n < 0 || (n >= 0 && f2 >= f3)))
                     {
                         f2 = f3;
                         n = i2;
@@ -277,6 +262,7 @@ namespace dc::game
     DC_FUNCTION(0x14a230, "CheckHits__FP6CCPolyiPfPfiPiPA4_fii", int, CheckHits, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8))
     {
         Frame<0x130> frame;
+        Pointer<CheckHitsFrame> checkHitsFrame(frame + 0x0);
         R5900Context *ctx = g_machine.ctx;
         int i = a0;
         uint32_t n = a4;
@@ -290,7 +276,7 @@ namespace dc::game
             if (!(int16_t(*Pointer<uint16_t>(i + 70)) & a8))
             {
                 VectorMaxMin2(frame + 0xe0, frame + 0xd0, i, i + 16, i + 32);
-                if (asFloat(Member(CheckHitsFrame, lineMax.x, frame + 0xf0)) >= asFloat(Member(CheckHitsFrame, polyMin.x, frame + 0xd0)) && asFloat(Member(CheckHitsFrame, lineMax.y, frame + 0xf4)) >= asFloat(Member(CheckHitsFrame, polyMin.y, frame + 0xd4)) && asFloat(Member(CheckHitsFrame, lineMax.z, frame + 0xf8)) >= asFloat(Member(CheckHitsFrame, polyMin.z, frame + 0xd8)) && asFloat(Member(CheckHitsFrame, lineMin.x, frame + 0x100)) <= asFloat(Member(CheckHitsFrame, polyMax.x, frame + 0xe0)) && asFloat(Member(CheckHitsFrame, lineMin.y, frame + 0x104)) <= asFloat(Member(CheckHitsFrame, polyMax.y, frame + 0xe4)) && asFloat(Member(CheckHitsFrame, lineMin.z, frame + 0x108)) <= asFloat(Member(CheckHitsFrame, polyMax.z, frame + 0xe8)))
+                if (checkHitsFrame->lineMax.x >= checkHitsFrame->polyMin.x && checkHitsFrame->lineMax.y >= checkHitsFrame->polyMin.y && checkHitsFrame->lineMax.z >= checkHitsFrame->polyMin.z && checkHitsFrame->lineMin.x <= checkHitsFrame->polyMax.x && checkHitsFrame->lineMin.y <= checkHitsFrame->polyMax.y && checkHitsFrame->lineMin.z <= checkHitsFrame->polyMax.z)
                 {
                     sceVu0SubVector(frame + 0x110, a2, i);
                     Float sceVu0InnerProduct2 = sceVu0InnerProduct(i + 48, frame + 0x110);
@@ -300,9 +286,9 @@ namespace dc::game
                     {
                         if (i2 >= int(n))
                             break;
-                        *Pointer<uint32_t>(a5 + (i2 << 2)) = i3;
+                        *Pointer<uint32_t>(a5 + i2 * 4) = i3;
                         sceVu0CopyVector(a6 + (i2 << 4), frame + 0xc0);
-                        *Pointer<uint32_t>((i2 << 4) + a6 + 12) = DistVector2(a2, frame + 0xc0).bits;
+                        *Pointer<uint32_t>(i2 * 16 + a6 + 12) = DistVector2(a2, frame + 0xc0).bits;
                         i2++;
                     }
                 }
@@ -314,23 +300,16 @@ namespace dc::game
             return i2;
         if (a7 > 0)
         {
-            int n2;
-            int n3;
-            int n4;
-            int n5;
             for (int i4 = 0; turn(i4 < i2 - 1); i4++)
             {
                 for (int i5 = i4 + 1; turn(i5 < i2); i5++)
                 {
-                    n2 = (i4 << 4) + a6;
-                    if (asFloat(*Pointer<uint32_t>(n2 + 12)) > asFloat(*Pointer<uint32_t>((i5 << 4) + a6 + 12)))
+                    if (asFloat(*Pointer<uint32_t>(i4 * 16 + a6 + 12)) > asFloat(*Pointer<uint32_t>(i5 * 16 + a6 + 12)))
                     {
-                        n3 = a5 + (i4 << 2);
-                        n4 = *Pointer<uint32_t>(n3);
-                        n5 = a5 + (i5 << 2);
-                        *Pointer<uint32_t>(n3) = *Pointer<uint32_t>(n5);
-                        *Pointer<uint32_t>(n5) = n4;
-                        sceVu0CopyVector(frame + 0x120, n2);
+                        int n2 = *Pointer<uint32_t>(a5 + i4 * 4);
+                        *Pointer<uint32_t>(a5 + i4 * 4) = *Pointer<uint32_t>(a5 + i5 * 4);
+                        *Pointer<uint32_t>(a5 + i5 * 4) = n2;
+                        sceVu0CopyVector(frame + 0x120, i4 * 16 + a6);
                         sceVu0CopyVector(a6 + (i4 << 4), a6 + (i5 << 4));
                         sceVu0CopyVector(a6 + (i5 << 4), frame + 0x120);
                     }
@@ -339,25 +318,18 @@ namespace dc::game
         }
         if (a7 < 0)
         {
-            int n6;
-            int n7;
-            int n8;
-            int n9;
-            for (int i6 = 0; turn(i6 < i2 - 1); i6++)
+            for (int i4 = 0; turn(i4 < i2 - 1); i4++)
             {
-                for (int i7 = i6 + 1; turn(i7 < i2); i7++)
+                for (int i5 = i4 + 1; turn(i5 < i2); i5++)
                 {
-                    n6 = (i6 << 4) + a6;
-                    if (asFloat(*Pointer<uint32_t>(n6 + 12)) > asFloat(*Pointer<uint32_t>((i7 << 4) + a6 + 12)))
+                    if (asFloat(*Pointer<uint32_t>(i4 * 16 + a6 + 12)) > asFloat(*Pointer<uint32_t>(i5 * 16 + a6 + 12)))
                     {
-                        n7 = a5 + (i6 << 2);
-                        n8 = *Pointer<uint32_t>(n7);
-                        n9 = a5 + (i7 << 2);
-                        *Pointer<uint32_t>(n7) = *Pointer<uint32_t>(n9);
-                        *Pointer<uint32_t>(n9) = n8;
-                        sceVu0CopyVector(frame + 0x120, n6);
-                        sceVu0CopyVector(a6 + (i6 << 4), a6 + (i7 << 4));
-                        sceVu0CopyVector(a6 + (i7 << 4), frame + 0x120);
+                        int n2 = *Pointer<uint32_t>(a5 + i4 * 4);
+                        *Pointer<uint32_t>(a5 + i4 * 4) = *Pointer<uint32_t>(a5 + i5 * 4);
+                        *Pointer<uint32_t>(a5 + i5 * 4) = n2;
+                        sceVu0CopyVector(frame + 0x120, i4 * 16 + a6);
+                        sceVu0CopyVector(a6 + (i4 << 4), a6 + (i5 << 4));
+                        sceVu0CopyVector(a6 + (i5 << 4), frame + 0x120);
                     }
                 }
             }
@@ -366,24 +338,24 @@ namespace dc::game
     }
 
     // GetFootPoly(float *, float, CCPoly *, float *, CCPoly *, int, int): it calls sceVu0CopyVector, CheckHits.
-    DC_FUNCTION(0x14abb0, "GetFootPoly__FPffP6CCPolyPfP6CCPolyii", int, GetFootPoly, (int a0, Float a1, Pointer<CollisionPoly> a2, int a3, int a4, int a5, int a6))
+    DC_FUNCTION(0x14abb0, "GetFootPoly__FPffP6CCPolyPfP6CCPolyii", int, GetFootPoly, (int a0, Float a1, Pointer<CollisionPoly> a2, int a3, Pointer<CollisionPoly> a4, int a5, int a6))
     {
         Frame<0x550> frame;
+        Pointer<GetFootPolyFrame> getFootPolyFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x120);
         sceVu0CopyVector(frame + 0x110, a0);
-        sceVu0CopyVector(frame + 0x120, a0);
-        Member(FVector, y, frame + 0x124) = (asFloat(Member(FVector, y, frame + 0x124)) - a1).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a6);
-        int hits = CheckHits(a4, a5, frame + 0x110, frame + 0x120, 32, frame + 0x90, frame + 0x130, 1, *Pointer<uint64_t>(frame + 0));
-        Member(GetFootPolyFrame, attrs[0], frame + 0x530) = 0;
-        int n = frame + 0x532;
-        Member(GetFootPolyFrame, attrs[1], uint32_t(n)) = 0;
-        int n2 = frame + 0x534;
-        Member(GetFootPolyFrame, attrs[2], uint32_t(n2)) = 0;
+        sceVu0CopyVector(vector.address, a0);
+        vector->y -= a1;
+        Pointer<StackArgs>(getFootPolyFrame.address)->arg9 = uint64_t(a6);
+        int hits = CheckHits(a4, a5, frame + 0x110, vector, 32, frame + 0x90, frame + 0x130, 1, *Pointer<uint64_t>(getFootPolyFrame.address));
+        getFootPolyFrame->attrs[0] = 0;
+        getFootPolyFrame->attrs[1] = 0;
+        getFootPolyFrame->attrs[2] = 0;
         *Pointer<Quad>(frame + 0x540) = *Pointer<Quad>(frame + 0x530);
         if (hits > 0)
         {
-            int hitPolys = Member(GetFootPolyFrame, hitPolys[0], frame + 0x90);
-            int i = a4 + hitPolys * 80;
+            int hitPolys = getFootPolyFrame->hitPolys[0];
+            int i = int(AddressOf(a4, vertices[hitPolys * 5]).address);
             int i2 = 5;
             int i3 = a2.address;
             do
@@ -396,47 +368,44 @@ namespace dc::game
             } while (turn(i2 > 0));
             sceVu0CopyVector(a3, frame + 0x130);
         }
-        for (int i4 = 0; turn(i4 < hits); i4++)
+        for (int i = 0; turn(i < hits); i++)
         {
-            int hitPolys2 = Pointer<GetFootPolyFrame>(frame + 0)->hitPolys[i4];
-            int n3 = a4 + hitPolys2 * 80 + 64;
-            if (!Member(GetFootPolyFrame, attrs[0], frame + 0x530))
-                Member(GetFootPolyFrame, attrs[0], frame + 0x530) = Member(CollisionPoly, attr40, uint32_t(n3));
-            if (!Member(GetFootPolyFrame, attrs[1], uint32_t(n)))
-                Member(GetFootPolyFrame, attrs[1], uint32_t(n)) = *Pointer<uint16_t>(n3 + 2);
-            if (!Member(GetFootPolyFrame, attrs[2], uint32_t(n2)))
-                Member(GetFootPolyFrame, attrs[2], uint32_t(n2)) = Member(CollisionPoly, attr44, uint32_t(n3 + 4));
+            int hitPolys = getFootPolyFrame->hitPolys[i];
+            if (!getFootPolyFrame->attrs[0])
+                getFootPolyFrame->attrs[0] = a4[hitPolys].attr40;
+            if (!getFootPolyFrame->attrs[1])
+                getFootPolyFrame->attrs[1] = *Pointer<uint16_t>(a4.address + hitPolys * 80 + 66);
+            if (!getFootPolyFrame->attrs[2])
+                getFootPolyFrame->attrs[2] = a4[hitPolys].attr44;
         }
-        int n4 = frame + 0x530;
-        Float f = asFloat(*Pointer<uint32_t>(n4 + 4));
-        Float f2 = asFloat(*Pointer<uint32_t>(n4 + 8));
-        Float f3 = asFloat(*Pointer<uint32_t>(n4 + 12));
-        a2->attr40 = *Pointer<uint32_t>(n4);
-        a2->attr44 = f.bits;
-        a2->word48 = f2.bits;
-        a2->word4C = f3.bits;
+        Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x530 + 4));
+        Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x530 + 8));
+        Float f4 = asFloat(*Pointer<uint32_t>(frame + 0x530 + 12));
+        a2->attr40 = *Pointer<uint32_t>(frame + 0x530);
+        a2->attr44 = f2.bits;
+        a2->word48 = f3.bits;
+        a2->word4C = f4.bits;
         return hits > 0;
     }
 
     // GetEventPoly(float *, float *, CCPoly *, int *, float *, CCPoly *, int, int): it calls sceVu0CopyVector,
     // sceVu0AddVector, CheckHits.
-    DC_FUNCTION(0x14ad90, "GetEventPoly__FPfPfP6CCPolyPiPfP6CCPolyii", int, GetEventPoly, (int a0, int a1, Pointer<CollisionPoly> a2, int a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x14ad90, "GetEventPoly__FPfPfP6CCPolyPiPfP6CCPolyii", int, GetEventPoly, (int a0, int a1, Pointer<CollisionPoly> a2, int a3, int a4, Pointer<CollisionPoly> a5, int a6, int a7))
     {
         Frame<0x350> frame;
+        Pointer<GetEventPolyFrame> getEventPolyFrame(frame + 0x0);
         sceVu0CopyVector(frame + 0x120, a0);
         sceVu0AddVector(frame + 0x130, a0, a1);
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a7);
-        int hits = CheckHits(a5, a6, frame + 0x120, frame + 0x130, 32, frame + 0xa0, frame + 0x140, 1, *Pointer<uint64_t>(frame + 0));
-        Member(GetEventPolyFrame, attrs[0], frame + 0x340) = 0;
-        int n = frame + 0x342;
-        Member(GetEventPolyFrame, attrs[1], uint32_t(n)) = 0;
-        int n2 = frame + 0x344;
-        Member(GetEventPolyFrame, attrs[2], uint32_t(n2)) = 0;
+        Pointer<StackArgs>(getEventPolyFrame.address)->arg9 = uint64_t(a7);
+        int hits = CheckHits(a5, a6, frame + 0x120, frame + 0x130, 32, frame + 0xa0, frame + 0x140, 1, *Pointer<uint64_t>(getEventPolyFrame.address));
+        getEventPolyFrame->attrs[0] = 0;
+        getEventPolyFrame->attrs[1] = 0;
+        getEventPolyFrame->attrs[2] = 0;
         *Pointer<uint32_t>(a3) = -1;
         if (hits > 0)
         {
-            int hitPolys = Member(GetEventPolyFrame, hitPolys[0], frame + 0xa0);
-            int i = a5 + hitPolys * 80;
+            int hitPolys = getEventPolyFrame->hitPolys[0];
+            int i = int(AddressOf(a5, vertices[hitPolys * 5]).address);
             int i2 = 5;
             int i3 = a2.address;
             do
@@ -447,66 +416,67 @@ namespace dc::game
                 *Pointer<Quad>(i3) = quad;
                 i3 += 16;
             } while (turn(i2 > 0));
-            *Pointer<uint32_t>(a3) = Member(GetEventPolyFrame, hitPolys[0], frame + 0xa0);
+            *Pointer<uint32_t>(a3) = getEventPolyFrame->hitPolys[0];
             sceVu0CopyVector(a4, frame + 0x140);
         }
-        for (int i4 = 0; turn(i4 < hits); i4++)
+        for (int i = 0; turn(i < hits); i++)
         {
-            int hitPolys2 = Pointer<GetEventPolyFrame>(frame + 0)->hitPolys[i4];
-            int n3 = a5 + hitPolys2 * 80 + 64;
-            if (!Member(GetEventPolyFrame, attrs[0], frame + 0x340))
-                Member(GetEventPolyFrame, attrs[0], frame + 0x340) = Member(CollisionPoly, attr40, uint32_t(n3));
-            if (!Member(GetEventPolyFrame, attrs[1], uint32_t(n)))
-                Member(GetEventPolyFrame, attrs[1], uint32_t(n)) = *Pointer<uint16_t>(n3 + 2);
-            if (!Member(GetEventPolyFrame, attrs[2], uint32_t(n2)))
-                Member(GetEventPolyFrame, attrs[2], uint32_t(n2)) = Member(CollisionPoly, attr44, uint32_t(n3 + 4));
+            int hitPolys = getEventPolyFrame->hitPolys[i];
+            if (!getEventPolyFrame->attrs[0])
+                getEventPolyFrame->attrs[0] = a5[hitPolys].attr40;
+            if (!getEventPolyFrame->attrs[1])
+                getEventPolyFrame->attrs[1] = *Pointer<uint16_t>(a5.address + hitPolys * 80 + 66);
+            if (!getEventPolyFrame->attrs[2])
+                getEventPolyFrame->attrs[2] = a5[hitPolys].attr44;
         }
-        int n4 = frame + 0x340;
-        Float f = asFloat(*Pointer<uint32_t>(n4 + 4));
-        Float f2 = asFloat(*Pointer<uint32_t>(n4 + 8));
-        Float f3 = asFloat(*Pointer<uint32_t>(n4 + 12));
-        a2->attr40 = *Pointer<uint32_t>(n4);
-        a2->attr44 = f.bits;
-        a2->word48 = f2.bits;
-        a2->word4C = f3.bits;
-        return int16_t(Member(GetEventPolyFrame, attrs[0], frame + 0x340));
+        Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x340 + 4));
+        Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x340 + 8));
+        Float f4 = asFloat(*Pointer<uint32_t>(frame + 0x340 + 12));
+        a2->attr40 = *Pointer<uint32_t>(frame + 0x340);
+        a2->attr44 = f2.bits;
+        a2->word48 = f3.bits;
+        a2->word4C = f4.bits;
+        return getEventPolyFrame->attrs[0];
     }
 
     // CheckWidth(CCPoly *, int, float *, float, float *, int): it calls sceVu0CopyVector, CheckHit, sceVu0Normalize.
     DC_FUNCTION(0x14af70, "CheckWidth__FP6CCPolyiPffPfi", int, CheckWidth, (int a0, int a1, int a2, Float a3, Pointer<FVector> a4, int a5))
     {
         Frame<0x100> frame;
+        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> vector5(frame + 0xf0);
         int n = 0;
-        Float f = a3 / asFloat(*Pointer<uint32_t>(0x2a1a0c));
-        sceVu0CopyVector(frame + 0xe0, a2);
+        Float f2 = a3 / 1.4142135f;
+        sceVu0CopyVector(vector4.address, a2);
         sceVu0CopyVector(a4.address, a2);
         int n2 = 0;
         int n3 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        int n4 = frame + 0xe8;
-        int n5 = frame + 0xb8;
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
-        int hit = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        vector->x = vector4->x + f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z + f2;
+        int hit = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
         if (hit != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit * 80 + 48);
-            Float y = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y < 0.5f && y > -0.5f)
+            sceVu0Normalize(vector5.address, a0 + hit * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
                 n3 = 1;
                 n = 1;
             }
         }
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
-        int hit2 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        vector->x = vector4->x - f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z - f2;
+        int hit2 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
         if (hit2 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit2 * 80 + 48);
-            Float y2 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y2 < 0.5f && y2 > -0.5f)
+            sceVu0Normalize(vector5.address, a0 + hit2 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
                 n = 1;
                 n2 = 1;
@@ -514,47 +484,96 @@ namespace dc::game
         }
         if (n3 && n2)
         {
-            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
-            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
+            a4->x = 0.5f * (vector2->x + vector3->x);
+            a4->z = 0.5f * (vector2->z + vector3->z);
         }
         else
         {
             if (n3)
             {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - f).bits;
+                a4->x = vector2->x - f2;
+                a4->z = vector2->z - f2;
             }
             if (n2)
             {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + f).bits;
+                a4->x = vector3->x + f2;
+                a4->z = vector3->z + f2;
             }
         }
-        sceVu0CopyVector(frame + 0xe0, a4.address);
-        int n6 = 0;
-        int n7 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
-        int hit3 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        sceVu0CopyVector(vector4.address, a4.address);
+        int n4 = 0;
+        int n5 = 0;
+        vector->x = vector4->x + f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z - f2;
+        int hit3 = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
         if (hit3 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit3 * 80 + 48);
-            Float y3 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y3 < 0.5f && y3 > -0.5f)
+            sceVu0Normalize(vector5.address, a0 + hit3 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
+            {
+                n5 = 1;
+                n = 1;
+            }
+        }
+        vector->x = vector4->x - f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z + f2;
+        int hit4 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
+        if (hit4 != -1)
+        {
+            sceVu0Normalize(vector5.address, a0 + hit4 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
+            {
+                n = 1;
+                n4 = 1;
+            }
+        }
+        if (n5 && n4)
+        {
+            a4->x = 0.5f * (vector2->x + vector3->x);
+            a4->z = 0.5f * (vector2->z + vector3->z);
+        }
+        else
+        {
+            if (n5)
+            {
+                a4->x = vector2->x - f2;
+                a4->z = vector2->z + f2;
+            }
+            if (n4)
+            {
+                a4->x = vector3->x + f2;
+                a4->z = vector3->z - f2;
+            }
+        }
+        sceVu0CopyVector(vector4.address, a4.address);
+        int n6 = 0;
+        int n7 = 0;
+        vector->x = vector4->x + a3;
+        vector->y = vector4->y;
+        vector->z = vector4->z;
+        int hit5 = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
+        if (hit5 != -1)
+        {
+            sceVu0Normalize(vector5.address, a0 + hit5 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
                 n7 = 1;
                 n = 1;
             }
         }
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
-        int hit4 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
-        if (hit4 != -1)
+        vector->x = vector4->x - a3;
+        vector->y = vector4->y;
+        vector->z = vector4->z;
+        int hit6 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
+        if (hit6 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit4 * 80 + 48);
-            Float y4 = asFloat(Member(FVector, y, frame + 0xf4));
+            sceVu0Normalize(vector5.address, a0 + hit6 * 80 + 48);
+            Float y4 = vector5->y;
             if (y4 < 0.5f && y4 > -0.5f)
             {
                 n = 1;
@@ -562,102 +581,53 @@ namespace dc::game
             }
         }
         if (n7 && n6)
-        {
-            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
-            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
-        }
+            a4->x = 0.5f * (vector2->x + vector3->x);
         else
         {
             if (n7)
-            {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) + f).bits;
-            }
+                a4->x = vector2->x - a3;
             if (n6)
-            {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) - f).bits;
-            }
+                a4->x = vector3->x + a3;
         }
-        sceVu0CopyVector(frame + 0xe0, a4.address);
+        sceVu0CopyVector(vector4.address, a4.address);
         int n8 = 0;
         int n9 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + a3).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
-        int hit5 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
-        if (hit5 != -1)
+        vector->x = vector4->x;
+        vector->y = vector4->y;
+        vector->z = vector4->z + a3;
+        int hit7 = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
+        if (hit7 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit5 * 80 + 48);
-            Float y5 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y5 < 0.5f && y5 > -0.5f)
+            sceVu0Normalize(vector5.address, a0 + hit7 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
-                n9 = 1;
                 n = 1;
+                n9 = 1;
             }
         }
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - a3).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
-        int hit6 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
-        if (hit6 != -1)
+        vector->x = vector4->x;
+        vector->y = vector4->y;
+        vector->z = vector4->z - a3;
+        int hit8 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
+        if (hit8 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit6 * 80 + 48);
-            Float y6 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y6 < 0.5f && y6 > -0.5f)
+            sceVu0Normalize(vector5.address, a0 + hit8 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
                 n = 1;
                 n8 = 1;
             }
         }
         if (n9 && n8)
-            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+            a4->z = 0.5f * (vector2->z + vector3->z);
         else
         {
             if (n9)
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - a3).bits;
+                a4->z = vector2->z - a3;
             if (n8)
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + a3).bits;
-        }
-        sceVu0CopyVector(frame + 0xe0, a4.address);
-        int n10 = 0;
-        int n11 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + a3).bits;
-        int hit7 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
-        if (hit7 != -1)
-        {
-            sceVu0Normalize(frame + 0xf0, a0 + hit7 * 80 + 48);
-            Float y7 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y7 < 0.5f && y7 > -0.5f)
-            {
-                n = 1;
-                n11 = 1;
-            }
-        }
-        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - a3).bits;
-        int hit8 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
-        if (hit8 != -1)
-        {
-            sceVu0Normalize(frame + 0xf0, a0 + hit8 * 80 + 48);
-            Float y8 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y8 < 0.5f && y8 > -0.5f)
-            {
-                n = 1;
-                n10 = 1;
-            }
-        }
-        if (n11 && n10)
-            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
-        else
-        {
-            if (n11)
-                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - a3).bits;
-            if (n10)
-                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + a3).bits;
+                a4->z = vector3->z + a3;
         }
         return n;
     }
@@ -667,40 +637,43 @@ namespace dc::game
     DC_FUNCTION(0x14b830, "CheckCameraWidth__FP6CCPolyiPffPfi", int, CheckCameraWidth, (int a0, int a1, int a2, Float a3, Pointer<FVector> a4, int a5))
     {
         Frame<0x100> frame;
+        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> vector5(frame + 0xf0);
         int n = 0;
-        Float f = a3 / asFloat(*Pointer<uint32_t>(0x2a1a0c));
-        sceVu0CopyVector(frame + 0xe0, a2);
+        Float f2 = a3 / 1.4142135f;
+        sceVu0CopyVector(vector4.address, a2);
         sceVu0CopyVector(a4.address, a2);
         int n2 = 0;
         int n3 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        int n4 = frame + 0xe8;
-        int n5 = frame + 0xb8;
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
-        int hit = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        vector->x = vector4->x + f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z + f2;
+        int hit = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
         if (hit != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit * 80 + 48);
-            Float y = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y < 0.5f && y > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * f + asFloat(Member(FVector, z, frame + 0xf8)) * f < 0.0f)
+            sceVu0Normalize(vector5.address, a0 + hit * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->x * f2 + vector5->z * f2 < 0.0f)
             {
                 n3 = 1;
                 n = 1;
             }
         }
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
-        int hit2 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        vector->x = vector4->x - f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z - f2;
+        int hit2 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
         if (hit2 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit2 * 80 + 48);
-            Float y2 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y2 < 0.5f && y2 > -0.5f)
+            sceVu0Normalize(vector5.address, a0 + hit2 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f)
             {
-                Float f2 = -f;
-                if (asFloat(Pointer<FVector>(frame + 0xf0)->x) * f2 + asFloat(Member(FVector, z, frame + 0xf8)) * f2 < 0.0f)
+                Float f3 = -f2;
+                if (vector5->x * f3 + vector5->z * f3 < 0.0f)
                 {
                     n = 1;
                     n2 = 1;
@@ -709,150 +682,150 @@ namespace dc::game
         }
         if (n3 && n2)
         {
-            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
-            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
+            a4->x = 0.5f * (vector2->x + vector3->x);
+            a4->z = 0.5f * (vector2->z + vector3->z);
         }
         else
         {
             if (n3)
             {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - f).bits;
+                a4->x = vector2->x - f2;
+                a4->z = vector2->z - f2;
             }
             if (n2)
             {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + f).bits;
+                a4->x = vector3->x + f2;
+                a4->z = vector3->z + f2;
             }
         }
-        sceVu0CopyVector(frame + 0xe0, a4.address);
-        int n6 = 0;
-        int n7 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
-        int hit3 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        sceVu0CopyVector(vector4.address, a4.address);
+        int n4 = 0;
+        int n5 = 0;
+        vector->x = vector4->x + f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z - f2;
+        int hit3 = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
         if (hit3 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit3 * 80 + 48);
-            Float y3 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y3 < 0.5f && y3 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * f + asFloat(Member(FVector, z, frame + 0xf8)) * -f < 0.0f)
+            sceVu0Normalize(vector5.address, a0 + hit3 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->x * f2 + vector5->z * -f2 < 0.0f)
+            {
+                n5 = 1;
+                n = 1;
+            }
+        }
+        vector->x = vector4->x - f2;
+        vector->y = vector4->y;
+        vector->z = vector4->z + f2;
+        int hit4 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
+        if (hit4 != -1)
+        {
+            sceVu0Normalize(vector5.address, a0 + hit4 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->x * -f2 + vector5->z * f2 < 0.0f)
+            {
+                n = 1;
+                n4 = 1;
+            }
+        }
+        if (n5 && n4)
+        {
+            a4->x = 0.5f * (vector2->x + vector3->x);
+            a4->z = 0.5f * (vector2->z + vector3->z);
+        }
+        else
+        {
+            if (n5)
+            {
+                a4->x = vector2->x - f2;
+                a4->z = vector2->z + f2;
+            }
+            if (n4)
+            {
+                a4->x = vector3->x + f2;
+                a4->z = vector3->z - f2;
+            }
+        }
+        sceVu0CopyVector(vector4.address, a4.address);
+        int n6 = 0;
+        int n7 = 0;
+        vector->x = vector4->x + a3;
+        vector->y = vector4->y;
+        vector->z = vector4->z;
+        int hit5 = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
+        if (hit5 != -1)
+        {
+            sceVu0Normalize(vector5.address, a0 + hit5 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->x * a3 < 0.0f)
             {
                 n7 = 1;
                 n = 1;
             }
         }
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
-        int hit4 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
-        if (hit4 != -1)
+        vector->x = vector4->x - a3;
+        vector->y = vector4->y;
+        vector->z = vector4->z;
+        int hit6 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
+        if (hit6 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit4 * 80 + 48);
-            Float y4 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y4 < 0.5f && y4 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * -f + asFloat(Member(FVector, z, frame + 0xf8)) * f < 0.0f)
+            sceVu0Normalize(vector5.address, a0 + hit6 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->x * -a3 < 0.0f)
             {
                 n = 1;
                 n6 = 1;
             }
         }
         if (n7 && n6)
-        {
-            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
-            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
-        }
+            a4->x = 0.5f * (vector2->x + vector3->x);
         else
         {
             if (n7)
-            {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) + f).bits;
-            }
+                a4->x = vector2->x - a3;
             if (n6)
-            {
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
-                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) - f).bits;
-            }
+                a4->x = vector3->x + a3;
         }
-        sceVu0CopyVector(frame + 0xe0, a4.address);
+        sceVu0CopyVector(vector4.address, a4.address);
         int n8 = 0;
         int n9 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + a3).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
-        int hit5 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
-        if (hit5 != -1)
+        vector->x = vector4->x;
+        vector->y = vector4->y;
+        vector->z = vector4->z + a3;
+        int hit7 = CheckHit(a0, a1, vector4, vector, vector2, 0, a5);
+        if (hit7 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit5 * 80 + 48);
-            Float y5 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y5 < 0.5f && y5 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * a3 < 0.0f)
+            sceVu0Normalize(vector5.address, a0 + hit7 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->z * a3 < 0.0f)
             {
-                n9 = 1;
                 n = 1;
+                n9 = 1;
             }
         }
-        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - a3).bits;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
-        int hit6 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
-        if (hit6 != -1)
+        vector->x = vector4->x;
+        vector->y = vector4->y;
+        vector->z = vector4->z - a3;
+        int hit8 = CheckHit(a0, a1, vector4, vector, vector3, 0, a5);
+        if (hit8 != -1)
         {
-            sceVu0Normalize(frame + 0xf0, a0 + hit6 * 80 + 48);
-            Float y6 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y6 < 0.5f && y6 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * -a3 < 0.0f)
+            sceVu0Normalize(vector5.address, a0 + hit8 * 80 + 48);
+            Float y4 = vector5->y;
+            if (y4 < 0.5f && y4 > -0.5f && vector5->z * -a3 < 0.0f)
             {
                 n = 1;
                 n8 = 1;
             }
         }
         if (n9 && n8)
-            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+            a4->z = 0.5f * (vector2->z + vector3->z);
         else
         {
             if (n9)
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - a3).bits;
+                a4->z = vector2->z - a3;
             if (n8)
-                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + a3).bits;
-        }
-        sceVu0CopyVector(frame + 0xe0, a4.address);
-        int n10 = 0;
-        int n11 = 0;
-        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + a3).bits;
-        int hit7 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
-        if (hit7 != -1)
-        {
-            sceVu0Normalize(frame + 0xf0, a0 + hit7 * 80 + 48);
-            Float y7 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y7 < 0.5f && y7 > -0.5f && asFloat(Member(FVector, z, frame + 0xf8)) * a3 < 0.0f)
-            {
-                n = 1;
-                n11 = 1;
-            }
-        }
-        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
-        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
-        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - a3).bits;
-        int hit8 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
-        if (hit8 != -1)
-        {
-            sceVu0Normalize(frame + 0xf0, a0 + hit8 * 80 + 48);
-            Float y8 = asFloat(Member(FVector, y, frame + 0xf4));
-            if (y8 < 0.5f && y8 > -0.5f && asFloat(Member(FVector, z, frame + 0xf8)) * -a3 < 0.0f)
-            {
-                n = 1;
-                n10 = 1;
-            }
-        }
-        if (n11 && n10)
-            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
-        else
-        {
-            if (n11)
-                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - a3).bits;
-            if (n10)
-                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + a3).bits;
+                a4->z = vector3->z + a3;
         }
         return n;
     }

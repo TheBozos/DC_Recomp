@@ -5,6 +5,7 @@
 // page 6 adds one sprite. Its 22 statics and their first-call bytes left guest RAM for the native world (world.h:
 // setsumei...); this is their only reader and writer.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -20,26 +21,11 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kDpMul = 0x10fe78, kDpToFp = 0x110648, kFpToDp = 0x111240, kFptosi = 0x1110b0,
-                           kCos = 0x11cfd0, kSin = 0x11d310, kAtan2f = 0x11dd40, kPacket = 0x12e280,
-                           kGetTexture = 0x1312d0, kSet2DSprite = 0x15c310;
         constexpr uint32_t kTextures = 0x1c75870, kSheet = 0x1ddfe40;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t sbyte(uint8_t v) { return sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(v)))); }
 
-        // A static: set to its first value on the first call.
-        template <typename T> void first(const Call &call, uint8_t &started, T &field, uint32_t value)
-        {
-            call.ctx->r[2].ud[0] = sbyte(started);
-            if (call.ctx->r[2].ud[0] != 0)
-                return;
-            field = static_cast<T>(value);
-            call.ctx->r[2].ud[0] = 1;
-            started = 1;
-        }
         // A blink clock: count to 31, then the next step of steps.
         void blink(const Call &call, int32_t &count, int32_t &step, int64_t steps)
         {
@@ -65,11 +51,6 @@ namespace dc::game
                 return;
             r[2].ud[0] = sx(r[2].uw[0] - 8);
             alpha = static_cast<int32_t>(r[2].uw[0]);
-        }
-        void lit(const Call &call, int32_t &alpha)
-        {
-            call.ctx->r[2].ud[0] = 0x80;
-            alpha = 0x80;
         }
 
         // The fixed sprites: the screen rectangle at sp + at, the texture's at sp + at + 0x10 (set2DSprite's two
@@ -113,57 +94,41 @@ namespace dc::game
         // sprite's rectangles at sp + at. Each one's code is the first's moved by 0x250.
         struct Homing
         {
-            uint32_t World::*x;
-            uint32_t World::*y;
-            uint32_t World::*angle;
-            uint32_t target, start;
+            Float World::*x;
+            Float World::*y;
+            Float World::*angle;
+            Float target, start;
             uint32_t at;
         };
         constexpr Homing kHoming[] = {
-            {&World::setsumeiX1, &World::setsumeiY1, &World::setsumeiAngle1, 0xc2c80000, 0x40c00000, 0x260},
-            {&World::setsumeiX2, &World::setsumeiY2, &World::setsumeiAngle2, 0x43fa0000, 0x43380000, 0x280},
-            {&World::setsumeiX3, &World::setsumeiY3, &World::setsumeiAngle3, 0x44610000, 0x43b50000, 0x2a0},
+            {&World::setsumeiX1, &World::setsumeiY1, &World::setsumeiAngle1, -100.0f, 6.0f, 0x260},
+            {&World::setsumeiX2, &World::setsumeiY2, &World::setsumeiAngle2, 500.0f, 184.0f, 0x280},
+            {&World::setsumeiX3, &World::setsumeiY3, &World::setsumeiAngle3, 900.0f, 362.0f, 0x2a0},
         };
-        constexpr uint32_t kHomingRet[18] = {0x1dc7a1c, 0x1dc7a68, 0x1dc7a74, 0x1dc7a88, 0x1dc7a94, 0x1dc7aac,
-                                             0x1dc7ab8, 0x1dc7acc, 0x1dc7ad8, 0x1dc7b2c, 0x1dc7b98, 0x1dc7bc0,
-                                             0x1dc7bd0, 0x1dc7bdc, 0x1dc7bec, 0x1dc7c08, 0x1dc7c28, 0x1dc7c44};
-        uint32_t homingRet(int k, int step) { return kHomingRet[step] + 0x250 * static_cast<uint32_t>(k); }
 
         // The two flying objects: x, y; the point they head for (x, y), computed y first for the first one; where
         // they start again; the sprite at sp + at. The second's code is the first's moved by 0x1F0 (0x1FC after its
         // longer restart).
         struct Flying
         {
-            uint32_t World::*x;
-            uint32_t World::*y;
-            uint32_t toX, toY;
+            Float World::*x;
+            Float World::*y;
+            Float toX, toY;
             bool yFirst;
             uint32_t at;
         };
         constexpr Flying kFlying[] = {
-            {&World::setsumeiX4, &World::setsumeiY4, 0x42200000, 0x43340000, true, 0x2c0},
-            {&World::setsumeiX5, &World::setsumeiY5, 0x43700000, 0x43340000, false, 0x2e0},
+            {&World::setsumeiX4, &World::setsumeiY4, 40.0f, 180.0f, true, 0x2c0},
+            {&World::setsumeiX5, &World::setsumeiY5, 240.0f, 180.0f, false, 0x2e0},
         };
-        constexpr uint32_t kFlyingRet[17] = {0x1dc8188, 0x1dc8198, 0x1dc81a4, 0x1dc81b8, 0x1dc81c4, 0x1dc81dc,
-                                             0x1dc81e8, 0x1dc81fc, 0x1dc8208, 0x1dc825c, 0x1dc82cc, 0x1dc82dc,
-                                             0x1dc82e8, 0x1dc82f8, 0x1dc8314, 0x1dc8334, 0x1dc8350};
-        uint32_t flyingRet(int k, int step) { return kFlyingRet[step] + (k ? (step < 10 ? 0x1f0u : 0x1fcu) : 0u); }
 
-        // f12 to an int (fptosi), and the double steps: fptodp, then sin or cos, times a double, back to a float.
-        void times(const Call &call, uint32_t high)
-        {
-            auto &r = call.ctx->r;
-            r[3].ud[0] = high;
-            r[4].ud[0] = r[3].ud[0] << 32;
-            r[5] = r[2];
-        }
     }
 
     // void Setsumei()
     DC_OVERLAY_FUNCTION(title, 0x1dc6e70, "Setsumei__Fv", void, Setsumei, ())
     {
         World &w = world();
-        const auto start = [](uint8_t &started, auto &field, uint32_t value) {
+        const auto start = [](uint8_t &started, auto &field, auto value) {
             if (!started)
             {
                 field = value;
@@ -229,73 +194,73 @@ namespace dc::game
             sprites(kEvery, kPage5);
         else
         {
-            start(w.setsumeiX1Started, w.setsumeiX1, 0x40c00000); // 6
-            start(w.setsumeiY1Started, w.setsumeiY1, 0x43650000); // 229
-            start(w.setsumeiAngle1Started, w.setsumeiAngle1, *Pointer<uint32_t>(0x2a1c10));
-            start(w.setsumeiX2Started, w.setsumeiX2, 0x43380000); // 184
-            start(w.setsumeiY2Started, w.setsumeiY2, 0x43650000);
-            start(w.setsumeiAngle2Started, w.setsumeiAngle2, *Pointer<uint32_t>(0x2a1c14));
-            start(w.setsumeiX3Started, w.setsumeiX3, 0x43b50000); // 362
-            start(w.setsumeiY3Started, w.setsumeiY3, 0x43650000);
-            start(w.setsumeiAngle3Started, w.setsumeiAngle3, *Pointer<uint32_t>(0x2a1c14));
+            start(w.setsumeiX1Started, w.setsumeiX1, 6.0f);
+            start(w.setsumeiY1Started, w.setsumeiY1, 229.0f);
+            start(w.setsumeiAngle1Started, w.setsumeiAngle1, -1.57f);
+            start(w.setsumeiX2Started, w.setsumeiX2, 184.0f);
+            start(w.setsumeiY2Started, w.setsumeiY2, 229.0f);
+            start(w.setsumeiAngle2Started, w.setsumeiAngle2, 1.57f);
+            start(w.setsumeiX3Started, w.setsumeiX3, 362.0f);
+            start(w.setsumeiY3Started, w.setsumeiY3, 229.0f);
+            start(w.setsumeiAngle3Started, w.setsumeiAngle3, 1.57f);
             for (const Homing &o : kHoming)
             {
-                uint32_t &x = w.*o.x, &y = w.*o.y, &angle = w.*o.angle;
+                Float &x = w.*o.x, &y = w.*o.y, &angle = w.*o.angle;
                 // It turns toward its point by a step, and goes on by 4.
-                const Float turned = asFloat(*Pointer<uint32_t>(0x2a1bd0)), toward = atan2f(asFloat(o.target) - asFloat(x), Float(-100.0f) - asFloat(y));
-                if (toward < asFloat(angle))
-                    angle = (asFloat(angle) - turned).bits;
-                if (toward > asFloat(angle))
-                    angle = (asFloat(angle) + turned).bits;
-                x = (asFloat(x) + along(sin, asFloat(angle), 0x4010000000000000)).bits;
-                y = (asFloat(y) + along(cos, asFloat(angle), 0x4010000000000000)).bits;
+                const Float turned = 0.05f, toward = atan2f(o.target - x, Float(-100.0f) - y);
+                if (toward < angle)
+                    angle = angle - turned;
+                if (toward > angle)
+                    angle = angle + turned;
+                x = x + along(sin, angle, 0x4010000000000000);
+                y = y + along(cos, angle, 0x4010000000000000);
                 // Its alpha: down by 4 a line above line 32. Off the top it starts again.
                 int alpha = 128;
-                if (asFloat(y) < 32.0f)
-                    alpha = fptosi(Float(128.0f) - Float(4.0f) * (Float(32.0f) - asFloat(y)));
+                if (y < 32.0f)
+                    alpha = fptosi(Float(128.0f) - Float(4.0f) * (Float(32.0f) - y));
                 if (alpha < 0)
                     alpha = 0;
-                if (asFloat(y) <= 0.0f)
+                if (y <= 0.0f)
                 {
                     x = o.start;
-                    y = 0x43650000;
+                    y = 229.0f;
                 }
-                const int cut = fptosi((Float(229.0f) - asFloat(y)) / 2.0f);
+                const int cut = fptosi((Float(229.0f) - y) / 2.0f);
                 *picture = {0xd2, 0, 0xb2, 0xb2};
-                fptosi(asFloat(y));
-                fptosi(asFloat(x));
-                screen->x = fptosi(asFloat(x));
-                screen->y = fptosi(asFloat(y));
+                fptosi(y);
+                fptosi(x);
+                screen->x = fptosi(x);
+                screen->y = fptosi(y);
                 screen->w = screen->h = 0xb2 - cut;
                 draw(kSheet, alpha & 0xff);
             }
         }
-        start(w.setsumeiX4Started, w.setsumeiX4, 0x43d50000); // 426
-        start(w.setsumeiY4Started, w.setsumeiY4, 0xc34e0000); // -206
-        start(w.setsumeiX5Started, w.setsumeiX5, Float(726).bits);
-        start(w.setsumeiY5Started, w.setsumeiY5, 0xc3990000); // -306
+        start(w.setsumeiX4Started, w.setsumeiX4, 426.0f);
+        start(w.setsumeiY4Started, w.setsumeiY4, -206.0f);
+        start(w.setsumeiX5Started, w.setsumeiX5, 726.0f);
+        start(w.setsumeiY5Started, w.setsumeiY5, -306.0f);
         for (const Flying &o : kFlying)
         {
-            uint32_t &x = w.*o.x, &y = w.*o.y;
-            const Float angle = atan2f(asFloat(o.toX) - asFloat(x), asFloat(o.toY) - asFloat(y));
-            x = (asFloat(x) + along(sin, angle, 0x4008000000000000)).bits; // 3 a frame
-            y = (asFloat(y) + along(cos, angle, 0x4008000000000000)).bits;
+            Float &x = w.*o.x, &y = w.*o.y;
+            const Float angle = atan2f(o.toX - x, o.toY - y);
+            x = x + along(sin, angle, 0x4008000000000000); // 3 a frame
+            y = y + along(cos, angle, 0x4008000000000000);
             // Its alpha: down by 4 a line below line 148. Past line 178 it starts again.
             int alpha = 128;
-            if (asFloat(y) > 148.0f)
-                alpha = fptosi(Float(128.0f) - Float(4.0f) * (asFloat(y) - 148.0f));
+            if (y > 148.0f)
+                alpha = fptosi(Float(128.0f) - Float(4.0f) * (y - 148.0f));
             if (alpha < 0)
                 alpha = 0;
-            if (asFloat(y) >= 178.0f)
+            if (y >= 178.0f)
             {
-                x = &o == kFlying ? 0x43d50000 : Float(726).bits;
-                y = &o == kFlying ? 0xc34e0000 : 0xc3990000;
+                x = &o == kFlying ? 426.0f : 726.0f;
+                y = &o == kFlying ? -206.0f : -306.0f;
             }
             *picture = {0, 0, 0xd2, 0xce};
-            fptosi(asFloat(y));
-            fptosi(asFloat(x));
-            screen->x = fptosi(asFloat(x));
-            screen->y = fptosi(asFloat(y));
+            fptosi(y);
+            fptosi(x);
+            screen->x = fptosi(x);
+            screen->y = fptosi(y);
             screen->w = 0xd2;
             screen->h = 0xce;
             draw(kSheet, alpha & 0xff);

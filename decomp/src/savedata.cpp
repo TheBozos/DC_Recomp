@@ -1,5 +1,6 @@
 // CSaveData: the game's save record (0x01CD4140, methods at 0x157b30.. in SCUS_971.11): accessors.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -15,31 +16,6 @@ namespace dc::game
         constexpr uint32_t kMapFlags = 0x106e8;   // [80 maps][16 words] of flag bits
         constexpr int32_t kMaps = 80, kFlagWords = 16;
 
-        // int CSaveData::GetMapFlag(int map, int flag): bit `flag` of the map's flags; 0 out of range. The registers
-        // as the original leaves them on each path (v0 cleared whole when out of range).
-        uint32_t mapFlag(const Call &call, uint32_t self, int32_t map, int32_t flag)
-        {
-            if (map < 0 || map >= kMaps || flag < 0)
-            {
-                call.ctx->r[2] = {};
-                return 0;
-            }
-            const int32_t word = flag >> 5;
-            call.leave(7, static_cast<uint32_t>(word));
-            if (word >= kFlagWords)
-            {
-                call.ctx->r[2] = {};
-                return 0;
-            }
-            const uint32_t bit = 1u << (flag & 31);
-            const uint32_t at = static_cast<uint32_t>(word) * 4 + static_cast<uint32_t>(map) * 64 + self;
-            call.leave(3, static_cast<uint32_t>(map) * 64 + self);
-            call.leave(6, bit);
-            call.leave(1, at + 0x10000);
-            const uint32_t set = (*Ptr<uint32_t>{call.ram, at + kMapFlags} & bit) != 0;
-            call.ret(set);
-            return set;
-        }
     }
 
     DC_FUNCTION(0x1581e0, "GetDngStatus__9CSaveDataFv", int, CSaveData_GetDngStatus, (int self))
@@ -55,21 +31,20 @@ namespace dc::game
 
     DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (int self, int a1, int a2))
     {
-        uint32_t n = self;
         if (a1 < 0 || a1 >= kMaps || a2 < 0)
             return 0;
-        int n2 = a2 >> 5;
-        if (n2 >= kFlagWords)
+        int n = a2 >> 5;
+        if (n >= kFlagWords)
             return 0;
-        return (*Pointer<uint32_t>(n2 * 4 + a1 * 64 + n + kMapFlags) & (1 << (a2 & 31))) != 0;
+        return (*Pointer<uint32_t>(n * 4 + a1 * 64 + self + kMapFlags) & (1 << (a2 & 31))) != 0;
     }
 
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.
-    DC_FUNCTION(0x178050, "EdGetMapFlag__Fi", int, EdGetMapFlag, (int flag))
+    DC_FUNCTION(0x178050, "EdGetMapFlag__Fi", int, EdGetMapFlag, (int flag2))
     {
         World &w = world();
-        if (flag <= 0)
+        if (flag2 <= 0)
             return 0;
-        return CSaveData_GetMapFlag(w.saveDataPtr, w.mapNo, flag);
+        return CSaveData_GetMapFlag(w.saveDataPtr, w.mapNo, flag2);
     }
 }

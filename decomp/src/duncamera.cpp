@@ -1,6 +1,7 @@
 // The dungeon's automatic camera (autoCamTrial): its statics and the blocked distance left guest RAM for the
 // native world (world.h: camTrial...).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -14,18 +15,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sb(uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void autoCamTrial(): the dungeon's automatic camera: the follow camera (dunCamera) turned and pulled toward
     // where the party faces (CameraAutoMove, sin and cos of its angle) when the way ahead is open: the camera's
     // distance (CCameraFollow::GetDistance), the party's distance to what blocks it (DistVector: camTrialDistance,
@@ -35,6 +24,15 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbe970, "autoCamTrial__Fv", void, autoCamTrial, ())
     {
         Frame<0x480> frame;
+        Pointer<StackArgs> stackArgs(frame + 0x0);
+        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<BoxCorners> boxCorners(frame + 0xe0);
+        Pointer<FVector> vector4(frame + 0x100);
+        Pointer<FVector> vector5(frame + 0x120);
+        Pointer<FVector> vector6(frame + 0x130);
+        Pointer<FMatrix> matrix(frame + 0x440);
         World &w = world();
         if (!w.camTrialUnusedSet)
         {
@@ -43,133 +41,117 @@ namespace dc::game
         }
         if (w.debugStatus.setting14)
         {
-            CCamera_GetPos(w.dunCamera, frame + 0xb0);
-            CCamera_GetRef(w.dunCamera, frame + 0xc0);
-            Pointer<FVector>(frame + 0xd0)->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - asFloat(Pointer<FVector>(frame + 0xb0)->x)).bits;
-            int n = frame + 0xc4;
-            int n2 = frame + 0xb4;
-            int n3 = frame + 0xd4;
-            Member(FVector, y, uint32_t(n3)) = (asFloat(Member(FVector, y, uint32_t(n))) - asFloat(Member(FVector, y, uint32_t(n2)))).bits;
-            int n4 = frame + 0xc8;
-            int n5 = frame + 0xb8;
-            int n6 = frame + 0xd8;
-            Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, uint32_t(n4))) - asFloat(Member(FVector, z, uint32_t(n5)))).bits;
-            Member(FVector, w, frame + 0xdc) = Float(1.0f).bits;
-            int n7 = frame + 0xd0;
-            sceVu0Normalize(n7, n7);
-            Pointer<FVector>(frame + 0xd0)->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) * 30.0f).bits;
-            Member(FVector, y, uint32_t(n3)) = (asFloat(Member(FVector, y, uint32_t(n3))) * 30.0f).bits;
-            Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, uint32_t(n6))) * 30.0f).bits;
-            Pointer<CDataAlloc2>(w.workBuffer)->used = 0;
+            CCamera_GetPos(w.dunCamera, vector);
+            CCamera_GetRef(w.dunCamera, vector2);
+            vector3->x = vector2->x - vector->x;
+            vector3->y = vector2->y - vector->y;
+            vector3->z = vector2->z - vector->z;
+            vector3->w = 1.0f;
+            sceVu0Normalize(vector3.address, vector3.address);
+            vector3->x *= 30.0f;
+            vector3->y *= 30.0f;
+            vector3->z *= 30.0f;
+            w.workBuffer->used = 0;
             int n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 640);
             int i = 0;
-            Float x = asFloat(Pointer<FVector>(frame + 0xc0)->x);
-            Float x2 = asFloat(Pointer<FVector>(frame + 0xb0)->x);
-            Float f;
-            if (x <= x2)
-                f = x2;
-            else
-                f = x;
-            Pointer<BoxCorners>(frame + 0xe0)->maxX = f.bits;
-            Float y = asFloat(Member(FVector, y, uint32_t(n)));
-            Float y2 = asFloat(Member(FVector, y, uint32_t(n2)));
+            Float x4 = vector2->x;
+            Float x5 = vector->x;
             Float f2;
-            if (y <= y2)
-                f2 = y2;
+            if (x4 <= x5)
+                f2 = x5;
             else
-                f2 = y;
-            Member(BoxCorners, maxY, frame + 0xe4) = f2.bits;
-            Float z = asFloat(Member(FVector, z, uint32_t(n4)));
-            Float z2 = asFloat(Member(FVector, z, uint32_t(n5)));
+                f2 = x4;
+            boxCorners->maxX = f2;
+            Float y4 = vector2->y;
+            Float y5 = vector->y;
             Float f3;
-            if (z <= z2)
-                f3 = z2;
+            if (y4 <= y5)
+                f3 = y5;
             else
-                f3 = z;
-            Member(BoxCorners, maxZ, frame + 0xe8) = f3.bits;
-            if (x >= x2)
-                x = x2;
-            Member(BoxCorners, minX, frame + 0xf0) = x.bits;
-            if (y >= y2)
-                y = y2;
-            Member(BoxCorners, minY, frame + 0xf4) = y.bits;
+                f3 = y4;
+            boxCorners->maxY = f3;
+            Float z = vector2->z;
+            Float z2 = vector->z;
+            Float f4;
+            if (z <= z2)
+                f4 = z2;
+            else
+                f4 = z;
+            boxCorners->maxZ = f4;
+            if (x4 >= x5)
+                x4 = x5;
+            boxCorners->minX = x4;
+            if (y4 >= y5)
+                y4 = y5;
+            boxCorners->minY = y4;
             if (z >= z2)
                 z = z2;
-            Member(BoxCorners, minZ, frame + 0xf8) = z.bits;
-            if (Pointer<DngMap>(w.nowDngMap)->mapNumber != 1)
+            boxCorners->minZ = z;
+            if (w.nowDngMap->mapNumber != 1)
             {
                 int i2 = 0;
                 int extraFrame;
                 int half008;
                 for (;;)
                 {
-                    int nowDngMap = w.nowDngMap;
-                    int n8 = i2 * 464;
-                    if (!Pointer<CDungeonParts>(n8 + nowDngMap)->subFrames[292])
+                    Pointer<CDungeonParts> nowDngMap = w.nowDngMap.as<CDungeonParts>();
+                    if (!nowDngMap->subFrames[i2 * 116 + 292])
                         break;
                     loopTurned();
                     if (i2 == -1)
                         extraFrame = 0;
                     else
-                        extraFrame = Member(CDungeonParts, extraFrame, uint32_t(n8 + nowDngMap + 1172));
+                        extraFrame = Member(CDungeonParts, extraFrame, i2 * 464 + nowDngMap.address + 1172).address;
                     if (extraFrame)
                     {
-                        sceVu0CopyVector(frame + 0xb0, nowDngMap + n8 + 1440);
-                        int nowDngMap2 = w.nowDngMap;
-                        int fptosi2 = fptosi(asFloat(Pointer<CDungeonParts>(nowDngMap2 + n8)->subTurns[292]));
+                        sceVu0CopyVector(vector.address, nowDngMap.address + i2 * 464 + 1440);
+                        Pointer<CDungeonParts> nowDngMap2 = w.nowDngMap.as<CDungeonParts>();
+                        int fptosi2 = fptosi(nowDngMap2->subTurns[i2 * 116 + 292]);
                         if (i2 == -1)
                             half008 = 0;
                         else
-                            half008 = int16_t(Member(CDungeonParts, half008, uint32_t(n8 + nowDngMap2 + 1176)));
+                            half008 = Member(CDungeonParts, half008, i2 * 464 + nowDngMap2.address + 1176);
                         int i3 = fptosi2 + half008;
                         if (i3 >= 4)
                             i3 -= 3;
                         if (i3 == 3)
                             i3 = -1;
-                        CFrame_SetRotation(extraFrame, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * Float(i3)) / 180.0f, 0.0f);
-                        CFrame_SetPosition(extraFrame, frame + 0xb0);
-                        i += CFrame_PickUpNearPoly(extraFrame, n1_Alloc + i * 80, frame + 0xe0);
+                        CFrame_SetRotation(extraFrame, 0.0f, 3.1415927f * (-90.0f * Float(i3)) / 180.0f, 0.0f);
+                        CFrame_SetPosition(extraFrame, vector);
+                        i += CFrame_PickUpNearPoly(extraFrame, n1_Alloc + i * 80, boxCorners);
                     }
                     i2++;
                 }
             }
             else
             {
-                int nowDngMap3;
-                int n9;
-                int part;
-                int extraFrame2;
-                int n10;
-                int word04;
-                int half0082;
-                int i6;
-                for (int i4 = 0; turn(i4 < 20); i4++)
+                int extraFrame;
+                int half008;
+                for (int i2 = 0; turn(i2 < 20); i2++)
                 {
-                    for (int i5 = 0; turn(i5 < 20); i5++)
+                    for (int i3 = 0; turn(i3 < 20); i3++)
                     {
-                        nowDngMap3 = w.nowDngMap;
-                        n9 = (i5 + i4 * 20) << 4;
-                        part = Pointer<DngCell>(n9 + nowDngMap3 + 40016)->part;
+                        int nowDngMap = w.nowDngMap.address;
+                        int part = Pointer<DngCell>(((i3 + i2 * 20) << 4) + nowDngMap + 40016)->part;
                         if (part == -1)
-                            extraFrame2 = 0;
+                            extraFrame = 0;
                         else
-                            extraFrame2 = Member(CDungeonParts, extraFrame, uint32_t(part * 464 + nowDngMap3 + 1172));
-                        n10 = nowDngMap3 + n9;
-                        if (extraFrame2 && asFloat(Member(DngCell, word08, uint32_t(n10 + 40024))) <= 240.0f)
+                            extraFrame = Member(CDungeonParts, extraFrame, uint32_t(part * 464 + nowDngMap + 1172)).address;
+                        if (extraFrame && Member(DngCell, word08, uint32_t(nowDngMap + ((i3 + i2 * 20) << 4) + 40024)) <= 240.0f)
                         {
-                            word04 = Member(DngCell, word04, uint32_t(n10 + 40020));
+                            int word04 = Member(DngCell, word04, uint32_t(nowDngMap + ((i3 + i2 * 20) << 4) + 40020));
                             if (part == -1)
-                                half0082 = 0;
+                                half008 = 0;
                             else
-                                half0082 = int16_t(Member(CDungeonParts, half008, uint32_t(part * 464 + nowDngMap3 + 1176)));
-                            i6 = word04 + half0082;
-                            if (i6 >= 4)
-                                i6 -= 3;
-                            if (i6 == 3)
-                                i6 = -1;
-                            CFrame_SetRotation(extraFrame2, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * Float(i6)) / 180.0f, 0.0f);
-                            CFrame_SetPosition2(extraFrame2, 160.0f * Float(i5), 0.0f, 160.0f * Float(i4));
-                            i += CFrame_PickUpNearPoly(extraFrame2, n1_Alloc + i * 80, frame + 0xe0);
+                                half008 = Member(CDungeonParts, half008, uint32_t(part * 464 + nowDngMap + 1176));
+                            int i4 = word04 + half008;
+                            if (i4 >= 4)
+                                i4 -= 3;
+                            if (i4 == 3)
+                                i4 = -1;
+                            CFrame_SetRotation(extraFrame, 0.0f, 3.1415927f * (-90.0f * Float(i4)) / 180.0f, 0.0f);
+                            CFrame_SetPosition2(extraFrame, 160.0f * Float(i3), 0.0f, 160.0f * Float(i2));
+                            i += CFrame_PickUpNearPoly(extraFrame, n1_Alloc + i * 80, boxCorners);
                         }
                     }
                 }
@@ -182,214 +164,203 @@ namespace dc::game
             w.camTrialFrames++;
             if (w.camTrialFrames >= 61)
                 w.camTrialFrames = 0;
-            CCamera_GetPos(w.dunCamera, frame + 0x100);
-            CCamera_GetRef(w.dunCamera, frame + 0x120);
-            sceVu0SubVector(frame + 0x140, frame + 0x120, frame + 0x100);
-            sceVu0SubVector(frame + 0x130, frame + 0x100, frame + 0x140);
-            sceVu0SubVector(frame + 0x130, frame + 0x100, frame + 0x120);
-            int n11 = frame + 0x130;
-            sceVu0Normalize(n11, n11);
-            int n12 = frame + 0x130;
-            sceVu0ScaleVectorXYZ(n12, n12, 80.0f);
-            Pointer<FVector>(frame + 0x130)->x = (asFloat(Pointer<FVector>(frame + 0x130)->x) + asFloat(Pointer<FVector>(frame + 0x120)->x)).bits;
-            int n13 = frame + 0x134;
-            int n14 = frame + 0x124;
-            Member(FVector, y, uint32_t(n13)) = (asFloat(Member(FVector, y, uint32_t(n13))) + asFloat(Member(FVector, y, uint32_t(n14)))).bits;
-            Member(FVector, z, frame + 0x138) = (asFloat(Member(FVector, z, frame + 0x138)) + asFloat(Member(FVector, z, frame + 0x128))).bits;
-            Pointer<StackArgs>(frame + 0)->arg9 = 0;
-            int hits = CheckHits(n1_Alloc, i, frame + 0x120, frame + 0x130, 32, frame + 0x160, frame + 0x1e0, 1, *Pointer<uint64_t>(frame + 0));
-            w.camTrialDistance = Float(80.0f).bits;
+            CCamera_GetPos(w.dunCamera, vector4);
+            CCamera_GetRef(w.dunCamera, vector5);
+            sceVu0SubVector(frame + 0x140, vector5.address, vector4.address);
+            sceVu0SubVector(vector6.address, vector4.address, frame + 0x140);
+            sceVu0SubVector(vector6.address, vector4.address, vector5.address);
+            sceVu0Normalize(vector6.address, vector6.address);
+            sceVu0ScaleVectorXYZ(vector6.address, vector6.address, 80.0f);
+            vector6->x += vector5->x;
+            vector6->y += vector5->y;
+            vector6->z += vector5->z;
+            stackArgs->arg9 = 0;
+            int hits = CheckHits(n1_Alloc, i, vector5, vector6, 32, frame + 0x160, frame + 0x1e0, 1, *Pointer<uint64_t>(stackArgs.address));
+            w.camTrialDistance = 80.0f;
             if (hits > 0)
-                w.camTrialDistance = DistVector2(frame + 0x120, frame + 0x1e0).bits;
+                w.camTrialDistance = DistVector2(vector5, frame + 0x1e0);
             if (hits > 0)
             {
-                int n15 = *Pointer<uint32_t>(frame + 0x160);
-                sceVu0InnerProduct(frame + 0x140, n1_Alloc + n15 * 80 + 48);
-                int n16 = -1;
-                for (int i7 = 0; turn(i7 < hits); i7++)
+                int n = *Pointer<uint32_t>(frame + 0x160);
+                sceVu0InnerProduct(frame + 0x140, n1_Alloc + n * 80 + 48);
+                int n2 = -1;
+                for (int i2 = 0; turn(i2 < hits); i2++)
                 {
-                    sceVu0SubVector(frame + 0x150, (i7 << 4) + (frame + 0) + 480, frame + 0x100);
+                    sceVu0SubVector(frame + 0x150, (i2 << 4) + stackArgs.address + 480, vector4.address);
                     if (sceVu0InnerProduct(frame + 0x140, frame + 0x150) < 0.0f)
                         break;
-                    n16 = i7;
+                    n2 = i2;
                 }
-                if (n16 >= 0)
+                if (n2 >= 0)
                 {
-                    int n17 = n16 << 2;
-                    int n18 = n17 + (frame + 0) + 352;
-                    int n19 = *Pointer<uint32_t>(n18);
-                    sceVu0CopyVector(frame + 0x3e0, n1_Alloc + n19 * 80 + 48);
+                    int n3 = *Pointer<uint32_t>(n2 * 4 + stackArgs.address + 352);
+                    sceVu0CopyVector(frame + 0x3e0, n1_Alloc + n3 * 80 + 48);
                     if (sceVu0InnerProduct(frame + 0x140, frame + 0x3e0) > 0.0f)
                     {
-                        int n20 = n16 + 1;
-                        if (n20 < hits)
+                        int n4 = n2 + 1;
+                        if (n4 < hits)
                         {
-                            int n21 = (n20 << 4) + (frame + 0) + 480;
-                            Float distVector2 = DistVector2(frame + 0x100, n21);
-                            int n22 = (n16 << 4) + (frame + 0) + 480;
-                            if (distVector2 - DistVector2(frame + 0x100, n22) < 0.0f)
+                            int n5 = (n4 << 4) + stackArgs.address + 480;
+                            Float distVector2 = DistVector2(vector4, n5);
+                            int n6 = (n2 << 4) + stackArgs.address + 480;
+                            if (distVector2 - DistVector2(vector4, n6) < 0.0f)
                             {
-                                Float f4 = Float(1000000);
-                                int n23 = *Pointer<uint32_t>(n17 + (frame + 0) + 356);
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n23 * 80, n21, f4, f4);
+                                Float f5 = Float(1000000);
+                                int n7 = *Pointer<uint32_t>(n2 * 4 + stackArgs.address + 356);
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n7 * 80, n5, f5, f5);
                             }
                             else
                             {
                                 Float f5 = Float(1000000);
-                                int n24 = *Pointer<uint32_t>(n18);
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n24 * 80, n22, f5, f5);
+                                int n7 = *Pointer<uint32_t>(n2 * 4 + stackArgs.address + 352);
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n7 * 80, n6, f5, f5);
                             }
                         }
                         else
                         {
-                            Float camTrialDistance = asFloat(w.camTrialDistance);
-                            if (camTrialDistance >= asFloat(*Pointer<uint32_t>(0x2a22f8)) && camTrialDistance < asFloat(*Pointer<uint32_t>(0x2a22fc)))
+                            Float camTrialDistance = w.camTrialDistance;
+                            if (camTrialDistance >= asFloat(*camera_near_dist_2) && camTrialDistance < asFloat(*camera_far_dist_2))
                                 CCamera_SetPos(w.dunCamera, frame + 0x1e0);
                             else
                             {
-                                Float f6 = Float(1000000);
-                                int n25 = *Pointer<uint32_t>(n18);
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n25 * 80, (n16 << 4) + (frame + 0) + 480, f6, f6);
+                                Float f5 = Float(1000000);
+                                int n5 = *Pointer<uint32_t>(n2 * 4 + stackArgs.address + 352);
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n5 * 80, (n2 << 4) + stackArgs.address + 480, f5, f5);
                             }
                         }
                     }
                 }
                 else
                 {
-                    int n26 = *Pointer<uint32_t>(frame + 0x160);
-                    sceVu0CopyVector(frame + 0x3f0, n1_Alloc + n26 * 80 + 48);
+                    int n3 = *Pointer<uint32_t>(frame + 0x160);
+                    sceVu0CopyVector(frame + 0x3f0, n1_Alloc + n3 * 80 + 48);
                     if (sceVu0InnerProduct(frame + 0x140, frame + 0x3f0) < 0.0f)
                     {
-                        Float f7 = Float(1000000);
-                        int n27 = *Pointer<uint32_t>(frame + 0x160);
-                        CameraAutoMove_dun(w.dunCamera, n1_Alloc + n27 * 80, frame + 0x1e0, f7, f7);
+                        Float f5 = Float(1000000);
+                        int n4 = *Pointer<uint32_t>(frame + 0x160);
+                        CameraAutoMove_dun(w.dunCamera, n1_Alloc + n4 * 80, frame + 0x1e0, f5, f5);
                     }
                 }
             }
-            sceVu0CopyVector(frame + 0x130, frame + 0x100);
-            Member(FVector, y, uint32_t(n13)) = (asFloat(Member(FVector, y, uint32_t(n13))) + 20.0f).bits;
-            if (CheckHitVertical(n1_Alloc, i, frame + 0x130, -100.0f, frame + 0x110, 0) >= 0)
+            sceVu0CopyVector(vector6.address, vector4.address);
+            vector6->y += 20.0f;
+            if (CheckHitVertical(n1_Alloc, i, vector6, -100.0f, frame + 0x110, 0) >= 0)
             {
-                int n28 = frame + 0x104;
-                Float f8 = asFloat(*Pointer<uint32_t>(frame + 0x114));
-                if (asFloat(Member(FVector, y, uint32_t(n28))) - f8 < 25.0f)
+                Float f5 = asFloat(*Pointer<uint32_t>(frame + 0x114));
+                if (vector4->y - f5 < 25.0f)
                 {
-                    Float f9 = 25.0f + f8;
-                    Member(FVector, y, uint32_t(n28)) = f9.bits;
-                    CCameraFollow_SetHeight(w.dunCamera, f9 - asFloat(Member(FVector, y, uint32_t(n14))) - asFloat(*Pointer<uint32_t>(0x2a1c04)));
+                    Float f6 = 25.0f + f5;
+                    vector4->y = f6;
+                    CCameraFollow_SetHeight(w.dunCamera, f6 - vector5->y - 0.01f);
                 }
             }
             sceVu0CopyVector(frame + 0x410, 0x1ea1d30);
             CCamera_GetPos(w.dunCamera, frame + 0x400);
-            Float distVector22 = DistVector2(frame + 0x410, frame + 0x400);
-            Float f10;
-            if (distVector22 < asFloat(*Pointer<uint32_t>(0x2a22f4)))
+            Float distVector2 = DistVector2(frame + 0x410, frame + 0x400);
+            Float f5;
+            if (distVector2 < asFloat(*camera_up_near_dist))
             {
                 CCameraFollow_AddHeight(w.dunCamera, 0.5f);
                 Float height = CCameraFollow_GetHeight(w.dunCamera);
-                f10 = asFloat(*Pointer<uint32_t>(0x2a1c24));
-                if (height <= f10)
-                    CCameraFollow_SetHeight(w.dunCamera, f10);
+                f5 = 1.6f;
+                if (height <= f5)
+                    CCameraFollow_SetHeight(w.dunCamera, f5);
             }
             else
             {
-                Float height2 = CCameraFollow_GetHeight(w.dunCamera);
-                f10 = asFloat(*Pointer<uint32_t>(0x2a1c24));
-                if (height2 <= f10)
-                    CCameraFollow_SetHeight(w.dunCamera, f10);
+                Float height = CCameraFollow_GetHeight(w.dunCamera);
+                f5 = 1.6f;
+                if (height <= f5)
+                    CCameraFollow_SetHeight(w.dunCamera, f5);
                 if (CCameraFollow_GetHeight(w.dunCamera) > 5.0f)
                 {
-                    Float f11 = CCameraFollow_GetHeight(w.dunCamera) - 5.0f;
-                    Float f12 = f11 * asFloat(*Pointer<uint32_t>(0x2a1bd0));
-                    Float f13 = asFloat(*Pointer<uint32_t>(0x2a1a38));
-                    if (f12 < f13)
-                        f12 = f13;
-                    if (f12 > 0.5f)
-                        f12 = 0.5f;
-                    f10 = -f12;
-                    CCameraFollow_AddHeight(w.dunCamera, f10);
+                    Float f6 = (CCameraFollow_GetHeight(w.dunCamera) - 5.0f) * 0.05f;
+                    if (f6 < 0.15f)
+                        f6 = 0.15f;
+                    if (f6 > 0.5f)
+                        f6 = 0.5f;
+                    f5 = -f6;
+                    CCameraFollow_AddHeight(w.dunCamera, f5);
                 }
             }
             Float distance = CCameraFollow_GetDistance(w.dunCamera);
-            if (distance > asFloat(*Pointer<uint32_t>(0x2a22fc)))
+            if (distance > asFloat(*camera_far_dist_2))
             {
                 Float distance2 = CCameraFollow_GetDistance(w.dunCamera);
-                f10 = -(distance2 - asFloat(*Pointer<uint32_t>(0x2a22fc))) / 10.0f;
-                CCameraFollow_AddDistance(w.dunCamera, f10);
+                f5 = -(distance2 - asFloat(*camera_far_dist_2)) / 10.0f;
+                CCameraFollow_AddDistance(w.dunCamera, f5);
+            }
+            Float distance2 = CCameraFollow_GetDistance(w.dunCamera);
+            if (distance2 < asFloat(*camera_near_dist_2))
+            {
+                Float distance3 = CCameraFollow_GetDistance(w.dunCamera);
+                f5 = -(distance3 - asFloat(*camera_near_dist_2)) / 10.0f;
+                CCameraFollow_AddDistance(w.dunCamera, f5);
             }
             Float distance3 = CCameraFollow_GetDistance(w.dunCamera);
-            if (distance3 < asFloat(*Pointer<uint32_t>(0x2a22f8)))
+            if (distance3 < w.camTrialDistance)
             {
                 Float distance4 = CCameraFollow_GetDistance(w.dunCamera);
-                f10 = -(distance4 - asFloat(*Pointer<uint32_t>(0x2a22f8))) / 10.0f;
-                CCameraFollow_AddDistance(w.dunCamera, f10);
-            }
-            Float distance5 = CCameraFollow_GetDistance(w.dunCamera);
-            if (distance5 < asFloat(w.camTrialDistance))
-            {
-                Float distance6 = CCameraFollow_GetDistance(w.dunCamera);
-                f10 = -(distance6 - asFloat(w.camTrialDistance)) / 10.0f;
-                CCameraFollow_AddDistance(w.dunCamera, f10);
+                f5 = -(distance4 - w.camTrialDistance) / 10.0f;
+                CCameraFollow_AddDistance(w.dunCamera, f5);
             }
             if (!btActStatus().pushed)
             {
-                Float distance7 = CCameraFollow_GetDistance(w.dunCamera);
-                if (distance7 < asFloat(*Pointer<uint32_t>(0x2a22fc)))
+                Float distance4 = CCameraFollow_GetDistance(w.dunCamera);
+                if (distance4 < asFloat(*camera_far_dist_2))
                 {
-                    Float dunCamAngle = asFloat(w.dunCamAngle);
-                    Float distVector = DistVector(0x1f068a0);
-                    Float f14 = asFloat(w.dunCamAngle) * (distVector / asFloat(*Pointer<uint32_t>(0x2a19c0)) / 2.0f);
-                    w.dunCamAngle = f14.bits;
-                    if (f14 > asFloat(*Pointer<uint32_t>(0x2a1870)))
+                    Float dunCamAngle = w.dunCamAngle;
+                    Float distVector = DistVector(ref_off);
+                    Float f6 = w.dunCamAngle * (distVector / 1.3f / 2.0f);
+                    w.dunCamAngle = f6;
+                    if (f6 > 0.1f)
                     {
-                        Float f15 = asFloat(*Pointer<uint32_t>(0x2a1b5c));
-                        if (dunCamAngle < f15)
-                            dunCamAngle = f15;
+                        if (dunCamAngle < 0.4f)
+                            dunCamAngle = 0.4f;
                         if (dunCamAngle > 1.0f)
                             dunCamAngle = 1.0f;
-                        f10 = 2.5f * (asFloat(*Pointer<uint32_t>(0x2a1c28)) * dunCamAngle);
-                        CCameraFollow_AddAngle(w.dunCamera, f10);
+                        f5 = 2.5f * (-0.017453292f * dunCamAngle);
+                        CCameraFollow_AddAngle(w.dunCamera, f5);
                     }
-                    if (asFloat(w.dunCamAngle) < asFloat(*Pointer<uint32_t>(0x2a1c2c)))
+                    if (w.dunCamAngle < -0.1f)
                     {
-                        Float f16 = asFloat(*Pointer<uint32_t>(0x2a1c30));
-                        if (dunCamAngle > f16)
-                            dunCamAngle = f16;
+                        if (dunCamAngle > -0.4f)
+                            dunCamAngle = -0.4f;
                         if (dunCamAngle < -1.0f)
                             dunCamAngle = -1.0f;
-                        f10 = 2.5f * (asFloat(*Pointer<uint32_t>(0x2a1c28)) * dunCamAngle);
-                        CCameraFollow_AddAngle(w.dunCamera, f10);
+                        f5 = 2.5f * (-0.017453292f * dunCamAngle);
+                        CCameraFollow_AddAngle(w.dunCamera, f5);
                     }
                 }
             }
             if (w.dunTarget)
             {
                 sceVu0CopyVector(frame + 0x420, 0x1ea1d30);
-                Pointer<MonsterModel> monsterModel(w.nowMonstorUnit + w.dunLockOnIndex * 13584 + 0x1fcd0);
-                callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x430), Float(f10));
-                Float distVector23 = DistVector2(frame + 0x420, frame + 0x430);
-                if (distVector23 > 30.0f)
+                Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[w.dunLockOnIndex]);
+                callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(frame + 0x430), Float(f5));
+                Float distVector22 = DistVector2(frame + 0x420, frame + 0x430);
+                if (distVector22 > 30.0f)
                 {
-                    CFrame_GetLWMatrix(charaMain().rootFrame, frame + 0x440);
-                    uint64_t fptodp2 = fptodp(atan2f(asFloat(Member(FMatrix, m20, frame + 0x460)), asFloat(Member(FMatrix, m22, frame + 0x468))));
-                    Float dptofp2 = dptofp(dpsub(fptodp2, *Pointer<uint64_t>(0x2a1808)));
-                    if (dptofp2 > asFloat(*Pointer<uint32_t>(0x2a1c34)))
-                        dptofp2 -= asFloat(*Pointer<uint32_t>(0x2a1c38));
-                    if (dptofp2 < asFloat(*Pointer<uint32_t>(0x2a1c3c)))
-                        dptofp2 += asFloat(*Pointer<uint32_t>(0x2a1c40));
-                    Float angle = CCameraFollow_GetAngle(w.dunCamera);
-                    Float f17 = 70.0f * ((60.0f - distVector23) / 30.0f) + 20.0f;
-                    if (f17 >= 90.0f)
-                        f17 = 90.0f;
-                    if (f17 < 0.0f)
-                        f17 = 0.0f;
-                    if (distVector23 > 80.0f)
-                        f17 = 10.0f;
-                    if (AngleCmp(dptofp2, angle, asFloat(*Pointer<uint32_t>(0x2a1990)) * f17))
+                    CFrame_GetLWMatrix(charaMain().rootFrame, matrix);
+                    uint64_t fptodp2 = fptodp(atan2f(matrix->m20, matrix->m22));
+                    Float dptofp2 = dptofp(dpsub(fptodp2, 0x400921fb54442d18));
+                    if (dptofp2 > 3.141592f)
+                        dptofp2 -= 6.283184f;
+                    if (dptofp2 < -3.141592f)
+                        dptofp2 += 6.283184f;
+                    Float angle2 = CCameraFollow_GetAngle(w.dunCamera);
+                    Float f6 = 70.0f * ((60.0f - distVector22) / 30.0f) + 20.0f;
+                    if (f6 >= 90.0f)
+                        f6 = 90.0f;
+                    if (f6 < 0.0f)
+                        f6 = 0.0f;
+                    if (distVector22 > 80.0f)
+                        f6 = 10.0f;
+                    if (AngleCmp(dptofp2, angle2, 0.017453289f * f6))
                     {
-                        Float angleInterpolate = AngleInterpolate(angle, dptofp2, asFloat(*Pointer<uint32_t>(0x2a1c44)), 0);
+                        Float angleInterpolate = AngleInterpolate(angle2, dptofp2, 0.392699f, 0);
                         CCameraFollow_SetAngle(w.dunCamera, angleInterpolate);
-                        if (AngleCmp(dptofp2, angleInterpolate, asFloat(*Pointer<uint32_t>(0x2a1c48))))
+                        if (AngleCmp(dptofp2, angleInterpolate, 1.570796f))
                             CCamera_SetSpeed(w.dunCamera, 8.0f);
                     }
                 }
@@ -402,9 +373,9 @@ namespace dc::game
     {
         Frame<0x20> frame;
         World &w = world();
-        Pointer<FVector> rotation(CObject_GetRotation(0x1ea1d20));
+        Pointer<FVector> rotation(CObject_GetRotation(CharaMain));
         w.dunEyeYaw = rotation->y;
-        w.dunEyePitch = 0;
+        w.dunEyePitch = 0.0f;
         sceVu0CopyVector(frame + 0x10, 0x1ea1d30);
     }
 
@@ -412,59 +383,56 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc17e0, "EyeCamera__Fv", void, EyeCamera_dun, ())
     {
         Frame<0x100> frame;
+        Pointer<EyeCameraFrame> eyeCameraFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
         World &w = world();
-        Float lXf = CGamePad_GetLXf(0x1cbc540);
-        Float f = -CGamePad_GetLYf(0x1cbc540);
+        Float lXf = CGamePad_GetLXf(GamePad);
+        Float f2 = -CGamePad_GetLYf(GamePad);
         if (lXf > 0.0f)
         {
-            Float f2 = asFloat(w.dunEyeYaw) - lXf * asFloat(*Pointer<uint32_t>(0x2a1d3c));
-            w.dunEyeYaw = f2.bits;
-            if (f2 < asFloat(*Pointer<uint32_t>(2760000)))
-                w.dunEyeYaw = (asFloat(w.dunEyeYaw) + asFloat(*Pointer<uint32_t>(0x2a1d44))).bits;
+            Float f3 = w.dunEyeYaw - lXf * 0.02f;
+            w.dunEyeYaw = f3;
+            if (f3 < -3.1415927f)
+                w.dunEyeYaw += 6.2831855f;
         }
         if (lXf < -0.0f)
         {
-            Float f3 = asFloat(w.dunEyeYaw) - lXf * asFloat(*Pointer<uint32_t>(0x2a1d3c));
-            w.dunEyeYaw = f3.bits;
-            if (f3 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
-                w.dunEyeYaw = (asFloat(w.dunEyeYaw) - asFloat(*Pointer<uint32_t>(0x2a1d44))).bits;
+            Float f3 = w.dunEyeYaw - lXf * 0.02f;
+            w.dunEyeYaw = f3;
+            if (f3 > 3.1415927f)
+                w.dunEyeYaw -= 6.2831855f;
         }
-        if (f > 0.0f)
+        if (f2 > 0.0f)
         {
-            Float dunEyePitch = asFloat(w.dunEyePitch);
-            if (dunEyePitch < asFloat(*Pointer<uint32_t>(0x2a1d48)))
-                w.dunEyePitch = (dunEyePitch + f * asFloat(*Pointer<uint32_t>(0x2a1d3c))).bits;
+            Float dunEyePitch = w.dunEyePitch;
+            if (dunEyePitch < 0.65f)
+                w.dunEyePitch = dunEyePitch + f2 * 0.02f;
         }
-        if (f < -0.0f)
+        if (f2 < -0.0f)
         {
-            Float dunEyePitch2 = asFloat(w.dunEyePitch);
-            if (dunEyePitch2 > -1.0f)
-                w.dunEyePitch = (dunEyePitch2 + f * asFloat(*Pointer<uint32_t>(0x2a1d3c))).bits;
+            Float dunEyePitch = w.dunEyePitch;
+            if (dunEyePitch > -1.0f)
+                w.dunEyePitch = dunEyePitch + f2 * 0.02f;
         }
-        Pointer<FVector>(frame + 0x50)->x = 0;
-        int n = frame + 0x54;
-        Member(FVector, y, uint32_t(n)) = 0;
-        int n2 = frame + 0x58;
-        Member(FVector, z, uint32_t(n2)) = Float(10.0f).bits;
-        Member(FVector, w, frame + 0x5c) = 0;
+        vector2->x = 0.0f;
+        vector2->y = 0.0f;
+        vector2->z = 10.0f;
+        vector2->w = 0.0f;
         sceVu0UnitMatrix(frame + 0xa0);
-        sceVu0RotMatrixX(frame + 0x60, frame + 0xa0, asFloat(w.dunEyePitch));
-        int n3 = frame + 0x60;
-        sceVu0RotMatrixY(n3, n3, asFloat(w.dunEyeYaw));
-        int n4 = frame + 0x50;
-        sceVu0ApplyMatrix(n4, frame + 0x60, n4);
-        sceVu0CopyVector(frame + 0x40, 0x1ea1d30);
-        int n5 = frame + 0xe0;
+        sceVu0RotMatrixX(frame + 0x60, frame + 0xa0, w.dunEyePitch);
+        sceVu0RotMatrixY(frame + 0x60, frame + 0x60, w.dunEyeYaw);
+        sceVu0ApplyMatrix(vector2.address, frame + 0x60, vector2.address);
+        sceVu0CopyVector(vector.address, 0x1ea1d30);
         uint64_t heights45 = dunCharaHitHeights().heights45;
-        *Pointer<Quad>(n5) = *Pointer<Quad>(0x1dc1b40);
-        *Pointer<uint64_t>(n5 + 16) = heights45;
-        int n6 = frame + 0x44;
-        Member(FVector, y, uint32_t(n6)) = (asFloat(Member(FVector, y, uint32_t(n6))) + (asFloat(Pointer<EyeCameraFrame>(frame + 0)->heights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)]) - 1.5f)).bits;
-        Pointer<FVector>(frame + 0x50)->x = (asFloat(Pointer<FVector>(frame + 0x50)->x) + asFloat(Pointer<FVector>(frame + 0x40)->x)).bits;
-        Member(FVector, y, uint32_t(n)) = (asFloat(Member(FVector, y, uint32_t(n))) + asFloat(Member(FVector, y, uint32_t(n6)))).bits;
-        Member(FVector, z, uint32_t(n2)) = (asFloat(Member(FVector, z, uint32_t(n2))) + asFloat(Member(FVector, z, frame + 0x48))).bits;
-        CCamera_SetPos(w.dunCamera, frame + 0x40);
-        CCamera_SetRef(w.dunCamera, frame + 0x50);
+        *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x1dc1b40);
+        *Pointer<uint64_t>(frame + 0xe0 + 16) = heights45;
+        vector->y += eyeCameraFrame->heights[w.dunStatus->chara] - 1.5f;
+        vector2->x += vector->x;
+        vector2->y += vector->y;
+        vector2->z += vector->z;
+        CCamera_SetPos(w.dunCamera, vector);
+        CCamera_SetRef(w.dunCamera, vector2);
     }
 
     // void CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float, float): the follow camera moved toward its
@@ -472,36 +440,35 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", void, CameraAutoMove_dun, (int a0, int a1, int a2, Float a3, Float a4))
     {
         Frame<0x60> frame;
+        Pointer<CameraAutoMoveFrame> cameraAutoMoveFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x40);
         World &w = world();
-        CCamera_GetRef(a0, frame + 0x40);
-        Member(CameraAutoMoveFrame, toPoint.x, frame + 0x50) = (asFloat(*Pointer<uint32_t>(a2)) - asFloat(Pointer<FVector>(frame + 0x40)->x)).bits;
-        int n = frame + 0x58;
-        Member(CameraAutoMoveFrame, toPoint.z, uint32_t(n)) = (asFloat(*Pointer<uint32_t>(a2 + 8)) - asFloat(Member(FVector, z, frame + 0x48))).bits;
-        Member(CameraAutoMoveFrame, toPoint.y, frame + 0x54) = 0;
-        Float distVector = DistVector(frame + 0x50);
-        CCameraFollow_SetDistance(a0, asFloat(*Pointer<uint32_t>(0x2a1870)) + distVector);
-        Float f = 0.0f;
+        CCamera_GetRef(a0, vector);
+        cameraAutoMoveFrame->toPoint.x = asFloat(*Pointer<uint32_t>(a2)) - vector->x;
+        cameraAutoMoveFrame->toPoint.z = asFloat(*Pointer<uint32_t>(a2 + 8)) - vector->z;
+        cameraAutoMoveFrame->toPoint.y = 0.0f;
+        CCameraFollow_SetDistance(a0, 0.1f + DistVector(frame + 0x50));
+        Float f2 = 0.0f;
         Float distance = CCameraFollow_GetDistance(a0);
-        Float f2 = distance - asFloat(*Pointer<uint32_t>(0x2a22f8));
-        if (f2 < 0.0f)
-            f = -f2 / 20.0f;
-        if (f2 > 0.0f)
-            f = f2 / 30.0f;
-        if (f > 2.0f)
-            f = 2.0f;
-        Float f3 = asFloat(*Pointer<uint32_t>(0x2a1bd0));
-        if (f < f3)
-            f = f3;
-        if (f2 < 0.0f)
-            f *= 2.0f;
-        Float atan2f2 = atan2f(asFloat(Member(CameraAutoMoveFrame, toPoint.x, frame + 0x50)), asFloat(*Pointer<uint32_t>(n)));
+        Float f3 = distance - asFloat(*camera_near_dist_2);
+        if (f3 < 0.0f)
+            f2 = -f3 / 20.0f;
+        if (f3 > 0.0f)
+            f2 = f3 / 30.0f;
+        if (f2 > 2.0f)
+            f2 = 2.0f;
+        if (f2 < 0.05f)
+            f2 = 0.05f;
+        if (f3 < 0.0f)
+            f2 *= 2.0f;
+        Float atan2f2 = atan2f(cameraAutoMoveFrame->toPoint.x, asFloat(*Pointer<uint32_t>(frame + 0x58)));
         CCameraFollow_SetAngle(w.dunCamera, atan2f2);
         if (a3 < a4)
-            CCameraFollow_AddAngle(w.dunCamera, asFloat(*Pointer<uint32_t>(0x2a1a8c)) * -f);
+            CCameraFollow_AddAngle(w.dunCamera, 0.2f * -f2);
         else
-            CCameraFollow_AddAngle(w.dunCamera, asFloat(*Pointer<uint32_t>(0x2a1a8c)) * f);
+            CCameraFollow_AddAngle(w.dunCamera, 0.2f * f2);
         Float distance2 = CCameraFollow_GetDistance(a0);
-        if (distance2 < asFloat(*Pointer<uint32_t>(0x2a1bcc)) * asFloat(*Pointer<uint32_t>(0x2a22f8)))
+        if (distance2 < 0.8f * asFloat(*camera_near_dist_2))
             CCameraFollow_AddHeight(a0, 1.0f);
     }
 }

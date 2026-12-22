@@ -3,6 +3,7 @@
 // RAM for the native world (world.h: ed...), so every routine that reads or writes it is here, resumable at every
 // label after which it touches it.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -17,55 +18,28 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kWindow = 0x1d22c10;     // ClsMes: x + 0x00, y + 0x04, width + 0x08 (0x1D22C18)...
-        constexpr uint32_t kMakeMesWin = 0x150550, kMesStep = 0x14dd90;
-        constexpr uint32_t kSetSystemMes = 0x1733e0, kSetHelpMes = 0x1734a0;
-
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        // The world's fields as the original's guest words: 32 bits, read sign-extended.
-        uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
-
-        // EdSetHelpMes(message, frames, pos, list, last) with the layout already in the world: a2, a3 and t0 as the
-        // callers set them (t0 a 128-bit copy of a2, as their por).
-        void helpArgs(const Call &call, uint32_t message, uint32_t frames, uint32_t pos, uint32_t list)
-        {
-            auto &r = call.ctx->r;
-            r[4].ud[0] = message, r[5].ud[0] = frames;
-            r[6].ud[0] = sx(pos);
-            if (list)
-                r[7].ud[0] = sx(list);
-            else
-                r[7] = {};
-        }
-    }
-
     // void EdSetSystemMes(int message, int frames, int pos, int wait, int *values, int value): its values copied (4,
     // to 0x1D242F0, -1 for a negative one, when given; one more to 0x1D24338 when >= 0), the window made, the state
     // set. s1 message, s0 frames; a1 the index, t0 the list; the loop's head 0x173414.
-    DC_FUNCTION(0x1733e0, "EdSetSystemMes__FiiiiPii", void, EdSetSystemMes, (int message, int frames, int pos, int wait, int values, int value))
+    DC_FUNCTION(0x1733e0, "EdSetSystemMes__FiiiiPii", void, EdSetSystemMes, (int message, int frames, int pos3, int wait2, int values, int value))
     {
         World &w = world();
-        w.edSystemMesWait = wait;
-        w.edSystemMesPos = pos;
+        w.edSystemMesWait = wait2;
+        w.edSystemMesPos = pos3;
         if (values)
         {
             for (int i = 0; turn(i < 4); i++)
             {
-                int n = (i << 2) + 0x1d242f0;
-                Element(ClsMes, textVars, uint32_t(n)) = -1;
-                int n2 = *Pointer<uint32_t>(values);
-                if (n2 >= 0)
-                    Element(ClsMes, textVars, uint32_t(n)) = n2;
+                EditSystemMes->textVars[i] = -1;
+                int n = *Pointer<uint32_t>(values);
+                if (n >= 0)
+                    EditSystemMes->textVars[i] = n;
                 values += 4;
             }
         }
         if (value >= 0)
             editSystemMes().number = value;
-        ClsMes_MakeMesWin(kWindow, message);
+        ClsMes_MakeMesWin(EditSystemMes, message);
         w.edSystemMes = message;
         w.edSystemMesLeft = frames;
     }
@@ -75,7 +49,7 @@ namespace dc::game
     // after the text (its width (+ 0x18) times 16 - (+ 0x28 - 30), halved...), any other hides them (-1). Then as
     // EdSetSystemMes, whose message becomes the help (frames: the help's), the system message none again. t2 the
     // values, t1 value; at 0x1D20000 as the original leaves it.
-    DC_FUNCTION(0x1734a0, "EdSetHelpMes__FiiiPii", void, EdSetHelpMes, (int message, int frames, int pos, int values, int value))
+    DC_FUNCTION(0x1734a0, "EdSetHelpMes__FiiiPii", void, EdSetHelpMes, (int message, int frames, int pos3, int values, int value))
     {
         World &w = world();
         if (message == 120)
@@ -85,7 +59,7 @@ namespace dc::game
                 n = 0;
             int edHelpY = w.edHelpY;
             int edHelpX = w.edHelpX;
-            editHelpPlaces().icon0X = edHelpX + ((int(n * editSystemMes().cellW)) >> 1);
+            editHelpPlaces().icon0X = edHelpX + ((n * editSystemMes().cellW) >> 1);
             editHelpPlaces().icon0Y = edHelpY;
             editHelpPlaces().icon1X = edHelpX + 180;
             editHelpPlaces().icon1Y = edHelpY;
@@ -104,7 +78,7 @@ namespace dc::game
         editSystemMes().minWidth = w.edHelpIconX;
         editSystemMes().minHeight = w.edHelpIconY;
         editSystemMes().anchorMode = edSystemMesPos;
-        EdSetSystemMes(message, frames, pos, 0, values, value);
+        EdSetSystemMes(message, frames, pos3, 0, values, value);
         editSystemMes().anchorMode = w.edSystemMesPos;
         w.edHelpMes = w.edSystemMes;
         w.edHelpMesLeft = w.edSystemMesLeft;
@@ -118,7 +92,7 @@ namespace dc::game
     {
         World &w = world();
         ClearSystemMes();
-        ClsMes_MakeMesWin(kWindow, -1);
+        ClsMes_MakeMesWin(EditSystemMes, -1);
         w.edSystemMes = -1;
         w.edSystemMesLeft = 0;
         w.edSystemMesWait = 0;
@@ -147,8 +121,8 @@ namespace dc::game
         if (w.edSystemMesLeft == 1 || w.edHelpMesLeft == 1)
             EdClearSystemMes();
         if (w.edSystemMes > 0 || w.edHelpMesLeft >= 0)
-            ClsMes_Step(kWindow);
-        if (w.edSystemMesWait && w.edSystemMesLeft == 2 && !CGamePad_Down(0x1cbc540, 64))
+            ClsMes_Step(EditSystemMes);
+        if (w.edSystemMesWait && w.edSystemMesLeft == 2 && !CGamePad_Down(GamePad, 64))
             return;
         if (w.edSystemMesLeft > 0)
             w.edSystemMesLeft--;
@@ -167,9 +141,9 @@ namespace dc::game
         SystemMesDraw();
         if (w.edHelpMes <= 0)
             return;
-        CTextureManager_ReloadTexture(0x1c75870, 0, editSystemMes().fontTexture);
+        CTextureManager_ReloadTexture(TexManager, 0, editSystemMes().fontTexture);
         setbilinear(0);
-        ClsMes_DrawMesWin(kWindow);
+        ClsMes_DrawMesWin(EditSystemMes);
     }
 
     // The editor's help lines: each lays the window out (world: x, y; the icons' offsets) and calls EdSetHelpMes.
@@ -180,7 +154,7 @@ namespace dc::game
         World &w = world();
         w.edHelpIconX = 0;
         w.edHelpIconY = 0;
-        w.edHelpX = 320 - (int(editSystemMes().cellW * 40) >> 1);
+        w.edHelpX = 320 - (editSystemMes().cellW * 40 >> 1);
         w.edHelpY = 380;
         EdSetHelpMes((on != 0) + 100, 2, -1, 0, -1);
     }
@@ -275,13 +249,12 @@ namespace dc::game
     {
         if (!edEventInfo().itemFrames[0])
             return;
-        CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 40);
+        CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 40);
         MGDraw(edEventInfo().itemFrames[0]);
     }
 
     // EdFishingAngleHelpMEs(int): a leaf (no calls).
     DC_FUNCTION(0x173a20, "EdFishingAngleHelpMEs__Fi", void, EdFishingAngleHelpMEs, (int a0))
     {
-
     }
 }

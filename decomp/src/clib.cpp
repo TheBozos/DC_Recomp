@@ -5,6 +5,7 @@
 // out all the same, never bound.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 
 #include "bozo/recomp.h"
@@ -16,12 +17,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-    }
-
     // __kernel_cosf(): a leaf (no calls).
     DC_FUNCTION(0x11bd78, "__kernel_cosf", void, __kernel_cosf, (Float a0, Float a1))
     {
@@ -32,7 +27,6 @@ namespace dc::game
     // __kernel_sinf(): a leaf (no calls).
     DC_FUNCTION(0x11c820, "__kernel_sinf", void, __kernel_sinf, (int a0, Float a1, Float a2))
     {
-
     }
     DC_REPLACED(0x11c820); // the engine answers it by name
 

@@ -31,7 +31,8 @@ from shape import loops, shape
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'src')
 SRC = os.environ.get('NATIVE_FROM', OUT)  # the register form the text is made from
-INC = os.path.join(ROOT, 'include', 'dc', 'decomp')
+INC = os.environ.get('NATIVE_INCLUDE') or os.path.join(ROOT, 'include', 'dc', 'decomp')
+HEADERS = os.environ.get('NATIVE_HEADERS', INC)  # as they were before their members had kinds (kinds.py)
 CACHE = os.path.join(ROOT, '..', 'build', 'pending', 'native-signatures.json')
 ROUTINE = re.compile(r'DC_(OVERLAY_)?ROUTINE\((?:(\w+),\s*)?(0x[0-9a-f]+),\s*"([^"]+)",\s*(\w+),\s*(\w+)\)\s*\n?\s*(?=\{)')
 NATIVE = re.compile(r'DC_(OVERLAY_)?FUNCTION\((?:(\w+),\s*)?(0x[0-9a-f]+),\s*"([^"]+)",\s*([\w:<> ]+),')
@@ -178,7 +179,7 @@ def demangle(sym):
 class Files:
     def __init__(self, gen):
         self.T = Types()
-        for p in sorted(glob.glob(INC + '/*.h')):
+        for p in sorted(glob.glob(HEADERS + '/*.h')):
             self.T.read(read(p))
         self.records = {n: dict(f) for n, f in self.T.structs.items()}
         self.rsizes, self.roffsets = dict(self.T.sizes), dict(self.T.offsets)
@@ -190,7 +191,7 @@ class Files:
     def of(self, text):
         F = Types()
         F.__dict__.update(structs=dict(self.T.structs), sizes=dict(self.T.sizes), offsets=dict(self.T.offsets), views=dict(self.T.views),
-                          consts=dict(self.T.consts))
+                          consts=dict(self.T.consts), unions=set(self.T.unions), records=frozenset(self.records))
         F.read(text)
         # a source's own type of a name records.h has too: DC_FIELD and the views name records.h's
         for n in self.records:
@@ -207,18 +208,7 @@ def key(a, module):
     return f'{module}:{a:#x}' if module else f'{a:#x}'
 
 
-def field(l, T):
-    """(type, field) of the word an lvalue names."""
-    path = l[2][2] + l[3] if l[2][0] in ('mb', 'el') else l[3]
-    t = l[2][1] if l[2][0] in ('at', 'mb', 'el') else 'World' if l[2][0] == 'world' else T.views[l[2][1]][0]
-    out = None
-    for p in path:
-        if p[0] == '.':
-            m = T.member(t, p[1])
-            if not m:
-                return None
-            out, t = (t, p[1]), m[0]
-    return out
+from kinds import field  # noqa: E402
 
 
 def float_fields(g, T, out):
@@ -392,6 +382,7 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     for b in g.b.values():
         b.s = [s if s[0] != 'call' else ('call', s[1], () if s[2:] and type(s[2]) is tuple else stacked(s[1], sigs, module), {'port': s[2][1], 'out': Lower.PORT[s[2][1]][1]} if s[2:] and type(s[2]) is tuple else {'from': s[2]} if s[2:] and s[2] and s[2] != 'tail' else None) for s in b.s]
     W = Webs(g, sig_of, ps, L)
+    W.pool = getattr(F, 'pool', None)
     W.clob = lambda t: sigs.clobbers(t[2], module) if t[0] == 'k' else None
     W.slots()
     W.reach()
@@ -539,8 +530,12 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     W.saves()
     W.types()
     W.fold()
+    if W.pool:
+        W.constant_pool()
     W.conditions()
     W.fold()
+    if W.addresses():
+        W.fold()
     W.unset()
     from shape import outer_turns
     body = loops(outer_turns(shape(g)))
@@ -961,12 +956,25 @@ def convert_file(args):
     sigs = Signatures(table)
     ids = set(re.findall(r'\b[A-Za-z_]\w*\b', re.sub(r'//[^\n]*|"[^"\n]*"', '', text)))
     done, bad, edits = [], [], []
-    fnames = {s['name'] for s in table.values() if isinstance(s, dict)}
+    import kinds
+    import globals as data
+    elfs = {x: data.Elf(f'{gen}/{x}.elf') for x in ('dc', 'dun', 'title')}
+    pool, used = data.literals(elfs['dc']), set()
+    elfs[''] = None
+    F.pool = data.Globals({}, '', elfs, pool)
+    kind, whole, mine = dict(table.get('kinds', {})), text, {}
+    if table.get('own', {}).get(os.path.basename(path)):  # the source's own structs
+        mine = kinds.decide(table['own'][os.path.basename(path)], T)
+        whole, got = kinds.declare(text, mine, T, '%')
+        kind.update(got)
+        kind.update({k[1:]: v for k, v in got.items() if k[1:].split('.')[0] not in F.records})
+    fnames = {s['name'] for s in table.values() if isinstance(s, dict) and 'name' in s}
     floats = {tuple(x) for x in table.get('floats', [])}
     strings = {}
     for x in re.finditer(r'(0x2[0-9a-f]{5}|0x1[def][0-9a-f]{5})\b[^;\n]*;[ \t]*// ("(?:[^"\\\n]|\\.)*")', text):
         strings[int(x[1], 16)] = x[2]
     views = set(T.views)
+    gnames = {v[0] for x in table.get('globals', {}).values() for v in x.values()}
     for m in ROUTINE.finditer(text):
         if only and not any(o == m[4] or o == m[3] or o.endswith('*') and m[4].startswith(o[:-1]) for o in only):
             continue
@@ -1005,13 +1013,16 @@ def convert_file(args):
             def callee(a):
                 s = sigs.find(a, m[2] or '')
                 return (s['name'], s) if s else (None, None)
-            E = Emit(W, own, pn, callee, fnames | views | {'frame'}, strings, floats)
+            E = Emit(W, own, pn, callee, fnames | views | {'frame'} | gnames, strings, floats)
+            E.kinds = kind
+            E.names = data.Globals(table.get('globals', {}), m[2] or '', elfs, pool) if table.get('globals') else None
             lines = E.run(body, 2)
             out = '\n'.join(lines)
             if E.used_world > 1:
                 out = '        World &w = world();\n' + out.replace('@W', 'w') if 'w' not in E.name.values() else out.replace('@W', 'world()')
             else:
                 out = out.replace('@W', 'world()')
+            out = ''.join(f'        Pointer<{t}> {n}(frame + {o:#x});\n' for o, (t, n) in sorted(E.framed.items()) if re.search(rf'\b{n}\b', out)) + out
             if getattr(W, 'memframe', False) and 'frame + ' in out or re.search(r'\bframe\b', out) and W.memframe:
                 out = f'        Frame<{L.frame:#x}> frame;\n' + out
             ct = lambda t: f'Pointer<{t[1:]}>' if t[0] == '*' else {'F': 'Float', 'u64': 'uint64_t', 'i32': 'int', 'q': 'Quad'}.get(t, t)
@@ -1023,6 +1034,7 @@ def convert_file(args):
             r = re.compile(r'\s*DC_(?:OVERLAY_)?RESUMES\((?:\w+, )?' + m[3] + r',[^)]*\);').match(text, end)
             edits.append((m.start(), r.end() if r else end, new))
             done.append((os.path.basename(path), m[4], len(lines), out.count('goto ')))
+            used |= E.names.used if E.names else set()
         except Unsupported as x:
             bad.append((os.path.basename(path), m[4], str(x), str(Lower.last)[:260]))
         except Exception as x:
@@ -1038,10 +1050,14 @@ def convert_file(args):
     if write and edits:
         for a, b, new in reversed(edits):
             text = text[:a] + new + text[b:]
+        if mine:
+            text = kinds.declare(text, mine, T, '%')[0]
+        if 'dc/decomp/globals.h' not in text and 'dc/decomp/functions.h' in text:
+            text = text.replace('#include "dc/decomp/functions.h"\n', '#include "dc/decomp/functions.h"\n#include "dc/decomp/globals.h"\n', 1)
         if 'dc/decomp/functions.h' not in text:
-            text = re.sub(r'#include "dc/decomp/routine.h"\n', '#include "dc/decomp/functions.h"\n#include "dc/decomp/routine.h"\n', text, count=1)
+            text = re.sub(r'#include "dc/decomp/routine.h"\n', '#include "dc/decomp/functions.h"\n#include "dc/decomp/globals.h"\n#include "dc/decomp/routine.h"\n', text, count=1)
         save(os.path.join(OUT, os.path.basename(path)), text)
-    return done, bad, shown if not write else []
+    return done, bad, shown if not write else [], used
 
 
 def summary(bad, n=45):
@@ -1052,11 +1068,77 @@ def summary(bad, n=45):
         print(f'{len(ss):5} {w}   {ss[0]}')
 
 
+def votes_file(args):
+    """What one source's routines take each field for (kinds.py)."""
+    gen, path, table = args
+    import kinds
+    F = Files(gen)
+    text = read(path)
+    T = F.of(text)
+    funcs = helpers(F.hh + text, T)
+    sigs = Signatures(table)
+    out = {}
+    for m in ROUTINE.finditer(text):
+        try:
+            own, W, L, body = routine(F, T, T.consts, funcs, text, m, sigs)
+
+            def callee(a):
+                s = sigs.find(a, m[2] or '')
+                return (s['name'], s) if s else (None, None)
+            E = Emit(W, own, None, callee, set(), {}, set())
+            E.run(body, 2)
+            V = kinds.Votes(E, out)
+            V.module = m[2] or ''
+            V.body(body)
+        except Exception as x:
+            pass
+    mine = {k if k[0] == '%' else '%' + k: v for k, v in out.items() if k[0] != '&' and (k[0] == '%' or k.split('.')[0] not in F.records)}
+    out = {k: v for k, v in out.items() if k not in mine and '%' + k not in mine}
+    return path, {k: v for k, v in out.items() if k not in mine}, mine
+
+
+def field_kinds(gen):
+    """Each field's kind, over every source; the headers' members declared so."""
+    import kinds
+    table = json.load(open(CACHE))
+    files = sorted(glob.glob(SRC + '/*.cpp'), key=lambda p: -os.path.getsize(p))
+    votes, mine = {}, {}
+    for path, v, own in run(gen, files, votes_file, (table,)):
+        for f, c in v.items():
+            d = votes.setdefault(f, {})
+            for x, n in c.items():
+                d[x] = d.get(x, 0) + n
+        if own:
+            mine[os.path.basename(path)] = own
+    F = Files(gen)
+    T = F.T
+    kind = kinds.decide(votes, T, F.records)
+    done = {}
+    for h in ('records.h', 'world.h'):
+        text, got = kinds.declare(read(os.path.join(HEADERS, h)), kind, T)
+        done.update(got)
+        ahead = sorted({k[1:].replace('decomp::', '') for k in got.values() if k[0] == '*'})
+        text = re.sub(r'(\nnamespace dc::(?:decomp|game)\n\{\n)', lambda m: m[1] + ''.join(f'    struct {x};\n' for x in ahead) + '\n', text, count=1)
+        save(os.path.join(INC, h), text)
+    table['kinds'], table['own'], table['votes'] = done, mine, votes
+    import globals as data
+    elfs = {m: data.Elf(f'{gen}/{m}.elf') for m in ('dc', 'dun', 'title')}
+    taken = {s['name'] for s in table.values() if isinstance(s, dict) and 'name' in s} | set(T.structs) | set(T.views) | set(T.consts)
+    for p in glob.glob(SRC + '/*.*'):  # (the sources' own types)
+        taken.update(re.findall(r'\b(?:struct|class|union|enum|enum class|using)\s+(\w+)', read(p)))
+    table['globals'] = data.choose(votes, T, elfs, taken, F.records)
+    json.dump(table, open(CACHE, 'w'), indent=0)
+    n = lambda c: sum(k[0] == c for k in done.values())
+    print(len(votes), 'fields used;', n('F'), 'floats,', n('*'), 'pointers,', n('S'), 'signed;', len(kind) - len(done), 'not declared so')
+    print(sorted(set(kind) - set(done))[:40])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('gen')
     ap.add_argument('files', nargs='*')
     ap.add_argument('--signatures', action='store_true')
+    ap.add_argument('--kinds', action='store_true')
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--report', action='store_true')
@@ -1071,6 +1153,8 @@ def main():
         for o in [x for x in odd if len(x) > 2][:200]:
             print('  ', *o)
         return
+    if a.kinds:
+        return field_kinds(a.gen)
     table = json.load(open(CACHE))
     files = [os.path.join(SRC, os.path.basename(f)) for f in a.files] or sorted(glob.glob(SRC + '/*.cpp'))
     files.sort(key=lambda p: -os.path.getsize(p))
@@ -1083,6 +1167,9 @@ def main():
         for r in res:
             for s in r[2]:
                 print(s + '\n')
+    if a.write and not only and not a.files and table.get('globals'):
+        import globals as data
+        save(os.path.join(INC, 'globals.h'), data.header(table['globals'], set().union(*(r[3] for r in res))))
     print(len(done), 'converted,', sum(d[2] for d in done), 'lines,', sum(d[3] for d in done), 'gotos in', sum(1 for d in done if d[3]), 'routines;', len(bad), 'left')
     summary(bad)
     if a.why:

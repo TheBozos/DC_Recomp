@@ -5,6 +5,7 @@
 // register and resumable at each of their calls. The anime (CTextureAnime) and the textures stay the original's.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -19,38 +20,8 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    {
-        constexpr uint32_t kTexAnimeData = 0x1670a0, kGetTexture = 0x1312d0, kCopy = 0x167060, kEnter = 0x1679e0;
-        constexpr uint32_t kTextures = 0x1c75870; // the CTextureManager
+    { // the CTextureManager
 
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
-        int32_t as(uint32_t v) { return static_cast<int32_t>(v); }
-
-        // The data's head as each handler fills it from args (s1): its group (+ 2, the group's low half), the first
-        // texture's name (a1), the keys' four halves (+ 0x38..), the second's name (s0), two more halves (+ 0x40..).
-        void head(const Call &call, uint32_t data)
-        {
-            auto &r = call.ctx->r;
-            const uint32_t args = r[17].uw[0];
-            auto take = [&](uint32_t arg, uint32_t to) {
-                r[2].ud[0] = sh(half(call, word(call, args + arg)));
-                half(call, to) = static_cast<uint16_t>(r[2].uw[0]);
-            };
-            r[2].ud[0] = sh(static_cast<uint16_t>(world().texAnimeGroup));
-            half(call, data + 2) = static_cast<uint16_t>(r[2].uw[0]);
-            r[5].ud[0] = sx(word(call, args));
-            take(4, data + 0x38), take(8, data + 0x3a), take(0xc, data + 0x3c), take(0x10, data + 0x3e);
-            r[16].ud[0] = sx(word(call, args + 0x14));
-            take(0x18, data + 0x40), take(0x1c, data + 0x42);
-        }
     }
 
     // void CTextureAnime::LoadCFGFile(char *text, int size): every slot disabled (DisableAll), then the text's tags
@@ -65,13 +36,13 @@ namespace dc::game
         CTextureAnime_DisableAll(self);
         CScriptInterpreter_construct(frame + 0x30);
         CScriptInterpreter_SetScript(frame + 0x30, text, size);
-        CScriptInterpreter_SetTAG(frame + 0x30, 0x266970, 5);
+        CScriptInterpreter_SetTAG(frame + 0x30, Command_4, 5);
         do
         {
             int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x30);
             if (nextTAG < 0)
                 return;
-            callAt<void>(*Pointer<uint32_t>((nextTAG << 2) + 0x266b70), int(frame + 0x454));
+            callAt<void>(CommandExe_3[nextTAG], int(frame + 0x454));
         } while (turn(true));
     }
 
@@ -82,7 +53,7 @@ namespace dc::game
         w.texAnimeGroup = *Pointer<uint32_t>(a0->args[0]);
         int texAnime = w.texAnime;
         int texAnimeGroup = w.texAnimeGroup;
-        if (*Pointer<uint32_t>(*Pointer<uint32_t>(a0.address + 4)))
+        if (*Pointer<uint32_t>(a0->args[1]))
             CTextureAnime_Enable(texAnime, texAnimeGroup);
         else
             CTextureAnime_Disable(texAnime, texAnimeGroup);
@@ -97,87 +68,32 @@ namespace dc::game
         Frame<0xb0> frame;
         World &w = world();
         CTexAnimeData_construct(frame + 0x50);
-        uint32_t n = a0;
         *Pointer<uint16_t>(frame + 0x50) = 0;
-        uint32_t n2 = a0;
         *Pointer<uint16_t>(frame + 0x52) = w.texAnimeGroup;
-        int n3 = *Pointer<uint32_t>(n2);
-        *Pointer<uint16_t>(frame + 0x88) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 4));
-        *Pointer<uint16_t>(frame + 0x8a) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 8));
-        *Pointer<uint16_t>(frame + 0x8c) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 12));
-        *Pointer<uint16_t>(frame + 0x8e) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 16));
-        int n4 = *Pointer<uint32_t>(n2 + 20);
-        *Pointer<uint16_t>(frame + 0x90) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 24));
-        *Pointer<uint16_t>(frame + 0x92) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 28));
-        *Pointer<uint16_t>(frame + 0x54) = *Pointer<uint16_t>(*Pointer<uint32_t>(n + 32));
-        if (*Pointer<uint32_t>(*Pointer<uint32_t>(n + 36)))
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint16_t>(frame + 0x88) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
+        *Pointer<uint16_t>(frame + 0x8a) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
+        *Pointer<uint16_t>(frame + 0x8c) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
+        *Pointer<uint16_t>(frame + 0x8e) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
+        int n2 = *Pointer<uint32_t>(a0 + 20);
+        *Pointer<uint16_t>(frame + 0x90) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
+        *Pointer<uint16_t>(frame + 0x92) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
+        *Pointer<uint16_t>(frame + 0x54) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 32));
+        if (*Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36)))
             *Pointer<uint16_t>(frame + 0x54) = 65535;
-        int texture2 = CTextureManager_GetTexture2(kTextures, n3, -1);
-        int texture22 = CTextureManager_GetTexture2(kTextures, n4, -1);
-        int n5 = frame + 0x58;
-        memset(n5, 0, 24);
-        *Pointer<uint16_t>(n5) = 65535;
-        int n6 = frame + 0x70;
-        memset(n6, 0, 24);
-        *Pointer<uint16_t>(n6) = 65535;
+        int texture2 = CTextureManager_GetTexture2(TexManager, n, -1);
+        int texture22 = CTextureManager_GetTexture2(TexManager, n2, -1);
+        memset(frame + 0x58, 0, 24);
+        *Pointer<uint16_t>(frame + 0x58) = 65535;
+        memset(frame + 0x70, 0, 24);
+        *Pointer<uint16_t>(frame + 0x70) = 65535;
         if (!texture2)
             return;
         if (!texture22)
             return;
-        CTextureTexAnime_Copy(n5, texture2);
-        CTextureTexAnime_Copy(n6, texture22);
+        CTextureTexAnime_Copy(frame + 0x58, texture2);
+        CTextureTexAnime_Copy(frame + 0x70, texture22);
         CTextureAnime_EnterTexAnime(w.texAnime, frame + 0x50);
-    }
-
-    namespace
-    {
-        // TEX_ANIME_DATA2's and TEX_SCROLL_DATA's end: both textures found, copied into the data (+ 8, + 0x20; the
-        // CTexAnimeData at sp + 0x30) and the data entered. site: the five calls' return addresses.
-        bool textures(const Call &call, const uint32_t (&site)[5])
-        {
-            auto &r = call.ctx->r;
-            if (call.from == site[0])
-                goto first;
-            if (call.from == site[1])
-                goto second;
-            if (call.from == site[2])
-                goto copied;
-            if (call.from == site[3])
-                goto copied2;
-            if (call.from == site[4])
-                return false;
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[6].ud[0] = sx(0xffffffffu);
-            if (call.callGuest(8, kGetTexture, site[0]))
-                return true;
-        first:
-            r[17] = r[2];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5] = r[16];
-            r[6].ud[0] = sx(0xffffffffu);
-            if (call.callGuest(8, kGetTexture, site[1]))
-                return true;
-        second:
-            r[16] = r[2];
-            if (r[17].ud[0] == 0 || r[16].ud[0] == 0)
-                return false;
-            r[4].ud[0] = sx(call.sp() + 0x38);
-            r[5] = r[17];
-            if (call.callGuest(8, kCopy, site[2]))
-                return true;
-        copied:
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5] = r[16];
-            if (call.callGuest(8, kCopy, site[3]))
-                return true;
-        copied2:
-            r[4].ud[0] = get(world().texAnime);
-            r[5].ud[0] = sx(call.sp() + 0x30);
-            return call.callGuest(8, kEnter, site[4]);
-        }
-        constexpr std::initializer_list<Call::Save> kSaves = {{31, 0x20}, {17, 0x10}, {16, 0}};
     }
 
     // TEX_ANIME_DATA2 from to k0 k1 k2 k3 ... loop wait: as TEX_ANIME_DATA (kind 0) with a wait (+ 6), the copies in
@@ -187,25 +103,23 @@ namespace dc::game
         Frame<0x90> frame;
         World &w = world();
         CTexAnimeData_construct(frame + 0x30);
-        uint32_t n = a0;
         *Pointer<uint16_t>(frame + 0x30) = 0;
-        uint32_t n2 = a0;
         *Pointer<uint16_t>(frame + 0x32) = w.texAnimeGroup;
-        int n3 = *Pointer<uint32_t>(n2);
-        *Pointer<uint16_t>(frame + 0x68) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 4));
-        *Pointer<uint16_t>(frame + 0x6a) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 8));
-        *Pointer<uint16_t>(frame + 0x6c) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 12));
-        *Pointer<uint16_t>(frame + 0x6e) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 16));
-        int n4 = *Pointer<uint32_t>(n2 + 20);
-        *Pointer<uint16_t>(frame + 0x70) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 24));
-        *Pointer<uint16_t>(frame + 0x72) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 28));
-        *Pointer<uint16_t>(frame + 0x34) = *Pointer<uint16_t>(*Pointer<uint32_t>(n + 32));
-        int n5 = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 36));
-        *Pointer<uint16_t>(frame + 0x36) = *Pointer<uint16_t>(*Pointer<uint32_t>(n + 40));
-        if (n5)
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint16_t>(frame + 0x68) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
+        *Pointer<uint16_t>(frame + 0x6a) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
+        *Pointer<uint16_t>(frame + 0x6c) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
+        *Pointer<uint16_t>(frame + 0x6e) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
+        int n2 = *Pointer<uint32_t>(a0 + 20);
+        *Pointer<uint16_t>(frame + 0x70) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
+        *Pointer<uint16_t>(frame + 0x72) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
+        *Pointer<uint16_t>(frame + 0x34) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 32));
+        int n3 = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36));
+        *Pointer<uint16_t>(frame + 0x36) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 40));
+        if (n3)
             *Pointer<uint16_t>(frame + 0x34) = 65535;
-        int texture2 = CTextureManager_GetTexture2(kTextures, n3, -1);
-        int texture22 = CTextureManager_GetTexture2(kTextures, n4, -1);
+        int texture2 = CTextureManager_GetTexture2(TexManager, n, -1);
+        int texture22 = CTextureManager_GetTexture2(TexManager, n2, -1);
         if (texture2 && texture22)
         {
             CTextureTexAnime_Copy(frame + 0x38, texture2);
@@ -220,26 +134,24 @@ namespace dc::game
         Frame<0x90> frame;
         World &w = world();
         CTexAnimeData_construct(frame + 0x30);
-        uint32_t n = a0;
         *Pointer<uint16_t>(frame + 0x32) = w.texAnimeGroup;
         *Pointer<uint16_t>(frame + 0x30) = 1;
-        uint32_t n2 = a0;
         *Pointer<uint16_t>(frame + 0x32) = w.texAnimeGroup;
-        int n3 = *Pointer<uint32_t>(n2);
-        *Pointer<uint16_t>(frame + 0x68) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 4));
-        *Pointer<uint16_t>(frame + 0x6a) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 8));
-        *Pointer<uint16_t>(frame + 0x6c) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 12));
-        *Pointer<uint16_t>(frame + 0x6e) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 16));
-        int n4 = *Pointer<uint32_t>(n2 + 20);
-        *Pointer<uint16_t>(frame + 0x70) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 24));
-        *Pointer<uint16_t>(frame + 0x72) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 28));
-        *Pointer<uint32_t>(frame + 0x74) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 32));
-        *Pointer<uint32_t>(frame + 0x78) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 36));
-        *Pointer<uint16_t>(frame + 0x34) = *Pointer<uint16_t>(*Pointer<uint32_t>(n + 40));
-        if (*Pointer<uint32_t>(*Pointer<uint32_t>(n + 44)))
+        int n = *Pointer<uint32_t>(a0);
+        *Pointer<uint16_t>(frame + 0x68) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
+        *Pointer<uint16_t>(frame + 0x6a) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
+        *Pointer<uint16_t>(frame + 0x6c) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
+        *Pointer<uint16_t>(frame + 0x6e) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
+        int n2 = *Pointer<uint32_t>(a0 + 20);
+        *Pointer<uint16_t>(frame + 0x70) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
+        *Pointer<uint16_t>(frame + 0x72) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
+        *Pointer<uint32_t>(frame + 0x74) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 32));
+        *Pointer<uint32_t>(frame + 0x78) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36));
+        *Pointer<uint16_t>(frame + 0x34) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 40));
+        if (*Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 44)))
             *Pointer<uint16_t>(frame + 0x34) = 65535;
-        int texture2 = CTextureManager_GetTexture2(kTextures, n3, -1);
-        int texture22 = CTextureManager_GetTexture2(kTextures, n4, -1);
+        int texture2 = CTextureManager_GetTexture2(TexManager, n, -1);
+        int texture22 = CTextureManager_GetTexture2(TexManager, n2, -1);
         if (texture2 && texture22)
         {
             CTextureTexAnime_Copy(frame + 0x38, texture2);
@@ -251,25 +163,25 @@ namespace dc::game
     // void CTexAnimeData::Initialize(): a texture animation's data reset.
     DC_FUNCTION(0x1670d0, "Initialize__13CTexAnimeDataFv", void, CTexAnimeData_Initialize, (Pointer<CTexAnimeData> self))
     {
-        self->kind = 65535;
+        self->kind = -1;
         self->group = 0;
         self->duration = 0;
-        memset(self.address + 8, 0, 24);
-        self->srcGroup = 65535;
-        memset(self.address + 32, 0, 24);
-        self->dstGroup = 65535;
+        memset(int(AddressOf(self, srcGroup).address), 0, 24);
+        self->srcGroup = -1;
+        memset(int(AddressOf(self, dstGroup).address), 0, 24);
+        self->dstGroup = -1;
         self->srcH = 0;
         self->srcW = 0;
         self->srcY = 0;
         self->srcX = 0;
         self->dstY = 0;
         self->dstX = 0;
-        self->scrollOffV = 0;
-        self->scrollOffU = 0;
-        self->scrollV = 0;
-        self->scrollU = 0;
-        self->next = 0;
-        self->enableSlot = 65535;
+        self->scrollOffV = 0.0f;
+        self->scrollOffU = 0.0f;
+        self->scrollV = 0.0f;
+        self->scrollU = 0.0f;
+        self->next = nullptr;
+        self->enableSlot = -1;
     }
 
     // void CTextureAnime::Initialize(CTexAnimeData *, int): a texture animation bound to its data.
@@ -277,19 +189,13 @@ namespace dc::game
     {
         self->animeData = a1;
         self->animeDataCount = a2;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 24); i++)
         {
-            if (i >= 24)
-                return;
-            loopTurned();
-            Pointer<CTextureAnime> textureAnime((i << 2) + self.address);
-            textureAnime->first[0] = 0;
-            textureAnime->current[0] = 0;
-            textureAnime->last[0] = 0;
-            textureAnime->frames[0] = 0;
-            textureAnime->enabled[0] = 0;
-            i++;
+            self->first[i] = nullptr;
+            self->current[i] = nullptr;
+            self->last[i] = nullptr;
+            self->frames[i] = 0;
+            self->enabled[i] = 0;
         }
     }
 
@@ -307,31 +213,23 @@ namespace dc::game
     // void CTextureAnime::Disable(int): a slot (0..23) off: its flag cleared, its current key back to its first (+
     // 0x120 from + 0x60), its frame count (+ 0x180) cleared. (The port's probe hook (DC_PROBE_COPIES) wraps it and runs
     // it as its original.)
-    DC_FUNCTION(0x167b80, "Disable__13CTextureAnimeFi", void, CTextureAnime_Disable, (int self, int a1))
+    DC_FUNCTION(0x167b80, "Disable__13CTextureAnimeFi", void, CTextureAnime_Disable, (Pointer<CTextureAnime> self, int a1))
     {
         if (a1 < 0)
             return;
         if (a1 >= 24)
             return;
-        Pointer<CTextureAnime> textureAnime(self + (a1 << 2));
-        textureAnime->enabled[0] = 0;
-        textureAnime->current[0] = textureAnime->first[0];
-        textureAnime->frames[0] = 0;
+        self->enabled[a1] = 0;
+        self->current[a1] = self->first[a1];
+        self->frames[a1] = 0;
     }
 
     // void CTextureAnime::DisableAll(): every slot stopped. (The port's probe hook (DC_PROBE_COPIES) wraps it and runs
     // it as its original.)
     DC_FUNCTION(0x167ae0, "DisableAll__13CTextureAnimeFv", void, CTextureAnime_DisableAll, (int self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 24)
-                return;
-            loopTurned();
+        for (int i = 0; turn(i < 24); i++)
             CTextureAnime_Disable(self, i);
-            i++;
-        }
     }
 
     // CTexAnimeData *CTextureAnime::NewTexAnimeData(): a free texture animation data entry, taken.
@@ -341,20 +239,18 @@ namespace dc::game
         if (!animeData)
             return 0;
         int i = 0;
-        for (;;)
+        while (turn(i < self->animeDataCount))
         {
-            if (i >= int(self->animeDataCount))
-                return 0;
-            loopTurned();
             if (int16_t(*Pointer<uint16_t>(animeData)) == -1)
                 return animeData;
             i++;
             animeData += 88;
         }
+        return 0;
     }
 
     // int CTextureAnime::NewTexAnimeGroupData(int): a group's data, taken.
-    DC_FUNCTION(0x167900, "NewTexAnimeGroupData__13CTextureAnimeFi", int, CTextureAnime_NewTexAnimeGroupData, (int self, int a1))
+    DC_FUNCTION(0x167900, "NewTexAnimeGroupData__13CTextureAnimeFi", int, CTextureAnime_NewTexAnimeGroupData, (Pointer<CTextureAnime> self, int a1))
     {
         if (a1 < 0 || a1 >= 24)
             return 0;
@@ -362,51 +258,44 @@ namespace dc::game
         if (!newTexAnimeData)
             return 0;
         CTexAnimeData_Initialize(newTexAnimeData);
-        int n = a1 << 2;
-        Pointer<CTextureAnime> textureAnime(n + self);
-        int n2 = textureAnime.address + 192;
-        Pointer<CTexAnimeData> last(textureAnime->last[0]);
+        Pointer<CTexAnimeData> last = self->last[a1];
         if (last)
-            last->next = newTexAnimeData;
-        Element(CTextureAnime, last, uint32_t(n2)) = newTexAnimeData;
+            last->next = Pointer<CTexAnimeData>(newTexAnimeData);
+        self->last[a1] = Pointer<CTexAnimeData>(newTexAnimeData);
         *Pointer<uint32_t>(newTexAnimeData + 84) = 0;
-        Pointer<CTextureAnime> textureAnime2(n + self);
-        int n3 = textureAnime2.address + 288;
-        if (!textureAnime2->current[0])
-            Element(CTextureAnime, current, uint32_t(n3)) = newTexAnimeData;
-        Pointer<CTextureAnime> textureAnime3(n + self);
-        int n4 = textureAnime3.address + 96;
-        if (!textureAnime3->first[0])
-            Element(CTextureAnime, first, uint32_t(n4)) = newTexAnimeData;
+        if (!self->current[a1])
+            self->current[a1] = Pointer<CTexAnimeData>(newTexAnimeData);
+        if (!self->first[a1])
+            self->first[a1] = Pointer<CTexAnimeData>(newTexAnimeData);
         return newTexAnimeData;
     }
 
     // int CTextureAnime::EnterTexAnime(CTexAnimeData *): an animation entered in its group and slot.
     DC_FUNCTION(0x1679e0, "EnterTexAnime__13CTextureAnimeFP13CTexAnimeData", int, CTextureAnime_EnterTexAnime, (int self, Pointer<CTexAnimeData> a1))
     {
-        Pointer<CTexAnimeData> newTexAnimeGroupData(CTextureAnime_NewTexAnimeGroupData(self, int16_t(a1->group)));
+        Pointer<CTexAnimeData> newTexAnimeGroupData(CTextureAnime_NewTexAnimeGroupData(self, a1->group));
         if (!newTexAnimeGroupData)
             return 0;
-        newTexAnimeGroupData->kind = a1->kind;
-        newTexAnimeGroupData->group = a1->group;
-        newTexAnimeGroupData->duration = a1->duration;
-        newTexAnimeGroupData->enableSlot = a1->enableSlot;
+        newTexAnimeGroupData->kind = uint16_t(a1->kind);
+        newTexAnimeGroupData->group = uint16_t(a1->group);
+        newTexAnimeGroupData->duration = uint16_t(a1->duration);
+        newTexAnimeGroupData->enableSlot = uint16_t(a1->enableSlot);
         uint64_t srcTex0 = a1->srcTex0;
         uint64_t srcMipTbp1 = a1->srcMipTbp1;
-        *Pointer<uint64_t>(newTexAnimeGroupData.address + 8) = *Pointer<uint64_t>(a1.address + 8);
+        *Pointer<uint64_t>(int(AddressOf(newTexAnimeGroupData, srcGroup).address)) = *Pointer<uint64_t>(int(AddressOf(a1, srcGroup).address));
         newTexAnimeGroupData->srcTex0 = srcTex0;
         newTexAnimeGroupData->srcMipTbp1 = srcMipTbp1;
         uint64_t dstTex0 = a1->dstTex0;
         uint64_t dstMipTbp1 = a1->dstMipTbp1;
-        *Pointer<uint64_t>(newTexAnimeGroupData.address + 32) = *Pointer<uint64_t>(a1.address + 32);
+        *Pointer<uint64_t>(int(AddressOf(newTexAnimeGroupData, dstGroup).address)) = *Pointer<uint64_t>(int(AddressOf(a1, dstGroup).address));
         newTexAnimeGroupData->dstTex0 = dstTex0;
         newTexAnimeGroupData->dstMipTbp1 = dstMipTbp1;
-        newTexAnimeGroupData->srcX = a1->srcX;
-        newTexAnimeGroupData->srcY = int16_t(newTexAnimeGroupData->srcHeight) - int16_t(a1->srcY) - int16_t(a1->srcH);
-        newTexAnimeGroupData->srcW = a1->srcW;
-        newTexAnimeGroupData->srcH = a1->srcH;
-        newTexAnimeGroupData->dstX = a1->dstX;
-        newTexAnimeGroupData->dstY = int16_t(newTexAnimeGroupData->dstHeight) - int16_t(a1->dstY) - int16_t(a1->srcH);
+        newTexAnimeGroupData->srcX = uint16_t(a1->srcX);
+        newTexAnimeGroupData->srcY = newTexAnimeGroupData->srcHeight - a1->srcY - a1->srcH;
+        newTexAnimeGroupData->srcW = uint16_t(a1->srcW);
+        newTexAnimeGroupData->srcH = uint16_t(a1->srcH);
+        newTexAnimeGroupData->dstX = uint16_t(a1->dstX);
+        newTexAnimeGroupData->dstY = newTexAnimeGroupData->dstHeight - a1->dstY - a1->srcH;
         newTexAnimeGroupData->scrollU = a1->scrollU;
         newTexAnimeGroupData->scrollV = a1->scrollV;
         return 1;
@@ -415,179 +304,168 @@ namespace dc::game
     // void CTextureAnime::TexAnime(int): the texture animations stepped: each slot's frame moved into its texture's
     // place in GS memory (MGMoveImage; the port moves it natively) and its packet built (sceVif1Pk*: the VIF/GS packet
     // the original writes in RAM).
-    DC_FUNCTION(0x167170, "TexAnime__13CTextureAnimeFi", void, CTextureAnime_TexAnime, (int self, int a1))
+    DC_FUNCTION(0x167170, "TexAnime__13CTextureAnimeFi", void, CTextureAnime_TexAnime, (Pointer<CTextureAnime> self, int a1))
     {
         Frame<0x100> frame;
+        Pointer<IntRect> intRect(frame + 0x90);
+        Pointer<IntRect> intRect2(frame + 0xa0);
+        Pointer<IntRect> intRect3(frame + 0xb0);
+        Pointer<IntRect> intRect4(frame + 0xc0);
+        Pointer<IntRect> intRect5(frame + 0xd0);
+        Pointer<IntRect> intRect6(frame + 0xe0);
         World &w = world();
         for (int i = 0; turn(i < 24); i++)
         {
-            Pointer<CTextureAnime> textureAnime(self + (i << 2));
-            if (textureAnime->enabled[0])
+            if (self->enabled[i])
             {
-                Pointer<CTexAnimeData> current(textureAnime->current[0]);
+                Pointer<CTexAnimeData> current = self->current[i];
                 if (current)
                 {
-                    int enableSlot = int16_t(current->enableSlot);
+                    int enableSlot = current->enableSlot;
                     if (enableSlot >= 0)
                         CTextureAnime_Enable(self, enableSlot);
                 }
             }
         }
-        int i2 = 0;
-        for (;;)
+        for (int i = 0; turn(i < 24); i++)
         {
-            if (i2 >= 24)
-                return;
-            loopTurned();
-            int n = i2 << 2;
-            Pointer<CTextureAnime> textureAnime2(self + n);
-            if (textureAnime2->enabled[0])
+            if (self->enabled[i])
             {
-                int n2 = textureAnime2.address + 288;
-                Pointer<CTexAnimeData> current2(textureAnime2->current[0]);
-                if (current2 && int16_t(current2->srcGroup) == a1 && int16_t(current2->dstGroup) == a1)
+                Pointer<CTexAnimeData> current = self->current[i];
+                if (current && current->srcGroup == a1 && current->dstGroup == a1)
                 {
                     do
                     {
-                        if (!current2->kind)
+                        if (!current->kind)
                         {
-                            int srcH = int16_t(current2->srcH);
-                            int srcW = int16_t(current2->srcW);
-                            int srcY = int16_t(current2->srcY);
-                            Pointer<IntRect>(frame + 0x90)->x = int16_t(current2->srcX);
-                            Member(IntRect, y, frame + 0x94) = srcY;
-                            Member(IntRect, w, frame + 0x98) = srcW;
-                            Member(IntRect, h, frame + 0x9c) = srcH;
-                            MGMoveImage(current2.address + 16, frame + 0x90, current2.address + 40, int16_t(current2->dstX), int16_t(current2->dstY), 0);
-                            if (int16_t(current2->srcW) == int16_t(current2->srcWidth) && int16_t(current2->srcH) == int16_t(current2->srcHeight) && int16_t(current2->srcKind) == 1)
+                            int srcH = current->srcH;
+                            int srcW = current->srcW;
+                            int srcY = current->srcY;
+                            intRect->x = current->srcX;
+                            intRect->y = srcY;
+                            intRect->w = srcW;
+                            intRect->h = srcH;
+                            MGMoveImage(AddressOf(current, srcTex0), intRect, AddressOf(current, dstTex0), current->dstX, current->dstY, 0);
+                            if (current->srcW == current->srcWidth && current->srcH == current->srcHeight && current->srcKind == 1)
                             {
-                                *Pointer<uint16_t>(frame + 0xf0) = (*Pointer<uint16_t>(frame + 0xf0) & -16384) | (int((current2->srcTex0 << 13) >> 50) & 16383);
+                                *Pointer<uint16_t>(frame + 0xf0) = (*Pointer<uint16_t>(frame + 0xf0) & -16384) | (int((current->srcTex0 << 13) >> 50) & 16383);
                                 *Pointer<uint64_t>(frame + 0xf0) = (*Pointer<uint64_t>(frame + 0xf0) & 0xfffffffffff03fffull) | 16384;
-                                *Pointer<uint16_t>(frame + 0xf2) = (*Pointer<uint16_t>(frame + 0xf2) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current2.address + 22)) << 57) >> 60) & 63) << 4);
-                                *Pointer<uint16_t>(frame + 0xf8) = (*Pointer<uint16_t>(frame + 0xf8) & -16384) | (int((current2->dstTex0 << 13) >> 50) & 16383);
+                                *Pointer<uint16_t>(frame + 0xf2) = (*Pointer<uint16_t>(frame + 0xf2) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current.address + 22)) << 57) >> 60) & 63) << 4);
+                                *Pointer<uint16_t>(frame + 0xf8) = (*Pointer<uint16_t>(frame + 0xf8) & -16384) | (int((current->dstTex0 << 13) >> 50) & 16383);
                                 *Pointer<uint64_t>(frame + 0xf8) = (*Pointer<uint64_t>(frame + 0xf8) & 0xfffffffffff03fffull) | 16384;
-                                *Pointer<uint16_t>(frame + 0xfa) = (*Pointer<uint16_t>(frame + 0xfa) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current2.address + 46)) << 57) >> 60) & 63) << 4);
-                                Pointer<IntRect>(frame + 0xa0)->x = 0;
-                                Member(IntRect, y, frame + 0xa4) = 0;
-                                Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x10)).bits;
-                                Member(IntRect, h, frame + 0xac) = Float(Float::raw(0x10)).bits;
-                                MGMoveImage(frame + 0xf0, frame + 0xa0, frame + 0xf8, 0, 0, 0);
+                                *Pointer<uint16_t>(frame + 0xfa) = (*Pointer<uint16_t>(frame + 0xfa) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current.address + 46)) << 57) >> 60) & 63) << 4);
+                                intRect2->x = 0;
+                                intRect2->y = 0;
+                                intRect2->w = 16;
+                                intRect2->h = 16;
+                                MGMoveImage(frame + 0xf0, intRect2, frame + 0xf8, 0, 0, 0);
                             }
                         }
-                        if (int16_t(current2->kind) == 1)
+                        if (current->kind == 1)
                         {
-                            int fptosi2 = fptosi(asFloat(current2->scrollOffU));
-                            int fptosi3 = fptosi(asFloat(current2->scrollOffV));
-                            int n3 = int16_t(current2->srcX) + fptosi2;
-                            int n4 = int16_t(current2->srcY) + fptosi3;
-                            int n5 = int16_t(current2->srcW) - fptosi2;
-                            int n6 = int16_t(current2->srcH) - fptosi3;
-                            int dstX = int16_t(current2->dstX);
-                            int dstY = int16_t(current2->dstY);
-                            if (n5 > 0 && n6 > 0)
+                            int fptosi2 = fptosi(current->scrollOffU);
+                            int fptosi3 = fptosi(current->scrollOffV);
+                            int n = current->srcX + fptosi2;
+                            int n2 = current->srcY + fptosi3;
+                            int n3 = current->srcW - fptosi2;
+                            int n4 = current->srcH - fptosi3;
+                            int dstX = current->dstX;
+                            int dstY = current->dstY;
+                            if (n3 > 0 && n4 > 0)
                             {
-                                Pointer<IntRect>(frame + 0xb0)->x = n3;
-                                Member(IntRect, y, frame + 0xb4) = n4;
-                                Member(IntRect, w, frame + 0xb8) = n5;
-                                Member(IntRect, h, frame + 0xbc) = n6;
-                                MGMoveImage(current2.address + 16, frame + 0xb0, current2.address + 40, dstX, dstY, 0);
+                                intRect3->x = n;
+                                intRect3->y = n2;
+                                intRect3->w = n3;
+                                intRect3->h = n4;
+                                MGMoveImage(AddressOf(current, srcTex0), intRect3, AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
-                            int n7 = int16_t(current2->srcX) + fptosi2;
-                            int srcY2 = int16_t(current2->srcY);
-                            int n8 = int16_t(current2->srcW) - fptosi2;
-                            int dstX2 = int16_t(current2->dstX);
-                            int n9 = int16_t(current2->dstY) + int16_t(current2->srcH) - fptosi3;
-                            if (n8 > 0 && fptosi3 > 0)
+                            int n5 = current->srcX + fptosi2;
+                            int srcY = current->srcY;
+                            int n6 = current->srcW - fptosi2;
+                            int dstX2 = current->dstX;
+                            int n7 = current->dstY + current->srcH - fptosi3;
+                            if (n6 > 0 && fptosi3 > 0)
                             {
-                                Pointer<IntRect>(frame + 0xc0)->x = n7;
-                                Member(IntRect, y, frame + 0xc4) = srcY2;
-                                Member(IntRect, w, frame + 0xc8) = n8;
-                                Member(IntRect, h, frame + 0xcc) = fptosi3;
-                                MGMoveImage(current2.address + 16, frame + 0xc0, current2.address + 40, dstX2, n9, 0);
+                                intRect4->x = n5;
+                                intRect4->y = srcY;
+                                intRect4->w = n6;
+                                intRect4->h = fptosi3;
+                                MGMoveImage(AddressOf(current, srcTex0), intRect4, AddressOf(current, dstTex0), dstX2, n7, 0);
                             }
-                            int srcX = int16_t(current2->srcX);
-                            int n10 = int16_t(current2->srcY) + fptosi3;
-                            int n11 = int16_t(current2->srcH) - fptosi3;
-                            int n12 = int16_t(current2->dstX) + int16_t(current2->srcW) - fptosi2;
-                            int dstY2 = int16_t(current2->dstY);
-                            if (fptosi2 > 0 && n11 > 0)
+                            int srcX = current->srcX;
+                            int n8 = current->srcY + fptosi3;
+                            int n9 = current->srcH - fptosi3;
+                            int n10 = current->dstX + current->srcW - fptosi2;
+                            int dstY2 = current->dstY;
+                            if (fptosi2 > 0 && n9 > 0)
                             {
-                                Pointer<IntRect>(frame + 0xd0)->x = srcX;
-                                Member(IntRect, y, frame + 0xd4) = n10;
-                                Member(IntRect, w, frame + 0xd8) = fptosi2;
-                                Member(IntRect, h, frame + 0xdc) = n11;
-                                MGMoveImage(current2.address + 16, frame + 0xd0, current2.address + 40, n12, dstY2, 0);
+                                intRect5->x = srcX;
+                                intRect5->y = n8;
+                                intRect5->w = fptosi2;
+                                intRect5->h = n9;
+                                MGMoveImage(AddressOf(current, srcTex0), intRect5, AddressOf(current, dstTex0), n10, dstY2, 0);
                             }
-                            int srcX2 = int16_t(current2->srcX);
-                            int srcY3 = int16_t(current2->srcY);
-                            int n13 = srcX2 + int16_t(current2->srcW) - fptosi2;
-                            int n14 = int16_t(current2->dstY) + int16_t(current2->srcH) - fptosi3;
+                            int srcX2 = current->srcX;
+                            int srcY2 = current->srcY;
+                            int n11 = srcX2 + current->srcW - fptosi2;
+                            int n12 = current->dstY + current->srcH - fptosi3;
                             if (fptosi2 > 0 && fptosi3 > 0)
                             {
-                                Pointer<IntRect>(frame + 0xe0)->x = srcX2;
-                                Member(IntRect, y, frame + 0xe4) = srcY3;
-                                Member(IntRect, w, frame + 0xe8) = fptosi2;
-                                Member(IntRect, h, frame + 0xec) = fptosi3;
-                                MGMoveImage(current2.address + 16, frame + 0xe0, current2.address + 40, n13, n14, 0);
+                                intRect6->x = srcX2;
+                                intRect6->y = srcY2;
+                                intRect6->w = fptosi2;
+                                intRect6->h = fptosi3;
+                                MGMoveImage(AddressOf(current, srcTex0), intRect6, AddressOf(current, dstTex0), n11, n12, 0);
                             }
                         }
-                        if (int16_t(current2->kind) == 1 && !w.texAnimeStopped)
+                        if (current->kind == 1 && !w.texAnimeStopped)
                         {
-                            Float scrollU = asFloat(current2->scrollU);
+                            Float scrollU = current->scrollU;
                             if (0.0f != scrollU)
                             {
-                                Float f = asFloat(current2->scrollOffU) + scrollU;
-                                current2->scrollOffU = f.bits;
-                                Float f2 = Float(int16_t(current2->srcW));
-                                if (f >= f2)
-                                    current2->scrollOffU = (f - f2).bits;
-                                Float scrollOffU = asFloat(current2->scrollOffU);
+                                Float f2 = current->scrollOffU + scrollU;
+                                current->scrollOffU = f2;
+                                Float f3 = Float(current->srcW);
+                                if (f2 >= f3)
+                                    current->scrollOffU = f2 - f3;
+                                Float scrollOffU = current->scrollOffU;
                                 if (scrollOffU < 0.0f)
-                                    current2->scrollOffU = (Float(int16_t(current2->srcW)) + scrollOffU).bits;
+                                    current->scrollOffU = Float(current->srcW) + scrollOffU;
                             }
-                            Float scrollV = asFloat(current2->scrollV);
+                            Float scrollV = current->scrollV;
                             if (0.0f != scrollV)
                             {
-                                Float f3 = asFloat(current2->scrollOffV) + scrollV;
-                                current2->scrollOffV = f3.bits;
-                                Float f4 = Float(int16_t(current2->srcH));
-                                if (f3 >= f4)
-                                    current2->scrollOffV = (f3 - f4).bits;
-                                Float scrollOffV = asFloat(current2->scrollOffV);
+                                Float f2 = current->scrollOffV + scrollV;
+                                current->scrollOffV = f2;
+                                Float f3 = Float(current->srcH);
+                                if (f2 >= f3)
+                                    current->scrollOffV = f2 - f3;
+                                Float scrollOffV = current->scrollOffV;
                                 if (scrollOffV < 0.0f)
-                                    current2->scrollOffV = (Float(int16_t(current2->srcH)) + scrollOffV).bits;
+                                    current->scrollOffV = Float(current->srcH) + scrollOffV;
                             }
                         }
-                        if (current2->duration)
+                        if (current->duration)
                             break;
-                        int next = current2->next;
+                        int next = current->next.address;
                         if (!next)
                             break;
-                        current2 = Pointer<CTexAnimeData>(next);
+                        current = Pointer<CTexAnimeData>(next);
                     } while (turn(true));
                     if (!w.texAnimeStopped)
-                    {
-                        Pointer<CTextureAnime> textureAnime3(n + self);
-                        textureAnime3->frames[0]++;
-                    }
-                    int duration = int16_t(current2->duration);
+                        self->frames[i]++;
+                    int duration = current->duration;
                     if (duration < 0)
-                        Pointer<CTextureAnime>(n + self)->frames[0] = 0;
-                    else
+                        self->frames[i] = 0;
+                    else if (duration < self->frames[i])
                     {
-                        Pointer<CTextureAnime> textureAnime4(n + self);
-                        int n15 = textureAnime4.address + 384;
-                        if (duration < int(textureAnime4->frames[0]))
-                        {
-                            *Pointer<uint32_t>(n15) = 0;
-                            *Pointer<uint32_t>(n2) = *Pointer<uint32_t>(*Pointer<uint32_t>(n2) + 84);
-                            if (!*Pointer<uint32_t>(n2))
-                                *Pointer<uint32_t>(n2) = *Pointer<uint32_t>(textureAnime4.address + 96);
-                        }
+                        self->frames[i] = 0;
+                        self->current[i] = self->current[i]->next;
+                        if (!self->current[i])
+                            self->current[i] = self->first[i];
                     }
                 }
             }
-            i2++;
         }
     }
 

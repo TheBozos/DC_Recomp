@@ -3,6 +3,7 @@
 // sector, + 0x98 the sector count), served one at a time, once a frame. The frame noted and a frame count left guest
 // RAM for the native world (world.h: readBg...).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -17,9 +18,6 @@ namespace dc::game
     namespace
     {
         constexpr uint32_t kRequests = 0x1cbb0c0, kRequestSize = 0x9c;
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
     }
 
     // void InitReadBG(): every request free; no frame served yet. a1 the request, v1 its address (i * 39 * 4).
@@ -36,7 +34,7 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            Pointer<ReadBGRequest>(i * kRequestSize + kRequests)->busy = 0;
+            bg_read_info[i].busy = 0;
             i++;
         }
     }
@@ -56,7 +54,7 @@ namespace dc::game
         *Pointer<uint8_t>(frame + 0x2c) = 0;
         *Pointer<uint8_t>(frame + 0x2d) = 1;
         *Pointer<uint8_t>(frame + 0x2e) = 0;
-        Pointer<ReadBGRequest> readBGRequest(kRequests);
+        Pointer<ReadBGRequest> readBGRequest = bg_read_info;
         int i = 0;
         while (turn(i < 32))
         {
@@ -80,7 +78,7 @@ namespace dc::game
             readBGRequest->done = 1;
             return;
         }
-        printf(int(0x2990b8), int(readBGRequest.address + 12));
+        printf(int(0x2990b8 /* "error at %s\n" */), int(AddressOf(readBGRequest, path[0]).address));
         readBGRequest->readId = 0;
     }
 
@@ -89,10 +87,9 @@ namespace dc::game
     {
         if (a0 < 0 || a0 >= 32)
             return 0;
-        Pointer<ReadBGRequest> readBGRequest(a0 * 156 + 0x1cbb0c0);
-        if (!readBGRequest->busy)
+        if (!bg_read_info[a0].busy)
             return 0;
-        return readBGRequest.address;
+        return (bg_read_info + a0).address;
     }
 
     // StartReadBG(): it calls InitReadBG.

@@ -6,7 +6,8 @@ dominator's, a loop's exits after the loop. Statements: ('s', stmt) ('if', c, a,
 ('for', init, c, step, body).
 """
 from cparse import Unsupported
-from lower import negate
+from flow import subs
+from lower import conv, negate
 
 
 def shape(g):
@@ -109,7 +110,15 @@ def shape(g):
         return out
     import sys
     sys.setrecursionlimit(20000)
-    return tidy(tree(g.root))
+    ss = tidy(tree(g.root))
+    for _ in range(200):
+        new = tidy(written(ss))
+        if new == ss:
+            new = tidy(sink(ss, frozenset()))
+        if new == ss:
+            break
+        ss = new
+    return over(answers(ss))
 
 
 def ends(ss):
@@ -279,6 +288,162 @@ def seq(ss, follow, brk, cont, inswitch, n):
             continue
         out.append(s)
         i += 1
+    return out
+
+
+def level(ss, kind):
+    """The statements of a kind in a loop's body, at its own level."""
+    out = []
+    for s in ss:
+        if s[0] == kind:
+            out.append(s)
+        elif s[0] == 'if':
+            out += level(s[2], kind) + level(s[3], kind)
+    return out
+
+
+def loose(ss):
+    """Whether a break or a continue here belongs to something around the statements."""
+    return any(s[0] in ('break', 'continue') or s[0] == 'if' and (loose(s[2]) or loose(s[3])) or
+               s[0] == 'switch' and any(has(b, 'continue') for _, b in s[2]) for s in ss)
+
+
+def sink(ss, follow):
+    """A search: what follows a loop's one break, up to where the loop's other way out goes, moved before the break.
+
+    for (;;) { if (a) goto L; if (b) break; } S; L:  ->  for (;;) { if (a) break; if (b) { S; break; } } L:"""
+    ss, i, out = list(ss), 0, []
+    while i < len(ss):
+        s = ss[i]
+        m = i + 1
+        while m < len(ss) and ss[m][0] == 'label':
+            m += 1
+        after = frozenset(x[1] for x in ss[i + 1:m]) | (follow if m == len(ss) else frozenset())
+        if s[0] == 'if':
+            s = ('if', s[1], sink(s[2], after), sink(s[3], after))
+        elif s[0] == 'switch':
+            s = ('switch', s[1], [(v, sink(b, after)) for v, b in s[2]])
+        elif s[0] == 'loop':
+            s = ('loop', s[1], sink(s[2], frozenset()))
+            m = i + 1
+            while m < len(ss) and ss[m][0] != 'label':
+                m += 1
+            rest, to = ss[i + 1:m], set()
+            while m < len(ss) and ss[m][0] == 'label':
+                to.add(ss[m][1])
+                m += 1
+            to |= follow if m == len(ss) else set()
+            bs, gs = level(s[2], 'break'), [x for x in level(s[2], 'goto') if x[1] in to and len(x) == 2]
+            w = weight(rest)
+            if rest and gs and not loose(rest) and (len(bs) == 1 and w <= 16 or len(bs) == 2 and w <= 2):
+                last = [] if ends(rest) else [('goto', gs[0][1])]
+
+                def put(b):
+                    r = []
+                    for x in b:
+                        if x[0] == 'break':
+                            r += rest + last
+                        else:
+                            r.append(('if', x[1], put(x[2]), put(x[3])) if x[0] == 'if' else x)
+                    return r
+                s = ('loop', s[1], put(s[2]))
+                i += len(rest)
+        out.append(s)
+        i += 1
+    return out
+
+
+def written(ss):
+    """A jump's code written in its place: a short way out (a few values, a return), or code nothing else comes to."""
+    n, what, gone = gotos(ss, {}), {}, set()
+
+    def find(ss):
+        for i, s in enumerate(ss):
+            if s[0] == 'label' and n.get(s[1]):
+                t = [x for x in ss[i + 1:] if x[0] != 'label']
+                k = next((j for j, x in enumerate(t) if x[0] == 'ret'), None)
+                if k is not None and k <= 2 and all(x[0] == 's' for x in t[:k]):
+                    what[s[1]] = t[:k + 1]
+                elif n[s[1]] == 1 and i and ends(ss[:i]):
+                    m = i + 1
+                    while m < len(ss) and ss[m][0] != 'label':
+                        m += 1
+                    t = ss[i + 1:m]
+                    if t and ends(t) and not loose(t) and weight(t) <= 24 and not gotos(t, {}).get(s[1]):
+                        what[s[1]] = t
+                if s[1] in what and i and ends(ss[:i]):
+                    gone.add(s[1])
+            elif s[0] == 'if':
+                find(s[2])
+                find(s[3])
+            elif s[0] == 'loop':
+                find(s[2])
+            elif s[0] == 'switch':
+                for _, b in s[2]:
+                    find(b)
+    find(ss)
+    if not what:
+        return ss
+    L = next((x for x in what if len(what[x]) <= 3 and all(y[0] in ('s', 'ret') for y in what[x])), None) or next(iter(what))
+    t = what[L]  # one at a time: one's code may hold another's jump
+
+    def put(ss):
+        out, i = [], 0
+        while i < len(ss):
+            s = ss[i]
+            if s[0] == 'goto' and s[1] == L:
+                out += t
+            elif s[0] == 'label' and s[1] == L:
+                if L in gone:
+                    while i + 1 < len(ss) and ss[i + 1][0] != 'label':
+                        i += 1
+            elif s[0] == 'if':
+                out.append(('if', s[1], put(s[2]), put(s[3])))
+            elif s[0] == 'loop':
+                out.append(('loop', s[1], put(s[2])))
+            elif s[0] == 'switch':
+                out.append(('switch', s[1], [(v, put(b)) for v, b in s[2]]))
+            else:
+                out.append(s)
+            i += 1
+        return out
+    return put(ss)
+
+
+def over(ss):
+    """for (;;) { if (a) return e; ... } with no other way on past it  ->  for (;;) { if (a) break; ... } return e;"""
+    out = []
+    for i, s in enumerate(ss):
+        if s[0] == 'if':
+            s = ('if', s[1], over(s[2]), over(s[3]))
+        elif s[0] == 'switch':
+            s = ('switch', s[1], [(v, over(b)) for v, b in s[2]])
+        elif s[0] == 'loop':
+            b = over(s[2])
+            if b and b[0][0] == 'if' and not b[0][3] and len(b[0][2]) == 1 and b[0][2][0][0] == 'ret' and not breaks(b) and \
+                    (i + 1 == len(ss) or ss[i + 1][0] == 'label') and TURN in b:
+                out += [('loop', s[1], [('if', b[0][1], [('break',)], [])] + b[1:]), b[0][2][0]]
+                continue
+            s = ('loop', s[1], b)
+        out.append(s)
+    return out
+
+
+def answers(ss):
+    """x = e; return x;  ->  return e;"""
+    out = []
+    for s in ss:
+        if s[0] == 'if':
+            s = ('if', s[1], answers(s[2]), answers(s[3]))
+        elif s[0] == 'loop':
+            s = ('loop', s[1], answers(s[2]))
+        elif s[0] == 'switch':
+            s = ('switch', s[1], [(v, answers(b)) for v, b in s[2]])
+        elif s[0] == 'ret' and s[1] is not None and out and out[-1][0] == 's' and out[-1][1][0] == 'set' and str_locs(s[1]) == [out[-1][1][1]]:
+            w, e = out.pop()[1][1:3]
+            f = lambda x: conv(e, x[1]) if x[0] == 'loc' and x[2] == w else subs(x, f)
+            s = ('ret', f(s[1]))
+        out.append(s)
     return out
 
 

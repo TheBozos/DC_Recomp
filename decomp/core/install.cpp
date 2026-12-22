@@ -807,7 +807,15 @@ namespace dc::decomp
         // The original's functions that were running at a stop return through the dispatcher, one by one, each at its
         // dispatch's time and with the events due taken: so do ours, those the stack held when it was set aside
         // (`through`), each on its return (Call::enter).
-        const bool g_traceStacks = std::getenv("DC_TRACE_STACKS") != nullptr; // each stack set aside and gone on
+        // DC_TRACE_STACKS: each stack set aside and gone on, the last ones said when a thread finds none to go on.
+        const bool g_traceStacks = std::getenv("DC_TRACE_STACKS") != nullptr;
+        std::array<std::array<char, 160>, 80> g_trace;
+        uint32_t g_traced = 0;
+        template <typename... Args> void traceStack(const char *text, Args... args)
+        {
+            if (g_traceStacks)
+                std::snprintf(g_trace[g_traced++ % g_trace.size()].data(), g_trace[0].size(), text, args...);
+        }
         struct Base
         {
             fiber::Stack *stack = nullptr;
@@ -836,7 +844,7 @@ namespace dc::decomp
         std::vector<Base *> g_idle;   // stacks to use again
         std::vector<Base *> g_aside;  // set aside, the innermost of a thread last
         Base *g_base = nullptr;       // the one that runs
-        uint64_t g_ran = 0;           // times a stack was entered or gone on: one stop sets its thread's aside with none between
+        uint64_t g_ran = 0;           // times a stack was entered or gone on
 
         void baseBody()
         {
@@ -891,8 +899,9 @@ namespace dc::decomp
             go(b, ram, outcall);
         }
         // A native routine's stop (ctx->leaving is set, ctx->pc where the thread goes on): back when it is at `site`, sp the native
-        // routine's (its callee may have left with frames of its own on the thread's stack).
-        void setAside(uint32_t site, uint32_t sp)
+        // routine's (its callee may have left with frames of its own on the thread's stack). since: g_ran as the routine's
+        // call began.
+        void setAside(uint32_t site, uint32_t sp, uint64_t since)
         {
             const Machine self = g_machine;
             Base &b = *g_base;
@@ -901,12 +910,12 @@ namespace dc::decomp
             b.through = levels;
             b.running.assign(g_running + std::min(b.depth, kRunning), g_running + std::min(g_depth, kRunning));
             g_depth = b.depth;
-            // A stack this thread set aside below this one's sp is dead, its routines left for good, unless this very
-            // stop set it aside: it is this one's callee, stopped on the way out here.
-            std::erase_if(g_aside, [&](Base *a) { return a->ctx == b.ctx && a->sp < b.sp && a->stop != b.stop && (drop(a), true); });
+            // A stack this thread set aside below this one's sp is dead, its routines left for good, unless it was
+            // set aside during this very call: it is this one's callee, stopped on the way out here (what the port runs
+            // round the callee may have run other routines since).
+            std::erase_if(g_aside, [&](Base *a) { return a->ctx == b.ctx && a->sp < b.sp && a->stop <= since && (drop(a), true); });
             g_aside.push_back(&b);
-            if (g_traceStacks)
-                std::fprintf(stderr, "[dc:decomp] aside: %s at 0x%06x sp 0x%08x pc 0x%06x, %d levels\n", b.bound->routine->symbol, site, b.sp, b.ctx->pc, levels);
+            traceStack("aside: %s at 0x%06x sp 0x%08x pc 0x%06x ctx %p, %d levels", b.bound->routine->symbol, site, b.sp, b.ctx->pc, static_cast<void *>(b.ctx), levels);
             fiber::switchTo(b.caller);
             b.depth = g_depth;
             g_depth += levels;
@@ -920,8 +929,7 @@ namespace dc::decomp
         void entrySite(uint8_t *ram, R5900Context *ctx, Runtime *)
         {
             const uint32_t site = ctx->pc, sp = ctx->r[29].uw[0];
-            if (g_traceStacks)
-                std::fprintf(stderr, "[dc:decomp] back at 0x%06x sp 0x%08x, %zu aside\n", site, sp, g_aside.size());
+            traceStack("back at 0x%06x sp 0x%08x ctx %p, %zu aside", site, sp, static_cast<void *>(ctx), g_aside.size());
             for (size_t i = g_aside.size(); i-- > 0;)
             {
                 Base *b = g_aside[i];
@@ -935,6 +943,10 @@ namespace dc::decomp
                 return;
             }
             std::fprintf(stderr, "[dc:decomp] no routine to run on at 0x%06x (sp 0x%08x)\n", site, sp);
+            for (const Base *b : g_aside)
+                std::fprintf(stderr, "[dc:decomp] there is %s at 0x%06x sp 0x%08x ctx %p\n", b->bound->routine->symbol, b->site, b->sp, static_cast<void *>(b->ctx));
+            for (uint32_t i = g_traced < g_trace.size() ? 0 : g_traced - static_cast<uint32_t>(g_trace.size()); i < g_traced; ++i)
+                std::fprintf(stderr, "[dc:decomp] %u %s\n", i, g_trace[i % g_trace.size()].data());
             std::abort();
         }
         void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt);
@@ -1271,11 +1283,12 @@ namespace dc::decomp
         const bool self = named && g_machine.level->address == address;
         if (self)
             g_machine.level->recursed = g_selfCall = true;
+        const uint64_t since = g_ran;
         if (call.callGuest(8, address, site))
-            setAside(site, sp);
+            setAside(site, sp, since);
         g_selfCall = false;
         if (self && call.recursionReturned(site))
-            setAside(site, sp);
+            setAside(site, sp, since);
     }
     // The port's hooks' question (runtime/dc_caller.h).
     dc::Caller callerOf(const R5900Context *ctx, int up)
@@ -1318,7 +1331,7 @@ namespace dc::decomp
         const Call call{g_machine.ram, g_machine.ctx, g_machine.rt};
         const uint32_t site = g_machine.site, sp = g_machine.ctx->r[29].uw[0];
         if (call.checkpoint(32, site))
-            setAside(site, sp);
+            setAside(site, sp, g_ran);
     }
     void jumpTable()
     {
@@ -1326,7 +1339,7 @@ namespace dc::decomp
         const uint32_t site = g_machine.site, sp = g_machine.ctx->r[29].uw[0];
         call.ctx->r[31].ud[0] = 0; // (the engine takes a jump to ra as a return)
         if (call.checkpoint(8, site) || call.jump(site))
-            setAside(site, sp);
+            setAside(site, sp, g_ran);
     }
     std::string stacksUnsaveable()
     {

@@ -2,6 +2,7 @@
 // guest RAM for the native world (world.h: mainMode, mainSubMap, saveMenuMode, main...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -14,16 +15,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sb(uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // The mode the game runs (world.h: mainMode), one of the tables' 15.
     enum MainMode
@@ -67,7 +58,7 @@ namespace dc::game
             while (turn(sceGsSyncV() == 0))
                 ;
             CGamePad_Init(kMainPad);
-            w.saveDataPtr = kMainSave;
+            w.saveDataPtr = Pointer<CSaveData>(kMainSave);
             w.nextMapNo = -1;
             w.mapNo = -1;
             w.mainOldMap = -1;
@@ -445,19 +436,19 @@ namespace dc::game
     DC_FUNCTION(0x141d40, "MenuInit__Fv", void, MenuInit, ())
     {
         InitializeDataBuffer();
-        SetDataBuffer(0x2ab030, 100000);
+        SetDataBuffer(TextureData, 100000);
         SetPacketReadBuffer(10000, 100000);
-        CTextureManager_Initialize(0x1c75870, 16352);
-        CTextureManager_EnterTextureFile(0x1c75870, 0x251c50);
-        CTextureManager_LoadTextureBlock(0x1c75870, -1, world().readBuffer);
+        CTextureManager_Initialize(TexManager, 16352);
+        CTextureManager_EnterTextureFile(TexManager, texdata);
+        CTextureManager_LoadTextureBlock(TexManager, -1, world().readBuffer);
         MGSetBGColor2(0.0f, 0.0f, 128.0f, 128.0f);
-        menuDebugFont().texName = 0x2994a0;
+        menuDebugFont().texName = 0x2994a0 /* "frame_buff" */;
         menuDebugFont().x = 16;
         menuDebugFont().y = 16;
         menuDebugFont().boxW = 256;
         menuDebugFont().boxH = 224;
         menuDebugFont().texAlpha = 64;
-        CGamePad_SetAutoRepeat(0x1cbc540, 61440, 25, 3);
+        CGamePad_SetAutoRepeat(GamePad, 61440, 25, 3);
     }
 
     // void LangsetInit(): the language's set-up (its message files read).
@@ -466,9 +457,9 @@ namespace dc::game
         Frame<0x50> frame;
         World &w = world();
         InitializeDataBuffer();
-        SetDataBuffer(0x2ab010, 200000);
-        SetDataBuffer(0x2ab020, 500000);
-        SetDataBuffer(0x2ab030, 300000);
+        SetDataBuffer(VisualData, 200000);
+        SetDataBuffer(MotionData, 500000);
+        SetDataBuffer(TextureData, 300000);
         SetPacketReadBuffer(40000, 300000);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
         int i = 0x296630;
@@ -482,14 +473,14 @@ namespace dc::game
             *Pointer<Quad>(i2) = quad;
             i2 += 16;
         } while (turn(i3 > 0));
-        Float f = asFloat(*Pointer<uint32_t>(i + 8));
+        Float f2 = asFloat(*Pointer<uint32_t>(i + 8));
         *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        *Pointer<uint32_t>(i2 + 8) = f.bits;
-        CTextureManager_Initialize(0x1c75870, 16352);
-        CTextureManager_LoadTextureBlock3(0x1c75870, -1, frame + 0x10, w.readBuffer);
-        CGamePad_SetAutoRepeat(0x1cbc540, 20480, 30, 9);
-        CGamePad_MenuModeOn(0x1cbc540, 120);
-        *Pointer<uint32_t>(0x2a2fd8) = 0;
+        *Pointer<uint32_t>(i2 + 8) = f2.bits;
+        CTextureManager_Initialize(TexManager, 16352);
+        CTextureManager_LoadTextureBlock3(TexManager, -1, frame + 0x10, w.readBuffer);
+        CGamePad_SetAutoRepeat(GamePad, 20480, 30, 9);
+        CGamePad_MenuModeOn(GamePad, 120);
+        g_Fade->level = 0;
         w.langsetCursor = 0;
         w.langsetProc = 0;
     }
@@ -498,15 +489,15 @@ namespace dc::game
     DC_FUNCTION(0x244d60, "LangsetProc__Fv", int, LangsetProc, ())
     {
         World &w = world();
-        if (CGamePad_Down(0x1cbc540, 4096))
+        if (CGamePad_Down(GamePad, 4096))
             w.langsetCursor--;
-        if (CGamePad_Down(0x1cbc540, 16384))
+        if (CGamePad_Down(GamePad, 16384))
             w.langsetCursor++;
-        if (int(w.langsetCursor) < 0)
+        if (w.langsetCursor < 0)
             w.langsetCursor = 4;
-        if (int(w.langsetCursor) >= 5)
+        if (w.langsetCursor >= 5)
             w.langsetCursor = 0;
-        if (!CGamePad_Down(0x1cbc540, 2048) && !CGamePad_Down(0x1cbc540, 64))
+        if (!CGamePad_Down(GamePad, 2048) && !CGamePad_Down(GamePad, 64))
             return 0;
         return 1;
     }
@@ -516,68 +507,54 @@ namespace dc::game
     DC_FUNCTION(0x244e40, "LangsetDraw__Fv", void, LangsetDraw, ())
     {
         Frame<0x70> frame;
+        Pointer<ScreenRect> screenRect(frame + 0x60);
         setbilinear(1);
         for (int i = 0; turn(i < 5); i++)
-            *Pointer<uint32_t>((i << 2) + 0x1dabc80) = 64;
-        *Pointer<uint32_t>((world().langsetCursor << 2) + 0x1dabc80) = 128;
-        CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 0);
-        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
-        int n = frame + 0x64;
-        Member(ScreenRect, y, uint32_t(n)) = 0;
-        int n2 = frame + 0x68;
-        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
-        int n3 = frame + 0x6c;
-        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x5a)).bits;
-        int n4 = Fader_Get(0x2a2fd8, 128);
+            *Pointer<uint32_t>(i * 4 + Alpha.address) = 64;
+        *Pointer<uint32_t>((world().langsetCursor << 2) + Alpha.address) = 128;
+        CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
+        screenRect->x = 158;
+        screenRect->y = 0;
+        screenRect->width = Float(Float::raw(0x144)).bits;
+        screenRect->height = Float(Float::raw(0x5a)).bits;
+        int n = Fader_Get(g_Fade, 128);
         int vif1Packet = GetVif1Packet();
-        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
-        int n5 = frame + 0x60;
-        set2DSprite4(vif1Packet, texture2, n5, n5, n4 & 255);
-        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
-        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x5f)).bits;
-        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
-        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
-        int n6 = Fader_Get(0x2a2fd8, langsetAlpha().row0Alpha);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n & 255);
+        screenRect->x = 158;
+        screenRect->y = Float(Float::raw(0x5f)).bits;
+        screenRect->width = Float(Float::raw(0x144)).bits;
+        screenRect->height = Float(Float::raw(0x3c)).bits;
+        int n2 = Fader_Get(g_Fade, langsetAlpha().row0Alpha);
         int vif1Packet2 = GetVif1Packet();
-        int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
-        int n7 = frame + 0x60;
-        set2DSprite4(vif1Packet2, texture22, n7, n7, n6 & 255);
-        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
-        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x9c)).bits;
-        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
-        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
-        int n8 = Fader_Get(0x2a2fd8, langsetAlpha().row1Alpha);
+        set2DSprite4(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n2 & 255);
+        screenRect->x = 158;
+        screenRect->y = Float(Float::raw(0x9c)).bits;
+        screenRect->width = Float(Float::raw(0x144)).bits;
+        screenRect->height = Float(Float::raw(0x3c)).bits;
+        int n3 = Fader_Get(g_Fade, langsetAlpha().row1Alpha);
         int vif1Packet3 = GetVif1Packet();
-        int texture23 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
-        int n9 = frame + 0x60;
-        set2DSprite4(vif1Packet3, texture23, n9, n9, n8 & 255);
-        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
-        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0xd9)).bits;
-        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
-        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
-        int n10 = Fader_Get(0x2a2fd8, langsetAlpha().row2Alpha);
+        set2DSprite4(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n3 & 255);
+        screenRect->x = 158;
+        screenRect->y = Float(Float::raw(0xd9)).bits;
+        screenRect->width = Float(Float::raw(0x144)).bits;
+        screenRect->height = Float(Float::raw(0x3c)).bits;
+        int n4 = Fader_Get(g_Fade, langsetAlpha().row2Alpha);
         int vif1Packet4 = GetVif1Packet();
-        int texture24 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
-        int n11 = frame + 0x60;
-        set2DSprite4(vif1Packet4, texture24, n11, n11, n10 & 255);
-        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
-        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x116)).bits;
-        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
-        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
-        int n12 = Fader_Get(0x2a2fd8, langsetAlpha().row3Alpha);
+        set2DSprite4(vif1Packet4, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n4 & 255);
+        screenRect->x = 158;
+        screenRect->y = Float(Float::raw(0x116)).bits;
+        screenRect->width = Float(Float::raw(0x144)).bits;
+        screenRect->height = Float(Float::raw(0x3c)).bits;
+        int n5 = Fader_Get(g_Fade, langsetAlpha().row3Alpha);
         int vif1Packet5 = GetVif1Packet();
-        int texture25 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
-        int n13 = frame + 0x60;
-        set2DSprite4(vif1Packet5, texture25, n13, n13, n12 & 255);
-        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
-        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x153)).bits;
-        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
-        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
-        int n14 = Fader_Get(0x2a2fd8, langsetAlpha().row4Alpha);
+        set2DSprite4(vif1Packet5, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n5 & 255);
+        screenRect->x = 158;
+        screenRect->y = Float(Float::raw(0x153)).bits;
+        screenRect->width = Float(Float::raw(0x144)).bits;
+        screenRect->height = Float(Float::raw(0x3c)).bits;
+        int n6 = Fader_Get(g_Fade, langsetAlpha().row4Alpha);
         int vif1Packet6 = GetVif1Packet();
-        int texture26 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
-        int n15 = frame + 0x60;
-        set2DSprite4(vif1Packet6, texture26, n15, n15, n14 & 255);
+        set2DSprite4(vif1Packet6, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n6 & 255);
     }
 
     // Fader::In(): a leaf (no calls).
@@ -587,7 +564,7 @@ namespace dc::game
         if (level >= 128)
             return 1;
         self->level = level + 4;
-        if (int(self->level) >= 129)
+        if (self->level >= 129)
             self->level = 128;
         return 0;
     }
@@ -605,7 +582,7 @@ namespace dc::game
     // Fader::Get(int): it calls fptosi.
     DC_FUNCTION(0x245270, "Get__5FaderFi", int, Fader_Get, (Pointer<Fader> self, int a1))
     {
-        return fptosi(Float(int(self->level)) / 128.0f * Float(a1));
+        return fptosi(Float(self->level) / 128.0f * Float(a1));
     }
 
     // MapJump(int, int): a leaf (no calls).
@@ -623,7 +600,7 @@ namespace dc::game
         int langsetProc = w.langsetProc;
         if (langsetProc == 2)
         {
-            if (Fader_Out(0x2a2fd8))
+            if (Fader_Out(g_Fade))
             {
                 w.languageCode = w.langsetCursor + 2;
                 return 1;
@@ -631,7 +608,7 @@ namespace dc::game
         }
         else if (langsetProc != 1)
         {
-            if (!langsetProc && Fader_In(0x2a2fd8))
+            if (!langsetProc && Fader_In(g_Fade))
                 w.langsetProc = 1;
         }
         else if (LangsetProc())

@@ -5,6 +5,7 @@
 // The slot set last (-1 when the frame was not found) left guest RAM for the native world (world.h: bodyColourSlot):
 // these two commands are its only reader and writer.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -18,70 +19,52 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-
-        constexpr uint32_t kGetStackInt = 0x1e1640, kGetStackFloat = 0x1e1690, kGetStackString = 0x1e16c0,
-                           kSearchFrame = 0x128700, kPrintf = 0x104698;
-    }
-
     // int _SET_BODY_COL(RS_STACKDATA *args, int count): 1. The frame's name, then its colour (r, and g, b when four
     // arguments are given, else 0). s0 the name; s1 the slot; s2 the unit; s3 the slot x 4; s4 the unit's offset;
     // f20..f22 the colour (saved at sp + 0, 4, 8).
-    DC_FUNCTION(0x1e39f0, "_SET_BODY_COL__FP12RS_STACKDATAi", int, _SET_BODY_COL, (int args, int count))
+    DC_FUNCTION(0x1e39f0, "_SET_BODY_COL__FP12RS_STACKDATAi", int, _SET_BODY_COL, (int args, int count2))
     {
         World &w = world();
-        int n, stackString3, n2, currentUnit, i, nowMonstorUnit, n3, n4, n5, frame2;
-        int n6, i2, i3;
-        Float stackFloat3, stackFloat32, stackFloat33;
-        n = args + 8;
-        stackString3 = GetStackString3(args);
-        n2 = n + 8;
-        stackFloat3 = GetStackFloat3(n);
-        stackFloat32 = 0.0f;
-        stackFloat33 = 0.0f;
-        if (count == 4)
+        int n = args + 8;
+        int stackString3 = GetStackString3(args);
+        int n2 = n + 8;
+        Float stackFloat3 = GetStackFloat3(n);
+        Float stackFloat32 = 0.0f;
+        Float stackFloat33 = 0.0f;
+        if (count2 == 4)
         {
             stackFloat32 = GetStackFloat3(n2);
             stackFloat33 = GetStackFloat3(n2 + 8);
         }
-        currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
-        i = 0;
+        int currentUnit = w.nowMonstorUnit->currentUnit;
+        int i = 0;
+        int frame2;
         for (;;)
         {
             if (i >= 16)
-                goto L1;
+                return 1;
             loopTurned();
-            nowMonstorUnit = w.nowMonstorUnit;
-            n3 = currentUnit * 9;
-            n4 = n3 * 144;
-            n5 = i << 2;
-            if (!Element(MonsterUnitWork, used, uint32_t(n5 + (n4 + nowMonstorUnit) + 0x55450)))
+            int nowMonstorUnit = w.nowMonstorUnit.address;
+            if (!Element(MonsterUnitWork, used, uint32_t(i * 4 + (currentUnit * 1296 + nowMonstorUnit) + 0x55450)))
             {
                 frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
                 if (frame2)
                     break;
-                n6 = currentUnit * 5;
-                printf(int(0x29d090 /* "[%d]body col -> %s\n" */), int(Member(MonsterSlot, baseModel, uint32_t(n6 * 80 + w.nowMonstorUnit + 0x1e3ec))), stackString3);
+                printf(int(0x29d090 /* "[%d]body col -> %s\n" */), int(w.nowMonstorUnit->slots[currentUnit].baseModel), stackString3);
                 w.bodyColourSlot = -1;
             }
             i++;
         }
-        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55450) = 1;
-        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55350) = frame2;
-        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55390) = stackFloat3.bits;
-        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x553d0) = stackFloat32.bits;
-        *Pointer<uint32_t>(n5 + (n4 + w.nowMonstorUnit) + 0x55410) = stackFloat33.bits;
-        for (i2 = 0; turn(i2 < 5); i2++)
-            Element(MonsterUnitWork, para5, uint32_t((i2 << 2) + (i * 20 + (n4 + w.nowMonstorUnit)) + 0x55490)) = 100;
-        for (i3 = 0; turn(i3 < 6); i3++)
-            Element(MonsterUnitWork, charRate, uint32_t((i3 << 2) + (i * 24 + (n4 + w.nowMonstorUnit)) + 0x555d0)) = 100;
+        w.nowMonstorUnit->work[currentUnit].used[i] = 1;
+        w.nowMonstorUnit->work[currentUnit].frame[i] = Pointer<CFrame>(frame2);
+        w.nowMonstorUnit->work[currentUnit].radius[i] = stackFloat3;
+        w.nowMonstorUnit->work[currentUnit].frameFrom[i] = stackFloat32;
+        w.nowMonstorUnit->work[currentUnit].frameTo[i] = stackFloat33;
+        for (int i2 = 0; turn(i2 < 5); i2++)
+            w.nowMonstorUnit->work[currentUnit].para5[i2 + i * 5] = 100;
+        for (int i2 = 0; turn(i2 < 6); i2++)
+            w.nowMonstorUnit->work[currentUnit].charRate[i2 + i * 6] = 100;
         w.bodyColourSlot = i;
-    L1:
         return 1;
     }
 
@@ -93,21 +76,16 @@ namespace dc::game
         World &w = world();
         int stackInt3 = GetStackInt3(args);
         int stackInt32 = GetStackInt3(args + 8);
-        Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
+        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         int bodyColourSlot = w.bodyColourSlot;
         if (bodyColourSlot == -1)
             return 1;
         if (stackInt3 < 10)
-        {
-            int n = currentUnit * 9;
-            Element(MonsterUnitWork, para5, uint32_t((stackInt3 << 2) + (bodyColourSlot * 20 + (n * 144 + nowMonstorUnit.address)) + 0x55490)) = stackInt32;
-        }
+            nowMonstorUnit->work[currentUnit].para5[stackInt3 + bodyColourSlot * 5] = stackInt32;
         if (stackInt3 < 10)
             return 1;
-        int n2 = currentUnit * 9;
-        int bodyColourSlot2 = w.bodyColourSlot;
-        *Pointer<uint32_t>((stackInt3 << 2) + (bodyColourSlot2 * 24 + (n2 * 144 + w.nowMonstorUnit)) + 0x555a8) = stackInt32;
+        w.nowMonstorUnit->work[currentUnit].para5[stackInt3 + w.bodyColourSlot * 6 + 70] = stackInt32;
         return 1;
     }
 }

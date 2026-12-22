@@ -7,6 +7,7 @@
 // 0x7968) and main's map word (mapNo) stay in guest RAM; its dungeon word is native (mainDungeon).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -19,15 +20,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
 
     // int MenuLoop(): one frame of the debug start menu. The first call puts the cursor on game start. The rows are
     // counted (to the empty name); the pad moves the cursor (down 0x4000, up 0x1000, kept on the rows) and the row's
@@ -179,70 +171,67 @@ namespace dc::game
     DC_FUNCTION(0x1b47c0, "DebugInfomationIF__Fv", int, DebugInfomationIF, ())
     {
         World &w = world();
-        if (CGamePad_Down(0x1cbc540, 1024))
+        if (CGamePad_Down(GamePad, 1024))
         {
             w.debugStatus.page = 0;
-            CGamePad_AutoRepeatOff(0x1cbc540);
-            CGamePad_MenuModeOff(0x1cbc540);
+            CGamePad_AutoRepeatOff(GamePad);
+            CGamePad_MenuModeOff(GamePad);
             return 1;
         }
-        if (CGamePad_Down(0x1cbc540, 16) && Element(DebugInfoPages, codes, uint32_t((w.debugInfoPage << 2) + 0x26b0e0)) == 90)
+        if (CGamePad_Down(GamePad, 16) && DebugInfoCode->codes[int(w.debugInfoPage)] == 90)
         {
             w.debugStatus.page = 0;
             w.debugStatus.setting30 = 1;
-            CGamePad_AutoRepeatOff(0x1cbc540);
-            CGamePad_MenuModeOff(0x1cbc540);
+            CGamePad_AutoRepeatOff(GamePad);
+            CGamePad_MenuModeOff(GamePad);
             return 40;
         }
-        if (CGamePad_Down(0x1cbc540, 32))
+        if (CGamePad_Down(GamePad, 32))
         {
-            int codes = Element(DebugInfoPages, codes, uint32_t((w.debugInfoPage << 2) + 0x26b0e0));
+            int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
             if (codes == 140)
             {
                 w.debugStatus.page = 0;
-                CGamePad_AutoRepeatOff(0x1cbc540);
-                CGamePad_MenuModeOff(0x1cbc540);
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
                 int dunEventMan = w.dunEventMan;
                 for (int i = 0; turn(i < 96); i++)
                 {
-                    int n = dunEventMan + (i << 6);
-                    Pointer<CDungeonEventData>(n + 4096)->event = 0;
-                    Member(CDungeonEventData, active, uint32_t(n + 4148)) = 0;
-                    Member(CDungeonEventData, used, uint32_t(n + 4152)) = 0;
-                    Member(CDungeonEventData, word30, uint32_t(n + 4144)) = 0;
-                    Member(CDungeonEventData, word3C, uint32_t(n + 4156)) = -1;
+                    Pointer<CDungeonEventData>(dunEventMan + i * 64 + 4096)->event = nullptr;
+                    Member(CDungeonEventData, active, uint32_t(dunEventMan + i * 64 + 4148)) = 0;
+                    Member(CDungeonEventData, used, uint32_t(dunEventMan + i * 64 + 4152)) = 0;
+                    Member(CDungeonEventData, word30, uint32_t(dunEventMan + i * 64 + 4144)) = 0;
+                    Member(CDungeonEventData, word3C, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
                 }
-                printf(int(0x29bae8), int(CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C)));
-                Pointer<DngMap> nowDngMap(w.nowDngMap);
-                for (int i2 = 0; turn(i2 < 48); i2++)
+                printf(int(0x29bae8 /* "trap num = %d\n" */), int(CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C)));
+                Pointer<DngMap> nowDngMap = w.nowDngMap;
+                for (int i = 0; turn(i < 48); i++)
                 {
-                    int n2 = i2 * 80 + nowDngMap.address;
-                    Member(DngEvent, kind, uint32_t(n2 + 36184)) = -1;
-                    Member(DngEvent, word2C, uint32_t(n2 + 36220)) = 0;
+                    nowDngMap->events[i].kind = -1;
+                    nowDngMap->events[i].word2C = 0;
                 }
-                for (int i3 = 0; turn(i3 < 24); i3++)
+                for (int i = 0; turn(i < 24); i++)
                 {
-                    int n3 = (i3 << 6) + nowDngMap.address;
-                    Pointer<DngTreasureBox>(n3 + 46688)->used = 0;
-                    Member(DngTreasureBox, angle, uint32_t(n3 + 46732)) = 0;
-                    Member(DngTreasureBox, itemTrap, uint32_t(n3 + 46736)) = 0;
+                    nowDngMap->treasureBoxes[i].used = 0;
+                    nowDngMap->treasureBoxes[i].angle = 0.0f;
+                    nowDngMap->treasureBoxes[i].itemTrap = 0;
                 }
                 nowDngMap->treasureBoxCount = 0;
-                for (int i4 = 0; turn(i4 < 8); i4++)
-                    Member(DngAtlaBall, active, uint32_t((i4 << 5) + nowDngMap.address + 48276)) = 0;
+                for (int i = 0; turn(i < 8); i++)
+                    nowDngMap->atlaBalls[i].active = 0;
                 nowDngMap->atlaBallCount = 0;
-                int i5 = 0;
+                int i = 0;
                 for (;;)
                 {
-                    if (i5 >= 4)
+                    if (i >= 4)
                     {
-                        Pointer<DngMap> nowDngMap2(w.nowDngMap);
+                        Pointer<DngMap> nowDngMap2 = w.nowDngMap;
                         CDungeonEventMan_SetupEvent(w.dunEventMan, nowDngMap2, nowDngMap2->mapNumber);
                         return 140;
                     }
                     loopTurned();
-                    Member(DngRoomLink, boxSet, uint32_t(i5 * 24 + nowDngMap.address + 48540)) = 0;
-                    i5++;
+                    nowDngMap->roomLinks[i].boxSet = 0;
+                    i++;
                 }
             }
             if (codes != 130)
@@ -250,100 +239,100 @@ namespace dc::game
                 if (codes == 120)
                 {
                     w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(0x1cbc540);
-                    CGamePad_MenuModeOff(0x1cbc540);
+                    CGamePad_AutoRepeatOff(GamePad);
+                    CGamePad_MenuModeOff(GamePad);
                     return 120;
                 }
                 if (codes == 90)
                 {
                     w.debugStatus.page = 0;
                     w.debugStatus.setting30 = 0;
-                    CGamePad_AutoRepeatOff(0x1cbc540);
-                    CGamePad_MenuModeOff(0x1cbc540);
+                    CGamePad_AutoRepeatOff(GamePad);
+                    CGamePad_MenuModeOff(GamePad);
                     return 90;
                 }
                 if (codes == 80)
                 {
                     w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(0x1cbc540);
-                    CGamePad_MenuModeOff(0x1cbc540);
+                    CGamePad_AutoRepeatOff(GamePad);
+                    CGamePad_MenuModeOff(GamePad);
                     return 80;
                 }
                 if (codes == 100)
                 {
                     w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(0x1cbc540);
-                    CGamePad_MenuModeOff(0x1cbc540);
+                    CGamePad_AutoRepeatOff(GamePad);
+                    CGamePad_MenuModeOff(GamePad);
                     return 100;
                 }
                 if (codes == 60)
                 {
                     w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(0x1cbc540);
-                    CGamePad_MenuModeOff(0x1cbc540);
+                    CGamePad_AutoRepeatOff(GamePad);
+                    CGamePad_MenuModeOff(GamePad);
                     return 60;
                 }
                 if (codes == 40)
                 {
                     w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(0x1cbc540);
-                    CGamePad_MenuModeOff(0x1cbc540);
+                    CGamePad_AutoRepeatOff(GamePad);
+                    CGamePad_MenuModeOff(GamePad);
                     return 40;
                 }
             }
             else
                 SndSePlay(w.debugStatus.setting48, -1, 0);
         }
-        int i6;
-        for (i6 = 0; turn(Element(DebugInfoPages, codes, uint32_t((i6 << 2) + 0x26b0e0)) != 0xffffffff); i6++)
+        int i;
+        for (i = 0; turn(DebugInfoCode->codes[i] != 0xffffffff); i++)
         {
         }
         if (!w.debugStatus.setting08)
         {
-            if (CGamePad_Down(0x1cbc540, 16384))
+            if (CGamePad_Down(GamePad, 16384))
             {
                 int debugInfoPage = w.debugInfoPage;
-                if (debugInfoPage == i6 - 1)
+                if (debugInfoPage == i - 1)
                     w.debugInfoPage = 0;
                 else
                     w.debugInfoPage = debugInfoPage + 1;
             }
-            if (CGamePad_Down(0x1cbc540, 4096))
+            if (CGamePad_Down(GamePad, 4096))
             {
-                int debugInfoPage2 = w.debugInfoPage;
-                if (!debugInfoPage2)
-                    w.debugInfoPage = i6 - 1;
+                int debugInfoPage = w.debugInfoPage;
+                if (!debugInfoPage)
+                    w.debugInfoPage = i - 1;
                 else
-                    w.debugInfoPage = debugInfoPage2 - 1;
+                    w.debugInfoPage = debugInfoPage - 1;
             }
-            if (CGamePad_Down(0x1cbc540, 8192))
+            if (CGamePad_Down(GamePad, 8192))
             {
-                int codes2 = Element(DebugInfoPages, codes, uint32_t((w.debugInfoPage << 2) + 0x26b0e0));
-                if (codes2 != 140)
+                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
+                if (codes != 140)
                 {
-                    if (codes2 != 130)
+                    if (codes != 130)
                     {
-                        if (codes2 != 120)
+                        if (codes != 120)
                         {
-                            if (codes2 != 110)
+                            if (codes != 110)
                             {
-                                if (codes2 != 90)
+                                if (codes != 90)
                                 {
-                                    if (codes2 != 41)
+                                    if (codes != 41)
                                     {
-                                        if (codes2 != 100)
+                                        if (codes != 100)
                                         {
-                                            if (codes2 != 150)
+                                            if (codes != 150)
                                             {
-                                                if (codes2 != 70)
+                                                if (codes != 70)
                                                 {
-                                                    if (codes2 != 50)
+                                                    if (codes != 50)
                                                     {
-                                                        if (codes2 != 30)
+                                                        if (codes != 30)
                                                         {
-                                                            if (codes2 != 20)
+                                                            if (codes != 20)
                                                             {
-                                                                if (codes2 == 10)
+                                                                if (codes == 10)
                                                                 {
                                                                     if (!w.debugStatus.setting0C)
                                                                         w.debugStatus.setting0C = 1;
@@ -431,51 +420,51 @@ namespace dc::game
                         w.debugStatus.setting4C = setting4C + 1;
                 }
             }
-            if (CGamePad_Down(0x1cbc540, 32768))
+            if (CGamePad_Down(GamePad, 32768))
             {
-                int codes3 = Element(DebugInfoPages, codes, uint32_t((w.debugInfoPage << 2) + 0x26b0e0));
-                if (codes3 == 140)
+                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
+                if (codes == 140)
                 {
-                    int setting4C2 = w.debugStatus.setting4C;
-                    if (setting4C2 <= 0)
+                    int setting4C = w.debugStatus.setting4C;
+                    if (setting4C <= 0)
                         w.debugStatus.setting4C = 5;
                     else
-                        w.debugStatus.setting4C = setting4C2 - 1;
+                        w.debugStatus.setting4C = setting4C - 1;
                 }
-                else if (codes3 == 130)
+                else if (codes == 130)
                     w.debugStatus.setting48--;
-                else if (codes3 == 120)
+                else if (codes == 120)
                 {
-                    int setting442 = w.debugStatus.setting44;
-                    if (!setting442)
+                    int setting44 = w.debugStatus.setting44;
+                    if (!setting44)
                         w.debugStatus.setting44 = 5;
                     else
-                        w.debugStatus.setting44 = setting442 - 1;
+                        w.debugStatus.setting44 = setting44 - 1;
                 }
-                else if (codes3 == 110)
+                else if (codes == 110)
                 {
                     if (!w.debugStatus.setting40)
                         w.debugStatus.setting40 = 1;
                     else
                         w.debugStatus.setting40 = 0;
                 }
-                else if (codes3 != 90)
+                else if (codes != 90)
                 {
-                    if (codes3 != 41)
+                    if (codes != 41)
                     {
-                        if (codes3 != 100)
+                        if (codes != 100)
                         {
-                            if (codes3 != 150)
+                            if (codes != 150)
                             {
-                                if (codes3 != 70)
+                                if (codes != 70)
                                 {
-                                    if (codes3 != 50)
+                                    if (codes != 50)
                                     {
-                                        if (codes3 != 30)
+                                        if (codes != 30)
                                         {
-                                            if (codes3 != 20)
+                                            if (codes != 20)
                                             {
-                                                if (codes3 == 10)
+                                                if (codes == 10)
                                                 {
                                                     if (!w.debugStatus.setting0C)
                                                         w.debugStatus.setting0C = 1;
@@ -505,31 +494,31 @@ namespace dc::game
                             }
                             else
                             {
-                                int setting502 = w.debugStatus.setting50;
-                                if (!setting502)
+                                int setting50 = w.debugStatus.setting50;
+                                if (!setting50)
                                     w.debugStatus.setting50 = 2;
                                 else
-                                    w.debugStatus.setting50 = setting502 - 1;
+                                    w.debugStatus.setting50 = setting50 - 1;
                             }
                         }
                         else
                         {
-                            int setting382 = w.debugStatus.setting38;
-                            if (setting382 > 0)
-                                w.debugStatus.setting38 = setting382 - 1;
+                            int setting38 = w.debugStatus.setting38;
+                            if (setting38 > 0)
+                                w.debugStatus.setting38 = setting38 - 1;
                             else
                                 w.debugStatus.setting38 = 4;
                         }
                     }
                     else
                     {
+                        int setting24 = w.debugStatus.setting24;
+                        if (setting24 >= 0)
+                            w.debugStatus.setting24 = setting24 - 1;
                         int setting242 = w.debugStatus.setting24;
-                        if (setting242 >= 0)
-                            w.debugStatus.setting24 = setting242 - 1;
-                        int setting243 = w.debugStatus.setting24;
-                        if (setting243 != -1)
+                        if (setting242 != -1)
                         {
-                            SndBgmLoad(setting243 * 10 + 100);
+                            SndBgmLoad(setting242 * 10 + 100);
                             SndBgmPlay(0);
                         }
                         else
@@ -543,18 +532,18 @@ namespace dc::game
                         w.debugStatus.setting2C = setting2C - 1;
                 }
             }
-            if (CGamePad_Down(0x1cbc540, 4))
+            if (CGamePad_Down(GamePad, 4))
             {
-                int codes4 = Element(DebugInfoPages, codes, uint32_t((w.debugInfoPage << 2) + 0x26b0e0));
-                if (codes4 != 130)
+                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
+                if (codes != 130)
                 {
-                    if (codes4 != 100)
+                    if (codes != 100)
                     {
-                        if (codes4 == 90)
+                        if (codes == 90)
                         {
-                            int setting2C2 = w.debugStatus.setting2C;
-                            if (setting2C2 > 0)
-                                w.debugStatus.setting2C = setting2C2 - 10;
+                            int setting2C = w.debugStatus.setting2C;
+                            if (setting2C > 0)
+                                w.debugStatus.setting2C = setting2C - 10;
                             if (w.debugStatus.setting2C < 0)
                                 w.debugStatus.setting2C = 0;
                         }
@@ -577,21 +566,21 @@ namespace dc::game
                         w.debugStatus.setting48 = 0;
                 }
             }
-            if (CGamePad_Down(0x1cbc540, 8))
+            if (CGamePad_Down(GamePad, 8))
             {
-                int codes5 = Element(DebugInfoPages, codes, uint32_t((w.debugInfoPage << 2) + 0x26b0e0));
-                if (codes5 != 130)
+                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
+                if (codes != 130)
                 {
-                    if (codes5 != 100)
+                    if (codes != 100)
                     {
-                        if (codes5 == 90)
+                        if (codes == 90)
                             w.debugStatus.setting2C += 10;
                     }
                     else
                     {
-                        int setting3C2 = w.debugStatus.setting3C;
-                        if (setting3C2 < 16)
-                            w.debugStatus.setting3C = setting3C2 + 1;
+                        int setting3C = w.debugStatus.setting3C;
+                        if (setting3C < 16)
+                            w.debugStatus.setting3C = setting3C + 1;
                         else
                             w.debugStatus.setting3C = 0;
                     }
@@ -607,97 +596,100 @@ namespace dc::game
     DC_FUNCTION(0x1b3780, "DebugInfomationDraw__Fv", void, DebugInfomationDraw, ())
     {
         Frame<0x170> frame;
+        Pointer<DebugInfoDrawFrame> debugInfoDrawFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<IntRect> intRect(frame + 0x130);
+        Pointer<IntRect> intRect2(frame + 0x140);
         World &w = world();
         if (w.debugStatus.page != 1)
         {
             if (w.debugStatus.setting10)
             {
-                dbgMsg().textLen = sprintf(int(0x1eb60ec), int(0x29b950));
-                sceVu0CopyVector(frame + 0xb0, 0x1ea1d30);
-                CObject_GetRotation2(0x1ea1d20, frame + 0xc0);
-                CCamera_GetPos(w.dunCamera, frame + 0xd0);
-                CCamera_GetRef(w.dunCamera, frame + 0xe0);
+                dbgMsg().textLen = sprintf(int(0x1eb60ec), int(0x29b950 /* " ---Infomation---\n" */));
+                sceVu0CopyVector(vector.address, 0x1ea1d30);
+                CObject_GetRotation2(CharaMain, vector2);
+                CCamera_GetPos(w.dunCamera, vector3);
+                CCamera_GetRef(w.dunCamera, vector4);
                 *Pointer<uint32_t>(frame + 0xa8) = CCameraFollow_GetAngle(w.dunCamera).bits;
                 *Pointer<uint32_t>(frame + 0xac) = CCameraFollow_GetDistance(w.dunCamera).bits;
                 Float height = CCameraFollow_GetHeight(w.dunCamera);
-                Float x = asFloat(Pointer<FVector>(frame + 0xb0)->x);
-                int fptosi2 = fptosi((x - 80.0f) / 160.0f);
+                Float x4 = vector->x;
+                int fptosi2 = fptosi((x4 - 80.0f) / 160.0f);
                 int n = fptosi2 * 160;
-                Float y = asFloat(Member(FVector, y, frame + 0xb4));
-                Float z = asFloat(Member(FVector, z, frame + 0xb8));
+                Float y4 = vector->y;
+                Float z = vector->z;
                 int fptosi3 = fptosi((z - 80.0f) / 160.0f);
-                Float f = Float(fptosi3 * 160);
-                Float f2 = Float(n);
-                Float f3 = asFloat(Pointer<FVector>(frame + 0xd0)->x) - f2 - 160.0f;
-                int n2 = frame + 0xd4;
-                Float y2 = asFloat(Member(FVector, y, uint32_t(n2)));
-                int n3 = frame + 0xd8;
-                Float f4 = asFloat(Member(FVector, z, uint32_t(n3))) - f - 160.0f;
-                Float f5 = asFloat(Pointer<FVector>(frame + 0xe0)->x) - f2 - 160.0f;
-                int n4 = frame + 0xe4;
-                Float y3 = asFloat(Member(FVector, y, uint32_t(n4)));
-                int n5 = frame + 0xe8;
-                Float f6 = asFloat(Member(FVector, z, uint32_t(n5))) - f - 160.0f;
-                int fptodp2 = fptodp(x);
-                int fptodp3 = fptodp(y);
+                Float f2 = Float(fptosi3 * 160);
+                Float f3 = Float(n);
+                Float f4 = vector3->x - f3 - 160.0f;
+                Float y5 = vector3->y;
+                Float f5 = vector3->z - f2 - 160.0f;
+                Float f6 = vector4->x - f3 - 160.0f;
+                Float y6 = vector4->y;
+                Float f7 = vector4->z - f2 - 160.0f;
+                int fptodp2 = fptodp(x4);
+                int fptodp3 = fptodp(y4);
                 int fptodp4 = fptodp(z);
-                int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29b970), fptodp2, fptodp3, fptodp4);
+                int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29b970 /* "gpos %.2f/ %.2f/ %.2f\n" */), fptodp2, fptodp3, fptodp4);
                 dbgMsg().textLen += sprintf2;
-                int fptodp5 = fptodp(x - Float(n) - 160.0f);
-                int fptodp6 = fptodp(y);
-                int fptodp7 = fptodp(z - f - 160.0f);
-                int sprintf3 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29b990), fptodp5, fptodp6, fptodp7);
+                int fptodp5 = fptodp(x4 - Float(n) - 160.0f);
+                int fptodp6 = fptodp(y4);
+                int fptodp7 = fptodp(z - f2 - 160.0f);
+                int sprintf3 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */), fptodp5, fptodp6, fptodp7);
                 dbgMsg().textLen += sprintf3;
-                int fptodp8 = fptodp(asFloat(Pointer<FVector>(frame + 0xc0)->x));
-                int fptodp9 = fptodp(asFloat(Member(FVector, y, frame + 0xc4)));
-                int fptodp10 = fptodp(asFloat(Member(FVector, z, frame + 0xc8)));
-                int sprintf4 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29b9b0), fptodp8, fptodp9, fptodp10);
+                int fptodp8 = fptodp(vector2->x);
+                int fptodp9 = fptodp(vector2->y);
+                int fptodp10 = fptodp(vector2->z);
+                int sprintf4 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */), fptodp8, fptodp9, fptodp10);
                 dbgMsg().textLen += sprintf4;
-                int sprintf5 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29b9c8));
+                int sprintf5 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29b9c8 /* "CAM\n" */));
                 dbgMsg().textLen += sprintf5;
-                int fptodp11 = fptodp(asFloat(Pointer<FVector>(frame + 0xd0)->x));
-                int fptodp12 = fptodp(asFloat(Member(FVector, y, uint32_t(n2))));
-                int fptodp13 = fptodp(asFloat(Member(FVector, z, uint32_t(n3))));
-                int sprintf6 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29b9d0), fptodp11, fptodp12, fptodp13);
+                int fptodp11 = fptodp(vector3->x);
+                int fptodp12 = fptodp(vector3->y);
+                int fptodp13 = fptodp(vector3->z);
+                int sprintf6 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */), fptodp11, fptodp12, fptodp13);
                 dbgMsg().textLen += sprintf6;
-                int fptodp14 = fptodp(asFloat(Pointer<FVector>(frame + 0xe0)->x));
-                int fptodp15 = fptodp(asFloat(Member(FVector, y, uint32_t(n4))));
-                int fptodp16 = fptodp(asFloat(Member(FVector, z, uint32_t(n5))));
-                int sprintf7 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29b9f0), fptodp14, fptodp15, fptodp16);
+                int fptodp14 = fptodp(vector4->x);
+                int fptodp15 = fptodp(vector4->y);
+                int fptodp16 = fptodp(vector4->z);
+                int sprintf7 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */), fptodp14, fptodp15, fptodp16);
                 dbgMsg().textLen += sprintf7;
-                int fptodp17 = fptodp(f3);
-                int fptodp18 = fptodp(y2);
-                int fptodp19 = fptodp(f4);
-                int sprintf8 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29ba10), fptodp17, fptodp18, fptodp19);
+                int fptodp17 = fptodp(f4);
+                int fptodp18 = fptodp(y5);
+                int fptodp19 = fptodp(f5);
+                int sprintf8 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */), fptodp17, fptodp18, fptodp19);
                 dbgMsg().textLen += sprintf8;
-                int fptodp20 = fptodp(f5);
-                int fptodp21 = fptodp(y3);
-                int fptodp22 = fptodp(f6);
-                int sprintf9 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29ba30), fptodp20, fptodp21, fptodp22);
+                int fptodp20 = fptodp(f6);
+                int fptodp21 = fptodp(y6);
+                int fptodp22 = fptodp(f7);
+                int sprintf9 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */), fptodp20, fptodp21, fptodp22);
                 dbgMsg().textLen += sprintf9;
                 int fptodp23 = fptodp(asFloat(*Pointer<uint32_t>(frame + 0xa8)));
-                int sprintf10 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29ba48), fptodp23);
+                int sprintf10 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29ba48 /* "Angle = %.3f\n" */), fptodp23);
                 dbgMsg().textLen += sprintf10;
                 int fptodp24 = fptodp(asFloat(*Pointer<uint32_t>(frame + 0xac)));
-                int sprintf11 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29ba58), fptodp24);
+                int sprintf11 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29ba58 /* "Dist = %.3f\n" */), fptodp24);
                 dbgMsg().textLen += sprintf11;
                 int fptodp25 = fptodp(height);
-                int sprintf12 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29ba68), fptodp25);
+                int sprintf12 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29ba68 /* "Height = %.3f\n" */), fptodp25);
                 dbgMsg().textLen += sprintf12;
-                int sprintf13 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(0x29ba80), int(Pointer<DngMap>(w.nowDngMap)->randomSeed));
+                int sprintf13 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(0x29ba80 /* "RANDOM MAP CODE = %d\n" */), int(w.nowDngMap->randomSeed));
                 dbgMsg().textLen += sprintf13;
-                int sprintf14 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29baa0), int(*Pointer<uint32_t>(0x2a2c14)));
+                int sprintf14 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29baa0 /* "WeaponList Ver 2000/%d\n" */), int(*VERSION_VOL));
                 dbgMsg().textLen += sprintf14;
-                CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, frame + 0xb0);
+                CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, vector);
                 int dataNum = CDungeonEventMan_GetDataNum(w.dunEventMan);
-                int sprintf15 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29bab8), dataNum);
+                int sprintf15 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29bab8 /* "EventID = %d\n" */), dataNum);
                 dbgMsg().textLen += sprintf15;
-                Pointer<IntRect>(frame + 0x130)->x = Float(Float::raw(0x200)).bits;
-                Member(IntRect, y, frame + 0x134) = Float(Float::raw(0x280)).bits;
-                Member(IntRect, w, frame + 0x138) = Float(Float::raw(0x1000)).bits;
-                Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x700)).bits;
-                MGFillBox(frame + 0x130, 8, 8, 8, 96);
-                CDebugFont_Draw(0x1eb60d0);
+                intRect->x = 512;
+                intRect->y = 640;
+                intRect->w = 4096;
+                intRect->h = 1792;
+                MGFillBox(intRect, 8, 8, 8, 96);
+                CDebugFont_Draw(DbgMsg);
             }
         }
         else
@@ -705,33 +697,25 @@ namespace dc::game
             dbgMsg().textLen = sprintf(int(0x1eb60ec), int(0x29bac8));
             *Pointer<uint64_t>(frame + 0x150) = *Pointer<uint64_t>(0x2a1fa8);
             *Pointer<uint64_t>(frame + 0x158) = *Pointer<uint64_t>(0x2a1fb0);
-            int n6 = frame + 0xf0;
             uint64_t names45 = debugSetting44Names().names45;
-            *Pointer<Quad>(n6) = *Pointer<Quad>(0x26b160);
-            *Pointer<uint64_t>(n6 + 16) = names45;
-            int n7 = frame + 0x160;
+            *Pointer<Quad>(frame + 0xf0) = *Pointer<Quad>(0x26b160);
+            *Pointer<uint64_t>(frame + 0xf0 + 16) = names45;
             Float name2 = asFloat(debugSetting50Names().name2);
-            *Pointer<uint64_t>(n7) = *Pointer<uint64_t>(0x26b178);
-            Member(DebugInfoDrawFrame, setting50Names[2], uint32_t(n7 + 8)) = name2.bits;
-            int i = 0;
-            for (;;)
+            *Pointer<uint64_t>(frame + 0x160) = *Pointer<uint64_t>(0x26b178);
+            debugInfoDrawFrame->setting50Names[2] = name2.bits;
+            for (int i = 0; turn(DebugInfoMsg[i]); i++)
             {
-                int n8 = i << 2;
-                int n9 = n8 + 0x26b120;
-                if (!*Pointer<uint32_t>(n9))
-                    break;
-                loopTurned();
                 if (w.debugInfoPage == i)
                 {
-                    int sprintf16 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29bad0));
-                    dbgMsg().textLen += sprintf16;
+                    int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29bad0));
+                    dbgMsg().textLen += sprintf2;
                 }
                 else
                 {
-                    int sprintf17 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29bad8));
-                    dbgMsg().textLen += sprintf17;
+                    int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(0x29bad8));
+                    dbgMsg().textLen += sprintf2;
                 }
-                int codes = Element(DebugInfoPages, codes, uint32_t(n8 + 0x26b0e0));
+                int codes = DebugInfoCode->codes[i];
                 if (codes != 140)
                 {
                     if (codes != 130)
@@ -764,14 +748,14 @@ namespace dc::game
                                                                         {
                                                                             if (!codes)
                                                                             {
-                                                                                int sprintf18 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)));
-                                                                                dbgMsg().textLen += sprintf18;
+                                                                                int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]));
+                                                                                dbgMsg().textLen += sprintf2;
                                                                             }
                                                                         }
                                                                         else
                                                                         {
-                                                                            int sprintf19 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(w.debugStatus.setting20));
-                                                                            dbgMsg().textLen += sprintf19;
+                                                                            int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(w.debugStatus.setting20));
+                                                                            dbgMsg().textLen += sprintf2;
                                                                         }
                                                                     }
                                                                     else
@@ -779,102 +763,101 @@ namespace dc::game
                                                                         int setting24 = w.debugStatus.setting24;
                                                                         if (setting24 == -1)
                                                                         {
-                                                                            int sprintf20 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(0x29b8c8));
-                                                                            dbgMsg().textLen += sprintf20;
+                                                                            int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(0x29b8c8 /* "OFF" */));
+                                                                            dbgMsg().textLen += sprintf2;
                                                                         }
                                                                         else
                                                                         {
-                                                                            sprintf(int(frame + 0x110), int(0x29bae0), int(setting24 + 1));
-                                                                            int sprintf21 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(frame + 0x110));
-                                                                            dbgMsg().textLen += sprintf21;
+                                                                            sprintf(int(frame + 0x110), int(0x29bae0 /* "%d" */), int(setting24 + 1));
+                                                                            int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(frame + 0x110));
+                                                                            dbgMsg().textLen += sprintf2;
                                                                         }
                                                                     }
                                                                 }
                                                                 else
                                                                 {
-                                                                    int sprintf22 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->switchNames[w.debugStatus.setting28]));
-                                                                    dbgMsg().textLen += sprintf22;
+                                                                    int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->switchNames[w.debugStatus.setting28]));
+                                                                    dbgMsg().textLen += sprintf2;
                                                                 }
                                                             }
                                                             else
                                                             {
-                                                                int sprintf23 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->switchNames[w.debugStatus.setting14]));
-                                                                dbgMsg().textLen += sprintf23;
+                                                                int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->switchNames[w.debugStatus.setting14]));
+                                                                dbgMsg().textLen += sprintf2;
                                                             }
                                                         }
                                                         else
                                                         {
-                                                            int sprintf24 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->switchNames[w.debugStatus.setting10]));
-                                                            dbgMsg().textLen += sprintf24;
+                                                            int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->switchNames[w.debugStatus.setting10]));
+                                                            dbgMsg().textLen += sprintf2;
                                                         }
                                                     }
                                                     else
                                                     {
-                                                        int sprintf25 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->switchNames[w.debugStatus.setting18]));
-                                                        dbgMsg().textLen += sprintf25;
+                                                        int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->switchNames[w.debugStatus.setting18]));
+                                                        dbgMsg().textLen += sprintf2;
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    int sprintf26 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->switchNames[w.debugStatus.setting0C]));
-                                                    dbgMsg().textLen += sprintf26;
+                                                    int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]));
+                                                    dbgMsg().textLen += sprintf2;
                                                 }
                                             }
                                             else
                                             {
-                                                int sprintf27 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->setting50Names[w.debugStatus.setting50]));
-                                                dbgMsg().textLen += sprintf27;
+                                                int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]));
+                                                dbgMsg().textLen += sprintf2;
                                             }
                                         }
                                         else
                                         {
-                                            int sprintf28 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(w.debugStatus.setting38), int(w.debugStatus.setting3C));
-                                            dbgMsg().textLen += sprintf28;
+                                            int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(w.debugStatus.setting38), int(w.debugStatus.setting3C));
+                                            dbgMsg().textLen += sprintf2;
                                         }
                                     }
                                     else
                                     {
-                                        int sprintf29 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)));
-                                        dbgMsg().textLen += sprintf29;
+                                        int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]));
+                                        dbgMsg().textLen += sprintf2;
                                     }
                                 }
                                 else
                                 {
-                                    int sprintf30 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->switchNames2[w.debugStatus.setting40]));
-                                    dbgMsg().textLen += sprintf30;
+                                    int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]));
+                                    dbgMsg().textLen += sprintf2;
                                 }
                             }
                             else
                             {
-                                int sprintf31 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(w.debugStatus.setting2C));
-                                dbgMsg().textLen += sprintf31;
+                                int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(w.debugStatus.setting2C));
+                                dbgMsg().textLen += sprintf2;
                             }
                         }
                         else
                         {
-                            int sprintf32 = sprintf(int(dbgMsg().textLen + 0x1eb60d0 + 28), int(*Pointer<uint32_t>(n9)), int(Pointer<DebugInfoDrawFrame>(frame + 0)->setting44Names[w.debugStatus.setting44]));
-                            dbgMsg().textLen += sprintf32;
+                            int sprintf2 = sprintf(int(dbgMsg().textLen + DbgMsg.address + 28), int(DebugInfoMsg[i]), int(debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]));
+                            dbgMsg().textLen += sprintf2;
                         }
                     }
                     else
                     {
-                        int sprintf33 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(w.debugStatus.setting48));
-                        dbgMsg().textLen += sprintf33;
+                        int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(w.debugStatus.setting48));
+                        dbgMsg().textLen += sprintf2;
                     }
                 }
                 else
                 {
-                    int sprintf34 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(*Pointer<uint32_t>(n9)), int(w.debugStatus.setting4C));
-                    dbgMsg().textLen += sprintf34;
+                    int sprintf2 = sprintf(int(dbgMsg().textLen + 0x1eb60ec), int(DebugInfoMsg[i]), int(w.debugStatus.setting4C));
+                    dbgMsg().textLen += sprintf2;
                 }
-                i++;
             }
-            Pointer<IntRect>(frame + 0x140)->x = Float(Float::raw(0x200)).bits;
-            Member(IntRect, y, frame + 0x144) = Float(Float::raw(0x280)).bits;
-            Member(IntRect, w, frame + 0x148) = Float(Float::raw(0x1000)).bits;
-            Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0x700)).bits;
-            MGFillBox(frame + 0x140, 8, 8, 8, 96);
-            CDebugFont_Draw(0x1eb60d0);
+            intRect2->x = 512;
+            intRect2->y = 640;
+            intRect2->w = 4096;
+            intRect2->h = 1792;
+            MGFillBox(intRect2, 8, 8, 8, 96);
+            CDebugFont_Draw(DbgMsg);
         }
     }
 

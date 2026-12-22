@@ -1,6 +1,7 @@
 // CWater::DrawVu1: the water's height field drawn (its rows and columns, its VU1 packet: the port draws the water
 // natively from the same data, and the packet bytes are the ones the original writes in RAM).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -13,16 +14,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void CWater::DrawVu1(RenderInfo *, sceVif1Packet *, ...): the water's packet built.
     DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, int a1, int a2, int a3))
     {
@@ -30,9 +21,9 @@ namespace dc::game
         if (CWater_CheckClip(self))
             return;
         CFrame_GetLWMatrix(self.address + 176, frame + 0x40);
-        CWater_CreateVUData(self, *Pointer<uint32_t>((((*Pointer<uint32_t>(0x2a23b0) != 0 ^ 1) & 255) << 2) + self.address + 100), 0x1c75520);
+        CWater_CreateVUData(self, *Pointer<uint32_t>((((*DBuffID != 0 ^ 1) & 255) << 2) + self.address + 100), g_mgRenderInfo);
         *Pointer<uint32_t>(a1 + 804) = 0;
-        callAt<int>(Pointer<CVisualVu1Vtbl>(self->visualVtable)->drawVu1Packet, int(self.address + 112), a2, int(frame + 0x40), a1, 15, 0, 0, 0);
+        callAt<int>(self->visualVtable->drawVu1Packet, int(AddressOf(self, gap06C[4]).address), a2, int(frame + 0x40), a1, 15, 0, 0, 0);
     }
 
     // CWater::CheckClip(): it calls CFrame::GetWorldPosition, VectorMaxMin, MGClipBox.
@@ -40,13 +31,10 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         CFrame_GetWorldPosition(self + 176, frame + 0x70, self + 32);
-        int n = frame + 0x80;
-        CFrame_GetWorldPosition(self + 176, n, self + 48);
-        int n2 = frame + 0x90;
-        CFrame_GetWorldPosition(self + 176, n2, self + 64);
-        int n3 = frame + 0xa0;
-        CFrame_GetWorldPosition(self + 176, n3, self + 80);
-        VectorMaxMin3(frame + 0x50, frame + 0x60, frame + 0x70, n, n2, n3);
+        CFrame_GetWorldPosition(self + 176, frame + 0x80, self + 48);
+        CFrame_GetWorldPosition(self + 176, frame + 0x90, self + 64);
+        CFrame_GetWorldPosition(self + 176, frame + 0xa0, self + 80);
+        VectorMaxMin3(frame + 0x50, frame + 0x60, frame + 0x70, frame + 0x80, frame + 0x90, frame + 0xa0);
         return MGClipBox(frame + 0x50);
     }
 
@@ -63,40 +51,25 @@ namespace dc::game
             heightsA = self->heightsB;
         }
         self->heights = heightsB;
-        Float ripple = asFloat(self->ripple);
-        Float f = ripple * ripple;
-        Float f2 = 2.0f * (1.0f - 2.0f * f);
-        Float damping = asFloat(self->damping);
-        int i = 1;
-        int columns;
-        int n;
-        int n2;
-        int n3;
-        int n4;
-        Float f3;
-        Float f4;
-        for (;;)
+        Float ripple = self->ripple;
+        Float f2 = ripple * ripple;
+        Float f3 = 2.0f * (1.0f - 2.0f * f2);
+        Float damping = self->damping;
+        for (int i = 1; turn(i < self->rows - 1); i++)
         {
-            if (i >= int(self->rows - 1))
-                return;
-            loopTurned();
             int i2 = 1;
             for (;;)
             {
-                columns = self->columns;
+                int columns = self->columns;
                 if (i2 >= columns - 1)
                     break;
                 loopTurned();
-                n = (i2 + i * columns) << 2;
-                n2 = heightsA + n;
-                n3 = heightsB + n;
-                n4 = columns << 2;
-                f3 = asFloat(*Pointer<uint32_t>(n2));
-                f4 = asFloat(*Pointer<uint32_t>(n3));
-                *Pointer<uint32_t>(n3) = ((asFloat(*Pointer<uint32_t>(n2 - n4)) + (asFloat(*Pointer<uint32_t>(n2 - 4)) + asFloat(*Pointer<uint32_t>(n2 + 4)) + asFloat(*Pointer<uint32_t>(n2 + n4)))) * f + (f2 * f3 - f4) - damping * (f3 - f4)).bits;
+                int n = (i2 + i * columns) << 2;
+                Float f4 = asFloat(*Pointer<uint32_t>(heightsA + n));
+                Float f5 = asFloat(*Pointer<uint32_t>(heightsB + n));
+                *Pointer<uint32_t>(heightsB + n) = ((asFloat(*Pointer<uint32_t>(heightsA + n - columns * 4)) + (asFloat(*Pointer<uint32_t>(heightsA + n - 4)) + asFloat(*Pointer<uint32_t>(heightsA + n + 4)) + asFloat(*Pointer<uint32_t>(heightsA + n + columns * 4)))) * f2 + (f3 * f4 - f5) - damping * (f4 - f5)).bits;
                 i2++;
             }
-            i++;
         }
     }
 
@@ -135,42 +108,42 @@ namespace dc::game
     DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int a1, int a2, int a3))
     {
         Frame<0x3b0> frame;
+        Pointer<MgRenderInfo> mgRenderInfo2(frame + 0x60);
         Pointer<CDataAlloc2> dataAlloc2(a3);
         if (!dataAlloc2)
-            dataAlloc2 = Pointer<CDataAlloc2>(0x2ab040);
+            dataAlloc2 = WaterData;
         int n = ((a1 * a2) >> 2) + 1;
         self->heightsA = CDataAlloc2_1_Alloc(dataAlloc2, n);
         self->heightsB = CDataAlloc2_1_Alloc(dataAlloc2, n);
         self->rows = a1;
         self->columns = a2;
-        for (int i = 0; turn(i < int(self->rows * self->columns)); i++)
+        for (int i = 0; turn(i < self->rows * self->columns); i++)
         {
-            int n2 = i << 2;
-            *Pointer<uint32_t>(self->heightsB + n2) = 0;
-            *Pointer<uint32_t>(self->heightsA + n2) = 0;
+            *Pointer<uint32_t>(self->heightsB + i * 4) = 0;
+            *Pointer<uint32_t>(self->heightsA + i * 4) = 0;
         }
         self->heights = self->heightsA;
-        Member(MgRenderInfo, scissor, frame + 0x374) = 0;
-        Member(MgRenderInfo, drawFlags, frame + 0x370) = 0;
-        Member(MgRenderInfo, scissorForce, frame + 0x378) = 0;
-        Member(MgRenderInfo, word31C, frame + 0x37c) = 0;
-        Member(MgRenderInfo, drawMode, frame + 0x380) = 0;
-        Member(MgRenderInfo, word324, frame + 0x384) = 0;
-        Member(MgRenderInfo, fogScale, frame + 0x38c) = 0;
-        Member(MgRenderInfo, fogOffset, frame + 0x388) = 0;
-        Member(MgRenderInfo, fogMin, frame + 0x390) = 0;
-        Member(MgRenderInfo, fogMax, frame + 0x394) = Float(255.0f).bits;
-        Member(MgRenderInfo, fogB, frame + 0x39a) = 255;
-        Member(MgRenderInfo, fogG, frame + 0x399) = 255;
-        Member(MgRenderInfo, fogR, frame + 0x398) = 255;
-        Member(MgRenderInfo, skyFlag, frame + 0x3a0) = 0;
+        mgRenderInfo2->scissor = 0;
+        mgRenderInfo2->drawFlags = 0;
+        mgRenderInfo2->scissorForce = 0;
+        mgRenderInfo2->word31C = 0;
+        mgRenderInfo2->drawMode = 0;
+        mgRenderInfo2->word324 = 0;
+        mgRenderInfo2->fogScale = 0.0f;
+        mgRenderInfo2->fogOffset = 0.0f;
+        mgRenderInfo2->fogMin = 0.0f;
+        mgRenderInfo2->fogMax = 255.0f;
+        mgRenderInfo2->fogB = -1;
+        mgRenderInfo2->fogG = -1;
+        mgRenderInfo2->fogR = -1;
+        mgRenderInfo2->skyFlag = 0;
         self->vuDataBuilt = 0;
         CDataAlloc2_1_Align64(dataAlloc2);
         self->vuDataA = dataAlloc2->base + (dataAlloc2->used << 4);
-        int createVUData = CWater_CreateVUData(self, self->vuDataA, frame + 0x60);
+        int createVUData = CWater_CreateVUData(self, self->vuDataA, mgRenderInfo2);
         CDataAlloc2_1_Alloc(dataAlloc2, createVUData);
         self->vuDataB = CDataAlloc2_1_Alloc64(dataAlloc2, createVUData);
-        CWater_CreateVUData(self, self->vuDataB, frame + 0x60);
+        CWater_CreateVUData(self, self->vuDataB, mgRenderInfo2);
         self->vuDataBuilt = 1;
     }
 }

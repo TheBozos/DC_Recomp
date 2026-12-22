@@ -2,6 +2,7 @@
 // its light. The effects' and the light's pointers (set by the dungeon's GameInit) left guest RAM for the native
 // world (world.h: dunBombEffects, dunBombLight).
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -15,22 +16,12 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // int SetBombEffect(float *pos, int a, int b, float scale): the first of the three bomb effects free
     // (dunBombEffects, 0xC0 bytes each: CItemBombEffect::CheckBomb) set off at pos (SetBomb with the scale), sound
     // 0x6C, the blast's collision set in the floor's collision data (dunCollision: CCollisionData::Set(pos, b, 45 *
     // scale, a, 3), radius 20 * scale; its entry's + 0x70 and + 0x74 10); above scale 1 the light (dunBombLight) at
     // pos, its + 0xC 1.0, range 30 * scale twice, 15 * scale, on. The collision's index, -1 with none free or none set.
-    DC_FUNCTION(0x1d5940, "SetBombEffect__FPfiif", int, SetBombEffect, (int pos, int a, int b, Float scale))
+    DC_FUNCTION(0x1d5940, "SetBombEffect__FPfiif", int, SetBombEffect, (int pos3, int a2, int b, Float scale))
     {
         World &w = world();
         int i = 0;
@@ -45,30 +36,28 @@ namespace dc::game
                 break;
             i++;
         }
-        CItemBombEffect_SetBomb(w.dunBombEffects + n, pos, scale);
+        CItemBombEffect_SetBomb(w.dunBombEffects + n, pos3, scale);
         SndSePlay(108, -1, 0);
         int fptosi2 = fptosi(45.0f * scale);
-        int set = CCollisionData_Set(w.dunCollision, pos, b, fptosi2, 20.0f * scale, 0.0f, a, 3, 0, 0);
+        int set = CCollisionData_Set(w.dunCollision, pos3, b, fptosi2, 20.0f * scale, 0.0f, a2, 3, 0, 0);
         if (set != -1)
         {
-            Pointer<CCollisionData> dunCollision(w.dunCollision);
-            int lastSet = dunCollision->lastSet;
-            Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->hitTimer = 10;
-            int lastSet2 = dunCollision->lastSet;
-            Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision.address)->hitInterval = 10;
+            Pointer<CCollisionData> dunCollision = w.dunCollision;
+            dunCollision->entries[dunCollision->lastSet].hitTimer = 10;
+            dunCollision->entries[dunCollision->lastSet].hitInterval = 10;
         }
         if (scale <= 1.0f)
             return set;
-        Pointer<CShockWave> dunBombLight(w.dunBombLight);
-        sceVu0CopyVector(dunBombLight.address, pos);
-        dunBombLight->posW = 0x3f800000;
-        Float f = 30.0f * scale;
-        dunBombLight->sizeGrowth = f.bits;
-        dunBombLight->baseSize = f.bits;
-        dunBombLight->size = 0;
-        dunBombLight->duration = (15.0f * scale).bits;
-        dunBombLight->phase = 0;
-        dunBombLight->alpha = 0;
+        Pointer<CShockWave> dunBombLight = w.dunBombLight;
+        sceVu0CopyVector(dunBombLight.address, pos3);
+        dunBombLight->posW = 1.0f;
+        Float f2 = 30.0f * scale;
+        dunBombLight->sizeGrowth = f2;
+        dunBombLight->baseSize = f2;
+        dunBombLight->size = 0.0f;
+        dunBombLight->duration = 15.0f * scale;
+        dunBombLight->phase = 0.0f;
+        dunBombLight->alpha = 0.0f;
         dunBombLight->active = 1;
         return set;
     }
@@ -78,18 +67,26 @@ namespace dc::game
     DC_FUNCTION(0x1d5b30, "Draw__15CItemBombEffectFP7CCamera", void, CItemBombEffect_Draw, (Pointer<CItemBombEffect> self, int a1))
     {
         Frame<0x130> frame;
-        CCamera_GetPos(a1, frame + 0xa0);
-        Pointer<GsAlphaReg> gsAlphaReg(frame + 0x120);
-        gsAlphaReg->value = *Pointer<uint64_t>(0x2a23e8);
-        Pointer<GsAlphaFields>(frame + 0x120)->blend &= -4;
-        Pointer<GsAlphaFields>(frame + 0x120)->blend = (Pointer<GsAlphaFields>(frame + 0x120)->blend & -13) | 8;
-        Pointer<GsAlphaFields>(frame + 0x120)->blend &= -49;
-        Pointer<GsAlphaFields>(frame + 0x120)->blend = (Pointer<GsAlphaFields>(frame + 0x120)->blend & -193) | 64;
-        MGSetGsALPHA(gsAlphaReg);
-        Pointer<GsZbufReg> gsZbufReg(frame + 0x128);
-        gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
-        Member(GsZbufFields, mask, frame + 0x12c) = (Member(GsZbufFields, mask, frame + 0x12c) & -2) | 1;
-        MGSetGsZBUF(gsZbufReg);
+        Pointer<FVector> vector(frame + 0xa0);
+        Pointer<FVector> vector2(frame + 0xb0);
+        Pointer<FVector> vector3(frame + 0xc0);
+        Pointer<IntVector> intVector(frame + 0xd0);
+        Pointer<IntVector> intVector2(frame + 0xe0);
+        Pointer<IntVector> intVector3(frame + 0xf0);
+        Pointer<IntVector> intVector4(frame + 0x100);
+        Pointer<IntRect> intRect(frame + 0x110);
+        Pointer<GsAlphaFields> gsAlphaFields(frame + 0x120);
+        Pointer<GsZbufFields> gsZbufFields(frame + 0x128);
+        CCamera_GetPos(a1, vector);
+        Pointer<GsAlphaReg>(gsAlphaFields.address)->value = *mgAlpha;
+        gsAlphaFields->blend &= -4;
+        gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
+        gsAlphaFields->blend &= -49;
+        gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
+        MGSetGsALPHA(gsAlphaFields);
+        Pointer<GsZbufReg>(gsZbufFields.address)->value = *mgZBuffer;
+        gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
+        MGSetGsZBUF(gsZbufFields);
         int i = 0;
         for (;;)
         {
@@ -100,48 +97,41 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            int n = i << 2;
-            Pointer<CItemBombEffect> itemBombEffect(n + self.address);
-            if (itemBombEffect->puffActive[0] == 1 && int(itemBombEffect->puffFrame[0]) >= 0)
+            if (self->puffActive[i] == 1 && self->puffFrame[i] >= 0)
             {
-                int n2 = i;
+                int n = i;
                 if (i >= 3)
-                    n2 = 3;
-                int n3 = n2 << 3;
-                int n4 = Pointer<BombPuffCell>(n3 + 0x27eb10)->col << 6;
-                int n5 = Member(BombPuffCell, row, uint32_t(n3 + 0x27eb14)) << 6;
-                Pointer<FVector> fVector(self.address + (i << 4));
-                Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xa0)->x) - asFloat(fVector->x)).bits;
-                Member(FVector, y, frame + 0xb4) = 0;
-                int n6 = frame + 0xb8;
-                Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, frame + 0xa8)) - asFloat(fVector->z)).bits;
-                int n7 = frame + 0xb0;
-                sceVu0Normalize(n7, n7);
-                Pointer<CItemBombEffect> itemBombEffect2(n + self.address);
-                Float f = Float(i);
-                Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xb0)->x) * (2.0f * Float(int(itemBombEffect2->puffPhase[0])) + 5.0f * f)).bits;
-                Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, uint32_t(n6))) * (5.0f * f + 2.0f * Float(int(itemBombEffect2->puffPhase[0])))).bits;
-                Pointer<FVector>(frame + 0xc0)->x = (asFloat(Pointer<FVector>(frame + 0xb0)->x) + asFloat(fVector->x)).bits;
-                Member(FVector, y, frame + 0xc4) = (asFloat(Member(FVector, y, frame + 0xb4)) + asFloat(fVector->y)).bits;
-                Member(FVector, z, frame + 0xc8) = (asFloat(Member(FVector, z, uint32_t(n6))) + asFloat(fVector->z)).bits;
-                Member(FVector, w, frame + 0xcc) = Float(1.0f).bits;
-                Float f2 = asFloat(itemBombEffect2->puffSize[0]) * asFloat(self->scale);
-                if (MGRotTransPers3DSprite(frame + 0xd0, frame + 0xe0, frame + 0xc0, f2, f2 / 2.0f, 0) == 1)
+                    n = 3;
+                int n2 = uvTable[n].col << 6;
+                int n3 = uvTable[n].row << 6;
+                vector2->x = vector->x - self->puffPos[i].x;
+                vector2->y = 0.0f;
+                vector2->z = vector->z - self->puffPos[i].z;
+                sceVu0Normalize(vector2.address, vector2.address);
+                Float f2 = Float(i);
+                vector2->x *= 2.0f * Float(self->puffPhase[i]) + 5.0f * f2;
+                vector2->z *= 5.0f * f2 + 2.0f * Float(self->puffPhase[i]);
+                vector3->x = vector2->x + self->puffPos[i].x;
+                vector3->y = vector2->y + self->puffPos[i].y;
+                vector3->z = vector2->z + self->puffPos[i].z;
+                vector3->w = 1.0f;
+                Float f3 = self->puffSize[i] * self->scale;
+                if (MGRotTransPers3DSprite(intVector, intVector2, vector3, f3, f3 / 2.0f, 0) == 1)
                 {
-                    Pointer<IntVector>(frame + 0xf0)->x = Pointer<IntVector>(frame + 0xe0)->x;
-                    Member(IntVector, y, frame + 0xf4) = Member(IntVector, y, frame + 0xd4);
-                    Member(IntVector, z, frame + 0xf8) = Member(IntVector, z, frame + 0xd8);
-                    Member(IntVector4, w, frame + 0xfc) = Member(IntVector4, w, frame + 0xdc);
-                    Pointer<IntVector>(frame + 0x100)->x = Pointer<IntVector>(frame + 0xd0)->x;
-                    Member(IntVector, y, frame + 0x104) = Member(IntVector, y, frame + 0xe4);
-                    Member(IntVector, z, frame + 0x108) = Member(IntVector, z, frame + 0xe8);
-                    Member(IntVector4, w, frame + 0x10c) = Member(IntVector4, w, frame + 0xec);
-                    Pointer<IntRect>(frame + 0x110)->x = n4;
-                    Member(IntRect, y, frame + 0x114) = n5;
-                    Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x40)).bits;
-                    Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x40)).bits;
-                    int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29ceb8, -1);
-                    set3DSprite2(0, texture2, frame + 0x110, frame + 0xd0, frame + 0xf0, frame + 0x100, frame + 0xe0, fptoui(asFloat(Pointer<CItemBombEffect>(n + self.address)->puffAlpha[0])));
+                    intVector3->x = intVector2->x;
+                    intVector3->y = intVector->y;
+                    intVector3->z = intVector->z;
+                    Pointer<IntVector4>(intVector3.address)->w = Pointer<IntVector4>(intVector.address)->w;
+                    intVector4->x = intVector->x;
+                    intVector4->y = intVector2->y;
+                    intVector4->z = intVector2->z;
+                    Pointer<IntVector4>(intVector4.address)->w = Pointer<IntVector4>(intVector2.address)->w;
+                    intRect->x = n2;
+                    intRect->y = n3;
+                    intRect->w = 64;
+                    intRect->h = 64;
+                    int texture2 = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
+                    set3DSprite2(0, texture2, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
                 }
             }
             i++;
@@ -149,69 +139,58 @@ namespace dc::game
     }
 
     // CItemBombEffect::Step(): a leaf (no calls).
-    DC_FUNCTION(0x1d5eb0, "Step__15CItemBombEffectFv", void, CItemBombEffect_Step, (int self))
+    DC_FUNCTION(0x1d5eb0, "Step__15CItemBombEffectFv", void, CItemBombEffect_Step, (Pointer<CItemBombEffect> self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 5); i++)
         {
-            if (i >= 5)
-                return;
-            loopTurned();
-            Pointer<CItemBombEffect> itemBombEffect((i << 2) + self);
-            int n = itemBombEffect.address + 160;
-            if (itemBombEffect->puffActive[0] == 1)
+            if (self->puffActive[i] == 1)
             {
-                int n2 = itemBombEffect.address + 80;
-                int puffPhase = itemBombEffect->puffPhase[0];
+                int puffPhase = self->puffPhase[i];
                 if (puffPhase == 3)
                 {
-                    itemBombEffect->puffFrame[0]++;
-                    itemBombEffect->puffSize[0] = (asFloat(itemBombEffect->puffSize[0]) + asFloat(*Pointer<uint32_t>(0x2a1870))).bits;
-                    itemBombEffect->puffAlpha[0] = (asFloat(itemBombEffect->puffAlpha[0]) - 2.0f).bits;
-                    if (int(itemBombEffect->puffFrame[0]) >= 40)
-                        Element(CItemBombEffect, puffActive, uint32_t(n)) = 0;
+                    self->puffFrame[i]++;
+                    self->puffSize[i] += 0.1f;
+                    self->puffAlpha[i] -= 2.0f;
+                    if (self->puffFrame[i] >= 40)
+                        self->puffActive[i] = 0;
                 }
                 else if (puffPhase == 2)
                 {
-                    int n3 = itemBombEffect.address + 100;
-                    itemBombEffect->puffFrame[0]++;
-                    itemBombEffect->puffSize[0] = (asFloat(itemBombEffect->puffSize[0]) + asFloat(*Pointer<uint32_t>(0x2a1a80))).bits;
-                    itemBombEffect->puffAlpha[0] = (asFloat(itemBombEffect->puffAlpha[0]) - 3.0f).bits;
-                    if (int(itemBombEffect->puffFrame[0]) >= 20)
+                    self->puffFrame[i]++;
+                    self->puffSize[i] += 0.3f;
+                    self->puffAlpha[i] -= 3.0f;
+                    if (self->puffFrame[i] >= 20)
                     {
-                        Element(CItemBombEffect, puffFrame, uint32_t(n3)) = 0;
-                        Element(CItemBombEffect, puffPhase, uint32_t(n2))++;
+                        self->puffFrame[i] = 0;
+                        self->puffPhase[i]++;
                     }
                 }
                 else if (puffPhase != 1)
                 {
                     if (!puffPhase)
                     {
-                        int n4 = itemBombEffect.address + 100;
-                        itemBombEffect->puffFrame[0]++;
-                        itemBombEffect->puffSize[0] = (asFloat(itemBombEffect->puffSize[0]) + 2.0f).bits;
-                        itemBombEffect->puffAlpha[0] = (asFloat(itemBombEffect->puffAlpha[0]) + 8.0f).bits;
-                        if (int(itemBombEffect->puffFrame[0]) >= 3)
+                        self->puffFrame[i]++;
+                        self->puffSize[i] += 2.0f;
+                        self->puffAlpha[i] += 8.0f;
+                        if (self->puffFrame[i] >= 3)
                         {
-                            Element(CItemBombEffect, puffFrame, uint32_t(n4)) = 0;
-                            Element(CItemBombEffect, puffPhase, uint32_t(n2))++;
+                            self->puffFrame[i] = 0;
+                            self->puffPhase[i]++;
                         }
                     }
                 }
                 else
                 {
-                    int n5 = itemBombEffect.address + 100;
-                    itemBombEffect->puffFrame[0]++;
-                    itemBombEffect->puffSize[0] = (asFloat(itemBombEffect->puffSize[0]) + 1.0f).bits;
-                    itemBombEffect->puffAlpha[0] = (asFloat(itemBombEffect->puffAlpha[0]) + 8.0f).bits;
-                    if (int(itemBombEffect->puffFrame[0]) >= 4)
+                    self->puffFrame[i]++;
+                    self->puffSize[i] += 1.0f;
+                    self->puffAlpha[i] += 8.0f;
+                    if (self->puffFrame[i] >= 4)
                     {
-                        Element(CItemBombEffect, puffFrame, uint32_t(n5)) = 0;
-                        Element(CItemBombEffect, puffPhase, uint32_t(n2))++;
+                        self->puffFrame[i] = 0;
+                        self->puffPhase[i]++;
                     }
                 }
             }
-            i++;
         }
     }
 
@@ -223,19 +202,18 @@ namespace dc::game
         {
             if (i >= 5)
             {
-                self->scale = a2.bits;
+                self->scale = a2;
                 self->puffPhase[0] = 2;
                 self->puffPhase[1] = 1;
                 return;
             }
             loopTurned();
-            sceVu0CopyVector(self.address + (i << 4), a1);
-            Pointer<CItemBombEffect> itemBombEffect((i << 2) + self.address);
-            itemBombEffect->puffPhase[0] = 0;
-            itemBombEffect->puffFrame[0] = 0 - i * 3;
-            itemBombEffect->puffAlpha[0] = Float(128.0f).bits;
-            itemBombEffect->puffSize[0] = Float(20.0f).bits;
-            itemBombEffect->puffActive[0] = 1;
+            sceVu0CopyVector(int(AddressOf(self, puffPos[i]).address), a1);
+            self->puffPhase[i] = 0;
+            self->puffFrame[i] = 0 - i * 3;
+            self->puffAlpha[i] = 128.0f;
+            self->puffSize[i] = 20.0f;
+            self->puffActive[i] = 1;
             i++;
         }
     }
@@ -243,30 +221,19 @@ namespace dc::game
     // CItemBombEffect::CheckBomb(): a leaf (no calls).
     DC_FUNCTION(0x1d6160, "CheckBomb__15CItemBombEffectFv", int, CItemBombEffect_CheckBomb, (Pointer<CItemBombEffect> self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 5); i++)
         {
-            if (i >= 5)
-                return 0;
-            loopTurned();
             if (self->puffActive[i])
                 return 1;
-            i++;
         }
+        return 0;
     }
 
     // CItemBombEffect::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x1d61b0, "Initialize__15CItemBombEffectFv", void, CItemBombEffect_Initialize, (Pointer<CItemBombEffect> self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 5)
-                return;
-            loopTurned();
+        for (int i = 0; turn(i < 5); i++)
             self->puffActive[i] = 0;
-            i++;
-        }
     }
 
     // CShockWave::Draw(CCamera *): it calls CCamera::GetPos, sceVu0Normalize, sceVu0CopyVector, MGRotTransPers,
@@ -274,54 +241,59 @@ namespace dc::game
     DC_FUNCTION(0x1d61e0, "Draw__10CShockWaveFP7CCamera", void, CShockWave_Draw, (Pointer<CShockWave> self, int a1))
     {
         Frame<0xf0> frame;
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> vector3(frame + 0x50);
+        Pointer<FVector> vector4(frame + 0x60);
+        Pointer<FVector> vector5(frame + 0xb0);
+        Pointer<FVector> vector6(frame + 0xc0);
+        Pointer<IntRect> intRect(frame + 0xd0);
+        Pointer<GsAlphaFields> gsAlphaFields(frame + 0xe0);
+        Pointer<GsZbufFields> gsZbufFields(frame + 0xe8);
         if (!self->active)
             return;
-        CCamera_GetPos(a1, frame + 0xb0);
-        Pointer<FVector>(frame + 0xc0)->x = (asFloat(Pointer<FVector>(frame + 0xb0)->x) - asFloat(self->posX)).bits;
-        Member(FVector, y, frame + 0xc4) = 0;
-        int n = frame + 0xc8;
-        Member(FVector, z, uint32_t(n)) = (asFloat(Member(FVector, z, frame + 0xb8)) - asFloat(self->posZ)).bits;
-        int n2 = frame + 0xc0;
-        sceVu0Normalize(n2, n2);
-        Pointer<FVector>(frame + 0xc0)->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) * 10.0f).bits;
-        Member(FVector, z, uint32_t(n)) = (asFloat(Member(FVector, z, uint32_t(n))) * 10.0f).bits;
-        sceVu0CopyVector(frame + 0x30, self.address);
-        Pointer<FVector>(frame + 0x30)->x = (asFloat(Pointer<FVector>(frame + 0x30)->x) - asFloat(self->size)).bits;
-        Member(FVector, z, frame + 0x38) = (asFloat(Member(FVector, z, frame + 0x38)) - asFloat(self->size)).bits;
-        sceVu0CopyVector(frame + 0x40, self.address);
-        Pointer<FVector>(frame + 0x40)->x = (asFloat(Pointer<FVector>(frame + 0x40)->x) + asFloat(self->size)).bits;
-        Member(FVector, z, frame + 0x48) = (asFloat(Member(FVector, z, frame + 0x48)) - asFloat(self->size)).bits;
-        sceVu0CopyVector(frame + 0x50, self.address);
-        Pointer<FVector>(frame + 0x50)->x = (asFloat(Pointer<FVector>(frame + 0x50)->x) - asFloat(self->size)).bits;
-        Member(FVector, z, frame + 0x58) = (asFloat(Member(FVector, z, frame + 0x58)) + asFloat(self->size)).bits;
-        sceVu0CopyVector(frame + 0x60, self.address);
-        Pointer<FVector>(frame + 0x60)->x = (asFloat(Pointer<FVector>(frame + 0x60)->x) + asFloat(self->size)).bits;
-        Member(FVector, z, frame + 0x68) = (asFloat(Member(FVector, z, frame + 0x68)) + asFloat(self->size)).bits;
-        if (!MGRotTransPers(frame + 0x70, frame + 0x30, 0))
+        CCamera_GetPos(a1, vector5);
+        vector6->x = vector5->x - self->posX;
+        vector6->y = 0.0f;
+        vector6->z = vector5->z - self->posZ;
+        sceVu0Normalize(vector6.address, vector6.address);
+        vector6->x *= 10.0f;
+        vector6->z *= 10.0f;
+        sceVu0CopyVector(vector.address, self.address);
+        vector->x -= self->size;
+        vector->z -= self->size;
+        sceVu0CopyVector(vector2.address, self.address);
+        vector2->x += self->size;
+        vector2->z -= self->size;
+        sceVu0CopyVector(vector3.address, self.address);
+        vector3->x -= self->size;
+        vector3->z += self->size;
+        sceVu0CopyVector(vector4.address, self.address);
+        vector4->x += self->size;
+        vector4->z += self->size;
+        if (!MGRotTransPers(frame + 0x70, vector, 0))
             return;
-        if (!MGRotTransPers(frame + 0x80, frame + 0x40, 0))
+        if (!MGRotTransPers(frame + 0x80, vector2, 0))
             return;
-        if (!MGRotTransPers(frame + 0x90, frame + 0x50, 0))
+        if (!MGRotTransPers(frame + 0x90, vector3, 0))
             return;
-        if (!MGRotTransPers(frame + 0xa0, frame + 0x60, 0))
+        if (!MGRotTransPers(frame + 0xa0, vector4, 0))
             return;
-        Pointer<GsAlphaReg> gsAlphaReg(frame + 0xe0);
-        gsAlphaReg->value = *Pointer<uint64_t>(0x2a23e8);
-        Pointer<GsAlphaFields>(frame + 0xe0)->blend &= -4;
-        Pointer<GsAlphaFields>(frame + 0xe0)->blend = (Pointer<GsAlphaFields>(frame + 0xe0)->blend & -13) | 8;
-        Pointer<GsAlphaFields>(frame + 0xe0)->blend &= -49;
-        Pointer<GsAlphaFields>(frame + 0xe0)->blend = (Pointer<GsAlphaFields>(frame + 0xe0)->blend & -193) | 64;
-        MGSetGsALPHA(gsAlphaReg);
-        Pointer<GsZbufReg> gsZbufReg(frame + 0xe8);
-        gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
-        Member(GsZbufFields, mask, frame + 0xec) = (Member(GsZbufFields, mask, frame + 0xec) & -2) | 1;
-        MGSetGsZBUF(gsZbufReg);
-        Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x80)).bits;
-        Member(IntRect, y, frame + 0xd4) = 0;
-        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x40)).bits;
-        Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x40)).bits;
-        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29ceb8, -1);
-        set3DSprite2(0, texture2, frame + 0xd0, frame + 0x70, frame + 0x80, frame + 0x90, frame + 0xa0, fptoui(asFloat(self->alpha)));
+        Pointer<GsAlphaReg>(gsAlphaFields.address)->value = *mgAlpha;
+        gsAlphaFields->blend &= -4;
+        gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
+        gsAlphaFields->blend &= -49;
+        gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
+        MGSetGsALPHA(gsAlphaFields);
+        Pointer<GsZbufReg>(gsZbufFields.address)->value = *mgZBuffer;
+        gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
+        MGSetGsZBUF(gsZbufFields);
+        intRect->x = 128;
+        intRect->y = 0;
+        intRect->w = 64;
+        intRect->h = 64;
+        int texture2 = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
+        set3DSprite2(0, texture2, intRect, frame + 0x70, frame + 0x80, frame + 0x90, frame + 0xa0, fptoui(self->alpha));
         MGSetGsALPHA(0);
         MGSetGsZBUF(0);
     }

@@ -2,6 +2,7 @@
 // the floor, the kills; and two of CUserStatus's event flags. Its accessors and small setters.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -15,27 +16,15 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-    }
-
     // void CDngStatusData::SetNowFloor(int): the floor set.
     DC_FUNCTION(0x1bd900, "SetNowFloor__14CDngStatusDataFi", void, CDngStatusData_SetNowFloor, (Pointer<CDngStatusData> self, int a1))
     {
-        self->lastFloor = self->floor;
+        self->lastFloor = uint8_t(self->floor);
         self->floor = a1;
-        Pointer<CDngStatusData> dngStatusData(int8_t(self->dungeon) + self.address);
-        int n = dngStatusData.address + 17087;
-        if (int8_t(dngStatusData->deepestFloors[0]) >= a1)
+        Pointer<CDngStatusData> dngStatusData(self->dungeon + self.address);
+        if (dngStatusData->deepestFloors[0] >= a1)
             return;
-        Element(CDngStatusData, deepestFloors, uint32_t(n)) = a1;
+        dngStatusData->deepestFloors[0] = a1;
     }
 
     // void CDngStatusData::SetDead(): the party marked dead.
@@ -47,15 +36,13 @@ namespace dc::game
     // void CDngStatusData::ClearDeamonShaft(): the Demon Shaft's state cleared.
     DC_FUNCTION(0x1be050, "ClearDeamonShaft__14CDngStatusDataFv", void, CDngStatusData_ClearDeamonShaft, (Pointer<CDngStatusData> self))
     {
-        self->deepestFloors[6] = 255;
+        self->deepestFloors[6] = -1;
     }
 
     // void CDngStatusData::SetResLimmitZone(): the restriction zone set.
     DC_FUNCTION(0x1bef10, "SetResLimmitZone__14CDngStatusDataFv", void, CDngStatusData_SetResLimmitZone, (Pointer<CDngStatusData> self))
     {
-        int dungeon = int8_t(self->dungeon);
-        int n = dungeon * 5;
-        int limitZones = int8_t(Pointer<CDngStatusData>(int8_t(self->floor) + n + (n << 2) + self.address)->limitZones[0]);
+        int limitZones = Pointer<CDngStatusData>(self->floor + self->dungeon * 25 + self.address)->limitZones[0];
         if (limitZones == -1)
             return;
         self->limitZone = limitZones;
@@ -64,76 +51,59 @@ namespace dc::game
     // void CDngStatusData::AddKills(): a kill counted.
     DC_FUNCTION(0x1bf700, "AddKills__14CDngStatusDataFv", void, CDngStatusData_AddKills, (Pointer<CDngStatusData> self))
     {
-        int dungeon = int8_t(self->dungeon);
+        int dungeon = self->dungeon;
         int n = dungeon * 5;
-        Pointer<CDngStatusData> dngStatusData((int8_t(self->floor) << 1) + (n * 40 + self.address));
+        Pointer<CDngStatusData> dngStatusData((self->floor << 1) + (n * 40 + self.address));
         dngStatusData->floorKills[0]++;
     }
 
     // int CDngStatusData::ChkKills(int, int): a kill count.
     DC_FUNCTION(0x1bf740, "ChkKills__14CDngStatusDataFii", int, CDngStatusData_ChkKills, (int self, int a1, int a2))
     {
-        int n = a1 * 5;
-        return int16_t(*Pointer<uint16_t>((a2 << 1) + (n * 40 + self) + 15512));
+        return int16_t(*Pointer<uint16_t>(a2 * 2 + (a1 * 200 + self) + 15512));
     }
 
     // int CDngStatusData::GetLiveUnit(): the characters alive.
     DC_FUNCTION(0x1bdcf0, "GetLiveUnit__14CDngStatusDataFv", int, CDngStatusData_GetLiveUnit, (Pointer<CDngStatusData> self))
     {
         int i = 0;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < self->partySize); i2++)
         {
-            if (i2 >= int8_t(self->partySize))
-                return i;
-            loopTurned();
-            if (int16_t(self->hp[i2]) > 0)
+            if (self->hp[i2] > 0)
                 i++;
-            i2++;
         }
+        return i;
     }
 
     // int CDngStatusData::LostItem(int): an item taken away.
-    DC_FUNCTION(0x1bdb60, "LostItem__14CDngStatusDataFi", void, CDngStatusData_LostItem, (int self, int a1))
+    DC_FUNCTION(0x1bdb60, "LostItem__14CDngStatusDataFi", void, CDngStatusData_LostItem, (Pointer<CDngStatusData> self, int a1))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 103); i++)
         {
-            if (i >= 103)
-                return;
-            loopTurned();
-            Pointer<CDngStatusData> dngStatusData((i << 1) + self);
-            int n = dngStatusData.address + 17262;
-            if (int16_t(dngStatusData->items[0]) == a1)
+            if (self->items[i] == a1)
             {
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-                dngStatusData->itemCounts[0] = 0;
+                self->items[i] = -1;
+                self->itemCounts[i] = 0;
                 return;
             }
-            i++;
         }
     }
 
     // int CDngStatusData::CheckActItemSlot(int): an item's active slot, -1 if none.
     DC_FUNCTION(0x1be460, "CheckActItemSlot__14CDngStatusDataFi", int, CDngStatusData_CheckActItemSlot, (Pointer<CDngStatusData> self, int a1))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 3); i++)
         {
-            if (i >= 3)
-                return -1;
-            loopTurned();
-            if (int16_t(self->slotItems[i]) == a1)
+            if (self->slotItems[i] == a1)
                 return i;
-            i++;
         }
+        return -1;
     }
 
     // int CDngStatusData::CheckDefaultWeapon(int): whether a weapon is a default one.
     DC_FUNCTION(0x1be4b0, "CheckDefaultWeapon__14CDngStatusDataFi", int, CDngStatusData_CheckDefaultWeapon, (int self, int a1))
     {
-        int weaponSlots = int8_t(Pointer<CDngStatusData>(a1 + self)->weaponSlots[0]);
-        if (*Pointer<uint32_t>((a1 << 2) + 0x26b530) == int16_t(Pointer<WeaponHave>(weaponSlots * 248 + (a1 * 2728 + self) + 17676)->weaponId))
+        if (defWeapon_3[a1] == Pointer<WeaponHave>(Pointer<CDngStatusData>(a1 + self)->weaponSlots[0] * 248 + (a1 * 2728 + self) + 17676)->weaponId)
             return 0;
         return 1;
     }
@@ -168,16 +138,12 @@ namespace dc::game
         if (a1 < 257)
             return -1;
         int i = 0;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            if (i2 >= 10)
-                return i;
-            loopTurned();
-            if (int16_t(Pointer<WeaponHave>(i2 * 248 + (weaponUser * 2728 + self) + 17676)->weaponId) >= 257)
+            if (Pointer<WeaponHave>(i2 * 248 + (weaponUser * 2728 + self) + 17676)->weaponId >= 257)
                 i++;
-            i2++;
         }
+        return i;
     }
 
     // int CDngStatusData::GetAtraNum(int, int): the Atlas got on a floor.
@@ -186,16 +152,12 @@ namespace dc::game
         if (a1 == 6)
             return 0;
         int i = 0;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 8); i2++)
         {
-            if (i2 >= 8)
-                return i;
-            loopTurned();
-            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] == 0xfffffffd)
+            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] == -3)
                 i++;
-            i2++;
         }
+        return i;
     }
 
     // int CDngStatusData::GetMaxAtraNum(int, int): the Atlas on a floor.
@@ -204,187 +166,132 @@ namespace dc::game
         if (a1 == 6)
             return 0;
         int i = 0;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 8); i2++)
         {
-            if (i2 >= 8)
-                return i;
-            loopTurned();
-            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] != 0xffffffff)
+            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] != -1)
                 i++;
-            i2++;
         }
+        return i;
     }
 
     // int CDngStatusData::SetGetAtra(int, int, int): an Atla marked got.
-    DC_FUNCTION(0x1bf870, "SetGetAtra__14CDngStatusDataFiii", void, CDngStatusData_SetGetAtra, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1bf870, "SetGetAtra__14CDngStatusDataFiii", void, CDngStatusData_SetGetAtra, (Pointer<CDngStatusData> self, int a1, int a2, int a3))
     {
         if (a1 == 6)
             return;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (i >= 8)
-                return;
-            loopTurned();
-            Pointer<CDngStatusData> dngStatusData((i << 2) + ((a2 << 5) + (a1 * 1280 + self)));
-            int n = dngStatusData.address + 632;
-            if (dngStatusData->atlaSlots[0] == 0xffffffff)
+            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i)] == -1)
             {
-                Element(CDngStatusData, atlaSlots, uint32_t(n)) = a3;
+                self->atlaSlots[a1 * 320 + (a2 * 8 + i)] = a3;
                 return;
             }
-            i++;
         }
     }
 
     // void CDngStatusData::SetCopyAtraList(int, int, int *): a floor's Atla list copied.
-    DC_FUNCTION(0x1bf8f0, "SetCopyAtraList__14CDngStatusDataFiiPi", void, CDngStatusData_SetCopyAtraList, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1bf8f0, "SetCopyAtraList__14CDngStatusDataFiiPi", void, CDngStatusData_SetCopyAtraList, (Pointer<CDngStatusData> self, int a1, int a2, int a3))
     {
         if (a1 == 6)
             return;
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 8)
-                return;
-            loopTurned();
-            int n = i << 2;
-            *Pointer<uint32_t>(a3 + n) = Pointer<CDngStatusData>(n + self)->atlaSlots[a1 * 320 + a2 * 8];
-            i++;
-        }
+        for (int i = 0; turn(i < 8); i++)
+            *Pointer<uint32_t>(a3 + i * 4) = self->atlaSlots[a1 * 320 + (a2 * 8 + i)];
     }
 
     // int CUserStatus::ChkEventFlag(int): a character's event flag (printed when out of range).
     DC_FUNCTION(0x1bdac0, "ChkEventFlag__11CUserStatusFi", int, CUserStatus_ChkEventFlag, (int self, int a1))
     {
         if (a1 >= 0 || a1 < 51)
-            return int8_t(Pointer<CDngStatusData>(a1 + self)->eventFlags[0]);
-        printf(int(0x29bd90), a1);
+            return Pointer<CDngStatusData>(a1 + self)->eventFlags[0];
+        printf(int(0x29bd90 /* "err flag\n" */), a1);
         return 0;
     }
 
     // void CUserStatus::ClearEventFlag(): a character's event flags cleared.
     DC_FUNCTION(0x1bdb20, "ClearEventFlag__11CUserStatusFv", void, CUserStatus_ClearEventFlag, (int self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 50)
-                return;
-            loopTurned();
+        for (int i = 0; turn(i < 50); i++)
             Pointer<CDngStatusData>(i + self)->eventFlags[0] = 0;
-            i++;
-        }
     }
 
     // void CDngStatusData::Initialize(): the dungeon status set up: the party, the first items, the restriction zones.
     DC_FUNCTION(0x1bf340, "Initialize__14CDngStatusDataFv", void, CDngStatusData_Initialize, (Pointer<CDngStatusData> self))
     {
         Frame<0x80> frame;
-        self->dungeon = 255;
+        Pointer<DngStatusInitFrame> dngStatusInitFrame(frame + 0x0);
+        self->dungeon = -1;
         self->byte01 = 0;
-        self->floor = 255;
-        self->lastFloor = 255;
+        self->floor = -1;
+        self->lastFloor = -1;
         self->chara = 0;
         self->partySize = 1;
-        int n = frame + 0x20;
         uint64_t chara45 = charaFirstWeapon().chara45;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x26b550);
-        *Pointer<uint64_t>(n + 16) = chara45;
-        int n2 = frame + 0x40;
+        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x26b550);
+        *Pointer<uint64_t>(frame + 0x20 + 16) = chara45;
         uint64_t chara452 = charaStatusInit6().chara45;
-        *Pointer<Quad>(n2) = *Pointer<Quad>(0x26b570);
-        *Pointer<uint64_t>(n2 + 16) = chara452;
-        int n3 = frame + 0x60;
+        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x26b570 /* "F" */);
+        *Pointer<uint64_t>(frame + 0x40 + 16) = chara452;
         uint64_t chara453 = charaStatusInit4348().chara45;
-        *Pointer<Quad>(n3) = *Pointer<Quad>(0x26b590);
-        *Pointer<uint64_t>(n3 + 16) = chara453;
+        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x26b590);
+        *Pointer<uint64_t>(frame + 0x60 + 16) = chara453;
         for (int i = 0; turn(i < 6); i++)
         {
-            int n4 = i << 2;
-            Pointer<DngStatusInitFrame> dngStatusInitFrame(n4 + (frame + 0));
-            int startHp = int16_t(dngStatusInitFrame->startHp[0]);
-            Pointer<CDngStatusData> dngStatusData((i << 1) + self.address);
-            dngStatusData->hpMax[0] = startHp;
-            dngStatusData->hp[0] = startHp;
-            Pointer<CDngStatusData> dngStatusData2(n4 + self.address);
-            dngStatusData2->defense[0] = dngStatusInitFrame->startDefense[0];
-            dngStatusData2->statusErrors[0] = 0;
-            dngStatusData->statusTimers[0] = 0;
-            Pointer<CDngStatusData>(i + self.address)->weaponSlots[0] = 255;
+            int startHp = int16_t(dngStatusInitFrame->startHp[i]);
+            self->hpMax[i] = startHp;
+            self->hp[i] = startHp;
+            self->defense[i] = dngStatusInitFrame->startDefense[i];
+            self->statusErrors[i] = 0;
+            self->statusTimers[i] = 0;
+            Pointer<CDngStatusData>(i + self.address)->weaponSlots[0] = -1;
             for (int i2 = 0; turn(i2 < 11); i2++)
-                Pointer<WeaponHave>(i2 * 248 + (i * 2728 + self.address) + 17676)->weaponId = 65535;
-            Pointer<CDngStatusData> dngStatusData3(n4 + self.address);
-            dngStatusData3->waterMax[0] = Float(30.0f).bits;
-            dngStatusData3->water[0] = Float(30.0f).bits;
-            dngStatusData3->specialSkills[0] = 0;
+                self->charaWeapons[i].weapons[i2].weaponId = -1;
+            self->waterMax[i] = 30.0f;
+            self->water[i] = 30.0f;
+            self->specialSkills[i] = 0;
         }
         self->weaponSlots[0] = 0;
         CDngStatusData_GetItem(self, 258, 0);
         self->gotItemEE = 0;
         self->minimapMode = 1;
         self->stockFull = 0;
-        for (int i3 = 0; turn(i3 < 7); i3++)
-            Pointer<CDngStatusData>(i3 + self.address)->deepestFloors[0] = 255;
-        int n5;
-        for (int i4 = 0; turn(i4 < 6); i4++)
+        for (int i = 0; turn(i < 7); i++)
+            Pointer<CDngStatusData>(i + self.address)->deepestFloors[0] = -1;
+        for (int i = 0; turn(i < 6); i++)
         {
-            for (int i5 = 0; turn(i5 < 100); i5++)
-            {
-                n5 = i4 * 5;
-                self->floorKills[n5 * 20 + i5] = 0;
-            }
+            for (int i2 = 0; turn(i2 < 100); i2++)
+                self->floorKills[i * 100 + i2] = 0;
         }
-        int n6;
-        for (int i6 = 0; turn(i6 < 6); i6++)
+        for (int i = 0; turn(i < 6); i++)
         {
-            for (int i7 = 0; turn(i7 < 25); i7++)
-            {
-                n6 = i6 * 5;
-                Pointer<CDngStatusData>(i7 + n6 + (n6 << 2) + self.address)->limitZones[0] = 255;
-            }
+            for (int i2 = 0; turn(i2 < 25); i2++)
+                Pointer<CDngStatusData>(i2 + i * 25 + self.address)->limitZones[0] = -1;
         }
         CDngStatusData_InitResLimmitZone(self);
-        int i10;
-        for (int i8 = 0; turn(i8 < 6); i8++)
+        for (int i = 0; turn(i < 6); i++)
         {
-            for (int i9 = 0; turn(i9 < 40); i9++)
+            for (int i2 = 0; turn(i2 < 40); i2++)
             {
-                for (i10 = 0; turn(i10 < 8); i10++)
-                    self->atlaSlots[i8 * 320 + (i9 * 8 + i10)] = -1;
+                for (int i3 = 0; turn(i3 < 8); i3++)
+                    self->atlaSlots[i * 320 + (i2 * 8 + i3)] = -1;
             }
         }
-        int n7;
-        for (int i11 = 0; turn(i11 < 6); i11++)
+        for (int i = 0; turn(i < 6); i++)
         {
-            for (int i12 = 0; turn(i12 < 100); i12++)
-            {
-                n7 = i11 * 15;
-                Pointer<AtlaKind>(i12 * 12 + (n7 * 80 + self.address) + 8312)->id = -1;
-            }
+            for (int i2 = 0; turn(i2 < 100); i2++)
+                self->atlaKinds[i2 + i * 100].id = -1;
         }
         self->money = 0;
-        int n8 = self.address + 17248;
         self->packSize = 50;
-        self->slotItems[0] = 65535;
-        self->slotItems[1] = 65535;
-        self->slotItems[2] = 65535;
-        for (int i13 = 0; turn(i13 < 103); i13++)
+        self->slotItems[0] = -1;
+        self->slotItems[1] = -1;
+        self->slotItems[2] = -1;
+        for (int i = 0; turn(i < 103); i++)
         {
-            int n9 = (i13 << 1) + n8;
-            Element(CDngStatusData, items, uint32_t(n9 + 14)) = 65535;
-            Element(CDngStatusData, itemCounts, uint32_t(n9 + 220)) = 0;
+            self->items[i] = -1;
+            self->itemCounts[i] = 0;
         }
-        int i14 = 0;
-        for (;;)
-        {
-            if (i14 >= 43)
-                return;
-            loopTurned();
-            Pointer<AttachList>((i14 << 5) + self.address + 34044)->itemId = 65535;
-            i14++;
-        }
+        for (int i = 0; turn(i < 43); i++)
+            self->attachStock[i].itemId = -1;
     }
 
     // void CDngStatusData::InitResLimmitZone(): the restriction zones drawn (rand).
@@ -401,49 +308,44 @@ namespace dc::game
             Pointer<CDngStatusData>(fptosi2 + self)->limitZones[25] = n;
         }
         int n2;
-        for (int i2 = 0; turn(i2 < 3); i2++)
+        for (int i = 0; turn(i < 3); i++)
         {
-            int fptosi3 = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
+            int fptosi2 = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 n2 = 10;
             else
                 n2 = 11;
-            Pointer<CDngStatusData>(fptosi3 + self)->limitZones[50] = n2;
+            Pointer<CDngStatusData>(fptosi2 + self)->limitZones[50] = n2;
         }
         int n3;
-        for (int i3 = 0; turn(i3 < 3); i3++)
+        for (int i = 0; turn(i < 3); i++)
         {
-            int fptosi4 = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
+            int fptosi2 = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 n3 = 10;
             else
                 n3 = 11;
-            Pointer<CDngStatusData>(fptosi4 + self)->limitZones[75] = n3;
+            Pointer<CDngStatusData>(fptosi2 + self)->limitZones[75] = n3;
         }
         int n4;
-        for (int i4 = 0; turn(i4 < 4); i4++)
+        for (int i = 0; turn(i < 4); i++)
         {
-            int fptosi5 = fptosi(14.0f * Float(rand()) / 2.1474836e+09f);
+            int fptosi2 = fptosi(14.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 n4 = 10;
             else
                 n4 = 11;
-            Pointer<CDngStatusData>(fptosi5 + self)->limitZones[100] = n4;
+            Pointer<CDngStatusData>(fptosi2 + self)->limitZones[100] = n4;
         }
-        int i5 = 0;
         int n5;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i5 >= 4)
-                return;
-            loopTurned();
-            int fptosi6 = fptosi(23.0f * Float(rand()) / 2.1474836e+09f);
+            int fptosi2 = fptosi(23.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 n5 = 10;
             else
                 n5 = 11;
-            Pointer<CDngStatusData>(fptosi6 + self)->limitZones[125] = n5;
-            i5++;
+            Pointer<CDngStatusData>(fptosi2 + self)->limitZones[125] = n5;
         }
     }
 
@@ -454,34 +356,34 @@ namespace dc::game
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                if (int16_t(self->slotItems[i]) == a1)
+                if (self->slotItems[i] == a1)
                     return i;
             }
         }
         if (a1 >= 132 && a1 < 257)
         {
-            for (int i2 = 0; turn(i2 < int8_t(self->packSize)); i2++)
+            for (int i = 0; turn(i < self->packSize); i++)
             {
-                if (int16_t(self->items[i2]) == a1)
-                    return i2;
+                if (self->items[i] == a1)
+                    return i;
             }
         }
         if (a1 >= 81 && a1 < 132)
         {
-            for (int i3 = 0; turn(i3 < 40); i3++)
+            for (int i = 0; turn(i < 40); i++)
             {
-                if (int16_t(Pointer<AttachList>((i3 << 5) + self.address + 34044)->itemId) == a1)
-                    return i3;
+                if (self->attachStock[i].itemId == a1)
+                    return i;
             }
         }
         if (a1 >= 257)
         {
-            for (int i4 = 0; turn(i4 < int8_t(self->partySize)); i4++)
+            for (int i = 0; turn(i < self->partySize); i++)
             {
-                for (int i5 = 0; turn(i5 < 10); i5++)
+                for (int i2 = 0; turn(i2 < 10); i2++)
                 {
-                    if (int16_t(Pointer<WeaponHave>(i5 * 248 + (i4 * 2728 + self.address) + 17676)->weaponId) == a1)
-                        return i5;
+                    if (self->charaWeapons[i].weapons[i2].weaponId == a1)
+                        return i2;
                 }
             }
         }
@@ -498,31 +400,30 @@ namespace dc::game
             int i = 0;
             for (int i2 = 0; turn(i2 < 100); i2++)
             {
-                int items = int16_t(self->items[i2]);
+                int items = self->items[i2];
                 if (items >= 132 && items < 257)
                     i++;
             }
-            for (int i3 = 0; turn(i3 < 3); i3++)
+            for (int i2 = 0; turn(i2 < 3); i2++)
             {
-                Pointer<CDngStatusData> dngStatusData((i3 << 1) + self.address);
-                if (int16_t(dngStatusData->slotItems[0]) != -1)
-                    i += int16_t(dngStatusData->slotCounts[0]);
+                if (self->slotItems[i2] != -1)
+                    i += self->slotCounts[i2];
             }
-            if (i >= int8_t(self->packSize))
+            if (i >= self->packSize)
                 return 1;
         }
         if (a1 < 81)
             return 0;
         if (a1 >= 132)
             return 0;
-        int i4 = 0;
-        for (int i5 = 0; turn(i5 < 40); i5++)
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 40); i2++)
         {
-            int itemId = int16_t(Pointer<AttachList>((i5 << 5) + self.address + 34044)->itemId);
+            int itemId = self->attachStock[i2].itemId;
             if (itemId >= 81 && itemId < 132)
-                i4++;
+                i++;
         }
-        if (i4 < 40)
+        if (i < 40)
             return 0;
         return 2;
     }
@@ -531,24 +432,16 @@ namespace dc::game
     // fits).
     DC_FUNCTION(0x1be060, "GetItem__14CDngStatusDataFii", int, CDngStatusData_GetItem, (Pointer<CDngStatusData> self, int a1, int a2))
     {
-        int i, n, n2, i2, i3, i4, itemDataToHaveCopy, i5, n3, i6;
-        int i7, i8, itemId, n4, i9, n5, n6, i10, i11;
-        Pointer<CDngStatusData> dngStatusData, dngStatusData2, dngStatusData3;
-        Pointer<AttachList> attachList;
-        Pointer<WeaponHave> weaponHave;
-        printf(int(0x29bda0), a1, a2);
+        printf(int(0x29bda0 /* "GetITEM No === %d\n" */), a1, a2);
         if (a1 >= 132 && a1 < 257)
         {
-            i = 0;
+            int i = 0;
             for (;;)
             {
                 if (i >= 103)
                     goto L1;
                 loopTurned();
-                n = i << 1;
-                dngStatusData = Pointer<CDngStatusData>(n + self.address);
-                n2 = dngStatusData.address + 17262;
-                if (int16_t(dngStatusData->items[0]) < 132)
+                if (self->items[i] < 132)
                     break;
                 i++;
             }
@@ -557,209 +450,174 @@ namespace dc::game
                 self->gotItemEE = 1;
                 return 0;
             }
-            i2 = 0;
-            for (i3 = 0; turn(i3 < 103); i3++)
+            int i2 = 0;
+            for (int i3 = 0; turn(i3 < 103); i3++)
             {
-                if (int16_t(self->items[i3]) >= 132)
+                if (self->items[i3] >= 132)
                     i2++;
             }
-            for (i4 = 0; turn(i4 < 3); i4++)
+            for (int i3 = 0; turn(i3 < 3); i3++)
             {
-                dngStatusData2 = Pointer<CDngStatusData>((i4 << 1) + self.address);
-                if (int16_t(dngStatusData2->slotItems[0]) != -1)
-                    i2 += int16_t(dngStatusData2->slotCounts[0]);
+                if (self->slotItems[i3] != -1)
+                    i2 += self->slotCounts[i3];
             }
-            if (int8_t(self->packSize) < i2 + 1)
+            if (self->packSize < i2 + 1)
                 self->stockFull = 1;
-            itemDataToHaveCopy = ItemDataToHaveCopy(a1);
+            int itemDataToHaveCopy = ItemDataToHaveCopy(a1);
             if (self->stockFull)
             {
-                for (i5 = 0; turn(i5 < 3); i5++)
+                for (int i3 = 0; turn(i3 < 3); i3++)
                 {
-                    dngStatusData3 = Pointer<CDngStatusData>(((int8_t(self->packSize) + i5) << 1) + self.address);
-                    n3 = dngStatusData3.address + 17262;
-                    if (int16_t(dngStatusData3->items[0]) == -1)
+                    Pointer<CDngStatusData> dngStatusData(((self->packSize + i3) << 1) + self.address);
+                    if (dngStatusData->items[0] == -1)
                     {
-                        Element(CDngStatusData, items, uint32_t(n3)) = a1;
-                        self->itemCounts[int8_t(self->packSize) + i5] = itemDataToHaveCopy;
+                        dngStatusData->items[0] = a1;
+                        self->itemCounts[self->packSize + i3] = itemDataToHaveCopy;
                         return i;
                     }
                 }
             }
             else
             {
-                Element(CDngStatusData, items, uint32_t(n2)) = a1;
-                Pointer<CDngStatusData>(n + self.address)->itemCounts[0] = itemDataToHaveCopy;
+                self->items[i] = a1;
+                self->itemCounts[i] = itemDataToHaveCopy;
             }
             return i;
         }
     L1:
         if (a1 >= 81 && a1 < 132)
         {
-            i6 = 0;
-            for (;;)
+            for (int i = 0; turn(i < 43); i++)
             {
-                if (i6 >= 43)
-                    goto L2;
-                loopTurned();
-                attachList = Pointer<AttachList>((i6 << 5) + self.address + 34044);
-                if (int16_t(attachList->itemId) < 81)
-                    break;
-                i6++;
+                if (self->attachStock[i].itemId < 81)
+                {
+                    self->attachStock[i].itemId = a1;
+                    SetAttachMentValue(a1, i, int16_t(a2), 0);
+                    int i2 = 0;
+                    for (int i3 = 0; turn(i3 < 43); i3++)
+                    {
+                        int itemId = self->attachStock[i3].itemId;
+                        if (itemId >= 81 && itemId < 132)
+                            i2++;
+                    }
+                    if (i2 >= 41)
+                        self->stockFull++;
+                    return i;
+                }
             }
-            attachList->itemId = a1;
-            SetAttachMentValue(a1, i6, int16_t(a2), 0);
-            i7 = 0;
-            for (i8 = 0; turn(i8 < 43); i8++)
-            {
-                itemId = int16_t(Pointer<AttachList>((i8 << 5) + self.address + 34044)->itemId);
-                if (itemId >= 81 && itemId < 132)
-                    i7++;
-            }
-            if (i7 >= 41)
-                self->stockFull++;
-            return i6;
         }
-    L2:
         if (a1 >= 257)
         {
-            printf(int(0x29bdc0), a1);
-            n4 = int8_t(*Pointer<uint8_t>(a1 * 76 + 0x275a7e));
-            i9 = 0;
+            printf(int(0x29bdc0 /* "get weapon!! %d\n" */), a1);
+            int n = int8_t(ItemPutListTbl12[a1 * 76 + 750]);
+            int i = 0;
             for (;;)
             {
-                if (i9 >= 11)
-                    goto L3;
+                if (i >= 11)
+                    return -1;
                 loopTurned();
-                n5 = n4 * 2728 + self.address;
-                weaponHave = Pointer<WeaponHave>(n5 + 17676);
-                n6 = i9 * 248;
-                if (int16_t(Pointer<WeaponHave>(weaponHave.address + n6)->weaponId) < 257)
+                if (self->charaWeapons[n].weapons[i].weaponId < 257)
                     break;
-                i9++;
+                i++;
             }
-            WepDataListToHaveCopy(a1, n5 + n6 + 17676);
-            i10 = 0;
-            for (i11 = 0; turn(i11 < 10); i11++)
+            WepDataListToHaveCopy(a1, AddressOf(self, charaWeapons[n].weapons[i]));
+            int i2 = 0;
+            for (int i3 = 0; turn(i3 < 10); i3++)
             {
-                if (int16_t(weaponHave[i11].weaponId) >= 257)
-                    i10++;
+                if (self->charaWeapons[n].weapons[i3].weaponId >= 257)
+                    i2++;
             }
-            if (i10 >= 10)
+            if (i2 >= 10)
                 self->stockFull = 1;
-            return i9;
+            return i;
         }
-    L3:
         return -1;
     }
 
     // void CDngStatusData::LostGateKey(): the gate key taken away.
-    DC_FUNCTION(0x1bdbc0, "LostGateKey__14CDngStatusDataFv", void, CDngStatusData_LostGateKey, (int self))
+    DC_FUNCTION(0x1bdbc0, "LostGateKey__14CDngStatusDataFv", void, CDngStatusData_LostGateKey, (Pointer<CDngStatusData> self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 103); i++)
         {
-            if (i >= 103)
-                return;
-            loopTurned();
-            Pointer<CDngStatusData> dngStatusData((i << 1) + self);
-            int n = dngStatusData.address + 17262;
-            if (int16_t(dngStatusData->items[0]) == 195)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 196)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 198)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 201)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 202)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 203)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 204)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 205)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            if (int16_t(Element(CDngStatusData, items, uint32_t(n))) == 206)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            int items = int16_t(Element(CDngStatusData, items, uint32_t(n)));
+            if (self->items[i] == 195)
+                self->items[i] = -1;
+            if (self->items[i] == 196)
+                self->items[i] = -1;
+            if (self->items[i] == 198)
+                self->items[i] = -1;
+            if (self->items[i] == 201)
+                self->items[i] = -1;
+            if (self->items[i] == 202)
+                self->items[i] = -1;
+            if (self->items[i] == 203)
+                self->items[i] = -1;
+            if (self->items[i] == 204)
+                self->items[i] = -1;
+            if (self->items[i] == 205)
+                self->items[i] = -1;
+            if (self->items[i] == 206)
+                self->items[i] = -1;
+            int items = self->items[i];
             if (items >= 216 && items < 223)
-                Element(CDngStatusData, items, uint32_t(n)) = 65535;
-            i++;
+                self->items[i] = -1;
         }
     }
 
     // void CDngStatusData::GetAtraData(int, int, int): a floor's Atla data.
-    DC_FUNCTION(0x1bf950, "GetAtraData__14CDngStatusDataFiii", void, CDngStatusData_GetAtraData, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1bf950, "GetAtraData__14CDngStatusDataFiii", void, CDngStatusData_GetAtraData, (Pointer<CDngStatusData> self, int a1, int a2, int a3))
     {
-        int i, n, n2, n3, i2, n4, n5, n6;
-        Pointer<CDngStatusData> dngStatusData, dngStatusData2;
         if (a1 >= 6)
             return;
-        i = 0;
+        int i = 0;
         for (;;)
         {
             if (i >= 8)
-                goto L1;
+            {
+                int i2 = 0;
+                for (;;)
+                {
+                    if (i2 >= 8)
+                        return;
+                    loopTurned();
+                    if (self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] == -2)
+                        break;
+                    i2++;
+                }
+                self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] = -3;
+                self->atlaKinds[a3 + a1 * 100].left--;
+                if (self->atlaKinds[a3 + a1 * 100].left)
+                    return;
+                self->atlaKinds[a3 + a1 * 100].id = -1;
+                return;
+            }
             loopTurned();
-            dngStatusData = Pointer<CDngStatusData>((i << 2) + ((a2 << 5) + (a1 * 1280 + self)));
-            n = dngStatusData.address + 632;
-            if (dngStatusData->atlaSlots[0] == a3)
+            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i)] == a3)
                 break;
             i++;
         }
-        Element(CDngStatusData, atlaSlots, uint32_t(n)) = -3;
-        n2 = a1 * 15;
-        n3 = a3 * 12 + (n2 * 80 + self);
-        Member(AtlaKind, left, uint32_t(n3 + 8320))--;
-        if (Member(AtlaKind, left, uint32_t(n3 + 8320)))
+        self->atlaSlots[a1 * 320 + (a2 * 8 + i)] = -3;
+        self->atlaKinds[a3 + a1 * 100].left--;
+        if (self->atlaKinds[a3 + a1 * 100].left)
             return;
-        Pointer<AtlaKind>(n3 + 8312)->id = -1;
-        return;
-    L1:
-        i2 = 0;
-        for (;;)
-        {
-            if (i2 >= 8)
-                return;
-            loopTurned();
-            dngStatusData2 = Pointer<CDngStatusData>((i2 << 2) + ((a2 << 5) + (a1 * 1280 + self)));
-            n4 = dngStatusData2.address + 632;
-            if (dngStatusData2->atlaSlots[0] == 0xfffffffe)
-                break;
-            i2++;
-        }
-        Element(CDngStatusData, atlaSlots, uint32_t(n4)) = -3;
-        n5 = a1 * 15;
-        n6 = a3 * 12 + (n5 * 80 + self);
-        Member(AtlaKind, left, uint32_t(n6 + 8320))--;
-        if (Member(AtlaKind, left, uint32_t(n6 + 8320)))
-            return;
-        Pointer<AtlaKind>(n6 + 8312)->id = -1;
+        self->atlaKinds[a3 + a1 * 100].id = -1;
     }
 
     // void CUserStatus::Init(): a character's status set up, its event flags cleared.
     DC_FUNCTION(0x1bede0, "Init__11CUserStatusFv", void, CUserStatus_Init, (Pointer<CDngStatusData> self))
     {
         for (int i = 0; turn(i < 6); i++)
-            self->thirst[i] = 0;
+            self->thirst[i] = 0.0f;
         self->word8B08 = 0;
         self->pickUpShown = 0;
         self->limitZone = -1;
         CUserStatus_ClearEventFlag(self);
-        for (int i2 = 0; turn(i2 < 6); i2++)
-            self->lifeSteps[i2] = 0;
-        int i3 = 0;
-        for (;;)
+        for (int i = 0; turn(i < 6); i++)
+            self->lifeSteps[i] = 0;
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i3 >= 6)
-                return;
-            loopTurned();
-            Pointer<CDngStatusData> dngStatusData((i3 << 2) + self.address);
-            dngStatusData->userWords8A8C[0] = 0;
-            dngStatusData->userWords8A74[0] = 0;
-            self->waterSteps[i3] = 0;
-            i3++;
+            self->userWords8A8C[i] = 0;
+            self->userWords8A74[i] = 0;
+            self->waterSteps[i] = 0;
         }
     }
 
@@ -768,229 +626,189 @@ namespace dc::game
     {
         if (self->pickUpShown)
             return;
-        Float f = asFloat(*Pointer<uint32_t>(0x2a1aa4)) * (1.0f + asFloat(*Pointer<uint32_t>(0x2a1a8c)) * Float(int8_t(self->dungeon)));
+        Float f2 = 0.003f * (1.0f + 0.2f * Float(self->dungeon));
         if (!self->word8B08 && !a1)
         {
-            Pointer<CDngStatusData> dngStatusData((int8_t(self->chara) << 2) + self.address);
-            int n = dngStatusData.address + 17156;
-            if (asFloat(dngStatusData->water[0]) <= 0.0f)
-                Element(CDngStatusData, water, uint32_t(n)) = 0;
+            Pointer<CDngStatusData> dngStatusData((self->chara << 2) + self.address);
+            if (dngStatusData->water[0] <= 0.0f)
+                dngStatusData->water[0] = 0.0f;
             else
             {
                 if (self->limitZone == 11)
-                    f = 5.0f * f;
-                int statusFlags = int16_t(Pointer<WeaponHave>(world().nowWeaponHave)->statusFlags);
+                    f2 = 5.0f * f2;
+                int statusFlags = world().nowWeaponHave->statusFlags;
                 if (statusFlags & 8)
-                    f *= asFloat(*Pointer<uint32_t>(0x2a19f0));
+                    f2 *= 0.8f;
                 if (statusFlags & 16)
-                    f *= 2.0f;
+                    f2 *= 2.0f;
                 if (!a1)
-                    Element(CDngStatusData, water, uint32_t(n)) = (asFloat(Element(CDngStatusData, water, uint32_t(n))) - f).bits;
-                Pointer<CDngStatusData> dngStatusData2((int8_t(self->chara) << 2) + self.address);
-                int n2 = dngStatusData2.address + 17156;
-                if (asFloat(dngStatusData2->water[0]) <= 0.0f)
-                    Element(CDngStatusData, water, uint32_t(n2)) = 0;
+                    dngStatusData->water[0] -= f2;
+                Pointer<CDngStatusData> dngStatusData2((self->chara << 2) + self.address);
+                if (dngStatusData2->water[0] <= 0.0f)
+                    dngStatusData2->water[0] = 0.0f;
             }
-            Pointer<CDngStatusData> dngStatusData3((int8_t(self->chara) << 2) + self.address);
-            if (asFloat(dngStatusData3->water[0]) <= 0.0f)
-                dngStatusData3->thirst[0] = (asFloat(dngStatusData3->thirst[0]) + asFloat(*Pointer<uint32_t>(0x2a1aa8))).bits;
-            int n3 = (int8_t(self->chara) << 2) + self.address + 35568;
-            if (asFloat(Element(CDngStatusData, thirst, uint32_t(n3))) >= 1.0f)
+            Pointer<CDngStatusData> dngStatusData2((self->chara << 2) + self.address);
+            if (dngStatusData2->water[0] <= 0.0f)
+                dngStatusData2->thirst[0] += 0.008333334f;
+            int n = int(AddressOf(self, thirst[self->chara]).address);
+            if (Element(CDngStatusData, thirst, uint32_t(n)) >= 1.0f)
             {
-                Element(CDngStatusData, thirst, uint32_t(n3)) = 0;
-                CUserStatus_AddNowLife(self, int8_t(self->chara), -1, 10.0f);
+                Element(CDngStatusData, thirst, uint32_t(n)) = 0.0f;
+                CUserStatus_AddNowLife(self, self->chara, -1, 10.0f);
             }
         }
         for (int i = 0; turn(i < 6); i++)
         {
-            int n4 = i << 1;
-            Pointer<CDngStatusData> dngStatusData4(n4 + self.address);
-            int n5 = dngStatusData4.address + 35554;
-            int waterSteps = int16_t(Element(CDngStatusData, waterSteps, uint32_t(n5)));
+            int waterSteps = self->waterSteps[i];
             if (waterSteps)
             {
-                Pointer<CDngStatusData> dngStatusData5((i << 2) + self.address);
-                int n6 = dngStatusData5.address + 17156;
-                dngStatusData5->water[0] = (asFloat(dngStatusData5->water[0]) + Float(waterSteps)).bits;
-                if (int16_t(Element(CDngStatusData, waterSteps, uint32_t(n5))) < 0)
+                self->water[i] += Float(waterSteps);
+                if (self->waterSteps[i] < 0)
                 {
-                    Float f2 = Float(int16_t(dngStatusData4->nextWater[0]));
-                    if (asFloat(Element(CDngStatusData, water, uint32_t(n6))) <= f2)
+                    Float f3 = Float(self->nextWater[i]);
+                    if (self->water[i] <= f3)
                     {
-                        Element(CDngStatusData, water, uint32_t(n6)) = f2.bits;
-                        Element(CDngStatusData, waterSteps, uint32_t(n5)) = 0;
+                        self->water[i] = f3;
+                        self->waterSteps[i] = 0;
                     }
                 }
-                if (int16_t(Element(CDngStatusData, waterSteps, uint32_t(n5))) > 0)
+                if (self->waterSteps[i] > 0)
                 {
-                    Float f3 = Float(int16_t(Pointer<CDngStatusData>(n4 + self.address)->nextWater[0]));
-                    if (asFloat(Element(CDngStatusData, water, uint32_t(n6))) >= f3)
+                    Float f3 = Float(self->nextWater[i]);
+                    if (self->water[i] >= f3)
                     {
-                        Element(CDngStatusData, water, uint32_t(n6)) = f3.bits;
-                        Element(CDngStatusData, waterSteps, uint32_t(n5)) = 0;
+                        self->water[i] = f3;
+                        self->waterSteps[i] = 0;
                     }
                 }
             }
         }
-        int i2 = 0;
-        for (;;)
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i2 >= 6)
-                return;
-            loopTurned();
-            int n7 = i2 << 1;
-            Pointer<CDngStatusData> dngStatusData6(n7 + self.address);
-            int n8 = dngStatusData6.address + 35432;
-            int lifeSteps = int16_t(Element(CDngStatusData, lifeSteps, uint32_t(n8)));
+            int lifeSteps = self->lifeSteps[i];
             if (lifeSteps)
             {
-                int n9 = dngStatusData6.address + 18;
-                dngStatusData6->hp[0] += lifeSteps;
-                if (int16_t(Element(CDngStatusData, lifeSteps, uint32_t(n8))) < 0)
+                self->hp[i] += lifeSteps;
+                if (self->lifeSteps[i] < 0)
                 {
-                    int nextLife = int16_t(dngStatusData6->nextLife[0]);
-                    if (nextLife >= int16_t(Element(CDngStatusData, hp, uint32_t(n9))))
+                    int nextLife = self->nextLife[i];
+                    if (nextLife >= self->hp[i])
                     {
-                        Element(CDngStatusData, hp, uint32_t(n9)) = nextLife;
-                        Element(CDngStatusData, lifeSteps, uint32_t(n8)) = 0;
+                        self->hp[i] = nextLife;
+                        self->lifeSteps[i] = 0;
                     }
                 }
-                if (int16_t(Element(CDngStatusData, lifeSteps, uint32_t(n8))) > 0)
+                if (self->lifeSteps[i] > 0)
                 {
-                    int nextLife2 = int16_t(Pointer<CDngStatusData>(n7 + self.address)->nextLife[0]);
-                    if (int16_t(Element(CDngStatusData, hp, uint32_t(n9))) >= nextLife2)
+                    int nextLife = self->nextLife[i];
+                    if (self->hp[i] >= nextLife)
                     {
-                        Element(CDngStatusData, hp, uint32_t(n9)) = nextLife2;
-                        Element(CDngStatusData, lifeSteps, uint32_t(n8)) = 0;
+                        self->hp[i] = nextLife;
+                        self->lifeSteps[i] = 0;
                     }
                 }
             }
-            i2++;
         }
     }
 
     // void CUserStatus::AddNowLife(int, short, float): life added or taken.
-    DC_FUNCTION(0x1be710, "AddNowLife__11CUserStatusFisf", void, CUserStatus_AddNowLife, (int self, int a1, int a2, Float a3))
+    DC_FUNCTION(0x1be710, "AddNowLife__11CUserStatusFisf", void, CUserStatus_AddNowLife, (Pointer<CDngStatusData> self, int a1, int a2, Float a3))
     {
-        int n = a1 << 1;
-        Pointer<CDngStatusData> dngStatusData(n + self);
-        int n2 = dngStatusData.address + 35432;
-        if (Element(CDngStatusData, lifeSteps, uint32_t(n2)))
+        if (self->lifeSteps[a1])
         {
-            dngStatusData->hp[0] = dngStatusData->nextLife[0];
-            Element(CDngStatusData, lifeSteps, uint32_t(n2)) = 0;
+            self->hp[a1] = uint16_t(self->nextLife[a1]);
+            self->lifeSteps[a1] = 0;
         }
         if (0.0f == a3)
         {
-            Pointer<CDngStatusData> dngStatusData2(n + self);
-            int n3 = dngStatusData2.address + 18;
-            dngStatusData2->hp[0] += a2;
-            if (int16_t(dngStatusData2->hp[0]) <= 0)
-                Element(CDngStatusData, hp, uint32_t(n3)) = 0;
-            int hpMax = int16_t(Pointer<CDngStatusData>(n + self)->hpMax[0]);
-            if (int16_t(Element(CDngStatusData, hp, uint32_t(n3))) < hpMax)
+            self->hp[a1] += a2;
+            if (self->hp[a1] <= 0)
+                self->hp[a1] = 0;
+            int hpMax = self->hpMax[a1];
+            if (self->hp[a1] < hpMax)
                 return;
-            Element(CDngStatusData, hp, uint32_t(n3)) = hpMax;
+            self->hp[a1] = hpMax;
             return;
         }
-        Pointer<CDngStatusData> dngStatusData3(n + self);
-        int n4 = dngStatusData3.address + 18;
-        int n5 = dngStatusData3.address + 35420;
-        Element(CDngStatusData, nextLife, uint32_t(n5)) = int16_t(dngStatusData3->hp[0]) + a2;
-        if (int16_t(Element(CDngStatusData, nextLife, uint32_t(n5))) <= 0)
-            Element(CDngStatusData, nextLife, uint32_t(n5)) = 0;
-        int hpMax2 = int16_t(Pointer<CDngStatusData>(n + self)->hpMax[0]);
-        if (int16_t(Element(CDngStatusData, nextLife, uint32_t(n5))) >= hpMax2)
-            Element(CDngStatusData, nextLife, uint32_t(n5)) = hpMax2;
-        Element(CDngStatusData, lifeSteps, uint32_t(n2)) = fptosi(a3 * (Float(int16_t(Element(CDngStatusData, nextLife, uint32_t(n5))) - int16_t(Element(CDngStatusData, hp, uint32_t(n4)))) / 100.0f));
-        if (Element(CDngStatusData, lifeSteps, uint32_t(n2)))
+        self->nextLife[a1] = self->hp[a1] + a2;
+        if (self->nextLife[a1] <= 0)
+            self->nextLife[a1] = 0;
+        int hpMax = self->hpMax[a1];
+        if (self->nextLife[a1] >= hpMax)
+            self->nextLife[a1] = hpMax;
+        self->lifeSteps[a1] = fptosi(a3 * (Float(self->nextLife[a1] - self->hp[a1]) / 100.0f));
+        if (self->lifeSteps[a1])
             return;
-        if (int16_t(Element(CDngStatusData, nextLife, uint32_t(n5))) - int16_t(Element(CDngStatusData, hp, uint32_t(n4))) < 0)
+        if (self->nextLife[a1] - self->hp[a1] < 0)
         {
-            Element(CDngStatusData, lifeSteps, uint32_t(n2)) = 65535;
+            self->lifeSteps[a1] = -1;
             return;
         }
-        Element(CDngStatusData, lifeSteps, uint32_t(n2)) = 1;
+        self->lifeSteps[a1] = 1;
     }
 
     // void CUserStatus::SetNextLife(int, short, float): the life to reach set.
-    DC_FUNCTION(0x1be900, "SetNextLife__11CUserStatusFisf", void, CUserStatus_SetNextLife, (int self, int a1, int a2, Float a3))
+    DC_FUNCTION(0x1be900, "SetNextLife__11CUserStatusFisf", void, CUserStatus_SetNextLife, (Pointer<CDngStatusData> self, int a1, int a2, Float a3))
     {
-        int n = a1 << 1;
-        Pointer<CDngStatusData> dngStatusData(n + self);
-        int n2 = dngStatusData.address + 35432;
-        if (Element(CDngStatusData, lifeSteps, uint32_t(n2)))
+        if (self->lifeSteps[a1])
         {
-            dngStatusData->hp[0] = dngStatusData->nextLife[0];
-            Element(CDngStatusData, lifeSteps, uint32_t(n2)) = 0;
+            self->hp[a1] = uint16_t(self->nextLife[a1]);
+            self->lifeSteps[a1] = 0;
         }
         if (int16_t(a2) <= 0)
             a2 = 0;
-        int hpMax = int16_t(Pointer<CDngStatusData>(n + self)->hpMax[0]);
+        int hpMax = self->hpMax[a1];
         if (int16_t(a2) >= hpMax)
             a2 = int16_t(hpMax);
         if (0.0f == a3)
         {
-            Pointer<CDngStatusData>(n + self)->hp[0] = a2;
+            self->hp[a1] = a2;
             return;
         }
-        Pointer<CDngStatusData> dngStatusData2(n + self);
-        int n3 = dngStatusData2.address + 35420;
-        Element(CDngStatusData, nextLife, uint32_t(n3)) = a2;
-        int n4 = dngStatusData2.address + 18;
-        Element(CDngStatusData, lifeSteps, uint32_t(n2)) = fptosi(a3 * (Float(int16_t(Element(CDngStatusData, nextLife, uint32_t(n3))) - int16_t(dngStatusData2->hp[0])) / 100.0f));
-        if (Element(CDngStatusData, lifeSteps, uint32_t(n2)))
+        self->nextLife[a1] = a2;
+        self->lifeSteps[a1] = fptosi(a3 * (Float(self->nextLife[a1] - self->hp[a1]) / 100.0f));
+        if (self->lifeSteps[a1])
             return;
-        if (int16_t(Element(CDngStatusData, nextLife, uint32_t(n3))) - int16_t(Element(CDngStatusData, hp, uint32_t(n4))) < 0)
+        if (self->nextLife[a1] - self->hp[a1] < 0)
         {
-            Element(CDngStatusData, lifeSteps, uint32_t(n2)) = 65535;
+            self->lifeSteps[a1] = -1;
             return;
         }
-        Element(CDngStatusData, lifeSteps, uint32_t(n2)) = 1;
+        self->lifeSteps[a1] = 1;
     }
 
     // void CUserStatus::AddDrink(int, short, float): water drunk.
     DC_FUNCTION(0x1be510, "AddDrink__11CUserStatusFisf", void, CUserStatus_AddDrink, (Pointer<CDngStatusData> self, int a1, int a2, Float a3))
     {
-        int n = a1 << 1;
-        Pointer<CDngStatusData> dngStatusData(n + self.address);
-        int n2 = dngStatusData.address + 35554;
-        if (Element(CDngStatusData, waterSteps, uint32_t(n2)))
+        if (self->waterSteps[a1])
         {
-            self->water[a1] = Float(int16_t(dngStatusData->nextWater[0])).bits;
-            Element(CDngStatusData, waterSteps, uint32_t(n2)) = 0;
+            self->water[a1] = Float(self->nextWater[a1]);
+            self->waterSteps[a1] = 0;
         }
         if (0.0f == a3)
         {
-            Pointer<CDngStatusData> dngStatusData2((a1 << 2) + self.address);
-            int n3 = dngStatusData2.address + 17156;
-            dngStatusData2->water[0] = (asFloat(dngStatusData2->water[0]) + Float(a2)).bits;
-            Float waterMax = asFloat(dngStatusData2->waterMax[0]);
-            if (asFloat(dngStatusData2->water[0]) < waterMax)
+            self->water[a1] += Float(a2);
+            Float waterMax = self->waterMax[a1];
+            if (self->water[a1] < waterMax)
                 return;
-            Element(CDngStatusData, water, uint32_t(n3)) = waterMax.bits;
+            self->water[a1] = waterMax;
             return;
         }
-        int n4 = a1 << 2;
-        Pointer<CDngStatusData> dngStatusData3(n4 + self.address);
-        int n5 = dngStatusData3.address + 17156;
-        int fptosi2 = fptosi(asFloat(dngStatusData3->water[0]) + Float(a2));
-        int n6 = n + self.address + 35542;
-        Element(CDngStatusData, nextWater, uint32_t(n6)) = fptosi2;
-        if (int16_t(Element(CDngStatusData, nextWater, uint32_t(n6))) <= 0)
-            Element(CDngStatusData, nextWater, uint32_t(n6)) = 0;
-        Float waterMax2 = asFloat(Pointer<CDngStatusData>(n4 + self.address)->waterMax[0]);
-        if (Float(int16_t(Element(CDngStatusData, nextWater, uint32_t(n6)))) >= waterMax2)
-            Element(CDngStatusData, nextWater, uint32_t(n6)) = fptosi(waterMax2);
-        Element(CDngStatusData, waterSteps, uint32_t(n2)) = fptosi(a3 * ((Float(int16_t(Element(CDngStatusData, nextWater, uint32_t(n6)))) - asFloat(Element(CDngStatusData, water, uint32_t(n5)))) / 100.0f));
-        if (Element(CDngStatusData, waterSteps, uint32_t(n2)))
+        self->nextWater[a1] = fptosi(self->water[a1] + Float(a2));
+        if (self->nextWater[a1] <= 0)
+            self->nextWater[a1] = 0;
+        Float waterMax = self->waterMax[a1];
+        if (Float(self->nextWater[a1]) >= waterMax)
+            self->nextWater[a1] = fptosi(waterMax);
+        self->waterSteps[a1] = fptosi(a3 * ((Float(self->nextWater[a1]) - self->water[a1]) / 100.0f));
+        if (self->waterSteps[a1])
             return;
-        if (Float(int16_t(Element(CDngStatusData, nextWater, uint32_t(n6)))) - asFloat(Element(CDngStatusData, water, uint32_t(n5))) < 0.0f)
+        if (Float(self->nextWater[a1]) - self->water[a1] < 0.0f)
         {
-            Element(CDngStatusData, waterSteps, uint32_t(n2)) = 65535;
+            self->waterSteps[a1] = -1;
             return;
         }
-        Element(CDngStatusData, waterSteps, uint32_t(n2)) = 1;
+        self->waterSteps[a1] = 1;
     }
 
     // void CDngMessageMan::LimmitZone(): the restriction zone's message by the dungeon's status (UserStatus, gp -
@@ -998,15 +816,15 @@ namespace dc::game
     DC_FUNCTION(0x1b5b90, "LimmitZone__14CDngMessageManFv", void, CDngMessageMan_LimmitZone, (Pointer<CDngMessageMan> self))
     {
         World &w = world();
-        int limitZone = Pointer<CDngStatusData>(w.dunStatus)->limitZone;
+        int limitZone = w.dunStatus->limitZone;
         if (limitZone >= 0 && limitZone < 6)
         {
             self->messageId = 11;
-            self->itemName1 = int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara) + 50;
+            self->itemName1 = w.dunStatus->chara + 50;
         }
-        if (Pointer<CDngStatusData>(w.dunStatus)->limitZone == 10)
+        if (w.dunStatus->limitZone == 10)
             self->messageId = 13;
-        if (Pointer<CDngStatusData>(w.dunStatus)->limitZone == 11)
+        if (w.dunStatus->limitZone == 11)
             self->messageId = 14;
         self->framesLeft = 240;
         self->altWindow = 0;
@@ -1016,7 +834,7 @@ namespace dc::game
     // AtraChipGet).
     DC_FUNCTION(0x1b7470, "getAtraToSaveData__FiiP9CSaveDataii", void, getAtraToSaveData, (int a0, int a1, int a2, int a3, int a4))
     {
-        printf(int(0x29bc70), a0, a2, a3, a4);
+        printf(int(0x29bc70 /* "GET ATRA [%d] !!\n" */), a0, a2, a3, a4);
         if (a0 < 40)
             CSaveData_AtraPartsGet(a2, a3, a0);
         else
@@ -1030,71 +848,54 @@ namespace dc::game
         World &w = world();
         if (a0 >= 6)
             return;
-        int n = a0 << 2;
-        int lists = Element(AtlaKindLists, lists, uint32_t(n + 0x25df30));
-        int splitFloors = Element(AtlaFloorRanges, splitFloors, uint32_t(n + 0x279e20));
-        uint32_t endFloors = Element(AtlaFloorRanges, endFloors, uint32_t(n + 0x279e40));
+        Pointer<AtlaKind> lists = Element(AtlaKindLists, lists, (AtraAppearData + a0 * 4).address);
+        int splitFloors = Element(AtlaFloorRanges, splitFloors, (CenterFloorTbl + a0 * 4).address);
+        uint32_t endFloors = Element(AtlaFloorRanges, endFloors, (MaxFloorTbl + a0 * 4).address);
         int i = 0;
         int i2 = 0;
         int i3 = 0;
-        for (;;)
+        while (turn(lists[i].id != -1))
         {
-            int n2 = i * 12;
-            if (Pointer<AtlaKind>(lists + n2)->id == 0xffffffff)
-                break;
-            loopTurned();
-            Pointer<AtlaKind> atlaKind(n2 + lists);
-            int floorSpec = atlaKind->floorSpec;
+            int floorSpec = lists[i].floorSpec;
             if (floorSpec == -1)
-                i2 += int(atlaKind->left);
+                i2 += lists[i].left;
             if (floorSpec == -2)
-                i3 += int(Pointer<AtlaKind>(n2 + lists)->left);
+                i3 += lists[i].left;
             if (floorSpec != -1 && floorSpec != -2)
                 CDngStatusData_SetGetAtra(w.dunStatus, a0, floorSpec - 1, i);
             i++;
         }
-        int fptosi2;
         for (int i4 = 0; turn(i4 < i2); i4++)
         {
-            int n3 = 0;
-            while (turn(!n3))
+            int n = 0;
+            while (turn(!n))
             {
-                fptosi2 = fptosi(Float(splitFloors - 1) * Float(rand()) / 2.1474836e+09f);
+                int fptosi2 = fptosi(Float(splitFloors - 1) * Float(rand()) / 2.1474836e+09f);
                 if (CDngStatusData_GetMaxAtraNum(w.dunStatus, a0, fptosi2) < 8 && chkAtraFloor(a0, fptosi2 + 1))
                 {
                     CDngStatusData_SetGetAtra(w.dunStatus, a0, fptosi2, -2);
-                    n3 = 1;
+                    n = 1;
                 }
             }
         }
-        int n5;
-        for (int i5 = 0; turn(i5 < i3); i5++)
+        for (int i4 = 0; turn(i4 < i3); i4++)
         {
-            int n4 = 0;
-            while (turn(!n4))
+            int n = 0;
+            while (turn(!n))
             {
-                n5 = fptosi(Float(int(endFloors - splitFloors - 1)) * Float(rand()) / 2.1474836e+09f) + splitFloors;
-                if (CDngStatusData_GetMaxAtraNum(w.dunStatus, a0, n5) < 8 && chkAtraFloor(a0, n5 + 1))
+                int n2 = fptosi(Float(int(endFloors - splitFloors - 1)) * Float(rand()) / 2.1474836e+09f) + splitFloors;
+                if (CDngStatusData_GetMaxAtraNum(w.dunStatus, a0, n2) < 8 && chkAtraFloor(a0, n2 + 1))
                 {
-                    CDngStatusData_SetGetAtra(w.dunStatus, a0, n5, -2);
-                    n4 = 1;
+                    CDngStatusData_SetGetAtra(w.dunStatus, a0, n2, -2);
+                    n = 1;
                 }
             }
         }
-        int i6 = 0;
-        for (;;)
+        for (int i4 = 0; turn(i4 < i); i4++)
         {
-            if (i6 >= i)
-                return;
-            loopTurned();
-            int n6 = i6 * 12;
-            Pointer<AtlaKind> atlaKind2(lists + n6);
-            int n7 = a0 * 15;
-            int n8 = n7 * 80;
-            Pointer<AtlaKind>(n6 + (n8 + w.dunStatus) + 8312)->id = atlaKind2->id;
-            Member(AtlaKind, floorSpec, uint32_t(n6 + (n8 + w.dunStatus) + 8316)) = atlaKind2->floorSpec;
-            Member(AtlaKind, left, uint32_t(n6 + (n8 + w.dunStatus) + 8320)) = atlaKind2->left;
-            i6++;
+            w.dunStatus->atlaKinds[i4 + a0 * 100].id = lists[i4].id;
+            w.dunStatus->atlaKinds[i4 + a0 * 100].floorSpec = lists[i4].floorSpec;
+            w.dunStatus->atlaKinds[i4 + a0 * 100].left = lists[i4].left;
         }
     }
 
@@ -1102,75 +903,65 @@ namespace dc::game
     DC_FUNCTION(0x1c0d20, "BtAtraFloorCyoice__FiiPi", int, BtAtraFloorCyoice, (int a0, int a1, int a2))
     {
         Frame<0x690> frame;
+        Pointer<BtAtraFloorCyoiceFrame> btAtraFloorCyoiceFrame(frame + 0x0);
         World &w = world();
         if (a0 >= 6)
             return 0;
         CDngStatusData_GetMaxAtraNum(w.dunStatus, a0, a1);
-        int splitFloors = Element(AtlaFloorRanges, splitFloors, uint32_t((a0 << 2) + 0x279e20));
+        int splitFloors = Element(AtlaFloorRanges, splitFloors, (CenterFloorTbl + a0 * 4).address);
         CDngStatusData_SetCopyAtraList(w.dunStatus, a0, a1, a2);
         for (int i = 0; turn(i < 100); i++)
         {
-            int n = i * 12;
-            int n2 = a0 * 15;
-            int n3 = n + (n2 * 80 + w.dunStatus);
-            Pointer<BtAtraFloorCyoiceFrame> btAtraFloorCyoiceFrame(n + (frame + 0));
-            btAtraFloorCyoiceFrame->kinds[0].id = Pointer<AtlaKind>(n3 + 8312)->id;
-            btAtraFloorCyoiceFrame->kinds[0].floorSpec = Member(AtlaKind, floorSpec, uint32_t(n3 + 8316));
-            btAtraFloorCyoiceFrame->kinds[0].left = Member(AtlaKind, left, uint32_t(n3 + 8320));
+            int n = a0 * 15;
+            int n2 = i * 12 + (n * 80 + w.dunStatus.address);
+            btAtraFloorCyoiceFrame->kinds[i].id = Pointer<AtlaKind>(n2 + 8312)->id;
+            btAtraFloorCyoiceFrame->kinds[i].floorSpec = Member(AtlaKind, floorSpec, uint32_t(n2 + 8316));
+            btAtraFloorCyoiceFrame->kinds[i].left = Member(AtlaKind, left, uint32_t(n2 + 8320));
         }
-        int n4 = -1;
+        int n = -1;
         if (splitFloors - 1 < a1)
-            n4 = -2;
-        int i2 = 0;
-        int fptosi2;
-        Pointer<BtAtraFloorCyoiceFrame> btAtraFloorCyoiceFrame2;
-        int n8;
-        for (int i3 = 0; turn(i3 < 8); i3++)
+            n = -2;
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 8); i2++)
         {
-            int n5 = a2 + (i3 << 2);
-            int n6 = *Pointer<uint32_t>(n5);
-            if (n6 >= 0)
-                i2++;
-            else if (n6 == -2)
+            int n2 = *Pointer<uint32_t>(a2 + i2 * 4);
+            if (n2 >= 0)
+                i++;
+            else if (n2 == -2)
             {
-                int n7 = 0;
-                while (turn(!n7))
+                int n3 = 0;
+                while (turn(!n3))
                 {
-                    fptosi2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                    btAtraFloorCyoiceFrame2 = Pointer<BtAtraFloorCyoiceFrame>(fptosi2 * 12 + (frame + 0));
-                    if (btAtraFloorCyoiceFrame2->kinds[0].id != 0xffffffff)
+                    int fptosi2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+                    if (btAtraFloorCyoiceFrame->kinds[fptosi2].id != -1 && btAtraFloorCyoiceFrame->kinds[fptosi2].left > 0 && n == btAtraFloorCyoiceFrame->kinds[fptosi2].floorSpec)
                     {
-                        n8 = btAtraFloorCyoiceFrame2.address + 120;
-                        if (int(Member(BtAtraFloorCyoiceFrame, kinds[0].left, uint32_t(n8))) > 0 && n4 == btAtraFloorCyoiceFrame2->kinds[0].floorSpec)
-                        {
-                            *Pointer<uint32_t>(n5) = fptosi2;
-                            Member(BtAtraFloorCyoiceFrame, kinds[0].left, uint32_t(n8))--;
-                            n7 = 1;
-                        }
+                        *Pointer<uint32_t>(a2 + i2 * 4) = fptosi2;
+                        btAtraFloorCyoiceFrame->kinds[fptosi2].left--;
+                        n3 = 1;
                     }
                 }
-                i2++;
+                i++;
             }
         }
-        for (int i4 = 0; turn(i4 < 8); i4++)
-            Pointer<BtAtraFloorCyoiceFrame>(frame + 0)->picks[i4] = -1;
-        int i5 = 0;
-        int i6 = 0;
+        for (int i2 = 0; turn(i2 < 8); i2++)
+            btAtraFloorCyoiceFrame->picks[i2] = -1;
+        int i2 = 0;
+        int i3 = 0;
         for (;;)
         {
-            if (i6 >= 8)
+            if (i3 >= 8)
             {
                 memcpy(a2, frame + 0x670, 32);
-                return i2;
+                return i;
             }
             loopTurned();
-            int n9 = *Pointer<uint32_t>(a2 + (i6 << 2));
-            if (n9 >= 0)
+            int n2 = *Pointer<uint32_t>(a2 + i3 * 4);
+            if (n2 >= 0)
             {
-                Pointer<BtAtraFloorCyoiceFrame>(frame + 0)->picks[i5] = n9;
-                i5++;
+                btAtraFloorCyoiceFrame->picks[i2] = n2;
+                i2++;
             }
-            i6++;
+            i3++;
         }
     }
 
@@ -1179,11 +970,11 @@ namespace dc::game
     {
         if (a0 >= 6)
             return 0;
-        int n = *Pointer<uint32_t>((a0 << 2) + 0x279e00);
+        int n = noEntryTbl[a0];
         int i = 0;
         for (;;)
         {
-            int n2 = *Pointer<uint32_t>(n + (i << 2));
+            int n2 = *Pointer<uint32_t>(n + i * 4);
             if (n2 == -1)
                 return 1;
             loopTurned();
@@ -1199,14 +990,16 @@ namespace dc::game
     DC_FUNCTION(0x1c0fc0, "setCollisionData__FP11CDungeonMapP6CCPolyPfff", int, setCollisionData, (Pointer<DngMap> a0, int a1, Pointer<FVector> a2, Float a3, Float a4))
     {
         Frame<0x110> frame;
+        Pointer<SetCollisionDataFrame> setCollisionDataFrame(frame + 0x0);
+        Pointer<BoxCorners> boxCorners(frame + 0x90);
         int i = 0;
-        Pointer<BoxCorners>(frame + 0x90)->maxX = (asFloat(a2->x) + a3).bits;
-        Float f = a3 * a4;
-        Member(BoxCorners, maxY, frame + 0x94) = (asFloat(a2->y) + f).bits;
-        Member(BoxCorners, maxZ, frame + 0x98) = (asFloat(a2->z) + a3).bits;
-        Member(BoxCorners, minX, frame + 0xa0) = (asFloat(a2->x) - a3).bits;
-        Member(BoxCorners, minY, frame + 0xa4) = (asFloat(a2->y) - f).bits;
-        Member(BoxCorners, minZ, frame + 0xa8) = (asFloat(a2->z) - a3).bits;
+        boxCorners->maxX = a2->x + a3;
+        Float f2 = a3 * a4;
+        boxCorners->maxY = a2->y + f2;
+        boxCorners->maxZ = a2->z + a3;
+        boxCorners->minX = a2->x - a3;
+        boxCorners->minY = a2->y - f2;
+        boxCorners->minZ = a2->z - a3;
         int i2 = 0x279e60;
         int i3 = frame + 0xb0;
         int i4 = 4;
@@ -1221,121 +1014,100 @@ namespace dc::game
         *Pointer<uint64_t>(i3) = *Pointer<uint64_t>(i2);
         if (a0->mapNumber != 1)
         {
-            int i5 = 0;
             int mainFrame;
             int mainTurns;
-            for (;;)
+            for (int i5 = 0; turn(a0->parts[i5].subFrames[0]); i5++)
             {
-                int n = i5 * 464;
-                if (!Pointer<CDungeonParts>(n + a0.address)->subFrames[292])
-                    break;
-                loopTurned();
                 if (i5 == -1)
                     mainFrame = 0;
                 else
-                    mainFrame = Member(CDungeonParts, mainFrame, uint32_t(n + a0.address + 1180));
+                    mainFrame = a0->parts[i5].mainFrame.address;
                 if (mainFrame)
                 {
-                    sceVu0CopyVector(frame + 0x100, a0.address + n + 1440);
-                    int fptosi2 = fptosi(asFloat(Pointer<CDungeonParts>(n + a0.address)->subTurns[292]));
+                    sceVu0CopyVector(frame + 0x100, int(AddressOf(a0, parts[i5].subOffsets[0]).address));
+                    int fptosi2 = fptosi(a0->parts[i5].subTurns[0]);
                     if (i5 == -1)
                         mainTurns = 0;
                     else
-                        mainTurns = int16_t(Member(CDungeonParts, mainTurns, uint32_t(n + a0.address + 1184)));
+                        mainTurns = a0->parts[i5].mainTurns;
                     int i6 = fptosi2 + mainTurns;
                     if (i6 >= 4)
                         i6 -= 3;
                     if (i6 == 3)
                         i6 = -1;
-                    CFrame_SetRotation(mainFrame, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * Float(i6)) / 180.0f, 0.0f);
+                    CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(i6)) / 180.0f, 0.0f);
                     CFrame_SetPosition(mainFrame, frame + 0x100);
-                    i += CFrame_PickUpNearPoly(mainFrame, a1 + i * 80, frame + 0x90);
+                    i += CFrame_PickUpNearPoly(mainFrame, a1 + i * 80, boxCorners);
+                }
+            }
+            int i5 = 0;
+            for (;;)
+            {
+                if (i5 >= 24)
+                {
+                    int createCollision = CDungeonMap_CreateCollision(a0, a1, boxCorners, i);
+                    return CDranMapField_AddCollision(world().nowDranMapField, a1, createCollision, boxCorners);
+                }
+                loopTurned();
+                if (a0->treasureBoxes[i5].used)
+                {
+                    int treasureBoxCollision = a0->treasureBoxCollision;
+                    CFrame_SetPosition(treasureBoxCollision, AddressOf(a0, treasureBoxes[i5].posX));
+                    i += CFrame_PickUpNearPoly(treasureBoxCollision, a1 + i * 80, boxCorners);
                 }
                 i5++;
             }
-            int i7 = 0;
-            for (;;)
-            {
-                if (i7 >= 24)
-                {
-                    int createCollision = CDungeonMap_CreateCollision(a0, a1, frame + 0x90, i);
-                    return CDranMapField_AddCollision(world().nowDranMapField, a1, createCollision, frame + 0x90);
-                }
-                loopTurned();
-                int n2 = (i7 << 6) + a0.address;
-                if (Pointer<DngTreasureBox>(n2 + 46688)->used)
-                {
-                    int treasureBoxCollision = a0->treasureBoxCollision;
-                    CFrame_SetPosition(treasureBoxCollision, n2 + 46704);
-                    i += CFrame_PickUpNearPoly(treasureBoxCollision, a1 + i * 80, frame + 0x90);
-                }
-                i7++;
-            }
         }
-        int mainFrame2;
-        int mainTurns2;
-        for (int i8 = 0; turn(i8 < 9); i8++)
+        int mainFrame;
+        int mainTurns;
+        for (int i5 = 0; turn(i5 < 9); i5++)
         {
-            int fptosi3 = fptosi(asFloat(a2->x) / 160.0f);
-            int fptosi4 = fptosi(asFloat(a2->z) / 160.0f);
-            Pointer<SetCollisionDataFrame> setCollisionDataFrame((i8 << 3) + (frame + 0));
-            int n3 = fptosi3 + setCollisionDataFrame->steps[0].dx;
-            int n4 = fptosi4 + setCollisionDataFrame->steps[0].dz;
-            if (n3 >= 0 && n3 < 20 && n4 >= 0 && n4 < 20)
+            int fptosi2 = fptosi(a2->x / 160.0f);
+            int fptosi3 = fptosi(a2->z / 160.0f);
+            int n = fptosi2 + setCollisionDataFrame->steps[i5].dx;
+            int n2 = fptosi3 + setCollisionDataFrame->steps[i5].dz;
+            if (n >= 0 && n < 20 && n2 >= 0 && n2 < 20)
             {
-                int n5 = (n3 + n4 * 20) << 4;
-                int part = Pointer<DngCell>(n5 + a0.address + 40016)->part;
+                int part = a0->cells[n + n2 * 20].part;
                 if (part == -1)
-                    mainFrame2 = 0;
+                    mainFrame = 0;
                 else
-                    mainFrame2 = Member(CDungeonParts, mainFrame, uint32_t(part * 464 + a0.address + 1180));
-                if (mainFrame2)
+                    mainFrame = a0->parts[part].mainFrame.address;
+                if (mainFrame)
                 {
-                    Float f2 = Float(int(Member(DngCell, word04, uint32_t(n5 + a0.address + 40020))));
+                    Float f3 = Float(a0->cells[n + n2 * 20].word04);
                     if (part == -1)
-                        mainTurns2 = 0;
+                        mainTurns = 0;
                     else
-                        mainTurns2 = int16_t(Member(CDungeonParts, mainTurns, uint32_t(part * 464 + a0.address + 1184)));
-                    Float f3 = f2 + Float(mainTurns2);
-                    if (f3 > 3.0f)
-                        f3 -= 3.0f;
-                    if (3.0f == f3)
-                        f3 = -1.0f;
-                    CFrame_SetRotation(mainFrame2, 0.0f, asFloat(*Pointer<uint32_t>(0x2a18a0)) * (-90.0f * f3) / 180.0f, 0.0f);
-                    CFrame_SetPosition2(mainFrame2, 160.0f * Float(n3), 0.0f, 160.0f * Float(n4));
-                    i += CFrame_PickUpNearPoly(mainFrame2, a1 + i * 80, frame + 0x90);
+                        mainTurns = a0->parts[part].mainTurns;
+                    Float f4 = f3 + Float(mainTurns);
+                    if (f4 > 3.0f)
+                        f4 -= 3.0f;
+                    if (3.0f == f4)
+                        f4 = -1.0f;
+                    CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * f4) / 180.0f, 0.0f);
+                    CFrame_SetPosition2(mainFrame, 160.0f * Float(n), 0.0f, 160.0f * Float(n2));
+                    i += CFrame_PickUpNearPoly(mainFrame, a1 + i * 80, boxCorners);
                 }
             }
         }
-        int i9 = 0;
-        for (;;)
+        for (int i5 = 0; turn(i5 < 24); i5++)
         {
-            if (i9 >= 24)
-                return CDungeonMap_CreateCollision(a0, a1, frame + 0x90, i);
-            loopTurned();
-            int n6 = (i9 << 6) + a0.address;
-            if (Pointer<DngTreasureBox>(n6 + 46688)->used)
+            if (a0->treasureBoxes[i5].used)
             {
-                int treasureBoxCollision2 = a0->treasureBoxCollision;
-                CFrame_SetPosition(treasureBoxCollision2, n6 + 46704);
-                i += CFrame_PickUpNearPoly(treasureBoxCollision2, a1 + i * 80, frame + 0x90);
+                int treasureBoxCollision = a0->treasureBoxCollision;
+                CFrame_SetPosition(treasureBoxCollision, AddressOf(a0, treasureBoxes[i5].posX));
+                i += CFrame_PickUpNearPoly(treasureBoxCollision, a1 + i * 80, boxCorners);
             }
-            i9++;
         }
+        return CDungeonMap_CreateCollision(a0, a1, boxCorners, i);
     }
 
     // ClearGateKeyStack(): a leaf (no calls).
     DC_FUNCTION(0x1b5640, "ClearGateKeyStack__Fv", void, ClearGateKeyStack, ())
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 32)
-                return;
-            loopTurned();
-            Element(GateKeyStack, keys, uint32_t((i << 2) + 0x1d56600)) = -1;
-            i++;
-        }
+        for (int i = 0; turn(i < 32); i++)
+            gateKeyStack->keys[i] = -1;
     }
 
     // SetGateKeyStack(int): a leaf (no calls).
@@ -1345,116 +1117,98 @@ namespace dc::game
             return 0;
         for (int i = 0; turn(i < 32); i++)
         {
-            if (a0 == Element(GateKeyStack, keys, uint32_t((i << 2) + 0x1d56600)))
+            if (a0 == gateKeyStack->keys[i])
                 return 0;
         }
-        int i2 = 0;
-        for (;;)
+        for (int i = 0; turn(i < 32); i++)
         {
-            if (i2 >= 32)
-                return 0;
-            loopTurned();
-            Pointer<GateKeyStack> gateKeyStack((i2 << 2) + 0x1d56600);
-            if (gateKeyStack->keys[0] == 0xffffffff)
+            if (gateKeyStack->keys[i] == -1)
             {
-                gateKeyStack->keys[0] = a0;
+                gateKeyStack->keys[i] = a0;
                 return 1;
             }
-            i2++;
         }
+        return 0;
     }
 
     // NameExchg(char *, int): it calls strcpy, strcat.
     DC_FUNCTION(0x1b5740, "NameExchg__FPci", int, NameExchg, (int a0, int a1))
     {
-        strcpy(0x1d56680, *Pointer<uint32_t>((a1 << 3) + 0x2a1fbc));
-        strcat(0x1d56680, a0);
-        return 0x1d56680;
+        strcpy(nameblock.address, *Pointer<uint32_t>(a1 * 8 + 0x2a1fbc));
+        strcat(nameblock.address, a0);
+        return nameblock.address;
     }
 
     // CCollisionData::Set(float *, int, int, float, float, int, int, int, int): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1b57a0, "Set__14CCollisionDataFPfiiffiiii", int, CCollisionData_Set, (Pointer<CCollisionData> self, int a1, int a2, int a3, Float a4, Float a5, int a6, int a7, int a8, int a9))
+    DC_FUNCTION(0x1b57a0, "Set__14CCollisionDataFPfiiffiiii", int, CCollisionData_Set, (Pointer<CollisionEntry> self, int a1, int a2, int a3, Float a4, Float a5, int a6, int a7, int a8, int a9))
     {
         int i = 0;
-        int n;
-        int n2;
         for (;;)
         {
             if (i >= 96)
                 return 0;
             loopTurned();
-            n = i << 2;
-            Pointer<CCollisionData> collisionData(n + self.address);
-            n2 = collisionData.address + 15360;
-            if (!collisionData->used[0])
+            if (!Pointer<CCollisionData>(self.address)->used[i])
                 break;
             i++;
         }
-        Element(CCollisionData, used, uint32_t(n2)) = 1;
-        int n3 = (n + i) << 5;
-        sceVu0CopyVector(self.address + n3, a1);
-        Pointer<CollisionEntry> collisionEntry(n3 + self.address);
-        collisionEntry->vec10[2] = 0;
-        collisionEntry->vec10[1] = 0;
-        collisionEntry->vec10[0] = 0;
-        collisionEntry->vec10[3] = 0x3f800000;
-        collisionEntry->vec20[2] = 0;
-        collisionEntry->vec20[1] = 0;
-        collisionEntry->vec20[0] = 0;
-        collisionEntry->vec20[0] = 0x3f800000;
-        collisionEntry->word34 = a2;
-        collisionEntry->vecScale = a5.bits;
-        collisionEntry->life = a3;
-        collisionEntry->radius = a4.bits;
-        collisionEntry->targetMask = a6;
-        collisionEntry->word4C = a7;
-        collisionEntry->attribute = a8;
-        collisionEntry->word54 = a9;
-        collisionEntry->tagKind = -1;
-        collisionEntry->ownerUnit = -1;
-        collisionEntry->tagId = -1;
-        collisionEntry->word64 = 0;
-        collisionEntry->word6C = 1;
-        collisionEntry->word68 = -1;
-        collisionEntry->kickBackZ = 0;
-        collisionEntry->kickBackY = 0;
-        collisionEntry->kickBackX = 0;
-        collisionEntry->word8C = 0x3f800000;
-        collisionEntry->word90 = 0;
-        collisionEntry->word94 = 0;
-        collisionEntry->kickBackKind = 0;
-        collisionEntry->hitInterval = 0;
-        collisionEntry->hitTimer = 0;
-        self->lastSet = i;
+        Pointer<CCollisionData>(self.address)->used[i] = 1;
+        sceVu0CopyVector(self.address + i * 160, a1);
+        self->vec10[i * 40 + 2] = 0.0f;
+        self->vec10[i * 40 + 1] = 0.0f;
+        self->vec10[i * 40] = 0.0f;
+        self->vec10[i * 40 + 3] = 1.0f;
+        self->vec20[i * 40 + 2] = 0.0f;
+        self->vec20[i * 40 + 1] = 0.0f;
+        self->vec20[i * 40] = 0.0f;
+        self->vec20[i * 40] = 1.0f;
+        self[i].word34 = a2;
+        self[i].vecScale = a5;
+        self[i].life = a3;
+        self[i].radius = a4;
+        self[i].targetMask = a6;
+        self[i].word4C = a7;
+        self[i].attribute = a8;
+        self[i].word54 = a9;
+        self[i].tagKind = -1;
+        self[i].ownerUnit = -1;
+        self[i].tagId = -1;
+        self[i].word64 = 0;
+        self[i].word6C = 1;
+        self[i].word68 = -1;
+        self[i].kickBackZ = 0.0f;
+        self[i].kickBackY = 0.0f;
+        self[i].kickBackX = 0.0f;
+        self[i].word8C = 1.0f;
+        self[i].word90 = 0.0f;
+        self[i].word94 = 0.0f;
+        self[i].kickBackKind = 0;
+        self[i].hitInterval = 0;
+        self[i].hitTimer = 0;
+        Pointer<CCollisionData>(self.address)->lastSet = i;
         return i;
     }
 
     // CCollisionData::SetKickBack(float *, float, float, int): a leaf (no calls).
     DC_FUNCTION(0x1b5ae0, "SetKickBack__14CCollisionDataFPfffi", void, CCollisionData_SetKickBack, (Pointer<CCollisionData> self, Pointer<FVector> a1, Float a2, Float a3, int a4))
     {
-        int lastSet = self->lastSet;
-        Pointer<CollisionEntry>(lastSet * 160 + self.address)->kickBackX = a1->x;
-        int lastSet2 = self->lastSet;
-        Pointer<CollisionEntry>(lastSet2 * 160 + self.address)->kickBackY = a1->y;
-        int lastSet3 = self->lastSet;
-        Pointer<CollisionEntry>(lastSet3 * 160 + self.address)->kickBackZ = a1->z;
-        int lastSet4 = self->lastSet;
-        Pointer<CollisionEntry>(lastSet4 * 160 + self.address)->word90 = a2.bits;
-        int lastSet5 = self->lastSet;
-        Pointer<CollisionEntry>(lastSet5 * 160 + self.address)->word94 = a3.bits;
-        int lastSet6 = self->lastSet;
-        Pointer<CollisionEntry>(lastSet6 * 160 + self.address)->kickBackKind = a4;
+        self->entries[self->lastSet].kickBackX = a1->x;
+        self->entries[self->lastSet].kickBackY = a1->y;
+        self->entries[self->lastSet].kickBackZ = a1->z;
+        self->entries[self->lastSet].word90 = a2;
+        self->entries[self->lastSet].word94 = a3;
+        self->entries[self->lastSet].kickBackKind = a4;
     }
 
     // CDngMessageMan::SetStatus_Dry(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x1b5c30, "SetStatus_Dry__14CDngMessageManFfff", void, CDngMessageMan_SetStatus_Dry, (Pointer<CDngMessageMan> self, Float a1, Float a2, Float a3))
     {
-        Float f = asFloat(*Pointer<uint32_t>(0x2a1870)) * a1;
-        if (f < a3 && self->messageId == 170)
+        Float f2 = 0.1f * a1;
+        if (f2 < a3 && self->messageId == 170)
             self->messageId = -1;
         if (0.0f < a3 && self->messageId == 171)
             self->messageId = -1;
-        if (f <= 0.5f + a2 && f > a3 - 0.5f && self->messageId == 0xffffffff)
+        if (f2 <= 0.5f + a2 && f2 > a3 - 0.5f && self->messageId == -1)
         {
             self->messageId = 170;
             self->framesLeft = 240;
@@ -1476,58 +1230,56 @@ namespace dc::game
     {
         Frame<0x90> frame;
         CFrame_GetLWMatrix(CFrame_SearchFrame(a0, a3), frame + 0x50);
-        int n = frame + 0x80;
-        CCamera_SetRef(a1, n);
+        CCamera_SetRef(a1, frame + 0x80);
         CFrame_GetLWMatrix(CFrame_SearchFrame(a0, a2), frame + 0x50);
-        CCamera_SetPos(a1, n);
+        CCamera_SetPos(a1, frame + 0x80);
     }
 
     // getFramePos(CFrameVu1 *, char *, float *): it calls CFrame::SearchFrame, CFrame::GetWorldPosition.
     DC_FUNCTION(0x1b6f30, "getFramePos__FP9CFrameVu1PcPf", void, getFramePos, (int a0, int a1, int a2))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         int frame2 = CFrame_SearchFrame(a0, a1);
-        Member(FVector, z, frame + 0x28) = 0;
-        Member(FVector, y, frame + 0x24) = 0;
-        Pointer<FVector>(frame + 0x20)->x = 0;
-        Member(FVector, w, frame + 0x2c) = 0;
-        CFrame_GetWorldPosition(frame2, a2, frame + 0x20);
+        vector->z = 0.0f;
+        vector->y = 0.0f;
+        vector->x = 0.0f;
+        vector->w = 0.0f;
+        CFrame_GetWorldPosition(frame2, a2, vector);
     }
 
     // makeWeaponName(char *, int): it calls strcpy, strcat, sprintf.
     DC_FUNCTION(0x1b6f80, "makeWeaponName__FPci", void, makeWeaponName, (int a0, int a1))
     {
         Frame<0x90> frame;
-        int n = frame + 0x40;
+        Pointer<MakeWeaponNameFrame> makeWeaponNameFrame(frame + 0x0);
         uint64_t chara45 = weaponNamePrefix().chara45;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x26b1f0);
-        *Pointer<uint64_t>(n + 16) = chara45;
-        int n2 = frame + 0x60;
+        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x26b1f0);
+        *Pointer<uint64_t>(frame + 0x40 + 16) = chara45;
         uint64_t chara452 = weaponNameFirst().chara45;
-        *Pointer<Quad>(n2) = *Pointer<Quad>(0x26b210);
-        *Pointer<uint64_t>(n2 + 16) = chara452;
-        int n3 = 0;
+        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x26b210);
+        *Pointer<uint64_t>(frame + 0x60 + 16) = chara452;
+        int n = 0;
         if (a1 >= 257)
         {
             if (a1 >= 299 && a1 < 314)
-                n3 = 1;
+                n = 1;
             if (a1 >= 314 && a1 < 331)
-                n3 = 2;
+                n = 2;
             if (a1 >= 331 && a1 < 347)
-                n3 = 3;
+                n = 3;
             if (a1 >= 347 && a1 < 363)
-                n3 = 4;
+                n = 4;
             if (a1 >= 363)
-                n3 = 5;
+                n = 5;
         }
-        strcpy(a0, 0x29bbe0);
-        int n4 = n3 << 2;
-        strcat(a0, Pointer<MakeWeaponNameFrame>(n4 + (frame + 0))->namePrefixes[0]);
-        int n5 = a1 - Pointer<MakeWeaponNameFrame>(n4 + (frame + 0))->firstWeapons[0];
-        if (n5 < 10)
-            sprintf(int(frame + 0x80), int(0x29bbf8), n5);
+        strcpy(a0, 0x29bbe0 /* "dun/item/main_wep/" */);
+        strcat(a0, makeWeaponNameFrame->namePrefixes[n]);
+        int n2 = a1 - makeWeaponNameFrame->firstWeapons[n];
+        if (n2 < 10)
+            sprintf(int(frame + 0x80), int(0x29bbf8 /* "0%d" */), n2);
         else
-            sprintf(int(frame + 0x80), int(0x29bc00), n5);
+            sprintf(int(frame + 0x80), int(0x29bc00 /* "%2d" */), n2);
         strcat(a0, frame + 0x80);
     }
 
@@ -1539,39 +1291,39 @@ namespace dc::game
             makeWeaponName(a0, transWepNo);
         else
         {
-            if (!*Pointer<uint32_t>((transWepNo << 2) + 0x27e6cc))
+            if (!*(ComItemInfo + (transWepNo * 4 + 2172)).as<uint32_t>())
                 transWepNo = 145;
-            strcpy(a0, 0x29bc10);
-            strcat(a0, *Pointer<uint32_t>((transWepNo << 2) + 0x27e6cc));
+            strcpy(a0, 0x29bc10 /* "dun/item/main_data/" */);
+            strcat(a0, *(ComItemInfo + (transWepNo * 4 + 2172)).as<uint32_t>());
         }
         strcpy(a1, a0);
-        strcat(a0, 0x29bb38);
-        strcat(a1, 0x29bc28);
-        printf(int(0x29bc30), a0);
-        printf(int(0x29bc40), a1);
+        strcat(a0, 0x29bb38 /* ".mds" */);
+        strcat(a1, 0x29bc28 /* ".img" */);
+        printf(int(0x29bc30 /* "mds = %s\n" */), a0);
+        printf(int(0x29bc40 /* "img = %s\n" */), a1);
     }
 
     // BtGetWeaponNamePath2(char *, char *, int, int): it calls strcpy, sprintf, strcat.
     DC_FUNCTION(0x1b7250, "BtGetWeaponNamePath2__FPcPcii", int, BtGetWeaponNamePath2, (int a0, int a1, int a2, int a3))
     {
         Frame<0x90> frame;
-        int n = frame + 0x50;
+        Pointer<BtGetWeaponNamePath2Frame> btGetWeaponNamePath2Frame(frame + 0x0);
         uint64_t chara45 = weaponPathPrefix().chara45;
-        *Pointer<Quad>(n) = *Pointer<Quad>(0x26b230);
-        *Pointer<uint64_t>(n + 16) = chara45;
-        int pathPrefixes = Pointer<BtGetWeaponNamePath2Frame>(frame + 0)->pathPrefixes[a2];
-        strcpy(0x1d566c0, pathPrefixes);
-        strcpy(0x1d56700, pathPrefixes);
+        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x26b230);
+        *Pointer<uint64_t>(frame + 0x50 + 16) = chara45;
+        int pathPrefixes = btGetWeaponNamePath2Frame->pathPrefixes[a2];
+        strcpy(nameWepBuff_mds.address, pathPrefixes);
+        strcpy(nameWepBuff_img.address, pathPrefixes);
         if (a3 < 10)
-            sprintf(int(frame + 0x70), int(0x29bbf8), a3);
+            sprintf(int(frame + 0x70), int(0x29bbf8 /* "0%d" */), a3);
         else
-            sprintf(int(frame + 0x70), int(0x29bc00), a3);
-        strcat(0x1d566c0, frame + 0x70);
-        strcat(0x1d566c0, 0x29bc50);
-        strcat(0x1d56700, frame + 0x70);
-        strcat(0x1d56700, 0x29bc58);
-        strcpy(a0, 0x1d566c0);
-        return strcpy(a1, 0x1d56700);
+            sprintf(int(frame + 0x70), int(0x29bc00 /* "%2d" */), a3);
+        strcat(nameWepBuff_mds.address, frame + 0x70);
+        strcat(nameWepBuff_mds.address, 0x29bc50 /* ".chr" */);
+        strcat(nameWepBuff_img.address, frame + 0x70);
+        strcat(nameWepBuff_img.address, 0x29bc58 /* ".cfg" */);
+        strcpy(a0, nameWepBuff_mds.address);
+        return strcpy(a1, nameWepBuff_img.address);
     }
 
     // BtGetWeaponNamePath3(char *, char *, int): it calls GetWeaponData, printf, BtGetWeaponNamePath2.
@@ -1582,9 +1334,9 @@ namespace dc::game
         Pointer<WeaponData> weaponData(GetWeaponData(a2));
         if (!weaponData)
             return;
-        int owner = int8_t(weaponData->owner);
-        int n = a2 - *Pointer<uint32_t>((owner << 2) + 0x26b190);
-        printf(int(0x29bc60), n, a2);
+        int owner = weaponData->owner;
+        int n = a2 - defWeapon_2[owner];
+        printf(int(0x29bc60 /* "offset %d\n" */), n, a2);
         BtGetWeaponNamePath2(a0, a1, owner, n);
     }
 
@@ -1604,52 +1356,43 @@ namespace dc::game
     }
 
     // CCollisionData::CheckHitUser(float *, int, float): it calls sceVu0CopyVector, DistVector.
-    DC_FUNCTION(0x1b5920, "CheckHitUser__14CCollisionDataFPfif", int, CCollisionData_CheckHitUser, (int self, int a1, int a2, Float a3))
+    DC_FUNCTION(0x1b5920, "CheckHitUser__14CCollisionDataFPfif", int, CCollisionData_CheckHitUser, (Pointer<CCollisionData> self, int a1, int a2, Float a3))
     {
         Frame<0x80> frame;
-        sceVu0CopyVector(frame + 0x60, a1);
-        Member(FVector, y, frame + 0x64) = 0;
-        Float f = asFloat(*Pointer<uint32_t>(a1 + 4));
-        Float f2 = f + a3;
-        int i = 0;
-        for (;;)
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        sceVu0CopyVector(vector.address, a1);
+        vector->y = 0.0f;
+        Float f2 = asFloat(*Pointer<uint32_t>(a1 + 4));
+        Float f3 = f2 + a3;
+        for (int i = 0; turn(i < 96); i++)
         {
-            if (i >= 96)
-                return -1;
-            loopTurned();
-            int n = i << 2;
-            if (Pointer<CCollisionData>(n + self)->used[0])
+            if (self->used[i] && a2 & self->entries[i].targetMask && self->entries[i].hitTimer == self->entries[i].hitInterval)
             {
-                int n2 = (n + i) << 5;
-                Pointer<CollisionEntry> collisionEntry(n2 + self);
-                if (a2 & collisionEntry->targetMask && collisionEntry->hitTimer == collisionEntry->hitInterval)
+                sceVu0CopyVector(vector2.address, int(AddressOf(self, entries[i]).address));
+                vector2->y = 0.0f;
+                Float distVector2 = DistVector2(vector, vector2);
+                Float radius = self->entries[i].radius;
+                if (distVector2 <= radius)
                 {
-                    sceVu0CopyVector(frame + 0x70, collisionEntry.address);
-                    Member(FVector, y, frame + 0x74) = 0;
-                    Float distVector2 = DistVector2(frame + 0x60, frame + 0x70);
-                    Pointer<CollisionEntry> collisionEntry2(n2 + self);
-                    Float radius = asFloat(collisionEntry2->radius);
-                    if (distVector2 <= radius)
-                    {
-                        int n3 = 1;
-                        Float posY = asFloat(collisionEntry2->posY);
-                        Float f3 = posY + radius;
-                        Float f4 = posY - radius;
-                        if (f3 >= f2 && f4 < f2)
-                            n3 = 0;
-                        if (f3 >= f && f4 < f)
-                            n3 = 0;
-                        if (f3 <= f2 && f4 > f)
-                            n3 = 0;
-                        if (f3 >= f2 && f4 < f)
-                            n3 = 0;
-                        if (!n3)
-                            return i;
-                    }
+                    int n = 1;
+                    Float posY = self->entries[i].posY;
+                    Float f4 = posY + radius;
+                    Float f5 = posY - radius;
+                    if (f4 >= f3 && f5 < f3)
+                        n = 0;
+                    if (f4 >= f2 && f5 < f2)
+                        n = 0;
+                    if (f4 <= f3 && f5 > f2)
+                        n = 0;
+                    if (f4 >= f3 && f5 < f2)
+                        n = 0;
+                    if (!n)
+                        return i;
                 }
             }
-            i++;
         }
+        return -1;
     }
 
     // LoadCollisionFilePack(unsigned int *, char *, CDataAlloc2<1> *): it calls GetPackFile, printf, exit,
@@ -1660,7 +1403,7 @@ namespace dc::game
         int packFile2 = GetPackFile2(a0, a1, frame + 0x4c);
         if (!packFile2)
         {
-            printf(int(0x29bb90), a1);
+            printf(int(0x29bb90 /* "Model NotFound!!%s\n" */), a1);
             game_exit2(-1);
         }
         return LoadCollisionFile2(packFile2, a2);

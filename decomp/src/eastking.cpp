@@ -3,6 +3,7 @@
 // messages. The kept volume (a half) left guest RAM for the native world (world.h: eastKingBgmVol); the event's
 // state (0x1DAA840..0x1DAA86C) is the typed records world().eastKing and eastKingMsg.
 #include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -13,18 +14,6 @@
 namespace dc::game
 {
     using namespace decomp;
-
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        // The event's records (0x1DAA840.., 0x1DAA860..) are the typed records world().eastKing and eastKingMsg.
-        constexpr uint32_t kPad = 0x1cbc540,
-                           kMes = 0x1da9080, kSndStep = 0x159350, kAlign = 0x22bc00;
-    }
 
     // void GetPrevEastKingSndVol(): the music's volume kept.
     DC_FUNCTION(0x232e00, "GetPrevEastKingSndVol__Fv", void, GetPrevEastKingSndVol, ())
@@ -66,11 +55,11 @@ namespace dc::game
             }
             break;
         case 2:
-            if (CGamePad_Down(kPad, 64) && ClsMes_State(kMes) == 3)
+            if (CGamePad_Down(GamePad, 64) && ClsMes_State(EastKingMsgCls) == 3)
             {
                 int which = int16_t(uint16_t(w.eastKing.which));
                 int n2 = which * 5;
-                if (*Pointer<int8_t>(which + 0x295648) + (n2 * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
+                if (EastKingMsgMax[which] + (n2 * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
                 {
                     w.eastKing.state = 1;
                     w.eastKing.frames = 0;
@@ -83,7 +72,7 @@ namespace dc::game
                     w.eastKingMsg.shown = 0;
                 }
             }
-            else if (CGamePad_Down(kPad, 32))
+            else if (CGamePad_Down(GamePad, 32))
             {
                 w.eastKing.frames = 0;
                 w.eastKing.state = 1;
@@ -95,13 +84,13 @@ namespace dc::game
             if (w.eastKing.frames == 58)
             {
                 StartReadBG();
-                SndBgmLoadBG(int16_t(w.eastKingPrevBgm), w.eastKingBgmBuffer, frame + 0x2c);
+                SndBgmLoadBG(w.eastKingPrevBgm, w.eastKingBgmBuffer, frame + 0x2c);
             }
             w.eastKing.frames++;
             if (w.eastKing.frames >= 65 && !SndBgmSyncBG())
             {
                 n = 1;
-                SndBgmFadeIn(60, int16_t(w.eastKingBgmVol), 0);
+                SndBgmFadeIn(60, w.eastKingBgmVol, 0);
                 SndBgmPlay(0);
             }
             break;
@@ -124,15 +113,14 @@ namespace dc::game
     // read whole into the buffer (aligned), the music's buffer after it (aligned, + 256), the music playing kept and
     // the event's music (22) loaded there from the pack. The event's record: not ready, the first word of record,
     // which, state 0 at count 0, the answers at 100 (which + 1), the rest 0; the game flag 230 + which set once.
-    DC_FUNCTION(0x232e30, "InitEastKingEvent__FiPiP1", void, InitEastKingEvent, (int which, int record, int buffer))
+    DC_FUNCTION(0x232e30, "InitEastKingEvent__FiPiP1", void, InitEastKingEvent, (int which, int record, int buffer2))
     {
         Frame<0x90> frame;
         World &w = world();
         GetPathReadDifferntLang(frame + 0x40);
         strcat(frame + 0x40, 0x29f298 /* "eastk/st%d.pak" */);
-        int n = frame + 0x40;
-        sprintf(n, n, int(which + 1));
-        w.eastKing.buffer = buffer;
+        sprintf(int(frame + 0x40), int(frame + 0x40), int(which + 1));
+        w.eastKing.buffer = buffer2;
         w.eastKing.buffer = MenuCalcBufAlignment(w.eastKing.buffer);
         StartReadBG();
         LoadFileBG(frame + 0x40, w.eastKing.buffer, frame + 0x8c);
@@ -147,8 +135,8 @@ namespace dc::game
         w.eastKing.state = 0;
         w.eastKing.frames = 0;
         int which2 = int16_t(uint16_t(w.eastKing.which));
-        int n2 = which2 * 5;
-        w.eastKingMsg.message = n2 * 20 + 100;
+        int n = which2 * 5;
+        w.eastKingMsg.message = n * 20 + 100;
         w.eastKingMsg.half02 = 0;
         w.eastKingMsg.level = 0;
         w.eastKingMsg.shown = 0;
@@ -166,7 +154,7 @@ namespace dc::game
         {
             int message = w.eastKingMsg.message;
             if (eastKingMsgCls().mesId != message && w.eastKingMsg.shown)
-                ClsMes_MakeMesWin(0x1da9080, message);
+                ClsMes_MakeMesWin(EastKingMsgCls, message);
         }
         MenuTextureReload(eastKingMsgCls().fontTexture);
         int state = w.eastKing.state;
@@ -183,10 +171,10 @@ namespace dc::game
             w.eastKingMsg.level = 128;
         if (!w.eastKing.ready)
             return;
-        GetMenuCommonPutXY(0x1da9080, 332 - (int(eastKingMsgCls().cellW) >> 1));
+        GetMenuCommonPutXY(EastKingMsgCls, 332 - (eastKingMsgCls().cellW >> 1));
         eastKingMsgCls().y = 306;
         eastKingMsgCls().alpha = w.eastKingMsg.level;
-        ClsMes_Step(0x1da9080);
-        ClsMes_DrawMesWin(0x1da9080);
+        ClsMes_Step(EastKingMsgCls);
+        ClsMes_DrawMesWin(EastKingMsgCls);
     }
 }

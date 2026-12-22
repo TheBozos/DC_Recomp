@@ -732,1357 +732,446 @@ namespace dc::game
 
     // int EditInLoop(): an interior's frame by its GameMode: the characters, the camera, the talk and the events, the
     // door out, the map jumps; MainDraw. 99 to leave.
-    DC_ROUTINE(0x19c2b0, "EditInLoop__Fv", calls, none)
+    DC_FUNCTION(0x19c2b0, "EditInLoop__Fv", int, EditInLoop, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x230> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x19c2d8: goto L19c2d8;
-        case 0x19c2e8: goto L19c2e8;
-        case 0x19c2fc: goto L19c2fc;
-        case 0x19c310: goto L19c310;
-        case 0x19c320: goto L19c320;
-        case 0x19c348: goto L19c348;
-        case 0x19c360: goto L19c360;
-        case 0x19c390: goto L19c390;
-        case 0x19c3c0: goto L19c3c0;
-        case 0x19c3d8: goto L19c3d8;
-        case 0x19c430: goto L19c430;
-        case 0x19c444: goto L19c444;
-        case 0x19c41c: goto L19c41c;
-        case 0x19c464: goto L19c464;
-        case 0x19c4a4: goto L19c4a4;
-        case 0x19c4b0: goto L19c4b0;
-        case 0x19c4dc: goto L19c4dc;
-        case 0x19c6f4: goto L19c6f4;
-        case 0x19c880: goto L19c880;
-        case 0x19c8c8: goto L19c8c8;
-        case 0x19c590: goto L19c590;
-        case 0x19cd94: goto L19cd94;
-        case 0x19cbd8: goto L19cbd8;
-        case 0x19ccb4: goto L19ccb4;
-        case 0x19c4f0: goto L19c4f0;
-        case 0x19c4fc: goto L19c4fc;
-        case 0x19c534: goto L19c534;
-        case 0x19c540: goto L19c540;
-        case 0x19c550: goto L19c550;
-        case 0x19c508: goto L19c508;
-        case 0x19c574: goto L19c574;
-        case 0x19c5c0: goto L19c5c0;
-        case 0x19c5e0: goto L19c5e0;
-        case 0x19c62c: goto L19c62c;
-        case 0x19c698: goto L19c698;
-        case 0x19c6ac: goto L19c6ac;
-        case 0x19c6c0: goto L19c6c0;
-        case 0x19c6d4: goto L19c6d4;
-        case 0x19c6e0: goto L19c6e0;
-        case 0x19c6e8: goto L19c6e8;
-        case 0x19c724: goto L19c724;
-        case 0x19c738: goto L19c738;
-        case 0x19c74c: goto L19c74c;
-        case 0x19c768: goto L19c768;
-        case 0x19c794: goto L19c794;
-        case 0x19c7ac: goto L19c7ac;
-        case 0x19c7e4: goto L19c7e4;
-        case 0x19c7f0: goto L19c7f0;
-        case 0x19c800: goto L19c800;
-        case 0x19c7b8: goto L19c7b8;
-        case 0x19c850: goto L19c850;
-        case 0x19c860: goto L19c860;
-        case 0x19c894: goto L19c894;
-        case 0x19c8ac: goto L19c8ac;
-        case 0x19c8dc: goto L19c8dc;
-        case 0x19c928: goto L19c928;
-        case 0x19c93c: goto L19c93c;
-        case 0x19c950: goto L19c950;
-        case 0x19c968: goto L19c968;
-        case 0x19c9a0: goto L19c9a0;
-        case 0x19c9ac: goto L19c9ac;
-        case 0x19c9bc: goto L19c9bc;
-        case 0x19c974: goto L19c974;
-        case 0x19c9d4: goto L19c9d4;
-        case 0x19c9e8: goto L19c9e8;
-        case 0x19ca00: goto L19ca00;
-        case 0x19ca30: goto L19ca30;
-        case 0x19ca44: goto L19ca44;
-        case 0x19ca50: goto L19ca50;
-        case 0x19ca5c: goto L19ca5c;
-        case 0x19ca78: goto L19ca78;
-        case 0x19ca94: goto L19ca94;
-        case 0x19caa8: goto L19caa8;
-        case 0x19cabc: goto L19cabc;
-        case 0x19cac4: goto L19cac4;
-        case 0x19cb54: goto L19cb54;
-        case 0x19cb60: goto L19cb60;
-        case 0x19cb78: goto L19cb78;
-        case 0x19cbcc: goto L19cbcc;
-        case 0x19cc08: goto L19cc08;
-        case 0x19cc1c: goto L19cc1c;
-        case 0x19cc90: goto L19cc90;
-        case 0x19cc9c: goto L19cc9c;
-        case 0x19cc28: goto L19cc28;
-        case 0x19ccc4: goto L19ccc4;
-        case 0x19ccd8: goto L19ccd8;
-        case 0x19cce0: goto L19cce0;
-        case 0x19ccf0: goto L19ccf0;
-        case 0x19cd6c: goto L19cd6c;
-        case 0x19cd78: goto L19cd78;
-        case 0x19cd08: goto L19cd08;
-        case 0x19cdbc: goto L19cdbc;
-        case 0x19cdcc: goto L19cdcc;
-        case 0x19cde4: goto L19cde4;
-        case 0x19cdf4: goto L19cdf4;
-        case 0x19ce04: goto L19ce04;
-        case 0x19ce14: goto L19ce14;
-        case 0x19ce24: goto L19ce24;
-        case 0x19ce30: goto L19ce30;
-        case 0x19ce88: goto L19ce88;
-        case 0x19cea0: goto L19cea0;
-        case 0x19ceb0: goto L19ceb0;
-        case 0x19cedc: goto L19cedc;
-        case 0x19ceec: goto L19ceec;
-        case 0x19cf04: goto L19cf04;
-        case 0x19cf20: goto L19cf20;
-        case 0x19cf4c: goto L19cf4c;
-        case 0x19cf5c: goto L19cf5c;
-        case 0x19cf8c: goto L19cf8c;
-        case 0x19cf98: goto L19cf98;
-        case 0x19cfb4: goto L19cfb4;
-        case 0x19cfe8: goto L19cfe8;
-        case 0x19d000: goto L19d000;
-        case 0x19d0ac: goto L19d0ac;
-        case 0x19d0bc: goto L19d0bc;
-        case 0x19d0e4: goto L19d0e4;
-        case 0x19d0f4: goto L19d0f4;
-        case 0x19d120: goto L19d120;
-        case 0x19d168: goto L19d168;
-        case 0x19d188: goto L19d188;
-        case 0x19d194: goto L19d194;
-        case 0x19d1ec: goto L19d1ec;
-        case 0x19d1f8: goto L19d1f8;
-        case 0x19d224: goto L19d224;
-        case 0x19d254: goto L19d254;
-        case 0x19d298: goto L19d298;
-        default: break;
-        }
-        call.open(0x230, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        if (call.callGuest(8, 0x173640, 0x19c2d8)) // EdSystemMesCheck
-            return;
-    L19c2d8:
-        if (r[2].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x173210, 0x19c2e8)) // EdCheckItemOver
-                return;
-        L19c2e8:
-            if (r[2].ud[0] == 0)
-                goto L19c304;
-        }
-        r[4] = {};
-        if (call.callGuest(8, 0x1697f0, 0x19c2fc)) // EdSetKeyMode
-            return;
-    L19c2fc:
-        goto L19c310;
-    L19c304:
-        r[4].ud[0] = 0xffff;
-        if (call.callGuest(8, 0x1697f0, 0x19c310)) // EdSetKeyMode
-            return;
-    L19c310:
-        r[4].ud[0] = 0x800;
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, 0x169990, 0x19c320)) // EdPadDown
-            return;
-    L19c320:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-            w.interiorEvents[1] = r[2].uw[0];
-        }
-        r[2].ud[0] = 0x40400000;
-        f[1] = r[2].uw[0];
-        f[0] = w.interiorScale;
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x19c348)) // fptosi
-            return;
-    L19c348:
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 0xe;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            if (call.callGuest(8, 0x16a120, 0x19c360)) // EdCheckViewMode
-                return;
-        L19c360:
-            if (r[2].ud[0] == 0)
-            {
-                f[13] = 0x40a00000;
-                f[0] = 0xffff;
-                f[14] = bozo::ps2f::fromInt(f[0]);
-                r[2].ud[0] = sx(world().interiorInfo);
-                f[12] = DC_FIELD(InteriorInfo, projection, call.ram, r[2].uw[0]);
-                if (call.callGuest(8, 0x12d6e0, 0x19c390)) // MGSetRenderInfo
-                    return;
-            L19c390:
-                goto L19c3c0;
-            }
-            f[12] = 0x44160000;
-            f[13] = 0x40800000;
-            r[2].ud[0] = 0xffff;
-            f[0] = r[2].uw[0];
-            f[14] = bozo::ps2f::fromInt(f[0]);
-            if (call.callGuest(8, 0x12d6e0, 0x19c3c0)) // MGSetRenderInfo
-                return;
-        }
-    L19c3c0:
-        r[4].ud[0] = sx(world().interiorChara);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x19c3d8))
-            return;
-    L19c3d8:
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 7;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 6;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = sx(world().interiorInfo);
-                    r[17].ud[0] = sx(r[2].uw[0] + 0xb30);
-                    r[16] = {};
-                    goto L19c44c;
-                    for (;;)
-                    {
-                    L19c41c:
-                        r[4].ud[0] = sx(DC_MEMBER(ObjAnimeSeq, word88, call.ram, r[17].uw[0] + 0x88));
-                        if (sd(r[4].ud[0]) <= 0)
-                            goto L19c438;
-                        if (call.callGuest(8, 0x178050, 0x19c430)) // EdGetMapFlag
-                            return;
-                    L19c430:
-                        if (r[2].ud[0] == 0)
-                        {
-                        L19c438:
-                            r[4] = r[17];
-                            if (call.callGuest(8, 0x1661e0, 0x19c444)) // ObjAnimePlay
-                                return;
-                        }
-                    L19c444:
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x90);
-                    L19c44c:
-                        r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(w.interiorObjAnimes)) ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x19c41c))
-                            return;
-                    }
-                    if (call.callGuest(8, 0x19dae0, 0x19c464)) // StepWater
-                        return;
-                }
-            }
-        }
-    L19c464:
-        r[2].ud[0] = sx(w.interiorFreeCamera);
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(w.interiorBoxes);
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[2].ud[0] = sx(w.interiorGameMode);
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = 0x1d50000;
-                    r[4].ud[0] = sx(interiorMapParts(call.ram, 0).frames[0]);
-                    r[2].ud[0] = 0x1d50000;
-                    r[5].ud[0] = 0x1d53ab0;
-                    r[6].ud[0] = sx(world().interiorChara);
-                    if (call.callGuest(8, 0x19e520, 0x19c4a4)) // SetCameraPos
-                        return;
-                }
-            }
-        }
-    L19c4a4:
-        r[4] = {};
-        if (call.callGuest(8, 0x17cbe0, 0x19c4b0)) // EdSetCharaCursor
-            return;
-    L19c4b0:
-        r[4].ud[0] = sx(w.interiorGameMode);
-        r[1].ud[0] = r[4].ud[0] < 0x8 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = 0x29b2f0;
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-            {
-                const uint32_t target = r[2].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x19c4dc: goto L19c4dc;
-                case 0x19c6f4: goto L19c6f4;
-                case 0x19c880: goto L19c880;
-                case 0x19c8c8: goto L19c8c8;
-                case 0x19c590: goto L19c590;
-                case 0x19cd94: goto L19cd94;
-                case 0x19cbd8: goto L19cbd8;
-                case 0x19ccb4: goto L19ccb4;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L19c4dc:
-            r[2].ud[0] = sx(w.interiorEvents[3]);
-            if (sd(r[2].ud[0]) > 0)
-            {
-                if (call.callGuest(8, 0x19dcf0, 0x19c4f0)) // MoveCharacter
-                    return;
-            }
-        L19c4f0:
-            r[4].ud[0] = 1;
-            if (call.callGuest(8, 0x17cbe0, 0x19c4fc)) // EdSetCharaCursor
-                return;
-        L19c4fc:
-            r[16] = {};
-            goto L19c554;
-            for (;;)
-            {
-            L19c508:
-                r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = 0x1d25b90;
-                r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4] = r[17];
-                if (call.callGuest(8, 0x155fb0, 0x19c534)) // CNPCharacter::Step
-                    return;
-            L19c534:
-                r[4] = r[17];
-                if (call.callGuest(8, 0x1560f0, 0x19c540)) // CNPCharacter::ShadowStep
-                    return;
-            L19c540:
-                r[4] = r[17];
-                r[5] = {};
-                if (call.callGuest(8, 0x138e50, 0x19c550)) // CCharacter::ClothStep
-                    return;
-            L19c550:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L19c554:
-                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x19c508))
-                    return;
-            }
-            r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = 0x1d53ab0;
-            w.interiorCamera = r[2].uw[0];
-            if (call.callGuest(8, 0x16a120, 0x19c574)) // EdCheckViewMode
-                return;
-        L19c574:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = 0x1d543b0;
-                w.interiorCamera = r[2].uw[0];
-                goto L19cd94;
-            L19c590:
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = 0x1d540b0;
-                w.interiorCamera = r[2].uw[0];
-                DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x200) = 0;
-                DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x204) = 0;
-                DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x208) = 0;
-                r[4].ud[0] = sx(world().interiorChara);
-                r[5].ud[0] = sx(call.sp() + 0x200);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setVelocity, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x1c));
-                if (call.callGuest(8, r[25].uw[0], 0x19c5c0))
-                    return;
-            L19c5c0:
-                f[0] = w.interiorScale;
-                r[1].ud[0] = 0x1d40000;
-                edEventInfo(call.ram).nowTime = f[0];
-                r[2].ud[0] = 0x1d50000;
-                r[4].ud[0] = 0x1d540b0;
-                r[5] = {};
-                if (call.callGuest(8, 0x197ad0, 0x19c5e0)) // EdEventMode
-                    return;
-            L19c5e0:
-                if (r[2].ud[0] != 0)
-                {
-                    w.interiorGameMode = 0;
-                    r[3].ud[0] = 0x1d50000;
-                    w.interiorCamera = 0x1d53ab0;
-                    r[3].ud[0] = 7;
-                    if (r[2].ud[0] == r[3].ud[0])
-                    {
-                        r[3].ud[0] = sx(world().mapNo);
-                        r[2].ud[0] = 3;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[2].ud[0] = 0x1d20000;
-                            r[4].ud[0] = 0x1d1b500;
-                            r[2].ud[0] = 0x2a0000;
-                            r[5].ud[0] = 0x29b2c8;
-                            if (call.callGuest(8, 0x105420, 0x19c62c)) // strcmp
-                                return;
-                        L19c62c:
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sx(0xffffffff);
-                                gpWord(call, -0x6fc8) = r[2].uw[0];
-                            }
-                        }
-                        r[2].ud[0] = 1;
-                        goto L19d29c;
-                    }
-                    r[3].ud[0] = 8;
-                    if (r[2].ud[0] == r[3].ud[0])
-                    {
-                        r[2].ud[0] = 0x63;
-                        goto L19d29c;
-                    }
-                    r[3].ud[0] = 9;
-                    if (r[2].ud[0] == r[3].ud[0])
-                    {
-                        r[2].ud[0] = 3;
-                        w.interiorGameMode = r[2].uw[0];
-                    }
-                    r[1].ud[0] = 0x1d40000;
-                    r[2].ud[0] = sx(edEventInfo(call.ram).resetCamera);
-                    if (sd(r[2].ud[0]) < 0)
-                    {
-                        r[2].ud[0] = 0x1d50000;
-                        r[4].ud[0] = 0x1d540b0;
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        if (call.callGuest(8, 0x124670, 0x19c698)) // CCamera::GetPos
-                            return;
-                    L19c698:
-                        r[2].ud[0] = 0x1d50000;
-                        r[4].ud[0] = 0x1d540b0;
-                        r[5].ud[0] = sx(call.sp() + 0xa0);
-                        if (call.callGuest(8, 0x1246a0, 0x19c6ac)) // CCamera::GetRef
-                            return;
-                    L19c6ac:
-                        r[2].ud[0] = 0x1d50000;
-                        r[4].ud[0] = 0x1d53ab0;
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        if (call.callGuest(8, 0x124290, 0x19c6c0)) // CCamera::SetPos
-                            return;
-                    L19c6c0:
-                        r[2].ud[0] = 0x1d50000;
-                        r[4].ud[0] = 0x1d53ab0;
-                        r[5].ud[0] = sx(call.sp() + 0xa0);
-                        if (call.callGuest(8, 0x124310, 0x19c6d4)) // CCamera::SetRef
-                            return;
-                    }
-                L19c6d4:
-                    w.interiorMapWord = 0;
-                }
-                if (call.callGuest(8, 0x19e9e0, 0x19c6e0)) // VillagerCollision
-                    return;
-            L19c6e0:
-                if (call.callGuest(8, 0x1987d0, 0x19c6e8)) // EdEventNPCStep
-                    return;
-            L19c6e8:
-                w.interiorEvents[1] = 0;
-                goto L19cd94;
-            L19c6f4:
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = 0x1d53ab0;
-                w.interiorCamera = r[2].uw[0];
-                DC_MEMBER(FVector3, x, call.ram, call.sp() + 0xb0) = 0;
-                DC_MEMBER(FVector3, y, call.ram, call.sp() + 0xb4) = 0;
-                DC_MEMBER(FVector3, z, call.ram, call.sp() + 0xb8) = 0;
-                r[4].ud[0] = sx(world().interiorChara);
-                r[5].ud[0] = sx(call.sp() + 0xb0);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setVelocity, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x1c));
-                if (call.callGuest(8, r[25].uw[0], 0x19c724))
-                    return;
-            L19c724:
-                r[4].ud[0] = sx(world().interiorChara);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x8));
-                if (call.callGuest(8, r[25].uw[0], 0x19c738))
-                    return;
-            L19c738:
-                r[4].ud[0] = sx(world().interiorChara);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x90));
-                if (call.callGuest(8, r[25].uw[0], 0x19c74c))
-                    return;
-            L19c74c:
-                r[4].ud[0] = sx(world().interiorChara);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d4d5d0;
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x14));
-                if (call.callGuest(8, r[25].uw[0], 0x19c768))
-                    return;
-            L19c768:
-                r[4].ud[0] = sx(world().interiorChara);
-                r[1].ud[0] = 0x1d50000;
-                f[12] = editInFixCharaRot(call.ram).x;
-                r[1].ud[0] = 0x1d50000;
-                f[13] = editInFixCharaRot(call.ram).y;
-                r[1].ud[0] = 0x1d50000;
-                f[14] = editInFixCharaRot(call.ram).z;
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x30));
-                if (call.callGuest(8, r[25].uw[0], 0x19c794))
-                    return;
-            L19c794:
-                r[4].ud[0] = sx(world().interiorChara);
-                r[5] = {};
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothStep, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x94));
-                if (call.callGuest(8, r[25].uw[0], 0x19c7ac))
-                    return;
-            L19c7ac:
-                r[16] = {};
-                goto L19c804;
-                for (;;)
-                {
-                L19c7b8:
-                    r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                    r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                    r[2].ud[0] = 0x1d20000;
-                    r[2].ud[0] = 0x1d25b90;
-                    r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x155fb0, 0x19c7e4)) // CNPCharacter::Step
-                        return;
-                L19c7e4:
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x1560f0, 0x19c7f0)) // CNPCharacter::ShadowStep
-                        return;
-                L19c7f0:
-                    r[4] = r[17];
-                    r[5] = {};
-                    if (call.callGuest(8, 0x138e50, 0x19c800)) // CCharacter::ClothStep
-                        return;
-                L19c800:
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L19c804:
-                    r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x19c7b8))
-                        return;
-                }
-                r[2].ud[0] = sx(w.interiorDoorWord);
-                w.interiorDoorWord = r[2].uw[0] - 0x1;
-                r[3].ud[0] = sx(w.interiorDoorWord);
-                r[2].ud[0] = 0x64;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[2].ud[0] = sx(gpWord(call, -0x6fc8));
-                    if (sd(r[2].ud[0]) >= 0)
-                    {
-                        r[4].ud[0] = sx(world().interiorChara);
-                        r[5].ud[0] = sx(call.sp() + 0xc0);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x19c850))
-                            return;
-                    L19c850:
-                        r[4].ud[0] = sx(gpWord(call, -0x6fc8));
-                        r[5].ud[0] = sx(call.sp() + 0xc0);
-                        if (call.callGuest(8, 0x172100, 0x19c860)) // EdDoorOpenSe
-                            return;
-                    }
-                }
-            L19c860:
-                r[2].ud[0] = sx(w.interiorDoorWord);
-                if (sd(r[2].ud[0]) < 0)
-                {
-                    w.interiorDoorWord = 0;
-                    r[2].ud[0] = 2;
-                    w.interiorGameMode = r[2].uw[0];
-                    goto L19cd94;
-                L19c880:
-                    r[2].ud[0] = 0x1d50000;
-                    r[2].ud[0] = 0x1d53ab0;
-                    w.interiorCamera = r[2].uw[0];
-                    if (call.callGuest(8, 0x171ad0, 0x19c894)) // EdStopSoundSrc
-                        return;
-                L19c894:
-                    r[1].ud[0] = 0x1d40000;
-                    r[2].ud[0] = sx(edEventInfo(call.ram).mapJumpBgmStop);
-                    if (r[2].ud[0] != 0)
-                    {
-                        if (call.callGuest(8, 0x159c50, 0x19c8ac)) // SndBgmFadeOutStop
-                            return;
-                    L19c8ac:
-                    }
-                    else
-                    {
-                        r[2].ud[0] = sx(0xffffffff);
-                        world().edBeforeInBgm = r[2].uw[0];
-                    }
-                    r[2].ud[0] = 1;
-                    goto L19d29c;
-                L19c8c8:
-                    r[2].ud[0] = 0x1d50000;
-                    r[2].ud[0] = 0x1d53ab0;
-                    w.interiorCamera = r[2].uw[0];
-                    if (call.callGuest(8, 0x16a120, 0x19c8dc)) // EdCheckViewMode
-                        return;
-                L19c8dc:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = 0x1d50000;
-                        r[2].ud[0] = 0x1d543b0;
-                        w.interiorCamera = r[2].uw[0];
-                    }
-                    r[3].ud[0] = sx(world().interiorChara);
-                    DC_FIELD(CMainChara, chara.motionNo, call.ram, r[3].uw[0]) = 0;
-                    DC_FIELD(CMainChara, chara.motionFlags, call.ram, r[3].uw[0]) = 0;
-                    r[2].ud[0] = 0xffffffffbf800000ull;
-                    DC_FIELD(CMainChara, chara.motionOverride, call.ram, r[3].uw[0]) = r[2].uw[0];
-                    DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x210) = 0;
-                    DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x214) = 0;
-                    DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x218) = 0;
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[5].ud[0] = sx(call.sp() + 0x210);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setVelocity, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x1c));
-                    if (call.callGuest(8, r[25].uw[0], 0x19c928))
-                        return;
-                L19c928:
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x8));
-                    if (call.callGuest(8, r[25].uw[0], 0x19c93c))
-                        return;
-                L19c93c:
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x90));
-                    if (call.callGuest(8, r[25].uw[0], 0x19c950))
-                        return;
-                L19c950:
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[5] = {};
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothStep, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x94));
-                    if (call.callGuest(8, r[25].uw[0], 0x19c968))
-                        return;
-                L19c968:
-                    r[16] = {};
-                    goto L19c9c0;
-                    for (;;)
-                    {
-                    L19c974:
-                        r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                        r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                        r[2].ud[0] = 0x1d20000;
-                        r[2].ud[0] = 0x1d25b90;
-                        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x155fb0, 0x19c9a0)) // CNPCharacter::Step
-                            return;
-                    L19c9a0:
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x1560f0, 0x19c9ac)) // CNPCharacter::ShadowStep
-                            return;
-                    L19c9ac:
-                        r[4] = r[17];
-                        r[5] = {};
-                        if (call.callGuest(8, 0x138e50, 0x19c9bc)) // CCharacter::ClothStep
-                            return;
-                    L19c9bc:
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                    L19c9c0:
-                        r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x19c974))
-                            return;
-                    }
-                    if (call.callGuest(8, 0x199070, 0x19c9d4)) // EdNowTalkChara
-                        return;
-                L19c9d4:
-                    r[16] = r[2];
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[5] = r[16];
-                    if (call.callGuest(8, 0x156bb0, 0x19c9e8)) // CObject::GetDistance
-                        return;
-                L19c9e8:
-                    f[20] = f[0];
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[5] = r[16];
-                    r[6].ud[0] = sx(call.sp() + 0xd0);
-                    if (call.callGuest(8, 0x156c10, 0x19ca00)) // CObject::GetDir
-                        return;
-                L19ca00:
-                    f[0] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4);
-                    f[1] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, gpWord(call, -0x7e30), word(call, r[16].uw[0] + 0xb4)), f[0]);
-                    r[2].ud[0] = sx(world().interiorChara);
-                    f[0] = DC_FIELD(CMainChara, chara.shopTalkScale, call.ram, r[2].uw[0]) ^ 0x80000000;
-                    f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-                    f[13] = f[20];
-                    if (call.callGuest(8, 0x11dd40, 0x19ca30)) // atan2f
-                        return;
-                L19ca30:
-                    f[20] = f[0] ^ 0x80000000;
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0);
-                    f[13] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8);
-                    if (call.callGuest(8, 0x11dd40, 0x19ca44)) // atan2f
-                        return;
-                L19ca44:
-                    f[21] = f[0];
-                    if (call.callGuest(8, 0x16a130, 0x19ca50)) // EdAGetViewAngleH
-                        return;
-                L19ca50:
-                    f[22] = f[0];
-                    if (call.callGuest(8, 0x16a140, 0x19ca5c)) // EdAGetViewAngleV
-                        return;
-                L19ca5c:
-                    f[23] = f[0];
-                    f[12] = f[22];
-                    f[13] = f[21];
-                    f[14] = gpWord(call, -0x7d6c);
-                    r[4] = {};
-                    if (call.callGuest(8, 0x1239d0, 0x19ca78)) // AngleInterpolate
-                        return;
-                L19ca78:
-                    f[22] = f[0];
-                    f[12] = f[23];
-                    f[13] = f[20];
-                    f[14] = gpWord(call, -0x7e10);
-                    r[4] = {};
-                    if (call.callGuest(8, 0x1239d0, 0x19ca94)) // AngleInterpolate
-                        return;
-                L19ca94:
-                    f[23] = f[0];
-                    f[12] = f[22];
-                    f[13] = f[23];
-                    if (call.callGuest(8, 0x16a150, 0x19caa8)) // EdASetViewAngle
-                        return;
-                L19caa8:
-                    r[2].ud[0] = 0x1d50000;
-                    r[4].ud[0] = 0x1d543b0;
-                    r[5].ud[0] = sx(world().interiorChara);
-                    if (call.callGuest(8, 0x169ff0, 0x19cabc)) // EdEyeCamera
-                        return;
-                L19cabc:
-                    if (call.callGuest(8, 0x16a120, 0x19cac4)) // EdCheckViewMode
-                        return;
-                L19cac4:
-                    if (r[2].ud[0] != 0)
-                    {
-                        f[1] = bozo::fsub(call.ctx, f[22], f[21]);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L19caf4;
-                        }
-                        f[1] = f[1] ^ 0x80000000;
-                    L19caf4:
-                        f[0] = gpWord(call, -0x7f5c);
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L19cd94;
-                        }
-                        f[1] = bozo::fsub(call.ctx, f[23], f[20]);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L19cb30;
-                        }
-                        f[1] = f[1] ^ 0x80000000;
-                    L19cb30:
-                        f[0] = gpWord(call, -0x7f5c);
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L19cd94;
-                        }
-                    }
-                    f[12] = f[21];
-                    f[13] = f[20];
-                    if (call.callGuest(8, 0x16a150, 0x19cb54)) // EdASetViewAngle
-                        return;
-                L19cb54:
-                    word(call, call.sp() + 0x22c) = 0;
-                    if (call.callGuest(8, 0x16a120, 0x19cb60)) // EdCheckViewMode
-                        return;
-                L19cb60:
-                    r[4].ud[0] = sx(world().interiorChara);
-                    r[5] = {};
-                    r[6] = r[2];
-                    r[7].ud[0] = sx(call.sp() + 0x22c);
-                    if (call.callGuest(8, 0x199090, 0x19cb78)) // EdTalkMode
-                        return;
-                L19cb78:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 2;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[3].ud[0] = 3;
-                            w.interiorEvents[0] = r[3].uw[0];
-                        }
-                        r[3].ud[0] = 3;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[3].ud[0] = 4;
-                            w.interiorEvents[0] = r[3].uw[0];
-                        }
-                        r[3].ud[0] = 4;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[4].ud[0] = sx(word(call, call.sp() + 0x22c));
-                            if (sd(r[4].ud[0]) > 0)
-                            {
-                                r[5].ud[0] = sx(w.interiorCamera);
-                                if (call.callGuest(8, 0x19bc40, 0x19cbcc)) // RunEvent
-                                    return;
-                            }
-                        }
-                    L19cbcc:
-                        w.interiorGameMode = 0;
-                        goto L19cd94;
-                    L19cbd8:
-                        r[3].ud[0] = sx(world().interiorChara);
-                        DC_FIELD(CMainChara, chara.motionNo, call.ram, r[3].uw[0]) = DC_FIELD(CMainChara, chara.motionNo, call.ram, r[3].uw[0]);
-                        DC_FIELD(CMainChara, chara.motionFlags, call.ram, r[3].uw[0]) = 1;
-                        r[2].ud[0] = 0xffffffffbf800000ull;
-                        DC_FIELD(CMainChara, chara.motionOverride, call.ram, r[3].uw[0]) = r[2].uw[0];
-                        r[4].ud[0] = sx(world().interiorChara);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x8));
-                        if (call.callGuest(8, r[25].uw[0], 0x19cc08))
-                            return;
-                    L19cc08:
-                        r[4].ud[0] = sx(world().interiorChara);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x90));
-                        if (call.callGuest(8, r[25].uw[0], 0x19cc1c))
-                            return;
-                    L19cc1c:
-                        r[16] = {};
-                        goto L19cca0;
-                        for (;;)
-                        {
-                        L19cc28:
-                            r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                            r[4].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                            r[2].ud[0] = 0x1d20000;
-                            r[3].ud[0] = sx(0x1d267f8u + r[4].uw[0]);
-                            DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]) = DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]);
-                            r[2].ud[0] = 0x1d20000;
-                            r[2].ud[0] = sx(0x1d267f4u + r[4].uw[0]);
-                            DC_MEMBER(CNPCharacter, motionFlags, call.ram, r[2].uw[0]) = 1;
-                            r[3].ud[0] = 0xffffffffbf800000ull;
-                            r[2].ud[0] = 0x1d20000;
-                            r[2].ud[0] = sx(0x1d267f0u + r[4].uw[0]);
-                            DC_MEMBER(CNPCharacter, motionOverride, call.ram, r[2].uw[0]) = r[3].uw[0];
-                            r[2].ud[0] = 0x1d20000;
-                            r[2].ud[0] = 0x1d25b90;
-                            r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                            r[4] = r[17];
-                            if (call.callGuest(8, 0x155fb0, 0x19cc90)) // CNPCharacter::Step
-                                return;
-                        L19cc90:
-                            r[4] = r[17];
-                            if (call.callGuest(8, 0x1560f0, 0x19cc9c)) // CNPCharacter::ShadowStep
-                                return;
-                        L19cc9c:
-                            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                        L19cca0:
-                            r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x19cc28))
-                                return;
-                        }
-                        goto L19cd94;
-                    L19ccb4:
-                        r[2].ud[0] = sx(0xffffffff);
-                        w.mapEscape = r[2].uw[0];
-                        if (call.callGuest(8, 0x172f80, 0x19ccc4)) // EdMenuMode
-                            return;
-                    L19ccc4:
-                        if (r[2].ud[0] != 0)
-                        {
-                            w.interiorGameMode = 0;
-                            if (call.callGuest(8, 0x172f30, 0x19ccd8)) // EdExitMenu
-                                return;
-                        L19ccd8:
-                            if (call.callGuest(8, 0x1f3fd0, 0x19cce0)) // GetInteriorOutFlag
-                                return;
-                        L19cce0:
-                            if (r[2].ud[0] != 0)
-                            {
-                                if (call.callGuest(8, 0x169d80, 0x19ccf0)) // EdViewModeOff
-                                    return;
-                            L19ccf0:
-                                r[2].ud[0] = 1;
-                                goto L19d29c;
-                            }
-                            r[16] = {};
-                            goto L19cd7c;
-                            for (;;)
-                            {
-                            L19cd08:
-                                r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                                r[4].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                                r[2].ud[0] = 0x1d20000;
-                                r[3].ud[0] = sx(0x1d267f8u + r[4].uw[0]);
-                                DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]) = DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]);
-                                r[2].ud[0] = 0x1d20000;
-                                r[2].ud[0] = sx(0x1d267f4u + r[4].uw[0]);
-                                DC_MEMBER(CNPCharacter, motionFlags, call.ram, r[2].uw[0]) = 0;
-                                r[3].ud[0] = 0xffffffffbf800000ull;
-                                r[2].ud[0] = 0x1d20000;
-                                r[2].ud[0] = sx(0x1d267f0u + r[4].uw[0]);
-                                DC_MEMBER(CNPCharacter, motionOverride, call.ram, r[2].uw[0]) = r[3].uw[0];
-                                r[2].ud[0] = 0x1d20000;
-                                r[2].ud[0] = 0x1d25b90;
-                                r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                                r[4] = r[17];
-                                if (call.callGuest(8, 0x155fb0, 0x19cd6c)) // CNPCharacter::Step
-                                    return;
-                            L19cd6c:
-                                r[4] = r[17];
-                                if (call.callGuest(8, 0x1560f0, 0x19cd78)) // CNPCharacter::ShadowStep
-                                    return;
-                            L19cd78:
-                                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                            L19cd7c:
-                                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                    break;
-                                if (call.checkpoint(32, 0x19cd08))
-                                    return;
-                            }
-                            r[2] = {};
-                            goto L19d29c;
-                        }
-                    }
-                }
-            }
-        }
-    L19cd94:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).lightChanged);
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1d40000;
-            r[4].ud[0] = 0x1d3d500;
-            r[2].ud[0] = 0x1d40000;
-            r[5].ud[0] = 0x1d3d540;
-            if (call.callGuest(8, 0x12dc20, 0x19cdbc)) // MGSetPLight
-                return;
-        L19cdbc:
-            r[2].ud[0] = 0x1d40000;
-            r[4].ud[0] = 0x1d3d580;
-            if (call.callGuest(8, 0x12dd00, 0x19cdcc)) // MGSetAmbient
-                return;
-        }
-    L19cdcc:
-        r[4].ud[0] = sx(w.interiorCamera);
-        r[5].ud[0] = 1;
-        r[25].ud[0] = sx(DC_MEMBER(CCameraVtbl, step, call.ram, DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]) + 0x8));
-        if (call.callGuest(8, r[25].uw[0], 0x19cde4))
-            return;
-    L19cde4:
-        r[4].ud[0] = sx(w.interiorCamera);
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1243e0, 0x19cdf4)) // CCamera::GetCameraMatrix
-            return;
-    L19cdf4:
-        r[4].ud[0] = sx(w.interiorCamera);
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x124670, 0x19ce04)) // CCamera::GetPos
-            return;
-    L19ce04:
-        r[4].ud[0] = sx(w.interiorCamera);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x1243a0, 0x19ce14)) // CCamera::GetDir
-            return;
-    L19ce14:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x12dfa0, 0x19ce24)) // MGSetViewMatrix
-            return;
-    L19ce24:
-        r[4] = {};
-        goto L19ce60;
-        for (;;)
-        {
-        L19ce30:
-            r[3].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
-            r[2].ud[0] = 0x1d50000;
-            r[3].ud[0] = sx(0x1d4d5f0u + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0x100) = r[3].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L19ce60:
-            r[5].ud[0] = sx(world().interiorPartsNum);
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x19ce30))
-                return;
-        }
-        f[12] = w.interiorScale;
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x171d20, 0x19ce88)) // EdSetSoundSrcVol
-            return;
-    L19ce88:
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 7;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            if (call.callGuest(8, 0x19d2d0, 0x19cea0)) // MainDraw
-                return;
-        L19cea0:
-        }
+        Float projection, distance, f, atan2f2, edAGetViewAngleH, edAGetViewAngleV, angleInterpolate, angleInterpolate2, f2, f3;
+        Pointer<CMainChara> interiorChara, interiorChara2, interiorChara3, interiorChara4, interiorChara5, interiorChara6, interiorChara7, interiorChara8, interiorChara9, interiorChara10;
+        Pointer<CMainChara> interiorChara11, interiorChara12, interiorChara13, interiorChara14, interiorChara15, interiorChara16, interiorChara17, interiorChara18;
+        int interiorGameMode, i, word88, interiorGameMode2, i2, n, n2, i3, n3, n4;
+        int n5, i4, n6, n7, edNowTalkChara, edCheckViewMode, edTalkMode, n8, edEventMode, i5;
+        int n9, n10, n11, n12, i6, n13, n14, n15, n16, i7;
+        int interiorPartsNum, n17, texture2, n18, interiorEvents, eventNo, interiorStartEvent, interiorSystemEvent, interiorGameMode3, interiorJumpResult;
+        Pointer<ObjAnimeSeq> objAnimeSeq;
+        Pointer<decomp::CCamera> interiorCamera;
+        if (!EdSystemMesCheck() && !EdCheckItemOver())
+            EdSetKeyMode(65535);
         else
+            EdSetKeyMode(0);
+        if (EdPadDown(2048, 4))
+            w.interiorEvents[1] = 1;
+        projection = asFloat(w.interiorScale) / 3.0f;
+        fptosi(projection);
+        if (w.interiorGameMode != 14)
         {
-            if (call.callGuest(8, 0x189860, 0x19ceb0)) // EdFadeInOut
-                return;
-        }
-    L19ceb0:
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29b2d0;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x19cedc)) // CTextureManager::GetTexture
-                return;
-        L19cedc:
-            r[4].ud[0] = sx(w.interiorCamera);
-            r[5] = r[2];
-            if (call.callGuest(8, 0x172d30, 0x19ceec)) // EdInitModeFinish
-                return;
-        L19ceec:
-            if (r[2].ud[0] != 0)
+            if (!EdCheckViewMode())
             {
-                r[2].ud[0] = 7;
-                w.interiorGameMode = r[2].uw[0];
-            }
-        }
-        if (call.callGuest(8, 0x173e70, 0x19cf04)) // EdSaveFrameImageTask
-            return;
-    L19cf04:
-        r[2].ud[0] = sx(w.interiorGameMode);
-        if (r[2].ud[0] == 0)
-        {
-            r[4].ud[0] = 0x10;
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x169990, 0x19cf20)) // EdPadDown
-                return;
-        L19cf20:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(w.interiorEvents[3]);
-                r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                    goto L19cf64;
-            }
-            r[2].ud[0] = sx(w.interiorEvents[0]);
-            if (r[2].ud[0] == 0)
-            {
-                if (call.callGuest(8, 0x160110, 0x19cf4c)) // SystemMesCheck
-                    return;
-            L19cf4c:
-                if (r[2].ud[0] != 0)
-                    goto L19cfbc;
-                if (call.callGuest(8, 0x173210, 0x19cf5c)) // EdCheckItemOver
-                    return;
-            L19cf5c:
-                if (r[2].ud[0] == 0)
-                    goto L19cfbc;
-            }
-        L19cf64:
-            r[16].ud[0] = 2;
-            r[5].ud[0] = sx(w.interiorEvents[0]);
-            if (r[5].ud[0] != 0)
-            {
-                r[16] = r[5];
-                w.interiorEvents[0] = 0;
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29b2e0;
-                if (call.callGuest(8, 0x104698, 0x19cf8c)) // printf
-                    return;
-            }
-        L19cf8c:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x172cd0, 0x19cf98)) // EdInitMenu
-                return;
-        L19cf98:
-            if (r[2].ud[0] != 0)
-            {
-                r[4].ud[0] = 1;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x19cfb4)) // SndSePlay
-                    return;
-            L19cfb4:
-                r[2].ud[0] = 6;
-                w.interiorGameMode = r[2].uw[0];
-            }
-        }
-    L19cfbc:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.interiorEventClearDelaySet));
-        if (r[2].ud[0] == 0)
-        {
-            w.interiorEventClearDelay = 0;
-            r[2].ud[0] = 1;
-            w.interiorEventClearDelaySet = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, 0x12b8b0, 0x19cfe8)) // CGamePad::Down2
-            return;
-    L19cfe8:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 4;
-            w.interiorEventClearDelay = r[2].uw[0];
-            if (call.callGuest(8, 0x197810, 0x19d000)) // EdEventAllClear
-                return;
-        L19d000:
-            world().simpleEvent = 0;
-        }
-        r[2].ud[0] = sx(w.interiorEventClearDelay);
-        w.interiorEventClearDelay = r[2].uw[0] - 0x1;
-        r[2].ud[0] = sx(w.interiorEventClearDelay);
-        if (sd(r[2].ud[0]) < 0)
-        {
-            w.interiorEventClearDelay = 0;
-        }
-        r[3].ud[0] = sx(w.interiorEventClearDelay);
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 0x96;
-            world().interiorStartEvent = r[2].uw[0];
-        }
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[3].ud[0] = sx(world().interiorChara);
-            r[2].ud[0] = sx(DC_FIELD(CMainChara, word11D0, call.ram, r[3].uw[0]));
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMainChara, eventNo, call.ram, r[3].uw[0])));
-                if (sd(r[2].ud[0]) > 0)
-                {
-                    world().interiorStartEvent = r[2].uw[0];
-                }
-            }
-        }
-        r[2].ud[0] = sx(gpWord(call, -0x78d0));
-        if (r[2].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(world().interiorStartEvent);
-            if (sd(r[3].ud[0]) <= 0)
-            {
-                r[2].ud[0] = sx(world().interiorSystemEvent);
-                if (sd(r[2].ud[0]) <= 0)
-                    goto L19d140;
-            }
-            r[4].ud[0] = sx(world().interiorSystemEvent);
-            if (sd(r[4].ud[0]) > 0)
-            {
-                r[6].ud[0] = sx(world().edSystemEventData);
-                r[2].ud[0] = 0x1d20000;
-                r[5].ud[0] = 0x1d1b350;
-                if (call.callGuest(8, 0x1973b0, 0x19d0ac)) // EdEventInit
-                    return;
-            L19d0ac:
-                if (r[2].ud[0] == 0)
-                    goto L19d12c;
-                if (call.callGuest(8, 0x1781d0, 0x19d0bc)) // EdInitMesParam
-                    return;
-            L19d0bc:
-                r[2].ud[0] = 4;
-                w.interiorGameMode = r[2].uw[0];
+                projection = asFloat(Pointer<InteriorInfo>(w.interiorInfo)->projection);
+                MGSetRenderInfo(projection, 5.0f, Float(65535));
             }
             else
             {
-                r[6].ud[0] = sx(world().edEventData);
-                r[4] = r[3];
-                r[2].ud[0] = 0x1d20000;
-                r[5].ud[0] = 0x1d1b350;
-                if (call.callGuest(8, 0x1973b0, 0x19d0e4)) // EdEventInit
-                    return;
-            L19d0e4:
-                if (r[2].ud[0] != 0)
-                {
-                    if (call.callGuest(8, 0x1781d0, 0x19d0f4)) // EdInitMesParam
-                        return;
-                L19d0f4:
-                    r[2].ud[0] = 4;
-                    w.interiorGameMode = r[2].uw[0];
-                    goto L19d12c;
-                }
-                r[1].ud[0] = 0x1d40000;
-                r[3].ud[0] = sx(edEventInfo(call.ram).result);
-                r[2].ud[0] = 9;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    if (call.callGuest(8, 0x1781d0, 0x19d120)) // EdInitMesParam
-                        return;
-                L19d120:
-                    r[2].ud[0] = 3;
-                    w.interiorGameMode = r[2].uw[0];
-                    world().simpleEvent = 0;
-                }
-            }
-        L19d12c:
-            r[2].ud[0] = sx(0xffffffff);
-            world().interiorStartEvent = r[2].uw[0];
-            world().interiorSystemEvent = r[2].uw[0];
-        }
-        else
-        {
-        L19d140:
-            world().simpleEvent = 0;
-        }
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x800;
-            if (call.callGuest(8, 0x12b870, 0x19d168)) // CGamePad::Down
-                return;
-        L19d168:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(w.interiorReturnMode);
-                w.interiorGameMode = r[2].uw[0];
-                r[4].ud[0] = 2;
-                r[5].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x18a110, 0x19d188)) // EdSePlay
-                    return;
-            L19d188:
-                r[4].ud[0] = 1;
-                if (call.callGuest(8, 0x140f20, 0x19d194)) // PlayTimeCountFlag
-                    return;
-            L19d194:
-                goto L19d1f8;
+                projection = 600.0f;
+                MGSetRenderInfo(600.0f, 4.0f, Float(65535));
             }
         }
-        r[3].ud[0] = sx(w.interiorGameMode);
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] != r[2].ud[0])
+        interiorChara = Pointer<CMainChara>(w.interiorChara);
+        callAt<void>(Pointer<CCharacterVtbl>(interiorChara->chara.vtable)->getPositionPtr, int(interiorChara.address), int(frame + 0x80), Float(projection));
+        interiorGameMode = w.interiorGameMode;
+        if (interiorGameMode != 5 && interiorGameMode != 7 && interiorGameMode != 6)
         {
-            r[2].ud[0] = sx(w.interiorEvents[1]);
-            if (r[2].ud[0] != 0)
+            objAnimeSeq = Pointer<ObjAnimeSeq>(w.interiorInfo + 2864);
+            i = 0;
+            while (turn(i < int(w.interiorObjAnimes)))
             {
-                r[2].ud[0] = sx(w.interiorEvents[3]);
-                r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] == 0)
+                word88 = objAnimeSeq->word88;
+                if (word88 <= 0 || !EdGetMapFlag(word88))
+                    ObjAnimePlay(objAnimeSeq);
+                i++;
+                objAnimeSeq = Pointer<ObjAnimeSeq>(objAnimeSeq.address + 144);
+            }
+            StepWater();
+        }
+        if (w.interiorFreeCamera && int(w.interiorBoxes) > 0 && !w.interiorGameMode)
+            SetCameraPos(interiorMapParts(g_machine.ram, 0).frames[0], 0x1d53ab0, w.interiorChara);
+        EdSetCharaCursor(0);
+        interiorGameMode2 = w.interiorGameMode;
+        if (uint32_t(interiorGameMode2) < 8)
+        {
+            jumpTable();
+            switch (interiorGameMode2)
+            {
+            case 0:
+                if (w.interiorEvents[3] > 0)
+                    MoveCharacter();
+                EdSetCharaCursor(1);
+                for (i2 = 0; turn(i2 < 10); i2++)
                 {
-                    if (r[3].ud[0] == 0)
+                    n = i2 * 33;
+                    n2 = n * 160 + 0x1d25b90;
+                    CNPCharacter_Step(n2);
+                    CNPCharacter_ShadowStep(n2);
+                    CCharacter_ClothStep(n2, 0);
+                }
+                w.interiorCamera = 0x1d53ab0;
+                if (EdCheckViewMode())
+                    w.interiorCamera = 0x1d543b0;
+                break;
+            case 1:
+                w.interiorCamera = 0x1d53ab0;
+                Pointer<FVector3>(frame + 0xb0)->x = 0;
+                Member(FVector3, y, frame + 0xb4) = 0;
+                Member(FVector3, z, frame + 0xb8) = 0;
+                interiorChara2 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara2->chara.vtable)->setVelocity, int(interiorChara2.address), int(frame + 0xb0));
+                interiorChara3 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara3->chara.vtable)->step, int(interiorChara3.address));
+                interiorChara4 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara4->chara.vtable)->shadowStep, int(interiorChara4.address));
+                interiorChara5 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara5->chara.vtable)->setPositionPtr, int(interiorChara5.address), int(0x1d4d5d0));
+                interiorChara6 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara6->chara.vtable)->setRotationXyz, int(interiorChara6.address), Float(asFloat(editInFixCharaRot().x)), Float(asFloat(editInFixCharaRot().y)), Float(asFloat(editInFixCharaRot().z)));
+                interiorChara7 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara7->chara.vtable)->clothStep, int(interiorChara7.address), 0);
+                for (i3 = 0; turn(i3 < 10); i3++)
+                {
+                    n3 = i3 * 33;
+                    n4 = n3 * 160 + 0x1d25b90;
+                    CNPCharacter_Step(n4);
+                    CNPCharacter_ShadowStep(n4);
+                    CCharacter_ClothStep(n4, 0);
+                }
+                w.interiorDoorWord--;
+                if (w.interiorDoorWord == 100 && int(*Pointer<uint32_t>(0x2a2828)) >= 0)
+                {
+                    interiorChara8 = Pointer<CMainChara>(w.interiorChara);
+                    callAt<void>(Pointer<CCharacterVtbl>(interiorChara8->chara.vtable)->getPositionPtr, int(interiorChara8.address), int(frame + 0xc0));
+                    EdDoorOpenSe(*Pointer<uint32_t>(0x2a2828), frame + 0xc0);
+                }
+                if (w.interiorDoorWord < 0)
+                {
+                    w.interiorDoorWord = 0;
+                    w.interiorGameMode = 2;
+                }
+                break;
+            case 2:
+                w.interiorCamera = 0x1d53ab0;
+                EdStopSoundSrc();
+                if (edEventInfo().mapJumpBgmStop)
+                    SndBgmFadeOutStop();
+                else
+                    w.edBeforeInBgm = -1;
+                n5 = 1;
+                goto L1;
+            case 3:
+                w.interiorCamera = 0x1d53ab0;
+                if (EdCheckViewMode())
+                    w.interiorCamera = 0x1d543b0;
+                interiorChara9 = Pointer<CMainChara>(w.interiorChara);
+                interiorChara9->chara.motionNo = 0;
+                interiorChara9->chara.motionFlags = 0;
+                interiorChara9->chara.motionOverride = Float(-1.0f).bits;
+                Pointer<FVector3>(frame + 0x210)->x = 0;
+                Member(FVector3, y, frame + 0x214) = 0;
+                Member(FVector3, z, frame + 0x218) = 0;
+                interiorChara10 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara10->chara.vtable)->setVelocity, int(interiorChara10.address), int(frame + 0x210));
+                interiorChara11 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara11->chara.vtable)->step, int(interiorChara11.address));
+                interiorChara12 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara12->chara.vtable)->shadowStep, int(interiorChara12.address));
+                interiorChara13 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara13->chara.vtable)->clothStep, int(interiorChara13.address), 0);
+                for (i4 = 0; turn(i4 < 10); i4++)
+                {
+                    n6 = i4 * 33;
+                    n7 = n6 * 160 + 0x1d25b90;
+                    CNPCharacter_Step(n7);
+                    CNPCharacter_ShadowStep(n7);
+                    CCharacter_ClothStep(n7, 0);
+                }
+                edNowTalkChara = EdNowTalkChara();
+                distance = CObject_GetDistance(w.interiorChara, edNowTalkChara);
+                CObject_GetDir(w.interiorChara, edNowTalkChara, frame + 0xd0);
+                f = -atan2f(-asFloat(Pointer<CMainChara>(w.interiorChara)->chara.shopTalkScale) + (asFloat(*Pointer<uint32_t>(0x2a19c0)) + asFloat(*Pointer<uint32_t>(edNowTalkChara + 180)) + asFloat(Member(FVector, y, frame + 0xd4))), distance);
+                atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0xd0)->x), asFloat(Member(FVector, z, frame + 0xd8)));
+                edAGetViewAngleH = EdAGetViewAngleH();
+                edAGetViewAngleV = EdAGetViewAngleV();
+                angleInterpolate = AngleInterpolate(edAGetViewAngleH, atan2f2, asFloat(*Pointer<uint32_t>(0x2a1a84)), 0);
+                angleInterpolate2 = AngleInterpolate(edAGetViewAngleV, f, asFloat(*Pointer<uint32_t>(0x2a19e0)), 0);
+                EdASetViewAngle(angleInterpolate, angleInterpolate2);
+                EdEyeCamera(0x1d543b0, w.interiorChara);
+                if (EdCheckViewMode())
+                {
+                    f2 = angleInterpolate - atan2f2;
+                    if (f2 < 0.0f)
+                        f2 = -f2;
+                    if (f2 >= asFloat(*Pointer<uint32_t>(0x2a1894)))
+                        break;
+                    f3 = angleInterpolate2 - f;
+                    if (f3 < 0.0f)
+                        f3 = -f3;
+                    if (f3 >= asFloat(*Pointer<uint32_t>(0x2a1894)))
+                        break;
+                }
+                EdASetViewAngle(atan2f2, f);
+                *Pointer<uint32_t>(frame + 0x22c) = 0;
+                edCheckViewMode = EdCheckViewMode();
+                edTalkMode = EdTalkMode(w.interiorChara, 0, edCheckViewMode, frame + 0x22c);
+                if (edTalkMode)
+                {
+                    if (edTalkMode == 2)
+                        w.interiorEvents[0] = 3;
+                    if (edTalkMode == 3)
+                        w.interiorEvents[0] = 4;
+                    if (edTalkMode == 4)
                     {
-                        w.interiorReturnMode = r[3].uw[0];
-                        r[2].ud[0] = 5;
-                        w.interiorGameMode = r[2].uw[0];
-                        r[4].ud[0] = 1;
-                        r[5].ud[0] = sx(0xffffffff);
-                        if (call.callGuest(8, 0x18a110, 0x19d1ec)) // EdSePlay
-                            return;
-                    L19d1ec:
-                        r[4] = {};
-                        if (call.callGuest(8, 0x140f20, 0x19d1f8)) // PlayTimeCountFlag
-                            return;
+                        n8 = *Pointer<uint32_t>(frame + 0x22c);
+                        if (n8 > 0)
+                            RunEvent2(n8, w.interiorCamera);
+                    }
+                    w.interiorGameMode = 0;
+                }
+                break;
+            case 4:
+                w.interiorCamera = 0x1d540b0;
+                Pointer<FVector3>(frame + 0x200)->x = 0;
+                Member(FVector3, y, frame + 0x204) = 0;
+                Member(FVector3, z, frame + 0x208) = 0;
+                interiorChara14 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara14->chara.vtable)->setVelocity, int(interiorChara14.address), int(frame + 0x200));
+                edEventInfo().nowTime = w.interiorScale;
+                edEventMode = EdEventMode(0x1d540b0, 0);
+                if (edEventMode)
+                {
+                    w.interiorGameMode = 0;
+                    w.interiorCamera = 0x1d53ab0;
+                    if (edEventMode == 7)
+                    {
+                        if (w.mapNo == 3 && !strcmp(0x1d1b500, 0x29b2c8))
+                            *Pointer<uint32_t>(0x2a2828) = -1;
+                        n5 = 1;
+                        goto L1;
+                    }
+                    if (edEventMode == 8)
+                    {
+                        n5 = 99;
+                        goto L1;
+                    }
+                    if (edEventMode == 9)
+                        w.interiorGameMode = 3;
+                    if (int(edEventInfo().resetCamera) < 0)
+                    {
+                        CCamera_GetPos(0x1d540b0, frame + 0x90);
+                        CCamera_GetRef(0x1d540b0, frame + 0xa0);
+                        CCamera_SetPos(0x1d53ab0, frame + 0x90);
+                        CCamera_SetRef(0x1d53ab0, frame + 0xa0);
+                    }
+                    w.interiorMapWord = 0;
+                }
+                VillagerCollision2();
+                EdEventNPCStep();
+                w.interiorEvents[1] = 0;
+                break;
+            case 5:
+                break;
+            case 6:
+                interiorChara15 = Pointer<CMainChara>(w.interiorChara);
+                interiorChara15->chara.motionNo = interiorChara15->chara.motionNo;
+                interiorChara15->chara.motionFlags = 1;
+                interiorChara15->chara.motionOverride = Float(-1.0f).bits;
+                interiorChara16 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara16->chara.vtable)->step, int(interiorChara16.address));
+                interiorChara17 = Pointer<CMainChara>(w.interiorChara);
+                callAt<void>(Pointer<CCharacterVtbl>(interiorChara17->chara.vtable)->shadowStep, int(interiorChara17.address));
+                for (i5 = 0; turn(i5 < 10); i5++)
+                {
+                    n9 = i5 * 33;
+                    n10 = n9 * 160;
+                    n11 = n10 + 0x1d267f8;
+                    Member(CNPCharacter, motionNo, uint32_t(n11)) = Member(CNPCharacter, motionNo, uint32_t(n11));
+                    Member(CNPCharacter, motionFlags, uint32_t(n10 + 0x1d267f4)) = 1;
+                    Member(CNPCharacter, motionOverride, uint32_t(n10 + 0x1d267f0)) = 0xbf800000;
+                    n12 = n10 + 0x1d25b90;
+                    CNPCharacter_Step(n12);
+                    CNPCharacter_ShadowStep(n12);
+                }
+                break;
+            default:
+                w.mapEscape = -1;
+                if (EdMenuMode())
+                {
+                    w.interiorGameMode = 0;
+                    EdExitMenu();
+                    if (GetInteriorOutFlag())
+                    {
+                        EdViewModeOff();
+                        n5 = 1;
+                        goto L1;
+                    }
+                    for (i6 = 0; turn(i6 < 10); i6++)
+                    {
+                        n13 = i6 * 33;
+                        n14 = n13 * 160;
+                        n15 = n14 + 0x1d267f8;
+                        Member(CNPCharacter, motionNo, uint32_t(n15)) = Member(CNPCharacter, motionNo, uint32_t(n15));
+                        Member(CNPCharacter, motionFlags, uint32_t(n14 + 0x1d267f4)) = 0;
+                        Member(CNPCharacter, motionOverride, uint32_t(n14 + 0x1d267f0)) = 0xbf800000;
+                        n16 = n14 + 0x1d25b90;
+                        CNPCharacter_Step(n16);
+                        CNPCharacter_ShadowStep(n16);
+                    }
+                    n5 = 0;
+                    goto L1;
+                }
+                break;
+            }
+        }
+        if (edEventInfo().lightChanged)
+        {
+            MGSetPLight(0x1d3d500, 0x1d3d540);
+            MGSetAmbient(0x1d3d580);
+        }
+        interiorCamera = Pointer<decomp::CCamera>(w.interiorCamera);
+        callAt<void>(Pointer<CCameraVtbl>(interiorCamera->vtable)->step, int(interiorCamera.address), 1);
+        CCamera_GetCameraMatrix(w.interiorCamera, frame + 0x40);
+        CCamera_GetPos(w.interiorCamera, frame + 0xe0);
+        CCamera_GetDir(w.interiorCamera, frame + 0xf0);
+        MGSetViewMatrix2(frame + 0x40, frame + 0xe0);
+        i7 = 0;
+        for (;;)
+        {
+            interiorPartsNum = w.interiorPartsNum;
+            if (i7 >= interiorPartsNum)
+                break;
+            loopTurned();
+            n17 = i7 * 7;
+            *Pointer<uint32_t>((i7 << 2) + (frame + 0) + 256) = n17 * 96 + 0x1d4d5f0;
+            i7++;
+        }
+        EdSetSoundSrcVol(asFloat(w.interiorScale), frame + 0x100, interiorPartsNum, frame + 0xe0, frame + 0xf0);
+        if (w.interiorGameMode != 7)
+            MainDraw2();
+        else
+            EdFadeInOut();
+        if (w.interiorGameMode == 6)
+        {
+            texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b2d0, -1);
+            if (EdInitModeFinish(w.interiorCamera, texture2))
+                w.interiorGameMode = 7;
+        }
+        EdSaveFrameImageTask();
+        if (!w.interiorGameMode && ((EdPadDown(16, 1) && w.interiorEvents[3] >= 2) || w.interiorEvents[0] || (!SystemMesCheck() && EdCheckItemOver())))
+        {
+            n18 = 2;
+            interiorEvents = w.interiorEvents[0];
+            if (interiorEvents)
+            {
+                n18 = interiorEvents;
+                w.interiorEvents[0] = 0;
+                printf(int(0x29b2e0), interiorEvents);
+            }
+            if (EdInitMenu(n18))
+            {
+                SndSePlay(1, -1, 0);
+                w.interiorGameMode = 6;
+            }
+        }
+        if (!w.interiorEventClearDelaySet)
+        {
+            w.interiorEventClearDelay = 0;
+            w.interiorEventClearDelaySet = 1;
+        }
+        if (CGamePad_Down2(0x1cbc540, 128))
+        {
+            w.interiorEventClearDelay = 4;
+            EdEventAllClear();
+            w.simpleEvent = 0;
+        }
+        w.interiorEventClearDelay--;
+        if (w.interiorEventClearDelay < 0)
+            w.interiorEventClearDelay = 0;
+        if (w.interiorEventClearDelay == 1)
+            w.interiorStartEvent = 150;
+        if (w.interiorGameMode != 4)
+        {
+            interiorChara18 = Pointer<CMainChara>(w.interiorChara);
+            if (interiorChara18->word11D0)
+            {
+                eventNo = int16_t(interiorChara18->eventNo);
+                if (eventNo > 0)
+                    w.interiorStartEvent = eventNo;
+            }
+        }
+        if (*Pointer<uint32_t>(0x2a1f20))
+        {
+            interiorStartEvent = w.interiorStartEvent;
+            if (interiorStartEvent > 0 || w.interiorSystemEvent > 0)
+            {
+                interiorSystemEvent = w.interiorSystemEvent;
+                if (interiorSystemEvent > 0)
+                {
+                    if (EdEventInit(interiorSystemEvent, 0x1d1b350, w.edSystemEventData))
+                    {
+                        EdInitMesParam();
+                        w.interiorGameMode = 4;
                     }
                 }
+                else if (EdEventInit(interiorStartEvent, 0x1d1b350, w.edEventData))
+                {
+                    EdInitMesParam();
+                    w.interiorGameMode = 4;
+                }
+                else if (edEventInfo().result == 9)
+                {
+                    EdInitMesParam();
+                    w.interiorGameMode = 3;
+                    w.simpleEvent = 0;
+                }
+                w.interiorStartEvent = -1;
+                w.interiorSystemEvent = -1;
+                goto L2;
             }
         }
-    L19d1f8:
-        w.interiorEvents[1] = 0;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.interiorJumpResultSet));
-        if (r[2].ud[0] == 0)
+        w.simpleEvent = 0;
+    L2:
+        if (w.interiorGameMode == 5 && CGamePad_Down(0x1cbc540, 2048))
         {
-            w.interiorJumpResult = 0;
-            r[2].ud[0] = 1;
-            w.interiorJumpResultSet = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b430, 0x19d224)) // CGamePad::AllOn
-            return;
-    L19d224:
-        if (r[2].ud[0] != 0)
-        {
-            w.interiorEvents[2] = 0;
-        }
-        r[3].ud[0] = sx(w.interiorJumpResult);
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            w.interiorJumpResult = 0;
-            r[4].ud[0] = 0x320;
-            r[5].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x141d30, 0x19d254)) // MapJump
-                return;
-        L19d254:
-            r[2].ud[0] = 0x63;
+            w.interiorGameMode = w.interiorReturnMode;
+            DoEdSePlay(2, -1);
+            PlayTimeCountFlag(1);
         }
         else
         {
-            w.interiorJumpResult = r[3].uw[0] - 0x1;
-            r[2].ud[0] = sx(w.interiorJumpResult);
-            if (sd(r[2].ud[0]) < 0)
+            interiorGameMode3 = w.interiorGameMode;
+            if (interiorGameMode3 != 4 && w.interiorEvents[1] && w.interiorEvents[3] >= 2 && !interiorGameMode3)
             {
-                w.interiorJumpResult = 0;
+                w.interiorReturnMode = interiorGameMode3;
+                w.interiorGameMode = 5;
+                DoEdSePlay(1, -1);
+                PlayTimeCountFlag(0);
             }
-            r[2].ud[0] = sx(w.interiorEvents[2]);
-            w.interiorEvents[2] = r[2].uw[0] + 0x1;
-            r[2].ud[0] = sx(w.interiorEvents[3]);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-            w.interiorEvents[3] = r[2].uw[0];
-            if (call.callGuest(8, 0x159350, 0x19d298)) // SndStep
-                return;
-        L19d298:
-            r[2] = {};
         }
-    L19d29c:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x230, saves);
+        w.interiorEvents[1] = 0;
+        if (!w.interiorJumpResultSet)
+        {
+            w.interiorJumpResult = 0;
+            w.interiorJumpResultSet = 1;
+        }
+        if (CGamePad_AllOn(0x1cbc540))
+            w.interiorEvents[2] = 0;
+        interiorJumpResult = w.interiorJumpResult;
+        if (interiorJumpResult == 1)
+        {
+            w.interiorJumpResult = 0;
+            MapJump(800, -1);
+            n5 = 99;
+        }
+        else
+        {
+            w.interiorJumpResult = interiorJumpResult - 1;
+            if (w.interiorJumpResult < 0)
+                w.interiorJumpResult = 0;
+            w.interiorEvents[2]++;
+            w.interiorEvents[3]++;
+            SndStep();
+            n5 = 0;
+        }
+    L1:
+        return n5;
     }
-    DC_RESUMES(0x19c2b0, 0x19c2d8, 0x19c2e8, 0x19c2fc, 0x19c310, 0x19c320, 0x19c348, 0x19c360, 0x19c390, 0x19c3c0,
-               0x19c3d8, 0x19c430, 0x19c444, 0x19c41c, 0x19c464, 0x19c4a4, 0x19c4b0, 0x19c4dc, 0x19c6f4, 0x19c880,
-               0x19c8c8, 0x19c590, 0x19cd94, 0x19cbd8, 0x19ccb4, 0x19c4f0, 0x19c4fc, 0x19c534, 0x19c540, 0x19c550,
-               0x19c508, 0x19c574, 0x19c5c0, 0x19c5e0, 0x19c62c, 0x19c698, 0x19c6ac, 0x19c6c0, 0x19c6d4, 0x19c6e0,
-               0x19c6e8, 0x19c724, 0x19c738, 0x19c74c, 0x19c768, 0x19c794, 0x19c7ac, 0x19c7e4, 0x19c7f0, 0x19c800,
-               0x19c7b8, 0x19c850, 0x19c860, 0x19c894, 0x19c8ac, 0x19c8dc, 0x19c928, 0x19c93c, 0x19c950, 0x19c968,
-               0x19c9a0, 0x19c9ac, 0x19c9bc, 0x19c974, 0x19c9d4, 0x19c9e8, 0x19ca00, 0x19ca30, 0x19ca44, 0x19ca50,
-               0x19ca5c, 0x19ca78, 0x19ca94, 0x19caa8, 0x19cabc, 0x19cac4, 0x19cb54, 0x19cb60, 0x19cb78, 0x19cbcc,
-               0x19cc08, 0x19cc1c, 0x19cc90, 0x19cc9c, 0x19cc28, 0x19ccc4, 0x19ccd8, 0x19cce0, 0x19ccf0, 0x19cd6c,
-               0x19cd78, 0x19cd08, 0x19cdbc, 0x19cdcc, 0x19cde4, 0x19cdf4, 0x19ce04, 0x19ce14, 0x19ce24, 0x19ce30,
-               0x19ce88, 0x19cea0, 0x19ceb0, 0x19cedc, 0x19ceec, 0x19cf04, 0x19cf20, 0x19cf4c, 0x19cf5c, 0x19cf8c,
-               0x19cf98, 0x19cfb4, 0x19cfe8, 0x19d000, 0x19d0ac, 0x19d0bc, 0x19d0e4, 0x19d0f4, 0x19d120, 0x19d168,
-               0x19d188, 0x19d194, 0x19d1ec, 0x19d1f8, 0x19d224, 0x19d254, 0x19d298);
     // It calls SndBgmFadeOutStop, which waits for vblanks (DC_WAITS): so does it.
     DC_WAITS(0x19c2b0);
 

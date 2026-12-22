@@ -1046,484 +1046,284 @@ namespace dc::game
     // CSHOT_EFFECT::Entry(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls sprintf, LoadFile,
     // wait_now_loading_vsync, CObject::__as, CopyFrameVu1.
     // It waits (the loading screen): DC_WAITS.
-    DC_ROUTINE(0x1acc70, "Entry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", calls, v0)
+    DC_FUNCTION(0x1acc70, "Entry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", int, CSHOT_EFFECT_Entry, (Pointer<CShotEffect> self, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xd0> frame;
+        if (self->shotData)
+            return 0;
+        sprintf(int(frame + 0x90), int(0x29b4e0), a1, a3, a4, a5);
+        LoadFile(frame + 0x90, a2, 0);
+        wait_now_loading_vsync();
+        self->textureGroup = a3;
+        sprintf(int(frame + 0x90), int(0x29b4f8), a1);
+        callAt<void>(Pointer<CCharacterVtbl>(self->chara.vtable)->initialize, int(self.address + 16));
+        callAt<void>(Pointer<CCharacterVtbl>(self->chara.vtable)->loadPackData3, int(self.address + 16), a2, int(frame + 0x90), a4, int(self->textureGroup), a4, 1, 16);
+        self->partCount = a5;
+        for (int i = 0; turn(i < a5); i++)
         {
-        case 0x1acce0: goto L1acce0;
-        case 0x1accf4: goto L1accf4;
-        case 0x1accfc: goto L1accfc;
-        case 0x1acd20: goto L1acd20;
-        case 0x1acd34: goto L1acd34;
-        case 0x1acd6c: goto L1acd6c;
-        case 0x1acda0: goto L1acda0;
-        case 0x1ace0c: goto L1ace0c;
-        case 0x1ace50: goto L1ace50;
-        case 0x1ace84: goto L1ace84;
-        case 0x1aceb8: goto L1aceb8;
-        case 0x1aceec: goto L1aceec;
-        case 0x1acf20: goto L1acf20;
-        case 0x1acf54: goto L1acf54;
-        case 0x1acf8c: goto L1acf8c;
-        case 0x1acfc0: goto L1acfc0;
-        case 0x1ad024: goto L1ad024;
-        case 0x1ad070: goto L1ad070;
-        case 0x1ad104: goto L1ad104;
-        case 0x1ad138: goto L1ad138;
-        case 0x1ad18c: goto L1ad18c;
-        case 0x1ad1c0: goto L1ad1c0;
-        case 0x1ad1fc: goto L1ad1fc;
-        case 0x1acd84: goto L1acd84;
-        default: break;
-        }
-        call.open(0xd0, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[21] = r[6];
-        r[16] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[2].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29b4e0;
-            r[6] = r[19];
-            if (call.callGuest(8, 0x105058, 0x1acce0)) // sprintf
-                return;
-        L1acce0:
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[5] = r[21];
-            r[6] = {};
-            if (call.callGuest(8, 0x13f360, 0x1accf4)) // LoadFile
-                return;
-        L1accf4:
-            if (call.callGuest(8, 0x153f70, 0x1accfc)) // wait_now_loading_vsync
-                return;
-        L1accfc:
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            DC_MEMBER(CShotEffect, textureGroup, call.ram, r[1].uw[0] - 0x5eac) = r[16].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29b4f8;
-            r[6] = r[19];
-            if (call.callGuest(8, 0x105058, 0x1acd20)) // sprintf
-                return;
-        L1acd20:
-            r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc4));
-            if (call.callGuest(8, r[25].uw[0], 0x1acd34))
-                return;
-        L1acd34:
-            r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x90);
-            r[7] = r[18];
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[8].ud[0] = sx(DC_MEMBER(CShotEffect, textureGroup, call.ram, r[1].uw[0] - 0x5eac));
-            r[9] = r[18];
-            r[10].ud[0] = 1;
-            r[11].ud[0] = 0x10;
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData3, call.ram, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc0));
-            if (call.callGuest(8, r[25].uw[0], 0x1acd6c))
-                return;
-        L1acd6c:
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            DC_MEMBER(CShotEffect, partCount, call.ram, r[1].uw[0] - 0x5eb4) = r[17].uw[0];
-            r[21] = {};
-            goto L1ad204;
-            for (;;)
+            int n = i * 4528;
+            int n2 = self.address + n;
+            CObject_assign(n2 + 4544, self.address + 16);
+            Member(CCharacter, bodyRadius, uint32_t(n2 + 4720)) = self->chara.bodyRadius;
+            Member(CCharacter, shopTalkScale, uint32_t(n2 + 4724)) = self->chara.shopTalkScale;
+            Member(CCharacter, bodySizeC, uint32_t(n2 + 4728)) = self->chara.bodySizeC;
+            int n3 = n2 + 4732;
+            Member(CCharacter, rootFrame, uint32_t(n2 + 4732)) = self->chara.rootFrame;
+            Member(CCharacter, partFrame, uint32_t(n2 + 4736)) = self->chara.partFrame;
+            Float texName1 = asFloat(self->chara.texName1);
+            Float texName2 = asFloat(self->chara.texName2);
+            Float texName3 = asFloat(self->chara.texName3);
+            Member(CCharacter, texName0, uint32_t(n2 + 4740)) = self->chara.texName0;
+            Member(CCharacter, texName1, uint32_t(n2 + 4744)) = texName1.bits;
+            Member(CCharacter, texName2, uint32_t(n2 + 4748)) = texName2.bits;
+            Member(CCharacter, texName3, uint32_t(n2 + 4752)) = texName3.bits;
+            Member(CCharacter, infoCopy, uint32_t(n2 + 4756)) = self->chara.infoCopy;
+            Member(CCharacter, infoSize, uint32_t(n2 + 4760)) = self->chara.infoSize;
+            int i2 = self.address + 236;
+            int i3 = n2 + 4764;
+            int i4 = 62;
+            do
             {
-            L1acd84:
-                r[2].ud[0] = 0x11b0;
-                r[22].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[2].uw[0]);
-                r[23].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
-                r[4].ud[0] = sx(r[23].uw[0] + 0x11c0);
-                r[5].ud[0] = sx(r[20].uw[0] + 0x10);
-                if (call.callGuest(8, 0x1431e0, 0x1acda0)) // CObject::__as
-                    return;
-            L1acda0:
-                r[3] = r[23];
-                DC_MEMBER(CCharacter, bodyRadius, call.ram, r[3].uw[0] + 0x1270) = DC_FIELD(CShotEffect, chara.bodyRadius, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, shopTalkScale, call.ram, r[3].uw[0] + 0x1274) = DC_FIELD(CShotEffect, chara.shopTalkScale, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, bodySizeC, call.ram, r[3].uw[0] + 0x1278) = DC_FIELD(CShotEffect, chara.bodySizeC, call.ram, r[20].uw[0]);
-                r[16].ud[0] = sx(r[3].uw[0] + 0x127c);
-                DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0] + 0x127c) = DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, partFrame, call.ram, r[3].uw[0] + 0x1280) = DC_FIELD(CShotEffect, chara.partFrame, call.ram, r[20].uw[0]);
-                f[3] = DC_FIELD(CShotEffect, chara.texName0, call.ram, r[20].uw[0]);
-                f[2] = DC_FIELD(CShotEffect, chara.texName1, call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.texName2, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.texName3, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, texName0, call.ram, r[3].uw[0] + 0x1284) = f[3];
-                DC_MEMBER(CCharacter, texName1, call.ram, r[3].uw[0] + 0x1288) = f[2];
-                DC_MEMBER(CCharacter, texName2, call.ram, r[3].uw[0] + 0x128c) = f[1];
-                DC_MEMBER(CCharacter, texName3, call.ram, r[3].uw[0] + 0x1290) = f[0];
-                DC_MEMBER(CCharacter, infoCopy, call.ram, r[3].uw[0] + 0x1294) = DC_FIELD(CShotEffect, chara.infoCopy, call.ram, r[20].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.infoSize, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, infoSize, call.ram, r[3].uw[0] + 0x1298) = r[2].uw[0];
-                r[6].ud[0] = sx(r[20].uw[0] + 0xec);
-                r[5].ud[0] = sx(r[3].uw[0] + 0x129c);
-                r[4].ud[0] = 0x3e;
-                for (;;)
-                {
-                L1ace0c:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ace0c))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, frameData, call.ram, r[3].uw[0] + 0x148c) = DC_FIELD(CShotEffect, chara.frameData, call.ram, r[20].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.shadowFrameData, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, shadowFrameData, call.ram, r[3].uw[0] + 0x1490) = r[2].uw[0];
-                r[6].ud[0] = sx(r[20].uw[0] + 0x2f0);
-                r[5].ud[0] = sx(r[3].uw[0] + 0x14a0);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1ace50:
-                    lq(call.ram, r[6].uw[0], &r[3]);
-                    lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    sq(call.ram, r[5].uw[0], &r[3]);
-                    sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ace50))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x370);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x1520);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1ace84:
-                    lq(call.ram, r[6].uw[0], &r[3]);
-                    lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    sq(call.ram, r[5].uw[0], &r[3]);
-                    sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ace84))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x3f0);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x15a0);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1aceb8:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1aceb8))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x410);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x15c0);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1aceec:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1aceec))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x430);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x15e0);
-                r[4].ud[0] = 0x80;
-                for (;;)
-                {
-                L1acf20:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1acf20))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x830);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x19e0);
-                r[4].ud[0] = 0x80;
-                for (;;)
-                {
-                L1acf54:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1acf54))
-                        return;
-                }
-                r[2].ud[0] = sx((r[22].uw[0] + r[20].uw[0]) + 0x1de0);
-                r[7].ud[0] = sx(r[20].uw[0] + 0xc30);
-                r[5].ud[0] = 4;
-                r[6] = r[2];
-                for (;;)
-                {
-                L1acf8c:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1acf8c))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[7].ud[0] = sx(r[20].uw[0] + 0xc50);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x1e00);
-                r[5].ud[0] = 4;
-                for (;;)
-                {
-                L1acfc0:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1acfc0))
-                        return;
-                }
-                r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0x1e20) = DC_FIELD(CShotEffect, chara.motionOverride, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, motionFlags, call.ram, r[4].uw[0] + 0x1e24) = DC_FIELD(CShotEffect, chara.motionFlags, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, motionNo, call.ram, r[4].uw[0] + 0x1e28) = DC_FIELD(CShotEffect, chara.motionNo, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.wordC6C, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, wordC6C, call.ram, r[4].uw[0] + 0x1e2c) = f[0];
-                DC_MEMBER(CCharacter, motionState, call.ram, r[4].uw[0] + 0x1e30) = DC_FIELD(CShotEffect, chara.motionState, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.cloths, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, cloths, call.ram, r[4].uw[0] + 0x1e34) = r[3].uw[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xc88);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x1e38);
-                r[5].ud[0] = 4;
-                for (;;)
-                {
-                L1ad024:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad024))
-                        return;
-                }
-                r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, clothWind, call.ram, r[4].uw[0] + 0x1e58) = DC_FIELD(CShotEffect, chara.clothWind, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, lightDim, call.ram, r[4].uw[0] + 0x1e5c) = DC_FIELD(CShotEffect, chara.lightDim, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.tintTarget, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, tintTarget, call.ram, r[4].uw[0] + 0x1e60) = r[3].uw[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xcc0);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x1e70);
-                r[5].ud[0] = 4;
-                for (;;)
-                {
-                L1ad070:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad070))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                f[2] = DC_FIELD(CShotEffect, chara.tint[1], call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.tint[2], call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.tint[3], call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, tint[0], call.ram, r[3].uw[0] + 0x1e90) = DC_FIELD(CShotEffect, chara.tint[0], call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, tint[1], call.ram, r[3].uw[0] + 0x1e94) = f[2];
-                DC_MEMBER(CCharacter, tint[2], call.ram, r[3].uw[0] + 0x1e98) = f[1];
-                DC_MEMBER(CCharacter, tint[3], call.ram, r[3].uw[0] + 0x1e9c) = f[0];
-                f[2] = DC_FIELD(CShotEffect, chara.ambientAddG, call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.ambientAddB, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.ambientAlpha, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, ambientAddR, call.ram, r[3].uw[0] + 0x1ea0) = DC_FIELD(CShotEffect, chara.ambientAddR, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, ambientAddG, call.ram, r[3].uw[0] + 0x1ea4) = f[2];
-                DC_MEMBER(CCharacter, ambientAddB, call.ram, r[3].uw[0] + 0x1ea8) = f[1];
-                DC_MEMBER(CCharacter, ambientAlpha, call.ram, r[3].uw[0] + 0x1eac) = f[0];
-                f[3] = DC_FIELD(CShotEffect, chara.lightScale, call.ram, r[20].uw[0]);
-                f[2] = DC_FIELD(CShotEffect, chara.wordCF4, call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.wordCF8, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.lightScaleMin, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, lightScale, call.ram, r[3].uw[0] + 0x1eb0) = f[3];
-                DC_MEMBER(CCharacter, wordCF4, call.ram, r[3].uw[0] + 0x1eb4) = f[2];
-                DC_MEMBER(CCharacter, wordCF8, call.ram, r[3].uw[0] + 0x1eb8) = f[1];
-                DC_MEMBER(CCharacter, lightScaleMin, call.ram, r[3].uw[0] + 0x1ebc) = f[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xd10);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x1ec0);
-                r[5].ud[0] = 0xc;
-                for (;;)
-                {
-                L1ad104:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad104))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[7].ud[0] = sx(r[20].uw[0] + 0xd70);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x1f20);
-                r[5].ud[0] = 0xf;
-                for (;;)
-                {
-                L1ad138:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad138))
-                        return;
-                }
-                r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, footSoundId, call.ram, r[4].uw[0] + 0x1f98) = DC_FIELD(CShotEffect, chara.footSoundId, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, footSoundOn, call.ram, r[4].uw[0] + 0x1f9c) = DC_FIELD(CShotEffect, chara.footSoundOn, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, footSoundWait, call.ram, r[4].uw[0] + 0x1fa0) = DC_FIELD(CShotEffect, chara.footSoundWait, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.eventsOn, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, eventsOn, call.ram, r[4].uw[0] + 0x1fa4) = r[3].uw[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xdf8);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x1fa8);
-                r[5].ud[0] = 0x50;
-                for (;;)
-                {
-                L1ad18c:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad18c))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[7].ud[0] = sx(r[20].uw[0] + 0x1078);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x2228);
-                r[5].ud[0] = 0x28;
-                for (;;)
-                {
-                L1ad1c0:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad1c0))
-                        return;
-                }
-                r[3].ud[0] = sx(r[23].uw[0] + 0x14a0);
-                DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0]) = r[3].uw[0];
-                r[4].ud[0] = sx(DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]));
-                r[5] = r[18];
-                if (call.callGuest(8, 0x127610, 0x1ad1fc)) // CopyFrameVu1
-                    return;
-            L1ad1fc:
-                DC_MEMBER(CCharacter, rootFrame, call.ram, r[16].uw[0]) = r[2].uw[0];
-                r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-            L1ad204:
-                r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1acd84))
-                    return;
-            }
-            DC_FIELD(CShotEffect, shotData, call.ram, r[20].uw[0]) = r[19].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[20].uw[0]));
-            r[2] = {};
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] != 0) r[2].ud[0] = r[3].ud[0];
+                int n4 = *Pointer<uint32_t>(i2);
+                int n5 = *Pointer<uint32_t>(i2 + 4);
+                i2 += 8;
+                i4--;
+                *Pointer<uint32_t>(i3) = n4;
+                *Pointer<uint32_t>(i3 + 4) = n5;
+                i3 += 8;
+            } while (turn(i4 > 0));
+            int n6 = n + self.address;
+            Member(CCharacter, frameData, uint32_t(n6 + 5260)) = self->chara.frameData;
+            Member(CCharacter, shadowFrameData, uint32_t(n6 + 5264)) = self->chara.shadowFrameData;
+            int i5 = self.address + 752;
+            int i6 = n6 + 5280;
+            int i7 = 4;
+            do
+            {
+                Quad quad = *Pointer<Quad>(i5);
+                Quad quad2 = *Pointer<Quad>(i5 + 16);
+                i5 += 32;
+                i7--;
+                *Pointer<Quad>(i6) = quad;
+                *Pointer<Quad>(i6 + 16) = quad2;
+                i6 += 32;
+            } while (turn(i7 > 0));
+            int i8 = self.address + 880;
+            int i9 = n + self.address + 5408;
+            int i10 = 4;
+            do
+            {
+                Quad quad3 = *Pointer<Quad>(i8);
+                Quad quad4 = *Pointer<Quad>(i8 + 16);
+                i8 += 32;
+                i10--;
+                *Pointer<Quad>(i9) = quad3;
+                *Pointer<Quad>(i9 + 16) = quad4;
+                i9 += 32;
+            } while (turn(i10 > 0));
+            int i11 = self.address + 1008;
+            int i12 = n + self.address + 5536;
+            int i13 = 4;
+            do
+            {
+                int n7 = *Pointer<uint32_t>(i11);
+                int n8 = *Pointer<uint32_t>(i11 + 4);
+                i11 += 8;
+                i13--;
+                *Pointer<uint32_t>(i12) = n7;
+                *Pointer<uint32_t>(i12 + 4) = n8;
+                i12 += 8;
+            } while (turn(i13 > 0));
+            int i14 = self.address + 1040;
+            int i15 = n + self.address + 5568;
+            int i16 = 4;
+            do
+            {
+                int n9 = *Pointer<uint32_t>(i14);
+                int n10 = *Pointer<uint32_t>(i14 + 4);
+                i14 += 8;
+                i16--;
+                *Pointer<uint32_t>(i15) = n9;
+                *Pointer<uint32_t>(i15 + 4) = n10;
+                i15 += 8;
+            } while (turn(i16 > 0));
+            int i17 = self.address + 1072;
+            int i18 = n + self.address + 5600;
+            int i19 = 128;
+            do
+            {
+                int n11 = *Pointer<uint32_t>(i17);
+                int n12 = *Pointer<uint32_t>(i17 + 4);
+                i17 += 8;
+                i19--;
+                *Pointer<uint32_t>(i18) = n11;
+                *Pointer<uint32_t>(i18 + 4) = n12;
+                i18 += 8;
+            } while (turn(i19 > 0));
+            int i20 = self.address + 2096;
+            int i21 = n + self.address + 6624;
+            int i22 = 128;
+            do
+            {
+                int n13 = *Pointer<uint32_t>(i20);
+                int n14 = *Pointer<uint32_t>(i20 + 4);
+                i20 += 8;
+                i22--;
+                *Pointer<uint32_t>(i21) = n13;
+                *Pointer<uint32_t>(i21 + 4) = n14;
+                i21 += 8;
+            } while (turn(i22 > 0));
+            int n15 = n + self.address + 7648;
+            int i23 = self.address + 3120;
+            int i24 = 4;
+            int i25 = n15;
+            do
+            {
+                int n16 = *Pointer<uint32_t>(i23);
+                int n17 = *Pointer<uint32_t>(i23 + 4);
+                i23 += 8;
+                i24--;
+                *Pointer<uint32_t>(i25) = n16;
+                *Pointer<uint32_t>(i25 + 4) = n17;
+                i25 += 8;
+            } while (turn(i24 > 0));
+            int i26 = self.address + 3152;
+            int i27 = n + self.address + 7680;
+            int i28 = 4;
+            do
+            {
+                int n18 = *Pointer<uint32_t>(i26);
+                int n19 = *Pointer<uint32_t>(i26 + 4);
+                i26 += 8;
+                i28--;
+                *Pointer<uint32_t>(i27) = n18;
+                *Pointer<uint32_t>(i27 + 4) = n19;
+                i27 += 8;
+            } while (turn(i28 > 0));
+            int n20 = n + self.address;
+            Member(CCharacter, motionOverride, uint32_t(n20 + 7712)) = self->chara.motionOverride;
+            Member(CCharacter, motionFlags, uint32_t(n20 + 7716)) = self->chara.motionFlags;
+            Member(CCharacter, motionNo, uint32_t(n20 + 7720)) = self->chara.motionNo;
+            Member(CCharacter, wordC6C, uint32_t(n20 + 7724)) = self->chara.wordC6C;
+            Member(CCharacter, motionState, uint32_t(n20 + 7728)) = self->chara.motionState;
+            Member(CCharacter, cloths, uint32_t(n20 + 7732)) = self->chara.cloths;
+            int i29 = self.address + 3208;
+            int i30 = n20 + 7736;
+            int i31 = 4;
+            do
+            {
+                int n21 = *Pointer<uint32_t>(i29);
+                int n22 = *Pointer<uint32_t>(i29 + 4);
+                i29 += 8;
+                i31--;
+                *Pointer<uint32_t>(i30) = n21;
+                *Pointer<uint32_t>(i30 + 4) = n22;
+                i30 += 8;
+            } while (turn(i31 > 0));
+            int n23 = n + self.address;
+            Member(CCharacter, clothWind, uint32_t(n23 + 7768)) = self->chara.clothWind;
+            Member(CCharacter, lightDim, uint32_t(n23 + 7772)) = self->chara.lightDim;
+            Member(CCharacter, tintTarget, uint32_t(n23 + 7776)) = self->chara.tintTarget;
+            int i32 = self.address + 3264;
+            int i33 = n23 + 7792;
+            int i34 = 4;
+            do
+            {
+                int n24 = *Pointer<uint32_t>(i32);
+                int n25 = *Pointer<uint32_t>(i32 + 4);
+                i32 += 8;
+                i34--;
+                *Pointer<uint32_t>(i33) = n24;
+                *Pointer<uint32_t>(i33 + 4) = n25;
+                i33 += 8;
+            } while (turn(i34 > 0));
+            Pointer<CCharacter> character(n + self.address);
+            Float tint = asFloat(self->chara.tint[1]);
+            Float tint2 = asFloat(self->chara.tint[2]);
+            Float tint3 = asFloat(self->chara.tint[3]);
+            character->tint[1136] = self->chara.tint[0];
+            character->tint[1137] = tint.bits;
+            character->tint[1138] = tint2.bits;
+            character->tint[1139] = tint3.bits;
+            Float ambientAddG = asFloat(self->chara.ambientAddG);
+            Float ambientAddB = asFloat(self->chara.ambientAddB);
+            Float ambientAlpha = asFloat(self->chara.ambientAlpha);
+            Member(CCharacter, ambientAddR, uint32_t(character.address + 7840)) = self->chara.ambientAddR;
+            Member(CCharacter, ambientAddG, uint32_t(character.address + 7844)) = ambientAddG.bits;
+            Member(CCharacter, ambientAddB, uint32_t(character.address + 7848)) = ambientAddB.bits;
+            Member(CCharacter, ambientAlpha, uint32_t(character.address + 7852)) = ambientAlpha.bits;
+            Float wordCF4 = asFloat(self->chara.wordCF4);
+            Float wordCF8 = asFloat(self->chara.wordCF8);
+            Float lightScaleMin = asFloat(self->chara.lightScaleMin);
+            Member(CCharacter, lightScale, uint32_t(character.address + 7856)) = self->chara.lightScale;
+            Member(CCharacter, wordCF4, uint32_t(character.address + 7860)) = wordCF4.bits;
+            Member(CCharacter, wordCF8, uint32_t(character.address + 7864)) = wordCF8.bits;
+            Member(CCharacter, lightScaleMin, uint32_t(character.address + 7868)) = lightScaleMin.bits;
+            int i35 = self.address + 3344;
+            int i36 = character.address + 7872;
+            int i37 = 12;
+            do
+            {
+                int n26 = *Pointer<uint32_t>(i35);
+                int n27 = *Pointer<uint32_t>(i35 + 4);
+                i35 += 8;
+                i37--;
+                *Pointer<uint32_t>(i36) = n26;
+                *Pointer<uint32_t>(i36 + 4) = n27;
+                i36 += 8;
+            } while (turn(i37 > 0));
+            int i38 = self.address + 3440;
+            int i39 = n + self.address + 7968;
+            int i40 = 15;
+            do
+            {
+                int n28 = *Pointer<uint32_t>(i38);
+                int n29 = *Pointer<uint32_t>(i38 + 4);
+                i38 += 8;
+                i40--;
+                *Pointer<uint32_t>(i39) = n28;
+                *Pointer<uint32_t>(i39 + 4) = n29;
+                i39 += 8;
+            } while (turn(i40 > 0));
+            int n30 = n + self.address;
+            Member(CCharacter, footSoundId, uint32_t(n30 + 8088)) = self->chara.footSoundId;
+            Member(CCharacter, footSoundOn, uint32_t(n30 + 8092)) = self->chara.footSoundOn;
+            Member(CCharacter, footSoundWait, uint32_t(n30 + 8096)) = self->chara.footSoundWait;
+            Member(CCharacter, eventsOn, uint32_t(n30 + 8100)) = self->chara.eventsOn;
+            int i41 = self.address + 3576;
+            int i42 = n30 + 8104;
+            int i43 = 80;
+            do
+            {
+                int n31 = *Pointer<uint32_t>(i41);
+                int n32 = *Pointer<uint32_t>(i41 + 4);
+                i41 += 8;
+                i43--;
+                *Pointer<uint32_t>(i42) = n31;
+                *Pointer<uint32_t>(i42 + 4) = n32;
+                i42 += 8;
+            } while (turn(i43 > 0));
+            int i44 = self.address + 4216;
+            int i45 = n + self.address + 8744;
+            int i46 = 40;
+            do
+            {
+                int n33 = *Pointer<uint32_t>(i44);
+                int n34 = *Pointer<uint32_t>(i44 + 4);
+                i44 += 8;
+                i46--;
+                *Pointer<uint32_t>(i45) = n33;
+                *Pointer<uint32_t>(i45 + 4) = n34;
+                i45 += 8;
+            } while (turn(i46 > 0));
+            Element(CCharacter, motionTypes, uint32_t(n15)) = n2 + 5280;
+            Member(CCharacter, rootFrame, uint32_t(n3)) = CopyFrameVu1(self->chara.rootFrame, a4);
         }
-        call.close(0xd0, saves);
+        self->shotData = a1;
+        if (self->shotData)
+            return 1;
+        return 0;
     }
-    DC_RESUMES(0x1acc70, 0x1acce0, 0x1accf4, 0x1accfc, 0x1acd20, 0x1acd34, 0x1acd6c, 0x1acda0, 0x1ace0c, 0x1ace50,
-               0x1ace84, 0x1aceb8, 0x1aceec, 0x1acf20, 0x1acf54, 0x1acf8c, 0x1acfc0, 0x1ad024, 0x1ad070, 0x1ad104,
-               0x1ad138, 0x1ad18c, 0x1ad1c0, 0x1ad1fc, 0x1acd84);
     DC_WAITS(0x1acc70);
 
     // CSHOT_EFFECT::Entry2(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls sprintf,
@@ -2080,79 +1880,23 @@ namespace dc::game
     // CSHOT_EFFECT_PACK::Entry(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls
     // CSHOT_EFFECT::Entry.
     // It waits (the loading screen): DC_WAITS.
-    DC_ROUTINE(0x1ae4c0, "Entry__17CSHOT_EFFECT_PACKFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", calls, v0)
+    DC_FUNCTION(0x1ae4c0, "Entry__17CSHOT_EFFECT_PACKFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", int, CSHOT_EFFECT_PACK_Entry, (int self, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        for (int i = 0; turn(i < 5); i++)
         {
-        case 0x1ae508: goto L1ae508;
-        case 0x1ae56c: goto L1ae56c;
-        case 0x1ae544: goto L1ae544;
-        default: break;
+            if (*Pointer<uint32_t>(self + i * 41312) == a1)
+                return i;
         }
-        call.open(0x80, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[2] = {};
-        goto L1ae52c;
-    L1ae508:
-        r[3].ud[0] = 0xa160;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[3].ud[0] = sx(word(call, r[22].uw[0] + r[3].uw[0]));
-        if (r[3].ud[0] == r[21].ud[0])
+        int i2 = 0;
+        for (;;)
         {
+            if (i2 >= 5)
+                return -1;
+            loopTurned();
+            if (CSHOT_EFFECT_Entry(self + i2 * 41312, a1, a2, a3, a4, a5))
+                return i2;
+            i2++;
         }
-        else
-        {
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        L1ae52c:
-            r[3].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1ae508))
-                    return;
-                goto L1ae508;
-            }
-            r[16] = {};
-            goto L1ae584;
-            for (;;)
-            {
-            L1ae544:
-                r[2].ud[0] = 0xa160;
-                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                r[4].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                r[5] = r[21];
-                r[6] = r[20];
-                r[7] = r[19];
-                r[8] = r[18];
-                r[9] = r[17];
-                if (call.callGuest(8, 0x1acc70, 0x1ae56c)) // CSHOT_E::Entry
-                    return;
-            L1ae56c:
-                if (r[2].ud[0] != 0)
-                {
-                    r[2] = r[16];
-                    goto L1ae594;
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1ae584:
-                r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1ae544))
-                    return;
-            }
-            r[2].ud[0] = sx(0xffffffff);
-        }
-    L1ae594:
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1ae4c0, 0x1ae508, 0x1ae56c, 0x1ae544);
     DC_WAITS(0x1ae4c0);
 }

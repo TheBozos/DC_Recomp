@@ -3145,7 +3145,7 @@ namespace dc::game
             {
                 int fptosi3 = fptosi(asFloat(*Pointer<uint32_t>(0x2a2d30)));
                 int fptosi4 = fptosi(asFloat(*Pointer<uint32_t>(0x2a2d34)));
-                MenuHelpWinDraw(fptosi3, fptosi4, asFloat(*Pointer<uint32_t>(0x2a2d40)), asFloat(*Pointer<uint32_t>(0x2a2d44)), w.battleHelpAlpha);
+                MenuHelpWinDraw.from(0x1f6598)(fptosi3, fptosi4, asFloat(*Pointer<uint32_t>(0x2a2d40)), asFloat(*Pointer<uint32_t>(0x2a2d44)), w.battleHelpAlpha);
             }
         }
         MenuTextureReload(commonMenuMes2().fontTexture);
@@ -3157,7 +3157,7 @@ namespace dc::game
             commonMenuMes2().fitToText = 0;
             commonMenuMes2().alpha = w.battleHelpAlpha;
             ClsMes_Step(0x1da2350);
-            ClsMes_DrawMesWin(0x1da2350);
+            ClsMes_DrawMesWin.from(0x1f6640)(0x1da2350);
         }
         setbilinear(0);
         if (BtlMenuDrawSpecialFlag(1))

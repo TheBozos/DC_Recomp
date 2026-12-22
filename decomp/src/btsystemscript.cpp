@@ -36,82 +36,27 @@ namespace dc::game
     // allocator's base (LoadFile, its size at sp + 0x3C, waiting for the load), that space taken (its size in
     // quadwords + 1), and set as an event script (EdSetEventScript(script, 0, allocator)), then the system's events
     // added (AddSystemEventScript).
-    DC_ROUTINE(0x1bb260, "BtSystemScriptLoad__Fi", calls, none)
+    DC_FUNCTION(0x1bb260, "BtSystemScriptLoad__Fi", void, BtSystemScriptLoad, (int n))
     {
-        auto &r = call.ctx->r;
+        Frame<0x40> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1bb280: goto named;
-        case 0x1bb2b8: goto loading;
-        case 0x1bb2c0: goto loaded;
-        case 0x1bb2dc: goto taken;
-        case 0x1bb2f4: goto set;
-        case 0x1bb2fc: goto out;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[6].ud[0] = sx(r[4].uw[0] + 1);
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29bcb0); // the file name's format
-        if (call.callGuest(8, 0x105058, 0x1bb280)) // sprintf
-            return;
-    named:
-        r[1].ud[0] = 0x1f00000;
-        btSystemScriptFileBuffer(call.ram).used = 0;
-        r[2].ud[0] = sx(btSystemScriptFileBuffer(call.ram).used);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(btSystemScriptFileBuffer(call.ram).base);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        w.btSystemScript = r[2].uw[0];
-        r[5].ud[0] = sx(w.btSystemScript);
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[6].ud[0] = sx(call.sp() + 0x3c);
-        if (call.callGuest(8, 0x13f360, 0x1bb2b8)) // LoadFile
-            return;
-    loading:
-        if (call.callGuest(8, 0x153f70, 0x1bb2c0)) // wait_now_loading_vsync
-            return;
-    loaded:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x3c)) >> 4) + 1);
-        r[2].ud[0] = 0x1f00000;
-        r[4].ud[0] = sx(kAllocator);
-        if (call.callGuest(8, 0x1278a0, 0x1bb2dc)) // CDataAlloc2<1>::Alloc
-            return;
-    taken:
-        r[4].ud[0] = sx(w.btSystemScript);
-        r[5] = r[0];
-        r[2].ud[0] = 0x1f00000;
-        r[6].ud[0] = sx(kAllocator);
-        if (call.callGuest(8, 0x196cf0, 0x1bb2f4)) // EdSetEventScript
-            return;
-    set:
-        if (call.callGuest(8, 0x1bd800, 0x1bb2fc)) // AddSystemEventScript
-            return;
-    out:
-        call.close(0x40, saves);
+        sprintf(int(frame + 0x10), int(0x29bcb0), int(n + 1));
+        btSystemScriptFileBuffer().used = 0;
+        w.btSystemScript = btSystemScriptFileBuffer().base + (btSystemScriptFileBuffer().used << 4);
+        LoadFile(frame + 0x10, w.btSystemScript, frame + 0x3c);
+        wait_now_loading_vsync();
+        CDataAlloc2_1_Alloc(kAllocator, (int(Pointer<FileSize>(frame + 0x3c)->size) >> 4) + 1);
+        EdSetEventScript(w.btSystemScript, 0, kAllocator);
+        AddSystemEventScript();
     }
-    DC_RESUMES(0x1bb260, 0x1bb280, 0x1bb2b8, 0x1bb2c0, 0x1bb2dc, 0x1bb2f4, 0x1bb2fc);
     DC_WAITS(0x1bb260);
 
     // void BtSystemScriptRun(int event, CDataAlloc2<1> *alloc): the loaded script's event run (EdEventInit(event,
     // alloc, script)).
-    DC_ROUTINE(0x1bb8f0, "BtSystemScriptRun__FiP14CDataAlloc2<1>", calls, none)
+    DC_FUNCTION(0x1bb8f0, "BtSystemScriptRun__FiP14CDataAlloc2<1>", int, BtSystemScriptRun, (int event, int alloc))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        if (call.from == 0x1bb904)
-            goto out;
-        call.open(0x10, saves);
-        r[6].ud[0] = sx(world().btSystemScript);
-        if (call.callGuest(8, 0x1973b0, 0x1bb904)) // EdEventInit
-            return;
-    out:
-        call.close(0x10, saves);
+        return EdEventInit(event, alloc, world().btSystemScript);
     }
-    DC_RESUMES(0x1bb8f0, 0x1bb904);
     DC_WAITS(0x1bb8f0);
 
     // void BtSetMapJumpFloor(int floor): the dungeon floor.
@@ -343,28 +288,12 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     }
 
     // int LOAD_DUNGEON_MAP2(RS_STACKDATA *, int): the floor's map loaded (BtMapJumpLoad).
-    DC_ROUTINE(0x1bc510, "_LOAD_DUNGEON_MAP2__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x1bc510, "_LOAD_DUNGEON_MAP2__FP12RS_STACKDATAi", int, _LOAD_DUNGEON_MAP2, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1bc53c: goto L1bc53c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(world().dunStatus);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0) = 0xffffffff;
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d56980;
-        if (call.callGuest(8, 0x1b20e0, 0x1bc53c)) // BtMapJumpLoad
-            return;
-    L1bc53c:
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
+        Pointer<CDngStatusData>(world().dunStatus)->limitZone = -1;
+        BtMapJumpLoad(0x1d56980);
+        return 1;
     }
-    DC_RESUMES(0x1bc510, 0x1bc53c);
     DC_WAITS(0x1bc510);
 
     // int CHK_ATRA_HAVE(RS_STACKDATA *, int): whether an Atla is had (GetAtraTipNowHave).
@@ -1453,89 +1382,30 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     }
 
     // _SET_MAIN_CHR2(RS_STACKDATA *, int): it calls GetStackInt, selectChrUnit.
-    DC_ROUTINE(0x1bce40, "_SET_MAIN_CHR2__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x1bce40, "_SET_MAIN_CHR2__FP12RS_STACKDATAi", int, _SET_MAIN_CHR2, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1bce64: goto L1bce64;
-        case 0x1bce84: goto L1bce84;
-        case 0x1bceb4: goto L1bceb4;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[5];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x1bb930, 0x1bce64)) // GetStackInt
-            return;
-    L1bce64:
-        r[16] = r[2];
-        r[2] = {};
-        r[3].ud[0] = 2;
-        if (r[17].ud[0] == r[3].ud[0])
-        {
-            r[4] = r[18];
-            if (call.callGuest(8, 0x1bb930, 0x1bce84)) // GetStackInt
-                return;
-        }
-    L1bce84:
-        if (sd(r[16].ud[0]) >= 0)
-        {
-            r[1].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                goto L1bcea4;
-        }
-        r[2].ud[0] = 1;
-        goto L1bcec0;
-    L1bcea4:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1d1030, 0x1bceb4)) // selectChrUnit
-            return;
-    L1bceb4:
-        r[1].ud[0] = 0x1d50000;
-        btEventInfo(call.ram).mainChr = r[16].uw[0];
-        r[2].ud[0] = 1;
-    L1bcec0:
-    out:
-        call.close(0x40, saves);
+        int n = a0 + 8;
+        int stackInt2 = GetStackInt2(a0);
+        int stackInt22 = 0;
+        if (a1 == 2)
+            stackInt22 = GetStackInt2(n);
+        if (stackInt2 < 0 || stackInt2 >= 6)
+            return 1;
+        selectChrUnit(stackInt2, stackInt22);
+        btEventInfo().mainChr = stackInt2;
+        return 1;
     }
-    DC_RESUMES(0x1bce40, 0x1bce64, 0x1bce84, 0x1bceb4);
     DC_WAITS(0x1bce40);
 
     // _RESET_MAIN_CHR(RS_STACKDATA *, int): it calls selectChrUnit.
-    DC_ROUTINE(0x1bcee0, "_RESET_MAIN_CHR__FP12RS_STACKDATAi", calls, none)
+    DC_FUNCTION(0x1bcee0, "_RESET_MAIN_CHR__FP12RS_STACKDATAi", void, _RESET_MAIN_CHR, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1bcf14: goto L1bcf14;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(btEventInfo(call.ram).mainChr);
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[5] = {};
-            if (call.callGuest(8, 0x1d1030, 0x1bcf14)) // selectChrUnit
-                return;
-        L1bcf14:
-            r[3].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = 0x1d50000;
-            btEventInfo(call.ram).mainChr = r[3].uw[0];
-        }
-    out:
-        call.close(0x10, saves);
+        int mainChr = btEventInfo().mainChr;
+        if (mainChr == -1)
+            return;
+        selectChrUnit(mainChr, 0);
+        btEventInfo().mainChr = -1;
     }
-    DC_RESUMES(0x1bcee0, 0x1bcf14);
     DC_WAITS(0x1bcee0);
 
     // _SET_FLOOR_TITLE(RS_STACKDATA *, int): it calls FloorTitleOn.
@@ -1584,24 +1454,11 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     }
 
     // _SET_ACTIVE_ITEM_ICON(RS_STACKDATA *, int): it calls LoadActiveItemIcon.
-    DC_ROUTINE(0x1bd5d0, "_SET_ACTIVE_ITEM_ICON__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x1bd5d0, "_SET_ACTIVE_ITEM_ICON__FP12RS_STACKDATAi", int, _SET_ACTIVE_ITEM_ICON, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1bd5e0: goto L1bd5e0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x1d13a0, 0x1bd5e0)) // LoadActiveItemIcon
-            return;
-    L1bd5e0:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        LoadActiveItemIcon();
+        return 1;
     }
-    DC_RESUMES(0x1bd5d0, 0x1bd5e0);
     DC_WAITS(0x1bd5d0);
 
     // _GET_ITEM_UNIT_NO(RS_STACKDATA *, int): it calls GetStackInt, SetStack.

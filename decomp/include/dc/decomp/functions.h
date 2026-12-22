@@ -23,7 +23,7 @@ namespace dc::game::functions
     inline constexpr Variadic<0x101bb8, void(int, int, int)> fprintf{}; // fprintf
     inline constexpr Function<0x103318, int(int, int, int)> memcmp{}; // memcmp
     inline constexpr Function<0x1033b0, int(int, int, int)> memcpy{}; // at_1033b0
-    inline constexpr Function<0x103568, int(int, int, int)> memset{}; // at_103568
+    inline constexpr Function<0x103568, void(int, int, int)> memset{}; // at_103568
     inline constexpr Variadic<0x104698, int(int)> printf{}; // at_104698
     inline constexpr Function<0x1046e8, void(int)> srand{}; // at_1046e8
     inline constexpr Function<0x1046f8, int()> rand{}; // at_1046f8
@@ -59,19 +59,22 @@ namespace dc::game::functions
     inline constexpr Function<0x1110b0, int(Float)> fptosi{}; // fptosi
     inline constexpr Function<0x111140, int(Float)> fptoui{}; // fptoui
     inline constexpr Function<0x111240, uint64_t(Float)> fptodp{}; // fptodp
+    inline constexpr Function<0x1122b0, void(int, int, int, int)> at_1122b0{}; // at_1122b0
     inline constexpr Function<0x1123d0, void()> sceGsResetPath{}; // at_1123d0
     inline constexpr Function<0x112ea0, void(int, int)> sceGsSwapDBuff{}; // sceGsSwapDBuff
     inline constexpr Function<0x112f00, int()> sceGsSyncV{}; // at_112f00
     inline constexpr Function<0x112f98, void(int)> sceGsSyncPath{}; // at_112f98
     inline constexpr Function<0x1132b0, void(int, int, int, int, int, int, int, int)> sceGsSetDefLoadImage{}; // at_1132b0
     inline constexpr Function<0x113498, void(int, int, int, int, int, int, int, int)> sceGsSetDefStoreImage{}; // at_113498
-    inline constexpr Function<0x1135d8, int(int, int)> sceGsExecLoadImage{}; // at_1135d8
+    inline constexpr Function<0x1135d8, void(int, int)> sceGsExecLoadImage{}; // at_1135d8
     inline constexpr Function<0x113758, void(int, int)> sceGsExecStoreImage{}; // at_113758
+    inline constexpr Function<0x113de8, void(int)> at_113de8{}; // at_113de8
     inline constexpr Function<0x113e48, void(int, int, int, int)> sceGsSetHalfOffset{}; // sceGsSetHalfOffset
     inline constexpr Function<0x114180, void()> iTerminateThread{}; // iTerminateThread
     inline constexpr Function<0x1142a0, int()> _iSuspendThread{}; // _iSuspendThread
     inline constexpr Function<0x1142c0, void()> iResumeThread{}; // iResumeThread
-    inline constexpr Function<0x1145a0, int()> FlushCache{}; // at_1145a0
+    inline constexpr Function<0x1145a0, void()> FlushCache{}; // at_1145a0
+    inline constexpr Function<0x1145d0, void()> iFlushCache{}; // at_1145d0
     inline constexpr Function<0x114b30, void(int, int)> game_sceSDC{}; // _sceSDC
     inline constexpr Function<0x114bd8, void()> SyncDCache{}; // SyncDCache
     inline constexpr Function<0x114c50, void(int, int)> iSyncDCache{}; // iSyncDCache
@@ -133,18 +136,18 @@ namespace dc::game::functions
     inline constexpr Function<0x120760, void(int)> sceGifPkReset{}; // sceGifPkReset
     inline constexpr Function<0x120770, int(int)> sceGifPkTerminate{}; // sceGifPkTerminate
     inline constexpr Function<0x1207c8, void(int, int, int, int)> sceGifPkCnt{}; // sceGifPkCnt
-    inline constexpr Function<0x120840, int(int, int, int, int, int, int)> sceGifPkRef{}; // sceGifPkRef
+    inline constexpr Function<0x120840, void(int, int, int, int, int, int)> sceGifPkRef{}; // sceGifPkRef
     inline constexpr Function<0x1208d8, void(int, int, int, int)> sceGifPkEnd{}; // sceGifPkEnd
     inline constexpr Function<0x120950, int(int, int)> sceGifPkReserve{}; // sceGifPkReserve
     inline constexpr Function<0x120968, void(int, Quad)> sceGifPkOpenGifTag{}; // sceGifPkOpenGifTag
-    inline constexpr Function<0x120980, int(int)> sceGifPkCloseGifTag{}; // sceGifPkCloseGifTag
+    inline constexpr Function<0x120980, void(int)> sceGifPkCloseGifTag{}; // sceGifPkCloseGifTag
     inline constexpr Function<0x120a20, void(int, int, uint64_t)> sceGifPkAddGsAD{}; // sceGifPkAddGsAD
     inline constexpr Function<0x120a48, void(int, int, int, int, int, int, int, int, int, int)> sceGifPkRefLoadImage{}; // sceGifPkRefLoadImage
     inline constexpr Function<0x120c08, void(int, int)> sceVif1PkInit{}; // sceVif1PkInit
-    inline constexpr Function<0x120c18, int(int)> sceVif1PkReset{}; // sceVif1PkReset
+    inline constexpr Function<0x120c18, void(int)> sceVif1PkReset{}; // sceVif1PkReset
     inline constexpr Function<0x120c28, int(int)> sceVif1PkTerminate{}; // sceVif1PkTerminate
     inline constexpr Function<0x120c80, void(int, int)> sceVif1PkCnt{}; // sceVif1PkCnt
-    inline constexpr Function<0x120cd8, int(int, int, int, int, int, int)> sceVif1PkRef{}; // sceVif1PkRef
+    inline constexpr Function<0x120cd8, void(int, int, int, int, int, int)> sceVif1PkRef{}; // sceVif1PkRef
     inline constexpr Function<0x120d70, void(int, int, int)> sceVif1PkCall{}; // sceVif1PkCall
     inline constexpr Function<0x120de0, void(int, int)> sceVif1PkEnd{}; // sceVif1PkEnd
     inline constexpr Function<0x120e38, void(int, int)> sceVif1PkOpenDirectCode{}; // sceVif1PkOpenDirectCode
@@ -154,7 +157,7 @@ namespace dc::game::functions
     inline constexpr Function<0x120f78, int(int, int)> sceVif1PkReserve{}; // sceVif1PkReserve
     inline constexpr Function<0x120f90, void(int, int, int)> sceVif1PkAlign{}; // sceVif1PkAlign
     inline constexpr Function<0x121010, void(int, int)> sceVif1PkAddCode{}; // sceVif1PkAddCode
-    inline constexpr Function<0x121028, int(int, int, uint64_t)> sceVif1PkAddGsAD{}; // sceVif1PkAddGsAD
+    inline constexpr Function<0x121028, void(int, int, uint64_t)> sceVif1PkAddGsAD{}; // sceVif1PkAddGsAD
     inline constexpr Function<0x121058, void(int, int, int, int, int, int, int, int, int, int)> sceVif1PkRefLoadImage{}; // sceVif1PkRefLoadImage
     inline constexpr Function<0x121240, void()> sceSdRemoteInit{}; // sceSdRemoteInit
     inline constexpr Variadic<0x121380, int(int, int, int)> sceSdRemote{}; // sceSdRemote
@@ -188,6 +191,7 @@ namespace dc::game::functions
     inline constexpr Function<0x122da0, void()> mwInit{}; // mwInit
     inline constexpr Function<0x122f40, void(int, int)> mwLoadOverlay{}; // mwLoadOverlay
     inline constexpr Function<0x122fb0, void(Address, Address, Address)> VectorMax{}; // VectorMax__FPfPfPf
+    inline constexpr Function<0x122fd0, void(Address, Address, Address, Address)> VectorMax2{}; // VectorMax__FPfPfPfPf
     inline constexpr Function<0x122ff0, void(Address, Address, Address, Address, Address)> VectorMax3{}; // VectorMax__FPfPfPfPfPf
     inline constexpr Function<0x123020, void(Address, Address, Address)> VectorMin{}; // VectorMin__FPfPfPf
     inline constexpr Function<0x123040, void(Address, Address, Address, Address, Address)> VectorMin2{}; // VectorMin__FPfPfPfPfPf
@@ -327,7 +331,7 @@ namespace dc::game::functions
     inline constexpr Function<0x128e80, void(Address, int)> CFrame_SetRotType{}; // SetRotType__6CFrameFi
     inline constexpr Function<0x128eb0, void(Address, Address)> CFrame_assign{}; // __as__6CFrameFR6CFrame
     inline constexpr Function<0x128f00, void(Address, Address, Address, Address)> ShadowMatrix{}; // ShadowMatrix__FPA4_fPA4_fPfPf
-    inline constexpr Function<0x129130, int(Address, Address, Address, Address)> ShadowClipBox{}; // ShadowClipBox__FPA4_fPA4_fPA4_fP10RenderInfo
+    inline constexpr Function<0x129130, void(Address, Address, Address, Address)> ShadowClipBox{}; // ShadowClipBox__FPA4_fPA4_fPA4_fP10RenderInfo
     inline constexpr Function<0x129360, int(Address, Address, Address, Address)> SetGsReg3{}; // SetGsReg3__FPUiPUlPUlPUl
     inline constexpr Function<0x129400, int(Address, Address, Address)> CFrameVu1_DrawVu1{}; // DrawVu1__9CFrameVu1FPUiP10RenderInfo
     inline constexpr Function<0x12a110, int(Address, Address, Address)> CFrameVu1_DrawVu12{}; // DrawVu1__9CFrameVu1FP13sceVif1PacketP10RenderInfo
@@ -603,7 +607,7 @@ namespace dc::game::functions
     inline constexpr Function<0x13de90, int(Address)> CBound_Sizeof{}; // Sizeof__6CBoundFv
     inline constexpr Function<0x13dea0, void(Address)> openGiftag{}; // openGiftag__FP13sceVif1Packet
     inline constexpr Function<0x13df00, void(Address)> closeGiftag{}; // closeGiftag__FP13sceVif1Packet
-    inline constexpr Function<0x13df40, int(Address)> CDebugFont_Draw{}; // Draw__10CDebugFontFv
+    inline constexpr Function<0x13df40, void(Address)> CDebugFont_Draw{}; // Draw__10CDebugFontFv
     inline constexpr Function<0x13e4e0, int(Address, Address)> SearchPTS{}; // SearchPTS__FPUiPc
     inline constexpr Function<0x13e5c0, int(Address, int)> SearchPTS2{}; // SearchPTS__FPUii
     inline constexpr Function<0x13e610, void(Address, Float)> CDispCtrl_FadeOutStart{}; // FadeOutStart__9CDispCtrlFf
@@ -827,8 +831,8 @@ namespace dc::game::functions
     inline constexpr Function<0x153fb0, void()> now_loading_off{}; // now_loading_off__Fv
     inline constexpr Function<0x153fc0, void(int)> init_now_loading{}; // init_now_loading__Fi
     inline constexpr Function<0x154320, int(int)> VSyncCallBack_Load{}; // VSyncCallBack_Load__Fi
-    inline constexpr Function<0x154770, int(Address, Address, Address, int, int)> LoadTexture4{}; // LoadTexture__FPcPUcP8CTextureii
-    inline constexpr Function<0x154950, int(Address, Address, int, int)> LoadTexture3{}; // LoadTexture__FP8TM2_headP8CTextureii
+    inline constexpr Function<0x154770, void(Address, Address, Address, int, int)> LoadTexture4{}; // LoadTexture__FPcPUcP8CTextureii
+    inline constexpr Function<0x154950, void(Address, Address, int, int)> LoadTexture3{}; // LoadTexture__FP8TM2_headP8CTextureii
     inline constexpr Function<0x154b30, void(Address, Address, int)> CActionSeq_Initialize{}; // Initialize__10CActionSeqFP7ACT_SEQi
     inline constexpr Function<0x154b80, int(Address)> CActionSeq_construct{}; // __ct__10CActionSeqFv
     inline constexpr Function<0x154bc0, void(Address)> CActionSeq_ClearSeq{}; // ClearSeq__10CActionSeqFv
@@ -914,14 +918,14 @@ namespace dc::game::functions
     inline constexpr Function<0x1570f0, void(Address, Address, int)> CObjectFrame_FrameObjectOnOff{}; // FrameObjectOnOff__12CObjectFrameFPci
     inline constexpr Function<0x157190, void(Address)> CObjectFrame_Draw{}; // Draw__12CObjectFrameFv
     inline constexpr Function<0x157220, void(Address, Address, int, int, Address)> CObjectFrame_DrawLOD{}; // DrawLOD__12CObjectFrameFPfiiPi
-    inline constexpr Function<0x157460, int(Address, Address)> CObjectFrame_Initialize{}; // Initialize__12CObjectFrameFP9CFrameVu1
+    inline constexpr Function<0x157460, void(Address, Address)> CObjectFrame_Initialize{}; // Initialize__12CObjectFrameFP9CFrameVu1
     inline constexpr Function<0x1574f0, int(Address)> CMapObject_GetCollisionFrame{}; // GetCollisionFrame__10CMapObjectFv
     inline constexpr Function<0x157590, void(Address, Address, int)> CMapObject_FrameObjectOnOff{}; // FrameObjectOnOff__10CMapObjectFPci
     inline constexpr Function<0x1576c0, void(Address)> CMapObject_Draw{}; // Draw__10CMapObjectFv
     inline constexpr Function<0x157700, void(Address, Address, int, int, Address)> CMapObject_DrawLOD{}; // DrawLOD__10CMapObjectFPfiiPi
     inline constexpr Function<0x157760, void(Address, int)> CMapObject_DrawShadow{}; // DrawShadow__10CMapObjectFi
     inline constexpr Function<0x157870, void(Address)> CMapObject_DrawShade{}; // DrawShade__10CMapObjectFv
-    inline constexpr Function<0x157910, int(Address)> CMapObject_Initialize{}; // Initialize__10CMapObjectFv
+    inline constexpr Function<0x157910, void(Address)> CMapObject_Initialize{}; // Initialize__10CMapObjectFv
     inline constexpr Function<0x157970, int(Address)> CMapObject_construct{}; // __ct__10CMapObjectFv
     inline constexpr Function<0x1579e0, void(Address, Address)> CObjectFrame_SetMoment{}; // SetMoment__12CObjectFrameF11CVector3<f>
     inline constexpr Function<0x157a20, void(Address, Float, Float, Float)> CObjectFrame_SetRotation2{}; // SetRotation__12CObjectFrameFfff
@@ -2467,7 +2471,7 @@ namespace dc::game::functions
     inline constexpr Function<0x1d6ef0, int(Address)> CRandomItem_checkEvent{}; // checkEvent__11CRandomItemFv
     inline constexpr Function<0x1d6f40, int(Address)> CRandomItem_checkErr{}; // checkErr__11CRandomItemFv
     inline constexpr Function<0x1d6fa0, int(Address)> CRandomItem_CheckPosition{}; // CheckPosition__11CRandomItemFv
-    inline constexpr Function<0x1d71f0, int(Address, Address, int, int, int)> CRandomItem_Set{}; // Set__11CRandomItemFPfiii
+    inline constexpr Function<0x1d71f0, void(Address, Address, int, int, int)> CRandomItem_Set{}; // Set__11CRandomItemFPfiii
     inline constexpr Function<0x1d72d0, int(Address)> CRandomItem_CheckID{}; // CheckID__11CRandomItemFv
     inline constexpr Function<0x1d7320, int(Address, int)> CRandomItem_CheckItemNo{}; // CheckItemNo__11CRandomItemFi
     inline constexpr Function<0x1d7380, void(Address)> CRandomItem_Step{}; // Step__11CRandomItemFv
@@ -2483,7 +2487,7 @@ namespace dc::game::functions
     inline constexpr Function<0x1d7fc0, void(Address, Address, int, int, int)> CMonstorUnit_ArrangementPos{}; // ArrangementPos__12CMonstorUnitFP11CDungeonMapiii
     inline constexpr Function<0x1d8360, void(Address)> CMonstorUnit_AllBin2{}; // AllBin2__12CMonstorUnitFv
     inline constexpr Function<0x1d83b0, void(Address)> CMonstorUnit_PalletSet{}; // PalletSet__12CMonstorUnitFv
-    inline constexpr Function<0x1d8570, int(Address)> CMonstorUnit_PalletStep{}; // PalletStep__12CMonstorUnitFv
+    inline constexpr Function<0x1d8570, void(Address)> CMonstorUnit_PalletStep{}; // PalletStep__12CMonstorUnitFv
     inline constexpr Function<0x1d8990, void(Address)> CMonstorUnit_SoundCheck{}; // SoundCheck__12CMonstorUnitFv
     inline constexpr Function<0x1d8cd0, void(Address)> CMonstorUnit_DrawMonstor{}; // DrawMonstor__12CMonstorUnitFv
     inline constexpr Function<0x1d9210, void(Address)> CMonstorUnit_DrawMonstorCursor{}; // DrawMonstorCursor__12CMonstorUnitFv
@@ -2493,7 +2497,7 @@ namespace dc::game::functions
     inline constexpr Function<0x1d9800, void(Address)> CMonstorUnit_DrawShadowMonstor{}; // DrawShadowMonstor__12CMonstorUnitFv
     inline constexpr Function<0x1d99a0, void(Address)> CMonstorUnit_CheckViewLevel{}; // CheckViewLevel__12CMonstorUnitFv
     inline constexpr Function<0x1d9d60, int(Address)> CMonstorUnit_SelectAttachi{}; // SelectAttachi__12CMonstorUnitFv
-    inline constexpr Function<0x1d9f10, void(Address)> CMonstorUnit_CheckDmg{}; // CheckDmg__12CMonstorUnitFv
+    inline constexpr Function<0x1d9f10, int(Address)> CMonstorUnit_CheckDmg{}; // CheckDmg__12CMonstorUnitFv
     inline constexpr Function<0x1dc820, void(Address, Address, Address, int)> CMonstorUnit_MoveCheck{}; // MoveCheck__12CMonstorUnitFPfPfi
     inline constexpr Function<0x1dcdd0, void(Address)> CMonstorUnit_MoveCheck2{}; // MoveCheck2__12CMonstorUnitFv
     inline constexpr Function<0x1dd140, void(Address)> CMonstorUnit_MoveChecMonster{}; // MoveChecMonster__12CMonstorUnitFv
@@ -2697,7 +2701,7 @@ namespace dc::game::functions
     inline constexpr Function<0x1f3da0, int(int)> GetDefaultWeaponNo{}; // GetDefaultWeaponNo__Fi
     inline constexpr Function<0x1f3dc0, int(int)> IsDefaultWeapon{}; // IsDefaultWeapon__Fi
     inline constexpr Function<0x1f3e50, void(int, int)> SetNowEquipWeaponDataForMsg{}; // SetNowEquipWeaponDataForMsg__Fii
-    inline constexpr Function<0x1f3e70, int(Address, Address)> GetNowEquipWeaponDataForMsg{}; // GetNowEquipWeaponDataForMsg__FRiRi
+    inline constexpr Function<0x1f3e70, void(Address, Address)> GetNowEquipWeaponDataForMsg{}; // GetNowEquipWeaponDataForMsg__FRiRi
     inline constexpr Function<0x1f3ee0, int(int)> GetGradationColorInfo2{}; // GetGradationColorInfo2__Fi
     inline constexpr Function<0x1f3f00, int()> GetNowSelectWeapon{}; // GetNowSelectWeapon__Fv
     inline constexpr Function<0x1f3f40, int()> EscapeDungeonMode{}; // EscapeDungeonMode__Fv
@@ -2780,7 +2784,7 @@ namespace dc::game::functions
     inline constexpr Function<0x202d50, void()> ChangeMenuChara{}; // ChangeMenuChara__Fv
     inline constexpr Function<0x202f10, void()> ItemMenuMainKey{}; // ItemMenuMainKey__Fv
     inline constexpr Function<0x2059b0, void()> ItemMenuModeDraw{}; // ItemMenuModeDraw__Fv
-    inline constexpr Function<0x2063e0, int()> ItemMenuModeKey{}; // ItemMenuModeKey__Fv
+    inline constexpr Function<0x2063e0, void()> ItemMenuModeKey{}; // ItemMenuModeKey__Fv
     inline constexpr Function<0x2068c0, void(int, int, int)> ActiveItemDraw{}; // ActiveItemDraw__Fiii
     inline constexpr Function<0x206ab0, void()> MenuCharaPolyDraw{}; // MenuCharaPolyDraw__Fv
     inline constexpr Function<0x206b40, void(int, int, int, int)> ItemMenuCharaStatusDraw{}; // ItemMenuCharaStatusDraw__Fiiii
@@ -3137,15 +3141,15 @@ namespace dc::game::functions
     inline constexpr Function<0x22e180, void(int, int, int, int, int)> DrawMenuVibeItem{}; // DrawMenuVibeItem__Fiiiii
     inline constexpr Function<0x22e310, int(Address, Address, Address, Address)> GetMainMenuRightHelpWinLangOffset{}; // GetMainMenuRightHelpWinLangOffset__FRfRfRfRf
     inline constexpr Function<0x22e3c0, int(Address, Address)> GetMainMenuRightHelpMsgLangOffset{}; // GetMainMenuRightHelpMsgLangOffset__FRiRi
-    inline constexpr Function<0x22e440, int(Address)> InitHaveData{}; // InitHaveData__FP9IHAVEITEM
-    inline constexpr Function<0x22e470, int(Address)> InitHaveWep{}; // InitHaveWep__FP11WEAPON_HAVE
+    inline constexpr Function<0x22e440, void(Address)> InitHaveData{}; // InitHaveData__FP9IHAVEITEM
+    inline constexpr Function<0x22e470, void(Address)> InitHaveWep{}; // InitHaveWep__FP11WEAPON_HAVE
     inline constexpr Function<0x22e4b0, void(Address)> InitHaveAttach{}; // InitHaveAttach__FP11ATTACH_LIST
     inline constexpr Function<0x22e4e0, void(Address, Address)> MenuDataSwap2{}; // MenuDataSwap__FPsPs
     inline constexpr Function<0x22e510, void(Address, Address)> MenuDataSwap3{}; // MenuDataSwap__FPiPi
     inline constexpr Function<0x22e540, void(Address, Address)> MenuDataSwap4{}; // MenuDataSwap__FP11WEAPON_HAVEP11WEAPON_HAVE
     inline constexpr Function<0x22e5d0, void(Address, Address)> MenuDataSwap5{}; // MenuDataSwap__FP11ATTACH_LISTP11ATTACH_LIST
     inline constexpr Function<0x22e660, void(Address)> SetMenuTrushMark{}; // SetMenuTrushMark__FP9ITEM_PACK
-    inline constexpr Function<0x22e710, int()> DeleteMenuTrushMark{}; // DeleteMenuTrushMark__Fv
+    inline constexpr Function<0x22e710, void()> DeleteMenuTrushMark{}; // DeleteMenuTrushMark__Fv
     inline constexpr Function<0x22e740, void(Address, Address, int, int)> InitPersonalBoardMode{}; // InitPersonalBoardMode__FP11CUserStatusP14PERSONAL_BOARDii
     inline constexpr Function<0x22e9b0, int()> BoardModeChangeKey{}; // BoardModeChangeKey__Fv
     inline constexpr Function<0x22eae0, void()> PersonalBoardLimmitCheck{}; // PersonalBoardLimmitCheck__Fv
@@ -3224,7 +3228,7 @@ namespace dc::game::functions
     inline constexpr Function<0x235a10, void(Address, Address, Float)> AttachMentValuePlus{}; // AttachMentValuePlus__FP11ATTACH_LISTP11ATTACH_LISTf
     inline constexpr Function<0x235c00, void(Address, Address, int, int)> WeaponLevelUpValueCalc{}; // WeaponLevelUpValueCalc__FP11WEAPON_HAVEP11WEAPON_HAVEii
     inline constexpr Function<0x236000, void(Address, Address, int)> CWeaponLevelUp_CMenuEffectDataLoad{}; // CMenuEffectDataLoad__14CWeaponLevelUpFP1i
-    inline constexpr Function<0x2361f0, int(Address)> CWeaponLevelUp_Initialize{}; // Initialize__14CWeaponLevelUpFv
+    inline constexpr Function<0x2361f0, void(Address)> CWeaponLevelUp_Initialize{}; // Initialize__14CWeaponLevelUpFv
     inline constexpr Function<0x236280, void(Address, Address, Address, Address, int)> CWeaponLevelUp_SetLevelUpValue{}; // SetLevelUpValue__14CWeaponLevelUpFP11WEAPON_HAVEP10CCharacterP1i
     inline constexpr Function<0x236770, void(Address)> CWeaponLevelUp_SetLevelUpWeaponData{}; // SetLevelUpWeaponData__14CWeaponLevelUpFv
     inline constexpr Function<0x2368d0, void(Address, Address, Address, Address, int)> CWeaponLevelUp_SetStatusBreak{}; // SetStatusBreak__14CWeaponLevelUpFP11WEAPON_HAVEP10CCharacterP1i
@@ -3417,7 +3421,7 @@ namespace dc::game::functions
     inline constexpr Function<0x1dc0160, int(int, int)> SetNearLockOnTarget{}; // SetNearLockOnTarget__Fii
     inline constexpr Function<0x1dc07a0, void(int)> setTargetCursor{}; // setTargetCursor__Fi
     inline constexpr Function<0x1dc0e80, void(Address)> unitBlowActionRot{}; // unitBlowActionRot__FPf
-    inline constexpr Function<0x1dc0f20, void(int)> setUnitDamageColor{}; // setUnitDamageColor__Fi
+    inline constexpr Function<0x1dc0f20, Float(int)> setUnitDamageColor{}; // setUnitDamageColor__Fi
     inline constexpr Function<0x1dc0ff0, void()> RsetUnitAmbientAnime{}; // RsetUnitAmbientAnime__Fv
     inline constexpr Function<0x1dc1000, void(Float, Float, Float, Float, Float)> setUnitAmbientAnime{}; // setUnitAmbientAnime__Ffffff
     inline constexpr Function<0x1dc1050, void(Address)> unitAmbientAnime{}; // unitAmbientAnime__FPf

@@ -1,6 +1,7 @@
 // Session-only cheat options. The UI touches atomic options; only the game
 // thread accesses guest state, at the actual resource-update boundaries.
 #include "dc_cheats.h"
+#include "dc_caller.h"
 #include "bozo/ram_size.h"
 #include "bozo/net/rules.h"
 #include "bozo/port.h"
@@ -296,7 +297,7 @@ namespace dc::cheats
         }
         void moveHook(uint8_t *ram,R5900Context *ctx,Runtime *rt)
         {
-            const uint32_t caller=getRegU32(ctx,31);
+            const uint32_t caller=callerAt(ctx);
             const bool town=caller==0x16A9C0u;
             const bool dungeon=(caller==0x1DB39F4u || caller==0x1DB3EA0u || caller==0x1DB5C10u) && rt->functions.generated(0x1DB7450u);
             if(town || dungeon){
@@ -326,7 +327,7 @@ namespace dc::cheats
         {
             // A fish near the bait never decides to leave it: p = 0 for the two Leave rolls only. The call still draws
             // its rand(), so the shared sequence advances as it would; the Find/Eat/Bite odds (bait affinity) stay.
-            const uint32_t from=getRegU32(c,31);
+            const uint32_t from=callerAt(c);
             if(enabled(Cheat::FishingHelper) && (from==kLeaveFood || from==kLeaveHook))c->fu[12]=0;
             randCheck(r,c,rt);
         }
@@ -352,16 +353,16 @@ namespace dc::cheats
         void flushMaskHook(uint8_t *r,R5900Context *c,Runtime *rt)
         {
             // On arrival: after the floor build clears the grid (the three DUN floor-build call sites only).
-            const uint32_t from=getRegU32(c,31),map=getRegU32(c,4);
+            const uint32_t from=callerAt(c),back=getRegU32(c,31),map=getRegU32(c,4);
             flushMask(r,c,rt);
-            if(enabled(Cheat::RevealFloorMap) && !c->leaving && c->pc==from &&
+            if(enabled(Cheat::RevealFloorMap) && !c->leaving && c->pc==back &&
                (from==0x1DB8A1Cu || from==0x1DB913Cu || from==0x1DB91FCu) && rt->functions.generated(kDunResident))
                 revealFloor(r,map);
         }
         void checkMaskHook(uint8_t *r,R5900Context *c,Runtime *rt)
         {
             // Switched on mid-floor: at MoveChara's next walking update (it only ever adds explored cells).
-            if(enabled(Cheat::RevealFloorMap) && getRegU32(c,31)==0x1DB159Cu && rt->functions.generated(kDunResident))
+            if(enabled(Cheat::RevealFloorMap) && callerAt(c)==0x1DB159Cu && rt->functions.generated(kDunResident))
                 revealFloor(r,getRegU32(c,4));
             checkMask(r,c,rt);
         }
@@ -369,16 +370,16 @@ namespace dc::cheats
         {
             // No damage taken: the hit test answers "no hit" (-1) to the player's hit routine, before its damage,
             // knock-down, status and theft effects.
-            if(enabled(Cheat::NoDamageTaken) && getRegU32(c,31)==kHitUserReturn && rt->functions.generated(kDunResident))
+            if(enabled(Cheat::NoDamageTaken) && callerAt(c)==kHitUserReturn && rt->functions.generated(kDunResident))
             {setReturnS32(c,-1);c->pc=getRegU32(c,31);return;}
             checkHitUser(r,c,rt);
         }
         bool gateKey(int item){return item==0xC3 || item==0xC4 || item==0xC6 || (item>=0xC9 && item<=0xCE);}
         void mapSymbolsHook(uint8_t *r,R5900Context *c,Runtime *rt)
         {
-            const uint32_t from=getRegU32(c,31);
+            const uint32_t from=callerAt(c),back=getRegU32(c,31);
             mapSymbols(r,c,rt);
-            if(!enabled(Cheat::KeyFinder) || from!=kMapSymbolsReturn || c->pc!=from || !rt->functions.generated(kDunResident) ||
+            if(!enabled(Cheat::KeyFinder) || from!=kMapSymbolsReturn || c->pc!=back || !rt->functions.generated(kDunResident) ||
                !colourRect)return;
             const uint32_t gp=getRegU32(c,28),unit=read<uint32_t>(r,(gp-0x6320u)&bozo::kRamMask)&bozo::kRamMask;
             const uint32_t map=read<uint32_t>(r,(gp-0x6338u)&bozo::kRamMask)&bozo::kRamMask;
@@ -526,7 +527,7 @@ namespace dc::cheats
         }
         void stepHook(uint8_t *ram, R5900Context *ctx, Runtime *runtime)
         {
-            const uint32_t status = getRegU32(ctx, 4), caller = getRegU32(ctx, 31);
+            const uint32_t status = getRegU32(ctx, 4), caller = callerAt(ctx), back = getRegU32(ctx, 31);
             const uint32_t player=playerStatus(ram,ctx);
             // The weapon menu ticks a preview copy of CUserStatus. Queue edits
             // until the real player is ticking again, rather than consuming
@@ -540,7 +541,7 @@ namespace dc::cheats
             stamina(ram,status,caller,*runtime);
             maintain(ram, status);
             step(ram, ctx, runtime);
-            if (!ctx->leaving && ctx->pc == caller)
+            if (!ctx->leaving && ctx->pc == back)
             {
                 maintain(ram, status);
                 stamina(ram,status,caller,*runtime);

@@ -629,13 +629,22 @@ class Emit:
                 a.append(self.arg(x))
             else:
                 a.append(self.ex(self.unsigned_too(self.strip(x, 'i32')) if t == 'i' else x))
+        if 'port' in sig:
+            taken = ', '.join(f'{{{x if type(x) is int else x[1]}, {self.unsign(y)}}}' for x, y in zip(sig['regs'], a))
+            return f"portSite{'64' if sig['ret'] == 'l' else ''}({sig['port']:#x}{', {' + taken + '}' if taken else ', {}' if sig['out'] else ''}{', ' + str(sig['out']) if sig['out'] else ''})"
         n, s = self.callee(target, ts)
         if n and s.get('varargs'):
             return f'{n}({", ".join(self.typed(t, x) for t, x in zip(a, sig["params"]))})'
+        if n and sig.get('from'):
+            told = len(sig['told'])
+            return f'{n}.from({", ".join([hex(sig["from"])] + a[len(a) - told:])})({", ".join(a[:len(a) - told])})'
         if n:
             return f'{n}({", ".join(a)})'
         r = {'v': 'void', 'i': 'int', 'l': 'uint64_t', 'f': 'Float'}[sig['ret']]
         return f'callAt<{r}>({self.ex(target)}{"".join(", " + self.typed(t, x) for t, x in zip(a, sig["params"]))})'
+
+    def unsign(self, text):
+        return text if re.match(r'\d+$', text) else f'uint32_t({text})'
 
     def typed(self, text, t):
         return f'Float({text})' if t == 'f' else f'int64_t({text})' if t == 'l' else f'Address({text})' if t == 'p' else f'int({text})' if not re.match(r'\w+$', text) or text[0].isdigit() and text.startswith('0x') else text

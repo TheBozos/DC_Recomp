@@ -38,493 +38,142 @@ namespace dc::game
     // the next state 2: the town's map or the floor plus 11 as the map, the event's map jump (0x251FA8 / 0x251FB8's
     // pair), the memory card (state 13), or by the mode 200 (state 9), 800 (the title: state 1, the counter at gp -
     // 0x72D8 counted, "title" copied to 0x1CBC440) or 400 (state 5). 1 when picked, else 0.
-    DC_ROUTINE(0x141e60, "MenuLoop__Fv", calls, v0)
+    DC_FUNCTION(0x141e60, "MenuLoop__Fv", int, MenuLoop, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kFont = 0x1ce7340, kNames = 0x251f50, kSprintf = 0x105058;
-        // The pad's keys, by the value they change (0 the cursor, 1 the town, 2 the floor, 3 the event, 4 the memory
-        // card, 5 the language), the button, the change and the call's return.
-        struct Key
-        {
-            int value;
-            uint32_t bit;
-            int32_t delta;
-            uint32_t ret;
-        };
-        static constexpr Key kKeys[] = {
-            {0, 0x4000, 1, 0x141edc}, {0, 0x1000, -1, 0x141f04}, {1, 0x2000, 1, 0x141f64}, {1, 0x8000, -1, 0x141f8c},
-            {2, 0x2000, 1, 0x141fec}, {2, 0x8000, -1, 0x142014}, {2, 8, 10, 0x14203c},     {2, 4, -10, 0x142064},
-            {3, 0x2000, 1, 0x1420c4}, {3, 0x8000, -1, 0x1420ec}, {3, 8, 10, 0x142114},     {3, 4, -10, 0x14213c},
-            {4, 0x2000, 1, 0x14219c}, {4, 0x8000, -1, 0x1421c4}, {5, 0x2000, 1, 0x142224}, {5, 0x8000, -1, 0x14224c}};
-        constexpr int kKeyCount = sizeof(kKeys) / sizeof(kKeys[0]);
-        int k = 0;
-        const auto value = [&](int which) -> int32_t & {
-            switch (which)
-            {
-            case 0: return w.debugMenuCursor;
-            case 1: return w.debugMenuTown;
-            case 2: return w.debugMenuFloor;
-            case 3: return w.debugMenuEvent;
-            case 4: return w.saveMenuMode;
-            default: return reinterpret_cast<int32_t &>(world().languageCode);
-            }
-        };
-        const auto cursor = [&] { return static_cast<uint32_t>(w.debugMenuCursor); };
-        // CGamePad::Down(the pad, bit).
-        const auto down = [&](uint32_t bit, uint32_t ret) {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(0x1cbc540);
-            r[5].ud[0] = bit;
-            return call.callGuest(8, 0x12b870, ret);
-        };
-        // The text's end: r[reg] = the font + its length.
-        const auto end = [&](int reg) {
-            r[1].ud[0] = 0x1ce0000;
-            r[3].ud[0] = sx(menuDebugFont(call.ram).textLen);
-            r[2].ud[0] = 0x1ce0000;
-            r[2].ud[0] = sx(kFont);
-            r[reg].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        };
-        // The length grown by sprintf's count.
-        const auto grow = [&] {
-            r[1].ud[0] = 0x1ce0000;
-            r[3].ud[0] = sx(menuDebugFont(call.ram).textLen);
-            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            menuDebugFont(call.ram).textLen = r[2].uw[0];
-        };
-        // The mark's place for row (r2 = 4 when it is the cursor's, then + sp).
-        const auto mark = [&](uint32_t row) {
-            r[2].ud[0] = (row ^ cursor()) == 0 ? 1 : 0;
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-        };
-        // The memory card's (6 + 1) and the language's (6 + 2) rows' text but their value.
-        const auto lastRow = [&](uint32_t add) {
-            end(5);
-            r[4].ud[0] = sx(r[16].uw[0] + add);
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = sx(kNames);
-            r[3].ud[0] = sx(r[2].uw[0] + (r[4].uw[0] << 2));
-            mark(r[4].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-            r[4].ud[0] = sx(r[5].uw[0] + 0x1c);
-            r[5].ud[0] = sx(word(call, r[3].uw[0]));
-            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-        };
-        for (const Key &key : kKeys)
-        {
-            if (key.ret == call.from)
-                goto keyDone;
-            ++k;
-        }
-        switch (call.from)
-        {
-        case 0x141e98: goto count;
-        case 0x1422b0: goto banner;
-        case 0x14230c: goto row0;
-        case 0x142368: goto row1;
-        case 0x1423c4: goto row2;
-        case 0x1423e4: goto row;
-        case 0x142438: goto rowDone;
-        case 0x1424ac: goto row6;
-        case 0x142514: goto row7;
-        case 0x14257c: goto row8;
-        case 0x142598: goto packet;
-        case 0x1425b0: goto reloaded;
-        case 0x1425c0: goto drawn;
-        case 0x1425d4: goto confirm;
-        case 0x1425f0: goto cancel;
-        case 0x142610: goto which;
-        case 0x14263c: goto repeatOff;
-        case 0x1426d4: goto picked;
-        case 0x142758: goto titled;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).textLen = 0;
-        r[16] = {};
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.debugMenuStarted)));
-        if (r[2].ud[0] == 0)
+        constexpr uint32_t kPad = 0x1cbc540, kFont = 0x1ce7340, kNames = 0x251f50, kMarks = 0x2a1e98;
+        const auto name = [](int row) { return int(*Pointer<uint32_t>(kNames + 4 * row)); };
+        menuDebugFont().textLen = 0;
+        if (!w.debugMenuStarted)
         {
             w.debugMenuCursor = 0;
-            r[2].ud[0] = 1;
             w.debugMenuStarted = 1;
         }
-        goto countTest;
-        for (;;)
+        int rows = 0;
+        while (turn(*Pointer<int8_t>(uint32_t(name(rows))) != 0))
+            rows++;
+        // The pad: up and down move the cursor; on a row with a value, left and right change it (R1 and L1 by ten).
+        const auto pressed = [](auto &value, int button, int change) {
+            if (CGamePad_Down(kPad, button))
+                value += change;
+        };
+        pressed(w.debugMenuCursor, 0x4000, 1);
+        pressed(w.debugMenuCursor, 0x1000, -1);
+        if (w.debugMenuCursor < 0)
+            w.debugMenuCursor = 0;
+        if (w.debugMenuCursor >= rows)
+            w.debugMenuCursor = rows - 1;
+        if (w.debugMenuCursor == 1)
         {
-        count:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        countTest:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = sx(kNames);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + r[3].uw[0]));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x141e98))
-                return;
-        }
-        r[3].ud[0] = sx(call.sp() + 0x28);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7958)};
-        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-        k = 0;
-    keyRun:
-        if (down(kKeys[k].bit, kKeys[k].ret))
-            return;
-    keyDone:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(static_cast<uint32_t>(value(kKeys[k].value) + kKeys[k].delta));
-            value(kKeys[k].value) = static_cast<int32_t>(r[2].uw[0]);
-        }
-        ++k;
-        if (k < kKeyCount && kKeys[k].value == kKeys[k - 1].value)
-            goto keyRun;
-        switch (kKeys[k - 1].value)
-        {
-        case 0:
-            r[2].ud[0] = sx(cursor());
-            if (sd(r[2].ud[0]) < 0)
-                w.debugMenuCursor = 0;
-            r[2].ud[0] = sd(sx(cursor())) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(r[16].uw[0] - 1);
-                w.debugMenuCursor = static_cast<int32_t>(r[2].uw[0]);
-            }
-            goto town;
-        case 1:
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuTown));
-            if (sd(r[2].ud[0]) < 0)
+            pressed(w.debugMenuTown, 0x2000, 1);
+            pressed(w.debugMenuTown, 0x8000, -1);
+            if (w.debugMenuTown < 0)
                 w.debugMenuTown = 0;
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuTown));
-            r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = 4;
+            if (w.debugMenuTown >= 5)
                 w.debugMenuTown = 4;
-            }
-            goto floor;
-        case 2:
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuFloor));
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[2].ud[0] = 0x62;
-                w.debugMenuFloor = 0x62;
-            }
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuFloor));
-            r[1].ud[0] = sd(r[2].ud[0]) < 99 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+        }
+        if (w.debugMenuCursor == 2)
+        {
+            pressed(w.debugMenuFloor, 0x2000, 1);
+            pressed(w.debugMenuFloor, 0x8000, -1);
+            pressed(w.debugMenuFloor, 8, 10);
+            pressed(w.debugMenuFloor, 4, -10);
+            if (w.debugMenuFloor < 0)
+                w.debugMenuFloor = 98;
+            if (w.debugMenuFloor >= 99)
                 w.debugMenuFloor = 0;
-            goto event;
-        case 3:
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuEvent));
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[2].ud[0] = 2;
+        }
+        if (w.debugMenuCursor == 6)
+        {
+            pressed(w.debugMenuEvent, 0x2000, 1);
+            pressed(w.debugMenuEvent, 0x8000, -1);
+            pressed(w.debugMenuEvent, 8, 10);
+            pressed(w.debugMenuEvent, 4, -10);
+            if (w.debugMenuEvent < 0)
                 w.debugMenuEvent = 2;
-            }
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuEvent));
-            r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            if (w.debugMenuEvent >= 3)
                 w.debugMenuEvent = 0;
-            goto card;
-        case 4:
-            r[2].ud[0] = sx(w.saveMenuMode);
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[2].ud[0] = 3;
+        }
+        if (w.debugMenuCursor == 7)
+        {
+            pressed(w.saveMenuMode, 0x2000, 1);
+            pressed(w.saveMenuMode, 0x8000, -1);
+            if (w.saveMenuMode < 0)
                 w.saveMenuMode = 3;
-            }
-            r[2].ud[0] = sx(w.saveMenuMode);
-            r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            if (w.saveMenuMode >= 4)
                 w.saveMenuMode = 0;
-            goto language;
-        default:
-            r[2].ud[0] = sx(world().languageCode);
-            if (sd(r[2].ud[0]) < 0)
-                world().languageCode = 0;
-            r[2].ud[0] = sx(world().languageCode);
-            r[1].ud[0] = sd(r[2].ud[0]) < 7 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = 6;
-                world().languageCode = 6;
-            }
-            goto draw;
         }
-    town:
-        k = 2;
-        goto rowTest;
-    floor:
-        k = 4;
-        goto rowTest;
-    event:
-        k = 8;
-        goto rowTest;
-    card:
-        k = 12;
-        goto rowTest;
-    language:
-        k = 14;
-    rowTest: // the row's keys when the cursor is on it (rows 1, 2, 6, 7, 8), else the next row's test
-        r[3].ud[0] = sx(cursor());
-        r[2].ud[0] = k == 2 ? 1 : k == 4 ? 2 : k == 8 ? 6 : k == 12 ? 7 : 8;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto keyRun;
-        switch (k)
+        if (w.debugMenuCursor == 8)
         {
-        case 2: goto floor;
-        case 4: goto event;
-        case 8: goto card;
-        case 12: goto language;
-        default: break;
+            pressed(w.languageCode, 0x2000, 1);
+            pressed(w.languageCode, 0x8000, -1);
+            if (int(w.languageCode) < 0)
+                w.languageCode = 0;
+            if (int(w.languageCode) >= 7)
+                w.languageCode = 6;
         }
-    draw:
-        end(2);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x299540); // "Dark Cloud Ver2.17 2001/05/11\n"
-        if (call.callGuest(8, kSprintf, 0x1422b0))
-            return;
-    banner:
-        grow();
-        end(4);
-        mark(0);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x299560); // "%s%s\n"
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
-        r[1].ud[0] = 0x250000;
-        r[7].ud[0] = sx(word(call, kNames));
-        if (call.callGuest(8, kSprintf, 0x14230c))
-            return;
-    row0:
-        grow();
-        end(4);
-        mark(1);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuTown));
-        r[7].ud[0] = sx(r[2].uw[0] + 1);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-        r[1].ud[0] = 0x250000;
-        r[5].ud[0] = sx(word(call, kNames + 4));
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
-        if (call.callGuest(8, kSprintf, 0x142368))
-            return;
-    row1:
-        grow();
-        end(4);
-        mark(2);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuFloor));
-        r[7].ud[0] = sx(r[2].uw[0] + 1);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-        r[1].ud[0] = 0x250000;
-        r[5].ud[0] = sx(word(call, kNames + 8));
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
-        if (call.callGuest(8, kSprintf, 0x1423c4))
-            return;
-    row2:
-        grow();
-        r[16].ud[0] = 3;
-        goto rowLoopTest;
-        for (;;)
-        {
-        row:
-            end(4);
-            mark(r[16].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + call.sp());
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = sx(kNames);
-            r[3].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 2));
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(0x299560);
-            r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x28));
-            r[7].ud[0] = sx(word(call, r[3].uw[0]));
-            if (call.callGuest(8, kSprintf, 0x142438))
-                return;
-        rowDone:
-            grow();
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        rowLoopTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1423e4))
-                return;
-        }
-        end(4);
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = sx(kNames);
-        r[3].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 2));
-        mark(r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-        r[5].ud[0] = sx(word(call, r[3].uw[0]));
-        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-        r[7].ud[0] = sx(static_cast<uint32_t>(w.debugMenuEvent));
-        if (call.callGuest(8, kSprintf, 0x1424ac))
-            return;
-    row6:
-        grow();
-        lastRow(1);
-        r[7].ud[0] = sx(w.saveMenuMode);
-        if (call.callGuest(8, kSprintf, 0x142514))
-            return;
-    row7:
-        grow();
-        lastRow(2);
-        r[7].ud[0] = sx(world().languageCode);
-        if (call.callGuest(8, kSprintf, 0x14257c))
-            return;
-    row8:
-        grow();
-        if (call.callGuest(8, 0x12e280, 0x142598)) // GetVif1Packet
-            return;
-    packet:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(0x1c75870);
-        r[5] = r[2];
-        r[6] = {};
-        if (call.callGuest(8, 0x133070, 0x1425b0)) // CTextureManager::ReloadTexture
-            return;
-    reloaded:
-        r[2].ud[0] = 0x1ce0000;
-        r[4].ud[0] = sx(kFont);
-        if (call.callGuest(8, 0x13df40, 0x1425c0)) // CDebugFont::Draw
-            return;
-    drawn:
-        if (down(0x20, 0x1425d4))
-            return;
-    confirm:
-        if (r[2].ud[0] == 0)
-        {
-            if (down(0x10, 0x1425f0))
-                return;
-        cancel:
-            if (r[2].ud[0] == 0)
-            {
-                r[2] = {};
-                goto out;
-            }
-        }
+        // The text: the banner, then each row after its mark (the cursor's row has the other one).
+        const auto print = [](auto... text) {
+            const int count = sprintf(int(kFont + menuDebugFont().textLen + 0x1c), text...);
+            menuDebugFont().textLen += count;
+        };
+        const auto mark = [&](int row) { return int(*Pointer<uint32_t>(kMarks + (row == w.debugMenuCursor ? 4 : 0))); };
+        print(int(0x299540)); // "Dark Cloud Ver2.17 2001/05/11\n"
+        print(int(0x299560), mark(0), name(0)); // "%s%s\n"
+        print(name(1), mark(1), w.debugMenuTown + 1);
+        print(name(2), mark(2), w.debugMenuFloor + 1);
+        for (int row = 3; turn(row < 6); row++)
+            print(int(0x299560), mark(row), name(row));
+        print(name(6), mark(6), w.debugMenuEvent);
+        print(name(7), mark(7), w.saveMenuMode);
+        print(name(8), mark(8), int(w.languageCode));
+        CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 0);
+        CDebugFont_Draw(kFont);
+        // The choice: circle or triangle (which one is noted).
+        if (!CGamePad_Down(kPad, 0x20) && !CGamePad_Down(kPad, 0x10))
+            return 0;
         w.debugMenuPickedAlt = 0;
-        if (down(0x10, 0x142610))
-            return;
-    which:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
+        if (CGamePad_Down(kPad, 0x10))
             w.debugMenuPickedAlt = 1;
-        }
-        r[2].ud[0] = sx(0xffffffff);
-        w.mainOldMap = static_cast<int32_t>(r[2].uw[0]);
-        world().nextMapNo = r[2].uw[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(0x1cbc540);
-        if (call.callGuest(8, 0x12b8f0, 0x14263c)) // CGamePad::AutoRepeatOff
-            return;
-    repeatOff:
-        r[4].ud[0] = sx(cursor());
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = sx(0x251f80u + r[3].uw[0]);
-        world().mainDungeon = word(call, r[2].uw[0]);
-        r[2].ud[0] = 2;
+        w.mainOldMap = -1;
+        w.nextMapNo = -1;
+        CGamePad_AutoRepeatOff(kPad);
+        w.mainDungeon = *Pointer<uint32_t>(0x251f80 + 4 * w.debugMenuCursor);
         w.mainMode = 2;
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] == r[2].ud[0])
+        if (w.debugMenuCursor == 1)
+            w.mainSubMap = w.mainDungeon = w.debugMenuTown;
+        if (w.debugMenuCursor == 2)
+            w.mainSubMap = w.mainDungeon = w.debugMenuFloor + 11;
+        if (w.debugMenuCursor == 6)
         {
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.debugMenuTown));
-            world().mainDungeon = r[2].uw[0];
-            w.mainSubMap = r[2].uw[0];
+            MapJump(*Pointer<uint32_t>(0x251fa8 + 4 * w.debugMenuEvent), *Pointer<uint32_t>(0x251fb8 + 4 * w.debugMenuEvent));
+            return 1;
         }
-        r[2].ud[0] = 2;
-        if (r[4].ud[0] == r[2].ud[0])
+        if (w.debugMenuCursor == 7)
         {
-            world().mainDungeon = static_cast<uint32_t>(w.debugMenuFloor) + 0xb;
-            r[2].ud[0] = sx(world().mainDungeon);
-            w.mainSubMap = r[2].uw[0];
+            w.mainMode = 13;
+            return 1;
         }
-        r[2].ud[0] = 6;
-        if (r[4].ud[0] == r[2].ud[0])
+        w.mapNo = w.mainDungeon;
+        if (w.mainDungeon == 200)
         {
-            r[4].ud[0] = sx(static_cast<uint32_t>(w.debugMenuEvent) << 2);
-            r[2].ud[0] = 0x250000;
-            r[3].ud[0] = sx(0x251fa8u + r[4].uw[0]);
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = sx(0x251fb8u + r[4].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0]));
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
-            if (call.callGuest(8, 0x141d30, 0x1426d4)) // MapJump
-                return;
+            w.mainDungeon = 0;
+            w.mainMode = 9;
         }
-        else
+        if (w.mainDungeon == 800)
         {
-            r[2].ud[0] = 7;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = 0xd;
-                w.mainMode = 0xd;
-                goto picked;
-            }
-            r[3].ud[0] = sx(world().mainDungeon);
-            world().mapNo = r[3].uw[0];
-            r[2].ud[0] = 0xc8;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                world().mainDungeon = 0;
-                r[2].ud[0] = 9;
-                w.mainMode = 9;
-            }
-            r[3].ud[0] = sx(world().mainDungeon);
-            r[2].ud[0] = 0x320;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = sx(world().mapNo);
-                world().mapNo = r[2].uw[0] + 1;
-                world().mainDungeon = 0;
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = sx(0x1cbc440);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = sx(0x2993e0); // "title"
-                if (call.callGuest(8, 0x105568, 0x142758)) // strcpy
-                    return;
-            }
-            else
-            {
-                goto last;
-            }
-        titled:
-            r[2].ud[0] = 1;
+            w.mapNo++;
+            w.mainDungeon = 0;
+            strcpy(0x1cbc440, 0x2993e0); // "title"
             w.mainMode = 1;
-        last:
-            r[3].ud[0] = sx(world().mainDungeon);
-            r[2].ud[0] = 0x190;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                world().mainDungeon = 0;
-                r[2].ud[0] = 5;
-                w.mainMode = 5;
-            }
         }
-    picked:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x30, saves);
+        if (w.mainDungeon == 400)
+        {
+            w.mainDungeon = 0;
+            w.mainMode = 5;
+        }
+        return 1;
     }
-    DC_RESUMES(0x141e60, 0x141e98, 0x141edc, 0x141f04, 0x141f64, 0x141f8c, 0x141fec, 0x142014, 0x14203c, 0x142064,
-               0x1420c4, 0x1420ec, 0x142114, 0x14213c, 0x14219c, 0x1421c4, 0x142224, 0x14224c, 0x1422b0, 0x14230c,
-               0x142368, 0x1423c4, 0x1423e4, 0x142438, 0x1424ac, 0x142514, 0x14257c, 0x142598, 0x1425b0, 0x1425c0,
-               0x1425d4, 0x1425f0, 0x142610, 0x14263c, 0x1426d4, 0x142758);
 
     // int DebugInfomationIF(): the debug information's keys: its page (debugInfoPage) and the switches.
     DC_FUNCTION(0x1b47c0, "DebugInfomationIF__Fv", int, DebugInfomationIF, ())

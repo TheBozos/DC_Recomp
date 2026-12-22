@@ -382,7 +382,8 @@ namespace dc::game
     }
     DC_FUNCTION(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", int, SeitonShopAttachBoardSub, (int a0))
     {
-        int seitonShopAttach = world().seitonShopAttach;
+        World &w = world();
+        int seitonShopAttach = w.seitonShopAttach;
         for (int i = 0; turn(i < 5); i++)
         {
             *Pointer<uint32_t>((seitonShopAttach << 2) + 0x292800) = i;
@@ -395,6 +396,7 @@ namespace dc::game
         int i2 = 0;
         int n2;
         int n3;
+        int shopAttachFlags;
         for (;;)
         {
             if (i2 >= 39)
@@ -407,7 +409,8 @@ namespace dc::game
                 if (CompAttach1(n2, n3) > 0)
                 {
                     MenuDataSwap5(n2, n3);
-                    MenuDataSwap3(n2 + 120, n3 + 120);
+                    shopAttachFlags = w.shopAttachFlags;
+                    MenuDataSwap3(shopAttachFlags + (i2 << 2), shopAttachFlags + (i3 << 2));
                     n = 1;
                 }
             }
@@ -469,9 +472,9 @@ namespace dc::game
             loopTurned();
             for (int i3 = i2 + 1; turn(i3 < 60); i3++)
             {
-                n2 = self + (i2 << 5);
-                n3 = self + (i3 << 5);
-                if (CompChargeItem(n2, n3) > 0)
+                n2 = self + (i2 << 1);
+                n3 = self + (i3 << 1);
+                if (CompChargeItem(int16_t(*Pointer<uint16_t>(n2)), int16_t(*Pointer<uint16_t>(n3))) > 0)
                 {
                     MenuDataSwap2(n2, n3);
                     MenuDataSwap2(n2 + 120, n3 + 120);

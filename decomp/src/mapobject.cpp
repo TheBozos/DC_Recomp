@@ -37,9 +37,9 @@ namespace dc::game
     }
 
     // void CMapObject::Initialize(): a map object reset.
-    DC_FUNCTION(0x157910, "Initialize__10CMapObjectFv", int, CMapObject_Initialize, (Pointer<CMapObject> self))
+    DC_FUNCTION(0x157910, "Initialize__10CMapObjectFv", void, CMapObject_Initialize, (Pointer<CMapObject> self))
     {
-        int initialize = CObjectFrame_Initialize(self, 0);
+        CObjectFrame_Initialize(self, 0);
         self->index = -1;
         self->category = -1;
         self->shadowFrame = 0;
@@ -47,7 +47,6 @@ namespace dc::game
         self->collisionFrame = 0;
         self->collisionFrame2 = 0;
         self->shadowY = Float(-8.0f).bits;
-        return initialize;
     }
 
     // CMapParts::CMapParts(): a map part set up (CMapObject's, then its own vtable).
@@ -94,7 +93,7 @@ namespace dc::game
     }
 
     // void CObjectFrame::Initialize(CFrameVu1 *): an object's frame set.
-    DC_FUNCTION(0x157460, "Initialize__12CObjectFrameFP9CFrameVu1", int, CObjectFrame_Initialize, (Pointer<CObjectFrame> self, int a1))
+    DC_FUNCTION(0x157460, "Initialize__12CObjectFrameFP9CFrameVu1", void, CObjectFrame_Initialize, (Pointer<CObjectFrame> self, int a1))
     {
         CObject_Initialize(self, 1.0f);
         self->changed = 0;
@@ -108,7 +107,7 @@ namespace dc::game
                 self->scaleX = Float(1.0f).bits;
                 self->scaleY = Float(1.0f).bits;
                 self->scaleZ = Float(1.0f).bits;
-                return 0x3f800000;
+                return;
             }
             loopTurned();
             self->frames[i] = 0;

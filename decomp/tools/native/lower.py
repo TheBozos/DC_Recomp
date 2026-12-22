@@ -745,9 +745,11 @@ class Lower:
                 return self.load(self.lval(a))
             if n.endswith('ps2f::kFlagDivZeroSeen'):
                 return k('u32', 0)
-            v = self.consts.get(n.split('::')[-1])
-            if v is None:
-                v = self.T.consts.get(n.split('::')[-1])
+            v = None
+            for q in ('::'.join(n.split('::')[-2:]), n.split('::')[-1]):
+                for c in (self.consts, self.T.consts):
+                    if v is None:
+                        v = c.get(q)
             if v is None:
                 raise Unsupported('name ' + n)
             return k('i32' if -(1 << 31) <= v < 1 << 31 else 'u32' if v < 1 << 32 else 'i64', v, n if not self.look(n) else None)
@@ -930,12 +932,34 @@ class Lower:
         e = conv(self.ev(a), 'u32')
         return e
 
+    # The calls the port's hooks know by their return address (runtime/dc_caller.h): what they are told of the caller.
+    ASKED = {0x1dae9c: [17], 0x1db390: [22], 0x1dc484: [21, 19]}
+    ASKED |= dict.fromkeys([0x2403fc, 0x24044c, 0x1db0348, 0x1dbb0e0, 0x1c2708, 0x1db829c, 0x16a9c0, 0x1db159c, 0x1db39f4, 0x1db3ea0,
+                            0x1db5c10, 0x1db8a1c, 0x1db913c, 0x1db91fc, 0x1f6598, 0x1f6640, 0x1db9bc4, 0x1dae1f4, 0x1db4ca0,
+                            # the HUD's pieces that go to the picture's sides, by their place in it
+                            0x1db019c, 0x1db01f0, 0x1db0270, 0x1db02c0] + [0x1b11e0, 0x1b1248, 0x1b12d4, 0x1b1340, 0x1b139c, 0x1b13f4, 0x1b1448, 0x1b149c, 0x1b151c, 0x1b15cc, 0x1b1648, 0x1b169c, 0x1b16e4, 0x1b1730, 0x1b177c, 0x1b17e0, 0x1b1834, 0x1b18e8], [])
+
+    # The port's sites inside a routine (runtime/dc_port.cpp, dc_sound.cpp, dc_native.cpp, dc_cheats.cpp): the registers it
+    # takes there, the one it answers in and how wide; whether it takes the place of the instruction that follows it.
+    PORT = {0x1df2a0: ([7, 19], 7, 'i', False), 0x1dc3f4: ([2, 20], 20, 'i', False),
+            0x129ab4: ([], 2, 'i', True), 0x129ae4: ([], 2, 'i', True), 0x12c510: ([], 6, 'l', True), 0x12c57c: ([], 4, 'l', True),
+            0x12c19c: ([], 2, 'i', True), 0x15434c: ([], 2, 'i', True),
+            0x13dfa8: ([21, 2], 0, 'v', True), 0x13dff0: ([2, 22, 16], 0, 'v', True), 0x13e314: ([17, 18, 19], 0, 'v', True),
+            0x13e420: ([], 0, 'v', True), 0x1ab290: ([19, 5, ('sp', 3, 0x70)], 0, 'v', True), # (the vertex, in its frame)
+            0x14797c: ([], 2, 'i', True), 0x147998: ([4, 5], 2, 'i', True), 0x147a70: ([4, 5, 6, 7, 8, 9, 10], 2, 'i', True),
+            0x147ab4: ([4, 5, 6, 7, 8, 9, 10], 2, 'i', True), 0x147b10: ([], 0, 'v', True), 0x147b24: ([4, 5], 2, 'i', True),
+            0x147b48: ([], 2, 'i', True)}
+
+    def site(self, a):
+        s = self.ev(a) if a[0] in ('n', 'id') else None
+        return s[2] if s and s[0] == 'k' and s[2] in self.ASKED else 0
+
     def call(self, f, args):
         if f[0] == '.' and f[1] == ('id', 'call'):
             m = f[2]
             if m == 'callGuest':
                 self.need(args[0], 8)
-                self.put('call', self.target(args[1]))
+                self.put('call', self.target(args[1]), self.site(args[2]))
                 return k('b', 0)
             if m == 'tailCall':
                 self.put('call', self.target(args[0]), 'tail')
@@ -992,6 +1016,13 @@ class Lower:
             raise Unsupported('call of ' + str(f)[:30])
         n = f[1]
         s = n.split('::')[-1]
+        if n == 'enableInterrupts':
+            self.put('do', 'enableInterrupts();', ())
+            return k('b', 0)
+        if n == 'bozo_native_instruction':
+            at = self.ev(args[3])[2]
+            self.put('call', k('u32', at), ('port', at))
+            return k('b', self.PORT[at][3])
         h = self.look(n)
         if h is None and n in self.funcs:
             h = self.funcs[n]

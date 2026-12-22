@@ -153,314 +153,124 @@ namespace dc::game
     // attachments); on modes 12 and 13 a mark (btStatus2Texture). The two pulses' frame counters (function
     // statics with their started bytes, 0 past 1,000,000) left guest RAM for the native world (world.h:
     // weaponSelectRepairFrame, weaponSelectBuildFrame).
-    DC_ROUTINE(0x1fc220, "DrawWeaponSelectDialog__Fiii", calls, none)
+    DC_FUNCTION(0x1fc220, "DrawWeaponSelectDialog__Fiii", void, DrawWeaponSelectDialog, (int x, int y, int alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x160> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        constexpr uint32_t kSprite = 0x22cf20, kSpriteColor = 0x22cf90, kSinf = 0x11d8a0,
-                           kFptosi = 0x1110b0, kAbs = 0x1001c8, kWrap = 0xf4241;
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto rect = [&](uint32_t at, uint32_t x, uint32_t y, uint32_t width, uint32_t height) {
-            local(at) = x;
-            local(at + 4) = y;
-            local(at + 8) = width;
-            local(at + 0xc) = height;
-        };
-        // DrawMenu2DSprite(the menu's texture, sp + to, sp + from, alpha).
-        const auto sprite = [&](uint32_t to, uint32_t from, uint32_t ret) {
-            r[4].ud[0] = sx(world().wepStatusTexture);
-            r[5].ud[0] = sx(call.sp() + to);
-            r[6].ud[0] = sx(call.sp() + from);
-            r[7] = r[21];
-            return call.callGuest(8, kSprite, ret);
-        };
-        // The same tinted grey by s2 (r, g, b all s2 & 0xFF).
-        const auto tinted = [&](uint32_t to, uint32_t ret) {
-            r[7].ud[0] = r[18].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(world().wepStatusTexture);
-            r[5].ud[0] = sx(call.sp() + to);
-            r[6].ud[0] = sx(call.sp() + 0xb0);
-            r[10] = r[21];
-            return call.callGuest(8, kSpriteColor, ret);
-        };
-        // f12 = counter / 12, for sinf.
-        const auto twelfth = [&](uint32_t counter) {
-            f[0] = counter;
-            f[1] = bozo::ps2f::fromInt(f[0]);
-            r[2].ud[0] = 0x41400000;
-            f[0] = 0x41400000; // 12.0f
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        };
-        const auto wrap = [&](int32_t &counter) {
-            r[3].ud[0] = sx(static_cast<uint32_t>(counter) + 1);
-            counter = static_cast<int32_t>(r[3].uw[0]);
-        };
-        bool second = false;
-        switch (call.from)
-        {
-        case 0x1fc284: goto picked;
-        case 0x1fc298: goto counted;
-        case 0x1fc2a8: goto status;
-        case 0x1fc31c: goto titled;
-        case 0x1fc370: goto weaponLine;
-        case 0x1fc3e8: goto nameLine;
-        case 0x1fc444: goto defaulted;
-        case 0x1fc4a4: second = false; goto sine;
-        case 0x1fc4bc: second = false; goto truncated;
-        case 0x1fc4c8: second = false; goto pulsed;
-        case 0x1fc534: goto repairLine;
-        case 0x1fc5b0: goto line;
-        case 0x1fc5ec: goto lineDrawn;
-        case 0x1fc630: goto builtUp;
-        case 0x1fc63c: goto attachments;
-        case 0x1fc670: second = true; goto sine;
-        case 0x1fc688: second = true; goto truncated;
-        case 0x1fc694: second = true; goto pulsed;
-        case 0x1fc71c: goto out;
-        default: break;
-        }
-        call.open(0x160, saves);
-        r[23] = r[4];
-        r[30] = r[5];
-        r[21] = r[6];
-        r[3] = {};
-        r[2].ud[0] = sx(world().menuLanguage);
-        if (sd(r[2].ud[0]) > 0)
-            r[3].ud[0] = 2;
-        r[2].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 56) >> 56);
-        r[16].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-        r[17].ud[0] = sx(r[30].uw[0] + r[2].uw[0]);
-        if (call.callGuest(8, 0x1f3f00, 0x1fc284)) // GetNowSelectWeapon
-            return;
-    picked:
-        r[19] = r[2];
-        r[4].ud[0] = 0xb1;
-        r[5].ud[0] = sx(world().menuItems);
-        if (call.callGuest(8, 0x232130, 0x1fc298)) // GetNowItemNum
-            return;
-    counted:
-        r[22] = r[2];
-        r[4] = r[19];
-        if (call.callGuest(8, 0x1fbeb0, 0x1fc2a8)) // NowWeaponStatusValue
-            return;
-    status:
-        local(0xac) = r[2].uw[0];
-        r[4].ud[0] = 0x68;
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
-            r[4].ud[0] = sx(r[4].uw[0] + 0xa0);
-        r[2].ud[0] = 0x120;
-        r[3].ud[0] = 0x60;
-        rect(0xe0, 0x120, r[4].uw[0], 0x60, 0x20);
-        r[2].ud[0] = sx(r[17].uw[0] + 1);
-        rect(0xd0, r[16].uw[0], r[2].uw[0], 0x60, 0x1f);
-        r[2].ud[0] = 0x1f;
-        if (sprite(0xd0, 0xe0, 0x1fc31c))
-            return;
-    titled:
-        r[20].ud[0] = sx(call.sp() + 0xb4);
-        rect(0xb0, 0x120, 0x88, 0x60, 0x20);
-        r[3].ud[0] = 0x60;
-        r[2].ud[0] = sx(r[17].uw[0] + 0x1b);
-        rect(0xf0, r[16].uw[0], r[2].uw[0], 0x60, 0x1f);
-        r[2].ud[0] = 0x1f;
-        if (sprite(0xf0, 0xb0, 0x1fc370))
-            return;
-    weaponLine:
-        word(call, r[20].uw[0]) = word(call, r[20].uw[0]) + 0x20;
-        r[4] = r[16];
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(wepMenu(call.ram).screen)));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            r[4].ud[0] = sx(r[16].uw[0] + 0x28);
-        rect(0x110, 0x120, 0x148, 0x60, 0x20);
-        r[3].ud[0] = 0x60;
-        r[2].ud[0] = sx(r[17].uw[0] + 0x35);
-        rect(0x100, r[4].uw[0], r[2].uw[0], 0x60, 0x1f);
-        r[2].ud[0] = 0x1f;
-        if (sprite(0x100, 0x110, 0x1fc3e8))
-            return;
-    nameLine:
-        r[18].ud[0] = 0x80;
-        if (sd(r[22].ud[0]) > 0)
-        {
-            f[1] = DC_FIELD(WeaponHave, whp, call.ram, r[19].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[19].uw[0]))));
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            const bool eq = bozo::ps2f::eq(f[1], f[0]);
-            call.leaveCondition(eq);
-            if (!eq)
-                goto repairPulse;
-        }
-        r[18].ud[0] = 0x40;
-    repairPulse:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.weaponSelectRepairStarted)));
-        if (r[2].ud[0] == 0)
+        int n = 0;
+        if (w.menuLanguage > 0)
+            n = 2;
+        int n2 = int8_t(n);
+        int i = x + n2;
+        int n3 = y + n2;
+        Pointer<WeaponHave> nowSelectWeapon(GetNowSelectWeapon());
+        int nowItemNum = GetNowItemNum(177, w.menuItems);
+        uint32_t nowWeaponStatusValue = NowWeaponStatusValue(nowSelectWeapon);
+        int n4 = 104;
+        if (int16_t(wepMenu().step) == 5)
+            n4 = 264;
+        *Pointer<uint32_t>(frame + 0xe0) = 288;
+        *Pointer<uint32_t>(frame + 0xe4) = n4;
+        *Pointer<uint32_t>(frame + 0xe8) = 96;
+        *Pointer<uint32_t>(frame + 0xec) = 32;
+        *Pointer<uint32_t>(frame + 0xd0) = i;
+        *Pointer<uint32_t>(frame + 0xd4) = n3 + 1;
+        *Pointer<uint32_t>(frame + 0xd8) = 96;
+        *Pointer<uint32_t>(frame + 0xdc) = 31;
+        DrawMenu2DSprite(w.wepStatusTexture, frame + 0xd0, frame + 0xe0, alpha);
+        int n5 = frame + 0xb4;
+        *Pointer<uint32_t>(frame + 0xb0) = 288;
+        *Pointer<uint32_t>(frame + 0xb4) = 136;
+        *Pointer<uint32_t>(frame + 0xb8) = 96;
+        *Pointer<uint32_t>(frame + 0xbc) = 32;
+        *Pointer<uint32_t>(frame + 0xf0) = i;
+        *Pointer<uint32_t>(frame + 0xf4) = n3 + 27;
+        *Pointer<uint32_t>(frame + 0xf8) = 96;
+        *Pointer<uint32_t>(frame + 0xfc) = 31;
+        DrawMenu2DSprite(w.wepStatusTexture, frame + 0xf0, frame + 0xb0, alpha);
+        *Pointer<uint32_t>(n5) += 32;
+        int n6 = i;
+        if (int16_t(wepMenu().screen) == 2)
+            n6 = i + 40;
+        *Pointer<uint32_t>(frame + 0x110) = 288;
+        *Pointer<uint32_t>(frame + 0x114) = 328;
+        *Pointer<uint32_t>(frame + 0x118) = 96;
+        *Pointer<uint32_t>(frame + 0x11c) = 32;
+        *Pointer<uint32_t>(frame + 0x100) = n6;
+        *Pointer<uint32_t>(frame + 0x104) = n3 + 53;
+        *Pointer<uint32_t>(frame + 0x108) = 96;
+        *Pointer<uint32_t>(frame + 0x10c) = 31;
+        DrawMenu2DSprite(w.wepStatusTexture, frame + 0x100, frame + 0x110, alpha);
+        int n7 = 128;
+        if (nowItemNum <= 0 || asFloat(nowSelectWeapon->whp) == Float(int16_t(nowSelectWeapon->maxWhp)))
+            n7 = 64;
+        if (!w.weaponSelectRepairStarted)
         {
             w.weaponSelectRepairFrame = 0;
-            r[2].ud[0] = 1;
             w.weaponSelectRepairStarted = 1;
         }
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*Ptr<uint8_t>{call.ram,
-                                                                                                   0x1d9ea75})));
-        if (call.callGuest(8, 0x1f3da0, 0x1fc444)) // GetDefaultWeaponNo
-            return;
-    defaulted:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[19].uw[0]))));
-        f[1] = bozo::fmul(call.ctx, gpWord(call, kTenth), bozo::ps2f::fromInt(r[3].uw[0]));
-        f[0] = DC_FIELD(WeaponHave, whp, call.ram, r[19].uw[0]);
+        int defaultWeaponNo = GetDefaultWeaponNo(int8_t(*Pointer<uint8_t>(0x1d9ea75)));
+        if ((asFloat(nowSelectWeapon->whp) <= asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(int16_t(nowSelectWeapon->maxWhp)) || int16_t(nowSelectWeapon->weaponId) == defaultWeaponNo) && nowItemNum > 0)
         {
-            const bool le = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(le);
-            if (!le)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[19].uw[0]))));
-                if (r[3].ud[0] != r[2].ud[0])
-                    goto repair;
-            }
-        }
-        if (sd(r[22].ud[0]) > 0)
-        {
-            twelfth(static_cast<uint32_t>(w.weaponSelectRepairFrame));
-            if (call.callGuest(8, kSinf, 0x1fc4a4))
-                return;
-        sine:
-            r[2].ud[0] = second ? 0x42200000 : 0x42480000;
-            f[1] = r[2].uw[0]; // 40.0f or 50.0f
-            f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, kFptosi, second ? 0x1fc688 : 0x1fc4bc))
-                return;
-        truncated:
-            r[4] = r[2];
-            if (call.callGuest(8, kAbs, second ? 0x1fc694 : 0x1fc4c8))
-                return;
-        pulsed:
-            if (second)
-            {
-                r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                goto nextLine;
-            }
-            r[18].ud[0] = sx(r[2].uw[0] + 0x78);
-            w.weaponSelectRepairFrame = static_cast<int32_t>(static_cast<uint32_t>(w.weaponSelectRepairFrame) + 1);
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.weaponSelectRepairFrame));
-            r[1].ud[0] = sd(r[2].ud[0]) < kWrap ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            n7 = abs(fptosi(50.0f * sinf(Float(w.weaponSelectRepairFrame) / 12.0f))) + 120;
+            w.weaponSelectRepairFrame++;
+            if (w.weaponSelectRepairFrame >= 0xf4241)
                 w.weaponSelectRepairFrame = 0;
         }
-    repair:
-        r[2].ud[0] = sx(r[17].uw[0] + 0x4f);
-        rect(0x120, r[16].uw[0], r[2].uw[0], 0x60, 0x1f);
-        r[2].ud[0] = 0x1f;
-        if (tinted(0x120, 0x1fc534))
-            return;
-    repairLine:
-        word(call, r[20].uw[0]) = word(call, r[20].uw[0]) + 0x20;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.weaponSelectBuildStarted)));
-        if (r[3].ud[0] == 0)
+        *Pointer<uint32_t>(frame + 0x120) = i;
+        *Pointer<uint32_t>(frame + 0x124) = n3 + 79;
+        *Pointer<uint32_t>(frame + 0x128) = 96;
+        *Pointer<uint32_t>(frame + 0x12c) = 31;
+        int n8 = n7 & 255;
+        DrawMenu2DSprite2(w.wepStatusTexture, frame + 0x120, frame + 0xb0, n8, n8, n8, alpha);
+        *Pointer<uint32_t>(n5) += 32;
+        if (!w.weaponSelectBuildStarted)
         {
             w.weaponSelectBuildFrame = 0;
-            r[3].ud[0] = 1;
             w.weaponSelectBuildStarted = 1;
         }
-        r[18].ud[0] = 0x80;
-        wrap(w.weaponSelectBuildFrame);
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.weaponSelectBuildFrame));
-        r[1].ud[0] = sd(r[3].ud[0]) < kWrap ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        int i2 = 128;
+        w.weaponSelectBuildFrame++;
+        if (w.weaponSelectBuildFrame >= 0xf4241)
             w.weaponSelectBuildFrame = 0;
-        r[3].ud[0] = sx(r[17].uw[0] + 0x69);
-        r[17].ud[0] = sx(call.sp() + 0xc4);
-        rect(0xc0, r[16].uw[0], r[3].uw[0], 0x60, 0x1f);
-        r[3].ud[0] = 0x1f;
-        r[16].ud[0] = 1;
-        goto lines;
-        for (;;)
+        int n9 = n3 + 105;
+        n3 = frame + 0xc4;
+        *Pointer<uint32_t>(frame + 0xc0) = i;
+        *Pointer<uint32_t>(frame + 0xc4) = n9;
+        *Pointer<uint32_t>(frame + 0xc8) = 96;
+        *Pointer<uint32_t>(frame + 0xcc) = 31;
+        for (i = 1; turn(i < 4); i++)
         {
-        line:
-            r[3].ud[0] = 1;
-            r[4].ud[0] = sx(1u << (r[16].uw[0] & 31));
-            r[3].ud[0] = sx(local(0xac));
-            r[3].ud[0] &= r[4].ud[0];
-            if (r[3].ud[0] != 0)
+            if (nowWeaponStatusValue & (1 << (i & 31)))
             {
-                if (tinted(0xc0, 0x1fc5ec))
-                    return;
-            lineDrawn:
-                r[3].ud[0] = sx(word(call, r[17].uw[0]) + 0x1a);
-                word(call, r[17].uw[0]) = r[3].uw[0];
+                int n10 = i2 & 255;
+                DrawMenu2DSprite2(w.wepStatusTexture, frame + 0xc0, frame + 0xb0, n10, n10, n10, alpha);
+                *Pointer<uint32_t>(n3) += 26;
             }
-            word(call, r[20].uw[0]) = word(call, r[20].uw[0]) + 0x20;
-            r[3].ud[0] = 2;
-            if (r[16].ud[0] == r[3].ud[0])
+            *Pointer<uint32_t>(n5) += 32;
+            if (i == 2)
             {
-                r[2].ud[0] = sx(word(call, r[20].uw[0]) + 0x20);
-                word(call, r[20].uw[0]) = r[2].uw[0];
-                local(0x15c) = 0;
-                r[4] = r[19];
-                r[5].ud[0] = sx(call.sp() + 0x15c);
-                if (call.callGuest(8, 0x20ce70, 0x1fc630)) // WeaponStatusBuildUp
-                    return;
-            builtUp:
-                r[4] = r[19];
-                if (call.callGuest(8, 0x231fd0, 0x1fc63c)) // GetNowWeaponAttachNum
-                    return;
-            attachments:
-                r[3].ud[0] = sx(local(0x15c));
-                if (!(sd(r[3].ud[0]) <= 0 || r[2].ud[0] != 0))
-                {
-                    twelfth(static_cast<uint32_t>(w.weaponSelectBuildFrame));
-                    second = true;
-                    if (call.callGuest(8, kSinf, 0x1fc670))
-                        return;
-                    goto sine;
-                }
+                *Pointer<uint32_t>(n5) += 32;
+                *Pointer<uint32_t>(frame + 0x15c) = 0;
+                WeaponStatusBuildUp(nowSelectWeapon, frame + 0x15c);
+                int nowWeaponAttachNum = GetNowWeaponAttachNum(nowSelectWeapon);
+                if (int(*Pointer<uint32_t>(frame + 0x15c)) > 0 && !nowWeaponAttachNum)
+                    i2 += abs(fptosi(40.0f * sinf(Float(w.weaponSelectBuildFrame) / 12.0f)));
             }
-        nextLine:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        lines:
-            r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1fc5b0))
-                return;
         }
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
-        r[3].ud[0] = 0xd;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = 0xc;
-            if (r[4].ud[0] != r[3].ud[0])
-                goto out;
-        }
-        r[7].ud[0] = 0x80;
-        rect(0x140, 0, 0x80, 0x60, 0x20);
-        r[3].ud[0] = 0x60;
-        local(0x130) = r[23].uw[0] + 0x64;
-        local(0x134) = r[30].uw[0] + 0x33;
-        local(0x138) = 0x60;
-        r[2].ud[0] = 0x1f;
-        local(0x13c) = 0x1f;
-        r[4].ud[0] = sx(world().btStatus2Texture);
-        r[5].ud[0] = sx(call.sp() + 0x130);
-        r[6].ud[0] = sx(call.sp() + 0x140);
-        if (call.callGuest(8, kSprite, 0x1fc71c))
+        int step = int16_t(wepMenu().step);
+        if (step != 13 && step != 12)
             return;
-    out:
-        call.close(0x160, saves);
+        *Pointer<uint32_t>(frame + 0x140) = 0;
+        *Pointer<uint32_t>(frame + 0x144) = 128;
+        *Pointer<uint32_t>(frame + 0x148) = 96;
+        *Pointer<uint32_t>(frame + 0x14c) = 32;
+        *Pointer<uint32_t>(frame + 0x130) = x + 100;
+        *Pointer<uint32_t>(frame + 0x134) = y + 51;
+        *Pointer<uint32_t>(frame + 0x138) = 96;
+        *Pointer<uint32_t>(frame + 0x13c) = 31;
+        DrawMenu2DSprite(w.btStatus2Texture, frame + 0x130, frame + 0x140, 128);
     }
-    DC_RESUMES(0x1fc220, 0x1fc284, 0x1fc298, 0x1fc2a8, 0x1fc31c, 0x1fc370, 0x1fc3e8, 0x1fc444, 0x1fc4a4, 0x1fc4bc,
-               0x1fc4c8, 0x1fc534, 0x1fc5b0, 0x1fc5ec, 0x1fc630, 0x1fc63c, 0x1fc670, 0x1fc688, 0x1fc694, 0x1fc71c);
 
     // int BattleSubWeaponDmg(float, int): a sub weapon's use in battle: its active item spent, its attachments, the
     // message and sound.

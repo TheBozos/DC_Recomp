@@ -61,7 +61,7 @@ namespace dc::game
             uint64_t heights45 = dunCharaHitHeights().heights45;
             *Pointer<Quad>(n3) = *Pointer<Quad>(0x1dc1b40);
             *Pointer<uint64_t>(n3 + 16) = heights45;
-            int hitUser = CCollisionData_CheckHitUser(w.dunCollision, frame + 0xa0, 1, asFloat(Pointer<BtCheckDamageProcFrame>(frame + 0)->heights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)]));
+            int hitUser = CCollisionData_CheckHitUser.from(0x1dbb0e0)(w.dunCollision, frame + 0xa0, 1, asFloat(Pointer<BtCheckDamageProcFrame>(frame + 0)->heights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)]));
             if (hitUser != -1)
             {
                 n = 1;
@@ -806,7 +806,7 @@ namespace dc::game
             }
             w.motionRegenFrames = 0;
         }
-        CUserStatus_Step(w.dunStatus, 0);
+        CUserStatus_Step.from(0x1db829c)(w.dunStatus, 0);
         Pointer<CDngStatusData> dunStatus6(w.dunStatus);
         CDngMessageMan_SetStatus_Dry(0x1ea7690, waterMax, water, asFloat(dunStatus6->water[int8_t(dunStatus6->chara)]));
         BtStatusAlarmAnime();
@@ -1490,216 +1490,64 @@ namespace dc::game
     }
 
     // void SwordDmgCheck1(float, int): the sword's damage checked against the monsters.
-    DC_OVERLAY_ROUTINE(dun, 0x1db9b30, "SwordDmgCheck1__Ffi", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1db9b30, "SwordDmgCheck1__Ffi", void, SwordDmgCheck1, (Float a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x80> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int chara = int8_t(dunStatus->chara);
+        int weaponSlots = int8_t(Pointer<CDngStatusData>(chara + dunStatus.address)->weaponSlots[0]);
+        int n = dunStatus.address + chara * 2728 + weaponSlots * 248;
+        Pointer<WeaponHave> weaponHave(n + 17676);
+        Float whp = asFloat(Member(WeaponHave, whp, uint32_t(n + 17692)));
+        uint64_t litodp2 = litodp(int16_t(Member(WeaponHave, maxWhp, uint32_t(n + 17688))));
+        Float dptofp2 = dptofp(dpmul(*Pointer<uint64_t>(0x2a1818), litodp2));
+        int battleSubWeaponDmg = BattleSubWeaponDmg.from(0x1db9bc4)(a0, a1);
+        if (int16_t(weaponHave->weaponId) == 272 && asFloat(weaponHave->whp) <= dptofp2 && whp >= dptofp2)
         {
-        case 0x1db9b94: goto L1db9b94;
-        case 0x1db9ba4: goto L1db9ba4;
-        case 0x1db9bb0: goto L1db9bb0;
-        case 0x1db9bc4: goto L1db9bc4;
-        case 0x1db9c08: goto L1db9c08;
-        case 0x1db9c3c: goto L1db9c3c;
-        case 0x1db9c4c: goto L1db9c4c;
-        case 0x1db9c90: goto L1db9c90;
-        case 0x1db9ca8: goto L1db9ca8;
-        case 0x1db9cc4: goto L1db9cc4;
-        case 0x1db9cfc: goto L1db9cfc;
-        case 0x1db9d24: goto L1db9d24;
-        case 0x1db9d90: goto L1db9d90;
-        default: break;
+            SetWeaponAttachStatus(w.nowWeaponHave);
+            dngMessMan().messageId = 184;
+            dngMessMan().framesLeft = 240;
+            dngMessMan().altWindow = 0;
+            SndSePlay(111, -1, 0);
+            MenuWeaponSpSet(w.dunPlayerChara, weaponHave);
         }
-        call.open(0x80, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[22] = f[12];
-        r[16] = r[4];
-        r[6].ud[0] = sx(world().dunStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[4].uw[0] + r[6].uw[0]) + 0x4340)));
-        r[3].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx((r[6].uw[0] + r[2].uw[0]) + r[3].uw[0]);
-        r[17].ud[0] = sx(r[2].uw[0] + 0x450c);
-        f[20] = DC_MEMBER(WeaponHave, whp, call.ram, r[2].uw[0] + 0x451c);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[2].uw[0] + 0x4518)));
-        if (call.callGuest(8, 0x1103f0, 0x1db9b94)) // litodp
-            return;
-    L1db9b94:
-        r[4].ud[0] = dword(call, call.gpRelative(-0x7fd8));
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fe78, 0x1db9ba4)) // dpmul
-            return;
-    L1db9ba4:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1db9bb0)) // dptofp
-            return;
-    L1db9bb0:
-        f[21] = f[0];
-        f[12] = f[22];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1b5d90, 0x1db9bc4)) // BattleSubWeaponDmg
-            return;
-    L1db9bc4:
-        r[16] = r[2];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[17].uw[0])));
-        r[3].ud[0] = 0x110;
-        if (r[4].ud[0] == r[3].ud[0])
+        if (battleSubWeaponDmg)
         {
-            f[0] = DC_FIELD(WeaponHave, whp, call.ram, r[17].uw[0]);
+            *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x1dc27f0);
+            *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x1dc2800);
+            sceVu0CopyVector(frame + 0x70, 0x1ea1d30);
+            int frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0);
+            if (frame2)
             {
-                const bool c = bozo::ps2f::le(f[0], f[21]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1db9c4c;
+                CFrame_GetWorldPosition(frame2, frame + 0x60, frame + 0x50);
+                Float f = asFloat(*Pointer<uint32_t>(0x2a1c04));
+                CHitMark_Set(0x1ebdae0, frame + 0x60, frame + 0x40, 4, 1.5f, f, f, asFloat(*Pointer<uint32_t>(0x2a1a80)), 32, asFloat(Member(FVector, y, frame + 0x74)));
             }
+            if (battleSubWeaponDmg == 1)
             {
-                const bool c = bozo::ps2f::lt(f[20], f[21]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1db9c4c;
-            }
-            r[4].ud[0] = sx(world().nowWeaponHave);
-            if (call.callGuest(8, 0x225aa0, 0x1db9c08)) // SetWeaponAttachStatus
-                return;
-        L1db9c08:
-            r[1].ud[0] = 0x1ea0000;
-            dngMessMan(call.ram).messageId = 0xb8;
-            r[2].ud[0] = 0xf0;
-            r[1].ud[0] = 0x1ea0000;
-            dngMessMan(call.ram).framesLeft = r[2].uw[0];
-            r[1].ud[0] = 0x1ea0000;
-            dngMessMan(call.ram).altWindow = 0;
-            r[4].ud[0] = 0x6f;
-            r[5].ud[0] = sx(0xffffffff);
-            r[6] = {};
-            if (call.callGuest(8, 0x15a6b0, 0x1db9c3c)) // SndSePlay
-                return;
-        L1db9c3c:
-            r[4].ud[0] = sx(world().dunPlayerChara);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x20cf30, 0x1db9c4c)) // MenuWeaponSpSet
-                return;
-        }
-    L1db9c4c:
-        if (r[16].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1dc0000;
-            r[2].ud[0] = 0x1dc27f0;
-            r[3].ud[0] = sx(call.sp() + 0x40);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            r[2].ud[0] = 0x1dc0000;
-            r[2].ud[0] = 0x1dc2800;
-            r[3].ud[0] = sx(call.sp() + 0x50);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            r[2].ud[0] = 0x1ea0000;
-            r[5].ud[0] = 0x1ea1d30;
-            if (call.callGuest(8, 0x121830, 0x1db9c90)) // sceVu0CopyVector
-                return;
-        L1db9c90:
-            r[1].ud[0] = 0x1ea0000;
-            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-            r[2].ud[0] = 0x1dc0000;
-            r[5].ud[0] = 0x1dc30e0;
-            if (call.callGuest(8, 0x128700, 0x1db9ca8)) // CFrame::SearchFrame
-                return;
-        L1db9ca8:
-            r[4] = r[2];
-            if (r[4].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(call.sp() + 0x60);
-                r[6].ud[0] = sx(call.sp() + 0x50);
-                if (call.callGuest(8, 0x128d60, 0x1db9cc4)) // CFrame::GetWorldPosition
-                    return;
-            L1db9cc4:
-                f[12] = 0x3fc00000;
-                r[2].ud[0] = 0x1ec0000;
-                r[4].ud[0] = 0x1ebdae0;
-                r[5].ud[0] = sx(call.sp() + 0x60);
-                r[6].ud[0] = sx(call.sp() + 0x40);
-                r[7].ud[0] = 4;
-                f[13] = gpWord(call, -0x7bec);
-                f[14] = f[13];
-                f[15] = gpWord(call, -0x7d70);
-                r[8].ud[0] = 0x20;
-                f[16] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
-                if (call.callGuest(8, 0x1b2e90, 0x1db9cfc)) // CHitMark::Set
-                    return;
-            }
-        L1db9cfc:
-            r[3].ud[0] = 1;
-            if (r[16].ud[0] == r[3].ud[0])
-            {
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
-                r[2].ud[0] = 0x1ea0000;
-                r[4].ud[0] = 0x1ea63e0;
-                r[6].ud[0] = sx(w.dunWeaponFlag);
-                if (call.callGuest(8, 0x1db9660, 0x1db9d24)) // EquipWeaponFrame
-                    return;
-            L1db9d24:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
-                r[3].ud[0] = 5;
-                if (r[4].ud[0] != r[3].ud[0])
+                EquipWeaponFrame(0x1ea63e0, int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara), w.dunWeaponFlag);
+                int chara2 = int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara);
+                if (chara2 == 5 || int8_t(chara2) == 3)
                 {
-                    r[4].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 56) >> 56);
-                    r[3].ud[0] = 3;
-                    if (r[4].ud[0] != r[3].ud[0])
-                        goto L1db9d68;
+                    w.dunShotEffect = 0x1e97bc0;
+                    btActStatus().weaponEffectKind = 0;
+                    btActStatus().attackRunning = 0;
                 }
-                r[3].ud[0] = 0x1e90000;
-                r[3].ud[0] = 0x1e97bc0;
-                world().dunShotEffect = r[3].uw[0];
-                r[1].ud[0] = 0x1dc0000;
-                btActStatus(call.ram).weaponEffectKind = 0;
-                r[1].ud[0] = 0x1dc0000;
-                btActStatus(call.ram).attackRunning = 0;
             }
-        L1db9d68:
-            r[3].ud[0] = 2;
-            if (r[16].ud[0] == r[3].ud[0])
+            if (battleSubWeaponDmg == 2)
             {
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
-                r[2].ud[0] = 0x1ea0000;
-                r[4].ud[0] = 0x1ea5230;
-                r[6].ud[0] = sx(w.dunWeaponFlag);
-                if (call.callGuest(8, 0x1db9660, 0x1db9d90)) // EquipWeaponFrame
-                    return;
-            L1db9d90:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
-                r[3].ud[0] = 5;
-                if (r[4].ud[0] != r[3].ud[0])
+                EquipWeaponFrame(0x1ea5230, int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara), w.dunWeaponFlag);
+                int chara3 = int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara);
+                if (chara3 == 5 || int8_t(chara3) == 3)
                 {
-                    r[4].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 56) >> 56);
-                    r[3].ud[0] = 3;
-                    if (r[4].ud[0] != r[3].ud[0])
-                        goto L1db9dd4;
+                    w.dunShotEffect = 0x1e97bc0;
+                    btActStatus().weaponEffectKind = 0;
+                    btActStatus().attackRunning = 0;
                 }
-                r[3].ud[0] = 0x1e90000;
-                r[3].ud[0] = 0x1e97bc0;
-                world().dunShotEffect = r[3].uw[0];
-                r[1].ud[0] = 0x1dc0000;
-                btActStatus(call.ram).weaponEffectKind = 0;
-                r[1].ud[0] = 0x1dc0000;
-                btActStatus(call.ram).attackRunning = 0;
             }
         }
-    L1db9dd4:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x80, saves);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1db9b30, 0x1db9b94, 0x1db9ba4, 0x1db9bb0, 0x1db9bc4, 0x1db9c08, 0x1db9c3c, 0x1db9c4c,
-                            0x1db9c90, 0x1db9ca8, 0x1db9cc4, 0x1db9cfc, 0x1db9d24, 0x1db9d90);
 
     // void BattleActionOn_Jinn(): the Jinn character's action started.
     DC_OVERLAY_FUNCTION(dun, 0x1dbc8a0, "BattleActionOn_Jinn__Fv", void, BattleActionOn_Jinn, ())
@@ -1776,197 +1624,49 @@ namespace dc::game
     }
 
     // void BtLoadMonstor(int): the floor's monsters loaded (dunMonsterData).
-    DC_OVERLAY_ROUTINE(dun, 0x1db9330, "BtLoadMonstor__Fi", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1db9330, "BtLoadMonstor__Fi", void, BtLoadMonstor, (int a0))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1db936c: goto L1db936c;
-        case 0x1db93a8: goto L1db93a8;
-        case 0x1db93b0: goto L1db93b0;
-        case 0x1db93e4: goto L1db93e4;
-        case 0x1db93bc: goto L1db93bc;
-        case 0x1db9408: goto L1db9408;
-        case 0x1db941c: goto L1db941c;
-        case 0x1db942c: goto L1db942c;
-        case 0x1db943c: goto L1db943c;
-        case 0x1db9454: goto L1db9454;
-        case 0x1db945c: goto L1db945c;
-        case 0x1db9470: goto L1db9470;
-        case 0x1db949c: goto L1db949c;
-        case 0x1db9488: goto L1db9488;
-        case 0x1db9554: goto L1db9554;
-        case 0x1db9518: goto L1db9518;
-        case 0x1db9570: goto L1db9570;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[1].ud[0] = 0x1f00000;
-        monstorModelBuffer(call.ram).used = 0;
-        r[5].ud[0] = sx(world().btUraDungeon);
-        r[4].ud[0] = sx(world().nowMonstorUnit);
-        DC_FIELD(CMonstorUnit, baseModelCount, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[4].uw[0]) = 0;
-        r[6] = {};
-        goto L1db938c;
-        for (;;)
-        {
-        L1db936c:
-            r[2].ud[0] = 0x1f00000;
-            r[3].ud[0] = sx(0x1f066e0u + (r[6].uw[0] << 4));
-            r[2].ud[0] = sx(r[4].uw[0] + (r[6].uw[0] << 2));
-            DC_ELEMENT(CMonstorUnit, allocs, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1db938c:
-            r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db936c))
-                return;
-        }
-        r[2].ud[0] = sx(0xffffffff);
-        DC_FIELD(CMonstorUnit, pendingEvent, call.ram, r[4].uw[0]) = r[2].uw[0];
-        if (call.callGuest(8, 0x1df9f0, 0x1db93a8)) // CMonstorUnit::CleanViewMonstor
-            return;
-    L1db93a8:
-        if (call.callGuest(8, 0x1e67a0, 0x1db93b0)) // BtSetEventExtendTable
-            return;
-    L1db93b0:
-        r[16] = {};
-        goto L1db93e8;
-        for (;;)
-        {
-        L1db93bc:
-            r[3].ud[0] = sx(((((r[16].uw[0] << 2) + r[16].uw[0]) << 1) + r[16].uw[0]) << 3);
-            r[2].ud[0] = 0x1d90000;
-            r[2].ud[0] = 0x1d88c80;
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            if (call.callGuest(8, 0x1670d0, 0x1db93e4)) // CTexAnimeData::Initialize
-                return;
-        L1db93e4:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1db93e8:
-            r[2].ud[0] = sd(r[16].ud[0]) < 320 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db93bc))
-                return;
-        }
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x2a;
-        if (call.callGuest(8, 0x133700, 0x1db9408)) // CTextureManager::DeleteTextureBlock
-            return;
-    L1db9408:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x26;
-        if (call.callGuest(8, 0x133700, 0x1db941c)) // CTextureManager::DeleteTextureBlock
-            return;
-    L1db941c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x1337f0, 0x1db942c)) // CTextureManager::CleanUpBuffer
-            return;
-    L1db942c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133a60, 0x1db943c)) // CTextureManager::CleanUpTextureList
-            return;
-    L1db943c:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc30c0;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1db9454)) // LoadFile
-            return;
-    L1db9454:
-        if (call.callGuest(8, 0x153f70, 0x1db945c)) // wait_now_loading_vsync
-            return;
-    L1db945c:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1f00000;
-        r[5].ud[0] = 0x1f066d0;
-        if (call.callGuest(8, 0x126f70, 0x1db9470)) // LoadCollisionFile
-            return;
-    L1db9470:
-        r[3].ud[0] = sx(world().nowMonstorUnit);
-        DC_FIELD(CMonstorUnit, frame, call.ram, r[3].uw[0]) = r[2].uw[0];
-        r[18].ud[0] = sx(w.dunMonsterData);
-        r[16] = {};
-        goto L1db94a0;
-        for (;;)
-        {
-        L1db9488:
-            r[2].ud[0] = 0xa160;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            if (call.callGuest(8, 0x1ae440, 0x1db949c)) // CSHOT_EFFECT::Initialize
-                return;
-        L1db949c:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1db94a0:
-            r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db9488))
-                return;
-        }
-        r[16] = {};
-        if (r[17].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(world().dunNumber << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2917b0u + r[3].uw[0]);
-            r[17].ud[0] = sx(DC_ELEMENT(DunMonsterTables, tables, call.ram, r[2].uw[0]));
-        }
+        monstorModelBuffer().used = 0;
+        int btUraDungeon = w.btUraDungeon;
+        Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
+        nowMonstorUnit->baseModelCount = 0;
+        nowMonstorUnit->currentUnit = 0;
+        for (int i = 0; turn(i < 16); i++)
+            nowMonstorUnit->allocs[i] = (i << 4) + 0x1f066e0;
+        nowMonstorUnit->pendingEvent = -1;
+        CMonstorUnit_CleanViewMonstor(nowMonstorUnit, btUraDungeon);
+        BtSetEventExtendTable();
+        for (int i2 = 0; turn(i2 < 320); i2++)
+            CTexAnimeData_Initialize(i2 * 88 + 0x1d88c80);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 42);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 38);
+        CTextureManager_CleanUpBuffer(0x1c75870);
+        CTextureManager_CleanUpTextureList(0x1c75870);
+        LoadFile(0x1dc30c0, w.readBuffer, 0);
+        wait_now_loading_vsync();
+        int loadCollisionFile2 = LoadCollisionFile2(w.readBuffer, 0x1f066d0);
+        Pointer<CMonstorUnit>(w.nowMonstorUnit)->frame = loadCollisionFile2;
+        int dunMonsterData = w.dunMonsterData;
+        for (int i3 = 0; turn(i3 < 5); i3++)
+            CSHOT_EFFECT_Initialize(dunMonsterData + i3 * 41312);
+        int i4 = 0;
+        int tables;
+        if (!a0)
+            tables = Element(DunMonsterTables, tables, uint32_t((w.dunNumber << 2) + 0x2917b0));
         else
+            tables = Element(DunMonsterTables, tables2, uint32_t((w.dunNumber << 2) + 0x2917d0));
+        int floor2 = int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor);
+        int n = tables + floor2 * 112;
+        for (int i5 = 0; turn(i5 < 9); i5++)
         {
-            r[3].ud[0] = sx(world().dunNumber << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2917d0u + r[3].uw[0]);
-            r[17].ud[0] = sx(DC_ELEMENT(DunMonsterTables, tables2, call.ram, r[2].uw[0]));
+            int n2 = *Pointer<uint32_t>(i5 * 12 + n + 4);
+            if (n2 == -1)
+                break;
+            i4 += CMonstorUnit_SetupBaseModel(w.nowMonstorUnit, i4, n2, 38, 0x1f066d0);
         }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-        r[2].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 4);
-        r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-        r[18] = {};
-        goto L1db955c;
-    L1db9518:
-        r[6].ud[0] = sx(word(call, ((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + r[17].uw[0]) + 0x4));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[2].ud[0])
-        {
-            r[4].ud[0] = sx(world().nowMonstorUnit);
-            r[5] = r[16];
-            r[7].ud[0] = 0x26;
-            r[2].ud[0] = 0x1f00000;
-            r[8].ud[0] = 0x1f066d0;
-            if (call.callGuest(8, 0x1dfe90, 0x1db9554)) // CMonstorUnit::SetupBaseModel
-                return;
-        L1db9554:
-            r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L1db955c:
-            r[2].ud[0] = sd(r[18].ud[0]) < 9 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1db9518))
-                    return;
-                goto L1db9518;
-            }
-        }
-        if (call.callGuest(8, 0x1dac070, 0x1db9570)) // MemoryMapDump
-            return;
-    L1db9570:
-        call.close(0x40, saves);
+        MemoryMapDump();
     }
-    DC_OVERLAY_RESUMES(dun, 0x1db9330, 0x1db936c, 0x1db93a8, 0x1db93b0, 0x1db93e4, 0x1db93bc, 0x1db9408, 0x1db941c,
-                            0x1db942c, 0x1db943c, 0x1db9454, 0x1db945c, 0x1db9470, 0x1db949c, 0x1db9488, 0x1db9554,
-                            0x1db9518, 0x1db9570);
     DC_OVERLAY_WAITS(dun, 0x1db9330);
 
     // void DrawTargetLife(): the target's life bar drawn (if the config shows it).

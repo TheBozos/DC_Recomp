@@ -92,218 +92,102 @@ namespace dc::game
     // (at most 3,000 bytes' worth, or a message), the bind pose set up, the frame marked. Otherwise the parent's
     // pose is multiplied in. Then each of the entry's keys (list + 0x10, 32 bytes each) makes its bone's matrix and
     // position (VU0, below). The entry's result word (+0x14).
-    DC_ROUTINE(0x148860, "MotionProc2__FP6CFrameP14tagMOTION_TYPEP12tagFRAME_INFP8Mot_List", calls, v0)
+    DC_FUNCTION(0x148860, "MotionProc2__FP6CFrameP14tagMOTION_TYPEP12tagFRAME_INFP8Mot_List", int, MotionProc2, (Address frames, Address type, Pointer<FrameInf> inf, Pointer<MotionKeyList> list))
     {
-        auto &r = call.ctx->r;
-        auto &fu = call.ctx->fu;
+        Frame<0xa0> frame;
+        // The bones' matrices made, the parent's matrix and its inverse, the model's.
+        constexpr uint32_t kBones = 0x1cecf00, kParent = 0x1cf8a80, kParentInverse = 0x1cf8ac0, kModel = 0x1cf8b00, kModelPos = 0x1cf8b30;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        auto s1 = [&] { return r[17].uw[0]; };
-        switch (call.from)
+        const auto bone = [&](uint32_t n) { return Pointer<FrameInf>(inf.address + n * 0xd0); };
+        // A frame's two matrices in its FrameInf: the model's and the parent's at the bind pose.
+        const auto modelOf = [&](uint32_t n) { return int(bone(n).address + 0x50); };
+        const auto parentOf = [&](uint32_t n) { return int(bone(n).address + 0x90); };
+        if (list->kind == 200)
+            return list->next;
+        const uint32_t parentFrame = frames.address + list->parentFrame * 0x270;
+        if (list->parentFrame == bone(list->frame)->parent)
         {
-        case 0x148904: goto data;
-        case 0x148918: goto based;
-        case 0x148964: goto told;
-        case 0x14899c: goto copied;
-        case 0x1489ac: goto unit;
-        case 0x1489bc: goto unit2;
-        case 0x1489ec: goto inverse;
-        case 0x148a1c: goto localUnit;
-        case 0x148a44: goto keys;
-        case 0x148a5c: goto parentCopied;
-        case 0x148aac: goto parentMul;
-        case 0x148b04: goto modelMul;
-        case 0x148b34: goto localSet;
-        case 0x148b64: goto worldSet;
-        case 0x148b78: goto posKept;
-        case 0x148b90: goto modelInverse;
-        case 0x148ba4: goto keys;
-        case 0x148bb0: goto key;
-        default: break;
+            // The skeleton's root: the model's vertices, the bones' matrices, both matrices from one.
+            const Pointer<CFrameVu1> root(frames.address + list->frame * 0x270);
+            const Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(root));
+            const uint32_t data = callAt<int>(Pointer<CVisualVu1Vtbl>(visual->vtable)->getMDTDataAddress, int(visual.address));
+            w.motionBase = data + *Pointer<uint32_t>(data + 0x10);
+            if (bone(list->frame)->boneQuads > 3000)
+                printf(0x299a40, int(bone(list->frame)->boneQuads), 3000);
+            memcpy(kBones, bone(list->frame)->bones, bone(list->frame)->boneQuads << 4);
+            sceVu0UnitMatrix(kParent);
+            sceVu0UnitMatrix(kModel);
+            sceVu0InversMatrix(kParentInverse, bone(list->frame).address + 0x10);
+            root->frame.attr.visualDirty = 1;
+            sceVu0UnitMatrix(modelOf(list->parentFrame));
+            sceVu0UnitMatrix(parentOf(list->parentFrame));
         }
-        call.open(0xa0, saves);
-        r[16] = r[5], r[18] = r[6], r[17] = r[7];
-        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, kind, call.ram, r[7].uw[0]));
-        r[2].ud[0] = 0xc8;
-        if (r[3].ud[0] == r[2].ud[0])
+        else
         {
-            r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, s1()));
-            goto done;
+            const uint32_t local = frame + 0x40, position = frame + 0x80;
+            const auto parent = [&] { return bone(list->parentFrame)->parent; };
+            sceVu0CopyMatrix(local, parentFrame + 0x1d0);
+            MulMatrix(kParent, parentOf(parent()), local);
+            MulMatrix(kModel, modelOf(parent()), *Pointer<uint32_t>(type.address) + (list->parentFrame << 6));
+            sceVu0CopyMatrix(modelOf(list->parentFrame), kModel);
+            sceVu0CopyMatrix(parentOf(list->parentFrame), kParent);
+            sceVu0CopyVector(position, kModelPos);
+            sceVu0InversMatrix(kModel, kModel);
+            sceVu0CopyVector(kModelPos, position);
         }
-        r[5].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
-        r[6].ud[0] = sx(r[4].uw[0] + r[5].uw[0] * kFrameBytes);
-        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, s1()));
-        r[2].ud[0] = sx(DC_FIELD(FrameInf, parent, call.ram, inf(call, r[3].uw[0])));
-        if (r[5].ud[0] == r[2].ud[0])
+        // A vertex moved, on VU0: `bind`, taken back through the model's matrix and the parent's, less itself, times its
+        // weight; then through the parent's inverse to where the model's vertices are.
+        const auto move = [&](uint32_t bind, uint32_t weight, uint32_t made, uint32_t to) {
+            R5900Context *ctx = g_machine.ctx;
+            auto &vf = ctx->vu0_vf;
+            auto &acc = ctx->vu0_acc;
+            loadVector(vf[4], kModel + 0x30);
+            loadVector(vf[10], bind);
+            loadVector(vf[1], kModel);
+            loadVector(vf[2], kModel + 0x10);
+            loadVector(vf[3], kModel + 0x20);
+            vu0::sub(ctx, vf[15], vf[10], vf[4], 14);
+            vu0::add(ctx, vf[15], vf[0], vu0::bc(vf[0], 0), 1);
+            loadVector(vf[5], kParent);
+            loadVector(vf[6], kParent + 0x10);
+            loadVector(vf[7], kParent + 0x20);
+            loadVector(vf[8], kParent + 0x30);
+            vu0::mul(ctx, acc, vf[1], vu0::bc(vf[15], 0), 15);
+            vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[15], 1), 15);
+            vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[15], 2), 15);
+            vu0::madd(ctx, acc, acc, vf[4], vu0::bc(vf[15], 3), 15);
+            vu0::msub(ctx, vf[15], acc, vf[4], vu0::bc(vf[0], 3), 14);
+            vu0::add(ctx, vf[15], vf[0], vu0::bc(vf[0], 0), 1);
+            loadVector(vf[9], weight);
+            loadVector(vf[11], made);
+            vu0::mul(ctx, acc, vf[5], vu0::bc(vf[15], 0), 15);
+            vu0::madd(ctx, acc, acc, vf[6], vu0::bc(vf[15], 1), 15);
+            vu0::madd(ctx, acc, acc, vf[7], vu0::bc(vf[15], 2), 15);
+            vu0::madd(ctx, acc, acc, vf[8], vu0::bc(vf[15], 3), 15);
+            vu0::msub(ctx, vf[15], acc, vf[10], vu0::bc(vf[0], 3), 14);
+            vu0::mul(ctx, acc, vf[11], vu0::bc(vf[0], 3), 15);
+            loadVector(vf[20], kParentInverse);
+            loadVector(vf[21], kParentInverse + 0x10);
+            loadVector(vf[22], kParentInverse + 0x20);
+            loadVector(vf[23], kParentInverse + 0x30);
+            vu0::madd(ctx, vf[11], acc, vf[15], vu0::bc(vf[9], 0), 14);
+            storeVector(vf[11], made);
+            vu0::mul(ctx, acc, vf[20], vu0::bc(vf[11], 0), 15);
+            vu0::madd(ctx, acc, acc, vf[21], vu0::bc(vf[11], 1), 15);
+            vu0::madd(ctx, acc, acc, vf[22], vu0::bc(vf[11], 2), 15);
+            vu0::madd(ctx, vf[16], acc, vf[23], vu0::bc(vf[11], 3), 15);
+            storeVector(vf[16], to);
+        };
+        // Each key: a vertex and its weight, a percentage.
+        for (uint32_t i = 0; turn(i < list->keyCount); i++)
         {
-            r[2].ud[0] = sx(r[3].uw[0] * kFrameBytes);
-            r[16].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-            r[4] = r[16];
-            if (call.callGuest(8, 0x12a220, 0x148904))
-                return;
-        data:
-            r[4] = r[2];
-            r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x148918)) // the motion data's virtual +0x10
-                return;
-        based:
-            w.motionBase = static_cast<int32_t>(r[2].uw[0] + word(call, r[2].uw[0] + 0x10));
-            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, s1()));
-            r[2].ud[0] = sx(inf(call, r[3].uw[0]));
-            r[5].ud[0] = sx(DC_FIELD(FrameInf, boneQuads, call.ram, r[2].uw[0]));
-            r[1].ud[0] = r[5].ud[0] < 0xbb9 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = sx(0x299a40);
-                r[6].ud[0] = 0xbb8;
-                if (call.callGuest(8, 0x104698, 0x148964)) // printf: too many bones
-                    return;
-            }
-        told:
-            r[3].ud[0] = sx(inf(call, DC_FIELD(MotionKeyList, frame, call.ram, s1())));
-            r[6].ud[0] = sx(DC_FIELD(FrameInf, boneQuads, call.ram, r[3].uw[0]) << 4);
-            r[2].ud[0] = 0x1cf0000;
-            r[4].ud[0] = sx(kBones);
-            r[5].ud[0] = sx(DC_FIELD(FrameInf, bones, call.ram, r[3].uw[0]));
-            if (call.callGuest(8, 0x1033b0, 0x14899c)) // memcpy
-                return;
-        copied:
-            r[2].ud[0] = 0x1d00000;
-            r[4].ud[0] = sx(kParent);
-            if (call.callGuest(8, kUnitMatrix, 0x1489ac))
-                return;
-        unit:
-            r[2].ud[0] = 0x1d00000;
-            r[4].ud[0] = sx(kModel);
-            if (call.callGuest(8, kUnitMatrix, 0x1489bc))
-                return;
-        unit2:
-            r[3].ud[0] = sx(inf(call, DC_FIELD(MotionKeyList, frame, call.ram, s1())));
-            r[2].ud[0] = 0x1d00000;
-            r[4].ud[0] = sx(kParentInverse);
-            r[5].ud[0] = sx(r[3].uw[0] + 0x10);
-            if (call.callGuest(8, kInversMatrix, 0x1489ec))
-                return;
-        inverse:
-            r[2].ud[0] = 1;
-            DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[16].uw[0]) = 1;
-            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
-            r[2].ud[0] = sx(inf(call, r[3].uw[0]));
-            r[4].ud[0] = sx(r[2].uw[0] + 0x50);
-            if (call.callGuest(8, kUnitMatrix, 0x148a1c))
-                return;
-        localUnit:
-            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
-            r[2].ud[0] = sx(inf(call, r[3].uw[0]));
-            r[4].ud[0] = sx(r[2].uw[0] + 0x90);
-            if (call.callGuest(8, kUnitMatrix, 0x148a44))
-                return;
-            goto keys;
-
+            const Pointer<MotionKey> key(list->keys + (i << 5));
+            const uint32_t at = key->frame << 4;
+            *Pointer<uint32_t>(frame + 0x90) = (asFloat(*Pointer<uint32_t>(0x2a18bc)) * asFloat(key->value[0])).bits;
+            move(bone(list->frame)->bones + at, frame + 0x90, kBones + at, w.motionBase + at);
         }
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5].ud[0] = sx(r[6].uw[0] + 0x1d0);
-        if (call.callGuest(8, kCopyMatrix, 0x148a5c))
-            return;
-    parentCopied:
-        r[2].ud[0] = sx(inf(call, DC_FIELD(MotionKeyList, parentFrame, call.ram, s1())));
-        r[2].ud[0] = sx(DC_FIELD(FrameInf, parent, call.ram, r[2].uw[0]) * kInfBytes);
-        r[3].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = sx(kParent);
-        r[5].ud[0] = sx(r[3].uw[0] + 0x90);
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, kMulMatrix, 0x148aac))
-            return;
-    parentMul:
-    {
-        r[4].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
-        r[2].ud[0] = sx(inf(call, r[4].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(FrameInf, parent, call.ram, r[2].uw[0]) * kInfBytes);
-        const uint32_t parent = r[18].uw[0] + r[2].uw[0];
-        r[3].ud[0] = sx(r[4].uw[0] << 6);
-        r[6].ud[0] = sx(word(call, r[16].uw[0]) + r[3].uw[0]);
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = sx(kModel);
-        r[5].ud[0] = sx(parent + 0x50);
-        if (call.callGuest(8, kMulMatrix, 0x148b04))
-            return;
+        return list->next;
     }
-    modelMul:
-        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
-        r[2].ud[0] = sx(inf(call, r[3].uw[0]));
-        r[4].ud[0] = sx(r[2].uw[0] + 0x50);
-        r[2].ud[0] = 0x1d00000;
-        r[5].ud[0] = sx(kModel);
-        if (call.callGuest(8, kCopyMatrix, 0x148b34))
-            return;
-    localSet:
-        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
-        r[2].ud[0] = sx(inf(call, r[3].uw[0]));
-        r[4].ud[0] = sx(r[2].uw[0] + 0x90);
-        r[2].ud[0] = 0x1d00000;
-        r[5].ud[0] = sx(kParent);
-        if (call.callGuest(8, kCopyMatrix, 0x148b64))
-            return;
-    worldSet:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[2].ud[0] = 0x1d00000;
-        r[5].ud[0] = sx(kModelPos);
-        if (call.callGuest(8, kCopyVector, 0x148b78))
-            return;
-    posKept:
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = sx(kModel);
-        r[2].ud[0] = 0x1d00000;
-        r[5].ud[0] = sx(kModel);
-        if (call.callGuest(8, kInversMatrix, 0x148b90))
-            return;
-    modelInverse:
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = sx(kModelPos);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kCopyVector, 0x148ba4))
-            return;
-
-    keys:
-        r[2] = r[0];
-        for (;;)
-        {
-            r[3].ud[0] = r[2].ud[0] < sx(DC_FIELD(MotionKeyList, keyCount, call.ram, s1())) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x148bb0))
-                return;
-        key:
-        {
-            // The key (32 bytes): its bone, then at +0x10 its weight; the bone's matrix and the motion's position
-            // for it.
-            const uint32_t keyAt = r[2].uw[0] << 5;
-            r[4].ud[0] = sx(keyAt);
-            r[3].ud[0] = sx(keyAt + DC_FIELD(MotionKeyList, keys, call.ram, s1()));
-            fu[1] = word(call, call.gpRelative(-0x7f34));
-            fu[0] = DC_FIELD(MotionKey, value[0], call.ram, r[3].uw[0]);
-            fu[0] = bozo::fmul(call.ctx, fu[1], fu[0]);
-            *Ptr<uint32_t>{call.ram, call.sp() + 0x90} = fu[0];
-            r[5].ud[0] = sx(DC_MEMBER(MotionKey, frame, call.ram, DC_FIELD(MotionKeyList, keys, call.ram, s1()) + keyAt) << 4);
-            r[9].ud[0] = sx(static_cast<uint32_t>(w.motionBase) + r[5].uw[0]);
-            r[8].ud[0] = sx(DC_FIELD(FrameInf, bones, call.ram, inf(call, DC_FIELD(MotionKeyList, frame, call.ram, s1()))) + r[5].uw[0]);
-            r[7].ud[0] = sx(kModel);
-            r[6].ud[0] = sx(kParent);
-            r[5].ud[0] = sx(kBones + r[5].uw[0]);
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[3].ud[0] = sx(kParentInverse);
-            vu0Key(call);
-            r[2].ud[0] = sx(r[2].uw[0] + 1);
-        }
-        }
-        r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, s1()));
-    done:
-        call.close(0xa0, saves);
-    }
-    DC_RESUMES(0x148860, 0x148904, 0x148918, 0x148964, 0x14899c, 0x1489ac, 0x1489bc, 0x1489ec, 0x148a1c, 0x148a44,
-               0x148a5c, 0x148aac, 0x148b04, 0x148b34, 0x148b64, 0x148b78, 0x148b90, 0x148ba4, 0x148bb0);
 
     // int CreateAnimeDataEX(tagMOTION_TYPE *, CDataAlloc2<1> *, MOTION_FILE_INFO *): a motion's animation data built
     // from its file.

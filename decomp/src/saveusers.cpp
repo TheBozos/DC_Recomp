@@ -3551,103 +3551,30 @@ namespace dc::game
 
     // EditExit(): it calls EditSave, MGSetBGColor, StopAllSound, ReadBGSync, SndAmbientStop, SndBgmFadeOutStop,
     // SndBgmStop, SndBgmInit and others.
-    DC_ROUTINE(0x177d40, "EditExit__Fv", calls, none)
+    DC_FUNCTION(0x177d40, "EditExit__Fv", void, EditExit, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        Frame<0x20> frame;
+        EditSave();
+        MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
+        StopAllSound();
+        do
         {
-        case 0x177d50: goto L177d50;
-        case 0x177d70: goto L177d70;
-        case 0x177d78: goto L177d78;
-        case 0x177d80: goto L177d80;
-        case 0x177d90: goto L177d90;
-        case 0x177da8: goto L177da8;
-        case 0x177db0: goto L177db0;
-        case 0x177db8: goto L177db8;
-        case 0x177dc0: goto L177dc0;
-        case 0x177dc8: goto L177dc8;
-        case 0x177dd0: goto L177dd0;
-        case 0x177ddc: goto L177ddc;
-        case 0x177df0: goto L177df0;
-        case 0x177dfc: goto L177dfc;
-        case 0x177e08: goto L177e08;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (call.callGuest(8, 0x177bf0, 0x177d50)) // EditSave
-            return;
-    L177d50:
-        f[13] = 0;
-        f[14] = f[13];
-        r[2].ud[0] = 0x43000000;
-        f[15] = r[2].uw[0];
-        f[12] = f[13];
-        if (call.callGuest(8, 0x12e090, 0x177d70)) // MGSetBGColor
-            return;
-    L177d70:
-        if (call.callGuest(8, 0x177750, 0x177d78)) // StopAllSound
-            return;
-        for (;;)
+        } while (turn(ReadBGSync()));
+        SndAmbientStop();
+        if (edEventInfo().mapJumpBgmStop)
         {
-        L177d78:
-            if (call.callGuest(8, 0x13ee30, 0x177d80)) // ReadBGSync
-                return;
-        L177d80:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x177d78))
-                return;
+            SndBgmFadeOutStop();
+            SndBgmStop();
+            SndBgmInit();
         }
-        if (call.callGuest(8, 0x15b190, 0x177d90)) // SndAmbientStop
-            return;
-    L177d90:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).mapJumpBgmStop);
-        if (r[2].ud[0] != 0)
-        {
-            if (call.callGuest(8, 0x159c50, 0x177da8)) // SndBgmFadeOutStop
-                return;
-        L177da8:
-            if (call.callGuest(8, 0x159ba0, 0x177db0)) // SndBgmStop
-                return;
-        L177db0:
-            if (call.callGuest(8, 0x159930, 0x177db8)) // SndBgmInit
-                return;
-        }
-    L177db8:
-        if (call.callGuest(8, 0x171ad0, 0x177dc0)) // EdStopSoundSrc
-            return;
-    L177dc0:
-        if (call.callGuest(8, 0x15a450, 0x177dc8)) // SndStopAllSe
-            return;
-    L177dc8:
-        if (call.callGuest(8, 0x159350, 0x177dd0)) // SndStep
-            return;
-    L177dd0:
-        r[4] = {};
-        if (call.callGuest(8, 0x12e270, 0x177ddc)) // MGScisioringForce
-            return;
-    L177ddc:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5] = {};
-        if (call.callGuest(8, 0x12b5e0, 0x177df0)) // CGamePad::KeyLock
-            return;
-    L177df0:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x189820, 0x177dfc)) // EdGetFadeColor
-            return;
-    L177dfc:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x12e210, 0x177e08)) // MGSetBGColor
-            return;
-    L177e08:
-        call.close(0x20, saves);
+        EdStopSoundSrc();
+        SndStopAllSe();
+        SndStep();
+        MGScisioringForce(0);
+        CGamePad_KeyLock(0x1cbc540, 0);
+        EdGetFadeColor(frame + 0x10);
+        MGSetBGColor(frame + 0x10);
     }
-    DC_RESUMES(0x177d40, 0x177d50, 0x177d70, 0x177d78, 0x177d80, 0x177d90, 0x177da8, 0x177db0, 0x177db8, 0x177dc0,
-               0x177dc8, 0x177dd0, 0x177ddc, 0x177df0, 0x177dfc, 0x177e08);
     // It calls SndBgmFadeOutStop, which waits for vblanks (DC_WAITS): so does it.
     DC_WAITS(0x177d40);
 

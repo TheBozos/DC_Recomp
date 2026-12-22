@@ -286,83 +286,15 @@ namespace dc::game
 
     // __sinit_m_effect.cpp(): it calls CDataAlloc2_1_::CDataAlloc2_1_, CObject::CObject, CTextureAnime::CTextureAnime,
     // __construct_array.
-    DC_ROUTINE(0x2a0f20, "__sinit_m_effect.cpp", calls, v0)
+    DC_FUNCTION(0x2a0f20, "__sinit_m_effect.cpp", int, __sinit_m_effect_cpp, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x2a0f3c: goto L2a0f3c;
-        case 0x2a0f54: goto L2a0f54;
-        case 0x2a0f7c: goto L2a0f7c;
-        case 0x2a0fa0: goto L2a0fa0;
-        case 0x2a0fc4: goto L2a0fc4;
-        case 0x2a0fe8: goto L2a0fe8;
-        case 0x2a1000: goto L2a1000;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1daa8d0;
-        r[5].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x127b40, 0x2a0f3c)) // CDataAlloc2_1_::__ct
-            return;
-    L2a0f3c:
-        f[12] = 0x3f800000;
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1daaa00;
-        if (call.callGuest(8, 0x157010, 0x2a0f54)) // CObject::CObject
-            return;
-    L2a0f54:
-        r[2].ud[0] = 0x2a0000;
-        r[1].ud[0] = 0x1db0000;
-        menuWepLevelUp(call.ram).objectTable = 0x2a12b0u;
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1daaadc;
-        r[5] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x167870, 0x2a0f7c)) // CTextureAnime::__ct
-            return;
-    L2a0f7c:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1daae20;
-        r[2].ud[0] = 0x140000;
-        r[5].ud[0] = 0x143610;
-        r[6] = {};
-        r[7].ud[0] = 0x80;
-        r[8].ud[0] = 8;
-        if (call.callGuest(8, 0x1222d0, 0x2a0fa0)) // __construct_array
-            return;
-    L2a0fa0:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1dab220;
-        r[2].ud[0] = 0x140000;
-        r[5].ud[0] = 0x143610;
-        r[6] = {};
-        r[7].ud[0] = 0x80;
-        r[8].ud[0] = 8;
-        if (call.callGuest(8, 0x1222d0, 0x2a0fc4)) // __construct_array
-            return;
-    L2a0fc4:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1dab700;
-        r[2].ud[0] = 0x150000;
-        r[5].ud[0] = 0x156b60;
-        r[6] = {};
-        r[7].ud[0] = 0x30;
-        r[8].ud[0] = 2;
-        if (call.callGuest(8, 0x1222d0, 0x2a0fe8)) // __construct_array
-            return;
-    L2a0fe8:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1daaa00;
-        r[25].ud[0] = sx(menuWepLevelUp(call.ram).objectTable);
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
-        if (call.callGuest(8, r[25].uw[0], 0x2a1000))
-            return;
-    L2a1000:
-        call.close(0x10, saves);
+        CDataAlloc2_1_construct2(0x1daa8d0, -1);
+        CObject_construct2(0x1daaa00, 1.0f);
+        menuWepLevelUp().objectTable = 0x2a12b0;
+        CTextureAnime_construct2(0x1daaadc, 0, 0);
+        game_construct_array(0x1daae20, 0x143610, 0, 128, 8);
+        game_construct_array(0x1dab220, 0x143610, 0, 128, 8);
+        game_construct_array(0x1dab700, 0x156b60, 0, 48, 2);
+        return callAt<int>(*Pointer<uint32_t>(menuWepLevelUp().objectTable + 196), int(0x1daaa00));
     }
-    DC_RESUMES(0x2a0f20, 0x2a0f3c, 0x2a0f54, 0x2a0f7c, 0x2a0fa0, 0x2a0fc4, 0x2a0fe8, 0x2a1000);
 }

@@ -440,7 +440,7 @@ namespace dc::game
 
     // ShadowClipBox(float (*)[4], float (*)[4], float (*)[4], RenderInfo *): it calls ApplyMatrixN, VectorMaxMin,
     // VectorMax, VectorMin.
-    DC_FUNCTION(0x129130, "ShadowClipBox__FPA4_fPA4_fPA4_fP10RenderInfo", int, ShadowClipBox, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x129130, "ShadowClipBox__FPA4_fPA4_fPA4_fP10RenderInfo", void, ShadowClipBox, (int a0, int a1, int a2, int a3))
     {
         Frame<0x250> frame;
         R5900Context *ctx = g_machine.ctx;
@@ -487,18 +487,17 @@ namespace dc::game
         int i = 0;
         for (;;)
         {
-            int n3 = i < 8;
-            if (!n3)
+            if (i >= 8)
             {
                 ApplyMatrixN(a0, a3 + 16, frame + 0x110, 8);
-                return n3;
+                return;
             }
             loopTurned();
-            int n4 = (i << 4) + (frame + 0);
-            *Pointer<uint32_t>(n4 + 284) = 0x3f800000;
-            *Pointer<uint32_t>(n4 + 272) = *Pointer<uint32_t>(((i & 1) << 4) + (frame + 0) + 400);
-            *Pointer<uint32_t>(n4 + 276) = *Pointer<uint32_t>((((i & 2) != 0) << 4) + (frame + 0) + 404);
-            *Pointer<uint32_t>(n4 + 280) = *Pointer<uint32_t>((((i & 4) != 0) << 4) + (frame + 0) + 408);
+            int n3 = (i << 4) + (frame + 0);
+            *Pointer<uint32_t>(n3 + 284) = 0x3f800000;
+            *Pointer<uint32_t>(n3 + 272) = *Pointer<uint32_t>(((i & 1) << 4) + (frame + 0) + 400);
+            *Pointer<uint32_t>(n3 + 276) = *Pointer<uint32_t>((((i & 2) != 0) << 4) + (frame + 0) + 404);
+            *Pointer<uint32_t>(n3 + 280) = *Pointer<uint32_t>((((i & 4) != 0) << 4) + (frame + 0) + 408);
             i++;
         }
     }
@@ -929,916 +928,425 @@ namespace dc::game
 
     // CFrameVu1::DrawVu1(unsigned int *, RenderInfo *): it calls CFrame::GetWorldPosition, CFrame::GetLWMatrix,
     // DistVector, sceVu0CopyMatrix, sceVu0SubVector, sceVu0Normalize, sceVu0UnitMatrix, sceVu0ScaleVector and others.
-    DC_ROUTINE(0x129400, "DrawVu1__9CFrameVu1FPUiP10RenderInfo", calls, v0)
+    DC_FUNCTION(0x129400, "DrawVu1__9CFrameVu1FPUiP10RenderInfo", int, CFrameVu1_DrawVu1, (Pointer<CFrameVu1> self, int a1, Pointer<MgRenderInfo> a2))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &acc = call.ctx->vu0_acc;
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
-                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x2f0> frame;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        auto &acc = ctx->vu0_acc;
+        int i = a1;
+        int n = i;
+        int n2 = frame + 0x1d0;
+        *Pointer<Quad>(n2) = *Pointer<Quad>(0x250b30);
+        int n3 = 0;
+        int n4 = 0;
+        int n5 = 1;
+        *Pointer<uint64_t>(frame + 0x2d8) = *Pointer<uint64_t>(0x2a23d8);
+        *Pointer<uint64_t>(frame + 0x2e0) = *Pointer<uint64_t>(0x2a23e0);
+        if (self->frame.attr.billboard)
         {
-        case 0x12949c: goto L12949c;
-        case 0x1294ac: goto L1294ac;
-        case 0x1294b8: goto L1294b8;
-        case 0x1294c8: goto L1294c8;
-        case 0x1294d8: goto L1294d8;
-        case 0x12950c: goto L12950c;
-        case 0x129520: goto L129520;
-        case 0x129538: goto L129538;
-        case 0x129574: goto L129574;
-        case 0x129588: goto L129588;
-        case 0x129598: goto L129598;
-        case 0x1295b0: goto L1295b0;
-        case 0x1295d8: goto L1295d8;
-        case 0x1295ec: goto L1295ec;
-        case 0x129604: goto L129604;
-        case 0x1296a4: goto L1296a4;
-        case 0x1296b8: goto L1296b8;
-        case 0x1296cc: goto L1296cc;
-        case 0x129730: goto L129730;
-        case 0x129768: goto L129768;
-        case 0x1297b4: goto L1297b4;
-        case 0x129888: goto L129888;
-        case 0x129998: goto L129998;
-        case 0x129a9c: goto L129a9c;
-        case 0x129e94: goto L129e94;
-        case 0x129ee8: goto L129ee8;
-        case 0x129f6c: goto L129f6c;
-        case 0x129fcc: goto L129fcc;
-        case 0x12a000: goto L12a000;
-        case 0x12a030: goto L12a030;
-        case 0x12a060: goto L12a060;
-        case 0x12a0b0: goto L12a0b0;
-        case 0x12a084: goto L12a084;
-        default: break;
-        }
-        call.open(0x2f0, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        r[23] = r[17];
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = 0x250b30;
-        r[6].ud[0] = sx(call.sp() + 0x1d0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[6].uw[0], &r[2]);
-        r[19] = {};
-        r[20] = {};
-        r[21].ud[0] = 1;
-        dword(call, call.sp() + 0x2d8) = dword(call, call.gpRelative(-0x7418));
-        r[3].ud[0] = sx(call.sp() + 0x2e0);
-        dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[4].uw[0])));
-        if (r[2].ud[0] != 0)
-        {
-            DC_FIELD(CFrameVu1, frame.matrixValid, call.ram, r[18].uw[0]) = 0;
-            r[5].ud[0] = sx(call.sp() + 0x1c0);
-            if (call.callGuest(8, 0x128d60, 0x12949c)) // CFrame::GetWorldPosition
-                return;
-        L12949c:
-            r[4] = r[18];
-            r[5].ud[0] = sx(call.sp() + 0x260);
-            if (call.callGuest(8, 0x1281b0, 0x1294ac)) // C::GetLWMatrix
-                return;
-        L1294ac:
-            r[4].ud[0] = sx(call.sp() + 0x260);
-            if (call.callGuest(8, 0x123560, 0x1294b8)) // DistVector
-                return;
-        L1294b8:
-            f[21] = f[0];
-            r[4].ud[0] = sx(call.sp() + 0x270);
-            if (call.callGuest(8, 0x123560, 0x1294c8)) // DistVector
-                return;
-        L1294c8:
-            f[22] = f[0];
-            r[4].ud[0] = sx(call.sp() + 0x280);
-            if (call.callGuest(8, 0x123560, 0x1294d8)) // DistVector
-                return;
-        L1294d8:
-            f[23] = f[0];
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[18].uw[0])));
-            r[2].ud[0] = r[3].ud[0] & 0x2;
-            if (r[2].ud[0] != 0)
+            self->frame.matrixValid = 0;
+            CFrame_GetWorldPosition(self, frame + 0x1c0, n2);
+            CFrame_GetLWMatrix(self, frame + 0x260);
+            Float distVector = DistVector(frame + 0x260);
+            Float distVector2 = DistVector(frame + 0x270);
+            Float distVector3 = DistVector(frame + 0x280);
+            int billboard = int16_t(self->frame.attr.billboard);
+            if (billboard & 2 && !(billboard & 1))
             {
-                r[2].ud[0] = r[3].ud[0] & 0x1;
-                if (r[2].ud[0] == 0)
-                {
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[2].ud[0] = 0x1c80000;
-                    r[5].ud[0] = 0x1c7a700;
-                    if (call.callGuest(8, 0x121840, 0x12950c)) // sceVu0CopyMatrix
-                        return;
-                L12950c:
-                    r[4].ud[0] = sx(call.sp() + 0xc0);
-                    r[5].ud[0] = sx(r[16].uw[0] + 0x1f0);
-                    r[6].ud[0] = sx(call.sp() + 0x1c0);
-                    if (call.callGuest(8, 0x1217b8, 0x129520)) // sceVu0SubVector
-                        return;
-                L129520:
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4) = 0;
-                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0xcc) = 0;
-                    r[4].ud[0] = sx(call.sp() + 0xc0);
-                    r[5] = r[4];
-                    if (call.callGuest(8, 0x121648, 0x129538)) // sceVu0Normalize
-                        return;
-                L129538:
-                    DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0xa0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                    f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) ^ 0x80000000;
-                    DC_MEMBER(FMatrix, m02, call.ram, call.sp() + 0xa8) = f[0];
-                }
+                sceVu0CopyMatrix(frame + 0xa0, 0x1c7a700);
+                sceVu0SubVector(frame + 0xc0, a2.address + 496, frame + 0x1c0);
+                Member(FVector, y, frame + 0xc4) = 0;
+                Member(FVector, w, frame + 0xcc) = 0;
+                int n6 = frame + 0xc0;
+                sceVu0Normalize(n6, n6);
+                Pointer<FMatrix>(frame + 0xa0)->m00 = Member(FVector, z, frame + 0xc8);
+                Member(FMatrix, m02, frame + 0xa8) = Pointer<FVector>(frame + 0xc0)->x ^ 0x80000000;
             }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[18].uw[0])));
-            r[2].ud[0] = r[3].ud[0] & 0x2;
-            if (r[2].ud[0] != 0)
+            int billboard2 = int16_t(self->frame.attr.billboard);
+            if (billboard2 & 2 && billboard2 & 1)
             {
-                r[2].ud[0] = r[3].ud[0] & 0x1;
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(call.sp() + 0x120);
-                    if (call.callGuest(8, 0x1218a8, 0x129574)) // sceVu0UnitMatrix
-                        return;
-                L129574:
-                    r[4].ud[0] = sx(call.sp() + 0x1b0);
-                    r[5].ud[0] = sx(r[16].uw[0] + 0x1f0);
-                    r[6].ud[0] = sx(call.sp() + 0x1c0);
-                    if (call.callGuest(8, 0x1217b8, 0x129588)) // sceVu0SubVector
-                        return;
-                L129588:
-                    r[4].ud[0] = sx(call.sp() + 0x1b0);
-                    r[5] = r[4];
-                    if (call.callGuest(8, 0x121648, 0x129598)) // sceVu0Normalize
-                        return;
-                L129598:
-                    f[20] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1b4);
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1b4) = 0;
-                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0x1bc) = 0;
-                    r[4].ud[0] = sx(call.sp() + 0x1b0);
-                    if (call.callGuest(8, 0x123560, 0x1295b0)) // DistVector
-                        return;
-                L1295b0:
-                    DC_MEMBER(FMatrix, m11, call.ram, call.sp() + 0x134) = f[0];
-                    f[1] = f[20] ^ 0x80000000;
-                    DC_MEMBER(FMatrix, m12, call.ram, call.sp() + 0x138) = f[1];
-                    DC_MEMBER(FMatrix, m21, call.ram, call.sp() + 0x144) = f[20];
-                    DC_MEMBER(FMatrix, m22, call.ram, call.sp() + 0x148) = f[0];
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[2].ud[0] = 0x1c80000;
-                    r[5].ud[0] = 0x1c7a700;
-                    if (call.callGuest(8, 0x121840, 0x1295d8)) // sceVu0CopyMatrix
-                        return;
-                L1295d8:
-                    r[4].ud[0] = sx(call.sp() + 0xc0);
-                    r[5].ud[0] = sx(r[16].uw[0] + 0x1f0);
-                    r[6].ud[0] = sx(call.sp() + 0x1c0);
-                    if (call.callGuest(8, 0x1217b8, 0x1295ec)) // sceVu0SubVector
-                        return;
-                L1295ec:
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4) = 0;
-                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0xcc) = 0;
-                    r[4].ud[0] = sx(call.sp() + 0xc0);
-                    r[5] = r[4];
-                    if (call.callGuest(8, 0x121648, 0x129604)) // sceVu0Normalize
-                        return;
-                L129604:
-                    DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0xa0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                    f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) ^ 0x80000000;
-                    DC_MEMBER(FMatrix, m02, call.ram, call.sp() + 0xa8) = f[0];
-                    r[3].ud[0] = sx(call.sp() + 0xa0);
-                    r[2].ud[0] = sx(call.sp() + 0x120);
-                    lq(call.ram, r[2].uw[0], &vf[5]);
-                    lq(call.ram, r[3].uw[0], &vf[1]);
-                    lq(call.ram, (r[3].uw[0] + 0x10), &vf[2]);
-                    lq(call.ram, (r[3].uw[0] + 0x20), &vf[3]);
-                    lq(call.ram, (r[3].uw[0] + 0x30), &vf[4]);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[5], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[5], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[5], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[20], acc, vf[4], bozo::vu0::bc(vf[5], 3), 15);
-                    lq(call.ram, (r[2].uw[0] + 0x10), &vf[6]);
-                    lq(call.ram, (r[2].uw[0] + 0x20), &vf[7]);
-                    lq(call.ram, (r[2].uw[0] + 0x30), &vf[8]);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[6], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[6], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[6], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[21], acc, vf[4], bozo::vu0::bc(vf[6], 3), 15);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[7], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[7], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[7], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[22], acc, vf[4], bozo::vu0::bc(vf[7], 3), 15);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[8], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[8], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[8], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[23], acc, vf[4], bozo::vu0::bc(vf[8], 3), 15);
-                    sq(call.ram, r[3].uw[0], &vf[20]);
-                    sq(call.ram, (r[3].uw[0] + 0x10), &vf[21]);
-                    sq(call.ram, (r[3].uw[0] + 0x20), &vf[22]);
-                    sq(call.ram, (r[3].uw[0] + 0x30), &vf[23]);
-                }
+                sceVu0UnitMatrix(frame + 0x120);
+                sceVu0SubVector(frame + 0x1b0, a2.address + 496, frame + 0x1c0);
+                int n7 = frame + 0x1b0;
+                sceVu0Normalize(n7, n7);
+                Float y = asFloat(Member(FVector, y, frame + 0x1b4));
+                Member(FVector, y, frame + 0x1b4) = 0;
+                Member(FVector, w, frame + 0x1bc) = 0;
+                Float distVector4 = DistVector(frame + 0x1b0);
+                Member(FMatrix, m11, frame + 0x134) = distVector4.bits;
+                Member(FMatrix, m12, frame + 0x138) = (-y).bits;
+                Member(FMatrix, m21, frame + 0x144) = y.bits;
+                Member(FMatrix, m22, frame + 0x148) = distVector4.bits;
+                sceVu0CopyMatrix(frame + 0xa0, 0x1c7a700);
+                sceVu0SubVector(frame + 0xc0, a2.address + 496, frame + 0x1c0);
+                Member(FVector, y, frame + 0xc4) = 0;
+                Member(FVector, w, frame + 0xcc) = 0;
+                int n8 = frame + 0xc0;
+                sceVu0Normalize(n8, n8);
+                Pointer<FMatrix>(frame + 0xa0)->m00 = Member(FVector, z, frame + 0xc8);
+                Member(FMatrix, m02, frame + 0xa8) = Pointer<FVector>(frame + 0xc0)->x ^ 0x80000000;
+                int n9 = frame + 0xa0;
+                int n10 = frame + 0x120;
+                loadVector(vf[5], uint32_t(n10));
+                loadVector(vf[1], uint32_t(n9));
+                loadVector(vf[2], uint32_t(n9 + 16));
+                loadVector(vf[3], uint32_t(n9 + 32));
+                loadVector(vf[4], uint32_t(n9 + 48));
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
+                vu0::madd(ctx, vf[20], acc, vf[4], vu0::bc(vf[5], 3), 15);
+                loadVector(vf[6], uint32_t(n10 + 16));
+                loadVector(vf[7], uint32_t(n10 + 32));
+                loadVector(vf[8], uint32_t(n10 + 48));
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[6], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[6], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[6], 2), 15);
+                vu0::madd(ctx, vf[21], acc, vf[4], vu0::bc(vf[6], 3), 15);
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[7], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[7], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[7], 2), 15);
+                vu0::madd(ctx, vf[22], acc, vf[4], vu0::bc(vf[7], 3), 15);
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[8], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[8], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[8], 2), 15);
+                vu0::madd(ctx, vf[23], acc, vf[4], vu0::bc(vf[8], 3), 15);
+                storeVector(vf[20], uint32_t(n9));
+                storeVector(vf[21], uint32_t(n9 + 16));
+                storeVector(vf[22], uint32_t(n9 + 32));
+                storeVector(vf[23], uint32_t(n9 + 48));
             }
-            r[4].ud[0] = sx(call.sp() + 0xa0);
-            r[5] = r[4];
-            f[12] = f[21];
-            if (call.callGuest(8, 0x1217e8, 0x1296a4)) // sceVu0ScaleVector
-                return;
-        L1296a4:
-            r[4].ud[0] = sx(call.sp() + 0xb0);
-            r[5] = r[4];
-            f[12] = f[22];
-            if (call.callGuest(8, 0x1217e8, 0x1296b8)) // sceVu0ScaleVector
-                return;
-        L1296b8:
-            r[4].ud[0] = sx(call.sp() + 0xc0);
-            r[5] = r[4];
-            f[12] = f[23];
-            if (call.callGuest(8, 0x1217e8, 0x1296cc)) // sceVu0ScaleVector
-                return;
-        L1296cc:
-            DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xd0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x1c0);
-            DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xd4) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1c4);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x1c8);
-            DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xd8) = f[0];
-            r[2].ud[0] = sx(call.sp() + 0xa0);
-            lq(call.ram, r[2].uw[0], &r[6]);
-            lq(call.ram, (r[2].uw[0] + 0x10), &r[7]);
-            lq(call.ram, (r[2].uw[0] + 0x20), &r[8]);
-            lq(call.ram, (r[2].uw[0] + 0x30), &r[9]);
-            sq(call.ram, (r[18].uw[0] + 0x150), &r[6]);
-            sq(call.ram, (r[18].uw[0] + 0x160), &r[7]);
-            sq(call.ram, (r[18].uw[0] + 0x170), &r[8]);
-            sq(call.ram, (r[18].uw[0] + 0x180), &r[9]);
-            r[2].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
-            if (r[2].ud[0] != 0)
+            int n11 = frame + 0xa0;
+            sceVu0ScaleVector(n11, n11, distVector);
+            int n12 = frame + 0xb0;
+            sceVu0ScaleVector(n12, n12, distVector2);
+            int n13 = frame + 0xc0;
+            sceVu0ScaleVector(n13, n13, distVector3);
+            Member(FMatrix, m30, frame + 0xd0) = Pointer<FVector>(frame + 0x1c0)->x;
+            Member(FMatrix, m31, frame + 0xd4) = Member(FVector, y, frame + 0x1c4);
+            Member(FMatrix, m32, frame + 0xd8) = Member(FVector, z, frame + 0x1c8);
+            int n14 = frame + 0xa0;
+            Quad quad = *Pointer<Quad>(n14 + 16);
+            Quad quad2 = *Pointer<Quad>(n14 + 32);
+            Quad quad3 = *Pointer<Quad>(n14 + 48);
+            *Pointer<Quad>(self.address + 336) = *Pointer<Quad>(n14);
+            *Pointer<Quad>(self.address + 352) = quad;
+            *Pointer<Quad>(self.address + 368) = quad2;
+            *Pointer<Quad>(self.address + 384) = quad3;
+            Pointer<decomp::CFrame> child(self->frame.child);
+            if (child)
             {
-                DC_FIELD(CFrame, matrixValid, call.ram, r[2].uw[0]) = 0;
-                r[3].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
-                r[2].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[3].uw[0]));
-                if (r[2].ud[0] != 0)
+                child->matrixValid = 0;
+                Pointer<decomp::CFrame> child2(self->frame.child);
+                if (child2->brother)
                 {
-                    goto L129740;
-                    for (;;)
+                    while (turn(child2->brother))
                     {
-                    L129730:
-                        r[2].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[3].uw[0]));
-                        DC_FIELD(CFrame, matrixValid, call.ram, r[2].uw[0]) = 0;
-                        r[3].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[3].uw[0]));
-                    L129740:
-                        r[2].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[3].uw[0]));
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x129730))
-                            return;
+                        Pointer<decomp::CFrame>(child2->brother)->matrixValid = 0;
+                        child2 = Pointer<decomp::CFrame>(child2->brother);
                     }
                 }
             }
-            r[2].ud[0] = 1;
-            DC_FIELD(CFrameVu1, frame.matrixValid, call.ram, r[18].uw[0]) = r[2].uw[0];
+            self->frame.matrixValid = 1;
         }
         else
+            CFrame_GetLWMatrix(self, frame + 0xa0);
+        int drawFlags = int16_t(self->frame.attr.drawFlags);
+        int n15;
+        if (!(drawFlags & 1) && drawFlags & 2)
+            n15 = 0;
+        else
         {
-            r[5].ud[0] = sx(call.sp() + 0xa0);
-            if (call.callGuest(8, 0x1281b0, 0x129768)) // C::GetLWMatrix
-                return;
-        }
-    L129768:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0])));
-        r[2].ud[0] = r[3].ud[0] & 0x1;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = r[3].ud[0] & 0x2;
-            if (r[2].ud[0] != 0)
+            if (a2->drawMode)
+                ShadowMatrix(a2.address + 720, a2.address + 272, a2.address + 688, a2.address + 704);
+            if (self->visual && self->frame.attr.drawFlags && self->frame.attr.boxTest)
             {
-                r[2] = {};
-                goto L12a0d0;
-            }
-        }
-        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(r[16].uw[0] + 0x2d0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x110);
-            r[6].ud[0] = sx(r[16].uw[0] + 0x2b0);
-            r[7].ud[0] = sx(r[16].uw[0] + 0x2c0);
-            if (call.callGuest(8, 0x128f00, 0x1297b4)) // ShadowMatrix
-                return;
-        }
-    L1297b4:
-        r[2].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0])));
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.boxTest, call.ram, r[18].uw[0])));
-                if (r[2].ud[0] != 0)
+                int n16 = frame + 0xe0;
+                int n17 = a2.address + 16;
+                int n18 = frame + 0xa0;
+                loadVector(vf[5], uint32_t(n18));
+                loadVector(vf[1], uint32_t(n17));
+                loadVector(vf[2], uint32_t(n17 + 16));
+                loadVector(vf[3], uint32_t(n17 + 32));
+                loadVector(vf[4], uint32_t(n17 + 48));
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
+                vu0::madd(ctx, vf[20], acc, vf[4], vu0::bc(vf[5], 3), 15);
+                loadVector(vf[6], uint32_t(n18 + 16));
+                loadVector(vf[7], uint32_t(n18 + 32));
+                loadVector(vf[8], uint32_t(n18 + 48));
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[6], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[6], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[6], 2), 15);
+                vu0::madd(ctx, vf[21], acc, vf[4], vu0::bc(vf[6], 3), 15);
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[7], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[7], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[7], 2), 15);
+                vu0::madd(ctx, vf[22], acc, vf[4], vu0::bc(vf[7], 3), 15);
+                vu0::mul(ctx, acc, vf[1], vu0::bc(vf[8], 0), 15);
+                vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[8], 1), 15);
+                vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[8], 2), 15);
+                vu0::madd(ctx, vf[23], acc, vf[4], vu0::bc(vf[8], 3), 15);
+                storeVector(vf[20], uint32_t(n16));
+                storeVector(vf[21], uint32_t(n16 + 16));
+                storeVector(vf[22], uint32_t(n16 + 32));
+                storeVector(vf[23], uint32_t(n16 + 48));
+                Float f = 1.0f / asFloat(a2->projScaleX);
+                if (a2->drawMode)
                 {
-                    r[5].ud[0] = sx(call.sp() + 0xe0);
-                    r[2].ud[0] = sx(r[16].uw[0] + 0x10);
-                    r[6].ud[0] = sx(call.sp() + 0xa0);
-                    lq(call.ram, r[6].uw[0], &vf[5]);
-                    lq(call.ram, r[2].uw[0], &vf[1]);
-                    lq(call.ram, (r[2].uw[0] + 0x10), &vf[2]);
-                    lq(call.ram, (r[2].uw[0] + 0x20), &vf[3]);
-                    lq(call.ram, (r[2].uw[0] + 0x30), &vf[4]);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[5], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[5], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[5], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[20], acc, vf[4], bozo::vu0::bc(vf[5], 3), 15);
-                    lq(call.ram, (r[6].uw[0] + 0x10), &vf[6]);
-                    lq(call.ram, (r[6].uw[0] + 0x20), &vf[7]);
-                    lq(call.ram, (r[6].uw[0] + 0x30), &vf[8]);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[6], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[6], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[6], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[21], acc, vf[4], bozo::vu0::bc(vf[6], 3), 15);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[7], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[7], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[7], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[22], acc, vf[4], bozo::vu0::bc(vf[7], 3), 15);
-                    bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[8], 0), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[8], 1), 15);
-                    bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[8], 2), 15);
-                    bozo::vu0::madd(call.ctx, vf[23], acc, vf[4], bozo::vu0::bc(vf[8], 3), 15);
-                    sq(call.ram, r[5].uw[0], &vf[20]);
-                    sq(call.ram, (r[5].uw[0] + 0x10), &vf[21]);
-                    sq(call.ram, (r[5].uw[0] + 0x20), &vf[22]);
-                    sq(call.ram, (r[5].uw[0] + 0x30), &vf[23]);
-                    r[2].ud[0] = 0x3f800000;
-                    f[1] = r[2].uw[0];
-                    f[0] = DC_FIELD(MgRenderInfo, projScaleX, call.ram, r[16].uw[0]);
-                    f[20] = bozo::fdiv(call.ctx, f[1], f[0]);
-                    r[22] = {};
-                    r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
-                    if (r[2].ud[0] != 0)
+                    ShadowClipBox(frame + 0x1e0, self.address + 48, n18, a2);
+                    int n19 = frame + 0x1e0;
+                    loadVector(vf[10], uint32_t(n19));
+                    loadVector(vf[11], uint32_t(n19 + 16));
+                    loadVector(vf[12], uint32_t(n19 + 32));
+                    loadVector(vf[13], uint32_t(n19 + 48));
+                    vu0::abs(vf[20], vf[10], 2);
+                    vu0::abs(vf[21], vf[11], 2);
+                    vu0::abs(vf[22], vf[12], 2);
+                    vu0::abs(vf[23], vf[13], 2);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[20].u[2]);
+                    loadVector(vf[14], uint32_t(n19 + 64));
+                    loadVector(vf[15], uint32_t(n19 + 80));
+                    loadVector(vf[16], uint32_t(n19 + 96));
+                    loadVector(vf[17], uint32_t(n19 + 112));
+                    vu0::mul(ctx, vf[10], vf[10], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[21].u[2]);
+                    vu0::abs(vf[24], vf[14], 2);
+                    vu0::abs(vf[25], vf[15], 2);
+                    vu0::abs(vf[26], vf[16], 2);
+                    vu0::abs(vf[27], vf[17], 2);
+                    vu0::mul(ctx, vf[11], vf[11], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[22].u[2]);
+                    vu0::mul(ctx, vf[12], vf[12], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[23].u[2]);
+                    vu0::max(vf[30], vf[10], vf[11], 15);
+                    vu0::mini(vf[31], vf[10], vf[11], 15);
+                    vu0::mul(ctx, vf[13], vf[13], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    vu0::max(vf[30], vf[30], vf[12], 15);
+                    vu0::mini(vf[31], vf[31], vf[12], 15);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[24].u[2]);
+                    vu0::mul(ctx, vf[14], vf[14], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[25].u[2]);
+                    vu0::max(vf[30], vf[30], vf[13], 15);
+                    vu0::mini(vf[31], vf[31], vf[13], 15);
+                    vu0::mul(ctx, vf[15], vf[15], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[26].u[2]);
+                    vu0::max(vf[30], vf[30], vf[14], 15);
+                    vu0::mini(vf[31], vf[31], vf[14], 15);
+                    vu0::mul(ctx, vf[16], vf[16], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[27].u[2]);
+                    vu0::max(vf[30], vf[30], vf[15], 15);
+                    vu0::mini(vf[31], vf[31], vf[15], 15);
+                    vu0::max(vf[30], vf[30], vf[16], 15);
+                    vu0::mini(vf[31], vf[31], vf[16], 15);
+                    vu0::mul(ctx, vf[17], vf[17], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    vu0::max(vf[30], vf[30], vf[17], 15);
+                    vu0::mini(vf[31], vf[31], vf[17], 15);
+                    storeVector(vf[30], frame + 0x2a0);
+                    storeVector(vf[31], frame + 0x2b0);
+                }
+                else
+                {
+                    ApplyMatrixN(frame + 0x1e0, n16, self.address + 48, 8);
+                    int n20 = frame + 0x1e0;
+                    loadVector(vf[10], uint32_t(n20));
+                    loadVector(vf[11], uint32_t(n20 + 16));
+                    loadVector(vf[12], uint32_t(n20 + 32));
+                    loadVector(vf[13], uint32_t(n20 + 48));
+                    vu0::abs(vf[20], vf[10], 2);
+                    vu0::abs(vf[21], vf[11], 2);
+                    vu0::abs(vf[22], vf[12], 2);
+                    vu0::abs(vf[23], vf[13], 2);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[20].u[2]);
+                    loadVector(vf[14], uint32_t(n20 + 64));
+                    loadVector(vf[15], uint32_t(n20 + 80));
+                    loadVector(vf[16], uint32_t(n20 + 96));
+                    loadVector(vf[17], uint32_t(n20 + 112));
+                    vu0::mul(ctx, vf[10], vf[10], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[21].u[2]);
+                    vu0::abs(vf[24], vf[14], 2);
+                    vu0::abs(vf[25], vf[15], 2);
+                    vu0::abs(vf[26], vf[16], 2);
+                    vu0::abs(vf[27], vf[17], 2);
+                    vu0::mul(ctx, vf[11], vf[11], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[22].u[2]);
+                    vu0::mul(ctx, vf[12], vf[12], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[23].u[2]);
+                    vu0::max(vf[30], vf[10], vf[11], 15);
+                    vu0::mini(vf[31], vf[10], vf[11], 15);
+                    vu0::mul(ctx, vf[13], vf[13], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    vu0::max(vf[30], vf[30], vf[12], 15);
+                    vu0::mini(vf[31], vf[31], vf[12], 15);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[24].u[2]);
+                    vu0::mul(ctx, vf[14], vf[14], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[25].u[2]);
+                    vu0::max(vf[30], vf[30], vf[13], 15);
+                    vu0::mini(vf[31], vf[31], vf[13], 15);
+                    vu0::mul(ctx, vf[15], vf[15], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[26].u[2]);
+                    vu0::max(vf[30], vf[30], vf[14], 15);
+                    vu0::mini(vf[31], vf[31], vf[14], 15);
+                    vu0::mul(ctx, vf[16], vf[16], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[27].u[2]);
+                    vu0::max(vf[30], vf[30], vf[15], 15);
+                    vu0::mini(vf[31], vf[31], vf[15], 15);
+                    vu0::max(vf[30], vf[30], vf[16], 15);
+                    vu0::mini(vf[31], vf[31], vf[16], 15);
+                    vu0::mul(ctx, vf[17], vf[17], vu0::broadcast(ctx->vu0_q_bits), 12);
+                    vu0::max(vf[30], vf[30], vf[17], 15);
+                    vu0::mini(vf[31], vf[31], vf[17], 15);
+                    storeVector(vf[30], frame + 0x2a0);
+                    storeVector(vf[31], frame + 0x2b0);
+                }
+                Float nearDist = asFloat(a2->nearDist);
+                Float word31C = asFloat(a2->word31C);
+                loopTurned();
+                n5 = 0;
+                Float f2;
+                Float f3;
+                if (self->frame.attr.visualDirty)
+                {
+                    f2 = 2.0f * (Float::raw(portSite(0x129ab4, {}, 2)) * f);
+                    f3 = 2.0f * (112.0f * f);
+                }
+                else
+                {
+                    f2 = Float::raw(portSite(0x129ae4, {}, 2)) * f;
+                    f3 = 112.0f * f;
+                }
+                if (asFloat(Member(FrameDrawVu1Frame, clipMin.x, frame + 0x2b0)) <= f2 && asFloat(Member(FrameDrawVu1Frame, clipMax.x, frame + 0x2a0)) >= -f2 && asFloat(Member(FrameDrawVu1Frame, clipMin.y, frame + 0x2b4)) <= f3 && asFloat(Member(FrameDrawVu1Frame, clipMax.y, frame + 0x2a4)) >= -f3 && asFloat(Member(FrameDrawVu1Frame, clipMax.z, frame + 0x2a8)) >= nearDist)
+                {
+                    if (asFloat(Member(FrameDrawVu1Frame, clipMin.z, frame + 0x2b8)) < word31C)
+                        n3 = 8;
+                    Float f4 = asFloat(*Pointer<uint32_t>(0x2a1880)) * (2048.0f * f);
+                    if (asFloat(Member(FrameDrawVu1Frame, clipMin.z, frame + 0x2b8)) > nearDist && asFloat(Member(FrameDrawVu1Frame, clipMax.x, frame + 0x2a0)) < f4)
                     {
-                        r[4].ud[0] = sx(call.sp() + 0x1e0);
-                        r[5].ud[0] = sx(r[18].uw[0] + 0x30);
-                        r[7] = r[16];
-                        if (call.callGuest(8, 0x129130, 0x129888)) // ShadowClipBox
-                            return;
-                    L129888:
-                        r[4].ud[0] = sx(call.sp() + 0x1e0);
-                        r[3].ud[0] = sx(call.sp() + 0x2a0);
-                        r[2].ud[0] = sx(call.sp() + 0x2b0);
-                        lq(call.ram, r[4].uw[0], &vf[10]);
-                        lq(call.ram, (r[4].uw[0] + 0x10), &vf[11]);
-                        lq(call.ram, (r[4].uw[0] + 0x20), &vf[12]);
-                        lq(call.ram, (r[4].uw[0] + 0x30), &vf[13]);
-                        bozo::vu0::abs(vf[20], vf[10], 2);
-                        bozo::vu0::abs(vf[21], vf[11], 2);
-                        bozo::vu0::abs(vf[22], vf[12], 2);
-                        bozo::vu0::abs(vf[23], vf[13], 2);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[20].u[2]);
-                        lq(call.ram, (r[4].uw[0] + 0x40), &vf[14]);
-                        lq(call.ram, (r[4].uw[0] + 0x50), &vf[15]);
-                        lq(call.ram, (r[4].uw[0] + 0x60), &vf[16]);
-                        lq(call.ram, (r[4].uw[0] + 0x70), &vf[17]);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[10], vf[10], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[21].u[2]);
-                        bozo::vu0::abs(vf[24], vf[14], 2);
-                        bozo::vu0::abs(vf[25], vf[15], 2);
-                        bozo::vu0::abs(vf[26], vf[16], 2);
-                        bozo::vu0::abs(vf[27], vf[17], 2);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[11], vf[11], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[22].u[2]);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[12], vf[12], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[23].u[2]);
-                        bozo::vu0::max(vf[30], vf[10], vf[11], 15);
-                        bozo::vu0::mini(vf[31], vf[10], vf[11], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[13], vf[13], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        bozo::vu0::max(vf[30], vf[30], vf[12], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[12], 15);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[24].u[2]);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[14], vf[14], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[25].u[2]);
-                        bozo::vu0::max(vf[30], vf[30], vf[13], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[13], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[15], vf[15], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[26].u[2]);
-                        bozo::vu0::max(vf[30], vf[30], vf[14], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[14], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[16], vf[16], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[27].u[2]);
-                        bozo::vu0::max(vf[30], vf[30], vf[15], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[15], 15);
-                        bozo::vu0::max(vf[30], vf[30], vf[16], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[16], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[17], vf[17], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        /* vnop */
-                        /* vnop */
-                        bozo::vu0::max(vf[30], vf[30], vf[17], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[17], 15);
-                        sq(call.ram, r[3].uw[0], &vf[30]);
-                        sq(call.ram, r[2].uw[0], &vf[31]);
+                        Float f5 = -f4;
+                        if (asFloat(Member(FrameDrawVu1Frame, clipMin.x, frame + 0x2b0)) > f5 && asFloat(Member(FrameDrawVu1Frame, clipMax.y, frame + 0x2a4)) < f4 && asFloat(Member(FrameDrawVu1Frame, clipMin.y, frame + 0x2b4)) > f5)
+                            n4 = 8;
+                    }
+                    n5 = 1;
+                }
+            }
+            a2->word31C = self->frame.attr.attrFloat;
+            int n21 = n3 != 0;
+            if (n21)
+                n21 = n4 < 8;
+            if (n21)
+            {
+                n21 = self->frame.attr.scissor != 0;
+                if (!n21)
+                    n21 = a2->scissorForce != 0;
+            }
+            a2->scissor = n21 & 255;
+            a2->word324 = int8_t(self->frame.attr.renderByte);
+            a2->frameAttrM = int16_t(self->frame.attr.renderAttr);
+            a2->drawFlags = 0;
+            if (n4 < 8 || self->frame.attr.visualDirty)
+                a2->drawFlags |= 1;
+            if (self->frame.attr.visualDirty)
+                n5 = 1;
+            if (a2->scissor)
+                a2->drawFlags |= 2;
+            if (self->frame.attr.renderBit)
+                a2->drawFlags |= 4;
+            if (self->visual && n5 && self->frame.attr.drawFlags)
+            {
+                if (!a2->drawMode)
+                {
+                    if (int16_t(self->frame.attr.alphaRef) >= 0)
+                        *Pointer<uint16_t>(frame + 0x2d8) = (*Pointer<uint16_t>(frame + 0x2d8) & -4081) | (uint8_t(self->frame.attr.alphaRef) << 4);
+                    if (self->frame.attr.zAlways)
+                    {
+                        Member(FrameDrawVu1Frame, test.depthTest, frame + 0x2da) = (Member(FrameDrawVu1Frame, test.depthTest, frame + 0x2da) & -2) | 1;
+                        Member(FrameDrawVu1Frame, test.depthTest, frame + 0x2da) = (Member(FrameDrawVu1Frame, test.depthTest, frame + 0x2da) & -7) | 2;
+                    }
+                    Member(GsZbufFields, mask, frame + 0x2e4) = (Member(GsZbufFields, mask, frame + 0x2e4) & -2) | ((self->frame.attr.zWrite != 0 ^ 1) & 1);
+                    *Pointer<uint64_t>(frame + 0x2e8) = *Pointer<uint64_t>(0x2a23e8);
+                    int blend = int16_t(self->frame.attr.blend);
+                    if (blend)
+                    {
+                        if (blend > 0)
+                        {
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend &= -4;
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend = (Pointer<GsAlphaFields>(frame + 0x2e8)->blend & -13) | 8;
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend &= -49;
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend = (Pointer<GsAlphaFields>(frame + 0x2e8)->blend & -193) | 64;
+                        }
+                        if (int16_t(self->frame.attr.blend) < 0)
+                        {
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend = (Pointer<GsAlphaFields>(frame + 0x2e8)->blend & -4) | 2;
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend &= -13;
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend &= -49;
+                            Pointer<GsAlphaFields>(frame + 0x2e8)->blend = (Pointer<GsAlphaFields>(frame + 0x2e8)->blend & -193) | 64;
+                        }
+                    }
+                    i += SetGsReg3(i, frame + 0x2d8, frame + 0x2e0, frame + 0x2e8) << 2;
+                }
+                if (self->frame.attr.ownLight || self->frame.attr.lightsToAmbient)
+                {
+                    if (self->frame.attr.lightsToAmbient)
+                    {
+                        Member(FrameDrawVu1Frame, lightR, frame + 0x2c0) = a2->light0ColorR;
+                        Member(FrameDrawVu1Frame, lightG, frame + 0x2c4) = a2->light0ColorG;
+                        Member(FrameDrawVu1Frame, lightB, frame + 0x2c8) = a2->light0ColorB;
+                        sceVu0CopyMatrix(frame + 0x160, a2.address + 272);
+                        int n22 = a2.address + 272;
+                        vu0::sub(ctx, vf[15], vf[15], vf[15], 15);
+                        storeVector(vf[15], uint32_t(n22));
+                        storeVector(vf[15], uint32_t(n22 + 16));
+                        storeVector(vf[15], uint32_t(n22 + 32));
+                        storeVector(vf[15], uint32_t(n22 + 48));
+                        *Pointer<Quad>(frame + 0x1a0) = *Pointer<Quad>(a2.address + 400);
+                        a2->ambientR = (asFloat(a2->ambientR) + asFloat(*Pointer<uint32_t>(0x2a186c)) * asFloat(Member(FrameDrawVu1Frame, lightR, frame + 0x2c0))).bits;
+                        a2->ambientG = (asFloat(a2->ambientG) + asFloat(*Pointer<uint32_t>(0x2a186c)) * asFloat(Member(FrameDrawVu1Frame, lightG, frame + 0x2c4))).bits;
+                        a2->ambientB = (asFloat(a2->ambientB) + asFloat(*Pointer<uint32_t>(0x2a186c)) * asFloat(Member(FrameDrawVu1Frame, lightB, frame + 0x2c8))).bits;
                     }
                     else
                     {
-                        r[4].ud[0] = sx(call.sp() + 0x1e0);
-                        r[6].ud[0] = sx(r[18].uw[0] + 0x30);
-                        r[7].ud[0] = 8;
-                        if (call.callGuest(8, 0x1237e0, 0x129998)) // ApplyMatrixN
-                            return;
-                    L129998:
-                        r[4].ud[0] = sx(call.sp() + 0x1e0);
-                        r[3].ud[0] = sx(call.sp() + 0x2a0);
-                        r[2].ud[0] = sx(call.sp() + 0x2b0);
-                        lq(call.ram, r[4].uw[0], &vf[10]);
-                        lq(call.ram, (r[4].uw[0] + 0x10), &vf[11]);
-                        lq(call.ram, (r[4].uw[0] + 0x20), &vf[12]);
-                        lq(call.ram, (r[4].uw[0] + 0x30), &vf[13]);
-                        bozo::vu0::abs(vf[20], vf[10], 2);
-                        bozo::vu0::abs(vf[21], vf[11], 2);
-                        bozo::vu0::abs(vf[22], vf[12], 2);
-                        bozo::vu0::abs(vf[23], vf[13], 2);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[20].u[2]);
-                        lq(call.ram, (r[4].uw[0] + 0x40), &vf[14]);
-                        lq(call.ram, (r[4].uw[0] + 0x50), &vf[15]);
-                        lq(call.ram, (r[4].uw[0] + 0x60), &vf[16]);
-                        lq(call.ram, (r[4].uw[0] + 0x70), &vf[17]);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[10], vf[10], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[21].u[2]);
-                        bozo::vu0::abs(vf[24], vf[14], 2);
-                        bozo::vu0::abs(vf[25], vf[15], 2);
-                        bozo::vu0::abs(vf[26], vf[16], 2);
-                        bozo::vu0::abs(vf[27], vf[17], 2);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[11], vf[11], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[22].u[2]);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[12], vf[12], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[23].u[2]);
-                        bozo::vu0::max(vf[30], vf[10], vf[11], 15);
-                        bozo::vu0::mini(vf[31], vf[10], vf[11], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[13], vf[13], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        bozo::vu0::max(vf[30], vf[30], vf[12], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[12], 15);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[24].u[2]);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[14], vf[14], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[25].u[2]);
-                        bozo::vu0::max(vf[30], vf[30], vf[13], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[13], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[15], vf[15], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[26].u[2]);
-                        bozo::vu0::max(vf[30], vf[30], vf[14], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[14], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[16], vf[16], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[27].u[2]);
-                        bozo::vu0::max(vf[30], vf[30], vf[15], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[15], 15);
-                        bozo::vu0::max(vf[30], vf[30], vf[16], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[16], 15);
-                        /* vwaitq: Q is ready at once */
-                        bozo::vu0::mul(call.ctx, vf[17], vf[17], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-                        /* vnop */
-                        /* vnop */
-                        bozo::vu0::max(vf[30], vf[30], vf[17], 15);
-                        bozo::vu0::mini(vf[31], vf[31], vf[17], 15);
-                        sq(call.ram, r[3].uw[0], &vf[30]);
-                        sq(call.ram, r[2].uw[0], &vf[31]);
-                    }
-                    f[4] = DC_FIELD(MgRenderInfo, nearDist, call.ram, r[16].uw[0]);
-                    f[5] = DC_FIELD(MgRenderInfo, word31C, call.ram, r[16].uw[0]);
-                    goto L129c18;
-                    for (;;)
-                    {
-                    L129a9c:
-                        r[21] = {};
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[2].ud[0] = 0x40000000;
-                            f[1] = r[2].uw[0];
-                            if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x129ab4)) // the port's native site
-                                r[2].ud[0] = 0x43a00000;
-                            f[2] = bozo::fmul(call.ctx, f[1], bozo::fmul(call.ctx, r[2].uw[0], f[20]));
-                            r[2].ud[0] = 0x42e00000;
-                            f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[20]);
-                            f[3] = bozo::fmul(call.ctx, f[1], f[0]);
-                        }
-                        else
-                        {
-                            if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x129ae4)) // the port's native site
-                                r[2].ud[0] = 0x43a00000;
-                            f[2] = bozo::fmul(call.ctx, r[2].uw[0], f[20]);
-                            r[2].ud[0] = 0x42e00000;
-                            f[0] = r[2].uw[0];
-                            f[3] = bozo::fmul(call.ctx, f[0], f[20]);
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMin.x, call.ram, call.sp() + 0x2b0);
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[2]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L129c20;
-                        }
-                        f[1] = DC_MEMBER(FrameDrawVu1Frame, clipMax.x, call.ram, call.sp() + 0x2a0);
-                        f[0] = f[2] ^ 0x80000000;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L129c20;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMin.y, call.ram, call.sp() + 0x2b4);
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[3]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L129c20;
-                        }
-                        f[1] = DC_MEMBER(FrameDrawVu1Frame, clipMax.y, call.ram, call.sp() + 0x2a4);
-                        f[0] = f[3] ^ 0x80000000;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L129c20;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMax.z, call.ram, call.sp() + 0x2a8);
-                        {
-                            const bool c = bozo::ps2f::lt(f[0], f[4]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L129c20;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMin.z, call.ram, call.sp() + 0x2b8);
-                        {
-                            const bool c = bozo::ps2f::lt(f[0], f[5]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L129b88;
-                        }
-                        r[19].ud[0] = 8;
-                    L129b88:
-                        r[2].ud[0] = 0x45000000;
-                        f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[20]);
-                        f[2] = bozo::fmul(call.ctx, gpWord(call, -0x7f70), f[1]);
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMin.z, call.ram, call.sp() + 0x2b8);
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[4]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L129c0c;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMax.x, call.ram, call.sp() + 0x2a0);
-                        {
-                            const bool c = bozo::ps2f::lt(f[0], f[2]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L129c0c;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMin.x, call.ram, call.sp() + 0x2b0);
-                        f[1] = f[2] ^ 0x80000000;
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L129c0c;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMax.y, call.ram, call.sp() + 0x2a4);
-                        {
-                            const bool c = bozo::ps2f::lt(f[0], f[2]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L129c0c;
-                        }
-                        f[0] = DC_MEMBER(FrameDrawVu1Frame, clipMin.y, call.ram, call.sp() + 0x2b4);
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L129c0c;
-                        }
-                        r[20].ud[0] = 8;
-                    L129c0c:
-                        r[21].ud[0] = 1;
-                        goto L129c20;
-                    L129c18:
-                        if (r[22].ud[0] != 0)
-                            break;
-                        if (call.checkpoint(32, 0x129a9c))
-                            return;
+                        sceVu0CopyMatrix(frame + 0x160, a2.address + 272);
+                        int n23 = a2.address + 272;
+                        vu0::sub(ctx, vf[15], vf[15], vf[15], 15);
+                        storeVector(vf[15], uint32_t(n23));
+                        storeVector(vf[15], uint32_t(n23 + 16));
+                        storeVector(vf[15], uint32_t(n23 + 32));
+                        storeVector(vf[15], uint32_t(n23 + 48));
+                        *Pointer<Quad>(frame + 0x1a0) = *Pointer<Quad>(a2.address + 400);
+                        a2->ambientR = self->frame.attr.ambientR;
+                        a2->ambientG = self->frame.attr.ambientG;
+                        a2->ambientB = self->frame.attr.ambientB;
                     }
                 }
-            }
-        }
-    L129c20:
-        f[0] = DC_FIELD(CFrameVu1, frame.attr.attrFloat, call.ram, r[18].uw[0]);
-        DC_FIELD(MgRenderInfo, word31C, call.ram, r[16].uw[0]) = f[0];
-        r[2].ud[0] = 0 < r[19].ud[0] ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sd(r[20].ud[0]) < 8 ? 1 : 0;
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.scissor, call.ram, r[18].uw[0]))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0 < sx(DC_FIELD(MgRenderInfo, scissorForce, call.ram, r[16].uw[0])) ? 1 : 0;
-            }
-        }
-        r[2].ud[0] = r[2].ud[0] & 0xff;
-        DC_FIELD(MgRenderInfo, scissor, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.renderByte, call.ram, r[18].uw[0])));
-        DC_FIELD(MgRenderInfo, word324, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.renderAttr, call.ram, r[18].uw[0])));
-        DC_FIELD(MgRenderInfo, frameAttrM, call.ram, r[16].uw[0]) = r[2].uw[0];
-        DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = 0;
-        r[2].ud[0] = sd(r[20].ud[0]) < 8 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
-            if (r[2].ud[0] == 0)
-                goto L129c98;
-        }
-        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0])) | 0x1;
-        DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = r[2].uw[0];
-    L129c98:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
-        if (r[2].ud[0] != 0)
-        {
-            r[21].ud[0] = 1;
-        }
-        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, scissor, call.ram, r[16].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0])) | 0x2;
-            DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = r[2].uw[0];
-        }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.renderBit, call.ram, r[18].uw[0])));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0])) | 0x4;
-            DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            if (r[21].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0])));
-                if (r[2].ud[0] != 0)
+                if (self->frame.attr.visualDirty)
                 {
-                    r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.alphaRef, call.ram, r[18].uw[0])));
-                        if (sd(r[2].ud[0]) >= 0)
-                        {
-                            r[2].ud[0] = static_cast<uint8_t>(DC_FIELD(CFrameVu1, frame.attr.alphaRef, call.ram, r[18].uw[0]));
-                            r[4].ud[0] = half(call, call.sp() + 0x2d8);
-                            r[3].ud[0] = sx(r[2].uw[0] << 4);
-                            r[2].ud[0] = (r[4].ud[0] & sx(0xfffff00f)) | r[3].ud[0];
-                            half(call, call.sp() + 0x2d8) = static_cast<uint16_t>(r[2].uw[0]);
-                        }
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.zAlways, call.ram, r[18].uw[0])));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[4].ud[0] = DC_MEMBER(FrameDrawVu1Frame, test.depthTest, call.ram, call.sp() + 0x2da);
-                            r[3].ud[0] = 0 + 0x1;
-                            r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-                            DC_MEMBER(FrameDrawVu1Frame, test.depthTest, call.ram, call.sp() + 0x2da) = static_cast<uint8_t>(r[2].uw[0]);
-                            r[4].ud[0] = DC_MEMBER(FrameDrawVu1Frame, test.depthTest, call.ram, call.sp() + 0x2da);
-                            r[3].ud[0] = 0 + 0x2;
-                            r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff9)) | r[3].ud[0];
-                            DC_MEMBER(FrameDrawVu1Frame, test.depthTest, call.ram, call.sp() + 0x2da) = static_cast<uint8_t>(r[2].uw[0]);
-                        }
-                        r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.zWrite, call.ram, r[18].uw[0]))) ? 1 : 0;
-                        r[4].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x2e4);
-                        r[3].ud[0] = (r[2].ud[0] ^ 0x1) & 0x1;
-                        r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-                        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x2e4) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[3].ud[0] = sx(call.sp() + 0x2e8);
-                        dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x7408));
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.blend, call.ram, r[18].uw[0])));
-                        if (r[2].ud[0] != 0)
-                        {
-                            if (sd(r[2].ud[0]) > 0)
-                            {
-                                r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[5].ud[0] = 0 & 0x3;
-                                r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[5].ud[0];
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[3].ud[0] = 0 + 0x8;
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcf)) | sx(r[5].uw[0] << 4);
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[3].ud[0] = 0 + 0x40;
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                            }
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.blend, call.ram, r[18].uw[0])));
-                            if (sd(r[2].ud[0]) < 0)
-                            {
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[3].ud[0] = 0 + 0x2;
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffc)) | r[3].ud[0];
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[5].ud[0] = 0 & 0x3;
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3)) | sx(r[5].uw[0] << 2);
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcf)) | sx(r[5].uw[0] << 4);
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8);
-                                r[3].ud[0] = 0 + 0x40;
-                                r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-                                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
-                            }
-                        }
-                        r[5].ud[0] = sx(call.sp() + 0x2d8);
-                        r[6].ud[0] = sx(call.sp() + 0x2e0);
-                        r[7].ud[0] = sx(call.sp() + 0x2e8);
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x129360, 0x129e94)) // SetGsReg3
-                            return;
-                    L129e94:
-                        r[2].ud[0] = sx(r[2].uw[0] << 2);
-                        r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    }
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.ownLight, call.ram, r[18].uw[0])));
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.lightsToAmbient, call.ram, r[18].uw[0])));
-                        if (r[2].ud[0] == 0)
-                            goto L129fa8;
-                    }
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.lightsToAmbient, call.ram, r[18].uw[0])));
-                    if (r[2].ud[0] != 0)
-                    {
-                        DC_MEMBER(FrameDrawVu1Frame, lightR, call.ram, call.sp() + 0x2c0) = DC_FIELD(MgRenderInfo, light0ColorR, call.ram, r[16].uw[0]);
-                        DC_MEMBER(FrameDrawVu1Frame, lightG, call.ram, call.sp() + 0x2c4) = DC_FIELD(MgRenderInfo, light0ColorG, call.ram, r[16].uw[0]);
-                        f[0] = DC_FIELD(MgRenderInfo, light0ColorB, call.ram, r[16].uw[0]);
-                        DC_MEMBER(FrameDrawVu1Frame, lightB, call.ram, call.sp() + 0x2c8) = f[0];
-                        r[4].ud[0] = sx(call.sp() + 0x160);
-                        r[5].ud[0] = sx(r[16].uw[0] + 0x110);
-                        if (call.callGuest(8, 0x121840, 0x129ee8)) // sceVu0CopyMatrix
-                            return;
-                    L129ee8:
-                        r[2].ud[0] = sx(r[16].uw[0] + 0x110);
-                        bozo::vu0::sub(call.ctx, vf[15], vf[15], vf[15], 15);
-                        sq(call.ram, r[2].uw[0], &vf[15]);
-                        sq(call.ram, (r[2].uw[0] + 0x10), &vf[15]);
-                        sq(call.ram, (r[2].uw[0] + 0x20), &vf[15]);
-                        sq(call.ram, (r[2].uw[0] + 0x30), &vf[15]);
-                        lq(call.ram, (r[16].uw[0] + 0x190), &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x1a0);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7f84), DC_MEMBER(FrameDrawVu1Frame, lightR, call.ram, call.sp() + 0x2c0));
-                        f[0] = bozo::fadd(call.ctx, DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]), f[0]);
-                        DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]) = f[0];
-                        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7f84), DC_MEMBER(FrameDrawVu1Frame, lightG, call.ram, call.sp() + 0x2c4));
-                        f[0] = bozo::fadd(call.ctx, DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]), f[0]);
-                        DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]) = f[0];
-                        f[2] = DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]);
-                        f[1] = gpWord(call, -0x7f84);
-                        f[0] = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, f[1], DC_MEMBER(FrameDrawVu1Frame, lightB, call.ram, call.sp() + 0x2c8)));
-                        DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]) = f[0];
-                    }
-                    else
-                    {
-                        r[4].ud[0] = sx(call.sp() + 0x160);
-                        r[5].ud[0] = sx(r[16].uw[0] + 0x110);
-                        if (call.callGuest(8, 0x121840, 0x129f6c)) // sceVu0CopyMatrix
-                            return;
-                    L129f6c:
-                        r[2].ud[0] = sx(r[16].uw[0] + 0x110);
-                        bozo::vu0::sub(call.ctx, vf[15], vf[15], vf[15], 15);
-                        sq(call.ram, r[2].uw[0], &vf[15]);
-                        sq(call.ram, (r[2].uw[0] + 0x10), &vf[15]);
-                        sq(call.ram, (r[2].uw[0] + 0x20), &vf[15]);
-                        sq(call.ram, (r[2].uw[0] + 0x30), &vf[15]);
-                        lq(call.ram, (r[16].uw[0] + 0x190), &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x1a0);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]) = DC_FIELD(CFrameVu1, frame.attr.ambientR, call.ram, r[18].uw[0]);
-                        DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]) = DC_FIELD(CFrameVu1, frame.attr.ambientG, call.ram, r[18].uw[0]);
-                        f[0] = DC_FIELD(CFrameVu1, frame.attr.ambientB, call.ram, r[18].uw[0]);
-                        DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]) = f[0];
-                    }
-                L129fa8:
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[4].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
-                        r[5] = {};
-                        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, remakeData, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x14));
-                        if (call.callGuest(8, r[25].uw[0], 0x129fcc))
-                            return;
-                    }
-                L129fcc:
-                    DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0]) = static_cast<uint8_t>(0);
-                    r[4].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
-                    r[5] = r[17];
-                    r[6].ud[0] = sx(call.sp() + 0xa0);
-                    r[7] = r[16];
-                    r[8].ud[0] = 6;
-                    r[9] = {};
-                    r[10] = {};
-                    r[11] = {};
-                    r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, drawVu1, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x18));
-                    if (call.callGuest(8, r[25].uw[0], 0x12a000))
-                        return;
-                L12a000:
-                    r[17].ud[0] = sx(r[17].uw[0] + (r[2].uw[0] << 2));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.ownLight, call.ram, r[18].uw[0])));
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.lightsToAmbient, call.ram, r[18].uw[0])));
-                        if (r[2].ud[0] == 0)
-                            goto L12a03c;
-                    }
-                    r[4].ud[0] = sx(r[16].uw[0] + 0x110);
-                    r[5].ud[0] = sx(call.sp() + 0x160);
-                    if (call.callGuest(8, 0x121840, 0x12a030)) // sceVu0CopyMatrix
-                        return;
-                L12a030:
-                    r[2].ud[0] = sx(call.sp() + 0x1a0);
-                    lq(call.ram, r[2].uw[0], &r[2]);
-                    sq(call.ram, (r[16].uw[0] + 0x190), &r[2]);
-                L12a03c:
-                    r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[5].ud[0] = sx(call.gpRelative(-0x7418));
-                        r[6].ud[0] = sx(call.gpRelative(-0x7410));
-                        r[7].ud[0] = sx(call.gpRelative(-0x7408));
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x129360, 0x12a060)) // SetGsReg3
-                            return;
-                    L12a060:
-                        r[2].ud[0] = sx(r[2].uw[0] << 2);
-                        r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    }
+                    Pointer<CVisualVu1> visual(self->visual);
+                    callAt<void>(Pointer<CVisualVu1Vtbl>(visual->vtable)->remakeData, int(visual.address), 0);
                 }
-            }
-        }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0]))) & 0x2;
-        if (r[2].ud[0] == 0)
-        {
-            r[18].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
-            goto L12a0c0;
-            for (;;)
-            {
-            L12a084:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xb0))) & 0x4;
-                if (r[2].ud[0] == 0)
+                self->frame.attr.visualDirty = 0;
+                Pointer<CVisualVu1> visual2(self->visual);
+                i += callAt<int>(Pointer<CVisualVu1Vtbl>(visual2->vtable)->drawVu1, int(visual2.address), i, int(frame + 0xa0), int(a2.address), 6, 0, 0, 0) << 2;
+                if (self->frame.attr.ownLight || self->frame.attr.lightsToAmbient)
                 {
-                    r[4] = r[18];
-                    r[5] = r[17];
-                    r[6] = r[16];
-                    r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0x250) + 0x8));
-                    if (call.callGuest(8, r[25].uw[0], 0x12a0b0))
-                        return;
-                L12a0b0:
-                    r[2].ud[0] = sx(r[2].uw[0] << 2);
-                    r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+                    sceVu0CopyMatrix(a2.address + 272, frame + 0x160);
+                    *Pointer<Quad>(a2.address + 400) = *Pointer<Quad>(frame + 0x1a0);
                 }
-                r[18].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[18].uw[0]));
-            L12a0c0:
-                if (r[18].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x12a084))
-                    return;
+                if (!a2->drawMode)
+                    i += SetGsReg3(i, 0x2a23d8, 0x2a23e0, 0x2a23e8) << 2;
             }
+            if (!(int16_t(self->frame.attr.drawFlags) & 2))
+            {
+                for (Pointer<decomp::CFrame> child3(self->frame.child); turn(child3); child3 = Pointer<decomp::CFrame>(child3->brother))
+                {
+                    if (!(int16_t(*Pointer<uint16_t>(child3.address + 176)) & 4))
+                        i += callAt<int>(*Pointer<uint32_t>(*Pointer<uint32_t>(child3.address + 592) + 8), int(child3.address), i, int(a2.address)) << 2;
+                }
+            }
+            n15 = (i - n) >> 2;
         }
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] - r[23].uw[0]) >> 2));
-    L12a0d0:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x2f0, saves);
+        return n15;
     }
-    DC_RESUMES(0x129400, 0x12949c, 0x1294ac, 0x1294b8, 0x1294c8, 0x1294d8, 0x12950c, 0x129520, 0x129538, 0x129574,
-               0x129588, 0x129598, 0x1295b0, 0x1295d8, 0x1295ec, 0x129604, 0x1296a4, 0x1296b8, 0x1296cc, 0x129730,
-               0x129768, 0x1297b4, 0x129888, 0x129998, 0x129a9c, 0x129e94, 0x129ee8, 0x129f6c, 0x129fcc, 0x12a000,
-               0x12a030, 0x12a060, 0x12a0b0, 0x12a084);
 
     // ShadowMatrix(float (*)[4], float (*)[4], float *, float *): it calls sceVu0CopyVector, sceVu0InnerProduct,
     // sceVu0Normalize.

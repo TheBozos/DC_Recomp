@@ -1945,7 +1945,10 @@ namespace dc::decomp
     void adoptWorld(uint8_t *ram);
     // Where the world lives for the mode (install.cpp): after a state put it natively (DC_DECOMP=off: back to its guest
     // home), and before one is written or the run ends (from the guest home when it is there).
-    void worldArrived(uint8_t *ram);
+    // `restartable`: the state was saved between routines, where the native ones can go on (else the originals finish
+    // the frame first: install.cpp, g_catchingUp).
+    void worldArrived(uint8_t *ram, bool restartable);
+    bool worldRestartable(); // so are the states saved now
     void worldLeaving(uint8_t *ram);
 
     // Where the game word at address lives now: its native field once it moved (the world out of its guest home),

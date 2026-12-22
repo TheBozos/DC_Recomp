@@ -392,7 +392,12 @@ class Webs:
                     at[b.n, i, s[1]] = new(s[1], b.n, i)
                 elif s[0] == 'call':
                     c = self.clob(s[1])
-                    own = result.get(s[3]['ret'], ('r', 2)) if s[3] else None
+                    own = result.get(s[3]['ret'], ('r', 2)) if s[3] and 'ret' in s[3] else None
+                    if s[3] and 'port' in s[3]:  # (the port's site: it changes the register it answers in, no other)
+                        own = s[3]['out'] and ('r', s[3]['out'])
+                        if own in used:
+                            at[b.n, i, own] = new(own, b.n, i)
+                        continue
                     for l in clob:
                         if c is None or l in c or l == own:
                             at[b.n, i, l] = new(l, b.n, i)
@@ -405,7 +410,7 @@ class Webs:
                 if s[0] == 'set':
                     live = live & ~mask[s[1]] | 1 << at[b.n, i, s[1]]
                 elif s[0] == 'call':
-                    for l in clob:
+                    for l in clob if not (s[3] and 'port' in s[3]) else [('r', s[3]['out'])]:
                         if (b.n, i, l) in at:
                             live = live & ~mask[l] | 1 << at[b.n, i, l]
             return live
@@ -548,8 +553,9 @@ class Webs:
                 w = None
                 r = s[3]['ret']
                 if r != 'v':
-                    w = ('w', find(self.at[n, i, ('f', 0) if r == 'f' else ('r', 2)]))
-                    self.info.setdefault(w, ('f', 0) if r == 'f' else ('r', 2))
+                    l = answers(s[3])
+                    w = ('w', find(self.at[n, i, l]))
+                    self.info.setdefault(w, l)
                 s2 = s2 + (w,)
             new.setdefault(n, []).append(s2)
         for n in g.b:
@@ -964,8 +970,13 @@ def has_index(l):
     return bool(r)
 
 
+def answers(sig):
+    """The register a call answers in."""
+    return ('r', sig['out']) if sig.get('out') else ('f', 0) if sig.get('ret') == 'f' else ('r', 2)
+
+
 def tuple_sig(s):
-    return (s.get('addr'), tuple(s['params']), s['ret'])
+    return (s.get('addr'), tuple(s['params']), s['ret'], s.get('from'))
 
 
 def simp(e, W):

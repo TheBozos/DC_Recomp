@@ -31,36 +31,16 @@ namespace dc::game
     }
 
     // wait_now_loading_vsync(): it calls clear_now_loading_vsync_end, check_now_loading_vsync_end.
-    DC_ROUTINE(0x153f70, "wait_now_loading_vsync__Fv", calls, none)
+    DC_FUNCTION(0x153f70, "wait_now_loading_vsync__Fv", void, wait_now_loading_vsync, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        if (world().loadingEnd)
+            return;
+        clear_now_loading_vsync_end();
+        do
         {
-        case 0x153f8c: goto L153f8c;
-        case 0x153f94: goto L153f94;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(world().loadingEnd);
-        if (r[3].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x153f50, 0x153f8c)) // clear_now_loading_vsync_end
+            if (check_now_loading_vsync_end())
                 return;
-            for (;;)
-            {
-            L153f8c:
-                if (call.callGuest(8, 0x153f60, 0x153f94)) // check_now_loading_vsync_end
-                    return;
-            L153f94:
-                if (r[2].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x153f8c))
-                    return;
-            }
-        }
-        call.close(0x10, saves);
+        } while (turn(true));
     }
-    DC_RESUMES(0x153f70, 0x153f8c, 0x153f94);
     DC_WAITS(0x153f70);
 }

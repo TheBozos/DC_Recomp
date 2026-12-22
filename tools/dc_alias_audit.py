@@ -399,8 +399,8 @@ def decompiled_boundaries(root):
     found=set()
     for path in (root/'decomp').rglob('*.cpp'):
         text=path.read_text(encoding='utf-8')
-        found.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|PROBE|SHARED)\(\s*0x([0-9a-fA-F]+)',text))
-        found.update(int(x,16) for x in re.findall(r'DC_OVERLAY_ROUTINE\(\s*\w+,\s*0x([0-9a-fA-F]+)',text))
+        found.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|FUNCTION|PROBE|SHARED)\(\s*0x([0-9a-fA-F]+)',text))
+        found.update(int(x,16) for x in re.findall(r'DC_OVERLAY_(?:ROUTINE|FUNCTION)\(\s*\w+,\s*0x([0-9a-fA-F]+)',text))
         for args in re.findall(r'DC_(?:SHARED_|OVERLAY_)?RESUMES\(([^)]*)\)',text):
             found.update(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',args))
     for path in (root/'runtime').glob('dc_*.cpp'):

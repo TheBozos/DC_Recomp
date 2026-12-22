@@ -584,7 +584,7 @@ namespace dc::game
     {
         if (int(self->foodKind) < 0)
             return 1;
-        int rand_check2 = rand_check(asFloat(*Pointer<uint32_t>(0x2a1870)));
+        int rand_check2 = rand_check.from(0x2403fc)(asFloat(*Pointer<uint32_t>(0x2a1870)));
         int n = 1;
         if (!rand_check2)
             n = 0;
@@ -596,7 +596,7 @@ namespace dc::game
     {
         if (int(self->foodKind) < 0)
             return 1;
-        int rand_check2 = rand_check(asFloat(*Pointer<uint32_t>(0x2a1870)));
+        int rand_check2 = rand_check.from(0x24044c)(asFloat(*Pointer<uint32_t>(0x2a1870)));
         int n = 1;
         if (!rand_check2)
             n = 0;

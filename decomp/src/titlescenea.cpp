@@ -184,622 +184,173 @@ namespace dc::game
     }
 
     // void InitProcA(): the title's scene A set up: its camera (titleCamera), models and lights.
-    DC_OVERLAY_ROUTINE(title, 0x1dcb560, "InitProcA__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dcb560, "InitProcA__Fv", void, InitProcA, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x2a0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        wait_now_loading_vsync();
+        int i = 0x1ddb190;
+        int i2 = frame + 0x60;
+        int i3 = 9;
+        do
         {
-        case 0x1dcb584: goto L1dcb584;
-        case 0x1dcb594: goto L1dcb594;
-        case 0x1dcb5c8: goto L1dcb5c8;
-        case 0x1dcb5e4: goto L1dcb5e4;
-        case 0x1dcb600: goto L1dcb600;
-        case 0x1dcb61c: goto L1dcb61c;
-        case 0x1dcb638: goto L1dcb638;
-        case 0x1dcb654: goto L1dcb654;
-        case 0x1dcb670: goto L1dcb670;
-        case 0x1dcb68c: goto L1dcb68c;
-        case 0x1dcb6a8: goto L1dcb6a8;
-        case 0x1dcb6c0: goto L1dcb6c0;
-        case 0x1dcb6d8: goto L1dcb6d8;
-        case 0x1dcb73c: goto L1dcb73c;
-        case 0x1dcb7a4: goto L1dcb7a4;
-        case 0x1dcb7b0: goto L1dcb7b0;
-        case 0x1dcb7d8: goto L1dcb7d8;
-        case 0x1dcb76c: goto L1dcb76c;
-        case 0x1dcb868: goto L1dcb868;
-        case 0x1dcb8a8: goto L1dcb8a8;
-        case 0x1dcb8b4: goto L1dcb8b4;
-        case 0x1dcb8dc: goto L1dcb8dc;
-        case 0x1dcb930: goto L1dcb930;
-        case 0x1dcb874: goto L1dcb874;
-        case 0x1dcb990: goto L1dcb990;
-        case 0x1dcb9b0: goto L1dcb9b0;
-        case 0x1dcb9c0: goto L1dcb9c0;
-        case 0x1dcb9d0: goto L1dcb9d0;
-        case 0x1dcb9dc: goto L1dcb9dc;
-        case 0x1dcb9f4: goto L1dcb9f4;
-        case 0x1dcba14: goto L1dcba14;
-        case 0x1dcba34: goto L1dcba34;
-        case 0x1dcba44: goto L1dcba44;
-        case 0x1dcba60: goto L1dcba60;
-        case 0x1dcba88: goto L1dcba88;
-        case 0x1dcbaac: goto L1dcbaac;
-        case 0x1dcbaf4: goto L1dcbaf4;
-        case 0x1dcbb2c: goto L1dcbb2c;
-        case 0x1dcbb64: goto L1dcbb64;
-        case 0x1dcbba0: goto L1dcbba0;
-        case 0x1dcbbb8: goto L1dcbbb8;
-        case 0x1dcbbd8: goto L1dcbbd8;
-        case 0x1dcbbf4: goto L1dcbbf4;
-        case 0x1dcbc04: goto L1dcbc04;
-        case 0x1dcbc20: goto L1dcbc20;
-        case 0x1dcbc48: goto L1dcbc48;
-        case 0x1dcbc6c: goto L1dcbc6c;
-        case 0x1dcbc74: goto L1dcbc74;
-        case 0x1dcbcdc: goto L1dcbcdc;
-        case 0x1dcbca4: goto L1dcbca4;
-        case 0x1dcbd50: goto L1dcbd50;
-        case 0x1dcbd60: goto L1dcbd60;
-        case 0x1dcbd68: goto L1dcbd68;
-        default: break;
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        Member(TitleInitProcAFrame, textures[2].name, frame + 0x78) = GetPackFile2(w.readBuffer, 0x1de0210, 0);
+        Member(TitleInitProcAFrame, textures[3].name, frame + 0x84) = GetPackFile2(w.readBuffer, 0x1de0220, 0);
+        Member(TitleInitProcAFrame, textures[4].name, frame + 0x90) = GetPackFile2(w.readBuffer, 0x1de0230, 0);
+        Member(TitleInitProcAFrame, textures[5].name, frame + 0x9c) = GetPackFile2(w.readBuffer, 0x1de0240, 0);
+        Member(TitleInitProcAFrame, textures[6].name, frame + 0xa8) = GetPackFile2(w.readBuffer, 0x1de0250, 0);
+        Member(TitleInitProcAFrame, textures[7].name, frame + 0xb4) = GetPackFile2(w.readBuffer, 0x1de0260, 0);
+        Member(TitleInitProcAFrame, textures[8].name, frame + 0xc0) = GetPackFile2(w.readBuffer, 0x1de0270, 0);
+        Member(TitleInitProcAFrame, textures[9].name, frame + 0xcc) = GetPackFile2(w.readBuffer, 0x1de0280, 0);
+        Member(TitleInitProcAFrame, textures[10].name, frame + 0xd8) = GetPackFile2(w.readBuffer, 0x1de0290, 0);
+        CTextureManager_Initialize(0x1c75870, 16352);
+        CTextureManager_LoadTextureBlock2(0x1c75870, -1, frame + 0x60);
+        titleCharaTex().texSlot[0] = 1;
+        titleCharaTex().texSlot[1] = 2;
+        titleCharaTex().texSlot[2] = 3;
+        titleCharaTex().texSlot[3] = 4;
+        titleCharaTex().texSlot[4] = 5;
+        titleCharaTex().texSlot[5] = 5;
+        titleCharaTex().texSlot[6] = 5;
+        titleCharaTex().texSlot[7] = 5;
+        titleCharaTex().texSlot[8] = 5;
+        wait_now_loading_vsync();
+        int n = frame + 0xf0;
+        Float name4 = asFloat(sceneAPackNames().name4);
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x1ddb220);
+        Member(TitleInitProcAFrame, packNames[4], uint32_t(n + 16)) = name4.bits;
+        charaDataBuffer().used = 0;
+        for (int i4 = 0; turn(i4 < 4); i4++)
+        {
+            int n2 = i4 * 4528;
+            CCharacter_LoadPackData(n2 + 0x1defee0, w.readBuffer, Pointer<TitleInitProcAFrame>(frame + 0)->packNames[i4], 0x1e3d020, 0);
+            CFrameAttr_construct(frame + 0x110);
+            Member(FrameAttributes, scissor, frame + 0x118) = 0;
+            CFrame_SetAttr(Member(CCharacter, rootFrame, uint32_t(n2 + 0x1deff9c)), frame + 0x110, 1, 4);
+            Member(CCharacter, motionFrame, uint32_t(n2 + 0x1df01d0)) = Float(1.0f).bits;
+            Member(CCharacter, motionSpeed, uint32_t(n2 + 0x1df01d8)) = *Pointer<uint32_t>(0x2a18f0);
+            Member(CCharacter, stepMotion, uint32_t(n2 + 0x1df01e4)) = 0;
+            Member(CCharacter, lastMotion, uint32_t(n2 + 0x1df01e8)) = 0;
         }
-        call.open(0x2a0, saves);
-        if (call.callGuest(8, 0x153f70, 0x1dcb584)) // wait_now_loading_vsync
-            return;
-    L1dcb584:
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddb190;
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[3].ud[0] = 9;
+        opChara(g_machine.ram, 2).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 3).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 0).clothWind = 0x1e3ccc0;
+        CCharacter_FootSoundEnable(0x1df1090, 0);
+        for (int i5 = 4; turn(i5 < 9); i5++)
+        {
+            int n3 = i5 * 4528;
+            int n4 = n3 + 0x1defee0;
+            CCharacter_LoadPackData(n4, w.readBuffer, Member(TitleInitProcAFrame, packNames[4], frame + 0x100), 0x1e3d020, 0);
+            CFrameAttr_construct(frame + 0x170);
+            Member(FrameAttributes, scissor, frame + 0x178) = 0;
+            CFrame_SetAttr(Member(CCharacter, rootFrame, uint32_t(n3 + 0x1deff9c)), frame + 0x170, 1, 4);
+            Member(CCharacter, motionSpeed, uint32_t(n3 + 0x1df01d8)) = *Pointer<uint32_t>(0x2a18f0);
+            Member(CCharacter, stepMotion, uint32_t(n3 + 0x1df01e4)) = 0;
+            Member(CCharacter, lastMotion, uint32_t(n3 + 0x1df01e8)) = 0;
+            CCharacter_SetScale2(n4, 5.0f, 5.0f, 5.0f);
+        }
+        opChara(g_machine.ram, 4).motionFrame = Float(1.0f).bits;
+        opChara(g_machine.ram, 5).motionFrame = Float(4.0f).bits;
+        opChara(g_machine.ram, 6).motionFrame = Float(8.0f).bits;
+        opChara(g_machine.ram, 7).motionFrame = Float(12.0f).bits;
+        opChara(g_machine.ram, 8).motionFrame = Float(16.0f).bits;
+        w.titleCamera = opChara(g_machine.ram, 0).rootFrame;
+        wait_now_loading_vsync();
+        w.opObjCount = 0;
+        w.opObjAnimeCount = 0;
+        mapDataBuffer().used = 0;
+        CMap_Initialize(0x1e1ba30);
+        CMap_Initialize(0x1e1a450);
+        CMap_Initialize(0x1e1af40);
+        CFrameAttr_construct(frame + 0x1d0);
+        int loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de02a0, 0), 0x1defeb0, 2, 0, 0);
+        Member(FrameAttributes, renderByte, frame + 0x1dc) = 1;
+        CFrame_SetAttr(loadMDSFile2, frame + 0x1d0, 1, 64);
+        SetFrameAttr(loadMDSFile2, 1);
+        Pointer<CMapObject> setObject(CMap_SetObject(0x1e1ba30, loadMDSFile2, 0, 0));
+        Pointer<FVector3>(frame + 0x260)->x = 0;
+        Member(FVector3, y, frame + 0x264) = 0;
+        Member(FVector3, z, frame + 0x268) = 0;
+        callAt<void>(Pointer<CObjectFrameVtbl>(setObject->vtable)->setPositionVec, int(setObject.address), int(frame + 0x260));
+        Pointer<FVector3>(frame + 0x270)->x = 0;
+        Member(FVector3, y, frame + 0x274) = 0;
+        Member(FVector3, z, frame + 0x278) = 0;
+        callAt<void>(Pointer<CObjectFrameVtbl>(setObject->vtable)->setRotationVec, int(setObject.address), int(frame + 0x270));
+        Member(TitleInitProcAFrame, animeStart.x, frame + 0x230) = 0;
+        int n5 = frame + 0x234;
+        Member(TitleInitProcAFrame, animeStart.y, uint32_t(n5)) = 0;
+        int n6 = frame + 0x238;
+        Member(TitleInitProcAFrame, animeStart.z, uint32_t(n6)) = 0;
+        Member(TitleInitProcAFrame, animeSpeed.x, frame + 0x240) = 0;
+        int n7 = frame + 0x244;
+        Member(TitleInitProcAFrame, animeSpeed.y, uint32_t(n7)) = *Pointer<uint32_t>(0x2a18e8);
+        int n8 = frame + 0x248;
+        Member(TitleInitProcAFrame, animeSpeed.z, uint32_t(n8)) = 0;
+        SetObjAnime(0x1de02b0, loadMDSFile2, frame + 0x230, frame + 0x240);
+        Member(TitleInitProcAFrame, animeStart.x, frame + 0x230) = 0;
+        Member(TitleInitProcAFrame, animeStart.y, uint32_t(n5)) = 0;
+        Member(TitleInitProcAFrame, animeStart.z, uint32_t(n6)) = 0;
+        Member(TitleInitProcAFrame, animeSpeed.x, frame + 0x240) = *Pointer<uint32_t>(0x2a18e8);
+        Member(TitleInitProcAFrame, animeSpeed.y, uint32_t(n7)) = 0;
+        Member(TitleInitProcAFrame, animeSpeed.z, uint32_t(n8)) = 0;
+        SetObjAnime(0x1de02b8, loadMDSFile2, frame + 0x230, frame + 0x240);
+        Member(TitleInitProcAFrame, animeStart.x, frame + 0x230) = 0;
+        Member(TitleInitProcAFrame, animeStart.y, uint32_t(n5)) = 0;
+        Member(TitleInitProcAFrame, animeStart.z, uint32_t(n6)) = 0;
+        Member(TitleInitProcAFrame, animeSpeed.x, frame + 0x240) = *Pointer<uint32_t>(0x2a18f0);
+        Member(TitleInitProcAFrame, animeSpeed.y, uint32_t(n7)) = 0;
+        Member(TitleInitProcAFrame, animeSpeed.z, uint32_t(n8)) = 0;
+        SetObjAnime(0x1de02c0, loadMDSFile2, frame + 0x230, frame + 0x240);
+        Member(TitleInitProcAFrame, animeStart.x, frame + 0x230) = 0;
+        Member(TitleInitProcAFrame, animeStart.y, uint32_t(n5)) = 0;
+        Member(TitleInitProcAFrame, animeStart.z, uint32_t(n6)) = 0;
+        Member(TitleInitProcAFrame, animeSpeed.x, frame + 0x240) = Float(1.0f).bits;
+        Member(TitleInitProcAFrame, animeSpeed.y, uint32_t(n7)) = *Pointer<uint32_t>(0x2a18e8);
+        Member(TitleInitProcAFrame, animeSpeed.z, uint32_t(n8)) = 0;
+        SetObjAnime(0x1de02c8, loadMDSFile2, frame + 0x230, frame + 0x240);
+        int loadMDSFile22 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de02d0, 0), 0x1defeb0, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile22, frame + 0x1d0, 1, 64);
+        SetFrameAttr(loadMDSFile22, 1);
+        Pointer<CMapObject> setObject2(CMap_SetObject(0x1e1a450, loadMDSFile22, 0, 0));
+        Pointer<FVector3>(frame + 0x280)->x = 0;
+        Member(FVector3, y, frame + 0x284) = 0;
+        Member(FVector3, z, frame + 0x288) = 0;
+        callAt<void>(Pointer<CObjectFrameVtbl>(setObject2->vtable)->setPositionVec, int(setObject2.address), int(frame + 0x280));
+        Pointer<FVector3>(frame + 0x290)->x = 0;
+        Member(FVector3, y, frame + 0x294) = 0;
+        Member(FVector3, z, frame + 0x298) = 0;
+        callAt<void>(Pointer<CObjectFrameVtbl>(setObject2->vtable)->setRotationVec, int(setObject2.address), int(frame + 0x290));
+        wait_now_loading_vsync();
+        pathDataBuffer().used = 0;
+        w.titleSceneSlot = -1;
+        *Pointer<Quad>(frame + 0x250) = *Pointer<Quad>(0x1ddb240);
+        int i6 = 0;
         for (;;)
         {
-        L1dcb594:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dcb594))
+            if (i6 >= 4)
+            {
+                wait_now_loading_vsync();
+                OPAnalyz(0x1de02e0);
+                OPMdsLoad();
                 return;
+            }
+            loopTurned();
+            int n9 = i6 * 4528;
+            CCharacter_LoadPackData(n9 + 0x1e4c3f0, w.readBuffer, Pointer<TitleInitProcAFrame>(frame + 0)->packNames2[i6], 0x1e50ac0, 0);
+            Member(CCharacter, motionFrame, uint32_t(n9 + 0x1e4c6e0)) = Float(1.0f).bits;
+            Member(CCharacter, motionSpeed, uint32_t(n9 + 0x1e4c6e8)) = Float(1.0f).bits;
+            Member(CCharacter, stepMotion, uint32_t(n9 + 0x1e4c6f4)) = 0;
+            Member(CCharacter, lastMotion, uint32_t(n9 + 0x1e4c6f8)) = 0;
+            Member(CCharacter, motionCamera, uint32_t(n9 + 0x1e4c700)) = 0x1e2e680;
+            i6++;
         }
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0210;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb5c8)) // GetPackFile
-            return;
-    L1dcb5c8:
-        DC_MEMBER(TitleInitProcAFrame, textures[2].name, call.ram, call.sp() + 0x78) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0220;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb5e4)) // GetPackFile
-            return;
-    L1dcb5e4:
-        DC_MEMBER(TitleInitProcAFrame, textures[3].name, call.ram, call.sp() + 0x84) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0230;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb600)) // GetPackFile
-            return;
-    L1dcb600:
-        DC_MEMBER(TitleInitProcAFrame, textures[4].name, call.ram, call.sp() + 0x90) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0240;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb61c)) // GetPackFile
-            return;
-    L1dcb61c:
-        DC_MEMBER(TitleInitProcAFrame, textures[5].name, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0250;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb638)) // GetPackFile
-            return;
-    L1dcb638:
-        DC_MEMBER(TitleInitProcAFrame, textures[6].name, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0260;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb654)) // GetPackFile
-            return;
-    L1dcb654:
-        DC_MEMBER(TitleInitProcAFrame, textures[7].name, call.ram, call.sp() + 0xb4) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0270;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb670)) // GetPackFile
-            return;
-    L1dcb670:
-        DC_MEMBER(TitleInitProcAFrame, textures[8].name, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0280;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb68c)) // GetPackFile
-            return;
-    L1dcb68c:
-        DC_MEMBER(TitleInitProcAFrame, textures[9].name, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0290;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb6a8)) // GetPackFile
-            return;
-    L1dcb6a8:
-        DC_MEMBER(TitleInitProcAFrame, textures[10].name, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x3fe0;
-        if (call.callGuest(8, 0x130fc0, 0x1dcb6c0)) // CTextureManager::Initialize
-            return;
-    L1dcb6c0:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x133f20, 0x1dcb6d8)) // CTextureManager::LoadTextureBlock
-            return;
-    L1dcb6d8:
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(2);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(3);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[3] = static_cast<uint8_t>(4);
-        r[2].ud[0] = 5;
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[4] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[5] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[6] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[7] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x153f70, 0x1dcb73c)) // wait_now_loading_vsync
-            return;
-    L1dcb73c:
-        r[2].ud[0] = 0x1de0000;
-        r[2].ud[0] = 0x1ddb220;
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        f[2] = sceneAPackNames(call.ram).name4;
-        sq(call.ram, r[4].uw[0], &r[3]);
-        DC_MEMBER(TitleInitProcAFrame, packNames[4], call.ram, r[4].uw[0] + 0x10) = f[2];
-        r[1].ud[0] = 0x1e40000;
-        charaDataBuffer(call.ram).used = 0;
-        r[16] = {};
-        goto L1dcb824;
-        for (;;)
-        {
-        L1dcb76c:
-            r[2].ud[0] = 0x11b0;
-            r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[2].ud[0] = 0x1df0000;
-            r[4].ud[0] = sx(0x1defee0u + r[17].uw[0]);
-            r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(DC_ELEMENT(TitleInitProcAFrame, packNames, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0xf0));
-            r[2].ud[0] = 0x1e40000;
-            r[7].ud[0] = 0x1e3d020;
-            r[8] = {};
-            if (call.callGuest(8, 0x1397f0, 0x1dcb7a4)) // CCharacter::LoadPackData
-                return;
-        L1dcb7a4:
-            r[4].ud[0] = sx(call.sp() + 0x110);
-            if (call.callGuest(8, 0x127d40, 0x1dcb7b0)) // CFrameAttr::CFrameAttr
-                return;
-        L1dcb7b0:
-            DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x118) = static_cast<uint8_t>(0);
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1deff9cu + r[17].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0x110);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 4;
-            if (call.callGuest(8, 0x128b50, 0x1dcb7d8)) // CFrame::SetAttr
-                return;
-        L1dcb7d8:
-            r[3].ud[0] = 0x3f800000;
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01d0u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, motionFrame, call.ram, r[2].uw[0]) = r[3].uw[0];
-            f[0] = gpWord(call, -0x7f00);
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01d8u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, motionSpeed, call.ram, r[2].uw[0]) = f[0];
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01e4u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, stepMotion, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01e8u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, lastMotion, call.ram, r[2].uw[0]) = 0;
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dcb824:
-            r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dcb76c))
-                return;
-        }
-        r[2].ud[0] = 0x41200000;
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 2).motionFrame = r[2].uw[0];
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 3).motionFrame = r[2].uw[0];
-        r[2].ud[0] = 0x1e40000;
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 0).clothWind = 0x1e3ccc0;
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df1090;
-        r[5] = {};
-        if (call.callGuest(8, 0x138220, 0x1dcb868)) // CCharacter::FootSoundEnable
-            return;
-    L1dcb868:
-        r[16].ud[0] = 4;
-        goto L1dcb934;
-        for (;;)
-        {
-        L1dcb874:
-            r[2].ud[0] = 0x11b0;
-            r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[2].ud[0] = 0x1df0000;
-            r[18].ud[0] = sx(0x1defee0u + r[17].uw[0]);
-            r[4] = r[18];
-            r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(DC_MEMBER(TitleInitProcAFrame, packNames[4], call.ram, call.sp() + 0x100));
-            r[2].ud[0] = 0x1e40000;
-            r[7].ud[0] = 0x1e3d020;
-            r[8] = {};
-            if (call.callGuest(8, 0x1397f0, 0x1dcb8a8)) // CCharacter::LoadPackData
-                return;
-        L1dcb8a8:
-            r[4].ud[0] = sx(call.sp() + 0x170);
-            if (call.callGuest(8, 0x127d40, 0x1dcb8b4)) // CFrameAttr::CFrameAttr
-                return;
-        L1dcb8b4:
-            DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x178) = static_cast<uint8_t>(0);
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1deff9cu + r[17].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0x170);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 4;
-            if (call.callGuest(8, 0x128b50, 0x1dcb8dc)) // CFrame::SetAttr
-                return;
-        L1dcb8dc:
-            f[0] = gpWord(call, -0x7f00);
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01d8u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, motionSpeed, call.ram, r[2].uw[0]) = f[0];
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01e4u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, stepMotion, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df01e8u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, lastMotion, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x40a00000;
-            f[12] = r[2].uw[0];
-            f[13] = f[12];
-            f[14] = f[12];
-            r[4] = r[18];
-            if (call.callGuest(8, 0x139250, 0x1dcb930)) // CCharacter::SetScale
-                return;
-        L1dcb930:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dcb934:
-            r[2].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dcb874))
-                return;
-        }
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 4).motionFrame = 0x3f800000;
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 5).motionFrame = 0x40800000;
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 6).motionFrame = 0x41000000;
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 7).motionFrame = 0x41400000;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 8).motionFrame = 0x41800000;
-        r[1].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
-        w.titleCamera = r[2].uw[0];
-        if (call.callGuest(8, 0x153f70, 0x1dcb990)) // wait_now_loading_vsync
-            return;
-    L1dcb990:
-        world().opObjCount = 0;
-        world().opObjAnimeCount = 0;
-        r[1].ud[0] = 0x1df0000;
-        mapDataBuffer(call.ram).used = 0;
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = 0x1e1ba30;
-        if (call.callGuest(8, 0x143aa0, 0x1dcb9b0)) // CMap::Initialize
-            return;
-    L1dcb9b0:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = 0x1e1a450;
-        if (call.callGuest(8, 0x143aa0, 0x1dcb9c0)) // CMap::Initialize
-            return;
-    L1dcb9c0:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = 0x1e1af40;
-        if (call.callGuest(8, 0x143aa0, 0x1dcb9d0)) // CMap::Initialize
-            return;
-    L1dcb9d0:
-        r[4].ud[0] = sx(call.sp() + 0x1d0);
-        if (call.callGuest(8, 0x127d40, 0x1dcb9dc)) // CFrameAttr::CFrameAttr
-            return;
-    L1dcb9dc:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de02a0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcb9f4)) // GetPackFile
-            return;
-    L1dcb9f4:
-        r[4] = r[2];
-        r[2].ud[0] = 0x1df0000;
-        r[5].ud[0] = 0x1defeb0;
-        r[6].ud[0] = 2;
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, 0x1262b0, 0x1dcba14)) // LoadMDSFile
-            return;
-    L1dcba14:
-        r[16] = r[2];
-        r[6].ud[0] = 1;
-        DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0x1dc) = static_cast<uint8_t>(r[6].uw[0]);
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x1d0);
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x128b50, 0x1dcba34)) // CFrame::SetAttr
-            return;
-    L1dcba34:
-        r[4] = r[16];
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x125ef0, 0x1dcba44)) // SetFrameAttr
-            return;
-    L1dcba44:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = 0x1e1ba30;
-        r[5] = r[16];
-        r[6] = {};
-        r[7] = {};
-        if (call.callGuest(8, 0x1438f0, 0x1dcba60)) // CMap::SetObject
-            return;
-    L1dcba60:
-        r[17] = r[2];
-        DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x260) = 0;
-        DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x264) = 0;
-        DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x268) = 0;
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x260);
-        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionVec, call.ram, DC_FIELD(CMapObject, vtable, call.ram, r[2].uw[0]) + 0x10));
-        if (call.callGuest(8, r[25].uw[0], 0x1dcba88))
-            return;
-    L1dcba88:
-        DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x270) = 0;
-        DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x274) = 0;
-        DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x278) = 0;
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x270);
-        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_FIELD(CMapObject, vtable, call.ram, r[17].uw[0]) + 0x2c));
-        if (call.callGuest(8, r[25].uw[0], 0x1dcbaac))
-            return;
-    L1dcbaac:
-        DC_MEMBER(TitleInitProcAFrame, animeStart.x, call.ram, call.sp() + 0x230) = 0;
-        r[17].ud[0] = sx(call.sp() + 0x234);
-        DC_MEMBER(TitleInitProcAFrame, animeStart.y, call.ram, r[17].uw[0]) = 0;
-        r[18].ud[0] = sx(call.sp() + 0x238);
-        DC_MEMBER(TitleInitProcAFrame, animeStart.z, call.ram, r[18].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.x, call.ram, call.sp() + 0x240) = 0;
-        f[0] = gpWord(call, -0x7f08);
-        r[19].ud[0] = sx(call.sp() + 0x244);
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.y, call.ram, r[19].uw[0]) = f[0];
-        r[20].ud[0] = sx(call.sp() + 0x248);
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.z, call.ram, r[20].uw[0]) = 0;
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de02b0;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x230);
-        r[7].ud[0] = sx(call.sp() + 0x240);
-        if (call.callGuest(8, 0x1dcaec0, 0x1dcbaf4)) // SetObjAnime
-            return;
-    L1dcbaf4:
-        DC_MEMBER(TitleInitProcAFrame, animeStart.x, call.ram, call.sp() + 0x230) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeStart.y, call.ram, r[17].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeStart.z, call.ram, r[18].uw[0]) = 0;
-        f[0] = gpWord(call, -0x7f08);
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.x, call.ram, call.sp() + 0x240) = f[0];
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.y, call.ram, r[19].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.z, call.ram, r[20].uw[0]) = 0;
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de02b8;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x230);
-        r[7].ud[0] = sx(call.sp() + 0x240);
-        if (call.callGuest(8, 0x1dcaec0, 0x1dcbb2c)) // SetObjAnime
-            return;
-    L1dcbb2c:
-        DC_MEMBER(TitleInitProcAFrame, animeStart.x, call.ram, call.sp() + 0x230) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeStart.y, call.ram, r[17].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeStart.z, call.ram, r[18].uw[0]) = 0;
-        f[0] = gpWord(call, -0x7f00);
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.x, call.ram, call.sp() + 0x240) = f[0];
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.y, call.ram, r[19].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.z, call.ram, r[20].uw[0]) = 0;
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de02c0;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x230);
-        r[7].ud[0] = sx(call.sp() + 0x240);
-        if (call.callGuest(8, 0x1dcaec0, 0x1dcbb64)) // SetObjAnime
-            return;
-    L1dcbb64:
-        DC_MEMBER(TitleInitProcAFrame, animeStart.x, call.ram, call.sp() + 0x230) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeStart.y, call.ram, r[17].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeStart.z, call.ram, r[18].uw[0]) = 0;
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.x, call.ram, call.sp() + 0x240) = 0x3f800000;
-        f[0] = gpWord(call, -0x7f08);
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.y, call.ram, r[19].uw[0]) = f[0];
-        DC_MEMBER(TitleInitProcAFrame, animeSpeed.z, call.ram, r[20].uw[0]) = 0;
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de02c8;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x230);
-        r[7].ud[0] = sx(call.sp() + 0x240);
-        if (call.callGuest(8, 0x1dcaec0, 0x1dcbba0)) // SetObjAnime
-            return;
-    L1dcbba0:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de02d0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dcbbb8)) // GetPackFile
-            return;
-    L1dcbbb8:
-        r[4] = r[2];
-        r[2].ud[0] = 0x1df0000;
-        r[5].ud[0] = 0x1defeb0;
-        r[6].ud[0] = 2;
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, 0x1262b0, 0x1dcbbd8)) // LoadMDSFile
-            return;
-    L1dcbbd8:
-        r[16] = r[2];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x1d0);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x128b50, 0x1dcbbf4)) // CFrame::SetAttr
-            return;
-    L1dcbbf4:
-        r[4] = r[16];
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x125ef0, 0x1dcbc04)) // SetFrameAttr
-            return;
-    L1dcbc04:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = 0x1e1a450;
-        r[5] = r[16];
-        r[6] = {};
-        r[7] = {};
-        if (call.callGuest(8, 0x1438f0, 0x1dcbc20)) // CMap::SetObject
-            return;
-    L1dcbc20:
-        r[17] = r[2];
-        DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x280) = 0;
-        DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x284) = 0;
-        DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x288) = 0;
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x280);
-        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionVec, call.ram, DC_FIELD(CMapObject, vtable, call.ram, r[2].uw[0]) + 0x10));
-        if (call.callGuest(8, r[25].uw[0], 0x1dcbc48))
-            return;
-    L1dcbc48:
-        DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x290) = 0;
-        DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x294) = 0;
-        DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x298) = 0;
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x290);
-        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_FIELD(CMapObject, vtable, call.ram, r[17].uw[0]) + 0x2c));
-        if (call.callGuest(8, r[25].uw[0], 0x1dcbc6c))
-            return;
-    L1dcbc6c:
-        if (call.callGuest(8, 0x153f70, 0x1dcbc74)) // wait_now_loading_vsync
-            return;
-    L1dcbc74:
-        r[1].ud[0] = 0x1e50000;
-        pathDataBuffer(call.ram).used = 0;
-        world().titleSceneSlot = 0xffffffff;
-        r[2].ud[0] = 0x1de0000;
-        r[2].ud[0] = 0x1ddb240;
-        r[3].ud[0] = sx(call.sp() + 0x250);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[16] = {};
-        goto L1dcbd3c;
-        for (;;)
-        {
-        L1dcbca4:
-            r[2].ud[0] = 0x11b0;
-            r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[2].ud[0] = 0x1e50000;
-            r[4].ud[0] = sx(0x1e4c3f0u + r[17].uw[0]);
-            r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(DC_ELEMENT(TitleInitProcAFrame, packNames2, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x250));
-            r[2].ud[0] = 0x1e50000;
-            r[7].ud[0] = 0x1e50ac0;
-            r[8] = {};
-            if (call.callGuest(8, 0x1397f0, 0x1dcbcdc)) // CCharacter::LoadPackData
-                return;
-        L1dcbcdc:
-            r[3].ud[0] = 0x3f800000;
-            r[2].ud[0] = 0x1e50000;
-            r[2].ud[0] = sx(0x1e4c6e0u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, motionFrame, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1e50000;
-            r[2].ud[0] = sx(0x1e4c6e8u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, motionSpeed, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1e50000;
-            r[2].ud[0] = sx(0x1e4c6f4u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, stepMotion, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e50000;
-            r[2].ud[0] = sx(0x1e4c6f8u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, lastMotion, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[3].ud[0] = 0x1e2e680;
-            r[2].ud[0] = 0x1e50000;
-            r[2].ud[0] = sx(0x1e4c700u + r[17].uw[0]);
-            DC_MEMBER(CCharacter, motionCamera, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dcbd3c:
-            r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dcbca4))
-                return;
-        }
-        if (call.callGuest(8, 0x153f70, 0x1dcbd50)) // wait_now_loading_vsync
-            return;
-    L1dcbd50:
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de02e0;
-        if (call.callGuest(8, 0x1db1400, 0x1dcbd60)) // OPAnalyz
-            return;
-    L1dcbd60:
-        if (call.callGuest(8, 0x1db2930, 0x1dcbd68)) // OPMdsLoad
-            return;
-    L1dcbd68:
-        call.close(0x2a0, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dcb560, 0x1dcb584, 0x1dcb594, 0x1dcb5c8, 0x1dcb5e4, 0x1dcb600, 0x1dcb61c, 0x1dcb638,
-                              0x1dcb654, 0x1dcb670, 0x1dcb68c, 0x1dcb6a8, 0x1dcb6c0, 0x1dcb6d8, 0x1dcb73c, 0x1dcb7a4,
-                              0x1dcb7b0, 0x1dcb7d8, 0x1dcb76c, 0x1dcb868, 0x1dcb8a8, 0x1dcb8b4, 0x1dcb8dc, 0x1dcb930,
-                              0x1dcb874, 0x1dcb990, 0x1dcb9b0, 0x1dcb9c0, 0x1dcb9d0, 0x1dcb9dc, 0x1dcb9f4, 0x1dcba14,
-                              0x1dcba34, 0x1dcba44, 0x1dcba60, 0x1dcba88, 0x1dcbaac, 0x1dcbaf4, 0x1dcbb2c, 0x1dcbb64,
-                              0x1dcbba0, 0x1dcbbb8, 0x1dcbbd8, 0x1dcbbf4, 0x1dcbc04, 0x1dcbc20, 0x1dcbc48, 0x1dcbc6c,
-                              0x1dcbc74, 0x1dcbcdc, 0x1dcbca4, 0x1dcbd50, 0x1dcbd60, 0x1dcbd68);
     DC_OVERLAY_WAITS(title, 0x1dcb560);
 
     // void DrawProcB(): the title's scene B drawn.

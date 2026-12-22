@@ -379,114 +379,60 @@ namespace dc::game
     }
 
     // CRunScript::run(int): it calls printf, CRunScript::check_stack, memset, CRunScript::exe.
-    DC_ROUTINE(0x23de70, "run__10CRunScriptFi", calls, v0)
+    DC_FUNCTION(0x23de70, "run__10CRunScriptFi", int, CRunScript_run, (Pointer<decomp::CRunScript> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Pointer<ScriptProgramHeader> program, program2;
+        Pointer<ScriptFuncEntry> scriptFuncEntry;
+        int i, argCount, n;
+        Pointer<ScriptFunction> curFunc, curFunc2;
+        if (!self->program)
+            return -1;
+        self->stackTop = self->stackBase;
+        self->callStackTop = self->callStackBase;
+        self->curFunc = 0;
+        if (a1 < 0)
         {
-        case 0x23dee4: goto L23dee4;
-        case 0x23df38: goto L23df38;
-        case 0x23df7c: goto L23df7c;
-        case 0x23dfa8: goto L23dfa8;
-        case 0x23dfcc: goto L23dfcc;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
+            program = Pointer<ScriptProgramHeader>(self->program);
+            self->curFunc = program.address + program->mainOffset;
         }
         else
         {
-            DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) = DC_FIELD(CRunScript, stackBase, call.ram, r[16].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackBase, call.ram, r[16].uw[0]));
-            DC_FIELD(CRunScript, callStackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
-            DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = 0;
-            if (sd(r[5].ud[0]) < 0)
+            program2 = Pointer<ScriptProgramHeader>(self->program);
+            scriptFuncEntry = Pointer<ScriptFuncEntry>(program2.address + program2->funcTableOffset);
+            i = 0;
+            for (;;)
             {
-                r[3].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[16].uw[0]));
-                r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ScriptProgramHeader, mainOffset, call.ram, r[3].uw[0]));
-                DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = r[2].uw[0];
+                if (i >= int(program2->funcCount))
+                    goto L1;
+                loopTurned();
+                if (scriptFuncEntry->id == a1)
+                    break;
+                i++;
+                scriptFuncEntry = Pointer<ScriptFuncEntry>(scriptFuncEntry.address + 8);
             }
-            else
-            {
-                r[6].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[16].uw[0]));
-                r[2].ud[0] = sx(DC_FIELD(ScriptProgramHeader, funcTableOffset, call.ram, r[6].uw[0]));
-                r[3].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-                r[4] = {};
-                goto L23df0c;
-                for (;;)
-                {
-                L23dee4:
-                    r[2].ud[0] = sx(DC_FIELD(ScriptFuncEntry, id, call.ram, r[3].uw[0]));
-                    if (r[2].ud[0] == r[5].ud[0])
-                    {
-                        r[2].ud[0] = sx(r[6].uw[0] + DC_FIELD(ScriptFuncEntry, offset, call.ram, r[3].uw[0]));
-                        DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = r[2].uw[0];
-                        goto L23df1c;
-                    }
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                    r[3].ud[0] = sx(r[3].uw[0] + 0x8);
-                L23df0c:
-                    r[2].ud[0] = sd(r[4].ud[0]) < sd(sx(DC_FIELD(ScriptProgramHeader, funcCount, call.ram, r[6].uw[0]))) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x23dee4))
-                        return;
-                }
-            }
-        L23df1c:
-            r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29f880;
-                if (call.callGuest(8, 0x104698, 0x23df38)) // printf
-                    return;
-            L23df38:
-                r[2].ud[0] = sx(0xffffffff);
-                goto L23dfdc;
-            }
-            r[2].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) - (DC_FIELD(ScriptFunction, argCount, call.ram, r[2].uw[0]) << 3));
-            DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[3].ud[0] = sx(DC_FIELD(ScriptFunction, frameSlots, call.ram, DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0])) << 3);
-            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]) + r[3].uw[0]);
-            DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4] = r[16];
-            if (call.callGuest(8, 0x23d980, 0x23df7c)) // CRunScript::check_stack
-                return;
-        L23df7c:
-            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
-            r[6].ud[0] = sx(DC_FIELD(ScriptFunction, argCount, call.ram, r[5].uw[0]));
-            r[3].ud[0] = sx(r[6].uw[0] << 3);
-            r[4].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]) + r[3].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(ScriptFunction, frameSlots, call.ram, r[5].uw[0]) - r[6].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] << 3);
-            r[5] = {};
-            if (call.callGuest(8, 0x103568, 0x23dfa8)) // memset
-                return;
-        L23dfa8:
-            r[3].ud[0] = sx(DC_FIELD(ScriptFunction, codeOffset, call.ram, DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0])));
-            r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            DC_FIELD(CRunScript, finished, call.ram, r[16].uw[0]) = 0;
-            DC_FIELD(CRunScript, skipping, call.ram, r[16].uw[0]) = 0;
-            r[4] = r[16];
-            if (call.callGuest(8, 0x23e080, 0x23dfcc)) // CRunScript::exe
-                return;
-        L23dfcc:
-            r[4].ud[0] = sx(DC_FIELD(CRunScript, finished, call.ram, r[16].uw[0]));
-            r[2] = {};
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] == 0) r[2].ud[0] = r[3].ud[0];
+            self->curFunc = program2.address + scriptFuncEntry->offset;
         }
-    L23dfdc:
-        call.close(0x20, saves);
+    L1:
+        curFunc = Pointer<ScriptFunction>(self->curFunc);
+        if (!curFunc)
+        {
+            printf(int(0x29f880), a1);
+            return -1;
+        }
+        self->frameBase = self->stackTop - (curFunc->argCount << 3);
+        self->stackTop = self->frameBase + (Pointer<ScriptFunction>(self->curFunc)->frameSlots << 3);
+        CRunScript_check_stack(self);
+        curFunc2 = Pointer<ScriptFunction>(self->curFunc);
+        argCount = curFunc2->argCount;
+        memset(self->frameBase + (argCount << 3), 0, (curFunc2->frameSlots - argCount) << 3);
+        n = self->code + Pointer<ScriptFunction>(self->curFunc)->codeOffset;
+        self->finished = 0;
+        self->skipping = 0;
+        CRunScript_exe(self, n);
+        if (!self->finished)
+            return 1;
+        return 0;
     }
-    DC_RESUMES(0x23de70, 0x23dee4, 0x23df38, 0x23df7c, 0x23dfa8, 0x23dfcc);
     DC_WAITS_FOR(0x23de70, kEdEventScript);
 
     // CRunScript::check_program(int): a leaf (no calls).
@@ -508,1813 +454,526 @@ namespace dc::game
     }
 
     // CRunScript::skip(): it calls CRunScript::resume.
-    DC_ROUTINE(0x23e050, "skip__10CRunScriptFv", calls, none)
+    DC_FUNCTION(0x23e050, "skip__10CRunScriptFv", void, CRunScript_skip, (Pointer<decomp::CRunScript> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23e068: goto L23e068;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 1;
-        DC_FIELD(CRunScript, skipping, call.ram, r[4].uw[0]) = r[2].uw[0];
-        if (call.callGuest(8, 0x23de40, 0x23e068)) // CRunScript::resume
-            return;
-    L23e068:
-        call.close(0x10, saves);
+        self->skipping = 1;
+        CRunScript_resume(self);
     }
-    DC_RESUMES(0x23e050, 0x23e068);
     DC_WAITS_FOR(0x23e050, kEdEventScript);
 
     // CRunScript::exe(vmcode_t *): it calls CRunScript::push, CRunScript::pop, chk_int, CRunScript::push_ptr,
     // CRunScript::push_int, CRunScript::push_str, CRunScript::push_float, is_true and others.
-    DC_ROUTINE(0x23e080, "exe__10CRunScriptFP8vmcode_t", calls, none)
+    DC_FUNCTION(0x23e080, "exe__10CRunScriptFP8vmcode_t", void, CRunScript_exe, (Pointer<decomp::CRunScript> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {17, 0x30}, {16, 0x20}};
-        switch (call.from)
+        Frame<0xf0> frame;
+        Pointer<ScriptInstruction> pc;
+        int opcode, operand2, n, n2, n3, n4, operand22, n5, n6, n7;
+        int n8, operand, type, type2, type3, n9, type4, chk_int2, type5, type6;
+        int type7, type8, value2, value3, n10, n11, n12, n13, n14, n15;
+        int n16, n17, chk_int3, chk_int4, type9, type10;
+        Pointer<ScriptStackData> scriptStackData, value;
+        Float value4 = 0, value5 = 0;
+        self->pc = a1;
+        for (;;)
         {
-        case 0x23f554: goto L23f554;
-        case 0x23e0d0: goto L23e0d0;
-        case 0x23e32c: goto L23e32c;
-        case 0x23e560: goto L23e560;
-        case 0x23e5d8: goto L23e5d8;
-        case 0x23e510: goto L23e510;
-        case 0x23e9e8: goto L23e9e8;
-        case 0x23eb28: goto L23eb28;
-        case 0x23ec68: goto L23ec68;
-        case 0x23eda8: goto L23eda8;
-        case 0x23ef10: goto L23ef10;
-        case 0x23f044: goto L23f044;
-        case 0x23f2ac: goto L23f2ac;
-        case 0x23f340: goto L23f340;
-        case 0x23e6e8: goto L23e6e8;
-        case 0x23f490: goto L23f490;
-        case 0x23e5ec: goto L23e5ec;
-        case 0x23e67c: goto L23e67c;
-        case 0x23e610: goto L23e610;
-        case 0x23f460: goto L23f460;
-        case 0x23f3dc: goto L23f3dc;
-        case 0x23f40c: goto L23f40c;
-        case 0x23f514: goto L23f514;
-        case 0x23ef8c: goto L23ef8c;
-        case 0x23efe8: goto L23efe8;
-        case 0x23f234: goto L23f234;
-        case 0x23f44c: goto L23f44c;
-        case 0x23f530: goto L23f530;
-        case 0x23f0dc: goto L23f0dc;
-        case 0x23f188: goto L23f188;
-        case 0x23e144: goto L23e144;
-        case 0x23e15c: goto L23e15c;
-        case 0x23e16c: goto L23e16c;
-        case 0x23e198: goto L23e198;
-        case 0x23e1b0: goto L23e1b0;
-        case 0x23e1c0: goto L23e1c0;
-        case 0x23e1f0: goto L23e1f0;
-        case 0x23e234: goto L23e234;
-        case 0x23e24c: goto L23e24c;
-        case 0x23e25c: goto L23e25c;
-        case 0x23e2a8: goto L23e2a8;
-        case 0x23e2c0: goto L23e2c0;
-        case 0x23e2d0: goto L23e2d0;
-        case 0x23e324: goto L23e324;
-        case 0x23e39c: goto L23e39c;
-        case 0x23e3b4: goto L23e3b4;
-        case 0x23e3c4: goto L23e3c4;
-        case 0x23e3ec: goto L23e3ec;
-        case 0x23e404: goto L23e404;
-        case 0x23e414: goto L23e414;
-        case 0x23e440: goto L23e440;
-        case 0x23e464: goto L23e464;
-        case 0x23e47c: goto L23e47c;
-        case 0x23e48c: goto L23e48c;
-        case 0x23e4b4: goto L23e4b4;
-        case 0x23e4cc: goto L23e4cc;
-        case 0x23e4dc: goto L23e4dc;
-        case 0x23e508: goto L23e508;
-        case 0x23e520: goto L23e520;
-        case 0x23e530: goto L23e530;
-        case 0x23e558: goto L23e558;
-        case 0x23e580: goto L23e580;
-        case 0x23e5ac: goto L23e5ac;
-        case 0x23e5d0: goto L23e5d0;
-        case 0x23e0a0: goto L23e0a0;
-        case 0x23e62c: goto L23e62c;
-        case 0x23e638: goto L23e638;
-        case 0x23e660: goto L23e660;
-        case 0x23e698: goto L23e698;
-        case 0x23e6a4: goto L23e6a4;
-        case 0x23e6cc: goto L23e6cc;
-        case 0x23e6f8: goto L23e6f8;
-        case 0x23e708: goto L23e708;
-        case 0x23e75c: goto L23e75c;
-        case 0x23e778: goto L23e778;
-        case 0x23e794: goto L23e794;
-        case 0x23e7ac: goto L23e7ac;
-        case 0x23e7c8: goto L23e7c8;
-        case 0x23e7e0: goto L23e7e0;
-        case 0x23e770: goto L23e770;
-        case 0x23e78c: goto L23e78c;
-        case 0x23e7a4: goto L23e7a4;
-        case 0x23e7c0: goto L23e7c0;
-        case 0x23e7d8: goto L23e7d8;
-        case 0x23e7f4: goto L23e7f4;
-        case 0x23e8a0: goto L23e8a0;
-        case 0x23e8ac: goto L23e8ac;
-        case 0x23e8e0: goto L23e8e0;
-        case 0x23e90c: goto L23e90c;
-        case 0x23e938: goto L23e938;
-        case 0x23e964: goto L23e964;
-        case 0x23e990: goto L23e990;
-        case 0x23e9bc: goto L23e9bc;
-        case 0x23e904: goto L23e904;
-        case 0x23e930: goto L23e930;
-        case 0x23e95c: goto L23e95c;
-        case 0x23e988: goto L23e988;
-        case 0x23e9b4: goto L23e9b4;
-        case 0x23e9e0: goto L23e9e0;
-        case 0x23e9f8: goto L23e9f8;
-        case 0x23ea08: goto L23ea08;
-        case 0x23ea38: goto L23ea38;
-        case 0x23ea70: goto L23ea70;
-        case 0x23eaac: goto L23eaac;
-        case 0x23eae8: goto L23eae8;
-        case 0x23eb14: goto L23eb14;
-        case 0x23eb20: goto L23eb20;
-        case 0x23eb38: goto L23eb38;
-        case 0x23eb48: goto L23eb48;
-        case 0x23eb78: goto L23eb78;
-        case 0x23ebb0: goto L23ebb0;
-        case 0x23ebec: goto L23ebec;
-        case 0x23ec28: goto L23ec28;
-        case 0x23ec54: goto L23ec54;
-        case 0x23ec60: goto L23ec60;
-        case 0x23ec78: goto L23ec78;
-        case 0x23ec88: goto L23ec88;
-        case 0x23ecb8: goto L23ecb8;
-        case 0x23ecf0: goto L23ecf0;
-        case 0x23ed2c: goto L23ed2c;
-        case 0x23ed68: goto L23ed68;
-        case 0x23ed94: goto L23ed94;
-        case 0x23eda0: goto L23eda0;
-        case 0x23edb8: goto L23edb8;
-        case 0x23edd0: goto L23edd0;
-        case 0x23ede0: goto L23ede0;
-        case 0x23ee20: goto L23ee20;
-        case 0x23ee58: goto L23ee58;
-        case 0x23ee94: goto L23ee94;
-        case 0x23eed0: goto L23eed0;
-        case 0x23eefc: goto L23eefc;
-        case 0x23ef08: goto L23ef08;
-        case 0x23ef20: goto L23ef20;
-        case 0x23ef30: goto L23ef30;
-        case 0x23ef44: goto L23ef44;
-        case 0x23ef54: goto L23ef54;
-        case 0x23ef64: goto L23ef64;
-        case 0x23ef84: goto L23ef84;
-        case 0x23ef9c: goto L23ef9c;
-        case 0x23efac: goto L23efac;
-        case 0x23efc0: goto L23efc0;
-        case 0x23efd0: goto L23efd0;
-        case 0x23efe0: goto L23efe0;
-        case 0x23eff8: goto L23eff8;
-        case 0x23f008: goto L23f008;
-        case 0x23f01c: goto L23f01c;
-        case 0x23f02c: goto L23f02c;
-        case 0x23f03c: goto L23f03c;
-        case 0x23f054: goto L23f054;
-        case 0x23f074: goto L23f074;
-        case 0x23f09c: goto L23f09c;
-        case 0x23f0c8: goto L23f0c8;
-        case 0x23f0d4: goto L23f0d4;
-        case 0x23f0ec: goto L23f0ec;
-        case 0x23f108: goto L23f108;
-        case 0x23f118: goto L23f118;
-        case 0x23f138: goto L23f138;
-        case 0x23f148: goto L23f148;
-        case 0x23f174: goto L23f174;
-        case 0x23f180: goto L23f180;
-        case 0x23f198: goto L23f198;
-        case 0x23f1b4: goto L23f1b4;
-        case 0x23f1c4: goto L23f1c4;
-        case 0x23f1e4: goto L23f1e4;
-        case 0x23f1f4: goto L23f1f4;
-        case 0x23f220: goto L23f220;
-        case 0x23f22c: goto L23f22c;
-        case 0x23f244: goto L23f244;
-        case 0x23f26c: goto L23f26c;
-        case 0x23f298: goto L23f298;
-        case 0x23f2a4: goto L23f2a4;
-        case 0x23f2bc: goto L23f2bc;
-        case 0x23f2dc: goto L23f2dc;
-        case 0x23f300: goto L23f300;
-        case 0x23f32c: goto L23f32c;
-        case 0x23f338: goto L23f338;
-        case 0x23f350: goto L23f350;
-        case 0x23f36c: goto L23f36c;
-        case 0x23f38c: goto L23f38c;
-        case 0x23f39c: goto L23f39c;
-        case 0x23f3c8: goto L23f3c8;
-        case 0x23f3d4: goto L23f3d4;
-        case 0x23f404: goto L23f404;
-        case 0x23f444: goto L23f444;
-        case 0x23f478: goto L23f478;
-        case 0x23f4a0: goto L23f4a0;
-        case 0x23f4c4: goto L23f4c4;
-        case 0x23f4e8: goto L23f4e8;
-        case 0x23f50c: goto L23f50c;
-        default: break;
+            pc = Pointer<ScriptInstruction>(self->pc);
+            opcode = pc->opcode;
+            if (uint32_t(opcode) < 31)
+            {
+                jumpTable();
+                switch (opcode)
+                {
+                case 0:
+                case 22:
+                    break;
+                case 1:
+                    operand2 = pc->operand2;
+                    if (operand2 != 32)
+                    {
+                        if (operand2 != 16)
+                        {
+                            if (operand2 != 8)
+                            {
+                                if (operand2 != 4)
+                                {
+                                    if (operand2 != 2)
+                                    {
+                                        if (operand2 == 1)
+                                            CRunScript_push(self, *Pointer<uint64_t>(self->frameBase + (pc->operand << 3)));
+                                    }
+                                    else
+                                    {
+                                        CRunScript_pop(frame + 0x68, self);
+                                        n = chk_int(Pointer<ScriptStackValue>(frame + 0x68)->packed, self->curFunc) << 3;
+                                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase + (Pointer<ScriptInstruction>(self->pc)->operand << 3) + n));
+                                    }
+                                }
+                                else
+                                {
+                                    CRunScript_pop(frame + 0x70, self);
+                                    n2 = chk_int(Pointer<ScriptStackValue>(frame + 0x70)->packed, self->curFunc) << 3;
+                                    CRunScript_push(self, *Pointer<uint64_t>(Pointer<ScriptStackData>((Pointer<ScriptInstruction>(self->pc)->operand << 3) + self->frameBase)->value + n2));
+                                }
+                            }
+                            else
+                            {
+                                *Pointer<uint32_t>(self->frameBase + (pc->operand << 3)) = 1;
+                                CRunScript_push(self, *Pointer<uint64_t>(self->frameBase + (Pointer<ScriptInstruction>(self->pc)->operand << 3)));
+                            }
+                        }
+                        else
+                        {
+                            CRunScript_pop(frame + 0x78, self);
+                            n3 = chk_int(Pointer<ScriptStackValue>(frame + 0x78)->packed, self->curFunc) << 3;
+                            *Pointer<uint32_t>(self->frameBase + (Pointer<ScriptInstruction>(self->pc)->operand << 3) + n3) = 1;
+                            CRunScript_push(self, *Pointer<uint64_t>(self->frameBase + (Pointer<ScriptInstruction>(self->pc)->operand << 3) + n3));
+                        }
+                    }
+                    else
+                    {
+                        CRunScript_pop(frame + 0x80, self);
+                        n4 = chk_int(Pointer<ScriptStackValue>(frame + 0x80)->packed, self->curFunc) << 3;
+                        *Pointer<uint32_t>(Pointer<ScriptStackData>((Pointer<ScriptInstruction>(self->pc)->operand << 3) + self->frameBase)->value + n4) = 1;
+                        CRunScript_push(self, *Pointer<uint64_t>(Pointer<ScriptStackData>((Pointer<ScriptInstruction>(self->pc)->operand << 3) + self->frameBase)->value + n4));
+                    }
+                    break;
+                case 2:
+                    operand22 = pc->operand2;
+                    if (operand22 != 32)
+                    {
+                        if (operand22 != 16)
+                        {
+                            if (operand22 != 8)
+                            {
+                                if (operand22 != 4)
+                                {
+                                    if (operand22 != 2)
+                                    {
+                                        if (operand22 == 1)
+                                            CRunScript_push_ptr(self, self->frameBase + (pc->operand << 3));
+                                    }
+                                    else
+                                    {
+                                        CRunScript_pop(frame + 0x88, self);
+                                        n5 = chk_int(Pointer<ScriptStackValue>(frame + 0x88)->packed, self->curFunc) << 3;
+                                        CRunScript_push_ptr(self, self->frameBase + (Pointer<ScriptInstruction>(self->pc)->operand << 3) + n5);
+                                    }
+                                }
+                                else
+                                {
+                                    CRunScript_pop(frame + 0x90, self);
+                                    n6 = chk_int(Pointer<ScriptStackValue>(frame + 0x90)->packed, self->curFunc) << 3;
+                                    CRunScript_push_ptr(self, Pointer<ScriptStackData>((Pointer<ScriptInstruction>(self->pc)->operand << 3) + self->frameBase)->value + n6);
+                                }
+                            }
+                            else
+                                CRunScript_push_ptr(self, self->frameBase + (pc->operand << 3));
+                        }
+                        else
+                        {
+                            CRunScript_pop(frame + 0x98, self);
+                            n7 = chk_int(Pointer<ScriptStackValue>(frame + 0x98)->packed, self->curFunc) << 3;
+                            CRunScript_push_ptr(self, self->frameBase + (Pointer<ScriptInstruction>(self->pc)->operand << 3) + n7);
+                        }
+                    }
+                    else
+                    {
+                        CRunScript_pop(frame + 0xa0, self);
+                        n8 = chk_int(Pointer<ScriptStackValue>(frame + 0xa0)->packed, self->curFunc) << 3;
+                        CRunScript_push_ptr(self, Pointer<ScriptStackData>((Pointer<ScriptInstruction>(self->pc)->operand << 3) + self->frameBase)->value + n8);
+                    }
+                    break;
+                case 3:
+                    operand = pc->operand;
+                    if (operand == 1)
+                        CRunScript_push_int(self, pc->operand2);
+                    else if (operand == 3)
+                        CRunScript_push_str(self, self->code + pc->operand2);
+                    else if (operand == 2)
+                        CRunScript_push_float(self, asFloat(pc->operand2));
+                    break;
+                case 4:
+                    self->stackTop -= 8;
+                    break;
+                case 5:
+                    CRunScript_pop(frame + 0x50, self);
+                    CRunScript_pop(frame + 0xa8, self);
+                    scriptStackData = Pointer<ScriptStackData>(frame + 0x50);
+                    value = Pointer<ScriptStackData>(Member(ScriptStackData, value, frame + 0xac));
+                    value->type = scriptStackData->type;
+                    value->value = scriptStackData->value;
+                    CRunScript_push(self, Pointer<ScriptStackValue>(frame + 0x50)->packed);
+                    break;
+                case 6:
+                    CRunScript_pop(frame + 0x58, self);
+                    CRunScript_pop(frame + 0x60, self);
+                    type = Pointer<ScriptStackData>(frame + 0x60)->type;
+                    if (!type && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_int(self, Member(ScriptStackData, value, frame + 0x64) + Member(ScriptStackData, value, frame + 0x5c));
+                    else if (type == 1 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) + asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else if (!type && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, Float(int(Member(ScriptStackData, value, frame + 0x64))) + asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else if (type == 1 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) + Float(int(Member(ScriptStackData, value, frame + 0x5c))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f8e0), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 7:
+                    CRunScript_pop(frame + 0x58, self);
+                    CRunScript_pop(frame + 0x60, self);
+                    type2 = Pointer<ScriptStackData>(frame + 0x60)->type;
+                    if (!type2 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_int(self, Member(ScriptStackData, value, frame + 0x64) - Member(ScriptStackData, value, frame + 0x5c));
+                    else if (type2 == 1 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) - asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else if (!type2 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, Float(int(Member(ScriptStackData, value, frame + 0x64))) - asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else if (type2 == 1 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) - Float(int(Member(ScriptStackData, value, frame + 0x5c))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f920), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 8:
+                    CRunScript_pop(frame + 0x58, self);
+                    CRunScript_pop(frame + 0x60, self);
+                    type3 = Pointer<ScriptStackData>(frame + 0x60)->type;
+                    if (!type3 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_int(self, Member(ScriptStackData, value, frame + 0x64) * Member(ScriptStackData, value, frame + 0x5c));
+                    else if (type3 == 1 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) * asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else if (!type3 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, Float(int(Member(ScriptStackData, value, frame + 0x64))) * asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else if (type3 == 1 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) * Float(int(Member(ScriptStackData, value, frame + 0x5c))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f960), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 9:
+                    CRunScript_pop(frame + 0x58, self);
+                    n9 = frame + 0x5c;
+                    if (!Member(ScriptStackData, value, uint32_t(n9)))
+                        divby0error();
+                    CRunScript_pop(frame + 0x60, self);
+                    type4 = Pointer<ScriptStackData>(frame + 0x60)->type;
+                    if (!type4 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_int(self, int(Member(ScriptStackData, value, frame + 0x64)) / int(Member(ScriptStackData, value, uint32_t(n9))));
+                    else if (type4 == 1 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) / asFloat(Member(ScriptStackData, value, uint32_t(n9))));
+                    else if (!type4 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        CRunScript_push_float(self, Float(int(Member(ScriptStackData, value, frame + 0x64))) / asFloat(Member(ScriptStackData, value, uint32_t(n9))));
+                    else if (type4 == 1 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x64)) / Float(int(Member(ScriptStackData, value, uint32_t(n9)))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f990), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 10:
+                    CRunScript_pop(frame + 0xc0, self);
+                    chk_int2 = chk_int(Pointer<ScriptStackValue>(frame + 0xc0)->packed, self->curFunc);
+                    if (!chk_int2)
+                        modby0error();
+                    CRunScript_pop(frame + 0xc8, self);
+                    CRunScript_push_int(self, chk_int(Pointer<ScriptStackValue>(frame + 0xc8)->packed, self->curFunc) % chk_int2);
+                    break;
+                case 11:
+                    CRunScript_pop(frame + 0x58, self);
+                    type5 = Pointer<ScriptStackData>(frame + 0x58)->type;
+                    if (!type5)
+                        CRunScript_push_int(self, 0 - Member(ScriptStackData, value, frame + 0x5c));
+                    else if (type5 == 1)
+                        CRunScript_push_float(self, -asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f9d0), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 12:
+                    CRunScript_pop(frame + 0x58, self);
+                    type6 = Pointer<ScriptStackData>(frame + 0x58)->type;
+                    if (!type6)
+                        CRunScript_push_float(self, Float(int(Member(ScriptStackData, value, frame + 0x5c))));
+                    else if (type6 == 1)
+                        CRunScript_push_float(self, asFloat(Member(ScriptStackData, value, frame + 0x5c)));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29fac0), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 13:
+                    CRunScript_pop(frame + 0x58, self);
+                    type7 = Pointer<ScriptStackData>(frame + 0x58)->type;
+                    if (!type7)
+                        CRunScript_push_int(self, Member(ScriptStackData, value, frame + 0x5c));
+                    else if (type7 == 1)
+                        CRunScript_push_int(self, fptosi(asFloat(Member(ScriptStackData, value, frame + 0x5c))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29fb00), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 14:
+                    CRunScript_pop(frame + 0x58, self);
+                    CRunScript_pop(frame + 0x60, self);
+                    type8 = Pointer<ScriptStackData>(frame + 0x60)->type;
+                    if (!type8 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                    {
+                        value2 = Member(ScriptStackData, value, frame + 0x5c);
+                        value3 = Member(ScriptStackData, value, frame + 0x64);
+                        n10 = Pointer<ScriptInstruction>(self->pc)->operand - 40;
+                        if (uint32_t(n10) < 6)
+                        {
+                            jumpTable();
+                            switch (n10)
+                            {
+                            case 0:
+                                CRunScript_push_int(self, uint32_t(value2 ^ value3) < 1);
+                                break;
+                            case 1:
+                                CRunScript_push_int(self, (value2 ^ value3) != 0);
+                                break;
+                            case 2:
+                                CRunScript_push_int(self, value3 < value2);
+                                break;
+                            case 3:
+                                CRunScript_push_int(self, value2 < value3 ^ 1);
+                                break;
+                            case 4:
+                                CRunScript_push_int(self, value2 < value3);
+                                break;
+                            default:
+                                CRunScript_push_int(self, value3 < value2 ^ 1);
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (type8 == 1 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        {
+                            value4 = asFloat(Member(ScriptStackData, value, frame + 0x5c));
+                            value5 = asFloat(Member(ScriptStackData, value, frame + 0x64));
+                        }
+                        else if (!type8 && Pointer<ScriptStackData>(frame + 0x58)->type == 1)
+                        {
+                            value4 = asFloat(Member(ScriptStackData, value, frame + 0x5c));
+                            value5 = Float(int(Member(ScriptStackData, value, frame + 0x64)));
+                        }
+                        else if (type8 == 1 && !Pointer<ScriptStackData>(frame + 0x58)->type)
+                        {
+                            value4 = Float(int(Member(ScriptStackData, value, frame + 0x5c)));
+                            value5 = asFloat(Member(ScriptStackData, value, frame + 0x64));
+                        }
+                        else
+                        {
+                            fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f8a0), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                            game_exit2(-1);
+                        }
+                        n11 = Pointer<ScriptInstruction>(self->pc)->operand - 40;
+                        if (uint32_t(n11) < 6)
+                        {
+                            jumpTable();
+                            switch (n11)
+                            {
+                            case 0:
+                                n12 = 1;
+                                if (value4 != value5)
+                                    n12 = 0;
+                                CRunScript_push_int(self, n12 & 255);
+                                break;
+                            case 1:
+                                n13 = 1;
+                                if (value4 == value5)
+                                    n13 = 0;
+                                CRunScript_push_int(self, n13 & 255);
+                                break;
+                            case 2:
+                                n14 = 1;
+                                if (value5 >= value4)
+                                    n14 = 0;
+                                CRunScript_push_int(self, n14 & 255);
+                                break;
+                            case 3:
+                                n15 = 1;
+                                if (value5 > value4)
+                                    n15 = 0;
+                                CRunScript_push_int(self, n15 & 255);
+                                break;
+                            case 4:
+                                n16 = 1;
+                                if (value5 <= value4)
+                                    n16 = 0;
+                                CRunScript_push_int(self, n16 & 255);
+                                break;
+                            default:
+                                n17 = 1;
+                                if (value5 < value4)
+                                    n17 = 0;
+                                CRunScript_push_int(self, n17 & 255);
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                case 15:
+                    CRunScript_pop(frame + 0x50, self);
+                    if (self->callStackTop == self->callStackBase)
+                        goto L1;
+                    self->stackTop = self->frameBase;
+                    self->pc = CRunScript_ret_func(self);
+                    CRunScript_push(self, Pointer<ScriptStackValue>(frame + 0x50)->packed);
+                    break;
+                case 16:
+                    if (!self->skipping)
+                    {
+                        self->pc = self->code + pc->operand;
+                        loopTurned();
+                        continue;
+                    }
+                    break;
+                case 17:
+                    if (!self->skipping)
+                    {
+                        CRunScript_pop(frame + 0xb8, self);
+                        if (!is_true(Pointer<ScriptStackValue>(frame + 0xb8)->packed))
+                        {
+                            if (Pointer<ScriptInstruction>(self->pc)->operand2)
+                                CRunScript_push_int(self, 0);
+                            self->pc = self->code + Pointer<ScriptInstruction>(self->pc)->operand;
+                            loopTurned();
+                            continue;
+                        }
+                    }
+                    break;
+                case 18:
+                    if (!self->skipping)
+                    {
+                        CRunScript_pop(frame + 0xb0, self);
+                        if (is_true(Pointer<ScriptStackValue>(frame + 0xb0)->packed))
+                        {
+                            if (Pointer<ScriptInstruction>(self->pc)->operand2)
+                                CRunScript_push_int(self, 1);
+                            self->pc = self->code + Pointer<ScriptInstruction>(self->pc)->operand;
+                            loopTurned();
+                            continue;
+                        }
+                    }
+                    break;
+                case 19:
+                    self->pc = CRunScript_call_func(self, self->code + pc->operand2, pc);
+                    self->pc -= 12;
+                    break;
+                case 20:
+                    self->stackTop -= pc->operand << 3;
+                    print2(self->stackTop, Pointer<ScriptInstruction>(self->pc)->operand);
+                    break;
+                case 21:
+                    self->stackTop -= pc->operand << 3;
+                    if (!self->skipping)
+                        CRunScript_ext(self, self->stackTop, Pointer<ScriptInstruction>(self->pc)->operand);
+                    break;
+                case 23:
+                    if (!self->skipping)
+                    {
+                        self->pc = pc.address + 12;
+                        return;
+                    }
+                    break;
+                case 24:
+                    CRunScript_pop(frame + 0xd0, self);
+                    chk_int3 = chk_int(Pointer<ScriptStackValue>(frame + 0xd0)->packed, self->curFunc);
+                    CRunScript_pop(frame + 0xd8, self);
+                    CRunScript_push_int(self, chk_int3 & chk_int(Pointer<ScriptStackValue>(frame + 0xd8)->packed, self->curFunc));
+                    break;
+                case 25:
+                    CRunScript_pop(frame + 0xe0, self);
+                    chk_int4 = chk_int(Pointer<ScriptStackValue>(frame + 0xe0)->packed, self->curFunc);
+                    CRunScript_pop(frame + 0xe8, self);
+                    CRunScript_push_int(self, chk_int4 | chk_int(Pointer<ScriptStackValue>(frame + 0xe8)->packed, self->curFunc));
+                    break;
+                case 26:
+                    CRunScript_pop(frame + 0x58, self);
+                    if (!Pointer<ScriptStackData>(frame + 0x58)->type)
+                        CRunScript_push_int(self, (Member(ScriptStackData, value, frame + 0x5c) != 0 ^ 1) & 255);
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29fa90), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                case 27:
+                    self->finished = 1;
+                    self->pc = 0;
+                    return;
+                case 28:
+                    if (self->skipping)
+                    {
+                        self->skipping = 0;
+                        self->pc += 12;
+                        return;
+                    }
+                    break;
+                case 29:
+                    CRunScript_pop(frame + 0x58, self);
+                    type9 = Pointer<ScriptStackData>(frame + 0x58)->type;
+                    if (!type9)
+                        CRunScript_push_float(self, sinf(Float(int(Member(ScriptStackData, value, frame + 0x5c)))));
+                    else if (type9 == 1)
+                        CRunScript_push_float(self, sinf(asFloat(Member(ScriptStackData, value, frame + 0x5c))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29fa10), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                default:
+                    CRunScript_pop(frame + 0x58, self);
+                    type10 = Pointer<ScriptStackData>(frame + 0x58)->type;
+                    if (!type10)
+                        CRunScript_push_float(self, cosf(Float(int(Member(ScriptStackData, value, frame + 0x5c)))));
+                    else if (type10 == 1)
+                        CRunScript_push_float(self, cosf(asFloat(Member(ScriptStackData, value, frame + 0x5c))));
+                    else
+                    {
+                        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29fa50), int(Pointer<ScriptFunction>(self->curFunc)->name));
+                        game_exit2(-1);
+                    }
+                    break;
+                }
+            }
+            self->pc += 12;
+            loopTurned();
         }
-        call.open(0xf0, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10) = f[20];
-        r[17] = r[4];
-        DC_FIELD(CRunScript, pc, call.ram, r[4].uw[0]) = r[5].uw[0];
-    L23e0a0:
-        r[6].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[5].ud[0] = sx(DC_FIELD(ScriptInstruction, opcode, call.ram, r[6].uw[0]));
-        r[1].ud[0] = r[5].ud[0] < 0x1f ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[3].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29fb80;
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-            {
-                const uint32_t target = r[3].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x23f554: goto L23f554;
-                case 0x23e0d0: goto L23e0d0;
-                case 0x23e32c: goto L23e32c;
-                case 0x23e560: goto L23e560;
-                case 0x23e5d8: goto L23e5d8;
-                case 0x23e510: goto L23e510;
-                case 0x23e9e8: goto L23e9e8;
-                case 0x23eb28: goto L23eb28;
-                case 0x23ec68: goto L23ec68;
-                case 0x23eda8: goto L23eda8;
-                case 0x23ef10: goto L23ef10;
-                case 0x23f044: goto L23f044;
-                case 0x23f2ac: goto L23f2ac;
-                case 0x23f340: goto L23f340;
-                case 0x23e6e8: goto L23e6e8;
-                case 0x23f490: goto L23f490;
-                case 0x23e5ec: goto L23e5ec;
-                case 0x23e67c: goto L23e67c;
-                case 0x23e610: goto L23e610;
-                case 0x23f460: goto L23f460;
-                case 0x23f3dc: goto L23f3dc;
-                case 0x23f40c: goto L23f40c;
-                case 0x23f514: goto L23f514;
-                case 0x23ef8c: goto L23ef8c;
-                case 0x23efe8: goto L23efe8;
-                case 0x23f234: goto L23f234;
-                case 0x23f44c: goto L23f44c;
-                case 0x23f530: goto L23f530;
-                case 0x23f0dc: goto L23f0dc;
-                case 0x23f188: goto L23f188;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L23e0d0:
-            r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, r[6].uw[0]));
-            r[3].ud[0] = 0x20;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 0x10;
-                if (r[4].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 8;
-                    if (r[4].ud[0] != r[3].ud[0])
-                    {
-                        r[3].ud[0] = 4;
-                        if (r[4].ud[0] != r[3].ud[0])
-                        {
-                            r[3].ud[0] = 2;
-                            if (r[4].ud[0] != r[3].ud[0])
-                            {
-                                r[3].ud[0] = 1;
-                                if (r[4].ud[0] != r[3].ud[0])
-                                {
-                                    goto L23f554;
-                                }
-                                r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]) << 3);
-                                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]);
-                                r[4] = r[17];
-                                r[5].ud[0] = dword(call, r[2].uw[0]);
-                                if (call.callGuest(8, 0x23d9c0, 0x23e144)) // CRunScript::push
-                                    return;
-                            L23e144:
-                                goto L23f554;
-                            }
-                            r[4].ud[0] = sx(call.sp() + 0x68);
-                            r[5] = r[17];
-                            if (call.callGuest(8, 0x23db80, 0x23e15c)) // CRunScript::pop
-                                return;
-                        L23e15c:
-                            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x68);
-                            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                            if (call.callGuest(8, 0x23d740, 0x23e16c)) // chk_int
-                                return;
-                        L23e16c:
-                            r[4].ud[0] = sx(r[2].uw[0] << 3);
-                            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                            r[2].ud[0] = sx((DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]) + r[4].uw[0]);
-                            r[4] = r[17];
-                            r[5].ud[0] = dword(call, r[2].uw[0]);
-                            if (call.callGuest(8, 0x23d9c0, 0x23e198)) // CRunScript::push
-                                return;
-                        L23e198:
-                            goto L23f554;
-                        }
-                        r[4].ud[0] = sx(call.sp() + 0x70);
-                        r[5] = r[17];
-                        if (call.callGuest(8, 0x23db80, 0x23e1b0)) // CRunScript::pop
-                            return;
-                    L23e1b0:
-                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x70);
-                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                        if (call.callGuest(8, 0x23d740, 0x23e1c0)) // chk_int
-                            return;
-                    L23e1c0:
-                        r[4].ud[0] = sx(r[2].uw[0] << 3);
-                        r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, (r[3].uw[0] + DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0])) + 0x4));
-                        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                        r[4] = r[17];
-                        r[5].ud[0] = dword(call, r[2].uw[0]);
-                        if (call.callGuest(8, 0x23d9c0, 0x23e1f0)) // CRunScript::push
-                            return;
-                    L23e1f0:
-                        goto L23f554;
-                    }
-                    word(call, DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + (DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]) << 3)) = 1;
-                    r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                    r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]);
-                    r[4] = r[17];
-                    r[5].ud[0] = dword(call, r[2].uw[0]);
-                    if (call.callGuest(8, 0x23d9c0, 0x23e234)) // CRunScript::push
-                        return;
-                L23e234:
-                    goto L23f554;
-                }
-                r[4].ud[0] = sx(call.sp() + 0x78);
-                r[5] = r[17];
-                if (call.callGuest(8, 0x23db80, 0x23e24c)) // CRunScript::pop
-                    return;
-            L23e24c:
-                r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x78);
-                r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                if (call.callGuest(8, 0x23d740, 0x23e25c)) // chk_int
-                    return;
-            L23e25c:
-                r[3].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-                r[4].ud[0] = sx(r[2].uw[0] << 3);
-                word(call, (r[3].uw[0] + (DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3)) + r[4].uw[0]) = 1;
-                r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                r[2].ud[0] = sx((DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]) + r[4].uw[0]);
-                r[4] = r[17];
-                r[5].ud[0] = dword(call, r[2].uw[0]);
-                if (call.callGuest(8, 0x23d9c0, 0x23e2a8)) // CRunScript::push
-                    return;
-            L23e2a8:
-                goto L23f554;
-            }
-            r[4].ud[0] = sx(call.sp() + 0x80);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x23db80, 0x23e2c0)) // CRunScript::pop
-                return;
-        L23e2c0:
-            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x80);
-            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-            if (call.callGuest(8, 0x23d740, 0x23e2d0)) // chk_int
-                return;
-        L23e2d0:
-            r[3].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-            r[4].ud[0] = sx(r[2].uw[0] << 3);
-            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, ((DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3) + r[3].uw[0]) + 0x4));
-            word(call, r[2].uw[0] + r[4].uw[0]) = 1;
-            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, (r[3].uw[0] + DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0])) + 0x4) + r[4].uw[0]);
-            r[4] = r[17];
-            r[5].ud[0] = dword(call, r[2].uw[0]);
-            if (call.callGuest(8, 0x23d9c0, 0x23e324)) // CRunScript::push
-                return;
-        L23e324:
-            goto L23f554;
-        L23e32c:
-            r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, r[6].uw[0]));
-            r[3].ud[0] = 0x20;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 0x10;
-                if (r[4].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 8;
-                    if (r[4].ud[0] != r[3].ud[0])
-                    {
-                        r[3].ud[0] = 4;
-                        if (r[4].ud[0] != r[3].ud[0])
-                        {
-                            r[3].ud[0] = 2;
-                            if (r[4].ud[0] != r[3].ud[0])
-                            {
-                                r[3].ud[0] = 1;
-                                if (r[4].ud[0] != r[3].ud[0])
-                                {
-                                    goto L23f554;
-                                }
-                                r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]) << 3);
-                                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-                                r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                                r[4] = r[17];
-                                if (call.callGuest(8, 0x23dac0, 0x23e39c)) // CRunScript::push_ptr
-                                    return;
-                            L23e39c:
-                                goto L23f554;
-                            }
-                            r[4].ud[0] = sx(call.sp() + 0x88);
-                            r[5] = r[17];
-                            if (call.callGuest(8, 0x23db80, 0x23e3b4)) // CRunScript::pop
-                                return;
-                        L23e3b4:
-                            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x88);
-                            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                            if (call.callGuest(8, 0x23d740, 0x23e3c4)) // chk_int
-                                return;
-                        L23e3c4:
-                            r[4].ud[0] = sx(r[2].uw[0] << 3);
-                            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]);
-                            r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                            r[4] = r[17];
-                            if (call.callGuest(8, 0x23dac0, 0x23e3ec)) // CRunScript::push_ptr
-                                return;
-                        L23e3ec:
-                            goto L23f554;
-                        }
-                        r[4].ud[0] = sx(call.sp() + 0x90);
-                        r[5] = r[17];
-                        if (call.callGuest(8, 0x23db80, 0x23e404)) // CRunScript::pop
-                            return;
-                    L23e404:
-                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x90);
-                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                        if (call.callGuest(8, 0x23d740, 0x23e414)) // chk_int
-                            return;
-                    L23e414:
-                        r[4].ud[0] = sx(r[2].uw[0] << 3);
-                        r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, (r[3].uw[0] + DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0])) + 0x4));
-                        r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x23dac0, 0x23e440)) // CRunScript::push_ptr
-                            return;
-                    L23e440:
-                        goto L23f554;
-                    }
-                    r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]) << 3);
-                    r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-                    r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x23dac0, 0x23e464)) // CRunScript::push_ptr
-                        return;
-                L23e464:
-                    goto L23f554;
-                }
-                r[4].ud[0] = sx(call.sp() + 0x98);
-                r[5] = r[17];
-                if (call.callGuest(8, 0x23db80, 0x23e47c)) // CRunScript::pop
-                    return;
-            L23e47c:
-                r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x98);
-                r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                if (call.callGuest(8, 0x23d740, 0x23e48c)) // chk_int
-                    return;
-            L23e48c:
-                r[4].ud[0] = sx(r[2].uw[0] << 3);
-                r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]);
-                r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                r[4] = r[17];
-                if (call.callGuest(8, 0x23dac0, 0x23e4b4)) // CRunScript::push_ptr
-                    return;
-            L23e4b4:
-                goto L23f554;
-            }
-            r[4].ud[0] = sx(call.sp() + 0xa0);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x23db80, 0x23e4cc)) // CRunScript::pop
-                return;
-        L23e4cc:
-            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xa0);
-            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-            if (call.callGuest(8, 0x23d740, 0x23e4dc)) // chk_int
-                return;
-        L23e4dc:
-            r[4].ud[0] = sx(r[2].uw[0] << 3);
-            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])) << 3);
-            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, (r[3].uw[0] + DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0])) + 0x4));
-            r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[4] = r[17];
-            if (call.callGuest(8, 0x23dac0, 0x23e508)) // CRunScript::push_ptr
-                return;
-        L23e508:
-            goto L23f554;
-        L23e510:
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x23db80, 0x23e520)) // CRunScript::pop
-                return;
-        L23e520:
-            r[4].ud[0] = sx(call.sp() + 0xa8);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x23db80, 0x23e530)) // CRunScript::pop
-                return;
-        L23e530:
-            r[3].ud[0] = sx(call.sp() + 0x50);
-            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0xac));
-            f[1] = DC_MEMBER(ScriptStackData, type, call.ram, r[3].uw[0]);
-            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4);
-            DC_MEMBER(ScriptStackData, type, call.ram, r[2].uw[0]) = f[1];
-            DC_MEMBER(ScriptStackData, value, call.ram, r[2].uw[0] + 0x4) = f[0];
-            r[4] = r[17];
-            r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
-            if (call.callGuest(8, 0x23d9c0, 0x23e558)) // CRunScript::push
-                return;
-        L23e558:
-            goto L23f554;
-        L23e560:
-            r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]));
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[4] = r[17];
-                r[5].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, r[6].uw[0]));
-                if (call.callGuest(8, 0x23da10, 0x23e580)) // CRunScript::push_int
-                    return;
-            L23e580:
-                goto L23f554;
-            }
-            r[3].ud[0] = 3;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, r[6].uw[0]));
-                r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-                r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4] = r[17];
-                if (call.callGuest(8, 0x23da60, 0x23e5ac)) // CRunScript::push_str
-                    return;
-            L23e5ac:
-                goto L23f554;
-            }
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[4] = r[17];
-                f[12] = DC_FIELD(ScriptInstruction, operand2, call.ram, r[6].uw[0]);
-                if (call.callGuest(8, 0x23db20, 0x23e5d0)) // CRunScript::push_float
-                    return;
-            L23e5d0:
-                goto L23f554;
-            L23e5d8:
-                r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) - 0x8);
-                DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
-                goto L23f554;
-            L23e5ec:
-                r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-                if (r[3].ud[0] == 0)
-                {
-                    r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]));
-                    r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]) + r[4].uw[0]);
-                    DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-                    if (call.checkpoint(32, 0x23e0a0))
-                        return;
-                    goto L23e0a0;
-                L23e610:
-                    r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sx(call.sp() + 0xb0);
-                        r[5] = r[17];
-                        if (call.callGuest(8, 0x23db80, 0x23e62c)) // CRunScript::pop
-                            return;
-                    L23e62c:
-                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xb0);
-                        if (call.callGuest(8, 0x23d7b0, 0x23e638)) // is_true
-                            return;
-                    L23e638:
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
-                            if (r[3].ud[0] != 0)
-                            {
-                                r[4] = r[17];
-                                r[5].ud[0] = 1;
-                                if (call.callGuest(8, 0x23da10, 0x23e660)) // CRunScript::push_int
-                                    return;
-                            }
-                        L23e660:
-                            r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
-                            r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]) + r[4].uw[0]);
-                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-                            if (call.checkpoint(32, 0x23e0a0))
-                                return;
-                            goto L23e0a0;
-                        L23e67c:
-                            r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-                            if (r[3].ud[0] == 0)
-                            {
-                                r[4].ud[0] = sx(call.sp() + 0xb8);
-                                r[5] = r[17];
-                                if (call.callGuest(8, 0x23db80, 0x23e698)) // CRunScript::pop
-                                    return;
-                            L23e698:
-                                r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xb8);
-                                if (call.callGuest(8, 0x23d7b0, 0x23e6a4)) // is_true
-                                    return;
-                            L23e6a4:
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
-                                    if (r[3].ud[0] != 0)
-                                    {
-                                        r[4] = r[17];
-                                        r[5] = {};
-                                        if (call.callGuest(8, 0x23da10, 0x23e6cc)) // CRunScript::push_int
-                                            return;
-                                    }
-                                L23e6cc:
-                                    r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
-                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]) + r[4].uw[0]);
-                                    DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                    if (call.checkpoint(32, 0x23e0a0))
-                                        return;
-                                    goto L23e0a0;
-                                L23e6e8:
-                                    r[4].ud[0] = sx(call.sp() + 0x58);
-                                    r[5] = r[17];
-                                    if (call.callGuest(8, 0x23db80, 0x23e6f8)) // CRunScript::pop
-                                        return;
-                                L23e6f8:
-                                    r[4].ud[0] = sx(call.sp() + 0x60);
-                                    r[5] = r[17];
-                                    if (call.callGuest(8, 0x23db80, 0x23e708)) // CRunScript::pop
-                                        return;
-                                L23e708:
-                                    r[5].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
-                                    if (r[5].ud[0] == 0)
-                                    {
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            r[16].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                            r[6].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
-                                            r[5].ud[0] = sx(r[3].uw[0] - 0x28);
-                                            r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
-                                            if (r[1].ud[0] == 0)
-                                                goto L23f554;
-                                            r[3].ud[0] = 0x2a0000;
-                                            r[4].ud[0] = 0x29fb60;
-                                            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-                                            {
-                                                const uint32_t target = r[3].uw[0];
-                                                if (call.checkpoint(8, target))
-                                                    return;
-                                                if (call.jump(target))
-                                                    return;
-                                                switch (target)
-                                                {
-                                                case 0x23e75c: goto L23e75c;
-                                                case 0x23e778: goto L23e778;
-                                                case 0x23e794: goto L23e794;
-                                                case 0x23e7ac: goto L23e7ac;
-                                                case 0x23e7c8: goto L23e7c8;
-                                                case 0x23e7e0: goto L23e7e0;
-                                                default: break;
-                                                }
-                                                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                                                return;
-                                            }
-                                        L23e75c:
-                                            r[5].ud[0] = (r[16].ud[0] ^ r[6].ud[0]) < 0x1 ? 1 : 0;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23e770)) // CRunScript::push_int
-                                                return;
-                                        L23e770:
-                                            goto L23f554;
-                                        L23e778:
-                                            r[5].ud[0] = 0 < (r[16].ud[0] ^ r[6].ud[0]) ? 1 : 0;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23e78c)) // CRunScript::push_int
-                                                return;
-                                        L23e78c:
-                                            goto L23f554;
-                                        L23e794:
-                                            r[5].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23e7a4)) // CRunScript::push_int
-                                                return;
-                                        L23e7a4:
-                                            goto L23f554;
-                                        L23e7ac:
-                                            r[5].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-                                            r[5].ud[0] = r[5].ud[0] ^ 0x1;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23e7c0)) // CRunScript::push_int
-                                                return;
-                                        L23e7c0:
-                                            goto L23f554;
-                                        L23e7c8:
-                                            r[5].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23e7d8)) // CRunScript::push_int
-                                                return;
-                                        L23e7d8:
-                                            goto L23f554;
-                                        L23e7e0:
-                                            r[5].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                                            r[5].ud[0] = r[5].ud[0] ^ 0x1;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23e7f4)) // CRunScript::push_int
-                                                return;
-                                        L23e7f4:
-                                            goto L23f554;
-                                        }
-                                    }
-                                    r[4].ud[0] = 1;
-                                    if (r[5].ud[0] == r[4].ud[0])
-                                    {
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == r[4].ud[0])
-                                        {
-                                            f[20] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[21] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                            goto L23e8ac;
-                                        }
-                                    }
-                                    if (r[5].ud[0] == 0)
-                                    {
-                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        r[3].ud[0] = 1;
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            f[20] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                            f[21] = bozo::ps2f::fromInt(f[0]);
-                                            goto L23e8ac;
-                                        }
-                                    }
-                                    r[3].ud[0] = 1;
-                                    if (r[5].ud[0] == r[3].ud[0])
-                                    {
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[20] = bozo::ps2f::fromInt(f[0]);
-                                            f[21] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                            goto L23e8ac;
-                                        }
-                                    }
-                                    r[1].ud[0] = 0x250000;
-                                    r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                    r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                    r[2].ud[0] = 0x2a0000;
-                                    r[5].ud[0] = 0x29f8a0;
-                                    r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                    if (call.callGuest(8, 0x101bb8, 0x23e8a0)) // fprintf
-                                        return;
-                                L23e8a0:
-                                    r[4].ud[0] = sx(0xffffffff);
-                                    if (call.callGuest(8, 0x101770, 0x23e8ac)) // exit
-                                        return;
-                                L23e8ac:
-                                    r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
-                                    r[5].ud[0] = sx(r[3].uw[0] - 0x28);
-                                    r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                        r[3].ud[0] = 0x2a0000;
-                                        r[4].ud[0] = 0x29fb40;
-                                        r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-                                        {
-                                            const uint32_t target = r[3].uw[0];
-                                            if (call.checkpoint(8, target))
-                                                return;
-                                            if (call.jump(target))
-                                                return;
-                                            switch (target)
-                                            {
-                                            case 0x23e8e0: goto L23e8e0;
-                                            case 0x23e90c: goto L23e90c;
-                                            case 0x23e938: goto L23e938;
-                                            case 0x23e964: goto L23e964;
-                                            case 0x23e990: goto L23e990;
-                                            case 0x23e9bc: goto L23e9bc;
-                                            default: break;
-                                            }
-                                            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                                            return;
-                                        }
-                                    L23e8e0:
-                                        r[2].ud[0] = 1;
-                                        {
-                                            const bool c = bozo::ps2f::eq(f[20], f[21]);
-                                            call.leaveCondition(c);
-                                            if (c)
-                                                goto L23e8f4;
-                                        }
-                                        r[2] = {};
-                                    L23e8f4:
-                                        r[5].ud[0] = r[2].ud[0] & 0xff;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23e904)) // CRunScript::push_int
-                                            return;
-                                    L23e904:
-                                        goto L23f554;
-                                    L23e90c:
-                                        r[2].ud[0] = 1;
-                                        {
-                                            const bool c = bozo::ps2f::eq(f[20], f[21]);
-                                            call.leaveCondition(c);
-                                            if (!c)
-                                                goto L23e920;
-                                        }
-                                        r[2] = {};
-                                    L23e920:
-                                        r[5].ud[0] = r[2].ud[0] & 0xff;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23e930)) // CRunScript::push_int
-                                            return;
-                                    L23e930:
-                                        goto L23f554;
-                                    L23e938:
-                                        r[2].ud[0] = 1;
-                                        {
-                                            const bool c = bozo::ps2f::lt(f[21], f[20]);
-                                            call.leaveCondition(c);
-                                            if (c)
-                                                goto L23e94c;
-                                        }
-                                        r[2] = {};
-                                    L23e94c:
-                                        r[5].ud[0] = r[2].ud[0] & 0xff;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23e95c)) // CRunScript::push_int
-                                            return;
-                                    L23e95c:
-                                        goto L23f554;
-                                    L23e964:
-                                        r[2].ud[0] = 1;
-                                        {
-                                            const bool c = bozo::ps2f::le(f[21], f[20]);
-                                            call.leaveCondition(c);
-                                            if (c)
-                                                goto L23e978;
-                                        }
-                                        r[2] = {};
-                                    L23e978:
-                                        r[5].ud[0] = r[2].ud[0] & 0xff;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23e988)) // CRunScript::push_int
-                                            return;
-                                    L23e988:
-                                        goto L23f554;
-                                    L23e990:
-                                        r[2].ud[0] = 1;
-                                        {
-                                            const bool c = bozo::ps2f::le(f[21], f[20]);
-                                            call.leaveCondition(c);
-                                            if (!c)
-                                                goto L23e9a4;
-                                        }
-                                        r[2] = {};
-                                    L23e9a4:
-                                        r[5].ud[0] = r[2].ud[0] & 0xff;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23e9b4)) // CRunScript::push_int
-                                            return;
-                                    L23e9b4:
-                                        goto L23f554;
-                                    L23e9bc:
-                                        r[2].ud[0] = 1;
-                                        {
-                                            const bool c = bozo::ps2f::lt(f[21], f[20]);
-                                            call.leaveCondition(c);
-                                            if (!c)
-                                                goto L23e9d0;
-                                        }
-                                        r[2] = {};
-                                    L23e9d0:
-                                        r[5].ud[0] = r[2].ud[0] & 0xff;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23e9e0)) // CRunScript::push_int
-                                            return;
-                                    L23e9e0:
-                                        goto L23f554;
-                                    L23e9e8:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23e9f8)) // CRunScript::pop
-                                            return;
-                                    L23e9f8:
-                                        r[4].ud[0] = sx(call.sp() + 0x60);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ea08)) // CRunScript::pop
-                                            return;
-                                    L23ea08:
-                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                                r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23da10, 0x23ea38)) // CRunScript::push_int
-                                                    return;
-                                            L23ea38:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[3].ud[0] = 1;
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == r[3].ud[0])
-                                            {
-                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                                f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ea70)) // CRunScript::push_float
-                                                    return;
-                                            L23ea70:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            r[2].ud[0] = 1;
-                                            if (r[3].ud[0] == r[2].ud[0])
-                                            {
-                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                                f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23eaac)) // CRunScript::push_float
-                                                    return;
-                                            L23eaac:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[4].ud[0] == r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[0] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                                f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23eae8)) // CRunScript::push_float
-                                                    return;
-                                            L23eae8:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29f8e0;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23eb14)) // fprintf
-                                            return;
-                                    L23eb14:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23eb20)) // exit
-                                            return;
-                                    L23eb20:
-                                        goto L23f554;
-                                    L23eb28:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23eb38)) // CRunScript::pop
-                                            return;
-                                    L23eb38:
-                                        r[4].ud[0] = sx(call.sp() + 0x60);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23eb48)) // CRunScript::pop
-                                            return;
-                                    L23eb48:
-                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                                r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23da10, 0x23eb78)) // CRunScript::push_int
-                                                    return;
-                                            L23eb78:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[3].ud[0] = 1;
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == r[3].ud[0])
-                                            {
-                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ebb0)) // CRunScript::push_float
-                                                    return;
-                                            L23ebb0:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            r[2].ud[0] = 1;
-                                            if (r[3].ud[0] == r[2].ud[0])
-                                            {
-                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ebec)) // CRunScript::push_float
-                                                    return;
-                                            L23ebec:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[4].ud[0] == r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[0] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ec28)) // CRunScript::push_float
-                                                    return;
-                                            L23ec28:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29f920;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23ec54)) // fprintf
-                                            return;
-                                    L23ec54:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23ec60)) // exit
-                                            return;
-                                    L23ec60:
-                                        goto L23f554;
-                                    L23ec68:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ec78)) // CRunScript::pop
-                                            return;
-                                    L23ec78:
-                                        r[4].ud[0] = sx(call.sp() + 0x60);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ec88)) // CRunScript::pop
-                                            return;
-                                    L23ec88:
-                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                                r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23da10, 0x23ecb8)) // CRunScript::push_int
-                                                    return;
-                                            L23ecb8:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[3].ud[0] = 1;
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == r[3].ud[0])
-                                            {
-                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ecf0)) // CRunScript::push_float
-                                                    return;
-                                            L23ecf0:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            r[2].ud[0] = 1;
-                                            if (r[3].ud[0] == r[2].ud[0])
-                                            {
-                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ed2c)) // CRunScript::push_float
-                                                    return;
-                                            L23ed2c:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[4].ud[0] == r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ed68)) // CRunScript::push_float
-                                                    return;
-                                            L23ed68:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29f960;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23ed94)) // fprintf
-                                            return;
-                                    L23ed94:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23eda0)) // exit
-                                            return;
-                                    L23eda0:
-                                        goto L23f554;
-                                    L23eda8:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23edb8)) // CRunScript::pop
-                                            return;
-                                    L23edb8:
-                                        r[16].ud[0] = sx(call.sp() + 0x5c);
-                                        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, r[16].uw[0]));
-                                        if (r[2].ud[0] == 0)
-                                        {
-                                            if (call.callGuest(8, 0x23d7f0, 0x23edd0)) // divby0error
-                                                return;
-                                        }
-                                    L23edd0:
-                                        r[4].ud[0] = sx(call.sp() + 0x60);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ede0)) // CRunScript::pop
-                                            return;
-                                    L23ede0:
-                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, r[16].uw[0]));
-                                                bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                                                if (r[2].ud[0] == 0)
-                                                {
-                                                    call.ctx->pc = 0x23ee0c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                                                }
-                                                r[5].ud[0] = call.ctx->lo;
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23da10, 0x23ee20)) // CRunScript::push_int
-                                                    return;
-                                            L23ee20:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[3].ud[0] = 1;
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == r[3].ud[0])
-                                            {
-                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, r[16].uw[0]);
-                                                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ee58)) // CRunScript::push_float
-                                                    return;
-                                            L23ee58:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        if (r[4].ud[0] == 0)
-                                        {
-                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            r[2].ud[0] = 1;
-                                            if (r[3].ud[0] == r[2].ud[0])
-                                            {
-                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, r[16].uw[0]);
-                                                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23ee94)) // CRunScript::push_float
-                                                    return;
-                                            L23ee94:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[4].ud[0] == r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, r[16].uw[0]));
-                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
-                                                f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23db20, 0x23eed0)) // CRunScript::push_float
-                                                    return;
-                                            L23eed0:
-                                                goto L23f554;
-                                            }
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29f990;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23eefc)) // fprintf
-                                            return;
-                                    L23eefc:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23ef08)) // exit
-                                            return;
-                                    L23ef08:
-                                        goto L23f554;
-                                    L23ef10:
-                                        r[4].ud[0] = sx(call.sp() + 0xc0);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ef20)) // CRunScript::pop
-                                            return;
-                                    L23ef20:
-                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xc0);
-                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        if (call.callGuest(8, 0x23d740, 0x23ef30)) // chk_int
-                                            return;
-                                    L23ef30:
-                                        r[16] = r[2];
-                                        if (r[16].ud[0] == 0)
-                                        {
-                                            if (call.callGuest(8, 0x23d820, 0x23ef44)) // modby0error
-                                                return;
-                                        }
-                                    L23ef44:
-                                        r[4].ud[0] = sx(call.sp() + 0xc8);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ef54)) // CRunScript::pop
-                                            return;
-                                    L23ef54:
-                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xc8);
-                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        if (call.callGuest(8, 0x23d740, 0x23ef64)) // chk_int
-                                            return;
-                                    L23ef64:
-                                        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[16].uw[0]);
-                                        if (r[16].ud[0] == 0)
-                                        {
-                                            call.ctx->pc = 0x23ef70; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-                                        }
-                                        r[5].ud[0] = call.ctx->hi;
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23ef84)) // CRunScript::push_int
-                                            return;
-                                    L23ef84:
-                                        goto L23f554;
-                                    L23ef8c:
-                                        r[4].ud[0] = sx(call.sp() + 0xd0);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23ef9c)) // CRunScript::pop
-                                            return;
-                                    L23ef9c:
-                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xd0);
-                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        if (call.callGuest(8, 0x23d740, 0x23efac)) // chk_int
-                                            return;
-                                    L23efac:
-                                        r[16] = r[2];
-                                        r[4].ud[0] = sx(call.sp() + 0xd8);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23efc0)) // CRunScript::pop
-                                            return;
-                                    L23efc0:
-                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xd8);
-                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        if (call.callGuest(8, 0x23d740, 0x23efd0)) // chk_int
-                                            return;
-                                    L23efd0:
-                                        r[5].ud[0] = r[16].ud[0] & r[2].ud[0];
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23efe0)) // CRunScript::push_int
-                                            return;
-                                    L23efe0:
-                                        goto L23f554;
-                                    L23efe8:
-                                        r[4].ud[0] = sx(call.sp() + 0xe0);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23eff8)) // CRunScript::pop
-                                            return;
-                                    L23eff8:
-                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xe0);
-                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        if (call.callGuest(8, 0x23d740, 0x23f008)) // chk_int
-                                            return;
-                                    L23f008:
-                                        r[16] = r[2];
-                                        r[4].ud[0] = sx(call.sp() + 0xe8);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f01c)) // CRunScript::pop
-                                            return;
-                                    L23f01c:
-                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xe8);
-                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        if (call.callGuest(8, 0x23d740, 0x23f02c)) // chk_int
-                                            return;
-                                    L23f02c:
-                                        r[5].ud[0] = r[16].ud[0] | r[2].ud[0];
-                                        r[4] = r[17];
-                                        if (call.callGuest(8, 0x23da10, 0x23f03c)) // CRunScript::push_int
-                                            return;
-                                    L23f03c:
-                                        goto L23f554;
-                                    L23f044:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f054)) // CRunScript::pop
-                                            return;
-                                    L23f054:
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                            r[5].ud[0] = sx(0 - r[2].uw[0]);
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23f074)) // CRunScript::push_int
-                                                return;
-                                        L23f074:
-                                            goto L23f554;
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[3].ud[0] == r[2].ud[0])
-                                        {
-                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[12] = f[0] ^ 0x80000000;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23db20, 0x23f09c)) // CRunScript::push_float
-                                                return;
-                                        L23f09c:
-                                            goto L23f554;
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29f9d0;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23f0c8)) // fprintf
-                                            return;
-                                    L23f0c8:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23f0d4)) // exit
-                                            return;
-                                    L23f0d4:
-                                        goto L23f554;
-                                    L23f0dc:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f0ec)) // CRunScript::pop
-                                            return;
-                                    L23f0ec:
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[12] = bozo::ps2f::fromInt(f[0]);
-                                            if (call.callGuest(8, 0x11d8a0, 0x23f108)) // sinf
-                                                return;
-                                        L23f108:
-                                            r[4] = r[17];
-                                            f[12] = f[0];
-                                            if (call.callGuest(8, 0x23db20, 0x23f118)) // CRunScript::push_float
-                                                return;
-                                        L23f118:
-                                            goto L23f554;
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[3].ud[0] == r[2].ud[0])
-                                        {
-                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            if (call.callGuest(8, 0x11d8a0, 0x23f138)) // sinf
-                                                return;
-                                        L23f138:
-                                            r[4] = r[17];
-                                            f[12] = f[0];
-                                            if (call.callGuest(8, 0x23db20, 0x23f148)) // CRunScript::push_float
-                                                return;
-                                        L23f148:
-                                            goto L23f554;
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29fa10;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23f174)) // fprintf
-                                            return;
-                                    L23f174:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23f180)) // exit
-                                            return;
-                                    L23f180:
-                                        goto L23f554;
-                                    L23f188:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f198)) // CRunScript::pop
-                                            return;
-                                    L23f198:
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[12] = bozo::ps2f::fromInt(f[0]);
-                                            if (call.callGuest(8, 0x11d6b0, 0x23f1b4)) // cosf
-                                                return;
-                                        L23f1b4:
-                                            r[4] = r[17];
-                                            f[12] = f[0];
-                                            if (call.callGuest(8, 0x23db20, 0x23f1c4)) // CRunScript::push_float
-                                                return;
-                                        L23f1c4:
-                                            goto L23f554;
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[3].ud[0] == r[2].ud[0])
-                                        {
-                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            if (call.callGuest(8, 0x11d6b0, 0x23f1e4)) // cosf
-                                                return;
-                                        L23f1e4:
-                                            r[4] = r[17];
-                                            f[12] = f[0];
-                                            if (call.callGuest(8, 0x23db20, 0x23f1f4)) // CRunScript::push_float
-                                                return;
-                                        L23f1f4:
-                                            goto L23f554;
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29fa50;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23f220)) // fprintf
-                                            return;
-                                    L23f220:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23f22c)) // exit
-                                            return;
-                                    L23f22c:
-                                        goto L23f554;
-                                    L23f234:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f244)) // CRunScript::pop
-                                            return;
-                                    L23f244:
-                                        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[2].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = 0 < sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c)) ? 1 : 0;
-                                            r[2].ud[0] = r[2].ud[0] ^ 0x1;
-                                            r[5].ud[0] = r[2].ud[0] & 0xff;
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23f26c)) // CRunScript::push_int
-                                                return;
-                                        L23f26c:
-                                            goto L23f554;
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29fa90;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23f298)) // fprintf
-                                            return;
-                                    L23f298:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23f2a4)) // exit
-                                            return;
-                                    L23f2a4:
-                                        goto L23f554;
-                                    L23f2ac:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f2bc)) // CRunScript::pop
-                                            return;
-                                    L23f2bc:
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            f[12] = bozo::ps2f::fromInt(f[0]);
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23db20, 0x23f2dc)) // CRunScript::push_float
-                                                return;
-                                        L23f2dc:
-                                            goto L23f554;
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[3].ud[0] == r[2].ud[0])
-                                        {
-                                            r[4] = r[17];
-                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            if (call.callGuest(8, 0x23db20, 0x23f300)) // CRunScript::push_float
-                                                return;
-                                        L23f300:
-                                            goto L23f554;
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29fac0;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23f32c)) // fprintf
-                                            return;
-                                    L23f32c:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23f338)) // exit
-                                            return;
-                                    L23f338:
-                                        goto L23f554;
-                                    L23f340:
-                                        r[4].ud[0] = sx(call.sp() + 0x58);
-                                        r[5] = r[17];
-                                        if (call.callGuest(8, 0x23db80, 0x23f350)) // CRunScript::pop
-                                            return;
-                                    L23f350:
-                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            r[5].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23da10, 0x23f36c)) // CRunScript::push_int
-                                                return;
-                                        L23f36c:
-                                            goto L23f554;
-                                        }
-                                        r[2].ud[0] = 1;
-                                        if (r[3].ud[0] == r[2].ud[0])
-                                        {
-                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
-                                            if (call.callGuest(8, 0x1110b0, 0x23f38c)) // fptosi
-                                                return;
-                                        L23f38c:
-                                            r[4] = r[17];
-                                            r[5] = r[2];
-                                            if (call.callGuest(8, 0x23da10, 0x23f39c)) // CRunScript::push_int
-                                                return;
-                                        L23f39c:
-                                            goto L23f554;
-                                        }
-                                        r[1].ud[0] = 0x250000;
-                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-                                        r[2].ud[0] = 0x2a0000;
-                                        r[5].ud[0] = 0x29fb00;
-                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
-                                        if (call.callGuest(8, 0x101bb8, 0x23f3c8)) // fprintf
-                                            return;
-                                    L23f3c8:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x101770, 0x23f3d4)) // exit
-                                            return;
-                                    L23f3d4:
-                                        goto L23f554;
-                                    L23f3dc:
-                                        r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]) << 3);
-                                        r[2].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) - r[3].uw[0]);
-                                        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
-                                        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-                                        r[5].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[2].uw[0]));
-                                        if (call.callGuest(8, 0x23d850, 0x23f404)) // print
-                                            return;
-                                    L23f404:
-                                        goto L23f554;
-                                    L23f40c:
-                                        r[4].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[6].uw[0]) << 3);
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) - r[4].uw[0]);
-                                        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-                                        if (r[3].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-                                            r[4] = r[17];
-                                            r[5].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-                                            r[6].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, r[2].uw[0]));
-                                            if (call.callGuest(8, 0x23dd00, 0x23f444)) // CRunScript::ext
-                                                return;
-                                        L23f444:
-                                            goto L23f554;
-                                        L23f44c:
-                                            r[3].ud[0] = 1;
-                                            DC_FIELD(CRunScript, finished, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = 0;
-                                            goto L23f568;
-                                        L23f460:
-                                            r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand2, call.ram, r[6].uw[0]));
-                                            r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-                                            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                                            r[4] = r[17];
-                                            if (call.callGuest(8, 0x23dbb0, 0x23f478)) // CRunScript::call_func
-                                                return;
-                                        L23f478:
-                                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[2].uw[0];
-                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) - 0xc);
-                                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                            goto L23f554;
-                                        L23f490:
-                                            r[4].ud[0] = sx(call.sp() + 0x50);
-                                            r[5] = r[17];
-                                            if (call.callGuest(8, 0x23db80, 0x23f4a0)) // CRunScript::pop
-                                                return;
-                                        L23f4a0:
-                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]));
-                                            r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackBase, call.ram, r[17].uw[0]));
-                                            if (r[3].ud[0] != r[2].ud[0])
-                                            {
-                                                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-                                                DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
-                                                r[4] = r[17];
-                                                if (call.callGuest(8, 0x23dcc0, 0x23f4c4)) // CRunScript::ret_func
-                                                    return;
-                                            L23f4c4:
-                                                DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[2].uw[0];
-                                            }
-                                            else
-                                            {
-                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x54));
-                                                DC_FIELD(CRunScript, result, call.ram, r[17].uw[0]) = r[2].uw[0];
-                                                r[4] = r[17];
-                                                r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
-                                                if (call.callGuest(8, 0x23d9c0, 0x23f4e8)) // CRunScript::push
-                                                    return;
-                                            L23f4e8:
-                                                DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = 0;
-                                                r[3].ud[0] = 1;
-                                                DC_FIELD(CRunScript, finished, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                                goto L23f568;
-                                            }
-                                            r[4] = r[17];
-                                            r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
-                                            if (call.callGuest(8, 0x23d9c0, 0x23f50c)) // CRunScript::push
-                                                return;
-                                        L23f50c:
-                                            goto L23f554;
-                                        L23f514:
-                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-                                            if (r[3].ud[0] == 0)
-                                            {
-                                                r[3].ud[0] = sx(r[6].uw[0] + 0xc);
-                                                DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                                goto L23f568;
-                                            L23f530:
-                                                r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-                                                if (r[3].ud[0] != 0)
-                                                {
-                                                    DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]) = 0;
-                                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) + 0xc);
-                                                    DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-                                                    goto L23f568;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    L23f554:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) + 0xc);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        if (call.checkpoint(32, 0x23e0a0))
-            return;
-        goto L23e0a0;
-    L23f568:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10);
-        call.close(0xf0, saves);
+    L1:
+        self->result = Member(ScriptStackData, value, frame + 0x54);
+        CRunScript_push(self, Pointer<ScriptStackValue>(frame + 0x50)->packed);
+        self->pc = 0;
+        self->finished = 1;
     }
-    DC_RESUMES(0x23e080, 0x23f554, 0x23e0d0, 0x23e32c, 0x23e560, 0x23e5d8, 0x23e510, 0x23e9e8, 0x23eb28, 0x23ec68,
-               0x23eda8, 0x23ef10, 0x23f044, 0x23f2ac, 0x23f340, 0x23e6e8, 0x23f490, 0x23e5ec, 0x23e67c, 0x23e610,
-               0x23f460, 0x23f3dc, 0x23f40c, 0x23f514, 0x23ef8c, 0x23efe8, 0x23f234, 0x23f44c, 0x23f530, 0x23f0dc,
-               0x23f188, 0x23e144, 0x23e15c, 0x23e16c, 0x23e198, 0x23e1b0, 0x23e1c0, 0x23e1f0, 0x23e234, 0x23e24c,
-               0x23e25c, 0x23e2a8, 0x23e2c0, 0x23e2d0, 0x23e324, 0x23e39c, 0x23e3b4, 0x23e3c4, 0x23e3ec, 0x23e404,
-               0x23e414, 0x23e440, 0x23e464, 0x23e47c, 0x23e48c, 0x23e4b4, 0x23e4cc, 0x23e4dc, 0x23e508, 0x23e520,
-               0x23e530, 0x23e558, 0x23e580, 0x23e5ac, 0x23e5d0, 0x23e0a0, 0x23e62c, 0x23e638, 0x23e660, 0x23e698,
-               0x23e6a4, 0x23e6cc, 0x23e6f8, 0x23e708, 0x23e75c, 0x23e778, 0x23e794, 0x23e7ac, 0x23e7c8, 0x23e7e0,
-               0x23e770, 0x23e78c, 0x23e7a4, 0x23e7c0, 0x23e7d8, 0x23e7f4, 0x23e8a0, 0x23e8ac, 0x23e8e0, 0x23e90c,
-               0x23e938, 0x23e964, 0x23e990, 0x23e9bc, 0x23e904, 0x23e930, 0x23e95c, 0x23e988, 0x23e9b4, 0x23e9e0,
-               0x23e9f8, 0x23ea08, 0x23ea38, 0x23ea70, 0x23eaac, 0x23eae8, 0x23eb14, 0x23eb20, 0x23eb38, 0x23eb48,
-               0x23eb78, 0x23ebb0, 0x23ebec, 0x23ec28, 0x23ec54, 0x23ec60, 0x23ec78, 0x23ec88, 0x23ecb8, 0x23ecf0,
-               0x23ed2c, 0x23ed68, 0x23ed94, 0x23eda0, 0x23edb8, 0x23edd0, 0x23ede0, 0x23ee20, 0x23ee58, 0x23ee94,
-               0x23eed0, 0x23eefc, 0x23ef08, 0x23ef20, 0x23ef30, 0x23ef44, 0x23ef54, 0x23ef64, 0x23ef84, 0x23ef9c,
-               0x23efac, 0x23efc0, 0x23efd0, 0x23efe0, 0x23eff8, 0x23f008, 0x23f01c, 0x23f02c, 0x23f03c, 0x23f054,
-               0x23f074, 0x23f09c, 0x23f0c8, 0x23f0d4, 0x23f0ec, 0x23f108, 0x23f118, 0x23f138, 0x23f148, 0x23f174,
-               0x23f180, 0x23f198, 0x23f1b4, 0x23f1c4, 0x23f1e4, 0x23f1f4, 0x23f220, 0x23f22c, 0x23f244, 0x23f26c,
-               0x23f298, 0x23f2a4, 0x23f2bc, 0x23f2dc, 0x23f300, 0x23f32c, 0x23f338, 0x23f350, 0x23f36c, 0x23f38c,
-               0x23f39c, 0x23f3c8, 0x23f3d4, 0x23f404, 0x23f444, 0x23f478, 0x23f4a0, 0x23f4c4, 0x23f4e8, 0x23f50c);
     DC_WAITS_FOR(0x23e080, kEdEventScript);
 
     // CRunScript::resume(): it calls CRunScript::exe.
-    DC_ROUTINE(0x23de40, "resume__10CRunScriptFv", calls, none)
+    DC_FUNCTION(0x23de40, "resume__10CRunScriptFv", void, CRunScript_resume, (Pointer<decomp::CRunScript> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23de5c: goto L23de5c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[4].uw[0]));
-        if (r[5].ud[0] != 0)
-        {
-            if (call.callGuest(8, 0x23e080, 0x23de5c)) // CRunScript::exe
-                return;
-        }
-    L23de5c:
-        call.close(0x10, saves);
+        int pc = self->pc;
+        if (!pc)
+            return;
+        CRunScript_exe(self, pc);
     }
-    DC_RESUMES(0x23de40, 0x23de5c);
     DC_WAITS_FOR(0x23de40, kEdEventScript);
 
     // CRunScript::CRunScript(): a leaf (no calls).

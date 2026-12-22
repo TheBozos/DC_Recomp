@@ -41,199 +41,53 @@ namespace dc::game
     // and 0x1E2E9E0 cleared, DataLoad; a wait; the script (0x1DDFE60) loaded; the fade at 128 going out. Then the
     // run's words: not ending, 0 frames, gp - 0x6444 set, the title's spin from gp - 0x7EEC (1.57), its menu shown,
     // the title's fade, its wait, Atla's light pulse and scene A's once-only thunder cleared.
-    DC_OVERLAY_ROUTINE(title, 0x1dc8c50, "RushInit__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc8c50, "RushInit__Fv", void, RushInit, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        // SetDataBuffer(alloc, size): the six buffers, their return sites, and v0 as the original leaves it (the
+        static constexpr int kBuffers0[] = {0x1e3d020, 0x1e50ac0, 0x1defeb0, 0x1e50ad0, 0x1e50ae0, 0x2ab030};
+        static constexpr int kBuffers1[] = {0x77a10, 0x7530, 0x3f7a0, 0x7530, 0x2710, 0x3d090};
         // size's lui, else the address's).
-        static constexpr uint32_t kBuffers[6][4] = {
-            {0x1e3d020, 0x77a10, 0x1dc8c80, 0x70000},   {0x1e50ac0, 0x7530, 0x1dc8c94, 0x1e50000},
-            {0x1defeb0, 0x3f7a0, 0x1dc8cac, 0x30000},   {0x1e50ad0, 0x7530, 0x1dc8cc0, 0x1e50000},
-            {0x1e50ae0, 0x2710, 0x1dc8cd4, 0x1e50000}, {0x2ab030, 0x3d090, 0x1dc8cec, 0x30000}};
-        uint32_t buffer = 0;
-        switch (call.from)
+        uint32_t n = 0;
+        wait_now_loading_vsync();
+        InitializeDataBuffer();
+        while (n < 6)
         {
-        case 0x1dc8c60: goto waited;
-        case 0x1dc8c68: goto buffers;
-        case 0x1dc8c80: buffer = 1; goto buffers;
-        case 0x1dc8c94: buffer = 2; goto buffers;
-        case 0x1dc8cac: buffer = 3; goto buffers;
-        case 0x1dc8cc0: buffer = 4; goto buffers;
-        case 0x1dc8cd4: buffer = 5; goto buffers;
-        case 0x1dc8cec: goto packets;
-        case 0x1dc8d00: goto distance;
-        case 0x1dc8d18: goto height;
-        case 0x1dc8d2c: goto follow;
-        case 0x1dc8d4c: goto step;
-        case 0x1dc8d60: goto render;
-        case 0x1dc8d88: goto waited2;
-        case 0x1dc8d90: goto sound;
-        case 0x1dc8da8: goto soundBuffer;
-        case 0x1dc8db4: goto soundSet;
-        case 0x1dc8dc0: goto ambience;
-        case 0x1dc8dcc: goto voices;
-        case 0x1dc8dd8: goto music;
-        case 0x1dc8de0: goto tune;
-        case 0x1dc8dec: goto waited3;
-        case 0x1dc8df4: goto reads;
-        case 0x1dc8dfc: goto started;
-        case 0x1dc8e14: goto loaded;
-        case 0x1dc8e1c: goto script;
-        case 0x1dc8e34: goto fade;
-        case 0x1dc8e4c: goto fadeOut;
-        case 0x1dc8e68: goto done;
-        default: break;
+            SetDataBuffer(kBuffers0[int(n)], kBuffers1[int(n)]);
+            n++;
         }
-        call.open(0x10, saves);
-        if (call.callGuest(8, kWaitLoading, 0x1dc8c60))
-            return;
-    waited:
-        if (call.callGuest(8, 0x125990, 0x1dc8c68)) // InitializeDataBuffer
-            return;
-    buffers:
-        for (; buffer < 6; ++buffer)
-        {
-            r[4].ud[0] = sx(kBuffers[buffer][0]);
-            r[5].ud[0] = kBuffers[buffer][1];
-            r[2].ud[0] = kBuffers[buffer][3];
-            if (call.callGuest(8, kSetDataBuffer, kBuffers[buffer][2]))
-                return;
-        }
-    packets:
-        r[4].ud[0] = 0xc350;
-        r[2].ud[0] = 0x50000;
-        r[5].ud[0] = 0x57e40;
-        if (call.callGuest(8, 0x125ae0, 0x1dc8d00)) // SetPacketReadBuffer
-            return;
-    distance:
-        r[2].ud[0] = 0x42a00000;
-        f[12] = 0x42a00000; // 80
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        if (call.callGuest(8, 0x124b70, 0x1dc8d18)) // CCameraFollow::SetDistance
-            return;
-    height:
-        f[12] = 0;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        if (call.callGuest(8, 0x124bb0, 0x1dc8d2c)) // CCameraFollow::SetHeight
-            return;
-    follow:
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        if (call.callGuest(8, 0x124ae0, 0x1dc8d4c)) // CCameraFollow::SetFollow
-            return;
-    step:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kCamera);
-        r[5] = {};
-        if (call.callGuest(8, 0x1247d0, 0x1dc8d60)) // CCameraFollow::Step
-            return;
-    render:
-        r[2].ud[0] = 0x44480000;
-        f[12] = 0x44480000; // 800
-        r[2].ud[0] = 0x40c00000;
-        f[13] = 0x40c00000; // 6
-        r[2].ud[0] = 0xffff;
-        f[0] = 0xffff;
-        f[14] = bozo::ps2f::fromInt(f[0]);
-        if (call.callGuest(8, 0x12d6e0, 0x1dc8d88)) // MGSetRenderInfo
-            return;
-    waited2:
-        if (call.callGuest(8, kWaitLoading, 0x1dc8d90))
-            return;
-    sound:
-        r[4].ud[0] = 4;
-        r[5].ud[0] = 0x1e;
-        r[6] = r[4];
-        r[7].ud[0] = 5;
-        if (call.callGuest(8, 0x159200, 0x1dc8da8)) // SndInitialize
-            return;
-    soundBuffer:
-        r[4].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x159630, 0x1dc8db4)) // SndSetReadBuffer
-            return;
-    soundSet:
-        r[4].ud[0] = 0x135;
-        if (call.callGuest(8, 0x15a4f0, 0x1dc8dc0)) // SndSoundLoad
-            return;
-    ambience:
-        r[4] = {};
-        if (call.callGuest(8, 0x15b110, 0x1dc8dcc)) // SndAmbientPlay
-            return;
-    voices:
-        r[4] = {};
-        if (call.callGuest(8, 0x15b3f0, 0x1dc8dd8)) // SndVoiceLoad
-            return;
-    music:
-        if (call.callGuest(8, 0x159930, 0x1dc8de0)) // SndBgmInit
-            return;
-    tune:
-        r[4].ud[0] = 0x19;
-        if (call.callGuest(8, 0x159960, 0x1dc8dec)) // SndBgmLoad
-            return;
-    waited3:
-        if (call.callGuest(8, kWaitLoading, 0x1dc8df4))
-            return;
-    reads:
-        if (call.callGuest(8, 0x13ecc0, 0x1dc8dfc)) // StartReadBG
-            return;
-    started:
-        r[1].ud[0] = 0x1e30000;
-        titleScript(call.ram).dataLoad = 0;
-        r[1].ud[0] = 0x1e30000;
-        titleScript(call.ram).initAct = 0;
-        if (call.callGuest(8, kDataLoad, 0x1dc8e14))
-            return;
-    loaded:
-        if (call.callGuest(8, kWaitLoading, 0x1dc8e1c))
-            return;
-    script:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kScript);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddfe60);
-        if (call.callGuest(8, 0x1dabd80, 0x1dc8e34)) // CScript::Load
-            return;
-    fade:
-        r[2].ud[0] = 0x43000000;
-        f[12] = 0x43000000; // 128
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kFade);
-        if (call.callGuest(8, 0x1dad220, 0x1dc8e4c)) // CDispFade::FadeInit
-            return;
-    fadeOut:
-        r[2].ud[0] = 0x43000000;
-        f[12] = 0x43000000;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kFade);
-        r[5] = {};
-        if (call.callGuest(8, 0x1dad1e0, 0x1dc8e68)) // CDispFade::FadeOutStart
-            return;
-    done:
+        SetPacketReadBuffer(50000, 360000);
+        CCameraFollow_SetDistance(kCamera, 80.0f);
+        CCameraFollow_SetHeight(kCamera, 0.0f);
+        CCameraFollow_SetFollow(kCamera, 0.0f, 0.0f, 0.0f);
+        CCameraFollow_Step(kCamera, 0);
+        MGSetRenderInfo(800.0f, 6.0f, Float(65535));
+        wait_now_loading_vsync();
+        SndInitialize(4, 30, 4, 5);
+        SndSetReadBuffer(w.readBuffer);
+        SndSoundLoad(309);
+        SndAmbientPlay(0);
+        SndVoiceLoad(0);
+        SndBgmInit();
+        SndBgmLoad(25);
+        wait_now_loading_vsync();
+        StartReadBG();
+        titleScript().dataLoad = 0;
+        titleScript().initAct = 0;
+        DataLoad();
+        wait_now_loading_vsync();
+        CScript_Load(kScript, 0x1ddfe60);
+        CDispFade_FadeInit(kFade, 128.0f);
+        CDispFade_FadeOutStart(kFade, 128.0f, 0);
         w.rushEnding = 0;
         w.rushFrames = 0;
-        r[3].ud[0] = 1;
         w.rushWord = 1;
-        f[0] = gpWord(call, -0x7eec);
-        w.titleSpin = f[0];
+        w.titleSpin = *Pointer<uint32_t>(0x2a1904);
         w.titleMenuShown = 1;
         w.titleStartAlpha = 0;
         w.titleStartWait = 0;
         w.atraLightPhase = 0;
         w.titleThunderOnce = 0;
-        call.close(0x10, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc8c50, 0x1dc8c60, 0x1dc8c68, 0x1dc8c80, 0x1dc8c94, 0x1dc8cac, 0x1dc8cc0, 0x1dc8cd4,
-                       0x1dc8cec, 0x1dc8d00, 0x1dc8d18, 0x1dc8d2c, 0x1dc8d4c, 0x1dc8d60, 0x1dc8d88, 0x1dc8d90,
-                       0x1dc8da8, 0x1dc8db4, 0x1dc8dc0, 0x1dc8dcc, 0x1dc8dd8, 0x1dc8de0, 0x1dc8dec, 0x1dc8df4,
-                       0x1dc8dfc, 0x1dc8e14, 0x1dc8e1c, 0x1dc8e34, 0x1dc8e4c, 0x1dc8e68);
     DC_OVERLAY_WAITS(title, 0x1dc8c50);
 
     // bool RushLoop(): the reads served, the script stepped, DataLoad, the motion, the draw, the fade's in and out,
@@ -241,190 +95,50 @@ namespace dc::game
     // music's fade (SndBgmFadeOut(32, 0)): ending. Ending, the frames count up by 8 to 128, then the reads waited
     // out, the screen black (0x12E090(0, 0, 0, 128)), the SEs, music and ambience stopped, a sound step, and true.
     // The script's end (0x1E2E9D0) does the same without the count. Else a sound step, and false.
-    DC_OVERLAY_ROUTINE(title, 0x1dc8eb0, "RushLoop__Fv", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dc8eb0, "RushLoop__Fv", int, RushLoop, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        // The end's return sites (the reads' wait, its loop head, black, the SEs, the music, the ambience, the step):
-        // after the frame count, or at the script's end.
-        static constexpr uint32_t kEnd[7] = {0x1dc8fb8, 0x1dc8fb0, 0x1dc8fe0, 0x1dc8fe8, 0x1dc8ff0, 0x1dc8ff8,
-                                             0x1dc9000};
-        static constexpr uint32_t kScriptEnd[7] = {0x1dc9024, 0x1dc901c, 0x1dc904c, 0x1dc9054, 0x1dc905c, 0x1dc9064,
-                                                   0x1dc906c};
-        const uint32_t *end = kEnd;
-        switch (call.from)
+        int rushFrames;
+        ReadBG();
+        CScript_Step(kScript);
+        DataLoad();
+        MotionProcess_title();
+        DrawProcess_title();
+        CDispFade_FadeIn(kFade, 0);
+        CDispFade_FadeOut(kFade, 0);
+        SoundProcess_title();
+        if (!w.rushEnding && CGamePad_Down(0x1cbc540, 2048))
         {
-        case 0x1dc8ec0: goto served;
-        case 0x1dc8ed0: goto stepped;
-        case 0x1dc8ed8: goto loaded;
-        case 0x1dc8ee0: goto moved;
-        case 0x1dc8ee8: goto drawn;
-        case 0x1dc8efc: goto fadedIn;
-        case 0x1dc8f10: goto fadedOut;
-        case 0x1dc8f18: goto sounded;
-        case 0x1dc8f38: goto start;
-        case 0x1dc8f40: goto sync;
-        case 0x1dc8f48: goto synced;
-        case 0x1dc8f6c: goto fading;
-        case 0x1dc8f84: goto ending;
-        case 0x1dc8fb0: goto endSync;
-        case 0x1dc8fb8: goto endSynced;
-        case 0x1dc8fe0: goto black;
-        case 0x1dc8fe8: goto silent;
-        case 0x1dc8ff0: goto musicStopped;
-        case 0x1dc8ff8: goto ambienceStopped;
-        case 0x1dc9000: goto ended;
-        case 0x1dc901c: end = kScriptEnd; goto endSync;
-        case 0x1dc9024: end = kScriptEnd; goto endSynced;
-        case 0x1dc904c: end = kScriptEnd; goto black;
-        case 0x1dc9054: end = kScriptEnd; goto silent;
-        case 0x1dc905c: end = kScriptEnd; goto musicStopped;
-        case 0x1dc9064: end = kScriptEnd; goto ambienceStopped;
-        case 0x1dc906c: goto ended;
-        case 0x1dc9080: goto running;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x13ece0, 0x1dc8ec0)) // ReadBG
-            return;
-    served:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kScript);
-        if (call.callGuest(8, 0x1dabee0, 0x1dc8ed0)) // CScript::Step
-            return;
-    stepped:
-        if (call.callGuest(8, kDataLoad, 0x1dc8ed8))
-            return;
-    loaded:
-        if (call.callGuest(8, 0x1dc90a0, 0x1dc8ee0)) // MotionProcess
-            return;
-    moved:
-        if (call.callGuest(8, 0x1dc9e70, 0x1dc8ee8)) // DrawProcess
-            return;
-    drawn:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kFade);
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x1dad430, 0x1dc8efc)) // CDispFade::FadeIn
-            return;
-    fadedIn:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kFade);
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x1dad250, 0x1dc8f10)) // CDispFade::FadeOut
-            return;
-    fadedOut:
-        if (call.callGuest(8, 0x1dca1c0, 0x1dc8f18)) // SoundProcess
-            return;
-    sounded:
-        r[2].ud[0] = w.rushEnding;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(0x1cbc540);
-            r[5].ud[0] = 0x800;
-            if (call.callGuest(8, 0x12b870, 0x1dc8f38)) // CGamePad::Down
-                return;
-        start:
-            if (r[2].ud[0] != 0)
+            do
             {
-                for (;;)
-                {
-                sync:
-                    if (call.callGuest(8, kReadBGSync, 0x1dc8f48))
-                        return;
-                synced:
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1dc8f40))
-                        return;
-                }
-                r[2].ud[0] = 0x41000000;
-                f[12] = 0x41000000; // 8
-                r[2].ud[0] = 0x1e30000;
-                r[4].ud[0] = sx(kFade);
-                r[5] = {};
-                if (call.callGuest(8, 0x1dad1e0, 0x1dc8f6c)) // CDispFade::FadeOutStart
-                    return;
-            fading:
-                r[2].ud[0] = 1;
-                w.rushEnding = 1;
-                r[4].ud[0] = 0x20;
-                r[5] = {};
-                if (call.callGuest(8, 0x159f10, 0x1dc8f84)) // SndBgmFadeOut
-                    return;
-            }
+            } while (turn(ReadBGSync()));
+            CDispFade_FadeOutStart(kFade, 8.0f, 0);
+            w.rushEnding = 1;
+            SndBgmFadeOut(32, 0);
         }
-    ending:
-        r[2].ud[0] = w.rushEnding;
-        if (r[2].ud[0] != 0)
+        if (w.rushEnding)
         {
-            r[2].ud[0] = sx(w.rushFrames);
-            r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(r[2].uw[0] + 8);
-                w.rushFrames = r[2].uw[0];
-                goto scriptEnd;
-            }
+            rushFrames = w.rushFrames;
+            if (rushFrames >= 128)
+                goto L1;
+            w.rushFrames = rushFrames + 8;
         }
-        else
+        if (!titleScript().halted)
         {
-        scriptEnd:
-            r[1].ud[0] = 0x1e30000;
-            r[2].ud[0] = titleScript(call.ram).halted;
-            if (r[2].ud[0] == 0)
-            {
-                if (call.callGuest(8, kSndStep, 0x1dc9080))
-                    return;
-                goto running;
-            }
-            end = kScriptEnd;
+            SndStep();
+            return 0;
         }
-        for (;;)
+    L1:
+        do
         {
-        endSync:
-            if (call.callGuest(8, kReadBGSync, end[0]))
-                return;
-        endSynced:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, end[1]))
-                return;
-        }
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[2].ud[0] = 0x43000000;
-        f[15] = 0x43000000; // 128
-        if (call.callGuest(8, 0x12e090, end[2]))
-            return;
-    black:
-        if (call.callGuest(8, 0x15a450, end[3])) // SndStopAllSe
-            return;
-    silent:
-        if (call.callGuest(8, 0x159ba0, end[4])) // SndBgmStop
-            return;
-    musicStopped:
-        if (call.callGuest(8, 0x15b190, end[5])) // SndAmbientStop
-            return;
-    ambienceStopped:
-        if (call.callGuest(8, kSndStep, end[6]))
-            return;
-    ended:
-        r[2].ud[0] = 1;
-        goto out;
-    running:
-        r[2] = {};
-    out:
-        call.close(0x10, saves);
+        } while (turn(ReadBGSync()));
+        MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
+        SndStopAllSe();
+        SndBgmStop();
+        SndAmbientStop();
+        SndStep();
+        return 1;
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc8eb0, 0x1dc8ec0, 0x1dc8ed0, 0x1dc8ed8, 0x1dc8ee0, 0x1dc8ee8, 0x1dc8efc, 0x1dc8f10,
-                       0x1dc8f18, 0x1dc8f38, 0x1dc8f40, 0x1dc8f48, 0x1dc8f6c, 0x1dc8f84, 0x1dc8fb0, 0x1dc8fb8,
-                       0x1dc8fe0, 0x1dc8fe8, 0x1dc8ff0, 0x1dc8ff8, 0x1dc9000, 0x1dc901c, 0x1dc9024, 0x1dc904c,
-                       0x1dc9054, 0x1dc905c, 0x1dc9064, 0x1dc906c, 0x1dc9080);
     DC_OVERLAY_WAITS(title, 0x1dc8eb0);
 
     // void SoundProcess(): the rush's sounds each frame. A pending fade (0x1E2EFA4) fades the music out (SndBgmFadeOut

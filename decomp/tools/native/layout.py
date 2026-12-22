@@ -54,14 +54,14 @@ class Types:
                     v = self.const(n[2])
                     if v is not None:
                         self.consts[n[1]] = v
-        for m in re.finditer(r'enum(?:\s+class)?(?:\s+\w+)?(?:\s*:\s*\w+)?\s*\{([^}]*)\}', text):
+        for m in re.finditer(r'enum(?:\s+class)?(?:\s+(\w+))?(?:\s*:\s*\w+)?\s*\{([^}]*)\}', text):
             v = -1
-            for one in m[1].split(','):
+            for one in m[2].split(','):
                 n = re.match(r'\s*(\w+)\s*(?:=\s*(.*))?$', one, re.S)
                 if n:
                     v = self.const(n[2]) if n[2] else (v + 1 if v is not None else None)
                     if v is not None:
-                        self.consts[n[1]] = v
+                        self.consts[n[1]] = self.consts[f'{m[1]}::{n[1]}'] = v  # (two enums may share a name)
 
     def const(self, t):
         t = re.sub(r'\b(0x[0-9a-fA-F]+|\d+)[uUlL]+\b', r'\1', t.strip())

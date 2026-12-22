@@ -5,6 +5,7 @@
 #include "dc/decomp/record.h"
 #include "dc/decomp/world.h"
 #include "pages.h"
+#include "dc_caller.h" // runtime/
 
 #include "bozo/decomp/shared.h"
 #include "bozo/ee/dispatcher.h"
@@ -282,6 +283,10 @@ namespace dc::decomp
         // DC_DECOMP=off: in its guest home the whole run, as before it moved (its labels unbound, an original that
         // stopped runs on from them outside any routine's GuestHome).
         bool g_guestHome = false;
+        // A state saved by a version whose routines could stop anywhere (0.9.0 and before) holds the thread inside some of
+        // them. The native ones can only go on from the end of a frame, so the originals run, as with DC_DECOMP=off, until
+        // main ends its frame: caughtUp.
+        bool g_catchingUp = false;
 
         // The disc library's drive and stream, as a save state keeps them (BozoEngine libraries_state.cpp): not its
         // DiscImage, whose copy would close the disc's file as it went (sceCdRead failing from then on).
@@ -874,7 +879,7 @@ namespace dc::decomp
         // `outcall`: entered as an override (an entry or a label: an out-call of its own), not by a port's override.
         void begin(Bound *bound, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt, bool outcall)
         {
-            if (g_mode == Mode::off)
+            if (g_mode == Mode::off || g_catchingUp)
                 return run(bound, from, ram, ctx, rt, outcall); // the originals: nothing to set aside
             Base *b;
             if (g_idle.empty())
@@ -934,6 +939,8 @@ namespace dc::decomp
         }
         void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void resumeAt(uint8_t *ram, R5900Context *ctx, Runtime *rt);
+        // main's two calls of MGEndFrame: nothing of the game is half-way there but main, which starts again after each.
+        bool caughtUp(uint32_t address, uint32_t ra) { return address == 0x12d100 && (ra == 0x141b4c || ra == 0x141bcc); }
         void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             Bound *b = resident(ctx->pc, rt);
@@ -954,6 +961,13 @@ namespace dc::decomp
                     return e->resume(ram, ctx, rt);
                 std::fprintf(stderr, "[dc:decomp] 0x%06x called with no module resident there\n", ctx->pc);
                 std::abort();
+            }
+            if (g_catchingUp && caughtUp(b->routine->address, ctx->r[31].uw[0]))
+            {
+                g_catchingUp = false;
+                fromGuest(ram);
+                g_guestHome = false;
+                return; // (not to its return address: the dispatcher runs the thread on from here, with no original under it)
             }
             begin(b, 0, ram, ctx, rt, true);
         }
@@ -1036,7 +1050,7 @@ namespace dc::decomp
             }
             if (from)
                 ctx->pc = from; // the original's resume entry runs on from ctx->pc
-            if (g_mode == Mode::off || b->skip || g_reference > 0)
+            if (g_mode == Mode::off || g_catchingUp || b->skip || g_reference > 0)
             {
                 // In place, as if nothing were bound: it may leave like any guest code (or, inside the check's
                 // reference side, run on the copy that cannot).
@@ -1263,6 +1277,42 @@ namespace dc::decomp
         if (self && call.recursionReturned(site))
             setAside(site, sp);
     }
+    // The port's hooks' question (runtime/dc_caller.h).
+    dc::Caller callerOf(const R5900Context *ctx, int up)
+    {
+        const uint32_t ra = ctx->r[31].uw[0];
+        if (std::find(std::begin(kNativeSites), std::end(kNativeSites), ra) == std::end(kNativeSites))
+            return {ra};
+        const Machine::Level *level = g_machine.level;
+        for (; level && up > 0; --up)
+            level = level->up;
+        if (!level)
+            return {ra};
+        return {level->from ? level->from : level->address, {level->told[0], level->told[1]}, true};
+    }
+
+    void nativePart(const Call &call, void (*body)(void *), void *of)
+    {
+        g_nativeRan = true;
+        Machine::Level level{0, false, g_machine.level};
+        const Machine was = std::exchange(g_machine, Machine{call.ram, call.ctx, call.rt, 0, &level});
+        g_machine.site = kNativeSites[call.ctx->r[31].uw[0] == kNativeSites[0]];
+        body(of);
+        g_machine = was;
+    }
+    void enableInterrupts() { bozo_set_interrupts(g_machine.ram, g_machine.ctx, g_machine.rt, true); }
+    uint64_t portSite64(uint32_t site, std::initializer_list<PortRegister> taken, int answer)
+    {
+        R5900Context &ctx = *g_machine.ctx;
+        decltype(ctx.r) were;
+        std::memcpy(were, ctx.r, sizeof were);
+        for (const PortRegister &t : taken)
+            ctx.r[t.number].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(t.value)));
+        bozo_native_instruction(g_machine.ram, &ctx, g_machine.rt, site);
+        const uint64_t answered = ctx.r[answer].ud[0];
+        std::memcpy(ctx.r, were, sizeof were);
+        return answered;
+    }
     void loopTurned()
     {
         const Call call{g_machine.ram, g_machine.ctx, g_machine.rt};
@@ -1280,7 +1330,7 @@ namespace dc::decomp
     }
     std::string stacksUnsaveable()
     {
-        return g_aside.empty() ? std::string{} : "a routine of the game is half-way";
+        return g_aside.empty() && !g_catchingUp ? std::string{} : "a routine of the game is half-way";
     }
     void dropStacks()
     {
@@ -1289,11 +1339,14 @@ namespace dc::decomp
         g_aside.clear();
     }
 
-    void worldArrived(uint8_t *ram)
+    void worldArrived(uint8_t *ram, bool restartable)
     {
-        if (g_mode == Mode::off)
-            toGuest(ram), g_guestHome = true;
+        g_catchingUp = g_mode != Mode::off && !restartable;
+        g_guestHome = g_mode == Mode::off || g_catchingUp;
+        if (g_guestHome)
+            toGuest(ram);
     }
+    bool worldRestartable() { return g_mode != Mode::off && !g_catchingUp; }
     void worldLeaving(uint8_t *ram)
     {
         if (g_guestHome)
@@ -1609,6 +1662,7 @@ namespace dc::decomp
         // in the game). The plain recompiled game, the references' baseline; the world in its guest home throughout.
         if (none)
             return;
+        dc::g_callerOf = [](const R5900Context *ctx, int up) { return callerOf(ctx, up); };
         // BozoEngine's shared routines read the game's native blocks where they live, as DC's own (guest.h, record.h).
         bozo::decomp::g_nativeAt = [](uint32_t address, uint32_t size) { return nativeAt(address, size); };
         bindSharedRoutines(registry, elf);

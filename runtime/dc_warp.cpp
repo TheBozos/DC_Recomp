@@ -12,6 +12,7 @@
 // (floor - 1 as the floor, system event 100 as the next event, gameTask 0x190). See build notes for the evidence.
 #include "dc_warp.h"
 #include "dc_cheats.h"
+#include "dc_caller.h"
 #include "dc_pad.h"
 #include "bozo/ram_size.h"
 #include "bozo/net/rules.h"
@@ -949,10 +950,12 @@ namespace dc::warp
                 // f<number> the next float register (f12..), buf[+hex] a scratch buffer below the stack (2 KB: a string
                 // at + 0, sixteen floats 1..16 at + 0x40, the rest zero, written anew for each call), "text a string
                 // put in the buffer from + 0x600 (no spaces; a closing quote dropped), @hex the word at that address
-                // (a pointer the game keeps). Its v0 printed.
+                // (a pointer the game keeps). The other registers 0, not what ran last left there. Its v0 printed.
                 if (idle)
                 {
                     R5900Context c = *ctx;
+                    std::fill(c.r + 1, c.r + 28, Gpr128{});
+                    std::fill(std::begin(c.fu), std::end(c.fu), 0u);
                     const uint32_t buffer = (c.r[29].uw[0] - 0x1000u) & ~63u;
                     std::memset(at(ram, buffer), 0, 0x800);
                     static const char kText[] = "1234.5e2 %d %f %s %e %g";
@@ -1101,7 +1104,7 @@ namespace dc::warp
         // The entrance menu, from the dungeon's arrival event: a warp's floor as its preset (it picks it by itself).
         void enterMenuHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
-            if (g_presetFloor >= 0 && static_cast<uint32_t>(ctx->r[31].uw[0]) == kEnterMenuReturn)
+            if (g_presetFloor >= 0 && callerAt(ctx) == kEnterMenuReturn)
             {
                 ctx->r[6].ud[0] = static_cast<uint64_t>(g_presetFloor);
                 g_presetFloor = -1;

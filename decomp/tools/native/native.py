@@ -44,18 +44,20 @@ SDK = {'sceGifPkAddGsAD': 'iil', 'sceVif1PkAddGsAD': 'iil', 'sceGifPkAddGsData':
        'sceVif1PkOpenGifTag': 'iq', 'sceGifPkRefLoadImage': 'i' * 10, 'sceVif1PkRefLoadImage': 'i' * 10, 'tanf': 'f'}
 DOUBLE_ONE = 'sin cos tan asin acos atan sqrt floor ceil fabs exp log log10 sinh cosh tanh'.split()
 VARARGS = {'printf', 'sprintf', 'scePrintf', 'sscanf', 'fprintf', 'vsprintf', 'sceSprintf'}
-# Not converted yet: the port's hooks know a call by its return address, or read its caller's registers and frame
-# (runtime/dc_cheats.cpp, dc_coop.cpp, dc_native.cpp, dc_warp.cpp): the routines these return addresses are in.
-HOOKED = [0x16A9C0, 0x1DAE9C, 0x1DB39F4, 0x1DB3EA0, 0x1DB5C10, 0x1DAE1F4, 0x1DB9BC4, 0x1DB390, 0x1DB748, 0x1DC484, 0x1D7AA0, 0x1D7C70, 0x1DB019C, 0x1DB01F0, 0x1DB0270,
-          0x1DB02C0, 0x1DB4CA0]
 # Names the C++ side has already.
 RESERVED = {'main', 'exit', 'abort', 'signal', 'time', 'read', 'write', 'open', 'close', 'errno', 'free', 'malloc', 'assert', 'std', 'functions', 'world'}
+
+
+WHOLE = {}
 
 
 def hands():
     """The routines written by hand: symbol -> (result, parameters, body), from blocks begun `//@ symbol result (parameters)`."""
     out = {}
     for p in glob.glob(os.path.join(ROOT, '..', 'build', 'pending', 'hand', '*.cpp')):
+        for b in re.split(r'^//= ', read(p), flags=re.M)[1:]:  # written whole, what goes with it too (`//~`: its comment's place)
+            h, _, body = b.partition('\n')
+            WHOLE[h] = body.strip('\n')
         for b in re.split(r'^//@ ', read(p), flags=re.M)[1:]:
             h, _, body = b.partition('\n')
             m = re.match(r'(\S+) (\w+) \((.*)\)$', h)
@@ -269,39 +271,43 @@ def tables(g, image):
         if t[0] != 'switch' or not t[2] or all(0 <= v < 0x100000 for v, _ in t[2]):
             continue
         by, e = dict(t[2]), t[1]
+        at = len(b.s)  # each value as it was where it's read
+
+        def before(l, at):
+            return next(((j, b.s[j]) for j in range(at - 1, -1, -1) if b.s[j][0] == 'set' and b.s[j][1] == l), (0, None))
         # the target was read into a register or a local just before
         for _ in range(8):
             if e[0] in ('cv', 'sx', 'zx'):
                 e = e[2]
             elif e[0] == 'loc':
-                d = next((s for s in reversed(b.s) if s[0] == 'set' and s[1] == e[2]), None)
+                j, d = before(e[2], at)
                 if d is None:
                     break
-                e = d[2]
+                at, e = j, d[2]
             else:
                 break
         if e[0] != 'mem' or e[2][2][0] != 'at':
             raise Unsupported('jump table read')
         a = e[2][2][2]
         base, idx = 0, None
-        todo = [a]
+        todo = [(a, at)]
         for _ in range(12):
             if not todo:
                 break
-            x = todo.pop()
+            x, at = todo.pop()
             if x[0] in ('cv', 'sx', 'zx'):
-                todo.append(x[2])
+                todo.append((x[2], at))
             elif x[0] == '+':
-                todo += [x[2], x[3]]
+                todo += [(x[2], at), (x[3], at)]
             elif x[0] == 'k':
                 base += x[2]
             elif x[0] == '<<' and x[3][0] == 'k' and x[3][2] == 2:
-                idx = x[2]
+                idx, read = x[2], at
             elif x[0] == 'loc':
-                d = next((s for s in reversed(b.s) if s[0] == 'set' and s[1] == x[2]), None)
+                j, d = before(x[2], at)
                 if d is None:
                     raise Unsupported('jump table index')
-                todo.append(d[2])
+                todo.append((d[2], j))
             else:
                 raise Unsupported('jump table address')
         if idx is None:
@@ -320,7 +326,7 @@ def tables(g, image):
         ls = locs(idx)
         v = ('v', -len(b.s) - 1000 * b.n - 1)
         at = 0
-        for j, s in enumerate(b.s):
+        for j, s in enumerate(b.s[:read]):  # (up to the table's read: the target may take the index's own register)
             if s[0] == 'set' and s[1] in ls:
                 at = j + 1
         b.s.insert(at, ('set', v, conv(idx, 'i32')))
@@ -384,7 +390,7 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     def sig_of(target):
         return own
     for b in g.b.values():
-        b.s = [s if s[0] != 'call' else ('call', s[1], stacked(s[1], sigs, module), None) for s in b.s]
+        b.s = [s if s[0] != 'call' else ('call', s[1], () if s[2:] and type(s[2]) is tuple else stacked(s[1], sigs, module), {'port': s[2][1], 'out': Lower.PORT[s[2][1]][1]} if s[2:] and type(s[2]) is tuple else {'from': s[2]} if s[2:] and s[2] and s[2] != 'tail' else None) for s in b.s]
     W = Webs(g, sig_of, ps, L)
     W.clob = lambda t: sigs.clobbers(t[2], module) if t[0] == 'k' else None
     W.slots()
@@ -403,7 +409,7 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     at = {}
 
     def visit(n, i, s, live):
-        if s[0] == 'call':
+        if s[0] == 'call' and not (s[3] and 'port' in s[3]):
             at[n, i] = count(live)
     for n in g.b:
         W.through(g.b[n], W.ins[n], visit)
@@ -465,6 +471,11 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
         for i, s in enumerate(b.s):
             if s[0] != 'call':
                 continue
+            if s[3] and 'port' in s[3]:
+                regs, out, ret, _ = Lower.PORT[s[3]['port']]
+                b.s[i] = ('call', s[1], s[2], {'addr': s[3]['port'], 'port': s[3]['port'], 'out': out, 'ret': ret,
+                                               'params': ['i'] * len(regs), 'name': 'portSite', 'regs': regs})
+                continue
             p, q = at[b.n, i]
             sig = sigs.find(s[1][2], module) if s[1][0] == 'k' else None
             if sig and not sig.get('varargs'):
@@ -473,6 +484,9 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
                 u = 'v'
                 sig = {'addr': s[1][2] if s[1][0] == 'k' else None, 'params': (sig['params'] if sig else []) + ['i'] * (p - sum(t != 'f' for t in (sig or {'params': []})['params'])) +
                        ['f'] * (q if not sig else 0), 'ret': sig['ret'] if sig else None, 'varargs': True, 'name': sig['name'] if sig else None}
+            if s[3] and s[3]['from']:  # (told: what the port's hook takes from the caller, its last arguments here)
+                told = Lower.ASKED[s[3]['from']]
+                sig = dict(sig, **{'from': s[3]['from'], 'told': told, 'params': list(sig['params']) + ['i'] * len(told)})
             b.s[i] = ('call', s[1], s[2], sig)
     # an unknown callee's result, by what is read after it
     used = {}
@@ -497,9 +511,14 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     for b in g.b.values():
         out = []
         for s in b.s:
+            if s[0] == 'call' and 'port' in s[3]:
+                out.append(('call', s[1], tuple(conv(('loc', 'u64', ('r', x)), 'i32') if type(x) is int else conv(('sp', 'u32', x[2]), 'i32')
+                                                for x in s[3]['regs']), s[3]))
+                continue
             if s[0] == 'call':
                 args, i, f = [], 0, 0
-                for t in s[3]['params']:
+                told = s[3].get('told', [])
+                for t in s[3]['params'][:len(s[3]['params']) - len(told)]:
                     if t == 'f':
                         args.append(('loc', 'u32', FLT_ARGS[f]))
                         f += 1
@@ -510,6 +529,7 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
                             continue
                         args.append(conv(('loc', 'u64', INT_ARGS[i]), 'u64' if t == 'l' else 'q' if t == 'q' else 'i32') if t != 'q' else ('loc', 'q', INT_ARGS[i]))
                         i += 1
+                args += [conv(('loc', 'u64', ('r', x)), 'i32') for x in told]
                 s = ('call', s[1], tuple(args), s[3])
             out.append(s)
         b.s = out
@@ -920,12 +940,6 @@ def header(t):
     open(os.path.join(INC, 'functions.h'), 'w', newline='\n', encoding='utf-8').write('\n'.join(out))
 
 
-def hooked(a, module, table):
-    after = [int(x.split(':')[-1], 16) for x, s in table.items() if x != 'floats' and s['module'] in ('', module) and int(x.split(':')[-1], 16) > a]
-    end = min(after or [1 << 32])
-    return module != 'title' and any(a < x < end for x in HOOKED)
-
-
 def save(path, text):
     for i in range(20):  # (an editor or git looking at the file holds it for a moment)
         try:
@@ -947,7 +961,6 @@ def convert_file(args):
     sigs = Signatures(table)
     ids = set(re.findall(r'\b[A-Za-z_]\w*\b', re.sub(r'//[^\n]*|"[^"\n]*"', '', text)))
     done, bad, edits = [], [], []
-    waits = set(re.findall(r'DC_(?:OVERLAY_)?WAITS(?:_FOR)?\((?:\w+, )?(0x[0-9a-f]+)', text))
     fnames = {s['name'] for s in table.values() if isinstance(s, dict)}
     floats = {tuple(x) for x in table.get('floats', [])}
     strings = {}
@@ -957,11 +970,15 @@ def convert_file(args):
     for m in ROUTINE.finditer(text):
         if only and not any(o == m[4] or o == m[3] or o.endswith('*') and m[4].startswith(o[:-1]) for o in only):
             continue
-        if hooked(int(m[3], 16), m[2] or '', table):
-            bad.append((os.path.basename(path), m[4], 'kept: a port hook reads its registers'))
-            continue
-        if m[3] in waits:
-            bad.append((os.path.basename(path), m[4], 'waits for a frame'))
+        if m[4] in WHOLE:
+            end = find_brace(text, m.end())
+            r = re.compile(r'\s*DC_(?:OVERLAY_)?RESUMES\((?:\w+, )?' + m[3] + r',[^)]*\);').match(text, end)
+            at = text.rindex('\n', 0, m.start()) + 1
+            while re.match(r' *//', text[text.rindex('\n', 0, at - 1) + 1:at]):
+                at = text.rindex('\n', 0, at - 1) + 1
+            comment = text[at:text.rindex('\n', 0, m.start()) + 1]
+            edits.append((at, r.end() if r else end, WHOLE[m[4]].replace('    //~\n', comment)))
+            done.append((os.path.basename(path), m[4], WHOLE[m[4]].count('\n') + 1, 0))
             continue
         hand = HAND.get(f"{m[4]}@{m[3]}") or HAND.get(m[4])
         if hand:
@@ -1012,10 +1029,10 @@ def convert_file(args):
             f = traceback.extract_tb(x.__traceback__)[-1]; os.environ.get("TB") and traceback.print_exc()
             bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}', str(Lower.last)[:260]))
     shown = [e[2] for e in edits]
-    taken = {e[0] for e in edits}
+    taken = [e[:2] for e in edits]
     for m in ROUTINE.finditer(text):  # those kept in the register form: a result nobody reads is none
         s = sigs.find(int(m[3], 16), m[2] or '')
-        if m.start() not in taken and s and s['ret'] == 'v' and m[6] in ('v0', 'f0'):
+        if not any(a <= m.start() < b for a, b in taken) and s and s['ret'] == 'v' and m[6] in ('v0', 'f0'):
             edits.append((m.start(6), m.end(6), 'none'))
     edits.sort()
     if write and edits:
@@ -1045,7 +1062,6 @@ def main():
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--only', default='')
     ap.add_argument('--why', default='', help='a file for the routines left, each with the statement it fails on')
-    ap.add_argument('--waits', action='store_true', help='the routines a frame ends in too (DC_WAITS)')
     a = ap.parse_args()
     if a.signatures:
         t, bad, odd = signatures(a.gen)

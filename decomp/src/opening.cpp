@@ -195,34 +195,58 @@ namespace dc::game
     // opSceneBuffer), the camera on nothing at 80, the render info, the script, the messages, the scene and
     // OpA_InitProcess, each after a frame (wait_now_loading_vsync); the opening's words cleared (the steps at 3 and 2,
     // the music's cue 127) and the fade from 128.
-    DC_OVERLAY_ROUTINE(title, 0x1daf1c0, "OpeningInit__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1daf1c0, "OpeningInit__Fv", void, OpeningInit, ())
     {
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        constexpr size_t kCount = sizeof kOpening / sizeof kOpening[0];
-        size_t i = 0;
-        if (call.from)
-        {
-            while (i < kCount && kOpening[i].site != call.from)
-                ++i;
-            openingAfter(call, kOpening[i].site);
-            ++i;
-        }
-        else
-            call.open(0x10, saves);
-        for (; i < kCount; ++i)
-        {
-            openingArgs(call, kOpening[i].site);
-            if (call.callGuest(8, kOpening[i].callee, kOpening[i].site))
-                return;
-            openingAfter(call, kOpening[i].site);
-        }
-        call.close(0x10, saves);
+        constexpr uint32_t kCamera = 0x1e095e0, kFade = 0x1e0e5b0;
+        World &w = world();
+        wait_now_loading_vsync();
+        InitializeDataBuffer();
+        SetDataBuffer(0x2ab010, 0x1d4c);
+        w.opMessages = CDataAlloc2_1_Alloc(0x2ab010, 0x10d8);
+        SetDataBuffer(0x1defe00, 0x3dc48);
+        SetDataBuffer(0x1defe40, 0xfde8);
+        SetDataBuffer(0x1defe60, 0x4fd58);
+        SetDataBuffer(0x1defe80, 0x3a98);
+        SetDataBuffer(0x1defe90, 0x3a98);
+        SetDataBuffer(0x1defea0, 0x3a98);
+        SetDataBuffer(0x1defed0, 0x3a98);
+        w.opSceneBuffer = CDataAlloc2_1_Alloc(0x1defed0, 0x3a98);
+        SetDataBuffer(0x1defeb0, 0x26f0c);
+        SetDataBuffer(0x1defec0, 0x7530);
+        SetDataBuffer(0x2ab030, 0x56ab8);
+        SetPacketReadBuffer(0x9c40, 0x42a68);
+        // The camera, on no frame: at the origin, its target 80 away.
+        CCamera_SetRef3(kCamera, 0, 0.0f, 0.0f, 0.0f);
+        CCamera_SetPos2(kCamera, 0, 0.0f, 0.0f, 0.0f);
+        CCameraFollow_SetDistance(kCamera, 80.0f);
+        CCameraFollow_SetHeight(kCamera, 0.0f);
+        CCameraFollow_SetFollow(kCamera, 0.0f, 0.0f, 0.0f);
+        CCameraFollow_Step(kCamera, 0);
+        CCamera_SetSpeed(kCamera, 0.0f);
+        MGSetRenderInfo(800.0f, 6.0f, 65535.0f);
+        wait_now_loading_vsync();
+        CScript_Load(0x1de1b00, 0x1ddbf90);
+        wait_now_loading_vsync();
+        LoadMessage();
+        wait_now_loading_vsync();
+        LoadScene();
+        wait_now_loading_vsync();
+        OpA_InitProcess();
+        w.opMotionPaused = 0;
+        w.opDancerScene = 0;
+        w.opSceneSlot = 0;
+        w.opSceneIndex = 3;
+        w.opSceneState = 2;
+        w.opSceneRead = 0;
+        w.opPause = 0;
+        w.opEnding = 0;
+        w.opEndFrames = 0;
+        w.opBgmMode = 0;
+        w.opBgmIndex = 0;
+        w.opBgmCue = 127;
+        CDispFade_FadeInit(kFade, 128.0f);
+        CDispFade_FadeOutStart(kFade, 128.0f, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1daf1c0, 0x1daf1d0, 0x1daf1d8, 0x1daf1ec, 0x1daf200, 0x1daf21c, 0x1daf230, 0x1daf248,
-                       0x1daf25c, 0x1daf270, 0x1daf284, 0x1daf298, 0x1daf2ac, 0x1daf2c8, 0x1daf2dc, 0x1daf2f4,
-                       0x1daf308, 0x1daf32c, 0x1daf350, 0x1daf368, 0x1daf37c, 0x1daf39c, 0x1daf3b0, 0x1daf3c4,
-                       0x1daf3ec, 0x1daf3f4, 0x1daf40c, 0x1daf414, 0x1daf41c, 0x1daf424, 0x1daf42c, 0x1daf434,
-                       0x1daf43c, 0x1daf490, 0x1daf4ac);
     DC_OVERLAY_WAITS(title, 0x1daf1c0);
 
     // void OpBgmPlay(): the sound queue (gp - 0x72C4) plays its first piece (SQ_Play(0, 0); SQ_Play(0, 0, 0) when
@@ -686,116 +710,43 @@ namespace dc::game
     // script's step, the key wait and the scene change; the motion, sound and draw. Once ending (opEnding), 128
     // frames counted, then the sound stopped, the background black (alpha 128), the fade cancelled and 1; or 1 the
     // same way when the script's skip byte (0x1DE1B10) is set; else the sound's step and 0.
-    DC_OVERLAY_ROUTINE(title, 0x1daf970, "OpeningLoop__Fv", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1daf970, "OpeningLoop__Fv", int, OpeningLoop, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        auto black = [&](uint32_t ret) {
-            f[12] = 0;
-            f[13] = f[12];
-            r[2].ud[0] = 0x43000000;
-            f[15] = 0x43000000; // 128.0f
-            f[14] = f[12];
-            return call.callGuest(8, 0x12e090, ret); // MGSetBGColor
-        };
-        switch (call.from)
+        int opEndFrames;
+        ReadBG();
+        PauseProcess();
+        if (!w.opPause)
         {
-        case 0x1daf980: goto read;
-        case 0x1daf988: goto paused;
-        case 0x1daf9a4: goto stepped;
-        case 0x1daf9ac: goto keyed;
-        case 0x1daf9b4: goto changed;
-        case 0x1daf9bc: goto moved;
-        case 0x1daf9c4: goto sounded;
-        case 0x1daf9cc: goto drawn;
-        case 0x1dafa00: goto stopped;
-        case 0x1dafa20: goto endBlack;
-        case 0x1dafa28: goto ended;
-        case 0x1dafa64: goto skipBlack;
-        case 0x1dafa6c: goto ended;
-        case 0x1dafa84: goto soundStepped;
-        default: break;
+            CScript_Step(0x1de1b00);
+            WaitKeyProcess();
+            SceneChange();
         }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x13ece0, 0x1daf980)) // ReadBG
-            return;
-    read:
-        if (call.callGuest(8, 0x1dafc50, 0x1daf988)) // PauseProcess
-            return;
-    paused:
-        r[2].ud[0] = sx(world().opPause);
-        if (r[2].ud[0] == 0)
+        MotionProcess();
+        SoundProcess();
+        DrawProcess();
+        if (w.opEnding)
         {
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(0x1de1b00);
-            if (call.callGuest(8, 0x1dabee0, 0x1daf9a4)) // CScript::Step
-                return;
-        stepped:
-            if (call.callGuest(8, 0x1daff10, 0x1daf9ac)) // WaitKeyProcess
-                return;
-        keyed:
-            if (call.callGuest(8, 0x1dafaa0, 0x1daf9b4)) // SceneChange
-                return;
-        }
-    changed:
-        if (call.callGuest(8, 0x1db0090, 0x1daf9bc)) // MotionProcess
-            return;
-    moved:
-        if (call.callGuest(8, 0x1db0450, 0x1daf9c4)) // SoundProcess
-            return;
-    sounded:
-        if (call.callGuest(8, 0x1db0780, 0x1daf9cc)) // DrawProcess
-            return;
-    drawn:
-        r[2].ud[0] = w.opEnding;
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.opEndFrames));
-            r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            opEndFrames = w.opEndFrames;
+            if (opEndFrames >= 128)
             {
-                r[2].ud[0] = sx(r[2].uw[0] + 1);
-                w.opEndFrames = static_cast<int32_t>(r[2].uw[0]);
-                goto skip;
+                SoundStop();
+                MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
+                FadeCansel();
+                goto L1;
             }
-            if (call.callGuest(8, 0x1dafed0, 0x1dafa00)) // SoundStop
-                return;
-        stopped:
-            if (black(0x1dafa20))
-                return;
-        endBlack:
-            if (call.callGuest(8, 0x1db1360, 0x1dafa28)) // FadeCansel
-                return;
+            w.opEndFrames = opEndFrames + 1;
         }
-        else
+        if (!opScript().halted)
         {
-        skip:
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = opScript(call.ram).halted;
-            if (r[2].ud[0] == 0)
-                goto step;
-            if (black(0x1dafa64))
-                return;
-        skipBlack:
-            if (call.callGuest(8, 0x1db1360, 0x1dafa6c)) // FadeCansel
-                return;
+            CSound_Step(0x2a252c);
+            return 0;
         }
-    ended:
-        r[2].ud[0] = 1;
-        goto out;
-    step:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x145f20, 0x1dafa84)) // CSound::Step
-            return;
-    soundStepped:
-        r[2] = {};
-    out:
-        call.close(0x10, saves);
+        MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
+        FadeCansel();
+    L1:
+        return 1;
     }
-    DC_OVERLAY_RESUMES(title, 0x1daf970, 0x1daf980, 0x1daf988, 0x1daf9a4, 0x1daf9ac, 0x1daf9b4, 0x1daf9bc, 0x1daf9c4,
-                       0x1daf9cc, 0x1dafa00, 0x1dafa20, 0x1dafa28, 0x1dafa64, 0x1dafa6c, 0x1dafa84);
     DC_OVERLAY_WAITS(title, 0x1daf970);
 
     // void OpB_MotionProcess(): scene B's motion. Characters 8..11 (0x11B0 bytes each from 0x1DEFEE0): one with a
@@ -909,158 +860,37 @@ namespace dc::game
     // the wind's sound, its dance's motion, two more files (the packs at the load buffer + 0x10C900 and at it) and the
     // background's read started; then its words: the motion index 1 and its end flag 0 (world.h: opAMotion,
     // opAMotionEnd), the others guest.
-    DC_OVERLAY_ROUTINE(title, 0x1db4ec0, "OpA_InitProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1db4ec0, "OpA_InitProcess__Fv", void, OpA_InitProcess, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        constexpr uint32_t kLoadFile = 0x13f360, kWait = 0x153f70, kSetReverb = 0x143c50, kSetVol = 0x146960;
-        constexpr int16_t kSound = -0x72c4;
-        // CSound::SetVol(&sound, se, 0x100).
-        const auto volume = [&](uint32_t se, uint32_t ret) {
-            r[4].ud[0] = sx(call.gpRelative(kSound));
-            r[5].ud[0] = se;
-            r[6].ud[0] = 0x100;
-            return call.callGuest(8, kSetVol, ret);
-        };
-        switch (call.from)
-        {
-        case 0x1db4ee0: goto map1;
-        case 0x1db4ef0: goto map2;
-        case 0x1db4f00: goto analyzed;
-        case 0x1db4f08: goto textured;
-        case 0x1db4f10: goto modelled;
-        case 0x1db4f28: goto fileLoaded;
-        case 0x1db4f30: goto waited;
-        case 0x1db4f38: goto dataLoaded;
-        case 0x1db4f50: goto reverb1;
-        case 0x1db4f68: goto reverb2;
-        case 0x1db4f80: goto soundLoaded;
-        case 0x1db4f94: goto volume1;
-        case 0x1db4fa8: goto volume2;
-        case 0x1db4fbc: goto volume3;
-        case 0x1db4fd0: goto volume4;
-        case 0x1db4ff0: goto played;
-        case 0x1db4ff8: goto waited2;
-        case 0x1db5000: goto danced;
-        case 0x1db5024: goto pack1;
-        case 0x1db503c: goto pack2;
-        case 0x1db5044: goto reading;
-        default: break;
-        }
-        call.open(0x10, saves);
-        world().opObjCount = 0;
-        world().opObjAnimeCount = 0;
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = sx(0x1e1ba30);
-        if (call.callGuest(8, 0x143aa0, 0x1db4ee0)) // CMap::Initialize
-            return;
-    map1:
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = sx(0x1e1a450);
-        if (call.callGuest(8, 0x143aa0, 0x1db4ef0))
-            return;
-    map2:
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(0x1ddda10);
-        if (call.callGuest(8, 0x1db1400, 0x1db4f00)) // OPAnalyz
-            return;
-    analyzed:
-        if (call.callGuest(8, 0x1db5070, 0x1db4f08)) // LoadTexture
-            return;
-    textured:
-        if (call.callGuest(8, 0x1db2930, 0x1db4f10)) // OPMdsLoad
-            return;
-    modelled:
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(0x1ddda30);
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6] = {};
-        if (call.callGuest(8, kLoadFile, 0x1db4f28)) // LoadFile
-            return;
-    fileLoaded:
-        if (call.callGuest(8, kWait, 0x1db4f30)) // wait_now_loading_vsync
-            return;
-    waited:
-        if (call.callGuest(8, 0x1db5420, 0x1db4f38)) // LoadData
-            return;
-    dataLoaded:
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[5] = {};
-        r[6].ud[0] = 4;
-        r[7].ud[0] = 0x50;
-        if (call.callGuest(8, kSetReverb, 0x1db4f50)) // CSound::SetReverb
-            return;
-    reverb1:
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[5].ud[0] = 1;
-        r[6].ud[0] = 4;
-        r[7].ud[0] = 0x3c;
-        if (call.callGuest(8, kSetReverb, 0x1db4f68))
-            return;
-    reverb2:
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddda50);
-        r[6].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x1440d0, 0x1db4f80)) // CSound::LoadSoundFileFromPack
-            return;
-    soundLoaded:
-        if (volume(0xf, 0x1db4f94))
-            return;
-    volume1:
-        if (volume(0xe, 0x1db4fa8))
-            return;
-    volume2:
-        if (volume(0xd, 0x1db4fbc))
-            return;
-    volume3:
-        if (volume(0xc, 0x1db4fd0))
-            return;
-    volume4:
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x10;
-        r[7].ud[0] = 0x14;
-        r[8] = {};
-        r[9] = {};
-        if (call.callGuest(8, 0x145820, 0x1db4ff0)) // CSound::SE_Play
-            return;
-    played:
-        if (call.callGuest(8, kWait, 0x1db4ff8))
-            return;
-    waited2:
-        if (call.callGuest(8, 0x1db5750, 0x1db5000)) // SetDanceMotion
-            return;
-    danced:
-        r[1].ud[0] = 0x10c900;
-        r[5].ud[0] = sx(world().readBuffer + 0x10c900);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(0x1ddda60);
-        r[6] = {};
-        if (call.callGuest(8, kLoadFile, 0x1db5024))
-            return;
-    pack1:
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(0x1ddda80);
-        r[6] = {};
-        if (call.callGuest(8, kLoadFile, 0x1db503c))
-            return;
-    pack2:
-        if (call.callGuest(8, 0x13ecc0, 0x1db5044)) // StartReadBG
-            return;
-    reading:
+        w.opObjCount = 0;
+        w.opObjAnimeCount = 0;
+        CMap_Initialize(0x1e1ba30);
+        CMap_Initialize(0x1e1a450);
+        OPAnalyz(0x1ddda10);
+        LoadTexture_title();
+        OPMdsLoad();
+        LoadFile(0x1ddda30, w.readBuffer, 0);
+        wait_now_loading_vsync();
+        LoadData_title();
+        CSound_SetReverb(0x2a252c, 0, 4, 80);
+        CSound_SetReverb(0x2a252c, 1, 4, 60);
+        CSound_LoadSoundFileFromPack(0x2a252c, 0x1ddda50, w.readBuffer);
+        CSound_SetVol(0x2a252c, 15, 256);
+        CSound_SetVol(0x2a252c, 14, 256);
+        CSound_SetVol(0x2a252c, 13, 256);
+        CSound_SetVol(0x2a252c, 12, 256);
+        CSound_SE_Play3(0x2a252c, 15, 16, 20, 0, 0);
+        wait_now_loading_vsync();
+        SetDanceMotion();
+        LoadFile(0x1ddda60, w.readBuffer + 0x10c900, 0);
+        LoadFile(0x1ddda80, w.readBuffer, 0);
+        StartReadBG();
         w.opAExtraFrames = 0;
-        r[3].ud[0] = 1;
         w.opAMotion = 1;
         w.opAMotionEnd = 0;
         w.titleCloudUp = 0;
-        call.close(0x10, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1db4ec0, 0x1db4ee0, 0x1db4ef0, 0x1db4f00, 0x1db4f08, 0x1db4f10, 0x1db4f28, 0x1db4f30,
-                       0x1db4f38, 0x1db4f50, 0x1db4f68, 0x1db4f80, 0x1db4f94, 0x1db4fa8, 0x1db4fbc, 0x1db4fd0,
-                       0x1db4ff0, 0x1db4ff8, 0x1db5000, 0x1db5024, 0x1db503c, 0x1db5044);
     DC_OVERLAY_WAITS(title, 0x1db4ec0);
 
     // void LoadMotionData(): scene A's next motion. While the index is under 10 and the dancer's motion (0x1DF6C44)
@@ -1670,7 +1500,7 @@ namespace dc::game
             return;
         CSound_Stop(0x2a252c, 0);
         CSound_SetReverb(0x2a252c, 0, 4, 50);
-        CSound_LoadSoundFileFromPack(0x2a252c, 0x1dddf70, w.readBuffer);
+        CSound_LoadSoundFileFromPack.from(0x1db829c)(0x2a252c, 0x1dddf70, w.readBuffer);
         w.opBgmStop = 0;
         OpBgmPlay();
         w.opASound[9] = 1;
@@ -1960,358 +1790,109 @@ namespace dc::game
     // step 5, of 0x1DFE4E0 with 0x1DE1DD4, of 0x1DFD330 at part 6 with 0x1DE1DA0), each played (10, 400 or 300, 0xE,
     // 0x15, SE 0x14 then 0x15, or 0x20 / 0x21 for the first by kind) as the frame crosses two windows, then resting 4
     // frames.
-    DC_OVERLAY_ROUTINE(title, 0x1dbfc20, "OpC_SoundProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbfc20, "OpC_SoundProcess__Fv", void, OpC_SoundProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kOpPlayVolPanSE = 0x1db0f40, kOpSetVolPanSE = 0x1db10a0, kOpPlayVolSE = 0x1db1210,
-                           kFptosi = 0x1110b0, kCopy = 0x121830;
-        // The step sounds: sp + at, the point, the frame, two windows (lo < frame < hi), f13, and the calls' returns.
+        // A static's first use.
+        const auto first = [&](int n, uint32_t value) {
+            if (!w.opCSoundStarted[n])
+            {
+                w.opCSound[n] = value;
+                w.opCSoundStarted[n] = 1;
+            }
+        };
+        first(0, Float(40).bits);
+        first(1, 0);
+        // The dance's music, 63 frames into step 58.
+        if (!w.opCMusicStarted)
+        {
+            w.opCSound[0] = Float(40).bits;
+            if (int(opScript().step) >= 58)
+                w.opCMusicCount++;
+            if (w.opCMusicCount == 63)
+            {
+                w.opBgmStop = 0;
+                OpBgmPlay();
+            }
+        }
+        // Step 70's sequence, once.
+        first(2, 0);
+        if (opScript().step != 70)
+            w.opCSound[2] = 0;
+        else if (!w.opCSound[2])
+        {
+            CSound_SQ_Play(0x2a252c, 1, 0);
+            w.opCSound[2] = 1;
+        }
+        // The fires, until step 69.
+        const auto fire = [&](int n, Float near, Float far, int sound) {
+            const uint32_t point = frame + 0x20 + 0x10 * n;
+            *Pointer<Quad>(point) = *Pointer<Quad>(0x1dda510 + 0x10 * n);
+            OpSetVolPanSE(point, near, far, 15, 16, sound);
+        };
+        if (int(opScript().step) < 69)
+        {
+            fire(0, 50.0f, 500.0f, 0x15);
+            fire(1, 50.0f, 500.0f, 0x16);
+            fire(2, 100.0f, 300.0f, 0x18);
+        }
+        // From step 70, the sounds of a table by the frame: a sound's three numbers, then its frame.
+        if (!w.opPause && int(opScript().step) >= 70)
+            w.opCSoundFrame++;
+        for (int i = 0; turn(i < 43); i++)
+        {
+            const Pointer<uint32_t> cue(0x1dda540 + 24 * i);
+            if (w.opCSoundFrame == cue[3])
+                OpPlayVolSE(cue[0], cue[1], cue[2], 1.0f);
+        }
+        // The steps: a point and its character's motion frame; a foot down between either pair of frames.
         struct Steps
         {
-            uint32_t at, point, frame, lo1, hi1, lo2, hi2, f13, copied, framed, play1, play2;
+            uint32_t point, motionFrame;
+            float left[2], right[2], far;
         };
-        static constexpr Steps kSteps[4] = {
-            {0x50, 0x1dfc180, 0x1dfc460, 0x42920000, 0x42960000, 0x42a60000, 0x42aa0000, 0x43c80000, 0x1dbffac,
-             0x1dbffbc, 0x1dc0040, 0x1dc00ec},
-            {0x60, 0x1dfc180, 0x1dfc460, 0x43810000, 0x43820000, 0x43860000, 0x43870000, 0x43c80000, 0x1dc0174,
-             0x1dc0184, 0x1dc01fc, 0x1dc026c},
-            {0x70, 0x1dfe4e0, 0x1dfe7c0, 0x42f60000, 0x42fa0000, 0x43050000, 0x43070000, 0x43960000, 0x1dc02c0,
-             0x1dc02d0, 0x1dc0348, 0x1dc03b8},
-            {0x80, 0x1dfd330, 0x1dfd610, 0x42040000, 0x420c0000, 0x422c0000, 0x42340000, 0x43960000, 0x1dc0420,
-             0x1dc0430, 0x1dc04a8, 0x1dc0518}};
-        int k = 0;
-        // A static's first use (its word 0, or init; its guard 1) through register reg.
-        const auto guard = [&](int i, int reg, uint32_t init = 0) {
-            r[reg].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opCSoundStarted[i])));
-            if (r[reg].ud[0] == 0)
+        static constexpr Steps kSteps[4] = {{0x1dfc180, 0x1dfc460, {73, 75}, {83, 85}, 400},
+                                            {0x1dfc180, 0x1dfc460, {258, 260}, {268, 270}, 400},
+                                            {0x1dfe4e0, 0x1dfe7c0, {123, 125}, {133, 135}, 300},
+                                            {0x1dfd330, 0x1dfd610, {33, 35}, {43, 45}, 300}};
+        const auto walk = [&](int n, bool grass) {
+            const Steps &s = kSteps[n];
+            const uint32_t point = frame + 0x50 + 0x10 * n;
+            first(3 + n, 0);
+            sceVu0CopyVector(point, s.point);
+            const Float now(fptosi(asFloat(*Pointer<uint32_t>(s.motionFrame))));
+            uint32_t &wait = w.opCSound[3 + n]; // (four frames between two steps)
+            if (wait)
             {
-                if (init != 0)
-                    r[reg].ud[0] = init;
-                w.opCSound[i] = init;
-                r[reg].ud[0] = 1;
-                w.opCSoundStarted[i] = 1;
+                wait--;
+                return;
             }
-        };
-        // OpSetVolPanSE(the point copied from `from` to sp + to, f12, f13 (f12 first or not), 15, 16, se).
-        const auto pan = [&](uint32_t from, uint32_t to, uint32_t v12, uint32_t v13, bool f12First, uint32_t se,
-                             uint32_t ret) {
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(from);
-            r[4].ud[0] = sx(call.sp() + to);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            if (f12First)
-            {
-                r[2].ud[0] = v12;
-                f[12] = v12;
-                r[2].ud[0] = v13;
-                f[13] = v13;
-            }
+            if (now > s.left[0] && now < s.left[1])
+                OpPlayVolPanSE(point, 10.0f, s.far, 14, 21, grass ? 0x20 : 0x14);
+            else if (now > s.right[0] && now < s.right[1])
+                OpPlayVolPanSE(point, 10.0f, s.far, 14, 21, grass ? 0x21 : 0x15);
             else
-            {
-                r[2].ud[0] = v13;
-                f[13] = v13;
-                r[2].ud[0] = v12;
-                f[12] = v12;
-            }
-            r[5].ud[0] = 0xf;
-            r[6].ud[0] = 0x10;
-            r[7].ud[0] = se;
-            return call.callGuest(8, kOpSetVolPanSE, ret);
+                return;
+            wait = 4;
         };
-        // The dancer's frame (gp - 0x67FC's) compared: true when it is below (lt) or at most (le) the limit.
-        const auto dancer = [&](uint32_t limit, bool lt) {
-            r[4].ud[0] = sx(world().opDancerScene);
-            r[3].ud[0] = 0x11b0;
-            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-            r[3].ud[0] = 0x1e10000;
-            f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[4].uw[0]);
-            r[3].ud[0] = limit;
-            f[0] = limit;
-            const bool c = lt ? bozo::ps2f::lt(f[1], f[0]) : bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            return c;
-        };
-        // f1 inside (lo, hi): its fcompares.
-        const auto inside = [&](uint32_t lo, uint32_t hi) {
-            r[3].ud[0] = lo;
-            f[0] = lo;
-            bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                return false;
-            r[3].ud[0] = hi;
-            f[0] = hi;
-            c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            return c;
-        };
-        // OpPlayVolPanSE(sp + at, 10, f13, 0xE, 0x15, se; se ~0: a copy of a2's whole register).
-        const auto play = [&](uint32_t se, uint32_t ret) {
-            r[2].ud[0] = 0x41200000;
-            f[12] = 0x41200000; // 10.0f
-            r[2].ud[0] = kSteps[k].f13;
-            f[13] = kSteps[k].f13;
-            r[4].ud[0] = sx(call.sp() + kSteps[k].at);
-            r[5].ud[0] = 0xe;
-            r[6].ud[0] = 0x15;
-            if (se == ~0u)
-                r[7] = r[6];
-            else
-                r[7].ud[0] = se;
-            return call.callGuest(8, kOpPlayVolPanSE, ret);
-        };
-        switch (call.from)
-        {
-        case 0x1dbfcb0: goto bgm;
-        case 0x1dbfcfc: goto sqPlayed;
-        case 0x1dbfd5c: goto pan1;
-        case 0x1dbfd94: goto pan2;
-        case 0x1dbfdcc: goto pan3;
-        case 0x1dbfe04: goto cue;
-        case 0x1dbfe6c: goto cued;
-        case 0x1dbffac: case 0x1dc0174: case 0x1dc02c0: case 0x1dc0420:
-            while (kSteps[k].copied != call.from)
-                ++k;
-            goto copied;
-        case 0x1dbffbc: case 0x1dc0184: case 0x1dc02d0: case 0x1dc0430:
-            while (kSteps[k].framed != call.from)
-                ++k;
-            goto framed;
-        case 0x1dc0040: case 0x1dc0070: case 0x1dc00ec: case 0x1dc011c: goto played;
-        case 0x1dc01fc: case 0x1dc026c: k = 1; goto played;
-        case 0x1dc0348: case 0x1dc03b8: k = 2; goto played;
-        case 0x1dc04a8: case 0x1dc0518: k = 3; goto played;
-        default: break;
-        }
-        call.open(0x90, saves);
-        guard(0, 3, 0x42200000);
-        guard(1, 3);
-        r[3].ud[0] = sx(w.opCMusicStarted);
-        if (r[3].ud[0] != 0)
-            goto bgm;
-        r[3].ud[0] = 0x42200000;
-        w.opCSound[0] = 0x42200000; // 40.0f
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sd(sx(opScript(call.ram).step)) < 58 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(w.opCMusicCount + 1);
-            w.opCMusicCount = r[3].uw[0];
-        }
-        r[4].ud[0] = sx(w.opCMusicCount);
-        r[3].ud[0] = 0x3f;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto bgm;
-        w.opBgmStop = 0;
-        if (call.callGuest(8, 0x1db0eb0, 0x1dbfcb0)) // OpBgmPlay
-            return;
-    bgm:
-        guard(2, 3);
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).step);
-        r[3].ud[0] = 0x46;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            w.opCSound[2] = 0;
-        }
-        else
-        {
-            r[3].ud[0] = sx(w.opCSound[2]);
-            if (r[3].ud[0] == 0)
-            {
-                r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-                r[5].ud[0] = 1;
-                r[6] = {};
-                if (call.callGuest(8, 0x145220, 0x1dbfcfc)) // CSound::SQ_Play
-                    return;
-            sqPlayed:
-                r[3].ud[0] = 1;
-                w.opCSound[2] = 1;
-            }
-        }
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).step);
-        r[1].ud[0] = sd(r[3].ud[0]) < 69 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            if (pan(0x1dda510, 0x20, 0x42480000, 0x43fa0000, true, 0x15, 0x1dbfd5c))
-                return;
-        pan1:
-            if (pan(0x1dda520, 0x30, 0x42480000, 0x43fa0000, false, 0x16, 0x1dbfd94))
-                return;
-        pan2:
-            if (pan(0x1dda530, 0x40, 0x42c80000, 0x43960000, false, 0x18, 0x1dbfdcc))
-                return;
-        }
-    pan3:
-        r[3].ud[0] = sx(world().opPause);
-        if (r[3].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sd(sx(opScript(call.ram).step)) < 70 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(w.opCSoundFrame + 1);
-                w.opCSoundFrame = r[3].uw[0];
-            }
-        }
-        r[16] = {};
-        goto cueTest;
-        for (;;)
-        {
-        cue:
-            r[4].ud[0] = sx(w.opCSoundFrame);
-            r[5].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 3);
-            r[3].ud[0] = sx(word(call, 0x1dda54c + r[5].uw[0]));
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[2].ud[0] = 0x3f800000;
-                f[12] = 0x3f800000; // 1.0f
-                r[3].ud[0] = sx(0x1dda544 + r[5].uw[0]);
-                r[2].ud[0] = sx(0x1dda548 + r[5].uw[0]);
-                r[4].ud[0] = sx(word(call, 0x1dda540 + r[5].uw[0]));
-                r[5].ud[0] = sx(word(call, r[3].uw[0]));
-                r[6].ud[0] = sx(word(call, r[2].uw[0]));
-                if (call.callGuest(8, kOpPlayVolSE, 0x1dbfe6c))
-                    return;
-            }
-        cued:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        cueTest:
-            r[3].ud[0] = sd(r[16].ud[0]) < 43 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbfe04))
-                return;
-        }
-        // The first step sound's kind (s0): 0x2C by the dancer's frame at kinds 58 and 67, else 0x28.
-        r[16].ud[0] = 0x28;
-        r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(opScript(call.ram).step);
-        r[3].ud[0] = 0x3a;
-        if (r[5].ud[0] == r[3].ud[0] && dancer(0x42a00000, true)) // below 80
-            r[16].ud[0] = 0x2c;
-        r[3].ud[0] = 0x43;
-        if (r[5].ud[0] == r[3].ud[0] && !dancer(0x42340000, false)) // above 45
-            r[16].ud[0] = 0x2c;
-        r[3].ud[0] = 0x43;
-        if (r[5].ud[0] == r[3].ud[0] && !dancer(0x428c0000, false)) // above 70
-            r[16].ud[0] = 0x28;
-        // The step sounds' conditions, each in turn.
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).actors[11].motion);
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = 7;
-            if (r[4].ud[0] != r[3].ud[0])
-                goto step1;
-        }
-        k = 0;
-        goto step;
-    step1:
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).actors[11].motion);
-        r[3].ud[0] = 5;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto step2;
-        k = 1;
-        goto step;
-    step2:
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).actors[13].on;
-        if (r[3].ud[0] != 0)
-        {
-            k = 2;
-            goto step;
-        }
-    step3:
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).act);
-        r[3].ud[0] = 6;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto out;
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).actors[12].on;
-        if (r[3].ud[0] == 0)
-            goto out;
-        k = 3;
-    step:
-        guard(3 + k, 2);
-        r[4].ud[0] = sx(call.sp() + kSteps[k].at);
-        r[2].ud[0] = 0x1e00000;
-        r[5].ud[0] = sx(kSteps[k].point);
-        if (call.callGuest(8, kCopy, kSteps[k].copied)) // sceVu0CopyVector
-            return;
-    copied:
-        r[1].ud[0] = 0x1e00000;
-        f[12] = word(call, kSteps[k].frame);
-        if (call.callGuest(8, kFptosi, kSteps[k].framed))
-            return;
-    framed:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = sx(w.opCSound[3 + k]);
-        if (r[3].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            w.opCSound[3 + k] = r[3].uw[0];
-            goto next;
-        }
-        if (inside(kSteps[k].lo1, kSteps[k].hi1))
-        {
-            if (k == 0)
-            {
-                r[2].ud[0] = 0x28;
-                if (r[16].ud[0] != r[2].ud[0])
-                {
-                    if (play(0x20, 0x1dc0070))
-                        return;
-                }
-                else if (play(0x14, 0x1dc0040))
-                    return;
-            }
-            else if (play(0x14, kSteps[k].play1))
-                return;
-            goto played;
-        }
-        if (!inside(kSteps[k].lo2, kSteps[k].hi2))
-            goto next;
-        if (k == 0)
-        {
-            r[2].ud[0] = 0x28;
-            if (r[16].ud[0] != r[2].ud[0])
-            {
-                if (play(0x21, 0x1dc011c))
-                    return;
-            }
-            else if (play(~0u, 0x1dc00ec))
-                return;
-        }
-        else if (play(~0u, kSteps[k].play2))
-            return;
-    played:
-        r[3].ud[0] = 4;
-        w.opCSound[3 + k] = 4;
-    next:
-        switch (k)
-        {
-        case 0: goto step1;
-        case 1: goto step2;
-        case 2: goto step3;
-        default: break;
-        }
-    out:
-        call.close(0x90, saves);
+        const auto dancer = [&] { return asFloat(Member(CCharacter, motionFrame, uint32_t(0x1e09bc0 + 0x11b0 * w.opDancerScene))); };
+        bool grass = false;
+        if (opScript().step == 58 && dancer() < 80.0f)
+            grass = true;
+        if (opScript().step == 67 && dancer() > 45.0f)
+            grass = true;
+        if (opScript().step == 67 && dancer() > 70.0f)
+            grass = false;
+        if (opScript().actors[11].motion == 2 || opScript().actors[11].motion == 7)
+            walk(0, grass);
+        if (opScript().actors[11].motion == 5)
+            walk(1, false);
+        if (opScript().actors[13].on)
+            walk(2, false);
+        if (opScript().act == 6 && opScript().actors[12].on)
+            walk(3, false);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbfc20, 0x1dbfcb0, 0x1dbfcfc, 0x1dbfd5c, 0x1dbfd94, 0x1dbfdcc, 0x1dbfe04, 0x1dbfe6c,
-                       0x1dbffac, 0x1dbffbc, 0x1dc0040, 0x1dc0070, 0x1dc00ec, 0x1dc011c, 0x1dc0174, 0x1dc0184,
-                       0x1dc01fc, 0x1dc026c, 0x1dc02c0, 0x1dc02d0, 0x1dc0348, 0x1dc03b8, 0x1dc0420, 0x1dc0430,
-                       0x1dc04a8, 0x1dc0518);
 
     // void OpC_MotionProcess(): scene C's motion. Its 23 characters (0x1DE1B30, 52 bytes each; on at + 0): a
     // pending motion (+ 8, -1 none) switched to once the frame (0x1DF01D0 + 0x11B0 each) passes the motion's last
@@ -2827,465 +2408,133 @@ namespace dc::game
     // (10.0, 0.5); four map objects (0x1E2B6D0, 0x1E2B7C0, 0x1E2B8B0, 0x1E2B9A0) loaded from their models, framed,
     // placed and turned (the third by gp - 0x7C74..); the sound's reverb, scene C's sounds and four volumes set;
     // the bomb cue (world.h: opCCuePlayed), the sound frame (world.h: opCSoundFrame) and 0x1DE1B20 cleared.
-    DC_OVERLAY_ROUTINE(title, 0x1dbd2e0, "OpC_InitProcess3__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbd2e0, "OpC_InitProcess3__Fv", void, OpC_InitProcess3, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kTextures = 0x1c75870, kPackFile = 0x13f720, kLoadBlock = 0x133f20, kAttr = 0x127d40,
-                           kSetAttr = 0x128b50, kSound = 0x2a252c, kMds = 0x1262b0, kAlloc = 0x1defeb0;
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto drop = [&](uint32_t block, uint32_t ret) {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = block;
-            return call.callGuest(8, 0x133700, ret); // CTextureManager::DeleteTextureBlock
-        };
-        const auto pack = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(world().readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = sx(name);
-            r[6] = {};
-            return call.callGuest(8, kPackFile, ret); // GetPackFile
-        };
-        const auto loadBlock = [&](uint32_t ret) {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[6].ud[0] = sx(call.sp() + 0x40);
-            return call.callGuest(8, kLoadBlock, ret); // CTextureManager::LoadTextureBlock
-        };
-        // A one-file block: the file (r[2]) and its number into the info (sp + 0x40..).
-        const auto single = [&](uint32_t n) {
-            local(0x40) = r[2].uw[0];
-            r[5].ud[0] = n;
-            word(call, r[16].uw[0]) = r[5].uw[0];
-            word(call, r[17].uw[0]) = 0;
-            word(call, r[18].uw[0]) = 0;
-        };
-        const auto chara = [&](uint32_t c, uint32_t name, uint32_t ret) {
-            r[2].ud[0] = 0x1df0000;
-            r[4].ud[0] = sx(c);
-            r[5].ud[0] = sx(world().readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[6].ud[0] = sx(name);
-            r[2].ud[0] = 0x1df0000;
-            r[7].ud[0] = sx(0x1defe60);
-            r[8] = {};
-            return call.callGuest(8, 0x1397f0, ret); // CCharacter::LoadPackData
-        };
-        const auto attr = [&](uint32_t at, uint32_t ret) {
-            r[4].ud[0] = sx(call.sp() + at);
-            return call.callGuest(8, kAttr, ret); // CFrameAttr::CFrameAttr
-        };
-        const auto setAttr = [&](uint32_t frame, uint32_t at, uint32_t ret) {
-            r[1].ud[0] = 0x1df0000;
-            r[4].ud[0] = sx(word(call, frame));
-            r[5].ud[0] = sx(call.sp() + at);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 4;
-            return call.callGuest(8, kSetAttr, ret); // CFrame::SetAttr
-        };
-        const auto cloth = [&](uint32_t base) {
-            r[2].ud[0] = 0x41200000;
-            r[1].ud[0] = 0x1df0000;
-            word(call, base) = 0x41200000; // 10.0f
-            r[2].ud[0] = 0x3f000000;
-            r[1].ud[0] = 0x1df0000;
-            word(call, base + 8) = 0x3f000000; // 0.5f
-            r[1].ud[0] = 0x1df0000;
-            word(call, base + 0x14) = 0;
-            r[1].ud[0] = 0x1df0000;
-            word(call, base + 0x18) = 0;
-        };
-        const auto mds = [&](uint32_t ret) {
-            r[4] = r[2];
-            r[2].ud[0] = 0x1df0000;
-            r[5].ud[0] = sx(kAlloc);
-            r[6].ud[0] = 2;
-            r[7] = {};
-            r[8] = {};
-            return call.callGuest(8, kMds, ret); // LoadMDSFile
-        };
-        const auto modelAttr = [&](uint32_t ret) {
-            r[16] = r[2];
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x130);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 0x1200;
-            return call.callGuest(8, kSetAttr, ret);
-        };
-        const auto initialize = [&](uint32_t object, uint32_t ret) {
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(object);
-            return call.callGuest(8, 0x157910, ret); // CMapObject::Initialize
-        };
-        const auto setFrame = [&](uint32_t object, uint32_t ret) {
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(object);
-            r[5] = r[16];
-            r[6] = {};
-            return call.callGuest(8, 0x1570c0, ret); // CObjectFrame::SetFrame
-        };
-        const auto clear = [&](uint32_t object) {
-            r[1].ud[0] = 0x1e30000;
-            word(call, object + 0xe8) = 0;
-            r[1].ud[0] = 0x1e30000;
-            word(call, object + 0xe4) = 0;
-        };
-        // A vector (at) through the object's (r[4]) entry off.
-        const auto place = [&](uint32_t at, uint32_t off, uint32_t ret) {
-            r[5].ud[0] = sx(call.sp() + at);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + off));
-            return call.callGuest(8, r[25].uw[0], ret);
-        };
-        const auto zero = [&](uint32_t at) {
-            local(at) = 0;
-            local(at + 4) = 0;
-            local(at + 8) = 0;
-        };
-        const auto gpVector = [&](uint32_t at, int32_t from) {
-            for (int i = 0; i < 3; ++i)
-            {
-                f[0] = gpWord(call, from + 4 * i);
-                local(at + 4 * i) = f[0];
-            }
-        };
-        const auto reverb = [&](uint32_t a, uint32_t b, uint32_t c, uint32_t ret) {
-            r[4].ud[0] = sx(kSound);
-            r[5].ud[0] = a;
-            r[6].ud[0] = b;
-            r[7].ud[0] = c;
-            return call.callGuest(8, 0x143c50, ret); // CSound::SetReverb
-        };
-        const auto volume = [&](uint32_t n, uint32_t ret) {
-            r[4].ud[0] = sx(kSound);
-            r[5].ud[0] = n;
-            r[6].ud[0] = 0x100;
-            return call.callGuest(8, 0x146960, ret); // CSound::SetVol
-        };
-        switch (call.from)
+        Frame<0x210> frame;
+        World &w = world();
+        do
         {
-        case 0x1dbd2f4: goto sync;
-        case 0x1dbd2fc: goto synced;
-        case 0x1dbd318: goto d318;
-        case 0x1dbd32c: goto d32c;
-        case 0x1dbd340: goto d340;
-        case 0x1dbd354: goto d354;
-        case 0x1dbd368: goto d368;
-        case 0x1dbd37c: goto d37c;
-        case 0x1dbd38c: goto d38c;
-        case 0x1dbd3a4: goto d3a4;
-        case 0x1dbd3d4: goto d3d4;
-        case 0x1dbd400: goto d400;
-        case 0x1dbd428: goto d428;
-        case 0x1dbd440: goto d440;
-        case 0x1dbd468: goto d468;
-        case 0x1dbd480: goto d480;
-        case 0x1dbd4a8: goto d4a8;
-        case 0x1dbd4c0: goto d4c0;
-        case 0x1dbd4e8: goto d4e8;
-        case 0x1dbd518: goto d518;
-        case 0x1dbd524: goto d524;
-        case 0x1dbd544: goto d544;
-        case 0x1dbd594: goto d594;
-        case 0x1dbd5a0: goto d5a0;
-        case 0x1dbd5c0: goto d5c0;
-        case 0x1dbd5f4: goto d5f4;
-        case 0x1dbd618: goto d618;
-        case 0x1dbd638: goto d638;
-        case 0x1dbd654: goto d654;
-        case 0x1dbd664: goto d664;
-        case 0x1dbd67c: goto d67c;
-        case 0x1dbd6b4: goto d6b4;
-        case 0x1dbd6dc: goto d6dc;
-        case 0x1dbd6f4: goto d6f4;
-        case 0x1dbd714: goto d714;
-        case 0x1dbd730: goto d730;
-        case 0x1dbd740: goto d740;
-        case 0x1dbd758: goto d758;
-        case 0x1dbd794: goto d794;
-        case 0x1dbd7b8: goto d7b8;
-        case 0x1dbd7d0: goto d7d0;
-        case 0x1dbd7f0: goto d7f0;
-        case 0x1dbd804: goto d804;
-        case 0x1dbd81c: goto d81c;
-        case 0x1dbd864: goto d864;
-        case 0x1dbd894: goto d894;
-        case 0x1dbd8ac: goto d8ac;
-        case 0x1dbd8cc: goto d8cc;
-        case 0x1dbd8e0: goto d8e0;
-        case 0x1dbd8f8: goto d8f8;
-        case 0x1dbd934: goto d934;
-        case 0x1dbd958: goto d958;
-        case 0x1dbd970: goto d970;
-        case 0x1dbd988: goto d988;
-        case 0x1dbd9a0: goto d9a0;
-        case 0x1dbd9b4: goto d9b4;
-        case 0x1dbd9c8: goto d9c8;
-        case 0x1dbd9dc: goto d9dc;
-        case 0x1dbd9f0: goto d9f0;
-        default: break;
-        }
-        call.open(0x210, saves);
-    sync:
-        if (call.callGuest(8, 0x13ee30, 0x1dbd2fc)) // ReadBGSync
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1dbd2f4))
-                return;
-            goto sync;
-        }
-        if (drop(7, 0x1dbd318))
-            return;
-    d318:
-        if (drop(5, 0x1dbd32c))
-            return;
-    d32c:
-        if (drop(6, 0x1dbd340))
-            return;
-    d340:
-        if (drop(4, 0x1dbd354))
-            return;
-    d354:
-        if (drop(9, 0x1dbd368))
-            return;
-    d368:
-        if (drop(0xa, 0x1dbd37c))
-            return;
-    d37c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, 0x1337f0, 0x1dbd38c)) // CTextureManager::CleanUpBuffer
-            return;
-    d38c:
-        if (pack(0x1ddf018, 0x1dbd3a4))
-            return;
-    d3a4:
-        local(0x40) = r[2].uw[0];
-        r[2].ud[0] = 0xa;
-        r[16].ud[0] = sx(call.sp() + 0x44);
-        DC_MEMBER(OpCInitProcess3Frame, textures[0].slot, call.ram, r[16].uw[0]) = 0xa;
-        r[17].ud[0] = sx(call.sp() + 0x48);
-        DC_MEMBER(OpCInitProcess3Frame, textures[0].value, call.ram, r[17].uw[0]) = 0;
-        if (pack(0x1ddf028, 0x1dbd3d4))
-            return;
-    d3d4:
-        r[18].ud[0] = sx(call.sp() + 0x4c);
-        DC_MEMBER(OpCInitProcess3Frame, textures[1].name, call.ram, r[18].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = 0xa;
-        local(0x50) = 0xa;
-        local(0x54) = 0;
-        if (pack(0x1ddf038, 0x1dbd400))
-            return;
-    d400:
-        local(0x58) = r[2].uw[0];
-        r[5].ud[0] = 0xa;
-        local(0x5c) = 0xa;
-        local(0x60) = 0;
-        local(0x64) = 0;
-        if (loadBlock(0x1dbd428))
-            return;
-    d428:
-        if (pack(0x1ddf048, 0x1dbd440))
-            return;
-    d440:
-        single(0xf);
-        if (loadBlock(0x1dbd468))
-            return;
-    d468:
-        if (pack(0x1ddf058, 0x1dbd480))
-            return;
-    d480:
-        single(0x10);
-        if (loadBlock(0x1dbd4a8))
-            return;
-    d4a8:
-        if (pack(0x1ddf068, 0x1dbd4c0))
-            return;
-    d4c0:
-        single(0x11);
-        if (loadBlock(0x1dbd4e8))
-            return;
-    d4e8:
-        r[1].ud[0] = 0x1df0000;
-        opCharaDataBuffer(call.ram, 6).used = 0;
-        if (chara(0x1df1090, 0x1ddf078, 0x1dbd518))
-            return;
-    d518:
-        if (attr(0x70, 0x1dbd524))
-            return;
-    d524:
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x78} = 0;
-        if (setAttr(0x1df114c, 0x70, 0x1dbd544))
-            return;
-    d544:
-        cloth(0x1df1380);
-        if (chara(0x1df33f0, 0x1ddf088, 0x1dbd594))
-            return;
-    d594:
-        if (attr(0xd0, 0x1dbd5a0))
-            return;
-    d5a0:
-        *Ptr<uint8_t>{call.ram, call.sp() + 0xd8} = 0;
-        if (setAttr(0x1df34ac, 0xd0, 0x1dbd5c0))
-            return;
-    d5c0:
-        cloth(0x1df36e0);
-        if (attr(0x130, 0x1dbd5f4))
-            return;
-    d5f4:
-        r[2].ud[0] = 1;
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x144} = 1;
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x184} = 0;
-        if (pack(0x1ddf098, 0x1dbd618))
-            return;
-    d618:
-        if (mds(0x1dbd638))
-            return;
-    d638:
-        if (modelAttr(0x1dbd654))
-            return;
-    d654:
-        if (initialize(0x1e2b6d0, 0x1dbd664))
-            return;
-    d664:
-        if (setFrame(0x1e2b6d0, 0x1dbd67c))
-            return;
-    d67c:
-        clear(0x1e2b6d0);
-        zero(0x190);
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(0x1e2b6d0);
-        if (place(0x190, 0x10, 0x1dbd6b4))
-            return;
-    d6b4:
-        zero(0x1a0);
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(0x1e2b6d0);
-        if (place(0x1a0, 0x2c, 0x1dbd6dc))
-            return;
-    d6dc:
-        if (pack(0x1ddf0a8, 0x1dbd6f4))
-            return;
-    d6f4:
-        if (mds(0x1dbd714))
-            return;
-    d714:
-        if (modelAttr(0x1dbd730))
-            return;
-    d730:
-        if (initialize(0x1e2b7c0, 0x1dbd740))
-            return;
-    d740:
-        if (setFrame(0x1e2b7c0, 0x1dbd758))
-            return;
-    d758:
-        clear(0x1e2b7c0);
-        r[2].ud[0] = 0x1e30000;
-        r[16].ud[0] = sx(0x1e2b7c0);
-        zero(0x1b0);
-        r[4] = r[16];
-        if (place(0x1b0, 0x10, 0x1dbd794))
-            return;
-    d794:
-        zero(0x1c0);
-        r[4] = r[16];
-        if (place(0x1c0, 0x2c, 0x1dbd7b8))
-            return;
-    d7b8:
-        if (pack(0x1ddf0b8, 0x1dbd7d0))
-            return;
-    d7d0:
-        if (mds(0x1dbd7f0))
-            return;
-    d7f0:
-        r[16] = r[2];
-        if (initialize(0x1e2b8b0, 0x1dbd804))
-            return;
-    d804:
-        if (setFrame(0x1e2b8b0, 0x1dbd81c))
-            return;
-    d81c:
-        clear(0x1e2b8b0);
-        r[2].ud[0] = 0x1e30000;
-        r[16].ud[0] = sx(0x1e2b8b0);
-        gpVector(0x1d0, -0x7c74);
-        r[4] = r[16];
-        if (place(0x1d0, 0x10, 0x1dbd864))
-            return;
-    d864:
-        gpVector(0x1e0, -0x7c68);
-        r[4] = r[16];
-        if (place(0x1e0, 0x2c, 0x1dbd894))
-            return;
-    d894:
-        if (pack(0x1ddf0c8, 0x1dbd8ac))
-            return;
-    d8ac:
-        if (mds(0x1dbd8cc))
-            return;
-    d8cc:
-        r[16] = r[2];
-        if (initialize(0x1e2b9a0, 0x1dbd8e0))
-            return;
-    d8e0:
-        if (setFrame(0x1e2b9a0, 0x1dbd8f8))
-            return;
-    d8f8:
-        clear(0x1e2b9a0);
-        r[2].ud[0] = 0x1e30000;
-        r[16].ud[0] = sx(0x1e2b9a0);
-        zero(0x1f0);
-        r[4] = r[16];
-        if (place(0x1f0, 0x10, 0x1dbd934))
-            return;
-    d934:
-        zero(0x200);
-        r[4] = r[16];
-        if (place(0x200, 0x2c, 0x1dbd958))
-            return;
-    d958:
-        if (reverb(0, 4, 0x32, 0x1dbd970))
-            return;
-    d970:
-        if (reverb(1, 4, 5, 0x1dbd988))
-            return;
-    d988:
-        r[4].ud[0] = sx(kSound);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddf0d8);
-        r[6].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x1440d0, 0x1dbd9a0)) // CSound::LoadSoundFileFromPack
-            return;
-    d9a0:
-        if (volume(0xf, 0x1dbd9b4))
-            return;
-    d9b4:
-        if (volume(0xe, 0x1dbd9c8))
-            return;
-    d9c8:
-        if (volume(0xd, 0x1dbd9dc))
-            return;
-    d9dc:
-        if (volume(0xc, 0x1dbd9f0))
-            return;
-    d9f0:
-        world().opCCuePlayed = 0;
-        world().opCSoundFrame = 0;
-        r[1].ud[0] = 0x1de0000;
-        opScript(call.ram).initAct = 0;
-        call.close(0x210, saves);
+        } while (turn(ReadBGSync()));
+        CTextureManager_DeleteTextureBlock(0x1c75870, 7);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 5);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 6);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 4);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 9);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 10);
+        CTextureManager_CleanUpBuffer(0x1c75870);
+        *Pointer<uint32_t>(frame + 0x40) = GetPackFile2(w.readBuffer, 0x1ddf018, 0);
+        int n = frame + 0x44;
+        Member(OpCInitProcess3Frame, textures[0].slot, uint32_t(n)) = 10;
+        int n2 = frame + 0x48;
+        Member(OpCInitProcess3Frame, textures[0].value, uint32_t(n2)) = 0;
+        int packFile2 = GetPackFile2(w.readBuffer, 0x1ddf028, 0);
+        int n3 = frame + 0x4c;
+        Member(OpCInitProcess3Frame, textures[1].name, uint32_t(n3)) = packFile2;
+        *Pointer<uint32_t>(frame + 0x50) = 10;
+        *Pointer<uint32_t>(frame + 0x54) = 0;
+        *Pointer<uint32_t>(frame + 0x58) = GetPackFile2(w.readBuffer, 0x1ddf038, 0);
+        *Pointer<uint32_t>(frame + 0x5c) = 10;
+        *Pointer<uint32_t>(frame + 0x60) = 0;
+        *Pointer<uint32_t>(frame + 0x64) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 10, frame + 0x40);
+        *Pointer<uint32_t>(frame + 0x40) = GetPackFile2(w.readBuffer, 0x1ddf048, 0);
+        *Pointer<uint32_t>(n) = 15;
+        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(n3) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 15, frame + 0x40);
+        *Pointer<uint32_t>(frame + 0x40) = GetPackFile2(w.readBuffer, 0x1ddf058, 0);
+        *Pointer<uint32_t>(n) = 16;
+        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(n3) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 16, frame + 0x40);
+        *Pointer<uint32_t>(frame + 0x40) = GetPackFile2(w.readBuffer, 0x1ddf068, 0);
+        *Pointer<uint32_t>(n) = 17;
+        *Pointer<uint32_t>(n2) = 0;
+        *Pointer<uint32_t>(n3) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 17, frame + 0x40);
+        opCharaDataBuffer(g_machine.ram, 6).used = 0;
+        CCharacter_LoadPackData(0x1df1090, w.readBuffer, 0x1ddf078, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x70);
+        *Pointer<uint8_t>(frame + 0x78) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1df114c), frame + 0x70, 1, 4);
+        *Pointer<uint32_t>(0x1df1380) = 0x41200000;
+        *Pointer<uint32_t>(0x1df1388) = 0x3f000000;
+        *Pointer<uint32_t>(0x1df1394) = 0;
+        *Pointer<uint32_t>(0x1df1398) = 0;
+        CCharacter_LoadPackData(0x1df33f0, w.readBuffer, 0x1ddf088, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0xd0);
+        *Pointer<uint8_t>(frame + 0xd8) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1df34ac), frame + 0xd0, 1, 4);
+        *Pointer<uint32_t>(0x1df36e0) = 0x41200000;
+        *Pointer<uint32_t>(0x1df36e8) = 0x3f000000;
+        *Pointer<uint32_t>(0x1df36f4) = 0;
+        *Pointer<uint32_t>(0x1df36f8) = 0;
+        CFrameAttr_construct(frame + 0x130);
+        *Pointer<uint8_t>(frame + 0x144) = 1;
+        *Pointer<uint8_t>(frame + 0x184) = 0;
+        int loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1ddf098, 0), 0x1defeb0, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile2, frame + 0x130, 1, 4608);
+        CMapObject_Initialize(0x1e2b6d0);
+        CObjectFrame_SetFrame(0x1e2b6d0, loadMDSFile2, 0);
+        *Pointer<uint32_t>(0x1e2b7b8) = 0;
+        *Pointer<uint32_t>(0x1e2b7b4) = 0;
+        *Pointer<uint32_t>(frame + 0x190) = 0;
+        *Pointer<uint32_t>(frame + 0x194) = 0;
+        *Pointer<uint32_t>(frame + 0x198) = 0;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2b770) + 16), int(0x1e2b6d0), int(frame + 0x190), 0);
+        *Pointer<uint32_t>(frame + 0x1a0) = 0;
+        *Pointer<uint32_t>(frame + 0x1a4) = 0;
+        *Pointer<uint32_t>(frame + 0x1a8) = 0;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2b770) + 44), int(0x1e2b6d0), int(frame + 0x1a0));
+        int loadMDSFile22 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1ddf0a8, 0), 0x1defeb0, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile22, frame + 0x130, 1, 4608);
+        CMapObject_Initialize(0x1e2b7c0);
+        CObjectFrame_SetFrame(0x1e2b7c0, loadMDSFile22, 0);
+        *Pointer<uint32_t>(0x1e2b8a8) = 0;
+        *Pointer<uint32_t>(0x1e2b8a4) = 0;
+        *Pointer<uint32_t>(frame + 0x1b0) = 0;
+        *Pointer<uint32_t>(frame + 0x1b4) = 0;
+        *Pointer<uint32_t>(frame + 0x1b8) = 0;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2b860) + 16), int(0x1e2b7c0), int(frame + 0x1b0), 0);
+        *Pointer<uint32_t>(frame + 0x1c0) = 0;
+        *Pointer<uint32_t>(frame + 0x1c4) = 0;
+        *Pointer<uint32_t>(frame + 0x1c8) = 0;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2b860) + 44), int(0x1e2b7c0), int(frame + 0x1c0));
+        int loadMDSFile23 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1ddf0b8, 0), 0x1defeb0, 2, 0, 0);
+        CMapObject_Initialize(0x1e2b8b0);
+        CObjectFrame_SetFrame(0x1e2b8b0, loadMDSFile23, 0);
+        *Pointer<uint32_t>(0x1e2b998) = 0;
+        *Pointer<uint32_t>(0x1e2b994) = 0;
+        for (int i = 0; i < 3; i++)
+            *Pointer<uint32_t>(frame + 0 + (4 * i + 464)) = *Pointer<uint32_t>(4 * i + 0x2a1b7c);
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2b950) + 16), int(0x1e2b8b0), int(frame + 0x1d0), 0);
+        for (int i2 = 0; i2 < 3; i2++)
+            *Pointer<uint32_t>(frame + 0 + (4 * i2 + 480)) = *Pointer<uint32_t>(4 * i2 + 0x2a1b88);
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2b950) + 44), int(0x1e2b8b0), int(frame + 0x1e0));
+        int loadMDSFile24 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1ddf0c8, 0), 0x1defeb0, 2, 0, 0);
+        CMapObject_Initialize(0x1e2b9a0);
+        CObjectFrame_SetFrame(0x1e2b9a0, loadMDSFile24, 0);
+        *Pointer<uint32_t>(0x1e2ba88) = 0;
+        *Pointer<uint32_t>(0x1e2ba84) = 0;
+        *Pointer<uint32_t>(frame + 0x1f0) = 0;
+        *Pointer<uint32_t>(frame + 0x1f4) = 0;
+        *Pointer<uint32_t>(frame + 0x1f8) = 0;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2ba40) + 16), int(0x1e2b9a0), int(frame + 0x1f0), 0);
+        *Pointer<uint32_t>(frame + 0x200) = 0;
+        *Pointer<uint32_t>(frame + 0x204) = 0;
+        *Pointer<uint32_t>(frame + 0x208) = 0;
+        callAt<void>(*Pointer<uint32_t>(*Pointer<uint32_t>(0x1e2ba40) + 44), int(0x1e2b9a0), int(frame + 0x200));
+        CSound_SetReverb(0x2a252c, 0, 4, 50);
+        CSound_SetReverb(0x2a252c, 1, 4, 5);
+        CSound_LoadSoundFileFromPack(0x2a252c, 0x1ddf0d8, w.readBuffer);
+        CSound_SetVol(0x2a252c, 15, 256);
+        CSound_SetVol(0x2a252c, 14, 256);
+        CSound_SetVol(0x2a252c, 13, 256);
+        CSound_SetVol(0x2a252c, 12, 256);
+        w.opCCuePlayed = 0;
+        w.opCSoundFrame = 0;
+        opScript().initAct = 0;
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbd2e0, 0x1dbd2f4, 0x1dbd2fc, 0x1dbd318, 0x1dbd32c, 0x1dbd340, 0x1dbd354, 0x1dbd368,
-                       0x1dbd37c, 0x1dbd38c, 0x1dbd3a4, 0x1dbd3d4, 0x1dbd400, 0x1dbd428, 0x1dbd440, 0x1dbd468,
-                       0x1dbd480, 0x1dbd4a8, 0x1dbd4c0, 0x1dbd4e8, 0x1dbd518, 0x1dbd524, 0x1dbd544, 0x1dbd594,
-                       0x1dbd5a0, 0x1dbd5c0, 0x1dbd5f4, 0x1dbd618, 0x1dbd638, 0x1dbd654, 0x1dbd664, 0x1dbd67c,
-                       0x1dbd6b4, 0x1dbd6dc, 0x1dbd6f4, 0x1dbd714, 0x1dbd730, 0x1dbd740, 0x1dbd758, 0x1dbd794,
-                       0x1dbd7b8, 0x1dbd7d0, 0x1dbd7f0, 0x1dbd804, 0x1dbd81c, 0x1dbd864, 0x1dbd894, 0x1dbd8ac,
-                       0x1dbd8cc, 0x1dbd8e0, 0x1dbd8f8, 0x1dbd934, 0x1dbd958, 0x1dbd970, 0x1dbd988, 0x1dbd9a0,
-                       0x1dbd9b4, 0x1dbd9c8, 0x1dbd9dc, 0x1dbd9f0);
 
     // void OpA_MotionProcess(): scene A's motion. The render info's depth by the kind (0x1DE1B00: 18.0, 16.0,
     // 10.0 or 6.0); at kinds 14..18 and 44 (the latter once the cloud is up: world.h: titleCloudUp, below kind 56
@@ -3529,491 +2778,179 @@ namespace dc::game
     // the first's wind 0x1E2AC90; the object animations (0x1E2AB70, 0x1E2AC00, five at 0x1E2ACF0, 0x1E2B170) set
     // up with their names and frames; the effect buffer allocated (0x3200 bytes: world.h: opCEffectBuffer) for
     // the effect group (gp - 0x6618, 50) and cleared; 0x1DE1B20 cleared.
-    DC_OVERLAY_ROUTINE(title, 0x1dbdcf0, "OpC_InitProcess5__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbdcf0, "OpC_InitProcess5__Fv", void, OpC_InitProcess5, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                     {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kTextures = 0x1c75870, kPackFile = 0x13f720, kLoadBlock = 0x133f20, kSetAttr = 0x128b50,
-                           kInit = 0x165c90, kStrcpy = 0x105568, kInitAnime = 0x165d00, kAnimes = 0x1e2acf0;
-        const auto hi = [](uint32_t a) -> uint64_t { return (a + 0x8000) & 0xffff0000u; };
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto drop = [&](uint32_t block, uint32_t ret) {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = block;
-            return call.callGuest(8, 0x133700, ret); // CTextureManager::DeleteTextureBlock
-        };
-        const auto pack = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(world().readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = sx(name);
-            r[6] = {};
-            return call.callGuest(8, kPackFile, ret); // GetPackFile
-        };
-        const auto loadBlock = [&](uint32_t ret) {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[6].ud[0] = sx(call.sp() + 0x70);
-            return call.callGuest(8, kLoadBlock, ret); // CTextureManager::LoadTextureBlock
-        };
-        const auto chara = [&](uint32_t c, uint32_t name, uint32_t alloc, uint32_t ret) {
-            r[2].ud[0] = hi(c);
-            r[4].ud[0] = sx(c);
-            r[5].ud[0] = sx(world().readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[6].ud[0] = sx(name);
-            r[2].ud[0] = 0x1df0000;
-            r[7].ud[0] = sx(alloc);
-            r[8] = {};
-            return call.callGuest(8, 0x1397f0, ret); // CCharacter::LoadPackData
-        };
-        const auto attr = [&](uint32_t at, uint32_t ret) {
-            r[4].ud[0] = sx(call.sp() + at);
-            return call.callGuest(8, 0x127d40, ret); // CFrameAttr::CFrameAttr
-        };
-        const auto setAttr = [&](uint32_t frame, uint32_t at, uint32_t ret) {
-            *Ptr<uint8_t>{call.ram, call.sp() + at + 8} = 0;
-            r[1].ud[0] = hi(frame);
-            r[4].ud[0] = sx(word(call, frame));
-            r[5].ud[0] = sx(call.sp() + at);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 4;
-            return call.callGuest(8, kSetAttr, ret); // CFrame::SetAttr
-        };
-        const auto cloth = [&](uint32_t base, uint32_t a, uint32_t b) {
-            r[2].ud[0] = a;
-            r[1].ud[0] = hi(base);
-            word(call, base) = a;
-            r[2].ud[0] = b;
-            r[1].ud[0] = hi(base);
-            word(call, base + 8) = b;
-            r[1].ud[0] = hi(base);
-            word(call, base + 0x14) = 0;
-            r[1].ud[0] = hi(base);
-            word(call, base + 0x18) = 0;
-        };
-        // A run of zero (or v) words in the animations' area (0x1E30000 - ...).
-        const auto put = [&](uint32_t a, uint32_t v) {
-            r[1].ud[0] = 0x1e30000;
-            word(call, a) = v;
-        };
-        const auto initialize = [&](uint32_t seq, uint32_t ret) {
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(seq);
-            return call.callGuest(8, kInit, ret); // OBJ_ANIME_SEQ::Initialize
-        };
-        const auto name = [&](uint32_t seq, uint32_t text, uint32_t ret) {
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(seq);
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = sx(text);
-            return call.callGuest(8, kStrcpy, ret); // strcpy
-        };
-        const auto initAnime = [&](uint32_t seq, uint32_t ret) {
-            r[2].ud[0] = 0x1e30000;
-            r[5].ud[0] = sx(seq);
-            return call.callGuest(8, kInitAnime, ret); // InitObjAnime
-        };
-        // The loop's animation r[16] (0x1E2ACF0 + 144 each, r[17] its offset): word at (its + off) = v.
-        const auto seqWord = [&](uint32_t off, uint32_t v) {
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(kAnimes + off);
-            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            word(call, r[2].uw[0]) = v;
-        };
-        switch (call.from)
+        Frame<0x370> frame;
+        World &w = world();
+        do
         {
-        case 0x1dbdd10: goto sync;
-        case 0x1dbdd18: goto synced;
-        case 0x1dbdd34: goto dd34;
-        case 0x1dbdd48: goto dd48;
-        case 0x1dbdd5c: goto dd5c;
-        case 0x1dbdd6c: goto dd6c;
-        case 0x1dbdd7c: goto copy;
-        case 0x1dbddb8: goto ddb8;
-        case 0x1dbddf0: goto ddf0;
-        case 0x1dbde08: goto de08;
-        case 0x1dbde38: goto de38;
-        case 0x1dbde60: goto de60;
-        case 0x1dbde88: goto de88;
-        case 0x1dbdeb0: goto deb0;
-        case 0x1dbdec0: goto dec0;
-        case 0x1dbdee8: goto dee8;
-        case 0x1dbdef4: goto def4;
-        case 0x1dbdf14: goto df14;
-        case 0x1dbdf64: goto df64;
-        case 0x1dbdf8c: goto df8c;
-        case 0x1dbdfb4: goto dfb4;
-        case 0x1dbdfdc: goto dfdc;
-        case 0x1dbdfe8: goto dfe8;
-        case 0x1dbe008: goto e008;
-        case 0x1dbe048: goto e048;
-        case 0x1dbe070: goto e070;
-        case 0x1dbe098: goto e098;
-        case 0x1dbe0a4: goto e0a4;
-        case 0x1dbe0c4: goto e0c4;
-        case 0x1dbe114: goto e114;
-        case 0x1dbe120: goto e120;
-        case 0x1dbe140: goto e140;
-        case 0x1dbe190: goto e190;
-        case 0x1dbe19c: goto e19c;
-        case 0x1dbe1bc: goto e1bc;
-        case 0x1dbe20c: goto e20c;
-        case 0x1dbe218: goto e218;
-        case 0x1dbe238: goto e238;
-        case 0x1dbe270: goto e270;
-        case 0x1dbe2e4: goto e2e4;
-        case 0x1dbe2f8: goto e2f8;
-        case 0x1dbe308: goto e308;
-        case 0x1dbe384: goto e384;
-        case 0x1dbe398: goto e398;
-        case 0x1dbe3a4: goto e3a4;
-        case 0x1dbe3c8: goto e3c8;
-        case 0x1dbe46c: goto e46c;
-        case 0x1dbe48c: goto e48c;
-        case 0x1dbe4ac: goto e4ac;
-        case 0x1dbe51c: goto e51c;
-        case 0x1dbe534: goto e534;
-        case 0x1dbe548: goto e548;
-        case 0x1dbe560: goto e560;
-        case 0x1dbe56c: goto e56c;
-        default: break;
-        }
-        call.open(0x370, saves);
-    sync:
-        if (call.callGuest(8, 0x13ee30, 0x1dbdd18)) // ReadBGSync
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
+        } while (turn(ReadBGSync()));
+        CTextureManager_DeleteTextureBlock(0x1c75870, 13);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 17);
+        CTextureManager_DeleteTextureBlock(0x1c75870, 0);
+        CTextureManager_CleanUpBuffer(0x1c75870);
+        int i = 0x1dd7e70;
+        int i2 = frame + 0x70;
+        int i3 = 11;
+        do
         {
-            if (call.checkpoint(32, 0x1dbdd10))
-                return;
-            goto sync;
-        }
-        if (drop(0xd, 0x1dbdd34))
-            return;
-    dd34:
-        if (drop(0x11, 0x1dbdd48))
-            return;
-    dd48:
-        if (drop(0, 0x1dbdd5c))
-            return;
-    dd5c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, 0x1337f0, 0x1dbdd6c)) // CTextureManager::CleanUpBuffer
-            return;
-    dd6c:
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = sx(0x1dd7e70);
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[3].ud[0] = 0xb;
-    copy:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        int packFile2 = GetPackFile2(w.readBuffer, 0x1dded08, 0);
+        int n = frame + 0x7c;
+        Member(OpCInitProcess5Frame, textures[1].name, uint32_t(n)) = packFile2;
+        int n2 = frame + 0x80;
+        Member(OpCInitProcess5Frame, textures[1].slot, uint32_t(n2)) = 0;
+        int n3 = frame + 0x84;
+        Member(OpCInitProcess5Frame, textures[1].value, uint32_t(n3)) = 0;
+        int n4 = frame + 0x88;
+        Member(OpCInitProcess5Frame, textures[2].name, uint32_t(n4)) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 0, frame + 0x70);
+        *Pointer<uint32_t>(frame + 0x70) = GetPackFile2(w.readBuffer, 0x1ddf108, 0);
+        int n5 = frame + 0x74;
+        Member(OpCInitProcess5Frame, textures[0].slot, uint32_t(n5)) = 17;
+        int n6 = frame + 0x78;
+        Member(OpCInitProcess5Frame, textures[0].value, uint32_t(n6)) = 0;
+        Member(OpCInitProcess5Frame, textures[1].name, uint32_t(n)) = GetPackFile2(w.readBuffer, 0x1ddf068, 0);
+        Member(OpCInitProcess5Frame, textures[1].slot, uint32_t(n2)) = 17;
+        Member(OpCInitProcess5Frame, textures[1].value, uint32_t(n3)) = 0;
+        Member(OpCInitProcess5Frame, textures[2].name, uint32_t(n4)) = GetPackFile2(w.readBuffer, 0x1ddf0e8, 0);
+        *Pointer<uint32_t>(frame + 0x8c) = 17;
+        *Pointer<uint32_t>(frame + 0x90) = 0;
+        *Pointer<uint32_t>(frame + 0x94) = GetPackFile2(w.readBuffer, 0x1ddf0f8, 0);
+        *Pointer<uint32_t>(frame + 0x98) = 17;
+        *Pointer<uint32_t>(frame + 0x9c) = 0;
+        *Pointer<uint32_t>(frame + 0xa0) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 17, frame + 0x70);
+        opCharaDataBuffer(g_machine.ram, 6).used = 0;
+        MapLoad2();
+        CCharacter_LoadPackData(0x1dfc170, w.readBuffer, 0x1ddeee8, 0x1defe00, 0);
+        CFrameAttr_construct(frame + 0x130);
+        *Pointer<uint8_t>(frame + 0x138) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1dfc22c), frame + 0x130, 1, 4);
+        opChara(g_machine.ram, 11).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 11).motionSpeed = *Pointer<uint32_t>(0x2a1a84);
+        opChara(g_machine.ram, 11).stepMotion = 0;
+        opChara(g_machine.ram, 11).lastMotion = 0;
+        opChara(g_machine.ram, 11).clothWind = 0x1e2ac90;
+        *Pointer<uint32_t>(frame + 0x70) = GetPackFile2(w.readBuffer, 0x1ddf118, 0);
+        Member(OpCInitProcess5Frame, textures[0].slot, uint32_t(n5)) = 3;
+        Member(OpCInitProcess5Frame, textures[0].value, uint32_t(n6)) = 0;
+        Member(OpCInitProcess5Frame, textures[1].name, uint32_t(n)) = GetPackFile2(w.readBuffer, 0x1ddf128, 0);
+        Member(OpCInitProcess5Frame, textures[1].slot, uint32_t(n2)) = 3;
+        Member(OpCInitProcess5Frame, textures[1].value, uint32_t(n3)) = 0;
+        Member(OpCInitProcess5Frame, textures[2].name, uint32_t(n4)) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 3, frame + 0x70);
+        CCharacter_LoadPackData(0x1df9e10, w.readBuffer, 0x1ddf138, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x190);
+        *Pointer<uint8_t>(frame + 0x198) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1df9ecc), frame + 0x190, 1, 4);
+        *Pointer<uint32_t>(0x1dfa100) = 0x40a00000;
+        *Pointer<uint32_t>(0x1dfa108) = 0x3f800000;
+        *Pointer<uint32_t>(0x1dfa114) = 0;
+        *Pointer<uint32_t>(0x1dfa118) = 0;
+        *Pointer<uint32_t>(frame + 0x70) = GetPackFile2(w.readBuffer, 0x1ddee88, 0);
+        Member(OpCInitProcess5Frame, textures[0].slot, uint32_t(n5)) = 14;
+        Member(OpCInitProcess5Frame, textures[0].value, uint32_t(n6)) = 0;
+        Member(OpCInitProcess5Frame, textures[1].name, uint32_t(n)) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, 14, frame + 0x70);
+        CCharacter_LoadPackData(0x1dfe4d0, w.readBuffer, 0x1ddef28, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x1f0);
+        *Pointer<uint8_t>(frame + 0x1f8) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1dfe58c), frame + 0x1f0, 1, 4);
+        *Pointer<uint32_t>(0x1dfe7c0) = 0x40a00000;
+        *Pointer<uint32_t>(0x1dfe7c8) = 0x3f800000;
+        *Pointer<uint32_t>(0x1dfe7d4) = 0;
+        *Pointer<uint32_t>(0x1dfe7d8) = 0;
+        CCharacter_LoadPackData(0x1e03d40, w.readBuffer, 0x1ddef08, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x250);
+        *Pointer<uint8_t>(frame + 0x258) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1e03dfc), frame + 0x250, 1, 4);
+        *Pointer<uint32_t>(0x1e04030) = 0x41200000;
+        *Pointer<uint32_t>(0x1e04038) = 0x3f000000;
+        *Pointer<uint32_t>(0x1e04044) = 0;
+        *Pointer<uint32_t>(0x1e04048) = 0;
+        CCharacter_LoadPackData(0x1df1090, w.readBuffer, 0x1ddf078, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x2b0);
+        *Pointer<uint8_t>(frame + 0x2b8) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1df114c), frame + 0x2b0, 1, 4);
+        *Pointer<uint32_t>(0x1df1380) = 0x41200000;
+        *Pointer<uint32_t>(0x1df1388) = 0x3f000000;
+        *Pointer<uint32_t>(0x1df1394) = 0;
+        *Pointer<uint32_t>(0x1df1398) = 0;
+        CCharacter_LoadPackData(0x1df33f0, w.readBuffer, 0x1ddf088, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x310);
+        *Pointer<uint8_t>(frame + 0x318) = 0;
+        CFrame_SetAttr(*Pointer<uint32_t>(0x1df34ac), frame + 0x310, 1, 4);
+        *Pointer<uint32_t>(0x1df36e0) = 0x41200000;
+        *Pointer<uint32_t>(0x1df36e8) = 0x3f000000;
+        *Pointer<uint32_t>(0x1df36f4) = 0;
+        *Pointer<uint32_t>(0x1df36f8) = 0;
+        OBJ_ANIME_SEQ_Initialize(0x1e2ab70);
+        *Pointer<uint32_t>(0x1e2ab80) = 0;
+        *Pointer<uint32_t>(0x1e2ab84) = 0;
+        *Pointer<uint32_t>(0x1e2ab98) = 0;
+        *Pointer<uint32_t>(0x1e2ab94) = 0;
+        *Pointer<uint32_t>(0x1e2ab90) = 0;
+        *Pointer<uint32_t>(0x1e2aba8) = 0;
+        *Pointer<uint32_t>(0x1e2aba4) = 0;
+        *Pointer<uint32_t>(0x1e2aba0) = 0;
+        *Pointer<uint32_t>(0x1e2abb4) = 0;
+        *Pointer<uint32_t>(0x1e2abb0) = 0;
+        *Pointer<uint32_t>(0x1e2abb8) = 0xbf000000;
+        strcpy(0x1e2ab70, 0x1ddef50);
+        InitObjAnime(w.opMapModels[0], 0x1e2ab70);
+        OBJ_ANIME_SEQ_Initialize(0x1e2ac00);
+        *Pointer<uint32_t>(0x1e2ac10) = 0;
+        *Pointer<uint32_t>(0x1e2ac14) = 3;
+        *Pointer<uint32_t>(0x1e2ac28) = 0;
+        *Pointer<uint32_t>(0x1e2ac24) = 0;
+        *Pointer<uint32_t>(0x1e2ac20) = 0;
+        *Pointer<uint32_t>(0x1e2ac30) = 0;
+        *Pointer<uint32_t>(0x1e2ac34) = 0;
+        *Pointer<uint32_t>(0x1e2ac38) = 0xc2b40000;
+        *Pointer<uint32_t>(0x1e2ac40) = 0;
+        *Pointer<uint32_t>(0x1e2ac44) = 0;
+        *Pointer<uint32_t>(0x1e2ac48) = *Pointer<uint32_t>(0x2a1b94);
+        strcpy(0x1e2ac00, 0x1ddf148);
+        InitObjAnime(w.opMapModels[1], 0x1e2ac00);
+        for (int i4 = 0; turn(i4 < 5); i4++)
         {
-            if (call.checkpoint(32, 0x1dbdd7c))
-                return;
-            goto copy;
+            int n7 = i4 * 144;
+            int n8 = n7 + 0x1e2acf0;
+            OBJ_ANIME_SEQ_Initialize(n8);
+            *Pointer<uint32_t>(n7 + 0x1e2ad00) = 3;
+            *Pointer<uint32_t>(n7 + 0x1e2ad04) = 4;
+            *Pointer<uint32_t>(n7 + 0x1e2ad18) = 0x42a00000;
+            *Pointer<uint32_t>(n7 + 0x1e2ad14) = 0x42a00000;
+            *Pointer<uint32_t>(n7 + 0x1e2ad10) = 0x42a00000;
+            *Pointer<uint32_t>(n7 + 0x1e2ad28) = 0x43000000;
+            *Pointer<uint32_t>(n7 + 0x1e2ad24) = 0x43000000;
+            *Pointer<uint32_t>(n7 + 0x1e2ad20) = 0x43000000;
+            strcpy(n8, 0x1ddef58);
+            InitObjAnime(Element(TaimatsuFrames, frames, uint32_t((i4 << 2) + 0x1e2acc0)), n8);
         }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        if (pack(0x1dded08, 0x1dbddb8))
-            return;
-    ddb8:
-        r[16].ud[0] = sx(call.sp() + 0x7c);
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].name, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[17].ud[0] = sx(call.sp() + 0x80);
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].slot, call.ram, r[17].uw[0]) = 0;
-        r[18].ud[0] = sx(call.sp() + 0x84);
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].value, call.ram, r[18].uw[0]) = 0;
-        r[19].ud[0] = sx(call.sp() + 0x88);
-        DC_MEMBER(OpCInitProcess5Frame, textures[2].name, call.ram, r[19].uw[0]) = 0;
-        r[5] = {};
-        if (loadBlock(0x1dbddf0))
-            return;
-    ddf0:
-        if (pack(0x1ddf108, 0x1dbde08))
-            return;
-    de08:
-        local(0x70) = r[2].uw[0];
-        r[2].ud[0] = 0x11;
-        r[20].ud[0] = sx(call.sp() + 0x74);
-        DC_MEMBER(OpCInitProcess5Frame, textures[0].slot, call.ram, r[20].uw[0]) = 0x11;
-        r[21].ud[0] = sx(call.sp() + 0x78);
-        DC_MEMBER(OpCInitProcess5Frame, textures[0].value, call.ram, r[21].uw[0]) = 0;
-        if (pack(0x1ddf068, 0x1dbde38))
-            return;
-    de38:
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].name, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = 0x11;
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].slot, call.ram, r[17].uw[0]) = 0x11;
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].value, call.ram, r[18].uw[0]) = 0;
-        if (pack(0x1ddf0e8, 0x1dbde60))
-            return;
-    de60:
-        DC_MEMBER(OpCInitProcess5Frame, textures[2].name, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = 0x11;
-        local(0x8c) = 0x11;
-        local(0x90) = 0;
-        if (pack(0x1ddf0f8, 0x1dbde88))
-            return;
-    de88:
-        local(0x94) = r[2].uw[0];
-        r[5].ud[0] = 0x11;
-        local(0x98) = 0x11;
-        local(0x9c) = 0;
-        local(0xa0) = 0;
-        if (loadBlock(0x1dbdeb0))
-            return;
-    deb0:
-        r[1].ud[0] = 0x1df0000;
-        opCharaDataBuffer(call.ram, 6).used = 0;
-        if (call.callGuest(8, 0x1dbec60, 0x1dbdec0)) // MapLoad2
-            return;
-    dec0:
-        if (chara(0x1dfc170, 0x1ddeee8, 0x1defe00, 0x1dbdee8))
-            return;
-    dee8:
-        if (attr(0x130, 0x1dbdef4))
-            return;
-    def4:
-        if (setAttr(0x1dfc22c, 0x130, 0x1dbdf14))
-            return;
-    df14:
-        r[2].ud[0] = 0x41200000;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).motionFrame = 0x41200000; // 10.0f
-        f[0] = gpWord(call, -0x7d6c);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).motionSpeed = f[0];
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).stepMotion = 0;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).lastMotion = 0;
-        r[2].ud[0] = 0x1e30000;
-        r[2].ud[0] = sx(0x1e2ac90);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).clothWind = 0x1e2ac90; // its wind
-        if (pack(0x1ddf118, 0x1dbdf64))
-            return;
-    df64:
-        local(0x70) = r[2].uw[0];
-        r[2].ud[0] = 3;
-        DC_MEMBER(OpCInitProcess5Frame, textures[0].slot, call.ram, r[20].uw[0]) = 3;
-        DC_MEMBER(OpCInitProcess5Frame, textures[0].value, call.ram, r[21].uw[0]) = 0;
-        if (pack(0x1ddf128, 0x1dbdf8c))
-            return;
-    df8c:
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].name, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[5].ud[0] = 3;
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].slot, call.ram, r[17].uw[0]) = 3;
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].value, call.ram, r[18].uw[0]) = 0;
-        DC_MEMBER(OpCInitProcess5Frame, textures[2].name, call.ram, r[19].uw[0]) = 0;
-        if (loadBlock(0x1dbdfb4))
-            return;
-    dfb4:
-        if (chara(0x1df9e10, 0x1ddf138, 0x1defe60, 0x1dbdfdc))
-            return;
-    dfdc:
-        if (attr(0x190, 0x1dbdfe8))
-            return;
-    dfe8:
-        if (setAttr(0x1df9ecc, 0x190, 0x1dbe008))
-            return;
-    e008:
-        cloth(0x1dfa100, 0x40a00000, 0x3f800000); // 5.0f, 1.0f
-        if (pack(0x1ddee88, 0x1dbe048))
-            return;
-    e048:
-        local(0x70) = r[2].uw[0];
-        r[5].ud[0] = 0xe;
-        DC_MEMBER(OpCInitProcess5Frame, textures[0].slot, call.ram, r[20].uw[0]) = 0xe;
-        DC_MEMBER(OpCInitProcess5Frame, textures[0].value, call.ram, r[21].uw[0]) = 0;
-        DC_MEMBER(OpCInitProcess5Frame, textures[1].name, call.ram, r[16].uw[0]) = 0;
-        if (loadBlock(0x1dbe070))
-            return;
-    e070:
-        if (chara(0x1dfe4d0, 0x1ddef28, 0x1defe60, 0x1dbe098))
-            return;
-    e098:
-        if (attr(0x1f0, 0x1dbe0a4))
-            return;
-    e0a4:
-        if (setAttr(0x1dfe58c, 0x1f0, 0x1dbe0c4))
-            return;
-    e0c4:
-        cloth(0x1dfe7c0, 0x40a00000, 0x3f800000);
-        if (chara(0x1e03d40, 0x1ddef08, 0x1defe60, 0x1dbe114))
-            return;
-    e114:
-        if (attr(0x250, 0x1dbe120))
-            return;
-    e120:
-        if (setAttr(0x1e03dfc, 0x250, 0x1dbe140))
-            return;
-    e140:
-        cloth(0x1e04030, 0x41200000, 0x3f000000); // 10.0f, 0.5f
-        if (chara(0x1df1090, 0x1ddf078, 0x1defe60, 0x1dbe190))
-            return;
-    e190:
-        if (attr(0x2b0, 0x1dbe19c))
-            return;
-    e19c:
-        if (setAttr(0x1df114c, 0x2b0, 0x1dbe1bc))
-            return;
-    e1bc:
-        cloth(0x1df1380, 0x41200000, 0x3f000000);
-        if (chara(0x1df33f0, 0x1ddf088, 0x1defe60, 0x1dbe20c))
-            return;
-    e20c:
-        if (attr(0x310, 0x1dbe218))
-            return;
-    e218:
-        if (setAttr(0x1df34ac, 0x310, 0x1dbe238))
-            return;
-    e238:
-        cloth(0x1df36e0, 0x41200000, 0x3f000000);
-        if (initialize(0x1e2ab70, 0x1dbe270))
-            return;
-    e270:
-        for (const uint32_t a : {0x1e2ab80u, 0x1e2ab84u, 0x1e2ab98u, 0x1e2ab94u, 0x1e2ab90u, 0x1e2aba8u, 0x1e2aba4u,
-                                 0x1e2aba0u, 0x1e2abb4u, 0x1e2abb0u})
-            put(a, 0);
-        r[2].ud[0] = 0xffffffffbf000000ull;
-        put(0x1e2abb8, 0xbf000000); // -0.5f
-        if (name(0x1e2ab70, 0x1ddef50, 0x1dbe2e4))
-            return;
-    e2e4:
-        r[4].ud[0] = sx(world().opMapModels[0]);
-        if (initAnime(0x1e2ab70, 0x1dbe2f8))
-            return;
-    e2f8:
-        if (initialize(0x1e2ac00, 0x1dbe308))
-            return;
-    e308:
-        put(0x1e2ac10, 0);
-        r[2].ud[0] = 3;
-        put(0x1e2ac14, 3);
-        for (const uint32_t a : {0x1e2ac28u, 0x1e2ac24u, 0x1e2ac20u, 0x1e2ac30u, 0x1e2ac34u})
-            put(a, 0);
-        r[2].ud[0] = 0xffffffffc2b40000ull;
-        put(0x1e2ac38, 0xc2b40000); // -90.0f
-        put(0x1e2ac40, 0);
-        put(0x1e2ac44, 0);
-        f[0] = gpWord(call, -0x7c5c);
-        put(0x1e2ac48, f[0]);
-        if (name(0x1e2ac00, 0x1ddf148, 0x1dbe384))
-            return;
-    e384:
-        r[4].ud[0] = sx(world().opMapModels[1]);
-        if (initAnime(0x1e2ac00, 0x1dbe398))
-            return;
-    e398:
-        r[16] = {};
-        goto e490;
-        for (;;)
-        {
-        e3a4:
-            r[17].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(kAnimes);
-            r[18].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[4] = r[18];
-            if (call.callGuest(8, kInit, 0x1dbe3c8))
-                return;
-        e3c8:
-            r[3].ud[0] = 3;
-            seqWord(0x10, 3);
-            r[3].ud[0] = 4;
-            seqWord(0x14, 4);
-            r[3].ud[0] = 0x42a00000;
-            for (const uint32_t off : {0x28u, 0x24u, 0x20u})
-                seqWord(off, 0x42a00000); // 80.0f
-            r[3].ud[0] = 0x43000000;
-            for (const uint32_t off : {0x38u, 0x34u, 0x30u})
-                seqWord(off, 0x43000000); // 128.0f
-            r[4] = r[18];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = sx(0x1ddef58);
-            if (call.callGuest(8, kStrcpy, 0x1dbe46c))
-                return;
-        e46c:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2acc0u + r[3].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(TaimatsuFrames, frames, call.ram, r[2].uw[0]));
-            r[5] = r[18];
-            if (call.callGuest(8, kInitAnime, 0x1dbe48c))
-                return;
-        e48c:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        e490:
-            r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbe3a4))
-                return;
-        }
-        if (initialize(0x1e2b170, 0x1dbe4ac))
-            return;
-    e4ac:
-        r[2].ud[0] = 3;
-        put(0x1e2b180, 3);
-        r[2].ud[0] = 4;
-        put(0x1e2b184, 4);
-        r[2].ud[0] = 0x42dc0000;
-        put(0x1e2b190, 0x42dc0000); // 110.0f
-        r[2].ud[0] = 0x42f00000;
-        put(0x1e2b198, 0x42f00000); // 120.0f
-        put(0x1e2b194, 0x42f00000);
-        r[2].ud[0] = 0x43000000;
-        put(0x1e2b1a0, 0x43000000); // 128.0f
-        r[2].ud[0] = 0x42fa0000;
-        put(0x1e2b1a8, 0x42fa0000); // 125.0f
-        put(0x1e2b1a4, 0x42fa0000);
-        if (name(0x1e2b170, 0x1ddef60, 0x1dbe51c))
-            return;
-    e51c:
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(taimatsuFrames(call.ram).frames[8]);
-        if (initAnime(0x1e2b170, 0x1dbe534))
-            return;
-    e534:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(0x1defe00);
-        r[5].ud[0] = 0x3200;
-        if (call.callGuest(8, 0x1278a0, 0x1dbe548)) // CDataAlloc2_1::Alloc
-            return;
-    e548:
-        world().opCEffectBuffer = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6618));
-        r[5].ud[0] = sx(world().opCEffectBuffer);
-        r[6].ud[0] = 0x32;
-        if (call.callGuest(8, 0x164b20, 0x1dbe560)) // CEffectGroup::Initialize
-            return;
-    e560:
-        r[4].ud[0] = sx(call.gpRelative(-0x6618));
-        if (call.callGuest(8, 0x164ac0, 0x1dbe56c)) // CEffectGroup::Clear
-            return;
-    e56c:
-        r[1].ud[0] = 0x1de0000;
-        opScript(call.ram).initAct = 0;
-        call.close(0x370, saves);
+        OBJ_ANIME_SEQ_Initialize(0x1e2b170);
+        *Pointer<uint32_t>(0x1e2b180) = 3;
+        *Pointer<uint32_t>(0x1e2b184) = 4;
+        *Pointer<uint32_t>(0x1e2b190) = 0x42dc0000;
+        *Pointer<uint32_t>(0x1e2b198) = 0x42f00000;
+        *Pointer<uint32_t>(0x1e2b194) = 0x42f00000;
+        *Pointer<uint32_t>(0x1e2b1a0) = 0x43000000;
+        *Pointer<uint32_t>(0x1e2b1a8) = 0x42fa0000;
+        *Pointer<uint32_t>(0x1e2b1a4) = 0x42fa0000;
+        strcpy(0x1e2b170, 0x1ddef60);
+        InitObjAnime(taimatsuFrames().frames[8], 0x1e2b170);
+        w.opCEffectBuffer = CDataAlloc2_1_Alloc(0x1defe00, 12800);
+        CEffectGroup_Initialize(0x2a31d8, w.opCEffectBuffer, 50);
+        CEffectGroup_Clear(0x2a31d8);
+        opScript().initAct = 0;
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbdcf0, 0x1dbdd10, 0x1dbdd18, 0x1dbdd34, 0x1dbdd48, 0x1dbdd5c, 0x1dbdd6c, 0x1dbdd7c,
-                       0x1dbddb8, 0x1dbddf0, 0x1dbde08, 0x1dbde38, 0x1dbde60, 0x1dbde88, 0x1dbdeb0, 0x1dbdec0,
-                       0x1dbdee8, 0x1dbdef4, 0x1dbdf14, 0x1dbdf64, 0x1dbdf8c, 0x1dbdfb4, 0x1dbdfdc, 0x1dbdfe8,
-                       0x1dbe008, 0x1dbe048, 0x1dbe070, 0x1dbe098, 0x1dbe0a4, 0x1dbe0c4, 0x1dbe114, 0x1dbe120,
-                       0x1dbe140, 0x1dbe190, 0x1dbe19c, 0x1dbe1bc, 0x1dbe20c, 0x1dbe218, 0x1dbe238, 0x1dbe270,
-                       0x1dbe2e4, 0x1dbe2f8, 0x1dbe308, 0x1dbe384, 0x1dbe398, 0x1dbe3a4, 0x1dbe3c8, 0x1dbe46c,
-                       0x1dbe48c, 0x1dbe4ac, 0x1dbe51c, 0x1dbe534, 0x1dbe548, 0x1dbe560, 0x1dbe56c);
     DC_OVERLAY_WAITS(title, 0x1dbdcf0);
 
     // void OpD_InitProcess(): scene D's set-up. The background read waited out (ReadBGSync), the 17 texture blocks
@@ -5741,1019 +4678,256 @@ namespace dc::game
     // size, vertices, colour, parameters), the object animations, the sound file from the pack with its reverb and
     // volume, the music's count and started flag cleared (opCMusicCount, opCMusicStarted), the beam's point and the
     // glow (opCBeamPoint 0, opCGlow 1.0). It loads files (LoadFile), which waits: DC_OVERLAY_WAITS.
-    DC_OVERLAY_ROUTINE(title, 0x1dbc030, "OpC_InitProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbc030, "OpC_InitProcess__Fv", void, OpC_InitProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x3d0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        do
         {
-        case 0x1dbc054: goto L1dbc054;
-        case 0x1dbc04c: goto L1dbc04c;
-        case 0x1dbc06c: goto L1dbc06c;
-        case 0x1dbc0a8: goto L1dbc0a8;
-        case 0x1dbc0c8: goto L1dbc0c8;
-        case 0x1dbc0e8: goto L1dbc0e8;
-        case 0x1dbc108: goto L1dbc108;
-        case 0x1dbc128: goto L1dbc128;
-        case 0x1dbc148: goto L1dbc148;
-        case 0x1dbc164: goto L1dbc164;
-        case 0x1dbc180: goto L1dbc180;
-        case 0x1dbc19c: goto L1dbc19c;
-        case 0x1dbc1b8: goto L1dbc1b8;
-        case 0x1dbc1d4: goto L1dbc1d4;
-        case 0x1dbc1f0: goto L1dbc1f0;
-        case 0x1dbc20c: goto L1dbc20c;
-        case 0x1dbc228: goto L1dbc228;
-        case 0x1dbc244: goto L1dbc244;
-        case 0x1dbc260: goto L1dbc260;
-        case 0x1dbc27c: goto L1dbc27c;
-        case 0x1dbc294: goto L1dbc294;
-        case 0x1dbc2ac: goto L1dbc2ac;
-        case 0x1dbc2c4: goto L1dbc2c4;
-        case 0x1dbc2dc: goto L1dbc2dc;
-        case 0x1dbc304: goto L1dbc304;
-        case 0x1dbc32c: goto L1dbc32c;
-        case 0x1dbc354: goto L1dbc354;
-        case 0x1dbc37c: goto L1dbc37c;
-        case 0x1dbc3a4: goto L1dbc3a4;
-        case 0x1dbc3cc: goto L1dbc3cc;
-        case 0x1dbc3f4: goto L1dbc3f4;
-        case 0x1dbc41c: goto L1dbc41c;
-        case 0x1dbc444: goto L1dbc444;
-        case 0x1dbc478: goto L1dbc478;
-        case 0x1dbc550: goto L1dbc550;
-        case 0x1dbc568: goto L1dbc568;
-        case 0x1dbc580: goto L1dbc580;
-        case 0x1dbc594: goto L1dbc594;
-        case 0x1dbc5a8: goto L1dbc5a8;
-        case 0x1dbc5bc: goto L1dbc5bc;
-        case 0x1dbc5d0: goto L1dbc5d0;
-        case 0x1dbc5e4: goto L1dbc5e4;
-        case 0x1dbc61c: goto L1dbc61c;
-        case 0x1dbc654: goto L1dbc654;
-        case 0x1dbc68c: goto L1dbc68c;
-        case 0x1dbc698: goto L1dbc698;
-        case 0x1dbc6d0: goto L1dbc6d0;
-        case 0x1dbc6dc: goto L1dbc6dc;
-        case 0x1dbc6fc: goto L1dbc6fc;
-        case 0x1dbc74c: goto L1dbc74c;
-        case 0x1dbc758: goto L1dbc758;
-        case 0x1dbc778: goto L1dbc778;
-        case 0x1dbc7c8: goto L1dbc7c8;
-        case 0x1dbc7d4: goto L1dbc7d4;
-        case 0x1dbc7f4: goto L1dbc7f4;
-        case 0x1dbc844: goto L1dbc844;
-        case 0x1dbc850: goto L1dbc850;
-        case 0x1dbc870: goto L1dbc870;
-        case 0x1dbc8c8: goto L1dbc8c8;
-        case 0x1dbc8d4: goto L1dbc8d4;
-        case 0x1dbc8f4: goto L1dbc8f4;
-        case 0x1dbc930: goto L1dbc930;
-        case 0x1dbc938: goto L1dbc938;
-        case 0x1dbc940: goto L1dbc940;
-        case 0x1dbc970: goto L1dbc970;
-        case 0x1dbca38: goto L1dbca38;
-        case 0x1dbca54: goto L1dbca54;
-        case 0x1dbc94c: goto L1dbc94c;
-        case 0x1dbca94: goto L1dbca94;
-        case 0x1dbcb38: goto L1dbcb38;
-        case 0x1dbcb58: goto L1dbcb58;
-        case 0x1dbca70: goto L1dbca70;
-        case 0x1dbcb78: goto L1dbcb78;
-        case 0x1dbcbe8: goto L1dbcbe8;
-        case 0x1dbcc00: goto L1dbcc00;
-        case 0x1dbcc60: goto L1dbcc60;
-        case 0x1dbcc84: goto L1dbcc84;
-        case 0x1dbcca4: goto L1dbcca4;
-        case 0x1dbccc8: goto L1dbccc8;
-        case 0x1dbcce8: goto L1dbcce8;
-        case 0x1dbcd00: goto L1dbcd00;
-        case 0x1dbccf4: goto L1dbccf4;
-        case 0x1dbcd50: goto L1dbcd50;
-        default: break;
-        }
-        call.open(0x3d0, saves);
-        for (;;)
+        } while (turn(ReadBGSync()));
+        int i = 0x1dd7b60;
+        int i2 = frame + 0x60;
+        int i3 = 9;
+        do
         {
-        L1dbc04c:
-            if (call.callGuest(8, 0x13ee30, 0x1dbc054)) // ReadBGSync
-                return;
-        L1dbc054:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbc04c))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd7b60;
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[4].ud[0] = 9;
-        for (;;)
-        {
-        L1dbc06c:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dbc06c))
-                return;
-        }
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded08;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc0a8)) // GetPackFile
-            return;
-    L1dbc0a8:
-        r[16].ud[0] = sx(call.sp() + 0xa8);
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded18;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc0c8)) // GetPackFile
-            return;
-    L1dbc0c8:
-        r[17].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded28;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc0e8)) // GetPackFile
-            return;
-    L1dbc0e8:
-        r[18].ud[0] = sx(call.sp() + 0xc0);
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[18].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded38;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc108)) // GetPackFile
-            return;
-    L1dbc108:
-        r[19].ud[0] = sx(call.sp() + 0xcc);
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded48;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc128)) // GetPackFile
-            return;
-    L1dbc128:
-        r[20].ud[0] = sx(call.sp() + 0xd8);
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[20].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded58;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc148)) // GetPackFile
-            return;
-    L1dbc148:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xe4) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded68;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc164)) // GetPackFile
-            return;
-    L1dbc164:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xf0) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded78;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc180)) // GetPackFile
-            return;
-    L1dbc180:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xfc) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded88;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc19c)) // GetPackFile
-            return;
-    L1dbc19c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x108) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dded98;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc1b8)) // GetPackFile
-            return;
-    L1dbc1b8:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x114) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddeda8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc1d4)) // GetPackFile
-            return;
-    L1dbc1d4:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x120) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddedb8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc1f0)) // GetPackFile
-            return;
-    L1dbc1f0:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x12c) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddedc8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc20c)) // GetPackFile
-            return;
-    L1dbc20c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x138) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddedd8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc228)) // GetPackFile
-            return;
-    L1dbc228:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x144) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddede8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc244)) // GetPackFile
-            return;
-    L1dbc244:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x150) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddedf8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc260)) // GetPackFile
-            return;
-    L1dbc260:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x15c) = r[2].uw[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee08;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc27c)) // GetPackFile
-            return;
-    L1dbc27c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x168) = r[2].uw[0];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x3fe0;
-        if (call.callGuest(8, 0x130fc0, 0x1dbc294)) // CTextureManager::Initialize
-            return;
-    L1dbc294:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x133f20, 0x1dbc2ac)) // CTextureManager::LoadTextureBlock
-            return;
-    L1dbc2ac:
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1ddee20;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1dbc2c4)) // LoadFile
-            return;
-    L1dbc2c4:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee38;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc2dc)) // GetPackFile
-            return;
-    L1dbc2dc:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x60) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x64) = 0xc;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x68) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee48;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc304)) // GetPackFile
-            return;
-    L1dbc304:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x70) = 0xc;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x74) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee58;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc32c)) // GetPackFile
-            return;
-    L1dbc32c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x78) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x7c) = 2;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x80) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee68;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc354)) // GetPackFile
-            return;
-    L1dbc354:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x84) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x88) = 2;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x8c) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee78;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc37c)) // GetPackFile
-            return;
-    L1dbc37c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x90) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x94) = 0xd;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x98) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee88;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc3a4)) // GetPackFile
-            return;
-    L1dbc3a4:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xa0) = 0xe;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xa4) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddee98;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc3cc)) // GetPackFile
-            return;
-    L1dbc3cc:
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xac) = 7;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xb0) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddeea8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc3f4)) // GetPackFile
-            return;
-    L1dbc3f4:
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xb8) = 7;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xbc) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddeeb8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc41c)) // GetPackFile
-            return;
-    L1dbc41c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[18].uw[0]) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xc4) = 8;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xc8) = 0;
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddeec8;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x1dbc444)) // GetPackFile
-            return;
-    L1dbc444:
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[19].uw[0]) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xd0) = 8;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xd4) = 0;
-        DC_MEMBER(TextureFileEntry, name, call.ram, r[20].uw[0]) = 0;
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xdc) = 0;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xe0) = 0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x133f20, 0x1dbc478)) // CTextureManager::LoadTextureBlock
-            return;
-    L1dbc478:
-        r[4].ud[0] = 2;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[11] = static_cast<uint8_t>(r[4].uw[0]);
-        r[3].ud[0] = 0xd;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[12] = static_cast<uint8_t>(r[3].uw[0]);
-        r[2].ud[0] = 0xe;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[13] = static_cast<uint8_t>(r[2].uw[0]);
-        r[6].ud[0] = 3;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[9] = static_cast<uint8_t>(r[6].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[11] = static_cast<uint8_t>(r[4].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[12] = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[13] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[14] = static_cast<uint8_t>(4);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[15] = static_cast<uint8_t>(5);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[16] = static_cast<uint8_t>(6);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[17] = static_cast<uint8_t>(7);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[18] = static_cast<uint8_t>(8);
-        r[2].ud[0] = 9;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[19] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[20] = static_cast<uint8_t>(r[2].uw[0]);
-        r[2].ud[0] = 0xf;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[4] = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[3] = static_cast<uint8_t>(0x10);
-        r[2].ud[0] = 0x11;
-        r[1].ud[0] = 0x1e10000;
-        opCharaTex(call.ram).texSlot[5] = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        r[7].ud[0] = 0x14;
-        if (call.callGuest(8, 0x143c50, 0x1dbc550)) // CSound::SetReverb
-            return;
-    L1dbc550:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 1;
-        r[6].ud[0] = 4;
-        r[7].ud[0] = 5;
-        if (call.callGuest(8, 0x143c50, 0x1dbc568)) // CSound::SetReverb
-            return;
-    L1dbc568:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddeed8;
-        r[6].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x1440d0, 0x1dbc580)) // CSound::LoadSoundFileFromPack
-            return;
-    L1dbc580:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dbc594)) // CSound::SetVol
-            return;
-    L1dbc594:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xe;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dbc5a8)) // CSound::SetVol
-            return;
-    L1dbc5a8:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xd;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dbc5bc)) // CSound::SetVol
-            return;
-    L1dbc5bc:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dbc5d0)) // CSound::SetVol
-            return;
-    L1dbc5d0:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 1;
-        r[6] = {};
-        if (call.callGuest(8, 0x145220, 0x1dbc5e4)) // CSound::SQ_Play
-            return;
-    L1dbc5e4:
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7c80;
-        r[4].ud[0] = sx(call.sp() + 0x180);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        f[12] = 0x42480000;
-        r[2].ud[0] = 0x43fa0000;
-        f[13] = r[2].uw[0];
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x10;
-        r[7].ud[0] = 0x15;
-        if (call.callGuest(8, 0x1db0f40, 0x1dbc61c)) // OpPlayVolPanSE
-            return;
-    L1dbc61c:
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7c90;
-        r[4].ud[0] = sx(call.sp() + 0x190);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        f[12] = 0x42480000;
-        r[2].ud[0] = 0x43fa0000;
-        f[13] = r[2].uw[0];
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x10;
-        r[7].ud[0] = 0x16;
-        if (call.callGuest(8, 0x1db0f40, 0x1dbc654)) // OpPlayVolPanSE
-            return;
-    L1dbc654:
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7ca0;
-        r[4].ud[0] = sx(call.sp() + 0x1a0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        f[12] = 0x42c80000;
-        r[2].ud[0] = 0x43960000;
-        f[13] = r[2].uw[0];
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x10;
-        r[7].ud[0] = 0x18;
-        if (call.callGuest(8, 0x1db0f40, 0x1dbc68c)) // OpPlayVolPanSE
-            return;
-    L1dbc68c:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x145f20, 0x1dbc698)) // CSound::Step
-            return;
-    L1dbc698:
+            Quad quad = *Pointer<Quad>(i);
+            Quad quad2 = *Pointer<Quad>(i + 16);
+            i += 32;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            *Pointer<Quad>(i2 + 16) = quad2;
+            i2 += 32;
+        } while (turn(i3 > 0));
+        int packFile2 = GetPackFile2(w.readBuffer, 0x1dded08, 0);
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0xa8);
+        textureFileEntry->name = packFile2;
+        int packFile22 = GetPackFile2(w.readBuffer, 0x1dded18, 0);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0xb4);
+        textureFileEntry2->name = packFile22;
+        int packFile23 = GetPackFile2(w.readBuffer, 0x1dded28, 0);
+        Pointer<TextureFileEntry> textureFileEntry3(frame + 0xc0);
+        textureFileEntry3->name = packFile23;
+        int packFile24 = GetPackFile2(w.readBuffer, 0x1dded38, 0);
+        Pointer<TextureFileEntry> textureFileEntry4(frame + 0xcc);
+        textureFileEntry4->name = packFile24;
+        int packFile25 = GetPackFile2(w.readBuffer, 0x1dded48, 0);
+        Pointer<TextureFileEntry> textureFileEntry5(frame + 0xd8);
+        textureFileEntry5->name = packFile25;
+        Pointer<TextureFileEntry>(frame + 0xe4)->name = GetPackFile2(w.readBuffer, 0x1dded58, 0);
+        Pointer<TextureFileEntry>(frame + 0xf0)->name = GetPackFile2(w.readBuffer, 0x1dded68, 0);
+        Pointer<TextureFileEntry>(frame + 0xfc)->name = GetPackFile2(w.readBuffer, 0x1dded78, 0);
+        Pointer<TextureFileEntry>(frame + 0x108)->name = GetPackFile2(w.readBuffer, 0x1dded88, 0);
+        Pointer<TextureFileEntry>(frame + 0x114)->name = GetPackFile2(w.readBuffer, 0x1dded98, 0);
+        Pointer<TextureFileEntry>(frame + 0x120)->name = GetPackFile2(w.readBuffer, 0x1ddeda8, 0);
+        Pointer<TextureFileEntry>(frame + 0x12c)->name = GetPackFile2(w.readBuffer, 0x1ddedb8, 0);
+        Pointer<TextureFileEntry>(frame + 0x138)->name = GetPackFile2(w.readBuffer, 0x1ddedc8, 0);
+        Pointer<TextureFileEntry>(frame + 0x144)->name = GetPackFile2(w.readBuffer, 0x1ddedd8, 0);
+        Pointer<TextureFileEntry>(frame + 0x150)->name = GetPackFile2(w.readBuffer, 0x1ddede8, 0);
+        Pointer<TextureFileEntry>(frame + 0x15c)->name = GetPackFile2(w.readBuffer, 0x1ddedf8, 0);
+        Pointer<TextureFileEntry>(frame + 0x168)->name = GetPackFile2(w.readBuffer, 0x1ddee08, 0);
+        CTextureManager_Initialize(0x1c75870, 16352);
+        CTextureManager_LoadTextureBlock2(0x1c75870, -1, frame + 0x60);
+        LoadFile(0x1ddee20, w.readBuffer, 0);
+        Pointer<TextureFileEntry>(frame + 0x60)->name = GetPackFile2(w.readBuffer, 0x1ddee38, 0);
+        Member(TextureFileEntry, slot, frame + 0x64) = 12;
+        Member(TextureFileEntry, value, frame + 0x68) = 0;
+        Pointer<TextureFileEntry>(frame + 0x6c)->name = GetPackFile2(w.readBuffer, 0x1ddee48, 0);
+        Member(TextureFileEntry, slot, frame + 0x70) = 12;
+        Member(TextureFileEntry, value, frame + 0x74) = 0;
+        Pointer<TextureFileEntry>(frame + 0x78)->name = GetPackFile2(w.readBuffer, 0x1ddee58, 0);
+        Member(TextureFileEntry, slot, frame + 0x7c) = 2;
+        Member(TextureFileEntry, value, frame + 0x80) = 0;
+        Pointer<TextureFileEntry>(frame + 0x84)->name = GetPackFile2(w.readBuffer, 0x1ddee68, 0);
+        Member(TextureFileEntry, slot, frame + 0x88) = 2;
+        Member(TextureFileEntry, value, frame + 0x8c) = 0;
+        Pointer<TextureFileEntry>(frame + 0x90)->name = GetPackFile2(w.readBuffer, 0x1ddee78, 0);
+        Member(TextureFileEntry, slot, frame + 0x94) = 13;
+        Member(TextureFileEntry, value, frame + 0x98) = 0;
+        Pointer<TextureFileEntry>(frame + 0x9c)->name = GetPackFile2(w.readBuffer, 0x1ddee88, 0);
+        Member(TextureFileEntry, slot, frame + 0xa0) = 14;
+        Member(TextureFileEntry, value, frame + 0xa4) = 0;
+        textureFileEntry->name = GetPackFile2(w.readBuffer, 0x1ddee98, 0);
+        Member(TextureFileEntry, slot, frame + 0xac) = 7;
+        Member(TextureFileEntry, value, frame + 0xb0) = 0;
+        textureFileEntry2->name = GetPackFile2(w.readBuffer, 0x1ddeea8, 0);
+        Member(TextureFileEntry, slot, frame + 0xb8) = 7;
+        Member(TextureFileEntry, value, frame + 0xbc) = 0;
+        textureFileEntry3->name = GetPackFile2(w.readBuffer, 0x1ddeeb8, 0);
+        Member(TextureFileEntry, slot, frame + 0xc4) = 8;
+        Member(TextureFileEntry, value, frame + 0xc8) = 0;
+        textureFileEntry4->name = GetPackFile2(w.readBuffer, 0x1ddeec8, 0);
+        Member(TextureFileEntry, slot, frame + 0xd0) = 8;
+        Member(TextureFileEntry, value, frame + 0xd4) = 0;
+        textureFileEntry5->name = 0;
+        Member(TextureFileEntry, slot, frame + 0xdc) = 0;
+        Member(TextureFileEntry, value, frame + 0xe0) = 0;
+        CTextureManager_LoadTextureBlock2(0x1c75870, -1, frame + 0x60);
+        opCharaTex().texSlot[11] = 2;
+        opCharaTex().texSlot[12] = 13;
+        opCharaTex().texSlot[13] = 14;
+        opCharaTex().texSlot[9] = 3;
+        opCharaTex().texSlot[11] = 2;
+        opCharaTex().texSlot[12] = 13;
+        opCharaTex().texSlot[13] = 14;
+        opCharaTex().texSlot[14] = 4;
+        opCharaTex().texSlot[15] = 5;
+        opCharaTex().texSlot[16] = 6;
+        opCharaTex().texSlot[17] = 7;
+        opCharaTex().texSlot[18] = 8;
+        opCharaTex().texSlot[19] = 9;
+        opCharaTex().texSlot[20] = 9;
+        opCharaTex().texSlot[1] = 15;
+        opCharaTex().texSlot[4] = 15;
+        opCharaTex().texSlot[3] = 16;
+        opCharaTex().texSlot[5] = 17;
+        CSound_SetReverb(0x2a252c, 0, 3, 20);
+        CSound_SetReverb(0x2a252c, 1, 4, 5);
+        CSound_LoadSoundFileFromPack(0x2a252c, 0x1ddeed8, w.readBuffer);
+        CSound_SetVol(0x2a252c, 15, 256);
+        CSound_SetVol(0x2a252c, 14, 256);
+        CSound_SetVol(0x2a252c, 13, 256);
+        CSound_SetVol(0x2a252c, 12, 256);
+        CSound_SQ_Play(0x2a252c, 1, 0);
+        int n = frame + 0x180;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x1dd7c80);
+        OpPlayVolPanSE(n, 50.0f, 500.0f, 15, 16, 21);
+        int n2 = frame + 0x190;
+        *Pointer<Quad>(n2) = *Pointer<Quad>(0x1dd7c90);
+        OpPlayVolPanSE(n2, 50.0f, 500.0f, 15, 16, 22);
+        int n3 = frame + 0x1a0;
+        *Pointer<Quad>(n3) = *Pointer<Quad>(0x1dd7ca0);
+        OpPlayVolPanSE(n3, 100.0f, 300.0f, 15, 16, 24);
+        CSound_Step(0x2a252c);
         w.opCMusicStarted = 0;
         w.opCMusicCount = 0;
-        r[1].ud[0] = 0x1df0000;
-        opCharaDataBuffer(call.ram, 0).used = 0;
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = 0x1dfc170;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[6].ud[0] = 0x1ddeee8;
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = 0x1defe00;
-        r[8] = {};
-        if (call.callGuest(8, 0x1397f0, 0x1dbc6d0)) // CCharacter::LoadPackData
-            return;
-    L1dbc6d0:
-        r[4].ud[0] = sx(call.sp() + 0x1b0);
-        if (call.callGuest(8, 0x127d40, 0x1dbc6dc)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbc6dc:
-        DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x1b8) = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(opChara(call.ram, 11).rootFrame);
-        r[5].ud[0] = sx(call.sp() + 0x1b0);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, 0x128b50, 0x1dbc6fc)) // CFrame::SetAttr
-            return;
-    L1dbc6fc:
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).motionFrame = 0x41200000;
-        f[0] = gpWord(call, -0x7d6c);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).motionSpeed = f[0];
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).stepMotion = 0;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).lastMotion = 0;
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = 0x1e02b90;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[6].ud[0] = 0x1ddeef8;
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = 0x1defe00;
-        r[8] = {};
-        if (call.callGuest(8, 0x1397f0, 0x1dbc74c)) // CCharacter::LoadPackData
-            return;
-    L1dbc74c:
-        r[4].ud[0] = sx(call.sp() + 0x210);
-        if (call.callGuest(8, 0x127d40, 0x1dbc758)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbc758:
-        DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x218) = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(opChara(call.ram, 17).rootFrame);
-        r[5].ud[0] = sx(call.sp() + 0x210);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, 0x128b50, 0x1dbc778)) // CFrame::SetAttr
-            return;
-    L1dbc778:
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 17).motionFrame = 0x41200000;
-        f[0] = gpWord(call, -0x7d6c);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 17).motionSpeed = f[0];
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 17).stepMotion = 0;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 17).lastMotion = 0;
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = 0x1e03d40;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[6].ud[0] = 0x1ddef08;
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = 0x1defe00;
-        r[8] = {};
-        if (call.callGuest(8, 0x1397f0, 0x1dbc7c8)) // CCharacter::LoadPackData
-            return;
-    L1dbc7c8:
-        r[4].ud[0] = sx(call.sp() + 0x270);
-        if (call.callGuest(8, 0x127d40, 0x1dbc7d4)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbc7d4:
-        DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x278) = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(opChara(call.ram, 18).rootFrame);
-        r[5].ud[0] = sx(call.sp() + 0x270);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, 0x128b50, 0x1dbc7f4)) // CFrame::SetAttr
-            return;
-    L1dbc7f4:
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 18).motionFrame = 0x41200000;
-        f[0] = gpWord(call, -0x7d6c);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 18).motionSpeed = f[0];
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 18).stepMotion = 0;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 18).lastMotion = 0;
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = 0x1dfd320;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[6].ud[0] = 0x1ddef18;
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = 0x1defe00;
-        r[8] = {};
-        if (call.callGuest(8, 0x1397f0, 0x1dbc844)) // CCharacter::LoadPackData
-            return;
-    L1dbc844:
-        r[4].ud[0] = sx(call.sp() + 0x2d0);
-        if (call.callGuest(8, 0x127d40, 0x1dbc850)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbc850:
-        DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x2d8) = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(opChara(call.ram, 12).rootFrame);
-        r[5].ud[0] = sx(call.sp() + 0x2d0);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, 0x128b50, 0x1dbc870)) // CFrame::SetAttr
-            return;
-    L1dbc870:
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 12).motionFrame = 0x41200000;
-        f[0] = gpWord(call, -0x7d6c);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 12).motionSpeed = f[0];
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 12).stepMotion = 0;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 12).lastMotion = 0;
-        r[1].ud[0] = 0x1df0000;
-        opCharaDataBuffer(call.ram, 6).used = 0;
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = 0x1dfe4d0;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[6].ud[0] = 0x1ddef28;
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = 0x1defe60;
-        r[8] = {};
-        if (call.callGuest(8, 0x1397f0, 0x1dbc8c8)) // CCharacter::LoadPackData
-            return;
-    L1dbc8c8:
-        r[4].ud[0] = sx(call.sp() + 0x330);
-        if (call.callGuest(8, 0x127d40, 0x1dbc8d4)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbc8d4:
-        DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x338) = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(opChara(call.ram, 13).rootFrame);
-        r[5].ud[0] = sx(call.sp() + 0x330);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, 0x128b50, 0x1dbc8f4)) // CFrame::SetAttr
-            return;
-    L1dbc8f4:
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 13).motionFrame = 0x41200000;
-        f[0] = gpWord(call, -0x7d6c);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 13).motionSpeed = f[0];
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 13).stepMotion = 0;
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 13).lastMotion = 0;
-        world().opObjCount = 0;
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1ddef40;
-        if (call.callGuest(8, 0x1db1400, 0x1dbc930)) // OPAnalyz
-            return;
-    L1dbc930:
-        if (call.callGuest(8, 0x1db2930, 0x1dbc938)) // OPMdsLoad
-            return;
-    L1dbc938:
-        if (call.callGuest(8, 0x1dbe5a0, 0x1dbc940)) // MapLoad
-            return;
-    L1dbc940:
-        r[16] = {};
-        goto L1dbca58;
-        for (;;)
+        opCharaDataBuffer(g_machine.ram, 0).used = 0;
+        CCharacter_LoadPackData(0x1dfc170, w.readBuffer, 0x1ddeee8, 0x1defe00, 0);
+        CFrameAttr_construct(frame + 0x1b0);
+        Member(FrameAttributes, scissor, frame + 0x1b8) = 0;
+        CFrame_SetAttr(opChara(g_machine.ram, 11).rootFrame, frame + 0x1b0, 1, 4);
+        opChara(g_machine.ram, 11).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 11).motionSpeed = *Pointer<uint32_t>(0x2a1a84);
+        opChara(g_machine.ram, 11).stepMotion = 0;
+        opChara(g_machine.ram, 11).lastMotion = 0;
+        CCharacter_LoadPackData(0x1e02b90, w.readBuffer, 0x1ddeef8, 0x1defe00, 0);
+        CFrameAttr_construct(frame + 0x210);
+        Member(FrameAttributes, scissor, frame + 0x218) = 0;
+        CFrame_SetAttr(opChara(g_machine.ram, 17).rootFrame, frame + 0x210, 1, 4);
+        opChara(g_machine.ram, 17).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 17).motionSpeed = *Pointer<uint32_t>(0x2a1a84);
+        opChara(g_machine.ram, 17).stepMotion = 0;
+        opChara(g_machine.ram, 17).lastMotion = 0;
+        CCharacter_LoadPackData(0x1e03d40, w.readBuffer, 0x1ddef08, 0x1defe00, 0);
+        CFrameAttr_construct(frame + 0x270);
+        Member(FrameAttributes, scissor, frame + 0x278) = 0;
+        CFrame_SetAttr(opChara(g_machine.ram, 18).rootFrame, frame + 0x270, 1, 4);
+        opChara(g_machine.ram, 18).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 18).motionSpeed = *Pointer<uint32_t>(0x2a1a84);
+        opChara(g_machine.ram, 18).stepMotion = 0;
+        opChara(g_machine.ram, 18).lastMotion = 0;
+        CCharacter_LoadPackData(0x1dfd320, w.readBuffer, 0x1ddef18, 0x1defe00, 0);
+        CFrameAttr_construct(frame + 0x2d0);
+        Member(FrameAttributes, scissor, frame + 0x2d8) = 0;
+        CFrame_SetAttr(opChara(g_machine.ram, 12).rootFrame, frame + 0x2d0, 1, 4);
+        opChara(g_machine.ram, 12).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 12).motionSpeed = *Pointer<uint32_t>(0x2a1a84);
+        opChara(g_machine.ram, 12).stepMotion = 0;
+        opChara(g_machine.ram, 12).lastMotion = 0;
+        opCharaDataBuffer(g_machine.ram, 6).used = 0;
+        CCharacter_LoadPackData(0x1dfe4d0, w.readBuffer, 0x1ddef28, 0x1defe60, 0);
+        CFrameAttr_construct(frame + 0x330);
+        Member(FrameAttributes, scissor, frame + 0x338) = 0;
+        CFrame_SetAttr(opChara(g_machine.ram, 13).rootFrame, frame + 0x330, 1, 4);
+        opChara(g_machine.ram, 13).motionFrame = Float(10.0f).bits;
+        opChara(g_machine.ram, 13).motionSpeed = *Pointer<uint32_t>(0x2a1a84);
+        opChara(g_machine.ram, 13).stepMotion = 0;
+        opChara(g_machine.ram, 13).lastMotion = 0;
+        w.opObjCount = 0;
+        OPAnalyz(0x1ddef40);
+        OPMdsLoad();
+        MapLoad();
+        for (int i4 = 0; turn(i4 < 2); i4++)
         {
-        L1dbc94c:
-            r[17].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = 0x1e2ab70;
-            r[18].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[4] = r[18];
-            if (call.callGuest(8, 0x165c90, 0x1dbc970)) // OBJ_ANIME_SEQ::Initialize
-                return;
-        L1dbc970:
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ab80u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, type, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ab84u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, mode, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ab98u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, start[2], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ab94u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, start[1], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ab90u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2aba8u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, end[2], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2aba4u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, end[1], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2aba0u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2abb4u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, speed[1], call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2abb0u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = 0xffffffffbf000000ull;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2abb8u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, speed[2], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[4] = r[18];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1ddef50;
-            if (call.callGuest(8, 0x105568, 0x1dbca38)) // strcpy
-                return;
-        L1dbca38:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[4].ud[0] = sx(world().opMapModels[r[16].uw[0]]); // r2, the old home's address, is the callee's to set
-            r[5] = r[18];
-            if (call.callGuest(8, 0x165d00, 0x1dbca54)) // InitObjAnime
-                return;
-        L1dbca54:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dbca58:
-            r[2].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbc94c))
-                return;
+            int n4 = i4 * 144;
+            int n5 = n4 + 0x1e2ab70;
+            OBJ_ANIME_SEQ_Initialize(n5);
+            Member(ObjAnimeSeq, type, uint32_t(n4 + 0x1e2ab80)) = 0;
+            Member(ObjAnimeSeq, mode, uint32_t(n4 + 0x1e2ab84)) = 0;
+            Member(ObjAnimeSeq, start[2], uint32_t(n4 + 0x1e2ab98)) = 0;
+            Member(ObjAnimeSeq, start[1], uint32_t(n4 + 0x1e2ab94)) = 0;
+            Member(ObjAnimeSeq, start[0], uint32_t(n4 + 0x1e2ab90)) = 0;
+            Member(ObjAnimeSeq, end[2], uint32_t(n4 + 0x1e2aba8)) = 0;
+            Member(ObjAnimeSeq, end[1], uint32_t(n4 + 0x1e2aba4)) = 0;
+            Member(ObjAnimeSeq, end[0], uint32_t(n4 + 0x1e2aba0)) = 0;
+            Member(ObjAnimeSeq, speed[1], uint32_t(n4 + 0x1e2abb4)) = 0;
+            Member(ObjAnimeSeq, speed[0], uint32_t(n4 + 0x1e2abb0)) = 0;
+            Member(ObjAnimeSeq, speed[2], uint32_t(n4 + 0x1e2abb8)) = Float(-0.5f).bits;
+            strcpy(n5, 0x1ddef50);
+            InitObjAnime(w.opMapModels[uint32_t(i4)], n5);
         }
-        r[16] = {};
-        goto L1dbcb5c;
-        for (;;)
+        for (int i5 = 0; turn(i5 < 8); i5++)
         {
-        L1dbca70:
-            r[17].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = 0x1e2acf0;
-            r[18].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[4] = r[18];
-            if (call.callGuest(8, 0x165c90, 0x1dbca94)) // OBJ_ANIME_SEQ::Initialize
-                return;
-        L1dbca94:
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad00u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, type, call.ram, r[2].uw[0]) = 3;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad04u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, mode, call.ram, r[2].uw[0]) = 4;
-            r[3].ud[0] = 0x42a00000;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad18u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, start[2], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad14u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, start[1], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad10u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = 0x43000000;
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad28u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, end[2], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad24u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, end[1], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2ad20u + r[17].uw[0]);
-            DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[4] = r[18];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1ddef58;
-            if (call.callGuest(8, 0x105568, 0x1dbcb38)) // strcpy
-                return;
-        L1dbcb38:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2acc0u + r[3].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(TaimatsuFrames, frames, call.ram, r[2].uw[0]));
-            r[5] = r[18];
-            if (call.callGuest(8, 0x165d00, 0x1dbcb58)) // InitObjAnime
-                return;
-        L1dbcb58:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dbcb5c:
-            r[2].ud[0] = sd(r[16].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbca70))
-                return;
+            int n6 = i5 * 144;
+            int n7 = n6 + 0x1e2acf0;
+            OBJ_ANIME_SEQ_Initialize(n7);
+            Member(ObjAnimeSeq, type, uint32_t(n6 + 0x1e2ad00)) = 3;
+            Member(ObjAnimeSeq, mode, uint32_t(n6 + 0x1e2ad04)) = 4;
+            Member(ObjAnimeSeq, start[2], uint32_t(n6 + 0x1e2ad18)) = Float(80.0f).bits;
+            Member(ObjAnimeSeq, start[1], uint32_t(n6 + 0x1e2ad14)) = Float(80.0f).bits;
+            Member(ObjAnimeSeq, start[0], uint32_t(n6 + 0x1e2ad10)) = Float(80.0f).bits;
+            Member(ObjAnimeSeq, end[2], uint32_t(n6 + 0x1e2ad28)) = Float(128.0f).bits;
+            Member(ObjAnimeSeq, end[1], uint32_t(n6 + 0x1e2ad24)) = Float(128.0f).bits;
+            Member(ObjAnimeSeq, end[0], uint32_t(n6 + 0x1e2ad20)) = Float(128.0f).bits;
+            strcpy(n7, 0x1ddef58);
+            InitObjAnime(Element(TaimatsuFrames, frames, uint32_t((i5 << 2) + 0x1e2acc0)), n7);
         }
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b170;
-        if (call.callGuest(8, 0x165c90, 0x1dbcb78)) // OBJ_ANIME_SEQ::Initialize
-            return;
-    L1dbcb78:
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).type = 3;
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).mode = 4;
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).start[0] = 0x42dc0000;
-        r[2].ud[0] = 0x42f00000;
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).start[2] = r[2].uw[0];
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).start[1] = r[2].uw[0];
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).end[0] = 0x43000000;
-        r[2].ud[0] = 0x42fa0000;
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).end[2] = r[2].uw[0];
-        r[1].ud[0] = 0x1e30000;
-        opTaimatsu(call.ram, 8).end[1] = r[2].uw[0];
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b170;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddef60;
-        if (call.callGuest(8, 0x105568, 0x1dbcbe8)) // strcpy
-            return;
-    L1dbcbe8:
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(taimatsuFrames(call.ram).frames[8]);
-        r[2].ud[0] = 0x1e30000;
-        r[5].ud[0] = 0x1e2b170;
-        if (call.callGuest(8, 0x165d00, 0x1dbcc00)) // InitObjAnime
-            return;
-    L1dbcc00:
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7cb0;
-        r[5].ud[0] = sx(call.sp() + 0x390);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7cc0;
-        r[6].ud[0] = sx(call.sp() + 0x3a0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[6].uw[0], &r[2]);
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7cd0;
-        r[7].ud[0] = sx(call.sp() + 0x3b0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[7].uw[0], &r[2]);
-        r[2].ud[0] = 0x1dd0000;
-        r[2].ud[0] = 0x1dd7ce0;
-        r[8].ud[0] = sx(call.sp() + 0x3c0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[8].uw[0], &r[2]);
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        if (call.callGuest(8, 0x1612e0, 0x1dbcc60)) // CWater::SetVertex
-            return;
-    L1dbcc60:
-        f[12] = 0;
-        r[2].ud[0] = 0xffffffffc1200000ull;
-        f[13] = r[2].uw[0];
-        f[14] = f[12];
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b460;
-        if (call.callGuest(8, 0x127e80, 0x1dbcc84)) // CFrame::SetPosition
-            return;
-    L1dbcc84:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        r[5].ud[0] = 0x20;
-        r[6] = r[5];
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = 0x1defec0;
-        if (call.callGuest(8, 0x161410, 0x1dbcca4)) // CWater::SetSize
-            return;
-    L1dbcca4:
-        f[14] = 0;
-        f[15] = 0x40000000;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        f[12] = gpWord(call, -0x7f80);
-        f[13] = gpWord(call, -0x7c78);
-        if (call.callGuest(8, 0x1607a0, 0x1dbccc8)) // CWater::SetParam
-            return;
-    L1dbccc8:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        r[5].ud[0] = 0x80;
-        r[6] = r[5];
-        r[7] = r[5];
-        r[8] = r[5];
-        if (call.callGuest(8, 0x1607c0, 0x1dbcce8)) // CWater::SetColor
-            return;
-    L1dbcce8:
-        r[5] = {};
-        goto L1dbcd38;
+        OBJ_ANIME_SEQ_Initialize(0x1e2b170);
+        opTaimatsu(g_machine.ram, 8).type = 3;
+        opTaimatsu(g_machine.ram, 8).mode = 4;
+        opTaimatsu(g_machine.ram, 8).start[0] = Float(110.0f).bits;
+        opTaimatsu(g_machine.ram, 8).start[2] = Float(120.0f).bits;
+        opTaimatsu(g_machine.ram, 8).start[1] = Float(120.0f).bits;
+        opTaimatsu(g_machine.ram, 8).end[0] = Float(128.0f).bits;
+        opTaimatsu(g_machine.ram, 8).end[2] = Float(125.0f).bits;
+        opTaimatsu(g_machine.ram, 8).end[1] = Float(125.0f).bits;
+        strcpy(0x1e2b170, 0x1ddef60);
+        InitObjAnime(taimatsuFrames().frames[8], 0x1e2b170);
+        int n8 = frame + 0x390;
+        *Pointer<Quad>(n8) = *Pointer<Quad>(0x1dd7cb0);
+        int n9 = frame + 0x3a0;
+        *Pointer<Quad>(n9) = *Pointer<Quad>(0x1dd7cc0);
+        int n10 = frame + 0x3b0;
+        *Pointer<Quad>(n10) = *Pointer<Quad>(0x1dd7cd0);
+        int n11 = frame + 0x3c0;
+        *Pointer<Quad>(n11) = *Pointer<Quad>(0x1dd7ce0);
+        CWater_SetVertex(0x1e2b3b0, n8, n9, n10, n11);
+        CFrame_SetPosition2(0x1e2b460, 0.0f, -10.0f, 0.0f);
+        CWater_SetSize(0x1e2b3b0, 32, 32, 0x1defec0);
+        CWater_SetParam(0x1e2b3b0, asFloat(*Pointer<uint32_t>(0x2a1870)), asFloat(*Pointer<uint32_t>(0x2a1b78)), 0.0f, 2.0f);
+        CWater_SetColor(0x1e2b3b0, 128, 128, 128, 128);
+        for (int i6 = 0; turn(i6 < 3); i6++)
+        {
+            for (int i7 = 0; turn(i7 < 8); i7++)
+                Element(CBombEffect, active, uint32_t((i7 << 2) + (i6 * 288 + 0x1e2bb90))) = 0;
+        }
+        int i8 = 0;
         for (;;)
         {
-        L1dbccf4:
-            r[6] = {};
-            goto L1dbcd28;
-            for (;;)
+            if (i8 >= 3)
             {
-            L1dbcd00:
-                r[3].ud[0] = 0x1e30000;
-                r[4].ud[0] = sx(0x1e2bb90u + (((r[5].uw[0] << 3) + r[5].uw[0]) << 5));
-                r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-                DC_ELEMENT(CBombEffect, active, call.ram, r[3].uw[0]) = 0;
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            L1dbcd28:
-                r[3].ud[0] = sd(r[6].ud[0]) < 8 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dbcd00))
-                    return;
+                w.opCBeamPoint = 0;
+                w.opCGlow = Float(1.0f).bits;
+                opScript().initAct = 0;
+                return;
             }
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1dbcd38:
-            r[3].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbccf4))
-                return;
+            loopTurned();
+            int n12 = i8 * 9;
+            int n13 = n12 * 192;
+            Member(CMajinBeem, active, uint32_t(n13 + 0x1e2c494)) = 0;
+            Member(CMajinBeem, glowAlpha, uint32_t(n13 + 0x1e2c490)) = 0;
+            i8++;
         }
-        r[5] = {};
-        goto L1dbcd88;
-        for (;;)
-        {
-        L1dbcd50:
-            r[4].ud[0] = sx((r[5].uw[0] << 3) + r[5].uw[0]);
-            r[4].ud[0] = sx(((r[4].uw[0] << 2) - r[4].uw[0]) << 6);
-            r[3].ud[0] = 0x1e30000;
-            r[3].ud[0] = sx(0x1e2c494u + r[4].uw[0]);
-            DC_MEMBER(CMajinBeem, active, call.ram, r[3].uw[0]) = 0;
-            r[3].ud[0] = 0x1e30000;
-            r[3].ud[0] = sx(0x1e2c490u + r[4].uw[0]);
-            DC_MEMBER(CMajinBeem, glowAlpha, call.ram, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1dbcd88:
-            r[3].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbcd50))
-                return;
-        }
-        w.opCBeamPoint = 0;
-        r[3].ud[0] = 0x3f800000;
-        w.opCGlow = r[3].uw[0];
-        r[1].ud[0] = 0x1de0000;
-        opScript(call.ram).initAct = 0;
-        call.close(0x3d0, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbc030, 0x1dbc054, 0x1dbc04c, 0x1dbc06c, 0x1dbc0a8, 0x1dbc0c8, 0x1dbc0e8, 0x1dbc108,
-                              0x1dbc128, 0x1dbc148, 0x1dbc164, 0x1dbc180, 0x1dbc19c, 0x1dbc1b8, 0x1dbc1d4, 0x1dbc1f0,
-                              0x1dbc20c, 0x1dbc228, 0x1dbc244, 0x1dbc260, 0x1dbc27c, 0x1dbc294, 0x1dbc2ac, 0x1dbc2c4,
-                              0x1dbc2dc, 0x1dbc304, 0x1dbc32c, 0x1dbc354, 0x1dbc37c, 0x1dbc3a4, 0x1dbc3cc, 0x1dbc3f4,
-                              0x1dbc41c, 0x1dbc444, 0x1dbc478, 0x1dbc550, 0x1dbc568, 0x1dbc580, 0x1dbc594, 0x1dbc5a8,
-                              0x1dbc5bc, 0x1dbc5d0, 0x1dbc5e4, 0x1dbc61c, 0x1dbc654, 0x1dbc68c, 0x1dbc698, 0x1dbc6d0,
-                              0x1dbc6dc, 0x1dbc6fc, 0x1dbc74c, 0x1dbc758, 0x1dbc778, 0x1dbc7c8, 0x1dbc7d4, 0x1dbc7f4,
-                              0x1dbc844, 0x1dbc850, 0x1dbc870, 0x1dbc8c8, 0x1dbc8d4, 0x1dbc8f4, 0x1dbc930, 0x1dbc938,
-                              0x1dbc940, 0x1dbc970, 0x1dbca38, 0x1dbca54, 0x1dbc94c, 0x1dbca94, 0x1dbcb38, 0x1dbcb58,
-                              0x1dbca70, 0x1dbcb78, 0x1dbcbe8, 0x1dbcc00, 0x1dbcc60, 0x1dbcc84, 0x1dbcca4, 0x1dbccc8,
-                              0x1dbcce8, 0x1dbcd00, 0x1dbccf4, 0x1dbcd50);
     DC_OVERLAY_WAITS(title, 0x1dbc030);
 
     // void MajinBeemProcess(): the opening's demon beam: while on (0x1DE2064), from the next of the six body points
@@ -7180,1123 +5354,289 @@ namespace dc::game
 
     // void MapLoad(): the opening's map loaded (opMapModels): its models, collisions and textures. It waits:
     // DC_OVERLAY_WAITS.
-    DC_OVERLAY_ROUTINE(title, 0x1dbe5a0, "MapLoad__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbe5a0, "MapLoad__Fv", void, MapLoad, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x1570> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int i = 0x1dd7f30;
+        int i2 = frame + 0x90;
+        int i3 = 75;
+        do
         {
-        case 0x1dbe5d8: goto L1dbe5d8;
-        case 0x1dbe608: goto L1dbe608;
-        case 0x1dbe648: goto L1dbe648;
-        case 0x1dbe668: goto L1dbe668;
-        case 0x1dbe6c8: goto L1dbe6c8;
-        case 0x1dbe6e0: goto L1dbe6e0;
-        case 0x1dbe704: goto L1dbe704;
-        case 0x1dbe718: goto L1dbe718;
-        case 0x1dbe780: goto L1dbe780;
-        case 0x1dbe790: goto L1dbe790;
-        case 0x1dbe7a0: goto L1dbe7a0;
-        case 0x1dbe7b0: goto L1dbe7b0;
-        case 0x1dbe7c0: goto L1dbe7c0;
-        case 0x1dbe7d0: goto L1dbe7d0;
-        case 0x1dbe7e0: goto L1dbe7e0;
-        case 0x1dbe7f0: goto L1dbe7f0;
-        case 0x1dbe800: goto L1dbe800;
-        case 0x1dbe810: goto L1dbe810;
-        case 0x1dbe820: goto L1dbe820;
-        case 0x1dbe830: goto L1dbe830;
-        case 0x1dbe840: goto L1dbe840;
-        case 0x1dbe850: goto L1dbe850;
-        case 0x1dbe860: goto L1dbe860;
-        case 0x1dbe86c: goto L1dbe86c;
-        case 0x1dbe87c: goto L1dbe87c;
-        case 0x1dbe88c: goto L1dbe88c;
-        case 0x1dbe8a8: goto L1dbe8a8;
-        case 0x1dbe8c8: goto L1dbe8c8;
-        case 0x1dbe8e8: goto L1dbe8e8;
-        case 0x1dbe908: goto L1dbe908;
-        case 0x1dbe928: goto L1dbe928;
-        case 0x1dbe624: goto L1dbe624;
-        case 0x1dbe954: goto L1dbe954;
-        case 0x1dbe9a8: goto L1dbe9a8;
-        case 0x1dbe9c8: goto L1dbe9c8;
-        case 0x1dbe9ec: goto L1dbe9ec;
-        case 0x1dbe9fc: goto L1dbe9fc;
-        case 0x1dbea2c: goto L1dbea2c;
-        case 0x1dbea50: goto L1dbea50;
-        case 0x1dbea74: goto L1dbea74;
-        case 0x1dbea88: goto L1dbea88;
-        case 0x1dbeaf0: goto L1dbeaf0;
-        case 0x1dbeb00: goto L1dbeb00;
-        case 0x1dbeb10: goto L1dbeb10;
-        case 0x1dbeb20: goto L1dbeb20;
-        case 0x1dbeb30: goto L1dbeb30;
-        case 0x1dbeb40: goto L1dbeb40;
-        case 0x1dbeb50: goto L1dbeb50;
-        case 0x1dbeb60: goto L1dbeb60;
-        case 0x1dbeb70: goto L1dbeb70;
-        case 0x1dbeb80: goto L1dbeb80;
-        case 0x1dbeb90: goto L1dbeb90;
-        case 0x1dbeba0: goto L1dbeba0;
-        case 0x1dbebb0: goto L1dbebb0;
-        case 0x1dbebc0: goto L1dbebc0;
-        case 0x1dbebd0: goto L1dbebd0;
-        case 0x1dbebdc: goto L1dbebdc;
-        case 0x1dbebec: goto L1dbebec;
-        case 0x1dbebfc: goto L1dbebfc;
-        case 0x1dbec18: goto L1dbec18;
-        case 0x1dbe984: goto L1dbe984;
-        default: break;
+            Quad quad = *Pointer<Quad>(i);
+            Quad quad2 = *Pointer<Quad>(i + 16);
+            i += 32;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            *Pointer<Quad>(i2 + 16) = quad2;
+            i2 += 32;
+        } while (turn(i3 > 0));
+        CFrameAttr_construct(frame + 0x9f0);
+        Member(FrameAttributes, renderByte, frame + 0x9fc) = 1;
+        mapDataBuffer().used = 0;
+        int loadMDSFile2 = 0;
+        for (int i4 = 0; turn(i4 < 75); i4++)
+        {
+            int n = i4 << 5;
+            int file = Member(OpMapLoadFrame, places[0].file, uint32_t(n + (frame + 0) + 144));
+            if (file)
+            {
+                LoadFile(file, w.readBuffer, 0);
+                loadMDSFile2 = LoadMDSFile2(w.readBuffer, 0x1defeb0, 2, 0, 0);
+            }
+            if (i4 == 4)
+                w.opMapModels[0] = loadMDSFile2;
+            if (i4 == 5)
+                w.opMapModels[1] = loadMDSFile2;
+            if (i4 >= 67 && i4 < 75)
+                Element(ObjAnimeSeq, speed, uint32_t((i4 << 2) + 0x1e2abb4)) = loadMDSFile2;
+            SetFrameAttr(loadMDSFile2, 1);
+            CFrame_SetAttr(loadMDSFile2, frame + 0x9f0, 1, 64);
+            int n2 = i4 * 240;
+            Pointer<CMapObject> mapObject(n2 + 0x1e1f6b0);
+            CMapObject_Initialize(mapObject);
+            CObjectFrame_SetFrame(mapObject, loadMDSFile2, 0);
+            Member(CMapObject, index, uint32_t(n2 + 0x1e1f798)) = 0;
+            Member(CMapObject, category, uint32_t(n2 + 0x1e1f794)) = 0;
+            int n3 = n + (frame + 0);
+            Float f = 10.0f * asFloat(Member(OpMapLoadFrame, places[0].z, uint32_t(n3 + 160)));
+            Float f2 = 10.0f * asFloat(Member(OpMapLoadFrame, places[0].y, uint32_t(n3 + 156)));
+            Pointer<FVector3>(frame + 0x1530)->x = (10.0f * asFloat(Member(OpMapLoadFrame, places[0].x, uint32_t(n3 + 152)))).bits;
+            Member(FVector3, y, frame + 0x1534) = f2.bits;
+            Member(FVector3, z, frame + 0x1538) = f.bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->setPositionVec, int(mapObject.address), int(frame + 0x1530), 0);
+            uint64_t fptodp2 = fptodp(asFloat(Member(OpMapLoadFrame, places[0].rotZ, uint32_t(n + (frame + 0) + 172))));
+            uint64_t dpmul2 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp2);
+            uint64_t dpdiv2 = dpdiv(dpmul2, litodp(180));
+            dptofp(dpdiv2);
+            uint64_t fptodp3 = fptodp(asFloat(Member(OpMapLoadFrame, places[0].rotY, uint32_t(n + (frame + 0) + 168))));
+            uint64_t dpmul3 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp3);
+            uint64_t dpdiv3 = dpdiv(dpmul3, litodp(180));
+            dptofp(dpdiv3);
+            Float rotX = asFloat(Member(OpMapLoadFrame, places[0].rotX, uint32_t(n + (frame + 0) + 164)));
+            uint64_t fptodp4 = fptodp(rotX);
+            uint64_t dpmul4 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp4);
+            Pointer<FVector3>(frame + 0x1540)->x = dptofp(dpdiv(dpmul4, litodp(180))).bits;
+            Member(FVector3, y, frame + 0x1544) = dptofp(dpdiv3).bits;
+            Member(FVector3, z, frame + 0x1548) = dptofp(dpdiv2).bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->setRotationVec, int(mapObject.address), int(frame + 0x1540), Float(rotX));
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->frameObjectOnOff, int(mapObject.address), int(0x1ddf5e8), 0);
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->frameObjectOnOff, int(mapObject.address), int(0x1ddf5f0), 0);
+            int word04 = Member(OpMapLoadFrame, places[0].word04, uint32_t(n + (frame + 0) + 148));
+            if (word04)
+            {
+                LoadFile(word04, w.readBuffer, 0);
+                mapObject->shadowFrame = LoadMDSFile2(w.readBuffer, 0x1defeb0, 14, 0, 0);
+                mapObject->shadowY = Float(-20.0f).bits;
+            }
         }
-        call.open(0x1570, saves);
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd7f30;
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        r[4].ud[0] = 0x4b;
+        int i5 = 0x1dd8890;
+        int i6 = frame + 0xa50;
+        int i7 = 87;
+        do
+        {
+            Quad quad3 = *Pointer<Quad>(i5);
+            Quad quad4 = *Pointer<Quad>(i5 + 16);
+            i5 += 32;
+            i7--;
+            *Pointer<Quad>(i6) = quad3;
+            *Pointer<Quad>(i6 + 16) = quad4;
+            i6 += 32;
+        } while (turn(i7 > 0));
+        int i8 = 0;
+        int loadMDSFile22 = 0;
         for (;;)
         {
-        L1dbe5d8:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dbe5d8))
+            if (i8 >= 87)
                 return;
+            loopTurned();
+            int n4 = i8 << 5;
+            int file2 = Pointer<OpMapLoadFrame>(n4 + (frame + 0))->places2[0].file;
+            if (file2)
+            {
+                LoadFile(file2, w.readBuffer, 0);
+                loadMDSFile22 = LoadMDSFile2(w.readBuffer, 0x1defeb0, 2, 0, 0);
+            }
+            if (i8 > 0)
+            {
+                CFrame_SetAttr(loadMDSFile22, frame + 0x9f0, 1, 64);
+                SetFrameAttr(loadMDSFile22, 1);
+            }
+            if (i8 == 41)
+                taimatsuFrames().frames[8] = loadMDSFile22;
+            if (!i8)
+                CFrame_SetPosition2(CFrame_SearchFrame(loadMDSFile22, 0x1ddf5f8), 420.0f, 400.0f, -30.0f);
+            int n5 = i8 * 240;
+            Pointer<CMapObject> mapObject2(n5 + 0x1e23df0);
+            CMapObject_Initialize(mapObject2);
+            CObjectFrame_SetFrame(mapObject2, loadMDSFile22, 0);
+            Member(CMapObject, index, uint32_t(n5 + 0x1e23ed8)) = 0;
+            Member(CMapObject, category, uint32_t(n5 + 0x1e23ed4)) = 0;
+            Pointer<OpMapLoadFrame> opMapLoadFrame(n4 + (frame + 0));
+            Float f3 = 10.0f * asFloat(opMapLoadFrame->places2[0].z);
+            Float f4 = 10.0f * asFloat(opMapLoadFrame->places2[0].y);
+            Pointer<FVector3>(frame + 0x1550)->x = (10.0f * asFloat(opMapLoadFrame->places2[0].x)).bits;
+            Member(FVector3, y, frame + 0x1554) = f4.bits;
+            Member(FVector3, z, frame + 0x1558) = f3.bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject2->vtable)->setPositionVec, int(mapObject2.address), int(frame + 0x1550), 0);
+            uint64_t fptodp5 = fptodp(asFloat(Pointer<OpMapLoadFrame>(n4 + (frame + 0))->places2[0].rotZ));
+            uint64_t dpmul5 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp5);
+            uint64_t dpdiv4 = dpdiv(dpmul5, litodp(180));
+            dptofp(dpdiv4);
+            uint64_t fptodp6 = fptodp(asFloat(Pointer<OpMapLoadFrame>(n4 + (frame + 0))->places2[0].rotY));
+            uint64_t dpmul6 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp6);
+            uint64_t dpdiv5 = dpdiv(dpmul6, litodp(180));
+            dptofp(dpdiv5);
+            Float rotX2 = asFloat(Pointer<OpMapLoadFrame>(n4 + (frame + 0))->places2[0].rotX);
+            uint64_t fptodp7 = fptodp(rotX2);
+            uint64_t dpmul7 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp7);
+            Pointer<FVector3>(frame + 0x1560)->x = dptofp(dpdiv(dpmul7, litodp(180))).bits;
+            Member(FVector3, y, frame + 0x1564) = dptofp(dpdiv5).bits;
+            Member(FVector3, z, frame + 0x1568) = dptofp(dpdiv4).bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject2->vtable)->setRotationVec, int(mapObject2.address), int(frame + 0x1560), Float(rotX2));
+            i8++;
         }
-        r[4].ud[0] = sx(call.sp() + 0x9f0);
-        if (call.callGuest(8, 0x127d40, 0x1dbe608)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbe608:
-        r[3].ud[0] = 1;
-        DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0x9fc) = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1df0000;
-        mapDataBuffer(call.ram).used = 0;
-        r[17] = {};
-        goto L1dbe938;
-        for (;;)
-        {
-        L1dbe624:
-            r[20].ud[0] = sx(r[17].uw[0] << 5);
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[4].ud[0] = sx(DC_MEMBER(OpMapLoadFrame, places[0].file, call.ram, r[2].uw[0] + 0x90));
-            if (r[4].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f360, 0x1dbe648)) // LoadFile
-                    return;
-            L1dbe648:
-                r[4].ud[0] = sx(world().readBuffer);
-                r[2].ud[0] = 0x1df0000;
-                r[5].ud[0] = 0x1defeb0;
-                r[6].ud[0] = 2;
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1262b0, 0x1dbe668)) // LoadMDSFile
-                    return;
-            L1dbe668:
-                r[16] = r[2];
-            }
-            r[2].ud[0] = 4;
-            if (r[17].ud[0] == r[2].ud[0])
-            {
-                w.opMapModels[0] = r[16].uw[0];
-            }
-            r[2].ud[0] = 5;
-            if (r[17].ud[0] == r[2].ud[0])
-            {
-                w.opMapModels[1] = r[16].uw[0];
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < 67 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < 75 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[17].uw[0] << 2);
-                    r[2].ud[0] = 0x1e30000;
-                    r[2].ud[0] = sx(0x1e2abb4u + r[3].uw[0]);
-                    DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[2].uw[0]) = r[16].uw[0];
-                }
-            }
-            r[4] = r[16];
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x125ef0, 0x1dbe6c8)) // SetFrameAttr
-                return;
-        L1dbe6c8:
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x9f0);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 0x40;
-            if (call.callGuest(8, 0x128b50, 0x1dbe6e0)) // CFrame::SetAttr
-                return;
-        L1dbe6e0:
-            r[21].ud[0] = sx(((r[17].uw[0] << 4) - r[17].uw[0]) << 4);
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = 0x1e1f6b0;
-            r[19].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-            r[4] = r[19];
-            if (call.callGuest(8, 0x157910, 0x1dbe704)) // CMapObject::Initialize
-                return;
-        L1dbe704:
-            r[4] = r[19];
-            r[5] = r[16];
-            r[6] = {};
-            if (call.callGuest(8, 0x1570c0, 0x1dbe718)) // CObjectFrame::SetFrame
-                return;
-        L1dbe718:
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e1f798u + r[21].uw[0]);
-            DC_MEMBER(CMapObject, index, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e1f794u + r[21].uw[0]);
-            DC_MEMBER(CMapObject, category, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[2].ud[0] = 0x41200000;
-            f[1] = r[2].uw[0];
-            f[3] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoadFrame, places[0].z, call.ram, r[3].uw[0] + 0xa0));
-            f[2] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoadFrame, places[0].y, call.ram, r[3].uw[0] + 0x9c));
-            f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoadFrame, places[0].x, call.ram, r[3].uw[0] + 0x98));
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1530) = f[0];
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1534) = f[2];
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1538) = f[3];
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0x1530);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbe780))
-                return;
-        L1dbe780:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoadFrame, places[0].rotZ, call.ram, r[2].uw[0] + 0xac);
-            if (call.callGuest(8, 0x111240, 0x1dbe790)) // fptodp
-                return;
-        L1dbe790:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbe7a0)) // dpmul
-                return;
-        L1dbe7a0:
-            r[21] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbe7b0)) // litodp
-                return;
-        L1dbe7b0:
-            r[4] = r[21];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbe7c0)) // dpdiv
-                return;
-        L1dbe7c0:
-            r[23] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbe7d0)) // dptofp
-                return;
-        L1dbe7d0:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoadFrame, places[0].rotY, call.ram, r[2].uw[0] + 0xa8);
-            if (call.callGuest(8, 0x111240, 0x1dbe7e0)) // fptodp
-                return;
-        L1dbe7e0:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbe7f0)) // dpmul
-                return;
-        L1dbe7f0:
-            r[21] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbe800)) // litodp
-                return;
-        L1dbe800:
-            r[4] = r[21];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbe810)) // dpdiv
-                return;
-        L1dbe810:
-            r[21] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbe820)) // dptofp
-                return;
-        L1dbe820:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoadFrame, places[0].rotX, call.ram, r[2].uw[0] + 0xa4);
-            if (call.callGuest(8, 0x111240, 0x1dbe830)) // fptodp
-                return;
-        L1dbe830:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbe840)) // dpmul
-                return;
-        L1dbe840:
-            r[22] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbe850)) // litodp
-                return;
-        L1dbe850:
-            r[4] = r[22];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbe860)) // dpdiv
-                return;
-        L1dbe860:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbe86c)) // dptofp
-                return;
-        L1dbe86c:
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1540) = f[0];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x110648, 0x1dbe87c)) // dptofp
-                return;
-        L1dbe87c:
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1544) = f[0];
-            r[4] = r[23];
-            if (call.callGuest(8, 0x110648, 0x1dbe88c)) // dptofp
-                return;
-        L1dbe88c:
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1548) = f[0];
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0x1540);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x2c));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbe8a8))
-                return;
-        L1dbe8a8:
-            r[4] = r[19];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1ddf5e8;
-            r[6] = {};
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbe8c8))
-                return;
-        L1dbe8c8:
-            r[4] = r[19];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1ddf5f0;
-            r[6] = {};
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbe8e8))
-                return;
-        L1dbe8e8:
-            r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[4].ud[0] = sx(DC_MEMBER(OpMapLoadFrame, places[0].word04, call.ram, r[3].uw[0] + 0x94));
-            if (r[4].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f360, 0x1dbe908)) // LoadFile
-                    return;
-            L1dbe908:
-                r[4].ud[0] = sx(world().readBuffer);
-                r[2].ud[0] = 0x1df0000;
-                r[5].ud[0] = 0x1defeb0;
-                r[6].ud[0] = 0xe;
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1262b0, 0x1dbe928)) // LoadMDSFile
-                    return;
-            L1dbe928:
-                DC_FIELD(CMapObject, shadowFrame, call.ram, r[19].uw[0]) = r[2].uw[0];
-                r[3].ud[0] = 0xffffffffc1a00000ull;
-                DC_FIELD(CMapObject, shadowY, call.ram, r[19].uw[0]) = r[3].uw[0];
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1dbe938:
-            r[3].ud[0] = sd(r[17].ud[0]) < 75 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbe624))
-                return;
-        }
-        r[3].ud[0] = 0x1de0000;
-        r[7].ud[0] = 0x1dd8890;
-        r[6].ud[0] = sx(call.sp() + 0xa50);
-        r[5].ud[0] = 0x57;
-        for (;;)
-        {
-        L1dbe954:
-            lq(call.ram, r[7].uw[0], &r[4]);
-            lq(call.ram, (r[7].uw[0] + 0x10), &r[3]);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x20);
-            r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-            sq(call.ram, r[6].uw[0], &r[4]);
-            sq(call.ram, (r[6].uw[0] + 0x10), &r[3]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            if (sd(r[5].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dbe954))
-                return;
-        }
-        r[16] = {};
-        goto L1dbec1c;
-        for (;;)
-        {
-        L1dbe984:
-            r[20].ud[0] = sx(r[16].uw[0] << 5);
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[4].ud[0] = sx(DC_MEMBER(OpMapLoadFrame, places2[0].file, call.ram, r[2].uw[0] + 0xa50));
-            if (r[4].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f360, 0x1dbe9a8)) // LoadFile
-                    return;
-            L1dbe9a8:
-                r[4].ud[0] = sx(world().readBuffer);
-                r[2].ud[0] = 0x1df0000;
-                r[5].ud[0] = 0x1defeb0;
-                r[6].ud[0] = 2;
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1262b0, 0x1dbe9c8)) // LoadMDSFile
-                    return;
-            L1dbe9c8:
-                r[18] = r[2];
-            }
-            if (sd(r[16].ud[0]) > 0)
-            {
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0x9f0);
-                r[6].ud[0] = 1;
-                r[7].ud[0] = 0x40;
-                if (call.callGuest(8, 0x128b50, 0x1dbe9ec)) // CFrame::SetAttr
-                    return;
-            L1dbe9ec:
-                r[4] = r[18];
-                r[5].ud[0] = 1;
-                if (call.callGuest(8, 0x125ef0, 0x1dbe9fc)) // SetFrameAttr
-                    return;
-            }
-        L1dbe9fc:
-            r[2].ud[0] = 0x29;
-            if (r[16].ud[0] == r[2].ud[0])
-            {
-                r[1].ud[0] = 0x1e30000;
-                taimatsuFrames(call.ram).frames[8] = r[18].uw[0];
-            }
-            if (r[16].ud[0] == 0)
-            {
-                r[4] = r[18];
-                r[2].ud[0] = 0x1de0000;
-                r[5].ud[0] = 0x1ddf5f8;
-                if (call.callGuest(8, 0x128700, 0x1dbea2c)) // CFrame::SearchFrame
-                    return;
-            L1dbea2c:
-                f[13] = 0x43c80000;
-                r[3].ud[0] = 0xffffffffc1f00000ull;
-                f[14] = r[3].uw[0];
-                r[3].ud[0] = 0x43d20000;
-                f[12] = r[3].uw[0];
-                r[4] = r[2];
-                if (call.callGuest(8, 0x127e80, 0x1dbea50)) // CFrame::SetPosition
-                    return;
-            }
-        L1dbea50:
-            r[19].ud[0] = sx(((r[16].uw[0] << 4) - r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = 0x1e23df0;
-            r[17].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-            r[4] = r[17];
-            if (call.callGuest(8, 0x157910, 0x1dbea74)) // CMapObject::Initialize
-                return;
-        L1dbea74:
-            r[4] = r[17];
-            r[5] = r[18];
-            r[6] = {};
-            if (call.callGuest(8, 0x1570c0, 0x1dbea88)) // CObjectFrame::SetFrame
-                return;
-        L1dbea88:
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e23ed8u + r[19].uw[0]);
-            DC_MEMBER(CMapObject, index, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e23ed4u + r[19].uw[0]);
-            DC_MEMBER(CMapObject, category, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[2].ud[0] = 0x41200000;
-            f[1] = r[2].uw[0];
-            f[3] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoadFrame, places2[0].z, call.ram, r[3].uw[0] + 0xa60));
-            f[2] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoadFrame, places2[0].y, call.ram, r[3].uw[0] + 0xa5c));
-            f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoadFrame, places2[0].x, call.ram, r[3].uw[0] + 0xa58));
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1550) = f[0];
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1554) = f[2];
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1558) = f[3];
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x1550);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbeaf0))
-                return;
-        L1dbeaf0:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoadFrame, places2[0].rotZ, call.ram, r[2].uw[0] + 0xa6c);
-            if (call.callGuest(8, 0x111240, 0x1dbeb00)) // fptodp
-                return;
-        L1dbeb00:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbeb10)) // dpmul
-                return;
-        L1dbeb10:
-            r[19] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbeb20)) // litodp
-                return;
-        L1dbeb20:
-            r[4] = r[19];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbeb30)) // dpdiv
-                return;
-        L1dbeb30:
-            r[21] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbeb40)) // dptofp
-                return;
-        L1dbeb40:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoadFrame, places2[0].rotY, call.ram, r[2].uw[0] + 0xa68);
-            if (call.callGuest(8, 0x111240, 0x1dbeb50)) // fptodp
-                return;
-        L1dbeb50:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbeb60)) // dpmul
-                return;
-        L1dbeb60:
-            r[19] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbeb70)) // litodp
-                return;
-        L1dbeb70:
-            r[4] = r[19];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbeb80)) // dpdiv
-                return;
-        L1dbeb80:
-            r[19] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbeb90)) // dptofp
-                return;
-        L1dbeb90:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoadFrame, places2[0].rotX, call.ram, r[2].uw[0] + 0xa64);
-            if (call.callGuest(8, 0x111240, 0x1dbeba0)) // fptodp
-                return;
-        L1dbeba0:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbebb0)) // dpmul
-                return;
-        L1dbebb0:
-            r[20] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbebc0)) // litodp
-                return;
-        L1dbebc0:
-            r[4] = r[20];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbebd0)) // dpdiv
-                return;
-        L1dbebd0:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbebdc)) // dptofp
-                return;
-        L1dbebdc:
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1560) = f[0];
-            r[4] = r[19];
-            if (call.callGuest(8, 0x110648, 0x1dbebec)) // dptofp
-                return;
-        L1dbebec:
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1564) = f[0];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x110648, 0x1dbebfc)) // dptofp
-                return;
-        L1dbebfc:
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1568) = f[0];
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x1560);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x2c));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbec18))
-                return;
-        L1dbec18:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dbec1c:
-            r[3].ud[0] = sd(r[16].ud[0]) < 87 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbe984))
-                return;
-        }
-        call.close(0x1570, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbe5a0, 0x1dbe5d8, 0x1dbe608, 0x1dbe648, 0x1dbe668, 0x1dbe6c8, 0x1dbe6e0, 0x1dbe704,
-                              0x1dbe718, 0x1dbe780, 0x1dbe790, 0x1dbe7a0, 0x1dbe7b0, 0x1dbe7c0, 0x1dbe7d0, 0x1dbe7e0,
-                              0x1dbe7f0, 0x1dbe800, 0x1dbe810, 0x1dbe820, 0x1dbe830, 0x1dbe840, 0x1dbe850, 0x1dbe860,
-                              0x1dbe86c, 0x1dbe87c, 0x1dbe88c, 0x1dbe8a8, 0x1dbe8c8, 0x1dbe8e8, 0x1dbe908, 0x1dbe928,
-                              0x1dbe624, 0x1dbe954, 0x1dbe9a8, 0x1dbe9c8, 0x1dbe9ec, 0x1dbe9fc, 0x1dbea2c, 0x1dbea50,
-                              0x1dbea74, 0x1dbea88, 0x1dbeaf0, 0x1dbeb00, 0x1dbeb10, 0x1dbeb20, 0x1dbeb30, 0x1dbeb40,
-                              0x1dbeb50, 0x1dbeb60, 0x1dbeb70, 0x1dbeb80, 0x1dbeb90, 0x1dbeba0, 0x1dbebb0, 0x1dbebc0,
-                              0x1dbebd0, 0x1dbebdc, 0x1dbebec, 0x1dbebfc, 0x1dbec18, 0x1dbe984);
     DC_OVERLAY_WAITS(title, 0x1dbe5a0);
 
     // void MapLoad2(): the opening's second map loaded the same. It waits: DC_OVERLAY_WAITS.
-    DC_OVERLAY_ROUTINE(title, 0x1dbec60, "MapLoad2__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbec60, "MapLoad2__Fv", void, MapLoad2, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x1270> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int i = 0x1dd9370;
+        int i2 = frame + 0x90;
+        int i3 = 76;
+        do
         {
-        case 0x1dbec98: goto L1dbec98;
-        case 0x1dbecc8: goto L1dbecc8;
-        case 0x1dbed08: goto L1dbed08;
-        case 0x1dbed28: goto L1dbed28;
-        case 0x1dbed90: goto L1dbed90;
-        case 0x1dbeda0: goto L1dbeda0;
-        case 0x1dbedc4: goto L1dbedc4;
-        case 0x1dbedd8: goto L1dbedd8;
-        case 0x1dbee40: goto L1dbee40;
-        case 0x1dbee50: goto L1dbee50;
-        case 0x1dbee60: goto L1dbee60;
-        case 0x1dbee70: goto L1dbee70;
-        case 0x1dbee80: goto L1dbee80;
-        case 0x1dbee90: goto L1dbee90;
-        case 0x1dbeea0: goto L1dbeea0;
-        case 0x1dbeeb0: goto L1dbeeb0;
-        case 0x1dbeec0: goto L1dbeec0;
-        case 0x1dbeed0: goto L1dbeed0;
-        case 0x1dbeee0: goto L1dbeee0;
-        case 0x1dbeef0: goto L1dbeef0;
-        case 0x1dbef00: goto L1dbef00;
-        case 0x1dbef10: goto L1dbef10;
-        case 0x1dbef20: goto L1dbef20;
-        case 0x1dbef2c: goto L1dbef2c;
-        case 0x1dbef3c: goto L1dbef3c;
-        case 0x1dbef4c: goto L1dbef4c;
-        case 0x1dbef68: goto L1dbef68;
-        case 0x1dbef88: goto L1dbef88;
-        case 0x1dbefa8: goto L1dbefa8;
-        case 0x1dbefc8: goto L1dbefc8;
-        case 0x1dbefe8: goto L1dbefe8;
-        case 0x1dbece4: goto L1dbece4;
-        case 0x1dbf014: goto L1dbf014;
-        case 0x1dbf068: goto L1dbf068;
-        case 0x1dbf088: goto L1dbf088;
-        case 0x1dbf0ac: goto L1dbf0ac;
-        case 0x1dbf0bc: goto L1dbf0bc;
-        case 0x1dbf0f4: goto L1dbf0f4;
-        case 0x1dbf108: goto L1dbf108;
-        case 0x1dbf170: goto L1dbf170;
-        case 0x1dbf180: goto L1dbf180;
-        case 0x1dbf190: goto L1dbf190;
-        case 0x1dbf1a0: goto L1dbf1a0;
-        case 0x1dbf1b0: goto L1dbf1b0;
-        case 0x1dbf1c0: goto L1dbf1c0;
-        case 0x1dbf1d0: goto L1dbf1d0;
-        case 0x1dbf1e0: goto L1dbf1e0;
-        case 0x1dbf1f0: goto L1dbf1f0;
-        case 0x1dbf200: goto L1dbf200;
-        case 0x1dbf210: goto L1dbf210;
-        case 0x1dbf220: goto L1dbf220;
-        case 0x1dbf230: goto L1dbf230;
-        case 0x1dbf240: goto L1dbf240;
-        case 0x1dbf250: goto L1dbf250;
-        case 0x1dbf25c: goto L1dbf25c;
-        case 0x1dbf26c: goto L1dbf26c;
-        case 0x1dbf27c: goto L1dbf27c;
-        case 0x1dbf298: goto L1dbf298;
-        case 0x1dbf2c0: goto L1dbf2c0;
-        case 0x1dbf044: goto L1dbf044;
-        default: break;
+            Quad quad = *Pointer<Quad>(i);
+            Quad quad2 = *Pointer<Quad>(i + 16);
+            i += 32;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            *Pointer<Quad>(i2 + 16) = quad2;
+            i2 += 32;
+        } while (turn(i3 > 0));
+        CFrameAttr_construct(frame + 0xa10);
+        Member(FrameAttributes, renderByte, frame + 0xa1c) = 1;
+        opCharaDataBuffer(g_machine.ram, 0).used = 0;
+        int loadMDSFile2 = 0;
+        for (int i4 = 0; turn(i4 < 76); i4++)
+        {
+            int n = i4 << 5;
+            int file = Member(OpMapLoad2Frame, places[0].file, uint32_t(n + (frame + 0) + 144));
+            if (file)
+                loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, file, 0), 0x1defe00, 2, 0, 0);
+            if (i4 == 4)
+                w.opMapModels[0] = loadMDSFile2;
+            if (i4 == 74)
+                w.opMapModels[1] = loadMDSFile2;
+            if (i4 >= 69 && i4 < 74)
+                Element(ObjAnimeSeq, end, uint32_t((i4 << 2) + 0x1e2abac)) = loadMDSFile2;
+            CFrame_SetAttr(loadMDSFile2, frame + 0xa10, 1, 64);
+            SetFrameAttr(loadMDSFile2, 1);
+            int n2 = i4 * 240;
+            Pointer<CMapObject> mapObject(n2 + 0x1e1f6b0);
+            CMapObject_Initialize(mapObject);
+            CObjectFrame_SetFrame(mapObject, loadMDSFile2, 0);
+            Member(CMapObject, index, uint32_t(n2 + 0x1e1f798)) = 0;
+            Member(CMapObject, category, uint32_t(n2 + 0x1e1f794)) = 0;
+            int n3 = n + (frame + 0);
+            Float f = 10.0f * asFloat(Member(OpMapLoad2Frame, places[0].z, uint32_t(n3 + 160)));
+            Float f2 = 10.0f * asFloat(Member(OpMapLoad2Frame, places[0].y, uint32_t(n3 + 156)));
+            Pointer<FVector3>(frame + 0x1230)->x = (10.0f * asFloat(Member(OpMapLoad2Frame, places[0].x, uint32_t(n3 + 152)))).bits;
+            Member(FVector3, y, frame + 0x1234) = f2.bits;
+            Member(FVector3, z, frame + 0x1238) = f.bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->setPositionVec, int(mapObject.address), int(frame + 0x1230), 0);
+            uint64_t fptodp2 = fptodp(asFloat(Member(OpMapLoad2Frame, places[0].rotZ, uint32_t(n + (frame + 0) + 172))));
+            uint64_t dpmul2 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp2);
+            uint64_t dpdiv2 = dpdiv(dpmul2, litodp(180));
+            dptofp(dpdiv2);
+            uint64_t fptodp3 = fptodp(asFloat(Member(OpMapLoad2Frame, places[0].rotY, uint32_t(n + (frame + 0) + 168))));
+            uint64_t dpmul3 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp3);
+            uint64_t dpdiv3 = dpdiv(dpmul3, litodp(180));
+            dptofp(dpdiv3);
+            Float rotX = asFloat(Member(OpMapLoad2Frame, places[0].rotX, uint32_t(n + (frame + 0) + 164)));
+            uint64_t fptodp4 = fptodp(rotX);
+            uint64_t dpmul4 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp4);
+            Pointer<FVector3>(frame + 0x1240)->x = dptofp(dpdiv(dpmul4, litodp(180))).bits;
+            Member(FVector3, y, frame + 0x1244) = dptofp(dpdiv3).bits;
+            Member(FVector3, z, frame + 0x1248) = dptofp(dpdiv2).bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->setRotationVec, int(mapObject.address), int(frame + 0x1240), Float(rotX));
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->frameObjectOnOff, int(mapObject.address), int(0x1ddf5e8), 0);
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject->vtable)->frameObjectOnOff, int(mapObject.address), int(0x1ddf5f0), 0);
+            int word04 = Member(OpMapLoad2Frame, places[0].word04, uint32_t(n + (frame + 0) + 148));
+            if (word04)
+            {
+                LoadFile(word04, w.readBuffer, 0);
+                mapObject->shadowFrame = LoadMDSFile2(w.readBuffer, 0x1defeb0, 14, 0, 0);
+                mapObject->shadowY = Float(-20.0f).bits;
+            }
         }
-        call.open(0x1270, saves);
-        r[2].ud[0] = 0x1de0000;
-        r[6].ud[0] = 0x1dd9370;
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        r[4].ud[0] = 0x4c;
+        int i5 = 0x1dd9cf0;
+        int i6 = frame + 0xa70;
+        int i7 = 62;
+        do
+        {
+            Quad quad3 = *Pointer<Quad>(i5);
+            Quad quad4 = *Pointer<Quad>(i5 + 16);
+            i5 += 32;
+            i7--;
+            *Pointer<Quad>(i6) = quad3;
+            *Pointer<Quad>(i6 + 16) = quad4;
+            i6 += 32;
+        } while (turn(i7 > 0));
+        int i8 = 0;
+        int loadMDSFile22 = 0;
         for (;;)
         {
-        L1dbec98:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dbec98))
+            if (i8 >= 62)
                 return;
+            loopTurned();
+            int n4 = i8 << 5;
+            int file2 = Pointer<OpMapLoad2Frame>(n4 + (frame + 0))->places2[0].file;
+            if (file2)
+                loadMDSFile22 = LoadMDSFile2(GetPackFile2(w.readBuffer, file2, 0), 0x1defe60, 2, 0, 0);
+            if (i8 > 0)
+            {
+                CFrame_SetAttr(loadMDSFile22, frame + 0xa10, 1, 64);
+                SetFrameAttr(loadMDSFile22, 1);
+            }
+            if (i8 == 26)
+                taimatsuFrames().frames[8] = loadMDSFile22;
+            int n5 = i8 * 240;
+            Pointer<CMapObject> mapObject2(n5 + 0x1e23df0);
+            CMapObject_Initialize(mapObject2);
+            CObjectFrame_SetFrame(mapObject2, loadMDSFile22, 0);
+            Member(CMapObject, index, uint32_t(n5 + 0x1e23ed8)) = 0;
+            Member(CMapObject, category, uint32_t(n5 + 0x1e23ed4)) = 0;
+            Pointer<OpMapLoad2Frame> opMapLoad2Frame(n4 + (frame + 0));
+            Float f3 = 10.0f * asFloat(opMapLoad2Frame->places2[0].z);
+            Float f4 = 10.0f * asFloat(opMapLoad2Frame->places2[0].y);
+            Pointer<FVector3>(frame + 0x1250)->x = (10.0f * asFloat(opMapLoad2Frame->places2[0].x)).bits;
+            Member(FVector3, y, frame + 0x1254) = f4.bits;
+            Member(FVector3, z, frame + 0x1258) = f3.bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject2->vtable)->setPositionVec, int(mapObject2.address), int(frame + 0x1250), 0);
+            uint64_t fptodp5 = fptodp(asFloat(Pointer<OpMapLoad2Frame>(n4 + (frame + 0))->places2[0].rotZ));
+            uint64_t dpmul5 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp5);
+            uint64_t dpdiv4 = dpdiv(dpmul5, litodp(180));
+            dptofp(dpdiv4);
+            uint64_t fptodp6 = fptodp(asFloat(Pointer<OpMapLoad2Frame>(n4 + (frame + 0))->places2[0].rotY));
+            uint64_t dpmul6 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp6);
+            uint64_t dpdiv5 = dpdiv(dpmul6, litodp(180));
+            dptofp(dpdiv5);
+            Float rotX2 = asFloat(Pointer<OpMapLoad2Frame>(n4 + (frame + 0))->places2[0].rotX);
+            uint64_t fptodp7 = fptodp(rotX2);
+            uint64_t dpmul7 = dpmul(*Pointer<uint64_t>(0x2a1808), fptodp7);
+            Pointer<FVector3>(frame + 0x1260)->x = dptofp(dpdiv(dpmul7, litodp(180))).bits;
+            Member(FVector3, y, frame + 0x1264) = dptofp(dpdiv5).bits;
+            Member(FVector3, z, frame + 0x1268) = dptofp(dpdiv4).bits;
+            callAt<void>(Pointer<CObjectFrameVtbl>(mapObject2->vtable)->setRotationVec, int(mapObject2.address), int(frame + 0x1260), Float(rotX2));
+            if (!i8)
+                callAt<void>(Pointer<CObjectFrameVtbl>(mapObject2->vtable)->frameObjectOnOff, int(mapObject2.address), int(0x1ddf5f8), 0);
+            i8++;
         }
-        r[4].ud[0] = sx(call.sp() + 0xa10);
-        if (call.callGuest(8, 0x127d40, 0x1dbecc8)) // CFrameAttr::CFrameAttr
-            return;
-    L1dbecc8:
-        r[3].ud[0] = 1;
-        DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0xa1c) = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1df0000;
-        opCharaDataBuffer(call.ram, 0).used = 0;
-        r[17] = {};
-        goto L1dbeff8;
-        for (;;)
-        {
-        L1dbece4:
-            r[20].ud[0] = sx(r[17].uw[0] << 5);
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[5].ud[0] = sx(DC_MEMBER(OpMapLoad2Frame, places[0].file, call.ram, r[2].uw[0] + 0x90));
-            if (r[5].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f720, 0x1dbed08)) // GetPackFile
-                    return;
-            L1dbed08:
-                r[4] = r[2];
-                r[2].ud[0] = 0x1df0000;
-                r[5].ud[0] = 0x1defe00;
-                r[6].ud[0] = 2;
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1262b0, 0x1dbed28)) // LoadMDSFile
-                    return;
-            L1dbed28:
-                r[16] = r[2];
-            }
-            r[2].ud[0] = 4;
-            if (r[17].ud[0] == r[2].ud[0])
-            {
-                w.opMapModels[0] = r[16].uw[0];
-            }
-            r[2].ud[0] = 0x4a;
-            if (r[17].ud[0] == r[2].ud[0])
-            {
-                w.opMapModels[1] = r[16].uw[0];
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < 69 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < 74 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[17].uw[0] << 2);
-                    r[2].ud[0] = 0x1e30000;
-                    r[2].ud[0] = sx(0x1e2abacu + r[3].uw[0]);
-                    DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[2].uw[0]) = r[16].uw[0];
-                }
-            }
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0xa10);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 0x40;
-            if (call.callGuest(8, 0x128b50, 0x1dbed90)) // CFrame::SetAttr
-                return;
-        L1dbed90:
-            r[4] = r[16];
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x125ef0, 0x1dbeda0)) // SetFrameAttr
-                return;
-        L1dbeda0:
-            r[21].ud[0] = sx(((r[17].uw[0] << 4) - r[17].uw[0]) << 4);
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = 0x1e1f6b0;
-            r[19].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-            r[4] = r[19];
-            if (call.callGuest(8, 0x157910, 0x1dbedc4)) // CMapObject::Initialize
-                return;
-        L1dbedc4:
-            r[4] = r[19];
-            r[5] = r[16];
-            r[6] = {};
-            if (call.callGuest(8, 0x1570c0, 0x1dbedd8)) // CObjectFrame::SetFrame
-                return;
-        L1dbedd8:
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e1f798u + r[21].uw[0]);
-            DC_MEMBER(CMapObject, index, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e1f794u + r[21].uw[0]);
-            DC_MEMBER(CMapObject, category, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[2].ud[0] = 0x41200000;
-            f[1] = r[2].uw[0];
-            f[3] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoad2Frame, places[0].z, call.ram, r[3].uw[0] + 0xa0));
-            f[2] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoad2Frame, places[0].y, call.ram, r[3].uw[0] + 0x9c));
-            f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoad2Frame, places[0].x, call.ram, r[3].uw[0] + 0x98));
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1230) = f[0];
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1234) = f[2];
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1238) = f[3];
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0x1230);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbee40))
-                return;
-        L1dbee40:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoad2Frame, places[0].rotZ, call.ram, r[2].uw[0] + 0xac);
-            if (call.callGuest(8, 0x111240, 0x1dbee50)) // fptodp
-                return;
-        L1dbee50:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbee60)) // dpmul
-                return;
-        L1dbee60:
-            r[21] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbee70)) // litodp
-                return;
-        L1dbee70:
-            r[4] = r[21];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbee80)) // dpdiv
-                return;
-        L1dbee80:
-            r[23] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbee90)) // dptofp
-                return;
-        L1dbee90:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoad2Frame, places[0].rotY, call.ram, r[2].uw[0] + 0xa8);
-            if (call.callGuest(8, 0x111240, 0x1dbeea0)) // fptodp
-                return;
-        L1dbeea0:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbeeb0)) // dpmul
-                return;
-        L1dbeeb0:
-            r[21] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbeec0)) // litodp
-                return;
-        L1dbeec0:
-            r[4] = r[21];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbeed0)) // dpdiv
-                return;
-        L1dbeed0:
-            r[21] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbeee0)) // dptofp
-                return;
-        L1dbeee0:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoad2Frame, places[0].rotX, call.ram, r[2].uw[0] + 0xa4);
-            if (call.callGuest(8, 0x111240, 0x1dbeef0)) // fptodp
-                return;
-        L1dbeef0:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbef00)) // dpmul
-                return;
-        L1dbef00:
-            r[22] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbef10)) // litodp
-                return;
-        L1dbef10:
-            r[4] = r[22];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbef20)) // dpdiv
-                return;
-        L1dbef20:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbef2c)) // dptofp
-                return;
-        L1dbef2c:
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1240) = f[0];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x110648, 0x1dbef3c)) // dptofp
-                return;
-        L1dbef3c:
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1244) = f[0];
-            r[4] = r[23];
-            if (call.callGuest(8, 0x110648, 0x1dbef4c)) // dptofp
-                return;
-        L1dbef4c:
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1248) = f[0];
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0x1240);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x2c));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbef68))
-                return;
-        L1dbef68:
-            r[4] = r[19];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1ddf5e8;
-            r[6] = {};
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbef88))
-                return;
-        L1dbef88:
-            r[4] = r[19];
-            r[2].ud[0] = 0x1de0000;
-            r[5].ud[0] = 0x1ddf5f0;
-            r[6] = {};
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbefa8))
-                return;
-        L1dbefa8:
-            r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[4].ud[0] = sx(DC_MEMBER(OpMapLoad2Frame, places[0].word04, call.ram, r[3].uw[0] + 0x94));
-            if (r[4].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f360, 0x1dbefc8)) // LoadFile
-                    return;
-            L1dbefc8:
-                r[4].ud[0] = sx(world().readBuffer);
-                r[2].ud[0] = 0x1df0000;
-                r[5].ud[0] = 0x1defeb0;
-                r[6].ud[0] = 0xe;
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1262b0, 0x1dbefe8)) // LoadMDSFile
-                    return;
-            L1dbefe8:
-                DC_FIELD(CMapObject, shadowFrame, call.ram, r[19].uw[0]) = r[2].uw[0];
-                r[3].ud[0] = 0xffffffffc1a00000ull;
-                DC_FIELD(CMapObject, shadowY, call.ram, r[19].uw[0]) = r[3].uw[0];
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1dbeff8:
-            r[3].ud[0] = sd(r[17].ud[0]) < 76 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbece4))
-                return;
-        }
-        r[3].ud[0] = 0x1de0000;
-        r[7].ud[0] = 0x1dd9cf0;
-        r[6].ud[0] = sx(call.sp() + 0xa70);
-        r[5].ud[0] = 0x3e;
-        for (;;)
-        {
-        L1dbf014:
-            lq(call.ram, r[7].uw[0], &r[4]);
-            lq(call.ram, (r[7].uw[0] + 0x10), &r[3]);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x20);
-            r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-            sq(call.ram, r[6].uw[0], &r[4]);
-            sq(call.ram, (r[6].uw[0] + 0x10), &r[3]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            if (sd(r[5].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dbf014))
-                return;
-        }
-        r[16] = {};
-        goto L1dbf2c4;
-        for (;;)
-        {
-        L1dbf044:
-            r[20].ud[0] = sx(r[16].uw[0] << 5);
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[5].ud[0] = sx(DC_MEMBER(OpMapLoad2Frame, places2[0].file, call.ram, r[2].uw[0] + 0xa70));
-            if (r[5].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f720, 0x1dbf068)) // GetPackFile
-                    return;
-            L1dbf068:
-                r[4] = r[2];
-                r[2].ud[0] = 0x1df0000;
-                r[5].ud[0] = 0x1defe60;
-                r[6].ud[0] = 2;
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1262b0, 0x1dbf088)) // LoadMDSFile
-                    return;
-            L1dbf088:
-                r[18] = r[2];
-            }
-            if (sd(r[16].ud[0]) > 0)
-            {
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0xa10);
-                r[6].ud[0] = 1;
-                r[7].ud[0] = 0x40;
-                if (call.callGuest(8, 0x128b50, 0x1dbf0ac)) // CFrame::SetAttr
-                    return;
-            L1dbf0ac:
-                r[4] = r[18];
-                r[5].ud[0] = 1;
-                if (call.callGuest(8, 0x125ef0, 0x1dbf0bc)) // SetFrameAttr
-                    return;
-            }
-        L1dbf0bc:
-            r[2].ud[0] = 0x1a;
-            if (r[16].ud[0] == r[2].ud[0])
-            {
-                r[1].ud[0] = 0x1e30000;
-                taimatsuFrames(call.ram).frames[8] = r[18].uw[0];
-            }
-            r[19].ud[0] = sx(((r[16].uw[0] << 4) - r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = 0x1e23df0;
-            r[17].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-            r[4] = r[17];
-            if (call.callGuest(8, 0x157910, 0x1dbf0f4)) // CMapObject::Initialize
-                return;
-        L1dbf0f4:
-            r[4] = r[17];
-            r[5] = r[18];
-            r[6] = {};
-            if (call.callGuest(8, 0x1570c0, 0x1dbf108)) // CObjectFrame::SetFrame
-                return;
-        L1dbf108:
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e23ed8u + r[19].uw[0]);
-            DC_MEMBER(CMapObject, index, call.ram, r[2].uw[0]) = 0;
-            r[2].ud[0] = 0x1e20000;
-            r[2].ud[0] = sx(0x1e23ed4u + r[19].uw[0]);
-            DC_MEMBER(CMapObject, category, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            r[2].ud[0] = 0x41200000;
-            f[1] = r[2].uw[0];
-            f[3] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoad2Frame, places2[0].z, call.ram, r[3].uw[0] + 0xa80));
-            f[2] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoad2Frame, places2[0].y, call.ram, r[3].uw[0] + 0xa7c));
-            f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpMapLoad2Frame, places2[0].x, call.ram, r[3].uw[0] + 0xa78));
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1250) = f[0];
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1254) = f[2];
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1258) = f[3];
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x1250);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x10));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbf170))
-                return;
-        L1dbf170:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoad2Frame, places2[0].rotZ, call.ram, r[2].uw[0] + 0xa8c);
-            if (call.callGuest(8, 0x111240, 0x1dbf180)) // fptodp
-                return;
-        L1dbf180:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbf190)) // dpmul
-                return;
-        L1dbf190:
-            r[19] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbf1a0)) // litodp
-                return;
-        L1dbf1a0:
-            r[4] = r[19];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbf1b0)) // dpdiv
-                return;
-        L1dbf1b0:
-            r[21] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbf1c0)) // dptofp
-                return;
-        L1dbf1c0:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoad2Frame, places2[0].rotY, call.ram, r[2].uw[0] + 0xa88);
-            if (call.callGuest(8, 0x111240, 0x1dbf1d0)) // fptodp
-                return;
-        L1dbf1d0:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbf1e0)) // dpmul
-                return;
-        L1dbf1e0:
-            r[19] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbf1f0)) // litodp
-                return;
-        L1dbf1f0:
-            r[4] = r[19];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbf200)) // dpdiv
-                return;
-        L1dbf200:
-            r[19] = r[2];
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbf210)) // dptofp
-                return;
-        L1dbf210:
-            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = DC_MEMBER(OpMapLoad2Frame, places2[0].rotX, call.ram, r[2].uw[0] + 0xa84);
-            if (call.callGuest(8, 0x111240, 0x1dbf220)) // fptodp
-                return;
-        L1dbf220:
-            r[4].ud[0] = dword(call, call.gpRelative(-0x7fe8));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x10fe78, 0x1dbf230)) // dpmul
-                return;
-        L1dbf230:
-            r[20] = r[2];
-            r[4].ud[0] = 0xb4;
-            if (call.callGuest(8, 0x1103f0, 0x1dbf240)) // litodp
-                return;
-        L1dbf240:
-            r[4] = r[20];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x110120, 0x1dbf250)) // dpdiv
-                return;
-        L1dbf250:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x1dbf25c)) // dptofp
-                return;
-        L1dbf25c:
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x1260) = f[0];
-            r[4] = r[19];
-            if (call.callGuest(8, 0x110648, 0x1dbf26c)) // dptofp
-                return;
-        L1dbf26c:
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x1264) = f[0];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x110648, 0x1dbf27c)) // dptofp
-                return;
-        L1dbf27c:
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1268) = f[0];
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x1260);
-            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x2c));
-            if (call.callGuest(8, r[25].uw[0], 0x1dbf298))
-                return;
-        L1dbf298:
-            if (r[16].ud[0] == 0)
-            {
-                r[4] = r[17];
-                r[2].ud[0] = 0x1de0000;
-                r[5].ud[0] = 0x1ddf5f8;
-                r[6] = {};
-                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x90));
-                if (call.callGuest(8, r[25].uw[0], 0x1dbf2c0))
-                    return;
-            }
-        L1dbf2c0:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1dbf2c4:
-            r[3].ud[0] = sd(r[16].ud[0]) < 62 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbf044))
-                return;
-        }
-        call.close(0x1270, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbec60, 0x1dbec98, 0x1dbecc8, 0x1dbed08, 0x1dbed28, 0x1dbed90, 0x1dbeda0, 0x1dbedc4,
-                              0x1dbedd8, 0x1dbee40, 0x1dbee50, 0x1dbee60, 0x1dbee70, 0x1dbee80, 0x1dbee90, 0x1dbeea0,
-                              0x1dbeeb0, 0x1dbeec0, 0x1dbeed0, 0x1dbeee0, 0x1dbeef0, 0x1dbef00, 0x1dbef10, 0x1dbef20,
-                              0x1dbef2c, 0x1dbef3c, 0x1dbef4c, 0x1dbef68, 0x1dbef88, 0x1dbefa8, 0x1dbefc8, 0x1dbefe8,
-                              0x1dbece4, 0x1dbf014, 0x1dbf068, 0x1dbf088, 0x1dbf0ac, 0x1dbf0bc, 0x1dbf0f4, 0x1dbf108,
-                              0x1dbf170, 0x1dbf180, 0x1dbf190, 0x1dbf1a0, 0x1dbf1b0, 0x1dbf1c0, 0x1dbf1d0, 0x1dbf1e0,
-                              0x1dbf1f0, 0x1dbf200, 0x1dbf210, 0x1dbf220, 0x1dbf230, 0x1dbf240, 0x1dbf250, 0x1dbf25c,
-                              0x1dbf26c, 0x1dbf27c, 0x1dbf298, 0x1dbf2c0, 0x1dbf044);
     DC_OVERLAY_WAITS(title, 0x1dbec60);
 
     // void DrawProcess(): the opening's frame drawn: the scene, its faces, the fade.
@@ -10936,232 +8276,87 @@ namespace dc::game
 
     // SceneChange(): it calls OpB_LoadDataBG, OpB_LoadDataBG2, OpC_LoadDataBG, OpC_LoadDataBG2, OpC_LoadDataBG3,
     // OpC_LoadDataBG4, OpC_LoadDataBG5, OpD_LoadDataBG and others.
-    DC_OVERLAY_ROUTINE(title, 0x1dafaa0, "SceneChange__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dafaa0, "SceneChange__Fv", void, SceneChange, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        int dataLoad = opScript().dataLoad;
+        if (uint32_t(dataLoad) < 10)
         {
-        case 0x1dafb60: goto L1dafb60;
-        case 0x1dafad8: goto L1dafad8;
-        case 0x1dafae8: goto L1dafae8;
-        case 0x1dafaf8: goto L1dafaf8;
-        case 0x1dafb08: goto L1dafb08;
-        case 0x1dafb18: goto L1dafb18;
-        case 0x1dafb28: goto L1dafb28;
-        case 0x1dafb38: goto L1dafb38;
-        case 0x1dafb48: goto L1dafb48;
-        case 0x1dafb58: goto L1dafb58;
-        case 0x1dafae0: goto L1dafae0;
-        case 0x1dafaf0: goto L1dafaf0;
-        case 0x1dafb00: goto L1dafb00;
-        case 0x1dafb10: goto L1dafb10;
-        case 0x1dafb20: goto L1dafb20;
-        case 0x1dafb30: goto L1dafb30;
-        case 0x1dafb40: goto L1dafb40;
-        case 0x1dafb50: goto L1dafb50;
-        case 0x1dafc40: goto L1dafc40;
-        case 0x1dafb90: goto L1dafb90;
-        case 0x1dafba8: goto L1dafba8;
-        case 0x1dafbb8: goto L1dafbb8;
-        case 0x1dafbd0: goto L1dafbd0;
-        case 0x1dafbe0: goto L1dafbe0;
-        case 0x1dafbf8: goto L1dafbf8;
-        case 0x1dafc08: goto L1dafc08;
-        case 0x1dafc18: goto L1dafc18;
-        case 0x1dafc30: goto L1dafc30;
-        case 0x1dafb98: goto L1dafb98;
-        case 0x1dafba0: goto L1dafba0;
-        case 0x1dafbb0: goto L1dafbb0;
-        case 0x1dafbc0: goto L1dafbc0;
-        case 0x1dafbc8: goto L1dafbc8;
-        case 0x1dafbd8: goto L1dafbd8;
-        case 0x1dafbe8: goto L1dafbe8;
-        case 0x1dafbf0: goto L1dafbf0;
-        case 0x1dafc00: goto L1dafc00;
-        case 0x1dafc10: goto L1dafc10;
-        case 0x1dafc20: goto L1dafc20;
-        case 0x1dafc28: goto L1dafc28;
-        case 0x1dafc38: goto L1dafc38;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(opScript(call.ram).dataLoad);
-        r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[3].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1ddd770;
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
+            jumpTable();
+            switch (dataLoad)
             {
-                const uint32_t target = r[3].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x1dafb60: goto L1dafb60;
-                case 0x1dafad8: goto L1dafad8;
-                case 0x1dafae8: goto L1dafae8;
-                case 0x1dafaf8: goto L1dafaf8;
-                case 0x1dafb08: goto L1dafb08;
-                case 0x1dafb18: goto L1dafb18;
-                case 0x1dafb28: goto L1dafb28;
-                case 0x1dafb38: goto L1dafb38;
-                case 0x1dafb48: goto L1dafb48;
-                case 0x1dafb58: goto L1dafb58;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
+            case 0:
+                break;
+            case 1:
+                OpB_LoadDataBG();
+                break;
+            case 2:
+                OpB_LoadDataBG2();
+                break;
+            case 3:
+                OpC_LoadDataBG();
+                break;
+            case 4:
+                OpC_LoadDataBG2();
+                break;
+            case 5:
+                OpC_LoadDataBG3();
+                break;
+            case 6:
+                OpC_LoadDataBG4();
+                break;
+            case 7:
+                OpC_LoadDataBG5();
+                break;
+            case 8:
+                OpD_LoadDataBG();
+                break;
+            default:
+                OpD_LoadDataBG2();
+                break;
             }
-        L1dafad8:
-            if (call.callGuest(8, 0x1db93d0, 0x1dafae0)) // OpB_LoadDataBG
-                return;
-        L1dafae0:
-            goto L1dafb60;
-        L1dafae8:
-            if (call.callGuest(8, 0x1db9420, 0x1dafaf0)) // OpB_LoadDataBG2
-                return;
-        L1dafaf0:
-            goto L1dafb60;
-        L1dafaf8:
-            if (call.callGuest(8, 0x1dbbea0, 0x1dafb00)) // OpC_LoadDataBG
-                return;
-        L1dafb00:
-            goto L1dafb60;
-        L1dafb08:
-            if (call.callGuest(8, 0x1dbbef0, 0x1dafb10)) // OpC_LoadDataBG2
-                return;
-        L1dafb10:
-            goto L1dafb60;
-        L1dafb18:
-            if (call.callGuest(8, 0x1dbbf40, 0x1dafb20)) // OpC_LoadDataBG3
-                return;
-        L1dafb20:
-            goto L1dafb60;
-        L1dafb28:
-            if (call.callGuest(8, 0x1dbbf90, 0x1dafb30)) // OpC_LoadDataBG4
-                return;
-        L1dafb30:
-            goto L1dafb60;
-        L1dafb38:
-            if (call.callGuest(8, 0x1dbbfe0, 0x1dafb40)) // OpC_LoadDataBG5
-                return;
-        L1dafb40:
-            goto L1dafb60;
-        L1dafb48:
-            if (call.callGuest(8, 0x1dc40b0, 0x1dafb50)) // OpD_LoadDataBG
-                return;
-        L1dafb50:
-            goto L1dafb60;
-        L1dafb58:
-            if (call.callGuest(8, 0x1dc4100, 0x1dafb60)) // OpD_LoadDataBG2
-                return;
         }
-    L1dafb60:
-        r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(opScript(call.ram).initAct);
-        r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        int initAct = opScript().initAct;
+        if (uint32_t(initAct) >= 10)
+            return;
+        jumpTable();
+        switch (initAct)
         {
-            r[3].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1ddd740;
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-            {
-                const uint32_t target = r[3].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x1dafc40: goto L1dafc40;
-                case 0x1dafb90: goto L1dafb90;
-                case 0x1dafba8: goto L1dafba8;
-                case 0x1dafbb8: goto L1dafbb8;
-                case 0x1dafbd0: goto L1dafbd0;
-                case 0x1dafbe0: goto L1dafbe0;
-                case 0x1dafbf8: goto L1dafbf8;
-                case 0x1dafc08: goto L1dafc08;
-                case 0x1dafc18: goto L1dafc18;
-                case 0x1dafc30: goto L1dafc30;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L1dafb90:
-            if (call.callGuest(8, 0x1dafed0, 0x1dafb98)) // SoundStop
-                return;
-        L1dafb98:
-            if (call.callGuest(8, 0x1db9470, 0x1dafba0)) // OpB_InitProcess
-                return;
-        L1dafba0:
-            goto L1dafc40;
-        L1dafba8:
-            if (call.callGuest(8, 0x1dba1c0, 0x1dafbb0)) // OpB_InitProcess2
-                return;
-        L1dafbb0:
-            goto L1dafc40;
-        L1dafbb8:
-            if (call.callGuest(8, 0x1dafed0, 0x1dafbc0)) // SoundStop
-                return;
-        L1dafbc0:
-            if (call.callGuest(8, 0x1dbc030, 0x1dafbc8)) // OpC_InitProcess
-                return;
-        L1dafbc8:
-            goto L1dafc40;
-        L1dafbd0:
-            if (call.callGuest(8, 0x1dbcdd0, 0x1dafbd8)) // OpC_InitProcess2
-                return;
-        L1dafbd8:
-            goto L1dafc40;
-        L1dafbe0:
-            if (call.callGuest(8, 0x1dafed0, 0x1dafbe8)) // SoundStop
-                return;
-        L1dafbe8:
-            if (call.callGuest(8, 0x1dbd2e0, 0x1dafbf0)) // OpC_InitProcess3
-                return;
-        L1dafbf0:
-            goto L1dafc40;
-        L1dafbf8:
-            if (call.callGuest(8, 0x1dbda20, 0x1dafc00)) // OpC_InitProcess4
-                return;
-        L1dafc00:
-            goto L1dafc40;
-        L1dafc08:
-            if (call.callGuest(8, 0x1dbdcf0, 0x1dafc10)) // OpC_InitProcess5
-                return;
-        L1dafc10:
-            goto L1dafc40;
-        L1dafc18:
-            if (call.callGuest(8, 0x1dafed0, 0x1dafc20)) // SoundStop
-                return;
-        L1dafc20:
-            if (call.callGuest(8, 0x1dc4180, 0x1dafc28)) // OpD_InitProcess
-                return;
-        L1dafc28:
-            goto L1dafc40;
-        L1dafc30:
-            if (call.callGuest(8, 0x1dafed0, 0x1dafc38)) // SoundStop
-                return;
-        L1dafc38:
-            if (call.callGuest(8, 0x1dc48e0, 0x1dafc40)) // OpD_InitProcess2
-                return;
+        case 0:
+            return;
+        case 1:
+            SoundStop();
+            OpB_InitProcess();
+            return;
+        case 2:
+            OpB_InitProcess2();
+            return;
+        case 3:
+            SoundStop();
+            OpC_InitProcess();
+            return;
+        case 4:
+            OpC_InitProcess2();
+            return;
+        case 5:
+            SoundStop();
+            OpC_InitProcess3();
+            return;
+        case 6:
+            OpC_InitProcess4();
+            return;
+        case 7:
+            OpC_InitProcess5();
+            return;
+        case 8:
+            SoundStop();
+            OpD_InitProcess();
+            return;
+        default:
+            SoundStop();
+            OpD_InitProcess2();
+            return;
         }
-    L1dafc40:
-    out:
-        call.close(0x10, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dafaa0, 0x1dafb60, 0x1dafad8, 0x1dafae8, 0x1dafaf8, 0x1dafb08, 0x1dafb18, 0x1dafb28,
-                              0x1dafb38, 0x1dafb48, 0x1dafb58, 0x1dafae0, 0x1dafaf0, 0x1dafb00, 0x1dafb10, 0x1dafb20,
-                              0x1dafb30, 0x1dafb40, 0x1dafb50, 0x1dafc40, 0x1dafb90, 0x1dafba8, 0x1dafbb8, 0x1dafbd0,
-                              0x1dafbe0, 0x1dafbf8, 0x1dafc08, 0x1dafc18, 0x1dafc30, 0x1dafb98, 0x1dafba0, 0x1dafbb0,
-                              0x1dafbc0, 0x1dafbc8, 0x1dafbd8, 0x1dafbe8, 0x1dafbf0, 0x1dafc00, 0x1dafc10, 0x1dafc20,
-                              0x1dafc28, 0x1dafc38);
     DC_OVERLAY_WAITS(title, 0x1dafaa0);
 
     // SoundProcess(): it calls OpPlayVolSE, CSound::SE_Stop, CSound::Fade, OpA_SoundProcess, OpB_SoundProcess,

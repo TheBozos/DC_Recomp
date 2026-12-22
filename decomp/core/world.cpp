@@ -1387,12 +1387,14 @@ namespace dc::decomp
         // A state written before (a count, then the fields in kHomes' order of then) loads by position.
         if (a.loading())
             dropStacks();
-        constexpr uint32_t kByAddress = 0xFFFFFFFFu;
+        // The two markers of this form; the second is a state saved where the native routines can go on (every older
+        // state, and one saved while the originals run, may have stopped inside any routine).
+        constexpr uint32_t kByAddress = 0xFFFFFFFFu, kRestartable = 0xFFFFFFFEu;
         auto *w = reinterpret_cast<uint8_t *>(&world());
         if (!a.loading())
         {
             worldLeaving(ram);
-            uint32_t marker = kByAddress, count = static_cast<uint32_t>(kHomeCount);
+            uint32_t marker = worldRestartable() ? kRestartable : kByAddress, count = static_cast<uint32_t>(kHomeCount);
             bozo::state::io(a, marker);
             bozo::state::io(a, count);
             for (const Home &h : kHomes)
@@ -1408,7 +1410,7 @@ namespace dc::decomp
         uint32_t first = 0;
         bozo::state::io(a, first);
         std::vector<bool> loaded(kHomeCount, false);
-        if (first == kByAddress)
+        if (first == kByAddress || first == kRestartable)
         {
             std::unordered_map<uint32_t, size_t> byGuest;
             for (size_t i = 0; i < kHomeCount; ++i)
@@ -1459,7 +1461,7 @@ namespace dc::decomp
                 std::memcpy(w + kHomes[i].field, at(ram, kHomes[i].guest, kHomes[i].size), kHomes[i].size);
                 std::memset(at(ram, kHomes[i].guest, kHomes[i].size), 0, kHomes[i].size);
             }
-        worldArrived(ram);
+        worldArrived(ram, first == kRestartable);
     }
 
     void adoptWorld(uint8_t *ram)
@@ -1467,6 +1469,6 @@ namespace dc::decomp
         fromGuest(ram);
         for (const Home &h : kHomes)
             std::memset(at(ram, h.guest, h.size), 0, h.size);
-        worldArrived(ram);
+        worldArrived(ram, false);
     }
 }

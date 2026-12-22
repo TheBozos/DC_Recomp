@@ -885,533 +885,115 @@ namespace dc::game
 
     // void FishLineDraw(int): the fishing line drawn from the rod's tip to the float, bending down to the water
     // (fishWaterLevel).
-    DC_ROUTINE(0x1ab0f0, "FishLineDraw__Fi", calls, none)
+    DC_FUNCTION(0x1ab0f0, "FishLineDraw__Fi", void, FishLineDraw, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x120> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        CTextureManager_ReloadTexture(0x1c75870, 0, w.fishData);
+        int n = 0;
+        for (int i = 0; turn(i < 24); i++)
         {
-        case 0x1ab134: goto L1ab134;
-        case 0x1ab154: goto L1ab154;
-        case 0x1ab164: goto L1ab164;
-        case 0x1ab17c: goto L1ab17c;
-        case 0x1ab190: goto L1ab190;
-        case 0x1ab1ac: goto L1ab1ac;
-        case 0x1ab1e8: goto L1ab1e8;
-        case 0x1ab214: goto L1ab214;
-        case 0x1ab2b8: goto L1ab2b8;
-        case 0x1ab1f4: goto L1ab1f4;
-        case 0x1ab2e4: goto L1ab2e4;
-        case 0x1ab2f0: goto L1ab2f0;
-        case 0x1ab2fc: goto L1ab2fc;
-        case 0x1ab32c: goto L1ab32c;
-        case 0x1ab3b0: goto L1ab3b0;
-        case 0x1ab3c8: goto L1ab3c8;
-        case 0x1ab3dc: goto L1ab3dc;
-        case 0x1ab3f4: goto L1ab3f4;
-        case 0x1ab408: goto L1ab408;
-        case 0x1ab424: goto L1ab424;
-        case 0x1ab438: goto L1ab438;
-        case 0x1ab44c: goto L1ab44c;
-        case 0x1ab474: goto L1ab474;
-        case 0x1ab488: goto L1ab488;
-        case 0x1ab4a0: goto L1ab4a0;
-        case 0x1ab4b4: goto L1ab4b4;
-        case 0x1ab4c0: goto L1ab4c0;
-        case 0x1ab4e8: goto L1ab4e8;
-        case 0x1ab56c: goto L1ab56c;
-        case 0x1ab584: goto L1ab584;
-        case 0x1ab59c: goto L1ab59c;
-        case 0x1ab5b0: goto L1ab5b0;
-        case 0x1ab5d0: goto L1ab5d0;
-        case 0x1ab5ec: goto L1ab5ec;
-        case 0x1ab604: goto L1ab604;
-        case 0x1ab614: goto L1ab614;
-        case 0x1ab62c: goto L1ab62c;
-        case 0x1ab654: goto L1ab654;
-        case 0x1ab668: goto L1ab668;
-        case 0x1ab674: goto L1ab674;
-        case 0x1ab69c: goto L1ab69c;
-        case 0x1ab6b4: goto L1ab6b4;
-        case 0x1ab6c8: goto L1ab6c8;
-        case 0x1ab6d8: goto L1ab6d8;
-        case 0x1ab6e8: goto L1ab6e8;
-        case 0x1ab708: goto L1ab708;
-        case 0x1ab714: goto L1ab714;
-        default: break;
+            int n2 = i << 4;
+            int mGRotTransPers = MGRotTransPers(frame + 0x70, n2 + 0x1d55e30, 0);
+            int n3 = 1;
+            if (asFloat(Member(FishLinePoints, points[0].y, uint32_t(n2 + 0x1d55e34))) <= asFloat(w.fishWaterLevel))
+                n3 = 0;
+            int n4 = n3 & 255;
+            int n5 = 4;
+            if (!mGRotTransPers || !n)
+                n5 = 12;
+            if (a0)
+            {
+                if (!n4)
+                    n5 = 12;
+            }
+            else if (n4 || !w.fishDrawAll)
+                n5 = 12;
+            portSite(0x1ab290, {{19, uint32_t(i)}, {5, uint32_t(n5)}, {3, uint32_t(frame + 0x70)}});
+            n = mGRotTransPers;
         }
-        call.open(0x120, saves);
-        r[16] = r[4];
-        r[2].ud[0] = 0;
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6].ud[0] = sx(world().fishData);
-        if (call.callGuest(8, 0x133070, 0x1ab134)) // CTextureManager::ReloadTexture
-            return;
-    L1ab134:
-        r[18] = {};
-        goto L1ab1e8;
-        r[20] = r[2];
-        r[4] = r[20];
-        r[5] = {};
-        if (call.callGuest(8, 0x120c80, 0x1ab154)) // sceVif1PkCnt
-            return;
-    L1ab154:
-        r[4] = r[20];
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1ab164)) // sceVif1PkOpenDirectCode
-            return;
-    L1ab164:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4] = r[20];
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1ab17c)) // sceVif1PkOpenGifTag
-            return;
-    L1ab17c:
-        r[4] = r[20];
-        r[5] = {};
-        r[6].ud[0] = 0x14a;
-        if (call.callGuest(8, 0x121028, 0x1ab190)) // sceVif1PkAddGsAD
-            return;
-    L1ab190:
-        r[4] = r[20];
-        r[5].ud[0] = 1;
-        r[2].ud[0] = 0x8080;
-        r[2].ud[0] = r[2].ud[0] << 16;
-        r[6].ud[0] = r[2].ud[0] | 0x8080;
-        if (call.callGuest(8, 0x121028, 0x1ab1ac)) // sceVif1PkAddGsAD
-            return;
-    L1ab1ac:
-        r[6].ud[0] = sx(call.sp() + 0x118);
-        dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7418));
-        r[4].ud[0] = half(call, call.sp() + 0x118);
-        r[2].ud[0] = 0 & 0xff;
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = (r[4].ud[0] & sx(0xfffff00f)) | r[3].ud[0];
-        half(call, call.sp() + 0x118) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[20];
-        r[5].ud[0] = 0x47;
-        r[6].ud[0] = dword(call, r[6].uw[0]);
-        if (call.callGuest(8, 0x121028, 0x1ab1e8)) // sceVif1PkAddGsAD
-            return;
-    L1ab1e8:
-        r[19] = {};
-        goto L1ab2c0;
-        for (;;)
+        int n6 = 1;
+        VectorMax3(frame + 0xe0, 0x1d56350, 0x1d56360, 0x1d56370, 0x1d56380);
+        if (a0)
         {
-        L1ab1f4:
-            r[21].ud[0] = sx(r[19].uw[0] << 4);
-            r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = 0x1d55e30;
-            r[5].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            r[6] = {};
-            if (call.callGuest(8, 0x12e290, 0x1ab214)) // MGRotTransPers
-                return;
-        L1ab214:
-            r[17] = r[2];
-            r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = sx(0x1d55e34u + r[21].uw[0]);
-            f[1] = DC_MEMBER(FishLinePoints, points[0].y, call.ram, r[2].uw[0]);
-            f[0] = w.fishWaterLevel;
-            r[2].ud[0] = 1;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1ab240;
-            }
-            r[2] = {};
-        L1ab240:
-            r[2].ud[0] = r[2].ud[0] & 0xff;
-            r[5].ud[0] = 4;
-            if (r[17].ud[0] != 0)
-            {
-                if (r[18].ud[0] != 0)
-                    goto L1ab25c;
-            }
-            r[5].ud[0] = 0xc;
-        L1ab25c:
-            if (r[16].ud[0] != 0)
-            {
-                if (r[2].ud[0] != 0)
-                    goto L1ab290;
-                r[5].ud[0] = 0xc;
-            }
-            else
-            {
-                if (r[2].ud[0] != 0)
-                    goto L1ab28c;
-                r[2].ud[0] = sx(world().fishDrawAll);
-                if (r[2].ud[0] == 0)
-                {
-                L1ab28c:
-                    r[5].ud[0] = 0xc;
-                }
-            }
-        L1ab290:
-            if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab290)) // the port's native fishing-line site
-                r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
-            goto L1ab2b8;
-            r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-            r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78)) << 32;
-            r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
-            r[4] = r[20];
-            if (call.callGuest(8, 0x121028, 0x1ab2b8)) // sceVif1PkAddGsAD
-                return;
-        L1ab2b8:
-            r[18] = r[17];
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1ab2c0:
-            r[2].ud[0] = sd(r[19].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ab1f4))
-                return;
+            if (asFloat(Member(FVector, y, frame + 0xe4)) < asFloat(w.fishWaterLevel))
+                n6 = 0;
         }
-        goto L1ab2fc;
-        r[5].ud[0] = 0x47;
-        r[6].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x121028, 0x1ab2e4)) // sceVif1PkAddGsAD
+        else if (asFloat(Member(FVector, y, frame + 0xe4)) > asFloat(w.fishWaterLevel) || !w.fishDrawAll)
+            n6 = 0;
+        if (w.fishRodFrame && n6)
+        {
+            sceVu0AddVector(frame + 0x80, 0x1d56360, 0x1d56370);
+            int n7 = frame + 0x80;
+            sceVu0AddVector(n7, n7, 0x1d56380);
+            int n8 = frame + 0x80;
+            sceVu0ScaleVector(n8, n8, asFloat(*Pointer<uint32_t>(0x2a1b60)));
+            sceVu0SubVector(frame + 0x90, 0x1d56350, frame + 0x80);
+            int n9 = frame + 0xb0;
+            sceVu0Normalize(n9, frame + 0x90);
+            Member(FVector, w, frame + 0xbc) = 0;
+            sceVu0SubVector(frame + 0x90, frame + 0x80, 0x1d56360);
+            int n10 = frame + 0xc0;
+            sceVu0Normalize(n10, frame + 0x90);
+            sceVu0OuterProduct(frame + 0xa0, n9, n10);
+            Member(FMatrix, m03, frame + 0xac) = 0;
+            Member(FMatrix, m32, frame + 0xd8) = 0;
+            Member(FMatrix, m31, frame + 0xd4) = 0;
+            Member(FMatrix, m30, frame + 0xd0) = 0;
+            Member(FMatrix, m33, frame + 0xdc) = Float(1.0f).bits;
+            CFrameVu1_Initialize(0x1d54a10);
+            CFrame_SetTransMatrix(0x1d54a10, frame + 0xa0);
+            CFrame_SetPosition(0x1d54a10, 0x1d56350);
+            CFrame_SetReference(w.fishRodFrame, 0x1d54a10);
+            MGDraw(w.fishRodFrame);
+        }
+        int n11 = 1;
+        VectorMax2(frame + 0xf0, 0x1d562b0, 0x1d562c0, 0x1d562d0);
+        if (a0)
+        {
+            if (asFloat(*Pointer<uint32_t>(frame + 0xf4)) < asFloat(w.fishWaterLevel))
+                n11 = 0;
+        }
+        else if (asFloat(*Pointer<uint32_t>(frame + 0xf4)) > asFloat(w.fishWaterLevel) || !w.fishDrawAll)
+            n11 = 0;
+        if (!w.fishHookFrame)
             return;
-    L1ab2e4:
-        r[4] = r[20];
-        if (call.callGuest(8, 0x120ed8, 0x1ab2f0)) // sceVif1PkCloseGifTag
+        if (!n11)
             return;
-    L1ab2f0:
-        r[4] = r[20];
-        if (call.callGuest(8, 0x120e90, 0x1ab2fc)) // sceVif1PkCloseDirectCode
+        sceVu0AddVector(frame + 0x80, 0x1d562c0, 0x1d562d0);
+        int n12 = frame + 0x80;
+        sceVu0ScaleVector(n12, n12, 0.5f);
+        sceVu0SubVector(frame + 0x90, 0x1d562b0, frame + 0x80);
+        int n13 = frame + 0xb0;
+        sceVu0Normalize(n13, frame + 0x90);
+        Member(FVector, w, frame + 0xbc) = 0;
+        sceVu0SubVector(frame + 0x80, 0x1d562c0, 0x1d562b0);
+        sceVu0SubVector(frame + 0x90, 0x1d562d0, 0x1d562b0);
+        int n14 = frame + 0xc0;
+        sceVu0OuterProduct(n14, frame + 0x80, frame + 0x90);
+        sceVu0Normalize(n14, n14);
+        Member(FVector, w, frame + 0xcc) = 0;
+        sceVu0OuterProduct(frame + 0xa0, n13, n14);
+        Member(FMatrix, m03, frame + 0xac) = 0;
+        Member(FMatrix, m32, frame + 0xd8) = 0;
+        Member(FMatrix, m31, frame + 0xd4) = 0;
+        Member(FMatrix, m30, frame + 0xd0) = 0;
+        Member(FMatrix, m33, frame + 0xdc) = Float(1.0f).bits;
+        CFrame_SetTransMatrix(w.fishHookFrame, frame + 0xa0);
+        CFrame_SetPosition(w.fishHookFrame, 0x1d562b0);
+        MGDraw(w.fishHookFrame);
+        if (!w.fishEsaHook)
             return;
-    L1ab2fc:
-        r[17].ud[0] = 1;
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[2].ud[0] = 0x1d50000;
-        r[5].ud[0] = 0x1d56350;
-        r[2].ud[0] = 0x1d50000;
-        r[6].ud[0] = 0x1d56360;
-        r[2].ud[0] = 0x1d50000;
-        r[7].ud[0] = 0x1d56370;
-        r[2].ud[0] = 0x1d50000;
-        r[8].ud[0] = 0x1d56380;
-        if (call.callGuest(8, 0x122ff0, 0x1ab32c)) // VectorMax
-            return;
-    L1ab32c:
-        if (r[16].ud[0] != 0)
-        {
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-            f[0] = w.fishWaterLevel;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1ab380;
-            }
-            r[17] = {};
-        }
-        else
-        {
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-            f[0] = w.fishWaterLevel;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1ab37c;
-            }
-            r[2].ud[0] = sx(world().fishDrawAll);
-            if (r[2].ud[0] == 0)
-            {
-            L1ab37c:
-                r[17] = {};
-            }
-        }
-    L1ab380:
-        r[2].ud[0] = sx(world().fishRodFrame);
-        if (r[2].ud[0] != 0)
-        {
-            if (r[17].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d56360;
-                r[2].ud[0] = 0x1d50000;
-                r[6].ud[0] = 0x1d56370;
-                if (call.callGuest(8, 0x1217a0, 0x1ab3b0)) // sceVu0AddVector
-                    return;
-            L1ab3b0:
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[5] = r[4];
-                r[2].ud[0] = 0x1d50000;
-                r[6].ud[0] = 0x1d56380;
-                if (call.callGuest(8, 0x1217a0, 0x1ab3c8)) // sceVu0AddVector
-                    return;
-            L1ab3c8:
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[5] = r[4];
-                f[12] = gpWord(call, -0x7c90);
-                if (call.callGuest(8, 0x1217e8, 0x1ab3dc)) // sceVu0ScaleVector
-                    return;
-            L1ab3dc:
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d56350;
-                r[6].ud[0] = sx(call.sp() + 0x80);
-                if (call.callGuest(8, 0x1217b8, 0x1ab3f4)) // sceVu0SubVector
-                    return;
-            L1ab3f4:
-                r[18].ud[0] = sx(call.sp() + 0xb0);
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x121648, 0x1ab408)) // sceVu0Normalize
-                    return;
-            L1ab408:
-                DC_MEMBER(FVector, w, call.ram, call.sp() + 0xbc) = 0;
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                r[2].ud[0] = 0x1d50000;
-                r[6].ud[0] = 0x1d56360;
-                if (call.callGuest(8, 0x1217b8, 0x1ab424)) // sceVu0SubVector
-                    return;
-            L1ab424:
-                r[17].ud[0] = sx(call.sp() + 0xc0);
-                r[4] = r[17];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x121648, 0x1ab438)) // sceVu0Normalize
-                    return;
-            L1ab438:
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[5] = r[18];
-                r[6] = r[17];
-                if (call.callGuest(8, 0x121600, 0x1ab44c)) // sceVu0OuterProduct
-                    return;
-            L1ab44c:
-                DC_MEMBER(FMatrix, m03, call.ram, call.sp() + 0xac) = 0;
-                DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xd8) = 0;
-                DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xd4) = 0;
-                DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xd0) = 0;
-                DC_MEMBER(FMatrix, m33, call.ram, call.sp() + 0xdc) = 0x3f800000;
-                r[2].ud[0] = 0x1d50000;
-                r[4].ud[0] = 0x1d54a10;
-                if (call.callGuest(8, 0x12a230, 0x1ab474)) // CFrameVu1::Initialize
-                    return;
-            L1ab474:
-                r[2].ud[0] = 0x1d50000;
-                r[4].ud[0] = 0x1d54a10;
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x128560, 0x1ab488)) // C::SetTransMatrix
-                    return;
-            L1ab488:
-                r[2].ud[0] = 0x1d50000;
-                r[4].ud[0] = 0x1d54a10;
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d56350;
-                if (call.callGuest(8, 0x127ee0, 0x1ab4a0)) // CFrame::SetPosition
-                    return;
-            L1ab4a0:
-                r[4].ud[0] = sx(world().fishRodFrame);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d54a10;
-                if (call.callGuest(8, 0x128180, 0x1ab4b4)) // C::SetReference
-                    return;
-            L1ab4b4:
-                r[4].ud[0] = sx(world().fishRodFrame);
-                if (call.callGuest(8, 0x12ed80, 0x1ab4c0)) // MGDraw
-                    return;
-            }
-        }
-    L1ab4c0:
-        r[17].ud[0] = 1;
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        r[2].ud[0] = 0x1d50000;
-        r[5].ud[0] = 0x1d562b0;
-        r[2].ud[0] = 0x1d50000;
-        r[6].ud[0] = 0x1d562c0;
-        r[2].ud[0] = 0x1d50000;
-        r[7].ud[0] = 0x1d562d0;
-        if (call.callGuest(8, 0x122fd0, 0x1ab4e8)) // VectorMax
-            return;
-    L1ab4e8:
-        if (r[16].ud[0] != 0)
-        {
-            f[1] = word(call, call.sp() + 0xf4);
-            f[0] = w.fishWaterLevel;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1ab53c;
-            }
-            r[17] = {};
-        }
-        else
-        {
-            f[1] = word(call, call.sp() + 0xf4);
-            f[0] = w.fishWaterLevel;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1ab538;
-            }
-            r[3].ud[0] = sx(world().fishDrawAll);
-            if (r[3].ud[0] == 0)
-            {
-            L1ab538:
-                r[17] = {};
-            }
-        }
-    L1ab53c:
-        r[3].ud[0] = sx(world().fishHookFrame);
-        if (r[3].ud[0] != 0)
-        {
-            if (r[17].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d562c0;
-                r[2].ud[0] = 0x1d50000;
-                r[6].ud[0] = 0x1d562d0;
-                if (call.callGuest(8, 0x1217a0, 0x1ab56c)) // sceVu0AddVector
-                    return;
-            L1ab56c:
-                r[2].ud[0] = 0x3f000000;
-                f[12] = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[5] = r[4];
-                if (call.callGuest(8, 0x1217e8, 0x1ab584)) // sceVu0ScaleVector
-                    return;
-            L1ab584:
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d562b0;
-                r[6].ud[0] = sx(call.sp() + 0x80);
-                if (call.callGuest(8, 0x1217b8, 0x1ab59c)) // sceVu0SubVector
-                    return;
-            L1ab59c:
-                r[17].ud[0] = sx(call.sp() + 0xb0);
-                r[4] = r[17];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x121648, 0x1ab5b0)) // sceVu0Normalize
-                    return;
-            L1ab5b0:
-                DC_MEMBER(FVector, w, call.ram, call.sp() + 0xbc) = 0;
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d562c0;
-                r[2].ud[0] = 0x1d50000;
-                r[6].ud[0] = 0x1d562b0;
-                if (call.callGuest(8, 0x1217b8, 0x1ab5d0)) // sceVu0SubVector
-                    return;
-            L1ab5d0:
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d562d0;
-                r[2].ud[0] = 0x1d50000;
-                r[6].ud[0] = 0x1d562b0;
-                if (call.callGuest(8, 0x1217b8, 0x1ab5ec)) // sceVu0SubVector
-                    return;
-            L1ab5ec:
-                r[16].ud[0] = sx(call.sp() + 0xc0);
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                r[6].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x121600, 0x1ab604)) // sceVu0OuterProduct
-                    return;
-            L1ab604:
-                r[4] = r[16];
-                r[5] = r[16];
-                if (call.callGuest(8, 0x121648, 0x1ab614)) // sceVu0Normalize
-                    return;
-            L1ab614:
-                DC_MEMBER(FVector, w, call.ram, call.sp() + 0xcc) = 0;
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[5] = r[17];
-                r[6] = r[16];
-                if (call.callGuest(8, 0x121600, 0x1ab62c)) // sceVu0OuterProduct
-                    return;
-            L1ab62c:
-                DC_MEMBER(FMatrix, m03, call.ram, call.sp() + 0xac) = 0;
-                DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xd8) = 0;
-                DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xd4) = 0;
-                DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xd0) = 0;
-                r[2].ud[0] = 0x3f800000;
-                DC_MEMBER(FMatrix, m33, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-                r[4].ud[0] = sx(world().fishHookFrame);
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x128560, 0x1ab654)) // C::SetTransMatrix
-                    return;
-            L1ab654:
-                r[4].ud[0] = sx(world().fishHookFrame);
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d562b0;
-                if (call.callGuest(8, 0x127ee0, 0x1ab668)) // CFrame::SetPosition
-                    return;
-            L1ab668:
-                r[4].ud[0] = sx(world().fishHookFrame);
-                if (call.callGuest(8, 0x12ed80, 0x1ab674)) // MGDraw
-                    return;
-            L1ab674:
-                r[3].ud[0] = sx(world().fishEsaHook);
-                if (r[3].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(call.sp() + 0x100);
-                    r[2].ud[0] = 0x1d50000;
-                    r[5].ud[0] = 0x1d562b0;
-                    r[2].ud[0] = 0x1d50000;
-                    r[6].ud[0] = 0x1d562c0;
-                    if (call.callGuest(8, 0x1217a0, 0x1ab69c)) // sceVu0AddVector
-                        return;
-                L1ab69c:
-                    r[4].ud[0] = sx(call.sp() + 0x100);
-                    r[5] = r[4];
-                    r[2].ud[0] = 0x1d50000;
-                    r[6].ud[0] = 0x1d562d0;
-                    if (call.callGuest(8, 0x1217a0, 0x1ab6b4)) // sceVu0AddVector
-                        return;
-                L1ab6b4:
-                    r[4].ud[0] = sx(call.sp() + 0x100);
-                    r[5] = r[4];
-                    f[12] = gpWord(call, -0x7c8c);
-                    if (call.callGuest(8, 0x1217e8, 0x1ab6c8)) // sceVu0ScaleVector
-                        return;
-                L1ab6c8:
-                    r[4].ud[0] = sx(world().fishEsaHook);
-                    r[5].ud[0] = sx(call.sp() + 0xa0);
-                    if (call.callGuest(8, 0x128560, 0x1ab6d8)) // C::SetTransMatrix
-                        return;
-                L1ab6d8:
-                    r[4].ud[0] = sx(world().fishEsaHook);
-                    r[5].ud[0] = sx(call.sp() + 0x100);
-                    if (call.callGuest(8, 0x127ee0, 0x1ab6e8)) // CFrame::SetPosition
-                        return;
-                L1ab6e8:
-                    r[2].ud[0] = 0;
-                    r[3].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[5] = r[2];
-                    r[6].ud[0] = sx(world().fishEsaArg);
-                    if (call.callGuest(8, 0x133070, 0x1ab708)) // CTextureManager::ReloadTexture
-                        return;
-                L1ab708:
-                    r[4].ud[0] = sx(world().fishEsaHook);
-                    if (call.callGuest(8, 0x12ed80, 0x1ab714)) // MGDraw
-                        return;
-                }
-            }
-        }
-    L1ab714:
-        call.close(0x120, saves);
+        sceVu0AddVector(frame + 0x100, 0x1d562b0, 0x1d562c0);
+        int n15 = frame + 0x100;
+        sceVu0AddVector(n15, n15, 0x1d562d0);
+        int n16 = frame + 0x100;
+        sceVu0ScaleVector(n16, n16, asFloat(*Pointer<uint32_t>(0x2a1b64)));
+        CFrame_SetTransMatrix(w.fishEsaHook, frame + 0xa0);
+        CFrame_SetPosition(w.fishEsaHook, frame + 0x100);
+        CTextureManager_ReloadTexture(0x1c75870, 0, w.fishEsaArg);
+        MGDraw(w.fishEsaHook);
     }
-    DC_RESUMES(0x1ab0f0, 0x1ab134, 0x1ab154, 0x1ab164, 0x1ab17c, 0x1ab190, 0x1ab1ac, 0x1ab1e8, 0x1ab214, 0x1ab2b8,
-               0x1ab1f4, 0x1ab2e4, 0x1ab2f0, 0x1ab2fc, 0x1ab32c, 0x1ab3b0, 0x1ab3c8, 0x1ab3dc, 0x1ab3f4, 0x1ab408,
-               0x1ab424, 0x1ab438, 0x1ab44c, 0x1ab474, 0x1ab488, 0x1ab4a0, 0x1ab4b4, 0x1ab4c0, 0x1ab4e8, 0x1ab56c,
-               0x1ab584, 0x1ab59c, 0x1ab5b0, 0x1ab5d0, 0x1ab5ec, 0x1ab604, 0x1ab614, 0x1ab62c, 0x1ab654, 0x1ab668,
-               0x1ab674, 0x1ab69c, 0x1ab6b4, 0x1ab6c8, 0x1ab6d8, 0x1ab6e8, 0x1ab708, 0x1ab714);
 
     // void FishLineInit(float *): the fishing line's points set from the rod's tip, its hook and float.
     DC_FUNCTION(0x1a9bf0, "FishLineInit__FPf", void, FishLineInit, (int a0))

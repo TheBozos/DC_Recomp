@@ -355,181 +355,59 @@ namespace dc::game
     }
 
     // CGamePad::Init(): it calls sceGsSyncV, printf.
-    DC_ROUTINE(0x12a610, "Init__8CGamePadFv", calls, none)
+    DC_FUNCTION(0x12a610, "Init__8CGamePadFv", void, CGamePad_Init, (Pointer<decomp::CGamePad> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        self->keyLock = 0;
+        self->keyLock2 = 0;
+        self->vibration = 1;
+        do
         {
-        case 0x12a63c: goto L12a63c;
-        case 0x12a630: goto L12a630;
-        case 0x12a6a8: goto L12a6a8;
-        case 0x12a708: goto L12a708;
-        case 0x12a66c: goto L12a66c;
-        case 0x12a770: goto L12a770;
-        case 0x12a784: goto L12a784;
-        case 0x12a790: goto L12a790;
-        case 0x12a79c: goto L12a79c;
-        case 0x12a7a8: goto L12a7a8;
-        case 0x12a7d8: goto L12a7d8;
-        case 0x12a7ec: goto L12a7ec;
-        case 0x12a7f8: goto L12a7f8;
-        case 0x12a804: goto L12a804;
-        case 0x12a810: goto L12a810;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        DC_FIELD(CGamePad, keyLock, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CGamePad, keyLock2, call.ram, r[4].uw[0]) = 0;
-        r[2].ud[0] = 1;
-        DC_FIELD(CGamePad, vibration, call.ram, r[4].uw[0]) = r[2].uw[0];
-        for (;;)
+        } while (turn(!sceGsSyncV()));
+        self->word134 = 0;
+        self->word138 = 0;
+        self->word13C = 0;
+        self->word140 = 0;
+        Pointer<PadStatus> padStatus;
+        Pointer<AutoRepeat> autoRepeat;
+        for (int i = 0; turn(i < 2); i++)
         {
-        L12a630:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a63c)) // sceGsSyncV
-                return;
-        L12a63c:
-            if (r[2].ud[0] != 0)
-                break;
-            if (call.checkpoint(32, 0x12a630))
-                return;
-        }
-        r[4] = {};
-        DC_FIELD(CGamePad, word134, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CGamePad, word138, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CGamePad, word13C, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CGamePad, word140, call.ram, r[16].uw[0]) = 0;
-        r[4] = {};
-        goto L12a734;
-        for (;;)
-        {
-        L12a66c:
-            r[6].ud[0] = sx(((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2);
-            r[2].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
-            DC_MEMBER(PadStatus, phase, call.ram, r[2].uw[0] + 0x18) = 0;
-            DC_MEMBER(PadStatus, buttons, call.ram, r[2].uw[0] + 0x4) = 0;
-            DC_MEMBER(PadStatus, rightY, call.ram, r[2].uw[0] + 0x10) = 0;
-            DC_MEMBER(PadStatus, rightX, call.ram, r[2].uw[0] + 0x14) = 0;
-            DC_MEMBER(PadStatus, leftY, call.ram, r[2].uw[0] + 0x8) = 0;
-            DC_MEMBER(PadStatus, leftX, call.ram, r[2].uw[0] + 0xc) = 0;
-            r[5] = {};
-            goto L12a6c4;
-            for (;;)
+            int n = i * 76;
+            int n2 = n + self.address;
+            Member(PadStatus, phase, uint32_t(n2 + 24)) = 0;
+            Pointer<PadStatus>(n2 + 4)->buttons = 0;
+            Member(PadStatus, rightY, uint32_t(n2 + 16)) = 0;
+            Member(PadStatus, rightX, uint32_t(n2 + 20)) = 0;
+            Member(PadStatus, leftY, uint32_t(n2 + 8)) = 0;
+            Member(PadStatus, leftX, uint32_t(n2 + 12)) = 0;
+            for (int i2 = 0; turn(i2 < 6); i2++)
             {
-            L12a6a8:
-                r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
-                byte(call, (r[5].uw[0] + r[3].uw[0]) + 0x2c) = static_cast<uint8_t>(0);
-                r[2].ud[0] = sx((r[4].uw[0] << 2) + r[3].uw[0]);
-                DC_ELEMENT(PadStatus, motorTimers, call.ram, r[2].uw[0] + 0x38) = 0;
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L12a6c4:
-                r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x12a6a8))
-                    return;
+                padStatus = Pointer<PadStatus>(n + self.address);
+                *Pointer<uint8_t>(i2 + padStatus.address + 44) = 0;
+                padStatus->motorTimers[i + 1] = 0;
             }
-            DC_MEMBER(CGamePad, menuMode, call.ram, ((r[4].uw[0] << 2) + r[16].uw[0]) + 0x454) = 0;
-            r[3].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
-            r[5].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 3);
-            r[2].ud[0] = sx(r[5].uw[0] + r[16].uw[0]);
-            DC_MEMBER(AutoRepeat, mask, call.ram, r[2].uw[0] + 0x144) = 0;
-            DC_MEMBER(AutoRepeat, repeating, call.ram, r[2].uw[0] + 0x148) = 0;
-            r[3] = {};
-            goto L12a724;
-            for (;;)
+            Pointer<decomp::CGamePad>((i << 2) + self.address)->menuMode = 0;
+            int n3 = i * 7;
+            int n4 = n3 * 56;
+            int n5 = n4 + self.address;
+            Pointer<AutoRepeat>(n5 + 324)->mask = 0;
+            Member(AutoRepeat, repeating, uint32_t(n5 + 328)) = 0;
+            for (int i3 = 0; turn(i3 < 32); i3++)
             {
-            L12a708:
-                r[6].ud[0] = sx(r[3].uw[0] << 2);
-                r[2].ud[0] = sx(r[6].uw[0] + (r[5].uw[0] + r[16].uw[0]));
-                DC_MEMBER(AutoRepeat, counts[0], call.ram, r[2].uw[0] + 0x14c) = 0;
-                DC_MEMBER(AutoRepeat, intervals[0], call.ram, r[2].uw[0] + 0x24c) = 0;
-                DC_MEMBER(AutoRepeat, delays[0], call.ram, r[2].uw[0] + 0x1cc) = 0;
-                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            L12a724:
-                r[2].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x12a708))
-                    return;
+                autoRepeat = Pointer<AutoRepeat>((i3 << 2) + (n4 + self.address));
+                autoRepeat->counts[81] = 0;
+                autoRepeat->intervals[81] = 0;
+                autoRepeat->delays[81] = 0;
             }
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L12a734:
-            r[2].ud[0] = sd(r[4].ud[0]) < 2 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x12a66c))
-                return;
         }
-        r[4] = {};
-        r[5] = {};
-        r[2].ud[0] = 0x1c70000;
-        r[6].ud[0] = 0x1c749c0;
-        r[2].ud[0] = 1;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x298df0;
-            if (call.callGuest(8, 0x104698, 0x12a770)) // printf
-                return;
-        L12a770:
-        }
-        else
-        {
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a784)) // sceGsSyncV
-                return;
-        L12a784:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a790)) // sceGsSyncV
-                return;
-        L12a790:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a79c)) // sceGsSyncV
-                return;
-        L12a79c:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a7a8)) // sceGsSyncV
-                return;
-        L12a7a8:
-            r[4].ud[0] = 1;
-            r[5] = {};
-            r[2].ud[0] = 0x1c70000;
-            r[6].ud[0] = 0x1c74dc0;
-            r[2].ud[0] = 1;
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x298df0;
-                if (call.callGuest(8, 0x104698, 0x12a7d8)) // printf
-                    return;
-            L12a7d8:
-                goto L12a810;
-            }
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a7ec)) // sceGsSyncV
-                return;
-        L12a7ec:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a7f8)) // sceGsSyncV
-                return;
-        L12a7f8:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a804)) // sceGsSyncV
-                return;
-        L12a804:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x12a810)) // sceGsSyncV
-                return;
-        }
-    L12a810:
-    out:
-        call.close(0x20, saves);
+        sceGsSyncV();
+        sceGsSyncV();
+        sceGsSyncV();
+        sceGsSyncV();
+        sceGsSyncV();
+        sceGsSyncV();
+        sceGsSyncV();
+        sceGsSyncV();
     }
-    DC_RESUMES(0x12a610, 0x12a63c, 0x12a630, 0x12a6a8, 0x12a708, 0x12a66c, 0x12a770, 0x12a784, 0x12a790, 0x12a79c,
-               0x12a7a8, 0x12a7d8, 0x12a7ec, 0x12a7f8, 0x12a804, 0x12a810);
     // It spins on sceGsSyncV until the pad is ready: the check runs it as the on mode does.
     DC_WAITS(0x12a610);
 
@@ -823,331 +701,99 @@ namespace dc::game
     }
 
     // MGInit(): it calls fptosi, sceVu0CopyVector, sceVu0UnitMatrix.
-    DC_ROUTINE(0x12c220, "MGInit__Fv", calls, none)
+    DC_FUNCTION(0x12c220, "MGInit__Fv", void, MGInit, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x12c31c: goto L12c31c;
-        case 0x12c3ac: goto L12c3ac;
-        case 0x12c3c8: goto L12c3c8;
-        case 0x12c3e4: goto L12c3e4;
-        case 0x12c400: goto L12c400;
-        case 0x12c414: goto L12c414;
-        case 0x12c428: goto L12c428;
-        case 0x12c43c: goto L12c43c;
-        case 0x12c450: goto L12c450;
-        case 0x12c654: goto L12c654;
-        case 0x12c66c: goto L12c66c;
-        case 0x12c690: goto L12c690;
-        case 0x12c6a0: goto L12c6a0;
-        case 0x12c6c8: goto L12c6c8;
-        case 0x12c6d8: goto L12c6d8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        gpWord(call, -0x7440) = 0;
-        world().mgWaitVSync = 0;
-        r[2].ud[0] = 0x1c80000;
-        r[2].ud[0] = 0x1c7a780;
-        r[4].ud[0] = 1;
-        r[2].ud[0] = 0x10000000;
-        r[2].ud[0] = r[2].ud[0] | 0x9000;
-        gpWord(call, -0x7438) = r[2].uw[0];
-        r[4].ud[0] = 2;
-        r[2].ud[0] = 0x10000000;
-        r[2].ud[0] = r[2].ud[0] | 0xa000;
-        world().dmaCh2 = r[2].uw[0];
-        r[4].ud[0] = 8;
-        r[2].ud[0] = 0x10000000;
-        r[2].ud[0] = r[2].ud[0] | 0xd000;
-        world().dmaCh8 = r[2].uw[0];
-        r[5].ud[0] = sx(gpWord(call, -0x7438));
-        r[4].ud[0] = 0;
-        r[3].ud[0] = 0 + 0x40;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffffbf)) | r[3].ud[0];
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        sq(call.ram, r[2].uw[0], &r[0]); // the zero register
-        r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = giftagAD(call.ram).eopByte;
-        r[3].ud[0] = 0 + 0x80;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffff7f)) | r[3].ud[0];
-        r[1].ud[0] = 0x1c70000;
-        giftagAD(call.ram).eopByte = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = giftagAD(call.ram).nregByte;
-        r[3].ud[0] = 0 + 0x10;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffff0f)) | r[3].ud[0];
-        r[1].ud[0] = 0x1c70000;
-        giftagAD(call.ram).nregByte = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = giftagAD(call.ram).regsByte;
-        r[3].ud[0] = 0 + 0xe;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff0)) | r[3].ud[0];
-        r[1].ud[0] = 0x1c70000;
-        giftagAD(call.ram).regsByte = static_cast<uint8_t>(r[2].uw[0]);
-        r[4] = {};
-        r[5].ud[0] = 1;
-        r[6].ud[0] = 2;
-        r[7] = r[5];
-        if (call.callGuest(8, 0x1122b0, 0x12c31c))
-            return;
-    L12c31c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c752d0;
-        r[5] = {};
-        r[6].ud[0] = 0x280;
-        r[7].ud[0] = 0xe0;
-        r[8].ud[0] = 2;
-        r[9].ud[0] = 0x31;
-        r[10] = {};
-        r[1].ud[0] = 0x1c70000;
-        mgWindowRect(call.ram).x = 0;
-        r[1].ud[0] = 0x1c70000;
-        mgWindowRect(call.ram).y = 0;
-        r[1].ud[0] = 0x1c70000;
-        mgWindowRect(call.ram).width = 0x280u;
-        r[1].ud[0] = 0x1c70000;
-        mgWindowRect(call.ram).height = 0xe0u;
-        r[1].ud[0] = 0x1c70000;
-        mgBackColor(call.ram).red = 0;
-        r[1].ud[0] = 0x1c70000;
-        mgBackColor(call.ram).green = 0;
-        r[1].ud[0] = 0x1c70000;
-        mgBackColor(call.ram).blue = 0;
-        r[1].ud[0] = 0x1c70000;
-        mgBackColor(call.ram).alpha = 0x43000000u;
-        r[2].ud[0] = 1;
-        world().mgClearBackFlag = r[2].uw[0];
-        r[1].ud[0] = 0x1c70000;
-        f[20] = mgBackColor(call.ram).red;
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x12c3ac)) // fptosi
-            return;
-    L12c3ac:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearR0 = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1c70000;
-        f[21] = mgBackColor(call.ram).green;
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1110b0, 0x12c3c8)) // fptosi
-            return;
-    L12c3c8:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearG0 = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1c70000;
-        f[22] = mgBackColor(call.ram).blue;
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1110b0, 0x12c3e4)) // fptosi
-            return;
-    L12c3e4:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearB0 = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1c70000;
-        f[23] = mgBackColor(call.ram).alpha;
-        f[12] = f[23];
-        if (call.callGuest(8, 0x1110b0, 0x12c400)) // fptosi
-            return;
-    L12c400:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearA0 = static_cast<uint8_t>(r[2].uw[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x12c414)) // fptosi
-            return;
-    L12c414:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearR1 = static_cast<uint8_t>(r[2].uw[0]);
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1110b0, 0x12c428)) // fptosi
-            return;
-    L12c428:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearG1 = static_cast<uint8_t>(r[2].uw[0]);
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1110b0, 0x12c43c)) // fptosi
-            return;
-    L12c43c:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearB1 = static_cast<uint8_t>(r[2].uw[0]);
-        f[12] = f[23];
-        if (call.callGuest(8, 0x1110b0, 0x12c450)) // fptosi
-            return;
-    L12c450:
-        r[1].ud[0] = 0x1c70000;
-        mgDBuff(call.ram).clearA1 = static_cast<uint8_t>(r[2].uw[0]);
-        r[2].ud[0] = byte(call, call.gpRelative(-0x7420));
-        r[5].ud[0] = 0 + 0x1;
-        r[4].ud[0] = sx(0xfffffffe);
-        r[2].ud[0] = (r[2].ud[0] & r[4].ud[0]) | r[5].ud[0];
-        byte(call, call.gpRelative(-0x7420)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[6].ud[0] = byte(call, call.gpRelative(-0x7420));
-        r[2].ud[0] = 0 & 0x7;
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = (r[6].ud[0] & sx(0xffffffe3)) | r[3].ud[0];
-        byte(call, call.gpRelative(-0x7420)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[6].ud[0] = byte(call, call.gpRelative(-0x7420));
-        r[3].ud[0] = 0 + 0x20;
-        r[2].ud[0] = (r[6].ud[0] & sx(0xffffffdf)) | r[3].ud[0];
-        byte(call, call.gpRelative(-0x7420)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[6].ud[0] = half(call, call.gpRelative(-0x7420));
-        r[3].ud[0] = 0 + 0x40;
-        r[2].ud[0] = (r[6].ud[0] & sx(0xfffffe3f)) | r[3].ud[0];
-        half(call, call.gpRelative(-0x7420)) = static_cast<uint16_t>(r[2].uw[0]);
-        r[7].ud[0] = byte(call, call.gpRelative(-0x741f));
-        r[6].ud[0] = 0 + 0x2;
-        r[2].ud[0] = (r[7].ud[0] & sx(0xfffffffd)) | r[6].ud[0];
-        byte(call, call.gpRelative(-0x741f)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[8].ud[0] = byte(call, call.gpRelative(-0x741e));
-        r[2].ud[0] = 0 & 0x3;
-        r[6].ud[0] = (r[8].ud[0] & sx(0xffffffe7)) | sx(r[2].uw[0] << 3);
-        byte(call, call.gpRelative(-0x741e)) = static_cast<uint8_t>(r[6].uw[0]);
-        r[8].ud[0] = half(call, call.gpRelative(-0x741c));
-        r[7].ud[0] = 0 & 0xfff;
-        r[6].ud[0] = (r[8].ud[0] & sx(0xfffff000)) | r[7].ud[0];
-        half(call, call.gpRelative(-0x741c)) = static_cast<uint16_t>(r[6].uw[0]);
-        r[6].ud[0] = 0x1c70000;
-        r[6].ud[0] = 0x1c753a0;
-        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12c510)) // the port's native site
-            r[6].ud[0] = dword(call, r[6].uw[0]);
-        dword(call, call.gpRelative(-0x7418)) = r[6].ud[0];
-        r[6].ud[0] = byte(call, call.gpRelative(-0x7418));
-        r[4].ud[0] = (r[6].ud[0] & r[4].ud[0]) | r[5].ud[0];
-        byte(call, call.gpRelative(-0x7418)) = static_cast<uint8_t>(r[4].uw[0]);
-        r[6].ud[0] = byte(call, call.gpRelative(-0x7418));
-        r[5].ud[0] = 0 + 0xa;
-        r[4].ud[0] = (r[6].ud[0] & sx(0xfffffff1)) | r[5].ud[0];
-        byte(call, call.gpRelative(-0x7418)) = static_cast<uint8_t>(r[4].uw[0]);
-        r[6].ud[0] = half(call, call.gpRelative(-0x7418));
-        r[4].ud[0] = 0 & 0xff;
-        r[5].ud[0] = sx(r[4].uw[0] << 4);
-        r[4].ud[0] = (r[6].ud[0] & sx(0xfffff00f)) | r[5].ud[0];
-        half(call, call.gpRelative(-0x7418)) = static_cast<uint16_t>(r[4].uw[0]);
-        r[4].ud[0] = byte(call, call.gpRelative(-0x7417));
-        r[7].ud[0] = sx(r[2].uw[0] << 4);
-        r[6].ud[0] = sx(0xffffffcf);
-        r[4].ud[0] = (r[4].ud[0] & r[6].ud[0]) | r[7].ud[0];
-        byte(call, call.gpRelative(-0x7417)) = static_cast<uint8_t>(r[4].uw[0]);
-        r[4].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75340;
-        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12c57c)) // the port's native site
-            r[4].ud[0] = dword(call, r[4].uw[0]);
-        dword(call, call.gpRelative(-0x7410)) = r[4].ud[0];
-        r[5].ud[0] = byte(call, call.gpRelative(-0x7408));
-        r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffc)) | r[2].ud[0];
-        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.gpRelative(-0x7408));
-        r[4].ud[0] = 0 + 0x4;
-        r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[4].ud[0];
-        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[2].ud[0] = byte(call, call.gpRelative(-0x7408));
-        r[2].ud[0] = (r[2].ud[0] & r[6].ud[0]) | r[7].ud[0];
-        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = byte(call, call.gpRelative(-0x7408));
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
-        byte(call, call.gpRelative(-0x7404)) = static_cast<uint8_t>(0);
-        byte(call, call.gpRelative(-0x7400)) = static_cast<uint8_t>(0);
-        byte(call, call.gpRelative(-0x73fc)) = static_cast<uint8_t>(0);
-        r[4].ud[0] = byte(call, call.gpRelative(-0x73ff));
-        r[3].ud[0] = 0 + 0x80;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffff7f)) | r[3].ud[0];
-        byte(call, call.gpRelative(-0x73ff)) = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1c80000;
-        mgZeroVector(call.ram).x = 0;
-        r[1].ud[0] = 0x1c80000;
-        mgZeroVector(call.ram).y = 0;
-        r[1].ud[0] = 0x1c80000;
-        mgZeroVector(call.ram).z = 0;
-        r[1].ud[0] = 0x1c80000;
-        mgZeroVector(call.ram).w = 0;
-        r[2].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x1c80000;
-        mgUnitVector(call.ram).x = r[2].uw[0];
-        r[1].ud[0] = 0x1c80000;
-        mgUnitVector(call.ram).y = r[2].uw[0];
-        r[1].ud[0] = 0x1c80000;
-        mgUnitVector(call.ram).z = r[2].uw[0];
-        r[1].ud[0] = 0x1c80000;
-        mgUnitVector(call.ram).w = r[2].uw[0];
-        r[2].ud[0] = 0x1c80000;
-        r[4].ud[0] = 0x1c7a6f0;
-        r[2].ud[0] = 0x1c80000;
-        r[5].ud[0] = 0x1c7a6c0;
-        if (call.callGuest(8, 0x121830, 0x12c654)) // sceVu0CopyVector
-            return;
-    L12c654:
-        r[2].ud[0] = 0x1c80000;
-        r[4].ud[0] = 0x1c7a6e0;
-        r[2].ud[0] = 0x1c80000;
-        r[5].ud[0] = 0x1c7a6d0;
-        if (call.callGuest(8, 0x121830, 0x12c66c)) // sceVu0CopyVector
-            return;
-    L12c66c:
-        r[1].ud[0] = 0x1c80000;
-        mgZeroVector2(call.ram).w = 0x3f800000;
-        r[1].ud[0] = 0x1c80000;
-        mgUnitVector2(call.ram).w = 0;
-        r[2].ud[0] = 0x1c80000;
-        r[4].ud[0] = 0x1c7a700;
-        if (call.callGuest(8, 0x1218a8, 0x12c690)) // sceVu0UnitMatrix
-            return;
-    L12c690:
-        r[2].ud[0] = 0x1c80000;
-        r[4].ud[0] = 0x1c7a740;
-        if (call.callGuest(8, 0x1218a8, 0x12c6a0)) // sceVu0UnitMatrix
-            return;
-    L12c6a0:
-        r[1].ud[0] = 0x1c80000;
-        mgZeroMatrix(call.ram).m00 = 0;
-        r[1].ud[0] = 0x1c80000;
-        mgZeroMatrix(call.ram).m11 = 0;
-        r[1].ud[0] = 0x1c80000;
-        mgZeroMatrix(call.ram).m22 = 0;
-        r[1].ud[0] = 0x1c80000;
-        mgZeroMatrix(call.ram).m33 = 0;
-        if (call.callGuest(8, 0x123db0, 0x12c6c8))
-            return;
-    L12c6c8:
-        r[2].ud[0] = 0x130000;
-        r[4].ud[0] = 0x12c170;
-        if (call.callGuest(8, 0x113de8, 0x12c6d8))
-            return;
-    L12c6d8:
-        world().vsyncCallback = 0;
-        world().vcount = 0;
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x20, saves);
+        World &w = world();
+        *Pointer<uint32_t>(0x2a23b0) = 0;
+        w.mgWaitVSync = 0;
+        *Pointer<uint32_t>(0x2a23b8) = 0x10009000;
+        w.dmaCh2 = 0x1000a000;
+        w.dmaCh8 = 0x1000d000;
+        *Pointer<Quad>(0x1c752c0) = Quad{};
+        giftagAD().eopByte = (giftagAD().eopByte & -129) | 128;
+        giftagAD().nregByte = (giftagAD().nregByte & -241) | 16;
+        giftagAD().regsByte = (giftagAD().regsByte & -16) | 14;
+        at_1122b0(0, 1, 2, 1);
+        mgWindowRect().x = 0;
+        mgWindowRect().y = 0;
+        mgWindowRect().width = 640;
+        mgWindowRect().height = 224;
+        mgBackColor().red = 0;
+        mgBackColor().green = 0;
+        mgBackColor().blue = 0;
+        mgBackColor().alpha = Float(128.0f).bits;
+        w.mgClearBackFlag = 1;
+        Float red = asFloat(mgBackColor().red);
+        mgDBuff().clearR0 = fptosi(red);
+        Float green = asFloat(mgBackColor().green);
+        mgDBuff().clearG0 = fptosi(green);
+        Float blue = asFloat(mgBackColor().blue);
+        mgDBuff().clearB0 = fptosi(blue);
+        Float alpha = asFloat(mgBackColor().alpha);
+        mgDBuff().clearA0 = fptosi(alpha);
+        mgDBuff().clearR1 = fptosi(red);
+        mgDBuff().clearG1 = fptosi(green);
+        mgDBuff().clearB1 = fptosi(blue);
+        mgDBuff().clearA1 = fptosi(alpha);
+        *Pointer<uint8_t>(0x2a23d0) = (*Pointer<uint8_t>(0x2a23d0) & -2) | 1;
+        *Pointer<uint8_t>(0x2a23d0) &= -29;
+        *Pointer<uint8_t>(0x2a23d0) = (*Pointer<uint8_t>(0x2a23d0) & -33) | 32;
+        *Pointer<uint16_t>(0x2a23d0) = (*Pointer<uint16_t>(0x2a23d0) & -449) | 64;
+        *Pointer<uint8_t>(0x2a23d1) = (*Pointer<uint8_t>(0x2a23d1) & -3) | 2;
+        *Pointer<uint8_t>(0x2a23d2) &= -25;
+        *Pointer<uint16_t>(0x2a23d4) &= -4096;
+        *Pointer<uint64_t>(0x2a23d8) = portSite64(0x12c510, {}, 6);
+        *Pointer<uint8_t>(0x2a23d8) = (*Pointer<uint8_t>(0x2a23d8) & -2) | 1;
+        *Pointer<uint8_t>(0x2a23d8) = (*Pointer<uint8_t>(0x2a23d8) & -15) | 10;
+        *Pointer<uint16_t>(0x2a23d8) &= -4081;
+        *Pointer<uint8_t>(0x2a23d9) &= -49;
+        *Pointer<uint64_t>(0x2a23e0) = portSite64(0x12c57c, {}, 4);
+        *Pointer<uint8_t>(0x2a23e8) &= -4;
+        *Pointer<uint8_t>(0x2a23e8) = (*Pointer<uint8_t>(0x2a23e8) & -13) | 4;
+        *Pointer<uint8_t>(0x2a23e8) &= -49;
+        *Pointer<uint8_t>(0x2a23e8) = (*Pointer<uint8_t>(0x2a23e8) & -193) | 64;
+        *Pointer<uint8_t>(0x2a23ec) = 0;
+        *Pointer<uint8_t>(0x2a23f0) = 0;
+        *Pointer<uint8_t>(0x2a23f4) = 0;
+        *Pointer<uint8_t>(0x2a23f1) = (*Pointer<uint8_t>(0x2a23f1) & -129) | 128;
+        mgZeroVector().x = 0;
+        mgZeroVector().y = 0;
+        mgZeroVector().z = 0;
+        mgZeroVector().w = 0;
+        mgUnitVector().x = Float(1.0f).bits;
+        mgUnitVector().y = Float(1.0f).bits;
+        mgUnitVector().z = Float(1.0f).bits;
+        mgUnitVector().w = Float(1.0f).bits;
+        sceVu0CopyVector(0x1c7a6f0, 0x1c7a6c0);
+        sceVu0CopyVector(0x1c7a6e0, 0x1c7a6d0);
+        mgZeroVector2().w = Float(1.0f).bits;
+        mgUnitVector2().w = 0;
+        sceVu0UnitMatrix(0x1c7a700);
+        sceVu0UnitMatrix(0x1c7a740);
+        mgZeroMatrix().m00 = 0;
+        mgZeroMatrix().m11 = 0;
+        mgZeroMatrix().m22 = 0;
+        mgZeroMatrix().m33 = 0;
+        CreateSinTable();
+        at_113de8(0x12c170);
+        w.vsyncCallback = 0;
+        w.vcount = 0;
     }
-    DC_RESUMES(0x12c220, 0x12c31c, 0x12c3ac, 0x12c3c8, 0x12c3e4, 0x12c400, 0x12c414, 0x12c428, 0x12c43c, 0x12c450,
-               0x12c654, 0x12c66c, 0x12c690, 0x12c6a0, 0x12c6c8, 0x12c6d8);
 
     // MGInitVSyncCallBack(void (*)() *): a leaf (no calls). It spins while the VSync callback runs (gp - 0x73e4), then
     // sets the callback; its spin's checkpoint is its own entry (a thread let go there comes back as a new call).
     // It waits: DC_WAITS.
-    DC_ROUTINE(0x12c700, "MGInitVSyncCallBack__FPFi_i", leaf, none)
+    DC_FUNCTION(0x12c700, "MGInitVSyncCallBack__FPFi_i", void, MGInitVSyncCallBack, (int a0))
     {
-        auto &r = call.ctx->r;
-        for (;;)
+        World &w = world();
+        do
         {
-            r[3].ud[0] = sx(world().vsyncCallbackActive);
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x12c700))
+            if (!w.vsyncCallbackActive)
+            {
+                w.vsyncCallback = a0;
                 return;
-        }
-        world().vsyncCallback = r[4].uw[0];
-        return;
+            }
+        } while (turn(true));
     }
     DC_WAITS(0x12c700);
 
@@ -1156,53 +802,21 @@ namespace dc::game
     // game's callback (gp - 0x73e8, MGInitVSyncCallBack's) called, the vblank count (gp - 0x73f0) up; interrupts
     // enabled again (ei, as the original). It calls iFlushCache. An interrupt handler that enables interrupts: the
     // check cannot run it twice (the main loop then waits for ever), so it runs as in the on mode: DC_WAITS.
-    DC_ROUTINE(0x12c170, "VSyncCallBack__Fi", calls, v0)
+    DC_FUNCTION(0x12c170, "VSyncCallBack__Fi", int, VSyncCallBack, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x12c18c: goto L12c18c;
-        case 0x12c1d0: goto L12c1d0;
-        case 0x12c1f4: goto L12c1f4;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[4] = {};
-        if (call.callGuest(8, 0x1145d0, 0x12c18c)) // iFlushCache
-            return;
-    L12c18c:
-        world().vsyncCallbackActive = 1;
-        r[2].ud[0] = 0x12000000;
-        r[2].ud[0] = r[2].ud[0] | 0x1000;
-        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12c19c)) // the port's native site (the GS CSR)
-            r[2].ud[0] = dword(call, r[2].uw[0]);
-        r[2].ud[0] = 0 < (r[2].ud[0] & 0x1) ? 1 : 0;
-        r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
-        gpWord(call, -0x7428) = r[2].uw[0];
-        r[2].ud[0] = sx(world().vsyncCallback);
-        if (r[2].ud[0] != 0)
-        {
-            r[4] = r[16];
-            if (call.callGuest(8, r[2].uw[0], 0x12c1d0))
-                return;
-        }
-    L12c1d0:
-        r[2].ud[0] = sx(world().vcount + 0x1);
-        world().vcount = r[2].uw[0];
-        world().vsyncCallbackActive = 0;
-        /* no caches, no pipeline to drain */
-        call.ctx->pc = 0x12c1e4; bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
-        r[4] = {};
-        if (call.callGuest(8, 0x1145d0, 0x12c1f4)) // iFlushCache
-            return;
-    L12c1f4:
-        r[2] = {};
-    out:
-        call.close(0x20, saves);
+        World &w = world();
+        iFlushCache();
+        w.vsyncCallbackActive = 1;
+        *Pointer<uint32_t>(0x2a23c8) = (portSite(0x12c19c, {}, 2) & 1 ^ 1) & 255;
+        int vsyncCallback = w.vsyncCallback;
+        if (vsyncCallback)
+            callAt<void>(uint32_t(vsyncCallback), a0);
+        w.vcount++;
+        w.vsyncCallbackActive = 0;
+        enableInterrupts();
+        iFlushCache();
+        return 0;
     }
-    DC_RESUMES(0x12c170, 0x12c18c, 0x12c1d0, 0x12c1f4);
     DC_WAITS(0x12c170);
 
     // read_pad(PAD_STATUS *, int, int): it calls scePadGetState, scePadInfoMode, scePadSetMainMode, scePadInfoAct,

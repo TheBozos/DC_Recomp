@@ -154,58 +154,24 @@ namespace dc::game
     // int RunEvent(CRunScript *script, int entry, CDataAlloc2<1> *alloc): the script's work memory (0x1D1B370: the
     // allocator's free space, from its next block, and its size) given, the coordinates cleared, the script run;
     // what CRunScript::run answers.
-    DC_ROUTINE(0x1976a0, "RunEvent__FP10CRunScriptiP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x1976a0, "RunEvent__FP10CRunScriptiP14CDataAlloc2<1>", int, RunEvent3, (int script, int entry, int alloc))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x197720: goto copied;
-        case 0x197730: goto unit;
-        case 0x197740: goto inverse;
-        case 0x197754: goto ran;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4], r[16] = r[5];
-        {
-            const uint32_t alloc = r[6].uw[0];
-            r[4].ud[0] = sx(word(call, alloc + 8));
-            r[3].ud[0] = sx(word(call, alloc) + (r[4].uw[0] << 4));
-            r[2].ud[0] = sx(word(call, alloc + 0xc) - r[4].uw[0]);
-        }
-        r[1].ud[0] = 0x1d20000;
-        edEventBuffer(call.ram).base = r[3].uw[0];
-        edEventBuffer(call.ram).size = r[2].uw[0];
-        edEventBuffer(call.ram).used = 0;
-        r[1].ud[0] = kHi;
-        for (const uint32_t a : {kTurn + 0xc, kTurn + 8, kTurn + 4, kTurn})
-            word(call, a) = 0;
-        r[2].ud[0] = kHi;
-        r[4].ud[0] = sx(kPoint);
-        r[2].ud[0] = kHi;
-        r[5].ud[0] = sx(kTurn);
-        if (call.callGuest(8, kCopyVector, 0x197720))
-            return;
-    copied:
-        r[2].ud[0] = kHi;
-        r[4].ud[0] = sx(kMatrix);
-        if (call.callGuest(8, kUnitMatrix, 0x197730))
-            return;
-    unit:
-        r[2].ud[0] = kHi;
-        r[4].ud[0] = sx(kInverse);
-        if (call.callGuest(8, kUnitMatrix, 0x197740))
-            return;
-    inverse:
+        uint32_t n = alloc;
+        int n2 = *Pointer<uint32_t>(n + 8);
+        int n3 = *Pointer<uint32_t>(n + 12) - n2;
+        edEventBuffer().base = *Pointer<uint32_t>(n) + (n2 << 4);
+        edEventBuffer().size = n3;
+        edEventBuffer().used = 0;
+        *Pointer<uint32_t>(0x1d3eefc) = 0;
+        *Pointer<uint32_t>(0x1d3eef8) = 0;
+        *Pointer<uint32_t>(0x1d3eef4) = 0;
+        *Pointer<uint32_t>(kTurn) = 0;
+        sceVu0CopyVector(kPoint, kTurn);
+        sceVu0UnitMatrix(kMatrix);
+        sceVu0UnitMatrix(kInverse);
         world().worldCoordSet = 0;
-        r[4] = r[17], r[5] = r[16];
-        if (call.callGuest(8, kRun, 0x197754)) // CRunScript::run
-            return;
-    ran:
-        call.close(0x30, saves);
+        return CRunScript_run(script, entry);
     }
-    DC_RESUMES(0x1976a0, 0x197720, 0x197730, 0x197740, 0x197754);
     DC_WAITS_FOR(0x1976a0, kEdEventScript);
 
     // set_obj_scale(OBJ_HANDLE *, float *): it calls CFrame::SetScale.
@@ -647,47 +613,17 @@ namespace dc::game
     }
 
     // EdResumeEvent(): it calls CRunScript::resume.
-    DC_ROUTINE(0x1977b0, "EdResumeEvent__Fv", calls, none)
+    DC_FUNCTION(0x1977b0, "EdResumeEvent__Fv", void, EdResumeEvent, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1977c8: goto L1977c8;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d4a430;
-        if (call.callGuest(8, 0x23de40, 0x1977c8)) // CRunScript::resume
-            return;
-    L1977c8:
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
+        CRunScript_resume(0x1d4a430);
     }
-    DC_RESUMES(0x1977b0, 0x1977c8);
     DC_WAITS(0x1977b0);
 
     // EdEventSkip(): it calls CRunScript::skip.
-    DC_ROUTINE(0x1977e0, "EdEventSkip__Fv", calls, none)
+    DC_FUNCTION(0x1977e0, "EdEventSkip__Fv", void, EdEventSkip, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1977f8: goto L1977f8;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d4a430;
-        if (call.callGuest(8, 0x23e050, 0x1977f8)) // CRunScript::skip
-            return;
-    L1977f8:
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
+        CRunScript_skip(0x1d4a430);
     }
-    DC_RESUMES(0x1977e0, 0x1977f8);
     DC_WAITS(0x1977e0);
 
     // EdEventAllClear(): it calls CCharacter::ClearTexAnime, CTexAnimeData::Initialize, CCharacter::InitializeTexAnime,
@@ -747,26 +683,9 @@ namespace dc::game
     }
 
     // EdRunEvent(int, CDataAlloc2<1> *): it calls RunEvent.
-    DC_ROUTINE(0x197770, "EdRunEvent__FiP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x197770, "EdRunEvent__FiP14CDataAlloc2<1>", int, EdRunEvent, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x197794: goto L197794;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3] = r[4];
-        r[6] = r[5];
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d4a430;
-        r[5] = r[3];
-        if (call.callGuest(8, 0x1976a0, 0x197794)) // RunEvent
-            return;
-    L197794:
-        call.close(0x10, saves);
+        return RunEvent3(0x1d4a430, a0, a1);
     }
-    DC_RESUMES(0x197770, 0x197794);
     DC_WAITS(0x197770);
 }

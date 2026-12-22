@@ -231,7 +231,7 @@ namespace dc::game
     DC_REPLACED(0x115328); // the engine answers it by name
 
     // sceVif1PkRef(): it calls sceVif1PkTerminate.
-    DC_FUNCTION(0x120cd8, "sceVif1PkRef", int, sceVif1PkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x120cd8, "sceVif1PkRef", void, sceVif1PkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
         sceVif1PkTerminate(a0);
         int n = *Pointer<uint32_t>(a0);
@@ -241,7 +241,6 @@ namespace dc::game
         *Pointer<uint32_t>(a0) = n2 + 12;
         *Pointer<uint32_t>(n2 + 4) = a3;
         *Pointer<uint32_t>(n2 + 8) = a4;
-        return n2;
     }
     DC_REPLACED(0x120cd8);
 
@@ -256,189 +255,49 @@ namespace dc::game
 
     // sceVif1PkRefLoadImage(): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, sceVif1PkAlign, sceVif1PkAddCode and others.
-    DC_ROUTINE(0x121058, "sceVif1PkRefLoadImage", calls, none)
+    DC_FUNCTION(0x121058, "sceVif1PkRefLoadImage", void, sceVif1PkRefLoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
+        Frame<0xc0> frame;
+        int i = a5;
+        int i2 = a4;
+        uint64_t vifTagHi = loadImageTags().vifTagHi;
+        Pointer<StackArgs>(frame + 0)->arg9 = loadImageTags().vifTagLo;
+        Member(StackArgs, arg10, frame + 0x8) = vifTagHi;
+        sceVif1PkCnt(a0, 0);
+        sceVif1PkOpenDirectCode(a0, 0);
+        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(frame + 0));
+        sceVif1PkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
+        sceVif1PkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
+        sceVif1PkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
+        sceVif1PkAddGsAD(a0, 83, 0);
+        sceVif1PkCloseGifTag(a0);
+        sceVif1PkCloseDirectCode(a0);
+        if (i)
         {
-        case 0x1210cc: goto L1210cc;
-        case 0x1210d8: goto L1210d8;
-        case 0x1210e4: goto L1210e4;
-        case 0x121104: goto L121104;
-        case 0x12111c: goto L12111c;
-        case 0x121140: goto L121140;
-        case 0x121150: goto L121150;
-        case 0x121158: goto L121158;
-        case 0x121160: goto L121160;
-        case 0x121198: goto L121198;
-        case 0x1211a8: goto L1211a8;
-        case 0x1211b8: goto L1211b8;
-        case 0x1211c4: goto L1211c4;
-        case 0x121204: goto L121204;
-        case 0x121180: goto L121180;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        r[2].ud[0] = 0x2a0000;
-        dword(call, call.sp() + 0x90) = r[23].ud[0];
-        r[3].ud[0] = 0x298c98;
-        r[23].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0xa0) = r[30].ud[0];
-        dword(call, call.sp() + 0x80) = r[22].ud[0];
-        r[30].ud[0] = r[9].ud[0] + 0;
-        dword(call, call.sp() + 0x70) = r[21].ud[0];
-        r[22].ud[0] = r[10].ud[0] + 0;
-        dword(call, call.sp() + 0x60) = r[20].ud[0];
-        r[21].ud[0] = r[11].ud[0] + 0;
-        dword(call, call.sp() + 0x50) = r[19].ud[0];
-        r[20].ud[0] = r[8].ud[0] + 0;
-        dword(call, call.sp() + 0x40) = r[18].ud[0];
-        r[19].ud[0] = r[6].ud[0] & 0xff;
-        dword(call, call.sp() + 0x30) = r[17].ud[0];
-        dword(call, call.sp() + 0x20) = r[16].ud[0];
-        r[17].ud[0] = r[7].ud[0] & 0xffff;
-        dword(call, call.sp() + 0xb0) = r[31].ud[0];
-        r[16].ud[0] = r[5].ud[0] & 0xffff;
-        r[5].ud[0] = 0 + 0;
-        r[12].ud[0] = loadImageTags(call.ram).vifTagHi;
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = loadImageTags(call.ram).vifTagLo;
-        r[18].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xc0));
-        r[4].ud[0] = r[23].ud[0] + 0;
-        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[12].ud[0];
-        if (call.callGuest(8, 0x120c80, 0x1210cc)) // sceVif1PkCnt
-            return;
-    L1210cc:
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 0 + 0;
-        if (call.callGuest(8, 0x120e38, 0x1210d8)) // sceVif1PkOpenDirectCode
-            return;
-    L1210d8:
-        lq(call.ram, call.sp(), &r[5]);
-        r[4].ud[0] = r[23].ud[0] + 0;
-        if (call.callGuest(8, 0x120ec0, 0x1210e4)) // sceVif1PkOpenGifTag
-            return;
-    L1210e4:
-        r[17].ud[0] = r[17].ud[0] << 48;
-        r[16].ud[0] = (r[16].ud[0] << 32) | r[17].ud[0];
-        r[19].ud[0] = r[19].ud[0] << 56;
-        r[6].ud[0] = r[16].ud[0] | r[19].ud[0];
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 0x50;
-        if (call.callGuest(8, 0x121028, 0x121104)) // sceVif1PkAddGsAD
-            return;
-    L121104:
-        r[22].ud[0] = r[22].ud[0] << 32;
-        r[21].ud[0] = r[21].ud[0] << 48;
-        r[6].ud[0] = r[22].ud[0] | r[21].ud[0];
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 0x51;
-        if (call.callGuest(8, 0x121028, 0x12111c)) // sceVif1PkAddGsAD
-            return;
-    L12111c:
-        r[18].ud[0] = (r[18].ud[0] << 32) >> 32;
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xc8)) << 32;
-        r[5].ud[0] = 0x52;
-        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = r[2].ud[0];
-        r[6].ud[0] = r[18].ud[0] | r[2].ud[0];
-        if (call.callGuest(8, 0x121028, 0x121140)) // sceVif1PkAddGsAD
-            return;
-    L121140:
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 0x53;
-        r[6].ud[0] = 0 + 0;
-        if (call.callGuest(8, 0x121028, 0x121150)) // sceVif1PkAddGsAD
-            return;
-    L121150:
-        r[4].ud[0] = r[23].ud[0] + 0;
-        if (call.callGuest(8, 0x120ed8, 0x121158)) // sceVif1PkCloseGifTag
-            return;
-    L121158:
-        r[4].ud[0] = r[23].ud[0] + 0;
-        if (call.callGuest(8, 0x120e90, 0x121160)) // sceVif1PkCloseDirectCode
-            return;
-    L121160:
-        {
-            const bool c = r[30].ud[0] == 0;
-            r[17].ud[0] = 0x7fff;
-            if (c)
-                goto L121210;
-        }
-        r[21].ud[0] = 0x8000000;
-        r[21].ud[0] = (r[21].ud[0] << 32) | 0x8000;
-        r[19].ud[0] = 0x8000;
-        r[19].ud[0] = r[19].ud[0] << 44;
-        r[18].ud[0] = 0x51000000;
-    L121180:
-        r[2].ud[0] = r[17].ud[0] < r[30].ud[0] ? 1 : 0;
-        r[16].ud[0] = r[17].ud[0] + 0;
-        if (r[2].ud[0] == 0) r[16].ud[0] = r[30].ud[0];
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 0 + 0;
-        if (call.callGuest(8, 0x120c80, 0x121198)) // sceVif1PkCnt
-            return;
-    L121198:
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 2;
-        r[6].ud[0] = 3;
-        if (call.callGuest(8, 0x120f90, 0x1211a8)) // sceVif1PkAlign
-            return;
-    L1211a8:
-        r[5].ud[0] = 0x50000000;
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = r[5].ud[0] | 0x1;
-        if (call.callGuest(8, 0x121010, 0x1211b8)) // sceVif1PkAddCode
-            return;
-    L1211b8:
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, 0x120f78, 0x1211c4)) // sceVif1PkReserve
-            return;
-    L1211c4:
-        r[5].ud[0] = r[16].ud[0] ^ r[30].ud[0];
-        r[3].ud[0] = (r[16].ud[0] << 32) >> 32;
-        r[6].ud[0] = r[16].ud[0] + 0;
-        r[4].ud[0] = r[3].ud[0] | r[21].ud[0];
-        r[8].ud[0] = r[16].ud[0] | r[18].ud[0];
-        r[3].ud[0] = r[3].ud[0] | r[19].ud[0];
-        dword(call, r[2].uw[0] + 0x8) = 0;
-        if (r[5].ud[0] == 0) r[3].ud[0] = r[4].ud[0];
-        r[7].ud[0] = 0 + 0;
-        r[5].ud[0] = r[20].ud[0] + 0;
-        dword(call, r[2].uw[0]) = r[3].ud[0];
-        r[4].ud[0] = r[23].ud[0] + 0;
-        r[9].ud[0] = 0 + 0;
-        r[30].ud[0] = sx(r[30].uw[0] - r[16].uw[0]);
-        if (call.callGuest(8, 0x120cd8, 0x121204)) // sceVif1PkRef
-            return;
-    L121204:
-        r[16].ud[0] = sx(r[16].uw[0] << 4);
-        {
-            const bool c = r[30].ud[0] != 0;
-            r[20].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-            if (c)
+            do
             {
-                if (call.checkpoint(32, 0x121180))
-                    return;
-                goto L121180;
-            }
+                int n = 32767;
+                if (uint32_t(i) <= 32767)
+                    n = i;
+                sceVif1PkCnt(a0, 0);
+                sceVif1PkAlign(a0, 2, 3);
+                sceVif1PkAddCode(a0, 0x50000001);
+                int sceVif1PkReserve2 = sceVif1PkReserve(a0, 4);
+                uint64_t n2 = uint64_t(uint32_t(n));
+                int n3 = n;
+                uint64_t n4 = n2 | 0x800000000008000;
+                int n5 = n | 0x51000000;
+                uint64_t n6 = n2 | 0x800000000000000;
+                *Pointer<uint64_t>(sceVif1PkReserve2 + 8) = 0;
+                if (!(n ^ i))
+                    n6 = n4;
+                *Pointer<uint64_t>(sceVif1PkReserve2) = n6;
+                i -= n;
+                sceVif1PkRef(a0, i2, n3, 0, n5, 0);
+                i2 += n << 4;
+            } while (turn(i));
         }
-    L121210:
-        r[31].ud[0] = dword(call, call.sp() + 0xb0);
-        r[30].ud[0] = dword(call, call.sp() + 0xa0);
-        r[23].ud[0] = dword(call, call.sp() + 0x90);
-        r[22].ud[0] = dword(call, call.sp() + 0x80);
-        r[21].ud[0] = dword(call, call.sp() + 0x70);
-        r[20].ud[0] = dword(call, call.sp() + 0x60);
-        r[19].ud[0] = dword(call, call.sp() + 0x50);
-        r[18].ud[0] = dword(call, call.sp() + 0x40);
-        r[17].ud[0] = dword(call, call.sp() + 0x30);
-        r[16].ud[0] = dword(call, call.sp() + 0x20);
-        call.close(0xc0, saves);
     }
-    DC_RESUMES(0x121058, 0x1210cc, 0x1210d8, 0x1210e4, 0x121104, 0x12111c, 0x121140, 0x121150, 0x121158, 0x121160,
-               0x121198, 0x1211a8, 0x1211b8, 0x1211c4, 0x121204, 0x121180);
     DC_REPLACED(0x121058);
 
     // iTerminateThread(): a leaf (no calls).
@@ -528,7 +387,7 @@ namespace dc::game
     DC_REPLACED(0x1207c8); // the port's native renderer builds its packets
 
     // sceGifPkRef(): it calls sceGifPkTerminate.
-    DC_FUNCTION(0x120840, "sceGifPkRef", int, sceGifPkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x120840, "sceGifPkRef", void, sceGifPkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
         sceGifPkTerminate(a0);
         int n = *Pointer<uint32_t>(a0);
@@ -538,7 +397,6 @@ namespace dc::game
         *Pointer<uint32_t>(a0) = n2 + 12;
         *Pointer<uint32_t>(n2 + 4) = a3;
         *Pointer<uint32_t>(n2 + 8) = a4;
-        return n2;
     }
     DC_REPLACED(0x120840); // the port's native renderer builds its packets
 
@@ -577,7 +435,7 @@ namespace dc::game
     DC_REPLACED(0x120968); // the port's native renderer builds its packets
 
     // sceGifPkCloseGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120980, "sceGifPkCloseGifTag", int, sceGifPkCloseGifTag, (int a0))
+    DC_FUNCTION(0x120980, "sceGifPkCloseGifTag", void, sceGifPkCloseGifTag, (int a0))
     {
         int n = *Pointer<uint32_t>(a0 + 12);
         int n2 = 16;
@@ -593,19 +451,16 @@ namespace dc::game
         if (n5)
             n8 = n6;
         *Pointer<uint32_t>(a0 + 12) = 0;
-        uint64_t n9 = uint64_t(uint32_t(n8 + n2 - 1) / uint32_t(n2));
-        *Pointer<uint64_t>(n) = n4 + n9;
+        *Pointer<uint64_t>(n) = n4 + uint64_t(uint32_t(n8 + n2 - 1) / uint32_t(n2));
         if (i & 12)
         {
             do
             {
                 *Pointer<uint32_t>(i) = 0;
                 i += 4;
-                n9 = uint64_t(i & 12);
-            } while (turn(n9));
+            } while (turn(i & 12));
         }
         *Pointer<uint32_t>(a0) = i;
-        return n9;
     }
     DC_REPLACED(0x120980); // the port's native renderer builds its packets
 
@@ -622,167 +477,44 @@ namespace dc::game
 
     // sceGifPkRefLoadImage(): it calls sceGifPkCnt, sceGifPkOpenGifTag, sceGifPkAddGsAD, sceGifPkCloseGifTag,
     // sceGifPkReserve, sceGifPkRef.
-    DC_ROUTINE(0x120a48, "sceGifPkRefLoadImage", calls, none)
+    DC_FUNCTION(0x120a48, "sceGifPkRefLoadImage", void, sceGifPkRefLoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
+        Frame<0xc0> frame;
+        int i = a5;
+        int i2 = a4;
+        uint64_t gifTagHi = loadImageTags().gifTagHi;
+        Pointer<StackArgs>(frame + 0)->arg9 = loadImageTags().gifTagLo;
+        Member(StackArgs, arg10, frame + 0x8) = gifTagHi;
+        sceGifPkCnt(a0, 0, 0, 0);
+        sceGifPkOpenGifTag(a0, *Pointer<Quad>(frame + 0));
+        sceGifPkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
+        sceGifPkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
+        sceGifPkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
+        sceGifPkAddGsAD(a0, 83, 0);
+        sceGifPkCloseGifTag(a0);
+        if (i)
         {
-        case 0x120ac4: goto L120ac4;
-        case 0x120ad0: goto L120ad0;
-        case 0x120af0: goto L120af0;
-        case 0x120b08: goto L120b08;
-        case 0x120b2c: goto L120b2c;
-        case 0x120b3c: goto L120b3c;
-        case 0x120b44: goto L120b44;
-        case 0x120b80: goto L120b80;
-        case 0x120b8c: goto L120b8c;
-        case 0x120bcc: goto L120bcc;
-        case 0x120b60: goto L120b60;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        r[2].ud[0] = 0x2a0000;
-        dword(call, call.sp() + 0xa0) = r[30].ud[0];
-        r[3].ud[0] = 0x298c88;
-        r[30].ud[0] = r[4].ud[0] + 0;
-        dword(call, call.sp() + 0x90) = r[23].ud[0];
-        dword(call, call.sp() + 0x80) = r[22].ud[0];
-        r[23].ud[0] = r[9].ud[0] + 0;
-        dword(call, call.sp() + 0x70) = r[21].ud[0];
-        r[22].ud[0] = r[10].ud[0] + 0;
-        dword(call, call.sp() + 0x60) = r[20].ud[0];
-        r[21].ud[0] = r[8].ud[0] + 0;
-        dword(call, call.sp() + 0x50) = r[19].ud[0];
-        r[20].ud[0] = r[11].ud[0] + 0;
-        dword(call, call.sp() + 0x40) = r[18].ud[0];
-        r[19].ud[0] = r[6].ud[0] & 0xff;
-        dword(call, call.sp() + 0x30) = r[17].ud[0];
-        r[18].ud[0] = r[7].ud[0] & 0xffff;
-        dword(call, call.sp() + 0x20) = r[16].ud[0];
-        r[6].ud[0] = 0 + 0;
-        dword(call, call.sp() + 0xb0) = r[31].ud[0];
-        r[16].ud[0] = r[5].ud[0] & 0xffff;
-        r[5].ud[0] = 0 + 0;
-        r[12].ud[0] = loadImageTags(call.ram).gifTagHi;
-        r[7].ud[0] = 0 + 0;
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = loadImageTags(call.ram).gifTagLo;
-        r[17].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xc0));
-        r[4].ud[0] = r[30].ud[0] + 0;
-        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[12].ud[0];
-        if (call.callGuest(8, 0x1207c8, 0x120ac4)) // sceGifPkCnt
-            return;
-    L120ac4:
-        lq(call.ram, call.sp(), &r[5]);
-        r[4].ud[0] = r[30].ud[0] + 0;
-        if (call.callGuest(8, 0x120968, 0x120ad0)) // sceGifPkOpenGifTag
-            return;
-    L120ad0:
-        r[18].ud[0] = r[18].ud[0] << 48;
-        r[16].ud[0] = (r[16].ud[0] << 32) | r[18].ud[0];
-        r[19].ud[0] = r[19].ud[0] << 56;
-        r[6].ud[0] = r[16].ud[0] | r[19].ud[0];
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[5].ud[0] = 0x50;
-        if (call.callGuest(8, 0x120a20, 0x120af0)) // sceGifPkAddGsAD
-            return;
-    L120af0:
-        r[22].ud[0] = r[22].ud[0] << 32;
-        r[20].ud[0] = r[20].ud[0] << 48;
-        r[6].ud[0] = r[22].ud[0] | r[20].ud[0];
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[5].ud[0] = 0x51;
-        if (call.callGuest(8, 0x120a20, 0x120b08)) // sceGifPkAddGsAD
-            return;
-    L120b08:
-        r[17].ud[0] = (r[17].ud[0] << 32) >> 32;
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xc8)) << 32;
-        r[5].ud[0] = 0x52;
-        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = r[2].ud[0];
-        r[6].ud[0] = r[17].ud[0] | r[2].ud[0];
-        if (call.callGuest(8, 0x120a20, 0x120b2c)) // sceGifPkAddGsAD
-            return;
-    L120b2c:
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[5].ud[0] = 0x53;
-        r[6].ud[0] = 0 + 0;
-        if (call.callGuest(8, 0x120a20, 0x120b3c)) // sceGifPkAddGsAD
-            return;
-    L120b3c:
-        r[4].ud[0] = r[30].ud[0] + 0;
-        if (call.callGuest(8, 0x120980, 0x120b44)) // sceGifPkCloseGifTag
-            return;
-    L120b44:
-        {
-            const bool c = r[23].ud[0] == 0;
-            r[17].ud[0] = 0x7fff;
-            if (c)
-                goto L120bd8;
-        }
-        r[19].ud[0] = 0x8000000;
-        r[19].ud[0] = (r[19].ud[0] << 32) | 0x8000;
-        r[18].ud[0] = 0x8000;
-        r[18].ud[0] = r[18].ud[0] << 44;
-    L120b60:
-        r[2].ud[0] = r[17].ud[0] < r[23].ud[0] ? 1 : 0;
-        r[16].ud[0] = r[17].ud[0] + 0;
-        if (r[2].ud[0] == 0) r[16].ud[0] = r[23].ud[0];
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[5].ud[0] = 0 + 0;
-        r[6].ud[0] = 0 + 0;
-        r[7].ud[0] = 0 + 0;
-        if (call.callGuest(8, 0x1207c8, 0x120b80)) // sceGifPkCnt
-            return;
-    L120b80:
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, 0x120950, 0x120b8c)) // sceGifPkReserve
-            return;
-    L120b8c:
-        r[5].ud[0] = r[16].ud[0] ^ r[23].ud[0];
-        r[3].ud[0] = (r[16].ud[0] << 32) >> 32;
-        r[6].ud[0] = r[16].ud[0] + 0;
-        r[4].ud[0] = r[3].ud[0] | r[19].ud[0];
-        dword(call, r[2].uw[0] + 0x8) = 0;
-        r[3].ud[0] = r[3].ud[0] | r[18].ud[0];
-        r[7].ud[0] = 0 + 0;
-        if (r[5].ud[0] == 0) r[3].ud[0] = r[4].ud[0];
-        r[8].ud[0] = 0 + 0;
-        r[5].ud[0] = r[21].ud[0] + 0;
-        dword(call, r[2].uw[0]) = r[3].ud[0];
-        r[4].ud[0] = r[30].ud[0] + 0;
-        r[9].ud[0] = 0 + 0;
-        r[23].ud[0] = sx(r[23].uw[0] - r[16].uw[0]);
-        if (call.callGuest(8, 0x120840, 0x120bcc)) // sceGifPkRef
-            return;
-    L120bcc:
-        r[16].ud[0] = sx(r[16].uw[0] << 4);
-        {
-            const bool c = r[23].ud[0] != 0;
-            r[21].ud[0] = sx(r[21].uw[0] + r[16].uw[0]);
-            if (c)
+            do
             {
-                if (call.checkpoint(32, 0x120b60))
-                    return;
-                goto L120b60;
-            }
+                int n = 32767;
+                if (uint32_t(i) <= 32767)
+                    n = i;
+                sceGifPkCnt(a0, 0, 0, 0);
+                int sceGifPkReserve2 = sceGifPkReserve(a0, 4);
+                uint64_t n2 = uint64_t(uint32_t(n));
+                int n3 = n;
+                uint64_t n4 = n2 | 0x800000000008000;
+                *Pointer<uint64_t>(sceGifPkReserve2 + 8) = 0;
+                uint64_t n5 = n2 | 0x800000000000000;
+                if (!(n ^ i))
+                    n5 = n4;
+                *Pointer<uint64_t>(sceGifPkReserve2) = n5;
+                i -= n;
+                sceGifPkRef(a0, i2, n3, 0, 0, 0);
+                i2 += n << 4;
+            } while (turn(i));
         }
-    L120bd8:
-        r[31].ud[0] = dword(call, call.sp() + 0xb0);
-        r[30].ud[0] = dword(call, call.sp() + 0xa0);
-        r[23].ud[0] = dword(call, call.sp() + 0x90);
-        r[22].ud[0] = dword(call, call.sp() + 0x80);
-        r[21].ud[0] = dword(call, call.sp() + 0x70);
-        r[20].ud[0] = dword(call, call.sp() + 0x60);
-        r[19].ud[0] = dword(call, call.sp() + 0x50);
-        r[18].ud[0] = dword(call, call.sp() + 0x40);
-        r[17].ud[0] = dword(call, call.sp() + 0x30);
-        r[16].ud[0] = dword(call, call.sp() + 0x20);
-        call.close(0xc0, saves);
     }
-    DC_RESUMES(0x120a48, 0x120ac4, 0x120ad0, 0x120af0, 0x120b08, 0x120b2c, 0x120b3c, 0x120b44, 0x120b80, 0x120b8c,
-               0x120bcc, 0x120b60);
     DC_REPLACED(0x120a48); // the port's native renderer builds its packets
 
     // sceVif1PkInit(): a leaf (no calls).
@@ -795,12 +527,11 @@ namespace dc::game
     DC_REPLACED(0x120c08); // the port's native renderer builds its packets
 
     // sceVif1PkReset(): a leaf (no calls).
-    DC_FUNCTION(0x120c18, "sceVif1PkReset", int, sceVif1PkReset, (int a0))
+    DC_FUNCTION(0x120c18, "sceVif1PkReset", void, sceVif1PkReset, (int a0))
     {
         int n = *Pointer<uint32_t>(a0 + 4);
         *Pointer<uint32_t>(a0 + 8) = 0;
         *Pointer<uint32_t>(a0) = n;
-        return n;
     }
     DC_REPLACED(0x120c18); // the port's native renderer builds its packets
 
@@ -971,7 +702,7 @@ namespace dc::game
     DC_REPLACED(0x120f90); // the port's native renderer builds its packets
 
     // sceVif1PkAddGsAD(): a leaf (no calls).
-    DC_FUNCTION(0x121028, "sceVif1PkAddGsAD", int, sceVif1PkAddGsAD, (int a0, int a1, uint64_t a2))
+    DC_FUNCTION(0x121028, "sceVif1PkAddGsAD", void, sceVif1PkAddGsAD, (int a0, int a1, uint64_t a2))
     {
         int n = *Pointer<uint32_t>(a0);
         *Pointer<uint32_t>(n) = a2;
@@ -980,7 +711,6 @@ namespace dc::game
         *Pointer<uint32_t>(a0) = n2 + 12;
         *Pointer<uint32_t>(n2 + 4) = a1;
         *Pointer<uint32_t>(n2 + 8) = 0;
-        return n2;
     }
     DC_REPLACED(0x121028); // the port's native renderer builds its packets
 

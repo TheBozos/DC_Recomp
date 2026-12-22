@@ -3927,7 +3927,7 @@ namespace dc::game
     }
 
     // GetNowEquipWeaponDataForMsg(int &, int &): it calls GetCommonItemInfo.
-    DC_FUNCTION(0x1f3e70, "GetNowEquipWeaponDataForMsg__FRiRi", int, GetNowEquipWeaponDataForMsg, (int a0, int a1))
+    DC_FUNCTION(0x1f3e70, "GetNowEquipWeaponDataForMsg__FRiRi", void, GetNowEquipWeaponDataForMsg, (int a0, int a1))
     {
         Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(int16_t(itemMenuMode().nowEquipKind)));
         if (commonItemInfo)
@@ -3935,7 +3935,6 @@ namespace dc::game
         else
             *Pointer<uint32_t>(a0) = 0;
         *Pointer<uint32_t>(a1) = int16_t(itemMenuMode().nowEquipNumber);
-        return commonItemInfo.address;
     }
 
     // GetGradationColorInfo2(int): a leaf (no calls).

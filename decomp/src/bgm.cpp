@@ -366,69 +366,26 @@ namespace dc::game
     }
 
     // SndBgmFadeOutStop(): it calls SndGetBgmVol, sceGsSyncV, fptosi, SndSetBgmVol, SndStep, SndBgmStop.
-    DC_ROUTINE(0x159c50, "SndBgmFadeOutStop__Fv", calls, none)
+    DC_FUNCTION(0x159c50, "SndBgmFadeOutStop__Fv", void, SndBgmFadeOutStop, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x159c6c: goto L159c6c;
-        case 0x159ca0: goto L159ca0;
-        case 0x159cb0: goto L159cb0;
-        case 0x159cbc: goto L159cbc;
-        case 0x159cc4: goto L159cc4;
-        case 0x159c94: goto L159c94;
-        case 0x159cdc: goto L159cdc;
-        default: break;
-        }
-        call.open(0x30, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        if (call.callGuest(8, 0x159de0, 0x159c6c)) // SndGetBgmVol
-            return;
-    L159c6c:
-        f[20] = bozo::ps2f::fromInt(r[2].uw[0]);
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
-        f[21] = bozo::fdiv(call.ctx, f[20], f[0]);
-        r[16] = {};
-        goto L159cc8;
+        Float f = Float(SndGetBgmVol());
+        Float f2 = f / 10.0f;
+        int i = 0;
         for (;;)
         {
-        L159c94:
-            r[4] = {};
-            if (call.callGuest(8, 0x112f00, 0x159ca0)) // sceGsSyncV
+            if (i >= 10)
+            {
+                SndBgmStop();
                 return;
-        L159ca0:
-            f[20] = bozo::fsub(call.ctx, f[20], f[21]);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x159cb0)) // fptosi
-                return;
-        L159cb0:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x159d20, 0x159cbc)) // SndSetBgmVol
-                return;
-        L159cbc:
-            if (call.callGuest(8, 0x159350, 0x159cc4)) // SndStep
-                return;
-        L159cc4:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L159cc8:
-            r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x159c94))
-                return;
+            }
+            loopTurned();
+            sceGsSyncV();
+            f -= f2;
+            SndSetBgmVol(fptosi(f));
+            SndStep();
+            i++;
         }
-        if (call.callGuest(8, 0x159ba0, 0x159cdc)) // SndBgmStop
-            return;
-    L159cdc:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x159c50, 0x159c6c, 0x159ca0, 0x159cb0, 0x159cbc, 0x159cc4, 0x159c94, 0x159cdc);
     // It waits for vblanks (sceGsSyncV) as the music fades: frames end inside it, so the check runs it as on does.
     DC_WAITS(0x159c50);
 

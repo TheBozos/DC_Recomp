@@ -1220,17 +1220,16 @@ namespace dc::game
     }
 
     // InitHaveData(IHAVEITEM *): it calls memset.
-    DC_FUNCTION(0x22e440, "InitHaveData__FP9IHAVEITEM", int, InitHaveData, (int a0))
+    DC_FUNCTION(0x22e440, "InitHaveData__FP9IHAVEITEM", void, InitHaveData, (int a0))
     {
-        return memset(a0, -1, 20);
+        memset(a0, -1, 20);
     }
 
     // InitHaveWep(WEAPON_HAVE *): it calls memset.
-    DC_FUNCTION(0x22e470, "InitHaveWep__FP11WEAPON_HAVE", int, InitHaveWep, (Pointer<WeaponHave> a0))
+    DC_FUNCTION(0x22e470, "InitHaveWep__FP11WEAPON_HAVE", void, InitHaveWep, (Pointer<WeaponHave> a0))
     {
-        int memset2 = memset(a0.address, 0, 248);
+        memset(a0.address, 0, 248);
         a0->weaponId = 65535;
-        return memset2;
     }
 
     // InitHaveAttach(ATTACH_LIST *): it calls memset.
@@ -1313,9 +1312,9 @@ namespace dc::game
     }
 
     // DeleteMenuTrushMark(): it calls memset.
-    DC_FUNCTION(0x22e710, "DeleteMenuTrushMark__Fv", int, DeleteMenuTrushMark, ())
+    DC_FUNCTION(0x22e710, "DeleteMenuTrushMark__Fv", void, DeleteMenuTrushMark, ())
     {
-        return memset(0x1da9010, 0, 100);
+        memset(0x1da9010, 0, 100);
     }
 
     // PersonalBoardKey(): it calls BoardModeChangeKey, PersonalBoardLimmitCheck, PersonalBoardKeySub.

@@ -18,6 +18,7 @@
 
 #include <compare>
 #include <cstdint>
+#include <memory>
 #include <tuple>
 #include <type_traits>
 
@@ -177,8 +178,23 @@ namespace dc::decomp
     // The arguments in the thread's registers, the result there after it. `named`: called by name, not by a computed
     // address (a routine that calls itself so returns as the generated code's do: Machine::Level).
     void callRoutine(uint32_t address, bool named = false);
+    // One of the port's places inside a routine (runtime/dc_port.cpp), named by the original's address there: the registers it
+    // reads, and the one it answers in.
+    void enableInterrupts(); // the interrupt handlers' last instruction (ei)
+    struct PortRegister { int number; uint32_t value; };
+    uint64_t portSite64(uint32_t site, std::initializer_list<PortRegister> taken = {}, int answer = 2);
+    inline int portSite(uint32_t site, std::initializer_list<PortRegister> taken = {}, int answer = 2) { return static_cast<int>(portSite64(site, taken, answer)); }
     void loopTurned();                  // a loop's turn back: its EE time, and a stop when an event is due
     void jumpTable();                   // a switch the original makes through a jump table: a jump by a register
+
+    // A part of a routine in the register form, in the native one: its calls and its stops. The routine keeps its own
+    // labels for a thread that starts from the guest's state alone (a save state loaded).
+    void nativePart(const Call &call, void (*body)(void *), void *of);
+    template <typename F>
+    void native(const Call &call, F part)
+    {
+        nativePart(call, [](void *of) { (*static_cast<F *>(of))(); }, std::addressof(part));
+    }
 
     // while (turn(more)): the loop's condition, with the time of the original's branch back when it goes on.
     inline bool turn(bool more)
@@ -321,6 +337,25 @@ namespace dc::decomp
         {
             return callWith<true, R, P...>(Address, p...);
         }
+
+        // A call one of the port's hooks looks at (runtime/dc_caller.h): it knows it by the address it returns to in the
+        // original, and takes from the caller what it `told`.
+        struct Told
+        {
+            uint32_t at, told[2];
+            R operator()(std::type_identity_t<P>... p) const
+            {
+                struct Calling
+                {
+                    Machine::Level &level;
+                    ~Calling() { level.from = 0; }
+                } calling{*g_machine.level};
+                calling.level.from = at;
+                calling.level.told[0] = told[0], calling.level.told[1] = told[1];
+                return callWith<true, R, P...>(Address, p...);
+            }
+        };
+        Told from(uint32_t at, uint32_t first = 0, uint32_t second = 0) const { return {at, {first, second}}; }
     };
 }
 

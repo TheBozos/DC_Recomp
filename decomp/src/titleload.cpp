@@ -45,229 +45,53 @@ namespace dc::game
     // frame 0x1DDDD28 scaled by 0x1DD6400's vector. The dancers placed (InitDancerPos); after a wait the model from
     // 0x1DDDD30 (into 0x1E1E57C) at (0, 50, 20); the effect group (gp - 0x6728) over a 0x3200-byte buffer, 50 effects,
     // cleared; the shadow model from 0x1DDDD40.
-    DC_OVERLAY_ROUTINE(title, 0x1db5420, "LoadData__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1db5420, "LoadData__Fv", void, LoadData_title, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x170> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        static constexpr int kSetsAttr[] = {160, 0x100};
+        static constexpr int kSetsChara[] = {0x1df6900, 0x1df7ab0};
+        static constexpr int kSetsName[] = {0x1dddd08, 0x1dddd18};
         // The two set models: the character, its pack name, its attribute record and the return sites (its
         // Initialize, GetPackFile, LoadMDSFile, CFrameAttr and SetAttr; the wait before it).
-        struct Set
+        uint32_t n = 0;
+        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x1dd63f0);
+        for (int i = 0; turn(i < 4); i++)
         {
-            uint32_t chara, name, attr, initialized, file, loaded, constructed, attributed;
-        };
-        static constexpr Set kSets[2] = {
-            {0x1df6900, 0x1dddd08, 0xa0, 0x1db5538, 0x1db5550, 0x1db5570, 0x1db5584, 0x1db55a4},
-            {0x1df7ab0, 0x1dddd18, 0x100, 0x1db55bc, 0x1db55d4, 0x1db55f4, 0x1db5608, 0x1db5628}};
-        uint32_t set = 0;
-        switch (call.from)
-        {
-        case 0x1db5450: goto dancer;
-        case 0x1db5488: goto dancerLoaded;
-        case 0x1db5494: goto dancerAttr;
-        case 0x1db54bc: goto dancerSet;
-        case 0x1db5528: set = 0; goto setWaited;
-        case 0x1db5538: set = 0; goto setInitialized;
-        case 0x1db5550: set = 0; goto setFile;
-        case 0x1db5570: set = 0; goto setLoaded;
-        case 0x1db5584: set = 0; goto setAttr;
-        case 0x1db55a4: set = 0; goto setDone;
-        case 0x1db55ac: set = 1; goto setWaited;
-        case 0x1db55bc: set = 1; goto setInitialized;
-        case 0x1db55d4: set = 1; goto setFile;
-        case 0x1db55f4: set = 1; goto setLoaded;
-        case 0x1db5608: set = 1; goto setAttr;
-        case 0x1db5628: set = 1; goto setDone;
-        case 0x1db5654: goto found;
-        case 0x1db5664: goto scaled;
-        case 0x1db566c: goto placed;
-        case 0x1db5674: goto waited;
-        case 0x1db568c: goto modelFile;
-        case 0x1db56a0: goto modelLoaded;
-        case 0x1db56cc: goto positioned;
-        case 0x1db56e0: goto allocated;
-        case 0x1db56f8: goto grouped;
-        case 0x1db5704: goto cleared;
-        case 0x1db571c: goto lastFile;
-        case 0x1db5730: goto lastLoaded;
-        default: break;
+            int n2 = i * 4528;
+            CCharacter_LoadPackData(n2 + 0x1defee0, w.readBuffer, Pointer<TitleLoadDataFrame>(frame + 0)->packNames[i], 0x1defe00, 0);
+            CFrameAttr_construct(frame + 0x40);
+            *Pointer<uint8_t>(frame + 0x48) = 0;
+            CFrame_SetAttr(Member(CCharacter, rootFrame, uint32_t(n2 + 0x1deff9c)), frame + 0x40, 1, 4);
+            Member(CCharacter, motionFrame, uint32_t(n2 + 0x1df01d0)) = Float(10.0f).bits;
+            Member(CCharacter, motionSpeed, uint32_t(n2 + 0x1df01d8)) = *Pointer<uint32_t>(0x2a18f0);
+            Member(CCharacter, stepMotion, uint32_t(n2 + 0x1df01e4)) = 0;
+            Member(CCharacter, lastMotion, uint32_t(n2 + 0x1df01e8)) = 0;
         }
-        call.open(0x170, saves);
-        copy16(call, 0x1dd63f0, call.sp() + 0x30);
-        r[16] = {};
-        goto dancerTest;
+        opChara(g_machine.ram, 1).motionFrame = Float(115.0f).bits;
         for (;;)
         {
-        dancer:
-            r[2].ud[0] = 0x11b0;
-            r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(0x1defee0u + r[17].uw[0]);
-            r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(DC_ELEMENT(TitleLoadDataFrame, packNames, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x30));
-            r[2].ud[0] = 0x1df0000;
-            r[7].ud[0] = sx(0x1defe00);
-            r[8] = {};
-            if (call.callGuest(8, 0x1397f0, 0x1db5488)) // CCharacter::LoadPackData
-                return;
-        dancerLoaded:
-            r[4].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, kFrameAttr, 0x1db5494)) // CFrameAttr::CFrameAttr
-                return;
-        dancerAttr:
-            *Ptr<uint8_t>{call.ram, call.sp() + 0x48} = 0;
-            r[2].ud[0] = sx(0x1deff9c + r[17].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            r[6].ud[0] = 1;
-            r[7].ud[0] = 4;
-            if (call.callGuest(8, kSetAttr, 0x1db54bc)) // CFrame::SetAttr
-                return;
-        dancerSet:
-            r[3].ud[0] = 0x41200000;
-            DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1df01d0 + r[17].uw[0]) = 0x41200000; // 10
-            f[0] = gpWord(call, -0x7f00);
-            DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[17].uw[0]) = f[0];
-            DC_MEMBER(CCharacter, stepMotion, call.ram, 0x1df01e4 + r[17].uw[0]) = 0;
-            r[2].ud[0] = sx(0x1df01e8 + r[17].uw[0]);
-            DC_MEMBER(CCharacter, lastMotion, call.ram, r[2].uw[0]) = 0;
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        dancerTest:
-            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            wait_now_loading_vsync();
+            CCharacter_Initialize(kSetsChara[int(n)]);
+            *Pointer<uint32_t>(kSetsChara[int(n)] + 188) = LoadMDSFile2(GetPackFile2(w.readBuffer, kSetsName[int(n)], 0), kModels, 6, 0, 0);
+            CFrameAttr_construct(frame + 0 + kSetsAttr[int(n)]);
+            *Pointer<uint8_t>(frame + 0 + kSetsAttr[int(n)] + 8) = 0;
+            CFrame_SetAttr(*Pointer<uint32_t>(kSetsChara[int(n)] + 188), frame + 0 + kSetsAttr[int(n)], 1, 4);
+            if (n)
                 break;
-            if (call.checkpoint(32, 0x1db5450))
-                return;
+            n = 1;
         }
-        r[2].ud[0] = 0x42e60000;
-        r[1].ud[0] = 0x1df0000;
-        opChara(call.ram, 1).motionFrame = 0x42e60000; // 115
-    setWait:
-        if (call.callGuest(8, kWaitLoading, set == 0 ? 0x1db5528 : 0x1db55ac))
-            return;
-    setWaited:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(kSets[set].chara);
-        if (call.callGuest(8, kInitialize, kSets[set].initialized)) // CCharacter::Initialize
-            return;
-    setInitialized:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(kSets[set].name);
-        r[6] = {};
-        if (call.callGuest(8, kGetPackFile, kSets[set].file))
-            return;
-    setFile:
-        r[4] = r[2];
-        r[2].ud[0] = 0x1df0000;
-        r[5].ud[0] = sx(kModels);
-        r[6].ud[0] = 6;
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, kLoadMDS, kSets[set].loaded)) // LoadMDSFile(..., CDataAlloc2<1> *, ...)
-            return;
-    setLoaded:
-        r[1].ud[0] = 0x1df0000;
-        word(call, kSets[set].chara + 0xbc) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + kSets[set].attr);
-        if (call.callGuest(8, kFrameAttr, kSets[set].constructed))
-            return;
-    setAttr:
-        *Ptr<uint8_t>{call.ram, call.sp() + kSets[set].attr + 8} = 0;
-        r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, kSets[set].chara + 0xbc));
-        r[5].ud[0] = sx(call.sp() + kSets[set].attr);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, kSetAttr, kSets[set].attributed))
-            return;
-    setDone:
-        if (set == 0)
-        {
-            set = 1;
-            goto setWait;
-        }
-        copy16(call, 0x1dd6400, call.sp() + 0x160);
-        r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(opChara(call.ram, 7).rootFrame);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1dddd28);
-        if (call.callGuest(8, 0x128700, 0x1db5654)) // CFrame::SearchFrame
-            return;
-    found:
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x160);
-        if (call.callGuest(8, 0x128920, 0x1db5664)) // CFrame::ScaleBoundBox
-            return;
-    scaled:
-        if (call.callGuest(8, 0x1db58a0, 0x1db566c)) // InitDancerPos
-            return;
-    placed:
-        if (call.callGuest(8, kWaitLoading, 0x1db5674))
-            return;
-    waited:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1dddd30);
-        r[6] = {};
-        if (call.callGuest(8, kGetPackFile, 0x1db568c))
-            return;
-    modelFile:
-        r[4] = r[2];
-        r[5].ud[0] = 2;
-        r[6] = {};
-        if (call.callGuest(8, kLoadMDS2, 0x1db56a0)) // LoadMDSFile(..., int, int)
-            return;
-    modelLoaded:
-        r[1].ud[0] = 0x1e20000;
-        titleCloudSky(call.ram).rootFrame = r[2].uw[0];
-        f[12] = 0;
-        r[2].ud[0] = 0x42480000;
-        f[13] = 0x42480000; // 50
-        r[2].ud[0] = 0x41a00000;
-        f[14] = 0x41a00000; // 20
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = sx(0x1e1e4c0);
-        if (call.callGuest(8, 0x138fb0, 0x1db56cc)) // CCharacter::SetPosition
-            return;
-    positioned:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(0x1defeb0);
-        r[5].ud[0] = 0x3200;
-        if (call.callGuest(8, 0x1278a0, 0x1db56e0)) // CDataAlloc2<1>::Alloc
-            return;
-    allocated:
-        w.titleEffectBuffer = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6728));
-        r[5].ud[0] = sx(w.titleEffectBuffer);
-        r[6].ud[0] = 0x32;
-        if (call.callGuest(8, 0x164b20, 0x1db56f8)) // CEffectGroup::Initialize
-            return;
-    grouped:
-        r[4].ud[0] = sx(call.gpRelative(-0x6728));
-        if (call.callGuest(8, 0x164ac0, 0x1db5704)) // CEffectGroup::Clear
-            return;
-    cleared:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1dddd40);
-        r[6] = {};
-        if (call.callGuest(8, kGetPackFile, 0x1db571c))
-            return;
-    lastFile:
-        r[4] = r[2];
-        r[5].ud[0] = 2;
-        r[6] = {};
-        if (call.callGuest(8, kLoadMDS2, 0x1db5730))
-            return;
-    lastLoaded:
-        w.titleShadowModel = r[2].uw[0];
-        call.close(0x170, saves);
+        *Pointer<Quad>(frame + 0x160) = *Pointer<Quad>(0x1dd6400);
+        CFrame_ScaleBoundBox(CFrame_SearchFrame(opChara(g_machine.ram, 7).rootFrame, 0x1dddd28), frame + 0x160);
+        InitDancerPos();
+        wait_now_loading_vsync();
+        titleCloudSky().rootFrame = LoadMDSFile(GetPackFile2(w.readBuffer, 0x1dddd30, 0), 2, 0);
+        CCharacter_SetPosition3(0x1e1e4c0, 0.0f, 50.0f, 20.0f);
+        w.titleEffectBuffer = CDataAlloc2_1_Alloc(0x1defeb0, 12800);
+        CEffectGroup_Initialize(2765000, w.titleEffectBuffer, 50);
+        CEffectGroup_Clear(2765000);
+        w.titleShadowModel = LoadMDSFile(GetPackFile2(w.readBuffer, 0x1dddd40, 0), 2, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1db5420, 0x1db5450, 0x1db5488, 0x1db5494, 0x1db54bc, 0x1db5528, 0x1db5538, 0x1db5550,
-                       0x1db5570, 0x1db5584, 0x1db55a4, 0x1db55ac, 0x1db55bc, 0x1db55d4, 0x1db55f4, 0x1db5608,
-                       0x1db5628, 0x1db5654, 0x1db5664, 0x1db566c, 0x1db5674, 0x1db568c, 0x1db56a0, 0x1db56cc,
-                       0x1db56e0, 0x1db56f8, 0x1db5704, 0x1db571c, 0x1db5730);
     DC_OVERLAY_WAITS(title, 0x1db5420);
     // void DrawShadow(float x, float height, float z): the ambient light (0x1DD6790's colour) darkened by 10 x the
     // height, nothing when that leaves none, at most opAShade; the shadow model at (x, gp - 0x7C20 (0.05), z),
@@ -295,314 +119,101 @@ namespace dc::game
     }
 
     // void DataLoad(): the title's data read.
-    DC_OVERLAY_ROUTINE(title, 0x1dcb2b0, "DataLoad__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dcb2b0, "DataLoad__Fv", void, DataLoad, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        if (titleScript().dataLoad != 0xffffffff)
         {
-        case 0x1dcb2d4: goto L1dcb2d4;
-        case 0x1dcb2cc: goto L1dcb2cc;
-        case 0x1dcb30c: goto L1dcb30c;
-        case 0x1dcb32c: goto L1dcb32c;
-        case 0x1dcb34c: goto L1dcb34c;
-        case 0x1dcb36c: goto L1dcb36c;
-        case 0x1dcb38c: goto L1dcb38c;
-        case 0x1dcb3ac: goto L1dcb3ac;
-        case 0x1dcb3cc: goto L1dcb3cc;
-        case 0x1dcb3ec: goto L1dcb3ec;
-        case 0x1dcb40c: goto L1dcb40c;
-        case 0x1dcb42c: goto L1dcb42c;
-        case 0x1dcb324: goto L1dcb324;
-        case 0x1dcb344: goto L1dcb344;
-        case 0x1dcb364: goto L1dcb364;
-        case 0x1dcb384: goto L1dcb384;
-        case 0x1dcb3a4: goto L1dcb3a4;
-        case 0x1dcb3c4: goto L1dcb3c4;
-        case 0x1dcb3e4: goto L1dcb3e4;
-        case 0x1dcb404: goto L1dcb404;
-        case 0x1dcb424: goto L1dcb424;
-        case 0x1dcb444: goto L1dcb444;
-        case 0x1dcb468: goto L1dcb468;
-        case 0x1dcb460: goto L1dcb460;
-        case 0x1dcb478: goto L1dcb478;
-        case 0x1dcb4a8: goto L1dcb4a8;
-        case 0x1dcb4b8: goto L1dcb4b8;
-        case 0x1dcb4c8: goto L1dcb4c8;
-        case 0x1dcb4d8: goto L1dcb4d8;
-        case 0x1dcb4e8: goto L1dcb4e8;
-        case 0x1dcb4f8: goto L1dcb4f8;
-        case 0x1dcb508: goto L1dcb508;
-        case 0x1dcb518: goto L1dcb518;
-        case 0x1dcb528: goto L1dcb528;
-        case 0x1dcb538: goto L1dcb538;
-        case 0x1dcb4b0: goto L1dcb4b0;
-        case 0x1dcb4c0: goto L1dcb4c0;
-        case 0x1dcb4d0: goto L1dcb4d0;
-        case 0x1dcb4e0: goto L1dcb4e0;
-        case 0x1dcb4f0: goto L1dcb4f0;
-        case 0x1dcb500: goto L1dcb500;
-        case 0x1dcb510: goto L1dcb510;
-        case 0x1dcb520: goto L1dcb520;
-        case 0x1dcb530: goto L1dcb530;
-        case 0x1dcb540: goto L1dcb540;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(titleScript(call.ram).dataLoad);
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            for (;;)
+            do
             {
-            L1dcb2cc:
-                if (call.callGuest(8, 0x13ee30, 0x1dcb2d4)) // ReadBGSync
-                    return;
-            L1dcb2d4:
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dcb2cc))
-                    return;
+            } while (turn(ReadBGSync()));
+        }
+        int dataLoad = titleScript().dataLoad;
+        if (uint32_t(dataLoad) < 10)
+        {
+            jumpTable();
+            switch (dataLoad)
+            {
+            case 0:
+                LoadFile(0x1ddffb0, w.readBuffer, 0);
+                break;
+            case 1:
+                LoadFileBG(0x1ddffd0, w.readBuffer, 0);
+                break;
+            case 2:
+                LoadFileBG(0x1ddfff0, w.readBuffer, 0);
+                break;
+            case 3:
+                LoadFileBG(0x1de0010, w.readBuffer, 0);
+                break;
+            case 4:
+                LoadFileBG(0x1de0030, w.readBuffer, 0);
+                break;
+            case 5:
+                LoadFileBG(0x1de0050, w.readBuffer, 0);
+                break;
+            case 6:
+                LoadFileBG(0x1de0070, w.readBuffer, 0);
+                break;
+            case 7:
+                LoadFileBG(0x1de0090, w.readBuffer, 0);
+                break;
+            case 8:
+                LoadFileBG(0x1de00b0, w.readBuffer, 0);
+                break;
+            default:
+                LoadFileBG(0x1de00d0, w.readBuffer, 0);
+                break;
             }
         }
-        r[1].ud[0] = 0x1e30000;
-        r[5].ud[0] = sx(titleScript(call.ram).dataLoad);
-        r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        titleScript().dataLoad = -1;
+        if (titleScript().initAct != 0xffffffff)
         {
-            r[3].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de0110;
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
+            do
             {
-                const uint32_t target = r[3].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x1dcb30c: goto L1dcb30c;
-                case 0x1dcb32c: goto L1dcb32c;
-                case 0x1dcb34c: goto L1dcb34c;
-                case 0x1dcb36c: goto L1dcb36c;
-                case 0x1dcb38c: goto L1dcb38c;
-                case 0x1dcb3ac: goto L1dcb3ac;
-                case 0x1dcb3cc: goto L1dcb3cc;
-                case 0x1dcb3ec: goto L1dcb3ec;
-                case 0x1dcb40c: goto L1dcb40c;
-                case 0x1dcb42c: goto L1dcb42c;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L1dcb30c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1ddffb0;
-            r[6] = {};
-            if (call.callGuest(8, 0x13f360, 0x1dcb324)) // LoadFile
-                return;
-        L1dcb324:
-            goto L1dcb444;
-        L1dcb32c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1ddffd0;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb344)) // LoadFileBG
-                return;
-        L1dcb344:
-            goto L1dcb444;
-        L1dcb34c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1ddfff0;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb364)) // LoadFileBG
-                return;
-        L1dcb364:
-            goto L1dcb444;
-        L1dcb36c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de0010;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb384)) // LoadFileBG
-                return;
-        L1dcb384:
-            goto L1dcb444;
-        L1dcb38c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de0030;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb3a4)) // LoadFileBG
-                return;
-        L1dcb3a4:
-            goto L1dcb444;
-        L1dcb3ac:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de0050;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb3c4)) // LoadFileBG
-                return;
-        L1dcb3c4:
-            goto L1dcb444;
-        L1dcb3cc:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de0070;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb3e4)) // LoadFileBG
-                return;
-        L1dcb3e4:
-            goto L1dcb444;
-        L1dcb3ec:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de0090;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb404)) // LoadFileBG
-                return;
-        L1dcb404:
-            goto L1dcb444;
-        L1dcb40c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de00b0;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb424)) // LoadFileBG
-                return;
-        L1dcb424:
-            goto L1dcb444;
-        L1dcb42c:
-            r[5].ud[0] = sx(w.readBuffer);
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de00d0;
-            r[6] = {};
-            if (call.callGuest(8, 0x13eab0, 0x1dcb444)) // LoadFileBG
-                return;
+            } while (turn(ReadBGSync()));
+            StartReadBG();
         }
-    L1dcb444:
-        r[4].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1e30000;
-        titleScript(call.ram).dataLoad = r[4].uw[0];
-        r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(titleScript(call.ram).initAct);
-        if (r[3].ud[0] != r[4].ud[0])
+        int initAct = titleScript().initAct;
+        if (uint32_t(initAct) < 10)
         {
-            for (;;)
+            jumpTable();
+            switch (initAct)
             {
-            L1dcb460:
-                if (call.callGuest(8, 0x13ee30, 0x1dcb468)) // ReadBGSync
-                    return;
-            L1dcb468:
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dcb460))
-                    return;
+            case 0:
+                InitProcA();
+                break;
+            case 1:
+                InitProcB();
+                break;
+            case 2:
+                InitProcC();
+                break;
+            case 3:
+                InitProcD();
+                break;
+            case 4:
+                InitProcE();
+                break;
+            case 5:
+                InitProcF();
+                break;
+            case 6:
+                InitProcG();
+                break;
+            case 7:
+                InitProcH();
+                break;
+            case 8:
+                InitProcI();
+                break;
+            default:
+                InitProcTitle();
+                break;
             }
-            if (call.callGuest(8, 0x13ecc0, 0x1dcb478)) // StartReadBG
-                return;
         }
-    L1dcb478:
-        r[1].ud[0] = 0x1e30000;
-        r[5].ud[0] = sx(titleScript(call.ram).initAct);
-        r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[3].ud[0] = 0x1de0000;
-            r[4].ud[0] = 0x1de00e0;
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-            {
-                const uint32_t target = r[3].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x1dcb4a8: goto L1dcb4a8;
-                case 0x1dcb4b8: goto L1dcb4b8;
-                case 0x1dcb4c8: goto L1dcb4c8;
-                case 0x1dcb4d8: goto L1dcb4d8;
-                case 0x1dcb4e8: goto L1dcb4e8;
-                case 0x1dcb4f8: goto L1dcb4f8;
-                case 0x1dcb508: goto L1dcb508;
-                case 0x1dcb518: goto L1dcb518;
-                case 0x1dcb528: goto L1dcb528;
-                case 0x1dcb538: goto L1dcb538;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L1dcb4a8:
-            if (call.callGuest(8, 0x1dcb560, 0x1dcb4b0)) // InitProcA
-                return;
-        L1dcb4b0:
-            goto L1dcb540;
-        L1dcb4b8:
-            if (call.callGuest(8, 0x1dcc570, 0x1dcb4c0)) // InitProcB
-                return;
-        L1dcb4c0:
-            goto L1dcb540;
-        L1dcb4c8:
-            if (call.callGuest(8, 0x1dcd460, 0x1dcb4d0)) // InitProcC
-                return;
-        L1dcb4d0:
-            goto L1dcb540;
-        L1dcb4d8:
-            if (call.callGuest(8, 0x1dcde60, 0x1dcb4e0)) // InitProcD
-                return;
-        L1dcb4e0:
-            goto L1dcb540;
-        L1dcb4e8:
-            if (call.callGuest(8, 0x1dce6a0, 0x1dcb4f0)) // InitProcE
-                return;
-        L1dcb4f0:
-            goto L1dcb540;
-        L1dcb4f8:
-            if (call.callGuest(8, 0x1dcee10, 0x1dcb500)) // InitProcF
-                return;
-        L1dcb500:
-            goto L1dcb540;
-        L1dcb508:
-            if (call.callGuest(8, 0x1dcf720, 0x1dcb510)) // InitProcG
-                return;
-        L1dcb510:
-            goto L1dcb540;
-        L1dcb518:
-            if (call.callGuest(8, 0x1dcfef0, 0x1dcb520)) // InitProcH
-                return;
-        L1dcb520:
-            goto L1dcb540;
-        L1dcb528:
-            if (call.callGuest(8, 0x1dd0ca0, 0x1dcb530)) // InitProcI
-                return;
-        L1dcb530:
-            goto L1dcb540;
-        L1dcb538:
-            if (call.callGuest(8, 0x1dd1760, 0x1dcb540)) // InitProcTitle
-                return;
-        }
-    L1dcb540:
-        r[3].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1e30000;
-        titleScript(call.ram).initAct = r[3].uw[0];
-    out:
-        call.close(0x10, saves);
+        titleScript().initAct = -1;
     }
-    DC_OVERLAY_RESUMES(title, 0x1dcb2b0, 0x1dcb2d4, 0x1dcb2cc, 0x1dcb30c, 0x1dcb32c, 0x1dcb34c, 0x1dcb36c, 0x1dcb38c,
-                              0x1dcb3ac, 0x1dcb3cc, 0x1dcb3ec, 0x1dcb40c, 0x1dcb42c, 0x1dcb324, 0x1dcb344, 0x1dcb364,
-                              0x1dcb384, 0x1dcb3a4, 0x1dcb3c4, 0x1dcb3e4, 0x1dcb404, 0x1dcb424, 0x1dcb444, 0x1dcb468,
-                              0x1dcb460, 0x1dcb478, 0x1dcb4a8, 0x1dcb4b8, 0x1dcb4c8, 0x1dcb4d8, 0x1dcb4e8, 0x1dcb4f8,
-                              0x1dcb508, 0x1dcb518, 0x1dcb528, 0x1dcb538, 0x1dcb4b0, 0x1dcb4c0, 0x1dcb4d0, 0x1dcb4e0,
-                              0x1dcb4f0, 0x1dcb500, 0x1dcb510, 0x1dcb520, 0x1dcb530, 0x1dcb540);
     DC_OVERLAY_WAITS(title, 0x1dcb2b0);
 
     // void InitProcTitle(): the title's process set up.

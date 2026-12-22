@@ -896,7 +896,7 @@ namespace dc::game
         int funcNo = CMemoryCardAccess_GetFuncNo(self);
         if (uint32_t(funcNo) >= 15)
             return 0;
-        switch (int(*Pointer<uint32_t>((funcNo << 2) + 0x29e8b0)))
+        switch (funcNo)
         {
         case 0:
         case 1:

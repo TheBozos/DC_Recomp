@@ -45,466 +45,132 @@ namespace dc::game
     // int BtMapJumpLoad(char *name): s3 the name, s0 the floor band (then the work buffer it borrows), s1 the
     // message buffer (then a character index), s2 the characters; sp + 0x50 the map data's path, + 0x90 the
     // config's, + 0xD0 the messages', + 0x110 a frame attribute, + 0x178 / + 0x17C the files' sizes.
-    DC_ROUTINE(0x1b20e0, "BtMapJumpLoad__FPc", calls, none)
+    DC_FUNCTION(0x1b20e0, "BtMapJumpLoad__FPc", void, BtMapJumpLoad, (int name))
     {
-        auto &r = call.ctx->r;
+        Frame<0x180> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto text = [&](uint32_t target, uint32_t at, uint32_t string, uint32_t ret) {
-            r[4].ud[0] = sx(call.sp() + at);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(string);
-            return call.callGuest(8, target, ret);
-        };
-        const auto withName = [&](uint32_t target, uint32_t at, uint32_t ret) {
-            r[4].ud[0] = sx(call.sp() + at);
-            r[5] = r[19];
-            return call.callGuest(8, target, ret);
-        };
-        // LoadMDSFilePack / LoadCollisionFilePack(work, name, the map's allocator).
-        const auto pack = [&](uint32_t target, uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(world().readBuffer);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(name);
-            r[2].ud[0] = 0x1f00000;
-            r[6].ud[0] = sx(kMapAlloc);
-            return call.callGuest(8, target, ret);
-        };
-        // The floor's (nowDngMap) 0x10000 - 0x4398 + n words.
-        const auto floorWord = [&](uint32_t off, int base) -> uint32_t & {
-            r[base].ud[0] = sx(world().nowDngMap);
-            r[1].ud[0] = sx(r[base].uw[0] + 0x10000u);
-            return word(call, r[1].uw[0] + off);
-        };
-        // CFrame::SetAttr(the floor's model, &attr, 1, 0).
-        const auto setAttr = [&](uint32_t off, uint32_t ret) {
-            r[4].ud[0] = sx(floorWord(off, 2));
-            r[5].ud[0] = sx(call.sp() + 0x110);
-            r[6].ud[0] = 1;
-            r[7] = {};
-            return call.callGuest(8, 0x128b50, ret);
-        };
-        // CMotionModel::LoadPack(model, work, name, the map's allocator twice, info, 0).
-        const auto motion = [&](uint32_t model, uint32_t name, uint32_t info, uint32_t ret) {
-            r[2].ud[0] = 0x1eb0000;
-            r[4].ud[0] = sx(model);
-            r[5].ud[0] = sx(world().readBuffer);
-            r[2].ud[0] = 0x2a0000;
-            r[6].ud[0] = sx(name);
-            r[2].ud[0] = 0x1f00000;
-            r[7].ud[0] = sx(kMapAlloc);
-            r[2].ud[0] = 0x1f00000;
-            r[8].ud[0] = sx(kMapAlloc);
-            r[2].ud[0] = 0x1dc0000;
-            r[9].ud[0] = sx(info);
-            r[10] = {};
-            return call.callGuest(8, 0x1b6a30, ret);
-        };
-        // printf(format, the allocator's start + 16 x used, used, size).
-        const auto memory = [&](uint32_t alloc, uint32_t format, uint32_t ret) {
-            r[1].ud[0] = 0x1f00000;
-            r[7].ud[0] = sx(word(call, alloc + 0xc));
-            r[1].ud[0] = 0x1f00000;
-            r[6].ud[0] = sx(word(call, alloc + 8));
-            r[3].ud[0] = sx(r[6].uw[0] << 4);
-            r[1].ud[0] = 0x1f00000;
-            r[5].ud[0] = sx(word(call, alloc) + r[3].uw[0]);
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(format);
-            return call.callGuest(8, 0x104698, ret);
-        };
-        switch (call.from)
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int dungeon = int8_t(dunStatus->dungeon);
+        int floor2 = int8_t(dunStatus->floor);
+        if (dungeon >= 6)
         {
-        case 0x1b21ac: goto messagesNamed;
-        case 0x1b21d0: goto messagesNamed;
-        case 0x1b21e4: goto messagesRead;
-        case 0x1b21ec: goto messagesWaited;
-        case 0x1b2200: goto messagesSet;
-        case 0x1b2224: goto messagesKept;
-        case 0x1b2234: goto messagesAligned;
-        case 0x1b224c: goto texturesDeleted;
-        case 0x1b2260: goto monstersCleaned;
-        case 0x1b228c: goto compared;
-        case 0x1b22c0: goto named;
-        case 0x1b22e4: goto character;
-        case 0x1b2300: goto characterReset;
-        case 0x1b2364: goto submap;
-        case 0x1b2370: goto part;
-        case 0x1b23b4: goto object;
-        case 0x1b2400: goto mapPath1;
-        case 0x1b2410: goto mapPath2;
-        case 0x1b2424: goto mapPath3;
-        case 0x1b2438: goto configPath1;
-        case 0x1b2448: goto configPath2;
-        case 0x1b245c: goto configPath3;
-        case 0x1b2468: goto configParsed;
-        case 0x1b2480: goto mapRead;
-        case 0x1b2488: goto mapWaited;
-        case 0x1b24b0: goto overPrinted;
-        case 0x1b24bc: goto sized;
-        case 0x1b24d0: goto images;
-        case 0x1b24e0: goto models;
-        case 0x1b24ec: goto attr;
-        case 0x1b2520: goto box0;
-        case 0x1b254c: goto boxT;
-        case 0x1b2578: goto boxA;
-        case 0x1b25ac: goto boxAttr0;
-        case 0x1b25d0: goto boxAttrT;
-        case 0x1b25ec: goto smallBox0;
-        case 0x1b2618: goto smallBoxT;
-        case 0x1b2644: goto smallBoxA;
-        case 0x1b2678: goto smallBoxAttr0;
-        case 0x1b269c: goto smallBoxAttrT;
-        case 0x1b26d4: goto motionSmall;
-        case 0x1b270c: goto motionBig;
-        case 0x1b2764: goto totalPrinted;
-        case 0x1b2794: goto mapPrinted;
-        case 0x1b27c4: goto monstersPrinted;
-        default: break;
+            if (floor2 >= 20)
+                dungeon++;
+            if (floor2 >= 40)
+                dungeon++;
+            if (floor2 >= 60)
+                dungeon++;
+            if (floor2 >= 80)
+                dungeon++;
         }
-        call.open(0x180, saves);
-        r[19] = r[4];
-        r[4].ud[0] = sx(world().dunStatus);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0]))));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[4].uw[0]))));
-        r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        if (dungeon != w.mapJumpMessages)
         {
-            for (const int64_t band : {20, 40, 60, 80})
-            {
-                r[2].ud[0] = sd(r[3].ud[0]) < band ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    r[16].ud[0] = sx(r[16].uw[0] + 1);
-            }
-        }
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.mapJumpMessages));
-        if (r[16].ud[0] != r[2].ud[0])
-        {
-            r[1].ud[0] = 0x1f00000;
-            btSteebMesBuffer(call.ram).used = 0;
-            r[1].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(btSteebMesBuffer(call.ram).used);
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[1].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(btSteebMesBuffer(call.ram).base);
-            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0]))));
-            r[2].ud[0] = 6;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[6].ud[0] = sx(r[16].uw[0] - 5);
-                r[7].ud[0] = sx(world().languageCode);
-                if (text(0x105058, 0xd0, 0x29b560, 0x1b21ac)) // sprintf "dun/message/ww_mes/steve07_%d_%d.mes"
-                    return;
-            }
+            btSteebMesBuffer().used = 0;
+            int n = btSteebMesBuffer().base + (btSteebMesBuffer().used << 4);
+            if (int8_t(dunStatus->dungeon) == 6)
+                sprintf(int(frame + 0xd0), int(0x29b560), int(dungeon - 5), int(w.languageCode));
             else
-            {
-                r[6].ud[0] = sx(r[16].uw[0] + 1);
-                r[7].ud[0] = sx(world().languageCode);
-                if (text(0x105058, 0xd0, 0x29b590, 0x1b21d0)) // "dun/message/ww_mes/steve0%d_%d.mes"
-                    return;
-            }
-        messagesNamed:
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x178);
-            if (call.callGuest(8, 0x13f360, 0x1b21e4)) // LoadFile
-                return;
-        messagesRead:
-            if (call.callGuest(8, 0x153f70, 0x1b21ec)) // wait_now_loading_vsync
-                return;
-        messagesWaited:
-            r[2].ud[0] = 0x1ec0000;
-            r[4].ud[0] = sx(0x1eb93a0);
-            r[5] = r[17];
-            if (call.callGuest(8, 0x14da00, 0x1b2200)) // ClsMes::SetBuff
-                return;
-        messagesSet:
-            r[2].ud[0] = sx(local(0x178));
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6) + 1) << 6);
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-            r[2].ud[0] = 0x1f00000;
-            r[4].ud[0] = sx(kMesAlloc);
-            if (call.callGuest(8, 0x1278a0, 0x1b2224)) // CDataAlloc2<1>::Alloc
-                return;
-        messagesKept:
-            r[2].ud[0] = 0x1f00000;
-            r[4].ud[0] = sx(kMesAlloc);
-            if (call.callGuest(8, 0x127980, 0x1b2234)) // CDataAlloc2<1>::Align64
-                return;
-        messagesAligned:
-            w.mapJumpMessages = static_cast<int32_t>(r[16].uw[0]);
+                sprintf(int(frame + 0xd0), int(0x29b590), int(dungeon + 1), int(w.languageCode));
+            LoadFile(frame + 0xd0, n, frame + 0x178);
+            wait_now_loading_vsync();
+            ClsMes_SetBuff(0x1eb93a0, n);
+            CDataAlloc2_1_Alloc(kMesAlloc, (((int(*Pointer<uint32_t>(frame + 0x178)) >> 6) + 1) << 6) >> 4);
+            CDataAlloc2_1_Align64(kMesAlloc);
+            w.mapJumpMessages = dungeon;
         }
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(0x1c75870);
-        r[5].ud[0] = 0x2a;
-        if (call.callGuest(8, 0x133700, 0x1b224c)) // CTextureManager::DeleteTextureBlock
+        CTextureManager_DeleteTextureBlock(0x1c75870, 42);
+        CMonstorUnit_CleanViewMonstor(0x1df87d0, 0);
+        w.nowDngMap = 0x1dc4be0;
+        w.dunEventMan = 0x1df36b0;
+        if (!strcmp(kMapName, name) && w.mapJumpLoaded)
             return;
-    texturesDeleted:
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(0x1df87d0);
-        r[5] = {};
-        if (call.callGuest(8, 0x1df9f0, 0x1b2260)) // CMonstorUnit::CleanViewMonstor
-            return;
-    monstersCleaned:
-        r[2].ud[0] = 0x1dc0000;
-        world().nowDngMap = 0x1dc4be0;
-        r[2].ud[0] = 0x1df0000;
-        world().dunEventMan = 0x1df36b0;
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(kMapName);
-        r[5] = r[19];
-        if (call.callGuest(8, 0x105420, 0x1b228c)) // strcmp
-            return;
-    compared:
-        if (r[2].ud[0] == 0)
+        strcpy(kMapName, name);
+        mapModelBuffer().used = 0;
+        int readBuffer = w.readBuffer;
+        w.readBuffer = w.dunDataBuffer;
+        Pointer<DranMapField> nowDranMapField(w.nowDranMapField);
+        for (int i = 0; turn(i < 12); i++)
         {
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.mapJumpLoaded));
-            if (r[2].ud[0] != 0)
-            {
-                r[2] = {};
-                goto out;
-            }
+            Pointer<CCharacter> character(nowDranMapField.address + i * 4528);
+            callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->initialize, int(character.address));
+            Pointer<DranMapField> dranMapField2((i << 2) + nowDranMapField.address);
+            dranMapField2->colFrames[0] = 0;
+            dranMapField2->pieceStates[0] = 3;
         }
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(kMapName);
-        r[5] = r[19];
-        if (call.callGuest(8, 0x105568, 0x1b22c0)) // strcpy
-            return;
-    named:
-        r[1].ud[0] = 0x1f00000;
-        mapModelBuffer(call.ram).used = 0;
-        r[16].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = sx(w.dunDataBuffer);
-        world().readBuffer = r[2].uw[0];
-        r[18].ud[0] = sx(world().nowDranMapField);
-        r[17] = {};
-        goto charactersTest;
-        for (;;)
+        nowDranMapField->modelCount = 0;
+        nowDranMapField->colCount = 0;
+        CDungeonMap_initSubmap(0x1dc4be0, kMapAlloc);
+        for (int i2 = 0; turn(i2 < 64); i2++)
         {
-        character:
-            r[2].ud[0] = 0x11b0;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
-            if (call.callGuest(8, r[25].uw[0], 0x1b2300)) // the character's reset
-                return;
-        characterReset:
-            r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] + 0xffffd440u) = 0;
-            r[2].ud[0] = 3;
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] + 0xffffd470u) = r[2].uw[0];
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-        charactersTest:
-            r[2].ud[0] = sd(r[17].ud[0]) < 12 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b22e4))
-                return;
+            Pointer<CDungeonEvent> dungeonEvent((i2 << 6) + 0x1df36b0);
+            *Pointer<uint8_t>(dungeonEvent.address) = 0;
+            dungeonEvent->word20 = -1;
+            dungeonEvent->partsId = -1;
+            dungeonEvent->active = 0;
+            dungeonEvent->used = 0;
         }
-        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-        DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] + 0xffffd4a0u) = 0;
-        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-        DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] + 0xffffd4a4u) = 0;
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(0x1dc4be0);
-        r[2].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(kMapAlloc);
-        if (call.callGuest(8, 0x1cc0f0, 0x1b2364)) // CDungeonMap::initSubmap
-            return;
-    submap:
-        r[4] = {};
-        goto partsTest;
-        for (;;)
+        for (int i3 = 0; turn(i3 < 96); i3++)
         {
-        part:
-            r[2].ud[0] = 0x1df0000;
-            r[2].ud[0] = sx(0x1df36b0);
-            r[3].ud[0] = sx(r[2].uw[0] + (r[4].uw[0] << 6));
-            *Ptr<uint8_t>{call.ram, r[3].uw[0]} = 0;
-            r[2].ud[0] = sx(0xffffffff);
-            DC_MEMBER(CDungeonEvent, word20, call.ram, r[3].uw[0] + 0x20) = r[2].uw[0];
-            DC_MEMBER(CDungeonEvent, partsId, call.ram, r[3].uw[0] + 0x1c) = r[2].uw[0];
-            DC_MEMBER(CDungeonEvent, active, call.ram, r[3].uw[0] + 0x34) = 0;
-            DC_MEMBER(CDungeonEvent, used, call.ram, r[3].uw[0] + 0x3c) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        partsTest:
-            r[2].ud[0] = sd(r[4].ud[0]) < 64 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b2370))
-                return;
+            Pointer<CDungeonEventMan> dungeonEventMan((i3 << 6) + 0x1df36b0);
+            dungeonEventMan->slots[0].event = 0;
+            dungeonEventMan->slots[0].active = 0;
+            dungeonEventMan->slots[0].used = 0;
+            dungeonEventMan->slots[0].word30 = 0;
+            dungeonEventMan->slots[0].word3C = -1;
         }
-        r[4] = {};
-        goto objectsTest;
-        for (;;)
+        strcpy(frame + 0x50, 0x29b5b8);
+        strcat(frame + 0x50, name);
+        strcat(frame + 0x50, 0x29b5c8);
+        strcpy(frame + 0x90, 0x29b5d0);
+        strcat(frame + 0x90, name);
+        strcat(frame + 0x90, 0x29b5d8);
+        TEIGIAnalyz(frame + 0x90);
+        *Pointer<uint32_t>(frame + 0x17c) = 0;
+        LoadFile(frame + 0x50, w.readBuffer, frame + 0x17c);
+        wait_now_loading_vsync();
+        int n2 = *Pointer<uint32_t>(frame + 0x17c);
+        if (n2 >= 6400000)
         {
-        object:
-            r[2].ud[0] = 0x1df0000;
-            r[3].ud[0] = sx(0x1df36b0u + (r[4].uw[0] << 6)); // the event manager's slot i
-            DC_MEMBER(CDungeonEventMan, slots[0].event, call.ram, r[3].uw[0] + 0x1000) = 0;
-            DC_MEMBER(CDungeonEventMan, slots[0].active, call.ram, r[3].uw[0] + 0x1034) = 0;
-            DC_MEMBER(CDungeonEventMan, slots[0].used, call.ram, r[3].uw[0] + 0x1038) = 0;
-            DC_MEMBER(CDungeonEventMan, slots[0].word30, call.ram, r[3].uw[0] + 0x1030) = 0;
-            r[2].ud[0] = sx(0xffffffff);
-            DC_MEMBER(CDungeonEventMan, slots[0].word3C, call.ram, r[3].uw[0] + 0x103c) = r[2].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        objectsTest:
-            r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1b23b4))
-                return;
+            printf(int(0x29b5e0), n2);
+            game_exit2(1);
         }
-        if (text(0x105568, 0x50, 0x29b5b8, 0x1b2400)) // strcpy "dun/mpd_pack/"
-            return;
-    mapPath1:
-        if (withName(0x1052f0, 0x50, 0x1b2410)) // strcat
-            return;
-    mapPath2:
-        if (text(0x1052f0, 0x50, 0x29b5c8, 0x1b2424)) // ".mpd"
-            return;
-    mapPath3:
-        if (text(0x105568, 0x90, 0x29b5d0, 0x1b2438)) // "dun/"
-            return;
-    configPath1:
-        if (withName(0x1052f0, 0x90, 0x1b2448))
-            return;
-    configPath2:
-        if (text(0x1052f0, 0x90, 0x29b5d8, 0x1b245c)) // ".cfg"
-            return;
-    configPath3:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x1ce090, 0x1b2468)) // TEIGIAnalyz
-            return;
-    configParsed:
-        local(0x17c) = 0;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[6].ud[0] = sx(call.sp() + 0x17c);
-        if (call.callGuest(8, 0x13f360, 0x1b2480)) // LoadFile
-            return;
-    mapRead:
-        if (call.callGuest(8, 0x153f70, 0x1b2488))
-            return;
-    mapWaited:
-        r[5].ud[0] = sx(local(0x17c));
-        r[2].ud[0] = 0x61a800;
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x29b5e0);
-            if (call.callGuest(8, 0x104698, 0x1b24b0)) // printf "MAPDATA BUFFER OVER!! %d\n"
-                return;
-        overPrinted:
-            r[4].ud[0] = 1;
-            if (call.callGuest(8, 0x101770, 0x1b24bc)) // exit
-                return;
-        }
-    sized:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(kMapAlloc);
-        if (call.callGuest(8, 0x1ce450, 0x1b24d0)) // TEIGIImgLoad
-            return;
-    images:
-        r[4].ud[0] = sx(world().readBuffer);
-        r[5] = {};
-        if (call.callGuest(8, 0x1ce9f0, 0x1b24e0)) // TEIGIMdsLoad
-            return;
-    models:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x127d40, 0x1b24ec)) // CFrameAttr::CFrameAttr
-            return;
-    attr:
-        r[2].ud[0] = 1;
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x11c} = 1;
-        r[2].ud[0] = 0x42c80000;
-        local(0x114) = 0x42c80000; // 100.0f
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x118} = 0;
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x11b} = 0;
-        if (pack(0x1b6d70, 0x29b600, 0x1b2520)) // LoadMDSFilePack "ibox_0.mds"
-            return;
-    box0:
-        floorWord(0xffffbc68u, 3) = r[2].uw[0];
-        if (pack(0x1b6d70, 0x29b610, 0x1b254c)) // "ibox_t.mds"
-            return;
-    boxT:
-        floorWord(0xffffbc64u, 3) = r[2].uw[0];
-        if (pack(0x1b6e00, 0x29b620, 0x1b2578)) // LoadCollisionFilePack "ibox_a.mds"
-            return;
-    boxA:
-        floorWord(0xffffbc6cu, 3) = r[2].uw[0];
-        if (setAttr(0xffffbc68u, 0x1b25ac))
-            return;
-    boxAttr0:
-        if (setAttr(0xffffbc64u, 0x1b25d0))
-            return;
-    boxAttrT:
-        if (pack(0x1b6d70, 0x29b630, 0x1b25ec)) // "iboxs_0.mds"
-            return;
-    smallBox0:
-        floorWord(0xffffbc74u, 3) = r[2].uw[0];
-        if (pack(0x1b6d70, 0x29b640, 0x1b2618)) // "iboxs_t.mds"
-            return;
-    smallBoxT:
-        floorWord(0xffffbc70u, 3) = r[2].uw[0];
-        if (pack(0x1b6e00, 0x29b650, 0x1b2644)) // "iboxs_a.mds"
-            return;
-    smallBoxA:
-        floorWord(0xffffbc78u, 3) = r[2].uw[0];
-        if (setAttr(0xffffbc74u, 0x1b2678))
-            return;
-    smallBoxAttr0:
-        if (setAttr(0xffffbc70u, 0x1b269c))
-            return;
-    smallBoxAttrT:
-        if (motion(0x1eb5e50, 0x29b660, 0x1dc2510, 0x1b26d4)) // "dun/etc/itemget_s/d01i02m"
-            return;
-    motionSmall:
-        if (motion(0x1eb5f90, 0x29b680, 0x1dc2530, 0x1b270c)) // "dun/etc/itemget_b/d01i01m"
-            return;
-    motionBig:
-        r[1].ud[0] = 0x1f00000;
-        r[4].ud[0] = sx(mapModelBuffer(call.ram).used);
-        r[1].ud[0] = 0x1f00000;
-        r[2].ud[0] = sx(mapModelBuffer(call.ram).base);
-        r[3].ud[0] = sx(r[2].uw[0] + (r[4].uw[0] << 4));
-        r[2].ud[0] = 0xa0000;
-        r[5].ud[0] = 0xa7f80;
-        r[1].ud[0] = 0x1f00000;
-        monstorModelBuffer(call.ram).base = r[3].uw[0];
-        r[1].ud[0] = 0x1f00000;
-        monstorModelBuffer(call.ram).size = r[5].uw[0] - r[4].uw[0];
-        r[1].ud[0] = 0x1f00000;
-        monstorModelBuffer(call.ram).used = 0;
-        world().readBuffer = r[16].uw[0];
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29b6a0);
-        if (call.callGuest(8, 0x104698, 0x1b2764)) // printf "TotalMem = %d\n"
-            return;
-    totalPrinted:
-        if (memory(kMapAlloc, 0x29b6b0, 0x1b2794)) // "MapVisualData   [%x]  %d/%d\n"
-            return;
-    mapPrinted:
-        if (memory(0x1f066d0, 0x29b6d0, 0x1b27c4)) // "MonstorData     [%x]  %d/%d\n"
-            return;
-    monstersPrinted:
-        r[2].ud[0] = 1;
+        TEIGIImgLoad(w.readBuffer, kMapAlloc);
+        TEIGIMdsLoad(w.readBuffer, 0);
+        CFrameAttr_construct(frame + 0x110);
+        *Pointer<uint8_t>(frame + 0x11c) = 1;
+        *Pointer<uint32_t>(frame + 0x114) = 0x42c80000;
+        *Pointer<uint8_t>(frame + 0x118) = 0;
+        *Pointer<uint8_t>(frame + 0x11b) = 0;
+        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b600, kMapAlloc);
+        *Pointer<uint32_t>(w.nowDngMap + 48232) = loadMDSFilePack;
+        int loadMDSFilePack2 = LoadMDSFilePack(w.readBuffer, 0x29b610, kMapAlloc);
+        *Pointer<uint32_t>(w.nowDngMap + 48228) = loadMDSFilePack2;
+        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x29b620, kMapAlloc);
+        *Pointer<uint32_t>(w.nowDngMap + 48236) = loadCollisionFilePack;
+        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48232), frame + 0x110, 1, 0);
+        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48228), frame + 0x110, 1, 0);
+        int loadMDSFilePack3 = LoadMDSFilePack(w.readBuffer, 0x29b630, kMapAlloc);
+        *Pointer<uint32_t>(w.nowDngMap + 48244) = loadMDSFilePack3;
+        int loadMDSFilePack4 = LoadMDSFilePack(w.readBuffer, 0x29b640, kMapAlloc);
+        *Pointer<uint32_t>(w.nowDngMap + 48240) = loadMDSFilePack4;
+        int loadCollisionFilePack2 = LoadCollisionFilePack(w.readBuffer, 0x29b650, kMapAlloc);
+        *Pointer<uint32_t>(w.nowDngMap + 48248) = loadCollisionFilePack2;
+        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48244), frame + 0x110, 1, 0);
+        CFrame_SetAttr(*Pointer<uint32_t>(w.nowDngMap + 48240), frame + 0x110, 1, 0);
+        CMotionModel_LoadPack(0x1eb5e50, w.readBuffer, 0x29b660, kMapAlloc, kMapAlloc, 0x1dc2510, 0);
+        CMotionModel_LoadPack(0x1eb5f90, w.readBuffer, 0x29b680, kMapAlloc, kMapAlloc, 0x1dc2530, 0);
+        int used = mapModelBuffer().used;
+        monstorModelBuffer().base = mapModelBuffer().base + (used << 4);
+        monstorModelBuffer().size = 688000 - used;
+        monstorModelBuffer().used = 0;
+        w.readBuffer = readBuffer;
+        printf(int(0x29b6a0), 688000);
+        int n3 = *Pointer<uint32_t>(0x1f06658);
+        printf(int(0x29b6b0), int(*Pointer<uint32_t>(kMapAlloc) + (n3 << 4)), n3, int(*Pointer<uint32_t>(0x1f0665c)));
+        int n4 = *Pointer<uint32_t>(0x1f066d8);
+        printf(int(0x29b6d0), int(*Pointer<uint32_t>(0x1f066d0) + (n4 << 4)), n4, int(*Pointer<uint32_t>(0x1f066dc)));
         w.mapJumpLoaded = 1;
-    out:
-        call.close(0x180, saves);
     }
-    DC_RESUMES(0x1b20e0, 0x1b21ac, 0x1b21d0, 0x1b21e4, 0x1b21ec, 0x1b2200, 0x1b2224, 0x1b2234, 0x1b224c, 0x1b2260,
-               0x1b228c, 0x1b22c0, 0x1b22e4, 0x1b2300, 0x1b2364, 0x1b2370, 0x1b23b4, 0x1b2400, 0x1b2410, 0x1b2424,
-               0x1b2438, 0x1b2448, 0x1b245c, 0x1b2468, 0x1b2480, 0x1b2488, 0x1b24b0, 0x1b24bc, 0x1b24d0, 0x1b24e0,
-               0x1b24ec, 0x1b2520, 0x1b254c, 0x1b2578, 0x1b25ac, 0x1b25d0, 0x1b25ec, 0x1b2618, 0x1b2644, 0x1b2678,
-               0x1b269c, 0x1b26d4, 0x1b270c, 0x1b2764, 0x1b2794, 0x1b27c4);
     DC_WAITS(0x1b20e0);
 
     // void EdMapJump(int, char *): a jump to another town map (its files read).

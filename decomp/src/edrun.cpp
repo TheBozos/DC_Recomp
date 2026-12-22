@@ -35,208 +35,90 @@ namespace dc::game
     // (0x1D3D1D0..0x1D3D61C) reset with the event, the point light and ambient saved (0x1D3D500, 0x1D3D580). With a
     // script (EdSetEventScript's): the event's simple parameters, the alloc kept (gp - 0x6DA8) and the event run; one
     // that is not running ends the event (simpleEvent set, the pad's repeat and menu mode off): false. Else true.
-    DC_ROUTINE(0x1973b0, "EdEventInit__FiP14CDataAlloc2<1>Pc", calls, v0)
+    DC_FUNCTION(0x1973b0, "EdEventInit__FiP14CDataAlloc2<1>Pc", int, EdEventInit, (int event, int alloc, int script))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1973fc: goto window;
-        case 0x197468: goto table;
-        case 0x197498: goto line;
-        case 0x1974c4: goto flag;
-        case 0x197518: goto pair;
-        case 0x197560: goto loaded;
-        case 0x1975e8: goto light;
-        case 0x1975f8: goto ambient;
-        case 0x197618: goto simple;
-        case 0x19762c: goto run;
-        case 0x19764c: goto repeatOff;
-        case 0x19765c: goto menuOff;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        if (r[18].ud[0] == 0)
-        {
-            r[2] = {};
-            goto out;
-        }
+        if (!script)
+            return 0;
         w.edEventInitWord = 0;
-        r[16] = {};
-        goto windowTest;
-        for (;;)
+        int n;
+        for (int i = 0; turn(i < 8); i++)
         {
-        window:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(0x1d3d3d0 + r[3].uw[0]);
-            r[17].ud[0] = sx(DC_ELEMENT(EdEventInfo, mesWin, call.ram, r[2].uw[0]));
-            if (r[17].ud[0] != 0)
+            Pointer<ClsMes> mesWin(Element(EdEventInfo, mesWin, uint32_t((i << 2) + 0x1d3d3d0)));
+            if (mesWin)
             {
-                DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
-                DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = 0xa;
-                DC_FIELD(ClsMes, lineCount, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, fade, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, fadeIn, call.ram, r[17].uw[0]) = 1;
-                f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[17].uw[0]);
-                DC_FIELD(ClsMes, textSpeed, call.ram, r[17].uw[0]) = f[0];
-                for (const uint32_t at : {0xacu, 0xb4u, 0xb8u, 0xbcu, 0xc0u})
-                    word(call, r[17].uw[0] + at) = 0;
-                r[2].ud[0] = 1;
-                r[4] = r[17];
-                if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
-                    return;
-            table:
-                DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]);
-                DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffffu;
-                r[2].ud[0] = 0x80;
-                DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
-                r[4] = {};
-                goto lineTest;
-                for (;;)
+                mesWin->cols = 70;
+                mesWin->rows = 10;
+                mesWin->lineCount = 0;
+                mesWin->textWidthPx = 0;
+                mesWin->textHeightPx = 0;
+                mesWin->fade = 0;
+                mesWin->fadeIn = 1;
+                mesWin->textSpeed = mesWin->textSpeedNormal;
+                *Pointer<uint32_t>(mesWin.address + 172) = 0;
+                *Pointer<uint32_t>(mesWin.address + 180) = 0;
+                *Pointer<uint32_t>(mesWin.address + 184) = 0;
+                *Pointer<uint32_t>(mesWin.address + 188) = 0;
+                *Pointer<uint32_t>(mesWin.address + 192) = 0;
+                ClsMes_InitMesWinTbl(mesWin);
+                mesWin->clutDefault = mesWin->clutNow;
+                mesWin->waitFrames = 0;
+                mesWin->pageFrames = 0;
+                mesWin->pageAutoFrames = 0;
+                mesWin->mesId = -1;
+                mesWin->alpha = 128;
+                for (int i2 = 0; turn(i2 < 10); i2++)
+                    mesWin->textVars[i2] = -1;
+                for (int i3 = 0; turn(i3 < 8); i3++)
+                    mesWin->numbers[i3] = 0;
+                mesWin->number = 0;
+                mesWin->numberSigned = 0;
+                mesWin->numberZero = 1;
+                mesWin->numberNarrow = 0;
+                mesWin->extraW = -1;
+                mesWin->extraH = -1;
+                mesWin->cursorLine = -1;
+                mesWin->cursorY = 0;
+                mesWin->cursorOnly = 0;
+                for (int i4 = 0; turn(i4 < 10); i4++)
                 {
-                line:
-                    r[3].ud[0] = sx(0xffffffffu);
-                    r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-                    DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                lineTest:
-                    r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x197498))
-                        return;
-                }
-                r[3] = {};
-                goto flagTest;
-                for (;;)
-                {
-                flag:
-                    r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
-                    DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708) = 0;
-                    r[3].ud[0] = sx(r[3].uw[0] + 1);
-                flagTest:
-                    r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 8 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1974c4))
-                        return;
-                }
-                DC_FIELD(ClsMes, number, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, numberSigned, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, numberZero, call.ram, r[17].uw[0]) = 1;
-                DC_FIELD(ClsMes, numberNarrow, call.ram, r[17].uw[0]) = 0;
-                r[2].ud[0] = sx(0xffffffffu);
-                DC_FIELD(ClsMes, extraW, call.ram, r[17].uw[0]) = 0xffffffffu;
-                DC_FIELD(ClsMes, extraH, call.ram, r[17].uw[0]) = 0xffffffffu;
-                DC_FIELD(ClsMes, cursorLine, call.ram, r[17].uw[0]) = 0xffffffffu;
-                DC_FIELD(ClsMes, cursorY, call.ram, r[17].uw[0]) = 0;
-                DC_FIELD(ClsMes, cursorOnly, call.ram, r[17].uw[0]) = 0;
-                r[4] = {};
-                goto pairTest;
-                for (;;)
-                {
-                pair:
-                    r[3].ud[0] = sx(0xffffffffu);
-                    r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
-                    DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0] + 0x1750) = r[3].uw[0];
-                    DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0] + 0x1754) = r[3].uw[0];
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                pairTest:
-                    r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x197518))
-                        return;
+                    n = (i4 << 3) + mesWin.address;
+                    Pointer<MesLinePos>(n + 5968)->x = -1;
+                    Member(MesLinePos, y, uint32_t(n + 5972)) = -1;
                 }
             }
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        windowTest:
-            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1973fc))
-                return;
         }
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(0x1d4a430);
-        r[5] = r[18];
-        if (call.callGuest(8, 0x23de10, 0x197560)) // CRunScript::reload
-            return;
-    loaded:
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).result = 0;
-        edEventInfo(call.ram).eventNo = r[20].uw[0];
-        for (const uint32_t a : {0x1d3d61cu, 0x1d3d4a8u, 0x1d3d214u})
-            word(call, a) = 0;
-        r[2].ud[0] = sx(0xffffffffu);
-        edEventInfo(call.ram).outsideNo = 0xffffffffu;
-        for (const uint32_t a : {0x1d3d4acu, 0x1d3d4d0u, 0x1d3d4f0u, 0x1d3d4b0u, 0x1d3d618u})
-            word(call, a) = 0;
-        r[2].ud[0] = 1;
-        edEventInfo(call.ram).mapJumpBgmStop = 1;
-        edEventInfo(call.ram).mapJumpBgmPlay = 1;
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(0x1d3d500);
-        r[5].ud[0] = sx(0x1d3d540);
-        if (call.callGuest(8, 0x12dcb0, 0x1975e8)) // MGGetPLight
-            return;
-    light:
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(0x1d3d580);
-        if (call.callGuest(8, 0x12dd30, 0x1975f8)) // MGGetAmbient
-            return;
-    ambient:
-        r[2].ud[0] = sx(w.edEventScriptSet);
-        if (r[2].ud[0] == 0)
+        CRunScript_reload(0x1d4a430, script);
+        edEventInfo().result = 0;
+        edEventInfo().eventNo = event;
+        *Pointer<uint32_t>(0x1d3d61c) = 0;
+        *Pointer<uint32_t>(0x1d3d4a8) = 0;
+        *Pointer<uint32_t>(0x1d3d214) = 0;
+        edEventInfo().outsideNo = -1;
+        *Pointer<uint32_t>(0x1d3d4ac) = 0;
+        *Pointer<uint32_t>(0x1d3d4d0) = 0;
+        *Pointer<uint32_t>(0x1d3d4f0) = 0;
+        *Pointer<uint32_t>(0x1d3d4b0) = 0;
+        *Pointer<uint32_t>(0x1d3d618) = 0;
+        edEventInfo().mapJumpBgmStop = 1;
+        edEventInfo().mapJumpBgmPlay = 1;
+        MGGetPLight(0x1d3d500, 0x1d3d540);
+        MGGetAmbient(0x1d3d580);
+        if (!w.edEventScriptSet)
+            return 0;
+        EdInitEventParamSimple();
+        w.edEventStack = alloc;
+        if (EdRunEvent(event, alloc) > 0)
         {
-            r[2] = {};
-            goto out;
+            w.simpleEvent = 0;
+            w.edSkip = 0;
+            return 1;
         }
-        if (call.callGuest(8, 0x196f00, 0x197618)) // EdInitEventParamSimple
-            return;
-    simple:
-        world().edEventStack = r[19].uw[0];
-        r[4] = r[20];
-        r[5] = r[19];
-        if (call.callGuest(8, 0x197770, 0x19762c)) // EdRunEvent
-            return;
-    run:
-        if (static_cast<int64_t>(r[2].ud[0]) > 0)
-        {
-            world().simpleEvent = 0;
-            world().edSkip = 0;
-            r[2].ud[0] = 1;
-            goto out;
-        }
-        r[2].ud[0] = 1;
-        world().simpleEvent = 1;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        if (call.callGuest(8, 0x12b8f0, 0x19764c)) // CGamePad::AutoRepeatOff
-            return;
-    repeatOff:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        if (call.callGuest(8, 0x12b930, 0x19765c)) // CGamePad::MenuModeOff
-            return;
-    menuOff:
-        r[2] = {};
-    out:
-        call.close(0x60, saves);
+        w.simpleEvent = 1;
+        CGamePad_AutoRepeatOff(kPad);
+        CGamePad_MenuModeOff(kPad);
+        return 0;
     }
-    DC_RESUMES(0x1973b0, 0x1973fc, 0x197468, 0x197498, 0x1974c4, 0x197518, 0x197560, 0x1975e8, 0x1975f8, 0x197618,
-               0x19762c, 0x19764c, 0x19765c);
     DC_WAITS(0x1973b0);
     // bool EdSetEventScript(char *script, char *messages, CDataAlloc2<1> *alloc): without a script, none set: false.
     // Else set; its stack (0x40 bytes) and calls (0x180) allocated and the script loaded into the runner (0x1D4A430,

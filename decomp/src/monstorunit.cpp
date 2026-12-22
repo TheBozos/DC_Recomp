@@ -140,4310 +140,1713 @@ namespace dc::game
     }
 
     // void CMonstorUnit::SetupBaseModel(int, int, int, CDataAlloc2<1> *): a monster's base model set up.
-    DC_ROUTINE(0x1dfe90, "SetupBaseModel__12CMonstorUnitFiiiP14CDataAlloc2<1>", calls, none)
+    DC_FUNCTION(0x1dfe90, "SetupBaseModel__12CMonstorUnitFiiiP14CDataAlloc2<1>", int, CMonstorUnit_SetupBaseModel, (Pointer<CMonstorUnit> self, int a1, int a2, int a3, Pointer<CDataAlloc2> a4))
     {
-        auto &r = call.ctx->r;
+        Frame<0x150> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Pointer<MonsterParams> monsterParams(a2 * 156 + 0x27fb00);
+        CFrameAttr_construct(frame + 0xe0);
+        Member(FrameAttributes, renderByte, frame + 0xec) = 1;
+        sprintf(int(frame + 0xa0), int(0x29cfc0), int(monsterParams.address), a3, int(a4.address));
+        LoadFile(frame + 0xa0, w.readBuffer, 0);
+        wait_now_loading_vsync();
+        int n = a1 * 13584;
+        int n2 = self.address + n;
+        Pointer<CCharacter> character(n2 + 160);
+        CCharacter_InitializeTexAnime(character, 0x1d88c80, 320);
+        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->loadPackData3, int(character.address), int(w.readBuffer), int(0x29cfd8), int(a4.address), 42, int(a4.address), 1, 0);
+        CFrame_SetAttr(Member(MonsterModel, charas[0].rootFrame, uint32_t(n2 + 348)), frame + 0xe0, 1, 64);
+        SetFrameAttr(Member(MonsterModel, charas[0].rootFrame, uint32_t(n2 + 348)), 1);
+        for (int i = 0; turn(i < 3); i++)
         {
-        case 0x1dfef8: goto L1dfef8;
-        case 0x1dff18: goto L1dff18;
-        case 0x1dff2c: goto L1dff2c;
-        case 0x1dff34: goto L1dff34;
-        case 0x1dff5c: goto L1dff5c;
-        case 0x1dff90: goto L1dff90;
-        case 0x1dffb0: goto L1dffb0;
-        case 0x1dffc0: goto L1dffc0;
-        case 0x1e0000: goto L1e0000;
-        case 0x1e0014: goto L1e0014;
-        case 0x1e001c: goto L1e001c;
-        case 0x1e0054: goto L1e0054;
-        case 0x1e0080: goto L1e0080;
-        case 0x1e0090: goto L1e0090;
-        case 0x1dffcc: goto L1dffcc;
-        case 0x1e00b8: goto L1e00b8;
-        case 0x1e00cc: goto L1e00cc;
-        case 0x1e00d4: goto L1e00d4;
-        case 0x1e011c: goto L1e011c;
-        case 0x1e0130: goto L1e0130;
-        case 0x1e0164: goto L1e0164;
-        case 0x1e01b8: goto L1e01b8;
-        case 0x1e01d4: goto L1e01d4;
-        case 0x1e022c: goto L1e022c;
-        case 0x1e0248: goto L1e0248;
-        default: break;
-        }
-        call.open(0x150, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[22] = r[7];
-        r[17] = r[8];
-        r[3].ud[0] = sx(((((r[6].uw[0] << 2) + r[6].uw[0]) << 3) - r[6].uw[0]) << 2);
-        r[2].ud[0] = 0x280000;
-        r[2].ud[0] = 0x27fb00;
-        r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x127d40, 0x1dfef8)) // C::__ct
-            return;
-    L1dfef8:
-        DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0xec) = static_cast<uint8_t>(1);
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29cfc0;
-        r[6] = r[20];
-        if (call.callGuest(8, 0x105058, 0x1dff18)) // sprintf
-            return;
-    L1dff18:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1dff2c)) // LoadFile
-            return;
-    L1dff2c:
-        if (call.callGuest(8, 0x153f70, 0x1dff34)) // wait_now_loading_vsync
-            return;
-    L1dff34:
-        r[2].ud[0] = 0x3510;
-        r[16].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-        r[23].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        r[21].ud[0] = sx(r[23].uw[0] + 0xa0);
-        r[4] = r[21];
-        r[2].ud[0] = 0x1d90000;
-        r[5].ud[0] = 0x1d88c80;
-        r[6].ud[0] = 0x140;
-        if (call.callGuest(8, 0x137ff0, 0x1dff5c)) // CCharacter::InitializeTexAnime
-            return;
-    L1dff5c:
-        r[4] = r[21];
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x2a0000;
-        r[6].ud[0] = 0x29cfd8;
-        r[7] = r[17];
-        r[8].ud[0] = 0x2a;
-        r[9] = r[17];
-        r[10].ud[0] = 1;
-        r[11] = {};
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData3, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]) + 0xc0));
-        if (call.callGuest(8, r[25].uw[0], 0x1dff90))
-            return;
-    L1dff90:
-        r[2] = r[23];
-        r[21].ud[0] = sx(r[2].uw[0] + 0x15c);
-        r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[2].uw[0] + 0x15c));
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x128b50, 0x1dffb0)) // C::SetAttr
-            return;
-    L1dffb0:
-        r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[21].uw[0]));
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x125ef0, 0x1dffc0)) // SetFrameAttr
-            return;
-    L1dffc0:
-        r[21] = {};
-        goto L1e0094;
-        for (;;)
-        {
-        L1dffcc:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, ((r[21].uw[0] << 4) + r[20].uw[0]) + 0x10)));
-            if (r[2].ud[0] != 0)
+            if (*Pointer<uint8_t>((i << 4) + monsterParams.address + 16))
             {
-                r[6].ud[0] = sx(r[20].uw[0] + ((r[21].uw[0] + 0x1) << 4));
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29cfc0;
-                if (call.callGuest(8, 0x105058, 0x1e0000)) // sprintf
-                    return;
-            L1e0000:
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[5].ud[0] = sx(world().readBuffer);
-                r[6] = {};
-                if (call.callGuest(8, 0x13f360, 0x1e0014)) // LoadFile
-                    return;
-            L1e0014:
-                if (call.callGuest(8, 0x153f70, 0x1e001c)) // wait_now_loading_vsync
-                    return;
-            L1e001c:
-                r[3].ud[0] = sx(r[21].uw[0] + 0x1);
-                r[2].ud[0] = 0x11b0;
-                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                r[3].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-                r[4].ud[0] = sx(r[3].uw[0] + 0xa0);
-                r[5].ud[0] = sx(world().readBuffer);
-                r[2].ud[0] = 0x2a0000;
-                r[6].ud[0] = 0x29cfd8;
-                r[7] = r[17];
-                r[8] = r[17];
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[3].uw[0] + 0x140) + 0xb4));
-                if (call.callGuest(8, r[25].uw[0], 0x1e0054))
-                    return;
-            L1e0054:
-                r[3].ud[0] = sx(r[16].uw[0] + r[19].uw[0]);
-                r[2].ud[0] = 0x11b0;
-                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[30].ud[0] = sx(r[2].uw[0] + 0x130c);
-                r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0] + 0x130c));
-                r[5].ud[0] = sx(call.sp() + 0xe0);
-                r[6].ud[0] = 1;
-                r[7].ud[0] = 0x40;
-                if (call.callGuest(8, 0x128b50, 0x1e0080)) // C::SetAttr
-                    return;
-            L1e0080:
-                r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[30].uw[0]));
-                r[5].ud[0] = 1;
-                if (call.callGuest(8, 0x125ef0, 0x1e0090)) // SetFrameAttr
-                    return;
+                sprintf(int(frame + 0xa0), int(0x29cfc0), int(monsterParams.address + ((i + 1) << 4)));
+                LoadFile(frame + 0xa0, w.readBuffer, 0);
+                wait_now_loading_vsync();
+                int n3 = n2 + (i + 1) * 4528;
+                callAt<void>(Pointer<CCharacterVtbl>(Member(CCharacter, vtable, uint32_t(n3 + 320)))->loadPackData, int(n3 + 160), int(w.readBuffer), int(0x29cfd8), int(a4.address), int(a4.address));
+                int n4 = i * 4528 + (n + self.address);
+                CFrame_SetAttr(Member(CCharacter, rootFrame, uint32_t(n4 + 4876)), frame + 0xe0, 1, 64);
+                SetFrameAttr(Member(CCharacter, rootFrame, uint32_t(n4 + 4876)), 1);
             }
-        L1e0090:
-            r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-        L1e0094:
-            r[2].ud[0] = sd(r[21].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dffcc))
-                return;
         }
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29cff0;
-        r[6].ud[0] = sx(r[20].uw[0] + 0x40);
-        if (call.callGuest(8, 0x105058, 0x1e00b8)) // sprintf
-            return;
-    L1e00b8:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6].ud[0] = sx(call.sp() + 0x14c);
-        if (call.callGuest(8, 0x13f360, 0x1e00cc)) // LoadFile
-            return;
-    L1e00cc:
-        if (call.callGuest(8, 0x153f70, 0x1e00d4)) // wait_now_loading_vsync
-            return;
-    L1e00d4:
-        r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[17].uw[0]) + (DC_FIELD(CDataAlloc2, used, call.ram, r[17].uw[0]) << 4));
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xe3ac;
-        r[16].ud[0] = sx(((r[18].uw[0] << 2) + r[19].uw[0]) + r[1].uw[0]);
-        DC_ELEMENT(CMonstorUnit, baseData, call.ram, r[16].uw[0]) = r[3].uw[0];
-        r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x14c)) >> 6) + 0x1) << 6);
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[4] = r[17];
-        if (call.callGuest(8, 0x1278a0, 0x1e011c)) // CDataAlloc2_1_::Alloc
-            return;
-    L1e011c:
-        r[6].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x14c));
-        r[4].ud[0] = sx(DC_ELEMENT(CMonstorUnit, baseData, call.ram, r[16].uw[0]));
-        r[5].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x1033b0, 0x1e0130)) // memcpy
-            return;
-    L1e0130:
-        r[18].ud[0] = sx(((((r[18].uw[0] << 2) + r[18].uw[0]) << 3) - r[18].uw[0]) << 2);
-        r[2].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xde30;
-        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[5] = r[20];
-        r[6].ud[0] = 0x9c;
-        if (call.callGuest(8, 0x1033b0, 0x1e0164)) // memcpy
-            return;
-    L1e0164:
-        r[16].ud[0] = 2;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half078, call.ram, r[20].uw[0] + 0x78)));
-        if (r[2].ud[0] == r[16].ud[0])
+        sprintf(int(frame + 0xa0), int(0x29cff0), int(monsterParams.address + 64));
+        LoadFile(frame + 0xa0, w.readBuffer, frame + 0x14c);
+        wait_now_loading_vsync();
+        int n5 = (a1 << 2) + self.address + 0x1e3ac;
+        Element(CMonstorUnit, baseData, uint32_t(n5)) = a4->base + (a4->used << 4);
+        CDataAlloc2_1_Alloc(a4, (((int(Pointer<FileSize>(frame + 0x14c)->size) >> 6) + 1) << 6) >> 4);
+        memcpy(Element(CMonstorUnit, baseData, uint32_t(n5)), w.readBuffer, Pointer<FileSize>(frame + 0x14c)->size);
+        int n6 = a1 * 156;
+        memcpy(self.address + n6 + 0x1de30, monsterParams.address, 156);
+        int n7 = 2;
+        if (int16_t(monsterParams->half078) == 2)
+            n7 = 6;
+        int shot = int16_t(monsterParams->shot);
+        if (shot != -1)
         {
-            r[16].ud[0] = 6;
+            int eFFECT_PACK_Entry = CSHOT_EFFECT_PACK_Entry(w.dunMonsterData, Element(MonsterShotEffects, effects, uint32_t((shot << 2) + 0x27fa70)), w.readBuffer, a3, a4, n7);
+            if (eFFECT_PACK_Entry == -1)
+                printf(int(0x29d010));
+            else
+                Member(MonsterParams, shot, uint32_t(n6 + self.address + 0x1de98)) = eFFECT_PACK_Entry;
         }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, shot, call.ram, r[20].uw[0] + 0x68)));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] != r[2].ud[0])
+        int shot2 = int16_t(monsterParams->shot2);
+        if (shot2 != -1)
         {
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = 0x280000;
-            r[2].ud[0] = sx(0x27fa70u + r[3].uw[0]);
-            r[4].ud[0] = sx(w.dunMonsterData);
-            r[5].ud[0] = sx(DC_ELEMENT(MonsterShotEffects, effects, call.ram, r[2].uw[0]));
-            r[6].ud[0] = sx(world().readBuffer);
-            r[7] = r[22];
-            r[8] = r[17];
-            r[9] = r[16];
-            if (call.callGuest(8, 0x1ae4c0, 0x1e01b8)) // CSHOT_E::Entry
-                return;
-        L1e01b8:
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[2].ud[0] == r[3].ud[0])
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29d010;
-                if (call.callGuest(8, 0x104698, 0x1e01d4)) // printf
-                    return;
-            L1e01d4:
-                goto L1e01ec;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterParams, shot, call.ram, r[1].uw[0] - 0x2168) = static_cast<uint16_t>(r[2].uw[0]);
+            int eFFECT_PACK_Entry2 = CSHOT_EFFECT_PACK_Entry(w.dunMonsterData, Element(MonsterShotEffects, effects, uint32_t((shot2 << 2) + 0x27fa70)), w.readBuffer, a3, a4, n7);
+            if (eFFECT_PACK_Entry2 == -1)
+                printf(int(0x29d010));
+            else
+                Member(MonsterParams, shot2, uint32_t(n6 + self.address + 0x1de9a)) = eFFECT_PACK_Entry2;
         }
-    L1e01ec:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, shot2, call.ram, r[20].uw[0] + 0x6a)));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = 0x280000;
-            r[2].ud[0] = sx(0x27fa70u + r[3].uw[0]);
-            r[4].ud[0] = sx(w.dunMonsterData);
-            r[5].ud[0] = sx(DC_ELEMENT(MonsterShotEffects, effects, call.ram, r[2].uw[0]));
-            r[6].ud[0] = sx(world().readBuffer);
-            r[7] = r[22];
-            r[8] = r[17];
-            r[9] = r[16];
-            if (call.callGuest(8, 0x1ae4c0, 0x1e022c)) // CSHOT_E::Entry
-                return;
-        L1e022c:
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[2].ud[0] == r[3].ud[0])
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29d010;
-                if (call.callGuest(8, 0x104698, 0x1e0248)) // printf
-                    return;
-            L1e0248:
-                goto L1e0260;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterParams, shot2, call.ram, r[1].uw[0] - 0x2166) = static_cast<uint16_t>(r[2].uw[0]);
-        }
-    L1e0260:
-        DC_FIELD(CMonstorUnit, baseModelCount, call.ram, r[19].uw[0]) = DC_FIELD(CMonstorUnit, baseModelCount, call.ram, r[19].uw[0]) + 0x1;
-        r[2].ud[0] = 1;
-        call.close(0x150, saves);
+        self->baseModelCount++;
+        return 1;
     }
-    DC_RESUMES(0x1dfe90, 0x1dfef8, 0x1dff18, 0x1dff2c, 0x1dff34, 0x1dff5c, 0x1dff90, 0x1dffb0, 0x1dffc0, 0x1e0000,
-               0x1e0014, 0x1e001c, 0x1e0054, 0x1e0080, 0x1e0090, 0x1dffcc, 0x1e00b8, 0x1e00cc, 0x1e00d4, 0x1e011c,
-               0x1e0130, 0x1e0164, 0x1e01b8, 0x1e01d4, 0x1e022c, 0x1e0248);
     DC_WAITS(0x1dfe90);
 
     // void CMonstorUnit::Step(int): the monsters' frame: their moves, attacks, deaths and drops. The ABS gain's
     // instruction (0x1DF2A0) stays the port's cheats' hook.
-    DC_ROUTINE(0x1dd540, "Step__12CMonstorUnitFi", calls, none)
+    DC_FUNCTION(0x1dd540, "Step__12CMonstorUnitFi", void, CMonstorUnit_Step, (Pointer<CMonstorUnit> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x180> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        int i, n, n2, n3, n4, n5, n6, n7, n8, n9;
+        int i2, n10, n11, n12, n13, n14, n15, n16, i3, n17;
+        int n18, i4, n19, currentUnit, n20, n21, currentUnit2, n22, n23, currentUnit3;
+        int n24, i5, currentUnit4, n25, n26, n27, currentUnit5, n28, i6, currentUnit6;
+        int n29, n30, n31, currentUnit7, n32, currentUnit8, n33, currentUnit9, n34, n35;
+        int n1_Alloc, currentUnit10, n36, currentUnit11, n37, setCollisionData2, currentUnit12, n38, currentUnit13, n39;
+        int polyCount, n40, n41, i7, n42, n43, currentUnit14, n44, n45, polyCount2;
+        int pickUpNearPoly, currentUnit15, n46, n47, currentUnit16, n48, polyCount3, dmg, currentUnit17, currentUnit18;
+        int currentUnit19, n49, n50, n51, currentUnit20, n52, n53, muteki, currentUnit21, n54;
+        int currentUnit22, currentUnit23, n55, n56, currentUnit24, n57, n58, currentUnit25, n59, n60;
+        int currentUnit26, n61, n62, currentUnit27, n63, currentUnit28, n64, currentUnit29, n65, currentUnit30;
+        int n66, currentUnit31, n67, n68, n69, currentUnit32, n70, n71, currentUnit33, n72;
+        int n73, currentUnit34, n74, n75, currentUnit35, n76, currentUnit36, n77, currentUnit37, n78;
+        int n79, n80, currentUnit38, n81, n82, currentUnit39, n83, n84, n85, currentUnit40;
+        int n86, n87, currentUnit41, n88, n89, currentUnit42, n90, n91, currentUnit43, n92;
+        int currentUnit44, n93, currentUnit45, n94, n95, currentUnit46, n96, currentUnit47, n97, n98;
+        int n99, currentUnit48, n100, n101, currentUnit49, n102, n103, currentUnit50, n104, n105;
+        int currentUnit51, n106, currentUnit52, n107, currentUnit53, n108, currentUnit54, n109, currentUnit55, n110;
+        int currentUnit56, n111, n112, currentUnit57, n113, currentUnit58, n114, currentUnit59, n115, n116;
+        int muteki2, currentUnit60, n117, n118, colOff, currentUnit61, n119, n120, shot, currentUnit62;
+        int dmg2, currentUnit63, currentUnit64, n121, n122, shot2, currentUnit65, dmg3, currentUnit66, currentUnit67;
+        int n123, chara, weaponSlots, n124, currentUnit68, n125, weaponMaxExp, currentUnit69, n126, points;
+        int n127, n128, abs2, n129, currentUnit70, n130, currentUnit71, n131, currentUnit72, n132;
+        int currentUnit73, n133, currentUnit74, n134, currentUnit75, n135, n136, currentUnit76, n137, n138;
+        int currentUnit77, n139, n140, currentUnit78, n141, dropItem2, currentUnit79, n142, currentUnit80, n143;
+        int selectAttachi, currentUnit81, n144, n145, currentUnit82, n146, currentUnit83, n147, currentUnit84, n148;
+        int fptosi2, currentUnit85, n149, n150, dropAmount, dptoli2, n151, hitStatus, currentUnit86, n152;
+        Float nextMotionOverride, nextMotionOverride2, nextMotionOverride3, nextMotionOverride4, nextMotionOverride5, nextMotionOverride6, nextMotionOverride7, x, y, z;
+        Float f, move, distVector2, f2, f3, dirY, atan2f2, y2, rotation, f4;
+        Pointer<MonsterModel> monsterModel, monsterModel2, monsterModel3, monsterModel4, monsterModel5, monsterModel6, monsterModel7, monsterModel8, monsterModel9, monsterModel10;
+        Pointer<MonsterModel> monsterModel11, monsterModel12, monsterModel13, monsterModel14, monsterModel15, monsterModel16, monsterModel17, monsterModel18, monsterModel19;
+        Pointer<CCharacter> character, character2;
+        Pointer<CShotEffectPack> dunMonsterData, dunMonsterData2;
+        Pointer<CDngStatusData> dunStatus;
+        Pointer<WeaponHave> weaponHave;
+        CMonstorUnit_CheckViewLevel(self);
+        if (a1)
         {
-        case 0x1dd578: goto L1dd578;
-        case 0x1dd680: goto L1dd680;
-        case 0x1dd78c: goto L1dd78c;
-        case 0x1dd5a8: goto L1dd5a8;
-        case 0x1dd984: goto L1dd984;
-        case 0x1ddaac: goto L1ddaac;
-        case 0x1ddc14: goto L1ddc14;
-        case 0x1ddc6c: goto L1ddc6c;
-        case 0x1ddcb4: goto L1ddcb4;
-        case 0x1dddd0: goto L1dddd0;
-        case 0x1ddde0: goto L1ddde0;
-        case 0x1dde1c: goto L1dde1c;
-        case 0x1dde70: goto L1dde70;
-        case 0x1ddd68: goto L1ddd68;
-        case 0x1ddefc: goto L1ddefc;
-        case 0x1ddf08: goto L1ddf08;
-        case 0x1ddf5c: goto L1ddf5c;
-        case 0x1ddfa4: goto L1ddfa4;
-        case 0x1ddff4: goto L1ddff4;
-        case 0x1de088: goto L1de088;
-        case 0x1de0e4: goto L1de0e4;
-        case 0x1de124: goto L1de124;
-        case 0x1de18c: goto L1de18c;
-        case 0x1de1ec: goto L1de1ec;
-        case 0x1de310: goto L1de310;
-        case 0x1de34c: goto L1de34c;
-        case 0x1de4ec: goto L1de4ec;
-        case 0x1de594: goto L1de594;
-        case 0x1de7a8: goto L1de7a8;
-        case 0x1de808: goto L1de808;
-        case 0x1de894: goto L1de894;
-        case 0x1de8c4: goto L1de8c4;
-        case 0x1de930: goto L1de930;
-        case 0x1de980: goto L1de980;
-        case 0x1de9d8: goto L1de9d8;
-        case 0x1dea40: goto L1dea40;
-        case 0x1dec48: goto L1dec48;
-        case 0x1deca4: goto L1deca4;
-        case 0x1ded10: goto L1ded10;
-        case 0x1ded40: goto L1ded40;
-        case 0x1ded78: goto L1ded78;
-        case 0x1ded88: goto L1ded88;
-        case 0x1dedcc: goto L1dedcc;
-        case 0x1dee00: goto L1dee00;
-        case 0x1dee14: goto L1dee14;
-        case 0x1def50: goto L1def50;
-        case 0x1def6c: goto L1def6c;
-        case 0x1defa4: goto L1defa4;
-        case 0x1df058: goto L1df058;
-        case 0x1df074: goto L1df074;
-        case 0x1df0ac: goto L1df0ac;
-        case 0x1df0d8: goto L1df0d8;
-        case 0x1df0e4: goto L1df0e4;
-        case 0x1df158: goto L1df158;
-        case 0x1df184: goto L1df184;
-        case 0x1df1d4: goto L1df1d4;
-        case 0x1df25c: goto L1df25c;
-        case 0x1df2d0: goto L1df2d0;
-        case 0x1df364: goto L1df364;
-        case 0x1df3c0: goto L1df3c0;
-        case 0x1df458: goto L1df458;
-        case 0x1df4e4: goto L1df4e4;
-        case 0x1df534: goto L1df534;
-        case 0x1df5ec: goto L1df5ec;
-        case 0x1df624: goto L1df624;
-        case 0x1df698: goto L1df698;
-        case 0x1df6ac: goto L1df6ac;
-        case 0x1df718: goto L1df718;
-        case 0x1df768: goto L1df768;
-        case 0x1df7e8: goto L1df7e8;
-        case 0x1df81c: goto L1df81c;
-        case 0x1df864: goto L1df864;
-        case 0x1df8a8: goto L1df8a8;
-        case 0x1df904: goto L1df904;
-        case 0x1df918: goto L1df918;
-        case 0x1df924: goto L1df924;
-        case 0x1df954: goto L1df954;
-        case 0x1df9a4: goto L1df9a4;
-        case 0x1dd838: goto L1dd838;
-        default: break;
-        }
-        call.open(0x180, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d99a0, 0x1dd578)) // CMonstorUnit::CheckViewLevel
+            self->stepHeld = 1;
             return;
-    L1dd578:
-        if (r[16].ud[0] != 0)
-        {
-            r[3].ud[0] = 1;
-            DC_FIELD(CMonstorUnit, stepHeld, call.ram, r[21].uw[0]) = r[3].uw[0];
         }
-        else
+        if (self->stepHeld)
         {
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, stepHeld, call.ram, r[21].uw[0]));
-            if (r[3].ud[0] != 0)
+            for (i = 0; turn(i < 16); i++)
             {
-                r[3] = {};
-                goto L1dd810;
-                for (;;)
+                n = i * 5;
+                n2 = n * 80;
+                n3 = n2 + self.address;
+                if (Pointer<MonsterSlot>(n3 + 0x1e3d0)->state == 2)
                 {
-                L1dd5a8:
-                    r[5].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[4].ud[0] = sx((r[5].uw[0] + (r[5].uw[0] << 2)) << 4);
-                    r[9].ud[0] = sx(r[4].uw[0] + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-                    r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                    r[8].ud[0] = 2;
-                    if (r[5].ud[0] == r[8].ud[0])
+                    n4 = n3 + 0x1e4be;
+                    Member(MonsterSlot, nextMotionFlags, uint32_t(n4)) &= -5;
+                    if (int16_t(Member(MonsterSlot, nextMotionFlags, uint32_t(n4))) == 2)
                     {
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe4be;
-                        r[7].ud[0] = sx(r[9].uw[0] + r[1].uw[0]);
-                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotionFlags, call.ram, r[7].uw[0])));
-                        r[5].ud[0] = r[6].ud[0] & sx(0xfffffffb);
-                        DC_MEMBER(MonsterSlot, nextMotionFlags, call.ram, r[7].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotionFlags, call.ram, r[7].uw[0])));
-                        if (r[5].ud[0] == r[8].ud[0])
+                        n5 = n3 + 0x1e4bc;
+                        n6 = i * 13584;
+                        n7 = n6 + self.address;
+                        Member(MonsterModel, charas[0].motionNo, uint32_t(n7 + 0x20938)) = int16_t(Member(MonsterSlot, nextMotion, uint32_t(n5)));
+                        Member(MonsterModel, charas[0].motionFlags, uint32_t(n7 + 0x20934)) = 2;
+                        n8 = n7 + 0x20930;
+                        Member(MonsterModel, charas[0].motionOverride, uint32_t(n8)) = Float(-1.0f).bits;
+                        n9 = n3 + 0x1e4c0;
+                        nextMotionOverride = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n9)));
+                        if (nextMotionOverride >= 0.0f)
+                            Member(MonsterModel, charas[0].motionOverride, uint32_t(n8)) = nextMotionOverride.bits;
+                        for (i2 = 0; turn(i2 < int16_t(Member(MonsterSlot, partCount, uint32_t(n2 + self.address + 0x1e484)))); i2++)
                         {
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xe4bc;
-                            r[11].ud[0] = sx(r[9].uw[0] + r[1].uw[0]);
-                            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[11].uw[0])));
-                            r[5].ud[0] = 0x3510;
-                            r[10].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[5].uw[0]);
-                            r[6].ud[0] = sx(r[10].uw[0] + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                            DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[1].uw[0] + 0x938) = r[7].uw[0];
-                            r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                            DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[1].uw[0] + 0x934) = r[8].uw[0];
-                            r[5].ud[0] = 0xffffffffbf800000ull;
-                            r[1].ud[0] = 0x20000;
-                            r[1].ud[0] = r[1].ud[0] | 0x930;
-                            r[6].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-                            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[6].uw[0]) = r[5].uw[0];
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xe4c0;
-                            r[9].ud[0] = sx(r[9].uw[0] + r[1].uw[0]);
-                            f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[9].uw[0]);
-                            f[0] = 0;
-                            {
-                                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L1dd674;
-                            }
-                            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[6].uw[0]) = f[1];
-                        L1dd674:
-                            r[8] = {};
-                            goto L1dd6e8;
-                            for (;;)
-                            {
-                            L1dd680:
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[11].uw[0])));
-                                r[6].ud[0] = sx(r[10].uw[0] + r[21].uw[0]);
-                                r[5].ud[0] = 0x11b0;
-                                r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[5].uw[0]);
-                                r[6].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
-                                r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                                DC_MEMBER(CCharacter, motionNo, call.ram, r[1].uw[0] + 0x1ae8) = r[7].uw[0];
-                                r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                                DC_MEMBER(CCharacter, motionFlags, call.ram, r[1].uw[0] + 0x1ae4) = 2;
-                                r[5].ud[0] = 0xffffffffbf800000ull;
-                                r[1].ud[0] = 0x20000;
-                                r[1].ud[0] = r[1].ud[0] | 0x1ae0;
-                                r[6].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[6].uw[0]) = r[5].uw[0];
-                                f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[9].uw[0]);
-                                f[0] = 0;
-                                {
-                                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                    call.leaveCondition(c);
-                                    if (c)
-                                        goto L1dd6e4;
-                                }
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[6].uw[0]) = f[1];
-                            L1dd6e4:
-                                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-                            L1dd6e8:
-                                r[1].ud[0] = sx((r[4].uw[0] + r[21].uw[0]) + 0x20000u);
-                                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)));
-                                r[5].ud[0] = sd(r[8].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-                                if (r[5].ud[0] == 0)
-                                    break;
-                                if (call.checkpoint(32, 0x1dd680))
-                                    return;
-                            }
-                            goto L1dd80c;
-                        }
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe4bc;
-                        r[11].ud[0] = sx(r[9].uw[0] + r[1].uw[0]);
-                        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[11].uw[0])));
-                        r[5].ud[0] = 0x3510;
-                        r[10].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[5].uw[0]);
-                        r[6].ud[0] = sx(r[10].uw[0] + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[1].uw[0] + 0x938) = r[7].uw[0];
-                        r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[1].uw[0] + 0x934) = 0;
-                        r[5].ud[0] = 0xffffffffbf800000ull;
-                        r[1].ud[0] = 0x20000;
-                        r[1].ud[0] = r[1].ud[0] | 0x930;
-                        r[6].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-                        DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[6].uw[0]) = r[5].uw[0];
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe4c0;
-                        r[9].ud[0] = sx(r[9].uw[0] + r[1].uw[0]);
-                        f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[9].uw[0]);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1dd780;
-                        }
-                        DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[6].uw[0]) = f[1];
-                    L1dd780:
-                        r[8] = {};
-                        goto L1dd7f0;
-                        for (;;)
-                        {
-                        L1dd78c:
-                            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[11].uw[0])));
-                            r[6].ud[0] = sx(r[10].uw[0] + r[21].uw[0]);
-                            r[5].ud[0] = 0x11b0;
-                            r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[5].uw[0]);
-                            r[6].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
-                            r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                            DC_MEMBER(CCharacter, motionNo, call.ram, r[1].uw[0] + 0x1ae8) = r[7].uw[0];
-                            r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                            DC_MEMBER(CCharacter, motionFlags, call.ram, r[1].uw[0] + 0x1ae4) = 0;
-                            r[5].ud[0] = 0xffffffffbf800000ull;
-                            r[1].ud[0] = 0x20000;
-                            r[1].ud[0] = r[1].ud[0] | 0x1ae0;
-                            r[6].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-                            DC_MEMBER(CCharacter, motionOverride, call.ram, r[6].uw[0]) = r[5].uw[0];
-                            f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[9].uw[0]);
-                            f[0] = 0;
-                            {
-                                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L1dd7ec;
-                            }
-                            DC_MEMBER(CCharacter, motionOverride, call.ram, r[6].uw[0]) = f[1];
-                        L1dd7ec:
-                            r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-                        L1dd7f0:
-                            r[1].ud[0] = sx((r[4].uw[0] + r[21].uw[0]) + 0x20000u);
-                            r[5].ud[0] = sd(r[8].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
-                            if (r[5].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x1dd78c))
-                                return;
+                            n10 = i2 * 4528 + (n6 + self.address);
+                            Member(CCharacter, motionNo, uint32_t(n10 + 0x21ae8)) = int16_t(Member(MonsterSlot, nextMotion, uint32_t(n5)));
+                            Member(CCharacter, motionFlags, uint32_t(n10 + 0x21ae4)) = 2;
+                            n11 = n10 + 0x21ae0;
+                            Member(CCharacter, motionOverride, uint32_t(n11)) = Float(-1.0f).bits;
+                            nextMotionOverride2 = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n9)));
+                            if (nextMotionOverride2 >= 0.0f)
+                                Member(CCharacter, motionOverride, uint32_t(n11)) = nextMotionOverride2.bits;
                         }
                     }
-                L1dd80c:
-                    r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                L1dd810:
-                    r[4].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1dd5a8))
-                        return;
+                    else
+                    {
+                        n12 = n3 + 0x1e4bc;
+                        n13 = i * 13584;
+                        n14 = n13 + self.address;
+                        Member(MonsterModel, charas[0].motionNo, uint32_t(n14 + 0x20938)) = int16_t(Member(MonsterSlot, nextMotion, uint32_t(n12)));
+                        Member(MonsterModel, charas[0].motionFlags, uint32_t(n14 + 0x20934)) = 0;
+                        n15 = n14 + 0x20930;
+                        Member(MonsterModel, charas[0].motionOverride, uint32_t(n15)) = Float(-1.0f).bits;
+                        n16 = n3 + 0x1e4c0;
+                        nextMotionOverride3 = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n16)));
+                        if (nextMotionOverride3 >= 0.0f)
+                            Member(MonsterModel, charas[0].motionOverride, uint32_t(n15)) = nextMotionOverride3.bits;
+                        for (i3 = 0; turn(i3 < int16_t(Member(MonsterSlot, partCount, uint32_t(n2 + self.address + 0x1e484)))); i3++)
+                        {
+                            n17 = i3 * 4528 + (n13 + self.address);
+                            Member(CCharacter, motionNo, uint32_t(n17 + 0x21ae8)) = int16_t(Member(MonsterSlot, nextMotion, uint32_t(n12)));
+                            Member(CCharacter, motionFlags, uint32_t(n17 + 0x21ae4)) = 0;
+                            n18 = n17 + 0x21ae0;
+                            Member(CCharacter, motionOverride, uint32_t(n18)) = Float(-1.0f).bits;
+                            nextMotionOverride4 = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n16)));
+                            if (nextMotionOverride4 >= 0.0f)
+                                Member(CCharacter, motionOverride, uint32_t(n18)) = nextMotionOverride4.bits;
+                        }
+                    }
                 }
-                DC_FIELD(CMonstorUnit, stepHeld, call.ram, r[21].uw[0]) = 0;
             }
-            r[3].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = 0x1dc0000;
-            btActStatus(call.ram).wordA8 = r[3].uw[0];
-            r[16] = {};
-            goto L1df9a8;
-            for (;;)
+            self->stepHeld = 0;
+        }
+        btActStatus().wordA8 = -1;
+        i4 = 0;
+        for (;;)
+        {
+            if (i4 >= 16)
+                return;
+            loopTurned();
+            n19 = i4 * 5;
+            if (Pointer<MonsterSlot>(n19 * 80 + self.address + 0x1e3d0)->state == 2)
             {
-            L1dd838:
-                r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
-                r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] == r[3].ud[0])
+                self->currentUnit = i4;
+                currentUnit = self->currentUnit;
+                n20 = currentUnit * 5;
+                n21 = n20 * 80 + self.address;
+                if (Member(MonsterSlot, half0F4, uint32_t(n21 + 0x1e4c4)))
                 {
-                    DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]) = r[16].uw[0];
-                    r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[5].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-                    r[6].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0F4, call.ram, r[1].uw[0] - 0x1b3c)));
-                    if (r[4].ud[0] != 0)
+                    Member(MonsterSlot, nextMotionFlags, uint32_t(n21 + 0x1e4be)) &= -5;
+                    currentUnit2 = self->currentUnit;
+                    n22 = currentUnit2 * 5;
+                    n23 = n22 * 80 + self.address;
+                    if (int16_t(Member(MonsterSlot, nextMotionFlags, uint32_t(n23 + 0x1e4be))) == 2)
                     {
-                        r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotionFlags, call.ram, r[1].uw[0] - 0x1b42))) & sx(0xfffffffb);
-                        r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, nextMotionFlags, call.ram, r[1].uw[0] - 0x1b42) = static_cast<uint16_t>(r[4].uw[0]);
-                        r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[5].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-                        r[5].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotionFlags, call.ram, r[1].uw[0] - 0x1b42)));
-                        if (r[4].ud[0] == r[3].ud[0])
-                        {
-                            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44)));
-                            r[5].ud[0] = 0x3510;
-                            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[5].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[4].ud[0] = sx((r[21].uw[0] + r[4].uw[0]) + r[1].uw[0]);
-                            DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[4].uw[0] + 0xc68) = r[6].uw[0];
-                            DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[4].uw[0] + 0xc64) = r[3].uw[0];
-                            r[3].ud[0] = 0xffffffffbf800000ull;
-                            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[4].uw[0] + 0xc60) = r[3].uw[0];
-                            r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                            r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[1].uw[0] - 0x1b40);
-                            f[0] = 0;
-                            {
-                                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L1dd978;
-                            }
-                            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[5].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[3].ud[0] = sx((r[21].uw[0] + r[3].uw[0]) + r[1].uw[0]);
-                            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[3].uw[0] + 0xc60) = f[1];
-                        L1dd978:
-                            r[3] = {};
-                            goto L1dda30;
-                            for (;;)
-                            {
-                            L1dd984:
-                                r[4].ud[0] = sx(r[5].uw[0] + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, slots[0].nextMotion, call.ram, r[1].uw[0] - 0x1b44)));
-                                r[7].ud[0] = 0x3510;
-                                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[7].uw[0]);
-                                r[6].ud[0] = sx(r[21].uw[0] + r[4].uw[0]);
-                                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-                                r[4].ud[0] = 0x11b0;
-                                r[9].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[5].uw[0], r[4].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[5].ud[0] = sx((r[6].uw[0] + r[9].uw[0]) + r[1].uw[0]);
-                                DC_MEMBER(CCharacter, motionNo, call.ram, r[5].uw[0] + 0xc68) = r[8].uw[0];
-                                DC_MEMBER(CCharacter, motionFlags, call.ram, r[5].uw[0] + 0xc64) = 2;
-                                r[4].ud[0] = 0xffffffffbf800000ull;
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
-                                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[5].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                                r[4].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[1].uw[0] - 0x1b40);
-                                f[0] = 0;
-                                {
-                                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                    call.leaveCondition(c);
-                                    if (c)
-                                        goto L1dda2c;
-                                }
-                                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[7].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[4].ud[0] = sx(((r[21].uw[0] + r[4].uw[0]) + r[9].uw[0]) + r[1].uw[0]);
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0xc60) = f[1];
-                            L1dda2c:
-                                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                            L1dda30:
-                                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[5].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                                r[5].ud[0] = sx((r[5].uw[0] + (r[5].uw[0] << 2)) << 4);
-                                r[1].ud[0] = sx((r[5].uw[0] + r[21].uw[0]) + 0x20000u);
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)));
-                                r[4].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                                if (r[4].ud[0] == 0)
-                                    break;
-                                if (call.checkpoint(32, 0x1dd984))
-                                    return;
-                            }
-                        }
-                        else
-                        {
-                            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44)));
-                            r[3].ud[0] = 0x3510;
-                            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[3].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[5].ud[0] = sx((r[21].uw[0] + r[3].uw[0]) + r[1].uw[0]);
-                            DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[5].uw[0] + 0xc68) = r[4].uw[0];
-                            DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[5].uw[0] + 0xc64) = 0;
-                            r[3].ud[0] = 0xffffffffbf800000ull;
-                            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[3].uw[0];
-                            r[3] = {};
-                            goto L1ddb54;
-                            for (;;)
-                            {
-                            L1ddaac:
-                                r[4].ud[0] = sx(r[5].uw[0] + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, slots[0].nextMotion, call.ram, r[1].uw[0] - 0x1b44)));
-                                r[7].ud[0] = 0x3510;
-                                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[7].uw[0]);
-                                r[6].ud[0] = sx(r[21].uw[0] + r[4].uw[0]);
-                                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-                                r[4].ud[0] = 0x11b0;
-                                r[9].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[5].uw[0], r[4].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[5].ud[0] = sx((r[6].uw[0] + r[9].uw[0]) + r[1].uw[0]);
-                                DC_MEMBER(CCharacter, motionNo, call.ram, r[5].uw[0] + 0xc68) = r[8].uw[0];
-                                DC_MEMBER(CCharacter, motionFlags, call.ram, r[5].uw[0] + 0xc64) = 0;
-                                r[4].ud[0] = 0xffffffffbf800000ull;
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
-                                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[5].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                                r[4].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, nextMotionOverride, call.ram, r[1].uw[0] - 0x1b40);
-                                f[0] = 0;
-                                {
-                                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                    call.leaveCondition(c);
-                                    if (c)
-                                        goto L1ddb50;
-                                }
-                                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[7].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[4].ud[0] = sx(((r[21].uw[0] + r[4].uw[0]) + r[9].uw[0]) + r[1].uw[0]);
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0xc60) = f[1];
-                            L1ddb50:
-                                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                            L1ddb54:
-                                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[5].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                                r[5].ud[0] = sx((r[5].uw[0] + (r[5].uw[0] << 2)) << 4);
-                                r[1].ud[0] = sx((r[5].uw[0] + r[21].uw[0]) + 0x20000u);
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)));
-                                r[4].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                                if (r[4].ud[0] == 0)
-                                    break;
-                                if (call.checkpoint(32, 0x1ddaac))
-                                    return;
-                            }
-                        }
-                        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                        r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, half0F4, call.ram, r[1].uw[0] - 0x1b3c) = static_cast<uint16_t>(0);
-                    }
-                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                    r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, uraDungeon, call.ram, r[21].uw[0]));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[2].ud[0] = 0xb4;
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                            DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) = r[2].uw[0];
-                        }
-                        r[2].ud[0] = sx(world().workBuffer);
-                        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
-                        r[4].ud[0] = sx(world().workBuffer);
-                        r[5].ud[0] = 0x7d0;
-                        if (call.callGuest(8, 0x1278a0, 0x1ddc14)) // CDataAlloc2_1_::Alloc
-                            return;
-                    L1ddc14:
-                        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                        r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        DC_MEMBER(MonsterSlot, polys, call.ram, r[1].uw[0] - 0x1be4) = r[2].uw[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x1ddc6c))
-                            return;
-                    L1ddc6c:
-                        f[13] = 0x40a00000;
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[2].ud[0] = 0x41f00000;
-                        f[12] = r[2].uw[0];
-                        r[4].ud[0] = sx(world().nowDngMap);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, polys, call.ram, r[1].uw[0] - 0x1be4));
-                        r[6].ud[0] = sx(call.sp() + 0x90);
-                        if (call.callGuest(8, 0x1c0fc0, 0x1ddcb4)) // setCollisionData
-                            return;
-                    L1ddcb4:
-                        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                        r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0) = r[2].uw[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        r[22].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                        f[2] = 0x41f00000;
-                        f[3] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90);
-                        DC_MEMBER(BoxCorners, maxX, call.ram, call.sp() + 0xc0) = bozo::fadd(call.ctx, f[2], f[3]);
-                        r[19].ud[0] = sx(call.sp() + 0x94);
-                        f[4] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
-                        r[2].ud[0] = 0x42a00000;
-                        f[1] = r[2].uw[0];
-                        DC_MEMBER(BoxCorners, maxY, call.ram, call.sp() + 0xc4) = bozo::fadd(call.ctx, f[1], f[4]);
-                        r[20].ud[0] = sx(call.sp() + 0x98);
-                        f[5] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-                        DC_MEMBER(BoxCorners, maxZ, call.ram, call.sp() + 0xc8) = bozo::fadd(call.ctx, f[2], f[5]);
-                        DC_MEMBER(BoxCorners, minX, call.ram, call.sp() + 0xd0) = bozo::fsub(call.ctx, f[3], f[2]);
-                        DC_MEMBER(BoxCorners, minY, call.ram, call.sp() + 0xd4) = bozo::fsub(call.ctx, f[4], f[1]);
-                        f[0] = bozo::fsub(call.ctx, f[5], f[2]);
-                        DC_MEMBER(BoxCorners, minZ, call.ram, call.sp() + 0xd8) = f[0];
-                        r[17] = {};
-                        goto L1ddeac;
+                        monsterModel = Pointer<MonsterModel>(self.address + currentUnit2 * 13584 + 0x1fcd0);
+                        monsterModel->charas[0].motionNo = int16_t(Member(MonsterSlot, nextMotion, uint32_t(n23 + 0x1e4bc)));
+                        monsterModel->charas[0].motionFlags = 2;
+                        monsterModel->charas[0].motionOverride = Float(-1.0f).bits;
+                        currentUnit3 = self->currentUnit;
+                        n24 = currentUnit3 * 5;
+                        nextMotionOverride5 = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n24 * 80 + self.address + 0x1e4c0)));
+                        if (nextMotionOverride5 >= 0.0f)
+                            Member(MonsterModel, charas[0].motionOverride, uint32_t(self.address + currentUnit3 * 13584 + 0x20930)) = nextMotionOverride5.bits;
+                        i5 = 0;
                         for (;;)
                         {
-                        L1ddd68:
-                            r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            if (r[17].ud[0] != r[2].ud[0])
-                            {
-                                r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
-                                r[18].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-                                r[1].ud[0] = sx((r[18].uw[0] + r[21].uw[0]) + 0x20000u);
-                                r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                                r[2].ud[0] = 2;
-                                if (r[3].ud[0] == r[2].ud[0])
-                                {
-                                    r[2].ud[0] = 0x3510;
-                                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                                    r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                    r[1].ud[0] = 0x10000;
-                                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                    r[5].ud[0] = sx(call.sp() + 0xe0);
-                                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                    if (call.callGuest(8, r[25].uw[0], 0x1dddd0))
-                                        return;
-                                L1dddd0:
-                                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, frame, call.ram, r[21].uw[0]));
-                                    r[5].ud[0] = sx(call.sp() + 0xe0);
-                                    if (call.callGuest(8, 0x127ee0, 0x1ddde0)) // CFrame::SetPosition
-                                        return;
-                                L1ddde0:
-                                    r[1].ud[0] = sx((r[18].uw[0] + r[21].uw[0]) + 0x20000u);
-                                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f80), DC_MEMBER(MonsterSlot, collisionWidth, call.ram, r[1].uw[0] - 0x1be8));
-                                    r[2].ud[0] = 0x40000000;
-                                    f[0] = r[2].uw[0];
-                                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, frame, call.ram, r[21].uw[0]));
-                                    f[13] = f[12];
-                                    f[14] = f[12];
-                                    if (call.callGuest(8, 0x127f50, 0x1dde1c)) // CFrame::SetScale
-                                        return;
-                                L1dde1c:
-                                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                    r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                                    r[3].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
-                                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                    r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, polys, call.ram, r[1].uw[0] - 0x1be4));
-                                    r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, frame, call.ram, r[21].uw[0]));
-                                    r[6].ud[0] = sx(call.sp() + 0xc0);
-                                    if (call.callGuest(8, 0x12a390, 0x1dde70)) // C::PickUpNearPoly
-                                        return;
-                                L1dde70:
-                                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                    r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                    DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0) = r[2].uw[0];
-                                }
-                            }
-                            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                        L1ddeac:
-                            r[2].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
+                            currentUnit4 = self->currentUnit;
+                            n25 = currentUnit4 * 5;
+                            n26 = n25 * 80;
+                            if (i5 >= int16_t(Member(MonsterSlot, partCount, uint32_t(n26 + self.address + 0x1e484))))
                                 break;
-                            if (call.checkpoint(32, 0x1ddd68))
-                                return;
+                            loopTurned();
+                            n27 = (i5 + 1) * 4528;
+                            character = Pointer<CCharacter>(self.address + currentUnit4 * 13584 + n27 + 0x1fcd0);
+                            character->motionNo = int16_t(Pointer<CMonstorUnit>(n26 + self.address)->slots[0].nextMotion);
+                            character->motionFlags = 2;
+                            character->motionOverride = Float(-1.0f).bits;
+                            currentUnit5 = self->currentUnit;
+                            n28 = currentUnit5 * 5;
+                            nextMotionOverride6 = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n28 * 80 + self.address + 0x1e4c0)));
+                            if (nextMotionOverride6 >= 0.0f)
+                                Member(CCharacter, motionOverride, uint32_t(self.address + currentUnit5 * 13584 + n27 + 0x20930)) = nextMotionOverride6.bits;
+                            i5++;
                         }
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                        r[2].ud[0] = sd(r[5].ud[0]) < 400 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
+                    }
+                    else
+                    {
+                        monsterModel2 = Pointer<MonsterModel>(self.address + currentUnit2 * 13584 + 0x1fcd0);
+                        monsterModel2->charas[0].motionNo = int16_t(Member(MonsterSlot, nextMotion, uint32_t(n23 + 0x1e4bc)));
+                        monsterModel2->charas[0].motionFlags = 0;
+                        monsterModel2->charas[0].motionOverride = Float(-1.0f).bits;
+                        i6 = 0;
+                        for (;;)
                         {
-                            r[2].ud[0] = 0x2a0000;
-                            r[4].ud[0] = 0x29cf88;
-                            if (call.callGuest(8, 0x104698, 0x1ddefc)) // printf
-                                return;
+                            currentUnit6 = self->currentUnit;
+                            n29 = currentUnit6 * 5;
+                            n30 = n29 * 80;
+                            if (i6 >= int16_t(Member(MonsterSlot, partCount, uint32_t(n30 + self.address + 0x1e484))))
+                                break;
+                            loopTurned();
+                            n31 = (i6 + 1) * 4528;
+                            character2 = Pointer<CCharacter>(self.address + currentUnit6 * 13584 + n31 + 0x1fcd0);
+                            character2->motionNo = int16_t(Pointer<CMonstorUnit>(n30 + self.address)->slots[0].nextMotion);
+                            character2->motionFlags = 0;
+                            character2->motionOverride = Float(-1.0f).bits;
+                            currentUnit7 = self->currentUnit;
+                            n32 = currentUnit7 * 5;
+                            nextMotionOverride7 = asFloat(Member(MonsterSlot, nextMotionOverride, uint32_t(n32 * 80 + self.address + 0x1e4c0)));
+                            if (nextMotionOverride7 >= 0.0f)
+                                Member(CCharacter, motionOverride, uint32_t(self.address + currentUnit7 * 13584 + n31 + 0x20930)) = nextMotionOverride7.bits;
+                            i6++;
                         }
-                    L1ddefc:
-                        r[4] = r[21];
-                        if (call.callGuest(8, 0x1d9f10, 0x1ddf08)) // CMonstorUnit::CheckDmg
-                            return;
-                    L1ddf08:
-                        r[3].ud[0] = 2;
-                        if (r[2].ud[0] != r[3].ud[0])
+                    }
+                    currentUnit8 = self->currentUnit;
+                    n33 = currentUnit8 * 5;
+                    Member(MonsterSlot, half0F4, uint32_t(n33 * 80 + self.address + 0x1e4c4)) = 0;
+                }
+                currentUnit9 = self->currentUnit;
+                n34 = currentUnit9 * 5;
+                n35 = n34 * 80 + self.address;
+                if (Member(MonsterSlot, mimicState, uint32_t(n35 + 0x1e4a4)))
+                {
+                    if (self->uraDungeon)
+                        Member(MonsterSlot, bin2, uint32_t(n35 + 0x1e3e0)) = 180;
+                    Pointer<CDataAlloc2>(w.workBuffer)->used = 0;
+                    n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
+                    currentUnit10 = self->currentUnit;
+                    n36 = currentUnit10 * 5;
+                    Member(MonsterSlot, polys, uint32_t(n36 * 80 + self.address + 0x1e41c)) = n1_Alloc;
+                    monsterModel3 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel3->charas[0].vtable)->getPositionPtr, int(monsterModel3.address), int(frame + 0x90));
+                    currentUnit11 = self->currentUnit;
+                    n37 = currentUnit11 * 5;
+                    setCollisionData2 = setCollisionData(w.nowDngMap, Member(MonsterSlot, polys, uint32_t(n37 * 80 + self.address + 0x1e41c)), frame + 0x90, 30.0f, 5.0f);
+                    currentUnit12 = self->currentUnit;
+                    n38 = currentUnit12 * 5;
+                    Member(MonsterSlot, polyCount, uint32_t(n38 * 80 + self.address + 0x1e420)) = setCollisionData2;
+                    currentUnit13 = self->currentUnit;
+                    n39 = currentUnit13 * 5;
+                    polyCount = Member(MonsterSlot, polyCount, uint32_t(n39 * 80 + self.address + 0x1e420));
+                    x = asFloat(Pointer<FVector>(frame + 0x90)->x);
+                    Pointer<BoxCorners>(frame + 0xc0)->maxX = (30.0f + x).bits;
+                    n40 = frame + 0x94;
+                    y = asFloat(Member(FVector, y, uint32_t(n40)));
+                    Member(BoxCorners, maxY, frame + 0xc4) = (80.0f + y).bits;
+                    n41 = frame + 0x98;
+                    z = asFloat(Member(FVector, z, uint32_t(n41)));
+                    Member(BoxCorners, maxZ, frame + 0xc8) = (30.0f + z).bits;
+                    Member(BoxCorners, minX, frame + 0xd0) = (x - 30.0f).bits;
+                    Member(BoxCorners, minY, frame + 0xd4) = (y - 80.0f).bits;
+                    Member(BoxCorners, minZ, frame + 0xd8) = (z - 30.0f).bits;
+                    for (i7 = 0; turn(i7 < 16); i7++)
+                    {
+                        if (i7 != self->currentUnit)
                         {
-                            r[3].ud[0] = 1;
-                            if (r[2].ud[0] != r[3].ud[0])
+                            n42 = i7 * 5;
+                            n43 = n42 * 80;
+                            if (Pointer<MonsterSlot>(n43 + self.address + 0x1e3d0)->state == 2)
                             {
-                                if (r[2].ud[0] == 0)
-                                    goto L1ddfb8;
-                                goto L1ddfb8;
+                                monsterModel4 = Pointer<MonsterModel>(self.address + i7 * 13584 + 0x1fcd0);
+                                callAt<void>(Pointer<CCharacterVtbl>(monsterModel4->charas[0].vtable)->getPositionPtr, int(monsterModel4.address), int(frame + 0xe0));
+                                CFrame_SetPosition(self->frame, frame + 0xe0);
+                                f = 2.0f * (asFloat(*Pointer<uint32_t>(0x2a1870)) * asFloat(Member(MonsterSlot, collisionWidth, uint32_t(n43 + self.address + 0x1e418))));
+                                CFrame_SetScale2(self->frame, f, f, f);
+                                currentUnit14 = self->currentUnit;
+                                n44 = currentUnit14 * 5;
+                                n45 = n44 * 80 + self.address;
+                                polyCount2 = Member(MonsterSlot, polyCount, uint32_t(n45 + 0x1e420));
+                                pickUpNearPoly = CFrame_PickUpNearPoly(self->frame, Member(MonsterSlot, polys, uint32_t(n45 + 0x1e41c)) + polyCount2 * 80, frame + 0xc0);
+                                currentUnit15 = self->currentUnit;
+                                n46 = currentUnit15 * 5;
+                                n47 = n46 * 80 + self.address;
+                                Member(MonsterSlot, polyCount, uint32_t(n47 + 0x1e420)) += pickUpNearPoly;
                             }
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = sx(r[21].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3));
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[5].ud[0] = 0x6e;
-                            if (call.callGuest(8, 0x23de70, 0x1ddf5c)) // CRunScript::run
-                                return;
-                        L1ddf5c:
-                            r[3].ud[0] = 1;
-                            r[2].ud[0] = sx((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]) << 2) + r[21].uw[0]);
-                            DC_ELEMENT(CMonstorUnit, word50, call.ram, r[2].uw[0] + 0x50) = r[3].uw[0];
+                        }
+                    }
+                    currentUnit16 = self->currentUnit;
+                    n48 = currentUnit16 * 5;
+                    polyCount3 = Member(MonsterSlot, polyCount, uint32_t(n48 * 80 + self.address + 0x1e420));
+                    if (polyCount3 >= 400)
+                        printf(int(0x29cf88), polyCount3);
+                    dmg = CMonstorUnit_CheckDmg(self);
+                    if (dmg != 2)
+                    {
+                        if (dmg == 1)
+                        {
+                            currentUnit17 = self->currentUnit;
+                            CRunScript_run(self.address + currentUnit17 * 72 + 0x54dd0, 110);
+                            self->word50[int(self->currentUnit)] = 1;
+                        }
+                    }
+                    else
+                    {
+                        currentUnit18 = self->currentUnit;
+                        CRunScript_run(self.address + currentUnit18 * 72 + 0x54dd0, 120);
+                        self->word50[int(self->currentUnit)] = 1;
+                    }
+                    currentUnit19 = self->currentUnit;
+                    n49 = currentUnit19 << 2;
+                    n50 = n49 + currentUnit19;
+                    n51 = n50 * 80 + self.address;
+                    if (int(Member(MonsterSlot, timer08, uint32_t(n51 + 0x1e3d8))) > 0)
+                    {
+                        CMonstorUnit_PalletStep(self);
+                        currentUnit20 = self->currentUnit;
+                        n52 = currentUnit20 * 5;
+                        n53 = n52 * 80 + self.address + 0x1e468;
+                        muteki = Member(MonsterSlot, muteki, uint32_t(n53));
+                        if (muteki > 0)
+                            Member(MonsterSlot, muteki, uint32_t(n53)) = muteki - 1;
+                    }
+                    else
+                    {
+                        if (!Pointer<CMonstorUnit>(n49 + self.address)->word50[0])
+                        {
+                            if (int16_t(Member(MonsterSlot, mimicState, uint32_t(n51 + 0x1e4a4))) == 1)
+                            {
+                                CRunScript_run(self.address + currentUnit19 * 72 + 0x54dd0, 50);
+                                currentUnit21 = self->currentUnit;
+                                n54 = currentUnit21 * 5;
+                                Member(MonsterSlot, mimicState, uint32_t(n54 * 80 + self.address + 0x1e4a4)) = 65535;
+                            }
+                            else
+                                CRunScript_run(self.address + currentUnit19 * 72 + 0x54dd0, 100);
+                            self->word50[int(self->currentUnit)] = 1;
                         }
                         else
                         {
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = sx(r[21].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3));
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[5].ud[0] = 0x78;
-                            if (call.callGuest(8, 0x23de70, 0x1ddfa4)) // CRunScript::run
-                                return;
-                        L1ddfa4:
-                            r[3].ud[0] = 1;
-                            r[2].ud[0] = sx((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]) << 2) + r[21].uw[0]);
-                            DC_ELEMENT(CMonstorUnit, word50, call.ram, r[2].uw[0] + 0x50) = r[3].uw[0];
+                            CRunScript_resume(self.address + currentUnit19 * 72 + 0x54dd0);
+                            currentUnit22 = self->currentUnit;
+                            if (Member(CRunScript, finished, uint32_t(self.address + currentUnit22 * 72 + 0x54e04)))
+                                self->word50[currentUnit22] = 0;
                         }
-                    L1ddfb8:
-                        r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx(r[5].uw[0] << 2);
-                        r[3].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
-                        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-                        if (sd(r[2].ud[0]) > 0)
+                        monsterModel5 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel5->charas[0].vtable)->getPositionPtr, int(monsterModel5.address), int(frame + 0x90));
+                        currentUnit23 = self->currentUnit;
+                        n55 = currentUnit23 * 5;
+                        n56 = n55 * 80 + self.address;
+                        if (asFloat(Member(MonsterSlot, push, uint32_t(n56 + 0x1e550))) > 0.0f)
                         {
-                            r[4] = r[21];
-                            if (call.callGuest(8, 0x1d8570, 0x1ddff4)) // CMonstorUnit::PalletStep
-                                return;
-                        L1ddff4:
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xe468;
-                            r[4].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, muteki, call.ram, r[4].uw[0]));
-                            if (sd(r[3].ud[0]) <= 0)
-                                goto L1df9a4;
-                            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                            DC_MEMBER(MonsterSlot, muteki, call.ram, r[4].uw[0]) = r[3].uw[0];
-                            goto L1df9a4;
-                        }
-                        r[2].ud[0] = sx(DC_ELEMENT(CMonstorUnit, word50, call.ram, (r[4].uw[0] + r[21].uw[0]) + 0x50));
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                            r[2].ud[0] = 1;
-                            if (r[3].ud[0] == r[2].ud[0])
+                            sceVu0CopyVector(n56 + 0x1e430, n56 + 0x1e540);
+                            currentUnit24 = self->currentUnit;
+                            n57 = currentUnit24 * 5;
+                            n58 = n57 * 80 + self.address;
+                            Member(MonsterSlot, move, uint32_t(n58 + 0x1e450)) = Member(MonsterSlot, push, uint32_t(n58 + 0x1e550));
+                            currentUnit25 = self->currentUnit;
+                            n59 = currentUnit25 * 5;
+                            n60 = n59 * 80 + self.address;
+                            Member(MonsterSlot, push, uint32_t(n60 + 0x1e550)) = (asFloat(Member(MonsterSlot, push, uint32_t(n60 + 0x1e550))) - asFloat(Member(MonsterSlot, pushDecel, uint32_t(n60 + 0x1e554)))).bits;
+                            currentUnit26 = self->currentUnit;
+                            n61 = currentUnit26 * 5;
+                            n62 = n61 * 80 + self.address + 0x1e550;
+                            if (asFloat(Member(MonsterSlot, push, uint32_t(n62))) <= 0.0f)
                             {
-                                r[2].ud[0] = sx(r[21].uw[0] + (((r[5].uw[0] << 3) + r[5].uw[0]) << 3));
-                                r[1].ud[0] = 0x50000;
-                                r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = 0x32;
-                                if (call.callGuest(8, 0x23de70, 0x1de088)) // CRunScript::run
-                                    return;
-                            L1de088:
-                                r[4].ud[0] = sx(0xffffffff);
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[4].uw[0]);
+                                Member(MonsterSlot, push, uint32_t(n62)) = 0;
+                                currentUnit27 = self->currentUnit;
+                                n63 = currentUnit27 * 5;
+                                Member(MonsterSlot, move, uint32_t(n63 * 80 + self.address + 0x1e450)) = 0;
+                            }
+                        }
+                        currentUnit28 = self->currentUnit;
+                        n64 = currentUnit28 * 5;
+                        if (int(Member(MonsterSlot, colOff, uint32_t(n64 * 80 + self.address + 0x1e478))) <= 0)
+                            CMonstorUnit_MoveCheck2(self);
+                        currentUnit29 = self->currentUnit;
+                        n65 = currentUnit29 * 5;
+                        if (int(Member(MonsterSlot, colOff, uint32_t(n65 * 80 + self.address + 0x1e478))) <= 0)
+                            CMonstorUnit_MoveChecMonster(self);
+                        currentUnit30 = self->currentUnit;
+                        n66 = currentUnit30 * 5;
+                        Member(MonsterSlot, polyCount, uint32_t(n66 * 80 + self.address + 0x1e420)) = polyCount;
+                        currentUnit31 = self->currentUnit;
+                        n67 = currentUnit31 * 5;
+                        n68 = n67 * 80;
+                        n69 = n68 + self.address;
+                        move = asFloat(Member(MonsterSlot, move, uint32_t(n69 + 0x1e450)));
+                        if (0.0f != move || (Member(MonsterSlot, fall, uint32_t(n69 + 0x1e458)) && 0.0f == move))
+                        {
+                            Pointer<FVector>(frame + 0xa0)->x = (asFloat(Pointer<FVector>(frame + 0x90)->x) + 10.0f * asFloat(Member(MonsterSlot, dirX, uint32_t(n68 + self.address + 0x1e430)))).bits;
+                            currentUnit32 = self->currentUnit;
+                            n70 = currentUnit32 * 5;
+                            n71 = frame + 0xa4;
+                            Member(FVector, y, uint32_t(n71)) = (asFloat(Member(FVector, y, uint32_t(n40))) + 10.0f * asFloat(Member(MonsterSlot, dirY, uint32_t(n70 * 80 + self.address + 0x1e434)))).bits;
+                            currentUnit33 = self->currentUnit;
+                            n72 = currentUnit33 * 5;
+                            n73 = frame + 0xa8;
+                            Member(FVector, z, uint32_t(n73)) = (asFloat(Member(FVector, z, uint32_t(n41))) + 10.0f * asFloat(Member(MonsterSlot, dirZ, uint32_t(n72 * 80 + self.address + 0x1e438)))).bits;
+                            Member(FVector, y, uint32_t(n40)) = (asFloat(Member(FVector, y, uint32_t(n40))) + 5.0f).bits;
+                            Member(FVector, y, uint32_t(n71)) = (asFloat(Member(FVector, y, uint32_t(n71))) + 5.0f).bits;
+                            currentUnit34 = self->currentUnit;
+                            n74 = currentUnit34 * 5;
+                            n75 = n74 * 80 + self.address;
+                            if (CheckHit(Member(MonsterSlot, polys, uint32_t(n75 + 0x1e41c)), Member(MonsterSlot, polyCount, uint32_t(n75 + 0x1e420)), frame + 0x90, frame + 0xa0, frame + 0xb0, 0, 0) >= 0)
+                            {
+                                currentUnit35 = self->currentUnit;
+                                n76 = currentUnit35 * 5;
+                                if (int(Member(MonsterSlot, colOff, uint32_t(n76 * 80 + self.address + 0x1e478))) <= 0)
+                                {
+                                    Member(FVector, y, uint32_t(n40)) = (asFloat(Member(FVector, y, uint32_t(n40))) - 5.0f).bits;
+                                    currentUnit36 = self->currentUnit;
+                                    n77 = currentUnit36 * 5;
+                                    Member(MonsterSlot, move, uint32_t(n77 * 80 + self.address + 0x1e450)) = 0;
+                                    monsterModel6 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel6->charas[0].vtable)->setPositionPtr, int(monsterModel6.address), int(frame + 0x90));
+                                    goto L1;
+                                }
+                            }
+                            Member(FVector, y, uint32_t(n40)) = (asFloat(Member(FVector, y, uint32_t(n40))) - 5.0f).bits;
+                            currentUnit37 = self->currentUnit;
+                            n78 = currentUnit37 * 5;
+                            n79 = n78 * 80;
+                            n80 = n79 + self.address;
+                            if (Member(MonsterSlot, fall, uint32_t(n80 + 0x1e458)) && asFloat(Member(MonsterSlot, height, uint32_t(n80 + 0x1e488))) > asFloat(*Pointer<uint32_t>(0x2a1898)))
+                            {
+                                Pointer<FVector>(frame + 0xa0)->x = (asFloat(Pointer<FVector>(frame + 0x90)->x) + asFloat(Member(MonsterSlot, dirX, uint32_t(n80 + 0x1e430))) * asFloat(Member(MonsterSlot, move, uint32_t(n80 + 0x1e450)))).bits;
+                                currentUnit38 = self->currentUnit;
+                                n81 = currentUnit38 * 5;
+                                n82 = n81 * 80 + self.address;
+                                Member(FVector, y, uint32_t(n71)) = (asFloat(Member(FVector, y, uint32_t(n40))) + (asFloat(Member(MonsterSlot, dirY, uint32_t(n82 + 0x1e434))) * asFloat(Member(MonsterSlot, move, uint32_t(n82 + 0x1e450))) - asFloat(*Pointer<uint32_t>(0x2a1d0c)))).bits;
+                                currentUnit39 = self->currentUnit;
+                                n83 = currentUnit39 * 5;
+                                n84 = n83 * 80 + self.address;
+                                Member(FVector, z, uint32_t(n73)) = (asFloat(Member(FVector, z, uint32_t(n41))) + asFloat(Member(MonsterSlot, dirZ, uint32_t(n84 + 0x1e438))) * asFloat(Member(MonsterSlot, move, uint32_t(n84 + 0x1e450)))).bits;
                             }
                             else
                             {
-                                r[2].ud[0] = sx(r[21].uw[0] + (((r[5].uw[0] << 3) + r[5].uw[0]) << 3));
-                                r[1].ud[0] = 0x50000;
-                                r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = 0x64;
-                                if (call.callGuest(8, 0x23de70, 0x1de0e4)) // CRunScript::run
-                                    return;
+                                n85 = n79 + self.address;
+                                Pointer<FVector>(frame + 0xa0)->x = (asFloat(Pointer<FVector>(frame + 0x90)->x) + asFloat(Member(MonsterSlot, dirX, uint32_t(n85 + 0x1e430))) * asFloat(Member(MonsterSlot, move, uint32_t(n85 + 0x1e450)))).bits;
+                                currentUnit40 = self->currentUnit;
+                                n86 = currentUnit40 * 5;
+                                n87 = n86 * 80 + self.address;
+                                Member(FVector, y, uint32_t(n71)) = (asFloat(Member(FVector, y, uint32_t(n40))) + asFloat(Member(MonsterSlot, dirY, uint32_t(n87 + 0x1e434))) * asFloat(Member(MonsterSlot, move, uint32_t(n87 + 0x1e450)))).bits;
+                                currentUnit41 = self->currentUnit;
+                                n88 = currentUnit41 * 5;
+                                n89 = n88 * 80 + self.address;
+                                Member(FVector, z, uint32_t(n73)) = (asFloat(Member(FVector, z, uint32_t(n41))) + asFloat(Member(MonsterSlot, dirZ, uint32_t(n89 + 0x1e438))) * asFloat(Member(MonsterSlot, move, uint32_t(n89 + 0x1e450)))).bits;
                             }
-                        L1de0e4:
-                            r[3].ud[0] = 1;
-                            r[2].ud[0] = sx((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]) << 2) + r[21].uw[0]);
-                            DC_ELEMENT(CMonstorUnit, word50, call.ram, r[2].uw[0] + 0x50) = r[3].uw[0];
-                        }
-                        else
-                        {
-                            r[2].ud[0] = sx(r[21].uw[0] + (((r[5].uw[0] << 3) + r[5].uw[0]) << 3));
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            if (call.callGuest(8, 0x23de40, 0x1de124)) // CRunScript::resume
-                                return;
-                        L1de124:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                            r[2].ud[0] = sx(DC_MEMBER(CRunScript, finished, call.ram, ((r[21].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3)) + r[1].uw[0]) + 0x34));
-                            if (r[2].ud[0] != 0)
+                            monsterModel7 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                            callAt<void>(Pointer<CCharacterVtbl>(monsterModel7->charas[0].vtable)->setPositionPtr, int(monsterModel7.address), int(frame + 0xa0));
+                            currentUnit42 = self->currentUnit;
+                            n90 = currentUnit42 * 5;
+                            n91 = n90 * 80 + self.address;
+                            if (Member(MonsterSlot, fall, uint32_t(n91 + 0x1e458)) && asFloat(Member(MonsterSlot, height, uint32_t(n91 + 0x1e488))) > asFloat(*Pointer<uint32_t>(0x2a1898)))
                             {
-                                r[2].ud[0] = sx((r[3].uw[0] << 2) + r[21].uw[0]);
-                                DC_ELEMENT(CMonstorUnit, word50, call.ram, r[2].uw[0] + 0x50) = 0;
+                                distVector2 = DistVector2(frame + 0xa0, frame + 0x90);
+                                currentUnit43 = self->currentUnit;
+                                n92 = currentUnit43 * 5;
+                                Member(MonsterSlot, move, uint32_t(n92 * 80 + self.address + 0x1e450)) = distVector2.bits;
+                                Pointer<FVector>(frame + 0xa0)->x = (asFloat(Pointer<FVector>(frame + 0xa0)->x) - asFloat(Pointer<FVector>(frame + 0x90)->x)).bits;
+                                Member(FVector, y, uint32_t(n71)) = (asFloat(Member(FVector, y, uint32_t(n71))) - asFloat(Member(FVector, y, uint32_t(n40)))).bits;
+                                Member(FVector, z, uint32_t(n73)) = (asFloat(Member(FVector, z, uint32_t(n73))) - asFloat(Member(FVector, z, uint32_t(n41)))).bits;
+                                currentUnit44 = self->currentUnit;
+                                n93 = currentUnit44 * 5;
+                                sceVu0Normalize(self.address + n93 * 80 + 0x1e430, frame + 0xa0);
+                            }
+                        L1:
+                            monsterModel8 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                            callAt<void>(Pointer<CCharacterVtbl>(monsterModel8->charas[0].vtable)->getPositionPtr, int(monsterModel8.address), int(frame + 0xf0));
+                            Member(FVector, y, frame + 0xf4) = (asFloat(Member(FVector, y, frame + 0xf4)) + 5.0f).bits;
+                            currentUnit45 = self->currentUnit;
+                            n94 = currentUnit45 * 5;
+                            n95 = n94 * 80 + self.address;
+                            if (CheckWidth(Member(MonsterSlot, polys, uint32_t(n95 + 0x1e41c)), Member(MonsterSlot, polyCount, uint32_t(n95 + 0x1e420)), frame + 0xf0, asFloat(Member(MonsterSlot, radius, uint32_t(n95 + 0x1e414))), frame + 0x100, 0))
+                            {
+                                Member(FVector, y, frame + 0x104) = (asFloat(Member(FVector, y, frame + 0x104)) - 5.0f).bits;
+                                monsterModel9 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                                callAt<void>(Pointer<CCharacterVtbl>(monsterModel9->charas[0].vtable)->setPositionPtr, int(monsterModel9.address), int(frame + 0x100));
                             }
                         }
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x1de18c))
-                            return;
-                    L1de18c:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[1] = DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0);
-                        f[0] = 0;
+                        currentUnit46 = self->currentUnit;
+                        n96 = currentUnit46 * 5;
+                        Member(MonsterSlot, height, uint32_t(n96 * 80 + self.address + 0x1e488)) = 0;
+                        monsterModel10 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel10->charas[0].vtable)->getPositionPtr, int(monsterModel10.address), int(frame + 0x90));
+                        Member(FVector, y, uint32_t(n40)) = (asFloat(Member(FVector, y, uint32_t(n40))) + 10.0f).bits;
+                        currentUnit47 = self->currentUnit;
+                        n97 = currentUnit47 * 5;
+                        n98 = n97 * 80 + self.address;
+                        if (CheckHitVertical(Member(MonsterSlot, polys, uint32_t(n98 + 0x1e41c)), Member(MonsterSlot, polyCount, uint32_t(n98 + 0x1e420)), frame + 0x90, -130.0f, frame + 0xb0, 0) >= 0)
                         {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1de2d4;
-                        }
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe430;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe540;
-                        r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        if (call.callGuest(8, 0x121830, 0x1de1ec)) // sceVu0CopyVector
-                            return;
-                    L1de1ec:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[0] = DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = f[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[1] = DC_MEMBER(MonsterSlot, pushDecel, call.ram, r[1].uw[0] - 0x1aac);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[0] = bozo::fsub(call.ctx, DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0), f[1]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = f[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe550;
-                        r[2].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                        f[1] = DC_MEMBER(MonsterSlot, push, call.ram, r[2].uw[0]);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1de2d4;
-                        }
-                        DC_MEMBER(MonsterSlot, push, call.ram, r[2].uw[0]) = 0;
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = 0;
-                    L1de2d4:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, colOff, call.ram, r[1].uw[0] - 0x1b88));
-                        if (sd(r[2].ud[0]) <= 0)
-                        {
-                            r[4] = r[21];
-                            if (call.callGuest(8, 0x1dcdd0, 0x1de310)) // CMonstorUnit::MoveCheck2
-                                return;
-                        }
-                    L1de310:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, colOff, call.ram, r[1].uw[0] - 0x1b88));
-                        if (sd(r[2].ud[0]) <= 0)
-                        {
-                            r[4] = r[21];
-                            if (call.callGuest(8, 0x1dd140, 0x1de34c)) // CMonstorUnit::MoveChecMonster
-                                return;
-                        }
-                    L1de34c:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0) = r[22].uw[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-                        r[2].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[1] = DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::eq(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1de3d8;
-                        }
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, fall, call.ram, r[1].uw[0] - 0x1ba8));
-                        if (r[2].ud[0] != 0)
-                        {
+                            f2 = asFloat(Member(FVector, y, uint32_t(n40))) - 10.0f;
+                            Member(FVector, y, uint32_t(n40)) = f2.bits;
+                            n99 = frame + 0xb4;
+                            f3 = asFloat(*Pointer<uint32_t>(n99));
+                            if (f2 < f3)
                             {
-                                const bool c = bozo::ps2f::eq(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1de980;
-                            }
-                        L1de3d8:
-                            f[2] = 0x41200000;
-                            r[1].ud[0] = sx((r[3].uw[0] + r[21].uw[0]) + 0x20000u);
-                            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90);
-                            f[0] = bozo::fadd(call.ctx, f[0], bozo::fmul(call.ctx, f[2], DC_MEMBER(MonsterSlot, dirX, call.ram, r[1].uw[0] - 0x1bd0)));
-                            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = f[0];
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, f[2], DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc)));
-                            r[17].ud[0] = sx(call.sp() + 0xa4);
-                            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, f[2], DC_MEMBER(MonsterSlot, dirZ, call.ram, r[1].uw[0] - 0x1bc8)));
-                            r[18].ud[0] = sx(call.sp() + 0xa8);
-                            DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = f[0];
-                            f[1] = 0x40a00000;
-                            DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[19].uw[0]), f[1]);
-                            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[17].uw[0]), f[1]);
-                            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, polys, call.ram, r[1].uw[0] - 0x1be4));
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                            r[6].ud[0] = sx(call.sp() + 0x90);
-                            r[7].ud[0] = sx(call.sp() + 0xa0);
-                            r[8].ud[0] = sx(call.sp() + 0xb0);
-                            r[9] = {};
-                            r[10] = {};
-                            if (call.callGuest(8, 0x149d50, 0x1de4ec)) // CheckHit
-                                return;
-                        L1de4ec:
-                            if (sd(r[2].ud[0]) >= 0)
-                            {
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, colOff, call.ram, r[1].uw[0] - 0x1b88));
-                                if (sd(r[2].ud[0]) <= 0)
+                                Member(FVector, y, uint32_t(n40)) = f3.bits;
+                                currentUnit48 = self->currentUnit;
+                                n100 = currentUnit48 * 5;
+                                n101 = n100 * 80 + self.address;
+                                if (Member(MonsterSlot, fall, uint32_t(n101 + 0x1e458)))
                                 {
-                                    f[1] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
-                                    f[0] = bozo::fsub(call.ctx, f[1], 0x40a00000u);
-                                    DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[0];
-                                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                    DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = 0;
-                                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[2].ud[0] = 0x3510;
-                                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                                    r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                    r[1].ud[0] = 0x10000;
-                                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                    r[5].ud[0] = sx(call.sp() + 0x90);
-                                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x14));
-                                    if (call.callGuest(8, r[25].uw[0], 0x1de594))
-                                        return;
-                                L1de594:
-                                    goto L1de894;
-                                }
-                            }
-                            f[1] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
-                            f[0] = bozo::fsub(call.ctx, f[1], 0x40a00000u);
-                            DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[0];
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[4].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-                            r[3].ud[0] = sx(r[4].uw[0] + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, fall, call.ram, r[1].uw[0] - 0x1ba8));
-                            if (r[2].ud[0] != 0)
-                            {
-                                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78);
-                                f[0] = gpWord(call, -0x7f58);
-                                {
-                                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                                    call.leaveCondition(c);
-                                    if (c)
-                                        goto L1de6c4;
-                                }
-                                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, dirX, call.ram, r[1].uw[0] - 0x1bd0);
-                                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90);
-                                f[0] = bozo::fadd(call.ctx, f[0], bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0)));
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = bozo::fsub(call.ctx, bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0)), gpWord(call, -0x7ae4));
-                                DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[19].uw[0]), f[1]);
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, dirZ, call.ram, r[1].uw[0] - 0x1bc8);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0));
-                                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[20].uw[0]), f[1]);
-                                DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = f[0];
-                            }
-                            else
-                            {
-                            L1de6c4:
-                                r[2].ud[0] = sx(r[4].uw[0] + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, dirX, call.ram, r[1].uw[0] - 0x1bd0);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90);
-                                f[0] = bozo::fadd(call.ctx, f[0], bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0)));
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[0] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
-                                f[0] = bozo::fadd(call.ctx, f[0], bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0)));
-                                DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, dirZ, call.ram, r[1].uw[0] - 0x1bc8);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[1] = bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0));
-                                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[20].uw[0]), f[1]);
-                                DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = f[0];
-                            }
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = 0x3510;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[5].ud[0] = sx(call.sp() + 0xa0);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x14));
-                            if (call.callGuest(8, r[25].uw[0], 0x1de7a8))
-                                return;
-                        L1de7a8:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, fall, call.ram, r[1].uw[0] - 0x1ba8));
-                            if (r[2].ud[0] != 0)
-                            {
-                                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78);
-                                f[0] = gpWord(call, -0x7f58);
-                                {
-                                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                                    call.leaveCondition(c);
-                                    if (c)
-                                        goto L1de894;
-                                }
-                                r[4].ud[0] = sx(call.sp() + 0xa0);
-                                r[5].ud[0] = sx(call.sp() + 0x90);
-                                if (call.callGuest(8, 0x123590, 0x1de808)) // DistVector
-                                    return;
-                            L1de808:
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = f[0];
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90));
-                                DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[17].uw[0]), DC_MEMBER(FVector, y, call.ram, r[19].uw[0]));
-                                f[1] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-                                f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[20].uw[0]));
-                                DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xe430;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0xa0);
-                                if (call.callGuest(8, 0x121648, 0x1de894)) // sceVu0Normalize
-                                    return;
-                            }
-                        L1de894:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = 0x3510;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[5].ud[0] = sx(call.sp() + 0xf0);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                            if (call.callGuest(8, r[25].uw[0], 0x1de8c4))
-                                return;
-                        L1de8c4:
-                            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-                            f[0] = bozo::fadd(call.ctx, f[1], 0x40a00000u);
-                            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4) = f[0];
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, polys, call.ram, r[1].uw[0] - 0x1be4));
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                            r[6].ud[0] = sx(call.sp() + 0xf0);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            f[12] = DC_MEMBER(MonsterSlot, radius, call.ram, r[1].uw[0] - 0x1bec);
-                            r[7].ud[0] = sx(call.sp() + 0x100);
-                            r[8] = {};
-                            if (call.callGuest(8, 0x14af70, 0x1de930)) // CheckWidth
-                                return;
-                        L1de930:
-                            if (r[2].ud[0] != 0)
-                            {
-                                f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x104);
-                                f[0] = bozo::fsub(call.ctx, f[1], 0x40a00000u);
-                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x104) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[2].ud[0] = 0x3510;
-                                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                                r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0x100);
-                                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x14));
-                                if (call.callGuest(8, r[25].uw[0], 0x1de980))
-                                    return;
-                            }
-                        }
-                    L1de980:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78) = 0;
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x1de9d8))
-                            return;
-                    L1de9d8:
-                        f[1] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
-                        f[0] = bozo::fadd(call.ctx, f[1], 0x41200000u);
-                        DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[2].ud[0] = 0xffffffffc3020000ull;
-                        f[12] = r[2].uw[0];
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, polys, call.ram, r[1].uw[0] - 0x1be4));
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0));
-                        r[6].ud[0] = sx(call.sp() + 0x90);
-                        r[7].ud[0] = sx(call.sp() + 0xb0);
-                        r[8] = {};
-                        if (call.callGuest(8, 0x14a080, 0x1dea40)) // CheckHitVertical
-                            return;
-                    L1dea40:
-                        if (sd(r[2].ud[0]) >= 0)
-                        {
-                            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[19].uw[0]), 0x41200000u);
-                            DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[0];
-                            r[2].ud[0] = sx(call.sp() + 0xb4);
-                            f[1] = word(call, r[2].uw[0]);
-                            {
-                                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1deb8c;
-                            }
-                            DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[1];
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                            r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, fall, call.ram, r[1].uw[0] - 0x1ba8));
-                            if (r[3].ud[0] != 0)
-                            {
-                                r[3].ud[0] = 0xffffffffbf800000ull;
-                                f[1] = r[3].uw[0];
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                f[0] = bozo::fmul(call.ctx, DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc), f[1]);
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc) = f[0];
-                                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                r[3].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
-                                r[4].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                f[2] = DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc);
-                                f[0] = 0;
-                                {
-                                    const bool c = bozo::ps2f::le(f[2], f[0]);
-                                    call.leaveCondition(c);
-                                    if (c)
-                                        goto L1deb8c;
-                                }
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                f[0] = DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0);
-                                f[0] = bozo::fmul(call.ctx, f[0], bozo::fmul(call.ctx, 0x3f000000u, bozo::fsub(call.ctx, 0x40000000u, f[2])));
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = f[0];
-                                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xe450;
-                                r[3].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                                f[1] = DC_MEMBER(MonsterSlot, move, call.ram, r[3].uw[0]);
-                                f[0] = gpWord(call, -0x7ae4);
-                                {
-                                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                    call.leaveCondition(c);
-                                    if (!c)
-                                        goto L1deb8c;
-                                }
-                                DC_MEMBER(MonsterSlot, move, call.ram, r[3].uw[0]) = 0;
-                            }
-                        L1deb8c:
-                            f[1] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78) = bozo::fsub(call.ctx, f[1], word(call, r[2].uw[0]));
-                            f[0] = word(call, r[2].uw[0]);
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            DC_MEMBER(MonsterSlot, groundY, call.ram, r[1].uw[0] - 0x1b74) = f[0];
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, fall, call.ram, r[1].uw[0] - 0x1ba8));
-                            if (r[2].ud[0] != 0)
-                            {
-                                r[2].ud[0] = 0x3510;
-                                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-                                r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0x90);
-                                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x14));
-                                if (call.callGuest(8, r[25].uw[0], 0x1dec48))
-                                    return;
-                            L1dec48:
-                                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, gravity, call.ram, r[1].uw[0] - 0x1b5a)));
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[2].ud[0] = 0x3510;
-                                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-                                    r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                    r[1].ud[0] = 0x10000;
-                                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x14));
-                                    if (call.callGuest(8, r[25].uw[0], 0x1deca4))
-                                        return;
-                                }
-                            }
-                        }
-                    L1deca4:
-                        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[1] = DC_MEMBER(MonsterSlot, rotation, call.ram, r[1].uw[0] - 0x1bac);
-                        f[0] = 0;
-                        {
-                            const bool c = bozo::ps2f::eq(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1dee44;
-                        }
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x110);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x1ded10))
-                            return;
-                    L1ded10:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x120);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x58));
-                        if (call.callGuest(8, r[25].uw[0], 0x1ded40))
-                            return;
-                    L1ded40:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-                        r[4].ud[0] = sx(call.sp() + 0x130);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe440;
-                        r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x110);
-                        if (call.callGuest(8, 0x1217b8, 0x1ded78)) // sceVu0SubVector
-                            return;
-                    L1ded78:
-                        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130);
-                        f[13] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138);
-                        if (call.callGuest(8, 0x11dd40, 0x1ded88)) // atan2f
-                            return;
-                    L1ded88:
-                        f[20] = f[0];
-                        r[17].ud[0] = sx(call.sp() + 0x124);
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-                        f[13] = f[20];
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        f[14] = DC_MEMBER(MonsterSlot, rotation, call.ram, r[1].uw[0] - 0x1bac);
-                        r[4] = {};
-                        if (call.callGuest(8, 0x1239d0, 0x1dedcc)) // AngleInterpolate
-                            return;
-                    L1dedcc:
-                        DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x120);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x34));
-                        if (call.callGuest(8, r[25].uw[0], 0x1dee00))
-                            return;
-                    L1dee00:
-                        f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-                        f[13] = f[20];
-                        f[14] = gpWord(call, -0x7a64);
-                        if (call.callGuest(8, 0x123b30, 0x1dee14)) // AngleCmp
-                            return;
-                    L1dee14:
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            DC_MEMBER(MonsterSlot, rotation, call.ram, r[1].uw[0] - 0x1bac) = 0;
-                        }
-                    L1dee44:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe468;
-                        r[3].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, muteki, call.ram, r[3].uw[0]));
-                        if (sd(r[2].ud[0]) > 0)
-                        {
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            DC_MEMBER(MonsterSlot, muteki, call.ram, r[3].uw[0]) = r[2].uw[0];
-                        }
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe478;
-                        r[3].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, colOff, call.ram, r[3].uw[0]));
-                        if (sd(r[2].ud[0]) > 0)
-                        {
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            DC_MEMBER(MonsterSlot, colOff, call.ram, r[3].uw[0]) = r[2].uw[0];
-                        }
-                        r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx((((r[7].uw[0] << 1) + r[7].uw[0]) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x60000u);
-                        r[3].ud[0] = sx(DC_MEMBER(MonsterShot, state, call.ram, r[1].uw[0] - 0x8c));
-                        r[2].ud[0] = 2;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0xff50;
-                            r[6].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0xff60;
-                            r[5].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                            r[3].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, shot, call.ram, r[1].uw[0] - 0x1b84)));
-                            r[18].ud[0] = sx(w.dunMonsterData);
-                            r[2].ud[0] = 0xa160;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                            r[7].ud[0] = sx(0xffffffff);
-                            r[8] = r[7];
-                            r[9] = {};
-                            r[10] = {};
-                            r[11] = r[7];
-                            if (call.callGuest(8, 0x1add60, 0x1def50)) // CSHOT_E::Set
-                                return;
-                        L1def50:
-                            r[1].ud[0] = sx(r[18].uw[0] + 0x30000u);
-                            DC_MEMBER(CShotEffectPack, lastEffect, call.ram, r[1].uw[0] + 0x26e0) = r[17].uw[0];
-                            r[4].ud[0] = sx(w.dunMonsterData);
-                            r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            if (call.callGuest(8, 0x1ae5c0, 0x1def6c)) // CSHOT_E::SetUserID2
-                                return;
-                        L1def6c:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[1].ud[0] = sx(((((r[3].uw[0] << 1) + r[3].uw[0]) << 4) + r[21].uw[0]) + 0x60000u);
-                            r[5].ud[0] = sx(DC_MEMBER(MonsterShot, dmg, call.ram, r[1].uw[0] - 0x88));
-                            r[2].ud[0] = sx(0xffffffff);
-                            if (r[5].ud[0] != r[2].ud[0])
-                            {
-                                r[4].ud[0] = sx(w.dunMonsterData);
-                                if (call.callGuest(8, 0x1ae610, 0x1defa4)) // CSHOT_E::SetDmg
-                                    return;
-                            }
-                        L1defa4:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                            DC_MEMBER(MonsterShot, state, call.ram, r[1].uw[0] - 0x8c) = 0;
-                        }
-                        r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx((((r[7].uw[0] << 1) + r[7].uw[0]) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x60000u);
-                        r[3].ud[0] = sx(DC_MEMBER(MonsterShot, state, call.ram, r[1].uw[0] + 0x274));
-                        r[2].ud[0] = 2;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[1].ud[0] = 0x60000;
-                            r[1].ud[0] = r[1].ud[0] | 0x250;
-                            r[6].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                            r[1].ud[0] = 0x60000;
-                            r[1].ud[0] = r[1].ud[0] | 0x260;
-                            r[5].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                            r[3].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, shot2, call.ram, r[1].uw[0] - 0x1b82)));
-                            r[18].ud[0] = sx(w.dunMonsterData);
-                            r[2].ud[0] = 0xa160;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                            r[7].ud[0] = sx(0xffffffff);
-                            r[8] = r[7];
-                            r[9] = {};
-                            r[10] = {};
-                            r[11] = r[7];
-                            if (call.callGuest(8, 0x1add60, 0x1df058)) // CSHOT_E::Set
-                                return;
-                        L1df058:
-                            r[1].ud[0] = sx(r[18].uw[0] + 0x30000u);
-                            DC_MEMBER(CShotEffectPack, lastEffect, call.ram, r[1].uw[0] + 0x26e0) = r[17].uw[0];
-                            r[4].ud[0] = sx(w.dunMonsterData);
-                            r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            if (call.callGuest(8, 0x1ae5c0, 0x1df074)) // CSHOT_E::SetUserID2
-                                return;
-                        L1df074:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[1].ud[0] = sx(((((r[3].uw[0] << 1) + r[3].uw[0]) << 4) + r[21].uw[0]) + 0x60000u);
-                            r[5].ud[0] = sx(DC_MEMBER(MonsterShot, dmg, call.ram, r[1].uw[0] + 0x278));
-                            r[2].ud[0] = sx(0xffffffff);
-                            if (r[5].ud[0] != r[2].ud[0])
-                            {
-                                r[4].ud[0] = sx(w.dunMonsterData);
-                                if (call.callGuest(8, 0x1ae610, 0x1df0ac)) // CSHOT_E::SetDmg
-                                    return;
-                            }
-                        L1df0ac:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                            DC_MEMBER(MonsterShot, state, call.ram, r[1].uw[0] + 0x274) = 0;
-                        }
-                        r[4] = r[21];
-                        if (call.callGuest(8, 0x1d8570, 0x1df0d8)) // CMonstorUnit::PalletStep
-                            return;
-                    L1df0d8:
-                        r[4] = r[21];
-                        if (call.callGuest(8, 0x1d8990, 0x1df0e4)) // CMonstorUnit::SoundCheck
-                            return;
-                    L1df0e4:
-                        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                        r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                        r[3].ud[0] = sx(0xffffffff);
-                        if (r[4].ud[0] == r[3].ud[0])
-                        {
-                            r[4].ud[0] = sx(world().dunStatus);
-                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[17].uw[0] + r[4].uw[0]) + 0x4340)));
-                            r[3].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
-                            r[2].ud[0] = 0xaa8;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = sx((r[4].uw[0] + r[2].uw[0]) + r[3].uw[0]);
-                            r[19].ud[0] = sx(r[2].uw[0] + 0x450c);
-                            r[18] = {};
-                            r[5] = r[17];
-                            if (call.callGuest(8, 0x1be4b0, 0x1df158)) // CDngStatusData::CheckDefaultWeapon
-                                return;
-                        L1df158:
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[18].ud[0] = 1;
-                            }
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[19].uw[0])));
-                            r[3].ud[0] = 0x10c;
-                            if (r[4].ud[0] == r[3].ud[0])
-                            {
-                                r[4].ud[0] = sx(world().saveDataPtr);
-                                r[5].ud[0] = 0x30;
-                                if (call.callGuest(8, 0x158200, 0x1df184)) // CSaveData::GetGameFlag
-                                    return;
-                            L1df184:
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[18].ud[0] = 1;
-                                }
-                            }
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, killedBy, call.ram, r[1].uw[0] - 0x1c2c));
-                            if (r[3].ud[0] == r[17].ud[0])
-                            {
-                                if (r[18].ud[0] == 0)
-                                {
-                                    r[4] = r[19];
-                                    if (call.callGuest(8, 0x232080, 0x1df1d4)) // GetWeaponMaxExp
-                                        return;
-                                L1df1d4:
-                                    r[18] = r[2];
-                                    r[8].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[6].ud[0] = sx((r[8].uw[0] << 2) + r[8].uw[0]);
-                                    r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                    r[7].ud[0] = sx(DC_MEMBER(MonsterSlot, points, call.ram, r[1].uw[0] - 0x1b80));
-                                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, uraDungeon, call.ram, r[21].uw[0]));
-                                    if (r[3].ud[0] != 0)
+                                    Member(MonsterSlot, dirY, uint32_t(n101 + 0x1e434)) = (asFloat(Member(MonsterSlot, dirY, uint32_t(n101 + 0x1e434))) * -1.0f).bits;
+                                    currentUnit49 = self->currentUnit;
+                                    n102 = currentUnit49 * 5;
+                                    n103 = n102 * 80 + self.address;
+                                    dirY = asFloat(Member(MonsterSlot, dirY, uint32_t(n103 + 0x1e434)));
+                                    if (dirY > 0.0f)
                                     {
-                                        r[7].ud[0] = sx(r[7].uw[0] << 1);
+                                        Member(MonsterSlot, move, uint32_t(n103 + 0x1e450)) = (asFloat(Member(MonsterSlot, move, uint32_t(n103 + 0x1e450))) * (0.5f * (2.0f - dirY))).bits;
+                                        currentUnit50 = self->currentUnit;
+                                        n104 = currentUnit50 * 5;
+                                        n105 = n104 * 80 + self.address + 0x1e450;
+                                        if (asFloat(Member(MonsterSlot, move, uint32_t(n105))) < asFloat(*Pointer<uint32_t>(0x2a1d0c)))
+                                            Member(MonsterSlot, move, uint32_t(n105)) = 0;
                                     }
-                                    r[6].ud[0] = sx((r[8].uw[0] << 3) + r[8].uw[0]);
-                                    r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-                                    r[3].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x2000;
-                                    if (r[3].ud[0] != 0)
+                                }
+                            }
+                            currentUnit51 = self->currentUnit;
+                            n106 = currentUnit51 * 5;
+                            Member(MonsterSlot, height, uint32_t(n106 * 80 + self.address + 0x1e488)) = (asFloat(Member(FVector, y, uint32_t(n40))) - asFloat(*Pointer<uint32_t>(n99))).bits;
+                            currentUnit52 = self->currentUnit;
+                            n107 = currentUnit52 * 5;
+                            Member(MonsterSlot, groundY, uint32_t(n107 * 80 + self.address + 0x1e48c)) = *Pointer<uint32_t>(n99);
+                            currentUnit53 = self->currentUnit;
+                            n108 = currentUnit53 * 5;
+                            if (Member(MonsterSlot, fall, uint32_t(n108 * 80 + self.address + 0x1e458)))
+                            {
+                                monsterModel11 = Pointer<MonsterModel>(self.address + currentUnit53 * 13584 + 0x1fcd0);
+                                callAt<void>(Pointer<CCharacterVtbl>(monsterModel11->charas[0].vtable)->setPositionPtr, int(monsterModel11.address), int(frame + 0x90));
+                                currentUnit54 = self->currentUnit;
+                                n109 = currentUnit54 * 5;
+                                if (!Member(MonsterSlot, gravity, uint32_t(n109 * 80 + self.address + 0x1e4a6)))
+                                {
+                                    monsterModel12 = Pointer<MonsterModel>(self.address + currentUnit54 * 13584 + 0x1fcd0);
+                                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel12->charas[0].vtable)->setPositionPtr, int(monsterModel12.address), int(frame + 0xb0));
+                                }
+                            }
+                        }
+                        currentUnit55 = self->currentUnit;
+                        n110 = currentUnit55 * 5;
+                        if (0.0f != asFloat(Member(MonsterSlot, rotation, uint32_t(n110 * 80 + self.address + 0x1e454))))
+                        {
+                            monsterModel13 = Pointer<MonsterModel>(self.address + currentUnit55 * 13584 + 0x1fcd0);
+                            callAt<void>(Pointer<CCharacterVtbl>(monsterModel13->charas[0].vtable)->getPositionPtr, int(monsterModel13.address), int(frame + 0x110));
+                            monsterModel14 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                            callAt<void>(Pointer<CCharacterVtbl>(monsterModel14->charas[0].vtable)->getRotationPtr, int(monsterModel14.address), int(frame + 0x120));
+                            currentUnit56 = self->currentUnit;
+                            n111 = currentUnit56 * 5;
+                            sceVu0SubVector(frame + 0x130, self.address + n111 * 80 + 0x1e440, frame + 0x110);
+                            atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0x130)->x), asFloat(Member(FVector, z, frame + 0x138)));
+                            n112 = frame + 0x124;
+                            currentUnit57 = self->currentUnit;
+                            n113 = currentUnit57 * 5;
+                            y2 = asFloat(Member(FVector, y, uint32_t(n112)));
+                            rotation = asFloat(Member(MonsterSlot, rotation, uint32_t(n113 * 80 + self.address + 0x1e454)));
+                            Member(FVector, y, uint32_t(n112)) = AngleInterpolate(y2, atan2f2, rotation, 0).bits;
+                            monsterModel15 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                            callAt<void>(Pointer<CCharacterVtbl>(monsterModel15->charas[0].vtable)->setRotationPtr, int(monsterModel15.address), int(frame + 0x120), Float(y2), Float(atan2f2), Float(rotation));
+                            if (!AngleCmp(asFloat(Member(FVector, y, uint32_t(n112))), atan2f2, asFloat(*Pointer<uint32_t>(0x2a1d8c))))
+                            {
+                                currentUnit58 = self->currentUnit;
+                                n114 = currentUnit58 * 5;
+                                Member(MonsterSlot, rotation, uint32_t(n114 * 80 + self.address + 0x1e454)) = 0;
+                            }
+                        }
+                        currentUnit59 = self->currentUnit;
+                        n115 = currentUnit59 * 5;
+                        n116 = n115 * 80 + self.address + 0x1e468;
+                        muteki2 = Member(MonsterSlot, muteki, uint32_t(n116));
+                        if (muteki2 > 0)
+                            Member(MonsterSlot, muteki, uint32_t(n116)) = muteki2 - 1;
+                        currentUnit60 = self->currentUnit;
+                        n117 = currentUnit60 * 5;
+                        n118 = n117 * 80 + self.address + 0x1e478;
+                        colOff = Member(MonsterSlot, colOff, uint32_t(n118));
+                        if (colOff > 0)
+                            Member(MonsterSlot, colOff, uint32_t(n118)) = colOff - 1;
+                        currentUnit61 = self->currentUnit;
+                        n119 = currentUnit61 * 48 + self.address;
+                        if (Member(MonsterShot, state, uint32_t(n119 + 0x5ff74)) == 2)
+                        {
+                            n120 = currentUnit61 * 5;
+                            shot = int16_t(Member(MonsterSlot, shot, uint32_t(n120 * 80 + self.address + 0x1e47c)));
+                            dunMonsterData = Pointer<CShotEffectPack>(w.dunMonsterData);
+                            CSHOT_EFFECT_Set(dunMonsterData.address + shot * 41312, n119 + 0x5ff60, n119 + 0x5ff50, -1, -1, 0, 0, -1);
+                            dunMonsterData->lastEffect = shot;
+                            CSHOT_EFFECT_PACK_SetUserID2(w.dunMonsterData, self->currentUnit);
+                            currentUnit62 = self->currentUnit;
+                            dmg2 = Member(MonsterShot, dmg, uint32_t(currentUnit62 * 48 + self.address + 0x5ff78));
+                            if (dmg2 != -1)
+                                CSHOT_EFFECT_PACK_SetDmg(w.dunMonsterData, dmg2);
+                            currentUnit63 = self->currentUnit;
+                            Member(MonsterShot, state, uint32_t(currentUnit63 * 48 + self.address + 0x5ff74)) = 0;
+                        }
+                        currentUnit64 = self->currentUnit;
+                        n121 = currentUnit64 * 48 + self.address;
+                        if (Member(MonsterShot, state, uint32_t(n121 + 0x60274)) == 2)
+                        {
+                            n122 = currentUnit64 * 5;
+                            shot2 = int16_t(Member(MonsterSlot, shot2, uint32_t(n122 * 80 + self.address + 0x1e47e)));
+                            dunMonsterData2 = Pointer<CShotEffectPack>(w.dunMonsterData);
+                            CSHOT_EFFECT_Set(dunMonsterData2.address + shot2 * 41312, n121 + 0x60260, n121 + 0x60250, -1, -1, 0, 0, -1);
+                            dunMonsterData2->lastEffect = shot2;
+                            CSHOT_EFFECT_PACK_SetUserID2(w.dunMonsterData, self->currentUnit);
+                            currentUnit65 = self->currentUnit;
+                            dmg3 = Member(MonsterShot, dmg, uint32_t(currentUnit65 * 48 + self.address + 0x60278));
+                            if (dmg3 != -1)
+                                CSHOT_EFFECT_PACK_SetDmg(w.dunMonsterData, dmg3);
+                            currentUnit66 = self->currentUnit;
+                            Member(MonsterShot, state, uint32_t(currentUnit66 * 48 + self.address + 0x60274)) = 0;
+                        }
+                        CMonstorUnit_PalletStep(self);
+                        CMonstorUnit_SoundCheck(self);
+                        currentUnit67 = self->currentUnit;
+                        n123 = currentUnit67 * 5;
+                        if (Pointer<MonsterSlot>(n123 * 80 + self.address + 0x1e3d0)->state == 0xffffffff)
+                        {
+                            dunStatus = Pointer<CDngStatusData>(w.dunStatus);
+                            chara = int8_t(dunStatus->chara);
+                            weaponSlots = int8_t(Pointer<CDngStatusData>(chara + dunStatus.address)->weaponSlots[0]);
+                            weaponHave = Pointer<WeaponHave>(dunStatus.address + chara * 2728 + weaponSlots * 248 + 17676);
+                            n124 = 0;
+                            if (!CDngStatusData_CheckDefaultWeapon(dunStatus, chara))
+                                n124 = 1;
+                            if (int16_t(weaponHave->weaponId) == 268 && !CSaveData_GetGameFlag(w.saveDataPtr, 48))
+                                n124 = 1;
+                            currentUnit68 = self->currentUnit;
+                            n125 = currentUnit68 * 5;
+                            if (Member(MonsterSlot, killedBy, uint32_t(n125 * 80 + self.address + 0x1e3d4)) == chara && !n124)
+                            {
+                                weaponMaxExp = GetWeaponMaxExp(weaponHave);
+                                currentUnit69 = self->currentUnit;
+                                n126 = currentUnit69 * 5;
+                                points = Member(MonsterSlot, points, uint32_t(n126 * 80 + self.address + 0x1e480));
+                                if (self->uraDungeon)
+                                    points = points << 1;
+                                n127 = currentUnit69 * 9;
+                                if (Member(MonsterUnitWork, hitStatus, uint32_t(n127 * 144 + self.address + 0x55754)) & 8192)
+                                    points = fptosi(Float(points) * asFloat(*Pointer<uint32_t>(0x2a1af8)));
+                                if (Pointer<CDngStatusData>(w.dunStatus)->limitZone == 10)
+                                {
+                                    weaponHave->abs -= points;
+                                    if (int16_t(weaponHave->abs) <= 0)
+                                        weaponHave->abs = 0;
+                                }
+                                else
+                                {
+                                    n128 = portSite(0x1df2a0, {{7, uint32_t(points)}, {19, uint32_t(weaponHave.address)}}, 7);
+                                    abs2 = int16_t(weaponHave->abs);
+                                    if (abs2 < weaponMaxExp)
                                     {
-                                        f[1] = bozo::ps2f::fromInt(r[7].uw[0]);
-                                        f[0] = gpWord(call, -0x7cf8);
-                                        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                                        if (call.callGuest(8, 0x1110b0, 0x1df25c)) // fptosi
-                                            return;
-                                    L1df25c:
-                                        r[7] = r[2];
-                                    }
-                                    r[1].ud[0] = sx(world().dunStatus + 0x10000u);
-                                    r[4].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
-                                    r[3].ud[0] = 0xa;
-                                    if (r[4].ud[0] == r[3].ud[0])
-                                    {
-                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14)));
-                                        DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14) = static_cast<uint16_t>(r[3].uw[0] - r[7].uw[0]);
-                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14)));
-                                        if (sd(r[3].ud[0]) > 0)
-                                            goto L1df314;
-                                        DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14) = static_cast<uint16_t>(0);
-                                        goto L1df314;
-                                    }
-                                    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1df2a0)) // the port's ABS gain site (cheats)
-                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14)));
-                                    r[1].ud[0] = sd(r[3].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                        r[4].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
-                                        r[3].ud[0] = sd(r[4].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-                                        if (r[3].ud[0] == 0)
+                                        n129 = abs2 + n128;
+                                        if (n129 >= weaponMaxExp)
                                         {
-                                            DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14) = static_cast<uint16_t>(r[18].uw[0]);
-                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[19].uw[0])));
-                                            if (call.callGuest(8, 0x1d1000, 0x1df2d0)) // GetCommonItemDataSystemMsg
-                                                return;
-                                        L1df2d0:
-                                            r[1].ud[0] = 0x1ea0000;
-                                            dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[19].uw[0] + 0x2)));
-                                            r[1].ud[0] = 0x1ea0000;
-                                            dngMessMan(call.ram).itemValue1 = r[3].uw[0];
-                                            r[1].ud[0] = 0x1ea0000;
-                                            dngMessMan(call.ram).messageId = 0x96;
-                                            r[3].ud[0] = 0x1e0;
-                                            r[1].ud[0] = 0x1ea0000;
-                                            dngMessMan(call.ram).framesLeft = r[3].uw[0];
-                                            r[1].ud[0] = 0x1ea0000;
-                                            dngMessMan(call.ram).altWindow = 0;
-                                            DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14) = static_cast<uint16_t>(r[18].uw[0]);
-                                            goto L1df314;
+                                            weaponHave->abs = weaponMaxExp;
+                                            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(int16_t(weaponHave->weaponId));
+                                            dngMessMan().itemValue1 = int16_t(weaponHave->level);
+                                            dngMessMan().messageId = 150;
+                                            dngMessMan().framesLeft = 480;
+                                            dngMessMan().altWindow = 0;
+                                            weaponHave->abs = weaponMaxExp;
                                         }
-                                        DC_MEMBER(WeaponHave, abs, call.ram, r[19].uw[0] + 0x14) = static_cast<uint16_t>(r[4].uw[0]);
+                                        else
+                                            weaponHave->abs = n129;
                                     }
                                 }
                             }
-                        L1df314:
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[4].uw[0] << 3) + r[4].uw[0]);
-                            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-                            r[3].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x10;
-                            if (r[3].ud[0] != 0)
+                            currentUnit70 = self->currentUnit;
+                            n130 = currentUnit70 * 9;
+                            if (Member(MonsterUnitWork, hitStatus, uint32_t(n130 * 144 + self.address + 0x55754)) & 16)
+                                CUserStatus_AddDrink(w.dunStatus, chara, 10, 255.0f);
+                            currentUnit71 = self->currentUnit;
+                            n131 = currentUnit71 * 5;
+                            if (int(Member(MonsterSlot, dropItem, uint32_t(n131 * 80 + self.address + 0x1e40c))) > 0)
                             {
-                                r[2].ud[0] = 0x437f0000;
-                                f[12] = r[2].uw[0];
-                                r[4].ud[0] = sx(world().dunStatus);
-                                r[5] = r[17];
-                                r[6].ud[0] = 0xa;
-                                if (call.callGuest(8, 0x1be510, 0x1df364)) // CUserStatus::AddDrink
-                                    return;
+                                monsterModel16 = Pointer<MonsterModel>(self.address + currentUnit71 * 13584 + 0x1fcd0);
+                                callAt<void>(Pointer<CCharacterVtbl>(monsterModel16->charas[0].vtable)->getPositionPtr, int(monsterModel16.address), int(frame + 0x140));
+                                Pointer<FVector>(frame + 0x140)->x = (asFloat(Pointer<FVector>(frame + 0x140)->x) + 1.5f).bits;
+                                currentUnit72 = self->currentUnit;
+                                n132 = currentUnit72 * 5;
+                                Member(FVector, y, frame + 0x144) = (asFloat(Member(FVector, y, frame + 0x144)) - asFloat(Member(MonsterSlot, height, uint32_t(n132 * 80 + self.address + 0x1e488)))).bits;
+                                Pointer<FVector>(frame + 0x140)->x = (asFloat(Pointer<FVector>(frame + 0x140)->x) + 1.5f).bits;
+                                currentUnit73 = self->currentUnit;
+                                n133 = currentUnit73 * 5;
+                                CRandomItem_Set(w.dunRandomItem, frame + 0x140, 1, Member(MonsterSlot, dropItem, uint32_t(n133 * 80 + self.address + 0x1e40c)), -1);
+                                currentUnit74 = self->currentUnit;
+                                n134 = currentUnit74 * 5;
+                                Member(MonsterSlot, dropChance, uint32_t(n134 * 80 + self.address + 0x1e408)) = 0;
                             }
-                        L1df364:
-                            r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-                            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4));
-                            if (sd(r[3].ud[0]) > 0)
+                            currentUnit75 = self->currentUnit;
+                            n135 = currentUnit75 * 5;
+                            n136 = n135 * 80 + self.address;
+                            if (int16_t(Member(MonsterSlot, half040, uint32_t(n136 + 0x1e410))) != 2 && Member(MonsterSlot, half0DA, uint32_t(n136 + 0x1e4aa)))
                             {
-                                r[2].ud[0] = 0x3510;
-                                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-                                r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0x140);
-                                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                if (call.callGuest(8, r[25].uw[0], 0x1df3c0))
-                                    return;
-                            L1df3c0:
-                                f[2] = 0x3fc00000;
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140), f[2]);
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                f[1] = DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78);
-                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x144) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x144), f[1]);
-                                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140), f[2]);
-                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[4].ud[0] = sx(w.dunRandomItem);
-                                r[5].ud[0] = sx(call.sp() + 0x140);
-                                r[6].ud[0] = 1;
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                r[7].ud[0] = sx(DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4));
-                                r[8].ud[0] = sx(0xffffffff);
-                                if (call.callGuest(8, 0x1d71f0, 0x1df458)) // CRandomItem::Set
-                                    return;
-                            L1df458:
-                                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, dropChance, call.ram, r[1].uw[0] - 0x1bf8) = 0;
-                            }
-                            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                            r[5].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half040, call.ram, r[1].uw[0] - 0x1bf0)));
-                            r[3].ud[0] = 2;
-                            if (r[4].ud[0] != r[3].ud[0])
-                            {
-                                r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0DA, call.ram, r[1].uw[0] - 0x1b56)));
-                                if (r[3].ud[0] != 0)
+                                printf(int(0x29cf90), int(int16_t(Member(MonsterSlot, dropItem2, uint32_t(n136 + 0x1e470)))));
+                                currentUnit76 = self->currentUnit;
+                                n137 = currentUnit76 * 5;
+                                n138 = n137 * 80 + self.address;
+                                if (int16_t(Member(MonsterSlot, dropItem2, uint32_t(n138 + 0x1e470))) == -1 && int16_t(Member(MonsterSlot, item0E0, uint32_t(n138 + 0x1e4b0))) != -1 && 100.0f * Float(rand()) / 2.1474836e+09f < 10.0f)
                                 {
-                                    r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90)));
-                                    r[2].ud[0] = 0x2a0000;
-                                    r[4].ud[0] = 0x29cf90;
-                                    if (call.callGuest(8, 0x104698, 0x1df4e4)) // printf
-                                        return;
-                                L1df4e4:
-                                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                    r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90)));
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    if (r[2].ud[0] == r[3].ud[0])
+                                    currentUnit77 = self->currentUnit;
+                                    n139 = currentUnit77 * 5;
+                                    n140 = n139 * 80 + self.address;
+                                    Member(MonsterSlot, dropItem2, uint32_t(n140 + 0x1e470)) = Member(MonsterSlot, item0E0, uint32_t(n140 + 0x1e4b0));
+                                }
+                                currentUnit78 = self->currentUnit;
+                                n141 = currentUnit78 * 5;
+                                dropItem2 = int16_t(Member(MonsterSlot, dropItem2, uint32_t(n141 * 80 + self.address + 0x1e470)));
+                                if (dropItem2 != -1)
+                                {
+                                    if (SetGateKeyStack(dropItem2))
                                     {
-                                        r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, item0E0, call.ram, r[1].uw[0] - 0x1b50)));
-                                        if (r[2].ud[0] != r[3].ud[0])
-                                        {
-                                            if (call.callGuest(8, 0x1046f8, 0x1df534)) // rand
-                                                return;
-                                        L1df534:
-                                            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                                            f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[1]), 0x4f000000u);
-                                            r[2].ud[0] = 0x41200000;
-                                            f[0] = r[2].uw[0];
-                                            {
-                                                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                                call.leaveCondition(c);
-                                                if (!c)
-                                                    goto L1df5b0;
-                                            }
-                                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, item0E0, call.ram, r[1].uw[0] - 0x1b50)));
-                                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                            DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90) = static_cast<uint16_t>(r[2].uw[0]);
-                                        }
+                                        monsterModel17 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel17->charas[0].vtable)->getPositionPtr, int(monsterModel17.address), int(frame + 0x150));
+                                        currentUnit79 = self->currentUnit;
+                                        n142 = currentUnit79 * 5;
+                                        Member(FVector, y, frame + 0x154) = (asFloat(Member(FVector, y, frame + 0x154)) - asFloat(Member(MonsterSlot, height, uint32_t(n142 * 80 + self.address + 0x1e488)))).bits;
+                                        currentUnit80 = self->currentUnit;
+                                        n143 = currentUnit80 * 5;
+                                        CRandomItem_Set(w.dunRandomItem, frame + 0x150, 1, -1, int16_t(Member(MonsterSlot, dropItem2, uint32_t(n143 * 80 + self.address + 0x1e470))));
                                     }
-                                L1df5b0:
-                                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90)));
-                                    r[2].ud[0] = sx(0xffffffff);
-                                    if (r[4].ud[0] != r[2].ud[0])
+                                }
+                                else
+                                {
+                                    selectAttachi = CMonstorUnit_SelectAttachi(self);
+                                    currentUnit81 = self->currentUnit;
+                                    n144 = currentUnit81 * 5;
+                                    n145 = n144 * 80;
+                                    if (Member(MonsterSlot, killedBy, uint32_t(n145 + self.address + 0x1e3d4)) == 0xffffffff && selectAttachi != -1)
                                     {
-                                        if (call.callGuest(8, 0x1b5680, 0x1df5ec)) // SetGateKeyStack
-                                            return;
-                                    L1df5ec:
-                                        if (r[2].ud[0] == 0)
-                                            goto L1df7ac;
-                                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                        r[2].ud[0] = 0x3510;
-                                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                        r[1].ud[0] = 0x10000;
-                                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                        r[5].ud[0] = sx(call.sp() + 0x150);
-                                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                        if (call.callGuest(8, r[25].uw[0], 0x1df624))
-                                            return;
-                                    L1df624:
-                                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                        f[1] = DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78);
-                                        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x154), f[1]);
-                                        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x154) = f[0];
-                                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90)));
-                                        r[4].ud[0] = sx(w.dunRandomItem);
-                                        r[5].ud[0] = sx(call.sp() + 0x150);
-                                        r[6].ud[0] = 1;
-                                        r[7].ud[0] = sx(0xffffffff);
-                                        if (call.callGuest(8, 0x1d71f0, 0x1df698)) // CRandomItem::Set
-                                            return;
-                                    L1df698:
+                                        monsterModel18 = Pointer<MonsterModel>(self.address + currentUnit81 * 13584 + 0x1fcd0);
+                                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel18->charas[0].vtable)->getPositionPtr, int(monsterModel18.address), int(frame + 0x160), n145);
+                                        currentUnit82 = self->currentUnit;
+                                        n146 = currentUnit82 * 5;
+                                        Member(FVector, y, frame + 0x164) = (asFloat(Member(FVector, y, frame + 0x164)) - asFloat(Member(MonsterSlot, height, uint32_t(n146 * 80 + self.address + 0x1e488)))).bits;
+                                        CRandomItem_Set(w.dunRandomItem, frame + 0x160, 1, -1, selectAttachi);
+                                        currentUnit83 = self->currentUnit;
+                                        n147 = currentUnit83 * 5;
+                                        Member(MonsterSlot, dropItem2, uint32_t(n147 * 80 + self.address + 0x1e470)) = selectAttachi;
                                     }
                                     else
+                                        Member(MonsterSlot, dropItem2, uint32_t(n145 + self.address + 0x1e470)) = 65535;
+                                }
+                                currentUnit84 = self->currentUnit;
+                                n148 = currentUnit84 * 5;
+                                if (int16_t(Member(MonsterSlot, dropItem2, uint32_t(n148 * 80 + self.address + 0x1e470))) == -1)
+                                {
+                                    fptosi2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+                                    currentUnit85 = self->currentUnit;
+                                    n149 = currentUnit85 * 5;
+                                    n150 = n149 * 80 + self.address;
+                                    if (fptosi2 < int(Member(MonsterSlot, dropChance, uint32_t(n150 + 0x1e408))))
                                     {
-                                        r[4] = r[21];
-                                        if (call.callGuest(8, 0x1d9d60, 0x1df6ac)) // CMonstorUnit::SelectAttachi
-                                            return;
-                                    L1df6ac:
-                                        r[17] = r[2];
-                                        r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                        r[4].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-                                        r[6].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
-                                        r[1].ud[0] = sx((r[6].uw[0] + r[21].uw[0]) + 0x20000u);
-                                        r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, killedBy, call.ram, r[1].uw[0] - 0x1c2c));
-                                        r[3].ud[0] = sx(0xffffffff);
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            if (r[17].ud[0] != r[3].ud[0])
-                                            {
-                                                r[2].ud[0] = 0x3510;
-                                                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-                                                r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                                r[1].ud[0] = 0x10000;
-                                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                                r[5].ud[0] = sx(call.sp() + 0x160);
-                                                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                                if (call.callGuest(8, r[25].uw[0], 0x1df718))
-                                                    return;
-                                            L1df718:
-                                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                                f[1] = DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78);
-                                                f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x164), f[1]);
-                                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x164) = f[0];
-                                                r[4].ud[0] = sx(w.dunRandomItem);
-                                                r[5].ud[0] = sx(call.sp() + 0x160);
-                                                r[6].ud[0] = 1;
-                                                r[7].ud[0] = sx(0xffffffff);
-                                                r[8] = r[17];
-                                                if (call.callGuest(8, 0x1d71f0, 0x1df768)) // CRandomItem::Set
-                                                    return;
-                                            L1df768:
-                                                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                                r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                                DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90) = static_cast<uint16_t>(r[17].uw[0]);
-                                                goto L1df7ac;
-                                            }
-                                        }
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        r[3].ud[0] = sx(r[6].uw[0] + r[21].uw[0]);
-                                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                        DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90) = static_cast<uint16_t>(r[4].uw[0]);
-                                    }
-                                L1df7ac:
-                                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                    r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                                    r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90)));
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    if (r[4].ud[0] == r[3].ud[0])
-                                    {
-                                        if (call.callGuest(8, 0x1046f8, 0x1df7e8)) // rand
-                                            return;
-                                    L1df7e8:
-                                        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                                        f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-                                        r[2].ud[0] = 0x4f000000;
-                                        f[0] = r[2].uw[0];
-                                        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                        if (call.callGuest(8, 0x1110b0, 0x1df81c)) // fptosi
-                                            return;
-                                    L1df81c:
-                                        r[18].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                        r[4].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
-                                        r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                        r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                        r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, dropChance, call.ram, r[1].uw[0] - 0x1bf8));
-                                        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                                        if (r[1].ud[0] != 0)
-                                        {
-                                            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                            r[17].ud[0] = sx(DC_MEMBER(MonsterSlot, dropAmount, call.ram, r[1].uw[0] - 0x1bfc));
-                                            if (call.callGuest(8, 0x1046f8, 0x1df864)) // rand
-                                                return;
-                                        L1df864:
-                                            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[17].uw[0]), bozo::ps2f::fromInt(r[2].uw[0]));
-                                            f[1] = bozo::fdiv(call.ctx, f[1], 0x40000000u);
-                                            r[2].ud[0] = 0x4f000000;
-                                            f[0] = r[2].uw[0];
-                                            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                            if (call.callGuest(8, 0x1110b0, 0x1df8a8)) // fptosi
-                                                return;
-                                        L1df8a8:
-                                            r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                                            r[3].ud[0] = sx((r[18].uw[0] << 3) + r[18].uw[0]);
-                                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-                                            r[3].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754));
-                                            r[2].ud[0] = r[3].ud[0] & 0x2;
-                                            if (r[2].ud[0] != 0)
-                                            {
-                                                r[17].ud[0] = sx(r[17].uw[0] << 1);
-                                            }
-                                            r[2].ud[0] = r[3].ud[0] & 0x4;
-                                            if (r[2].ud[0] != 0)
-                                            {
-                                                r[2].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-                                                if (r[2].ud[0] == 0)
-                                                {
-                                                    r[4] = r[17];
-                                                    if (call.callGuest(8, 0x1103f0, 0x1df904)) // litodp
-                                                        return;
-                                                L1df904:
-                                                    r[3].ud[0] = 0x3fe00000;
-                                                    r[5].ud[0] = r[3].ud[0] << 32;
-                                                    r[4] = r[2];
-                                                    if (call.callGuest(8, 0x10fe78, 0x1df918)) // dpmul
-                                                        return;
-                                                L1df918:
-                                                    r[4] = r[2];
-                                                    if (call.callGuest(8, 0x1104a8, 0x1df924)) // dptoli
-                                                        return;
-                                                L1df924:
-                                                    r[17] = r[2];
-                                                }
-                                            }
-                                            r[2].ud[0] = 0x3510;
-                                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-                                            r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                                            r[1].ud[0] = 0x10000;
-                                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                            r[5].ud[0] = sx(call.sp() + 0x170);
-                                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                            if (call.callGuest(8, r[25].uw[0], 0x1df954))
-                                                return;
-                                        L1df954:
-                                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                            f[1] = DC_MEMBER(MonsterSlot, height, call.ram, r[1].uw[0] - 0x1b78);
-                                            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x174), f[1]);
-                                            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x174) = f[0];
-                                            r[4].ud[0] = sx(w.dunRandomItem);
-                                            r[5].ud[0] = sx(call.sp() + 0x170);
-                                            r[6].ud[0] = 1;
-                                            r[7] = r[17];
-                                            r[8].ud[0] = sx(0xffffffff);
-                                            if (call.callGuest(8, 0x1d71f0, 0x1df9a4)) // CRandomItem::Set
-                                                return;
-                                        }
+                                        dropAmount = Member(MonsterSlot, dropAmount, uint32_t(n150 + 0x1e404));
+                                        f4 = Float(dropAmount) * Float(rand()) / 2.0f / 2.1474836e+09f;
+                                        dptoli2 = dropAmount + fptosi(f4);
+                                        n151 = currentUnit85 * 9;
+                                        hitStatus = Member(MonsterUnitWork, hitStatus, uint32_t(n151 * 144 + self.address + 0x55754));
+                                        if (hitStatus & 2)
+                                            dptoli2 = dptoli2 << 1;
+                                        if (hitStatus & 4 && dptoli2 >= 2)
+                                            dptoli2 = dptoli(dpmul(litodp(dptoli2), 0x3fe0000000000000));
+                                        monsterModel19 = Pointer<MonsterModel>(self.address + currentUnit85 * 13584 + 0x1fcd0);
+                                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel19->charas[0].vtable)->getPositionPtr, int(monsterModel19.address), int(frame + 0x170), Float(f4));
+                                        currentUnit86 = self->currentUnit;
+                                        n152 = currentUnit86 * 5;
+                                        Member(FVector, y, frame + 0x174) = (asFloat(Member(FVector, y, frame + 0x174)) - asFloat(Member(MonsterSlot, height, uint32_t(n152 * 80 + self.address + 0x1e488)))).bits;
+                                        CRandomItem_Set(w.dunRandomItem, frame + 0x170, 1, dptoli2, -1);
                                     }
                                 }
                             }
                         }
                     }
                 }
-            L1df9a4:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1df9a8:
-                r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dd838))
-                    return;
             }
+            i4++;
         }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x180, saves);
     }
-    DC_RESUMES(0x1dd540, 0x1dd578, 0x1dd680, 0x1dd78c, 0x1dd5a8, 0x1dd984, 0x1ddaac, 0x1ddc14, 0x1ddc6c, 0x1ddcb4,
-               0x1dddd0, 0x1ddde0, 0x1dde1c, 0x1dde70, 0x1ddd68, 0x1ddefc, 0x1ddf08, 0x1ddf5c, 0x1ddfa4, 0x1ddff4,
-               0x1de088, 0x1de0e4, 0x1de124, 0x1de18c, 0x1de1ec, 0x1de310, 0x1de34c, 0x1de4ec, 0x1de594, 0x1de7a8,
-               0x1de808, 0x1de894, 0x1de8c4, 0x1de930, 0x1de980, 0x1de9d8, 0x1dea40, 0x1dec48, 0x1deca4, 0x1ded10,
-               0x1ded40, 0x1ded78, 0x1ded88, 0x1dedcc, 0x1dee00, 0x1dee14, 0x1def50, 0x1def6c, 0x1defa4, 0x1df058,
-               0x1df074, 0x1df0ac, 0x1df0d8, 0x1df0e4, 0x1df158, 0x1df184, 0x1df1d4, 0x1df25c, 0x1df2d0, 0x1df364,
-               0x1df3c0, 0x1df458, 0x1df4e4, 0x1df534, 0x1df5ec, 0x1df624, 0x1df698, 0x1df6ac, 0x1df718, 0x1df768,
-               0x1df7e8, 0x1df81c, 0x1df864, 0x1df8a8, 0x1df904, 0x1df918, 0x1df924, 0x1df954, 0x1df9a4, 0x1dd838);
 
     // void CMonstorUnit::CheckDmg(): the monsters hit: the damage, its elements, the hit values shown. The HP's
     // subtraction (0x1DC3F4) stays the port's cheats' hook.
-    DC_ROUTINE(0x1d9f10, "CheckDmg__12CMonstorUnitFv", calls, none)
+    DC_FUNCTION(0x1d9f10, "CheckDmg__12CMonstorUnitFv", int, CMonstorUnit_CheckDmg, (Pointer<CMonstorUnit> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x270> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        int n, n2, currentUnit, n3, i, currentUnit2, n4, n5, n6, damage;
+        int n7, n8, n9, set, currentUnit3, lastSet, lastSet2, currentUnit4, n10, n11;
+        int dunCollision2, n12, n13, dunCollision3, currentUnit5, n14, n15, n16, currentUnit6, n17;
+        int currentUnit7, n18, n19, currentUnit8, n20, currentUnit9, n21, currentUnit10, n22, currentUnit11;
+        int n23, n24, currentUnit12, n25, n26, currentUnit13, n27, n28, currentUnit14, n29;
+        int currentUnit15, n30, currentUnit16, n31, currentUnit17, n32, n33, currentUnit18, n34, currentUnit19;
+        int n35, currentUnit20, n36, currentUnit21, n37, n38, currentUnit22, n39, n40, currentUnit23;
+        int n41, currentUnit24, n42, currentUnit25, n43, currentUnit26, n44, n45, currentUnit27, n46;
+        int n47, currentUnit28, n48, n49, currentUnit29, n50, n51, fptosi2, currentUnit30, n52;
+        int n53, currentUnit31, n55, n56, n57, n58, n59, n60, n61, dunCollision4;
+        int i2, n62, n63, n64, dunCollision5, n65, ownerUnit, currentUnit32, currentUnit33, n66;
+        int n67, n68, currentUnit34, n69, currentUnit35, n70, i3, currentUnit36, n71, n72;
+        int n73, n74, currentUnit37, n75, currentUnit38, n76, n77, currentUnit39, n78, n79;
+        int currentUnit40, n80, n81, tagKind, currentUnit41, n82, currentUnit42, monDmgKind, n83, n84;
+        int n85, currentUnit43, n86, i4, n87, currentUnit44, n89, tagId, tagKind2, currentUnit45;
+        int n90, currentUnit46, n91, n92, currentUnit47, n93, currentUnit48, n94, n95, currentUnit49;
+        int n96, currentUnit50, n97, currentUnit51, n98, tagKind3, currentUnit52, n99, n100, dunNumber;
+        int currentUnit53, n101, currentUnit54, n102, n103, currentUnit55, n104, n105, currentUnit56, n106;
+        int n107, currentUnit57, monDmgKind2, n108, n109, n110, currentUnit58, n111, monDmgKind3, dunStatus;
+        int weaponSlots, n113, currentUnit59, n114, n115, monDmgStatic, n116, monDmgStatic2, currentUnit60, n117;
+        int currentUnit61, n118, n119, currentUnit62, n120, currentUnit63, n121, currentUnit64, n122, n123;
+        int n124, currentUnit65, n125, currentUnit66, n126, currentUnit67, n127, currentUnit68, n128, currentUnit69;
+        int n129, n130, statusChance, n131, currentUnit70, n132, currentUnit71, n133, n134, n135;
+        int currentUnit72, n136, currentUnit73, n137, currentUnit74, n138, currentUnit75, n139, currentUnit76, n140;
+        int n141, n142, n143, n144, dunStatus2, weaponSlots2, n145, word64, n146, n147;
+        int n148, word68, fptosi3, i5, n149, n150, currentUnit78, n151, n152, currentUnit79;
+        int n153, currentUnit80, n154, n155, life, n156, currentUnit81, n157, n158, currentUnit82;
+        int n159, currentUnit83, n160, n161, currentUnit84, n162, currentUnit85, n163, currentUnit86, n164;
+        int currentUnit87, n165, currentUnit88, n166, currentUnit89, n167, currentUnit90, n168, currentUnit91, n169;
+        int currentUnit92, n170, currentUnit93, n171, currentUnit94, n172, currentUnit95, n173, currentUnit96, n174;
+        int currentUnit97, n175;
+        Float motionFrame, radius, knockAngle, f, f2, f3, f4, frameFrom, motionFrame2, radius2;
+        Float distVector2, f5, motionFrame3, f6, f7, f8, f9, f10, distVector22, f11;
+        Float f12, f13, f14, f15, f16, f17;
+        Pointer<CCollisionData> dunCollision, dunCollision6;
+        Pointer<MonsterModel> monsterModel, monsterModel2, monsterModel3, monsterModel4, monsterModel5, monsterModel6;
+        uint32_t n54, n88, attribute, n112, currentUnit77, dunStatus3;
+        Pointer<CMonstorUnit> monstorUnit;
+        Pointer<CollisionEntry> collisionEntry, collisionEntry2, collisionEntry3, collisionEntry4, collisionEntry5;
+        Pointer<CHitPointMark> hitPointMark, hitPointMark2;
+        Pointer<WeaponHave> weaponHave;
+        n = 0;
+        n2 = 0;
+        currentUnit = self->currentUnit;
+        n3 = currentUnit * 5;
+        if (int(Member(MonsterSlot, timer08, uint32_t(n3 * 80 + self.address + 0x1e3d8))) <= 0)
         {
-        case 0x1da0a0: goto L1da0a0;
-        case 0x1da14c: goto L1da14c;
-        case 0x1da17c: goto L1da17c;
-        case 0x1da1b8: goto L1da1b8;
-        case 0x1da1cc: goto L1da1cc;
-        case 0x1da1f4: goto L1da1f4;
-        case 0x1da258: goto L1da258;
-        case 0x1da2b4: goto L1da2b4;
-        case 0x1da2c8: goto L1da2c8;
-        case 0x1da2dc: goto L1da2dc;
-        case 0x1da2f0: goto L1da2f0;
-        case 0x1da318: goto L1da318;
-        case 0x1d9f8c: goto L1d9f8c;
-        case 0x1da830: goto L1da830;
-        case 0x1da898: goto L1da898;
-        case 0x1da8c8: goto L1da8c8;
-        case 0x1da8fc: goto L1da8fc;
-        case 0x1da918: goto L1da918;
-        case 0x1daaa8: goto L1daaa8;
-        case 0x1daa5c: goto L1daa5c;
-        case 0x1dab38: goto L1dab38;
-        case 0x1dac3c: goto L1dac3c;
-        case 0x1dad24: goto L1dad24;
-        case 0x1dad34: goto L1dad34;
-        case 0x1dad74: goto L1dad74;
-        case 0x1dada8: goto L1dada8;
-        case 0x1dae9c: goto L1dae9c;
-        case 0x1daf4c: goto L1daf4c;
-        case 0x1daf98: goto L1daf98;
-        case 0x1dafc0: goto L1dafc0;
-        case 0x1dac60: goto L1dac60;
-        case 0x1db0e4: goto L1db0e4;
-        case 0x1db200: goto L1db200;
-        case 0x1db234: goto L1db234;
-        case 0x1db274: goto L1db274;
-        case 0x1db2ac: goto L1db2ac;
-        case 0x1db300: goto L1db300;
-        case 0x1db390: goto L1db390;
-        case 0x1db468: goto L1db468;
-        case 0x1db478: goto L1db478;
-        case 0x1db4b8: goto L1db4b8;
-        case 0x1db4ec: goto L1db4ec;
-        case 0x1db618: goto L1db618;
-        case 0x1db668: goto L1db668;
-        case 0x1db788: goto L1db788;
-        case 0x1db7b4: goto L1db7b4;
-        case 0x1db81c: goto L1db81c;
-        case 0x1db934: goto L1db934;
-        case 0x1dbdcc: goto L1dbdcc;
-        case 0x1dbddc: goto L1dbddc;
-        case 0x1dbe24: goto L1dbe24;
-        case 0x1dbe88: goto L1dbe88;
-        case 0x1dbe9c: goto L1dbe9c;
-        case 0x1dc1b4: goto L1dc1b4;
-        case 0x1dc268: goto L1dc268;
-        case 0x1dc274: goto L1dc274;
-        case 0x1dc294: goto L1dc294;
-        case 0x1dc300: goto L1dc300;
-        case 0x1dc3c4: goto L1dc3c4;
-        case 0x1dc484: goto L1dc484;
-        case 0x1dc610: goto L1dc610;
-        case 0x1dc624: goto L1dc624;
-        case 0x1dc670: goto L1dc670;
-        case 0x1dc780: goto L1dc780;
-        case 0x1da96c: goto L1da96c;
-        default: break;
-        }
-        call.open(0x270, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[16] = {};
-        r[23] = {};
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]) + 0x20000u);
-        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-        if (sd(r[2].ud[0]) <= 0)
-        {
-            r[17] = {};
-            goto L1da31c;
-            for (;;)
+            for (i = 0; turn(i < 16); i++)
             {
-            L1d9f8c:
-                r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[2].ud[0] = 0x350;
-                r[8].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
-                r[19].ud[0] = sx(r[17].uw[0] << 2);
-                r[3].ud[0] = sx(r[19].uw[0] + (r[8].uw[0] + r[21].uw[0]));
-                r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                r[2].ud[0] = sx(DC_ELEMENT(DamageCols, used, call.ram, r[1].uw[0] - 0x59b0));
-                if (r[2].ud[0] != 0)
+                currentUnit2 = self->currentUnit;
+                n4 = currentUnit2 * 848;
+                n5 = i << 2;
+                n6 = n5 + (n4 + self.address);
+                if (Element(DamageCols, used, uint32_t(n6 + 0x5a650)))
                 {
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    f[1] = DC_MEMBER(MonsterModel, charas[0].motionFrame, call.ram, r[1].uw[0] - 0x40);
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                    f[0] = DC_ELEMENT(DamageCols, frameFrom, call.ram, r[1].uw[0] - 0x5a30);
+                    motionFrame = asFloat(Member(MonsterModel, charas[0].motionFrame, uint32_t(currentUnit2 * 13584 + self.address + 0x1ffc0)));
+                    if (asFloat(Element(DamageCols, frameFrom, uint32_t(n6 + 0x5a5d0))) < motionFrame && asFloat(Element(DamageCols, frameTo, uint32_t(n6 + 0x5a610))) > motionFrame)
                     {
-                        const bool c = bozo::ps2f::lt(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1da318;
-                    }
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                    f[0] = DC_ELEMENT(DamageCols, frameTo, call.ram, r[1].uw[0] - 0x59f0);
-                    {
-                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1da318;
-                    }
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                    r[6].ud[0] = sx(DC_ELEMENT(DamageCols, damage, call.ram, r[1].uw[0] - 0x5b30));
-                    r[3].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20));
-                    if (sd(r[2].ud[0]) > 0)
-                    {
-                        r[6].ud[0] = sx(r[6].uw[0] << 1);
-                    }
-                    r[4].ud[0] = sx(r[21].uw[0] + r[8].uw[0]);
-                    r[3].ud[0] = sx(r[4].uw[0] + (r[17].uw[0] << 4));
-                    r[2].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
-                    f[13] = 0;
-                    r[4].ud[0] = sx(world().dunCollision);
-                    r[1].ud[0] = 0x50000;
-                    r[1].ud[0] = r[1].ud[0] | 0xa350;
-                    r[5].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                    r[7].ud[0] = 2;
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                    f[12] = DC_ELEMENT(DamageCols, radius, call.ram, r[1].uw[0] - 0x5b70);
-                    r[8].ud[0] = 1;
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                    r[9].ud[0] = sx(DC_ELEMENT(DamageCols, kind, call.ram, r[1].uw[0] - 0x5af0));
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                    r[10].ud[0] = sx(DC_ELEMENT(DamageCols, attribute, call.ram, r[1].uw[0] - 0x5a70));
-                    r[11] = {};
-                    if (call.callGuest(8, 0x1b57a0, 0x1da0a0)) // CCollisionData::Set
-                        return;
-                L1da0a0:
-                    r[18] = r[2];
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[6].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) + 0xc8);
-                    r[7].ud[0] = sx(world().dunCollision);
-                    r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[7].uw[0]));
-                    DC_MEMBER(CollisionEntry, tagKind, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[7].uw[0]) + 0x58) = r[6].uw[0];
-                    r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[7].uw[0]));
-                    DC_MEMBER(CollisionEntry, tagId, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[7].uw[0]) + 0x60) = r[17].uw[0];
-                    r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = 0x350;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
-                    r[6].ud[0] = sx(r[19].uw[0] + (r[2].uw[0] + r[21].uw[0]));
-                    r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                    r[3].ud[0] = sx(DC_ELEMENT(DamageCols, kind, call.ram, r[1].uw[0] - 0x5af0));
-                    r[2].ud[0] = 3;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                        f[20] = DC_ELEMENT(DamageCols, knockAngle, call.ram, r[1].uw[0] - 0x5ab0);
-                        f[0] = 0;
+                        damage = Element(DamageCols, damage, uint32_t(n6 + 0x5a4d0));
+                        n7 = currentUnit2 * 5;
+                        if (int(Member(MonsterSlot, bin2, uint32_t(n7 * 80 + self.address + 0x1e3e0))) > 0)
+                            damage = damage << 1;
+                        n8 = self.address + n4;
+                        n9 = n5 + n8;
+                        radius = asFloat(Element(DamageCols, radius, uint32_t(n9 + 0x5a490)));
+                        set = CCollisionData_Set(w.dunCollision, n8 + (i << 4) + 0x5a350, damage, 2, radius, 0.0f, 1, Element(DamageCols, kind, uint32_t(n9 + 0x5a510)), Element(DamageCols, attribute, uint32_t(n9 + 0x5a590)), 0);
+                        currentUnit3 = self->currentUnit;
+                        dunCollision = Pointer<CCollisionData>(w.dunCollision);
+                        lastSet = dunCollision->lastSet;
+                        Pointer<CollisionEntry>(lastSet * 160 + dunCollision.address)->tagKind = currentUnit3 * 5 + 200;
+                        lastSet2 = dunCollision->lastSet;
+                        Pointer<CollisionEntry>(lastSet2 * 160 + dunCollision.address)->tagId = i;
+                        currentUnit4 = self->currentUnit;
+                        n10 = n5 + (currentUnit4 * 848 + self.address);
+                        if (Element(DamageCols, kind, uint32_t(n10 + 0x5a510)) == 3)
                         {
-                            const bool c = bozo::ps2f::eq(f[0], f[20]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1da1fc;
+                            knockAngle = asFloat(Element(DamageCols, knockAngle, uint32_t(n10 + 370000)));
+                            if (0.0f == knockAngle)
+                            {
+                                sceVu0CopyVector(frame + 0x110, 0x1ea1d30);
+                                monsterModel = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                                callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x120), Float(radius), Float(0.0f));
+                                Pointer<FVector>(frame + 0x110)->x = (asFloat(Pointer<FVector>(frame + 0x110)->x) - asFloat(Pointer<FVector>(frame + 0x120)->x)).bits;
+                                Member(FVector, y, frame + 0x114) = 0;
+                                Member(FVector, z, frame + 0x118) = (asFloat(Member(FVector, z, frame + 0x118)) - asFloat(Member(FVector, z, frame + 0x128))).bits;
+                                Member(FVector, w, frame + 0x11c) = Float(1.0f).bits;
+                                n11 = frame + 0x110;
+                                sceVu0Normalize(n11, n11);
+                                dunCollision2 = w.dunCollision;
+                                sceVu0Normalize(frame + 0x250, frame + 0x110);
+                                sceVu0ScaleVectorXYZ(dunCollision2 + set * 160 + 32, frame + 0x250, 1.0f);
+                            }
+                            else
+                            {
+                                if (knockAngle >= 180.0f)
+                                    knockAngle -= 360.0f;
+                                f = asFloat(*Pointer<uint32_t>(0x2a1968)) * knockAngle;
+                                monsterModel2 = Pointer<MonsterModel>(self.address + currentUnit4 * 13584 + 0x1fcd0);
+                                n12 = callAt<int>(Pointer<CCharacterVtbl>(monsterModel2->charas[0].vtable)->getRotation, int(monsterModel2.address), Float(radius), Float(0.0f));
+                                f2 = f + asFloat(*Pointer<uint32_t>(n12 + 4));
+                                f3 = asFloat(*Pointer<uint32_t>(0x2a1d68));
+                                if (f2 > f3)
+                                    f2 -= f3;
+                                if (f2 < asFloat(*Pointer<uint32_t>(0x2a1d6c)))
+                                    f2 += asFloat(*Pointer<uint32_t>(0x2a1d70));
+                                *Pointer<Quad>(frame + 0x130) = *Pointer<Quad>(0x291820);
+                                sceVu0UnitMatrix(frame + 0x180);
+                                sceVu0RotMatrixY(frame + 0x140, frame + 0x180, f2);
+                                n13 = frame + 0x130;
+                                sceVu0ApplyMatrix(n13, frame + 0x140, n13);
+                                dunCollision3 = w.dunCollision;
+                                sceVu0Normalize(frame + 0x260, frame + 0x130);
+                                sceVu0ScaleVectorXYZ(dunCollision3 + set * 160 + 32, frame + 0x260, 1.0f);
+                            }
                         }
-                        r[4].ud[0] = sx(call.sp() + 0x110);
-                        r[2].ud[0] = 0x1ea0000;
-                        r[5].ud[0] = 0x1ea1d30;
-                        if (call.callGuest(8, 0x121830, 0x1da14c)) // sceVu0CopyVector
-                            return;
-                    L1da14c:
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x120);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x1da17c))
-                            return;
-                    L1da17c:
-                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x110) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x110), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120));
-                        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x114) = 0;
-                        f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x118);
-                        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128));
-                        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x118) = f[0];
-                        r[2].ud[0] = 0x3f800000;
-                        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x11c) = r[2].uw[0];
-                        r[4].ud[0] = sx(call.sp() + 0x110);
-                        r[5] = r[4];
-                        if (call.callGuest(8, 0x121648, 0x1da1b8)) // sceVu0Normalize
-                            return;
-                    L1da1b8:
-                        r[19].ud[0] = sx(world().dunCollision);
-                        r[4].ud[0] = sx(call.sp() + 0x250);
-                        r[5].ud[0] = sx(call.sp() + 0x110);
-                        if (call.callGuest(8, 0x121648, 0x1da1cc)) // sceVu0Normalize
-                            return;
-                    L1da1cc:
-                        r[3].ud[0] = sx(r[19].uw[0] + (((r[18].uw[0] << 2) + r[18].uw[0]) << 5));
-                        r[2].ud[0] = 0x3f800000;
-                        f[12] = r[2].uw[0];
-                        r[4].ud[0] = sx(r[3].uw[0] + 0x20);
-                        r[5].ud[0] = sx(call.sp() + 0x250);
-                        if (call.callGuest(8, 0x122118, 0x1da1f4)) // sceVu0ScaleVectorXYZ
-                            return;
-                    L1da1f4:
-                        goto L1da318;
-                    L1da1fc:
-                        r[2].ud[0] = 0x43340000;
-                        f[0] = r[2].uw[0];
-                        {
-                            const bool c = bozo::ps2f::lt(f[20], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1da228;
-                        }
-                        r[2].ud[0] = 0x43b40000;
-                        f[0] = r[2].uw[0];
-                        f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-                    L1da228:
-                        f[0] = gpWord(call, -0x7e88);
-                        f[20] = bozo::fmul(call.ctx, f[0], f[20]);
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotation, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x78));
-                        if (call.callGuest(8, r[25].uw[0], 0x1da258))
-                            return;
-                    L1da258:
-                        f[20] = bozo::fadd(call.ctx, f[20], word(call, r[2].uw[0] + 0x4));
-                        f[0] = gpWord(call, -0x7a88);
-                        {
-                            const bool c = bozo::ps2f::le(f[20], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1da278;
-                        }
-                        f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-                    L1da278:
-                        f[0] = gpWord(call, -0x7a84);
-                        {
-                            const bool c = bozo::ps2f::lt(f[20], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1da294;
-                        }
-                        f[0] = gpWord(call, -0x7a80);
-                        f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-                    L1da294:
-                        r[2].ud[0] = 0x290000;
-                        r[2].ud[0] = 0x291820;
-                        r[3].ud[0] = sx(call.sp() + 0x130);
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, r[3].uw[0], &r[2]);
-                        r[4].ud[0] = sx(call.sp() + 0x180);
-                        if (call.callGuest(8, 0x1218a8, 0x1da2b4)) // sceVu0UnitMatrix
-                            return;
-                    L1da2b4:
-                        r[4].ud[0] = sx(call.sp() + 0x140);
-                        r[5].ud[0] = sx(call.sp() + 0x180);
-                        f[12] = f[20];
-                        if (call.callGuest(8, 0x121a98, 0x1da2c8)) // sceVu0RotMatrixY
-                            return;
-                    L1da2c8:
-                        r[4].ud[0] = sx(call.sp() + 0x130);
-                        r[5].ud[0] = sx(call.sp() + 0x140);
-                        r[6] = r[4];
-                        if (call.callGuest(8, 0x121588, 0x1da2dc)) // sceVu0ApplyMatrix
-                            return;
-                    L1da2dc:
-                        r[19].ud[0] = sx(world().dunCollision);
-                        r[4].ud[0] = sx(call.sp() + 0x260);
-                        r[5].ud[0] = sx(call.sp() + 0x130);
-                        if (call.callGuest(8, 0x121648, 0x1da2f0)) // sceVu0Normalize
-                            return;
-                    L1da2f0:
-                        r[3].ud[0] = sx(r[19].uw[0] + (((r[18].uw[0] << 2) + r[18].uw[0]) << 5));
-                        r[2].ud[0] = 0x3f800000;
-                        f[12] = r[2].uw[0];
-                        r[4].ud[0] = sx(r[3].uw[0] + 0x20);
-                        r[5].ud[0] = sx(call.sp() + 0x260);
-                        if (call.callGuest(8, 0x122118, 0x1da318)) // sceVu0ScaleVectorXYZ
-                            return;
                     }
                 }
-            L1da318:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L1da31c:
-                r[2].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1d9f8c))
-                    return;
             }
         }
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-        if (sd(r[2].ud[0]) <= 0)
+        currentUnit5 = self->currentUnit;
+        n14 = currentUnit5 * 5;
+        n15 = n14 * 80 + self.address;
+        if (int(Member(MonsterSlot, life, uint32_t(n15 + 0x1e3f4))) <= 0)
         {
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xe3d8;
-            r[3].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]));
-            if (sd(r[2].ud[0]) > 0)
+            n16 = n15 + 0x1e3d8;
+            if (int(Member(MonsterSlot, timer08, uint32_t(n16))) > 0)
             {
-                DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]) = 0;
-                r[4].ud[0] = 1;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, half0F4, call.ram, r[1].uw[0] - 0x1b3c) = static_cast<uint16_t>(r[4].uw[0]);
+                Member(MonsterSlot, timer08, uint32_t(n16)) = 0;
+                currentUnit6 = self->currentUnit;
+                n17 = currentUnit6 * 5;
+                Member(MonsterSlot, half0F4, uint32_t(n17 * 80 + self.address + 0x1e4c4)) = 1;
             }
-            r[2] = {};
+            return 0;
+        }
+        Member(MonsterSlot, dmgId, uint32_t(n15 + 0x1e494)) = -1;
+        currentUnit7 = self->currentUnit;
+        n18 = currentUnit7 * 5;
+        n19 = n18 * 80 + self.address;
+        if (int(Member(MonsterSlot, timer08, uint32_t(n19 + 0x1e3d8))) > 0)
+        {
+            Member(MonsterSlot, tintR, uint32_t(n19 + 0x1e520)) = 0x43200000;
+            currentUnit8 = self->currentUnit;
+            n20 = currentUnit8 * 5;
+            Member(MonsterSlot, tintG, uint32_t(n20 * 80 + self.address + 0x1e524)) = 0x43200000;
+            currentUnit9 = self->currentUnit;
+            n21 = currentUnit9 * 5;
+            Member(MonsterSlot, tintB, uint32_t(n21 * 80 + self.address + 0x1e528)) = Float(160.0f).bits;
+            currentUnit10 = self->currentUnit;
+            n22 = currentUnit10 * 5;
+            Member(MonsterSlot, tintOn, uint32_t(n22 * 80 + self.address + 0x1e530)) = 1;
+            currentUnit11 = self->currentUnit;
+            n23 = currentUnit11 * 5;
+            n24 = n23 * 80 + self.address;
+            Member(MonsterSlot, timer08, uint32_t(n24 + 0x1e3d8))--;
+            currentUnit12 = self->currentUnit;
+            n25 = currentUnit12 * 5;
+            n26 = n25 * 80 + self.address;
+            if (!Member(MonsterSlot, timer08, uint32_t(n26 + 0x1e3d8)))
+                Member(MonsterSlot, half0F4, uint32_t(n26 + 0x1e4c4)) = 1;
+        }
+        currentUnit13 = self->currentUnit;
+        n27 = currentUnit13 * 5;
+        n28 = n27 * 80 + self.address;
+        if (int(Member(MonsterSlot, timer14, uint32_t(n28 + 0x1e3e4))) > 0)
+        {
+            Member(MonsterSlot, tintR, uint32_t(n28 + 0x1e520)) = 0x41c80000;
+            currentUnit14 = self->currentUnit;
+            n29 = currentUnit14 * 5;
+            Member(MonsterSlot, tintG, uint32_t(n29 * 80 + self.address + 0x1e524)) = 0x42160000;
+            currentUnit15 = self->currentUnit;
+            n30 = currentUnit15 * 5;
+            Member(MonsterSlot, tintB, uint32_t(n30 * 80 + self.address + 0x1e528)) = Float(63.75f).bits;
+            currentUnit16 = self->currentUnit;
+            n31 = currentUnit16 * 5;
+            Member(MonsterSlot, tintOn, uint32_t(n31 * 80 + self.address + 0x1e530)) = 1;
+        }
+        currentUnit17 = self->currentUnit;
+        n32 = currentUnit17 * 5;
+        n33 = n32 * 80 + self.address;
+        if (int(Member(MonsterSlot, bin2, uint32_t(n33 + 0x1e3e0))) > 0)
+        {
+            Member(MonsterSlot, tintR, uint32_t(n33 + 0x1e520)) = 0x42ff0000;
+            currentUnit18 = self->currentUnit;
+            n34 = currentUnit18 * 5;
+            Member(MonsterSlot, tintG, uint32_t(n34 * 80 + self.address + 0x1e524)) = 0x42a00000;
+            currentUnit19 = self->currentUnit;
+            n35 = currentUnit19 * 5;
+            Member(MonsterSlot, tintB, uint32_t(n35 * 80 + self.address + 0x1e528)) = Float(15.0f).bits;
+            currentUnit20 = self->currentUnit;
+            n36 = currentUnit20 * 5;
+            Member(MonsterSlot, tintOn, uint32_t(n36 * 80 + self.address + 0x1e530)) = 1;
+            currentUnit21 = self->currentUnit;
+            n37 = currentUnit21 * 5;
+            n38 = n37 * 80 + self.address;
+            Member(MonsterSlot, bin2, uint32_t(n38 + 0x1e3e0))--;
+        }
+        currentUnit22 = self->currentUnit;
+        n39 = currentUnit22 * 5;
+        n40 = n39 * 80 + self.address;
+        if (int(Member(MonsterSlot, timer0C, uint32_t(n40 + 0x1e3dc))) > 0)
+        {
+            Member(MonsterSlot, tintR, uint32_t(n40 + 0x1e520)) = 0x423c0000;
+            currentUnit23 = self->currentUnit;
+            n41 = currentUnit23 * 5;
+            Member(MonsterSlot, tintG, uint32_t(n41 * 80 + self.address + 0x1e524)) = 0x3f000000;
+            currentUnit24 = self->currentUnit;
+            n42 = currentUnit24 * 5;
+            Member(MonsterSlot, tintB, uint32_t(n42 * 80 + self.address + 0x1e528)) = Float(63.75f).bits;
+            currentUnit25 = self->currentUnit;
+            n43 = currentUnit25 * 5;
+            Member(MonsterSlot, tintOn, uint32_t(n43 * 80 + self.address + 0x1e530)) = 1;
+            currentUnit26 = self->currentUnit;
+            n44 = currentUnit26 * 5;
+            n45 = n44 * 80 + self.address;
+            Member(MonsterSlot, timer0C, uint32_t(n45 + 0x1e3dc))--;
+            currentUnit27 = self->currentUnit;
+            n46 = currentUnit27 * 5;
+            n47 = n46 * 80 + self.address + 0x1e3dc;
+            if (!Member(MonsterSlot, timer0C, uint32_t(n47)))
+            {
+                Member(MonsterSlot, timer0C, uint32_t(n47)) = 180;
+                currentUnit28 = self->currentUnit;
+                n48 = currentUnit28 * 5;
+                n49 = n48 * 80 + self.address;
+                f4 = asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(int(Member(MonsterSlot, maxLife, uint32_t(n49 + 0x1e3f0))));
+                Member(MonsterSlot, life, uint32_t(n49 + 0x1e3f4)) -= fptosi(f4);
+                n = 1;
+                currentUnit29 = self->currentUnit;
+                n50 = currentUnit29 * 5;
+                n51 = n50 * 80 + self.address + 0x1e3f4;
+                if (int(Member(MonsterSlot, life, uint32_t(n51))) <= 0)
+                {
+                    Member(MonsterSlot, life, uint32_t(n51)) = 0;
+                    self->liveCount--;
+                    n = 2;
+                    CDngStatusData_AddKills(w.dunStatus);
+                }
+                monsterModel3 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                callAt<void>(Pointer<CCharacterVtbl>(monsterModel3->charas[0].vtable)->getPositionPtr, int(monsterModel3.address), int(frame + 0x1c0), Float(f4));
+                *Pointer<uint32_t>(frame + 0x1c4) = (asFloat(*Pointer<uint32_t>(frame + 0x1c4)) + asFloat(Member(MonsterModel, charas[0].shopTalkScale, uint32_t(self->currentUnit * 13584 + self.address + 0x1fd84)))).bits;
+                fptosi2 = fptosi(f4);
+                HitValueEntry(w.dunHitValues, frame + 0x1c0, fptosi2, 0, 0);
+            }
+        }
+        currentUnit30 = self->currentUnit;
+        n52 = currentUnit30 * 5;
+        n53 = n52 * 80 + self.address;
+        if (int(Member(MonsterSlot, muteki, uint32_t(n53 + 0x1e468))) > 0)
+            return n;
+        Member(MonsterSlot, wordE4, uint32_t(n53 + 0x1e4b4)) = 0;
+        n54 = 0;
+        for (;;)
+        {
+            if (int(n54) >= 16)
+                goto L1;
+            loopTurned();
+            currentUnit31 = self->currentUnit;
+            n55 = currentUnit31 * 9;
+            n56 = n55 * 144;
+            n57 = n54 << 2;
+            monstorUnit = Pointer<CMonstorUnit>(n57 + (n56 + self.address));
+            if (monstorUnit->work[0].used[0])
+            {
+                n58 = 1;
+                frameFrom = asFloat(monstorUnit->work[0].frameFrom[0]);
+                if (0.0f != frameFrom)
+                {
+                    motionFrame2 = asFloat(Member(MonsterModel, charas[0].motionFrame, uint32_t(currentUnit31 * 13584 + self.address + 0x1ffc0)));
+                    if (frameFrom >= motionFrame2 || asFloat(monstorUnit->work[0].frameTo[0]) < motionFrame2)
+                        n58 = 0;
+                }
+                if (n58)
+                {
+                    n59 = n56 + self.address;
+                    radius2 = asFloat(Pointer<CMonstorUnit>(n57 + n59)->work[0].radius[0]);
+                    n60 = n54 << 4;
+                    n61 = n59 + n60 + 0x55250;
+                    dunCollision4 = w.dunCollision;
+                    for (i2 = 0; turn(i2 < 96); i2++)
+                    {
+                        n62 = i2 << 2;
+                        if (Pointer<CCollisionData>(n62 + dunCollision4)->used[0])
+                        {
+                            n63 = (n62 + i2) << 5;
+                            collisionEntry = Pointer<CollisionEntry>(n63 + dunCollision4);
+                            if (collisionEntry->targetMask & 2 && collisionEntry->hitTimer == collisionEntry->hitInterval)
+                            {
+                                distVector2 = DistVector2(n61, collisionEntry);
+                                if (distVector2 <= radius2 + asFloat(Pointer<CollisionEntry>(n63 + dunCollision4)->radius))
+                                    goto L2;
+                            }
+                        }
+                    }
+                    i2 = -1;
+                L2:
+                    n64 = 0;
+                    if (i2 != -1)
+                    {
+                        dunCollision5 = w.dunCollision;
+                        n65 = i2 * 160;
+                        ownerUnit = Pointer<CollisionEntry>(n65 + dunCollision5)->ownerUnit;
+                        currentUnit32 = self->currentUnit;
+                        if (ownerUnit == currentUnit32)
+                            n64 = 1;
+                        if (ownerUnit != -1 && ownerUnit != currentUnit32)
+                        {
+                            f5 = 100.0f * Float(rand()) / 2.1474836e+09f;
+                            if (Pointer<CollisionEntry>(dunCollision5 + n65)->attribute & 4096)
+                            {
+                                currentUnit33 = self->currentUnit;
+                                n66 = currentUnit33 * 5;
+                                n67 = n66 * 80 + self.address;
+                                if (f5 < Float(int16_t(Member(MonsterSlot, statusChance, uint32_t(n67 + 0x1e4ae)))))
+                                {
+                                    n68 = n67 + 0x1e3e0;
+                                    if (!Member(MonsterSlot, bin2, uint32_t(n68)))
+                                    {
+                                        Member(MonsterSlot, bin2, uint32_t(n68)) = 1800;
+                                        currentUnit34 = self->currentUnit;
+                                        n69 = currentUnit34 * 5;
+                                        Member(MonsterSlot, timer0C, uint32_t(n69 * 80 + self.address + 0x1e3dc)) = 0;
+                                        currentUnit35 = self->currentUnit;
+                                        n70 = currentUnit35 * 5;
+                                        Member(MonsterSlot, timer14, uint32_t(n70 * 80 + self.address + 0x1e3e4)) = 0;
+                                        SndSePlay(111, -1, 0);
+                                    }
+                                }
+                            }
+                            n64 = 1;
+                        }
+                    }
+                    if (i2 != -1 && !n64)
+                    {
+                        for (i3 = 0; turn(i3 < 3); i3++)
+                        {
+                            currentUnit36 = self->currentUnit;
+                            n71 = (currentUnit36 << 5) + self.address;
+                            if (Element(MonsterGuard, used, uint32_t((i3 << 1) + n71 + 0x60550)))
+                            {
+                                n72 = currentUnit36 * 13584 + self.address;
+                                motionFrame3 = asFloat(Member(MonsterModel, charas[0].motionFrame, uint32_t(n72 + 0x1ffc0)));
+                                n73 = (i3 << 2) + n71;
+                                if (asFloat(Element(MonsterGuard, frameFrom, uint32_t(n73 + 0x60558))) <= motionFrame3 && asFloat(Element(MonsterGuard, frameTo, uint32_t(n73 + 0x60564))) >= motionFrame3)
+                                {
+                                    n74 = i2 * 160;
+                                    collisionEntry2 = Pointer<CollisionEntry>(w.dunCollision + n74);
+                                    if (collisionEntry2->kickBackKind == 2)
+                                    {
+                                        monsterModel4 = Pointer<MonsterModel>(n72 + 0x1fcd0);
+                                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel4->charas[0].vtable)->getPositionPtr, int(monsterModel4.address), int(frame + 0x1d0), i3);
+                                        sceVu0CopyVector(frame + 0x1e0, collisionEntry2.address + 128);
+                                        Member(FVector, y, frame + 0x1d4) = 0;
+                                        Member(FVector, y, frame + 0x1e4) = 0;
+                                        currentUnit37 = self->currentUnit;
+                                        n75 = currentUnit37 * 5;
+                                        sceVu0SubVector(self.address + n75 * 80 + 0x1e540, frame + 0x1d0, frame + 0x1e0);
+                                        currentUnit38 = self->currentUnit;
+                                        n76 = currentUnit38 * 5;
+                                        n77 = self.address + n76 * 80 + 0x1e540;
+                                        sceVu0Normalize(n77, n77);
+                                        currentUnit39 = self->currentUnit;
+                                        n78 = currentUnit39 * 5;
+                                        n79 = n78 * 80 + self.address;
+                                        Member(MonsterSlot, push, uint32_t(n79 + 0x1e550)) = (1.5f * asFloat(collisionEntry2->word90) * asFloat(Member(MonsterSlot, pushScale, uint32_t(n79 + 0x1e558)))).bits;
+                                        currentUnit40 = self->currentUnit;
+                                        n80 = currentUnit40 * 5;
+                                        n81 = n80 * 80 + self.address;
+                                        Member(MonsterSlot, pushDecel, uint32_t(n81 + 0x1e554)) = (1.5f * asFloat(collisionEntry2->word94) * asFloat(Member(MonsterSlot, pushScale, uint32_t(n81 + 0x1e558)))).bits;
+                                    }
+                                    collisionEntry3 = Pointer<CollisionEntry>(n74 + w.dunCollision);
+                                    tagKind = collisionEntry3->tagKind;
+                                    if (!collisionEntry3->tagId && (!tagKind || tagKind == 2 || tagKind == 4))
+                                    {
+                                        currentUnit41 = self->currentUnit;
+                                        n82 = currentUnit41 * 5;
+                                        SwordDmgCheck1.from(0x1dae9c, n74)(asFloat(*Pointer<uint32_t>(0x2a1870)), int16_t(Member(MonsterSlot, half092, uint32_t(n82 * 80 + self.address + 0x1e462))));
+                                    }
+                                    Pointer<FVector>(frame + 0x1f0)->x = 0;
+                                    Member(FVector, y, frame + 0x1f4) = Float(2.5f).bits;
+                                    Member(FVector, z, frame + 0x1f8) = 0;
+                                    Member(FVector, w, frame + 0x1fc) = Float(1.0f).bits;
+                                    currentUnit42 = self->currentUnit;
+                                    monDmgKind = w.monDmgKind;
+                                    n83 = monDmgKind * 17;
+                                    n84 = currentUnit42 * 9;
+                                    n85 = currentUnit42 * 5;
+                                    CHitMark_Set(n83 * 96 + 0x1ebe140, self.address + n84 * 144 + n60 + 0x55250, frame + 0x1f0, 2, asFloat(*Pointer<uint32_t>(0x2a1bcc)), asFloat(*Pointer<uint32_t>(0x2a1d74)), asFloat(*Pointer<uint32_t>(0x2a1d3c)), asFloat(*Pointer<uint32_t>(0x2a1d78)), 32, asFloat(Member(MonsterSlot, groundY, uint32_t(n85 * 80 + self.address + 0x1e48c))));
+                                    currentUnit43 = self->currentUnit;
+                                    n86 = currentUnit43 * 9;
+                                    hitPointMark = Pointer<CHitPointMark>((w.monDmgKind << 5) + 0x1ec4740);
+                                    sceVu0CopyVector(hitPointMark.address, self.address + n86 * 144 + n60 + 0x55250);
+                                    hitPointMark->shown = 1;
+                                    hitPointMark->blink = 0;
+                                    hitPointMark->timer = 16;
+                                    SndSePlay(162, -1, 0);
+                                    n64 = 1;
+                                    i3 = 3;
+                                }
+                            }
+                        }
+                    }
+                    i4 = -1;
+                    if (i2 != -1 && !n64)
+                        break;
+                }
+            }
+            n54++;
+        }
+        n87 = i2 * 160;
+        n88 = w.dunCollision + n87;
+        currentUnit44 = self->currentUnit;
+        n89 = currentUnit44 * 9;
+        Member(MonsterUnitWork, word500, uint32_t(n89 * 144 + self.address + 0x55750)) = n54;
+        collisionEntry4 = Pointer<CollisionEntry>(n87 + w.dunCollision);
+        tagId = collisionEntry4->tagId;
+        tagKind2 = collisionEntry4->tagKind;
+        if (tagKind2 != -1)
+            i4 = tagKind2 * 10;
+        if (tagId != -1)
+            i4 += tagId;
+        currentUnit45 = self->currentUnit;
+        n90 = currentUnit45 * 5;
+        Member(MonsterSlot, dmgId, uint32_t(n90 * 80 + self.address + 0x1e494)) = i4;
+        currentUnit46 = self->currentUnit;
+        n91 = currentUnit46 * 9;
+        Member(MonsterUnitWork, hitStatus, uint32_t(n91 * 144 + self.address + 0x55754)) = Pointer<CollisionEntry>(n87 + w.dunCollision)->word6C;
+        attribute = Pointer<CollisionEntry>(n87 + w.dunCollision)->attribute;
+        printf(int(0x29cf68), attribute);
+        n92 = attribute;
+        if (n92 != 16)
+        {
+            if (n92 != 8)
+            {
+                if (n92 != 4)
+                {
+                    if (n92 != 2)
+                    {
+                        if (n92 != 1)
+                            weaponHave = Pointer<WeaponHave>(5);
+                        else
+                            weaponHave = nullptr;
+                    }
+                    else
+                        weaponHave = Pointer<WeaponHave>(1);
+                }
+                else
+                    weaponHave = Pointer<WeaponHave>(2);
+            }
+            else
+                weaponHave = Pointer<WeaponHave>(3);
+        }
+        else
+            weaponHave = Pointer<WeaponHave>(4);
+        currentUnit47 = self->currentUnit;
+        n93 = currentUnit47 * 5;
+        Member(MonsterSlot, wordC8, uint32_t(n93 * 80 + self.address + 0x1e498)) = weaponHave.address;
+        currentUnit48 = self->currentUnit;
+        n94 = currentUnit48 * 5;
+        if (int16_t(Member(MonsterSlot, stealItem, uint32_t(n94 * 80 + self.address + 0x1e4a8))) != -1)
+        {
+            n95 = currentUnit48 * 9;
+            if (Member(MonsterUnitWork, hitStatus, uint32_t(n95 * 144 + self.address + 0x55754)) & 128)
+            {
+                f6 = 100.0f * Float(rand()) / 2.1474836e+09f;
+                if (fptosi(f6) < 10)
+                {
+                    currentUnit49 = self->currentUnit;
+                    n96 = currentUnit49 * 5;
+                    if (!CDngStatusData_CheckItemGet(w.dunStatus, int16_t(Member(MonsterSlot, stealItem, uint32_t(n96 * 80 + self.address + 0x1e4a8)))))
+                    {
+                        monsterModel5 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+                        callAt<void>(Pointer<CCharacterVtbl>(monsterModel5->charas[0].vtable)->getPositionPtr, int(monsterModel5.address), int(frame + 0x200), Float(f6));
+                        *Pointer<uint32_t>(frame + 0x204) = (asFloat(*Pointer<uint32_t>(frame + 0x204)) + 12.0f).bits;
+                        currentUnit50 = self->currentUnit;
+                        n97 = currentUnit50 * 5;
+                        CStealItem_Set(0x1ea8300, frame + 0x200, int16_t(Member(MonsterSlot, stealItem, uint32_t(n97 * 80 + self.address + 0x1e4a8))));
+                        currentUnit51 = self->currentUnit;
+                        n98 = currentUnit51 * 5;
+                        Member(MonsterSlot, stealItem, uint32_t(n98 * 80 + self.address + 0x1e4a8)) = 65535;
+                    }
+                }
+            }
+        }
+        tagKind3 = Pointer<CollisionEntry>(n87 + w.dunCollision)->tagKind;
+        if (!tagKind3 || tagKind3 == 2 || tagKind3 == 4)
+        {
+            currentUnit52 = self->currentUnit;
+            n99 = currentUnit52 * 5;
+            SwordDmgCheck1.from(0x1db390, n87)(1.0f, int16_t(Member(MonsterSlot, half092, uint32_t(n99 * 80 + self.address + 0x1e462))));
+        }
+        n = 1;
+        n100 = 0;
+        dunNumber = w.dunNumber;
+        if (!dunNumber && int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor) == 14)
+            n100 = 1;
+        if (dunNumber == 5 && int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor) == 24)
+            n100 = 1;
+        if (!n100)
+        {
+            if (tagKind2 == 5 && Pointer<CollisionEntry>(n87 + w.dunCollision)->tagId == 6)
+                n = 0;
+            if (tagKind2 == 1)
+                n = 0;
+        }
+        collisionEntry5 = Pointer<CollisionEntry>(w.dunCollision + n87);
+        if (collisionEntry5->kickBackKind == 2)
+        {
+            monsterModel6 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+            callAt<void>(Pointer<CCharacterVtbl>(monsterModel6->charas[0].vtable)->getPositionPtr, int(monsterModel6.address), int(frame + 0x210));
+            sceVu0CopyVector(frame + 0x220, collisionEntry5.address + 128);
+            Member(FVector, y, frame + 0x214) = 0;
+            Member(FVector, y, frame + 0x224) = 0;
+            currentUnit53 = self->currentUnit;
+            n101 = currentUnit53 * 5;
+            sceVu0SubVector(self.address + n101 * 80 + 0x1e540, frame + 0x210, frame + 0x220);
+            currentUnit54 = self->currentUnit;
+            n102 = currentUnit54 * 5;
+            n103 = self.address + n102 * 80 + 0x1e540;
+            sceVu0Normalize(n103, n103);
+            currentUnit55 = self->currentUnit;
+            n104 = currentUnit55 * 5;
+            n105 = n104 * 80 + self.address;
+            Member(MonsterSlot, push, uint32_t(n105 + 0x1e550)) = (asFloat(collisionEntry5->word90) * asFloat(Member(MonsterSlot, pushScale, uint32_t(n105 + 0x1e558)))).bits;
+            currentUnit56 = self->currentUnit;
+            n106 = currentUnit56 * 5;
+            n107 = n106 * 80 + self.address;
+            Member(MonsterSlot, pushDecel, uint32_t(n107 + 0x1e554)) = (asFloat(collisionEntry5->word94) * asFloat(Member(MonsterSlot, pushScale, uint32_t(n107 + 0x1e558)))).bits;
+        }
+        Pointer<FVector>(frame + 0x230)->x = 0;
+        Member(FVector, y, frame + 0x234) = *Pointer<uint32_t>(0x2a18e4);
+        Member(FVector, z, frame + 0x238) = 0;
+        Member(FVector, w, frame + 0x23c) = Float(1.0f).bits;
+        currentUnit57 = self->currentUnit;
+        monDmgKind2 = w.monDmgKind;
+        n108 = monDmgKind2 * 17;
+        n109 = currentUnit57 * 9;
+        n110 = currentUnit57 * 5;
+        CHitMark_Set(n108 * 96 + 0x1ebe140, self.address + n109 * 144 + n60 + 0x55250, frame + 0x230, 0, 0.5f, asFloat(*Pointer<uint32_t>(0x2a1c04)), asFloat(*Pointer<uint32_t>(0x2a1d3c)), 1.0f, 32, asFloat(Member(MonsterSlot, groundY, uint32_t(n110 * 80 + self.address + 0x1e48c))));
+        currentUnit58 = self->currentUnit;
+        n111 = currentUnit58 * 9;
+        n112 = (w.monDmgKind << 5) + 0x1ec4740;
+        sceVu0CopyVector(n112, self.address + n111 * 144 + n60 + 0x55250);
+        hitPointMark2 = Pointer<CHitPointMark>(n112);
+        hitPointMark2->shown = 1;
+        hitPointMark2->blink = 0;
+        hitPointMark2->timer = 16;
+        monDmgKind3 = w.monDmgKind;
+        if (monDmgKind3 == 15)
+            w.monDmgKind = 0;
+        else
+            w.monDmgKind = monDmgKind3 + 1;
+        if (int(weaponHave.address) < 5)
+        {
+            dunStatus = w.dunStatus;
+            weaponSlots = int8_t(Pointer<CDngStatusData>(tagKind2 + dunStatus)->weaponSlots[0]);
+            n113 = dunStatus + tagKind2 * 2728 + weaponSlots * 248;
+            f7 = Float(int8_t(Pointer<WeaponHave>(int8_t(Member(WeaponHave, element, uint32_t(n113 + 17698))))->elementValues[n113 + 17676]));
+            if (!w.monDmgStaticSet)
+            {
+                w.monDmgStatic = 0;
+                w.monDmgStaticSet = 1;
+            }
+            currentUnit59 = self->currentUnit;
+            n114 = currentUnit59 * 9;
+            n115 = self.address + n114 * 144 + n60 + 0x55250;
+            monDmgStatic = w.monDmgStatic;
+            n116 = currentUnit59 * 5;
+            CWeaponElement_Set(monDmgStatic * 1984 + 0x1e59480, n115, n115, f7, weaponHave.address, asFloat(Member(MonsterSlot, radius, uint32_t(n116 * 80 + self.address + 0x1e414))));
+            monDmgStatic2 = w.monDmgStatic;
+            if (monDmgStatic2 >= 3)
+                w.monDmgStatic = 0;
+            else
+                w.monDmgStatic = monDmgStatic2 + 1;
+        }
+        f8 = 100.0f * Float(rand()) / 2.1474836e+09f;
+        currentUnit60 = self->currentUnit;
+        n117 = currentUnit60 * 9;
+        if (Member(MonsterUnitWork, hitStatus, uint32_t(n117 * 144 + self.address + 0x55754)) & 32)
+        {
+            if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f)
+            {
+                currentUnit61 = self->currentUnit;
+                n118 = currentUnit61 * 5;
+                n119 = n118 * 80 + self.address;
+                if (f8 < Float(int16_t(Member(MonsterSlot, statusChance, uint32_t(n119 + 0x1e4ae)))))
+                {
+                    Member(MonsterSlot, timer0C, uint32_t(n119 + 0x1e3dc)) = 180;
+                    currentUnit62 = self->currentUnit;
+                    n120 = currentUnit62 * 5;
+                    Member(MonsterSlot, timer14, uint32_t(n120 * 80 + self.address + 0x1e3e4)) = 0;
+                    goto L3;
+                }
+            }
+            if (tagKind2 == -1)
+                n2 = 1;
+        }
+    L3:
+        currentUnit63 = self->currentUnit;
+        n121 = currentUnit63 * 9;
+        if (Member(MonsterUnitWork, hitStatus, uint32_t(n121 * 144 + self.address + 0x55754)) & 64)
+        {
+            if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f)
+            {
+                currentUnit64 = self->currentUnit;
+                n122 = currentUnit64 * 5;
+                n123 = n122 * 80 + self.address;
+                if (f8 < Float(int16_t(Member(MonsterSlot, statusChance, uint32_t(n123 + 0x1e4ae)))))
+                {
+                    n124 = n123 + 0x1e3d8;
+                    if (int(Member(MonsterSlot, timer08, uint32_t(n124))) > 0)
+                    {
+                        Member(MonsterSlot, timer08, uint32_t(n124)) = 0;
+                        goto L4;
+                    }
+                    Member(MonsterSlot, timer08, uint32_t(n124)) = 300;
+                    currentUnit65 = self->currentUnit;
+                    n125 = currentUnit65 * 5;
+                    Member(MonsterSlot, timer0C, uint32_t(n125 * 80 + self.address + 0x1e3dc)) = 0;
+                    currentUnit66 = self->currentUnit;
+                    n126 = currentUnit66 * 5;
+                    Member(MonsterSlot, timer14, uint32_t(n126 * 80 + self.address + 0x1e3e4)) = 0;
+                    currentUnit67 = self->currentUnit;
+                    n127 = currentUnit67 * 5;
+                    Member(MonsterSlot, bin2, uint32_t(n127 * 80 + self.address + 0x1e3e0)) = 0;
+                    currentUnit68 = self->currentUnit;
+                    n128 = currentUnit68 * 5;
+                    Member(MonsterSlot, move, uint32_t(n128 * 80 + self.address + 0x1e450)) = 0;
+                    goto L4;
+                }
+            }
+            if (tagKind2 == -1)
+                n2 = 1;
+        }
+    L4:
+        currentUnit69 = self->currentUnit;
+        n129 = currentUnit69 * 5;
+        n130 = n129 * 80;
+        statusChance = int16_t(Member(MonsterSlot, statusChance, uint32_t(n130 + self.address + 0x1e4ae)));
+        if (!statusChance)
+            f9 = 100.0f;
+        else
+            f9 = 0.0f;
+        if (Pointer<CollisionEntry>(n88)->attribute & 512)
+        {
+            if (f9 < Float(statusChance))
+            {
+                n131 = n130 + self.address;
+                if (!Member(MonsterSlot, timer08, uint32_t(n131 + 0x1e3d8)) && !Member(MonsterSlot, bin2, uint32_t(n131 + 0x1e3e0)))
+                {
+                    Member(MonsterSlot, timer0C, uint32_t(n131 + 0x1e3dc)) = 180;
+                    currentUnit70 = self->currentUnit;
+                    n132 = currentUnit70 * 5;
+                    Member(MonsterSlot, timer14, uint32_t(n132 * 80 + self.address + 0x1e3e4)) = 0;
+                }
+            }
+            else if (tagKind2 == -1)
+                n2 = 1;
+        }
+        if (Pointer<CollisionEntry>(n88)->attribute & 256)
+        {
+            currentUnit71 = self->currentUnit;
+            n133 = currentUnit71 * 5;
+            n134 = n133 * 80 + self.address;
+            if (f9 < Float(int16_t(Member(MonsterSlot, statusChance, uint32_t(n134 + 0x1e4ae)))))
+            {
+                n135 = n134 + 0x1e3d8;
+                if (int(Member(MonsterSlot, timer08, uint32_t(n135))) <= 0)
+                {
+                    Member(MonsterSlot, timer08, uint32_t(n135)) = 300;
+                    currentUnit72 = self->currentUnit;
+                    n136 = currentUnit72 * 5;
+                    Member(MonsterSlot, timer0C, uint32_t(n136 * 80 + self.address + 0x1e3dc)) = 0;
+                    currentUnit73 = self->currentUnit;
+                    n137 = currentUnit73 * 5;
+                    Member(MonsterSlot, timer14, uint32_t(n137 * 80 + self.address + 0x1e3e4)) = 0;
+                    currentUnit74 = self->currentUnit;
+                    n138 = currentUnit74 * 5;
+                    Member(MonsterSlot, bin2, uint32_t(n138 * 80 + self.address + 0x1e3e0)) = 0;
+                    currentUnit75 = self->currentUnit;
+                    n139 = currentUnit75 * 5;
+                    Member(MonsterSlot, move, uint32_t(n139 * 80 + self.address + 0x1e450)) = 0;
+                }
+                else
+                    Member(MonsterSlot, timer08, uint32_t(n135)) = 0;
+            }
+            else if (tagKind2 == -1)
+                n2 = 1;
+        }
+        if (Pointer<CollisionEntry>(n88)->attribute & 2048)
+        {
+            currentUnit76 = self->currentUnit;
+            n140 = currentUnit76 * 5;
+            n141 = n140 * 80 + self.address;
+            if (f9 < Float(int16_t(Member(MonsterSlot, statusChance, uint32_t(n141 + 0x1e4ae)))))
+            {
+                if (!Member(MonsterSlot, timer08, uint32_t(n141 + 0x1e3d8)) && !Member(MonsterSlot, timer0C, uint32_t(n141 + 0x1e3dc)) && !Member(MonsterSlot, bin2, uint32_t(n141 + 0x1e3e0)))
+                    Member(MonsterSlot, timer14, uint32_t(n141 + 0x1e3e4)) = 180;
+            }
+            else if (tagKind2 == -1)
+                n2 = 1;
+        }
+        f10 = Float(int(collisionEntry5->word34));
+        if (tagKind2 == 1 || tagKind2 == 3 || tagKind2 == 5)
+        {
+            sceVu0CopyVector(frame + 0x240, 0x1ea1d30);
+            distVector22 = DistVector2(frame + 0x240, collisionEntry5);
+            if (distVector22 <= 20.0f)
+            {
+                f10 *= 1.5f;
+                printf(int(0x29cf78), 0);
+            }
+            if (distVector22 >= 50.0f)
+            {
+                f11 = (100.0f - (distVector22 - 50.0f)) / 100.0f;
+                if (f11 < 0.5f)
+                    f11 = 0.5f;
+                f10 *= f11;
+                printf(int(0x29cf78), int(fptodp(f11)));
+            }
+        }
+        currentUnit77 = self->currentUnit;
+        n142 = currentUnit77;
+        n143 = n142 * 5;
+        n144 = n143 * 80;
+        f12 = Float(int16_t(Member(MonsterSlot, half090, uint32_t(n144 + self.address + 124000))));
+        if (tagKind2 == 3)
+            f12 /= 2.0f;
+        f13 = f10 - f12;
+        if (f13 <= 0.0f)
+            f13 = 1.0f;
+        if (attribute)
+        {
+            f14 = f13;
+            f15 = 0.0f;
+            if (tagKind2 != -1)
+            {
+                dunStatus2 = w.dunStatus;
+                weaponSlots2 = int8_t(Pointer<CDngStatusData>(tagKind2 + dunStatus2)->weaponSlots[0]);
+                n145 = dunStatus2 + tagKind2 * 2728 + weaponSlots2 * 248;
+                f15 = f13 * (asFloat(*Pointer<uint32_t>(0x2a1d74)) * Float(int16_t(Member(WeaponHave, magic, uint32_t(n145 + 17686)))) + asFloat(*Pointer<uint32_t>(0x2a1d84)) * Float(int8_t(weaponHave->elementValues[n145 + 17676])));
+            }
+            f13 = (f13 + f15) * (asFloat(*Pointer<uint32_t>(0x2a1c04)) * Float(int16_t(Pointer<CMonstorUnit>(n144 + self.address)->slots[0].halves02A[weaponHave.address])));
+            if (f13 <= 0.0f && f14 > 0.0f)
+                n2 = 1;
+        }
+        word64 = collisionEntry5->word64;
+        if (word64)
+            f13 += f13 * (asFloat(*Pointer<uint32_t>(0x2a1b78)) * Float(int8_t(*Pointer<uint8_t>(word64 + int16_t(Member(MonsterSlot, half028, uint32_t(n144 + self.address + 0x1e3f8)))))));
+        if (tagKind2 != -1)
+        {
+            f16 = f13;
+            n146 = currentUnit77;
+            n147 = n146 * 9;
+            n148 = n54;
+            f13 = f13 / 100.0f * Float(int(self->work[0].charRate[n147 * 36 + (n148 * 6 + tagKind2)]));
+            if (f13 <= 0.0f)
+                f13 = 0.0f;
+            if (f13 <= 0.0f && f16 > 0.0f)
+                n2 = 1;
+        }
+        word68 = Pointer<CollisionEntry>(n87 + w.dunCollision)->word68;
+        if (word68 != -1 && int16_t(Member(MonsterSlot, half028, uint32_t(n144 + self.address + 0x1e3f8))) != word68)
+        {
+            f13 = 0.0f;
+            n2 = 1;
+        }
+        if (int(Member(MonsterSlot, bin2, uint32_t(n144 + self.address + 0x1e3e0))) > 0)
+            f13 /= 2.0f;
+        if (tagKind2 == -1)
+            f13 *= asFloat(*Pointer<uint32_t>(0x2a1c04)) * Float(int16_t(Member(MonsterSlot, half0DC, uint32_t(n144 + self.address + 0x1e4ac))));
+        if (f13 <= 0.0f)
+            f13 = 0.0f;
+        fptosi3 = fptosi(f13);
+        i5 = fptosi3;
+        if (f13 - Float(fptosi3) > 0.0f)
+            i5++;
+        n149 = currentUnit77;
+        n150 = n149 * 9;
+        if (Member(MonsterUnitWork, hitStatus, uint32_t(n150 * 144 + self.address + 0x55754)) & 1024 && f13 >= 100.0f)
+        {
+            dunStatus3 = w.dunStatus;
+            if (int16_t(*Pointer<uint16_t>((tagKind2 << 1) + dunStatus3 + 18)) > 0)
+            {
+                f17 = asFloat(*Pointer<uint32_t>(0x2a1c04)) * f13;
+                fptosi(f17);
+                CUserStatus_AddNowLife(dunStatus3, tagKind2, int16_t(fptosi(f17)), 255.0f);
+            }
+        }
+        currentUnit78 = self->currentUnit;
+        n151 = currentUnit78 * 9;
+        if (Member(MonsterUnitWork, hitStatus, uint32_t(n151 * 144 + self.address + 0x55754)) & 4096)
+        {
+            n152 = currentUnit78 * 5;
+            if (int16_t(Member(MonsterSlot, half040, uint32_t(n152 * 80 + self.address + 0x1e410))) != 2 && 100.0f * Float(rand()) / 2.1474836e+09f < 1.0f)
+            {
+                currentUnit79 = self->currentUnit;
+                n153 = currentUnit79 * 5;
+                i5 = Member(MonsterSlot, life, uint32_t(n153 * 80 + self.address + 0x1e3f4));
+            }
+        }
+        if (i5 > 0 && (!tagKind2 || tagKind2 == 2 || tagKind2 == 4) && int(weaponHave.address) >= 0 && int(weaponHave.address) < 5)
+            SndSePlay(weaponHave.address + 101, -1, 0);
+        btActStatus().wordA8 = tagKind2;
+        currentUnit80 = self->currentUnit;
+        n154 = currentUnit80 * 5;
+        n155 = n154 * 80 + self.address;
+        life = Member(MonsterSlot, life, uint32_t(n155 + 0x1e3f4));
+        n156 = portSite(0x1dc3f4, {{2, uint32_t(life)}, {20, uint32_t(i5)}}, 20);
+        Member(MonsterSlot, life, uint32_t(n155 + 0x1e3f4)) = life - n156;
+        currentUnit81 = self->currentUnit;
+        n157 = currentUnit81 * 5;
+        n158 = n157 * 80 + self.address;
+        if (int(Member(MonsterSlot, life, uint32_t(n158 + 0x1e3f4))) <= 0)
+        {
+            Member(MonsterSlot, killedBy, uint32_t(n158 + 0x1e3d4)) = tagKind2;
+            currentUnit82 = self->currentUnit;
+            n159 = currentUnit82 * 5;
+            Member(MonsterSlot, life, uint32_t(n159 * 80 + self.address + 0x1e3f4)) = 0;
+            self->liveCount--;
+            n = 2;
+            CDngStatusData_AddKills.from(0x1dc484, self.address, tagKind2)(w.dunStatus);
+            currentUnit83 = self->currentUnit;
+            n160 = currentUnit83 * 5;
+            n161 = n160 * 80 + self.address;
+            if (int16_t(Member(MonsterSlot, half0F6, uint32_t(n161 + 0x1e4c6))) != -1)
+                Member(MonsterSlot, half0F8, uint32_t(n161 + 0x1e4c8)) = 1;
+        }
+        if (!n2)
+        {
+            currentUnit84 = self->currentUnit;
+            n162 = currentUnit84 * 5;
+            Member(MonsterSlot, flashR, uint32_t(n162 * 80 + self.address + 0x1e500)) = Float(255.0f).bits;
+            currentUnit85 = self->currentUnit;
+            n163 = currentUnit85 * 5;
+            Member(MonsterSlot, flashG, uint32_t(n163 * 80 + self.address + 0x1e504)) = 0;
+            currentUnit86 = self->currentUnit;
+            n164 = currentUnit86 * 5;
+            Member(MonsterSlot, flashB, uint32_t(n164 * 80 + self.address + 0x1e508)) = 0;
+            currentUnit87 = self->currentUnit;
+            n165 = currentUnit87 * 5;
+            Member(MonsterSlot, pallet, uint32_t(n165 * 80 + self.address + 0x1e534)) = 1;
+            currentUnit88 = self->currentUnit;
+            n166 = currentUnit88 * 5;
+            Member(MonsterSlot, pulseStep, uint32_t(n166 * 80 + self.address + 0x1e538)) = *Pointer<uint32_t>(0x2a1d88);
+            currentUnit89 = self->currentUnit;
+            n167 = currentUnit89 * 5;
+            Member(MonsterSlot, pulse, uint32_t(n167 * 80 + self.address + 0x1e53c)) = 0;
+            currentUnit90 = self->currentUnit;
+            n168 = currentUnit90 * 9;
+            HitValueEntry(w.dunHitValues, self.address + n168 * 144 + n60 + 0x55250, n156, 0, 0);
+            SndSePlay(160, -1, 0);
         }
         else
         {
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, dmgId, call.ram, r[1].uw[0] - 0x1b6c) = 0xffffffff;
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[6].ud[0] = 0x43200000;
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintR, call.ram, r[1].uw[0] - 0x1ae0) = r[6].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintG, call.ram, r[1].uw[0] - 0x1adc) = r[6].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintB, call.ram, r[1].uw[0] - 0x1ad8) = r[6].uw[0];
-                r[2].ud[0] = 1;
-                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0) = r[2].uw[0];
-                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                r[6].ud[0] = sx(((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28) - 0x1);
-                r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28) = r[3].uw[0];
-                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                r[6].ud[0] = sx(((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-                if (r[3].ud[0] == 0)
-                {
-                    r[1].ud[0] = sx(r[6].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, half0F4, call.ram, r[1].uw[0] - 0x1b3c) = static_cast<uint16_t>(r[2].uw[0]);
-                }
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c));
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintR, call.ram, r[1].uw[0] - 0x1ae0) = 0x41c80000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintG, call.ram, r[1].uw[0] - 0x1adc) = 0x42160000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintB, call.ram, r[1].uw[0] - 0x1ad8) = 0x427f0000;
-                r[6].ud[0] = 1;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0) = r[6].uw[0];
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20));
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintR, call.ram, r[1].uw[0] - 0x1ae0) = 0x42ff0000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintG, call.ram, r[1].uw[0] - 0x1adc) = 0x42a00000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintB, call.ram, r[1].uw[0] - 0x1ad8) = 0x41700000;
-                r[6].ud[0] = 1;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0) = r[6].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) - 0x1);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) = r[2].uw[0];
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24));
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintR, call.ram, r[1].uw[0] - 0x1ae0) = 0x423c0000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintG, call.ram, r[1].uw[0] - 0x1adc) = 0x3f000000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintB, call.ram, r[1].uw[0] - 0x1ad8) = 0x427f0000;
-                r[6].ud[0] = 1;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0) = r[6].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) - 0x1);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = r[2].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe3dc;
-                r[3].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer0C, call.ram, r[3].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    DC_MEMBER(MonsterSlot, timer0C, call.ram, r[3].uw[0]) = 0xb4;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-                    r[17].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
-                    f[1] = bozo::ps2f::fromInt(DC_MEMBER(MonsterSlot, maxLife, call.ram, r[1].uw[0] - 0x1c10));
-                    f[0] = gpWord(call, -0x7f80);
-                    f[20] = bozo::fmul(call.ctx, f[0], f[1]);
-                    r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
-                    r[16].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-                    f[12] = f[20];
-                    if (call.callGuest(8, 0x1110b0, 0x1da830)) // fptosi
-                        return;
-                L1da830:
-                    r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c) = r[16].uw[0] - r[2].uw[0];
-                    r[16].ud[0] = 1;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xe3f4;
-                    r[3].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + r[1].uw[0]);
-                    r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[3].uw[0]));
-                    if (sd(r[2].ud[0]) <= 0)
-                    {
-                        DC_MEMBER(MonsterSlot, life, call.ram, r[3].uw[0]) = 0;
-                        r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, liveCount, call.ram, r[21].uw[0]) - 0x1);
-                        DC_FIELD(CMonstorUnit, liveCount, call.ram, r[21].uw[0]) = r[2].uw[0];
-                        r[16].ud[0] = 2;
-                        r[4].ud[0] = sx(world().dunStatus);
-                        if (call.callGuest(8, 0x1bf700, 0x1da898)) // CDngStatusData::AddKills
-                            return;
-                    }
-                L1da898:
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                    r[5].ud[0] = sx(call.sp() + 0x1c0);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x1da8c8))
-                        return;
-                L1da8c8:
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    f[1] = DC_MEMBER(MonsterModel, charas[0].shopTalkScale, call.ram, r[1].uw[0] - 0x27c);
-                    f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x1c4), f[1]);
-                    word(call, call.sp() + 0x1c4) = f[0];
-                    f[12] = f[20];
-                    if (call.callGuest(8, 0x1110b0, 0x1da8fc)) // fptosi
-                        return;
-                L1da8fc:
-                    r[4].ud[0] = sx(w.dunHitValues);
-                    r[5].ud[0] = sx(call.sp() + 0x1c0);
-                    r[6] = r[2];
-                    r[7] = {};
-                    r[8] = {};
-                    if (call.callGuest(8, 0x1b6300, 0x1da918)) // HitValueEntry
-                        return;
-                }
-            }
-        L1da918:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, muteki, call.ram, r[1].uw[0] - 0x1b98));
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[2] = r[16];
-                goto L1dc7d8;
-            }
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, wordE4, call.ram, r[1].uw[0] - 0x1b4c) = 0;
-            DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0) = 0;
-            goto L1dc7c4;
-        L1da96c:
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[7].uw[0] << 3) + r[7].uw[0]);
-            r[6].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 3)) << 4);
-            r[5].ud[0] = sx(DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0) << 2);
-            r[3].ud[0] = sx(r[5].uw[0] + (r[6].uw[0] + r[21].uw[0]));
-            r[1].ud[0] = sx(r[3].uw[0] + 0x50000u);
-            r[2].ud[0] = sx(DC_MEMBER(CMonstorUnit, work[0].used[0], call.ram, r[1].uw[0] + 0x5450));
-            if (r[2].ud[0] == 0)
-                goto L1dc7b8;
-            r[4].ud[0] = 1;
-            r[1].ud[0] = sx(r[3].uw[0] + 0x50000u);
-            f[2] = DC_MEMBER(CMonstorUnit, work[0].frameFrom[0], call.ram, r[1].uw[0] + 0x53d0);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::eq(f[0], f[2]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1daa18;
-            }
-            r[2].ud[0] = 0x3510;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            f[1] = DC_MEMBER(MonsterModel, charas[0].motionFrame, call.ram, r[1].uw[0] - 0x40);
-            {
-                const bool c = bozo::ps2f::lt(f[2], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1daa14;
-            }
-            r[1].ud[0] = sx(r[3].uw[0] + 0x50000u);
-            f[0] = DC_MEMBER(CMonstorUnit, work[0].frameTo[0], call.ram, r[1].uw[0] + 0x5410);
-            {
-                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1daa18;
-            }
-        L1daa14:
-            r[4] = {};
-        L1daa18:
-            if (r[4].ud[0] == 0)
-                goto L1dc7b8;
-            r[3].ud[0] = sx(r[6].uw[0] + r[21].uw[0]);
-            r[1].ud[0] = sx((r[5].uw[0] + r[3].uw[0]) + 0x50000u);
-            f[20] = DC_MEMBER(CMonstorUnit, work[0].radius[0], call.ram, r[1].uw[0] + 0x5390);
-            r[30].ud[0] = sx(DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0) << 4);
-            r[2].ud[0] = sx(r[3].uw[0] + r[30].uw[0]);
-            r[1].ud[0] = 0x50000;
-            r[1].ud[0] = r[1].ud[0] | 0x5250;
-            r[20].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[17].ud[0] = sx(world().dunCollision);
-            r[18] = {};
-            goto L1daad0;
-            for (;;)
-            {
-            L1daa5c:
-                r[3].ud[0] = sx(r[18].uw[0] << 2);
-                r[2].ud[0] = sx(DC_ELEMENT(CCollisionData, used, call.ram, (r[3].uw[0] + r[17].uw[0]) + 0x3c00));
-                if (r[2].ud[0] != 0)
-                {
-                    r[19].ud[0] = sx((r[3].uw[0] + r[18].uw[0]) << 5);
-                    r[5].ud[0] = sx(r[19].uw[0] + r[17].uw[0]);
-                    r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, r[5].uw[0] + 0x48)) & 0x2;
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, hitTimer, call.ram, r[5].uw[0] + 0x70));
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, hitInterval, call.ram, r[5].uw[0] + 0x74));
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[4] = r[20];
-                            if (call.callGuest(8, 0x123590, 0x1daaa8)) // DistVector
-                                return;
-                        L1daaa8:
-                            r[2].ud[0] = sx(r[19].uw[0] + r[17].uw[0]);
-                            f[1] = bozo::fadd(call.ctx, f[20], DC_MEMBER(CollisionEntry, radius, call.ram, r[2].uw[0] + 0x3c));
-                            {
-                                const bool c = bozo::ps2f::le(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1daacc;
-                            }
-                            goto L1daae0;
-                        }
-                    }
-                }
-            L1daacc:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1daad0:
-                r[2].ud[0] = sd(r[18].ud[0]) < 96 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1daa5c))
-                    return;
-            }
-            r[18].ud[0] = sx(0xffffffff);
-        L1daae0:
-            r[5] = {};
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[18].ud[0] != r[2].ud[0])
-            {
-                r[4].ud[0] = sx(world().dunCollision);
-                r[7].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 5);
-                r[2].ud[0] = sx(r[7].uw[0] + r[4].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, ownerUnit, call.ram, r[2].uw[0] + 0x5c));
-                r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                if (r[3].ud[0] == r[6].ud[0])
-                {
-                    r[5].ud[0] = 1;
-                }
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    if (r[3].ud[0] != r[6].ud[0])
-                    {
-                        r[17].ud[0] = sx(r[4].uw[0] + r[7].uw[0]);
-                        if (call.callGuest(8, 0x1046f8, 0x1dab38)) // rand
-                            return;
-                    L1dab38:
-                        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                        f[0] = 0x4f000000;
-                        f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[1]), f[0]);
-                        r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, r[17].uw[0] + 0x50)) & 0x1000;
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52)));
-                            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                            {
-                                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1dac3c;
-                            }
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xe3e0;
-                            r[3].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[3].uw[0]));
-                            if (r[2].ud[0] == 0)
-                            {
-                                DC_MEMBER(MonsterSlot, bin2, call.ram, r[3].uw[0]) = 0x708;
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                                DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = 0;
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = 0;
-                                r[4].ud[0] = 0x6f;
-                                r[5].ud[0] = sx(0xffffffff);
-                                r[6] = {};
-                                if (call.callGuest(8, 0x15a6b0, 0x1dac3c)) // SndSePlay
-                                    return;
-                            }
-                        }
-                    L1dac3c:
-                        r[5].ud[0] = 1;
-                    }
-                }
-            }
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[18].ud[0] != r[2].ud[0])
-            {
-                if (r[5].ud[0] == 0)
-                {
-                    r[6] = {};
-                    goto L1dafcc;
-                    for (;;)
-                    {
-                    L1dac60:
-                        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[4].uw[0] << 5) + r[21].uw[0]);
-                        r[1].ud[0] = sx(((r[6].uw[0] << 1) + r[3].uw[0]) + 0x60000u);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MonsterGuard, used, call.ram, r[1].uw[0] + 0x550)));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[2].ud[0] = 0x3510;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-                            r[4].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                            f[1] = DC_MEMBER(MonsterModel, charas[0].motionFrame, call.ram, r[1].uw[0] - 0x40);
-                            r[2].ud[0] = sx((r[6].uw[0] << 2) + r[3].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                            f[0] = DC_ELEMENT(MonsterGuard, frameFrom, call.ram, r[1].uw[0] + 0x558);
-                            {
-                                const bool c = bozo::ps2f::le(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1dafc8;
-                            }
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                            f[0] = DC_ELEMENT(MonsterGuard, frameTo, call.ram, r[1].uw[0] + 0x564);
-                            {
-                                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L1dafc8;
-                            }
-                            r[17].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 5);
-                            r[20].ud[0] = sx(world().dunCollision + r[17].uw[0]);
-                            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, kickBackKind, call.ram, r[20].uw[0] + 0x98));
-                            r[2].ud[0] = 2;
-                            if (r[3].ud[0] == r[2].ud[0])
-                            {
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                r[4].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0x1d0);
-                                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                if (call.callGuest(8, r[25].uw[0], 0x1dad24))
-                                    return;
-                            L1dad24:
-                                r[4].ud[0] = sx(call.sp() + 0x1e0);
-                                r[5].ud[0] = sx(r[20].uw[0] + 0x80);
-                                if (call.callGuest(8, 0x121830, 0x1dad34)) // sceVu0CopyVector
-                                    return;
-                            L1dad34:
-                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1d4) = 0;
-                                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1e4) = 0;
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xe540;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5].ud[0] = sx(call.sp() + 0x1d0);
-                                r[6].ud[0] = sx(call.sp() + 0x1e0);
-                                if (call.callGuest(8, 0x1217b8, 0x1dad74)) // sceVu0SubVector
-                                    return;
-                            L1dad74:
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-                                r[1].ud[0] = 0x10000;
-                                r[1].ud[0] = r[1].ud[0] | 0xe540;
-                                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                r[5] = r[4];
-                                if (call.callGuest(8, 0x121648, 0x1dada8)) // sceVu0Normalize
-                                    return;
-                            L1dada8:
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                f[2] = 0x3fc00000;
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[0] = DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8);
-                                f[0] = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(CollisionEntry, word90, call.ram, r[20].uw[0] + 0x90)), f[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = f[0];
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                f[1] = bozo::fmul(call.ctx, f[2], DC_MEMBER(CollisionEntry, word94, call.ram, r[20].uw[0] + 0x94));
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                DC_MEMBER(MonsterSlot, pushDecel, call.ram, r[1].uw[0] - 0x1aac) = f[0];
-                            }
-                            r[2].ud[0] = sx(r[17].uw[0] + world().dunCollision);
-                            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, tagKind, call.ram, r[2].uw[0] + 0x58));
-                            r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, tagId, call.ram, r[2].uw[0] + 0x60));
-                            if (r[2].ud[0] == 0)
-                            {
-                                if (r[3].ud[0] != 0)
-                                {
-                                    r[2].ud[0] = 2;
-                                    if (r[3].ud[0] != r[2].ud[0])
-                                    {
-                                        r[2].ud[0] = 4;
-                                        if (r[3].ud[0] != r[2].ud[0])
-                                            goto L1dae9c;
-                                    }
-                                }
-                                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half092, call.ram, r[1].uw[0] - 0x1b9e)));
-                                f[12] = gpWord(call, -0x7f80);
-                                if (call.callGuest(8, 0x1db9b30, 0x1dae9c)) // SwordDmgCheck1
-                                    return;
-                            }
-                        L1dae9c:
-                            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x1f0) = 0;
-                            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1f4) = 0x40200000;
-                            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x1f8) = 0;
-                            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x1fc) = 0x3f800000;
-                            r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx(w.monDmgKind);
-                            r[3].ud[0] = sx((r[3].uw[0] << 4) + r[3].uw[0]);
-                            r[2].ud[0] = 0x1ec0000;
-                            r[4].ud[0] = sx(0x1ebe140u + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
-                            r[3].ud[0] = sx((r[6].uw[0] << 3) + r[6].uw[0]);
-                            r[5].ud[0] = sx((r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 3)) << 4)) + r[30].uw[0]);
-                            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-                            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x5250;
-                            r[5].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                            r[6].ud[0] = sx(call.sp() + 0x1f0);
-                            r[7].ud[0] = 2;
-                            f[12] = gpWord(call, -0x7c24);
-                            f[13] = gpWord(call, -0x7a7c);
-                            f[14] = gpWord(call, -0x7ab4);
-                            f[15] = gpWord(call, -0x7a78);
-                            r[8].ud[0] = 0x20;
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            f[16] = DC_MEMBER(MonsterSlot, groundY, call.ram, r[1].uw[0] - 0x1b74);
-                            if (call.callGuest(8, 0x1b2e90, 0x1daf4c)) // CHitMark::Set
-                                return;
-                        L1daf4c:
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x5250;
-                            r[5].ud[0] = sx(((r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 3)) << 4)) + r[30].uw[0]) + r[1].uw[0]);
-                            r[3].ud[0] = sx(w.monDmgKind << 5);
-                            r[2].ud[0] = 0x1ec0000;
-                            r[2].ud[0] = 0x1ec4740;
-                            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                            r[4] = r[17];
-                            if (call.callGuest(8, 0x121830, 0x1daf98)) // sceVu0CopyVector
-                                return;
-                        L1daf98:
-                            DC_FIELD(CHitPointMark, shown, call.ram, r[17].uw[0]) = 1;
-                            DC_FIELD(CHitPointMark, blink, call.ram, r[17].uw[0]) = 0;
-                            r[2].ud[0] = 0x10;
-                            DC_FIELD(CHitPointMark, timer, call.ram, r[17].uw[0]) = r[2].uw[0];
-                            r[4].ud[0] = 0xa2;
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1dafc0)) // SndSePlay
-                                return;
-                        L1dafc0:
-                            r[5].ud[0] = 1;
-                            r[6].ud[0] = 3;
-                        }
-                    L1dafc8:
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                    L1dafcc:
-                        r[2].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1dac60))
-                            return;
-                    }
-                }
-            }
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[18].ud[0] == r[2].ud[0])
-                goto L1dc7b8;
-            if (r[5].ud[0] != 0)
-                goto L1dc7b8;
-            r[22].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 5);
-            DC_MEMBER(CheckDmgFrame, collision, call.ram, call.sp() + 0xd0) = world().dunCollision + r[22].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[4].ud[0] = sx((r[4].uw[0] << 3) + r[4].uw[0]);
-            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-            DC_MEMBER(MonsterUnitWork, word500, call.ram, r[1].uw[0] + 0x5750) = DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0);
-            r[3].ud[0] = sx(r[22].uw[0] + world().dunCollision);
-            r[4].ud[0] = sx(DC_MEMBER(CollisionEntry, tagId, call.ram, r[3].uw[0] + 0x60));
-            r[19].ud[0] = sx(DC_MEMBER(CollisionEntry, tagKind, call.ram, r[3].uw[0] + 0x58));
-            if (r[19].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = sx(((r[19].uw[0] << 2) + r[19].uw[0]) << 1);
-            }
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            }
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, dmgId, call.ram, r[1].uw[0] - 0x1b6c) = r[2].uw[0];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-            DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754) = DC_MEMBER(CollisionEntry, word6C, call.ram, (r[22].uw[0] + world().dunCollision) + 0x6c);
-            DC_MEMBER(CheckDmgFrame, collisionFlags, call.ram, call.sp() + 0xe0) = DC_MEMBER(CollisionEntry, attribute, call.ram, (r[22].uw[0] + world().dunCollision) + 0x50);
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29cf68;
-            r[5].ud[0] = sx(DC_MEMBER(CheckDmgFrame, collisionFlags, call.ram, call.sp() + 0xe0));
-            if (call.callGuest(8, 0x104698, 0x1db0e4)) // printf
-                return;
-        L1db0e4:
-            r[3].ud[0] = 0x10;
-            r[2].ud[0] = sx(DC_MEMBER(CheckDmgFrame, collisionFlags, call.ram, call.sp() + 0xe0));
-            if (r[2].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 8;
-                if (r[2].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 4;
-                    if (r[2].ud[0] != r[3].ud[0])
-                    {
-                        r[3].ud[0] = 2;
-                        if (r[2].ud[0] != r[3].ud[0])
-                        {
-                            r[3].ud[0] = 1;
-                            if (r[2].ud[0] != r[3].ud[0])
-                            {
-                                goto L1db168;
-                            }
-                            r[17] = {};
-                            goto L1db16c;
-                        }
-                        r[17].ud[0] = 1;
-                        goto L1db16c;
-                    }
-                    r[17].ud[0] = 2;
-                    goto L1db16c;
-                }
-                r[17].ud[0] = 3;
-            }
-            else
-            {
-                r[17].ud[0] = 4;
-                goto L1db16c;
-            L1db168:
-                r[17].ud[0] = 5;
-            }
-        L1db16c:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, wordC8, call.ram, r[1].uw[0] - 0x1b68) = r[17].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, stealItem, call.ram, r[1].uw[0] - 0x1b58)));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[3].ud[0] = sx((r[4].uw[0] << 3) + r[4].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x80;
-                if (r[2].ud[0] != 0)
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x1db200)) // rand
-                        return;
-                L1db200:
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-                    r[2].ud[0] = 0x4f000000;
-                    f[0] = r[2].uw[0];
-                    f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                    if (call.callGuest(8, 0x1110b0, 0x1db234)) // fptosi
-                        return;
-                L1db234:
-                    r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, stealItem, call.ram, r[1].uw[0] - 0x1b58)));
-                        r[4].ud[0] = sx(world().dunStatus);
-                        if (call.callGuest(8, 0x1bdd40, 0x1db274)) // CDngStatusData::CheckItemGet
-                            return;
-                    L1db274:
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = 0x3510;
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[5].ud[0] = sx(call.sp() + 0x200);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                            if (call.callGuest(8, r[25].uw[0], 0x1db2ac))
-                                return;
-                        L1db2ac:
-                            f[1] = word(call, call.sp() + 0x204);
-                            f[0] = bozo::fadd(call.ctx, f[1], 0x41400000u);
-                            word(call, call.sp() + 0x204) = f[0];
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, stealItem, call.ram, r[1].uw[0] - 0x1b58)));
-                            r[2].ud[0] = 0x1eb0000;
-                            r[4].ud[0] = 0x1ea8300;
-                            r[5].ud[0] = sx(call.sp() + 0x200);
-                            if (call.callGuest(8, 0x1d7520, 0x1db300)) // CStealItem::Set
-                                return;
-                        L1db300:
-                            r[4].ud[0] = sx(0xffffffff);
-                            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            DC_MEMBER(MonsterSlot, stealItem, call.ram, r[1].uw[0] - 0x1b58) = static_cast<uint16_t>(r[4].uw[0]);
-                        }
-                    }
-                }
-            }
-            r[2].ud[0] = sx(r[22].uw[0] + world().dunCollision);
-            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, tagKind, call.ram, r[2].uw[0] + 0x58));
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 4;
-                    if (r[3].ud[0] != r[2].ud[0])
-                        goto L1db390;
-                }
-            }
-            f[12] = 0x3f800000;
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half092, call.ram, r[1].uw[0] - 0x1b9e)));
-            if (call.callGuest(8, 0x1db9b30, 0x1db390)) // SwordDmgCheck1
-                return;
-        L1db390:
-            r[16].ud[0] = 1;
-            r[4] = {};
-            r[5].ud[0] = sx(world().dunNumber);
-            if (r[5].ud[0] == 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-                r[2].ud[0] = 0xe;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[4] = r[16];
-                }
-            }
-            r[2].ud[0] = 5;
-            if (r[5].ud[0] == r[2].ud[0])
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-                r[2].ud[0] = 0x18;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[4].ud[0] = 1;
-                }
-            }
-            if (r[4].ud[0] == 0)
-            {
-                r[2].ud[0] = 5;
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, tagId, call.ram, (r[22].uw[0] + world().dunCollision) + 0x60));
-                    r[2].ud[0] = 6;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[16] = {};
-                    }
-                }
-                r[2].ud[0] = 1;
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[16] = {};
-                }
-            }
-            r[20].ud[0] = sx(world().dunCollision + r[22].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, kickBackKind, call.ram, r[20].uw[0] + 0x98));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[2].ud[0] = 0x3510;
-                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[5].ud[0] = sx(call.sp() + 0x210);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x1db468))
-                    return;
-            L1db468:
-                r[4].ud[0] = sx(call.sp() + 0x220);
-                r[5].ud[0] = sx(r[20].uw[0] + 0x80);
-                if (call.callGuest(8, 0x121830, 0x1db478)) // sceVu0CopyVector
-                    return;
-            L1db478:
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x214) = 0;
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x224) = 0;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe540;
-                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[5].ud[0] = sx(call.sp() + 0x210);
-                r[6].ud[0] = sx(call.sp() + 0x220);
-                if (call.callGuest(8, 0x1217b8, 0x1db4b8)) // sceVu0SubVector
-                    return;
-            L1db4b8:
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe540;
-                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[5] = r[4];
-                if (call.callGuest(8, 0x121648, 0x1db4ec)) // sceVu0Normalize
-                    return;
-            L1db4ec:
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                f[0] = bozo::fmul(call.ctx, DC_MEMBER(CollisionEntry, word90, call.ram, r[20].uw[0] + 0x90), DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = f[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                f[1] = DC_MEMBER(CollisionEntry, word94, call.ram, r[20].uw[0] + 0x94);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, pushDecel, call.ram, r[1].uw[0] - 0x1aac) = f[0];
-            }
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x230) = 0;
-            f[0] = gpWord(call, -0x7f0c);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x234) = f[0];
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x238) = 0;
-            r[2].ud[0] = 0x3f800000;
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x23c) = r[2].uw[0];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[5].ud[0] = sx(w.monDmgKind);
-            r[5].ud[0] = sx((r[5].uw[0] << 4) + r[5].uw[0]);
-            r[4].ud[0] = 0x1ec0000;
-            r[4].ud[0] = sx(0x1ebe140u + (((r[5].uw[0] << 2) - r[5].uw[0]) << 5));
-            r[6].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-            f[12] = 0x3f000000;
-            f[15] = r[2].uw[0];
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = 0x50000;
-            r[1].ud[0] = r[1].ud[0] | 0x5250;
-            r[5].ud[0] = sx(((r[21].uw[0] + ((r[6].uw[0] + (r[6].uw[0] << 3)) << 4)) + r[30].uw[0]) + r[1].uw[0]);
-            r[6].ud[0] = sx(call.sp() + 0x230);
-            r[7] = {};
-            f[13] = gpWord(call, -0x7bec);
-            f[14] = gpWord(call, -0x7ab4);
-            r[8].ud[0] = 0x20;
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            f[16] = DC_MEMBER(MonsterSlot, groundY, call.ram, r[1].uw[0] - 0x1b74);
-            if (call.callGuest(8, 0x1b2e90, 0x1db618)) // CHitMark::Set
-                return;
-        L1db618:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-            r[1].ud[0] = 0x50000;
-            r[1].ud[0] = r[1].ud[0] | 0x5250;
-            r[5].ud[0] = sx(((r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 3)) << 4)) + r[30].uw[0]) + r[1].uw[0]);
-            r[3].ud[0] = sx(w.monDmgKind << 5);
-            r[2].ud[0] = 0x1ec0000;
-            r[2].ud[0] = sx(0x1ec4740u + r[3].uw[0]);
-            DC_MEMBER(CheckDmgFrame, dmgEffect, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-            r[4].ud[0] = sx(DC_MEMBER(CheckDmgFrame, dmgEffect, call.ram, call.sp() + 0xc0));
-            if (call.callGuest(8, 0x121830, 0x1db668)) // sceVu0CopyVector
-                return;
-        L1db668:
-            r[2].ud[0] = sx(DC_MEMBER(CheckDmgFrame, dmgEffect, call.ram, call.sp() + 0xc0));
-            DC_FIELD(CHitPointMark, shown, call.ram, r[2].uw[0]) = 1;
-            DC_FIELD(CHitPointMark, blink, call.ram, r[2].uw[0]) = 0;
-            DC_FIELD(CHitPointMark, timer, call.ram, r[2].uw[0]) = 0x10;
-            r[3].ud[0] = sx(w.monDmgKind);
-            r[2].ud[0] = 0xf;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                w.monDmgKind = 0;
-            }
-            else
-            {
-                r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                w.monDmgKind = r[2].uw[0];
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(world().dunStatus);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[19].uw[0] + r[4].uw[0]) + 0x4340)));
-                r[3].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
-                r[2].ud[0] = 0xaa8;
-                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx((r[4].uw[0] + r[2].uw[0]) + r[3].uw[0]);
-                r[3].ud[0] = sx(r[2].uw[0] + 0x450c);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(WeaponHave, element, call.ram, r[2].uw[0] + 0x4522)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, (r[2].uw[0] + r[3].uw[0]) + 0x17)));
-                f[0] = r[2].uw[0];
-                f[12] = bozo::ps2f::fromInt(f[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.monDmgStaticSet));
-                if (r[2].ud[0] == 0)
-                {
-                    w.monDmgStatic = 0;
-                    r[2].ud[0] = 1;
-                    w.monDmgStaticSet = static_cast<uint8_t>(r[2].uw[0]);
-                }
-                r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[4].ud[0] = sx((r[2].uw[0] << 3) + r[2].uw[0]);
-                r[1].ud[0] = 0x50000;
-                r[1].ud[0] = r[1].ud[0] | 0x5250;
-                r[5].ud[0] = sx(((r[21].uw[0] + ((r[4].uw[0] + (r[4].uw[0] << 3)) << 4)) + r[30].uw[0]) + r[1].uw[0]);
-                r[4].ud[0] = sx(w.monDmgStatic);
-                r[3].ud[0] = 0x1e60000;
-                r[4].ud[0] = sx(0x1e59480u + (((r[4].uw[0] << 5) - r[4].uw[0]) << 6));
-                r[3].ud[0] = sx((r[2].uw[0] << 2) + r[2].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[6] = r[5];
-                r[7] = r[17];
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                f[13] = DC_MEMBER(MonsterSlot, radius, call.ram, r[1].uw[0] - 0x1bec);
-                if (call.callGuest(8, 0x1b7840, 0x1db788)) // CWeaponElement::Set
-                    return;
-            L1db788:
-                r[3].ud[0] = sx(w.monDmgStatic);
-                r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    w.monDmgStatic = 0;
-                    goto L1db7ac;
-                }
-                r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                w.monDmgStatic = r[2].uw[0];
-            }
-        L1db7ac:
-            if (call.callGuest(8, 0x1046f8, 0x1db7b4)) // rand
-                return;
-        L1db7b4:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-            f[0] = 0x4f000000;
-            f[20] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x20;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.callGuest(8, 0x1046f8, 0x1db81c)) // rand
-                    return;
-            L1db81c:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[1]), 0x4f000000u);
-                r[2].ud[0] = 0x41200000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1db8e8;
-                }
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52)));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1db8e8;
-                }
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = 0xb4;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = 0;
-                goto L1db8f8;
-            L1db8e8:
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[23].ud[0] = 1;
-                }
-            }
-        L1db8f8:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x40;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.callGuest(8, 0x1046f8, 0x1db934)) // rand
-                    return;
-            L1db934:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[1]), 0x4f000000u);
-                r[2].ud[0] = 0x40800000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dba94;
-                }
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52)));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dba94;
-                }
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe3d8;
-                r[3].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]));
-                if (sd(r[2].ud[0]) <= 0)
-                {
-                    DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]) = 0x12c;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = 0;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = 0;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) = 0;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = 0;
-                    goto L1dbaa4;
-                }
-                DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]) = 0;
-                goto L1dbaa4;
-            L1dba94:
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[23].ud[0] = 1;
-                }
-            }
-        L1dbaa4:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[6].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-            r[2].ud[0] = sx(r[6].uw[0] + r[21].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52)));
-            if (r[3].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x42c80000;
-                f[20] = r[2].uw[0];
-            }
-            else
-            {
-                f[20] = 0;
-            }
-            r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, DC_MEMBER(CheckDmgFrame, collision, call.ram, call.sp() + 0xd0) + 0x50)) & 0x200;
-            if (r[2].ud[0] != 0)
-            {
-                f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbb84;
-                }
-                r[3].ud[0] = sx(r[6].uw[0] + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20));
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = 0xb4;
-                        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                        DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = 0;
-                        goto L1dbb94;
-                    L1dbb84:
-                        r[2].ud[0] = sx(0xffffffff);
-                        if (r[19].ud[0] == r[2].ud[0])
-                        {
-                            r[23].ud[0] = 1;
-                        }
-                    }
-                }
-            }
-        L1dbb94:
-            r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, DC_MEMBER(CheckDmgFrame, collision, call.ram, call.sp() + 0xd0) + 0x50)) & 0x100;
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52)));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbcc0;
-                }
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe3d8;
-                r[3].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]));
-                if (sd(r[2].ud[0]) <= 0)
-                {
-                    DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]) = 0x12c;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = 0;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = 0;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                    DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) = 0;
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = 0;
-                    goto L1dbcd0;
-                }
-                DC_MEMBER(MonsterSlot, timer08, call.ram, r[3].uw[0]) = 0;
-                goto L1dbcd0;
-            L1dbcc0:
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[23].ud[0] = 1;
-                }
-            }
-        L1dbcd0:
-            r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, attribute, call.ram, DC_MEMBER(CheckDmgFrame, collision, call.ram, call.sp() + 0xd0) + 0x50)) & 0x800;
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52)));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbd7c;
-                }
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24));
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20));
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0xb4;
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = r[2].uw[0];
-                            goto L1dbd8c;
-                        L1dbd7c:
-                            r[2].ud[0] = sx(0xffffffff);
-                            if (r[19].ud[0] == r[2].ud[0])
-                            {
-                                r[23].ud[0] = 1;
-                            }
-                        }
-                    }
-                }
-            }
-        L1dbd8c:
-            f[0] = DC_MEMBER(CollisionEntry, word34, call.ram, r[20].uw[0] + 0x34);
-            f[20] = bozo::ps2f::fromInt(f[0]);
-            r[2].ud[0] = 1;
-            if (r[19].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 3;
-                if (r[19].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 5;
-                    if (r[19].ud[0] != r[2].ud[0])
-                        goto L1dbe9c;
-                }
-            }
-            r[4].ud[0] = sx(call.sp() + 0x240);
-            r[2].ud[0] = 0x1ea0000;
-            r[5].ud[0] = 0x1ea1d30;
-            if (call.callGuest(8, 0x121830, 0x1dbdcc)) // sceVu0CopyVector
-                return;
-        L1dbdcc:
-            r[4].ud[0] = sx(call.sp() + 0x240);
-            r[5] = r[20];
-            if (call.callGuest(8, 0x123590, 0x1dbddc)) // DistVector
-                return;
-        L1dbddc:
-            f[21] = f[0];
-            r[2].ud[0] = 0x41a00000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[21], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbe24;
-            }
-            f[0] = 0x3fc00000;
-            f[20] = bozo::fmul(call.ctx, f[20], f[0]);
-            r[2].ud[0] = 0x3ff80000;
-            r[5].ud[0] = r[2].ud[0] << 32;
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29cf78;
-            if (call.callGuest(8, 0x104698, 0x1dbe24)) // printf
-                return;
-        L1dbe24:
-            r[2].ud[0] = 0x42480000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[21], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dbe9c;
-            }
-            f[1] = 0x42c80000;
-            f[21] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], bozo::fsub(call.ctx, f[21], f[0])), f[1]);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[21], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbe78;
-            }
-            f[21] = f[0];
-        L1dbe78:
-            f[20] = bozo::fmul(call.ctx, f[20], f[21]);
-            f[12] = f[21];
-            if (call.callGuest(8, 0x111240, 0x1dbe88)) // fptodp
-                return;
-        L1dbe88:
-            r[3].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29cf78;
-            r[5] = r[2];
-            if (call.callGuest(8, 0x104698, 0x1dbe9c)) // printf
-                return;
-        L1dbe9c:
-            DC_MEMBER(CheckDmgFrame, unit, call.ram, call.sp() + 0xf0) = DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]);
-            r[2].ud[0] = sx(DC_MEMBER(CheckDmgFrame, unit, call.ram, call.sp() + 0xf0));
-            r[3].ud[0] = sx((r[2].uw[0] << 2) + r[2].uw[0]);
-            r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-            r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x20000u);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half090, call.ram, r[1].uw[0] - 0x1ba0)));
-            f[0] = r[3].uw[0];
-            f[1] = bozo::ps2f::fromInt(f[0]);
-            r[3].ud[0] = 3;
-            if (r[19].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = 0x40000000;
-                f[0] = r[3].uw[0];
-                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-            }
-            f[20] = bozo::fsub(call.ctx, f[20], f[1]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[20], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dbf18;
-            }
-            r[3].ud[0] = 0x3f800000;
-            f[20] = r[3].uw[0];
-        L1dbf18:
-            r[3].ud[0] = sx(DC_MEMBER(CheckDmgFrame, collisionFlags, call.ram, call.sp() + 0xe0));
-            if (r[3].ud[0] != 0)
-            {
-                f[2] = f[20];
-                f[0] = 0;
-                r[3].ud[0] = sx(0xffffffff);
-                if (r[19].ud[0] != r[3].ud[0])
-                {
-                    r[7].ud[0] = sx(world().dunStatus);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[19].uw[0] + r[7].uw[0]) + 0x4340)));
-                    r[6].ud[0] = sx(((r[6].uw[0] << 5) - r[6].uw[0]) << 3);
-                    r[3].ud[0] = 0xaa8;
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[3].uw[0]);
-                    r[3].ud[0] = sx((r[7].uw[0] + r[3].uw[0]) + r[6].uw[0]);
-                    r[6].ud[0] = sx(r[3].uw[0] + 0x450c);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, magic, call.ram, r[3].uw[0] + 0x4516)));
-                    f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-                    f[0] = gpWord(call, -0x7a7c);
-                    call.ctx->facc = bozo::fmul(call.ctx, f[0], f[1]);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, (r[17].uw[0] + r[6].uw[0]) + 0x17)));
-                    f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-                    f[0] = gpWord(call, -0x7a6c);
-                    f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[1]);
-                    f[0] = bozo::fmul(call.ctx, f[20], f[0]);
-                }
-                f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-                r[6].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                r[1].ud[0] = sx(((r[17].uw[0] << 1) + r[6].uw[0]) + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, slots[0].halves02A[0], call.ram, r[1].uw[0] - 0x1c06)));
-                f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-                f[20] = bozo::fmul(call.ctx, f[20], bozo::fmul(call.ctx, gpWord(call, -0x7bec), f[1]));
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dbffc;
-                }
-                {
-                    const bool c = bozo::ps2f::le(f[2], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dbffc;
-                }
-                r[23].ud[0] = 1;
-            }
-        L1dbffc:
-            r[6].ud[0] = sx(DC_MEMBER(CollisionEntry, word64, call.ram, r[20].uw[0] + 0x64));
-            if (r[6].ud[0] != 0)
-            {
-                r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half028, call.ram, r[1].uw[0] - 0x1c08)));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + r[3].uw[0])));
-                f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-                f[0] = bozo::fmul(call.ctx, f[20], bozo::fmul(call.ctx, gpWord(call, -0x7c78), f[1]));
-                f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-            }
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[19].ud[0] != r[3].ud[0])
-            {
-                f[2] = f[20];
-                r[3].ud[0] = sx(DC_MEMBER(CheckDmgFrame, unit, call.ram, call.sp() + 0xf0));
-                r[6].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-                r[7].ud[0] = sx(((r[6].uw[0] + (r[6].uw[0] << 3)) << 4) + r[21].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0));
-                r[6].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 3) + r[7].uw[0]);
-                r[1].ud[0] = sx(((r[19].uw[0] << 2) + r[6].uw[0]) + 0x50000u);
-                r[6].ud[0] = sx(DC_MEMBER(CMonstorUnit, work[0].charRate[0], call.ram, r[1].uw[0] + 0x55d0));
-                r[3].ud[0] = 0x42c80000;
-                f[1] = bozo::fdiv(call.ctx, f[20], r[3].uw[0]);
-                f[20] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[6].uw[0]));
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dc0cc;
-                }
-                f[20] = f[0];
-            L1dc0cc:
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1dc0f8;
-                }
-                {
-                    const bool c = bozo::ps2f::le(f[2], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dc0f8;
-                }
-                r[23].ud[0] = 1;
-            }
-        L1dc0f8:
-            r[6].ud[0] = sx(DC_MEMBER(CollisionEntry, word68, call.ram, (r[22].uw[0] + world().dunCollision) + 0x68));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[6].ud[0] != r[3].ud[0])
-            {
-                r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half028, call.ram, r[1].uw[0] - 0x1c08)));
-                if (r[3].ud[0] != r[6].ud[0])
-                {
-                    f[20] = 0;
-                    r[23].ud[0] = 1;
-                }
-            }
-            r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x20000u);
-            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20));
-            if (sd(r[3].ud[0]) > 0)
-            {
-                r[3].ud[0] = 0x40000000;
-                f[0] = r[3].uw[0];
-                f[20] = bozo::fdiv(call.ctx, f[20], f[0]);
-            }
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[19].ud[0] == r[3].ud[0])
-            {
-                r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0DC, call.ram, r[1].uw[0] - 0x1b54)));
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7bec), f[1]);
-                f[20] = bozo::fmul(call.ctx, f[20], f[0]);
-            }
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[20], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1dc1a8;
-            }
-            f[20] = f[0];
-        L1dc1a8:
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x1dc1b4)) // fptosi
-                return;
-        L1dc1b4:
-            r[20] = r[2];
-            f[1] = bozo::fsub(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1dc1e4;
-            }
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L1dc1e4:
-            r[2].ud[0] = sx(DC_MEMBER(CheckDmgFrame, unit, call.ram, call.sp() + 0xf0));
-            r[3].ud[0] = sx((r[2].uw[0] << 3) + r[2].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x400;
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x42c80000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[20], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1dc294;
-                }
-                DC_MEMBER(CheckDmgFrame, dunStatus, call.ram, call.sp() + 0x100) = world().dunStatus;
-                r[3].ud[0] = sx(r[19].uw[0] << 1);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[3].uw[0] + DC_MEMBER(CheckDmgFrame, dunStatus, call.ram, call.sp() + 0x100)) + 0x12)));
-                if (sd(r[2].ud[0]) > 0)
-                {
-                    f[0] = gpWord(call, -0x7bec);
-                    f[20] = bozo::fmul(call.ctx, f[0], f[20]);
-                    f[12] = f[20];
-                    if (call.callGuest(8, 0x1110b0, 0x1dc268)) // fptosi
-                        return;
-                L1dc268:
-                    f[12] = f[20];
-                    if (call.callGuest(8, 0x1110b0, 0x1dc274)) // fptosi
-                        return;
-                L1dc274:
-                    r[6].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
-                    r[2].ud[0] = 0x437f0000;
-                    f[12] = r[2].uw[0];
-                    r[4].ud[0] = sx(DC_MEMBER(CheckDmgFrame, dunStatus, call.ram, call.sp() + 0x100));
-                    r[5] = r[19];
-                    if (call.callGuest(8, 0x1be710, 0x1dc294)) // CUserStatus::AddNowLife
-                        return;
-                }
-            }
-        L1dc294:
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[4].uw[0] << 3) + r[4].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterUnitWork, hitStatus, call.ram, r[1].uw[0] + 0x5754)) & 0x1000;
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half040, call.ram, r[1].uw[0] - 0x1bf0)));
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x1dc300)) // rand
-                        return;
-                L1dc300:
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[1]), 0x4f000000u);
-                    r[2].ud[0] = 0x3f800000;
-                    f[0] = r[2].uw[0];
-                    {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1dc374;
-                    }
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    r[20].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-                }
-            }
-        L1dc374:
-            if (sd(r[20].ud[0]) > 0)
-            {
-                if (r[19].ud[0] != 0)
-                {
-                    r[2].ud[0] = 2;
-                    if (r[19].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = 4;
-                        if (r[19].ud[0] != r[2].ud[0])
-                            goto L1dc3c4;
-                    }
-                }
-                if (sd(r[17].ud[0]) >= 0)
-                {
-                    r[1].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[4].ud[0] = sx(r[17].uw[0] + 0x65);
-                        r[5].ud[0] = sx(0xffffffff);
-                        r[6] = {};
-                        if (call.callGuest(8, 0x15a6b0, 0x1dc3c4)) // SndSePlay
-                            return;
-                    }
-                }
-            }
-        L1dc3c4:
-            r[1].ud[0] = 0x1dc0000;
-            btActStatus(call.ram).wordA8 = r[19].uw[0];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-            if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1dc3f4)) // the port's monster HP site (cheats)
-                r[2].ud[0] = sx(r[2].uw[0] - r[20].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c) = r[2].uw[0];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-            if (sd(r[2].ud[0]) <= 0)
-            {
-                r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, killedBy, call.ram, r[1].uw[0] - 0x1c2c) = r[19].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c) = 0;
-                r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, liveCount, call.ram, r[21].uw[0]) - 0x1);
-                DC_FIELD(CMonstorUnit, liveCount, call.ram, r[21].uw[0]) = r[2].uw[0];
-                r[16].ud[0] = 2;
-                r[4].ud[0] = sx(world().dunStatus);
-                if (call.callGuest(8, 0x1bf700, 0x1dc484)) // CDngStatusData::AddKills
-                    return;
-            L1dc484:
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0F6, call.ram, r[1].uw[0] - 0x1b3a)));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 1;
-                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, half0F8, call.ram, r[1].uw[0] - 0x1b38) = static_cast<uint16_t>(r[2].uw[0]);
-                }
-            }
-            if (r[23].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, flashR, call.ram, r[1].uw[0] - 0x1b00) = 0x437f0000;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, flashG, call.ram, r[1].uw[0] - 0x1afc) = 0;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, flashB, call.ram, r[1].uw[0] - 0x1af8) = 0;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc) = 1;
-                f[0] = gpWord(call, -0x7a68);
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8) = f[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, pulse, call.ram, r[1].uw[0] - 0x1ac4) = 0;
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-                r[2].ud[0] = sx((r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 3)) << 4)) + r[30].uw[0]);
-                r[4].ud[0] = sx(w.dunHitValues);
-                r[1].ud[0] = 0x50000;
-                r[1].ud[0] = r[1].ud[0] | 0x5250;
-                r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[6] = r[20];
-                r[7] = {};
-                r[8] = {};
-                if (call.callGuest(8, 0x1b6300, 0x1dc610)) // HitValueEntry
-                    return;
-            L1dc610:
-                r[4].ud[0] = 0xa0;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x1dc624)) // SndSePlay
-                    return;
-            L1dc624:
-            }
-            else
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-                r[2].ud[0] = sx((r[21].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 3)) << 4)) + r[30].uw[0]);
-                r[4].ud[0] = sx(w.dunHitValues);
-                r[1].ud[0] = 0x50000;
-                r[1].ud[0] = r[1].ud[0] | 0x5250;
-                r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[6] = {};
-                r[7].ud[0] = sx(0xffffffff);
-                r[8] = {};
-                if (call.callGuest(8, 0x1b6300, 0x1dc670)) // HitValueEntry
-                    return;
-            L1dc670:
-                r[2].ud[0] = 0x437f0000;
-                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, flashR, call.ram, r[1].uw[0] - 0x1b00) = r[2].uw[0];
-                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, flashG, call.ram, r[1].uw[0] - 0x1afc) = r[2].uw[0];
-                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, flashB, call.ram, r[1].uw[0] - 0x1af8) = r[2].uw[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc) = 1;
-                f[0] = gpWord(call, -0x7a68);
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8) = f[0];
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, pulse, call.ram, r[1].uw[0] - 0x1ac4) = 0;
-                r[4].ud[0] = 0x9f;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x1dc780)) // SndSePlay
-                    return;
-            }
-        L1dc780:
-            r[4].ud[0] = sx(world().dunCollision);
-            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, (r[22].uw[0] + r[4].uw[0]) + 0x48));
-            r[2].ud[0] = 3;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = sx((r[18].uw[0] << 2) + r[4].uw[0]);
-                DC_ELEMENT(CCollisionData, used, call.ram, r[2].uw[0] + 0x3c00) = 0;
-            }
-            r[2].ud[0] = 2;
-            if (r[16].ud[0] == r[2].ud[0])
-            {
-                goto L1dc7d8;
-            L1dc7b8:
-                r[2].ud[0] = sx(DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0) + 0x1);
-                DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-            L1dc7c4:
-                r[2].ud[0] = sd(sx(DC_MEMBER(CheckDmgFrame, hit, call.ram, call.sp() + 0xb0))) < 16 ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x1da96c))
-                        return;
-                    goto L1da96c;
-                }
-            }
-            r[2] = r[16];
+            currentUnit91 = self->currentUnit;
+            n169 = currentUnit91 * 9;
+            HitValueEntry(w.dunHitValues, self.address + n169 * 144 + n60 + 0x55250, 0, -1, 0);
+            currentUnit92 = self->currentUnit;
+            n170 = currentUnit92 * 5;
+            Member(MonsterSlot, flashR, uint32_t(n170 * 80 + self.address + 0x1e500)) = Float(255.0f).bits;
+            currentUnit93 = self->currentUnit;
+            n171 = currentUnit93 * 5;
+            Member(MonsterSlot, flashG, uint32_t(n171 * 80 + self.address + 0x1e504)) = Float(255.0f).bits;
+            currentUnit94 = self->currentUnit;
+            n172 = currentUnit94 * 5;
+            Member(MonsterSlot, flashB, uint32_t(n172 * 80 + self.address + 0x1e508)) = Float(255.0f).bits;
+            currentUnit95 = self->currentUnit;
+            n173 = currentUnit95 * 5;
+            Member(MonsterSlot, pallet, uint32_t(n173 * 80 + self.address + 0x1e534)) = 1;
+            currentUnit96 = self->currentUnit;
+            n174 = currentUnit96 * 5;
+            Member(MonsterSlot, pulseStep, uint32_t(n174 * 80 + self.address + 0x1e538)) = *Pointer<uint32_t>(0x2a1d88);
+            currentUnit97 = self->currentUnit;
+            n175 = currentUnit97 * 5;
+            Member(MonsterSlot, pulse, uint32_t(n175 * 80 + self.address + 0x1e53c)) = 0;
+            SndSePlay(159, -1, 0);
         }
-    L1dc7d8:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x270, saves);
+        dunCollision6 = Pointer<CCollisionData>(w.dunCollision);
+        if (Pointer<CollisionEntry>(n87 + dunCollision6.address)->targetMask != 3)
+            dunCollision6->used[i2] = 0;
+        if (n == 2)
+            return 2;
+    L1:
+        return n;
     }
-    DC_RESUMES(0x1d9f10, 0x1da0a0, 0x1da14c, 0x1da17c, 0x1da1b8, 0x1da1cc, 0x1da1f4, 0x1da258, 0x1da2b4, 0x1da2c8,
-               0x1da2dc, 0x1da2f0, 0x1da318, 0x1d9f8c, 0x1da830, 0x1da898, 0x1da8c8, 0x1da8fc, 0x1da918, 0x1daaa8,
-               0x1daa5c, 0x1dab38, 0x1dac3c, 0x1dad24, 0x1dad34, 0x1dad74, 0x1dada8, 0x1dae9c, 0x1daf4c, 0x1daf98,
-               0x1dafc0, 0x1dac60, 0x1db0e4, 0x1db200, 0x1db234, 0x1db274, 0x1db2ac, 0x1db300, 0x1db390, 0x1db468,
-               0x1db478, 0x1db4b8, 0x1db4ec, 0x1db618, 0x1db668, 0x1db788, 0x1db7b4, 0x1db81c, 0x1db934, 0x1dbdcc,
-               0x1dbddc, 0x1dbe24, 0x1dbe88, 0x1dbe9c, 0x1dc1b4, 0x1dc268, 0x1dc274, 0x1dc294, 0x1dc300, 0x1dc3c4,
-               0x1dc484, 0x1dc610, 0x1dc624, 0x1dc670, 0x1dc780, 0x1da96c);
 
     // int CRandomItem::CheckPosition(): whether a random item's place is free.
     DC_FUNCTION(0x1d6fa0, "CheckPosition__11CRandomItemFv", int, CRandomItem_CheckPosition, (int self))
@@ -5685,143 +3088,54 @@ namespace dc::game
     }
 
     // void CMonstorUnit::DrawMapSymbol(float *): the dungeon's monsters drawn on the minimap.
-    DC_ROUTINE(0x1d7aa0, "DrawMapSymbol__12CMonstorUnitFPf", calls, none)
+    DC_FUNCTION(0x1d7aa0, "DrawMapSymbol__12CMonstorUnitFPf", void, CMonstorUnit_DrawMapSymbol, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1d7adc: goto L1d7adc;
-        case 0x1d7bac: goto L1d7bac;
-        case 0x1d7bc4: goto L1d7bc4;
-        case 0x1d7bdc: goto L1d7bdc;
-        case 0x1d7c04: goto L1d7c04;
-        case 0x1d7c18: goto L1d7c18;
-        case 0x1d7c44: goto L1d7c44;
-        case 0x1d7aec: goto L1d7aec;
-        default: break;
-        }
-        call.open(0x80, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[18] = r[4];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29cf00;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1d7adc)) // CTextureManager::GetTexture
-            return;
-    L1d7adc:
-        r[17] = r[2];
-        r[16] = {};
-        goto L1d7c48;
+        Frame<0x80> frame;
+        World &w = world();
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29cf00, -1);
+        int i = 0;
+        int n3;
         for (;;)
         {
-        L1d7aec:
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
-            r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[18].uw[0]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[5].ud[0] != r[3].ud[0])
+            if (i >= 16)
+                return;
+            loopTurned();
+            int n = i * 5;
+            int n2 = n * 80 + self;
+            int state = Pointer<MonsterSlot>(n2 + 0x1e3d0)->state;
+            if (state != -1 && Member(MonsterSlot, mimicState, uint32_t(n2 + 0x1e4a4)))
             {
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                if (r[3].ud[0] != 0)
+                if (!w.equipMasuisyou && !w.debugStatus.setting0C)
                 {
-                    r[3].ud[0] = sx(world().equipMasuisyou);
-                    if (r[3].ud[0] != 0)
-                        goto L1d7b4c;
-                    r[1].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(world().debugStatus.setting0C);
-                    if (r[3].ud[0] != 0)
-                    {
-                    L1d7b4c:
-                        r[4].ud[0] = 1;
-                    }
+                    if (state == 2)
+                        n3 = 1;
                     else
-                    {
-                        r[3].ud[0] = 2;
-                        if (r[5].ud[0] == r[3].ud[0])
-                        {
-                            r[4].ud[0] = 1;
-                            goto L1d7b74;
-                        }
-                        r[4] = {};
-                    }
-                L1d7b74:
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[2].ud[0] = 0x3510;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[5].ud[0] = sx(call.sp() + 0x50);
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                        if (call.callGuest(8, r[25].uw[0], 0x1d7bac))
-                            return;
-                    L1d7bac:
-                        f[1] = gpWord(call, -0x7f80);
-                        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50);
-                        f[20] = bozo::fmul(call.ctx, f[1], f[0]);
-                        f[12] = f[20];
-                        if (call.callGuest(8, 0x1110b0, 0x1d7bc4)) // fptosi
-                            return;
-                    L1d7bc4:
-                        f[1] = gpWord(call, -0x7f80);
-                        f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58);
-                        f[21] = bozo::fmul(call.ctx, f[1], f[0]);
-                        f[12] = f[21];
-                        if (call.callGuest(8, 0x1110b0, 0x1d7bdc)) // fptosi
-                            return;
-                    L1d7bdc:
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0x48;
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0x60;
-                        r[2].ud[0] = 8;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
-                        f[12] = f[20];
-                        if (call.callGuest(8, 0x1110b0, 0x1d7c04)) // fptosi
-                            return;
-                    L1d7c04:
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x180);
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[2].uw[0];
-                        f[12] = f[21];
-                        if (call.callGuest(8, 0x1110b0, 0x1d7c18)) // fptosi
-                            return;
-                    L1d7c18:
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[2].uw[0] + 0x44;
-                        r[2].ud[0] = 8;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-                        r[4].ud[0] = 0;
-                        r[5] = r[17];
-                        r[6].ud[0] = sx(call.sp() + 0x60);
-                        r[7].ud[0] = sx(call.sp() + 0x70);
-                        if (call.callGuest(8, 0x15c000, 0x1d7c44)) // set2DSprite
-                            return;
-                    }
+                        n3 = 0;
+                }
+                else
+                    n3 = 1;
+                if (n3 == 1)
+                {
+                    Pointer<MonsterModel> monsterModel(self + i * 13584 + 0x1fcd0);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x50));
+                    Float f = asFloat(*Pointer<uint32_t>(0x2a1870)) * asFloat(Pointer<FVector>(frame + 0x50)->x);
+                    fptosi(f);
+                    Float f2 = asFloat(*Pointer<uint32_t>(0x2a1870)) * asFloat(Member(FVector, z, frame + 0x58));
+                    fptosi(f2);
+                    Pointer<IntRect>(frame + 0x70)->x = Float(Float::raw(0x48)).bits;
+                    Member(IntRect, y, frame + 0x74) = Float(Float::raw(0x60)).bits;
+                    Member(IntRect, w, frame + 0x78) = Float(Float::raw(0x8)).bits;
+                    Member(IntRect, h, frame + 0x7c) = Float(Float::raw(0x8)).bits;
+                    Pointer<IntRect>(frame + 0x60)->x = fptosi(f) + 384;
+                    Member(IntRect, y, frame + 0x64) = fptosi(f2) + 68;
+                    Member(IntRect, w, frame + 0x68) = Float(Float::raw(0x8)).bits;
+                    Member(IntRect, h, frame + 0x6c) = Float(Float::raw(0x8)).bits;
+                    set2DSprite(0, texture2, frame + 0x60, frame + 0x70);
                 }
             }
-        L1d7c44:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d7c48:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d7aec))
-                return;
+            i++;
         }
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1d7aa0, 0x1d7adc, 0x1d7bac, 0x1d7bc4, 0x1d7bdc, 0x1d7c04, 0x1d7c18, 0x1d7c44, 0x1d7aec);
 
     // CMainItemModel::AllReleasItem(): it calls CMainItemModel::DeleteModel.
     DC_FUNCTION(0x1d4940, "AllReleasItem__14CMainItemModelFv", void, CMainItemModel_AllReleasItem, (Pointer<CMainItemModel> self))
@@ -6234,16 +3548,15 @@ namespace dc::game
     }
 
     // CRandomItem::Set(float *, int, int, int): it calls CRandomItem::CheckID, sceVu0CopyVector.
-    DC_FUNCTION(0x1d71f0, "Set__11CRandomItemFPfiii", int, CRandomItem_Set, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x1d71f0, "Set__11CRandomItemFPfiii", void, CRandomItem_Set, (int self, int a1, int a2, int a3, int a4))
     {
         int iD = CRandomItem_CheckID(self);
         if (iD == -1)
-            return iD;
+            return;
         int n = iD << 4;
-        int n2 = self + n;
-        sceVu0CopyVector(n2 + 16, a1);
-        int n3 = n + self;
-        Member(FVector, y, uint32_t(n3 + 20)) = (asFloat(Member(FVector, y, uint32_t(n3 + 20))) + 1.75f).bits;
+        sceVu0CopyVector(self + n + 16, a1);
+        int n2 = n + self;
+        Member(FVector, y, uint32_t(n2 + 20)) = (asFloat(Member(FVector, y, uint32_t(n2 + 20))) + 1.75f).bits;
         Pointer<CRandomItem> randomItem((iD << 2) + self);
         randomItem->kinds[0] = a2;
         randomItem->amounts[0] = a3;
@@ -6252,7 +3565,6 @@ namespace dc::game
         randomItem->states[0] = 0;
         randomItem->phases[0] = 0;
         randomItem->getErrors[0] = 0;
-        return n2;
     }
 
     // CRandomItem::CheckID(): a leaf (no calls).
@@ -6701,7 +4013,7 @@ namespace dc::game
     }
 
     // CMonstorUnit::PalletStep(): it calls MGGetAmbient, sceVu0CopyVector.
-    DC_FUNCTION(0x1d8570, "PalletStep__12CMonstorUnitFv", int, CMonstorUnit_PalletStep, (Pointer<CMonstorUnit> self))
+    DC_FUNCTION(0x1d8570, "PalletStep__12CMonstorUnitFv", void, CMonstorUnit_PalletStep, (Pointer<CMonstorUnit> self))
     {
         Frame<0x30> frame;
         int currentUnit = self->currentUnit;
@@ -6737,57 +4049,56 @@ namespace dc::game
         MGGetAmbient(frame + 0x20);
         int currentUnit6 = self->currentUnit;
         int n12 = currentUnit6 * 5;
-        int n13 = self.address + n12 * 80;
-        sceVu0CopyVector(n13 + 0x1e510, frame + 0x20);
+        sceVu0CopyVector(self.address + n12 * 80 + 0x1e510, frame + 0x20);
         int currentUnit7 = self->currentUnit;
-        int n14 = currentUnit7 * 5;
-        int n15 = n14 * 80 + self.address;
-        if (int(Member(MonsterSlot, pallet, uint32_t(n15 + 0x1e534))) <= 0)
-            return n13;
-        Member(MonsterSlot, pulse, uint32_t(n15 + 0x1e53c)) = (asFloat(Member(MonsterSlot, pulse, uint32_t(n15 + 0x1e53c))) + asFloat(Member(MonsterSlot, pulseStep, uint32_t(n15 + 0x1e538)))).bits;
+        int n13 = currentUnit7 * 5;
+        int n14 = n13 * 80 + self.address;
+        if (int(Member(MonsterSlot, pallet, uint32_t(n14 + 0x1e534))) <= 0)
+            return;
+        Member(MonsterSlot, pulse, uint32_t(n14 + 0x1e53c)) = (asFloat(Member(MonsterSlot, pulse, uint32_t(n14 + 0x1e53c))) + asFloat(Member(MonsterSlot, pulseStep, uint32_t(n14 + 0x1e538)))).bits;
         int currentUnit8 = self->currentUnit;
-        int n16 = currentUnit8 * 5;
-        int n17 = n16 * 80 + self.address;
-        if (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n17 + 0x1e538))) <= 0.0f)
+        int n15 = currentUnit8 * 5;
+        int n16 = n15 * 80 + self.address;
+        if (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n16 + 0x1e538))) <= 0.0f)
         {
-            int n18 = n17 + 0x1e53c;
-            if (asFloat(Member(MonsterSlot, pulse, uint32_t(n18))) <= 0.0f)
+            int n17 = n16 + 0x1e53c;
+            if (asFloat(Member(MonsterSlot, pulse, uint32_t(n17))) <= 0.0f)
             {
-                Member(MonsterSlot, pulse, uint32_t(n18)) = 0;
+                Member(MonsterSlot, pulse, uint32_t(n17)) = 0;
                 int currentUnit9 = self->currentUnit;
-                int n19 = currentUnit9 * 5;
-                int n20 = n19 * 80 + self.address;
-                Member(MonsterSlot, pulseStep, uint32_t(n20 + 0x1e538)) = (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n20 + 0x1e538))) * -1.0f).bits;
+                int n18 = currentUnit9 * 5;
+                int n19 = n18 * 80 + self.address;
+                Member(MonsterSlot, pulseStep, uint32_t(n19 + 0x1e538)) = (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n19 + 0x1e538))) * -1.0f).bits;
                 int currentUnit10 = self->currentUnit;
-                int n21 = currentUnit10 * 5;
-                int n22 = n21 * 80 + self.address;
-                Member(MonsterSlot, pallet, uint32_t(n22 + 0x1e534))--;
+                int n20 = currentUnit10 * 5;
+                int n21 = n20 * 80 + self.address;
+                Member(MonsterSlot, pallet, uint32_t(n21 + 0x1e534))--;
             }
         }
         else
         {
-            int n23 = n17 + 0x1e53c;
-            if (asFloat(Member(MonsterSlot, pulse, uint32_t(n23))) >= 1.0f)
+            int n22 = n16 + 0x1e53c;
+            if (asFloat(Member(MonsterSlot, pulse, uint32_t(n22))) >= 1.0f)
             {
-                Member(MonsterSlot, pulse, uint32_t(n23)) = Float(1.0f).bits;
+                Member(MonsterSlot, pulse, uint32_t(n22)) = Float(1.0f).bits;
                 int currentUnit11 = self->currentUnit;
-                int n24 = currentUnit11 * 5;
-                int n25 = n24 * 80 + self.address;
-                Member(MonsterSlot, pulseStep, uint32_t(n25 + 0x1e538)) = (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n25 + 0x1e538))) * -1.0f).bits;
+                int n23 = currentUnit11 * 5;
+                int n24 = n23 * 80 + self.address;
+                Member(MonsterSlot, pulseStep, uint32_t(n24 + 0x1e538)) = (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n24 + 0x1e538))) * -1.0f).bits;
             }
         }
         int i = 0;
         for (;;)
         {
             if (i >= 3)
-                return n13;
+                return;
             loopTurned();
-            int n26 = i << 2;
+            int n25 = i << 2;
             int currentUnit12 = self->currentUnit;
-            int n27 = currentUnit12 * 5;
-            int n28 = n27 * 80 + self.address;
-            int n29 = n26 + n28;
-            *Pointer<uint32_t>(n29 + 0x1e510) = (asFloat(*Pointer<uint32_t>(n29 + 0x1e510)) + asFloat(Member(MonsterSlot, pulse, uint32_t(n28 + 0x1e53c))) * (asFloat(*Pointer<uint32_t>(n29 + 0x1e500)) - asFloat(*Pointer<uint32_t>(n26 + (frame + 0) + 32)))).bits;
+            int n26 = currentUnit12 * 5;
+            int n27 = n26 * 80 + self.address;
+            int n28 = n25 + n27;
+            *Pointer<uint32_t>(n28 + 0x1e510) = (asFloat(*Pointer<uint32_t>(n28 + 0x1e510)) + asFloat(Member(MonsterSlot, pulse, uint32_t(n27 + 0x1e53c))) * (asFloat(*Pointer<uint32_t>(n28 + 0x1e500)) - asFloat(*Pointer<uint32_t>(n25 + (frame + 0) + 32)))).bits;
             i++;
         }
     }

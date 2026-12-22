@@ -424,229 +424,118 @@ namespace dc::game
 
     // CVisualVu1::CreateVUdataFromMDT(unsigned int *, unsigned int *, int, int): it calls
     // CTextureManager::GetTextureHandle, CTextureManager::GetTexture, SetTEX0, SetMaterial, SetVuData.
-    DC_ROUTINE(0x135aa0, "CreateVUdataFromMDT__10CVisualVu1FPUiPUiii", calls, v0)
+    DC_FUNCTION(0x135aa0, "CreateVUdataFromMDT__10CVisualVu1FPUiPUiii", int, CVisualVu1_CreateVUdataFromMDT, (Pointer<CVisualVu1> self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x140> frame;
+        uint32_t n = self.address;
+        uint32_t n2 = 1;
+        int i = 0;
+        *Pointer<Quad>(frame + 0x130) = *Pointer<Quad>(0x250ec0);
+        self->vuData = a1;
+        int n3 = a2 + *Pointer<uint32_t>(a2 + 40);
+        uint32_t n4 = a2 + *Pointer<uint32_t>(a2 + 16);
+        uint32_t n5 = a2 + *Pointer<uint32_t>(a2 + 24);
+        int n6 = *Pointer<uint32_t>(a2 + 48);
+        uint32_t n7 = a2 + n6;
+        if (n6 <= 0)
+            n7 = n4;
+        int n8 = *Pointer<uint32_t>(a2 + 32);
+        int n9 = a2 + n8;
+        int n10;
+        if (n8 <= 0)
         {
-        case 0x135bc4: goto L135bc4;
-        case 0x135bdc: goto L135bdc;
-        case 0x135bf4: goto L135bf4;
-        case 0x135c10: goto L135c10;
-        case 0x135c28: goto L135c28;
-        case 0x135cd0: goto L135cd0;
-        case 0x135c48: goto L135c48;
-        case 0x135b7c: goto L135b7c;
-        default: break;
-        }
-        call.open(0x140, saves);
-        DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0x12c) = r[4].uw[0];
-        r[22] = r[5];
-        r[2].ud[0] = 1;
-        word(call, call.sp() + 0xb0) = r[2].uw[0];
-        r[17] = {};
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = 0x250ec0;
-        r[3].ud[0] = sx(call.sp() + 0x130);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        DC_FIELD(CVisualVu1, vuData, call.ram, r[4].uw[0]) = r[22].uw[0];
-        r[3].ud[0] = sx(r[6].uw[0] + word(call, r[6].uw[0] + 0x28));
-        word(call, call.sp() + 0xc0) = r[6].uw[0] + word(call, r[6].uw[0] + 0x10);
-        word(call, call.sp() + 0xd0) = r[6].uw[0] + word(call, r[6].uw[0] + 0x18);
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x30));
-        r[2].ud[0] = sx(r[6].uw[0] + r[4].uw[0]);
-        word(call, call.sp() + 0xe0) = r[2].uw[0];
-        if (sd(r[4].ud[0]) <= 0)
-        {
-            r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
-            word(call, call.sp() + 0xe0) = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x20));
-        r[19].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-        if (sd(r[2].ud[0]) <= 0)
-        {
-            r[18].ud[0] = 3;
-            r[19] = {};
+            n10 = 3;
+            n9 = 0;
         }
         else
-        {
-            r[18].ud[0] = 4;
-        }
-        word(call, call.sp() + 0xf0) = r[6].uw[0] + word(call, r[6].uw[0] + 0x38);
-        r[21].ud[0] = sx(r[3].uw[0] + 0x10);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
-        word(call, call.sp() + 0x100) = r[2].uw[0];
-        r[16] = {};
-        goto L135df4;
+            n10 = 4;
+        uint32_t n11 = a2 + *Pointer<uint32_t>(a2 + 56);
+        int i2 = n3 + 16;
+        uint32_t n12 = *Pointer<uint32_t>(n3 + 8);
+        int i3 = 0;
+        int n20;
+        int n21;
+        int n22;
+        int setVuData;
+        int n23;
+        int n24;
         for (;;)
         {
-        L135b7c:
-            r[20].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
-            word(call, call.sp() + 0x110) = word(call, r[21].uw[0]);
-            r[4].ud[0] = sx(word(call, r[21].uw[0] + 0x8));
-            r[3].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) << 5);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xf0));
-            r[30].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[21].ud[0] = sx(r[21].uw[0] + 0xc);
-            r[6].ud[0] = sx(0xffffffff);
-            if (r[4].ud[0] != r[6].ud[0])
+            if (i3 >= int(n12))
             {
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = sx(r[30].uw[0] + 0x34);
-                if (call.callGuest(8, 0x131250, 0x135bc4)) // CTextureManager::GetTextureHandle
-                    return;
-            L135bc4:
-                r[23] = r[2];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5] = r[23];
-                if (call.callGuest(8, 0x131290, 0x135bdc)) // CTextureManager::GetTexture
-                    return;
-            L135bdc:
-                sq(call.ram, (call.sp() + 0xa0), &r[2]);
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5] = r[23];
-                if (call.callGuest(8, 0x131290, 0x135bf4)) // CTextureManager::GetTexture
-                    return;
-            L135bf4:
-                r[3].ud[0] = sx(r[17].uw[0] << 2);
-                r[4].ud[0] = sx(r[22].uw[0] + r[3].uw[0]);
-                lq(call.ram, (call.sp() + 0xa0), &r[3]);
-                r[5].ud[0] = dword(call, r[3].uw[0] + 0x28);
-                r[6].ud[0] = DC_FIELD(CTexture, tex1, call.ram, r[2].uw[0]);
-                if (call.callGuest(8, 0x134dc0, 0x135c10)) // SetTEX0
-                    return;
-            L135c10:
-                r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                r[2].ud[0] = sx(r[17].uw[0] << 2);
-                r[4].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                r[5] = r[30];
-                if (call.callGuest(8, 0x134d40, 0x135c28)) // SetMaterial
-                    return;
-            L135c28:
-                r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+                int n13 = n;
+                *Pointer<uint32_t>(n13 + 28) = i >> 2;
+                return *Pointer<uint32_t>(n13 + 28);
             }
-            r[23].ud[0] = 0x36;
-            if (r[19].ud[0] != 0)
+            loopTurned();
+            int i4 = *Pointer<uint32_t>(i2 + 4);
+            uint32_t n14 = *Pointer<uint32_t>(i2);
+            int n15 = *Pointer<uint32_t>(i2 + 8);
+            int n16 = n11 + n15 * 96;
+            i2 += 12;
+            if (n15 != -1)
             {
-                r[23].ud[0] = 0x21;
+                int textureHandle = CTextureManager_GetTextureHandle(0x1c75870, n16 + 52, -1);
+                int texture = CTextureManager_GetTexture(0x1c75870, textureHandle);
+                Pointer<CTexture> texture2(CTextureManager_GetTexture(0x1c75870, textureHandle));
+                int n17 = i + SetTEX0(a1 + (i << 2), *Pointer<uint64_t>(texture + 40), texture2->tex1);
+                i = n17 + SetMaterial(a1 + (n17 << 2), n16);
             }
-            r[24] = {};
-            goto L135dd0;
-            for (;;)
+            int n18 = 54;
+            if (n9)
+                n18 = 33;
+            int n19 = 0;
+            while (turn(i4 > 0))
             {
-            L135c48:
-                r[4] = r[23];
-                r[1].ud[0] = sd(r[20].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                n20 = n18;
+                if (i4 < n18)
+                    n20 = i4;
+                *Pointer<uint32_t>(a1 + (i << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((i + 1) << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((i + 2) << 2)) = 0;
+                n21 = i + 3;
+                *Pointer<uint32_t>(a1 + (n21 << 2)) = 0x6c008000;
+                n22 = i + 4;
+                setVuData = SetVuData(n20, a1 + (n22 << 2), i2, n4, n5, n7, n9, n14);
+                if (n14 == 4 && n18 < i4)
                 {
-                    r[4] = r[20];
+                    i2 -= n10 << 3;
+                    i4 += 2;
                 }
-                r[15] = {};
-                word(call, r[22].uw[0] + (r[17].uw[0] << 2)) = 0;
-                word(call, r[22].uw[0] + ((r[17].uw[0] + 0x1) << 2)) = 0;
-                word(call, r[22].uw[0] + ((r[17].uw[0] + 0x2) << 2)) = 0;
-                r[14].ud[0] = sx(r[17].uw[0] + 0x3);
-                r[2].ud[0] = 0x6c000000;
-                r[3].ud[0] = r[2].ud[0] | 0x8000;
-                word(call, r[22].uw[0] + (r[14].uw[0] << 2)) = r[3].uw[0];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x4);
-                r[2].ud[0] = sx(r[17].uw[0] << 2);
-                r[5].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                r[6] = r[21];
-                r[7].ud[0] = sx(word(call, call.sp() + 0xc0));
-                r[8].ud[0] = sx(word(call, call.sp() + 0xd0));
-                r[9].ud[0] = sx(word(call, call.sp() + 0xe0));
-                r[10] = r[19];
-                r[11].ud[0] = sx(word(call, call.sp() + 0x110));
-                if (call.callGuest(8, 0x135970, 0x135cd0)) // SetVuData
-                    return;
-            L135cd0:
-                r[5].ud[0] = 4;
-                r[3].ud[0] = sx(word(call, call.sp() + 0x110));
-                if (r[3].ud[0] == r[5].ud[0])
+                i2 += (n20 * n10) << 2;
+                n23 = n22 + (setVuData << 2);
+                n24 = a1 + (n21 << 2);
+                *Pointer<uint32_t>(n24) |= setVuData << 16;
+                *Pointer<uint32_t>(a1 + (n23 << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((n23 + 1) << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((n23 + 2) << 2)) = 0;
+                if (!n19)
                 {
-                    r[1].ud[0] = sd(r[23].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    if (n2)
                     {
-                        r[3].ud[0] = sx(r[18].uw[0] << 3);
-                        r[21].ud[0] = sx(r[21].uw[0] - r[3].uw[0]);
-                        r[20].ud[0] = sx(r[20].uw[0] + 0x2);
-                    }
-                }
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[18].uw[0]);
-                r[21].ud[0] = sx(r[21].uw[0] + (r[3].uw[0] << 2));
-                r[15].ud[0] = sx(r[15].uw[0] + r[2].uw[0]);
-                r[17].ud[0] = sx(r[17].uw[0] + (r[2].uw[0] << 2));
-                r[4].ud[0] = sx(r[15].uw[0] << 16);
-                r[3].ud[0] = sx(r[22].uw[0] + (r[14].uw[0] << 2));
-                r[2].ud[0] = sx(word(call, r[3].uw[0])) | r[4].ud[0];
-                word(call, r[3].uw[0]) = r[2].uw[0];
-                word(call, r[22].uw[0] + (r[17].uw[0] << 2)) = 0;
-                word(call, r[22].uw[0] + ((r[17].uw[0] + 0x1) << 2)) = 0;
-                r[2].ud[0] = sx(r[22].uw[0] + ((r[17].uw[0] + 0x2) << 2));
-                word(call, r[2].uw[0]) = 0;
-                if (r[24].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x14000000;
-                        r[2].ud[0] = sx(r[22].uw[0] + ((r[17].uw[0] + 0x3) << 2));
-                        word(call, r[2].uw[0]) = r[3].uw[0];
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x4);
-                        word(call, call.sp() + 0xb0) = 0;
+                        *Pointer<uint32_t>(a1 + ((n23 + 3) << 2)) = 0x14000000;
+                        i = n23 + 4;
+                        n2 = 0;
                     }
                     else
                     {
-                        r[2].ud[0] = 0x14000000;
-                        r[3].ud[0] = r[2].ud[0] | 0x1;
-                        r[2].ud[0] = sx(r[22].uw[0] + ((r[17].uw[0] + 0x3) << 2));
-                        word(call, r[2].uw[0]) = r[3].uw[0];
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x4);
+                        *Pointer<uint32_t>(a1 + ((n23 + 3) << 2)) = 0x14000001;
+                        i = n23 + 4;
                     }
-                    r[24].ud[0] = 1;
+                    n19 = 1;
                 }
                 else
                 {
-                    r[3].ud[0] = 0x17000000;
-                    r[2].ud[0] = sx(r[22].uw[0] + ((r[17].uw[0] + 0x3) << 2));
-                    word(call, r[2].uw[0]) = r[3].uw[0];
-                    r[17].ud[0] = sx(r[17].uw[0] + 0x4);
+                    *Pointer<uint32_t>(a1 + ((n23 + 3) << 2)) = 0x17000000;
+                    i = n23 + 4;
                 }
-                r[20].ud[0] = sx(r[20].uw[0] - r[23].uw[0]);
-            L135dd0:
-                if (sd(r[20].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x135c48))
-                    return;
+                i4 -= n18;
             }
-            r[2].ud[0] = sx(call.sp() + 0x130);
-            lq(call.ram, r[2].uw[0], &r[3]);
-            r[2].ud[0] = sx(r[22].uw[0] + (r[17].uw[0] << 2));
-            sq(call.ram, r[2].uw[0], &r[3]);
-            r[17].ud[0] = sx(r[17].uw[0] + 0x4);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L135df4:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0x100))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x135b7c))
-                return;
+            *Pointer<Quad>(a1 + (i << 2)) = *Pointer<Quad>(frame + 0x130);
+            i += 4;
+            i3++;
         }
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 2));
-        r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0x12c));
-        word(call, r[2].uw[0] + 0x1c) = r[3].uw[0];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
-        call.close(0x140, saves);
     }
-    DC_RESUMES(0x135aa0, 0x135bc4, 0x135bdc, 0x135bf4, 0x135c10, 0x135c28, 0x135cd0, 0x135c48, 0x135b7c);
     DC_REPLACED(0x135aa0);
 
     // CVisualVu1::CreateVUdataFromMDTRemake(unsigned int *, unsigned int *, int): it calls SetMaterial.

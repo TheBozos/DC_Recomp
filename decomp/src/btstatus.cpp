@@ -347,30 +347,30 @@ namespace dc::game
         int statusErrors = dunStatus->statusErrors[int8_t(dunStatus->chara)];
         if (statusErrors & 4)
         {
-            w.statusColor.r = 0x42ff0000;
-            w.statusColor.g = 0x42ff0000;
-            w.statusColor.b = 0x42ff0000;
+            w.statusColor.r = Float(127.5f).bits;
+            w.statusColor.g = Float(127.5f).bits;
+            w.statusColor.b = Float(127.5f).bits;
             n = 1;
         }
         if (statusErrors & 64)
         {
-            w.statusColor.r = 0x42480000;
-            w.statusColor.g = 0x42960000;
-            w.statusColor.b = 0x42ff0000;
+            w.statusColor.r = Float(50.0f).bits;
+            w.statusColor.g = Float(75.0f).bits;
+            w.statusColor.b = Float(127.5f).bits;
             n = 1;
         }
         if (statusErrors & 16)
         {
-            w.statusColor.r = 0x423c0000;
-            w.statusColor.g = 0x3f000000;
-            w.statusColor.b = 0x427f0000;
+            w.statusColor.r = Float(47.0f).bits;
+            w.statusColor.g = Float(0.5f).bits;
+            w.statusColor.b = Float(63.75f).bits;
             n = 1;
         }
         if (!(statusErrors & 8))
             return n;
-        w.statusColor.r = 0x42ff0000;
-        w.statusColor.g = 0x42a00000;
-        w.statusColor.b = 0x41700000;
+        w.statusColor.r = Float(127.5f).bits;
+        w.statusColor.g = Float(80.0f).bits;
+        w.statusColor.b = Float(15.0f).bits;
         return 1;
     }
 
@@ -772,7 +772,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x2e4) = n2 + 2;
             Member(IntRect, w, frame + 0x2e8) = Float(Float::raw(0x24)).bits;
             Member(IntRect, h, frame + 0x2ec) = Float(Float::raw(0x24)).bits;
-            set2DSprite3(0, texture2, frame + 0x2e0, frame + 0x2f0, (n18 + 128) & 255);
+            set2DSprite3.from(0x1b11e0)(0, texture2, frame + 0x2e0, frame + 0x2f0, (n18 + 128) & 255);
             int n20 = i5 << 1;
             if (int16_t(Element(CDngStatusData, slotItems, uint32_t(n20 + n17 + 2))) != -1)
             {
@@ -784,7 +784,7 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x304) = n2 + 4;
                 Member(IntRect, w, frame + 0x308) = Float(Float::raw(0x1f)).bits;
                 Member(IntRect, h, frame + 0x30c) = Float(Float::raw(0x1f)).bits;
-                set2DSprite(0, texture2, frame + 0x300, frame + 0x310);
+                set2DSprite.from(0x1b1248)(0, texture2, frame + 0x300, frame + 0x310);
                 int n21 = n20 + n17;
                 int n22 = n21 + 8;
                 int slotCounts = int16_t(Element(CDngStatusData, slotCounts, uint32_t(n21 + 8)));
@@ -801,7 +801,7 @@ namespace dc::game
                         Member(IntRect, y, frame + 0x324) = n2 + 23;
                         Member(IntRect, w, frame + 0x328) = Float(Float::raw(0xc)).bits;
                         Member(IntRect, h, frame + 0x32c) = Float(Float::raw(0xc)).bits;
-                        set2DSprite(0, texture22, frame + 0x320, frame + 0x330);
+                        set2DSprite.from(0x1b12d4)(0, texture22, frame + 0x320, frame + 0x330);
                     }
                     int n24 = int16_t(Element(CDngStatusData, slotCounts, uint32_t(n22))) % 10;
                     Pointer<IntRect>(frame + 0x350)->x = n24 * 12;
@@ -812,7 +812,7 @@ namespace dc::game
                     Member(IntRect, y, frame + 0x344) = n2 + 23;
                     Member(IntRect, w, frame + 0x348) = Float(Float::raw(0xc)).bits;
                     Member(IntRect, h, frame + 0x34c) = Float(Float::raw(0xc)).bits;
-                    set2DSprite(0, texture22, frame + 0x340, frame + 0x350);
+                    set2DSprite.from(0x1b1340)(0, texture22, frame + 0x340, frame + 0x350);
                 }
             }
         }
@@ -824,7 +824,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x364) = n2;
         Member(IntRect, w, frame + 0x368) = Float(Float::raw(0x66)).bits;
         Member(IntRect, h, frame + 0x36c) = Float(Float::raw(0x29)).bits;
-        set2DSprite(0, texture2, frame + 0x360, frame + 0x370);
+        set2DSprite.from(0x1b139c)(0, texture2, frame + 0x360, frame + 0x370);
         if (w.btUraDungeon)
         {
             Pointer<IntRect>(frame + 0x390)->x = Float(Float::raw(0xda)).bits;
@@ -835,7 +835,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x384) = n2;
             Member(IntRect, w, frame + 0x388) = Float(Float::raw(0x26)).bits;
             Member(IntRect, h, frame + 0x38c) = Float(Float::raw(0x29)).bits;
-            set2DSprite(0, texture2, frame + 0x380, frame + 0x390);
+            set2DSprite.from(0x1b13f4)(0, texture2, frame + 0x380, frame + 0x390);
         }
         if (w.equipMasuisyou)
         {
@@ -847,7 +847,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x3a4) = n2 + 5;
             Member(IntRect, w, frame + 0x3a8) = Float(Float::raw(0x20)).bits;
             Member(IntRect, h, frame + 0x3ac) = Float(Float::raw(0x20)).bits;
-            set2DSprite(0, texture2, frame + 0x3a0, frame + 0x3b0);
+            set2DSprite.from(0x1b1448)(0, texture2, frame + 0x3a0, frame + 0x3b0);
         }
         if (w.dunMapReady)
         {
@@ -859,7 +859,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x3c4) = n2 + 5;
             Member(IntRect, w, frame + 0x3c8) = Float(Float::raw(0x20)).bits;
             Member(IntRect, h, frame + 0x3cc) = Float(Float::raw(0x20)).bits;
-            set2DSprite(0, texture2, frame + 0x3c0, frame + 0x3d0);
+            set2DSprite.from(0x1b149c)(0, texture2, frame + 0x3c0, frame + 0x3d0);
         }
         int n25 = n + 1;
         if (n25 == Element(DunStatusTables, floorCounts, uint32_t((int8_t(Pointer<CDngStatusData>(w.dunStatus)->dungeon) << 2) + 0x26b000)))
@@ -872,7 +872,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x3e4) = n2 + 18;
             Member(IntRect, w, frame + 0x3e8) = Float(Float::raw(0x26)).bits;
             Member(IntRect, h, frame + 0x3ec) = Float(Float::raw(0x11)).bits;
-            set2DSprite(0, texture22, frame + 0x3e0, frame + 0x3f0);
+            set2DSprite.from(0x1b151c)(0, texture22, frame + 0x3e0, frame + 0x3f0);
         }
         else
         {
@@ -893,7 +893,7 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x404) = n2 + 18;
                 Member(IntRect, w, frame + 0x408) = Float(Float::raw(0xe)).bits;
                 Member(IntRect, h, frame + 0x40c) = Float(Float::raw(0x11)).bits;
-                set2DSprite(0, texture22, frame + 0x400, frame + 0x410);
+                set2DSprite.from(0x1b15cc)(0, texture22, frame + 0x400, frame + 0x410);
             }
             int n29 = int(n + 1) % 10;
             Pointer<IntRect>(frame + 0x430)->x = n29 * 12;
@@ -904,7 +904,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x424) = n2 + 18;
             Member(IntRect, w, frame + 0x428) = Float(Float::raw(0xe)).bits;
             Member(IntRect, h, frame + 0x42c) = Float(Float::raw(0x11)).bits;
-            set2DSprite(0, texture22, frame + 0x420, frame + 0x430);
+            set2DSprite.from(0x1b1648)(0, texture22, frame + 0x420, frame + 0x430);
         }
         int n30 = a1 * 40;
         Pointer<IntRect>(frame + 0x450)->x = Float(Float::raw(0x4a)).bits;
@@ -915,7 +915,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x444) = n2;
         Member(IntRect, w, frame + 0x448) = Float(Float::raw(0x10)).bits;
         Member(IntRect, h, frame + 0x44c) = Float(Float::raw(0x10)).bits;
-        set2DSprite(0, texture22, frame + 0x440, frame + 0x450);
+        set2DSprite.from(0x1b169c)(0, texture22, frame + 0x440, frame + 0x450);
         Pointer<IntRect>(frame + 0x470)->x = Float(Float::raw(0x5a)).bits;
         Member(IntRect, y, frame + 0x474) = Float(Float::raw(0x48)).bits;
         Member(IntRect, w, frame + 0x478) = Float(Float::raw(0x10)).bits;
@@ -924,7 +924,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x464) = n2;
         Member(IntRect, w, frame + 0x468) = Float(Float::raw(0x10)).bits;
         Member(IntRect, h, frame + 0x46c) = Float(Float::raw(0x10)).bits;
-        set2DSprite(0, texture22, frame + 0x460, frame + 0x470);
+        set2DSprite.from(0x1b16e4)(0, texture22, frame + 0x460, frame + 0x470);
         Pointer<IntRect>(frame + 0x490)->x = Float(Float::raw(0x4a)).bits;
         Member(IntRect, y, frame + 0x494) = Float(Float::raw(0x58)).bits;
         Member(IntRect, w, frame + 0x498) = Float(Float::raw(0x10)).bits;
@@ -933,7 +933,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x484) = n2 + 22;
         Member(IntRect, w, frame + 0x488) = Float(Float::raw(0x10)).bits;
         Member(IntRect, h, frame + 0x48c) = Float(Float::raw(0x10)).bits;
-        set2DSprite(0, texture22, frame + 0x480, frame + 0x490);
+        set2DSprite.from(0x1b1730)(0, texture22, frame + 0x480, frame + 0x490);
         Pointer<IntRect>(frame + 0x4b0)->x = Float(Float::raw(0x5a)).bits;
         Member(IntRect, y, frame + 0x4b4) = Float(Float::raw(0x58)).bits;
         Member(IntRect, w, frame + 0x4b8) = Float(Float::raw(0x10)).bits;
@@ -942,7 +942,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x4a4) = n2 + 22;
         Member(IntRect, w, frame + 0x4a8) = Float(Float::raw(0x10)).bits;
         Member(IntRect, h, frame + 0x4ac) = Float(Float::raw(0x10)).bits;
-        set2DSprite(0, texture22, frame + 0x4a0, frame + 0x4b0);
+        set2DSprite.from(0x1b177c)(0, texture22, frame + 0x4a0, frame + 0x4b0);
         int n31 = n2 - int16_t(btActStatus().hurtShake) + 106;
         Pointer<IntRect>(frame + 0x4d0)->x = Float(Float::raw(0x78)).bits;
         Member(IntRect, y, frame + 0x4d4) = Float(Float::raw(0x37)).bits;
@@ -952,7 +952,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x4c4) = Float(Float::raw(0x18c)).bits;
         Member(IntRect, w, frame + 0x4c8) = Float(Float::raw(0x2a)).bits;
         Member(IntRect, h, frame + 0x4cc) = Float(Float::raw(0x1d)).bits;
-        set2DSprite3(0, texture2, frame + 0x4c0, frame + 0x4d0, n31 & 255);
+        set2DSprite3.from(0x1b17e0)(0, texture2, frame + 0x4c0, frame + 0x4d0, n31 & 255);
         Pointer<IntRect>(frame + 0x4f0)->x = Float(Float::raw(0xa2)).bits;
         Member(IntRect, y, frame + 0x4f4) = Float(Float::raw(0x37)).bits;
         Member(IntRect, w, frame + 0x4f8) = Float(Float::raw(0x2b)).bits;
@@ -961,7 +961,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x4e4) = Float(Float::raw(0x188)).bits;
         Member(IntRect, w, frame + 0x4e8) = Float(Float::raw(0x2b)).bits;
         Member(IntRect, h, frame + 0x4ec) = Float(Float::raw(0x10)).bits;
-        set2DSprite3(0, texture2, frame + 0x4e0, frame + 0x4f0, n31 & 255);
+        set2DSprite3.from(0x1b1834)(0, texture2, frame + 0x4e0, frame + 0x4f0, n31 & 255);
         Pointer<CDngStatusData> dunStatus5(w.dunStatus);
         int chara3 = int8_t(dunStatus5->chara);
         int n32 = 0;
@@ -984,7 +984,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x504) = Float(Float::raw(0x184)).bits;
         Member(IntRect, w, frame + 0x508) = Float(Float::raw(0x20)).bits;
         Member(IntRect, h, frame + 0x50c) = Float(Float::raw(0x20)).bits;
-        set2DSprite3(0, texture2, frame + 0x500, frame + 0x510, n31 & 255);
+        set2DSprite3.from(0x1b18e8)(0, texture2, frame + 0x500, frame + 0x510, n31 & 255);
     }
 
     // int CheckHealZone(): whether the player stands in a heal zone of the floor map.

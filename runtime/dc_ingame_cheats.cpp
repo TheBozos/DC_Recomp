@@ -2,6 +2,7 @@
 // text buffers, menu-table extensions, save-format changes or console packets.
 #include "dc_ingame_cheats.h"
 #include "dc_cheats.h"
+#include "dc_caller.h"
 #include "dc_language.h"
 #include "dc_warp.h"
 #include "bozo/ram_size.h"
@@ -499,10 +500,10 @@ void draw(uint8_t *r,R5900Context *c,Runtime *rt)
 }
 bool customPage(){return menu.active && menu.font && menu.page!=Page::Game;}
 void help(uint8_t *r,R5900Context *c,Runtime *rt){
-    if(customPage() && getRegU32(c,31)==0x1F6598u)done(c);else originalHelp(r,c,rt);
+    if(customPage() && dc::callerAt(c)==0x1F6598u)done(c);else originalHelp(r,c,rt);
 }
 void message(uint8_t *r,R5900Context *c,Runtime *rt){
-    if(customPage() && getRegU32(c,31)==0x1F6640u && getRegU32(c,4)==0x1DA2350u)done(c);else originalMessage(r,c,rt);
+    if(customPage() && dc::callerAt(c)==0x1F6640u && getRegU32(c,4)==0x1DA2350u)done(c);else originalMessage(r,c,rt);
 }
 }
 void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare)(),Original (*original)(Runtime &,uint32_t))

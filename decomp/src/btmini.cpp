@@ -1049,415 +1049,113 @@ namespace dc::game
     // files (BtGetWeaponNamePath3, LoadFile, waiting on the loading screen), the character (LoadChara2), the weapon's
     // attachments, effect and colour, the voices, the active item's icon (LoadFileMenuData, SetTempTexture:
     // btItemIconLoaded set), the active character (dunSelectChara) and its life. It waits: DC_WAITS.
-    DC_ROUTINE(0x1d1030, "selectChrUnit__Fii", calls, none)
+    DC_FUNCTION(0x1d1030, "selectChrUnit__Fii", void, selectChrUnit, (int chara, int weapon))
     {
-        auto &r = call.ctx->r;
+        Frame<0x1a0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d106c: goto L1d106c;
-        case 0x1d10b0: goto L1d10b0;
-        case 0x1d10b8: goto L1d10b8;
-        case 0x1d1100: goto L1d1100;
-        case 0x1d1118: goto L1d1118;
-        case 0x1d1154: goto L1d1154;
-        case 0x1d116c: goto L1d116c;
-        case 0x1d1180: goto L1d1180;
-        case 0x1d11b4: goto L1d11b4;
-        case 0x1d11c8: goto L1d11c8;
-        case 0x1d11fc: goto L1d11fc;
-        case 0x1d1210: goto L1d1210;
-        case 0x1d1218: goto L1d1218;
-        case 0x1d1238: goto L1d1238;
-        case 0x1d1244: goto L1d1244;
-        case 0x1d1258: goto L1d1258;
-        case 0x1d1274: goto L1d1274;
-        case 0x1d128c: goto L1d128c;
-        case 0x1d12a0: goto L1d12a0;
-        case 0x1d12a8: goto L1d12a8;
-        case 0x1d12bc: goto L1d12bc;
-        case 0x1d12d0: goto L1d12d0;
-        case 0x1d12f8: goto L1d12f8;
-        case 0x1d1300: goto L1d1300;
-        case 0x1d1310: goto L1d1310;
-        case 0x1d1324: goto L1d1324;
-        case 0x1d132c: goto L1d132c;
-        case 0x1d133c: goto L1d133c;
-        case 0x1d1358: goto L1d1358;
-        default: break;
-        }
-        call.open(0x1a0, saves);
-        r[18] = r[4];
-        r[16] = r[5];
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29c518;
-        r[6] = r[18];
-        if (call.callGuest(8, 0x104698, 0x1d106c)) // printf
+        printf(int(0x29c518), int(int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)), chara);
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int n = dunStatus.address + 4;
+        if (chara == int8_t(dunStatus->chara) && !weapon)
             return;
-    L1d106c:
-        r[3].ud[0] = sx(world().dunStatus);
-        r[4].ud[0] = sx(r[3].uw[0] + 0x4);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-        if (r[18].ud[0] == r[3].ud[0])
-        {
-            if (r[16].ud[0] == 0)
-                goto L1d1378;
-        }
-        DC_MEMBER(CDngStatusData, chara, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[18].uw[0]);
-        r[17].ud[0] = sx(r[18].uw[0] << 2);
-        r[2].ud[0] = 0x280000;
-        r[2].ud[0] = sx(0x27e7b0u + r[17].uw[0]);
-        r[4].ud[0] = sx(word(call, r[2].uw[0]));
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6].ud[0] = sx(call.sp() + 0x19c);
-        if (call.callGuest(8, 0x13f360, 0x1d10b0)) // LoadFile
-            return;
-    L1d10b0:
-        if (call.callGuest(8, 0x153f70, 0x1d10b8)) // wait_now_loading_vsync
-            return;
-    L1d10b8:
-        DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c) = ((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2;
-        r[3].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c) << 2);
-        r[16].ud[0] = sx(world().readBuffer + r[3].uw[0]);
-        r[2].ud[0] = 0x280000;
-        r[2].ud[0] = 0x27e790;
-        r[17].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[6].ud[0] = sx(word(call, r[17].uw[0]));
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x1b73b0, 0x1d1100)) // BtGetWeaponNamePath3
-            return;
-    L1d1100:
-        r[2].ud[0] = sx(word(call, r[17].uw[0]));
-        r[6].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x1b73b0, 0x1d1118)) // BtGetWeaponNamePath3
-            return;
-    L1d1118:
-        r[3].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[18].uw[0] + r[3].uw[0]) + 0x4340)));
-        r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x1b73b0, 0x1d1154)) // BtGetWeaponNamePath3
-            return;
-    L1d1154:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c530;
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x105058, 0x1d116c)) // sprintf
-            return;
-    L1d116c:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x19c);
-        if (call.callGuest(8, 0x13f360, 0x1d1180)) // LoadFile
-            return;
-    L1d1180:
-        r[2].ud[0] = sx((((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2) << 2);
-        r[17].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c530;
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x105058, 0x1d11b4)) // sprintf
-            return;
-    L1d11b4:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5] = r[17];
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1d11c8)) // LoadFile
-            return;
-    L1d11c8:
-        r[2].ud[0] = sx((((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2) << 2);
-        r[19].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c530;
-        r[6].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x105058, 0x1d11fc)) // sprintf
-            return;
-    L1d11fc:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5] = r[19];
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1d1210)) // LoadFile
-            return;
-    L1d1210:
-        if (call.callGuest(8, 0x153f70, 0x1d1218)) // wait_now_loading_vsync
-            return;
-    L1d1218:
-        r[4] = r[18];
-        r[5] = {};
-        r[6].ud[0] = sx(world().readBuffer);
-        r[7] = r[16];
-        r[8] = r[17];
-        r[9] = r[19];
-        if (call.callGuest(8, 0x1dba3c0, 0x1d1238)) // LoadChara2
-            return;
-    L1d1238:
-        r[4].ud[0] = sx(world().nowWeaponHave);
-        if (call.callGuest(8, 0x225aa0, 0x1d1244)) // SetWeaponAttachStatus
-            return;
-    L1d1244:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
-        r[4] = r[18];
-        if (call.callGuest(8, 0x1dba060, 0x1d1258)) // Get_Main_EffectPtr
-            return;
-    L1d1258:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.sp() + 0x150);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c550;
-        r[6] = r[16];
-        if (call.callGuest(8, 0x105058, 0x1d1274)) // sprintf
-            return;
-    L1d1274:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29c570;
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x150);
-        if (call.callGuest(8, 0x104698, 0x1d128c)) // printf
-            return;
-    L1d128c:
-        r[4].ud[0] = sx(call.sp() + 0x150);
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6].ud[0] = sx(call.sp() + 0x19c);
-        if (call.callGuest(8, 0x13f360, 0x1d12a0)) // LoadFile
-            return;
-    L1d12a0:
-        if (call.callGuest(8, 0x153f70, 0x1d12a8)) // wait_now_loading_vsync
-            return;
-    L1d12a8:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29c580;
-        r[5].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c));
-        if (call.callGuest(8, 0x104698, 0x1d12bc)) // printf
-            return;
-    L1d12bc:
-        r[4] = r[16];
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6] = {};
-        if (call.callGuest(8, 0x1dba230, 0x1d12d0)) // MainChara_Effect
-            return;
-    L1d12d0:
-        r[3].ud[0] = sx(world().dunPlayerChara);
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[3].uw[0]));
-        r[2].ud[0] = 0x2a0000;
-        r[6].ud[0] = 0x29c590;
-        r[2].ud[0] = 0x2a0000;
-        r[7].ud[0] = 0x29c598;
-        if (call.callGuest(8, 0x1d65c0, 0x1d12f8)) // CWeaponEffect::InitSet
-            return;
-    L1d12f8:
-        if (call.callGuest(8, 0x1db9e00, 0x1d1300)) // SetWeaponColor
-            return;
-    L1d1300:
-        r[2].ud[0] = sx(world().dunStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
-        if (call.callGuest(8, 0x15b3f0, 0x1d1310)) // SndVoiceLoad
-            return;
-    L1d1310:
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29c5a0;
-        if (call.callGuest(8, 0x22bb40, 0x1d1324)) // LoadFileMenuData
-            return;
-    L1d1324:
-        if (call.callGuest(8, 0x153f70, 0x1d132c)) // wait_now_loading_vsync
-            return;
-    L1d132c:
-        r[5].ud[0] = sx(world().readBuffer);
-        r[4].ud[0] = 0x28;
-        if (call.callGuest(8, 0x1dabff0, 0x1d133c)) // SetTempTexture
-            return;
-    L1d133c:
+        Member(CDngStatusData, chara, uint32_t(n)) = chara;
+        int n2 = chara << 2;
+        LoadFile(*Pointer<uint32_t>(n2 + 0x27e7b0), w.readBuffer, frame + 0x19c);
+        wait_now_loading_vsync();
+        Pointer<FileSize>(frame + 0x19c)->size = uint32_t(((int(Pointer<FileSize>(frame + 0x19c)->size) >> 6) + 1) << 6) >> 2;
+        int n3 = w.readBuffer + (Pointer<FileSize>(frame + 0x19c)->size << 2);
+        int n4 = n2 + 0x27e790;
+        BtGetWeaponNamePath3(frame + 0x50, frame + 0x110, *Pointer<uint32_t>(n4));
+        BtGetWeaponNamePath3(frame + 0x90, frame + 0x110, *Pointer<uint32_t>(n4) + 1);
+        int dunStatus2 = w.dunStatus;
+        int weaponSlots = int8_t(Pointer<CDngStatusData>(chara + dunStatus2)->weaponSlots[0]);
+        BtGetWeaponNamePath3(frame + 0xd0, frame + 0x110, int16_t(Pointer<WeaponHave>(weaponSlots * 248 + (chara * 2728 + dunStatus2) + 17676)->weaponId));
+        sprintf(int(frame + 0x110), int(0x29c530), int(frame + 0x50));
+        LoadFile(frame + 0x110, n3, frame + 0x19c);
+        int n5 = n3 + ((uint32_t(((int(Pointer<FileSize>(frame + 0x19c)->size) >> 6) + 1) << 6) >> 2) << 2);
+        sprintf(int(frame + 0x110), int(0x29c530), int(frame + 0x90));
+        LoadFile(frame + 0x110, n5, 0);
+        int n6 = n5 + ((uint32_t(((int(Pointer<FileSize>(frame + 0x19c)->size) >> 6) + 1) << 6) >> 2) << 2);
+        sprintf(int(frame + 0x110), int(0x29c530), int(frame + 0xd0));
+        LoadFile(frame + 0x110, n6, 0);
+        wait_now_loading_vsync();
+        LoadChara2(chara, 0, w.readBuffer, n3, n5, n6);
+        SetWeaponAttachStatus(w.nowWeaponHave);
+        int main_EffectPtr = Get_Main_EffectPtr(chara, int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
+        sprintf(int(frame + 0x150), int(0x29c550), main_EffectPtr);
+        printf(int(0x29c570), chara, int(frame + 0x150));
+        LoadFile(frame + 0x150, w.readBuffer, frame + 0x19c);
+        wait_now_loading_vsync();
+        printf(int(0x29c580), int(Pointer<FileSize>(frame + 0x19c)->size));
+        MainChara_Effect(main_EffectPtr, w.readBuffer, 0);
+        CWeaponEffect_InitSet(0x1e58f40, Pointer<CCharacter>(w.dunPlayerChara)->rootFrame, 0x29c590, 0x29c598);
+        SetWeaponColor();
+        SndVoiceLoad(int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara));
+        LoadFileMenuData(0x29c5a0, w.readBuffer);
+        wait_now_loading_vsync();
+        SetTempTexture(40, w.readBuffer);
         w.btItemIconLoaded = 1;
-        r[4].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-        world().dunSelectChara = r[2].uw[0];
-        if (call.callGuest(8, 0x1be890, 0x1d1358)) // CUserStatus::CheckLife
+        Pointer<CDngStatusData> dunStatus3(w.dunStatus);
+        w.dunSelectChara = int8_t(dunStatus3->chara);
+        if (CUserStatus_CheckLife(dunStatus3))
             return;
-    L1d1358:
-        if (r[2].ud[0] == 0)
-        {
-            r[5].ud[0] = sx(world().dunStatus);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-            r[4].ud[0] = 1;
-            r[3].ud[0] = sx((r[3].uw[0] << 1) + r[5].uw[0]);
-            DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[4].uw[0]);
-        }
-    L1d1378:
-        call.close(0x1a0, saves);
+        Pointer<CDngStatusData> dunStatus4(w.dunStatus);
+        dunStatus4->hp[int8_t(dunStatus4->chara)] = 1;
     }
-    DC_RESUMES(0x1d1030, 0x1d106c, 0x1d10b0, 0x1d10b8, 0x1d1100, 0x1d1118, 0x1d1154, 0x1d116c, 0x1d1180, 0x1d11b4,
-               0x1d11c8, 0x1d11fc, 0x1d1210, 0x1d1218, 0x1d1238, 0x1d1244, 0x1d1258, 0x1d1274, 0x1d128c, 0x1d12a0,
-               0x1d12a8, 0x1d12bc, 0x1d12d0, 0x1d12f8, 0x1d1300, 0x1d1310, 0x1d1324, 0x1d132c, 0x1d133c, 0x1d1358);
     DC_WAITS(0x1d1030);
 
     // void LoadActiveItemIcon(): the active item's icon read (LoadFileMenuData, waiting on the loading screen) and set
     // as the temporary texture 0x28; btItemIconLoaded set. It waits: DC_WAITS.
-    DC_ROUTINE(0x1d13a0, "LoadActiveItemIcon__Fv", calls, none)
+    DC_FUNCTION(0x1d13a0, "LoadActiveItemIcon__Fv", void, LoadActiveItemIcon, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1d13bc: goto L1d13bc;
-        case 0x1d13c4: goto L1d13c4;
-        case 0x1d13d4: goto L1d13d4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[5].ud[0] = sx(world().readBuffer);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29c5a0;
-        if (call.callGuest(8, 0x22bb40, 0x1d13bc)) // LoadFileMenuData
-            return;
-    L1d13bc:
-        if (call.callGuest(8, 0x153f70, 0x1d13c4)) // wait_now_loading_vsync
-            return;
-    L1d13c4:
-        r[5].ud[0] = sx(world().readBuffer);
-        r[4].ud[0] = 0x28;
-        if (call.callGuest(8, 0x1dabff0, 0x1d13d4)) // SetTempTexture
-            return;
-    L1d13d4:
-        r[3].ud[0] = 1;
-        w.btItemIconLoaded = r[3].uw[0];
-        call.close(0x10, saves);
+        LoadFileMenuData(0x29c5a0, w.readBuffer);
+        wait_now_loading_vsync();
+        SetTempTexture(40, w.readBuffer);
+        w.btItemIconLoaded = 1;
     }
-    DC_RESUMES(0x1d13a0, 0x1d13bc, 0x1d13c4, 0x1d13d4);
     DC_WAITS(0x1d13a0);
 
     // void BtSetActiveItemModel(unsigned *): the active items' models loaded (waits for the load).
-    DC_ROUTINE(0x1d3ed0, "BtSetActiveItemModel__FPUi", calls, none)
+    DC_FUNCTION(0x1d3ed0, "BtSetActiveItemModel__FPUi", void, BtSetActiveItemModel, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d3f3c: goto L1d3f3c;
-        case 0x1d3f50: goto L1d3f50;
-        case 0x1d3f58: goto L1d3f58;
-        case 0x1d3f8c: goto L1d3f8c;
-        case 0x1d3f94: goto L1d3f94;
-        case 0x1d3fc4: goto L1d3fc4;
-        case 0x1d3ffc: goto L1d3ffc;
-        case 0x1d401c: goto L1d401c;
-        case 0x1d3f10: goto L1d3f10;
-        default: break;
-        }
-        call.open(0x120, saves);
-        r[16] = r[4];
-        r[3].ud[0] = sx(world().dunStatus);
-        r[19].ud[0] = sx(r[3].uw[0] + 0x4360);
-        r[17] = {};
-        goto L1d4044;
+        Frame<0x120> frame;
+        int n = world().dunStatus + 17248;
+        int i = 0;
         for (;;)
         {
-        L1d3f10:
-            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, ((r[17].uw[0] << 1) + r[19].uw[0]) + 0x2)));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[20].ud[0] != r[3].ud[0])
-            {
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5].ud[0] = sx(call.sp() + 0xd0);
-                r[6] = r[20];
-                if (call.callGuest(8, 0x1b7120, 0x1d3f3c)) // BtGetItemNamePath
-                    return;
-            L1d3f3c:
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5] = r[16];
-                r[6].ud[0] = sx(call.sp() + 0x118);
-                if (call.callGuest(8, 0x13f360, 0x1d3f50)) // LoadFile
-                    return;
-            L1d3f50:
-                if (call.callGuest(8, 0x153f70, 0x1d3f58)) // wait_now_loading_vsync
-                    return;
-            L1d3f58:
-                r[2].ud[0] = sx(((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118)) >> 6) + 0x1) << 6) >> 2);
-                DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118) = r[2].uw[0];
-                r[2].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118) << 2);
-                r[5].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0xd0);
-                r[6].ud[0] = sx(call.sp() + 0x11c);
-                if (call.callGuest(8, 0x13f360, 0x1d3f8c)) // LoadFile
-                    return;
-            L1d3f8c:
-                if (call.callGuest(8, 0x153f70, 0x1d3f94)) // wait_now_loading_vsync
-                    return;
-            L1d3f94:
-                r[22].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = 0x1ec0000;
-                r[21].ud[0] = sx(0x1ec7888u + r[22].uw[0]);
-                r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[5].ud[0] != r[2].ud[0])
-                {
-                    r[1].ud[0] = 0x1ec0000;
-                    r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                    if (call.callGuest(8, 0x1d4770, 0x1d3fc4)) // CMainItemModel::DeleteModel
-                        return;
-                L1d3fc4:
-                    r[2].ud[0] = sx(0xffffffff);
-                    DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]) = r[2].uw[0];
-                }
-                r[18].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x11c));
-                r[23].ud[0] = sx(r[16].uw[0] + (DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118) << 2));
-                r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[5].ud[0] != r[2].ud[0])
-                {
-                    r[1].ud[0] = 0x1ec0000;
-                    r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                    if (call.callGuest(8, 0x1d4770, 0x1d3ffc)) // CMainItemModel::DeleteModel
-                        return;
-                }
-            L1d3ffc:
-                r[1].ud[0] = 0x1ec0000;
-                r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                r[5] = r[20];
-                r[6] = r[16];
-                r[7] = r[23];
-                r[8] = r[18];
-                if (call.callGuest(8, 0x1d45e0, 0x1d401c)) // CMainItemModel::SetCashModel
-                    return;
-            L1d401c:
-                DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]) = r[2].uw[0];
-                r[3].ud[0] = 0x1ec0000;
-                r[3].ud[0] = sx(0x1ec7898u + r[22].uw[0]);
-                DC_ELEMENT(ActiveItem, slotFlags, call.ram, r[3].uw[0]) = 0;
-                r[3].ud[0] = 0x1ec0000;
-                r[3].ud[0] = sx(0x1ec7878u + r[22].uw[0]);
-                DC_ELEMENT(ActiveItem, itemIds, call.ram, r[3].uw[0]) = r[20].uw[0];
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d4044:
-            r[3].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d3f10))
+            if (i >= 3)
                 return;
+            loopTurned();
+            int slotItems = int16_t(Element(CDngStatusData, slotItems, uint32_t((i << 1) + n + 2)));
+            if (slotItems != -1)
+            {
+                BtGetItemNamePath(frame + 0x90, frame + 0xd0, slotItems);
+                LoadFile(frame + 0x90, a0, frame + 0x118);
+                wait_now_loading_vsync();
+                Pointer<FileSize>(frame + 0x118)->size = uint32_t(((int(Pointer<FileSize>(frame + 0x118)->size) >> 6) + 1) << 6) >> 2;
+                LoadFile(frame + 0xd0, a0 + (Pointer<FileSize>(frame + 0x118)->size << 2), frame + 0x11c);
+                wait_now_loading_vsync();
+                int n2 = i << 2;
+                int n3 = n2 + 0x1ec7888;
+                int slotModels = Element(ActiveItem, slotModels, uint32_t(n3));
+                if (slotModels != -1)
+                {
+                    CMainItemModel_DeleteModel(activeItem().modelMan, slotModels);
+                    Element(ActiveItem, slotModels, uint32_t(n3)) = -1;
+                }
+                int size = Pointer<FileSize>(frame + 0x11c)->size;
+                int n4 = a0 + (Pointer<FileSize>(frame + 0x118)->size << 2);
+                int slotModels2 = Element(ActiveItem, slotModels, uint32_t(n3));
+                if (slotModels2 != -1)
+                    CMainItemModel_DeleteModel(activeItem().modelMan, slotModels2);
+                Element(ActiveItem, slotModels, uint32_t(n3)) = CMainItemModel_SetCashModel(activeItem().modelMan, slotItems, a0, n4, size);
+                Element(ActiveItem, slotFlags, uint32_t(n2 + 0x1ec7898)) = 0;
+                Element(ActiveItem, itemIds, uint32_t(n2 + 0x1ec7878)) = slotItems;
+            }
+            i++;
         }
-        call.close(0x120, saves);
     }
-    DC_RESUMES(0x1d3ed0, 0x1d3f3c, 0x1d3f50, 0x1d3f58, 0x1d3f8c, 0x1d3f94, 0x1d3fc4, 0x1d3ffc, 0x1d401c, 0x1d3f10);
     DC_WAITS(0x1d3ed0);
 
     // int checkItemUsed(int): whether an item can be used on the active character now.

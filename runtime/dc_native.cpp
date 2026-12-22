@@ -20,6 +20,7 @@
 // Always on: Dark Cloud's picture has no other path (no GS).
 
 #include "dc_native_api.h"
+#include "dc_caller.h"
 #include "dc_visibility.h"
 #include "dc_mapped_file.h"
 #include "bozo/ram_size.h"
@@ -3099,7 +3100,7 @@ namespace dc::native
         void getRefHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             const uint32_t camera = getRegU32(ctx, 4), out = getRegU32(ctx, 5);
-            if (!cullWide() || getRegU32(ctx, 31) != kDrawMapRef)
+            if (!cullWide() || dc::callerAt(ctx) != kDrawMapRef)
             {
                 g_getRef(rdram, ctx, runtime);
                 return;
@@ -3116,7 +3117,7 @@ namespace dc::native
         // (PRIM ABE with the game's ALPHA, (Cs - Cd) As + Cd), Z test ALWAYS, Z not written.
         void fillBoxHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t rect = getRegU32(ctx, 4);
             const float x = static_cast<float>(static_cast<int32_t>(rd32(rdram, rect))) / 16.0f;
@@ -3425,7 +3426,7 @@ namespace dc::native
         // set2DSprite (0x15BD00: a1 texture, a2 destination, a3 / t0 the source's corner, its size the destination's).
         void sprite2DHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t texture = getRegU32(ctx, 5);
             if (texture == 0u)
@@ -3438,7 +3439,7 @@ namespace dc::native
         // (0x15C630: t0..t3 the colour).
         void sprite2DRectsHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             const uint32_t entry = ctx->pc;
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t texture = getRegU32(ctx, 5);
@@ -3461,7 +3462,7 @@ namespace dc::native
         // (top-left, top-right, bottom-left, bottom-right), the 9th argument the strip's order: 0 starts top-right).
         void sprite2DCornersHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t texture = getRegU32(ctx, 5);
             if (texture == 0u)
@@ -3487,7 +3488,7 @@ namespace dc::native
         // set2DSpriteC4 (0x15E120: a1 the rectangle, a2..a5 the corners' spRGBA): an untextured gradient strip.
         void sprite2DC4Hook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const Rect d = rectAt(rdram, getRegU32(ctx, 5));
             const float x0 = kOriginX + static_cast<float>(d.x), x1 = kOriginX + static_cast<float>(d.x + d.w);
@@ -3500,7 +3501,7 @@ namespace dc::native
         // strip (PRIM 0x44).
         void colSpriteHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t rgba = (getRegU32(ctx, 8) & 0xFFu) | (getRegU32(ctx, 9) & 0xFFu) << 8 | (getRegU32(ctx, 10) & 0xFFu) << 16 |
                                   (getRegU32(ctx, 11) & 0xFFu) << 24;
@@ -3518,7 +3519,7 @@ namespace dc::native
         // colour): the corners turned about the pivot with the game's own formulas.
         void sprite2DRotHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             const uint32_t entry = ctx->pc;
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t texture = getRegU32(ctx, 5);
@@ -3580,7 +3581,7 @@ namespace dc::native
         // (0x14C3C0: the same arguments; the sprite set2DSprite_Start opened a batch for, the message windows' glyphs).
         void mySpriteHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t texture = getRegU32(ctx, 5);
             if (texture == 0u)
@@ -3663,7 +3664,7 @@ namespace dc::native
         // + 0x28, the next entry at + 0x30. Sprites with mgAlpha's blend, Z test ALWAYS, no Z write.
         void spriteTableHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t table = getRegU32(ctx, 4);
             const int32_t lists = static_cast<int32_t>(rd32(rdram, table + 4u));
@@ -3788,7 +3789,7 @@ namespace dc::native
         // set3DColSprite (0x15D1B0: a1..a4 the points, t0..t3 their spRGBA): untextured, Gouraud.
         void colSprite3DHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             Point3 p[4];
             uint32_t rgba[4];
@@ -3805,7 +3806,7 @@ namespace dc::native
         // 0x15DCA0: the sprite's corners with F, t1 the spRGBA).
         void sprite3DHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             const uint32_t entry = ctx->pc;
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t texture = getRegU32(ctx, 5);
@@ -3840,7 +3841,7 @@ namespace dc::native
         // DrawLine (0x171210: a0 / a1 the ends, x, y in 1/16 pixels and Z; a2..a5 the colour): a line, drawn as a thin quad.
         void drawLineHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const Point3 a = pointAt(rdram, getRegU32(ctx, 4), false), b = pointAt(rdram, getRegU32(ctx, 5), false);
             const uint32_t rgba = (getRegU32(ctx, 6) & 0xFFu) | (getRegU32(ctx, 7) & 0xFFu) << 8 | (getRegU32(ctx, 8) & 0xFFu) << 16 |
@@ -4263,7 +4264,7 @@ namespace dc::native
         }
         void balloonHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
-            g_2dCaller = g_2dCallerSeen = getRegU32(ctx, 31); // the HUD probe and scope
+            g_2dCaller = g_2dCallerSeen = dc::callerAt(ctx); // the HUD probe and scope
             ctx->pc = getRegU32(ctx, 31);
             const uint32_t cls = getRegU32(ctx, 4);
             const uint32_t balloonRecord = textureRecord(rdram, 0x00299A78u);

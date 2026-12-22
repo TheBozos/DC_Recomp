@@ -132,7 +132,7 @@ namespace dc::game
                 {0, 0, 0x40, 0x40}, {0x40, 0, 0x40, 0x40}, {0, 0x40, 0x40, 0x40}, {0x40, 0x40, 0x40, 0x40}};
             const uint32_t at = colour + 0x10 * static_cast<uint32_t>(pick);
             for (uint32_t i = 0; i < 4; ++i)
-                word(call, at + i * 4) = kColours[pick][i];
+                word(call, at + i * 4) = i > 1 ? 0x40 : ((static_cast<uint32_t>(pick) >> i) & 1) * 0x40;
             r[2].ud[0] = sx(at);
             copy128(call, 2, at, p + 0xc0);
         }
@@ -313,119 +313,77 @@ namespace dc::game
 
     // void SmokeProcess() (the second): every 8th frame two puffs into the group at gp - 0x6618, from 0x1DDA9B0's
     // point and from (-550, 0, 300), each a random colour; the group is stepped and drawn every frame.
-    DC_OVERLAY_ROUTINE(title, 0x1dc2d30, "SmokeProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc2d30, "SmokeProcess__Fv", void, SmokeProcess_title, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x270> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        // The puff (sp + 0x20 of its frame): the frame opened first on a call, opened before on a resume.
-        const uint32_t group = call.gpRelative(-0x6618);
-        uint32_t point = call.sp() + 0x20;
-        uint32_t p = 0, colour = 0;
-        int puff = 0;
         // Resuming inside a puff: which one, from the return address.
-        if (call.from >= 0x1dc2db4 && call.from <= 0x1dc2fec)
-            p = call.sp() + 0x30, colour = call.sp() + 0x1f0, puff = 0;
-        else if (call.from >= 0x1dc302c && call.from <= 0x1dc3264)
-            p = call.sp() + 0x110, colour = call.sp() + 0x230, puff = 1;
-        switch (call.from)
+        if (!w.titleSmoke2Started)
         {
-        case 0x1dc2db4: case 0x1dc302c: goto initialized;
-        case 0x1dc2dc4: case 0x1dc303c: goto placed;
-        case 0x1dc2dd4: case 0x1dc304c: goto first;
-        case 0x1dc2e0c: case 0x1dc3084: goto second;
-        case 0x1dc2e70: case 0x1dc30e8: goto third;
-        case 0x1dc2ed8: case 0x1dc3150: goto textured;
-        case 0x1dc2ee4: case 0x1dc315c: goto coloured;
-        case 0x1dc2fec: goto entered;
-        case 0x1dc3264: goto steps;
-        case 0x1dc3274: goto stepped;
-        case 0x1dc3280: goto out;
-        default: break;
+            w.titleSmoke2Count = 0;
+            w.titleSmoke2Started = 1;
         }
-        call.open(0x270, saves);
-        point = call.sp() + 0x20;
-        countFrame(call, w.titleSmoke2Count, w.titleSmoke2Started);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.titleSmoke2Count));
-        if (r[2].ud[0] == 0)
+        w.titleSmoke2Count++;
+        if (w.titleSmoke2Count >= 8)
+            w.titleSmoke2Count = 0;
+        if (!w.titleSmoke2Count)
         {
-            r[2].ud[0] = sx(0x1dda9b0);
-            r[3].ud[0] = sx(point);
-            copy128(call, 2, 0x1dda9b0, point);
-            for (puff = 0; puff < 2; ++puff)
+            *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x1dda9b0);
+            int i = 0;
+            int n6;
+            for (;;)
             {
-                p = call.sp() + (puff ? 0x110 : 0x30);
-                colour = call.sp() + (puff ? 0x230 : 0x1f0);
-                puffClear(call, p);
-                if (call.callGuest(8, kParamInit, puff ? 0x1dc302c : 0x1dc2db4))
-                    return;
-            initialized:
-                r[4].ud[0] = sx(p + 0x20);
-                r[5].ud[0] = sx(point);
-                if (call.callGuest(8, kCopyVector, puff ? 0x1dc303c : 0x1dc2dc4))
-                    return;
-            placed:
-                r[2].ud[0] = 1;
-                word(call, p + 4) = 1;
-                if (call.callGuest(8, kRand, puff ? 0x1dc304c : 0x1dc2dd4))
-                    return;
-            first:
-                puffFirst(call, p);
-                if (call.callGuest(8, kRand, puff ? 0x1dc3084 : 0x1dc2e0c))
-                    return;
-            second:
-                puffSecond(call, p, 1, -0x7db8);
-                if (call.callGuest(8, kRand, puff ? 0x1dc30e8 : 0x1dc2e70))
-                    return;
-            third:
-                puffThird(call, p, 0x1ddf9b8);
-                if (call.callGuest(8, kGetTexture, puff ? 0x1dc3150 : 0x1dc2ed8))
-                    return;
-            textured:
-                word(call, p + 0xbc) = r[2].uw[0];
-                if (call.callGuest(8, kRand, puff ? 0x1dc315c : 0x1dc2ee4))
-                    return;
-            coloured:
-                puffColour(call, p, colour);
-                r[2].ud[0] = 0x41a00000;
-                word(call, p + 8) = 0x41a00000; // 20.0f
-                word(call, p + 0xc) = 0x41a00000;
-                r[2].ud[0] = 0x3c;
-                word(call, p + 0xd4) = 0x3c;
-                r[4].ud[0] = sx(group);
-                r[5].ud[0] = sx(p);
-                if (puff)
-                    goto entering;
-                if (call.callGuest(8, kEnter, 0x1dc2fec))
-                    return;
-            entered:
-                r[2].ud[0] = sx(0xfffffdda); // -550
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, point) = f[0];
-                word(call, point + 4) = 0;
-                r[2].ud[0] = 0x43960000;
-                word(call, point + 8) = 0x43960000; // 300.0f
+                uint32_t n = frame + 0 + (i ? 272 : 48);
+                uint32_t n2 = frame + 0 + (i ? 560 : 496);
+                *Pointer<uint32_t>(n + 204) = 0;
+                *Pointer<uint32_t>(n + 200) = 0;
+                *Pointer<uint32_t>(n + 196) = 0;
+                *Pointer<uint32_t>(n + 192) = 0;
+                CEffectParam_Initialize(n);
+                sceVu0CopyVector(n + 32, frame + 0x20);
+                *Pointer<uint32_t>(n + 4) = 1;
+                Pointer<CEffectParam>(n)->waveAmpX = (0.5f * Float(rand()) / 2.1474836e+09f).bits;
+                int rand2 = rand();
+                Pointer<CEffectParam>(n)->waveFreqX = (asFloat(*Pointer<uint32_t>(0x2a18a0)) / (20.0f + Float(rand2 * 10) / 2.1474836e+09f)).bits;
+                Pointer<CEffectParam>(n)->fadeMode = 2;
+                Pointer<CEffectParam>(n)->blend = 1;
+                Pointer<CEffectParam>(n)->alpha = *Pointer<uint32_t>(0x2a1a38);
+                int rand3 = rand();
+                Pointer<CEffectParam>(n)->velY = (1.5f + asFloat(*Pointer<uint32_t>(0x2a1a8c)) * Float(rand3) / 2.1474836e+09f).bits;
+                Float f = asFloat(*Pointer<uint32_t>(0x2a19f4));
+                Pointer<CEffectParam>(n)->scaleVelX = f.bits;
+                Pointer<CEffectParam>(n)->scaleVelY = f.bits;
+                Pointer<CEffectParam>(n)->life = 120;
+                *Pointer<uint32_t>(n + 188) = CTextureManager_GetTexture2(kTextures, 0x1ddf9b8, -1);
+                int rand4 = rand();
+                int i2 = rand4 & 3;
+                if (rand4 < 0 && i2)
+                    i2 -= 4;
+                int64_t n3 = int64_t(i2);
+                if (n3 >= 0 && n3 <= 3)
+                {
+                    uint32_t n4 = n2 + 16 * uint32_t(n3);
+                    for (uint32_t n5 = 0; n5 < 4; n5++)
+                        *Pointer<uint32_t>(n4 + n5 * 4) = n5 > 1 ? 64 : ((uint32_t(n3) >> n5) & 1) * 64;
+                    *Pointer<Quad>(n + 192) = *Pointer<Quad>(n4);
+                }
+                *Pointer<uint32_t>(n + 8) = 0x41a00000;
+                *Pointer<uint32_t>(n + 12) = 0x41a00000;
+                *Pointer<uint32_t>(n + 212) = 60;
+                n6 = n;
+                if (i)
+                    break;
+                CEffectGroup_EnterEffect(0x2a31d8, n6);
+                *Pointer<uint32_t>(frame + 0x20) = Float(-550).bits;
+                *Pointer<uint32_t>(frame + 0x24) = 0;
+                *Pointer<uint32_t>(frame + 0x28) = 0x43960000;
+                i++;
             }
-        entering:
-            if (call.callGuest(8, kEnter, 0x1dc3264))
-                return;
+            CEffectGroup_EnterEffect(0x2a31d8, n6);
         }
-    steps:
-        r[4].ud[0] = sx(group);
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, kStep, 0x1dc3274))
-            return;
-    stepped:
-        r[4].ud[0] = sx(group);
-        if (call.callGuest(8, kDraw, 0x1dc3280))
-            return;
-    out:
-        call.close(0x270, saves);
+        CEffectGroup_Step(0x2a31d8, 1);
+        CEffectGroup_Draw(0x2a31d8);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc2d30, 0x1dc2db4, 0x1dc2dc4, 0x1dc2dd4, 0x1dc2e0c, 0x1dc2e70, 0x1dc2ed8, 0x1dc2ee4,
-                       0x1dc2fec, 0x1dc302c, 0x1dc303c, 0x1dc304c, 0x1dc3084, 0x1dc30e8, 0x1dc3150, 0x1dc315c,
-                       0x1dc3264, 0x1dc3274, 0x1dc3280);
 
     // void setTexScroll() (the second): the scroll position steps up by 0.5 from 0 below 126, then back to 0; the
     // texture 0x1DDF9D8 names is copied into 0x1DDF9E0's (pixel format 0x13, both rectangles' fields set at sp + 0x90

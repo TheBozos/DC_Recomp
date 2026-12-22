@@ -83,6 +83,7 @@
 // the picture, eased; out again once player 2 is gone.
 // Only for that step: the game's auto camera (autoCamTrial) works from its own values each frame, so they are put back.
 #include "dc_coop.h"
+#include "dc_caller.h"
 #include "dc_native_api.h"
 #include "dc_camera.h"
 #include "bozo/ram_size.h"
@@ -919,10 +920,13 @@ namespace dc::coop
         void wearHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             const uint32_t status = rd32(ram, kDungeonInfo), col = rd32(ram, kNowColData);
-            if (enabled() && status && col && ctx->r[31].uw[0] == 0x01DB9BC4u && rt->functions.generated(kDunResident))
+            if (enabled() && status && col && callerAt(ctx) == 0x01DB9BC4u && rt->functions.generated(kDunResident))
             {
-                const uint32_t sp = ctx->r[29].uw[0], outer = rd32(ram, sp + 0x30u);
-                const uint32_t at = outer == 0x001DAE9Cu   ? rd32(ram, sp + 0x20u)
+                const uint32_t sp = ctx->r[29].uw[0];
+                const Caller checked = callerOf(ctx, 1); // CheckDmg, as a native routine: it tells the sphere
+                const uint32_t outer = checked.native ? checked.at : rd32(ram, sp + 0x30u);
+                const uint32_t at = checked.native         ? checked.told[0]
+                                    : outer == 0x001DAE9Cu ? rd32(ram, sp + 0x20u)
                                     : outer == 0x001DB390u ? ctx->r[22].uw[0]
                                                            : 0xFFFFFFFFu;
                 const int32_t kind = at < 0x10000u ? static_cast<int32_t>(rd32(ram, col + at + 0x58u)) : -1;
@@ -947,8 +951,9 @@ namespace dc::coop
         constexpr uint32_t kItemMessage = 0x001D1000u, kSaveData = 0x002A250Cu, kAbsBonus = 0x002A1AF8u;
         void killHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
-            const uint32_t returnTo = ctx->r[31].uw[0], unit = ctx->r[21].uw[0];
-            const int32_t kind = static_cast<int32_t>(ctx->r[19].uw[0]);
+            const Caller from = callerOf(ctx); // (a native CheckDmg tells both)
+            const uint32_t returnTo = from.at, unit = from.native ? from.told[0] : ctx->r[21].uw[0];
+            const int32_t kind = static_cast<int32_t>(from.native ? from.told[1] : ctx->r[19].uw[0]);
             g_addKills(ram, ctx, rt);
             const uint32_t status = rd32(ram, kDungeonInfo);
             if (!enabled() || returnTo != 0x001DC484u || !status || kind < 0 || kind > 5 || kind == playerChara(ram, status) ||
@@ -1936,7 +1941,7 @@ namespace dc::coop
         {
             // Before Toan's own draw: the hook's context is an outcall's, so the original leaves for the runtime at its
             // first inner return and ends later; routines run on a copy of it (call) come back.
-            if (ctx->r[4].uw[0] == kCharaMain && ctx->r[31].uw[0] == kDrawReturn && enabled() &&
+            if (ctx->r[4].uw[0] == kCharaMain && callerAt(ctx) == kDrawReturn && enabled() &&
                 rt->functions.generated(kDunResident))
             {
                 for (uint32_t p = 1; p < kPlayers; ++p)

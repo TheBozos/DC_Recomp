@@ -890,7 +890,7 @@ namespace dc::game
         Float f5 = farDist - nearDist;
         Member(FMatrix, m22, frame + 0x48) = ((farDist + nearDist) / f5).bits;
         Member(FMatrix, m32, frame + 0x58) = (-2.0f * (farDist * nearDist) / f5).bits;
-        Member(FMatrix, m23, frame + 0x4c) = 0x3f800000;
+        Member(FMatrix, m23, frame + 0x4c) = Float(1.0f).bits;
         Member(FMatrix, m33, frame + 0x5c) = 0;
         sceVu0CopyMatrix(0x1c75750, frame + 0x20);
         sceVu0UnitMatrix(0x1c75790);
@@ -939,7 +939,7 @@ namespace dc::game
         Member(FMatrix, m33, frame + 0xdc) = 0;
         Member(FMatrix, m21, frame + 0xc4) = Float(2048.0f).bits;
         Member(FMatrix, m20, frame + 0xc0) = Float(2048.0f).bits;
-        Member(FMatrix, m23, frame + 0xcc) = 0x3f800000;
+        Member(FMatrix, m23, frame + 0xcc) = Float(1.0f).bits;
         Member(FMatrix, m32, frame + 0xd8) = mgRenderInfo().depthScale;
         MulMatrix(0x1c755f0, frame + 0xa0, 0x1c75530);
         sceVu0CopyMatrix(0x1c75570, frame + 0xa0);
@@ -1153,151 +1153,103 @@ namespace dc::game
     }
 
     // MGRotTransPers3DSprite(int *, int *, float *, float, float, int): a leaf (no calls).
-    DC_ROUTINE(0x12e740, "MGRotTransPers3DSprite__FPiPiPfffi", leaf, v0)
+    DC_FUNCTION(0x12e740, "MGRotTransPers3DSprite__FPiPiPfffi", int, MGRotTransPers3DSprite, (int a0, int a1, int a2, Float a3, Float a4, int a5))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &acc = call.ctx->vu0_acc;
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x3f000000;
-        f[2] = r[2].uw[0];
-        r[1].ud[0] = 0x1c70000;
-        f[0] = mgRenderInfo(call.ram).projScaleX;
-        word(call, call.sp()) = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[2], f[12]), f[0]);
-        f[1] = bozo::fmul(call.ctx, f[2], f[13]);
-        r[1].ud[0] = 0x1c70000;
-        f[0] = mgRenderInfo(call.ram).projScaleY;
-        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0x4) = f[0];
-        if (r[7].ud[0] == 0)
+        Frame<0x20> frame;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        auto &acc = ctx->vu0_acc;
+        *Pointer<uint32_t>(frame + 0) = (0.5f * a3 * asFloat(mgRenderInfo().projScaleX)).bits;
+        *Pointer<uint32_t>(frame + 0x4) = (0.5f * a4 * asFloat(mgRenderInfo().projScaleY)).bits;
+        int n2;
+        if (!a5)
         {
-            r[2].ud[0] = 0x1c70000;
-            r[3].ud[0] = 0x1c755f0;
-            r[2].ud[0] = sx(call.sp() + 0x0);
-            lq(call.ram, r[3].uw[0], &vf[1]);
-            lq(call.ram, (0x1c75600), &vf[2]);
-            lq(call.ram, (0x1c75610), &vf[3]);
-            lq(call.ram, (0x1c75620), &vf[4]);
-            lq(call.ram, r[6].uw[0], &vf[5]);
-            lq(call.ram, r[2].uw[0], &vf[6]);
-            bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[5], 0), 15);
-            bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[5], 1), 15);
-            bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[5], 2), 15);
-            bozo::vu0::madd(call.ctx, vf[10], acc, vf[4], bozo::vu0::bc(vf[5], 3), 15);
-            call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[10].u[3]);
-            /* vwaitq: Q is ready at once */
-            bozo::vu0::mul(call.ctx, vf[10], vf[10], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 14);
-            bozo::vu0::mul(call.ctx, vf[6], vf[6], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-            bozo::vu0::move(vf[11], vf[10], 15);
-            bozo::vu0::move(vf[12], vf[10], 15);
-            bozo::vu0::sub(call.ctx, vf[11], vf[11], vf[6], 12);
-            bozo::vu0::add(call.ctx, vf[12], vf[12], vf[6], 12);
-            bozo::vu0::sub(call.ctx, vf[20], vf[0], vf[0], 15);
-            r[2].ud[0] = 0x4580;
-            r[2].ud[0] = (((r[2].ud[0] << 16) << 16) | 0x4580) << 16;
-            std::memcpy(&vf[21], &r[2], 16);
-            bozo::vu0::writeControl(call.ctx, call.rt, 16, 0);
-            bozo::vu0::sub(call.ctx, vf[25], vf[11], vf[20], 13);
-            bozo::vu0::sub(call.ctx, vf[25], vf[21], vf[11], 12);
-            bozo::vu0::sub(call.ctx, vf[25], vf[12], vf[20], 13);
-            bozo::vu0::sub(call.ctx, vf[25], vf[21], vf[12], 12);
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            r[2].ud[0] = sx(bozo::vu0::readControl(call.ctx, call.rt, 16));
-            r[2].ud[0] = r[2].ud[0] & 0xc0;
-            bozo::vu0::ftoi(vf[11], vf[11], 12, 4);
-            bozo::vu0::ftoi(vf[11], vf[11], 2, 0);
-            bozo::vu0::ftoi(vf[12], vf[12], 12, 4);
-            bozo::vu0::ftoi(vf[12], vf[12], 2, 0);
-            sq(call.ram, r[4].uw[0], &vf[11]);
-            sq(call.ram, r[5].uw[0], &vf[12]);
-            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-            r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
+            loadVector(vf[1], 0x1c755f0);
+            loadVector(vf[2], 0x1c75600);
+            loadVector(vf[3], 0x1c75610);
+            loadVector(vf[4], 0x1c75620);
+            loadVector(vf[5], uint32_t(a2));
+            loadVector(vf[6], frame + 0);
+            vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
+            vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
+            vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
+            vu0::madd(ctx, vf[10], acc, vf[4], vu0::bc(vf[5], 3), 15);
+            ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[10].u[3]);
+            vu0::mul(ctx, vf[10], vf[10], vu0::broadcast(ctx->vu0_q_bits), 14);
+            vu0::mul(ctx, vf[6], vf[6], vu0::broadcast(ctx->vu0_q_bits), 12);
+            vu0::move(vf[11], vf[10], 15);
+            vu0::move(vf[12], vf[10], 15);
+            vu0::sub(ctx, vf[11], vf[11], vf[6], 12);
+            vu0::add(ctx, vf[12], vf[12], vf[6], 12);
+            vu0::sub(ctx, vf[20], vf[0], vf[0], 15);
+            vf[21].u[0] = 1166016512;
+            vf[21].u[1] = 1166016512;
+            vu0::writeControl(ctx, g_machine.rt, 16, 0);
+            vu0::sub(ctx, vf[25], vf[11], vf[20], 13);
+            vu0::sub(ctx, vf[25], vf[21], vf[11], 12);
+            vu0::sub(ctx, vf[25], vf[12], vf[20], 13);
+            vu0::sub(ctx, vf[25], vf[21], vf[12], 12);
+            int n = vu0::readControl(ctx, g_machine.rt, 16) & 192;
+            vu0::ftoi(vf[11], vf[11], 12, 4);
+            vu0::ftoi(vf[11], vf[11], 2, 0);
+            vu0::ftoi(vf[12], vf[12], 12, 4);
+            vu0::ftoi(vf[12], vf[12], 2, 0);
+            storeVector(vf[11], uint32_t(a0));
+            storeVector(vf[12], uint32_t(a1));
+            n2 = (n != 0 ^ 1) & 255;
         }
         else
         {
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = 0x250b60;
-            r[3].ud[0] = sx(call.sp() + 0x10);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            r[1].ud[0] = 0x1c70000;
-            f[0] = mgRenderInfo(call.ram).fogOffset;
-            word(call, call.sp() + 0x10) = f[0];
-            r[1].ud[0] = 0x1c70000;
-            f[0] = mgRenderInfo(call.ram).fogMax;
-            word(call, call.sp() + 0x14) = f[0];
-            r[1].ud[0] = 0x1c70000;
-            f[0] = mgRenderInfo(call.ram).fogMin;
-            word(call, call.sp() + 0x18) = f[0];
-            r[1].ud[0] = 0x1c70000;
-            f[0] = mgRenderInfo(call.ram).fogScale;
-            word(call, call.sp() + 0x1c) = f[0];
-            r[2].ud[0] = 0x1c70000;
-            r[7].ud[0] = 0x1c755f0;
-            r[2].ud[0] = sx(call.sp() + 0x0);
-            lq(call.ram, r[7].uw[0], &vf[1]);
-            lq(call.ram, (0x1c75600), &vf[2]);
-            lq(call.ram, (0x1c75610), &vf[3]);
-            lq(call.ram, (0x1c75620), &vf[4]);
-            lq(call.ram, r[6].uw[0], &vf[5]);
-            lq(call.ram, r[2].uw[0], &vf[6]);
-            lq(call.ram, r[3].uw[0], &vf[7]);
-            bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[5], 0), 15);
-            bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[5], 1), 15);
-            bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[5], 2), 15);
-            bozo::vu0::madd(call.ctx, vf[10], acc, vf[4], bozo::vu0::bc(vf[5], 3), 15);
-            call.ctx->vu0_q_bits = bozo::vu0::div(call.ctx, vf[0].u[3], vf[10].u[3]);
-            /* vwaitq: Q is ready at once */
-            bozo::vu0::mul(call.ctx, vf[10], vf[10], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 14);
-            bozo::vu0::mul(call.ctx, vf[6], vf[6], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 12);
-            bozo::vu0::mul(call.ctx, acc, vf[0], bozo::vu0::bc(vf[7], 0), 1);
-            bozo::vu0::madd(call.ctx, vf[31], acc, vf[7], bozo::vu0::broadcast(call.ctx->vu0_q_bits), 1);
-            bozo::vu0::mini(vf[31], vf[31], bozo::vu0::bc(vf[7], 1), 1);
-            bozo::vu0::max(vf[31], vf[31], bozo::vu0::bc(vf[7], 2), 1);
-            bozo::vu0::move(vf[11], vf[10], 15);
-            bozo::vu0::move(vf[12], vf[10], 15);
-            bozo::vu0::sub(call.ctx, vf[11], vf[11], vf[6], 12);
-            bozo::vu0::add(call.ctx, vf[12], vf[12], vf[6], 12);
-            bozo::vu0::sub(call.ctx, vf[20], vf[0], vf[0], 15);
-            r[2].ud[0] = 0x4580;
-            r[2].ud[0] = (((r[2].ud[0] << 16) << 16) | 0x4580) << 16;
-            std::memcpy(&vf[21], &r[2], 16);
-            bozo::vu0::writeControl(call.ctx, call.rt, 16, 0);
-            bozo::vu0::sub(call.ctx, vf[25], vf[11], vf[20], 13);
-            bozo::vu0::sub(call.ctx, vf[25], vf[21], vf[11], 12);
-            bozo::vu0::sub(call.ctx, vf[25], vf[12], vf[20], 13);
-            bozo::vu0::sub(call.ctx, vf[25], vf[21], vf[12], 12);
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            r[2].ud[0] = sx(bozo::vu0::readControl(call.ctx, call.rt, 16));
-            r[2].ud[0] = r[2].ud[0] & 0xc0;
-            bozo::vu0::ftoi(vf[11], vf[11], 12, 4);
-            bozo::vu0::ftoi(vf[11], vf[11], 2, 0);
-            bozo::vu0::ftoi(vf[11], vf[31], 1, 0);
-            bozo::vu0::ftoi(vf[12], vf[12], 12, 4);
-            bozo::vu0::ftoi(vf[12], vf[12], 2, 0);
-            bozo::vu0::ftoi(vf[12], vf[31], 1, 0);
-            sq(call.ram, r[4].uw[0], &vf[11]);
-            sq(call.ram, r[5].uw[0], &vf[12]);
-            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-            r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
+            int n3 = frame + 0x10;
+            *Pointer<Quad>(n3) = *Pointer<Quad>(0x250b60);
+            *Pointer<uint32_t>(frame + 0x10) = mgRenderInfo().fogOffset;
+            *Pointer<uint32_t>(frame + 0x14) = mgRenderInfo().fogMax;
+            *Pointer<uint32_t>(frame + 0x18) = mgRenderInfo().fogMin;
+            *Pointer<uint32_t>(frame + 0x1c) = mgRenderInfo().fogScale;
+            loadVector(vf[1], 0x1c755f0);
+            loadVector(vf[2], 0x1c75600);
+            loadVector(vf[3], 0x1c75610);
+            loadVector(vf[4], 0x1c75620);
+            loadVector(vf[5], uint32_t(a2));
+            loadVector(vf[6], frame + 0);
+            loadVector(vf[7], uint32_t(n3));
+            vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
+            vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
+            vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
+            vu0::madd(ctx, vf[10], acc, vf[4], vu0::bc(vf[5], 3), 15);
+            ctx->vu0_q_bits = vu0::div(ctx, vf[0].u[3], vf[10].u[3]);
+            vu0::mul(ctx, vf[10], vf[10], vu0::broadcast(ctx->vu0_q_bits), 14);
+            vu0::mul(ctx, vf[6], vf[6], vu0::broadcast(ctx->vu0_q_bits), 12);
+            vu0::mul(ctx, acc, vf[0], vu0::bc(vf[7], 0), 1);
+            vu0::madd(ctx, vf[31], acc, vf[7], vu0::broadcast(ctx->vu0_q_bits), 1);
+            vu0::mini(vf[31], vf[31], vu0::bc(vf[7], 1), 1);
+            vu0::max(vf[31], vf[31], vu0::bc(vf[7], 2), 1);
+            vu0::move(vf[11], vf[10], 15);
+            vu0::move(vf[12], vf[10], 15);
+            vu0::sub(ctx, vf[11], vf[11], vf[6], 12);
+            vu0::add(ctx, vf[12], vf[12], vf[6], 12);
+            vu0::sub(ctx, vf[20], vf[0], vf[0], 15);
+            vf[21].u[0] = 1166016512;
+            vf[21].u[1] = 1166016512;
+            vu0::writeControl(ctx, g_machine.rt, 16, 0);
+            vu0::sub(ctx, vf[25], vf[11], vf[20], 13);
+            vu0::sub(ctx, vf[25], vf[21], vf[11], 12);
+            vu0::sub(ctx, vf[25], vf[12], vf[20], 13);
+            vu0::sub(ctx, vf[25], vf[21], vf[12], 12);
+            int n4 = vu0::readControl(ctx, g_machine.rt, 16) & 192;
+            vu0::ftoi(vf[11], vf[11], 12, 4);
+            vu0::ftoi(vf[11], vf[11], 2, 0);
+            vu0::ftoi(vf[11], vf[31], 1, 0);
+            vu0::ftoi(vf[12], vf[12], 12, 4);
+            vu0::ftoi(vf[12], vf[12], 2, 0);
+            vu0::ftoi(vf[12], vf[31], 1, 0);
+            storeVector(vf[11], uint32_t(a0));
+            storeVector(vf[12], uint32_t(a1));
+            n2 = (n4 != 0 ^ 1) & 255;
         }
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-            goto L12e984;
-        }
-    L12e984:
-        call.close(0x20, saves);
+        if (!n2)
+            return 0;
+        return n2;
     }
 
     // MGCalcColor(float *, float *): a leaf (no calls).
@@ -1411,380 +1363,99 @@ namespace dc::game
     }
     DC_REPLACED(0x12d070);
 
+    namespace
+    {
+        // The horizontal lines a part of the frame took, in hundredths of a field (262 lines): a debug print's, removed.
+        void lineTime(int lines)
+        {
+            Float count = lines;
+            if (lines < 0) // (as unsigned)
+            {
+                const Float half = int(uint32_t(lines) >> 1 | (lines & 1));
+                count = half + half;
+            }
+            fptodp(Float(100.0f) * (count / 262.0f));
+        }
+
+        void beforeWait()
+        {
+            World &w = world();
+            if (!w.frameCountInit)
+            {
+                w.frameCount = 1;
+                w.frameCountInit = 1;
+            }
+            if (!w.oldVCountInit)
+            {
+                w.oldVCount = 0;
+                w.oldVCountInit = 1;
+            }
+            if (w.frameCount == 0)
+                lineTime(-int(w.hCount));
+            // (the port's: its visibility queries answered, in place of the original's depth read back from the GS)
+            bozo_native_instruction(g_machine.ram, g_machine.ctx, g_machine.rt, 0x12d268);
+            Pointer<uint32_t> late(0x2a2404); // a field ended before the frame did
+            *late = 0;
+            if (w.oldVCount != uint64_t(int64_t(int(w.vcount))))
+                *late = 1;
+            if (w.mgWaitVSync)
+                w.oldVCount = int(w.vcount);
+        }
+
+        void afterWait()
+        {
+            World &w = world();
+            w.oldVCount = int(w.vcount);
+            if (!w.captureInit)
+            {
+                w.capture = 0;
+                w.captureInit = 1;
+            }
+            if (!w.captureStartInit)
+            {
+                w.captureStart = 0;
+                w.captureStartInit = 1;
+            }
+            if (w.capture && *Pointer<uint32_t>(0x2a23c8))
+            {
+                StoreImage();
+                w.capture = 0;
+            }
+            if (w.frameCount == 0)
+                lineTime(0);
+            w.frameCount++;
+            if (int(w.frameCount) > 60)
+                w.frameCount = 0;
+            if (!w.captureFrameInit)
+            {
+                w.captureFrame = 0;
+                w.captureFrameInit = 1;
+            }
+            w.captureFrame++;
+            Pointer<uint32_t> field(0x2a23b0); // the buffer drawn next
+            *field = *field == 0;
+        }
+    }
+
     // MGEndFrame(): it calls fptodp, sceVif1PkEnd, sceVif1PkTerminate, sceGsSyncPath, printf, Exit,
     // CDataAlloc2_1_::Alloc, FlushCache and others.
+    // It waits for the field's end, where a save state is taken: it goes on from there, its frame the original's.
     DC_ROUTINE(0x12d100, "MGEndFrame__Fv", calls, none)
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
                                                                     {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (call.from != 0x12d494)
         {
-        case 0x12d1c8: goto L12d1c8;
-        case 0x12d1ec: goto L12d1ec;
-        case 0x12d1f8: goto L12d1f8;
-        case 0x12d208: goto L12d208;
-        case 0x12d220: goto L12d220;
-        case 0x12d23c: goto L12d23c;
-        case 0x12d25c: goto L12d25c;
-        case 0x12d268: goto L12d268;
-        case 0x12d330: goto L12d330;
-        case 0x12d340: goto L12d340;
-        case 0x12d39c: goto L12d39c;
-        case 0x12d3a8: goto L12d3a8;
-        case 0x12d3bc: goto L12d3bc;
-        case 0x12d3cc: goto L12d3cc;
-        case 0x12d3e4: goto L12d3e4;
-        case 0x12d274: goto L12d274;
-        case 0x12d494: goto L12d494;
-        case 0x12d4ec: goto L12d4ec;
-        case 0x12d568: goto L12d568;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().frameCountInit)));
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 1;
-            world().frameCount = r[2].uw[0];
-            reinterpret_cast<uint8_t &>(world().frameCountInit) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().oldVCountInit)));
-        if (r[2].ud[0] == 0)
-        {
-            world().oldVCount = 0;
-            r[2].ud[0] = 1;
-            reinterpret_cast<uint8_t &>(world().oldVCountInit) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = sx(world().frameCount);
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x10000000;
-            r[3].ud[0] = 0;
-            r[2].ud[0] = sx(r[3].uw[0] - world().hCount);
-            if (sd(r[2].ud[0]) >= 0)
-            {
-                f[0] = r[2].uw[0];
-                f[1] = bozo::ps2f::fromInt(f[0]);
-            }
-            else
-            {
-                r[3].ud[0] = sx(r[2].uw[0] >> 1);
-                r[2].ud[0] = r[2].ud[0] & 0x1;
-                r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-                f[0] = r[3].uw[0];
-                f[1] = bozo::ps2f::fromInt(f[0]);
-                f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-            }
-            f[1] = bozo::fdiv(call.ctx, f[1], 0x43830000u);
-            r[2].ud[0] = 0x42c80000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x111240, 0x12d1c8)) // fptodp
-                return;
-        L12d1c8:
-            r[3].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x298e48;
-            r[5] = r[2];
-        }
-        r[5] = {};
-        goto L12d268;
-        if (call.callGuest(8, 0x120de0, 0x12d1ec)) // sceVif1PkEnd
-            return;
-    L12d1ec:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120c28, 0x12d1f8)) // sceVif1PkTerminate
-            return;
-    L12d1f8:
-        r[4] = {};
-        r[5] = {};
-        if (call.callGuest(8, 0x112f98, 0x12d208)) // sceGsSyncPath
-            return;
-    L12d208:
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x298e58;
-            if (call.callGuest(8, 0x104698, 0x12d220)) // printf
-                return;
-        L12d220:
-            r[3].ud[0] = sx(gpWord(call, -0x742c));
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x298e60;
-            r[5].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-            r[6].ud[0] = sx(word(call, r[3].uw[0]));
-            if (call.callGuest(8, 0x104698, 0x12d23c)) // printf
-                return;
-        L12d23c:
-            r[2].ud[0] = sx(gpWord(call, -0x7464));
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-            r[5].ud[0] = sx(r[3].uw[0] - word(call, r[2].uw[0] + 0x8));
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x298e78;
-            if (call.callGuest(8, 0x104698, 0x12d25c)) // printf
-                return;
-        L12d25c:
-            r[4].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x113f40, 0x12d268)) // Exit
+            call.open(0x60, saves);
+            native(call, beforeWait);
+            call.ctx->r[4].sd[0] = static_cast<int32_t>(world().oldVCount);
+            if (call.callGuest(8, 0x12d070, 0x12d494)) // WaitVSync
                 return;
         }
-    L12d268:
-        // the port's native site (its visibility query batch, dc_native.patches)
-        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12d268))
-            r[16] = bozo::mmi::paddub(r[0], r[0]); // (zero)
-        goto L12d438;
-        for (;;)
-        {
-        L12d274:
-            r[18].ud[0] = sx(r[16].uw[0] << 4);
-            r[2].ud[0] = 0x1c70000;
-            r[2].ud[0] = sx(0x1c751c0u + r[18].uw[0]);
-            r[2].ud[0] = sx(DC_MEMBER(MgPickQuery, on, call.ram, r[2].uw[0]));
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x1c70000;
-                r[20].ud[0] = sx(0x1c751c4u + r[18].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(MgPickQuery, x, call.ram, r[20].uw[0]));
-                r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[3].ud[0]) < 637 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                        goto L12d2d4;
-                }
-                r[3].ud[0] = sx(0xffffffff);
-                r[2].ud[0] = 0x1c70000;
-                r[2].ud[0] = sx(0x1c751ccu + r[18].uw[0]);
-                DC_MEMBER(MgPickQuery, depth, call.ram, r[2].uw[0]) = r[3].uw[0];
-                goto L12d428;
-            L12d2d4:
-                r[2].ud[0] = 0x1c70000;
-                r[19].ud[0] = sx(0x1c751c8u + r[18].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(MgPickQuery, y, call.ram, r[19].uw[0]));
-                r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[3].ud[0]) < 445 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                        goto L12d318;
-                }
-                r[3].ud[0] = sx(0xffffffff);
-                r[2].ud[0] = 0x1c70000;
-                r[2].ud[0] = sx(0x1c751ccu + r[18].uw[0]);
-                DC_MEMBER(MgPickQuery, depth, call.ram, r[2].uw[0]) = r[3].uw[0];
-                goto L12d428;
-            L12d318:
-                r[2].ud[0] = sx(world().workBuffer);
-                DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
-                r[4].ud[0] = sx(world().workBuffer);
-                r[5].ud[0] = 0x800;
-                if (call.callGuest(8, 0x1278a0, 0x12d330)) // CDataAlloc2_1_::Alloc
-                    return;
-            L12d330:
-                r[17] = r[2];
-                r[4] = {};
-                if (call.callGuest(8, 0x1145a0, 0x12d340)) // FlushCache
-                    return;
-            L12d340:
-                r[2].ud[0] = half(call, call.gpRelative(-0x7410));
-                r[2].ud[0] = r[2].ud[0] & 0x1ff;
-                r[5].ud[0] = static_cast<uint64_t>(sd(sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0] << 11) >> 6)) << 48) >> 48);
-                r[8].ud[0] = static_cast<uint64_t>(sd(sx(word(call, r[20].uw[0]) - 0x4) << 48) >> 48);
-                r[9].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[19].uw[0])) >> 1) - 0x4) << 48;
-                r[9].ud[0] = static_cast<uint64_t>(sd(r[9].ud[0]) >> 48);
-                r[2].ud[0] = 0x1c80000;
-                r[4].ud[0] = 0x1c7a7c0;
-                r[6].ud[0] = 0xa;
-                r[7].ud[0] = 0x30;
-                r[10].ud[0] = 8;
-                r[11] = r[10];
-                if (call.callGuest(8, 0x113498, 0x12d39c)) // sceGsSetDefStoreImage
-                    return;
-            L12d39c:
-                r[4] = {};
-                if (call.callGuest(8, 0x1145a0, 0x12d3a8)) // FlushCache
-                    return;
-            L12d3a8:
-                r[2].ud[0] = 0x1c80000;
-                r[4].ud[0] = 0x1c7a7c0;
-                r[5] = r[17];
-                if (call.callGuest(8, 0x113758, 0x12d3bc)) // sceGsExecStoreImage
-                    return;
-            L12d3bc:
-                r[4] = {};
-                r[5] = {};
-                if (call.callGuest(8, 0x112f98, 0x12d3cc)) // sceGsSyncPath
-                    return;
-            L12d3cc:
-                r[3].ud[0] = (sx(word(call, r[17].uw[0])) << 40) >> 40;
-                r[4] = {};
-                goto L12d40c;
-                for (;;)
-                {
-                L12d3e4:
-                    r[2].ud[0] = (sx(word(call, r[17].uw[0] + (r[4].uw[0] << 2))) << 40) >> 40;
-                    r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[3] = r[2];
-                    }
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                L12d40c:
-                    r[2].ud[0] = sd(r[4].ud[0]) < 64 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x12d3e4))
-                        return;
-                }
-                r[2].ud[0] = 0x1c70000;
-                r[2].ud[0] = sx(0x1c751ccu + r[18].uw[0]);
-                DC_MEMBER(MgPickQuery, depth, call.ram, r[2].uw[0]) = r[3].uw[0];
-            }
-        L12d428:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            r[2].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x12d274))
-                return;
-        }
-    L12d438:
-        r[5].ud[0] = sx(gpWord(call, -0x7438));
-        r[4].ud[0] = 0;
-        r[3].ud[0] = 0 + 0x40;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffffbf)) | r[3].ud[0];
-        r[1].ud[0] = 0x10000000;
-        r[16].ud[0] = 0;
-        gpWord(call, -0x73ec) = 0;
-        r[2].ud[0] = world().oldVCount;
-        r[3].ud[0] = sx(world().vcount);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[2].ud[0] = 1;
-            gpWord(call, -0x73ec) = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(world().mgWaitVSync);
-        if (r[2].ud[0] != 0)
-        {
-            world().oldVCount = r[3].ud[0];
-        }
-        r[4].ud[0] = sx(static_cast<uint32_t>(world().oldVCount)); // lw: its low word
-        if (call.callGuest(8, 0x12d070, 0x12d494)) // WaitVSync
-            return;
-    L12d494:
-        world().oldVCount = sx(world().vcount);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().captureInit)));
-        if (r[2].ud[0] == 0)
-        {
-            world().capture = 0;
-            r[2].ud[0] = 1;
-            reinterpret_cast<uint8_t &>(world().captureInit) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().captureStartInit)));
-        if (r[2].ud[0] == 0)
-        {
-            world().captureStart = 0;
-            r[2].ud[0] = 1;
-            reinterpret_cast<uint8_t &>(world().captureStartInit) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[2].ud[0] = sx(world().capture);
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(gpWord(call, -0x7428));
-            if (r[2].ud[0] != 0)
-            {
-                if (call.callGuest(8, 0x12c800, 0x12d4ec)) // StoreImage
-                    return;
-            L12d4ec:
-                world().capture = 0;
-            }
-        }
-        r[2].ud[0] = sx(world().frameCount);
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x10000000;
-            r[2].ud[0] = sx(0u - r[16].uw[0]);
-            if (sd(r[2].ud[0]) >= 0)
-            {
-                f[0] = r[2].uw[0];
-                f[1] = bozo::ps2f::fromInt(f[0]);
-            }
-            else
-            {
-                r[3].ud[0] = sx(r[2].uw[0] >> 1);
-                r[2].ud[0] = r[2].ud[0] & 0x1;
-                r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-                f[0] = r[3].uw[0];
-                f[1] = bozo::ps2f::fromInt(f[0]);
-                f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-            }
-            f[1] = bozo::fdiv(call.ctx, f[1], 0x43830000u);
-            r[2].ud[0] = 0x42c80000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x111240, 0x12d568)) // fptodp
-                return;
-        L12d568:
-            r[3].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x298e88;
-            r[5] = r[2];
-        }
-        world().frameCount = world().frameCount + 0x1;
-        r[2].ud[0] = sx(world().frameCount);
-        r[1].ud[0] = sd(r[2].ud[0]) < 61 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            world().frameCount = 0;
-        }
-        r[2].ud[0] = sx(gpWord(call, -0x7440));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75420;
-        }
-        else
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75330;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7428))));
-        r[2].ud[0] = 0 < sx(gpWord(call, -0x73ec)) ? 1 : 0;
-        r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[7].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
-        r[5].ud[0] = 0x800;
-        r[6] = r[5];
-        r[4] = {};
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c752d0;
-        r[5].ud[0] = sx(gpWord(call, -0x7440));
-        r[4].ud[0] = sx(world().dmaCh2);
-        r[5] = {};
-        r[6] = {};
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().captureFrameInit)));
-        if (r[2].ud[0] == 0)
-        {
-            world().captureFrame = 0;
-            r[2].ud[0] = 1;
-            reinterpret_cast<uint8_t &>(world().captureFrameInit) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        world().captureFrame = world().captureFrame + 0x1;
-        r[4].ud[0] = 1;
-        r[5].ud[0] = sx(gpWord(call, -0x7438));
-        r[4].ud[0] = 0;
-        r[3].ud[0] = 0 + 0x40;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffffbf)) | r[3].ud[0];
-        r[4] = {};
-        r[4].ud[0] = sx(gpWord(call, -0x7438));
-        r[5].ud[0] = 0;
-        r[3].ud[0] = 0 < sx(gpWord(call, -0x7440)) ? 1 : 0;
-        r[3].ud[0] = (r[3].ud[0] ^ 0x1) & 0xff;
-        gpWord(call, -0x7440) = r[3].uw[0];
+        native(call, afterWait);
         call.close(0x60, saves);
     }
-    DC_RESUMES(0x12d100, 0x12d1c8, 0x12d1ec, 0x12d1f8, 0x12d208, 0x12d220, 0x12d23c, 0x12d25c, 0x12d268, 0x12d330,
-               0x12d340, 0x12d39c, 0x12d3a8, 0x12d3bc, 0x12d3cc, 0x12d3e4, 0x12d274, 0x12d494, 0x12d4ec, 0x12d568);
+    DC_RESUMES(0x12d100, 0x12d494);
     DC_WAITS(0x12d100); // WaitVSync: the vblank's time, not its own
 
     // MGSetWindowRect(): it calls GetVif1Packet, sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,

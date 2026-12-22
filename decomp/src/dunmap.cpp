@@ -470,7 +470,7 @@ namespace dc::game
         Frame<0x260> frame;
         World &w = world();
         CCamera_GetPos(a1, frame + 0x120);
-        CCamera_GetRef(a1, frame + 0x140);
+        CCamera_GetRef.from(0x1c2708)(a1, frame + 0x140);
         Pointer<FVector>(frame + 0x130)->x = (asFloat(Pointer<FVector>(frame + 0x140)->x) - asFloat(Pointer<FVector>(frame + 0x120)->x)).bits;
         Member(FVector, y, frame + 0x134) = (asFloat(Member(FVector, y, frame + 0x144)) - asFloat(Member(FVector, y, frame + 0x124))).bits;
         Member(FVector, z, frame + 0x138) = (asFloat(Member(FVector, z, frame + 0x148)) - asFloat(Member(FVector, z, frame + 0x128))).bits;

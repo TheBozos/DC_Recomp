@@ -31,6 +31,7 @@ namespace dc::decomp
             bool inner;            // called by itself
             Level *up;             // the native routine under it
             bool recursed = false; // has called itself
+            uint32_t from = 0, told[2] = {0, 0}; // the call it makes, for the port's hooks (Function::from)
         };
         Level *level = nullptr;
     };

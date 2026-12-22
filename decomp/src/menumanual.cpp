@@ -96,11 +96,9 @@ namespace dc::game
         bool clearWindows(const Call &call, uint32_t head, bool resumed)
         {
             auto &r = call.ctx->r;
-            if (!resumed)
-                r[5] = r[0];
+            r[5] = r[0];
             for (;;)
             {
-                if (!resumed)
                 {
                     r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
                     if (r[2].ud[0] == 0)
@@ -108,8 +106,7 @@ namespace dc::game
                     if (call.checkpoint(32, head))
                         return true;
                 }
-                resumed = false;
-                r[4].ud[0] = sx(0xffffffff);
+                                r[4].ud[0] = sx(0xffffffff);
                 r[3].ud[0] = sx(r[5].uw[0] << 2);
                 r[2].ud[0] = kA;
                 r[2].ud[0] = sx(0x1da51f0u + r[3].uw[0]);
@@ -202,373 +199,141 @@ namespace dc::game
     // file's pack) loaded, the menu buffer placed after the file, the manual's message object reset (windows, its
     // font, the "manual" text from the pack, message 100) and the second object's too (its buffer, the menu's
     // height); the manual then loaded. Whether it is.
-    DC_ROUTINE(0x233f00, "SetManualMsgBuffer__Fv", calls, v0)
+    DC_FUNCTION(0x233f00, "SetManualMsgBuffer__Fv", int, SetManualMsgBuffer, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        const auto sp = [&] { return call.sp(); };
-        switch (call.from)
+        Frame<0x80> frame;
+        World &w = world();
+        if (!*Pointer<int16_t>(0x1daa876) && !ReadBGSync())
         {
-        case 0x233f28: goto synced;
-        case 0x233f3c: goto file;
-        case 0x233f50: goto copy;
-        case 0x233fb0: goto packed;
-        case 0x233fcc: goto deleted;
-        case 0x233fdc: goto blockSynced;
-        case 0x233ff4: goto loaded;
-        case 0x234068: goto tabled;
-        case 0x234098: goto windows1;
-        case 0x2340c4: goto lines1;
-        case 0x234118: goto pairs1;
-        case 0x23414c: goto preset1;
-        case 0x234154: goto language;
-        case 0x234164: goto font;
-        case 0x2341a0: goto windows2;
-        case 0x2341dc: goto text;
-        case 0x2341f0: goto buffered;
-        case 0x234218: goto made;
-        case 0x2342a4: goto tabled2;
-        case 0x2342f0: goto windows3;
-        case 0x234324: goto lines2;
-        case 0x2343a4: goto pairs2;
-        case 0x2343f0: goto preset2;
-        case 0x23440c: goto buffered2;
-        case 0x234434: goto windows4;
-        default: break;
+            Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+            int i = 0x2957a0;
+            int i2 = frame + 0x30;
+            int i3 = 2;
+            do
+            {
+                Quad quad = *Pointer<Quad>(i);
+                i += 16;
+                i3--;
+                *Pointer<Quad>(i2) = quad;
+                i2 += 16;
+            } while (turn(i3 > 0));
+            *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+            int n = *Pointer<int16_t>(0x1daa870);
+            *Pointer<uint32_t>(frame + 0x34) = n;
+            *Pointer<uint32_t>(frame + 0x40) = n;
+            int n2 = frame + 0x60;
+            Quad quad2 = *Pointer<Quad>(0x2957e0);
+            *Pointer<Quad>(n2) = *Pointer<Quad>(0x2957d0);
+            *Pointer<Quad>(n2 + 16) = quad2;
+            *Pointer<uint32_t>(frame + 0x3c) = GetPackFile2(readBGFile->data, n2, 0);
+            CTextureManager_DeleteTextureBlock(kTextures, *Pointer<int16_t>(0x1daa870));
+            CTextureManager_CleanUpTextureList(kTextures);
+            CTextureManager_LoadTextureBlockEX(kTextures, -1, frame + 0x30);
+            *Pointer<uint32_t>(0x1daa8a0) = readBGFile->data + ((int(readBGFile->size) >> 4) << 4) + 16;
+            Pointer<ClsMes> manualMes(w.manualMes);
+            uint32_t n3 = manualMes.address;
+            Pointer<ClsMes>(n3)->cols = 70;
+            Pointer<ClsMes>(n3)->rows = 10;
+            Pointer<ClsMes>(n3)->lineCount = 0;
+            Pointer<ClsMes>(n3)->textWidthPx = 0;
+            Pointer<ClsMes>(n3)->textHeightPx = 0;
+            Pointer<ClsMes>(n3)->fade = 0;
+            Pointer<ClsMes>(n3)->fadeIn = 1;
+            Pointer<ClsMes>(n3)->textSpeed = Pointer<ClsMes>(n3)->textSpeedNormal;
+            Pointer<ClsMes>(n3)->pageEnd = 0;
+            Pointer<ClsMes>(n3)->shownChars = 0;
+            Pointer<ClsMes>(n3)->entriesDone = 0;
+            Pointer<ClsMes>(n3)->pageStart = 0;
+            Pointer<ClsMes>(n3)->pageLast = 0;
+            ClsMes_InitMesWinTbl(manualMes);
+            manualMes->clutDefault = manualMes->clutNow;
+            manualMes->waitFrames = 0;
+            manualMes->pageFrames = 0;
+            manualMes->pageAutoFrames = 0;
+            manualMes->mesId = -1;
+            manualMes->alpha = 128;
+            for (int i4 = 0; turn(i4 < 10); i4++)
+                manualMes->textVars[i4] = -1;
+            for (int i5 = 0; turn(i5 < 8); i5++)
+                manualMes->numbers[i5] = 0;
+            manualMes->number = 0;
+            manualMes->numberSigned = 0;
+            manualMes->numberZero = 1;
+            manualMes->numberNarrow = 0;
+            manualMes->extraW = -1;
+            manualMes->extraH = -1;
+            manualMes->cursorLine = -1;
+            manualMes->cursorY = 0;
+            manualMes->cursorOnly = 0;
+            for (int i6 = 0; turn(i6 < 10); i6++)
+            {
+                Pointer<ClsMes> clsMes((i6 << 3) + manualMes.address);
+                clsMes->lines[0].x = -1;
+                clsMes->lines[0].y = -1;
+            }
+            ClsMes_Preset(w.manualMes, 4);
+            int menuCommonFontW = GetMenuCommonFontW(GetMenuLangFlag(), -1);
+            Pointer<ClsMes>(w.manualMes)->cellW = menuCommonFontW;
+            Pointer<ClsMes>(w.manualMes)->cellH = 22;
+            Pointer<ClsMes>(w.manualMes)->fontTexture = 26;
+            Pointer<ClsMes>(w.manualMes)->glyphBuf = *Pointer<uint32_t>(0x1da2340);
+            for (int i7 = 0; turn(i7 < 10); i7++)
+                Pointer<ClsMes>(w.manualMes)->textVars[i7] = -1;
+            int packFile2 = GetPackFile2(readBGFile->data, 0x29f348, 0);
+            ClsMes_SetBuff(w.manualMes, packFile2);
+            Pointer<ClsMes>(w.manualMes)->mesId = -1;
+            Pointer<ClsMes>(w.manualMes)->fitToText = 1;
+            ClsMes_MakeMesWin(w.manualMes, 100);
+            *Pointer<uint32_t>(0x1da3b28) = 70;
+            *Pointer<uint32_t>(0x1da3b2c) = 10;
+            *Pointer<uint32_t>(0x1da3b30) = 0;
+            *Pointer<uint32_t>(0x1da3b34) = 0;
+            *Pointer<uint32_t>(0x1da3b38) = 0;
+            *Pointer<uint32_t>(0x1da3ba0) = 0;
+            *Pointer<uint32_t>(0x1da3ba4) = 1;
+            *Pointer<uint32_t>(0x1da3bb4) = *Pointer<uint32_t>(0x1da3bb8);
+            *Pointer<uint32_t>(0x1da3bbc) = 0;
+            *Pointer<uint32_t>(0x1da3bc4) = 0;
+            *Pointer<uint32_t>(0x1da3bc8) = 0;
+            *Pointer<uint32_t>(0x1da3bcc) = 0;
+            *Pointer<uint32_t>(0x1da3bd0) = 0;
+            ClsMes_InitMesWinTbl(kMes2);
+            *Pointer<uint32_t>(0x1da51bc) = *Pointer<uint32_t>(0x1da51b8);
+            *Pointer<uint32_t>(0x1da51c0) = 0;
+            *Pointer<uint32_t>(0x1da51c4) = 0;
+            *Pointer<uint32_t>(0x1da51c8) = 0;
+            *Pointer<uint32_t>(0x1da51cc) = -1;
+            *Pointer<uint32_t>(0x1da51e4) = 128;
+            for (int i8 = 0; turn(i8 < 10); i8++)
+                Element(ClsMes, textVars, uint32_t((i8 << 2) + 0x1da51f0)) = -1;
+            for (int i9 = 0; turn(i9 < 8); i9++)
+                Element(ClsMes, numbers, uint32_t((i9 << 2) + 0x1da5218)) = 0;
+            *Pointer<uint32_t>(0x1da5238) = 0;
+            *Pointer<uint32_t>(0x1da523c) = 0;
+            *Pointer<uint32_t>(0x1da5240) = 1;
+            *Pointer<uint32_t>(0x1da5244) = 0;
+            *Pointer<uint32_t>(0x1da5248) = -1;
+            *Pointer<uint32_t>(0x1da524c) = -1;
+            *Pointer<uint32_t>(0x1da5250) = -1;
+            *Pointer<uint32_t>(0x1da5254) = 0;
+            *Pointer<uint32_t>(0x1da5258) = 0;
+            for (int i10 = 0; turn(i10 < 10); i10++)
+            {
+                int n4 = i10 << 3;
+                Pointer<MesLinePos>(n4 + 0x1da5260)->x = -1;
+                Member(MesLinePos, y, uint32_t(n4 + 0x1da5264)) = -1;
+            }
+            ClsMes_Preset(kMes2, 4);
+            *Pointer<uint32_t>(0x1da51dc) = 0;
+            ClsMes_SetBuff(kMes2, packFile2);
+            *Pointer<uint32_t>(0x1da3b24) = 3;
+            *Pointer<uint32_t>(0x1da3b18) = *Pointer<uint32_t>(w.manualMes + 8);
+            for (int i11 = 0; turn(i11 < 10); i11++)
+                Element(ClsMes, textVars, uint32_t((i11 << 2) + 0x1da51f0)) = -1;
+            *Pointer<int16_t>(0x1daa876) = 1;
         }
-        call.open(0x80, saves);
-        r[2].ud[0] = sh(hB(call, kLoaded));
-        if (r[2].ud[0] != 0)
-            goto out;
-        if (call.callGuest(8, kReadBGSync, 0x233f28))
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
-            goto out;
-        r[4] = r[0];
-        if (call.callGuest(8, kGetReadBGFile, 0x233f3c))
-            return;
-    file:
-        // The texture block's description (0x2957A0, 2 quads and a word) to sp + 0x30.
-        r[16] = r[2];
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x2957a0);
-        r[4].ud[0] = sx(sp() + 0x30);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        copy:
-            load128(call, 2, r[5].uw[0]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            store128(call, r[4].uw[0], 2);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x233f50))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = sh(hB(call, kTex0));
-        word(call, sp() + 0x34) = r[2].uw[0];
-        word(call, sp() + 0x40) = r[2].uw[0];
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x2957d0);
-        r[5].ud[0] = sx(sp() + 0x60);
-        load128(call, 3, r[2].uw[0]);
-        load128(call, 2, r[2].uw[0] + 0x10);
-        store128(call, r[5].uw[0], 3);
-        store128(call, r[5].uw[0] + 0x10, 2);
-        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x233fb0))
-            return;
-    packed:
-        word(call, sp() + 0x3c) = r[2].uw[0];
-        r[5].ud[0] = sh(hB(call, kTex0));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, kDeleteTextureBlock, 0x233fcc))
-            return;
-    deleted:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, kTextureBlockSync, 0x233fdc))
-            return;
-    blockSynced:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(sp() + 0x30);
-        if (call.callGuest(8, kLoadTextureBlockEX, 0x233ff4))
-            return;
-    loaded:
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) << 4);
-        r[2].ud[0] = sx((DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]) + r[3].uw[0]) + 0x10);
-        wB(call, kBuffer) = r[2].uw[0];
-        mes(call, 17);
-        {
-            const uint32_t m = r[17].uw[0];
-            r[2].ud[0] = 0x46;
-            DC_FIELD(ClsMes, cols, call.ram, m) = 0x46;
-            r[2].ud[0] = 0xa;
-            DC_FIELD(ClsMes, rows, call.ram, m) = 0xa;
-            DC_FIELD(ClsMes, lineCount, call.ram, m) = 0;
-            DC_FIELD(ClsMes, textWidthPx, call.ram, m) = 0;
-            DC_FIELD(ClsMes, textHeightPx, call.ram, m) = 0;
-            DC_FIELD(ClsMes, fade, call.ram, m) = 0;
-            r[2].ud[0] = 1;
-            DC_FIELD(ClsMes, fadeIn, call.ram, m) = 1;
-            f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, m);
-            DC_FIELD(ClsMes, textSpeed, call.ram, m) = f[0];
-            DC_FIELD(ClsMes, pageEnd, call.ram, m) = 0;
-            DC_FIELD(ClsMes, shownChars, call.ram, m) = 0;
-            DC_FIELD(ClsMes, entriesDone, call.ram, m) = 0;
-            DC_FIELD(ClsMes, pageStart, call.ram, m) = 0;
-            DC_FIELD(ClsMes, pageLast, call.ram, m) = 0;
-        }
-        r[4] = r[17];
-        if (call.callGuest(8, kInitMesWinTbl, 0x234068))
-            return;
-    tabled:
-        DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]);
-        DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffff;
-        r[2].ud[0] = 0x80;
-        DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x234098))
-                return;
-        windows1:
-            r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        r[3] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2340c4))
-                return;
-        lines1:
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
-            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708) = 0;
-            r[3].ud[0] = sx(r[3].uw[0] + 1);
-        }
-        DC_FIELD(ClsMes, number, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, numberSigned, call.ram, r[17].uw[0]) = 0;
-        r[2].ud[0] = 1;
-        DC_FIELD(ClsMes, numberZero, call.ram, r[17].uw[0]) = 1;
-        DC_FIELD(ClsMes, numberNarrow, call.ram, r[17].uw[0]) = 0;
-        r[2].ud[0] = sx(0xffffffff);
-        DC_FIELD(ClsMes, extraW, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_FIELD(ClsMes, extraH, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_FIELD(ClsMes, cursorLine, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_FIELD(ClsMes, cursorY, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, cursorOnly, call.ram, r[17].uw[0]) = 0;
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x234118))
-                return;
-        pairs1:
-            r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
-            DC_MEMBER(ClsMes, lines[0].x, call.ram, r[2].uw[0] + 0x1750) = r[3].uw[0];
-            DC_MEMBER(ClsMes, lines[0].y, call.ram, r[2].uw[0] + 0x1754) = r[3].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        mes(call, 4);
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, kPreset, 0x23414c))
-            return;
-    preset1:
-        if (call.callGuest(8, kGetMenuLangFlag, 0x234154))
-            return;
-    language:
-        r[4] = r[2];
-        r[5].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetMenuCommonFontW, 0x234164))
-            return;
-    font:
-        mes(call, 3);
-        DC_FIELD(ClsMes, cellW, call.ram, r[3].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = 0x16;
-        mes(call, 2);
-        DC_FIELD(ClsMes, cellH, call.ram, r[2].uw[0]) = 0x16;
-        r[3].ud[0] = 0x1a;
-        mes(call, 2);
-        DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]) = 0x1a;
-        r[3].ud[0] = sx(wA(call, 0x2340));
-        mes(call, 2);
-        DC_FIELD(ClsMes, glyphBuf, call.ram, r[2].uw[0]) = r[3].uw[0];
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2341a0))
-                return;
-        windows2:
-            mes(call, 5);
-            r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[5].uw[0]);
-            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29f348);
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x2341dc))
-            return;
-    text:
-        r[16] = r[2];
-        mes(call, 4);
-        r[5] = r[16];
-        if (call.callGuest(8, kSetBuff, 0x2341f0))
-            return;
-    buffered:
-        r[3].ud[0] = sx(0xffffffff);
-        mes(call, 2);
-        DC_FIELD(ClsMes, mesId, call.ram, r[2].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = 1;
-        mes(call, 2);
-        DC_FIELD(ClsMes, fitToText, call.ram, r[2].uw[0]) = 1;
-        mes(call, 4);
-        r[5].ud[0] = 0x64;
-        if (call.callGuest(8, kMakeMesWin, 0x234218))
-            return;
-    made:
-        r[2].ud[0] = 0x46;
-        wA(call, 0x3b28) = 0x46;
-        r[2].ud[0] = 0xa;
-        wA(call, 0x3b2c) = 0xa;
-        wA(call, 0x3b30) = 0;
-        wA(call, 0x3b34) = 0;
-        wA(call, 0x3b38) = 0;
-        wA(call, 0x3ba0) = 0;
-        r[2].ud[0] = 1;
-        wA(call, 0x3ba4) = 1;
-        f[0] = wA(call, 0x3bb8);
-        wA(call, 0x3bb4) = f[0];
-        wA(call, 0x3bbc) = 0;
-        wA(call, 0x3bc4) = 0;
-        wA(call, 0x3bc8) = 0;
-        wA(call, 0x3bcc) = 0;
-        wA(call, 0x3bd0) = 0;
-        mes2(call);
-        if (call.callGuest(8, kInitMesWinTbl, 0x2342a4))
-            return;
-    tabled2:
-        r[2].ud[0] = sx(wA(call, 0x51b8));
-        wA(call, 0x51bc) = r[2].uw[0];
-        wA(call, 0x51c0) = 0;
-        wA(call, 0x51c4) = 0;
-        wA(call, 0x51c8) = 0;
-        wA(call, 0x51cc) = 0xffffffffu;
-        r[2].ud[0] = 0x80;
-        wA(call, 0x51e4) = 0x80;
-        if (clearWindows(call, 0x2342f0, false))
-            return;
-        goto lines2Start;
-    windows3:
-        if (clearWindows(call, 0x2342f0, true))
-            return;
-    lines2Start:
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x234324))
-                return;
-        lines2:
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = kA;
-            r[2].ud[0] = sx(0x1da5218u + r[3].uw[0]);
-            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        wA(call, 0x5238) = 0;
-        wA(call, 0x523c) = 0;
-        r[2].ud[0] = 1;
-        wA(call, 0x5240) = 1;
-        wA(call, 0x5244) = 0;
-        r[2].ud[0] = sx(0xffffffff);
-        wA(call, 0x5248) = r[2].uw[0];
-        wA(call, 0x524c) = r[2].uw[0];
-        wA(call, 0x5250) = r[2].uw[0];
-        wA(call, 0x5254) = 0;
-        wA(call, 0x5258) = 0;
-        r[4] = r[0];
-        for (;;)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2343a4))
-                return;
-        pairs2:
-            r[3].ud[0] = sx(0xffffffff);
-            r[5].ud[0] = sx(r[4].uw[0] << 3);
-            r[2].ud[0] = kA;
-            r[2].ud[0] = sx(0x1da5260u + r[5].uw[0]);
-            DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = kA;
-            r[2].ud[0] = sx(0x1da5264u + r[5].uw[0]);
-            DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        mes2(call);
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, kPreset, 0x2343f0))
-            return;
-    preset2:
-        wA(call, 0x51dc) = 0;
-        mes2(call);
-        r[5] = r[16];
-        if (call.callGuest(8, kSetBuff, 0x23440c))
-            return;
-    buffered2:
-        r[2].ud[0] = 3;
-        wA(call, 0x3b24) = 3;
-        mes(call, 2);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 8));
-        wA(call, 0x3b18) = r[2].uw[0];
-        if (clearWindows(call, 0x234434, false))
-            return;
-        goto cleared;
-    windows4:
-        if (clearWindows(call, 0x234434, true))
-            return;
-    cleared:
-        r[2].ud[0] = 1;
-        hB(call, kLoaded) = 1;
-    out:
-        r[2].ud[0] = sh(hB(call, kLoaded));
-        call.close(0x80, saves);
+        return *Pointer<int16_t>(0x1daa876);
     }
-    DC_RESUMES(0x233f00, 0x233f28, 0x233f3c, 0x233f50, 0x233fb0, 0x233fcc, 0x233fdc, 0x233ff4, 0x234068, 0x234098,
-        0x2340c4, 0x234118, 0x23414c, 0x234154, 0x234164, 0x2341a0, 0x2341dc, 0x2341f0, 0x234218, 0x2342a4, 0x2342f0,
-        0x234324, 0x2343a4, 0x2343f0, 0x23440c, 0x234434);
 
     // void ExitManualMenu(): the manual's three textures deleted, the second object's window closed and the
     // manual's message hidden.

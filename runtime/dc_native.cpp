@@ -2894,6 +2894,30 @@ namespace dc::native
             }
             setRegU64(ctx, 2, flags);
         }
+        // CCamera::GetRef (0x1246A0: a0 the camera, a1 the point looked at, out), for one call of CDungeonMap::DrawMap
+        // (0x1C2690, back at 0x1C2708), which skips the map cells a cell (160) from the eye or more whose centre is behind
+        // the point looked at: the party, some way in front of the camera. 4:3 showed a sliver of the hole at most, the
+        // wider frame's sides a wedge of missing ground. Widescreen gives it a point just before the eye, the same way:
+        // the cells behind the eye are skipped, which no part of the frame shows (a cell's corners are 113.2 from its
+        // centre: 45 degrees off the view at least, more than the 16:9 frame's sides are). DrawMap uses the point for that alone.
+        constexpr uint32_t kGetRef = 0x001246A0u, kDrawMapRef = 0x001C2708u;
+        RecompiledFunction g_getRef = nullptr;
+        void getRefHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
+        {
+            const uint32_t camera = getRegU32(ctx, 4), out = getRegU32(ctx, 5);
+            if (!g_wideFrame || getRegU32(ctx, 31) != kDrawMapRef)
+            {
+                g_getRef(rdram, ctx, runtime);
+                return;
+            }
+            for (uint32_t i = 0; i < 4u; ++i)
+            {
+                const float eye = rdf(rdram, camera + 0x260u + 4u * i), ref = rdf(rdram, camera + 0x270u + 4u * i);
+                const float point = i < 3u ? eye + (ref - eye) / 64.0f : ref;
+                std::memcpy(const_cast<uint8_t *>(gameBytes(rdram, out + 4u * i, 4u)), &point, 4u);
+            }
+            ctx->pc = getRegU32(ctx, 31);
+        }
         // MGFillBox (0x12FA70: a0 the rectangle, x, y, w, h in 1/16 pixels; a1..a4 the colour): an alpha-blended sprite
         // (PRIM ABE with the game's ALPHA, (Cs - Cd) As + Cd), Z test ALWAYS, Z not written.
         void fillBoxHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
@@ -3001,6 +3025,10 @@ namespace dc::native
             Corner c[4] = {given[0], given[1], given[2], given[3]};
             const float gameLo = std::min({c[0].x, c[1].x, c[2].x, c[3].x}) - 1728.0f;
             const float gameHi = std::max({c[0].x, c[1].x, c[2].x, c[3].x}) - 1728.0f;
+            // The menus' help window (MyMenuHelpWinDraw, 0x152930) with no text is parked left of the game's frame (the
+            // load screen's, x -36..-4): the sides of the wider frame showed its empty box. Outside the frame, not drawn.
+            if (g_wideFrame && g_2dCallerSeen >= 0x00152930u && g_2dCallerSeen < 0x00152CB0u && (gameHi <= 0.0f || gameLo >= 640.0f))
+                return;
             const bool whole = g_wideFrame && wholeSpan(gameLo, gameHi);
             auto stretch = [&]() {
                 for (Corner &k : c)
@@ -5141,6 +5169,8 @@ namespace dc::native
         {
             registry.registerFunction(0x00130000u, &clearScreenHook);
             registry.registerFunction(0x0012EA40u, &clipVertexHook); // culls against the frame's width (widescreen)
+            if ((g_getRef = originalOf(runtime, kGetRef))) // DrawMap's cells beside the party (widescreen)
+                registry.registerFunction(kGetRef, &getRefHook);
             if ((g_miniMap = originalOf(runtime, kMiniMap)))
                 registry.registerFunction(kMiniMap, &miniMapHook);
             registry.registerFunction(0x0012FD30u, &clearZHook);

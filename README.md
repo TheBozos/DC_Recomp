@@ -28,7 +28,7 @@ BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallbac
 
 ## For players (Windows and Linux)
 
-Download **`DC_Recomp-0.8.6-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
+Download **`DC_Recomp-0.9.0-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
 check its `.sha256`, and extract it to a writable folder such as `D:\Games\DC_Recomp_Bozo`.
 Open **DC Launcher.exe**, select your own USA disc image (`.iso` or `.bin`/`.cue`), click **Prepare the game**,
 then **Play**. Preparation runs locally with the bundled offline tools; no developer software is needed.
@@ -50,7 +50,7 @@ same build (its setup step), show the language and video settings on the game's 
 set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
 copy `mc0` across to bring saves from DC Launcher.
 
-**Linux.** Download `DC_Recomp-0.8.6-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
+**Linux.** Download `DC_Recomp-0.9.0-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
 (`dc-launcher`), our code and the SDL3 and Dear ImGui sources, but no compiler: the game is built with your system's.
 Install GCC, CMake, Ninja, pkg-config, Python 3 and the FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL
 and audio development files; on Debian or Ubuntu:
@@ -98,6 +98,7 @@ BozoEngine supplies the runtime, native SDK services, renderer and mixer.
 | Layer | |
 |---|:---:|
 | Main EE functions and both overlays statically recompiled to C++ | ✅ |
+| The game's own 3,943 routines decompiled to readable C++ ([decomp/](decomp/README.md)), its variables in native structures | ✅ |
 | Five sound libraries relocated and recompiled offline, without a firmware bootstrap | ✅ |
 | Pad and memory-card calls answered through native SDK services | ✅ |
 | Compiled sound drivers and native libsd/mixer; no SPU2 emulator | ✅ |
@@ -237,7 +238,7 @@ pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,ffmpeg,libarch
 with VSync enabled. **F8** captures a frame when a capture directory is configured.
 
 **Save states:** **F5** saves the whole game at that moment into the selected slot, **F7** loads it back, **F6** /
-**Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. States made by 0.8.6 load in this version; a newer
+**Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. States made by 0.8.6 load in 0.9.0; a newer
 version's state does not load in an older one (the game says so and carries on). For progress you want to keep, use the
 game's own memory-card saves. `--save-state FILE --save-state-at FRAME` and
 `--load-state FILE [--load-state-at FRAME]` do the same from the command line.
@@ -350,7 +351,7 @@ licences and corresponding toolchain sources, and audits the archives for game d
 ```bash
 python tools/make_build_kit.py --out D:/dc_kit/kit
 scripts/bench_run.sh --alone 20 "release package" python tools/make_release.py \
-    --version 0.8.6 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
+    --version 0.9.0 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
 ```
 
 Only committed source is exported. Follow [the release checklist](docs/RELEASE_CHECKLIST.md) before publishing;

@@ -43,6 +43,7 @@
 #include "bozo/net/netplay_tab.h"
 #endif
 #include "dc/decomp/guest.h"
+#include "dc_build_identity.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 namespace dc
@@ -243,6 +244,7 @@ int main(int argc, char **argv)
     bozo::net::NetplayOptions netOptions;
     netOptions.gameTag = options.gameTag;
     netOptions.portVersion = DC_PORT_VERSION;
+    netOptions.buildHash = DC_BUILD_IDENTITY; // not the program's bytes: each player's is compiled on their own PC
     // The game's variables are no longer in EE RAM: hashed with it (their bytes and addresses, no pointers or padding).
     netOptions.hashSections = {"dc-world"};
     netOptions.maxPlayers = 4; // co-op: player 1 and three more (dc_coop)

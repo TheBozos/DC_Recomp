@@ -455,7 +455,10 @@ fighting, knocked out and helped up, two floor changes, food, cures, a Limited Z
 masked RAM hash and the hash of the memory past 32 MB, where those players live, must both match. `tools/coop_net.sh`
 runs one of them online, two to four copies on one PC: every copy must end on the same 64 MB, with 0 desyncs
 (`DC_NET_LATE=4`: the guests' games were elsewhere when the host took them in). The session compares the native world
-too, not only EE RAM: `netOptions.hashSections` in `runtime/dc_main.cpp`.
+too, not only EE RAM: `netOptions.hashSections` in `runtime/dc_main.cpp`. Players' settings may differ
+(language, widescreen, camera): online, what the game leaves out of the picture is chosen for the wide frame on every PC.
+Each player's launcher compiles the game, so the host compares `tools/dc_build_identity.py`'s number (the sources, the
+compiler, the kind of build), not the programs' bytes.
 
 Co-op reaches the game's bytes through its own `at`, `get`, `put` and `fill`: a variable of the small data through
 `home` only (a range there, taken from its block with `nativeAt`, is a dead copy: the pause flag written that way left

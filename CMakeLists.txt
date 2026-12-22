@@ -159,6 +159,15 @@ if(WIN32)
 endif()
 target_compile_definitions(dc-headless PRIVATE DC_IMAGE_DIR="${dc_gen}" DC_PORT_VERSION="${PROJECT_VERSION}")
 
+# Online co-op: what two players' builds must share (each is compiled on its own PC: the programs' bytes differ).
+set(dc_identity ${CMAKE_BINARY_DIR}/dc_identity)
+add_custom_target(dc_build_identity BYPRODUCTS ${dc_identity}/dc_build_identity.h
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_build_identity.py ${CMAKE_SOURCE_DIR} ${dc_identity}/dc_build_identity.h
+          "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} ${CMAKE_BUILD_TYPE}"
+  COMMENT "The build's identity, for online co-op" VERBATIM)
+target_include_directories(dc-headless PRIVATE ${dc_identity})
+add_dependencies(dc-headless dc_build_identity)
+
 set(dc_audio_gen ${CMAKE_BINARY_DIR}/dc_audio_gen)
 set(dc_audio_outputs ${dc_audio_gen}/dc_audio_modules.h)
 set(dc_audio_inputs)
@@ -198,8 +207,8 @@ if(DC_WINDOW)
     endif()
     target_include_directories(dc PRIVATE runtime/app)
   endif()
-  target_include_directories(dc PRIVATE ${dc_audio_gen})
-  add_dependencies(dc dc_native_audio)
+  target_include_directories(dc PRIVATE ${dc_audio_gen} ${dc_identity})
+  add_dependencies(dc dc_native_audio dc_build_identity)
   target_compile_definitions(dc PRIVATE DC_WITH_WINDOW DC_IMAGE_DIR="${dc_gen}" DC_PORT_VERSION="${PROJECT_VERSION}")
   if(MINGW)
     target_link_options(dc PRIVATE -static)

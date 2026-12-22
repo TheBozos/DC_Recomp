@@ -337,6 +337,10 @@ namespace dc::native
         bool g_wideFrame = false;
         float frameW() { return g_wideFrame ? 640.0f * 4.0f / 3.0f : 640.0f; }
         float frameLeft() { return 2048.0f - frameW() / 2.0f; }
+        // What the game leaves out for the frame's width: its choices are in its memory (the pieces' and cells' flags), so
+        // online every PC makes them for the wide frame, whichever it shows.
+        bool cullWide() { return g_wideFrame || bozo::net::live(); }
+        float cullHalfW() { return cullWide() ? 640.0f * 4.0f / 3.0f / 2.0f : 320.0f; }
         // A span of the game's 640-wide frame (game x, 0..640) in GS x: the whole frame stays the whole, wider, frame.
         bool wholeSpan(float x0, float x1) { return x0 <= 0.5f && x1 >= 639.5f; }
         float spanLeft(float x0, float x1) { return g_wideFrame && wholeSpan(x0, x1) ? frameLeft() : 1728.0f + x0; }
@@ -3054,7 +3058,7 @@ namespace dc::native
             for (uint32_t k = 0; k < 4u; ++k)
                 in[k] = rdf(rdram, point + k * 4u);
             const float nearW = rdf(rdram, 0x01C756E8u), farW = rdf(rdram, 0x01C756F8u);
-            const float cx = rdf(rdram, 0x01C756D0u), cy = rdf(rdram, 0x01C756D4u), halfW = frameW() / 2.0f;
+            const float cx = rdf(rdram, 0x01C756D0u), cy = rdf(rdram, 0x01C756D4u), halfW = cullHalfW();
             auto flagsAt = [&](const float (&p)[4]) {
                 float out[4];
                 for (int r = 0; r < 4; ++r)
@@ -3095,7 +3099,7 @@ namespace dc::native
         void getRefHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             const uint32_t camera = getRegU32(ctx, 4), out = getRegU32(ctx, 5);
-            if (!g_wideFrame || getRegU32(ctx, 31) != kDrawMapRef)
+            if (!cullWide() || getRegU32(ctx, 31) != kDrawMapRef)
             {
                 g_getRef(rdram, ctx, runtime);
                 return;
@@ -5922,7 +5926,7 @@ namespace dc::native
     void setStatusBlock(bool on) { g_statusBlock = on; }
     void setHostFrame(uint64_t frame) { g_hostFrame.store(frame, std::memory_order_relaxed); }
     // CFrameVu1::DrawVu1's culling bound (runtime/dc_port.cpp): the drawn frame's half width, 320 or 426.67.
-    float modelCullHalfWidth() { return frameW() / 2.0f; }
+    float modelCullHalfWidth() { return cullHalfW(); }
 
     std::string unsaveable()
     {

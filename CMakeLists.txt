@@ -224,6 +224,11 @@ if(DC_ENGINE_TESTS)
   set(PROJECT_SOURCE_DIR "${BOZO_ENGINE_DIR}")
   add_subdirectory("${BOZO_ENGINE_DIR}/tests" engine_tests)
   set(PROJECT_SOURCE_DIR "${dc_project_dir}")
+  # decomp_lib_tmb checks the engine's library against TMB's executable; BOZO_TEST_ELF is Dark Cloud's here (its
+  # bindings on that one are checked at every start: decomp/core/install.cpp).
+  if(NOT CMAKE_VERSION VERSION_LESS 3.28)
+    set_tests_properties(decomp_lib_tmb DIRECTORY "${CMAKE_BINARY_DIR}/engine_tests" PROPERTIES DISABLED TRUE)
+  endif()
   # runtime/dc_native.cpp reads the decomp's native state; the tests have no decompiled routines (tests/dc_decomp_stubs.cpp).
   add_library(dc_decomp_stubs STATIC tests/dc_decomp_stubs.cpp)
   target_include_directories(dc_decomp_stubs PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
@@ -517,7 +522,7 @@ if(DC_ENGINE_TESTS)
       COMMAND bozo-recomp ${fixture_dir}/reference.elf ${fixture_dir} --prefix ${kind}_native
         --symbol-prefix ${kind}_native_ --files 1 --no-comments --externals ${fixture_dir}/reference.externals
         --patches ${fixture_dir}/reference.patches
-      DEPENDS bozo-recomp ${dc_gen}/${image}.elf game/${raw_image}.BIN recomp/${image}_native.patches
+      DEPENDS bozo-recomp ${dc_gen}/${image}.elf ${DC_GAME_DIR}/${raw_image}.BIN recomp/${image}_native.patches
               tests/make_overlay_packet_fixture.py tests/overlay_packet_cases.py)
     add_executable(dc-${kind}-packet-tests tests/dc_overlay_packet_tests.cpp ${outputs})
     target_link_libraries(dc-${kind}-packet-tests PRIVATE dc_game bozo_host)
@@ -540,7 +545,7 @@ if(DC_ENGINE_TESTS)
     target_link_options(dc-packet-audit-tests PRIVATE -static)
   endif()
   add_test(NAME dc_native_packet_audit COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_packet_audit.py
-    --root ${CMAKE_SOURCE_DIR} --registry $<TARGET_FILE:dc-packet-audit-tests> --images ${dc_gen})
+    --root ${CMAKE_SOURCE_DIR} --registry $<TARGET_FILE:dc-packet-audit-tests> --images ${dc_gen} --game ${DC_GAME_DIR})
   set(dun_dispatch_dir ${CMAKE_BINARY_DIR}/dun_dispatch_fixture)
   set(dun_dispatch_outputs ${dun_dispatch_dir}/dun_dispatch_000.cpp ${dun_dispatch_dir}/dun_dispatch_table.cpp
       ${dun_dispatch_dir}/dun_dispatch_functions.h ${dun_dispatch_dir}/dispatch_cases.h)

@@ -5,7 +5,7 @@
 ### Changed
 - The game's own code is now decompiled: its 3,943 routines are rewritten as readable C++ (`decomp/`) and run in place
   of the recompiled ones, and the game's own variables live in native structures instead of the emulated PS2 memory.
-  It is meant to play exactly as before: 34 scripted scenarios (towns, dungeons, bosses, shops, georama, fishing,
+  It is meant to play exactly as before: 81 scripted scenarios (towns, dungeons, bosses, shops, georama, fishing,
   menus, saves) end with the same game memory as the original code. A few routines that no scenario reaches were only
   compared with the original by reading, so please report anything that behaves differently.
 - BozoEngine 0.7.60 -> 0.7.91. Among its changes: less stutter at high render scales, steadier sound timing, full

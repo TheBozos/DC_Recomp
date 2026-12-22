@@ -4,7 +4,7 @@
 // routine; DC_SHARED_RESUMES: its labels (externals of the generated code, as DC_RESUMES: tools/dc_bozo_externals.py).
 // Listed by DC_DECOMP_SHARED_LIST=1 (only the library's: a game function that happens to share a library routine's
 // signature, an empty one, stays DC's own).
-// 502 functions.
+// 500 functions.
 #include "dc/decomp/routine.h"
 
 // the C library and runtime (newlib, libm, libgcc, CodeWarrior EH, crt0): 221
@@ -640,8 +640,6 @@ DC_SHARED_RESUMES(0x115560, 0x115578);
 DC_SHARED(0x115588, "QueueInit", "QueueInit");
 DC_SHARED(0x1155b0, "QueuePeekWriteDone", "QueuePeekWriteDone");
 DC_SHARED(0x1155f0, "QueuePeekReadDone", "QueuePeekReadDone");
-DC_SHARED(0x115aa8, "kputchar", "kputchar");
-DC_SHARED_RESUMES(0x115aa8, 0x115ab0);
 DC_SHARED(0x115ae0, "deci2Putchar", "deci2Putchar");
 DC_SHARED_RESUMES(0x115ae0, 0x115b20);
 DC_SHARED(0x115b90, "serialPutchar", "serialPutchar");
@@ -795,7 +793,6 @@ DC_SHARED(0x122130, "sceVu0ClipScreen", "sceVu0ClipScreen");
 DC_SHARED(0x122178, "sceVu0ClipScreen3", "sceVu0ClipScreen3");
 DC_SHARED(0x1221d8, "sceVu0ClipAll", "sceVu0ClipAll");
 DC_SHARED_RESUMES(0x1221d8, 0x1221fc);
-DC_SHARED(0x122268, "sceVpu0Reset", "sceVpu0Reset");
 
 // the C++ runtime (CodeWarrior): 18
 DC_SHARED(0x1222d0, "__construct_array", "__construct_array");

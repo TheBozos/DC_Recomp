@@ -392,7 +392,7 @@ whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by d
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_COVERAGE_ARGS` more `dc-headless` arguments for every run (`"--language fr"`: `attract`, `newgame`, `titleopt`, `titleskip` and `load` in French, German, Italian and Spanish answer the same in none and on, each language's hashes its own). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 81 scenarios and the references reach 3,793 of the 3,821 routines bound (502 of them
+past where its check stops. The 81 scenarios and the references reach 3,793 of the 3,821 routines bound (500 of them
 BozoEngine's shared routines; 110 more are the port's, `DC_REPLACED`); the 28 left are all SDK library routines the game
 links and never calls in play (the CD's streaming, tray and pause, the SIF's ELF loading, `sceVpu0Reset`, the thread
 roots, the exception unwinder). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
@@ -489,8 +489,8 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-Every function of the game whose code runs is decompiled: 3,943 routines. 3,441 are DC's own, in 142 files (2,628 that
-call others, 813 leaves; 3,202 in the main program and 239 in the overlays, 177 in `title` and 62 in `dun`); 502 of
+Every function of the game whose code runs is decompiled: 3,943 routines. 3,443 are DC's own, in 142 files (2,628 that
+call others, 815 leaves; 3,204 in the main program and 239 in the overlays, 177 in `title` and 62 in `dun`); 500 of
 the main program's, its library code, are BozoEngine's shared routines ("Shared library routines"), DC's copies of them
 gone from the tree. 110 of DC's own are `DC_REPLACED`: written and checked, never bound, the port's or the engine's own code answering
 there. Left out are the library functions the engine answers by name and 8 alternate entries ("Next"). The four
@@ -555,10 +555,11 @@ the same layout, one file per class or subsystem.
 The game's library code (newlib, libm, libgcc, the CodeWarrior C++ and exception runtime, the Sony SDK libraries,
 libvu0 and the game's own vector helpers) is the same code TMB and VP2S link. BozoEngine 0.7.89 took DC's hand-written
 copies of it into its own library of shared routines (its `docs/specs/shared-decomp.md`, `runtime/decomp/lib/`), which
-every port binds by masked signature. DC's copies left this tree: `src/shared.cpp` lists the 502 functions whose
-shared routine runs in their place (`DC_SHARED(address, symbol, routine)`: 464 routines, some functions written twice
+every port binds by masked signature. DC's copies left this tree: `src/shared.cpp` lists the 500 functions whose
+shared routine runs in their place (`DC_SHARED(address, symbol, routine)`: 462 routines, some functions written twice
 in the ELF), and what is left of `src/clib.cpp`, `src/syslib.cpp` and `src/vector.cpp` is what the engine or the port
-answers anyway (`DC_REPLACED`: the float kernels, the thread and cache calls, the GIF and VIF packet builders) and
+answers anyway (`DC_REPLACED`: the float kernels, the thread and cache calls, the GIF and VIF packet builders), `kputchar`
+and `sceVpu0Reset` (0.7.91's shared ones reach their hardware registers as RAM, which ends the run) and
 `CFrame::PickUpNearPoly`.
 
 At start-up `core/install.cpp` checks the engine's registry, reads the ELF's loaded segments and gp (the original

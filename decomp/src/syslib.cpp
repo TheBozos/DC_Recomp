@@ -2,7 +2,8 @@
 // BozoEngine's shared library routines answer the rest (decomp/src/shared.cpp: libcdvd, libsif's RPC client, libsdr's
 // remote client, the file I/O client, libgraph's set-up...). These are all answered by the engine or the port
 // (DC_REPLACED: the thread and cache calls the engine takes by name, the GIF and VIF packet builders the port's native
-// renderer replaces): written out all the same, never bound.
+// renderer replaces): written out all the same, never bound. But for kputchar and sceVpu0Reset, bound here: BozoEngine
+// 0.7.91's shared ones reach their hardware registers as RAM, which ends the run (the game calls neither in play).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
@@ -18,6 +19,13 @@ namespace dc::game
 
     namespace
     {
+        // A hardware register (INTC_STAT, the serial port's, VIF0's), as the original's lw / sw reach it: through the
+        // engine's memory map, as the generated code does (no view holds one).
+        uint32_t ioWord(const Call &call, uint32_t a) { return bozo::load<uint32_t>(call.ram, call.ctx, call.rt, a); }
+        void setIoWord(const Call &call, uint32_t a, uint32_t v)
+        {
+            bozo::store<uint32_t>(call.ram, call.ctx, call.rt, a, v);
+        }
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
@@ -1381,4 +1389,60 @@ namespace dc::game
     }
     DC_REPLACED(0x121028); // the port's native renderer builds its packets
 
+    // kputchar(): a leaf (no calls).
+    DC_ROUTINE(0x115aa8, "kputchar", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x115ab0: goto L115ab0;
+        default: break;
+        }
+        r[3].ud[0] = 0x10000000;
+        r[3].ud[0] = r[3].ud[0] | 0xf130;
+    L115ab0:
+        r[2].ud[0] = sx(ioWord(call, r[3].uw[0])); // SIO_ISR (0x1000F130): the transmitter busy
+        r[2].ud[0] = r[2].ud[0] & 0x8000;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x115ab0))
+                return;
+            goto L115ab0;
+        }
+        r[3].ud[0] = 0x10000000;
+        r[2].ud[0] = r[4].ud[0] + 0;
+        r[3].ud[0] = r[3].ud[0] | 0xf180;
+        bozo::store<uint8_t>(call.ram, call.ctx, call.rt, r[3].uw[0], static_cast<uint8_t>(r[4].uw[0])); // SIO_TXFIFO
+        return;
+    }
+    DC_RESUMES(0x115aa8, 0x115ab0);
+
+    // sceVpu0Reset(): a leaf (no calls).
+    DC_ROUTINE(0x122268, "sceVpu0Reset", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 0x10000000;
+        r[4].ud[0] = 0x10000000;
+        r[2].ud[0] = r[2].ud[0] | 0x3830;
+        r[4].ud[0] = r[4].ud[0] | 0x3820;
+        setIoWord(call, r[2].uw[0], 0); // VIF0_ERR (0x10003830)
+        r[3].ud[0] = 0x10000000;
+        setIoWord(call, r[4].uw[0], 0); // VIF0_MARK (0x10003820)
+        r[3].ud[0] = r[3].ud[0] | 0x3810;
+        r[2].ud[0] = 1;
+        setIoWord(call, r[3].uw[0], r[2].uw[0]); // VIF0_FBRST (0x10003810): reset
+        r[8].ud[0] = sx(bozo::vu0::readControl(call.ctx, call.rt, 28));
+        r[8].ud[0] = r[8].ud[0] | 0x2;
+        bozo::vu0::writeControl(call.ctx, call.rt, 28, r[8].uw[0]);
+        /* no caches, no pipeline to drain */
+        r[4].ud[0] = 0x250000;
+        r[5].ud[0] = 0x10000000;
+        r[4].ud[0] = 0x250b00;
+        r[5].ud[0] = r[5].ud[0] | 0x4000;
+        lq(call.ram, r[4].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]); // VIF0's FIFO (0x10004000)
+        lq(call.ram, (0x250b10), &r[3]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
+        return;
+    }
 }

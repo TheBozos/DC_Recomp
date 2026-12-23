@@ -68,7 +68,7 @@ namespace dc::game
                 int y2 = fptosi(Float(y) + dunEnterCursorFrame);
                 int x2 = fptosi(204.0f - dunEnterCursorFrame);
                 int y3 = fptosi(Float(y + 24) - dunEnterCursorFrame);
-                copyBytes(values, 0x2941b0, 16);
+                setAll(values, {64, 96, 16, 16});
                 int h = values[3];
                 int w = values[2];
                 int y4 = values[1];
@@ -336,7 +336,7 @@ namespace dc::game
         int menuLangFlag = GetMenuLangFlag();
         dungeon = n + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
         *value2 = y;
-        copyBytes(screenRect, 0x294220, 16);
+        *screenRect = {0, 192, 16, 28};
         if (y + *value3 < top)
             return;
         *value = uint64_t(alpha);

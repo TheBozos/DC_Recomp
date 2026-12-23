@@ -375,7 +375,7 @@ namespace dc::game
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector2, Element(OpFires, size, (OP_FireScale + opObjCount).address), 3, 15.0f);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a2280, 8);
+        setAll(values, {400.0f, 1000.0f});
         DepthOfField(values, 2, 32, 0);
     }
 
@@ -430,7 +430,7 @@ namespace dc::game
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector, Element(OpFires, size, (OP_FireScale + opObjCount).address), 2, 15.0f);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a2288, 8);
+        setAll(values, {400.0f, 1000.0f});
         DepthOfField(values, 2, 32, 0);
     }
 
@@ -491,7 +491,7 @@ namespace dc::game
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector, Element(OpFires, size, (OP_FireScale + opObjCount).address), 3, 15.0f);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a22c0, 8);
+        setAll(values, {400.0f, 1000.0f});
         DepthOfField(values, 2, 32, 0);
     }
 
@@ -1464,7 +1464,7 @@ namespace dc::game
             }
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a2298, 8);
+        setAll(values, {400.0f, 1000.0f});
         return DepthOfField(values, 2, 32, 0);
     }
 
@@ -1509,7 +1509,7 @@ namespace dc::game
             }
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a22a8, 8);
+        setAll(values, {400.0f, 1000.0f});
         return DepthOfField(values, 2, 32, 0);
     }
 
@@ -1547,7 +1547,7 @@ namespace dc::game
             }
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a22b0, 8);
+        setAll(values, {400.0f, 1000.0f});
         return DepthOfField(values, 2, 32, 0);
     }
 }

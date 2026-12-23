@@ -42,8 +42,8 @@ namespace dc::game
         if (!CheckItemThrow(AddressOf(drawTrushItemFrame, items[0]), AddressOf(drawTrushItemFrame, counts[0])) && !g_ItemMenuMode->weaponFlag)
             return;
         int itemCategory = itemMenuMode().board.tab;
-        copyBytes(values, 0x293470, 12);
-        copyBytes(values2, 0x293480, 12);
+        setAll(values, {3, 1, 3});
+        setAll(values2, {0, 3, 4});
         int count = values2[itemCategory];
         int y = 126;
         MenuTextureReload(w.menuTexture);
@@ -153,7 +153,7 @@ namespace dc::game
         Pointer<FMatrix> matrix(frame + 0x50);
         Pointer<FMatrix> matrix2(frame + 0x90);
         Pointer<FMatrix> matrix3(frame + 0xd0);
-        copyBytes(vector, 0x27ead0, 16);
+        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
         CFrame_GetRotation(charaMain().rootFrame, out);
         sceVu0UnitMatrix(matrix2);
         sceVu0RotMatrixY(matrix2, matrix2, out->y);

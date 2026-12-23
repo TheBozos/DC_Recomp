@@ -304,7 +304,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<ScreenRect> screenRect(frame + 0x50);
         World &w = world();
-        copyBytes(screenRect, 0x293e60, 16);
+        *screenRect = {0, 212, 12, 12};
         int n = x + 8;
         int totalCount = editPartsInfo2.as<EditPartRecord>()->totalCount;
         int n2;

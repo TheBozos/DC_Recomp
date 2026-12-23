@@ -817,7 +817,7 @@ namespace dc::game
         auto &acc = ctx->vu0_acc;
         int i = a1.address;
         int n = i;
-        copyBytes(local, 0x250b30, 16);
+        *local = {0.0f, 0.0f, 0.0f, 1.0f};
         int n2 = 0;
         int n3 = 0;
         int flag = 1;

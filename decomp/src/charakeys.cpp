@@ -82,7 +82,7 @@ namespace dc::game
         sound_play(Float(675), 675.3f, motionFrame, 420);
         sound_play(Float(687), 687.3f, motionFrame, 421);
         sound_play(700.0f, 700.3f, motionFrame, 421);
-        copyBytes(vector2, 0x296600, 16);
+        *vector2 = {0.0f, 0.0f, 1.0f, 1.0f};
         CFrame_GetRotation(charaMain().rootFrame, out);
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix, matrix, out->y);
@@ -399,7 +399,7 @@ namespace dc::game
         sound_play(Float(842), 842.3f, motionFrame, 421);
         sound_play(852.0f, 852.3f, motionFrame, 420);
         sound_play(864.0f, 864.3f, motionFrame, 422);
-        copyBytes(vector2, 0x2965d0, 16);
+        *vector2 = {0.0f, 0.0f, 1.0f, 1.0f};
         CFrame_GetRotation(charaMain().rootFrame, out);
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix, matrix, out->y);
@@ -645,7 +645,7 @@ namespace dc::game
                     }
                     if (flag)
                     {
-                        copyBytes(out3, 0x2965e0, 16);
+                        *out3 = {0.0001f, 0.9998f, 0.0001f, 1.0f};
                         sceVu0CopyVector(out2, AddressOf(CharaMain, position));
                         CSHOT_EFFECT_Set(w.dunShotEffect, out2, out3, 0, -1, 0, 0, -1);
                         CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
@@ -848,7 +848,7 @@ namespace dc::game
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
-        copyBytes(out, 0x296610, 16);
+        *out = {0.001f, 1.0f, 0.001f, 1.0f};
         getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out2);
         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         if (motionFrame >= 99.0f && motionFrame <= 102.0f)
@@ -901,7 +901,7 @@ namespace dc::game
             SndSePlay(402, -1, 0);
         if (motionFrame >= Float(481) && motionFrame < 481.4f)
             SndSePlay(403, -1, 0);
-        copyBytes(vector2, 0x296620, 16);
+        *vector2 = {0.0f, 0.0f, 1.0f, 1.0f};
         CFrame_GetRotation(charaMain().rootFrame, out3);
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix, matrix, out3->y);

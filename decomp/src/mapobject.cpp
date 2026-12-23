@@ -685,7 +685,7 @@ namespace dc::game
             return;
         if (!self->shadowFrame)
             return;
-        copyBytes(vector, 0x2540c0, 16);
+        *vector = {0.0f, 1.0f, 0.0f, 0.0f};
         self->vtable->getRotationPtr(self, position);
         CFrame_SetRotation(self->shadowFrame, position->x, position->y, position->z);
         sceVu0CopyVector(position, AddressOf(self, position));

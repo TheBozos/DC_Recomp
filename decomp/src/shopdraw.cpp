@@ -45,7 +45,7 @@ namespace dc::game
         DrawMenu2DSprite(w.shopTexture, Rect(x, y + 1, 96, 27), Rect(208, 192, 96, 28), alpha);
         int buyMoneyCheck = BuyMoneyCheck2();
         int sellMoneyCheck = SellMoneyCheck2() - buyMoneyCheck;
-        copyBytes(screenRect, 0x292820, 16);
+        *screenRect = {0, 220, 12, 12};
         int x2 = 0;
         int y2 = 0;
         if (sellMoneyCheck < 0)
@@ -115,7 +115,7 @@ namespace dc::game
         int x2 = x + 18;
         int y2 = y + 20;
         int x3 = 416;
-        copyBytes(screenRect, 0x292830, 16);
+        *screenRect = {320, 176, 8, 12};
         if (sold)
         {
             x3 = 460;
@@ -134,7 +134,7 @@ namespace dc::game
         Pointer<ScreenRect> screenRect(frame + 0x50);
         World &w = world();
         DrawMenu2DSprite(w.shopTexture, Rect(x + 210, y - 39, 48, 47), Rect(256, 144, 48, 48), alpha);
-        copyBytes(screenRect, 0x292790, 16);
+        *screenRect = {144, 220, 12, 13};
         DrawMenuNumber(number, x + 247, y - 14, w.shopTexture, screenRect, 1, alpha);
         int penX = x + 242;
         int i = 0;
@@ -379,7 +379,7 @@ namespace dc::game
                 commonMenuMes1().fitToText = 0;
             else
             {
-                copyBytes(values4, 0x2a1ff8, 8);
+                setAll(values4, {1302, 1303});
                 int mesId = values[phase];
                 if (commonMenuMes1().mesId != mesId)
                     ClsMes_MakeMesWin(CommonMenuMes1, mesId);
@@ -410,7 +410,7 @@ namespace dc::game
                 int mesId = 1305;
                 uint64_t lang4And5X = chargeShopMesX().lang4And5X;
                 Float lang6X = asFloat(chargeShopMesX().lang6X);
-                copyBytes(values2, 0x292770, 16);
+                setAll(values2, {162, 180, 180, 180, 180, 180, 180, 180});
                 *Pointer<uint64_t>(values2.address + 16) = lang4And5X;
                 *Pointer<uint32_t>(values2.address + 24) = lang6X.bits;
                 atoraNameMes().x = int16_t(values2[shopMenu().language * 2]);

@@ -62,7 +62,7 @@ namespace dc::game
         World &w = world();
         int x = a1;
         Float texture = asFloat(nameTextureInit().texture2);
-        copyBytes(values, 0x2959c0, 8);
+        setAll(values, {0, 0});
         values[2] = texture.bits;
         values[0] = w.nameTexture3;
         values[1] = w.nameTexture2;
@@ -1504,7 +1504,7 @@ namespace dc::game
     {
         Frame<0x20> frame;
         Pointer<int> values(frame + 0x18);
-        copyBytes(values, 0x2a21f8, 8);
+        setAll(values, {0, -1});
         values[0] = world().nameSelect.textureBlock;
         MenuTextureDelete(values);
         CTextureManager_CleanUpTextureList(TexManager);

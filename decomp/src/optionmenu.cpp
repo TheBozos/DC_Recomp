@@ -109,7 +109,7 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<uint32_t> values(frame + 0x38);
-        copyBytes(values, 0x2a2150, 8);
+        setAll(values, {32, 520});
         DrawMenu2DSprite(world().optionTexture, Rect(values[which], 180, 96, 32), Rect(416, (which << 5) + 256, 96, 32), alpha);
     }
 
@@ -373,7 +373,7 @@ namespace dc::game
             int y = fptosi(Float(n4 - 9) + optionBlink);
             int x2 = fptosi(Float(n3 + 20 + n5) - optionBlink);
             int y2 = fptosi(Float(n4 + 17) - optionBlink);
-            copyBytes(values, 0x293f50, 16);
+            setAll(values, {178, 248, 16, 16});
             int h = values[3];
             int w = values[2];
             int y3 = values[1];

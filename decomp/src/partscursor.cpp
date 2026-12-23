@@ -122,7 +122,7 @@ namespace dc::game
         {
             MGGetAmbient(color2);
             MGGetPLight(light, color);
-            copyBytes(color3, 0x26ae80, 16);
+            *color3 = {60.0f, 60.0f, 60.0f, 128.0f};
             MGSetAmbient(color3);
             MGSetPLight(g_mgZeroMatrix, g_mgZeroMatrix);
         }
@@ -280,7 +280,7 @@ namespace dc::game
         Pointer<FVector> out(frame + 0xa0);
         Pointer<FVector> color(frame + 0xb0);
         Pointer<FVector> color2(frame + 0xc0);
-        copyBytes(vector, 0x26ae60, 16);
+        *vector = {50.0f, 300.0f, 500.0f, 800.0f};
         for (int morePart = 0; turn(morePart < 64); morePart++)
         {
             if (self->moreParts[morePart].category == category)
@@ -300,7 +300,7 @@ namespace dc::game
                         if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
-                    copyBytes(color2, 0x26ae70, 16);
+                    *color2 = {32.0f, 32.0f, 128.0f, 128.0f};
                     MGGetAmbient(color);
                     if (self->focusPart == focusPart)
                         MGSetAmbient(color2);

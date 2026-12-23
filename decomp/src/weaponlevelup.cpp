@@ -121,7 +121,7 @@ namespace dc::game
             self->scene++;
             self->timer = 0.0f;
             self->busy = 1;
-            copyBytes(values2, 0x295980, 16);
+            setAll(values2, {0.0f, 0.0f, 1.0f, 1.0f});
             int kind = self->kind - 4;
             if (uint32_t(kind) < 10)
             {
@@ -457,7 +457,7 @@ namespace dc::game
         copyBlock(path, "commenu/effect/", 64, 16);
         Float fileNo8To = asFloat(levelUpEffectFileNo().fileNo8To11);
         int fileNo12To = levelUpEffectFileNo().fileNo12To13;
-        copyBytes(values3, 0x2958b0, 8);
+        setAll(values3, {1.5281886e-36f, 3.8500897e-37f});
         values3[2] = fileNo8To;
         *Pointer<uint16_t>(values3.address + 12) = fileNo12To;
         uint64_t seNo8To = levelUpEffectSeNo().seNo8To11;

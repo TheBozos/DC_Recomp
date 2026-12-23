@@ -320,7 +320,7 @@ namespace dc::game
             image = name.address + n2 + 16 + *Pointer<uint16_t>(name.address + n2 + 28);
             if (kind < 2)
                 clut = image + *Pointer<uint32_t>(name.address + n2 + 24);
-            copyBytes(values, 0x250b70, 16);
+            setAll(values, {0, 0, 0, 0});
             n = *Pointer<uint8_t>(name.address + n2 + 33);
             if (n >= 2)
             {

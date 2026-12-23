@@ -53,7 +53,7 @@ namespace dc::game
         Frame<0x50> frame;
         Pointer<FVector> local(frame + 0x30);
         Pointer<FVector> out(frame + 0x40);
-        copyBytes(local, 0x26b2e0, 16);
+        *local = {0.0f, 0.0f, 0.0f, 0.0f};
         Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt2(args));
         if (!objHDL->kind)
         {
@@ -78,7 +78,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> xyz(frame + 0x30);
         Pointer<FMatrix> lWMatrix(frame + 0x40);
-        copyBytes(xyz, 0x26b2f0, 16);
+        *xyz = {0.0f, 0.0f, 0.0f, 1.0f};
         Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt2(args));
         if (!objHDL->kind)
         {

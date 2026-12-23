@@ -1438,7 +1438,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Frame<0x60> frame;
         Pointer<FVector> vector(frame + 0x50);
         Pointer<ScriptStackData> arg = args;
-        copyBytes(vector, 0x269ba0, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         for (int i = 0; turn(i < argCount); i++)
         {
             Pointer<CCharacter> chara = GetChara(GetStackInt(arg++));
@@ -2112,9 +2112,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix, matrix, xyz->y);
         sceVu0CopyVector(vector, out);
-        copyBytes(pos, 0x269bf0, 16);
+        *pos = {0.0f, 16.0f, 0.0f, 1.0f};
         pos->z = z;
-        copyBytes(ref, 0x269c00, 16);
+        *ref = {0.0f, 15.0f, 0.0f, 1.0f};
         sceVu0ApplyMatrix(pos, matrix, pos);
         sceVu0ApplyMatrix(ref, matrix, ref);
         CCamera_SetPos(camera, pos);
@@ -2151,7 +2151,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             Float angleLimit = 0.0f;
             if (argCount == 2)
                 angleLimit = AngleLimit(GetStackFloat(args + 1));
-            copyBytes(vector, 0x269c10, 16);
+            *vector = {0.0f, 0.0f, 0.0f, 0.0f};
             vector->z = distVector;
             sceVu0UnitMatrix(matrix);
             sceVu0RotMatrixX(matrix2, matrix, angleLimit);
@@ -2219,7 +2219,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         sceVu0SubVector(delta, ref, pos);
         delta->y = 0.0f;
         Float distVector = DistVector(delta);
-        copyBytes(vector, 0x269c20, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         vector->z = distVector;
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix2, matrix, worldRotY);
@@ -3137,7 +3137,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         chara->vtable->getPositionPtr(chara, out);
         if (chara->rootFrame)
         {
-            copyBytes(local, 0x269c40, 16);
+            *local = {0.0f, 0.0f, 0.0f, 1.0f};
             Pointer<CFrame> frame2 = CFrame_SearchFrame(chara->rootFrame, "sao");
             if (frame2)
                 CFrame_GetWorldPosition(frame2, out, local);

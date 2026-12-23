@@ -2569,7 +2569,7 @@ namespace dc::game
         Pointer<FVector> local(frame + 0xb0);
         Pointer<FMatrix> lWMatrix(frame + 0xc0);
         Pointer<FMatrix> lWMatrix2(frame + 0x100);
-        copyBytes(local, 0x27a0a0, 16);
+        *local = {0.0f, 0.0f, 0.0f, 0.0f};
         if (mapNumber != 1)
         {
             int mainTurns;

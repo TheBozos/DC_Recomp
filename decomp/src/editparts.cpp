@@ -605,7 +605,7 @@ namespace dc::game
                 editPartFunction->frame = mapParts.address;
             }
         }
-        copyBytes(vector3, 0x269920, 16);
+        *vector3 = {0.0f, 0.0f, 0.0f, 1.0f};
         loadPTSPartsFrame->position.x = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionX;
         loadPTSPartsFrame->position.y.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionY;
         loadPTSPartsFrame->position.z.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionZ;
@@ -1616,7 +1616,7 @@ namespace dc::game
         Pointer<FVector> vector4(frame + 0x140);
         Pointer<FVector> vector5(frame + 0x150);
         Pointer<FVector> vector6(frame + 0x160);
-        copyBytes(pos, 0x26ae50, 16);
+        *pos = {0.0f, 0.0f, 0.0f, 0.0f};
         if (!camera2)
         {
             sceVu0CopyVector(pos, ref);

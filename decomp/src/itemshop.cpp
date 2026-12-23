@@ -3031,7 +3031,7 @@ namespace dc::game
         shopCashBuffer2().used = 0;
         CCharacter_Initialize(MenuCharaFrame);
         CCharacter_LoadPackData2(MenuCharaFrame, data, "info.cfg", ShopCashBuffer2, ShopCashBuffer2, 0);
-        copyBytes(position, 0x292740, 16);
+        *position = {-7.0f, -17.0f, 0.0f, 1.0f};
         CCharacter_SetPosition(MenuCharaFrame, position);
         ShopPolySetInit(a0, shopId);
         if (!menuCharaFrame().rootFrame)

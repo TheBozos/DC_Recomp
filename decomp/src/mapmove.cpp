@@ -298,7 +298,7 @@ namespace dc::game
                         {
                             ComMenuSePlay(1);
                             w.menuMove.step = 3;
-                            copyBytes(local, 0x293700, 16);
+                            *local = {0.0f, 0.0f, 0.0f, 1.0f};
                             CFrame_GetWorldPosition(w.worldMapFrame, out, local);
                             mapMoveStep().x = -out->x / 15.0f;
                             mapMoveStep().y = -out->y / 15.0f;
@@ -766,7 +766,7 @@ namespace dc::game
         textureFileEntry3->name = GetPackFile2(readBGFile->data, packFile, 0);
         textureFileEntry4->name = GetPackFile2(readBGFile->data, "menumove.img", 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
-        copyBytes(values2, 0x2a20c0, 8);
+        setAll(values2, {0, -1});
         values2[0] = w.menuMove.argument;
         MenuTextureDelete(values2);
         CTextureManager_CleanUpTextureList(TexManager);

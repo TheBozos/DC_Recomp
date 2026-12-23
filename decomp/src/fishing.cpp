@@ -858,7 +858,7 @@ namespace dc::game
         w.fishUki = 0;
         w.fishHook = 0;
         w.fishPull = 0;
-        copyBytes(vector2, 0x26afd0, 16);
+        *vector2 = {0.0f, 0.0f, 0.0f, 0.0f};
         sceVu0CopyVector(rod_top, a0);
         sceVu0CopyVector(vector, a0);
         vector->w = 1.0f;
@@ -984,7 +984,7 @@ namespace dc::game
                 exchangeItemList = GetExchangeItemList(32);
             DrawIconParts(exchangeItemList->item, x3, y3, y, y + 206, alpha, 0);
             DrawMenu2DSprite(w.fishRecordTexture, Rect(x3 + 260, y3 + 8, 32, 20), Rect(480, 236, 32, 20), alpha);
-            copyBytes(screenRect, 0x292a90, 16);
+            *screenRect = {320, 234, 16, 22};
             DrawMenuNumber(exchangeItemList->points, x3 + 262, y3 + 6, w.fishRecordTexture, screenRect, 1, alpha);
             if (line >= 0 && line < 10)
             {
@@ -1137,7 +1137,7 @@ namespace dc::game
         {
             int row = world().fishRecord.row + line;
             Pointer<SaveFishRank> fishingRankData = GetFishingRankData(row);
-            copyBytes(screenRect, 0x292b00, 16);
+            *screenRect = {344, 220, 14, 18};
             int column = world().fishRecord.column;
             if (row == column)
                 screenRect->y += screenRect->height;

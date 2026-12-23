@@ -352,7 +352,7 @@ namespace dc::game
         {
             sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
             uint64_t heights = charaHitHeights().heights45;
-            copyBytes(values, 0x26afe0, 16);
+            setAll(values, {16.0f, 14.0f, 16.0f, 16.0f});
             *Pointer<uint64_t>(values.address + 16) = heights;
             vector2->y += values[w.dunStatus->chara];
             if (DistVector2(vector2, q) <= 6.0f + radii)

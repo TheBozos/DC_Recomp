@@ -268,7 +268,7 @@ namespace dc::game
             CCharacter_Draw(OpChara);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a22c8, 8);
+        setAll(values, {400.0f, 1000.0f});
         return DepthOfField(values, 2, 32, 0);
     }
 }

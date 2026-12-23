@@ -59,7 +59,7 @@ namespace dc::game
         }
         if (!CGamePad_Down(GamePad, 64))
             return 0;
-        copyBytes(values, 0x293d20, 24);
+        setAll(values, {9, 10, 11, 12, 13, 14});
         w.editMenuMode = values[w.edCur.row];
         ComMenuSePlay(1);
         w.editMenuSub = 0;
@@ -73,7 +73,7 @@ namespace dc::game
         {
         case 0:
         {
-            copyBytes(blocks, 0x2a2138, 8);
+            setAll(blocks, {0, 0});
             blocks[0] = w.editMenuGroup;
             blocks[1] = w.editMenuRect[0];
             int nowMapTransAtraMap = GetNowMapTransAtraMap(w.mapNo);
@@ -211,7 +211,7 @@ namespace dc::game
             w.editMenuFrameAlpha = 64;
             menuIconPos().places[0].x = 80.0f;
             menuIconPos().places[0].y = 52.0f;
-            copyBytes(blocks, 0x2a2118, 8);
+            setAll(blocks, {0, 0});
             blocks[0] = w.editMenuGroup;
             blocks[1] = w.editMenuRect[0];
             InitMenuAtora1(2, w.edNowMap, blocks, w.editMenuBuffer);
@@ -230,7 +230,7 @@ namespace dc::game
         GetMainMenuRightHelpWinLangOffset(WindowPos, WindowPos + 1, EditMenuWinW, EditMenuWinH);
         w.edCur.x = 48.0f;
         w.edCur.y = 76.0f;
-        copyBytes(values, 0x293ca0, 12);
+        setAll(values, {-192, -176, -160, -144, -128, -128});
         for (int place = 0; turn(place < GetEditMenuMax()); place++)
         {
             g_MenuIconPos->places[place].x = Float(int16_t(values[place]));
@@ -447,7 +447,7 @@ namespace dc::game
         Pointer<int> values(frame + 0x10);
         Pointer<uint32_t> values2(frame + 0x14);
         World &w = world();
-        copyBytes(values, 0x293cb0, 20);
+        setAll(values, {0, 0, 0, 0, -1});
         values[0] = w.editMenuGroup;
         for (uint32_t n = 0; n < 3; n++)
             values2[n] = w.editMenuRect[n];
@@ -525,7 +525,7 @@ namespace dc::game
             textureFileEntry2->slot = w.editMenuGroup;
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
             textureFileEntry2->name = GetPackFile2(readBGFile->data, "editmenu.img", 0);
-            copyBytes(values, 0x293d00, 20);
+            setAll(values, {0, 0, 0, 0, -1});
             values[0] = w.editMenuGroup;
             for (uint32_t n2 = 0; n2 < 3; n2++)
                 values2[n2] = w.editMenuRect[n2];

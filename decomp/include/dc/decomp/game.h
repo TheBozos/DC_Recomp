@@ -163,6 +163,14 @@ namespace dc::decomp
     // Constants moved to a local.
     inline void copyBytes(Address to, Address from, int bytes) { std::memcpy(at(g_machine.ram, to.address, bytes), at(g_machine.ram, from.address, bytes), bytes); }
 
+    // An array's first values: setAll(sizes, {3, 1, 3}).
+    template <typename T, std::size_t N>
+    void setAll(Pointer<T> to, const std::type_identity_t<T> (&values)[N])
+    {
+        for (std::size_t i = 0; i < N; i++)
+            to[static_cast<int>(i)] = values[i];
+    }
+
     // An object copied as the original's loop does, `step` bytes a turn: read, then written; then what is left.
     inline void copyBlock(Address to, Address from, int bytes, int step)
     {

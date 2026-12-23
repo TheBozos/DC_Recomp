@@ -183,7 +183,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<int> a(frame + 0x60);
         Pointer<int> b(frame + 0x70);
-        copyBytes(a, 0x266850, 32);
+        setAll(a, {-1, -1, -1, -1, 0, 0, 0, 0});
         *b = btItemCount;
         systemMessage().numberZero = 0;
         systemMessage().numberSigned = 1;
@@ -215,7 +215,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<int> a(frame + 0x20);
-        copyBytes(a, 0x266870, 16);
+        setAll(a, {-1, -1, -1, -1});
         a[0] = GetAtraMsgNo(chara2, btAtraShortMes);
         SetSystemMes(40, frames, 8, 1, a, 0);
     }
@@ -225,7 +225,7 @@ namespace dc::game
     {
         Frame<0x20> frame;
         Pointer<int> a(frame + 0x10);
-        copyBytes(a, 0x266880, 16);
+        setAll(a, {-1, -1, -1, -1});
         a[0] = a0 + 500;
         SetSystemMes(50, frames, 8, 1, a, 0);
     }
@@ -235,7 +235,7 @@ namespace dc::game
     {
         Frame<0x20> frame;
         Pointer<int> b(frame + 0x10);
-        copyBytes(b, 0x266890, 16);
+        setAll(b, {0, -1, -1, -1});
         b[0] = edAddMaxItem;
         SetSystemMes(51, frames, 8, 1, 0, b);
     }
@@ -247,7 +247,7 @@ namespace dc::game
         Pointer<int> a(frame + 0x10);
         if (chara2 < 0 || chara2 >= 6)
             chara2 = 0;
-        copyBytes(a, 0x2668a0, 16);
+        setAll(a, {0, -1, -1, -1});
         a[0] = chara2 + 50;
         SetSystemMes(60, frames, 8, 1, a, 0);
     }
@@ -265,7 +265,7 @@ namespace dc::game
         Pointer<int> a(frame + 0x10);
         if (chara2 < 0 || chara2 >= 6)
             chara2 = 1;
-        copyBytes(a, 0x2668b0, 16);
+        setAll(a, {0, -1, -1, -1});
         a[0] = chara2 + 50;
         SetSystemMes(70, frames, 8, 0, a, 0);
     }

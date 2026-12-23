@@ -199,7 +199,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> vector(frame + 0x40);
         Pointer<FVector> direction(frame + 0x50);
         World &w = world();
-        copyBytes(vector, 0x26b300, 16);
+        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
         sceVu0CopyVector(pos, AddressOf(CharaMain, position));
         pos->y += 16.0f;
         pos->z -= 3.0f;

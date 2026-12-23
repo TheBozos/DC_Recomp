@@ -304,7 +304,7 @@ namespace dc::game
                     }
                     case 180:
                         // The life cap raised by the item's value, up to the character's (0x293978's halves).
-                        copyBytes(values, 0x293978, 12);
+                        setAll(values, {170, 140, 170, 140, 180, 160});
                         if (!(statusErrors & 2) && hp > 0)
                         {
                             int hpLimit = values[chara2];
@@ -1935,7 +1935,7 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<ScreenRect> screenRect(frame + 0xb0);
         World &w = world();
-        copyBytes(screenRect, 0x293570, 16);
+        *screenRect = {144, 220, 12, 12};
         MenuTextureReload(w.menuTexture);
         int x = a0 + 14;
         DrawMenu2DSprite(w.statusTexture, Rect(x, a1 + 1, 224, 79), Rect(0, 0, 224, 80), alpha);
@@ -1984,7 +1984,7 @@ namespace dc::game
             DrawMenu2DSprite(world().statusTexture, Rect(x, a1 + 1, 252, 133), Rect(0, 80, 252, 134), alpha);
             itemMenuCharaStatusFrame->charaOffset = chara2 << 2;
             int defense = Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->defense[0];
-            copyBytes(screenRect, 0x293580, 16);
+            *screenRect = {256, 96, 12, 14};
             DrawMenuNumber(defense, x + 100, a1 + 36, world().statusTexture, screenRect, 1, alpha);
             if (world().menuWeaponModelRead == 2 && chara2 < world().menuUserStatus->partySize)
             {
@@ -2205,7 +2205,7 @@ namespace dc::game
         DrawMenuNumber(nowItemNum, x + 162 + numberKeta * 6, y2 + 8, w.stayTexture, AddressOf(g_NumberSprite, digitRect), 2, alpha);
         Float lang45Mes = asFloat(escapeHelpMes().lang45Mes);
         int lang6Mes = escapeHelpMes().lang6Mes;
-        copyBytes(values, 0x2937b0, 8);
+        setAll(values, {312, 424, 424, 424});
         *Pointer<uint32_t>(values.address + 8) = lang45Mes.bits;
         values[6] = lang6Mes;
         int mesId = int16_t(values[w.menuLanguage]);
@@ -2235,7 +2235,7 @@ namespace dc::game
         Pointer<int> values(frame + 0x20);
         World &w = world();
         Float endMark = asFloat(existItemList().endMark);
-        copyBytes(values, 0x2934b8, 8);
+        setAll(values, {0, 0});
         values[2] = endMark.bits;
         values[0] = w.menuWeaponModel;
         values[1] = w.menuTexture;

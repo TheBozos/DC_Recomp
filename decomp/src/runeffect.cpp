@@ -34,7 +34,7 @@ namespace dc::game
             return;
         if (!texture2)
             return;
-        copyBytes(vector, 0x266910, 16);
+        *vector = {0.0f, 1.0f, 0.0f, 0.0f};
         MGCalcColor(out, vector);
         out->x += 80.0f;
         out->y += 60.0f;
@@ -282,7 +282,7 @@ namespace dc::game
         if (!MGRotTransPers3DSprite(intVector, intVector2, Vector(self->posX, self->posY, self->posZ, 1.0f), self->scaleX, self->scaleY, 0))
             return;
         intVector2[1] = intVector[1] + ((intVector2[1] - intVector[1]) >> 1);
-        *spriteRgba = *Pointer<SpriteRgba>(0x2a1efc);
+        *spriteRgba = {128, 128, 128, 128};
         copyBytes(gsAlphaFields, mgAlpha, 8);
         gsAlphaFields->blend &= -4;
         gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;

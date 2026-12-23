@@ -29,7 +29,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> vector(frame + 0x20);
-        copyBytes(vector, 0x251560, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 1.0f};
         sceVu0CameraMatrix(AddressOf(self, rotation), vector, eye, at2);
         sceVu0TransposeMatrix(AddressOf(self, inverse), AddressOf(self, rotation));
     }
@@ -901,7 +901,7 @@ namespace dc::game
                         self->links[link].points[point].w = -1.0f;
                 }
             }
-            copyBytes(out, 0x2514d0, 16);
+            *out = {0.0f, 0.0f, 0.0f, 0.0f};
             for (int link = 0; turn(link < self->rows); link++)
             {
                 if (self->wind)
@@ -1042,7 +1042,7 @@ namespace dc::game
         self->normalScale = 1.0f;
         self->followFull = 0;
         self->floorOn = 1;
-        copyBytes(vector, 0x251530, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         for (int rows = 0; turn(rows < self->rows); rows++)
         {
             for (int columns = 0; turn(columns < self->columns); columns++)
@@ -2253,7 +2253,7 @@ namespace dc::game
             self->rowFlipped[point] = 0;
             for (int columns = 0; turn(columns < self->columns); columns++)
             {
-                copyBytes(vector, 0x251540, 16);
+                *vector = {0.0f, 0.0f, 0.0f, 0.0f};
                 sceVu0CopyVector(AddressOf(self, prev[columns].points[point]), vector);
                 sceVu0CopyVector(AddressOf(self, vel[columns].points[point]), vector);
                 sceVu0CopyVector(AddressOf(self, normals[columns].points[point]), vector);
@@ -2271,7 +2271,7 @@ namespace dc::game
                 sceVu0CopyVector(AddressOf(self, rest[rows].points[columns]), point);
             }
         }
-        copyBytes(vector2, 0x251550, 16);
+        *vector2 = {0.0f, 0.0f, 0.0f, 0.0f};
         int i = 0;
         int rows;
         for (;;)
@@ -2408,7 +2408,7 @@ namespace dc::game
     {
         Frame<0x20> frame;
         Pointer<SpriteRgba> spriteRgba(frame + 0x1c);
-        *spriteRgba = *Pointer<SpriteRgba>(0x2a1eec);
+        *spriteRgba = {128, 128, 128, 0};
         spriteRgba->alpha = alpha;
         set3DSprite3(a0, texture, intRect, intVector, intVector2, intVector3, intVector4, spriteRgba);
     }
@@ -2448,7 +2448,7 @@ namespace dc::game
             self->invSize.y = 1.0f / sizeY;
         if (self->size.z > 0.0f)
             self->invSize.z = 1.0f / sizeZ;
-        copyBytes(dir, 0x251570, 16);
+        *dir = {0.0f, 0.0f, 1.0f, 0.0f};
         CBound_SetDir(self, dir);
         return self;
     }

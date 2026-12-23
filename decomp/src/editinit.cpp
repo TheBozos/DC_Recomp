@@ -589,7 +589,7 @@ namespace dc::game
             if (!pTS)
             {
                 LoadPTS2(AddressOf(editGround, moreParts[model]), AddressOf(editMapList, models[model]), objAnimeSeq, loadGroundDataFrame->effects, loadGroundDataFrame->timers, loadGroundDataFrame->eventPoints);
-                copyBytes(vector2, 0x2698a0, 16);
+                *vector2 = {0.0f, 0.0f, 0.0f, 1.0f};
                 vector2->x = editMapList->models[model].pos[0];
                 vector2->y = editMapList->models[model].pos[1];
                 vector2->z = editMapList->models[model].pos[2];
@@ -630,7 +630,7 @@ namespace dc::game
                     if (subFrame)
                         CFrame_SetAttr(subFrame, frameAttributes4, 1, 64);
                 }
-                copyBytes(vector, 0x269890, 16);
+                *vector = {0.0f, 0.0f, 0.0f, 1.0f};
                 vector->x = editMapList->models[model].pos[0];
                 vector->y = editMapList->models[model].pos[1];
                 vector->z = editMapList->models[model].pos[2];
@@ -655,19 +655,19 @@ namespace dc::game
                 return;
             Pointer<CEditGround> editGround = w.editGround;
             Pointer<CWater> water2 = AddressOf(editGround, waters[water].water);
-            copyBytes(vector3, 0x2698b0, 16);
+            *vector3 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector3->x = editMapList->waters[water].corner0.x;
             vector3->y = editMapList->waters[water].corner0.y;
             vector3->z = editMapList->waters[water].corner0.z;
-            copyBytes(vector4, 0x2698c0, 16);
+            *vector4 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector4->x = editMapList->waters[water].corner1.x;
             vector4->y = editMapList->waters[water].corner0.y;
             vector4->z = editMapList->waters[water].corner0.z;
-            copyBytes(vector5, 0x2698d0, 16);
+            *vector5 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector5->x = editMapList->waters[water].corner0.x;
             vector5->y = editMapList->waters[water].corner0.y;
             vector5->z = editMapList->waters[water].corner1.z;
-            copyBytes(vector6, 0x2698e0, 16);
+            *vector6 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector6->x = editMapList->waters[water].corner1.x;
             vector6->y = editMapList->waters[water].corner0.y;
             vector6->z = editMapList->waters[water].corner1.z;

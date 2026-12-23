@@ -2962,7 +2962,7 @@ namespace dc::game
         color3->y = 80.0f;
         color3->x = 80.0f;
         color3->w = Float(alpha);
-        copyBytes(vector, 0x294580, 16);
+        *vector = {0.3f, 1.0f, 0.3f, 0.0f};
         sceVu0Normalize(direction, vector);
         light->m00 = direction->x;
         light->m10 = direction->y;
@@ -3440,7 +3440,7 @@ namespace dc::game
         uint64_t weapons8To = lastWeaponTable().weapons8To11;
         Float weapons12To = asFloat(lastWeaponTable().weapons12To13);
         int weapon = lastWeaponTable().weapon14;
-        copyBytes(values, 0x295810, 16);
+        setAll(values, {280, 295, 296, 297, 312, 313, 324, 329});
         *Pointer<uint64_t>(values.address + 16) = weapons8To;
         *Pointer<uint32_t>(values.address + 24) = weapons12To.bits;
         values[14] = weapon;
@@ -3498,7 +3498,7 @@ namespace dc::game
             weaponBuildUpList->buildable = 0;
             weaponBuildUpList->weaponNo = weaponHave->weaponId + 1;
             int fishMardanGarayanNum = GetFishMardanGarayanNum();
-            copyBytes(values, 0x2a21d0, 8);
+            setAll(values, {5, 15});
             if (fishMardanGarayanNum >= int(values[weaponHave->weaponId - 278]))
                 weaponBuildUpList->buildable = 1;
         }

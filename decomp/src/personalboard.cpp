@@ -759,7 +759,7 @@ namespace dc::game
         Pointer<int> nowModeMaxNum(frame + 0xbc);
         World &w = world();
         DrawMenu2DSprite(texture, Rect(x + 210, y - 39, 48, 47), Rect(256, 144, 48, 48), alpha);
-        copyBytes(screenRect, 0x2955d0, 16);
+        *screenRect = {144, 220, 12, 12};
         int penX = x + 247;
         if (w.pbBoard->page == 2)
             penX += 2;
@@ -994,7 +994,7 @@ namespace dc::game
         DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, 26, 27), Rect(352, 192, 26, 28), alpha);
         DrawMenu2DSprite(w.perBrdTexture, Rect(x + 26, y, 42, 27), Rect(378, 192, 32, 28), alpha);
         DrawMenu2DSprite(w.perBrdTexture, Rect(x + 68, y, 26, 27), Rect(410, 192, 26, 28), alpha);
-        copyBytes(screenRect, 0x2955e0, 16);
+        *screenRect = {0, 220, 12, 12};
         DrawMenuNumber(money, x + 85, a1 + 8, w.perBrdTexture, screenRect, 0, alpha);
     }
 

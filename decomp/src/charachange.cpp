@@ -522,7 +522,7 @@ namespace dc::game
                 commonMenuMes1().lines[1].y = 350;
                 ClsMes_Step(CommonMenuMes1);
                 ClsMes_DrawMesWin(CommonMenuMes1);
-                copyBytes(screenRect2, 0x2942b0, 16);
+                *screenRect2 = {0, 158, 12, 18};
                 int nowItemNum = GetNowItemNum(174, AddressOf(w.ccStatus, packSize));
                 int numberKeta = GetNumberKeta(nowItemNum);
                 DrawMenuNumber2(nowItemNum, (int(screenRect2->width) >> 1) * numberKeta + 290, 344, screenRect2, w.stayTexture, 0, 0, 448, alpha);

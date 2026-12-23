@@ -40,7 +40,7 @@ namespace dc::game
         World &w = world();
         int i = 0;
         Float choice = asFloat(keyChoices().choice2);
-        copyBytes(values, 0x2917f0, 8);
+        setAll(values, {196, 198});
         values[2] = choice.bits;
         if (self->uraDungeon)
             return;
@@ -721,7 +721,7 @@ namespace dc::game
                                     f -= 6.2831855f;
                                 if (f < -3.1415927f)
                                     f += 6.2831855f;
-                                copyBytes(vector, 0x291820, 16);
+                                *vector = {0.0f, 0.0f, 1.0f, 0.0f};
                                 sceVu0UnitMatrix(matrix2);
                                 sceVu0RotMatrixY(matrix, matrix2, f);
                                 sceVu0ApplyMatrix(vector, matrix, vector);
@@ -1356,7 +1356,7 @@ namespace dc::game
         Pointer<FVector> pos(frame + 0x60);
         Pointer<FVector> out(frame + 0x70);
         World &w = world();
-        copyBytes(out, 0x27eb00, 16);
+        *out = {0.0f, 1.0f, 0.0f, 0.0f};
         for (int cashe = 0; turn(cashe < 16); cashe++)
         {
             int states = self->states[cashe];
@@ -1775,7 +1775,7 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<FVector> local(frame + 0x70);
         Pointer<FVector> color(frame + 0x80);
-        copyBytes(local, 0x291800, 16);
+        *local = {0.0f, 0.0f, 0.0f, 0.0f};
         MGGetAmbient(color);
         CTextureManager_ReloadTexture(TexManager, 0, 42);
         for (int unit = 0; turn(unit < 16); unit++)
@@ -1995,7 +1995,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> local(frame + 0x20);
-        copyBytes(local, 0x27eb30, 16);
+        *local = {0.0f, 0.0f, 0.0f, 1.0f};
         if (!self->frameA)
             return;
         if (!self->frameB)
@@ -2022,7 +2022,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> local(frame + 0x20);
-        copyBytes(local, 0x27eb40, 16);
+        *local = {0.0f, 0.0f, 0.0f, 1.0f};
         if (!self->frameA)
             return;
         if (!self->frameB)
@@ -2715,7 +2715,7 @@ namespace dc::game
         Pointer<FVector> out(frame + 0x60);
         Pointer<FVector> xyz(frame + 0x70);
         Pointer<FVector> vector(frame + 0x80);
-        copyBytes(vector, 0x291810, 16);
+        *vector = {0.0f, 1.0f, 0.0f, 0.0f};
         for (int unit = 0; turn(unit < 16); unit++)
         {
             if (self->slots[unit].state == 2 && self->slots[unit].shadowOn && self->slots[unit].mimicState && self->units[unit].charas[0].partFrame)

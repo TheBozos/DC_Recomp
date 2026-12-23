@@ -68,7 +68,7 @@ namespace dc::game
         spriteRgba->alpha = alpha;
         DrawMenuColorGradation(Rect(x, y, dispVolumeForFloat, 8), spriteRgba, spriteRgba2, spriteRgba3, spriteRgba4);
         int y2 = y + height;
-        copyBytes(screenRect, 0x293020, 16);
+        *screenRect = {212, 500, 12, 13};
         int penX = x + width;
         DrawMenuNumber(maxWhp, penX, y2, world().wepStatusTexture, screenRect, 1, alpha);
         DrawMenu2DSprite(world().wepStatusTexture, Rect(penX - 32, y2, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);

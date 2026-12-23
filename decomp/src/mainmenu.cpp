@@ -160,7 +160,7 @@ namespace dc::game
         values[7] = battleMenuReadBlock;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
         values[6] = GetPackFile2(readBGFile->data, "btlmenu.img", 0);
-        copyBytes(values2, 0x2a2048, 8);
+        setAll(values2, {0, -1});
         values2[0] = w.battleMenuReadBlock;
         MenuTextureDelete(values2);
         CTextureManager_CleanUpTextureList(TexManager);
@@ -310,7 +310,7 @@ namespace dc::game
                     break;
                 case 4:
                 {
-                    copyBytes(blocks, 0x2a2050, 8);
+                    setAll(blocks, {0, 0});
                     blocks[0] = w.battleMenuReadBlock;
                     blocks[1] = w.menuWeaponModel;
                     int nowMapTransAtraMap = 0;
@@ -974,7 +974,7 @@ namespace dc::game
                     values[3] = readBGFile->data;
                     w.battleMenuCharaBuffer = readBGFile->data + ((readBGFile->size >> 4) << 4) + 16;
                     w.battleMenuCharaBuffer = MenuCalcBufAlignment(w.battleMenuCharaBuffer);
-                    copyBytes(values2, 0x2a2058, 8);
+                    setAll(values2, {0, -1});
                     values2[0] = w.itemMenuTexBlock;
                     MenuTextureDelete(values2);
                     CTextureManager_CleanUpTextureList(TexManager);
@@ -1011,7 +1011,7 @@ namespace dc::game
                 if (frame2 > 20.0f && toFromSelect == 1)
                 {
                     ForBackMenu();
-                    copyBytes(values3, 0x2a2060, 8);
+                    setAll(values3, {0, -1});
                     values3[0] = w.itemMenuTexBlock;
                     MenuTextureDelete(values3);
                     CTextureManager_CleanUpTextureList(TexManager);
@@ -1131,13 +1131,13 @@ namespace dc::game
         int n = fptosi(f - 24.0f);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "charastb", -1);
         DrawMenu2DSprite(texture, Rect(x2, n - 1, 256, 136), Rect(0, 0, 256, 136), alpha);
-        copyBytes(screenRect, 0x292e90, 16);
+        *screenRect = {64, 136, 12, 14};
         DrawMenuNumber(w.menuUserStatus->defense[chara2], x2 + 94, n + 114, texture, screenRect, 1, alpha);
         n = fptosi(x - 132.0f);
         DngComStatus(n, fptosi(10.0f + y), chara2, alpha);
         n = fptosi(x - 110.0f);
         int y2 = fptosi(f - 18.0f);
-        copyBytes(values, 0x292ea0, 12);
+        setAll(values, {0, 0, 0});
         values[0] = w.battleMenuAlphabetTexture;
         values[1] = w.battleMenuKataTexture;
         values[2] = w.battleMenuHiraTexture;
@@ -1736,7 +1736,7 @@ namespace dc::game
                 maxWhp = 1.0f;
             int water = fptosi(menuUserStatus->water[charaWeapon]);
             int waterMax = fptosi(menuUserStatus->waterMax[charaWeapon]);
-            copyBytes(values, 0x292e50, 16);
+            setAll(values, {0.0f, 0.0f, 0.0f, 0.0f});
             values[0] = hp;
             values[1] = hpMax;
             values[2] = whp;
@@ -1801,7 +1801,7 @@ namespace dc::game
         int y = a1;
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "charastb", -1);
         int r = argSpills->r4 - 6;
-        copyBytes(values, 0x2a2030, 8);
+        setAll(values, {0, 0});
         Pointer<CDngStatusData> menuUserStatus = world().menuUserStatus;
         Float gauges = Float(menuUserStatus->hp[charaWeapon]);
         Float gauges2 = Float(menuUserStatus->hpMax[charaWeapon]);
@@ -1920,7 +1920,7 @@ namespace dc::game
         Float hp = Float(menuUserStatus->hp[chara2]);
         int motionNo = menuCharaFrame().motionNo;
         Float speed = motionStepSpeeds().speed2;
-        copyBytes(values, 0x293a98, 8);
+        setAll(values, {0.1f, 0.05f});
         values[2] = speed;
         int motionNo2 = motionNo;
         Float f = 0.3f * hpMax;
@@ -2987,7 +2987,7 @@ namespace dc::game
         Pointer<FVector> out(frame + 0x20);
         Pointer<FVector> local(frame + 0x30);
         Pointer<int> values(frame + 0x40);
-        copyBytes(local, 0x294590, 16);
+        *local = {0.0f, 0.0f, 0.0f, 1.0f};
         CFrame_GetWorldPosition(frame2, out, local);
         MGRotTransPers2D(values, out, 0);
         intVector->x = values[0];

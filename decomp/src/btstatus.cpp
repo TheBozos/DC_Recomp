@@ -108,7 +108,7 @@ namespace dc::game
             int chara = dunStatus->chara;
             int lowHp = int(0.04 * Double(dunStatus->hpMax[chara]));
             CUserStatus_AddNowLife(dunStatus, int8_t(chara), int16_t(0 - lowHp), 10.0f);
-            copyBytes(vector, 0x26b060, 16);
+            *vector = {0.0f, 0.0f, 0.0f, 1.0f};
             copyBytes(AddressOf(btStatusErrStepFrame, hitHeights[0]), 0x26b040, 24);
             vector->y = btStatusErrStepFrame->hitHeights[w.dunStatus->chara];
             HitValueEntry(w.dunHitValues, vector, lowHp, 2, charaMain().rootFrame);

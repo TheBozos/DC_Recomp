@@ -126,7 +126,7 @@ namespace dc::game
         Pointer<FMatrix> matrix2(frame + 0xd0);
         if (!self->active)
             return;
-        copyBytes(vector, 0x26b0c0, 16);
+        *vector = {0.0f, 0.0f, 1.0f, 1.0f};
         int i = 0;
         for (int angle = 0; turn(angle < 32); angle++)
         {

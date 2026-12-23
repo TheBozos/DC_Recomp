@@ -254,7 +254,7 @@ namespace dc::game
                     words += 3;
                     uint32_t n8 = 0;
                     uint32_t n9 = 0;
-                    copyBytes(values2, 0x250f20, 16);
+                    setAll(values2, {0, 0, 0, 0});
                     while (turn(int(n9) < int(n7)))
                     {
                         vuData[i] = 0;
@@ -307,7 +307,7 @@ namespace dc::game
                                 sceVu0ApplyMatrix(vector8, matrix2, vector11);
                                 sceVu0ApplyMatrix(vector9, matrix2, vector12);
                                 sceVu0ApplyMatrix(matrix10, matrix2, vector13);
-                                copyBytes(values3, 0x250f30, 16);
+                                setAll(values3, {0, 0, 0, 1});
                                 int n15 = scissior2;
                                 values3[0] = n15;
                                 if (n15 >= 5)

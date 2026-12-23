@@ -235,7 +235,7 @@ namespace dc::game
             w.interiorMapWord--;
         if (!interiorCameraFrame2)
             return;
-        copyBytes(worldPosition, 0x26a6a0, 16);
+        *worldPosition = {0.0f, 0.0f, 0.0f, 1.0f};
         CFrame_GetWorldPosition(interiorCameraFrame2 + 96, worldPosition, worldPosition);
         out->y += 17.0f;
         CCamera_SetPos(camera2, worldPosition);
@@ -412,7 +412,7 @@ namespace dc::game
             mapParts->collisionFrame2 = Pointer<CFrame>(LoadCollisionFile2(loadPTSFrame->collision2, EdNPCBuffer));
         else
             mapParts->collisionFrame2 = nullptr;
-        copyBytes(vector, 0x26a7e0, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 1.0f};
         vector->x = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionX;
         vector->y.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionY;
         vector->z.bits = Pointer<PtsInfo>(ptsPart.address + infoOffset)->positionZ;
@@ -489,7 +489,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x10);
         Pointer<FVector> vector2(frame + 0x20);
         Pointer<FVector> vector3(frame + 0x30);
-        copyBytes(vector3, 0x26ae10, 16);
+        *vector3 = {0.0f, 0.0f, 0.0f, 0.0f};
         vector->x.bits = *args[1];
         vector->y.bits = *args[2];
         vector->z.bits = *args[3];
@@ -507,7 +507,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x10);
         Pointer<FVector> vector2(frame + 0x20);
         Pointer<FVector> vector3(frame + 0x30);
-        copyBytes(vector3, 0x26ae20, 16);
+        *vector3 = {0.0f, 0.0f, 0.0f, 0.0f};
         vector->x.bits = *args[1];
         vector->y.bits = *args[2];
         vector->z.bits = *args[3];
@@ -525,7 +525,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x10);
         Pointer<FVector> vector2(frame + 0x20);
         Pointer<FVector> vector3(frame + 0x30);
-        copyBytes(vector3, 0x26ae30, 16);
+        *vector3 = {0.0f, 0.0f, 0.0f, 0.0f};
         vector->x.bits = *args[1];
         vector->y.bits = *args[2];
         vector->z.bits = *args[3];
@@ -657,7 +657,7 @@ namespace dc::game
                             }
                             vector->y = CEditArea_GetAlt2(self->areas[int(areaCode)], vector->x, vector->y, vector->z);
                             mapParts2->unitSize = CEditArea_GetUnitSize(self->areas[int(areaCode)]);
-                            copyBytes(vector2, 0x26ae40, 16);
+                            *vector2 = {0.0f, 0.0f, 0.0f, 1.0f};
                             setMapPartsFrame->position.x = vector->x;
                             setMapPartsFrame->position.y = vector->y;
                             setMapPartsFrame->position.z = vector->z;

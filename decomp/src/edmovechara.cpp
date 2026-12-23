@@ -103,7 +103,7 @@ namespace dc::game
             w.edKeyLock &= -2;
         chara->vtable->getPositionPtr(chara, out);
         chara->vtable->getRotationPtr(chara, xyz);
-        copyBytes(vector, 0x266ea0, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         Float angleH = CCamera_GetAngleH(camera);
         Float lXf = GetLXf();
         Float lYf = GetLYf();
@@ -1156,7 +1156,7 @@ namespace dc::game
             chara->vtable->getPositionPtr(chara, out5);
             if (chara->rootFrame)
             {
-                copyBytes(local, 0x266eb0, 16);
+                *local = {0.0f, 0.0f, 0.0f, 1.0f};
                 Pointer<CFrame> frame2 = CFrame_SearchFrame(chara->rootFrame, "sao");
                 if (frame2)
                     CFrame_GetWorldPosition(frame2, out5, local);
@@ -1252,7 +1252,7 @@ namespace dc::game
         sceVu0CopyVector(AddressOf(chara, tintColors[4]), AddressOf(w.editMapList, charaAmbient[1]));
         chara->tintTarget = -1;
         chara->lightDim = 0;
-        copyBytes(values, 0x266ec0, 16);
+        setAll(values, {0, 0, 0, 0});
         if (chara->word1230)
         {
             int half = chara->half1284;

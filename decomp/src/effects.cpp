@@ -462,7 +462,7 @@ namespace dc::game
                 animList = Pointer<int>(animList[8]);
             }
         }
-        *spriteRgba = *Pointer<SpriteRgba>(0x2a1f00);
+        *spriteRgba = {104, 128, 128, 0};
         effectDrawFrame->color.alpha = fptosi(128.0f * self->alpha);
         if (self->flat)
             set3DSprite3(GetVif1Packet(), texture, intRect, AddressOf(effectDrawFrame, corner0), AddressOf(effectDrawFrame, corner1), AddressOf(effectDrawFrame, corner2), AddressOf(effectDrawFrame, corner3), spriteRgba);

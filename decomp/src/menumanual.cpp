@@ -224,11 +224,10 @@ namespace dc::game
     DC_FUNCTION(0x234490, "ExitManualMenu__Fv", void, ExitManualMenu, ())
     {
         Frame<0x20> frame;
-        Pointer<IntVector> intVector(frame + 0x10);
+        Pointer<int> textures(frame + 0x10);
         World &w = world();
-        copyBytes(intVector, 0x2957f0, 16);
-        *intVector = {g_ManualMenu->textureBlock0, g_ManualMenu->textureBlock1, g_ManualMenu->textureBlock2};
-        MenuTextureDelete(intVector);
+        setAll(textures, {g_ManualMenu->textureBlock0, g_ManualMenu->textureBlock1, g_ManualMenu->textureBlock2, -1});
+        MenuTextureDelete(textures);
         CommonMenuMes3->centerText = 1;
         CommonMenuMes3->cursorLine = -1;
         CommonMenuMes3->fitToText = 0;

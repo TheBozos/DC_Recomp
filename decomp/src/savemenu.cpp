@@ -81,9 +81,9 @@ namespace dc::game
             i -= 2;
         if (i)
             y2++;
-        *spriteRgba = *Pointer<SpriteRgba>(0x2a2168);
+        *spriteRgba = {128, 128, 128, 0};
         spriteRgba->alpha = alpha;
-        *spriteRgba2 = *Pointer<SpriteRgba>(0x2a216c);
+        *spriteRgba2 = {128, 128, 128, 0};
         spriteRgba2->alpha = alpha;
         GetSaveBoardAlphaInfo(y2, 16, out, out2, 128);
         spriteRgba->alpha = uint8_t(*out);
@@ -135,9 +135,9 @@ namespace dc::game
         Pointer<int> value6(frame + 0x35c);
         if (!info)
             return;
-        *spriteRgba = *Pointer<SpriteRgba>(0x2a2160);
+        *spriteRgba = {128, 128, 128, 0};
         spriteRgba->alpha = alpha;
-        *spriteRgba2 = *Pointer<SpriteRgba>(0x2a2164);
+        *spriteRgba2 = {128, 128, 128, 0};
         spriteRgba2->alpha = alpha;
         GetSaveBoardAlphaInfo(y, 136, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
@@ -145,7 +145,7 @@ namespace dc::game
         DrawMenu2DSprite3(world().saveTexture, Rect(x, y, 384, 135), Rect(0, 0, 384, 136), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         int x2 = x + 84;
         int n = y + 8;
-        copyBytes(values, 0x294050, 16);
+        setAll(values, {136, 202, 12, 16});
         GetSaveBoardAlphaInfo(y, 16, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
@@ -172,7 +172,7 @@ namespace dc::game
         n = int(AddressOf(info, charaName[0]).address);
         if (n)
             DrawSaveBoardCharaName2(x + 34, y + 28, n, textures, *spriteRgba.as<uint32_t>(), *spriteRgba2.as<uint32_t>());
-        copyBytes(values2, 0x294060, 16);
+        setAll(values2, {136, 184, 12, 18});
         int timeX = x + 146;
         x2 = timeX + 10;
         int y2 = y + 54;
@@ -347,7 +347,7 @@ namespace dc::game
                 }
             }
         }
-        copyBytes(values2, 0x2a2158, 8);
+        setAll(values2, {-20.0f, -20.0f});
         CommonMenuMes2->anchorMode = -1;
         int funcNo = CMemoryCardAccess_GetFuncNo(g_McAccess);
         // The message window's place: by the card's function (7: formatting), else, while saving (1), by the step.
@@ -435,7 +435,7 @@ namespace dc::game
                 world().saveBlink = 0;
                 world().saveBlinkStarted = 1;
             }
-            copyBytes(values, 0x293fd0, 16);
+            setAll(values, {352, 214, 32, 32});
             Float x2 = Float(n) + 7.0f * cosf(0.08055366f * Float(world().saveBlink));
             y = Float(n2) + 5.0f * sinf(0.116355285f * Float(world().saveBlink));
             *intRect = {352, 214, 32, 32};

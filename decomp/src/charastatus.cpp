@@ -70,7 +70,7 @@ namespace dc::game
             w.itemNaviFrame = 0;
             w.itemNaviStarted = 1;
         }
-        copyBytes(values, 0x293590, 12);
+        setAll(values, {260, 172, 268, 70, 100, 170});
         w.itemNaviFrame++;
         for (int i = 0; turn(i < 3); i++)
         {

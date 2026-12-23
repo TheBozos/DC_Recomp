@@ -1881,7 +1881,7 @@ namespace dc::game
         if (opScript().step < 106)
             HamonProcess();
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        copyBytes(values, 0x2a2278, 8);
+        setAll(values, {400.0f, 1000.0f});
         DepthOfField(values, 2, 64, 0);
         for (int actor = 0; turn(actor < 23); actor++)
         {
@@ -2929,7 +2929,7 @@ namespace dc::game
         {
             if (step != 47 && step != 45 && step != 43 && step)
             {
-                copyBytes(values, 0x2a2250, 8);
+                setAll(values, {200.0f, 400.0f});
                 DepthOfField(values, 2, 40, 0);
             }
         }
@@ -3600,14 +3600,14 @@ namespace dc::game
         case 71:
             break;
         case 62:
-            copyBytes(values, 0x2a2260, 8);
+            setAll(values, {200.0f, 400.0f});
             DepthOfField(values, 2, 32, 0);
             break;
         case 63:
         case 64:
         case 65:
         case 66:
-            copyBytes(values2, 0x2a2268, 8);
+            setAll(values2, {200.0f, 400.0f});
             DepthOfField(values2, 2, 64, 0);
             break;
         default:
@@ -4509,7 +4509,7 @@ namespace dc::game
         if (opScript().act == 2)
             return;
         CTextureManager_ReloadTexture(TexManager, 0, 21);
-        copyBytes(values, 0x2a2258, 8);
+        setAll(values, {300.0f, 1000.0f});
         DepthOfField(values, 2, 64, 0);
     }
 

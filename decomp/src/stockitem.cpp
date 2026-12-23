@@ -712,7 +712,7 @@ namespace dc::game
             }
             if (self->moveMode == 10)
             {
-                copyBytes(position2, 0x296560, 16);
+                *position2 = {0.0f, 0.0f, 0.0f, 0.0f};
                 CFish_SetPosition(self, position2);
                 CFish_SetRotation(self, position2);
             }

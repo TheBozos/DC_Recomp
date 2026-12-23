@@ -87,7 +87,7 @@ namespace dc::game
         interiorChara->vtable->clothStep(interiorChara, -1);
         if (int(*EdInteriorDoorSound) >= 0)
         {
-            copyBytes(vector2, 0x26a640, 16);
+            *vector2 = {0.0f, 0.0f, 10.0f, 0.0f};
             interiorChara = w.interiorChara;
             interiorChara->vtable->getPositionPtr(interiorChara, vector);
             vector->z -= 10.0f;
@@ -288,7 +288,7 @@ namespace dc::game
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 15);
             CTextureAnime_TexAnime(TexAnime_2, 15);
             setTexAnim();
-            copyBytes(vector, 0x26a650, 16);
+            *vector = {0.0f, 1000.0f, 10000.0f, 1000000.0f};
             for (int interiorPartsNum = 0; turn(interiorPartsNum < w.interiorPartsNum); interiorPartsNum++)
             {
                 CMapParts_DrawParts(InteriorParts + interiorPartsNum, w.interiorScale, vector, 0, 0, 0);
@@ -329,7 +329,7 @@ namespace dc::game
         }
         EdDrawCharacter(w.interiorChara, n, 10, EdVillager, n2, 1, edEventInfo2);
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 24);
-        copyBytes(pos, 0x26a660, 16);
+        *pos = {0.0f, 0.0f, 0.0f, 0.0f};
         if (w.interiorGameMode != 5 || !w.edPaused)
         {
             EditEffectStep();
@@ -541,19 +541,19 @@ namespace dc::game
             if (interiorInfo->waters[i2].sizeX <= 0)
                 return;
             Pointer<CWater> water = AddressOf(Water + i2, water);
-            copyBytes(vector, 0x26a770, 16);
+            *vector = {0.0f, 0.0f, 0.0f, 1.0f};
             vector->x = interiorInfo->waters[i2].corner0.x;
             vector->y = interiorInfo->waters[i2].corner0.y;
             vector->z = interiorInfo->waters[i2].corner0.z;
-            copyBytes(vector2, 0x26a780, 16);
+            *vector2 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector2->x = interiorInfo->waters[i2].corner1.x;
             vector2->y = interiorInfo->waters[i2].corner0.y;
             vector2->z = interiorInfo->waters[i2].corner0.z;
-            copyBytes(vector3, 0x26a790, 16);
+            *vector3 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector3->x = interiorInfo->waters[i2].corner0.x;
             vector3->y = interiorInfo->waters[i2].corner0.y;
             vector3->z = interiorInfo->waters[i2].corner1.z;
-            copyBytes(vector4, 0x26a7a0, 16);
+            *vector4 = {0.0f, 0.0f, 0.0f, 1.0f};
             vector4->x = interiorInfo->waters[i2].corner1.x;
             vector4->y = interiorInfo->waters[i2].corner0.y;
             vector4->z = interiorInfo->waters[i2].corner1.z;

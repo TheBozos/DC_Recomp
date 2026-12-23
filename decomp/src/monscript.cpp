@@ -114,7 +114,7 @@ namespace dc::game
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
         nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getRotationPtr(AddressOf(nowMonstorUnit, units[currentUnit]), xyz);
-        copyBytes(direction2, 0x291830, 16);
+        *direction2 = {0.0f, 0.0f, 1.0f, 1.0f};
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix2, matrix, xyz->y);
         sceVu0ApplyMatrix(direction2, matrix2, direction2);
@@ -186,7 +186,7 @@ namespace dc::game
             if (xyz->y < -3.1415927f)
                 xyz->y += 6.2831855f;
         }
-        copyBytes(direction, 0x291840, 16);
+        *direction = {0.0f, 0.0f, 1.0f, 0.0f};
         sceVu0UnitMatrix(matrix2);
         sceVu0RotMatrixY(matrix, matrix2, xyz->y);
         sceVu0ApplyMatrix(direction, matrix, direction);

@@ -65,7 +65,7 @@ namespace dc::game
         if (texture)
             EdSaveFrameImage(texture);
         CGamePad_MenuModeOn(GamePad, 120);
-        copyBytes(params, 0x266f70, 20);
+        setAll(params, {16, 17, 18, 25, 32});
         int edMenuKind = w.edMenuKind;
         if (uint32_t(edMenuKind) < 11)
         {

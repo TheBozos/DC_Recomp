@@ -546,7 +546,7 @@ namespace dc::game
         Pointer<CCharacter> chara = GetChara(GetStackInt(args));
         if (!chara)
             return 0;
-        copyBytes(vector, 0x269bb0, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 128.0f};
         if (argCount == 1)
         {
             sceVu0CopyVector(AddressOf(chara, ambientAddR), vector);
@@ -1055,7 +1055,7 @@ namespace dc::game
         int n2 = GetStackInt(args + 1);
         int type = GetStackInt(args + 2);
         int mode = GetStackInt(args + 3);
-        copyBytes(vector, 0x269c30, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         sceVu0CopyVector(vector2, vector);
         sceVu0CopyVector(vector3, vector);
         vector->x = GetStackFloat(args + 4);

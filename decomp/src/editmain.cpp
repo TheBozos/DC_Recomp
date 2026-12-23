@@ -667,7 +667,7 @@ namespace dc::game
             x = 10.0f * x * editCursorZoom;
             z = 10.0f * z * editCursorZoom;
         }
-        copyBytes(vector, 0x2694d0, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         vector->x = x;
         vector->z = z;
         LimitEditCursorPos(position, vector);

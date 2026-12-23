@@ -389,7 +389,7 @@ namespace dc::game
                             edEventPoint[n].mapFlag = editPartFunction2->mapFlag;
                             if (!n2)
                             {
-                                copyBytes(vector, 0x269930, 16);
+                                *vector = {40.0f, 50.0f, -80.0f, 1.0f};
                                 sceVu0UnitMatrix(matrix);
                                 sceVu0RotMatrixY(matrix, matrix, edEventPoint[n].turn.y);
                                 sceVu0ApplyMatrix(vector, matrix, vector);
@@ -1047,7 +1047,7 @@ namespace dc::game
         }
         else
         {
-            copyBytes(values2, 0x250b60, 16);
+            setAll(values2, {0.0f, 0.0f, 0.0f, 0.0f});
             values2[0] = mgRenderInfo().fogOffset;
             values2[1] = mgRenderInfo().fogMax;
             values2[2] = mgRenderInfo().fogMin;

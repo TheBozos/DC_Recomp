@@ -430,7 +430,7 @@ namespace dc::game
         self->ambientAddG = 0.0f;
         self->ambientAddB = 0.0f;
         self->ambientAlpha = -1.0f;
-        copyBytes(vector, 0x250f50, 16);
+        *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         for (int i = 0; turn(i < 2); i++)
             sceVu0CopyVector(self.address + (i << 4) + 3248, vector);
         sceVu0CopyVector(AddressOf(self, tint[0]), vector);
@@ -1127,7 +1127,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x40);
         if (!self->partFrame)
             return;
-        copyBytes(vector, 0x250f40, 16);
+        *vector = {0.0f, 1.0f, 0.0f, 0.0f};
         CFrame_SetScale2(self->partFrame, self->scale.x, self->scale.y, self->scale.z);
         self->vtable->getRotationPtr(self, out);
         CFrame_SetRotation(self->partFrame, out->x, out->y, out->z);
@@ -1714,7 +1714,7 @@ namespace dc::game
         }
         if (self->rotMode && !self->rotDelay)
         {
-            copyBytes(delta3, 0x2540b0, 16);
+            *delta3 = {0.0f, 0.0f, 0.0f, 0.0f};
             if (self->rotMode == 1)
                 sceVu0SubVector(delta3, AddressOf(self, turnTarget), AddressOf(self, position));
             if (self->rotMode == 4)

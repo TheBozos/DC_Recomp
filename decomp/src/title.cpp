@@ -324,7 +324,7 @@ namespace dc::game
                 CSound_SetVol(CSnd, 12, 256);
                 CSound_SQ_Play(CSnd, 0, 0);
                 TiPlayVolSE(15, 16, 24, 0.5f);
-                copyBytes(values, 0x2a22d0, 8);
+                setAll(values, {2, 60});
                 InitOpeningBook(w.readBuffer, values);
                 w.titleMode = 9;
                 break;
@@ -645,7 +645,7 @@ namespace dc::game
                 {
                     setbilinear(0);
                     w.cursorVibeCnt++;
-                    *screenRect = *Pointer<ScreenRect>(0x1ddbd00);
+                    *screenRect = {0, 0, 32, 32};
                     int pos = CCursol_GetPos(g_CCursol);
                     texture2 = CTextureManager_GetTexture2(TexManager, "icon01", -1);
                     DrawObjectVibe2(225, pos, texture2, screenRect, 128, CScFader_Get(CFade, 128));

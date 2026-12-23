@@ -91,7 +91,7 @@ namespace dc::game
                 CEditGround_Draw(w.editGround, w.editNowTime, 1, n, n2, n3, n4);
                 if (w.edDrawSwitches[0])
                 {
-                    copyBytes(at, 0x269410, 16);
+                    *at = {0.0f, 0.0f, 0.0f, 0.0f};
                     sceVu0CopyVector(pos, *ECursorFrame + 544);
                     at->y = w.edAngleNow;
                     pos->y = CEditGround_GetAlt(w.editGround, pos->x, pos->y, pos->z);
@@ -104,7 +104,7 @@ namespace dc::game
                 CEditGround_Draw(w.editGround, w.editNowTime, 2, n, n2, 0, 3);
                 if (w.edDrawSwitches[0])
                 {
-                    copyBytes(at2, 0x269420, 16);
+                    *at2 = {0.0f, 0.0f, 0.0f, 0.0f};
                     sceVu0CopyVector(pos2, *ECursorFrame + 544);
                     at2->y = w.edAngleNow;
                     pos2->y = CEditGround_GetAlt(w.editGround, pos2->x, pos2->y, pos2->z);
@@ -720,7 +720,7 @@ namespace dc::game
         int n = fptosi(now / 3.0f);
         if (EdCheckTime(now, 10.0f, 4.0f) && a1[n])
         {
-            copyBytes(local, 0x269a30, 16);
+            *local = {0.0f, 0.0f, 0.0f, 1.0f};
             Pointer<CFrame> frame2(nullptr);
             if (!n)
                 frame2 = CFrame_SearchFrame(a1[n], "sun1");

@@ -48,7 +48,7 @@ namespace dc::game
             int column2 = wepMenu().column;
             if (column != column2)
             {
-                copyBytes(values, 0x293308, 12);
+                setAll(values, {5, 4, 9});
                 if (int(values[column2]) < wepMenu().row)
                     wepMenu().row = uint8_t(values[column2]);
                 ComMenuSePlay(0);
@@ -1256,7 +1256,7 @@ namespace dc::game
         WeaponAllValueSet(weaponHave, weaponHave2, 0);
         *intRect = {272, 204, 16, 16};
         *intRect2 = {x, y, intRect->w, intRect->h};
-        copyBytes(screenRect, 0x293040, 16);
+        *screenRect = {212, 500, 12, 13};
         int element = weaponHave->element;
         if (element < 5)
         {
@@ -1300,7 +1300,7 @@ namespace dc::game
         MenuHelpWinDraw(a0 - 10, y, 10.7f, 2.2f, alpha);
         int y2 = y + 14;
         MenuTextureReload(w.battleMenuReadBlock);
-        copyBytes(values, 0x2a2080, 8);
+        setAll(values, {177, 178});
         for (int i = 0; turn(i < 2); i++)
         {
             int item = values[i];
@@ -2145,7 +2145,7 @@ namespace dc::game
         {
             MenuTextureReload(w.menuWeaponModel);
             Float swing = 0.0f;
-            copyBytes(vector, 0x2931e0, 16);
+            *vector = {0.0f, -1.3f, 0.0f, 1.0f};
             vector->x = x;
             if (character2)
             {
@@ -2269,7 +2269,7 @@ namespace dc::game
         color2->z = 80.0f;
         color2->y = 80.0f;
         color2->x = 80.0f;
-        copyBytes(vector, 0x293210, 16);
+        *vector = {0.3f, 1.0f, 0.3f, 0.0f};
         sceVu0Normalize(direction, vector);
         copyBlock(light2, 0x293220, 64, 16);
         copyBlock(color4, 0x293260, 64, 16);
@@ -2640,7 +2640,7 @@ namespace dc::game
         if (a3)
             y = 52;
         DrawMenu2DSprite(world().wepStatusTexture, Rect(x, a1 + 1, 172, 51), Rect(212, y, 172, 52), alpha);
-        copyBytes(screenRect, 0x293030, 16);
+        *screenRect = {0, 0, 48, -7};
         screenRect->x = x + 62;
         screenRect->y = a1 + 15;
         DrawWepDamageDraw(screenRect, weapon, alpha);
@@ -2825,7 +2825,7 @@ namespace dc::game
             drawWeaponStatusTagFrame->maxima[0] = fptosi(Float(drawWeaponStatusTagFrame->maxima[0]) * nowWeaponRate);
             drawWeaponStatusTagFrame->maxima[3] = fptosi(Float(drawWeaponStatusTagFrame->maxima[3]) * nowWeaponRate);
         }
-        copyBytes(screenRect, 0x2930e0, 16);
+        *screenRect = {0, 0, -4, -2};
         screenRect->x = argSpills2->r4 + 74;
         screenRect->y = AddressOf(argSpills->r5, talkEvent).address;
         Float base = asFloat(wepStatusBarValues().base);
@@ -2876,7 +2876,7 @@ namespace dc::game
             int n = element * 24;
             DrawMenu2DSprite(w.wepStatusTexture, Rect(x + 6, y + 36 + n + 1, 44, 24), Rect(212, n + 104, 44, 24), r);
         }
-        copyBytes(screenRect, 0x293100, 16);
+        *screenRect = {0, 0, -4, -4};
         screenRect->x = x + 74;
         screenRect->y = y + 48;
         Float nowWeaponRate = GetNowWeaponRate(weaponHave);
@@ -3524,7 +3524,7 @@ namespace dc::game
         if (a3 == 1)
             weaponData = GetWeaponData(item);
         drawWeaponVsMonsterFrame->firstRowY = y + 48;
-        copyBytes(screenRect, 0x293160, 16);
+        *screenRect = {0, 0, 16, -8};
         screenRect->x = x + 34;
         screenRect->y = drawWeaponVsMonsterFrame->firstRowY;
         Float base = asFloat(wepVsMonsterBarValues().base);

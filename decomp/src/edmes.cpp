@@ -188,7 +188,7 @@ namespace dc::game
         }
         w.edBuildHelpLeft = 0;
         w.edMoveHelpLeft = 1;
-        copyBytes(values, 0x266f90, 16);
+        setAll(values, {4294967295, 4294967295, 4294967295, 4294967295});
         values[0] = GetAtraMsgNo(w.mapNo, show);
         w.edHelpIconX = 560;
         w.edHelpIconY = 50;
@@ -229,7 +229,7 @@ namespace dc::game
         World &w = world();
         w.edHelpIconX = 0;
         w.edHelpIconY = 0;
-        copyBytes(values, 0x266fa0, 16);
+        setAll(values, {-1, -1, -1, -1});
         values[0] = bait + 100;
         int message = 200;
         if (bait >= 0)

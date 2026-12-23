@@ -559,7 +559,7 @@ namespace dc::game
             Pointer<CCharacter> edCamRefChara = w.edCamRefChara;
             if (edCamRefChara)
             {
-                copyBytes(out2, 0x26a600, 16);
+                *out2 = {0.0f, 0.0f, 0.0f, 1.0f};
                 edCamRefChara->vtable->getPositionPtr(edCamRefChara, out2);
                 sceVu0AddVector(out2, out2, sync_camera_ref_offset);
                 CCamera_SetRef2(camera2, out2->x, out2->y + 0.8f * w.edCamRefChara->shopTalkScale, out2->z);
@@ -1136,7 +1136,7 @@ namespace dc::game
                     sceVu0CopyVector(AddressOf(edEventParam, pointPos), local);
                     sceVu0CopyVector(AddressOf(edEventParam, cameraPos), local2);
                     sceVu0CopyVector(AddressOf(edEventParam, turn), posRot);
-                    copyBytes(vector, 0x269940, 16);
+                    *vector = {40.0f, 50.0f, -80.0f, 1.0f};
                     sceVu0UnitMatrix(matrix);
                     sceVu0RotMatrixY(matrix, matrix, posRot->y);
                     sceVu0ApplyMatrix(vector, matrix, vector);

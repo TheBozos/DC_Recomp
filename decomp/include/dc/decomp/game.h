@@ -78,7 +78,7 @@ namespace dc::decomp
     }
 
     // Sixteen bytes moved at once.
-    struct alignas(16) Quad
+    struct Quad // (not alignas(16): see Vec4)
     {
         uint64_t low = 0, high = 0;
     };

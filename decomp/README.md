@@ -92,7 +92,13 @@ thread does. A routine reached from inside itself through a call it makes keeps 
 A save state can be written only when nothing is half-way, at a frame's end: only `main` and `MGEndFrame` are live
 there, which is why those two keep labels a thread can start from. A state made by 0.9.0 or before may stand inside other
 routines. It is known by its missing mark (`kRestartable`): the originals then run, with the game's variables back in
-the PS2's memory, until `main` starts its next frame, and the C++ takes over.
+the PS2's memory, until `main` starts its next frame, and the C++ takes over. At most frames' ends something is half-way:
+a save, and an online game that sends or takes a state, ask again at every safe point until nothing is
+(`DC_TRACE_STACKS=1` names what they wait for). The online check compares the game's variables through
+`NetplayOptions::portDigest`, which does not wait.
+
+Two stacks of a thread can wait at the same site with the same `sp` (a routine without a frame, called through a port's
+hook): `g_aside` keeps the innermost last, and that one goes on first.
 
 ### Compiler flags
 

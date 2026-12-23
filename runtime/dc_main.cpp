@@ -1,6 +1,7 @@
 #include "bozo/app/frame_pacer.h"
 #include "bozo/audio/wav.h"
 #include "bozo/ee/dispatcher.h"
+#include "bozo/hash.h"
 #include "bozo/host/free_host.h"
 #include "bozo/net/lockstep.h"
 #include "bozo/port.h"
@@ -217,7 +218,15 @@ int main(int argc, char **argv)
     // The game state that left guest RAM (decomp/README.md, "Native state"). Optional: a state saved before it existed
     // takes the world from the guest words it had then. Registered here, at start-up, not by a static initializer.
     host.stateSections()->add({"dc-world", [&](bozo::state::Archive &a) { dc::decomp::serializeWorld(a, d.runtime().memory.ram()); },
-                               [] { return dc::decomp::stacksUnsaveable(); },
+                               [&]
+                               {
+                                   // Asked again at the next safe point, not a frame later: at a frame's end a routine
+                                   // is nearly always half-way (an online guest would wait past the session's timeout).
+                                   std::string why = dc::decomp::stacksUnsaveable();
+                                   if (!why.empty())
+                                       host.requestSafePoint();
+                                   return why;
+                               },
                                [&] { dc::decomp::adoptWorld(d.runtime().memory.ram()); }});
     // The host binds the registry's overrides at the externals it is given: the main image's, and the overlays' the
     // registry answers (the decompiled overlay routines and their labels; without them every call there ran the
@@ -250,7 +259,14 @@ int main(int argc, char **argv)
     netOptions.portVersion = DC_PORT_VERSION;
     netOptions.buildHash = DC_BUILD_IDENTITY; // not the program's bytes: each player's is compiled on their own PC
     // The game's variables are no longer in EE RAM: hashed with it (their bytes and addresses, no pointers or padding).
-    netOptions.hashSections = {"dc-world"};
+    // By the digest, not as a named section: the engine leaves the sections out while a routine is half-way, and it is at
+    // most frames' ends.
+    netOptions.portDigest = [&]
+    {
+        bozo::state::Archive a;
+        dc::decomp::serializeWorld(a, d.runtime().memory.ram());
+        return bozo::hash::xxh64(a.data().data(), a.data().size(), 0);
+    };
     netOptions.maxPlayers = 4; // co-op: player 1 and three more (dc_coop)
     netOptions.cardFolder = options.cardDir;
     netOptions.hold = net.hold;

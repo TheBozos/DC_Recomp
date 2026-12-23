@@ -24,6 +24,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <exception>
+#include <format>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -808,7 +809,8 @@ namespace dc::decomp
         // The original's functions that were running at a stop return through the dispatcher, one by one, each at its
         // dispatch's time and with the events due taken: so do ours, those the stack held when it was set aside
         // (`through`), each on its return (Call::enter).
-        // DC_TRACE_STACKS: each stack set aside and gone on, the last ones said when a thread finds none to go on.
+        // DC_TRACE_STACKS: each stack set aside and gone on, the last ones said when a thread finds none to go on; a save that
+        // waits names the routines it waits for.
         const bool g_traceStacks = std::getenv("DC_TRACE_STACKS") != nullptr;
         std::array<std::array<char, 160>, 80> g_trace;
         uint32_t g_traced = 0;
@@ -916,7 +918,10 @@ namespace dc::decomp
             // set aside during this very call: it is this one's callee, stopped on the way out here (what the port runs
             // round the callee may have run other routines since).
             std::erase_if(g_aside, [&](Base *a) { return a->ctx == b.ctx && a->sp < b.sp && a->stop <= since && (drop(a), true); });
-            g_aside.push_back(&b);
+            // The innermost stays last (entrySite, callerOf): a callee's stack set aside in this same stop is already
+            // there, and it can wait at the same site with the same sp when neither routine has a frame of its own.
+            g_aside.insert(std::find_if(g_aside.begin(), g_aside.end(),
+                                        [&](const Base *a) { return a->ctx == b.ctx && a->stop > since; }), &b);
             traceStack("aside: %s at 0x%06x sp 0x%08x pc 0x%06x ctx %p, %d levels", b.bound->routine->symbol, site, b.sp, b.ctx->pc, static_cast<void *>(b.ctx), levels);
             fiber::switchTo(b.caller);
             b.depth = g_depth;
@@ -1354,7 +1359,11 @@ namespace dc::decomp
     }
     std::string stacksUnsaveable()
     {
-        return g_aside.empty() && !g_catchingUp ? std::string{} : "a routine of the game is half-way";
+        std::string why = g_aside.empty() && !g_catchingUp ? std::string{} : "a routine of the game is half-way";
+        if (g_traceStacks && !why.empty())
+            for (const Base *b : g_aside)
+                why += std::format(" {} (at 0x{:x}, sp 0x{:x}, thread {}, stop {})", b->bound->routine->symbol, b->site, b->sp, static_cast<const void *>(b->ctx), b->stop);
+        return why;
     }
     void dropStacks()
     {

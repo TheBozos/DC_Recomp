@@ -121,8 +121,9 @@ namespace dc::decomp
         explicit operator bool() const { return address != 0; }
     };
 
-    // The 128-bit and float vector types the game's classes keep (CVector3<float> is padded to 16 bytes, aligned).
-    struct alignas(16) Vec4
+    // The 128-bit and float vector types the game's classes keep (CVector3<float> is padded to 16 bytes). Not alignas(16):
+    // the game copies some by halves at addresses that are multiples of 8 only, and GCC would use an aligned move.
+    struct Vec4
     {
         float x, y, z, w;
         float &operator[](int i) { return (&x)[i]; }
@@ -130,7 +131,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(Vec4) == 16);
     // sceVu0FMATRIX: four rows of four floats (a point is a row: p' = p.x * row[0] + ... + p.w * row[3]).
-    struct alignas(16) Mat4
+    struct Mat4
     {
         Vec4 row[4];
     };

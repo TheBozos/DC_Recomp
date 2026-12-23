@@ -24,7 +24,7 @@
   drawn too dark.
 
 ### Save states
-- States made with 0.9.0 load in this version. A state made with this version does not load in an older one.
+- States made with 0.8.6 and 0.9.0 load in this version. A state made with this version does not load in an older one.
 
 ## [0.9.0] - 2026-12-22
 

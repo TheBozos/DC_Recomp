@@ -317,13 +317,13 @@ namespace dc::game
                     break;
                 loopTurned();
                 editLoadTextureFrame->bufferImages[bufferImage].name = int(AddressOf(editMapList, images[image]).address);
-                editLoadTextureFrame->bufferImages[bufferImage].slot = editMapList->images[image].value40;
+                editLoadTextureFrame->bufferImages[bufferImage].slot = editMapList->images[image].slot;
                 editLoadTextureFrame->bufferImages[bufferImage].value = editMapList->images[image].value44;
                 image++;
                 bufferImage++;
             }
             editLoadTextureFrame->bufferImages[bufferImage].name = int(AddressOf(editMapList, images[image]).address);
-            editLoadTextureFrame->bufferImages[bufferImage].slot = editMapList->images[image].value40;
+            editLoadTextureFrame->bufferImages[bufferImage].slot = editMapList->images[image].slot;
             editLoadTextureFrame->bufferImages[bufferImage].value = editMapList->images[image].value44;
             CTextureManager_LoadTextureBlock3(TexManager, -1, AddressOf(editLoadTextureFrame, bufferImages[0]), w.readBuffer);
         }
@@ -340,7 +340,7 @@ namespace dc::game
                 loopTurned();
                 editLoadTextureFrame->packImages[packImage].name = GetPackFile2(readBuffer, AddressOf(editMapList, images[image]), 0);
                 editMapList = w.editMapList;
-                editLoadTextureFrame->packImages[packImage].slot = editMapList->images[image].value40;
+                editLoadTextureFrame->packImages[packImage].slot = editMapList->images[image].slot;
                 editLoadTextureFrame->packImages[packImage].value = editMapList->images[image].value44;
                 packImage++;
                 image++;
@@ -895,7 +895,7 @@ namespace dc::game
                     else if (EdPadDown(64, 1) && !EdCheckViewMode() && !w.edEventLock)
                     {
                         Pointer<EdEventPoint> point = g_EdMoveCharaInfo->eventParam.point;
-                        if (point->value24 > 0)
+                        if (point->param2 > 0)
                         {
                             int edInitGotoInterior = EdInitGotoInterior(g_EdEventInfo, AddressOf(g_EdMoveCharaInfo, eventParam));
                             RunEvent(edInitGotoInterior, w.talkCamera);
@@ -1024,10 +1024,10 @@ namespace dc::game
             }
         }
         w.edExchangeInfo.chara = w.edChara.as<CCharacter>();
-        w.edExchangeInfo.word0C = w.editGround;
-        w.edExchangeInfo.word18 = w.talkCamera;
-        w.edExchangeInfo.word10 = w.edIbox0Model;
-        w.edExchangeInfo.word14 = g_SystemEffect.as<C3DSprite>();
+        w.edExchangeInfo.ground = w.editGround;
+        w.edExchangeInfo.talkCamera = w.talkCamera;
+        w.edExchangeInfo.itemBoxModel = w.edIbox0Model;
+        w.edExchangeInfo.effect = g_SystemEffect.as<C3DSprite>();
         EdSetFlag();
         edEventInfo().nowTime = w.editNowTime;
         w.editGround->focusPart = -1;
@@ -1061,7 +1061,7 @@ namespace dc::game
                 edVillagerBuffer().used = 0;
                 InitWorkBuffer();
                 EdSelectVillager(EdVillagerInfo, w.editNowTime, w.editMapList);
-                EdInitVilager(EdVillagerInfo, w.edExchangeInfo.word0C, 0);
+                EdInitVilager(EdVillagerInfo, w.edExchangeInfo.ground, 0);
                 EdInitVilagerPosition(EdVillager, EdVillagerInfo, w.editGround, 0);
                 MGBeginFrame();
                 MGFillBox(Rect(0, 0, 10240, 3584), 0, 0, 0, 128);

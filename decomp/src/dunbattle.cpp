@@ -43,7 +43,7 @@ namespace dc::game
         }
         if (w.btDamageSoundWait > 0)
             w.btDamageSoundWait--;
-        if (w.debugStatus.setting50 == 2)
+        if (w.debugStatus.ultraMan == 2)
         {
             w.dunStatus->hp[w.dunStatus->chara] = uint16_t(w.dunStatus->hpMax[w.dunStatus->chara]);
             return 0;
@@ -359,7 +359,7 @@ namespace dc::game
                 }
             }
         }
-        if (w.debugStatus.setting50 > 0)
+        if (w.debugStatus.ultraMan > 0)
         {
             w.dunStatus->hp[w.dunStatus->chara] = uint16_t(w.dunStatus->hpMax[w.dunStatus->chara]);
         }
@@ -575,7 +575,7 @@ namespace dc::game
         }
         if (btActStatus().charaOn && edEventInfo().npcDraw)
             CCharacter_ClothStep(CharaMain, 0);
-        if (!btActStatus().word6C)
+        if (!btActStatus().cameraHeld)
         {
             Pointer<CCamera> dunCamera = w.dunCamera;
             dunCamera->vtable->step(dunCamera, 1);

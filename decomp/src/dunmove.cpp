@@ -179,9 +179,9 @@ namespace dc::game
                     velo().velZ = velZ * dunMoveScale;
                 }
                 if (w.dunMoveDist <= 0.01f)
-                    w.dunStatus->word8B08 = 1;
+                    w.dunStatus->standing = 1;
                 else
-                    w.dunStatus->word8B08 = 0;
+                    w.dunStatus->standing = 0;
                 if (w.dunStatus->stockFull)
                 {
                     w.dunStatus->stockFull = 0;
@@ -776,7 +776,7 @@ namespace dc::game
                                 w.dunPulseOn = 0;
                                 if (CGamePad_On(GamePad, 128) && !btActStatus().frozen && !w.dunTarget)
                                 {
-                                    if (!w.debugStatus.setting14)
+                                    if (!w.debugStatus.collision)
                                         w.dunPulseOn = 1;
                                     if (!btActStatus().attackRunning && w.dunMode != 240 && btActStatus().padOn)
                                     {
@@ -1013,7 +1013,7 @@ namespace dc::game
                                             btActStatus().lungeSpeed = 0.0f;
                                     }
                                     btActStatus().floorAttrA = 0;
-                                    if (!w.debugStatus.setting14)
+                                    if (!w.debugStatus.collision)
                                     {
                                         dataSlotPos->x += velo().velX;
                                         dataSlotPos->y += velo().velY;
@@ -1365,7 +1365,7 @@ namespace dc::game
                     btActStatus().frozen = 1;
                 HealingWater();
                 int flag = 1;
-                w.dunStatus->word8B08 = 1;
+                w.dunStatus->standing = 1;
                 int dunMode = 0;
                 int flag2 = 0;
                 if (w.nowDngMap->mapNumber != 1 && !w.dunNumber)
@@ -1946,7 +1946,7 @@ namespace dc::game
         case 200:
         {
             w.dunStatus->pickUpShown = 1;
-            btActStatus().word6C = 1;
+            btActStatus().cameraHeld = 1;
             dngMessMan().pending = 0;
             int dunRubyShot = w.dunRubyShot;
             if (dunRubyShot != -1 && w.dunStatus->chara == 3)
@@ -1977,7 +1977,7 @@ namespace dc::game
                     activeItem().modelHandle = -1;
                 }
                 btActStatus().motion = 0;
-                btActStatus().word6C = 0;
+                btActStatus().cameraHeld = 0;
                 dngMessMan().pending = 0;
                 w.dunHudFlag3 = 1;
                 w.dunHudFlag4 = 1;
@@ -2039,7 +2039,7 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 96) || w.dunTimer <= 0)
             {
                 ClearSystemMes();
-                btActStatus().word6C = 0;
+                btActStatus().cameraHeld = 0;
                 w.dunMode = 175;
                 CDngStatusData_SetDead(w.dunStatus);
             }
@@ -2062,7 +2062,7 @@ namespace dc::game
                 BtMiniChrSelect_Init(1);
                 w.dunStatus->pickUpShown = 0;
                 w.dunShownChara = w.dunStatus->chara;
-                btActStatus().word6C = 0;
+                btActStatus().cameraHeld = 0;
                 btActStatus().charaChanged = 1;
                 w.dunMode = 295;
             }
@@ -2087,7 +2087,7 @@ namespace dc::game
                 w.dunPaused = 0;
                 w.dunHudFlag3 = 0;
                 w.dunHudFlag4 = 0;
-                w.dunMapCalc = w.debugStatus.setting40;
+                w.dunMapCalc = w.debugStatus.lightMode;
                 w.dunMode = 0;
                 break;
             case 40:
@@ -2132,7 +2132,7 @@ namespace dc::game
             case 120:
             {
                 CGamePad_AutoRepeatOff(GamePad);
-                int setting = w.debugStatus.setting44;
+                int setting = w.debugStatus.setStatus;
                 if (uint32_t(setting) < 6)
                 {
                     jumpTable();
@@ -2180,8 +2180,8 @@ namespace dc::game
             break;
         }
         case 222:
-            btEventInfo().nextEvent = w.debugStatus.setting2C;
-            btEventInfo().scriptReload = w.debugStatus.setting30;
+            btEventInfo().nextEvent = w.debugStatus.eventTest;
+            btEventInfo().scriptReload = w.debugStatus.eventReload;
             btEventInfo().actionMode = 0;
             BtSystemScriptLoad(w.dunNumber);
             w.dunMode = 400;
@@ -2199,7 +2199,7 @@ namespace dc::game
             BtSetEventExtendTable();
             BtLoadMonstor(0);
             CMonstorUnit_CleanViewMonstor(w.nowMonstorUnit, w.btUraDungeon);
-            CMonstorUnit_ArrangementPos(w.nowMonstorUnit, w.nowDngMap, w.debugStatus.setting34, -1, 0);
+            CMonstorUnit_ArrangementPos(w.nowMonstorUnit, w.nowDngMap, w.debugStatus.enemyNum, -1, 0);
             w.dunMode = 0;
             break;
         }
@@ -2216,7 +2216,7 @@ namespace dc::game
             BtSetEventExtendTable();
             BtLoadMonstor(0);
             CMonstorUnit_CleanViewMonstor(w.nowMonstorUnit, w.btUraDungeon);
-            CMonstorUnit_ArrangementPos(w.nowMonstorUnit, w.nowDngMap, w.debugStatus.setting3C, w.debugStatus.setting38, 0);
+            CMonstorUnit_ArrangementPos(w.nowMonstorUnit, w.nowDngMap, w.debugStatus.reloadEnemyNum, w.debugStatus.reloadEnemyId, 0);
             w.dunMode = 0;
             break;
         }

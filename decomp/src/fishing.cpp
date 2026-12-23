@@ -445,7 +445,7 @@ namespace dc::game
         int numberKeta = GetNumberKeta(0);
         commonMenuMes3().mesId = -1;
         ClsMes_MakeMesWin(CommonMenuMes3, numberKeta + 205);
-        w.fishMenu.word0C = 126;
+        w.fishMenu.cursorY = 126;
     }
 
     // void FishingLoad(CDataAlloc2<1> *, int spot): the spot's collision polygons and data loaded (fishPolys,
@@ -967,7 +967,7 @@ namespace dc::game
             i++;
         DrawMenu2DSprite(w.fishRecordTexture, Rect(x, y, 352, 208), Rect(0, 0, 352, 208), alpha);
         int x2 = x + 324;
-        int y2 = fptosi(Float(y + 40) + Float(w.fishMenu.half18) * (126.0f / Float(i)));
+        int y2 = fptosi(Float(y + 40) + Float(w.fishMenu.top) * (126.0f / Float(i)));
         Float h = Float(630) / Float(i) - 8.0f;
         *source = {240, 208, 8, 4};
         DrawMenu2DSprite(w.fishRecordTexture, Rect(x2, y2, 8, 4), source, alpha);
@@ -979,8 +979,8 @@ namespace dc::game
         int y3 = y + 20;
         for (int line = 0; turn(line < 5); line++, y3 += 34)
         {
-            Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half18 + line);
-            if (mardanState == 1 && line == 4 && w.fishMenu.half18 + 4 == i)
+            Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.top + line);
+            if (mardanState == 1 && line == 4 && w.fishMenu.top + 4 == i)
                 exchangeItemList = GetExchangeItemList(32);
             DrawIconParts(exchangeItemList->item, x3, y3, y, y + 206, alpha, 0);
             DrawMenu2DSprite(w.fishRecordTexture, Rect(x3 + 260, y3 + 8, 32, 20), Rect(480, 236, 32, 20), alpha);
@@ -992,19 +992,19 @@ namespace dc::game
                 AtoraNameMes->lines[line].y = y3 + 4;
             }
         }
-        int half = w.fishMenu.half14 - w.fishMenu.half18;
-        int half2 = y + 20 + half * 34;
+        int top = w.fishMenu.cursor - w.fishMenu.top;
+        int half2 = y + 20 + top * 34;
         int x4 = x3 - 28;
-        if (w.fishMenu.half16 == 4)
+        if (w.fishMenu.state == 4)
         {
             x4 = 242;
-            half2 = (w.fishMenu.half12 << 5) + 258;
+            half2 = (w.fishMenu.answer << 5) + 258;
         }
-        int n = fptosi(Float(half2 - w.fishMenu.word0C) / 4.0f);
-        w.fishMenu.word0C += n;
-        if (abs(w.fishMenu.word0C - half2) < 2)
-            w.fishMenu.word0C = half2;
-        int word0C = w.fishMenu.word0C;
+        int n = fptosi(Float(half2 - w.fishMenu.cursorY) / 4.0f);
+        w.fishMenu.cursorY += n;
+        if (abs(w.fishMenu.cursorY - half2) < 2)
+            w.fishMenu.cursorY = half2;
+        int cursorY = w.fishMenu.cursorY;
         MenuTextureReload(commonMenuMes2().fontTexture);
         GetMainMenuRightHelpWinLangOffset(AddressOf(fishExchangeItemDrawFrame, helpX), AddressOf(fishExchangeItemDrawFrame, helpY), AddressOf(fishExchangeItemDrawFrame, helpW), AddressOf(fishExchangeItemDrawFrame, helpH));
         int x5 = fptosi(fishExchangeItemDrawFrame->helpX);
@@ -1019,11 +1019,11 @@ namespace dc::game
         atoraNameMes().alpha = alpha;
         ClsMes_Step(AtoraNameMes);
         ClsMes_DrawMesWin(AtoraNameMes);
-        int word = w.fishMenu.word08;
-        if (commonMenuMes3().number != word)
+        int points = w.fishMenu.points;
+        if (commonMenuMes3().number != points)
         {
-            commonMenuMes3().number = word;
-            int numberKeta = GetNumberKeta(word);
+            commonMenuMes3().number = points;
+            int numberKeta = GetNumberKeta(points);
             commonMenuMes3().mesId = -1;
             ClsMes_MakeMesWin(CommonMenuMes3, numberKeta + 205);
         }
@@ -1032,11 +1032,11 @@ namespace dc::game
         commonMenuMes3().y = 320;
         ClsMes_Step(CommonMenuMes3);
         ClsMes_DrawMesWin(CommonMenuMes3);
-        int half3 = w.fishMenu.half16;
-        if (half3 == 4 || half3 == 5)
+        int state = w.fishMenu.state;
+        if (state == 4 || state == 5)
         {
             AllFadeForMenu(64);
-            if (w.fishMenu.half16 == 4)
+            if (w.fishMenu.state == 4)
             {
                 *dest = {272, 258, 96, 31};
                 *source2 = {416, 0, 96, 32};
@@ -1056,9 +1056,9 @@ namespace dc::game
             ClsMes_Step(CommonMenuMes1);
             ClsMes_DrawMesWin(CommonMenuMes1);
         }
-        if (w.fishMenu.half16 == 5)
+        if (w.fishMenu.state == 5)
             return;
-        DrawMenuObjectVibe(x4, word0C, 1, 64);
+        DrawMenuObjectVibe(x4, cursorY, 1, 64);
     }
 
     // void FishRecordTextureEnter(): the fish record board's textures sent.

@@ -122,7 +122,7 @@ namespace dc::game
                 {
                     titleSeen = 1;
                     existData = InitExistData();
-                    if (saveConfig()->config14)
+                    if (saveConfig()->clearFlag)
                         w.saveMenuConfigRead = 1;
                 }
                 TitleInit(int(existData));
@@ -226,7 +226,7 @@ namespace dc::game
         {
             World &w = world();
             const int configRead = w.saveMenuConfigRead;
-            saveConfig()->config14 = configRead;
+            saveConfig()->clearFlag = configRead;
             MGBeginFrame();
             SetEnv(0);
             w.mainClearedWord = 0;

@@ -339,8 +339,8 @@ namespace dc::game
         fptoui(f3);
         fptoui(f4);
         fptoui(f5);
-        Float fogMin = editFog->value0C * f + editFog2->value0C * f2;
-        Float fogMax = editFog->value10 * f + editFog2->value10 * f2;
+        Float fogMin = editFog->fogMin * f + editFog2->fogMin * f2;
+        Float fogMax = editFog->fogMax * f + editFog2->fogMax * f2;
         int whole = fptoui(f3);
         int whole2 = fptoui(f4);
         MGSetFogParm(fogNear, fogFar, whole, whole2, fptoui(f5), fogMin, fogMax);

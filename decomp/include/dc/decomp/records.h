@@ -1529,7 +1529,7 @@ namespace dc::decomp
         int16_t padOn; // + 0x64: 1 when the pad controls the character, 0 while an attack or event holds it
         uint16_t half66; // + 0x66: used by GameInit, ResetStatusInfo (set to 1 by both)
         uint32_t pushed; // + 0x68: 1 while MoveChara's push moves the character, which holds the automatic camera off
-        uint32_t word6C; // + 0x6C: used by GameInit, MoveChara, ResetStatusInfo, motionDrive (1 beside the save's word +0x8B0C at one MoveChara step, 0 at its end; motionDrive calls the camera's virtual while it is 0)
+        uint32_t cameraHeld; // + 0x6C: 1 while MoveChara holds the camera: motionDrive does not step it
         uint32_t attackProtect; // + 0x70: 1 while the attack's protection (word24) is held
         uint8_t gap074[0xC];
         Float tipX; // + 0x80: the weapon tip's x
@@ -1544,7 +1544,7 @@ namespace dc::decomp
         uint32_t keepAnimated; // + 0x9C: 1 in the escape: the character keeps animating
         uint32_t weaponEffectKind; // + 0xA0: the weapon's effect variant (0..2), chosen by its weapon number
         uint32_t ozumondPending; // + 0xA4: 1 while Ozumond's attack is pending (halves the gauge's refill)
-        int32_t wordA8; // + 0xA8: used by CheckDmg, Step (-1 at the start of the monsters' frame, set in CheckDmg from a hit value)
+        int32_t hitTagKind; // + 0xA8: the tagKind of the frame's last hit on a monster (-1 none)
         uint8_t gap0AC[0x8];
         Float moveX; // + 0xB4: the character's move x this frame (the stick turned by the camera)
         Float moveZ; // + 0xB8: the character's move z this frame
@@ -1610,7 +1610,7 @@ namespace dc::decomp
     static_assert(offsetof(BtActStatus, padOn) == 0x64);
     static_assert(offsetof(BtActStatus, half66) == 0x66);
     static_assert(offsetof(BtActStatus, pushed) == 0x68);
-    static_assert(offsetof(BtActStatus, word6C) == 0x6C);
+    static_assert(offsetof(BtActStatus, cameraHeld) == 0x6C);
     static_assert(offsetof(BtActStatus, attackProtect) == 0x70);
     static_assert(offsetof(BtActStatus, tipX) == 0x80);
     static_assert(offsetof(BtActStatus, tipY) == 0x84);
@@ -1622,7 +1622,7 @@ namespace dc::decomp
     static_assert(offsetof(BtActStatus, keepAnimated) == 0x9C);
     static_assert(offsetof(BtActStatus, weaponEffectKind) == 0xA0);
     static_assert(offsetof(BtActStatus, ozumondPending) == 0xA4);
-    static_assert(offsetof(BtActStatus, wordA8) == 0xA8);
+    static_assert(offsetof(BtActStatus, hitTagKind) == 0xA8);
     static_assert(offsetof(BtActStatus, moveX) == 0xB4);
     static_assert(offsetof(BtActStatus, moveZ) == 0xB8);
     static_assert(offsetof(BtActStatus, moveDist) == 0xBC);
@@ -1683,7 +1683,7 @@ namespace dc::decomp
         int16_t &padOn;
         uint16_t &half66;
         uint32_t &pushed;
-        uint32_t &word6C;
+        uint32_t &cameraHeld;
         uint32_t &attackProtect;
         Float &tipX;
         Float &tipY;
@@ -1695,7 +1695,7 @@ namespace dc::decomp
         uint32_t &keepAnimated;
         uint32_t &weaponEffectKind;
         uint32_t &ozumondPending;
-        int32_t &wordA8;
+        int32_t &hitTagKind;
         Float &moveX;
         Float &moveZ;
         Float &moveDist;
@@ -5441,7 +5441,7 @@ namespace dc::decomp
     constexpr uint32_t kEditMapDir = 0x1D19AF0;
     inline CurrentDir &editMapDir(uint8_t *ram = g_machine.ram) { return *Ptr<CurrentDir>{ram, kEditMapDir}; }
 
-    // The debug information page's names for debugStatus.setting44 (@1554, six string pointers, 0x26B160 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
+    // The debug information page's names for debugStatus.setStatus (@1554, six string pointers, 0x26B160 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
     struct DebugSetting44Names
     {
         uint8_t gap000[0x10];
@@ -5449,11 +5449,11 @@ namespace dc::decomp
     };
     static_assert(sizeof(DebugSetting44Names) == 0x18);
     static_assert(offsetof(DebugSetting44Names, names45) == 0x10);
-    // the debug page's names for debugStatus.setting44
+    // the debug page's names for debugStatus.setStatus
     constexpr uint32_t kDebugSetting44Names = 0x26B160;
     inline DebugSetting44Names &debugSetting44Names(uint8_t *ram = g_machine.ram) { return *Ptr<DebugSetting44Names>{ram, kDebugSetting44Names}; }
 
-    // The debug information page's names for debugStatus.setting50 (@1558, three string pointers, 0x26B178 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
+    // The debug information page's names for debugStatus.ultraMan (@1558, three string pointers, 0x26B178 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
     struct DebugSetting50Names
     {
         uint8_t gap000[0x8];
@@ -5461,7 +5461,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DebugSetting50Names) == 0xC);
     static_assert(offsetof(DebugSetting50Names, name2) == 0x8);
-    // the debug page's names for debugStatus.setting50
+    // the debug page's names for debugStatus.ultraMan
     constexpr uint32_t kDebugSetting50Names = 0x26B178;
     inline DebugSetting50Names &debugSetting50Names(uint8_t *ram = g_machine.ram) { return *Ptr<DebugSetting50Names>{ram, kDebugSetting50Names}; }
 
@@ -8194,7 +8194,7 @@ namespace dc::decomp
         int32_t ownerUnit; // + 0x5C: -1 from Set: the monster unit whose attack it is; CMonstorUnit::CheckDmg takes no damage from its own
         int32_t tagId; // + 0x60: -1 from Set: with + 0x58, what CDungeonEventMan::CheckCollisionDataHit matches (unless it asks for -1)
         uint32_t weapon; // + 0x64: 0 from Set; CSHOT::step writes it; CSHOT_FIREBAR::Step puts the weapon's + 0x1C (its address) there
-        int32_t word68; // + 0x68: -1 from Set
+        int32_t onlyModelKind; // + 0x68: the only modelKind it harms, -1 all (CSHOT_FIREBAR::Step sets the shot's enemy attribute)
         uint32_t weaponStatus; // + 0x6C: 1 from Set; CSHOT_FIREBAR::Step puts the weapon's status flags there
         int32_t hitTimer; // + 0x70: 0 from Set: CCollisionData::Step counts it down and reloads it from + 0x74 at 0; CheckHitUser takes the entry only while the two are equal
         uint32_t hitInterval; // + 0x74: 0 from Set (SetBombEffect sets 10): the frames between hits (see + 0x70)
@@ -8221,7 +8221,7 @@ namespace dc::decomp
     static_assert(offsetof(CollisionEntry, word54) == 0x54);
     static_assert(offsetof(CollisionEntry, tagKind) == 0x58);
     static_assert(offsetof(CollisionEntry, ownerUnit) == 0x5C);
-    static_assert(offsetof(CollisionEntry, word68) == 0x68);
+    static_assert(offsetof(CollisionEntry, onlyModelKind) == 0x68);
     static_assert(offsetof(CollisionEntry, weaponStatus) == 0x6C);
     static_assert(offsetof(CollisionEntry, hitTimer) == 0x70);
     static_assert(offsetof(CollisionEntry, hitInterval) == 0x74);
@@ -8547,7 +8547,7 @@ namespace dc::decomp
         int16_t waterSteps[6]; // + 0x8AE2: the characters' water change a frame (int16; AddDrink, Step; Init zeroes it)
         uint8_t gap8AEE[0x2];
         Float thirst[6]; // + 0x8AF0: the characters' thirst (while water is 0 or less Step adds to it; at 1.0 it goes back to 0 and AddNowLife takes 1 hp)
-        uint32_t word8B08; // + 0x8B08: set to 1 or 0 by MoveChara
+        uint32_t standing; // + 0x8B08: 1 while the character stands still (MoveChara): CUserStatus::Step then takes no water
         uint32_t pickUpShown; // + 0x8B0C: 1 while a treasure box's or Atla's pick-up runs (BtGetTreasureboxSmall_Init, BtGetTreasureboxBig_Init, BtAtraGetShort_Init and BtSystemScriptInit set it; their loops clear it)
         int32_t limitZone; // + 0x8B10: the limit zone (the script's _SET_LIMMIT_ZONE and SetResLimmitZone set it, _LOAD_DUNGEON_MAP2 clears it to -1): StartQuickChange and BuildCharaSpecialParts take it when it is 0..5
         uint32_t activeItemUses[3]; // + 0x8B14: the uses left of the items in the active slots 0 to 2 (dunbattle's item uses and dunmove take one off, at 0 DelActiveItem; the item menu swaps it with the item's count)
@@ -8594,7 +8594,7 @@ namespace dc::decomp
     static_assert(offsetof(CDngStatusData, byte4361) == 0x4361);
     static_assert(offsetof(CDngStatusData, slotItems) == 0x4362);
     static_assert(offsetof(CDngStatusData, charaWeapons) == 0x450C);
-    static_assert(offsetof(CDngStatusData, word8B08) == 0x8B08);
+    static_assert(offsetof(CDngStatusData, standing) == 0x8B08);
     static_assert(offsetof(CDngStatusData, pickUpShown) == 0x8B0C);
     static_assert(offsetof(CDngStatusData, limitZone) == 0x8B10);
 
@@ -9572,11 +9572,11 @@ namespace dc::decomp
     struct MonsterSlot
     {
         int32_t state; // + 0x00: -1 while the slot is free (SetupViewMonstor takes the first such), 1 once a unit is set up in it
-        uint32_t killedBy; // + 0x04: set on the killing blow (CheckDmg, life down to 0) to the attacker CheckDmg holds (btActStatus' wordA8 too); Step compares it to award the weapon's points, -1 none
-        int32_t timer08; // + 0x08: a countdown (CheckDmg takes one off each frame while > 0, and sets it to 300): while it runs CheckDmg tints the unit grey (160, 160, 160 into + 0x150) and sets + 0xF4 when it ends; DrawMonstor tests it
-        int32_t timer0C; // + 0x0C: a countdown (CheckDmg takes one off each frame while > 0, sets it to 180, clears it): while it runs CheckDmg tints the unit (47, 0.5, 63.75 into + 0x150)
+        uint32_t killedBy; // + 0x04: set on the killing blow (CheckDmg, life down to 0) to the attacker CheckDmg holds (btActStatus' hitTagKind too); Step compares it to award the weapon's points, -1 none
+        int32_t stopTimer; // + 0x08: frames it stays stopped (CheckDmg sets 300), tinted grey; stopEnded is set as it ends
+        int32_t poisonTimer; // + 0x0C: frames to the poison's next bite, a tenth of its life (CheckDmg sets 180), tinted purple
         int32_t bin2; // + 0x10: set by _SET_BIN2 and AllBin2
-        int32_t timer14; // + 0x14: a value CheckDmg sets to 0 or 180: while > 0 CheckDmg tints the unit (25, 37.5, 63.75 into + 0x150), and _SET_MOTION and _SET_MOVE take another path
+        int32_t slowTimer; // + 0x14: while above 0 it moves at half speed (CheckDmg sets 180; _SET_MOTION, _SET_MOVE), tinted blue
         Float viewDistance; // + 0x18: a float CheckViewLevel compares the view distance with
         uint32_t baseModel; // + 0x1C: the base model the unit was set up from (SetupViewMonstor's first int)
         int32_t maxLife; // + 0x20: the life at full (SetupViewMonstor; _STATUS_GET_LIFE_RATE divides the life by it)
@@ -9586,8 +9586,8 @@ namespace dc::decomp
         uint32_t dropAmount; // + 0x34: from the parameters (SetupViewMonstor): Step adds a random part of it to what a kill drops while the roll is below + 0x38
         int32_t dropChance; // + 0x38: from the parameters (SetupViewMonstor): Step's random roll must be below it; cleared once Step drops + 0x3C's item
         int32_t dropItem; // + 0x3C: the item a kill drops (CRandomItem::Set at the unit's place when > 0; BtCheckDamageProc adds to it)
-        int16_t half040; // + 0x40: from the parameters (SetupViewMonstor): Step, CheckDmg, CheckViewLevel and SoundCheck take another path when it is 2
-        int16_t half042; // + 0x42: from the parameters (SetupViewMonstor): setTargetCursor rolls rand when it is above 0
+        int16_t rank; // + 0x40: from the parameters (SetupViewMonstor); 2: no item dropped, no instant kill, no weapon's word on it, heard from twice as far
+        int16_t nameNo; // + 0x42: from the parameters (SetupViewMonstor): its name's message (MonsterNameMake: 3000 + it), 0 none
         Float radius; // + 0x44: the unit's radius (from the parameters, as collisionWidth): setTargetCursor adds 8 to it, MoveCheck and MoveCheck2 6; Step and CWeaponElement::Set take it
         Float collisionWidth; // + 0x48: the collision width (_SET_COLLISION_WIDTH; MoveChecMonster reads it)
         int32_t polys; // + 0x4C: the polygons near the unit (0x7D0 bytes from the work buffer, CDataAlloc2::Alloc; Step's setCollisionData and PickUpNearPoly fill them; _CHK_MOVE_INFO reads it)
@@ -9605,8 +9605,8 @@ namespace dc::decomp
         Float rotation; // + 0x84: the turn under way (_SET_ROT_CANSEL clears it, _SET_ROTATION and _CHK_ROTATION read it)
         uint32_t fall; // + 0x88: _STATUS_SET_FALL's value (Step reads it)
         uint8_t gap08C[0x4];
-        int16_t half090; // + 0x90: from the parameters (SetupViewMonstor): CheckDmg makes it a float (halved for one attack kind, 3)
-        int16_t half092; // + 0x92: from the parameters (SetupViewMonstor): CheckDmg passes it to SwordDmgCheck1
+        int16_t defence; // + 0x90: from the parameters (SetupViewMonstor): CheckDmg takes it from the damage (half of it for kind 3)
+        int16_t weaponWear; // + 0x92: from the parameters (SetupViewMonstor): what a hit on it wears off the weapon (SwordDmgCheck1)
         uint16_t half094; // + 0x94: 0 from CleanViewMonstor
         uint8_t gap096[0x2];
         int32_t muteki; // + 0x98: the invincibility setting (_STATUS_SET_MUTEKI; CheckDmg reads it)
@@ -9624,7 +9624,7 @@ namespace dc::decomp
         Float groundY; // + 0xBC: the ground's y under the unit (Step, with height the unit's y above it); CheckDmg passes it to CHitMark::Set
         int32_t hitDmgVol; // + 0xC0: set by BtCheckDamageProc (-1 from _SET_MOTION); _STATUS_GET_HITDMG_VOL returns it
         int32_t dmgId; // + 0xC4: the last damage's id (CheckDmg sets it, _STATUS_GET_DMG_ID returns it)
-        Pointer<WeaponHave> wordC8; // + 0xC8: set by CheckDmg (5 and other values) as it takes a hit
+        Pointer<WeaponHave> hitElement; // + 0xC8: the element of the last hit (0..4, 5 none): elmColor's entry
         Float shadowLen; // + 0xCC: the shadow length (_STATUS_SET_SHADOW_LEN; DrawShadowMonstor reads it)
         int16_t shadowOn; // + 0xD0: PalletStep copies shadowFlag into it, 0 while the alpha at + 0x120 is 32 or less; DrawShadowMonstor draws the shadow while it is set
         int16_t shadowFlag; // + 0xD2: the shadow flag (_SET_SHADOW_FLAG; PalletStep reads it)
@@ -9632,7 +9632,7 @@ namespace dc::decomp
         int16_t gravity; // + 0xD6: the gravity setting (_SET_GRAVITY; Step reads it)
         int16_t stealItem; // + 0xD8: the item a hit can steal (from the parameters; -1 none): CheckDmg's 10% roll checks it with CheckItemGet, sets it with CStealItem::Set, then clears it to -1
         int16_t mayDrop; // + 0xDA: from the parameters (SetupViewMonstor): Step rolls for + 0xE0's item while it is set
-        int16_t half0DC; // + 0xDC: from the parameters (SetupViewMonstor)
+        int16_t otherDmgRate; // + 0xDC: from the parameters (SetupViewMonstor): percent of the damage taken from what no character's weapon did
         int16_t statusChance; // + 0xDE: from the parameters (SetupViewMonstor): the percent chance a hit's status effect takes (CheckDmg rolls 0-100 below it: the 0x1000 attribute's bin2 = 1800, the 0x20 hit status's tint timer = 180; 0 makes the roll 100, never)
         int16_t item0E0; // + 0xE0: from the parameters (SetupViewMonstor; -1 none): Step's 10% roll copies it to + 0xA0
         uint8_t gap0E2[0x2];
@@ -9641,7 +9641,7 @@ namespace dc::decomp
         int16_t nextMotion; // + 0xEC: the motion Step sets on the unit's character (motionNo) when + 0xEE is 2
         int16_t nextMotionFlags; // + 0xEE: Step clears its bit 4 and, when it is 2, sets nextMotion with these flags (motionFlags)
         Float nextMotionOverride; // + 0xF0: with nextMotion: Step sets the character's motionOverride to it when it is not negative
-        int16_t half0F4; // + 0xF4: set by CheckDmg when + 0x08 runs out; Step clears + 0xEE's bit 4 while it is set, then clears it
+        int16_t stopEnded; // + 0xF4: set by CheckDmg when stopTimer runs out: Step lets the motion go on and clears it
         int16_t killEvent; // + 0xF6: SetupViewMonstor's second int (-1 none): CheckDmg sets + 0xF8 on the kill when it is set
         int16_t killEventDone; // + 0xF8: set to 1 by CheckDmg on the kill when + 0xF6 is not -1
         uint8_t gap0FA[0x2];
@@ -9707,9 +9707,9 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, alpha) == 0x124);
     static_assert(offsetof(MonsterSlot, pallet) == 0x164);
     static_assert(offsetof(MonsterSlot, killedBy) == 0x4);
-    static_assert(offsetof(MonsterSlot, timer08) == 0x8);
-    static_assert(offsetof(MonsterSlot, timer0C) == 0xC);
-    static_assert(offsetof(MonsterSlot, timer14) == 0x14);
+    static_assert(offsetof(MonsterSlot, stopTimer) == 0x8);
+    static_assert(offsetof(MonsterSlot, poisonTimer) == 0xC);
+    static_assert(offsetof(MonsterSlot, slowTimer) == 0x14);
     static_assert(offsetof(MonsterSlot, viewDistance) == 0x18);
     static_assert(offsetof(MonsterSlot, baseModel) == 0x1C);
     static_assert(offsetof(MonsterSlot, modelKind) == 0x28);
@@ -9717,27 +9717,27 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, dropAmount) == 0x34);
     static_assert(offsetof(MonsterSlot, dropChance) == 0x38);
     static_assert(offsetof(MonsterSlot, dropItem) == 0x3C);
-    static_assert(offsetof(MonsterSlot, half040) == 0x40);
-    static_assert(offsetof(MonsterSlot, half042) == 0x42);
+    static_assert(offsetof(MonsterSlot, rank) == 0x40);
+    static_assert(offsetof(MonsterSlot, nameNo) == 0x42);
     static_assert(offsetof(MonsterSlot, radius) == 0x44);
     static_assert(offsetof(MonsterSlot, polys) == 0x4C);
     static_assert(offsetof(MonsterSlot, polyCount) == 0x50);
     static_assert(offsetof(MonsterSlot, dirX) == 0x60);
     static_assert(offsetof(MonsterSlot, dirY) == 0x64);
     static_assert(offsetof(MonsterSlot, dirZ) == 0x68);
-    static_assert(offsetof(MonsterSlot, half090) == 0x90);
-    static_assert(offsetof(MonsterSlot, half092) == 0x92);
+    static_assert(offsetof(MonsterSlot, defence) == 0x90);
+    static_assert(offsetof(MonsterSlot, weaponWear) == 0x92);
     static_assert(offsetof(MonsterSlot, dropItem2) == 0xA0);
     static_assert(offsetof(MonsterSlot, points) == 0xB0);
     static_assert(offsetof(MonsterSlot, partCount) == 0xB4);
     static_assert(offsetof(MonsterSlot, groundY) == 0xBC);
     static_assert(offsetof(MonsterSlot, hitDmgVol) == 0xC0);
-    static_assert(offsetof(MonsterSlot, wordC8) == 0xC8);
+    static_assert(offsetof(MonsterSlot, hitElement) == 0xC8);
     static_assert(offsetof(MonsterSlot, shadowOn) == 0xD0);
     static_assert(offsetof(MonsterSlot, mimicState) == 0xD4);
     static_assert(offsetof(MonsterSlot, stealItem) == 0xD8);
     static_assert(offsetof(MonsterSlot, mayDrop) == 0xDA);
-    static_assert(offsetof(MonsterSlot, half0DC) == 0xDC);
+    static_assert(offsetof(MonsterSlot, otherDmgRate) == 0xDC);
     static_assert(offsetof(MonsterSlot, statusChance) == 0xDE);
     static_assert(offsetof(MonsterSlot, item0E0) == 0xE0);
     static_assert(offsetof(MonsterSlot, wordE4) == 0xE4);
@@ -9745,7 +9745,7 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, nextMotion) == 0xEC);
     static_assert(offsetof(MonsterSlot, nextMotionFlags) == 0xEE);
     static_assert(offsetof(MonsterSlot, nextMotionOverride) == 0xF0);
-    static_assert(offsetof(MonsterSlot, half0F4) == 0xF4);
+    static_assert(offsetof(MonsterSlot, stopEnded) == 0xF4);
     static_assert(offsetof(MonsterSlot, killEvent) == 0xF6);
     static_assert(offsetof(MonsterSlot, killEventDone) == 0xF8);
     static_assert(offsetof(MonsterSlot, lockOnTrg) == 0xFC);
@@ -9841,21 +9841,21 @@ namespace dc::decomp
         int16_t modelKind; // + 0x54: the slot's half028 (8: SetupViewMonstor sets the unit up as a mimic)
         int16_t halves056[5]; // + 0x56: copied into the slot's 5 halves from + 0x2A
         Float radius; // + 0x60: the radius: the slot's radius and collisionWidth
-        int16_t half064; // + 0x64: the slot's half090
-        int16_t half066; // + 0x66: the slot's half092
+        int16_t defence; // + 0x64: the slot's defence
+        int16_t weaponWear; // + 0x66: the slot's weaponWear
         int16_t shot; // + 0x68: the slot's shot
         int16_t shot2; // + 0x6A: the slot's shot2
         int16_t points; // + 0x6C: the slot's points
         uint8_t gap06E[0x2];
         uint32_t dropAmount; // + 0x70: the slot's dropAmount
         uint32_t dropChance; // + 0x74: the slot's dropChance
-        int16_t half078; // + 0x78: the slot's half040 (SetupBaseModel takes another path when it is 2)
+        int16_t rank; // + 0x78: the slot's rank (SetupBaseModel takes another path when it is 2)
         uint8_t gap07A[0x2];
-        int16_t half07C; // + 0x7C: the slot's half042
+        int16_t nameNo; // + 0x7C: the slot's nameNo
         uint8_t gap07E[0x2];
         int16_t stealItem; // + 0x80: the slot's stealItem
         int16_t mayDrop; // + 0x82: the slot's half0DA
-        int16_t half084; // + 0x84: the slot's half0DC
+        int16_t otherDmgRate; // + 0x84: the slot's otherDmgRate
         int16_t half086; // + 0x86: the slot's half0DE
         int16_t item088; // + 0x88: the slot's item0E0
         int16_t halves08A[6]; // + 0x8A: 6 halves SetupViewMonstor copies to each of the 16 units
@@ -9868,18 +9868,18 @@ namespace dc::decomp
     static_assert(offsetof(MonsterParams, modelKind) == 0x54);
     static_assert(offsetof(MonsterParams, halves056) == 0x56);
     static_assert(offsetof(MonsterParams, radius) == 0x60);
-    static_assert(offsetof(MonsterParams, half064) == 0x64);
-    static_assert(offsetof(MonsterParams, half066) == 0x66);
+    static_assert(offsetof(MonsterParams, defence) == 0x64);
+    static_assert(offsetof(MonsterParams, weaponWear) == 0x66);
     static_assert(offsetof(MonsterParams, shot) == 0x68);
     static_assert(offsetof(MonsterParams, shot2) == 0x6A);
     static_assert(offsetof(MonsterParams, points) == 0x6C);
     static_assert(offsetof(MonsterParams, dropAmount) == 0x70);
     static_assert(offsetof(MonsterParams, dropChance) == 0x74);
-    static_assert(offsetof(MonsterParams, half078) == 0x78);
-    static_assert(offsetof(MonsterParams, half07C) == 0x7C);
+    static_assert(offsetof(MonsterParams, rank) == 0x78);
+    static_assert(offsetof(MonsterParams, nameNo) == 0x7C);
     static_assert(offsetof(MonsterParams, stealItem) == 0x80);
     static_assert(offsetof(MonsterParams, mayDrop) == 0x82);
-    static_assert(offsetof(MonsterParams, half084) == 0x84);
+    static_assert(offsetof(MonsterParams, otherDmgRate) == 0x84);
     static_assert(offsetof(MonsterParams, half086) == 0x86);
     static_assert(offsetof(MonsterParams, item088) == 0x88);
     static_assert(offsetof(MonsterParams, halves08A) == 0x8A);
@@ -10395,8 +10395,8 @@ namespace dc::decomp
         uint32_t damageNumbersB; // + 0x28: config entry 10: the other kind of damage number (CHitValue::Draw skips it when 1; the option menu's row 8)
         uint32_t targetLife; // + 0x2C: config entry 11: the target's life bar (DrawTargetLife draws it when 0; the option menu's row 10)
         uint8_t gap030[0x8];
-        uint32_t config14; // + 0x38: config entry 14: 1 after the save menu's choice 2, else 0 (SaveMenuKeyLoadConfig and main keep it across a load: saveMenuConfigRead)
-        uint32_t config15; // + 0x3C: config entry 15: the minimap mode (an array of 18 config ints at +0x00; ConvertConfig fills it from dngStatus.minimapMode, + 0x9748; InvertConfig writes it back)
+        uint32_t clearFlag; // + 0x38: config entry 14: the save is of a finished game ("SaveData clear flag")
+        uint32_t minimapMode; // + 0x3C: config entry 15: the minimap mode (an array of 18 config ints at +0x00; ConvertConfig fills it from dngStatus.minimapMode, + 0x9748; InvertConfig writes it back)
         uint32_t configCursorPos; // + 0x40: config entry 16: the menu cursor's position (the int16 at +0x650)
         uint32_t cardSlot; // + 0x44: config entry 17: the memory card slot of the save (the save menu's slot; McAccess.savedSlot)
         SaveCharaName charaNames[6]; // + 0x48: the characters' names (GetCharaName)
@@ -10442,7 +10442,7 @@ namespace dc::decomp
     static_assert(offsetof(CSaveData, mardanCatches) == 0x12F94);
     static_assert(offsetof(CSaveData, demonShaftQuest) == 0x12F98);
     static_assert(offsetof(CSaveData, clockOption) == 0x8);
-    static_assert(offsetof(CSaveData, config14) == 0x38);
+    static_assert(offsetof(CSaveData, clearFlag) == 0x38);
     static_assert(offsetof(CSaveData, cardSlot) == 0x44);
     static_assert(offsetof(CSaveData, daySpeed) == 0xC);
     static_assert(offsetof(CSaveData, messageSpeed) == 0x10);
@@ -10453,7 +10453,7 @@ namespace dc::decomp
     static_assert(offsetof(CSaveData, damageNumbersA) == 0x24);
     static_assert(offsetof(CSaveData, damageNumbersB) == 0x28);
     static_assert(offsetof(CSaveData, targetLife) == 0x2C);
-    static_assert(offsetof(CSaveData, config15) == 0x3C);
+    static_assert(offsetof(CSaveData, minimapMode) == 0x3C);
     static_assert(offsetof(CSaveData, configCursorPos) == 0x40);
     static_assert(offsetof(CSaveData, charaNames) == 0x48);
     static_assert(offsetof(CSaveData, mapNo) == 0x1C8);
@@ -11102,8 +11102,8 @@ namespace dc::decomp
         uint32_t object; // + 0x14: the part (a CMapParts) it moves with when that has no number (partsNo -1), else 0
         Pointer<int16_t> frame; // + 0x18: the frame of its part named by its function's frameName (CFrame::SearchFrame; 0 for none); CheckEventPoint wants it shown
         int32_t side; // + 0x1C: its function's params.x made an int (1 or -1 for a door's kind 0xA / 0xB)
-        int32_t value20; // + 0x20: its function's params.y made an int (a kind 3 sprite's count)
-        int32_t value24; // + 0x24: its function's params.z made an int (a kind 2 point's dungeon floor: CheckEventPoint wants the dungeon reached that far)
+        int32_t param1; // + 0x20: its function's params.y made an int (a door's sound, an item, a villager's number, a kind 3 sprite's count)
+        int32_t param2; // + 0x24: its function's params.z made an int (a kind 2 point's dungeon floor: CheckEventPoint wants the dungeon reached that far)
         uint32_t param3; // + 0x28: its function's params.w made an int
         uint8_t gap02C[0x4];
         uint8_t name[16]; // + 0x30: its name (a C string)
@@ -11124,8 +11124,8 @@ namespace dc::decomp
     static_assert(offsetof(EdEventPoint, object) == 0x14);
     static_assert(offsetof(EdEventPoint, frame) == 0x18);
     static_assert(offsetof(EdEventPoint, side) == 0x1C);
-    static_assert(offsetof(EdEventPoint, value20) == 0x20);
-    static_assert(offsetof(EdEventPoint, value24) == 0x24);
+    static_assert(offsetof(EdEventPoint, param1) == 0x20);
+    static_assert(offsetof(EdEventPoint, param2) == 0x24);
     static_assert(offsetof(EdEventPoint, param3) == 0x28);
     static_assert(offsetof(EdEventPoint, hourFrom) == 0x40);
     static_assert(offsetof(EdEventPoint, hourTo) == 0x44);
@@ -12990,7 +12990,7 @@ namespace dc::decomp
         uint32_t kind; // + 0x248: its kind (1 ground, 2 building, 0x15 water; the CMapParts' category)
         Float pos[3]; // + 0x24C: its position (set through the part's vtable + 0x14)
         Float rot[3]; // + 0x258: its rotation (radians; vtable + 0x30)
-        Float float264; // + 0x264: the command's third value (copied to the CMapParts' + 0x11C)
+        Float liftY; // + 0x264: the command's third value (the CMapParts' liftY)
         int16_t objAnimes[8]; // + 0x268: its object animations (int16, 1-based indexes into EditMapInfo's objAnimes; OBJ_ANIME)
         uint8_t gap278[0x50];
         uint16_t eventPoints[8]; // + 0x2C8: its event points (int16; ENTRANCE / MAPJUMP fill them; EdInitEventPoint)
@@ -13002,7 +13002,7 @@ namespace dc::decomp
     static_assert(offsetof(MapPartsInfo, kind) == 0x248);
     static_assert(offsetof(MapPartsInfo, pos) == 0x24C);
     static_assert(offsetof(MapPartsInfo, rot) == 0x258);
-    static_assert(offsetof(MapPartsInfo, float264) == 0x264);
+    static_assert(offsetof(MapPartsInfo, liftY) == 0x264);
     static_assert(offsetof(MapPartsInfo, objAnimes) == 0x268);
     static_assert(offsetof(MapPartsInfo, eventPoints) == 0x2C8);
 
@@ -13046,25 +13046,25 @@ namespace dc::decomp
         Float farZ; // + 0x04: its far distance
         uint8_t rgb[3]; // + 0x08: its colour (r, g, b bytes)
         uint8_t gap00B[0x1];
-        Float value0C; // + 0x0C: float bits
-        Float value10; // + 0x10: float bits
+        Float fogMin; // + 0x0C: the fog's start
+        Float fogMax; // + 0x10: the fog's end
     };
     static_assert(sizeof(EditFog) == 0x14);
     static_assert(offsetof(EditFog, nearZ) == 0x0);
     static_assert(offsetof(EditFog, farZ) == 0x4);
     static_assert(offsetof(EditFog, rgb) == 0x8);
-    static_assert(offsetof(EditFog, value0C) == 0xC);
-    static_assert(offsetof(EditFog, value10) == 0x10);
+    static_assert(offsetof(EditFog, fogMin) == 0xC);
+    static_assert(offsetof(EditFog, fogMax) == 0x10);
 
     // An image in the edit map's info (0x48 bytes: a path and two ints; editmain.cpp).
     struct EditImage
     {
         int8_t name[64]; // + 0x00: its path (a C string)
-        int32_t value40; // + 0x40: an int
+        int32_t slot; // + 0x40: the image's slot, -1 ends the list
         uint32_t value44; // + 0x44: an int
     };
     static_assert(sizeof(EditImage) == 0x48);
-    static_assert(offsetof(EditImage, value40) == 0x40);
+    static_assert(offsetof(EditImage, slot) == 0x40);
     static_assert(offsetof(EditImage, value44) == 0x44);
 
     // An object timer in the edit map's info (EDIT_OBJECT_TIMER, 0x20 bytes: LoadPTS adds one; MainEditMode runs them).
@@ -15976,18 +15976,18 @@ namespace dc::decomp
     struct DebugInfoDrawFrame
     {
         uint8_t gap000[0xF0];
-        uint32_t setting44Names[6]; // + 0xF0: setting 44's names (char *; 0x26B160's six)
+        uint32_t statusNames[6]; // + 0xF0: setting 44's names (char *; 0x26B160's six)
         uint8_t gap108[0x48];
         uint32_t switchNames[2]; // + 0x150: the two-way settings' names (char *; gp - 0x7848's pair)
-        uint32_t switchNames2[2]; // + 0x158: another two-way setting's names (char *; gp - 0x7840's pair)
-        uint32_t setting50Names[3]; // + 0x160: setting 50's names (char *; 0x26B178's three)
+        uint32_t lightModeNames[2]; // + 0x158: another two-way setting's names (char *; gp - 0x7840's pair)
+        uint32_t ultraManNames[3]; // + 0x160: setting 50's names (char *; 0x26B178's three)
         uint8_t gap16C[0x4];
     };
     static_assert(sizeof(DebugInfoDrawFrame) == 0x170);
-    static_assert(offsetof(DebugInfoDrawFrame, setting44Names) == 0xF0);
+    static_assert(offsetof(DebugInfoDrawFrame, statusNames) == 0xF0);
     static_assert(offsetof(DebugInfoDrawFrame, switchNames) == 0x150);
-    static_assert(offsetof(DebugInfoDrawFrame, switchNames2) == 0x158);
-    static_assert(offsetof(DebugInfoDrawFrame, setting50Names) == 0x160);
+    static_assert(offsetof(DebugInfoDrawFrame, lightModeNames) == 0x158);
+    static_assert(offsetof(DebugInfoDrawFrame, ultraManNames) == 0x160);
 
     // EventItemSelectDraw()'s stack frame (some of it): the pack's goods listed (the items under 132, cleared to 0 first) and the message's offsets by the language (copied from 0x294140).
     struct EventItemSelectDrawFrame

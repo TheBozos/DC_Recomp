@@ -214,7 +214,7 @@ namespace dc::game
         Pointer<FVector> local2(frame + 0xa0);
         Pointer<FVector> posRot2(frame + 0xb0);
         World &w = world();
-        Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
+        Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         Pointer<EdEventPoint> point = AddressOf(w.editMapList, eventPoints[0]);
         int i = 0;
         for (;;)

@@ -493,25 +493,25 @@ namespace dc::game
             CGamePad_SetAutoRepeat(GamePad, 40960, 30, 5);
             CGamePad_MenuModeOn(GamePad, 120);
             w.saveMenu.step = 3;
-            w.saveMenu.word1C = 1;
+            w.saveMenu.action = 1;
             break;
         case 1:
             w.saveMenu.step = 3;
-            w.saveMenu.word1C = 2;
+            w.saveMenu.action = 2;
             EditSave();
             break;
         case 2:
         case 3:
         {
-            CSaveData_GetConfigData(w.saveDataPtr)->config14 = mode2 == 2;
+            CSaveData_GetConfigData(w.saveDataPtr)->clearFlag = mode2 == 2;
             Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
-            printf("SaveData clear flag = %d\n", configData->config14);
+            printf("SaveData clear flag = %d\n", configData->clearFlag);
             w.saveMenuConfigRead = w.saveMenu.mode == 2;
             w.saveMenu.mode = 2;
             CGamePad_SetAutoRepeat(GamePad, 40960, 30, 5);
             CGamePad_MenuModeOn(GamePad, 120);
             w.saveMenu.step = 22;
-            w.saveMenu.word1C = 2;
+            w.saveMenu.action = 2;
             break;
         }
         }
@@ -531,7 +531,7 @@ namespace dc::game
         CMemoryCardAccess_SetFuncNo(g_McAccess, 4);
         w.saveMenu.step = 7;
         Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
-        if (configData->config14)
+        if (configData->clearFlag)
             w.saveMenuConfigRead = 1;
         configData = CSaveData_GetConfigData(w.saveDataPtr);
         w.saveMenu.slot = configData->cardSlot;
@@ -574,9 +574,9 @@ namespace dc::game
         }
         if (!CGamePad_Down(GamePad, 64))
             return 1;
-        if (w.saveMenu.word1C != 1)
+        if (w.saveMenu.action != 1)
         {
-            if (w.saveMenu.word1C == 2)
+            if (w.saveMenu.action == 2)
             {
                 w.saveMenu.step = 8;
                 CMemoryCardAccess_SetFuncNo(g_McAccess, 0);

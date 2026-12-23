@@ -135,7 +135,7 @@ namespace dc::game
                     if (mapNo >= 5)
                         return 1;
                     Pointer<CDngStatusData> dngStatusData(mapNo + CSaveData_GetDngStatus(w.saveDataPtr).address);
-                    int value = point2->value24;
+                    int value = point2->param2;
                     if (value <= 0 || dngStatusData->deepestFloors[0] + 1 >= value)
                         return 1;
                 }
@@ -383,7 +383,7 @@ namespace dc::game
                             edEventPoint[n].size.z = 10.0f;
                             edEventPoint[n].size.y = 10.0f;
                             edEventPoint[n].size.x = 10.0f;
-                            edEventPoint[n].value24 = fptosi(editPartFunction2->params.x);
+                            edEventPoint[n].param2 = fptosi(editPartFunction2->params.x);
                             edEventPoint[n].hourFrom = ConvertTime(editPartFunction2->hourFrom);
                             edEventPoint[n].hourTo = ConvertTime(editPartFunction2->hourTo);
                             edEventPoint[n].mapFlag = editPartFunction2->mapFlag;
@@ -407,7 +407,7 @@ namespace dc::game
                             edEventPoint[n].side = -1;
                         kind = editPartFunction2->kind;
                         if (kind == 10 || kind == 11)
-                            edEventPoint[n].value20 = fptosi(editPartFunction2->params.x);
+                            edEventPoint[n].param1 = fptosi(editPartFunction2->params.x);
                     }
                 }
             }
@@ -428,8 +428,8 @@ namespace dc::game
                     newEventPoint->size.y = 15.0f;
                     newEventPoint->size.x = 15.0f;
                     newEventPoint->side = fptosi(editPartFunction2->params.x);
-                    newEventPoint->value20 = fptosi(editPartFunction2->params.y);
-                    newEventPoint->value24 = fptosi(editPartFunction2->params.z);
+                    newEventPoint->param1 = fptosi(editPartFunction2->params.y);
+                    newEventPoint->param2 = fptosi(editPartFunction2->params.z);
                     newEventPoint->param3 = fptosi(editPartFunction2->params.w);
                 }
                 break;
@@ -442,7 +442,7 @@ namespace dc::game
                         newEventPoint->kind = 3;
                         sceVu0CopyVector(AddressOf(newEventPoint, size), AddressOf(editPartFunction2, low));
                         newEventPoint->side = fptosi(editPartFunction2->params.x);
-                        newEventPoint->value20 = fptosi(editPartFunction2->params.y);
+                        newEventPoint->param1 = fptosi(editPartFunction2->params.y);
                     }
                 }
                 break;
@@ -461,7 +461,7 @@ namespace dc::game
                         if (editPartFunction[i2].kind == 20 && editPartFunction[i2].id == editPartFunction2->id)
                         {
                             sceVu0CopyVector(AddressOf(newEventPoint, camera), AddressOf(editPartFunction + i2, point));
-                            newEventPoint->value20 = fptosi(editPartFunction[i2].params.y);
+                            newEventPoint->param1 = fptosi(editPartFunction[i2].params.y);
                             break;
                         }
                     }
@@ -476,7 +476,7 @@ namespace dc::game
                     newEventPoint->size.y = 6.0f;
                     newEventPoint->size.x = 6.0f;
                     newEventPoint->size.w = editPartFunction2->params.x;
-                    newEventPoint->value20 = fptosi(editPartFunction2->params.y);
+                    newEventPoint->param1 = fptosi(editPartFunction2->params.y);
                     for (int i2 = 0; turn(i2 < functionCount); i2++)
                     {
                         if (editPartFunction[i2].kind == 19 && editPartFunction[i2].id == editPartFunction2->id)

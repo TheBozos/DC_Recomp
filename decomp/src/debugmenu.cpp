@@ -181,7 +181,7 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 16) && DebugInfoCode->codes[int(w.debugInfoPage)] == 90)
         {
             w.debugStatus.page = 0;
-            w.debugStatus.setting30 = 1;
+            w.debugStatus.eventReload = 1;
             CGamePad_AutoRepeatOff(GamePad);
             CGamePad_MenuModeOff(GamePad);
             return 40;
@@ -202,7 +202,7 @@ namespace dc::game
                     Member(CDungeonEventData, word30, uint32_t(dunEventMan + i * 64 + 4144)) = 0;
                     Member(CDungeonEventData, triggeredBy, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
                 }
-                printf("trap num = %d\n", CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C));
+                printf("trap num = %d\n", CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.charaKey));
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 for (int event = 0; turn(event < 48); event++)
                 {
@@ -243,7 +243,7 @@ namespace dc::game
                 return 80;
             case 90:
                 w.debugStatus.page = 0;
-                w.debugStatus.setting30 = 0;
+                w.debugStatus.eventReload = 0;
                 CGamePad_AutoRepeatOff(GamePad);
                 CGamePad_MenuModeOff(GamePad);
                 return 90;
@@ -258,7 +258,7 @@ namespace dc::game
                 CGamePad_MenuModeOff(GamePad);
                 return 120;
             case 130:
-                SndSePlay(w.debugStatus.setting48, -1, 0);
+                SndSePlay(w.debugStatus.sePlay, -1, 0);
                 break;
             }
         }
@@ -288,29 +288,29 @@ namespace dc::game
                 switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
                 case 10:
-                    if (!w.debugStatus.setting0C)
-                        w.debugStatus.setting0C = 1;
+                    if (!w.debugStatus.miniMapView)
+                        w.debugStatus.miniMapView = 1;
                     else
-                        w.debugStatus.setting0C = 0;
+                        w.debugStatus.miniMapView = 0;
                     break;
                 case 20:
-                    if (!w.debugStatus.setting14)
-                        w.debugStatus.setting14 = 1;
+                    if (!w.debugStatus.collision)
+                        w.debugStatus.collision = 1;
                     else
-                        w.debugStatus.setting14 = 0;
+                        w.debugStatus.collision = 0;
                     break;
                 case 30:
-                    if (!w.debugStatus.setting18)
-                        w.debugStatus.setting18 = 1;
+                    if (!w.debugStatus.itemPutZone)
+                        w.debugStatus.itemPutZone = 1;
                     else
-                        w.debugStatus.setting18 = 0;
+                        w.debugStatus.itemPutZone = 0;
                     break;
                 case 41:
                 {
-                    w.debugStatus.setting24++;
-                    if (w.debugStatus.setting24 != -1)
+                    w.debugStatus.bgm++;
+                    if (w.debugStatus.bgm != -1)
                     {
-                        SndBgmLoad(w.debugStatus.setting24 * 10 + 100);
+                        SndBgmLoad(w.debugStatus.bgm * 10 + 100);
                         SndBgmPlay(0);
                     }
                     else
@@ -318,59 +318,59 @@ namespace dc::game
                     break;
                 }
                 case 50:
-                    if (!w.debugStatus.setting10)
-                        w.debugStatus.setting10 = 1;
+                    if (!w.debugStatus.viewInfo)
+                        w.debugStatus.viewInfo = 1;
                     else
-                        w.debugStatus.setting10 = 0;
+                        w.debugStatus.viewInfo = 0;
                     break;
                 case 70:
-                    if (!w.debugStatus.setting28)
-                        w.debugStatus.setting28 = 1;
+                    if (!w.debugStatus.parameter)
+                        w.debugStatus.parameter = 1;
                     else
-                        w.debugStatus.setting28 = 0;
+                        w.debugStatus.parameter = 0;
                     break;
                 case 90:
-                    w.debugStatus.setting2C++;
+                    w.debugStatus.eventTest++;
                     break;
                 case 100:
                 {
-                    if (w.debugStatus.setting38 < 4)
-                        w.debugStatus.setting38++;
+                    if (w.debugStatus.reloadEnemyId < 4)
+                        w.debugStatus.reloadEnemyId++;
                     else
-                        w.debugStatus.setting38 = 0;
+                        w.debugStatus.reloadEnemyId = 0;
                     break;
                 }
                 case 110:
-                    if (!w.debugStatus.setting40)
-                        w.debugStatus.setting40 = 1;
+                    if (!w.debugStatus.lightMode)
+                        w.debugStatus.lightMode = 1;
                     else
-                        w.debugStatus.setting40 = 0;
+                        w.debugStatus.lightMode = 0;
                     break;
                 case 120:
                 {
-                    if (w.debugStatus.setting44 == 5)
-                        w.debugStatus.setting44 = 0;
+                    if (w.debugStatus.setStatus == 5)
+                        w.debugStatus.setStatus = 0;
                     else
-                        w.debugStatus.setting44++;
+                        w.debugStatus.setStatus++;
                     break;
                 }
                 case 130:
-                    w.debugStatus.setting48++;
+                    w.debugStatus.sePlay++;
                     break;
                 case 140:
                 {
-                    if (w.debugStatus.setting4C >= 5)
-                        w.debugStatus.setting4C = 0;
+                    if (w.debugStatus.charaKey >= 5)
+                        w.debugStatus.charaKey = 0;
                     else
-                        w.debugStatus.setting4C++;
+                        w.debugStatus.charaKey++;
                     break;
                 }
                 case 150:
                 {
-                    if (w.debugStatus.setting50 == 2)
-                        w.debugStatus.setting50 = 0;
+                    if (w.debugStatus.ultraMan == 2)
+                        w.debugStatus.ultraMan = 0;
                     else
-                        w.debugStatus.setting50++;
+                        w.debugStatus.ultraMan++;
                     break;
                 }
                 }
@@ -380,30 +380,30 @@ namespace dc::game
                 switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
                 case 10:
-                    if (!w.debugStatus.setting0C)
-                        w.debugStatus.setting0C = 1;
+                    if (!w.debugStatus.miniMapView)
+                        w.debugStatus.miniMapView = 1;
                     else
-                        w.debugStatus.setting0C = 0;
+                        w.debugStatus.miniMapView = 0;
                     break;
                 case 20:
-                    if (!w.debugStatus.setting14)
-                        w.debugStatus.setting14 = 1;
+                    if (!w.debugStatus.collision)
+                        w.debugStatus.collision = 1;
                     else
-                        w.debugStatus.setting14 = 0;
+                        w.debugStatus.collision = 0;
                     break;
                 case 30:
-                    if (!w.debugStatus.setting18)
-                        w.debugStatus.setting18 = 1;
+                    if (!w.debugStatus.itemPutZone)
+                        w.debugStatus.itemPutZone = 1;
                     else
-                        w.debugStatus.setting18 = 0;
+                        w.debugStatus.itemPutZone = 0;
                     break;
                 case 41:
                 {
-                    if (w.debugStatus.setting24 >= 0)
-                        w.debugStatus.setting24--;
-                    if (w.debugStatus.setting24 != -1)
+                    if (w.debugStatus.bgm >= 0)
+                        w.debugStatus.bgm--;
+                    if (w.debugStatus.bgm != -1)
                     {
-                        SndBgmLoad(w.debugStatus.setting24 * 10 + 100);
+                        SndBgmLoad(w.debugStatus.bgm * 10 + 100);
                         SndBgmPlay(0);
                     }
                     else
@@ -411,62 +411,62 @@ namespace dc::game
                     break;
                 }
                 case 50:
-                    if (!w.debugStatus.setting10)
-                        w.debugStatus.setting10 = 1;
+                    if (!w.debugStatus.viewInfo)
+                        w.debugStatus.viewInfo = 1;
                     else
-                        w.debugStatus.setting10 = 0;
+                        w.debugStatus.viewInfo = 0;
                     break;
                 case 70:
-                    if (!w.debugStatus.setting28)
-                        w.debugStatus.setting28 = 1;
+                    if (!w.debugStatus.parameter)
+                        w.debugStatus.parameter = 1;
                     else
-                        w.debugStatus.setting28 = 0;
+                        w.debugStatus.parameter = 0;
                     break;
                 case 90:
                 {
-                    if (w.debugStatus.setting2C > 0)
-                        w.debugStatus.setting2C--;
+                    if (w.debugStatus.eventTest > 0)
+                        w.debugStatus.eventTest--;
                     break;
                 }
                 case 100:
                 {
-                    if (w.debugStatus.setting38 > 0)
-                        w.debugStatus.setting38--;
+                    if (w.debugStatus.reloadEnemyId > 0)
+                        w.debugStatus.reloadEnemyId--;
                     else
-                        w.debugStatus.setting38 = 4;
+                        w.debugStatus.reloadEnemyId = 4;
                     break;
                 }
                 case 110:
-                    if (!w.debugStatus.setting40)
-                        w.debugStatus.setting40 = 1;
+                    if (!w.debugStatus.lightMode)
+                        w.debugStatus.lightMode = 1;
                     else
-                        w.debugStatus.setting40 = 0;
+                        w.debugStatus.lightMode = 0;
                     break;
                 case 120:
                 {
-                    if (!w.debugStatus.setting44)
-                        w.debugStatus.setting44 = 5;
+                    if (!w.debugStatus.setStatus)
+                        w.debugStatus.setStatus = 5;
                     else
-                        w.debugStatus.setting44--;
+                        w.debugStatus.setStatus--;
                     break;
                 }
                 case 130:
-                    w.debugStatus.setting48--;
+                    w.debugStatus.sePlay--;
                     break;
                 case 140:
                 {
-                    if (w.debugStatus.setting4C <= 0)
-                        w.debugStatus.setting4C = 5;
+                    if (w.debugStatus.charaKey <= 0)
+                        w.debugStatus.charaKey = 5;
                     else
-                        w.debugStatus.setting4C--;
+                        w.debugStatus.charaKey--;
                     break;
                 }
                 case 150:
                 {
-                    if (!w.debugStatus.setting50)
-                        w.debugStatus.setting50 = 2;
+                    if (!w.debugStatus.ultraMan)
+                        w.debugStatus.ultraMan = 2;
                     else
-                        w.debugStatus.setting50--;
+                        w.debugStatus.ultraMan--;
                     break;
                 }
                 }
@@ -477,26 +477,26 @@ namespace dc::game
                 {
                 case 90:
                 {
-                    if (w.debugStatus.setting2C > 0)
-                        w.debugStatus.setting2C -= 10;
-                    if (w.debugStatus.setting2C < 0)
-                        w.debugStatus.setting2C = 0;
+                    if (w.debugStatus.eventTest > 0)
+                        w.debugStatus.eventTest -= 10;
+                    if (w.debugStatus.eventTest < 0)
+                        w.debugStatus.eventTest = 0;
                     break;
                 }
                 case 100:
                 {
-                    if (w.debugStatus.setting3C > 0)
-                        w.debugStatus.setting3C--;
+                    if (w.debugStatus.reloadEnemyNum > 0)
+                        w.debugStatus.reloadEnemyNum--;
                     else
-                        w.debugStatus.setting3C = 16;
+                        w.debugStatus.reloadEnemyNum = 16;
                     break;
                 }
                 case 130:
                 {
-                    if (w.debugStatus.setting48 > 0)
-                        w.debugStatus.setting48 -= 10;
-                    if (w.debugStatus.setting48 < 0)
-                        w.debugStatus.setting48 = 0;
+                    if (w.debugStatus.sePlay > 0)
+                        w.debugStatus.sePlay -= 10;
+                    if (w.debugStatus.sePlay < 0)
+                        w.debugStatus.sePlay = 0;
                     break;
                 }
                 }
@@ -506,18 +506,18 @@ namespace dc::game
                 switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
                 case 90:
-                    w.debugStatus.setting2C += 10;
+                    w.debugStatus.eventTest += 10;
                     break;
                 case 100:
                 {
-                    if (w.debugStatus.setting3C < 16)
-                        w.debugStatus.setting3C++;
+                    if (w.debugStatus.reloadEnemyNum < 16)
+                        w.debugStatus.reloadEnemyNum++;
                     else
-                        w.debugStatus.setting3C = 0;
+                        w.debugStatus.reloadEnemyNum = 0;
                     break;
                 }
                 case 130:
-                    w.debugStatus.setting48 += 10;
+                    w.debugStatus.sePlay += 10;
                     break;
                 }
             }
@@ -539,7 +539,7 @@ namespace dc::game
         World &w = world();
         if (w.debugStatus.page != 1)
         {
-            if (w.debugStatus.setting10)
+            if (w.debugStatus.viewInfo)
             {
                 dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), " ---Infomation---\n");
                 sceVu0CopyVector(dataSlotPos, AddressOf(CharaMain, position));
@@ -601,11 +601,11 @@ namespace dc::game
             dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), 0x29bac8);
             copyBytes(AddressOf(debugInfoDrawFrame, switchNames[0]), 0x2a1fa8, 16);
             uint64_t names = debugSetting44Names().names45;
-            copyBytes(AddressOf(debugInfoDrawFrame, setting44Names[0]), 0x26b160, 16);
-            *AddressOf(debugInfoDrawFrame, setting44Names[4]).as<uint64_t>() = names;
+            copyBytes(AddressOf(debugInfoDrawFrame, statusNames[0]), 0x26b160, 16);
+            *AddressOf(debugInfoDrawFrame, statusNames[4]).as<uint64_t>() = names;
             Float name = asFloat(debugSetting50Names().name2);
-            copyBytes(AddressOf(debugInfoDrawFrame, setting50Names[0]), 0x26b178, 8);
-            debugInfoDrawFrame->setting50Names[2] = name.bits;
+            copyBytes(AddressOf(debugInfoDrawFrame, ultraManNames[0]), 0x26b178, 8);
+            debugInfoDrawFrame->ultraManNames[2] = name.bits;
             for (int code = 0; turn(DebugInfoMsg[code]); code++)
             {
                 if (w.debugInfoPage == code)
@@ -628,19 +628,19 @@ namespace dc::game
                 }
                 case 10:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.miniMapView]);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 20:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.collision]);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 30:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.itemPutZone]);
                     dbgMsg().textLen += length;
                     break;
                 }
@@ -652,14 +652,14 @@ namespace dc::game
                 }
                 case 41:
                 {
-                    if (w.debugStatus.setting24 == -1)
+                    if (w.debugStatus.bgm == -1)
                     {
                         int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], Address("OFF"));
                         dbgMsg().textLen += length;
                     }
                     else
                     {
-                        sprintf(text, "%d", w.debugStatus.setting24 + 1);
+                        sprintf(text, "%d", w.debugStatus.bgm + 1);
                         int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], text);
                         dbgMsg().textLen += length;
                     }
@@ -667,13 +667,13 @@ namespace dc::game
                 }
                 case 50:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.viewInfo]);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 70:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.parameter]);
                     dbgMsg().textLen += length;
                     break;
                 }
@@ -685,43 +685,43 @@ namespace dc::game
                 }
                 case 90:
                 {
-                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting2C);
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.eventTest);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 100:
                 {
-                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting38, w.debugStatus.setting3C);
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.reloadEnemyId, w.debugStatus.reloadEnemyNum);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 110:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->lightModeNames[w.debugStatus.lightMode]);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 120:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->statusNames[w.debugStatus.setStatus]);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 130:
                 {
-                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting48);
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.sePlay);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 140:
                 {
-                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting4C);
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.charaKey);
                     dbgMsg().textLen += length;
                     break;
                 }
                 case 150:
                 {
-                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->ultraManNames[w.debugStatus.ultraMan]);
                     dbgMsg().textLen += length;
                     break;
                 }
@@ -739,23 +739,23 @@ namespace dc::game
         w.debugStatus.page = 0;
         w.debugStatus.setting04 = 0;
         w.debugStatus.setting08 = 0;
-        w.debugStatus.setting0C = 0;
-        w.debugStatus.setting14 = 1;
-        w.debugStatus.setting18 = 0;
-        w.debugStatus.setting10 = 0;
+        w.debugStatus.miniMapView = 0;
+        w.debugStatus.collision = 1;
+        w.debugStatus.itemPutZone = 0;
+        w.debugStatus.viewInfo = 0;
         w.debugStatus.setting1C = 0;
         w.debugStatus.setting20 = 150;
-        w.debugStatus.setting24 = -1;
-        w.debugStatus.setting28 = 0;
-        w.debugStatus.setting2C = 100;
-        w.debugStatus.setting30 = 0;
-        w.debugStatus.setting34 = 16;
-        w.debugStatus.setting38 = 0;
-        w.debugStatus.setting3C = 16;
-        w.debugStatus.setting40 = 0;
-        w.debugStatus.setting44 = 0;
-        w.debugStatus.setting48 = 400;
-        w.debugStatus.setting4C = 1;
-        w.debugStatus.setting50 = 0;
+        w.debugStatus.bgm = -1;
+        w.debugStatus.parameter = 0;
+        w.debugStatus.eventTest = 100;
+        w.debugStatus.eventReload = 0;
+        w.debugStatus.enemyNum = 16;
+        w.debugStatus.reloadEnemyId = 0;
+        w.debugStatus.reloadEnemyNum = 16;
+        w.debugStatus.lightMode = 0;
+        w.debugStatus.setStatus = 0;
+        w.debugStatus.sePlay = 400;
+        w.debugStatus.charaKey = 1;
+        w.debugStatus.ultraMan = 0;
     }
 }

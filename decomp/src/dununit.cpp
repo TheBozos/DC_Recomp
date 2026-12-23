@@ -295,7 +295,7 @@ namespace dc::game
             if (w.dunLockOnIndex != sorted)
             {
                 dngMes2().mesId = -1;
-                MonsterNameMake(w.nowMonstorUnit->slots[sorted].half042);
+                MonsterNameMake(w.nowMonstorUnit->slots[sorted].nameNo);
             }
         }
         w.dunLockOnIndex = sorted;
@@ -335,7 +335,7 @@ namespace dc::game
         int dunLockOnIndex3 = w.dunLockOnIndex;
         if (distance >= w.nowMonstorUnit->slots[dunLockOnIndex3].lockOnDist * f)
             flag = 0;
-        if (w.nowMonstorUnit->slots[dunLockOnIndex3].half040 != 2)
+        if (w.nowMonstorUnit->slots[dunLockOnIndex3].rank != 2)
         {
             sceVu0CopyVector(vector2, vector);
             sceVu0CopyVector(vector3, lockOnPos2);
@@ -359,7 +359,7 @@ namespace dc::game
         Pointer<CMonstorUnit> nowMonstorUnit5 = w.nowMonstorUnit;
         Float x = (12.0f + w.dunCursorScale) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnWidth;
         Float y = (6.0f + w.dunCursorScale / 2.0f) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnHeight;
-        if (nowMonstorUnit5->slots[dunLockOnIndex5].half042 > 0 && nowMonstorUnit5->slots[dunLockOnIndex5].half040 != 2)
+        if (nowMonstorUnit5->slots[dunLockOnIndex5].nameNo > 0 && nowMonstorUnit5->slots[dunLockOnIndex5].rank != 2)
         {
             enemyLifeGage().lifeMax = nowMonstorUnit5->slots[dunLockOnIndex5].maxLife;
             enemyLifeGage().lifeNow = nowMonstorUnit5->slots[dunLockOnIndex5].life;
@@ -371,7 +371,7 @@ namespace dc::game
         lockOnPos2->w = 1.0f;
         if (MGRotTransPers(out2, lockOnPos2, 0))
         {
-            MonsterNameMake(w.nowMonstorUnit->slots[w.dunLockOnIndex].half042);
+            MonsterNameMake(w.nowMonstorUnit->slots[w.dunLockOnIndex].nameNo);
             MonsterNamePosSet(out2[0] - 27648 >> 4, out2[1] - 30976 >> 4);
             enemyLifeGage().gaugeX = out2[0] - 27648 >> 4;
             enemyLifeGage().gaugeY = (out2[1] - 30976 >> 4) + 42;
@@ -384,9 +384,9 @@ namespace dc::game
         }
         DrawtargetCursor(AddressOf(g_BtActStatus, tipX), x, y, w.dunCursorScale);
         int weaponId = w.nowWeaponHave->weaponId;
-        if ((weaponId == 303 || weaponId == 312) && w.dunTarget && w.nowMonstorUnit->slots[w.dunLockOnIndex].half042 > 0 && fptosi(100.0f * Float(rand()) / 2.1474836e+09f) < 3)
+        if ((weaponId == 303 || weaponId == 312) && w.dunTarget && w.nowMonstorUnit->slots[w.dunLockOnIndex].nameNo > 0 && fptosi(100.0f * Float(rand()) / 2.1474836e+09f) < 3)
         {
-            CDngMessageMan_SetSteevMes(g_DngMessMan, w.nowMonstorUnit->slots[w.dunLockOnIndex].half042 * 10 + 4000);
+            CDngMessageMan_SetSteevMes(g_DngMessMan, w.nowMonstorUnit->slots[w.dunLockOnIndex].nameNo * 10 + 4000);
         }
         if (flag)
         {

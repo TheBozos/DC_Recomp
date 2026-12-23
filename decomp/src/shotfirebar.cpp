@@ -178,7 +178,7 @@ namespace dc::game
                                 w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = self->wepStatus[step];
                                 w.dunCollision->entries[w.dunCollision->lastSet].weapon = self->vsMonsters[step].address;
                                 w.dunCollision->entries[w.dunCollision->lastSet].ownerUnit = self->userIds2[step];
-                                w.dunCollision->entries[w.dunCollision->lastSet].word68 = self->enemyAttrs[step];
+                                w.dunCollision->entries[w.dunCollision->lastSet].onlyModelKind = self->enemyAttrs[step];
                                 if (self->shotData->hitKind == 3)
                                 {
                                     self->partVecs[step].w = 1.0f;

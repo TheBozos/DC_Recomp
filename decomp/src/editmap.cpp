@@ -217,7 +217,7 @@ namespace dc::game
             *words = -1;
         }
         w.editMapInfo->images[w.editMapImages].name[0] = 0;
-        w.editMapInfo->images[w.editMapImages].value40 = -1;
+        w.editMapInfo->images[w.editMapImages].slot = -1;
         // The last model's four name bytes, its index x 0x2D8 (mult, mult1, mult, mult).
         for (int i = 0; i < 4; i++)
         {
@@ -331,8 +331,8 @@ namespace dc::game
         w.editMapInfo->fogs[w.editMapLight].rgb[0] = *args[2].as<uint8_t>();
         w.editMapInfo->fogs[w.editMapLight].rgb[1] = *args[3].as<uint8_t>();
         w.editMapInfo->fogs[w.editMapLight].rgb[2] = *args[4].as<uint8_t>();
-        w.editMapInfo->fogs[w.editMapLight].value0C.bits = *args[5];
-        w.editMapInfo->fogs[w.editMapLight].value10.bits = *args[6];
+        w.editMapInfo->fogs[w.editMapLight].fogMin.bits = *args[5];
+        w.editMapInfo->fogs[w.editMapLight].fogMax.bits = *args[6];
     }
 
     // void CommandBG_COL(void **args): the light's background colour (+0x730).
@@ -382,7 +382,7 @@ namespace dc::game
         World &w = world();
         int editMapImages = w.editMapImages;
         Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
-        editMapInfo->images[editMapImages].value40 = a;
+        editMapInfo->images[editMapImages].slot = a;
         editMapInfo->images[editMapImages].value44 = b;
         sprintf(AddressOf(w.editMapInfo, images[w.editMapImages]), kPathFormat, g_CurrentDir_2, name);
         w.editMapImages++;
@@ -607,7 +607,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, parts[part]), text);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 2;
         editMapInfo->parts[part].subKind = 0;
         w.editMapSky = 0;
@@ -637,7 +637,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, parts[part]), text);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 1;
         editMapInfo->parts[part].subKind = 0;
         w.editMapSky = 0;
@@ -722,7 +722,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, parts[part]), text);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 1;
         editMapInfo->parts[part].subKind = 1;
         w.editMapSky = 0;
@@ -751,7 +751,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, roads[road]), text);
         }
         editMapInfo->roads[road].arg240 = *args[2];
-        editMapInfo->roads[road].float264.bits = *args[3];
+        editMapInfo->roads[road].liftY.bits = *args[3];
         editMapInfo->roads[road].kind = 1;
         editMapInfo->roads[road].subKind = 1;
         w.editMapSky = 0;
@@ -781,7 +781,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, parts[part]), text);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 1;
         editMapInfo->parts[part].subKind = 2;
         w.editMapSky = 0;
@@ -811,7 +811,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, rivers[river]), text);
         }
         editMapInfo->rivers[river].arg240 = *args[2];
-        editMapInfo->rivers[river].float264.bits = *args[3];
+        editMapInfo->rivers[river].liftY.bits = *args[3];
         editMapInfo->rivers[river].kind = 1;
         if (river == 7)
             editMapInfo->rivers[river].kind = 21;
@@ -851,7 +851,7 @@ namespace dc::game
             GenMdsName(AddressOf(editMapInfo, parts[part]), text);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 1;
         editMapInfo->parts[part].subKind = 3;
         w.editMapSky = 0;
@@ -882,7 +882,7 @@ namespace dc::game
             sprintf(AddressOf(editMapInfo, parts[part].names[7]), kPathFormat, g_CurrentDir_2, args[4]);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 1;
         editMapInfo->parts[part].subKind = 4;
         w.editMapSky = 0;
@@ -913,7 +913,7 @@ namespace dc::game
             sprintf(AddressOf(editMapInfo, parts[part].names[7]), kPathFormat, g_CurrentDir_2, args[4]);
         }
         editMapInfo->parts[part].arg240 = *args[2];
-        editMapInfo->parts[part].float264.bits = *args[3];
+        editMapInfo->parts[part].liftY.bits = *args[3];
         editMapInfo->parts[part].kind = 1;
         editMapInfo->parts[part].subKind = 5;
         w.editMapSky = 0;

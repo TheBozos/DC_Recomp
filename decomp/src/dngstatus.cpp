@@ -596,7 +596,7 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 6); i++)
             self->thirst[i] = 0.0f;
-        self->word8B08 = 0;
+        self->standing = 0;
         self->pickUpShown = 0;
         self->limitZone = -1;
         CUserStatus_ClearEventFlag(self);
@@ -616,7 +616,7 @@ namespace dc::game
         if (self->pickUpShown)
             return;
         Float dungeon = 0.003f * (1.0f + 0.2f * Float(self->dungeon));
-        if (!self->word8B08 && !a1)
+        if (!self->standing && !a1)
         {
             int chara = self->chara;
             if (self->water[chara] <= 0.0f)
@@ -1128,7 +1128,7 @@ namespace dc::game
         self->entries[entry].tagId = -1;
         self->entries[entry].weapon = 0;
         self->entries[entry].weaponStatus = 1;
-        self->entries[entry].word68 = -1;
+        self->entries[entry].onlyModelKind = -1;
         self->entries[entry].kickBackZ = 0.0f;
         self->entries[entry].kickBackY = 0.0f;
         self->entries[entry].kickBackX = 0.0f;

@@ -51,7 +51,7 @@ namespace dc::game
             w.camTrialUnused = 0;
             w.camTrialUnusedSet = 1;
         }
-        if (w.debugStatus.setting14)
+        if (w.debugStatus.collision)
         {
             CCamera_GetPos(w.dunCamera, pos);
             CCamera_GetRef(w.dunCamera, ref);

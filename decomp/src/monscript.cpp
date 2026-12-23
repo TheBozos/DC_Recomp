@@ -878,7 +878,7 @@ namespace dc::game
         w.nowMonstorUnit->slots[currentUnit].nextMotionOverride = -1.0f;
         int flag = 0;
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        if (nowMonstorUnit->slots[currentUnit].timer14 > 0)
+        if (nowMonstorUnit->slots[currentUnit].slowTimer > 0)
             flag = 1;
         if (argCount == 1)
         {
@@ -1011,7 +1011,7 @@ namespace dc::game
         vector->w = 1.0f;
         sceVu0Normalize(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), vector);
         Float move = GetStackFloat3(args + 3);
-        if (w.nowMonstorUnit->slots[currentUnit].timer14 > 0)
+        if (w.nowMonstorUnit->slots[currentUnit].slowTimer > 0)
             move *= 0.5f;
         w.nowMonstorUnit->slots[currentUnit].move = move;
         return 1;
@@ -1498,7 +1498,7 @@ namespace dc::game
         }
         else
         {
-            int address = w.nowMonstorUnit->slots[currentUnit].wordC8.address;
+            int address = w.nowMonstorUnit->slots[currentUnit].hitElement.address;
             w.nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[address].red);
             w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[address].green);
             w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[address].blue);

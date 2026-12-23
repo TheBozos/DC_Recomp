@@ -155,7 +155,7 @@ namespace dc::game
         memcpy(self->baseData[baseModel], w.readBuffer, fileSize->size);
         memcpy(AddressOf(self, params[baseModel]), MonstorTable + a2, 156);
         int partCount = 2;
-        if (MonstorTable[a2].half078 == 2)
+        if (MonstorTable[a2].rank == 2)
             partCount = 6;
         int shot = MonstorTable[a2].shot;
         if (shot != -1)
@@ -253,13 +253,13 @@ namespace dc::game
             }
             self->stepHeld = 0;
         }
-        btActStatus().wordA8 = -1;
+        btActStatus().hitTagKind = -1;
         for (int currentUnit = 0; turn(currentUnit < 16); currentUnit++)
         {
             if (self->slots[currentUnit].state == 2)
             {
                 self->currentUnit = currentUnit;
-                if (self->slots[self->currentUnit].half0F4)
+                if (self->slots[self->currentUnit].stopEnded)
                 {
                     self->slots[self->currentUnit].nextMotionFlags &= -5;
                     int currentUnit2 = self->currentUnit;
@@ -311,7 +311,7 @@ namespace dc::game
                             partCount++;
                         }
                     }
-                    self->slots[self->currentUnit].half0F4 = 0;
+                    self->slots[self->currentUnit].stopEnded = 0;
                 }
                 if (self->slots[self->currentUnit].mimicState)
                 {
@@ -364,7 +364,7 @@ namespace dc::game
                         self->word50[self->currentUnit] = 1;
                     }
                     int currentUnit3 = self->currentUnit;
-                    if (self->slots[currentUnit3].timer08 > 0)
+                    if (self->slots[currentUnit3].stopTimer > 0)
                     {
                         CMonstorUnit_PalletStep(self);
                         if (self->slots[self->currentUnit].muteki > 0)
@@ -593,7 +593,7 @@ namespace dc::game
                                 CRandomItem_Set(w.dunRandomItem, out3, 1, self->slots[self->currentUnit].dropItem, -1);
                                 self->slots[self->currentUnit].dropChance = 0;
                             }
-                            if (self->slots[self->currentUnit].half040 != 2 && self->slots[self->currentUnit].mayDrop)
+                            if (self->slots[self->currentUnit].rank != 2 && self->slots[self->currentUnit].mayDrop)
                             {
                                 printf("************ item = %d ************ \n", self->slots[self->currentUnit].dropItem2);
                                 int currentUnit8 = self->currentUnit;
@@ -676,7 +676,7 @@ namespace dc::game
         World &w = world();
         int n = 0;
         int flag = 0;
-        if (self->slots[self->currentUnit].timer08 <= 0)
+        if (self->slots[self->currentUnit].stopTimer <= 0)
         {
             for (int tagId = 0; turn(tagId < 16); tagId++)
             {
@@ -737,25 +737,25 @@ namespace dc::game
         int currentUnit = self->currentUnit;
         if (self->slots[currentUnit].life <= 0)
         {
-            if (self->slots[currentUnit].timer08 > 0)
+            if (self->slots[currentUnit].stopTimer > 0)
             {
-                self->slots[currentUnit].timer08 = 0;
-                self->slots[self->currentUnit].half0F4 = 1;
+                self->slots[currentUnit].stopTimer = 0;
+                self->slots[self->currentUnit].stopEnded = 1;
             }
             return 0;
         }
         self->slots[currentUnit].dmgId = -1;
-        if (self->slots[self->currentUnit].timer08 > 0)
+        if (self->slots[self->currentUnit].stopTimer > 0)
         {
             self->slots[self->currentUnit].tintR = 160.0f;
             self->slots[self->currentUnit].tintG = 160.0f;
             self->slots[self->currentUnit].tintB = 160.0f;
             self->slots[self->currentUnit].tintOn = 1;
-            self->slots[self->currentUnit].timer08--;
-            if (!self->slots[self->currentUnit].timer08)
-                self->slots[self->currentUnit].half0F4 = 1;
+            self->slots[self->currentUnit].stopTimer--;
+            if (!self->slots[self->currentUnit].stopTimer)
+                self->slots[self->currentUnit].stopEnded = 1;
         }
-        if (self->slots[self->currentUnit].timer14 > 0)
+        if (self->slots[self->currentUnit].slowTimer > 0)
         {
             self->slots[self->currentUnit].tintR = 25.0f;
             self->slots[self->currentUnit].tintG = 37.5f;
@@ -771,17 +771,17 @@ namespace dc::game
             self->slots[self->currentUnit].bin2--;
         }
         currentUnit = self->currentUnit;
-        if (self->slots[currentUnit].timer0C > 0)
+        if (self->slots[currentUnit].poisonTimer > 0)
         {
             self->slots[currentUnit].tintR = 47.0f;
             self->slots[self->currentUnit].tintG = 0.5f;
             self->slots[self->currentUnit].tintB = 63.75f;
             self->slots[self->currentUnit].tintOn = 1;
-            self->slots[self->currentUnit].timer0C--;
+            self->slots[self->currentUnit].poisonTimer--;
             currentUnit = self->currentUnit;
-            if (!self->slots[currentUnit].timer0C)
+            if (!self->slots[currentUnit].poisonTimer)
             {
-                self->slots[currentUnit].timer0C = 180;
+                self->slots[currentUnit].poisonTimer = 180;
                 currentUnit = self->currentUnit;
                 Float maxLife = 0.1f * Float(self->slots[currentUnit].maxLife);
                 self->slots[currentUnit].life -= fptosi(maxLife);
@@ -853,8 +853,8 @@ namespace dc::game
                             if (f < Float(self->slots[self->currentUnit].statusChance) && !self->slots[self->currentUnit].bin2)
                             {
                                 self->slots[self->currentUnit].bin2 = 1800;
-                                self->slots[self->currentUnit].timer0C = 0;
-                                self->slots[self->currentUnit].timer14 = 0;
+                                self->slots[self->currentUnit].poisonTimer = 0;
+                                self->slots[self->currentUnit].slowTimer = 0;
                                 SndSePlay(111, -1, 0);
                             }
                         }
@@ -886,7 +886,7 @@ namespace dc::game
                                 }
                                 int tagKind = w.dunCollision->entries[entry].tagKind;
                                 if (!w.dunCollision->entries[entry].tagId && (!tagKind || tagKind == 2 || tagKind == 4))
-                                    SwordDmgCheck1.from(0x1dae9c, entry * 160)(0.1f, self->slots[self->currentUnit].half092);
+                                    SwordDmgCheck1.from(0x1dae9c, entry * 160)(0.1f, self->slots[self->currentUnit].weaponWear);
                                 *direction = {0.0f, 2.5f, 0.0f, 1.0f};
                                 int monDmgKind = w.monDmgKind;
                                 CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[self->currentUnit].pos[area]), direction, 2, 0.8f, 0.005f, 0.02f, 1.3f, 32, self->slots[self->currentUnit].groundY);
@@ -942,7 +942,7 @@ namespace dc::game
             kind = Pointer<WeaponHave>(5);
             break;
         }
-        self->slots[self->currentUnit].wordC8 = kind;
+        self->slots[self->currentUnit].hitElement = kind;
         currentUnit = self->currentUnit;
         if (self->slots[currentUnit].stealItem != -1 && self->work[currentUnit].hitStatus & 128)
         {
@@ -957,7 +957,7 @@ namespace dc::game
             }
         }
         if (!w.dunCollision->entries[entry].tagKind || w.dunCollision->entries[entry].tagKind == 2 || w.dunCollision->entries[entry].tagKind == 4)
-            SwordDmgCheck1.from(0x1db390, entry * 160)(1.0f, self->slots[self->currentUnit].half092);
+            SwordDmgCheck1.from(0x1db390, entry * 160)(1.0f, self->slots[self->currentUnit].weaponWear);
         n = 1;
         int flag2 = 0;
         if (!w.dunNumber && w.dunStatus->floor == 14)
@@ -1019,8 +1019,8 @@ namespace dc::game
         {
             if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f && f < Float(self->slots[self->currentUnit].statusChance))
             {
-                self->slots[self->currentUnit].timer0C = 180;
-                self->slots[self->currentUnit].timer14 = 0;
+                self->slots[self->currentUnit].poisonTimer = 180;
+                self->slots[self->currentUnit].slowTimer = 0;
             }
             else if (tagKind == -1)
                 flag = 1;
@@ -1029,13 +1029,13 @@ namespace dc::game
         {
             if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f && f < Float(self->slots[self->currentUnit].statusChance))
             {
-                if (self->slots[self->currentUnit].timer08 > 0)
-                    self->slots[self->currentUnit].timer08 = 0;
+                if (self->slots[self->currentUnit].stopTimer > 0)
+                    self->slots[self->currentUnit].stopTimer = 0;
                 else
                 {
-                    self->slots[self->currentUnit].timer08 = 300;
-                    self->slots[self->currentUnit].timer0C = 0;
-                    self->slots[self->currentUnit].timer14 = 0;
+                    self->slots[self->currentUnit].stopTimer = 300;
+                    self->slots[self->currentUnit].poisonTimer = 0;
+                    self->slots[self->currentUnit].slowTimer = 0;
                     self->slots[self->currentUnit].bin2 = 0;
                     self->slots[self->currentUnit].move = 0.0f;
                 }
@@ -1052,10 +1052,10 @@ namespace dc::game
         {
             if (f < Float(self->slots[currentUnit].statusChance))
             {
-                if (!self->slots[currentUnit].timer08 && !self->slots[currentUnit].bin2)
+                if (!self->slots[currentUnit].stopTimer && !self->slots[currentUnit].bin2)
                 {
-                    self->slots[currentUnit].timer0C = 180;
-                    self->slots[self->currentUnit].timer14 = 0;
+                    self->slots[currentUnit].poisonTimer = 180;
+                    self->slots[self->currentUnit].slowTimer = 0;
                 }
             }
             else if (tagKind == -1)
@@ -1065,16 +1065,16 @@ namespace dc::game
         {
             if (f < Float(self->slots[self->currentUnit].statusChance))
             {
-                if (self->slots[self->currentUnit].timer08 <= 0)
+                if (self->slots[self->currentUnit].stopTimer <= 0)
                 {
-                    self->slots[self->currentUnit].timer08 = 300;
-                    self->slots[self->currentUnit].timer0C = 0;
-                    self->slots[self->currentUnit].timer14 = 0;
+                    self->slots[self->currentUnit].stopTimer = 300;
+                    self->slots[self->currentUnit].poisonTimer = 0;
+                    self->slots[self->currentUnit].slowTimer = 0;
                     self->slots[self->currentUnit].bin2 = 0;
                     self->slots[self->currentUnit].move = 0.0f;
                 }
                 else
-                    self->slots[self->currentUnit].timer08 = 0;
+                    self->slots[self->currentUnit].stopTimer = 0;
             }
             else if (tagKind == -1)
                 flag = 1;
@@ -1084,8 +1084,8 @@ namespace dc::game
             currentUnit = self->currentUnit;
             if (f < Float(self->slots[currentUnit].statusChance))
             {
-                if (!self->slots[currentUnit].timer08 && !self->slots[currentUnit].timer0C && !self->slots[currentUnit].bin2)
-                    self->slots[currentUnit].timer14 = 180;
+                if (!self->slots[currentUnit].stopTimer && !self->slots[currentUnit].poisonTimer && !self->slots[currentUnit].bin2)
+                    self->slots[currentUnit].slowTimer = 180;
             }
             else if (tagKind == -1)
                 flag = 1;
@@ -1110,7 +1110,7 @@ namespace dc::game
             }
         }
         uint32_t currentUnit2 = self->currentUnit;
-        Float half = Float(self->slots[int(currentUnit2)].half090);
+        Float half = Float(self->slots[int(currentUnit2)].defence);
         if (tagKind == 3)
             half /= 2.0f;
         f -= half;
@@ -1141,7 +1141,7 @@ namespace dc::game
             if (f <= 0.0f && f2 > 0.0f)
                 flag = 1;
         }
-        weapon = w.dunCollision->entries[entry].word68;
+        weapon = w.dunCollision->entries[entry].onlyModelKind;
         if (weapon != -1 && self->slots[int(currentUnit2)].modelKind != weapon)
         {
             f = 0.0f;
@@ -1150,7 +1150,7 @@ namespace dc::game
         if (self->slots[int(currentUnit2)].bin2 > 0)
             f /= 2.0f;
         if (tagKind == -1)
-            f *= 0.01f * Float(self->slots[int(currentUnit2)].half0DC);
+            f *= 0.01f * Float(self->slots[int(currentUnit2)].otherDmgRate);
         if (f <= 0.0f)
             f = 0.0f;
         int n2 = fptosi(f);
@@ -1168,11 +1168,11 @@ namespace dc::game
             }
         }
         currentUnit = self->currentUnit;
-        if (self->work[currentUnit].hitStatus & 4096 && self->slots[currentUnit].half040 != 2 && 100.0f * Float(rand()) / 2.1474836e+09f < 1.0f)
+        if (self->work[currentUnit].hitStatus & 4096 && self->slots[currentUnit].rank != 2 && 100.0f * Float(rand()) / 2.1474836e+09f < 1.0f)
             i = self->slots[self->currentUnit].life;
         if (i > 0 && (!tagKind || tagKind == 2 || tagKind == 4) && int(kind.address) >= 0 && int(kind.address) < 5)
             SndSePlay(int(AddressOf(kind, attach[1].vsValues[8]).address), -1, 0);
-        btActStatus().wordA8 = tagKind;
+        btActStatus().hitTagKind = tagKind;
         currentUnit = self->currentUnit;
         int life = self->slots[currentUnit].life;
         int hitDmgVol = portSite(0x1dc3f4, {{2, life}, {20, i}}, 20);
@@ -1329,7 +1329,7 @@ namespace dc::game
         for (int level2 = 4; turn(level2 < i); level2++)
         {
             int levels = checkViewLevelFrame->levels[level2];
-            if (levels != -1 && self->slots[levels].state == 2 && self->slots[levels].life > 0 && self->slots[levels].half040 != 2)
+            if (levels != -1 && self->slots[levels].state == 2 && self->slots[levels].life > 0 && self->slots[levels].rank != 2)
             {
                 self->slots[levels].state = 1;
                 self->slots[levels].woken = 1;
@@ -1587,12 +1587,12 @@ namespace dc::game
         self->slots[self->currentUnit].modelKind = uint16_t(self->params[baseModel].modelKind);
         for (int i = 0; turn(i < 5); i++)
             self->slots[self->currentUnit].halves02A[i] = uint16_t(self->params[baseModel].halves056[i]);
-        self->slots[self->currentUnit].half090 = uint16_t(self->params[baseModel].half064);
-        self->slots[self->currentUnit].half092 = uint16_t(self->params[baseModel].half066);
+        self->slots[self->currentUnit].defence = uint16_t(self->params[baseModel].defence);
+        self->slots[self->currentUnit].weaponWear = uint16_t(self->params[baseModel].weaponWear);
         self->slots[self->currentUnit].dropAmount = self->params[baseModel].dropAmount;
         self->slots[self->currentUnit].dropChance = self->params[baseModel].dropChance;
-        self->slots[self->currentUnit].half040 = uint16_t(self->params[baseModel].half078);
-        self->slots[self->currentUnit].half042 = uint16_t(self->params[baseModel].half07C);
+        self->slots[self->currentUnit].rank = uint16_t(self->params[baseModel].rank);
+        self->slots[self->currentUnit].nameNo = uint16_t(self->params[baseModel].nameNo);
         self->slots[self->currentUnit].radius = self->params[baseModel].radius;
         self->slots[self->currentUnit].collisionWidth = self->params[baseModel].radius;
         self->slots[self->currentUnit].shot = uint16_t(self->params[baseModel].shot);
@@ -1600,7 +1600,7 @@ namespace dc::game
         self->slots[self->currentUnit].points = self->params[baseModel].points;
         self->slots[self->currentUnit].stealItem = uint16_t(self->params[baseModel].stealItem);
         self->slots[self->currentUnit].mayDrop = uint16_t(self->params[baseModel].mayDrop);
-        self->slots[self->currentUnit].half0DC = uint16_t(self->params[baseModel].half084);
+        self->slots[self->currentUnit].otherDmgRate = uint16_t(self->params[baseModel].otherDmgRate);
         self->slots[self->currentUnit].statusChance = uint16_t(self->params[baseModel].half086);
         self->slots[self->currentUnit].item0E0 = uint16_t(self->params[baseModel].item088);
         self->slots[self->currentUnit].killEvent = half0F6;
@@ -1613,10 +1613,10 @@ namespace dc::game
         if (self->params[baseModel].modelKind == 8)
         {
             self->slots[self->currentUnit].mimicState = 0;
-            int half = self->params[baseModel].half078;
-            if (half != 4)
+            int rank = self->params[baseModel].rank;
+            if (rank != 4)
             {
-                if (half == 3)
+                if (rank == 3)
                     CDungeonMap_SetMimicEvent(w.nowDngMap, vector->x, vector->y, vector->z, self->currentUnit, 1);
             }
             else
@@ -1773,7 +1773,7 @@ namespace dc::game
                 self->currentUnit = unit;
                 CCharacter_TextureAnime(AddressOf(self, units[unit]), 42);
                 CMonstorUnit_PalletSet(self);
-                if (self->stepHeld || self->slots[unit].timer08 > 0)
+                if (self->stepHeld || self->slots[unit].stopTimer > 0)
                 {
                     self->units[unit].charas[0].motionNo = self->units[unit].charas[0].motionNo;
                     self->units[unit].charas[0].motionFlags = 1;
@@ -1843,7 +1843,7 @@ namespace dc::game
         {
             if (self->slots[slot].state != -1 && self->slots[slot].mimicState)
             {
-                if (!w.equipMasuisyou && !w.debugStatus.setting0C)
+                if (!w.equipMasuisyou && !w.debugStatus.miniMapView)
                 {
                     if (self->slots[slot].state == 2)
                         flag = 1;
@@ -2473,8 +2473,8 @@ namespace dc::game
                             {
                                 int n = rand();
                                 param = fptosi(Float(self->baseModelCount) * Float(n) / 2.1474836e+09f);
-                                int half = self->params[param].half078;
-                                if (half && half != 3)
+                                int rank = self->params[param].rank;
+                                if (rank && rank != 3)
                                 {
                                     if (values[param])
                                         continue;
@@ -2582,7 +2582,7 @@ namespace dc::game
         Float motionFrame = self->units[currentUnit].charas[0].motion.state.time;
         Float x = 50.0f;
         Float soundFar = 500.0f;
-        if (self->slots[currentUnit].half040 == 2)
+        if (self->slots[currentUnit].rank == 2)
         {
             x = 350.0f;
             soundFar = 1000.0f;
@@ -2854,10 +2854,10 @@ namespace dc::game
         for (int slot = 0; turn(slot < 16); slot++)
         {
             self->slots[slot].state = -1;
-            self->slots[slot].timer08 = 0;
-            self->slots[slot].timer0C = 0;
+            self->slots[slot].stopTimer = 0;
+            self->slots[slot].poisonTimer = 0;
             self->slots[slot].bin2 = 0;
-            self->slots[slot].timer14 = 0;
+            self->slots[slot].slowTimer = 0;
             self->slots[slot].polyCount = 0;
             self->slots[slot].dirZ = 0.0f;
             self->slots[slot].dirY = 0.0f;
@@ -2895,7 +2895,7 @@ namespace dc::game
             self->slots[slot].pallet = 0;
             self->slots[slot].gravity = 0;
             self->slots[slot].tintOn = 0;
-            self->slots[slot].half0F4 = 0;
+            self->slots[slot].stopEnded = 0;
             self->slots[slot].woken = 0;
             self->slots[slot].partCount = 0;
             self->slots[slot].shadowOn = 1;

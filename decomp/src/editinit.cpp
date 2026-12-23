@@ -783,7 +783,7 @@ namespace dc::game
             mapParts->category = kind;
             mapParts->partsNo = loadObjectPartsFrame->partsNo;
             mapParts->partsKind = mapPartsInfo->subKind;
-            mapParts->liftY = mapPartsInfo->float264;
+            mapParts->liftY = mapPartsInfo->liftY;
             mapParts->word114 = mapPartsInfo->arg240;
             if (loadObjectPartsFrame->hasPts)
                 editPartsInfoHeader = LoadPTS3(mapParts, pTS, mapPartsInfo, loadObjectPartsFrame->objAnimes, loadObjectPartsFrame->partsEffects, loadObjectPartsFrame->objTimers, loadObjectPartsFrame->eventPoints, loadObjectPartsFrame->parentParts);

@@ -82,7 +82,7 @@ namespace dc::game
     {
         World &w = world();
         commonMenuMes1().anchorMode = -1;
-        CSaveData_SetFishingPoint(w.saveDataPtr, w.fishMenu.word08);
+        CSaveData_SetFishingPoint(w.saveDataPtr, w.fishMenu.points);
         CTextureManager_DeleteTextureBlock(TexManager, w.fishMenu.textureBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CGamePad_AutoRepeatOff(GamePad);
@@ -1079,20 +1079,20 @@ namespace dc::game
         w.fishMenu.buffer = w.fishMenu.buffer + n + 16;
         w.fishMenu.buffer = MenuCalcBufAlignment(w.fishMenu.buffer);
         w.fishMenu.loaded = 0;
-        w.fishMenu.half12 = 1;
-        w.fishMenu.half14 = 0;
-        w.fishMenu.half18 = 0;
-        w.fishMenu.half16 = 0;
-        w.fishMenu.word20 = 0;
+        w.fishMenu.answer = 1;
+        w.fishMenu.cursor = 0;
+        w.fishMenu.top = 0;
+        w.fishMenu.state = 0;
+        w.fishMenu.frames = 0;
         Pointer<CSaveData> saveData = w.saveDataPtr;
-        w.fishMenu.word08 = saveData->fishingPoints;
-        if (w.fishMenu.word08 < 0)
+        w.fishMenu.points = saveData->fishingPoints;
+        if (w.fishMenu.points < 0)
         {
             CSaveData_SetFishingPoint(saveData, 0);
-            w.fishMenu.word08 = w.saveDataPtr->fishingPoints;
+            w.fishMenu.points = w.saveDataPtr->fishingPoints;
         }
-        if (w.fishMenu.word08 >= 10000)
-            w.fishMenu.word08 = 9999;
+        if (w.fishMenu.points >= 10000)
+            w.fishMenu.points = 9999;
         w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
         CGamePad_MenuModeOn(GamePad, 120);
@@ -1121,13 +1121,13 @@ namespace dc::game
             w.saveMenu.slot = mcAccess().port;
             return 0;
         }
-        if ((w.saveMenu.word1C == 1 || w.saveMenu.mode == 2) && (!g_McAccess->cards[slot].gameDirFound || !g_McAccess->cards[slot].formatted))
+        if ((w.saveMenu.action == 1 || w.saveMenu.mode == 2) && (!g_McAccess->cards[slot].gameDirFound || !g_McAccess->cards[slot].formatted))
         {
             w.saveMenu.message = 12;
             w.saveMenu.step = 14;
             return 1;
         }
-        if (w.saveMenu.word1C == 2 && !g_McAccess->cards[slot].gameDirFound && g_McAccess->cards[slot].freeClusters < 400 && g_McAccess->cards[slot].formatted)
+        if (w.saveMenu.action == 2 && !g_McAccess->cards[slot].gameDirFound && g_McAccess->cards[slot].freeClusters < 400 && g_McAccess->cards[slot].formatted)
         {
             w.saveMenu.message = 10;
             w.saveMenu.step = 14;
@@ -1135,7 +1135,7 @@ namespace dc::game
         }
         if (w.saveMenu.mode == 2)
             w.saveMenu.step = 23;
-        else if (w.saveMenu.word1C == 1)
+        else if (w.saveMenu.action == 1)
         {
             w.saveMenu.step = 6;
             CMemoryCardAccess_SetFuncNo(g_McAccess, 13);
@@ -1266,71 +1266,71 @@ namespace dc::game
             half++;
             half2++;
         }
-        switch (w.fishMenu.half16)
+        switch (w.fishMenu.state)
         {
         case 0:
             FishMenuTextureLoad();
-            w.fishMenu.word20++;
-            if (w.fishMenu.loaded && w.fishMenu.word20 >= 33)
-                w.fishMenu.half16 = 3;
+            w.fishMenu.frames++;
+            if (w.fishMenu.loaded && w.fishMenu.frames >= 33)
+                w.fishMenu.state = 3;
             break;
         case 1:
-            w.fishMenu.word20++;
-            if (w.fishMenu.word20 >= 33)
+            w.fishMenu.frames++;
+            if (w.fishMenu.frames >= 33)
                 flag = 1;
             break;
         case 3:
         {
-            int half3 = w.fishMenu.half14;
-            int half4 = w.fishMenu.half18;
+            int cursor = w.fishMenu.cursor;
+            int top = w.fishMenu.top;
             if (CGamePad_Down(GamePad, 8202))
             {
-                w.fishMenu.half18 += 5;
-                w.fishMenu.half14 += 5;
+                w.fishMenu.top += 5;
+                w.fishMenu.cursor += 5;
             }
             if (CGamePad_Down(GamePad, 32773))
             {
-                w.fishMenu.half18 -= 5;
-                w.fishMenu.half14 -= 5;
-                if (w.fishMenu.half14 < 0 || w.fishMenu.half18 < 0)
+                w.fishMenu.top -= 5;
+                w.fishMenu.cursor -= 5;
+                if (w.fishMenu.cursor < 0 || w.fishMenu.top < 0)
                 {
-                    w.fishMenu.half14 = 0;
-                    w.fishMenu.half18 = 0;
+                    w.fishMenu.cursor = 0;
+                    w.fishMenu.top = 0;
                 }
             }
             if (CGamePad_Down(GamePad, 4096))
             {
-                w.fishMenu.half14--;
-                if (w.fishMenu.half14 < 0)
-                    w.fishMenu.half14 = 0;
-                if (w.fishMenu.half14 < w.fishMenu.half18)
-                    w.fishMenu.half18--;
-                if (w.fishMenu.half18 < 0)
+                w.fishMenu.cursor--;
+                if (w.fishMenu.cursor < 0)
+                    w.fishMenu.cursor = 0;
+                if (w.fishMenu.cursor < w.fishMenu.top)
+                    w.fishMenu.top--;
+                if (w.fishMenu.top < 0)
                 {
-                    w.fishMenu.half18 = 0;
-                    w.fishMenu.half14 = 0;
+                    w.fishMenu.top = 0;
+                    w.fishMenu.cursor = 0;
                 }
             }
             if (CGamePad_Down(GamePad, 16384))
             {
-                w.fishMenu.half14++;
-                if (half < w.fishMenu.half14)
-                    w.fishMenu.half14 = half;
-                if (w.fishMenu.half18 < w.fishMenu.half14 - 4)
+                w.fishMenu.cursor++;
+                if (half < w.fishMenu.cursor)
+                    w.fishMenu.cursor = half;
+                if (w.fishMenu.top < w.fishMenu.cursor - 4)
                 {
-                    w.fishMenu.half18++;
-                    if (half2 < w.fishMenu.half18)
-                        w.fishMenu.half18 = half2 - 1;
+                    w.fishMenu.top++;
+                    if (half2 < w.fishMenu.top)
+                        w.fishMenu.top = half2 - 1;
                 }
             }
-            if (half < w.fishMenu.half14)
-                w.fishMenu.half14 = half;
-            if (half2 < w.fishMenu.half18)
-                w.fishMenu.half18 = half2 - 1;
-            if (half3 != w.fishMenu.half14)
+            if (half < w.fishMenu.cursor)
+                w.fishMenu.cursor = half;
+            if (half2 < w.fishMenu.top)
+                w.fishMenu.top = half2 - 1;
+            if (cursor != w.fishMenu.cursor)
                 ComMenuSePlay(0);
-            Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half14);
-            if (mardanState == 1 && w.fishMenu.half14 == half)
+            Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.cursor);
+            if (mardanState == 1 && w.fishMenu.cursor == half)
                 exchangeItemList = GetExchangeItemList(32);
             if (exchangeItemList)
             {
@@ -1396,41 +1396,41 @@ namespace dc::game
                     break;
                 }
                 }
-                if (w.fishMenu.word08 < exchangeItemList->points)
+                if (w.fishMenu.points < exchangeItemList->points)
                 {
-                    w.fishMenu.half16 = 5;
-                    w.fishMenu.half06 = 14;
+                    w.fishMenu.state = 5;
+                    w.fishMenu.refusal = 14;
                     ComMenuSePlay(2);
                 }
                 else if (flag2)
                 {
-                    w.fishMenu.half06 = kind;
-                    w.fishMenu.half16 = 5;
+                    w.fishMenu.refusal = kind;
+                    w.fishMenu.state = 5;
                     ComMenuSePlay(2);
                 }
                 else
                 {
-                    w.fishMenu.half12 = 1;
-                    w.fishMenu.word0C = w.fishMenu.half12 * 36 + 258;
-                    w.fishMenu.half16 = 4;
+                    w.fishMenu.answer = 1;
+                    w.fishMenu.cursorY = w.fishMenu.answer * 36 + 258;
+                    w.fishMenu.state = 4;
                     ComMenuSePlay(1);
                 }
             }
             else if (CGamePad_Down(GamePad, 32))
             {
-                w.fishMenu.half16 = 1;
-                w.fishMenu.word20 = 0;
+                w.fishMenu.state = 1;
+                w.fishMenu.frames = 0;
                 ComMenuSePlay(2);
             }
-            if (half4 != w.fishMenu.half18)
+            if (top != w.fishMenu.top)
             {
-                exchangeItemList = GetExchangeItemList(w.fishMenu.half18);
+                exchangeItemList = GetExchangeItemList(w.fishMenu.top);
                 for (int i = 0; turn(i < 5); i++)
                 {
                     if (mardanState == 1)
                     {
-                        half2 = w.fishMenu.half14;
-                        if (half2 == w.fishMenu.half18 + i && half2 == half)
+                        half2 = w.fishMenu.cursor;
+                        if (half2 == w.fishMenu.top + i && half2 == half)
                             exchangeItemList = GetExchangeItemList(32);
                     }
                     if (!exchangeItemList)
@@ -1454,17 +1454,17 @@ namespace dc::game
         {
             if (CGamePad_Down(GamePad, 20480))
             {
-                if (w.fishMenu.half12)
-                    w.fishMenu.half12 = 0;
+                if (w.fishMenu.answer)
+                    w.fishMenu.answer = 0;
                 else
-                    w.fishMenu.half12 = 1;
+                    w.fishMenu.answer = 1;
                 ComMenuSePlay(0);
             }
             if (CGamePad_Down(GamePad, 64))
             {
                 int flag2 = 1;
-                Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half14);
-                if (mardanState == 1 && w.fishMenu.half14 == half)
+                Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.cursor);
+                if (mardanState == 1 && w.fishMenu.cursor == half)
                     exchangeItemList = GetExchangeItemList(32);
                 if (!exchangeItemList)
                 {
@@ -1472,9 +1472,9 @@ namespace dc::game
                     break;
                 }
                 int points = exchangeItemList->points;
-                if (w.fishMenu.word08 < points)
+                if (w.fishMenu.points < points)
                     flag2 = 0;
-                if (w.fishMenu.half12)
+                if (w.fishMenu.answer)
                     ComMenuSePlay(2);
                 else if (!flag2)
                     ComMenuSePlay(2);
@@ -1483,28 +1483,28 @@ namespace dc::game
                     ComMenuSePlay(154);
                     dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
                     CDngStatusData_GetItem(dngStatus, exchangeItemList->item, 0);
-                    w.fishMenu.word08 -= points;
+                    w.fishMenu.points -= points;
                     if (exchangeItemList->item == 278)
                     {
                         SetAlreadyGetMardanWeapon(1);
                         ClearFishMardanGarayanNum();
-                        w.fishMenu.half18--;
-                        w.fishMenu.half14--;
+                        w.fishMenu.top--;
+                        w.fishMenu.cursor--;
                     }
-                    if (w.fishMenu.word08 < 0)
-                        w.fishMenu.word08 = 0;
+                    if (w.fishMenu.points < 0)
+                        w.fishMenu.points = 0;
                 }
-                half2 = w.fishMenu.half14 - w.fishMenu.half18;
-                w.fishMenu.word0C = half2 * 34 + 126;
-                w.fishMenu.half16 = 3;
+                half2 = w.fishMenu.cursor - w.fishMenu.top;
+                w.fishMenu.cursorY = half2 * 34 + 126;
+                w.fishMenu.state = 3;
             }
             else if (CGamePad_Down(GamePad, 32))
             {
                 ComMenuSePlay(2);
-                w.fishMenu.half16 = 3;
+                w.fishMenu.state = 3;
             }
-            Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half14);
-            if (mardanState == 1 && w.fishMenu.half14 == half)
+            Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.cursor);
+            if (mardanState == 1 && w.fishMenu.cursor == half)
                 exchangeItemList = GetExchangeItemList(32);
             if (exchangeItemList)
             {
@@ -1527,10 +1527,10 @@ namespace dc::game
         {
             if (CGamePad_Down(GamePad, 96))
             {
-                w.fishMenu.half16 = 3;
+                w.fishMenu.state = 3;
                 ComMenuSePlay(2);
             }
-            int mesId = w.fishMenu.half06 + 203;
+            int mesId = w.fishMenu.refusal + 203;
             if (commonMenuMes1().mesId != mesId)
                 ClsMes_MakeMesWin(CommonMenuMes1, mesId);
             break;
@@ -1711,19 +1711,19 @@ namespace dc::game
         setbilinear(0);
         int n = 64;
         int n2 = 128;
-        int half = w.fishMenu.half16;
-        if (half != 1)
+        int state = w.fishMenu.state;
+        if (state != 1)
         {
-            if (!half)
+            if (!state)
             {
-                n = 128 - (w.fishMenu.word20 << 1);
-                n2 = w.fishMenu.word20 << 2;
+                n = 128 - (w.fishMenu.frames << 1);
+                n2 = w.fishMenu.frames << 2;
             }
         }
         else
         {
-            n = (w.fishMenu.word20 << 1) + 64;
-            n2 = 128 - (w.fishMenu.word20 << 2);
+            n = (w.fishMenu.frames << 1) + 64;
+            n2 = 128 - (w.fishMenu.frames << 2);
         }
         if (n >= 129)
             n = 128;
@@ -2469,9 +2469,9 @@ namespace dc::game
             return 1;
         }
         if (w.saveMenu.slot)
-            w.saveMenu.word1C = 1;
+            w.saveMenu.action = 1;
         else
-            w.saveMenu.word1C = 2;
+            w.saveMenu.action = 2;
         w.saveMenu.step = 3;
         w.saveMenu.slot = 0;
         ComMenuSePlay(1);

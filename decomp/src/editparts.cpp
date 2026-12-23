@@ -708,7 +708,7 @@ namespace dc::game
         sceVu0CopyVector(AddressOf(edEventInfo2, vArgs[2]), AddressOf(edEventParam, turn));
         edEventInfo2->fArgs[0] = fptosi(edEventParam->point->size.w);
         edEventInfo2->iArgs[1] = edEventParam->point->side;
-        edEventInfo2->iArgs[2] = edEventParam->point->value20;
+        edEventInfo2->iArgs[2] = edEventParam->point->param1;
     }
 
     // EdInitGotoInterior(ED_EVENT_INFO *, ED_EVENT_PARAM *): it calls sceVu0CopyVector.
@@ -717,7 +717,7 @@ namespace dc::game
         sceVu0CopyVector(AddressOf(edEventInfo2, vArgs), AddressOf(edEventParam, pointPos));
         sceVu0CopyVector(AddressOf(edEventInfo2, vArgs[1]), AddressOf(edEventParam, turn));
         sceVu0CopyVector(AddressOf(edEventInfo2, vArgs[2]), AddressOf(edEventParam, cameraPos));
-        return edEventParam->point->value24;
+        return edEventParam->point->param2;
     }
 
     // CEditArea::SetSize(int, int, float, float): a leaf (no calls).

@@ -120,7 +120,7 @@ namespace dc::decomp
         int32_t scrolled = 0;  // + 0x10: the slots' scroll, eased toward 150 - 150 * the slot
         int8_t result = 0;     // + 0x14: what the screen returns at its end
         int32_t newFile = 0;   // + 0x18: the new file board is shown (mode 0, step 1)
-        int32_t word1C = 0;    // + 0x1C: set by the mode at the start; the keys read it
+        int32_t action = 0;    // + 0x1C: 1 load, 2 save
         int32_t message = 0;   // + 0x20: the message window's message (0xC, 0xE...)
         int32_t timer = 0;     // + 0x28: the step's frame count (cleared at the start and by the file keys)
         int32_t textureId = 0; // + 0x2C: InitMenuSave's second argument: the menu's texture
@@ -135,24 +135,24 @@ namespace dc::decomp
         int32_t page = 0;      // + 0x00: the debug information's page (DebugInfomationInit sets 0); MoveChara reads it
         int32_t setting04 = 0; // + 0x04: a debug setting (DebugInfomationInit sets 0)
         int32_t setting08 = 0; // + 0x08: a debug setting (DebugInfomationInit sets 0)
-        int32_t setting0C = 0; // + 0x0C: a debug setting (DebugInfomationInit sets 0); DrawMapSymbol, DrawMiniMap read it
-        int32_t setting10 = 0; // + 0x10: a debug setting (DebugInfomationInit sets 0); MainDraw reads it
-        int32_t setting14 = 0; // + 0x14: a debug setting (DebugInfomationInit sets 1); MoveChara, autoCamTrial read it
-        int32_t setting18 = 0; // + 0x18: a debug setting (DebugInfomationInit sets 0); DrawMap reads it
+        int32_t miniMapView = 0; // + 0x0C: "MINI MAP VIEW": the whole minimap, its units too
+        int32_t viewInfo = 0; // + 0x10: "VIEW INFO"
+        int32_t collision = 0; // + 0x14: "COLLISION" (1 at the start)
+        int32_t itemPutZone = 0; // + 0x18: "Item Put Zone"
         int32_t setting1C = 0; // + 0x1C: a debug setting (DebugInfomationInit sets 0)
         int32_t setting20 = 0; // + 0x20: a debug setting (DebugInfomationInit sets 150)
-        int32_t setting24 = 0; // + 0x24: a debug setting (DebugInfomationInit sets -1)
-        int32_t setting28 = 0; // + 0x28: a debug setting (DebugInfomationInit sets 0); MainDraw reads it
-        int32_t setting2C = 0; // + 0x2C: a debug setting (DebugInfomationInit sets 100); MoveChara reads it
-        int32_t setting30 = 0; // + 0x30: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
-        int32_t setting34 = 0; // + 0x34: a debug setting (DebugInfomationInit sets 16); MoveChara reads it
-        int32_t setting38 = 0; // + 0x38: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
-        int32_t setting3C = 0; // + 0x3C: a debug setting (DebugInfomationInit sets 16); MoveChara reads it
-        int32_t setting40 = 0; // + 0x40: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
-        int32_t setting44 = 0; // + 0x44: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
-        int32_t setting48 = 0; // + 0x48: a debug setting (DebugInfomationInit sets 400)
-        int32_t setting4C = 0; // + 0x4C: a debug setting (DebugInfomationInit sets 1)
-        int32_t setting50 = 0; // + 0x50: a debug setting (DebugInfomationInit sets 0); BtCheckDamageProc reads it
+        int32_t bgm = 0; // + 0x24: "BGM PLAY": the tune, -1 none
+        int32_t parameter = 0; // + 0x28: "PARAMETER"
+        int32_t eventTest = 0; // + 0x2C: "EVENT TEST": the event to run (100 at the start)
+        int32_t eventReload = 0; // + 0x30: the tested event's scriptReload
+        int32_t enemyNum = 0; // + 0x34: how many monsters MoveChara's plain reload places (16)
+        int32_t reloadEnemyId = 0; // + 0x38: "ReLoadEnemy ID"
+        int32_t reloadEnemyNum = 0; // + 0x3C: "ReLoadEnemy ... NUM" (0..16)
+        int32_t lightMode = 0; // + 0x40: "Light Mode"
+        int32_t setStatus = 0; // + 0x44: "SET STATUS": 0 RESET, then the status errors 4, 8, 16, 32, 64
+        int32_t sePlay = 0; // + 0x48: "SE PLAY": the sound (400 at the start)
+        int32_t charaKey = 0; // + 0x4C: "SET CHRKEY": the character whose door SetCharaDoor places (0..5)
+        int32_t ultraMan = 0; // + 0x50: "UlutraMan": 0 HUMAN, 1, 2 (no damage taken above 0)
     };
 
     // The battle status window's colour (StatusColor, 0x1D564B8..0x1D564C4 in .bss; src/btstatus.cpp, src/dunmain.cpp):
@@ -214,10 +214,10 @@ namespace dc::decomp
     struct EdExchangeInfo
     {
         Pointer<CCharacter> chara;  // + 0x00: the character the town's player is (the interior's character takes it; EdMoveVillager's)
-        Pointer<CEditGround> word0C; // + 0x0C: read by the event points (EdGetEvent, EdSearchEvent, EdEventPointDraw) and EdMoveVillager
-        Pointer<CFrame> word10; // + 0x10: EdEventPointDraw's and EditLoop's
-        Pointer<C3DSprite> word14; // + 0x14: EdEventPointDraw's and EditLoop's
-        Pointer<CCamera> word18; // + 0x18: EdMoveVillager's and EditLoop's
+        Pointer<CEditGround> ground; // + 0x0C: the town's ground (EdGetEvent, EdSearchEvent, EdEventPointDraw, EdMoveVillager)
+        Pointer<CFrame> itemBoxModel; // + 0x10: the item box's model (EdEventPointDraw)
+        Pointer<C3DSprite> effect; // + 0x14: the system effect's sprite (EdEventPointDraw)
+        Pointer<CCamera> talkCamera; // + 0x18: the talk camera (EdMoveVillager)
     };
 
     // The battle menu's character ring (MenuChara, 0x1D90470..0x1D9047C in .bss; src/mainmenu.cpp): a typed record.
@@ -258,15 +258,15 @@ namespace dc::decomp
         int16_t textureBlock = 0; // + 0x00: the menu's texture block (FishMenuTextureLoad's entries); used by ExitFishingExchange, FishExchangeItemDraw, FishMenuTextureLoad, FishRecordViewBoard, InitFishingExchange
         int16_t half02 = 0;       // + 0x02: used by InitFishingExchange
         int16_t loaded = 0;       // + 0x04: its textures are loaded (FishMenuTextureLoad answers 1 while set); used by FishMenuTextureLoad, FishingExchangeDraw, FishingExchangeKey, InitFishingExchange
-        int16_t half06 = 0;       // + 0x06: used by FishingExchangeKey
-        int32_t word08 = 0;       // + 0x08: used by ExitFishingExchange, FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
-        int32_t word0C = 0;       // + 0x0C: used by FishExchangeItemDraw, FishMenuTextureLoad, FishingExchangeKey
+        int16_t refusal = 0;       // + 0x06: why the exchange is refused (a message past 203: 0 items, 1 weapons, 2 attachments full; 14 not enough points)
+        int32_t points = 0;       // + 0x08: the player's fishing points (0..9999)
+        int32_t cursorY = 0;       // + 0x0C: the hand's height, eased to its line
         int16_t half10 = 0;       // + 0x10: used by InitFishingExchange
-        int16_t half12 = 0;       // + 0x12: used by FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
-        int16_t half14 = 0;       // + 0x14: used by FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
-        int16_t half16 = 0;       // + 0x16: used by FishExchangeItemDraw, FishingExchangeDraw, FishingExchangeKey, InitFishingExchange
-        int16_t half18 = 0;       // + 0x18: used by FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
-        int32_t word20 = 0;       // + 0x20: used by FishingExchangeDraw, FishingExchangeKey, InitFishingExchange
+        int16_t answer = 0;       // + 0x12: the question's line: 0 yes, 1 no
+        int16_t cursor = 0;       // + 0x14: the row the cursor is on
+        int16_t state = 0;       // + 0x16: 0 opening, 1 closing, 3 the list, 4 the question, 5 a refusal
+        int16_t top = 0;       // + 0x18: the first row shown
+        int32_t frames = 0;       // + 0x20: frames in the opening or the closing
         int32_t buffer = 0;       // + 0x24: the menu's file buffer (InitFishingExchange aligns it past the file); used by InitFishingExchange
     };
 

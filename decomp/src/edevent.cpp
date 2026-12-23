@@ -41,7 +41,7 @@ namespace dc::game
         Pointer<FVector> posRot(frame + 0xa0);
         World &w = world();
         Pointer<EdEventPoint> point = points;
-        Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
+        Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         if (!w.edEventPolyMade)
         {
             CObject_construct2(chara, 1.0f);
@@ -99,9 +99,9 @@ namespace dc::game
         World &w = world();
         if (w.edMapFlag[0])
             return;
-        Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
-        Pointer<CFrame> word = w.edExchangeInfo.word10;
-        Pointer<C3DSprite> word2 = w.edExchangeInfo.word14;
+        Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
+        Pointer<CFrame> word = w.edExchangeInfo.itemBoxModel;
+        Pointer<C3DSprite> word2 = w.edExchangeInfo.effect;
         Pointer<EdEventPoint> point = points;
         if (!w.edEventSpinStarted)
         {
@@ -139,7 +139,7 @@ namespace dc::game
             {
                 if (point->kind == 3)
                 {
-                    if (point->value20 <= 0)
+                    if (point->param1 <= 0)
                         continue;
                 }
                 else if (point->kind != 2)
@@ -1064,7 +1064,7 @@ namespace dc::game
         Pointer<FVector> front(frame + 0xf0);
         Pointer<FMatrix> rotation(frame + 0x100);
         World &w = world();
-        Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
+        Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         Pointer<EdEventPoint> point = edEventPoint;
         Float x = -1.0f;
         int i = 0;

@@ -63,7 +63,7 @@ namespace dc::game
             }
             // The world map: the game cleared (the config's + 0x38) opens the demon shaft once its map is visited.
             Pointer<CSaveData> configData2 = CSaveData_GetConfigData(w.saveDataPtr);
-            if (configData2->config14)
+            if (configData2->clearFlag)
             {
                 arg = menuGrobalMapNoTbl().mapNos[13];
                 buffer2 = 0;
@@ -79,7 +79,7 @@ namespace dc::game
                 }
             }
             configData = CSaveData_GetConfigData(w.saveDataPtr);
-            if (!configData->config14)
+            if (!configData->clearFlag)
                 printf("not clear \n", arg, buffer2);
             if (CSaveData_QuestDungeon(w.saveDataPtr, 5, 0) <= 0)
                 printf("not toki no kairou\n", 5, 0);

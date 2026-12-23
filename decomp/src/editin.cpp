@@ -181,8 +181,8 @@ namespace dc::game
         if (doorOpen)
         {
             w.interiorThroughDoor = 1;
-            *EdInteriorDoorSound = event2->point->value20;
-            int doorMotion = EdGetDoorMotion(event2->point->value20, doorOpen > 0);
+            *EdInteriorDoorSound = event2->point->param1;
+            int doorMotion = EdGetDoorMotion(event2->point->param1, doorOpen > 0);
             Pointer<CMainChara> edChara = w.edChara;
             edChara->motionNo = doorMotion;
             edChara->motionFlags = 6;

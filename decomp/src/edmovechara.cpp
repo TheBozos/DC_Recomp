@@ -664,8 +664,8 @@ namespace dc::game
                         int n2 = -1;
                         if (GetAddAttachItem(g_EdMoveCharaInfo->eventParam.point->side))
                             n2 = rand() % 3 + 1;
-                        EdGetItem(side, g_EdMoveCharaInfo->eventParam.point->value20, n2);
-                        EdItemGetMes(side, g_EdMoveCharaInfo->eventParam.point->value20, n2, 40);
+                        EdGetItem(side, g_EdMoveCharaInfo->eventParam.point->param1, n2);
+                        EdItemGetMes(side, g_EdMoveCharaInfo->eventParam.point->param1, n2, 40);
                         EdSetOpenItemBox(AddressOf(g_EdMoveCharaInfo, eventParam.pointPos), AddressOf(g_EdMoveCharaInfo, eventParam.turn));
                         SndSePlay(153, -1, 0);
                     }
@@ -1306,9 +1306,9 @@ namespace dc::game
         Pointer<BoxCorners> boxCorners(frame + 0x160);
         Pointer<uint16_t> collisionPoly(frame + 0x180);
         World &w = world();
-        Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
+        Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         Pointer<CCharacter> chara = w.edExchangeInfo.chara;
-        Pointer<CCamera> word = w.edExchangeInfo.word18;
+        Pointer<CCamera> word = w.edExchangeInfo.talkCamera;
         for (int i = 0; turn(i < 10); i++)
         {
             EdVillager[i].shown = 0;
@@ -1670,7 +1670,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0xc0);
         World &w = world();
         Pointer<CCharacter> chara = w.edExchangeInfo.chara;
-        Pointer<CCamera> word = w.edExchangeInfo.word18;
+        Pointer<CCamera> word = w.edExchangeInfo.talkCamera;
         for (int i = 0; turn(i < 10); i++)
         {
             if (EdVillager[i].talkInfo >= 0)

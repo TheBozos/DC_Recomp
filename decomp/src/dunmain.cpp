@@ -323,7 +323,7 @@ namespace dc::game
         btActStatus().padOn = 1;
         btActStatus().half66 = 1;
         btActStatus().pushed = 0;
-        btActStatus().word6C = 0;
+        btActStatus().cameraHeld = 0;
         btActStatus().attackProtect = 0;
         btActStatus().frozen = 0;
         btActStatus().keepAnimated = 0;
@@ -556,7 +556,7 @@ namespace dc::game
         w.dunBattleTold = 0;
         if (w.dunStatus->deepestFloors[w.dunNumber] == -1)
             BtAtraListMake(w.dunNumber);
-        w.dunStatus->word8B08 = 0;
+        w.dunStatus->standing = 0;
         w.dunStatus->pickUpShown = 0;
         w.dunSelectChara = w.dunStatus->chara;
         w.dunFloorTitleStep = 32;
@@ -967,7 +967,7 @@ namespace dc::game
             MGDraw(world().dunBicModel);
             btEventInfo().eventStarted = 0;
         }
-        if (!world().btScriptActive && !world().debugStatus.setting28)
+        if (!world().btScriptActive && !world().debugStatus.parameter)
         {
             setbilinear(0);
             if (!*autoDemo && !world().dunHudFlag2)
@@ -1296,7 +1296,7 @@ namespace dc::game
         }
         if (world().dunEventMode)
         {
-            if (world().debugStatus.setting10)
+            if (world().debugStatus.viewInfo)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 12);
                 EdDDrawFont();
@@ -1626,7 +1626,7 @@ namespace dc::game
         btActStatus().padOn = 1;
         btActStatus().half66 = 1;
         btActStatus().pushed = 0;
-        btActStatus().word6C = 0;
+        btActStatus().cameraHeld = 0;
         btActStatus().attackProtect = 0;
         btActStatus().frozen = 0;
         btActStatus().attackKind = 0;

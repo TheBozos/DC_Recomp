@@ -455,7 +455,7 @@ namespace dc::game
                         CDungeonParts_Draw(AddressOf(self, parts[self->cells[i2 + i * 20].part]));
                         if (world().dunStatus->dungeon == 4)
                             MGSetAmbient(color2);
-                        if (world().debugStatus.setting18)
+                        if (world().debugStatus.itemPutZone)
                         {
                             int i3 = 0;
                             for (;;)
@@ -1229,7 +1229,7 @@ namespace dc::game
         int modeTable2 = drawMiniMapFrame->modeTable2[minimapMode];
         drawMiniMapFrame->savedMapReady = w.dunMapReady;
         drawMiniMapFrame->savedMasuisyou = w.equipMasuisyou;
-        if (w.debugStatus.setting0C)
+        if (w.debugStatus.miniMapView)
         {
             w.dunMapReady = 1;
             w.equipMasuisyou = 1;

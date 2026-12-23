@@ -236,7 +236,7 @@ namespace dc::game
                 return nullptr;
             loopTurned();
             peoplePoints = self->peoplePoints[peoplePoint];
-            if (peoplePoints->kind == 1 && peoplePoints->value20 == value20)
+            if (peoplePoints->kind == 1 && peoplePoints->param1 == value20)
                 break;
             peoplePoint++;
         }

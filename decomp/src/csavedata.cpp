@@ -40,7 +40,7 @@ namespace dc::game
     DC_FUNCTION(0x158940, "ConvertConfig__9CSaveDataFP13SV_CONFIG_SYS", void, CSaveData_ConvertConfig, (Pointer<CSaveData> self, Pointer<SvConfigSys> svConfigSys))
     {
         self->configCursorPos = self->menuCursor.reset;
-        self->config15 = self->dngStatus.minimapMode;
+        self->minimapMode = self->dngStatus.minimapMode;
         memset(svConfigSys, 0, 64);
         for (int i = 0; turn(i < 3); i++)
         {
@@ -65,7 +65,7 @@ namespace dc::game
         self->menuCursor.reset = self->configCursorPos;
         if (self->menuCursor.reset)
             CMenuCursor_InitPos(AddressOf(self, menuCursor));
-        self->dngStatus.minimapMode = self->config15;
+        self->dngStatus.minimapMode = self->minimapMode;
         return 1;
     }
 

@@ -75,7 +75,7 @@ class BuildError(Exception):
 # --progress-lines: RecompLauncher's setup step (recomplauncher.json's prepare) reads "progress <0 to 1> <text>" lines.
 PROGRESS_LINES = False
 # Each step's share of the bar: its usual seconds on a first build (launcher/src/build_model.cpp's kSteps).
-STEP_WEIGHTS = {'verify': 1, 'extract': 2, 'configure': 60, 'tools': 7, 'recompile': 2, 'packs': 280, 'compile': 55,
+STEP_WEIGHTS = {'verify': 1, 'extract': 2, 'configure': 84, 'tools': 16, 'recompile': 1, 'packs': 5, 'compile': 196,
                 'stage': 1}
 
 

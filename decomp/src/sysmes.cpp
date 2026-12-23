@@ -337,23 +337,23 @@ namespace dc::game
         Pointer<FMatrix> lWMatrix(frame + 0xf0);
         Pointer<FMatrix> product(frame + 0x130);
         Pointer<FVector> vector2(frame + 0x20170);
-        Float f = fromUnsigned(self->red);
-        values[28] = f;
-        f = fromUnsigned(self->green);
-        values[29] = f;
-        f = fromUnsigned(self->blue);
-        values[30] = f;
-        f = fromUnsigned(self->alpha);
-        values[31] = f;
+        Float channel = fromUnsigned(self->red);
+        values[28] = channel;
+        channel = fromUnsigned(self->green);
+        values[29] = channel;
+        channel = fromUnsigned(self->blue);
+        values[30] = channel;
+        channel = fromUnsigned(self->alpha);
+        values[31] = channel;
         copyBytes(values2, 0x2668c0, 80);
         self->visual.vuData = visualVuData;
         CFrame_GetLWMatrix(AddressOf(self, frame), lWMatrix);
         sceVu0MulMatrix(product, mgRenderInfo + 208, lWMatrix);
         for (int i = 0; turn(i < 3); i++)
         {
-            f = AddressOf(self, corners[0]).as<Float>()[i];
-            values3[i] = ((AddressOf(self, corners[1]).as<Float>()[i] - f) / Float(self->rows - 1)).bits;
-            values3[i + 4] = ((AddressOf(self, corners[2]).as<Float>()[i] - f) / Float(self->columns - 1)).bits;
+            channel = AddressOf(self, corners[0]).as<Float>()[i];
+            values3[i] = ((AddressOf(self, corners[1]).as<Float>()[i] - channel) / Float(self->rows - 1)).bits;
+            values3[i + 4] = ((AddressOf(self, corners[2]).as<Float>()[i] - channel) / Float(self->columns - 1)).bits;
         }
         vector->w = 0.0f;
         values3[3] = 0;
@@ -363,23 +363,23 @@ namespace dc::game
         int flag = 0;
         vector2->w = 1.0f;
         int rows = 0;
-        f = 0.0f;
-        for (; turn(rows < self->rows); rows++, f += 1.0f)
+        channel = 0.0f;
+        for (; turn(rows < self->rows); rows++, channel += 1.0f)
         {
-            vector2->x = self->corners[0].x + f * asFloat(values3[0]);
-            vector2->y = self->corners[0].y + f * asFloat(values3[1]);
-            vector2->z = self->corners[0].z + f * asFloat(values3[2]);
+            vector2->x = self->corners[0].x + channel * asFloat(values3[0]);
+            vector2->y = self->corners[0].y + channel * asFloat(values3[1]);
+            vector2->z = self->corners[0].z + channel * asFloat(values3[2]);
             Pointer<Float> values4 = self->heights + rows * self->columns;
             Pointer<Float> values5(values4.address - (self->columns << 2));
             if (!rows)
                 values5 = values4;
             int address = (rows << 10) + values.address;
-            int n = address + 368;
+            int corner = address + 368;
             Pointer<Float> values6(address + 0x10170);
             for (int columns = 0; turn(columns < self->columns); columns++)
             {
-                address = n;
-                n = address + 16;
+                address = corner;
+                corner = address + 16;
                 Trans_AddCell(address, vector2);
                 vector2->y = *values4 * self->heightScale;
                 *values6 = asFloat(values2[4]) + self->slopeScale * (*values5 - *values4);
@@ -398,8 +398,8 @@ namespace dc::game
         else
             setTEX = SetTEX0(visualVuData, *Pointer<uint64_t>(frame + 0x68), 0);
         int count = 0;
-        f = 0.0f;
-        int n;
+        channel = 0.0f;
+        int headerEnd;
         for (;;)
         {
             if (count >= self->rows - 1)
@@ -410,42 +410,42 @@ namespace dc::game
             loopTurned();
             int columns = self->columns;
             int address = int((self->heights + count * columns).address);
-            int n2 = columns << 2;
-            int i3 = address + n2;
-            int i4 = address - n2;
+            int packetWords = columns << 2;
+            int i3 = address + packetWords;
+            int i4 = address - packetWords;
             if (!count)
                 i4 = address;
-            n2 = (count << 10) + values.address;
-            int address2 = n2 + 368;
+            packetWords = (count << 10) + values.address;
+            int address2 = packetWords + 368;
             int address3 = ((count + 1) << 10) + values.address;
             int address4 = address3 + 368;
-            int address5 = n2 + 0x10170;
+            int address5 = packetWords + 0x10170;
             int address6 = address3 + 0x10170;
             for (; turn(columns > 0); columns -= 27)
             {
-                n2 = 27;
+                packetWords = 27;
                 if (columns < 27)
-                    n2 = columns;
-                address3 = n2 << 1;
+                    packetWords = columns;
+                address3 = packetWords << 1;
                 if (!self->vuDataBuilt)
                     *(visualVuData + setTEX).as<Quad>() = *Pointer<Quad>(frame + 0xc0);
                 if (self->vuDataBuilt)
-                    n = setTEX + 8;
+                    headerEnd = setTEX + 8;
                 else
                 {
                     visualVuData[setTEX + 4] = address3 | 32768;
                     visualVuData[setTEX + 4 + 1] = 0x309e4000;
                     visualVuData[setTEX + 4 + 2] = 1043;
                     visualVuData[setTEX + 4 + 3] = 0;
-                    n = setTEX + 8;
+                    headerEnd = setTEX + 8;
                 }
                 if (!self->vuDataBuilt)
-                    visualVuData[n] = address3;
-                int address7 = int((visualVuData + (n + 4)).address);
-                int n3 = address3 << 4;
-                int address8 = address7 + n3;
-                int address9 = address8 + n3;
-                for (int i12 = 0; turn(i12 < n2); i12++)
+                    visualVuData[headerEnd] = address3;
+                int address7 = int((visualVuData + (headerEnd + 4)).address);
+                int rowBytes = address3 << 4;
+                int address8 = address7 + rowBytes;
+                int address9 = address8 + rowBytes;
+                for (int i12 = 0; turn(i12 < packetWords); i12++)
                 {
                     *Pointer<Quad>(address7) = *Pointer<Quad>(address2);
                     address2 += 16;
@@ -469,18 +469,18 @@ namespace dc::game
                 address5 -= 16;
                 address6 -= 16;
                 if (self->vuDataBuilt)
-                    setTEX = n + 4 + n2 * 24 + 4;
+                    setTEX = headerEnd + 4 + packetWords * 24 + 4;
                 else
                 {
-                    visualVuData[setTEX + 3] |= (n2 * 6 + 2) << 16;
+                    visualVuData[setTEX + 3] |= (packetWords * 6 + 2) << 16;
                     if (!flag)
                     {
-                        *Pointer<Quad>(int((visualVuData + (n + 4 + n2 * 24)).address)) = *Pointer<Quad>(frame + 0xa0);
+                        *Pointer<Quad>(int((visualVuData + (headerEnd + 4 + packetWords * 24)).address)) = *Pointer<Quad>(frame + 0xa0);
                         flag = 1;
                     }
                     else
-                        *Pointer<Quad>(int((visualVuData + (n + 4 + n2 * 24)).address)) = *Pointer<Quad>(frame + 0xb0);
-                    setTEX = n + 4 + n2 * 24 + 4;
+                        *Pointer<Quad>(int((visualVuData + (headerEnd + 4 + packetWords * 24)).address)) = *Pointer<Quad>(frame + 0xb0);
+                    setTEX = headerEnd + 4 + packetWords * 24 + 4;
                 }
             }
             if (self->vuDataBuilt)
@@ -491,7 +491,7 @@ namespace dc::game
                 setTEX += 4;
             }
             count++;
-            f += 1.0f;
+            channel += 1.0f;
         }
     }
     DC_REPLACED(0x1607e0);

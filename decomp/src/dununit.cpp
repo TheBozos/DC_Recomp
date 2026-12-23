@@ -316,7 +316,7 @@ namespace dc::game
         uint64_t reachScale = lockOnReachTable().reachScale45;
         *values.as<FVector>() = FVector{1.2f, 1.4f, 1.1f, 1.5f};
         *Pointer<uint64_t>(values.address + 16) = reachScale;
-        Float f = asFloat(values[w.dunStatus->chara]);
+        Float reach = asFloat(values[w.dunStatus->chara]);
         if (!dunTarget)
         {
             w.dunCursorStep = SetNearLockOnTarget(0, 1);
@@ -333,7 +333,7 @@ namespace dc::game
         nowMonstorUnit->units[dunLockOnIndex].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[dunLockOnIndex]), lockOnPos);
         Float distance = DistVector2(vector, lockOnPos);
         int dunLockOnIndex2 = w.dunLockOnIndex;
-        if (distance >= w.nowMonstorUnit->slots[dunLockOnIndex2].lockOnDist * f)
+        if (distance >= w.nowMonstorUnit->slots[dunLockOnIndex2].lockOnDist * reach)
             flag = 0;
         if (w.nowMonstorUnit->slots[dunLockOnIndex2].rank != 2)
         {
@@ -454,12 +454,12 @@ namespace dc::game
         int money = dunStatus->money;
         int weaponSlot = dunStatus->weaponSlots[dunStatus->chara];
         Pointer<WeaponHave> weaponHave = AddressOf(dunStatus, charaWeapons[dunStatus->chara].weapons[weaponSlot]);
-        int n = -1;
+        int gate = -1;
         int se = 0;
         int effect = trapCircle2->effect;
         int weaponId = dunStatus->charaWeapons[dunStatus->chara].weapons[weaponSlot].weaponId;
-        int n2 = defWeapon_6[dunStatus->chara];
-        if (weaponId == n2 || weaponId == n2 + 1)
+        int price = defWeapon_6[dunStatus->chara];
+        if (weaponId == price || weaponId == price + 1)
             effect = 0;
         if (uint32_t(effect) < 10)
         {
@@ -472,24 +472,24 @@ namespace dc::game
                 break;
             case 1:
             {
-                n2 = fptosi(Float(money) * 1.2f) + 10;
-                if (money + n2 >= 65535)
+                price = fptosi(Float(money) * 1.2f) + 10;
+                if (money + price >= 65535)
                     dunStatus->money = 65535;
                 else
-                    dunStatus->money += n2;
+                    dunStatus->money += price;
                 se = 225;
                 break;
             }
             case 2:
-                n = 0;
+                gate = 0;
                 se = 225;
                 break;
             case 3:
-                n = 2;
+                gate = 2;
                 se = 225;
                 break;
             case 4:
-                n = 4;
+                gate = 4;
                 se = 225;
                 break;
             case 5:
@@ -506,22 +506,22 @@ namespace dc::game
                 break;
             }
             case 7:
-                n = 1;
+                gate = 1;
                 se = 226;
                 break;
             case 8:
-                n = 3;
+                gate = 3;
                 se = 226;
                 break;
             default:
-                n = 5;
+                gate = 5;
                 se = 226;
                 break;
             }
         }
-        if (n != -1)
+        if (gate != -1)
         {
-            WeaponDataChangeByRGate(weaponHave, n);
+            WeaponDataChangeByRGate(weaponHave, gate);
             SetWeaponAttachStatus(w.nowWeaponHave);
         }
         SndSePlay(se, -1, 0);

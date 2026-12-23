@@ -81,7 +81,7 @@ namespace dc::game
         w.dunCameraKeep2 = w.dunCamera.address;
         w.dunCameraKeep = w.dunMainChara;
         Float lXf = CGamePad_GetLXf(GamePad);
-        Float f = lXf;
+        Float stick = lXf;
         w.dunCamAngle = lXf;
         Float lYf = CGamePad_GetLYf(GamePad);
         Float rXf = CGamePad_GetRXf(GamePad);
@@ -92,10 +92,10 @@ namespace dc::game
         sceVu0RotMatrixY(matrix, matrix, moveCharaFrame->rotation.y);
         sceVu0ApplyMatrix(transformed, matrix, vector);
         sceVu0Normalize(AddressOf(g_BtActStatus, dirX), transformed);
-        Double dirX = f * cos(angleH);
+        Double dirX = stick * cos(angleH);
         btActStatus().dirX = Float(dirX + lYf * sinf(angleH));
         Double dirZ = lYf * cos(angleH);
-        btActStatus().dirZ = Float(dirZ - f * sinf(angleH));
+        btActStatus().dirZ = Float(dirZ - stick * sinf(angleH));
         btActStatus().dirY = 0;
         btActStatus().dirW = 0x3f800000;
         if (CGamePad_Down2(GamePad, 64))
@@ -124,12 +124,12 @@ namespace dc::game
             }
             else
             {
-                Double moveX = f * cos(angleH);
+                Double moveX = stick * cos(angleH);
                 Float stepX = Float(moveX + lYf * sinf(angleH));
                 Float velX = stepX;
                 btActStatus().moveX = stepX;
                 Double moveZ = lYf * cos(angleH);
-                Float stepZ = Float(moveZ - f * sinf(angleH));
+                Float stepZ = Float(moveZ - stick * sinf(angleH));
                 Float velZ = stepZ;
                 btActStatus().moveZ = stepZ;
                 if (StatusErrCheck(64))
@@ -140,7 +140,7 @@ namespace dc::game
                 btActStatus().frozen = 0;
                 if (StatusErrCheck(4))
                 {
-                    f = 0.0f;
+                    stick = 0.0f;
                     velX = 0.0f;
                     lYf = 0.0f;
                     velZ = 0.0f;
@@ -223,7 +223,7 @@ namespace dc::game
                         CFrame_SetRotation(w.dunMainChara, 0.0f, facing, 0.0f);
                     }
                     charaMain().motion.motionInfo[0].step = 0.05f;
-                    btActStatus().motion = keyCtrl(f, lYf, charaMain().motion.motionInfo);
+                    btActStatus().motion = keyCtrl(stick, lYf, charaMain().motion.motionInfo);
                     Pointer<CDngStatusData> dunStatus = w.dunStatus;
                     if (dunStatus->hp[dunStatus->chara] <= 0)
                         btActStatus().motion = 23;
@@ -390,9 +390,9 @@ namespace dc::game
                             if (btActStatus().attackKind == 8)
                             {
                                 btActStatus().motion = 8;
-                                f = Float(charaMain().motion.motionInfo[8].endFrame);
+                                stick = Float(charaMain().motion.motionInfo[8].endFrame);
                                 Float motionFrame = charaMain().motion.state.time;
-                                if (motionFrame >= f - 1.0f && motionFrame < f)
+                                if (motionFrame >= stick - 1.0f && motionFrame < stick)
                                 {
                                     btActStatus().attackKind = 9;
                                     btActStatus().motion = 9;
@@ -413,9 +413,9 @@ namespace dc::game
                             if (btActStatus().attackKind == 10)
                             {
                                 btActStatus().motion = 10;
-                                f = Float(charaMain().motion.motionInfo[10].endFrame);
+                                stick = Float(charaMain().motion.motionInfo[10].endFrame);
                                 Float motionFrame = charaMain().motion.state.time;
-                                if (motionFrame >= f - 1.5f && motionFrame < f)
+                                if (motionFrame >= stick - 1.5f && motionFrame < stick)
                                     btActStatus().attackRunning = 0;
                             }
                         }
@@ -478,11 +478,11 @@ namespace dc::game
                                 int pending = CRandomItem_checkEvent(w.dunRandomItem);
                                 if (pending != -1)
                                 {
-                                    int n = pending - 195;
-                                    if (uint32_t(n) < 12)
+                                    int attachKind = pending - 195;
+                                    if (uint32_t(attachKind) < 12)
                                     {
                                         jumpTable();
-                                        switch (n)
+                                        switch (attachKind)
                                         {
                                         case 2:
                                         case 4:
@@ -937,18 +937,18 @@ namespace dc::game
                                 BtCheckDamageProc();
                                 if (btActStatus().attackRunning == 4)
                                 {
-                                    f = Float(charaMain().motion.motionInfo[4].endFrame);
+                                    stick = Float(charaMain().motion.motionInfo[4].endFrame);
                                     Float motionFrame = charaMain().motion.state.time;
-                                    if (motionFrame >= f - 2.0f && motionFrame <= f)
+                                    if (motionFrame >= stick - 2.0f && motionFrame <= stick)
                                         btActStatus().attackRunning = 0;
                                     else
                                         btActStatus().motion = 4;
                                 }
                                 if (btActStatus().attackRunning == 5)
                                 {
-                                    f = Float(charaMain().motion.motionInfo[6].endFrame);
+                                    stick = Float(charaMain().motion.motionInfo[6].endFrame);
                                     Float motionFrame = charaMain().motion.state.time;
-                                    if (motionFrame >= f - 2.0f && motionFrame <= f)
+                                    if (motionFrame >= stick - 2.0f && motionFrame <= stick)
                                         btActStatus().attackRunning = 0;
                                     else
                                         btActStatus().motion = 6;

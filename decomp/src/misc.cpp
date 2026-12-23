@@ -50,14 +50,14 @@ namespace dc::game
     DC_FUNCTION(0x15fdd0, "CheckChar__Fc", int, CheckChar3, (int c))
     {
         int flag = 0;
-        int64_t n = int64_t(int8_t(c));
-        if (n == 32)
+        int64_t letter = int64_t(int8_t(c));
+        if (letter == 32)
             flag = 1;
-        if (n == 9)
+        if (letter == 9)
             flag = 1;
-        if (n == 10)
+        if (letter == 10)
             flag = 1;
-        if (n == 13)
+        if (letter == 13)
             return 0;
         return !flag;
     }
@@ -198,14 +198,14 @@ namespace dc::game
     DC_FUNCTION(0x13b210, "CheckChar__Fc", int, CheckChar, (int c))
     {
         int flag = 0;
-        int n = int8_t(c & 255);
-        if (n == 32)
+        int letter = int8_t(c & 255);
+        if (letter == 32)
             flag = 1;
-        if (n == 9)
+        if (letter == 9)
             flag = 1;
-        if (n == 10)
+        if (letter == 10)
             flag = 1;
-        if (n == 13)
+        if (letter == 13)
             return 0;
         return !flag;
     }
@@ -255,32 +255,32 @@ namespace dc::game
     DC_FUNCTION(0x15a0b0, "GetSeInfo__Fi", int, GetSeInfo, (int se))
     {
         World &w = world();
-        uint32_t n = se;
+        uint32_t seNo = se;
         if (se < 0)
             return 0;
         if (se >= 2800)
             return 0;
         int sndSeBankTable = w.sndSeBankTable;
         if (sndSeBankTable >= 0 && se >= 100 && se < 300)
-            return basic_se_info[sndSeBankTable] + (n - 100) * 6;
+            return basic_se_info[sndSeBankTable] + (seNo - 100) * 6;
         if (se >= 300 && se < 400)
         {
             if (w.sndSeMapTable >= 0)
             {
                 if (cap_se_info[w.sndSeMapTable])
-                    return cap_se_info[w.sndSeMapTable] + (n - 300) * 3 * 2;
+                    return cap_se_info[w.sndSeMapTable] + (seNo - 300) * 3 * 2;
             }
         }
         if (se >= 400 && se < 500)
         {
             if (w.sndVoiceNo >= 0)
             {
-                int n2 = voice_info[w.sndVoiceNo];
-                if (n2)
-                    return n2 + (n - 400) * 3 * 2;
+                int voiceInfo = voice_info[w.sndVoiceNo];
+                if (voiceInfo)
+                    return voiceInfo + (seNo - 400) * 3 * 2;
             }
         }
-        return (se_info + int(n)).address;
+        return (se_info + int(seNo)).address;
     }
 
     // CTexture *RetCTex(short item, int &u, int &v): an item's icon. 0 without its info or with no icon (+ 4 < 0); else
@@ -295,9 +295,9 @@ namespace dc::game
         int icon = commonItemInfo->icon;
         if (icon < 0)
             return nullptr;
-        int n = icon + 8;
-        int i = n & 7;
-        if (n < 0 && i)
+        int iconNo = icon + 8;
+        int i = iconNo & 7;
+        if (iconNo < 0 && i)
             i -= 8;
         *u = i << 5;
         *v = (icon >> 3) << 5;
@@ -369,17 +369,17 @@ namespace dc::game
     {
         int x2 = x;
         int alpha = h;
-        int n = x & 255;
-        if (n < 0 || n >= 256)
+        int level = x & 255;
+        if (level < 0 || level >= 256)
             x2 = 128;
-        n = y & 255;
-        if (n < 0 || n >= 256)
+        level = y & 255;
+        if (level < 0 || level >= 256)
             y = 128;
-        n = z & 255;
-        if (n < 0 || n >= 256)
+        level = z & 255;
+        if (level < 0 || level >= 256)
             z = 128;
-        n = alpha & 255;
-        if (n < 0 || n >= 256)
+        level = alpha & 255;
+        if (level < 0 || level >= 256)
             alpha = 128;
         return MGFillBox(Rect(0, 0, 10240, 7168), x2, y, z, alpha);
     }
@@ -415,13 +415,13 @@ namespace dc::game
     // MenuTextureClip(int &, int &, int &, int, int): a leaf (no calls).
     DC_FUNCTION(0x22de80, "MenuTextureClip__FRiRiRiii", void, MenuTextureClip, (Pointer<int> y, Pointer<int> v, Pointer<int> height, int top, int bottom))
     {
-        int n = *y;
-        if (n < top)
+        int clipped = *y;
+        if (clipped < top)
         {
-            n = n + *height;
-            if (top < n)
+            clipped = clipped + *height;
+            if (top < clipped)
             {
-                *height = n - top;
+                *height = clipped - top;
                 *v += top - *y;
                 *y = top;
             }
@@ -613,8 +613,8 @@ namespace dc::game
             {
                 for (; turn(size < inputText->size); size++)
                 {
-                    int n = *Pointer<uint8_t>(text + size);
-                    if (n == 10 || n == 13)
+                    int letter = *Pointer<uint8_t>(text + size);
+                    if (letter == 10 || letter == 13)
                         break;
                     *Pointer<uint8_t>(text + size) = 32;
                 }
@@ -656,8 +656,8 @@ namespace dc::game
     // CWind::Step(): it calls rand.
     DC_FUNCTION(0x13b530, "Step__5CWindFv", void, CWind_Step, (Pointer<CWind> self))
     {
-        Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
-        Float gust = self->gust + 0.2f * f;
+        Float roll = Float(rand()) / 2.1474836e+09f - 0.5f;
+        Float gust = self->gust + 0.2f * roll;
         self->gust = gust;
         if (gust < 0.0f)
             self->gust = 0.0f;
@@ -850,8 +850,8 @@ namespace dc::game
                         else
                             direction->x = 0.0f;
                         *Pointer<uint32_t>(point * 16 + 0x70001000) = self->links[link].points[point].y.bits;
-                        int n = link * 256 + 0x70000000;
-                        StretchBind2(n + point * 16, n + ((point + 1) << 4), point * 16 + 0x70001000);
+                        int points = link * 256 + 0x70000000;
+                        StretchBind2(points + point * 16, points + ((point + 1) << 4), point * 16 + 0x70001000);
                     }
                 }
                 for (int rows = 0; turn(rows < self->rows); rows++)
@@ -872,28 +872,28 @@ namespace dc::game
                 {
                     Pointer<CBound> bounds = self->bounds;
                     int flag2 = 0;
-                    Float f = 0.0f;
+                    Float neighbours = 0.0f;
                     sum->z = 0.0f;
                     sum->y = 0.0f;
                     sum->x = 0.0f;
-                    Float f2 = 0.0f;
+                    Float weightSum = 0.0f;
                     while (turn(bounds))
                     {
                         if (self->boundMask[link][point] & (1 << (bounds->word04 & 31)) && callAt<int>(*Pointer<uint32_t>(bounds->vtable + 12), bounds, (link << 8) + 0x70000000 + (point << 4), columns))
                         {
-                            f += 1.0f;
+                            neighbours += 1.0f;
                             sceVu0AddVector(sum, sum, columns);
-                            f2 += asFloat(bounds->word30);
+                            weightSum += asFloat(bounds->word30);
                             flag2 = 1;
                         }
                         bounds = bounds->word00;
                     }
                     if (flag2)
                     {
-                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->x = sum->x / f;
-                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->y = sum->y / f;
-                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->z = sum->z / f;
-                        self->links[link].points[point].w = f2 / f;
+                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->x = sum->x / neighbours;
+                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->y = sum->y / neighbours;
+                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->z = sum->z / neighbours;
+                        self->links[link].points[point].w = weightSum / neighbours;
                     }
                     else
                         self->links[link].points[point].w = -1.0f;
@@ -917,15 +917,15 @@ namespace dc::game
                     Float dot = sceVu0InnerProduct(direction, AddressOf(self, normals[link].points[point]));
                     if (dot < 0.0f)
                         dot *= -1.0f;
-                    Float f = 0.6f + (1.0f - dot);
-                    if (f > 1.0f)
-                        f = 1.0f;
+                    Float slide = 0.6f + (1.0f - dot);
+                    if (slide > 1.0f)
+                        slide = 1.0f;
                     self->vel[link].points[point].x += dot * scaled->x;
                     self->vel[link].points[point].y += dot * scaled->y;
                     self->vel[link].points[point].z += dot * scaled->z;
-                    self->vel[link].points[point].x *= f;
-                    self->vel[link].points[point].y *= f;
-                    self->vel[link].points[point].z *= f;
+                    self->vel[link].points[point].x *= slide;
+                    self->vel[link].points[point].y *= slide;
+                    self->vel[link].points[point].z *= slide;
                     if (flag)
                     {
                         self->vel[link].points[point].x = 0.0f;
@@ -958,28 +958,28 @@ namespace dc::game
             {
                 for (int rows = 0; turn(rows < self->rows); rows++)
                 {
-                    int n = rows + 1;
-                    int n2 = rows - 1;
-                    int n3 = columns2 - 1;
-                    int n4 = columns2 + 1;
-                    if (n2 < 0)
-                        n2 = 0;
-                    if (n3 < 0)
-                        n3 = 0;
+                    int rowBelow = rows + 1;
+                    int rowAbove = rows - 1;
+                    int columnLeft = columns2 - 1;
+                    int columnRight = columns2 + 1;
+                    if (rowAbove < 0)
+                        rowAbove = 0;
+                    if (columnLeft < 0)
+                        columnLeft = 0;
                     int rows2 = self->rows;
-                    if (n >= rows2)
-                        n = rows2 - 1;
+                    if (rowBelow >= rows2)
+                        rowBelow = rows2 - 1;
                     columns = self->columns;
-                    if (n4 >= columns)
-                        n4 = columns - 1;
-                    int n5 = columns2 << 4;
-                    sceVu0SubVector(delta2, (n << 8) + 0x70000000 + n5, (rows << 8) + 0x70000000 + n5);
-                    n = columns2 << 4;
-                    sceVu0SubVector(delta3, (n2 << 8) + 0x70000000 + n, (rows << 8) + 0x70000000 + n);
-                    n = (rows << 8) + 0x70000000;
-                    sceVu0SubVector(delta4, n + (n3 << 4), n + (columns2 << 4));
-                    n = (rows << 8) + 0x70000000;
-                    sceVu0SubVector(delta5, n + (n4 << 4), n + (columns2 << 4));
+                    if (columnRight >= columns)
+                        columnRight = columns - 1;
+                    int columnOffset = columns2 << 4;
+                    sceVu0SubVector(delta2, (rowBelow << 8) + 0x70000000 + columnOffset, (rows << 8) + 0x70000000 + columnOffset);
+                    rowBelow = columns2 << 4;
+                    sceVu0SubVector(delta3, (rowAbove << 8) + 0x70000000 + rowBelow, (rows << 8) + 0x70000000 + rowBelow);
+                    rowBelow = (rows << 8) + 0x70000000;
+                    sceVu0SubVector(delta4, rowBelow + (columnLeft << 4), rowBelow + (columns2 << 4));
+                    rowBelow = (rows << 8) + 0x70000000;
+                    sceVu0SubVector(delta5, rowBelow + (columnRight << 4), rowBelow + (columns2 << 4));
                     sceVu0OuterProduct(normal, delta5, delta2);
                     sceVu0OuterProduct(normal2, delta3, delta5);
                     sceVu0OuterProduct(normal3, delta4, delta3);
@@ -1204,20 +1204,20 @@ namespace dc::game
         }
         if (0.0f == magnitude)
             magnitude = 1.0f;
-        Float f = magnitude2 / magnitude;
+        Float ratio = magnitude2 / magnitude;
         dirY = self->dir.y / magnitude;
         sceVu0UnitMatrix(AddressOf(self, rotation));
         self->rotation.m00 = m2;
         self->rotation.m01 = -m * dirY;
-        self->rotation.m02 = m * f;
+        self->rotation.m02 = m * ratio;
         self->rotation.m03 = 0;
         self->rotation.m10 = 0;
-        self->rotation.m11 = -f;
+        self->rotation.m11 = -ratio;
         self->rotation.m12 = -dirY;
         self->rotation.m13 = 0;
         self->rotation.m20 = m;
         self->rotation.m21 = m2 * dirY;
-        self->rotation.m22 = -m2 * f;
+        self->rotation.m22 = -m2 * ratio;
         self->rotation.m23 = 0;
         sceVu0TransposeMatrix(AddressOf(self, inverse), AddressOf(self, rotation));
     }
@@ -1394,8 +1394,8 @@ namespace dc::game
             {
                 for (; turn(size < inputText->size); size++)
                 {
-                    int n = *Pointer<uint8_t>(text + size);
-                    if (n == 10 || n == 13)
+                    int letter = *Pointer<uint8_t>(text + size);
+                    if (letter == 10 || letter == 13)
                         break;
                     *Pointer<uint8_t>(text + size) = 32;
                 }
@@ -1802,13 +1802,13 @@ namespace dc::game
                 i4++;
             }
             scriptGetArgFrame->token[i4] = 0;
-            int n = argKinds[i3];
-            if (n != 2)
+            int kindOrLetter = argKinds[i3];
+            if (kindOrLetter != 2)
             {
                 i4 = 1;
-                if (n != 1)
+                if (kindOrLetter != 1)
                 {
-                    if (n)
+                    if (kindOrLetter)
                         return -1;
                     if (scriptGetArgFrame->token[0] != 34)
                         return -1;
@@ -1834,13 +1834,13 @@ namespace dc::game
                         if (!token)
                             break;
                         loopTurned();
-                        n = int8_t(token);
-                        if ((n < 48 || n >= 58) && n != 45)
+                        kindOrLetter = int8_t(token);
+                        if ((kindOrLetter < 48 || kindOrLetter >= 58) && kindOrLetter != 45)
                             return -1;
                         i4++;
                     }
-                    n = atoi(AddressOf(scriptGetArgFrame, token[0]));
-                    *Pointer<uint32_t>(self->args[i3].address) = n;
+                    kindOrLetter = atoi(AddressOf(scriptGetArgFrame, token[0]));
+                    *Pointer<uint32_t>(self->args[i3].address) = kindOrLetter;
                     i2 += 4;
                 }
             }
@@ -1853,8 +1853,8 @@ namespace dc::game
                     if (!token)
                         break;
                     loopTurned();
-                    n = int8_t(token);
-                    if ((n < 48 || n >= 58) && n != 46 && n != 45)
+                    kindOrLetter = int8_t(token);
+                    if ((kindOrLetter < 48 || kindOrLetter >= 58) && kindOrLetter != 46 && kindOrLetter != 45)
                         return -1;
                     i4++;
                 }
@@ -1886,8 +1886,8 @@ namespace dc::game
             i++;
         }
         bytes[i] = 0;
-        int n = int8_t(bytes[0]);
-        if (n < 65 || n >= 91)
+        int letter = int8_t(bytes[0]);
+        if (letter < 65 || letter >= 91)
         {
             *out = -1;
             return 1;
@@ -1983,24 +1983,24 @@ namespace dc::game
         vector->z = hitPoint[2] - ref->z;
         vector->y = 0.0f;
         CCameraFollow_SetDistance(cameraFollow, 0.1f + DistVector(vector));
-        Float f = 0.0f;
+        Float push = 0.0f;
         Float distance = CCameraFollow_GetDistance(cameraFollow);
-        Float f2 = distance - *camera_near_dist;
-        if (f2 < 0.0f)
-            f = -f2 / 10.0f;
-        if (f2 > 0.0f)
-            f = f2 / 15.0f;
-        if (f > 2.0f)
-            f = 2.0f;
-        if (f < 0.05f)
-            f = 0.05f;
-        if (f2 < 0.0f)
-            f *= 2.0f;
+        Float tooFar = distance - *camera_near_dist;
+        if (tooFar < 0.0f)
+            push = -tooFar / 10.0f;
+        if (tooFar > 0.0f)
+            push = tooFar / 15.0f;
+        if (push > 2.0f)
+            push = 2.0f;
+        if (push < 0.05f)
+            push = 0.05f;
+        if (tooFar < 0.0f)
+            push *= 2.0f;
         CCameraFollow_SetAngle(cameraFollow, atan2f(vector->x, vector->z));
         if (distVector < distVector2)
-            CCameraFollow_AddAngle(cameraFollow, 0.2f * -f);
+            CCameraFollow_AddAngle(cameraFollow, 0.2f * -push);
         else
-            CCameraFollow_AddAngle(cameraFollow, 0.2f * f);
+            CCameraFollow_AddAngle(cameraFollow, 0.2f * push);
         distance = CCameraFollow_GetDistance(cameraFollow);
         if (distance < 0.8f * *camera_near_dist)
             CCameraFollow_AddHeight(cameraFollow, 1.0f);
@@ -2346,8 +2346,8 @@ namespace dc::game
                 if (i >= columns)
                     break;
                 loopTurned();
-                uint32_t n = i + rows * columns;
-                sceVu0CopyVector(AddressOf(self, pos[rows].points[i]), vertexOffset + (n << 4));
+                uint32_t vertexNo = i + rows * columns;
+                sceVu0CopyVector(AddressOf(self, pos[rows].points[i]), vertexOffset + (vertexNo << 4));
                 Pointer<int> words(address);
                 for (int i2 = 0; turn(i2 < int(count)); i2++)
                 {
@@ -2356,7 +2356,7 @@ namespace dc::game
                     Pointer<int> words2(int((words + 3).address));
                     for (int i3 = 0; turn(i3 < count3); i3++)
                     {
-                        if (*words2 == n)
+                        if (*words2 == vertexNo)
                         {
                             count2++;
                             sceVu0CopyVector(AddressOf(self, texCoords[rows].points[i]), vectorTableOffset + (words2[2] << 4));
@@ -2388,9 +2388,9 @@ namespace dc::game
     // CDataAlloc<1,6000>::Align64(): it calls printf.
     DC_FUNCTION(0x143790, "Align64__18CDataAlloc<1,6000>Fv", void, CDataAlloc_1_6000_Align64, (Pointer<CDataAlloc6000> self))
     {
-        int n = (self.address + (self->used << 4)) & 63;
-        if (n)
-            self->used = self->used + (uint32_t(64 - n) >> 4);
+        int over = (self.address + (self->used << 4)) & 63;
+        if (over)
+            self->used = self->used + (uint32_t(64 - over) >> 4);
         int used = self->used;
         if (used < 6000)
             return;
@@ -2525,27 +2525,27 @@ namespace dc::game
         int flag = 0;
         int setMaterial = SetMaterial(out, material);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, AddressOf(self, textureName), -1);
-        int n;
+        int dataPos;
         if (texture)
-            n = setMaterial + SetTEX0(out + setMaterial, texture->tex0, texture->tex1);
+            dataPos = setMaterial + SetTEX0(out + setMaterial, texture->tex0, texture->tex1);
         else
-            n = setMaterial + SetTEX0(out + setMaterial, 0, 0);
+            dataPos = setMaterial + SetTEX0(out + setMaterial, 0, 0);
         for (int i = 0; turn(i < self->rows - 1); i++)
         {
             int columns = self->columns;
-            *(out + n).as<Quad>() = values[3];
-            out[n + 4] = (columns * 2) | 32768;
-            out[n + 4 + 1] = 0x302e4000;
-            out[n + 4 + 2] = 1042;
-            out[n + 4 + 3] = 0;
-            out[n + 8] = columns * 2;
-            out[n + 8 + 1] = 4;
-            out[n + 8 + 2] = 0;
-            out[n + 8 + 3] = 0;
-            int address = int((out + (n + 12)).address);
-            int n2 = columns << 5;
-            int address2 = address + n2;
-            int address3 = address2 + n2;
+            *(out + dataPos).as<Quad>() = values[3];
+            out[dataPos + 4] = (columns * 2) | 32768;
+            out[dataPos + 4 + 1] = 0x302e4000;
+            out[dataPos + 4 + 2] = 1042;
+            out[dataPos + 4 + 3] = 0;
+            out[dataPos + 8] = columns * 2;
+            out[dataPos + 8 + 1] = 4;
+            out[dataPos + 8 + 2] = 0;
+            out[dataPos + 8 + 3] = 0;
+            int address = int((out + (dataPos + 12)).address);
+            int rowBytes = columns << 5;
+            int address2 = address + rowBytes;
+            int address3 = address2 + rowBytes;
             if (self->rowFlipped[i])
             {
                 for (int i2 = 0; turn(i2 < (columns * 2) >> 1); i2++)
@@ -2576,24 +2576,24 @@ namespace dc::game
                     address3 += 32;
                 }
             }
-            out[n + 3] |= (columns * 6 + 2) << 16;
+            out[dataPos + 3] |= (columns * 6 + 2) << 16;
             if (!flag)
             {
-                *Pointer<Quad>(int((out + (n + 12 + columns * 24)).address)) = values[1];
+                *Pointer<Quad>(int((out + (dataPos + 12 + columns * 24)).address)) = values[1];
                 flag = 1;
             }
             else
-                *Pointer<Quad>(int((out + (n + 12 + columns * 24)).address)) = values[2];
-            n = n + 12 + columns * 24 + 4;
+                *Pointer<Quad>(int((out + (dataPos + 12 + columns * 24)).address)) = values[2];
+            dataPos = dataPos + 12 + columns * 24 + 4;
         }
-        *(out + n).as<Quad>() = values[0];
-        int n2 = n + 4;
-        int n3 = n2 & 3;
-        if (n2 >= 0)
-            return ((n + 4) >> 2) + (n3 != 0);
-        if (n3)
-            return ((n + 4) >> 2) + (n3 - 4 != 0);
-        return ((n + 4) >> 2) + (n3 != 0);
+        *(out + dataPos).as<Quad>() = values[0];
+        int end = dataPos + 4;
+        int over = end & 3;
+        if (end >= 0)
+            return ((dataPos + 4) >> 2) + (over != 0);
+        if (over)
+            return ((dataPos + 4) >> 2) + (over - 4 != 0);
+        return ((dataPos + 4) >> 2) + (over != 0);
     }
     DC_REPLACED(0x13c5f0);
 

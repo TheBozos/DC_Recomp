@@ -60,72 +60,72 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name.address);
         if (!mip || !mip1)
             mipCount = 0;
-        int n;
+        int pixelStorage;
         switch (int(kind))
         {
         case 1:
-            n = 19;
+            pixelStorage = 19;
             break;
         case 3:
-            n = 1;
+            pixelStorage = 1;
             break;
         case 4:
-            n = 0;
+            pixelStorage = 0;
             break;
         default:
             return;
         }
         int count = 0;
         int count2 = 0;
-        int n2 = w;
-        while (turn(n2 >= 2))
+        int mipWidth = w;
+        while (turn(mipWidth >= 2))
         {
-            n2 = n2 >> 1;
+            mipWidth = mipWidth >> 1;
             count++;
         }
-        n2 = 1;
+        mipWidth = 1;
         for (int i = 0; turn(i < count); i++)
-            n2 = n2 << 1;
-        if (w != n2)
+            mipWidth = mipWidth << 1;
+        if (w != mipWidth)
             count++;
-        n2 = h;
-        while (turn(n2 >= 2))
+        mipWidth = h;
+        while (turn(mipWidth >= 2))
         {
-            n2 = n2 >> 1;
+            mipWidth = mipWidth >> 1;
             count2++;
         }
-        n2 = 1;
+        mipWidth = 1;
         for (int i = 0; turn(i < count2); i++)
-            n2 = n2 << 1;
-        if (h != n2)
+            mipWidth = mipWidth << 1;
+        if (h != mipWidth)
             count2++;
-        uint32_t n3 = w >> 6;
-        if (int(n3) <= 0)
-            n3 = 1;
-        uint32_t n4 = 0;
-        uint32_t n5 = 0;
+        uint32_t bufferWidth = w >> 6;
+        if (int(bufferWidth) <= 0)
+            bufferWidth = 1;
+        uint32_t imageStart = 0;
+        uint32_t clutStart = 0;
         if (!world().textureEnterStarted)
         {
             world().textureEnterBase = 16000;
             world().textureEnterStarted = 1;
         }
-        uint32_t n6 = kind * (w * h);
-        uint32_t n7 = int(n6) >> 8;
+        uint32_t imageBytes = kind * (w * h);
+        uint32_t blocks = int(imageBytes) >> 8;
         int pixels = self->bufBase + (self->bufUsed << 4);
         int vramStart = self->blocks[id].vramStart;
         int vramEnd = self->blocks[id].vramEnd;
-        if (n == 19 || !n || n == 1)
+        if (pixelStorage == 19 || !pixelStorage || pixelStorage == 1)
         {
-            n4 = vramEnd;
+            imageStart = vramEnd;
             if (!mip)
             {
-                vramStart += int(n7);
+                vramStart += int(blocks);
                 vramEnd = vramStart;
-                if (n != 19)
-                    n5 = 0;
+                if (pixelStorage != 19)
+                    clutStart = 0;
                 else
                 {
-                    n5 = vramStart;
+                    clutStart = vramStart;
                     vramStart += 4;
                     vramEnd = vramStart;
                 }
@@ -133,62 +133,62 @@ namespace dc::game
             else
             {
                 texture->pixels = Pointer<char>(pixels);
-                if (n == 19 && !raw)
+                if (pixelStorage == 19 && !raw)
                     Conv8to32(w, h, mip, pixels);
                 else
-                    memcpy(pixels, mip, n6);
-                n2 = n7;
-                vramEnd += n2;
-                self->bufUsed += n2 << 4;
+                    memcpy(pixels, mip, imageBytes);
+                mipWidth = blocks;
+                vramEnd += mipWidth;
+                self->bufUsed += mipWidth << 4;
                 if (mipCount)
                 {
                     pixels = self->bufBase + (self->bufUsed << 4);
                     texture->pixels1 = Pointer<char>(pixels);
-                    if (n == 19 && !raw)
+                    if (pixelStorage == 19 && !raw)
                         Conv8to32(w >> 1, h >> 1, mip1, pixels);
                     else
-                        memcpy(pixels, mip1, int(n6) >> 2);
-                    n7 = int(n7) >> 2;
-                    n2 = vramEnd + n7;
-                    self->bufUsed += n7 << 4;
+                        memcpy(pixels, mip1, int(imageBytes) >> 2);
+                    blocks = int(blocks) >> 2;
+                    mipWidth = vramEnd + blocks;
+                    self->bufUsed += blocks << 4;
                     pixels = self->bufBase + (self->bufUsed << 4);
                     texture->pixels2 = Pointer<char>(pixels);
-                    if (n == 19 && !raw)
+                    if (pixelStorage == 19 && !raw)
                         Conv8to32(w >> 2, h >> 2, mip2, pixels);
                     else
-                        memcpy(pixels, mip2, int(n6) >> 4);
-                    int n8 = int(n7) >> 2;
-                    vramEnd = n2 + n8;
-                    self->bufUsed += n8 << 4;
+                        memcpy(pixels, mip2, int(imageBytes) >> 4);
+                    int quarterBlocks = int(blocks) >> 2;
+                    vramEnd = mipWidth + quarterBlocks;
+                    self->bufUsed += quarterBlocks << 4;
                 }
-                if (n != 19)
+                if (pixelStorage != 19)
                 {
                     texture->palette = 0;
-                    texture->tex0 = 0x400000000 | (uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30));
+                    texture->tex0 = 0x400000000 | (uint64_t(int(imageStart)) | (uint64_t(int(bufferWidth)) << 14) | (uint64_t(pixelStorage) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30));
                 }
                 else
                 {
                     texture->preSwizzled = 1;
-                    n5 = vramEnd;
+                    clutStart = vramEnd;
                     int palette = self->bufBase + (self->bufUsed << 4);
                     texture->palette = palette;
                     memcpy(palette, clut.address, 1024);
                     vramEnd += 4;
                     self->bufUsed += 64;
-                    texture->tex0 = 0x2000000000000000 | (uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30) | 0x400000000 | (uint64_t(int(n5)) << 37));
+                    texture->tex0 = 0x2000000000000000 | (uint64_t(int(imageStart)) | (uint64_t(int(bufferWidth)) << 14) | (uint64_t(pixelStorage) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30) | 0x400000000 | (uint64_t(int(clutStart)) << 37));
                 }
             }
         }
         if (!mip)
         {
-            uint64_t n8 = uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30);
-            uint64_t n9 = 0x400000000;
-            if (n == 19)
+            uint64_t tex0Image = uint64_t(int(imageStart)) | (uint64_t(int(bufferWidth)) << 14) | (uint64_t(pixelStorage) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30);
+            uint64_t tex0Clut = 0x400000000;
+            if (pixelStorage == 19)
             {
-                n8 = n8 | 0x400000000 | (uint64_t(int(n5)) << 37);
-                n9 = 0x2000000000000000;
+                tex0Image = tex0Image | 0x400000000 | (uint64_t(int(clutStart)) << 37);
+                tex0Clut = 0x2000000000000000;
             }
-            texture->tex0 = n9 | n8;
+            texture->tex0 = tex0Clut | tex0Image;
         }
         // The blocks' end rounded up to a page (32 blocks), the slot's first and end blocks stored.
         int i = vramEnd & 31;
@@ -196,9 +196,9 @@ namespace dc::game
             i -= 32;
         if (i)
         {
-            n = 32 - i;
-            vramEnd += n;
-            self->bufUsed += n << 4;
+            pixelStorage = 32 - i;
+            vramEnd += pixelStorage;
+            self->bufUsed += pixelStorage << 4;
         }
         self->blocks[id].vramStart = vramStart;
         self->blocks[id].vramEnd = vramEnd;

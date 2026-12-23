@@ -289,30 +289,30 @@ namespace dc::game
         int frame2 = keyCount;
         while (turn(int(keys.address) < frame2))
         {
-            int n = (int(keys.address + frame2)) >> 1;
-            if (uint32_t(key) >= Pointer<MotionKey>(next->keys + n * 32)->frame)
-                keys = Pointer<MotionKey>(n + 1);
+            int middle = (int(keys.address + frame2)) >> 1;
+            if (uint32_t(key) >= Pointer<MotionKey>(next->keys + middle * 32)->frame)
+                keys = Pointer<MotionKey>(middle + 1);
             else
-                frame2 = n;
+                frame2 = middle;
         }
-        int n = keys.address - 1;
+        int key2 = keys.address - 1;
         int nextKey = motionState->nextKey;
-        int n2;
+        int nextKeyNo;
         Float t;
         if (nextKey == key + 1)
         {
-            n2 = n + 1;
+            nextKeyNo = key2 + 1;
             Pointer<MotionKey> keys2(next->keys);
-            frame2 = keys2[n2].frame;
-            int frame3 = keys2[n].frame;
+            frame2 = keys2[nextKeyNo].frame;
+            int frame3 = keys2[key2].frame;
             if (frame2 ^ (frame3 + 1))
             {
                 Float time = motionState->time;
-                Float f = fromUnsigned(frame3);
-                f = time - f;
+                Float frameSpan = fromUnsigned(frame3);
+                frameSpan = time - frameSpan;
                 Float frame4 = fromUnsigned(frame2);
                 Float frame5 = fromUnsigned(frame3);
-                t = f / (frame4 - frame5);
+                t = frameSpan / (frame4 - frame5);
             }
             else
                 t = motionState->blend;
@@ -321,33 +321,33 @@ namespace dc::game
         {
             keys = Pointer<MotionKey>(next->keys);
             if (nextKey == keys[nextKey - 1].frame)
-                n2 = nextKey - 1;
+                nextKeyNo = nextKey - 1;
             else
             {
-                int n3 = 0;
-                while (turn(n3 < keyCount))
+                int low = 0;
+                while (turn(low < keyCount))
                 {
-                    frame2 = (n3 + keyCount) >> 1;
+                    frame2 = (low + keyCount) >> 1;
                     if (uint32_t(nextKey) >= keys[frame2].frame)
-                        n3 = frame2 + 1;
+                        low = frame2 + 1;
                     else
                         keyCount = frame2;
                 }
-                n2 = n3 - 1;
+                nextKeyNo = low - 1;
             }
             t = motionState->blend;
         }
         if (t >= 0.0f && t <= 1.0f)
         {
             keyCount = next->keyCount;
-            if (uint32_t(n) < uint32_t(keyCount) && uint32_t(n2) < uint32_t(keyCount))
+            if (uint32_t(key2) < uint32_t(keyCount) && uint32_t(nextKeyNo) < uint32_t(keyCount))
             {
                 frame2 = next->frame;
                 switch (int(next->kind))
                 {
                 case 0:
-                    sceVu0CopyVector(a, next->keys + (n << 5) + 16);
-                    sceVu0CopyVector(b, next->keys + (n2 << 5) + 16);
+                    sceVu0CopyVector(a, next->keys + (key2 << 5) + 16);
+                    sceVu0CopyVector(b, next->keys + (nextKeyNo << 5) + 16);
                     if (t > 0.0001f && t < 0.9999f)
                     {
                         QuatSlerp(a, b, t, quaternion);
@@ -367,14 +367,14 @@ namespace dc::game
                     if (t > 0.0001f && t < 0.9999f)
                     {
                         int keys2 = next->keys;
-                        sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
+                        sceVu0InterVectorXYZ(worldPosition, keys2 + (nextKeyNo << 5) + 16, keys2 + (key2 << 5) + 16, t);
                     }
                     else
                     {
                         if (t <= 0.0001f)
-                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (n << 5) + 16);
+                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (key2 << 5) + 16);
                         if (t >= 0.9999f)
-                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (n2 << 5) + 16);
+                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (nextKeyNo << 5) + 16);
                     }
                     CFrame_SetScale2(frames + frame2, worldPosition->x, worldPosition->y, worldPosition->z);
                     break;
@@ -382,14 +382,14 @@ namespace dc::game
                     if (t > 0.0001f && t < 0.9999f)
                     {
                         int keys2 = next->keys;
-                        sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
+                        sceVu0InterVectorXYZ(worldPosition, keys2 + (nextKeyNo << 5) + 16, keys2 + (key2 << 5) + 16, t);
                     }
                     else
                     {
                         if (t <= 0.0001f)
-                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (n << 5) + 16);
+                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (key2 << 5) + 16);
                         if (t >= 0.9999f)
-                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (n2 << 5) + 16);
+                            sceVu0CopyVectorXYZ(worldPosition, next->keys + (nextKeyNo << 5) + 16);
                     }
                     frames[frame2].restMatrix.m30 = worldPosition->x;
                     frames[frame2].restMatrix.m31 = worldPosition->y;
@@ -409,7 +409,7 @@ namespace dc::game
                         {
                             int parentFrame = next->parentFrame - 1;
                             int keys2 = next->keys;
-                            sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
+                            sceVu0InterVectorXYZ(worldPosition, keys2 + (nextKeyNo << 5) + 16, keys2 + (key2 << 5) + 16, t);
                             sceVu0CopyVectorXYZ(address + (parentFrame << 4), worldPosition);
                             next = next->next;
                             if (!next)
@@ -422,7 +422,7 @@ namespace dc::game
                         {
                             while (turn(frame3 == next->frame))
                             {
-                                sceVu0CopyVectorXYZ(address + ((next->parentFrame - 1) << 4), next->keys + (n << 5) + 16);
+                                sceVu0CopyVectorXYZ(address + ((next->parentFrame - 1) << 4), next->keys + (key2 << 5) + 16);
                                 next = next->next;
                                 if (!next)
                                     return 0;
@@ -432,7 +432,7 @@ namespace dc::game
                         {
                             while (turn(frame3 == next->frame))
                             {
-                                sceVu0CopyVectorXYZ(address + ((next->parentFrame - 1) << 4), next->keys + (n2 << 5) + 16);
+                                sceVu0CopyVectorXYZ(address + ((next->parentFrame - 1) << 4), next->keys + (nextKeyNo << 5) + 16);
                                 next = next->next;
                                 if (!next)
                                     return 0;
@@ -445,7 +445,7 @@ namespace dc::game
                     if (motionState->camera)
                     {
                         int keys2 = next->keys;
-                        sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
+                        sceVu0InterVectorXYZ(worldPosition, keys2 + (nextKeyNo << 5) + 16, keys2 + (key2 << 5) + 16, t);
                         CFrame_GetWorldPosition(frames, worldPosition, worldPosition);
                         CCamera_SetPos2(motionState->camera, 0, worldPosition->x, worldPosition->y, worldPosition->z);
                     }
@@ -454,7 +454,7 @@ namespace dc::game
                     if (motionState->camera)
                     {
                         int keys2 = next->keys;
-                        sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
+                        sceVu0InterVectorXYZ(worldPosition, keys2 + (nextKeyNo << 5) + 16, keys2 + (key2 << 5) + 16, t);
                         CFrame_GetWorldPosition(frames, worldPosition, worldPosition);
                         CCamera_SetRef3(motionState->camera, 0, worldPosition->x, worldPosition->y, worldPosition->z);
                     }
@@ -465,7 +465,7 @@ namespace dc::game
                     if (camera)
                     {
                         Pointer<Float> keys2(next->keys);
-                        CCamera_SetRoll(camera, -(3.1415927f * (((1.0f - t) * keys2[n * 8 + 4] + t * keys2[n2 * 8 + 4]) / 180.0f)));
+                        CCamera_SetRoll(camera, -(3.1415927f * (((1.0f - t) * keys2[key2 * 8 + 4] + t * keys2[nextKeyNo * 8 + 4]) / 180.0f)));
                     }
                     break;
                 }
@@ -473,7 +473,7 @@ namespace dc::game
                     if (motionState->camera)
                     {
                         Pointer<Float> keys2(next->keys);
-                        MGSetProjection(0.5f * (480.0f * (1.0f / tanf(3.1415927f * (0.5f * ((1.0f - t) * keys2[n * 8 + 4] + t * keys2[n2 * 8 + 4]) / 180.0f)))));
+                        MGSetProjection(0.5f * (480.0f * (1.0f / tanf(3.1415927f * (0.5f * ((1.0f - t) * keys2[key2 * 8 + 4] + t * keys2[nextKeyNo * 8 + 4]) / 180.0f)))));
                     }
                     break;
                 case 40:
@@ -481,7 +481,7 @@ namespace dc::game
                     Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame2);
                     Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
                     keys = Pointer<MotionKey>(next->keys);
-                    *Pointer<uint32_t>(next->parentFrame * 96 + (mDTDataAddress.address + mDTDataAddress[14]) + 12) = (1.0f - ((1.0f - t) * keys->value[n * 8] + t * keys->value[n2 * 8])).bits;
+                    *Pointer<uint32_t>(next->parentFrame * 96 + (mDTDataAddress.address + mDTDataAddress[14]) + 12) = (1.0f - ((1.0f - t) * keys->value[key2 * 8] + t * keys->value[nextKeyNo * 8])).bits;
                     frames[frame2].attr.visualDirty = 2;
                     break;
                 }
@@ -490,18 +490,18 @@ namespace dc::game
                     Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame2);
                     Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
                     int keys2 = next->keys;
-                    sceVu0InterVectorXYZ(mDTDataAddress.address + mDTDataAddress[14] + next->parentFrame * 96, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
+                    sceVu0InterVectorXYZ(mDTDataAddress.address + mDTDataAddress[14] + next->parentFrame * 96, keys2 + (nextKeyNo << 5) + 16, keys2 + (key2 << 5) + 16, t);
                     frames[frame2].attr.visualDirty = 2;
                     break;
                 }
                 case 50:
-                    if (Pointer<MotionKey>(n * 32 + next->keys)->value[0] < 1.0f)
+                    if (Pointer<MotionKey>(key2 * 32 + next->keys)->value[0] < 1.0f)
                         frames[frame2].attr.drawFlags = 0;
                     else
                         frames[frame2].attr.drawFlags = 3;
                     break;
                 case 51:
-                    if (Pointer<MotionKey>(n * 32 + next->keys)->value[0] < 1.0f)
+                    if (Pointer<MotionKey>(key2 * 32 + next->keys)->value[0] < 1.0f)
                         frames[frame2].attr.drawFlags = 2;
                     else
                         frames[frame2].attr.drawFlags = 1;
@@ -519,12 +519,12 @@ namespace dc::game
         while (portSite(0x147998, {{4, gCd_2}, {5, 0x12346}}, 2) >= 0)
         {
             int i = 10000;
-            int n;
+            int left;
             do
             {
-                n = i;
+                left = i;
                 i--;
-            } while (turn(n));
+            } while (turn(left));
             if (ezMidiClient().server)
                 return 1;
             loopTurned();
@@ -537,19 +537,19 @@ namespace dc::game
     // ezMidi(int, int): a leaf (no calls).
     DC_FUNCTION(0x147a00, "ezMidi__Fii", int, ezMidi, (int command, int bankAIop))
     {
-        int n = 0;
+        int replySize = 0;
         for (int i = 0; turn(i < 2000); i++)
         {
         }
         if (command & 32768)
-            n = 64;
+            replySize = 64;
         if (command & 4096)
         {
-            portSite(0x147a70, {{4, gCd_2}, {5, command}, {6, 0}, {7, bankAIop}, {8, 64}, {9, sbuff_2}, {10, n}}, 2);
+            portSite(0x147a70, {{4, gCd_2}, {5, command}, {6, 0}, {7, bankAIop}, {8, 64}, {9, sbuff_2}, {10, replySize}}, 2);
             return ezMidiBuffer().value;
         }
         ezMidiBuffer().value = bankAIop;
-        portSite(0x147ab4, {{4, gCd_2}, {5, command}, {6, 0}, {7, sbuff_2}, {8, 16}, {9, sbuff_2}, {10, n}}, 2);
+        portSite(0x147ab4, {{4, gCd_2}, {5, command}, {6, 0}, {7, sbuff_2}, {8, 16}, {9, sbuff_2}, {10, replySize}}, 2);
         return ezMidiBuffer().value;
     }
 

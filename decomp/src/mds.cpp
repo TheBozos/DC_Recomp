@@ -105,8 +105,8 @@ namespace dc::game
                     for (int i2 = 0; turn(i2 < 8); i2++)
                     {
                         frames[index].boxCorners[i2].w = 1.0f;
-                        for (uint32_t n = 0; n < 3; n++)
-                            *Pointer<uint32_t>(AddressOf(frames + index, boxCorners[i2]).address + n * 4) = *Pointer<uint32_t>(values2[(uint64_t(i2) & (1 << n)) != 0] + n * 4);
+                        for (uint32_t axis = 0; axis < 3; axis++)
+                            *Pointer<uint32_t>(AddressOf(frames + index, boxCorners[i2]).address + axis * 4) = *Pointer<uint32_t>(values2[(uint64_t(i2) & (1 << axis)) != 0] + axis * 4);
                     }
                     values[0] = attr2;
                     Pointer<int> words(values[2]);
@@ -161,9 +161,9 @@ namespace dc::game
     {
         if (!model)
             return nullptr;
-        int n = attr & 2;
+        int noShadow = attr & 2;
         Pointer<CVisualVu1> operator_new2;
-        if (n)
+        if (noShadow)
         {
             if (attr & 8)
             {
@@ -200,8 +200,8 @@ namespace dc::game
         }
         operator_new2->vtable->initialize(operator_new2);
         CDataAlloc2_1_Align64(alloc);
-        int n2 = attr & 8;
-        if (n2)
+        int cloth = attr & 8;
+        if (cloth)
         {
             CVisualShadow_CreateVUdataShadow(operator_new2, alloc->base + (alloc->used << 4), model);
             operator_new2.as<CVisualMDTVu1>()->vuData0 = operator_new2->vuData.address;
@@ -213,23 +213,23 @@ namespace dc::game
         CDataAlloc2_1_Alloc(alloc, operator_new2->vuDataSize);
         world().mdsVisualSize += int(operator_new2->vuDataSize);
         CDataAlloc2_1_Align64(alloc);
-        if (n)
+        if (noShadow)
         {
             CDataAlloc2_1_Align64(alloc);
             // The model copied (its size + 8, in 16-byte units + 1, reserved).
             int n1_Alloc = CDataAlloc2_1_Alloc(alloc, (uint32_t(model[2]) >> 4) + 1);
             memcpy(n1_Alloc, model, model[2]);
-            if (n)
+            if (noShadow)
                 operator_new2->vtable->setMDTDataAddress(operator_new2, n1_Alloc);
-            n = attr & 16;
-            if (n)
+            noShadow = attr & 16;
+            if (noShadow)
                 operator_new2.as<CVisualMDTVu1>()->allocEachDraw = 1;
-            if (attr & 4 && !n)
+            if (attr & 4 && !noShadow)
             {
                 CDataAlloc2_1_Align64(alloc);
                 operator_new2.as<CVisualMDTVu1>()->vuData0 = operator_new2->vuData.address;
                 int vuData = alloc->base + (alloc->used << 4);
-                if (n2)
+                if (cloth)
                     CVisualShadow_CreateVUdataShadow(operator_new2, vuData, model);
                 else
                     CVisualVu1_CreateVUdataFromMDT(operator_new2, vuData, model, 0, 0);
@@ -262,9 +262,9 @@ namespace dc::game
         int count2 = 0;
         for (int i = 0; turn(i < count); i++)
         {
-            int n = *Pointer<uint32_t>(address + 4);
+            int indexCount = *Pointer<uint32_t>(address + 4);
             address += 12;
-            for (int i2 = 0; turn(i2 < n / 3); i2++)
+            for (int i2 = 0; turn(i2 < indexCount / 3); i2++)
             {
                 sceVu0SubVector(delta, vertexOffset + (*Pointer<uint32_t>(address + 12) << 4), vertexOffset + (*Pointer<uint32_t>(address) << 4));
                 sceVu0SubVector(delta2, vertexOffset + (*Pointer<uint32_t>(address + 24) << 4), vertexOffset + (*Pointer<uint32_t>(address) << 4));
@@ -278,24 +278,24 @@ namespace dc::game
                 Member(ShadowEdge, matched, frame + 0x94 + count2 * 12) = 0;
                 Member(ShadowEdge, flagAddr, frame + 0x98 + count2 * 12) = Pointer<int>(address + 8);
                 *Pointer<uint32_t>(address + 8) = 0;
-                int n2 = (count2 + 1) * 12;
-                Pointer<ShadowEdge>(n2 + bytes.address + 144)->from = *Pointer<uint16_t>(address + 12);
-                Member(ShadowEdge, to, frame + 0x92 + n2) = *Pointer<uint16_t>(address + 24);
-                Member(ShadowEdge, matched, frame + 0x94 + n2) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + n2) = Pointer<int>(address + 20);
+                int nextEdge = (count2 + 1) * 12;
+                Pointer<ShadowEdge>(nextEdge + bytes.address + 144)->from = *Pointer<uint16_t>(address + 12);
+                Member(ShadowEdge, to, frame + 0x92 + nextEdge) = *Pointer<uint16_t>(address + 24);
+                Member(ShadowEdge, matched, frame + 0x94 + nextEdge) = 0;
+                Member(ShadowEdge, flagAddr, frame + 0x98 + nextEdge) = Pointer<int>(address + 20);
                 *Pointer<uint32_t>(address + 20) = 0;
                 int from = int16_t(*Pointer<uint16_t>(address + 24));
-                int n3 = (count2 + 2) * 12;
-                Pointer<ShadowEdge>(n3 + bytes.address + 144)->from = from;
+                int thirdEdge = (count2 + 2) * 12;
+                Pointer<ShadowEdge>(thirdEdge + bytes.address + 144)->from = from;
                 int to = int16_t(*Pointer<uint16_t>(address));
-                Member(ShadowEdge, to, frame + 0x92 + n3) = to;
-                Member(ShadowEdge, matched, frame + 0x94 + n3) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + n3) = Pointer<int>(address + 32);
+                Member(ShadowEdge, to, frame + 0x92 + thirdEdge) = to;
+                Member(ShadowEdge, matched, frame + 0x94 + thirdEdge) = 0;
+                Member(ShadowEdge, flagAddr, frame + 0x98 + thirdEdge) = Pointer<int>(address + 32);
                 *Pointer<uint32_t>(address + 32) = 0;
                 count2 += 3;
                 if (count2 >= 1021)
                 {
-                    printf("shadow initialize failed\n", frame + 0x98, to, n3, from, n2);
+                    printf("shadow initialize failed\n", frame + 0x98, to, thirdEdge, from, nextEdge);
                     for (;;)
                         loopTurned();
                 }

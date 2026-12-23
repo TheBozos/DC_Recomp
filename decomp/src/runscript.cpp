@@ -96,18 +96,18 @@ namespace dc::game
     // an empty slot prints an error (printf, guest code), a failed call another. s0 args.
     DC_FUNCTION(0x23dd00, "ext__10CRunScriptFP12RS_STACKDATAi", void, CRunScript_ext, (Pointer<CRunScript> self, Pointer<ScriptStackData> args, int count2))
     {
-        int value = args->value;
-        if (value < 0 || value >= self->extCount)
+        int functionNo = args->value;
+        if (functionNo < 0 || functionNo >= self->extCount)
         {
-            printf("not found ext %d\n", value, count2);
+            printf("not found ext %d\n", functionNo, count2);
             return;
         }
-        if (!self->extTable[value])
+        if (!self->extTable[functionNo])
         {
-            printf("not found ext %d\n", value, count2);
+            printf("not found ext %d\n", functionNo, count2);
             return;
         }
-        if (callAt<int>(uint32_t(self->extTable[value]), args + 1, count2 - 1, count2))
+        if (callAt<int>(uint32_t(self->extTable[functionNo]), args + 1, count2 - 1, count2))
             return;
         printf("illegal function call ext %d\n", args->value);
     }
@@ -386,8 +386,8 @@ namespace dc::game
         Pointer<ScriptStackValue> scriptStackValue15(frame + 0xe0);
         Pointer<ScriptStackValue> scriptStackValue16(frame + 0xe8);
         self->pc = Pointer<ScriptInstruction>(pc);
-        Float value = 0;
-        Float value2 = 0;
+        Float right = 0;
+        Float left = 0;
         for (;;)
         {
             Pointer<ScriptInstruction> pc2 = self->pc;
@@ -409,15 +409,15 @@ namespace dc::game
                     case 2:
                     {
                         CRunScript_pop(scriptStackValue, self);
-                        int n = chk_int(scriptStackValue->packed, self->curFunc) << 3;
-                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase.address + (self->pc->operand << 3) + n));
+                        int index = chk_int(scriptStackValue->packed, self->curFunc) << 3;
+                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase.address + (self->pc->operand << 3) + index));
                         break;
                     }
                     case 4:
                     {
                         CRunScript_pop(scriptStackValue2, self);
-                        int n = chk_int(scriptStackValue2->packed, self->curFunc) << 3;
-                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase[int(self->pc->operand)].value + n));
+                        int index = chk_int(scriptStackValue2->packed, self->curFunc) << 3;
+                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase[int(self->pc->operand)].value + index));
                         break;
                     }
                     case 8:
@@ -452,29 +452,29 @@ namespace dc::game
                     case 2:
                     {
                         CRunScript_pop(scriptStackValue5, self);
-                        int n = chk_int(scriptStackValue5->packed, self->curFunc) << 3;
-                        CRunScript_push_ptr(self, self->frameBase.address + (self->pc->operand << 3) + n);
+                        int index = chk_int(scriptStackValue5->packed, self->curFunc) << 3;
+                        CRunScript_push_ptr(self, self->frameBase.address + (self->pc->operand << 3) + index);
                         break;
                     }
                     case 4:
                     {
                         CRunScript_pop(scriptStackValue6, self);
-                        int n = chk_int(scriptStackValue6->packed, self->curFunc) << 3;
-                        CRunScript_push_ptr(self, self->frameBase[int(self->pc->operand)].value + n);
+                        int index = chk_int(scriptStackValue6->packed, self->curFunc) << 3;
+                        CRunScript_push_ptr(self, self->frameBase[int(self->pc->operand)].value + index);
                         break;
                     }
                     case 16:
                     {
                         CRunScript_pop(scriptStackValue7, self);
-                        int n = chk_int(scriptStackValue7->packed, self->curFunc) << 3;
-                        CRunScript_push_ptr(self, self->frameBase.address + (self->pc->operand << 3) + n);
+                        int index = chk_int(scriptStackValue7->packed, self->curFunc) << 3;
+                        CRunScript_push_ptr(self, self->frameBase.address + (self->pc->operand << 3) + index);
                         break;
                     }
                     case 32:
                     {
                         CRunScript_pop(scriptStackValue8, self);
-                        int n = chk_int(scriptStackValue8->packed, self->curFunc) << 3;
-                        CRunScript_push_ptr(self, self->frameBase[int(self->pc->operand)].value + n);
+                        int index = chk_int(scriptStackValue8->packed, self->curFunc) << 3;
+                        CRunScript_push_ptr(self, self->frameBase[int(self->pc->operand)].value + index);
                         break;
                     }
                     }
@@ -500,9 +500,9 @@ namespace dc::game
                 {
                     CRunScript_pop(scriptStackData, self);
                     CRunScript_pop(scriptStackData4, self);
-                    Pointer<ScriptStackData> value3(scriptStackData4->value);
-                    value3->type = scriptStackData->type;
-                    value3->value = scriptStackData->value;
+                    Pointer<ScriptStackData> target(scriptStackData4->value);
+                    target->type = scriptStackData->type;
+                    target->value = scriptStackData->value;
                     CRunScript_push(self, scriptStackData.as<ScriptStackValue>()->packed);
                     break;
                 }
@@ -642,8 +642,8 @@ namespace dc::game
                     CRunScript_pop(scriptStackData3, self);
                     if (!scriptStackData3->type && !scriptStackData2->type)
                     {
-                        int value3 = scriptStackData2->value;
-                        int value4 = scriptStackData3->value;
+                        int right2 = scriptStackData2->value;
+                        int left2 = scriptStackData3->value;
                         int operand = self->pc->operand - 40;
                         if (uint32_t(operand) < 6)
                         {
@@ -651,22 +651,22 @@ namespace dc::game
                             switch (operand)
                             {
                             case 0:
-                                CRunScript_push_int(self, value3 == value4);
+                                CRunScript_push_int(self, right2 == left2);
                                 break;
                             case 1:
-                                CRunScript_push_int(self, (value3 ^ value4) != 0);
+                                CRunScript_push_int(self, (right2 ^ left2) != 0);
                                 break;
                             case 2:
-                                CRunScript_push_int(self, value4 < value3);
+                                CRunScript_push_int(self, left2 < right2);
                                 break;
                             case 3:
-                                CRunScript_push_int(self, value3 >= value4);
+                                CRunScript_push_int(self, right2 >= left2);
                                 break;
                             case 4:
-                                CRunScript_push_int(self, value3 < value4);
+                                CRunScript_push_int(self, right2 < left2);
                                 break;
                             default:
-                                CRunScript_push_int(self, value4 >= value3);
+                                CRunScript_push_int(self, left2 >= right2);
                                 break;
                             }
                         }
@@ -675,18 +675,18 @@ namespace dc::game
                     {
                         if (scriptStackData3->type == 1 && scriptStackData2->type == 1)
                         {
-                            value = asFloat(scriptStackData2->value);
-                            value2 = asFloat(scriptStackData3->value);
+                            right = asFloat(scriptStackData2->value);
+                            left = asFloat(scriptStackData3->value);
                         }
                         else if (!scriptStackData3->type && scriptStackData2->type == 1)
                         {
-                            value = asFloat(scriptStackData2->value);
-                            value2 = Float(scriptStackData3->value);
+                            right = asFloat(scriptStackData2->value);
+                            left = Float(scriptStackData3->value);
                         }
                         else if (scriptStackData3->type == 1 && !scriptStackData2->type)
                         {
-                            value = Float(scriptStackData2->value);
-                            value2 = asFloat(scriptStackData3->value);
+                            right = Float(scriptStackData2->value);
+                            left = asFloat(scriptStackData3->value);
                         }
                         else
                         {
@@ -702,7 +702,7 @@ namespace dc::game
                             case 0:
                             {
                                 int flag = 1;
-                                if (value != value2)
+                                if (right != left)
                                     flag = 0;
                                 CRunScript_push_int(self, flag & 255);
                                 break;
@@ -710,7 +710,7 @@ namespace dc::game
                             case 1:
                             {
                                 int flag = 1;
-                                if (value == value2)
+                                if (right == left)
                                     flag = 0;
                                 CRunScript_push_int(self, flag & 255);
                                 break;
@@ -718,7 +718,7 @@ namespace dc::game
                             case 2:
                             {
                                 int flag = 1;
-                                if (value2 >= value)
+                                if (left >= right)
                                     flag = 0;
                                 CRunScript_push_int(self, flag & 255);
                                 break;
@@ -726,7 +726,7 @@ namespace dc::game
                             case 3:
                             {
                                 int flag = 1;
-                                if (value2 > value)
+                                if (left > right)
                                     flag = 0;
                                 CRunScript_push_int(self, flag & 255);
                                 break;
@@ -734,7 +734,7 @@ namespace dc::game
                             case 4:
                             {
                                 int flag = 1;
-                                if (value2 <= value)
+                                if (left <= right)
                                     flag = 0;
                                 CRunScript_push_int(self, flag & 255);
                                 break;
@@ -742,7 +742,7 @@ namespace dc::game
                             default:
                             {
                                 int flag = 1;
-                                if (value2 < value)
+                                if (left < right)
                                     flag = 0;
                                 CRunScript_push_int(self, flag & 255);
                                 break;

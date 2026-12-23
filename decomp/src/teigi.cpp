@@ -71,11 +71,11 @@ namespace dc::game
             int i = 0;
             for (;;)
             {
-                int n = TEIGI_TABLE[i];
-                if (!n)
+                int keyword = TEIGI_TABLE[i];
+                if (!keyword)
                     goto L1;
                 loopTurned();
-                strlen2 = strlen(n);
+                strlen2 = strlen(keyword);
                 if (!memcmp(base + used * 16 + next, TEIGI_TABLE[i], strlen2))
                     break;
                 i++;
@@ -183,17 +183,17 @@ namespace dc::game
                 w.dunMoveScale = g_argValBuff[teigiEntry].values[1].bits;
             if (dunTeigiLightC().tagId == fptosi(values))
             {
-                int n = fptosi(g_argValBuff[teigiEntry].values[7]);
+                int lightNo = fptosi(g_argValBuff[teigiEntry].values[7]);
                 direction->x = g_argValBuff[teigiEntry].values[1];
                 direction->y = g_argValBuff[teigiEntry].values[2];
                 direction->z = g_argValBuff[teigiEntry].values[3];
                 sceVu0Normalize(direction, direction);
-                Element(TitleLightSet, dirX, (main_light + (n - 1)).address) = direction->x;
-                Element(TitleLightSet, dirY, uint32_t((main_light + (n + 3)).address)) = direction->y;
-                Element(TitleLightSet, dirZ, uint32_t((main_light + (n + 7)).address)) = direction->z;
-                Member(TitleLightSet, colours[0].x, (main_lightcolor + (n - 1) * 16).address) = g_argValBuff[teigiEntry].values[4];
-                Member(TitleLightSet, colours[0].y, uint32_t((main_lightcolor + ((n - 1) * 16 + 4)).address)) = g_argValBuff[teigiEntry].values[5];
-                Member(TitleLightSet, colours[0].z, uint32_t((main_lightcolor + ((n - 1) * 16 + 8)).address)) = g_argValBuff[teigiEntry].values[6];
+                Element(TitleLightSet, dirX, (main_light + (lightNo - 1)).address) = direction->x;
+                Element(TitleLightSet, dirY, uint32_t((main_light + (lightNo + 3)).address)) = direction->y;
+                Element(TitleLightSet, dirZ, uint32_t((main_light + (lightNo + 7)).address)) = direction->z;
+                Member(TitleLightSet, colours[0].x, (main_lightcolor + (lightNo - 1) * 16).address) = g_argValBuff[teigiEntry].values[4];
+                Member(TitleLightSet, colours[0].y, uint32_t((main_lightcolor + ((lightNo - 1) * 16 + 4)).address)) = g_argValBuff[teigiEntry].values[5];
+                Member(TitleLightSet, colours[0].z, uint32_t((main_lightcolor + ((lightNo - 1) * 16 + 8)).address)) = g_argValBuff[teigiEntry].values[6];
             }
             values = g_argValBuff[teigiEntry].values[0];
             if (dunTeigiAmbient().tagId == fptosi(values))
@@ -204,17 +204,17 @@ namespace dc::game
             }
             if (dunTeigiUraLightC().tagId == fptosi(values))
             {
-                int n = fptosi(g_argValBuff[teigiEntry].values[7]);
+                int lightNo = fptosi(g_argValBuff[teigiEntry].values[7]);
                 direction2->x = g_argValBuff[teigiEntry].values[1];
                 direction2->y = g_argValBuff[teigiEntry].values[2];
                 direction2->z = g_argValBuff[teigiEntry].values[3];
                 sceVu0Normalize(direction2, direction2);
-                Element(TitleLightSet, dirX, (sub_light + (n - 1)).address) = direction2->x;
-                Element(TitleLightSet, dirY, uint32_t((sub_light + (n + 3)).address)) = direction2->y;
-                Element(TitleLightSet, dirZ, uint32_t((sub_light + (n + 7)).address)) = direction2->z;
-                Member(TitleLightSet, colours[0].x, (sub_lightcolor + (n - 1) * 16).address) = g_argValBuff[teigiEntry].values[4];
-                Member(TitleLightSet, colours[0].y, uint32_t((sub_lightcolor + ((n - 1) * 16 + 4)).address)) = g_argValBuff[teigiEntry].values[5];
-                Member(TitleLightSet, colours[0].z, uint32_t((sub_lightcolor + ((n - 1) * 16 + 8)).address)) = g_argValBuff[teigiEntry].values[6];
+                Element(TitleLightSet, dirX, (sub_light + (lightNo - 1)).address) = direction2->x;
+                Element(TitleLightSet, dirY, uint32_t((sub_light + (lightNo + 3)).address)) = direction2->y;
+                Element(TitleLightSet, dirZ, uint32_t((sub_light + (lightNo + 7)).address)) = direction2->z;
+                Member(TitleLightSet, colours[0].x, (sub_lightcolor + (lightNo - 1) * 16).address) = g_argValBuff[teigiEntry].values[4];
+                Member(TitleLightSet, colours[0].y, uint32_t((sub_lightcolor + ((lightNo - 1) * 16 + 4)).address)) = g_argValBuff[teigiEntry].values[5];
+                Member(TitleLightSet, colours[0].z, uint32_t((sub_lightcolor + ((lightNo - 1) * 16 + 8)).address)) = g_argValBuff[teigiEntry].values[6];
             }
             values = g_argValBuff[teigiEntry].values[0];
             if (dunTeigiUraAmbient().tagId == fptosi(values))
@@ -360,14 +360,14 @@ namespace dc::game
                 }
                 strcpy(file, pathName);
                 strcat(file, argStrBuff + teigiEntry * 36);
-                int n = -1;
+                int fileNo = -1;
                 for (int teigiFilePathCount = 0; turn(teigiFilePathCount < w.teigiFilePathCount); teigiFilePathCount++)
                 {
                     if (!strcmp(filePathList + teigiFilePathCount * 64, file))
-                        n = teigiFilePathCount;
+                        fileNo = teigiFilePathCount;
                 }
-                if (n != -1)
-                    files = Element(TeigiLoads, files, (frameList + n).address);
+                if (fileNo != -1)
+                    files = Element(TeigiLoads, files, (frameList + fileNo).address);
                 else
                 {
                     if (argSpills->r5)
@@ -394,7 +394,7 @@ namespace dc::game
                     Element(TeigiLoads, files, (frameList + w.teigiFilePathCount).address) = files;
                     w.teigiFilePathCount++;
                 }
-                n = fptosi(g_argValBuff[teigiEntry].values[6]);
+                fileNo = fptosi(g_argValBuff[teigiEntry].values[6]);
                 values = g_argValBuff[teigiEntry].values[5];
                 Float values2 = g_argValBuff[teigiEntry].values[4];
                 Float values3 = g_argValBuff[teigiEntry].values[3];
@@ -410,7 +410,7 @@ namespace dc::game
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].y = 10.0f * values2;
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].z = 10.0f * values;
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].w = 1.0f;
-                    nowDngMap->parts[teigiPartsCount].subTurns[slot] = Float(n);
+                    nowDngMap->parts[teigiPartsCount].subTurns[slot] = Float(fileNo);
                     nowDngMap->parts[teigiPartsCount].mapShape = mapShape;
                 }
                 teigiMdsLoadFrame->slot++;
@@ -425,14 +425,14 @@ namespace dc::game
                 }
                 strcpy(file, pathName);
                 strcat(file, argStrBuff + teigiEntry * 36);
-                int n = -1;
+                int fileNo = -1;
                 for (int teigiColCount = 0; turn(teigiColCount < w.teigiColCount); teigiColCount++)
                 {
                     if (!strcmp(filePathColList + teigiColCount * 64, file))
-                        n = teigiColCount;
+                        fileNo = teigiColCount;
                 }
-                if (n != -1)
-                    cols = Element(TeigiLoads, cols, (frameListCol + n).address);
+                if (fileNo != -1)
+                    cols = Element(TeigiLoads, cols, (frameListCol + fileNo).address);
                 else
                 {
                     if (argSpills->r5)
@@ -476,14 +476,14 @@ namespace dc::game
                 }
                 strcpy(file, pathName);
                 strcat(file, argStrBuff + teigiEntry * 36);
-                int n = -1;
+                int fileNo = -1;
                 for (int teigiColCount = 0; turn(teigiColCount < w.teigiColCount); teigiColCount++)
                 {
                     if (!strcmp(filePathColList + teigiColCount * 64, file))
-                        n = teigiColCount;
+                        fileNo = teigiColCount;
                 }
-                if (n != -1)
-                    cols2 = Element(TeigiLoads, cols, (frameListCol + n).address);
+                if (fileNo != -1)
+                    cols2 = Element(TeigiLoads, cols, (frameListCol + fileNo).address);
                 else
                 {
                     if (argSpills->r5)
@@ -509,11 +509,11 @@ namespace dc::game
                     Element(TeigiLoads, cols, (frameListCol + w.teigiColCount).address) = cols2;
                     w.teigiColCount++;
                 }
-                int half = fptosi(g_argValBuff[teigiEntry].values[2]);
+                int roomTurn = fptosi(g_argValBuff[teigiEntry].values[2]);
                 int teigiPartsCount = w.teigiPartsCount;
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 nowDngMap->parts[teigiPartsCount].extraFrame = cols2;
-                nowDngMap->parts[teigiPartsCount].half008 = half;
+                nowDngMap->parts[teigiPartsCount].half008 = roomTurn;
             }
             if (dunTeigiPtDrawFlag().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
@@ -737,13 +737,13 @@ namespace dc::game
                 vector5->z = g_argValBuff[teigiEntry].values[8];
                 for (int i = 0; turn(i < 3); i++)
                 {
-                    Float f = 0.017453289f * asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
-                    *Pointer<uint32_t>(i * 4 + value.address + 880) = f.bits;
-                    if (f > 3.141592f)
+                    Float angle = 0.017453289f * asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
+                    *Pointer<uint32_t>(i * 4 + value.address + 880) = angle.bits;
+                    if (angle > 3.141592f)
                         *Pointer<uint32_t>(i * 4 + value.address + 880) = (asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880)) - 6.283184f).bits;
-                    f = asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
-                    if (f < -3.141592f)
-                        *Pointer<uint32_t>(i * 4 + value.address + 880) = (f + 6.283184f).bits;
+                    angle = asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
+                    if (angle < -3.141592f)
+                        *Pointer<uint32_t>(i * 4 + value.address + 880) = (angle + 6.283184f).bits;
                 }
                 int on = fptosi(g_argValBuff[teigiEntry].values[9]);
                 int motionNo = fptosi(g_argValBuff[teigiEntry].values[10]);
@@ -835,10 +835,10 @@ namespace dc::game
                 else
                 {
                     int flag = 0;
-                    int n = int8_t(*bytes);
-                    if (n == 45)
+                    int letter = int8_t(*bytes);
+                    if (letter == 45)
                         flag = 1;
-                    if ((n < 48 || n >= 58) && !flag)
+                    if ((letter < 48 || letter >= 58) && !flag)
                         return -1;
                     Float number = Float(atof(bytes));
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = number;
@@ -853,8 +853,8 @@ namespace dc::game
                             skipSpace4++;
                             flag = 1;
                         }
-                        n = script[skipSpace4];
-                        if (n >= 48 && n < 58)
+                        letter = script[skipSpace4];
+                        if (letter >= 48 && letter < 58)
                         {
                             skipSpace4++;
                             flag = 1;
@@ -890,10 +890,10 @@ namespace dc::game
                 else
                 {
                     int flag = 0;
-                    int n = int8_t(*bytes);
-                    if (n == 45)
+                    int letter = int8_t(*bytes);
+                    if (letter == 45)
                         flag = 1;
-                    if ((n < 48 || n >= 58) && !flag)
+                    if ((letter < 48 || letter >= 58) && !flag)
                         return -1;
                     Float number = Float(atof(bytes));
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = number;
@@ -908,8 +908,8 @@ namespace dc::game
                             skipSpace3++;
                             flag = 1;
                         }
-                        n = script[skipSpace3];
-                        if (n >= 48 && n < 58)
+                        letter = script[skipSpace3];
+                        if (letter >= 48 && letter < 58)
                         {
                             skipSpace3++;
                             flag = 1;
@@ -937,14 +937,14 @@ namespace dc::game
         Pointer<TEIGIImgLoadFrame> tEIGIImgLoadFrame(frame + 0x0);
         Pointer<char> packFile(frame + 0x90);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x200);
-        Pointer<uint64_t> value(frame + 0x210);
+        Pointer<uint64_t> lodBias(frame + 0x210);
         int texture = 0;
         strcpy(pathName, 0x29c288);
         copyBlock(AddressOf(tEIGIImgLoadFrame, textures[0]), 0x27a610, 60, 16);
         copyBlock(AddressOf(tEIGIImgLoadFrame, textures2[0]), 0x27a650, 36, 16);
         uint64_t dword = minimapTexInit().dword10;
         copyBytes(textureFileEntry, 0x27a680, 16);
-        *value = dword;
+        *lodBias = dword;
         for (int i = 0; turn(i < 4); i++)
             CTextureManager_DeleteTextureBlock(TexManager, i + 64);
         CTextureManager_CleanUpTextureList(TexManager);

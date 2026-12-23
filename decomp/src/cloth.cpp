@@ -212,11 +212,11 @@ namespace dc::game
             Pointer<uint8_t> name = getPackFileExtFrame->name;
             for (;;)
             {
-                int n = int8_t(*name);
-                if (!n)
+                int letter = int8_t(*name);
+                if (!letter)
                     break;
                 loopTurned();
-                if (int8_t(n) == 46)
+                if (int8_t(letter) == 46)
                 {
                     name++;
                     break;
@@ -305,8 +305,8 @@ namespace dc::game
                             return -1;
                         i2++;
                     }
-                    int n = atoi(AddressOf(clothGetArgFrame, token[0]));
-                    *args[i] = n;
+                    int number = atoi(AddressOf(clothGetArgFrame, token[0]));
+                    *args[i] = number;
                 }
             }
             else

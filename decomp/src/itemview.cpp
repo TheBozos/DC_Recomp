@@ -100,12 +100,12 @@ namespace dc::game
         itemViewTurn().y += rXf / 32.0f;
         for (int i = 0; turn(i < 3); i++)
         {
-            Float f = menudebugrot[i];
-            if (f < -3.1415927f)
-                menudebugrot[i] = (f + 6.2831855f);
-            f = menudebugrot[i];
-            if (f > 3.1415927f)
-                menudebugrot[i] = (f - 6.2831855f);
+            Float angle = menudebugrot[i];
+            if (angle < -3.1415927f)
+                menudebugrot[i] = (angle + 6.2831855f);
+            angle = menudebugrot[i];
+            if (angle > 3.1415927f)
+                menudebugrot[i] = (angle - 6.2831855f);
         }
         if (CGamePad_Down2(GamePad, 32))
             w.itemViewLoaded = 0;
@@ -215,27 +215,27 @@ namespace dc::game
     DC_FUNCTION(0x22b7c0, "DrawItemDataView__Fi", void, DrawItemDataView, (int item))
     {
         Frame<0xb0> frame;
-        Pointer<uint8_t> value(frame + 0x30);
+        Pointer<uint8_t> clearModel(frame + 0x30);
         Pointer<uint8_t> bytes(frame + 0xb0);
         World &w = world();
-        int n = item;
+        int itemNo = item;
         if (w.menuMode == 1)
             item = 31;
         else if (!w.menuMode)
             item = 12;
         MenuTextureReload(item);
-        copyBlock(value, 0x2943e0, 128, 32);
-        if (n >= 0 && n < 81)
+        copyBlock(clearModel, 0x2943e0, 128, 32);
+        if (itemNo >= 0 && itemNo < 81)
             return;
         if (!w.itemViewLoaded)
         {
             int length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, "-----ItemData View-----\n", bytes, AllMenuTextureDir);
             itemViewFont().textLen += length;
-            length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
+            length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, itemNo);
             itemViewFont().textLen += length;
-            length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], value);
+            length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], clearModel);
             itemViewFont().textLen += length;
-            *value = 0;
+            *clearModel = 0;
         }
         if (CGamePad_Down(GamePad, 16))
         {
@@ -282,11 +282,11 @@ namespace dc::game
         int listNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
         if (debugItemGet().view)
             DrawItemDataView(listNo);
-        int n = debugItemGet().select - (debugItemGet().page << 6);
-        int i = n & 7;
-        if (n < 0 && i)
+        int place = debugItemGet().select - (debugItemGet().page << 6);
+        int i = place & 7;
+        if (place < 0 && i)
             i -= 8;
-        DrawMenuObjectVibe((i << 5) + 46, ((n >> 3) << 5) + 80, 1, 64);
+        DrawMenuObjectVibe((i << 5) + 46, ((place >> 3) << 5) + 80, 1, 64);
         Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(listNo);
         if (!commonItemInfo)
             return;

@@ -69,9 +69,9 @@ namespace dc::game
         Float titleCloudSize = w.titleCloudSize;
         if (Double(titleCloudSize) < 1.0)
             w.titleCloudSize = 0.005f + titleCloudSize;
-        Float f = asFloat(*Pointer<uint32_t>(kFade));
-        if (f >= 80.0f)
+        Float fadeLevel = asFloat(*Pointer<uint32_t>(kFade));
+        if (fadeLevel >= 80.0f)
             return;
-        *Pointer<uint32_t>(kFade) = (f + 1.0f).bits;
+        *Pointer<uint32_t>(kFade) = (fadeLevel + 1.0f).bits;
     }
 }

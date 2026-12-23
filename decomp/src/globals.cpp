@@ -42,8 +42,8 @@ namespace dc::game
     // int check_key_mode(int buttons): 1 for 0xFFFF (any), else whether one of them is enabled.
     DC_FUNCTION(0x1697c0, "check_key_mode__Fi", int, check_key_mode, (int buttons))
     {
-        uint64_t n = uint64_t(buttons);
-        return n == 65535 ? 1 : (uint64_t(world().keyMode) & n) != 0;
+        uint64_t pressed = uint64_t(buttons);
+        return pressed == 65535 ? 1 : (uint64_t(world().keyMode) & pressed) != 0;
     }
 
     // void CSaveData::AddPlayTime(int frames): + 0x1D4, the play time in frames.
@@ -154,14 +154,14 @@ namespace dc::game
             stick *= -1.0f;
         if (lYf < 0.0f)
             lYf *= -1.0f;
-        Float f;
+        Float push;
         if (stick < lYf)
-            f = lYf;
+            push = lYf;
         else
-            f = stick;
-        f = 0.8f * (0.1f + f);
-        *Pointer<uint32_t>(motionInfo.address + 40) = f.bits;
-        if (f >= 0.7f)
+            push = stick;
+        push = 0.8f * (0.1f + push);
+        *Pointer<uint32_t>(motionInfo.address + 40) = push.bits;
+        if (push >= 0.7f)
             *Pointer<uint32_t>(motionInfo.address + 40) = 0x3f333333;
         if (stick + lYf < 0.85f)
             return 2;
@@ -176,19 +176,19 @@ namespace dc::game
         Pointer<FVector> rotation(frame + 0x40);
         CFrame_GetRotation(frameVu1, rotation);
         Float y2 = y - unitRotationFrame->rotation.y;
-        Float f;
+        Float turnAngle;
         if (y2 <= 0.0f)
-            f = -1.0f * y2;
+            turnAngle = -1.0f * y2;
         else
-            f = y2;
-        if (Double(f) <= 3.141592653589793)
+            turnAngle = y2;
+        if (Double(turnAngle) <= 3.141592653589793)
         {
-            if (Double(f) <= 0.2617993877991494)
+            if (Double(turnAngle) <= 0.2617993877991494)
                 y2 = 0.0f;
         }
         else
         {
-            if (Double(Float(6.283185307179586 - Double(f))) <= 0.2617993877991494)
+            if (Double(Float(6.283185307179586 - Double(turnAngle))) <= 0.2617993877991494)
                 y2 = 0.0f;
         }
         if (y2 > 0.0f)

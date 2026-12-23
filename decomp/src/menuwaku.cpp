@@ -56,10 +56,10 @@ namespace dc::game
         Pointer<IntRect> dest(frame + 0xc0);
         Pointer<IntRect> source(frame + 0xd0);
         int w = fptosi(width);
-        int n = fptosi(height);
-        uint32_t h = n;
+        int openH = fptosi(height);
+        uint32_t h = openH;
         int y3 = y + 22;
-        int y4 = y3 + n;
+        int y4 = y3 + openH;
         if (!texture)
             return;
         *source = {x2, y2, 24, 22};
@@ -105,7 +105,7 @@ namespace dc::game
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
-        int n = number;
+        int rest = number;
         uint32_t y2 = screenRect->y;
         uint32_t width = screenRect->width;
         uint32_t height = screenRect->height;
@@ -120,14 +120,14 @@ namespace dc::game
             menuClipY->y = y;
             int width2 = drawMenuNumberFrame->picture.width;
             x -= width2 - right;
-            uint32_t x2 = drawMenuNumberFrame->picture.x + width2 * (n % 10);
+            uint32_t x2 = drawMenuNumberFrame->picture.x + width2 * (rest % 10);
             menuClipV->v = drawMenuNumberFrame->picture.y;
             menuClipHeight->height = drawMenuNumberFrame->picture.height;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, 0, 448);
             int height2 = menuClipHeight->height;
             *source = {x2, menuClipV->v, width2, height2};
             DrawMenu2DSprite2(texture, Rect(x, menuClipY->y, width2, height2 - 1), source, shade, cellValue, uint8_t(blue), alpha);
-            n /= 10;
+            rest /= 10;
         }
     }
 }

@@ -71,19 +71,19 @@ namespace dc::game
             Float length = Float(sqrt(x * x + direction->y * direction->y + direction->z * direction->z));
             if (length <= 10.0f)
                 length = 10.0f;
-            Float f = 5.0f * (100.0f / (length * length));
+            Float pullBack = 5.0f * (100.0f / (length * length));
             sceVu0Normalize(direction, direction);
-            drawMainUnitFrame->toUnit.x *= f;
-            direction->y *= f;
-            direction->z *= f;
+            drawMainUnitFrame->toUnit.x *= pullBack;
+            direction->y *= pullBack;
+            direction->z *= pullBack;
             drawMainUnitFrame->toUnit.w = 0.0f;
             drawMainUnitFrame->lights.m03 = drawMainUnitFrame->toUnit.x;
             drawMainUnitFrame->lights.m13 = direction->y;
             drawMainUnitFrame->lights.m23 = direction->z;
             drawMainUnitFrame->lights.m33 = 0.0f;
             Float dunLampLevel = w.dunLampLevel;
-            for (uint32_t n = 0; n < 4; n++)
-                *Pointer<uint32_t>(frame + 0xb0 + 4 * n) = (Float::raw(kColour[int(n)]) * dunLampLevel).bits;
+            for (uint32_t column = 0; column < 4; column++)
+                *Pointer<uint32_t>(frame + 0xb0 + 4 * column) = (Float::raw(kColour[int(column)]) * dunLampLevel).bits;
         }
         MGSetPLight(light, color);
         MGGetAmbient(color3);
@@ -856,8 +856,8 @@ namespace dc::game
             world().dunDrawSpin[0] = dunDrawSpin;
             if (dunDrawSpin >= 3.1415927f)
                 world().dunDrawSpin[0] -= 6.2831855f;
-            Float f = 0.5f * sinf(world().dunDrawSpin[0]);
-            position->y += f;
+            Float bob = 0.5f * sinf(world().dunDrawSpin[0]);
+            position->y += bob;
             CFrame_SetPosition(world().btItemModel, position);
             MGDraw(world().btItemModel);
             MGSetAmbient(color);
@@ -915,8 +915,8 @@ namespace dc::game
             world().dunDrawSpin[2] = dunDrawSpin;
             if (dunDrawSpin >= 3.141592f)
                 world().dunDrawSpin[2] -= 6.283184f;
-            Float f = 0.5f * sinf(world().dunDrawSpin[2]);
-            position5->y += f;
+            Float bob = 0.5f * sinf(world().dunDrawSpin[2]);
+            position5->y += bob;
             uint64_t heights = dunCharaHitHeights().heights45;
             *Pointer<FVector>(frame + 0x640) = FVector{16.0f, 14.0f, 16.0f, 16.0f};
             *AddressOf(dunMainDrawFrame, heights[4]).as<uint64_t>() = heights;
@@ -951,8 +951,8 @@ namespace dc::game
                 world().dunDrawSpin[3] = dunDrawSpin;
                 if (dunDrawSpin >= 3.141592f)
                     world().dunDrawSpin[3] -= 6.283184f;
-                Float f = 0.5f * sinf(world().dunDrawSpin[3]);
-                iventPos().y += f;
+                Float bob = 0.5f * sinf(world().dunDrawSpin[3]);
+                iventPos().y += bob;
                 uint64_t heights = dunCharaHitHeights().heights45;
                 *Pointer<FVector>(frame + 0x660) = FVector{16.0f, 14.0f, 16.0f, 16.0f};
                 *AddressOf(dunMainDrawFrame, heights2[4]).as<uint64_t>() = heights;
@@ -1007,10 +1007,10 @@ namespace dc::game
             if (world().dunFloorTitle == 1 && !btEventInfo().floorTitleOff)
             {
                 world().dunStartLogoTexture = CTextureManager_GetTexture2(TexManager, floor_name, -1).address;
-                int n = 0;
-                int n2 = 0;
+                int numberX = 0;
+                int numberX2 = 0;
                 if (world().dunStatus->floor >= 9)
-                    n2 = -36;
+                    numberX2 = -36;
                 CTextureManager_ReloadTexture(TexManager, 0, 8);
                 if (!world().languageCode)
                 {
@@ -1021,30 +1021,30 @@ namespace dc::game
                         switch (dunNumber)
                         {
                         case 0:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 226, 170, 114, 50), Rect(0, 0, 114, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 226, 170, 114, 50), Rect(0, 0, 114, 50), uint8_t(rogoAlphaA().alpha));
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(381, 170, 76, 50), Rect(114, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
                             break;
                         case 1:
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(190, 170, 190, 50), Rect(0, 0, 190, 50), uint8_t(rogoAlphaA().alpha));
-                            n = 64;
+                            numberX = 64;
                             break;
                         case 2:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 245, 170, 76, 50), Rect(0, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 245, 170, 76, 50), Rect(0, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(345, 170, 76, 50), Rect(76, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
-                            n = -36;
+                            numberX = -36;
                             break;
                         case 3:
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(232, 170, 152, 50), Rect(0, 0, 152, 50), uint8_t(rogoAlphaA().alpha));
-                            n = 64;
+                            numberX = 64;
                             break;
                         case 4:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 215, 170, 76, 50), Rect(0, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 215, 170, 76, 50), Rect(0, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(315, 170, 190, 50), Rect(76, 0, 190, 50), uint8_t(rogoAlphaA().alpha));
-                            n = -64;
+                            numberX = -64;
                             break;
                         default:
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(309, 170, 152, 50), Rect(0, 0, 152, 50), uint8_t(rogoAlphaA().alpha));
-                            n = -64;
+                            numberX = -64;
                             break;
                         }
                     }
@@ -1066,36 +1066,36 @@ namespace dc::game
                         switch (dunNumber)
                         {
                         case 0:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 290, 170, 45, 50), Rect(0, 0, 45, 50), uint8_t(rogoAlphaA().alpha));
-                            n = -20;
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 290, 170, 45, 50), Rect(0, 0, 45, 50), uint8_t(rogoAlphaA().alpha));
+                            numberX = -20;
                             break;
                         case 1:
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(160, 170, 218, 50), Rect(0, 0, 218, 50), uint8_t(rogoAlphaA().alpha));
-                            n = 64;
+                            numberX = 64;
                             if (world().dunStatus->floor < 9)
-                                n = 32;
+                                numberX = 32;
                             break;
                         case 2:
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(200, 170, 145, 50), Rect(0, 0, 145, 50), uint8_t(rogoAlphaA().alpha));
                             if (world().dunStatus->floor >= 9)
-                                n = 32;
+                                numberX = 32;
                             break;
                         case 3:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 220, 170, 142, 50), Rect(0, 0, 142, 50), uint8_t(rogoAlphaA().alpha));
-                            n = 16;
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 220, 170, 142, 50), Rect(0, 0, 142, 50), uint8_t(rogoAlphaA().alpha));
+                            numberX = 16;
                             break;
                         case 4:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 195, 170, 75, 50), Rect(0, 0, 75, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 195, 170, 75, 50), Rect(0, 0, 75, 50), uint8_t(rogoAlphaA().alpha));
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(315, 170, 192, 50), Rect(96, 0, 192, 50), uint8_t(rogoAlphaA().alpha));
-                            n = -64;
+                            numberX = -64;
                             break;
                         case 5:
                             set2DSprite3(0, world().dunStartLogoTexture, Rect(264, 170, 225, 50), Rect(0, 0, 225, 50), uint8_t(rogoAlphaA().alpha));
-                            n = -128;
+                            numberX = -128;
                             break;
                         default:
-                            set2DSprite3(0, world().dunStartLogoTexture, Rect(n2 + 220, 170, 142, 50), Rect(0, 0, 142, 50), uint8_t(rogoAlphaA().alpha));
-                            n = 16;
+                            set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX2 + 220, 170, 142, 50), Rect(0, 0, 142, 50), uint8_t(rogoAlphaA().alpha));
+                            numberX = 16;
                             break;
                         }
                     }
@@ -1113,25 +1113,25 @@ namespace dc::game
                     btGetFloorLevel = BtGetFloorLevel(btGetFloorLevel - 1);
                 if (btGetFloorLevel < 10)
                 {
-                    n2 = btGetFloorLevel % 10;
-                    set2DSprite3(0, world().dunStartLogoTexture, Rect(n + 346, 170, 38, 50), Rect(n2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
+                    numberX2 = btGetFloorLevel % 10;
+                    set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX + 346, 170, 38, 50), Rect(numberX2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                 }
                 if (btGetFloorLevel >= 10 && btGetFloorLevel < 100)
                 {
-                    n2 = btGetFloorLevel / 10;
-                    set2DSprite3(0, world().dunStartLogoTexture, Rect(n + 310, 170, 38, 50), Rect(n2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
-                    n2 = btGetFloorLevel % 10;
-                    set2DSprite3(0, world().dunStartLogoTexture, Rect(n + 346, 170, 38, 50), Rect(n2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
+                    numberX2 = btGetFloorLevel / 10;
+                    set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX + 310, 170, 38, 50), Rect(numberX2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
+                    numberX2 = btGetFloorLevel % 10;
+                    set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX + 346, 170, 38, 50), Rect(numberX2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                 }
                 if (btGetFloorLevel >= 100)
                 {
-                    n2 = btGetFloorLevel / 100;
-                    int n3 = btGetFloorLevel - n2 * 100;
-                    set2DSprite3(0, world().dunStartLogoTexture, Rect(n + 274, 170, 38, 50), Rect(n2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
-                    n2 = n3 / 10;
-                    set2DSprite3(0, world().dunStartLogoTexture, Rect(n + 310, 170, 38, 50), Rect(n2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
-                    n2 = n3 % 10;
-                    set2DSprite3(0, world().dunStartLogoTexture, Rect(n + 346, 170, 38, 50), Rect(n2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
+                    numberX2 = btGetFloorLevel / 100;
+                    int ones = btGetFloorLevel - numberX2 * 100;
+                    set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX + 274, 170, 38, 50), Rect(numberX2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
+                    numberX2 = ones / 10;
+                    set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX + 310, 170, 38, 50), Rect(numberX2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
+                    numberX2 = ones % 10;
+                    set2DSprite3(0, world().dunStartLogoTexture, Rect(numberX + 346, 170, 38, 50), Rect(numberX2 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                 }
             }
             CTextureManager_ReloadTexture(TexManager, 0, 2);
@@ -1400,13 +1400,13 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc12c0, "SetMIniMapStatus__Fi", void, SetMIniMapStatus, (int on))
     {
         World &w = world();
-        uint64_t n = uint64_t(on);
-        if (n == 1)
+        uint64_t wide = uint64_t(on);
+        if (wide == 1)
         {
             w.dunMiniMapStatus = w.dunMiniMapSaved;
             return;
         }
-        if (n)
+        if (wide)
             return;
         w.dunMiniMapSaved = w.dunMiniMapStatus;
         w.dunMiniMapStatus = 0;
@@ -1871,10 +1871,10 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x20);
-        Pointer<uint64_t> value(frame + 0x30);
+        Pointer<uint64_t> lodBias(frame + 0x30);
         uint64_t dword = tempTextureList().dword10;
         copyBytes(textureFileEntry, 0x1dc2730 /* 0, 0, 0, 0 */, 16);
-        *value = dword;
+        *lodBias = dword;
         textureFileEntry->slot = slot;
         textureFileEntry->name = name.address;
         CTextureManager_DeleteTextureBlock(TexManager, slot);

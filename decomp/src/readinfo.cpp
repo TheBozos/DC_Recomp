@@ -425,16 +425,16 @@ namespace dc::game
         World &w = world();
         if (!w.infoAllocD)
             return;
-        int n = **args;
-        if (n < 0)
+        int imageNo = **args;
+        if (imageNo < 0)
             return;
-        if (n >= 4)
+        if (imageNo >= 4)
             return;
         int packFile = GetPackFile2(w.infoPack, args[1], AddressOf(commandIMGFrame, fileSize));
         if (!packFile)
             return;
-        load_img[n] = CDataAlloc2_1_Alloc(w.infoAllocD, (commandIMGFrame->fileSize >> 4) + 1);
-        memcpy(load_img[n], packFile, commandIMGFrame->fileSize);
+        load_img[imageNo] = CDataAlloc2_1_Alloc(w.infoAllocD, (commandIMGFrame->fileSize >> 4) + 1);
+        memcpy(load_img[imageNo], packFile, commandIMGFrame->fileSize);
     }
 
     // void CommandIMG_END(void **args): the textures named (IMG) loaded. The character's first texture is the
@@ -587,8 +587,8 @@ namespace dc::game
                             return -1;
                         i2++;
                     }
-                    int n = atoi(AddressOf(infoGetArgFrame, token[0]));
-                    *args[i] = n;
+                    int number = atoi(AddressOf(infoGetArgFrame, token[0]));
+                    *args[i] = number;
                 }
             }
             else

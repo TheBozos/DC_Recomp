@@ -25,18 +25,18 @@ namespace dc::game
     {
         World &w = world();
         int count = 0;
-        int n;
+        int offset;
         for (;;)
         {
             if (count >= 3)
                 return -1;
             loopTurned();
-            n = count * 192;
-            if (!CItemBombEffect_CheckBomb(w.dunBombEffects + n))
+            offset = count * 192;
+            if (!CItemBombEffect_CheckBomb(w.dunBombEffects + offset))
                 break;
             count++;
         }
-        CItemBombEffect_SetBomb(w.dunBombEffects + n, pos, scale);
+        CItemBombEffect_SetBomb(w.dunBombEffects + offset, pos, scale);
         SndSePlay(108, -1, 0);
         int life = fptosi(45.0f * scale);
         int entry = CCollisionData_Set(w.dunCollision, pos, b, life, 20.0f * scale, 0.0f, a, 3, 0, 0);
@@ -92,18 +92,18 @@ namespace dc::game
         {
             if (self->puffActive[i] == 1 && self->puffFrame[i] >= 0)
             {
-                int n = i;
+                int cell = i;
                 if (i >= 3)
-                    n = 3;
-                int x = uvTable[n].col << 6;
-                int y = uvTable[n].row << 6;
+                    cell = 3;
+                int x = uvTable[cell].col << 6;
+                int y = uvTable[cell].row << 6;
                 direction->x = pos->x - self->puffPos[i].x;
                 direction->y = 0.0f;
                 direction->z = pos->z - self->puffPos[i].z;
                 sceVu0Normalize(direction, direction);
-                Float f = Float(i);
-                direction->x *= 2.0f * Float(self->puffPhase[i]) + 5.0f * f;
-                direction->z *= 5.0f * f + 2.0f * Float(self->puffPhase[i]);
+                Float puff = Float(i);
+                direction->x *= 2.0f * Float(self->puffPhase[i]) + 5.0f * puff;
+                direction->z *= 5.0f * puff + 2.0f * Float(self->puffPhase[i]);
                 *pos2 = {direction->x + self->puffPos[i].x, direction->y + self->puffPos[i].y, direction->z + self->puffPos[i].z, 1.0f};
                 Float width = self->puffSize[i] * self->scale;
                 if (MGRotTransPers3DSprite(intVector, intVector2, pos2, width, width / 2.0f, 0) == 1)

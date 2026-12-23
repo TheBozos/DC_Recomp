@@ -136,32 +136,32 @@ namespace dc::game
         dir->y = -dir->y;
         dir->z = -dir->z;
         Float x = dir->x;
-        Float f = sqrtf(x * x + dir->y * dir->y + dir->z * dir->z);
+        Float dirLength = sqrtf(x * x + dir->y * dir->y + dir->z * dir->z);
         x = dir->x;
-        Float f2 = sqrtf(x * x + dir->z * dir->z);
-        if (0.0f == f2)
-            f2 = 1.0f;
-        if (0.0f == f)
-            f = 1.0f;
-        Float m = dir->z / f2;
-        Float m2 = dir->x / f2;
-        f2 /= f;
-        Float y = dir->y / f;
+        Float flatLength = sqrtf(x * x + dir->z * dir->z);
+        if (0.0f == flatLength)
+            flatLength = 1.0f;
+        if (0.0f == dirLength)
+            dirLength = 1.0f;
+        Float m = dir->z / flatLength;
+        Float m2 = dir->x / flatLength;
+        flatLength /= dirLength;
+        Float y = dir->y / dirLength;
         matrix->m00 = m;
         matrix->m01 = -m2 * y;
-        matrix->m02 = m2 * f2;
+        matrix->m02 = m2 * flatLength;
         matrix->m03 = 0.0f;
         matrix->m10 = 0.0f;
-        matrix->m11 = -f2;
+        matrix->m11 = -flatLength;
         matrix->m12 = -y;
         matrix->m13 = 0.0f;
         matrix->m20 = m2;
         matrix->m21 = m * y;
-        matrix->m22 = -m * f2;
+        matrix->m22 = -m * flatLength;
         matrix->m23 = 0.0f;
         matrix->m30 = -self->positionX * m - self->positionZ * m2;
-        matrix->m31 = y * (self->positionX * m2) + self->positionY * f2 - y * (self->positionZ * m);
-        matrix->m32 = f2 * (-self->positionX * m2) + self->positionY * y + f2 * (self->positionZ * m);
+        matrix->m31 = y * (self->positionX * m2) + self->positionY * flatLength - y * (self->positionZ * m);
+        matrix->m32 = flatLength * (-self->positionX * m2) + self->positionY * y + flatLength * (self->positionZ * m);
         matrix->m33 = 1.0f;
         if (self->roll > 3.1415927f)
             self->roll -= 6.2831855f;
@@ -273,8 +273,8 @@ namespace dc::game
     DC_FUNCTION(0x124d50, "CreateBBox__10CCollisionFv", void, CCollision_CreateBBox, (Pointer<CCollision> self))
     {
         Frame<0x30> frame;
-        Pointer<uint32_t> value(frame + 0x2c);
-        Pointer<FVector> vector(callAt<int>(self->vtable[4], self, value));
+        Pointer<uint32_t> vertexCount(frame + 0x2c);
+        Pointer<FVector> vector(callAt<int>(self->vtable[4], self, vertexCount));
         if (!vector)
         {
             self->minX = 0.0f;
@@ -291,7 +291,7 @@ namespace dc::game
         self->minX = vector->x;
         self->minY = vector->y;
         self->minZ = vector->z;
-        for (int i = 0; turn(i < int(*value)); i++)
+        for (int i = 0; turn(i < int(*vertexCount)); i++)
         {
             if (self->maxX < vector->x)
                 self->maxX = vector->x;

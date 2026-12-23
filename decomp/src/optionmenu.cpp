@@ -71,26 +71,26 @@ namespace dc::game
                     int x4 = 64;
                     if (x3 >= 64)
                         x4 = 0;
-                    int n = (rowKinds << 1) + 1;
-                    DrawMenu2DSprite(w.optionTexture, Rect(x2 + 310, i + 1, 64, 23), Rect(x4, n * 24 + 177, 64, 24), alpha);
+                    int picture = (rowKinds << 1) + 1;
+                    DrawMenu2DSprite(w.optionTexture, Rect(x2 + 310, i + 1, 64, 23), Rect(x4, picture * 24 + 177, 64, 24), alpha);
                 }
             }
             else
             {
                 int i2 = 176;
                 int x3 = x2 + 238;
-                int n = *Pointer<uint32_t>(rowKind * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address);
+                int setting = *Pointer<uint32_t>(rowKind * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address);
                 for (int i3 = 0; turn(i3 < 3); i3++)
                 {
                     int x4 = 160;
-                    if (i3 == n)
+                    if (i3 == setting)
                         x4 = 128;
                     DrawMenu2DSprite(w.optionTexture, Rect(x3, i + 1, 32, 23), Rect(x4, i2 + 1, 32, 24), alpha);
                     i2 += 24;
                     x3 += 36;
                 }
                 int x4 = 0;
-                if (n != 3)
+                if (setting != 3)
                     x4 = 64;
                 DrawMenu2DSprite(w.optionTexture, Rect(x3, i + 1, 64, 23), Rect(x4, 199, 64, 24), alpha);
             }
@@ -232,12 +232,12 @@ namespace dc::game
                     g_OptionMenu->cursor--;
                 else
                 {
-                    int n = g_OptionMenu->cursor / 10 - 1;
-                    if (!n)
+                    int line = g_OptionMenu->cursor / 10 - 1;
+                    if (!line)
                         g_OptionMenu->cursor = 73;
                     else
                     {
-                        g_OptionMenu->cursor += n < 6 ? 60 : -60;
+                        g_OptionMenu->cursor += line < 6 ? 60 : -60;
                         g_OptionMenu->cursor++;
                     }
                 }
@@ -305,10 +305,10 @@ namespace dc::game
         if (alpha <= 0)
             alpha = 0;
         // 0..5, -0x1A8 for the second column.
-        int n = g_OptionMenu->cursor / 10 - 1;
-        int n2 = g_OptionMenu->cursor % 10;
+        int line = g_OptionMenu->cursor / 10 - 1;
+        int choice = g_OptionMenu->cursor % 10;
         Float tableX = g_OptionMenu->tableX;
-        tableX = tableX + (Float(n < 6 ? 136 : -424) - tableX) / 4.0f;
+        tableX = tableX + (Float(line < 6 ? 136 : -424) - tableX) / 4.0f;
         g_OptionMenu->tableX = tableX;
         int x = fptosi(tableX);
         OptionMenuDraw(x, 90, 430, 290, alpha);
@@ -316,44 +316,44 @@ namespace dc::game
         if (x < -144)
             which = 0;
         DrawOptionLRCur(which, alpha);
-        int n3;
-        int n4;
+        int targetX;
+        int targetY;
         if (g_OptionMenu->onDefault == 1)
         {
-            n3 = 402;
-            n4 = 294;
+            targetX = 402;
+            targetY = 294;
         }
         else
         {
-            int n5 = n2 * 9;
-            n3 = (n5 << 3) - n2 + 348;
-            if (n == 6)
+            int lineOffset = choice * 9;
+            targetX = (lineOffset << 3) - choice + 348;
+            if (line == 6)
             {
-                if (n2 == 3)
-                    n3 = 456;
+                if (choice == 3)
+                    targetX = 456;
                 else
-                    n3 = (n5 << 2) + 348;
+                    targetX = (lineOffset << 2) + 348;
             }
-            if (n < 6)
-                n5 = n * 15;
+            if (line < 6)
+                lineOffset = line * 15;
             else
             {
-                n5 = (n - 6) * 15;
+                lineOffset = (line - 6) * 15;
             }
-            n4 = (n5 << 1) + 90;
+            targetY = (lineOffset << 1) + 90;
         }
         Float cursorX = g_OptionMenu->cursorX;
-        g_OptionMenu->cursorX = cursorX + (Float(n3) - cursorX) / 4.0f;
+        g_OptionMenu->cursorX = cursorX + (Float(targetX) - cursorX) / 4.0f;
         Float cursorY = g_OptionMenu->cursorY;
-        g_OptionMenu->cursorY = cursorY + (Float(n4) - cursorY) / 4.0f;
-        int n5;
+        g_OptionMenu->cursorY = cursorY + (Float(targetY) - cursorY) / 4.0f;
+        int boxW;
         if (g_OptionMenu->onDefault == 1)
-            n5 = 64;
+            boxW = 64;
         else
         {
-            n5 = 60;
-            if (n == 6 && n2 != 3)
-                n5 = 36;
+            boxW = 60;
+            if (line == 6 && choice != 3)
+                boxW = 36;
         }
         int mode = g_OptionMenu->mode;
         if (mode != 2 && mode != 1)
@@ -369,10 +369,10 @@ namespace dc::game
                 world().optionSpinStarted = 1;
             }
             Float optionBlink = 0.2f * Float(world().optionBlink);
-            x = fptosi(Float(n3 + 20) + optionBlink);
-            int y = fptosi(Float(n4 - 9) + optionBlink);
-            int x2 = fptosi(Float(n3 + 20 + n5) - optionBlink);
-            int y2 = fptosi(Float(n4 + 17) - optionBlink);
+            x = fptosi(Float(targetX + 20) + optionBlink);
+            int y = fptosi(Float(targetY - 9) + optionBlink);
+            int x2 = fptosi(Float(targetX + 20 + boxW) - optionBlink);
+            int y2 = fptosi(Float(targetY + 17) - optionBlink);
             setAll(values, {178, 248, 16, 16});
             int h = values[3];
             int w = values[2];
@@ -390,10 +390,10 @@ namespace dc::game
             else if (optionBlink2 >= 30)
                 world().optionBlink = 0;
             // The mark, circling the g_OptionMenu->cursor (7 by 5) with the spin counter.
-            Float f = 7.0f * cosf(0.08055366f * Float(world().optionSpin));
-            Float x4 = g_OptionMenu->cursorX + f;
-            f = 5.0f * sinf(0.116355285f * Float(world().optionSpin));
-            Float y4 = g_OptionMenu->cursorY + f;
+            Float sway = 7.0f * cosf(0.08055366f * Float(world().optionSpin));
+            Float x4 = g_OptionMenu->cursorX + sway;
+            sway = 5.0f * sinf(0.116355285f * Float(world().optionSpin));
+            Float y4 = g_OptionMenu->cursorY + sway;
             *source = {210, 248, 32, 32};
             *dest = {fptosi(5.0f + x4), fptosi(3.0f + y4), 32, 32};
             // Its shadow, black at alpha * 100 / 128.

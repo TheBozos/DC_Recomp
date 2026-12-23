@@ -94,10 +94,10 @@ namespace dc::game
         words[3] = 78;
         *pdata = int((words + 4).address);
         Pointer<int> words2(*dma_cnt);
-        int n = (int(*pdata - *data_top) >> 4) - 1;
-        *words2 = n | 0x10000000;
-        words2[3] = n | 0x50000000;
-        words2[4] = (n - 1) | 32768;
+        int quadWords = (int(*pdata - *data_top) >> 4) - 1;
+        *words2 = quadWords | 0x10000000;
+        words2[3] = quadWords | 0x50000000;
+        words2[4] = (quadWords - 1) | 32768;
         sceVif1PkReserve(vif1Packet, (int(*pdata - *data_top) >> 4) << 2);
     }
     DC_REPLACED(0x14c4f0);
@@ -106,9 +106,9 @@ namespace dc::game
     DC_FUNCTION(0x14c5a0, "SetClut__FP13sceVif1PacketP8CTextureP1", void, SetClut, (int packet, Pointer<CTexture> texture, int blinkClut))
     {
         Frame<0x30> frame;
-        Pointer<uint64_t> value(frame + 0x28);
-        *value = texture->tex0;
-        sceVif1PkRefLoadImage(packet, int((*value << 13) >> 50) & 65535, 0, 1, blinkClut, 64, 0, 0, 16, 16);
+        Pointer<uint64_t> tex0(frame + 0x28);
+        *tex0 = texture->tex0;
+        sceVif1PkRefLoadImage(packet, int((*tex0 << 13) >> 50) & 65535, 0, 1, blinkClut, 64, 0, 0, 16, 16);
     }
     DC_REPLACED(0x14c5a0);
 
@@ -143,11 +143,11 @@ namespace dc::game
     DC_FUNCTION(0x15bc20, "setAlphaFlag__FP13sceVif1PacketP10sceGsAlpha", int, setAlphaFlag, (int vif1Packet, Pointer<GsAlphaReg> gsAlphaReg))
     {
         Frame<0x40> frame;
-        Pointer<Quad> value(frame + 0x30);
-        *value = Quad{};
+        Pointer<Quad> gifTag(frame + 0x30);
+        *gifTag = Quad{};
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
-        sceVif1PkOpenGifTag(vif1Packet, *value);
+        sceVif1PkOpenGifTag(vif1Packet, *gifTag);
         sceVif1PkAddGsAD(vif1Packet, 66, gsAlphaReg->value);
         sceVif1PkCloseGifTag(vif1Packet);
         return sceVif1PkCloseDirectCode(vif1Packet);
@@ -162,10 +162,10 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x70);
         Pointer<uint64_t> values(frame + 0x70);
-        Pointer<Float> value(frame + 0x7c);
+        Pointer<Float> q(frame + 0x7c);
         if (!texture)
             return;
-        *value = 1.0f;
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -181,7 +181,7 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(texU << 4) | (uint64_t(texV << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
@@ -202,10 +202,10 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0x58);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x60);
         Pointer<uint64_t> values(frame + 0x60);
-        Pointer<Float> value(frame + 0x6c);
+        Pointer<Float> q(frame + 0x6c);
         if (!texture)
             return;
-        *value = 1.0f;
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -221,7 +221,7 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
@@ -243,10 +243,10 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x70);
         Pointer<uint64_t> values(frame + 0x70);
-        Pointer<Float> value(frame + 0x7c);
+        Pointer<Float> q(frame + 0x7c);
         if (!texture)
             return;
-        *value = 1.0f;
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -262,7 +262,7 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(alpha & 255) << 24) | 0x808080 | (uint64_t(value->bits) << 32));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(alpha & 255) << 24) | 0x808080 | (uint64_t(q->bits) << 32));
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
@@ -284,10 +284,10 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0x98);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xa0);
         Pointer<uint64_t> values(frame + 0xa0);
-        Pointer<Float> value(frame + 0xac);
+        Pointer<Float> q(frame + 0xac);
         if (!texture)
             return;
-        *value = 1.0f;
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -303,7 +303,7 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(alpha & 255) << 24) | ((uint64_t(blue & 255) << 16) | (uint64_t(cellValue & 255) | (uint64_t(cellValue2 & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | ((uint64_t(alpha & 255) << 24) | ((uint64_t(blue & 255) << 16) | (uint64_t(cellValue & 255) | (uint64_t(cellValue2 & 255) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
@@ -325,10 +325,10 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0x98);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xa0);
         Pointer<uint64_t> values(frame + 0xa0);
-        Pointer<Float> value(frame + 0xac);
+        Pointer<Float> q(frame + 0xac);
         if (!texture)
             return;
-        *value = 1.0f;
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -347,38 +347,38 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         if (strip)
         {
-            uint64_t tex = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8))));
+            uint64_t tex = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
-            uint64_t tex2 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8))));
+            uint64_t tex2 = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex2);
             sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect2->w) << 4));
             sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((intRect->y << 3) + 30976) << 16) | uint64_t(((intRect->x + intRect->w) << 4) + 27647));
-            uint64_t tex3 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8))));
+            uint64_t tex3 = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex3);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
-            uint64_t tex4 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8))));
+            uint64_t tex4 = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex4);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
         }
         else
         {
-            uint64_t tex = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8))));
+            uint64_t tex = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex);
             sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect2->w) << 4));
             sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((intRect->y << 3) + 30976) << 16) | uint64_t(((intRect->x + intRect->w) << 4) + 27647));
-            uint64_t tex2 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8))));
+            uint64_t tex2 = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex2);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
-            uint64_t tex3 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8))));
+            uint64_t tex3 = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex3);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
-            uint64_t tex4 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8))));
+            uint64_t tex4 = (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8))));
             sceVif1PkAddGsAD(vif1Packet, 1, tex4);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
@@ -548,8 +548,8 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0x78);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x80);
         Pointer<uint64_t> values(frame + 0x80);
-        Pointer<Float> value(frame + 0x8c);
-        *value = 1.0f;
+        Pointer<Float> q(frame + 0x8c);
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -565,13 +565,13 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((intRect->y << 3) + 30976) << 16) | uint64_t(((intRect->x + intRect->w) << 4) + 27647));
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
         sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
@@ -591,10 +591,10 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0xe8);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xf0);
         Pointer<uint64_t> values3(frame + 0xf0);
-        Pointer<Float> value(frame + 0xfc);
+        Pointer<Float> q(frame + 0xfc);
         if (texture)
         {
-            *value = 1.0f;
+            *q = 1.0f;
             sceVif1PkCnt(vif1Packet, 0);
             sceVif1PkOpenDirectCode(vif1Packet, 0);
             sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -609,9 +609,9 @@ namespace dc::game
             sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
             copyBytes(values3, mgZBuffer, 8);
             gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-            Float f = Float(0 - centerX);
-            values[2] = f.bits;
-            values[0] = f.bits;
+            Float localY = Float(0 - centerX);
+            values[2] = localY.bits;
+            values[0] = localY.bits;
             Float w = Float(intRect->x + intRect->w + 1 - (intRect->x + centerX));
             values[3] = w.bits;
             values[1] = w.bits;
@@ -623,18 +623,18 @@ namespace dc::game
             for (int i = 0; turn(i < 4); i++)
             {
                 Float cosine = cosf(titleSpin);
-                f = asFloat(values2[i]);
+                localY = asFloat(values2[i]);
                 Float sine = sinf(titleSpin);
-                Float f2 = asFloat(values[i]);
-                Float cosf2 = f2 * cosf(titleSpin);
-                Float sinf2 = cosf2 - f * sinf(titleSpin);
-                int n = fptosi(f * cosine + f2 * sine);
-                values[i] = Float(((n + intRect->x) << 4) + 27648).bits;
-                n = fptosi(sinf2);
-                values2[i] = Float(((n + intRect->y) << 3) + 30976).bits;
+                Float localX = asFloat(values[i]);
+                Float cosf2 = localX * cosf(titleSpin);
+                Float sinf2 = cosf2 - localY * sinf(titleSpin);
+                int turned = fptosi(localY * cosine + localX * sine);
+                values[i] = Float(((turned + intRect->x) << 4) + 27648).bits;
+                turned = fptosi(sinf2);
+                values2[i] = Float(((turned + intRect->y) << 3) + 30976).bits;
             }
             sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
-            sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+            sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
             sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
             int whole = game_fixunssfdi(asFloat(values[0]));
@@ -667,8 +667,8 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0xe8);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xf0);
         Pointer<uint64_t> values3(frame + 0xf0);
-        Pointer<Float> value(frame + 0xfc);
-        *value = 1.0f;
+        Pointer<Float> q(frame + 0xfc);
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -683,32 +683,32 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values3, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        Float f = Float((0 - pivotX) << 4);
-        values[2] = f.bits;
-        values[0] = f.bits;
+        Float localY = Float((0 - pivotX) << 4);
+        values[2] = localY.bits;
+        values[0] = localY.bits;
         Float w = Float(((intRect->w - pivotX) << 4) - 1);
         values[3] = w.bits;
         values[1] = w.bits;
-        f = Float((0 - pivotY) << 4);
-        values2[1] = f.bits;
-        values2[0] = f.bits;
+        localY = Float((0 - pivotY) << 4);
+        values2[1] = localY.bits;
+        values2[0] = localY.bits;
         Float h = Float(((intRect->h - pivotY) << 4) - 1);
         values2[3] = h.bits;
         values2[2] = h.bits;
         for (int i = 0; turn(i < 4); i++)
         {
             Float sine = sinf(angle2);
-            f = asFloat(values2[i]);
+            localY = asFloat(values2[i]);
             Float cosine = cosf(angle2);
-            Float f2 = asFloat(values[i]);
-            Float sinf2 = -f2 * sinf(angle2);
-            Float cosf2 = sinf2 + f * cosf(angle2);
-            int n = fptosi(-f * sine - f2 * cosine);
-            values[i] = Float(n + (intRect->x << 4) + 27648).bits;
+            Float localX = asFloat(values[i]);
+            Float sinf2 = -localX * sinf(angle2);
+            Float cosf2 = sinf2 + localY * cosf(angle2);
+            int turnedX = fptosi(-localY * sine - localX * cosine);
+            values[i] = Float(turnedX + (intRect->x << 4) + 27648).bits;
             values2[i] = Float(fptosi(0.5f * cosf2) + (intRect->y << 3) + 30976).bits;
         }
         sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(uint8_t(alpha)) << 24) | ((uint64_t(uint8_t(blue)) << 16) | (uint64_t(red & 255) | (uint64_t(green & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | ((uint64_t(uint8_t(alpha)) << 24) | ((uint64_t(uint8_t(blue)) << 16) | (uint64_t(red & 255) | (uint64_t(green & 255) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         int whole = game_fixunssfdi(asFloat(values[0]));
@@ -740,8 +740,8 @@ namespace dc::game
         Pointer<GsTestFields> gsTestFields(frame + 0xe8);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xf0);
         Pointer<uint64_t> values3(frame + 0xf0);
-        Pointer<Float> value(frame + 0xfc);
-        *value = 1.0f;
+        Pointer<Float> q(frame + 0xfc);
+        *q = 1.0f;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -756,32 +756,32 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values3, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        Float f = Float((0 - centerX) << 4);
-        values[2] = f.bits;
-        values[0] = f.bits;
+        Float localY = Float((0 - centerX) << 4);
+        values[2] = localY.bits;
+        values[0] = localY.bits;
         Float w = Float(((intRect->w - centerX) << 4) - 1);
         values[3] = w.bits;
         values[1] = w.bits;
-        f = Float((0 - centerY) << 4);
-        values2[1] = f.bits;
-        values2[0] = f.bits;
+        localY = Float((0 - centerY) << 4);
+        values2[1] = localY.bits;
+        values2[0] = localY.bits;
         Float h = Float(((intRect->h - centerY) << 4) - 1);
         values2[3] = h.bits;
         values2[2] = h.bits;
         for (int i = 0; turn(i < 4); i++)
         {
             Float cosine = cosf(editNowTime);
-            f = asFloat(values2[i]);
+            localY = asFloat(values2[i]);
             Float sine = sinf(editNowTime);
-            Float f2 = asFloat(values[i]);
-            Float cosf2 = f2 * cosf(editNowTime);
-            Float sinf2 = cosf2 - f * sinf(editNowTime);
-            int n = fptosi(f * cosine + f2 * sine);
-            values[i] = Float(n + (intRect->x << 4) + 27648).bits;
+            Float localX = asFloat(values[i]);
+            Float cosf2 = localX * cosf(editNowTime);
+            Float sinf2 = cosf2 - localY * sinf(editNowTime);
+            int turnedX = fptosi(localY * cosine + localX * sine);
+            values[i] = Float(turnedX + (intRect->x << 4) + 27648).bits;
             values2[i] = Float(fptosi(0.5f * sinf2) + (intRect->y << 3) + 30976).bits;
         }
         sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(alpha & 255) << 24) | 0x808080 | (uint64_t(value->bits) << 32));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(alpha & 255) << 24) | 0x808080 | (uint64_t(q->bits) << 32));
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         int whole = game_fixunssfdi(asFloat(values[0]));

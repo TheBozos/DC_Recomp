@@ -342,11 +342,11 @@ namespace dc::game
     DC_FUNCTION(0x159c50, "SndBgmFadeOutStop__Fv", void, SndBgmFadeOutStop, ())
     {
         Float vol = Float(SndGetBgmVol());
-        Float f = vol / 10.0f;
+        Float volStep = vol / 10.0f;
         for (int i = 0; turn(i < 10); i++)
         {
             sceGsSyncV();
-            vol -= f;
+            vol -= volStep;
             SndSetBgmVol(fptosi(vol));
             SndStep();
         }
@@ -653,8 +653,8 @@ namespace dc::game
                 count++;
             else
             {
-                int n = rand();
-                self->offsets[particle].y -= 0.1f + 0.3f * Float(n) / 2.1474836e+09f;
+                int roll = rand();
+                self->offsets[particle].y -= 0.1f + 0.3f * Float(roll) / 2.1474836e+09f;
                 Float scales = self->scales[particle] - 0.01f;
                 self->scales[particle] = scales;
                 if (scales <= 0.0f)
@@ -664,8 +664,8 @@ namespace dc::game
                 }
                 if (self->cellTimer == 4)
                 {
-                    n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[particle] = n * 48;
+                    roll = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[particle] = roll * 48;
                 }
                 if (self->fading[particle])
                 {

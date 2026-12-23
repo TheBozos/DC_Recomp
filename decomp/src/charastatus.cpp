@@ -107,34 +107,34 @@ namespace dc::game
             w.charaStatusStarted = 1;
         }
         int y2 = fptosi(Float(y) + 4.0f * sinf(w.charaStatusPhase));
-        int n = -1;
+        int message = -1;
         int statusErrors = w.menuUserStatus->statusErrors[chara2];
         if (statusErrors & 64)
-            n = 5;
+            message = 5;
         if (statusErrors & 32)
-            n = 2;
+            message = 2;
         if (statusErrors & 16)
-            n = 4;
+            message = 4;
         if (statusErrors & 8)
-            n = 1;
+            message = 1;
         if (statusErrors & 4)
-            n = 3;
+            message = 3;
         if (w.menuUserStatus->hp[chara2] <= 0)
-            n = 0;
+            message = 0;
         else if (statusErrors & 2)
-            n = 0;
-        if (n >= 0)
+            message = 0;
+        if (message >= 0)
         {
-            int n2 = n / 3;
-            n = n % 3;
-            DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y2, 68, 35), Rect(n2 * 68 + 120, n * 36 + 20, 68, 36), alpha);
+            int column = message / 3;
+            message = message % 3;
+            DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y2, 68, 35), Rect(column * 68 + 120, message * 36 + 20, 68, 36), alpha);
         }
-        Float f;
+        Float shown;
         if (scaled)
-            f = 50.0f * Float(w.menuUserStatus->partySize);
+            shown = 50.0f * Float(w.menuUserStatus->partySize);
         else
-            f = 50.0f;
-        Float charaStatusPhase = w.charaStatusPhase + 3.1415927f / f;
+            shown = 50.0f;
+        Float charaStatusPhase = w.charaStatusPhase + 3.1415927f / shown;
         w.charaStatusPhase = charaStatusPhase;
         if (charaStatusPhase < 3.1415927f)
             return;

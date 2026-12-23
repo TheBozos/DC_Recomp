@@ -290,22 +290,22 @@ namespace dc::game
         Frame<0xf0> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x70);
         Pointer<FMatrix> product(frame + 0xb0);
-        int n = drawFlags;
-        int n2 = lod;
+        int firstLod = drawFlags;
+        int lastLod = lod;
         if (!self->visible)
             return;
         if (!self->frames[0])
             return;
-        if (n < 0)
-            n = 0;
-        if (n2 >= 4)
-            n2 = 3;
-        if (n2 < n)
-            n2 = n;
+        if (firstLod < 0)
+            firstLod = 0;
+        if (lastLod >= 4)
+            lastLod = 3;
+        if (lastLod < firstLod)
+            lastLod = firstLod;
         int frame2;
-        if (n == n2)
+        if (firstLod == lastLod)
         {
-            for (frame2 = n; turn(frame2 >= 0); frame2--)
+            for (frame2 = firstLod; turn(frame2 >= 0); frame2--)
             {
                 if (self->frames[frame2])
                     break;
@@ -320,20 +320,20 @@ namespace dc::game
             Float m = product->m30;
             Float m2 = product->m31;
             Float m3 = product->m32;
-            Float f = m * m + m2 * m2 + m3 * m3;
-            int n3 = 0;
+            Float distance = m * m + m2 * m2 + m3 * m3;
+            int nearLod = 0;
             for (int i = 0; turn(i < 4); i++)
             {
-                Float f2 = lodDistances[i];
-                if (f < f2 * f2)
+                Float lodDistance = lodDistances[i];
+                if (distance < lodDistance * lodDistance)
                     break;
-                n3 = i;
+                nearLod = i;
             }
-            if (n >= n3)
-                n3 = n;
-            if (n3 >= n2)
-                n3 = n2;
-            for (frame2 = n3; turn(frame2 >= 0); frame2--)
+            if (firstLod >= nearLod)
+                nearLod = firstLod;
+            if (nearLod >= lastLod)
+                nearLod = lastLod;
+            for (frame2 = nearLod; turn(frame2 >= 0); frame2--)
             {
                 if (self->frames[frame2])
                     break;

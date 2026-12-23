@@ -34,13 +34,13 @@ namespace dc::game
         static constexpr int kBuffers0[] = {0x1e3d020, 0x1e50ac0, 0x1defeb0, 0x1e50ad0, 0x1e50ae0, 0x2ab030};
         static constexpr int kBuffers1[] = {0x77a10, 0x7530, 0x3f7a0, 0x7530, 0x2710, 0x3d090};
         // size's lui, else the address's).
-        uint32_t n = 0;
+        uint32_t bufferNo = 0;
         wait_now_loading_vsync();
         InitializeDataBuffer();
-        while (n < 6)
+        while (bufferNo < 6)
         {
-            SetDataBuffer(kBuffers0[int(n)], kBuffers1[int(n)]);
-            n++;
+            SetDataBuffer(kBuffers0[int(bufferNo)], kBuffers1[int(bufferNo)]);
+            bufferNo++;
         }
         SetPacketReadBuffer(50000, 360000);
         CCameraFollow_SetDistance(MainCamera_4, 80.0f);
@@ -266,7 +266,7 @@ namespace dc::game
             w.rushCueWait--;
             return;
         }
-        int n = fptosi(Cam_2[w.titleSceneSlot].motion.state.time);
+        int frameNo = fptosi(Cam_2[w.titleSceneSlot].motion.state.time);
         int step = titleScript().step - 4;
         if (uint32_t(step) >= 16)
             return;
@@ -274,95 +274,95 @@ namespace dc::game
         switch (step)
         {
         case 0:
-            if (n != 30)
+            if (frameNo != 30)
                 return;
             SndSePlay(54, -1, 0);
             SndSetSeVolf(54, 0.75f, 0);
             w.rushCueWait = 5;
             return;
         case 1:
-            if (n == 10)
+            if (frameNo == 10)
             {
                 SndSetSeVolf(54, 0.65f, 0);
                 SndSePlay(616, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 17)
+            if (frameNo == 17)
             {
                 SndSePlay(617, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 23)
+            if (frameNo == 23)
             {
                 SndSePlay(606, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 31)
+            if (frameNo == 31)
             {
                 SndSePlay(607, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 46)
+            if (frameNo == 46)
             {
                 SndSePlay(155, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 50)
+            if (frameNo == 50)
             {
                 SndSePlay(422, -1, 0);
                 SndSePlay(403, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 53)
+            if (frameNo == 53)
             {
                 SndSePlay(610, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 62)
+            if (frameNo == 62)
             {
                 SndSePlay(607, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 65)
+            if (frameNo == 65)
             {
                 SndSePlay(153, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 97)
+            if (frameNo == 97)
             {
                 SndSePlay(606, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 113)
+            if (frameNo == 113)
             {
                 SndSePlay(400, -1, 0);
                 SndSePlay(617, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 119)
+            if (frameNo == 119)
             {
                 SndSePlay(401, -1, 0);
                 SndSePlay(420, -1, 0);
                 SndSePlay(160, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 124)
+            if (frameNo == 124)
             {
                 SndSePlay(612, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n != 130)
+            if (frameNo != 130)
                 return;
             SndSePlay(618, -1, 0);
             w.rushCueWait = 5;
             return;
         case 2:
-            if (n == 47)
+            if (frameNo == 47)
             {
                 SndSePlay(345, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (n != 124)
+            if (frameNo != 124)
                 return;
             SndSeStop(54, 0);
             w.rushCueWait = 5;
@@ -374,148 +374,148 @@ namespace dc::game
         case 12:
             return;
         case 4:
-            if (n == 20)
+            if (frameNo == 20)
             {
                 SndSePlay(395, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 37)
+            if (frameNo == 37)
             {
                 SndSePlay(155, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 57)
+            if (frameNo == 57)
             {
                 SndSePlay(400, -1, 0);
                 w.rushCueWait = 4;
             }
-            if (n == 60)
+            if (frameNo == 60)
             {
                 SndSePlay(160, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 71)
+            if (frameNo == 71)
             {
                 SndSePlay(155, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n != 86)
+            if (frameNo != 86)
                 return;
             SndSePlay(396, -1, 0);
             w.rushCueWait = 5;
             return;
         case 7:
-            if (n == 140)
+            if (frameNo == 140)
             {
                 SndSePlay(1746, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (n == 145)
+            if (frameNo == 145)
             {
                 SndSePlay(1746, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (n != 158)
+            if (frameNo != 158)
                 return;
             SndSePlay(1755, -1, 0);
             w.rushCueWait = 10;
             return;
         case 8:
-            if (n == 117)
+            if (frameNo == 117)
             {
                 SndSePlay(1747, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (n != 160)
+            if (frameNo != 160)
                 return;
             SndSePlay(1749, -1, 0);
             w.rushCueWait = 10;
             return;
         case 10:
-            if (n != 87)
+            if (frameNo != 87)
                 return;
             SndSePlay(360, -1, 0);
             w.rushCueWait = 3;
             return;
         case 11:
-            if (n == 10)
+            if (frameNo == 10)
             {
                 SndSePlay(362, -1, 0);
                 SndSePlay(366, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 18)
+            if (frameNo == 18)
             {
                 SndSePlay(364, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 40)
+            if (frameNo == 40)
             {
                 SndSePlay(363, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 52)
+            if (frameNo == 52)
             {
                 SndSePlay(364, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 72)
+            if (frameNo == 72)
             {
                 SndSePlay(369, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 88)
+            if (frameNo == 88)
             {
                 SndSePlay(365, -1, 0);
                 SndSePlay(370, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n != 94)
+            if (frameNo != 94)
                 return;
             SndSePlay(368, -1, 0);
             w.rushCueWait = 5;
             return;
         case 13:
-            if (n == 2)
+            if (frameNo == 2)
             {
                 SndSePlay(1737, -1, 0);
                 w.rushCueWait = 3;
             }
-            if (n == 40)
+            if (frameNo == 40)
             {
                 SndSePlay(1727, -1, 0);
                 w.rushCueWait = 3;
             }
-            if (n != 70)
+            if (frameNo != 70)
                 return;
             SndSePlay(1737, -1, 0);
             SndSePlay(1729, -1, 0);
             w.rushCueWait = 3;
             return;
         case 14:
-            if (n != 2)
+            if (frameNo != 2)
                 return;
             SndSePlay(300, -1, 0);
             SndSePlay(302, -1, 0);
             w.rushCueWait = 5;
             return;
         default:
-            if (n == 26)
+            if (frameNo == 26)
             {
                 SndSePlay(305, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 56)
+            if (frameNo == 56)
             {
                 SndSePlay(305, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n == 86)
+            if (frameNo == 86)
             {
                 SndSePlay(305, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (n != 120)
+            if (frameNo != 120)
                 return;
             SndSeStop(300, 0);
             SndSeStop(302, 0);
@@ -832,9 +832,9 @@ namespace dc::game
             loopTurned();
             if (!world().opPause)
             {
-                Float f = asFloat(HScale[i]);
-                if (f < 3.2f)
-                    HScale[i] = (f + 0.005f).bits;
+                Float scale = asFloat(HScale[i]);
+                if (scale < 3.2f)
+                    HScale[i] = (scale + 0.005f).bits;
             }
             if (asFloat(HScale[i]) > 0.0f)
             {

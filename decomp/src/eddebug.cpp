@@ -133,13 +133,13 @@ namespace dc::game
         {
             sceVu0SubVector(delta, ref, eye);
             Float x = delta->x;
-            Float f = sqrtf(x * x + delta->z * delta->z);
+            Float flatLength = sqrtf(x * x + delta->z * delta->z);
             Float angle = atan2f(delta->x, delta->z);
             Float lXf = -CGamePad_GetLXf(GamePad);
             if (CGamePad_On(GamePad, 8))
-                lXf = 0.02f * f;
+                lXf = 0.02f * flatLength;
             if (CGamePad_On(GamePad, 4))
-                lXf = 0.02f * -f;
+                lXf = 0.02f * -flatLength;
             Float y = -CGamePad_GetRYf(GamePad);
             Float lYf = -CGamePad_GetLYf(GamePad);
             Float cosf2 = lXf * cosf(angle);
@@ -167,12 +167,12 @@ namespace dc::game
             *Pointer<uint64_t>(address) = moveCameraSigns().signs;
             for (int i = 0; turn(i < 8); i++)
             {
-                for (uint32_t n = 0; n < 3; n++)
+                for (uint32_t axis = 0; axis < 3; axis++)
                 {
-                    f = values[(uint64_t(i) & (1 << n)) != 0];
-                    if (!n)
+                    flatLength = values[(uint64_t(i) & (1 << axis)) != 0];
+                    if (!axis)
                         address = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(address + 176 + n * 4) = f.bits;
+                    *Pointer<uint32_t>(address + 176 + axis * 4) = flatLength.bits;
                 }
                 *Pointer<uint32_t>(address + 188) = 0x3f800000;
             }
@@ -195,13 +195,13 @@ namespace dc::game
         {
             sceVu0SubVector(delta, ref, eye);
             Float x = delta->x;
-            Float f = sqrtf(x * x + delta->z * delta->z);
+            Float flatLength = sqrtf(x * x + delta->z * delta->z);
             Float angle = atan2f(delta->x, delta->z);
             Float lXf = -CGamePad_GetLXf(GamePad);
             if (CGamePad_On(GamePad, 8))
-                lXf = 0.02f * -f;
+                lXf = 0.02f * -flatLength;
             if (CGamePad_On(GamePad, 4))
-                lXf = 0.02f * f;
+                lXf = 0.02f * flatLength;
             Float rYf = CGamePad_GetRYf(GamePad);
             Float lYf = -CGamePad_GetLYf(GamePad);
             Float cosf2 = lXf * cosf(angle);
@@ -217,12 +217,12 @@ namespace dc::game
             *Pointer<uint64_t>(address) = moveCameraRefSigns().signs;
             for (int i = 0; turn(i < 8); i++)
             {
-                for (uint32_t n = 0; n < 3; n++)
+                for (uint32_t axis = 0; axis < 3; axis++)
                 {
-                    f = values[(uint64_t(i) & (1 << n)) != 0];
-                    if (!n)
+                    flatLength = values[(uint64_t(i) & (1 << axis)) != 0];
+                    if (!axis)
                         address = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(address + 176 + n * 4) = f.bits;
+                    *Pointer<uint32_t>(address + 176 + axis * 4) = flatLength.bits;
                 }
                 *Pointer<uint32_t>(address + 188) = 0x3f800000;
             }
@@ -360,7 +360,7 @@ namespace dc::game
             CCamera_GetRef(camera2, ref);
             sceVu0SubVector(delta, ref, pos);
             Float angle = atan2f(delta->x, delta->z);
-            Float f = 0.5f;
+            Float speed = 0.5f;
             Float lXf = -CGamePad_GetLXf(GamePad);
             Float y = -CGamePad_GetRYf(GamePad);
             Float lYf = -CGamePad_GetLYf(GamePad);
@@ -378,8 +378,8 @@ namespace dc::game
             cosf2 = lYf * cosf(angle);
             scaled->z = cosf2 - lXf * sinf(angle);
             if (CGamePad_On(GamePad, 128))
-                f = 1.0f;
-            sceVu0ScaleVector(scaled, scaled, f);
+                speed = 1.0f;
+            sceVu0ScaleVector(scaled, scaled, speed);
             sceVu0AddVector(position, position, scaled);
             character2->vtable->setPositionPtr(character2, position);
             character2->vtable->setRotationPtr(character2, xyz);
@@ -460,14 +460,14 @@ namespace dc::game
     // fptodp, _dpfgt and others.
     DC_FUNCTION(0x171480, "EdSetBgmVol__Ff", void, EdSetBgmVol, (Float now))
     {
-        Float f = 1.0f;
+        Float rate = 1.0f;
         if (EdCheckTime(now, 4.0f, 11.0f))
-            f = 0.0f;
+            rate = 0.0f;
         if (now >= 3.0f && now < 4.0f)
-            f = 4.0f - now;
-        int vol = fptosi(f * Float(SndGetDefaultBgmVol()));
+            rate = 4.0f - now;
+        int vol = fptosi(rate * Float(SndGetDefaultBgmVol()));
         if (vol < 2)
-            f = 0.0f;
+            rate = 0.0f;
         if (SndBgmCheck() == 1)
         {
             if (vol > 0)
@@ -478,7 +478,7 @@ namespace dc::game
             SndBgmStop();
             return;
         }
-        if (!(Double(f) > 0.0))
+        if (!(Double(rate) > 0.0))
             return;
         SndBgmPlay(0);
         SndSetBgmVol(vol);

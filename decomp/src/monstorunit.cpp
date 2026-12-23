@@ -561,11 +561,11 @@ namespace dc::game
                                 }
                                 else
                                 {
-                                    int n = portSite(0x1df2a0, {{7, points}, {19, AddressOf(dunStatus, charaWeapons[chara].weapons[weaponSlots])}}, 7);
+                                    int added = portSite(0x1df2a0, {{7, points}, {19, AddressOf(dunStatus, charaWeapons[chara].weapons[weaponSlots])}}, 7);
                                     int held = dunStatus->charaWeapons[chara].weapons[weaponSlots].abs;
                                     if (held < weaponMaxExp)
                                     {
-                                        int total = held + n;
+                                        int total = held + added;
                                         if (total >= weaponMaxExp)
                                         {
                                             dunStatus->charaWeapons[chara].weapons[weaponSlots].abs = weaponMaxExp;
@@ -633,8 +633,8 @@ namespace dc::game
                                     if (dropChance < self->slots[currentUnit9].dropChance)
                                     {
                                         int dropAmount = self->slots[currentUnit9].dropAmount;
-                                        Float f = Float(dropAmount) * Float(rand()) / 2.0f / 2.1474836e+09f;
-                                        int amounts = dropAmount + fptosi(f);
+                                        Float roll = Float(dropAmount) * Float(rand()) / 2.0f / 2.1474836e+09f;
+                                        int amounts = dropAmount + fptosi(roll);
                                         if (self->work[currentUnit9].hitStatus & 2)
                                             amounts = amounts << 1;
                                         if (self->work[currentUnit9].hitStatus & 4 && amounts >= 2)
@@ -716,14 +716,14 @@ namespace dc::game
                                 if (knockAngle >= 180.0f)
                                     knockAngle -= 360.0f;
                                 Pointer<Float> rotation2(self->units[currentUnit].charas[0].vtable->getRotation(AddressOf(self, units[currentUnit])));
-                                Float f = 0.017453292f * knockAngle + rotation2[1];
-                                if (f > 6.2831855f)
-                                    f -= 6.2831855f;
-                                if (f < -3.1415927f)
-                                    f += 6.2831855f;
+                                Float knockDir = 0.017453292f * knockAngle + rotation2[1];
+                                if (knockDir > 6.2831855f)
+                                    knockDir -= 6.2831855f;
+                                if (knockDir < -3.1415927f)
+                                    knockDir += 6.2831855f;
                                 *transformed = {0.0f, 0.0f, 1.0f, 0.0f};
                                 sceVu0UnitMatrix(matrix);
-                                sceVu0RotMatrixY(rotation, matrix, f);
+                                sceVu0RotMatrixY(rotation, matrix, knockDir);
                                 sceVu0ApplyMatrix(transformed, rotation, transformed);
                                 dunCollision = w.dunCollision;
                                 sceVu0Normalize(direction4, transformed);
@@ -847,10 +847,10 @@ namespace dc::game
                         flag2 = 1;
                     if (ownerUnit != -1 && ownerUnit != currentUnit2)
                     {
-                        Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
+                        Float roll = 100.0f * Float(rand()) / 2.1474836e+09f;
                         if (dunCollision->entries[entry].attribute & 4096)
                         {
-                            if (f < Float(self->slots[self->currentUnit].statusChance) && !self->slots[self->currentUnit].bin2)
+                            if (roll < Float(self->slots[self->currentUnit].statusChance) && !self->slots[self->currentUnit].bin2)
                             {
                                 self->slots[self->currentUnit].bin2 = 1800;
                                 self->slots[self->currentUnit].poisonTimer = 0;
@@ -946,8 +946,8 @@ namespace dc::game
         currentUnit = self->currentUnit;
         if (self->slots[currentUnit].stealItem != -1 && self->work[currentUnit].hitStatus & 128)
         {
-            Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
-            if (fptosi(f) < 10 && !CDngStatusData_CheckItemGet(w.dunStatus, self->slots[self->currentUnit].stealItem))
+            Float roll = 100.0f * Float(rand()) / 2.1474836e+09f;
+            if (fptosi(roll) < 10 && !CDngStatusData_CheckItemGet(w.dunStatus, self->slots[self->currentUnit].stealItem))
             {
                 currentUnit = self->currentUnit;
                 self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out3);
@@ -1014,10 +1014,10 @@ namespace dc::game
             else
                 w.monDmgStatic = monDmgStatic + 1;
         }
-        Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
+        Float roll = 100.0f * Float(rand()) / 2.1474836e+09f;
         if (self->work[self->currentUnit].hitStatus & 32)
         {
-            if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f && f < Float(self->slots[self->currentUnit].statusChance))
+            if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f && roll < Float(self->slots[self->currentUnit].statusChance))
             {
                 self->slots[self->currentUnit].poisonTimer = 180;
                 self->slots[self->currentUnit].slowTimer = 0;
@@ -1027,7 +1027,7 @@ namespace dc::game
         }
         if (self->work[self->currentUnit].hitStatus & 64)
         {
-            if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f && f < Float(self->slots[self->currentUnit].statusChance))
+            if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f && roll < Float(self->slots[self->currentUnit].statusChance))
             {
                 if (self->slots[self->currentUnit].stopTimer > 0)
                     self->slots[self->currentUnit].stopTimer = 0;
@@ -1045,12 +1045,12 @@ namespace dc::game
         }
         currentUnit = self->currentUnit;
         if (!self->slots[currentUnit].statusChance)
-            f = 100.0f;
+            roll = 100.0f;
         else
-            f = 0.0f;
+            roll = 0.0f;
         if (dunCollision->entries[entry].attribute & 512)
         {
-            if (f < Float(self->slots[currentUnit].statusChance))
+            if (roll < Float(self->slots[currentUnit].statusChance))
             {
                 if (!self->slots[currentUnit].stopTimer && !self->slots[currentUnit].bin2)
                 {
@@ -1063,7 +1063,7 @@ namespace dc::game
         }
         if (dunCollision->entries[entry].attribute & 256)
         {
-            if (f < Float(self->slots[self->currentUnit].statusChance))
+            if (roll < Float(self->slots[self->currentUnit].statusChance))
             {
                 if (self->slots[self->currentUnit].stopTimer <= 0)
                 {
@@ -1082,7 +1082,7 @@ namespace dc::game
         if (dunCollision->entries[entry].attribute & 2048)
         {
             currentUnit = self->currentUnit;
-            if (f < Float(self->slots[currentUnit].statusChance))
+            if (roll < Float(self->slots[currentUnit].statusChance))
             {
                 if (!self->slots[currentUnit].stopTimer && !self->slots[currentUnit].poisonTimer && !self->slots[currentUnit].bin2)
                     self->slots[currentUnit].slowTimer = 180;
@@ -1090,81 +1090,81 @@ namespace dc::game
             else if (tagKind == -1)
                 flag = 1;
         }
-        f = Float(dunCollision2->entries[entry].attack);
+        roll = Float(dunCollision2->entries[entry].attack);
         if (tagKind == 1 || tagKind == 3 || tagKind == 5)
         {
             sceVu0CopyVector(vector, AddressOf(CharaMain, position));
             Float distance = DistVector2(vector, AddressOf(dunCollision2, entries[entry]));
             if (distance <= 20.0f)
             {
-                f *= 1.5f;
+                roll *= 1.5f;
                 printf("c_dist = %.3f\n", Double(1.5));
             }
             if (distance >= 50.0f)
             {
-                Float f2 = (100.0f - (distance - 50.0f)) / 100.0f;
-                if (f2 < 0.5f)
-                    f2 = 0.5f;
-                f *= f2;
-                printf("c_dist = %.3f\n", Double(f2));
+                Float closeness = (100.0f - (distance - 50.0f)) / 100.0f;
+                if (closeness < 0.5f)
+                    closeness = 0.5f;
+                roll *= closeness;
+                printf("c_dist = %.3f\n", Double(closeness));
             }
         }
         uint32_t currentUnit2 = self->currentUnit;
-        Float half = Float(self->slots[int(currentUnit2)].defence);
+        Float halfDefence = Float(self->slots[int(currentUnit2)].defence);
         if (tagKind == 3)
-            half /= 2.0f;
-        f -= half;
-        if (f <= 0.0f)
-            f = 1.0f;
+            halfDefence /= 2.0f;
+        roll -= halfDefence;
+        if (roll <= 0.0f)
+            roll = 1.0f;
         if (attribute)
         {
-            Float f2 = f;
-            Float f3 = 0.0f;
+            Float before = roll;
+            Float tagBonus = 0.0f;
             if (tagKind != -1)
             {
                 int weaponSlots = w.dunStatus->weaponSlots[tagKind];
-                f3 = f * (0.005f * Float(w.dunStatus->charaWeapons[tagKind].weapons[weaponSlots].magic) + 0.004f * Float(kind->elementValues[int(AddressOf(w.dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]));
+                tagBonus = roll * (0.005f * Float(w.dunStatus->charaWeapons[tagKind].weapons[weaponSlots].magic) + 0.004f * Float(kind->elementValues[int(AddressOf(w.dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]));
             }
-            f = (f + f3) * (0.01f * Float(self->slots[int(currentUnit2)].halves02A[kind.address]));
-            if (f <= 0.0f && f2 > 0.0f)
+            roll = (roll + tagBonus) * (0.01f * Float(self->slots[int(currentUnit2)].halves02A[kind.address]));
+            if (roll <= 0.0f && before > 0.0f)
                 flag = 1;
         }
         int weapon = dunCollision2->entries[entry].weapon;
         if (weapon)
-            f += f * (0.015f * Float(int8_t(*Pointer<uint8_t>(weapon + self->slots[int(currentUnit2)].modelKind))));
+            roll += roll * (0.015f * Float(int8_t(*Pointer<uint8_t>(weapon + self->slots[int(currentUnit2)].modelKind))));
         if (tagKind != -1)
         {
-            Float f2 = f;
-            f = f / 100.0f * Float(self->work[int(currentUnit2)].charRate[area * 6 + tagKind]);
-            if (f <= 0.0f)
-                f = 0.0f;
-            if (f <= 0.0f && f2 > 0.0f)
+            Float before = roll;
+            roll = roll / 100.0f * Float(self->work[int(currentUnit2)].charRate[area * 6 + tagKind]);
+            if (roll <= 0.0f)
+                roll = 0.0f;
+            if (roll <= 0.0f && before > 0.0f)
                 flag = 1;
         }
         weapon = w.dunCollision->entries[entry].onlyModelKind;
         if (weapon != -1 && self->slots[int(currentUnit2)].modelKind != weapon)
         {
-            f = 0.0f;
+            roll = 0.0f;
             flag = 1;
         }
         if (self->slots[int(currentUnit2)].bin2 > 0)
-            f /= 2.0f;
+            roll /= 2.0f;
         if (tagKind == -1)
-            f *= 0.01f * Float(self->slots[int(currentUnit2)].otherDmgRate);
-        if (f <= 0.0f)
-            f = 0.0f;
-        int n = fptosi(f);
-        int i = n;
-        if (f - Float(n) > 0.0f)
+            roll *= 0.01f * Float(self->slots[int(currentUnit2)].otherDmgRate);
+        if (roll <= 0.0f)
+            roll = 0.0f;
+        int whole = fptosi(roll);
+        int i = whole;
+        if (roll - Float(whole) > 0.0f)
             i++;
-        if (self->work[int(currentUnit2)].hitStatus & 1024 && f >= 100.0f)
+        if (self->work[int(currentUnit2)].hitStatus & 1024 && roll >= 100.0f)
         {
             uint32_t dunStatus = w.dunStatus.address;
             if (int16_t(*Pointer<uint16_t>(tagKind * 2 + dunStatus + 18)) > 0)
             {
-                f = 0.01f * f;
-                fptosi(f);
-                CUserStatus_AddNowLife(dunStatus, tagKind, int16_t(fptosi(f)), 255.0f);
+                roll = 0.01f * roll;
+                fptosi(roll);
+                CUserStatus_AddNowLife(dunStatus, tagKind, int16_t(fptosi(roll)), 255.0f);
             }
         }
         currentUnit = self->currentUnit;
@@ -1305,24 +1305,24 @@ namespace dc::game
             return;
         for (int i = 0; turn(i < count); i++)
         {
-            int n = -1;
-            Float f = 3200.0f;
+            int farthest = -1;
+            Float maxDistance = 3200.0f;
             for (int i2 = 0; turn(i2 < count); i2++)
             {
                 if (checkViewLevelFrame->inView[i2] != -1)
                 {
                     Float viewDistance = self->slots[checkViewLevelFrame->inView[i2]].viewDistance;
-                    if (f > viewDistance)
+                    if (maxDistance > viewDistance)
                     {
-                        f = viewDistance;
-                        n = i2;
+                        maxDistance = viewDistance;
+                        farthest = i2;
                     }
                 }
             }
-            if (n != -1)
+            if (farthest != -1)
             {
-                checkViewLevelFrame->levels[level] = checkViewLevelFrame->inView[n];
-                checkViewLevelFrame->inView[n] = -1;
+                checkViewLevelFrame->levels[level] = checkViewLevelFrame->inView[farthest];
+                checkViewLevelFrame->inView[farthest] = -1;
                 level++;
             }
         }
@@ -1685,14 +1685,14 @@ namespace dc::game
                     {
                         int flag = 1;
                         Float y3 = position->y;
-                        Float f = y3 + 2.0f * radius;
-                        if (f >= y && y3 < y)
+                        Float top = y3 + 2.0f * radius;
+                        if (top >= y && y3 < y)
                             flag = 0;
-                        if (f >= y2 && y3 < y2)
+                        if (top >= y2 && y3 < y2)
                             flag = 0;
-                        if (f <= y && y3 > y2)
+                        if (top <= y && y3 > y2)
                             flag = 0;
-                        if ((f >= y && y3 < y2) || !flag)
+                        if ((top >= y && y3 < y2) || !flag)
                         {
                             direction->x = position->x - vector2->x;
                             direction->z = position->z - vector2->z;
@@ -1727,15 +1727,15 @@ namespace dc::game
                             }
                             int flag = 1;
                             Float radius = self->movCols[slot].radius[area];
-                            Float f = position->y - radius;
-                            Float f2 = position->y + radius;
-                            if (f > y && f2 < y)
+                            Float bottom = position->y - radius;
+                            Float top = position->y + radius;
+                            if (bottom > y && top < y)
                                 flag = 0;
-                            if (f > y2 && f2 < y2)
+                            if (bottom > y2 && top < y2)
                                 flag = 0;
-                            if (f < y && f2 > y2)
+                            if (bottom < y && top > y2)
                                 flag = 0;
-                            if ((f > y && f2 < y2) || !flag)
+                            if ((bottom > y && top < y2) || !flag)
                             {
                                 direction->x = position->x - vector2->x;
                                 direction->z = position->z - vector2->z;
@@ -2106,8 +2106,8 @@ namespace dc::game
             if (self->kinds[amount] != -1 && self->dists[amount] <= 200.0f)
             {
                 sceVu0CopyVector(places, AddressOf(self, places[amount]));
-                Float f = 8.0f * sinf(self->phases[amount]);
-                places->y += f;
+                Float bob = 8.0f * sinf(self->phases[amount]);
+                places->y += bob;
                 if (self->amounts[amount] != -1)
                 {
                     x = 64;
@@ -2118,11 +2118,11 @@ namespace dc::game
                     x = 64;
                     y = 192;
                     int itemNos = self->itemNos[amount];
-                    int n = itemNos - 195;
-                    if (uint32_t(n) < 12)
+                    int attachKind = itemNos - 195;
+                    if (uint32_t(attachKind) < 12)
                     {
                         jumpTable();
-                        switch (n)
+                        switch (attachKind)
                         {
                         case 1:
                             x = 64;
@@ -2296,23 +2296,23 @@ namespace dc::game
     // CStealItem::Set(float *, int): it calls sceVu0CopyVector.
     DC_FUNCTION(0x1d7520, "Set__10CStealItemFPfi", void, CStealItem_Set, (Pointer<CStealItem> self, Pointer<Float> dropPos, int item))
     {
-        int n = -1;
+        int freeItem = -1;
         for (int i = 0; turn(i < 8); i++)
         {
             if (self->state[i] == -1)
             {
-                n = i;
+                freeItem = i;
                 break;
             }
         }
-        if (n == -1)
+        if (freeItem == -1)
             return;
-        sceVu0CopyVector(AddressOf(self, pos[n]), dropPos);
-        self->baseY[n] = dropPos[1];
-        self->state[n] = 0;
-        self->speed[n] = 0.5f;
-        self->phase[n] = 0.0f;
-        self->item[n] = item;
+        sceVu0CopyVector(AddressOf(self, pos[freeItem]), dropPos);
+        self->baseY[freeItem] = dropPos[1];
+        self->state[freeItem] = 0;
+        self->speed[freeItem] = 0.5f;
+        self->phase[freeItem] = 0.0f;
+        self->item[freeItem] = item;
         self->spinAngle = 0.0f;
     }
 
@@ -2338,8 +2338,8 @@ namespace dc::game
                     if (!state)
                     {
                         self->speed[i] += 0.05f;
-                        Float f = 12.0f * sinf(self->phase[i]);
-                        self->pos[i].y = self->baseY[i] + f;
+                        Float bob = 12.0f * sinf(self->phase[i]);
+                        self->pos[i].y = self->baseY[i] + bob;
                         self->phase[i] += 0.034906585f;
                         *direction = {position->x - self->pos[i].x, position->y - self->pos[i].y, position->z - self->pos[i].z, 1.0f};
                         sceVu0Normalize(direction, direction);
@@ -2680,9 +2680,9 @@ namespace dc::game
             {
                 sceVu0InterVectorXYZ(position, vector2, vector, 1.0f / Float(beeCount) * Float(i3));
                 position->w = 1.0f;
-                int n = fptosi(BeeTbl[i].frame);
+                int wingFrame = fptosi(BeeTbl[i].frame);
                 int y = BeeTbl[i].row << 6;
-                int x = n << 6;
+                int x = wingFrame << 6;
                 set3DCellModel(position, "c15a03", 7.0f, x, y, x + 64, y + 64);
                 Float frame2 = BeeTbl[i].frame + 0.2f;
                 BeeTbl[i].frame = frame2;
@@ -2725,18 +2725,18 @@ namespace dc::game
             return -1;
         int result = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
         int flag = 0;
-        int n = 0;
+        int attachNo = 0;
         for (int i = 1; turn(i < 5); i++)
         {
-            if (self->slots[self->currentUnit].halves02A[n] < self->slots[self->currentUnit].halves02A[i])
+            if (self->slots[self->currentUnit].halves02A[attachNo] < self->slots[self->currentUnit].halves02A[i])
             {
-                n = i;
+                attachNo = i;
                 flag = 1;
             }
         }
         if (result < 30 && flag)
         {
-            result = n + 81;
+            result = attachNo + 81;
             if (result >= 81 && result < 86)
                 return result;
             return -1;

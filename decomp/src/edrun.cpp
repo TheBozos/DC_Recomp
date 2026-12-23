@@ -766,10 +766,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SET_CURRENT_DIR(RS_STACKDATA *, int): it calls GetStackString, strcpy.
     DC_FUNCTION(0x18c250, "_SET_CURRENT_DIR__FP12RS_STACKDATAi", int, _SET_CURRENT_DIR, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackString(args);
-        if (!n)
+        int dirName = GetStackString(args);
+        if (!dirName)
             return 0;
-        strcpy(g_CurrentDir_3, n);
+        strcpy(g_CurrentDir_3, dirName);
         return 1;
     }
 
@@ -974,15 +974,15 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> scene = GetScene(GetStackInt(args));
         if (!scene)
             return 0;
-        int n = GetStackString(args + 1);
-        if (!n)
+        int sceneName = GetStackString(args + 1);
+        if (!sceneName)
             return 0;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
         int eventBuffer = get_buffer();
         int eventBuffer2 = get_buffer();
-        scene->vtable->loadPackData(scene, _pack_file, n, eventBuffer, eventBuffer2);
+        scene->vtable->loadPackData(scene, _pack_file, sceneName, eventBuffer, eventBuffer2);
         scene->motion.state.camera = DmmyCamera.as<CCamera>();
         if (argCount >= 3)
             scene->motionOverride = GetStackFloat(args + 2);
@@ -1405,14 +1405,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CNPCharacter> chara = GetChara(GetStackInt(args)).as<CNPCharacter>();
         if (!chara)
             return 0;
-        Float f = GetStackFloat(args + 1);
+        Float scaleX = GetStackFloat(args + 1);
         if (argCount == 2)
-            chara->vtable->setScaleXyz(chara, f, f, f);
+            chara->vtable->setScaleXyz(chara, scaleX, scaleX, scaleX);
         else
         {
-            Float f2 = GetStackFloat(args + 2);
-            Float f3 = GetStackFloat(args + 3);
-            chara->vtable->setScaleXyz(chara, f, f2, f3);
+            Float scaleY = GetStackFloat(args + 2);
+            Float scaleZ = GetStackFloat(args + 3);
+            chara->vtable->setScaleXyz(chara, scaleX, scaleY, scaleZ);
         }
         return 1;
     }
@@ -1702,22 +1702,22 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _HOBJ_BT_HOBJ(RS_STACKDATA *, int): it calls GetStackInt, GetObjHandle, memset, GetObjHDL.
     DC_FUNCTION(0x190c40, "_HOBJ_BT_HOBJ__FP12RS_STACKDATAi", int, _HOBJ_BT_HOBJ, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = argCount;
+        int keyFrames = argCount;
         Pointer<ScriptStackData> arg = args + 1;
         Pointer<ObjectHandle> objHandle(GetObjHandle(GetStackInt(args)));
         if (!objHandle)
             return 0;
         memset(objHandle, 0, 56);
-        if (n >= 13)
-            n = 12;
-        for (int frame = 0; turn(frame < n - 1); frame++)
+        if (keyFrames >= 13)
+            keyFrames = 12;
+        for (int frame = 0; turn(frame < keyFrames - 1); frame++)
         {
             Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt(arg++));
             if (!objHDL)
                 return 0;
             if (objHDL->kind == 1)
             {
-                if (n >= 3)
+                if (keyFrames >= 3)
                     return 0;
                 objHandle->character = objHDL->npc.as<CCharacter>();
             }
@@ -1916,14 +1916,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<FMatrix> rotation(frame + 0xa0);
         Pointer<FMatrix> matrix(frame + 0xe0);
         Pointer<FVector> pos2(frame + 0x120);
-        int n = GetStackInt(args);
+        int view = GetStackInt(args);
         Pointer<CCharacter> player = edEventInfo().player;
         player->vtable->getPositionPtr(player, position);
         int talkNpc = edEventInfo().talkNpc;
         Pointer<CNPCharacter> villagers = edEventInfo().villagers;
         villagers[talkNpc].vtable->getPositionPtr(villagers + talkNpc, position2);
         if (!edEventInfo().villagers[edEventInfo().talkNpc].talkVariants)
-            n = 0;
+            view = 0;
         sceVu0SubVector(delta, position2, position);
         Float angle = atan2f(delta->x, delta->z);
         sceVu0AddVector(ref, position, position2);
@@ -1938,7 +1938,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         sceVu0UnitMatrix(rotation);
         sceVu0RotMatrixY(rotation, rotation, angle);
-        sceVu0ApplyMatrix(pos, rotation, vv + n * 16);
+        sceVu0ApplyMatrix(pos, rotation, vv + view * 16);
         sceVu0AddVector(pos, ref, pos);
         if (camera)
             CCamera_SetPos(camera, pos);
@@ -1981,14 +1981,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int talkInfo = GetStackInt(args);
         if (talkInfo < 0 || talkInfo >= 16)
             return 0;
-        int n = talkInfo + 260;
+        int talkEvent = talkInfo + 260;
         if (argCount >= 2)
-            n = GetStackInt(args + 1);
+            talkEvent = GetStackInt(args + 1);
         for (int villagerCount = 0; turn(villagerCount < edEventInfo().villagerCount); villagerCount++)
         {
             Pointer<CNPCharacter> nPC(GetNPC(villagerCount));
             if (nPC->talkInfo == talkInfo)
-                nPC->word1490 = n;
+                nPC->word1490 = talkEvent;
         }
         return 1;
     }
@@ -2188,14 +2188,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Float distance = DistVector(direction);
         sceVu0Normalize(direction, direction);
         Float angle = atan2f(direction->x, direction->z);
-        Float f = -atan2f(delta->y, distance);
+        Float pitch = -atan2f(delta->y, distance);
         if (argCount > 0)
         {
             Float localRotY = GetLocalRotY(angle);
             SetStack2(arg++, localRotY);
         }
         if (argCount >= 2)
-            SetStack2(arg, f);
+            SetStack2(arg, pitch);
         return 1;
     }
 
@@ -2449,25 +2449,25 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SCREEN_FILTER(RS_STACKDATA *, int): it calls GetStackInt.
     DC_FUNCTION(0x1933b0, "_SCREEN_FILTER__FP12RS_STACKDATAi", int, _SCREEN_FILTER, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n < 0)
+        int red = GetStackInt(args);
+        if (red < 0)
         {
             edEventInfo().screenFilter = 0;
             return 1;
         }
-        int n2 = GetStackInt(args + 1);
-        int n3 = GetStackInt(args + 2);
-        int n4 = GetStackInt(args + 3);
-        if (n4 < 0)
+        int green = GetStackInt(args + 1);
+        int blue = GetStackInt(args + 2);
+        int alpha = GetStackInt(args + 3);
+        if (alpha < 0)
         {
             edEventInfo().screenFilter = 0;
             return 1;
         }
         edEventInfo().screenFilter = 1;
-        edEventInfo().filter.x = Float(n);
-        edEventInfo().filter.y = Float(n2);
-        edEventInfo().filter.z = Float(n3);
-        edEventInfo().filter.w = Float(n4);
+        edEventInfo().filter.x = Float(red);
+        edEventInfo().filter.y = Float(green);
+        edEventInfo().filter.z = Float(blue);
+        edEventInfo().filter.w = Float(alpha);
         return 1;
     }
 
@@ -2477,22 +2477,22 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Frame<0x70> frame;
         Pointer<FVector> direction(frame + 0x60);
         edEventInfo().lightChanged = 1;
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 4)
+        int lightNo = GetStackInt(args);
+        if (lightNo < 0 || lightNo >= 4)
             return 0;
         direction->x = GetStackFloat(args + 1);
         direction->y = GetStackFloat(args + 2);
         direction->z = GetStackFloat(args + 3);
         direction->w = 0.0f;
         sceVu0Normalize(direction, direction);
-        Element(EdEventLights, lightXs, uint32_t(AddressOf(g_EdEventInfo, lights.lightXs[n]).address)) = direction->x;
-        Element(EdEventLights, lightYs, uint32_t(AddressOf(g_EdEventInfo, lights.lightYs[n]).address)) = direction->y;
-        Element(EdEventLights, lightZs, uint32_t(AddressOf(g_EdEventInfo, lights.lightZs[n]).address)) = direction->z;
+        Element(EdEventLights, lightXs, uint32_t(AddressOf(g_EdEventInfo, lights.lightXs[lightNo]).address)) = direction->x;
+        Element(EdEventLights, lightYs, uint32_t(AddressOf(g_EdEventInfo, lights.lightYs[lightNo]).address)) = direction->y;
+        Element(EdEventLights, lightZs, uint32_t(AddressOf(g_EdEventInfo, lights.lightZs[lightNo]).address)) = direction->z;
         if (argCount >= 5)
         {
-            AddressOf(g_EdEventInfo, lights.colors[n])->x = GetStackFloat(args + 4);
-            Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].y).address)) = GetStackFloat(args + 5);
-            Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].z).address)) = GetStackFloat(args + 6);
+            AddressOf(g_EdEventInfo, lights.colors[lightNo])->x = GetStackFloat(args + 4);
+            Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, lights.colors[lightNo].y).address)) = GetStackFloat(args + 5);
+            Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, lights.colors[lightNo].z).address)) = GetStackFloat(args + 6);
         }
         return 1;
     }
@@ -2501,12 +2501,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x193690, "_SET_LIGHT_COLOR__FP12RS_STACKDATAi", int, _SET_LIGHT_COLOR, (Pointer<ScriptStackData> args, int argCount))
     {
         edEventInfo().lightChanged = 1;
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 4)
+        int lightNo = GetStackInt(args);
+        if (lightNo < 0 || lightNo >= 4)
             return 0;
-        AddressOf(g_EdEventInfo, lights.colors[n])->x = GetStackFloat(args + 1);
-        Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].y).address)) = GetStackFloat(args + 2);
-        Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].z).address)) = GetStackFloat(args + 3);
+        AddressOf(g_EdEventInfo, lights.colors[lightNo])->x = GetStackFloat(args + 1);
+        Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, lights.colors[lightNo].y).address)) = GetStackFloat(args + 2);
+        Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, lights.colors[lightNo].z).address)) = GetStackFloat(args + 3);
         return 1;
     }
 
@@ -2527,13 +2527,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SAVE_LIGHT(RS_STACKDATA *, int): it calls GetStackInt, sceVu0CopyMatrix, sceVu0CopyVector.
     DC_FUNCTION(0x1937f0, "_SAVE_LIGHT__FP12RS_STACKDATAi", int, _SAVE_LIGHT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 2)
+        int slot = GetStackInt(args);
+        if (slot < 0 || slot >= 2)
             return 0;
-        int n2 = n << 6;
-        sceVu0CopyMatrix(save_l + n2, AddressOf(g_EdEventInfo, lights));
-        sceVu0CopyMatrix(save_c + n2, AddressOf(g_EdEventInfo, lights.colors[0]));
-        sceVu0CopyVector(save_a + n * 16, AddressOf(g_EdEventInfo, lights.ambient));
+        int matrixOffset = slot << 6;
+        sceVu0CopyMatrix(save_l + matrixOffset, AddressOf(g_EdEventInfo, lights));
+        sceVu0CopyMatrix(save_c + matrixOffset, AddressOf(g_EdEventInfo, lights.colors[0]));
+        sceVu0CopyVector(save_a + slot * 16, AddressOf(g_EdEventInfo, lights.ambient));
         return 1;
     }
 
@@ -2541,19 +2541,19 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // sceVu0CopyVector.
     DC_FUNCTION(0x1938b0, "_LOAD_LIGHT__FP12RS_STACKDATAi", int, _LOAD_LIGHT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n < 0)
+        int slot = GetStackInt(args);
+        if (slot < 0)
         {
             MGGetPLight(AddressOf(g_EdEventInfo, lights), AddressOf(g_EdEventInfo, lights.colors[0]));
             MGGetAmbient(AddressOf(g_EdEventInfo, lights.ambient));
             return 1;
         }
-        if (n >= 2)
+        if (slot >= 2)
             return 0;
-        int n2 = n << 6;
-        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, lights), save_l + n2);
-        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, lights.colors[0]), save_c + n2);
-        sceVu0CopyVector(AddressOf(g_EdEventInfo, lights.ambient), save_a + n * 16);
+        int matrixOffset = slot << 6;
+        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, lights), save_l + matrixOffset);
+        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, lights.colors[0]), save_c + matrixOffset);
+        sceVu0CopyVector(AddressOf(g_EdEventInfo, lights.ambient), save_a + slot * 16);
         return 1;
     }
 
@@ -2567,10 +2567,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SP_INIT(RS_STACKDATA *, int): it calls GetStackInt, GetSprite, InitSprite.
     DC_FUNCTION(0x1939d0, "_SP_INIT__FP12RS_STACKDATAi", int, _SP_INIT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n >= 0)
+        int spriteNo = GetStackInt(args);
+        if (spriteNo >= 0)
         {
-            Pointer<EdSprite> sprite = GetSprite(n);
+            Pointer<EdSprite> sprite = GetSprite(spriteNo);
             if (!sprite)
                 return 0;
             InitSprite(sprite);
@@ -2967,31 +2967,31 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x196470, "_GET_V_ARG__FP12RS_STACKDATAi", int, _GET_V_ARG, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<ScriptStackData> arg = args + 1;
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 4)
+        int argNo = GetStackInt(args);
+        if (argNo < 0 || argNo >= 4)
             return 0;
         for (int i = 0; turn(i < argCount - 1); i++)
-            SetStack2(arg++, AddressOf(g_EdEventInfo, vArgs[n]).as<Float>()[i]);
+            SetStack2(arg++, AddressOf(g_EdEventInfo, vArgs[argNo]).as<Float>()[i]);
         return 1;
     }
 
     // _GET_I_ARG(RS_STACKDATA *, int): it calls GetStackInt, SetStack.
     DC_FUNCTION(0x196520, "_GET_I_ARG__FP12RS_STACKDATAi", int, _GET_I_ARG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 8)
+        int argNo = GetStackInt(args);
+        if (argNo < 0 || argNo >= 8)
             return 0;
-        SetStack(args + 1, g_EdEventInfo->iArgs[n]);
+        SetStack(args + 1, g_EdEventInfo->iArgs[argNo]);
         return 1;
     }
 
     // _GET_F_ARG(RS_STACKDATA *, int): it calls GetStackInt, SetStack.
     DC_FUNCTION(0x196590, "_GET_F_ARG__FP12RS_STACKDATAi", int, _GET_F_ARG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 8)
+        int argNo = GetStackInt(args);
+        if (argNo < 0 || argNo >= 8)
             return 0;
-        SetStack(args + 1, g_EdEventInfo->fArgs[n]);
+        SetStack(args + 1, g_EdEventInfo->fArgs[argNo]);
         return 1;
     }
 
@@ -3079,9 +3079,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         int file = GetStackString(args);
         int name2 = GetStackString(args + 1);
-        int n = GetStackInt(args + 2);
+        int mode = GetStackInt(args + 2);
         int alloc = 0;
-        if (n == 1)
+        if (mode == 1)
             alloc = EdVillagerBuffer.address;
         EdLoadMainChara(file, name2, alloc);
         return 1;

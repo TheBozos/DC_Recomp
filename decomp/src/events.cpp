@@ -355,59 +355,59 @@ namespace dc::game
         Pointer<FMatrix> rotation(frame + 0xf0);
         for (int i = 0; turn(i < 8 && kinds); i++)
         {
-            int n = kinds[i];
-            if (n > 0 && edEventPoint[n].kind == 1)
+            int point = kinds[i];
+            if (point > 0 && edEventPoint[point].kind == 1)
             {
-                edEventPoint[n].used = 1;
+                edEventPoint[point].used = 1;
                 if (object->partsNo >= 0)
                 {
-                    edEventPoint[n].object = 0;
-                    edEventPoint[n].partsNo = object->partsNo;
+                    edEventPoint[point].object = 0;
+                    edEventPoint[point].partsNo = object->partsNo;
                 }
                 else
                 {
-                    edEventPoint[n].object = object.address;
-                    edEventPoint[n].partsNo = -1;
+                    edEventPoint[point].object = object.address;
+                    edEventPoint[point].partsNo = -1;
                 }
-                uint32_t n2 = 0;
+                uint32_t placed = 0;
                 Pointer<EditPartFunction> editPartFunction2 = editPartFunction;
                 for (int i2 = 0; turn(i2 < functionCount); i2++, editPartFunction2++)
                 {
                     int kind = editPartFunction2->kind;
-                    if ((kind == 16 || kind == 11 || kind == 10 || kind == 2) && editPartFunction2->id == edEventPoint[n].target)
+                    if ((kind == 16 || kind == 11 || kind == 10 || kind == 2) && editPartFunction2->id == edEventPoint[point].target)
                     {
                         if (kind == 2)
                         {
-                            sceVu0CopyVector(AddressOf(edEventPoint + n, point), AddressOf(editPartFunction2, point));
-                            sceVu0CopyVector(AddressOf(edEventPoint + n, turn), AddressOf(editPartFunction2, dir));
-                            edEventPoint[n].size.z = 10.0f;
-                            edEventPoint[n].size.y = 10.0f;
-                            edEventPoint[n].size.x = 10.0f;
-                            edEventPoint[n].param2 = fptosi(editPartFunction2->params.x);
-                            edEventPoint[n].hourFrom = ConvertTime(editPartFunction2->hourFrom);
-                            edEventPoint[n].hourTo = ConvertTime(editPartFunction2->hourTo);
-                            edEventPoint[n].mapFlag = editPartFunction2->mapFlag;
-                            if (!n2)
+                            sceVu0CopyVector(AddressOf(edEventPoint + point, point), AddressOf(editPartFunction2, point));
+                            sceVu0CopyVector(AddressOf(edEventPoint + point, turn), AddressOf(editPartFunction2, dir));
+                            edEventPoint[point].size.z = 10.0f;
+                            edEventPoint[point].size.y = 10.0f;
+                            edEventPoint[point].size.x = 10.0f;
+                            edEventPoint[point].param2 = fptosi(editPartFunction2->params.x);
+                            edEventPoint[point].hourFrom = ConvertTime(editPartFunction2->hourFrom);
+                            edEventPoint[point].hourTo = ConvertTime(editPartFunction2->hourTo);
+                            edEventPoint[point].mapFlag = editPartFunction2->mapFlag;
+                            if (!placed)
                             {
                                 *transformed = {40.0f, 50.0f, -80.0f, 1.0f};
                                 sceVu0UnitMatrix(rotation);
-                                sceVu0RotMatrixY(rotation, rotation, edEventPoint[n].turn.y);
+                                sceVu0RotMatrixY(rotation, rotation, edEventPoint[point].turn.y);
                                 sceVu0ApplyMatrix(transformed, rotation, transformed);
-                                sceVu0AddVector(AddressOf(edEventPoint + n, camera), transformed, AddressOf(edEventPoint + n, point));
+                                sceVu0AddVector(AddressOf(edEventPoint + point, camera), transformed, AddressOf(edEventPoint + point, point));
                             }
                         }
                         if (editPartFunction2->kind == 16)
                         {
-                            sceVu0CopyVector(AddressOf(edEventPoint + n, camera), AddressOf(editPartFunction2, point));
-                            n2 = 1;
+                            sceVu0CopyVector(AddressOf(edEventPoint + point, camera), AddressOf(editPartFunction2, point));
+                            placed = 1;
                         }
                         if (editPartFunction2->kind == 10)
-                            edEventPoint[n].side = 1;
+                            edEventPoint[point].side = 1;
                         if (editPartFunction2->kind == 11)
-                            edEventPoint[n].side = -1;
+                            edEventPoint[point].side = -1;
                         kind = editPartFunction2->kind;
                         if (kind == 10 || kind == 11)
-                            edEventPoint[n].param1 = fptosi(editPartFunction2->params.x);
+                            edEventPoint[point].param1 = fptosi(editPartFunction2->params.x);
                     }
                 }
             }
@@ -520,13 +520,13 @@ namespace dc::game
         {
             if (nPCharacter.address != (EdVillager + i).address)
             {
-                int n = EdVillager[i].on && EdVillager[i].homeReady;
-                if (n & 255 && EdVillager[i].talkVariants)
+                int wayOffset = EdVillager[i].on && EdVillager[i].homeReady;
+                if (wayOffset & 255 && EdVillager[i].talkVariants)
                 {
-                    n = distance << 4;
-                    int out = n + bytes.address + 256;
+                    wayOffset = distance << 4;
+                    int out = wayOffset + bytes.address + 256;
                     EdVillager[i].vtable->getPositionPtr(EdVillager + i, out);
-                    int delta = n + bytes.address + 416;
+                    int delta = wayOffset + bytes.address + 416;
                     sceVu0SubVector(delta, out, position);
                     Float distance2 = DistVector(delta);
                     edSetVillagerNextPosFrame->distances[distance] = distance2;
@@ -535,14 +535,14 @@ namespace dc::game
                 }
             }
         }
-        int n = 0;
+        int way = 0;
         Float y = edSetVillagerNextPosFrame->rotation.y;
         if (y >= 0.785398f && y < 2.356194f)
-            n = 1;
+            way = 1;
         if (y >= 2.356194f || y < -2.356194f)
-            n = 2;
+            way = 2;
         if (y >= -2.356194f && y < -0.785398f)
-            n = 3;
+            way = 3;
         edSetVillagerNextPosFrame->weights[0] = 40;
         edSetVillagerNextPosFrame->weights[1] = 20;
         edSetVillagerNextPosFrame->weights[2] = 5;
@@ -552,7 +552,7 @@ namespace dc::game
         edSetVillagerNextPosFrame->partsHere = CEditGround_GetParts(editGround, position->x, position->y, position->z);
         for (int weight = 0; turn(weight < 4); weight++)
         {
-            int i = weight + n;
+            int i = weight + way;
             if (i >= 4)
                 i -= 4;
             edSetVillagerNextPosFrame->dirAddr = int(AddressOf(edSetVillagerNextPosFrame, dirs[i]).address);
@@ -633,7 +633,7 @@ namespace dc::game
             CNPCharacter_SetWait(nPCharacter, 60);
             return;
         }
-        int i = weight + n;
+        int i = weight + way;
         if (i >= 4)
             i -= 4;
         sceVu0AddVector(seq, position, AddressOf(edSetVillagerNextPosFrame, dirs[i]));
@@ -724,14 +724,14 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<FMatrix> matrix(frame + 0x20);
-        Float f = farDist - nearDist;
+        Float depthScale = farDist - nearDist;
         mgRenderInfo().projection = projScaleX;
         mgRenderInfo().projScaleX = projScaleX;
         mgRenderInfo().projScaleY = projScaleX;
-        mgRenderInfo().depthScale = nearDist * farDist * Float(16699999) / f;
+        mgRenderInfo().depthScale = nearDist * farDist * Float(16699999) / depthScale;
         mgRenderInfo().screenCenterX = 2048.0f;
         mgRenderInfo().screenCenterY = 2048.0f;
-        mgRenderInfo().depthOffset = -(Float(16700000) * nearDist - 1.0f * farDist) / f;
+        mgRenderInfo().depthOffset = -(Float(16700000) * nearDist - 1.0f * farDist) / depthScale;
         mgRenderInfo().nearVecX = 0.0f;
         mgRenderInfo().nearVecY = 0.0f;
         mgRenderInfo().nearDist = nearDist;
@@ -750,18 +750,18 @@ namespace dc::game
         Float nearDist2 = mgRenderInfo().nearDist;
         Float farDist2 = mgRenderInfo().farDist;
         Float projScaleX2 = mgRenderInfo().projScaleX;
-        f = Float(2047) * nearDist2 / projScaleX2;
-        Float m = 2.0f * nearDist2 / (f + f);
+        depthScale = Float(2047) * nearDist2 / projScaleX2;
+        Float m = 2.0f * nearDist2 / (depthScale + depthScale);
         matrix->m00 = m;
         matrix->m11 = m;
-        Float f2 = farDist2 - nearDist2;
-        matrix->m22 = (farDist2 + nearDist2) / f2;
-        matrix->m32 = -2.0f * (farDist2 * nearDist2) / f2;
+        Float depthRange = farDist2 - nearDist2;
+        matrix->m22 = (farDist2 + nearDist2) / depthRange;
+        matrix->m32 = -2.0f * (farDist2 * nearDist2) / depthRange;
         matrix->m23 = 1.0f;
         matrix->m33 = 0.0f;
         sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, clipMatrix), matrix);
         sceVu0UnitMatrix(AddressOf(g_mgRenderInfo, screenMatrix));
-        Float screen = f * (projScaleX2 * 1.0f) / nearDist2;
+        Float screen = depthScale * (projScaleX2 * 1.0f) / nearDist2;
         mgRenderInfo().screen00 = screen;
         mgRenderInfo().screen11 = screen;
         mgRenderInfo().screen22 = (-Float(16700000) + 1.0f) / 2.0f;
@@ -850,10 +850,10 @@ namespace dc::game
     {
         mgRenderInfo().fogMin = fogMin;
         mgRenderInfo().fogMax = fogMax;
-        Float f = fogMin - fogMax;
-        Float f2 = fogFar - fogNear;
-        mgRenderInfo().fogOffset = (fogMin + fogMax + f * (fogFar + fogNear) / f2) / 2.0f;
-        mgRenderInfo().fogScale = -fogFar * fogNear * f / f2;
+        Float fogRange = fogMin - fogMax;
+        Float distRange = fogFar - fogNear;
+        mgRenderInfo().fogOffset = (fogMin + fogMax + fogRange * (fogFar + fogNear) / distRange) / 2.0f;
+        mgRenderInfo().fogScale = -fogFar * fogNear * fogRange / distRange;
         mgRenderInfo().fogR = fogR;
         mgRenderInfo().fogG = fogG;
         mgRenderInfo().fogB = fogB;
@@ -933,14 +933,14 @@ namespace dc::game
         out[2] = fptosi(transformed->z);
         if (clipped)
         {
-            Float f = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
+            Float fog = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
             Float fogMin = mgRenderInfo().fogMin;
-            if (fogMin > f)
-                f = fogMin;
+            if (fogMin > fog)
+                fog = fogMin;
             Float fogMax = mgRenderInfo().fogMax;
-            if (fogMax < f)
-                f = fogMax;
-            out[3] = fptosi(f);
+            if (fogMax < fog)
+                fog = fogMax;
+            out[3] = fptosi(fog);
         }
         if (transformed->x >= 0.0f)
         {
@@ -976,14 +976,14 @@ namespace dc::game
         out[2] = fptosi(transformed->z);
         if (clipped)
         {
-            Float f = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
+            Float fog = mgRenderInfo().fogOffset + mgRenderInfo().fogScale * z;
             Float fogMin = mgRenderInfo().fogMin;
-            if (fogMin > f)
-                f = fogMin;
+            if (fogMin > fog)
+                fog = fogMin;
             Float fogMax = mgRenderInfo().fogMax;
-            if (fogMax < f)
-                f = fogMax;
-            out[3] = fptosi(f);
+            if (fogMax < fog)
+                fog = fogMax;
+            out[3] = fptosi(fog);
         }
         if (transformed->x >= 0.0f)
         {
@@ -1036,14 +1036,14 @@ namespace dc::game
             vu0::sub(ctx, vf[25], vf[21], vf[11], 12);
             vu0::sub(ctx, vf[25], vf[12], vf[20], 13);
             vu0::sub(ctx, vf[25], vf[21], vf[12], 12);
-            int n = vu0::readControl(ctx, g_machine.rt, 16) & 192;
+            int clipFlags = vu0::readControl(ctx, g_machine.rt, 16) & 192;
             vu0::ftoi(vf[11], vf[11], 12, 4);
             vu0::ftoi(vf[11], vf[11], 2, 0);
             vu0::ftoi(vf[12], vf[12], 12, 4);
             vu0::ftoi(vf[12], vf[12], 2, 0);
             storeVector(vf[11], outMin.address);
             storeVector(vf[12], outMax.address);
-            result = !n;
+            result = !clipFlags;
         }
         else
         {
@@ -1082,7 +1082,7 @@ namespace dc::game
             vu0::sub(ctx, vf[25], vf[21], vf[11], 12);
             vu0::sub(ctx, vf[25], vf[12], vf[20], 13);
             vu0::sub(ctx, vf[25], vf[21], vf[12], 12);
-            int n = vu0::readControl(ctx, g_machine.rt, 16) & 192;
+            int clipFlags = vu0::readControl(ctx, g_machine.rt, 16) & 192;
             vu0::ftoi(vf[11], vf[11], 12, 4);
             vu0::ftoi(vf[11], vf[11], 2, 0);
             vu0::ftoi(vf[11], vf[31], 1, 0);
@@ -1091,7 +1091,7 @@ namespace dc::game
             vu0::ftoi(vf[12], vf[31], 1, 0);
             storeVector(vf[11], outMin.address);
             storeVector(vf[12], outMax.address);
-            result = !n;
+            result = !clipFlags;
         }
         if (!result)
             return 0;
@@ -1137,7 +1137,7 @@ namespace dc::game
         Pointer<ArgSpills> argSpills(frame + 0xb4);
         mGClipBoxFrame->ends[0] = Pointer<FVector>(r4 + 16);
         argSpills->r4 = r4;
-        int n = 63;
+        int allClipped = 63;
         for (int corner = 0; turn(corner < 8); corner++)
         {
             mGClipBoxFrame->corners[corner].w = 1.0f;
@@ -1147,8 +1147,8 @@ namespace dc::game
             int mGClipVertex = MGClipVertex(vector + corner);
             if (!mGClipVertex)
                 return 0;
-            n &= mGClipVertex;
-            if (!n)
+            allClipped &= mGClipVertex;
+            if (!allClipped)
                 return 0;
         }
         return 1;
@@ -1305,7 +1305,7 @@ namespace dc::game
     DC_FUNCTION(0x12d9a0, "MGSetWindowRect__Fv", void, MGSetWindowRect, ())
     {
         Frame<0x30> frame;
-        Pointer<uint64_t> value(frame + 0x28);
+        Pointer<uint64_t> scissor(frame + 0x28);
         mgWindowRect().x = 0;
         mgWindowRect().y = 0;
         mgWindowRect().width = 640;
@@ -1314,7 +1314,7 @@ namespace dc::game
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(vif1Packet, 64, *value);
+        sceVif1PkAddGsAD(vif1Packet, 64, *scissor);
         sceVif1PkCloseGifTag(vif1Packet);
         sceVif1PkCloseDirectCode(vif1Packet);
     }
@@ -1351,7 +1351,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> transformed(frame + 0x20);
-        int n = 0;
+        int clipFlags = 0;
         sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, worldToScreen), point);
         if (0.0f == transformed->w)
             transformed->w = 1.0f;
@@ -1360,34 +1360,34 @@ namespace dc::game
         transformed->y *= w;
         w = transformed->w;
         if (w < mgRenderInfo().nearDist)
-            n = 32;
+            clipFlags = 32;
         if (w > mgRenderInfo().farDist)
-            n |= 16;
+            clipFlags |= 16;
         if (w <= 0.0f)
         {
-            Float f = transformed->y - mgRenderInfo().screenCenterY;
-            if (f > -112.0f)
-                n |= 8;
-            if (f < 112.0f)
-                n |= 4;
-            f = transformed->x - mgRenderInfo().screenCenterX;
-            if (f > -320.0f)
-                n |= 2;
-            if (f < 320.0f)
-                return n | 1;
-            return n;
+            Float offCenter = transformed->y - mgRenderInfo().screenCenterY;
+            if (offCenter > -112.0f)
+                clipFlags |= 8;
+            if (offCenter < 112.0f)
+                clipFlags |= 4;
+            offCenter = transformed->x - mgRenderInfo().screenCenterX;
+            if (offCenter > -320.0f)
+                clipFlags |= 2;
+            if (offCenter < 320.0f)
+                return clipFlags | 1;
+            return clipFlags;
         }
-        Float f = transformed->y - mgRenderInfo().screenCenterY;
-        if (f < -112.0f)
-            n |= 8;
-        if (f > 112.0f)
-            n |= 4;
-        f = transformed->x - mgRenderInfo().screenCenterX;
-        if (f < -320.0f)
-            n |= 2;
-        if (f <= 320.0f)
-            return n;
-        return n | 1;
+        Float offCenter = transformed->y - mgRenderInfo().screenCenterY;
+        if (offCenter < -112.0f)
+            clipFlags |= 8;
+        if (offCenter > 112.0f)
+            clipFlags |= 4;
+        offCenter = transformed->x - mgRenderInfo().screenCenterX;
+        if (offCenter < -320.0f)
+            clipFlags |= 2;
+        if (offCenter <= 320.0f)
+            return clipFlags;
+        return clipFlags | 1;
     }
     DC_REPLACED(0x12ea40);
 
@@ -1473,24 +1473,24 @@ namespace dc::game
     // MGGetFBuffTex(sceGsTex0 *): a leaf (no calls).
     DC_FUNCTION(0x12f130, "MGGetFBuffTex__FP9sceGsTex0", void, MGGetFBuffTex, (Pointer<GsTex0Reg> gsTex0Reg))
     {
-        int n;
+        int drawEnv;
         if (*DBuffID)
-            n = AddressOf(g_mgDBuff, drawEnv1).address;
+            drawEnv = AddressOf(g_mgDBuff, drawEnv1).address;
         else
-            n = AddressOf(g_mgDBuff, drawEnv0).address;
-        gsTex0Reg->value = (uint64_t(*Pointer<uint8_t>(n + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(n + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(n) & 511) << 5)) | 0x228000000;
+            drawEnv = AddressOf(g_mgDBuff, drawEnv0).address;
+        gsTex0Reg->value = (uint64_t(*Pointer<uint8_t>(drawEnv + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(drawEnv + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(drawEnv) & 511) << 5)) | 0x228000000;
     }
     DC_REPLACED(0x12f130);
 
     // MGGetFBuffBackTex(sceGsTex0 *): a leaf (no calls).
     DC_FUNCTION(0x12f1a0, "MGGetFBuffBackTex__FP9sceGsTex0", void, MGGetFBuffBackTex, (Pointer<GsTex0Reg> gsTex0Reg))
     {
-        int n;
+        int drawEnv;
         if (*DBuffID)
-            n = AddressOf(g_mgDBuff, drawEnv0).address;
+            drawEnv = AddressOf(g_mgDBuff, drawEnv0).address;
         else
-            n = AddressOf(g_mgDBuff, drawEnv1).address;
-        gsTex0Reg->value = (uint64_t(*Pointer<uint8_t>(n + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(n + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(n) & 511) << 5)) | 0x228000000;
+            drawEnv = AddressOf(g_mgDBuff, drawEnv1).address;
+        gsTex0Reg->value = (uint64_t(*Pointer<uint8_t>(drawEnv + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(drawEnv + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(drawEnv) & 511) << 5)) | 0x228000000;
     }
     DC_REPLACED(0x12f1a0);
 
@@ -1502,8 +1502,8 @@ namespace dc::game
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
-        uint64_t n = (uint64_t(uint16_t(gsTex0Reg2->value) & 16383) << 32) | ((((uint64_t(*Pointer<uint16_t>(gsTex0Reg.address + 2)) << 54) >> 58) << 24) | (uint64_t(uint16_t(gsTex0Reg->value) & 16383) | (((gsTex0Reg->value << 44) >> 58) << 16)));
-        sceVif1PkAddGsAD(vif1Packet, 80, (((uint64_t(*Pointer<uint16_t>(gsTex0Reg2.address + 2)) << 54) >> 58) << 56) | ((((gsTex0Reg2->value << 44) >> 58) << 48) | n));
+        uint64_t bitBlt = (uint64_t(uint16_t(gsTex0Reg2->value) & 16383) << 32) | ((((uint64_t(*Pointer<uint16_t>(gsTex0Reg.address + 2)) << 54) >> 58) << 24) | (uint64_t(uint16_t(gsTex0Reg->value) & 16383) | (((gsTex0Reg->value << 44) >> 58) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 80, (((uint64_t(*Pointer<uint16_t>(gsTex0Reg2.address + 2)) << 54) >> 58) << 56) | ((((gsTex0Reg2->value << 44) >> 58) << 48) | bitBlt));
         sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(pixelOrder) << 59) | ((uint64_t(dstY) << 48) | ((uint64_t(dstX) << 32) | (uint64_t(intRect->x) | (uint64_t(intRect->y) << 16)))));
         sceVif1PkAddGsAD(vif1Packet, 82, uint64_t(intRect->w) | (uint64_t(intRect->h) << 32));
         sceVif1PkAddGsAD(vif1Packet, 83, 2);
@@ -1570,20 +1570,20 @@ namespace dc::game
             *dx = -8;
             *init_11 = 1;
         }
-        int n;
+        int ditherY;
         if (*VSyncField)
-            n = *dyy;
+            ditherY = *dyy;
         else
-            n = *dyy + 16;
+            ditherY = *dyy + 16;
         if (*over_vsync)
-            n = 0;
+            ditherY = 0;
         sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(gsTex0Reg2.address + 2)) << 54) >> 58) << 24) | (uint64_t((uint16_t(gsTex0Reg2->value) & 16383) >> 5) | (((gsTex0Reg2->value << 44) >> 58) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
         sceVif1PkAddGsAD(vif1Packet, 1, 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x) | (uint64_t(intRect->y) << 16));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(intRect2->x + 27648 + *dx)) | (uint64_t(intRect2->y + 30976 + n) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(intRect2->x + 27648 + *dx)) | (uint64_t(intRect2->y + 30976 + ditherY) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x + intRect->w) | (uint64_t(intRect->y + intRect->h) << 16));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(*dx + (intRect2->x + 27648 + intRect2->w))) | (uint64_t(n + (intRect2->y + intRect2->h + 30976)) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(*dx + (intRect2->x + 27648 + intRect2->w))) | (uint64_t(ditherY + (intRect2->y + intRect2->h + 30976)) << 16));
         sceVif1PkAddGsAD(*g_Vif1Packet, 63, 0);
         sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0x62)) << 54) >> 58) << 24) | (uint64_t((*gsTex0Reg3.as<uint16_t>() & 16383) >> 5) | (((gsTex0Reg3->value << 44) >> 58) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);

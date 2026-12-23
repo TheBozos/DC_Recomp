@@ -131,18 +131,18 @@ namespace dc::game
         World &w = world();
         static constexpr uint32_t kCallee[] = {0, 0x1dad200, 0x1dad1e0, 0x1dad200, 0x1dad1e0};
         int fadeRequest = opScript().fadeRequest;
-        int n = 0;
+        int scene = 0;
         for (int i = 4; i >= 1; i--)
         {
             if (fadeRequest == i)
             {
-                n = i;
+                scene = i;
                 break;
             }
         }
-        if (n)
+        if (scene)
         {
-            callAt<void>(kCallee[n], DispFade_2, n >= 3, Float(opScript().fadeTime));
+            callAt<void>(kCallee[scene], DispFade_2, scene >= 3, Float(opScript().fadeTime));
             opScript().fadeRequest = 0;
         }
         if (opScript().motionReading)
@@ -290,13 +290,13 @@ namespace dc::game
         }
         opMes1().centerX = opScript().messageX;
         opMes1().centerY = messageY;
-        int n = opMes1().frameX + (opMes1().frameWidth >> 1);
-        int tailTargetX = (n - opMes1().tailTargetX) >> 2;
-        opMes1().tailBaseX = n - tailTargetX;
+        int tailX = opMes1().frameX + (opMes1().frameWidth >> 1);
+        int tailTargetX = (tailX - opMes1().tailTargetX) >> 2;
+        opMes1().tailBaseX = tailX - tailTargetX;
         if (pointerX)
         {
-            n = tailTargetX / 3;
-            opMes1().tailLength = tailTargetX > 0 ? uint32_t(opMes1().tailLength + n) : uint32_t(opMes1().tailLength - n);
+            tailX = tailTargetX / 3;
+            opMes1().tailLength = tailTargetX > 0 ? uint32_t(opMes1().tailLength + tailX) : uint32_t(opMes1().tailLength - tailX);
         }
         if (opMes1().tailTargetY < opMes1().centerY)
             opMes1().tailBaseY = opMes1().frameY + 20;
@@ -342,8 +342,8 @@ namespace dc::game
                     w.opBSwingRest--;
                 else
                 {
-                    int64_t n = int64_t(motionFrame2);
-                    if (n >= 29 && n < 30)
+                    int64_t frameNo = int64_t(motionFrame2);
+                    if (frameNo >= 29 && frameNo < 30)
                     {
                         if (motionFrame < Float(387))
                             OpPlayVolPanSE(soundPos, 10.0f, 400.0f, 14, 21, 20);
@@ -351,7 +351,7 @@ namespace dc::game
                             OpPlayVolPanSE(soundPos, 10.0f, 400.0f, 14, 21, 32);
                         w.opBSwingRest = 4;
                     }
-                    else if (n >= 39 && n < 40)
+                    else if (frameNo >= 39 && frameNo < 40)
                     {
                         if (motionFrame < Float(387))
                             OpPlayVolPanSE(soundPos, 10.0f, 400.0f, 14, 21, 21);
@@ -390,13 +390,13 @@ namespace dc::game
                 w.opBCryRest--;
             else
             {
-                int64_t n = int64_t(motionFrame);
-                if (n >= 135 && n < 136)
+                int64_t frameNo = int64_t(motionFrame);
+                if (frameNo >= 135 && frameNo < 136)
                 {
                     OpPlayVolPanSE(soundPos2, 50.0f, 300.0f, 14, 21, 32);
                     w.opBCryRest = 5;
                 }
-                else if (n >= 145 && n < 146)
+                else if (frameNo >= 145 && frameNo < 146)
                 {
                     OpPlayVolPanSE(soundPos2, 50.0f, 300.0f, 14, 21, 33);
                     w.opBCryRest = 5;
@@ -930,30 +930,30 @@ namespace dc::game
         if (w.opDMotionStep == step2)
             return;
         w.opDMotionStep = step2;
-        uint32_t n;
+        uint32_t steps;
         if (step2 == 125)
-            n = 10;
+            steps = 10;
         else if (step2 == 115)
-            n = 10;
+            steps = 10;
         else if (step2 == 112)
-            n = 10;
+            steps = 10;
         else if (step2 == 109)
-            n = 10;
+            steps = 10;
         else if (step2 == 106)
-            n = 10;
+            steps = 10;
         else if (step2 == 123)
-            n = 20;
+            steps = 20;
         else if (step2 == 104)
-            n = 20;
+            steps = 20;
         else
         {
             if (step2 != 101)
                 return;
-            n = 20;
+            steps = 20;
         }
         Pointer<CCharacter> character = OpChara + step;
         CCharacter_ClothStep(character, -1);
-        for (int i = 0; turn(int64_t(i) < int64_t(n)); i++)
+        for (int i = 0; turn(int64_t(i) < int64_t(steps)); i++)
             CCharacter_ClothStep(character, 0);
     }
 
@@ -1207,8 +1207,8 @@ namespace dc::game
         do
         {
         } while (turn(ReadBGSync()));
-        for (uint32_t n = 0; n < 14; n++)
-            *Pointer<uint32_t>(values.address + kFiles1[int(n)]) = GetPackFile2(w.readBuffer, kFiles0[int(n)], 0);
+        for (uint32_t file = 0; file < 14; file++)
+            *Pointer<uint32_t>(values.address + kFiles1[int(file)]) = GetPackFile2(w.readBuffer, kFiles0[int(file)], 0);
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_LoadTextureBlock2(TexManager, -1, bytes);
         w.opObjCount = 0;
@@ -1349,21 +1349,21 @@ namespace dc::game
             OP_NornMapObj[i].category = 0;
             if (i == 7)
                 OP_NornMapObj[i].vtable->frameObjectOnOff(OP_NornMapObj + i, "flo_S", 0);
-            Float f = 10.0f * values2[i * 8];
-            Float f2 = 10.0f * asFloat(values[i * 8 + 23]);
+            Float turnDegrees = 10.0f * values2[i * 8];
+            Float height = 10.0f * asFloat(values[i * 8 + 23]);
             position[0] = (10.0f * asFloat(values[i * 8 + 22])).bits;
-            position[1] = f2.bits;
-            position[2] = f.bits;
+            position[1] = height.bits;
+            position[2] = turnDegrees.bits;
             OP_NornMapObj[i].vtable->setPositionVec(OP_NornMapObj + i, position);
             Double radZ = 3.141592653589793 * Double(values3[i * 8 + 1]) / Double(180);
             (void)Float(radZ);
             Double radY = 3.141592653589793 * Double(values3[i * 8]) / Double(180);
             (void)Float(radY);
-            f = values2[i * 8 + 1];
-            values4[0] = Float(3.141592653589793 * Double(f) / Double(180)).bits;
+            turnDegrees = values2[i * 8 + 1];
+            values4[0] = Float(3.141592653589793 * Double(turnDegrees) / Double(180)).bits;
             values4[1] = Float(radY).bits;
             values4[2] = Float(radZ).bits;
-            callAt<void>(OP_NornMapObj[i].vtable->setRotationVec, OP_NornMapObj + i, values4, Float(f));
+            callAt<void>(OP_NornMapObj[i].vtable->setRotationVec, OP_NornMapObj + i, values4, Float(turnDegrees));
         }
         CCharacter_LoadPackData(OpChara + 22, w.readBuffer, "buterfly.cfg", CharaDataBuffer + 6, 0);
         CFrameAttr_construct(frameAttributes2);
@@ -1385,12 +1385,12 @@ namespace dc::game
         CSound_SetReverb(CSnd, 0, 4, 30);
         CSound_SetReverb(CSnd, 1, 2, 5);
         CSound_LoadSoundFileFromPack(CSnd, "o04b.txt", w.readBuffer);
-        uint32_t n = 0;
+        uint32_t volumeNo = 0;
         for (;;)
         {
-            CSound_SetVol(CSnd, kVolumes0[int(n)], 256);
-            n++;
-            if (n >= 4)
+            CSound_SetVol(CSnd, kVolumes0[int(volumeNo)], 256);
+            volumeNo++;
+            if (volumeNo >= 4)
             {
                 opScript().initAct = 0;
                 return;
@@ -1749,89 +1749,89 @@ namespace dc::game
         // The fullscreen rects (at, at + 0x10: 0, 0, 640, 448) and the vif1 packet.
         w.opBScene = Cam[w.opDancerScene].rootFrame.address;
         int step = opScript().step;
-        Float f;
+        Float nearDist;
         Float farDist;
         Float projScaleX;
         if (step == 126)
         {
-            f = 20.0f;
+            nearDist = 20.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 20.0f, farDist);
         }
         else if (step == 118)
         {
-            f = 20.0f;
+            nearDist = 20.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 20.0f, farDist);
         }
         else if (step == 115)
         {
-            f = 20.0f;
+            nearDist = 20.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 20.0f, farDist);
         }
         else if (step == 125)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 123)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 121)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 113)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 112)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 108)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 107)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else if (step == 106)
         {
-            f = 1.0f;
+            nearDist = 1.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 1.0f, farDist);
         }
         else
         {
-            f = 8.0f;
+            nearDist = 8.0f;
             farDist = Float(65535);
             projScaleX = mgRenderInfo().projScaleX;
             MGSetRenderInfo(projScaleX, 8.0f, farDist);
@@ -1847,7 +1847,7 @@ namespace dc::game
             sceVu0CopyVector(color, ambientlight);
             color->w = Float(w.opDAmbient);
             MGSetAmbient(color);
-            callAt<void>(OP_NornMapObj->vtable->draw, OP_NornMapObj, Float(projScaleX), Float(f), Float(farDist));
+            callAt<void>(OP_NornMapObj->vtable->draw, OP_NornMapObj, Float(projScaleX), Float(nearDist), Float(farDist));
             MGSetAmbient(ambientlight);
         }
         else
@@ -2022,7 +2022,7 @@ namespace dc::game
     {
         Frame<0x210> frame;
         Pointer<OpCInitProcess3Frame> opCInitProcess3Frame(frame + 0x0);
-        Pointer<uint32_t> value(frame + 0x64);
+        Pointer<uint32_t> packSize(frame + 0x64);
         Pointer<FrameAttributes> frameAttributes(frame + 0x70);
         Pointer<FrameAttributes> frameAttributes2(frame + 0xd0);
         Pointer<FrameAttributes> frameAttributes3(frame + 0x130);
@@ -2054,7 +2054,7 @@ namespace dc::game
         opCInitProcess3Frame->textures[2].name = GetPackFile2(w.readBuffer, "tukikage.img", 0);
         opCInitProcess3Frame->textures[2].slot = 10;
         opCInitProcess3Frame->textures[2].value = 0;
-        *value = 0;
+        *packSize = 0;
         CTextureManager_LoadTextureBlock2(TexManager, 10, AddressOf(opCInitProcess3Frame, textures[0]));
         opCInitProcess3Frame->textures[0].name = GetPackFile2(w.readBuffer, "c08a01.img", 0);
         opCInitProcess3Frame->textures[0].slot = 15;
@@ -2540,7 +2540,7 @@ namespace dc::game
         static constexpr int kFiles0[] = {0x1ddfb38, 0x1ddfb48, 0x1ddfb58, 0x1ddfb68, 0x1ddfb78, 0x1ddfb88,
             0x1ddfb98};
         static constexpr int kFiles1[] = {92, 104, 116, 128, 140, 152, 164};
-        uint32_t n = 0;
+        uint32_t file = 0;
         // GetPackFile(the load buffer, name, 0).
         // CCharacter::LoadPackData(chara, the load buffer, name, the allocator).
         // CSound::SetVol(the sound, n, 0x100).
@@ -2552,17 +2552,17 @@ namespace dc::game
             CTextureManager_DeleteTextureBlock(TexManager, i);
         CTextureManager_CleanUpBuffer(TexManager);
         copyBlock(AddressOf(opDInitProcessFrame, textures[0]), 0x1ddad60, 108, 32);
-        int n2 = 0;
+        int nameOffset = 0;
         do
         {
-            int packFile = GetPackFile2(w.readBuffer, kFiles0[int(n)], 0);
-            if (!n)
+            int packFile = GetPackFile2(w.readBuffer, kFiles0[int(file)], 0);
+            if (!file)
                 i = frame + 0x5c;
-            else if (n == 1)
-                n2 = frame + 0x68;
-            *Pointer<uint32_t>(values.address + kFiles1[int(n)]) = packFile;
-            n++;
-        } while (n < 7);
+            else if (file == 1)
+                nameOffset = frame + 0x68;
+            *Pointer<uint32_t>(values.address + kFiles1[int(file)]) = packFile;
+            file++;
+        } while (file < 7);
         CTextureManager_LoadTextureBlock2(TexManager, -1, AddressOf(opDInitProcessFrame, textures[0]));
         opDInitProcessFrame->textures[0].name = GetPackFile2(w.readBuffer, "c01d01.img", 0);
         opDInitProcessFrame->textures[0].slot = 1;
@@ -2570,7 +2570,7 @@ namespace dc::game
         Member(OpDInitProcessFrame, textures[1].name, uint32_t(i)) = GetPackFile2(w.readBuffer, "c01d01an.img", 0);
         opDInitProcessFrame->textures[1].slot = 1;
         opDInitProcessFrame->textures[1].value = 0;
-        Member(OpDInitProcessFrame, textures[2].name, uint32_t(n2)) = 0;
+        Member(OpDInitProcessFrame, textures[2].name, uint32_t(nameOffset)) = 0;
         CTextureManager_LoadTextureBlock2(TexManager, 1, AddressOf(opDInitProcessFrame, textures[0]));
         opDInitProcessFrame->textures[0].name = GetPackFile2(w.readBuffer, "c03c01.img", 0);
         opDInitProcessFrame->textures[0].slot = 2;
@@ -2820,33 +2820,33 @@ namespace dc::game
             MGSetAmbient(color3);
             CCharacter_Draw(OpChara + 7);
             DancerShadow();
-            int n;
+            int fogSteps;
             switch (opScript().step)
             {
             case 0:
-                n = 28;
+                fogSteps = 28;
                 break;
             case 3:
             case 7:
             case 8:
             case 39:
             case 43:
-                n = 30;
+                fogSteps = 30;
                 break;
             case 9:
-                n = 25;
+                fogSteps = 25;
                 break;
             case 10:
-                n = 15;
+                fogSteps = 15;
                 break;
             case 45:
-                n = 14;
+                fogSteps = 14;
                 break;
             default:
-                n = 35;
+                fogSteps = 35;
                 break;
             }
-            for (int i = 1; turn(i < n); i++)
+            for (int i = 1; turn(i < fogSteps); i++)
             {
                 Pointer<CFrame> rootFrame = OpChara[7].rootFrame;
                 CFrame_SetPosition2(rootFrame, DancerPos[i].x, DancerPos[i].y, DancerPos[i].z);
@@ -2895,10 +2895,10 @@ namespace dc::game
             Float h = 128.0f + opATitleScale;
             fptosi(h);
             fptosi(h);
-            Float f = opATitleScale / 2.0f;
-            Float y = 10.0f - f;
+            Float halfTitle = opATitleScale / 2.0f;
+            Float y = 10.0f - halfTitle;
             fptosi(y);
-            *dest = {fptosi(272.0f - f), fptosi(y), fptosi(h), fptosi(h)};
+            *dest = {fptosi(272.0f - halfTitle), fptosi(y), fptosi(h), fptosi(h)};
             int vif1Packet = GetVif1Packet();
             set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "ex", -1), dest, source, alpha & 255);
             if (!world().opATitleGrowing)
@@ -3059,25 +3059,25 @@ namespace dc::game
                 blue2 = fromUnsigned(whole);
                 MGSetBGColor2(red2, green2, blue2, 128.0f);
             }
-            Float value = g_argValBuff_2[opScriptArgs].values[0];
-            if (teigiFarClip().tagId == fptosi(value))
+            Float tag = g_argValBuff_2[opScriptArgs].values[0];
+            if (teigiFarClip().tagId == fptosi(tag))
             {
                 frameAttributes->byte0D = 1;
                 frameAttributes->word10 = g_argValBuff_2[opScriptArgs].values[1].bits;
             }
-            if (teigiLightCol().tagId == fptosi(value))
+            if (teigiLightCol().tagId == fptosi(tag))
             {
-                int n = fptosi(g_argValBuff_2[opScriptArgs].values[7]);
+                int lightNo = fptosi(g_argValBuff_2[opScriptArgs].values[7]);
                 direction->x = g_argValBuff_2[opScriptArgs].values[1];
                 direction->y = g_argValBuff_2[opScriptArgs].values[2];
                 direction->z = g_argValBuff_2[opScriptArgs].values[3];
                 sceVu0Normalize(direction, direction);
-                Element(TitleLightSet, dirX, ((n - 1) << 2) + light.address) = direction->x;
-                Element(TitleLightSet, dirY, uint32_t(((n - 1) << 2) + AddressOf(light, m10).address)) = direction->y;
-                Element(TitleLightSet, dirZ, uint32_t(((n - 1) << 2) + AddressOf(light, m20).address)) = direction->z;
-                Member(TitleLightSet, colours[0].x, (lightcolor + (n - 1) * 4).address) = g_argValBuff_2[opScriptArgs].values[4];
-                Member(TitleLightSet, colours[0].y, uint32_t((lightcolor + ((n - 1) * 4 + 1)).address)) = g_argValBuff_2[opScriptArgs].values[5];
-                Member(TitleLightSet, colours[0].z, uint32_t((lightcolor + ((n - 1) * 4 + 2)).address)) = g_argValBuff_2[opScriptArgs].values[6];
+                Element(TitleLightSet, dirX, ((lightNo - 1) << 2) + light.address) = direction->x;
+                Element(TitleLightSet, dirY, uint32_t(((lightNo - 1) << 2) + AddressOf(light, m10).address)) = direction->y;
+                Element(TitleLightSet, dirZ, uint32_t(((lightNo - 1) << 2) + AddressOf(light, m20).address)) = direction->z;
+                Member(TitleLightSet, colours[0].x, (lightcolor + (lightNo - 1) * 4).address) = g_argValBuff_2[opScriptArgs].values[4];
+                Member(TitleLightSet, colours[0].y, uint32_t((lightcolor + ((lightNo - 1) * 4 + 1)).address)) = g_argValBuff_2[opScriptArgs].values[5];
+                Member(TitleLightSet, colours[0].z, uint32_t((lightcolor + ((lightNo - 1) * 4 + 2)).address)) = g_argValBuff_2[opScriptArgs].values[6];
                 MGSetPLight(light, lightcolor);
             }
             if (teigiAmbient().tagId == fptosi(g_argValBuff_2[opScriptArgs].values[0]))
@@ -3106,8 +3106,8 @@ namespace dc::game
                 MGSetFogParm(opFogRate().fogNear, opFogRate().fogFar, w.opFogColour[0], w.opFogColour[1], w.opFogColour[2], opFogRate().fogParam2, opFogRate().fogParam3);
                 frameAttributes->renderByte = 1;
             }
-            value = g_argValBuff_2[opScriptArgs].values[0];
-            if (teigiEditFog().tagId == fptosi(value))
+            tag = g_argValBuff_2[opScriptArgs].values[0];
+            if (teigiEditFog().tagId == fptosi(tag))
             {
                 opEditFogRate().x = g_argValBuff_2[opScriptArgs].values[1];
                 opEditFogRate().y = g_argValBuff_2[opScriptArgs].values[2];
@@ -3118,7 +3118,7 @@ namespace dc::game
                 w.opMdsTagE00[2] = fptoui(g_argValBuff_2[opScriptArgs].values[5]);
                 frameAttributes->renderByte = 1;
             }
-            if (teigiPLight().tagId == fptosi(value))
+            if (teigiPLight().tagId == fptosi(tag))
             {
                 int opScriptEntries = w.opScriptEntries;
                 pointLight[opScriptEntries].used = 1;
@@ -3133,7 +3133,7 @@ namespace dc::game
                 pointLight[opScriptEntries].value9 = g_argValBuff_2[opScriptArgs].values[9];
                 w.opScriptEntries++;
             }
-            if (teigiGrd().tagId == fptosi(value))
+            if (teigiGrd().tagId == fptosi(tag))
             {
                 strcpy(file, "sim:");
                 strcat(file, argStrBuff_2 + opScriptArgs);
@@ -3340,10 +3340,10 @@ namespace dc::game
                 CFrame_SetRotation(Element(OpMdsFrames, frames, (ColModel + w.opMdsCount610).address), 3.1415927f * g_argValBuff_2[opScriptArgs].values[5] / 180.0f, 3.1415927f * g_argValBuff_2[opScriptArgs].values[6] / 180.0f, 3.1415927f * g_argValBuff_2[opScriptArgs].values[7] / 180.0f);
                 w.opMdsCount610++;
             }
-            value = g_argValBuff_2[opScriptArgs].values[0];
-            if (teigiProjection().tagId == fptosi(value))
+            tag = g_argValBuff_2[opScriptArgs].values[0];
+            if (teigiProjection().tagId == fptosi(tag))
                 w.opMdsTagFA8 = g_argValBuff_2[opScriptArgs].values[1].bits;
-            if (teigiObjRot().tagId == fptosi(value))
+            if (teigiObjRot().tagId == fptosi(tag))
             {
                 int opObjAnimeCount = w.opObjAnimeCount;
                 OBJ_ANIME_SEQ_Initialize(OP_AnimeSeq + opObjAnimeCount);
@@ -3360,8 +3360,8 @@ namespace dc::game
                 InitObjAnime(frames, OP_AnimeSeq + w.opObjAnimeCount);
                 w.opObjAnimeCount++;
             }
-            value = g_argValBuff_2[opScriptArgs].values[0];
-            if (teigiFire().tagId == fptosi(value))
+            tag = g_argValBuff_2[opScriptArgs].values[0];
+            if (teigiFire().tagId == fptosi(tag))
             {
                 int opObjCount = w.opObjCount;
                 OP_FirePosition[opObjCount].x = g_argValBuff_2[opScriptArgs].values[1];
@@ -3371,7 +3371,7 @@ namespace dc::game
                 OP_FireFlg[opObjCount] = fptosi(g_argValBuff_2[opScriptArgs].values[5]);
                 w.opObjCount++;
             }
-            if (*TEIGI_DEF_ENDS_2 == fptosi(value))
+            if (*TEIGI_DEF_ENDS_2 == fptosi(tag))
                 w.opMdsTagCount++;
         }
     }
@@ -4229,7 +4229,7 @@ namespace dc::game
     {
         Frame<0x130> frame;
         Pointer<MajinBeemProcessFrame> majinBeemProcessFrame(frame + 0x0);
-        Pointer<uint64_t> value(frame + 0x80);
+        Pointer<uint64_t> lodBias(frame + 0x80);
         Pointer<FMatrix> lWMatrix(frame + 0x90);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FMatrix> lWMatrix2(frame + 0xe0);
@@ -5264,10 +5264,10 @@ namespace dc::game
                 else
                 {
                     int flag = 0;
-                    int n = int8_t(*bytes);
-                    if (n == 45)
+                    int letter = int8_t(*bytes);
+                    if (letter == 45)
                         flag = 1;
-                    if ((n < 48 || n >= 58) && !flag)
+                    if ((letter < 48 || letter >= 58) && !flag)
                         return -1;
                     Float number = Float(atof(bytes));
                     g_argValBuff_2[int(w.opScriptArgs)].values[argCount + 1] = number;
@@ -5280,8 +5280,8 @@ namespace dc::game
                             checkArg_title3++;
                             flag = 1;
                         }
-                        n = script[checkArg_title3];
-                        if (n >= 48 && n < 58)
+                        letter = script[checkArg_title3];
+                        if (letter >= 48 && letter < 58)
                         {
                             checkArg_title3++;
                             flag = 1;
@@ -5313,10 +5313,10 @@ namespace dc::game
                 else
                 {
                     int flag = 0;
-                    int n = int8_t(*bytes);
-                    if (n == 45)
+                    int letter = int8_t(*bytes);
+                    if (letter == 45)
                         flag = 1;
-                    if ((n < 48 || n >= 58) && !flag)
+                    if ((letter < 48 || letter >= 58) && !flag)
                         return -1;
                     Float number = Float(atof(bytes));
                     g_argValBuff_2[int(w.opScriptArgs)].values[argCount + 1] = number;
@@ -5329,8 +5329,8 @@ namespace dc::game
                             checkArg_title2++;
                             flag = 1;
                         }
-                        n = script[checkArg_title2];
-                        if (n >= 48 && n < 58)
+                        letter = script[checkArg_title2];
+                        if (letter >= 48 && letter < 58)
                         {
                             checkArg_title2++;
                             flag = 1;
@@ -5355,9 +5355,9 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db87d0, "FaceChange__Fi", void, FaceChange, (int actor))
     {
         Frame<0xe0> frame;
-        Pointer<Quad> value(frame + 0xb0);
+        Pointer<Quad> faceVector(frame + 0xb0);
         World &w = world();
-        copyBytes(value, 0x1dd67e0, 16);
+        copyBytes(faceVector, 0x1dd67e0, 16);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, face[actor].texIdA, -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, face[actor].texIdB, -1);
         if (!texture)
@@ -5952,7 +5952,7 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x40);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x4c);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0x58);
-        Pointer<uint32_t> value(frame + 0xf0);
+        Pointer<uint32_t> packSize(frame + 0xf0);
         Pointer<FrameAttributes> frameAttributes(frame + 0x100);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x160);
         Pointer<FrameAttributes> frameAttributes3(frame + 0x1c0);
@@ -6178,15 +6178,15 @@ namespace dc::game
         MGSetGsZBUF(gsZbufReg);
         sceVu0CopyVector(self, place);
         int roll = rand();
-        int n = level * 5;
-        n *= 40;
-        int n2 = level * 5;
-        n2 *= 20;
-        self->trail[0].x += Float(n2 - roll % n) / 100.0f;
+        int range = level * 5;
+        range *= 40;
+        int half = level * 5;
+        half *= 20;
+        self->trail[0].x += Float(half - roll % range) / 100.0f;
         roll = rand();
-        self->trail[0].y += Float(n2 - roll % n) / 100.0f;
+        self->trail[0].y += Float(half - roll % range) / 100.0f;
         roll = rand();
-        self->trail[0].z += Float(n2 - roll % n) / 100.0f;
+        self->trail[0].z += Float(half - roll % range) / 100.0f;
         int level2 = 0;
         for (;;)
         {
@@ -6233,11 +6233,11 @@ namespace dc::game
                     }
                 }
                 roll = rand();
-                pos->x += Float(n2 - roll % n) / 100.0f;
+                pos->x += Float(half - roll % range) / 100.0f;
                 int roll2 = rand();
-                pos->y += Float(n2 - roll2 % n) / 100.0f;
+                pos->y += Float(half - roll2 % range) / 100.0f;
                 roll2 = rand();
-                pos->z += Float(n2 - roll2 % n) / 100.0f;
+                pos->z += Float(half - roll2 % range) / 100.0f;
                 if (MGRotTransPers3DSprite(intVector, intVector2, pos, alpha, height, 0) == 1)
                 {
                     *intVector3 = {intVector2->x, intVector->y, intVector->z};
@@ -6687,10 +6687,10 @@ namespace dc::game
         int start = textPos;
         for (int arg = 0; turn(arg < scriptCommand->argCount); arg++)
         {
-            int n = scriptCommand->argTypes[arg];
-            if (n != 2)
+            int kindOrLetter = scriptCommand->argTypes[arg];
+            if (kindOrLetter != 2)
             {
-                if (n == 1)
+                if (kindOrLetter == 1)
                 {
                     if (text[start] != 44)
                         return -1;
@@ -6710,10 +6710,10 @@ namespace dc::game
                     else
                     {
                         int flag = 0;
-                        n = int8_t(*bytes);
-                        if (n == 45)
+                        kindOrLetter = int8_t(*bytes);
+                        if (kindOrLetter == 45)
                             flag = 1;
-                        if ((n < 48 || n >= 58) && !flag)
+                        if ((kindOrLetter < 48 || kindOrLetter >= 58) && !flag)
                             return -1;
                         self->args[arg] = Float(atof(bytes));
                         int i;
@@ -6725,8 +6725,8 @@ namespace dc::game
                                 at++;
                                 flag = 1;
                             }
-                            n = text[at];
-                            if (n >= 48 && n < 58)
+                            kindOrLetter = text[at];
+                            if (kindOrLetter >= 48 && kindOrLetter < 58)
                             {
                                 at++;
                                 flag = 1;
@@ -6758,10 +6758,10 @@ namespace dc::game
                 else
                 {
                     int flag = 0;
-                    n = int8_t(*bytes);
-                    if (n == 45)
+                    kindOrLetter = int8_t(*bytes);
+                    if (kindOrLetter == 45)
                         flag = 1;
-                    if ((n < 48 || n >= 58) && !flag)
+                    if ((kindOrLetter < 48 || kindOrLetter >= 58) && !flag)
                         return -1;
                     self->args[arg] = Float(atof(bytes));
                     int i;
@@ -6773,8 +6773,8 @@ namespace dc::game
                             start++;
                             flag = 1;
                         }
-                        n = text[start];
-                        if (n >= 48 && n < 58)
+                        kindOrLetter = text[start];
+                        if (kindOrLetter >= 48 && kindOrLetter < 58)
                         {
                             start++;
                             flag = 1;
@@ -6809,12 +6809,12 @@ namespace dc::game
                 i++;
                 flag = 0;
             }
-            int n = text[i];
-            if (n == 32)
+            int letter = text[i];
+            if (letter == 32)
                 flag = 0;
-            if (n == 9)
+            if (letter == 9)
                 flag = 0;
-            if (n == 10)
+            if (letter == 10)
             {
                 i++;
                 flag = 0;
@@ -6828,8 +6828,8 @@ namespace dc::game
             {
                 for (;;)
                 {
-                    n = text[i];
-                    if (n == 10 || n == 13)
+                    letter = text[i];
+                    if (letter == 10 || letter == 13)
                         break;
                     loopTurned();
                     i++;
@@ -6978,9 +6978,9 @@ namespace dc::game
                 direction->y = 0.0f;
                 direction->z = pos->z - self->pos[i].z;
                 sceVu0Normalize(direction, direction);
-                Float f = 7.0f * Float(i);
-                direction->x *= f + Float(self->phase[i]);
-                direction->z *= f + Float(self->phase[i]);
+                Float push = 7.0f * Float(i);
+                direction->x *= push + Float(self->phase[i]);
+                direction->z *= push + Float(self->phase[i]);
                 *pos2 = {direction->x + self->pos[i].x, direction->y + self->pos[i].y, direction->z + self->pos[i].z, 1.0f};
                 Float size = self->size[i];
                 if (MGRotTransPers3DSprite(intVector, intVector2, pos2, size, size / 2.0f, 0) == 1)

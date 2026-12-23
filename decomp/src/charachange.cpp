@@ -21,11 +21,11 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
-        Pointer<uint64_t> value(frame + 0x70);
+        Pointer<uint64_t> lodBias(frame + 0x70);
         World &w = world();
         uint64_t dword = quickChangeTexInit().dword10;
         copyBytes(textureFileEntry, 0x294230, 16);
-        *value = dword;
+        *lodBias = dword;
         textureFileEntry->slot = ccCursor;
         CTextureManager_DeleteTextureBlock(TexManager, ccCursor);
         CTextureManager_CleanUpTextureList(TexManager);
@@ -104,7 +104,7 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x20);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x2c);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0x50);
-        Pointer<uint64_t> value(frame + 0x60);
+        Pointer<uint64_t> lodBias(frame + 0x60);
         World &w = world();
         if (!ReadBGSync() && !w.ccStep)
         {
@@ -153,7 +153,7 @@ namespace dc::game
             CTextureManager_CleanUpTextureList(TexManager);
             uint64_t dword = charaChangeTexInit().dword10;
             copyBytes(textureFileEntry3, 2704000, 16);
-            *value = dword;
+            *lodBias = dword;
             textureFileEntry3->slot = w.ccCursor;
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry3);
         }
@@ -424,27 +424,27 @@ namespace dc::game
                 if (step == 5 || step == 6)
                 {
                     w.ccRate += Float(changeMenu().stepFrames);
-                    Float f = charCount / 20.0f;
+                    Float turnSpeed = charCount / 20.0f;
                     if (changeMenu().turnDir < 0.0f)
-                        f = -f;
+                        turnSpeed = -turnSpeed;
                     for (int charCount2 = 0; turn(charCount2 < changeMenu().charCount); charCount2++)
                     {
-                        Float f2 = 3.1415927f + (charCount * Float(g_ChangeMenu->ringSlot[charCount2]) + f * Float(changeMenu().stepFrames));
-                        g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(f2));
-                        g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(f2));
+                        Float ringAngle = 3.1415927f + (charCount * Float(g_ChangeMenu->ringSlot[charCount2]) + turnSpeed * Float(changeMenu().stepFrames));
+                        g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(ringAngle));
+                        g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(ringAngle));
                     }
                 }
             }
             else
             {
-                Float f = charCount / 20.0f;
+                Float turnSpeed = charCount / 20.0f;
                 if (changeMenu().turnDir < 0.0f)
-                    f = -f;
+                    turnSpeed = -turnSpeed;
                 for (int charCount2 = 0; turn(charCount2 < changeMenu().charCount); charCount2++)
                 {
-                    Float f2 = 3.1415927f + (charCount * Float(g_ChangeMenu->ringSlot[charCount2]) + f * changeMenu().stepTimer);
-                    g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(f2));
-                    g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(f2));
+                    Float ringAngle = 3.1415927f + (charCount * Float(g_ChangeMenu->ringSlot[charCount2]) + turnSpeed * changeMenu().stepTimer);
+                    g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(ringAngle));
+                    g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(ringAngle));
                 }
             }
             Pointer<CTexture> ccTexture = w.ccTexture;
@@ -452,7 +452,7 @@ namespace dc::game
             {
                 Float x = Float(w.ccPlaceX) + g_ChangeMenu->ringPos[charCount2].x;
                 Float y = Float(w.ccPlaceY) + g_ChangeMenu->ringPos[charCount2].y;
-                int n = 128;
+                int shade = 128;
                 int x2 = charCount2 * 48;
                 int y2 = 0;
                 if (charCount2 >= 3)
@@ -461,11 +461,11 @@ namespace dc::game
                     y2 = 48;
                 }
                 if (w.ccStatus && w.ccStatus->hp[charCount2] <= 0)
-                    n = 64;
+                    shade = 64;
                 *source = {x2, y2, 48, 48};
                 *dest = {fptosi(x), fptosi(y), 48, 48};
-                n &= 255;
-                DrawMenu2DSprite2(ccTexture, dest, source, n, n, n, alpha);
+                shade &= 255;
+                DrawMenu2DSprite2(ccTexture, dest, source, shade, shade, shade, alpha);
             }
             step = changeMenu().step;
             if (step != 6 && step != 5 && step != 3 && step != 4)

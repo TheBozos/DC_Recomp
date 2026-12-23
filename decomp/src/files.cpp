@@ -33,13 +33,13 @@ namespace dc::game
         Pointer<NameTree> fileTree = world().fileTree;
         for (;;)
         {
-            int n = *text2;
-            if (!n)
+            int letter = *text2;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(uint8_t(n)) != 47)
+            if (int8_t(uint8_t(letter)) != 47)
             {
-                *bytes = n;
+                *bytes = letter;
                 text2++;
                 bytes++;
             }
@@ -120,7 +120,7 @@ namespace dc::game
         Frame<0x1b0> frame;
         Pointer<char> text(frame + 0xb0);
         World &w = world();
-        uint32_t n = size;
+        uint32_t dataEnd = size;
         int name2 = tree + size - 1;
         w.fileTree = Pointer<NameTree>(tree);
         *Pointer<uint32_t>(tree + 12) = 0;
@@ -135,7 +135,7 @@ namespace dc::game
         {
             if (fileCount >= w.fileCount)
             {
-                printf("file header size = %d\n", n - (name2 - dataHead));
+                printf("file header size = %d\n", dataEnd - (name2 - dataHead));
                 return;
             }
             loopTurned();
@@ -360,11 +360,11 @@ namespace dc::game
         int address = mapPartsInfo.address;
         for (;;)
         {
-            int n = *mapPartsInfo;
-            if (!n)
+            int letter = *mapPartsInfo;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 47)
+            if (int8_t(letter) == 47)
                 address = int((mapPartsInfo + 1).address);
             mapPartsInfo++;
         }
@@ -498,11 +498,11 @@ namespace dc::game
         int address = fileName.address;
         for (;;)
         {
-            int n = *fileName;
-            if (!n)
+            int letter = *fileName;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 47)
+            if (int8_t(letter) == 47)
                 address = int((fileName + 1).address);
             fileName++;
         }

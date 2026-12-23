@@ -79,15 +79,15 @@ namespace dc::game
         int topRow = eventItemSelect().topRow;
         Float eventItemY = w.eventItemY;
         w.eventItemRows = fptosi(56.0f + eventItemY - Float(topRow * 40));
-        int n = w.eventItemPack->size / 5;
-        if (n <= 0)
-            n = 1;
-        int n2 = fptosi(68.0f * Float(topRow));
-        Float f = 60.0f + eventItemY;
-        w.eventItemScroll = f + Float(n2 / n);
+        int rows = w.eventItemPack->size / 5;
+        if (rows <= 0)
+            rows = 1;
+        int scroll = fptosi(68.0f * Float(topRow));
+        Float listTop = 60.0f + eventItemY;
+        w.eventItemScroll = listTop + Float(scroll / rows);
         int cursor = eventItemSelect().cursor;
         w.eventItemCursorX = 6.0f + w.eventItemX + Float((cursor + 5) % 5 * 7 * 6);
-        w.eventItemCursorY = f + Float((cursor - topRow * 5) / 5 * 40);
+        w.eventItemCursorY = listTop + Float((cursor - topRow * 5) / 5 * 40);
         eventItemSelect().fade = 2;
         w.eventItemLoaded = 0;
     }
@@ -100,9 +100,9 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0xb0);
         Pointer<IntRect> intRect2(frame + 0xd0);
         int h = int8_t(kakudai_tate_lang[kind]);
-        int n = int8_t(kakudai_yoko_lang[kind]);
+        int rows = int8_t(kakudai_yoko_lang[kind]);
         DrawEventAndFishMenuBoard_Ver(tex, Rect(x + 28, y, 210, h), 28, 210, kind, alpha);
-        int w = n + 6;
+        int w = rows + 6;
         *intRect = {x + 8 - w, y, 20, h};
         DrawEventAndFishMenuBoard_Ver(tex, Rect(x + 28 - w, y, w, h), 20, 6, kind, alpha);
         DrawEventAndFishMenuBoard_Ver(tex, intRect, 0, 20, kind, alpha);
@@ -110,13 +110,13 @@ namespace dc::game
         *intRect2 = {x2 + w, y, 32, h};
         DrawEventAndFishMenuBoard_Ver(tex, Rect(x2, y, w, h), 236, 6, kind, alpha);
         DrawEventAndFishMenuBoard_Ver(tex, intRect2, 244, 32, kind, alpha);
-        n = world().eventItemPack->size / 5;
-        if (n <= 0)
-            n = 1;
-        Float height = 136.0f / Float(n);
+        rows = world().eventItemPack->size / 5;
+        if (rows <= 0)
+            rows = 1;
+        Float height = 136.0f / Float(rows);
         if (68.0f < height)
             height = 68.0f;
-        int topRow = fptosi(Float(y + 60) + 68.0f * Float(eventItemSelect().topRow) / Float(n));
+        int topRow = fptosi(Float(y + 60) + 68.0f * Float(eventItemSelect().topRow) / Float(rows));
         Float eventItemScroll = world().eventItemScroll;
         eventItemScroll = eventItemScroll + (Float(topRow) - eventItemScroll) / 4.0f;
         world().eventItemScroll = eventItemScroll;
@@ -163,14 +163,14 @@ namespace dc::game
             fptosi(eventItemX);
             int y = fptosi(eventItemY);
             Pointer<CTexture> tex(eventItemSelect().kind ? w.eventItemFishBoard : w.eventItemBoard);
-            Float f = 56.0f + eventItemY;
-            int z = fptosi(f);
+            Float listTop = 56.0f + eventItemY;
+            int z = fptosi(listTop);
             int alpha2 = fptosi(136.0f + eventItemY);
-            Float f2 = 32.0f + eventItemX;
-            int x = fptosi(f2);
+            Float listLeft = 32.0f + eventItemX;
+            int x = fptosi(listLeft);
             int count = 0;
             values[47] = fptosi(28.0f + eventItemX);
-            int eventItemRows = fptosi(f - Float(eventItemSelect().topRow * 40));
+            int eventItemRows = fptosi(listTop - Float(eventItemSelect().topRow * 40));
             int eventItemRows2 = w.eventItemRows;
             eventItemRows2 = eventItemRows2 + ((eventItemRows - eventItemRows2) >> 2);
             w.eventItemRows = eventItemRows2;
@@ -210,7 +210,7 @@ namespace dc::game
                 count++;
                 if (good2 % 5 == 4)
                 {
-                    x = fptosi(f2);
+                    x = fptosi(listLeft);
                     eventItemRows += 40;
                 }
             }
@@ -218,11 +218,11 @@ namespace dc::game
             y = fptosi(eventItemY);
             DrawEventAndFishMenuBoard(tex, x, y, alpha, eventItemSelect().language);
             int cursor = eventItemSelect().cursor;
-            int n = fptosi(6.0f + eventItemX + Float((cursor + 5) % 5 * 7 * 6));
+            int targetX = fptosi(6.0f + eventItemX + Float((cursor + 5) % 5 * 7 * 6));
             int topRow = fptosi(60.0f + eventItemY + Float((cursor - eventItemSelect().topRow * 5) / 5 * 40));
-            DrawMenuWaku(Float(n + 16), Float(topRow - 9), 36, 36, 0, w.stayTexture, alpha);
+            DrawMenuWaku(Float(targetX + 16), Float(topRow - 9), 36, 36, 0, w.stayTexture, alpha);
             Float eventItemCursorX = w.eventItemCursorX;
-            w.eventItemCursorX = eventItemCursorX + (Float(n) - eventItemCursorX) / 4.0f;
+            w.eventItemCursorX = eventItemCursorX + (Float(targetX) - eventItemCursorX) / 4.0f;
             Float eventItemCursorY = w.eventItemCursorY;
             w.eventItemCursorY = eventItemCursorY + (Float(topRow) - eventItemCursorY) / 4.0f;
             x = fptosi(w.eventItemCursorX);
@@ -389,12 +389,12 @@ namespace dc::game
                         if (item >= size)
                             break;
                         loopTurned();
-                        int n = int16_t(*words);
-                        if (n >= 132)
+                        int itemNo = int16_t(*words);
+                        if (itemNo >= 132)
                         {
                             if (cursor == count)
                             {
-                                *chosen = n;
+                                *chosen = itemNo;
                                 break;
                             }
                             count++;
@@ -475,9 +475,9 @@ namespace dc::game
             mesId = 0;
         else
         {
-            int n = int16_t(*words);
-            mesId = n + 500;
-            if (n <= 0)
+            int itemNo = int16_t(*words);
+            mesId = itemNo + 500;
+            if (itemNo <= 0)
                 mesId = 0;
         }
         if (commonMenuMes2().mesId != mesId)

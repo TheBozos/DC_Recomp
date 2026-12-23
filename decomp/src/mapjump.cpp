@@ -173,9 +173,9 @@ namespace dc::game
             return;
         if (!*names)
             return;
-        Float word = asFloat(edMapJumpInit().word10);
+        Float jumpWord = asFloat(edMapJumpInit().word10);
         copyBytes(values, 0x269950, 16);
-        values[4] = word;
+        values[4] = jumpWord;
         StartReadBG();
         int readBuffer = world().readBuffer;
         sprintf(path, "%s.scn", names);
@@ -278,11 +278,11 @@ namespace dc::game
                 for (;;)
                 {
                     Pointer<uint8_t> name2 = edPartsObjectOnOffFrame->names[name];
-                    int n = int8_t(*name2);
-                    if (!n)
+                    int letter = int8_t(*name2);
+                    if (!letter)
                         break;
                     loopTurned();
-                    if (int8_t(n) == 42)
+                    if (int8_t(letter) == 42)
                     {
                         if (onOffValue)
                             mapParts->vtable->frameObjectOnOff(mapParts, name2 + 1, edPartsObjectOnOffFrame->onOffValues[1]);
@@ -332,13 +332,13 @@ namespace dc::game
         {
             for (int i3 = 0; turn(i3 < 100); i3++)
             {
-                int n = rand();
-                int n2 = rand();
-                n = n % i;
-                int people = edCreateVillagerTableFrame->people[n];
-                n2 = n2 % i;
-                edCreateVillagerTableFrame->people[n] = edCreateVillagerTableFrame->people[n2];
-                edCreateVillagerTableFrame->people[n2] = people;
+                int swapA = rand();
+                int swapB = rand();
+                swapA = swapA % i;
+                int people = edCreateVillagerTableFrame->people[swapA];
+                swapB = swapB % i;
+                edCreateVillagerTableFrame->people[swapA] = edCreateVillagerTableFrame->people[swapB];
+                edCreateVillagerTableFrame->people[swapB] = people;
             }
             for (int i3 = 0; turn(i3 < 10); i3++)
                 editMapInfo->timeTables[i3 + i2 * 16] = edCreateVillagerTableFrame->people[i3];

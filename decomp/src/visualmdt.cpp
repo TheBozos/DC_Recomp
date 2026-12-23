@@ -60,10 +60,10 @@ namespace dc::game
         else
             words[4] = 0;
         int address = int((out + 8).address);
-        int n = count << 4;
-        int address2 = address + n;
-        int address3 = address2 + n;
-        int address4 = address3 + n;
+        int arrayBytes = count << 4;
+        int address2 = address + arrayBytes;
+        int address3 = address2 + arrayBytes;
+        int address4 = address3 + arrayBytes;
         for (int i = count; turn(i > 0); i--)
         {
             *Pointer<Quad>(address) = *Pointer<Quad>(vertices + (*indexes << 4));
@@ -187,10 +187,10 @@ namespace dc::game
                 shadowPoint->z -= 0.1f * shadowNormal->z;
                 dot = 1.0f;
             }
-            Float f = 1.0f / dot;
-            Float x = shadowNormal->x * f;
-            Float y = shadowNormal->y * f;
-            Float z = shadowNormal->z * f;
+            Float scale = 1.0f / dot;
+            Float x = shadowNormal->x * scale;
+            Float y = shadowNormal->y * scale;
+            Float z = shadowNormal->z * scale;
             sceVu0Normalize(direction2, direction2);
             sceVu0DropShadowMatrix(product2, direction2, 0, x, y, z);
             MulMatrix(product2, product2, matrix);
@@ -206,20 +206,20 @@ namespace dc::game
             sceVu0Normalize(direction3, direction);
             sceVu0DropShadowMatrix(matrix2, direction3, 0, x2, y2, z2);
             sceVu0CopyMatrix(product, AddressOf(mgRenderInfo2, clipMatrix));
-            uint32_t n = 1;
+            uint32_t open = 1;
             int i = 0;
             copyBytes(values, 0x250f10, 16);
             self->vuData = vuData;
-            int n2 = mdtData[10];
-            int n3 = mdtData[4];
-            uint32_t count = *Pointer<uint32_t>(mdtData.address + n2 + 8);
-            int n5 = mdtData[3];
+            int materialOffset = mdtData[10];
+            int vertexOffset = mdtData[4];
+            uint32_t count = *Pointer<uint32_t>(mdtData.address + materialOffset + 8);
+            int scratchVertices = mdtData[3];
             for (int i2 = 0; turn(uint32_t(i2) < uint32_t(mdtData[3])); i2++)
             {
-                int n6 = i2 << 4;
-                int address = mdtData.address + n3 + n6;
-                sceVu0ApplyMatrix(n6 + 0x70000000, matrix4, address);
-                sceVu0ApplyMatrix(n5 * 16 + 0x70000000 + n6, matrix5, address);
+                int vertexBytes = i2 << 4;
+                int address = mdtData.address + vertexOffset + vertexBytes;
+                sceVu0ApplyMatrix(vertexBytes + 0x70000000, matrix4, address);
+                sceVu0ApplyMatrix(scratchVertices * 16 + 0x70000000 + vertexBytes, matrix5, address);
             }
             for (int i2 = 0; turn(i2 < 2); i2++)
             {
@@ -247,15 +247,15 @@ namespace dc::game
                     vuData[i + 11] = 0;
                     i += 12;
                 }
-                Pointer<int> words(mdtData.address + n2 + 16);
+                Pointer<int> words(mdtData.address + materialOffset + 16);
                 for (uint32_t count2 = 0; turn(int(count2) < int(count)); count2++)
                 {
-                    uint32_t n7 = words[1];
+                    uint32_t triangleCount = words[1];
                     words += 3;
-                    uint32_t n8 = 0;
-                    uint32_t n9 = 0;
+                    uint32_t placed = 0;
+                    uint32_t triangle = 0;
                     setAll(values2, {0, 0, 0, 0});
-                    while (turn(int(n9) < int(n7)))
+                    while (turn(int(triangle) < int(triangleCount)))
                     {
                         vuData[i] = 0;
                         vuData[i + 1] = 0;
@@ -269,36 +269,36 @@ namespace dc::game
                         vuData[i + 9] = 0;
                         vuData[i + 10] = 0;
                         vuData[i + 11] = 0;
-                        int n10 = i + 12;
-                        int address = int((vuData + n10).address);
+                        int dataPos = i + 12;
+                        int address = int((vuData + dataPos).address);
                         int i3 = 0;
-                        for (uint32_t count3 = 0; turn(int(count3) < 12 && int(n9) < int(n7)); count3++, n9 += 3, words += 9)
+                        for (uint32_t count3 = 0; turn(int(count3) < 12 && int(triangle) < int(triangleCount)); count3++, triangle += 3, words += 9)
                         {
-                            int n12 = *words;
-                            int n13 = words[3];
-                            uint32_t n14 = words[6];
+                            int vertexA = *words;
+                            int vertexB = words[3];
+                            uint32_t vertexC = words[6];
                             values2[0] = words[2];
                             values2[1] = words[5];
                             values2[2] = words[8];
-                            *Pointer<Quad>(address + 16) = *Pointer<Quad>(mdtData.address + n3 + n12 * 16);
-                            *Pointer<Quad>(address + 32) = *Pointer<Quad>(mdtData.address + n3 + n13 * 16);
-                            *Pointer<Quad>(address + 48) = *Pointer<Quad>(mdtData.address + n3 + n14 * 16);
+                            *Pointer<Quad>(address + 16) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexA * 16);
+                            *Pointer<Quad>(address + 32) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexB * 16);
+                            *Pointer<Quad>(address + 48) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexC * 16);
                             sceVu0SubVector(delta, address + 32, address + 16);
                             sceVu0SubVector(delta2, address + 48, address + 16);
                             sceVu0OuterProduct(normal, delta, delta2);
                             if (sceVu0InnerProduct(normal, transformed) <= 0.0f)
                             {
-                                *Pointer<Quad>(address + 64) = *Pointer<Quad>(mdtData.address + n3 + n14 * 16);
+                                *Pointer<Quad>(address + 64) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexC * 16);
                                 i3++;
                                 *Pointer<Quad>(address) = *values2.as<Quad>();
-                                *transformed2.as<Quad>() = *Pointer<Quad>(n12 * 16 + 0x70000000);
-                                *transformed3 = *Pointer<FVector>(n13 * 16 + 0x70000000);
-                                *vector4 = *Pointer<FVector>(n14 * 16 + 0x70000000);
-                                *vector5 = *Pointer<FVector>(n12 * 16 + 0x70000000);
-                                *matrix7.as<Quad>() = *Pointer<Quad>(n5 * 16 + 0x70000000 + n12 * 16);
-                                *Pointer<Quad>(frame + 0x500) = *Pointer<Quad>(n5 * 16 + 0x70000000 + n13 * 16);
-                                *Pointer<Quad>(frame + 0x510) = *Pointer<Quad>(n5 * 16 + 0x70000000 + n14 * 16);
-                                *Pointer<Quad>(frame + 0x520) = *Pointer<Quad>(n5 * 16 + 0x70000000 + n12 * 16);
+                                *transformed2.as<Quad>() = *Pointer<Quad>(vertexA * 16 + 0x70000000);
+                                *transformed3 = *Pointer<FVector>(vertexB * 16 + 0x70000000);
+                                *vector4 = *Pointer<FVector>(vertexC * 16 + 0x70000000);
+                                *vector5 = *Pointer<FVector>(vertexA * 16 + 0x70000000);
+                                *matrix7.as<Quad>() = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexA * 16);
+                                *Pointer<Quad>(frame + 0x500) = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexB * 16);
+                                *Pointer<Quad>(frame + 0x510) = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexC * 16);
+                                *Pointer<Quad>(frame + 0x520) = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexA * 16);
                                 uint32_t scissior2 = scissior(matrix6, transformed2, matrix7, mgRenderInfo2->nearDist);
                                 sceVu0SubVector(delta3, vector6, matrix6);
                                 sceVu0SubVector(delta4, vector7, matrix6);
@@ -308,9 +308,9 @@ namespace dc::game
                                 sceVu0ApplyMatrix(vector5, product, vector8);
                                 sceVu0ApplyMatrix(matrix6, product, vector9);
                                 setAll(values3, {0, 0, 0, 1});
-                                int n15 = scissior2;
-                                values3[0] = n15;
-                                if (n15 >= 5)
+                                int clippedCount = scissior2;
+                                values3[0] = clippedCount;
+                                if (clippedCount >= 5)
                                 {
                                     values3[0] = 4;
                                     values3[1] = 3;
@@ -345,32 +345,32 @@ namespace dc::game
                         {
                             vuData[i + 4] |= i3;
                             vuData[i + 3] |= (i3 * 11 + 2) << 16;
-                            vuData[n10 + i3 * 44] = 0;
-                            vuData[n10 + i3 * 44 + 1] = 0;
-                            vuData[n10 + i3 * 44 + 2] = 0;
-                            if (!n8)
+                            vuData[dataPos + i3 * 44] = 0;
+                            vuData[dataPos + i3 * 44 + 1] = 0;
+                            vuData[dataPos + i3 * 44 + 2] = 0;
+                            if (!placed)
                             {
-                                if (n)
+                                if (open)
                                 {
-                                    vuData[n10 + i3 * 44 + 3] = 0x14000000;
-                                    i = n10 + i3 * 44 + 4;
-                                    n = 0;
+                                    vuData[dataPos + i3 * 44 + 3] = 0x14000000;
+                                    i = dataPos + i3 * 44 + 4;
+                                    open = 0;
                                 }
                                 else
                                 {
-                                    vuData[n10 + i3 * 44 + 3] = 0x14000001;
-                                    i = n10 + i3 * 44 + 4;
+                                    vuData[dataPos + i3 * 44 + 3] = 0x14000001;
+                                    i = dataPos + i3 * 44 + 4;
                                 }
-                                n8 = 1;
+                                placed = 1;
                             }
                             else
                             {
-                                vuData[n10 + i3 * 44 + 3] = 0x17000000;
-                                i = n10 + i3 * 44 + 4;
+                                vuData[dataPos + i3 * 44 + 3] = 0x17000000;
+                                i = dataPos + i3 * 44 + 4;
                             }
                         }
                         else
-                            i = n10 - 12;
+                            i = dataPos - 12;
                     }
                     *(vuData + i).as<Quad>() = values[0];
                     i += 4;
@@ -388,74 +388,74 @@ namespace dc::game
     {
         Frame<0x140> frame;
         Pointer<Quad> values(frame + 0x130);
-        uint32_t n = 1;
+        uint32_t firstBlock = 1;
         int i = 0;
         copyBytes(values, 0x250ec0, 16);
         self->vuData = vuData;
-        int n2 = model[10];
+        int primitiveOffset = model[10];
         uint32_t address = model.address + model[4];
         uint32_t address2 = model.address + model[6];
         uint32_t address3 = model.address + model[12];
         if (model[12] <= 0)
             address3 = address;
         int colors = model.address + model[8];
-        int n7;
+        int indexStride;
         if (model[8] <= 0)
         {
-            n7 = 3;
+            indexStride = 3;
             colors = 0;
         }
         else
-            n7 = 4;
+            indexStride = 4;
         uint32_t address4 = model.address + model[14];
-        Pointer<int> words(model.address + n2 + 16);
-        uint32_t count = *Pointer<uint32_t>(model.address + n2 + 8);
+        Pointer<int> words(model.address + primitiveOffset + 16);
+        uint32_t count = *Pointer<uint32_t>(model.address + primitiveOffset + 8);
         for (int i2 = 0; turn(i2 < int(count)); i2++)
         {
             int i3 = words[1];
             uint32_t primitive = *words;
-            int n11 = words[2];
-            int material = address4 + n11 * 96;
+            int materialNo = words[2];
+            int material = address4 + materialNo * 96;
             words += 3;
-            if (n11 != -1)
+            if (materialNo != -1)
             {
                 int textureHandle = CTextureManager_GetTextureHandle(TexManager, material + 52, -1);
                 Pointer<CTexture> texture = CTextureManager_GetTexture(TexManager, textureHandle);
                 Pointer<CTexture> texture2 = CTextureManager_GetTexture(TexManager, textureHandle);
-                int n13 = i + SetTEX0(vuData + i, texture->tex0, texture2->tex1);
-                i = n13 + SetMaterial(vuData + n13, material);
+                int dataPos = i + SetTEX0(vuData + i, texture->tex0, texture2->tex1);
+                i = dataPos + SetMaterial(vuData + dataPos, material);
             }
-            int n13 = 54;
+            int maxVertices = 54;
             if (colors)
-                n13 = 33;
+                maxVertices = 33;
             int flag = 0;
-            for (; turn(i3 > 0); i3 -= n13)
+            for (; turn(i3 > 0); i3 -= maxVertices)
             {
-                int count2 = n13;
-                if (i3 < n13)
+                int count2 = maxVertices;
+                if (i3 < maxVertices)
                     count2 = i3;
                 vuData[i] = 0;
                 vuData[i + 1] = 0;
                 vuData[i + 2] = 0;
                 vuData[i + 3] = 0x6c008000;
                 int setVuData = SetVuData(count2, vuData + (i + 4), words, address, address2, address3, colors, primitive);
-                if (primitive == 4 && n13 < i3)
+                if (primitive == 4 && maxVertices < i3)
                 {
-                    words = Pointer<int>(words.address - (n7 << 3));
+                    words = Pointer<int>(words.address - (indexStride << 3));
                     i3 += 2;
                 }
-                words = words + count2 * n7;
+                words = words + count2 * indexStride;
                 vuData[i + 3] |= setVuData << 16;
                 vuData[i + 4 + setVuData * 4] = 0;
                 vuData[i + 4 + setVuData * 4 + 1] = 0;
                 vuData[i + 4 + setVuData * 4 + 2] = 0;
                 if (!flag)
                 {
-                    if (n)
+                    if (firstBlock)
                     {
                         vuData[i + 4 + setVuData * 4 + 3] = 0x14000000;
                         i = i + 4 + setVuData * 4 + 4;
-                        n = 0;
+                        firstBlock = 0;
                     }
                     else
                     {
@@ -484,20 +484,20 @@ namespace dc::game
         int i = 0;
         uint32_t n = 0;
         self->vuData = vuData;
-        int n2 = mdtData[10];
-        int n3 = mdtData[4];
-        int n4 = mdtData.address + mdtData[8];
-        int n5;
+        int primitiveOffset = mdtData[10];
+        int vertexOffset = mdtData[4];
+        int normals = mdtData.address + mdtData[8];
+        int indexStride;
         if (mdtData[8] <= 0)
         {
-            n5 = 3;
-            n4 = 0;
+            indexStride = 3;
+            normals = 0;
         }
         else
-            n5 = 4;
+            indexStride = 4;
         uint32_t address = mdtData.address + mdtData[14];
-        Pointer<int> words(mdtData.address + n2 + 16);
-        uint32_t count = *Pointer<uint32_t>(mdtData.address + n2 + 8);
+        Pointer<int> words(mdtData.address + primitiveOffset + 16);
+        uint32_t count = *Pointer<uint32_t>(mdtData.address + primitiveOffset + 8);
         int count2 = 0;
         for (; turn(count2 < int(count)); count2++)
         {
@@ -507,51 +507,51 @@ namespace dc::game
             words += 3;
             if (n9 != -1)
             {
-                int n10 = i + 16;
-                i = n10 + SetMaterial(vuData + n10, address + n9 * 96);
+                int dataPos = i + 16;
+                i = dataPos + SetMaterial(vuData + dataPos, address + n9 * 96);
             }
             n9 = 54;
-            if (n4)
+            if (normals)
                 n9 = 33;
             for (; turn(i2 > 0); i2 -= n9)
             {
                 int n10 = n9;
                 if (i2 < n9)
                     n10 = i2;
-                int n11 = i + 4;
+                int vuStart = i + 4;
                 Pointer<int> words2 = words;
-                words = words + n10 * n5;
-                int address2 = int((vuData + n11 + 8).address);
+                words = words + n10 * indexStride;
+                int address2 = int((vuData + vuStart + 8).address);
                 int i3 = address2 + n10 * 48;
-                if (!n4)
+                if (!normals)
                 {
                     for (int i4 = n10; turn(i4 > 0); i4--)
                     {
-                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
+                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + vertexOffset + (*words2 << 4));
                         address2 += 16;
                         words2 += 3;
                     }
-                    n2 = n10 * 3 + 2;
+                    primitiveOffset = n10 * 3 + 2;
                 }
                 else
                 {
                     for (int i4 = n10; turn(i4 > 0); i4--)
                     {
-                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
+                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + vertexOffset + (*words2 << 4));
                         address2 += 16;
-                        *Pointer<Quad>(i3) = *Pointer<Quad>(n4 + (words2[3] << 4));
+                        *Pointer<Quad>(i3) = *Pointer<Quad>(normals + (words2[3] << 4));
                         i3 += 16;
                         words2 += 4;
                     }
-                    n2 = (n10 << 2) + 2;
+                    primitiveOffset = (n10 << 2) + 2;
                 }
                 if (n8 == 4 && n9 < i2)
                 {
-                    words = Pointer<int>(words.address - (n5 << 3));
+                    words = Pointer<int>(words.address - (indexStride << 3));
                     i2 += 2;
                 }
-                n += n2;
-                i = n11 + (n2 << 2) + 4;
+                n += primitiveOffset;
+                i = vuStart + (primitiveOffset << 2) + 4;
             }
             i += 4;
         }
@@ -593,17 +593,17 @@ namespace dc::game
         int i = 0;
         copyBytes(values, 0x250ed0, 16);
         self->vuData = vuData;
-        int n = model[4];
+        int vertexOffset = model[4];
         Pointer<int> words(model.address + model[10] + 16);
         int count = *Pointer<uint32_t>(model.address + model[10] + 8);
         for (int i2 = 0; turn(i2 < count); i2++)
         {
-            int n2 = words[1];
+            int triangleCount = words[1];
             words += 3;
             int flag2 = 0;
             int i3 = 0;
             copyBytes(values2, 0x250ee0, 16);
-            while (turn(i3 < n2))
+            while (turn(i3 < triangleCount))
             {
                 vuData[i] = 0;
                 vuData[i + 1] = 0;
@@ -616,14 +616,14 @@ namespace dc::game
                 Pointer<int> words2 = words;
                 int address = int((vuData + (i + 8)).address);
                 int i4 = 0;
-                for (; turn(i4 < 10 && i3 < n2); words2 += 9, i4++, i3 += 3)
+                for (; turn(i4 < 10 && i3 < triangleCount); words2 += 9, i4++, i3 += 3)
                 {
                     *Pointer<Quad>(address) = values2[0];
                     *Pointer<Quad>(address + 16) = values2[0];
                     *Pointer<Quad>(address + 32) = values2[0];
-                    *Pointer<Quad>(address + 48) = *Pointer<Quad>(model.address + n + (*words2 << 4));
-                    *Pointer<Quad>(address + 64) = *Pointer<Quad>(model.address + n + (words2[3] << 4));
-                    *Pointer<Quad>(address + 80) = *Pointer<Quad>(model.address + n + (words2[6] << 4));
+                    *Pointer<Quad>(address + 48) = *Pointer<Quad>(model.address + vertexOffset + (*words2 << 4));
+                    *Pointer<Quad>(address + 64) = *Pointer<Quad>(model.address + vertexOffset + (words2[3] << 4));
+                    *Pointer<Quad>(address + 80) = *Pointer<Quad>(model.address + vertexOffset + (words2[6] << 4));
                     address += 96;
                 }
                 words = words + i4 * 9;

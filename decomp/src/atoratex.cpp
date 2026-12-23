@@ -30,9 +30,9 @@ namespace dc::game
     {
         World &w = world();
         Pointer<int> editAtraChipData = GetEditAtraChipData(g_MenuAtoraSel->village, chip);
-        int n = *editAtraChipData;
-        *u = ((n + 7) % 7) * 36;
-        *v = (n / 7) * 36;
+        int chip2 = *editAtraChipData;
+        *u = ((chip2 + 7) % 7) * 36;
+        *v = (chip2 / 7) * 36;
         return Pointer<CTexture>(chip < 40 ? w.atoraTipTexture : w.atoraPersonTexture);
     }
 
@@ -103,7 +103,7 @@ namespace dc::game
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
-        int n = btGetFloorLevel;
+        int rest = btGetFloorLevel;
         int x = dungeon;
         uint32_t y2 = screenRect->y;
         uint32_t width = screenRect->width;
@@ -119,14 +119,14 @@ namespace dc::game
             menuClipY->y = y;
             int w = values[2];
             x -= w - right;
-            uint32_t x2 = values[0] + w * (n % 10);
+            uint32_t x2 = values[0] + w * (rest % 10);
             menuClipV->v = values[1];
             menuClipHeight->height = values[3];
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height2 = menuClipHeight->height;
             *source = {x2, menuClipV->v, w, height2};
             DrawMenu2DSprite(texture, Rect(x, menuClipY->y, w, height2 - 1), source, alpha);
-            n /= 10;
+            rest /= 10;
         }
         return x;
     }
@@ -140,9 +140,9 @@ namespace dc::game
             return 0;
         for (;; loopTurned())
         {
-            int n = int16_t(*textLineDataTop_system);
+            int code = int16_t(*textLineDataTop_system);
             textLineDataTop_system++;
-            if (uint32_t(n + 256) < 2)
+            if (uint32_t(code + 256) < 2)
                 return count;
             if (!textLineDataTop_system)
                 return count;
@@ -191,19 +191,19 @@ namespace dc::game
     DC_FUNCTION(0x219000, "AtoraTipGetTexPos__FiRiRi", void, AtoraTipGetTexPos, (int chip, Pointer<int> out, Pointer<int> out2))
     {
         Pointer<int> editAtraChipData = GetEditAtraChipData(menuAtoraSel().village, chip);
-        int n = *editAtraChipData;
+        int chip2 = *editAtraChipData;
         if (chip >= 40)
         {
             *out = 144;
             *out2 = 180;
             return;
         }
-        if (n < 0)
+        if (chip2 < 0)
             return;
-        if (n >= 40)
+        if (chip2 >= 40)
             return;
-        *out = (n % 7) * 36;
-        *out2 = (n / 7) * 36;
+        *out = (chip2 % 7) * 36;
+        *out2 = (chip2 / 7) * 36;
     }
 
     // AtoraTipObjectOrPerson(int, int, int, int, int): it calls RetCTexAtora, DrawMenu2DSprite.
@@ -212,9 +212,9 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<IntRect> source(frame + 0x50);
         Pointer<int> u(frame + 0x78);
-        Pointer<int> value(frame + 0x7c);
-        Pointer<CTexture> atoraTexture = RetCTexAtora(chip, u, value);
-        *source = {*u, *value, 36, 36};
+        Pointer<int> v(frame + 0x7c);
+        Pointer<CTexture> atoraTexture = RetCTexAtora(chip, u, v);
+        *source = {*u, *v, 36, 36};
         int cellValue = 128;
         int blue = 128;
         if (atoraAllTipGet)

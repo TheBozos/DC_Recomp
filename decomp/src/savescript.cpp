@@ -112,15 +112,15 @@ namespace dc::game
     {
         World &w = world();
         Pointer<ScriptStackData> arg = args + 1;
-        int n = GetStackInt(args) - 1;
+        int mapNo = GetStackInt(args) - 1;
         int stackInt = 1;
         if (argCount >= 2)
             stackInt = GetStackInt(arg++);
         int visitMap;
-        if (n < 200)
-            visitMap = CSaveData_VisitMap(w.saveDataPtr, n, stackInt);
+        if (mapNo < 200)
+            visitMap = CSaveData_VisitMap(w.saveDataPtr, mapNo, stackInt);
         else
-            visitMap = CSaveData_QuestDungeon(w.saveDataPtr, n, stackInt);
+            visitMap = CSaveData_QuestDungeon(w.saveDataPtr, mapNo, stackInt);
         if (argCount < 3)
             return 1;
         SetStack(arg, visitMap);
@@ -292,10 +292,10 @@ namespace dc::game
     {
         if (argCount < 2)
             return 0;
-        int n = GetStackInt(args);
-        if (n < 0 || n >= 16)
+        int villagerNo = GetStackInt(args);
+        if (villagerNo < 0 || villagerNo >= 16)
             return 0;
-        SetStack(args + 1, edEventInfo().villagerInfo[n * 36 + 18]);
+        SetStack(args + 1, edEventInfo().villagerInfo[villagerNo * 36 + 18]);
         return 1;
     }
 
@@ -345,16 +345,16 @@ namespace dc::game
             player = Pointer<CCharacter>(GetNPC(villagerCount));
         if (!player)
             return 0;
-        int n = GetStackInt(args + 1);
-        int n2 = 1;
+        int animeNo = GetStackInt(args + 1);
+        int on = 1;
         if (argCount == 3)
-            n2 = GetStackInt(args + 2);
-        if (n == -1 && !n2)
+            on = GetStackInt(args + 2);
+        if (animeNo == -1 && !on)
             CCharacter_ClearTexAnime(player);
-        if (n2)
-            CCharacter_TexAnimeOn(player, n);
+        if (on)
+            CCharacter_TexAnimeOn(player, animeNo);
         else
-            CCharacter_TexAnimeOff(player, n);
+            CCharacter_TexAnimeOff(player, animeNo);
         return 1;
     }
 
@@ -458,10 +458,10 @@ namespace dc::game
         int npcCollision = GetStackInt(args);
         for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n = GetStackInt(arg++);
-            if (n >= 0)
-                g_EdEventInfo->npcCollisionOf[n] = npcCollision;
-            if (n == -1)
+            int npcNo = GetStackInt(arg++);
+            if (npcNo >= 0)
+                g_EdEventInfo->npcCollisionOf[npcNo] = npcCollision;
+            if (npcNo == -1)
                 edEventInfo().npcCollision = npcCollision;
         }
         return 1;
@@ -474,10 +474,10 @@ namespace dc::game
         int npcStop = GetStackInt(args);
         for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n = GetStackInt(arg++);
-            if (n >= 0)
-                g_EdEventInfo->npcStopOf[n] = npcStop;
-            if (n == -1)
+            int npcNo = GetStackInt(arg++);
+            if (npcNo >= 0)
+                g_EdEventInfo->npcStopOf[npcNo] = npcStop;
+            if (npcNo == -1)
                 edEventInfo().npcStop = npcStop;
         }
         return 1;
@@ -490,9 +490,9 @@ namespace dc::game
         int npcDrawBefore = GetStackInt(args);
         for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n = GetStackInt(arg++);
-            if (n >= 0)
-                g_EdEventInfo->npcDrawBefore[n] = npcDrawBefore;
+            int npcNo = GetStackInt(arg++);
+            if (npcNo >= 0)
+                g_EdEventInfo->npcDrawBefore[npcNo] = npcDrawBefore;
         }
         return 1;
     }
@@ -518,8 +518,8 @@ namespace dc::game
         Pointer<CCharacter> chara = GetChara(GetStackInt(args));
         if (!chara)
             return 0;
-        int n = GetStackInt(args + 1);
-        chara->vtable->clothFloor(chara, n);
+        int floorOn = GetStackInt(args + 1);
+        chara->vtable->clothFloor(chara, floorOn);
         return 1;
     }
 
@@ -529,10 +529,10 @@ namespace dc::game
         Pointer<CCharacter> chara = GetChara(GetStackInt(args));
         if (!chara)
             return 0;
-        int n = 1;
+        int steps = 1;
         if (argCount >= 2)
-            n = GetStackInt(args + 1);
-        for (int i = 0; turn(i < n); i++)
+            steps = GetStackInt(args + 1);
+        for (int i = 0; turn(i < steps); i++)
             chara->vtable->clothStep(chara, 0);
         return 1;
     }
@@ -664,9 +664,9 @@ namespace dc::game
                 mes->textVars[i] = -1;
             for (int i = 4; turn(argCount >= i); i++)
             {
-                int n = GetStackInt(arg++);
-                AddressOf(mes, word16D0)[i] = n;
-                printf("%d %d\n", i - 4, n);
+                int number = GetStackInt(arg++);
+                AddressOf(mes, word16D0)[i] = number;
+                printf("%d %d\n", i - 4, number);
             }
         }
         ClsMes_MakeMesWin(mes, mesId);
@@ -966,10 +966,10 @@ namespace dc::game
         Float params3 = -1.0f;
         if (argCount >= 3)
             params3 = GetStackFloat(arg2++);
-        int n = 0;
+        int motionFlags = 0;
         if (argCount >= 4)
-            n = fptosi(GetStackFloat(arg2));
-        CActionSeq_MotionSeq(actSeq, params2, params, params3, n & 4);
+            motionFlags = fptosi(GetStackFloat(arg2));
+        CActionSeq_MotionSeq(actSeq, params2, params, params3, motionFlags & 4);
         return 1;
     }
 

@@ -129,7 +129,7 @@ namespace dc::game
         Pointer<FVector> vertices(self->mdtData.address + self->mdtData->vertexOffset);
         Pointer<MdtTriangles> triangles(self->mdtData.address + self->mdtData->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
-        Float f = 0;
+        Float nearest = 0;
         for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
         {
             *a = vertices[triangle->corners[0]];
@@ -161,24 +161,24 @@ namespace dc::game
                                 Float dot = sceVu0InnerProduct(normal, a);
                                 Float dot2 = sceVu0InnerProduct(normal, vector);
                                 Float dot3 = sceVu0InnerProduct(normal, q);
-                                Float f2 = dot - dot2;
-                                if ((f2 <= 0.0f || dot - dot3 <= 0.0f) && (f2 >= 0.0f || dot - dot3 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, b, c, normal, out))
+                                Float t = dot - dot2;
+                                if ((t <= 0.0f || dot - dot3 <= 0.0f) && (t >= 0.0f || dot - dot3 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, b, c, normal, out))
                                 {
                                     x = out->x - vector->x;
                                     y = out->y - vector->y;
                                     z = out->z - vector->z;
-                                    f2 = x * x + y * y + z * z;
+                                    t = x * x + y * y + z * z;
                                     if (!flag)
                                     {
-                                        f = f2;
+                                        nearest = t;
                                         sceVu0CopyVector(hitPos, out);
                                         flag = 1;
                                     }
                                     else
                                     {
-                                        if (f2 < f)
+                                        if (t < nearest)
                                         {
-                                            f = f2;
+                                            nearest = t;
                                             sceVu0CopyVector(hitPos, out);
                                         }
                                         flag = 1;

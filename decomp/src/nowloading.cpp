@@ -63,7 +63,7 @@ namespace dc::game
         int address = 0x254030; // the loading picture, an IMG file in the program
         int address2 = text.address;
         int i2 = 4;
-        uint32_t n = 0x154040;
+        uint32_t clut = 0x154040;
         for (;;)
         {
             Quad quad = *Pointer<Quad>(address);
@@ -75,14 +75,14 @@ namespace dc::game
                 loopTurned();
             else
             {
-                if (n == 0x154094)
+                if (clut == 0x154094)
                     break;
                 if (w.languageCode > 0)
                     sprintf(text, "img_%d", w.languageCode);
                 address = 0x254070;
                 address2 = text2.address;
                 i2 = 4;
-                n = 0x154094;
+                clut = 0x154094;
             }
         }
         if (scene < 5)
@@ -253,9 +253,9 @@ namespace dc::game
     DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (Pointer<CActionSeq> self, Pointer<Float> target, Float speed))
     {
         Float distance = DistVector2(target, AddressOf(self, lastTarget)) / speed;
-        int n = fptosi(distance);
-        int frames = n;
-        if (Double(distance - Float(n)) > 0.0)
+        int whole = fptosi(distance);
+        int frames = whole;
+        if (Double(distance - Float(whole)) > 0.0)
             frames++;
         CActionSeq_MoveSeq2(self, target, frames);
     }

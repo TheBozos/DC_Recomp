@@ -67,13 +67,13 @@ namespace dc::game
             128, 0, 129, 255, 128, 255, 32, 0, 128, 63, 0, 49, 128, 63, 0, 0, 128};
         w.btAlarmAlpha = 128;
         w.btAlarmPhase = 0.0f;
-        uint32_t n = 0;
+        uint32_t colour = 0;
         for (;;)
         {
-            if (n >= 32)
+            if (colour >= 32)
                 return;
-            statusRGBColor_life[int(n)] = kColours[int(n)];
-            n++;
+            statusRGBColor_life[int(colour)] = kColours[int(colour)];
+            colour++;
         }
     }
 
@@ -176,7 +176,7 @@ namespace dc::game
         Pointer<FVector> position(frame + 0x80);
         Pointer<FVector> vector(frame + 0x90);
         World &w = world();
-        Float f = 160.0f;
+        Float nearest = 160.0f;
         sceVu0CopyVector(position, AddressOf(CharaMain, position));
         int result = 0;
         Float x = 0;
@@ -194,10 +194,10 @@ namespace dc::game
                     vector->y = nowDngMap->parts[part].waterCorners[0].y;
                     vector->z = 160.0f * Float(i);
                     Float distance = DistVector2(position, vector);
-                    if (distance < f)
+                    if (distance < nearest)
                     {
                         result = int(AddressOf(nowDngMap, parts[part].waterSet).address);
-                        f = distance;
+                        nearest = distance;
                         x = vector->x;
                         y = vector->y;
                         z = vector->z;
@@ -205,7 +205,7 @@ namespace dc::game
                 }
             }
         }
-        if (f < 160.0f)
+        if (nearest < 160.0f)
         {
             Float x2 = position->x;
             if (x2 >= x + Member(CDungeonParts, waterCorners[0].x, uint32_t(result + 16)) && x2 < x + Member(CDungeonParts, waterCorners[3].x, uint32_t(result + 64)))
@@ -386,7 +386,7 @@ namespace dc::game
         Pointer<IntRect> box(frame + 0x1e0);
         Pointer<IntRect> intRect(frame + 0x2f0);
         World &w = world();
-        uint32_t n = floor2;
+        uint32_t floor = floor2;
         int y = dunFloorTitleStep - 10 + btActStatus().hurtShake;
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "itempack", -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
@@ -394,31 +394,31 @@ namespace dc::game
         int chara = dunStatus->chara;
         Float hp = Float(dunStatus->hp[chara]);
         Float hpMax = Float(dunStatus->hpMax[chara]);
-        int n2 = fptosi(0.74f * hpMax);
-        if (n2 < 2)
-            n2 = 2;
-        int n3 = (n2 >> 2) + 1;
-        if (n3 < 2)
-            n3 = 2;
+        int barWidth = fptosi(0.74f * hpMax);
+        if (barWidth < 2)
+            barWidth = 2;
+        int barCells = (barWidth >> 2) + 1;
+        if (barCells < 2)
+            barCells = 2;
         int btAlarmAlpha = 128;
         if (hp <= 0.2f * hpMax)
             btAlarmAlpha = w.btAlarmAlpha;
         Pointer<SpriteRgba> btGetStatusPal(BtGetStatusPal(0, hpMax, hp));
         Pointer<SpriteRgba> btGetStatusPal2(BtGetStatusPal2(0, hpMax, hp));
         set2DSprite3(0, texture, Rect(48, y, 4, 16), Rect(104, 112, 4, 16), btAlarmAlpha & 255);
-        for (int i = 0; turn(i < n3 - 2); i++)
+        for (int i = 0; turn(i < barCells - 2); i++)
         {
             set2DSprite3(0, texture, Rect((i << 2) + 52, y, 4, 16), Rect(108, 112, 4, 16), btAlarmAlpha & 255);
         }
         *source = {112, 112, 4, 16};
-        int n4 = (n3 - 1) << 2;
-        set2DSprite3(0, texture, Rect(n4 + 48, y, 4, 16), source, btAlarmAlpha & 255);
+        int barX = (barCells - 1) << 2;
+        set2DSprite3(0, texture, Rect(barX + 48, y, 4, 16), source, btAlarmAlpha & 255);
         if (hp > 0.0f)
         {
-            int n5 = fptosi(0.74f * hp);
-            set2DSpriteC4(0, Rect(52, y + 5, n5 - 2, 6), btGetStatusPal, btGetStatusPal2, btGetStatusPal, btGetStatusPal2);
+            int fillWidth = fptosi(0.74f * hp);
+            set2DSpriteC4(0, Rect(52, y + 5, fillWidth - 2, 6), btGetStatusPal, btGetStatusPal2, btGetStatusPal, btGetStatusPal2);
         }
-        int x4 = n4 + 56;
+        int x4 = barX + 56;
         int valuePrint = ValuePrint(x4, y + 7, fptosi(hp), 0, btAlarmAlpha & 255);
         int x = x4 + valuePrint * 10;
         set2DSprite3(0, texture2, Rect(x, y + 7, 12, 12), Rect(120, 176, 12, 12), btAlarmAlpha & 255);
@@ -429,49 +429,49 @@ namespace dc::game
         int weaponSlot = dunStatus2->weaponSlots[chara2];
         Float hpMax2 = Float(dunStatus2->charaWeapons[chara2].weapons[weaponSlot].maxWhp);
         Float whp = dunStatus2->charaWeapons[chara2].weapons[weaponSlot].whp;
-        Float f = 1.4949495f * hpMax2;
-        int n6 = fptosi(f);
-        if (n6 < 2)
-            n6 = 2;
-        int n7 = (n6 >> 2) + 2;
-        if (n7 < 2)
-            n7 = 2;
+        Float whpWidth = 1.4949495f * hpMax2;
+        int barWidth2 = fptosi(whpWidth);
+        if (barWidth2 < 2)
+            barWidth2 = 2;
+        int barCells2 = (barWidth2 >> 2) + 2;
+        if (barCells2 < 2)
+            barCells2 = 2;
         int btAlarmAlpha2 = 128;
         if (whp <= 0.2f * hpMax2)
             btAlarmAlpha2 = w.btAlarmAlpha;
         Pointer<SpriteRgba> btGetStatusPal3(BtGetStatusPal(1, hpMax2, whp));
         Pointer<SpriteRgba> btGetStatusPal4(BtGetStatusPal2(1, hpMax2, whp));
         set2DSprite3(0, texture, Rect(48, y + 17, 4, 16), Rect(104, 112, 4, 16), btAlarmAlpha2 & 255);
-        for (int i = 0; turn(i < n7 - 2); i++)
+        for (int i = 0; turn(i < barCells2 - 2); i++)
         {
             set2DSprite3(0, texture, Rect((i << 2) + 52, y + 17, 4, 16), Rect(108, 112, 4, 16), btAlarmAlpha2 & 255);
         }
         *source2 = {112, 112, 4, 16};
-        int n8 = (n7 - 1) << 2;
-        set2DSprite3(0, texture, Rect(n8 + 48, y + 17, 4, 16), source2, btAlarmAlpha2 & 255);
+        int barX2 = (barCells2 - 1) << 2;
+        set2DSprite3(0, texture, Rect(barX2 + 48, y + 17, 4, 16), source2, btAlarmAlpha2 & 255);
         if (whp > 0.0f)
         {
-            int n9 = fptosi(1.4949495f * whp);
-            set2DSpriteC4(0, Rect(52, y + 22, n9 - 2, 6), btGetStatusPal3, btGetStatusPal4, btGetStatusPal3, btGetStatusPal4);
+            int fillWidth = fptosi(1.4949495f * whp);
+            set2DSpriteC4(0, Rect(52, y + 22, fillWidth - 2, 6), btGetStatusPal3, btGetStatusPal4, btGetStatusPal3, btGetStatusPal4);
         }
         Pointer<CDngStatusData> dunStatus3 = w.dunStatus;
         int chara3 = dunStatus3->chara;
         int weaponSlots = dunStatus3->weaponSlots[chara3];
         uint32_t weaponMaxExp = GetWeaponMaxExp(AddressOf(dunStatus3, charaWeapons[chara3].weapons[weaponSlots]));
-        int n9 = fptosi(f);
+        int whpWidth2 = fptosi(whpWidth);
         box->x = 832;
         int y2 = ((y + 31) >> 1) << 4;
         box->y = y2;
-        box->w = (n9 - 1) << 4;
+        box->w = (whpWidth2 - 1) << 4;
         box->h = 16;
         MGFillBox(box, 64, 64, 64, btAlarmAlpha2 & 255);
         int held = dunStatus3->charaWeapons[chara3].weapons[weaponSlots].abs;
         if (held > 0)
         {
-            int n10 = fptosi(Float(held) * (Float(n9) / Float(int(weaponMaxExp))));
-            MGFillBox(Rect(832, y2, (n10 - 1) << 4, 16), 0, 162, 255, btAlarmAlpha2 & 255);
+            int heldWidth = fptosi(Float(held) * (Float(whpWidth2) / Float(int(weaponMaxExp))));
+            MGFillBox(Rect(832, y2, (heldWidth - 1) << 4, 16), 0, 162, 255, btAlarmAlpha2 & 255);
         }
-        int x5 = n8 + 56;
+        int x5 = barX2 + 56;
         int number = fptosi(whp);
         if (whp - Float(number) > 0.0f)
             number++;
@@ -502,10 +502,10 @@ namespace dc::game
         {
             set2DSprite3(0, texture, Rect(i * 18 + 51, y + 34, 16, 20), Rect(0, 72, 16, 20), 80);
         }
-        int n13 = fptosi(water) % 10;
-        if (n13)
+        int waterDigit = fptosi(water) % 10;
+        if (waterDigit)
         {
-            set2DSprite3(0, texture, Rect(count2 * 18 + 51, y + 34, 16, 20), Rect((3 - fptosi(Float(n13) / 2.5f)) << 4, 72, 16, 20), 80);
+            set2DSprite3(0, texture, Rect(count2 * 18 + 51, y + 34, 16, 20), Rect((3 - fptosi(Float(waterDigit) / 2.5f)) << 4, 72, 16, 20), 80);
         }
         if (!w.statusPulseASet)
         {
@@ -528,25 +528,25 @@ namespace dc::game
         Pointer<CDngStatusData> dunStatus5 = w.dunStatus;
         for (int slotCount = 0; turn(slotCount < 3); slotCount++)
         {
-            int n14 = 0;
+            int blink = 0;
             if (w.dunPulseOn && dunStatus5->slotItems[slotCount] == 156)
-                n14 = fptosi(64.0f * sinf(w.statusPulseB)) + 63;
+                blink = fptosi(64.0f * sinf(w.statusPulseB)) + 63;
             *intRect = {36, 92, 36, 36};
-            int n15 = slotCount * 40;
-            set2DSprite3.from(0x1b11e0)(0, texture, Rect(n15 + 294, y + 2, 36, 36), intRect, (n14 + 128) & 255);
+            int slotX = slotCount * 40;
+            set2DSprite3.from(0x1b11e0)(0, texture, Rect(slotX + 294, y + 2, 36, 36), intRect, (blink + 128) & 255);
             if (dunStatus5->slotItems[slotCount] != -1)
             {
-                set2DSprite.from(0x1b1248)(0, texture, Rect(n15 + 296, y + 4, 31, 31), Rect((slotCount << 5) + 32, 0, 31, 31));
+                set2DSprite.from(0x1b1248)(0, texture, Rect(slotX + 296, y + 4, 31, 31), Rect((slotCount << 5) + 32, 0, 31, 31));
                 int slotCounts = dunStatus5->slotCounts[slotCount];
                 if (slotCounts >= 2)
                 {
-                    int n16 = slotCounts / 10;
-                    if (n16 > 0)
+                    int tens = slotCounts / 10;
+                    if (tens > 0)
                     {
-                        set2DSprite.from(0x1b12d4)(0, texture2, Rect(n15 + 303, y + 23, 12, 12), Rect(n16 * 12, 212, 12, 12));
+                        set2DSprite.from(0x1b12d4)(0, texture2, Rect(slotX + 303, y + 23, 12, 12), Rect(tens * 12, 212, 12, 12));
                     }
                     int slotCounts2 = dunStatus5->slotCounts[slotCount] % 10;
-                    set2DSprite.from(0x1b1340)(0, texture2, Rect(n15 + 315, y + 23, 12, 12), Rect(slotCounts2 * 12, 212, 12, 12));
+                    set2DSprite.from(0x1b1340)(0, texture2, Rect(slotX + 315, y + 23, 12, 12), Rect(slotCounts2 * 12, 212, 12, 12));
                 }
             }
         }
@@ -563,32 +563,32 @@ namespace dc::game
         {
             set2DSprite.from(0x1b149c)(0, texture, Rect(542, y + 5, 32, 32), Rect(32, 160, 32, 32));
         }
-        int floorCounts = n + 1;
+        int floorCounts = floor + 1;
         if (floorCounts == maxFloorTbl[w.dunStatus->dungeon])
         {
             set2DSprite.from(0x1b151c)(0, texture2, Rect(572, y + 18, 38, 17), Rect(120, 158, 38, 18));
         }
         else
         {
-            int n14;
+            int numberX;
             if (floorCounts >= 10)
-                n14 = 581;
+                numberX = 581;
             else
-                n14 = 575;
-            int n15 = n + 1;
-            if (n15 >= 10)
+                numberX = 575;
+            int shownFloor = floor + 1;
+            if (shownFloor >= 10)
             {
-                int n16 = n15 / 10;
-                set2DSprite.from(0x1b15cc)(0, texture2, Rect(n14 - 4, y + 18, 14, 17), Rect(n16 * 12, 158, 12, 18));
+                int tens = shownFloor / 10;
+                set2DSprite.from(0x1b15cc)(0, texture2, Rect(numberX - 4, y + 18, 14, 17), Rect(tens * 12, 158, 12, 18));
             }
-            int n16 = int(n + 1) % 10;
-            set2DSprite.from(0x1b1648)(0, texture2, Rect(n14 + 9, y + 18, 14, 17), Rect(n16 * 12, 158, 12, 18));
+            int ones = int(floor + 1) % 10;
+            set2DSprite.from(0x1b1648)(0, texture2, Rect(numberX + 9, y + 18, 14, 17), Rect(ones * 12, 158, 12, 18));
         }
-        int n14 = dunItemSlot * 40;
-        set2DSprite.from(0x1b169c)(0, texture2, Rect(n14 + 252, y, 16, 16), Rect(74, 72, 16, 16));
-        set2DSprite.from(0x1b16e4)(0, texture2, Rect(n14 + 275, y, 16, 16), Rect(90, 72, 16, 16));
-        set2DSprite.from(0x1b1730)(0, texture2, Rect(n14 + 252, y + 22, 16, 16), Rect(74, 88, 16, 16));
-        set2DSprite.from(0x1b177c)(0, texture2, Rect(n14 + 275, y + 22, 16, 16), Rect(90, 88, 16, 16));
+        int slotX = dunItemSlot * 40;
+        set2DSprite.from(0x1b169c)(0, texture2, Rect(slotX + 252, y, 16, 16), Rect(74, 72, 16, 16));
+        set2DSprite.from(0x1b16e4)(0, texture2, Rect(slotX + 275, y, 16, 16), Rect(90, 72, 16, 16));
+        set2DSprite.from(0x1b1730)(0, texture2, Rect(slotX + 252, y + 22, 16, 16), Rect(74, 88, 16, 16));
+        set2DSprite.from(0x1b177c)(0, texture2, Rect(slotX + 275, y + 22, 16, 16), Rect(90, 88, 16, 16));
         int hurtShake = y - btActStatus().hurtShake + 106;
         set2DSprite3.from(0x1b17e0)(0, texture, Rect(24, 396, 42, 29), Rect(120, 55, 42, 29), hurtShake & 255);
         set2DSprite3.from(0x1b1834)(0, texture, Rect(69, 392, 43, 16), Rect(162, 55, 43, 16), hurtShake & 255);
@@ -653,19 +653,19 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
         int y2 = line * 12 + 176;
         int flag = 0;
-        int n = i / 100;
-        if (n > 0)
+        int digit = i / 100;
+        if (digit > 0)
         {
-            set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(n * 12, y2, 12, 12), alpha);
-            n *= 5;
-            i -= n * 20;
+            set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(digit * 12, y2, 12, 12), alpha);
+            digit *= 5;
+            i -= digit * 20;
             x += 12;
             flag = 1;
         }
-        n = i / 10;
-        set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(n * 12, y2, 12, 12), alpha);
-        n = i % 10;
-        set2DSprite3(0, texture, Rect(x + 12, y, 12, 12), Rect(n * 12, y2, 12, 12), alpha);
+        digit = i / 10;
+        set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(digit * 12, y2, 12, 12), alpha);
+        digit = i % 10;
+        set2DSprite3(0, texture, Rect(x + 12, y, 12, 12), Rect(digit * 12, y2, 12, 12), alpha);
         return flag + 2;
     }
 
@@ -673,7 +673,7 @@ namespace dc::game
     DC_FUNCTION(0x1af1e0, "Draw__13CSHOT_FIREBARFv", void, CSHOT_FIREBAR_Draw, (Pointer<CSHOT_FIREBAR> self))
     {
         int flag = 0;
-        int n;
+        int frameX;
         int flag2;
         for (int i = 0; turn(i < 24); i++)
         {
@@ -687,27 +687,27 @@ namespace dc::game
                 switch (self->kind[i])
                 {
                 case 2:
-                    n = 1;
+                    frameX = 1;
                     flag2 = 0;
                     break;
                 case 3:
-                    n = 0;
+                    frameX = 0;
                     flag2 = 0;
                     break;
                 case 4:
-                    n = 2;
+                    frameX = 2;
                     flag2 = 1;
                     break;
                 default:
                     flag2 = 1;
                     if (self->kind[i] != 1)
-                        n = 0;
+                        frameX = 0;
                     else
-                        n = 1;
+                        frameX = 1;
                     break;
                 }
                 int alpha = fptosi(self->fade[i]) & 255;
-                set3DCellModel2(AddressOf(self, pos[i]), "c05w_h", self->turn[i], n << 7, flag2 << 7, 128, 128, alpha);
+                set3DCellModel2(AddressOf(self, pos[i]), "c05w_h", self->turn[i], frameX << 7, flag2 << 7, 128, 128, alpha);
             }
         }
     }

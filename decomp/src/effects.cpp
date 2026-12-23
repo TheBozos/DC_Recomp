@@ -140,21 +140,21 @@ namespace dc::game
             effectParam->fadeMode = 2;
             effectParam->blend = 1;
             effectParam->alpha = 0.5f;
-            Float f = 0.2f * *dir;
-            Float f2 = 0.2f * dir[2];
+            Float speedX = 0.2f * *dir;
+            Float speedZ = 0.2f * dir[2];
             int roll = rand();
-            Float f3 = dir[1];
-            Float f4 = 0.1f * f3 * (1.0f + Float(roll) / 2.1474836e+09f);
-            Float f5 = f4 + 0.5f * (*dir + dir[2]);
-            f3 += f4;
-            effectParam->velX = f * Float(rand()) / 2.1474836e+09f - 0.5f * f;
-            effectParam->velZ = f * Float(rand()) / 2.1474836e+09f - 0.5f * f2 - 0.5f;
+            Float speedY = dir[1];
+            Float spread = 0.1f * speedY * (1.0f + Float(roll) / 2.1474836e+09f);
+            Float size = spread + 0.5f * (*dir + dir[2]);
+            speedY += spread;
+            effectParam->velX = speedX * Float(rand()) / 2.1474836e+09f - 0.5f * speedX;
+            effectParam->velZ = speedX * Float(rand()) / 2.1474836e+09f - 0.5f * speedZ - 0.5f;
             effectParam->velY = 1.0f + 0.5f * Float(rand()) / 2.1474836e+09f;
             effectParam->accelY = -0.03f;
-            effectParam->scaleVelX = f5 / 30.0f;
-            effectParam->scaleVelY = f3 / 30.0f;
-            effectParam->sizeX = 0.2f * f5;
-            effectParam->sizeY = 0.2f * f3;
+            effectParam->scaleVelX = size / 30.0f;
+            effectParam->scaleVelY = speedY / 30.0f;
+            effectParam->sizeX = 0.2f * size;
+            effectParam->sizeY = 0.2f * speedY;
             effectParam->life = 40;
             effectParam->texture = w.effectSprayTex;
             values[0] = 0;
@@ -175,8 +175,8 @@ namespace dc::game
         Frame<0x140> frame;
         Pointer<CEffectParam> effectParam(frame + 0x50);
         Pointer<FVector> vector(frame + 0x70);
-        Pointer<uint32_t> value(frame + 0xc8);
-        Pointer<Float> value2(frame + 0xd8);
+        Pointer<uint32_t> noTurn(frame + 0xc8);
+        Pointer<Float> growth(frame + 0xd8);
         Pointer<uint32_t> values(frame + 0x130);
         effectParam->texH = 0;
         effectParam->texW = 0;
@@ -191,10 +191,10 @@ namespace dc::game
         effectParam->life = 40;
         effectParam->scaleVelX = 0.025f;
         effectParam->scaleVelY = 0.025f;
-        *value2 = 0.025f;
+        *growth = 0.025f;
         effectParam->sizeX = 0.0f;
         effectParam->sizeY = 0.0f;
-        *value = 0;
+        *noTurn = 0;
         effectParam->texture = world().effectHamonTex;
         values[0] = 0;
         values[1] = 0;
@@ -401,16 +401,16 @@ namespace dc::game
         {
             for (int i = 0; turn(i < 4); i++)
                 sceVu0CopyVector(AddressOf(effectDrawFrame, worldCorners[i]), AddressOf(self, position));
-            Float f3 = width / 2.0f;
-            effectDrawFrame->worldCorners[0].x -= f3;
-            Float f4 = height / 2.0f;
-            effectDrawFrame->worldCorners[0].z -= f4;
-            effectDrawFrame->worldCorners[1].x += f3;
-            effectDrawFrame->worldCorners[1].z -= f4;
-            effectDrawFrame->worldCorners[2].x -= f3;
-            effectDrawFrame->worldCorners[2].z += f4;
-            effectDrawFrame->worldCorners[3].x += f3;
-            effectDrawFrame->worldCorners[3].z += f4;
+            Float halfWidth = width / 2.0f;
+            effectDrawFrame->worldCorners[0].x -= halfWidth;
+            Float halfHeight = height / 2.0f;
+            effectDrawFrame->worldCorners[0].z -= halfHeight;
+            effectDrawFrame->worldCorners[1].x += halfWidth;
+            effectDrawFrame->worldCorners[1].z -= halfHeight;
+            effectDrawFrame->worldCorners[2].x -= halfWidth;
+            effectDrawFrame->worldCorners[2].z += halfHeight;
+            effectDrawFrame->worldCorners[3].x += halfWidth;
+            effectDrawFrame->worldCorners[3].z += halfHeight;
             for (int i = 0; turn(i < 4); i++)
             {
                 int address = (i << 4) + bytes.address;
@@ -538,19 +538,19 @@ namespace dc::game
                 for (int i3 = 0; turn(i3 < 41); i3++)
                 {
                     values[40] = (i3 << 8) + 27648;
-                    int n = i2 << 9;
-                    int n2 = n + 30976;
-                    int n3 = i3 << 7;
+                    int texY = i2 << 9;
+                    int screenY = texY + 30976;
+                    int texX = i3 << 7;
                     sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(depthOfFieldFrame->focusPoint) << 24) | 0x808080);
-                    sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n3) | (uint64_t(n) << 16));
-                    int n4 = i3 + i;
-                    int i4 = n4 & 1;
-                    if (n4 < 0 && i4)
+                    sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(texX) | (uint64_t(texY) << 16));
+                    int cellSum = i3 + i;
+                    int i4 = cellSum & 1;
+                    if (cellSum < 0 && i4)
                         i4 -= 2;
-                    int n5 = values[40];
-                    sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(n5) | (uint64_t(n2) << 16) | (uint64_t(int(*Pointer<uint32_t>(i4 * 16 + values.address + 296))) << 32));
-                    sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n3) | (uint64_t(n + 512) << 16));
-                    sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(n5) | (uint64_t(n2 + 512) << 16) | (uint64_t(int(*Pointer<uint32_t>(i4 * 16 + values.address + 296))) << 32));
+                    int screenX = values[40];
+                    sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(screenX) | (uint64_t(screenY) << 16) | (uint64_t(int(*Pointer<uint32_t>(i4 * 16 + values.address + 296))) << 32));
+                    sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(texX) | (uint64_t(texY + 512) << 16));
+                    sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(screenX) | (uint64_t(screenY + 512) << 16) | (uint64_t(int(*Pointer<uint32_t>(i4 * 16 + values.address + 296))) << 32));
                 }
             }
             sceVif1PkCloseGifTag(*g_Vif1Packet);
@@ -569,14 +569,14 @@ namespace dc::game
                     {
                         if (level > 0)
                         {
-                            Float f = Float(level) * (Float(rand()) / 2.1474836e+09f - 0.5f);
-                            Float f2 = rd[i2 + i * 15] + 0.2f * f;
-                            rd[i2 + i * 15] = f2;
-                            if (f2 < 0.0f)
+                            Float shake = Float(level) * (Float(rand()) / 2.1474836e+09f - 0.5f);
+                            Float offset = rd[i2 + i * 15] + 0.2f * shake;
+                            rd[i2 + i * 15] = offset;
+                            if (offset < 0.0f)
                                 rd[i2 + i * 15] = 0.0f;
-                            Float f3 = Float(level);
-                            if (rd[i2 + i * 15] > f3)
-                                rd[i2 + i * 15] = f3;
+                            Float maxOffset = Float(level);
+                            if (rd[i2 + i * 15] > maxOffset)
+                                rd[i2 + i * 15] = maxOffset;
                         }
                         else
                             rd[i2 + i * 15] = 0.0f;
@@ -591,33 +591,33 @@ namespace dc::game
                 sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(depthOfFieldFrame->focusPoint) << 24) | 0x808080);
                 for (int i2 = 0; turn(i2 < 21); i2++)
                 {
-                    int n = (i2 << 9) + 27648;
-                    int n2 = i << 8;
-                    int n3 = n2 + 30976;
-                    values[44] = n3 + 256;
-                    int n4 = (i2 << 7) + 5120;
-                    int n5 = n2 + 256;
+                    int screenX = (i2 << 9) + 27648;
+                    int texTop = i << 8;
+                    int screenTop = texTop + 30976;
+                    values[44] = screenTop + 256;
+                    int texX = (i2 << 7) + 5120;
+                    int texBottom = texTop + 256;
                     if (level > 0)
                     {
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n2) << 16));
-                        uint64_t n6 = (uint64_t(n3) << 16) | uint64_t(n - fptosi(rd[i + i2 * 15]));
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(texX) | (uint64_t(texTop) << 16));
+                        uint64_t vertexTop = (uint64_t(screenTop) << 16) | uint64_t(screenX - fptosi(rd[i + i2 * 15]));
                         int i3 = i2 & 1;
                         if (i2 < 0 && i3)
                             i3 -= 2;
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32) | n6);
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n5) << 16));
-                        int n7 = n - fptosi(rd[i + i2 * 15 + 1]);
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32) | ((uint64_t(int(values[44])) << 16) | uint64_t(n7)));
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32) | vertexTop);
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(texX) | (uint64_t(texBottom) << 16));
+                        int vertexX = screenX - fptosi(rd[i + i2 * 15 + 1]);
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32) | ((uint64_t(int(values[44])) << 16) | uint64_t(vertexX)));
                     }
                     else
                     {
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n2) << 16));
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(texX) | (uint64_t(texTop) << 16));
                         int i3 = i2 & 1;
                         if (i2 < 0 && i3)
                             i3 -= 2;
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(n) | (uint64_t(n3) << 16) | (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32));
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n5) << 16));
-                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(n) | (uint64_t(int(values[44])) << 16) | (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32));
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(screenX) | (uint64_t(screenTop) << 16) | (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32));
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(texX) | (uint64_t(texBottom) << 16));
+                        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(screenX) | (uint64_t(int(values[44])) << 16) | (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32));
                     }
                 }
             }

@@ -79,10 +79,10 @@ namespace dc::game
             return 1;
         }
         Pointer<ScriptStackData> arg = args + 1;
-        Float f = GetStackFloat(args);
+        Float coordinate = GetStackFloat(args);
         for (;;)
         {
-            *Pointer<uint32_t>(kDest[i]) = f.bits;
+            *Pointer<uint32_t>(kDest[i]) = coordinate.bits;
             if (i == 2)
                 worldCoordPoint().w = 1.0f;
             if (i == 5)
@@ -95,7 +95,7 @@ namespace dc::game
             if (i < 4)
                 arg = arg2 + 1;
             i++;
-            f = GetStackFloat(arg2);
+            coordinate = GetStackFloat(arg2);
         }
     }
 
@@ -410,12 +410,12 @@ namespace dc::game
     // exch_ok_cancel(int): a leaf (no calls).
     DC_FUNCTION(0x18b840, "exch_ok_cancel__Fi", int, exch_ok_cancel, (int a0))
     {
-        int n = a0 & -97;
+        int otherButtons = a0 & -97;
         if (a0 & 32)
-            n |= 64;
+            otherButtons |= 64;
         if (a0 & 64)
-            return n | 32;
-        return n;
+            return otherButtons | 32;
+        return otherButtons;
     }
 
     // _GET_PADON(RS_STACKDATA *, int): it calls CGamePad::GetPadOn, exch_ok_cancel, SetStack.

@@ -565,8 +565,8 @@ namespace dc::game
                 Water[i2].groundWater[i3] = interiorInfo->waters[i2].groundWater[i3];
             for (int i3 = 0; turn(i3 < 4); i3++)
             {
-                int n = i3 << 4;
-                sceVu0CopyVector((Water + i2).address + n + 80, AddressOf(interiorInfo, waters[i2].shakes[i3 * 4]));
+                int cornerOffset = i3 << 4;
+                sceVu0CopyVector((Water + i2).address + cornerOffset + 80, AddressOf(interiorInfo, waters[i2].shakes[i3 * 4]));
             }
             CWater_SetVertex(water, vector, vector2, vector3, vector4);
             CFrame_SetPosition(AddressOf(water, frame), AddressOf(interiorInfo, waters[i2].pos));
@@ -707,8 +707,8 @@ namespace dc::game
             Pointer<ObjAnimeSeq> seq = AddressOf(w.interiorInfo, objAnimes[0]);
             for (int interiorObjAnimes = 0; turn(interiorObjAnimes < w.interiorObjAnimes); interiorObjAnimes++, seq++)
             {
-                int word = seq->word88;
-                if (word <= 0 || !EdGetMapFlag(word))
+                int soundSeq = seq->word88;
+                if (soundSeq <= 0 || !EdGetMapFlag(soundSeq))
                     ObjAnimePlay(seq);
             }
             StepWater();
@@ -820,15 +820,15 @@ namespace dc::game
                 EdEyeCamera(ViewCamera_2, w.interiorChara);
                 if (EdCheckViewMode())
                 {
-                    Float f = turned - angle;
-                    if (f < 0.0f)
-                        f = -f;
-                    if (f >= 0.001f)
+                    Float turnedBy = turned - angle;
+                    if (turnedBy < 0.0f)
+                        turnedBy = -turnedBy;
+                    if (turnedBy >= 0.001f)
                         break;
-                    f = turned2 - pitch;
-                    if (f < 0.0f)
-                        f = -f;
-                    if (f >= 0.001f)
+                    turnedBy = turned2 - pitch;
+                    if (turnedBy < 0.0f)
+                        turnedBy = -turnedBy;
+                    if (turnedBy >= 0.001f)
                         break;
                 }
                 EdASetViewAngle(angle, pitch);
@@ -1239,8 +1239,8 @@ namespace dc::game
         int length = strlen(text2);
         if (length > 0)
         {
-            int n = int8_t(bytes2[length]);
-            if (n == 109 || n == 110 || n == 101)
+            int letter = int8_t(bytes2[length]);
+            if (letter == 109 || letter == 110 || letter == 101)
                 bytes2[length] = 0;
         }
         strcat(text2, text3);
@@ -1250,11 +1250,11 @@ namespace dc::game
         text3 = bytes2;
         for (;;)
         {
-            int n = int8_t(*bytes2);
-            if (!n)
+            int letter = int8_t(*bytes2);
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 47)
+            if (int8_t(letter) == 47)
                 text3 = bytes2;
             bytes2++;
         }

@@ -39,7 +39,7 @@ namespace dc::game
         static constexpr int kSetsName[] = {0x1dddd08, 0x1dddd18};
         // The two set models: the character, its pack name, its attribute record and the return sites (its
         // Initialize, GetPackFile, LoadMDSFile, CFrameAttr and SetAttr; the wait before it).
-        uint32_t n = 0;
+        uint32_t charaSet = 0;
         copyBytes(frame + 0x30, 0x1dd63f0 /* "01c07a.cfg", "01c08a.cfg", "01c11a.cfg", "01c09a.cfg" */, 16);
         for (int packName = 0; turn(packName < 4); packName++)
         {
@@ -56,14 +56,14 @@ namespace dc::game
         for (;;)
         {
             wait_now_loading_vsync();
-            CCharacter_Initialize(kSetsChara[int(n)]);
-            *Pointer<uint32_t>(kSetsChara[int(n)] + 188) = LoadMDSFile2(GetPackFile2(w.readBuffer, kSetsName[int(n)], 0), CharaDataBuffer + 4, 6, 0, 0).address;
-            CFrameAttr_construct(bytes.address + kSetsAttr[int(n)]);
-            bytes2[kSetsAttr[int(n)]] = 0;
-            CFrame_SetAttr(*Pointer<uint32_t>(kSetsChara[int(n)] + 188), bytes.address + kSetsAttr[int(n)], 1, 4);
-            if (n)
+            CCharacter_Initialize(kSetsChara[int(charaSet)]);
+            *Pointer<uint32_t>(kSetsChara[int(charaSet)] + 188) = LoadMDSFile2(GetPackFile2(w.readBuffer, kSetsName[int(charaSet)], 0), CharaDataBuffer + 4, 6, 0, 0).address;
+            CFrameAttr_construct(bytes.address + kSetsAttr[int(charaSet)]);
+            bytes2[kSetsAttr[int(charaSet)]] = 0;
+            CFrame_SetAttr(*Pointer<uint32_t>(kSetsChara[int(charaSet)] + 188), bytes.address + kSetsAttr[int(charaSet)], 1, 4);
+            if (charaSet)
                 break;
-            n = 1;
+            charaSet = 1;
         }
         *vector = FVector{4.5f, 1.0f, 4.5f, 0.0f};
         CFrame_ScaleBoundBox(CFrame_SearchFrame(OpChara[7].rootFrame, "body"), vector);

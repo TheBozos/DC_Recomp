@@ -211,14 +211,14 @@ namespace dc::game
             self->sparkPos[i].z = Float(rand()) / 2.1474836e+09f - 0.5f;
             self->sparkPos[i].w = 1.0f;
             Float spread2 = self->spread;
-            Float f = spread2 * Float(rand());
-            self->sparkVel[i].x = direction->x + f / 2.1474836e+09f - spread2 / 2.0f;
+            Float roll = spread2 * Float(rand());
+            self->sparkVel[i].x = direction->x + roll / 2.1474836e+09f - spread2 / 2.0f;
             spread2 = self->spread;
-            f = spread2 * Float(rand());
-            self->sparkVel[i].y = direction->x + f / 2.1474836e+09f - spread2 / 2.0f;
+            roll = spread2 * Float(rand());
+            self->sparkVel[i].y = direction->x + roll / 2.1474836e+09f - spread2 / 2.0f;
             spread2 = self->spread;
-            f = spread2 * Float(rand());
-            self->sparkVel[i].z = direction->x + f / 2.1474836e+09f - spread2 / 2.0f;
+            roll = spread2 * Float(rand());
+            self->sparkVel[i].z = direction->x + roll / 2.1474836e+09f - spread2 / 2.0f;
             self->sparkLife[i] = 0.1f + 1.2f * Float(rand()) / 2.1474836e+09f;
             self->sparkOn[i] = 1;
         }

@@ -52,7 +52,7 @@ namespace dc::game
             w.trushFrame = 0;
             w.trushStarted = 1;
         }
-        int n = fptosi(112.0f + 48.0f * sinf(3.1415927f * Float(w.trushFrame - 60) / 60.0f));
+        int blink = fptosi(112.0f + 48.0f * sinf(3.1415927f * Float(w.trushFrame - 60) / 60.0f));
         int categoryCount;
         for (categoryCount = 0; turn(categoryCount < 3); categoryCount++)
         {
@@ -65,8 +65,8 @@ namespace dc::game
             {
                 *source = {194, 214, 42, 42};
                 *dest = {312, y, 42, 41};
-                int n2 = n & 255;
-                DrawMenu2DSprite2(w.statusTexture, dest, source, n2, n2, n2, 128);
+                int shade = blink & 255;
+                DrawMenu2DSprite2(w.statusTexture, dest, source, shade, shade, shade, 128);
                 DrawIconParts(drawTrushItemFrame->items[count], 316, y + 6, 0, 640, 128, drawTrushItemFrame->counts[count]);
             }
         }
@@ -192,7 +192,7 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x90);
-        Pointer<uint64_t> value(frame + 0xa0);
+        Pointer<uint64_t> lodBias(frame + 0xa0);
         int freeCashNo = CMainItemModel_GetFreeCashNo(self);
         if (freeCashNo == -1)
             return -1;
@@ -204,7 +204,7 @@ namespace dc::game
         CTextureManager_CleanUpBuffer(TexManager);
         uint64_t dword = cashModelArgs().dword10;
         copyBytes(textureFileEntry, 0x27eae0, 16);
-        *value = dword;
+        *lodBias = dword;
         textureFileEntry->name = name;
         int slot = freeCashNo + 56;
         textureFileEntry->slot = slot;

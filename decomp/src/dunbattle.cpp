@@ -104,10 +104,10 @@ namespace dc::game
                     int money = w.dunStatus->money;
                     if (money >= 11)
                     {
-                        int n = money / 5;
-                        w.dunStatus->money -= n;
+                        int lostMoney = money / 5;
+                        w.dunStatus->money -= lostMoney;
                         SndSePlay(223, -1, 0);
-                        w.nowMonstorUnit->slots[slot].dropItem += n;
+                        w.nowMonstorUnit->slots[slot].dropItem += lostMoney;
                         dngMessMan().messageId = 181;
                         dngMessMan().framesLeft = 180;
                         dngMessMan().altWindow = 0;
@@ -664,28 +664,28 @@ namespace dc::game
             int comboTimer = btActStatus().comboTimer;
             if (comboTimer < 10)
                 btActStatus().comboTimer = comboTimer + 1;
-            Float f = Float(w.nowWeaponHave->speed) / 30.0f;
+            Float chargeStep = Float(w.nowWeaponHave->speed) / 30.0f;
             if (StatusErrCheck(64))
-                f /= 2.0f;
+                chargeStep /= 2.0f;
             if (StatusErrCheck(8))
-                f *= 2.0f;
-            if (f < 1.0f)
-                f = 1.0f;
+                chargeStep *= 2.0f;
+            if (chargeStep < 1.0f)
+                chargeStep = 1.0f;
             Pointer<CDngStatusData> dunStatus = w.dunStatus;
             if (!dunStatus->chara)
             {
                 if (!btActStatus().gaugeGainBlock)
-                    f *= 0.25f;
+                    chargeStep *= 0.25f;
                 else
-                    f = 0.0f;
+                    chargeStep = 0.0f;
                 btActStatus().gaugeGainBlock = 0;
             }
             if (dunStatus->chara == 4)
             {
                 if (!btActStatus().gaugeGainBlock)
-                    f *= 0.25f;
+                    chargeStep *= 0.25f;
                 else
-                    f = 0.0f;
+                    chargeStep = 0.0f;
                 btActStatus().gaugeGainBlock = 0;
             }
             chara = dunStatus->chara;
@@ -694,18 +694,18 @@ namespace dc::game
                 if (btActStatus().weaponEffectKind != 1)
                 {
                     if (!btActStatus().ozumondPending)
-                        f = 0.0f;
+                        chargeStep = 0.0f;
                     else
-                        f *= 0.5f;
+                        chargeStep *= 0.5f;
                 }
                 else
-                    f *= 1.5f;
+                    chargeStep *= 1.5f;
             }
             if (int8_t(chara) == 1)
-                f *= 1.5f;
+                chargeStep *= 1.5f;
             if (int8_t(chara) == 3)
-                f *= 1.5f;
-            Float gauge = btActStatus().gauge + f;
+                chargeStep *= 1.5f;
+            Float gauge = btActStatus().gauge + chargeStep;
             btActStatus().gauge = gauge;
             if (fptosi(gauge) >= 100)
             {

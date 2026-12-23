@@ -404,62 +404,62 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         {
             int count = prizes->count0;
             int count2 = prizes->count1;
-            int n = -1;
-            int n2 = -1;
-            while (turn(n == -1))
+            int pick0 = -1;
+            int pick1 = -1;
+            while (turn(pick0 == -1))
             {
-                n = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
-                if (n >= count)
-                    n = 0;
+                pick0 = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
+                if (pick0 >= count)
+                    pick0 = 0;
                 int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                if (int16_t(chances[int(prizes->items0[n]) - 1]) >= pick)
-                    n = -1;
+                if (int16_t(chances[int(prizes->items0[pick0]) - 1]) >= pick)
+                    pick0 = -1;
             }
             for (;;)
             {
-                if (n2 != -1)
+                if (pick1 != -1)
                 {
-                    *out = prizes->items0[n];
-                    *out2 = prizes->items1[n2];
+                    *out = prizes->items0[pick0];
+                    *out2 = prizes->items1[pick1];
                     return;
                 }
                 loopTurned();
-                n2 = fptosi(Float(count2) * Float(rand()) / 2.1474836e+09f);
-                if (n2 >= count2)
-                    n2 = 0;
+                pick1 = fptosi(Float(count2) * Float(rand()) / 2.1474836e+09f);
+                if (pick1 >= count2)
+                    pick1 = 0;
                 int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                if (int16_t(chances[int(prizes->items1[n2]) - 1]) >= pick)
-                    n2 = -1;
+                if (int16_t(chances[int(prizes->items1[pick1]) - 1]) >= pick)
+                    pick1 = -1;
             }
         }
         int count = prizes.as<PieroPrizes>()->deep.count0;
         int count2 = prizes.as<PieroPrizes>()->deep.count1;
-        int n = -1;
-        int n2 = -1;
-        while (turn(n == -1))
+        int pick0 = -1;
+        int pick1 = -1;
+        while (turn(pick0 == -1))
         {
-            n = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
-            if (n >= count)
-                n = 0;
+            pick0 = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
+            if (pick0 >= count)
+                pick0 = 0;
             int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-            if (int16_t(chances[int(prizes->items0[n + 130]) - 1]) >= pick)
-                n = -1;
+            if (int16_t(chances[int(prizes->items0[pick0 + 130]) - 1]) >= pick)
+                pick0 = -1;
         }
         for (;;)
         {
-            if (n2 != -1)
+            if (pick1 != -1)
             {
-                *out = prizes->items0[n + 130];
-                *out2 = prizes->items1[n2 + 130];
+                *out = prizes->items0[pick0 + 130];
+                *out2 = prizes->items1[pick1 + 130];
                 return;
             }
             loopTurned();
-            n2 = fptosi(Float(count2) * Float(rand()) / 2.1474836e+09f);
-            if (n2 >= count2)
-                n2 = 0;
+            pick1 = fptosi(Float(count2) * Float(rand()) / 2.1474836e+09f);
+            if (pick1 >= count2)
+                pick1 = 0;
             int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-            if (int16_t(chances[int(prizes->items1[n2 + 130]) - 1]) >= pick)
-                n2 = -1;
+            if (int16_t(chances[int(prizes->items1[pick1 + 130]) - 1]) >= pick)
+                pick1 = -1;
         }
     }
 
@@ -768,8 +768,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 count++;
             else
             {
-                int n = rand();
-                self->offsets[particle].y += 0.01f + 0.6f * Float(n) / 2.1474836e+09f;
+                int roll = rand();
+                self->offsets[particle].y += 0.01f + 0.6f * Float(roll) / 2.1474836e+09f;
                 Float scales = self->scales[particle] - 0.01f;
                 self->scales[particle] = scales;
                 if (scales <= 0.0f)
@@ -779,8 +779,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 }
                 if (self->cellTimer == 4)
                 {
-                    n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[particle] = n * 48;
+                    roll = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[particle] = roll * 48;
                 }
                 if (self->fading[particle])
                 {
@@ -1306,10 +1306,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         int stackInt = GetStackInt2(args);
         int argCount2 = -1;
-        int n = stackInt < 257;
-        if (!n)
+        int notWeapon = stackInt < 257;
+        if (!notWeapon)
         {
-            if (!n && stackInt < 299)
+            if (!notWeapon && stackInt < 299)
                 argCount2 = 0;
             if (stackInt >= 299 && stackInt < 314)
                 argCount2 = 1;
@@ -1379,9 +1379,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         {
             if (smallItemList[i].floor == -1)
                 break;
-            int n = deepFloors + 1;
-            if (n == smallItemList[i].floor)
-                floor = n;
+            int floorNo = deepFloors + 1;
+            if (floorNo == smallItemList[i].floor)
+                floor = floorNo;
             i++;
         }
         if (floor == -1)
@@ -1422,10 +1422,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int count = 0;
             do
             {
-                Float f = Float(candidate) * Float(rand()) / 2.1474836e+09f;
-                int n = fptosi(f);
-                int candidate2 = n;
-                if (f - Float(n) > 0.0f)
+                Float roll = Float(candidate) * Float(rand()) / 2.1474836e+09f;
+                int whole = fptosi(roll);
+                int candidate2 = whole;
+                if (roll - Float(whole) > 0.0f)
                     candidate2++;
                 if (candidate2 < 0 || candidate2 >= candidate)
                     candidate2 = 0;
@@ -1459,10 +1459,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         int count = 0;
         do
         {
-            Float f = Float(candidate) * Float(rand()) / 2.1474836e+09f;
-            int n = fptosi(f);
-            int candidate2 = n;
-            if (f - Float(n) > 0.0f)
+            Float roll = Float(candidate) * Float(rand()) / 2.1474836e+09f;
+            int whole = fptosi(roll);
+            int candidate2 = whole;
+            if (roll - Float(whole) > 0.0f)
                 candidate2++;
             if (candidate2 < 0 || candidate2 >= candidate)
                 candidate2 = 0;

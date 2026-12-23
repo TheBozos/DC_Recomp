@@ -437,9 +437,9 @@ namespace dc::game
             return 0;
         Pointer<uint16_t> seInfTbl = CSound_GetSeInfTbl(CSnd);
         int total = 64;
-        int n = int16_t(seInfo[2]);
-        if (n >= 0)
-            total = int16_t(seInfTbl[n * 2 + 1]);
+        int bankSe = int16_t(seInfo[2]);
+        if (bankSe >= 0)
+            total = int16_t(seInfTbl[bankSe * 2 + 1]);
         total = fptosi(Float(total) * volume);
         if (total < 0)
             total = 0;
@@ -691,12 +691,12 @@ namespace dc::game
         Pointer<FVector> direction(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
         Float distance = DistVector2(soundPos, camera_pos);
-        Float f = 1.0f - (distance - x) / (soundFar - x);
+        Float loudness = 1.0f - (distance - x) / (soundFar - x);
         if (distance > soundFar)
-            f = 0.0f;
+            loudness = 0.0f;
         if (distance < x)
-            f = 1.0f;
-        *volume = f;
+            loudness = 1.0f;
+        *volume = loudness;
         *out = 0.0f;
         sceVu0CopyVector(direction, camera_dir);
         direction->y = 0.0f;
@@ -708,19 +708,19 @@ namespace dc::game
         direction->y = 0.0f;
         sceVu0Normalize(direction, direction);
         Float sceVu0InnerProduct2 = -sceVu0InnerProduct(direction, vector);
-        int n = 1;
+        int side = 1;
         if (sceVu0InnerProduct2 < 0.0f)
-            n = -1;
+            side = -1;
         if (sceVu0InnerProduct2 < 0.0f)
             sceVu0InnerProduct2 = -sceVu0InnerProduct2;
-        f = sceVu0InnerProduct2 * sceVu0InnerProduct2;
-        f = 0.7f * (Float(n) * (f * f));
-        *out = f;
-        if (f < 0.0f)
-            f = -f;
-        f = *volume * (0.7f + 0.3f * f);
-        *volume = f;
-        *volume = f * 1.4f;
+        loudness = sceVu0InnerProduct2 * sceVu0InnerProduct2;
+        loudness = 0.7f * (Float(side) * (loudness * loudness));
+        *out = loudness;
+        if (loudness < 0.0f)
+            loudness = -loudness;
+        loudness = *volume * (0.7f + 0.3f * loudness);
+        *volume = loudness;
+        *volume = loudness * 1.4f;
     }
 
     // InitSeSeq(SND_SE_SEQ *): a leaf (no calls).
@@ -732,13 +732,13 @@ namespace dc::game
     // GetSeSeq(int *, int, int): a leaf (no calls).
     DC_FUNCTION(0x15ae10, "GetSeSeq__FPiii", Pointer<uint16_t>, GetSeSeq, (Pointer<int> out, int seNo, int pan))
     {
-        int n = 0;
+        int seqEntry = 0;
         *out = 0;
         for (int i = 0; turn(i < 32); i++)
         {
             if (se_seq[i].seNo < 0)
             {
-                n = (se_seq + i).address;
+                seqEntry = (se_seq + i).address;
                 break;
             }
         }
@@ -753,7 +753,7 @@ namespace dc::game
                 }
             }
         }
-        return Pointer<uint16_t>(n);
+        return Pointer<uint16_t>(seqEntry);
     }
 
     // SndSeSeqInit(): it calls InitSeSeq.

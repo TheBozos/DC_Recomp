@@ -492,11 +492,11 @@ namespace dc::game
             for (int i = 1; turn(i < 4); i++)
             {
                 source2->x = 1;
-                int n = i * 7;
-                source2->y = n * 6;
+                int stripe = i * 7;
+                source2->y = stripe * 6;
                 source2->w = 639;
                 source2->h = 45;
-                *dest2 = {0, n * 12 + 1, 640, 84};
+                *dest2 = {0, stripe * 12 + 1, 640, 84};
                 vif1Packet = GetVif1Packet();
                 set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "frame_image", -1), dest2, source2, 114);
             }
@@ -855,39 +855,39 @@ namespace dc::game
         Float trailX = self->trailX[0];
         if (trailX >= 700.0f)
             return;
-        Float f = 0;
-        Float f2 = 0;
+        Float targetX = 0;
+        Float targetY = 0;
         if (trailX < 700.0f)
         {
-            f = 700.0f;
-            f2 = 94.0f;
+            targetX = 700.0f;
+            targetY = 94.0f;
         }
         if (trailX < 510.0f)
         {
-            f = 510.0f;
-            f2 = 154.0f;
+            targetX = 510.0f;
+            targetY = 154.0f;
         }
         if (trailX < 400.0f)
         {
-            f = 400.0f;
-            f2 = 194.0f;
+            targetX = 400.0f;
+            targetY = 194.0f;
         }
         if (trailX < 320.0f)
         {
-            f = 320.0f;
-            f2 = 154.0f;
+            targetX = 320.0f;
+            targetY = 154.0f;
         }
         if (trailX < 230.0f)
         {
-            f = 250.0f;
-            f2 = 94.0f;
+            targetX = 250.0f;
+            targetY = 94.0f;
         }
         if (trailX < 150.0f)
         {
-            f = 150.0f;
-            f2 = 154.0f;
+            targetX = 150.0f;
+            targetY = 154.0f;
         }
-        Float heading = Float(atan2(Double(f - trailX), f2 - self->trailY[0]));
+        Float heading = Float(atan2(Double(targetX - trailX), targetY - self->trailY[0]));
         if (self->heading > heading)
             self->heading -= 0.08f;
         if (self->heading < heading)

@@ -100,11 +100,11 @@ namespace dc::game
         Pointer<IntRect> dest2(frame + 0x120);
         Pointer<int> buildUps(frame + 0x15c);
         World &w = world();
-        int n = 0;
+        int shade = 0;
         if (w.menuLanguage > 0)
-            n = 2;
-        int x2 = x + int8_t(n);
-        Pointer<int> words(y + int8_t(n));
+            shade = 2;
+        int x2 = x + int8_t(shade);
+        Pointer<int> words(y + int8_t(shade));
         Pointer<WeaponHave> nowSelectWeapon = GetNowSelectWeapon();
         int nowItemNum = GetNowItemNum(177, w.menuItems);
         uint32_t statusValue = NowWeaponStatusValue(nowSelectWeapon);
@@ -119,9 +119,9 @@ namespace dc::game
         if (wepMenu().screen == 2)
             x3 = x2 + 40;
         DrawMenu2DSprite(w.wepStatusTexture, Rect(x3, words.address + 53, 96, 31), Rect(288, 328, 96, 32), alpha);
-        n = 128;
+        shade = 128;
         if (nowItemNum <= 0 || nowSelectWeapon->whp == Float(nowSelectWeapon->maxWhp))
-            n = 64;
+            shade = 64;
         if (!w.weaponSelectRepairStarted)
         {
             w.weaponSelectRepairFrame = 0;
@@ -130,14 +130,14 @@ namespace dc::game
         int defaultWeaponNo = GetDefaultWeaponNo(g_WepMenu->character);
         if ((nowSelectWeapon->whp <= 0.1f * Float(nowSelectWeapon->maxWhp) || nowSelectWeapon->weaponId == defaultWeaponNo) && nowItemNum > 0)
         {
-            n = abs(fptosi(50.0f * sinf(Float(w.weaponSelectRepairFrame) / 12.0f))) + 120;
+            shade = abs(fptosi(50.0f * sinf(Float(w.weaponSelectRepairFrame) / 12.0f))) + 120;
             w.weaponSelectRepairFrame++;
             if (w.weaponSelectRepairFrame >= 0xf4241)
                 w.weaponSelectRepairFrame = 0;
         }
         *dest2 = {x2, words.address + 79, 96, 31};
-        n &= 255;
-        DrawMenu2DSprite2(w.wepStatusTexture, dest2, source, n, n, n, alpha);
+        shade &= 255;
+        DrawMenu2DSprite2(w.wepStatusTexture, dest2, source, shade, shade, shade, alpha);
         source->y += 32;
         if (!w.weaponSelectBuildStarted)
         {
@@ -155,8 +155,8 @@ namespace dc::game
         {
             if (statusValue & (1 << (x2 & 31)))
             {
-                n = i & 255;
-                DrawMenu2DSprite2(w.wepStatusTexture, dest, source, n, n, n, alpha);
+                shade = i & 255;
+                DrawMenu2DSprite2(w.wepStatusTexture, dest, source, shade, shade, shade, alpha);
                 *words += 26;
             }
             source->y += 32;
@@ -183,7 +183,7 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<BattleSubWeaponDmgFrame> battleSubWeaponDmgFrame(frame + 0x0);
         World &w = world();
-        Float f = rate;
+        Float damageRate = rate;
         uint64_t noDamageItem = subWeaponCharaItems().noDamageItem45;
         copyBytes(AddressOf(battleSubWeaponDmgFrame, charaItems[0]), 0x26b1d0, 16);
         *AddressOf(battleSubWeaponDmgFrame, charaItems[4]).as<uint64_t>() = noDamageItem;
@@ -194,14 +194,14 @@ namespace dc::game
             return 0;
         int statusFlags = dunStatus->charaWeapons[chara].weapons[weaponSlots].statusFlags;
         if (statusFlags & 512)
-            f *= 0.5f;
+            damageRate *= 0.5f;
         if (statusFlags & 256)
-            f *= 2.0f;
+            damageRate *= 2.0f;
         int charaItems = battleSubWeaponDmgFrame->charaItems[chara];
         if (charaItems == w.dunStatus->charaWeapons[chara].weapons[w.dunStatus->weaponSlots[chara]].weaponId)
             return 0;
         Float whp = dunStatus->charaWeapons[chara].weapons[weaponSlots].whp;
-        Float whp2 = whp - ((1.5f - 0.01f * Float(w.nowWeaponHave->endurance)) * f + 0.1f * Float(bonus));
+        Float whp2 = whp - ((1.5f - 0.01f * Float(w.nowWeaponHave->endurance)) * damageRate + 0.1f * Float(bonus));
         dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = whp2;
         if (whp2 <= 0.0f)
         {
@@ -222,8 +222,8 @@ namespace dc::game
             SndSePlay(224, -1, 0);
             Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
             int weaponId = dunStatus2->charaWeapons[chara].weapons[dunStatus2->weaponSlots[chara]].weaponId;
-            int n = charaItems + 1;
-            if (n == weaponId)
+            int weaponNo = charaItems + 1;
+            if (weaponNo == weaponId)
             {
                 dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
                 dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
@@ -236,13 +236,13 @@ namespace dc::game
                 dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = 0.0f;
                 return 1;
             }
-            if (n != int16_t(weaponId))
+            if (weaponNo != int16_t(weaponId))
             {
                 Pointer<CharaWeapons> charaWeapons = AddressOf(dunStatus2, charaWeapons[chara]);
                 for (int weaponSlots2 = 0; turn(weaponSlots2 < 10); weaponSlots2++)
                 {
-                    n = charaWeapons->weapons[0].weaponId;
-                    if (n == charaItems)
+                    weaponNo = charaWeapons->weapons[0].weaponId;
+                    if (weaponNo == charaItems)
                     {
                         dunStatus2->weaponSlots[chara] = weaponSlots2;
                         SetWeaponAttachStatus(w.nowWeaponHave);
@@ -256,7 +256,7 @@ namespace dc::game
                         dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId = -1;
                         return 1;
                     }
-                    if (n == charaItems + 1)
+                    if (weaponNo == charaItems + 1)
                     {
                         dunStatus2->weaponSlots[chara] = weaponSlots2;
                         SetWeaponAttachStatus(w.nowWeaponHave);

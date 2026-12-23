@@ -517,18 +517,18 @@ namespace dc::game
     DC_FUNCTION(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompChargeAttach, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
         Pointer<int> words = (asort_table_3 + GetAttachKind(attachList->itemId)).as<int>();
-        int n = *words;
+        int order = *words;
         words = (asort_table_3 + GetAttachKind(attachList2->itemId)).as<int>();
-        int n2 = *words;
+        int order2 = *words;
         int itemId = attachList->itemId;
         if (itemId < 81)
-            n = 5;
+            order = 5;
         int itemId2 = attachList2->itemId;
         if (itemId2 < 81)
-            n2 = 5;
-        if (n2 < n)
+            order2 = 5;
+        if (order2 < order)
             return 1;
-        if (n < n2)
+        if (order < order2)
             return -1;
         if (itemId2 < itemId)
             return 1;

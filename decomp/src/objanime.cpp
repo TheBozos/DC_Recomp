@@ -169,15 +169,15 @@ namespace dc::game
                     case 4:
                         for (int i = 0; turn(i < 3); i++)
                         {
-                            Float f = (seq->end[i] - seq->start[i]) * (Float(rand()) / 2.1474836e+09f);
-                            seq->value[i] = seq->start[i] + f;
+                            Float offset = (seq->end[i] - seq->start[i]) * (Float(rand()) / 2.1474836e+09f);
+                            seq->value[i] = seq->start[i] + offset;
                         }
                         break;
                     case 5:
                         for (int i = 0; turn(i < 3); i++)
                         {
-                            Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
-                            seq->value[i] += seq->speed[i] * f;
+                            Float roll = Float(rand()) / 2.1474836e+09f - 0.5f;
+                            seq->value[i] += seq->speed[i] * roll;
                             Float start = seq->start[i];
                             if (seq->value[i] < start)
                                 seq->value[i] = start;
@@ -188,8 +188,8 @@ namespace dc::game
                         break;
                     case 6:
                     {
-                        Float f = (seq->end[0] - seq->start[0]) * (Float(rand()) / 2.1474836e+09f);
-                        Float start = seq->start[0] + f;
+                        Float offset = (seq->end[0] - seq->start[0]) * (Float(rand()) / 2.1474836e+09f);
+                        Float start = seq->start[0] + offset;
                         seq->value[0] = start;
                         seq->value[1] = start;
                         seq->value[2] = seq->value[0];
@@ -197,8 +197,8 @@ namespace dc::game
                     }
                     default:
                     {
-                        Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
-                        Float speed = seq->value[0] + seq->speed[0] * f;
+                        Float roll = Float(rand()) / 2.1474836e+09f - 0.5f;
+                        Float speed = seq->value[0] + seq->speed[0] * roll;
                         seq->value[0] = speed;
                         if (speed < seq->start[0])
                             seq->value[0] = seq->start[0];
@@ -281,15 +281,15 @@ namespace dc::game
     // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
     DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (Pointer<int> frame3, int frameCount, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        int n = frameCount;
+        int loops = frameCount;
         int frame = 0;
         if (objAnimeSeq->type < 0)
             return;
-        if (n >= 11)
-            n = 10;
+        if (loops >= 11)
+            loops = 10;
         for (int frame2 = 0; turn(frame2 < 10); frame2++)
             objAnimeSeq->frames[frame2] = nullptr;
-        for (int i = 0; turn(i < n); i++)
+        for (int i = 0; turn(i < loops); i++)
         {
             Pointer<CFrame> frames(frame3[i]);
             if (frames)

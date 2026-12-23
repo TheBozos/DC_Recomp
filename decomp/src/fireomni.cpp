@@ -83,10 +83,10 @@ namespace dc::game
             w = 639 - x;
         if (x < 0)
         {
-            int n = x + w;
-            if (n > 0)
+            int right = x + w;
+            if (right > 0)
             {
-                w = n;
+                w = right;
                 x = 0;
             }
         }
@@ -166,8 +166,8 @@ namespace dc::game
                 pos2->x += pos->x;
                 pos2->y += pos->y;
                 pos2->z += pos->z;
-                Float f = 45.0f * size;
-                if (MGRotTransPers3DSprite(AddressOf(fireOmniDrawFireFrame, innerMin), AddressOf(fireOmniDrawFireFrame, innerMax), pos2, f + self->flickerW, (f + self->flickerH) / 2.0f, 0) == 1)
+                Float innerSize = 45.0f * size;
+                if (MGRotTransPers3DSprite(AddressOf(fireOmniDrawFireFrame, innerMin), AddressOf(fireOmniDrawFireFrame, innerMax), pos2, innerSize + self->flickerW, (innerSize + self->flickerH) / 2.0f, 0) == 1)
                 {
                     int z = fireOmniDrawFireFrame->innerMin.z;
                     fireOmniDrawFireFrame->spriteMax.z = z;
@@ -205,8 +205,8 @@ namespace dc::game
     // CFireOmni::RasterStep(): it calls rand.
     DC_FUNCTION(0x162280, "RasterStep__9CFireOmniFv", void, CFireOmni_RasterStep, (Pointer<CFireOmni> self))
     {
-        Float f = 2.0f * Float(rand()) / 2.1474836e+09f;
-        Float rasterPhase = self->rasterPhase + f;
+        Float phaseStep = 2.0f * Float(rand()) / 2.1474836e+09f;
+        Float rasterPhase = self->rasterPhase + phaseStep;
         self->rasterPhase = rasterPhase;
         if (rasterPhase < 8.0f)
             return;
@@ -261,8 +261,8 @@ namespace dc::game
         Pointer<GsZbufFields> gsZbufFields(frame + 0xb8);
         Pointer<uint64_t> values(frame + 0xb8);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0xc0);
-        Pointer<Float> value(frame + 0xcc);
-        *value = 1.0f;
+        Pointer<Float> q(frame + 0xcc);
+        *q = 1.0f;
         MGGetFBuffTex(gsTex0Reg);
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
@@ -280,7 +280,7 @@ namespace dc::game
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
         sceVif1PkAddGsAD(vif1Packet, 0, 262);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 4) + 30976) << 16));
@@ -288,7 +288,7 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((x + intRect2->w) << 4) | (uint64_t((x + intRect2->h) << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 4) + 30976) << 16));
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 4) + 30976) << 16));
@@ -305,7 +305,7 @@ namespace dc::game
         gsAlphaFields->blend &= -193;
         sceVif1PkAddGsAD(vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 6, texture2->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect4->x << 4) | (uint64_t(intRect4->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect3->x << 4) + 27648) | (uint64_t((intRect3->y << 4) + 30976) << 16));

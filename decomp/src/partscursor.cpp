@@ -100,20 +100,20 @@ namespace dc::game
         pos[2].bits = values[2];
         pos[3] = 0.0f;
         Pointer<CFrame> frame2(*Pointer<uint32_t>(partsTable.address + part * 672 + (parts ? 252 : 256)));
-        uint64_t n = uint64_t(int(width));
-        uint64_t n2 = uint64_t(int(n) & 1);
-        if (int64_t(n) < 0 && n2)
-            n2 = uint64_t(int(uint32_t(n2) - 2));
-        if (n2 == 1)
+        uint64_t wide = uint64_t(int(width));
+        uint64_t odd = uint64_t(int(wide) & 1);
+        if (int64_t(wide) < 0 && odd)
+            odd = uint64_t(int(uint32_t(odd) - 2));
+        if (odd == 1)
         {
             Float unitSize = 0.5f * CEditArea_GetUnitSize(areas);
             *pos += unitSize;
         }
-        uint64_t n3 = uint64_t(height);
-        uint64_t n4 = uint64_t(int(n3) & 1);
-        if (int64_t(n3) < 0 && n4)
-            n4 = uint64_t(int(uint32_t(n4) - 2));
-        if (n4 == 1)
+        uint64_t deep = uint64_t(height);
+        uint64_t oddDepth = uint64_t(int(deep) & 1);
+        if (int64_t(deep) < 0 && oddDepth)
+            oddDepth = uint64_t(int(uint32_t(oddDepth) - 2));
+        if (oddDepth == 1)
         {
             Float unitSize = 0.5f * CEditArea_GetUnitSize(areas);
             pos[2] += unitSize;
@@ -137,23 +137,23 @@ namespace dc::game
         pos[1] += 50.0f;
         sceVu0CopyVector(vector, pos);
         Float x = vector->x;
-        Float f = x - *cursor;
-        if ((f < 0.0f ? -f : f) < 1.0f)
+        Float distance = x - *cursor;
+        if ((distance < 0.0f ? -distance : distance) < 1.0f)
             *cursor = x;
         else
-            *cursor += f / 8.0f;
+            *cursor += distance / 8.0f;
         Float y = vector->y;
-        f = y - cursor[1];
-        if ((f < 0.0f ? -f : f) < 1.0f)
+        distance = y - cursor[1];
+        if ((distance < 0.0f ? -distance : distance) < 1.0f)
             cursor[1] = y;
         else
-            cursor[1] += f / 8.0f;
+            cursor[1] += distance / 8.0f;
         Float z = vector->z;
-        f = z - cursor[2];
-        if ((f < 0.0f ? -f : f) < 1.0f)
+        distance = z - cursor[2];
+        if ((distance < 0.0f ? -distance : distance) < 1.0f)
             cursor[2] = z;
         else
-            cursor[2] += f / 8.0f;
+            cursor[2] += distance / 8.0f;
         // The part's model, when the area is the one shown and the part is one of the placeable kinds.
         if (partsTable[part].category != area)
             return;
@@ -430,9 +430,9 @@ namespace dc::game
                     else if (mapParts->areaNo >= 0 && CMapParts_GetWidth(mapParts) == 2 && CMapParts_GetHeight(mapParts) == 2)
                     {
                         Float unitSize = CEditArea_GetUnitSize(self->areas[mapParts->areaNo]);
-                        Float f = 0.5f * unitSize;
-                        position->x += f;
-                        position->z += f;
+                        Float halfUnit = 0.5f * unitSize;
+                        position->x += halfUnit;
+                        position->z += halfUnit;
                         Member(CMapParts, vtable, riverParts.address + 4864)->setPositionPtr(riverParts + 7, position);
                         Member(CMapParts, vtable, riverParts.address + 4864)->draw(riverParts + 7);
                         sceVu0CopyVector(position2, position);
@@ -512,9 +512,9 @@ namespace dc::game
         Pointer<FVector> position(frame + 0x70);
         Pointer<FVector> transformed(frame + 0x80);
         Pointer<FVector> partPos(frame + 0x90);
-        Float f = shadowDepths;
-        if (f < 1.0f)
-            f = Float(-10000000);
+        Float farthest = shadowDepths;
+        if (farthest < 1.0f)
+            farthest = Float(-10000000);
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
         for (int i = 0; turn(i < 128); i++, mapParts++)
         {
@@ -538,7 +538,7 @@ namespace dc::game
                         if (mapParts->word120 < distance)
                             continue;
                     }
-                    if (transformed->z > f && transformed->z < shadowDepths2)
+                    if (transformed->z > farthest && transformed->z < shadowDepths2)
                     {
                         CMapObject_DrawShade(mapParts);
                         if (mapParts->extraModelA)
@@ -559,7 +559,7 @@ namespace dc::game
                 sceVu0CopyVector(position, AddressOf(self, moreParts[i].positionX));
                 position->w = 1.0f;
                 sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), position);
-                if (transformed->z > f && transformed->z < shadowDepths2)
+                if (transformed->z > farthest && transformed->z < shadowDepths2)
                 {
                     CMapObject_DrawShade(AddressOf(self, moreParts[i]));
                     if (AddressOf(self, moreParts[i]).as<CMapObject>()->shadowFrame)

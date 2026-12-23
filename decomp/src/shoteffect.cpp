@@ -32,14 +32,14 @@ namespace dc::game
                 {
                     self->charas[chara].vtable->getPositionPtr(AddressOf(self, charas[chara]), position);
                     Float randomRates = self->randomRates[chara];
-                    Float f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
-                    position2->x = position->x + f - randomRates;
+                    Float shake = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
+                    position2->x = position->x + shake - randomRates;
                     randomRates = self->randomRates[chara];
-                    f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
-                    position2->y = position->y + f - randomRates;
+                    shake = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
+                    position2->y = position->y + shake - randomRates;
                     randomRates = self->randomRates[chara];
-                    f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
-                    position2->z = position->z + f - randomRates;
+                    shake = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
+                    position2->z = position->z + shake - randomRates;
                     position2->w = 1.0f;
                     self->charas[chara].vtable->setPositionPtr(AddressOf(self, charas[chara]), position2);
                 }

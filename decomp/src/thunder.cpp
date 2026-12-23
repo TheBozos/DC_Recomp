@@ -84,9 +84,9 @@ namespace dc::game
             for (int i2 = 0; turn(i2 < 3); i2++)
             {
                 thd_color[i2 + i * 4] = (asFloat(thd_color[i2 + i * 4]) - 6.0f).bits;
-                Float f = asFloat(*Pointer<uint32_t>(i2 * 4 + (i * 16 + (frame + 0)) + 32));
-                if (asFloat(thd_color[i2 + i * 4]) < f)
-                    thd_color[i2 + i * 4] = f.bits;
+                Float target = asFloat(*Pointer<uint32_t>(i2 * 4 + (i * 16 + (frame + 0)) + 32));
+                if (asFloat(thd_color[i2 + i * 4]) < target)
+                    thd_color[i2 + i * 4] = target.bits;
             }
         }
         MGSetPLight(light, thd_color);
@@ -411,10 +411,10 @@ namespace dc::game
         Pointer<int> words2 = dof;
         for (;; loopTurned())
         {
-            int n = *words2;
+            int saved = *words2;
             words2++;
             i--;
-            *words = n;
+            *words = saved;
             words++;
             if (i <= 0)
             {

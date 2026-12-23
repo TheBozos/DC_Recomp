@@ -194,12 +194,12 @@ namespace dc::game
         w.edHelpIconY = 50;
         w.edHelpX = 40;
         w.edHelpY = 380;
-        int n;
+        int numbers;
         if (values.address)
-            n = values.address;
+            numbers = values.address;
         else
-            n = 0;
-        EdSetHelpMes(120, 2, -1, n, -1);
+            numbers = 0;
+        EdSetHelpMes(120, 2, -1, numbers, -1);
     }
 
     // void EdEditMoveHelpMes(): the move mode's line (0x82), once per switch from the build mode.

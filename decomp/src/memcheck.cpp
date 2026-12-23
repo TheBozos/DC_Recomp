@@ -47,7 +47,7 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<uint32_t> values(frame + 0x0);
         World &w = world();
-        uint32_t n = 32;
+        uint32_t slotOffset = 32;
         Address name = "memory01";
         // A screen's return sites: from 0x12E280, GetTexture, 0x15BD00, the two pad checks.
         menuDebugFont().textLen = 0;
@@ -76,17 +76,17 @@ namespace dc::game
             break;
         }
         case 3:
-            n = 48;
+            slotOffset = 48;
             name = "memory02";
             [[fallthrough]];
         case 2:
         {
-            *Pointer<uint32_t>(values.address + n) = 0;
-            *Pointer<uint32_t>(values.address + n + 4) = 0;
-            *Pointer<uint32_t>(values.address + n + 8) = 640;
-            *Pointer<uint32_t>(values.address + n + 12) = 448;
+            *Pointer<uint32_t>(values.address + slotOffset) = 0;
+            *Pointer<uint32_t>(values.address + slotOffset + 4) = 0;
+            *Pointer<uint32_t>(values.address + slotOffset + 8) = 640;
+            *Pointer<uint32_t>(values.address + slotOffset + 12) = 448;
             int vif1Packet = GetVif1Packet();
-            set2DSprite2(vif1Packet, CTextureManager_GetTexture2(TexManager, name, -1), values.address + n, 0, 0);
+            set2DSprite2(vif1Packet, CTextureManager_GetTexture2(TexManager, name, -1), values.address + slotOffset, 0, 0);
             if (CGamePad_Down(GamePad, 32))
             {
                 w.memCheckState = 0;

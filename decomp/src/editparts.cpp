@@ -132,10 +132,10 @@ namespace dc::game
     {
         // The cell a point is in: across, half a cell over.
         const Pointer<float> origin(self.address + 0x10), size(self.address + 0x20);
-        const Float half = 0.1f;
-        x = x - origin[0] + half;
+        const Float rounding = 0.1f;
+        x = x - origin[0] + rounding;
         y = y - origin[1];
-        z = z - origin[2] + half;
+        z = z - origin[2] + rounding;
         out[0] = fptosi(x / size[0]);
         out[1] = fptosi(y / size[1]);
         out[2] = fptosi(z / size[0]);
@@ -998,62 +998,62 @@ namespace dc::game
         int i = 0;
         for (int i2 = 0; turn(i2 < 4); i2++)
             i += setRiverPartsFrame->linked[i2];
-        int n = -1;
-        int n2 = 0;
+        int kind = -1;
+        int turns = 0;
         if (i == 4)
-            n = 4;
+            kind = 4;
         if (i == 3)
         {
-            n = 3;
+            kind = 3;
             if (!setRiverPartsFrame->linked[0])
-                n2 = 3;
+                turns = 3;
             if (!setRiverPartsFrame->linked[1])
-                n2 = 2;
+                turns = 2;
             if (!setRiverPartsFrame->linked[2])
-                n2 = 1;
+                turns = 1;
             if (!setRiverPartsFrame->linked[3])
-                n2 = 0;
+                turns = 0;
         }
         if (i == 2)
         {
             if ((setRiverPartsFrame->linked[0] && setRiverPartsFrame->linked[2]) || (setRiverPartsFrame->linked[1] && setRiverPartsFrame->linked[3]))
             {
-                n = 2;
+                kind = 2;
                 if (setRiverPartsFrame->linked[0])
-                    n2 = 0;
+                    turns = 0;
                 if (setRiverPartsFrame->linked[1])
-                    n2 = 1;
+                    turns = 1;
             }
             else
             {
-                n = 1;
+                kind = 1;
                 if (setRiverPartsFrame->linked[1] && setRiverPartsFrame->linked[2])
-                    n2 = 3;
+                    turns = 3;
                 if (setRiverPartsFrame->linked[2] && setRiverPartsFrame->linked[3])
-                    n2 = 2;
+                    turns = 2;
                 if (setRiverPartsFrame->linked[3] && setRiverPartsFrame->linked[0])
-                    n2 = 1;
+                    turns = 1;
                 if (setRiverPartsFrame->linked[0] && setRiverPartsFrame->linked[1])
-                    n2 = 0;
+                    turns = 0;
             }
         }
         if (i == 1)
         {
-            n = 6;
+            kind = 6;
             if (setRiverPartsFrame->linked[0])
-                n2 = 2;
+                turns = 2;
             if (setRiverPartsFrame->linked[1])
-                n2 = 1;
+                turns = 1;
             if (setRiverPartsFrame->linked[2])
-                n2 = 0;
+                turns = 0;
             if (setRiverPartsFrame->linked[3])
-                n2 = 3;
+                turns = 3;
         }
         if (!i)
-            n = 5;
-        if (n < 0)
+            kind = 5;
+        if (kind < 0)
             return -1;
-        return ((n << 4) & 4080) | (n2 & 15);
+        return ((kind << 4) & 4080) | (turns & 15);
     }
 
     // CEditArea::SetRoadParts(int, int): it calls CEditArea::GetPartsExtra.
@@ -1074,62 +1074,62 @@ namespace dc::game
         int i = 0;
         for (int i2 = 0; turn(i2 < 4); i2++)
             i += setRoadPartsFrame->linked[i2];
-        int n = -1;
-        int n2 = 0;
+        int kind = -1;
+        int turns = 0;
         if (i == 4)
-            n = 4;
+            kind = 4;
         if (i == 3)
         {
-            n = 3;
+            kind = 3;
             if (!setRoadPartsFrame->linked[0])
-                n2 = 0;
+                turns = 0;
             if (!setRoadPartsFrame->linked[1])
-                n2 = 3;
+                turns = 3;
             if (!setRoadPartsFrame->linked[2])
-                n2 = 2;
+                turns = 2;
             if (!setRoadPartsFrame->linked[3])
-                n2 = 1;
+                turns = 1;
         }
         if (i == 2)
         {
             if ((setRoadPartsFrame->linked[0] && setRoadPartsFrame->linked[2]) || (setRoadPartsFrame->linked[1] && setRoadPartsFrame->linked[3]))
             {
-                n = 2;
+                kind = 2;
                 if (setRoadPartsFrame->linked[0])
-                    n2 = 0;
+                    turns = 0;
                 if (setRoadPartsFrame->linked[1])
-                    n2 = 1;
+                    turns = 1;
             }
             else
             {
-                n = 1;
+                kind = 1;
                 if (setRoadPartsFrame->linked[1] && setRoadPartsFrame->linked[2])
-                    n2 = 0;
+                    turns = 0;
                 if (setRoadPartsFrame->linked[2] && setRoadPartsFrame->linked[3])
-                    n2 = 3;
+                    turns = 3;
                 if (setRoadPartsFrame->linked[3] && setRoadPartsFrame->linked[0])
-                    n2 = 2;
+                    turns = 2;
                 if (setRoadPartsFrame->linked[0] && setRoadPartsFrame->linked[1])
-                    n2 = 1;
+                    turns = 1;
             }
         }
         if (i == 1)
         {
-            n = 6;
+            kind = 6;
             if (setRoadPartsFrame->linked[0])
-                n2 = 2;
+                turns = 2;
             if (setRoadPartsFrame->linked[1])
-                n2 = 1;
+                turns = 1;
             if (setRoadPartsFrame->linked[2])
-                n2 = 0;
+                turns = 0;
             if (setRoadPartsFrame->linked[3])
-                n2 = 3;
+                turns = 3;
         }
         if (!i)
-            n = 5;
-        if (n < 0)
+            kind = 5;
+        if (kind < 0)
             return -1;
-        return ((n << 4) & 4080) | (n2 & 15);
+        return ((kind << 4) & 4080) | (turns & 15);
     }
 
     // CEditArea::SearchPartsID(float, float, float): it calls CEditArea::GetPos.
@@ -1366,22 +1366,22 @@ namespace dc::game
                 int setRoadParts = CEditArea_SetRoadParts(areas, cell->x, cell->z);
                 if (setRoadParts >= 0)
                 {
-                    int n = (setRoadParts & 4080) >> 4;
+                    int kind = (setRoadParts & 4080) >> 4;
                     int turns = setRoadParts & 15;
-                    int n2 = n - 1;
-                    if (n2 >= 0 && n2 < 6)
+                    int kindNo = kind - 1;
+                    if (kindNo >= 0 && kindNo < 6)
                     {
                         if (turns >= 3)
                             turns = -1;
                         for (int frame2 = 0; turn(frame2 < 4); frame2++)
-                            CObjectFrame_SetFrame(AddressOf(self, parts[partsID]), self->roadParts[frame2 + (n - 1) * 168 + 44], frame2);
-                        self->parts[partsID].collisionFrame = CMapObject_GetCollisionFrame(self->roadParts + (n - 1) * 168);
+                            CObjectFrame_SetFrame(AddressOf(self, parts[partsID]), self->roadParts[frame2 + (kind - 1) * 168 + 44], frame2);
+                        self->parts[partsID].collisionFrame = CMapObject_GetCollisionFrame(self->roadParts + (kind - 1) * 168);
                         CMapParts_SetRotY(AddressOf(self, parts[partsID]), turns);
-                        self->parts[partsID].index = self->roadParts[(n - 1) * 168 + 58];
-                        self->parts[partsID].partsKind = self->roadParts[(n - 1) * 168 + 70];
+                        self->parts[partsID].index = self->roadParts[(kind - 1) * 168 + 58];
+                        self->parts[partsID].partsKind = self->roadParts[(kind - 1) * 168 + 70];
                         int roadParts = self->roadParts.address;
-                        Quad quad = *Pointer<Quad>((n - 1) * 672 + roadParts + 320);
-                        *AddressOf(self, parts[partsID].bboxMaxX).as<Quad>() = *Pointer<Quad>((n - 1) * 672 + roadParts + 304);
+                        Quad quad = *Pointer<Quad>((kind - 1) * 672 + roadParts + 320);
+                        *AddressOf(self, parts[partsID].bboxMaxX).as<Quad>() = *Pointer<Quad>((kind - 1) * 672 + roadParts + 304);
                         *AddressOf(self, parts[partsID].bboxMinX).as<Quad>() = quad;
                     }
                 }
@@ -1554,8 +1554,8 @@ namespace dc::game
         int effectPart = self->effectPart;
         if (effectPart >= 0 && effectPart < 128)
             flag = 0;
-        int n = flag & 255 || self->effectTime <= 0 || self->parts[effectPart].index < 0;
-        if (n & 255)
+        int done = flag & 255 || self->effectTime <= 0 || self->parts[effectPart].index < 0;
+        if (done & 255)
         {
             self->effectPart = -1;
             self->effectTime = -1;
@@ -1630,7 +1630,7 @@ namespace dc::game
                 sceVu0AddVector(ref, pos, delta2);
             }
         }
-        Float f = 0.0f;
+        Float hits = 0.0f;
         for (int areaDepth = 0; turn(areaDepth < 4); areaDepth++)
         {
             Pointer<CEditArea> areas = self->areas[areaDepth];
@@ -1662,7 +1662,7 @@ namespace dc::game
                 Float dot = sceVu0InnerProduct(delta3, delta);
                 editAreaClipFrame->areaDots[areaDepth] = dot;
                 if (dot > 0.0f)
-                    f += 1.0f;
+                    hits += 1.0f;
                 sceVu0CopyVector(vector5, r);
                 vector5->y = 0.0f;
                 sceVu0CopyVector(vector6, offset);
@@ -1677,53 +1677,53 @@ namespace dc::game
                 vector4->y = 0.0f;
                 Float z2 = editAreaClipFrame->box[0].z;
                 vector4->z = z2;
-                int n = 0;
-                int n2 = 0;
+                int sideX = 0;
+                int sideZ = 0;
                 if (ref->x < x2)
-                    n = -1;
+                    sideX = -1;
                 if (ref->x > x)
-                    n = 1;
+                    sideX = 1;
                 if (ref->z < z)
-                    n2 = -1;
+                    sideZ = -1;
                 if (ref->z > z2)
-                    n2 = 1;
-                if (n < 0 && n2 < 0)
+                    sideZ = 1;
+                if (sideX < 0 && sideZ < 0)
                     editAreaClipFrame->areaDepths[areaDepth] = DistVector2(ref, vector6);
-                else if (!n && n2 < 0)
+                else if (!sideX && sideZ < 0)
                 {
                     Float areaDepths = ref->z - vector6->z;
                     if (areaDepths < 0.0f)
                         areaDepths = -areaDepths;
                     editAreaClipFrame->areaDepths[areaDepth] = areaDepths;
                 }
-                else if (n > 0 && n2 < 0)
+                else if (sideX > 0 && sideZ < 0)
                     editAreaClipFrame->areaDepths[areaDepth] = DistVector2(ref, vector3);
-                else if (n < 0 && !n2)
+                else if (sideX < 0 && !sideZ)
                 {
                     Float areaDepths = ref->x - vector6->x;
                     if (areaDepths < 0.0f)
                         areaDepths = -areaDepths;
                     editAreaClipFrame->areaDepths[areaDepth] = areaDepths;
                 }
-                else if (!n && !n2)
+                else if (!sideX && !sideZ)
                     editAreaClipFrame->areaDepths[areaDepth] = 0.0f;
-                else if (n > 0 && !n2)
+                else if (sideX > 0 && !sideZ)
                 {
                     Float areaDepths = ref->x - vector5->x;
                     if (areaDepths < 0.0f)
                         areaDepths = -areaDepths;
                     editAreaClipFrame->areaDepths[areaDepth] = areaDepths;
                 }
-                else if (n < 0 && n2 > 0)
+                else if (sideX < 0 && sideZ > 0)
                     editAreaClipFrame->areaDepths[areaDepth] = DistVector2(ref, vector4);
-                else if (!n && n2 > 0)
+                else if (!sideX && sideZ > 0)
                 {
                     Float areaDepths = ref->z - vector5->z;
                     if (areaDepths < 0.0f)
                         areaDepths = -areaDepths;
                     editAreaClipFrame->areaDepths[areaDepth] = areaDepths;
                 }
-                else if (n > 0 && n2 > 0)
+                else if (sideX > 0 && sideZ > 0)
                     editAreaClipFrame->areaDepths[areaDepth] = DistVector2(ref, vector5);
                 if (limit > 0.0f && editAreaClipFrame->areaDepths[areaDepth] > limit)
                     self->areaShown[areaDepth] = 0;
@@ -1733,8 +1733,8 @@ namespace dc::game
             self->clipDist = -1.0f;
         else
         {
-            int n = -1;
-            int n2 = -1;
+            int nearArea = -1;
+            int nearDepth = -1;
             for (int area = 0; turn(area < 4); area++)
             {
                 if (!self->areas[area])
@@ -1744,15 +1744,15 @@ namespace dc::game
                     Float areaDepths = editAreaClipFrame->areaDepths[area];
                     if (areaDepths >= 0.0f)
                     {
-                        if (n < 0)
+                        if (nearArea < 0)
                         {
-                            n = area;
-                            n2 = fptosi(areaDepths);
+                            nearArea = area;
+                            nearDepth = fptosi(areaDepths);
                         }
-                        else if (Float(n2) > areaDepths)
+                        else if (Float(nearDepth) > areaDepths)
                         {
-                            n = area;
-                            n2 = fptosi(areaDepths);
+                            nearArea = area;
+                            nearDepth = fptosi(areaDepths);
                         }
                     }
                 }
@@ -1794,7 +1794,7 @@ namespace dc::game
                 {
                     if (!self->areas[area])
                         break;
-                    if (area == n)
+                    if (area == nearArea)
                         self->areaShown[area] = 1;
                     else
                         self->areaShown[area] = 0;
@@ -1883,12 +1883,12 @@ namespace dc::game
         int height = (cells >> 8) & 255;
         area = (cells >> 16) & 255;
         CEditArea_GetPos2(self->areas[area], vector3, width, 0, height);
-        Float f = 0.5f * CEditArea_GetUnitSize(self->areas[area]);
-        *argSpills4->r5.as<uint32_t>() = (vector3->x + f).bits;
+        Float halfUnit = 0.5f * CEditArea_GetUnitSize(self->areas[area]);
+        *argSpills4->r5.as<uint32_t>() = (vector3->x + halfUnit).bits;
         Float alt = CEditArea_GetAlt(self->areas[0], width, height);
         *AddressOf(argSpills4->r5, name[4]).as<uint32_t>() = alt.bits;
-        f = 0.5f * CEditArea_GetUnitSize(self->areas[area]);
-        *AddressOf(argSpills4->r5, name[8]).as<uint32_t>() = (vector3->z + f).bits;
+        halfUnit = 0.5f * CEditArea_GetUnitSize(self->areas[area]);
+        *AddressOf(argSpills4->r5, name[8]).as<uint32_t>() = (vector3->z + halfUnit).bits;
         return 1;
     }
 
@@ -2073,50 +2073,50 @@ namespace dc::game
             position->z = vector->z;
             for (int i2 = 0; turn(i2 < count2); i2++)
             {
-                int n = 2;
-                int n2 = 0;
+                int model = 2;
+                int turns = 0;
                 if (!i && !i2)
-                    n = 0;
+                    model = 0;
                 if (i > 0 && i < count - 1 && !i2)
                 {
-                    n = 1;
-                    n2 = 2;
+                    model = 1;
+                    turns = 2;
                 }
                 if (i == count - 1 && !i2)
                 {
-                    n = 0;
-                    n2 = -1;
+                    model = 0;
+                    turns = -1;
                 }
                 if (i == count - 1 && i2 > 0 && i2 < count2 - 1)
                 {
-                    n = 1;
-                    n2 = 1;
+                    model = 1;
+                    turns = 1;
                 }
                 if (i == count - 1 && i2 == count2 - 1)
                 {
-                    n = 0;
-                    n2 = 2;
+                    model = 0;
+                    turns = 2;
                 }
                 if (i > 0 && i < count - 1 && i2 == count2 - 1)
                 {
-                    n = 1;
-                    n2 = 0;
+                    model = 1;
+                    turns = 0;
                 }
                 if (!i && i2 == count2 - 1)
                 {
-                    n = 0;
-                    n2 = 1;
+                    model = 0;
+                    turns = 1;
                 }
                 if (!i && i2 > 0 && i2 < count2 - 1)
                 {
-                    n = 1;
-                    n2 = -1;
+                    model = 1;
+                    turns = -1;
                 }
-                CFrame_SetPosition(self->models[n], position);
-                CFrame_SetRotation(self->models[n], 0.0f, 1.5707964f * Float(n2), 0.0f);
+                CFrame_SetPosition(self->models[model], position);
+                CFrame_SetRotation(self->models[model], 0.0f, 1.5707964f * Float(turns), 0.0f);
                 Float x = self->unitSize / 100.0f;
-                CFrame_SetScale2(self->models[n], x, x, x);
-                MGDraw(self->models[n]);
+                CFrame_SetScale2(self->models[model], x, x, x);
+                MGDraw(self->models[model]);
                 position->z += 0.5f * self->unitSize;
             }
             position->x += 0.5f * self->unitSize;
@@ -2203,9 +2203,9 @@ namespace dc::game
         CEditArea_ChainWorkClear(area3);
         int riverChain = CEditArea_CheckRiverChain(self->areas[0], 5, 0, 2, 7);
         CEditArea_ChainWorkClear(self->areas[1]);
-        int n = riverChain & CEditArea_CheckRiverChain(self->areas[1], 3, 5, 11, 3);
+        int bothChained = riverChain & CEditArea_CheckRiverChain(self->areas[1], 3, 5, 11, 3);
         CEditArea_ChainWorkClear(self->areas[2]);
-        if (n & CEditArea_CheckRiverChain(self->areas[2], 4, 0, 3, 7))
+        if (bothChained & CEditArea_CheckRiverChain(self->areas[2], 4, 0, 3, 7))
             self->partsInfo->requests[16] = 1;
         if (mapPartsRow->parts[0])
         {
@@ -2477,22 +2477,22 @@ namespace dc::game
                     sceVu0CopyVector(AddressOf(collisionPoly, vertices[2]), vertices2);
                     sceVu0CopyVector(AddressOf(collisionPoly, normal), normal);
                     Float attr = asFloat(pickUpPolyFrame->attr44);
-                    Float word = asFloat(pickUpPolyFrame->word48);
+                    Float polyWord = asFloat(pickUpPolyFrame->word48);
                     Float word4C = asFloat(pickUpPolyFrame->word4C);
                     collisionPoly->attr40 = pickUpPolyFrame->attr40;
                     collisionPoly->attr44 = attr.bits;
-                    collisionPoly->word48 = word.bits;
+                    collisionPoly->word48 = polyWord.bits;
                     collisionPoly->word4C = word4C.bits;
                     sceVu0CopyVector(collisionPoly + 1, vertices2);
                     sceVu0CopyVector(collisionPoly.address + 96, vertices);
                     sceVu0CopyVector(collisionPoly.address + 112, vector3);
                     sceVu0CopyVector(collisionPoly.address + 128, normal);
                     attr = asFloat(pickUpPolyFrame->attr44);
-                    word = asFloat(pickUpPolyFrame->word48);
+                    polyWord = asFloat(pickUpPolyFrame->word48);
                     word4C = asFloat(pickUpPolyFrame->word4C);
                     (collisionPoly + 1).as<CollisionPoly>()->attr40 = pickUpPolyFrame->attr40;
                     (collisionPoly + 1).as<CollisionPoly>()->attr44 = attr.bits;
-                    (collisionPoly + 1).as<CollisionPoly>()->word48 = word.bits;
+                    (collisionPoly + 1).as<CollisionPoly>()->word48 = polyWord.bits;
                     (collisionPoly + 1).as<CollisionPoly>()->word4C = word4C.bits;
                     collisionPoly += 2;
                     i += 2;
@@ -2548,9 +2548,9 @@ namespace dc::game
         int height = CMapParts_GetHeight(mapParts);
         intRect->x = cell->x - (width >> 1) - margin;
         intRect->y = cell->z - (height >> 1) - margin;
-        int n = margin << 1;
-        intRect->w = width + n;
-        intRect->h = height + n;
+        int bothMargins = margin << 1;
+        intRect->w = width + bothMargins;
+        intRect->h = height + bothMargins;
     }
 
     // CEditGround::GetRectParts(CRect<i> *, CMapParts *, int, int): it calls CMapParts::GetPosition,
@@ -2583,13 +2583,13 @@ namespace dc::game
         uint32_t width = CMapParts_GetWidth(mapParts);
         int height = CMapParts_GetHeight(mapParts);
         CMapParts_SetRotY(mapParts, rotY);
-        int n = x - (int(width) >> 1);
-        int n2 = y - (height >> 1);
-        int n3 = 0;
-        int n4 = 0;
-        int n5 = width;
-        int i = n5 & 1;
-        if (n5 < 0 && i)
+        int offsetX = x - (int(width) >> 1);
+        int offsetY = y - (height >> 1);
+        int shiftX = 0;
+        int shiftY = 0;
+        int halfWidth = width;
+        int i = halfWidth & 1;
+        if (halfWidth < 0 && i)
             i -= 2;
         if (i == 1)
         {
@@ -2599,9 +2599,9 @@ namespace dc::game
             if (!i2)
             {
                 if (rotY == -1)
-                    n3 = -1;
+                    shiftX = -1;
                 if (rotY == 2)
-                    n4 = -1;
+                    shiftY = -1;
             }
         }
         if (!i)
@@ -2612,9 +2612,9 @@ namespace dc::game
             if (i2 == 1)
             {
                 if (rotY == 1)
-                    n4 = -1;
+                    shiftY = -1;
                 if (rotY == 2)
-                    n3 = -1;
+                    shiftX = -1;
             }
         }
         if (!i)
@@ -2625,40 +2625,40 @@ namespace dc::game
             if (!i2)
             {
                 if (rotY == -1)
-                    n3 = -1;
+                    shiftX = -1;
                 if (rotY == 1)
-                    n4 = -1;
+                    shiftY = -1;
                 if (rotY == 2)
                 {
-                    n3 = -1;
-                    n4 = -1;
+                    shiftX = -1;
+                    shiftY = -1;
                 }
             }
         }
         int rotY2 = CMapParts_GetRotY(mapParts);
-        uint32_t n6 = 0;
-        int n7 = 0;
+        uint32_t turnedX = 0;
+        int turnedY = 0;
         switch (rotY2)
         {
         case -1:
-            n6 = 0 - n2;
-            n7 = n;
+            turnedX = 0 - offsetY;
+            turnedY = offsetX;
             break;
         case 0:
-            n6 = n;
-            n7 = n2;
+            turnedX = offsetX;
+            turnedY = offsetY;
             break;
         case 1:
-            n6 = n2;
-            n7 = 0 - n;
+            turnedX = offsetY;
+            turnedY = 0 - offsetX;
             break;
         case 2:
-            n6 = 0 - n;
-            n7 = 0 - n2;
+            turnedX = 0 - offsetX;
+            turnedY = 0 - offsetY;
             break;
         }
-        intRect->x = n3 + (cell->x + n6);
-        intRect->y = n4 + (cell->z + n7);
+        intRect->x = shiftX + (cell->x + turnedX);
+        intRect->y = shiftY + (cell->z + turnedY);
         intRect->w = 1;
         intRect->h = 1;
     }

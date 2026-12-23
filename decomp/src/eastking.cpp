@@ -136,8 +136,8 @@ namespace dc::game
         w.eastKing.which = which;
         w.eastKing.state = 0;
         w.eastKing.frames = 0;
-        int n = int16_t(uint16_t(w.eastKing.which)) * 5;
-        w.eastKingMsg.message = n * 20 + 100;
+        int firstMes = int16_t(uint16_t(w.eastKing.which)) * 5;
+        w.eastKingMsg.message = firstMes * 20 + 100;
         w.eastKingMsg.half02 = 0;
         w.eastKingMsg.level = 0;
         w.eastKingMsg.shown = 0;

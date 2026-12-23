@@ -252,7 +252,7 @@ namespace dc::game
         Pointer<FMatrix> rotation(frame + 0x80);
         Pointer<FMatrix> matrix(frame + 0xc0);
         int stackInt = GetStackInt3(args);
-        Float f = 0.0f;
+        Float angle = 0.0f;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         nowMonstorUnit->units[stackInt].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[stackInt]), position);
         direction->x = GetStackFloat3(args + 1);
@@ -265,11 +265,11 @@ namespace dc::game
             Float stackFloat = GetStackFloat3(arg++);
             if (stackFloat >= 180.0f)
                 stackFloat -= 360.0f;
-            f = 0.017453292f * stackFloat;
-            if (f > 6.2831855f)
-                f -= 6.2831855f;
-            if (f < -3.1415927f)
-                f += 6.2831855f;
+            angle = 0.017453292f * stackFloat;
+            if (angle > 6.2831855f)
+                angle -= 6.2831855f;
+            if (angle < -3.1415927f)
+                angle += 6.2831855f;
         }
         direction->x -= position->x;
         direction->y -= position->y;
@@ -278,7 +278,7 @@ namespace dc::game
         if (argCount == 8)
         {
             sceVu0UnitMatrix(matrix);
-            sceVu0RotMatrixY(rotation, matrix, f);
+            sceVu0RotMatrixY(rotation, matrix, angle);
             sceVu0ApplyMatrix(direction, rotation, direction);
         }
         Pointer<ScriptStackData> arg2 = arg + 1;
@@ -306,7 +306,7 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        Float f = 240.0f;
+        Float nearest2 = 240.0f;
         int nearest = -1;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         int result = 1; // what the original leaves here is never 0 (0 has the interpreter say the call was illegal)
@@ -320,10 +320,10 @@ namespace dc::game
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position2);
                     Float distance = DistVector2(position, position2);
                     result = distance.bits;
-                    if (distance < f)
+                    if (distance < nearest2)
                     {
                         sceVu0CopyVector(vector, position2);
-                        f = distance;
+                        nearest2 = distance;
                         nearest = slot;
                     }
                 }
@@ -400,7 +400,7 @@ namespace dc::game
         Pointer<FMatrix> rotation(frame + 0x80);
         Pointer<FMatrix> matrix(frame + 0xc0);
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        Float f = 0.0f;
+        Float angle = 0.0f;
         int currentUnit = nowMonstorUnit->currentUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position);
         direction->x = GetStackFloat3(args);
@@ -413,11 +413,11 @@ namespace dc::game
             Float stackFloat = GetStackFloat3(arg++);
             if (stackFloat >= 180.0f)
                 stackFloat -= 360.0f;
-            f = 0.017453292f * stackFloat;
-            if (f > 6.2831855f)
-                f -= 6.2831855f;
-            if (f < -3.1415927f)
-                f += 6.2831855f;
+            angle = 0.017453292f * stackFloat;
+            if (angle > 6.2831855f)
+                angle -= 6.2831855f;
+            if (angle < -3.1415927f)
+                angle += 6.2831855f;
         }
         direction->x -= position->x;
         direction->y -= position->y;
@@ -426,7 +426,7 @@ namespace dc::game
         if (argCount == 7)
         {
             sceVu0UnitMatrix(matrix);
-            sceVu0RotMatrixY(rotation, matrix, f);
+            sceVu0RotMatrixY(rotation, matrix, angle);
             sceVu0ApplyMatrix(direction, rotation, direction);
         }
         Pointer<ScriptStackData> arg2 = arg + 1;
@@ -627,20 +627,20 @@ namespace dc::game
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int stackFloat = fptosi(GetStackFloat3(args));
         int stackFloat2 = fptosi(GetStackFloat3(args + 1));
-        int n = -1;
+        int freeGuard = -1;
         for (int i = 0; turn(i < 3); i++)
         {
             if (!w.nowMonstorUnit->guards[currentUnit].used[i])
             {
-                n = i;
+                freeGuard = i;
                 break;
             }
         }
-        if (n == -1)
+        if (freeGuard == -1)
             return 1;
-        w.nowMonstorUnit->guards[currentUnit].used[n] = 1;
-        w.nowMonstorUnit->guards[currentUnit].frameFrom[n] = Float(stackFloat);
-        w.nowMonstorUnit->guards[currentUnit].frameTo[n] = Float(stackFloat2);
+        w.nowMonstorUnit->guards[currentUnit].used[freeGuard] = 1;
+        w.nowMonstorUnit->guards[currentUnit].frameFrom[freeGuard] = Float(stackFloat);
+        w.nowMonstorUnit->guards[currentUnit].frameTo[freeGuard] = Float(stackFloat2);
         return 1;
     }
 
@@ -1237,24 +1237,24 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        int n = -1;
+        int freeSound = -1;
         for (int i = 0; turn(i < 16); i++)
         {
             if (nowMonstorUnit->sounds[currentUnit].frameSe[i] == -1)
             {
                 if (!nowMonstorUnit->sounds[currentUnit].frameWait[i])
-                    n = i;
+                    freeSound = i;
                 break;
             }
         }
-        if (n == -1)
+        if (freeSound == -1)
             return 1;
         Float stackFloat = GetStackFloat3(args);
-        w.nowMonstorUnit->sounds[currentUnit].frameFrom[n] = stackFloat;
+        w.nowMonstorUnit->sounds[currentUnit].frameFrom[freeSound] = stackFloat;
         stackFloat = GetStackFloat3(args + 1);
-        w.nowMonstorUnit->sounds[currentUnit].frameTo[n] = stackFloat;
+        w.nowMonstorUnit->sounds[currentUnit].frameTo[freeSound] = stackFloat;
         int stackInt = GetStackInt3(args + 2);
-        w.nowMonstorUnit->sounds[currentUnit].frameSe[n] = stackInt;
+        w.nowMonstorUnit->sounds[currentUnit].frameSe[freeSound] = stackInt;
         return 1;
     }
 

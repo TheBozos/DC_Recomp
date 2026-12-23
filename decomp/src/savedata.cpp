@@ -31,10 +31,10 @@ namespace dc::game
     {
         if (mapNo < 0 || mapNo >= kMaps || mapFlag < 0)
             return 0;
-        int n = mapFlag >> 5;
-        if (n >= kFlagWords)
+        int wordNo = mapFlag >> 5;
+        if (wordNo >= kFlagWords)
             return 0;
-        return (self->mapFlags[n + mapNo * 16] & (1 << (mapFlag & 31))) != 0;
+        return (self->mapFlags[wordNo + mapNo * 16] & (1 << (mapFlag & 31))) != 0;
     }
 
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.

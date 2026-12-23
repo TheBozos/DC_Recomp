@@ -101,10 +101,10 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x20);
-        Pointer<uint32_t> value(frame + 0xa8);
-        Pointer<uint32_t> value2(frame + 0xac);
+        Pointer<uint32_t> cardResult(frame + 0xa8);
+        Pointer<uint32_t> command(frame + 0xac);
         World &w = world();
-        *value = 0;
+        *cardResult = 0;
         if (!w.mcDirStarted)
         {
             w.mcDirFile = -1;
@@ -125,9 +125,9 @@ namespace dc::game
                 return -1;
             case 1:
                 // Not there (the chdir's -4): made; any other answer waits.
-                if (!sceMcSync(1, value2, value) || *value2 != 11)
+                if (!sceMcSync(1, command, cardResult) || *command != 11)
                     break;
-                if (int(*value) >= 0)
+                if (int(*cardResult) >= 0)
                 {
                     strcpy(bytes, AddressOf(self, gameDir));
                     strcat(bytes, 0x29e640);
@@ -140,22 +140,22 @@ namespace dc::game
                 return -1;
             case 2:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 12)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 12)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
                     return -1;
                 default:
-                    *value2 = sceMcOpen(self->port, 1, AddressOf(self, gameDir), 514);
-                    if (!*value2)
+                    *command = sceMcOpen(self->port, 1, AddressOf(self, gameDir), 514);
+                    if (!*command)
                     {
                         self->step++;
                         break;
@@ -166,21 +166,21 @@ namespace dc::game
             }
             case 3:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 2)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 2)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
                     return -1;
                 default:
-                    self->fd = *value;
+                    self->fd = *cardResult;
                     self->doneBytes = 0;
                     self->totalBytes = 64;
                     memset(mcdmybuf, 0, 64);
@@ -196,21 +196,21 @@ namespace dc::game
             }
             case 4:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 6)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 6)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
                     return -1;
                 default:
-                    self->doneBytes += *value;
+                    self->doneBytes += *cardResult;
                     printf("read size = %d\n", self->totalBytes);
                     if (self->doneBytes < self->totalBytes)
                         break;
@@ -225,14 +225,14 @@ namespace dc::game
             }
             case 5:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 3)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 3)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
@@ -251,22 +251,22 @@ namespace dc::game
             }
             case 6:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 2)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 2)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
-                    printf("open error = %d\n", *value);
+                    printf("open error = %d\n", *cardResult);
                     return -1;
                 default:
-                    self->fd = *value;
+                    self->fd = *cardResult;
                     self->doneBytes = 0;
                     self->totalBytes = 964;
                     if (!sceMcWrite(self->fd, int(AddressOf(self, iconSys).address), self->totalBytes))
@@ -283,21 +283,21 @@ namespace dc::game
             case 15:
             case 19:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 6)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 6)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
                     return -1;
                 default:
-                    self->doneBytes += *value;
+                    self->doneBytes += *cardResult;
                     if (self->doneBytes < self->totalBytes)
                         break;
                     if (!sceMcFlush(self->fd))
@@ -314,22 +314,22 @@ namespace dc::game
             case 16:
             case 20:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 10)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 10)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
                     return -1;
                 default:
-                    *value2 = sceMcClose(self->fd);
-                    if (!*value2)
+                    *command = sceMcClose(self->fd);
+                    if (!*command)
                     {
                         self->step++;
                         break;
@@ -342,25 +342,25 @@ namespace dc::game
             case 14:
             case 18:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 2)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 2)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
                 case 1:
                     return -1;
                 default:
-                    self->fd = *value;
+                    self->fd = *cardResult;
                     self->doneBytes = 0;
                     self->totalBytes = self->files[w.mcDirFile].size;
-                    *value2 = sceMcWrite(self->fd, self->files[w.mcDirFile].data, self->totalBytes);
-                    if (!*value2)
+                    *command = sceMcWrite(self->fd, self->files[w.mcDirFile].data, self->totalBytes);
+                    if (!*command)
                     {
                         self->step++;
                         break;
@@ -371,14 +371,14 @@ namespace dc::game
             }
             default:
             {
-                int n;
-                if (!sceMcSync(1, value2, value))
-                    n = 0;
-                else if (*value2 != 3)
-                    n = 1;
+                int state;
+                if (!sceMcSync(1, command, cardResult))
+                    state = 0;
+                else if (*command != 3)
+                    state = 1;
                 else
-                    n = int(*value) >= 0 ? 2 : 1;
-                switch (n)
+                    state = int(*cardResult) >= 0 ? 2 : 1;
+                switch (state)
                 {
                 case 0:
                     break;
@@ -390,8 +390,8 @@ namespace dc::game
                     w.mcDirFile++;
                     if (w.mcDirFile >= 3)
                         return 1;
-                    *value2 = sceMcOpen(self->port, 1, self->files[w.mcDirFile].name, 515);
-                    if (!*value2)
+                    *command = sceMcOpen(self->port, 1, self->files[w.mcDirFile].name, 515);
+                    if (!*command)
                     {
                         self->step++;
                         break;
@@ -1058,10 +1058,10 @@ namespace dc::game
         Pointer<IntRect> dest(frame + 0xc0);
         Pointer<IntRect> source(frame + 0xd0);
         int w = fptosi(16.0f * helpW);
-        int n = fptosi(22.0f * helpH);
-        uint32_t h = n;
+        int openH = fptosi(22.0f * helpH);
+        uint32_t h = openH;
         int y3 = y + 22;
-        int y4 = y3 + n;
+        int y4 = y3 + openH;
         if (!texture)
             return;
         *source = {x2, y2, 24, 22};

@@ -88,21 +88,21 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<int> y2(frame + 0x54);
-        Pointer<int> value(frame + 0x58);
+        Pointer<int> clipV(frame + 0x58);
         Pointer<int> height(frame + 0x5c);
         int x2 = x + 22;
         *y2 = y + 24;
-        *value = 176;
+        *clipV = 176;
         *height = 12;
         if (sold)
-            *value = 188;
+            *clipV = 188;
         if (top >= *y2 + 12)
             return;
         if (*y2 >= bottom)
             return;
-        MenuTextureClip(y2, value, height, top, bottom);
+        MenuTextureClip(y2, clipV, height, top, bottom);
         int h = *height;
-        DrawMenu2DSprite(world().shopTexture, Rect(x2, *y2, 16, h), Rect(304, *value, 16, h), alpha);
+        DrawMenu2DSprite(world().shopTexture, Rect(x2, *y2, 16, h), Rect(304, *clipV, 16, h), alpha);
     }
 
     // void DrawBigSellTicket(int sold, int number, int x, int y, int alpha): the big ticket (u 416, 460 sold, with
@@ -304,24 +304,24 @@ namespace dc::game
         World &w = world();
         setbilinear(0);
         MenuWorldTrans(MenuCamera);
-        int n = 64;
+        int shade = 64;
         int phase = shopMenu().phase;
         if (phase != 2)
         {
             if (phase == 1)
             {
-                n = 128 - shopMenu().phaseFrames * 3;
+                shade = 128 - shopMenu().phaseFrames * 3;
             }
         }
         else
         {
-            n = shopMenu().phaseFrames * 3 + 64;
+            shade = shopMenu().phaseFrames * 3 + 64;
         }
-        if (n < 64)
-            n = 64;
-        if (n >= 129)
-            n = 128;
-        FrameImageDraw(n, 128);
+        if (shade < 64)
+            shade = 64;
+        if (shade >= 129)
+            shade = 128;
+        FrameImageDraw(shade, 128);
         if (shopMenu().texturesLoaded)
         {
             MenuTextureReload(shopMenu().townBlock);
@@ -335,19 +335,19 @@ namespace dc::game
             if (phase != 24 && phase != 25)
             {
                 int focus = shopMenu().focus;
-                n = 0;
+                shade = 0;
                 int goodsFirstRow = 0;
                 if (focus != 1)
                 {
                     if (!focus)
                     {
-                        n = 34;
+                        shade = 34;
                         goodsFirstRow = shopMenu().goodsFirstRow;
                     }
                 }
                 else
                 {
-                    n = 324;
+                    shade = 324;
                     goodsFirstRow = shopMenu().board.topRow;
                 }
                 int space = 0;
@@ -369,7 +369,7 @@ namespace dc::game
                     if (space > 0)
                         space = 1;
                 }
-                ShopCurDraw(n, 144, shopMenu().board.cursor, goodsFirstRow, 0, space, 128);
+                ShopCurDraw(shade, 144, shopMenu().board.cursor, goodsFirstRow, 0, space, 128);
             }
             DrawShopIcon(76, 42, 1, 128);
             ShopIconMove_IconAutoMoveDraw(g_ShopDataMove);
@@ -477,9 +477,9 @@ namespace dc::game
         Pointer<Float> values(frame + 0x90);
         World &w = world();
         int bagTab = shopMenu().board.tab;
-        Float word = asFloat(sellTicketTable().word08);
+        Float colorWord = asFloat(sellTicketTable().word08);
         copyBytes(values, "d", 8);
-        values[2] = word;
+        values[2] = colorWord;
         Pointer<CDngStatusData> shopParty = w.shopParty;
         if (bagTab == 2)
         {

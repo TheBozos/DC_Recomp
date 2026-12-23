@@ -93,13 +93,13 @@ namespace dc::game
         int power = (w.nowWeaponHave->attack >> 1) + (w.nowWeaponHave->magic >> 1);
         if (StatusErrCheck(8))
             power = power << 1;
-        Float f = 1.5f - 0.01f * Float(w.nowWeaponHave->speed);
+        Float drain = 1.5f - 0.01f * Float(w.nowWeaponHave->speed);
         if (btActStatus().attackKind != 11)
             return;
         if (!CGamePad_On(GamePad, w.dunActionButton))
             btActStatus().buttonReleased = 1;
         SndSeSeqPlayStop(400, 5, 0);
-        Float gauge = btActStatus().gauge - f;
+        Float gauge = btActStatus().gauge - drain;
         btActStatus().gauge = gauge;
         if (gauge <= 0.0f)
         {

@@ -101,7 +101,7 @@ namespace dc::game
             return;
         Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         Pointer<CFrame> frame2 = w.edExchangeInfo.itemBoxModel;
-        Pointer<C3DSprite> word2 = w.edExchangeInfo.effect;
+        Pointer<C3DSprite> effect = w.edExchangeInfo.effect;
         Pointer<EdEventPoint> point = points;
         if (!w.edEventSpinStarted)
         {
@@ -167,11 +167,11 @@ namespace dc::game
                 }
                 if (point->kind == 3)
                 {
-                    sceVu0CopyVector(word2, local);
-                    word2->width = 2.0f * w.edEventTwinkle;
-                    word2->height = w.edEventTwinkle;
-                    word2->position.y += 1.0f;
-                    C3DSprite_Draw(word2);
+                    sceVu0CopyVector(effect, local);
+                    effect->width = 2.0f * w.edEventTwinkle;
+                    effect->height = w.edEventTwinkle;
+                    effect->position.y += 1.0f;
+                    C3DSprite_Draw(effect);
                 }
             }
         }
@@ -250,8 +250,8 @@ namespace dc::game
                     w.edCursorSpin = 0.0f;
                     w.edCursorSpinStarted = 1;
                 }
-                Float f = 0.5f * sinf(w.edCursorSpin);
-                position2->y += 3.0f + w.edChara->shopTalkScale + f;
+                Float bob = 0.5f * sinf(w.edCursorSpin);
+                position2->y += 3.0f + w.edChara->shopTalkScale + bob;
                 Float edCursorSpin = w.edCursorSpin + 0.1f;
                 w.edCursorSpin = edCursorSpin;
                 if (edCursorSpin > 3.141592f)
@@ -1098,9 +1098,9 @@ namespace dc::game
                     sceVu0SubVector(delta, local, position);
                     delta->y = 0.0f;
                     distVector = DistVector(delta);
-                    Float f = position[1];
+                    Float posY = position[1];
                     Float y = local->y;
-                    if (y < f - 1.0f || y > 20.0f + f)
+                    if (y < posY - 1.0f || y > 20.0f + posY)
                         distVector = Float(1000000);
                 }
                 else

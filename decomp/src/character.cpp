@@ -63,16 +63,16 @@ namespace dc::game
     // as it leaves them; the loop's head 0x1383C4.
     DC_FUNCTION(0x1383b0, "GetMotionParam__10CCharacterFiPiPiPiPi", Pointer<MotionSlot>, CCharacter_GetMotionParam, (Pointer<CCharacter> self, int frame2, Pointer<int> offset2, Pointer<int> start, Pointer<int> end, Pointer<int> index))
     {
-        int n = -1;
-        int n2 = 0;
+        int motionOffset = -1;
+        int slots = 0;
         for (int motionType = 0; turn(motionType < 8); motionType++)
         {
             if (self->motionTypes[motionType])
             {
                 if (frame2 >= self->motionKeyStart[motionType] && frame2 < self->motionKeyEnd[motionType])
                 {
-                    n = frame2 - self->motionKeyStart[motionType];
-                    n2 = self->motionTypes[motionType].address;
+                    motionOffset = frame2 - self->motionKeyStart[motionType];
+                    slots = self->motionTypes[motionType].address;
                     if (start)
                         *start = self->motionKeyStart[motionType];
                     if (end)
@@ -83,10 +83,10 @@ namespace dc::game
                 }
             }
         }
-        if (n < 0)
+        if (motionOffset < 0)
             return nullptr;
-        *offset2 = n;
-        return Pointer<MotionSlot>(n2);
+        *offset2 = motionOffset;
+        return Pointer<MotionSlot>(slots);
     }
 
     // void CCharacter::FootSoundEnable(int on): + 0xDDC.
@@ -236,13 +236,13 @@ namespace dc::game
                 }
                 Float time2 = motionParam->state.time;
                 self->vtable->getWorldPosition(self, out);
-                Float f = time - time2;
-                Float f2;
-                if (f < 0.0f)
-                    f2 = -f;
+                Float toEnd = time - time2;
+                Float toEnd2;
+                if (toEnd < 0.0f)
+                    toEnd2 = -toEnd;
                 else
-                    f2 = f;
-                if (f2 < 1.0f)
+                    toEnd2 = toEnd;
+                if (toEnd2 < 1.0f)
                 {
                     for (int footSound = 0; footSound < 6 && self->footSoundOn; footSound++)
                     {
@@ -250,22 +250,22 @@ namespace dc::game
                         if (footSoundId < 0 || self->footSoundWait)
                             break;
                         loopTurned();
-                        f2 = Float(self->footSounds[footSound].frame);
-                        if (f2 >= 0.0f && self->footSounds[footSound].motion == characterStepFrame->motionSlot && f2 >= time && f2 < time2)
+                        toEnd2 = Float(self->footSounds[footSound].frame);
+                        if (toEnd2 >= 0.0f && self->footSounds[footSound].motion == characterStepFrame->motionSlot && toEnd2 >= time && toEnd2 < time2)
                         {
                             SndPlayFootSound(footSoundId, self->footSounds[footSound].foot, out);
                             self->footSoundWait = 5;
                         }
                     }
                 }
-                if (f < 0.0f)
-                    f = -f;
-                if (f < 1.0f)
+                if (toEnd < 0.0f)
+                    toEnd = -toEnd;
+                if (toEnd < 1.0f)
                 {
                     for (int event = 0; turn(event < 32 && self->eventsOn); event++)
                     {
-                        f = Float(self->events[event].frame);
-                        if (f >= 0.0f && self->events[event].motion == characterStepFrame->motionSlot && f >= time && f < time2)
+                        toEnd = Float(self->events[event].frame);
+                        if (toEnd >= 0.0f && self->events[event].motion == characterStepFrame->motionSlot && toEnd >= time && toEnd < time2)
                         {
                             if (self->events[event].kind == 1)
                                 SndSePlay(self->events[event].sound, -1, 0);
@@ -287,7 +287,7 @@ namespace dc::game
         int motionNo = self->motionNo;
         if (motionNo < 0)
             return;
-        int n = -1;
+        int keyNo = -1;
         Pointer<MotionSlot> shadowMotionTypes(nullptr);
         Pointer<MotionSlot> motionSlot(nullptr);
         for (int motionType = 0; turn(motionType < 8); motionType++)
@@ -297,7 +297,7 @@ namespace dc::game
                 int motionKeyStart = self->motionKeyStart[motionType];
                 if (motionNo >= motionKeyStart && motionNo < self->motionKeyEnd[motionType])
                 {
-                    n = motionNo - motionKeyStart;
+                    keyNo = motionNo - motionKeyStart;
                     shadowMotionTypes = self->shadowMotionTypes[motionType];
                     motionSlot = self->motionTypes[motionType];
                 }
@@ -305,7 +305,7 @@ namespace dc::game
         }
         if (!shadowMotionTypes)
             return;
-        if (n < 0)
+        if (keyNo < 0)
             return;
         Pointer<MotionInfo> motionInfo = motionSlot->motionInfo;
         if (!motionInfo)
@@ -313,13 +313,13 @@ namespace dc::game
         Pointer<MotionInfo> motionInfo2 = shadowMotionTypes->motionInfo;
         if (!motionInfo2)
             return;
-        Float step = motionInfo[n].step;
+        Float step = motionInfo[keyNo].step;
         if (self->motionFlags & 1 || world().charaStepHold)
-            motionInfo2[n].step = 0.0f;
+            motionInfo2[keyNo].step = 0.0f;
         if (self->motionFlags & 2)
         {
-            if (0.001f + (shadowMotionTypes->state.time + step) >= Float(shadowMotionTypes->motionInfo[n].endFrame))
-                shadowMotionTypes->motionInfo[n].step = 0.0f;
+            if (0.001f + (shadowMotionTypes->state.time + step) >= Float(shadowMotionTypes->motionInfo[keyNo].endFrame))
+                shadowMotionTypes->motionInfo[keyNo].step = 0.0f;
         }
         if (!self->partFrame)
             return;
@@ -332,7 +332,7 @@ namespace dc::game
         shadowMotionTypes->state.motionPlaying = motionSlot->state.motionPlaying;
         shadowMotionTypes->state.blending = motionSlot->state.blending;
         SetMotionEX(self->partFrame, shadowMotionTypes, shadowMotionTypes->motionInfo, AddressOf(shadowMotionTypes, state), shadowMotionTypes->frameInf);
-        shadowMotionTypes->motionInfo[n].step = step;
+        shadowMotionTypes->motionInfo[keyNo].step = step;
     }
 
     // void CCharacter::ClothStep(int): its cloth stepped.
@@ -482,7 +482,7 @@ namespace dc::game
         int flag = 1;
         if (self->lightScale >= 1.0f)
             flag = 0;
-        int n = flag & 255;
+        int light3 = flag & 255;
         MGGetAmbient(color);
         MGGetPLight(light, color3);
         sceVu0CopyMatrix(color4, color3);
@@ -518,13 +518,13 @@ namespace dc::game
                 }
             }
         }
-        if (n)
+        if (light3)
         {
             sceVu0ScaleVectorXYZ(color, color, self->lightScale);
             for (int i2 = 0; turn(i2 < 4); i2++)
             {
-                n = int(AddressOf(titleLightSet, dirX[i2 * 4]).address) + 240;
-                sceVu0ScaleVectorXYZ(n, n, self->lightScale);
+                light3 = int(AddressOf(titleLightSet, dirX[i2 * 4]).address) + 240;
+                sceVu0ScaleVectorXYZ(light3, light3, self->lightScale);
             }
         }
         color->x += self->ambientAddR + self->tint[0];
@@ -772,8 +772,8 @@ namespace dc::game
         if (depthA2 < 0.0f)
             i6 = 1;
         Float depthA3 = scissiorFrame->depthA[2];
-        Float f = depthA * depthA3;
-        if (f < 0.0f)
+        Float productAC = depthA * depthA3;
+        if (productAC < 0.0f)
             i6++;
         Float depthA4 = depthA3 * scissiorFrame->depthA[0];
         if (depthA4 < 0.0f)
@@ -783,24 +783,24 @@ namespace dc::game
         if (depthB2 < 0.0f)
             i8 = 1;
         Float depthB3 = scissiorFrame->depthB[2];
-        Float f2 = depthB * depthB3;
-        if (f2 < 0.0f)
+        Float productBC = depthB * depthB3;
+        if (productBC < 0.0f)
             i8++;
         Float depthB4 = depthB3 * scissiorFrame->depthB[0];
         if (depthB4 < 0.0f)
             i8++;
-        Float f3 = scissiorFrame->depthA[0] * scissiorFrame->depthB[0];
-        if (f3 < 0.0f)
+        Float productAB = scissiorFrame->depthA[0] * scissiorFrame->depthB[0];
+        if (productAB < 0.0f)
             i7 = 1;
-        Float f4 = depthA * depthB;
-        if (f4 < 0.0f)
+        Float productA = depthA * depthB;
+        if (productA < 0.0f)
             i7++;
-        Float f5 = depthA3 * depthB3;
-        if (f5 < 0.0f)
+        Float productC = depthA3 * depthB3;
+        if (productC < 0.0f)
             i7++;
-        int n = i7 + (i6 + i8);
+        int clippedCount = i7 + (i6 + i8);
         int result;
-        if (!n)
+        if (!clippedCount)
         {
             for (int i10 = 0; turn(i10 < 5); i10++)
                 matrix.as<Quad>()[i10] = *matrix2.as<Quad>();
@@ -808,116 +808,116 @@ namespace dc::game
         }
         else
         {
-            if (n == 4 && !i7)
+            if (clippedCount == 4 && !i7)
             {
                 if (depthA2 < 0.0f)
                 {
                     i = 1;
                     zcross(z, matrix2, AddressOf(matrix2, m10), matrix);
                 }
-                if (f < 0.0f)
+                if (productAC < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + vertex);
                 }
                 if (depthA4 < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + vertex);
                 }
                 if (scissiorFrame->depthB[0] * depthB3 < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, matrix3, AddressOf(matrix3, m20), matrix.as<FVector>() + n2);
+                    zcross(z, matrix3, AddressOf(matrix3, m20), matrix.as<FVector>() + vertex);
                 }
                 if (depthB3 * depthB < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m20), AddressOf(matrix3, m10), matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix3, m20), AddressOf(matrix3, m10), matrix.as<FVector>() + vertex);
                 }
                 if (depthB * scissiorFrame->depthB[0] < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m10), matrix3, matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix3, m10), matrix3, matrix.as<FVector>() + vertex);
                 }
             }
-            else if (uint32_t(n - 3) < 2)
+            else if (uint32_t(clippedCount - 3) < 2)
             {
-                if (f3 < 0.0f)
+                if (productAB < 0.0f)
                 {
                     i = 1;
                     zcross(z, matrix2, matrix3, matrix);
                 }
                 if (depthA2 < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, matrix2, AddressOf(matrix2, m10), matrix.as<FVector>() + n2);
+                    zcross(z, matrix2, AddressOf(matrix2, m10), matrix.as<FVector>() + vertex);
                 }
                 if (depthB2 < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, matrix3, AddressOf(matrix3, m10), matrix.as<FVector>() + n2);
+                    zcross(z, matrix3, AddressOf(matrix3, m10), matrix.as<FVector>() + vertex);
                 }
-                if (f4 < 0.0f)
+                if (productA < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix3, m10), matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix3, m10), matrix.as<FVector>() + vertex);
                 }
-                if (f2 < 0.0f)
+                if (productBC < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m10), AddressOf(matrix3, m20), matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix3, m10), AddressOf(matrix3, m20), matrix.as<FVector>() + vertex);
                 }
-                if (f < 0.0f)
+                if (productAC < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix2, m10), AddressOf(matrix2, m20), matrix.as<FVector>() + vertex);
                 }
-                if (f5 < 0.0f)
+                if (productC < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m20), AddressOf(matrix3, m20), matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix2, m20), AddressOf(matrix3, m20), matrix.as<FVector>() + vertex);
                 }
                 if (depthA4 < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix2, m20), matrix2, matrix.as<FVector>() + vertex);
                 }
                 if (depthB4 < 0.0f)
                 {
-                    int n2 = i;
+                    int vertex = i;
                     i++;
-                    zcross(z, AddressOf(matrix3, m20), matrix3, matrix.as<FVector>() + n2);
+                    zcross(z, AddressOf(matrix3, m20), matrix3, matrix.as<FVector>() + vertex);
                 }
             }
-            else if (n == 5)
+            else if (clippedCount == 5)
             {
                 i2 = 0;
                 int flag = 0;
-                if (f3 < 0.0f)
+                if (productAB < 0.0f)
                 {
                     i = 1;
                     zcross(z, matrix2, matrix3, matrix);
                 }
-                else if (f4 < 0.0f)
+                else if (productA < 0.0f)
                 {
                     i = 1;
                     zcross(z, AddressOf(matrix2, m10), AddressOf(matrix3, m10), matrix);
                     i2 = 1;
                 }
-                else if (f5 < 0.0f)
+                else if (productC < 0.0f)
                 {
                     i = 1;
                     zcross(z, AddressOf(matrix2, m20), AddressOf(matrix3, m20), matrix);
@@ -925,42 +925,42 @@ namespace dc::game
                 }
                 for (int i10 = 0; turn(i10 < 3); i10++)
                 {
-                    int n2 = i2 + 1;
-                    if (n2 >= 3)
-                        n2 = 0;
+                    int next = i2 + 1;
+                    if (next >= 3)
+                        next = 0;
                     if (!flag)
                     {
-                        values[52] = n2 << 2;
+                        values[52] = next << 2;
                         if (scissiorFrame->depthA[i2] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 240)) < 0.0f)
                         {
-                            int n3 = i;
+                            int vertex = i;
                             i++;
-                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n2, matrix.as<FVector>() + n3);
+                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + next, matrix.as<FVector>() + vertex);
                             flag = 0;
                         }
                         if (scissiorFrame->depthB[i2] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 256)) < 0.0f)
                         {
-                            int n3 = i;
+                            int vertex = i;
                             i++;
-                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n2, matrix.as<FVector>() + n3);
+                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + next, matrix.as<FVector>() + vertex);
                             flag = 1;
                         }
                     }
                     else
                     {
-                        values[56] = n2 << 2;
+                        values[56] = next << 2;
                         if (scissiorFrame->depthB[i2] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 256)) < 0.0f)
                         {
-                            int n3 = i;
+                            int vertex = i;
                             i++;
-                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n2, matrix.as<FVector>() + n3);
+                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + next, matrix.as<FVector>() + vertex);
                             flag = 1;
                         }
                         if (scissiorFrame->depthA[i2] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 240)) < 0.0f)
                         {
-                            int n3 = i;
+                            int vertex = i;
                             i++;
-                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n2, matrix.as<FVector>() + n3);
+                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + next, matrix.as<FVector>() + vertex);
                             flag = 0;
                         }
                     }
@@ -970,7 +970,7 @@ namespace dc::game
                 }
             }
             else
-                printf("%d*******\n", n, count2, count3, i6, i7, i8, i9);
+                printf("%d*******\n", clippedCount, count2, count3, i6, i7, i8, i9);
             if (!i)
             {
                 for (int i10 = 0; turn(i10 < 5); i10++)
@@ -1464,10 +1464,10 @@ namespace dc::game
             return 0;
         Float shopTalkScale = self->shopTalkScale;
         Float y = position->y;
-        Float f = pos[1];
-        if (y + shopTalkScale < f)
+        Float posY = pos[1];
+        if (y + shopTalkScale < posY)
             return 0;
-        if (y - shopTalkScale > f)
+        if (y - shopTalkScale > posY)
             return 0;
         sceVu0Normalize(delta, delta);
         *sum = {20.0f * -delta->z, 30.0f, 20.0f * delta->x, 1.0f};
@@ -1855,8 +1855,8 @@ namespace dc::game
         *vector = {self->rotation.x, self->rotation.y, self->rotation.z, 0.0f};
         Float y = vector->y / 6.2831855f;
         fptosi(y);
-        Float f = Float(fptosi(y));
-        y = vector->y - 3.1415927f * (2.0f * f);
+        Float wholeTurns = Float(fptosi(y));
+        y = vector->y - 3.1415927f * (2.0f * wholeTurns);
         vector->y = y;
         if (y > 3.1415927f)
             vector->y -= 6.2831855f;

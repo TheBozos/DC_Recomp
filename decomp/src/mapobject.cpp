@@ -210,10 +210,10 @@ namespace dc::game
                 int i = fptosi(Float(self->turns) + self->subTurns[subFrame]);
                 if (i >= 4)
                     i -= 3;
-                Float f = Float(i);
-                if (3.0f == f)
-                    f = -1.0f;
-                CFrame_SetRotation(subFrames, 0.0f, 3.1415927f * (-90.0f * f) / 180.0f, 0.0f);
+                Float quarterTurns = Float(i);
+                if (3.0f == quarterTurns)
+                    quarterTurns = -1.0f;
+                CFrame_SetRotation(subFrames, 0.0f, 3.1415927f * (-90.0f * quarterTurns) / 180.0f, 0.0f);
                 sceVu0CopyVector(position, AddressOf(self, posX));
                 position->x += self->subOffsets[subFrame].x;
                 position->y += self->subOffsets[subFrame].y;
@@ -329,10 +329,10 @@ namespace dc::game
                 int i = fptosi(Float(self->turns) + self->subTurns[subOffset]);
                 if (i >= 4)
                     i -= 3;
-                Float f = Float(i);
-                if (3.0f == f)
-                    f = -1.0f;
-                CFrame_SetRotation(subFrames, 0.0f, 3.1415927f * (-90.0f * f) / 180.0f, 0.0f);
+                Float quarterTurns = Float(i);
+                if (3.0f == quarterTurns)
+                    quarterTurns = -1.0f;
+                CFrame_SetRotation(subFrames, 0.0f, 3.1415927f * (-90.0f * quarterTurns) / 180.0f, 0.0f);
                 sceVu0CopyVector(position, AddressOf(self, posX));
                 position->x += self->subOffsets[subOffset].x;
                 position->y += self->subOffsets[subOffset].y;
@@ -576,9 +576,9 @@ namespace dc::game
             return;
         int flag = 0;
         int colour = 3;
-        Float f = (self->bboxMaxX - self->bboxMinX + (self->bboxMaxZ - self->bboxMinZ)) * 0.25f;
+        Float partsSize = (self->bboxMaxX - self->bboxMinX + (self->bboxMaxZ - self->bboxMinZ)) * 0.25f;
         for (int lodDistance = 0; turn(lodDistance < 4); lodDistance++)
-            mapPartsDrawPartsFrame->lodDistances[lodDistance] = f + lodDistances[lodDistance];
+            mapPartsDrawPartsFrame->lodDistances[lodDistance] = partsSize + lodDistances[lodDistance];
         for (int effect = 0; turn(effect < 24); effect++)
         {
             int effectUsed = self->effectUsed[effect];
@@ -651,15 +651,15 @@ namespace dc::game
         int i2 = 0;
         for (;;)
         {
-            int n = int8_t(*names2);
-            if (!n)
+            int letter = int8_t(*names2);
+            if (!letter)
             {
                 *Pointer<uint8_t>(names[i] + i2) = 0;
                 *Pointer<uint8_t>(names[i + 1]) = 0;
                 return;
             }
             loopTurned();
-            if (int8_t(n) == 32)
+            if (int8_t(letter) == 32)
             {
                 *Pointer<uint8_t>(names[i] + i2) = 0;
                 i2 = 0;
@@ -667,7 +667,7 @@ namespace dc::game
             }
             else
             {
-                *Pointer<uint8_t>(names[i] + i2) = n;
+                *Pointer<uint8_t>(names[i] + i2) = letter;
                 i2++;
             }
             names2++;

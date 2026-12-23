@@ -68,15 +68,15 @@ namespace dc::game
         if (villagerCount == -1)
         {
             Pointer<CCharacter> player = edEventInfo().player;
-            int n = GetStackString(args + 1);
-            if (!n)
+            int charaName = GetStackString(args + 1);
+            if (!charaName)
                 return 0;
             int _pack_file = get_pack_file();
             if (!_pack_file)
                 return 0;
             int eventBuffer = get_buffer();
             int eventBuffer2 = get_buffer();
-            player->vtable->loadPackData2(player, _pack_file, n, eventBuffer, edEventInfo().playerExtTex, eventBuffer2, 0);
+            player->vtable->loadPackData2(player, _pack_file, charaName, eventBuffer, edEventInfo().playerExtTex, eventBuffer2, 0);
             CCharacter_SetMotionCamera(player, edEventInfo().camera);
             PrintMemory();
             return 1;
@@ -84,15 +84,15 @@ namespace dc::game
         Pointer<CNPCharacter> nPC(GetNPC(villagerCount));
         if (!nPC)
             return 0;
-        int n = GetStackString(args + 1);
-        if (!n)
+        int charaName = GetStackString(args + 1);
+        if (!charaName)
             return 0;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
         int eventBuffer = get_buffer();
         int eventBuffer2 = get_buffer();
-        nPC.as<CCharacter>()->vtable->loadPackData2(nPC, _pack_file, n, eventBuffer, edEventInfo().charaBlockBase + villagerCount, eventBuffer2, 0);
+        nPC.as<CCharacter>()->vtable->loadPackData2(nPC, _pack_file, charaName, eventBuffer, edEventInfo().charaBlockBase + villagerCount, eventBuffer2, 0);
         nPC->textureGroup = edEventInfo().charaBlockBase + villagerCount;
         nPC->on = 1;
         nPC->homeReady = 1;

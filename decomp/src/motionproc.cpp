@@ -264,9 +264,9 @@ namespace dc::game
                         sceVu0CopyMatrix(matrix, motionType);
                         for (int i = 0; turn(uint32_t(i) < uint32_t(mDTDataAddress[3])); i++)
                         {
-                            int n2 = i << 4;
+                            int boneOffset = i << 4;
                             motionType = AddressOf(matrix, m00).as<MotionType>();
-                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + n2, motionType, address + n2);
+                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + boneOffset, motionType, address + boneOffset);
                         }
                     }
                     frame2 = wgtKeys->frame;
@@ -377,18 +377,18 @@ namespace dc::game
         Pointer<FVector> direction(frame + 0x40);
         Float cosine = cosf(acosf2);
         Float sine = sinf(acosf2);
-        Float f = 1.0f - cosine;
+        Float oneMinusCos = 1.0f - cosine;
         sceVu0UnitMatrix(matrix);
         sceVu0Normalize(direction, dir);
-        matrix->m00 = cosine + f * (direction->x * direction->x);
-        matrix->m01 = f * (direction->x * direction->y) - direction->z * sine;
-        matrix->m02 = f * (direction->x * direction->z) + direction->y * sine;
-        matrix->m10 = f * (direction->y * direction->x) + direction->z * sine;
-        matrix->m11 = cosine + f * (direction->y * direction->y);
-        matrix->m12 = f * (direction->y * direction->z) - direction->x * sine;
-        matrix->m20 = f * (direction->z * direction->x) - direction->y * sine;
-        matrix->m21 = f * (direction->z * direction->y) + direction->x * sine;
-        matrix->m22 = cosine + f * (direction->z * direction->z);
+        matrix->m00 = cosine + oneMinusCos * (direction->x * direction->x);
+        matrix->m01 = oneMinusCos * (direction->x * direction->y) - direction->z * sine;
+        matrix->m02 = oneMinusCos * (direction->x * direction->z) + direction->y * sine;
+        matrix->m10 = oneMinusCos * (direction->y * direction->x) + direction->z * sine;
+        matrix->m11 = cosine + oneMinusCos * (direction->y * direction->y);
+        matrix->m12 = oneMinusCos * (direction->y * direction->z) - direction->x * sine;
+        matrix->m20 = oneMinusCos * (direction->z * direction->x) - direction->y * sine;
+        matrix->m21 = oneMinusCos * (direction->z * direction->y) + direction->x * sine;
+        matrix->m22 = cosine + oneMinusCos * (direction->z * direction->z);
     }
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,
@@ -470,17 +470,17 @@ namespace dc::game
     DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int collisionPoly, int boxCorners, int cpoly2, int cpolyCount))
     {
         Frame<0xa0> frame;
-        Pointer<Quad> value(frame + 0x60);
-        Pointer<Quad> value2(frame + 0x70);
+        Pointer<Quad> boxMax(frame + 0x60);
+        Pointer<Quad> boxMin(frame + 0x70);
         Pointer<FVector> vector(frame + 0x80);
         Pointer<FVector> vector2(frame + 0x90);
         R5900Context *ctx = g_machine.ctx;
         Quad quad = *Pointer<Quad>(boxCorners + 16);
-        *value = *Pointer<Quad>(boxCorners);
-        *value2 = quad;
+        *boxMax = *Pointer<Quad>(boxCorners);
+        *boxMin = quad;
         int count = 0;
-        loadVector(ctx->vu0_vf[10], value.address);
-        loadVector(ctx->vu0_vf[11], value2.address);
+        loadVector(ctx->vu0_vf[10], boxMax.address);
+        loadVector(ctx->vu0_vf[11], boxMin.address);
         int i = cpoly2;
         int i2 = collisionPoly;
         for (int i3 = 0; turn(i3 < cpolyCount); i3++, i += 80)

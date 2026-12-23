@@ -54,8 +54,8 @@ namespace dc::game
                     int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                     dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
                 }
-                for (uint32_t n = 0; n < 12; n += 4)
-                    *Pointer<uint32_t>(i * 16 + self.address + n) = (asFloat(*Pointer<uint32_t>(i * 16 + self.address + n)) + asFloat(*Pointer<uint32_t>(i * 16 + self.address + 1024 + n))).bits;
+                for (uint32_t axis = 0; axis < 12; axis += 4)
+                    *Pointer<uint32_t>(i * 16 + self.address + axis) = (asFloat(*Pointer<uint32_t>(i * 16 + self.address + axis)) + asFloat(*Pointer<uint32_t>(i * 16 + self.address + 1024 + axis))).bits;
                 if (self->fade[i] <= 32.0f)
                     self->state[i] = -1;
             }
@@ -74,9 +74,9 @@ namespace dc::game
             {
                 if (!self->stopped[i])
                 {
-                    int n = self.address + i * 16;
-                    int pos = n + 64;
-                    if (!checkCollision(vector, pos, n + 448, 2, 2.0f))
+                    int shotBase = self.address + i * 16;
+                    int pos = shotBase + 64;
+                    if (!checkCollision(vector, pos, shotBase + 448, 2, 2.0f))
                     {
                         self->pos[i].x += self->vel[i].x;
                         self->pos[i].y += self->vel[i].y;
@@ -407,13 +407,13 @@ namespace dc::game
         {
             if (self->active[i])
             {
-                int n = world().nowWeaponHave->weaponId - 300;
-                if (n <= 0)
-                    n = 0;
-                int i2 = n & 3;
-                if (n < 0 && i2)
+                int weaponNo = world().nowWeaponHave->weaponId - 300;
+                if (weaponNo <= 0)
+                    weaponNo = 0;
+                int i2 = weaponNo & 3;
+                if (weaponNo < 0 && i2)
                     i2 -= 4;
-                set3DCellModel2(AddressOf(self, pos[i]), "basefx01", self->scale[i], i2 << 5, (n >> 2) << 5, 32, 32, 128);
+                set3DCellModel2(AddressOf(self, pos[i]), "basefx01", self->scale[i], i2 << 5, (weaponNo >> 2) << 5, 32, 32, 128);
             }
         }
     }
@@ -681,41 +681,41 @@ namespace dc::game
     // CSHOT_MACHINGUN::Set(float *, float *, int, int): it calls sceVu0CopyVector.
     DC_FUNCTION(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", void, CSHOT_MACHINGUN_Set, (Pointer<CShotMachinegun> self, Pointer<Float> position, Pointer<Float> direction, int power, int power2))
     {
-        int n = -1;
+        int freeShot = -1;
         for (int i = 0; turn(i < 16); i++)
         {
             if (!self->age[i])
             {
-                n = i;
+                freeShot = i;
                 break;
             }
         }
-        if (n == -1)
+        if (freeShot == -1)
             return;
-        Pointer<FVector> vector = AddressOf(self, pos[n]);
+        Pointer<FVector> vector = AddressOf(self, pos[freeShot]);
         sceVu0CopyVector(vector, position);
         sceVu0CopyVector(vector + 16, direction);
-        self->power[n] = power;
-        self->word240[n] = power2;
-        self->age[n] = 1;
+        self->power[freeShot] = power;
+        self->word240[freeShot] = power2;
+        self->age[freeShot] = 1;
     }
 
     // CHIT_MACHINGUN_EFFECT::Set(float *): it calls sceVu0CopyVector.
     DC_FUNCTION(0x1ae980, "Set__21CHIT_MACHINGUN_EFFECTFPf", void, CHIT_MACHINGUN_EFFECT_Set, (Pointer<int> self, Pointer<Float> pos))
     {
-        int n = -1;
+        int freeHit = -1;
         for (int i = 0; turn(i < 16); i++)
         {
             if (self[i + 64] < 0)
             {
-                n = i;
+                freeHit = i;
                 break;
             }
         }
-        if (n == -1)
+        if (freeHit == -1)
             return;
-        sceVu0CopyVector(self + n * 4, pos);
-        self[n + 64] = 17;
+        sceVu0CopyVector(self + freeHit * 4, pos);
+        self[freeHit + 64] = 17;
     }
 
     // CHIT_MACHINGUN_EFFECT::Draw(): it calls set3DCellModel.
@@ -750,15 +750,15 @@ namespace dc::game
         for (int i = 0; turn(i < 24); i++)
         {
             sceVu0CopyVector(AddressOf(self, pos[i + self->firstFlame]), vector);
-            Float f = Float(i);
-            self->pos[i + self->firstFlame].x = vector->x + vector2->x * f;
-            self->pos[i + self->firstFlame].y = vector->y + vector2->y * f;
-            self->pos[i + self->firstFlame].z = vector->z + vector2->z * f;
+            Float flameNo = Float(i);
+            self->pos[i + self->firstFlame].x = vector->x + vector2->x * flameNo;
+            self->pos[i + self->firstFlame].y = vector->y + vector2->y * flameNo;
+            self->pos[i + self->firstFlame].z = vector->z + vector2->z * flameNo;
             self->vel[i + self->firstFlame].x = 0.01f * direction->x;
             self->vel[i + self->firstFlame].y = 0.01f * direction->y;
             self->vel[i + self->firstFlame].z = 0.01f * direction->z;
-            self->turn[i + self->firstFlame] = 3.0f + 0.3f * f;
-            self->fade[i + self->firstFlame] = 180.0f - 8.0f * f;
+            self->turn[i + self->firstFlame] = 3.0f + 0.3f * flameNo;
+            self->fade[i + self->firstFlame] = 180.0f - 8.0f * flameNo;
             self->state[i + self->firstFlame] = 0;
         }
         self->fade[63].bits = power;
@@ -775,15 +775,15 @@ namespace dc::game
         sceVu0ScaleVectorXYZ(vector2, direction, 2.0f);
         for (int i = 0; turn(i < 24); i++)
         {
-            Float f = Float(i);
+            Float distance = Float(i);
             int firstFlame = self->firstFlame;
-            Float f2 = 1.0f + 0.5f * f;
-            self->vel[i + firstFlame].x = (vector->x + vector2->x * f - self->pos[i + firstFlame].x) / f2;
-            self->vel[i + self->firstFlame].y = (vector->y + vector2->y * f - self->pos[i + self->firstFlame].y) / f2;
-            self->vel[i + self->firstFlame].z = (vector->z + vector2->z * f - self->pos[i + self->firstFlame].z) / f2;
+            Float spread = 1.0f + 0.5f * distance;
+            self->vel[i + firstFlame].x = (vector->x + vector2->x * distance - self->pos[i + firstFlame].x) / spread;
+            self->vel[i + self->firstFlame].y = (vector->y + vector2->y * distance - self->pos[i + self->firstFlame].y) / spread;
+            self->vel[i + self->firstFlame].z = (vector->z + vector2->z * distance - self->pos[i + self->firstFlame].z) / spread;
             self->state[i + self->firstFlame] = 0;
-            f = 3.0f * Float(rand()) / 2.1474836e+09f;
-            self->turn[i + self->firstFlame] = 3.0f + 0.3f * Float(i) + f;
+            distance = 3.0f * Float(rand()) / 2.1474836e+09f;
+            self->turn[i + self->firstFlame] = 3.0f + 0.3f * Float(i) + distance;
             self->fade[i + self->firstFlame] = 180.0f - 8.0f * Float(i);
             self->hitSize[i] = hitSize;
             self->kind[i] = kind;

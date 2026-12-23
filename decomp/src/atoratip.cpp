@@ -40,13 +40,13 @@ namespace dc::game
         int h = 14;
         if (count2 > 0)
         {
-            int n = count2 % 10;
-            if (n == 2)
+            int digit = count2 % 10;
+            if (digit == 2)
             {
                 y = 12;
                 info = Pointer<EditPartsInfo>(-12);
             }
-            else if (n == 1)
+            else if (digit == 1)
             {
                 y = -10;
                 info = Pointer<EditPartsInfo>(8);
@@ -112,9 +112,9 @@ namespace dc::game
             AtoraPlateDrawHaichiBar(partsInfo, x, y, alpha);
         int x2 = x + 32;
         int y2 = y + 8;
-        int n = *Pointer<uint32_t>(editAtraPartsData + 8);
-        *out = ((n / 6) * 7) * 12 + 260;
-        *out2 = (((n + 6) % 6) * 7) * 12;
+        int chip = *Pointer<uint32_t>(editAtraPartsData + 8);
+        *out = ((chip / 6) * 7) * 12 + 260;
+        *out2 = (((chip + 6) % 6) * 7) * 12;
         if (g_MenuAtoraSel->village == 5 && complete)
         {
             x2 = x + 20;
@@ -125,7 +125,7 @@ namespace dc::game
         *out = 0;
         *out2 = 0;
         int i = 120;
-        uint32_t n2 = 8;
+        uint32_t offsetY = 8;
         if (int(*Pointer<uint32_t>(editAtraPartsData + 20)) < 0)
         {
             DrawMenu2DSprite(world().atoraPlateTexture, Rect(x + 136, y - 1, 120, 93), Rect(0, 240, 120, 92), alpha);
@@ -142,7 +142,7 @@ namespace dc::game
                     if (!AtraTipCanDisplay(editAtraPartsData + piece * 28 + 20))
                         tipStatus = 50;
                     x2 = x + i;
-                    y2 = y + n2;
+                    y2 = y + offsetY;
                     AtoraTipRelationDraw(x2, y2, partsInfo, piece, tipStatus, alpha);
                     if ((int(*Pointer<uint32_t>(editAtraPartsData + piece * 28 + 24)) < 0 || int(tipStatus) < 3) && tipStatus != 50)
                     {
@@ -163,13 +163,13 @@ namespace dc::game
                 if (piece == 2)
                 {
                     i = 120;
-                    n2 = 53;
+                    offsetY = 53;
                 }
             }
         }
         else
         {
-            n = y + 6;
+            chip = y + 6;
             i = 0;
             for (int piece = 0; turn(piece < 6); piece++)
             {
@@ -179,15 +179,15 @@ namespace dc::game
                     i++;
             }
             Float cosine = cosf(3.1415927f * Float(world().atoraFrame) / (160.0f + Float(i >> 1)));
-            Float f = 6.0f * cosine;
-            int n3 = fptosi(Float((x + 112) - 6) + f);
-            n = fptosi(Float(n) + 2.0f * cosine);
-            Float w = 128.0f + f;
+            Float wave = 6.0f * cosine;
+            int waveX = fptosi(Float((x + 112) - 6) + wave);
+            chip = fptosi(Float(chip) + 2.0f * cosine);
+            Float w = 128.0f + wave;
             fptosi(w);
             Float h = 88.0f + 3.0f * cosine;
             fptosi(h);
-            x2 = fptosi(Float(n3) + 8.0f * cosf(3.1415927f * Float(world().atoraFrame) / (180.0f + Float(i))));
-            y2 = fptosi(Float(n) + 4.0f * sinf(3.1415927f * Float(world().atoraFrame) / (140.0f + Float(i))));
+            x2 = fptosi(Float(waveX) + 8.0f * cosf(3.1415927f * Float(world().atoraFrame) / (180.0f + Float(i))));
+            y2 = fptosi(Float(chip) + 4.0f * sinf(3.1415927f * Float(world().atoraFrame) / (140.0f + Float(i))));
             DrawMenu2DSprite(world().atoraCompleteTexture, Rect(x2, y2, fptosi(w), fptosi(h)), Rect(0, 40, 128, 88), alpha);
         }
         world().atoraFrame++;
@@ -303,18 +303,18 @@ namespace dc::game
         Pointer<ScreenRect> screenRect(frame + 0x50);
         World &w = world();
         *screenRect = {0, 212, 12, 12};
-        int n = x + 8;
+        int digitX = x + 8;
         int totalCount = editPartsInfo2.as<EditPartRecord>()->totalCount;
-        int n2;
+        int nextX;
         if ((totalCount - editPartsInfo2.as<EditPartRecord>()->placedCount) / 10 > 0)
-            n2 = n + 24;
+            nextX = digitX + 24;
         else
-            n2 = n + 12;
+            nextX = digitX + 12;
         int penX;
         if (totalCount / 10 > 0)
-            penX = n2 + 24;
+            penX = nextX + 24;
         else
-            penX = n2 + 12;
+            penX = nextX + 12;
         int drawMenuNumber = DrawMenuNumber(totalCount, penX, y + 5, w.stayTexture, screenRect, 1, alpha);
         int y2 = screenRect->y;
         DrawMenu2DSprite(w.stayTexture, Rect(drawMenuNumber - 10, y + 5, 12, 12), Rect(120, y2, 12, 12), alpha);

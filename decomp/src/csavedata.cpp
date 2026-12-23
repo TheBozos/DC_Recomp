@@ -54,10 +54,10 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 18); i++)
         {
-            int value = svConfigSys->config[0][i];
-            if (svConfigSys->config[1][i] != value)
+            int saved = svConfigSys->config[0][i];
+            if (svConfigSys->config[1][i] != saved)
                 return 0;
-            if (svConfigSys->config[2][i] != value)
+            if (svConfigSys->config[2][i] != saved)
                 return 0;
         }
         for (int i = 0; turn(i < 18); i++)
@@ -198,10 +198,10 @@ namespace dc::game
         int i = gameFlag & 31;
         if (gameFlag < 0 && i)
             i -= 32;
-        int n = 1 << (i & 31);
-        self->gameFlags[gameFlag2] &= ~n;
+        int bit = 1 << (i & 31);
+        self->gameFlags[gameFlag2] &= ~bit;
         if (on)
-            self->gameFlags[gameFlag2] |= n;
+            self->gameFlags[gameFlag2] |= bit;
     }
 
     // int CSaveData::GetGameIntFlag(int): an int flag (+0x10668).
@@ -245,13 +245,13 @@ namespace dc::game
             return 0;
         if (mapFlag < 0)
             return 0;
-        int n = mapFlag >> 5;
-        if (n >= 16)
+        int wordNo = mapFlag >> 5;
+        if (wordNo >= 16)
             return 0;
         int i = mapFlag & 31;
         if (mapFlag < 0 && i)
             i -= 32;
-        return (self->mapFlags[n + mapNo * 16] & (1 << (i & 31))) != 0;
+        return (self->mapFlags[wordNo + mapNo * 16] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapFlag(int, int, int): a map flag set or cleared.
@@ -261,16 +261,16 @@ namespace dc::game
             return;
         if (mapFlag < 0)
             return;
-        int n = mapFlag >> 5;
-        if (n >= 16)
+        int wordNo = mapFlag >> 5;
+        if (wordNo >= 16)
             return;
         int i = mapFlag & 31;
         if (mapFlag < 0 && i)
             i -= 32;
-        int n2 = 1 << (i & 31);
-        self->mapFlags[n + mapNo * 16] &= ~n2;
+        int bit = 1 << (i & 31);
+        self->mapFlags[wordNo + mapNo * 16] &= ~bit;
         if (on)
-            self->mapFlags[n + mapNo * 16] |= n2;
+            self->mapFlags[wordNo + mapNo * 16] |= bit;
     }
 
     // int CSaveData::GetMapInitFlag(int, int): a map-init flag (bits from +0x11AE8, 16 words a map).
@@ -280,13 +280,13 @@ namespace dc::game
             return 0;
         if (mapFlag < 0)
             return 0;
-        int n = mapFlag >> 5;
-        if (n >= 16)
+        int wordNo = mapFlag >> 5;
+        if (wordNo >= 16)
             return 0;
         int i = mapFlag & 31;
         if (mapFlag < 0 && i)
             i -= 32;
-        return (Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) & (1 << (i & 31))) != 0;
+        return (Field(CSaveData, mapInitFlags[wordNo + mapNo * 16], self.address) & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapInitFlag(int, int, int): a map-init flag set or cleared.
@@ -296,16 +296,16 @@ namespace dc::game
             return;
         if (mapFlag < 0)
             return;
-        int n = mapFlag >> 5;
-        if (n >= 16)
+        int wordNo = mapFlag >> 5;
+        if (wordNo >= 16)
             return;
         int i = mapFlag & 31;
         if (mapFlag < 0 && i)
             i -= 32;
-        int n2 = 1 << (i & 31);
-        Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) &= ~n2;
+        int bit = 1 << (i & 31);
+        Field(CSaveData, mapInitFlags[wordNo + mapNo * 16], self.address) &= ~bit;
         if (on)
-            Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) |= n2;
+            Field(CSaveData, mapInitFlags[wordNo + mapNo * 16], self.address) |= bit;
     }
 
     // void CSaveData::GetParts(int, int *): a part's counts (16 bytes each from +0x924).
@@ -337,10 +337,10 @@ namespace dc::game
         int mapNpc = 0;
         for (;; loopTurned())
         {
-            int n = sub_map[mapNpc];
-            if (n < 0)
+            int npc = sub_map[mapNpc];
+            if (npc < 0)
                 return nullptr;
-            if (npcNo == n)
+            if (npcNo == npc)
                 return AddressOf(self, mapNpcs[mapNpc]);
             mapNpc++;
         }
@@ -452,7 +452,7 @@ namespace dc::game
     {
         Frame<0x10> frame;
         Pointer<SetFishingRankFrame> setFishingRankFrame(frame + 0x0);
-        Float f = -1.0f;
+        Float worst = -1.0f;
         int fishRank = -1;
         int fishRank2;
         for (fishRank2 = 0; turn(fishRank2 < 64); fishRank2++)
@@ -464,10 +464,10 @@ namespace dc::game
                 self->fishRanks[fishRank2].fish = fish;
                 break;
             }
-            if (f < 0.0f || f > size2)
+            if (worst < 0.0f || worst > size2)
             {
                 fishRank = fishRank2;
-                f = size2;
+                worst = size2;
             }
         }
         if (fishRank2 == 64 && fishRank >= 0)
@@ -482,22 +482,22 @@ namespace dc::game
                 if (self->fishRanks[fishRank3].size < self->fishRanks[fishRank4].size)
                 {
                     Float size2 = self->fishRanks[fishRank3].size;
-                    Float word = asFloat(self->fishRanks[fishRank3].word08);
+                    Float rankWord = asFloat(self->fishRanks[fishRank3].word08);
                     Float word0C = asFloat(self->fishRanks[fishRank3].word0C);
                     setFishingRankFrame->swap.fish = self->fishRanks[fishRank3].fish;
                     setFishingRankFrame->swap.size = size2;
-                    setFishingRankFrame->swap.word08 = word.bits;
+                    setFishingRankFrame->swap.word08 = rankWord.bits;
                     setFishingRankFrame->swap.word0C = word0C.bits;
                     self->fishRanks[fishRank3].fish = self->fishRanks[fishRank4].fish;
                     self->fishRanks[fishRank3].size = self->fishRanks[fishRank4].size;
                     self->fishRanks[fishRank3].word08 = self->fishRanks[fishRank4].word08;
                     self->fishRanks[fishRank3].word0C = self->fishRanks[fishRank4].word0C;
                     size2 = setFishingRankFrame->swap.size;
-                    word = asFloat(setFishingRankFrame->swap.word08);
+                    rankWord = asFloat(setFishingRankFrame->swap.word08);
                     word0C = asFloat(setFishingRankFrame->swap.word0C);
                     self->fishRanks[fishRank4].fish = setFishingRankFrame->swap.fish;
                     self->fishRanks[fishRank4].size = size2;
-                    self->fishRanks[fishRank4].word08 = word.bits;
+                    self->fishRanks[fishRank4].word08 = rankWord.bits;
                     self->fishRanks[fishRank4].word0C = word0C.bits;
                 }
             }
@@ -599,10 +599,10 @@ namespace dc::game
         {
             Float ghostPlaces = lensFlareFrame->ghostPlaces[ghostPlace];
             int h = fptosi(64.0f * lensFlareFrame->ghostSizes[ghostPlace]);
-            int n = fptosi(Float(320 - x) * ghostPlaces);
-            int n2 = h >> 1;
-            int x2 = n + x - n2;
-            int y2 = fptosi(Float(224 - y) * ghostPlaces) + y - n2;
+            int ghostX = fptosi(Float(320 - x) * ghostPlaces);
+            int halfH = h >> 1;
+            int x2 = ghostX + x - halfH;
+            int y2 = fptosi(Float(224 - y) * ghostPlaces) + y - halfH;
             if (mGRotTransPers2D && x >= 0 && x < 640 && y >= 0 && y < 448)
             {
                 setbilinear(1);
@@ -619,20 +619,20 @@ namespace dc::game
             return;
         if (y >= 448)
             return;
-        int n = 0;
-        int n2 = 0;
+        int dx = 0;
+        int dy = 0;
         if (x >= 320)
-            n = 320 - (x - 320);
+            dx = 320 - (x - 320);
         if (x < 320)
-            n = x;
+            dx = x;
         if (y >= 224)
-            n2 = 224 - (y - 224);
+            dy = 224 - (y - 224);
         if (y < 224)
-            n2 = y;
-        Float f = Float((n + n2) >> 1) / 2.7f;
-        fptosi(f);
+            dy = y;
+        Float glare = Float((dx + dy) >> 1) / 2.7f;
+        fptosi(glare);
         *box = {0, 0, 10240, 3584};
-        int alpha = fptosi(f) & 255;
+        int alpha = fptosi(glare) & 255;
         MGFillBox(box, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, alpha);
     }
 

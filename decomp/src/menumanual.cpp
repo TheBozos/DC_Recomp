@@ -486,8 +486,8 @@ namespace dc::game
             int nowManualPartTgaNum = GetNowManualPartTgaNum();
             int imageX = 0 - manualMenu().pictureIndex * 640;
             Float imageX2 = Float(imageX - manualMenu().imageX);
-            int n = fptosi(imageX2 / 4.0f);
-            manualMenu().imageX += n;
+            int slide = fptosi(imageX2 / 4.0f);
+            manualMenu().imageX += slide;
             if (Double(abs(fptosi(imageX2))) <= 3.0)
                 manualMenu().imageX = imageX;
             int y = manualMenu().imageX;

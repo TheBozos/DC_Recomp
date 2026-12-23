@@ -32,11 +32,11 @@ namespace dc::game
         }
         for (;;)
         {
-            int n = *text2;
-            if (!n)
+            int letter = *text2;
+            if (!letter)
                 break;
             loopTurned();
-            if (int8_t(n) == 95 && text2[1] == 95)
+            if (int8_t(letter) == 95 && text2[1] == 95)
                 break;
             count2++;
             text2++;

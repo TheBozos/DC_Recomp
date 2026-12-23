@@ -61,12 +61,12 @@ namespace dc::game
                     }
                 }
                 DrawMenu2DSprite(tex, Rect(x, y - 46, 256, 47), Rect(256, chosen * 48, 256, 48), alpha);
-                int n = y - 76;
+                int tabY = y - 76;
                 copyBytes(bytes, 0x295570, 20);
                 bytes[20] = *Pointer<uint8_t>(0x295584);
                 copyBytes(bytes2, 0x295590, 20);
-                int n2 = *Pointer<uint8_t>(0x2955a4);
-                bytes2[20] = n2;
+                int lastByte = *Pointer<uint8_t>(0x2955a4);
+                bytes2[20] = lastByte;
                 copyBytes(bytes3, 0x2955b0 /* 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240 */, 21);
                 int menuLangFlag = GetMenuLangFlag();
                 int w = int8_t(bytes[chosen + menuLangFlag * 3]);
@@ -74,7 +74,7 @@ namespace dc::game
                 int x3 = x + 18 + chosen * 68 + int8_t(bytes3[chosen + menuLangFlag * 3]) + offset2;
                 if (offset2)
                     return;
-                DrawMenu2DSprite(tex, Rect(x3, n + 1, w, 27), Rect(x2, 192, w, 28), alpha);
+                DrawMenu2DSprite(tex, Rect(x3, tabY + 1, w, 27), Rect(x2, 192, w, 28), alpha);
                 return;
             }
             default:
@@ -88,41 +88,41 @@ namespace dc::game
         bool last = false; // the chosen one, drawn over the others
         int i = 2;
         int atoraMaxVillage = GetAtoraMaxVillage();
-        int n = 1;
+        int order = 1;
         int drawn = 0;
-        int n2 = y - 48;
+        int tagY = y - 48;
         do
         {
-            if (!n)
+            if (!order)
                 break;
             loopTurned();
-            i += n;
+            i += order;
             if (atoraMaxVillage < i)
                 i = atoraMaxVillage;
             if (i == chosen)
             {
-                if (n == 1 && i == atoraMaxVillage)
+                if (order == 1 && i == atoraMaxVillage)
                     last = true;
-                else if (n == -1)
+                else if (order == -1)
                     last = true;
-                else if (n == 1)
+                else if (order == 1)
                 {
-                    n = -1;
+                    order = -1;
                     i = atoraMaxVillage;
                 }
             }
-            int n3 = i - 3;
-            int tagX = x + n3 * 26;
+            int tagNo = i - 3;
+            int tagX = x + tagNo * 26;
             if (last)
             {
                 DrawMenu2DSprite(world().atoraVilTag, Rect(x, y - 18, 256, 19), Rect(0, 144, 256, 20), alpha);
                 shade = 128;
             }
-            int i2 = n3 & 1;
-            if (n3 < 0 && i2)
+            int i2 = tagNo & 1;
+            if (tagNo < 0 && i2)
                 i2 -= 2;
-            *source2 = {i2 * 96, (n3 >> 1) * 48, 96, 48};
-            *dest2 = {tagX, n2 + 2, 96, 47};
+            *source2 = {i2 * 96, (tagNo >> 1) * 48, 96, 48};
+            *dest2 = {tagX, tagY + 2, 96, 47};
             int vif1Packet = GetVif1Packet();
             int cellValue = uint8_t(shade);
             set2DSprite6(vif1Packet, world().atoraVilTag, dest2, source2, cellValue, cellValue, cellValue, alpha & 255);
@@ -144,7 +144,7 @@ namespace dc::game
     {
         World &w = world();
         uint32_t count = count2;
-        uint32_t n = x + 4;
+        uint32_t left = x + 4;
         int y2 = y;
         if (uint32_t(kind) >= 9)
             return;
@@ -184,15 +184,15 @@ namespace dc::game
                 MenuTextureReload(texture->group);
                 w.weaponIconTexture = texture;
             }
-            int x2 = n;
+            int x2 = left;
             uint32_t partySize = w.pbWeapons->partySize;
             for (int i = 0; turn(i < int(count)); i++)
             {
-                int n2 = i % 10;
-                uint32_t weaponId = Pointer<WeaponHave>(pbWeapons + n2 * 248)->weaponId;
+                int place = i % 10;
+                uint32_t weaponId = Pointer<WeaponHave>(pbWeapons + place * 248)->weaponId;
                 int weaponSlot = i / 10;
                 int weaponSlots = w.pbWeapons->weaponSlots[weaponSlot];
-                if (int(partySize) >= weaponSlot + 1 && weaponSlots >= 0 && n2 == weaponSlots)
+                if (int(partySize) >= weaponSlot + 1 && weaponSlots >= 0 && place == weaponSlots)
                 {
                     // The character's equipped weapon: its mark (DrawNowEquipWeaponMark), then the icons' texture again.
                     DrawNowEquipWeaponMark(x2 - 2, y2 - 4, z + 1, alpha, scale);
@@ -203,9 +203,9 @@ namespace dc::game
                 x2 += 40;
                 if (i % 5 == 4)
                 {
-                    x2 = n;
+                    x2 = left;
                     y2 += 40;
-                    if (i && n2 == 9)
+                    if (i && place == 9)
                     {
                         // A character's ten done: the next one's weapons.
                         charaWeapon++;
@@ -251,15 +251,15 @@ namespace dc::game
         }
         default:
         {
-            int n2 = n - 2;
-            int x2 = n2;
+            int iconX = left - 2;
+            int x2 = iconX;
             for (int i = 0; turn(i < 120); i++)
             {
                 DrawAtoraParts(x2, y2, int16_t(w.pbBoard->atoraParts[i]), z, alpha - 4, scale);
                 x2 += 40;
                 if (i % 5 == 4)
                 {
-                    x2 = n2;
+                    x2 = iconX;
                     y2 += 40;
                 }
             }
@@ -283,12 +283,12 @@ namespace dc::game
         w.pbBoard->topRow = 0;
         w.pbBoard->itemPack = AddressOf(w.pbWeapons, packSize).as<ItemPack>();
         w.pbBoard->entries = AddressOf(w.pbWeapons, attachStock[0]);
-        int n = PersonalRetMax(w.pbBoard->tab) / 5;
-        if (n <= 0)
-            n = 1;
+        int rows = PersonalRetMax(w.pbBoard->tab) / 5;
+        if (rows <= 0)
+            rows = 1;
         w.pbBoard->scrollY = Float(127 - w.pbBoard->topRow * 40);
         Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-        pbBoard2->barY = 140.0f + 114.0f * Float(pbBoard2->topRow) / Float(n);
+        pbBoard2->barY = 140.0f + 114.0f * Float(pbBoard2->topRow) / Float(rows);
         w.pbBoard->keyMode = 1;
         InitHaveData(AddressOf(w.pbBoard, held));
         InitHaveWep(AddressOf(w.pbBoard, heldWeapon));
@@ -296,21 +296,21 @@ namespace dc::game
         w.pbBoard->half1C = 0;
         w.pbBoard->word20 = 0;
         DeleteMenuTrushMark();
-        n = -1;
+        rows = -1;
         Pointer<CDngStatusData> pbWeapons2 = w.pbWeapons;
         if (!pbWeapons2->stockFull)
             return;
         Pointer<ItemPack> itemPack = w.pbBoard->itemPack;
         if (itemPack->items[itemPack->size] >= 132)
-            n = 0;
+            rows = 0;
         if (int16_t(*(w.pbBoard->entries + 41).as<uint16_t>()) >= 81)
-            n = 2;
+            rows = 2;
         for (int charaWeapon = 0; turn(charaWeapon < 6); charaWeapon++)
         {
             if (pbWeapons2->charaWeapons[charaWeapon].weapons[10].weaponId >= 257)
                 return;
         }
-        if (!int16_t(n))
+        if (!int16_t(rows))
         {
             SetMenuTrushMark(itemPack);
             return;
@@ -324,17 +324,17 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<IntRect> intRect2(frame + 0x80);
         Pointer<int> u(frame + 0x98);
-        Pointer<int> value(frame + 0x9c);
+        Pointer<int> v(frame + 0x9c);
         World &w = world();
         int x2 = x + width;
         int y = topY + height;
         int haveItemId = w.pbBoard->held.itemId;
         *intRect = {128, 40, 32, 32};
-        Pointer<CTexture> itemTexture = RetCTex(haveItemId, u, value);
+        Pointer<CTexture> itemTexture = RetCTex(haveItemId, u, v);
         if (!itemTexture)
             return;
         DrawObjectVibe(x + 4, topY + 2, CTextureManager_GetTexture2(TexManager, "StayTex", -1), intRect, 0, 80);
-        *intRect2 = {*u, *value, 32, 32};
+        *intRect2 = {*u, *v, 32, 32};
         DrawObjectVibe(x2 + 4, y + 2, itemTexture, intRect2, 0, 80);
         DrawObjectVibe(x2, y, itemTexture, intRect2, 128, 128);
         int attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(w.pbBoard, heldAttach));
@@ -381,8 +381,8 @@ namespace dc::game
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
         int limit = PersonalRetMax(pbBoard->tab);
         int topRow = w.pbBoard->topRow;
-        int n = limit / 5;
-        int topRow2 = n - 4;
+        int rows = limit / 5;
+        int topRow2 = rows - 4;
         if (topRow2 < 0)
             topRow2 = 0;
         if (limit - 1 >= pbBoard->cursor)
@@ -413,10 +413,10 @@ namespace dc::game
         if (w.pbBoard->topRow < 0)
             w.pbBoard->topRow = 0;
         w.pbBoard->scrollY = Float(127 - w.pbBoard->topRow * 40);
-        if (n <= 0)
-            n = 4;
+        if (rows <= 0)
+            rows = 4;
         pbBoard = w.pbBoard;
-        pbBoard->barY = 140.0f + 114.0f * Float(pbBoard->topRow) / Float(n);
+        pbBoard->barY = 140.0f + 114.0f * Float(pbBoard->topRow) / Float(rows);
     }
 
     // int PersonalBoardKeySub(): the board's keys: the cursor and the entry chosen.
@@ -454,10 +454,10 @@ namespace dc::game
         {
             if (w.pbBoard->keyMode == 1)
             {
-                int n = pbBoard->cursor % 5;
-                if (n < 4)
+                int column = pbBoard->cursor % 5;
+                if (column < 4)
                     pbBoard->cursor++;
-                else if (n == 4 && w.pbBoard->page != 2)
+                else if (column == 4 && w.pbBoard->page != 2)
                     w.pbBoard->keyMode = 2;
             }
         }
@@ -822,17 +822,17 @@ namespace dc::game
             DrawMenu2DSprite(w.perBrdTexture, dest, source, alpha);
             return;
         }
-        int word = pbBoard->word20;
-        if (word >= 4 && word < 13)
+        int tabKind = pbBoard->word20;
+        if (tabKind >= 4 && tabKind < 13)
         {
-            if (word >= 7 && word < 10)
+            if (tabKind >= 7 && tabKind < 10)
                 source->x += 48;
         }
         else
             source->x -= 48;
         DrawMenu2DSprite(w.perBrdTexture, dest, source, alpha);
         pbBoard->word20++;
-        if (word < 16)
+        if (tabKind < 16)
             return;
         pbBoard->half1C = 0;
         pbBoard->word20 = 0;
@@ -1054,9 +1054,9 @@ namespace dc::game
             return;
         if (!b)
             return;
-        int n = *a;
+        int saved = *a;
         *a = uint16_t(*b);
-        *b = n;
+        *b = saved;
     }
 
     // MenuDataSwap(int *, int *): a leaf (no calls).
@@ -1066,9 +1066,9 @@ namespace dc::game
             return;
         if (!b)
             return;
-        int n = *shopHaveItems;
+        int saved = *shopHaveItems;
         *shopHaveItems = *b;
-        *b = n;
+        *b = saved;
     }
 
     // MenuDataSwap(WEAPON_HAVE *, WEAPON_HAVE *): it calls memcpy.
@@ -1148,17 +1148,17 @@ namespace dc::game
         Pointer<IntRect> source(frame + 0xb0);
         Pointer<IntRect> dest(frame + 0xd0);
         int x2 = x + 232;
-        int n = personalRetMax / 5;
-        if (n <= 0)
-            n = 1;
-        int n2 = fptosi(456.0f / Float(n) - 8.0f);
-        int n3 = n2;
-        if (114.0f < Float(n2))
-            n3 = 105;
+        int rows = personalRetMax / 5;
+        if (rows <= 0)
+            rows = 1;
+        int barLength = fptosi(456.0f / Float(rows) - 8.0f);
+        int barH = barLength;
+        if (114.0f < Float(barLength))
+            barH = 105;
         *source = {174, 20, 8, 4};
         Float goodsFirstRow2 = fromUnsigned(goodsFirstRow);
-        Float f = *barY;
-        Float y2 = f + (Float(y + 22) + 114.0f * goodsFirstRow2 / Float(n) - f) / 4.0f;
+        Float shownY = *barY;
+        Float y2 = shownY + (Float(y + 22) + 114.0f * goodsFirstRow2 / Float(rows) - shownY) / 4.0f;
         *barY = y2;
         DrawMenu2DSprite(texture, Rect(x2, fptosi(y2), 8, 4), source, alpha);
         source->y += 4;
@@ -1166,10 +1166,10 @@ namespace dc::game
         y2 = 4.0f + y2;
         dest->y = fptosi(y2);
         dest->w = 8;
-        dest->h = n3 + 1;
+        dest->h = barH + 1;
         DrawMenu2DSprite(texture, dest, source, alpha);
         source->y += 4;
-        DrawMenu2DSprite(texture, Rect(x2, fptosi(y2 + Float(n3)), 8, 4), source, alpha);
+        DrawMenu2DSprite(texture, Rect(x2, fptosi(y2 + Float(barH)), 8, 4), source, alpha);
     }
 
     // DrawPersonalBoardBase(int, int, int, int, int, CTexture *, int): it calls MenuTextureClip, GetVif1Packet,

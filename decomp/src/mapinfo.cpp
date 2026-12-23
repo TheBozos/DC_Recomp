@@ -73,13 +73,13 @@ namespace dc::game
         w.mapInfoMotionParts = mapInfoMotionParts + 1;
         strcpy(AddressOf(interiorInfo, motionParts[mapInfoMotionParts]), g_CurrentDir_4);
         strcat(AddressOf(interiorInfo, motionParts[mapInfoMotionParts]), *args);
-        uint32_t n = 0;
+        uint32_t axis = 0;
         for (;;)
         {
-            if (n >= 9)
+            if (axis >= 9)
                 return;
-            interiorInfo->motionParts[mapInfoMotionParts].pos[n].bits = *args[int(n) + 1];
-            n++;
+            interiorInfo->motionParts[mapInfoMotionParts].pos[axis].bits = *args[int(axis) + 1];
+            axis++;
         }
     }
     // void CommandWATER_SURFACE(void **args): the next of eight water surfaces (0xC0 bytes each from interiorInfo's +
@@ -160,13 +160,13 @@ namespace dc::game
         Pointer<FVector> worldPosition(frame + 0x1850);
         World &w = world();
         static constexpr uint32_t kFrames[] = {240, 0x3e0, 0x6d0, 0x9c0, 0xcb0, 0xfa0, 0x1290, 0x1580};
-        uint32_t n = 0;
+        uint32_t point = 0;
         Pointer<EditPartFunction> mapRecords = w.mapRecords;
         who->vtable->getPositionPtr(who, position);
-        while (n < 8)
+        while (point < 8)
         {
-            CFrame_construct(bytes.address + kFrames[int(n)]);
-            n++;
+            CFrame_construct(bytes.address + kFrames[int(point)]);
+            point++;
         }
         int count = 0;
         for (int mapRecordCount = 0; turn(mapRecordCount < w.mapRecordCount); mapRecordCount++, mapRecords++)
@@ -333,20 +333,20 @@ namespace dc::game
         Frame<0x70> frame;
         Pointer<FVector> direction(frame + 0x60);
         World &w = world();
-        int n = *args[6];
+        int lightNo = *args[6];
         direction->x.bits = **args;
         direction->y.bits = *args[1];
         direction->z.bits = *args[2];
         direction->w = 0.0f;
         sceVu0Normalize(direction, direction);
-        w.interiorInfo->lights.dirX[n - 1] = direction->x;
-        w.interiorInfo->lights.dirY[n - 1] = direction->y;
-        w.interiorInfo->lights.dirZ[n - 1] = direction->z;
-        w.interiorInfo->lights.dirW[n - 1] = direction->w;
-        w.interiorInfo->lights.colours[n - 1].x.bits = *args[3];
-        w.interiorInfo->lights.colours[n - 1].y.bits = *args[4];
-        w.interiorInfo->lights.colours[n - 1].z.bits = *args[5];
-        w.interiorInfo->lights.colours[n - 1].w = 128.0f;
+        w.interiorInfo->lights.dirX[lightNo - 1] = direction->x;
+        w.interiorInfo->lights.dirY[lightNo - 1] = direction->y;
+        w.interiorInfo->lights.dirZ[lightNo - 1] = direction->z;
+        w.interiorInfo->lights.dirW[lightNo - 1] = direction->w;
+        w.interiorInfo->lights.colours[lightNo - 1].x.bits = *args[3];
+        w.interiorInfo->lights.colours[lightNo - 1].y.bits = *args[4];
+        w.interiorInfo->lights.colours[lightNo - 1].z.bits = *args[5];
+        w.interiorInfo->lights.colours[lightNo - 1].w = 128.0f;
     }
 
     // void CommandFOG(void **): the inside view's own FOG tag.
@@ -644,16 +644,16 @@ namespace dc::game
                                 i -= 2;
                             if (i == 1)
                             {
-                                Float f = 0.5f * CEditArea_GetUnitSize(self->areas[int(areaCode)]);
-                                vector->x += f;
+                                Float halfUnit = 0.5f * CEditArea_GetUnitSize(self->areas[int(areaCode)]);
+                                vector->x += halfUnit;
                             }
                             i = height & 1;
                             if (height < 0 && i)
                                 i -= 2;
                             if (i == 1)
                             {
-                                Float f = 0.5f * CEditArea_GetUnitSize(self->areas[int(areaCode)]);
-                                vector->z += f;
+                                Float halfUnit = 0.5f * CEditArea_GetUnitSize(self->areas[int(areaCode)]);
+                                vector->z += halfUnit;
                             }
                             vector->y = CEditArea_GetAlt2(self->areas[int(areaCode)], vector->x, vector->y, vector->z);
                             mapParts2->unitSize = CEditArea_GetUnitSize(self->areas[int(areaCode)]);
@@ -723,35 +723,35 @@ namespace dc::game
                     int setRiverParts = CEditArea_SetRiverParts(areas, cell->x, cell->z);
                     if (setRiverParts >= 0)
                     {
-                        int n = (setRiverParts & 4080) >> 4;
+                        int kind = (setRiverParts & 4080) >> 4;
                         int turns = setRiverParts & 15;
-                        int n2 = n - 1;
-                        if (n2 >= 0 && n2 < 16)
+                        int kindNo = kind - 1;
+                        if (kindNo >= 0 && kindNo < 16)
                         {
                             if (turns >= 3)
                                 turns = -1;
                             for (int frame2 = 0; turn(frame2 < 4); frame2++)
-                                CObjectFrame_SetFrame(AddressOf(self, parts[partsID]), self->riverParts->frames[frame2 + (n - 1) * 168], frame2);
-                            self->parts[partsID].collisionFrame = CMapObject_GetCollisionFrame(self->riverParts + (n - 1));
-                            self->parts[partsID].extraModelA = self->riverParts[n - 1].extraModelA;
-                            self->parts[partsID].extraModelB = self->riverParts[n - 1].extraModelB;
+                                CObjectFrame_SetFrame(AddressOf(self, parts[partsID]), self->riverParts->frames[frame2 + (kind - 1) * 168], frame2);
+                            self->parts[partsID].collisionFrame = CMapObject_GetCollisionFrame(self->riverParts + (kind - 1));
+                            self->parts[partsID].extraModelA = self->riverParts[kind - 1].extraModelA;
+                            self->parts[partsID].extraModelB = self->riverParts[kind - 1].extraModelB;
                             Pointer<CMapParts> riverParts = self->riverParts;
-                            Pointer<CFrame> collisionFrame = riverParts[n - 1].collisionFrame2;
+                            Pointer<CFrame> collisionFrame = riverParts[kind - 1].collisionFrame2;
                             Pointer<CFrame> collisionFrame2;
                             if (!collisionFrame)
                                 collisionFrame2 = nullptr;
                             else
                             {
-                                CFrame_SetPosition2(collisionFrame, riverParts[n - 1].positionX, riverParts[n - 1].positionY, riverParts[n - 1].positionZ);
-                                CFrame_SetRotation(riverParts[n - 1].collisionFrame2, riverParts[n - 1].rotationX, riverParts[n - 1].rotationY, riverParts[n - 1].rotationZ);
-                                collisionFrame2 = riverParts[n - 1].collisionFrame2;
+                                CFrame_SetPosition2(collisionFrame, riverParts[kind - 1].positionX, riverParts[kind - 1].positionY, riverParts[kind - 1].positionZ);
+                                CFrame_SetRotation(riverParts[kind - 1].collisionFrame2, riverParts[kind - 1].rotationX, riverParts[kind - 1].rotationY, riverParts[kind - 1].rotationZ);
+                                collisionFrame2 = riverParts[kind - 1].collisionFrame2;
                             }
                             self->parts[partsID].collisionFrame2 = collisionFrame2;
-                            self->parts[partsID].subFrame = self->riverParts[n - 1].subFrame;
-                            self->parts[partsID].index = self->riverParts[n - 1].index;
-                            self->parts[partsID].partsKind = self->riverParts[n - 1].partsKind;
-                            Quad quad = *Pointer<Quad>(int(AddressOf(self->riverParts + (n - 1), bboxMinX).address));
-                            *AddressOf(self, parts[partsID].bboxMaxX).as<Quad>() = *Pointer<Quad>(int(AddressOf(self->riverParts + (n - 1), bboxMaxX).address));
+                            self->parts[partsID].subFrame = self->riverParts[kind - 1].subFrame;
+                            self->parts[partsID].index = self->riverParts[kind - 1].index;
+                            self->parts[partsID].partsKind = self->riverParts[kind - 1].partsKind;
+                            Quad quad = *Pointer<Quad>(int(AddressOf(self->riverParts + (kind - 1), bboxMinX).address));
+                            *AddressOf(self, parts[partsID].bboxMaxX).as<Quad>() = *Pointer<Quad>(int(AddressOf(self->riverParts + (kind - 1), bboxMaxX).address));
                             *AddressOf(self, parts[partsID].bboxMinX).as<Quad>() = quad;
                             CMapParts_SetRotY(AddressOf(self, parts[partsID]), turns);
                         }

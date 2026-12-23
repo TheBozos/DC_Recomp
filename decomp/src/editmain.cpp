@@ -80,8 +80,8 @@ namespace dc::game
             if (objAnime >= editMapList->objAnimeCount)
                 break;
             loopTurned();
-            int word = editMapList->objAnimes[objAnime].word88;
-            if (word <= 0 || !EdGetMapFlag(word))
+            int soundSeq = editMapList->objAnimes[objAnime].word88;
+            if (soundSeq <= 0 || !EdGetMapFlag(soundSeq))
                 ObjAnimePlay(AddressOf(editMapList, objAnimes[objAnime]));
             objAnime++;
         }
@@ -149,7 +149,7 @@ namespace dc::game
                 PlayAmbient(w.editNowTime);
             }
         }
-        int n = EdGetTime(w.editNowTime) == 2;
+        int night = EdGetTime(w.editNowTime) == 2;
         if (!w.editModeWindowStarted)
         {
             w.editModeWindow = 0;
@@ -157,7 +157,7 @@ namespace dc::game
         }
         int on = 1;
         int on2 = 2;
-        if (n)
+        if (night)
         {
             on = 2;
             on2 = 1;
@@ -240,7 +240,7 @@ namespace dc::game
         static constexpr int kMes1[] = {132, 144, 156};
         static constexpr int kSys0[] = {0x29aef0, 0x29af00, 0x29ae08, 0x29ae18, 0x29af10};
         static constexpr int kSys1[] = {0x130, 0x13c, 0x148, 0x154, 0x160};
-        uint32_t n = 0;
+        uint32_t file2 = 0;
         // GetPackFile(the load buffer, name, 0).
         // CTextureManager::GetTexture(the textures, name, -1).
         int address = dataBuffer().base + (dataBuffer().used << 4);
@@ -251,9 +251,9 @@ namespace dc::game
         wait_now_loading_vsync();
         do
         {
-            *Pointer<uint32_t>(values.address + kMes1[int(n)]) = GetPackFile2(w.readBuffer, kMes0[int(n)], 0);
-            n++;
-        } while (n < 3);
+            *Pointer<uint32_t>(values.address + kMes1[int(file2)]) = GetPackFile2(w.readBuffer, kMes0[int(file2)], 0);
+            file2++;
+        } while (file2 < 3);
         CTextureManager_LoadTextureBlock2(TexManager, -1, bytes);
         copyBlock(file, "gedit/system/esys.pak", 64, 16);
         if (w.languageCode > 0)
@@ -263,12 +263,12 @@ namespace dc::game
         CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, "e01t02.img", 0), -1, 0, 0);
         CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, "cursor.img", 0), -1, 0, 0);
         copyBlock(AddressOf(editLoadTextureFrame, packImages[0]), 0x269580, 768, 32);
-        uint32_t n2 = 0;
+        uint32_t file3 = 0;
         do
         {
-            *Pointer<uint32_t>(values.address + kSys1[int(n2)]) = GetPackFile2(w.readBuffer, kSys0[int(n2)], 0);
-            n2++;
-        } while (n2 < 5);
+            *Pointer<uint32_t>(values.address + kSys1[int(file3)]) = GetPackFile2(w.readBuffer, kSys0[int(file3)], 0);
+            file3++;
+        } while (file3 < 5);
         CTextureManager_LoadTextureBlock2(TexManager, -1, AddressOf(editLoadTextureFrame, packImages[0]));
         wait_now_loading_vsync();
         CFrameAttr_construct(frameAttributes);
@@ -425,10 +425,10 @@ namespace dc::game
             world().edDayTimer = 0.0f;
             world().edDayShown = 0;
         }
-        int n = CSaveData_GetDay(world().saveDataPtr) + 1;
-        int n2 = EdGetTime(world().editNowTime) + 1;
-        if (n2 >= 4)
-            n2 = 0;
+        int day = CSaveData_GetDay(world().saveDataPtr) + 1;
+        int timeNo = EdGetTime(world().editNowTime) + 1;
+        if (timeNo >= 4)
+            timeNo = 0;
         edDayTimer = world().edDayTimer;
         int alpha;
         if (edDayTimer <= 4.0f)
@@ -441,22 +441,22 @@ namespace dc::game
         else
             alpha = fptosi(128.0f * (5.0f - edDayTimer));
         int i = 1;
-        values2[4] = n / 1000;
-        values2[3] = n % 1000 / 100;
-        values2[2] = n % 100 / 10;
-        values2[1] = n % 10;
+        values2[4] = day / 1000;
+        values2[3] = day % 1000 / 100;
+        values2[2] = day % 100 / 10;
+        values2[1] = day % 10;
         int i2 = 168;
-        if (n >= 10)
+        if (day >= 10)
         {
             i2 = 192;
             i = 2;
         }
-        if (n >= 100)
+        if (day >= 100)
         {
             i2 += 24;
             i++;
         }
-        if (n >= 1000)
+        if (day >= 1000)
         {
             i2 += 24;
             i++;
@@ -474,8 +474,8 @@ namespace dc::game
         *intRect4 = {32, 112, 16, 16};
         *intRect5 = {120, 98, 101, 32};
         *intRect6 = {221, 98, 34, 32};
-        for (uint32_t n3 = 320; n3 < 384; n3 += 4)
-            *Pointer<uint32_t>(values.address + n3) = 0;
+        for (uint32_t lastWord = 320; lastWord < 384; lastWord += 4)
+            *Pointer<uint32_t>(values.address + lastWord) = 0;
         values3[0] = 120;
         values3[1] = 2;
         values3[2] = 80;
@@ -496,7 +496,7 @@ namespace dc::game
         intRect7->w = 0;
         intRect7->y = 0;
         intRect7->x = 0;
-        *intRect7 = *Pointer<IntRect>(n2 * 16 + values.address + 320);
+        *intRect7 = *Pointer<IntRect>(timeNo * 16 + values.address + 320);
         // The digits' strip.
         values4[0] = 0;
         values4[1] = 0;
@@ -534,9 +534,9 @@ namespace dc::game
         for (; turn(i > 0); i--)
         {
             *intRect8 = *values4.as<IntRect>();
-            n = values2[i];
-            intRect8->x += intRect8->w * (n % 5);
-            intRect8->y += intRect8->h * (n / 5);
+            day = values2[i];
+            intRect8->x += intRect8->w * (day % 5);
+            intRect8->y += intRect8->h * (day / 5);
             *intRect9 = {x, 210, intRect8->w, intRect8->h};
             set2DSprite3(GetVif1Packet(), texture, intRect9, intRect8, alpha & 255);
             x += intRect8->w;
@@ -551,7 +551,7 @@ namespace dc::game
                 int x2 = x + intRect->w;
                 *intRect11 = {x2, 212, source2->w, source2->h};
                 set2DSprite3(GetVif1Packet(), texture, intRect11, source2, alpha & 255);
-                source3->x += n2 * 24;
+                source3->x += timeNo * 24;
                 *intRect12 = {x2 + source2->w, 212, source3->w, source3->h};
                 set2DSprite3(GetVif1Packet(), texture, intRect12, source3, alpha & 255);
             }
@@ -1615,16 +1615,16 @@ namespace dc::game
             CCamera_GetPos(w.talkCamera, pos3);
             CCamera_GetDir(w.talkCamera, dir2);
             Float x = pos3->x;
-            Float f = Float(550);
-            boxCorners->minX = x - f;
+            Float half = Float(550);
+            boxCorners->minX = x - half;
             Float y = pos3->y;
-            boxCorners->minY = y - f;
+            boxCorners->minY = y - half;
             Float z = pos3->z;
-            boxCorners->minZ = z - f;
+            boxCorners->minZ = z - half;
             boxCorners->minW = 1.0f;
-            boxCorners->maxX = f + x;
-            boxCorners->maxY = f + y;
-            boxCorners->maxZ = f + z;
+            boxCorners->maxX = half + x;
+            boxCorners->maxY = half + y;
+            boxCorners->maxZ = half + z;
             boxCorners->maxW = 1.0f;
             int nearParts = CEditGround_GetNearParts(w.editGround, values, 64, boxCorners, 0);
             for (int i = 0; turn(i < nearParts); i++)
@@ -1842,11 +1842,11 @@ namespace dc::game
         int eventResult = EdEventMode(EventCamera, 0);
         if (!eventResult)
             return;
-        int n = eventResult - 4;
-        if (uint32_t(n) < 8)
+        int resultNo = eventResult - 4;
+        if (uint32_t(resultNo) < 8)
         {
             jumpTable();
-            switch (n)
+            switch (resultNo)
             {
             case 0:
                 GotoInterior(AddressOf(g_EdEventInfo, interiorName), edEventInfo().interiorNo, 0, 0, edEventInfo().interiorArg);
@@ -2102,14 +2102,14 @@ namespace dc::game
                     sceVu0CopyVector(AddressOf(edChara, tintColors[4]), AddressOf(w.editMapList, charaAmbient[1]));
                     edChara->tintTarget = -1;
                     edChara->lightDim = 0;
-                    int n = int16_t(collisionPoly[34]);
-                    if (n != 4 && n != 3)
+                    int surface = int16_t(collisionPoly[34]);
+                    if (surface != 4 && surface != 3)
                     {
-                        if (n == 2)
+                        if (surface == 2)
                             edChara->lightDim = 1;
                     }
                     else
-                        edChara->tintTarget = n - 3;
+                        edChara->tintTarget = surface - 3;
                 }
                 else
                     position->y = 0.0f;
@@ -2182,10 +2182,10 @@ namespace dc::game
             {
                 Float alt = CEditGround_GetAlt(w.editGround, vector2->x, vector2->y, vector2->z);
                 int areaCode = CEditGround_GetAreaCode(w.editGround, vector2->x, vector2->y, vector2->z);
-                Float f = hitPoint->y - alt;
-                if (f < 0.0f)
-                    f = -f;
-                if (f < 0.1f && areaCode >= 0)
+                Float rise = hitPoint->y - alt;
+                if (rise < 0.0f)
+                    rise = -rise;
+                if (rise < 0.1f && areaCode >= 0)
                     vector->y = 1.0f + hitPoint->y;
                 else
                     flag = 0;
@@ -2225,28 +2225,28 @@ namespace dc::game
             return;
         if (w.partsNameNum <= 0)
             return;
-        int n = 6;
-        int n2 = 9;
-        int n3 = 20;
+        int nameRoom = 6;
+        int nameRoom2 = 9;
+        int letterW = 20;
         y = 0;
         if (w.languageCode > 0)
         {
-            n = 12;
-            n2 = 18;
-            n3 = 10;
+            nameRoom = 12;
+            nameRoom2 = 18;
+            letterW = 10;
         }
-        int n4;
+        int nameX;
         if (w.partsNameNum < 7)
         {
             y = 48;
-            n4 = n3 + ((n3 * (n - w.partsNameNum)) >> 1);
+            nameX = letterW + ((letterW * (nameRoom - w.partsNameNum)) >> 1);
         }
         else
-            n4 = n3 + ((n3 * (n2 - w.partsNameNum)) >> 1);
+            nameX = letterW + ((letterW * (nameRoom2 - w.partsNameNum)) >> 1);
         setbilinear(0);
         int y2 = values[1];
         int x = values[0];
-        editNameMes().lines[0].x = x + n4;
+        editNameMes().lines[0].x = x + nameX;
         editNameMes().lines[0].y = y2 + 14;
         set2DSprite3(0, CTextureManager_GetTexture2(TexManager, "pnplate", -1), Rect(x, y2, 220, 48), Rect(0, y, 220, 48), 96);
     }
@@ -2321,10 +2321,10 @@ namespace dc::game
     // CheckMotionTime(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x177690, "CheckMotionTime__Ffff", int, CheckMotionTime, (Float motionTimeA, Float motionTimeB, Float time))
     {
-        Float f = motionTimeA - motionTimeB;
-        if (f < 0.0f)
-            f = -f;
-        if (f > 1.5f)
+        Float span = motionTimeA - motionTimeB;
+        if (span < 0.0f)
+            span = -span;
+        if (span > 1.5f)
             return 0;
         int flag = 1;
         if (time < motionTimeA)

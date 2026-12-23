@@ -145,16 +145,16 @@ namespace dc::game
         DrawMenuHelpWindow(CTextureManager_GetTexture2(TexManager, "window", -1), -1, x3 + 102, y3 + 16, 8.6f, 1.0f, alpha);
         *source2 = {0, 256, 26, 24};
         *dest2 = {x3 + 97, y3 + 16, 26, 23};
-        int n = alpha2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, dest2, source2, n, n, n, alpha);
+        int shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest2, source2, shade, shade, shade, alpha);
         *source3 = {26, 256, 172, 24};
         *dest3 = {x3 + 123, y3 + 16, 210, 23};
-        n = alpha2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, dest3, source3, n, n, n, alpha);
+        shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest3, source3, shade, shade, shade, alpha);
         *intRect2 = {198, 256, 26, 24};
         *intRect = {x3 + 333, y3 + 16, 26, 23};
-        n = alpha2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, intRect, intRect2, n, n, n, alpha);
+        shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, intRect, intRect2, shade, shade, shade, alpha);
         MenuTextureReload(atoraNameMes().fontTexture);
         int mesLen_system = ClsMes_GetMesLen_system(AtoraNameMes, chara - 1220);
         uint64_t widths = nameCharWidths().widths45;
@@ -192,19 +192,19 @@ namespace dc::game
         }
         for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            n = alpha2;
+            shade = alpha2;
             if (w.nameSelect.focus == 7 && i2 >= i)
-                n = 56;
+                shade = 56;
             *intRect4 = {470, 328, 18, 2};
             *intRect3 = {x3, y3, 18, 2};
-            int n2 = n & 255;
-            DrawMenu2DSprite2(w.nameTexture0, intRect3, intRect4, n2, n2, n2, alpha);
+            int dimShade = shade & 255;
+            DrawMenu2DSprite2(w.nameTexture0, intRect3, intRect4, dimShade, dimShade, dimShade, alpha);
             x3 += 22;
         }
         int length = w.nameSelect.length;
         if (length >= 10)
             length = 9;
-        n = x + 110 + length * 22;
+        shade = x + 110 + length * 22;
         int y4 = y + 48;
         int state = w.nameSelect.state;
         if (state == 2)
@@ -213,15 +213,15 @@ namespace dc::game
             return;
         if (w.nameSelect.focus >= 6)
             return;
-        DrawNameRegiWaku(n, y4, 30, alpha2, alpha);
+        DrawNameRegiWaku(shade, y4, 30, alpha2, alpha);
         int blink = w.nameSelect.blink - 15;
         if (w.nameSelect.focus >= 6)
             blink = 0;
         y3 = fptosi(Float(y4 - 20) + 4.0f * sinf(0.20943952f * Float(blink % 31)));
         *intRect6 = {488, 328, 24, 24};
-        *intRect5 = {n + 20, y3, 24, 24};
-        n = alpha2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, intRect5, intRect6, n, n, n, alpha);
+        *intRect5 = {shade + 20, y3, 24, 24};
+        shade = alpha2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, intRect5, intRect6, shade, shade, shade, alpha);
     }
 
     // void DrawNameTemplete(int, int, int, int): the letters' table drawn.
@@ -248,8 +248,8 @@ namespace dc::game
         copyBytes(AddressOf(drawNameTempleteFrame, counts[0]), "Y", 8);
         *source3 = {0, 0, 512, 256};
         *dest = {x, y, 512, 256};
-        int n = color & 255;
-        DrawMenu2DSprite2(w.nameTexture0, dest, source3, n, n, n, alpha);
+        int shade2 = color & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest, source3, shade2, shade2, shade2, alpha);
         int lang = w.nameSelect.lang;
         if (lang > 0)
             lang = 1;
@@ -283,8 +283,8 @@ namespace dc::game
             int columnW = drawNameTempleteFrame->columnW[lang * 11 + lastCursor];
             *intRect = {x3, y3, columnW, h};
             *dest2 = {x2, y2, columnW, h};
-            n = color & 255;
-            DrawMenu2DSprite2(w.nameTexture0, dest2, intRect, n, n, n, alpha);
+            shade2 = color & 255;
+            DrawMenu2DSprite2(w.nameTexture0, dest2, intRect, shade2, shade2, shade2, alpha);
         }
         drawNameTempleteFrame->tableOffset = table << 1;
         int x2 = x + Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnX[lang * 11];
@@ -295,18 +295,18 @@ namespace dc::game
         int columnW = Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnW[lang * 11];
         *intRect2 = {x3, 328, columnW, 24};
         *dest3 = {x2, y + 6, columnW, 24};
-        n = color & 255;
-        DrawMenu2DSprite2(w.nameTexture0, dest3, intRect2, n, n, n, alpha);
-        n = x + 56;
-        int n2 = y + 84;
-        int y2 = n2;
+        shade2 = color & 255;
+        DrawMenu2DSprite2(w.nameTexture0, dest3, intRect2, shade2, shade2, shade2, alpha);
+        shade2 = x + 56;
+        int columnY = y + 84;
+        int y2 = columnY;
         if (!table)
             drawNameTempleteFrame->texture = w.nameTexture2;
         if (table == 1)
             drawNameTempleteFrame->texture = w.nameTexture1;
         if (table == 3)
         {
-            x2 = n;
+            x2 = shade2;
             for (int counts = 0; turn(counts < drawNameTempleteFrame->counts[3]); counts++)
             {
                 i = counts + 2;
@@ -331,7 +331,7 @@ namespace dc::game
         }
         if (table == 2)
         {
-            x2 = n - 14;
+            x2 = shade2 - 14;
             for (int counts = 0; turn(counts < drawNameTempleteFrame->counts[2]); counts++)
             {
                 x3 = (counts % 10) * 22;
@@ -344,8 +344,8 @@ namespace dc::game
                 *source2 = {x3, y3, 22, 23};
                 DrawMenu2DSprite2(w.nameTexture3, Rect(x2 + 1, y2 + 1, 22, 22), source2, 0, 0, 0, (alpha * 80) >> 7);
                 *intRect4 = {x2, y2, 22, 22};
-                int n3 = color & 255;
-                DrawMenu2DSprite2(w.nameTexture3, intRect4, source2, n3, n3, n3, alpha);
+                int letterShade = color & 255;
+                DrawMenu2DSprite2(w.nameTexture3, intRect4, source2, letterShade, letterShade, letterShade, alpha);
                 x2 += 34;
                 if (counts < 26)
                 {
@@ -355,25 +355,25 @@ namespace dc::game
                         x2 -= 442;
                     }
                     if (counts == 25)
-                        x2 = n - 14;
+                        x2 = shade2 - 14;
                 }
                 else if (counts < 52)
                 {
-                    n3 = counts - 26;
-                    if (n3 % 13 == 12)
+                    letterShade = counts - 26;
+                    if (letterShade % 13 == 12)
                     {
                         x2 -= 442;
                         y2 += 30;
                     }
-                    if (n3 == 25)
-                        x2 = n - 14;
+                    if (letterShade == 25)
+                        x2 = shade2 - 14;
                 }
             }
             return;
         }
         if (table != 1 && table)
             return;
-        x2 = n - 8;
+        x2 = shade2 - 8;
         for (int counts = 0; turn(counts < Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->counts[0]); counts++)
         {
             *source = {(counts % 10) * 22, (counts / 10) * 22, 22, 23};
@@ -397,8 +397,8 @@ namespace dc::game
                 switch (counts)
                 {
                 case 29:
-                    x2 = n + 202;
-                    y2 = n2;
+                    x2 = shade2 + 202;
+                    y2 = columnY;
                     break;
                 case 35:
                 case 36:
@@ -417,7 +417,7 @@ namespace dc::game
                     y2 += 26;
                     break;
                 case 54:
-                    y2 = n2;
+                    y2 = columnY;
                     if (!table)
                         counts = 80;
                     if (table == 1)
@@ -472,8 +472,8 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x6c);
         Pointer<IntRect> source(frame + 0xd0);
         Pointer<IntRect> dest(frame + 0x130);
-        Float f = 0;
-        nameEnterDrawFrame.as<FloatSaves>()->f21 = f;
+        Float targetY = 0;
+        nameEnterDrawFrame.as<FloatSaves>()->f21 = targetY;
         Float x = 0;
         nameEnterDrawFrame.as<FloatSaves>()->f20 = x;
         setbilinear(0);
@@ -522,7 +522,7 @@ namespace dc::game
         MenuTextureReload(world().nameSelect.textureBlock);
         int chara = world().nameSelect.chara;
         int alpha = 128;
-        int n = 128;
+        int fade = 128;
         if (world().nameSelect.state == 1)
         {
             alpha = world().nameSelect.frames * 5;
@@ -533,7 +533,7 @@ namespace dc::game
             }
         }
         if (world().nameSelect.focus >= 6)
-            n = 56;
+            fade = 56;
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         if ((chara || !world().nameSelect.drawn) && texture)
             FrameImageDraw(128, 128);
@@ -542,11 +542,11 @@ namespace dc::game
         MenuTextureReload(world().nameSelect.textureBlock);
         DrawMenu2DSprite(world().nameTexture0, Rect(48, 33, 60, 39), Rect(448, 256, 60, 40), alpha);
         DrawMenu2DSprite(world().nameTexture0, Rect(110, 36, 174, 31), Rect(192, 376, 174, 32), alpha);
-        int n2 = n;
+        int columns = fade;
         if (world().nameSelect.focus >= 6)
-            n2 = 128;
-        DrawCharaNameUp(62, 54, n2, alpha);
-        DrawNameTemplete(66, 158, n, alpha);
+            columns = 128;
+        DrawCharaNameUp(62, 54, columns, alpha);
+        DrawNameTemplete(66, 158, fade, alpha);
         int focus = world().nameSelect.focus;
         if (focus != 4)
         {
@@ -573,34 +573,34 @@ namespace dc::game
                 int cursor = world().nameSelect.cursor;
                 if (cursor < 6)
                 {
-                    f = 164.0f;
+                    targetY = 164.0f;
                     if (cursor == 5)
-                        f = Float(164.0f) + 4.0f;
+                        targetY = Float(164.0f) + 4.0f;
                 }
                 else
-                    f = 188.0f;
+                    targetY = 188.0f;
             }
         }
         else
         {
             int table = world().nameSelect.table;
-            n2 = int16_t(InputModeOrikaeshi[table]);
-            int n3 = int16_t(InputModeMovetbl[table * 2]);
-            int n4 = int16_t(InputModeMovetbl[table * 2 + 1]);
+            columns = int16_t(InputModeOrikaeshi[table]);
+            int stepX = int16_t(InputModeMovetbl[table * 2]);
+            int stepY = int16_t(InputModeMovetbl[table * 2 + 1]);
             int cursor = world().nameSelect.cursor;
-            int n5 = cursor % n2;
-            x = Float(n3 * n5 + 98);
-            f = Float(n4 * (cursor / n2) + 238);
+            int column = cursor % columns;
+            x = Float(stepX * column + 98);
+            targetY = Float(stepY * (cursor / columns) + 238);
             if (table < 2)
             {
                 x -= 8.0f;
-                if (n5 >= 5)
+                if (column >= 5)
                     x += 20.0f;
                 int row = world().nameSelect.row;
                 if (row > 0)
                 {
-                    x = Float(n3 * n2 + 110);
-                    f = Float(n4 * (row - 1) + 238);
+                    x = Float(stepX * columns + 110);
+                    targetY = Float(stepY * (row - 1) + 238);
                 }
             }
             if (table == 2)
@@ -613,7 +613,7 @@ namespace dc::game
                 Float x2 = world().nameSelect.x;
                 world().nameSelect.x = x2 + (x - x2) / 4.0f;
                 Float y = world().nameSelect.y;
-                world().nameSelect.y = y + (f - y) / 4.0f;
+                world().nameSelect.y = y + (targetY - y) / 4.0f;
             }
             else
                 world().nameSelect.x = x;
@@ -623,20 +623,20 @@ namespace dc::game
         {
             if (world().nameSelect.focus == 4 && 234.0f <= world().nameSelect.y)
             {
-                n2 = fptosi(16.0f + x);
-                DrawNameRegiWaku(n2, fptosi(f - 6.0f), 28, n, alpha);
+                columns = fptosi(16.0f + x);
+                DrawNameRegiWaku(columns, fptosi(targetY - 6.0f), 28, fade, alpha);
             }
-            f = 5.0f * cosf(0.07853982f * Float(world().nameSelect.blink));
-            x = world().nameSelect.x + f;
-            f = 3.0f * sinf(0.1308997f * Float(world().nameSelect.blink));
-            Float y = world().nameSelect.y + f;
+            targetY = 5.0f * cosf(0.07853982f * Float(world().nameSelect.blink));
+            x = world().nameSelect.x + targetY;
+            targetY = 3.0f * sinf(0.1308997f * Float(world().nameSelect.blink));
+            Float y = world().nameSelect.y + targetY;
             if (world().nameSelect.focus < 8)
             {
                 *source = {448, 296, 32, 32};
                 DrawMenu2DSprite2(world().nameTexture0, Rect(fptosi(2.0f + x), fptosi(2.0f + y), 32, 32), source, 0, 0, 0, (alpha * 80) >> 7);
                 *dest = {fptosi(x), fptosi(y), 32, 32};
-                n &= 255;
-                DrawMenu2DSprite2(world().nameTexture0, dest, source, n, n, n, alpha);
+                fade &= 255;
+                DrawMenu2DSprite2(world().nameTexture0, dest, source, fade, fade, fade, alpha);
             }
         }
         world().nameSelect.blink++;
@@ -750,7 +750,7 @@ namespace dc::game
                 w.nameSelect.row = 0;
             if (w.nameSelect.row)
             {
-                int n = -1;
+                int side = -1;
                 if (CGamePad_Down(GamePad, 4096))
                 {
                     if (w.nameSelect.row == 1)
@@ -768,12 +768,12 @@ namespace dc::game
                         w.nameSelect.row++;
                 }
                 else if (CGamePad_Down(GamePad, 32768))
-                    n = 1;
+                    side = 1;
                 else if (CGamePad_Down(GamePad, 8192))
-                    n = 0;
-                if (n != -1)
+                    side = 0;
+                if (side != -1)
                 {
-                    w.nameSelect.cursor = (w.nameSelect.row - 1) * 10 + n * 9;
+                    w.nameSelect.cursor = (w.nameSelect.row - 1) * 10 + side * 9;
                     w.nameSelect.row = 0;
                 }
             }
@@ -840,9 +840,9 @@ namespace dc::game
             break;
         case 5:
         {
-            Float word = asFloat(nameEnterKeyInit().word08);
+            Float initWord = asFloat(nameEnterKeyInit().word08);
             copyBytes(values3, 0x295b18, 8);
-            values3[2] = word;
+            values3[2] = initWord;
             if (CGamePad_Down(GamePad, 4096))
             {
                 if (lang != 1 && !lang)
@@ -1122,9 +1122,9 @@ namespace dc::game
             case 0:
             case 1:
             {
-                int n = 1;
+                int firstNo = 1;
                 if (table == 1)
-                    n = 82;
+                    firstNo = 82;
                 switch (w.nameSelect.row)
                 {
                 case 0:
@@ -1162,7 +1162,7 @@ namespace dc::game
                                     i--;
                                     break;
                                 default:
-                                    i = 230 - n;
+                                    i = 230 - firstNo;
                                     break;
                                 }
                             }
@@ -1177,7 +1177,7 @@ namespace dc::game
                     }
                     if (length2 >= 10)
                         length2--;
-                    w.nameEnterName->text[length2] = i + n;
+                    w.nameEnterName->text[length2] = i + firstNo;
                     if (w.nameSelect.length < 10)
                         w.nameSelect.length++;
                     break;
@@ -1207,7 +1207,7 @@ namespace dc::game
                 {
                     if (length2 >= 10)
                         length2--;
-                    w.nameEnterName->text[length2] = (222 - n) + n;
+                    w.nameEnterName->text[length2] = (222 - firstNo) + firstNo;
                     if (w.nameSelect.length < 10)
                         w.nameSelect.length++;
                     break;
@@ -1424,7 +1424,7 @@ namespace dc::game
             }
             else
             {
-                int n = w.nameSelect.cursor / 10;
+                int column2 = w.nameSelect.cursor / 10;
                 int column = w.nameSelect.cursor % 10;
                 int row2 = w.nameSelect.row;
                 if (row2 > 0)
@@ -1433,9 +1433,9 @@ namespace dc::game
                 {
                     if (column >= 5)
                         column++;
-                    if (n >= 4)
-                        n = 4;
-                    w.nameSelect.cursor = column + n * 13;
+                    if (column2 >= 4)
+                        column2 = 4;
+                    w.nameSelect.cursor = column + column2 * 13;
                 }
             }
         }
@@ -1514,30 +1514,30 @@ namespace dc::game
     // GetNameTextureInfo(CTexture **, int, int &, int &): a leaf (no calls).
     DC_FUNCTION(0x2386a0, "GetNameTextureInfo__FPP8CTextureiRiRi", Pointer<CTexture>, GetNameTextureInfo, (Pointer<int> values, int language, Pointer<int> out, Pointer<int> out2))
     {
-        int n;
+        int picture;
         int address;
         if (!language)
         {
-            n = 230;
+            picture = 230;
             address = *values;
         }
         else if (language < 82)
         {
-            n = language - 1;
+            picture = language - 1;
             address = values[1];
         }
         else if (language < 162)
         {
-            n = language - 82;
+            picture = language - 82;
             address = values[2];
         }
         else
         {
-            n = language - 162;
+            picture = language - 162;
             address = *values;
         }
-        *out = (n % 10) * 22;
-        *out2 = (n / 10) * 22;
+        *out = (picture % 10) * 22;
+        *out2 = (picture / 10) * 22;
         return Pointer<CTexture>(address);
     }
 

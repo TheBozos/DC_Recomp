@@ -45,16 +45,16 @@ namespace dc::game
         if (button != w.drawOkButton)
             return Float(1.0f);
         int drawOkFrames = 30 - w.drawOkFrames;
-        Float f;
+        Float growth;
         if (drawOkFrames >= 5)
         {
             if (drawOkFrames >= 10)
                 return Float(1.0f);
-            f = Float::raw(10 - drawOkFrames);
+            growth = Float::raw(10 - drawOkFrames);
         }
         else
-            f = Float::raw(drawOkFrames);
-        return 1.0f + 0.2f * Float(int(f.bits));
+            growth = Float::raw(drawOkFrames);
+        return 1.0f + 0.2f * Float(int(growth.bits));
     }
 
     // void EBInit(float scale): the buttons' two textures (0x29A1D0's and 0x29A1D8's names); when both are there,
@@ -126,9 +126,9 @@ namespace dc::game
         Pointer<int> words = values.as<int>();
         if (world().drawOkWhat)
             words = values2.as<int>();
-        int n = drawOkFrames / 3;
-        int i = n & 1;
-        if (n < 0 && i)
+        int centerX = drawOkFrames / 3;
+        int i = centerX & 1;
+        if (centerX < 0 && i)
             i -= 2;
         if (i)
         {
@@ -138,14 +138,14 @@ namespace dc::game
             int vif1Packet = GetVif1Packet();
             set2DSprite2(vif1Packet, world().ebOkTexture, intRect, *words, words[1]);
         }
-        n = x + 24;
+        centerX = x + 24;
         for (int i2 = 0; turn(i2 < 8); i2++)
         {
             int direction = (dir + i2 * 16).address;
             sceVu0Normalize(direction, direction);
             sceVu0ScaleVector(scaled, direction, 2.0f * Float(int(30 - world().drawOkFrames)));
             int w = source->w;
-            int x2 = n + fptosi(scaled->x) - (w >> 1);
+            int x2 = centerX + fptosi(scaled->x) - (w >> 1);
             int y = fptosi(scaled->y);
             int h = source->h;
             int alpha = 128 - int(128.0 * Double(Float(int(30 - (world().drawOkFrames << 1)))) / 30.0);
@@ -182,9 +182,9 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<IntRect> intRect2(frame + 0x80);
-        Float f = 32.0f * scale;
-        int w = fptosi(f);
-        int h = fptosi(f);
+        Float side = 32.0f * scale;
+        int w = fptosi(side);
+        int h = fptosi(side);
         *intRect2 = {u, v, 32, 32};
         *intRect = {x - ((w - 32) >> 1), y - ((h - 32) >> 1), w, h};
         int vif1Packet = GetVif1Packet();
@@ -380,16 +380,16 @@ namespace dc::game
         for (int ebKeyCount = 0; turn(ebKeyCount < w.ebKeyCount); ebKeyCount++)
         {
             Float ebFrame = Float(w.ebFrame - eb_key[ebKeyCount].frame) * ebPixelsPerFrame;
-            int n = 0;
+            int limit = 0;
             int kind = eb_key[ebKeyCount].kind;
             if (kind > 0)
-                n = (6 - kind) << 6;
+                limit = (6 - kind) << 6;
             eb_key[ebKeyCount].ahead = 0;
             if (ebFrame <= 0.0f)
             {
                 if (ebFrame > -16.0f)
                     ebKey = eb_key + ebKeyCount;
-                if (n > 0 && ebFrame <= 16.0f - Float(n))
+                if (limit > 0 && ebFrame <= 16.0f - Float(limit))
                     eb_key[ebKeyCount].ahead = 1;
             }
             else
@@ -668,26 +668,26 @@ namespace dc::game
             DrawButtonSub(x, y, 0, 32, scale);
             return;
         }
-        int n = button & 32768;
-        if (n)
+        int left = button & 32768;
+        if (left)
         {
             DrawButtonSub(x, y, 96, 32, scale);
             return;
         }
-        int n2 = button & 8192;
-        if (n2)
+        int right = button & 8192;
+        if (right)
         {
             DrawButtonSub(x, y, 64, 32, scale);
             return;
         }
         if (!(button & 16384))
             return;
-        if (n)
+        if (left)
         {
             DrawButtonSub(x, y, 96, 64, scale);
             return;
         }
-        if (n2)
+        if (right)
         {
             DrawButtonSub(x, y, 64, 64, scale);
             return;

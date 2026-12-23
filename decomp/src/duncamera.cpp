@@ -99,7 +99,7 @@ namespace dc::game
             if (w.nowDngMap->mapNumber != 1)
             {
                 int part = 0;
-                int half;
+                int roomTurn;
                 for (;;)
                 {
                     Pointer<DngMap> nowDngMap = w.nowDngMap;
@@ -115,10 +115,10 @@ namespace dc::game
                             Pointer<DngMap> nowDngMap2 = w.nowDngMap;
                             int subTurns = fptosi(nowDngMap2->parts[part].subTurns[0]);
                             if (part == -1)
-                                half = 0;
+                                roomTurn = 0;
                             else
-                                half = nowDngMap2->parts[part].half008;
-                            int i = subTurns + half;
+                                roomTurn = nowDngMap2->parts[part].half008;
+                            int i = subTurns + roomTurn;
                             if (i >= 4)
                                 i -= 3;
                             if (i == 3)
@@ -134,7 +134,7 @@ namespace dc::game
             else
             {
                 Pointer<CFrame> extraFrame;
-                int half;
+                int roomTurn;
                 for (int i = 0; turn(i < 20); i++)
                 {
                     for (int i2 = 0; turn(i2 < 20); i2++)
@@ -148,10 +148,10 @@ namespace dc::game
                         if (extraFrame && nowDngMap->cells[i2 + i * 20].word08 <= 240.0f)
                         {
                             if (part == -1)
-                                half = 0;
+                                roomTurn = 0;
                             else
-                                half = nowDngMap->parts[part].half008;
-                            int i3 = nowDngMap->cells[i2 + i * 20].turn + half;
+                                roomTurn = nowDngMap->parts[part].half008;
+                            int i3 = nowDngMap->cells[i2 + i * 20].turn + roomTurn;
                             if (i3 >= 4)
                                 i3 -= 3;
                             if (i3 == 3)
@@ -189,33 +189,33 @@ namespace dc::game
             if (hits > 0)
             {
                 sceVu0InnerProduct(delta2, n1_Alloc + values[0] * 80 + 48);
-                int n = -1;
+                int hitNo = -1;
                 for (int i = 0; turn(i < hits); i++)
                 {
                     sceVu0SubVector(delta3, (i << 4) + stackArgs.address + 480, pos2);
                     if (sceVu0InnerProduct(delta2, delta3) < 0.0f)
                         break;
-                    n = i;
+                    hitNo = i;
                 }
-                if (n >= 0)
+                if (hitNo >= 0)
                 {
-                    sceVu0CopyVector(vector, n1_Alloc + values[n] * 80 + 48);
+                    sceVu0CopyVector(vector, n1_Alloc + values[hitNo] * 80 + 48);
                     if (sceVu0InnerProduct(delta2, vector) > 0.0f)
                     {
-                        int n2 = n + 1;
-                        if (n2 < hits)
+                        int nextHit = hitNo + 1;
+                        if (nextHit < hits)
                         {
-                            int address = (n2 << 4) + stackArgs.address + 480;
+                            int address = (nextHit << 4) + stackArgs.address + 480;
                             Float distance = DistVector2(pos2, address);
-                            int target = (n << 4) + stackArgs.address + 480;
+                            int target = (hitNo << 4) + stackArgs.address + 480;
                             if (distance - DistVector2(pos2, target) < 0.0f)
                             {
-                                int n5 = values2[n];
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n5 * 80, address, Float(1000000), Float(1000000));
+                                int polyNo = values2[hitNo];
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + polyNo * 80, address, Float(1000000), Float(1000000));
                             }
                             else
                             {
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[n] * 80, target, Float(1000000), Float(1000000));
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[hitNo] * 80, target, Float(1000000), Float(1000000));
                             }
                         }
                         else
@@ -225,7 +225,7 @@ namespace dc::game
                                 CCamera_SetPos(w.dunCamera, xyz);
                             else
                             {
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[n] * 80, (n << 4) + stackArgs.address + 480, Float(1000000), Float(1000000));
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + values[hitNo] * 80, (hitNo << 4) + stackArgs.address + 480, Float(1000000), Float(1000000));
                             }
                         }
                     }
@@ -271,12 +271,12 @@ namespace dc::game
                     CCameraFollow_SetHeight(w.dunCamera, camTrialDistance);
                 if (CCameraFollow_GetHeight(w.dunCamera) > 5.0f)
                 {
-                    Float f = (CCameraFollow_GetHeight(w.dunCamera) - 5.0f) * 0.05f;
-                    if (f < 0.15f)
-                        f = 0.15f;
-                    if (f > 0.5f)
-                        f = 0.5f;
-                    camTrialDistance = -f;
+                    Float angleStep = (CCameraFollow_GetHeight(w.dunCamera) - 5.0f) * 0.05f;
+                    if (angleStep < 0.15f)
+                        angleStep = 0.15f;
+                    if (angleStep > 0.5f)
+                        angleStep = 0.5f;
+                    camTrialDistance = -angleStep;
                     CCameraFollow_AddHeight(w.dunCamera, camTrialDistance);
                 }
             }
@@ -346,14 +346,14 @@ namespace dc::game
                     if (facing < -3.141592f)
                         facing += 6.283184f;
                     Float angle = CCameraFollow_GetAngle(w.dunCamera);
-                    Float f = 70.0f * ((60.0f - distance4) / 30.0f) + 20.0f;
-                    if (f >= 90.0f)
-                        f = 90.0f;
-                    if (f < 0.0f)
-                        f = 0.0f;
+                    Float viewAngle = 70.0f * ((60.0f - distance4) / 30.0f) + 20.0f;
+                    if (viewAngle >= 90.0f)
+                        viewAngle = 90.0f;
+                    if (viewAngle < 0.0f)
+                        viewAngle = 0.0f;
                     if (distance4 > 80.0f)
-                        f = 10.0f;
-                    if (AngleCmp(facing, angle, 0.017453289f * f))
+                        viewAngle = 10.0f;
+                    if (AngleCmp(facing, angle, 0.017453289f * viewAngle))
                     {
                         Float turned = AngleInterpolate(angle, facing, 0.392699f, 0);
                         CCameraFollow_SetAngle(w.dunCamera, turned);
@@ -444,25 +444,25 @@ namespace dc::game
         cameraAutoMoveFrame->toPoint.z = target[2] - ref->z;
         cameraAutoMoveFrame->toPoint.y = 0.0f;
         CCameraFollow_SetDistance(cameraFollow, 0.1f + DistVector(vector));
-        Float f = 0.0f;
+        Float push = 0.0f;
         Float distance = CCameraFollow_GetDistance(cameraFollow);
-        Float f2 = distance - *camera_near_dist_2;
-        if (f2 < 0.0f)
-            f = -f2 / 20.0f;
-        if (f2 > 0.0f)
-            f = f2 / 30.0f;
-        if (f > 2.0f)
-            f = 2.0f;
-        if (f < 0.05f)
-            f = 0.05f;
-        if (f2 < 0.0f)
-            f *= 2.0f;
+        Float tooFar = distance - *camera_near_dist_2;
+        if (tooFar < 0.0f)
+            push = -tooFar / 20.0f;
+        if (tooFar > 0.0f)
+            push = tooFar / 30.0f;
+        if (push > 2.0f)
+            push = 2.0f;
+        if (push < 0.05f)
+            push = 0.05f;
+        if (tooFar < 0.0f)
+            push *= 2.0f;
         Float angle = atan2f(cameraAutoMoveFrame->toPoint.x, vector->z);
         CCameraFollow_SetAngle(w.dunCamera, angle);
         if (minDist < maxDist)
-            CCameraFollow_AddAngle(w.dunCamera, 0.2f * -f);
+            CCameraFollow_AddAngle(w.dunCamera, 0.2f * -push);
         else
-            CCameraFollow_AddAngle(w.dunCamera, 0.2f * f);
+            CCameraFollow_AddAngle(w.dunCamera, 0.2f * push);
         distance = CCameraFollow_GetDistance(cameraFollow);
         if (distance < 0.8f * *camera_near_dist_2)
             CCameraFollow_AddHeight(cameraFollow, 1.0f);

@@ -119,11 +119,11 @@ namespace dc::game
         {
             copyBytes(values, 0x1dc2820 /* 0, 70, 0, 0, 70, 0 */, 24);
             int packFile3 = GetPackFile2(pack, "c05w_h.img", packFile);
-            int n = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(n, packFile3, *packFile);
+            int buffer = charaModelBuffer().base + (charaModelBuffer().used << 4);
+            memcpy(buffer, packFile3, *packFile);
             *packFile = (((*packFile >> 6) + 1) << 6) >> 4;
             CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile);
-            values[0] = n;
+            values[0] = buffer;
             CTextureManager_DeleteTextureBlock(TexManager, 70);
             CTextureManager_LoadTextureBlockEX(TexManager, 70, values);
             packFile3 = GetPackFile2(pack, "mgan01.chr", packFile);
@@ -172,49 +172,49 @@ namespace dc::game
         {
             Pointer<CDngStatusData> dunStatus = world().dunStatus;
             int weaponId = dunStatus->charaWeapons[weaponSlot].weapons[dunStatus->weaponSlots[weaponSlot]].weaponId;
-            int n = 0;
+            int effect = 0;
             btActStatus().weaponEffectKind = 0;
             if (weaponId == 365)
             {
-                n = 3;
+                effect = 3;
                 btActStatus().weaponEffectKind = 0;
             }
             if (weaponId == 368)
             {
-                n = 0;
+                effect = 0;
                 btActStatus().weaponEffectKind = 2;
             }
             if (weaponId == 369)
             {
-                n = 0;
+                effect = 0;
                 btActStatus().weaponEffectKind = 2;
             }
             if (weaponId == 370)
             {
-                n = 4;
+                effect = 4;
                 btActStatus().weaponEffectKind = 0;
             }
             if (weaponId == 371)
             {
-                n = 1;
+                effect = 1;
                 btActStatus().weaponEffectKind = 1;
             }
             if (weaponId == 372)
             {
-                n = 5;
+                effect = 5;
                 btActStatus().weaponEffectKind = 0;
             }
             if (weaponId == 373)
             {
-                n = 2;
+                effect = 2;
                 btActStatus().weaponEffectKind = 1;
             }
             if (weaponId == 374)
             {
-                n = 2;
+                effect = 2;
                 btActStatus().weaponEffectKind = 1;
             }
-            return Pointer<BtShotEffect>(MyEffectEntry_Tbl->effects[n + 9]);
+            return Pointer<BtShotEffect>(MyEffectEntry_Tbl->effects[effect + 9]);
         }
         }
     }
@@ -244,27 +244,27 @@ namespace dc::game
         if (element >= 6)
             return;
         int colorB = wep_rgb[element].blue >> 2;
-        int n = colorB & 255;
+        int blue = colorB & 255;
         int colorG = wep_rgb[element].green >> 2;
-        int n2 = colorG & 255;
+        int green = colorG & 255;
         int colorR = wep_rgb[element].red >> 2;
-        int n3 = colorR & 255;
+        int red = colorR & 255;
         weaponFx().colorR2 = colorR;
         weaponFx().colorR = colorR;
         weaponFx().colorG2 = colorG;
         weaponFx().colorG = colorG;
         weaponFx().colorB2 = colorB;
         weaponFx().colorB = colorB;
-        Float f = fromUnsigned(n3);
-        int whole = fptoui(f / 10.0f);
+        Float level = fromUnsigned(red);
+        int whole = fptoui(level / 10.0f);
         weaponFx().glowR2 = whole;
         weaponFx().glowR = whole;
-        f = fromUnsigned(n2);
-        whole = fptoui(f / 10.0f);
+        level = fromUnsigned(green);
+        whole = fptoui(level / 10.0f);
         weaponFx().glowG2 = whole;
         weaponFx().glowG = whole;
-        f = fromUnsigned(n);
-        whole = fptoui(f / 10.0f);
+        level = fromUnsigned(blue);
+        whole = fptoui(level / 10.0f);
         weaponFx().glowB2 = whole;
         weaponFx().glowB = whole;
     }

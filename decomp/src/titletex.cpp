@@ -49,8 +49,8 @@ namespace dc::game
         }
         int titleTexAnimePhase = fptosi(w.titleTexAnimePhase);
         *intRect = {0, titleTexAnimePhase << 6, 64, 64};
-        for (uint32_t n = 0; n < 3; n++)
-            values[n] = 0;
+        for (uint32_t slot = 0; slot < 3; slot++)
+            values[slot] = 0;
         MoveImageTest(0, tex3, tex4, 0, intRect, tex, tex2, 0, values[0], values[1], values[2]);
         Float titleTexAnimePhase2 = w.titleTexAnimePhase + 0.5f;
         w.titleTexAnimePhase = titleTexAnimePhase2;
@@ -86,7 +86,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db8550, "setCloudTexScroll__Fv", void, setCloudTexScroll, ())
     {
         Frame<0xa0> frame;
-        Pointer<Quad> value(frame + 0x70);
+        Pointer<Quad> scroll(frame + 0x70);
         World &w = world();
         if (!w.cloudScrollLineStarted)
         {
@@ -98,7 +98,7 @@ namespace dc::game
             w.cloudScroll = 0.0f;
             w.cloudScrollStarted = 1;
         }
-        copyBytes(value, 0x1dd67d0, 16);
+        copyBytes(scroll, 0x1dd67d0, 16);
         Float cloudScroll = w.cloudScroll;
         if (cloudScroll <= 0.0f)
             w.cloudScroll = 126.0f;

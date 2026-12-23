@@ -406,43 +406,43 @@ namespace dc::game
         int length = strlen(text);
         for (int i = 0; turn(i < length); i++)
         {
-            int n = -1;
-            int n2 = int8_t(text[i]);
-            if (n2 == 43)
-                n = -676;
-            if (n2 == 45)
-                n = -675;
-            if (n2 == 49)
-                n = -656;
-            if (n2 == 50)
-                n = -655;
-            if (n2 == 51)
-                n = -654;
-            if (n2 == 52)
-                n = -653;
-            if (n2 == 53)
-                n = -652;
-            if (n2 == 54)
-                n = -651;
-            if (n2 == 55)
-                n = -650;
-            if (n2 == 56)
-                n = -649;
-            if (n2 == 57)
-                n = -648;
-            if (n2 == 48)
-                n = -657;
-            if (n != -1)
+            int code = -1;
+            int letter = int8_t(text[i]);
+            if (letter == 43)
+                code = -676;
+            if (letter == 45)
+                code = -675;
+            if (letter == 49)
+                code = -656;
+            if (letter == 50)
+                code = -655;
+            if (letter == 51)
+                code = -654;
+            if (letter == 52)
+                code = -653;
+            if (letter == 53)
+                code = -652;
+            if (letter == 54)
+                code = -651;
+            if (letter == 55)
+                code = -650;
+            if (letter == 56)
+                code = -649;
+            if (letter == 57)
+                code = -648;
+            if (letter == 48)
+                code = -657;
+            if (code != -1)
             {
                 if (self->numberNarrow)
                 {
-                    ClsMes_SetMesWinTbl(self, n, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
+                    ClsMes_SetMesWinTbl(self, code, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
                     int cellW = self->cellW >> 2;
                     *Pointer<uint32_t>(penX) += cellW * 3;
                 }
                 else
                 {
-                    ClsMes_SetMesWinTbl(self, n, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
+                    ClsMes_SetMesWinTbl(self, code, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
                     *Pointer<uint32_t>(penX) += self->cellW;
                 }
             }
@@ -469,43 +469,43 @@ namespace dc::game
         int length = strlen(text);
         for (int i = 0; turn(i < length); i++)
         {
-            int n = -1;
-            int n2 = int8_t(text[i]);
-            if (n2 == 43)
-                n = -676;
-            if (n2 == 45)
-                n = -675;
-            if (n2 == 49)
-                n = -656;
-            if (n2 == 50)
-                n = -655;
-            if (n2 == 51)
-                n = -654;
-            if (n2 == 52)
-                n = -653;
-            if (n2 == 53)
-                n = -652;
-            if (n2 == 54)
-                n = -651;
-            if (n2 == 55)
-                n = -650;
-            if (n2 == 56)
-                n = -649;
-            if (n2 == 57)
-                n = -648;
-            if (n2 == 48)
-                n = -657;
-            if (n != -1)
+            int code = -1;
+            int letter = int8_t(text[i]);
+            if (letter == 43)
+                code = -676;
+            if (letter == 45)
+                code = -675;
+            if (letter == 49)
+                code = -656;
+            if (letter == 50)
+                code = -655;
+            if (letter == 51)
+                code = -654;
+            if (letter == 52)
+                code = -653;
+            if (letter == 53)
+                code = -652;
+            if (letter == 54)
+                code = -651;
+            if (letter == 55)
+                code = -650;
+            if (letter == 56)
+                code = -649;
+            if (letter == 57)
+                code = -648;
+            if (letter == 48)
+                code = -657;
+            if (code != -1)
             {
                 if (self->numberNarrow)
                 {
-                    ClsMes_SetMesWinTbl(self, n, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
+                    ClsMes_SetMesWinTbl(self, code, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
                     int cellW = self->cellW >> 2;
                     *Pointer<uint32_t>(penX) += cellW * 3;
                 }
                 else
                 {
-                    ClsMes_SetMesWinTbl(self, n, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
+                    ClsMes_SetMesWinTbl(self, code, 0, int16_t(*Pointer<uint16_t>(penX)), int16_t(*penLine));
                     *Pointer<uint32_t>(penX) += self->cellW;
                 }
             }
@@ -537,14 +537,14 @@ namespace dc::game
         for (;;)
         {
             count++;
-            int n = int16_t(*textLineDataTop);
+            int code = int16_t(*textLineDataTop);
             textLineDataTop++;
-            if (n == -253 || uint32_t(n + 256) < 2)
+            if (code == -253 || uint32_t(code + 256) < 2)
             {
                 self->extraW = -1;
                 self->extraH = -1;
             }
-            switch (n)
+            switch (code)
             {
             case -256:
                 needMesWinWHFrame->lineChars = 0;
@@ -591,30 +591,30 @@ namespace dc::game
                 loopTurned();
                 break;
             default:
-                if (n >= -512 && n < -256)
+                if (code >= -512 && code < -256)
                     loopTurned();
-                else if (n >= -1024 && n < -768)
+                else if (code >= -1024 && code < -768)
                     loopTurned();
-                else if (n >= -2560 && n < -2304)
+                else if (code >= -2560 && code < -2304)
                     loopTurned();
-                else if (n >= -2304 && n < -2048)
+                else if (code >= -2304 && code < -2048)
                 {
-                    self->extraH = (n + 2304) << 2;
+                    self->extraH = (code + 2304) << 2;
                     self->extraW = ClsMes_CalcSpaceW(self, self->extraH, self->cellW, textLineDataTop - 1);
                     loopTurned();
                 }
-                else if (n >= -2048 && n < -1792)
+                else if (code >= -2048 && code < -1792)
                 {
-                    self->extraW = n + 2048;
+                    self->extraW = code + 2048;
                     loopTurned();
                 }
-                else if (n >= -1792 && n < -1536)
+                else if (code >= -1792 && code < -1536)
                 {
                     needMesWinWHFrame->lineChars++;
                     int lineChars = needMesWinWHFrame->lineChars;
                     if (mesWinSize->columns < lineChars)
                         mesWinSize->columns = lineChars;
-                    needMesWinWHFrame->lineWidth += n + 1792;
+                    needMesWinWHFrame->lineWidth += code + 1792;
                     int lineWidth = needMesWinWHFrame->lineWidth;
                     if (Member(MesWinSize, widthPx, uint32_t(address)) >= lineWidth)
                         loopTurned();
@@ -624,7 +624,7 @@ namespace dc::game
                         loopTurned();
                     }
                 }
-                else if (n == -1025)
+                else if (code == -1025)
                 {
                     if (!self->numberZero && !self->number)
                         loopTurned();
@@ -655,21 +655,21 @@ namespace dc::game
                         }
                     }
                 }
-                else if (n >= -1037 && n < -1029)
+                else if (code >= -1037 && code < -1029)
                 {
-                    if (!self->numberZero && !self->numbers[-1030 - n])
+                    if (!self->numberZero && !self->numbers[-1030 - code])
                         loopTurned();
                     else
                     {
                         if (self->numberSigned)
                         {
-                            if (self->numbers[-1030 - n] > 0)
-                                sprintf(text2, "+%d\n", self->numbers[-1030 - n]);
+                            if (self->numbers[-1030 - code] > 0)
+                                sprintf(text2, "+%d\n", self->numbers[-1030 - code]);
                             else
-                                sprintf(text2, "%d\n", self->numbers[-1030 - n]);
+                                sprintf(text2, "%d\n", self->numbers[-1030 - code]);
                         }
                         else
-                            sprintf(text2, "%d\n", self->numbers[-1030 - n]);
+                            sprintf(text2, "%d\n", self->numbers[-1030 - code]);
                         if (self->numberNarrow)
                         {
                             int length = strlen(text2) - 1;
@@ -685,18 +685,18 @@ namespace dc::game
                         }
                     }
                 }
-                else if (uint32_t(n + 1029) >= 4 && uint32_t(n + 1041) >= 4)
+                else if (uint32_t(code + 1029) >= 4 && uint32_t(code + 1041) >= 4)
                 {
-                    if (n >= -1286 && n < -1280)
+                    if (code >= -1286 && code < -1280)
                     {
-                        int nameLen = ClsMes_GetNameLen(self, n + 1286);
+                        int nameLen = ClsMes_GetNameLen(self, code + 1286);
                         NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, nameLen);
                         loopTurned();
                     }
-                    else if (n >= -768 && n < -611)
+                    else if (code >= -768 && code < -611)
                     {
-                        needMesWinWHFrame->lineChars += *(EditPartsData + (n * 32 + 18716)).as<uint32_t>();
-                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, n));
+                        needMesWinWHFrame->lineChars += *(EditPartsData + (code * 32 + 18716)).as<uint32_t>();
+                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, code));
                         needMesWinWHFrame->lineWidth += gaijiW;
                         int lineChars = needMesWinWHFrame->lineChars;
                         if (mesWinSize->columns < lineChars)
@@ -718,7 +718,7 @@ namespace dc::game
                 }
                 else
                 {
-                    int mesLen_system = ClsMes_GetMesLen_system(self, n);
+                    int mesLen_system = ClsMes_GetMesLen_system(self, code);
                     NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, mesLen_system);
                     loopTurned();
                 }
@@ -867,19 +867,19 @@ namespace dc::game
         int lineLen = 0;
         for (;;)
         {
-            int n = int16_t(*textLineDataTop_system);
+            int code = int16_t(*textLineDataTop_system);
             textLineDataTop_system++;
-            if (n >= -1286 && n < -1280)
+            if (code >= -1286 && code < -1280)
             {
-                int nameLen = ClsMes_GetNameLen(self, n + 1286);
+                int nameLen = ClsMes_GetNameLen(self, code + 1286);
                 getMesLenSystemFrame->lineLens[lineLen] += nameLen;
                 loopTurned();
             }
             else
             {
-                if (n == -255)
+                if (code == -255)
                     break;
-                if (n != -256)
+                if (code != -256)
                 {
                     getMesLenSystemFrame->lineLens[lineLen]++;
                     loopTurned();
@@ -1093,8 +1093,8 @@ namespace dc::game
         }
         else
         {
-            int n = fptosi(5.0f + (5.0f + Float(cols)));
-            self->frameWidth = self->cellW * n;
+            int cells = fptosi(5.0f + (5.0f + Float(cols)));
+            self->frameWidth = self->cellW * cells;
         }
         int rows = fptosi(1.5f + (1.5f + Float(self->rows)));
         self->frameHeight = self->cellH * rows;
@@ -1214,14 +1214,14 @@ namespace dc::game
         RollPos(AddressOf(clsMesStepFrame, tailBase[0]), AddressOf(clsMesStepFrame, corner2[0]), heading, vector);
         self->tailCorner1X = fptosi(vector->x);
         self->tailCorner1Y = fptosi(vector->y);
-        Float f = Float(self->tailTargetX - self->tailBaseX);
-        Float f2 = Float(self->tailTargetY - self->tailBaseY);
-        Float length = Float(sqrt(f * f + f2 * f2));
+        Float dx = Float(self->tailTargetX - self->tailBaseX);
+        Float dy = Float(self->tailTargetY - self->tailBaseY);
+        Float length = Float(sqrt(dx * dx + dy * dy));
         Float tailLength = Float(self->tailLength);
-        int n = fptosi(tailLength * f / length);
-        self->tailTipX = n + self->tailBaseX;
-        n = fptosi(tailLength * f2 / length);
-        self->tailTipY = n + self->tailBaseY;
+        int tail = fptosi(tailLength * dx / length);
+        self->tailTipX = tail + self->tailBaseX;
+        tail = fptosi(tailLength * dy / length);
+        self->tailTipY = tail + self->tailBaseY;
     }
 
     // int ClsMes::DrawGaijiFont(CTexture *, int, const CRect<int> &, const CRect<int> &, int, int): a special glyph's
@@ -1553,9 +1553,9 @@ namespace dc::game
             if (cols < 4)
                 cellW = ((4 - cols) * self->cellW) >> 1;
         }
-        int n = 0;
+        int offsetY = 0;
         if (!balloon && self->centerText)
-            n = int(self->cellH * (self->maxRows - self->rows)) >> 1;
+            offsetY = int(self->cellH * (self->maxRows - self->rows)) >> 1;
         if (balloon)
         {
             ClsMes_MakeFukidashi(self, 0);
@@ -1575,26 +1575,26 @@ namespace dc::game
             self->fade = 1.0f;
             if (self->fitToText)
             {
-                int n2 = self->cellW * self->cols + 32;
-                int n3 = self->cellH * self->rows + 28;
+                int winW = self->cellW * self->cols + 32;
+                int winH = self->cellH * self->rows + 28;
                 int minWidth = self->minWidth;
                 if (minWidth > 0)
-                    n2 = minWidth;
+                    winW = minWidth;
                 int minHeight = self->minHeight;
                 if (minHeight > 0)
-                    n3 = minHeight;
+                    winH = minHeight;
                 *out = self->x + cellW - 16;
-                *out2 = self->y + n - 14;
+                *out2 = self->y + offsetY - 14;
                 if (self->anchorMode > 0)
                 {
-                    GetPos_AbsPosSet(16, 16, 608, 416, n2, n3, self->anchorMode, out, out2);
+                    GetPos_AbsPosSet(16, 16, 608, 416, winW, winH, self->anchorMode, out, out2);
                     self->x = *out - cellW + 16;
-                    self->y = *out2 - n + 14;
+                    self->y = *out2 - offsetY + 14;
                 }
                 if (!w.mesAbsDrawOff)
                 {
                     Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
-                    MyMenuHelpWinDraw(*out, *out2, n2, n3, 128, 0, 0, texture);
+                    MyMenuHelpWinDraw(*out, *out2, winW, winH, 128, 0, 0, texture);
                 }
             }
         }
@@ -1643,7 +1643,7 @@ namespace dc::game
                     int texV = GaijiDataTbl[code + 768].texV;
                     int width = GaijiDataTbl[code + 768].width;
                     int height = GaijiDataTbl[code + 768].height;
-                    int n2 = (self->cellH - height) >> 1;
+                    int lineY = (self->cellH - height) >> 1;
                     i = ((int(self->cellW * GaijiDataTbl[code + 768].cells - width)) >> 1) + GaijiDataTbl[code + 768].offsetX;
                     if (self->shiftPunct)
                     {
@@ -1651,7 +1651,7 @@ namespace dc::game
                         if (code2 == -701 || code2 == -698)
                             i -= 3;
                     }
-                    int i2 = n2 + GaijiDataTbl[code + 768].offsetY;
+                    int i2 = lineY + GaijiDataTbl[code + 768].offsetY;
                     if (self->cellH == 20)
                         i2++;
                     int line = self->winTbl[entriesDone].offsetY / self->cellH;
@@ -1659,12 +1659,12 @@ namespace dc::game
                     {
                         if (self->lines[line].y >= 0)
                         {
-                            n2 = self->winTbl[entriesDone].offsetY + self->lines[line].y + i2;
+                            lineY = self->winTbl[entriesDone].offsetY + self->lines[line].y + i2;
                             int x2 = self->winTbl[entriesDone].offsetX + self->lines[line].x + i;
-                            *intRect3 = {x2, n2 - line * self->cellH, width, height};
+                            *intRect3 = {x2, lineY - line * self->cellH, width, height};
                             *intRect4 = {x, texV, width, height};
                             if (self->winTbl[entriesDone].code >= -735)
-                                ClsMes_Myset2DSprite_Fuchi(self, 0, texture, x2, n2 - line * self->cellH, width, height, x, texV, width, height);
+                                ClsMes_Myset2DSprite_Fuchi(self, 0, texture, x2, lineY - line * self->cellH, width, height, x, texV, width, height);
                             int cursorLine = self->cursorLine;
                             if (cursorLine < 0)
                             {
@@ -1693,7 +1693,7 @@ namespace dc::game
                     int y = self->winTbl[entriesDone].offsetY + self->y;
                     int x2 = cellW + (self->winTbl[entriesDone].offsetX + self->x + i);
                     intRect->x = x2;
-                    y = n + (y + i2) - 3;
+                    y = offsetY + (y + i2) - 3;
                     intRect->y = y;
                     intRect->w = width;
                     intRect->h = height;
@@ -1727,7 +1727,7 @@ namespace dc::game
             if (i)
             {
                 texture = CTextureManager_GetTexture2(TexManager, "syst04", -1);
-                *dest = {self->x + (int(self->cellW * self->cols) >> 1) - 8 + cellW, (self->y + self->cellH * self->rows) + n, 16, 16};
+                *dest = {self->x + (int(self->cellW * self->cols) >> 1) - 8 + cellW, (self->y + self->cellH * self->rows) + offsetY, 16, 16};
                 *source = {0, 0, 16, 16};
                 if (!w.mesAbsDrawOff)
                 {
@@ -1741,7 +1741,7 @@ namespace dc::game
         if (self->bottomMark)
         {
             texture = CTextureManager_GetTexture2(TexManager, "syst04", -1);
-            *dest2 = {self->x + (int(self->cellW * self->cols) >> 1) - 8 + cellW, (self->y + self->cellH * self->rows) + n, 16, 16};
+            *dest2 = {self->x + (int(self->cellW * self->cols) >> 1) - 8 + cellW, (self->y + self->cellH * self->rows) + offsetY, 16, 16};
             *source2 = {0, 0, 16, 16};
             if (!w.mesAbsDrawOff)
             {
@@ -1758,8 +1758,8 @@ namespace dc::game
         }
         texture = CTextureManager_GetTexture2(TexManager, "gaiji", -1);
         self->cursorY = int(self->cursorY + self->cellH * self->cursorLine) >> 1;
-        int n2 = self->cursorY + self->y;
-        *dest3 = {self->x - 36 + cellW, n2 - 4 + n, 32, 32};
+        int cursorY = self->cursorY + self->y;
+        *dest3 = {self->x - 36 + cellW, cursorY - 4 + offsetY, 32, 32};
         *source3 = {96, 96, 32, 32};
         if (w.mesAbsDrawOff)
             return;
@@ -1778,24 +1778,24 @@ namespace dc::game
     // AreaAddPos(int *, int *, int *): a leaf (no calls).
     DC_FUNCTION(0x14c620, "AreaAddPos__FPiPiPi", void, AreaAddPos, (Pointer<int> box, Pointer<int> point, Pointer<int> out))
     {
-        int n = *box;
-        int n2 = box[1];
-        int n3 = box[2];
-        int n4 = box[3];
-        int n5 = *point;
-        int n6 = point[1];
-        if (n5 < n)
-            n = n5;
-        if (n3 < n5)
-            n3 = n5;
-        if (n6 < n2)
-            n2 = n6;
-        if (n4 < n6)
-            n4 = n6;
-        *out = n;
-        out[1] = n2;
-        out[2] = n3;
-        out[3] = n4;
+        int left = *box;
+        int top = box[1];
+        int right = box[2];
+        int bottom = box[3];
+        int x = *point;
+        int y = point[1];
+        if (x < left)
+            left = x;
+        if (right < x)
+            right = x;
+        if (y < top)
+            top = y;
+        if (bottom < y)
+            bottom = y;
+        *out = left;
+        out[1] = top;
+        out[2] = right;
+        out[3] = bottom;
     }
 
     // RollPos(float *, float *, float, float *): it calls fptodp, cos, dpmul, sin, dpsub, dpadd, dptofp.
@@ -1806,13 +1806,13 @@ namespace dc::game
         Float x2 = vector2->x;
         Float y2 = vector2->y;
         Double cos2 = cos(angle);
-        Float f = x2 - x;
-        Double turnedX = f * cos2;
+        Float dx = x2 - x;
+        Double turnedX = dx * cos2;
         Double sin2 = sin(angle);
-        Float f2 = y2 - y;
-        vector3->x = Float(x + (turnedX - f2 * sin2));
-        Double turnedY = f * sin(angle);
-        vector3->y = Float(y - (turnedY + f2 * cos(angle)));
+        Float dy = y2 - y;
+        vector3->x = Float(x + (turnedX - dy * sin2));
+        Double turnedY = dx * sin(angle);
+        vector3->y = Float(y - (turnedY + dy * cos(angle)));
     }
 
     // CheckPosInOutForRect(RECT *, int, int): a leaf (no calls).
@@ -1833,9 +1833,9 @@ namespace dc::game
     // GetDisPosToRect(RECT *, int, int): it calls fptodp, sqrt, dptofp.
     DC_FUNCTION(0x14c900, "GetDisPosToRect__FP4RECTii", Float, GetDisPosToRect, (Pointer<ScreenRect> screenRect, int point2X, int point2Y))
     {
-        Float f = Float(screenRect->x + (int(screenRect->width) >> 1) - point2X);
-        Float f2 = Float(int(screenRect->y + (int(screenRect->height) >> 1) - point2Y));
-        return Float(sqrt(f * f + f2 * f2));
+        Float dx = Float(screenRect->x + (int(screenRect->width) >> 1) - point2X);
+        Float dy = Float(int(screenRect->y + (int(screenRect->height) >> 1) - point2Y));
+        return Float(sqrt(dx * dx + dy * dy));
     }
 
     // GetScrPosFromChar(CCharacter *, int *): it calls MGRotTransPers2D.
@@ -1988,9 +1988,9 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 64); i++)
         {
-            Float f = (high - low) * Float(rand()) / 2.1474836e+09f;
-            RandTbl->values[i] = f;
-            RandTbl->values[i] = f + low;
+            Float spread = (high - low) * Float(rand()) / 2.1474836e+09f;
+            RandTbl->values[i] = spread;
+            RandTbl->values[i] = spread + low;
         }
     }
 
@@ -1999,9 +1999,9 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 64); i++)
         {
-            Float f = (high - low) * Float(rand()) / 2.1474836e+09f;
-            RandTbl2->values[i] = f;
-            RandTbl2->values[i] = f + low;
+            Float spread = (high - low) * Float(rand()) / 2.1474836e+09f;
+            RandTbl2->values[i] = spread;
+            RandTbl2->values[i] = spread + low;
         }
     }
 
@@ -2075,13 +2075,13 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 0, (uint64_t(blend) << 7) | 325);
         sceVif1PkAddGsAD(vif1Packet, 1, 0x180bfbfbf);
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((x + (cellW >> 1)) << 4) + 27648) | (uint64_t(((y + (cellH >> 1) - frameY) << 4) + 30976) << 16));
-        Float f = 0.0f;
+        Float wobble = 0.0f;
         int i = 0;
-        while (turn(f < 128.0f))
+        while (turn(wobble < 128.0f))
         {
-            Float f2 = 6.2831855f * f / 128.0f;
-            Float cosine = cosf(f2);
-            Float sine = sinf(f2);
+            Float angle = 6.2831855f * wobble / 128.0f;
+            Float cosine = cosf(angle);
+            Float sine = sinf(angle);
             if (balloonShape == 1)
             {
                 int i2 = i & 1;
@@ -2093,16 +2093,16 @@ namespace dc::game
                     sine *= 0.85f;
                 }
             }
-            int n = fptosi((cosine + 1.0f) * Float(cellW) / 2.0f);
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n + x) << 4) + 27648) | (uint64_t(((fptosi((sine + 1.0f) * Float(cellH) / 2.0f) + (y - frameY)) << 4) + 30976) << 16));
+            int px = fptosi((cosine + 1.0f) * Float(cellW) / 2.0f);
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((px + x) << 4) + 27648) | (uint64_t(((fptosi((sine + 1.0f) * Float(cellH) / 2.0f) + (y - frameY)) << 4) + 30976) << 16));
             if (balloonShape == 1)
-                f += RandTbl->values[i];
+                wobble += RandTbl->values[i];
             else
-                f += 4.0f;
+                wobble += 4.0f;
             i++;
         }
-        f = 1.0f;
-        Float f2 = 0.0f;
+        wobble = 1.0f;
+        Float wobble2 = 0.0f;
         if (balloonShape == 1)
         {
             int i2 = i & 1;
@@ -2110,12 +2110,12 @@ namespace dc::game
                 i2 -= 2;
             if (i2 == 1)
             {
-                f = Float(1.0f) * 0.9f;
-                f2 = Float(0.0f) * 0.85f;
+                wobble = Float(1.0f) * 0.9f;
+                wobble2 = Float(0.0f) * 0.85f;
             }
         }
-        int n = fptosi((f + 1.0f) * Float(cellW) / 2.0f);
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n + x) << 4) + 27648) | (uint64_t(((fptosi((f2 + 1.0f) * Float(cellH) / 2.0f) + (y - frameY)) << 4) + 30976) << 16));
+        int px = fptosi((wobble + 1.0f) * Float(cellW) / 2.0f);
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((px + x) << 4) + 27648) | (uint64_t(((fptosi((wobble2 + 1.0f) * Float(cellH) / 2.0f) + (y - frameY)) << 4) + 30976) << 16));
     }
     DC_REPLACED(0x150bb0);
 
@@ -2141,9 +2141,9 @@ namespace dc::game
                 frameY = self->tailTipY;
             if (self->balloonShape == 2)
             {
-                int n = self->tailTipY - 5;
-                if (n < frameY)
-                    frameY = n;
+                int tipY = self->tailTipY - 5;
+                if (tipY < frameY)
+                    frameY = tipY;
             }
         }
         Float fade = self->fade;
@@ -2156,55 +2156,55 @@ namespace dc::game
             sceVif1PkAddGsAD(vif1Packet, 0, (uint64_t(arg9) << 7) | 325);
             sceVif1PkAddGsAD(vif1Packet, 1, 0x180bfbfbf);
             values[0] = fptosi(LinerInterpolation(Float(self->centerX), Float(self->frameX), self->fade));
-            int n = fptosi(LinerInterpolation(Float(self->centerY), Float(self->frameY), self->fade));
-            int n2 = fptosi(randTbl().values[0]);
+            int py = fptosi(LinerInterpolation(Float(self->centerY), Float(self->frameY), self->fade));
+            int point2 = fptosi(randTbl().values[0]);
             int x;
             int y;
             for (int point = 0; turn(point < 15); point++)
             {
-                int i = n2 & 1;
-                if (n2 < 0 && i)
+                int i = point2 & 1;
+                if (point2 < 0 && i)
                     i -= 2;
                 if (i)
                     x = fptosi(frameWidth * (1.0f - stackArgs.as<MakeFukidashiSubFrame>()->points[point].x));
                 else
                     x = fptosi(frameWidth * stackArgs.as<MakeFukidashiSubFrame>()->points[point].x);
-                if (n2 >= 2)
+                if (point2 >= 2)
                     y = fptosi(frameHeight * (1.0f - stackArgs.as<MakeFukidashiSubFrame>()->points[point].y));
                 else
                     y = fptosi(frameHeight * stackArgs.as<MakeFukidashiSubFrame>()->points[point].y);
-                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(((x + values[0]) << 4) + 27648)) | (uint64_t(((y + n - frameY) << 4) + 30976) << 16));
+                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(((x + values[0]) << 4) + 27648)) | (uint64_t(((y + py - frameY) << 4) + 30976) << 16));
             }
         }
         else if (balloonShape != 1 && balloonShape != 2)
         {
-            int n = fptosi(LinerInterpolation(Float(self->centerX), Float(self->frameX), self->fade));
-            int n2 = fptosi(LinerInterpolation(Float(self->centerY), Float(self->frameY), self->fade));
+            int centerX = fptosi(LinerInterpolation(Float(self->centerX), Float(self->frameX), self->fade));
+            int centerY2 = fptosi(LinerInterpolation(Float(self->centerY), Float(self->frameY), self->fade));
             sceVif1PkAddGsAD(vif1Packet, 0, (uint64_t(arg9) << 7) | 325);
             sceVif1PkAddGsAD(vif1Packet, 1, 0x180bfbfbf);
-            int n3 = fptosi(frameWidth);
-            int n4 = fptosi(frameHeight);
-            values[1] = n4;
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n + (n3 >> 1)) << 4) + 27648) | (uint64_t(((n2 + (n4 >> 1) - frameY) << 4) + 30976) << 16));
-            Float f = 0.0f;
+            int px = fptosi(frameWidth);
+            int py = fptosi(frameHeight);
+            values[1] = py;
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((centerX + (px >> 1)) << 4) + 27648) | (uint64_t(((centerY2 + (py >> 1) - frameY) << 4) + 30976) << 16));
+            Float wobble = 0.0f;
             int count = 0;
-            while (turn(f < 128.0f))
+            while (turn(wobble < 128.0f))
             {
-                Float f2 = 6.2831855f * f / 128.0f;
-                Float cosine = cosf(f2);
-                Float sine = sinf(f2);
+                Float angle = 6.2831855f * wobble / 128.0f;
+                Float cosine = cosf(angle);
+                Float sine = sinf(angle);
                 values[2] = count << 2;
-                f2 = asFloat(*Pointer<uint32_t>(values[2] + RandTbl2.address));
-                Float f3 = (sine * f2 + 0.5f) * Float(int(values[1]));
-                n4 = fptosi((cosine * f2 + 0.5f) * Float(n3));
-                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n4 + n) << 4) + 27648) | (uint64_t(((fptosi(f3) + (n2 - frameY)) << 4) + 30976) << 16));
-                f += asFloat(*Pointer<uint32_t>(values[2] + RandTbl.address));
+                angle = asFloat(*Pointer<uint32_t>(values[2] + RandTbl2.address));
+                Float offsetY = (sine * angle + 0.5f) * Float(int(values[1]));
+                py = fptosi((cosine * angle + 0.5f) * Float(px));
+                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((py + centerX) << 4) + 27648) | (uint64_t(((fptosi(offsetY) + (centerY2 - frameY)) << 4) + 30976) << 16));
+                wobble += asFloat(*Pointer<uint32_t>(values[2] + RandTbl.address));
                 count++;
             }
-            Float value = randTbl2().values[0];
-            f = (0.0f * value + 0.5f) * Float(int(values[1]));
-            n3 = fptosi((1.0f * value + 0.5f) * Float(n3));
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n3 + n) << 4) + 27648) | (uint64_t(((fptosi(f) + (n2 - frameY)) << 4) + 30976) << 16));
+            Float randValue = randTbl2().values[0];
+            wobble = (0.0f * randValue + 0.5f) * Float(int(values[1]));
+            px = fptosi((1.0f * randValue + 0.5f) * Float(px));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((px + centerX) << 4) + 27648) | (uint64_t(((fptosi(wobble) + (centerY2 - frameY)) << 4) + 30976) << 16));
         }
         else
         {
@@ -2220,17 +2220,17 @@ namespace dc::game
             }
             else
             {
-                int n = fptosi(frameWidth);
-                int cellW = n - self->cellW;
-                n = fptosi(frameHeight) >> 1;
-                int cellH = fptosi(Float(n) + 1.5f * Float(self->cellH));
+                int halfSize = fptosi(frameWidth);
+                int cellW = halfSize - self->cellW;
+                halfSize = fptosi(frameHeight) >> 1;
+                int cellH = fptosi(Float(halfSize) + 1.5f * Float(self->cellH));
                 stackArgs->arg9 = uint64_t(arg9);
                 DrawMaru(vif1Packet, x, y, cellW, cellH, frameY, 32, 0, stackArgs->arg9);
                 Float cellH2 = 1.5f * Float(self->cellH);
                 cellW = self->cellW;
-                y = fptosi(Float(y + n) - cellH2);
+                y = fptosi(Float(y + halfSize) - cellH2);
                 int cellW2 = fptosi(frameWidth) - cellW;
-                cellH = fptosi(Float(n) + cellH2);
+                cellH = fptosi(Float(halfSize) + cellH2);
                 stackArgs->arg9 = uint64_t(arg9);
                 DrawMaru(vif1Packet, x + cellW, y, cellW2, cellH, frameY, 32, 0, stackArgs->arg9);
             }
@@ -2239,25 +2239,25 @@ namespace dc::game
         {
             if (self->balloonShape == 2)
             {
-                int n = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailBaseX + self->tailTipX >> 1), self->fade));
-                int n2 = fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailBaseY + self->tailTipY >> 1), self->fade));
+                int dotX = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailBaseX + self->tailTipX >> 1), self->fade));
+                int dotY = fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailBaseY + self->tailTipY >> 1), self->fade));
                 stackArgs->arg9 = uint64_t(arg9);
-                DrawMaru(vif1Packet, n - 10, n2 - 10, 20, 20, frameY, 32, 0, stackArgs->arg9);
-                n = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailTipX), self->fade));
-                n2 = fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailTipY), self->fade));
+                DrawMaru(vif1Packet, dotX - 10, dotY - 10, 20, 20, frameY, 32, 0, stackArgs->arg9);
+                dotX = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailTipX), self->fade));
+                dotY = fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailTipY), self->fade));
                 stackArgs->arg9 = uint64_t(arg9);
-                DrawMaru(vif1Packet, n - 5, n2 - 5, 10, 10, frameY, 32, 0, stackArgs->arg9);
+                DrawMaru(vif1Packet, dotX - 5, dotY - 5, 10, 10, frameY, 32, 0, stackArgs->arg9);
             }
             else
             {
                 sceVif1PkAddGsAD(vif1Packet, 0, (uint64_t(arg9) << 7) | 323);
                 sceVif1PkAddGsAD(vif1Packet, 1, 0x180bfbfbf);
-                int n = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailTipX), self->fade));
-                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((n << 4) + 27648) | (uint64_t(((fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailTipY), self->fade)) - frameY) << 4) + 30976) << 16));
-                n = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailCorner0X), self->fade));
-                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((n << 4) + 27648) | (uint64_t(((fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailCorner0Y), self->fade)) - frameY) << 4) + 30976) << 16));
-                n = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailCorner1X), self->fade));
-                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((n << 4) + 27648) | (uint64_t(((fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailCorner1Y), self->fade)) - frameY) << 4) + 30976) << 16));
+                int tipX = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailTipX), self->fade));
+                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((tipX << 4) + 27648) | (uint64_t(((fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailTipY), self->fade)) - frameY) << 4) + 30976) << 16));
+                tipX = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailCorner0X), self->fade));
+                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((tipX << 4) + 27648) | (uint64_t(((fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailCorner0Y), self->fade)) - frameY) << 4) + 30976) << 16));
+                tipX = fptosi(LinerInterpolation(Float(self->centerX), Float(self->tailCorner1X), self->fade));
+                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((tipX << 4) + 27648) | (uint64_t(((fptosi(LinerInterpolation(Float(self->centerY), Float(self->tailCorner1Y), self->fade)) - frameY) << 4) + 30976) << 16));
             }
         }
     }

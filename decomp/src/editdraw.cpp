@@ -75,19 +75,19 @@ namespace dc::game
                 CTextureAnime_TexAnime(TexAnime, 1);
                 CEditGround_DrawBaseGround(w.editGround);
                 copyBytes(values, 0x269400, 16);
-                Float f = 2.0f;
-                Float f2 = 0.0f;
-                Float f3 = 0.0f;
+                Float lodLevel = 2.0f;
+                Float drawMode = 0.0f;
+                Float moreDrawMode = 0.0f;
                 if (w.edDrawSwitches[0])
                 {
-                    f = 3.0f;
-                    f2 = 3.0f;
-                    f3 = 3.0f;
+                    lodLevel = 3.0f;
+                    drawMode = 3.0f;
+                    moreDrawMode = 3.0f;
                 }
-                int drawFlags = fptosi(f2);
-                int lod = fptosi(f);
-                int moreDrawFlags = fptosi(f3);
-                int moreLod = fptosi(f);
+                int drawFlags = fptosi(drawMode);
+                int lod = fptosi(lodLevel);
+                int moreDrawFlags = fptosi(moreDrawMode);
+                int moreLod = fptosi(lodLevel);
                 CEditGround_Draw(w.editGround, w.editNowTime, 1, drawFlags, lod, moreDrawFlags, moreLod);
                 if (w.edDrawSwitches[0])
                 {
@@ -99,9 +99,9 @@ namespace dc::game
                 }
                 CTextureManager_ReloadTexture(TexManager, 0, 2);
                 CTextureAnime_TexAnime(TexAnime, 2);
-                int n = fptosi(f2);
-                lod = fptosi(f);
-                CEditGround_Draw(w.editGround, w.editNowTime, 2, n, lod, 0, 3);
+                int dofLevel = fptosi(drawMode);
+                lod = fptosi(lodLevel);
+                CEditGround_Draw(w.editGround, w.editNowTime, 2, dofLevel, lod, 0, 3);
                 if (w.edDrawSwitches[0])
                 {
                     *at2 = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -137,11 +137,11 @@ namespace dc::game
                 copyBytes(values4, 0x2a1f70, 8);
                 if (w.edDrawSwitches[2])
                 {
-                    n = 2;
+                    dofLevel = 2;
                     Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
                     if (configData->depthOfField)
-                        n = 1;
-                    EdDrawDOF(n);
+                        dofLevel = 1;
+                    EdDrawDOF(dofLevel);
                 }
             }
             if (FishingDrawCheck())
@@ -391,10 +391,10 @@ namespace dc::game
                 if (partsInfo)
                 {
                     int totalCount = partsInfo->totalCount;
-                    int n = (totalCount - partsInfo->placedCount) * 5;
+                    int barWidth = (totalCount - partsInfo->placedCount) * 5;
                     MGFillBox(Rect(7328, 3064, 1664, 112), 20, 20, 20, 128);
                     MGFillBox(Rect(7360, 3080, 1600, 80), 100, 100, 100, 128);
-                    MGFillBox(Rect(7360, 3080, (n * 20 / totalCount) << 4, 80), 180, 100, 40, 128);
+                    MGFillBox(Rect(7360, 3080, (barWidth * 20 / totalCount) << 4, 80), 180, 100, 40, 128);
                     DrawAtraBuildNum(partsInfo, 460, 385, 128);
                 }
             }
@@ -494,21 +494,21 @@ namespace dc::game
         Pointer<FMatrix> transform(frame + 0x100);
         Pointer<FVector> position(frame + 0x140);
         Pointer<FVector> position2(frame + 0x150);
-        Float f = editNowTime;
+        Float hour = editNowTime;
         sceVu0UnitMatrix(transform);
         transform->m31 = Float(2100);
-        uint32_t n = fptosi(f / 3.0f);
-        int n2 = n + 1;
+        uint32_t skyNo = fptosi(hour / 3.0f);
+        int nextSky = skyNo + 1;
         if (world().editMapList->timeStop)
         {
-            f = 0.0f;
-            n = 0;
-            n2 = 0;
+            hour = 0.0f;
+            skyNo = 0;
+            nextSky = 0;
         }
-        if (n2 >= 4)
-            n2 = 0;
-        uint32_t frame4 = skyFrames[int(n)];
-        uint32_t frame5 = skyFrames[n2];
+        if (nextSky >= 4)
+            nextSky = 0;
+        uint32_t frame4 = skyFrames[int(skyNo)];
+        uint32_t frame5 = skyFrames[nextSky];
         CCamera_GetPos(camera2, position);
         if (!*skyFollow)
             position->x = 0.0f;
@@ -533,59 +533,59 @@ namespace dc::game
         MGGetAmbient(color2);
         sceVu0CopyVector(color, color2);
         int flag = 0;
-        int n3 = 2;
-        if (f >= 9.0f && f < 12.0f)
-            n3 = 3;
-        if (f >= 0.0f && f < 3.5f)
-            n3 = 0;
-        if (f >= 3.5f && f < 5.5f)
-            n3 = 1;
-        int n4 = n3 + 1;
-        if (n4 >= 4)
-            n4 = 0;
-        Pointer<CFrame> frame6(frame2.as<uint32_t>()[n3]);
-        Pointer<CFrame> collisionFlags(frame2.as<uint32_t>()[n4]);
+        int layer = 2;
+        if (hour >= 9.0f && hour < 12.0f)
+            layer = 3;
+        if (hour >= 0.0f && hour < 3.5f)
+            layer = 0;
+        if (hour >= 3.5f && hour < 5.5f)
+            layer = 1;
+        int nextLayer = layer + 1;
+        if (nextLayer >= 4)
+            nextLayer = 0;
+        Pointer<CFrame> frame6(frame2.as<uint32_t>()[layer]);
+        Pointer<CFrame> collisionFlags(frame2.as<uint32_t>()[nextLayer]);
         Pointer<CFrame> frame7(frame2.as<uint32_t>()[2]);
         if (world().editMapList->timeStop)
         {
-            n4 = 0;
-            n3 = 0;
+            nextLayer = 0;
+            layer = 0;
             collisionFlags = frame2->collisionFlags;
             frame6 = collisionFlags;
             frame7 = collisionFlags;
         }
-        if (f > 11.5f && f < 12.0f)
+        if (hour > 11.5f && hour < 12.0f)
         {
-            color->w = 2.0f * (128.0f * (12.0f - f));
+            color->w = 2.0f * (128.0f * (12.0f - hour));
             flag = 1;
         }
-        if (f > 3.0f && f < 3.5f)
+        if (hour > 3.0f && hour < 3.5f)
         {
-            color->w = 2.0f * (128.0f * (3.5f - f));
+            color->w = 2.0f * (128.0f * (3.5f - hour));
             flag = 1;
         }
         Float w = color->w;
-        Float f2 = f;
-        if (f > 10.0f)
-            f2 = f - 12.0f;
-        Float z = 3.141592f * ((2.0f + f2) / 6.0f) - 1.5707964f;
+        Float nightHour = hour;
+        if (hour > 10.0f)
+            nightHour = hour - 12.0f;
+        Float z = 3.141592f * ((2.0f + nightHour) / 6.0f) - 1.5707964f;
         if (z > 3.141592f)
             z -= 6.283184f;
-        Float z2 = 1.2f * (3.141592f * ((f - 4.0f) / 6.0f) - 1.5707964f);
-        if (n3 != 2)
+        Float z2 = 1.2f * (3.141592f * ((hour - 4.0f) / 6.0f) - 1.5707964f);
+        if (layer != 2)
         {
             if (z < 0.0f)
-                f2 = -z;
+                nightHour = -z;
             else
-                f2 = z;
-            if (f2 < 1.57f)
+                nightHour = z;
+            if (nightHour < 1.57f)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 7);
                 if (flag)
                 {
                     edDrawSkyFrame->ambient.w = 128.0f - w;
                     MGSetAmbient(color);
-                    if (n4 != 2 && collisionFlags)
+                    if (nextLayer != 2 && collisionFlags)
                     {
                         CFrame_SetTransMatrix(collisionFlags, transform);
                         CFrame_SetRotation(collisionFlags, 0.0f, 0.0f, z);
@@ -594,7 +594,7 @@ namespace dc::game
                     }
                 }
                 edDrawSkyFrame->ambient.w = w;
-                if (n3 != 2 && frame6)
+                if (layer != 2 && frame6)
                 {
                     CFrame_SetTransMatrix(frame6, transform);
                     MGSetAmbient(color);
@@ -613,24 +613,24 @@ namespace dc::game
         mgRenderInfo().skyFlag = 0;
         edDrawSkyFrame->ambient.w = 128.0f;
         flag = 0;
-        if (f > 2.0f && f < 3.0f)
+        if (hour > 2.0f && hour < 3.0f)
         {
-            edDrawSkyFrame->ambient.w = 128.0f * (3.0f - f);
+            edDrawSkyFrame->ambient.w = 128.0f * (3.0f - hour);
             flag = 1;
         }
-        if (f > 5.0f && f < 6.0f)
+        if (hour > 5.0f && hour < 6.0f)
         {
-            edDrawSkyFrame->ambient.w = 128.0f * (6.0f - f);
+            edDrawSkyFrame->ambient.w = 128.0f * (6.0f - hour);
             flag = 1;
         }
-        if (f > 8.0f && f < 9.0f)
+        if (hour > 8.0f && hour < 9.0f)
         {
-            edDrawSkyFrame->ambient.w = 128.0f * (9.0f - f);
+            edDrawSkyFrame->ambient.w = 128.0f * (9.0f - hour);
             flag = 1;
         }
-        if (f > 11.0f)
+        if (hour > 11.0f)
         {
-            edDrawSkyFrame->ambient.w = 128.0f * (12.0f - f);
+            edDrawSkyFrame->ambient.w = 128.0f * (12.0f - hour);
             flag = 1;
         }
         w = edDrawSkyFrame->ambient.w;
@@ -638,7 +638,7 @@ namespace dc::game
         {
             edDrawSkyFrame->ambient.w = 128.0f - w;
             MGSetAmbient(color);
-            CTextureManager_ReloadTexture(TexManager, 0, n2 + 3);
+            CTextureManager_ReloadTexture(TexManager, 0, nextSky + 3);
             frame6 = Pointer<CFrame>(frame5);
             if (frame6)
                 CFrame_SetPosition(frame6, position);
@@ -646,23 +646,23 @@ namespace dc::game
         }
         edDrawSkyFrame->ambient.w = w;
         MGSetAmbient(color);
-        CTextureManager_ReloadTexture(TexManager, 0, n + 3);
+        CTextureManager_ReloadTexture(TexManager, 0, skyNo + 3);
         frame6 = Pointer<CFrame>(frame4);
         if (frame6)
             CFrame_SetPosition(frame6, position);
         MGDraw(frame4);
         MGSetAmbient(color2);
-        if (n3 == 2 && frame7)
+        if (layer == 2 && frame7)
         {
             edDrawSkyFrame->ambient.w = 0.0f;
-            if (f > 5.5f && Double(f) < 9.0)
+            if (hour > 5.5f && Double(hour) < 9.0)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 7);
                 edDrawSkyFrame->ambient.w = 128.0f;
-                if (f > 5.5f && f < 6.0f)
-                    edDrawSkyFrame->ambient.w = 128.0f - 2.0f * (128.0f * (6.0f - f));
-                if (f > 8.5f && f < 9.0f)
-                    edDrawSkyFrame->ambient.w = 2.0f * (128.0f * (9.0f - f));
+                if (hour > 5.5f && hour < 6.0f)
+                    edDrawSkyFrame->ambient.w = 128.0f - 2.0f * (128.0f * (6.0f - hour));
+                if (hour > 8.5f && hour < 9.0f)
+                    edDrawSkyFrame->ambient.w = 2.0f * (128.0f * (9.0f - hour));
                 MGSetAmbient(color);
                 CFrame_SetTransMatrix(frame7, transform);
                 CFrame_SetRotation(frame7, 0.0f, 0.0f, z2);
@@ -717,30 +717,30 @@ namespace dc::game
         Pointer<FVector> worldPos(frame + 0x60);
         Pointer<IntVector> intVector(frame + 0x70);
         Pointer<FVector> local(frame + 0x80);
-        int n = fptosi(now / 3.0f);
-        if (EdCheckTime(now, 10.0f, 4.0f) && frame3[n])
+        int hourNo = fptosi(now / 3.0f);
+        if (EdCheckTime(now, 10.0f, 4.0f) && frame3[hourNo])
         {
             *local = {0.0f, 0.0f, 0.0f, 1.0f};
             Pointer<CFrame> frame2(nullptr);
-            if (!n)
-                frame2 = CFrame_SearchFrame(frame3[n], "sun1");
-            if (n == 1)
-                frame2 = CFrame_SearchFrame(frame3[n], "sun2");
-            if (n == 3)
-                frame2 = CFrame_SearchFrame(frame3[n], "moon");
+            if (!hourNo)
+                frame2 = CFrame_SearchFrame(frame3[hourNo], "sun1");
+            if (hourNo == 1)
+                frame2 = CFrame_SearchFrame(frame3[hourNo], "sun2");
+            if (hourNo == 3)
+                frame2 = CFrame_SearchFrame(frame3[hourNo], "moon");
             if (frame2)
                 CFrame_GetWorldPosition(frame2, worldPos, local);
             if (worldPos->y >= -100.0f)
             {
-                Float f = now - Float(fptosi(now));
-                Float f2 = 1.0f - f;
-                n = fptosi(now);
-                int n2 = n + 1;
-                if (n2 >= 12)
-                    n2 = 0;
-                int red = fptoui(f2 * color[n].red + f * color[n2].red) & 255;
-                int green = fptoui(f2 * color[n].green + f * color[n2].green) & 255;
-                int blue = fptoui(f2 * color[n].blue + f * color[n2].blue) & 255;
+                Float blend = now - Float(fptosi(now));
+                Float rest = 1.0f - blend;
+                hourNo = fptosi(now);
+                int nextHour = hourNo + 1;
+                if (nextHour >= 12)
+                    nextHour = 0;
+                int red = fptoui(rest * color[hourNo].red + blend * color[nextHour].red) & 255;
+                int green = fptoui(rest * color[hourNo].green + blend * color[nextHour].green) & 255;
+                int blue = fptoui(rest * color[hourNo].blue + blend * color[nextHour].blue) & 255;
                 if (MGRotTransPers2D(intVector, worldPos, 0))
                 {
                     mgPickZBuff().on = 1;

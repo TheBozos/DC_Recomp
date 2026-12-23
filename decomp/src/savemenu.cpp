@@ -128,10 +128,10 @@ namespace dc::game
         Pointer<int> out(frame + 0x340);
         Pointer<int> out2(frame + 0x344);
         Pointer<int> y4(frame + 0x348);
-        Pointer<int> value(frame + 0x34c);
+        Pointer<int> clipV(frame + 0x34c);
         Pointer<int> height(frame + 0x350);
         Pointer<int> y5(frame + 0x354);
-        Pointer<int> value2(frame + 0x358);
+        Pointer<int> clipV2(frame + 0x358);
         Pointer<int> height2(frame + 0x35c);
         if (!info)
             return;
@@ -144,7 +144,7 @@ namespace dc::game
         spriteRgba2->alpha = uint8_t(*out2);
         DrawMenu2DSprite3(world().saveTexture, Rect(x, y, 384, 135), Rect(0, 0, 384, 136), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         int x2 = x + 84;
-        int n = y + 8;
+        int nameY = y + 8;
         setAll(values, {136, 202, 12, 16});
         GetSaveBoardAlphaInfo(y, 16, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
@@ -154,24 +154,24 @@ namespace dc::game
             int number = info->number;
             for (int digits = GetNumberKeta(number); turn(digits > 0); digits--)
             {
-                *y4 = n;
+                *y4 = nameY;
                 int w = values[2];
                 x2 -= w - 1;
                 int u = values[0] + w * (number % 10);
-                *value = values[1];
+                *clipV = values[1];
                 *height = values[3];
-                MenuTextureClip(y4, value, height, 0, 448);
+                MenuTextureClip(y4, clipV, height, 0, 448);
                 int h = *height;
-                DrawMenu2DSprite3(world().saveTexture, Rect(x2, *y4, w, h - 1), Rect(u, *value, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+                DrawMenu2DSprite3(world().saveTexture, Rect(x2, *y4, w, h - 1), Rect(u, *clipV, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
                 number /= 10;
             }
         }
         GetSaveBoardAlphaInfo(y, 22, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
-        n = int(AddressOf(info, charaName[0]).address);
-        if (n)
-            DrawSaveBoardCharaName2(x + 34, y + 28, n, textures, *spriteRgba.as<uint32_t>(), *spriteRgba2.as<uint32_t>());
+        nameY = int(AddressOf(info, charaName[0]).address);
+        if (nameY)
+            DrawSaveBoardCharaName2(x + 34, y + 28, nameY, textures, *spriteRgba.as<uint32_t>(), *spriteRgba2.as<uint32_t>());
         setAll(values2, {136, 184, 12, 18});
         int timeX = x + 146;
         x2 = timeX + 10;
@@ -183,11 +183,11 @@ namespace dc::game
         // Seconds (the frames / 60, at most 0x14996C4 frames: 99:59:59 + ...), then hours, minutes, seconds.
         if (playTime >= 100 * 60 * 60 * 60)
             playTime = (100 * 60 * 60 - 1) * 60;
-        n = playTime / 60;
-        int n2 = n / 3600;
-        values4[0] = n2;
-        values4[1] = (n / 60 - n2 * 60) % 60;
-        values4[2] = n % 60;
+        nameY = playTime / 60;
+        int hours = nameY / 3600;
+        values4[0] = hours;
+        values4[1] = (nameY / 60 - hours * 60) % 60;
+        values4[2] = nameY % 60;
         for (int unit = 2; turn(unit >= 0); x2 -= 30, unit--)
         {
             int time = values4[unit];
@@ -216,36 +216,36 @@ namespace dc::game
             int w = values[2];
             x2 -= w - 1;
             int u = values[0] + w * (quests % 10);
-            *value2 = values[1];
+            *clipV2 = values[1];
             *height2 = values[3];
-            MenuTextureClip(y5, value2, height2, 0, 448);
+            MenuTextureClip(y5, clipV2, height2, 0, 448);
             int h = *height2;
-            DrawMenu2DSprite3(world().saveTexture, Rect(x2, *y5, w, h - 1), Rect(u, *value2, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            DrawMenu2DSprite3(world().saveTexture, Rect(x2, *y5, w, h - 1), Rect(u, *clipV2, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             quests /= 10;
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
         int mapNo = info->mapNo;
         copyBlock(values3, 0x294070, 124, 16);
-        n = int16_t(values3[mapNo]);
-        if (n < 14)
+        nameY = int16_t(values3[mapNo]);
+        if (nameY < 14)
         {
-            x2 = (n / 7) * 136;
-            y2 = (n % 7) * 20 + 184;
+            x2 = (nameY / 7) * 136;
+            y2 = (nameY % 7) * 20 + 184;
         }
         else
         {
-            values3[mapNo] = n - 14;
-            n = int16_t(values3[mapNo]);
-            x2 = (n / 7) * 136;
-            y2 = (n % 7) * 20 + 324;
+            values3[mapNo] = nameY - 14;
+            nameY = int16_t(values3[mapNo]);
+            x2 = (nameY / 7) * 136;
+            y2 = (nameY % 7) * 20 + 324;
         }
         int y3 = y + 99;
         GetSaveBoardAlphaInfo(y3, 20, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
         DrawMenu2DSprite3(world().saveTexture, Rect(x + 35, y3, 136, 21), Rect(x2, y2, 136, 20), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-        n = x + 207;
-        x2 = n;
+        nameY = x + 207;
+        x2 = nameY;
         y2 = y + 26;
         GetSaveBoardAlphaInfo(y2, 48, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
@@ -257,7 +257,7 @@ namespace dc::game
             x2 += 56;
             if (partySize == 2)
             {
-                x2 = n;
+                x2 = nameY;
                 y2 += 52;
                 GetSaveBoardAlphaInfo(y2, 48, out, out2, alpha);
                 spriteRgba->alpha = uint8_t(*out);
@@ -414,21 +414,21 @@ namespace dc::game
         int x = fptosi(values2[0]);
         DrawMenuClsMes(CommonMenuMes2, x, fptosi(values2[1]));
         // the chosen slot + 2 as the message's cursor at steps 2 and 3.
-        int n = -1;
-        int n2 = -1;
+        int cursorX = -1;
+        int cursorY = -1;
         CommonMenuMes2->cursorLine = -1;
         step = world().saveMenu.step;
         if (step == 7)
         {
             if (CMemoryCardAccess_GetFuncNo(g_McAccess) != 4 && CMemoryCardAccess_GetFuncNo(g_McAccess) != 5)
             {
-                n = 120;
-                n2 = 188;
+                cursorX = 120;
+                cursorY = 188;
             }
         }
         else if (step == 3 || step == 2)
             CommonMenuMes2->cursorLine = world().saveMenu.slot + 2;
-        if (n > 0 && n2 > 0)
+        if (cursorX > 0 && cursorY > 0)
         {
             if (!world().saveBlinkStarted)
             {
@@ -436,8 +436,8 @@ namespace dc::game
                 world().saveBlinkStarted = 1;
             }
             setAll(values, {352, 214, 32, 32});
-            Float x2 = Float(n) + 7.0f * cosf(0.08055366f * Float(world().saveBlink));
-            y = Float(n2) + 5.0f * sinf(0.116355285f * Float(world().saveBlink));
+            Float x2 = Float(cursorX) + 7.0f * cosf(0.08055366f * Float(world().saveBlink));
+            y = Float(cursorY) + 5.0f * sinf(0.116355285f * Float(world().saveBlink));
             *source = {352, 214, 32, 32};
             int h = values[3];
             int w = values[2];
@@ -831,25 +831,25 @@ namespace dc::game
             *out = ((448 - y) * alpha) >> 7;
         else
             *out = 0;
-        int n = y + height;
-        if (n < 0)
+        int bottom = y + height;
+        if (bottom < 0)
         {
             *out2 = 0;
             return;
         }
-        if (n >= 0 && n < 129)
+        if (bottom >= 0 && bottom < 129)
         {
-            *out2 = (n * alpha) >> 7;
+            *out2 = (bottom * alpha) >> 7;
             return;
         }
-        if (n >= 129 && n < 321)
+        if (bottom >= 129 && bottom < 321)
         {
             *out2 = int64_t(uint64_t(alpha) << 39) >> 39;
             return;
         }
-        if (n >= 321 && n < 449)
+        if (bottom >= 321 && bottom < 449)
         {
-            *out2 = ((448 - n) * alpha) >> 7;
+            *out2 = ((448 - bottom) * alpha) >> 7;
             return;
         }
         *out2 = 0;

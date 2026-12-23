@@ -154,19 +154,19 @@ namespace dc::game
             self->model.motionFlags = 6;
             self->model.motionOverride = -1.0f;
             callAt<void>(self->model.vtable->step, AddressOf(self, model));
-            int n = -1;
+            int seNo = -1;
             switch (self->kind)
             {
             case 0:
-                n = 25;
+                seNo = 25;
                 break;
             case 1:
-                n = 26;
+                seNo = 26;
                 break;
             case 2:
-                n = 28;
+                seNo = 28;
                 if (IsLastWeapon(self->weaponIndex))
-                    n = 21;
+                    seNo = 21;
                 break;
             case 7:
             case 8:
@@ -174,11 +174,11 @@ namespace dc::game
             case 11:
             case 12:
             case 13:
-                n = 20;
+                seNo = 20;
                 break;
             }
-            if (n >= 0)
-                SndSPSePlay(n, -1);
+            if (seNo >= 0)
+                SndSPSePlay(seNo, -1);
             for (int line = 0; turn(line < 4); line++)
             {
                 CommonMenuMes1->textVars[line] = -1;
@@ -342,9 +342,9 @@ namespace dc::game
                     }
                     if (count <= 0)
                         return;
-                    Float f = 6.2831855f / Float(count);
-                    Float f2 = f / 140.0f;
-                    Float f3 = 128.0f - 128.0f * (self->timer / 140.0f);
+                    Float iconTurn = 6.2831855f / Float(count);
+                    Float turnSpeed = iconTurn / 140.0f;
+                    Float radius = 128.0f - 128.0f * (self->timer / 140.0f);
                     if (self->timer >= 100.0f)
                     {
                         alpha = 128 - (fptosi(self->timer - 100.0f) << 2);
@@ -354,15 +354,15 @@ namespace dc::game
                     MenuTextureReload(w.menuTexBlock);
                     for (int iconItem = 0; turn(iconItem < count); iconItem++)
                     {
-                        Float timer = f2 * self->timer + f * Float(iconItem);
-                        Float cosf2 = f3 * cosf(timer);
-                        Float sinf2 = f3 * sinf(timer);
-                        Float f4 = 320.0f + cosf2 - 12.0f;
-                        fptosi(f4);
-                        Float f5 = 224.0f + sinf2 - 12.0f;
-                        fptosi(f5);
-                        int x = fptosi(f4);
-                        int y = fptosi(f5);
+                        Float timer = turnSpeed * self->timer + iconTurn * Float(iconItem);
+                        Float cosf2 = radius * cosf(timer);
+                        Float sinf2 = radius * sinf(timer);
+                        Float iconX = 320.0f + cosf2 - 12.0f;
+                        fptosi(iconX);
+                        Float iconY = 224.0f + sinf2 - 12.0f;
+                        fptosi(iconY);
+                        int x = fptosi(iconX);
+                        int y = fptosi(iconY);
                         DrawIconParts(weaponLevelUpDrawFrame->iconItems[iconItem], x, y, 0, 640, alpha, weaponLevelUpDrawFrame->iconValues[iconItem]);
                     }
                     break;

@@ -333,10 +333,10 @@ namespace dc::game
         Pointer<GsZbufFields> gsZbufFields(frame + 0xc8);
         Pointer<uint64_t> values(frame + 0xc8);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0xd0);
-        Pointer<Float> value(frame + 0xdc);
-        *value = 1.0f;
+        Pointer<Float> q(frame + 0xdc);
+        *q = 1.0f;
         MGGetFBuffTex(gsTex0Reg);
-        Float f = zoom / Float(10000);
+        Float waveScale = zoom / Float(10000);
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
@@ -352,34 +352,34 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
-        uint32_t n = 0;
+        uint32_t stripe = 0;
         int i = 0;
         int i2 = 0;
-        Float f2 = 0.0f;
+        Float waveSize = 0.0f;
         for (int h = 0; turn(h < intRect->h); h += 2)
         {
             int i3 = i2 + fptosi(rasterPhase);
             if (i3 >= 8)
                 i3 -= 8;
-            int n2 = fptosi(16.0f * (f * (f2 * asFloat(waveAnimeCnt[i3]))));
+            int waveX = fptosi(16.0f * (waveScale * (waveSize * asFloat(waveAnimeCnt[i3]))));
             i += 2;
-            int n3 = (intRect->x << 4) + n2;
-            if (n3 < 0)
-                n3 = 0;
-            int w = n2 + ((intRect->x + intRect->w) << 4);
+            int stripeX = (intRect->x << 4) + waveX;
+            if (stripeX < 0)
+                stripeX = 0;
+            int w = waveX + ((intRect->x + intRect->w) << 4);
             if (w >= 10225)
                 w = 10224;
             sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
             sceVif1PkAddGsAD(vif1Packet, 0, 278);
-            sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(n3) | (uint64_t(int((intRect->y + n) << 4)) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(stripeX) | (uint64_t(int((intRect->y + stripe) << 4)) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((h << 4) + 30976) << 16) | 27648);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(w) | (uint64_t((intRect->y + i) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->w << 4) + 27648) | (uint64_t(((h + 2) << 4) + 30976) << 16));
-            n = i;
+            stripe = i;
             i2++;
             if (i2 >= 8)
-                f2 = 1.3f * Float(rand()) / 2.1474836e+09f;
+                waveSize = 1.3f * Float(rand()) / 2.1474836e+09f;
             if (i2 >= 8)
                 i2 = 0;
         }
@@ -391,7 +391,7 @@ namespace dc::game
         gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
         sceVif1PkAddGsAD(vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(q->bits) << 32) | 0x80808080);
         sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect3->x << 4) | (uint64_t(intRect3->y << 4) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect2->x << 4) + 27648) | (uint64_t((intRect2->y << 4) + 30976) << 16));

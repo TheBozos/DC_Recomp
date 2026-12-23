@@ -21,8 +21,8 @@ namespace dc::game
     DC_FUNCTION(0x1c6a40, "setRoomObject__Fv", void, setRoomObject, ())
     {
         int count = 0;
-        int n = 0;
-        int n2 = 0;
+        int cellX = 0;
+        int cellZ = 0;
         for (int randomMapCount = 0; turn(randomMapCount < world().randomMapCount); randomMapCount++)
         {
             if (count < 2)
@@ -32,14 +32,14 @@ namespace dc::game
                 {
                     if ((g_buildMapDat[g_roomStack[randomMapCount].x + (i + g_roomStack[randomMapCount].z * 20)].flags & 5) == 1)
                     {
-                        n = i + g_roomStack[randomMapCount].x;
-                        n2 = g_roomStack[randomMapCount].z;
+                        cellX = i + g_roomStack[randomMapCount].x;
+                        cellZ = g_roomStack[randomMapCount].z;
                         flag = 1;
                     }
                 }
                 if (100.0f * Float(rand()) / 2.1474836e+09f <= 30.0f && flag == 1)
                 {
-                    g_buildMapDat[n + n2 * 20].flags |= 8;
+                    g_buildMapDat[cellX + cellZ * 20].flags |= 8;
                     count++;
                 }
             }
@@ -50,14 +50,14 @@ namespace dc::game
                 {
                     if ((g_buildMapDat[g_roomStack[randomMapCount].x + (i2 + (i + g_roomStack[randomMapCount].z) * 20)].flags & 77) == 1)
                     {
-                        n = i2 + g_roomStack[randomMapCount].x;
-                        n2 = i + g_roomStack[randomMapCount].z;
+                        cellX = i2 + g_roomStack[randomMapCount].x;
+                        cellZ = i + g_roomStack[randomMapCount].z;
                         flag = 1;
                     }
                 }
             }
             if (100.0f * Float(rand()) / 2.1474836e+09f <= 30.0f && flag == 1)
-                g_buildMapDat[n + n2 * 20].flags |= 64;
+                g_buildMapDat[cellX + cellZ * 20].flags |= 64;
         }
     }
 
@@ -121,40 +121,40 @@ namespace dc::game
             }
             if (i && 100.0f * Float(rand()) / 2.1474836e+09f <= 40.0f)
             {
-                int n = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
-                if (!setRoomDividFrame->lineAlongZ[n])
+                int line = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
+                if (!setRoomDividFrame->lineAlongZ[line])
                 {
-                    int lineX = setRoomDividFrame->lineX[n];
+                    int lineX = setRoomDividFrame->lineX[line];
                     i = lineX;
                     for (;;)
                     {
-                        lineLength = setRoomDividFrame->lineLength[n];
+                        lineLength = setRoomDividFrame->lineLength[line];
                         if (i >= lineX + lineLength)
                             break;
                         loopTurned();
-                        g_buildMapDat[i + setRoomDividFrame->lineZ[n] * 20].flags |= 16;
+                        g_buildMapDat[i + setRoomDividFrame->lineZ[line] * 20].flags |= 16;
                         i++;
                     }
                     int pick = fptosi(Float(lineLength - 2) * Float(rand()) / 2.1474836e+09f);
-                    int lineZ = setRoomDividFrame->lineZ[n];
+                    int lineZ = setRoomDividFrame->lineZ[line];
                     g_buildMapDat[lineX + lineZ * 20 + pick + 1].flags |= 32;
                 }
                 else
                 {
-                    int lineZ = setRoomDividFrame->lineZ[n];
+                    int lineZ = setRoomDividFrame->lineZ[line];
                     i = lineZ;
                     for (;;)
                     {
-                        lineLength2 = setRoomDividFrame->lineLength[n];
+                        lineLength2 = setRoomDividFrame->lineLength[line];
                         if (i >= lineZ + lineLength2)
                             break;
                         loopTurned();
-                        g_buildMapDat[i * 20 + setRoomDividFrame->lineX[n]].flags |= 16;
+                        g_buildMapDat[i * 20 + setRoomDividFrame->lineX[line]].flags |= 16;
                         i++;
                     }
                     int pick = fptosi(Float(lineLength2 - 2) * Float(rand()) / 2.1474836e+09f);
-                    n = AddressOf(g_buildMapDat + (setRoomDividFrame->lineX[n] + (lineZ + pick + 1) * 20), flags).address;
-                    Member(BuildMapCell, flags, uint32_t(n)) |= 32;
+                    line = AddressOf(g_buildMapDat + (setRoomDividFrame->lineX[line] + (lineZ + pick + 1) * 20), flags).address;
+                    Member(BuildMapCell, flags, uint32_t(line)) |= 32;
                 }
             }
         }
@@ -251,7 +251,7 @@ namespace dc::game
                     g_roomStack[randomMapCount].depth = depth;
                     w.randomMapCount++;
                     int stackPos = -1;
-                    int n = 10000;
+                    int nearest = 10000;
                     int i2 = 0;
                     for (;;)
                     {
@@ -260,13 +260,13 @@ namespace dc::game
                         if (i2 >= kind)
                             break;
                         loopTurned();
-                        int n2 = g_roomStack[randomMapCount - 1].x + (g_roomStack[randomMapCount - 1].width >> 1) - (g_roomStack[i2].x + (g_roomStack[i2].width >> 1));
-                        int n3 = g_roomStack[randomMapCount - 1].z + (g_roomStack[randomMapCount - 1].depth >> 1) - (g_roomStack[i2].z + (g_roomStack[i2].depth >> 1));
-                        int distance = int(sqrt(Double(n2 * n2 + n3 * n3)));
-                        if (distance < n)
+                        int dx = g_roomStack[randomMapCount - 1].x + (g_roomStack[randomMapCount - 1].width >> 1) - (g_roomStack[i2].x + (g_roomStack[i2].width >> 1));
+                        int dz = g_roomStack[randomMapCount - 1].z + (g_roomStack[randomMapCount - 1].depth >> 1) - (g_roomStack[i2].z + (g_roomStack[i2].depth >> 1));
+                        int distance = int(sqrt(Double(dx * dx + dz * dz)));
+                        if (distance < nearest)
                         {
                             stackPos = i2;
-                            n = distance;
+                            nearest = distance;
                         }
                         i2++;
                     }
@@ -372,7 +372,7 @@ namespace dc::game
         fptosi(position->z / 160.0f);
         dungeonDrawMapFrame->markers = Pointer<PutAreaRecord>(ItemFreeAreaAll[world().dunNumber]);
         CDungeonMap_ClearNPC_Cash(self);
-        Float f = Float(10000);
+        Float nearest = Float(10000);
         int flag;
         for (int i = 0; turn(i < 20); i++)
         {
@@ -392,15 +392,15 @@ namespace dc::game
                     self->cells[i2 + i * 20].word0C = 0;
                 else
                 {
-                    if (self->cells[i2 + i * 20].part == 59 && world().dunStatus->dungeon == 2 && distance < f)
+                    if (self->cells[i2 + i * 20].part == 59 && world().dunStatus->dungeon == 2 && distance < nearest)
                     {
-                        f = distance;
+                        nearest = distance;
                         *vector2 = {x, 0.0f, z, 1.0f};
                         dungeonDrawMapFrame->nearestPart = 65;
                     }
-                    if (self->cells[i2 + i * 20].part == 75 && distance < f)
+                    if (self->cells[i2 + i * 20].part == 75 && distance < nearest)
                     {
-                        f = distance;
+                        nearest = distance;
                         *vector2 = {x, 0.0f, z, 1.0f};
                         dungeonDrawMapFrame->nearestPart = 75;
                     }
@@ -468,13 +468,13 @@ namespace dc::game
                                 {
                                     for (int chest = 0; turn(chest < dungeonDrawMapFrame->markers[marker].boxCount); chest++)
                                     {
-                                        int n = fptosi(Float(dungeonDrawMapFrame->markers[marker].direction));
-                                        int i3 = n + *dungeonDrawMapFrame->turnsAddr;
+                                        int turns = fptosi(Float(dungeonDrawMapFrame->markers[marker].direction));
+                                        int i3 = turns + *dungeonDrawMapFrame->turnsAddr;
                                         if (i3 >= 4)
                                             i3 -= 4;
                                         dungeonDrawMapFrame->markerDrawn = 1;
-                                        n = 4 - i3;
-                                        Float f2 = 3.1415927f * Float(n * 15 * 6) / 180.0f;
+                                        turns = 4 - i3;
+                                        Float angle = 3.1415927f * Float(turns * 15 * 6) / 180.0f;
                                         Pointer<PutAreaRecord> markers = dungeonDrawMapFrame->markers;
                                         dungeonDrawMapFrame->cornerX[0] = 10.0f * markers[marker].boxes[chest].x0;
                                         Float y = 10.0f * markers[marker].boxes[chest].y0;
@@ -487,15 +487,15 @@ namespace dc::game
                                         dungeonDrawMapFrame->cornerZ[2] = dungeonDrawMapFrame->cornerZ[3];
                                         for (int i4 = 0; turn(i4 < 4); i4++)
                                         {
-                                            Float sine = sinf(f2);
+                                            Float sine = sinf(angle);
                                             Float cornerZ = dungeonDrawMapFrame->cornerZ[i4];
-                                            Float cosine = cosf(f2);
+                                            Float cosine = cosf(angle);
                                             Float cornerX = dungeonDrawMapFrame->cornerX[i4];
                                             dungeonDrawMapFrame->cornerOffset = i4 << 4;
                                             int cornerOffset = dungeonDrawMapFrame->cornerOffset;
                                             Pointer<FVector>(cornerOffset + value.address + 432)->x = -cornerZ * sine - cornerX * cosine;
-                                            sine = -cornerX * sinf(f2);
-                                            cosine = cosf(f2);
+                                            sine = -cornerX * sinf(angle);
+                                            cosine = cosf(angle);
                                             int cornerOffset2 = dungeonDrawMapFrame->cornerOffset;
                                             Member(FVector, z, cornerOffset2 + value.address + 440) = sine + cornerZ * cosine;
                                             x2 = Pointer<FVector>(cornerOffset + value.address + 432)->x * -1.0f;
@@ -521,7 +521,7 @@ namespace dc::game
                 }
             }
         }
-        if (f < Float(10000))
+        if (nearest < Float(10000))
         {
             SndGetVolPan(volume, out, vector2, 10.0f, 500.0f);
             SndSetSeVolf(dungeonDrawMapFrame->nearestPart, *volume, 0);
@@ -663,16 +663,16 @@ namespace dc::game
         for (int cell = 0; turn(cell < 256); cell++)
             g_scanRoomInfoWork->cells[cell] = -1;
         int i = 0;
-        int n = 0;
-        int n2 = 0;
+        int linkX = 0;
+        int linkZ = 0;
         for (int i2 = 0; turn(i2 < 16); i2++)
         {
             for (int i3 = 0; turn(i3 < 16); i3++)
             {
                 if (self->cells[i3 + i2 * 20].part == 30)
                 {
-                    n = i3;
-                    n2 = i2;
+                    linkX = i3;
+                    linkZ = i2;
                     break;
                 }
             }
@@ -694,27 +694,27 @@ namespace dc::game
                 }
             }
         }
-        int n3 = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
-        int cellX = getRoomLinkInfoFrame->cells[n3 * 2];
-        int cellZ = getRoomLinkInfoFrame->cells[n3 * 2 + 1];
+        int pick = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
+        int cellX = getRoomLinkInfoFrame->cells[pick * 2];
+        int cellZ = getRoomLinkInfoFrame->cells[pick * 2 + 1];
         g_scanRoomInfoWork->cells[cellX + (cellZ << 4)] = 9;
         g_buildMapDat[cellX + cellZ * 20].flags |= 1024;
         self->roomLinks[0].cellX = cellX;
         self->roomLinks[0].cellZ = cellZ;
         self->roomLinks[0].word14 = 0;
-        n3 = 0;
+        pick = 0;
         if ((g_buildMapDat[cellX + (cellZ - 1) * 20].flags & 2) == 2)
-            n3 = 1;
+            pick = 1;
         if ((g_buildMapDat[cellX + (cellZ + 1) * 20].flags & 2) == 2)
-            n3 = 8;
+            pick = 8;
         int flags = g_buildMapDat[cellX + cellZ * 20 + 1].flags & 2;
         if (flags == 2)
-            n3 = 2;
+            pick = 2;
         int room = g_buildMapDat[cellX + cellZ * 20 - 1].flags & 2;
         if (room == 2)
-            n3 = 4;
+            pick = 4;
         int part;
-        switch (n3)
+        switch (pick)
         {
         case 1:
             part = 36;
@@ -741,7 +741,7 @@ namespace dc::game
             return;
         }
         int flag = 1;
-        n3 = 0;
+        pick = 0;
         while (turn(flag))
         {
             flag = 0;
@@ -755,22 +755,22 @@ namespace dc::game
                         switch (g_buildMapDat[cellX + cellZ * 20].flags & 7)
                         {
                         case 1:
-                            n3 = 5;
+                            pick = 5;
                             break;
                         case 2:
-                            n3 = 134;
+                            pick = 134;
                             break;
                         case 5:
-                            n3 = 3;
+                            pick = 3;
                             break;
                         }
-                        int n4 = (cellX + (cellZ - 1) * 20) * 76;
-                        if (Pointer<BuildMapCell>(n4 + g_buildMapDat.address)->kind != 0xffffffff && g_scanRoomInfoWork->cells[cellX + ((cellZ - 1) << 4)] == -1 && n3 & Member(BuildMapCell, flags, uint32_t(n4 + AddressOf(g_buildMapDat, flags).address)))
+                        int cellOffset = (cellX + (cellZ - 1) * 20) * 76;
+                        if (Pointer<BuildMapCell>(cellOffset + g_buildMapDat.address)->kind != 0xffffffff && g_scanRoomInfoWork->cells[cellX + ((cellZ - 1) << 4)] == -1 && pick & Member(BuildMapCell, flags, uint32_t(cellOffset + AddressOf(g_buildMapDat, flags).address)))
                         {
                             int flag2 = 0;
                             for (int room2 = 0; turn(room2 < 16); room2++)
                             {
-                                if (g_buildMapDat[cellX + cellZ * 20].rooms[room2] == 1 && Element(BuildMapCell, rooms, uint32_t(room2 * 4 + (n4 + AddressOf(g_buildMapDat, rooms[0]).address))) == 1)
+                                if (g_buildMapDat[cellX + cellZ * 20].rooms[room2] == 1 && Element(BuildMapCell, rooms, uint32_t(room2 * 4 + (cellOffset + AddressOf(g_buildMapDat, rooms[0]).address))) == 1)
                                     flag2 = 1;
                             }
                             if (flag2)
@@ -779,13 +779,13 @@ namespace dc::game
                                 flag = 1;
                             }
                         }
-                        n4 = (cellX + (cellZ + 1) * 20) * 76;
-                        if (Pointer<BuildMapCell>(n4 + g_buildMapDat.address)->kind != 0xffffffff && g_scanRoomInfoWork->cells[cellX + ((cellZ + 1) << 4)] == -1 && n3 & Member(BuildMapCell, flags, uint32_t(n4 + AddressOf(g_buildMapDat, flags).address)))
+                        cellOffset = (cellX + (cellZ + 1) * 20) * 76;
+                        if (Pointer<BuildMapCell>(cellOffset + g_buildMapDat.address)->kind != 0xffffffff && g_scanRoomInfoWork->cells[cellX + ((cellZ + 1) << 4)] == -1 && pick & Member(BuildMapCell, flags, uint32_t(cellOffset + AddressOf(g_buildMapDat, flags).address)))
                         {
                             int flag2 = 0;
                             for (int room2 = 0; turn(room2 < 16); room2++)
                             {
-                                if (g_buildMapDat[cellX + cellZ * 20].rooms[room2] == 1 && Element(BuildMapCell, rooms, uint32_t(room2 * 4 + (n4 + AddressOf(g_buildMapDat, rooms[0]).address))) == 1)
+                                if (g_buildMapDat[cellX + cellZ * 20].rooms[room2] == 1 && Element(BuildMapCell, rooms, uint32_t(room2 * 4 + (cellOffset + AddressOf(g_buildMapDat, rooms[0]).address))) == 1)
                                     flag2 = 1;
                             }
                             if (flag2)
@@ -794,7 +794,7 @@ namespace dc::game
                                 flag = 1;
                             }
                         }
-                        if (g_buildMapDat[cellX + cellZ * 20 - 1].kind != 0xffffffff && *(BtLoadMapFileName + ((cellX + (cellZ << 4)) * 4 + 28)).as<uint32_t>() == 0xffffffff && n3 & g_buildMapDat[cellX + cellZ * 20 - 1].flags)
+                        if (g_buildMapDat[cellX + cellZ * 20 - 1].kind != 0xffffffff && *(BtLoadMapFileName + ((cellX + (cellZ << 4)) * 4 + 28)).as<uint32_t>() == 0xffffffff && pick & g_buildMapDat[cellX + cellZ * 20 - 1].flags)
                         {
                             int flag2 = 0;
                             for (int room2 = 0; turn(room2 < 16); room2++)
@@ -812,7 +812,7 @@ namespace dc::game
                         if (room != -1)
                         {
                             room = AddressOf(g_scanRoomInfoWork, cells[1]).address;
-                            if (g_scanRoomInfoWork->cells[cellX + (cellZ << 4) + 1] == -1 && n3 & g_buildMapDat[cellX + cellZ * 20 + 1].flags)
+                            if (g_scanRoomInfoWork->cells[cellX + (cellZ << 4) + 1] == -1 && pick & g_buildMapDat[cellX + cellZ * 20 + 1].flags)
                             {
                                 int flag2 = 0;
                                 for (room = 0; turn(room < 16); room++)
@@ -831,7 +831,7 @@ namespace dc::game
                 }
             }
         }
-        int cells = g_scanRoomInfoWork->cells[n + ((n2 + 1) << 4)];
+        int cells = g_scanRoomInfoWork->cells[linkX + ((linkZ + 1) << 4)];
         int room2 = 0;
         flag = 1;
         int rooms;
@@ -898,26 +898,26 @@ namespace dc::game
             CDungeonMap_SetCharaDoor(self, 0);
             return;
         }
-        int n = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+        int pick2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
         if (!w.dunNumber && w.dunStatus->floor < 8)
-            n = 0;
-        if (w.dunStatus->partySize >= 2 && n >= 51)
+            pick2 = 0;
+        if (w.dunStatus->partySize >= 2 && pick2 >= 51)
         {
             int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
             if (partCount > 0)
             {
-                n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
-                self->cells[buildCharaSpecialPartsFrame->cells[n * 2] + buildCharaSpecialPartsFrame->cells[n * 2 + 1] * 20].part = 59;
+                pick2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
+                self->cells[buildCharaSpecialPartsFrame->cells[pick2 * 2] + buildCharaSpecialPartsFrame->cells[pick2 * 2 + 1] * 20].part = 59;
             }
         }
-        n = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+        pick2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int floor = dunStatus->floor;
         switch (w.dunNumber)
         {
         case 3:
         {
-            if (dunStatus->partySize >= 3 && n < 20)
+            if (dunStatus->partySize >= 3 && pick2 < 20)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
                 if (partCount > 0)
@@ -927,7 +927,7 @@ namespace dc::game
                     return;
                 }
             }
-            if (w.dunStatus->partySize >= 4 && n < 40)
+            if (w.dunStatus->partySize >= 4 && pick2 < 40)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
                 if (partCount > 0)
@@ -939,7 +939,7 @@ namespace dc::game
             }
             if (w.dunStatus->partySize < 5)
                 return;
-            if (n < 40)
+            if (pick2 < 40)
                 return;
             if (floor < 9)
                 return;
@@ -952,7 +952,7 @@ namespace dc::game
         }
         case 4:
         {
-            if (dunStatus->partySize >= 3 && n < 10)
+            if (dunStatus->partySize >= 3 && pick2 < 10)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
                 if (partCount > 0)
@@ -962,7 +962,7 @@ namespace dc::game
                     return;
                 }
             }
-            if (w.dunStatus->partySize >= 4 && n < 20)
+            if (w.dunStatus->partySize >= 4 && pick2 < 20)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
                 if (partCount > 0)
@@ -972,7 +972,7 @@ namespace dc::game
                     return;
                 }
             }
-            if (w.dunStatus->partySize >= 5 && n < 30)
+            if (w.dunStatus->partySize >= 5 && pick2 < 30)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
                 if (partCount > 0)
@@ -984,7 +984,7 @@ namespace dc::game
             }
             if (w.dunStatus->partySize < 6)
                 return;
-            if (n < 41)
+            if (pick2 < 41)
                 return;
             if (floor < 8)
                 return;
@@ -997,7 +997,7 @@ namespace dc::game
         }
         case 5:
         {
-            if (dunStatus->partySize >= 3 && n < 10)
+            if (dunStatus->partySize >= 3 && pick2 < 10)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
                 if (partCount > 0)
@@ -1007,7 +1007,7 @@ namespace dc::game
                     return;
                 }
             }
-            if (w.dunStatus->partySize >= 4 && n < 20)
+            if (w.dunStatus->partySize >= 4 && pick2 < 20)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
                 if (partCount > 0)
@@ -1017,7 +1017,7 @@ namespace dc::game
                     return;
                 }
             }
-            if (w.dunStatus->partySize >= 5 && n < 30)
+            if (w.dunStatus->partySize >= 5 && pick2 < 30)
             {
                 int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
                 if (partCount > 0)
@@ -1029,7 +1029,7 @@ namespace dc::game
             }
             if (w.dunStatus->partySize < 6)
                 return;
-            if (n < 41)
+            if (pick2 < 41)
                 return;
             int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
             if (partCount <= 0)
@@ -1045,7 +1045,7 @@ namespace dc::game
                 return;
             if (dunStatus->partySize < 3)
                 return;
-            if (n < 11)
+            if (pick2 < 11)
                 return;
             if (floor < 9)
                 return;
@@ -1056,7 +1056,7 @@ namespace dc::game
             self->cells[buildCharaSpecialPartsFrame->cells[pick * 2] + buildCharaSpecialPartsFrame->cells[pick * 2 + 1] * 20].part += 51;
             return;
         }
-        if (dunStatus->partySize >= 3 && n < 40)
+        if (dunStatus->partySize >= 3 && pick2 < 40)
         {
             int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
             if (partCount > 0)
@@ -1068,15 +1068,15 @@ namespace dc::game
         }
         if (w.dunStatus->partySize < 4)
             return;
-        if (n < 40)
+        if (pick2 < 40)
             return;
         if (floor < 9)
             return;
         int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
         if (partCount <= 0)
             return;
-        n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
-        self->cells[buildCharaSpecialPartsFrame->cells[n * 2] + buildCharaSpecialPartsFrame->cells[n * 2 + 1] * 20].part += 55;
+        pick2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
+        self->cells[buildCharaSpecialPartsFrame->cells[pick2 * 2] + buildCharaSpecialPartsFrame->cells[pick2 * 2 + 1] * 20].part += 55;
     }
 
     // int SearchiDoPutArea(MAPPARTS *, int, int, int, int, float *): a free area to put something in.
@@ -1113,7 +1113,7 @@ namespace dc::game
                             int i2 = searchiDoPutAreaFrame->putTable[i].direction + searchiDoPutAreaFrame->cellDirection;
                             if (i2 >= 4)
                                 i2 -= 4;
-                            Float f = 3.1415927f * (90.0f * Float(4 - i2)) / 180.0f;
+                            Float angle = 3.1415927f * (90.0f * Float(4 - i2)) / 180.0f;
                             Pointer<PutAreaRecord> putTable = searchiDoPutAreaFrame->putTable;
                             searchiDoPutAreaFrame->cornerX[0] = 10.0f * putTable[i].boxes[chest].x0;
                             searchiDoPutAreaFrame->cornerY[0] = 10.0f * putTable[i].boxes[chest].y0;
@@ -1132,17 +1132,17 @@ namespace dc::game
                                 if (count < 196)
                                 {
                                     searchiDoPutAreaFrame->cornerOffset = i3 << 2;
-                                    Float sine = sinf(f);
+                                    Float sine = sinf(angle);
                                     Float cornerZ = Pointer<SearchiDoPutAreaFrame>(searchiDoPutAreaFrame->cornerOffset + bytes.address)->cornerZ[0];
-                                    Float cosine = cosf(f);
+                                    Float cosine = cosf(angle);
                                     Float cornerX = Pointer<SearchiDoPutAreaFrame>(searchiDoPutAreaFrame->cornerOffset + bytes.address)->cornerX[0];
                                     searchiDoPutAreaFrame->pointOffset = count * 48;
                                     searchiDoPutAreaFrame->pointCorner = i3 * 12;
                                     int pointCorner = searchiDoPutAreaFrame->pointCorner;
                                     int pointOffset = searchiDoPutAreaFrame->pointOffset;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = -cornerZ * sine - cornerX * cosine;
-                                    sine = -cornerX * sinf(f);
-                                    cosine = cosf(f);
+                                    sine = -cornerX * sinf(angle);
+                                    cosine = cosf(angle);
                                     int pointCorner2 = searchiDoPutAreaFrame->pointCorner;
                                     int pointOffset2 = searchiDoPutAreaFrame->pointOffset;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner2 + pointOffset2 + bytes.address)->points[2] = sine + cornerZ * cosine;
@@ -1164,25 +1164,25 @@ namespace dc::game
         }
         int pick = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
         Float points = searchiDoPutAreaFrame->points[pick * 12];
-        Float f = points;
+        Float minX = points;
         Float points2 = searchiDoPutAreaFrame->points[pick * 12 + 2];
-        Float f2 = points2;
+        Float minZ = points2;
         for (int i = 1; turn(i < 4); i++)
         {
             Float points3 = searchiDoPutAreaFrame->points[i * 3 + pick * 12];
-            if (f > points3)
-                f = points3;
+            if (minX > points3)
+                minX = points3;
             if (points < points3)
                 points = points3;
             points3 = searchiDoPutAreaFrame->points[i * 3 + pick * 12 + 2];
-            if (f2 > points3)
-                f2 = points3;
+            if (minZ > points3)
+                minZ = points3;
             if (points2 < points3)
                 points2 = points3;
         }
-        vector->x = f + (points - f) * Float(rand()) / 2.1474836e+09f;
+        vector->x = minX + (points - minX) * Float(rand()) / 2.1474836e+09f;
         vector->y = searchiDoPutAreaFrame->points[pick * 12 + 1];
-        vector->z = f2 + (points2 - f2) * Float(rand()) / 2.1474836e+09f;
+        vector->z = minZ + (points2 - minZ) * Float(rand()) / 2.1474836e+09f;
         vector->w = 1.0f;
     }
 
@@ -1275,17 +1275,17 @@ namespace dc::game
             if (self->trapCircles[trapCircle].active)
             {
                 Float posX = self->trapCircles[trapCircle].posX;
-                int n = fptosi(0.1f * posX);
+                int mapX = fptosi(0.1f * posX);
                 Float posZ = self->trapCircles[trapCircle].posZ;
-                int n2 = fptosi(0.1f * posZ);
-                int n3 = fptosi((80.0f + posX) / 160.0f);
-                int n4 = fptosi((80.0f + posZ) / 160.0f);
-                int cellMarks = self->cellMarks[n3 + n4 * 20];
+                int mapY = fptosi(0.1f * posZ);
+                int cellX = fptosi((80.0f + posX) / 160.0f);
+                int cellZ = fptosi((80.0f + posZ) / 160.0f);
+                int cellMarks = self->cellMarks[cellX + cellZ * 20];
                 if (w.equipMasuisyou == 1)
                     cellMarks = 1;
-                if (self->cells[n3 + n4 * 20].part != -1 && cellMarks == 1)
+                if (self->cells[cellX + cellZ * 20].part != -1 && cellMarks == 1)
                 {
-                    set2DSprite3(0, texture2, Rect(n + 384, n2 + 68, 8, 8), Rect(88, 112, 8, 8), modeTable2);
+                    set2DSprite3(0, texture2, Rect(mapX + 384, mapY + 68, 8, 8), Rect(88, 112, 8, 8), modeTable2);
                 }
             }
         }
@@ -1294,17 +1294,17 @@ namespace dc::game
             if (self->treasureBoxes[chest].used && self->treasureBoxes[chest].closed)
             {
                 Float posX = self->treasureBoxes[chest].posX;
-                int n = fptosi(0.1f * posX);
+                int mapX = fptosi(0.1f * posX);
                 Float posZ = self->treasureBoxes[chest].posZ;
-                int n2 = fptosi(0.1f * posZ);
-                int n3 = fptosi((80.0f + posX) / 160.0f);
-                int n4 = fptosi((80.0f + posZ) / 160.0f);
-                int cellMarks = self->cellMarks[n3 + n4 * 20];
+                int mapY = fptosi(0.1f * posZ);
+                int cellX = fptosi((80.0f + posX) / 160.0f);
+                int cellZ = fptosi((80.0f + posZ) / 160.0f);
+                int cellMarks = self->cellMarks[cellX + cellZ * 20];
                 if (w.equipMasuisyou == 1)
                     cellMarks = 1;
-                if (self->cells[n3 + n4 * 20].part != -1 && cellMarks == 1)
+                if (self->cells[cellX + cellZ * 20].part != -1 && cellMarks == 1)
                 {
-                    set2DSprite3(0, texture2, Rect(n + 384, n2 + 68, 8, 8), Rect(80, 96, 8, 8), modeTable2);
+                    set2DSprite3(0, texture2, Rect(mapX + 384, mapY + 68, 8, 8), Rect(80, 96, 8, 8), modeTable2);
                 }
             }
         }
@@ -1313,17 +1313,17 @@ namespace dc::game
             if (self->atlaBalls[atlaBall].active)
             {
                 Float posX = self->atlaBalls[atlaBall].posX;
-                int n = fptosi(0.1f * posX);
+                int mapX = fptosi(0.1f * posX);
                 Float posZ = self->atlaBalls[atlaBall].posZ;
-                int n2 = fptosi(0.1f * posZ);
-                int n3 = fptosi((80.0f + posX) / 160.0f);
-                int n4 = fptosi((80.0f + posZ) / 160.0f);
-                int cellMarks = self->cellMarks[n3 + n4 * 20];
+                int mapY = fptosi(0.1f * posZ);
+                int cellX = fptosi((80.0f + posX) / 160.0f);
+                int cellZ = fptosi((80.0f + posZ) / 160.0f);
+                int cellMarks = self->cellMarks[cellX + cellZ * 20];
                 if (w.equipMasuisyou == 1)
                     cellMarks = 1;
-                if (self->cells[n3 + n4 * 20].part != -1 && cellMarks == 1)
+                if (self->cells[cellX + cellZ * 20].part != -1 && cellMarks == 1)
                 {
-                    set2DSprite3(0, texture2, Rect(n + 384, n2 + 68, 8, 8), Rect(72, 104, 8, 8), modeTable2);
+                    set2DSprite3(0, texture2, Rect(mapX + 384, mapY + 68, 8, 8), Rect(72, 104, 8, 8), modeTable2);
                 }
             }
         }
@@ -1571,14 +1571,14 @@ namespace dc::game
     DC_FUNCTION(0x1c39c0, "checkMask__11CDungeonMapFff", void, CDungeonMap_checkMask, (Pointer<DngMap> self, Float x, Float z))
     {
         int room = -1;
-        int n = fptosi((80.0f + x) / 160.0f);
-        int n2 = fptosi((80.0f + z) / 160.0f);
+        int cellX = fptosi((80.0f + x) / 160.0f);
+        int cellZ = fptosi((80.0f + z) / 160.0f);
         for (int room2 = 0; turn(room2 < self->roomCount); room2++)
         {
-            if (n >= self->rooms[room2].x && n < self->rooms[room2].x + self->rooms[room2].width)
+            if (cellX >= self->rooms[room2].x && cellX < self->rooms[room2].x + self->rooms[room2].width)
             {
                 int y = self->rooms[room2].y;
-                if (n2 >= y && n2 < y + self->rooms[room2].height)
+                if (cellZ >= y && cellZ < y + self->rooms[room2].height)
                     room = room2;
             }
         }
@@ -1591,7 +1591,7 @@ namespace dc::game
                     self->cellMarks[x2 + y * 20] = 1;
             }
         }
-        self->cellMarks[n + n2 * 20] = 1;
+        self->cellMarks[cellX + cellZ * 20] = 1;
     }
 
     // CDungeonMap::FlushCheckMask(): a leaf (no calls).
@@ -1627,7 +1627,7 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lightling", -1);
         CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, "blender", -1));
         CFireOmni_FireCreate(AddressOf(self, fire));
-        Float f = 16000.0f;
+        Float brightness = 16000.0f;
         Float x;
         Float z;
         for (int part = 0; turn(self->parts[part].subFrames[0]); part++)
@@ -1645,14 +1645,14 @@ namespace dc::game
                 }
                 else
                 {
-                    Float f2 = 3.1415927f * (90.0f * (4.0f - subTurns)) / 180.0f;
-                    Float sine = sinf(f2);
+                    Float angle = 3.1415927f * (90.0f * (4.0f - subTurns)) / 180.0f;
+                    Float sine = sinf(angle);
                     Float z2 = -vector->z * sine;
-                    Float cosine = cosf(f2);
+                    Float cosine = cosf(angle);
                     Float x2 = z2 - vector->x * cosine;
-                    sine = sinf(f2);
+                    sine = sinf(angle);
                     Float x3 = -vector->x * sine;
-                    cosine = cosf(f2);
+                    cosine = cosf(angle);
                     z = x3 + vector->z * cosine;
                     x = x2 * -1.0f;
                 }
@@ -1667,15 +1667,15 @@ namespace dc::game
                 self->fire.position.w = 1.0f;
                 CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, position, 1.0f, pointKinds, 15.0f);
                 Float distance = DistVector2(pos, vector);
-                if (f >= distance)
+                if (brightness >= distance)
                 {
-                    f = distance;
+                    brightness = distance;
                     sceVu0CopyVector(vector2, vector);
                     sceVu0ScaleVectorXYZ(vector2, vector2, 10.0f);
                 }
             }
         }
-        if (f <= 30.0f)
+        if (brightness <= 30.0f)
         {
             SndGetVolPan(volume, out, vector2, 10.0f, 500.0f);
             SndSetSeVolf(53, *volume, 0);
@@ -1704,34 +1704,34 @@ namespace dc::game
         copyMapInfo(g_buildMapWork, g_buildMapDat);
         int x = g_roomStack[room].x;
         int x2 = g_roomStack[stackPos].x;
-        int n = x - x2;
+        int dx = x - x2;
         int z = g_roomStack[room].z;
         int z2 = g_roomStack[stackPos].z;
-        int n2 = z - z2;
-        int n3;
-        if (n2 * n2 < n * n)
+        int dz = z - z2;
+        int way;
+        if (dz * dz < dx * dx)
         {
-            if (n < 0)
-                n3 = 2;
+            if (dx < 0)
+                way = 2;
             else
-                n3 = 4;
+                way = 4;
         }
-        else if (n2 < 0)
-            n3 = 8;
+        else if (dz < 0)
+            way = 8;
         else
-            n3 = 1;
+            way = 1;
         int i2 = 0;
-        n = 0;
-        switch (n3)
+        dx = 0;
+        switch (way)
         {
         case 1:
         {
             i = x + (g_roomStack[room].width >> 1);
             i2 = z - 1;
-            n2 = (i + (i2 + 1) * 20) * 76;
-            Member(BuildMapCell, flags, uint32_t(n2 + AddressOf(g_buildMapWork, flags).address)) |= 4;
-            Element(BuildMapCell, rooms, uint32_t(room * 4 + (n2 + AddressOf(g_buildMapWork, rooms[0]).address))) = 1;
-            n = z - (z2 + g_roomStack[stackPos].depth);
+            dz = (i + (i2 + 1) * 20) * 76;
+            Member(BuildMapCell, flags, uint32_t(dz + AddressOf(g_buildMapWork, flags).address)) |= 4;
+            Element(BuildMapCell, rooms, uint32_t(room * 4 + (dz + AddressOf(g_buildMapWork, rooms[0]).address))) = 1;
+            dx = z - (z2 + g_roomStack[stackPos].depth);
             break;
         }
         case 2:
@@ -1739,35 +1739,35 @@ namespace dc::game
             i2 = z + (g_roomStack[room].depth >> 1);
             g_buildMapDat[i + i2 * 20 + 399].flags |= 4;
             g_buildMapDat[i + i2 * 20 + 399].rooms[room] = 1;
-            n = x2 - i;
+            dx = x2 - i;
             break;
         case 4:
             i = x - 1;
             i2 = z + (g_roomStack[room].depth >> 1);
             g_buildMapWork[i + i2 * 20 + 1].flags |= 4;
             g_buildMapWork[i + i2 * 20 + 1].rooms[room] = 1;
-            n = x - (x2 + g_roomStack[stackPos].width);
+            dx = x - (x2 + g_roomStack[stackPos].width);
             break;
         case 8:
         {
             i = x + (g_roomStack[room].width >> 1);
             i2 = z + g_roomStack[room].depth;
-            n2 = (i + (i2 - 1) * 20) * 76;
-            Member(BuildMapCell, flags, uint32_t(n2 + AddressOf(g_buildMapWork, flags).address)) |= 4;
-            Element(BuildMapCell, rooms, uint32_t(room * 4 + (n2 + AddressOf(g_buildMapWork, rooms[0]).address))) = 1;
-            n = z2 - i2;
+            dz = (i + (i2 - 1) * 20) * 76;
+            Member(BuildMapCell, flags, uint32_t(dz + AddressOf(g_buildMapWork, flags).address)) |= 4;
+            Element(BuildMapCell, rooms, uint32_t(room * 4 + (dz + AddressOf(g_buildMapWork, rooms[0]).address))) = 1;
+            dx = z2 - i2;
             break;
         }
         }
         int width = x2 + (g_roomStack[stackPos].width >> 1);
-        n2 = z2 + (g_roomStack[stackPos].depth >> 1);
-        int i3 = (n >> 1) + 1;
-        if (z == z2 + g_roomStack[stackPos].depth && (n3 == 1 || n3 == 8) && i3 < 2)
+        dz = z2 + (g_roomStack[stackPos].depth >> 1);
+        int i3 = (dx >> 1) + 1;
+        if (z == z2 + g_roomStack[stackPos].depth && (way == 1 || way == 8) && i3 < 2)
             i3 = 2;
-        if (z2 == z + g_roomStack[room].depth && (n3 == 1 || n3 == 8) && i3 < 2)
+        if (z2 == z + g_roomStack[room].depth && (way == 1 || way == 8) && i3 < 2)
             i3 = 2;
         int flag = 0;
-        int n4;
+        int stepZ;
         for (;;)
         {
             if (flag)
@@ -1786,7 +1786,7 @@ namespace dc::game
                     i3--;
                     if (i3)
                     {
-                        switch (n3)
+                        switch (way)
                         {
                         case 1:
                             i2--;
@@ -1817,21 +1817,21 @@ namespace dc::game
             }
             else
             {
-                if (n3 != 4 && n3 != 2)
+                if (way != 4 && way != 2)
                 {
-                    if (n3 == 8 || n3 == 1)
+                    if (way == 8 || way == 1)
                     {
                         int i4 = width - i;
                         if (i4 < 0)
                         {
                             i4 = 0 - i4;
-                            n = -1;
+                            dx = -1;
                         }
                         else
-                            n = 1;
+                            dx = 1;
                         for (int i5 = 0; turn(i5 < i4); i5++)
                         {
-                            i += n;
+                            i += dx;
                             if (g_buildMapWork[i + i2 * 20].kind == 0xffffffff)
                             {
                                 g_buildMapWork[i + i2 * 20].kind = room;
@@ -1854,17 +1854,17 @@ namespace dc::game
                 }
                 else
                 {
-                    int i4 = n2 - i2;
+                    int i4 = dz - i2;
                     if (i4 < 0)
                     {
                         i4 = 0 - i4;
-                        n4 = -1;
+                        stepZ = -1;
                     }
                     else
-                        n4 = 1;
+                        stepZ = 1;
                     for (int i5 = 0; turn(i5 < i4); i5++)
                     {
-                        i2 += n4;
+                        i2 += stepZ;
                         if (g_buildMapWork[i + i2 * 20].kind == 0xffffffff)
                         {
                             g_buildMapWork[i + i2 * 20].kind = room;
@@ -1884,7 +1884,7 @@ namespace dc::game
                         }
                     }
                 }
-                switch (n3)
+                switch (way)
                 {
                 case 1:
                     i2--;
@@ -1928,15 +1928,15 @@ namespace dc::game
         int count = 0;
         while (turn(flag))
         {
-            int n = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
-            printf("[s]%d\n", n);
-            int n2 = values[n * 2];
-            n = values[n * 2 + 1];
-            if (!g_buildMapDat[n2 + (n - 1) * 20].flags && (g_buildMapDat[n2 + n * 20 + 1].flags & 5) == 1 && (g_buildMapDat[n2 + n * 20 - 1].flags & 5) == 1)
+            int startZ = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
+            printf("[s]%d\n", startZ);
+            int startX = values[startZ * 2];
+            startZ = values[startZ * 2 + 1];
+            if (!g_buildMapDat[startX + (startZ - 1) * 20].flags && (g_buildMapDat[startX + startZ * 20 + 1].flags & 5) == 1 && (g_buildMapDat[startX + startZ * 20 - 1].flags & 5) == 1)
             {
-                g_buildMapDat[n2 + n * 20].flags = 513;
-                g_buildMapDat[n2 + n * 20].kind = 36;
-                g_buildMapDat[n2 + n * 20].turn = 0;
+                g_buildMapDat[startX + startZ * 20].flags = 513;
+                g_buildMapDat[startX + startZ * 20].kind = 36;
+                g_buildMapDat[startX + startZ * 20].turn = 0;
                 flag = 0;
             }
             count++;
@@ -1982,11 +1982,11 @@ namespace dc::game
             cells2 = setStairFrame->cells[pick * 2];
             cells = setStairFrame->cells[pick * 2 + 1];
         }
-        int n = (cells2 + (cells - 1) * 20) * 76;
-        Member(BuildMapCell, flags, uint32_t(n + AddressOf(g_buildMapDat, flags).address)) = 128;
-        Pointer<BuildMapCell>(n + g_buildMapDat.address)->kind = g_buildMapDat[cells2 + cells * 20].kind;
-        Element(BuildMapCell, rooms, (g_buildMapDat[cells2 + cells * 20].kind << 2) + (n + AddressOf(g_buildMapDat, rooms[0]).address)) = 1;
-        Member(BuildMapCell, turn, uint32_t(n + AddressOf(g_buildMapDat, turn).address)) = 0;
+        int cellOffset = (cells2 + (cells - 1) * 20) * 76;
+        Member(BuildMapCell, flags, uint32_t(cellOffset + AddressOf(g_buildMapDat, flags).address)) = 128;
+        Pointer<BuildMapCell>(cellOffset + g_buildMapDat.address)->kind = g_buildMapDat[cells2 + cells * 20].kind;
+        Element(BuildMapCell, rooms, (g_buildMapDat[cells2 + cells * 20].kind << 2) + (cellOffset + AddressOf(g_buildMapDat, rooms[0]).address)) = 1;
+        Member(BuildMapCell, turn, uint32_t(cellOffset + AddressOf(g_buildMapDat, turn).address)) = 0;
         i = 0;
         for (int cell = 0; turn(cell < 120); cell++)
             setStairFrame->cells[cell] = -1;
@@ -2002,7 +2002,7 @@ namespace dc::game
                 }
             }
         }
-        n = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
+        cellOffset = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
         if (i <= 0)
         {
             printf("ERR: UpStair!!\n");
@@ -2011,14 +2011,14 @@ namespace dc::game
         }
         else
         {
-            cells2 = setStairFrame->cells[n * 2];
-            cells = setStairFrame->cells[n * 2 + 1];
+            cells2 = setStairFrame->cells[cellOffset * 2];
+            cells = setStairFrame->cells[cellOffset * 2 + 1];
         }
-        n = (cells2 + (cells + 1) * 20) * 76;
-        Member(BuildMapCell, flags, uint32_t(n + AddressOf(g_buildMapDat, flags).address)) = 256;
-        Pointer<BuildMapCell>(n + g_buildMapDat.address)->kind = g_buildMapDat[cells2 + cells * 20].kind;
-        Element(BuildMapCell, rooms, (g_buildMapDat[cells2 + cells * 20].kind << 2) + (n + AddressOf(g_buildMapDat, rooms[0]).address)) = 1;
-        Member(BuildMapCell, turn, uint32_t(n + AddressOf(g_buildMapDat, turn).address)) = 2;
+        cellOffset = (cells2 + (cells + 1) * 20) * 76;
+        Member(BuildMapCell, flags, uint32_t(cellOffset + AddressOf(g_buildMapDat, flags).address)) = 256;
+        Pointer<BuildMapCell>(cellOffset + g_buildMapDat.address)->kind = g_buildMapDat[cells2 + cells * 20].kind;
+        Element(BuildMapCell, rooms, (g_buildMapDat[cells2 + cells * 20].kind << 2) + (cellOffset + AddressOf(g_buildMapDat, rooms[0]).address)) = 1;
+        Member(BuildMapCell, turn, uint32_t(cellOffset + AddressOf(g_buildMapDat, turn).address)) = 2;
     }
 
     // CDungeonMap::initTrapCircle(): a leaf (no calls).
@@ -2087,8 +2087,8 @@ namespace dc::game
                         CCharacter_TextureAnime(Trap_Circle, 71);
                     }
                     Float y = 1.0f + sinf(self->trapCircles[trapCircle].angle);
-                    Float f = 1.0f + sinf(self->trapCircles[trapCircle].angle) / 2.0f;
-                    CCharacter_SetScale2(Trap_Circle, f, y, f);
+                    Float pulse = 1.0f + sinf(self->trapCircles[trapCircle].angle) / 2.0f;
+                    CCharacter_SetScale2(Trap_Circle, pulse, y, pulse);
                     CCharacter_SetPosition(Trap_Circle, dngTrapCircle);
                     CCharacter_Draw(Trap_Circle);
                 }
@@ -2587,12 +2587,12 @@ namespace dc::game
                             mainTurns = 0;
                         else
                             mainTurns = dngMap->parts[part].mainTurns;
-                        Float f = subTurns + Float(mainTurns);
-                        if (f > 3.0f)
-                            f -= 3.0f;
-                        if (3.0f == f)
-                            f = -1.0f;
-                        CFrame_SetRotation(partsID->frame, 0.0f, 3.1415927f * (-90.0f * f) / 180.0f, 0.0f);
+                        Float quarterTurns = subTurns + Float(mainTurns);
+                        if (quarterTurns > 3.0f)
+                            quarterTurns -= 3.0f;
+                        if (3.0f == quarterTurns)
+                            quarterTurns = -1.0f;
+                        CFrame_SetRotation(partsID->frame, 0.0f, 3.1415927f * (-90.0f * quarterTurns) / 180.0f, 0.0f);
                         CFrame_GetLWMatrix(partsID->markerFrame, lWMatrix2);
                         dataSlot->rot.x = 0.0f;
                         dataSlot->rot.y = atan2f(lWMatrix2->m20, lWMatrix2->m22);
@@ -2625,17 +2625,17 @@ namespace dc::game
                                     loopTurned();
                             }
                             CDungeonEventData_Set(dataSlot, partsID);
-                            Float f = Float(dngMap->cells[i2 + i * 20].turn);
+                            Float quarterTurns = Float(dngMap->cells[i2 + i * 20].turn);
                             if (dngMap->cells[i2 + i * 20].part == -1)
                                 mainTurns = 0;
                             else
                                 mainTurns = dngMap->parts[dngMap->cells[i2 + i * 20].part].mainTurns;
-                            f = f + Float(mainTurns);
-                            if (f > 3.0f)
-                                f -= 3.0f;
-                            if (3.0f == f)
-                                f = -1.0f;
-                            CFrame_SetRotation(partsID->frame, 0.0f, 3.1415927f * (-90.0f * f) / 180.0f, 0.0f);
+                            quarterTurns = quarterTurns + Float(mainTurns);
+                            if (quarterTurns > 3.0f)
+                                quarterTurns -= 3.0f;
+                            if (3.0f == quarterTurns)
+                                quarterTurns = -1.0f;
+                            CFrame_SetRotation(partsID->frame, 0.0f, 3.1415927f * (-90.0f * quarterTurns) / 180.0f, 0.0f);
                             CFrame_GetLWMatrix(partsID->markerFrame, lWMatrix);
                             dataSlot->rot.x = 0.0f;
                             dataSlot->rot.y = atan2f(lWMatrix->m20, lWMatrix->m22);

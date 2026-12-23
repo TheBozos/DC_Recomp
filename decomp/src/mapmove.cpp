@@ -133,8 +133,8 @@ namespace dc::game
         if (mapNos >= 200)
             mapNos -= 200;
         bool c = false;
-        for (uint32_t n = 0; n < 9 && !c; n++)
-            c = uint64_t(map) == uint64_t(kTowns[int(n)]);
+        for (uint32_t town = 0; town < 9 && !c; town++)
+            c = uint64_t(map) == uint64_t(kTowns[int(town)]);
         if (!c && map)
             return CSaveData_QuestDungeon(w.menuSaveData, mapNos, 0);
         int visitMap = CSaveData_VisitMap(w.menuSaveData, mapNos, 0);
@@ -233,11 +233,11 @@ namespace dc::game
                                     {
                                         Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
                                         int money = menuUserStatus->money;
-                                        int n = money >> 1;
-                                        if (money - n >= 65535)
+                                        int lostMoney = money >> 1;
+                                        if (money - lostMoney >= 65535)
                                             menuUserStatus->money = 65535;
                                         else
-                                            menuUserStatus->money = money + (0 - n);
+                                            menuUserStatus->money = money + (0 - lostMoney);
                                     }
                                     w.mapEscape = 1;
                                     break;
@@ -523,7 +523,7 @@ namespace dc::game
             alpha = 128;
         if (alpha < 0)
             alpha = 0;
-        Float f = 4.0f;
+        Float wobble = 4.0f;
         int x = 0;
         int y = 0;
         switch (world().menuMove.mode)
@@ -563,7 +563,7 @@ namespace dc::game
                 world().sysCur.x = Float(x);
                 world().sysCur.y = Float(y);
             }
-            f = 3.0f;
+            wobble = 3.0f;
             int alpha2 = 128;
             if (world().menuMove.step == 2)
                 alpha2 = alpha;
@@ -610,9 +610,9 @@ namespace dc::game
         }
         }
         Float x2 = world().sysCur.x;
-        world().sysCur.x = x2 + (Float(x) - x2) / f;
+        world().sysCur.x = x2 + (Float(x) - x2) / wobble;
         Float y2 = world().sysCur.y;
-        world().sysCur.y = y2 + (Float(y) - y2) / f;
+        world().sysCur.y = y2 + (Float(y) - y2) / wobble;
         int flag = 1;
         int mode = world().menuMove.mode;
         if (mode == 5 || mode == 1)
@@ -625,18 +625,18 @@ namespace dc::game
         }
         int x3 = x + 26;
         int y3 = y - 2;
-        f = 1.0f;
+        wobble = 1.0f;
         mode = world().menuMove.mode;
         if (mode != 5 && mode != 1)
         {
             if (mode == 2 || mode == 10 || !mode)
-                f = 98.0f;
+                wobble = 98.0f;
         }
         else
         {
             GetMenuLangFlag();
-            f = Float(ClsMes_GetMesWidth_system(CommonMenuMes3, commonMenuMes3().textVars[0]));
-            commonMenuMes3().x = int(Double(x) - Double(f) / 2.0);
+            wobble = Float(ClsMes_GetMesWidth_system(CommonMenuMes3, commonMenuMes3().textVars[0]));
+            commonMenuMes3().x = int(Double(x) - Double(wobble) / 2.0);
             commonMenuMes3().y = y - 34;
         }
         x = fptosi(world().sysCur.x);
@@ -651,7 +651,7 @@ namespace dc::game
                 {
                     if (mode == 2 || mode == 10 || !mode)
                     {
-                        int w = fptosi(f);
+                        int w = fptosi(wobble);
                         DrawMenuWaku(Float(x3), Float(y3), w, 26, 0, world().stayTexture, 128);
                         DrawMenuObjectVibe(x, y, 1, 64);
                     }
@@ -664,12 +664,12 @@ namespace dc::game
                     DrawObjectVibe(x + 2, y + 2, world().worldMapTexture, intRect, 10, 80);
                     DrawObjectVibe(x, y, world().worldMapTexture, intRect, 128, 128);
                     commonMenuMes3().fitToText = 0;
-                    MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + f, 0.0f, 128, 0, 0, world().stayTexture);
+                    MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + wobble, 0.0f, 128, 0, 0, world().stayTexture);
                 }
             }
         }
         else
-            MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + f, 0.0f, 128, 0, 0, world().stayTexture);
+            MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + wobble, 0.0f, 128, 0, 0, world().stayTexture);
         MenuTextureReload(commonMenuMes3().fontTexture);
         if (flag)
         {
@@ -941,25 +941,25 @@ namespace dc::game
         if (!directions)
             return -1;
         int map = w.menuMove.map;
-        Float f = 0.0f;
-        Float f2 = 0.0f;
-        int n = directions & 1;
-        if (n)
-            f2 = -1.0f;
-        int n2 = directions & 2;
-        if (n2)
-            f2 += 1.0f;
-        int n3 = directions & 8;
-        if (n3)
-            f = 1.0f;
-        int n4 = directions & 4;
-        if (n4)
-            f -= 1.0f;
-        Float length = Float(sqrt(f * f + f2 * f2));
+        Float dirX = 0.0f;
+        Float dirY = 0.0f;
+        int wantUp = directions & 1;
+        if (wantUp)
+            dirY = -1.0f;
+        int wantDown = directions & 2;
+        if (wantDown)
+            dirY += 1.0f;
+        int wantRight = directions & 8;
+        if (wantRight)
+            dirX = 1.0f;
+        int wantLeft = directions & 4;
+        if (wantLeft)
+            dirX -= 1.0f;
+        Float length = Float(sqrt(dirX * dirX + dirY * dirY));
         if (0.0f != length)
-            f /= length;
+            dirX /= length;
         if (0.0f != length)
-            f2 /= length;
+            dirY /= length;
         for (int place = 0; turn(place < 16); place++)
         {
             mapJumpCompare[place].place = place;
@@ -978,7 +978,7 @@ namespace dc::game
                 dx /= length;
                 dy /= length;
             }
-            mapJumpCompare[place].score = dx * f + dy * f2;
+            mapJumpCompare[place].score = dx * dirX + dy * dirY;
         }
         int i = 0;
         while (turn(i < 16))
@@ -997,15 +997,15 @@ namespace dc::game
             i++;
         }
         int place = -1;
-        int n5 = 600000;
+        int nearest = 600000;
         for (int i2 = 0; turn(i2 < 16); i2++)
         {
-            if (mapJumpCompare[i2].usable > 0 && (!n || mapJumpCompare[i2].dy < 0) && (!n2 || mapJumpCompare[i2].dy > 0) && (!n3 || mapJumpCompare[i2].dx > 0) && (!n4 || mapJumpCompare[i2].dx < 0))
+            if (mapJumpCompare[i2].usable > 0 && (!wantUp || mapJumpCompare[i2].dy < 0) && (!wantDown || mapJumpCompare[i2].dy > 0) && (!wantRight || mapJumpCompare[i2].dx > 0) && (!wantLeft || mapJumpCompare[i2].dx < 0))
             {
-                if (mapJumpCompare[i2].distance2 < n5)
+                if (mapJumpCompare[i2].distance2 < nearest)
                 {
                     place = mapJumpCompare[i2].place;
-                    n5 = mapJumpCompare[i2].distance2;
+                    nearest = mapJumpCompare[i2].distance2;
                 }
             }
         }

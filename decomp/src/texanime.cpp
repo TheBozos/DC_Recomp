@@ -116,9 +116,9 @@ namespace dc::game
         texAnimeData->dstX = *args[6].as<uint16_t>();
         texAnimeData->dstY = *args[7].as<uint16_t>();
         texAnimeData->duration = *args[8].as<uint16_t>();
-        int n = *args[9];
+        int enabled = *args[9];
         texAnimeData->enableSlot = *args[10].as<uint16_t>();
-        if (n)
+        if (enabled)
             texAnimeData->duration = -1;
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, name, -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, name2, -1);

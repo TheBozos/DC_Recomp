@@ -201,13 +201,13 @@ namespace dc::game
         weaponHave->maxWhp = uint16_t(weaponData->maxWhp);
         weaponHave->whp = Float(weaponHave->maxWhp);
         int element = 5;
-        int n = 0;
+        int bestElement = 0;
         for (int elementValue = 0; turn(elementValue < 5); elementValue++)
         {
             weaponHave->elementValues[elementValue] = uint16_t(weaponData->elementValues[elementValue]);
-            if (n < weaponHave->elementValues[elementValue])
+            if (bestElement < weaponHave->elementValues[elementValue])
             {
-                n = weaponHave->elementValues[elementValue];
+                bestElement = weaponHave->elementValues[elementValue];
                 element = elementValue;
             }
         }
@@ -244,10 +244,10 @@ namespace dc::game
     {
         int i = weaponId;
         printf("newitemno is %d\n", i);
-        int n = i < 257;
-        if (!n)
+        int notWeapon = i < 257;
+        if (!notWeapon)
         {
-            if (!n && i < 278)
+            if (!notWeapon && i < 278)
                 i -= 256;
             else if (i >= 299 && i < 311)
                 i -= 278;
@@ -524,9 +524,9 @@ namespace dc::game
     DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float chance))
     {
         int roll = rand();
-        Float f = 1000.0f * chance;
-        fptosi(f);
-        if (roll % 1000 >= fptosi(f))
+        Float limit = 1000.0f * chance;
+        fptosi(limit);
+        if (roll % 1000 >= fptosi(limit))
             return 0;
         return 1;
     }
@@ -546,8 +546,8 @@ namespace dc::game
         Pointer<FVector> position2(frame + 0x50b0);
         if (self->kind >= 0)
         {
-            Float f = 0.05f;
-            Float f2 = 0.01f;
+            Float turnRate = 0.05f;
+            Float speedStep = 0.01f;
             CFish_GetPosition(self, fishPos);
             if (self->stateTimer < 0 || self->state == -1)
             {
@@ -631,8 +631,8 @@ namespace dc::game
                 self->targetRot.y = targetRotY;
                 self->targetRot.y = AngleLimit(targetRotY);
                 self->targetSpeed = 0.5f;
-                f *= 2.0f;
-                f2 *= 2.0f;
+                turnRate *= 2.0f;
+                speedStep *= 2.0f;
             }
             if (self->state == 9)
             {
@@ -646,11 +646,11 @@ namespace dc::game
             CFish_GetRotation(self, rotation);
             rotation->z = 0.0f;
             rotation->x = 0.0f;
-            rotation->y = AngleInterpolate(rotation->y, self->targetRot.y, f, 0);
+            rotation->y = AngleInterpolate(rotation->y, self->targetRot.y, turnRate, 0);
             CFish_SetRotation(self, rotation);
             if (self->speed < self->targetSpeed)
             {
-                Float speed = self->speed + f2;
+                Float speed = self->speed + speedStep;
                 self->speed = speed;
                 Float targetSpeed = self->targetSpeed;
                 if (speed > targetSpeed)
@@ -658,7 +658,7 @@ namespace dc::game
             }
             if (self->speed > self->targetSpeed)
             {
-                Float speed = self->speed - f2;
+                Float speed = self->speed - speedStep;
                 self->speed = speed;
                 if (speed < self->targetSpeed)
                     self->speed = self->targetSpeed;

@@ -36,12 +36,12 @@ namespace dc::game
         setbilinear(0);
         *box = {0, 0, 10240, 7168};
         int alpha = 128;
-        int n = 128;
+        int alpha2 = 128;
         int mode = dEnterMenu().mode;
         if (mode == 1 && dEnterMenu().loaded)
         {
-            n = dEnterMenu().frame * 6;
-            alpha = n;
+            alpha2 = dEnterMenu().frame * 6;
+            alpha = alpha2;
         }
         if (alpha < 0)
             alpha = 0;
@@ -98,22 +98,22 @@ namespace dc::game
         }
         else
             MGFillBox(box, 0, 0, 0, 128);
-        n = 128;
+        alpha2 = 128;
         mode = dEnterMenu().mode;
         if (mode == 2)
         {
-            n = dEnterMenu().frame * 9;
+            alpha2 = dEnterMenu().frame * 9;
         }
         else if (mode == 1)
         {
-            n = 128 - dEnterMenu().frame * 6;
+            alpha2 = 128 - dEnterMenu().frame * 6;
         }
-        if (n < 0)
-            n = 0;
-        if (n >= 129)
-            n = 128;
+        if (alpha2 < 0)
+            alpha2 = 0;
+        if (alpha2 >= 129)
+            alpha2 = 128;
         if (mode == 2 || mode == 1)
-            MGFillBox(box, 0, 0, 0, n & 255);
+            MGFillBox(box, 0, 0, 0, alpha2 & 255);
         setbilinear(1);
     }
 
@@ -291,7 +291,7 @@ namespace dc::game
         Pointer<ScreenRect> screenRect(frame + 0xd0);
         Pointer<int> y3(frame + 0x104);
         Pointer<int> height(frame + 0x108);
-        Pointer<int> value2(frame + 0x10c);
+        Pointer<int> clipV(frame + 0x10c);
         World &w = world();
         int btGetFloorLevel = floor2;
         *y3 = y;
@@ -300,41 +300,41 @@ namespace dc::game
         *height = 28;
         int x2 = 0;
         int dungeon = dEnterMenu().dungeon;
-        *value2 = dungeon << 5;
+        *clipV = dungeon << 5;
         if (dungeon >= 6)
         {
             x2 = 128;
-            *value2 = (dungeon - 6) << 5;
+            *clipV = (dungeon - 6) << 5;
         }
-        MenuTextureClip(y3, value2, height, top, bottom);
+        MenuTextureClip(y3, clipV, height, top, bottom);
         int y2 = *y3;
         int h = *height;
         if (y2 + h >= top)
         {
-            DrawMenu2DSprite(w.dunEnterFloorTexture, Rect(x, y2, 112, h), Rect(x2, *value2, 112, h), alpha);
+            DrawMenu2DSprite(w.dunEnterFloorTexture, Rect(x, y2, 112, h), Rect(x2, *clipV, 112, h), alpha);
         }
         if (dEnterMenu().dungeon == 5)
             btGetFloorLevel = BtGetFloorLevel(btGetFloorLevel - 1);
-        int n = 0;
+        int offsetX = 0;
         if (btGetFloorLevel < 10)
-            n = -6;
+            offsetX = -6;
         dungeon = dEnterMenu().dungeon;
         if (dungeon == 5 || dungeon == 6)
         {
             if (btGetFloorLevel < 10)
-                n = -12;
+                offsetX = -12;
             if (btGetFloorLevel >= 10 && btGetFloorLevel < 100)
-                n = -6;
+                offsetX = -6;
             if (btGetFloorLevel >= 100)
             {
-                n = 0;
+                offsetX = 0;
                 if (dungeon == 6 && GetMenuLangFlag() == 1)
-                    n = 4;
+                    offsetX = 4;
             }
         }
         copyBlock(bytes, 0x2941e0, 49, 16);
         int menuLangFlag = GetMenuLangFlag();
-        dungeon = n + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
+        dungeon = offsetX + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
         *y3 = y;
         *screenRect = {0, 192, 16, 28};
         if (y + *height < top)
@@ -370,11 +370,11 @@ namespace dc::game
         x2 = x + 40;
         y2 = y - 20;
         int dungeon = dEnterMenu().dungeon;
-        int n = dungeon;
+        int picture = dungeon;
         if (dungeon >= 6)
-            n = 5;
-        int x3 = (n / 3) << 8;
-        int y3 = (n % 3) * 40 + 256;
+            picture = 5;
+        int x3 = (picture / 3) << 8;
+        int y3 = (picture % 3) * 40 + 256;
         if (dungeon != 6)
         {
             DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2, 256, 40), Rect(x3, y3, 256, 40), alpha);
@@ -396,18 +396,18 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x220);
         Pointer<IntRect> intRect2(frame + 0x240);
         World &w = world();
-        Float f = Float(x);
+        Float left = Float(x);
         int top = y + 25;
         int bottom = y + 239;
-        int n = y + 28 - dEnterMenu().top * 40;
-        int listY = fptosi(Float(n) - dEnterMenu().listY);
+        int listTop = y + 28 - dEnterMenu().top * 40;
+        int listY = fptosi(Float(listTop) - dEnterMenu().listY);
         dEnterMenu().listY += Float(listY >> 2);
         if (abs(listY) < 2)
-            dEnterMenu().listY = Float(n);
+            dEnterMenu().listY = Float(listTop);
         int clipY = fptosi(dEnterMenu().listY);
         *source = {32, 32, 40, 7};
         int alpha2 = (alpha * 80) >> 7;
-        int x4 = fptosi(32.0f + f);
+        int x4 = fptosi(32.0f + left);
         if (!dEnterMenu().top)
         {
             DrawMenu2DSprite(w.dunEnterTexture, Rect(x4 - 10, 115, 10, 3), source, alpha2);
@@ -534,13 +534,13 @@ namespace dc::game
         for (int numberKeta = GetNumberKeta(number); turn(numberKeta > 0); numberKeta--)
         {
             menuClipY->y = y;
-            int n = number % 10;
+            int digit = number % 10;
             x -= 11;
             menuClipV->v = 72;
             menuClipHeight->height = 12;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height = menuClipHeight->height;
-            *source = {n * 12 + 32, menuClipV->v, 12, height};
+            *source = {digit * 12 + 32, menuClipV->v, 12, height};
             DrawMenu2DSprite(world().dunEnterTexture, Rect(x, menuClipY->y, 12, height - 1), source, alpha);
             number /= 10;
         }

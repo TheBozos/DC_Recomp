@@ -57,11 +57,11 @@ namespace dc::game
             sprintf(EditMapName, "e0%d", w.mapNo + 1);
         if (w.mapNo >= 11)
         {
-            int n = w.mapNo - 10;
-            if (n < 10)
-                sprintf(EditMapName, "s0%d", n);
+            int interiorNo = w.mapNo - 10;
+            if (interiorNo < 10)
+                sprintf(EditMapName, "s0%d", interiorNo);
             else
-                sprintf(EditMapName, "s%d", n);
+                sprintf(EditMapName, "s%d", interiorNo);
         }
         if (w.edNowMap == 99)
         {
@@ -118,22 +118,22 @@ namespace dc::game
             int count2 = 0;
             for (;;)
             {
-                int n = *Pointer<uint8_t>(readBuffer + count);
+                int letter = *Pointer<uint8_t>(readBuffer + count);
                 count++;
                 if (size < count)
                     break;
                 loopTurned();
-                if (n >= 97 && n < 123)
+                if (letter >= 97 && letter < 123)
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = n;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = letter;
                     i++;
                 }
-                else if (n >= 48 && n < 58)
+                else if (letter >= 48 && letter < 58)
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = n;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = letter;
                     i++;
                 }
-                else if (n != 47 && n != 95)
+                else if (letter != 47 && letter != 95)
                 {
                     if (i >= 2)
                     {
@@ -146,7 +146,7 @@ namespace dc::game
                 }
                 else
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = n;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = letter;
                     i++;
                 }
             }
@@ -506,16 +506,16 @@ namespace dc::game
             if (editMapList->areas[area].gridName[0])
             {
                 int edLoadFile = EdLoadFile(AddressOf(editMapList, areas[area]));
-                int n = area * 8288;
-                CEditArea_SetMapInfo(w.edAreas + n, w.edNowMap, area);
-                CEditArea_SetSize(w.edAreas + n, editMapList->areas[area].width, editMapList->areas[area].depth, editMapList->areas[area].cellW, editMapList->areas[area].cellD);
-                CEditArea_SetOffset(w.edAreas + n, editMapList->areas[area].x - 0.01f * Float(editMapList->areas[area].width), editMapList->areas[area].y, editMapList->areas[area].z - 0.01f * Float(editMapList->areas[area].depth));
+                int areaOffset = area * 8288;
+                CEditArea_SetMapInfo(w.edAreas + areaOffset, w.edNowMap, area);
+                CEditArea_SetSize(w.edAreas + areaOffset, editMapList->areas[area].width, editMapList->areas[area].depth, editMapList->areas[area].cellW, editMapList->areas[area].cellD);
+                CEditArea_SetOffset(w.edAreas + areaOffset, editMapList->areas[area].x - 0.01f * Float(editMapList->areas[area].width), editMapList->areas[area].y, editMapList->areas[area].z - 0.01f * Float(editMapList->areas[area].depth));
                 Pointer<CFrameVu1> model = LoadMDSFile2(edLoadFile, DataBuffer_2, 6, 0, 0);
-                CEditArea_SetGridFrame(w.edAreas + n, model);
+                CEditArea_SetGridFrame(w.edAreas + areaOffset, model);
                 CFrameAttr_construct(frameAttributes3);
                 frameAttributes3->renderByte = 1;
-                CFrame_SetAttr(CEditArea_GetGridFrame(w.edAreas + n), frameAttributes3, 1, 64);
-                w.editGround->areas[area] = Pointer<CEditArea>(w.edAreas + n);
+                CFrame_SetAttr(CEditArea_GetGridFrame(w.edAreas + areaOffset), frameAttributes3, 1, 64);
+                w.editGround->areas[area] = Pointer<CEditArea>(w.edAreas + areaOffset);
             }
         }
         if (w.mapNo < 6)
@@ -679,8 +679,8 @@ namespace dc::game
                 editGround->waters[water].groundWater[i] = editMapList->waters[water].groundWater[i];
             for (int i = 0; turn(i < 4); i++)
             {
-                int n = i << 4;
-                sceVu0CopyVector(editGround.address + water * 944 + 0x15040 + n + 80, editMapList.address + water * 192 + 0x17cd0 + n + 128);
+                int cornerOffset = i << 4;
+                sceVu0CopyVector(editGround.address + water * 944 + 0x15040 + cornerOffset + 80, editMapList.address + water * 192 + 0x17cd0 + cornerOffset + 128);
             }
             CWater_SetVertex(water2, vector, vector2, vector3, vector4);
             CFrame_SetPosition(AddressOf(water2, frame), AddressOf(editMapList, waters[water].pos));
@@ -1085,9 +1085,9 @@ namespace dc::game
             {
                 if (Member(VillagerInfo, walks, edInitVilagerPositionFrame->walksFlag))
                 {
-                    int n = r4;
+                    int place = r4;
                     r4++;
-                    sceVu0CopyVector(AddressOf(edInitVilagerPositionFrame, route[n]), AddressOf(villagerInfo + i2, pos));
+                    sceVu0CopyVector(AddressOf(edInitVilagerPositionFrame, route[place]), AddressOf(villagerInfo + i2, pos));
                 }
             }
             for (int i2 = 0; turn(i2 < r4); i2++)
@@ -1462,19 +1462,19 @@ namespace dc::game
             loopTurned();
             count++;
         }
-        int n = 1;
+        int place = 1;
         for (int i3 = 0; turn(i3 < count); i3++)
         {
-            int n2 = uint8_t(letter[count - i3 - 1]);
-            int n3 = 0;
-            if (n2 >= 48 && n2 < 58)
-                n3 = n2 - 48;
-            if (n2 >= 97 && n2 < 103)
-                n3 = n2 - 87;
-            if (n2 >= 65 && n2 < 71)
-                n3 = n2 - 55;
-            i2 += n3 * n;
-            n = n << 4;
+            int letterCode = uint8_t(letter[count - i3 - 1]);
+            int digit = 0;
+            if (letterCode >= 48 && letterCode < 58)
+                digit = letterCode - 48;
+            if (letterCode >= 97 && letterCode < 103)
+                digit = letterCode - 87;
+            if (letterCode >= 65 && letterCode < 71)
+                digit = letterCode - 55;
+            i2 += digit * place;
+            place = place << 4;
         }
         return i2;
     }

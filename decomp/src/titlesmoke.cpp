@@ -195,17 +195,17 @@ namespace dc::game
                 Pointer<CEffectParam>(address)->scaleVelY = 0.04f;
                 Pointer<CEffectParam>(address)->life = 120;
                 *Pointer<uint32_t>(address + 188) = CTextureManager_GetTexture2(TexManager, "gray smoke", -1).address;
-                int n = rand();
-                int i = n & 3;
-                if (n < 0 && i)
+                int picture = rand();
+                int i = picture & 3;
+                if (picture < 0 && i)
                     i -= 4;
-                int64_t n2 = int64_t(i);
-                if (n2 >= 0 && n2 <= 3)
+                int64_t step = int64_t(i);
+                if (step >= 0 && step <= 3)
                 {
-                    n = 16 * uint32_t(n2);
+                    picture = 16 * uint32_t(step);
                     for (uint32_t count2 = 0; count2 < 4; count2++)
-                        *Pointer<uint32_t>(address2 + n + count2 * 4) = count2 > 1 ? 64 : ((uint32_t(n2) >> count2) & 1) * 64;
-                    *Pointer<Quad>(address + 192) = *Pointer<Quad>(address2 + n);
+                        *Pointer<uint32_t>(address2 + picture + count2 * 4) = count2 > 1 ? 64 : ((uint32_t(step) >> count2) & 1) * 64;
+                    *Pointer<Quad>(address + 192) = *Pointer<Quad>(address2 + picture);
                 }
                 *Pointer<uint32_t>(address + 8) = 0x41a00000;
                 *Pointer<uint32_t>(address + 12) = 0x41a00000;

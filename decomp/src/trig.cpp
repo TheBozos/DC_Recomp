@@ -28,8 +28,8 @@ namespace dc::game
         int i = int(sinSteps) & 1023;
         if (int64_t(sinSteps) < 0 && i)
             i -= 1024;
-        uint32_t n = SinTable[i];
-        return c ? -Float::raw(n) : Float::raw(n);
+        uint32_t sineBits = SinTable[i];
+        return c ? -Float::raw(sineBits) : Float::raw(sineBits);
     }
 
     // void CreateSinTable(): the table's size (1024.0) and steps per radian (from gp - 0x7F24) set, then each step's
@@ -102,16 +102,16 @@ namespace dc::game
     // AngleCmp(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x123b30, "AngleCmp__Ffff", int, AngleCmp, (Float x, Float y, Float tolerance))
     {
-        Float f = x - y;
-        if (0.0f == f)
+        Float difference = x - y;
+        if (0.0f == difference)
             return 0;
-        if (f > 3.1415927f)
-            f -= 6.2831855f;
-        if (f < -3.1415927f)
-            f += 6.2831855f;
-        if (f > tolerance)
+        if (difference > 3.1415927f)
+            difference -= 6.2831855f;
+        if (difference < -3.1415927f)
+            difference += 6.2831855f;
+        if (difference > tolerance)
             return 1;
-        if (f < -tolerance)
+        if (difference < -tolerance)
             return -1;
         return 0;
     }
@@ -121,14 +121,14 @@ namespace dc::game
     {
         if (stackFloat < 3.1415927f && stackFloat > -3.1415927f)
             return stackFloat;
-        Float f = stackFloat / 6.2831855f;
-        fptosi(f);
-        f = stackFloat - 6.2831855f * Float(fptosi(f));
-        if (f > 3.1415927f)
-            f -= 6.2831855f;
-        if (f < -3.1415927f)
-            f += 6.2831855f;
-        return f;
+        Float limited = stackFloat / 6.2831855f;
+        fptosi(limited);
+        limited = stackFloat - 6.2831855f * Float(fptosi(limited));
+        if (limited > 3.1415927f)
+            limited -= 6.2831855f;
+        if (limited < -3.1415927f)
+            limited += 6.2831855f;
+        return limited;
     }
 
     // rnd(): it calls rand.
@@ -186,26 +186,26 @@ namespace dc::game
                     }
                     else
                     {
-                        Float f = (AddressOf(self, nextPosX)[i2] - AddressOf(self, positionX)[i2]) / speed;
+                        Float posStep = (AddressOf(self, nextPosX)[i2] - AddressOf(self, positionX)[i2]) / speed;
                         if (speed < 1.0f)
                             speed = 1.0f;
-                        Float f2 = (AddressOf(self, nextRefX)[i2] - AddressOf(self, refX)[i2]) / speed;
+                        Float refStep = (AddressOf(self, nextRefX)[i2] - AddressOf(self, refX)[i2]) / speed;
                         if (self->clampEyeStep == 1)
                         {
-                            if (f > 2.0f)
-                                f = 2.0f;
-                            if (f < -2.0f)
-                                f = -2.0f;
+                            if (posStep > 2.0f)
+                                posStep = 2.0f;
+                            if (posStep < -2.0f)
+                                posStep = -2.0f;
                         }
-                        AddressOf(self, positionX)[i2] += f;
-                        AddressOf(self, refX)[i2] += f2;
+                        AddressOf(self, positionX)[i2] += posStep;
+                        AddressOf(self, refX)[i2] += refStep;
                         Float nextPosX = AddressOf(self, nextPosX)[i2];
                         Float positionX = AddressOf(self, positionX)[i2] - nextPosX;
-                        f = AddressOf(self, refX)[i2] - AddressOf(self, nextRefX)[i2];
+                        posStep = AddressOf(self, refX)[i2] - AddressOf(self, nextRefX)[i2];
                         if (positionX < self->snapDistance && positionX > -self->snapDistance)
                             AddressOf(self, positionX)[i2] = nextPosX;
                         Float snapDistance = self->snapDistance;
-                        if (f < snapDistance && f > -snapDistance)
+                        if (posStep < snapDistance && posStep > -snapDistance)
                             AddressOf(self, refX)[i2] = AddressOf(self, nextRefX)[i2];
                     }
                 }

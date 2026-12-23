@@ -84,15 +84,15 @@ namespace dc::game
                 midi_state->fadeChBOn = 0;
                 return;
             }
-            int n = i;
-            if (kChannelsClear[n])
+            int channel = i;
+            if (kChannelsClear[channel])
             {
-                *Pointer<uint32_t>(kChannelsClear[n]) = 0;
-                *Pointer<uint32_t>(kChannelsClear[n] + 4) = 0;
-                *Pointer<uint32_t>(kChannelsClear[n] + 20) = 0;
+                *Pointer<uint32_t>(kChannelsClear[channel]) = 0;
+                *Pointer<uint32_t>(kChannelsClear[channel] + 4) = 0;
+                *Pointer<uint32_t>(kChannelsClear[channel] + 20) = 0;
             }
-            *Pointer<uint32_t>(kChannelsBase[n]) = 0;
-            *Pointer<uint32_t>(kChannelsBase[n] + 4) = kChannelsSize[n];
+            *Pointer<uint32_t>(kChannelsBase[channel]) = 0;
+            *Pointer<uint32_t>(kChannelsBase[channel] + 4) = kChannelsSize[channel];
             for (int i2 = 0; turn(i2 < 10); i2++)
                 *Pointer<uint32_t>(kChannelsBase[i] + 8 + i2 * 4) = 0;
             i++;
@@ -117,20 +117,20 @@ namespace dc::game
                 // Rising: at or past the target, there.
                 if (asFloat(*Pointer<uint32_t>(address + 12)) > 0.0f)
                 {
-                    Float f = Float(int(*Pointer<uint32_t>(address + 4)));
-                    if (asFloat(*Pointer<uint32_t>(address + 8)) > f)
+                    Float target = Float(int(*Pointer<uint32_t>(address + 4)));
+                    if (asFloat(*Pointer<uint32_t>(address + 8)) > target)
                     {
-                        *Pointer<uint32_t>(address + 8) = f.bits;
+                        *Pointer<uint32_t>(address + 8) = target.bits;
                         *Pointer<uint32_t>(address) = 0;
                     }
                 }
                 // Falling: below it, there.
                 if (asFloat(*Pointer<uint32_t>(address + 12)) < 0.0f)
                 {
-                    Float f = Float(int(*Pointer<uint32_t>(address + 4)));
-                    if (asFloat(*Pointer<uint32_t>(address + 8)) < f)
+                    Float target = Float(int(*Pointer<uint32_t>(address + 4)));
+                    if (asFloat(*Pointer<uint32_t>(address + 8)) < target)
                     {
-                        *Pointer<uint32_t>(address + 8) = f.bits;
+                        *Pointer<uint32_t>(address + 8) = target.bits;
                         *Pointer<uint32_t>(address) = 0;
                     }
                 }
@@ -422,9 +422,9 @@ namespace dc::game
         setReverbFrame->attr.mode = reverbMode | 256;
         sceSdRemote(1, 33072, core, frame + 0x40);
         sceSdRemote(1, 32880, core | 2, 1);
-        int n = (reverbDepth << 8) & 65535;
-        sceSdRemote(1, 32784, core | 2944, n);
-        sceSdRemote(1, 32784, core | 3200, n);
+        int depth = (reverbDepth << 8) & 65535;
+        sceSdRemote(1, 32784, core | 2944, depth);
+        sceSdRemote(1, 32784, core | 3200, depth);
         sceSdRemote(1, 32784, core | 2432, 16383);
         return sceSdRemote(1, 32784, core | 2688, 16383);
     }
@@ -450,9 +450,9 @@ namespace dc::game
             setSpuFrame->attr.mode = *Pointer<uint32_t>(i * 4 + setSpuFrame.address + 80) | 256;
             sceSdRemote(1, 33072, i, frame + 0x30);
             sceSdRemote(1, 32880, i | 2, 1);
-            int n = (*Pointer<uint32_t>(i * 4 + setSpuFrame.address + 88) << 8) & 65535;
-            sceSdRemote(1, 32784, i | 2944, n);
-            sceSdRemote(1, 32784, i | 3200, n);
+            int depth = (*Pointer<uint32_t>(i * 4 + setSpuFrame.address + 88) << 8) & 65535;
+            sceSdRemote(1, 32784, i | 2944, depth);
+            sceSdRemote(1, 32784, i | 3200, depth);
             sceSdRemote(1, 32784, i | 2432, 16383);
             sceSdRemote2 = sceSdRemote(1, 32784, i | 2688, 16383);
         }
@@ -557,39 +557,39 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0xa8);
         int slot = portNo - 10;
-        int n = 0;
+        int midiPort = 0;
         if (uint32_t(slot) < 6)
         {
             jumpTable();
             switch (slot)
             {
             case 0:
-                n = 0;
+                midiPort = 0;
                 break;
             case 1:
-                n = 1;
+                midiPort = 1;
                 break;
             case 2:
-                n = 2;
+                midiPort = 2;
                 break;
             case 3:
-                n = 3;
+                midiPort = 3;
                 break;
             case 4:
-                n = 4;
+                midiPort = 4;
                 break;
             default:
-                n = 5;
+                midiPort = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n, ((program & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, midiPort, ((program & 127) << 8) | 192);
         hsSynthMessage->status = 249;
         hsSynthMessage->data[0] = 0;
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = volume;
         hsSynthMessage->data[3] = 0;
-        sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
+        sceMSIn_PutHsMsg(msinCtx, midiPort, hsSynthMessage);
         hsSynthMessage->data[0] = 2;
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = 0;
@@ -599,7 +599,7 @@ namespace dc::game
         hsSynthMessage->data[1] = 0;
         hsSynthMessage->data[2] = pan;
         hsSynthMessage->data[3] = 0;
-        sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
+        sceMSIn_PutHsMsg(msinCtx, midiPort, hsSynthMessage);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 16;
         hsSynthMessage->data[1] = 0;
@@ -607,7 +607,7 @@ namespace dc::game
         hsSynthMessage->data[3] = pan2;
         hsSynthMessage->data[4] = pan3;
         hsSynthMessage->data[5] = 0;
-        return sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
+        return sceMSIn_PutHsMsg(msinCtx, midiPort, hsSynthMessage);
     }
 
     // CSound::SE_Play(int, int, int, int, int): it calls CSound::SE_Play.
@@ -628,33 +628,33 @@ namespace dc::game
         Frame<0x60> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0x58);
         int slot = portNo - 10;
-        int n = 0;
+        int midiPort = 0;
         if (uint32_t(slot) < 6)
         {
             jumpTable();
             switch (slot)
             {
             case 0:
-                n = 0;
+                midiPort = 0;
                 break;
             case 1:
-                n = 1;
+                midiPort = 1;
                 break;
             case 2:
-                n = 2;
+                midiPort = 2;
                 break;
             case 3:
-                n = 3;
+                midiPort = 3;
                 break;
             case 4:
-                n = 4;
+                midiPort = 4;
                 break;
             default:
-                n = 5;
+                midiPort = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n, ((program & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, midiPort, ((program & 127) << 8) | 192);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 0;
         hsSynthMessage->data[1] = 0;
@@ -662,7 +662,7 @@ namespace dc::game
         hsSynthMessage->data[3] = volume;
         hsSynthMessage->data[4] = seNo;
         hsSynthMessage->data[5] = 0;
-        sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
+        sceMSIn_PutHsMsg(msinCtx, midiPort, hsSynthMessage);
     }
 
     // CSound::SE_SetPan(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
@@ -671,33 +671,33 @@ namespace dc::game
         Frame<0x60> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0x58);
         int slot = portNo - 10;
-        int n = 0;
+        int midiPort = 0;
         if (uint32_t(slot) < 6)
         {
             jumpTable();
             switch (slot)
             {
             case 0:
-                n = 0;
+                midiPort = 0;
                 break;
             case 1:
-                n = 1;
+                midiPort = 1;
                 break;
             case 2:
-                n = 2;
+                midiPort = 2;
                 break;
             case 3:
-                n = 3;
+                midiPort = 3;
                 break;
             case 4:
-                n = 4;
+                midiPort = 4;
                 break;
             default:
-                n = 5;
+                midiPort = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n, ((program & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, midiPort, ((program & 127) << 8) | 192);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 1;
         hsSynthMessage->data[1] = 0;
@@ -705,7 +705,7 @@ namespace dc::game
         hsSynthMessage->data[3] = pan;
         hsSynthMessage->data[4] = sndGetPanf;
         hsSynthMessage->data[5] = 0;
-        return sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
+        return sceMSIn_PutHsMsg(msinCtx, midiPort, hsSynthMessage);
     }
 
     // CSound::SE_SetPan(int, int, int, int): it calls CSound::SE_SetPan.
@@ -720,33 +720,33 @@ namespace dc::game
         Frame<0x50> frame;
         Pointer<HsSynthMessage> hsSynthMessage(frame + 0x48);
         int slot = portNo - 10;
-        int n = 0;
+        int midiPort = 0;
         if (uint32_t(slot) < 6)
         {
             jumpTable();
             switch (slot)
             {
             case 0:
-                n = 0;
+                midiPort = 0;
                 break;
             case 1:
-                n = 1;
+                midiPort = 1;
                 break;
             case 2:
-                n = 2;
+                midiPort = 2;
                 break;
             case 3:
-                n = 3;
+                midiPort = 3;
                 break;
             case 4:
-                n = 4;
+                midiPort = 4;
                 break;
             default:
-                n = 5;
+                midiPort = 5;
                 break;
             }
         }
-        sceMSIn_PutMsg(msinCtx, n, ((seArg & 127) << 8) | 192);
+        sceMSIn_PutMsg(msinCtx, midiPort, ((seArg & 127) << 8) | 192);
         hsSynthMessage->status = 253;
         hsSynthMessage->data[0] = 16;
         hsSynthMessage->data[1] = 0;
@@ -754,7 +754,7 @@ namespace dc::game
         hsSynthMessage->data[3] = pan;
         hsSynthMessage->data[4] = 0;
         hsSynthMessage->data[5] = 0;
-        return sceMSIn_PutHsMsg(msinCtx, n, hsSynthMessage);
+        return sceMSIn_PutHsMsg(msinCtx, midiPort, hsSynthMessage);
     }
 
     // CSound::Fade(int, float, int): it calls ezMidi.

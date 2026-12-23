@@ -945,11 +945,11 @@ namespace dc::game
         int i = 0;
         for (;;)
         {
-            int n = words[i];
-            if (n == -1)
+            int atraFloor = words[i];
+            if (atraFloor == -1)
                 return 1;
             loopTurned();
-            if (floorNo == n)
+            if (floorNo == atraFloor)
                 return 0;
             i++;
         }
@@ -966,11 +966,11 @@ namespace dc::game
         Pointer<FVector> position(frame + 0x100);
         int dunMoveCount = 0;
         boxCorners->maxX = vector->x + radius;
-        Float f = radius * heightRate;
-        boxCorners->maxY = vector->y + f;
+        Float halfHeight = radius * heightRate;
+        boxCorners->maxY = vector->y + halfHeight;
         boxCorners->maxZ = vector->z + radius;
         boxCorners->minX = vector->x - radius;
-        boxCorners->minY = vector->y - f;
+        boxCorners->minY = vector->y - halfHeight;
         boxCorners->minZ = vector->z - radius;
         copyBlock(AddressOf(setCollisionDataFrame, steps[0]), 0x279e60, 72, 16);
         if (dngMap->mapNumber != 1)
@@ -1027,17 +1027,17 @@ namespace dc::game
                     Pointer<CFrame> mainFrame = dngMap->parts[part].mainFrame;
                     if (mainFrame)
                     {
-                        f = Float(dngMap->cells[dx + dz * 20].turn);
+                        halfHeight = Float(dngMap->cells[dx + dz * 20].turn);
                         if (part == -1)
                             mainTurns = 0;
                         else
                             mainTurns = dngMap->parts[part].mainTurns;
-                        Float f2 = f + Float(mainTurns);
-                        if (f2 > 3.0f)
-                            f2 -= 3.0f;
-                        if (3.0f == f2)
-                            f2 = -1.0f;
-                        CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * f2) / 180.0f, 0.0f);
+                        Float quarterTurns = halfHeight + Float(mainTurns);
+                        if (quarterTurns > 3.0f)
+                            quarterTurns -= 3.0f;
+                        if (3.0f == quarterTurns)
+                            quarterTurns = -1.0f;
+                        CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * quarterTurns) / 180.0f, 0.0f);
                         CFrame_SetPosition2(mainFrame, 160.0f * Float(dx), 0.0f, 160.0f * Float(dz));
                         dunMoveCount += CFrame_PickUpNearPoly(mainFrame, n1_Alloc + dunMoveCount * 80, boxCorners);
                     }
@@ -1156,12 +1156,12 @@ namespace dc::game
     // CDngMessageMan::SetStatus_Dry(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x1b5c30, "SetStatus_Dry__14CDngMessageManFfff", void, CDngMessageMan_SetStatus_Dry, (Pointer<CDngMessageMan> self, Float waterMax, Float water, Float water2))
     {
-        Float f = 0.1f * waterMax;
-        if (f < water2 && self->messageId == 170)
+        Float dryLine = 0.1f * waterMax;
+        if (dryLine < water2 && self->messageId == 170)
             self->messageId = -1;
         if (0.0f < water2 && self->messageId == 171)
             self->messageId = -1;
-        if (f <= 0.5f + water && f > water2 - 0.5f && self->messageId == -1)
+        if (dryLine <= 0.5f + water && dryLine > water2 - 0.5f && self->messageId == -1)
         {
             self->messageId = 170;
             self->framesLeft = 240;
@@ -1302,12 +1302,12 @@ namespace dc::game
     {
         if (item < 91 || item >= 95)
             return 0;
-        int n = fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
-        n = n + fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
+        int roll = fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
+        roll = roll + fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
         int result = 1;
-        if (n < 31)
+        if (roll < 31)
             result = 2;
-        if (n < 16)
+        if (roll < 16)
             return 3;
         return result;
     }
@@ -1320,8 +1320,8 @@ namespace dc::game
         Pointer<FVector> entries(frame + 0x70);
         sceVu0CopyVector(vector, position);
         vector->y = 0.0f;
-        Float f = position[1];
-        Float f2 = f + heights;
+        Float bottom = position[1];
+        Float top = bottom + heights;
         for (int entry = 0; turn(entry < 96); entry++)
         {
             if (self->used[entry] && userMask & self->entries[entry].targetMask && self->entries[entry].hitTimer == self->entries[entry].hitInterval)
@@ -1334,15 +1334,15 @@ namespace dc::game
                 {
                     int flag = 1;
                     Float posY = self->entries[entry].posY;
-                    Float f3 = posY + radius;
-                    Float f4 = posY - radius;
-                    if (f3 >= f2 && f4 < f2)
+                    Float sphereTop = posY + radius;
+                    Float sphereBottom = posY - radius;
+                    if (sphereTop >= top && sphereBottom < top)
                         flag = 0;
-                    if (f3 >= f && f4 < f)
+                    if (sphereTop >= bottom && sphereBottom < bottom)
                         flag = 0;
-                    if (f3 <= f2 && f4 > f)
+                    if (sphereTop <= top && sphereBottom > bottom)
                         flag = 0;
-                    if ((f3 >= f2 && f4 < f) || !flag)
+                    if ((sphereTop >= top && sphereBottom < bottom) || !flag)
                         return entry;
                 }
             }

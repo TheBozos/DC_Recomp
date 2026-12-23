@@ -33,16 +33,16 @@ namespace dc::game
     {
         World &w = world();
         Float lXf;
-        Float f;
+        Float stick;
         if (!right)
         {
             lXf = GetLXf();
-            f = -GetLYf();
+            stick = -GetLYf();
         }
         else
         {
             lXf = 0.0f;
-            f = -GetRYf();
+            stick = -GetRYf();
         }
         if (lXf > 0.0f)
         {
@@ -58,15 +58,15 @@ namespace dc::game
             if (edEyeYaw > 3.1415927f)
                 w.edEyeYaw -= 6.2831855f;
         }
-        if (f > 0.0f)
+        if (stick > 0.0f)
         {
             if (w.edEyePitch < 0.65f)
-                w.edEyePitch = w.edEyePitch + f * 0.02f;
+                w.edEyePitch = w.edEyePitch + stick * 0.02f;
         }
-        if (f < -0.0f)
+        if (stick < -0.0f)
         {
             if (w.edEyePitch > -1.0f)
-                w.edEyePitch = w.edEyePitch + f * 0.02f;
+                w.edEyePitch = w.edEyePitch + stick * 0.02f;
         }
         EdEyeCamera(camera2, chara2);
     }

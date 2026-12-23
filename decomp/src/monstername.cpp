@@ -147,13 +147,13 @@ namespace dc::game
         Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (monsterNameMes->mesId < 0)
             return;
-        int n = monsterNameMes->cellW * monsterNameMes->cols + 32;
+        int nameW = monsterNameMes->cellW * monsterNameMes->cols + 32;
         int x = monsterNameMes->x;
         bool c = false;
         if (x >= 34 && x < 621)
         {
             int y = monsterNameMes->y;
-            if (y >= 30 && y < 409 && n < 251 && n >= 10)
+            if (y >= 30 && y < 409 && nameW < 251 && nameW >= 10)
                 c = true;
         }
         if (!c)

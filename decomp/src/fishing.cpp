@@ -340,9 +340,9 @@ namespace dc::game
             position->x = 0.5f * (asFloat(values[0]) + asFloat(values[4]));
             position->y = w.fishWaterLevel - 12.0f;
             position->z = 0.5f * (asFloat(values[2]) + asFloat(values[6]));
-            int n = fishingFishCount * 9232;
-            CFish_SetPosition(w.fishingFish.address + n, position);
-            CFish_SetCPoly(w.fishingFish.address + n, w.fishPolys, w.fishPolyCount);
+            int fishOffset = fishingFishCount * 9232;
+            CFish_SetPosition(w.fishingFish.address + fishOffset, position);
+            CFish_SetCPoly(w.fishingFish.address + fishOffset, w.fishPolys, w.fishPolyCount);
         }
     }
 
@@ -491,8 +491,8 @@ namespace dc::game
         World &w = world();
         for (int i = 0; turn(i < fishPolyCount); i++)
         {
-            int n = i * 80;
-            memcpy(w.fishPolys + n, polys + n, 80);
+            int polyOffset = i * 80;
+            memcpy(w.fishPolys + polyOffset, polys + polyOffset, 80);
         }
         w.fishPolyCount = fishPolyCount;
     }
@@ -582,16 +582,16 @@ namespace dc::game
             sceVu0CopyVector(old_p, rod_top);
             for (int i2 = 1; turn(i2 < 24); i2++)
             {
-                Float f = 0.5f;
+                Float share = 0.5f;
                 if (i2 == 23)
-                    f = 0.9f;
+                    share = 0.9f;
                 int delta2 = AddressOf(point, points[i2 - 1]).address;
                 int address = AddressOf(point, points[i2]).address;
                 sceVu0SubVector(delta, delta2, address);
                 Float distance = DistVector(delta);
-                Float f2 = distance - *distp;
-                sceVu0ScaleVector(scaled, delta, (1.0f - f) * f2 / distance);
-                sceVu0ScaleVector(scaled2, delta, f * f2 / distance);
+                Float stretch = distance - *distp;
+                sceVu0ScaleVector(scaled, delta, (1.0f - share) * stretch / distance);
+                sceVu0ScaleVector(scaled2, delta, share * stretch / distance);
                 sceVu0SubVector(delta2, delta2, scaled);
                 sceVu0AddVector(address, address, scaled2);
             }
@@ -695,29 +695,29 @@ namespace dc::game
                 Float y2 = g_ukip->points[point2].y;
                 if (y2 >= fishWaterLevel)
                 {
-                    Float f = y - y2;
-                    Float f2 = f;
-                    if (f < 0.0f)
-                        f2 = -f;
+                    Float depth = y - y2;
+                    Float depth2 = depth;
+                    if (depth < 0.0f)
+                        depth2 = -depth;
                     ukiv[point2].x *= 0.6f;
                     ukiv[point2].z *= 0.6f;
-                    if (f < 0.0f)
-                        f = -f;
-                    if (f > 0.001f)
-                        ukiv[point2].y += 0.3f * (fishWaterLevel - y) / f2;
+                    if (depth < 0.0f)
+                        depth = -depth;
+                    if (depth > 0.001f)
+                        ukiv[point2].y += 0.3f * (fishWaterLevel - y) / depth2;
                 }
             }
             Float y2 = g_ukip->points[point2].y;
             if (y2 < fishWaterLevel && y >= fishWaterLevel)
             {
-                Float f = y2 - y;
-                if (f < 0.0f)
-                    f = -f;
-                Float f2 = y - y2;
-                if (f2 < 0.0f)
-                    f2 = -f2;
-                if (f2 > 0.001f)
-                    ukiv[point2].y += 0.3f * (fishWaterLevel - y2) / f;
+                Float depth = y2 - y;
+                if (depth < 0.0f)
+                    depth = -depth;
+                Float depth2 = y - y2;
+                if (depth2 < 0.0f)
+                    depth2 = -depth2;
+                if (depth2 > 0.001f)
+                    ukiv[point2].y += 0.3f * (fishWaterLevel - y2) / depth;
             }
             sceVu0CopyVector((ukiop + point2).address, address);
             sceVu0ScaleVector(ukiv + point2, ukiv + point2, 0.999f);
@@ -753,26 +753,26 @@ namespace dc::game
         Pointer<FVector> position(frame + 0x100);
         World &w = world();
         CTextureManager_ReloadTexture(TexManager, 0, w.fishData);
-        int n = 0;
+        int visible = 0;
         for (int point2 = 0; turn(point2 < 24); point2++)
         {
             int mGRotTransPers = MGRotTransPers(out, AddressOf(point, points[point2]), 0);
             int flag = 1;
             if (point->points[point2].y <= w.fishWaterLevel)
                 flag = 0;
-            int n2 = flag & 255;
-            int n3 = 4;
-            if (!mGRotTransPers || !n)
-                n3 = 12;
+            int wanted = flag & 255;
+            int color = 4;
+            if (!mGRotTransPers || !visible)
+                color = 12;
             if (drawUki)
             {
-                if (!n2)
-                    n3 = 12;
+                if (!wanted)
+                    color = 12;
             }
-            else if (n2 || !w.fishDrawAll)
-                n3 = 12;
-            portSite(0x1ab290, {{19, point2}, {5, n3}, {3, out}});
-            n = mGRotTransPers;
+            else if (wanted || !w.fishDrawAll)
+                color = 12;
+            portSite(0x1ab290, {{19, point2}, {5, color}, {3, out}});
+            visible = mGRotTransPers;
         }
         int flag = 1;
         VectorMax3(vector, g_ukip, AddressOf(g_ukip, points[1]), AddressOf(g_ukip, points[2]), AddressOf(g_ukip, points[3]));
@@ -1000,8 +1000,8 @@ namespace dc::game
             x4 = 242;
             cursorY2 = (w.fishMenu.answer << 5) + 258;
         }
-        int n = fptosi(Float(cursorY2 - w.fishMenu.cursorY) / 4.0f);
-        w.fishMenu.cursorY += n;
+        int cursorStep = fptosi(Float(cursorY2 - w.fishMenu.cursorY) / 4.0f);
+        w.fishMenu.cursorY += cursorStep;
         if (abs(w.fishMenu.cursorY - cursorY2) < 2)
             w.fishMenu.cursorY = cursorY2;
         int cursorY = w.fishMenu.cursorY;
@@ -1131,7 +1131,7 @@ namespace dc::game
         DrawMenu2DSprite(world().fishRecordTexture, Rect(x2, y2 + 4, 8, fptosi(23.5f)), source2, alpha);
         source2->y += 4;
         DrawMenu2DSprite(world().fishRecordTexture, Rect(x2, fptosi(Float(y2 + 4) + 23.5f), 8, 4), source2, alpha);
-        int n = x + 18;
+        int left = x + 18;
         int i = y + 6;
         for (int line = 0; turn(line < 5); line++, i += 34)
         {
@@ -1142,7 +1142,7 @@ namespace dc::game
             if (row == column)
                 screenRect->y += screenRect->height;
             *source3 = {352, 0, 32, 27};
-            x2 = n + 16;
+            x2 = left + 16;
             if (row)
             {
                 source3->x += 32;
@@ -1159,15 +1159,15 @@ namespace dc::game
                 size = fptosi(fishingRankData->size);
             if (size > 0)
             {
-                DrawMenuNumber(size, n + 254, i + 24, world().fishRecordTexture, screenRect, 1, alpha);
+                DrawMenuNumber(size, left + 254, i + 24, world().fishRecordTexture, screenRect, 1, alpha);
                 int height = screenRect->height;
                 int width = screenRect->width;
                 int w = width << 1;
                 y2 = screenRect->y;
-                DrawMenu2DSprite(world().fishRecordTexture, Rect(n + 254, i + 22, w, height), Rect(screenRect->x + width * 10, y2, w, height), alpha);
+                DrawMenu2DSprite(world().fishRecordTexture, Rect(left + 254, i + 22, w, height), Rect(screenRect->x + width * 10, y2, w, height), alpha);
                 if (line >= 0 && line < 10)
                 {
-                    AtoraNameMes->lines[line].x = n + 62;
+                    AtoraNameMes->lines[line].x = left + 62;
                     AtoraNameMes->lines[line].y = i + 20;
                 }
             }
@@ -1605,7 +1605,7 @@ namespace dc::game
         }
         for (int request = 0; turn(request < 24); request++)
         {
-            int n = 2;
+            int requestKind = 2;
             Pointer<CMapParts> partsTable = self->partsTable;
             partsTable[request].vtable->frameObjectOnOff(partsTable + request, "setuzoku", 2);
             Pointer<CMapParts> part = mapPartsRow->parts[request * 64];
@@ -1613,9 +1613,9 @@ namespace dc::game
             {
                 CMapParts_GetPosition(part, partPos);
                 if (self->partsInfo->requests[request] && partPos->y < 1.0f)
-                    n = 1;
+                    requestKind = 1;
                 partsTable = self->partsTable;
-                partsTable[request].vtable->frameObjectOnOff(partsTable + request, "setuzoku", n);
+                partsTable[request].vtable->frameObjectOnOff(partsTable + request, "setuzoku", requestKind);
             }
         }
     }
@@ -1652,11 +1652,11 @@ namespace dc::game
         copyBlock(values, 0x26af00, 96, 32);
         for (int i = 0; turn(i < 8); i++)
         {
-            int n = polys + i * 80;
-            memset(n, 0, 80);
+            int poly = polys + i * 80;
+            memset(poly, 0, 80);
             for (int i2 = 0; turn(i2 < 3); i2++)
-                sceVu0CopyVector(n + (i2 << 4), AddressOf(fishingPickUpPolyFrame, corners[int(*Pointer<uint32_t>(i2 * 4 + (i * 12 + bytes.address) + 240))]));
-            PlaneNormal(n + 48, n, n + 16, n + 32);
+                sceVu0CopyVector(poly + (i2 << 4), AddressOf(fishingPickUpPolyFrame, corners[int(*Pointer<uint32_t>(i2 * 4 + (i * 12 + bytes.address) + 240))]));
+            PlaneNormal(poly + 48, poly, poly + 16, poly + 32);
         }
         return 8;
     }
@@ -1690,16 +1690,16 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             Float x = Member(FishingRect, corners[0].x, (fishing_rect + i * 4).address);
-            Float f = vector.as<Float>()[i];
-            if (x < f)
+            Float first = vector.as<Float>()[i];
+            if (x < first)
                 return 1;
-            Float f2 = vector2.as<Float>()[i];
-            if (x < f2)
+            Float second = vector2.as<Float>()[i];
+            if (x < second)
                 return 1;
             x = Member(FishingRect, corners[1].x, uint32_t((fishing_rect + (i * 4 + 16)).address));
-            if (x > f)
+            if (x > first)
                 return 1;
-            if (x > f2)
+            if (x > second)
                 return 1;
         }
         Float fishingGetWaterLevel = 5.0f + FishingGetWaterLevel();
@@ -1769,17 +1769,17 @@ namespace dc::game
     DC_FUNCTION(0x240e80, "GetFP__5CFishFv", int, CFish_GetFP, (Pointer<CFish> self))
     {
         Float minSize = self->minSize;
-        Float f;
+        Float fishPoints;
         if (self->size < minSize)
         {
             Float minFP = Float(self->minFP);
-            f = minFP - 0.5f * (minFP * (minSize - self->size) / (minSize - 0.5f * minSize));
+            fishPoints = minFP - 0.5f * (minFP * (minSize - self->size) / (minSize - 0.5f * minSize));
         }
         else
         {
-            f = Float(self->minFP) + Float(self->maxFP - self->minFP) * (self->size - minSize) / (self->maxSize - minSize);
+            fishPoints = Float(self->minFP) + Float(self->maxFP - self->minFP) * (self->size - minSize) / (self->maxSize - minSize);
         }
-        return fptosi(f);
+        return fptosi(fishPoints);
     }
 
     // CFish::SetMotion(int, int): a leaf (no calls).

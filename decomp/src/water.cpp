@@ -58,8 +58,8 @@ namespace dc::game
             heightsA = Pointer<Float>(self->heightsB);
         }
         self->heights = heightsB;
-        Float f = self->ripple * self->ripple;
-        Float f2 = 2.0f * (1.0f - 2.0f * f);
+        Float rippleSquared = self->ripple * self->ripple;
+        Float centerWeight = 2.0f * (1.0f - 2.0f * rippleSquared);
         Float damping = self->damping;
         for (int i = 1; turn(i < self->rows - 1); i++)
         {
@@ -70,10 +70,10 @@ namespace dc::game
                 if (i2 >= columns - 1)
                     break;
                 loopTurned();
-                int n = i * columns;
-                Float f3 = heightsA[i2 + n];
-                Float f4 = heightsB[i2 + n];
-                heightsB[i2 + n] = (asFloat(*Pointer<uint32_t>(int((heightsA + (i2 + n)).address) - columns * 4)) + (heightsA[i2 + n - 1] + heightsA[i2 + n + 1] + heightsA[i2 + n + columns])) * f + (f2 * f3 - f4) - damping * (f3 - f4);
+                int rowStart = i * columns;
+                Float height = heightsA[i2 + rowStart];
+                Float heightBefore = heightsB[i2 + rowStart];
+                heightsB[i2 + rowStart] = (asFloat(*Pointer<uint32_t>(int((heightsA + (i2 + rowStart)).address) - columns * 4)) + (heightsA[i2 + rowStart - 1] + heightsA[i2 + rowStart + 1] + heightsA[i2 + rowStart + columns])) * rippleSquared + (centerWeight * height - heightBefore) - damping * (height - heightBefore);
                 i2++;
             }
         }
@@ -91,19 +91,19 @@ namespace dc::game
     // CWater::Shake(int, int, float): a leaf (no calls).
     DC_FUNCTION(0x161370, "Shake__6CWaterFiif", void, CWater_Shake, (Pointer<CWater> self, int row, int column, Float force))
     {
-        int n = row % self->rows;
-        int n2 = column % self->columns;
-        if (n <= 0)
-            n = 1;
-        if (n2 <= 0)
-            n2 = 1;
-        int n3 = self->rows - 2;
-        if (n3 < n)
-            n = n3;
-        n3 = self->columns - 2;
-        if (n3 < n2)
-            n2 = n3;
-        self->heights[n2 + (n * self->columns)] += force;
+        int rowNo = row % self->rows;
+        int columnNo = column % self->columns;
+        if (rowNo <= 0)
+            rowNo = 1;
+        if (columnNo <= 0)
+            columnNo = 1;
+        int lastInside = self->rows - 2;
+        if (lastInside < rowNo)
+            rowNo = lastInside;
+        lastInside = self->columns - 2;
+        if (lastInside < columnNo)
+            columnNo = lastInside;
+        self->heights[columnNo + (rowNo * self->columns)] += force;
     }
 
     // CWater::SetSize(int, int, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Align64,

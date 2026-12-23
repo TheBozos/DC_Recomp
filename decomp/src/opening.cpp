@@ -3211,7 +3211,7 @@ namespace dc::game
                     SetFrameAttr(loadMDSFile, 1);
                     int opMdsListA = w.opMdsListA;
                     w.opMdsListA = opMdsListA + 1;
-                    Pointer<CMapObject> object2 = CMap_SetObject2(OP_BuildingMap, opMdsListA, loadMDSFile, 0, 0);
+                    Pointer<CMapObject> object2(CMap_SetObject2(OP_BuildingMap, opMdsListA, loadMDSFile, 0, 0));
                     object2->index = 1;
                     object2->category = 5;
                     Float z = 10.0f * g_argValBuff_2[opScriptArgs].values[4];
@@ -3288,7 +3288,7 @@ namespace dc::game
                     SetFrameAttr(loadMDSFile, 1);
                     int opMdsListB = w.opMdsListB;
                     w.opMdsListB = opMdsListB + 1;
-                    Pointer<CMapObject> object2 = CMap_SetObject2(OP_BuildingMap2, opMdsListB, loadMDSFile, 0, 0);
+                    Pointer<CMapObject> object2(CMap_SetObject2(OP_BuildingMap2, opMdsListB, loadMDSFile, 0, 0));
                     object2->index = 1;
                     object2->category = 5;
                     Float z = 10.0f * g_argValBuff_2[opScriptArgs].values[4];

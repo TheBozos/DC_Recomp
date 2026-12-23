@@ -927,33 +927,33 @@ namespace dc::game
             set2DSprite3(vif1Packet, texture, dest, source, CScFader_Get(CFade, rand() % bytes[i]) & 255);
         }
         *source2 = {0, 0, 32, 32};
-        int n = rand();
-        int i = n & 15;
-        if (n < 0 && i)
+        int roll = rand();
+        int i = roll & 15;
+        if (roll < 0 && i)
             i -= 16;
         int y = fptosi(self->trailY0 + Float(i));
-        n = rand();
-        i = n & 7;
-        if (n < 0 && i)
+        int roll2 = rand();
+        i = roll2 & 7;
+        if (roll2 < 0 && i)
             i -= 8;
         *dest2 = {fptosi(8.0f + (self->trailX0 - Float(i))), y, 16, 16};
         int vif1Packet = GetVif1Packet();
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "pat02", -1);
-        n = rand();
-        i = n & 127;
-        if (n < 0 && i)
+        int roll3 = rand();
+        i = roll3 & 127;
+        if (roll3 < 0 && i)
             i -= 128;
         set2DSprite3(vif1Packet, texture, dest2, source2, CScFader_Get(CFade, i) & 255);
         *source3 = {0, 0, 32, 32};
         y = fptosi(self->trailY0 + Float(rand() % 24) - 6.0f);
-        n = rand();
-        i = n & 15;
-        if (n < 0 && i)
+        int roll4 = rand();
+        i = roll4 & 15;
+        if (roll4 < 0 && i)
             i -= 16;
         *dest3 = {fptosi(8.0f + (self->trailX0 - Float(i))), y, 16, 16};
         vif1Packet = GetVif1Packet();
         texture = CTextureManager_GetTexture2(TexManager, "pat02", -1);
-        n = rand();
+        int n = rand();
         i = n & 127;
         if (n < 0 && i)
             i -= 128;
@@ -971,9 +971,9 @@ namespace dc::game
             if (n < 0 && i)
                 i -= 16;
             y = fptosi(4.0f + (AddressOf(self, trailY0)[i2] + Float(i)));
-            int n2 = rand();
-            int i3 = n2 & 7;
-            if (n2 < 0 && i3)
+            int roll5 = rand();
+            int i3 = roll5 & 7;
+            if (roll5 < 0 && i3)
                 i3 -= 8;
             intRect->x = fptosi(8.0f + (AddressOf(self, trailX0)[i2] - Float(i3)));
             intRect->y = y;

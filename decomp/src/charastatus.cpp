@@ -79,11 +79,11 @@ namespace dc::game
                 int x = values[i * 2];
                 int y = values[i * 2 + 1];
                 *source = {216, 0, 40, 20};
-                int i2 = 0;
-                while (turn(i2 < 2))
+                int count = 0;
+                while (turn(count < 2))
                 {
                     DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y, source->w, source->h), source, 128);
-                    i2++;
+                    count++;
                     y -= 20;
                     source->x -= 40;
                 }

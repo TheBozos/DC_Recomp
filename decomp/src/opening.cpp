@@ -972,8 +972,8 @@ namespace dc::game
         Frame<0x60> frame;
         Pointer<FVector> pos(frame + 0x20);
         Pointer<FVector> soundPos(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
-        Pointer<FVector> vector3(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
         World &w = world();
         if (!w.opASoundStarted[0])
         {
@@ -1103,8 +1103,8 @@ namespace dc::game
                 w.opASound[4] = opASound;
             }
         }
-        *vector2 = FVector{0.0f, 0.0f, 0.0f, 0.0f};
-        OpSetVolPanSE(vector2, 200.0f, 500.0f, 15, 16, 20);
+        *vector = FVector{0.0f, 0.0f, 0.0f, 0.0f};
+        OpSetVolPanSE(vector, 200.0f, 500.0f, 15, 16, 20);
         if (!w.opASoundStarted[5])
         {
             w.opASound[5] = 0;
@@ -1133,8 +1133,8 @@ namespace dc::game
         }
         else if (opScript().step != 44)
         {
-            *vector3 = FVector{0.0f, 50.0f, 0.0f, 0.0f};
-            OpSetVolPanSE(vector3, 100.0f, 400.0f, 15, 16, 28);
+            *vector2 = FVector{0.0f, 50.0f, 0.0f, 0.0f};
+            OpSetVolPanSE(vector2, 100.0f, 400.0f, 15, 16, 28);
         }
         if (!w.opASoundStarted[8])
         {
@@ -1310,7 +1310,7 @@ namespace dc::game
         World &w = world();
         static constexpr int kVolumes0[] = {15, 14, 13, 12};
         // The volumes' calls: the channel and its return.
-        uint32_t n = 0;
+        uint32_t count = 0;
         // CCharacter::LoadPackData(chara, the load buffer, its name, its allocator, 0).
         do
         {
@@ -1318,9 +1318,9 @@ namespace dc::game
         copyBlock(values, 0x1ddae90, 108, 32);
         do
         {
-            *Pointer<uint32_t>(frame + 0 + (n * 12 + 96)) = GetPackFile2(w.readBuffer, n * 16 + Address("b0403.img").address, 0);
-            n++;
-        } while (n < 8);
+            *Pointer<uint32_t>(frame + 0 + (count * 12 + 96)) = GetPackFile2(w.readBuffer, count * 16 + Address("b0403.img").address, 0);
+            count++;
+        } while (count < 8);
         CTextureManager_LoadTextureBlock2(TexManager, -1, values);
         copyBlock(bytes, 0x1ddaf00, 320, 32);
         CFrameAttr_construct(frameAttributes);
@@ -1385,7 +1385,7 @@ namespace dc::game
         CSound_SetReverb(CSnd, 0, 4, 30);
         CSound_SetReverb(CSnd, 1, 2, 5);
         CSound_LoadSoundFileFromPack(CSnd, "o04b.txt", w.readBuffer);
-        n = 0;
+        uint32_t n = 0;
         for (;;)
         {
             CSound_SetVol(CSnd, kVolumes0[int(n)], 256);
@@ -1698,8 +1698,8 @@ namespace dc::game
                     CCamera_GetRef(OP_MainCamera, ref);
                     if (w.opCMotion[2] < 100.0f)
                         w.opCMotion[2] += 0.5f;
-                    int n = rand();
-                    ref->y += Float(n % 10) / w.opCMotion[2];
+                    int roll = rand();
+                    ref->y += Float(roll % 10) / w.opCMotion[2];
                     CCamera_SetRef(OP_MainCamera, ref);
                 }
                 w.opCMotion[1] = 0.5f;
@@ -2028,12 +2028,12 @@ namespace dc::game
         Pointer<FrameAttributes> frameAttributes3(frame + 0x130);
         Pointer<uint32_t> values(frame + 0x190);
         Pointer<uint32_t> rotation(frame + 0x1a0);
-        Pointer<uint32_t> values3(frame + 0x1b0);
+        Pointer<uint32_t> values2(frame + 0x1b0);
         Pointer<uint32_t> rotation2(frame + 0x1c0);
-        Pointer<uint32_t> values5(frame + 0x1d0);
+        Pointer<uint32_t> values3(frame + 0x1d0);
         Pointer<uint32_t> rotation3(frame + 0x1e0);
-        Pointer<uint32_t> values7(frame + 0x1f0);
-        Pointer<uint32_t> values8(frame + 0x200);
+        Pointer<uint32_t> values4(frame + 0x1f0);
+        Pointer<uint32_t> values5(frame + 0x200);
         World &w = world();
         do
         {
@@ -2111,10 +2111,10 @@ namespace dc::game
         CObjectFrame_SetFrame(OP_NornMapObj3 + 1, model2, 0);
         OP_NornMapObj3[1].index = 0;
         OP_NornMapObj3[1].category = 0;
-        values3[0] = 0;
-        values3[1] = 0;
-        values3[2] = 0;
-        callAt<void>(OP_NornMapObj3[1].vtable->setPositionVec, OP_NornMapObj3 + 1, values3, 0);
+        values2[0] = 0;
+        values2[1] = 0;
+        values2[2] = 0;
+        callAt<void>(OP_NornMapObj3[1].vtable->setPositionVec, OP_NornMapObj3 + 1, values2, 0);
         rotation2[0] = 0;
         rotation2[1] = 0;
         rotation2[2] = 0;
@@ -2125,8 +2125,8 @@ namespace dc::game
         OP_NornMapObj3[2].index = 0;
         OP_NornMapObj3[2].category = 0;
         for (int i = 0; i < 3; i++)
-            values5[i] = *Pointer<uint32_t>(4 * i + 0x2a1b7c);
-        callAt<void>(OP_NornMapObj3[2].vtable->setPositionVec, OP_NornMapObj3 + 2, values5, 0);
+            values3[i] = *Pointer<uint32_t>(4 * i + 0x2a1b7c);
+        callAt<void>(OP_NornMapObj3[2].vtable->setPositionVec, OP_NornMapObj3 + 2, values3, 0);
         for (int i = 0; i < 3; i++)
             rotation3[i] = *Pointer<uint32_t>(4 * i + 0x2a1b88);
         OP_NornMapObj3[2].vtable->setRotationVec(OP_NornMapObj3 + 2, rotation3);
@@ -2135,14 +2135,14 @@ namespace dc::game
         CObjectFrame_SetFrame(OP_NornMapObj3 + 3, model4, 0);
         OP_NornMapObj3[3].index = 0;
         OP_NornMapObj3[3].category = 0;
-        values7[0] = 0;
-        values7[1] = 0;
-        values7[2] = 0;
-        callAt<void>(OP_NornMapObj3[3].vtable->setPositionVec, OP_NornMapObj3 + 3, values7, 0);
-        values8[0] = 0;
-        values8[1] = 0;
-        values8[2] = 0;
-        OP_NornMapObj3[3].vtable->setRotationVec(OP_NornMapObj3 + 3, values8);
+        values4[0] = 0;
+        values4[1] = 0;
+        values4[2] = 0;
+        callAt<void>(OP_NornMapObj3[3].vtable->setPositionVec, OP_NornMapObj3 + 3, values4, 0);
+        values5[0] = 0;
+        values5[1] = 0;
+        values5[2] = 0;
+        OP_NornMapObj3[3].vtable->setRotationVec(OP_NornMapObj3 + 3, values5);
         CSound_SetReverb(CSnd, 0, 4, 50);
         CSound_SetReverb(CSnd, 1, 4, 5);
         CSound_LoadSoundFileFromPack(CSnd, "o03b.txt", w.readBuffer);
@@ -2228,9 +2228,9 @@ namespace dc::game
         if (flag)
         {
             CCamera_GetRef(OP_MainCamera, ref);
+            int roll = rand();
+            ref->x += Float(roll % w.opAShake) / 10.0f;
             int n = rand();
-            ref->x += Float(n % w.opAShake) / 10.0f;
-            n = rand();
             ref->y += Float(n % w.opAShake) / 10.0f;
             n = rand();
             ref->z += Float(n % w.opAShake) / 10.0f;
@@ -2279,8 +2279,8 @@ namespace dc::game
             LoadMotionData();
         copyBlock(values, 0x1dd66a0, 92, 16);
         Pointer<CCharacter> character;
-        Float f;
-        Float f2;
+        Float x;
+        Float y;
         for (int actor = 0; turn(actor < 8); actor++)
         {
             if (g_CScript->actors[actor].on && g_CScript->actors[actor].onDancer)
@@ -2304,17 +2304,17 @@ namespace dc::game
                                 angle += 6.28f;
                             Float angle2 = atan2f(lWMatrix->m20, lWMatrix->m22);
                             character = OpChara + actor;
-                            f = angle;
-                            f2 = angle2;
+                            x = angle;
+                            y = angle2;
                         }
                         else
                         {
                             Float angle = atan2f(lWMatrix->m20, lWMatrix->m22);
                             character = OpChara + actor;
-                            f = 0.0f;
-                            f2 = angle;
+                            x = 0.0f;
+                            y = angle;
                         }
-                        CCharacter_SetRotation3(character, f, f2, 0.0f);
+                        CCharacter_SetRotation3(character, x, y, 0.0f);
                     }
                     if (actor == 2 && opScript().step == 36)
                     {
@@ -2888,9 +2888,9 @@ namespace dc::game
         {
             CTextureManager_ReloadTexture(TexManager, 0, 7);
             Float opATitleScale = asFloat(world().opATitleScale);
-            int n = fptosi(128.0f - opATitleScale / 4.0f);
-            if (n < 0)
-                n = 0;
+            int alpha = fptosi(128.0f - opATitleScale / 4.0f);
+            if (alpha < 0)
+                alpha = 0;
             *source = {0, 0, 128, 128};
             Float h = 128.0f + opATitleScale;
             fptosi(h);
@@ -2900,7 +2900,7 @@ namespace dc::game
             fptosi(y);
             *dest = {fptosi(272.0f - f), fptosi(y), fptosi(h), fptosi(h)};
             int vif1Packet = GetVif1Packet();
-            set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "ex", -1), dest, source, n & 255);
+            set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "ex", -1), dest, source, alpha & 255);
             if (!world().opATitleGrowing)
             {
                 opATitleScale = asFloat(world().opATitleScale);
@@ -3178,15 +3178,15 @@ namespace dc::game
                 frames = loadMDSFile;
                 CFrame_SetAttr(loadMDSFile, frameAttributes, 1, 64);
                 SetFrameAttr(loadMDSFile, 1);
-                Pointer<CMapObject> object2 = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
+                Pointer<CMapObject> object = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
                 Float z = 10.0f * g_argValBuff_2[opScriptArgs].values[4];
                 Float y = 10.0f * g_argValBuff_2[opScriptArgs].values[3];
                 *position = {10.0f * g_argValBuff_2[opScriptArgs].values[2], y, z};
-                object2->vtable->setPositionVec(object2, position);
+                object->vtable->setPositionVec(object, position);
                 y = 3.1415927f * g_argValBuff_2[opScriptArgs].values[6] / 180.0f;
                 z = 3.1415927f * g_argValBuff_2[opScriptArgs].values[7] / 180.0f;
                 *rotation = {3.1415927f * g_argValBuff_2[opScriptArgs].values[5] / 180.0f, y, z};
-                object2->vtable->setRotationVec(object2, rotation);
+                object->vtable->setRotationVec(object, rotation);
             }
             if (teigiSky().tagId == fptosi(g_argValBuff_2[opScriptArgs].values[0]))
             {
@@ -3211,17 +3211,17 @@ namespace dc::game
                     SetFrameAttr(loadMDSFile, 1);
                     int opMdsListA = w.opMdsListA;
                     w.opMdsListA = opMdsListA + 1;
-                    Pointer<CMapObject> object2(CMap_SetObject2(OP_BuildingMap, opMdsListA, loadMDSFile, 0, 0));
-                    object2->index = 1;
-                    object2->category = 5;
+                    Pointer<CMapObject> object(CMap_SetObject2(OP_BuildingMap, opMdsListA, loadMDSFile, 0, 0));
+                    object->index = 1;
+                    object->category = 5;
                     Float z = 10.0f * g_argValBuff_2[opScriptArgs].values[4];
                     Float y = 10.0f * g_argValBuff_2[opScriptArgs].values[3];
                     *position2 = {10.0f * g_argValBuff_2[opScriptArgs].values[2], y, z};
-                    object2.as<CObjectFrame>()->vtable->setPositionVec(object2, position2);
+                    object.as<CObjectFrame>()->vtable->setPositionVec(object, position2);
                     y = 3.1415927f * g_argValBuff_2[opScriptArgs].values[6] / 180.0f;
                     z = 3.1415927f * g_argValBuff_2[opScriptArgs].values[7] / 180.0f;
                     *rotation2 = {3.1415927f * g_argValBuff_2[opScriptArgs].values[5] / 180.0f, y, z};
-                    object2.as<CObjectFrame>()->vtable->setRotationVec(object2, rotation2);
+                    object.as<CObjectFrame>()->vtable->setRotationVec(object, rotation2);
                 }
                 else
                 {
@@ -3288,17 +3288,17 @@ namespace dc::game
                     SetFrameAttr(loadMDSFile, 1);
                     int opMdsListB = w.opMdsListB;
                     w.opMdsListB = opMdsListB + 1;
-                    Pointer<CMapObject> object2(CMap_SetObject2(OP_BuildingMap2, opMdsListB, loadMDSFile, 0, 0));
-                    object2->index = 1;
-                    object2->category = 5;
+                    Pointer<CMapObject> object(CMap_SetObject2(OP_BuildingMap2, opMdsListB, loadMDSFile, 0, 0));
+                    object->index = 1;
+                    object->category = 5;
                     Float z = 10.0f * g_argValBuff_2[opScriptArgs].values[4];
                     Float y = 10.0f * g_argValBuff_2[opScriptArgs].values[3];
                     *vector = {10.0f * g_argValBuff_2[opScriptArgs].values[2], y, z};
-                    object2.as<CObjectFrame>()->vtable->setPositionVec(object2, vector);
+                    object.as<CObjectFrame>()->vtable->setPositionVec(object, vector);
                     y = 3.1415927f * g_argValBuff_2[opScriptArgs].values[6] / 180.0f;
                     z = 3.1415927f * g_argValBuff_2[opScriptArgs].values[7] / 180.0f;
                     *vector2 = {3.1415927f * g_argValBuff_2[opScriptArgs].values[5] / 180.0f, y, z};
-                    object2.as<CObjectFrame>()->vtable->setRotationVec(object2, vector2);
+                    object.as<CObjectFrame>()->vtable->setRotationVec(object, vector2);
                 }
                 else
                 {
@@ -4302,12 +4302,12 @@ namespace dc::game
                 int opCBeamPoint = w.opCBeamPoint - 1;
                 if (opCBeamPoint != 2 && opCBeamPoint != 3)
                 {
-                    int n = AddressOf(CBeem, points[beamPoint * 108]).address;
-                    sceVu0CopyVector(n + 960, pos2);
+                    int address = AddressOf(CBeem, points[beamPoint * 108]).address;
+                    sceVu0CopyVector(address + 960, pos2);
                     Member(CMajinBeem, speed, uint32_t(beamPoint * 1728 + AddressOf(CBeem, speed).address)) = speed;
                     for (int i = 0; turn(i < 60); i++)
                     {
-                        sceVu0CopyVector(n + (i << 4), pos);
+                        sceVu0CopyVector(address + (i << 4), pos);
                         Member(CMajinBeem, phase, uint32_t(beamPoint * 1728 + AddressOf(CBeem, phase).address)) = 0;
                         CBeem->ages[i + beamPoint * 432] = 0 - i;
                         CBeem->alphas[i + beamPoint * 432] = 128.0f - Float(i << 1);
@@ -4324,12 +4324,12 @@ namespace dc::game
                 }
                 else
                 {
-                    int n = AddressOf(CBeem, points[beamPoint * 108]).address;
-                    sceVu0CopyVector(n + 960, pos2);
+                    int address = AddressOf(CBeem, points[beamPoint * 108]).address;
+                    sceVu0CopyVector(address + 960, pos2);
                     Member(CMajinBeem, speed, uint32_t(beamPoint * 1728 + AddressOf(CBeem, speed).address)) = speed;
                     for (int i = 0; turn(i < 60); i++)
                     {
-                        sceVu0CopyVector(n + (i << 4), pos);
+                        sceVu0CopyVector(address + (i << 4), pos);
                         Member(CMajinBeem, phase, uint32_t(beamPoint * 1728 + AddressOf(CBeem, phase).address)) = 0;
                         CBeem->ages[i + beamPoint * 432] = 0 - i;
                         CBeem->alphas[i + beamPoint * 432] = 128.0f - Float(i << 1);
@@ -4347,13 +4347,13 @@ namespace dc::game
             }
             else
             {
-                int n = AddressOf(CBeem, points[beamPoint * 108]).address;
-                int n2 = (beamPoint << 4) + g_CScript.address;
-                sceVu0CopyVector(n + 960, n2 + 1440);
+                int address = AddressOf(CBeem, points[beamPoint * 108]).address;
+                int address2 = (beamPoint << 4) + g_CScript.address;
+                sceVu0CopyVector(address + 960, address2 + 1440);
                 Member(CMajinBeem, speed, uint32_t(beamPoint * 1728 + AddressOf(CBeem, speed).address)) = speed;
                 for (int i = 0; turn(i < 60); i++)
                 {
-                    sceVu0CopyVector(n + (i << 4), n2 + 1392);
+                    sceVu0CopyVector(address + (i << 4), address2 + 1392);
                     Member(CMajinBeem, phase, uint32_t(beamPoint * 1728 + AddressOf(CBeem, phase).address)) = 0;
                     CBeem->ages[i + beamPoint * 432] = 0 - i;
                     CBeem->alphas[i + beamPoint * 432] = 128.0f - Float(i << 1);
@@ -4675,10 +4675,10 @@ namespace dc::game
             OP_NornMapObj[i].vtable->setRotationVec(OP_NornMapObj + i, rotation);
             OP_NornMapObj[i].vtable->frameObjectOnOff(OP_NornMapObj + i, "win1", 0);
             OP_NornMapObj[i].vtable->frameObjectOnOff(OP_NornMapObj + i, "light1", 0);
-            int word = Member(OpMapLoadFrame, places[0].word04, int(AddressOf(opMapLoadFrame, places[i].word04).address));
-            if (word)
+            int file2 = Member(OpMapLoadFrame, places[0].word04, int(AddressOf(opMapLoadFrame, places[i].word04).address));
+            if (file2)
             {
-                LoadFile(word, w.readBuffer, 0);
+                LoadFile(file2, w.readBuffer, 0);
                 OP_NornMapObj[i].shadowFrame = LoadMDSFile2(w.readBuffer, MapDataBuffer, 14, 0, 0).as<CFrame>();
                 OP_NornMapObj[i].shadowY = -20.0f;
             }
@@ -4770,10 +4770,10 @@ namespace dc::game
             OP_NornMapObj[i].vtable->setRotationVec(OP_NornMapObj + i, rotation);
             OP_NornMapObj[i].vtable->frameObjectOnOff(OP_NornMapObj + i, "win1", 0);
             OP_NornMapObj[i].vtable->frameObjectOnOff(OP_NornMapObj + i, "light1", 0);
-            int word = Member(OpMapLoad2Frame, places[0].word04, int(AddressOf(opMapLoad2Frame, places[i].word04).address));
-            if (word)
+            int file2 = Member(OpMapLoad2Frame, places[0].word04, int(AddressOf(opMapLoad2Frame, places[i].word04).address));
+            if (file2)
             {
-                LoadFile(word, w.readBuffer, 0);
+                LoadFile(file2, w.readBuffer, 0);
                 OP_NornMapObj[i].shadowFrame = LoadMDSFile2(w.readBuffer, MapDataBuffer, 14, 0, 0).as<CFrame>();
                 OP_NornMapObj[i].shadowY = -20.0f;
             }
@@ -4918,329 +4918,329 @@ namespace dc::game
         {
             int flag = 0;
             int next = skipSpace_title(teigiBuff, skipSpace_title2);
-            int skipSpace_title4 = next;
+            int skipSpace_title3 = next;
             if (!memcmp(teigiBuff + next, "GRD_IMG", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_GRD_IMG_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_GRD_IMG_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "BLD_IMG", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "BLD_IMG", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_BLD_IMG);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_BLD_IMG);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "SKY_IMG", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "SKY_IMG", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_SKY_IMG);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_SKY_IMG);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "GND", 3))
+            if (!memcmp(teigiBuff + skipSpace_title3, "GND", 3))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 3), TEIGI_GRD_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 3), TEIGI_GRD_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            int n = (teigiBuff + skipSpace_title4).address;
-            if (!memcmp(n, "BLD", 3) && memcmp(n, "BLD_IMG", 7))
+            int address = (teigiBuff + skipSpace_title3).address;
+            if (!memcmp(address, "BLD", 3) && memcmp(address, "BLD_IMG", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 3), TEIGI_BLD);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 3), TEIGI_BLD);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "LOD", 3))
+            if (!memcmp(teigiBuff + skipSpace_title3, "LOD", 3))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 3), TEIGI_LOD);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 3), TEIGI_LOD);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "SKY", 3))
+            if (!memcmp(teigiBuff + skipSpace_title3, "SKY", 3))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 3), TEIGI_SKY);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 3), TEIGI_SKY);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "FOG", 3))
+            if (!memcmp(teigiBuff + skipSpace_title3, "FOG", 3))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 3), TEIGI_FOG_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 3), TEIGI_FOG_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "CRD", 3))
+            if (!memcmp(teigiBuff + skipSpace_title3, "CRD", 3))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 3), TEIGI_CRD);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 3), TEIGI_CRD);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "AMBIENT", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "AMBIENT", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_AMBIENT_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_AMBIENT_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "LIGHT_C", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "LIGHT_C", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_LIGHT_COL);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_LIGHT_COL);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "FARCLIP", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "FARCLIP", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_FARCLIP);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_FARCLIP);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "BG_COL2", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "BG_COL2", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 6), TEIGI_BG_COL2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 6), TEIGI_BG_COL2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "BG_COL", 6))
+            if (!memcmp(teigiBuff + skipSpace_title3, "BG_COL", 6))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 6), TEIGI_BG_COL_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 6), TEIGI_BG_COL_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "NORMALCLIP_OFF", 14))
+            if (!memcmp(teigiBuff + skipSpace_title3, "NORMALCLIP_OFF", 14))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 14), TEIGI_NORMALCLIP_OFF);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 14), TEIGI_NORMALCLIP_OFF);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "RUN_SPEED", 9))
+            if (!memcmp(teigiBuff + skipSpace_title3, "RUN_SPEED", 9))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 9), TEIGI_RUN_SPEED_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 9), TEIGI_RUN_SPEED_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "EDIT_FOG", 8))
+            if (!memcmp(teigiBuff + skipSpace_title3, "EDIT_FOG", 8))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 8), TEIGI_EDIT_FOG);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 8), TEIGI_EDIT_FOG);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "WATER_SET", 9))
+            if (!memcmp(teigiBuff + skipSpace_title3, "WATER_SET", 9))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 9), TEIGI_WATER_SET);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 9), TEIGI_WATER_SET);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "WATER_RGB", 9))
+            if (!memcmp(teigiBuff + skipSpace_title3, "WATER_RGB", 9))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 9), TEIGI_WATER_RGB);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 9), TEIGI_WATER_RGB);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "WATER_PARAM", 11))
+            if (!memcmp(teigiBuff + skipSpace_title3, "WATER_PARAM", 11))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 11), TEIGI_WATER_PARAM);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 11), TEIGI_WATER_PARAM);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "LEVEL_FAR", 9))
+            if (!memcmp(teigiBuff + skipSpace_title3, "LEVEL_FAR", 9))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 9), TEIGI_LEVEL_FAR);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 9), TEIGI_LEVEL_FAR);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "DebugFlag", 9))
+            if (!memcmp(teigiBuff + skipSpace_title3, "DebugFlag", 9))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 9), TEIGI_DebugFlag_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 9), TEIGI_DebugFlag_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "AnimeSpeed", 10))
+            if (!memcmp(teigiBuff + skipSpace_title3, "AnimeSpeed", 10))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 10), TEIGI_AnimeSpeed);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 10), TEIGI_AnimeSpeed);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "UPER", 4))
+            if (!memcmp(teigiBuff + skipSpace_title3, "UPER", 4))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 4), TEIGI_UPER);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 4), TEIGI_UPER);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "UPR_IMG", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "UPR_IMG", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_UPR_IMG);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_UPR_IMG);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "PLIGHT", 6))
+            if (!memcmp(teigiBuff + skipSpace_title3, "PLIGHT", 6))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 6), TEIGI_PLIGHT);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 6), TEIGI_PLIGHT);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "ADD_CRD", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "ADD_CRD", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_ADD_CRD);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_ADD_CRD);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "DEF_PATS", 8))
+            if (!memcmp(teigiBuff + skipSpace_title3, "DEF_PATS", 8))
             {
-                skipSpace_title4 = skipSpace_title(teigiBuff, skipSpace_title4 + 8);
+                skipSpace_title3 = skipSpace_title(teigiBuff, skipSpace_title3 + 8);
                 g_argValBuff_2[int(w.opScriptArgs)].values[0] = Float(int(*TEIGI_DEF_PATS_2));
                 flag = 1;
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "DEF_ENDS", 8))
+            if (!memcmp(teigiBuff + skipSpace_title3, "DEF_ENDS", 8))
             {
-                skipSpace_title4 = skipSpace_title(teigiBuff, skipSpace_title4 + 8);
+                skipSpace_title3 = skipSpace_title(teigiBuff, skipSpace_title3 + 8);
                 g_argValBuff_2[int(w.opScriptArgs)].values[0] = Float(int(*TEIGI_DEF_ENDS_2));
                 flag = 1;
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "PT_BASE", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "PT_BASE", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_PT_BASE_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_PT_BASE_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "MAPD", 4))
+            if (!memcmp(teigiBuff + skipSpace_title3, "MAPD", 4))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 4), TEIGI_MAPD);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 4), TEIGI_MAPD);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "PT_COLS", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "PT_COLS", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_PT_COLS_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_PT_COLS_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "PT_FIRE", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "PT_FIRE", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_PT_FIRE_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_PT_FIRE_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "PT_WATER", 8))
+            if (!memcmp(teigiBuff + skipSpace_title3, "PT_WATER", 8))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 8), TEIGI_PT_WATER_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 8), TEIGI_PT_WATER_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "S_VOLUME", 8))
+            if (!memcmp(teigiBuff + skipSpace_title3, "S_VOLUME", 8))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 8), TEIGI_S_VOLUME);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 8), TEIGI_S_VOLUME);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "PROJECTION", 10))
+            if (!memcmp(teigiBuff + skipSpace_title3, "PROJECTION", 10))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 10), TEIGI_PROJECTION);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 10), TEIGI_PROJECTION);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "OBJ_ROT", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "OBJ_ROT", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_OBJ_ROT);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_OBJ_ROT);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "MAPINFO", 7))
+            if (!memcmp(teigiBuff + skipSpace_title3, "MAPINFO", 7))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 7), TEIGI_MAPINFO);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 7), TEIGI_MAPINFO);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "FIRE_IMG", 8))
+            if (!memcmp(teigiBuff + skipSpace_title3, "FIRE_IMG", 8))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 8), TEIGI_FIRE_IMG_2);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 8), TEIGI_FIRE_IMG_2);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
-            if (!memcmp(teigiBuff + skipSpace_title4, "FIRE", 4))
+            if (!memcmp(teigiBuff + skipSpace_title3, "FIRE", 4))
             {
-                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title4 + 4), TEIGI_FIRE);
+                int argEnd = checkArg_title(teigiBuff, skipSpace_title(teigiBuff, skipSpace_title3 + 4), TEIGI_FIRE);
                 if (argEnd != -1)
                     flag = 1;
-                skipSpace_title4 = skipSpace_title(teigiBuff, argEnd);
+                skipSpace_title3 = skipSpace_title(teigiBuff, argEnd);
                 w.opScriptArgs++;
             }
             if (!flag)
                 game_exit2(-1);
-            skipSpace_title2 = skipSpace_title(teigiBuff, skipSpace_title4);
+            skipSpace_title2 = skipSpace_title(teigiBuff, skipSpace_title3);
         }
     }
 
@@ -5503,9 +5503,9 @@ namespace dc::game
                 g_CScript->actors[actor].talkTime = talkTime - motionSpeed;
                 if (g_CScript->actors[actor].talking && !(fptosi(100.0f * g_CScript->actors[actor].talkTime) % 6))
                 {
-                    int n = rand();
-                    int mouthCell = n & 3;
-                    if (n < 0 && mouthCell)
+                    int roll = rand();
+                    int mouthCell = roll & 3;
+                    if (roll < 0 && mouthCell)
                         mouthCell -= 4;
                     g_CScript->actors[actor].mouthCell = mouthCell;
                 }
@@ -5554,9 +5554,9 @@ namespace dc::game
                 g_CScript->actors[actor].talkTime = talkTime - opScript().motionSpeed;
                 if (g_CScript->actors[actor].talking && !(fptosi(100.0f * g_CScript->actors[actor].talkTime) % 6))
                 {
-                    int n = rand();
-                    int mouthCell = n & 3;
-                    if (n < 0 && mouthCell)
+                    int roll = rand();
+                    int mouthCell = roll & 3;
+                    if (roll < 0 && mouthCell)
                         mouthCell -= 4;
                     g_CScript->actors[actor].mouthCell = mouthCell;
                 }

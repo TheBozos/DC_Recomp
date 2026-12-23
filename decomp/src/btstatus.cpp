@@ -488,24 +488,24 @@ namespace dc::game
         if (water < 0.15f * waterMax)
             btAlarmAlpha3 = w.btAlarmAlpha;
         set2DSprite3(0, texture, Rect(32, y + 34, 18, 20), Rect(100, 132, 18, 20), btAlarmAlpha3 & 255);
-        int n11 = fptosi(waterMax) / 10;
-        for (int i2 = 0; turn(i2 < n11); i2++)
+        int count = fptosi(waterMax) / 10;
+        for (int i2 = 0; turn(i2 < count); i2++)
         {
             set2DSprite3(0, texture, Rect(i2 * 18 + 50, y + 34, 18, 20), Rect(100, 152, 18, 20), btAlarmAlpha3 & 255);
         }
         if (fptosi(waterMax) % 10)
         {
-            set2DSprite3(0, texture, Rect(n11 * 18 + 50, y + 34, 18, 20), Rect(100, 172, 24, 20), btAlarmAlpha3 & 255);
+            set2DSprite3(0, texture, Rect(count * 18 + 50, y + 34, 18, 20), Rect(100, 172, 24, 20), btAlarmAlpha3 & 255);
         }
-        int n12 = fptosi(water) / 10;
-        for (int i2 = 0; turn(i2 < n12); i2++)
+        int count2 = fptosi(water) / 10;
+        for (int i2 = 0; turn(i2 < count2); i2++)
         {
             set2DSprite3(0, texture, Rect(i2 * 18 + 51, y + 34, 16, 20), Rect(0, 72, 16, 20), 80);
         }
         int n13 = fptosi(water) % 10;
         if (n13)
         {
-            set2DSprite3(0, texture, Rect(n12 * 18 + 51, y + 34, 16, 20), Rect((3 - fptosi(Float(n13) / 2.5f)) << 4, 72, 16, 20), 80);
+            set2DSprite3(0, texture, Rect(count2 * 18 + 51, y + 34, 16, 20), Rect((3 - fptosi(Float(n13) / 2.5f)) << 4, 72, 16, 20), 80);
         }
         if (!w.statusPulseASet)
         {

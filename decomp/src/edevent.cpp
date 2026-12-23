@@ -100,7 +100,7 @@ namespace dc::game
         if (w.edMapFlag[0])
             return;
         Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
-        Pointer<CFrame> word = w.edExchangeInfo.itemBoxModel;
+        Pointer<CFrame> frame2 = w.edExchangeInfo.itemBoxModel;
         Pointer<C3DSprite> word2 = w.edExchangeInfo.effect;
         Pointer<EdEventPoint> point = points;
         if (!w.edEventSpinStarted)
@@ -159,11 +159,11 @@ namespace dc::game
                         continue;
                     GetPosRot(partsObject, local, posRot);
                 }
-                if (point->kind == 2 && word)
+                if (point->kind == 2 && frame2)
                 {
-                    CFrame_SetPosition(word, local);
-                    CFrame_SetRotation(word, 0.0f, posRot->y, 0.0f);
-                    MGDraw(word);
+                    CFrame_SetPosition(frame2, local);
+                    CFrame_SetRotation(frame2, 0.0f, posRot->y, 0.0f);
+                    MGDraw(frame2);
                 }
                 if (point->kind == 3)
                 {
@@ -1067,9 +1067,9 @@ namespace dc::game
         Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         Pointer<EdEventPoint> point = edEventPoint;
         Float x = -1.0f;
-        int i = 0;
+        int count = 0;
         Float distVector;
-        for (; turn(i < eventPointsNum); i++, point++)
+        for (; turn(count < eventPointsNum); count++, point++)
         {
             if (CheckEventPoint(point, now))
             {

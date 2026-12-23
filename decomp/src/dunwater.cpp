@@ -289,15 +289,15 @@ namespace dc::game
         {
             if (self->treasureBoxes[chest].used)
             {
-                int n = int(AddressOf(self, treasureBoxes[chest].posX).address);
-                Float distance = DistVector2(n, a1);
+                int address = int(AddressOf(self, treasureBoxes[chest].posX).address);
+                Float distance = DistVector2(address, a1);
                 if (distance <= 160.0f * self->viewLevel)
                 {
                     if (self->treasureBoxes[chest].type != 1)
                     {
                         if (!self->treasureBoxes[chest].type)
                         {
-                            CFrame_SetPosition(self->treasureBoxModel0, n);
+                            CFrame_SetPosition(self->treasureBoxModel0, address);
                             sceVu0CopyVector(position, self->treasureBoxModel0 + 544);
                             position->y += 8.0f;
                             position->z -= 5.0f;
@@ -309,7 +309,7 @@ namespace dc::game
                     }
                     else
                     {
-                        CFrame_SetPosition(self->treasureBoxModel1, n);
+                        CFrame_SetPosition(self->treasureBoxModel1, address);
                         sceVu0CopyVector(position, self->treasureBoxModel1 + 544);
                         position->y += 3.0f;
                         position->z -= 3.0f;

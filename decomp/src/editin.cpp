@@ -309,7 +309,7 @@ namespace dc::game
             EdEventBackSpriteDraw();
         if (w.interiorGameMode == 4)
             EdDrawItem();
-        Pointer<EdEventInfo> edEventInfo2(nullptr);
+        Pointer<EdEventInfo> edEventInfo(nullptr);
         int n = 3;
         int n2 = values.address;
         if (EdCheckViewMode())
@@ -324,10 +324,10 @@ namespace dc::game
         }
         if (interiorGameMode == 4)
         {
-            edEventInfo2 = g_EdEventInfo;
+            edEventInfo = g_EdEventInfo;
             n = 3;
         }
-        EdDrawCharacter(w.interiorChara, n, 10, EdVillager, n2, 1, edEventInfo2);
+        EdDrawCharacter(w.interiorChara, n, 10, EdVillager, n2, 1, edEventInfo);
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 24);
         *pos = {0.0f, 0.0f, 0.0f, 0.0f};
         if (w.interiorGameMode != 5 || !w.edPaused)
@@ -677,7 +677,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x100);
         Pointer<FVector3> velocity2(frame + 0x200);
         Pointer<FVector3> velocity3(frame + 0x210);
-        Pointer<int> value(frame + 0x22c);
+        Pointer<int> out(frame + 0x22c);
         World &w = world();
         if (!EdSystemMesCheck() && !EdCheckItemOver())
             EdSetKeyMode(65535);
@@ -832,9 +832,9 @@ namespace dc::game
                         break;
                 }
                 EdASetViewAngle(angle, pitch);
-                *value = 0;
+                *out = 0;
                 int viewMode = EdCheckViewMode();
-                int talkResult = EdTalkMode(w.interiorChara, 0, viewMode, value);
+                int talkResult = EdTalkMode(w.interiorChara, 0, viewMode, out);
                 if (talkResult)
                 {
                     if (talkResult == 2)
@@ -843,8 +843,8 @@ namespace dc::game
                         w.interiorEvents[0] = 4;
                     if (talkResult == 4)
                     {
-                        if (*value > 0)
-                            RunEvent2(*value, w.interiorCamera);
+                        if (*out > 0)
+                            RunEvent2(*out, w.interiorCamera);
                     }
                     w.interiorGameMode = 0;
                 }

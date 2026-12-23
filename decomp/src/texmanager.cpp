@@ -149,30 +149,30 @@ namespace dc::game
         default:
             return;
         }
-        int i = 0;
-        int i2 = 0;
+        int count = 0;
+        int count2 = 0;
         int n2 = width;
         while (turn(n2 >= 2))
         {
             n2 = n2 >> 1;
-            i++;
+            count++;
         }
         n2 = 1;
-        for (int i3 = 0; turn(i3 < i); i3++)
+        for (int i = 0; turn(i < count); i++)
             n2 = n2 << 1;
         if (width != n2)
-            i++;
+            count++;
         n2 = height;
         while (turn(n2 >= 2))
         {
             n2 = n2 >> 1;
-            i2++;
+            count2++;
         }
         n2 = 1;
-        for (int i3 = 0; turn(i3 < i2); i3++)
+        for (int i = 0; turn(i < count2); i++)
             n2 = n2 << 1;
         if (height != n2)
-            i2++;
+            count2++;
         uint64_t n3 = uint64_t(width >> 6);
         if (int64_t(n3) <= 0)
             n3 = 1;
@@ -214,13 +214,13 @@ namespace dc::game
                     n4 = vramEnd;
                     texture->palette = palette;
                     vramEnd += 4;
-                    tex = (uint64_t(n4) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n) << 20) | (uint64_t(n2) | (uint64_t(int(n3)) << 14)))) | 0x400000000) | 0x2000000000000000;
+                    tex = (uint64_t(n4) << 37) | ((uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n) << 20) | (uint64_t(n2) | (uint64_t(int(n3)) << 14)))) | 0x400000000) | 0x2000000000000000;
                     texture->tex0 = tex;
                 }
                 else
                 {
                     texture->palette = 0;
-                    tex = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n) << 20) | (uint64_t(n2) | (uint64_t(int(n3)) << 14)))) | 0x400000000;
+                    tex = (uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n) << 20) | (uint64_t(n2) | (uint64_t(int(n3)) << 14)))) | 0x400000000;
                     texture->tex0 = tex;
                 }
             }
@@ -232,16 +232,16 @@ namespace dc::game
             {
                 n2 = n2;
                 n3 = (uint64_t(n) << 20) | (uint64_t(n2) | (uint64_t(int(n3)) << 14));
-                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n3) | 0x400000000;
+                texture->tex0 = (uint64_t(count2) << 30) | ((uint64_t(count) << 26) | n3) | 0x400000000;
             }
             else
             {
                 n2 = n2;
                 n3 = (uint64_t(n) << 20) | (uint64_t(n2) | (uint64_t(int(n3)) << 14));
-                texture->tex0 = (uint64_t(n4) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n3) | 0x400000000) | 0x2000000000000000;
+                texture->tex0 = (uint64_t(n4) << 37) | ((uint64_t(count2) << 30) | ((uint64_t(count) << 26) | n3) | 0x400000000) | 0x2000000000000000;
             }
         }
-        i = vramEnd & 31;
+        int i = vramEnd & 31;
         if (vramEnd < 0 && i)
             i -= 32;
         if (i)
@@ -466,33 +466,33 @@ namespace dc::game
                 int starts = cleanUpBufferFrame->starts[block];
                 if (starts)
                 {
-                    int n = int(self->blocks[blocks].pixelEnd - self->blocks[blocks].pixelStart) >> 4;
+                    int count = int(self->blocks[blocks].pixelEnd - self->blocks[blocks].pixelStart) >> 4;
                     int pixelStart = self->bufBase + (self->bufUsed << 4);
-                    int n2 = ((starts - pixelStart) >> 4) << 4;
+                    int n = ((starts - pixelStart) >> 4) << 4;
                     self->blocks[blocks].pixelStart = pixelStart;
-                    self->blocks[blocks].pixelEnd = pixelStart + (n << 4);
-                    for (int i = 0; turn(i < n); i++)
+                    self->blocks[blocks].pixelEnd = pixelStart + (count << 4);
+                    for (int i = 0; turn(i < count); i++)
                     {
                         *Pointer<Quad>(pixelStart) = *Pointer<Quad>(starts);
                         starts += 16;
                         pixelStart += 16;
                     }
-                    for (int texture = 0; turn(texture < 196 && n2); texture++)
+                    for (int texture = 0; turn(texture < 196 && n); texture++)
                     {
                         if (self->textures[texture].group == blocks)
                         {
                             for (int i = 0; turn(i < 4); i++)
                             {
                                 if (*Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56))
-                                    *Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56) -= n2;
+                                    *Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56) -= n;
                             }
                             if (self->textures[texture].palette)
-                                self->textures[texture].palette -= n2;
+                                self->textures[texture].palette -= n;
                         }
                     }
-                    self->bufUsed += n;
-                    int i = n & 7;
-                    if (n < 0 && i)
+                    self->bufUsed += count;
+                    int i = count & 7;
+                    if (count < 0 && i)
                         i -= 8;
                     if (i)
                         self->bufUsed += 8 - i;
@@ -699,29 +699,29 @@ namespace dc::game
         Pointer<char> out7(frame + 0xc8);
         if (*name != 35)
             return 0;
-        int n = int((name + 1).address);
+        int address = int((name + 1).address);
+        int n = 32;
         int n2 = 32;
-        int n3 = 32;
-        int n4 = 4;
+        int n3 = 4;
         copyBytes(out4, 0x250b80, 32);
-        int str = GetStr(n, out4);
+        int str = GetStr(address, out4);
         if (str < 2)
             out4[0] = 0;
-        n += str;
-        str = GetStr(n, out5);
-        n += str;
+        address += str;
+        str = GetStr(address, out5);
+        address += str;
         if (str >= 2)
-            n2 = atoi(out5);
-        str = GetStr(n, out6);
-        n += str;
+            n = atoi(out5);
+        str = GetStr(address, out6);
+        address += str;
         if (str >= 2)
-            n3 = atoi(out6);
-        if (GetStr(n, out7) >= 2)
-            n4 = atoi(out7);
+            n2 = atoi(out6);
+        if (GetStr(address, out7) >= 2)
+            n3 = atoi(out7);
         strcpy(a1, out4);
-        *out = n2;
-        *out2 = n3;
-        *out3 = n4;
+        *out = n;
+        *out2 = n2;
+        *out3 = n3;
         return 1;
     }
 
@@ -745,31 +745,31 @@ namespace dc::game
                 i++;
             }
         }
-        int n = a0 >> 4;
+        int count = a0 >> 4;
         *value = a1 >> 4;
         memset(text, 0, 256);
         memset(out, 0, 256);
         for (int i2 = 0; turn(i2 < int(*value)); i2++)
         {
-            for (int i3 = 0; turn(i3 < n); i3++)
+            for (int i3 = 0; turn(i3 < count); i3++)
             {
-                int i4 = text.address;
-                int i5 = int((a2 + (i2 * 2048 + i3 * 16)).address);
-                int n2 = block_table8[i3 + i2 * n];
-                for (int i6 = 0; turn(i6 < 16); i6++)
+                int address = text.address;
+                int address2 = int((a2 + (i2 * 2048 + i3 * 16)).address);
+                int n = block_table8[i3 + i2 * count];
+                for (int i4 = 0; turn(i4 < 16); i4++)
                 {
-                    memcpy(i4, i5, 16);
-                    i4 += 16;
-                    i5 += 128;
+                    memcpy(address, address2, 16);
+                    address += 16;
+                    address2 += 128;
                 }
                 BlockConv8to32(text, out);
-                int i6 = out.address;
-                int i7 = int((a3 + (values2[n2] * 2048 + values[n2] * 32)).address);
-                for (int i8 = 0; turn(i8 < 8); i8++)
+                int address3 = out.address;
+                int address4 = int((a3 + (values2[n] * 2048 + values[n] * 32)).address);
+                for (int i4 = 0; turn(i4 < 8); i4++)
                 {
-                    memcpy(i7, i6, 32);
-                    i6 += 32;
-                    i7 += 256;
+                    memcpy(address4, address3, 32);
+                    address3 += 32;
+                    address4 += 256;
                 }
             }
         }
@@ -804,48 +804,48 @@ namespace dc::game
         Pointer<char> text2(frame + 0x20d0);
         int n = w;
         int n2 = h;
-        uint32_t n3 = mip.address;
-        uint32_t n4 = pixels.address;
+        uint32_t address = mip.address;
+        uint32_t address2 = pixels.address;
         memset(text, 0, 8192);
         memset(text2, 0, 8192);
-        int n5 = ((n - 1) >> 7) + 1;
-        uint32_t n6 = ((n2 - 1) >> 6) + 1;
-        int n7;
-        if (n5 == 1)
-            n7 = n << 1;
+        int n3 = ((n - 1) >> 7) + 1;
+        uint32_t n4 = ((n2 - 1) >> 6) + 1;
+        int n5;
+        if (n3 == 1)
+            n5 = n << 1;
         else
         {
             n = 128;
-            n7 = 256;
+            n5 = 256;
         }
-        uint32_t n8;
-        if (n6 == 1)
-            n8 = n2 >> 1;
+        uint32_t n6;
+        if (n4 == 1)
+            n6 = n2 >> 1;
         else
         {
             n2 = 64;
-            n8 = 32;
+            n6 = 32;
         }
-        for (int i = 0; turn(i < int(n6)); i++)
+        for (int i = 0; turn(i < int(n4)); i++)
         {
-            for (int i2 = 0; turn(i2 < n5); i2++)
+            for (int i2 = 0; turn(i2 < n3); i2++)
             {
-                int i3 = n3 + i * (n5 * (n << 6)) + n * i2;
-                int i4 = text.address;
-                for (int i5 = 0; turn(i5 < n2); i5++)
+                int i3 = address + i * (n3 * (n << 6)) + n * i2;
+                int address3 = text.address;
+                for (int i4 = 0; turn(i4 < n2); i4++)
                 {
-                    memcpy(i4, i3, n);
-                    i3 += n * n5;
-                    i4 += 128;
+                    memcpy(address3, i3, n);
+                    i3 += n * n3;
+                    address3 += 128;
                 }
                 PageConv8to32(128, 64, text, text2);
-                int i5 = n4 + i * (n5 * (n7 * n8)) + n7 * i2;
-                int i6 = text2.address;
-                for (int i7 = 0; turn(i7 < int(n8)); i7++)
+                int i4 = address2 + i * (n3 * (n5 * n6)) + n5 * i2;
+                int address4 = text2.address;
+                for (int i5 = 0; turn(i5 < int(n6)); i5++)
                 {
-                    memcpy(i5, i6, n7);
-                    i5 += n7 * n5;
-                    i6 += 256;
+                    memcpy(i4, address4, n5);
+                    i4 += n5 * n3;
+                    address4 += 256;
                 }
             }
         }
@@ -871,7 +871,7 @@ namespace dc::game
             return;
         CFrame_GetWorldPosition(editEffectInfo->frame, worldPos, AddressOf(editEffectInfo, position));
         Float scaleX = editEffectInfo->scale.x;
-        Float f = scaleX;
+        Float size2 = scaleX;
         int kind = editEffectInfo->kind;
         if (kind == 4)
         {
@@ -887,7 +887,7 @@ namespace dc::game
             CCandleEffect_SetPosition(Candle, worldPos);
             CCandleEffect_SetScale(Candle, editEffectInfo->scale.x, editEffectInfo->scale.y);
             CCandleEffect_Draw(Candle);
-            f *= 0.1f;
+            size2 *= 0.1f;
             worldPos->y -= 4.0f;
             if (editEffectInfo->params.x > 0.0f)
                 return;
@@ -914,7 +914,7 @@ namespace dc::game
             if (kind == 6)
                 n = 2;
             setbilinear(1);
-            CFireOmni_DrawFire(Fire, 1, 1, camera2, worldPos, f, n, 15.0f);
+            CFireOmni_DrawFire(Fire, 1, 1, camera2, worldPos, size2, n, 15.0f);
             return;
         }
         default:
@@ -1083,39 +1083,39 @@ namespace dc::game
         for (int mipPixel = 1; turn(mipPixel < 4); mipPixel++)
             *Pointer<uint32_t>(mipPixel * 4 + texture.address + 56) = setTextureInfoFrame->mipPixels[mipPixel];
         texture->palette = palette;
-        int i = 0;
-        int i2 = 0;
+        int count = 0;
+        int count2 = 0;
         int n2 = imageWidth;
         while (turn(n2 >= 2))
         {
             n2 = n2 >> 1;
-            i++;
+            count++;
         }
         n2 = 1;
-        for (int i3 = 0; turn(i3 < i); i3++)
+        for (int i = 0; turn(i < count); i++)
             n2 = n2 << 1;
         if (imageWidth != n2)
-            i++;
+            count++;
         n2 = imageHeight;
         while (turn(n2 >= 2))
         {
             n2 = n2 >> 1;
-            i2++;
+            count2++;
         }
         n2 = 1;
-        for (int i3 = 0; turn(i3 < i2); i3++)
+        for (int i = 0; turn(i < count2); i++)
             n2 = n2 << 1;
         if (imageHeight != n2)
-            i2++;
+            count2++;
         n2 = imageWidth >> 6;
         if (n2 <= 0)
             n2 = 1;
         if (texture->kind >= 2)
         {
-            texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 14) | (uint64_t(n) << 20))) | 0x400000000;
+            texture->tex0 = (uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n2) << 14) | (uint64_t(n) << 20))) | 0x400000000;
             return;
         }
-        texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 14) | (uint64_t(n) << 20))) | 0x2000000400000000;
+        texture->tex0 = (uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n2) << 14) | (uint64_t(n) << 20))) | 0x2000000400000000;
     }
 
     // MGMoveFrameBuffImage(sceGsTex0 *, int, int, int): it calls MGGetFBuffTex, MGGetFBuffBackTex, MGMoveImage.
@@ -1376,92 +1376,92 @@ namespace dc::game
     {
         Frame<0x190> frame;
         Pointer<EnterFixTextureFrame> enterFixTextureFrame(frame + 0x0);
-        uint32_t n = image.address;
+        uint32_t address = image.address;
         uint32_t width = imageWidth;
         uint32_t height = imageHeight;
         if (!*name)
             return;
         Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name);
-        if (!n || !a9)
+        if (!address || !a9)
             a8 = 0;
-        int n2;
+        int n;
         switch (kind)
         {
         case 1:
-            n2 = 19;
+            n = 19;
             break;
         case 3:
-            n2 = 1;
+            n = 1;
             break;
         case 4:
-            n2 = 0;
+            n = 0;
             break;
         default:
             return;
         }
-        int i = 0;
-        int i2 = 0;
-        int n3 = width;
-        while (turn(n3 >= 2))
+        int count = 0;
+        int count2 = 0;
+        int n2 = width;
+        while (turn(n2 >= 2))
         {
-            n3 = n3 >> 1;
-            i++;
+            n2 = n2 >> 1;
+            count++;
         }
-        n3 = 1;
-        for (int i3 = 0; turn(i3 < i); i3++)
-            n3 = n3 << 1;
-        if (width != n3)
-            i++;
-        n3 = height;
-        while (turn(n3 >= 2))
+        n2 = 1;
+        for (int i = 0; turn(i < count); i++)
+            n2 = n2 << 1;
+        if (width != n2)
+            count++;
+        n2 = height;
+        while (turn(n2 >= 2))
         {
-            n3 = n3 >> 1;
-            i2++;
+            n2 = n2 >> 1;
+            count2++;
         }
-        n3 = 1;
-        for (int i3 = 0; turn(i3 < i2); i3++)
-            n3 = n3 << 1;
-        if (height != n3)
-            i2++;
+        n2 = 1;
+        for (int i = 0; turn(i < count2); i++)
+            n2 = n2 << 1;
+        if (height != n2)
+            count2++;
         uint32_t width2 = int(width) >> 1;
         uint32_t height2 = int(height) >> 1;
         uint32_t width3 = int(width2) >> 1;
         uint32_t height3 = int(height2) >> 1;
-        n3 = int(width) >> 6;
+        n2 = int(width) >> 6;
+        if (n2 <= 0)
+            n2 = 1;
+        uint32_t n3 = n2 >> 1;
+        uint32_t n4 = n3;
         if (n3 <= 0)
-            n3 = 1;
-        uint32_t n4 = n3 >> 1;
-        uint32_t n5 = n4;
-        if (n4 <= 0)
+            n4 = 1;
+        uint32_t n5 = int(n4) >> 1;
+        if (int(n5) <= 0)
             n5 = 1;
-        uint32_t n6 = int(n5) >> 1;
-        if (int(n6) <= 0)
-            n6 = 1;
-        uint32_t n7 = 0;
+        uint32_t n6 = 0;
         uint32_t fixVramTop = 0;
-        uint32_t n8 = kind * (width * height);
-        int i3 = int(n8) >> 8;
+        uint32_t n7 = kind * (width * height);
+        int i = int(n7) >> 8;
         if (a8)
         {
-            int n9 = i3 >> 2;
-            i3 = (n9 >> 2) + (i3 + n9);
+            int n8 = i >> 2;
+            i = (n8 >> 2) + (i + n8);
         }
-        int i4 = i3 & 31;
-        if (i3 < 0 && i4)
-            i4 -= 32;
-        if (i4)
-            i3 += 32 - i4;
-        self->fixVramTop -= i3;
+        int i2 = i & 31;
+        if (i < 0 && i2)
+            i2 -= 32;
+        if (i2)
+            i += 32 - i2;
+        self->fixVramTop -= i;
         int fixVramTop2 = self->fixVramTop;
         sceGifPkInit(frame + 0x180, texData.address);
         uint32_t sceDmaGetChan2 = sceDmaGetChan(2);
         sceGifPkReset(frame + 0x180);
-        if (n2 == 19 || !n2 || n2 == 1)
+        if (n == 19 || !n || n == 1)
         {
-            n7 = fixVramTop2;
-            if (!n)
+            n6 = fixVramTop2;
+            if (!address)
             {
-                if (n2)
+                if (n)
                 {
                     fixVramTop = self->fixVramTop;
                     self->fixVramTop = fixVramTop - 32;
@@ -1471,39 +1471,39 @@ namespace dc::game
             }
             else
             {
-                if (n2 == 19 && a13)
-                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, 0, uint16_t(n4), n, int(n8) >> 4, 0, 0, width2, height2);
+                if (n == 19 && a13)
+                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, 0, uint16_t(n3), address, int(n7) >> 4, 0, 0, width2, height2);
                 else
-                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, n2 & 255, n3 & 65535, n, int(n8) >> 4, 0, 0, width, height);
-                int n9 = fixVramTop2 + i3;
+                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, n & 255, n2 & 65535, address, int(n7) >> 4, 0, 0, width, height);
+                int n8 = fixVramTop2 + i;
                 if (a8)
                 {
                     if (a9)
-                        sceGifPkRefLoadImage(frame + 0x180, n9 & 65535, n2 & 255, uint16_t(n5), a9.address, (int(kind * (width2 * height2))) >> 4, 0, 0, width2, height2);
-                    n9 = n9 + (i3 >> 2);
+                        sceGifPkRefLoadImage(frame + 0x180, n8 & 65535, n & 255, uint16_t(n4), a9.address, (int(kind * (width2 * height2))) >> 4, 0, 0, width2, height2);
+                    n8 = n8 + (i >> 2);
                     if (a10)
-                        sceGifPkRefLoadImage(frame + 0x180, n9 & 65535, n2 & 255, uint16_t(n6), a10.address, (int(kind * (width3 * height3))) >> 4, 0, 0, width3, height3);
+                        sceGifPkRefLoadImage(frame + 0x180, n8 & 65535, n & 255, uint16_t(n5), a10.address, (int(kind * (width3 * height3))) >> 4, 0, 0, width3, height3);
                 }
-                if (n2 == 19)
+                if (n == 19)
                 {
                     self->fixVramTop -= 32;
                     fixVramTop = self->fixVramTop;
                     sceGifPkRefLoadImage(frame + 0x180, uint16_t(fixVramTop), 0, 1, clut.address, 64, 0, 0, 16, 16);
-                    texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(int(n7)) | (uint64_t(n3) << 14)))) | 0x400000000) | 0x2000000000000000;
+                    texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n) << 20) | (uint64_t(int(n6)) | (uint64_t(n2) << 14)))) | 0x400000000) | 0x2000000000000000;
                 }
                 else
                 {
                     texture->palette = 0;
-                    texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(int(n7)) | (uint64_t(n3) << 14)))) | 0x400000000;
+                    texture->tex0 = (uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n) << 20) | (uint64_t(int(n6)) | (uint64_t(n2) << 14)))) | 0x400000000;
                 }
             }
         }
-        if (!n)
+        if (!address)
         {
-            if (n2 != 19)
-                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(int(n7)) | (uint64_t(n3) << 14)))) | 0x400000000;
+            if (n != 19)
+                texture->tex0 = (uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n) << 20) | (uint64_t(int(n6)) | (uint64_t(n2) << 14)))) | 0x400000000;
             else
-                texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(int(n7)) | (uint64_t(n3) << 14)))) | 0x400000000) | 0x2000000000000000;
+                texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(count2) << 30) | ((uint64_t(count) << 26) | ((uint64_t(n) << 20) | (uint64_t(int(n6)) | (uint64_t(n2) << 14)))) | 0x400000000) | 0x2000000000000000;
         }
         sceGifPkCnt(frame + 0x180, 0, 0, 0);
         sceGifPkOpenGifTag(frame + 0x180, *g_GiftagAD.as<Quad>());
@@ -1512,7 +1512,7 @@ namespace dc::game
         sceGifPkEnd(frame + 0x180, 0, 0, 0);
         sceGifPkTerminate(frame + 0x180);
         FlushCache();
-        if (n)
+        if (address)
             sceDmaSend(sceDmaGetChan2, enterFixTextureFrame->packet.base);
         sceGsSyncPath(0);
         strcpy(AddressOf(texture, name), name.address);
@@ -1536,20 +1536,20 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<uint32_t> out(frame + 0x90);
-        int n = int((readBuffer + 4).address);
-        int n2 = readBuffer[12];
-        int width = *Pointer<uint16_t>(readBuffer.address + n2 + 36);
-        int height = *Pointer<uint16_t>(readBuffer.address + n2 + 38);
+        int name2 = int((readBuffer + 4).address);
+        int n = readBuffer[12];
+        int width = *Pointer<uint16_t>(readBuffer.address + n + 36);
+        int height = *Pointer<uint16_t>(readBuffer.address + n + 38);
         if (width != 640)
             return;
         if (height != 224)
             return;
-        if (*Pointer<uint8_t>(readBuffer.address + n2 + 35) != 5)
+        if (*Pointer<uint8_t>(readBuffer.address + n + 35) != 5)
             return;
-        int n3 = readBuffer.address + n2 + 16 + *Pointer<uint16_t>(readBuffer.address + n2 + 28);
-        n2 = n3 + *Pointer<uint32_t>(readBuffer.address + n2 + 24);
-        Pointer<CTexture> texture = CTextureManager_SearchTexture(self, n);
-        strcpy(AddressOf(texture, name), n);
+        int address = readBuffer.address + n + 16 + *Pointer<uint16_t>(readBuffer.address + n + 28);
+        n = address + *Pointer<uint32_t>(readBuffer.address + n + 24);
+        Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name2);
+        strcpy(AddressOf(texture, name), name2);
         texture->width = width;
         texture->height = height;
         texture->kind = 1;
@@ -1558,8 +1558,8 @@ namespace dc::game
         sceGifPkInit(out.address, texData.address);
         int sceDmaGetChan2 = sceDmaGetChan(2);
         sceGifPkReset(out.address);
-        sceGifPkRefLoadImage(out.address, 4480, 27, 10, n3, (width * height) >> 4, 0, 0, width, height);
-        sceGifPkRefLoadImage(out.address, 16352, 0, 1, n2, 64, 0, 0, 16, 16);
+        sceGifPkRefLoadImage(out.address, 4480, 27, 10, address, (width * height) >> 4, 0, 0, width, height);
+        sceGifPkRefLoadImage(out.address, 16352, 0, 1, n, 64, 0, 0, 16, 16);
         sceGifPkCnt(out.address, 0, 0, 0);
         sceGifPkOpenGifTag(out.address, *g_GiftagAD.as<Quad>());
         sceGifPkAddGsAD(out.address, 63, 0);
@@ -1567,7 +1567,7 @@ namespace dc::game
         sceGifPkEnd(out.address, 0, 0, 0);
         sceGifPkTerminate(out.address);
         FlushCache();
-        if (n3)
+        if (address)
             sceDmaSend(sceDmaGetChan2, out[1]);
         sceGsSyncPath(0);
     }
@@ -1695,17 +1695,17 @@ namespace dc::game
                         if (palette)
                             current += LoadImage(current, (reloadTextureFrame->tex0 << 13) >> 50, (uint64_t(*Pointer<uint8_t>(frame + 0x10e)) << 57) >> 60, 1, palette, 64, 0, 0, 16, 16) << 2;
                     }
-                    for (uint32_t n2 = 0; turn(int(n2) < 4); n2++)
+                    for (uint32_t count = 0; turn(int(count) < 4); count++)
                     {
-                        if (!*Pointer<uint32_t>(n2 * 4 + texture.address + 56))
+                        if (!*Pointer<uint32_t>(count * 4 + texture.address + 56))
                             break;
                         uint64_t tex = reloadTextureFrame->tex0;
                         if (!((tex << 44) >> 58))
                             reloadTextureFrame->tex0 = (tex & 0xfffffffffff03fffull) | 16384;
-                        uint32_t n3 = width * height;
-                        current += LoadImage(current, uint16_t(reloadTextureFrame->tex0) & 16383, (uint64_t(*Pointer<uint16_t>(frame + 0x10a)) << 54) >> 58, (reloadTextureFrame->tex0 << 44) >> 58, *Pointer<uint32_t>(n2 * 4 + texture.address + 56), int(kind * n3) >> 4, 0, 0, width, height) << 2;
+                        uint32_t n2 = width * height;
+                        current += LoadImage(current, uint16_t(reloadTextureFrame->tex0) & 16383, (uint64_t(*Pointer<uint16_t>(frame + 0x10a)) << 54) >> 58, (reloadTextureFrame->tex0 << 44) >> 58, *Pointer<uint32_t>(count * 4 + texture.address + 56), int(kind * n2) >> 4, 0, 0, width, height) << 2;
                         int tex2 = uint16_t(reloadTextureFrame->tex0);
-                        *Pointer<uint16_t>(frame + 0x108) = (tex2 & -16384) | ((tex2 & 16383) + ((int(n3) >> 6) & 65535) & 16383);
+                        *Pointer<uint16_t>(frame + 0x108) = (tex2 & -16384) | ((tex2 & 16383) + ((int(n2) >> 6) & 65535) & 16383);
                         uint64_t tex3 = reloadTextureFrame->tex0;
                         reloadTextureFrame->tex0 = (tex3 & 0xfffffffffff03fffull) | (uint64_t(int((tex3 << 44) >> 58 >> 1) & 63) << 14);
                         width = width >> 1;

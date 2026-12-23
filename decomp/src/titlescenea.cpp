@@ -56,9 +56,9 @@ namespace dc::game
         {
             w.titleBright = 254;
             w.titleFlash = 4;
-            int n = rand() % 6;
-            if (n < 6)
-                SndSePlay(n + 67, -1, 0);
+            int roll = rand() % 6;
+            if (roll < 6)
+                SndSePlay(roll + 67, -1, 0);
         }
         if (!titleScript().step && Cam_2[w.titleSceneSlot].motion.state.time > 20.0f && !w.titleThunderOnce)
         {
@@ -70,15 +70,15 @@ namespace dc::game
         for (int i = 0; turn(i < 4); i++)
         {
             int titleBright = w.titleBright;
-            Float f = Float(titleBright);
-            if (asFloat(lightcolor[i * 4]) < f)
-                color.as<FVector>()[i].x = f;
-            f = Float(titleBright);
-            if (asFloat(lightcolor[i * 4 + 1]) < f)
-                color.as<FVector>()[i].y = f;
-            f = Float(titleBright);
-            if (asFloat(lightcolor[i * 4 + 2]) < f)
-                color.as<FVector>()[i].z = f;
+            Float x = Float(titleBright);
+            if (asFloat(lightcolor[i * 4]) < x)
+                color.as<FVector>()[i].x = x;
+            Float y = Float(titleBright);
+            if (asFloat(lightcolor[i * 4 + 1]) < y)
+                color.as<FVector>()[i].y = y;
+            Float z = Float(titleBright);
+            if (asFloat(lightcolor[i * 4 + 2]) < z)
+                color.as<FVector>()[i].z = z;
             if (matrix.as<FVector>()[i].x < Float(titleBright))
                 color2.as<FVector>()[i].x = Float(titleBright);
             if (matrix.as<FVector>()[i].y < Float(titleBright))
@@ -115,9 +115,9 @@ namespace dc::game
         else
         {
             object->vtable->frameObjectOnOff(object, "inazuma", 0);
-            int n = rand();
+            int roll = rand();
             int opObjAnimeCount = w.opObjAnimeCount;
-            OP_AnimeSeq[uint32_t(opObjAnimeCount - 1)].speed[0] = Float(n % 10) / 10.0f;
+            OP_AnimeSeq[uint32_t(opObjAnimeCount - 1)].speed[0] = Float(roll % 10) / 10.0f;
             ObjAnimePlay(OP_AnimeSeq + (opObjAnimeCount - 1));
         }
         if (w.titleFlash > 0)
@@ -1177,47 +1177,47 @@ namespace dc::game
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        Pointer<CObjectFrame> setObject2(CMap_SetObject2(OP_BuildingMap, 0, model, 0, 0));
+        Pointer<CObjectFrame> setObject(CMap_SetObject2(OP_BuildingMap, 0, model, 0, 0));
         *position2 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, position2);
+        setObject->vtable->setPositionVec(setObject, position2);
         *rotation2 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, rotation2);
+        setObject->vtable->setRotationVec(setObject, rotation2);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "s4803.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 1, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 1, model, 0, 0));
         *position3 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, position3);
+        setObject->vtable->setPositionVec(setObject, position3);
         *rotation3 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, rotation3);
+        setObject->vtable->setRotationVec(setObject, rotation3);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "s4804.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 2, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 2, model, 0, 0));
         *vector = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector);
+        setObject->vtable->setPositionVec(setObject, vector);
         *vector2 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector2);
+        setObject->vtable->setRotationVec(setObject, vector2);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "s4805.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 3, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 3, model, 0, 0));
         *vector3 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector3);
+        setObject->vtable->setPositionVec(setObject, vector3);
         *vector4 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector4);
+        setObject->vtable->setRotationVec(setObject, vector4);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "s4806.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 4, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 4, model, 0, 0));
         *vector5 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector5);
+        setObject->vtable->setPositionVec(setObject, vector5);
         *vector6 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector6);
+        setObject->vtable->setRotationVec(setObject, vector6);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         copyBytes(AddressOf(titleInitProcHFrame, packNames2[0]), 0x2a22b8, 8);
@@ -1306,38 +1306,38 @@ namespace dc::game
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        Pointer<CObjectFrame> setObject2(CMap_SetObject2(OP_BuildingMap, 0, model, 0, 0));
+        Pointer<CObjectFrame> setObject(CMap_SetObject2(OP_BuildingMap, 0, model, 0, 0));
         *position2 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, position2);
+        setObject->vtable->setPositionVec(setObject, position2);
         *rotation2 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, rotation2);
+        setObject->vtable->setRotationVec(setObject, rotation2);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "s24g03_0.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 1, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 1, model, 0, 0));
         *position3 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, position3);
+        setObject->vtable->setPositionVec(setObject, position3);
         *rotation3 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, rotation3);
+        setObject->vtable->setRotationVec(setObject, rotation3);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "ship.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 2, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 2, model, 0, 0));
         *vector = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector);
+        setObject->vtable->setPositionVec(setObject, vector);
         *vector2 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector2);
+        setObject->vtable->setRotationVec(setObject, vector2);
         model = LoadMDSFile2(GetPackFile2(w.readBuffer, "s24g04_0.mds", 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
         CFrame_SetAttr(model, frameAttributes2, 1, 64);
         SetFrameAttr(model, 1);
-        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap2, 0, model, 0, 0));
+        setObject = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap2, 0, model, 0, 0));
         *vector3 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector3);
+        setObject->vtable->setPositionVec(setObject, vector3);
         *vector4 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector4);
+        setObject->vtable->setRotationVec(setObject, vector4);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         copyBytes(frame + 0x170, 0x1ddba60 /* "rm17cam.cfg", "rm18cam.cfg", 0, 0 */, 16);
@@ -1421,8 +1421,8 @@ namespace dc::game
             CCamera_GetRef(MainCamera_4, position2);
             position2->y = 0.0f;
             CFrame_SetPosition(AddressOf(Water_3, frame), position2);
-            int n = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
-            CWater_Shake(Water_3, n, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
+            int pick = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
+            CWater_Shake(Water_3, pick, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
         }
         CWater_Hamon(Water_3);
         CWater_DrawVu1(Water_3, g_mgRenderInfo, GetVif1Packet(), 0);

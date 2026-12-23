@@ -64,8 +64,8 @@ namespace dc::game
                 sceVu0CopyVector(vector, vector2);
             effectParam->swayFlags = 1;
             effectParam->waveAmpX = 0.5f * Float(rand()) / 2.1474836e+09f;
-            int n = rand();
-            effectParam->waveFreqX = 3.1415927f / (20.0f + Float(n * 10) / 2.1474836e+09f);
+            int roll = rand();
+            effectParam->waveFreqX = 3.1415927f / (20.0f + Float(roll * 10) / 2.1474836e+09f);
             effectParam->fadeMode = 2;
             effectParam->blend = 2;
             effectParam->alpha = 0.07f;
@@ -171,53 +171,53 @@ namespace dc::game
         if (!w.titleSmoke2Count)
         {
             *vector = FVector{400.0f, 10.0f, -450.0f, 1.0f};
-            int i = 0;
+            int count = 0;
             Pointer<CEffectParam> effectParam;
             for (;;)
             {
-                uint32_t n = bytes.address + (i ? 272 : 48);
-                uint32_t n2 = bytes.address + (i ? 560 : 496);
-                *Pointer<uint32_t>(n + 204) = 0;
-                *Pointer<uint32_t>(n + 200) = 0;
-                *Pointer<uint32_t>(n + 196) = 0;
-                *Pointer<uint32_t>(n + 192) = 0;
-                CEffectParam_Initialize(n);
-                sceVu0CopyVector(n + 32, vector);
-                *Pointer<uint32_t>(n + 4) = 1;
-                Pointer<CEffectParam>(n)->waveAmpX = 0.5f * Float(rand()) / 2.1474836e+09f;
-                int n3 = rand();
-                Pointer<CEffectParam>(n)->waveFreqX = 3.1415927f / (20.0f + Float(n3 * 10) / 2.1474836e+09f);
-                Pointer<CEffectParam>(n)->fadeMode = 2;
-                Pointer<CEffectParam>(n)->blend = 1;
-                Pointer<CEffectParam>(n)->alpha = 0.15f;
-                Pointer<CEffectParam>(n)->velY = 1.5f + 0.2f * Float(rand()) / 2.1474836e+09f;
-                Pointer<CEffectParam>(n)->scaleVelX = 0.04f;
-                Pointer<CEffectParam>(n)->scaleVelY = 0.04f;
-                Pointer<CEffectParam>(n)->life = 120;
-                *Pointer<uint32_t>(n + 188) = CTextureManager_GetTexture2(TexManager, "gray smoke", -1).address;
-                n3 = rand();
-                int i2 = n3 & 3;
-                if (n3 < 0 && i2)
-                    i2 -= 4;
-                int64_t n4 = int64_t(i2);
-                if (n4 >= 0 && n4 <= 3)
+                uint32_t address = bytes.address + (count ? 272 : 48);
+                uint32_t address2 = bytes.address + (count ? 560 : 496);
+                *Pointer<uint32_t>(address + 204) = 0;
+                *Pointer<uint32_t>(address + 200) = 0;
+                *Pointer<uint32_t>(address + 196) = 0;
+                *Pointer<uint32_t>(address + 192) = 0;
+                CEffectParam_Initialize(address);
+                sceVu0CopyVector(address + 32, vector);
+                *Pointer<uint32_t>(address + 4) = 1;
+                Pointer<CEffectParam>(address)->waveAmpX = 0.5f * Float(rand()) / 2.1474836e+09f;
+                int roll = rand();
+                Pointer<CEffectParam>(address)->waveFreqX = 3.1415927f / (20.0f + Float(roll * 10) / 2.1474836e+09f);
+                Pointer<CEffectParam>(address)->fadeMode = 2;
+                Pointer<CEffectParam>(address)->blend = 1;
+                Pointer<CEffectParam>(address)->alpha = 0.15f;
+                Pointer<CEffectParam>(address)->velY = 1.5f + 0.2f * Float(rand()) / 2.1474836e+09f;
+                Pointer<CEffectParam>(address)->scaleVelX = 0.04f;
+                Pointer<CEffectParam>(address)->scaleVelY = 0.04f;
+                Pointer<CEffectParam>(address)->life = 120;
+                *Pointer<uint32_t>(address + 188) = CTextureManager_GetTexture2(TexManager, "gray smoke", -1).address;
+                int n = rand();
+                int i = n & 3;
+                if (n < 0 && i)
+                    i -= 4;
+                int64_t n2 = int64_t(i);
+                if (n2 >= 0 && n2 <= 3)
                 {
-                    n3 = 16 * uint32_t(n4);
-                    for (uint32_t n5 = 0; n5 < 4; n5++)
-                        *Pointer<uint32_t>(n2 + n3 + n5 * 4) = n5 > 1 ? 64 : ((uint32_t(n4) >> n5) & 1) * 64;
-                    *Pointer<Quad>(n + 192) = *Pointer<Quad>(n2 + n3);
+                    n = 16 * uint32_t(n2);
+                    for (uint32_t count2 = 0; count2 < 4; count2++)
+                        *Pointer<uint32_t>(address2 + n + count2 * 4) = count2 > 1 ? 64 : ((uint32_t(n2) >> count2) & 1) * 64;
+                    *Pointer<Quad>(address + 192) = *Pointer<Quad>(address2 + n);
                 }
-                *Pointer<uint32_t>(n + 8) = 0x41a00000;
-                *Pointer<uint32_t>(n + 12) = 0x41a00000;
-                *Pointer<uint32_t>(n + 212) = 60;
-                effectParam = Pointer<CEffectParam>(n);
-                if (i)
+                *Pointer<uint32_t>(address + 8) = 0x41a00000;
+                *Pointer<uint32_t>(address + 12) = 0x41a00000;
+                *Pointer<uint32_t>(address + 212) = 60;
+                effectParam = Pointer<CEffectParam>(address);
+                if (count)
                     break;
                 CEffectGroup_EnterEffect(Smoke_2, effectParam);
                 vector->x = Float(-550);
                 vector->y = 0.0f;
                 vector->z = 300.0f;
-                i++;
+                count++;
             }
             CEffectGroup_EnterEffect(Smoke_2, effectParam);
         }
@@ -278,8 +278,8 @@ namespace dc::game
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        int n = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
-        CWater_Shake(Water_2, n, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
+        int pick = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
+        CWater_Shake(Water_2, pick, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
         CWater_Hamon(Water_2);
         CWater_DrawVu1(Water_2, g_mgRenderInfo, GetVif1Packet(), 0);
         MGSetGsZBUF(mgZBuffer);
@@ -347,8 +347,8 @@ namespace dc::game
         if (distance >= 61)
             distance = 60;
         color->m00 -= Float(distance);
-        int n = rand();
-        color->m00 += Float(n % 20 - 10);
+        int roll = rand();
+        color->m00 += Float(roll % 20 - 10);
         MGSetPLight(light, color);
         sceVu0CopyVector(color2, ambientlight);
         if (opScript().act != 7)

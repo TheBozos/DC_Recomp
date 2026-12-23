@@ -659,44 +659,44 @@ namespace dc::game
         Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
         editMapInfo->partsInfos[editMapPartsNo].width = **args;
         editMapInfo->partsInfos[editMapPartsNo].depth = *args[1];
+        int count = 0;
         int i = 0;
-        int i2 = 0;
-        int n = args[2].address;
-        for (int i3 = 0; turn(i3 < 32); i3++)
-            editMapInfo->partsInfos[editMapPartsNo].cells[i3] = 0;
+        int address = args[2].address;
+        for (int i2 = 0; turn(i2 < 32); i2++)
+            editMapInfo->partsInfos[editMapPartsNo].cells[i2] = 0;
         for (;;)
         {
-            int n2 = int8_t(*Pointer<uint8_t>(n + i));
-            if (!n2)
+            int n = int8_t(*Pointer<uint8_t>(address + count));
+            if (!n)
                 break;
             loopTurned();
-            int i3 = int8_t(n2);
+            int partsInfos = int8_t(n);
             bool c = true;
-            if (i3 >= 48 && i3 < 58)
-                i3 -= 48;
-            else if (i3 == 120)
-                i3 = 128;
-            else if (i3 == 100)
-                i3 = 129;
+            if (partsInfos >= 48 && partsInfos < 58)
+                partsInfos -= 48;
+            else if (partsInfos == 120)
+                partsInfos = 128;
+            else if (partsInfos == 100)
+                partsInfos = 129;
             else
                 c = false;
             if (c)
             {
-                editMapInfo->partsInfos[editMapPartsNo].cells[i2] = i3;
-                i2++;
+                editMapInfo->partsInfos[editMapPartsNo].cells[i] = partsInfos;
+                i++;
             }
-            if (i2 >= int(editMapInfo->partsInfos[editMapPartsNo].width * editMapInfo->partsInfos[editMapPartsNo].depth))
+            if (i >= int(editMapInfo->partsInfos[editMapPartsNo].width * editMapInfo->partsInfos[editMapPartsNo].depth))
                 break;
-            i++;
+            count++;
         }
         editMapInfo->partsInfos[editMapPartsNo].word48 = *args[3];
-        n = 4;
-        for (int i3 = 0; turn(i3 < 6); i3++)
+        int n = 4;
+        for (int i2 = 0; turn(i2 < 6); i2++)
         {
-            editMapInfo->partsInfos[editMapPartsNo].words4C[i3] = *args[n];
+            editMapInfo->partsInfos[editMapPartsNo].words4C[i2] = *args[n];
             int n2 = n + 1;
             n = n2 + 1;
-            strcpy(AddressOf(editMapInfo, partsInfos[editMapPartsNo].names[i3][0]), args[n2]);
+            strcpy(AddressOf(editMapInfo, partsInfos[editMapPartsNo].names[i2][0]), args[n2]);
         }
     }
 

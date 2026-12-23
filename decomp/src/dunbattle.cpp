@@ -98,26 +98,26 @@ namespace dc::game
                     nowMonstorUnit = w.nowMonstorUnit;
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position2);
                 }
-                int n = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                if (dunCollision->entries[hitUser].attribute & 0x40000 && n < 20 && slot != -1)
+                int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+                if (dunCollision->entries[hitUser].attribute & 0x40000 && pick < 20 && slot != -1)
                 {
                     int money = w.dunStatus->money;
                     if (money >= 11)
                     {
-                        int n2 = money / 5;
-                        w.dunStatus->money -= n2;
+                        int n = money / 5;
+                        w.dunStatus->money -= n;
                         SndSePlay(223, -1, 0);
-                        w.nowMonstorUnit->slots[slot].dropItem += n2;
+                        w.nowMonstorUnit->slots[slot].dropItem += n;
                         dngMessMan().messageId = 181;
                         dngMessMan().framesLeft = 180;
                         dngMessMan().altWindow = 0;
                     }
                 }
-                if (dunCollision->entries[hitUser].attribute & 4096 && n < 65)
+                if (dunCollision->entries[hitUser].attribute & 4096 && pick < 65)
                     BtSetStatusErr(8);
                 if (dunCollision->entries[hitUser].attribute & 0x100000)
                     BtSetStatusErr(4);
-                if (dunCollision->entries[hitUser].attribute & 256 && n < 65)
+                if (dunCollision->entries[hitUser].attribute & 256 && pick < 65)
                 {
                     int actItemSlot = CDngStatusData_CheckActItemSlot(w.dunStatus, 132);
                     if (actItemSlot == -1)
@@ -136,7 +136,7 @@ namespace dc::game
                         }
                     }
                 }
-                if (dunCollision->entries[hitUser].attribute & 512 && n < 65)
+                if (dunCollision->entries[hitUser].attribute & 512 && pick < 65)
                 {
                     if (!(w.dunStatus->statusErrors[w.dunStatus->chara] & 16))
                     {
@@ -163,7 +163,7 @@ namespace dc::game
                         }
                     }
                 }
-                if (dunCollision->entries[hitUser].attribute & 1024 && n < 65)
+                if (dunCollision->entries[hitUser].attribute & 1024 && pick < 65)
                 {
                     if (!(w.dunStatus->statusErrors[w.dunStatus->chara] & 32))
                     {
@@ -190,7 +190,7 @@ namespace dc::game
                         }
                     }
                 }
-                if (dunCollision->entries[hitUser].attribute & 2048 && n < 65)
+                if (dunCollision->entries[hitUser].attribute & 2048 && pick < 65)
                 {
                     if (!(w.dunStatus->statusErrors[w.dunStatus->chara] & 64))
                     {
@@ -631,8 +631,8 @@ namespace dc::game
                     dunCollision->entries[entry].radius += dunCollision->entries[entry].radiusGrowth;
                     if (0.0f != dunCollision->entries[entry].vecScale)
                     {
-                        int n = int(AddressOf(dunCollision, entries[entry].moveDirection[0]).address);
-                        sceVu0ScaleVectorXYZ(n, n, dunCollision->entries[entry].vecScale);
+                        int address = int(AddressOf(dunCollision, entries[entry].moveDirection[0]).address);
+                        sceVu0ScaleVectorXYZ(address, address, dunCollision->entries[entry].vecScale);
                     }
                 }
             }
@@ -891,9 +891,9 @@ namespace dc::game
                         {
                             if (!dunShots->active[i])
                             {
-                                int n = dunShots.address + (i << 4);
-                                sceVu0CopyVector(n + 64, worldPos);
-                                sceVu0CopyVector(n + 448, direction);
+                                int address = dunShots.address + (i << 4);
+                                sceVu0CopyVector(address + 64, worldPos);
+                                sceVu0CopyVector(address + 448, direction);
                                 dunShots->life[i] = 120;
                                 dunShots->power[i] = attack;
                                 dunShots->scale[i] = 1.0f;
@@ -923,9 +923,9 @@ namespace dc::game
                     {
                         if (!dunShots->active[i])
                         {
-                            int n = dunShots.address + (i << 4);
-                            sceVu0CopyVector(n + 64, worldPos2);
-                            sceVu0CopyVector(n + 448, vector);
+                            int address = dunShots.address + (i << 4);
+                            sceVu0CopyVector(address + 64, worldPos2);
+                            sceVu0CopyVector(address + 448, vector);
                             dunShots->life[i] = 120;
                             dunShots->power[i] = attack;
                             dunShots->scale[i] = 1.0f;
@@ -1548,18 +1548,18 @@ namespace dc::game
         Pointer<CShotEffectPack> dunMonsterData = w.dunMonsterData;
         for (int i = 0; turn(i < 5); i++)
             CSHOT_EFFECT_Initialize(AddressOf(dunMonsterData, effects[i]));
-        int i = 0;
+        int baseModel = 0;
         Pointer<int> tables;
         if (!a0)
             tables = Element(DunMonsterTables, tables, (BtEnemyLayoutList + w.dunNumber).address);
         else
             tables = Element(DunMonsterTables, tables2, (BtUraEnemyLayoutList + w.dunNumber).address);
         int floor = w.dunStatus->floor;
-        for (int i2 = 0; turn(i2 < 9); i2++)
+        for (int i = 0; turn(i < 9); i++)
         {
-            if (tables[i2 * 3 + floor * 28 + 1] == -1)
+            if (tables[i * 3 + floor * 28 + 1] == -1)
                 break;
-            i += CMonstorUnit_SetupBaseModel(w.nowMonstorUnit, i, tables[i2 * 3 + floor * 28 + 1], 38, MonstorModelBuffer);
+            baseModel += CMonstorUnit_SetupBaseModel(w.nowMonstorUnit, baseModel, tables[i * 3 + floor * 28 + 1], 38, MonstorModelBuffer);
         }
         MemoryMapDump();
     }

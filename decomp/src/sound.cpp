@@ -892,7 +892,7 @@ namespace dc::game
         Pointer<SeTableEntry> sPInfo = GetSPInfo(a0);
         if (!sPInfo)
             return;
-        int n = fptosi(63.0f * pan) + 64;
-        CSound_SE_SetPan(CSnd, 12, sPInfo->seNo, n, 0);
+        int pan2 = fptosi(63.0f * pan) + 64;
+        CSound_SE_SetPan(CSnd, 12, sPInfo->seNo, pan2, 0);
     }
 }

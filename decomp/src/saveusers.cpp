@@ -606,41 +606,41 @@ namespace dc::game
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
         if (!dngStatus)
             return 0;
-        int i = 0;
+        int count = 0;
         if (commonItemInfo->kind == 2)
         {
             Pointer<WeaponData> weaponData = GetWeaponData(item);
             if (weaponData)
             {
                 Pointer<WeaponHave> weaponHave = AddressOf(dngStatus, charaWeapons[weaponData->owner].weapons[0]);
-                for (int i2 = 0; turn(i2 < 10); i2++)
+                for (int i = 0; turn(i < 10); i++)
                 {
-                    if (item == weaponHave[i2].weaponId)
-                        i++;
+                    if (item == weaponHave[i].weaponId)
+                        count++;
                 }
             }
         }
-        return i;
+        return count;
     }
 
     // int GetNowModeMaxNum(int, int *): the bag's capacity in a mode.
     DC_FUNCTION(0x232290, "GetNowModeMaxNum__FiPi", int, GetNowModeMaxNum, (int bagTab, Pointer<int> out))
     {
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        int i = 0;
+        int count = 0;
         if (bagTab == 2)
         {
-            for (int i2 = 0; turn(i2 < 43); i2++)
+            for (int i = 0; turn(i < 43); i++)
             {
-                if (dngStatus->attachStock[i2].itemId >= 81)
-                    i++;
+                if (dngStatus->attachStock[i].itemId >= 81)
+                    count++;
             }
             if (!out)
-                return i;
-            if (i < 41)
-                return i;
+                return count;
+            if (count < 41)
+                return count;
             *out = 1;
-            return i;
+            return count;
         }
         if (bagTab == 1)
         {
@@ -650,13 +650,13 @@ namespace dc::game
                 {
                     if (dngStatus->charaWeapons[charaWeapon].weapons[weapon].weaponId >= 257)
                     {
-                        i++;
+                        count++;
                         if (weapon == 10 && out)
                             *out = charaWeapon + 1;
                     }
                 }
             }
-            return i;
+            return count;
         }
         if (bagTab)
             return 0;
@@ -669,20 +669,20 @@ namespace dc::game
                 break;
             loopTurned();
             if (dngStatus->items[item] >= 132)
-                i++;
+                count++;
             item++;
         }
         for (int slotCount = 0; turn(slotCount < 3); slotCount++)
         {
             if (dngStatus->slotItems[slotCount] >= 132)
-                i += dngStatus->slotCounts[slotCount];
+                count += dngStatus->slotCounts[slotCount];
         }
         if (!out)
-            return i;
-        if (packSize >= i)
-            return i;
+            return count;
+        if (packSize >= count)
+            return count;
         *out = 1;
-        return i;
+        return count;
     }
 
     // int SetAttachMentValue(int, int, short, ATTACH_LIST *): an attachment's values from its data.
@@ -760,16 +760,16 @@ namespace dc::game
         {
             Pointer<int> editAtraChipData = GetEditAtraChipData(village, editAtraPartsData[row * 7 - 2]);
             int editAtraPartsData2 = GetEditAtraPartsData(menuAtoraSel().village, atoraInfo->partNo);
-            int n = row - 1;
-            n = editAtraPartsData2 + n * 28 + 20;
-            int n2 = village * 5;
-            i = editAtraChipData[1] + (n2 * 40 + 40);
+            int chip = row - 1;
+            chip = editAtraPartsData2 + chip * 28 + 20;
+            int n = village * 5;
+            i = editAtraChipData[1] + (n * 40 + 40);
             if (editAtraPartsData[row * 7 - 2] >= 40)
                 i += 40;
             if (!Member(EditPartRecord, pieces[0].got, row * 32 + atoraInfo.address + 12))
                 i += 60;
-            int word = Member(EditPartRecord, pieces[0].linkedPiece, row * 32 + atoraInfo.address + 8);
-            if ((word >= 0 && !atoraInfo->pieces[word].got) || !AtraTipCanDisplay(n))
+            int piece = Member(EditPartRecord, pieces[0].linkedPiece, row * 32 + atoraInfo.address + 8);
+            if ((piece >= 0 && !atoraInfo->pieces[piece].got) || !AtraTipCanDisplay(chip))
                 i = -788;
         }
         else
@@ -1163,10 +1163,10 @@ namespace dc::game
         int checksums = self->checksums;
         memset(checksums, 0, 1223);
         int i = 0;
-        int i2 = 0;
+        int count = 0;
         for (;;)
         {
-            if (uint32_t(i2) >= 0x131c0)
+            if (uint32_t(count) >= 0x131c0)
             {
                 self->infoBuffer = Pointer<CSaveData>(((checksums >> 6) + 1) << 6);
                 self->readBuffer = self->infoBuffer.as<uint8_t>();
@@ -1175,16 +1175,16 @@ namespace dc::game
             loopTurned();
             i = int8_t(i + int8_t(*saveImage2));
             saveImage2++;
-            int i3 = i2 & 63;
-            if (i2 < 0 && i3)
-                i3 -= 64;
-            if (i3 == 63)
+            int i2 = count & 63;
+            if (count < 0 && i2)
+                i2 -= 64;
+            if (i2 == 63)
             {
                 *Pointer<uint8_t>(checksums) = i;
                 checksums++;
                 i = 0;
             }
-            i2++;
+            count++;
         }
     }
 
@@ -1373,25 +1373,25 @@ namespace dc::game
                 case 1:
                 {
                     int owner = WhoIsWeaponEquip(exchangeItemList->item);
-                    int i2 = 0;
+                    int count = 0;
                     for (int weapon = 0; turn(weapon < 10); weapon++)
                     {
                         if (dngStatus->charaWeapons[owner].weapons[weapon].weaponId >= 257)
-                            i2++;
+                            count++;
                     }
-                    if (i2 >= 10)
+                    if (count >= 10)
                         flag2 = 1;
                     break;
                 }
                 case 2:
                 {
-                    int i2 = 0;
+                    int count = 0;
                     for (; turn(i < 40); i++)
                     {
                         if (dngStatus->attachStock[i].itemId >= 81)
-                            i2++;
+                            count++;
                     }
-                    if (i2 >= 40)
+                    if (count >= 40)
                         flag2 = 1;
                     break;
                 }
@@ -3630,7 +3630,7 @@ namespace dc::game
             return;
         memset(AddressOf(weaponLevelUpValueCalcFrame, total), 0, 32);
         memset(weaponHave2, 0, 248);
-        int i = 0;
+        int count = 0;
         int statusFlags = 1 | weaponHave->statusFlags;
         Pointer<WeaponData> weaponData = GetWeaponData(weaponHave->weaponId);
         int n = 0;
@@ -3639,7 +3639,7 @@ namespace dc::game
             if (n >= a2)
             {
                 weaponHave2->statusFlags |= statusFlags;
-                weaponHave2->starTotal += i;
+                weaponHave2->starTotal += count;
                 return;
             }
             loopTurned();
@@ -3653,7 +3653,7 @@ namespace dc::game
                     AttachMentValuePlus(AddressOf(weaponLevelUpValueCalcFrame, total), AddressOf(weaponHave, attach[attachByte]), f);
                     if (weaponHave->attach[attachByte].itemId == 90)
                     {
-                        i++;
+                        count++;
                         int statusFlags2 = weaponHave->attach[attachByte].statusFlags;
                         if (statusFlags2 && statusFlags2 != 1)
                             statusFlags |= statusFlags2;
@@ -3691,8 +3691,8 @@ namespace dc::game
                 else
                     weaponHave2->vsValues[vsValue] = vsValues;
             }
-            int n2 = rand();
-            weaponHave2->maxWhp = weaponHave->maxWhp + 1 + n2 % 3;
+            int roll = rand();
+            weaponHave2->maxWhp = weaponHave->maxWhp + 1 + roll % 3;
             if (weaponHave2->maxWhp >= 100)
                 weaponHave2->maxWhp = 99;
             int flag = 0;
@@ -3731,25 +3731,25 @@ namespace dc::game
     // CMenuIconAutoGet::IsSameItem(int): a leaf (no calls).
     DC_FUNCTION(0x2380f0, "IsSameItem__16CMenuIconAutoGetFi", int, CMenuIconAutoGet_IsSameItem, (Pointer<CMenuIconAutoGet> self, int item))
     {
-        int i = 0;
+        int count = 0;
         for (int icon = 0; turn(icon < 3); icon++)
         {
             if (item == self->icons[icon].item)
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // CMenuIconAutoGet::GetMoveIconGole(int, int): a leaf (no calls).
     DC_FUNCTION(0x238130, "GetMoveIconGole__16CMenuIconAutoGetFii", int, CMenuIconAutoGet_GetMoveIconGole, (Pointer<CMenuIconAutoGet> self, int target, int item))
     {
-        int i = 0;
+        int count = 0;
         for (int icon = 0; turn(icon < 3); icon++)
         {
             if (target == self->icons[icon].target && item == self->icons[icon].item)
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // CMenuIconAutoGet::GetSpace(): a leaf (no calls).

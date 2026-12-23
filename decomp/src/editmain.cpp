@@ -179,8 +179,8 @@ namespace dc::game
             w.editModeTimedStarted = 1;
         }
         Pointer<EditObjectTimer> editMapList = AddressOf(w.editMapList, objTimers[0]);
-        int i = 0;
-        while (turn(i < 2))
+        int count = 0;
+        while (turn(count < 2))
         {
             if (w.editModeTimed >= w.editMapList->objTimerCount)
                 w.editModeTimed = 0;
@@ -207,7 +207,7 @@ namespace dc::game
                     }
                 }
             }
-            i++;
+            count++;
             w.editModeTimed++;
         }
     }
@@ -243,9 +243,9 @@ namespace dc::game
         uint32_t n = 0;
         // GetPackFile(the load buffer, name, 0).
         // CTextureManager::GetTexture(the textures, name, -1).
-        int n2 = dataBuffer().base + (dataBuffer().used << 4);
+        int address = dataBuffer().base + (dataBuffer().used << 4);
         CTextureManager_Initialize(TexManager, 16352);
-        CTextureManager_SetBuffer(TexManager, n2, 320000);
+        CTextureManager_SetBuffer(TexManager, address, 320000);
         copyBlock(bytes, 0x2694e0, 96, 32);
         LoadFile("meswin/mes_tex.pak", w.readBuffer, 0);
         wait_now_loading_vsync();
@@ -263,12 +263,12 @@ namespace dc::game
         CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, "e01t02.img", 0), -1, 0, 0);
         CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, "cursor.img", 0), -1, 0, 0);
         copyBlock(AddressOf(editLoadTextureFrame, packImages[0]), 0x269580, 768, 32);
-        uint32_t n3 = 0;
+        uint32_t n2 = 0;
         do
         {
-            *Pointer<uint32_t>(values.address + kSys1[int(n3)]) = GetPackFile2(w.readBuffer, kSys0[int(n3)], 0);
-            n3++;
-        } while (n3 < 5);
+            *Pointer<uint32_t>(values.address + kSys1[int(n2)]) = GetPackFile2(w.readBuffer, kSys0[int(n2)], 0);
+            n2++;
+        } while (n2 < 5);
         CTextureManager_LoadTextureBlock2(TexManager, -1, AddressOf(editLoadTextureFrame, packImages[0]));
         wait_now_loading_vsync();
         CFrameAttr_construct(frameAttributes);
@@ -359,7 +359,7 @@ namespace dc::game
             }
         }
         texManager().bufSize = texManager().bufUsed;
-        CDataAlloc2_1_Alloc(DataBuffer_2, ((int(texManager().bufBase + (texManager().bufSize << 4) - n2)) >> 4) + 16);
+        CDataAlloc2_1_Alloc(DataBuffer_2, ((int(texManager().bufBase + (texManager().bufSize << 4) - address)) >> 4) + 16);
         CDataAlloc2_1_Align64(DataBuffer_2);
     }
     DC_WAITS(0x180c00);
@@ -430,16 +430,16 @@ namespace dc::game
         if (n2 >= 4)
             n2 = 0;
         edDayTimer = world().edDayTimer;
-        int n3;
+        int alpha;
         if (edDayTimer <= 4.0f)
         {
             if (edDayTimer <= 1.0f)
-                n3 = fptosi(128.0f * edDayTimer);
+                alpha = fptosi(128.0f * edDayTimer);
             else
-                n3 = 128;
+                alpha = 128;
         }
         else
-            n3 = fptosi(128.0f * (5.0f - edDayTimer));
+            alpha = fptosi(128.0f * (5.0f - edDayTimer));
         int i = 1;
         values2[4] = n / 1000;
         values2[3] = n % 1000 / 100;
@@ -474,8 +474,8 @@ namespace dc::game
         *intRect4 = {32, 112, 16, 16};
         *intRect5 = {120, 98, 101, 32};
         *intRect6 = {221, 98, 34, 32};
-        for (uint32_t n4 = 320; n4 < 384; n4 += 4)
-            *Pointer<uint32_t>(values.address + n4) = 0;
+        for (uint32_t n3 = 320; n3 < 384; n3 += 4)
+            *Pointer<uint32_t>(values.address + n3) = 0;
         values3[0] = 120;
         values3[1] = 2;
         values3[2] = 80;
@@ -515,7 +515,7 @@ namespace dc::game
             {
                 // "DAY", then the digits.
                 *dest = {x, 212, source->w, source->h};
-                set2DSprite3(GetVif1Packet(), texture, dest, source, n3 & 255);
+                set2DSprite3(GetVif1Packet(), texture, dest, source, alpha & 255);
                 x += 48;
             }
         }
@@ -525,10 +525,10 @@ namespace dc::game
             i2 = intRect7->w + (intRect6->w + (w + ((i - 1) << 5)) + 72);
             int x2 = 320 - (i2 >> 1);
             *dest2 = {x2, 212, w, intRect5->h};
-            set2DSprite3(GetVif1Packet(), texture, dest2, intRect5, n3 & 255);
+            set2DSprite3(GetVif1Packet(), texture, dest2, intRect5, alpha & 255);
             x2 = x2 + (intRect5->w + 12);
             *dest3 = {x2, 212, intRect6->w, intRect6->h};
-            set2DSprite3(GetVif1Packet(), texture, dest3, intRect6, n3 & 255);
+            set2DSprite3(GetVif1Packet(), texture, dest3, intRect6, alpha & 255);
             x = x2 + (intRect6->w + 12);
         }
         for (; turn(i > 0); i--)
@@ -538,7 +538,7 @@ namespace dc::game
             intRect8->x += intRect8->w * (n % 5);
             intRect8->y += intRect8->h * (n / 5);
             *intRect9 = {x, 210, intRect8->w, intRect8->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect9, intRect8, n3 & 255);
+            set2DSprite3(GetVif1Packet(), texture, intRect9, intRect8, alpha & 255);
             x += intRect8->w;
         }
         languageCode = world().languageCode;
@@ -547,46 +547,46 @@ namespace dc::game
             if (!languageCode)
             {
                 *intRect10 = {x, 212, intRect->w, intRect->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect10, intRect, n3 & 255);
+                set2DSprite3(GetVif1Packet(), texture, intRect10, intRect, alpha & 255);
                 int x2 = x + intRect->w;
                 *intRect11 = {x2, 212, source2->w, source2->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect11, source2, n3 & 255);
+                set2DSprite3(GetVif1Packet(), texture, intRect11, source2, alpha & 255);
                 source3->x += n2 * 24;
                 *intRect12 = {x2 + source2->w, 212, source3->w, source3->h};
-                set2DSprite3(GetVif1Packet(), texture, intRect12, source3, n3 & 255);
+                set2DSprite3(GetVif1Packet(), texture, intRect12, source3, alpha & 255);
             }
         }
         else
         {
             *intRect13 = {x, 212, source2->w, source2->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect13, source2, n3 & 255);
+            set2DSprite3(GetVif1Packet(), texture, intRect13, source2, alpha & 255);
             *intRect14 = {x + source2->w, 212, intRect7->w, intRect7->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect14, intRect7, n3 & 255);
+            set2DSprite3(GetVif1Packet(), texture, intRect14, intRect7, alpha & 255);
         }
         // The second line: the bar's start, its middle repeated to the first line's width, its end.
         x = 316 - (i2 >> 1);
         *intRect15 = {x, 236, intRect2->w, intRect2->h};
-        set2DSprite3(GetVif1Packet(), texture, intRect15, intRect2, n3 & 255);
+        set2DSprite3(GetVif1Packet(), texture, intRect15, intRect2, alpha & 255);
         i = intRect2->w;
         x = x + intRect2->w;
         int w = i2 - intRect4->w;
-        int w2;
+        int width;
         for (;;)
         {
-            w2 = intRect4->w;
-            if (i >= i2 - w2)
+            width = intRect4->w;
+            if (i >= i2 - width)
                 break;
             loopTurned();
             *intRect16 = {x, 236, intRect3->w, intRect3->h};
-            set2DSprite3(GetVif1Packet(), texture, intRect16, intRect3, n3 & 255);
+            set2DSprite3(GetVif1Packet(), texture, intRect16, intRect3, alpha & 255);
             x += intRect3->w;
             w -= intRect3->w;
             i += intRect3->w;
         }
-        intRect4->x += w2 - w;
+        intRect4->x += width - w;
         intRect4->w = w;
         *intRect17 = {x, 236, intRect4->w, intRect4->h};
-        set2DSprite3(GetVif1Packet(), texture, intRect17, intRect4, n3 & 255);
+        set2DSprite3(GetVif1Packet(), texture, intRect17, intRect4, alpha & 255);
     }
 
     // void MoveEditCursor(): the town editor's cursor. The left stick (or the d-pad by a part's unit) moves it turned
@@ -1783,7 +1783,7 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<FVector3> velocity(frame + 0x30);
-        Pointer<int> value(frame + 0x4c);
+        Pointer<int> out(frame + 0x4c);
         World &w = world();
         if (*talk_villager < 0 || *talk_villager >= 10)
         {
@@ -1808,7 +1808,7 @@ namespace dc::game
             EdVillager[i].fadeStepOnce = 128;
             EdVillager[i].shown = 0;
         }
-        int talkResult = EdTalkMode(w.edChara, TalkCamera, 0, value);
+        int talkResult = EdTalkMode(w.edChara, TalkCamera, 0, out);
         if (!talkResult)
         {
             for (int i = 0; turn(i < 10); i++)
@@ -1825,8 +1825,8 @@ namespace dc::game
             w.gotoMenu = 4;
         if (talkResult == 4)
         {
-            if (*value > 0)
-                RunEvent(*value, w.talkCamera);
+            if (*out > 0)
+                RunEvent(*out, w.talkCamera);
         }
         w.gameMode = 1;
         w.talkCamera = MainCamera.as<CCamera>();

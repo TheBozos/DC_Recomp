@@ -259,16 +259,16 @@ namespace dc::game
     // int CEditPartsInfo::GetNextPartsNum(int): the parts left (CheckPartsInfo).
     DC_FUNCTION(0x19a180, "GetNextPartsNum__14CEditPartsInfoFi", int, CEditPartsInfo_GetNextPartsNum, (Pointer<EditPartsInfo> self, int a1))
     {
-        int i = 0;
+        int count = 0;
         for (int partsNo = a1 + 1; turn(partsNo < 24); partsNo++)
         {
             Pointer<EditPartsInfo> partsInfo(CEditPartsInfo_GetPartsInfo(self, partsNo));
             if (!partsInfo)
-                return i;
+                return count;
             if (CheckPartsInfo(partsInfo))
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // void CEditPartsInfo::Initialize(int): a village's info set up from its Atla parts data.
@@ -444,12 +444,12 @@ namespace dc::game
         intRect2->x = 0;
         CEditGround_GetRectParts(self, intRect2, mapPartsRow->parts[448], 4);
         int partsRect = CEditArea_GetPartsRect(self->areas[0], intRect2, AddressOf(nornRequestFrame, parts[0]), 256);
-        int i = 0;
+        int count = 0;
         for (int part2 = 0; turn(part2 < partsRect); part2++)
         {
             if (self->parts[nornRequestFrame->parts[part2]].partsNo < 7)
-                i++;
-            if (i >= 2)
+                count++;
+            if (count >= 2)
             {
                 self->partsInfo->requests[7] = 1;
                 return;
@@ -484,16 +484,16 @@ namespace dc::game
         }
         n1_Alloc->functions = Pointer<EditPartFunction>(n1_Alloc.address + Pointer<PtsInfo>(ptsPart.address + infoOffset)->functions.address);
         Pointer<EditPartFunction> functions = n1_Alloc->functions;
-        int i = 0;
+        int count = 0;
         int functionCount;
         for (;;)
         {
             functionCount = n1_Alloc->functionCount;
-            if (i >= functionCount)
+            if (count >= functionCount)
                 break;
             loopTurned();
             functions++;
-            i++;
+            count++;
         }
         mapParts->ptsCount = functionCount;
         mapParts->ptsEntries = n1_Alloc->functions.address;
@@ -1199,7 +1199,7 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<FVector3> vector(frame + 0x50);
-        int n = 0;
+        int x = 0;
         int k = 0;
         int k2 = 0;
         for (int width = 0; turn(width < self->width); width++)
@@ -1208,18 +1208,18 @@ namespace dc::game
             {
                 if (self->cells[width * 16 + height].partsNo >= 0 && self->cells[width * 16 + height].partsId >= 0)
                 {
-                    if (n < width)
-                        n = width;
+                    if (x < width)
+                        x = width;
                     if (k < height)
                         k = height;
                     if (width < 0)
-                        n = width;
+                        x = width;
                     if (height < k2)
                         k2 = height;
                 }
             }
         }
-        CEditArea_GetPos2(self, vector, n, 0, k);
+        CEditArea_GetPos2(self, vector, x, 0, k);
         self->partsBoxMaxX = vector->x + self->unitSize;
         self->partsBoxMaxY = vector->y;
         self->partsBoxMaxZ = vector->z + self->unitSize;
@@ -1825,17 +1825,17 @@ namespace dc::game
         argSpills2->r7 = r7;
         argSpills->r8 = r8.as<EditEffectInfo>();
         int cell = 0;
-        int i = 0;
+        int count = 0;
         int area = 0;
         while (self->areas[area])
         {
-            i++;
+            count++;
             area++;
             loopTurned();
         }
-        if (!i)
+        if (!count)
             return 0;
-        for (int area2 = 0; turn(area2 < i); area2++)
+        for (int area2 = 0; turn(area2 < count); area2++)
         {
             getRandomPlanePosFrame->areaWidth = CEditArea_GetWidth(self->areas[area2]);
             getRandomPlanePosFrame->areaHeight = CEditArea_GetHeight(self->areas[area2]);
@@ -1877,8 +1877,8 @@ namespace dc::game
         }
         if (!cell)
             return 0;
-        int n = rand();
-        int cells = getRandomPlanePosFrame->cells[n % cell];
+        int roll = rand();
+        int cells = getRandomPlanePosFrame->cells[roll % cell];
         int width = cells & 255;
         int height = (cells >> 8) & 255;
         area = (cells >> 16) & 255;
@@ -1897,38 +1897,38 @@ namespace dc::game
     DC_FUNCTION(0x1a2a90, "GetNearParts__11CEditGroundFPP9CMapPartsiP7CBoxVu0P7CBoxVu0", int, CEditGround_GetNearParts, (Pointer<CEditGround> self, int a1, int a2, int boxCorners, int a4))
     {
         Pointer<int> words(a1);
-        int n = a4;
-        int i = 0;
+        int boxCorners2 = a4;
+        int count = 0;
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
-        for (int i2 = 0; turn(i2 < 128); i2++, mapParts++)
+        for (int i = 0; turn(i < 128); i++, mapParts++)
         {
             if (mapParts->index >= 0 && CMapParts_CheckBox(mapParts, boxCorners))
             {
-                if (i >= a2)
-                    return i;
+                if (count >= a2)
+                    return count;
                 *words = mapParts.address;
                 words++;
-                i++;
+                count++;
             }
         }
-        if (!n)
-            n = boxCorners;
+        if (!boxCorners2)
+            boxCorners2 = boxCorners;
         for (int morePart = 0; turn(morePart < 64); morePart++)
         {
             if (self->moreParts[morePart].index >= 0)
             {
                 mapParts = AddressOf(self, moreParts[morePart]);
-                if (CMapParts_CheckBox2(mapParts, n))
+                if (CMapParts_CheckBox2(mapParts, boxCorners2))
                 {
-                    if (i >= a2)
-                        return i;
+                    if (count >= a2)
+                        return count;
                     *words = mapParts.address;
                     words++;
-                    i++;
+                    count++;
                 }
             }
         }
-        return i;
+        return count;
     }
 
     // CEditGround::Clear(): it calls CMapParts::Initialize, CEditArea::Clear, CEditPartsInfo::Clear,
@@ -2060,63 +2060,63 @@ namespace dc::game
         Frame<0xc0> frame;
         Pointer<FVector> position(frame + 0xa0);
         Pointer<FVector> vector(frame + 0xb0);
-        int n = width << 1;
-        int n2 = height << 1;
+        int count = width << 1;
+        int count2 = height << 1;
         sceVu0CopyVector(vector, pos);
         vector->x -= 0.5f * (self->unitSize * Float(width));
         vector->z -= 0.5f * (self->unitSize * Float(height));
         vector->x += 0.25f * self->unitSize;
         vector->z += 0.25f * self->unitSize;
         sceVu0CopyVector(position, vector);
-        for (int i = 0; turn(i < n); i++)
+        for (int i = 0; turn(i < count); i++)
         {
             position->z = vector->z;
-            for (int i2 = 0; turn(i2 < n2); i2++)
+            for (int i2 = 0; turn(i2 < count2); i2++)
             {
-                int n3 = 2;
-                int n4 = 0;
+                int n = 2;
+                int n2 = 0;
                 if (!i && !i2)
-                    n3 = 0;
-                if (i > 0 && i < n - 1 && !i2)
+                    n = 0;
+                if (i > 0 && i < count - 1 && !i2)
                 {
-                    n3 = 1;
-                    n4 = 2;
+                    n = 1;
+                    n2 = 2;
                 }
-                if (i == n - 1 && !i2)
+                if (i == count - 1 && !i2)
                 {
-                    n3 = 0;
-                    n4 = -1;
+                    n = 0;
+                    n2 = -1;
                 }
-                if (i == n - 1 && i2 > 0 && i2 < n2 - 1)
+                if (i == count - 1 && i2 > 0 && i2 < count2 - 1)
                 {
-                    n3 = 1;
-                    n4 = 1;
+                    n = 1;
+                    n2 = 1;
                 }
-                if (i == n - 1 && i2 == n2 - 1)
+                if (i == count - 1 && i2 == count2 - 1)
                 {
-                    n3 = 0;
-                    n4 = 2;
+                    n = 0;
+                    n2 = 2;
                 }
-                if (i > 0 && i < n - 1 && i2 == n2 - 1)
+                if (i > 0 && i < count - 1 && i2 == count2 - 1)
                 {
-                    n3 = 1;
-                    n4 = 0;
+                    n = 1;
+                    n2 = 0;
                 }
-                if (!i && i2 == n2 - 1)
+                if (!i && i2 == count2 - 1)
                 {
-                    n3 = 0;
-                    n4 = 1;
+                    n = 0;
+                    n2 = 1;
                 }
-                if (!i && i2 > 0 && i2 < n2 - 1)
+                if (!i && i2 > 0 && i2 < count2 - 1)
                 {
-                    n3 = 1;
-                    n4 = -1;
+                    n = 1;
+                    n2 = -1;
                 }
-                CFrame_SetPosition(*Pointer<uint32_t>(n3 * 4 + self.address + 8), position);
-                CFrame_SetRotation(*Pointer<uint32_t>(n3 * 4 + self.address + 8), 0.0f, 1.5707964f * Float(n4), 0.0f);
+                CFrame_SetPosition(*Pointer<uint32_t>(n * 4 + self.address + 8), position);
+                CFrame_SetRotation(*Pointer<uint32_t>(n * 4 + self.address + 8), 0.0f, 1.5707964f * Float(n2), 0.0f);
                 Float x = self->unitSize / 100.0f;
-                CFrame_SetScale2(*Pointer<uint32_t>(n3 * 4 + self.address + 8), x, x, x);
-                MGDraw(*Pointer<uint32_t>(n3 * 4 + self.address + 8));
+                CFrame_SetScale2(*Pointer<uint32_t>(n * 4 + self.address + 8), x, x, x);
+                MGDraw(*Pointer<uint32_t>(n * 4 + self.address + 8));
                 position->z += 0.5f * self->unitSize;
             }
             position->x += 0.5f * self->unitSize;
@@ -2137,9 +2137,9 @@ namespace dc::game
             requestCheckFrame->counts[count] = 0;
             self->partsInfo->requests[count] = 0;
         }
-        int i = 0;
+        int count = 0;
         Pointer<RequestCheckFrame> requestCheckFrame2(nullptr);
-        for (; turn(i < 128); i++, partsByNo++)
+        for (; turn(count < 128); count++, partsByNo++)
         {
             if (partsByNo->index >= 0)
             {
@@ -2222,12 +2222,12 @@ namespace dc::game
             area->x = 0;
             CEditGround_GetRectParts(self, area, mapPartsRow->parts[64], 1);
             int partsRect = CEditArea_GetPartsRect(self->areas[mapPartsRow->parts[64]->areaNo], area, AddressOf(matatagiRequestFrame, parts[0]), 256);
-            int i = 0;
+            int count = 0;
             for (int part = 0; turn(part < partsRect); part++)
             {
                 if (self->parts[matatagiRequestFrame->parts[part]].partsNo == 15)
-                    i++;
-                if (i >= 4)
+                    count++;
+                if (count >= 4)
                 {
                     self->partsInfo->requests[1] = 1;
                     break;
@@ -2294,21 +2294,21 @@ namespace dc::game
         intRect3->x = 0;
         CEditGround_GetRectParts(self, intRect3, mapPartsRow->parts[896], 1);
         int partsRect = CEditArea_GetPartsRect(self->areas[mapPartsRow->parts[896]->areaNo], intRect3, AddressOf(matatagiRequestFrame, parts2[0]), 256);
-        int i = 0;
-        for (int i2 = 0; turn(i2 < partsRect); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < partsRect); i++)
         {
-            int partsNo = self->parts[matatagiRequestFrame->parts2[i2]].partsNo;
+            int partsNo = self->parts[matatagiRequestFrame->parts2[i]].partsNo;
             if (partsNo == 16)
-                i++;
+                count++;
             if (partsNo == 17)
-                i++;
+                count++;
             if (partsNo == 11)
-                i++;
+                count++;
             if (partsNo == 12)
-                i++;
+                count++;
             if (partsNo == 13)
-                i++;
-            if (i >= 14)
+                count++;
+            if (count >= 14)
             {
                 self->partsInfo->requests[14] = 1;
                 return;
@@ -2589,15 +2589,15 @@ namespace dc::game
         int n3 = 0;
         int n4 = 0;
         int n5 = width;
-        int i2 = n5 & 1;
-        if (n5 < 0 && i2)
-            i2 -= 2;
-        if (i2 == 1)
+        int i = n5 & 1;
+        if (n5 < 0 && i)
+            i -= 2;
+        if (i == 1)
         {
-            int i3 = height & 1;
-            if (height < 0 && i3)
-                i3 -= 2;
-            if (!i3)
+            int i2 = height & 1;
+            if (height < 0 && i2)
+                i2 -= 2;
+            if (!i2)
             {
                 if (rotY == -1)
                     n3 = -1;
@@ -2605,12 +2605,12 @@ namespace dc::game
                     n4 = -1;
             }
         }
-        if (!i2)
+        if (!i)
         {
-            int i3 = height & 1;
-            if (height < 0 && i3)
-                i3 -= 2;
-            if (i3 == 1)
+            int i2 = height & 1;
+            if (height < 0 && i2)
+                i2 -= 2;
+            if (i2 == 1)
             {
                 if (rotY == 1)
                     n4 = -1;
@@ -2618,12 +2618,12 @@ namespace dc::game
                     n3 = -1;
             }
         }
-        if (!i2)
+        if (!i)
         {
-            int i3 = height & 1;
-            if (height < 0 && i3)
-                i3 -= 2;
-            if (!i3)
+            int i2 = height & 1;
+            if (height < 0 && i2)
+                i2 -= 2;
+            if (!i2)
             {
                 if (rotY == -1)
                     n3 = -1;
@@ -2690,23 +2690,23 @@ namespace dc::game
         CEditArea_GetPos(self->areas[areaCode], cell, partPos->x, partPos->y, partPos->z);
         int width = CMapParts_GetWidth(mapParts);
         int height = CMapParts_GetHeight(mapParts);
-        int i2 = a3 + CMapParts_GetRotY(mapParts);
-        if (i2 >= 3)
-            i2 -= 4;
-        if (i2 < -1)
-            i2 += 4;
-        if (i2 < -1)
+        int i = a3 + CMapParts_GetRotY(mapParts);
+        if (i >= 3)
+            i -= 4;
+        if (i < -1)
+            i += 4;
+        if (i < -1)
             return;
-        if (i2 >= 3)
+        if (i >= 3)
             return;
-        int i3 = i2 & 1;
-        if (i2 < 0 && i3)
-            i3 -= 2;
-        if (i3)
+        int i2 = i & 1;
+        if (i < 0 && i2)
+            i2 -= 2;
+        if (i2)
         {
             intRect->w = h;
             intRect->h = height;
-            if (i2 == 1)
+            if (i == 1)
             {
                 intRect->x = cell->x - (width >> 1) - intRect->w;
                 intRect->y = cell->z - (height >> 1);
@@ -2718,7 +2718,7 @@ namespace dc::game
         }
         intRect->w = width;
         intRect->h = h;
-        if (!i2)
+        if (!i)
         {
             intRect->x = cell->x - (width >> 1);
             intRect->y = cell->z - (height >> 1) - intRect->h;

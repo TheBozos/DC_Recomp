@@ -117,7 +117,7 @@ namespace dc::game
     DC_FUNCTION(0x196cf0, "EdSetEventScript__FPcPcP14CDataAlloc2<1>", void, EdSetEventScript, (Pointer<int> script, Pointer<char> messages, Pointer<CDataAlloc2> alloc))
     {
         World &w = world();
-        int n = messages.address;
+        int address = messages.address;
         if (!script)
         {
             w.edEventScriptSet = 0;
@@ -126,38 +126,38 @@ namespace dc::game
         w.edEventScriptSet = 1;
         Pointer<ScriptStackData> n1_Alloc(CDataAlloc2_1_Alloc(alloc, 64));
         CRunScript_load(g_EdEventScript, script, n1_Alloc, 128, CDataAlloc2_1_Alloc(alloc, 384), 512);
-        if (!n)
-            n = script.address + script[5];
+        if (!address)
+            address = script.address + script[5];
         Pointer<ClsMes> mesWin = edEventInfo().mesWin[1];
         if (mesWin)
-            ClsMes_SetBuff(mesWin, n);
+            ClsMes_SetBuff(mesWin, address);
         for (int i = 0; turn(i < 1500); i++)
             ext_func[i] = 0;
-        int i = 0;
+        int count = 0;
         for (;; loopTurned())
         {
-            n = ext_func_info[i * 2];
-            if (!n)
+            address = ext_func_info[count * 2];
+            if (!address)
             {
                 CRunScript_ext_func(g_EdEventScript, ext_func, 1500);
                 w.simpleEvent = 0;
                 return;
             }
-            int i2;
-            for (i2 = 0; turn(i2 < i); i2++)
+            int i;
+            for (i = 0; turn(i < count); i++)
             {
-                if (ext_func_info[i * 2 + 1] == ext_func_info[i2 * 2 + 1])
+                if (ext_func_info[count * 2 + 1] == ext_func_info[i * 2 + 1])
                 {
-                    printf("same ext_func_no!!!\n", i2, i * 8, n);
+                    printf("same ext_func_no!!!\n", i, count * 8, address);
                     for (;;)
                         loopTurned();
                 }
             }
-            if (ext_func_info[i * 2 + 1] >= 0 && ext_func_info[i * 2 + 1] < 1500)
-                ext_func[ext_func_info[i * 2 + 1]] = n;
+            if (ext_func_info[count * 2 + 1] >= 0 && ext_func_info[count * 2 + 1] < 1500)
+                ext_func[ext_func_info[count * 2 + 1]] = address;
             else
-                printf("ext func over!!", i2, i * 8, n);
-            i++;
+                printf("ext func over!!", i, count * 8, address);
+            count++;
         }
     }
 
@@ -996,7 +996,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> scene = GetScene(GetStackInt(args));
         if (!scene)
             return 0;
-        int n = GetStackString(args + 1);
+        int name2 = GetStackString(args + 1);
         int villagerCount = GetStackInt(args + 2);
         Pointer<CCharacter> player = edEventInfo().player;
         if (villagerCount >= 0)
@@ -1005,7 +1005,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 0;
         if (!scene->rootFrame)
             return 0;
-        Pointer<CFrame> frame = CFrame_SearchFrame(scene->rootFrame, n);
+        Pointer<CFrame> frame = CFrame_SearchFrame(scene->rootFrame, name2);
         if (!frame)
             return 0;
         if (!player->rootFrame)
@@ -1601,8 +1601,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SSET_CMP_EVENT(RS_STACKDATA *, int): it calls GetStackInt, CEditPartsInfo::SetCompEvent.
     DC_FUNCTION(0x190710, "_SSET_CMP_EVENT__FP12RS_STACKDATAi", int, _SSET_CMP_EVENT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        CEditPartsInfo_SetCompEvent(g_EditPartsInfo, n, GetStackInt(args + 1));
+        int partsNo = GetStackInt(args);
+        CEditPartsInfo_SetCompEvent(g_EditPartsInfo, partsNo, GetStackInt(args + 1));
         return 1;
     }
 
@@ -2289,16 +2289,16 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x192c40, "_FADE_IN__FP12RS_STACKDATAi", int, _FADE_IN, (Pointer<ScriptStackData> args, int argCount))
     {
         int frames = GetStackInt(args);
-        int n = 0;
-        int n2 = 0;
-        int n3 = 0;
+        int b = 0;
+        int g = 0;
+        int r = 0;
         if (argCount == 4)
         {
-            n3 = GetStackInt(args + 1);
-            n2 = GetStackInt(args + 2);
-            n = GetStackInt(args + 3);
+            r = GetStackInt(args + 1);
+            g = GetStackInt(args + 2);
+            b = GetStackInt(args + 3);
         }
-        EdFadeIn(frames, Float(n3), Float(n2), Float(n));
+        EdFadeIn(frames, Float(r), Float(g), Float(b));
         return 1;
     }
 
@@ -2306,16 +2306,16 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x192d20, "_FADE_OUT__FP12RS_STACKDATAi", int, _FADE_OUT, (Pointer<ScriptStackData> args, int argCount))
     {
         int frames = GetStackInt(args);
-        int n = 0;
-        int n2 = 0;
-        int n3 = 0;
+        int b = 0;
+        int g = 0;
+        int r = 0;
         if (argCount == 4)
         {
-            n3 = GetStackInt(args + 1);
-            n2 = GetStackInt(args + 2);
-            n = GetStackInt(args + 3);
+            r = GetStackInt(args + 1);
+            g = GetStackInt(args + 2);
+            b = GetStackInt(args + 3);
         }
-        EdFadeOut(frames, Float(n3), Float(n2), Float(n));
+        EdFadeOut(frames, Float(r), Float(g), Float(b));
         return 1;
     }
 
@@ -2576,14 +2576,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             InitSprite(sprite);
             return 1;
         }
-        int i = 0;
+        int count = 0;
         for (;; loopTurned())
         {
-            Pointer<EdSprite> sprite = GetSprite(i);
+            Pointer<EdSprite> sprite = GetSprite(count);
             if (!sprite)
                 return 1;
             InitSprite(sprite);
-            i++;
+            count++;
         }
     }
 
@@ -2888,13 +2888,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         GetPosition(args + 1, in);
         Pointer<ScriptStackData> arg = args + 4;
-        Float f = -1.0f;
-        Float f2 = -1.0f;
+        Float x = -1.0f;
+        Float soundFar = -1.0f;
         if (argCount >= 5)
-            f = GetStackFloat(arg++);
+            x = GetStackFloat(arg++);
         if (argCount >= 6)
-            f2 = GetStackFloat(arg);
-        SndSePlay3(se, in, f, f2);
+            soundFar = GetStackFloat(arg);
+        SndSePlay3(se, in, x, soundFar);
         return 1;
     }
 
@@ -3077,13 +3077,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _LOAD_MAIN_CHARA(RS_STACKDATA *, int): it calls GetStackString, GetStackInt, EdLoadMainChara.
     DC_FUNCTION(0x196910, "_LOAD_MAIN_CHARA__FP12RS_STACKDATAi", int, _LOAD_MAIN_CHARA, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackString(args);
-        int n2 = GetStackString(args + 1);
-        int n3 = GetStackInt(args + 2);
-        int n4 = 0;
-        if (n3 == 1)
-            n4 = EdVillagerBuffer.address;
-        EdLoadMainChara(n, n2, n4);
+        int file = GetStackString(args);
+        int name2 = GetStackString(args + 1);
+        int n = GetStackInt(args + 2);
+        int n2 = 0;
+        if (n == 1)
+            n2 = EdVillagerBuffer.address;
+        EdLoadMainChara(file, name2, n2);
         return 1;
     }
 
@@ -3105,8 +3105,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         boxCorners->maxY = 1000.0f;
         boxCorners->maxZ = GetStackFloat(args + 4);
         FishingSetRect(boxCorners);
-        Float f = GetStackFloat(args + 5);
-        FishingSetWaterLevel(f, GetStackFloat(args + 6));
+        Float fishWaterLevel = GetStackFloat(args + 5);
+        FishingSetWaterLevel(fishWaterLevel, GetStackFloat(args + 6));
         int pickUpPoly = 0;
         Pointer<CEditGround> ground = edEventInfo().ground;
         if (ground)

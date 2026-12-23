@@ -113,11 +113,11 @@ namespace dc::game
         at_10b950(2);
         at_117de0();
         // The modules, each retried until it loads: the call at 0x140c10 + 0x20 * i returns to 0x140c28 + 0x20 * i,
-        for (uint32_t n = 0; n < 9; n++)
+        for (uint32_t count = 0; count < 9; count++)
         {
             do
             {
-            } while (turn(at_119078(32 * n + Address("cdrom0:\\MODULES\\SIO2MAN.IRX;1").address, 0, 0) < 0));
+            } while (turn(at_119078(32 * count + Address("cdrom0:\\MODULES\\SIO2MAN.IRX;1").address, 0, 0) < 0));
         }
         InitCDFile();
         w.vif1Channel = 0x10009000;

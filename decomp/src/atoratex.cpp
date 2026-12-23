@@ -134,7 +134,7 @@ namespace dc::game
     // GetMsgLengthMenu(ClsMes *, int): it calls ClsMes::GetTextLineDataTop_system.
     DC_FUNCTION(0x218170, "GetMsgLengthMenu__FP6ClsMesi", int, GetMsgLengthMenu, (Pointer<ClsMes> clsMes, int atraMsgNo))
     {
-        int i = 0;
+        int count = 0;
         Pointer<uint16_t> textLineDataTop_system = ClsMes_GetTextLineDataTop_system(clsMes, atraMsgNo);
         if (!textLineDataTop_system)
             return 0;
@@ -143,10 +143,10 @@ namespace dc::game
             int n = int16_t(*textLineDataTop_system);
             textLineDataTop_system++;
             if (uint32_t(n + 256) < 2)
-                return i;
+                return count;
             if (!textLineDataTop_system)
-                return i;
-            i++;
+                return count;
+            count++;
         }
     }
 
@@ -215,13 +215,13 @@ namespace dc::game
         Pointer<int> value(frame + 0x7c);
         Pointer<CTexture> atoraTexture = RetCTexAtora(chip, u, value);
         *source = {*u, *value, 36, 36};
-        int n = 128;
-        int n2 = 128;
+        int cellValue = 128;
+        int blue = 128;
         if (atoraAllTipGet)
         {
-            n = 68;
-            n2 = 0;
+            cellValue = 68;
+            blue = 0;
         }
-        DrawMenu2DSprite2(atoraTexture, Rect(x, y, source->w, source->h - 1), source, 128, n & 255, n2 & 255, alpha);
+        DrawMenu2DSprite2(atoraTexture, Rect(x, y, source->w, source->h - 1), source, 128, cellValue & 255, blue & 255, alpha);
     }
 }

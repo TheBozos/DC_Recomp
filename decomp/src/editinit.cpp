@@ -112,45 +112,45 @@ namespace dc::game
             LoadEditMapData(w.editMapList, "gedit/interior/mapinfo.cfg", w.mapNo);
             LoadFile("gedit/interior/interior.cfg", w.readBuffer, fileSize);
             int readBuffer = w.readBuffer;
-            int i = 0;
+            int count = 0;
             int size = fileSize->size;
-            int i2 = 0;
-            int i3 = 0;
+            int i = 0;
+            int count2 = 0;
             for (;;)
             {
-                int n = *Pointer<uint8_t>(readBuffer + i);
-                i++;
-                if (size < i)
+                int n = *Pointer<uint8_t>(readBuffer + count);
+                count++;
+                if (size < count)
                     break;
                 loopTurned();
                 if (n >= 97 && n < 123)
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + i3 * 4) + i2) = n;
-                    i2++;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = n;
+                    i++;
                 }
                 else if (n >= 48 && n < 58)
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + i3 * 4) + i2) = n;
-                    i2++;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = n;
+                    i++;
                 }
                 else if (n != 47 && n != 95)
                 {
-                    if (i2 >= 2)
+                    if (i >= 2)
                     {
-                        *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + i3 * 4) + i2) = 0;
-                        i2 = 0;
-                        i3++;
+                        *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = 0;
+                        i = 0;
+                        count2++;
                     }
-                    if (i3 >= 63)
+                    if (count2 >= 63)
                         break;
                 }
                 else
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + i3 * 4) + i2) = n;
-                    i2++;
+                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = n;
+                    i++;
                 }
             }
-            *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + i3 * 4)) = 0;
+            *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4)) = 0;
         }
         SndSetReadBuffer(w.readBuffer);
         if (w.startEventNo < 0)
@@ -510,8 +510,8 @@ namespace dc::game
                 CEditArea_SetMapInfo(w.edAreas + n, w.edNowMap, area);
                 CEditArea_SetSize(w.edAreas + n, editMapList->areas[area].width, editMapList->areas[area].depth, editMapList->areas[area].cellW, editMapList->areas[area].cellD);
                 CEditArea_SetOffset(w.edAreas + n, editMapList->areas[area].x - 0.01f * Float(editMapList->areas[area].width), editMapList->areas[area].y, editMapList->areas[area].z - 0.01f * Float(editMapList->areas[area].depth));
-                Pointer<CFrameVu1> model2 = LoadMDSFile2(edLoadFile, DataBuffer_2, 6, 0, 0);
-                CEditArea_SetGridFrame(w.edAreas + n, model2);
+                Pointer<CFrameVu1> model = LoadMDSFile2(edLoadFile, DataBuffer_2, 6, 0, 0);
+                CEditArea_SetGridFrame(w.edAreas + n, model);
                 CFrameAttr_construct(frameAttributes3);
                 frameAttributes3->renderByte = 1;
                 CFrame_SetAttr(CEditArea_GetGridFrame(w.edAreas + n), frameAttributes3, 1, 64);
@@ -520,12 +520,12 @@ namespace dc::game
         }
         if (w.mapNo < 6)
         {
-            Pointer<CFrameVu1> model2 = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a03_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel0 = model2;
-            model2 = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a04_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel1 = model2;
-            model2 = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a05_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel2 = model2;
+            Pointer<CFrameVu1> model = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a03_0.mds"), DataBuffer_2, 0, 0, 0);
+            w.editGround->groundModel0 = model;
+            model = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a04_0.mds"), DataBuffer_2, 0, 0, 0);
+            w.editGround->groundModel1 = model;
+            model = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a05_0.mds"), DataBuffer_2, 0, 0, 0);
+            w.editGround->groundModel2 = model;
             w.editGround->groundModelState = 2;
         }
         else
@@ -576,7 +576,7 @@ namespace dc::game
         Member(CMapParts, word120, w.edBuildParts.address + 8352) = 490.0f;
         for (int i = 0; turn(i < 64); i++)
             loadGroundDataFrame->loaded[i].name[0] = 0;
-        int i = 0;
+        int count = 0;
         int model = 0;
         for (;; loopTurned())
         {
@@ -599,11 +599,11 @@ namespace dc::game
             else
             {
                 Pointer<CMapParts> parts(nullptr);
-                for (int i2 = 0; turn(i2 < i); i2++)
+                for (int i = 0; turn(i < count); i++)
                 {
-                    if (!strcmp(AddressOf(editMapList, models[model]), AddressOf(loadGroundDataFrame, loaded[i2])))
+                    if (!strcmp(AddressOf(editMapList, models[model]), AddressOf(loadGroundDataFrame, loaded[i])))
                     {
-                        parts = loadGroundDataFrame->loaded[i2].parts;
+                        parts = loadGroundDataFrame->loaded[i].parts;
                         break;
                     }
                 }
@@ -638,9 +638,9 @@ namespace dc::game
                 editGround->moreParts[model].vtable->setRotationXyz(AddressOf(editGround, moreParts[model]), editMapList->models[model].rot[0], editMapList->models[model].rot[1], editMapList->models[model].rot[2]);
                 if (!parts)
                 {
-                    strcpy(AddressOf(loadGroundDataFrame, loaded[i]), AddressOf(editMapList, models[model]));
-                    loadGroundDataFrame->loaded[i].parts = AddressOf(editGround, moreParts[model]);
-                    i++;
+                    strcpy(AddressOf(loadGroundDataFrame, loaded[count]), AddressOf(editMapList, models[model]));
+                    loadGroundDataFrame->loaded[count].parts = AddressOf(editGround, moreParts[model]);
+                    count++;
                 }
             }
             int kind = editMapList->models[model].kind;
@@ -675,11 +675,11 @@ namespace dc::game
             strcpy(AddressOf(editGround, waters[water]), AddressOf(editMapList, waters[water]));
             editGround->waters[water].partsNo = editMapList->waters[water].partsNo;
             sceVu0CopyVector(AddressOf(editGround, waters[water].pos), AddressOf(editMapList, waters[water].pos));
-            for (int i2 = 0; turn(i2 < 3); i2++)
-                editGround->waters[water].groundWater[i2] = editMapList->waters[water].groundWater[i2];
-            for (int i2 = 0; turn(i2 < 4); i2++)
+            for (int i = 0; turn(i < 3); i++)
+                editGround->waters[water].groundWater[i] = editMapList->waters[water].groundWater[i];
+            for (int i = 0; turn(i < 4); i++)
             {
-                int n = i2 << 4;
+                int n = i << 4;
                 sceVu0CopyVector(editGround.address + water * 944 + 0x15040 + n + 80, editMapList.address + water * 192 + 0x17cd0 + n + 128);
             }
             CWater_SetVertex(water2, vector, vector2, vector3, vector4);
@@ -716,7 +716,7 @@ namespace dc::game
         int index2 = 0;
         for (int i = 0; turn(i < 64); i++)
             loadObjectPartsFrame->loaded[i].name[0] = 0;
-        int i = 0;
+        int count = 0;
         Pointer<CMapParts> mapParts;
         Pointer<PtsInfo> editPartsInfoHeader;
         for (int partsNo = 0; turn(partsNo < 46); partsNo++)
@@ -754,9 +754,9 @@ namespace dc::game
                 partsInfo = CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, partsNo);
                 loadObjectPartsFrame->index = partsNo;
             }
-            for (int i2 = 0; turn(i2 < i); i2++)
+            for (int i = 0; turn(i < count); i++)
             {
-                loadObjectPartsFrame->entryOffset = i2 * 36;
+                loadObjectPartsFrame->entryOffset = i * 36;
                 if (!strcmp(mapPartsInfo, loadObjectPartsFrame->entryOffset + bytes.address + 768))
                 {
                     loadObjectPartsFrame->parentParts = Pointer<LoadObjectPartsFrame>(loadObjectPartsFrame->entryOffset + bytes.address)->loaded[0].parts.address;
@@ -819,9 +819,9 @@ namespace dc::game
             }
             if (!loadObjectPartsFrame->parentParts)
             {
-                strcpy(AddressOf(loadObjectPartsFrame, loaded[i]), mapPartsInfo);
-                loadObjectPartsFrame->loaded[i].parts = mapParts;
-                i++;
+                strcpy(AddressOf(loadObjectPartsFrame, loaded[count]), mapPartsInfo);
+                loadObjectPartsFrame->loaded[count].parts = mapParts;
+                count++;
             }
         }
     }
@@ -852,11 +852,11 @@ namespace dc::game
     {
         World &w = world();
         dataAllocCount().count = 0;
-        int i = (GlobalDataBuffer + dataAllocCount().count * 16).address;
-        for (int i2 = 0; turn(i2 < 1690000); i2++)
+        int address = (GlobalDataBuffer + dataAllocCount().count * 16).address;
+        for (int i = 0; turn(i < 1690000); i++)
         {
-            *Pointer<Quad>(i) = Quad{};
-            i += 16;
+            *Pointer<Quad>(address) = Quad{};
+            address += 16;
         }
         visualData().base = CDataAlloc_1_1690000_Alloc64(GlobalDataBuffer, 600000);
         visualData().size = 600000;
@@ -1043,25 +1043,25 @@ namespace dc::game
         {
         }
         RestoreVillagerInfo(villagerInfo);
-        int n = i >> 1;
-        edInitVilagerPositionFrame->toPlace = i - n;
+        int count = i >> 1;
+        edInitVilagerPositionFrame->toPlace = i - count;
         edInitVilagerPositionFrame->seed = rand();
         for (int i2 = 0; turn(i2 < 10); i2++)
             villagerInfo[i2].placed = 0;
         while (turn(villagerInfo[i].name[0]))
             i++;
-        int i2 = 0;
-        for (int i3 = 0; turn(i3 < 10); i3++)
+        int count2 = 0;
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            if (!villagerInfo[i3].placed && !villagerInfo[i3].walks)
+            if (!villagerInfo[i2].placed && !villagerInfo[i2].walks)
             {
-                i2++;
-                villagerInfo[i3].placed = 1;
-                if (i2 >= n)
+                count2++;
+                villagerInfo[i2].placed = 1;
+                if (count2 >= count)
                     break;
             }
         }
-        for (; turn(i2 < n); i2++)
+        for (; turn(count2 < count); count2++)
         {
             int randomVillager = GetRandomVillager(villagerInfo);
             villagerInfo[randomVillager].placed = 1;
@@ -1082,17 +1082,17 @@ namespace dc::game
                 r4 = 1;
                 sceVu0CopyVector(AddressOf(r, m00), matrix);
             }
-            for (int i3 = 0; turn(i3 < 10); i3++)
+            for (int i2 = 0; turn(i2 < 10); i2++)
             {
                 if (Member(VillagerInfo, walks, edInitVilagerPositionFrame->walksFlag))
                 {
-                    int n2 = r4;
+                    int n = r4;
                     r4++;
-                    sceVu0CopyVector(AddressOf(edInitVilagerPositionFrame, route[n2]), AddressOf(villagerInfo + i3, pos));
+                    sceVu0CopyVector(AddressOf(edInitVilagerPositionFrame, route[n]), AddressOf(villagerInfo + i2, pos));
                 }
             }
-            for (int i3 = 0; turn(i3 < r4); i3++)
-                edInitVilagerPositionFrame->route[i3].w = 200.0f;
+            for (int i2 = 0; turn(i2 < r4); i2++)
+                edInitVilagerPositionFrame->route[i2].w = 200.0f;
             edInitVilagerPositionFrame->partPos.w = -1.0f;
             int partsObject = CEditGround_GetPartsObject(editGround, villagerInfo[randomMoveVillager].partsNo);
             if (partsObject)
@@ -1128,54 +1128,54 @@ namespace dc::game
             villagerInfo[randomVillager].walks = 0;
             randomVillager = GetRandomVillager(villagerInfo);
         }
-        for (int i3 = 0; turn(i3 < 10); i3++)
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            if (villagerInfo[i3].placed)
+            if (villagerInfo[i2].placed)
             {
-                sceVu0CopyVector(pos, AddressOf(villagerInfo + i3, pos));
-                sceVu0CopyVector(rot2, AddressOf(villagerInfo + i3, rot));
+                sceVu0CopyVector(pos, AddressOf(villagerInfo + i2, pos));
+                sceVu0CopyVector(rot2, AddressOf(villagerInfo + i2, rot));
                 int homeReady = 0;
-                if (villagerInfo[i3].partsNo < 0)
+                if (villagerInfo[i2].partsNo < 0)
                 {
-                    nPCharacter[i3].partsNo = villagerInfo[i3].partsNo;
+                    nPCharacter[i2].partsNo = villagerInfo[i2].partsNo;
                     homeReady = 1;
                 }
                 else
                 {
-                    nPCharacter[i3].partsNo = villagerInfo[i3].partsNo;
-                    if (CEditGround_GetPartsObject(editGround, villagerInfo[i3].partsNo))
+                    nPCharacter[i2].partsNo = villagerInfo[i2].partsNo;
+                    if (CEditGround_GetPartsObject(editGround, villagerInfo[i2].partsNo))
                     {
-                        Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo[i3].partsNo));
-                        if (partsInfo->inUse > 0 && partsInfo->pieces[villagerInfo[i3].partsEntry].got)
+                        Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo[i2].partsNo));
+                        if (partsInfo->inUse > 0 && partsInfo->pieces[villagerInfo[i2].partsEntry].got)
                             homeReady = 1;
-                        if (CEditPartsInfo_CheckComplete(g_EditPartsInfo, villagerInfo[i3].partsNo) && !CEditPartsInfo_GetCompEvent(g_EditPartsInfo, villagerInfo[i3].partsNo) && villagerInfo[i3].waitCompEvent)
+                        if (CEditPartsInfo_CheckComplete(g_EditPartsInfo, villagerInfo[i2].partsNo) && !CEditPartsInfo_GetCompEvent(g_EditPartsInfo, villagerInfo[i2].partsNo) && villagerInfo[i2].waitCompEvent)
                             homeReady = 0;
                     }
                 }
-                if (!villagerInfo[i3].walks)
+                if (!villagerInfo[i2].walks)
                 {
-                    if (CEditGround_GetPeoplePos(editGround, villagerInfo[i3].number, local2).address)
+                    if (CEditGround_GetPeoplePos(editGround, villagerInfo[i2].number, local2).address)
                     {
                         rot2->z = 0.0f;
                         rot2->x = 0.0f;
                         rot2->y = local2->w;
                         local2->w = 1.0f;
                         sceVu0CopyVector(pos, local2);
-                        sceVu0CopyVector(AddressOf(villagerInfo + i3, pos), pos);
-                        sceVu0CopyVector(AddressOf(villagerInfo + i3, rot), rot2);
+                        sceVu0CopyVector(AddressOf(villagerInfo + i2, pos), pos);
+                        sceVu0CopyVector(AddressOf(villagerInfo + i2, rot), rot2);
                     }
                     else
                         homeReady = 0;
                 }
-                CNPCharacter_ClearSeq(nPCharacter + i3);
-                nPCharacter[i3].talkVariants = villagerInfo[i3].walks;
-                nPCharacter[i3].talkInfo = villagerInfo[i3].number;
-                nPCharacter[i3].vtable->setPositionPtr(nPCharacter + i3, pos);
-                nPCharacter[i3].vtable->setRotationXyz(nPCharacter + i3, rot2->x, rot2->y, rot2->z);
-                nPCharacter[i3].homeReady = homeReady;
-                nPCharacter[i3].motionNo = 0;
-                nPCharacter[i3].motionFlags = 0;
-                nPCharacter[i3].motionOverride = -1.0f;
+                CNPCharacter_ClearSeq(nPCharacter + i2);
+                nPCharacter[i2].talkVariants = villagerInfo[i2].walks;
+                nPCharacter[i2].talkInfo = villagerInfo[i2].number;
+                nPCharacter[i2].vtable->setPositionPtr(nPCharacter + i2, pos);
+                nPCharacter[i2].vtable->setRotationXyz(nPCharacter + i2, rot2->x, rot2->y, rot2->z);
+                nPCharacter[i2].homeReady = homeReady;
+                nPCharacter[i2].motionNo = 0;
+                nPCharacter[i2].motionFlags = 0;
+                nPCharacter[i2].motionOverride = -1.0f;
             }
         }
         srand(edInitVilagerPositionFrame->seed);
@@ -1296,16 +1296,16 @@ namespace dc::game
                     if (appear[select_table[i2]].moveTo >= 0)
                         villagerInfo[i2].walks = appear[select_table[i2]].moveTo;
                 }
-                int i3 = (restore_info + i2 * 144).address;
-                int i4 = 9;
+                int address = (restore_info + i2 * 144).address;
+                int i3 = 9;
                 do
                 {
                     Quad quad = *villagerInfo2.as<Quad>();
                     villagerInfo2 = AddressOf(villagerInfo2, name[16]).as<VillagerInfo>();
-                    i4--;
-                    *Pointer<Quad>(i3) = quad;
-                    i3 += 16;
-                } while (turn(i4 > 0));
+                    i3--;
+                    *Pointer<Quad>(address) = quad;
+                    address += 16;
+                } while (turn(i3 > 0));
             }
         }
         if (i2 >= 9)
@@ -1384,8 +1384,8 @@ namespace dc::game
         }
         if (candidate <= 0)
             return -1;
-        int n = rand();
-        return getRandomVillagerFrame->candidates[n % candidate];
+        int roll = rand();
+        return getRandomVillagerFrame->candidates[roll % candidate];
     }
 
     // GetRandomMoveVillager(VILLAGER_INFO *): it calls rand.
@@ -1405,8 +1405,8 @@ namespace dc::game
         }
         if (candidate <= 0)
             return -1;
-        int n = rand();
-        return getRandomMoveVillagerFrame->candidates[n % candidate];
+        int roll = rand();
+        return getRandomMoveVillagerFrame->candidates[roll % candidate];
     }
 
     // EdInitVillagerOnOff(CNPCharacter *, VILLAGER_INFO *, CEditGround *): it calls CEditGround::GetPartsObject,
@@ -1452,8 +1452,8 @@ namespace dc::game
     DC_FUNCTION(0x125e20, "htoi__FPc", int, htoi, (Pointer<char> a0))
     {
         int i = a0.address;
+        int count = 0;
         int i2 = 0;
-        int i3 = 0;
         for (;;)
         {
             Pointer<uint8_t> bytes(i);
@@ -1461,12 +1461,12 @@ namespace dc::game
             if (!*bytes)
                 break;
             loopTurned();
-            i2++;
+            count++;
         }
         int n = 1;
-        for (int i4 = 0; turn(i4 < i2); i4++)
+        for (int i3 = 0; turn(i3 < count); i3++)
         {
-            int n2 = uint8_t(a0[i2 - i4 - 1]);
+            int n2 = uint8_t(a0[count - i3 - 1]);
             int n3 = 0;
             if (n2 >= 48 && n2 < 58)
                 n3 = n2 - 48;
@@ -1474,10 +1474,10 @@ namespace dc::game
                 n3 = n2 - 87;
             if (n2 >= 65 && n2 < 71)
                 n3 = n2 - 55;
-            i3 += n3 * n;
+            i2 += n3 * n;
             n = n << 4;
         }
-        return i3;
+        return i2;
     }
 
     // SetFrameAttr(CFrame *, int): it calls htoi, SetFrameAttr.
@@ -1488,19 +1488,19 @@ namespace dc::game
         int flag = 1;
         frame2->attr.scissor = 1;
         frame2->attr.attrFloat = 150.0f;
-        int n = int(AddressOf(frame2, name).address);
+        int address = int(AddressOf(frame2, name).address);
         if (!frame2->name[0])
             flag = 0;
-        Pointer<uint8_t> bytes(n + 1);
+        Pointer<uint8_t> bytes(address + 1);
         for (;; loopTurned())
         {
-            n = int8_t(*bytes);
-            if (!n)
+            address = int8_t(*bytes);
+            if (!address)
             {
                 flag = 0;
                 break;
             }
-            if (n == 95 && int8_t(bytes[-1]) == 95)
+            if (address == 95 && int8_t(bytes[-1]) == 95)
                 break;
             bytes++;
         }

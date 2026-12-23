@@ -110,31 +110,31 @@ namespace dc::game
         int n;
         for (int i = 0; i < 9; i++)
         {
-            uint32_t n2 = kFadeListFlag[i];
-            if (*Pointer<uint32_t>(n2))
+            uint32_t address = kFadeListFlag[i];
+            if (*Pointer<uint32_t>(address))
             {
-                *Pointer<uint32_t>(n2 + 8) = (asFloat(*Pointer<uint32_t>(n2 + 8)) + asFloat(*Pointer<uint32_t>(n2 + 12))).bits;
+                *Pointer<uint32_t>(address + 8) = (asFloat(*Pointer<uint32_t>(address + 8)) + asFloat(*Pointer<uint32_t>(address + 12))).bits;
                 // Rising: at or past the target, there.
-                if (asFloat(*Pointer<uint32_t>(n2 + 12)) > 0.0f)
+                if (asFloat(*Pointer<uint32_t>(address + 12)) > 0.0f)
                 {
-                    Float f = Float(int(*Pointer<uint32_t>(n2 + 4)));
-                    if (asFloat(*Pointer<uint32_t>(n2 + 8)) > f)
+                    Float f = Float(int(*Pointer<uint32_t>(address + 4)));
+                    if (asFloat(*Pointer<uint32_t>(address + 8)) > f)
                     {
-                        *Pointer<uint32_t>(n2 + 8) = f.bits;
-                        *Pointer<uint32_t>(n2) = 0;
+                        *Pointer<uint32_t>(address + 8) = f.bits;
+                        *Pointer<uint32_t>(address) = 0;
                     }
                 }
                 // Falling: below it, there.
-                if (asFloat(*Pointer<uint32_t>(n2 + 12)) < 0.0f)
+                if (asFloat(*Pointer<uint32_t>(address + 12)) < 0.0f)
                 {
-                    Float f = Float(int(*Pointer<uint32_t>(n2 + 4)));
-                    if (asFloat(*Pointer<uint32_t>(n2 + 8)) < f)
+                    Float f = Float(int(*Pointer<uint32_t>(address + 4)));
+                    if (asFloat(*Pointer<uint32_t>(address + 8)) < f)
                     {
-                        *Pointer<uint32_t>(n2 + 8) = f.bits;
-                        *Pointer<uint32_t>(n2) = 0;
+                        *Pointer<uint32_t>(address + 8) = f.bits;
+                        *Pointer<uint32_t>(address) = 0;
                     }
                 }
-                int ambientVol = fptosi(asFloat(*Pointer<uint32_t>(n2 + 8)));
+                int ambientVol = fptosi(asFloat(*Pointer<uint32_t>(address + 8)));
                 if (!kFadeListChannel[i])
                     n = 0;
                 else
@@ -396,8 +396,8 @@ namespace dc::game
         {
             strncpy(AddressOf(sq_inf_tbl, entries[sqInfTbl().count]), token, 9);
             strcpy(bytes, strtok(0, values));
-            int n = atoi(bytes);
-            sq_inf_tbl->entries[sqInfTbl().count].number = n;
+            int number2 = atoi(bytes);
+            sq_inf_tbl->entries[sqInfTbl().count].number = number2;
             sqInfTbl().count++;
             token = strtok(0, values);
         }

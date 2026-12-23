@@ -143,14 +143,14 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<char> text(frame + 0x20);
-        Pointer<int> value(frame + 0x6c);
+        Pointer<int> size2(frame + 0x6c);
         World &w = world();
         copyBlock(text, "meswin/system_a", 64, 16);
         if (w.languageCode > 0)
             sprintf(text, "meswin/system_a_%d", w.languageCode);
         strcat(text, 0x29a078 /* ".mes" */);
-        if (!LoadFile2(text, mes_data, value, 0))
-            LoadFile("meswin/system_ae.bin", mes_data, value);
+        if (!LoadFile2(text, mes_data, size2, 0))
+            LoadFile("meswin/system_ae.bin", mes_data, size2);
         ClsMes_Preset(SystemMessage, 1);
         systemMessage().balloon = 0;
         systemMessage().fitToText = 1;
@@ -398,14 +398,14 @@ namespace dc::game
             Pointer<Float> values5(values4.address - (self->columns << 2));
             if (!rows)
                 values5 = values4;
-            int n = (rows << 10) + values.address;
-            int n2 = n + 368;
-            Pointer<Float> values6(n + 0x10170);
+            int address = (rows << 10) + values.address;
+            int n = address + 368;
+            Pointer<Float> values6(address + 0x10170);
             for (int columns = 0; turn(columns < self->columns); columns++)
             {
-                n = n2;
-                n2 = n + 16;
-                Trans_AddCell(n, vector2);
+                address = n;
+                n = address + 16;
+                Trans_AddCell(address, vector2);
                 vector2->y = *values4 * self->heightScale;
                 *values6 = asFloat(values2[4]) + self->slopeScale * (*values5 - *values4);
                 values6[1] = asFloat(values2[5]) + self->slopeScale * (*values4 - values4[1]);
@@ -422,77 +422,77 @@ namespace dc::game
             setTEX = 16;
         else
             setTEX = SetTEX0(visualVuData, *Pointer<uint64_t>(frame + 0x68), 0);
-        int i = 0;
+        int count = 0;
         f = 0.0f;
         int n;
         for (;;)
         {
-            if (i >= self->rows - 1)
+            if (count >= self->rows - 1)
             {
                 self->visual.vuDataSize = setTEX >> 2;
                 return self->visual.vuDataSize;
             }
             loopTurned();
             int columns = self->columns;
-            int i2 = int((self->heights + i * columns).address);
+            int address = int((self->heights + count * columns).address);
             int n2 = columns << 2;
-            int i3 = i2 + n2;
-            int i4 = i2 - n2;
-            if (!i)
-                i4 = i2;
-            n2 = (i << 10) + values.address;
-            int i5 = n2 + 368;
-            int n3 = ((i + 1) << 10) + values.address;
-            int i6 = n3 + 368;
-            int i7 = n2 + 0x10170;
-            int i8 = n3 + 0x10170;
+            int i3 = address + n2;
+            int i4 = address - n2;
+            if (!count)
+                i4 = address;
+            n2 = (count << 10) + values.address;
+            int address2 = n2 + 368;
+            int address3 = ((count + 1) << 10) + values.address;
+            int address4 = address3 + 368;
+            int address5 = n2 + 0x10170;
+            int address6 = address3 + 0x10170;
             for (; turn(columns > 0); columns -= 27)
             {
                 n2 = 27;
                 if (columns < 27)
                     n2 = columns;
-                n3 = n2 << 1;
+                address3 = n2 << 1;
                 if (!self->vuDataBuilt)
                     *(visualVuData + setTEX).as<Quad>() = *Pointer<Quad>(frame + 0xc0);
                 if (self->vuDataBuilt)
                     n = setTEX + 8;
                 else
                 {
-                    visualVuData[setTEX + 4] = n3 | 32768;
+                    visualVuData[setTEX + 4] = address3 | 32768;
                     visualVuData[setTEX + 4 + 1] = 0x309e4000;
                     visualVuData[setTEX + 4 + 2] = 1043;
                     visualVuData[setTEX + 4 + 3] = 0;
                     n = setTEX + 8;
                 }
                 if (!self->vuDataBuilt)
-                    visualVuData[n] = n3;
-                int i9 = int((visualVuData + (n + 4)).address);
-                int n4 = n3 << 4;
-                int i10 = i9 + n4;
-                int i11 = i10 + n4;
+                    visualVuData[n] = address3;
+                int address7 = int((visualVuData + (n + 4)).address);
+                int n3 = address3 << 4;
+                int address8 = address7 + n3;
+                int address9 = address8 + n3;
                 for (int i12 = 0; turn(i12 < n2); i12++)
                 {
-                    *Pointer<Quad>(i9) = *Pointer<Quad>(i5);
-                    i5 += 16;
-                    *Pointer<Quad>(i9 + 16) = *Pointer<Quad>(i6);
-                    i6 += 16;
-                    i9 += 32;
-                    *Pointer<Quad>(i10) = *Pointer<Quad>(frame + 0x70);
-                    *Pointer<Quad>(i10 + 16) = *Pointer<Quad>(frame + 0x70);
-                    i10 += 32;
-                    *Pointer<Quad>(i11) = *Pointer<Quad>(i7);
-                    i7 += 16;
-                    *Pointer<Quad>(i11 + 16) = *Pointer<Quad>(i8);
-                    i8 += 16;
-                    i11 += 32;
+                    *Pointer<Quad>(address7) = *Pointer<Quad>(address2);
+                    address2 += 16;
+                    *Pointer<Quad>(address7 + 16) = *Pointer<Quad>(address4);
+                    address4 += 16;
+                    address7 += 32;
+                    *Pointer<Quad>(address8) = *Pointer<Quad>(frame + 0x70);
+                    *Pointer<Quad>(address8 + 16) = *Pointer<Quad>(frame + 0x70);
+                    address8 += 32;
+                    *Pointer<Quad>(address9) = *Pointer<Quad>(address5);
+                    address5 += 16;
+                    *Pointer<Quad>(address9 + 16) = *Pointer<Quad>(address6);
+                    address6 += 16;
+                    address9 += 32;
                 }
-                i2 -= 4;
+                address -= 4;
                 i3 -= 4;
                 i4 -= 4;
-                i5 -= 16;
-                i6 -= 16;
-                i7 -= 16;
-                i8 -= 16;
+                address2 -= 16;
+                address4 -= 16;
+                address5 -= 16;
+                address6 -= 16;
                 if (self->vuDataBuilt)
                     setTEX = n + 4 + n2 * 24 + 4;
                 else
@@ -515,7 +515,7 @@ namespace dc::game
                 *(visualVuData + setTEX).as<Quad>() = *values2.as<Quad>();
                 setTEX += 4;
             }
-            i++;
+            count++;
             f += 1.0f;
         }
     }

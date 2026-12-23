@@ -421,7 +421,7 @@ namespace dc::game
                 {
                     Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame2);
                     Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
-                    int n3 = mDTDataAddress.address + mDTDataAddress[4];
+                    int address = mDTDataAddress.address + mDTDataAddress[4];
                     frames[frame2].attr.visualDirty = 1;
                     int frame3 = next->frame;
                     if (t > 0.0001f && t < 0.9999f)
@@ -431,7 +431,7 @@ namespace dc::game
                             int parentFrame = next->parentFrame - 1;
                             int keys2 = next->keys;
                             sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
-                            sceVu0CopyVectorXYZ(n3 + (parentFrame << 4), worldPosition);
+                            sceVu0CopyVectorXYZ(address + (parentFrame << 4), worldPosition);
                             next = next->next;
                             if (!next)
                                 return 0;
@@ -443,7 +443,7 @@ namespace dc::game
                         {
                             while (turn(frame3 == next->frame))
                             {
-                                sceVu0CopyVectorXYZ(n3 + ((next->parentFrame - 1) << 4), next->keys + (n << 5) + 16);
+                                sceVu0CopyVectorXYZ(address + ((next->parentFrame - 1) << 4), next->keys + (n << 5) + 16);
                                 next = next->next;
                                 if (!next)
                                     return 0;
@@ -453,7 +453,7 @@ namespace dc::game
                         {
                             while (turn(frame3 == next->frame))
                             {
-                                sceVu0CopyVectorXYZ(n3 + ((next->parentFrame - 1) << 4), next->keys + (n2 << 5) + 16);
+                                sceVu0CopyVectorXYZ(address + ((next->parentFrame - 1) << 4), next->keys + (n2 << 5) + 16);
                                 next = next->next;
                                 if (!next)
                                     return 0;

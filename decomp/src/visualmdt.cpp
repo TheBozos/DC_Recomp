@@ -59,24 +59,24 @@ namespace dc::game
             words[4] = 256;
         else
             words[4] = 0;
-        int i = int((out + 8).address);
+        int address = int((out + 8).address);
         int n = a0 << 4;
-        int i2 = i + n;
-        int i3 = i2 + n;
-        int i4 = i3 + n;
-        for (int i5 = a0; turn(i5 > 0); i5--)
+        int address2 = address + n;
+        int address3 = address2 + n;
+        int address4 = address3 + n;
+        for (int i = a0; turn(i > 0); i--)
         {
-            *Pointer<Quad>(i) = *Pointer<Quad>(a3 + (*a2 << 4));
-            i += 16;
-            *Pointer<Quad>(i2) = *Pointer<Quad>(a4 + (a2[1] << 4));
-            i2 += 16;
-            *Pointer<Quad>(i3) = *Pointer<Quad>(a5 + (a2[2] << 4));
-            i3 += 16;
+            *Pointer<Quad>(address) = *Pointer<Quad>(a3 + (*a2 << 4));
+            address += 16;
+            *Pointer<Quad>(address2) = *Pointer<Quad>(a4 + (a2[1] << 4));
+            address2 += 16;
+            *Pointer<Quad>(address3) = *Pointer<Quad>(a5 + (a2[2] << 4));
+            address3 += 16;
             a2 += 3;
             if (a6)
             {
-                *Pointer<Quad>(i4) = *Pointer<Quad>(a6 + (*a2 << 4));
-                i4 += 16;
+                *Pointer<Quad>(address4) = *Pointer<Quad>(a6 + (*a2 << 4));
+                address4 += 16;
                 a2++;
             }
         }
@@ -199,10 +199,10 @@ namespace dc::game
             MulMatrix(product, AddressOf(mgRenderInfo2, viewMatrix), matrix);
             copyBytes(vector2, 0x250ef0, 32);
             vector3->z = mgRenderInfo2->nearDist;
-            Float sceVu0InnerProduct3 = 1.0f / sceVu0InnerProduct(vector2, vector3);
-            Float x2 = vector2->x * sceVu0InnerProduct3;
-            Float y2 = vector2->y * sceVu0InnerProduct3;
-            Float z2 = vector2->z * sceVu0InnerProduct3;
+            Float sceVu0InnerProduct2 = 1.0f / sceVu0InnerProduct(vector2, vector3);
+            Float x2 = vector2->x * sceVu0InnerProduct2;
+            Float y2 = vector2->y * sceVu0InnerProduct2;
+            Float z2 = vector2->z * sceVu0InnerProduct2;
             sceVu0Normalize(direction3, direction);
             sceVu0DropShadowMatrix(matrix2, direction3, 0, x2, y2, z2);
             sceVu0CopyMatrix(product, AddressOf(mgRenderInfo2, clipMatrix));
@@ -212,14 +212,14 @@ namespace dc::game
             self->vuData = vuData;
             int n2 = mdtData[10];
             int n3 = mdtData[4];
-            uint32_t n4 = *Pointer<uint32_t>(mdtData.address + n2 + 8);
+            uint32_t count = *Pointer<uint32_t>(mdtData.address + n2 + 8);
             int n5 = mdtData[3];
             for (int i2 = 0; turn(uint32_t(i2) < uint32_t(mdtData[3])); i2++)
             {
                 int n6 = i2 << 4;
-                int n7 = mdtData.address + n3 + n6;
-                sceVu0ApplyMatrix(n6 + 0x70000000, matrix4, n7);
-                sceVu0ApplyMatrix(n5 * 16 + 0x70000000 + n6, matrix5, n7);
+                int address = mdtData.address + n3 + n6;
+                sceVu0ApplyMatrix(n6 + 0x70000000, matrix4, address);
+                sceVu0ApplyMatrix(n5 * 16 + 0x70000000 + n6, matrix5, address);
             }
             for (int i2 = 0; turn(i2 < 2); i2++)
             {
@@ -248,7 +248,7 @@ namespace dc::game
                     i += 12;
                 }
                 Pointer<int> words(mdtData.address + n2 + 16);
-                for (uint32_t n6 = 0; turn(int(n6) < int(n4)); n6++)
+                for (uint32_t count2 = 0; turn(int(count2) < int(count)); count2++)
                 {
                     uint32_t n7 = words[1];
                     words += 3;
@@ -270,9 +270,9 @@ namespace dc::game
                         vuData[i + 10] = 0;
                         vuData[i + 11] = 0;
                         int n10 = i + 12;
-                        int i3 = int((vuData + n10).address);
-                        int i4 = 0;
-                        for (uint32_t n11 = 0; turn(int(n11) < 12 && int(n9) < int(n7)); n11++, n9 += 3, words += 9)
+                        int address = int((vuData + n10).address);
+                        int i3 = 0;
+                        for (uint32_t count3 = 0; turn(int(count3) < 12 && int(n9) < int(n7)); count3++, n9 += 3, words += 9)
                         {
                             int n12 = *words;
                             int n13 = words[3];
@@ -280,17 +280,17 @@ namespace dc::game
                             values2[0] = words[2];
                             values2[1] = words[5];
                             values2[2] = words[8];
-                            *Pointer<Quad>(i3 + 16) = *Pointer<Quad>(mdtData.address + n3 + n12 * 16);
-                            *Pointer<Quad>(i3 + 32) = *Pointer<Quad>(mdtData.address + n3 + n13 * 16);
-                            *Pointer<Quad>(i3 + 48) = *Pointer<Quad>(mdtData.address + n3 + n14 * 16);
-                            sceVu0SubVector(delta, i3 + 32, i3 + 16);
-                            sceVu0SubVector(delta2, i3 + 48, i3 + 16);
+                            *Pointer<Quad>(address + 16) = *Pointer<Quad>(mdtData.address + n3 + n12 * 16);
+                            *Pointer<Quad>(address + 32) = *Pointer<Quad>(mdtData.address + n3 + n13 * 16);
+                            *Pointer<Quad>(address + 48) = *Pointer<Quad>(mdtData.address + n3 + n14 * 16);
+                            sceVu0SubVector(delta, address + 32, address + 16);
+                            sceVu0SubVector(delta2, address + 48, address + 16);
                             sceVu0OuterProduct(normal, delta, delta2);
                             if (sceVu0InnerProduct(normal, transformed) <= 0.0f)
                             {
-                                *Pointer<Quad>(i3 + 64) = *Pointer<Quad>(mdtData.address + n3 + n14 * 16);
-                                i4++;
-                                *Pointer<Quad>(i3) = *values2.as<Quad>();
+                                *Pointer<Quad>(address + 64) = *Pointer<Quad>(mdtData.address + n3 + n14 * 16);
+                                i3++;
+                                *Pointer<Quad>(address) = *values2.as<Quad>();
                                 *transformed2.as<Quad>() = *Pointer<Quad>(n12 * 16 + 0x70000000);
                                 *transformed3 = *Pointer<FVector>(n13 * 16 + 0x70000000);
                                 *vector4 = *Pointer<FVector>(n14 * 16 + 0x70000000);
@@ -320,53 +320,53 @@ namespace dc::game
                                     values3[0] = 0;
                                     values3[1] = 0;
                                 }
-                                *Pointer<Quad>(i3 + 80) = *values3.as<Quad>();
+                                *Pointer<Quad>(address + 80) = *values3.as<Quad>();
                                 if (!i2)
                                 {
-                                    *Pointer<Quad>(i3 + 96) = *matrix6.as<Quad>();
-                                    *Pointer<Quad>(i3 + 112) = *vector5.as<Quad>();
-                                    *Pointer<Quad>(i3 + 128) = *vector4.as<Quad>();
-                                    *Pointer<Quad>(i3 + 144) = *transformed3.as<Quad>();
-                                    *Pointer<Quad>(i3 + 160) = *transformed2.as<Quad>();
-                                    i3 += 176;
+                                    *Pointer<Quad>(address + 96) = *matrix6.as<Quad>();
+                                    *Pointer<Quad>(address + 112) = *vector5.as<Quad>();
+                                    *Pointer<Quad>(address + 128) = *vector4.as<Quad>();
+                                    *Pointer<Quad>(address + 144) = *transformed3.as<Quad>();
+                                    *Pointer<Quad>(address + 160) = *transformed2.as<Quad>();
+                                    address += 176;
                                 }
                                 else
                                 {
-                                    *Pointer<Quad>(i3 + 96) = *transformed2.as<Quad>();
-                                    *Pointer<Quad>(i3 + 112) = *transformed2.as<Quad>();
-                                    *Pointer<Quad>(i3 + 128) = *transformed2.as<Quad>();
-                                    *Pointer<Quad>(i3 + 144) = *transformed2.as<Quad>();
-                                    *Pointer<Quad>(i3 + 160) = *transformed2.as<Quad>();
-                                    i3 += 176;
+                                    *Pointer<Quad>(address + 96) = *transformed2.as<Quad>();
+                                    *Pointer<Quad>(address + 112) = *transformed2.as<Quad>();
+                                    *Pointer<Quad>(address + 128) = *transformed2.as<Quad>();
+                                    *Pointer<Quad>(address + 144) = *transformed2.as<Quad>();
+                                    *Pointer<Quad>(address + 160) = *transformed2.as<Quad>();
+                                    address += 176;
                                 }
                             }
                         }
-                        if (i4 > 0)
+                        if (i3 > 0)
                         {
-                            vuData[i + 4] |= i4;
-                            vuData[i + 3] |= (i4 * 11 + 2) << 16;
-                            vuData[n10 + i4 * 44] = 0;
-                            vuData[n10 + i4 * 44 + 1] = 0;
-                            vuData[n10 + i4 * 44 + 2] = 0;
+                            vuData[i + 4] |= i3;
+                            vuData[i + 3] |= (i3 * 11 + 2) << 16;
+                            vuData[n10 + i3 * 44] = 0;
+                            vuData[n10 + i3 * 44 + 1] = 0;
+                            vuData[n10 + i3 * 44 + 2] = 0;
                             if (!n8)
                             {
                                 if (n)
                                 {
-                                    vuData[n10 + i4 * 44 + 3] = 0x14000000;
-                                    i = n10 + i4 * 44 + 4;
+                                    vuData[n10 + i3 * 44 + 3] = 0x14000000;
+                                    i = n10 + i3 * 44 + 4;
                                     n = 0;
                                 }
                                 else
                                 {
-                                    vuData[n10 + i4 * 44 + 3] = 0x14000001;
-                                    i = n10 + i4 * 44 + 4;
+                                    vuData[n10 + i3 * 44 + 3] = 0x14000001;
+                                    i = n10 + i3 * 44 + 4;
                                 }
                                 n8 = 1;
                             }
                             else
                             {
-                                vuData[n10 + i4 * 44 + 3] = 0x17000000;
-                                i = n10 + i4 * 44 + 4;
+                                vuData[n10 + i3 * 44 + 3] = 0x17000000;
+                                i = n10 + i3 * 44 + 4;
                             }
                         }
                         else
@@ -393,11 +393,11 @@ namespace dc::game
         copyBytes(values, 0x250ec0, 16);
         self->vuData = vuData;
         int n2 = model[10];
-        uint32_t n3 = model.address + model[4];
-        uint32_t n4 = model.address + model[6];
-        uint32_t n5 = model.address + model[12];
+        uint32_t address = model.address + model[4];
+        uint32_t address2 = model.address + model[6];
+        uint32_t address3 = model.address + model[12];
         if (model[12] <= 0)
-            n5 = n3;
+            address3 = address;
         int n6 = model.address + model[8];
         int n7;
         if (model[8] <= 0)
@@ -407,15 +407,15 @@ namespace dc::game
         }
         else
             n7 = 4;
-        uint32_t n8 = model.address + model[14];
+        uint32_t address4 = model.address + model[14];
         Pointer<int> words(model.address + n2 + 16);
-        uint32_t n9 = *Pointer<uint32_t>(model.address + n2 + 8);
-        for (int i2 = 0; turn(i2 < int(n9)); i2++)
+        uint32_t count = *Pointer<uint32_t>(model.address + n2 + 8);
+        for (int i2 = 0; turn(i2 < int(count)); i2++)
         {
             int i3 = words[1];
             uint32_t n10 = *words;
             int n11 = words[2];
-            int n12 = n8 + n11 * 96;
+            int n12 = address4 + n11 * 96;
             words += 3;
             if (n11 != -1)
             {
@@ -438,7 +438,7 @@ namespace dc::game
                 vuData[i + 1] = 0;
                 vuData[i + 2] = 0;
                 vuData[i + 3] = 0x6c008000;
-                int setVuData = SetVuData(n14, vuData + (i + 4), words, n3, n4, n5, n6, n10);
+                int setVuData = SetVuData(n14, vuData + (i + 4), words, address, address2, address3, n6, n10);
                 if (n10 == 4 && n13 < i3)
                 {
                     words = Pointer<int>(words.address - (n7 << 3));
@@ -495,60 +495,60 @@ namespace dc::game
         }
         else
             n5 = 4;
-        uint32_t n6 = mdtData.address + mdtData[14];
+        uint32_t address = mdtData.address + mdtData[14];
         Pointer<int> words(mdtData.address + n2 + 16);
-        uint32_t n7 = *Pointer<uint32_t>(mdtData.address + n2 + 8);
-        int i2 = 0;
-        for (; turn(i2 < int(n7)); i2++)
+        uint32_t count = *Pointer<uint32_t>(mdtData.address + n2 + 8);
+        int count2 = 0;
+        for (; turn(count2 < int(count)); count2++)
         {
-            int i3 = words[1];
+            int i2 = words[1];
             uint32_t n8 = *words;
             int n9 = words[2];
             words += 3;
             if (n9 != -1)
             {
                 int n10 = i + 16;
-                i = n10 + SetMaterial(vuData + n10, n6 + n9 * 96);
+                i = n10 + SetMaterial(vuData + n10, address + n9 * 96);
             }
             n9 = 54;
             if (n4)
                 n9 = 33;
-            for (; turn(i3 > 0); i3 -= n9)
+            for (; turn(i2 > 0); i2 -= n9)
             {
                 int n10 = n9;
-                if (i3 < n9)
-                    n10 = i3;
+                if (i2 < n9)
+                    n10 = i2;
                 int n11 = i + 4;
                 Pointer<int> words2 = words;
                 words = words + n10 * n5;
-                int i4 = int((vuData + n11 + 8).address);
-                int i5 = i4 + n10 * 48;
+                int address2 = int((vuData + n11 + 8).address);
+                int i3 = address2 + n10 * 48;
                 if (!n4)
                 {
-                    for (int i6 = n10; turn(i6 > 0); i6--)
+                    for (int i4 = n10; turn(i4 > 0); i4--)
                     {
-                        *Pointer<Quad>(i4) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
-                        i4 += 16;
+                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
+                        address2 += 16;
                         words2 += 3;
                     }
                     n2 = n10 * 3 + 2;
                 }
                 else
                 {
-                    for (int i6 = n10; turn(i6 > 0); i6--)
+                    for (int i4 = n10; turn(i4 > 0); i4--)
                     {
-                        *Pointer<Quad>(i4) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
-                        i4 += 16;
-                        *Pointer<Quad>(i5) = *Pointer<Quad>(n4 + (words2[3] << 4));
-                        i5 += 16;
+                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
+                        address2 += 16;
+                        *Pointer<Quad>(i3) = *Pointer<Quad>(n4 + (words2[3] << 4));
+                        i3 += 16;
                         words2 += 4;
                     }
                     n2 = (n10 << 2) + 2;
                 }
-                if (n8 == 4 && n9 < i3)
+                if (n8 == 4 && n9 < i2)
                 {
                     words = Pointer<int>(words.address - (n5 << 3));
-                    i3 += 2;
+                    i2 += 2;
                 }
                 n += n2;
                 i = n11 + (n2 << 2) + 4;
@@ -595,15 +595,15 @@ namespace dc::game
         self->vuData = vuData;
         int n = model[4];
         Pointer<int> words(model.address + model[10] + 16);
-        int n2 = *Pointer<uint32_t>(model.address + model[10] + 8);
-        for (int i2 = 0; turn(i2 < n2); i2++)
+        int count = *Pointer<uint32_t>(model.address + model[10] + 8);
+        for (int i2 = 0; turn(i2 < count); i2++)
         {
-            int n3 = words[1];
+            int n2 = words[1];
             words += 3;
             int flag2 = 0;
             int i3 = 0;
             copyBytes(values2, 0x250ee0, 16);
-            while (turn(i3 < n3))
+            while (turn(i3 < n2))
             {
                 vuData[i] = 0;
                 vuData[i + 1] = 0;
@@ -614,43 +614,43 @@ namespace dc::game
                 vuData[i + 6] = 65;
                 vuData[i + 7] = 0;
                 Pointer<int> words2 = words;
-                int i4 = int((vuData + (i + 8)).address);
-                int i5 = 0;
-                for (; turn(i5 < 10 && i3 < n3); words2 += 9, i5++, i3 += 3)
+                int address = int((vuData + (i + 8)).address);
+                int i4 = 0;
+                for (; turn(i4 < 10 && i3 < n2); words2 += 9, i4++, i3 += 3)
                 {
-                    *Pointer<Quad>(i4) = values2[0];
-                    *Pointer<Quad>(i4 + 16) = values2[0];
-                    *Pointer<Quad>(i4 + 32) = values2[0];
-                    *Pointer<Quad>(i4 + 48) = *Pointer<Quad>(model.address + n + (*words2 << 4));
-                    *Pointer<Quad>(i4 + 64) = *Pointer<Quad>(model.address + n + (words2[3] << 4));
-                    *Pointer<Quad>(i4 + 80) = *Pointer<Quad>(model.address + n + (words2[6] << 4));
-                    i4 += 96;
+                    *Pointer<Quad>(address) = values2[0];
+                    *Pointer<Quad>(address + 16) = values2[0];
+                    *Pointer<Quad>(address + 32) = values2[0];
+                    *Pointer<Quad>(address + 48) = *Pointer<Quad>(model.address + n + (*words2 << 4));
+                    *Pointer<Quad>(address + 64) = *Pointer<Quad>(model.address + n + (words2[3] << 4));
+                    *Pointer<Quad>(address + 80) = *Pointer<Quad>(model.address + n + (words2[6] << 4));
+                    address += 96;
                 }
-                words = words + i5 * 9;
-                vuData[i + 4] |= i5;
-                vuData[i + 3] |= (i5 * 6 + 1) << 16;
-                vuData[i + 8 + i5 * 24] = 0;
-                vuData[i + 8 + i5 * 24 + 1] = 0;
-                vuData[i + 8 + i5 * 24 + 2] = 0;
+                words = words + i4 * 9;
+                vuData[i + 4] |= i4;
+                vuData[i + 3] |= (i4 * 6 + 1) << 16;
+                vuData[i + 8 + i4 * 24] = 0;
+                vuData[i + 8 + i4 * 24 + 1] = 0;
+                vuData[i + 8 + i4 * 24 + 2] = 0;
                 if (!flag2)
                 {
                     if (flag)
                     {
-                        vuData[i + 8 + i5 * 24 + 3] = 0x14000000;
-                        i = i + 8 + i5 * 24 + 4;
+                        vuData[i + 8 + i4 * 24 + 3] = 0x14000000;
+                        i = i + 8 + i4 * 24 + 4;
                         flag = 0;
                     }
                     else
                     {
-                        vuData[i + 8 + i5 * 24 + 3] = 0x14000001;
-                        i = i + 8 + i5 * 24 + 4;
+                        vuData[i + 8 + i4 * 24 + 3] = 0x14000001;
+                        i = i + 8 + i4 * 24 + 4;
                     }
                     flag2 = 1;
                 }
                 else
                 {
-                    vuData[i + 8 + i5 * 24 + 3] = 0x17000000;
-                    i = i + 8 + i5 * 24 + 4;
+                    vuData[i + 8 + i4 * 24 + 3] = 0x17000000;
+                    i = i + 8 + i4 * 24 + 4;
                 }
             }
             *(vuData + i).as<Quad>() = values[0];

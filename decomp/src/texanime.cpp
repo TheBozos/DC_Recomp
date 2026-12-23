@@ -350,31 +350,31 @@ namespace dc::game
                             int h = fptosi(current->scrollOffV);
                             int x = current->srcX + w;
                             int y = current->srcY + h;
-                            int w2 = current->srcW - w;
-                            int h2 = current->srcH - h;
+                            int width = current->srcW - w;
+                            int height = current->srcH - h;
                             int dstX = current->dstX;
                             int dstY = current->dstY;
-                            if (w2 > 0 && h2 > 0)
+                            if (width > 0 && height > 0)
                             {
-                                MGMoveImage(AddressOf(current, srcTex0), Rect(x, y, w2, h2), AddressOf(current, dstTex0), dstX, dstY, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(x, y, width, height), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
                             x = current->srcX + w;
                             int srcY = current->srcY;
-                            w2 = current->srcW - w;
+                            width = current->srcW - w;
                             dstX = current->dstX;
                             dstY = current->dstY + current->srcH - h;
-                            if (w2 > 0 && h > 0)
+                            if (width > 0 && h > 0)
                             {
-                                MGMoveImage(AddressOf(current, srcTex0), Rect(x, srcY, w2, h), AddressOf(current, dstTex0), dstX, dstY, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(x, srcY, width, h), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
                             int srcX = current->srcX;
                             y = current->srcY + h;
-                            h2 = current->srcH - h;
+                            height = current->srcH - h;
                             dstX = current->dstX + current->srcW - w;
                             dstY = current->dstY;
-                            if (w > 0 && h2 > 0)
+                            if (w > 0 && height > 0)
                             {
-                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX, y, w, h2), AddressOf(current, dstTex0), dstX, dstY, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX, y, w, height), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
                             srcX = current->srcX;
                             srcY = current->srcY;

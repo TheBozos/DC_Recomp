@@ -216,15 +216,15 @@ namespace dc::game
         World &w = world();
         Pointer<CEditGround> word0C = w.edExchangeInfo.ground;
         Pointer<EdEventPoint> point = AddressOf(w.editMapList, eventPoints[0]);
-        int i = 0;
+        int count = 0;
         for (;;)
         {
-            if (i >= 256)
+            if (count >= 256)
                 return 0;
             loopTurned();
             if (CheckEventPoint(point, now) && !strcmp(AddressOf(point, name), name) && point->target == target)
                 break;
-            i++;
+            count++;
             point++;
         }
         sceVu0CopyVector(local, AddressOf(point, point));

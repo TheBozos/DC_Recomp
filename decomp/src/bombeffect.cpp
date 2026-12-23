@@ -24,17 +24,17 @@ namespace dc::game
     DC_FUNCTION(0x1d5940, "SetBombEffect__FPfiif", int, SetBombEffect, (Pointer<Float> pos, int a, int b, Float scale))
     {
         World &w = world();
-        int i = 0;
+        int count = 0;
         int n;
         for (;;)
         {
-            if (i >= 3)
+            if (count >= 3)
                 return -1;
             loopTurned();
-            n = i * 192;
+            n = count * 192;
             if (!CItemBombEffect_CheckBomb(w.dunBombEffects + n))
                 break;
-            i++;
+            count++;
         }
         CItemBombEffect_SetBomb(w.dunBombEffects + n, pos, scale);
         SndSePlay(108, -1, 0);

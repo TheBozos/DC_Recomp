@@ -156,9 +156,9 @@ namespace dc::game
             g_CScript->actors[actor].talkTime = talkTime - opScript().motionSpeed;
             if (g_CScript->actors[actor].talking && !(fptosi(100.0f * g_CScript->actors[actor].talkTime) % 6))
             {
-                int n = rand();
-                int mouthCell = n & 3;
-                if (n < 0 && mouthCell)
+                int roll = rand();
+                int mouthCell = roll & 3;
+                if (roll < 0 && mouthCell)
                     mouthCell -= 4;
                 g_CScript->actors[actor].mouthCell = mouthCell;
             }

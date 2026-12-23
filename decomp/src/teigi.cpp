@@ -416,7 +416,7 @@ namespace dc::game
                 values = g_argValBuff[teigiEntry].values[5];
                 Float values2 = g_argValBuff[teigiEntry].values[4];
                 Float values3 = g_argValBuff[teigiEntry].values[3];
-                int half = fptosi(g_argValBuff[teigiEntry].values[2]);
+                int mapShape = fptosi(g_argValBuff[teigiEntry].values[2]);
                 int teigiPartsCount = w.teigiPartsCount;
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 if (teigiPartsCount < 72)
@@ -429,7 +429,7 @@ namespace dc::game
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].z = 10.0f * values;
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].w = 1.0f;
                     nowDngMap->parts[teigiPartsCount].subTurns[slot] = Float(n);
-                    nowDngMap->parts[teigiPartsCount].mapShape = half;
+                    nowDngMap->parts[teigiPartsCount].mapShape = mapShape;
                 }
                 teigiMdsLoadFrame->slot++;
             }
@@ -634,7 +634,7 @@ namespace dc::game
                 teigiMdsLoadFrame->event1Word28 = fptosi(g_argValBuff[teigiEntry].values[4]);
                 teigiMdsLoadFrame->event1Word24 = fptosi(g_argValBuff[teigiEntry].values[5]);
                 teigiMdsLoadFrame->event1Active = fptosi(g_argValBuff[teigiEntry].values[6]);
-                int n = fptosi(g_argValBuff[teigiEntry].values[7]);
+                int scriptReload = fptosi(g_argValBuff[teigiEntry].values[7]);
                 Pointer<CDungeonEvent> slot = CDungeonEventMan_SearchSlot(w.dunEventMan);
                 if (slot)
                 {
@@ -657,7 +657,7 @@ namespace dc::game
                         slot->hitKind = -1;
                         slot->element = -1;
                         slot->active = teigiMdsLoadFrame->event1Active;
-                        slot->scriptReload = n;
+                        slot->scriptReload = scriptReload;
                         slot->used = 1;
                     }
                 }
@@ -834,21 +834,21 @@ namespace dc::game
                 if (a0[skipSpace3] != 44)
                     return -1;
                 int next = skipSpace(a0, skipSpace3 + 1);
-                int skipSpace5 = next;
+                int skipSpace4 = next;
                 Pointer<uint8_t> bytes = (a0 + next).as<uint8_t>();
                 if (!memcmp(bytes, "ON", 2))
                 {
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = 1.0f;
                     if (argCount >= 32)
                         printf("************TAG OVER!!\n");
-                    skipSpace5 += 2;
+                    skipSpace4 += 2;
                 }
                 else if (!memcmp(bytes, "OFF", 3))
                 {
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = 0.0f;
                     if (argCount >= 32)
                         printf("************TAG OVER!!\n");
-                    skipSpace5 += 3;
+                    skipSpace4 += 3;
                 }
                 else
                 {
@@ -866,26 +866,26 @@ namespace dc::game
                     for (i = 0; turn(i < 32); i++)
                     {
                         flag = 0;
-                        if (a0[skipSpace5] == 45)
+                        if (a0[skipSpace4] == 45)
                         {
-                            skipSpace5++;
+                            skipSpace4++;
                             flag = 1;
                         }
-                        n = a0[skipSpace5];
+                        n = a0[skipSpace4];
                         if (n >= 48 && n < 58)
                         {
-                            skipSpace5++;
+                            skipSpace4++;
                             flag = 1;
                         }
-                        if (a0[skipSpace5] == 46)
-                            skipSpace5++;
+                        if (a0[skipSpace4] == 46)
+                            skipSpace4++;
                         else if (!flag)
                             break;
                     }
                     if (i == 32)
                         return -1;
                 }
-                skipSpace3 = skipSpace(a0, skipSpace5);
+                skipSpace3 = skipSpace(a0, skipSpace4);
                 break;
             }
             case 2:

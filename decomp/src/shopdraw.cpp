@@ -61,8 +61,8 @@ namespace dc::game
             y2 = 244;
         }
         int y3 = y + 7;
-        int n = abs(balance);
-        int drawMenuNumber = DrawMenuNumber(n, x + 84, y3, w.shopTexture, screenRect, 1, alpha);
+        int level = abs(balance);
+        int drawMenuNumber = DrawMenuNumber(level, x + 84, y3, w.shopTexture, screenRect, 1, alpha);
         if (!balance)
             return;
         DrawMenu2DSprite(w.shopTexture, Rect(drawMenuNumber - 12, y3, 12, 12), Rect(x2, y2, 12, 12), alpha);
@@ -137,32 +137,32 @@ namespace dc::game
         *screenRect = {144, 220, 12, 13};
         DrawMenuNumber(number, x + 247, y - 14, w.shopTexture, screenRect, 1, alpha);
         int penX = x + 242;
-        int i = 0;
+        int level = 0;
         switch (int(shopMenu().board.tab))
         {
         case 0:
             for (int item = 0; turn(item < 60); item++)
             {
                 if (w.shopBag->items[item] >= 132)
-                    i++;
+                    level++;
             }
             break;
         case 1:
             for (int weapon = 0; turn(weapon < 30); weapon++)
             {
                 if (w.shopBag->weapons[weapon].weaponId >= 257)
-                    i++;
+                    level++;
             }
             break;
         case 2:
             for (int attachment = 0; turn(attachment < 30); attachment++)
             {
                 if (w.shopBag->attachments[attachment].itemId >= 81)
-                    i++;
+                    level++;
             }
             break;
         }
-        DrawMenuNumber(i, penX, y - 34, w.shopTexture, screenRect, 1, alpha);
+        DrawMenuNumber(level, penX, y - 34, w.shopTexture, screenRect, 1, alpha);
     }
 
     // void ChargeShopBoardDraw(int x, int y, int alpha): the charge shop's board: the scroll eased, the board, the
@@ -537,10 +537,10 @@ namespace dc::game
         int price = CalItemMoney(item, 0);
         if (price < 0)
             price = 1;
-        int n = cursor % 5;
-        int x = a0 + n * 40;
-        n = cursor / 5;
-        int y = a1 + n * 40;
+        int column = cursor % 5;
+        int x = a0 + column * 40;
+        int row = cursor / 5;
+        int y = a1 + row * 40;
         if (y < top && y >= bottom)
             return;
         DrawBigSellTicket(0, price, x, y, 128);

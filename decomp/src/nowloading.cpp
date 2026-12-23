@@ -42,7 +42,7 @@ namespace dc::game
     DC_FUNCTION(0x153fc0, "init_now_loading__Fi", void, init_now_loading, (int scene))
     {
         Frame<0xfac0> frame;
-        Pointer<int> value(frame + 0x3c);
+        Pointer<int> size2(frame + 0x3c);
         Pointer<uint8_t> bytes(frame + 0x40);
         Pointer<uint8_t> text(frame + 0xfa40);
         Pointer<char> text2(frame + 0xfa80);
@@ -60,18 +60,18 @@ namespace dc::game
         if (i)
             tim2Header += 64 - i;
         w.nowLoadingWord = 0;
-        i = 0x254030; // the loading picture, an IMG file in the program
-        int i2 = text.address;
-        int i3 = 4;
+        int address = 0x254030; // the loading picture, an IMG file in the program
+        int address2 = text.address;
+        int i2 = 4;
         uint32_t n = 0x154040;
         for (;;)
         {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-            if (i3 > 0)
+            Quad quad = *Pointer<Quad>(address);
+            address += 16;
+            i2--;
+            *Pointer<Quad>(address2) = quad;
+            address2 += 16;
+            if (i2 > 0)
                 loopTurned();
             else
             {
@@ -79,9 +79,9 @@ namespace dc::game
                     break;
                 if (w.languageCode > 0)
                     sprintf(text, "img_%d", w.languageCode);
-                i = 0x254070;
-                i2 = text2.address;
-                i3 = 4;
+                address = 0x254070;
+                address2 = text2.address;
+                i2 = 4;
                 n = 0x154094;
             }
         }
@@ -94,7 +94,7 @@ namespace dc::game
         if (scene == 801)
         {
             sprintf(text2, "%s/title.img", text);
-            if (!LoadFile2(text2, tim2Header, value, 0))
+            if (!LoadFile2(text2, tim2Header, size2, 0))
                 return;
             LoadTexture4("SCElogo", tim2Header, nl_tex, 6720, 10000);
             LoadTexture4("L5logo", tim2Header, nl_tex2, 8000, 10100);
@@ -103,7 +103,7 @@ namespace dc::game
         {
             if (!text2[0])
                 return;
-            if (!LoadFile2(text2, tim2Header, value, 0))
+            if (!LoadFile2(text2, tim2Header, size2, 0))
                 return;
             LoadTexture3(tim2Header, nl_tex, 6720, 8000);
         }

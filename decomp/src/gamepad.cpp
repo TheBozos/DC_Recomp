@@ -820,7 +820,7 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 78, values2[0]);
         sceVif1PkAddGsAD(vif1Packet, 20, 1);
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
-        int i2 = 0;
+        int count = 0;
         for (int head = self->count - 1; turn(head >= 0); head--)
         {
             Pointer<SpriteTableEntry> heads = self->heads[head];
@@ -840,7 +840,7 @@ namespace dc::game
                 sceVif1PkAddGsAD(vif1Packet, 63, 0);
                 heads = heads->next;
                 i++;
-                i2++;
+                count++;
                 if (i >= 129)
                 {
                     i = 0;

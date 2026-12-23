@@ -146,26 +146,26 @@ namespace dc::game
         makeMesWinTblFrame->penLine = 0;
         for (;;)
         {
-            int n = int16_t(*textLineDataTop);
+            int code = int16_t(*textLineDataTop);
             textLineDataTop++;
-            if (n == -253 || uint32_t(n + 256) < 2)
+            if (code == -253 || uint32_t(code + 256) < 2)
             {
                 self->extraW = -1;
                 self->extraH = -1;
             }
-            switch (n)
+            switch (code)
             {
             case -256:
-                ClsMes_SetMesWinTbl(self, n, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
+                ClsMes_SetMesWinTbl(self, code, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
                 makeMesWinTblFrame->penX = 0;
                 makeMesWinTblFrame->penLine += self->cellH;
                 loopTurned();
                 break;
             case -255:
-                ClsMes_SetMesWinTbl(self, n, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
+                ClsMes_SetMesWinTbl(self, code, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
                 return 1;
             case -254:
-                ClsMes_SetMesWinTbl(self, n, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
+                ClsMes_SetMesWinTbl(self, code, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
                 if (self->extraH < 0 && self->extraW < 0)
                 {
                     makeMesWinTblFrame->penX += self->cellW;
@@ -178,69 +178,69 @@ namespace dc::game
                 }
                 break;
             case -253:
-                ClsMes_SetMesWinTbl(self, n, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
+                ClsMes_SetMesWinTbl(self, code, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
                 makeMesWinTblFrame->penX = 0;
                 makeMesWinTblFrame->penLine = 0;
                 loopTurned();
                 break;
             default:
-                if (n >= -768 && n < -610)
+                if (code >= -768 && code < -610)
                 {
-                    ClsMes_SetMesWinTbl(self, n, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
-                    int gaijiW = int16_t(ClsMes_GetGaijiW(self, n));
+                    ClsMes_SetMesWinTbl(self, code, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
+                    int gaijiW = int16_t(ClsMes_GetGaijiW(self, code));
                     makeMesWinTblFrame->penX += gaijiW;
                     loopTurned();
                 }
-                else if (n >= -2304 && n < -2048)
+                else if (code >= -2304 && code < -2048)
                 {
-                    self->extraH = (n + 2304) << 2;
+                    self->extraH = (code + 2304) << 2;
                     self->extraW = ClsMes_CalcSpaceW(self, self->extraH, self->cellW, textLineDataTop - 1);
                     loopTurned();
                 }
-                else if (n >= -2048 && n < -1792)
+                else if (code >= -2048 && code < -1792)
                 {
-                    self->extraW = n + 2048;
+                    self->extraW = code + 2048;
                     loopTurned();
                 }
-                else if (n >= -1792 && n < -1536)
+                else if (code >= -1792 && code < -1536)
                 {
-                    makeMesWinTblFrame->penX += n + 1792;
+                    makeMesWinTblFrame->penX += code + 1792;
                     loopTurned();
                 }
-                else if (n >= -1286 && n < -1280)
+                else if (code >= -1286 && code < -1280)
                 {
-                    Pointer<uint16_t> nameTable = SetAndGetNameRegistTbl(n + 1286);
+                    Pointer<uint16_t> nameTable = SetAndGetNameRegistTbl(code + 1286);
                     if (!nameTable)
                         loopTurned();
                     else
                     {
-                        int n2 = int16_t(*nameTable);
-                        while (n2 != -256)
+                        int code2 = int16_t(*nameTable);
+                        while (code2 != -256)
                         {
-                            if (n2 == -255)
+                            if (code2 == -255)
                                 break;
                             loopTurned();
-                            ClsMes_SetMesWinTbl(self, n2, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
+                            ClsMes_SetMesWinTbl(self, code2, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
                             makeMesWinTblFrame->penX += self->cellW;
                             nameTable++;
-                            n2 = int16_t(*nameTable);
+                            code2 = int16_t(*nameTable);
                         }
                         loopTurned();
                     }
                 }
-                else if (n == -1025)
+                else if (code == -1025)
                 {
                     ClsMes_MakeMesWinTbl_value(self, AddressOf(makeMesWinTblFrame, penX), AddressOf(makeMesWinTblFrame, penLine));
                     loopTurned();
                 }
-                else if (n >= -1037 && n < -1029)
+                else if (code >= -1037 && code < -1029)
                 {
-                    ClsMes_MakeMesWinTbl_value2(self, -1030 - n, AddressOf(makeMesWinTblFrame, penX), AddressOf(makeMesWinTblFrame, penLine));
+                    ClsMes_MakeMesWinTbl_value2(self, -1030 - code, AddressOf(makeMesWinTblFrame, penX), AddressOf(makeMesWinTblFrame, penLine));
                     loopTurned();
                 }
-                else if (!ClsMes_MakeMesWinTbl_system(self, n, AddressOf(makeMesWinTblFrame, penX), AddressOf(makeMesWinTblFrame, penLine)))
+                else if (!ClsMes_MakeMesWinTbl_system(self, code, AddressOf(makeMesWinTblFrame, penX), AddressOf(makeMesWinTblFrame, penLine)))
                 {
-                    if (!ClsMes_SetMesWinTbl(self, n, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine))))
+                    if (!ClsMes_SetMesWinTbl(self, code, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine))))
                         loopTurned();
                     else
                     {
@@ -319,35 +319,35 @@ namespace dc::game
             return 0;
         for (;;)
         {
-            int n = int16_t(*textLineDataTop_system);
+            int code = int16_t(*textLineDataTop_system);
             textLineDataTop_system++;
-            if (n >= -1286 && n < -1280)
+            if (code >= -1286 && code < -1280)
             {
-                Pointer<uint16_t> nameTable = SetAndGetNameRegistTbl(n + 1286);
+                Pointer<uint16_t> nameTable = SetAndGetNameRegistTbl(code + 1286);
                 if (!nameTable)
                     loopTurned();
                 else
                 {
-                    int n2 = int16_t(*nameTable);
-                    while (n2 != -256)
+                    int code2 = int16_t(*nameTable);
+                    while (code2 != -256)
                     {
-                        if (n2 == -255)
+                        if (code2 == -255)
                             break;
                         loopTurned();
-                        ClsMes_SetMesWinTbl(self, n2, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
+                        ClsMes_SetMesWinTbl(self, code2, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
                         *Pointer<uint32_t>(a2) += self->cellW;
                         nameTable++;
-                        n2 = int16_t(*nameTable);
+                        code2 = int16_t(*nameTable);
                     }
                     loopTurned();
                 }
             }
             else
             {
-                switch (n)
+                switch (code)
                 {
                 case -256:
-                    ClsMes_SetMesWinTbl(self, n, 1, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
+                    ClsMes_SetMesWinTbl(self, code, 1, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
                     *Pointer<uint32_t>(a2) = 0;
                     *Pointer<uint32_t>(a3) += self->cellH;
                     loopTurned();
@@ -355,7 +355,7 @@ namespace dc::game
                 case -255:
                     return 1;
                 case -254:
-                    ClsMes_SetMesWinTbl(self, n, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
+                    ClsMes_SetMesWinTbl(self, code, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
                     if (self->extraH < 0 && self->extraW < 0)
                     {
                         *Pointer<uint32_t>(a2) += self->cellW;
@@ -368,16 +368,16 @@ namespace dc::game
                     }
                     break;
                 default:
-                    if (n >= -768 && n < -610)
+                    if (code >= -768 && code < -610)
                     {
-                        ClsMes_SetMesWinTbl(self, n, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
-                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, n));
+                        ClsMes_SetMesWinTbl(self, code, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
+                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, code));
                         *Pointer<uint32_t>(a2) += gaijiW;
                         loopTurned();
                     }
                     else
                     {
-                        ClsMes_SetMesWinTbl(self, n, 1, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
+                        ClsMes_SetMesWinTbl(self, code, 1, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
                         *Pointer<uint32_t>(a2) += self->cellW;
                         loopTurned();
                     }
@@ -524,7 +524,7 @@ namespace dc::game
         Pointer<uint16_t> textLineDataTop = ClsMes_GetTextLineDataTop(self, mesId);
         if (!textLineDataTop)
             return;
-        int n = int(AddressOf(mesWinSize, widthPx).address);
+        int address = int(AddressOf(mesWinSize, widthPx).address);
         mesWinSize->columns = 0;
         mesWinSize->rows = 0;
         mesWinSize->widthPx = 0;
@@ -533,18 +533,18 @@ namespace dc::game
         int rows = 0;
         needMesWinWHFrame->lineWidth = 0;
         int heightPx = 0;
-        int i = 0;
+        int count = 0;
         for (;;)
         {
-            i++;
-            int n2 = int16_t(*textLineDataTop);
+            count++;
+            int n = int16_t(*textLineDataTop);
             textLineDataTop++;
-            if (n2 == -253 || uint32_t(n2 + 256) < 2)
+            if (n == -253 || uint32_t(n + 256) < 2)
             {
                 self->extraW = -1;
                 self->extraH = -1;
             }
-            switch (n2)
+            switch (n)
             {
             case -256:
                 needMesWinWHFrame->lineChars = 0;
@@ -574,11 +574,11 @@ namespace dc::game
                 else
                     needMesWinWHFrame->lineWidth += self->extraW;
                 int lineWidth = needMesWinWHFrame->lineWidth;
-                if (Member(MesWinSize, widthPx, uint32_t(n)) >= lineWidth)
+                if (Member(MesWinSize, widthPx, uint32_t(address)) >= lineWidth)
                     loopTurned();
                 else
                 {
-                    Member(MesWinSize, widthPx, uint32_t(n)) = lineWidth;
+                    Member(MesWinSize, widthPx, uint32_t(address)) = lineWidth;
                     loopTurned();
                 }
                 break;
@@ -591,40 +591,40 @@ namespace dc::game
                 loopTurned();
                 break;
             default:
-                if (n2 >= -512 && n2 < -256)
+                if (n >= -512 && n < -256)
                     loopTurned();
-                else if (n2 >= -1024 && n2 < -768)
+                else if (n >= -1024 && n < -768)
                     loopTurned();
-                else if (n2 >= -2560 && n2 < -2304)
+                else if (n >= -2560 && n < -2304)
                     loopTurned();
-                else if (n2 >= -2304 && n2 < -2048)
+                else if (n >= -2304 && n < -2048)
                 {
-                    self->extraH = (n2 + 2304) << 2;
+                    self->extraH = (n + 2304) << 2;
                     self->extraW = ClsMes_CalcSpaceW(self, self->extraH, self->cellW, textLineDataTop - 1);
                     loopTurned();
                 }
-                else if (n2 >= -2048 && n2 < -1792)
+                else if (n >= -2048 && n < -1792)
                 {
-                    self->extraW = n2 + 2048;
+                    self->extraW = n + 2048;
                     loopTurned();
                 }
-                else if (n2 >= -1792 && n2 < -1536)
+                else if (n >= -1792 && n < -1536)
                 {
                     needMesWinWHFrame->lineChars++;
                     int lineChars = needMesWinWHFrame->lineChars;
                     if (mesWinSize->columns < lineChars)
                         mesWinSize->columns = lineChars;
-                    needMesWinWHFrame->lineWidth += n2 + 1792;
+                    needMesWinWHFrame->lineWidth += n + 1792;
                     int lineWidth = needMesWinWHFrame->lineWidth;
-                    if (Member(MesWinSize, widthPx, uint32_t(n)) >= lineWidth)
+                    if (Member(MesWinSize, widthPx, uint32_t(address)) >= lineWidth)
                         loopTurned();
                     else
                     {
-                        Member(MesWinSize, widthPx, uint32_t(n)) = lineWidth;
+                        Member(MesWinSize, widthPx, uint32_t(address)) = lineWidth;
                         loopTurned();
                     }
                 }
-                else if (n2 == -1025)
+                else if (n == -1025)
                 {
                     if (!self->numberZero && !self->number)
                         loopTurned();
@@ -644,82 +644,82 @@ namespace dc::game
                         {
                             int length = strlen(text) - 1;
                             int cellW = self->cellW >> 2;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, cellW * 3, length);
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, cellW * 3, length);
                             loopTurned();
                         }
                         else
                         {
                             int length = strlen(text) - 1;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, length);
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, length);
                             loopTurned();
                         }
                     }
                 }
-                else if (n2 >= -1037 && n2 < -1029)
+                else if (n >= -1037 && n < -1029)
                 {
-                    if (!self->numberZero && !self->numbers[-1030 - n2])
+                    if (!self->numberZero && !self->numbers[-1030 - n])
                         loopTurned();
                     else
                     {
                         if (self->numberSigned)
                         {
-                            if (self->numbers[-1030 - n2] > 0)
-                                sprintf(text2, "+%d\n", self->numbers[-1030 - n2]);
+                            if (self->numbers[-1030 - n] > 0)
+                                sprintf(text2, "+%d\n", self->numbers[-1030 - n]);
                             else
-                                sprintf(text2, "%d\n", self->numbers[-1030 - n2]);
+                                sprintf(text2, "%d\n", self->numbers[-1030 - n]);
                         }
                         else
-                            sprintf(text2, "%d\n", self->numbers[-1030 - n2]);
+                            sprintf(text2, "%d\n", self->numbers[-1030 - n]);
                         if (self->numberNarrow)
                         {
                             int length = strlen(text2) - 1;
                             int cellW = self->cellW >> 2;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, cellW * 3, length);
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, cellW * 3, length);
                             loopTurned();
                         }
                         else
                         {
                             int length = strlen(text2) - 1;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, length);
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, length);
                             loopTurned();
                         }
                     }
                 }
-                else if (uint32_t(n2 + 1029) >= 4 && uint32_t(n2 + 1041) >= 4)
+                else if (uint32_t(n + 1029) >= 4 && uint32_t(n + 1041) >= 4)
                 {
-                    if (n2 >= -1286 && n2 < -1280)
+                    if (n >= -1286 && n < -1280)
                     {
-                        int nameLen = ClsMes_GetNameLen(self, n2 + 1286);
-                        NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, nameLen);
+                        int nameLen = ClsMes_GetNameLen(self, n + 1286);
+                        NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, nameLen);
                         loopTurned();
                     }
-                    else if (n2 >= -768 && n2 < -611)
+                    else if (n >= -768 && n < -611)
                     {
-                        needMesWinWHFrame->lineChars += *(EditPartsData + (n2 * 32 + 18716)).as<uint32_t>();
-                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, n2));
+                        needMesWinWHFrame->lineChars += *(EditPartsData + (n * 32 + 18716)).as<uint32_t>();
+                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, n));
                         needMesWinWHFrame->lineWidth += gaijiW;
                         int lineChars = needMesWinWHFrame->lineChars;
                         if (mesWinSize->columns < lineChars)
                             mesWinSize->columns = lineChars;
                         int lineWidth = needMesWinWHFrame->lineWidth;
-                        if (Member(MesWinSize, widthPx, uint32_t(n)) >= lineWidth)
+                        if (Member(MesWinSize, widthPx, uint32_t(address)) >= lineWidth)
                             loopTurned();
                         else
                         {
-                            Member(MesWinSize, widthPx, uint32_t(n)) = lineWidth;
+                            Member(MesWinSize, widthPx, uint32_t(address)) = lineWidth;
                             loopTurned();
                         }
                     }
                     else
                     {
-                        NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, 1);
+                        NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, 1);
                         loopTurned();
                     }
                 }
                 else
                 {
-                    int mesLen_system = ClsMes_GetMesLen_system(self, n2);
-                    NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, mesLen_system);
+                    int mesLen_system = ClsMes_GetMesLen_system(self, n);
+                    NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), address, self->cellW, mesLen_system);
                     loopTurned();
                 }
                 break;
@@ -777,11 +777,11 @@ namespace dc::game
     DC_FUNCTION(0x14f4b0, "GetTextLineDataTop__6ClsMesFi", Pointer<uint16_t>, ClsMes_GetTextLineDataTop, (Pointer<ClsMes> self, int mesId))
     {
         Pointer<uint16_t> textBuf(self->textBuf);
-        int n = int16_t(*textBuf);
-        for (int i = 0; turn(i < n); i++)
+        int count = int16_t(*textBuf);
+        for (int i = 0; turn(i < count); i++)
         {
             if (mesId == int16_t(textBuf[i * 2 + 2]))
-                return textBuf + (n + int16_t(textBuf[i * 2 + 3])) + 1;
+                return textBuf + (count + int16_t(textBuf[i * 2 + 3])) + 1;
         }
         return nullptr;
     }
@@ -790,11 +790,11 @@ namespace dc::game
     DC_FUNCTION(0x14f520, "GetTextLineDataTop_system__6ClsMesFi", Pointer<uint16_t>, ClsMes_GetTextLineDataTop_system, (Pointer<ClsMes> self, int textVars))
     {
         Pointer<uint16_t> systemText(self->systemText);
-        int n = int16_t(*systemText);
-        for (int i = 0; turn(i < n); i++)
+        int count = int16_t(*systemText);
+        for (int i = 0; turn(i < count); i++)
         {
             if (textVars == int16_t(systemText[i * 2 + 2]))
-                return systemText + (n + int16_t(systemText[i * 2 + 3])) + 1;
+                return systemText + (count + int16_t(systemText[i * 2 + 3])) + 1;
         }
         return nullptr;
     }
@@ -864,7 +864,7 @@ namespace dc::game
         if (!textLineDataTop_system)
             return -1;
         copyBytes(AddressOf(getMesLenSystemFrame, lineLens[0]), 0x2a1ec0, 8);
-        int i = 0;
+        int lineLen = 0;
         for (;;)
         {
             int n = int16_t(*textLineDataTop_system);
@@ -872,7 +872,7 @@ namespace dc::game
             if (n >= -1286 && n < -1280)
             {
                 int nameLen = ClsMes_GetNameLen(self, n + 1286);
-                getMesLenSystemFrame->lineLens[i] += nameLen;
+                getMesLenSystemFrame->lineLens[lineLen] += nameLen;
                 loopTurned();
             }
             else
@@ -881,12 +881,12 @@ namespace dc::game
                     break;
                 if (n != -256)
                 {
-                    getMesLenSystemFrame->lineLens[i]++;
+                    getMesLenSystemFrame->lineLens[lineLen]++;
                     loopTurned();
                 }
                 else
                 {
-                    i++;
+                    lineLen++;
                     loopTurned();
                 }
             }
@@ -911,23 +911,23 @@ namespace dc::game
         int lineWidth = 0;
         for (;;)
         {
-            int n = int16_t(*textLineDataTop_system);
+            int code = int16_t(*textLineDataTop_system);
             textLineDataTop_system++;
-            if (n >= -1286 && n < -1280)
+            if (code >= -1286 && code < -1280)
             {
-                int nameWidth = ClsMes_GetNameWidth(self, n + 1286);
+                int nameWidth = ClsMes_GetNameWidth(self, code + 1286);
                 getMesWidthSystemFrame->lineWidths[lineWidth] += nameWidth;
                 loopTurned();
             }
             else
             {
-                if (n == -255)
+                if (code == -255)
                     break;
-                if (n != -256)
+                if (code != -256)
                 {
-                    if (n >= -768 && n < -610)
+                    if (code >= -768 && code < -610)
                     {
-                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, n));
+                        int gaijiW = int16_t(ClsMes_GetGaijiW(self, code));
                         getMesWidthSystemFrame->lineWidths[lineWidth] += gaijiW;
                         loopTurned();
                     }
@@ -1933,23 +1933,23 @@ namespace dc::game
     {
         Pointer<int16_t> words = a3;
         int i = 0;
-        int i2 = 0;
+        int count = 0;
         for (;;)
         {
-            int n = *words;
+            int code = *words;
             words++;
-            if (n != -254)
+            if (code != -254)
             {
-                if (n == -255 || n == -253 || n == -256)
+                if (code == -255 || code == -253 || code == -256)
                     break;
-                if (n >= -768 && n < -610)
+                if (code >= -768 && code < -610)
                 {
-                    i += int16_t(ClsMes_GetGaijiW(self, n));
+                    i += int16_t(ClsMes_GetGaijiW(self, code));
                     loopTurned();
                 }
-                else if (n >= -1792 && n < -1536)
+                else if (code >= -1792 && code < -1536)
                 {
-                    i += n + 1792;
+                    i += code + 1792;
                     loopTurned();
                 }
                 else
@@ -1960,12 +1960,12 @@ namespace dc::game
             }
             else
             {
-                i2++;
+                count++;
                 loopTurned();
             }
         }
-        if (i2 > 0)
-            return (extraH - i) / i2;
+        if (count > 0)
+            return (extraH - i) / count;
         return -1;
     }
 
@@ -2187,19 +2187,19 @@ namespace dc::game
             values[1] = n4;
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n + (n3 >> 1)) << 4) + 27648) | (uint64_t(((n2 + (n4 >> 1) - frameY) << 4) + 30976) << 16));
             Float f = 0.0f;
-            int i = 0;
+            int count = 0;
             while (turn(f < 128.0f))
             {
                 Float f2 = 6.2831855f * f / 128.0f;
                 Float cosine = cosf(f2);
                 Float sine = sinf(f2);
-                values[2] = i << 2;
+                values[2] = count << 2;
                 f2 = asFloat(*Pointer<uint32_t>(values[2] + RandTbl2.address));
                 Float f3 = (sine * f2 + 0.5f) * Float(int(values[1]));
                 n4 = fptosi((cosine * f2 + 0.5f) * Float(n3));
                 sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n4 + n) << 4) + 27648) | (uint64_t(((fptosi(f3) + (n2 - frameY)) << 4) + 30976) << 16));
                 f += asFloat(*Pointer<uint32_t>(values[2] + RandTbl.address));
-                i++;
+                count++;
             }
             Float value = randTbl2().values[0];
             f = (0.0f * value + 0.5f) * Float(int(values[1]));

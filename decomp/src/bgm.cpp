@@ -372,10 +372,10 @@ namespace dc::game
     // CWeaponElement::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x1b7800, "Initialize__14CWeaponElementFv", void, CWeaponElement_Initialize, (Pointer<CWeaponElement> self))
     {
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            self->sizes[alpha] = 1.0f;
-            self->alphas[alpha] = 1.0f;
+            self->sizes[particle] = 1.0f;
+            self->alphas[particle] = 1.0f;
         }
         self->active = 0;
     }
@@ -472,10 +472,10 @@ namespace dc::game
         Float scale = Float(0.8 + Double(0.4f * self->power));
         self->spread *= scale;
         self->sizeScale = 0.5f + 0.7f * self->power;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            self->scales[alpha] = 0.0f;
-            self->alphas[alpha] = 0.0f;
+            self->scales[particle] = 0.0f;
+            self->alphas[particle] = 0.0f;
         }
         for (int offset = 0; turn(offset < self->count); offset++)
         {
@@ -490,47 +490,47 @@ namespace dc::game
             spread = self->spread;
             self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
             self->offsets[offset].w = 1.0f;
-            int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset] = n * 48;
+            int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+            self->cells[offset] = pick * 48;
         }
     }
 
     // CWeaponElement::Step_Holy(): it calls rand, fptosi.
     DC_FUNCTION(0x1b7de0, "Step_Holy__14CWeaponElementFv", void, CWeaponElement_Step_Holy, (Pointer<CWeaponElement> self))
     {
-        int i = 0;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        int count = 0;
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            if (self->alphas[alpha] <= 0.0f)
-                i++;
+            if (self->alphas[particle] <= 0.0f)
+                count++;
             else
             {
-                self->offsets[alpha].y += 0.5f;
-                Float scales = self->scales[alpha] - 0.01f;
-                self->scales[alpha] = scales;
+                self->offsets[particle].y += 0.5f;
+                Float scales = self->scales[particle] - 0.01f;
+                self->scales[particle] = scales;
                 if (scales <= 0.0f)
                 {
-                    self->scales[alpha] = 0.0f;
-                    self->alphas[alpha] = 0.0f;
+                    self->scales[particle] = 0.0f;
+                    self->alphas[particle] = 0.0f;
                 }
                 if (self->cellTimer == 4)
                 {
-                    int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[alpha] = n * 48;
+                    int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[particle] = pick * 48;
                 }
-                if (self->fading[alpha])
+                if (self->fading[particle])
                 {
-                    Float alphas = self->alphas[alpha] - 8.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] - 8.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas <= 0.0f)
-                        self->alphas[alpha] = 0.0f;
+                        self->alphas[particle] = 0.0f;
                 }
                 else
                 {
-                    Float alphas = self->alphas[alpha] + 16.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] + 16.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas >= 128.0f)
-                        self->fading[alpha] = 1;
+                        self->fading[particle] = 1;
                 }
             }
         }
@@ -558,8 +558,8 @@ namespace dc::game
                         spread = self->spread;
                         self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                         self->offsets[offset].w = 1.0f;
-                        int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                        self->cells[offset] = n * 48;
+                        int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                        self->cells[offset] = pick * 48;
                         Float f = Float(rand());
                         self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                         break;
@@ -567,7 +567,7 @@ namespace dc::game
                 }
             }
         }
-        if (i < 32)
+        if (count < 32)
             return;
         self->active = 0;
     }
@@ -620,10 +620,10 @@ namespace dc::game
         Float scale = Float(0.8 + Double(0.4f * self->power));
         self->spread *= scale;
         self->sizeScale = 0.5f + 0.7f * self->power;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            self->scales[alpha] = 0.0f;
-            self->alphas[alpha] = 0.0f;
+            self->scales[particle] = 0.0f;
+            self->alphas[particle] = 0.0f;
         }
         for (int offset = 0; turn(offset < self->count); offset++)
         {
@@ -638,48 +638,48 @@ namespace dc::game
             spread = self->spread;
             self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
             self->offsets[offset].w = 1.0f;
-            int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset] = n * 48;
+            int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+            self->cells[offset] = pick * 48;
         }
     }
 
     // CWeaponElement::Step_Cold(): it calls rand, fptosi.
     DC_FUNCTION(0x1b87c0, "Step_Cold__14CWeaponElementFv", void, CWeaponElement_Step_Cold, (Pointer<CWeaponElement> self))
     {
-        int i = 0;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        int count = 0;
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            if (self->alphas[alpha] <= 0.0f)
-                i++;
+            if (self->alphas[particle] <= 0.0f)
+                count++;
             else
             {
                 int n = rand();
-                self->offsets[alpha].y -= 0.1f + 0.3f * Float(n) / 2.1474836e+09f;
-                Float scales = self->scales[alpha] - 0.01f;
-                self->scales[alpha] = scales;
+                self->offsets[particle].y -= 0.1f + 0.3f * Float(n) / 2.1474836e+09f;
+                Float scales = self->scales[particle] - 0.01f;
+                self->scales[particle] = scales;
                 if (scales <= 0.0f)
                 {
-                    self->scales[alpha] = 0.0f;
-                    self->alphas[alpha] = 0.0f;
+                    self->scales[particle] = 0.0f;
+                    self->alphas[particle] = 0.0f;
                 }
                 if (self->cellTimer == 4)
                 {
                     n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[alpha] = n * 48;
+                    self->cells[particle] = n * 48;
                 }
-                if (self->fading[alpha])
+                if (self->fading[particle])
                 {
-                    Float alphas = self->alphas[alpha] - 6.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] - 6.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas <= 0.0f)
-                        self->alphas[alpha] = 0.0f;
+                        self->alphas[particle] = 0.0f;
                 }
                 else
                 {
-                    Float alphas = self->alphas[alpha] + 12.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] + 12.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas >= 128.0f)
-                        self->fading[alpha] = 1;
+                        self->fading[particle] = 1;
                 }
             }
         }
@@ -707,8 +707,8 @@ namespace dc::game
                         spread = self->spread;
                         self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                         self->offsets[offset].w = 1.0f;
-                        int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                        self->cells[offset] = n * 48;
+                        int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                        self->cells[offset] = pick * 48;
                         Float f = Float(rand());
                         self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                         break;
@@ -716,7 +716,7 @@ namespace dc::game
                 }
             }
         }
-        if (i < 32)
+        if (count < 32)
             return;
         self->active = 0;
     }
@@ -770,10 +770,10 @@ namespace dc::game
         Float scale = Float(0.8 + Double(0.4f * self->power));
         self->spread *= scale;
         self->sizeScale = 0.5f + 1.3f * (0.7f * self->power);
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            self->scales[alpha] = 0.0f;
-            self->alphas[alpha] = 0.0f;
+            self->scales[particle] = 0.0f;
+            self->alphas[particle] = 0.0f;
         }
         for (int offset = 0; turn(offset < self->count); offset++)
         {
@@ -794,47 +794,47 @@ namespace dc::game
             sceVu0ScaleVector(direction, direction, 0.3f * Float(rand()) / 2.1474836e+09f);
             self->angles[offset] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
             self->spins[offset] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
-            int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset] = n * 48;
+            int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+            self->cells[offset] = pick * 48;
         }
     }
 
     // CWeaponElement::Step_Wind(): it calls rand, fptosi, sceVu0CopyVector, sceVu0Normalize, sceVu0ScaleVector.
     DC_FUNCTION(0x1b92d0, "Step_Wind__14CWeaponElementFv", void, CWeaponElement_Step_Wind, (Pointer<CWeaponElement> self))
     {
-        int i = 0;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        int count = 0;
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            if (self->alphas[alpha] <= 0.0f)
-                i++;
+            if (self->alphas[particle] <= 0.0f)
+                count++;
             else
             {
-                if (self->fading[alpha])
+                if (self->fading[particle])
                 {
-                    Float alphas = self->alphas[alpha] - 4.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] - 4.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas <= 0.0f)
-                        self->alphas[alpha] = 0.0f;
+                        self->alphas[particle] = 0.0f;
                 }
                 else
                 {
-                    Float alphas = self->alphas[alpha] + 32.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] + 32.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas >= 128.0f)
-                        self->fading[alpha] = 1;
+                        self->fading[particle] = 1;
                 }
                 if (self->cellTimer == 4)
                 {
-                    int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[alpha] = n * 48;
+                    int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[particle] = pick * 48;
                 }
-                Float angles = self->angles[alpha] + self->spins[alpha];
-                self->angles[alpha] = angles;
+                Float angles = self->angles[particle] + self->spins[particle];
+                self->angles[particle] = angles;
                 if (angles > 3.141592f)
-                    self->angles[alpha] -= 6.283184f;
-                self->offsets[alpha].x += self->velocities[alpha].x;
-                self->offsets[alpha].y += 0.2f;
-                self->offsets[alpha].z += self->velocities[alpha].z;
+                    self->angles[particle] -= 6.283184f;
+                self->offsets[particle].x += self->velocities[particle].x;
+                self->offsets[particle].y += 0.2f;
+                self->offsets[particle].z += self->velocities[particle].z;
             }
         }
         self->cellTimer--;
@@ -871,14 +871,14 @@ namespace dc::game
                     sceVu0ScaleVector(direction, direction, 0.3f * Float(rand()) / 2.1474836e+09f);
                     self->angles[offset] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
                     self->spins[offset] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
-                    int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[offset] = n * 48;
+                    int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[offset] = pick * 48;
                     Float f = Float(rand());
                     self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                 }
             }
         }
-        if (i < 32)
+        if (count < 32)
             return;
         self->active = 0;
     }

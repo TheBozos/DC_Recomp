@@ -506,9 +506,9 @@ namespace dc::game
         screenRect->y = 0;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x5a)).bits;
-        int n = Fader_Get(g_Fade, 128);
+        int alpha = Fader_Get(g_Fade, 128);
         int vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, n & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x5f)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;

@@ -187,7 +187,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x1c);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
         World &w = world();
-        int i = 0;
+        int count = 0;
         Pointer<int16_t> words = AddressOf(w.menuItems, items[0]);
         int size = 0;
         Pointer<ItemPack> menuItems;
@@ -198,7 +198,7 @@ namespace dc::game
                 break;
             loopTurned();
             if (int16_t(*words) >= 132)
-                i++;
+                count++;
             else
                 *words = -1;
             size++;
@@ -208,14 +208,14 @@ namespace dc::game
         for (int slotCount = 0; turn(slotCount < 3); slotCount++, words++)
         {
             if (int16_t(*words) >= 132)
-                i += w.menuItems->slotCounts[slotCount];
+                count += w.menuItems->slotCounts[slotCount];
             else
             {
                 *words = -1;
                 w.menuItems->slotCounts[slotCount] = 0;
             }
         }
-        w.menuItems->byte01 = i;
+        w.menuItems->byte01 = count;
         copyBytes(textures, 0x292ee0, 24);
         *textures = {w.battleMenuReadBlock, w.menuWeaponModel, w.itemMenuTexBlock};
         values[0] = w.mainMenuTexBlock3;
@@ -402,26 +402,26 @@ namespace dc::game
         BtlMenuMekeIconInfo(values, w.menuMode);
         for (int place = 0; turn(place < menuModeMax); place++)
         {
-            int n = battleEffectCount;
-            int n2 = 128;
+            int alpha = battleEffectCount;
+            int n = 128;
             if (w.mainMenuLevelUpShown)
-                n2 = 64;
+                n = 64;
             if (w.battleMenuFlag > 0 && w.battleMenuFlag < 9)
-                n = 0;
+                alpha = 0;
             int flag = 0;
             Float x = NorMenuIcon->places[place].x;
-            int n3 = fptosi(x);
+            int x2 = fptosi(x);
             Float y = NorMenuIcon->places[place].y;
-            int n4 = fptosi(1.0f + (2.0f + y));
+            int y2 = fptosi(1.0f + (2.0f + y));
             if (place == w.battleMenuCursor)
             {
                 flag = 1;
-                n3 = fptosi(x - 10.0f);
-                n4 = fptosi(1.0f + (y - 2.0f));
-                n = 128;
+                x2 = fptosi(x - 10.0f);
+                y2 = fptosi(1.0f + (y - 2.0f));
+                alpha = 128;
             }
             if (values[place] >= 0)
-                DrawMainMenuIcon(n3, n4, values[place], flag, n2, n);
+                DrawMainMenuIcon(x2, y2, values[place], flag, n, alpha);
         }
     }
 
@@ -530,7 +530,7 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<int> intVector(frame + 0x38);
         World &w = world();
-        int i = 0;
+        int count = 0;
         for (int place = 0; turn(place < GetMenuModeMax()); place++)
         {
             GetMenuIconPos(place, intVector);
@@ -543,7 +543,7 @@ namespace dc::game
             if (f < 3.4f)
             {
                 NorMenuIcon->places[place].x = x2;
-                i++;
+                count++;
             }
         }
         Float battleEffectCount = w.battleEffectCount + 1.0f;
@@ -551,7 +551,7 @@ namespace dc::game
         if (battleEffectCount >= 19.0f)
             w.battleEffectCount = 19.0f;
         int readBGSync = ReadBGSync();
-        if (i < 6)
+        if (count < 6)
             return;
         if (readBGSync)
             return;
@@ -801,10 +801,10 @@ namespace dc::game
         if (w.menuLanguage > 0)
             f = -258.0f;
         int flag = 0;
-        int i = 0;
+        int count = 0;
         for (int place = 0; turn(place < GetMenuModeMax()); place++)
         {
-            int i2 = 0;
+            int i = 0;
             if (way)
                 GetMenuIconPos(place, intVector);
             else if (place == w.battleMenuCursor)
@@ -825,17 +825,17 @@ namespace dc::game
             if (Float(abs(fptosi(f2))) < 2.0f)
             {
                 NorMenuIcon->places[place].x = Float(intVector[0]);
-                i2 = 1;
+                i = 1;
             }
             if (Float(abs(fptosi(y))) < 2.0f)
             {
                 NorMenuIcon->places[place].y = Float(intVector[1]);
-                i2++;
-            }
-            if (i2 >= 2)
                 i++;
+            }
+            if (i >= 2)
+                count++;
         }
-        if (i >= 6)
+        if (count >= 6)
             flag = 1;
         return flag;
     }
@@ -1133,16 +1133,16 @@ namespace dc::game
         DrawMenu2DSprite(texture, Rect(x2, n - 1, 256, 136), Rect(0, 0, 256, 136), alpha);
         *screenRect = {64, 136, 12, 14};
         DrawMenuNumber(w.menuUserStatus->defense[chara2], x2 + 94, n + 114, texture, screenRect, 1, alpha);
-        n = fptosi(x - 132.0f);
-        DngComStatus(n, fptosi(10.0f + y), chara2, alpha);
-        n = fptosi(x - 110.0f);
+        int r = fptosi(x - 132.0f);
+        DngComStatus(r, fptosi(10.0f + y), chara2, alpha);
+        int n3 = fptosi(x - 110.0f);
         int y2 = fptosi(f - 18.0f);
         setAll(values, {0, 0, 0});
         values[0] = w.battleMenuAlphabetTexture;
         values[1] = w.battleMenuKataTexture;
         values[2] = w.battleMenuHiraTexture;
-        CharaSelectNameDraw2(n, y2, CSaveData_GetCharaName(w.menuSaveData, chara2), values, alpha);
-        n = fptosi(x - 118.0f - 12.0f);
+        CharaSelectNameDraw2(n3, y2, CSaveData_GetCharaName(w.menuSaveData, chara2), values, alpha);
+        n3 = fptosi(x - 118.0f - 12.0f);
         int n2 = fptosi(70.0f + y);
         // The equipped weapon: the status + 0x450C + chara x 0xAA8 + its slot (+ 0x4340) x 248.
         Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
@@ -1153,8 +1153,8 @@ namespace dc::game
             if (itemTexture)
             {
                 WeaponAllValueSet(AddressOf(menuUserStatus, charaWeapons[chara2].weapons[weaponSlots]), weaponHave, 0);
-                DrawMenu2DSprite(itemTexture, Rect(n + 2, n2 + 2, 32, 32), Rect(*u, *value, 32, 32), alpha);
-                DrawMenuNumber(weaponHave->attack, n + 32, n2 + 20, texture, screenRect, 1, alpha);
+                DrawMenu2DSprite(itemTexture, Rect(n3 + 2, n2 + 2, 32, 32), Rect(*u, *value, 32, 32), alpha);
+                DrawMenuNumber(weaponHave->attack, n3 + 32, n2 + 20, texture, screenRect, 1, alpha);
             }
         }
         // Two places worked out and dropped (as in the original), then the message's.
@@ -1197,11 +1197,11 @@ namespace dc::game
                 SysChara[chara2].slot = count + SysChara[chara2].slot;
             chara2++;
         }
-        int n = chara + 30;
+        int mesId = chara + 30;
         if (menuUserStatus->partySize - 1 < chara)
-            n = 39;
+            mesId = 39;
         commonMenuMes2().mesId = -1;
-        ClsMes_MakeMesWin(CommonMenuMes2, n);
+        ClsMes_MakeMesWin(CommonMenuMes2, mesId);
     }
 
     // void DrawCharaSelect(): the main menu's character select drawn: the characters turning, their names and status.
@@ -1301,7 +1301,7 @@ namespace dc::game
                 Float x2 = 394.0f + SysChara[chara].x;
                 Float x3 = x2;
                 Float y2 = 120.0f + SysChara[chara].y;
-                Float h2 = 90.0f;
+                Float height = 90.0f;
                 int wait = n2;
                 int n4 = n2;
                 int alpha = 0;
@@ -1311,7 +1311,7 @@ namespace dc::game
                     Float frame2 = world().menuCharaRing.frame;
                     Float f = 0.6666667f * frame2;
                     x3 = x2 - f;
-                    h2 = 90.0f + f;
+                    height = 90.0f + f;
                     alpha = fptosi(128.0f * frame2 / 21.0f);
                     n4 = 128 - alpha;
                 }
@@ -1320,7 +1320,7 @@ namespace dc::game
                     Float frame2 = world().menuCharaRing.frame;
                     x3 = x2 + 0.6666667f * (frame2 - 20.0f - 1.0f);
                     Float f = 0.6666667f * frame2;
-                    h2 = 106.0f - f;
+                    height = 106.0f - f;
                     n4 = fptosi(Float(n2) * frame2 / 21.0f);
                     if (0.0f == menuTurnStep)
                     {
@@ -1329,10 +1329,10 @@ namespace dc::game
                     }
                     else if (world().menuCharaRing.state == 3)
                         alpha = fptosi(128.0f - 10.0f * frame2);
-                    int state2 = world().menuCharaRing.state;
-                    if (state2 == 2 || state2 == 1 || state2 == 4 || state2 == 5)
+                    int state = world().menuCharaRing.state;
+                    if (state == 2 || state == 1 || state == 4 || state == 5)
                     {
-                        h2 += f;
+                        height += f;
                         x3 -= f;
                         n4 = 0;
                         wait = n2;
@@ -1347,10 +1347,10 @@ namespace dc::game
                         n4 = 128;
                     if (n4 < 0)
                         n4 = 0;
-                    int n5 = fptosi(f);
-                    DrawOtherCharaStatus(n5, fptosi(f2), chara, n4);
+                    int n = fptosi(f);
+                    DrawOtherCharaStatus(n, fptosi(f2), chara, n4);
                     Float x4 = 394.0f + SysChara[chara].x - 29.0f;
-                    Float y3 = 120.0f + SysChara[chara].y - 3.0f;
+                    Float y = 120.0f + SysChara[chara].y - 3.0f;
                     if (alpha >= 129)
                         alpha = 128;
                     if (alpha < 0)
@@ -1358,9 +1358,9 @@ namespace dc::game
                     if (x4 < -300.0f || Float(650) < x4 || y2 < -130.0f || 448.0f < y2)
                         continue;
                     MenuTextureReload(world().itemMenuTexBlock);
-                    int n6 = fptosi(h2);
-                    int n7 = fptosi(x3);
-                    DrawSelCharaStatus(x4, y3, chara, alpha, n6, wait, n7, fptosi(y2));
+                    int n5 = fptosi(height);
+                    int n6 = fptosi(x3);
+                    DrawSelCharaStatus(x4, y, chara, alpha, n5, wait, n6, fptosi(y2));
                 }
                 MenuTextureReload(world().itemMenuTexBlock);
                 charaFaceTexture = world().charaFaceTexture;
@@ -1391,7 +1391,7 @@ namespace dc::game
                         y = 19;
                         x = 19;
                         h = 90;
-                        h2 -= 1.0f;
+                        height -= 1.0f;
                     }
                     n = 128;
                 }
@@ -1409,24 +1409,24 @@ namespace dc::game
                 if (0.0f < x3 && x3 < 640.0f && 0.0f < y2 && y2 < 448.0f)
                 {
                     *source2 = {x, y, h, h};
-                    *dest2 = {fptosi(x3), fptosi(y2), fptosi(h2), fptosi(h2)};
+                    *dest2 = {fptosi(x3), fptosi(y2), fptosi(height), fptosi(height)};
                     int n5 = n & 255;
                     DrawMenu2DSprite2(charaFaceTexture, dest2, source2, n5, n5, n5, wait);
                 }
             }
             commonMenuMes1().anchorMode = -1;
             commonMenuMes1().fitToText = 0;
-            int state2 = world().menuCharaRing.state;
-            if (state2 != 5 && state2 != 4 && state2 != 2 && state2 != 1)
+            int state = world().menuCharaRing.state;
+            if (state != 5 && state != 4 && state != 2 && state != 1)
             {
-                if (state2 != 6)
+                if (state != 6)
                 {
                     Float cosine = cosf(3.1415927f);
                     Float x2 = 394.0f + world().menuCharaSelectX * cosine - 184.0f;
                     Float sine = sinf(3.1415927f);
-                    Float y2 = 120.0f + world().menuCharaSelectX * sine - 26.0f;
+                    Float y = 120.0f + world().menuCharaSelectX * sine - 26.0f;
                     int w = 258;
-                    int n4 = 60;
+                    int n = 60;
                     int i;
                     for (i = 0; turn(i < 6); i++)
                     {
@@ -1435,15 +1435,15 @@ namespace dc::game
                     }
                     if (SysChara[i].chara >= world().menuUserStatus->partySize)
                     {
-                        n4 = 160;
+                        n = 160;
                         x2 = Float(Double(394) + world().menuCharaSelectX * cos(3.1415927f) - 30.0);
                         w = 110;
                     }
                     Float x3 = world().sysCur.x;
-                    Float x4 = x3 + (Float(n4) - x3) / 4.0f;
+                    Float x4 = x3 + (Float(n) - x3) / 4.0f;
                     world().sysCur.x = x4;
                     int x5 = fptosi(x4);
-                    DrawMenuWaku(x2, y2, w, 130, 1, world().stayTexture, 128);
+                    DrawMenuWaku(x2, y, w, 130, 1, world().stayTexture, 128);
                     DrawMenuObjectVibe(x5, fptosi(world().sysCur.y), 1, 64);
                 }
                 else
@@ -1751,16 +1751,16 @@ namespace dc::game
             box2->h = 32;
             MGFillBox(box2, 79, 79, 79, a3 & 255);
             *box = {x, y, n2 << 4, 32};
-            int n3 = 77;
-            int n4 = 231;
-            int n5 = 165;
+            int x2 = 77;
+            int y2 = 231;
+            int z = 165;
             if (15.6f >= Float(n2))
             {
-                n3 = 214;
-                n4 = 118;
-                n5 = 234;
+                x2 = 214;
+                y2 = 118;
+                z = 234;
             }
-            MGFillBox(box, n3 & 255, n4 & 255, n5 & 255, a3 & 255);
+            MGFillBox(box, x2 & 255, y2 & 255, z & 255, a3 & 255);
             MGFillBox(Rect((n + 1) << 4, ((i + 4) >> 1) << 4, 928, 48), 20, 20, 20, a3 & 255);
             Float f = 52.0f * whp / maxWhp;
             fptosi(f);
@@ -1870,16 +1870,16 @@ namespace dc::game
             x += 18;
         }
         DrawMenu2DSprite(texture, Rect(x, y + 5, 24, 20), Rect(52, 156, 24, 20), alpha);
-        n = (alpha * 80) >> 7;
-        int n2 = fptosi(world().menuUserStatus->water[charaWeapon]) / 10;
-        for (int i2 = 0; turn(i2 < n2); i2++)
+        int alpha2 = (alpha * 80) >> 7;
+        int count = fptosi(world().menuUserStatus->water[charaWeapon]) / 10;
+        for (int i2 = 0; turn(i2 < count); i2++)
         {
-            DrawMenu2DSprite(texture, Rect(r + 19 + i2 * 18, y, 16, 20), Rect(0, 136, 16, 20), n);
+            DrawMenu2DSprite(texture, Rect(r + 19 + i2 * 18, y, 16, 20), Rect(0, 136, 16, 20), alpha2);
         }
-        int n3 = fptosi(world().menuUserStatus->water[charaWeapon]) % 10;
-        if (!n3)
+        int n2 = fptosi(world().menuUserStatus->water[charaWeapon]) % 10;
+        if (!n2)
             return;
-        DrawMenu2DSprite(texture, Rect(r + 19 + n2 * 18, y, 16, 20), Rect((3 - fptosi(Float(n3) / 2.5f)) << 4, 136, 16, 20), n);
+        DrawMenu2DSprite(texture, Rect(r + 19 + count * 18, y, 16, 20), Rect((3 - fptosi(Float(n2) / 2.5f)) << 4, 136, 16, 20), alpha2);
     }
 
     // int NowGetGameFlagForBtlMenu(int): a game flag for the menu.
@@ -2353,11 +2353,11 @@ namespace dc::game
         CTextureManager_DeleteTextureBlock(TexManager, menuWeaponModel);
         Pointer<MenuWeaponModelSlot> menuWeaponModelData(GetMenuWeaponModelData(0));
         Pointer<MenuWeaponModelSlot> menuWeaponModelData2(GetMenuWeaponModelData(1));
-        int n = 0;
+        int kind2 = 0;
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
         if (dunStatus)
-            n = dunStatus->charaWeapons[weaponSlot].weapons[dunStatus->weaponSlots[weaponSlot]].weaponId - GetDefaultWeaponNo(weaponSlot);
-        Pointer<MenuWeaponModelSlot> menuWeaponModelData3(GetMenuWeaponModelData(n));
+            kind2 = dunStatus->charaWeapons[weaponSlot].weapons[dunStatus->weaponSlots[weaponSlot]].weaponId - GetDefaultWeaponNo(weaponSlot);
+        Pointer<MenuWeaponModelSlot> menuWeaponModelData3(GetMenuWeaponModelData(kind2));
         if (!menuWeaponModelData3)
             menuWeaponModelData3 = menuWeaponModelData2;
         else if (!menuWeaponModelData3->model)
@@ -2471,10 +2471,10 @@ namespace dc::game
             int x2 = x + w3;
             intRect->x = x2;
             intRect->y = 0;
-            int w4 = 640 - x - w3;
-            intRect->w = w4;
+            int width = 640 - x - w3;
+            intRect->w = width;
             intRect->h = 447;
-            set2DSprite7(GetVif1Packet(), texture, Rect(x2, 0, w4, 448), intRect, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
+            set2DSprite7(GetVif1Packet(), texture, Rect(x2, 0, width, 448), intRect, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
         }
         MGSetGsTEXA(0);
     }
@@ -2555,25 +2555,25 @@ namespace dc::game
         setbilinear(0);
         *source = {x2, y2, 16, 14};
         *dest = {x, y, 16, 14};
-        int n = a4 * 5;
-        n = (n * 20) >> 7;
-        set2DSprite3(0, texture, dest, source, n & 255);
-        set2DSprite3(0, texture, Rect(x, y + 14, 16, h), Rect(x2, y2 + 14, 16, 36), n & 255);
+        int alpha = a4 * 5;
+        alpha = (alpha * 20) >> 7;
+        set2DSprite3(0, texture, dest, source, alpha & 255);
+        set2DSprite3(0, texture, Rect(x, y + 14, 16, h), Rect(x2, y2 + 14, 16, 36), alpha & 255);
         *source2 = {x2, y2 + 50, 16, 14};
         dest2->x = x;
         int y3 = h + (y + 14);
         dest2->y = y3;
         dest2->w = 16;
         dest2->h = 14;
-        set2DSprite3(0, texture, dest2, source2, n & 255);
-        set2DSprite3(0, texture, Rect(x + 16, y, w, 14), Rect(x2 + 16, y2, 32, 14), n & 255);
-        set2DSprite3(0, texture, Rect(x + 16, y + 14, w, h), Rect(x2 + 16, y2 + 14, 32, 36), n & 255);
-        set2DSprite3(0, texture, Rect(x + 16, y3, w, 14), Rect(x2 + 16, y2 + 50, 32, 14), n & 255);
+        set2DSprite3(0, texture, dest2, source2, alpha & 255);
+        set2DSprite3(0, texture, Rect(x + 16, y, w, 14), Rect(x2 + 16, y2, 32, 14), alpha & 255);
+        set2DSprite3(0, texture, Rect(x + 16, y + 14, w, h), Rect(x2 + 16, y2 + 14, 32, 36), alpha & 255);
+        set2DSprite3(0, texture, Rect(x + 16, y3, w, 14), Rect(x2 + 16, y2 + 50, 32, 14), alpha & 255);
         *source3 = {x2 + 48, y2, 16, 14};
         int x3 = w + (x + 16);
-        set2DSprite3(0, texture, Rect(x3, y, 16, 14), source3, n & 255);
-        set2DSprite3(0, texture, Rect(x3, y + 14, 16, h), Rect(x2 + 48, y2 + 14, 16, 36), n & 255);
-        set2DSprite3(0, texture, Rect(x3, y3, 16, 14), Rect(x2 + 48, y2 + 50, 16, 14), n & 255);
+        set2DSprite3(0, texture, Rect(x3, y, 16, 14), source3, alpha & 255);
+        set2DSprite3(0, texture, Rect(x3, y + 14, 16, h), Rect(x2 + 48, y2 + 14, 16, 36), alpha & 255);
+        set2DSprite3(0, texture, Rect(x3, y3, 16, 14), Rect(x2 + 48, y2 + 50, 16, 14), alpha & 255);
     }
 
     // void BattleMenuDraw(): the menu drawn by its mode: the main page and every sub-menu (items, weapons, the Atla,
@@ -3182,28 +3182,28 @@ namespace dc::game
             uint32_t y3 = n2;
             uint32_t y4 = n4;
             uint32_t y5 = n4 + h;
-            int w2 = x2 - x;
-            int w3 = x + n3 - x2 - w;
-            uint32_t h2 = n4 - n2;
-            uint32_t h3 = n2 + n - n4 - h;
+            int width = x2 - x;
+            int width2 = x + n3 - x2 - w;
+            uint32_t height = n4 - n2;
+            uint32_t height2 = n2 + n - n4 - h;
             n3 = box;
             y = n2 - n3;
             y2 = n4 - n3;
             uint32_t y6 = y2 + h;
-            uint32_t h4 = y2 - y;
-            uint32_t h5 = y + n - y2 - h;
+            uint32_t height3 = y2 - y;
+            uint32_t height4 = y + n - y2 - h;
             if (!world().mesAbsDrawOff)
             {
-                set2DSprite7(0, texture, Rect(x, y3, w2, h2), Rect(x, y, w2, h4), spriteRgba2, spriteRgba2, spriteRgba2, spriteRgba, 1);
-                set2DSprite7(0, texture, Rect(x2, y3, w, h2), Rect(x2, y, w, h4), spriteRgba2, spriteRgba2, spriteRgba, spriteRgba, 1);
-                set2DSprite7(0, texture, Rect(x3, y3, w3, h2), Rect(x3, y, w3, h4), spriteRgba2, spriteRgba2, spriteRgba, spriteRgba2, 0);
-                set2DSprite7(0, texture, Rect(x, y4, w2, h), Rect(x, y2, w2, h), spriteRgba2, spriteRgba, spriteRgba2, spriteRgba, 1);
+                set2DSprite7(0, texture, Rect(x, y3, width, height), Rect(x, y, width, height3), spriteRgba2, spriteRgba2, spriteRgba2, spriteRgba, 1);
+                set2DSprite7(0, texture, Rect(x2, y3, w, height), Rect(x2, y, w, height3), spriteRgba2, spriteRgba2, spriteRgba, spriteRgba, 1);
+                set2DSprite7(0, texture, Rect(x3, y3, width2, height), Rect(x3, y, width2, height3), spriteRgba2, spriteRgba2, spriteRgba, spriteRgba2, 0);
+                set2DSprite7(0, texture, Rect(x, y4, width, h), Rect(x, y2, width, h), spriteRgba2, spriteRgba, spriteRgba2, spriteRgba, 1);
                 set2DSprite7(0, texture, Rect(x2, y4, w, h), Rect(x2, y2, w, h), spriteRgba, spriteRgba, spriteRgba, spriteRgba, 1);
                 int x4 = x3;
-                set2DSprite7(0, texture, Rect(x4, y4, w3, h), Rect(x4, y2, w3, h), spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
-                set2DSprite7(0, texture, Rect(x, y5, w2, h3), Rect(x, y6, w2, h5), spriteRgba2, spriteRgba, spriteRgba2, spriteRgba2, 0);
-                set2DSprite7(0, texture, Rect(x2, y5, w, h3), Rect(x2, y6, w, h5), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
-                set2DSprite7(0, texture, Rect(x3, y5, w3, h3), Rect(x3, y6, w3, h5), spriteRgba, spriteRgba2, spriteRgba2, spriteRgba2, 1);
+                set2DSprite7(0, texture, Rect(x4, y4, width2, h), Rect(x4, y2, width2, h), spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
+                set2DSprite7(0, texture, Rect(x, y5, width, height2), Rect(x, y6, width, height4), spriteRgba2, spriteRgba, spriteRgba2, spriteRgba2, 0);
+                set2DSprite7(0, texture, Rect(x2, y5, w, height2), Rect(x2, y6, w, height4), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+                set2DSprite7(0, texture, Rect(x3, y5, width2, height2), Rect(x3, y6, width2, height4), spriteRgba, spriteRgba2, spriteRgba2, spriteRgba2, 1);
             }
         }
     }

@@ -411,8 +411,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 n = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
                 if (n >= count)
                     n = 0;
-                int n3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                if (int16_t(chances[int(prizes->items0[n]) - 1]) >= n3)
+                int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+                if (int16_t(chances[int(prizes->items0[n]) - 1]) >= pick)
                     n = -1;
             }
             for (;;)
@@ -427,8 +427,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 n2 = fptosi(Float(count2) * Float(rand()) / 2.1474836e+09f);
                 if (n2 >= count2)
                     n2 = 0;
-                int n3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                if (int16_t(chances[int(prizes->items1[n2]) - 1]) >= n3)
+                int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+                if (int16_t(chances[int(prizes->items1[n2]) - 1]) >= pick)
                     n2 = -1;
             }
         }
@@ -441,8 +441,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             n = fptosi(Float(count) * Float(rand()) / 2.1474836e+09f);
             if (n >= count)
                 n = 0;
-            int n3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-            if (int16_t(chances[int(prizes->items0[n + 130]) - 1]) >= n3)
+            int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+            if (int16_t(chances[int(prizes->items0[n + 130]) - 1]) >= pick)
                 n = -1;
         }
         for (;;)
@@ -457,8 +457,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             n2 = fptosi(Float(count2) * Float(rand()) / 2.1474836e+09f);
             if (n2 >= count2)
                 n2 = 0;
-            int n3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-            if (int16_t(chances[int(prizes->items1[n2 + 130]) - 1]) >= n3)
+            int pick = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
+            if (int16_t(chances[int(prizes->items1[n2 + 130]) - 1]) >= pick)
                 n2 = -1;
         }
     }
@@ -697,15 +697,15 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            int cells = self->cells[alpha];
-            if (self->alphas[alpha] > 0.0f)
+            int cells = self->cells[particle];
+            if (self->alphas[particle] > 0.0f)
             {
-                Float f = self->sizeScale * (self->sizes[alpha] * self->scales[alpha]);
+                Float f = self->sizeScale * (self->sizes[particle] * self->scales[particle]);
                 sceVu0UnitMatrix(matrix);
-                sceVu0RotMatrixY(rotation, matrix, self->angles[alpha]);
-                sceVu0ApplyMatrix(pos, rotation, AddressOf(self, offsets[alpha]));
+                sceVu0RotMatrixY(rotation, matrix, self->angles[particle]);
+                sceVu0ApplyMatrix(pos, rotation, AddressOf(self, offsets[particle]));
                 pos->x += vector->x;
                 pos->y += vector->y;
                 pos->z += vector->z;
@@ -717,7 +717,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     intVector3[0] = intVector->x;
                     intVector3[1] = intVector4[1];
                     intVector3[2] = intVector4[2];
-                    set3DSprite2(0, texture, Rect(96, cells, 64, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[alpha]));
+                    set3DSprite2(0, texture, Rect(96, cells, 64, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[particle]));
                 }
             }
         }
@@ -735,10 +735,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         self->spread *= scale;
         self->sizeScale = 0.5f + 0.7f * self->power;
         sceVu0CopyVector(AddressOf(self, position), a1);
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            self->scales[alpha] = 0.0f;
-            self->alphas[alpha] = 0.0f;
+            self->scales[particle] = 0.0f;
+            self->alphas[particle] = 0.0f;
         }
         for (int offset = 0; turn(offset < self->count); offset++)
         {
@@ -753,48 +753,48 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             spread = self->spread;
             self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
             self->offsets[offset].w = 1.0f;
-            int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset] = n * 48;
+            int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+            self->cells[offset] = pick * 48;
         }
     }
 
     // CWeaponElement::Step_Fire(): it calls rand, fptosi.
     DC_FUNCTION(0x1b9e20, "Step_Fire__14CWeaponElementFv", void, CWeaponElement_Step_Fire, (Pointer<CWeaponElement> self))
     {
-        int i = 0;
-        for (int alpha = 0; turn(alpha < 32); alpha++)
+        int count = 0;
+        for (int particle = 0; turn(particle < 32); particle++)
         {
-            if (self->alphas[alpha] <= 0.0f)
-                i++;
+            if (self->alphas[particle] <= 0.0f)
+                count++;
             else
             {
                 int n = rand();
-                self->offsets[alpha].y += 0.01f + 0.6f * Float(n) / 2.1474836e+09f;
-                Float scales = self->scales[alpha] - 0.01f;
-                self->scales[alpha] = scales;
+                self->offsets[particle].y += 0.01f + 0.6f * Float(n) / 2.1474836e+09f;
+                Float scales = self->scales[particle] - 0.01f;
+                self->scales[particle] = scales;
                 if (scales <= 0.0f)
                 {
-                    self->scales[alpha] = 0.0f;
-                    self->alphas[alpha] = 0.0f;
+                    self->scales[particle] = 0.0f;
+                    self->alphas[particle] = 0.0f;
                 }
                 if (self->cellTimer == 4)
                 {
                     n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[alpha] = n * 48;
+                    self->cells[particle] = n * 48;
                 }
-                if (self->fading[alpha])
+                if (self->fading[particle])
                 {
-                    Float alphas = self->alphas[alpha] - 8.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] - 8.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas <= 0.0f)
-                        self->alphas[alpha] = 0.0f;
+                        self->alphas[particle] = 0.0f;
                 }
                 else
                 {
-                    Float alphas = self->alphas[alpha] + 16.0f;
-                    self->alphas[alpha] = alphas;
+                    Float alphas = self->alphas[particle] + 16.0f;
+                    self->alphas[particle] = alphas;
                     if (alphas >= 128.0f)
-                        self->fading[alpha] = 1;
+                        self->fading[particle] = 1;
                 }
             }
         }
@@ -822,8 +822,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                         spread = self->spread;
                         self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
                         self->offsets[offset].w = 1.0f;
-                        int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                        self->cells[offset] = n * 48;
+                        int pick = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                        self->cells[offset] = pick * 48;
                         Float f = Float(rand());
                         self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                         break;
@@ -831,7 +831,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 }
             }
         }
-        if (i < 32)
+        if (count < 32)
             return;
         self->active = 0;
     }
@@ -892,9 +892,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             Pointer<FVector> vector3 = AddressOf(self, velocities[velocity]);
             sceVu0Normalize(direction, vector3);
             sceVu0ScaleVectorXYZ(vector2, direction, self->spread);
+            int roll = rand();
+            self->offsets[velocity].x = vector->x + self->velocities[velocity].x + vector2->x * Float(roll) / 2.1474836e+09f;
             int n = rand();
-            self->offsets[velocity].x = vector->x + self->velocities[velocity].x + vector2->x * Float(n) / 2.1474836e+09f;
-            n = rand();
             self->offsets[velocity].y = vector->y + self->velocities[velocity].y + vector2->y * Float(n) / 2.1474836e+09f;
             n = rand();
             self->offsets[velocity].z = vector->z + self->velocities[velocity].z + vector2->z * Float(n) / 2.1474836e+09f;
@@ -910,8 +910,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             self->boltFrom[boltCount] = fptosi(Float(self->count) * f / 2.1474836e+09f);
             f = Float(rand());
             self->boltTo[boltCount] = fptosi(Float(self->count) * f / 2.1474836e+09f);
-            int n = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
-            self->boltTimes[boltCount] = n * 3 + 3;
+            int pick = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
+            self->boltTimes[boltCount] = pick * 3 + 3;
             self->boltFrames[boltCount] = fptosi(4.0f * Float(rand()) / 2.1474836e+09f);
         }
     }
@@ -919,7 +919,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // CWeaponElement::Step_Thunder(): it calls rand, fptosi.
     DC_FUNCTION(0x1baa20, "Step_Thunder__14CWeaponElementFv", void, CWeaponElement_Step_Thunder, (Pointer<CWeaponElement> self))
     {
-        int i = 0;
+        int count2 = 0;
         int offset = 0;
         int count;
         for (;;)
@@ -929,7 +929,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 break;
             loopTurned();
             if (self->alphas[offset] <= 0.0f)
-                i++;
+                count2++;
             else
             {
                 self->offsets[offset].x += self->velocities[offset].x;
@@ -943,7 +943,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             }
             offset++;
         }
-        if (i >= count)
+        if (count2 >= count)
         {
             self->active = 0;
             return;
@@ -958,8 +958,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 self->boltFrom[boltFrame] = fptosi(Float(self->count) * f / 2.1474836e+09f);
                 f = Float(rand());
                 self->boltTo[boltFrame] = fptosi(Float(self->count) * f / 2.1474836e+09f);
-                int n = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
-                self->boltTimes[boltFrame] = n * 3 + 3;
+                int pick = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
+                self->boltTimes[boltFrame] = pick * 3 + 3;
                 self->boltFrames[boltFrame] = fptosi(4.0f * Float(rand()) / 2.1474836e+09f);
             }
             else if (!(boltTimes % 3))
@@ -986,12 +986,12 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<IntRect> source(frame + 0x120);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
-        for (int alpha = 0; turn(alpha < self->count); alpha++)
+        for (int particle = 0; turn(particle < self->count); particle++)
         {
-            if (self->alphas[alpha] > 0.0f)
+            if (self->alphas[particle] > 0.0f)
             {
-                Float f = self->sizes[alpha] * self->scales[alpha];
-                if (MGRotTransPers3DSprite(intVector, intVector4, AddressOf(self, offsets[alpha]), f, f / 2.0f, 0) == 1)
+                Float f = self->sizes[particle] * self->scales[particle];
+                if (MGRotTransPers3DSprite(intVector, intVector4, AddressOf(self, offsets[particle]), f, f / 2.0f, 0) == 1)
                 {
                     intVector2[0] = intVector4[0];
                     intVector2[1] = intVector->y;
@@ -999,7 +999,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     intVector3[0] = intVector->x;
                     intVector3[1] = intVector4[1];
                     intVector3[2] = intVector4[2];
-                    set3DSprite2(0, texture, Rect(0, 0, 48, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[alpha]));
+                    set3DSprite2(0, texture, Rect(0, 0, 48, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[particle]));
                 }
             }
         }
@@ -1329,26 +1329,26 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // AddSystemEventScript(): it calls printf.
     DC_FUNCTION(0x1bd800, "AddSystemEventScript__Fv", void, AddSystemEventScript, ())
     {
-        int i = 0;
+        int count = 0;
         for (;; loopTurned())
         {
-            int func = ext_func_info_2[i].func;
+            int func = ext_func_info_2[count].func;
             if (!func)
                 return;
-            for (int i2 = 0; turn(i2 < i); i2++)
+            for (int i = 0; turn(i < count); i++)
             {
-                if (ext_func_info_2[i].no == ext_func_info_2[i2].no)
+                if (ext_func_info_2[count].no == ext_func_info_2[i].no)
                 {
-                    printf("same ext_func_no!!!\n", ext_func_info_2[i].no, i2, i * 8, func);
+                    printf("same ext_func_no!!!\n", ext_func_info_2[count].no, i, count * 8, func);
                     for (;;)
                         loopTurned();
                 }
             }
-            if (ext_func_info_2[i].no >= 0 && ext_func_info_2[i].no < 1500)
-                ext_func[ext_func_info_2[i].no] = func;
+            if (ext_func_info_2[count].no >= 0 && ext_func_info_2[count].no < 1500)
+                ext_func[ext_func_info_2[count].no] = func;
             else
                 printf("ext func over!!");
-            i++;
+            count++;
         }
     }
 
@@ -1374,30 +1374,30 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             }
         }
         int i = 0;
-        int floor2 = -1;
+        int floor = -1;
         for (;; loopTurned())
         {
             if (smallItemList[i].floor == -1)
                 break;
             int n = deepFloors + 1;
             if (n == smallItemList[i].floor)
-                floor2 = n;
+                floor = n;
             i++;
         }
-        if (floor2 == -1)
+        if (floor == -1)
         {
             if (deepFloors < floorNum[dunNumber])
-                floor2 = 256;
+                floor = 256;
             else
-                floor2 = 255;
+                floor = 255;
         }
         int i2 = 0;
-        while (floor2 != smallItemList[i2].floor)
+        while (floor != smallItemList[i2].floor)
         {
             i2++;
             if (i2 >= 128)
             {
-                printf("err itembox list \n", i2, floor2);
+                printf("err itembox list \n", i2, floor);
                 return -1;
             }
             loopTurned();
@@ -1419,7 +1419,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 }
                 i3++;
             }
-            int i4 = 0;
+            int count = 0;
             do
             {
                 Float f = Float(candidate) * Float(rand()) / 2.1474836e+09f;
@@ -1433,8 +1433,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 int candidates = presetSmallItemFrame->candidates[candidate2];
                 if (Element(PresetSmallItemFrame, chances, int(AddressOf(presetSmallItemFrame, chances[candidates]).address) - 2) < chances)
                     return candidates;
-                i4++;
-            } while (turn(i4 < 65535));
+                count++;
+            } while (turn(count < 65535));
             return -1;
         }
         if (a3)
@@ -1456,7 +1456,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         }
         if (!candidate)
             return -1;
-        int i4 = 0;
+        int count = 0;
         do
         {
             Float f = Float(candidate) * Float(rand()) / 2.1474836e+09f;
@@ -1470,8 +1470,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int candidates = presetSmallItemFrame->candidates[candidate2];
             if (Element(PresetSmallItemFrame, chances, int(AddressOf(presetSmallItemFrame, chances[candidates]).address) - 2) < chances)
                 return candidates;
-            i4++;
-        } while (turn(i4 < 65535));
+            count++;
+        } while (turn(count < 65535));
         return -1;
     }
 }

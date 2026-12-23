@@ -118,9 +118,9 @@ namespace dc::game
             storeVector(vf[16], to);
         };
         // Each key: a vertex and its weight, a percentage.
-        for (uint32_t i = 0; turn(i < list->keyCount); i++)
+        for (uint32_t count = 0; turn(count < list->keyCount); count++)
         {
-            const Pointer<MotionKey> key(list->keys + (i << 5));
+            const Pointer<MotionKey> key(list->keys + (count << 5));
             const uint32_t at = key->frame << 4;
             *Pointer<uint32_t>(frame + 0x90) = (0.01f * key->value[0]).bits;
             move(bone(list->frame)->bones + at, frame + 0x90, kBones + at, w.motionBase + at);
@@ -236,26 +236,26 @@ namespace dc::game
             if (wgtKeys->kind != 200)
             {
                 int parentFrame = wgtKeys->parentFrame;
-                int n = frames[parentFrame].parent.address;
+                int address = frames[parentFrame].parent.address;
                 for (int i = 0; turn(uint32_t(i) < uint32_t(parentFrame)); i++)
                 {
-                    if (n == (frames + i).address)
+                    if (address == (frames + i).address)
                         break;
                 }
                 int frame3 = wgtKeys->frame;
                 if (frame2 != frame3)
                 {
-                    n = frames[frame3].parent.address;
+                    address = frames[frame3].parent.address;
                     for (int i = 0; turn(uint32_t(i) < uint32_t(frame3)); i++)
                     {
-                        if (n == (frames + i).address)
+                        if (address == (frames + i).address)
                             break;
                     }
                     Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame3);
                     if (visual)
                     {
                         Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
-                        n = mDTDataAddress.address + mDTDataAddress[4];
+                        address = mDTDataAddress.address + mDTDataAddress[4];
                         int n1_Alloc = CDataAlloc2_1_Alloc(dataAlloc2, (uint32_t(mDTDataAddress[3] << 4) >> 4) + 1);
                         frameInf[wgtKeys->frame].bones = n1_Alloc;
                         frameInf[wgtKeys->frame].boneQuads = mDTDataAddress[3];
@@ -266,7 +266,7 @@ namespace dc::game
                         {
                             int n2 = i << 4;
                             motionType = AddressOf(matrix, m00).as<MotionType>();
-                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + n2, motionType, n + n2);
+                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + n2, motionType, address + n2);
                         }
                     }
                     frame2 = wgtKeys->frame;
@@ -498,14 +498,14 @@ namespace dc::game
         Quad quad = *Pointer<Quad>(a1 + 16);
         *value = *Pointer<Quad>(a1);
         *value2 = quad;
-        int i = 0;
+        int count = 0;
         loadVector(ctx->vu0_vf[10], value.address);
         loadVector(ctx->vu0_vf[11], value2.address);
-        int i2 = cpoly2;
-        int i3 = a0;
-        for (int i4 = 0; turn(i4 < cpolyCount); i4++, i2 += 80)
+        int i = cpoly2;
+        int i2 = a0;
+        for (int i3 = 0; turn(i3 < cpolyCount); i3++, i += 80)
         {
-            VectorMaxMin2(vector, vector2, i2, i2 + 16, i2 + 32);
+            VectorMaxMin2(vector, vector2, i, i + 16, i + 32);
             loadVector(ctx->vu0_vf[12], vector.address);
             loadVector(ctx->vu0_vf[13], vector2.address);
             vu0::writeControl(ctx, g_machine.rt, 16, 0);
@@ -513,11 +513,11 @@ namespace dc::game
             vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[12], ctx->vu0_vf[11], 14);
             if (!(vu0::readControl(ctx, g_machine.rt, 16) & 192))
             {
-                memcpy(i3, i2, 80);
-                i3 += 80;
-                i++;
+                memcpy(i2, i, 80);
+                i2 += 80;
+                count++;
             }
         }
-        return i;
+        return count;
     }
 }

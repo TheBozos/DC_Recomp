@@ -84,8 +84,8 @@ namespace dc::game
             return;
         CFrame_GetLWMatrix(frame2, lWMatrix);
         CTextureManager_ReloadTexture(TexManager, 0, 4);
-        for (uint32_t n = 0; n < 3; n++)
-            *Pointer<uint32_t>(vector.address + 4 * n) = *Pointer<uint32_t>(frame + 0x50 + 4 * n);
+        for (uint32_t count = 0; count < 3; count++)
+            *Pointer<uint32_t>(vector.address + 4 * count) = *Pointer<uint32_t>(frame + 0x50 + 4 * count);
         if (!w.opPause)
         {
             if (!w.seireiKingStarted)
@@ -133,18 +133,18 @@ namespace dc::game
             CSound_Stop(CSnd, 0);
             if (opScript().act)
                 CSound_Stop(CSnd, 1);
-            uint32_t n = 0;
+            uint32_t count = 0;
             for (;;)
             {
-                if (n >= 4)
+                if (count >= 4)
                 {
                     w.opPause = 1;
                     w.titlePause = 0;
                     w.opMotionEnd = Cam[w.opDancerScene].motion.state.time;
                     return;
                 }
-                CSound_SetVol(CSnd, 15 - n, 0);
-                n++;
+                CSound_SetVol(CSnd, 15 - count, 0);
+                count++;
             }
         }
         if (w.opPause != 1)
@@ -164,8 +164,8 @@ namespace dc::game
             }
         }
         w.titlePause = 1;
-        for (uint32_t n = 0; n < 4; n++)
-            CSound_SetVol(CSnd, 15 - n, 256);
+        for (uint32_t count = 0; count < 4; count++)
+            CSound_SetVol(CSnd, 15 - count, 256);
         if (opScript().act)
             CSound_SQ_RePlay(CSnd, 1);
         if (w.opBgmStop == -1)

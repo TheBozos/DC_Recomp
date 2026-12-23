@@ -102,12 +102,12 @@ namespace dc::game
         ClsMes_SetBuff(CommonMenuMes2, world().atoraMesFile);
         commonMenuMes2().mesId = -1;
         int messageNo = AtoraMsgNoGet(menuAtoraSel().village, menuAtoraSel().part, 0);
-        int n;
+        int mesId;
         if (messageNo < 0)
-            n = 0;
+            mesId = 0;
         else
-            n = messageNo + 1000;
-        ClsMes_MakeMesWin(CommonMenuMes2, n);
+            mesId = messageNo + 1000;
+        ClsMes_MakeMesWin(CommonMenuMes2, mesId);
     }
 
     // void InitMenuAtoraSelect(int village): the village's parts page. Unless its textures are in (atoraSelectLoaded):
@@ -1040,7 +1040,7 @@ namespace dc::game
                         }
                         else
                         {
-                            int n2 = GetEditAtraPartsData(menuAtoraSel().village, atoraInfo.as<EditPartRecord>()->partNo) + fromSlot * 28 + 20;
+                            int chip = GetEditAtraPartsData(menuAtoraSel().village, atoraInfo.as<EditPartRecord>()->partNo) + fromSlot * 28 + 20;
                             flag = 1;
                             if (w.atoraTipInfo->itemId != AddressOf(atoraInfo + fromSlot + 1, linkedPiece).as<EditPartPiece>()->tipId)
                                 flag = 0;
@@ -1049,7 +1049,7 @@ namespace dc::game
                             int word = Member(EditPartPiece, linkedPiece, int(AddressOf(atoraInfo + fromSlot + 1, got).address));
                             if (word >= 0 && !Member(EditPartPiece, got, int(AddressOf(atoraInfo + word + 1, names[0]).address)))
                                 flag = 0;
-                            if (AtraTipCanDisplay(n2) && flag)
+                            if (AtraTipCanDisplay(chip) && flag)
                             {
                                 Member(EditPartPiece, got, int(AddressOf(atoraInfo + fromSlot + 1, names[0]).address)) = 1;
                                 if (!atoraInfo)

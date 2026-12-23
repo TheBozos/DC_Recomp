@@ -163,18 +163,18 @@ namespace dc::game
                 projScaleX = 2000.0f;
             MGSetProjection(projScaleX);
             CFrame_construct(AddressOf(frame2, collisionFlags));
-            int n = values.address;
-            *Pointer<uint64_t>(n) = moveCameraSigns().signs;
+            int address = values.address;
+            *Pointer<uint64_t>(address) = moveCameraSigns().signs;
             for (int i = 0; turn(i < 8); i++)
             {
-                for (uint32_t n2 = 0; n2 < 3; n2++)
+                for (uint32_t n = 0; n < 3; n++)
                 {
-                    f = values[(uint64_t(i) & (1 << n2)) != 0];
-                    if (!n2)
-                        n = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(n + 176 + n2 * 4) = f.bits;
+                    f = values[(uint64_t(i) & (1 << n)) != 0];
+                    if (!n)
+                        address = (i << 4) + bytes.address;
+                    *Pointer<uint32_t>(address + 176 + n * 4) = f.bits;
                 }
-                *Pointer<uint32_t>(n + 188) = 0x3f800000;
+                *Pointer<uint32_t>(address + 188) = 0x3f800000;
             }
             CFrame_SetPosition(AddressOf(frame2, collisionFlags), ref);
             DrawBound(AddressOf(frame2, collisionFlags));
@@ -213,18 +213,18 @@ namespace dc::game
             if (CGamePad_On(GamePad, 128) && !CGamePad_On(GamePad, 12))
                 sceVu0AddVector(eye, eye, vector);
             CFrame_construct(AddressOf(frame2, collisionFlags));
-            int n = values.address;
-            *Pointer<uint64_t>(n) = moveCameraRefSigns().signs;
+            int address = values.address;
+            *Pointer<uint64_t>(address) = moveCameraRefSigns().signs;
             for (int i = 0; turn(i < 8); i++)
             {
-                for (uint32_t n2 = 0; n2 < 3; n2++)
+                for (uint32_t n = 0; n < 3; n++)
                 {
-                    f = values[(uint64_t(i) & (1 << n2)) != 0];
-                    if (!n2)
-                        n = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(n + 176 + n2 * 4) = f.bits;
+                    f = values[(uint64_t(i) & (1 << n)) != 0];
+                    if (!n)
+                        address = (i << 4) + bytes.address;
+                    *Pointer<uint32_t>(address + 176 + n * 4) = f.bits;
                 }
-                *Pointer<uint32_t>(n + 188) = 0x3f800000;
+                *Pointer<uint32_t>(address + 188) = 0x3f800000;
             }
             CFrame_SetPosition(AddressOf(frame2, collisionFlags), ref);
             DrawBound(AddressOf(frame2, collisionFlags));
@@ -437,8 +437,8 @@ namespace dc::game
         ApplyMatrixN(matrix, lWMatrix, AddressOf(frame2, boxCorners[0]), 8);
         for (int i = 0; turn(i < 8); i++)
         {
-            int n = (i << 4) + bytes.address;
-            mGRotTransPers = mGRotTransPers & MGRotTransPers(n + 128, n + 256, 0);
+            int address = (i << 4) + bytes.address;
+            mGRotTransPers = mGRotTransPers & MGRotTransPers(address + 128, address + 256, 0);
         }
         if (!mGRotTransPers)
             return;

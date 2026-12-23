@@ -48,12 +48,12 @@ namespace dc::game
                 [[fallthrough]];
             case 0:
             {
-                int i = 0;
-                for (int i2 = 0; turn(i2 < 3); i2++, i++)
+                int count = 0;
+                for (int i = 0; turn(i < 3); i++, count++)
                 {
-                    if (chosen != i)
+                    if (chosen != count)
                     {
-                        *source = {256, i * 48, 256, 48};
+                        *source = {256, count * 48, 256, 48};
                         *dest = {x, y - 46, 256, 47};
                         int vif1Packet = GetVif1Packet();
                         int cellValue = uint8_t(shade);
@@ -65,8 +65,8 @@ namespace dc::game
                 copyBytes(bytes, 0x295570, 20);
                 bytes[20] = *Pointer<uint8_t>(0x295584);
                 copyBytes(bytes2, 0x295590, 20);
-                int n3 = *Pointer<uint8_t>(0x2955a4);
-                bytes2[20] = n3;
+                int n2 = *Pointer<uint8_t>(0x2955a4);
+                bytes2[20] = n2;
                 copyBytes(bytes3, 0x2955b0 /* 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240 */, 21);
                 int menuLangFlag = GetMenuLangFlag();
                 int w = int8_t(bytes[chosen + menuLangFlag * 3]);
@@ -143,8 +143,8 @@ namespace dc::game
     DC_FUNCTION(0x22fad0, "CommonIconDraw__Fiiiiiii", void, CommonIconDraw, (int kind, int count2, int x, int y, int z, int alpha, int scale))
     {
         World &w = world();
-        uint32_t n = count2;
-        uint32_t n2 = x + 4;
+        uint32_t count = count2;
+        uint32_t n = x + 4;
         int y2 = y;
         if (uint32_t(kind) >= 9)
             return;
@@ -159,7 +159,7 @@ namespace dc::game
             int i = 0;
             for (int slotCount = 0; turn(slotCount < 3); slotCount++)
                 i += itemPack->slotCounts[slotCount];
-            for (int item = 0; turn(item < int(n)); item++)
+            for (int item = 0; turn(item < int(count)); item++)
             {
                 DrawIconParts(itemPack->items[item], x2, y2, z, alpha, scale, 0);
                 if (MenuTrushMark->marks[item])
@@ -176,7 +176,7 @@ namespace dc::game
         case 1:
         {
             // 1: the weapons, ten to a character (0xAA8 bytes each from + 0x450C); fp the character.
-            int i = 0;
+            int charaWeapon = 0;
             uint32_t pbWeapons = AddressOf(w.pbWeapons, charaWeapons[0]).address;
             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "wepicon", -1);
             if (texture)
@@ -184,15 +184,15 @@ namespace dc::game
                 MenuTextureReload(texture->group);
                 w.weaponIconTexture = texture;
             }
-            int x2 = n2;
+            int x2 = n;
             uint32_t partySize = w.pbWeapons->partySize;
-            for (int i2 = 0; turn(i2 < int(n)); i2++)
+            for (int i = 0; turn(i < int(count)); i++)
             {
-                int n3 = i2 % 10;
-                uint32_t weaponId = Pointer<WeaponHave>(pbWeapons + n3 * 248)->weaponId;
-                int weaponSlot = i2 / 10;
+                int n2 = i % 10;
+                uint32_t weaponId = Pointer<WeaponHave>(pbWeapons + n2 * 248)->weaponId;
+                int weaponSlot = i / 10;
                 int weaponSlots = w.pbWeapons->weaponSlots[weaponSlot];
-                if (int(partySize) >= weaponSlot + 1 && weaponSlots >= 0 && n3 == weaponSlots)
+                if (int(partySize) >= weaponSlot + 1 && weaponSlots >= 0 && n2 == weaponSlots)
                 {
                     // The character's equipped weapon: its mark (DrawNowEquipWeaponMark), then the icons' texture again.
                     DrawNowEquipWeaponMark(x2 - 2, y2 - 4, z + 1, alpha, scale);
@@ -201,15 +201,15 @@ namespace dc::game
                 }
                 DrawIconParts(weaponId, x2, y2, z, alpha, scale, 0);
                 x2 += 40;
-                if (i2 % 5 == 4)
+                if (i % 5 == 4)
                 {
-                    x2 = n2;
+                    x2 = n;
                     y2 += 40;
-                    if (i2 && n3 == 9)
+                    if (i && n2 == 9)
                     {
                         // A character's ten done: the next one's weapons.
-                        i++;
-                        pbWeapons = int(AddressOf(w.pbWeapons, charaWeapons[i]).address);
+                        charaWeapon++;
+                        pbWeapons = int(AddressOf(w.pbWeapons, charaWeapons[charaWeapon]).address);
                     }
                 }
             }
@@ -232,7 +232,7 @@ namespace dc::game
             int x2 = x + 2;
             Pointer<AttachList> entries = w.pbBoard->entries;
             int values = 0;
-            for (int i = 0; turn(i < int(n)); i++)
+            for (int i = 0; turn(i < int(count)); i++)
             {
                 int itemId = entries[i].itemId;
                 if (itemId >= 91 && itemId < 95)
@@ -251,15 +251,15 @@ namespace dc::game
         }
         default:
         {
-            int n3 = n2 - 2;
-            int x2 = n3;
+            int n2 = n - 2;
+            int x2 = n2;
             for (int i = 0; turn(i < 120); i++)
             {
                 DrawAtoraParts(x2, y2, int16_t(w.pbBoard->atoraParts[i]), z, alpha - 4, scale);
                 x2 += 40;
                 if (i % 5 == 4)
                 {
-                    x2 = n3;
+                    x2 = n2;
                     y2 += 40;
                 }
             }
@@ -492,11 +492,11 @@ namespace dc::game
         if (kind2 && kind2 >= 0)
             return 0;
         Pointer<ItemPack> itemPack = w.pbBoard->itemPack;
-        int n = int(AddressOf(itemPack, counts[item]).address);
+        int address = int(AddressOf(itemPack, counts[item]).address);
         if (MenuTrushMark->marks[item] == 1)
             return 0;
         MenuDataSwap2(AddressOf(itemPack, items[item]), AddressOf(haveItem, itemId));
-        MenuDataSwap2(n, AddressOf(haveItem, count));
+        MenuDataSwap2(address, AddressOf(haveItem, count));
         if (haveItem->itemId >= 81)
         {
             haveItem->kind = 0;
@@ -622,14 +622,14 @@ namespace dc::game
     DC_FUNCTION(0x22f4d0, "PersonalBoardItemGetorSwap__Fi", int, PersonalBoardItemGetorSwap, (int cursor))
     {
         Pointer<PersonalBoard> pbBoard = world().pbBoard;
-        int n = int(AddressOf(pbBoard, held).address);
+        int haveItem = int(AddressOf(pbBoard, held).address);
         if (pbBoard->tab == 2)
-            return PersonalBoardAttachPush(n, cursor);
+            return PersonalBoardAttachPush(haveItem, cursor);
         if (pbBoard->tab == 1)
-            return PersonalBoardWeaponPush(n, cursor);
+            return PersonalBoardWeaponPush(haveItem, cursor);
         if (pbBoard->tab)
             return 0;
-        return PersonalBoardItemPush(n, cursor);
+        return PersonalBoardItemPush(haveItem, cursor);
     }
 
     // void PersonalBoardItemCancel(): the entry being placed given back.

@@ -167,18 +167,18 @@ namespace dc::game
     // int GetNowItemNum(short, ITEM_PACK *): how many of an item a pack holds.
     DC_FUNCTION(0x232130, "GetNowItemNum__FsP9ITEM_PACK", int, GetNowItemNum, (int items, Pointer<ItemPack> itemPack))
     {
-        int i = 0;
+        int count = 0;
         for (int item = 0; turn(item < itemPack->size); item++)
         {
             if (itemPack->items[item] == int16_t(items))
-                i++;
+                count++;
         }
         for (int slotCount = 0; turn(slotCount < 3); slotCount++)
         {
             if (itemPack->slotItems[slotCount] == int16_t(items))
-                i += itemPack->slotCounts[slotCount];
+                count += itemPack->slotCounts[slotCount];
         }
-        return i;
+        return count;
     }
 
     // void WepDataListToHaveCopy(int, WEAPON_HAVE *): a weapon made from its data list entry (a weapon got).
@@ -217,12 +217,12 @@ namespace dc::game
         weaponHave->statusFlags = uint16_t(weaponData->statusFlags);
         if (IsDefaultWeapon(weaponHave->weaponId) >= 0)
             return;
-        n = rand() % 1000;
-        if (n >= 1000)
+        int roll = rand() % 1000;
+        if (roll >= 1000)
             return;
-        if (n < 10)
+        if (roll < 10)
             weaponHave->statusFlags |= 512;
-        if (n < 990)
+        if (roll < 990)
             return;
         weaponHave->statusFlags |= 256;
     }
@@ -314,10 +314,10 @@ namespace dc::game
         int amount = itemData->amounts[0];
         if (item == 235)
         {
-            int i = rand() % 360;
-            if (i < 180)
-                i += 180;
-            amount = i * 60;
+            int roll = rand() % 360;
+            if (roll < 180)
+                roll += 180;
+            amount = roll * 60;
         }
         if (item >= 132 && item < 136)
             amount = rand() % 5 + 3;
@@ -523,10 +523,10 @@ namespace dc::game
     // rand_check(float): it calls rand, fptosi.
     DC_FUNCTION(0x240050, "rand_check__Ff", int, rand_check, (Float a0))
     {
-        int n = rand();
+        int roll = rand();
         Float f = 1000.0f * a0;
         fptosi(f);
-        if (n % 1000 >= fptosi(f))
+        if (roll % 1000 >= fptosi(f))
             return 0;
         return 1;
     }
@@ -588,9 +588,9 @@ namespace dc::game
                     self->moveMode = 1;
                 else
                 {
-                    int n = rand();
-                    int moveMode = n & 1;
-                    if (n < 0 && moveMode)
+                    int roll = rand();
+                    int moveMode = roll & 1;
+                    if (roll < 0 && moveMode)
                         moveMode -= 2;
                     self->moveMode = moveMode;
                 }

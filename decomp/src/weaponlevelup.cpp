@@ -331,18 +331,18 @@ namespace dc::game
                     return;
                 case 2:
                 {
-                    int i = 0;
+                    int count = 0;
                     for (int attachItem = 0; turn(attachItem < 5); attachItem++)
                     {
                         if (self->attachItems[attachItem] < 81)
                             break;
                         weaponLevelUpDrawFrame->iconItems[attachItem] = self->attachItems[attachItem];
                         weaponLevelUpDrawFrame->iconValues[attachItem] = uint16_t(self->attachValues[attachItem]);
-                        i++;
+                        count++;
                     }
-                    if (i <= 0)
+                    if (count <= 0)
                         return;
-                    Float f = 6.2831855f / Float(i);
+                    Float f = 6.2831855f / Float(count);
                     Float f2 = f / 140.0f;
                     Float f3 = 128.0f - 128.0f * (self->timer / 140.0f);
                     if (self->timer >= 100.0f)
@@ -352,7 +352,7 @@ namespace dc::game
                             alpha = 0;
                     }
                     MenuTextureReload(w.menuTexBlock);
-                    for (int iconItem = 0; turn(iconItem < i); iconItem++)
+                    for (int iconItem = 0; turn(iconItem < count); iconItem++)
                     {
                         Float timer = f2 * self->timer + f * Float(iconItem);
                         Float cosf2 = f3 * cosf(timer);
@@ -641,8 +641,8 @@ namespace dc::game
         if (weaponData->magicMax < self->weaponHave->magic)
             self->weaponHave->magic = weaponData->magicMax;
         Pointer<WeaponHave> weaponHave = self->weaponHave;
-        int n = rand();
-        weaponHave->maxWhp = weaponHave->maxWhp + 1 + n % 3;
+        int roll = rand();
+        weaponHave->maxWhp = weaponHave->maxWhp + 1 + roll % 3;
         if (self->weaponHave->maxWhp >= 100)
             self->weaponHave->maxWhp = 99;
         self->weaponHave->abs = 0;

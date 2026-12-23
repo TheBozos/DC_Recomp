@@ -145,10 +145,10 @@ namespace dc::game
             w.analyzeBackFrame = 0;
         int x = w.analyzeBackFrame / 5 - 54;
         int i = 60;
-        int i2 = 0;
-        while (turn(i2 < 13))
+        int count = 0;
+        while (turn(count < 13))
         {
-            for (int i3 = 0; turn(i3 < 5); i3++, i += 54)
+            for (int i2 = 0; turn(i2 < 5); i2++, i += 54)
             {
                 int n = 54;
                 int y = 0;
@@ -165,7 +165,7 @@ namespace dc::game
                 n = alpha & 255;
                 DrawMenu2DSprite2(w.editMenuAnalyzeBar, dest, source, n, n, n, a);
             }
-            i2++;
+            count++;
             x += 54;
             i = 60;
         }
@@ -358,13 +358,13 @@ namespace dc::game
             DrawMenu2DSprite(world().editMenuAnalyzePanel, Rect(i * 181 + 86, 310, 126, 80), Rect(128, i * 80, 126, 80), 128);
         }
         Float editMenuSub = Float(int(640 - (world().editMenuSub << 4)));
-        int n = fptosi(80.0f + editMenuSub);
+        int width = fptosi(80.0f + editMenuSub);
         if (editMenuSub < 0.0f)
             editMenuSub = 0.0f;
-        n = fptosi(Float(n) - editMenuSub);
-        if (n < 0)
-            n = 0;
-        FadeTexX(fptosi(editMenuSub), n, 640, 0, "frame_image", 0);
+        width = fptosi(Float(width) - editMenuSub);
+        if (width < 0)
+            width = 0;
+        FadeTexX(fptosi(editMenuSub), width, 640, 0, "frame_image", 0);
         DrawMoveMenuIcon();
         int editMenuSub2 = world().editMenuSub;
         int a = editMenuSub2 << 2;
@@ -498,25 +498,25 @@ namespace dc::game
         }
         if (w.editMenuFrameAlpha >= 65)
             w.editMenuFrameAlpha -= 4;
-        n = w.editMenuSub * 7;
-        if (n >= 129)
-            n = 128;
+        int alpha = w.editMenuSub * 7;
+        if (alpha >= 129)
+            alpha = 128;
         for (int place = 0; turn(place < GetEditMenuMax()); place++)
         {
             int n2 = 0;
             int n3 = 0;
-            int n4 = int8_t(EditMenuIconID[place]);
-            GetMenuIconInfo(n4);
+            int icon = int8_t(EditMenuIconID[place]);
+            GetMenuIconInfo(icon);
             int flag = 0;
             if (place == w.edCur.row)
             {
                 n3 = 8;
                 n2 = 2;
-                n = 128;
+                alpha = 128;
                 flag = 1;
             }
             int x = fptosi(g_MenuIconPos->places[place].x - Float(n3));
-            DrawMainMenuIcon(x, fptosi(g_MenuIconPos->places[place].y - Float(n2)), n4, flag, 128, n);
+            DrawMainMenuIcon(x, fptosi(g_MenuIconPos->places[place].y - Float(n2)), icon, flag, 128, alpha);
         }
         if (!ReadBGSync() && !w.editMenuHelpShown)
         {
@@ -622,20 +622,20 @@ namespace dc::game
                 editMenuSub = 0;
             if (editMenuSub >= 129)
                 editMenuSub = 128;
-            int n = *(EditMenuIconID + place).as<int8_t>();
-            GetMenuIconInfo(n);
+            int icon = *(EditMenuIconID + place).as<int8_t>();
+            GetMenuIconInfo(icon);
+            int n = 0;
             int n2 = 0;
-            int n3 = 0;
             int flag = 0;
             if (place == w.edCur.row)
             {
-                n3 = 6;
-                n2 = 2;
+                n2 = 6;
+                n = 2;
                 editMenuSub = 128;
                 flag = 1;
             }
-            int x = fptosi(g_MenuIconPos->places[place].x - Float(n3));
-            DrawMainMenuIcon(x, fptosi(g_MenuIconPos->places[place].y - Float(n2)), n, flag, 128, editMenuSub);
+            int x = fptosi(g_MenuIconPos->places[place].x - Float(n2));
+            DrawMainMenuIcon(x, fptosi(g_MenuIconPos->places[place].y - Float(n)), icon, flag, 128, editMenuSub);
         }
     }
 
@@ -894,8 +894,8 @@ namespace dc::game
         Float f = 0.0f;
         Float f2 = 0.0f;
         Float f3 = 0.0f;
-        int i = 0;
-        int i2 = 0;
+        int count = 0;
+        int count2 = 0;
         for (int partsNo = 0; turn(partsNo < 24); partsNo++)
         {
             Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(w.edPartsInfo, partsNo));
@@ -904,7 +904,7 @@ namespace dc::game
                 f += 1.0f;
                 if (partsInfo->inUse)
                 {
-                    i2++;
+                    count2++;
                     if (CEditPartsInfo_CheckComplete(w.edPartsInfo, partsNo))
                         f2 += 1.0f;
                 }
@@ -914,7 +914,7 @@ namespace dc::game
                         break;
                     f3 += 1.0f;
                     if (partsInfo->pieces[piece].got)
-                        i++;
+                        count++;
                 }
             }
         }
@@ -922,13 +922,13 @@ namespace dc::game
         for (int chip = 0; turn(chip < 128); chip++)
         {
             if (elemData->chips[chip] >= 0)
-                i++;
+                count++;
         }
         int n = fptosi(f + f3);
         if (n <= 0)
             analyzeBarDrawFrame->percents[0] = 0.0f;
         else
-            analyzeBarDrawFrame->percents[0] = 100.0f * Float(i2 + i) / Float(n);
+            analyzeBarDrawFrame->percents[0] = 100.0f * Float(count2 + count) / Float(n);
         if (fptosi(f) <= 0)
             analyzeBarDrawFrame->percents[1] = 0.0f;
         else
@@ -941,21 +941,21 @@ namespace dc::game
             if (lengths > 144.0f)
                 analyzeBarDrawFrame->lengths[length] = 144.0f;
         }
-        int i3 = 0;
+        int count3 = 0;
         int x = -61;
         for (int length = 0; turn(length < 3); length++)
         {
             x += 181;
-            if (length != i3)
+            if (length != count3)
                 break;
             AnalyzeFill[length] = (asFloat(AnalyzeFill[length]) + (2.0f + 2.0f * Float(w.editMenuAnalyzeSpeed))).bits;
             Float lengths = analyzeBarDrawFrame->lengths[length];
             if (lengths < asFloat(AnalyzeFill[length]))
                 AnalyzeFill[length] = lengths.bits;
             Float h = asFloat(AnalyzeFill[length]);
-            Float h2 = 0.08f * h;
-            if (8.0f < h2)
-                h2 = 8.0f;
+            Float height = 0.08f * h;
+            if (8.0f < height)
+                height = 8.0f;
             int y = fptosi(286.0f - h);
             source->x = 0;
             int y2 = length << 4;
@@ -964,7 +964,7 @@ namespace dc::game
             source->h = 7;
             fptosi(h);
             DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x, y, 54, fptosi(h)), source, 128);
-            DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x, y, 54, fptosi(h2)), Rect(0, y2, 54, 8), 128);
+            DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x, y, 54, fptosi(height)), Rect(0, y2, 54, 8), 128);
             Float f4 = asFloat(AnalyzeFill[length]);
             Float f5 = 0.1f * f4;
             if (f4 > 0.0f)
@@ -992,7 +992,7 @@ namespace dc::game
             }
             DrawMenu2DSprite(w.editMenuAnalyzeBar, Rect(x + 40, y - 30, 15, 19), Rect(13, 94, 13, 17), 128);
             if (0.4f * lengths <= asFloat(AnalyzeFill[length]))
-                i3++;
+                count3++;
         }
         return asFloat(AnalyzeFill[2]) == analyzeBarDrawFrame->lengths[2];
     }
@@ -1005,14 +1005,14 @@ namespace dc::game
         Frame<0xc0> frame;
         Pointer<int16_t> values(frame + 0xa0);
         Pointer<int16_t> values2(frame + 0xa2);
-        int i = 0;
+        int count = 0;
         copyBytes(values, 0x293c80 /* 80, 52, 80, 52, 80, 32, 94, 30, 80, 52, 80, 52, -250 */, 26);
         int editMenuMax = GetEditMenuMax();
         int n;
         int y;
         for (int place = 0; turn(place < editMenuMax); place++)
         {
-            int i2 = 0;
+            int i = 0;
             if (place == world().editMenuMode - 9)
             {
                 n = values[place * 2];
@@ -1030,7 +1030,7 @@ namespace dc::game
             if (Float(n2) < 4.0f)
             {
                 g_MenuIconPos->places[place].x = Float(n);
-                i2 = 1;
+                i = 1;
             }
             Float y2 = g_MenuIconPos->places[place].y;
             f = Float(y) - y2;
@@ -1039,12 +1039,12 @@ namespace dc::game
             if (Float(n2) < 4.0f)
             {
                 g_MenuIconPos->places[place].y = Float(y);
-                i2++;
-            }
-            if (i2 >= 2)
                 i++;
+            }
+            if (i >= 2)
+                count++;
         }
-        if (i >= editMenuMax)
+        if (count >= editMenuMax)
             return 1;
         return 0;
     }
@@ -1172,11 +1172,11 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<int> editMenuIconPos(frame + 0x88);
-        int i = 0;
+        int count = 0;
         int editMenuMax = GetEditMenuMax();
         for (int place = 0; turn(place < editMenuMax); place++)
         {
-            int i2 = 0;
+            int i = 0;
             GetEditMenuIconPos(place, editMenuIconPos);
             Float x = g_MenuIconPos->places[place].x;
             Float f = Float(editMenuIconPos[0]) - x;
@@ -1184,7 +1184,7 @@ namespace dc::game
             if (Float(abs(fptosi(f))) < 2.0f)
             {
                 g_MenuIconPos->places[place].x = Float(editMenuIconPos[0]);
-                i2 = 1;
+                i = 1;
             }
             Float y = g_MenuIconPos->places[place].y;
             f = Float(editMenuIconPos[1]) - y;
@@ -1192,12 +1192,12 @@ namespace dc::game
             if (Float(abs(fptosi(f))) < 2.0f)
             {
                 g_MenuIconPos->places[place].y = Float(editMenuIconPos[1]);
-                i2++;
-            }
-            if (i2 >= 2)
                 i++;
+            }
+            if (i >= 2)
+                count++;
         }
-        if (i >= editMenuMax)
+        if (count >= editMenuMax)
             return 1;
         return 0;
     }

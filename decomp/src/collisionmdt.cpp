@@ -66,7 +66,7 @@ namespace dc::game
             return 0;
         if (boxCorners->maxZ < self->bbox.minZ)
             return 0;
-        int i = 0;
+        int count = 0;
         values[0] = boxCorners->maxX;
         values[1] = boxCorners->maxY;
         values[2] = boxCorners->maxZ;
@@ -87,29 +87,29 @@ namespace dc::game
             {
                 *out = polyBox->poly;
                 out++;
-                i++;
+                count++;
             }
         }
-        return i;
+        return count;
     }
 
     // int CCollisionMDT::PickUpNearPoly(CCPoly *): all the model's polygons gathered.
     DC_FUNCTION(0x1258b0, "PickUpNearPoly__13CCollisionMDTFP6CCPoly", int, CCollisionMDT_PickUpNearPoly, (Pointer<CCollisionMDT> self, Pointer<CollisionPoly> poly))
     {
-        int i = 0;
+        int count = 0;
         Pointer<FVector> vertices(self->mdtData.address + self->mdtData->vertexOffset);
         Pointer<MdtTriangles> triangles(self->mdtData.address + self->mdtData->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
-        for (int i2 = 0; turn(uint32_t(i2) < triangles->count); i2++)
+        for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
         {
             for (int corner = 0; corner < 3; corner++)
                 poly->vertices[corner] = vertices[triangle->corners[corner]];
             triangle++;
             vu_normal(AddressOf(poly, normal), AddressOf(poly, vertices[0]), AddressOf(poly, vertices[1]), AddressOf(poly, vertices[2]));
             poly++;
-            i++;
+            count++;
         }
-        return i;
+        return count;
     }
 
     // CCollisionMDT::Intersection(float *, float *, float *): it calls vu_maxmin3, sceVu0OuterProduct,

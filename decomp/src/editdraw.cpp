@@ -182,7 +182,7 @@ namespace dc::game
             case 16:
             case 1:
             {
-                Pointer<EdEventInfo> edEventInfo2(nullptr);
+                Pointer<EdEventInfo> edEventInfo(nullptr);
                 int flag = 1;
                 int n = 3;
                 int n2 = values2.address;
@@ -199,7 +199,7 @@ namespace dc::game
                         values2[i] = 3;
                 }
                 if (gameMode == 14)
-                    edEventInfo2 = g_EdEventInfo;
+                    edEventInfo = g_EdEventInfo;
                 Pointer<CMainChara> edChara = w.edChara;
                 edChara->vtable->getPositionPtr(edChara, position);
                 position->y += 10.0f;
@@ -249,7 +249,7 @@ namespace dc::game
                         }
                     }
                 }
-                EdDrawCharacter(w.edChara, n, 10, EdVillager, n2, flag, edEventInfo2);
+                EdDrawCharacter(w.edChara, n, 10, EdVillager, n2, flag, edEventInfo);
                 break;
             }
             }

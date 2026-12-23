@@ -1548,12 +1548,12 @@ namespace dc::game
             }
             default:
             {
-                int result3 = DngEscapeMsgLoop();
-                if (result3 > 0)
+                int result2 = DngEscapeMsgLoop();
+                if (result2 > 0)
                 {
                     Pointer<int> escapeResult = btEventInfo().escapeResultPtr;
                     if (escapeResult)
-                        escapeResult[1] = result3;
+                        escapeResult[1] = result2;
                     btEventInfo().escapeResultPtr = nullptr;
                     w.dunMenuMode = 1;
                 }

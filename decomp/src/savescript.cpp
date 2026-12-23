@@ -28,8 +28,8 @@ namespace dc::game
     // int _SSET_TIME(RS_STACKDATA *, int): the script command that sets the play time (SetNowTime).
     DC_FUNCTION(0x195a90, "_SSET_TIME__FP12RS_STACKDATAi", int, _SSET_TIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        Float f = GetStackFloat(args);
-        CSaveData_SetNowTime(world().saveDataPtr, f);
+        Float nowTime = GetStackFloat(args);
+        CSaveData_SetNowTime(world().saveDataPtr, nowTime);
         return 1;
     }
 
@@ -74,8 +74,8 @@ namespace dc::game
     {
         if (argCount != 2)
             return 0;
-        int n = GetStackInt(args);
-        SetStack(args + 1, CSaveData_GetGameIntFlag(world().saveDataPtr, n));
+        int flagNo = GetStackInt(args);
+        SetStack(args + 1, CSaveData_GetGameIntFlag(world().saveDataPtr, flagNo));
         return 1;
     }
 
@@ -84,9 +84,9 @@ namespace dc::game
     {
         if (argCount != 2)
             return 0;
-        int n = GetStackInt(args);
-        int n2 = GetStackInt(args + 1);
-        CSaveData_SetGameIntFlag(world().saveDataPtr, n, n2);
+        int flagNo = GetStackInt(args);
+        int flags = GetStackInt(args + 1);
+        CSaveData_SetGameIntFlag(world().saveDataPtr, flagNo, flags);
         return 1;
     }
 
@@ -113,14 +113,14 @@ namespace dc::game
         World &w = world();
         Pointer<ScriptStackData> arg = args + 1;
         int n = GetStackInt(args) - 1;
-        int n2 = 1;
+        int stackInt = 1;
         if (argCount >= 2)
-            n2 = GetStackInt(arg++);
+            stackInt = GetStackInt(arg++);
         int visitMap;
         if (n < 200)
-            visitMap = CSaveData_VisitMap(w.saveDataPtr, n, n2);
+            visitMap = CSaveData_VisitMap(w.saveDataPtr, n, stackInt);
         else
-            visitMap = CSaveData_QuestDungeon(w.saveDataPtr, n, n2);
+            visitMap = CSaveData_QuestDungeon(w.saveDataPtr, n, stackInt);
         if (argCount < 3)
             return 1;
         SetStack(arg, visitMap);
@@ -153,17 +153,17 @@ namespace dc::game
     // int _SATRA_PARTS_GET(RS_STACKDATA *, int): the script command that gives an Atla part (AtraPartsGet).
     DC_FUNCTION(0x1957d0, "_SATRA_PARTS_GET__FP12RS_STACKDATAi", int, _SATRA_PARTS_GET, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args) - 1;
-        int n2 = GetStackInt(args + 1);
-        return CSaveData_AtraPartsGet(world().saveDataPtr, n, n2);
+        int village = GetStackInt(args) - 1;
+        int partNo = GetStackInt(args + 1);
+        return CSaveData_AtraPartsGet(world().saveDataPtr, village, partNo);
     }
 
     // int _SATRA_CHIP_GET(RS_STACKDATA *, int): the script command that gives an Atla chip (AtraChipGet).
     DC_FUNCTION(0x195830, "_SATRA_CHIP_GET__FP12RS_STACKDATAi", int, _SATRA_CHIP_GET, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args) - 1;
-        int n2 = GetStackInt(args + 1);
-        return CSaveData_AtraChipGet(world().saveDataPtr, n, n2);
+        int chara2 = GetStackInt(args) - 1;
+        int chips = GetStackInt(args + 1);
+        return CSaveData_AtraChipGet(world().saveDataPtr, chara2, chips);
     }
 
     // int _SGET_ATRA_PARTS_NUM(RS_STACKDATA *, int): the script command that pushes a village's Atla parts count (the
@@ -171,10 +171,10 @@ namespace dc::game
     DC_FUNCTION(0x195990, "_SGET_ATRA_PARTS_NUM__FP12RS_STACKDATAi", int, _SGET_ATRA_PARTS_NUM, (Pointer<ScriptStackData> args, int argCount))
     {
         int argCount2 = 0;
-        int n = GetStackInt(args) - 1;
+        int dungeon = GetStackInt(args) - 1;
         for (int i = 0; turn(i < 24); i++)
         {
-            Pointer<SavePartInfo> editPartsInfo = CSaveData_GetEditPartsInfo(world().saveDataPtr, n, i);
+            Pointer<SavePartInfo> editPartsInfo = CSaveData_GetEditPartsInfo(world().saveDataPtr, dungeon, i);
             if (editPartsInfo && editPartsInfo->inUse)
                 argCount2++;
         }
@@ -201,8 +201,8 @@ namespace dc::game
         World &w = world();
         if (argCount < 2)
             return 0;
-        int n = GetStackInt(args);
-        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, n);
+        int charaInfo = GetStackInt(args);
+        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, charaInfo);
         if (!grdNPCData)
             return 0;
         SetStack(args + 1, grdNPCData->talkMes);
@@ -213,8 +213,8 @@ namespace dc::game
     DC_FUNCTION(0x18f910, "_SSET_NPC_TALK_MES__FP12RS_STACKDATAi", int, _SSET_NPC_TALK_MES, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        int n = GetStackInt(args);
-        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, n);
+        int charaInfo = GetStackInt(args);
+        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, charaInfo);
         if (!grdNPCData)
             return 0;
         grdNPCData->talkMes = GetStackInt(args + 1);
@@ -655,7 +655,7 @@ namespace dc::game
             MGSetViewMatrix2(matrix, pos);
         }
         Pointer<ScriptStackData> arg = args + 2;
-        int n = GetStackInt(args + 1);
+        int mesId = GetStackInt(args + 1);
         if (argCount >= 3)
             mes->number = GetStackInt(arg++);
         if (argCount >= 4)
@@ -664,12 +664,12 @@ namespace dc::game
                 mes->textVars[i] = -1;
             for (int i = 4; turn(argCount >= i); i++)
             {
-                int n2 = GetStackInt(arg++);
-                AddressOf(mes, word16D0)[i] = n2;
-                printf("%d %d\n", i - 4, n2);
+                int n = GetStackInt(arg++);
+                AddressOf(mes, word16D0)[i] = n;
+                printf("%d %d\n", i - 4, n);
             }
         }
-        ClsMes_MakeMesWin(mes, n);
+        ClsMes_MakeMesWin(mes, mesId);
         return 1;
     }
 
@@ -1111,8 +1111,8 @@ namespace dc::game
     // _SSET_MAP_FLAG(RS_STACKDATA *, int): it calls GetStackInt, EdSetMapFlag.
     DC_FUNCTION(0x195160, "_SSET_MAP_FLAG__FP12RS_STACKDATAi", int, _SSET_MAP_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(args);
-        EdSetMapFlag(n, !GetStackInt(args + 1));
+        int mapFlag = GetStackInt(args);
+        EdSetMapFlag(mapFlag, !GetStackInt(args + 1));
         return 1;
     }
 

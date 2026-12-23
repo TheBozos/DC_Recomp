@@ -52,13 +52,13 @@ namespace dc::game
             i2 = 3;
         if (self->liveCount < 2)
             return;
-        int i3 = 0;
+        int count = 0;
         int dropItem;
         for (;;)
         {
-            int n = rand();
+            int roll = rand();
             int liveCount = self->liveCount;
-            int slot = fptosi(Float(liveCount) * Float(n) / 2.1474836e+09f);
+            int slot = fptosi(Float(liveCount) * Float(roll) / 2.1474836e+09f);
             if (slot < 0 || slot >= liveCount)
                 slot = 0;
             if (self->slots[slot].state != -1)
@@ -104,8 +104,8 @@ namespace dc::game
                     if (i2 <= 0)
                         return;
                 }
-                i3++;
-                if (i3 < 9999)
+                count++;
+                if (count < 9999)
                     loopTurned();
                 else
                 {
@@ -689,7 +689,7 @@ namespace dc::game
                         int damage = self->dmgCols[currentUnit].damage[tagId];
                         if (self->slots[currentUnit].bin2 > 0)
                             damage = damage << 1;
-                        int entry2 = CCollisionData_Set(w.dunCollision, AddressOf(self, dmgCols[currentUnit].pos[tagId]), damage, 2, self->dmgCols[currentUnit].radius[tagId], 0.0f, 1, self->dmgCols[currentUnit].kind[tagId], self->dmgCols[currentUnit].attribute[tagId], 0);
+                        int entry = CCollisionData_Set(w.dunCollision, AddressOf(self, dmgCols[currentUnit].pos[tagId]), damage, 2, self->dmgCols[currentUnit].radius[tagId], 0.0f, 1, self->dmgCols[currentUnit].kind[tagId], self->dmgCols[currentUnit].attribute[tagId], 0);
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         dunCollision->entries[dunCollision->lastSet].tagKind = self->currentUnit * 5 + 200;
                         dunCollision->entries[dunCollision->lastSet].tagId = tagId;
@@ -709,7 +709,7 @@ namespace dc::game
                                 sceVu0Normalize(position, position);
                                 dunCollision = w.dunCollision;
                                 sceVu0Normalize(direction3, position);
-                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[entry2].vec20[0]), direction3, 1.0f);
+                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[entry].vec20[0]), direction3, 1.0f);
                             }
                             else
                             {
@@ -727,7 +727,7 @@ namespace dc::game
                                 sceVu0ApplyMatrix(transformed, rotation, transformed);
                                 dunCollision = w.dunCollision;
                                 sceVu0Normalize(direction4, transformed);
-                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[entry2].vec20[0]), direction4, 1.0f);
+                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[entry].vec20[0]), direction4, 1.0f);
                             }
                         }
                     }
@@ -1271,9 +1271,9 @@ namespace dc::game
         Pointer<FVector> position2(frame + 0x70);
         World &w = world();
         sceVu0CopyVector(position, AddressOf(CharaMain, position));
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 16); i2++)
-            checkViewLevelFrame->inView[i2] = -1;
+        int count = 0;
+        for (int i = 0; turn(i < 16); i++)
+            checkViewLevelFrame->inView[i] = -1;
         for (int slot = 0; turn(slot < 16); slot++)
         {
             checkViewLevelFrame->levels[slot] = -1;
@@ -1293,29 +1293,29 @@ namespace dc::game
                     self->slots[slot].state = 2;
                 if (self->slots[slot].state == 2)
                 {
-                    checkViewLevelFrame->inView[i] = slot;
-                    i++;
+                    checkViewLevelFrame->inView[count] = slot;
+                    count++;
                 }
             }
         }
         int level = 0;
-        if (i < 5)
+        if (count < 5)
             return;
         if (w.dunStatus->floor + 1 == maxFloorTbl_2[w.dunNumber])
             return;
-        for (int i2 = 0; turn(i2 < i); i2++)
+        for (int i = 0; turn(i < count); i++)
         {
             int n = -1;
             Float f = 3200.0f;
-            for (int i3 = 0; turn(i3 < i); i3++)
+            for (int i2 = 0; turn(i2 < count); i2++)
             {
-                if (checkViewLevelFrame->inView[i3] != -1)
+                if (checkViewLevelFrame->inView[i2] != -1)
                 {
-                    Float viewDistance = self->slots[checkViewLevelFrame->inView[i3]].viewDistance;
+                    Float viewDistance = self->slots[checkViewLevelFrame->inView[i2]].viewDistance;
                     if (f > viewDistance)
                     {
                         f = viewDistance;
-                        n = i3;
+                        n = i2;
                     }
                 }
             }
@@ -1326,7 +1326,7 @@ namespace dc::game
                 level++;
             }
         }
-        for (int level2 = 4; turn(level2 < i); level2++)
+        for (int level2 = 4; turn(level2 < count); level2++)
         {
             int levels = checkViewLevelFrame->levels[level2];
             if (levels != -1 && self->slots[levels].state == 2 && self->slots[levels].life > 0 && self->slots[levels].rank != 2)
@@ -2398,13 +2398,13 @@ namespace dc::game
     // CMonstorUnit::GetMonstorNum(): a leaf (no calls).
     DC_FUNCTION(0x1d7a40, "GetMonstorNum__12CMonstorUnitFv", int, CMonstorUnit_GetMonstorNum, (Pointer<CMonstorUnit> self))
     {
-        int i = 0;
+        int count = 0;
         for (int slot = 0; turn(slot < 16); slot++)
         {
             if (self->slots[slot].state != -1)
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // CMonstorUnit::CheckEventFlag2(): a leaf (no calls).
@@ -2435,11 +2435,11 @@ namespace dc::game
         for (int i = 0; turn(i < setting); i++)
         {
             int flag = 0;
-            int i2 = 0;
+            int count = 0;
             while (turn(!flag))
             {
-                i2++;
-                if (i2 >= 65000)
+                count++;
+                if (count >= 65000)
                     flag = 1;
                 SearchiDoPutArea(AddressOf(dngMap, cells[0]), 0, 0, 20, 20, vector);
                 if (CDungeonMap_CheckTreasureBox(dngMap, vector, 20.0f) && CDungeonMap_CheckAtra(dngMap, vector, 20.0f) && !CDungeonMap_CheckTrapCircle(dngMap, vector, 20.0f).address)
@@ -2456,23 +2456,23 @@ namespace dc::game
                     }
                     if (!flag2)
                     {
-                        int i3 = 0;
+                        int count2 = 0;
                         for (int slot = 0; turn(slot < 16); slot++)
                         {
                             if (self->slots[slot].state != -1)
                             {
                                 self->units[slot].charas[0].vtable->getPositionPtr(AddressOf(self, units[slot]), position);
                                 if (DistVector2(position, vector) <= 480.0f)
-                                    i3++;
+                                    count2++;
                             }
                         }
-                        if (i3 < 3)
+                        if (count2 < 3)
                         {
                             int param = setting2;
                             if (setting2 == -1)
                             {
-                                int n = rand();
-                                param = fptosi(Float(self->baseModelCount) * Float(n) / 2.1474836e+09f);
+                                int roll = rand();
+                                param = fptosi(Float(self->baseModelCount) * Float(roll) / 2.1474836e+09f);
                                 int rank = self->params[param].rank;
                                 if (rank && rank != 3)
                                 {

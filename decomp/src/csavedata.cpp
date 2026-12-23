@@ -334,15 +334,15 @@ namespace dc::game
                 return AddressOf(self, grounds[a1].npcs[edNowTalkCharaInfoID]);
             return nullptr;
         }
-        int i = 0;
+        int mapNpc = 0;
         for (;; loopTurned())
         {
-            int n = sub_map[i];
+            int n = sub_map[mapNpc];
             if (n < 0)
                 return nullptr;
             if (a1 == n)
-                return AddressOf(self, mapNpcs[i]);
-            i++;
+                return AddressOf(self, mapNpcs[mapNpc]);
+            mapNpc++;
         }
     }
 
@@ -391,15 +391,15 @@ namespace dc::game
             return 0;
         if (!elemData)
             return 0;
-        int i = 0;
-        while (turn(i < 128))
+        int count = 0;
+        while (turn(count < 128))
         {
             if (elemData->chips[0] < 0)
             {
                 elemData->chips[0] = chips;
                 return 1;
             }
-            i++;
+            count++;
             elemData = AddressOf(elemData, chips[1]).as<SaveElemData>();
         }
         return 0;

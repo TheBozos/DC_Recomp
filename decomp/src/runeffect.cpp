@@ -353,16 +353,16 @@ namespace dc::game
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
         uint32_t n = 0;
+        int i = 0;
         int i2 = 0;
-        int i3 = 0;
         Float f2 = 0.0f;
         for (int h = 0; turn(h < intRect->h); h += 2)
         {
-            int i4 = i3 + fptosi(rasterPhase);
-            if (i4 >= 8)
-                i4 -= 8;
-            int n2 = fptosi(16.0f * (f * (f2 * asFloat(waveAnimeCnt[i4]))));
-            i2 += 2;
+            int i3 = i2 + fptosi(rasterPhase);
+            if (i3 >= 8)
+                i3 -= 8;
+            int n2 = fptosi(16.0f * (f * (f2 * asFloat(waveAnimeCnt[i3]))));
+            i += 2;
             int n3 = (intRect->x << 4) + n2;
             if (n3 < 0)
                 n3 = 0;
@@ -374,14 +374,14 @@ namespace dc::game
             sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(n3) | (uint64_t(int((intRect->y + n) << 4)) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((h << 4) + 30976) << 16) | 27648);
-            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(w) | (uint64_t((intRect->y + i2) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(w) | (uint64_t((intRect->y + i) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->w << 4) + 27648) | (uint64_t(((h + 2) << 4) + 30976) << 16));
-            n = i2;
-            i3++;
-            if (i3 >= 8)
+            n = i;
+            i2++;
+            if (i2 >= 8)
                 f2 = 1.3f * Float(rand()) / 2.1474836e+09f;
-            if (i3 >= 8)
-                i3 = 0;
+            if (i2 >= 8)
+                i2 = 0;
         }
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
         copyBytes(gsAlphaFields, mgAlpha, 8);

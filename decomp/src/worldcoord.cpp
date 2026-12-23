@@ -529,16 +529,16 @@ namespace dc::game
         CCharacter_ClearTexAnime(edEventInfo().player);
         if (edEventInfo().playerTexAnime)
         {
-            int i = 0;
+            int count = 0;
             int playerTexAnimeCount;
             for (;;)
             {
                 playerTexAnimeCount = edEventInfo().playerTexAnimeCount;
-                if (i >= playerTexAnimeCount)
+                if (count >= playerTexAnimeCount)
                     break;
                 loopTurned();
-                CTexAnimeData_Initialize(edEventInfo().playerTexAnime + i * 88);
-                i++;
+                CTexAnimeData_Initialize(edEventInfo().playerTexAnime + count * 88);
+                count++;
             }
             CCharacter_InitializeTexAnime(edEventInfo().player, edEventInfo().playerTexAnime, playerTexAnimeCount);
         }

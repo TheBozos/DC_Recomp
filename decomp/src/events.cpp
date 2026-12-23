@@ -412,7 +412,7 @@ namespace dc::game
                 }
             }
         }
-        uint32_t n = 0;
+        uint32_t count = 0;
         Pointer<EditPartFunction> editPartFunction2 = editPartFunction;
         for (int i = 0; turn(i < functionCount); i++, editPartFunction2++)
         {
@@ -490,9 +490,9 @@ namespace dc::game
                 break;
             }
             if (newEventPoint)
-                n++;
+                count++;
         }
-        return n;
+        return count;
     }
 
     // EdSetVillagerNextPos(CNPCharacter *, VILLAGER_INFO *, CEditGround *): it calls CNPCharacter::CheckSeq,

@@ -619,8 +619,8 @@ namespace dc::game
                 }
             }
         }
-        int n = (Cam_2 + w.titleSceneSlot).address;
-        SetMotionEX(Cam_2[w.titleSceneSlot].rootFrame, n + 736, g_MotionInfo, n + 752, frame_info_cam_2);
+        int address = (Cam_2 + w.titleSceneSlot).address;
+        SetMotionEX(Cam_2[w.titleSceneSlot].rootFrame, address + 736, g_MotionInfo, address + 752, frame_info_cam_2);
         if (!titleScript().act)
         {
             dir->x = 0.2f;

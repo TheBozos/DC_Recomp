@@ -306,16 +306,16 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc07a0, "setTargetCursor__Fi", void, setTargetCursor, (int dunTarget))
     {
         Frame<0xc0> frame;
-        Pointer<FVector> lockOnPos2(frame + 0x50);
+        Pointer<FVector> lockOnPos(frame + 0x50);
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> vector2(frame + 0x70);
         Pointer<FVector> vector3(frame + 0x80);
-        Pointer<int> out2(frame + 0x90);
+        Pointer<int> out(frame + 0x90);
         Pointer<uint32_t> values(frame + 0xa0);
         World &w = world();
-        uint64_t reachScale45 = lockOnReachTable().reachScale45;
+        uint64_t reachScale = lockOnReachTable().reachScale45;
         *values.as<FVector>() = FVector{1.2f, 1.4f, 1.1f, 1.5f};
-        *Pointer<uint64_t>(values.address + 16) = reachScale45;
+        *Pointer<uint64_t>(values.address + 16) = reachScale;
         Float f = asFloat(values[w.dunStatus->chara]);
         if (!dunTarget)
         {
@@ -328,53 +328,53 @@ namespace dc::game
         if (!w.nowMonstorUnit->slots[w.dunLockOnIndex].lockOnSw)
             flag = 0;
         sceVu0CopyVector(vector, w.dunMainChara + 544);
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
+        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
+        int dunLockOnIndex = w.dunLockOnIndex;
+        nowMonstorUnit->units[dunLockOnIndex].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[dunLockOnIndex]), lockOnPos);
+        Float distance = DistVector2(vector, lockOnPos);
         int dunLockOnIndex2 = w.dunLockOnIndex;
-        nowMonstorUnit2->units[dunLockOnIndex2].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit2, units[dunLockOnIndex2]), lockOnPos2);
-        Float distance = DistVector2(vector, lockOnPos2);
-        int dunLockOnIndex3 = w.dunLockOnIndex;
-        if (distance >= w.nowMonstorUnit->slots[dunLockOnIndex3].lockOnDist * f)
+        if (distance >= w.nowMonstorUnit->slots[dunLockOnIndex2].lockOnDist * f)
             flag = 0;
-        if (w.nowMonstorUnit->slots[dunLockOnIndex3].rank != 2)
+        if (w.nowMonstorUnit->slots[dunLockOnIndex2].rank != 2)
         {
             sceVu0CopyVector(vector2, vector);
-            sceVu0CopyVector(vector3, lockOnPos2);
+            sceVu0CopyVector(vector3, lockOnPos);
             vector3->y = 0.0f;
             vector2->y = 0.0f;
             Float distance2 = DistVector2(vector2, vector3);
-            if (distance2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + lockOnPos2->y)
+            if (distance2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + lockOnPos->y)
                 flag = 0;
-            Float y = vector->y - lockOnPos2->y;
+            Float y = vector->y - lockOnPos->y;
             if (y < 0.0f)
                 y = -y;
             if (y >= 80.0f)
                 flag = 0;
         }
-        lockOnPos2->y += 8.0f;
-        lockOnPos2->w = 1.0f;
+        lockOnPos->y += 8.0f;
+        lockOnPos->w = 1.0f;
         if (w.nowMonstorUnit->slots[w.dunLockOnIndex].lockOnTrg)
-            sceVu0CopyVector(lockOnPos2, AddressOf(w.nowMonstorUnit, slots[w.dunLockOnIndex].lockOnPos));
-        sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), lockOnPos2);
-        int dunLockOnIndex5 = w.dunLockOnIndex;
-        Pointer<CMonstorUnit> nowMonstorUnit5 = w.nowMonstorUnit;
-        Float x = (12.0f + w.dunCursorScale) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnWidth;
-        Float y = (6.0f + w.dunCursorScale / 2.0f) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnHeight;
-        if (nowMonstorUnit5->slots[dunLockOnIndex5].nameNo > 0 && nowMonstorUnit5->slots[dunLockOnIndex5].rank != 2)
+            sceVu0CopyVector(lockOnPos, AddressOf(w.nowMonstorUnit, slots[w.dunLockOnIndex].lockOnPos));
+        sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), lockOnPos);
+        int dunLockOnIndex3 = w.dunLockOnIndex;
+        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
+        Float x = (12.0f + w.dunCursorScale) * nowMonstorUnit2->slots[dunLockOnIndex3].lockOnWidth;
+        Float y = (6.0f + w.dunCursorScale / 2.0f) * nowMonstorUnit2->slots[dunLockOnIndex3].lockOnHeight;
+        if (nowMonstorUnit2->slots[dunLockOnIndex3].nameNo > 0 && nowMonstorUnit2->slots[dunLockOnIndex3].rank != 2)
         {
-            enemyLifeGage().lifeMax = nowMonstorUnit5->slots[dunLockOnIndex5].maxLife;
-            enemyLifeGage().lifeNow = nowMonstorUnit5->slots[dunLockOnIndex5].life;
+            enemyLifeGage().lifeMax = nowMonstorUnit2->slots[dunLockOnIndex3].maxLife;
+            enemyLifeGage().lifeNow = nowMonstorUnit2->slots[dunLockOnIndex3].life;
             enemyLifeGage().targetSet = 1;
             enemyLifeGage().gaugeX = 640;
             enemyLifeGage().gaugeY = 0;
         }
-        lockOnPos2->y += 10.0f;
-        lockOnPos2->w = 1.0f;
-        if (MGRotTransPers(out2, lockOnPos2, 0))
+        lockOnPos->y += 10.0f;
+        lockOnPos->w = 1.0f;
+        if (MGRotTransPers(out, lockOnPos, 0))
         {
             MonsterNameMake(w.nowMonstorUnit->slots[w.dunLockOnIndex].nameNo);
-            MonsterNamePosSet(out2[0] - 27648 >> 4, out2[1] - 30976 >> 4);
-            enemyLifeGage().gaugeX = out2[0] - 27648 >> 4;
-            enemyLifeGage().gaugeY = (out2[1] - 30976 >> 4) + 42;
+            MonsterNamePosSet(out[0] - 27648 >> 4, out[1] - 30976 >> 4);
+            enemyLifeGage().gaugeX = out[0] - 27648 >> 4;
+            enemyLifeGage().gaugeY = (out[1] - 30976 >> 4) + 42;
             SetMonsterNameDrawFlag(1);
         }
         else

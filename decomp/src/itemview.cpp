@@ -147,7 +147,7 @@ namespace dc::game
     DC_FUNCTION(0x22b240, "DebugItemGetKey__Fv", int, DebugItemGetKey, ())
     {
         World &w = world();
-        int n = 0;
+        int result2 = 0;
         int select = debugItemGet().select;
         int page = debugItemGet().page;
         if (CGamePad_Down(GamePad, 4096))
@@ -181,18 +181,18 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 64))
         {
             ComMenuSePlay(1);
-            int n2 = rand();
+            int roll = rand();
             int listNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
-            CDngStatusData_GetItem(w.menuUserStatus, listNo, n2 % 3 + 1);
+            CDngStatusData_GetItem(w.menuUserStatus, listNo, roll % 3 + 1);
         }
         if (CGamePad_Down(GamePad, 32))
         {
-            n = -1;
+            result2 = -1;
             commonMenuMes2().mesId = -1;
             ComMenuSePlay(2);
         }
         if (!CGamePad_Down2(GamePad, 64))
-            return n;
+            return result2;
         for (int item = 257; turn(item < 377); item++)
         {
             Pointer<WeaponData> weaponData = GetWeaponData(item);
@@ -204,7 +204,7 @@ namespace dc::game
             }
         }
         ComMenuSePlay(1);
-        return n;
+        return result2;
     }
 
     // void DrawItemDataView(int item): the debug item view. The menu's texture block reloaded (0x1F or 0xC by the

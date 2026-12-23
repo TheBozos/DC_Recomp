@@ -344,10 +344,10 @@ namespace dc::game
         int whole = fptoui(f3);
         int whole2 = fptoui(f4);
         MGSetFogParm(fogNear, fogFar, whole, whole2, fptoui(f5), fogMin, fogMax);
-        int n3 = editMapInfo.address + (n << 4);
-        sceVu0CopyVector(scaled, n3 + 112);
-        int n4 = editMapInfo.address + (n2 << 4);
-        sceVu0CopyVector(scaled2, n4 + 112);
+        int address = editMapInfo.address + (n << 4);
+        sceVu0CopyVector(scaled, address + 112);
+        int address2 = editMapInfo.address + (n2 << 4);
+        sceVu0CopyVector(scaled2, address2 + 112);
         sceVu0ScaleVector(scaled, scaled, f);
         f3 = f2;
         sceVu0ScaleVector(scaled2, scaled2, f3);
@@ -364,15 +364,15 @@ namespace dc::game
             n = i << 4;
             n2 = n + bytes.address + 560;
             sceVu0ScaleVector(n2, n2, f);
-            int n5 = n + bytes.address + 624;
-            sceVu0ScaleVector(n5, n5, f2);
-            sceVu0AddVector(n + bytes.address + 496, n2, n5);
-            n5 = n + bytes.address + 368;
-            sceVu0ScaleVector(n5, n5, f);
-            int n6 = n + bytes.address + 432;
+            int address3 = n + bytes.address + 624;
+            sceVu0ScaleVector(address3, address3, f2);
+            sceVu0AddVector(n + bytes.address + 496, n2, address3);
+            address3 = n + bytes.address + 368;
+            sceVu0ScaleVector(address3, address3, f);
+            int address4 = n + bytes.address + 432;
             f3 = f2;
-            sceVu0ScaleVector(n6, n6, f3);
-            sceVu0AddVector(n + bytes.address + 304, n5, n6);
+            sceVu0ScaleVector(address4, address4, f3);
+            sceVu0AddVector(n + bytes.address + 304, address3, address4);
         }
         sceVu0Normalize(light, light);
         sceVu0Normalize(direction, direction);
@@ -390,8 +390,8 @@ namespace dc::game
                 {
                     int colourOffset = mDTDataAddress->colourOffset;
                     MGGetBGColor(vector);
-                    sceVu0CopyVector(scaled3, n3 + 2032);
-                    sceVu0CopyVector(vector2, n4 + 2032);
+                    sceVu0CopyVector(scaled3, address + 2032);
+                    sceVu0CopyVector(vector2, address2 + 2032);
                     sceVu0ScaleVector(scaled3, scaled3, f);
                     sceVu0ScaleVector(vector2, vector2, f2);
                     sceVu0AddVector(sum2, scaled3, vector2);
@@ -450,9 +450,9 @@ namespace dc::game
         for (int i = 0; turn(i < 6); i++)
         {
             editPartsInfoHeader->names[i] = cellMap.address;
-            int n = int(AddressOf(initPartsInfo, names[i][0]).address);
-            strcpy(cellMap, n);
-            int length = strlen(n);
+            int address = int(AddressOf(initPartsInfo, names[i][0]).address);
+            strcpy(cellMap, address);
+            int length = strlen(address);
             cellMap[length] = 0;
             cellMap[length + 1] = 0;
             cellMap = cellMap + length + 2;
@@ -575,7 +575,7 @@ namespace dc::game
             vector->y = GetMaxHeightCursor(vector);
             return;
         }
-        n = 0;
+        int areaRect3 = 0;
         Pointer<EditMapInfo> editMapList = w.editMapList;
         Float x = vector->x;
         Float x2 = x - editMapList->areaRects[0].max.x;
@@ -618,10 +618,10 @@ namespace dc::game
             if (f2 < f)
             {
                 f = f2;
-                n = areaRect2;
+                areaRect3 = areaRect2;
             }
         }
-        Pointer<EditAreaRect> editAreaRect = AddressOf(editMapList, areaRects[n]);
+        Pointer<EditAreaRect> editAreaRect = AddressOf(editMapList, areaRects[areaRect3]);
         VectorMin(vector, vector, editAreaRect);
         VectorMax(vector, vector, AddressOf(editAreaRect, min));
         vector->y = GetMaxHeightCursor(vector);

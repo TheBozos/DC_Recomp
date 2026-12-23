@@ -528,16 +528,16 @@ namespace dc::game
             return 1;
         if (!SkipSpace(inputText))
             return 0;
-        int i = 0;
+        int count = 0;
         int n;
         do
         {
-            n = i;
-            i++;
+            n = count;
+            count++;
         } while (turn(a1[n] >= 0));
-        for (int i2 = 0; turn(i2 < i - 1); i2++)
+        for (int i = 0; turn(i < count - 1); i++)
         {
-            int i3 = 0;
+            int i2 = 0;
             if (!SkipSpace(inputText))
                 return 0;
             for (;; loopTurned())
@@ -548,65 +548,65 @@ namespace dc::game
                     return 0;
                 if (token == 44 || !CheckChar(int8_t(token)))
                     break;
-                infoGetArgFrame->token[i3] = token;
-                i3++;
+                infoGetArgFrame->token[i2] = token;
+                i2++;
             }
-            infoGetArgFrame->token[i3] = 0;
-            if (a1[i2] != 2)
+            infoGetArgFrame->token[i2] = 0;
+            if (a1[i] != 2)
             {
-                i3 = 1;
-                if (a1[i2] != 1)
+                i2 = 1;
+                if (a1[i] != 1)
                 {
-                    if (a1[i2])
+                    if (a1[i])
                         return -1;
                     if (infoGetArgFrame->token[0] != 34)
                         return -1;
                     for (;; loopTurned())
                     {
-                        int token = infoGetArgFrame->token[i3];
+                        int token = infoGetArgFrame->token[i2];
                         if (token == 34)
                             break;
                         if (!token)
                             return -1;
-                        i3++;
+                        i2++;
                     }
-                    infoGetArgFrame->token[i3] = 0;
-                    strcpy(args[i2], AddressOf(infoGetArgFrame, token[1]));
+                    infoGetArgFrame->token[i2] = 0;
+                    strcpy(args[i], AddressOf(infoGetArgFrame, token[1]));
                 }
                 else
                 {
-                    i3 = 0;
+                    i2 = 0;
                     for (;;)
                     {
-                        int token = infoGetArgFrame->token[i3];
+                        int token = infoGetArgFrame->token[i2];
                         if (!token)
                             break;
                         loopTurned();
                         int n2 = int8_t(token);
                         if (n2 < 48 || n2 >= 58)
                             return -1;
-                        i3++;
+                        i2++;
                     }
                     int n2 = atoi(AddressOf(infoGetArgFrame, token[0]));
-                    *args[i2] = n2;
+                    *args[i] = n2;
                 }
             }
             else
             {
-                i3 = 0;
+                i2 = 0;
                 for (;;)
                 {
-                    int token = infoGetArgFrame->token[i3];
+                    int token = infoGetArgFrame->token[i2];
                     if (!token)
                         break;
                     loopTurned();
                     int n2 = int8_t(token);
                     if ((n2 < 48 || n2 >= 58) && n2 != 46 && n2 != 45)
                         return -1;
-                    i3++;
+                    i2++;
                 }
                 Float number = Float(atof(AddressOf(infoGetArgFrame, token[0])));
-                *args[i2] = number.bits;
+                *args[i] = number.bits;
             }
         }
         return 1;

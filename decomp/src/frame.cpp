@@ -546,12 +546,12 @@ namespace dc::game
         int touched = self->touched;
         if (touched)
         {
-            int n = int(AddressOf(self, restMatrix).address);
+            int address = int(AddressOf(self, restMatrix).address);
             loadVector(vf[10], int(AddressOf(self, scale).address));
-            loadVector(vf[1], uint32_t(n));
-            loadVector(vf[2], uint32_t(n + 16));
-            loadVector(vf[3], uint32_t(n + 32));
-            loadVector(vf[4], uint32_t(n + 48));
+            loadVector(vf[1], uint32_t(address));
+            loadVector(vf[2], uint32_t(address + 16));
+            loadVector(vf[3], uint32_t(address + 32));
+            loadVector(vf[4], uint32_t(address + 48));
             vu0::mul(ctx, vf[1], vf[1], vu0::bc(vf[10], 0), 15);
             vu0::mul(ctx, vf[2], vf[2], vu0::bc(vf[10], 1), 15);
             vu0::mul(ctx, vf[3], vf[3], vu0::bc(vf[10], 2), 15);
@@ -598,7 +598,7 @@ namespace dc::game
             sceVu0CopyMatrix(lWMatrix, AddressOf(self->parent, worldMatrix));
         else
             CFrame_GetLWMatrix(self->parent, lWMatrix);
-        int n = int(AddressOf(self, worldMatrix).address);
+        int address = int(AddressOf(self, worldMatrix).address);
         loadVector(vf[5], rotation.address);
         loadVector(vf[1], lWMatrix.address);
         loadVector(vf[2], int(AddressOf(lWMatrix, m10).address));
@@ -623,11 +623,11 @@ namespace dc::game
         vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[8], 1), 15);
         vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[8], 2), 15);
         vu0::madd(ctx, vf[23], acc, vf[4], vu0::bc(vf[8], 3), 15);
-        storeVector(vf[20], uint32_t(n));
-        storeVector(vf[21], uint32_t(n + 16));
-        storeVector(vf[22], uint32_t(n + 32));
-        storeVector(vf[23], uint32_t(n + 48));
-        sceVu0CopyMatrix(matrix, n);
+        storeVector(vf[20], uint32_t(address));
+        storeVector(vf[21], uint32_t(address + 16));
+        storeVector(vf[22], uint32_t(address + 32));
+        storeVector(vf[23], uint32_t(address + 48));
+        sceVu0CopyMatrix(matrix, address);
         self->matrixValid = 1;
         return rotation.address;
     }
@@ -815,8 +815,8 @@ namespace dc::game
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
-        int i = a1.address;
-        int n = i;
+        int address = a1.address;
+        int n = address;
         *local = {0.0f, 0.0f, 0.0f, 1.0f};
         int n2 = 0;
         int n3 = 0;
@@ -922,12 +922,12 @@ namespace dc::game
                 ShadowMatrix(AddressOf(mgRenderInfo2, shadowMatrix), AddressOf(mgRenderInfo2, lightDirs), AddressOf(mgRenderInfo2, shadowPoint), AddressOf(mgRenderInfo2, shadowNormal));
             if (self->visual && self->attr.drawFlags && self->attr.boxTest)
             {
-                int n5 = int(AddressOf(mgRenderInfo2, viewMatrix).address);
+                int address2 = int(AddressOf(mgRenderInfo2, viewMatrix).address);
                 loadVector(vf[5], worldMatrix.address);
-                loadVector(vf[1], uint32_t(n5));
-                loadVector(vf[2], uint32_t(n5 + 16));
-                loadVector(vf[3], uint32_t(n5 + 32));
-                loadVector(vf[4], uint32_t(n5 + 48));
+                loadVector(vf[1], uint32_t(address2));
+                loadVector(vf[2], uint32_t(address2 + 16));
+                loadVector(vf[3], uint32_t(address2 + 32));
+                loadVector(vf[4], uint32_t(address2 + 48));
                 vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
                 vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
                 vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
@@ -1129,7 +1129,7 @@ namespace dc::game
                             gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
                         }
                     }
-                    i += SetGsReg3(i, AddressOf(frameDrawVu1Frame, test), gsZbufFields, gsAlphaFields) << 2;
+                    address += SetGsReg3(address, AddressOf(frameDrawVu1Frame, test), gsZbufFields, gsAlphaFields) << 2;
                 }
                 if (self->attr.ownLight || self->attr.lightsToAmbient)
                 {
@@ -1172,24 +1172,24 @@ namespace dc::game
                 }
                 self->attr.visualDirty = 0;
                 Pointer<CVisualVu1> visual = self->visual;
-                i += visual->vtable->drawVu1(visual, i, worldMatrix, mgRenderInfo2, 6, 0, 0, 0) << 2;
+                address += visual->vtable->drawVu1(visual, address, worldMatrix, mgRenderInfo2, 6, 0, 0, 0) << 2;
                 if (self->attr.ownLight || self->attr.lightsToAmbient)
                 {
                     sceVu0CopyMatrix(AddressOf(mgRenderInfo2, lightDirs), matrix3);
                     *AddressOf(mgRenderInfo2, ambient).as<Quad>() = *value;
                 }
                 if (!mgRenderInfo2->drawMode)
-                    i += SetGsReg3(i, mgPixelTest, mgZBuffer, mgAlpha) << 2;
+                    address += SetGsReg3(address, mgPixelTest, mgZBuffer, mgAlpha) << 2;
             }
             if (!(self->attr.drawFlags & 2))
             {
                 for (Pointer<CFrame> child = self->child; turn(child); child = child->brother)
                 {
                     if (!(child->attr.drawFlags & 4))
-                        i += callAt<int>(child->vtable->drawVu1, child, i, mgRenderInfo2) << 2;
+                        address += callAt<int>(child->vtable->drawVu1, child, address, mgRenderInfo2) << 2;
                 }
             }
-            n4 = (i - n) >> 2;
+            n4 = (address - n) >> 2;
         }
         return n4;
     }

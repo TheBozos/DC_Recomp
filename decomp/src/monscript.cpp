@@ -1498,10 +1498,10 @@ namespace dc::game
         }
         else
         {
-            int address = w.nowMonstorUnit->slots[currentUnit].hitElement.address;
-            w.nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[address].red);
-            w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[address].green);
-            w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[address].blue);
+            int element = w.nowMonstorUnit->slots[currentUnit].hitElement.address;
+            w.nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[element].red);
+            w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[element].green);
+            w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[element].blue);
         }
         int stackInt = GetStackInt3(arg);
         w.nowMonstorUnit->slots[currentUnit].pallet = stackInt;
@@ -1648,26 +1648,26 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 256); i++)
             ext_func_2[i] = 0;
-        int i = 0;
+        int count = 0;
         for (;; loopTurned())
         {
-            int func = ext_func_info_3[i].func;
+            int func = ext_func_info_3[count].func;
             if (!func)
                 return;
-            for (int i2 = 0; turn(i2 < i); i2++)
+            for (int i = 0; turn(i < count); i++)
             {
-                if (ext_func_info_3[i].no == ext_func_info_3[i2].no)
+                if (ext_func_info_3[count].no == ext_func_info_3[i].no)
                 {
-                    printf("same ext_func_no!!!\n", ext_func_info_3[i].no, i2, i * 8, func);
+                    printf("same ext_func_no!!!\n", ext_func_info_3[count].no, i, count * 8, func);
                     for (;;)
                         loopTurned();
                 }
             }
-            if (ext_func_info_3[i].no >= 0 && ext_func_info_3[i].no < 256)
-                ext_func_2[ext_func_info_3[i].no] = func;
+            if (ext_func_info_3[count].no >= 0 && ext_func_info_3[count].no < 256)
+                ext_func_2[ext_func_info_3[count].no] = func;
             else
                 printf("ext func over!!");
-            i++;
+            count++;
         }
     }
 

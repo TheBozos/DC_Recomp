@@ -144,11 +144,11 @@ namespace dc::game
         VectorMaxMin(vector4, vector5, vector, q);
         loadVector(ctx->vu0_vf[10], vector4.address);
         loadVector(ctx->vu0_vf[11], vector5.address);
-        int i = 0;
+        int count = 0;
         Float f = 0;
         for (;;)
         {
-            if (i >= pickUpCameraPoly)
+            if (count >= pickUpCameraPoly)
                 return n;
             loopTurned();
             if (!(int16_t(a[35]) & a6))
@@ -171,13 +171,13 @@ namespace dc::game
                         Float f2 = checkHitFrame->toHit.x * checkHitFrame->toHit.x + checkHitFrame->toHit.y * checkHitFrame->toHit.y + z * z;
                         if (!flag)
                         {
-                            n = i;
+                            n = count;
                             f = f2;
                             sceVu0CopyVector(a4, out);
                         }
                         else if (f > f2)
                         {
-                            n = i;
+                            n = count;
                             f = f2;
                             sceVu0CopyVector(a4, out);
                         }
@@ -185,10 +185,10 @@ namespace dc::game
                     }
                 }
             }
-            i++;
+            count++;
             a += 40;
         }
-        n = i;
+        n = count;
         sceVu0CopyVector(a4, out);
         return n;
     }
@@ -203,9 +203,9 @@ namespace dc::game
         q->x = vector->x;
         q->y = vector->y + a3;
         q->z = vector->z;
-        int i = 0;
+        int count = 0;
         Float f = 0;
-        for (; turn(i < pickUpCameraPoly); i++, a += 40)
+        for (; turn(count < pickUpCameraPoly); count++, a += 40)
         {
             if (!(int16_t(a[35]) & a5) && IntersectionPoint_line_poly3(vector, q, a, a + 8, a + 16, a + 24, out))
             {
@@ -215,7 +215,7 @@ namespace dc::game
                     if (vector->y > f2 && (n < 0 || (n >= 0 && f <= f2)))
                     {
                         f = f2;
-                        n = i;
+                        n = count;
                     }
                 }
                 else
@@ -224,7 +224,7 @@ namespace dc::game
                     if (vector->y < f2 && (n < 0 || (n >= 0 && f >= f2)))
                     {
                         f = f2;
-                        n = i;
+                        n = count;
                     }
                 }
             }
@@ -249,11 +249,11 @@ namespace dc::game
         Pointer<FVector> vector5(frame + 0x120);
         R5900Context *ctx = g_machine.ctx;
         Pointer<uint16_t> a(n1_Alloc);
-        int i = 0;
+        int count = 0;
         VectorMaxMin(vector3, vector4, a2, q);
         loadVector(ctx->vu0_vf[10], vector3.address);
         loadVector(ctx->vu0_vf[11], vector4.address);
-        for (int i2 = 0; turn(i2 < collision); i2++, a += 40)
+        for (int i = 0; turn(i < collision); i++, a += 40)
         {
             if (!(int16_t(a[35]) & a8))
             {
@@ -266,55 +266,55 @@ namespace dc::game
                     Float dot2 = sceVu0InnerProduct(a + 24, delta);
                     if ((dot <= 0.0f || dot2 <= 0.0f) && (dot >= 0.0f || dot2 >= 0.0f) && IntersectionPoint_line_poly3(a2, q, a, a + 8, a + 16, a + 24, out))
                     {
-                        if (i >= int(a4))
+                        if (count >= int(a4))
                             break;
-                        a5[i] = i2;
-                        sceVu0CopyVector(matrix.as<FVector>() + i, out);
-                        *Pointer<uint32_t>(i * 16 + matrix.address + 12) = DistVector2(a2, out).bits;
-                        i++;
+                        a5[count] = i;
+                        sceVu0CopyVector(matrix.as<FVector>() + count, out);
+                        *Pointer<uint32_t>(count * 16 + matrix.address + 12) = DistVector2(a2, out).bits;
+                        count++;
                     }
                 }
             }
         }
         if (!a7)
-            return i;
+            return count;
         if (a7 > 0)
         {
-            for (int i2 = 0; turn(i2 < i - 1); i2++)
+            for (int i = 0; turn(i < count - 1); i++)
             {
-                for (int i3 = i2 + 1; turn(i3 < i); i3++)
+                for (int i2 = i + 1; turn(i2 < count); i2++)
                 {
-                    if (matrix.as<FVector>()[i2].w > matrix.as<FVector>()[i3].w)
+                    if (matrix.as<FVector>()[i].w > matrix.as<FVector>()[i2].w)
                     {
-                        int n = a5[i2];
-                        a5[i2] = a5[i3];
-                        a5[i3] = n;
-                        sceVu0CopyVector(vector5, matrix.as<FVector>() + i2);
-                        sceVu0CopyVector(matrix.as<FVector>() + i2, matrix.as<FVector>() + i3);
-                        sceVu0CopyVector(matrix.as<FVector>() + i3, vector5);
+                        int n = a5[i];
+                        a5[i] = a5[i2];
+                        a5[i2] = n;
+                        sceVu0CopyVector(vector5, matrix.as<FVector>() + i);
+                        sceVu0CopyVector(matrix.as<FVector>() + i, matrix.as<FVector>() + i2);
+                        sceVu0CopyVector(matrix.as<FVector>() + i2, vector5);
                     }
                 }
             }
         }
         if (a7 < 0)
         {
-            for (int i2 = 0; turn(i2 < i - 1); i2++)
+            for (int i = 0; turn(i < count - 1); i++)
             {
-                for (int i3 = i2 + 1; turn(i3 < i); i3++)
+                for (int i2 = i + 1; turn(i2 < count); i2++)
                 {
-                    if (matrix.as<FVector>()[i2].w > matrix.as<FVector>()[i3].w)
+                    if (matrix.as<FVector>()[i].w > matrix.as<FVector>()[i2].w)
                     {
-                        int n = a5[i2];
-                        a5[i2] = a5[i3];
-                        a5[i3] = n;
-                        sceVu0CopyVector(vector5, matrix.as<FVector>() + i2);
-                        sceVu0CopyVector(matrix.as<FVector>() + i2, matrix.as<FVector>() + i3);
-                        sceVu0CopyVector(matrix.as<FVector>() + i3, vector5);
+                        int n = a5[i];
+                        a5[i] = a5[i2];
+                        a5[i2] = n;
+                        sceVu0CopyVector(vector5, matrix.as<FVector>() + i);
+                        sceVu0CopyVector(matrix.as<FVector>() + i, matrix.as<FVector>() + i2);
+                        sceVu0CopyVector(matrix.as<FVector>() + i2, vector5);
                     }
                 }
             }
         }
-        return i;
+        return count;
     }
 
     // GetFootPoly(float *, float, CCPoly *, float *, CCPoly *, int, int): it calls sceVu0CopyVector, CheckHits.

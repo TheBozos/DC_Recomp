@@ -17,8 +17,8 @@ namespace dc::game
     {
         Pointer<char> text = a0;
         Pointer<char> text2 = a1;
-        int i = 0;
-        int i2 = 0;
+        int count = 0;
+        int count2 = 0;
         for (;;)
         {
             int n = *text;
@@ -27,7 +27,7 @@ namespace dc::game
             loopTurned();
             if (int8_t(n) == 95 && text[1] == 95)
                 break;
-            i++;
+            count++;
             text++;
         }
         for (;;)
@@ -38,12 +38,12 @@ namespace dc::game
             loopTurned();
             if (int8_t(n) == 95 && text2[1] == 95)
                 break;
-            i2++;
+            count2++;
             text2++;
         }
-        if (i != i2)
+        if (count != count2)
             return 0;
-        for (int i3 = 0; turn(i3 < i); i3++)
+        for (int i = 0; turn(i < count); i++)
         {
             if (*a0 != *a1)
                 return 0;

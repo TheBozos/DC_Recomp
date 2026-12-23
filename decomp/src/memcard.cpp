@@ -1066,18 +1066,18 @@ namespace dc::game
             return;
         *source = {x2, y2, 24, 22};
         *dest = {x, y, 24, 22};
-        n = (alpha * 5 * 20) >> 7;
-        DrawMenu2DSprite(texture, dest, source, n);
-        DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n);
-        DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n);
+        int alpha2 = (alpha * 5 * 20) >> 7;
+        DrawMenu2DSprite(texture, dest, source, alpha2);
+        DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), alpha2);
+        DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), alpha2);
         int x3 = x + 24;
-        DrawMenu2DSprite(texture, Rect(x3, y, w, 22), Rect(x2 + 22, y2, 16, 22), n);
-        DrawMenu2DSprite(texture, Rect(x3, y3, w, h), Rect(x2 + 22, y2 + 22, 16, 20), n);
-        DrawMenu2DSprite(texture, Rect(x3, y4, w, 22), Rect(x2 + 22, y2 + 42, 16, 22), n);
+        DrawMenu2DSprite(texture, Rect(x3, y, w, 22), Rect(x2 + 22, y2, 16, 22), alpha2);
+        DrawMenu2DSprite(texture, Rect(x3, y3, w, h), Rect(x2 + 22, y2 + 22, 16, 20), alpha2);
+        DrawMenu2DSprite(texture, Rect(x3, y4, w, 22), Rect(x2 + 22, y2 + 42, 16, 22), alpha2);
         x3 += w;
-        DrawMenu2DSprite(texture, Rect(x3, y, 24, 22), Rect(x2 + 38, y2, 24, 22), n);
-        DrawMenu2DSprite(texture, Rect(x3, y3, 24, h), Rect(x2 + 38, y2 + 22, 24, 20), n);
-        DrawMenu2DSprite(texture, Rect(x3, y4, 24, 22), Rect(x2 + 38, y2 + 42, 24, 22), n);
+        DrawMenu2DSprite(texture, Rect(x3, y, 24, 22), Rect(x2 + 38, y2, 24, 22), alpha2);
+        DrawMenu2DSprite(texture, Rect(x3, y3, 24, h), Rect(x2 + 38, y2 + 22, 24, 20), alpha2);
+        DrawMenu2DSprite(texture, Rect(x3, y4, 24, 22), Rect(x2 + 38, y2 + 42, 24, 22), alpha2);
     }
 
     // DrawObjectVibe(int, int, CTexture *, CRect<i>, unsigned char, int): it calls cosf, sinf, fptosi,

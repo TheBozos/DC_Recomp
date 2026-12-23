@@ -564,11 +564,11 @@ namespace dc::game
                 world().sysCur.y = Float(y);
             }
             f = 3.0f;
-            int n = 128;
+            int alpha2 = 128;
             if (world().menuMove.step == 2)
-                n = alpha;
+                alpha2 = alpha;
             if (world().menuMove.message && menuCharaFrame().rootFrame)
-                DrawWorldMap(n);
+                DrawWorldMap(alpha2);
             break;
         }
         case 2:
@@ -623,8 +623,8 @@ namespace dc::game
             if (step != 4 || step != 2)
                 commonMenuMes3().fitToText = 0;
         }
-        int n = x + 26;
-        int n2 = y - 2;
+        int x3 = x + 26;
+        int y3 = y - 2;
         f = 1.0f;
         mode = world().menuMove.mode;
         if (mode != 5 && mode != 1)
@@ -652,7 +652,7 @@ namespace dc::game
                     if (mode == 2 || mode == 10 || !mode)
                     {
                         int w = fptosi(f);
-                        DrawMenuWaku(Float(n), Float(n2), w, 26, 0, world().stayTexture, 128);
+                        DrawMenuWaku(Float(x3), Float(y3), w, 26, 0, world().stayTexture, 128);
                         DrawMenuObjectVibe(x, y, 1, 64);
                     }
                 }

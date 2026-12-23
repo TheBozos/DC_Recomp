@@ -121,45 +121,45 @@ namespace dc::game
         Pointer<char> text(frame + 0xb0);
         World &w = world();
         uint32_t n = size;
-        int i = tree + size - 1;
+        int name2 = tree + size - 1;
         w.fileTree = Pointer<NameTree>(tree);
         *Pointer<uint32_t>(tree + 12) = 0;
         *Pointer<uint32_t>(tree + 8) = 0;
         *Pointer<uint32_t>(tree + 4) = 0;
         *Pointer<uint32_t>(tree) = tree + 16;
         *Pointer<uint8_t>(tree + 16) = 0;
-        int i2 = tree + 32;
+        int dataHead = tree + 32;
         w.fileCount = uint32_t(*index) >> 5;
         int fileCount = 0;
         for (;;)
         {
             if (fileCount >= w.fileCount)
             {
-                printf("file header size = %d\n", n - (i - i2));
+                printf("file header size = %d\n", n - (name2 - dataHead));
                 return;
             }
             loopTurned();
-            int n2 = index[fileCount * 8] + index.address;
-            Pointer<uint8_t> bytes(n2);
+            int address = index[fileCount * 8] + index.address;
+            Pointer<uint8_t> bytes(address);
             for (;;)
             {
-                int n3 = int8_t(*bytes);
-                if (!n3)
+                int n2 = int8_t(*bytes);
+                if (!n2)
                     break;
                 loopTurned();
-                if (int8_t(uint8_t(n3)) == 92)
+                if (int8_t(uint8_t(n2)) == 92)
                     *bytes = 47;
                 bytes++;
             }
-            bytes = Pointer<uint8_t>(n2);
+            bytes = Pointer<uint8_t>(address);
             Pointer<uint8_t> bytes2 = text.as<uint8_t>();
             Pointer<NameTree> fileTree = w.fileTree;
             for (;;)
             {
-                n2 = int8_t(*bytes);
-                if (n2 != 47 && n2)
+                address = int8_t(*bytes);
+                if (address != 47 && address)
                 {
-                    *bytes2 = n2;
+                    *bytes2 = address;
                     bytes++;
                     bytes2++;
                     loopTurned();
@@ -172,21 +172,21 @@ namespace dc::game
                     Pointer<NameTree> node = search_tree(fileTree, text);
                     if (!node)
                     {
-                        node = Pointer<NameTree>(i2);
-                        memset(i2, 0, 16);
-                        i2 += 16;
-                        i -= strlen(text) + 1;
-                        strcpy(i, text);
-                        node->name = i;
+                        node = Pointer<NameTree>(dataHead);
+                        memset(dataHead, 0, 16);
+                        dataHead += 16;
+                        name2 -= strlen(text) + 1;
+                        strcpy(name2, text);
+                        node->name = name2;
                         add_tree(fileTree, node);
                     }
                     fileTree = node;
                     bytes2 = text.as<uint8_t>();
                     if (!*bytes)
                     {
-                        node->dataHead = i2;
+                        node->dataHead = dataHead;
                         copy_data_head(node->dataHead, index + fileCount * 8);
-                        i2 += 20;
+                        dataHead += 20;
                         break;
                     }
                     bytes++;
@@ -357,20 +357,20 @@ namespace dc::game
         if (!edPtsBuffer)
             return 0;
         Pointer<int> words = edPtsBuffer + 4;
-        int n = mapPartsInfo.address;
+        int address = mapPartsInfo.address;
         for (;;)
         {
-            int n2 = *mapPartsInfo;
-            if (!n2)
+            int n = *mapPartsInfo;
+            if (!n)
                 break;
             loopTurned();
-            if (int8_t(n2) == 47)
-                n = int((mapPartsInfo + 1).address);
+            if (int8_t(n) == 47)
+                address = int((mapPartsInfo + 1).address);
             mapPartsInfo++;
         }
         for (int i = 0; turn(i < edPtsBuffer[1]); i++, words += 12)
         {
-            if (!strcmp(n, words))
+            if (!strcmp(address, words))
                 return edPtsBuffer.address + words[4];
         }
         return 0;
@@ -495,31 +495,31 @@ namespace dc::game
     {
         if (!readBuffer)
             return 0;
-        int n = a1.address;
+        int address = a1.address;
         for (;;)
         {
-            int n2 = *a1;
-            if (!n2)
+            int n = *a1;
+            if (!n)
                 break;
             loopTurned();
-            if (int8_t(n2) == 47)
-                n = int((a1 + 1).address);
+            if (int8_t(n) == 47)
+                address = int((a1 + 1).address);
             a1++;
         }
-        int i = readBuffer.address;
+        int address2 = readBuffer.address;
         for (;;)
         {
-            if (!*Pointer<uint8_t>(i))
+            if (!*Pointer<uint8_t>(address2))
                 return 0;
             loopTurned();
-            if (!strcasecmp(i, n))
+            if (!strcasecmp(address2, address))
                 break;
-            i += int(*Pointer<uint32_t>(i + 72));
+            address2 += int(*Pointer<uint32_t>(address2 + 72));
         }
-        n = i + *Pointer<uint32_t>(i + 64);
+        int n = address2 + *Pointer<uint32_t>(address2 + 64);
         if (!size)
             return n;
-        *size = *Pointer<uint32_t>(i + 68);
+        *size = *Pointer<uint32_t>(address2 + 68);
         return n;
     }
 
@@ -528,16 +528,16 @@ namespace dc::game
     {
         if (!a0)
             return 0;
-        int i = 0;
+        int count = 0;
         for (;;)
         {
             if (!*Pointer<uint8_t>(a0))
                 return 0;
             loopTurned();
-            if (a1 == i)
+            if (a1 == count)
                 break;
             a0 += int(*Pointer<uint32_t>(a0 + 72));
-            i++;
+            count++;
         }
         int n = a0 + *Pointer<uint32_t>(a0 + 64);
         if (out2)

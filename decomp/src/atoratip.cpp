@@ -245,17 +245,17 @@ namespace dc::game
         if (!partsInfo)
             return 0;
         int n = 1;
-        int i = 0;
+        int count = 0;
         for (;;)
         {
-            if (i >= 6)
+            if (count >= 6)
                 return n;
             loopTurned();
-            if (!(partsInfo + i * 32 + 36))
+            if (!(partsInfo + count * 32 + 36))
                 return n;
-            if (Pointer<EditPartPiece>(partsInfo + i * 32 + 36)->tipId >= 0 && !Member(EditPartPiece, got, uint32_t(partsInfo + i * 32 + 44)))
+            if (Pointer<EditPartPiece>(partsInfo + count * 32 + 36)->tipId >= 0 && !Member(EditPartPiece, got, uint32_t(partsInfo + count * 32 + 44)))
                 break;
-            i++;
+            count++;
         }
         return 0;
     }

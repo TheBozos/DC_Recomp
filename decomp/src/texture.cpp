@@ -75,30 +75,30 @@ namespace dc::game
         default:
             return;
         }
-        int i = 0;
-        int i2 = 0;
+        int count = 0;
+        int count2 = 0;
         int n2 = w;
         while (turn(n2 >= 2))
         {
             n2 = n2 >> 1;
-            i++;
+            count++;
         }
         n2 = 1;
-        for (int i3 = 0; turn(i3 < i); i3++)
+        for (int i = 0; turn(i < count); i++)
             n2 = n2 << 1;
         if (w != n2)
-            i++;
+            count++;
         n2 = h;
         while (turn(n2 >= 2))
         {
             n2 = n2 >> 1;
-            i2++;
+            count2++;
         }
         n2 = 1;
-        for (int i3 = 0; turn(i3 < i2); i3++)
+        for (int i = 0; turn(i < count2); i++)
             n2 = n2 << 1;
         if (h != n2)
-            i2++;
+            count2++;
         uint32_t n3 = w >> 6;
         if (int(n3) <= 0)
             n3 = 1;
@@ -164,7 +164,7 @@ namespace dc::game
                 if (n != 19)
                 {
                     texture->palette = 0;
-                    texture->tex0 = 0x400000000 | (uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(i) << 26) | (uint64_t(i2) << 30));
+                    texture->tex0 = 0x400000000 | (uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30));
                 }
                 else
                 {
@@ -175,13 +175,13 @@ namespace dc::game
                     memcpy(palette, clut.address, 1024);
                     vramEnd += 4;
                     self->bufUsed += 64;
-                    texture->tex0 = 0x2000000000000000 | (uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(i) << 26) | (uint64_t(i2) << 30) | 0x400000000 | (uint64_t(int(n5)) << 37));
+                    texture->tex0 = 0x2000000000000000 | (uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30) | 0x400000000 | (uint64_t(int(n5)) << 37));
                 }
             }
         }
         if (!mip)
         {
-            uint64_t n8 = uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(i) << 26) | (uint64_t(i2) << 30);
+            uint64_t n8 = uint64_t(int(n4)) | (uint64_t(int(n3)) << 14) | (uint64_t(n) << 20) | (uint64_t(count) << 26) | (uint64_t(count2) << 30);
             uint64_t n9 = 0x400000000;
             if (n == 19)
             {
@@ -191,7 +191,7 @@ namespace dc::game
             texture->tex0 = n9 | n8;
         }
         // The blocks' end rounded up to a page (32 blocks), the slot's first and end blocks stored.
-        i = vramEnd & 31;
+        int i = vramEnd & 31;
         if (vramEnd < 0 && i)
             i -= 32;
         if (i)

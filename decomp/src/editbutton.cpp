@@ -148,12 +148,12 @@ namespace dc::game
             int x2 = n + fptosi(scaled->x) - (w >> 1);
             int y = fptosi(scaled->y);
             int h = source->h;
-            int n2 = 128 - int(128.0 * Double(Float(int(30 - (world().drawOkFrames << 1)))) / 30.0);
-            if (n2 > 0)
+            int alpha = 128 - int(128.0 * Double(Float(int(30 - (world().drawOkFrames << 1)))) / 30.0);
+            if (alpha > 0)
             {
                 *dest = {x2, y + 352 - h - 2, w, h};
                 int vif1Packet = GetVif1Packet();
-                set2DSprite3(vif1Packet, world().editButtonTexture, dest, source, n2 & 255);
+                set2DSprite3(vif1Packet, world().editButtonTexture, dest, source, alpha & 255);
             }
         }
     }

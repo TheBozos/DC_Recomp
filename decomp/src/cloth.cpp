@@ -203,10 +203,10 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<GetPackFileExtFrame> getPackFileExtFrame(frame + 0x0);
         int i = 0;
-        int i2 = 0;
+        int count = 0;
         for (;; loopTurned())
         {
-            int packFile = GetPackFile3(a0, i2, AddressOf(getPackFileExtFrame, name), AddressOf(getPackFileExtFrame, size));
+            int packFile = GetPackFile3(a0, count, AddressOf(getPackFileExtFrame, name), AddressOf(getPackFileExtFrame, size));
             if (!packFile)
                 return i;
             Pointer<uint8_t> name = getPackFileExtFrame->name;
@@ -234,7 +234,7 @@ namespace dc::game
                 if (i >= a3)
                     return i;
             }
-            i2++;
+            count++;
         }
     }
 
@@ -246,16 +246,16 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         if (!SkipSpace2(inputText))
             return 0;
-        int i = 0;
+        int count = 0;
         int n;
         do
         {
-            n = i;
-            i++;
+            n = count;
+            count++;
         } while (turn(a1[n] >= 0));
-        for (int i2 = 0; turn(i2 < i - 1); i2++)
+        for (int i = 0; turn(i < count - 1); i++)
         {
-            int i3 = 0;
+            int i2 = 0;
             if (!SkipSpace2(inputText))
                 return 0;
             for (;; loopTurned())
@@ -266,65 +266,65 @@ namespace dc::game
                     return 0;
                 if (token == 44 || !CheckChar2(int8_t(token)))
                     break;
-                clothGetArgFrame->token[i3] = token;
-                i3++;
+                clothGetArgFrame->token[i2] = token;
+                i2++;
             }
-            clothGetArgFrame->token[i3] = 0;
-            if (a1[i2] != 2)
+            clothGetArgFrame->token[i2] = 0;
+            if (a1[i] != 2)
             {
-                i3 = 1;
-                if (a1[i2] != 1)
+                i2 = 1;
+                if (a1[i] != 1)
                 {
-                    if (a1[i2])
+                    if (a1[i])
                         return -1;
                     if (clothGetArgFrame->token[0] != 34)
                         return -1;
                     for (;; loopTurned())
                     {
-                        int token = clothGetArgFrame->token[i3];
+                        int token = clothGetArgFrame->token[i2];
                         if (token == 34)
                             break;
                         if (!token)
                             return -1;
-                        i3++;
+                        i2++;
                     }
-                    clothGetArgFrame->token[i3] = 0;
-                    strcpy(args[i2], AddressOf(clothGetArgFrame, token[1]));
+                    clothGetArgFrame->token[i2] = 0;
+                    strcpy(args[i], AddressOf(clothGetArgFrame, token[1]));
                 }
                 else
                 {
-                    i3 = 0;
+                    i2 = 0;
                     for (;;)
                     {
-                        int token = clothGetArgFrame->token[i3];
+                        int token = clothGetArgFrame->token[i2];
                         if (!token)
                             break;
                         loopTurned();
                         int n2 = int8_t(token);
                         if (n2 < 48 || n2 >= 58)
                             return -1;
-                        i3++;
+                        i2++;
                     }
                     int n2 = atoi(AddressOf(clothGetArgFrame, token[0]));
-                    *args[i2] = n2;
+                    *args[i] = n2;
                 }
             }
             else
             {
-                i3 = 0;
+                i2 = 0;
                 for (;;)
                 {
-                    int token = clothGetArgFrame->token[i3];
+                    int token = clothGetArgFrame->token[i2];
                     if (!token)
                         break;
                     loopTurned();
                     int n2 = int8_t(token);
                     if ((n2 < 48 || n2 >= 58) && n2 != 46 && n2 != 45)
                         return -1;
-                    i3++;
+                    i2++;
                 }
                 Float number = Float(atof(AddressOf(clothGetArgFrame, token[0])));
-                *args[i2] = number.bits;
+                *args[i] = number.bits;
             }
         }
         return 1;
@@ -338,7 +338,7 @@ namespace dc::game
         Pointer<uint8_t> bytes2(frame + 0x50);
         if (!SkipSpace2(inputText))
             return 0;
-        int i = 0;
+        int count = 0;
         for (;; loopTurned())
         {
             int token = *Pointer<uint8_t>(inputText->text + inputText->pos);
@@ -347,15 +347,15 @@ namespace dc::game
                 return 0;
             if (!CheckChar2(int8_t(token)))
                 break;
-            Pointer<ClothSearchCommandFrame>(i + bytes.address)->word[0] = token;
-            i++;
+            Pointer<ClothSearchCommandFrame>(count + bytes.address)->word[0] = token;
+            count++;
         }
-        Pointer<ClothSearchCommandFrame>(i + bytes.address)->word[0] = 0;
-        for (int i2 = 0; turn(i2 < 9); i2++)
+        Pointer<ClothSearchCommandFrame>(count + bytes.address)->word[0] = 0;
+        for (int i = 0; turn(i < 9); i++)
         {
-            if (!strcmp(Command_2[i2 * 17], bytes2))
+            if (!strcmp(Command_2[i * 17], bytes2))
             {
-                *out = i2;
+                *out = i;
                 return 1;
             }
         }

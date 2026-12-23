@@ -257,63 +257,63 @@ namespace dc::game
         Pointer<FVector> delta2(frame + 0x70a0);
         Pointer<FVector> normal(frame + 0x70b0);
         int vertexOffset = mdtHeader.address + mdtHeader->vertexOffset;
-        int n = *Pointer<uint32_t>(mdtHeader.address + mdtHeader->polygonOffset + 8);
-        int i = mdtHeader.address + mdtHeader->polygonOffset + 16;
-        int i2 = 0;
-        for (int i3 = 0; turn(i3 < n); i3++)
+        int count = *Pointer<uint32_t>(mdtHeader.address + mdtHeader->polygonOffset + 8);
+        int address = mdtHeader.address + mdtHeader->polygonOffset + 16;
+        int count2 = 0;
+        for (int i = 0; turn(i < count); i++)
         {
-            int n2 = *Pointer<uint32_t>(i + 4);
-            i += 12;
-            for (int i4 = 0; turn(i4 < n2 / 3); i4++)
+            int n = *Pointer<uint32_t>(address + 4);
+            address += 12;
+            for (int i2 = 0; turn(i2 < n / 3); i2++)
             {
-                sceVu0SubVector(delta, vertexOffset + (*Pointer<uint32_t>(i + 12) << 4), vertexOffset + (*Pointer<uint32_t>(i) << 4));
-                sceVu0SubVector(delta2, vertexOffset + (*Pointer<uint32_t>(i + 24) << 4), vertexOffset + (*Pointer<uint32_t>(i) << 4));
+                sceVu0SubVector(delta, vertexOffset + (*Pointer<uint32_t>(address + 12) << 4), vertexOffset + (*Pointer<uint32_t>(address) << 4));
+                sceVu0SubVector(delta2, vertexOffset + (*Pointer<uint32_t>(address + 24) << 4), vertexOffset + (*Pointer<uint32_t>(address) << 4));
                 sceVu0OuterProduct(normal, delta, delta2);
-                int direction = (i2 << 4) + bytes.address + 12432;
+                int direction = (count2 << 4) + bytes.address + 12432;
                 sceVu0Normalize(direction, normal);
-                sceVu0CopyVector(((i2 + 1) << 4) + bytes.address + 12432, direction);
-                sceVu0CopyVector(((i2 + 2) << 4) + bytes.address + 12432, direction);
-                shadowEdge[i2].from = *Pointer<uint16_t>(i);
-                Member(ShadowEdge, to, frame + 0x92 + i2 * 12) = *Pointer<uint16_t>(i + 12);
-                Member(ShadowEdge, matched, frame + 0x94 + i2 * 12) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + i2 * 12) = Pointer<int>(i + 8);
-                *Pointer<uint32_t>(i + 8) = 0;
-                int n3 = (i2 + 1) * 12;
-                Pointer<ShadowEdge>(n3 + bytes.address + 144)->from = *Pointer<uint16_t>(i + 12);
-                Member(ShadowEdge, to, frame + 0x92 + n3) = *Pointer<uint16_t>(i + 24);
+                sceVu0CopyVector(((count2 + 1) << 4) + bytes.address + 12432, direction);
+                sceVu0CopyVector(((count2 + 2) << 4) + bytes.address + 12432, direction);
+                shadowEdge[count2].from = *Pointer<uint16_t>(address);
+                Member(ShadowEdge, to, frame + 0x92 + count2 * 12) = *Pointer<uint16_t>(address + 12);
+                Member(ShadowEdge, matched, frame + 0x94 + count2 * 12) = 0;
+                Member(ShadowEdge, flagAddr, frame + 0x98 + count2 * 12) = Pointer<int>(address + 8);
+                *Pointer<uint32_t>(address + 8) = 0;
+                int n2 = (count2 + 1) * 12;
+                Pointer<ShadowEdge>(n2 + bytes.address + 144)->from = *Pointer<uint16_t>(address + 12);
+                Member(ShadowEdge, to, frame + 0x92 + n2) = *Pointer<uint16_t>(address + 24);
+                Member(ShadowEdge, matched, frame + 0x94 + n2) = 0;
+                Member(ShadowEdge, flagAddr, frame + 0x98 + n2) = Pointer<int>(address + 20);
+                *Pointer<uint32_t>(address + 20) = 0;
+                int from = int16_t(*Pointer<uint16_t>(address + 24));
+                int n3 = (count2 + 2) * 12;
+                Pointer<ShadowEdge>(n3 + bytes.address + 144)->from = from;
+                int to = int16_t(*Pointer<uint16_t>(address));
+                Member(ShadowEdge, to, frame + 0x92 + n3) = to;
                 Member(ShadowEdge, matched, frame + 0x94 + n3) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + n3) = Pointer<int>(i + 20);
-                *Pointer<uint32_t>(i + 20) = 0;
-                int from = int16_t(*Pointer<uint16_t>(i + 24));
-                int n4 = (i2 + 2) * 12;
-                Pointer<ShadowEdge>(n4 + bytes.address + 144)->from = from;
-                int to = int16_t(*Pointer<uint16_t>(i));
-                Member(ShadowEdge, to, frame + 0x92 + n4) = to;
-                Member(ShadowEdge, matched, frame + 0x94 + n4) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + n4) = Pointer<int>(i + 32);
-                *Pointer<uint32_t>(i + 32) = 0;
-                i2 += 3;
-                if (i2 >= 1021)
+                Member(ShadowEdge, flagAddr, frame + 0x98 + n3) = Pointer<int>(address + 32);
+                *Pointer<uint32_t>(address + 32) = 0;
+                count2 += 3;
+                if (count2 >= 1021)
                 {
-                    printf("shadow initialize failed\n", frame + 0x98, to, n4, from, n3);
+                    printf("shadow initialize failed\n", frame + 0x98, to, n3, from, n2);
                     for (;;)
                         loopTurned();
                 }
-                i += 36;
+                address += 36;
             }
         }
-        for (int i3 = 0; turn(i3 < i2 - 1); i3++)
+        for (int i = 0; turn(i < count2 - 1); i++)
         {
-            if (!Member(ShadowEdge, matched, frame + 0x94 + i3 * 12))
+            if (!Member(ShadowEdge, matched, frame + 0x94 + i * 12))
             {
-                for (int i4 = i3 + 1; turn(i4 < i2); i4++)
+                for (int i2 = i + 1; turn(i2 < count2); i2++)
                 {
-                    if (!Member(ShadowEdge, matched, frame + 0x94 + i4 * 12) && shadowEdge[i3].from == Member(ShadowEdge, to, frame + 0x92 + i4 * 12) && Member(ShadowEdge, to, frame + 0x92 + i3 * 12) == shadowEdge[i4].from && DistVector2((i3 << 4) + bytes.address + 12432, (i4 << 4) + bytes.address + 12432) < 0.0008f)
+                    if (!Member(ShadowEdge, matched, frame + 0x94 + i2 * 12) && shadowEdge[i].from == Member(ShadowEdge, to, frame + 0x92 + i2 * 12) && Member(ShadowEdge, to, frame + 0x92 + i * 12) == shadowEdge[i2].from && DistVector2((i << 4) + bytes.address + 12432, (i2 << 4) + bytes.address + 12432) < 0.0008f)
                     {
-                        Member(ShadowEdge, matched, frame + 0x94 + i3 * 12) = 1;
-                        *Member(ShadowEdge, flagAddr, frame + 0x98 + i3 * 12) = 1;
-                        Member(ShadowEdge, matched, frame + 0x94 + i4 * 12) = 1;
-                        *Member(ShadowEdge, flagAddr, frame + 0x98 + i4 * 12) = 1;
+                        Member(ShadowEdge, matched, frame + 0x94 + i * 12) = 1;
+                        *Member(ShadowEdge, flagAddr, frame + 0x98 + i * 12) = 1;
+                        Member(ShadowEdge, matched, frame + 0x94 + i2 * 12) = 1;
+                        *Member(ShadowEdge, flagAddr, frame + 0x98 + i2 * 12) = 1;
                         break;
                     }
                 }

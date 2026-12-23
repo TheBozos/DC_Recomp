@@ -96,38 +96,38 @@ namespace dc::game
     // CEditArea::GetPartsRect(CRect<i> &, int *, int): it calls CEditArea::GetPartsID.
     DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (Pointer<CEditArea> self, Pointer<IntRect> intRect, Pointer<int> a2, int a3))
     {
-        int i2 = 0;
+        int count = 0;
         for (int width = intRect->x; turn(width < intRect->x + intRect->w); width++)
         {
             for (int height = intRect->y; turn(height < intRect->y + intRect->h); height++)
             {
-                if (i2 >= a3)
+                if (count >= a3)
                     break;
                 int partsID = CEditArea_GetPartsID(self, width, height);
                 if (partsID >= 0)
                 {
-                    if (!i2)
+                    if (!count)
                     {
-                        a2[i2] = partsID;
-                        i2++;
+                        a2[count] = partsID;
+                        count++;
                     }
                     else
                     {
                         int flag = 0;
-                        for (int i3 = 0; turn(i3 < i2); i3++)
+                        for (int i = 0; turn(i < count); i++)
                         {
-                            if (partsID == a2[i3])
+                            if (partsID == a2[i])
                                 flag = 1;
                         }
                         if (!flag)
                         {
-                            a2[i2] = partsID;
-                            i2++;
+                            a2[count] = partsID;
+                            count++;
                         }
                     }
                 }
             }
         }
-        return i2;
+        return count;
     }
 }

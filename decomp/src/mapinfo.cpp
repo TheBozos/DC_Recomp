@@ -168,15 +168,15 @@ namespace dc::game
             CFrame_construct(bytes.address + kFrames[int(n)]);
             n++;
         }
-        int i = 0;
+        int count = 0;
         for (int mapRecordCount = 0; turn(mapRecordCount < w.mapRecordCount); mapRecordCount++, mapRecords++)
         {
             if (mapRecords->kind == 7)
             {
-                cameraBox[i].id = mapRecords->id;
+                cameraBox[count].id = mapRecords->id;
                 Pointer<CFrame> frame2(mapRecords->frame);
-                sceVu0CopyVector(i * 752 + bytes.address + 864, AddressOf(mapRecords, low));
-                sceVu0CopyVector(i * 752 + bytes.address + 848, AddressOf(mapRecords, params));
+                sceVu0CopyVector(count * 752 + bytes.address + 864, AddressOf(mapRecords, low));
+                sceVu0CopyVector(count * 752 + bytes.address + 848, AddressOf(mapRecords, params));
                 sceVu0UnitMatrix(matrix);
                 if (frame2)
                 {
@@ -185,13 +185,13 @@ namespace dc::game
                         CFrame_GetLWMatrix(frame2, matrix);
                 }
                 sceVu0MulMatrix(matrix, matrix, AddressOf(mapRecords, matrix[0]));
-                CFrame_SetTransMatrix(i * 752 + bytes.address + 240, matrix);
-                i++;
-                if (i >= 8)
+                CFrame_SetTransMatrix(count * 752 + bytes.address + 240, matrix);
+                count++;
+                if (count >= 8)
                     break;
             }
         }
-        if (i <= 0)
+        if (count <= 0)
             return;
         int interiorCameraFrame = 0;
         if (!w.cameraPosCountStarted)
@@ -199,19 +199,19 @@ namespace dc::game
             w.cameraPosCount = 0;
             w.cameraPosCountStarted = 1;
         }
-        for (int i2 = 0; turn(i2 < i); i2++)
+        for (int i = 0; turn(i < count); i++)
         {
-            if (!cameraBox[i2].id)
-                interiorCameraFrame = int((cameraBox + i2).address);
+            if (!cameraBox[i].id)
+                interiorCameraFrame = int((cameraBox + i).address);
             else
             {
-                int inverseMatrix = CFrame_GetInverseMatrix(i2 * 752 + bytes.address + 240);
+                int inverseMatrix = CFrame_GetInverseMatrix(i * 752 + bytes.address + 240);
                 position->w = 1.0f;
                 sceVu0ApplyMatrix(transformed, inverseMatrix, position);
                 Float x = transformed->x;
-                if (x >= cameraBox[i2].boxMin.x && transformed->y >= cameraBox[i2].boxMin.y && transformed->z >= cameraBox[i2].boxMin.z && x <= cameraBox[i2].boxMax.x && transformed->y <= cameraBox[i2].boxMax.y && transformed->z <= cameraBox[i2].boxMax.z)
+                if (x >= cameraBox[i].boxMin.x && transformed->y >= cameraBox[i].boxMin.y && transformed->z >= cameraBox[i].boxMin.z && x <= cameraBox[i].boxMax.x && transformed->y <= cameraBox[i].boxMax.y && transformed->z <= cameraBox[i].boxMax.z)
                 {
-                    interiorCameraFrame = int((cameraBox + i2).address);
+                    interiorCameraFrame = int((cameraBox + i).address);
                     break;
                 }
             }
@@ -424,18 +424,18 @@ namespace dc::game
     DC_FUNCTION(0x19f930, "GetFuncPoint__FiPUiP16EPARTS_FUNC_DATA", int, GetFuncPoint, (int frame2, Pointer<PtsPart> ptsPart, Pointer<EditPartFunction> editPartFunction))
     {
         int infoOffset = ptsPart->infoOffset;
-        int i = ptsPart.address + infoOffset + Pointer<PtsInfo>(ptsPart.address + infoOffset)->functions.address;
-        int i2 = 0;
+        int address = ptsPart.address + infoOffset + Pointer<PtsInfo>(ptsPart.address + infoOffset)->functions.address;
+        int count = 0;
         for (;;)
         {
             int functionCount = Pointer<PtsInfo>(ptsPart.address + infoOffset)->functionCount;
-            if (i2 >= functionCount)
+            if (count >= functionCount)
                 return functionCount;
             loopTurned();
-            copyBlock(editPartFunction, i, 192, 8);
-            i += 192;
+            copyBlock(editPartFunction, address, 192, 8);
+            address += 192;
             editPartFunction->frame = frame2;
-            i2++;
+            count++;
             editPartFunction++;
         }
     }

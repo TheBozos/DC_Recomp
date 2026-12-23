@@ -839,9 +839,9 @@ namespace dc::game
         {
             if (self->areas[area])
             {
-                int polyCount2 = CEditArea_PickUpPoly2(self->areas[area], i2, boxCorners);
-                i2 += polyCount2 * 80;
-                i += polyCount2;
+                int polyCount = CEditArea_PickUpPoly2(self->areas[area], i2, boxCorners);
+                i2 += polyCount * 80;
+                i += polyCount;
             }
         }
         return i;
@@ -867,9 +867,9 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x90);
         int i = 0;
-        int i2 = n1_Alloc;
+        int n1_Alloc2 = n1_Alloc;
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
-        for (int i3 = 0; turn(i3 < 128 && a3 & 2); i3++, mapParts++)
+        for (int i2 = 0; turn(i2 < 128 && a3 & 2); i2++, mapParts++)
         {
             if (mapParts->index >= 0)
             {
@@ -880,8 +880,8 @@ namespace dc::game
                     Pointer<CFrame> collisionFrame = mapParts->collisionFrame2;
                     if (collisionFrame && CMapParts_CheckBox(mapParts, boxCorners))
                     {
-                        int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                        i2 += polyCount * 80;
+                        int polyCount = CFrame_PickUpNearPoly(collisionFrame, n1_Alloc2, boxCorners);
+                        n1_Alloc2 += polyCount * 80;
                         i += polyCount;
                     }
                 }
@@ -899,8 +899,8 @@ namespace dc::game
                     collisionFrame = self->moreParts[morePart].collisionFrame2;
                     if (collisionFrame && CMapParts_CheckBox(AddressOf(self, moreParts[morePart]), boxCorners))
                     {
-                        int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                        i2 += polyCount * 80;
+                        int polyCount = CFrame_PickUpNearPoly(collisionFrame, n1_Alloc2, boxCorners);
+                        n1_Alloc2 += polyCount * 80;
                         i += polyCount;
                     }
                 }
@@ -912,7 +912,7 @@ namespace dc::game
             {
                 sceVu0AddVector(vector, boxCorners, boxCorners + 16);
                 sceVu0ScaleVector(vector, vector, 0.5f);
-                i += CEditArea_PickUpPoly3(self->areas[area], i2, vector->x, vector->y, vector->z);
+                i += CEditArea_PickUpPoly3(self->areas[area], n1_Alloc2, vector->x, vector->y, vector->z);
             }
         }
         return i;

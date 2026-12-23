@@ -142,9 +142,9 @@ namespace dc::game
             effectParam->alpha = 0.5f;
             Float f = 0.2f * *dir;
             Float f2 = 0.2f * dir[2];
-            int n = rand();
+            int roll = rand();
             Float f3 = dir[1];
-            Float f4 = 0.1f * f3 * (1.0f + Float(n) / 2.1474836e+09f);
+            Float f4 = 0.1f * f3 * (1.0f + Float(roll) / 2.1474836e+09f);
             Float f5 = f4 + 0.5f * (*dir + dir[2]);
             f3 += f4;
             effectParam->velX = f * Float(rand()) / 2.1474836e+09f - 0.5f * f;
@@ -217,10 +217,10 @@ namespace dc::game
             self->frame = 0;
             self->active = 0;
         }
-        int n = int(AddressOf(self, position).address);
-        sceVu0AddVector(n, n, AddressOf(self, velocity));
-        n = int(AddressOf(self, velocity).address);
-        sceVu0AddVector(n, n, AddressOf(self, acceleration));
+        int address = int(AddressOf(self, position).address);
+        sceVu0AddVector(address, address, AddressOf(self, velocity));
+        address = int(AddressOf(self, velocity).address);
+        sceVu0AddVector(address, address, AddressOf(self, acceleration));
         if (self->posWaveFlags & 1)
         {
             Float frame = Float(self->frame);
@@ -413,8 +413,8 @@ namespace dc::game
             effectDrawFrame->worldCorners[3].z += f4;
             for (int i = 0; turn(i < 4); i++)
             {
-                int n = (i << 4) + bytes.address;
-                if (!MGRotTransPers(n + 96, n + 160, 0))
+                int address = (i << 4) + bytes.address;
+                if (!MGRotTransPers(address + 96, address + 160, 0))
                     return;
             }
         }
@@ -502,8 +502,8 @@ namespace dc::game
         depthOfFieldFrame->points[3].z = 20.0f + a0[1];
         for (int point = 0; turn(point < 4); point++)
         {
-            int n = point * 16 + values.address + 224;
-            sceVu0ApplyMatrix(n, AddressOf(g_mgRenderInfo, projection3D), n);
+            int address = point * 16 + values.address + 224;
+            sceVu0ApplyMatrix(address, AddressOf(g_mgRenderInfo, projection3D), address);
             Float w = depthOfFieldFrame->points[point].z / depthOfFieldFrame->points[point].w;
             *Pointer<uint32_t>(point * 16 + values.address + 232) = w.bits;
             *Pointer<uint32_t>(point * 16 + values.address + 296) = fptosi(w);

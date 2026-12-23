@@ -414,9 +414,9 @@ namespace dc::game
             self->shadowMotionTypes[motionType] = nullptr;
             self->motionKeyStart[motionType] = -1;
             self->motionKeyEnd[motionType] = -1;
-            int n = self.address + (motionType << 7);
-            memset(n + 1056, 0, 128);
-            memset(n + 2080, 0, 128);
+            int address = self.address + (motionType << 7);
+            memset(address + 1056, 0, 128);
+            memset(address + 2080, 0, 128);
         }
         self->bodyRadius = 7.0f;
         self->shopTalkScale = 17.0f;
@@ -747,9 +747,9 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x0);
         int i = 0;
         int i2 = 0;
-        int i3 = 0;
-        int i4 = 0;
-        int i5 = 0;
+        int count = 0;
+        int count2 = 0;
+        int count3 = 0;
         int i6 = 0;
         int i7 = 0;
         int i8 = 0;
@@ -759,13 +759,13 @@ namespace dc::game
             scissiorFrame->depthA[i9] = matrix2.as<FVector>()[i9].z - z;
             scissiorFrame->depthB[i9] = matrix3.as<FVector>()[i9].z - z;
             if (scissiorFrame->depthA[i9] <= 0.0f)
-                i4++;
+                count2++;
             else
                 i2++;
             if (scissiorFrame->depthB[i9] <= 0.0f)
-                i5++;
+                count3++;
             else
-                i3++;
+                count++;
         }
         Float depthA = scissiorFrame->depthA[1];
         Float depthA2 = scissiorFrame->depthA[0] * depthA;
@@ -970,7 +970,7 @@ namespace dc::game
                 }
             }
             else
-                printf("%d*******\n", n, i4, i5, i6, i7, i8, i9);
+                printf("%d*******\n", n, count2, count3, i6, i7, i8, i9);
             if (!i)
             {
                 for (int i10 = 0; turn(i10 < 5); i10++)

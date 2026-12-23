@@ -563,24 +563,24 @@ namespace dc::game
         Pointer<uint8_t> bytes2(frame + 0x50);
         if (!SkipSpace(inputText))
             return 0;
-        int i = 0;
+        int count = 0;
         for (;; loopTurned())
         {
             int c = *Pointer<uint8_t>(inputText->text + inputText->pos);
             inputText->pos++;
-            if (inputText->size < inputText->pos && !i)
+            if (inputText->size < inputText->pos && !count)
                 return 0;
             if (!CheckChar(int8_t(c)))
                 break;
-            Pointer<InfoSearchCommandFrame>(i + bytes.address)->word[0] = c;
-            i++;
+            Pointer<InfoSearchCommandFrame>(count + bytes.address)->word[0] = c;
+            count++;
         }
-        Pointer<InfoSearchCommandFrame>(i + bytes.address)->word[0] = 0;
-        for (int i2 = 0; turn(i2 < 19); i2++)
+        Pointer<InfoSearchCommandFrame>(count + bytes.address)->word[0] = 0;
+        for (int i = 0; turn(i < 19); i++)
         {
-            if (!strcmp(Command[i2].name, bytes2))
+            if (!strcmp(Command[i].name, bytes2))
             {
-                *out = i2;
+                *out = i;
                 return 1;
             }
         }
@@ -1674,7 +1674,7 @@ namespace dc::game
         if (!SkipSpace3(self))
             return 0;
         int i = 0;
-        int i2 = 0;
+        int count = 0;
         for (;;)
         {
             int name = uint8_t(self->script[self->readPos]);
@@ -1698,7 +1698,7 @@ namespace dc::game
             {
                 scriptCallFunctionFrame->name[i] = 0;
                 i++;
-                i2++;
+                count++;
                 loopTurned();
             }
         }
@@ -1720,15 +1720,15 @@ namespace dc::game
         for (i = 0; turn(words[i + 1] >= 0); i++)
         {
         }
-        if (i != i2 || i2 >= 24)
+        if (i != count || count >= 24)
             return -1;
         i = 0;
         Pointer<Float> argPlaces(self.address + self->bufferUsed + 24);
-        int i3 = frame + 0x80;
+        int i2 = frame + 0x80;
         int argPlace = 0;
         for (;;)
         {
-            if (argPlace >= i2)
+            if (argPlace >= count)
             {
                 *out = callAt<int>(words[25], frame + 0x280);
                 return 1;
@@ -1737,22 +1737,22 @@ namespace dc::game
             int strlen2 = 0;
             do
             {
-                bytes = Pointer<uint8_t>(i3);
-                i3++;
+                bytes = Pointer<uint8_t>(i2);
+                i2++;
             } while (turn(*bytes));
             scriptCallFunctionFrame->argPlaces[argPlace] = argPlaces;
             switch (words[argPlace + 1])
             {
             case 0:
-                strcpy(argPlaces, i3);
-                strlen2 = ((strlen(i3) >> 2) + 1) << 2;
+                strcpy(argPlaces, i2);
+                strlen2 = ((strlen(i2) >> 2) + 1) << 2;
                 break;
             case 1:
-                argPlaces->bits = atoi(i3);
+                argPlaces->bits = atoi(i2);
                 strlen2 = 4;
                 break;
             case 2:
-                *argPlaces = Float(atof(i3));
+                *argPlaces = Float(atof(i2));
                 strlen2 = 4;
                 break;
             }
@@ -2074,18 +2074,18 @@ namespace dc::game
         Pointer<MdtTriangles> triangles(mdt.address + mdt->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
         Pointer<CollisionPolyBox> polyList(CDataAlloc2_1_Alloc(dataAlloc2, triangles->count * sizeof(CollisionPolyBox) >> 4));
-        int i = 0;
+        int count = 0;
         for (;;)
         {
             int polyCount = triangles->count;
-            if (uint32_t(i) >= uint32_t(polyCount))
+            if (uint32_t(count) >= uint32_t(polyCount))
             {
                 operator_new2->polyList = polyList;
                 operator_new2->polyCount = polyCount;
                 return operator_new2;
             }
             loopTurned();
-            Pointer<CollisionPolyBox> polyBox = polyList + i;
+            Pointer<CollisionPolyBox> polyBox = polyList + count;
             for (int corner = 0; corner < 3; corner++)
                 polyBox->poly.vertices[corner] = vertices[triangle->corners[corner]];
             Pointer<FVector> corner = AddressOf(polyBox, poly.vertices[0]);
@@ -2098,7 +2098,7 @@ namespace dc::game
             triangle++;
             VectorMaxMin2(AddressOf(polyBox, box.maxX), AddressOf(polyBox, box.minX), corner, corner2, corner3);
             PlaneNormal(AddressOf(polyBox, poly.normal), corner, corner2, corner3);
-            i++;
+            count++;
         }
     }
 
@@ -2221,11 +2221,11 @@ namespace dc::game
     {
         CDataAlloc_1_1690000_Align64(self);
         int used = self->used;
-        int n = self.address + (used << 4);
+        int address = self.address + (used << 4);
         self->used = used + size;
         used = self->used;
         if (used < 1690000)
-            return n;
+            return address;
         printf("Alocation Error! %d/%d\n", used, 1690000);
         for (;;)
             loopTurned();
@@ -2296,20 +2296,20 @@ namespace dc::game
                 if (link >= rows)
                     break;
                 loopTurned();
-                int n = link + 1;
-                int n2 = link - 1;
+                int place = link + 1;
+                int place2 = link - 1;
                 int columns = point + 1;
-                if (n2 > 0)
+                if (place2 > 0)
                 {
-                    sceVu0SubVector(delta, AddressOf(self, pos[link].points[point]), AddressOf(self, pos[n2].points[point]));
+                    sceVu0SubVector(delta, AddressOf(self, pos[link].points[point]), AddressOf(self, pos[place2].points[point]));
                 }
-                else if (n >= rows)
+                else if (place >= rows)
                 {
-                    sceVu0SubVector(delta, AddressOf(self, pos[link].points[point]), AddressOf(self, pos[n2].points[point]));
+                    sceVu0SubVector(delta, AddressOf(self, pos[link].points[point]), AddressOf(self, pos[place2].points[point]));
                 }
                 else
                 {
-                    sceVu0SubVector(delta, AddressOf(self, pos[link].points[point]), AddressOf(self, pos[n].points[point]));
+                    sceVu0SubVector(delta, AddressOf(self, pos[link].points[point]), AddressOf(self, pos[place].points[point]));
                 }
                 self->links[link].points[point].x = vuabs(delta);
                 if (columns >= self->columns)
@@ -2330,9 +2330,9 @@ namespace dc::game
         uint32_t vertexOffset = mdtHeader.address + mdtHeader->vertexOffset;
         uint32_t vectorTableOffset = mdtHeader.address + mdtHeader->vectorTableOffset;
         uint32_t recordTableOffset = mdtHeader.address + mdtHeader->recordTableOffset;
-        uint32_t n = mdtHeader.address + mdtHeader->polygonOffset + 16;
-        uint32_t n2 = *Pointer<uint32_t>(mdtHeader.address + mdtHeader->polygonOffset + 8);
-        uint32_t n3 = 0;
+        uint32_t address = mdtHeader.address + mdtHeader->polygonOffset + 16;
+        uint32_t count = *Pointer<uint32_t>(mdtHeader.address + mdtHeader->polygonOffset + 8);
+        uint32_t count2 = 0;
         int rows = 0;
         for (;;)
         {
@@ -2349,24 +2349,24 @@ namespace dc::game
                 if (i >= columns)
                     break;
                 loopTurned();
-                uint32_t n4 = i + rows * columns;
-                sceVu0CopyVector(AddressOf(self, pos[rows].points[i]), vertexOffset + (n4 << 4));
-                Pointer<int> words(n);
-                for (int i2 = 0; turn(i2 < int(n2)); i2++)
+                uint32_t n = i + rows * columns;
+                sceVu0CopyVector(AddressOf(self, pos[rows].points[i]), vertexOffset + (n << 4));
+                Pointer<int> words(address);
+                for (int i2 = 0; turn(i2 < int(count)); i2++)
                 {
-                    int n5 = words[1];
+                    int count3 = words[1];
                     memcpy(AddressOf(self, material), recordTableOffset + words[2] * 96, 96);
                     Pointer<int> words2(int((words + 3).address));
-                    for (int i3 = 0; turn(i3 < n5); i3++)
+                    for (int i3 = 0; turn(i3 < count3); i3++)
                     {
-                        if (*words2 == n4)
+                        if (*words2 == n)
                         {
-                            n3++;
+                            count2++;
                             sceVu0CopyVector(AddressOf(self, texCoords[rows].points[i]), vectorTableOffset + (words2[2] << 4));
                         }
                         words2 += 3;
                     }
-                    words = Pointer<int>(int((words + 3).address) + n5 * 12);
+                    words = Pointer<int>(int((words + 3).address) + count3 * 12);
                 }
                 i++;
             }
@@ -2545,38 +2545,38 @@ namespace dc::game
             out[n + 8 + 1] = 4;
             out[n + 8 + 2] = 0;
             out[n + 8 + 3] = 0;
-            int i2 = int((out + (n + 12)).address);
+            int address = int((out + (n + 12)).address);
             int n2 = columns << 5;
-            int i3 = i2 + n2;
-            int i4 = i3 + n2;
+            int address2 = address + n2;
+            int address3 = address2 + n2;
             if (self->rowFlipped[i])
             {
-                for (int i5 = 0; turn(i5 < (columns * 2) >> 1); i5++)
+                for (int i2 = 0; turn(i2 < (columns * 2) >> 1); i2++)
                 {
-                    *Pointer<Quad>(i2) = *AddressOf(self, pos[i + 1].points[i5]).as<Quad>();
-                    *Pointer<Quad>(i3) = *AddressOf(self, normals[i + 1].points[i5]).as<Quad>();
-                    *Pointer<Quad>(i4) = *AddressOf(self, texCoords[i + 1].points[i5]).as<Quad>();
-                    *Pointer<Quad>(i2 + 16) = *AddressOf(self, pos[i].points[i5]).as<Quad>();
-                    i2 += 32;
-                    *Pointer<Quad>(i3 + 16) = *AddressOf(self, normals[i].points[i5]).as<Quad>();
-                    i3 += 32;
-                    *Pointer<Quad>(i4 + 16) = *AddressOf(self, texCoords[i].points[i5]).as<Quad>();
-                    i4 += 32;
+                    *Pointer<Quad>(address) = *AddressOf(self, pos[i + 1].points[i2]).as<Quad>();
+                    *Pointer<Quad>(address2) = *AddressOf(self, normals[i + 1].points[i2]).as<Quad>();
+                    *Pointer<Quad>(address3) = *AddressOf(self, texCoords[i + 1].points[i2]).as<Quad>();
+                    *Pointer<Quad>(address + 16) = *AddressOf(self, pos[i].points[i2]).as<Quad>();
+                    address += 32;
+                    *Pointer<Quad>(address2 + 16) = *AddressOf(self, normals[i].points[i2]).as<Quad>();
+                    address2 += 32;
+                    *Pointer<Quad>(address3 + 16) = *AddressOf(self, texCoords[i].points[i2]).as<Quad>();
+                    address3 += 32;
                 }
             }
             else
             {
-                for (int i5 = 0; turn(i5 < (columns * 2) >> 1); i5++)
+                for (int i2 = 0; turn(i2 < (columns * 2) >> 1); i2++)
                 {
-                    *Pointer<Quad>(i2) = *AddressOf(self, pos[i].points[i5]).as<Quad>();
-                    *Pointer<Quad>(i3) = *AddressOf(self, normals[i].points[i5]).as<Quad>();
-                    *Pointer<Quad>(i4) = *AddressOf(self, texCoords[i].points[i5]).as<Quad>();
-                    *Pointer<Quad>(i2 + 16) = *AddressOf(self, pos[i + 1].points[i5]).as<Quad>();
-                    i2 += 32;
-                    *Pointer<Quad>(i3 + 16) = *AddressOf(self, normals[i + 1].points[i5]).as<Quad>();
-                    i3 += 32;
-                    *Pointer<Quad>(i4 + 16) = *AddressOf(self, texCoords[i + 1].points[i5]).as<Quad>();
-                    i4 += 32;
+                    *Pointer<Quad>(address) = *AddressOf(self, pos[i].points[i2]).as<Quad>();
+                    *Pointer<Quad>(address2) = *AddressOf(self, normals[i].points[i2]).as<Quad>();
+                    *Pointer<Quad>(address3) = *AddressOf(self, texCoords[i].points[i2]).as<Quad>();
+                    *Pointer<Quad>(address + 16) = *AddressOf(self, pos[i + 1].points[i2]).as<Quad>();
+                    address += 32;
+                    *Pointer<Quad>(address2 + 16) = *AddressOf(self, normals[i + 1].points[i2]).as<Quad>();
+                    address2 += 32;
+                    *Pointer<Quad>(address3 + 16) = *AddressOf(self, texCoords[i + 1].points[i2]).as<Quad>();
+                    address3 += 32;
                 }
             }
             out[n + 3] |= (columns * 6 + 2) << 16;

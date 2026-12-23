@@ -62,13 +62,13 @@ namespace dc::game
     // int CDngStatusData::GetLiveUnit(): the characters alive.
     DC_FUNCTION(0x1bdcf0, "GetLiveUnit__14CDngStatusDataFv", int, CDngStatusData_GetLiveUnit, (Pointer<CDngStatusData> self))
     {
-        int i = 0;
+        int count = 0;
         for (int partySize = 0; turn(partySize < self->partySize); partySize++)
         {
             if (self->hp[partySize] > 0)
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // int CDngStatusData::LostItem(int): an item taken away.
@@ -133,13 +133,13 @@ namespace dc::game
             return -1;
         if (unit < 257)
             return -1;
-        int i = 0;
+        int count = 0;
         for (int weapon = 0; turn(weapon < 10); weapon++)
         {
             if (self->charaWeapons[weaponUser].weapons[weapon].weaponId >= 257)
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // int CDngStatusData::GetAtraNum(int, int): the Atlas got on a floor.
@@ -147,13 +147,13 @@ namespace dc::game
     {
         if (dungeon == 6)
             return 0;
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 8); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (self->atlaSlots[i2 + counts * 8 + dungeon * 320] == -3)
-                i++;
+            if (self->atlaSlots[i + counts * 8 + dungeon * 320] == -3)
+                count++;
         }
-        return i;
+        return count;
     }
 
     // int CDngStatusData::GetMaxAtraNum(int, int): the Atlas on a floor.
@@ -161,13 +161,13 @@ namespace dc::game
     {
         if (dunNumber == 6)
             return 0;
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 8); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (self->atlaSlots[i2 + counts * 8 + dunNumber * 320] != -1)
-                i++;
+            if (self->atlaSlots[i + counts * 8 + dunNumber * 320] != -1)
+                count++;
         }
-        return i;
+        return count;
     }
 
     // int CDngStatusData::SetGetAtra(int, int, int): an Atla marked got.
@@ -296,48 +296,48 @@ namespace dc::game
         int limitZones;
         for (int i = 0; turn(i < 3); i++)
         {
-            int n = fptosi(15.0f * Float(rand()) / 2.1474836e+09f);
+            int pick = fptosi(15.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 limitZones = 10;
             else
                 limitZones = 11;
-            self->limitZones[n + 25] = limitZones;
+            self->limitZones[pick + 25] = limitZones;
         }
         for (int i = 0; turn(i < 3); i++)
         {
-            int n = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
+            int pick = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 limitZones = 10;
             else
                 limitZones = 11;
-            self->limitZones[n + 50] = limitZones;
+            self->limitZones[pick + 50] = limitZones;
         }
         for (int i = 0; turn(i < 3); i++)
         {
-            int n = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
+            int pick = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 limitZones = 10;
             else
                 limitZones = 11;
-            self->limitZones[n + 75] = limitZones;
+            self->limitZones[pick + 75] = limitZones;
         }
         for (int i = 0; turn(i < 4); i++)
         {
-            int n = fptosi(14.0f * Float(rand()) / 2.1474836e+09f);
+            int pick = fptosi(14.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 limitZones = 10;
             else
                 limitZones = 11;
-            self->limitZones[n + 100] = limitZones;
+            self->limitZones[pick + 100] = limitZones;
         }
         for (int i = 0; turn(i < 4); i++)
         {
-            int n = fptosi(23.0f * Float(rand()) / 2.1474836e+09f);
+            int pick = fptosi(23.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
                 limitZones = 10;
             else
                 limitZones = 11;
-            self->limitZones[n + 125] = limitZones;
+            self->limitZones[pick + 125] = limitZones;
         }
     }
 
@@ -408,14 +408,14 @@ namespace dc::game
             return 0;
         if (a1 >= 132)
             return 0;
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 40); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < 40); i++)
         {
-            int itemId = self->attachStock[i2].itemId;
+            int itemId = self->attachStock[i].itemId;
             if (itemId >= 81 && itemId < 132)
-                i++;
+                count++;
         }
-        if (i < 40)
+        if (count < 40)
             return 0;
         return 2;
     }
@@ -440,28 +440,28 @@ namespace dc::game
                     self->gotItemEE = 1;
                     return 0;
                 }
-                int i = 0;
+                int count = 0;
                 for (int item2 = 0; turn(item2 < 103); item2++)
                 {
                     if (self->items[item2] >= 132)
-                        i++;
+                        count++;
                 }
                 for (int slotCount = 0; turn(slotCount < 3); slotCount++)
                 {
                     if (self->slotItems[slotCount] != -1)
-                        i += self->slotCounts[slotCount];
+                        count += self->slotCounts[slotCount];
                 }
-                if (self->packSize < i + 1)
+                if (self->packSize < count + 1)
                     self->stockFull = 1;
                 int amount = ItemDataToHaveCopy(items);
                 if (self->stockFull)
                 {
-                    for (int i2 = 0; turn(i2 < 3); i2++)
+                    for (int i = 0; turn(i < 3); i++)
                     {
-                        if (self->items[self->packSize + i2] == -1)
+                        if (self->items[self->packSize + i] == -1)
                         {
-                            self->items[self->packSize + i2] = items;
-                            self->itemCounts[self->packSize + i2] = amount;
+                            self->items[self->packSize + i] = items;
+                            self->itemCounts[self->packSize + i] = amount;
                             return item;
                         }
                     }
@@ -482,14 +482,14 @@ namespace dc::game
                 {
                     self->attachStock[i].itemId = items;
                     SetAttachMentValue(items, i, int16_t(btItemCount), 0);
-                    int i2 = 0;
-                    for (int i3 = 0; turn(i3 < 43); i3++)
+                    int count = 0;
+                    for (int i2 = 0; turn(i2 < 43); i2++)
                     {
-                        int itemId = self->attachStock[i3].itemId;
+                        int itemId = self->attachStock[i2].itemId;
                         if (itemId >= 81 && itemId < 132)
-                            i2++;
+                            count++;
                     }
-                    if (i2 >= 41)
+                    if (count >= 41)
                         self->stockFull++;
                     return i;
                 }
@@ -510,13 +510,13 @@ namespace dc::game
                 weapon++;
             }
             WepDataListToHaveCopy(items, AddressOf(self, charaWeapons[charaWeapon].weapons[weapon]));
-            int i = 0;
+            int count = 0;
             for (int weapon2 = 0; turn(weapon2 < 10); weapon2++)
             {
                 if (self->charaWeapons[charaWeapon].weapons[weapon2].weaponId >= 257)
-                    i++;
+                    count++;
             }
-            if (i >= 10)
+            if (count >= 10)
                 self->stockFull = 1;
             return weapon;
         }
@@ -831,50 +831,50 @@ namespace dc::game
         Pointer<AtlaKind> lists = Element(AtlaKindLists, lists, (AtraAppearData + dunNumber).address);
         int splitFloors = CenterFloorTbl[dunNumber];
         uint32_t endFloors = MaxFloorTbl[dunNumber];
-        int i = 0;
-        int i2 = 0;
-        int i3 = 0;
-        for (; turn(lists[i].id != -1); i++)
+        int atlaSlots = 0;
+        int count = 0;
+        int count2 = 0;
+        for (; turn(lists[atlaSlots].id != -1); atlaSlots++)
         {
-            int floorSpec = lists[i].floorSpec;
+            int floorSpec = lists[atlaSlots].floorSpec;
             if (floorSpec == -1)
-                i2 += lists[i].left;
+                count += lists[atlaSlots].left;
             if (floorSpec == -2)
-                i3 += lists[i].left;
+                count2 += lists[atlaSlots].left;
             if (floorSpec != -1 && floorSpec != -2)
-                CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, floorSpec - 1, i);
+                CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, floorSpec - 1, atlaSlots);
         }
-        for (int i4 = 0; turn(i4 < i2); i4++)
+        for (int i = 0; turn(i < count); i++)
         {
             int flag = 0;
             while (turn(!flag))
             {
-                int n = fptosi(Float(splitFloors - 1) * Float(rand()) / 2.1474836e+09f);
-                if (CDngStatusData_GetMaxAtraNum(w.dunStatus, dunNumber, n) < 8 && chkAtraFloor(dunNumber, n + 1))
+                int count3 = fptosi(Float(splitFloors - 1) * Float(rand()) / 2.1474836e+09f);
+                if (CDngStatusData_GetMaxAtraNum(w.dunStatus, dunNumber, count3) < 8 && chkAtraFloor(dunNumber, count3 + 1))
                 {
-                    CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, n, -2);
+                    CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, count3, -2);
                     flag = 1;
                 }
             }
         }
-        for (int i4 = 0; turn(i4 < i3); i4++)
+        for (int i = 0; turn(i < count2); i++)
         {
             int flag = 0;
             while (turn(!flag))
             {
-                int n = fptosi(Float(int(endFloors - splitFloors - 1)) * Float(rand()) / 2.1474836e+09f) + splitFloors;
-                if (CDngStatusData_GetMaxAtraNum(w.dunStatus, dunNumber, n) < 8 && chkAtraFloor(dunNumber, n + 1))
+                int count3 = fptosi(Float(int(endFloors - splitFloors - 1)) * Float(rand()) / 2.1474836e+09f) + splitFloors;
+                if (CDngStatusData_GetMaxAtraNum(w.dunStatus, dunNumber, count3) < 8 && chkAtraFloor(dunNumber, count3 + 1))
                 {
-                    CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, n, -2);
+                    CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, count3, -2);
                     flag = 1;
                 }
             }
         }
-        for (int i4 = 0; turn(i4 < i); i4++)
+        for (int i = 0; turn(i < atlaSlots); i++)
         {
-            w.dunStatus->atlaKinds[i4 + dunNumber * 100].id = lists[i4].id;
-            w.dunStatus->atlaKinds[i4 + dunNumber * 100].floorSpec = lists[i4].floorSpec;
-            w.dunStatus->atlaKinds[i4 + dunNumber * 100].left = lists[i4].left;
+            w.dunStatus->atlaKinds[i + dunNumber * 100].id = lists[i].id;
+            w.dunStatus->atlaKinds[i + dunNumber * 100].floorSpec = lists[i].floorSpec;
+            w.dunStatus->atlaKinds[i + dunNumber * 100].left = lists[i].left;
         }
     }
 
@@ -899,12 +899,12 @@ namespace dc::game
         int floorSpec = -1;
         if (splitFloors - 1 < deepFloors)
             floorSpec = -2;
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 8); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (a2[i2] >= 0)
-                i++;
-            else if (a2[i2] == -2)
+            if (a2[i] >= 0)
+                count++;
+            else if (a2[i] == -2)
             {
                 int flag = 0;
                 while (turn(!flag))
@@ -912,20 +912,20 @@ namespace dc::game
                     int kind = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
                     if (btAtraFloorCyoiceFrame->kinds[kind].id != -1 && btAtraFloorCyoiceFrame->kinds[kind].left > 0 && floorSpec == btAtraFloorCyoiceFrame->kinds[kind].floorSpec)
                     {
-                        a2[i2] = kind;
+                        a2[i] = kind;
                         btAtraFloorCyoiceFrame->kinds[kind].left--;
                         flag = 1;
                     }
                 }
-                i++;
+                count++;
             }
         }
         for (int pick = 0; turn(pick < 8); pick++)
             btAtraFloorCyoiceFrame->picks[pick] = -1;
         int pick = 0;
-        for (int i2 = 0; turn(i2 < 8); i2++)
+        for (int i = 0; turn(i < 8); i++)
         {
-            int picks = a2[i2];
+            int picks = a2[i];
             if (picks >= 0)
             {
                 btAtraFloorCyoiceFrame->picks[pick] = picks;
@@ -933,7 +933,7 @@ namespace dc::game
             }
         }
         memcpy(a2, AddressOf(btAtraFloorCyoiceFrame, picks[0]), 32);
-        return i;
+        return count;
     }
 
     // chkAtraFloor(int, int): a leaf (no calls).
@@ -1292,9 +1292,9 @@ namespace dc::game
         if (!weaponData)
             return;
         int owner = weaponData->owner;
-        int n = item - defWeapon_2[owner];
-        printf("offset %d\n", n, item);
-        BtGetWeaponNamePath2(a0, a1, owner, n);
+        int kind2 = item - defWeapon_2[owner];
+        printf("offset %d\n", kind2, item);
+        BtGetWeaponNamePath2(a0, a1, owner, kind2);
     }
 
     // createAttachVolume(int, int): it calls rand, fptosi.
@@ -1304,12 +1304,12 @@ namespace dc::game
             return 0;
         int n = fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
         n = n + fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
-        int n2 = 1;
+        int result2 = 1;
         if (n < 31)
-            n2 = 2;
+            result2 = 2;
         if (n < 16)
             return 3;
-        return n2;
+        return result2;
     }
 
     // CCollisionData::CheckHitUser(float *, int, float): it calls sceVu0CopyVector, DistVector.

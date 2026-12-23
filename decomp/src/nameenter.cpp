@@ -441,23 +441,23 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x20);
         World &w = world();
         copyBlock(values, 0x295a70, 40, 16);
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 10); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < 10); i++)
         {
-            int text = w.nameEnterName->text[i2];
+            int text = w.nameEnterName->text[i];
             if (!text || text == 230)
-                i++;
+                count++;
         }
-        if (i >= 10)
+        if (count >= 10)
             return 2;
-        for (int i2 = 0; turn(i2 < 2); i2++)
+        for (int i = 0; turn(i < 2); i++)
         {
-            if (!NameCompare(w.nameEnterName, i2 * 20 + bytes.address + 32))
+            if (!NameCompare(w.nameEnterName, i * 20 + bytes.address + 32))
                 return 0;
         }
-        for (int i2 = w.nameSelect.chara - 1; turn(i2 >= 0); i2--)
+        for (int i = w.nameSelect.chara - 1; turn(i >= 0); i--)
         {
-            int charaName = CSaveData_GetCharaName(w.saveDataPtr, i2);
+            int charaName = CSaveData_GetCharaName(w.saveDataPtr, i);
             if (!NameCompare(w.nameEnterName, charaName))
                 return 0;
         }
@@ -1130,15 +1130,15 @@ namespace dc::game
                 {
                 case 0:
                 {
-                    int n2 = cursor3 % 10;
+                    int column = cursor3 % 10;
                     int i;
-                    if (n2 < 5)
+                    if (column < 5)
                     {
-                        i = n2 + (cursor3 / 10) * 5;
+                        i = column + (cursor3 / 10) * 5;
                     }
                     else
                     {
-                        i = n2 + 25 + (cursor3 / 10) * 5;
+                        i = column + 25 + (cursor3 / 10) * 5;
                     }
                     if (i >= 36)
                     {
@@ -1401,42 +1401,42 @@ namespace dc::game
             {
                 if ((table2 == 3 || table2 == 1) && table == 2)
                 {
-                    int i = w.nameSelect.cursor / 13;
-                    int i2 = w.nameSelect.cursor % 13;
-                    if (table2 == 1 && i2 == 12)
-                        w.nameSelect.row = i + 1;
+                    int row2 = w.nameSelect.cursor / 13;
+                    int i = w.nameSelect.cursor % 13;
+                    if (table2 == 1 && i == 12)
+                        w.nameSelect.row = row2 + 1;
                     else
                     {
-                        if (i2 >= 5)
-                            i2--;
+                        if (i >= 5)
+                            i--;
                         if (table2 == 3)
                         {
-                            while (turn(i2 >= 10))
-                                i2--;
+                            while (turn(i >= 10))
+                                i--;
                             if (w.nameSelect.lang > 0)
                             {
-                                while (turn(i >= 3))
-                                    i--;
+                                while (turn(row2 >= 3))
+                                    row2--;
                             }
                         }
-                        w.nameSelect.cursor = i2 + i * 10;
+                        w.nameSelect.cursor = i + row2 * 10;
                     }
                 }
             }
             else
             {
                 int n = w.nameSelect.cursor / 10;
-                int i = w.nameSelect.cursor % 10;
+                int column = w.nameSelect.cursor % 10;
                 int row2 = w.nameSelect.row;
                 if (row2 > 0)
                     w.nameSelect.cursor = row2 * 13 - 1;
                 else
                 {
-                    if (i >= 5)
-                        i++;
+                    if (column >= 5)
+                        column++;
                     if (n >= 4)
                         n = 4;
-                    w.nameSelect.cursor = i + n * 13;
+                    w.nameSelect.cursor = column + n * 13;
                 }
             }
         }
@@ -1516,42 +1516,42 @@ namespace dc::game
     DC_FUNCTION(0x2386a0, "GetNameTextureInfo__FPP8CTextureiRiRi", Pointer<CTexture>, GetNameTextureInfo, (Pointer<int> a0, int a1, Pointer<int> out, Pointer<int> out2))
     {
         int n;
-        int n2;
+        int address;
         if (!a1)
         {
             n = 230;
-            n2 = *a0;
+            address = *a0;
         }
         else if (a1 < 82)
         {
             n = a1 - 1;
-            n2 = a0[1];
+            address = a0[1];
         }
         else if (a1 < 162)
         {
             n = a1 - 82;
-            n2 = a0[2];
+            address = a0[2];
         }
         else
         {
             n = a1 - 162;
-            n2 = *a0;
+            address = *a0;
         }
         *out = (n % 10) * 22;
         *out2 = (n / 10) * 22;
-        return Pointer<CTexture>(n2);
+        return Pointer<CTexture>(address);
     }
 
     // NameCompare(short *, short *): a leaf (no calls).
     DC_FUNCTION(0x2399d0, "NameCompare__FPsPs", int, NameCompare, (Pointer<int16_t> nameEnterName, Pointer<int16_t> charaName))
     {
-        int i = 0;
-        for (int i2 = 0; turn(i2 < 10); i2++)
+        int count = 0;
+        for (int i = 0; turn(i < 10); i++)
         {
-            if (nameEnterName[i2] == charaName[i2])
-                i++;
+            if (nameEnterName[i] == charaName[i])
+                count++;
         }
-        if (i >= 10)
+        if (count >= 10)
             return 0;
         return 1;
     }

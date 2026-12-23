@@ -126,13 +126,13 @@ namespace dc::game
             InitMenuMesSet(0, GetPackFile2(readBGFile->data, "qchr.mes", 0));
             commonMenuMes3().anchorMode = -1;
             ClsMes_Preset(CommonMenuMes3, 1);
-            int n = 1;
+            int mesId = 1;
             int variant = changeMenu().variant;
             if (variant == 1)
-                n = 4;
+                mesId = 4;
             if (variant == 2)
-                n = 5;
-            ClsMes_MakeMesWin(CommonMenuMes3, n);
+                mesId = 5;
+            ClsMes_MakeMesWin(CommonMenuMes3, mesId);
             ClsMes_Preset(CommonMenuMes1, 1);
             ClsMes_MakeMesWin(CommonMenuMes1, 3);
         }
@@ -164,7 +164,7 @@ namespace dc::game
     DC_FUNCTION(0x228e90, "CharaChangeKey__Fv", int, CharaChangeKey, ())
     {
         World &w = world();
-        int n = 0;
+        int result2 = 0;
         ReadBG();
         int step = changeMenu().step;
         if (uint32_t(step) < 8)
@@ -219,7 +219,7 @@ namespace dc::game
                 else if (CGamePad_Down(GamePad, 32))
                 {
                     if (w.ccStatus->hp[w.ccStatus->chara] >= 0 && !changeMenu().itemFlag)
-                        n = 1;
+                        result2 = 1;
                     else
                     {
                         changeMenu().step = 2;
@@ -304,7 +304,7 @@ namespace dc::game
                     int nowItemNum = GetNowItemNum(174, AddressOf(w.ccStatus, packSize));
                     if (changeMenu().cursorRow)
                     {
-                        n = 2;
+                        result2 = 2;
                         ComMenuSePlay(1);
                     }
                     else
@@ -351,10 +351,10 @@ namespace dc::game
                     if (changeMenu().itemFlag)
                     {
                         changeMenu().step = 2;
-                        int n2 = 1;
+                        int mesId2 = 1;
                         if (changeMenu().variant)
-                            n2 = 2;
-                        ClsMes_MakeMesWin(CommonMenuMes3, n2);
+                            mesId2 = 2;
+                        ClsMes_MakeMesWin(CommonMenuMes3, mesId2);
                     }
                     else
                         changeMenu().step = 0;
@@ -385,11 +385,11 @@ namespace dc::game
             default:
                 changeMenu().stepFrames += 7;
                 if (changeMenu().stepFrames >= 251)
-                    n = 2;
+                    result2 = 2;
                 break;
             }
         }
-        return n;
+        return result2;
     }
 
     // void CharaChangeDraw(): the quick change's window, the characters' faces and status, the cursor.
@@ -472,16 +472,16 @@ namespace dc::game
                 DrawMenuWaku(Float(w.ccPlaceX) - w.ccRate - 11.0f, Float(w.ccPlaceY - 12), 52, 52, 0, w.stayTexture, 128);
             step = changeMenu().step;
             int x;
-            int n;
+            int y;
             if (step != 2 && step != 3 && step != 4)
             {
                 commonMenuMes3().anchorMode = -1;
                 x = fptosi(Float(w.ccPlaceX) - w.ccRate - 32.0f);
-                n = w.ccPlaceY + 6;
-                if (x < -40 || x >= 641 || n < -40 || n >= 451)
+                y = w.ccPlaceY + 6;
+                if (x < -40 || x >= 641 || y < -40 || y >= 451)
                 {
                     x = 650;
-                    n = 450;
+                    y = 450;
                 }
             }
             else
@@ -498,7 +498,7 @@ namespace dc::game
                 Float markY = changeMenu().markY;
                 changeMenu().markY = markY + (Float(commonMenuMes3().y + 16 + cursorRow * 24) - markY) / 4.0f;
                 x = fptosi(changeMenu().markX);
-                n = fptosi(changeMenu().markY);
+                y = fptosi(changeMenu().markY);
             }
             w.cursorVibeCnt++;
             if (w.cursorVibeCnt >= 0x107ac1)
@@ -529,7 +529,7 @@ namespace dc::game
             }
             step = changeMenu().step;
             if (step != 6 && step != 5 && step != 3 && step != 4)
-                DrawMenuObjectVibe(x, n, 1, 64);
+                DrawMenuObjectVibe(x, y, 1, 64);
             setbilinear(1);
         }
     }

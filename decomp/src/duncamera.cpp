@@ -205,13 +205,13 @@ namespace dc::game
                         int n2 = n + 1;
                         if (n2 < hits)
                         {
-                            int n3 = (n2 << 4) + stackArgs.address + 480;
-                            Float distance5 = DistVector2(pos2, n3);
+                            int address = (n2 << 4) + stackArgs.address + 480;
+                            Float distance = DistVector2(pos2, address);
                             int n4 = (n << 4) + stackArgs.address + 480;
-                            if (distance5 - DistVector2(pos2, n4) < 0.0f)
+                            if (distance - DistVector2(pos2, n4) < 0.0f)
                             {
                                 int n5 = values2[n];
-                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n5 * 80, n3, Float(1000000), Float(1000000));
+                                CameraAutoMove_dun(w.dunCamera, n1_Alloc + n5 * 80, address, Float(1000000), Float(1000000));
                             }
                             else
                             {
@@ -336,8 +336,8 @@ namespace dc::game
                 Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
                 int dunLockOnIndex = w.dunLockOnIndex;
                 nowMonstorUnit->units[dunLockOnIndex].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[dunLockOnIndex]), out2);
-                Float distance6 = DistVector2(position2, out2);
-                if (distance6 > 30.0f)
+                Float distance4 = DistVector2(position2, out2);
+                if (distance4 > 30.0f)
                 {
                     CFrame_GetLWMatrix(charaMain().rootFrame, lWMatrix);
                     Float facing = Float(Double(atan2f(lWMatrix->m20, lWMatrix->m22)) - 3.141592653589793);
@@ -346,12 +346,12 @@ namespace dc::game
                     if (facing < -3.141592f)
                         facing += 6.283184f;
                     Float angle = CCameraFollow_GetAngle(w.dunCamera);
-                    Float f = 70.0f * ((60.0f - distance6) / 30.0f) + 20.0f;
+                    Float f = 70.0f * ((60.0f - distance4) / 30.0f) + 20.0f;
                     if (f >= 90.0f)
                         f = 90.0f;
                     if (f < 0.0f)
                         f = 0.0f;
-                    if (distance6 > 80.0f)
+                    if (distance4 > 80.0f)
                         f = 10.0f;
                     if (AngleCmp(facing, angle, 0.017453289f * f))
                     {

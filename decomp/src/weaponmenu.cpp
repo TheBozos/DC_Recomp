@@ -123,42 +123,42 @@ namespace dc::game
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values3);
         w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, "wepicon", w.menuTexBlock);
         int i = 0;
-        int n2;
+        int count;
         for (;;)
         {
-            n2 = int16_t(n);
-            if (i >= n2)
+            count = int16_t(n);
+            if (i >= count)
                 break;
             loopTurned();
             bytes2[i] = i;
             i++;
         }
         InitMenuWeaponModelData();
-        int n3;
-        for (int i2 = 0; turn(i2 < n2); i2++)
+        int n2;
+        for (int i2 = 0; turn(i2 < count); i2++)
         {
-            int n4 = values2[chara2];
-            strcpy(bytes3, n4);
-            strcpy(bytes4, n4);
-            strcpy(packFile2, n4);
-            int n5 = bytes2[i2];
-            if (n5 >= 0)
+            int n3 = values2[chara2];
+            strcpy(bytes3, n3);
+            strcpy(bytes4, n3);
+            strcpy(packFile2, n3);
+            int n4 = bytes2[i2];
+            if (n4 >= 0)
             {
-                n3 = 0;
-                if (n5 >= 10)
-                    n3 = n5 < 10 ? 12 : 6;
+                n2 = 0;
+                if (n4 >= 10)
+                    n2 = n4 < 10 ? 12 : 6;
             }
             else
-                n3 = n5 < 10 ? 12 : 6;
+                n2 = n4 < 10 ? 12 : 6;
             do
             {
-                int n6 = bytes.address + kStepsBuf[n3];
-                if (kStepsText[n3])
-                    strcat(n6, kStepsText[n3]);
+                int address = bytes.address + kStepsBuf[n2];
+                if (kStepsText[n2])
+                    strcat(address, kStepsText[n2]);
                 else
-                    sprintf(n6, n6, n5);
-                n3 = kStepsNext[n3];
-            } while (n3 >= 0);
+                    sprintf(address, address, n4);
+                n2 = kStepsNext[n2];
+            } while (n2 >= 0);
             int packFile = GetPackFile2(readBGFile->data, packFile2, 0);
             if (packFile)
                 Pointer<MenuWeaponModelSlot>(GetMenuWeaponModelData(i2))->model = packFile;
@@ -537,13 +537,13 @@ namespace dc::game
                         case 5:
                         {
                             Pointer<AttachList> menuUserStatus = AddressOf(w.menuUserStatus, attachStock[0]);
-                            int i = 0;
-                            for (int i2 = 0; turn(i2 < 40); i2++)
+                            int count = 0;
+                            for (int i = 0; turn(i < 40); i++)
                             {
-                                if (menuUserStatus[i2].itemId >= 81)
-                                    i++;
+                                if (menuUserStatus[i].itemId >= 81)
+                                    count++;
                             }
-                            if (i >= 40)
+                            if (count >= 40)
                             {
                                 wepMenu().step = 11;
                                 wepMenu().stepMessage = 1;
@@ -680,16 +680,16 @@ namespace dc::game
                 }
                 else if (CGamePad_Down(GamePad, 64))
                 {
-                    int i = 0;
-                    for (int i2 = 0; turn(i2 < GetWeaponHoleNum(nowSelectWeapon->weaponId)); i2++)
+                    int count = 0;
+                    for (int i = 0; turn(i < GetWeaponHoleNum(nowSelectWeapon->weaponId)); i++)
                     {
-                        if (nowSelectWeapon->attach[i2].itemId >= 81)
-                            i++;
+                        if (nowSelectWeapon->attach[i].itemId >= 81)
+                            count++;
                     }
                     int boardCursor = wepMenu().board.cursor;
                     int boardEntry = int16_t(weaponBuildUpList[boardCursor * 2]);
                     int n = int16_t(weaponBuildUpList[boardCursor * 2 + 1]);
-                    if (n == 1 && !i)
+                    if (n == 1 && !count)
                     {
                         menuWepLevelUp().boardEntry = boardEntry;
                         wepMenu().screen = 6;
@@ -880,9 +880,9 @@ namespace dc::game
                     world().weaponMenuBlink = 0;
                     world().weaponMenuBlinkSet = 1;
                 }
-                int n2 = n;
+                int alpha = n;
                 if (wepMenu().screen)
-                    n2 = 0;
+                    alpha = 0;
                 else
                 {
                     world().weaponMenuBlink++;
@@ -892,11 +892,11 @@ namespace dc::game
                 int weaponMenuBlink = world().weaponMenuBlink;
                 if (weaponMenuBlink % 50 < 30)
                 {
-                    int n3 = (weaponMenuBlink % 30 / 10) << 1;
+                    int n2 = (weaponMenuBlink % 30 / 10) << 1;
                     *source = {96, 104, 10, 24};
-                    DrawMenu2DSprite(world().btStatus2Texture, Rect(258 - n3, 72, source->w, source->h), source, n2);
+                    DrawMenu2DSprite(world().btStatus2Texture, Rect(258 - n2, 72, source->w, source->h), source, alpha);
                     source->x += source->w;
-                    DrawMenu2DSprite(world().btStatus2Texture, Rect(n3 + 372, 72, source->w, source->h), source, n2);
+                    DrawMenu2DSprite(world().btStatus2Texture, Rect(n2 + 372, 72, source->w, source->h), source, alpha);
                 }
             }
         }
@@ -1750,9 +1750,9 @@ namespace dc::game
         screenMes = weaponMenuSelectFrame->screenMes[screen];
         if (screen >= 3 && screen < 8)
         {
-            int half = weaponMenuSelectTable().half08;
+            int buildMes2 = weaponMenuSelectTable().half08;
             copyBytes(AddressOf(weaponMenuSelectFrame, buildMes[0]), "t", 8);
-            weaponMenuSelectFrame->buildMes[4] = half;
+            weaponMenuSelectFrame->buildMes[4] = buildMes2;
             buildMes = Element(WeaponMenuSelectFrame, buildMes, int(AddressOf(weaponMenuSelectFrame, stepMes[screen + 9]).address));
             if (menuWepLevelUp().mode != -1)
                 buildMes = commonMenuMes1().mesId;
@@ -2255,7 +2255,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x220);
         World &w = world();
         int i = weaponSelectScroll;
-        Float f = weaponSelectSpeed;
+        Float x = weaponSelectSpeed;
         *value = w.menuUserStatus->weaponSlots[weaponSlot];
         int weaponSlot2 = wepMenu().weaponSlot;
         copyBytes(ref, 0x2931f0, 32);
@@ -2274,7 +2274,7 @@ namespace dc::game
         light2->m10 = direction->y;
         light2->m20 = direction->z;
         MGSetPLight(light2, color4);
-        for (int i2 = 0; turn(i2 < 10); i2++, i += 214, f += 16.0f)
+        for (int i2 = 0; turn(i2 < 10); i2++, i += 214, x += 16.0f)
         {
             int alpha2 = alpha;
             if (i >= -96)
@@ -2359,7 +2359,7 @@ namespace dc::game
                                 }
                             }
                             if (character)
-                                DrawAallWeapon(i, 160, f, character, menuWeapon + i2, flag, flag2, alpha2);
+                                DrawAallWeapon(i, 160, x, character, menuWeapon + i2, flag, flag2, alpha2);
                         }
                         menuMes().drawFlag = 0;
                         screen = wepMenu().screen;
@@ -2935,10 +2935,10 @@ namespace dc::game
         Pointer<IntRect> source(frame + 0xd0);
         int column = wepMenu().column;
         int i = 0;
-        int i2 = 0;
+        int count = 0;
         uint32_t n = 1;
         uint32_t n2 = 0;
-        for (; turn(i2 < 3); i2++)
+        for (; turn(count < 3); count++)
         {
             int n3 = 128;
             if (column == i)
@@ -3099,25 +3099,25 @@ namespace dc::game
                     printf("this weapon No.%d is default\n", weaponHave->weaponId, i);
                 else
                 {
-                    int n = rand() % 3 + 3;
-                    weaponHave->maxWhp += n;
+                    int roll = rand() % 3 + 3;
+                    weaponHave->maxWhp += roll;
                     if (weaponHave->maxWhp >= 100)
                         weaponHave->maxWhp = 99;
-                    printf("WHp up is %d\n", n);
+                    printf("WHp up is %d\n", roll);
                     printf("now MaxWHp is %d\n", weaponHave->maxWhp);
                 }
                 break;
             case 3:
                 if (IsDefaultWeapon(weaponHave->weaponId) < 0)
                 {
-                    int n = rand() % 3 + 3;
-                    weaponHave->maxWhp -= n;
+                    int roll = rand() % 3 + 3;
+                    weaponHave->maxWhp -= roll;
                     Float whp = Float(weaponHave->maxWhp);
                     if (whp < weaponHave->whp)
                         weaponHave->whp = whp;
                     if (weaponHave->maxWhp <= 0)
                         weaponHave->maxWhp = 1;
-                    printf("WHp down is %d\n", n);
+                    printf("WHp down is %d\n", roll);
                     printf("now MaxWHp is %d\n", weaponHave->maxWhp);
                 }
                 break;
@@ -3317,15 +3317,15 @@ namespace dc::game
             starTotal = 49;
         int x = a0 + 76;
         *source = {264, 374, 24, 24};
-        int i = 0;
-        while (turn(i < starTotal / 10))
+        int count = 0;
+        while (turn(count < starTotal / 10))
         {
             DrawMenu2DSprite(texture, Rect(x, y, source->w, source->h), source, alpha);
-            i++;
+            count++;
             x += source->w;
         }
         x = a0 - 6;
-        for (int i2 = 0; turn(i2 < starTotal % 10); i2++, x += 20)
+        for (int i = 0; turn(i < starTotal % 10); i++, x += 20)
             DrawMenu2DSprite(texture, Rect(x, y + 22, 20, 20), Rect(266, 354, 20, 20), alpha);
     }
 
@@ -3904,20 +3904,20 @@ namespace dc::game
             printf("target is NULL\n", a1, a2, a3);
             return;
         }
-        int n = rand() % a1;
-        int n2 = a2 + rand() % a3;
+        int roll = rand() % a1;
+        int roll2 = a2 + rand() % a3;
         int i = 0;
         for (;;)
         {
             if (i >= a1)
                 return;
             loopTurned();
-            if (i == n)
+            if (i == roll)
                 break;
             i++;
             text++;
         }
-        *text -= n2;
+        *text -= roll2;
         if (*text >= 0)
             return;
         *text = 0;
@@ -3971,19 +3971,19 @@ namespace dc::game
         Pointer<WeaponData> weaponData = GetWeaponData(item);
         if (!weaponData)
             return 0;
-        int i = 0;
+        int count = 0;
         for (int slot = 0; turn(slot < 6); slot++)
         {
             if (weaponData->slots[slot] > 0)
-                i++;
+                count++;
         }
-        return i;
+        return count;
     }
 
     // GetNowWeaponAttachNum(WEAPON_HAVE *): it calls GetWeaponData.
     DC_FUNCTION(0x231fd0, "GetNowWeaponAttachNum__FP11WEAPON_HAVE", int, GetNowWeaponAttachNum, (Pointer<WeaponHave> weaponHave))
     {
-        int i = 0;
+        int count = 0;
         if (!weaponHave)
             return 0;
         Pointer<WeaponData> weaponData = GetWeaponData(weaponHave->weaponId);
@@ -3992,9 +3992,9 @@ namespace dc::game
             for (int slot = 0; turn(slot < 6); slot++)
             {
                 if (weaponData->slots[slot] > 0 && weaponHave->attach[slot].itemId >= 81)
-                    i++;
+                    count++;
             }
         }
-        return i;
+        return count;
     }
 }

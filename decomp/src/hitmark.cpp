@@ -146,8 +146,8 @@ namespace dc::game
                 if (angles2 < -3.1415927f)
                     self->angles[angle] = angles2 + 6.2831855f;
                 offsets->x = 0.0f;
-                int n = rand();
-                offsets->y = self->offsets[angle].y + 0.3f * Float(n) / 2.1474836e+09f;
+                int roll = rand();
+                offsets->y = self->offsets[angle].y + 0.3f * Float(roll) / 2.1474836e+09f;
                 offsets->z = sine * self->radii[angle];
                 sceVu0UnitMatrix(matrix);
                 sceVu0RotMatrixY(rotation, matrix, self->angles[angle]);

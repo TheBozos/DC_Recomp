@@ -141,14 +141,14 @@ namespace dc::game
             texScrollFrame->lower.h = 128 - titleScrollOffset;
             MoveImageTest(0, tex3, tex4, 0, intRect, tex, tex2, 0, 0, 0, 0);
         }
-        int titleScrollOffset2 = w.titleScrollOffset;
-        if (!titleScrollOffset2)
+        titleScrollOffset = w.titleScrollOffset;
+        if (!titleScrollOffset)
             return;
         texScrollFrame->upper.x = 0;
         texScrollFrame->upper.y = 0;
         texScrollFrame->upper.w = 128;
-        texScrollFrame->upper.h = titleScrollOffset2;
-        MoveImageTest(0, tex3, tex4, 0, intRect2, tex, tex2, 0, 0, 128 - titleScrollOffset2, 0);
+        texScrollFrame->upper.h = titleScrollOffset;
+        MoveImageTest(0, tex3, tex4, 0, intRect2, tex, tex2, 0, 0, 128 - titleScrollOffset, 0);
     }
 
     // void SmokeProcess() (the second): every 8th frame two puffs into the group at gp - 0x6618, from 0x1DDA9B0's
@@ -195,17 +195,17 @@ namespace dc::game
                 Pointer<CEffectParam>(n)->scaleVelY = 0.04f;
                 Pointer<CEffectParam>(n)->life = 120;
                 *Pointer<uint32_t>(n + 188) = CTextureManager_GetTexture2(TexManager, 0x1ddf9b8 /* "gray smoke" */, -1).address;
-                int n4 = rand();
-                int i2 = n4 & 3;
-                if (n4 < 0 && i2)
+                n3 = rand();
+                int i2 = n3 & 3;
+                if (n3 < 0 && i2)
                     i2 -= 4;
-                int64_t n5 = int64_t(i2);
-                if (n5 >= 0 && n5 <= 3)
+                int64_t n4 = int64_t(i2);
+                if (n4 >= 0 && n4 <= 3)
                 {
-                    int n6 = 16 * uint32_t(n5);
-                    for (uint32_t n7 = 0; n7 < 4; n7++)
-                        *Pointer<uint32_t>(n2 + n6 + n7 * 4) = n7 > 1 ? 64 : ((uint32_t(n5) >> n7) & 1) * 64;
-                    *Pointer<Quad>(n + 192) = *Pointer<Quad>(n2 + n6);
+                    n3 = 16 * uint32_t(n4);
+                    for (uint32_t n5 = 0; n5 < 4; n5++)
+                        *Pointer<uint32_t>(n2 + n3 + n5 * 4) = n5 > 1 ? 64 : ((uint32_t(n4) >> n5) & 1) * 64;
+                    *Pointer<Quad>(n + 192) = *Pointer<Quad>(n2 + n3);
                 }
                 *Pointer<uint32_t>(n + 8) = 0x41a00000;
                 *Pointer<uint32_t>(n + 12) = 0x41a00000;
@@ -319,10 +319,10 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<FVector> direction(frame + 0x40);
-        Pointer<FMatrix> color2(frame + 0x50);
+        Pointer<FMatrix> color(frame + 0x50);
         Pointer<FVector> vector(frame + 0x90);
         Pointer<FVector> vector2(frame + 0xa0);
-        Pointer<FVector> color3(frame + 0xb0);
+        Pointer<FVector> color2(frame + 0xb0);
         direction->x = -x;
         if (!a3)
             direction->y = 50.1f;
@@ -340,31 +340,31 @@ namespace dc::game
         titleLightMatrix().m01 = direction->x;
         titleLightMatrix().m11 = direction->y;
         titleLightMatrix().m21 = direction->z;
-        sceVu0CopyMatrix(color2, lightcolor);
+        sceVu0CopyMatrix(color, lightcolor);
         *vector = {x, y, z, 0.0f};
         *vector2 = {0.0f, 0.0f, 299.99f, 0.0f};
         int distVector = fptosi(DistVector2(vector, vector2)) / 20;
         if (distVector >= 61)
             distVector = 60;
-        color2->m00 -= Float(distVector);
+        color->m00 -= Float(distVector);
         int n = rand();
-        color2->m00 += Float(n % 20 - 10);
-        MGSetPLight(light, color2);
-        sceVu0CopyVector(color3, ambientlight);
+        color->m00 += Float(n % 20 - 10);
+        MGSetPLight(light, color);
+        sceVu0CopyVector(color2, ambientlight);
         if (opScript().act != 7)
         {
-            int distVector2 = fptosi(DistVector2(vector, vector2)) / 10;
-            if (distVector2 >= 21)
-                distVector2 = 20;
-            Float x2 = color3->x + 20.0f;
-            color3->x = x2;
-            color3->x = x2 - Float(distVector2);
+            distVector = fptosi(DistVector2(vector, vector2)) / 10;
+            if (distVector >= 21)
+                distVector = 20;
+            Float x2 = color2->x + 20.0f;
+            color2->x = x2;
+            color2->x = x2 - Float(distVector);
         }
         else
         {
-            color3->x += 25.0f;
-            color3->y += 10.0f;
+            color2->x += 25.0f;
+            color2->y += 10.0f;
         }
-        MGSetAmbient(color3);
+        MGSetAmbient(color2);
     }
 }

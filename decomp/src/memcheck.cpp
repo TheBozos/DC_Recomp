@@ -229,18 +229,18 @@ namespace dc::game
         self->footSoundWait = character2->footSoundWait;
         self->eventsOn = character2->eventsOn;
         copyBlock(AddressOf(self, events[0]), AddressOf(character2, events[0]), 640, 8);
-        Pointer<CharaSlot1068> charaSlot1068 = AddressOf(character2, slots1068[0]);
-        Pointer<CharaSlot1068> charaSlot10682 = AddressOf(self, slots1068[0]);
+        Pointer<CharaSlot1068> charaSlot = AddressOf(character2, slots1068[0]);
+        Pointer<CharaSlot1068> charaSlot2 = AddressOf(self, slots1068[0]);
         int i = 40;
         for (;; loopTurned())
         {
-            int id = charaSlot1068->id;
-            int time = charaSlot1068->time.bits;
-            charaSlot1068 = AddressOf(charaSlot1068, word08).as<CharaSlot1068>();
+            int id = charaSlot->id;
+            int time = charaSlot->time.bits;
+            charaSlot = AddressOf(charaSlot, word08).as<CharaSlot1068>();
             i--;
-            charaSlot10682->id = id;
-            charaSlot10682->time.bits = time;
-            charaSlot10682 = AddressOf(charaSlot10682, word08).as<CharaSlot1068>();
+            charaSlot2->id = id;
+            charaSlot2->time.bits = time;
+            charaSlot2 = AddressOf(charaSlot2, word08).as<CharaSlot1068>();
             if (i <= 0)
                 return;
         }

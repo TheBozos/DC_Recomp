@@ -30,11 +30,10 @@ namespace dc::game
         MenuTextureReload(CommonMenuMes3->fontTexture);
         w.manualMes->x = 134;
         w.manualMes->y = 70;
-        Pointer<ClsMes> manualMes = w.manualMes;
         int n = g_ManualMenu->focus;
         if (n < 0)
         {
-            manualMes->alpha = n != -1 ? 128 : 80;
+            w.manualMes->alpha = n != -1 ? 128 : 80;
             ClsMes_Step(w.manualMes);
             ClsMes_DrawMesWin(w.manualMes);
         }
@@ -42,8 +41,7 @@ namespace dc::game
         if (g_ManualMenu->focus == -1)
         {
             CommonMenuMes3->anchorMode = -1;
-            int part = g_ManualMenu->part;
-            mesId = part * 1000 + 1000;
+            mesId = g_ManualMenu->part * 1000 + 1000;
             CommonMenuMes3->fitToText = 1;
             CommonMenuMes3->x = 134;
             CommonMenuMes3->y = 238;
@@ -52,9 +50,8 @@ namespace dc::game
         {
             CommonMenuMes3->fitToText = 1;
             CommonMenuMes3->anchorMode = 8;
-            int part = g_ManualMenu->part;
             int page = g_ManualMenu->page + 1;
-            mesId = int16_t(g_ManualMenu->image) + (part * 1000 + 1100 + page * 10);
+            mesId = int16_t(g_ManualMenu->image) + (g_ManualMenu->part * 1000 + 1100 + page * 10);
             CommonMenuMes3->x = 120;
             CommonMenuMes3->y = 344;
         }
@@ -105,17 +102,17 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<uint32_t> values(frame + 0x30);
-        Pointer<char> packFile2(frame + 0x60);
+        Pointer<char> packFile(frame + 0x60);
         World &w = world();
         if (!g_ManualMenu->loaded && !ReadBGSync())
         {
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
             copyBlock(values, 0x2957a0, 36, 16);
-            int textureBlock0 = g_ManualMenu->textureBlock0;
-            values[1] = textureBlock0;
-            values[4] = textureBlock0;
-            copyBytes(packFile2, 0x2957d0 /* "mncursor.img" */, 32);
-            values[3] = GetPackFile2(readBGFile->data, packFile2, 0);
+            int textureBlock = g_ManualMenu->textureBlock0;
+            values[1] = textureBlock;
+            values[4] = textureBlock;
+            copyBytes(packFile, 0x2957d0 /* "mncursor.img" */, 32);
+            values[3] = GetPackFile2(readBGFile->data, packFile, 0);
             CTextureManager_DeleteTextureBlock(TexManager, g_ManualMenu->textureBlock0);
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
@@ -167,8 +164,8 @@ namespace dc::game
             w.manualMes->glyphBuf = CommonMenuMes1->glyphBuf;
             for (int i = 0; turn(i < 10); i++)
                 w.manualMes->textVars[i] = -1;
-            int packFile = GetPackFile2(readBGFile->data, 0x29f348 /* "manual.bin" */, 0);
-            ClsMes_SetBuff(w.manualMes, packFile);
+            int packFile2 = GetPackFile2(readBGFile->data, 0x29f348 /* "manual.bin" */, 0);
+            ClsMes_SetBuff(w.manualMes, packFile2);
             w.manualMes->mesId = -1;
             w.manualMes->fitToText = 1;
             ClsMes_MakeMesWin(w.manualMes, 100);
@@ -212,7 +209,7 @@ namespace dc::game
             }
             ClsMes_Preset(CommonMenuMes3, 4);
             CommonMenuMes3->centerText = 0;
-            ClsMes_SetBuff(CommonMenuMes3, packFile);
+            ClsMes_SetBuff(CommonMenuMes3, packFile2);
             CommonMenuMes3->maxRows = 3;
             CommonMenuMes3->cellW = w.manualMes->cellW;
             for (int i = 0; turn(i < 10); i++)
@@ -320,17 +317,17 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 64))
             {
-                int n2 = g_ManualMenu->focus;
-                if (n2 == -1)
+                n = g_ManualMenu->focus;
+                if (n == -1)
                 {
-                    g_ManualMenu->focus = n2 + 1;
+                    g_ManualMenu->focus = n + 1;
                     g_ManualMenu->step = 3;
                     g_ManualMenu->image = 0;
                     ManualImgLoad();
                 }
-                else if (n2 == -2)
+                else if (n == -2)
                 {
-                    g_ManualMenu->focus = n2 + 1;
+                    g_ManualMenu->focus = n + 1;
                     CommonMenuMes3->cursorLine = 0;
                 }
                 ComMenuSePlay(1);
@@ -338,8 +335,8 @@ namespace dc::game
             }
             if (!CGamePad_Down(GamePad, 32))
                 return 0;
-            int n2 = g_ManualMenu->focus;
-            if (n2 < -1)
+            n = g_ManualMenu->focus;
+            if (n < -1)
             {
                 g_ManualMenu->step = 1;
                 ClsMes_Preset(w.manualMes, 1);
@@ -351,9 +348,9 @@ namespace dc::game
                 ClsMes_SetBuff(w.manualMes, g_ManualMenu->savedTextBuf1);
                 ClsMes_Preset(w.manualMes, 1);
             }
-            else if (n2 == -1)
+            else if (n == -1)
             {
-                g_ManualMenu->focus = n2 - 1;
+                g_ManualMenu->focus = n - 1;
                 *words = 0;
             }
             ComMenuSePlay(2);
@@ -488,8 +485,7 @@ namespace dc::game
         {
             MenuTextureReload(manualMenu().textureBlock1);
             int nowManualPartTgaNum = GetNowManualPartTgaNum();
-            int pictureIndex = manualMenu().pictureIndex;
-            int imageX = 0 - pictureIndex * 640;
+            int imageX = 0 - manualMenu().pictureIndex * 640;
             Float imageX2 = Float(imageX - manualMenu().imageX);
             int n = fptosi(imageX2 / 4.0f);
             manualMenu().imageX += n;

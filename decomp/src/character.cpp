@@ -156,12 +156,12 @@ namespace dc::game
                         motionParam->state.nextKey += 2;
                     }
                 }
-                int motionIndex2 = characterStepFrame->motionIndex;
-                Pointer<MotionInfo> motionInfo2 = motionParam->motionInfo;
-                Float step = motionInfo2[motionIndex2].step;
+                motionIndex = characterStepFrame->motionIndex;
+                motionInfo = motionParam->motionInfo;
+                Float step = motionInfo[motionIndex].step;
                 Float blendStep = motionParam->state.blendStep;
                 if (self->motionOverride > 0.0f)
-                    motionInfo2[motionIndex2].step = self->motionOverride;
+                    motionInfo[motionIndex].step = self->motionOverride;
                 if (self->motionFlags & 1 || world().charaStepHold)
                 {
                     motionParam->motionInfo[int(characterStepFrame->motionIndex)].step = 0.0f;
@@ -169,10 +169,10 @@ namespace dc::game
                 }
                 if (self->motionFlags & 2)
                 {
-                    int motionIndex3 = characterStepFrame->motionIndex;
-                    Pointer<MotionInfo> motionInfo3 = motionParam->motionInfo;
-                    if (0.01f + (motionParam->state.time + step) >= Float(motionInfo3[motionIndex3].endFrame))
-                        motionInfo3[motionIndex3].step = 0.0f;
+                    motionIndex = characterStepFrame->motionIndex;
+                    motionInfo = motionParam->motionInfo;
+                    if (0.01f + (motionParam->state.time + step) >= Float(motionInfo[motionIndex].endFrame))
+                        motionInfo[motionIndex].step = 0.0f;
                 }
                 if (self->motionFlags & 4)
                 {
@@ -250,8 +250,8 @@ namespace dc::game
                         if (footSoundId < 0 || self->footSoundWait)
                             break;
                         loopTurned();
-                        Float f3 = Float(self->footSounds[footSound].frame);
-                        if (f3 >= 0.0f && self->footSounds[footSound].motion == characterStepFrame->motionSlot && f3 >= time && f3 < time2)
+                        f2 = Float(self->footSounds[footSound].frame);
+                        if (f2 >= 0.0f && self->footSounds[footSound].motion == characterStepFrame->motionSlot && f2 >= time && f2 < time2)
                         {
                             SndPlayFootSound(footSoundId, self->footSounds[footSound].foot, out);
                             self->footSoundWait = 5;
@@ -262,15 +262,15 @@ namespace dc::game
                     f = -f;
                 if (f < 1.0f)
                 {
-                    for (int event2 = 0; turn(event2 < 32 && self->eventsOn); event2++)
+                    for (int event = 0; turn(event < 32 && self->eventsOn); event++)
                     {
-                        Float f3 = Float(self->events[event2].frame);
-                        if (f3 >= 0.0f && self->events[event2].motion == characterStepFrame->motionSlot && f3 >= time && f3 < time2)
+                        f = Float(self->events[event].frame);
+                        if (f >= 0.0f && self->events[event].motion == characterStepFrame->motionSlot && f >= time && f < time2)
                         {
-                            if (self->events[event2].kind == 1)
-                                SndSePlay(self->events[event2].sound, -1, 0);
-                            else if (!self->events[event2].kind && self->footSoundOn)
-                                SndPlayFootSound(self->footSoundId, self->events[event2].sound, out);
+                            if (self->events[event].kind == 1)
+                                SndSePlay(self->events[event].sound, -1, 0);
+                            else if (!self->events[event].kind && self->footSoundOn)
+                                SndPlayFootSound(self->footSoundId, self->events[event].sound, out);
                         }
                     }
                 }
@@ -465,12 +465,12 @@ namespace dc::game
     {
         Frame<0x1d0> frame;
         Pointer<TitleLightSet> titleLightSet(frame + 0x0);
-        Pointer<FVector> color2(frame + 0x90);
-        Pointer<FVector> color3(frame + 0xa0);
-        Pointer<FMatrix> light2(frame + 0xb0);
-        Pointer<FMatrix> color4(frame + 0xf0);
-        Pointer<FMatrix> color5(frame + 0x130);
-        Pointer<FMatrix> light3(frame + 0x170);
+        Pointer<FVector> color(frame + 0x90);
+        Pointer<FVector> color2(frame + 0xa0);
+        Pointer<FMatrix> light(frame + 0xb0);
+        Pointer<FMatrix> color3(frame + 0xf0);
+        Pointer<FMatrix> color4(frame + 0x130);
+        Pointer<FMatrix> light2(frame + 0x170);
         Pointer<FVector> out(frame + 0x1b0);
         Pointer<FVector> delta(frame + 0x1c0);
         if (self->rootFrame)
@@ -483,35 +483,35 @@ namespace dc::game
         if (self->lightScale >= 1.0f)
             flag = 0;
         int n = flag & 255;
-        MGGetAmbient(color2);
-        MGGetPLight(light2, color4);
-        sceVu0CopyMatrix(color5, color4);
-        sceVu0CopyMatrix(light3, light2);
-        sceVu0CopyVector(color3, color2);
+        MGGetAmbient(color);
+        MGGetPLight(light, color3);
+        sceVu0CopyMatrix(color4, color3);
+        sceVu0CopyMatrix(light2, light);
+        sceVu0CopyVector(color2, color);
         int i = 3;
-        for (int pointLight2 = 0; turn(pointLight2 < 2); pointLight2++)
+        for (int pointLight = 0; turn(pointLight < 2); pointLight++)
         {
             if (0.0f != titleLightSet->dirX[i + 92] || 0.0f != titleLightSet->dirY[i + 92] || 0.0f != titleLightSet->dirZ[i + 92])
                 break;
-            if (self->pointLights[pointLight2].active)
+            if (self->pointLights[pointLight].active)
             {
                 self->vtable->getPositionPtr(self, out);
-                sceVu0SubVector(delta, AddressOf(self, pointLights[pointLight2]), out);
+                sceVu0SubVector(delta, AddressOf(self, pointLights[pointLight]), out);
                 Float distVector = DistVector(delta);
-                if (distVector <= self->pointLights[pointLight2].farDist)
+                if (distVector <= self->pointLights[pointLight].farDist)
                 {
                     sceVu0Normalize(delta, delta);
                     titleLightSet->dirX[i + 44] = delta->x;
                     titleLightSet->dirY[i + 44] = delta->y;
                     titleLightSet->dirZ[i + 44] = delta->z;
                     Float farDist = 1.0f;
-                    Float nearDist = self->pointLights[pointLight2].nearDist;
+                    Float nearDist = self->pointLights[pointLight].nearDist;
                     if (distVector > nearDist)
-                        farDist = 1.0f - (distVector - nearDist) / (self->pointLights[pointLight2].farDist - nearDist);
-                    titleLightSet->colours[i + 11].x = self->pointLights[pointLight2].colorR * farDist;
-                    titleLightSet->colours[i + 11].y = self->pointLights[pointLight2].colorG * farDist;
-                    titleLightSet->colours[i + 11].z = self->pointLights[pointLight2].colorB * farDist;
-                    titleLightSet->colours[i + 11].w = self->pointLights[pointLight2].colorA;
+                        farDist = 1.0f - (distVector - nearDist) / (self->pointLights[pointLight].farDist - nearDist);
+                    titleLightSet->colours[i + 11].x = self->pointLights[pointLight].colorR * farDist;
+                    titleLightSet->colours[i + 11].y = self->pointLights[pointLight].colorG * farDist;
+                    titleLightSet->colours[i + 11].z = self->pointLights[pointLight].colorB * farDist;
+                    titleLightSet->colours[i + 11].w = self->pointLights[pointLight].colorA;
                     i--;
                     if (i < 3)
                         break;
@@ -520,20 +520,20 @@ namespace dc::game
         }
         if (n)
         {
-            sceVu0ScaleVectorXYZ(color2, color2, self->lightScale);
+            sceVu0ScaleVectorXYZ(color, color, self->lightScale);
             for (int i2 = 0; turn(i2 < 4); i2++)
             {
-                int n2 = int(AddressOf(titleLightSet, dirX[i2 * 4]).address) + 240;
-                sceVu0ScaleVectorXYZ(n2, n2, self->lightScale);
+                n = int(AddressOf(titleLightSet, dirX[i2 * 4]).address) + 240;
+                sceVu0ScaleVectorXYZ(n, n, self->lightScale);
             }
         }
-        color2->x += self->ambientAddR + self->tint[0];
-        color2->y += self->ambientAddG + self->tint[1];
-        color2->z += self->ambientAddB + self->tint[2];
+        color->x += self->ambientAddR + self->tint[0];
+        color->y += self->ambientAddG + self->tint[1];
+        color->z += self->ambientAddB + self->tint[2];
         if (self->ambientAlpha >= 0.0f)
-            color2->w = self->ambientAlpha;
-        MGSetAmbient(color2);
-        MGSetPLight(light2, color4);
+            color->w = self->ambientAlpha;
+        MGSetAmbient(color);
+        MGSetPLight(light, color3);
         MGDraw(self->rootFrame);
         for (int i2 = 0; turn(i2 < 4); i2++)
         {
@@ -541,8 +541,8 @@ namespace dc::game
             if (cloth)
                 CCloth_Draw(cloth);
         }
-        MGSetAmbient(color3);
-        MGSetPLight(light3, color5);
+        MGSetAmbient(color2);
+        MGSetPLight(light2, color4);
     }
 
     // void CCharacter::SetFootSound(float, float, int): a foot sound set on the motion's frames.
@@ -593,13 +593,13 @@ namespace dc::game
     // void CCharacter::ClearEvent(int): an event slot (or all of them) cleared.
     DC_FUNCTION(0x138300, "ClearEvent__10CCharacterFi", void, CCharacter_ClearEvent, (Pointer<CCharacter> self, int motion2))
     {
-        for (int event2 = 0; turn(event2 < 32); event2++)
+        for (int event = 0; turn(event < 32); event++)
         {
-            if (motion2 < 0 || self->events[event2].motion == motion2)
+            if (motion2 < 0 || self->events[event].motion == motion2)
             {
-                self->events[event2].sound = -1;
-                self->events[event2].frame = -1;
-                self->events[event2].word10 = 0;
+                self->events[event].sound = -1;
+                self->events[event].frame = -1;
+                self->events[event].word10 = 0;
             }
         }
     }
@@ -607,10 +607,10 @@ namespace dc::game
     // void CCharacter::ClearPointLight(): the point lights cleared.
     DC_FUNCTION(0x137ea0, "ClearPointLight__10CCharacterFv", void, CCharacter_ClearPointLight, (Pointer<CCharacter> self))
     {
-        for (int pointLight2 = 0; turn(pointLight2 < 2); pointLight2++)
+        for (int pointLight = 0; turn(pointLight < 2); pointLight++)
         {
-            self->pointLights[pointLight2].active = 0;
-            self->pointLights[pointLight2].positionW = Float(-1.0f).bits;
+            self->pointLights[pointLight].active = 0;
+            self->pointLights[pointLight].positionW = Float(-1.0f).bits;
         }
     }
 
@@ -732,9 +732,9 @@ namespace dc::game
     DC_FUNCTION(0x1373e0, "zcross__FfPfPfPf", void, zcross, (Float z, Pointer<FVector> vector, Pointer<FVector> vector2, Pointer<FVector> vector3))
     {
         Float x = vector->x;
-        Float z3 = (z - vector->z) / (vector2->z - vector->z);
-        vector3->x = x + z3 * (vector2->x - x);
-        vector3->y = vector->y + z3 * (vector2->y - vector->y);
+        Float z2 = (z - vector->z) / (vector2->z - vector->z);
+        vector3->x = x + z2 * (vector2->x - x);
+        vector3->y = vector->y + z2 * (vector2->y - vector->y);
         vector3->z = z;
         vector3->w = 1.0f;
     }
@@ -904,7 +904,7 @@ namespace dc::game
             }
             else if (n == 5)
             {
-                int i10 = 0;
+                i2 = 0;
                 int flag = 0;
                 if (f3 < 0.0f)
                 {
@@ -915,58 +915,58 @@ namespace dc::game
                 {
                     i = 1;
                     zcross(z, AddressOf(matrix2, m10), AddressOf(matrix3, m10), matrix);
-                    i10 = 1;
+                    i2 = 1;
                 }
                 else if (f5 < 0.0f)
                 {
                     i = 1;
                     zcross(z, AddressOf(matrix2, m20), AddressOf(matrix3, m20), matrix);
-                    i10 = 2;
+                    i2 = 2;
                 }
-                for (int i11 = 0; turn(i11 < 3); i11++)
+                for (int i10 = 0; turn(i10 < 3); i10++)
                 {
-                    int n3 = i10 + 1;
+                    int n3 = i2 + 1;
                     if (n3 >= 3)
                         n3 = 0;
                     if (!flag)
                     {
                         values[52] = n3 << 2;
-                        if (scissiorFrame->depthA[i10] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 240)) < 0.0f)
+                        if (scissiorFrame->depthA[i2] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 240)) < 0.0f)
                         {
                             int n4 = i;
                             i++;
-                            zcross(z, matrix2.as<FVector>() + i10, matrix2.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n3, matrix.as<FVector>() + n4);
                             flag = 0;
                         }
-                        if (scissiorFrame->depthB[i10] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 256)) < 0.0f)
+                        if (scissiorFrame->depthB[i2] * asFloat(*Pointer<uint32_t>(values[52] + values.address + 256)) < 0.0f)
                         {
                             int n4 = i;
                             i++;
-                            zcross(z, matrix3.as<FVector>() + i10, matrix3.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n3, matrix.as<FVector>() + n4);
                             flag = 1;
                         }
                     }
                     else
                     {
                         values[56] = n3 << 2;
-                        if (scissiorFrame->depthB[i10] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 256)) < 0.0f)
+                        if (scissiorFrame->depthB[i2] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 256)) < 0.0f)
                         {
                             int n4 = i;
                             i++;
-                            zcross(z, matrix3.as<FVector>() + i10, matrix3.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix3.as<FVector>() + i2, matrix3.as<FVector>() + n3, matrix.as<FVector>() + n4);
                             flag = 1;
                         }
-                        if (scissiorFrame->depthA[i10] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 240)) < 0.0f)
+                        if (scissiorFrame->depthA[i2] * asFloat(*Pointer<uint32_t>(values[56] + values.address + 240)) < 0.0f)
                         {
                             int n4 = i;
                             i++;
-                            zcross(z, matrix2.as<FVector>() + i10, matrix2.as<FVector>() + n3, matrix.as<FVector>() + n4);
+                            zcross(z, matrix2.as<FVector>() + i2, matrix2.as<FVector>() + n3, matrix.as<FVector>() + n4);
                             flag = 0;
                         }
                     }
-                    i10++;
-                    if (i10 >= 3)
-                        i10 = 0;
+                    i2++;
+                    if (i2 >= 3)
+                        i2 = 0;
                 }
             }
             else
@@ -1000,19 +1000,19 @@ namespace dc::game
     // CCharacter::SetPointLight(float *, float, float, float, float, float, float): it calls sceVu0CopyVector.
     DC_FUNCTION(0x137ee0, "SetPointLight__10CCharacterFPfffffff", int, CCharacter_SetPointLight, (Pointer<CCharacter> self, Pointer<Float> a1, Float nearDist, Float farDist, Float colorR, Float colorG, Float colorB, Float colorA))
     {
-        for (int pointLight2 = 0; turn(pointLight2 < 2); pointLight2++)
+        for (int pointLight = 0; turn(pointLight < 2); pointLight++)
         {
-            if (!self->pointLights[pointLight2].active)
+            if (!self->pointLights[pointLight].active)
             {
-                self->pointLights[pointLight2].active = 1;
-                sceVu0CopyVector(AddressOf(self, pointLights[pointLight2]), a1);
-                self->pointLights[pointLight2].positionW = a1[3].bits;
-                self->pointLights[pointLight2].nearDist = nearDist;
-                self->pointLights[pointLight2].farDist = farDist;
-                self->pointLights[pointLight2].colorR = colorR;
-                self->pointLights[pointLight2].colorG = colorG;
-                self->pointLights[pointLight2].colorB = colorB;
-                self->pointLights[pointLight2].colorA = colorA;
+                self->pointLights[pointLight].active = 1;
+                sceVu0CopyVector(AddressOf(self, pointLights[pointLight]), a1);
+                self->pointLights[pointLight].positionW = a1[3].bits;
+                self->pointLights[pointLight].nearDist = nearDist;
+                self->pointLights[pointLight].farDist = farDist;
+                self->pointLights[pointLight].colorR = colorR;
+                self->pointLights[pointLight].colorG = colorG;
+                self->pointLights[pointLight].colorB = colorB;
+                self->pointLights[pointLight].colorA = colorA;
                 return 1;
             }
         }
@@ -1040,20 +1040,20 @@ namespace dc::game
     // CCharacter::SetEvent(float, int, int, int): it calls fptosi.
     DC_FUNCTION(0x138240, "SetEvent__10CCharacterFfiii", void, CCharacter_SetEvent, (Pointer<CCharacter> self, Float frame2, int kind, int sound2, int motion2))
     {
-        int event2 = 0;
+        int event = 0;
         for (;;)
         {
-            if (event2 >= 32)
+            if (event >= 32)
                 return;
             loopTurned();
-            if (Float(self->events[event2].frame) < 0.0f)
+            if (Float(self->events[event].frame) < 0.0f)
                 break;
-            event2++;
+            event++;
         }
-        self->events[event2].frame = fptosi(frame2);
-        self->events[event2].kind = kind;
-        self->events[event2].sound = sound2;
-        self->events[event2].motion = motion2;
+        self->events[event].frame = fptosi(frame2);
+        self->events[event].kind = kind;
+        self->events[event].sound = sound2;
+        self->events[event].motion = motion2;
     }
 
     // CCharacter::SetMotionCamera(CCamera *): a leaf (no calls).
@@ -1070,21 +1070,21 @@ namespace dc::game
     DC_FUNCTION(0x138470, "GetMotionInfo__10CCharacterFi", Pointer<MotionInfo>, CCharacter_GetMotionInfo, (Pointer<CCharacter> self, int frame2))
     {
         Frame<0x20> frame;
-        Pointer<int> offset2(frame + 0x1c);
-        Pointer<MotionSlot> motionParam = CCharacter_GetMotionParam(self, frame2, offset2, 0, 0, 0);
+        Pointer<int> offset(frame + 0x1c);
+        Pointer<MotionSlot> motionParam = CCharacter_GetMotionParam(self, frame2, offset, 0, 0, 0);
         if (!motionParam)
             return nullptr;
         if (!motionParam->motionInfo)
             return nullptr;
-        return motionParam->motionInfo + *offset2;
+        return motionParam->motionInfo + *offset;
     }
 
     // CCharacter::GetNowTime(): it calls CCharacter::GetMotionParam.
     DC_FUNCTION(0x1384e0, "GetNowTime__10CCharacterFv", Float, CCharacter_GetNowTime, (Pointer<CCharacter> self))
     {
         Frame<0x20> frame;
-        Pointer<int> offset2(frame + 0x1c);
-        Pointer<MotionSlot> motionParam = CCharacter_GetMotionParam(self, self->motionNo, offset2, 0, 0, 0);
+        Pointer<int> offset(frame + 0x1c);
+        Pointer<MotionSlot> motionParam = CCharacter_GetMotionParam(self, self->motionNo, offset, 0, 0, 0);
         if (motionParam)
             return motionParam->state.time;
         return Float(0.0f);
@@ -1553,7 +1553,7 @@ namespace dc::game
         Pointer<FVector> delta2(frame + 0x60);
         Pointer<FVector> delta3(frame + 0x70);
         Pointer<FVector> vector(frame + 0x80);
-        Pointer<int> offset2(frame + 0x9c);
+        Pointer<int> offset(frame + 0x9c);
         if (!self->moveHead && !self->motionHead && !self->animeHead)
             return;
         for (;;)
@@ -1759,7 +1759,7 @@ namespace dc::game
                         Float endFrame = Float(motionInfo->endFrame);
                         if (endFrame > nowTime && Float(motionInfo->startFrame) < nowTime && endFrame - motionInfo->step - 0.01f <= nowTime)
                         {
-                            Pointer<MotionSlot> motionParam = CCharacter_GetMotionParam(self->chara, self->chara->motionNo, offset2, 0, 0, 0);
+                            Pointer<MotionSlot> motionParam = CCharacter_GetMotionParam(self->chara, self->chara->motionNo, offset, 0, 0, 0);
                             if (motionParam)
                                 motionParam->state.time = Float(fptosi(0.999f + motionParam->state.time));
                             self->motionHead = Pointer<ActSeq>(DeleteSeq(self->motionHead));
@@ -1775,19 +1775,19 @@ namespace dc::game
             Pointer<ActSeq> motionHead = self->motionHead;
             if (motionHead)
             {
-                Pointer<CCharacter> chara3 = self->chara;
-                if (chara3)
+                Pointer<CCharacter> chara = self->chara;
+                if (chara)
                 {
                     int motionFlags = 0;
                     int param = motionHead->params[1].bits;
                     if (param == 7 || param == 6)
                         motionFlags = 2;
-                    int param2 = motionHead->params[0].bits;
-                    if (chara3->motionNo != param2)
+                    param = motionHead->params[0].bits;
+                    if (chara->motionNo != param)
                         motionFlags = motionFlags | motionHead->params[3].bits;
-                    chara3->motionNo = param2;
-                    chara3->motionFlags = motionFlags;
-                    chara3->motionOverride = -1.0f;
+                    chara->motionNo = param;
+                    chara->motionFlags = motionFlags;
+                    chara->motionOverride = -1.0f;
                     self->chara->motionOverride = motionHead->params[2];
                 }
             }
@@ -1848,22 +1848,22 @@ namespace dc::game
         self->animeTriggerWait--;
         if (self->animeTriggerWait < 0)
             self->animeTriggerWait = 0;
-        Pointer<CCharacter> chara3 = self->chara;
-        if (!chara3)
+        Pointer<CCharacter> chara = self->chara;
+        if (!chara)
             return;
-        chara3->vtable->setPositionPtr(chara3, AddressOf(self, position));
+        chara->vtable->setPositionPtr(chara, AddressOf(self, position));
         *vector = {self->rotation.x, self->rotation.y, self->rotation.z, 0.0f};
         Float y = vector->y / 6.2831855f;
         fptosi(y);
         Float f = Float(fptosi(y));
-        Float y2 = vector->y - 3.1415927f * (2.0f * f);
-        vector->y = y2;
-        if (y2 > 3.1415927f)
+        y = vector->y - 3.1415927f * (2.0f * f);
+        vector->y = y;
+        if (y > 3.1415927f)
             vector->y -= 6.2831855f;
         if (vector->y < -3.1415927f)
-            vector->y = vector->y + 6.2831855f;
-        Pointer<CCharacter> chara4 = self->chara;
-        chara4->vtable->setRotationPtr(chara4, vector);
+            vector->y += 6.2831855f;
+        chara = self->chara;
+        chara->vtable->setRotationPtr(chara, vector);
     }
 
     // CVisualPolyVu1::__as(const CVisualPolyVu1 &): it calls CVisualVu1::__as.

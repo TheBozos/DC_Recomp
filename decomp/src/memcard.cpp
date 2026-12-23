@@ -554,12 +554,11 @@ namespace dc::game
             {
                 if (mcSyncCommand->command != 12)
                     return -1;
-                int result = mcSyncResult->result;
-                if (result < 0)
+                if (mcSyncResult->result < 0)
                 {
-                    if (result == -4 || result == -2)
+                    if (mcSyncResult->result == -4 || mcSyncResult->result == -2)
                         return 1;
-                    if (result < -9)
+                    if (mcSyncResult->result < -9)
                         return -1;
                 }
                 self->cards[port].gameDirFound = 1;
@@ -702,15 +701,15 @@ namespace dc::game
                         sceMcSync(0, mcSyncCommand, mcSyncResult);
                         if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                         {
-                            int result2 = mcSyncResult->result;
+                            result = mcSyncResult->result;
                             printf(0x29e6c8 /* "fname = %s\n" */, bytes2);
                             memset(bytes3, 0, 0x136e7);
-                            sceMcWrite(result2, self->readBuffer.address, 0x136a7);
+                            sceMcWrite(result, self->readBuffer.address, 0x136a7);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
-                            sceMcFlush(result2);
+                            sceMcFlush(result);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
                             printf(0x29e6d8 /* "save %d\n" */, i);
-                            sceMcClose(result2);
+                            sceMcClose(result);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
                         }
                     }
@@ -747,17 +746,16 @@ namespace dc::game
             {
                 if (mcSyncCommand->command != 2)
                     return -1;
-                int result = mcSyncResult->result;
-                if (result < 0)
+                if (mcSyncResult->result < 0)
                 {
-                    if (result != -4 && result != -2)
+                    if (mcSyncResult->result != -4 && mcSyncResult->result != -2)
                         return -1;
                     printf(0x29e788 /* "not found\n" */);
                     self->slots[errorFileNo].used = 0;
                     self->step += 3;
                     return 1;
                 }
-                self->fd = result;
+                self->fd = mcSyncResult->result;
                 self->doneBytes = 0;
                 self->totalBytes = 0x136a7;
                 self->waitCount = 0;
@@ -1043,14 +1041,14 @@ namespace dc::game
         DrawMenu2DSprite(texture, Rect(x, y, 24, 24), Rect(x2, 0, 24, 24), alpha);
         DrawMenu2DSprite(texture, Rect(x, y2, 24, fptosi(h)), Rect(24, 24, 24, 24), alpha);
         DrawMenu2DSprite(texture, Rect(x, y3, 24, 24), Rect(24, 48, 24, 24), alpha);
-        int x3 = x + 24;
-        DrawMenu2DSprite(texture, Rect(x3, y, fptosi(w), 24), Rect(48, 0, 24, 24), alpha);
-        DrawMenu2DSprite(texture, Rect(x3, y2, fptosi(w), fptosi(h)), Rect(48, 24, 24, 24), alpha);
-        DrawMenu2DSprite(texture, Rect(x3, y3, fptosi(w), 24), Rect(48, 48, 24, 24), alpha);
-        int x4 = fptosi(Float(x3) + w);
-        DrawMenu2DSprite(texture, Rect(x4, y, 24, 24), Rect(72, 0, 24, 24), alpha);
-        DrawMenu2DSprite(texture, Rect(x4, y2, 24, fptosi(h)), Rect(72, 24, 24, 24), alpha);
-        DrawMenu2DSprite(texture, Rect(x4, y3, 24, 24), Rect(72, 48, 24, 24), alpha);
+        x2 = x + 24;
+        DrawMenu2DSprite(texture, Rect(x2, y, fptosi(w), 24), Rect(48, 0, 24, 24), alpha);
+        DrawMenu2DSprite(texture, Rect(x2, y2, fptosi(w), fptosi(h)), Rect(48, 24, 24, 24), alpha);
+        DrawMenu2DSprite(texture, Rect(x2, y3, fptosi(w), 24), Rect(48, 48, 24, 24), alpha);
+        x2 = fptosi(Float(x2) + w);
+        DrawMenu2DSprite(texture, Rect(x2, y, 24, 24), Rect(72, 0, 24, 24), alpha);
+        DrawMenu2DSprite(texture, Rect(x2, y2, 24, fptosi(h)), Rect(72, 24, 24, 24), alpha);
+        DrawMenu2DSprite(texture, Rect(x2, y3, 24, 24), Rect(72, 48, 24, 24), alpha);
     }
 
     // MenuHelpWinDraw(int, int, float, float, int, int, int, CTexture *): it calls fptosi, DrawMenu2DSprite.
@@ -1068,18 +1066,18 @@ namespace dc::game
             return;
         *intRect2 = {x2, y2, 24, 22};
         *intRect = {x, y, 24, 22};
-        int n3 = (alpha * 5 * 20) >> 7;
-        DrawMenu2DSprite(texture, intRect, intRect2, n3);
-        DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n3);
-        DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n3);
+        n = (alpha * 5 * 20) >> 7;
+        DrawMenu2DSprite(texture, intRect, intRect2, n);
+        DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n);
+        DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n);
         int x3 = x + 24;
-        DrawMenu2DSprite(texture, Rect(x3, y, w, 22), Rect(x2 + 22, y2, 16, 22), n3);
-        DrawMenu2DSprite(texture, Rect(x3, y3, w, h), Rect(x2 + 22, y2 + 22, 16, 20), n3);
-        DrawMenu2DSprite(texture, Rect(x3, y4, w, 22), Rect(x2 + 22, y2 + 42, 16, 22), n3);
-        int x4 = x3 + w;
-        DrawMenu2DSprite(texture, Rect(x4, y, 24, 22), Rect(x2 + 38, y2, 24, 22), n3);
-        DrawMenu2DSprite(texture, Rect(x4, y3, 24, h), Rect(x2 + 38, y2 + 22, 24, 20), n3);
-        DrawMenu2DSprite(texture, Rect(x4, y4, 24, 22), Rect(x2 + 38, y2 + 42, 24, 22), n3);
+        DrawMenu2DSprite(texture, Rect(x3, y, w, 22), Rect(x2 + 22, y2, 16, 22), n);
+        DrawMenu2DSprite(texture, Rect(x3, y3, w, h), Rect(x2 + 22, y2 + 22, 16, 20), n);
+        DrawMenu2DSprite(texture, Rect(x3, y4, w, 22), Rect(x2 + 22, y2 + 42, 16, 22), n);
+        x3 += w;
+        DrawMenu2DSprite(texture, Rect(x3, y, 24, 22), Rect(x2 + 38, y2, 24, 22), n);
+        DrawMenu2DSprite(texture, Rect(x3, y3, 24, h), Rect(x2 + 38, y2 + 22, 24, 20), n);
+        DrawMenu2DSprite(texture, Rect(x3, y4, 24, 22), Rect(x2 + 38, y2 + 42, 24, 22), n);
     }
 
     // DrawObjectVibe(int, int, CTexture *, CRect<i>, unsigned char, int): it calls cosf, sinf, fptosi,

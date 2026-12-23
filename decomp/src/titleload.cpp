@@ -83,16 +83,16 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db7a80, "DrawShadow__Ffff", void, DrawShadow, (Float x, Float height, Float z))
     {
         Frame<0x30> frame;
-        Pointer<FVector> color2(frame + 0x20);
-        *color2 = FVector{0.0f, 0.0f, 0.0f, 64.0f};
-        Float w = color2->w - 10.0f * height;
-        color2->w = w;
+        Pointer<FVector> color(frame + 0x20);
+        *color = FVector{0.0f, 0.0f, 0.0f, 64.0f};
+        Float w = color->w - 10.0f * height;
+        color->w = w;
         if (w > 0.0f)
         {
             Float opAShade = world().opAShade;
             if (w > opAShade)
-                color2->w = opAShade;
-            MGSetAmbient(color2);
+                color->w = opAShade;
+            MGSetAmbient(color);
             Float atan2f2 = atan2f(x, z);
             CFrame_SetPosition2(world().titleShadowModel, x, 0.05f, z);
             CFrame_SetRotation(world().titleShadowModel, 1.553343f, atan2f2, 0.0f);
@@ -204,7 +204,7 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<uint32_t> values(frame + 0x10);
-        copyBytes(values, 0x1ddba70, 60);
+        copyBlock(values, 0x1ddba70, 60, 16);
         values[9] = GetPackFile2(world().readBuffer, 0x1de0bc8 /* "title.img" */, 0);
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_LoadTextureBlock2(TexManager, -1, values);

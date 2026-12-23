@@ -78,24 +78,24 @@ namespace dc::game
         vector->y = 0.0f;
         Float distVector = DistVector(vector);
         DistVector(vector);
-        Float m20 = 0.0f;
-        Float m00;
+        Float m = 0.0f;
+        Float m2;
         if (0.0f == distVector)
-            m00 = 1.0f;
+            m2 = 1.0f;
         else
         {
-            m20 = direction->x / distVector;
-            m00 = direction->z / distVector;
+            m = direction->x / distVector;
+            m2 = direction->z / distVector;
         }
         matrix2->m11 = distVector;
         Float y = direction->y;
         matrix2->m12 = -y;
         matrix2->m21 = y;
         matrix2->m22 = distVector;
-        matrix3->m00 = m00;
-        matrix3->m02 = -m20;
-        matrix3->m20 = m20;
-        matrix3->m22 = m00;
+        matrix3->m00 = m2;
+        matrix3->m02 = -m;
+        matrix3->m20 = m;
+        matrix3->m22 = m2;
         MulMatrix(matrix, matrix3, matrix2);
     }
 
@@ -123,12 +123,12 @@ namespace dc::game
             return stackFloat;
         Float f = stackFloat / 6.2831855f;
         fptosi(f);
-        Float f2 = stackFloat - 6.2831855f * Float(fptosi(f));
-        if (f2 > 3.1415927f)
-            f2 -= 6.2831855f;
-        if (f2 < -3.1415927f)
-            f2 += 6.2831855f;
-        return f2;
+        f = stackFloat - 6.2831855f * Float(fptosi(f));
+        if (f > 3.1415927f)
+            f -= 6.2831855f;
+        if (f < -3.1415927f)
+            f += 6.2831855f;
+        return f;
     }
 
     // rnd(): it calls rand.
@@ -141,17 +141,17 @@ namespace dc::game
     DC_FUNCTION(0x123cf0, "nrnd__Fv", Float, nrnd, ())
     {
         Float rnd2 = rnd();
-        Float rnd3 = rnd2 + rnd();
-        Float rnd4 = rnd() + rnd3;
-        Float rnd5 = rnd() + rnd4;
-        Float rnd6 = rnd() + rnd5;
-        Float rnd7 = rnd() + rnd6;
-        Float rnd8 = rnd() + rnd7;
-        Float rnd9 = rnd() + rnd8;
-        Float rnd10 = rnd() + rnd9;
-        Float rnd11 = rnd() + rnd10;
-        Float rnd12 = rnd() + rnd11;
-        return rnd() + rnd12 - 6.0f;
+        rnd2 = rnd2 + rnd();
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        rnd2 = rnd() + rnd2;
+        return rnd() + rnd2 - 6.0f;
     }
 
     // CCamera::Step(int): it calls CCamera::GetDir, sceVu0Normalize, atan2f, sqrtf.
@@ -178,18 +178,18 @@ namespace dc::game
             {
                 for (int i2 = 0; turn(i2 < 3); i2++)
                 {
-                    Float speed2 = self->speed;
-                    if (1.0f == speed2)
+                    Float speed = self->speed;
+                    if (1.0f == speed)
                     {
                         AddressOf(self, positionX)[i2] = AddressOf(self, nextPosX)[i2];
                         AddressOf(self, refX)[i2] = AddressOf(self, nextRefX)[i2];
                     }
                     else
                     {
-                        Float f = (AddressOf(self, nextPosX)[i2] - AddressOf(self, positionX)[i2]) / speed2;
-                        if (speed2 < 1.0f)
-                            speed2 = 1.0f;
-                        Float f2 = (AddressOf(self, nextRefX)[i2] - AddressOf(self, refX)[i2]) / speed2;
+                        Float f = (AddressOf(self, nextPosX)[i2] - AddressOf(self, positionX)[i2]) / speed;
+                        if (speed < 1.0f)
+                            speed = 1.0f;
+                        Float f2 = (AddressOf(self, nextRefX)[i2] - AddressOf(self, refX)[i2]) / speed;
                         if (self->clampEyeStep == 1)
                         {
                             if (f > 2.0f)
@@ -201,12 +201,11 @@ namespace dc::game
                         AddressOf(self, refX)[i2] += f2;
                         Float nextPosX = AddressOf(self, nextPosX)[i2];
                         Float positionX = AddressOf(self, positionX)[i2] - nextPosX;
-                        Float f3 = AddressOf(self, refX)[i2] - AddressOf(self, nextRefX)[i2];
-                        Float snapDistance = self->snapDistance;
-                        if (positionX < snapDistance && positionX > -snapDistance)
+                        f = AddressOf(self, refX)[i2] - AddressOf(self, nextRefX)[i2];
+                        if (positionX < self->snapDistance && positionX > -self->snapDistance)
                             AddressOf(self, positionX)[i2] = nextPosX;
-                        Float snapDistance2 = self->snapDistance;
-                        if (f3 < snapDistance2 && f3 > -snapDistance2)
+                        Float snapDistance = self->snapDistance;
+                        if (f < snapDistance && f > -snapDistance)
                             AddressOf(self, refX)[i2] = AddressOf(self, nextRefX)[i2];
                     }
                 }
@@ -217,8 +216,7 @@ namespace dc::game
         sceVu0Normalize(direction, direction);
         self->angleH = atan2f(-direction->x, -direction->z);
         Float x = dir->x;
-        Float z = dir->z;
-        Float f = sqrtf(x * x + z * z);
+        Float f = sqrtf(x * x + dir->z * dir->z);
         self->angleV = -atan2f(dir->y, f);
     }
 }

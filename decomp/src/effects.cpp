@@ -60,11 +60,11 @@ namespace dc::game
         {
             effectParam->swayFlags = 1;
             effectParam->waveAmpX = 0.3f * Float(rand()) / 2.1474836e+09f;
-            int n2 = rand();
-            effectParam->waveFreqX = 3.1415927f / (30.0f + Float(n2 * 20) / 2.1474836e+09f);
+            n = rand();
+            effectParam->waveFreqX = 3.1415927f / (30.0f + Float(n * 20) / 2.1474836e+09f);
             effectParam->waveAmpZ = 0.3f * Float(rand()) / 2.1474836e+09f;
-            int n3 = rand();
-            effectParam->waveFreqZ = 3.1415927f / (30.0f + Float(n3 * 20) / 2.1474836e+09f);
+            n = rand();
+            effectParam->waveFreqZ = 3.1415927f / (30.0f + Float(n * 20) / 2.1474836e+09f);
         }
         effectParam->fadeMode = 2;
         effectParam->blend = 1;
@@ -78,11 +78,11 @@ namespace dc::game
         effectParam->sizeY = size;
         effectParam->life = 120;
         effectParam->texture = w.effectSmokeTex;
-        int n2 = rand();
-        int i2 = n2 & 3;
-        if (n2 < 0 && i2)
-            i2 -= 4;
-        switch (i2)
+        n = rand();
+        i = n & 3;
+        if (n < 0 && i)
+            i -= 4;
+        switch (i)
         {
         case 0:
             values[0] = 0;
@@ -146,15 +146,15 @@ namespace dc::game
             Float f3 = dir[1];
             Float f4 = 0.1f * f3 * (1.0f + Float(n) / 2.1474836e+09f);
             Float f5 = f4 + 0.5f * (*dir + dir[2]);
-            Float f6 = f3 + f4;
+            f3 += f4;
             effectParam->velX = f * Float(rand()) / 2.1474836e+09f - 0.5f * f;
             effectParam->velZ = f * Float(rand()) / 2.1474836e+09f - 0.5f * f2 - 0.5f;
             effectParam->velY = 1.0f + 0.5f * Float(rand()) / 2.1474836e+09f;
             effectParam->accelY = -0.03f;
             effectParam->scaleVelX = f5 / 30.0f;
-            effectParam->scaleVelY = f6 / 30.0f;
+            effectParam->scaleVelY = f3 / 30.0f;
             effectParam->sizeX = 0.2f * f5;
-            effectParam->sizeY = 0.2f * f6;
+            effectParam->sizeY = 0.2f * f3;
             effectParam->life = 40;
             effectParam->texture = w.effectSprayTex;
             values[0] = 0;
@@ -219,41 +219,41 @@ namespace dc::game
         }
         int n = int(AddressOf(self, position).address);
         sceVu0AddVector(n, n, AddressOf(self, velocity));
-        int n2 = int(AddressOf(self, velocity).address);
-        sceVu0AddVector(n2, n2, AddressOf(self, acceleration));
+        n = int(AddressOf(self, velocity).address);
+        sceVu0AddVector(n, n, AddressOf(self, acceleration));
         if (self->posWaveFlags & 1)
         {
-            Float frame2 = Float(self->frame);
+            Float frame = Float(self->frame);
             if (self->waveAmp.x > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->waveFreq.x);
-                self->position.x += self->waveAmp.x * sinf2;
+                Float sine = Sinf(frame * self->waveFreq.x);
+                self->position.x += self->waveAmp.x * sine;
             }
             if (self->waveAmp.y > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->waveFreq.y);
-                self->position.y += self->waveAmp.y * sinf2;
+                Float sine = Sinf(frame * self->waveFreq.y);
+                self->position.y += self->waveAmp.y * sine;
             }
             if (self->waveAmp.z > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->waveFreq.z);
-                self->position.z += self->waveAmp.z * sinf2;
+                Float sine = Sinf(frame * self->waveFreq.z);
+                self->position.z += self->waveAmp.z * sine;
             }
         }
         self->scaleX += self->scaleVelX;
         self->scaleY += self->scaleVelY;
         if (self->scaleWaveFlags & 1)
         {
-            Float frame2 = Float(self->frame);
+            Float frame = Float(self->frame);
             if (self->scaleWaveAmpX > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->scaleWaveFreqX);
-                self->scaleX += self->scaleWaveAmpX * sinf2;
+                Float sine = Sinf(frame * self->scaleWaveFreqX);
+                self->scaleX += self->scaleWaveAmpX * sine;
             }
             if (self->scaleWaveAmpY > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->scaleWaveFreqY);
-                self->scaleY += self->scaleWaveAmpY * sinf2;
+                Float sine = Sinf(frame * self->scaleWaveFreqY);
+                self->scaleY += self->scaleWaveAmpY * sine;
             }
         }
         Float alpha = self->alpha + self->alphaStep;
@@ -340,12 +340,11 @@ namespace dc::game
     // CEffectGroup::EnterEffect(CEffectParam *): it calls CEffect::SetEffect.
     DC_FUNCTION(0x164980, "EnterEffect__12CEffectGroupFP12CEffectParam", int, CEffectGroup_EnterEffect, (Pointer<CEffectGroup> self, Pointer<CEffectParam> effectParam))
     {
-        for (int count2 = 0; turn(count2 < self->count); count2++)
+        for (int count = 0; turn(count < self->count); count++)
         {
-            Pointer<CEffect> effects = self->effects;
-            if (!Pointer<CEffect>(effects.address + count2 * 256)->active)
+            if (!Pointer<CEffect>(self->effects.address + count * 256)->active)
             {
-                CEffect_SetEffect(effects.address + count2 * 256, effectParam);
+                CEffect_SetEffect(self->effects.address + count * 256, effectParam);
                 return 1;
             }
         }
@@ -355,22 +354,22 @@ namespace dc::game
     // CEffectGroup::Step(int): it calls CEffect::Step.
     DC_FUNCTION(0x1649f0, "Step__12CEffectGroupFi", void, CEffectGroup_Step, (Pointer<CEffectGroup> self, int a1))
     {
-        for (int count2 = 0; turn(count2 < self->count); count2++)
-            CEffect_Step(self->effects.address + (count2 << 8), 1);
+        for (int count = 0; turn(count < self->count); count++)
+            CEffect_Step(self->effects.address + (count << 8), 1);
     }
 
     // CEffectGroup::Draw(): it calls CEffect::Draw.
     DC_FUNCTION(0x164a60, "Draw__12CEffectGroupFv", void, CEffectGroup_Draw, (Pointer<CEffectGroup> self))
     {
-        for (int count2 = 0; turn(count2 < self->count); count2++)
-            CEffect_Draw(self->effects.address + (count2 << 8));
+        for (int count = 0; turn(count < self->count); count++)
+            CEffect_Draw(self->effects.address + (count << 8));
     }
 
     // CEffectGroup::Clear(): it calls CEffect::Initialize.
     DC_FUNCTION(0x164ac0, "Clear__12CEffectGroupFv", void, CEffectGroup_Clear, (Pointer<CEffectGroup> self))
     {
-        for (int count2 = 0; turn(count2 < self->count); count2++)
-            CEffect_Initialize(self->effects.address + (count2 << 8));
+        for (int count = 0; turn(count < self->count); count++)
+            CEffect_Initialize(self->effects.address + (count << 8));
     }
 
     // CEffectGroup::Initialize(CEffect *, int): a leaf (no calls).
@@ -501,13 +500,13 @@ namespace dc::game
         depthOfFieldFrame->points[1].z = 30.0f + *a0;
         depthOfFieldFrame->points[2].z = a0[1];
         depthOfFieldFrame->points[3].z = 20.0f + a0[1];
-        for (int point2 = 0; turn(point2 < 4); point2++)
+        for (int point = 0; turn(point < 4); point++)
         {
-            int n = point2 * 16 + values.address + 224;
+            int n = point * 16 + values.address + 224;
             sceVu0ApplyMatrix(n, AddressOf(g_mgRenderInfo, projection3D), n);
-            Float w = depthOfFieldFrame->points[point2].z / depthOfFieldFrame->points[point2].w;
-            *Pointer<uint32_t>(point2 * 16 + values.address + 232) = w.bits;
-            *Pointer<uint32_t>(point2 * 16 + values.address + 296) = fptosi(w);
+            Float w = depthOfFieldFrame->points[point].z / depthOfFieldFrame->points[point].w;
+            *Pointer<uint32_t>(point * 16 + values.address + 232) = w.bits;
+            *Pointer<uint32_t>(point * 16 + values.address + 296) = fptosi(w);
         }
         sceVif1PkCnt(*g_Vif1Packet, 0);
         sceVif1PkOpenDirectCode(*g_Vif1Packet, 0);

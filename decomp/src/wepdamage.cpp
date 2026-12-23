@@ -45,8 +45,7 @@ namespace dc::game
             abs2 = 0;
         if (weaponMaxExp <= 0)
             weaponMaxExp = 99;
-        int n2 = abs2 * 33;
-        uint32_t w = n2 * 3 / weaponMaxExp;
+        uint32_t w = abs2 * 99 / weaponMaxExp;
         DrawMenu2DSprite(world().wepStatusTexture, Rect(x, y, maxWhp, 8), Rect(256, 112, 8, 8), alpha);
         if (!world().wepDamageStarted)
         {
@@ -68,21 +67,21 @@ namespace dc::game
         spriteRgba2->alpha = alpha;
         spriteRgba->alpha = alpha;
         DrawMenuColorGradation(Rect(x, y, dispVolumeForFloat, 8), spriteRgba, spriteRgba2, spriteRgba3, spriteRgba4);
-        int y3 = y + height;
+        int y2 = y + height;
         copyBytes(screenRect, 0x293020, 16);
         int penX = x + width;
-        DrawMenuNumber(maxWhp, penX, y3, world().wepStatusTexture, screenRect, 1, alpha);
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(penX - 32, y3, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
-        DrawMenuNumber(dispVolumeForFloat, penX - 32, y3, world().wepStatusTexture, screenRect, 1, alpha);
-        int y4 = y + 20;
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(x, y4, w, 8), Rect(256, 120, 8, 8), alpha);
+        DrawMenuNumber(maxWhp, penX, y2, world().wepStatusTexture, screenRect, 1, alpha);
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(penX - 32, y2, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
+        DrawMenuNumber(dispVolumeForFloat, penX - 32, y2, world().wepStatusTexture, screenRect, 1, alpha);
+        y += 20;
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(x, y, w, 8), Rect(256, 120, 8, 8), alpha);
         int numberKeta = GetNumberKeta(weaponMaxExp);
-        int y5 = y4 + height;
-        int penX2 = x + numberKeta * 24;
-        DrawMenuNumber(weaponMaxExp, penX2, y5, world().wepStatusTexture, screenRect, 1, alpha);
-        int slashX = penX2 - (numberKeta << 4);
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(slashX, y5, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
-        DrawMenuNumber(abs2, slashX, y5, world().wepStatusTexture, screenRect, 1, alpha);
+        y += height;
+        penX = x + numberKeta * 24;
+        DrawMenuNumber(weaponMaxExp, penX, y, world().wepStatusTexture, screenRect, 1, alpha);
+        int slashX = penX - (numberKeta << 4);
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(slashX, y, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
+        DrawMenuNumber(abs2, slashX, y, world().wepStatusTexture, screenRect, 1, alpha);
     }
 
     // void DrawWeaponSelectDialog(int x, int y, int alpha): the weapon picked's panel at (x, y) (shaken by 2 while
@@ -104,9 +103,8 @@ namespace dc::game
         int n = 0;
         if (w.menuLanguage > 0)
             n = 2;
-        int n2 = int8_t(n);
-        int x2 = x + n2;
-        Pointer<int> words(y + n2);
+        int x2 = x + int8_t(n);
+        Pointer<int> words(y + int8_t(n));
         Pointer<WeaponHave> nowSelectWeapon = GetNowSelectWeapon();
         int nowItemNum = GetNowItemNum(177, w.menuItems);
         uint32_t nowWeaponStatusValue = NowWeaponStatusValue(nowSelectWeapon);
@@ -121,9 +119,9 @@ namespace dc::game
         if (wepMenu().screen == 2)
             x3 = x2 + 40;
         DrawMenu2DSprite(w.wepStatusTexture, Rect(x3, words.address + 53, 96, 31), Rect(288, 328, 96, 32), alpha);
-        int n3 = 128;
+        n = 128;
         if (nowItemNum <= 0 || nowSelectWeapon->whp == Float(nowSelectWeapon->maxWhp))
-            n3 = 64;
+            n = 64;
         if (!w.weaponSelectRepairStarted)
         {
             w.weaponSelectRepairFrame = 0;
@@ -132,14 +130,14 @@ namespace dc::game
         int defaultWeaponNo = GetDefaultWeaponNo(g_WepMenu->character);
         if ((nowSelectWeapon->whp <= 0.1f * Float(nowSelectWeapon->maxWhp) || nowSelectWeapon->weaponId == defaultWeaponNo) && nowItemNum > 0)
         {
-            n3 = abs(fptosi(50.0f * sinf(Float(w.weaponSelectRepairFrame) / 12.0f))) + 120;
+            n = abs(fptosi(50.0f * sinf(Float(w.weaponSelectRepairFrame) / 12.0f))) + 120;
             w.weaponSelectRepairFrame++;
             if (w.weaponSelectRepairFrame >= 0xf4241)
                 w.weaponSelectRepairFrame = 0;
         }
         *intRect3 = {x2, words.address + 79, 96, 31};
-        int n4 = n3 & 255;
-        DrawMenu2DSprite2(w.wepStatusTexture, intRect3, intRect, n4, n4, n4, alpha);
+        n &= 255;
+        DrawMenu2DSprite2(w.wepStatusTexture, intRect3, intRect, n, n, n, alpha);
         intRect->y += 32;
         if (!w.weaponSelectBuildStarted)
         {
@@ -150,15 +148,15 @@ namespace dc::game
         w.weaponSelectBuildFrame++;
         if (w.weaponSelectBuildFrame >= 0xf4241)
             w.weaponSelectBuildFrame = 0;
-        int y3 = words.address + 105;
+        y2 = words.address + 105;
         words = AddressOf(intRect2, y);
-        *intRect2 = {x2, y3, 96, 31};
+        *intRect2 = {x2, y2, 96, 31};
         for (x2 = 1; turn(x2 < 4); x2++)
         {
             if (nowWeaponStatusValue & (1 << (x2 & 31)))
             {
-                int n5 = i & 255;
-                DrawMenu2DSprite2(w.wepStatusTexture, intRect2, intRect, n5, n5, n5, alpha);
+                n = i & 255;
+                DrawMenu2DSprite2(w.wepStatusTexture, intRect2, intRect, n, n, n, alpha);
                 *words += 26;
             }
             intRect->y += 32;
@@ -186,113 +184,112 @@ namespace dc::game
         Pointer<BattleSubWeaponDmgFrame> battleSubWeaponDmgFrame(frame + 0x0);
         World &w = world();
         Float f = a0;
-        uint64_t noDamageItem45 = subWeaponCharaItems().noDamageItem45;
+        uint64_t noDamageItem = subWeaponCharaItems().noDamageItem45;
         copyBytes(AddressOf(battleSubWeaponDmgFrame, charaItems[0]), 0x26b1d0, 16);
-        *AddressOf(battleSubWeaponDmgFrame, charaItems[4]).as<uint64_t>() = noDamageItem45;
+        *AddressOf(battleSubWeaponDmgFrame, charaItems[4]).as<uint64_t>() = noDamageItem;
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        int chara2 = dunStatus->chara;
-        int weaponSlots = dunStatus->weaponSlots[chara2];
-        if (dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId == 268 && !CSaveData_GetGameFlag(w.saveDataPtr, 48))
+        int chara = dunStatus->chara;
+        int weaponSlots = dunStatus->weaponSlots[chara];
+        if (dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId == 268 && !CSaveData_GetGameFlag(w.saveDataPtr, 48))
             return 0;
-        int statusFlags = dunStatus->charaWeapons[chara2].weapons[weaponSlots].statusFlags;
+        int statusFlags = dunStatus->charaWeapons[chara].weapons[weaponSlots].statusFlags;
         if (statusFlags & 512)
             f *= 0.5f;
         if (statusFlags & 256)
             f *= 2.0f;
-        int charaItems = battleSubWeaponDmgFrame->charaItems[chara2];
-        Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
-        if (charaItems == dunStatus2->charaWeapons[chara2].weapons[dunStatus2->weaponSlots[chara2]].weaponId)
+        int charaItems = battleSubWeaponDmgFrame->charaItems[chara];
+        if (charaItems == w.dunStatus->charaWeapons[chara].weapons[w.dunStatus->weaponSlots[chara]].weaponId)
             return 0;
-        Float whp = dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp;
+        Float whp = dunStatus->charaWeapons[chara].weapons[weaponSlots].whp;
         Float whp2 = whp - ((1.5f - 0.01f * Float(w.nowWeaponHave->endurance)) * f + 0.1f * Float(half));
-        dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp = whp2;
+        dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = whp2;
         if (whp2 <= 0.0f)
         {
             int actItemSlot = CDngStatusData_CheckActItemSlot(w.dunStatus, 183);
             if (actItemSlot != -1)
             {
                 DelActiveItem(actItemSlot + 1);
-                dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp = Float(dunStatus->charaWeapons[chara2].weapons[weaponSlots].maxWhp);
+                dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = Float(dunStatus->charaWeapons[chara].weapons[weaponSlots].maxWhp);
                 dngMessMan().messageId = 188;
                 dngMessMan().framesLeft = 240;
                 dngMessMan().altWindow = 0;
                 SndSePlay(24, -1, 0);
             }
         }
-        if (dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp <= 0.0f)
+        if (dunStatus->charaWeapons[chara].weapons[weaponSlots].whp <= 0.0f)
         {
-            dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp = 0.0f;
+            dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = 0.0f;
             SndSePlay(224, -1, 0);
-            Pointer<CDngStatusData> dunStatus3 = w.dunStatus;
-            int weaponId = dunStatus3->charaWeapons[chara2].weapons[dunStatus3->weaponSlots[chara2]].weaponId;
+            Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
+            int weaponId = dunStatus2->charaWeapons[chara].weapons[dunStatus2->weaponSlots[chara]].weaponId;
             int n = charaItems + 1;
             if (n == weaponId)
             {
-                dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
-                dngMessMan().itemValue1 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].level;
+                dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
+                dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
                 dngMessMan().messageId = 161;
                 dngMessMan().framesLeft = 480;
                 dngMessMan().altWindow = 0;
-                WepDataListToHaveCopy(charaItems, AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlots]));
+                WepDataListToHaveCopy(charaItems, AddressOf(dunStatus, charaWeapons[chara].weapons[weaponSlots]));
                 SetWeaponAttachStatus(w.nowWeaponHave);
                 w.nowWeaponHave->whp = 0.0f;
-                dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp = 0.0f;
+                dunStatus->charaWeapons[chara].weapons[weaponSlots].whp = 0.0f;
                 return 1;
             }
             if (n != int16_t(weaponId))
             {
-                Pointer<CharaWeapons> charaWeapons = AddressOf(dunStatus3, charaWeapons[chara2]);
+                Pointer<CharaWeapons> charaWeapons = AddressOf(dunStatus2, charaWeapons[chara]);
                 for (int weaponSlots2 = 0; turn(weaponSlots2 < 10); weaponSlots2++)
                 {
-                    int n2 = charaWeapons->weapons[0].weaponId;
-                    if (n2 == charaItems)
+                    n = charaWeapons->weapons[0].weaponId;
+                    if (n == charaItems)
                     {
-                        dunStatus3->weaponSlots[chara2] = weaponSlots2;
+                        dunStatus2->weaponSlots[chara] = weaponSlots2;
                         SetWeaponAttachStatus(w.nowWeaponHave);
-                        dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
-                        dngMessMan().itemValue1 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].level;
+                        dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
+                        dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
                         dngMessMan().itemName2 = GetCommonItemDataSystemMsg(charaWeapons->weapons[0].weaponId);
                         dngMessMan().itemValue2 = charaWeapons->weapons[0].level;
                         dngMessMan().messageId = 160;
                         dngMessMan().framesLeft = 480;
                         dngMessMan().altWindow = 0;
-                        dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId = -1;
+                        dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId = -1;
                         return 1;
                     }
-                    if (n2 == charaItems + 1)
+                    if (n == charaItems + 1)
                     {
-                        dunStatus3->weaponSlots[chara2] = weaponSlots2;
+                        dunStatus2->weaponSlots[chara] = weaponSlots2;
                         SetWeaponAttachStatus(w.nowWeaponHave);
-                        dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
-                        dngMessMan().itemValue1 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].level;
+                        dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
+                        dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
                         dngMessMan().itemName2 = GetCommonItemDataSystemMsg(charaWeapons->weapons[0].weaponId);
                         dngMessMan().itemValue2 = charaWeapons->weapons[0].level;
                         dngMessMan().messageId = 160;
                         dngMessMan().framesLeft = 480;
                         dngMessMan().altWindow = 0;
-                        if (chara2 == 3)
+                        if (chara == 3)
                             charaWeapons->weapons[0].element = 0;
-                        dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId = -1;
+                        dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId = -1;
                         return 2;
                     }
                     charaWeapons = AddressOf(charaWeapons, weapons[1]).as<CharaWeapons>();
                 }
             }
         }
-        Float maxWhp = 0.1f * Float(dunStatus->charaWeapons[chara2].weapons[weaponSlots].maxWhp);
-        if (maxWhp <= whp && maxWhp > dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp)
+        Float maxWhp = 0.1f * Float(dunStatus->charaWeapons[chara].weapons[weaponSlots].maxWhp);
+        if (maxWhp <= whp && maxWhp > dunStatus->charaWeapons[chara].weapons[weaponSlots].whp)
         {
-            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
-            dngMessMan().itemValue1 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].level;
+            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
+            dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
             dngMessMan().messageId = 151;
             dngMessMan().framesLeft = 240;
             dngMessMan().altWindow = 0;
         }
-        Float maxWhp2 = 0.05f * Float(dunStatus->charaWeapons[chara2].weapons[weaponSlots].maxWhp);
-        if (maxWhp2 <= whp && maxWhp2 > dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp)
+        maxWhp = 0.05f * Float(dunStatus->charaWeapons[chara].weapons[weaponSlots].maxWhp);
+        if (maxWhp <= whp && maxWhp > dunStatus->charaWeapons[chara].weapons[weaponSlots].whp)
         {
-            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
-            dngMessMan().itemValue1 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].level;
+            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
+            dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
             dngMessMan().messageId = 152;
             dngMessMan().framesLeft = 240;
             dngMessMan().altWindow = 0;

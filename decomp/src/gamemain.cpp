@@ -514,45 +514,44 @@ namespace dc::game
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row0Alpha = Fader_Get(g_Fade, langsetAlpha().row0Alpha);
-        int vif1Packet2 = GetVif1Packet();
-        set2DSprite4(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row0Alpha & 255);
+        vif1Packet = GetVif1Packet();
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row0Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x9c)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row1Alpha = Fader_Get(g_Fade, langsetAlpha().row1Alpha);
-        int vif1Packet3 = GetVif1Packet();
-        set2DSprite4(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row1Alpha & 255);
+        vif1Packet = GetVif1Packet();
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row1Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0xd9)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row2Alpha = Fader_Get(g_Fade, langsetAlpha().row2Alpha);
-        int vif1Packet4 = GetVif1Packet();
-        set2DSprite4(vif1Packet4, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row2Alpha & 255);
+        vif1Packet = GetVif1Packet();
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row2Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x116)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row3Alpha = Fader_Get(g_Fade, langsetAlpha().row3Alpha);
-        int vif1Packet5 = GetVif1Packet();
-        set2DSprite4(vif1Packet5, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row3Alpha & 255);
+        vif1Packet = GetVif1Packet();
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row3Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x153)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row4Alpha = Fader_Get(g_Fade, langsetAlpha().row4Alpha);
-        int vif1Packet6 = GetVif1Packet();
-        set2DSprite4(vif1Packet6, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row4Alpha & 255);
+        vif1Packet = GetVif1Packet();
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row4Alpha & 255);
     }
 
     // Fader::In(): a leaf (no calls).
     DC_FUNCTION(0x2451f0, "In__5FaderFv", int, Fader_In, (Pointer<Fader> self))
     {
-        int level = self->level;
-        if (level >= 128)
+        if (self->level >= 128)
             return 1;
-        self->level = level + 4;
+        self->level += 4;
         if (self->level >= 129)
             self->level = 128;
         return 0;
@@ -561,10 +560,9 @@ namespace dc::game
     // Fader::Out(): a leaf (no calls).
     DC_FUNCTION(0x245240, "Out__5FaderFv", int, Fader_Out, (Pointer<Fader> self))
     {
-        int level = self->level;
-        if (level <= 0)
+        if (self->level <= 0)
             return 1;
-        self->level = level - 4;
+        self->level -= 4;
         return 0;
     }
 
@@ -586,8 +584,7 @@ namespace dc::game
     DC_FUNCTION(0x244c70, "LangsetLoop__Fv", int, LangsetLoop, ())
     {
         World &w = world();
-        int langsetProc = w.langsetProc;
-        if (langsetProc == 2)
+        if (w.langsetProc == 2)
         {
             if (Fader_Out(g_Fade))
             {
@@ -595,9 +592,9 @@ namespace dc::game
                 return 1;
             }
         }
-        else if (langsetProc != 1)
+        else if (w.langsetProc != 1)
         {
-            if (!langsetProc && Fader_In(g_Fade))
+            if (!w.langsetProc && Fader_In(g_Fade))
                 w.langsetProc = 1;
         }
         else if (LangsetProc())

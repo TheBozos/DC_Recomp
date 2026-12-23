@@ -36,17 +36,16 @@ namespace dc::game
         }
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int bodyColourSlot = 0;
-        Pointer<CFrame> frame2;
+        Pointer<CFrame> frame;
         for (;;)
         {
             if (bodyColourSlot >= 16)
                 return 1;
             loopTurned();
-            Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-            if (!nowMonstorUnit->work[currentUnit].used[bodyColourSlot])
+            if (!w.nowMonstorUnit->work[currentUnit].used[bodyColourSlot])
             {
-                frame2 = CFrame_SearchFrame(nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
-                if (frame2)
+                frame = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
+                if (frame)
                     break;
                 printf(0x29d090 /* "[%d]body col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
                 w.bodyColourSlot = -1;
@@ -54,7 +53,7 @@ namespace dc::game
             bodyColourSlot++;
         }
         w.nowMonstorUnit->work[currentUnit].used[bodyColourSlot] = 1;
-        w.nowMonstorUnit->work[currentUnit].frame[bodyColourSlot] = frame2;
+        w.nowMonstorUnit->work[currentUnit].frame[bodyColourSlot] = frame;
         w.nowMonstorUnit->work[currentUnit].radius[bodyColourSlot] = stackFloat;
         w.nowMonstorUnit->work[currentUnit].frameFrom[bodyColourSlot] = stackFloat2;
         w.nowMonstorUnit->work[currentUnit].frameTo[bodyColourSlot] = stackFloat3;
@@ -74,12 +73,11 @@ namespace dc::game
         World &w = world();
         int stackInt = GetStackInt3(args);
         int stackInt2 = GetStackInt3(args + 1);
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
+        int currentUnit = w.nowMonstorUnit->currentUnit;
         if (w.bodyColourSlot == -1)
             return 1;
         if (stackInt < 10)
-            nowMonstorUnit->work[currentUnit].para5[stackInt + w.bodyColourSlot * 5] = stackInt2;
+            w.nowMonstorUnit->work[currentUnit].para5[stackInt + w.bodyColourSlot * 5] = stackInt2;
         if (stackInt < 10)
             return 1;
         w.nowMonstorUnit->work[currentUnit].para5[stackInt + w.bodyColourSlot * 6 + 70] = stackInt2;

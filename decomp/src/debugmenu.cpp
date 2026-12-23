@@ -204,10 +204,10 @@ namespace dc::game
                 }
                 printf(0x29bae8 /* "trap num = %d\n" */, CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C));
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
-                for (int event2 = 0; turn(event2 < 48); event2++)
+                for (int event = 0; turn(event < 48); event++)
                 {
-                    nowDngMap->events[event2].kind = -1;
-                    nowDngMap->events[event2].word2C = 0;
+                    nowDngMap->events[event].kind = -1;
+                    nowDngMap->events[event].word2C = 0;
                 }
                 for (int chest = 0; turn(chest < 24); chest++)
                 {
@@ -281,7 +281,7 @@ namespace dc::game
                 if (!w.debugInfoPage)
                     w.debugInfoPage = code - 1;
                 else
-                    w.debugInfoPage = w.debugInfoPage - 1;
+                    w.debugInfoPage--;
             }
             if (CGamePad_Down(GamePad, 8192))
             {
@@ -335,7 +335,7 @@ namespace dc::game
                 case 100:
                 {
                     if (w.debugStatus.setting38 < 4)
-                        w.debugStatus.setting38 = w.debugStatus.setting38 + 1;
+                        w.debugStatus.setting38++;
                     else
                         w.debugStatus.setting38 = 0;
                     break;
@@ -351,7 +351,7 @@ namespace dc::game
                     if (w.debugStatus.setting44 == 5)
                         w.debugStatus.setting44 = 0;
                     else
-                        w.debugStatus.setting44 = w.debugStatus.setting44 + 1;
+                        w.debugStatus.setting44++;
                     break;
                 }
                 case 130:
@@ -362,7 +362,7 @@ namespace dc::game
                     if (w.debugStatus.setting4C >= 5)
                         w.debugStatus.setting4C = 0;
                     else
-                        w.debugStatus.setting4C = w.debugStatus.setting4C + 1;
+                        w.debugStatus.setting4C++;
                     break;
                 }
                 case 150:
@@ -370,7 +370,7 @@ namespace dc::game
                     if (w.debugStatus.setting50 == 2)
                         w.debugStatus.setting50 = 0;
                     else
-                        w.debugStatus.setting50 = w.debugStatus.setting50 + 1;
+                        w.debugStatus.setting50++;
                     break;
                 }
                 }
@@ -400,7 +400,7 @@ namespace dc::game
                 case 41:
                 {
                     if (w.debugStatus.setting24 >= 0)
-                        w.debugStatus.setting24 = w.debugStatus.setting24 - 1;
+                        w.debugStatus.setting24--;
                     if (w.debugStatus.setting24 != -1)
                     {
                         SndBgmLoad(w.debugStatus.setting24 * 10 + 100);
@@ -425,13 +425,13 @@ namespace dc::game
                 case 90:
                 {
                     if (w.debugStatus.setting2C > 0)
-                        w.debugStatus.setting2C = w.debugStatus.setting2C - 1;
+                        w.debugStatus.setting2C--;
                     break;
                 }
                 case 100:
                 {
                     if (w.debugStatus.setting38 > 0)
-                        w.debugStatus.setting38 = w.debugStatus.setting38 - 1;
+                        w.debugStatus.setting38--;
                     else
                         w.debugStatus.setting38 = 4;
                     break;
@@ -447,7 +447,7 @@ namespace dc::game
                     if (!w.debugStatus.setting44)
                         w.debugStatus.setting44 = 5;
                     else
-                        w.debugStatus.setting44 = w.debugStatus.setting44 - 1;
+                        w.debugStatus.setting44--;
                     break;
                 }
                 case 130:
@@ -458,7 +458,7 @@ namespace dc::game
                     if (w.debugStatus.setting4C <= 0)
                         w.debugStatus.setting4C = 5;
                     else
-                        w.debugStatus.setting4C = w.debugStatus.setting4C - 1;
+                        w.debugStatus.setting4C--;
                     break;
                 }
                 case 150:
@@ -466,7 +466,7 @@ namespace dc::game
                     if (!w.debugStatus.setting50)
                         w.debugStatus.setting50 = 2;
                     else
-                        w.debugStatus.setting50 = w.debugStatus.setting50 - 1;
+                        w.debugStatus.setting50--;
                     break;
                 }
                 }
@@ -478,7 +478,7 @@ namespace dc::game
                 case 90:
                 {
                     if (w.debugStatus.setting2C > 0)
-                        w.debugStatus.setting2C = w.debugStatus.setting2C - 10;
+                        w.debugStatus.setting2C -= 10;
                     if (w.debugStatus.setting2C < 0)
                         w.debugStatus.setting2C = 0;
                     break;
@@ -486,7 +486,7 @@ namespace dc::game
                 case 100:
                 {
                     if (w.debugStatus.setting3C > 0)
-                        w.debugStatus.setting3C = w.debugStatus.setting3C - 1;
+                        w.debugStatus.setting3C--;
                     else
                         w.debugStatus.setting3C = 16;
                     break;
@@ -494,7 +494,7 @@ namespace dc::game
                 case 130:
                 {
                     if (w.debugStatus.setting48 > 0)
-                        w.debugStatus.setting48 = w.debugStatus.setting48 - 10;
+                        w.debugStatus.setting48 -= 10;
                     if (w.debugStatus.setting48 < 0)
                         w.debugStatus.setting48 = 0;
                     break;
@@ -511,7 +511,7 @@ namespace dc::game
                 case 100:
                 {
                     if (w.debugStatus.setting3C < 16)
-                        w.debugStatus.setting3C = w.debugStatus.setting3C + 1;
+                        w.debugStatus.setting3C++;
                     else
                         w.debugStatus.setting3C = 0;
                     break;
@@ -551,47 +551,47 @@ namespace dc::game
                 Float height = CCameraFollow_GetHeight(w.dunCamera);
                 Float x = dataSlotPos->x;
                 int n = fptosi((x - 80.0f) / 160.0f);
-                int n2 = n * 160;
+                n *= 160;
                 Float y = dataSlotPos->y;
                 Float z = dataSlotPos->z;
-                int n3 = fptosi((z - 80.0f) / 160.0f);
-                Float f = Float(n3 * 160);
-                Float x2 = pos->x - Float(n2) - 160.0f;
+                int n2 = fptosi((z - 80.0f) / 160.0f);
+                Float f = Float(n2 * 160);
+                Float x2 = pos->x - Float(n) - 160.0f;
                 Float y2 = pos->y;
                 Float z2 = pos->z - f - 160.0f;
-                Float x3 = ref->x - Float(n2) - 160.0f;
+                Float x3 = ref->x - Float(n) - 160.0f;
                 Float y3 = ref->y;
                 Float z3 = ref->z - f - 160.0f;
                 int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b970 /* "gpos %.2f/ %.2f/ %.2f\n" */, Double(x), Double(y), Double(z));
                 dbgMsg().textLen += sprintf2;
-                int sprintf3 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */, Double(x - Float(n2) - 160.0f), Double(y), Double(z - f - 160.0f));
-                dbgMsg().textLen += sprintf3;
-                int sprintf4 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */, Double(rotation->x), Double(rotation->y), Double(rotation->z));
-                dbgMsg().textLen += sprintf4;
-                int sprintf5 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29b9c8 /* "CAM\n" */);
-                dbgMsg().textLen += sprintf5;
-                int sprintf6 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */, Double(pos->x), Double(pos->y), Double(pos->z));
-                dbgMsg().textLen += sprintf6;
-                int sprintf7 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */, Double(ref->x), Double(ref->y), Double(ref->z));
-                dbgMsg().textLen += sprintf7;
-                int sprintf8 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */, Double(x2), Double(y2), Double(z2));
-                dbgMsg().textLen += sprintf8;
-                int sprintf9 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */, Double(x3), Double(y3), Double(z3));
-                dbgMsg().textLen += sprintf9;
-                int sprintf10 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba48 /* "Angle = %.3f\n" */, Double(values[42]));
-                dbgMsg().textLen += sprintf10;
-                int sprintf11 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba58 /* "Dist = %.3f\n" */, Double(values[43]));
-                dbgMsg().textLen += sprintf11;
-                int sprintf12 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba68 /* "Height = %.3f\n" */, Double(height));
-                dbgMsg().textLen += sprintf12;
-                int sprintf13 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba80 /* "RANDOM MAP CODE = %d\n" */, w.nowDngMap->randomSeed);
-                dbgMsg().textLen += sprintf13;
-                int sprintf14 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29baa0 /* "WeaponList Ver 2000/%d\n" */, *VERSION_VOL);
-                dbgMsg().textLen += sprintf14;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */, Double(x - Float(n) - 160.0f), Double(y), Double(z - f - 160.0f));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */, Double(rotation->x), Double(rotation->y), Double(rotation->z));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29b9c8 /* "CAM\n" */);
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */, Double(pos->x), Double(pos->y), Double(pos->z));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */, Double(ref->x), Double(ref->y), Double(ref->z));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */, Double(x2), Double(y2), Double(z2));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */, Double(x3), Double(y3), Double(z3));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba48 /* "Angle = %.3f\n" */, Double(values[42]));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba58 /* "Dist = %.3f\n" */, Double(values[43]));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba68 /* "Height = %.3f\n" */, Double(height));
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba80 /* "RANDOM MAP CODE = %d\n" */, w.nowDngMap->randomSeed);
+                dbgMsg().textLen += sprintf2;
+                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29baa0 /* "WeaponList Ver 2000/%d\n" */, *VERSION_VOL);
+                dbgMsg().textLen += sprintf2;
                 CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, dataSlotPos);
                 int dataNum = CDungeonEventMan_GetDataNum(w.dunEventMan);
-                int sprintf15 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bab8 /* "EventID = %d\n" */, dataNum);
-                dbgMsg().textLen += sprintf15;
+                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bab8 /* "EventID = %d\n" */, dataNum);
+                dbgMsg().textLen += sprintf2;
                 MGFillBox(Rect(512, 640, 4096, 1792), 8, 8, 8, 96);
                 CDebugFont_Draw(DbgMsg);
             }
@@ -600,12 +600,12 @@ namespace dc::game
         {
             dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), 0x29bac8);
             copyBytes(AddressOf(debugInfoDrawFrame, switchNames[0]), 0x2a1fa8, 16);
-            uint64_t names45 = debugSetting44Names().names45;
+            uint64_t names = debugSetting44Names().names45;
             copyBytes(AddressOf(debugInfoDrawFrame, setting44Names[0]), 0x26b160, 16);
-            *AddressOf(debugInfoDrawFrame, setting44Names[4]).as<uint64_t>() = names45;
-            Float name2 = asFloat(debugSetting50Names().name2);
+            *AddressOf(debugInfoDrawFrame, setting44Names[4]).as<uint64_t>() = names;
+            Float name = asFloat(debugSetting50Names().name2);
             copyBytes(AddressOf(debugInfoDrawFrame, setting50Names[0]), 0x26b178, 8);
-            debugInfoDrawFrame->setting50Names[2] = name2.bits;
+            debugInfoDrawFrame->setting50Names[2] = name.bits;
             for (int code = 0; turn(DebugInfoMsg[code]); code++)
             {
                 if (w.debugInfoPage == code)

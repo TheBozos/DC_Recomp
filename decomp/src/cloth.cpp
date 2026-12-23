@@ -93,12 +93,12 @@ namespace dc::game
     DC_FUNCTION(0x13fbe0, "CommandFRAME__FPPv", void, CommandFRAME, (Pointer<Pointer<int>> args))
     {
         World &w = world();
-        Pointer<CFrameVu1> frame2 = CFrame_SearchFrame(w.clothFrame, *args).as<CFrameVu1>();
-        w.clothCloth->anchorFrame = frame2.as<CFrame>();
-        if (!frame2)
+        Pointer<CFrameVu1> frame = CFrame_SearchFrame(w.clothFrame, *args).as<CFrameVu1>();
+        w.clothCloth->anchorFrame = frame.as<CFrame>();
+        if (!frame)
             return;
-        frame2->attr.drawFlags = 2;
-        Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2);
+        frame->attr.drawFlags = 2;
+        Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame);
         Pointer<MdtHeader> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
         Pointer<CCloth> clothCloth = w.clothCloth;
         clothCloth->vtable->initializeMdt(clothCloth, mDTDataAddress, w.clothAlloc);
@@ -190,9 +190,8 @@ namespace dc::game
         if (operator_new2->size.z > 0.0f)
             operator_new2->invSize.z = 1.0f / sizeZ;
         operator_new2->word30 = *args[i];
-        Pointer<CBound> clothBoundTail = w.clothBoundTail;
-        if (clothBoundTail)
-            clothBoundTail->word00 = operator_new2;
+        if (w.clothBoundTail)
+            w.clothBoundTail->word00 = operator_new2;
         else
             w.clothCloth->bounds = operator_new2;
         w.clothBoundTail = operator_new2;
@@ -261,9 +260,8 @@ namespace dc::game
                 return 0;
             for (;; loopTurned())
             {
-                int pos = inputText->pos;
-                int token = *Pointer<uint8_t>(inputText->text + pos);
-                inputText->pos = pos + 1;
+                int token = *Pointer<uint8_t>(inputText->text + inputText->pos);
+                inputText->pos++;
                 if (inputText->size < inputText->pos)
                     return 0;
                 if (token == 44 || !CheckChar2(int8_t(token)))
@@ -272,59 +270,58 @@ namespace dc::game
                 i3++;
             }
             clothGetArgFrame->token[i3] = 0;
-            int n2 = a1[i2];
-            if (n2 != 2)
+            if (a1[i2] != 2)
             {
-                int i4 = 1;
-                if (n2 != 1)
+                i3 = 1;
+                if (a1[i2] != 1)
                 {
-                    if (n2)
+                    if (a1[i2])
                         return -1;
                     if (clothGetArgFrame->token[0] != 34)
                         return -1;
                     for (;; loopTurned())
                     {
-                        int token = clothGetArgFrame->token[i4];
+                        int token = clothGetArgFrame->token[i3];
                         if (token == 34)
                             break;
                         if (!token)
                             return -1;
-                        i4++;
+                        i3++;
                     }
-                    clothGetArgFrame->token[i4] = 0;
+                    clothGetArgFrame->token[i3] = 0;
                     strcpy(args[i2], AddressOf(clothGetArgFrame, token[1]));
                 }
                 else
                 {
-                    int i5 = 0;
+                    i3 = 0;
                     for (;;)
                     {
-                        int token = clothGetArgFrame->token[i5];
+                        int token = clothGetArgFrame->token[i3];
                         if (!token)
                             break;
                         loopTurned();
-                        int n3 = int8_t(token);
-                        if (n3 < 48 || n3 >= 58)
+                        int n2 = int8_t(token);
+                        if (n2 < 48 || n2 >= 58)
                             return -1;
-                        i5++;
+                        i3++;
                     }
-                    int n3 = atoi(AddressOf(clothGetArgFrame, token[0]));
-                    *args[i2] = n3;
+                    int n2 = atoi(AddressOf(clothGetArgFrame, token[0]));
+                    *args[i2] = n2;
                 }
             }
             else
             {
-                int i4 = 0;
+                i3 = 0;
                 for (;;)
                 {
-                    int token = clothGetArgFrame->token[i4];
+                    int token = clothGetArgFrame->token[i3];
                     if (!token)
                         break;
                     loopTurned();
-                    int n3 = int8_t(token);
-                    if ((n3 < 48 || n3 >= 58) && n3 != 46 && n3 != 45)
+                    int n2 = int8_t(token);
+                    if ((n2 < 48 || n2 >= 58) && n2 != 46 && n2 != 45)
                         return -1;
-                    i4++;
+                    i3++;
                 }
                 Float number = Float(atof(AddressOf(clothGetArgFrame, token[0])));
                 *args[i2] = number.bits;
@@ -344,9 +341,8 @@ namespace dc::game
         int i = 0;
         for (;; loopTurned())
         {
-            int pos = inputText->pos;
-            int token = *Pointer<uint8_t>(inputText->text + pos);
-            inputText->pos = pos + 1;
+            int token = *Pointer<uint8_t>(inputText->text + inputText->pos);
+            inputText->pos++;
             if (inputText->size < inputText->pos)
                 return 0;
             if (!CheckChar2(int8_t(token)))

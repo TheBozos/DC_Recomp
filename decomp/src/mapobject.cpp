@@ -80,11 +80,11 @@ namespace dc::game
     {
         CObject_Initialize(self, 1.0f);
         self->changed = 0;
-        int frame2 = 1;
+        int frame = 1;
         self->visible = 1;
         self->frames[0] = frames.as<CFrame>();
-        for (; turn(frame2 < 4); frame2++)
-            self->frames[frame2] = nullptr;
+        for (; turn(frame < 4); frame++)
+            self->frames[frame] = nullptr;
         self->scaleX = 1.0f;
         self->scaleY = 1.0f;
         self->scaleZ = 1.0f;
@@ -286,22 +286,22 @@ namespace dc::game
         {
             if (self->subFrames[subFrame])
             {
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(self->subFrames[subFrame], stackString);
-                if (frame2)
-                    return frame2;
+                Pointer<CFrame> frame = CFrame_SearchFrame(self->subFrames[subFrame], stackString);
+                if (frame)
+                    return frame;
             }
         }
         if (self->mainFrame)
         {
-            Pointer<CFrame> frame2 = CFrame_SearchFrame(self->mainFrame, stackString);
-            if (frame2)
-                return frame2;
+            Pointer<CFrame> frame = CFrame_SearchFrame(self->mainFrame, stackString);
+            if (frame)
+                return frame;
         }
         if (self->extraFrame)
         {
-            Pointer<CFrame> frame2 = CFrame_SearchFrame(self->extraFrame, stackString);
-            if (frame2)
-                return frame2;
+            Pointer<CFrame> frame = CFrame_SearchFrame(self->extraFrame, stackString);
+            if (frame)
+                return frame;
         }
         return nullptr;
     }
@@ -431,10 +431,10 @@ namespace dc::game
         CMapObject_FrameObjectOnOff(self, a1, drawFlags);
         if (!self->subFrame)
             return;
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(self->subFrame, a1);
-        if (!frame2)
+        Pointer<CFrame> frame = CFrame_SearchFrame(self->subFrame, a1);
+        if (!frame)
             return;
-        frame2->attr.drawFlags = drawFlags;
+        frame->attr.drawFlags = drawFlags;
     }
 
     // CMapParts::GetWidth(): a leaf (no calls).
@@ -561,12 +561,12 @@ namespace dc::game
     {
         Frame<0x210> frame;
         Pointer<MapPartsDrawPartsFrame> mapPartsDrawPartsFrame(frame + 0x0);
-        Pointer<FVector> color2(frame + 0xa0);
-        Pointer<FVector> color3(frame + 0xb0);
-        Pointer<FMatrix> light2(frame + 0xc0);
-        Pointer<FMatrix> color4(frame + 0x100);
-        Pointer<FMatrix> color5(frame + 0x140);
-        Pointer<FMatrix> light3(frame + 0x180);
+        Pointer<FVector> color(frame + 0xa0);
+        Pointer<FVector> color2(frame + 0xb0);
+        Pointer<FMatrix> light(frame + 0xc0);
+        Pointer<FMatrix> color3(frame + 0x100);
+        Pointer<FMatrix> color4(frame + 0x140);
+        Pointer<FMatrix> light2(frame + 0x180);
         Pointer<FVector> position(frame + 0x1c0);
         Pointer<FVector> vector(frame + 0x1d0);
         Pointer<FVector> vector2(frame + 0x1e0);
@@ -591,11 +591,11 @@ namespace dc::game
                 {
                     if (!flag)
                     {
-                        MGGetAmbient(color2);
-                        MGGetPLight(light2, color4);
-                        sceVu0CopyMatrix(color5, color4);
-                        sceVu0CopyMatrix(light3, light2);
-                        sceVu0CopyVector(color3, color2);
+                        MGGetAmbient(color);
+                        MGGetPLight(light, color3);
+                        sceVu0CopyMatrix(color4, color3);
+                        sceVu0CopyMatrix(light2, light);
+                        sceVu0CopyVector(color2, color);
                         sceVu0CopyVector(position, AddressOf(self, positionX));
                         sceVu0CopyVector(vector, AddressOf(self, rotationX));
                         if (self->frames[0])
@@ -622,12 +622,12 @@ namespace dc::game
             }
         }
         if (flag)
-            MGSetPLight(light2, color4);
+            MGSetPLight(light, color3);
         CMapParts_DrawLOD(self, vector2, a3, a4, a5);
         if (!flag)
             return;
-        MGSetAmbient(color3);
-        MGSetPLight(light3, color5);
+        MGSetAmbient(color2);
+        MGSetPLight(light2, color4);
     }
 
     // GetElementObjName(EDITPARTS_INFO *, char **, int, int): a leaf (no calls).
@@ -732,8 +732,6 @@ namespace dc::game
     {
         Frame<0x130> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0xd0);
-        uint32_t n = a4.address;
-        uint32_t on = a6;
         if (self->npcs[npc].setUp)
             return;
         if (npc >= 4)
@@ -750,10 +748,10 @@ namespace dc::game
             printf(0x29be10 /* "******* NPCEntryErr\n" */);
         CFrame_SetAttr(self->npcs[npc].rootFrame, frameAttributes, 1, 64);
         SetFrameAttr(self->npcs[npc].rootFrame, 1);
-        sceVu0CopyVector(AddressOf(self, npcs[npc].place), n);
+        sceVu0CopyVector(AddressOf(self, npcs[npc].place), a4.address);
         sceVu0CopyVector(AddressOf(self, npcs[npc].turn), a5.address);
         self->npcs[npc].word11D0 = teigiPartsCount;
-        self->npcs[npc].on = on;
+        self->npcs[npc].on = a6;
         self->npcs[npc].setUp = 1;
         self->npcs[npc].word11DC = motionNo;
         self->npcs[npc].motionNo = motionNo;

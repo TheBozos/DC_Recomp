@@ -59,8 +59,7 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 64) && ClsMes_State(EastKingMsgCls) == 3)
             {
                 int which = int16_t(uint16_t(w.eastKing.which));
-                int n = which * 5;
-                if (EastKingMsgMax[which] + (n * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
+                if (EastKingMsgMax[which] + (which * 5 * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
                 {
                     w.eastKing.state = 1;
                     w.eastKing.frames = 0;
@@ -137,13 +136,12 @@ namespace dc::game
         w.eastKing.which = which;
         w.eastKing.state = 0;
         w.eastKing.frames = 0;
-        int which2 = int16_t(uint16_t(w.eastKing.which));
-        int n = which2 * 5;
+        int n = int16_t(uint16_t(w.eastKing.which)) * 5;
         w.eastKingMsg.message = n * 20 + 100;
         w.eastKingMsg.half02 = 0;
         w.eastKingMsg.level = 0;
         w.eastKingMsg.shown = 0;
-        if (CSaveData_GetGameFlag(w.saveDataPtr, which2 + 230))
+        if (CSaveData_GetGameFlag(w.saveDataPtr, int16_t(uint16_t(w.eastKing.which)) + 230))
             return;
         CSaveData_SetGameFlag(w.saveDataPtr, int16_t(uint16_t(w.eastKing.which)) + 230, 1);
     }
@@ -155,9 +153,8 @@ namespace dc::game
         World &w = world();
         if (w.eastKing.ready)
         {
-            int message = w.eastKingMsg.message;
-            if (eastKingMsgCls().mesId != message && w.eastKingMsg.shown)
-                ClsMes_MakeMesWin(EastKingMsgCls, message);
+            if (eastKingMsgCls().mesId != w.eastKingMsg.message && w.eastKingMsg.shown)
+                ClsMes_MakeMesWin(EastKingMsgCls, w.eastKingMsg.message);
         }
         MenuTextureReload(eastKingMsgCls().fontTexture);
         int state = w.eastKing.state;

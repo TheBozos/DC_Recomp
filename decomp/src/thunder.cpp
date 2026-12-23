@@ -39,8 +39,8 @@ namespace dc::game
     DC_FUNCTION(0x172370, "EdThunderEffect__FiP11CEditGround", void, EdThunderEffect, (int weather, Pointer<CEditGround> ground))
     {
         Frame<0xa0> frame;
-        Pointer<FMatrix> color2(frame + 0x20);
-        Pointer<FMatrix> light2(frame + 0x60);
+        Pointer<FMatrix> color(frame + 0x20);
+        Pointer<FMatrix> light(frame + 0x60);
         World &w = world();
         if (weather != 40 && weather != 50 && weather != 24)
             return;
@@ -51,7 +51,7 @@ namespace dc::game
             return;
         if (!w.thunderSeen)
             MGGetPLight(thd_light, thd_color);
-        MGGetPLight(light2, color2);
+        MGGetPLight(light, color);
         if (w.thunderFlash > 0)
             frames->attr.drawFlags = 1;
         else
@@ -89,7 +89,7 @@ namespace dc::game
                     thd_color[i2 + i * 4] = f.bits;
             }
         }
-        MGSetPLight(light2, thd_color);
+        MGSetPLight(light, thd_color);
     }
 
     // init_sound_src(): a leaf (no calls).
@@ -159,39 +159,39 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 4); i++)
             now_play_se_flag[i] = 0;
-        int count2;
+        int count;
         for (int i = 0; turn(i < 4); i++)
         {
-            int sound2 = sound_src[i].sound;
-            if (sound2 >= 0)
+            int sound = sound_src[i].sound;
+            if (sound >= 0)
             {
-                int check_se_play2 = check_se_play(sound2);
+                int check_se_play2 = check_se_play(sound);
                 if (check_se_play2 >= 0)
                 {
                     if (!check_se_play2)
-                        SndSePlay(sound2, 0, 0);
+                        SndSePlay(sound, 0, 0);
                     Float volume = 0.0f;
                     int volume2 = 0;
                     for (;;)
                     {
-                        count2 = sound_src[i].count;
-                        if (volume2 >= count2)
+                        count = sound_src[i].count;
+                        if (volume2 >= count)
                             break;
                         loopTurned();
                         volume += sound_src[i].volumes[volume2];
                         volume2++;
                     }
                     Float pan = 0.0f;
-                    for (int pan2 = 0; turn(pan2 < count2); pan2++)
+                    for (int pan2 = 0; turn(pan2 < count); pan2++)
                         pan += sound_src[i].pans[pan2] * sound_src[i].volumes[pan2] / volume;
                     if (volume > 1.0f)
                         volume = 1.0f;
-                    SndSetSeVolf(sound2, volume, 0);
+                    SndSetSeVolf(sound, volume, 0);
                     if (pan > 1.0f)
                         pan = 1.0f;
                     if (pan < -1.0f)
                         pan = -1.0f;
-                    SndSetSePanf(sound2, pan, 0);
+                    SndSetSePanf(sound, pan, 0);
                 }
             }
         }
@@ -246,15 +246,15 @@ namespace dc::game
             sceVu0AddVector(a3, vector, a0);
             return DistVector(vector);
         }
-        Float distVector2 = DistVector2(a0, a1);
-        Float distVector3 = DistVector2(a0, a2);
-        if (distVector2 < distVector3)
+        distVector = DistVector2(a0, a1);
+        Float distVector2 = DistVector2(a0, a2);
+        if (distVector < distVector2)
         {
             sceVu0CopyVector(a3, a1);
-            return distVector2;
+            return distVector;
         }
         sceVu0CopyVector(a3, a2);
-        return distVector3;
+        return distVector2;
     }
 
     // EdSetSoundSrcVol(float, CMapParts **, int, float *, float *): it calls SndSetCamera, init_sound_src,
@@ -284,15 +284,15 @@ namespace dc::game
                 {
                     CMapParts_GetPosition(mapParts, position);
                     CFrame_SetPosition(frame2, position);
-                    Pointer<CMapParts> mapParts2(a1[i]);
-                    mapParts2->vtable->getRotationPtr(mapParts2, xyz);
+                    mapParts = Pointer<CMapParts>(a1[i]);
+                    mapParts->vtable->getRotationPtr(mapParts, xyz);
                     x = xyz->x;
                     CFrame_SetRotation(frame2, x, xyz->y, xyz->z);
                     for (int effect = 0; turn(effect < 24); effect++)
                     {
-                        Pointer<CMapParts> mapParts3(a1[i]);
-                        Pointer<EditEffectInfo> effects = mapParts3->effects[effect];
-                        if (mapParts3->effectUsed[effect] && effects)
+                        mapParts = Pointer<CMapParts>(a1[i]);
+                        Pointer<EditEffectInfo> effects = mapParts->effects[effect];
+                        if (mapParts->effectUsed[effect] && effects)
                         {
                             int kind = effects->kind;
                             if ((kind == 7 || kind == 1 || kind == 2) && effects->frame && CheckEditEffect(effects, now))
@@ -309,26 +309,26 @@ namespace dc::game
                                 Float soundFar = effects->params.z;
                                 Float soundNear = effects->params.y;
                                 x = effects->params.x;
-                                int sound2 = fptosi(x);
-                                int kind2 = effects->kind;
-                                if (kind2 == 1 || kind2 == 2)
+                                int sound = fptosi(x);
+                                kind = effects->kind;
+                                if (kind == 1 || kind == 2)
                                 {
-                                    sound2 = 54;
+                                    sound = 54;
                                     soundNear = 20.0f;
                                     soundFar = 150.0f;
                                 }
                                 if (distLine <= soundFar)
                                 {
-                                    Pointer<SoundSrc> _sound_src = get_sound_src(sound2);
+                                    Pointer<SoundSrc> _sound_src = get_sound_src(sound);
                                     if (_sound_src)
                                     {
                                         x = soundNear;
                                         SndGetVolPan(AddressOf(edSetSoundSrcVolFrame, volume), AddressOf(edSetSoundSrcVolFrame, pan), out, x, soundFar);
-                                        _sound_src->sound = sound2;
-                                        int count2 = _sound_src->count;
-                                        if (count2 < 16)
+                                        _sound_src->sound = sound;
+                                        int count = _sound_src->count;
+                                        if (count < 16)
                                         {
-                                            _sound_src->volumes[count2] = edSetSoundSrcVolFrame->volume;
+                                            _sound_src->volumes[count] = edSetSoundSrcVolFrame->volume;
                                             _sound_src->pans[int(_sound_src->count)] = edSetSoundSrcVolFrame->pan;
                                             _sound_src->count++;
                                         }
@@ -345,10 +345,10 @@ namespace dc::game
                             x = 100.0f;
                             SndGetVolPan(AddressOf(edSetSoundSrcVolFrame, volume2), AddressOf(edSetSoundSrcVolFrame, pan2), position, 100.0f, 300.0f);
                             _sound_src->sound = 52;
-                            int count2 = _sound_src->count;
-                            if (count2 < 16)
+                            int count = _sound_src->count;
+                            if (count < 16)
                             {
-                                _sound_src->volumes[count2] = edSetSoundSrcVolFrame->volume2;
+                                _sound_src->volumes[count] = edSetSoundSrcVolFrame->volume2;
                                 _sound_src->pans[int(_sound_src->count)] = edSetSoundSrcVolFrame->pan2;
                                 _sound_src->count++;
                             }

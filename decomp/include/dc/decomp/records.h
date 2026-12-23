@@ -874,11 +874,11 @@ namespace dc::decomp
         FVector wind; // + 0x230: the wind (SET_WIND; w positive when set, -1.0 none)
         Pointer<CEditGround> ground; // + 0x240: the town's ground (CEditGround *)
         int32_t fixPartsCount; // + 0x244: the number of fixed parts (0x40)
-        int32_t fixParts; // + 0x248: the fixed parts' array (HOBJ_FIXPARTS)
+        Pointer<CMapParts> fixParts; // + 0x248: the fixed parts' array (HOBJ_FIXPARTS)
         int32_t editPartsCount; // + 0x24C: the number of edit parts (0x18)
-        int32_t editParts; // + 0x250: the edit parts' array (HOBJ_EDITPARTS)
+        Pointer<CMapParts> editParts; // + 0x250: the edit parts' array (HOBJ_EDITPARTS)
         int32_t interiorPartsCount; // + 0x254: the number of interior parts
-        int32_t interiorParts; // + 0x258: the interior parts' array (HOBJ_INTERIORPARTS)
+        Pointer<CMapParts> interiorParts; // + 0x258: the interior parts' array (HOBJ_INTERIORPARTS)
         Pointer<CFrame> itemFrames[1]; // + 0x25C: the event's item frames (CFrame *; a table of one: EdInitEventParamSimple clears it in a loop to 0, _LOAD_ITEM sets it from LoadMDSFile; GetItemFrame)
         int32_t talkNpc; // + 0x260: the index of the villager being talked to
         int32_t talkMes[16]; // + 0x264: the talk's message numbers (-1 ends the list; _SET_TALK_MES fills them, EdTalkModeInit and EdTalkMode read them)
@@ -9672,7 +9672,7 @@ namespace dc::decomp
         int32_t pallet; // + 0x164: the palette in use (_STATUS_SET_PALLET and CheckDmg set it; PalletSet and PalletStep read it)
         Float pulseStep; // + 0x168: added to + 0x16C each step while pallet is above 0 (PalletStep turns it round at 0 and 1, taking one off pallet each time it reaches 0)
         Float pulse; // + 0x16C: 0 to 1: PalletStep moves the colour at + 0x140 toward + 0x130 by it
-        FVector vec170; // + 0x170: (0, 0, 0, 1) from CleanViewMonstor (float bits); no reader found
+        FVector pushDirection; // + 0x170: the way a hit pushes it (CheckDmg: from the hit to it, normalized; (0, 0, 0, 1) from CleanViewMonstor)
         Float push; // + 0x180: a push's speed (CheckDmg: 1.5 x the hit's + 0x90 x + 0x188): Step copies it to move and takes + 0x184 off it until 0
         Float pushDecel; // + 0x184: what Step takes off push each step (CheckDmg: the hit's + 0x94 x + 0x188)
         Float pushScale; // + 0x188: from the parameters (SetupViewMonstor): scales push and pushDecel
@@ -9764,7 +9764,7 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, pulseStep) == 0x168);
     static_assert(offsetof(MonsterSlot, pulse) == 0x16C);
     static_assert(offsetof(MonsterSlot, half094) == 0x94);
-    static_assert(offsetof(MonsterSlot, vec170) == 0x170);
+    static_assert(offsetof(MonsterSlot, pushDirection) == 0x170);
     static_assert(offsetof(MonsterSlot, push) == 0x180);
     static_assert(offsetof(MonsterSlot, pushDecel) == 0x184);
     static_assert(offsetof(MonsterSlot, pushScale) == 0x188);

@@ -28,11 +28,10 @@ namespace dc::game
         Float minX = center->x - radius;
         Float minY = center->y - radius;
         Float minZ = center->z - radius;
-        Pointer<MdtHeader> mdtData = self->mdtData;
-        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
-        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<FVector> vertices(self->mdtData.address + self->mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(self->mdtData.address + self->mdtData->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
-        for (int i3 = 0; turn(uint32_t(i3) < triangles->count); i3++)
+        for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
         {
             for (int corner = 0; corner < 3; corner++)
                 poly->vertices[corner] = vertices[triangle->corners[corner]];
@@ -61,15 +60,14 @@ namespace dc::game
             return 0;
         if (boxCorners->minZ > self->bbox.maxZ)
             return 0;
-        Float maxX = boxCorners->maxX;
-        if (maxX < self->bbox.minX)
+        if (boxCorners->maxX < self->bbox.minX)
             return 0;
         if (boxCorners->maxY < self->bbox.minY)
             return 0;
         if (boxCorners->maxZ < self->bbox.minZ)
             return 0;
         int i = 0;
-        values[0] = maxX;
+        values[0] = boxCorners->maxX;
         values[1] = boxCorners->maxY;
         values[2] = boxCorners->maxZ;
         values2[0] = boxCorners->minX;
@@ -99,9 +97,8 @@ namespace dc::game
     DC_FUNCTION(0x1258b0, "PickUpNearPoly__13CCollisionMDTFP6CCPoly", int, CCollisionMDT_PickUpNearPoly, (Pointer<CCollisionMDT> self, Pointer<CollisionPoly> poly))
     {
         int i = 0;
-        Pointer<MdtHeader> mdtData = self->mdtData;
-        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
-        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<FVector> vertices(self->mdtData.address + self->mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(self->mdtData.address + self->mdtData->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
         for (int i2 = 0; turn(uint32_t(i2) < triangles->count); i2++)
         {
@@ -129,9 +126,8 @@ namespace dc::game
         Pointer<FVector> vector3(frame + 0x110);
         Pointer<FVector> vector4(frame + 0x120);
         int flag = 0;
-        Pointer<MdtHeader> mdtData = self->mdtData;
-        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
-        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<FVector> vertices(self->mdtData.address + self->mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(self->mdtData.address + self->mdtData->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
         Float f = 0;
         for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
@@ -141,31 +137,26 @@ namespace dc::game
             *c = vertices[triangle->corners[2]];
             triangle++;
             vu_maxmin3(vector3, vector4, a, b, c);
-            Float x = vector->x;
-            Float x2 = vector4->x;
-            if (x >= x2 || q->x >= x2)
+            Float x = vector4->x;
+            if (vector->x >= x || q->x >= x)
             {
-                Float x3 = vector3->x;
-                if (x <= x3 || q->x <= x3)
+                if (vector->x <= vector3->x || q->x <= vector3->x)
                 {
-                    Float y = vector->y;
-                    if ((y >= vector4->y || q->y >= x2) && (y <= vector3->y || q->y <= x3))
+                    if ((vector->y >= vector4->y || q->y >= x) && (vector->y <= vector3->y || q->y <= vector3->x))
                     {
-                        Float z = vector->z;
-                        Float z2 = vector4->z;
-                        if (z >= z2 || q->z >= z2)
+                        if (vector->z >= vector4->z || q->z >= vector4->z)
                         {
-                            Float z3 = vector3->z;
-                            if (z <= z3 || q->z <= z3)
+                            Float z = vector3->z;
+                            if (vector->z <= z || q->z <= z)
                             {
-                                Float x4 = a->x;
-                                vector2->x = b->x - x4;
-                                Float y2 = a->y;
-                                vector2->y = b->y - y2;
-                                Float z4 = a->z;
-                                vector2->z = b->z - z4;
+                                x = a->x;
+                                vector2->x = b->x - x;
+                                Float y = a->y;
+                                vector2->y = b->y - y;
+                                z = a->z;
+                                vector2->z = b->z - z;
                                 vector2->w = 0.0f;
-                                sceVu0OuterProduct(normal, vector2, Vector(c->x - x4, c->y - y2, c->z - z4, 0.0f));
+                                sceVu0OuterProduct(normal, vector2, Vector(c->x - x, c->y - y, c->z - z, 0.0f));
                                 normal->w = 0.0f;
                                 Float sceVu0InnerProduct2 = sceVu0InnerProduct(normal, a);
                                 Float sceVu0InnerProduct3 = sceVu0InnerProduct(normal, vector);
@@ -173,21 +164,21 @@ namespace dc::game
                                 Float f2 = sceVu0InnerProduct2 - sceVu0InnerProduct3;
                                 if ((f2 <= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 <= 0.0f) && (f2 >= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, b, c, normal, out))
                                 {
-                                    Float x5 = out->x - vector->x;
-                                    Float y3 = out->y - vector->y;
-                                    Float z5 = out->z - vector->z;
-                                    Float f3 = x5 * x5 + y3 * y3 + z5 * z5;
+                                    x = out->x - vector->x;
+                                    y = out->y - vector->y;
+                                    z = out->z - vector->z;
+                                    f2 = x * x + y * y + z * z;
                                     if (!flag)
                                     {
-                                        f = f3;
+                                        f = f2;
                                         sceVu0CopyVector(a3, out);
                                         flag = 1;
                                     }
                                     else
                                     {
-                                        if (f3 < f)
+                                        if (f2 < f)
                                         {
-                                            f = f3;
+                                            f = f2;
                                             sceVu0CopyVector(a3, out);
                                         }
                                         flag = 1;
@@ -205,13 +196,11 @@ namespace dc::game
     // CCollisionMDT::GetVertexAddress(int *): a leaf (no calls).
     DC_FUNCTION(0x1254f0, "GetVertexAddress__13CCollisionMDTFPi", int, CCollisionMDT_GetVertexAddress, (Pointer<CCollisionMDT> self, Pointer<int> a1))
     {
-        Pointer<MdtHeader> mdtData = self->mdtData;
-        if (!mdtData)
+        if (!self->mdtData)
             return 0;
-        *a1 = mdtData->vertexCount;
+        *a1 = self->mdtData->vertexCount;
         if (*a1 <= 0)
             return 0;
-        Pointer<MdtHeader> mdtData2 = self->mdtData;
-        return mdtData2.address + mdtData2->vertexOffset;
+        return self->mdtData.address + self->mdtData->vertexOffset;
     }
 }

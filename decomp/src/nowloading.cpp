@@ -60,29 +60,28 @@ namespace dc::game
         if (i)
             tim2Header += 64 - i;
         w.nowLoadingWord = 0;
-        int i2 = 0x254030 /* "img" */;
-        int i3 = bytes2.address;
-        int i4 = 4;
+        i = 0x254030 /* "img" */;
+        int i2 = bytes2.address;
+        int i3 = 4;
         uint32_t n = 0x154040;
         for (;;)
         {
-            Quad quad = *Pointer<Quad>(i2);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
             i2 += 16;
-            i4--;
-            *Pointer<Quad>(i3) = quad;
-            i3 += 16;
-            if (i4 > 0)
+            if (i3 > 0)
                 loopTurned();
             else
             {
                 if (n == 0x154094)
                     break;
-                int languageCode = w.languageCode;
-                if (languageCode > 0)
-                    sprintf(bytes2, 0x299ba8 /* "img_%d" */, languageCode);
-                i2 = 0x254070;
-                i3 = text.address;
-                i4 = 4;
+                if (w.languageCode > 0)
+                    sprintf(bytes2, 0x299ba8 /* "img_%d" */, w.languageCode);
+                i = 0x254070;
+                i2 = text.address;
+                i3 = 4;
                 n = 0x154094;
             }
         }
@@ -196,9 +195,8 @@ namespace dc::game
         Pointer<ActSeq> nextSeq = CActionSeq_GetNextSeq(self);
         if (!nextSeq)
             return nullptr;
-        Pointer<ActSeq> moveTail = self->moveTail;
-        if (moveTail)
-            moveTail->next = nextSeq;
+        if (self->moveTail)
+            self->moveTail->next = nextSeq;
         self->moveTail = nextSeq;
         nextSeq->next = nullptr;
         if (self->moveHead)
@@ -213,9 +211,8 @@ namespace dc::game
         Pointer<ActSeq> nextSeq = CActionSeq_GetNextSeq(self);
         if (!nextSeq)
             return nullptr;
-        Pointer<ActSeq> motionTail = self->motionTail;
-        if (motionTail)
-            motionTail->next = nextSeq;
+        if (self->motionTail)
+            self->motionTail->next = nextSeq;
         self->motionTail = nextSeq;
         nextSeq->next = nullptr;
         if (self->motionHead)
@@ -230,9 +227,8 @@ namespace dc::game
         Pointer<ActSeq> nextSeq = CActionSeq_GetNextSeq(self);
         if (!nextSeq)
             return nullptr;
-        Pointer<ActSeq> animeTail = self->animeTail;
-        if (animeTail)
-            animeTail->next = nextSeq;
+        if (self->animeTail)
+            self->animeTail->next = nextSeq;
         self->animeTail = nextSeq;
         nextSeq->next = nullptr;
         if (self->animeHead)

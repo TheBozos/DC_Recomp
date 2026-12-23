@@ -100,13 +100,12 @@ namespace dc::game
     DC_FUNCTION(0x20ed90, "MonsterNameMake__Fi", void, MonsterNameMake, (int monster))
     {
         World &w = world();
-        Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
-        if (!monsterNameMes)
+        if (!w.monsterNameMes)
             return;
         int mesId = monster + 3000;
-        if (monsterNameMes->mesId == mesId)
+        if (w.monsterNameMes->mesId == mesId)
             return;
-        ClsMes_MakeMesWin(monsterNameMes, mesId);
+        ClsMes_MakeMesWin(w.monsterNameMes, mesId);
         if (mesId == 3000)
         {
             w.monsterNameMes->fitToText = 0;
@@ -123,8 +122,7 @@ namespace dc::game
         Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (!monsterNameMes)
             return;
-        int cols = monsterNameMes->cols;
-        monsterNameMes->x = x - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
+        monsterNameMes->x = x - int(int64_t(uint64_t(monsterNameMes->cols * 7) << 33) >> 33);
         int i = y & 1;
         if (y < 0 && i)
             i -= 2;

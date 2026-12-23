@@ -65,9 +65,8 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dc3ad0, "setTexAnim__Fv", void, setTexAnim_title, ())
     {
         World &w = world();
-        Float titleTexAnimPhase = w.titleTexAnimPhase;
-        if (titleTexAnimPhase < 7.0f)
-            w.titleTexAnimPhase = titleTexAnimPhase + 0.2f;
+        if (w.titleTexAnimPhase < 7.0f)
+            w.titleTexAnimPhase = w.titleTexAnimPhase + 0.2f;
         else
             w.titleTexAnimPhase = 0.0f;
         w.titleTexAnimFrame = fptosi(w.titleTexAnimPhase);
@@ -116,25 +115,23 @@ namespace dc::game
         int tex2 = *AddressOf(texture2, tex0).as<uint32_t>() & 16383;
         int tex3 = int(texture->tex0 >> 14) & 63;
         int tex4 = int(texture2->tex0 >> 14) & 63;
-        int cloudScrollLine = w.cloudScrollLine;
-        if (cloudScrollLine != 128)
+        if (w.cloudScrollLine != 128)
         {
-            MoveImageTest(0, tex2, tex4, 0, Rect(0, cloudScrollLine, 128, 128 - cloudScrollLine), tex, tex3, 0, 0, 0, 0);
+            MoveImageTest(0, tex2, tex4, 0, Rect(0, w.cloudScrollLine, 128, 128 - w.cloudScrollLine), tex, tex3, 0, 0, 0, 0);
         }
-        int cloudScrollLine2 = w.cloudScrollLine;
-        if (!cloudScrollLine2)
+        int cloudScrollLine = w.cloudScrollLine;
+        if (!cloudScrollLine)
             return;
-        MoveImageTest(0, tex2, tex4, 0, Rect(0, 0, 128, cloudScrollLine2), tex, tex3, 0, 0, 128 - cloudScrollLine2, 0);
+        MoveImageTest(0, tex2, tex4, 0, Rect(0, 0, 128, cloudScrollLine), tex, tex3, 0, 0, 128 - cloudScrollLine, 0);
     }
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest and others.
     DC_OVERLAY_FUNCTION(title, 0x1dbba90, "FaceChange__Fi", void, FaceChange_title, (int actor))
     {
-        int texIdA = face_2[actor].texIdA;
-        if (!texIdA)
+        if (!face_2[actor].texIdA)
             return;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, texIdA, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, face_2[actor].texIdA, -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, face_2[actor].texIdB, -1);
         if (!texture)
             return;
@@ -146,19 +143,17 @@ namespace dc::game
         int tex4 = int(texture->tex0 >> 14) & 63;
         face_2[actor].faceIndexA = g_CScript->actors[actor].eyeCell;
         int cellHeightA = face_2[actor].cellHeightA;
-        int baseY = face_2[actor].baseY;
         int faceIndexA = cellHeightA * (face_2[actor].faceIndexA + 1);
-        MoveImageTest(0, tex, tex3, 19, Rect(0, baseY - faceIndexA, 128, cellHeightA), tex2, tex4, 19, 0, 128 - cellHeightA - face_2[actor].offsetA, 0);
+        MoveImageTest(0, tex, tex3, 19, Rect(0, face_2[actor].baseY - faceIndexA, 128, cellHeightA), tex2, tex4, 19, 0, 128 - cellHeightA - face_2[actor].offsetA, 0);
         Float talkTime = g_CScript->actors[actor].talkTime;
-        Float motionSpeed = opScript().motionSpeed;
-        if (talkTime < motionSpeed)
+        if (talkTime < opScript().motionSpeed)
         {
             g_CScript->actors[actor].mouthCell = 0;
             g_CScript->actors[actor].talking = 0;
         }
         else
         {
-            g_CScript->actors[actor].talkTime = talkTime - motionSpeed;
+            g_CScript->actors[actor].talkTime = talkTime - opScript().motionSpeed;
             if (g_CScript->actors[actor].talking && !(fptosi(100.0f * g_CScript->actors[actor].talkTime) % 6))
             {
                 int n = rand();

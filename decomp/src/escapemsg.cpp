@@ -39,10 +39,9 @@ namespace dc::game
             return;
         if (!question)
             return;
-        Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        if (!dunStatus)
+        if (!w.dunStatus)
             return;
-        int dungeon = dunStatus->dungeon + 1;
+        int dungeon = w.dunStatus->dungeon + 1;
         strcpy(file, GetMenuTextureDir());
         strcat(file, 0x29e1b8 /* "d0%do.img" */);
         sprintf(file, file, dungeon);
@@ -71,11 +70,10 @@ namespace dc::game
         copyBytes(values, 0x293c48 /* 340, 240, 240, 240, 240, 240, 240 */, 14);
         w.escapeMes->mesId = -1;
         ClsMes_MakeMesWin(w.escapeMes, 12);
+        ClsMes_NeedMesWinWH(w.escapeMes, w.escapeMes->mesId, mesWinSize);
         Pointer<ClsMes> escapeMes = w.escapeMes;
-        ClsMes_NeedMesWinWH(escapeMes, escapeMes->mesId, mesWinSize);
-        Pointer<ClsMes> escapeMes2 = w.escapeMes;
-        escapeMes2->x = 640 - mesWinSize->widthPx - 38;
-        escapeMes2->y = 320;
+        escapeMes->x = 640 - mesWinSize->widthPx - 38;
+        escapeMes->y = 320;
         w.escapeChoice = 1;
         w.escapeAnswered = 0;
         w.escapeFade = 128;
@@ -139,10 +137,9 @@ namespace dc::game
         {
             if (CGamePad_Down(GamePad, 20480))
             {
-                int escapeChoice2 = w.escapeChoice;
-                if (escapeChoice2 == 2)
+                if (w.escapeChoice == 2)
                     w.escapeChoice = 1;
-                else if (escapeChoice2 == 1)
+                else if (w.escapeChoice == 1)
                     w.escapeChoice = 2;
                 ComMenuSePlay(0);
             }

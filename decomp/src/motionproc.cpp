@@ -155,11 +155,10 @@ namespace dc::game
                 int keyCount = n1_Alloc->keyCount << 5;
                 motData = Pointer<MotFileList>(motFileList2.address + keyCount);
                 memcpy(n1_Alloc->keys, motFileList2, keyCount);
-                Pointer<MotionKeyList> motKeys = motionType->motKeys;
-                if (!motKeys)
+                if (!motionType->motKeys)
                     n1_Alloc->next = nullptr;
                 else
-                    n1_Alloc->next = motKeys;
+                    n1_Alloc->next = motionType->motKeys;
                 motionType->motKeys = n1_Alloc;
             } while (turn(uint64_t(motFileList->more)));
             Pointer<MotionKeyList> motKeys(nullptr);
@@ -194,11 +193,10 @@ namespace dc::game
             int keyCount = n1_Alloc->keyCount << 5;
             wgtData = Pointer<MotFileList>(motFileList2.address + keyCount);
             memcpy(n1_Alloc->keys, motFileList2, keyCount);
-            Pointer<MotionKeyList> wgtKeys = motionType->wgtKeys;
-            if (!wgtKeys)
+            if (!motionType->wgtKeys)
                 n1_Alloc->next = nullptr;
             else
-                n1_Alloc->next = wgtKeys;
+                n1_Alloc->next = motionType->wgtKeys;
             motionType->wgtKeys = n1_Alloc;
         } while (turn(uint64_t(motFileList->more)));
         Pointer<MotionKeyList> wgtKeys(nullptr);
@@ -225,7 +223,7 @@ namespace dc::game
         Frame<0xe0> frame;
         Pointer<FMatrix> matrix(frame + 0xa0);
         Pointer<MotionKeyList> wgtKeys = motionType->wgtKeys;
-        int frame3 = -1;
+        int frame2 = -1;
         int frameNum = CFrame_GetFrameNum(frames);
         for (int i = 0; turn(i < frameNum); i++)
         {
@@ -244,35 +242,34 @@ namespace dc::game
                     if (n == (frames + i).address)
                         break;
                 }
-                int frame4 = wgtKeys->frame;
-                if (frame3 != frame4)
+                int frame3 = wgtKeys->frame;
+                if (frame2 != frame3)
                 {
-                    int n2 = frames[frame4].parent.address;
-                    for (int i = 0; turn(uint32_t(i) < uint32_t(frame4)); i++)
+                    n = frames[frame3].parent.address;
+                    for (int i = 0; turn(uint32_t(i) < uint32_t(frame3)); i++)
                     {
-                        if (n2 == (frames + i).address)
+                        if (n == (frames + i).address)
                             break;
                     }
-                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame4);
+                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame3);
                     if (visual)
                     {
                         Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
-                        int n3 = mDTDataAddress.address + mDTDataAddress[4];
+                        n = mDTDataAddress.address + mDTDataAddress[4];
                         int n1_Alloc = CDataAlloc2_1_Alloc(dataAlloc2, (uint32_t(mDTDataAddress[3] << 4) >> 4) + 1);
                         frameInf[wgtKeys->frame].bones = n1_Alloc;
                         frameInf[wgtKeys->frame].boneQuads = mDTDataAddress[3];
                         sceVu0UnitMatrix(matrix);
-                        int frame5 = wgtKeys->frame;
-                        motionType = AddressOf(frameInf + frame5, matrix).as<MotionType>();
+                        motionType = AddressOf(frameInf + wgtKeys->frame, matrix).as<MotionType>();
                         sceVu0CopyMatrix(matrix, motionType);
                         for (int i = 0; turn(uint32_t(i) < uint32_t(mDTDataAddress[3])); i++)
                         {
-                            int n4 = i << 4;
+                            int n2 = i << 4;
                             motionType = AddressOf(matrix, m00).as<MotionType>();
-                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + n4, motionType, n3 + n4);
+                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + n2, motionType, n + n2);
                         }
                     }
-                    frame3 = wgtKeys->frame;
+                    frame2 = wgtKeys->frame;
                 }
             }
             wgtKeys = wgtKeys->next;
@@ -293,8 +290,8 @@ namespace dc::game
     // MotionProc, LookAt, MotionProc2.
     DC_FUNCTION(0x148d00, "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", void, SetMotionEX, (Pointer<CFrame> frame2, Pointer<MotionType> type, Pointer<MotionInfo> motionInfo, Pointer<MotionState> motionState, int inf))
     {
-        int motion2 = motionState->motion;
-        if (motionState->motionPlaying != motion2 || motionState->blending)
+        int motion = motionState->motion;
+        if (motionState->motionPlaying != motion || motionState->blending)
         {
             if (!motionState->blending)
                 motionState->blend = 0.0f;
@@ -323,9 +320,8 @@ namespace dc::game
             }
             if (motionState->lookAtOn)
             {
-                Pointer<CFrameVu1> lookTarget = motionState->lookTarget;
-                if (lookTarget)
-                    LookAt2(motionState->lookFrame, lookTarget, motionState->lookConstraint);
+                if (motionState->lookTarget)
+                    LookAt2(motionState->lookFrame, motionState->lookTarget, motionState->lookConstraint);
                 else
                     LookAt(motionState->lookFrame, AddressOf(motionState, lookPoint), motionState->lookConstraint);
             }
@@ -334,7 +330,7 @@ namespace dc::game
             }
             return;
         }
-        motionState->motionPlaying = motion2;
+        motionState->motionPlaying = motion;
         motionState->key = fptoui(motionState->time);
         motionState->nextKey = motionState->key + 1;
         int key = motionState->key;
@@ -352,9 +348,8 @@ namespace dc::game
             motKeys = Pointer<MotionKeyList>(MotionProc(frame2, motionState, motKeys));
         if (motionState->lookAtOn)
         {
-            Pointer<CFrameVu1> lookTarget = motionState->lookTarget;
-            if (lookTarget)
-                LookAt2(motionState->lookFrame, lookTarget, motionState->lookConstraint);
+            if (motionState->lookTarget)
+                LookAt2(motionState->lookFrame, motionState->lookTarget, motionState->lookConstraint);
             else
                 LookAt(motionState->lookFrame, AddressOf(motionState, lookPoint), motionState->lookConstraint);
         }
@@ -364,23 +359,20 @@ namespace dc::game
         Float time = motionState->time + motionInfo[int(motionState->motion)].step;
         motionState->time = time;
         int fptoui2 = fptoui(time);
-        int motion3 = motionState->motion;
-        int endFrame = motionInfo[motion3].endFrame;
-        if (uint32_t(fptoui2) < uint32_t(endFrame))
+        if (uint32_t(fptoui2) < uint32_t(motionInfo[motionState->motion].endFrame))
             return;
-        motionState->time -= Float(endFrame) - Float(motionInfo[motion3].startFrame);
+        motionState->time -= Float(motionInfo[motionState->motion].endFrame) - Float(motionInfo[motionState->motion].startFrame);
         motionState->key = motionInfo[int(motionState->motion)].startFrame;
         motionState->nextKey = motionState->key + 1;
-        int key2 = motionState->key;
-        Float f2;
-        if (key2 >= 0)
-            f2 = Float(key2);
+        key = motionState->key;
+        if (key >= 0)
+            f = Float(key);
         else
         {
-            Float f3 = Float(int((uint32_t(key2) >> 1) | (key2 & 1)));
-            f2 = f3 + f3;
+            Float f2 = Float(int((uint32_t(key) >> 1) | (key & 1)));
+            f = f2 + f2;
         }
-        motionState->blend = motionState->time - f2;
+        motionState->blend = motionState->time - f;
     }
 
     // NextMotionTime_GET_EX(MOTION_INFO *, MOTION_STATE *): it calls fptosi.
@@ -388,9 +380,8 @@ namespace dc::game
     {
         int motionPlaying = motionState->motionPlaying;
         int startFrame = motionInfo[motionPlaying].startFrame;
-        int motion2 = motionState->motion;
-        int startFrame2 = motionInfo[motion2].startFrame;
-        int endFrame = motionInfo[motion2].endFrame;
+        int startFrame2 = motionInfo[motionState->motion].startFrame;
+        int endFrame = motionInfo[motionState->motion].endFrame;
         int n = fptosi(Float(startFrame2) + (motionState->time - Float(startFrame)) / Float(motionInfo[motionPlaying].endFrame - startFrame) * Float(endFrame - startFrame2));
         if (endFrame < n)
             n = endFrame;
@@ -409,18 +400,15 @@ namespace dc::game
         Float f = 1.0f - cosf2;
         sceVu0UnitMatrix(matrix);
         sceVu0Normalize(direction, a1);
-        Float x = direction->x;
-        matrix->m00 = cosf2 + f * (x * x);
+        matrix->m00 = cosf2 + f * (direction->x * direction->x);
         matrix->m01 = f * (direction->x * direction->y) - direction->z * sinf2;
         matrix->m02 = f * (direction->x * direction->z) + direction->y * sinf2;
         matrix->m10 = f * (direction->y * direction->x) + direction->z * sinf2;
-        Float y = direction->y;
-        matrix->m11 = cosf2 + f * (y * y);
+        matrix->m11 = cosf2 + f * (direction->y * direction->y);
         matrix->m12 = f * (direction->y * direction->z) - direction->x * sinf2;
         matrix->m20 = f * (direction->z * direction->x) - direction->y * sinf2;
         matrix->m21 = f * (direction->z * direction->y) + direction->x * sinf2;
-        Float z = direction->z;
-        matrix->m22 = cosf2 + f * (z * z);
+        matrix->m22 = cosf2 + f * (direction->z * direction->z);
     }
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,

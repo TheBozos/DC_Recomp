@@ -80,10 +80,9 @@ namespace dc::game
                 a2++;
             }
         }
-        int n2 = a0 * 3 + 2;
         if (a6)
             return (a0 << 2) + 2;
-        return n2;
+        return a0 * 3 + 2;
     }
 
     // CVisualMDTVu1::RemakeData(unsigned int *): it calls CVisualVu1::CreateVUdataFromMDTRemake.
@@ -99,13 +98,10 @@ namespace dc::game
     // CDataAlloc2_1_::Align64, CVisualShadow::CreateVUdataShadowCLIP, CDataAlloc2_1_::Alloc, CVisualMDTVu1::DrawVu1.
     DC_FUNCTION(0x1363e0, "DrawVu1__13CVisualShadowFP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu12, (Pointer<CVisualShadow> self, int vif1Packet, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int a4, int a5, int a6, int a7))
     {
-        uint32_t n = a5;
-        uint32_t n2 = a6;
-        uint32_t n3 = a7;
         if (mgRenderInfo2->drawMode != 2)
             return CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
-        int vuBuffer0 = self->vuBuffer0;
-        int vuBuffer1 = self->vuBuffer1;
+        int vuBuffer = self->vuBuffer0;
+        int vuBuffer2 = self->vuBuffer1;
         int vuDataSize = self->vuDataSize;
         CDataAlloc2_1_Align64(*ActiveData);
         Pointer<int> words(*ActiveData);
@@ -113,9 +109,9 @@ namespace dc::game
         CDataAlloc2_1_Alloc(*ActiveData, createVUdataShadowCLIP);
         self->vuBuffer0 = self->vuData.address;
         self->vuBuffer1 = self->vuData.address;
-        int drawVu = CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, n, n2, n3);
-        self->vuBuffer0 = vuBuffer0;
-        self->vuBuffer1 = vuBuffer1;
+        int drawVu = CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        self->vuBuffer0 = vuBuffer;
+        self->vuBuffer1 = vuBuffer2;
         self->vuDataSize = vuDataSize;
         return drawVu;
     }
@@ -123,10 +119,9 @@ namespace dc::game
     // CVisualShadow::RemakeData(unsigned int *): it calls CVisualShadow::CreateVUdataShadow.
     DC_FUNCTION(0x136840, "RemakeData__13CVisualShadowFPUi", int, CVisualShadow_RemakeData, (Pointer<CVisualShadow> self, Pointer<int> a1))
     {
-        int mdtData = self->mdtData;
-        if (!mdtData)
+        if (!self->mdtData)
             return 0;
-        return CVisualShadow_CreateVUdataShadow(self, AddressOf(self, vuBuffer0)[*DBuffID], mdtData);
+        return CVisualShadow_CreateVUdataShadow(self, AddressOf(self, vuBuffer0)[*DBuffID], self->mdtData);
     }
 
     // CVisualShadow::CreateVUdataShadowCLIP(unsigned int *, unsigned int *, RenderInfo *, float (*)[4]): it calls
@@ -400,58 +395,56 @@ namespace dc::game
         int n2 = model[10];
         uint32_t n3 = model.address + model[4];
         uint32_t n4 = model.address + model[6];
-        int n5 = model[12];
-        uint32_t n6 = model.address + n5;
-        if (n5 <= 0)
-            n6 = n3;
-        int n7 = model[8];
-        int n8 = model.address + n7;
-        int n9;
-        if (n7 <= 0)
+        uint32_t n5 = model.address + model[12];
+        if (model[12] <= 0)
+            n5 = n3;
+        int n6 = model.address + model[8];
+        int n7;
+        if (model[8] <= 0)
         {
-            n9 = 3;
-            n8 = 0;
+            n7 = 3;
+            n6 = 0;
         }
         else
-            n9 = 4;
-        uint32_t n10 = model.address + model[14];
+            n7 = 4;
+        uint32_t n8 = model.address + model[14];
         Pointer<int> words(model.address + n2 + 16);
-        uint32_t n11 = *Pointer<uint32_t>(model.address + n2 + 8);
-        for (int i2 = 0; turn(i2 < int(n11)); i2++)
+        uint32_t n9 = *Pointer<uint32_t>(model.address + n2 + 8);
+        for (int i2 = 0; turn(i2 < int(n9)); i2++)
         {
             int i3 = words[1];
-            uint32_t n12 = *words;
-            int n13 = words[2];
-            int n14 = n10 + n13 * 96;
+            uint32_t n10 = *words;
+            int n11 = words[2];
+            int n12 = n8 + n11 * 96;
             words += 3;
-            if (n13 != -1)
+            if (n11 != -1)
             {
-                int textureHandle = CTextureManager_GetTextureHandle(TexManager, n14 + 52, -1);
+                int textureHandle = CTextureManager_GetTextureHandle(TexManager, n12 + 52, -1);
                 Pointer<CTexture> texture = CTextureManager_GetTexture(TexManager, textureHandle);
                 Pointer<CTexture> texture2 = CTextureManager_GetTexture(TexManager, textureHandle);
-                int n15 = i + SetTEX0(vuData + i, texture->tex0, texture2->tex1);
-                i = n15 + SetMaterial(vuData + n15, n14);
+                int n13 = i + SetTEX0(vuData + i, texture->tex0, texture2->tex1);
+                i = n13 + SetMaterial(vuData + n13, n12);
             }
-            int n15 = 54;
-            if (n8)
-                n15 = 33;
+            int n13 = 54;
+            if (n6)
+                n13 = 33;
             int flag = 0;
-            for (; turn(i3 > 0); i3 -= n15)
+            for (; turn(i3 > 0); i3 -= n13)
             {
-                int n16 = n15;
-                if (i3 < n15)
-                    n16 = i3;
+                int n14 = n13;
+                if (i3 < n13)
+                    n14 = i3;
                 vuData[i] = 0;
                 vuData[i + 1] = 0;
                 vuData[i + 2] = 0;
                 vuData[i + 3] = 0x6c008000;
-                int setVuData = SetVuData(n16, vuData + (i + 4), words, n3, n4, n6, n8, n12);
-                if (n12 == 4 && n15 < i3)
+                int setVuData = SetVuData(n14, vuData + (i + 4), words, n3, n4, n5, n6, n10);
+                if (n10 == 4 && n13 < i3)
                 {
-                    words = Pointer<int>(words.address - (n9 << 3));
+                    words = Pointer<int>(words.address - (n7 << 3));
                     i3 += 2;
                 }
-                words = words + n16 * n9;
+                words = words + n14 * n7;
                 vuData[i + 3] |= setVuData << 16;
                 vuData[i + 4 + setVuData * 4] = 0;
                 vuData[i + 4 + setVuData * 4 + 1] = 0;
@@ -493,75 +486,72 @@ namespace dc::game
         self->vuData = vuData;
         int n2 = mdtData[10];
         int n3 = mdtData[4];
-        int n4 = mdtData[8];
-        int n5 = mdtData.address + n4;
-        int n6;
-        if (n4 <= 0)
+        int n4 = mdtData.address + mdtData[8];
+        int n5;
+        if (mdtData[8] <= 0)
         {
-            n6 = 3;
-            n5 = 0;
+            n5 = 3;
+            n4 = 0;
         }
         else
-            n6 = 4;
-        uint32_t n7 = mdtData.address + mdtData[14];
+            n5 = 4;
+        uint32_t n6 = mdtData.address + mdtData[14];
         Pointer<int> words(mdtData.address + n2 + 16);
-        uint32_t n8 = *Pointer<uint32_t>(mdtData.address + n2 + 8);
+        uint32_t n7 = *Pointer<uint32_t>(mdtData.address + n2 + 8);
         int i2 = 0;
-        int n9;
-        for (; turn(i2 < int(n8)); i2++)
+        for (; turn(i2 < int(n7)); i2++)
         {
             int i3 = words[1];
-            uint32_t n10 = *words;
-            int n11 = words[2];
-            int n12 = n7 + n11 * 96;
+            uint32_t n8 = *words;
+            int n9 = words[2];
             words += 3;
-            if (n11 != -1)
+            if (n9 != -1)
             {
-                int n13 = i + 16;
-                i = n13 + SetMaterial(vuData + n13, n12);
+                int n10 = i + 16;
+                i = n10 + SetMaterial(vuData + n10, n6 + n9 * 96);
             }
-            int n13 = 54;
-            if (n5)
-                n13 = 33;
-            for (; turn(i3 > 0); i3 -= n13)
+            n9 = 54;
+            if (n4)
+                n9 = 33;
+            for (; turn(i3 > 0); i3 -= n9)
             {
-                int n14 = n13;
-                if (i3 < n13)
-                    n14 = i3;
-                int n15 = i + 4;
+                int n10 = n9;
+                if (i3 < n9)
+                    n10 = i3;
+                int n11 = i + 4;
                 Pointer<int> words2 = words;
-                words = words + n14 * n6;
-                int i4 = int((vuData + n15 + 8).address);
-                int i5 = i4 + n14 * 48;
-                if (!n5)
+                words = words + n10 * n5;
+                int i4 = int((vuData + n11 + 8).address);
+                int i5 = i4 + n10 * 48;
+                if (!n4)
                 {
-                    for (int i6 = n14; turn(i6 > 0); i6--)
+                    for (int i6 = n10; turn(i6 > 0); i6--)
                     {
                         *Pointer<Quad>(i4) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
                         i4 += 16;
                         words2 += 3;
                     }
-                    n9 = n14 * 3 + 2;
+                    n2 = n10 * 3 + 2;
                 }
                 else
                 {
-                    for (int i6 = n14; turn(i6 > 0); i6--)
+                    for (int i6 = n10; turn(i6 > 0); i6--)
                     {
                         *Pointer<Quad>(i4) = *Pointer<Quad>(mdtData.address + n3 + (*words2 << 4));
                         i4 += 16;
-                        *Pointer<Quad>(i5) = *Pointer<Quad>(n5 + (words2[3] << 4));
+                        *Pointer<Quad>(i5) = *Pointer<Quad>(n4 + (words2[3] << 4));
                         i5 += 16;
                         words2 += 4;
                     }
-                    n9 = (n14 << 2) + 2;
+                    n2 = (n10 << 2) + 2;
                 }
-                if (n10 == 4 && n13 < i3)
+                if (n8 == 4 && n9 < i3)
                 {
-                    words = Pointer<int>(words.address - (n6 << 3));
+                    words = Pointer<int>(words.address - (n5 << 3));
                     i3 += 2;
                 }
-                n = n + n9;
-                i = n15 + (n9 << 2) + 4;
+                n += n2;
+                i = n11 + (n2 << 2) + 4;
             }
             i += 4;
         }
@@ -574,13 +564,10 @@ namespace dc::game
     // CDataAlloc2_1_::Align64, CVisualShadow::CreateVUdataShadowCLIP, CDataAlloc2_1_::Alloc, CVisualMDTVu1::DrawVu1.
     DC_FUNCTION(0x136290, "DrawVu1__13CVisualShadowFPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu1, (Pointer<CVisualShadow> self, Pointer<int> a1, Pointer<FMatrix> matrix, Pointer<MgRenderInfo> mgRenderInfo2, int a4, int a5, int a6, int a7))
     {
-        uint32_t n = a5;
-        uint32_t n2 = a6;
-        uint32_t n3 = a7;
         if (mgRenderInfo2->drawMode != 2)
             return CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, a5, a6, a7);
-        int vuBuffer0 = self->vuBuffer0;
-        int vuBuffer1 = self->vuBuffer1;
+        int vuBuffer = self->vuBuffer0;
+        int vuBuffer2 = self->vuBuffer1;
         int vuDataSize = self->vuDataSize;
         CDataAlloc2_1_Align64(*ActiveData);
         Pointer<int> words(*ActiveData);
@@ -588,9 +575,9 @@ namespace dc::game
         CDataAlloc2_1_Alloc(*ActiveData, createVUdataShadowCLIP);
         self->vuBuffer0 = self->vuData.address;
         self->vuBuffer1 = self->vuData.address;
-        int drawVu = CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, n, n2, n3);
-        self->vuBuffer0 = vuBuffer0;
-        self->vuBuffer1 = vuBuffer1;
+        int drawVu = CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        self->vuBuffer0 = vuBuffer;
+        self->vuBuffer1 = vuBuffer2;
         self->vuDataSize = vuDataSize;
         return drawVu;
     }
@@ -606,18 +593,17 @@ namespace dc::game
         int i = 0;
         copyBytes(values, 0x250ed0, 16);
         self->vuData = vuData;
-        int n = model[10];
-        int n2 = model[4];
-        Pointer<int> words(model.address + n + 16);
-        int n3 = *Pointer<uint32_t>(model.address + n + 8);
-        for (int i2 = 0; turn(i2 < n3); i2++)
+        int n = model[4];
+        Pointer<int> words(model.address + model[10] + 16);
+        int n2 = *Pointer<uint32_t>(model.address + model[10] + 8);
+        for (int i2 = 0; turn(i2 < n2); i2++)
         {
-            int n4 = words[1];
+            int n3 = words[1];
             words += 3;
             int flag2 = 0;
             int i3 = 0;
             copyBytes(values2, 0x250ee0, 16);
-            while (turn(i3 < n4))
+            while (turn(i3 < n3))
             {
                 vuData[i] = 0;
                 vuData[i + 1] = 0;
@@ -630,14 +616,14 @@ namespace dc::game
                 Pointer<int> words2 = words;
                 int i4 = int((vuData + (i + 8)).address);
                 int i5 = 0;
-                for (; turn(i5 < 10 && i3 < n4); words2 += 9, i5++, i3 += 3)
+                for (; turn(i5 < 10 && i3 < n3); words2 += 9, i5++, i3 += 3)
                 {
                     *Pointer<Quad>(i4) = values2[0];
                     *Pointer<Quad>(i4 + 16) = values2[0];
                     *Pointer<Quad>(i4 + 32) = values2[0];
-                    *Pointer<Quad>(i4 + 48) = *Pointer<Quad>(model.address + n2 + (*words2 << 4));
-                    *Pointer<Quad>(i4 + 64) = *Pointer<Quad>(model.address + n2 + (words2[3] << 4));
-                    *Pointer<Quad>(i4 + 80) = *Pointer<Quad>(model.address + n2 + (words2[6] << 4));
+                    *Pointer<Quad>(i4 + 48) = *Pointer<Quad>(model.address + n + (*words2 << 4));
+                    *Pointer<Quad>(i4 + 64) = *Pointer<Quad>(model.address + n + (words2[3] << 4));
+                    *Pointer<Quad>(i4 + 80) = *Pointer<Quad>(model.address + n + (words2[6] << 4));
                     i4 += 96;
                 }
                 words = words + i5 * 9;

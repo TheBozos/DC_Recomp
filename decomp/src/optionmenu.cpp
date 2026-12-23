@@ -55,8 +55,7 @@ namespace dc::game
             else
             {
                 intRect2->x = intRect2->w;
-                int n = rowName - 7;
-                intRect2->y = n * 24;
+                intRect2->y = (rowName - 7) * 24;
             }
             intRect->x = x2;
             intRect->y = i + 1;
@@ -124,8 +123,7 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<uint32_t> values(frame + 0x40);
-        int mode = g_OptionMenu->mode;
-        if (mode == 2)
+        if (g_OptionMenu->mode == 2)
         {
             if (int(g_OptionMenu->timer) < 25)
                 return 0;
@@ -133,7 +131,7 @@ namespace dc::game
             CommonMenuMes2->mesId = -1;
             return 1;
         }
-        if (mode == 1)
+        if (g_OptionMenu->mode == 1)
         {
             if (!g_OptionMenu->loaded)
             {
@@ -171,8 +169,7 @@ namespace dc::game
         // L1/L2/R1/R2: to the other column (rows 1..6 and 7..12).
         if (CGamePad_Down(GamePad, 15))
             g_OptionMenu->cursor += g_OptionMenu->cursor / 10 - 1 < 6 ? 60 : -60;
-        int n2 = g_OptionMenu->onDefault;
-        if (n2 == 1)
+        if (g_OptionMenu->onDefault == 1)
         {
             if (CGamePad_Down(GamePad, 16384))
             {
@@ -195,7 +192,7 @@ namespace dc::game
             else if (CGamePad_Down(GamePad, 16))
                 PrevOptionSetFunc();
         }
-        else if (!n2)
+        else if (!g_OptionMenu->onDefault)
         {
             if (CGamePad_Down(GamePad, 16384))
             {
@@ -216,13 +213,12 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 8192))
             {
                 g_OptionMenu->cursor++;
-                int cursor2 = g_OptionMenu->cursor;
-                if (cursor2 / 10 - 1 == 6)
+                if (g_OptionMenu->cursor / 10 - 1 == 6)
                 {
-                    if (cursor2 % 10 == 4)
+                    if (g_OptionMenu->cursor % 10 == 4)
                         g_OptionMenu->cursor -= 64;
                 }
-                else if (cursor2 % 10 == 2)
+                else if (g_OptionMenu->cursor % 10 == 2)
                 {
                     g_OptionMenu->cursor -= 2;
                     g_OptionMenu->cursor += 60;
@@ -232,30 +228,27 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 32768))
             {
-                int cursor2 = g_OptionMenu->cursor;
-                if (cursor2 % 10)
-                    g_OptionMenu->cursor = cursor2 - 1;
+                if (g_OptionMenu->cursor % 10)
+                    g_OptionMenu->cursor--;
                 else
                 {
-                    int n3 = cursor2 / 10 - 1;
-                    if (!n3)
+                    int n2 = g_OptionMenu->cursor / 10 - 1;
+                    if (!n2)
                         g_OptionMenu->cursor = 73;
                     else
                     {
-                        g_OptionMenu->cursor += n3 < 6 ? 60 : -60;
+                        g_OptionMenu->cursor += n2 < 6 ? 60 : -60;
                         g_OptionMenu->cursor++;
                     }
                 }
             }
             // A choice past the row's (the choices of row 7's second column: 0..1 only... as the original keeps it).
-            int cursor2 = g_OptionMenu->cursor;
-            if (cursor2 / 10 - 1 != 6 && cursor2 % 10 >= 2)
+            if (g_OptionMenu->cursor / 10 - 1 != 6 && g_OptionMenu->cursor % 10 >= 2)
                 g_OptionMenu->cursor--;
             if (CGamePad_Down(GamePad, 64))
             {
                 ComMenuSePlay(1);
-                int cursor3 = g_OptionMenu->cursor;
-                *Pointer<uint32_t>(((cursor3 / 10) << 2) + kValues) = cursor3 % 10;
+                *Pointer<uint32_t>(((g_OptionMenu->cursor / 10) << 2) + kValues) = g_OptionMenu->cursor % 10;
             }
         }
         if (cursor != g_OptionMenu->cursor || n != g_OptionMenu->onDefault)
@@ -296,18 +289,15 @@ namespace dc::game
             return;
         MenuTextureReload(int16_t(g_OptionMenu->textureBlock));
         int alpha = 128;
-        int mode = g_OptionMenu->mode;
-        if (mode)
+        if (g_OptionMenu->mode)
         {
-            if (mode == 2)
+            if (g_OptionMenu->mode == 2)
             {
-                int timer = g_OptionMenu->timer;
-                alpha = 128 - timer * 7;
+                alpha = 128 - g_OptionMenu->timer * 7;
             }
-            else if (mode == 1)
+            else if (g_OptionMenu->mode == 1)
             {
-                int timer = g_OptionMenu->timer;
-                alpha = timer * 7;
+                alpha = g_OptionMenu->timer * 7;
             }
         }
         if (alpha >= 128)
@@ -315,13 +305,12 @@ namespace dc::game
         if (alpha <= 0)
             alpha = 0;
         // 0..5, -0x1A8 for the second column.
-        int cursor = g_OptionMenu->cursor;
-        int n = cursor / 10 - 1;
-        int n2 = cursor % 10;
+        int n = g_OptionMenu->cursor / 10 - 1;
+        int n2 = g_OptionMenu->cursor % 10;
         Float tableX = g_OptionMenu->tableX;
-        Float tableX2 = tableX + (Float(n < 6 ? 136 : -424) - tableX) / 4.0f;
-        g_OptionMenu->tableX = tableX2;
-        int x = fptosi(tableX2);
+        tableX = tableX + (Float(n < 6 ? 136 : -424) - tableX) / 4.0f;
+        g_OptionMenu->tableX = tableX;
+        int x = fptosi(tableX);
         OptionMenuDraw(x, 90, 430, 290, alpha);
         int which = 1;
         if (x < -144)
@@ -345,15 +334,13 @@ namespace dc::game
                 else
                     n3 = (n5 << 2) + 348;
             }
-            int n6;
             if (n < 6)
-                n6 = n * 15;
+                n5 = n * 15;
             else
             {
-                int n7 = n - 6;
-                n6 = n7 * 15;
+                n5 = (n - 6) * 15;
             }
-            n4 = (n6 << 1) + 90;
+            n4 = (n5 << 1) + 90;
         }
         Float cursorX = g_OptionMenu->cursorX;
         g_OptionMenu->cursorX = cursorX + (Float(n3) - cursorX) / 4.0f;
@@ -368,8 +355,8 @@ namespace dc::game
             if (n == 6 && n2 != 3)
                 n5 = 36;
         }
-        int mode2 = g_OptionMenu->mode;
-        if (mode2 != 2 && mode2 != 1)
+        int mode = g_OptionMenu->mode;
+        if (mode != 2 && mode != 1)
         {
             if (!world().optionBlinkStarted)
             {
@@ -382,37 +369,36 @@ namespace dc::game
                 world().optionSpinStarted = 1;
             }
             Float optionBlink = 0.2f * Float(world().optionBlink);
-            int x2 = fptosi(Float(n3 + 20) + optionBlink);
+            x = fptosi(Float(n3 + 20) + optionBlink);
             int y = fptosi(Float(n4 - 9) + optionBlink);
-            int x3 = fptosi(Float(n3 + 20 + n5) - optionBlink);
+            int x2 = fptosi(Float(n3 + 20 + n5) - optionBlink);
             int y2 = fptosi(Float(n4 + 17) - optionBlink);
             copyBytes(values, 0x293f50, 16);
             int h = values[3];
             int w = values[2];
             int y3 = values[1];
-            DrawMenu2DSprite(world().optionTexture, Rect(x2, y, w, h), Rect(values[0], y3, w, h), alpha);
-            int x4 = values[0] + w;
-            DrawMenu2DSprite(world().optionTexture, Rect(x3, y, w, h), Rect(x4, y3, w, h), alpha);
-            int y4 = y3 + h;
-            DrawMenu2DSprite(world().optionTexture, Rect(x2, y2, w, h), Rect(values[0], y4, w, h), alpha);
-            DrawMenu2DSprite(world().optionTexture, Rect(x3, y2, w, h), Rect(x4, y4, w, h), alpha);
+            DrawMenu2DSprite(world().optionTexture, Rect(x, y, w, h), Rect(values[0], y3, w, h), alpha);
+            int x3 = values[0] + w;
+            DrawMenu2DSprite(world().optionTexture, Rect(x2, y, w, h), Rect(x3, y3, w, h), alpha);
+            y = y3 + h;
+            DrawMenu2DSprite(world().optionTexture, Rect(x, y2, w, h), Rect(values[0], y, w, h), alpha);
+            DrawMenu2DSprite(world().optionTexture, Rect(x2, y2, w, h), Rect(x3, y, w, h), alpha);
             world().optionBlink++;
             int optionBlink2 = world().optionBlink;
             if (optionBlink2 < 0)
                 world().optionBlink = 0;
             else if (optionBlink2 >= 30)
                 world().optionBlink = 0;
-            // The mark, circling the cursor (7 by 5) with the spin counter.
+            // The mark, circling the g_OptionMenu->cursor (7 by 5) with the spin counter.
             Float f = 7.0f * cosf(0.08055366f * Float(world().optionSpin));
-            Float x5 = g_OptionMenu->cursorX + f;
-            Float f2 = 5.0f * sinf(0.116355285f * Float(world().optionSpin));
-            Float y5 = g_OptionMenu->cursorY + f2;
+            Float x4 = g_OptionMenu->cursorX + f;
+            f = 5.0f * sinf(0.116355285f * Float(world().optionSpin));
+            Float y4 = g_OptionMenu->cursorY + f;
             *intRect = {210, 248, 32, 32};
-            *intRect2 = {fptosi(5.0f + x5), fptosi(3.0f + y5), 32, 32};
+            *intRect2 = {fptosi(5.0f + x4), fptosi(3.0f + y4), 32, 32};
             // Its shadow, black at alpha * 100 / 128.
-            int n6 = alpha * 5;
-            DrawMenu2DSprite2(world().optionTexture, intRect2, intRect, 0, 0, 0, (n6 * 20) >> 7);
-            DrawMenu2DSprite(world().optionTexture, Rect(fptosi(x5), fptosi(y5), 32, 32), intRect, alpha);
+            DrawMenu2DSprite2(world().optionTexture, intRect2, intRect, 0, 0, 0, (alpha * 5 * 20) >> 7);
+            DrawMenu2DSprite(world().optionTexture, Rect(fptosi(x4), fptosi(y4), 32, 32), intRect, alpha);
             world().optionSpin++;
             int optionSpin = world().optionSpin;
             if (optionSpin >= 0x107ac1 || optionSpin < 0)
@@ -426,14 +412,14 @@ namespace dc::game
         {
             DrawMenu2DSprite(world().optionTexture, Rect(80, 40, 170, 40), Rect(179, 280, 170, 40), alpha);
             GetMainMenuRightHelpWinLangOffset(out, out2, out3, out4);
-            int x2 = fptosi(*out);
+            x = fptosi(*out);
             int y = fptosi(*out2);
-            MenuHelpWinDraw(x2, y, *out3, *out4, alpha);
+            MenuHelpWinDraw(x, y, *out3, *out4, alpha);
             GetMainMenuRightHelpMsgLangOffset(mainMenuRightHelpMsgLangOffset, mainMenuRightHelpMsgLangOffset2);
             CommonMenuMes2->alpha = alpha;
             MenuTextureReload(CommonMenuMes2->fontTexture);
-            int x3 = fptosi(*out + Float(*mainMenuRightHelpMsgLangOffset));
-            DrawMenuClsMes(CommonMenuMes2, x3, fptosi(*out2 + Float(*mainMenuRightHelpMsgLangOffset2)));
+            x = fptosi(*out + Float(*mainMenuRightHelpMsgLangOffset));
+            DrawMenuClsMes(CommonMenuMes2, x, fptosi(*out2 + Float(*mainMenuRightHelpMsgLangOffset2)));
         }
         setbilinear(1);
     }

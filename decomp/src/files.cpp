@@ -27,34 +27,34 @@ namespace dc::game
     DC_FUNCTION(0x13e980, "SearchFile__FPc", int, SearchFile, (Pointer<char> path))
     {
         Frame<0x120> frame;
-        Pointer<char> text2(frame + 0x20);
-        Pointer<char> text = path;
-        Pointer<uint8_t> bytes = text2.as<uint8_t>();
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2 = path;
+        Pointer<uint8_t> bytes = text.as<uint8_t>();
         Pointer<NameTree> fileTree = world().fileTree;
         for (;;)
         {
-            int n = *text;
+            int n = *text2;
             if (!n)
                 break;
             loopTurned();
             if (int8_t(uint8_t(n)) != 47)
             {
                 *bytes = n;
-                text++;
+                text2++;
                 bytes++;
             }
             else
             {
                 *bytes = 0;
-                fileTree = search_tree(fileTree, text2);
+                fileTree = search_tree(fileTree, text);
                 if (!fileTree)
                     return 0;
-                text++;
-                bytes = text2.as<uint8_t>();
+                text2++;
+                bytes = text.as<uint8_t>();
             }
         }
         *bytes = 0;
-        Pointer<NameTree> search_tree2 = search_tree(fileTree, text2);
+        Pointer<NameTree> search_tree2 = search_tree(fileTree, text);
         if (search_tree2)
             return search_tree2->dataHead;
         return 0;
@@ -88,10 +88,10 @@ namespace dc::game
             for (;;)
                 loopTurned();
         }
-        int i2 = dest & 63;
-        if (dest < 0 && i2)
-            i2 -= 64;
-        if (i2)
+        i = dest & 63;
+        if (dest < 0 && i)
+            i -= 64;
+        if (i)
             printf(0x299090, dest, path);
         Pointer<DataFileHeader> file(SearchFile(path));
         if (!file)
@@ -151,22 +151,22 @@ namespace dc::game
                     *bytes = 47;
                 bytes++;
             }
-            Pointer<uint8_t> bytes2(n2);
-            Pointer<uint8_t> bytes3 = text.as<uint8_t>();
+            bytes = Pointer<uint8_t>(n2);
+            Pointer<uint8_t> bytes2 = text.as<uint8_t>();
             Pointer<NameTree> fileTree = w.fileTree;
             for (;;)
             {
-                int n3 = int8_t(*bytes2);
-                if (n3 != 47 && n3)
+                n2 = int8_t(*bytes);
+                if (n2 != 47 && n2)
                 {
-                    *bytes3 = n3;
+                    *bytes2 = n2;
+                    bytes++;
                     bytes2++;
-                    bytes3++;
                     loopTurned();
                 }
                 else
                 {
-                    *bytes3 = 0;
+                    *bytes2 = 0;
                     if (!text[0])
                         break;
                     Pointer<NameTree> search_tree2 = search_tree(fileTree, text);
@@ -181,15 +181,15 @@ namespace dc::game
                         add_tree(fileTree, search_tree2);
                     }
                     fileTree = search_tree2;
-                    bytes3 = text.as<uint8_t>();
-                    if (!*bytes2)
+                    bytes2 = text.as<uint8_t>();
+                    if (!*bytes)
                     {
                         search_tree2->dataHead = i2;
                         copy_data_head(search_tree2->dataHead, index + fileCount * 8);
                         i2 += 20;
                         break;
                     }
-                    bytes2++;
+                    bytes++;
                     loopTurned();
                 }
             }
@@ -285,14 +285,14 @@ namespace dc::game
     DC_FUNCTION(0x13f3d0, "LoadFile2__FPcPvPii", int, LoadFile2, (Pointer<char> file, int dest, Pointer<int> size, int a3))
     {
         Frame<0x260> frame;
-        Pointer<uint8_t> bytes2(frame + 0x40);
+        Pointer<uint8_t> bytes(frame + 0x40);
         Pointer<uint32_t> values(frame + 0x140);
         Pointer<char> path(frame + 0x160);
         if (size)
             *size = 0;
         copyBytes(values, 0x251680 /* "sim:" */, 32);
         Pointer<char> text = file;
-        Pointer<uint8_t> bytes = bytes2.as<uint8_t>();
+        Pointer<uint8_t> bytes2 = bytes.as<uint8_t>();
         int n;
         for (;;)
         {
@@ -302,13 +302,13 @@ namespace dc::game
             loopTurned();
             if (int8_t(n) == 58)
                 break;
-            *bytes = n;
-            bytes++;
+            *bytes2 = n;
+            bytes2++;
             text++;
         }
         if (n)
             file = text + 1;
-        if (memcmp(bytes2, 0x299170 /* "host" */, 4))
+        if (memcmp(bytes, 0x299170 /* "host" */, 4))
             memcmp(g_CurrentDir, 0x299178 /* "host:" */, 4);
         if (dest >= 0x2000001)
         {
@@ -332,13 +332,12 @@ namespace dc::game
         }
         for (;; loopTurned())
         {
-            Pointer<NameTree> next = firstChild2->next;
-            if (!next)
+            if (!firstChild2->next)
             {
                 firstChild2->next = firstChild;
                 return;
             }
-            firstChild2 = next;
+            firstChild2 = firstChild2->next;
         }
     }
 
@@ -517,11 +516,11 @@ namespace dc::game
                 break;
             i += int(*Pointer<uint32_t>(i + 72));
         }
-        int n2 = i + *Pointer<uint32_t>(i + 64);
+        n = i + *Pointer<uint32_t>(i + 64);
         if (!size)
-            return n2;
+            return n;
         *size = *Pointer<uint32_t>(i + 68);
-        return n2;
+        return n;
     }
 
     // GetPackFile(unsigned int *, int, char **, int *): a leaf (no calls).

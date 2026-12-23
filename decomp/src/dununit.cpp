@@ -125,21 +125,20 @@ namespace dc::game
             return;
         Float sinf2 = sinf(w.ambientPhase);
         *colour = 64.0f + *unitAmbientAnime_rgb * sinf2;
-        Float sinf3 = sinf(w.ambientPhase);
-        colour[1] = 64.0f + unitAmbientAnime_rgb[1] * sinf3;
-        Float sinf4 = sinf(w.ambientPhase);
-        colour[2] = 64.0f + unitAmbientAnime_rgb[2] * sinf4;
+        sinf2 = sinf(w.ambientPhase);
+        colour[1] = 64.0f + unitAmbientAnime_rgb[1] * sinf2;
+        sinf2 = sinf(w.ambientPhase);
+        colour[2] = 64.0f + unitAmbientAnime_rgb[2] * sinf2;
         colour[3] = 128.0f;
         Float ambientPhase = w.ambientPhase + 3.1415927f / w.ambientPeriod;
         w.ambientPhase = ambientPhase;
         if (ambientPhase > 3.1415927f)
         {
             w.ambientCount--;
-            int ambientCount = w.ambientCount;
-            if (ambientCount > 0)
+            if (w.ambientCount > 0)
             {
                 w.ambientPhase -= 3.1415927f;
-                w.ambientCount = ambientCount - 1;
+                w.ambientCount--;
             }
             else
                 w.ambientOn = 0;
@@ -172,9 +171,9 @@ namespace dc::game
         Pointer<FMatrix> matrix2(frame + 0x2b0);
         World &w = world();
         int i = dunCursorTarget;
-        uint64_t reachScale45 = lockOnReachTable().reachScale45;
+        uint64_t reachScale = lockOnReachTable().reachScale45;
         *Pointer<FVector>(frame + 0x340) = FVector{1.2f, 1.4f, 1.1f, 1.5f};
-        *AddressOf(setNearLockOnTargetFrame, reach[4]).as<uint64_t>() = reachScale45;
+        *AddressOf(setNearLockOnTargetFrame, reach[4]).as<uint64_t>() = reachScale;
         Float reach = setNearLockOnTargetFrame->reach[w.dunStatus->chara];
         CFrame_GetRotation(w.dunMainChara, out);
         *direction2 = FVector{0.0f, 0.0f, 1.0f, 1.0f};
@@ -324,22 +323,19 @@ namespace dc::game
             return;
         }
         int flag = 1;
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int dunLockOnIndex = w.dunLockOnIndex;
-        if (nowMonstorUnit->slots[dunLockOnIndex].state != 2 || nowMonstorUnit->slots[dunLockOnIndex].life <= 0)
+        if (w.nowMonstorUnit->slots[w.dunLockOnIndex].state != 2 || w.nowMonstorUnit->slots[w.dunLockOnIndex].life <= 0)
             flag = 0;
-        if (!nowMonstorUnit->slots[dunLockOnIndex].lockOnSw)
+        if (!w.nowMonstorUnit->slots[w.dunLockOnIndex].lockOnSw)
             flag = 0;
         sceVu0CopyVector(vector, w.dunMainChara + 544);
         Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
         int dunLockOnIndex2 = w.dunLockOnIndex;
         nowMonstorUnit2->units[dunLockOnIndex2].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit2, units[dunLockOnIndex2]), out);
         Float distVector = DistVector2(vector, out);
-        Pointer<CMonstorUnit> nowMonstorUnit3 = w.nowMonstorUnit;
         int dunLockOnIndex3 = w.dunLockOnIndex;
-        if (distVector >= nowMonstorUnit3->slots[dunLockOnIndex3].lockOnDist * f)
+        if (distVector >= w.nowMonstorUnit->slots[dunLockOnIndex3].lockOnDist * f)
             flag = 0;
-        if (nowMonstorUnit3->slots[dunLockOnIndex3].half040 != 2)
+        if (w.nowMonstorUnit->slots[dunLockOnIndex3].half040 != 2)
         {
             sceVu0CopyVector(vector2, vector);
             sceVu0CopyVector(vector3, out);
@@ -356,16 +352,13 @@ namespace dc::game
         }
         out->y += 8.0f;
         out->w = 1.0f;
-        int dunLockOnIndex4 = w.dunLockOnIndex;
-        Pointer<CMonstorUnit> nowMonstorUnit4 = w.nowMonstorUnit;
-        if (nowMonstorUnit4->slots[dunLockOnIndex4].lockOnTrg)
-            sceVu0CopyVector(out, AddressOf(nowMonstorUnit4, slots[dunLockOnIndex4].lockOnPos));
+        if (w.nowMonstorUnit->slots[w.dunLockOnIndex].lockOnTrg)
+            sceVu0CopyVector(out, AddressOf(w.nowMonstorUnit, slots[w.dunLockOnIndex].lockOnPos));
         sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), out);
         int dunLockOnIndex5 = w.dunLockOnIndex;
         Pointer<CMonstorUnit> nowMonstorUnit5 = w.nowMonstorUnit;
-        Float dunCursorScale = w.dunCursorScale;
-        Float x = (12.0f + dunCursorScale) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnWidth;
-        Float y = (6.0f + dunCursorScale / 2.0f) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnHeight;
+        Float x = (12.0f + w.dunCursorScale) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnWidth;
+        Float y = (6.0f + w.dunCursorScale / 2.0f) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnHeight;
         if (nowMonstorUnit5->slots[dunLockOnIndex5].half042 > 0 && nowMonstorUnit5->slots[dunLockOnIndex5].half040 != 2)
         {
             enemyLifeGage().lifeMax = nowMonstorUnit5->slots[dunLockOnIndex5].maxLife;
@@ -393,24 +386,21 @@ namespace dc::game
         int weaponId = w.nowWeaponHave->weaponId;
         if ((weaponId == 303 || weaponId == 312) && w.dunTarget && w.nowMonstorUnit->slots[w.dunLockOnIndex].half042 > 0 && fptosi(100.0f * Float(rand()) / 2.1474836e+09f) < 3)
         {
-            int half042 = w.nowMonstorUnit->slots[w.dunLockOnIndex].half042;
-            CDngMessageMan_SetSteevMes(g_DngMessMan, half042 * 10 + 4000);
+            CDngMessageMan_SetSteevMes(g_DngMessMan, w.nowMonstorUnit->slots[w.dunLockOnIndex].half042 * 10 + 4000);
         }
         if (flag)
         {
-            Float dunCursorScale2 = w.dunCursorScale;
-            if (dunCursorScale2 <= 0.0f)
+            if (w.dunCursorScale <= 0.0f)
             {
                 w.dunCursorScale = 0.0f;
                 return;
             }
-            w.dunCursorScale = dunCursorScale2 - 0.5f;
+            w.dunCursorScale = w.dunCursorScale - 0.5f;
             return;
         }
-        Float dunCursorScale2 = w.dunCursorScale;
-        if (dunCursorScale2 < 8.0f)
+        if (w.dunCursorScale < 8.0f)
         {
-            w.dunCursorScale = dunCursorScale2 + 0.25f;
+            w.dunCursorScale = w.dunCursorScale + 0.25f;
             return;
         }
         SndSePlay(2, -1, 0);
@@ -448,10 +438,9 @@ namespace dc::game
         }
         dunStatus->slotItems[slotModel - 1] = -1;
         dunStatus->slotCounts[slotModel - 1] = 0;
-        int slotModels = g_activeItem->slotModels[slotModel];
-        if (slotModels == -1)
+        if (g_activeItem->slotModels[slotModel] == -1)
             return;
-        CMainItemModel_DeleteModel(activeItem().modelMan, slotModels);
+        CMainItemModel_DeleteModel(activeItem().modelMan, g_activeItem->slotModels[slotModel]);
         g_activeItem->slotModels[slotModel] = -1;
     }
 
@@ -463,14 +452,13 @@ namespace dc::game
             return 0;
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int money = dunStatus->money;
-        int chara2 = dunStatus->chara;
-        int weaponSlot = dunStatus->weaponSlots[chara2];
-        Pointer<WeaponHave> weaponHave = AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlot]);
+        int weaponSlot = dunStatus->weaponSlots[dunStatus->chara];
+        Pointer<WeaponHave> weaponHave = AddressOf(dunStatus, charaWeapons[dunStatus->chara].weapons[weaponSlot]);
         int n = -1;
         int se = 0;
         int effect = trapCircle2->effect;
-        int weaponId = dunStatus->charaWeapons[chara2].weapons[weaponSlot].weaponId;
-        int n2 = defWeapon_6[chara2];
+        int weaponId = dunStatus->charaWeapons[dunStatus->chara].weapons[weaponSlot].weaponId;
+        int n2 = defWeapon_6[dunStatus->chara];
         if (weaponId == n2 || weaponId == n2 + 1)
             effect = 0;
         if (uint32_t(effect) < 10)
@@ -484,11 +472,11 @@ namespace dc::game
                 break;
             case 1:
             {
-                int n3 = fptosi(Float(money) * 1.2f) + 10;
-                if (money + n3 >= 65535)
+                n2 = fptosi(Float(money) * 1.2f) + 10;
+                if (money + n2 >= 65535)
                     dunStatus->money = 65535;
                 else
-                    dunStatus->money += n3;
+                    dunStatus->money += n2;
                 se = 225;
                 break;
             }
@@ -510,11 +498,10 @@ namespace dc::game
                 break;
             case 6:
             {
-                Float f = Float(money);
-                int money2 = fptosi(f - 0.2f * f);
-                if (money2 <= 0)
-                    money2 = 0;
-                dunStatus->money = money2;
+                money = fptosi(Float(money) - 0.2f * Float(money));
+                if (money <= 0)
+                    money = 0;
+                dunStatus->money = money;
                 se = 226;
                 break;
             }

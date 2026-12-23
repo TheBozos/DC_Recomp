@@ -46,8 +46,7 @@ namespace dc::game
         copyBytes(AddressOf(saveMenuTextureEnterFrame, slotTexNames[0]), 0x294010, 16);
         for (int slotTexName = 0; turn(slotTexName < 4); slotTexName++)
             SaveMenuMojiTextbl[slotTexName] = CTextureManager_GetTexture2(TexManager, saveMenuTextureEnterFrame->slotTexNames[slotTexName], -1).address;
-        int mode = w.saveMenu.mode;
-        if (!mode || mode == 2)
+        if (!w.saveMenu.mode || w.saveMenu.mode == 2)
             InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29eb18 /* "allmenu.mes" */, 0));
         CommonMenuMes2->fitToText = 1;
         CommonMenuMes2->numberZero = 1;
@@ -119,11 +118,11 @@ namespace dc::game
     DC_FUNCTION(0x222aa0, "DrawSaveBoard__FP13SAVEDATA_INFOPP8CTextureiiii", void, DrawSaveBoard, (Pointer<McFileInfo> info, int textures, int x, int y, int unused, int alpha))
     {
         Frame<0x360> frame;
-        Pointer<uint32_t> values2(frame + 0x170);
-        Pointer<uint32_t> values3(frame + 0x180);
+        Pointer<uint32_t> values(frame + 0x170);
+        Pointer<uint32_t> values2(frame + 0x180);
         Pointer<IntRect> intRect(frame + 0x190);
-        Pointer<int16_t> values4(frame + 0x1a0);
-        Pointer<uint32_t> values5(frame + 0x328);
+        Pointer<int16_t> values3(frame + 0x1a0);
+        Pointer<uint32_t> values4(frame + 0x328);
         Pointer<SpriteRgba> spriteRgba(frame + 0x338);
         Pointer<SpriteRgba> spriteRgba2(frame + 0x33c);
         Pointer<int> out(frame + 0x340);
@@ -146,7 +145,7 @@ namespace dc::game
         DrawMenu2DSprite3(world().saveTexture, Rect(x, y, 384, 135), Rect(0, 0, 384, 136), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         int x2 = x + 84;
         int n = y + 8;
-        copyBytes(values2, 0x294050, 16);
+        copyBytes(values, 0x294050, 16);
         GetSaveBoardAlphaInfo(y, 16, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
@@ -156,119 +155,111 @@ namespace dc::game
             for (int digits = GetNumberKeta(number); turn(digits > 0); digits--)
             {
                 *value = n;
-                int w = values2[2];
+                int w = values[2];
                 x2 -= w - 1;
-                int u = values2[0] + w * (number % 10);
-                *value2 = values2[1];
-                *value3 = values2[3];
+                int u = values[0] + w * (number % 10);
+                *value2 = values[1];
+                *value3 = values[3];
                 MenuTextureClip(value, value2, value3, 0, 448);
                 int h = *value3;
                 DrawMenu2DSprite3(world().saveTexture, Rect(x2, *value, w, h - 1), Rect(u, *value2, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-                number = number / 10;
+                number /= 10;
             }
         }
-        int y2 = y + 28;
         GetSaveBoardAlphaInfo(y, 22, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
-        int n2 = x + 34;
-        int n3 = int(AddressOf(info, charaName[0]).address);
-        if (n3)
-            DrawSaveBoardCharaName2(n2, y2, n3, textures, *spriteRgba.as<uint32_t>(), *spriteRgba2.as<uint32_t>());
-        copyBytes(values3, 0x294060, 16);
+        n = int(AddressOf(info, charaName[0]).address);
+        if (n)
+            DrawSaveBoardCharaName2(x + 34, y + 28, n, textures, *spriteRgba.as<uint32_t>(), *spriteRgba2.as<uint32_t>());
+        copyBytes(values2, 0x294060, 16);
         int timeX = x + 146;
-        int x3 = timeX + 10;
-        int y3 = y + 54;
-        GetSaveBoardAlphaInfo(y3, 18, out, out2, alpha);
+        x2 = timeX + 10;
+        int y2 = y + 54;
+        GetSaveBoardAlphaInfo(y2, 18, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
         int playTime = fptosi(info->playTime);
         // Seconds (the frames / 60, at most 0x14996C4 frames: 99:59:59 + ...), then hours, minutes, seconds.
         if (playTime >= 100 * 60 * 60 * 60)
             playTime = (100 * 60 * 60 - 1) * 60;
-        int n4 = playTime / 60;
-        int n5 = n4 / 3600;
-        values5[0] = n5;
-        values5[1] = (n4 / 60 - n5 * 60) % 60;
-        values5[2] = n4 % 60;
-        for (int unit = 2; turn(unit >= 0); x3 -= 30, unit--)
+        n = playTime / 60;
+        int n2 = n / 3600;
+        values4[0] = n2;
+        values4[1] = (n / 60 - n2 * 60) % 60;
+        values4[2] = n % 60;
+        for (int unit = 2; turn(unit >= 0); x2 -= 30, unit--)
         {
-            int time = values5[unit];
-            int h = values3[3];
-            int w = values3[2];
-            int v = values3[1];
-            DrawMenu2DSprite3(world().saveTexture, Rect(x3, y3, w, h), Rect(values3[0] + w * (time / 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-            DrawMenu2DSprite3(world().saveTexture, Rect(x3 + w, y3, w, h), Rect(values3[0] + w * (time % 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            int time = values4[unit];
+            int h = values2[3];
+            int w = values2[2];
+            int v = values2[1];
+            DrawMenu2DSprite3(world().saveTexture, Rect(x2, y2, w, h), Rect(values2[0] + w * (time / 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            DrawMenu2DSprite3(world().saveTexture, Rect(x2 + w, y2, w, h), Rect(values2[0] + w * (time % 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         }
         *intRect = {256, 184, 12, 18};
-        GetSaveBoardAlphaInfo(y3, 18, out, out2, alpha);
+        GetSaveBoardAlphaInfo(y2, 18, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
-        int x4 = timeX + 2;
-        DrawMenu2DSprite3(world().saveTexture, Rect(x4, y3, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-        DrawMenu2DSprite3(world().saveTexture, Rect(x4 - 30, y3, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-        int x5 = x + 136;
-        int y4 = y + 82;
-        GetSaveBoardAlphaInfo(y4, 18, out, out2, alpha);
+        x2 = timeX + 2;
+        DrawMenu2DSprite3(world().saveTexture, Rect(x2, y2, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+        DrawMenu2DSprite3(world().saveTexture, Rect(x2 - 30, y2, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+        x2 = x + 136;
+        y2 = y + 82;
+        GetSaveBoardAlphaInfo(y2, 18, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
         int quests = info->questSum;
-        for (int digits2 = GetNumberKeta(quests); turn(digits2 > 0); digits2--)
+        for (int digits = GetNumberKeta(quests); turn(digits > 0); digits--)
         {
-            *value4 = y4;
-            int w = values2[2];
-            x5 -= w - 1;
-            int u = values2[0] + w * (quests % 10);
-            *value5 = values2[1];
-            *value6 = values2[3];
+            *value4 = y2;
+            int w = values[2];
+            x2 -= w - 1;
+            int u = values[0] + w * (quests % 10);
+            *value5 = values[1];
+            *value6 = values[3];
             MenuTextureClip(value4, value5, value6, 0, 448);
             int h = *value6;
-            DrawMenu2DSprite3(world().saveTexture, Rect(x5, *value4, w, h - 1), Rect(u, *value5, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-            quests = quests / 10;
+            DrawMenu2DSprite3(world().saveTexture, Rect(x2, *value4, w, h - 1), Rect(u, *value5, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            quests /= 10;
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
         int mapNo = info->mapNo;
-        copyBlock(values4, 0x294070, 124, 16);
-        int n6 = int16_t(values4[mapNo]);
-        int x6;
-        int y5;
-        if (n6 < 14)
+        copyBlock(values3, 0x294070, 124, 16);
+        n = int16_t(values3[mapNo]);
+        if (n < 14)
         {
-            int n7 = n6 / 7;
-            x6 = n7 * 136;
-            int n8 = n6 % 7;
-            y5 = n8 * 20 + 184;
+            x2 = (n / 7) * 136;
+            y2 = (n % 7) * 20 + 184;
         }
         else
         {
-            values4[mapNo] = n6 - 14;
-            int n7 = int16_t(values4[mapNo]);
-            int n8 = n7 / 7;
-            x6 = n8 * 136;
-            int n9 = n7 % 7;
-            y5 = n9 * 20 + 324;
+            values3[mapNo] = n - 14;
+            n = int16_t(values3[mapNo]);
+            x2 = (n / 7) * 136;
+            y2 = (n % 7) * 20 + 324;
         }
-        int y6 = y + 99;
-        GetSaveBoardAlphaInfo(y6, 20, out, out2, alpha);
+        int y3 = y + 99;
+        GetSaveBoardAlphaInfo(y3, 20, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
-        DrawMenu2DSprite3(world().saveTexture, Rect(x + 35, y6, 136, 21), Rect(x6, y5, 136, 20), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-        int n7 = x + 207;
-        int x7 = n7;
-        int y7 = y + 26;
-        GetSaveBoardAlphaInfo(y7, 48, out, out2, alpha);
+        DrawMenu2DSprite3(world().saveTexture, Rect(x + 35, y3, 136, 21), Rect(x2, y2, 136, 20), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+        n = x + 207;
+        x2 = n;
+        y2 = y + 26;
+        GetSaveBoardAlphaInfo(y2, 48, out, out2, alpha);
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
         // The item boxes: info's count (a byte), three a row.
         for (int partySize = 0; turn(partySize < info->partySize); partySize++)
         {
-            DrawMenu2DSprite3(world().saveTexture, Rect(x7, y7, 48, 49), Rect(partySize * 48, 136, 48, 48), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-            x7 += 56;
+            DrawMenu2DSprite3(world().saveTexture, Rect(x2, y2, 48, 49), Rect(partySize * 48, 136, 48, 48), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            x2 += 56;
             if (partySize == 2)
             {
-                x7 = n7;
-                y7 += 52;
-                GetSaveBoardAlphaInfo(y7, 48, out, out2, alpha);
+                x2 = n;
+                y2 += 52;
+                GetSaveBoardAlphaInfo(y2, 48, out, out2, alpha);
                 spriteRgba->alpha = uint8_t(*out);
                 spriteRgba2->alpha = uint8_t(*out2);
             }
@@ -300,8 +291,7 @@ namespace dc::game
         }
         else if (!step)
         {
-            int timer = world().saveMenu.timer;
-            alpha = timer * 6;
+            alpha = world().saveMenu.timer * 6;
             if (alpha >= 129)
                 alpha = 128;
         }
@@ -311,31 +301,31 @@ namespace dc::game
         world().saveMenu.scrolled = fptosi(scrolled + (150.0f - 150.0f * Float(world().saveMenu.slot) - scrolled) / 4.0f);
         Float y = Float(world().saveMenu.scrolled);
         int unused = 128;
-        int step2 = world().saveMenu.step;
-        if (step2 == 19)
+        step = world().saveMenu.step;
+        if (step == 19)
             unused = 64;
-        else if (step2 == 17)
+        else if (step == 17)
             unused = 64;
-        else if (step2 == 14)
+        else if (step == 14)
             unused = 64;
-        else if (step2 == 13)
+        else if (step == 13)
             unused = 64;
-        else if (step2 == 12)
+        else if (step == 12)
             unused = 64;
-        else if (step2 == 9)
+        else if (step == 9)
             unused = 64;
         int flag = 0;
-        if (step2 == 13)
+        if (step == 13)
             flag = 1;
-        else if (step2 == 12)
+        else if (step == 12)
             flag = 1;
-        else if (step2 == 9)
+        else if (step == 9)
             flag = 1;
-        else if (step2 == 8)
+        else if (step == 8)
             flag = 1;
-        else if (step2 == 7)
+        else if (step == 7)
             flag = 1;
-        if (step2 == 1 && !world().saveMenu.mode && world().saveMenu.newFile)
+        if (step == 1 && !world().saveMenu.mode && world().saveMenu.newFile)
             flag = 1;
         if (flag && uint32_t(CMemoryCardAccess_GetFuncNo(g_McAccess) - 4) >= 2)
         {
@@ -427,8 +417,8 @@ namespace dc::game
         int n = -1;
         int n2 = -1;
         CommonMenuMes2->cursorLine = -1;
-        int step3 = world().saveMenu.step;
-        if (step3 == 7)
+        step = world().saveMenu.step;
+        if (step == 7)
         {
             if (CMemoryCardAccess_GetFuncNo(g_McAccess) != 4 && CMemoryCardAccess_GetFuncNo(g_McAccess) != 5)
             {
@@ -436,7 +426,7 @@ namespace dc::game
                 n2 = 188;
             }
         }
-        else if (step3 == 3 || step3 == 2)
+        else if (step == 3 || step == 2)
             CommonMenuMes2->cursorLine = world().saveMenu.slot + 2;
         if (n > 0 && n2 > 0)
         {
@@ -447,18 +437,18 @@ namespace dc::game
             }
             copyBytes(values, 0x293fd0, 16);
             Float x2 = Float(n) + 7.0f * cosf(0.08055366f * Float(world().saveBlink));
-            Float y2 = Float(n2) + 5.0f * sinf(0.116355285f * Float(world().saveBlink));
+            y = Float(n2) + 5.0f * sinf(0.116355285f * Float(world().saveBlink));
             *intRect = {352, 214, 32, 32};
             int h = values[3];
             int w = values[2];
-            DrawMenu2DSprite2(world().saveTexture, Rect(fptosi(5.0f + x2), fptosi(3.0f + y2), w, h), intRect, 0, 0, 0, alpha);
-            DrawMenu2DSprite(world().saveTexture, Rect(fptosi(x2), fptosi(y2), w, h), intRect, alpha);
+            DrawMenu2DSprite2(world().saveTexture, Rect(fptosi(5.0f + x2), fptosi(3.0f + y), w, h), intRect, 0, 0, 0, alpha);
+            DrawMenu2DSprite(world().saveTexture, Rect(fptosi(x2), fptosi(y), w, h), intRect, alpha);
             world().saveBlink++;
             if (Float(world().saveBlink) >= Float(105299))
                 world().saveBlink = 0;
         }
-        int step4 = world().saveMenu.step;
-        if (step4 && step4 != 3 && step4 != 1)
+        step = world().saveMenu.step;
+        if (step && step != 3 && step != 1)
             world().saveMenu.timer = 0;
         else
             world().saveMenu.timer++;
@@ -543,8 +533,8 @@ namespace dc::game
         Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
         if (configData->config14)
             w.saveMenuConfigRead = 1;
-        Pointer<CSaveData> configData2 = CSaveData_GetConfigData(w.saveDataPtr);
-        w.saveMenu.slot = configData2->cardSlot;
+        configData = CSaveData_GetConfigData(w.saveDataPtr);
+        w.saveMenu.slot = configData->cardSlot;
         return 1;
     }
 
@@ -564,15 +554,13 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 16384))
         {
             w.saveMenu.slot++;
-            int slot2 = w.saveMenu.slot;
-            if (slot2 >= 12)
-                w.saveMenu.slot = slot2 - 1;
+            if (w.saveMenu.slot >= 12)
+                w.saveMenu.slot--;
         }
         if (CGamePad_Down(GamePad, 4096))
         {
-            int slot2 = w.saveMenu.slot;
-            if (slot2 > 0)
-                w.saveMenu.slot = slot2 - 1;
+            if (w.saveMenu.slot > 0)
+                w.saveMenu.slot--;
         }
         if (slot != w.saveMenu.slot)
             ComMenuSePlay(0);
@@ -586,10 +574,9 @@ namespace dc::game
         }
         if (!CGamePad_Down(GamePad, 64))
             return 1;
-        int word1C = w.saveMenu.word1C;
-        if (word1C != 1)
+        if (w.saveMenu.word1C != 1)
         {
-            if (word1C == 2)
+            if (w.saveMenu.word1C == 2)
             {
                 w.saveMenu.step = 8;
                 CMemoryCardAccess_SetFuncNo(g_McAccess, 0);

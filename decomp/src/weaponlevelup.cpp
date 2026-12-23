@@ -118,7 +118,7 @@ namespace dc::game
             menuEffectCashBuffer().used = 0;
             self->model.vtable->loadPackData(AddressOf(self, model), data, bytes2, MenuEffectCashBuffer, MenuEffectCashBuffer);
             self->loadBuffer = menuEffectCashBuffer().base + (menuEffectCashBuffer().used << 4);
-            self->scene = self->scene + 1;
+            self->scene++;
             self->timer = 0.0f;
             self->busy = 1;
             copyBytes(values2, 0x295980, 16);
@@ -138,13 +138,13 @@ namespace dc::game
             }
             self->model.vtable->setPositionPtr(AddressOf(self, model), values2);
             copyBytes(AddressOf(weaponLevelUpStepFrame, scale[0]), 0x295990, 12);
-            int kind2 = self->kind;
-            if (kind2 == 2)
+            kind = self->kind;
+            if (kind == 2)
             {
                 for (int i2 = 0; turn(i2 < 3); i2++)
                     weaponLevelUpStepFrame->scale[i2] = 2.0f;
             }
-            else if (kind2 == 1)
+            else if (kind == 1)
             {
                 for (int i2 = 0; turn(i2 < 3); i2++)
                     weaponLevelUpStepFrame->scale[i2] = 1.38f;
@@ -154,19 +154,19 @@ namespace dc::game
             self->model.motionFlags = 6;
             self->model.motionOverride = -1.0f;
             callAt<void>(self->model.vtable->step, AddressOf(self, model));
-            int n2 = -1;
+            int n = -1;
             switch (self->kind)
             {
             case 0:
-                n2 = 25;
+                n = 25;
                 break;
             case 1:
-                n2 = 26;
+                n = 26;
                 break;
             case 2:
-                n2 = 28;
+                n = 28;
                 if (IsLastWeapon(self->weaponIndex))
-                    n2 = 21;
+                    n = 21;
                 break;
             case 7:
             case 8:
@@ -174,11 +174,11 @@ namespace dc::game
             case 11:
             case 12:
             case 13:
-                n2 = 20;
+                n = 20;
                 break;
             }
-            if (n2 >= 0)
-                SndSPSePlay(n2, -1);
+            if (n >= 0)
+                SndSPSePlay(n, -1);
             for (int line = 0; turn(line < 4); line++)
             {
                 CommonMenuMes1->textVars[line] = -1;
@@ -211,11 +211,11 @@ namespace dc::game
             self->timer += 1.0f;
             if (motionState != 3)
                 return;
-            self->motionNo = self->motionNo + 1;
+            self->motionNo++;
             self->model.motionNo = self->motionNo;
             self->model.motionFlags = 6;
             self->model.motionOverride = -1.0f;
-            self->scene = self->scene + 1;
+            self->scene++;
             self->timer = 0.0f;
             int flag = 1;
             if (IsDefaultWeapon(self->weaponHave->weaponId) >= 0)
@@ -244,7 +244,7 @@ namespace dc::game
         {
             if (motionState != 3)
                 return;
-            self->motionNo = self->motionNo + 1;
+            self->motionNo++;
             SetWeaponBuildValue(self->weaponHave, self->weaponIndex);
             self->weaponHave->weaponId = uint16_t(self->weaponIndex);
             self->weaponHave->level = 0;
@@ -253,7 +253,7 @@ namespace dc::game
             if (defaultWeaponOptionSet != 1)
             {
                 int weaponOptionStatus = CheckWeaponOptionStatus(defaultWeaponOptionSet);
-                self->weaponHave->statusFlags = self->weaponHave->statusFlags | weaponOptionStatus;
+                self->weaponHave->statusFlags |= weaponOptionStatus;
             }
             w.menuWeaponModelRead = 0;
             self->byte12E0 = 1;
@@ -261,7 +261,7 @@ namespace dc::game
             self->model.motionFlags = 6;
             self->model.motionOverride = -1.0f;
             printf(0x29f4b0 /* "effect setmotion tuuka \n" */);
-            self->scene = self->scene + 1;
+            self->scene++;
             return;
         }
         case 13:
@@ -318,11 +318,11 @@ namespace dc::game
                 self->model.vtable->draw(AddressOf(self, model));
             }
             MenuTextureReload(w.battleMenuReadBlock);
-            int scene2 = self->scene;
-            if (uint32_t(scene2) < 10)
+            scene = self->scene;
+            if (uint32_t(scene) < 10)
             {
                 jumpTable();
-                switch (scene2)
+                switch (scene)
                 {
                 case 0:
                 case 1:
@@ -354,9 +354,9 @@ namespace dc::game
                     MenuTextureReload(w.menuTexBlock);
                     for (int iconItem = 0; turn(iconItem < i); iconItem++)
                     {
-                        Float timer2 = f2 * self->timer + f * Float(iconItem);
-                        Float cosf2 = f3 * cosf(timer2);
-                        Float sinf2 = f3 * sinf(timer2);
+                        Float timer = f2 * self->timer + f * Float(iconItem);
+                        Float cosf2 = f3 * cosf(timer);
+                        Float sinf2 = f3 * sinf(timer);
                         Float f4 = 320.0f + cosf2 - 12.0f;
                         fptosi(f4);
                         Float f5 = 224.0f + sinf2 - 12.0f;
@@ -402,8 +402,8 @@ namespace dc::game
         setStatusBreakFrame->stats[1] = uint16_t(weaponHave2->endurance);
         setStatusBreakFrame->stats[2] = uint16_t(weaponHave2->speed);
         setStatusBreakFrame->stats[3] = uint16_t(weaponHave2->magic);
-        for (int stat2 = 0; turn(stat2 < 4); stat2++)
-            self->breakRecord.values[stat2] = fptosi(0.6f * Float(setStatusBreakFrame->stats[stat2]));
+        for (int stat = 0; turn(stat < 4); stat++)
+            self->breakRecord.values[stat] = fptosi(0.6f * Float(setStatusBreakFrame->stats[stat]));
         for (int element = 0; turn(element < 5); element++)
             self->breakRecord.elements[element] = fptosi(Float(self->weaponHave->elementValues[element]) * 0.6f);
         for (int vsValue = 0; turn(vsValue < 10); vsValue++)
@@ -451,20 +451,20 @@ namespace dc::game
         Pointer<Float> values3(frame + 0xd8);
         self->loadBuffer = loadBuffer;
         self->loadBuffer = MenuCalcBufAlignment(self->loadBuffer);
-        Float fileName4 = asFloat(levelUpEffectFiles().fileName4);
+        Float fileName = asFloat(levelUpEffectFiles().fileName4);
         copyBytes(values, 0x295850, 16);
-        values[4] = fileName4.bits;
+        values[4] = fileName.bits;
         copyBlock(path, 0x295870 /* "commenu/effect/" */, 64, 16);
-        Float fileNo8To11 = asFloat(levelUpEffectFileNo().fileNo8To11);
-        int fileNo12To13 = levelUpEffectFileNo().fileNo12To13;
+        Float fileNo8To = asFloat(levelUpEffectFileNo().fileNo8To11);
+        int fileNo12To = levelUpEffectFileNo().fileNo12To13;
         copyBytes(values3, 0x2958b0, 8);
-        values3[2] = fileNo8To11;
-        *Pointer<uint16_t>(values3.address + 12) = fileNo12To13;
-        uint64_t seNo8To11 = levelUpEffectSeNo().seNo8To11;
-        Float seNo12To13 = asFloat(levelUpEffectSeNo().seNo12To13);
+        values3[2] = fileNo8To;
+        *Pointer<uint16_t>(values3.address + 12) = fileNo12To;
+        uint64_t seNo8To = levelUpEffectSeNo().seNo8To11;
+        Float seNo12To = asFloat(levelUpEffectSeNo().seNo12To13);
         copyBytes(values2, 0x2958c0, 16);
-        *Pointer<uint64_t>(values2.address + 16) = seNo8To11;
-        values2[6] = seNo12To13;
+        *Pointer<uint64_t>(values2.address + 16) = seNo8To;
+        values2[6] = seNo12To;
         int fileNos = Pointer<CMenuEffectDataLoadFrame>(kind + bytes.address)->fileNos[0];
         int seNos = weaponLevelUpEffectLoadFrame.as<CMenuEffectDataLoadFrame>()->seNos[kind];
         if (kind == 2 && IsLastWeapon(self->weaponIndex))
@@ -546,7 +546,7 @@ namespace dc::game
                     self->brokenAttachCount++;
                     int statusFlags2 = self->weapon.attach[attachByte].statusFlags;
                     if (statusFlags2 && statusFlags2 != 1)
-                        statusFlags = statusFlags | statusFlags2;
+                        statusFlags |= statusFlags2;
                 }
             }
         }
@@ -640,9 +640,9 @@ namespace dc::game
         self->weaponHave->magic++;
         if (weaponData->magicMax < self->weaponHave->magic)
             self->weaponHave->magic = weaponData->magicMax;
-        Pointer<WeaponHave> weaponHave9 = self->weaponHave;
+        Pointer<WeaponHave> weaponHave = self->weaponHave;
         int n = rand();
-        weaponHave9->maxWhp = weaponHave9->maxWhp + 1 + n % 3;
+        weaponHave->maxWhp = weaponHave->maxWhp + 1 + n % 3;
         if (self->weaponHave->maxWhp >= 100)
             self->weaponHave->maxWhp = 99;
         self->weaponHave->abs = 0;
@@ -790,13 +790,13 @@ namespace dc::game
                 return;
             }
         }
-        int half12E2 = 0;
+        int half12E = 0;
         copyBytes(AddressOf(weaponLevelUpDrawMesFrame, textVar), 0x2a21e0, 16);
         switch (scene)
         {
         case 3:
         {
-            half12E2 = 400;
+            half12E = 400;
             Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(self->weapon.weaponId);
             weaponLevelUpDrawMesFrame->textVar = commonItemInfo->message + 100;
             weaponLevelUpDrawMesFrame->number = self->weapon.level + 1;
@@ -804,7 +804,7 @@ namespace dc::game
         }
         case 6:
         {
-            half12E2 = 401;
+            half12E = 401;
             Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(self->breakRecord.weaponId);
             weaponLevelUpDrawMesFrame->textVar = commonItemInfo->message + 100;
             weaponLevelUpDrawMesFrame->number = self->breakRecord.weaponLevel;
@@ -812,7 +812,7 @@ namespace dc::game
         }
         case 9:
         {
-            half12E2 = 402;
+            half12E = 402;
             Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(self->weaponHave->weaponId);
             weaponLevelUpDrawMesFrame->textVar = commonItemInfo->message + 100;
             weaponLevelUpDrawMesFrame->number = 0;
@@ -820,45 +820,45 @@ namespace dc::game
         }
         case 11:
         {
-            half12E2 = 403;
+            half12E = 403;
             Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(self->weaponHave->weaponId);
             weaponLevelUpDrawMesFrame->textVar = commonItemInfo->message + 100;
             weaponLevelUpDrawMesFrame->number = self->weaponHave->level;
             break;
         }
         case 21:
-            half12E2 = 404;
+            half12E = 404;
             weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
             weaponLevelUpDrawMesFrame->number = self->word12E4;
             break;
         case 23:
-            half12E2 = self->half12E2;
+            half12E = self->half12E2;
             break;
         case 25:
-            half12E2 = 408;
+            half12E = 408;
             weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
             break;
         case 27:
-            half12E2 = 406;
+            half12E = 406;
             weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
             break;
         case 29:
-            half12E2 = 405;
+            half12E = 405;
             weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
             break;
         case 31:
-            half12E2 = 407;
+            half12E = 407;
             weaponLevelUpDrawMesFrame->number = self->word12E4;
             break;
         }
-        if (commonMenuMes1().mesId != half12E2 || commonMenuMes1().textVars[0] != weaponLevelUpDrawMesFrame->textVar || commonMenuMes1().numbers[0] != weaponLevelUpDrawMesFrame->number)
+        if (commonMenuMes1().mesId != half12E || commonMenuMes1().textVars[0] != weaponLevelUpDrawMesFrame->textVar || commonMenuMes1().numbers[0] != weaponLevelUpDrawMesFrame->number)
         {
             commonMenuMes1().numberSigned = 1;
             commonMenuMes1().numberZero = 0;
             commonMenuMes1().numberNarrow = 0;
             commonMenuMes1().anchorMode = 0;
-            int scene2 = self->scene;
-            if (scene2 == 29 || scene2 == 27 || scene2 == 31 || scene2 == 21 || scene2 == 23)
+            scene = self->scene;
+            if (scene == 29 || scene == 27 || scene == 31 || scene == 21 || scene == 23)
             {
                 commonMenuMes1().numberSigned = 0;
                 commonMenuMes1().numberZero = 1;
@@ -867,13 +867,13 @@ namespace dc::game
             commonMenuMes1().textVars[0] = weaponLevelUpDrawMesFrame->textVar;
             commonMenuMes1().numbers[0] = weaponLevelUpDrawMesFrame->number;
             commonMenuMes1().mesId = -1;
-            ClsMes_MakeMesWin(CommonMenuMes1, half12E2);
+            ClsMes_MakeMesWin(CommonMenuMes1, half12E);
         }
         commonMenuMes1().fitToText = 1;
         MenuTextureReload(commonMenuMes1().fontTexture);
         int x = 356;
-        int scene2 = self->scene;
-        if (scene2 == 29 || scene2 == 27 || scene2 == 31 || scene2 == 23 || scene2 == 21)
+        scene = self->scene;
+        if (scene == 29 || scene == 27 || scene == 31 || scene == 23 || scene == 21)
             x = 256;
         if (self->kind == 3)
         {

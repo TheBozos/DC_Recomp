@@ -221,15 +221,15 @@ namespace dc::game
         self->lastFloor = -1;
         self->chara = 0;
         self->partySize = 1;
-        uint64_t chara45 = charaFirstWeapon().chara45;
+        uint64_t chara = charaFirstWeapon().chara45;
         copyBytes(AddressOf(dngStatusInitFrame, firstWeapons[0]), 0x26b550, 16);
-        *AddressOf(dngStatusInitFrame, firstWeapons[4]).as<uint64_t>() = chara45;
-        uint64_t chara452 = charaStatusInit6().chara45;
+        *AddressOf(dngStatusInitFrame, firstWeapons[4]).as<uint64_t>() = chara;
+        uint64_t chara2 = charaStatusInit6().chara45;
         copyBytes(AddressOf(dngStatusInitFrame, startHp[0]), 0x26b570 /* "F" */, 16);
-        *AddressOf(dngStatusInitFrame, startHp[4]).as<uint64_t>() = chara452;
-        uint64_t chara453 = charaStatusInit4348().chara45;
+        *AddressOf(dngStatusInitFrame, startHp[4]).as<uint64_t>() = chara2;
+        uint64_t chara3 = charaStatusInit4348().chara45;
         copyBytes(AddressOf(dngStatusInitFrame, startDefense[0]), 0x26b590, 16);
-        *AddressOf(dngStatusInitFrame, startDefense[4]).as<uint64_t>() = chara453;
+        *AddressOf(dngStatusInitFrame, startDefense[4]).as<uint64_t>() = chara3;
         for (int charaWeapon = 0; turn(charaWeapon < 6); charaWeapon++)
         {
             int startHp = int16_t(dngStatusInitFrame->startHp[charaWeapon]);
@@ -303,45 +303,41 @@ namespace dc::game
                 limitZones = 11;
             self->limitZones[n + 25] = limitZones;
         }
-        int limitZones2;
         for (int i = 0; turn(i < 3); i++)
         {
             int n = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
-                limitZones2 = 10;
+                limitZones = 10;
             else
-                limitZones2 = 11;
-            self->limitZones[n + 50] = limitZones2;
+                limitZones = 11;
+            self->limitZones[n + 50] = limitZones;
         }
-        int limitZones3;
         for (int i = 0; turn(i < 3); i++)
         {
             int n = fptosi(16.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
-                limitZones3 = 10;
+                limitZones = 10;
             else
-                limitZones3 = 11;
-            self->limitZones[n + 75] = limitZones3;
+                limitZones = 11;
+            self->limitZones[n + 75] = limitZones;
         }
-        int limitZones4;
         for (int i = 0; turn(i < 4); i++)
         {
             int n = fptosi(14.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
-                limitZones4 = 10;
+                limitZones = 10;
             else
-                limitZones4 = 11;
-            self->limitZones[n + 100] = limitZones4;
+                limitZones = 11;
+            self->limitZones[n + 100] = limitZones;
         }
-        int limitZones5;
         for (int i = 0; turn(i < 4); i++)
         {
             int n = fptosi(23.0f * Float(rand()) / 2.1474836e+09f);
             if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) >= 50)
-                limitZones5 = 10;
+                limitZones = 10;
             else
-                limitZones5 = 11;
-            self->limitZones[n + 125] = limitZones5;
+                limitZones = 11;
+            self->limitZones[n + 125] = limitZones;
         }
     }
 
@@ -622,9 +618,9 @@ namespace dc::game
         Float dungeon = 0.003f * (1.0f + 0.2f * Float(self->dungeon));
         if (!self->word8B08 && !a1)
         {
-            int chara2 = self->chara;
-            if (self->water[chara2] <= 0.0f)
-                self->water[chara2] = 0.0f;
+            int chara = self->chara;
+            if (self->water[chara] <= 0.0f)
+                self->water[chara] = 0.0f;
             else
             {
                 if (self->limitZone == 11)
@@ -635,13 +631,13 @@ namespace dc::game
                 if (statusFlags & 16)
                     dungeon *= 2.0f;
                 if (!a1)
-                    self->water[chara2] -= dungeon;
+                    self->water[chara] -= dungeon;
                 if (self->water[self->chara] <= 0.0f)
                     self->water[self->chara] = 0.0f;
             }
-            int chara3 = self->chara;
-            if (self->water[chara3] <= 0.0f)
-                self->thirst[chara3] += 0.008333334f;
+            chara = self->chara;
+            if (self->water[chara] <= 0.0f)
+                self->thirst[chara] += 0.008333334f;
             if (self->thirst[self->chara] >= 1.0f)
             {
                 self->thirst[self->chara] = 0.0f;
@@ -906,10 +902,9 @@ namespace dc::game
         int i = 0;
         for (int i2 = 0; turn(i2 < 8); i2++)
         {
-            int n = a2[i2];
-            if (n >= 0)
+            if (a2[i2] >= 0)
                 i++;
-            else if (n == -2)
+            else if (a2[i2] == -2)
             {
                 int flag = 0;
                 while (turn(!flag))
@@ -1032,17 +1027,17 @@ namespace dc::game
                     Pointer<CFrame> mainFrame = dngMap->parts[part].mainFrame;
                     if (mainFrame)
                     {
-                        Float f2 = Float(dngMap->cells[dx + dz * 20].word04);
+                        f = Float(dngMap->cells[dx + dz * 20].word04);
                         if (part == -1)
                             mainTurns = 0;
                         else
                             mainTurns = dngMap->parts[part].mainTurns;
-                        Float f3 = f2 + Float(mainTurns);
-                        if (f3 > 3.0f)
-                            f3 -= 3.0f;
-                        if (3.0f == f3)
-                            f3 = -1.0f;
-                        CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * f3) / 180.0f, 0.0f);
+                        Float f2 = f + Float(mainTurns);
+                        if (f2 > 3.0f)
+                            f2 -= 3.0f;
+                        if (3.0f == f2)
+                            f2 = -1.0f;
+                        CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * f2) / 180.0f, 0.0f);
                         CFrame_SetPosition2(mainFrame, 160.0f * Float(dx), 0.0f, 160.0f * Float(dz));
                         dunMoveCount += CFrame_PickUpNearPoly(mainFrame, n1_Alloc + dunMoveCount * 80, boxCorners);
                     }
@@ -1214,12 +1209,12 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<MakeWeaponNameFrame> makeWeaponNameFrame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x80);
-        uint64_t chara45 = weaponNamePrefix().chara45;
+        uint64_t chara = weaponNamePrefix().chara45;
         copyBytes(AddressOf(makeWeaponNameFrame, namePrefixes[0]), 0x26b1f0, 16);
-        *AddressOf(makeWeaponNameFrame, namePrefixes[4]).as<uint64_t>() = chara45;
-        uint64_t chara452 = weaponNameFirst().chara45;
+        *AddressOf(makeWeaponNameFrame, namePrefixes[4]).as<uint64_t>() = chara;
+        uint64_t chara2 = weaponNameFirst().chara45;
         copyBytes(AddressOf(makeWeaponNameFrame, firstWeapons[0]), 0x26b210, 16);
-        *AddressOf(makeWeaponNameFrame, firstWeapons[4]).as<uint64_t>() = chara452;
+        *AddressOf(makeWeaponNameFrame, firstWeapons[4]).as<uint64_t>() = chara2;
         int firstWeapon = 0;
         if (transWepNo >= 257)
         {
@@ -1270,9 +1265,9 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<BtGetWeaponNamePath2Frame> btGetWeaponNamePath2Frame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x70);
-        uint64_t chara45 = weaponPathPrefix().chara45;
+        uint64_t chara = weaponPathPrefix().chara45;
         copyBytes(AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[0]), 0x26b230, 16);
-        *AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[4]).as<uint64_t>() = chara45;
+        *AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[4]).as<uint64_t>() = chara;
         int pathPrefixes = btGetWeaponNamePath2Frame->pathPrefixes[pathPrefixe];
         strcpy(nameWepBuff_mds, pathPrefixes);
         strcpy(nameWepBuff_img, pathPrefixes);
@@ -1308,13 +1303,13 @@ namespace dc::game
         if (item < 91 || item >= 95)
             return 0;
         int n = fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
-        int n2 = n + fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
-        int n3 = 1;
-        if (n2 < 31)
-            n3 = 2;
-        if (n2 < 16)
+        n = n + fptosi(50.0f * Float(rand()) / 2.1474836e+09f);
+        int n2 = 1;
+        if (n < 31)
+            n2 = 2;
+        if (n < 16)
             return 3;
-        return n3;
+        return n2;
     }
 
     // CCollisionData::CheckHitUser(float *, int, float): it calls sceVu0CopyVector, DistVector.
@@ -1360,13 +1355,13 @@ namespace dc::game
     DC_FUNCTION(0x1b6e00, "LoadCollisionFilePack__FPUiPcP14CDataAlloc2<1>", int, LoadCollisionFilePack, (Pointer<int> readBuffer, Pointer<char> a1, int dataAlloc))
     {
         Frame<0x50> frame;
-        Pointer<int> packFile2(frame + 0x4c);
-        int packFile = GetPackFile2(readBuffer, a1, packFile2);
-        if (!packFile)
+        Pointer<int> packFile(frame + 0x4c);
+        int packFile2 = GetPackFile2(readBuffer, a1, packFile);
+        if (!packFile2)
         {
             printf(0x29bb90 /* "Model NotFound!!%s\n" */, a1);
             game_exit2(-1);
         }
-        return LoadCollisionFile2(packFile, dataAlloc);
+        return LoadCollisionFile2(packFile2, dataAlloc);
     }
 }

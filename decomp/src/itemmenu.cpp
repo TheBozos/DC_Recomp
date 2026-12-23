@@ -128,15 +128,14 @@ namespace dc::game
             }
         }
         atoraNameMes().cellW = GetMenuCommonFontW(w.menuLanguage, -1);
-        int chara3 = itemMenuMode().chara;
-        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-        int weaponSlots = menuUserStatus->weaponSlots[chara3];
-        if (!int(AddressOf(menuUserStatus, charaWeapons[chara3].weapons[weaponSlots]).address))
+        int chara = itemMenuMode().chara;
+        int weaponSlots = w.menuUserStatus->weaponSlots[chara];
+        if (!int(AddressOf(w.menuUserStatus, charaWeapons[chara].weapons[weaponSlots]).address))
         {
             SetNowEquipWeaponDataForMsg(0, 0);
             return;
         }
-        SetNowEquipWeaponDataForMsg(menuUserStatus->charaWeapons[chara3].weapons[weaponSlots].weaponId, menuUserStatus->charaWeapons[chara3].weapons[weaponSlots].level);
+        SetNowEquipWeaponDataForMsg(w.menuUserStatus->charaWeapons[chara].weapons[weaponSlots].weaponId, w.menuUserStatus->charaWeapons[chara].weapons[weaponSlots].level);
     }
 
     // void ChangeMenuChara(): outside the menu's modes 4..13 (0x1DABBE2), L1 / R1 (CGamePad::Down 5 / 10) turn the
@@ -149,7 +148,7 @@ namespace dc::game
         int mode = menuWepLevelUp().mode;
         if (mode >= 4 && mode < 14)
             return;
-        int chara2 = itemMenuMode().chara;
+        int chara = itemMenuMode().chara;
         int partySize = w.menuUserStatus->partySize;
         if (CGamePad_Down(GamePad, 5))
         {
@@ -163,10 +162,10 @@ namespace dc::game
             if (partySize - 1 < itemMenuMode().chara)
                 itemMenuMode().chara = 0;
         }
-        int chara3 = itemMenuMode().chara;
-        if (chara2 == chara3)
+        int chara2 = itemMenuMode().chara;
+        if (chara == chara2)
             return;
-        if (w.menuUserStatus->partySize < chara3)
+        if (w.menuUserStatus->partySize < chara2)
         {
             w.menuWeaponModelRead = 1;
             return;
@@ -174,15 +173,14 @@ namespace dc::game
         if (ReadBGSync())
             BreakReadBG();
         w.menuWeaponModelRead = StartLoadCharaMDS(w.itemMenuBuffer, itemMenuMode().chara, 0);
-        int chara4 = itemMenuMode().chara;
-        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-        int weaponSlots = menuUserStatus->weaponSlots[chara4];
-        if (!int(AddressOf(menuUserStatus, charaWeapons[chara4].weapons[weaponSlots]).address))
+        chara = itemMenuMode().chara;
+        int weaponSlots = w.menuUserStatus->weaponSlots[chara];
+        if (!int(AddressOf(w.menuUserStatus, charaWeapons[chara].weapons[weaponSlots]).address))
         {
             SetNowEquipWeaponDataForMsg(0, 0);
             return;
         }
-        SetNowEquipWeaponDataForMsg(menuUserStatus->charaWeapons[chara4].weapons[weaponSlots].weaponId, menuUserStatus->charaWeapons[chara4].weapons[weaponSlots].level);
+        SetNowEquipWeaponDataForMsg(w.menuUserStatus->charaWeapons[chara].weapons[weaponSlots].weaponId, w.menuUserStatus->charaWeapons[chara].weapons[weaponSlots].level);
     }
 
     // int GetMenuItemUseVolume(): the amount the last item used gave (world.h: menuItemUseVolume).
@@ -208,7 +206,7 @@ namespace dc::game
     {
         Frame<0x270> frame;
         Pointer<WeaponHave> weaponHave(frame + 0x160);
-        Pointer<int16_t> values2(frame + 0x260);
+        Pointer<int16_t> values(frame + 0x260);
         World &w = world();
         static constexpr int kCuresAilment[] = {4, 16, 32, 64};
         static constexpr int kCuresFlag[] = {0x4000, 0x8000, 0x10000, 0x20000};
@@ -267,13 +265,13 @@ namespace dc::game
                     printf(0x29dd70 /* "value=0\n" */);
                     range = 1;
                 }
-                int n5 = rand();
-                int menuItemUseVolume = itemData->amounts[0] + n5 % range;
+                int n2 = rand();
+                int menuItemUseVolume = itemData->amounts[0] + n2 % range;
                 w.menuItemUseVolume = menuItemUseVolume;
-                int defense2 = defense + menuItemUseVolume;
-                if (defense2 >= 99)
-                    defense2 = 99;
-                status->defense[chara2] = defense2;
+                defense += menuItemUseVolume;
+                if (defense >= 99)
+                    defense = 99;
+                status->defense[chara2] = defense;
                 n = 1;
             }
         }
@@ -306,10 +304,10 @@ namespace dc::game
                     }
                     case 180:
                         // The life cap raised by the item's value, up to the character's (0x293978's halves).
-                        copyBytes(values2, 0x293978, 12);
+                        copyBytes(values, 0x293978, 12);
                         if (!(statusErrors & 2) && hp > 0)
                         {
-                            int hpLimit = values2[chara2];
+                            int hpLimit = values[chara2];
                             if (hpMax >= hpLimit)
                                 n = 0;
                             else
@@ -363,18 +361,18 @@ namespace dc::game
                     }
                     if (item == 154 && statusErrors & 116)
                     {
-                        int n4 = status->statusErrors[chara2] & 8;
+                        int n2 = status->statusErrors[chara2] & 8;
                         status->statusErrors[chara2] = 0;
-                        if (n4)
+                        if (n2)
                             status->statusErrors[chara2] |= 8;
                         n = 1;
                     }
                     if (!w.menuMode && itemData->effects & 4096)
                     {
-                        int n4 = status->statusErrors[chara2];
-                        if (!(n4 & 4))
+                        int n2 = status->statusErrors[chara2];
+                        if (!(n2 & 4))
                         {
-                            status->statusErrors[chara2] = n4 | 8;
+                            status->statusErrors[chara2] = n2 | 8;
                             status->statusTimers[chara2] = 1800;
                             n = 1;
                         }
@@ -427,14 +425,14 @@ namespace dc::game
         // The ailments the item gives (outside the menu, on a living, unmarked character).
         if (!w.menuMode && !(statusErrors & 2) && hp > 0 && itemData->kind & 2 && mode == 1)
         {
-            int n4 = status->statusErrors[chara2];
+            int n2 = status->statusErrors[chara2];
             if (itemData->effects & 256)
             {
                 if (statusErrors & 4)
-                    status->statusErrors[chara2] = n4 ^ 4;
+                    status->statusErrors[chara2] = n2 ^ 4;
                 else
                 {
-                    status->statusErrors[chara2] = n4 | 4;
+                    status->statusErrors[chara2] = n2 | 4;
                     status->statusErrors[chara2] &= -89;
                     status->statusTimers[chara2] = 300;
                 }
@@ -444,7 +442,7 @@ namespace dc::game
             {
                 if (!(status->statusErrors[chara2] & 12))
                 {
-                    status->statusErrors[chara2] = status->statusErrors[chara2] | 16;
+                    status->statusErrors[chara2] |= 16;
                     status->statusErrors[chara2] &= -65;
                     ComMenuSePlay(107);
                 }
@@ -456,14 +454,14 @@ namespace dc::game
             }
             if (itemData->effects & 2048)
             {
-                int n5 = status->statusErrors[chara2];
-                if (!(n5 & 28))
+                int n3 = status->statusErrors[chara2];
+                if (!(n3 & 28))
                 {
-                    status->statusErrors[chara2] = n5 | 64;
+                    status->statusErrors[chara2] = n3 | 64;
                     ComMenuSePlay(107);
                 }
             }
-            if (n4 != status->statusErrors[chara2])
+            if (n2 != status->statusErrors[chara2])
                 n = 1;
         }
         return n;
@@ -638,20 +636,20 @@ namespace dc::game
                                         int slotItems = menuItems->slotItems[boardCursor];
                                         if (slotItems >= 132)
                                             itemData = GetItemData(slotItems);
-                                        int word10 = 0;
+                                        int word = 0;
                                         Pointer<UseItemData> itemData2(nullptr);
                                         int itemId2 = w.menuHaveData->itemId;
                                         if (itemId2 >= 132)
                                         {
                                             itemData2 = GetItemData(itemId2);
-                                            word10 = itemData2->word10;
+                                            word = itemData2->word10;
                                         }
                                         int flag2 = 0;
                                         int flag3 = 0;
                                         int flag4 = 0;
-                                        if (word10)
+                                        if (word)
                                         {
-                                            if (word10 == 1)
+                                            if (word == 1)
                                             {
                                                 if (!itemData)
                                                     flag3 = 1;
@@ -700,7 +698,7 @@ namespace dc::game
                                                 if (!menuItems->slotCounts[boardCursor])
                                                     menuItems->slotCounts[boardCursor] = 1;
                                                 else
-                                                    menuItems->slotCounts[boardCursor] = menuItems->slotCounts[boardCursor] + 1;
+                                                    menuItems->slotCounts[boardCursor]++;
                                                 InitHaveData(w.menuHaveData);
                                             }
                                             else if (flag4)
@@ -785,8 +783,8 @@ namespace dc::game
                                             }
                                             if (itemData->kind & 1)
                                             {
-                                                int effects2 = itemData->effects;
-                                                if (effects2 & 16384 || effects2 & 32768 || effects2 & 0x10000 || effects2 & 0x20000 || effects2 & 0x3c000)
+                                                int effects = itemData->effects;
+                                                if (effects & 16384 || effects & 32768 || effects & 0x10000 || effects & 0x20000 || effects & 0x3c000)
                                                 {
                                                     int useTarget;
                                                     switch (w.menuHaveData->itemId)
@@ -874,9 +872,8 @@ namespace dc::game
                                 break;
                             case 2:
                             {
-                                int chara2 = itemMenuMode().chara;
-                                int weaponSlots = w.menuUserStatus->weaponSlots[chara2];
-                                itemMenuMode().equipWeapon = AddressOf(w.menuUserStatus, charaWeapons[chara2].weapons[weaponSlots]);
+                                int chara = itemMenuMode().chara;
+                                itemMenuMode().equipWeapon = AddressOf(w.menuUserStatus, charaWeapons[chara].weapons[w.menuUserStatus->weaponSlots[chara]]);
                                 int flag2 = 0;
                                 Pointer<WeaponHave> equipWeapon = itemMenuMode().equipWeapon;
                                 int weaponId = equipWeapon->weaponId;
@@ -915,10 +912,10 @@ namespace dc::game
                                         {
                                             if (weaponId != weaponId2)
                                             {
-                                                int chara3 = itemMenuMode().chara;
-                                                if (chara3 == w.menuUserStatus->chara)
+                                                int chara2 = itemMenuMode().chara;
+                                                if (chara2 == w.menuUserStatus->chara)
                                                 {
-                                                    EquipWeaponFrame(DefaultWeapon, chara3, w.dunWeaponFlag);
+                                                    EquipWeaponFrame(DefaultWeapon, chara2, w.dunWeaponFlag);
                                                     if (w.menuUserStatus->chara == 5)
                                                     {
                                                         w.dunShotEffect = CharaMainEffectCrash;
@@ -963,9 +960,8 @@ namespace dc::game
                                     int n = int16_t(w.menuHaveData->itemId);
                                     if (itemMenuMode().board.tab == 1)
                                     {
-                                        int boardCursor2 = itemMenuMode().board.cursor;
-                                        int n2 = boardCursor2 % 10;
-                                        itemMenuMode().equipWeapon = AddressOf(w.menuUserStatus, charaWeapons[boardCursor2 / 10].weapons[n2]);
+                                        int n2 = itemMenuMode().board.cursor % 10;
+                                        itemMenuMode().equipWeapon = AddressOf(w.menuUserStatus, charaWeapons[itemMenuMode().board.cursor / 10].weapons[n2]);
                                         weaponId = itemMenuMode().equipWeapon->weaponId;
                                     }
                                     int personalBoardItemGetorSwap = PersonalBoardItemGetorSwap(itemMenuMode().board.cursor);
@@ -985,9 +981,8 @@ namespace dc::game
                                     }
                                     else if (personalBoardItemGetorSwap == 2)
                                     {
-                                        int boardCursor2 = itemMenuMode().board.cursor;
-                                        Float f2 = 4.3f + 3.2f * Float(boardCursor2 % 5);
-                                        Float boardScroll2 = 6.7f - 3.2f * Float(boardCursor2 / 5 - itemMenuMode().board.topRow);
+                                        Float f2 = 4.3f + 3.2f * Float(itemMenuMode().board.cursor % 5);
+                                        Float boardScroll2 = 6.7f - 3.2f * Float(itemMenuMode().board.cursor / 5 - itemMenuMode().board.topRow);
                                         if (n == 177)
                                         {
                                             int loadBuffer = menuExCashBuffer().base + (menuExCashBuffer().used << 4);
@@ -1043,9 +1038,8 @@ namespace dc::game
                         if (w.menuHaveData->itemId < 81 && !CMenuIconAutoGet_IsMoveIcon(IconAutoGet) && !itemMenuMode().weaponFlag)
                         {
                             w.battleMenuFlag = 17;
-                            int menuModelBuffer = w.menuModelBuffer;
                             if (!w.menuMode)
-                                w.itemMenuModelBuilt = DngActItemModelReadStart(menuModelBuffer);
+                                w.itemMenuModelBuilt = DngActItemModelReadStart(w.menuModelBuffer);
                             ExitItemSelect();
                             itemMenuMode().step = 3;
                             itemMenuMode().stepFrames = 0;
@@ -1054,24 +1048,22 @@ namespace dc::game
                             ComMenuSePlay(2);
                         else
                         {
-                            Pointer<HaveItem> menuHaveData = w.menuHaveData;
-                            int n = int(AddressOf(menuHaveData, itemId).address);
-                            int itemId = menuHaveData->itemId;
-                            switch (int(menuHaveData->source))
+                            int itemId = w.menuHaveData->itemId;
+                            switch (int(w.menuHaveData->source))
                             {
                             case 0:
                             {
-                                int fromSlot = menuHaveData->fromSlot;
+                                int fromSlot = w.menuHaveData->fromSlot;
                                 Pointer<ItemPack> menuItems = w.menuItems;
                                 int activeItemUses = int16_t(uint16_t(w.menuUserStatus->activeItemUses[fromSlot]));
                                 int slotCounts = menuItems->slotCounts[fromSlot];
                                 if (slotCounts < 2 && menuItems->slotItems[fromSlot] != int16_t(itemId) && int16_t(itemId) >= 132)
                                 {
-                                    MenuDataSwap2(AddressOf(menuItems, slotItems[fromSlot]), n);
-                                    int count2 = w.menuHaveData->count;
-                                    if (count2 <= 0)
-                                        count2 = 0;
-                                    w.menuUserStatus->activeItemUses[fromSlot] = count2;
+                                    MenuDataSwap2(AddressOf(menuItems, slotItems[fromSlot]), int(AddressOf(w.menuHaveData, itemId).address));
+                                    int count = w.menuHaveData->count;
+                                    if (count <= 0)
+                                        count = 0;
+                                    w.menuUserStatus->activeItemUses[fromSlot] = count;
                                     w.menuHaveData->count = activeItemUses;
                                     menuItems->slotCounts[fromSlot] = 1;
                                 }
@@ -1081,16 +1073,16 @@ namespace dc::game
                                     if (menuItems->slotItems[fromSlot] == item && item >= 132 && slotCounts < 9)
                                     {
                                         Pointer<UseItemData> itemData = GetItemData(item);
-                                        int word10 = itemData->word10;
-                                        if (word10)
+                                        int word = itemData->word10;
+                                        if (word)
                                         {
-                                            if (word10 == 1)
+                                            if (word == 1)
                                             {
                                                 MenuDataSwap2(AddressOf(menuItems, slotItems[fromSlot]), AddressOf(w.menuHaveData, itemId));
-                                                int count2 = w.menuHaveData->count;
-                                                if (count2 <= 0)
-                                                    count2 = 0;
-                                                w.menuUserStatus->activeItemUses[fromSlot] = count2;
+                                                int count = w.menuHaveData->count;
+                                                if (count <= 0)
+                                                    count = 0;
+                                                w.menuUserStatus->activeItemUses[fromSlot] = count;
                                                 w.menuHaveData->count = activeItemUses;
                                                 menuItems->slotCounts[fromSlot] = 1;
                                             }
@@ -1100,9 +1092,8 @@ namespace dc::game
                                             menuItems->slotCounts[fromSlot]++;
                                             InitHaveData(w.menuHaveData);
                                         }
-                                        Pointer<HaveItem> menuHaveData2 = w.menuHaveData;
-                                        if (menuHaveData2->itemId < 81)
-                                            InitHaveData(menuHaveData2);
+                                        if (w.menuHaveData->itemId < 81)
+                                            InitHaveData(w.menuHaveData);
                                     }
                                 }
                                 break;
@@ -1118,12 +1109,12 @@ namespace dc::game
                                 {
                                 case 0:
                                 {
-                                    Pointer<HaveItem> menuHaveData2 = w.menuHaveData;
+                                    Pointer<HaveItem> menuHaveData = w.menuHaveData;
                                     Pointer<ItemPack> menuItems = w.menuItems;
-                                    MenuDataSwap2(AddressOf(menuHaveData2, itemId), AddressOf(menuItems, items[menuItems->size + menuHaveData2->fromSlot]));
-                                    Pointer<HaveItem> menuHaveData3 = w.menuHaveData;
+                                    MenuDataSwap2(AddressOf(menuHaveData, itemId), AddressOf(menuItems, items[menuItems->size + menuHaveData->fromSlot]));
+                                    Pointer<HaveItem> menuHaveData2 = w.menuHaveData;
                                     Pointer<ItemPack> menuItems2 = w.menuItems;
-                                    MenuDataSwap2(AddressOf(menuHaveData3, count), AddressOf(menuItems2, counts[menuItems2->size + menuHaveData3->fromSlot]));
+                                    MenuDataSwap2(AddressOf(menuHaveData2, count), AddressOf(menuItems2, counts[menuItems2->size + menuHaveData2->fromSlot]));
                                     break;
                                 }
                                 case 1:
@@ -1134,10 +1125,9 @@ namespace dc::game
                                     MenuDataSwap4(menuUserStatus.address + whoIsWeaponEquip + 20156, AddressOf(g_ItemMenuMode, board.heldWeapon));
                                     w.menuHaveData->itemId = weaponId;
                                     Pointer<WeaponHave>(menuUserStatus.address + whoIsWeaponEquip + 20156)->weaponId = itemId;
-                                    Pointer<HaveItem> menuHaveData2 = w.menuHaveData;
-                                    if (menuHaveData2->itemId < 257)
+                                    if (w.menuHaveData->itemId < 257)
                                     {
-                                        InitHaveData(menuHaveData2);
+                                        InitHaveData(w.menuHaveData);
                                         InitHaveWep(AddressOf(g_ItemMenuMode, board.heldWeapon));
                                     }
                                     break;
@@ -1212,9 +1202,8 @@ namespace dc::game
                                 if (!itemCategory)
                                 {
                                     SeitonItemBoard(w.menuItems);
-                                    Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-                                    if (menuUserStatus->stockFull)
-                                        SetMenuTrushMark(AddressOf(menuUserStatus, packSize));
+                                    if (w.menuUserStatus->stockFull)
+                                        SetMenuTrushMark(AddressOf(w.menuUserStatus, packSize));
                                     ComMenuSePlay(1);
                                 }
                             }
@@ -1253,14 +1242,13 @@ namespace dc::game
                                         else
                                         {
                                             int space = CMenuIconAutoGet_GetSpace(IconAutoGet);
-                                            int slotCounts = menuItems->slotCounts[boardCursor];
-                                            int n = slotCounts + isSameItem;
+                                            int n = menuItems->slotCounts[boardCursor] + isSameItem;
                                             if (n < 9 && space >= 0)
                                             {
                                                 int itemId = w.menuHaveData->itemId;
                                                 if (itemId >= 132 && itemId == menuItems->slotItems[boardCursor] && n == 8)
                                                 {
-                                                    menuItems->slotCounts[boardCursor] = slotCounts + 1;
+                                                    menuItems->slotCounts[boardCursor]++;
                                                     w.menuHaveData->itemId = 0;
                                                     ComMenuSePlay(1);
                                                 }
@@ -1277,16 +1265,14 @@ namespace dc::game
                                                         int slotItems2 = menuItems->slotItems[boardCursor];
                                                         if ((slotItems2 < 132 || slotItems2 == menuItems->items[item]) && (slotItems2 >= 132 || itemId == menuItems->items[item]))
                                                         {
-                                                            int n2 = item / 5;
-                                                            int boardListY = fptosi(itemMenuMode().board.scrollY + Float(n2 * 40));
+                                                            int boardListY = fptosi(itemMenuMode().board.scrollY + Float((item / 5) * 40));
                                                             if (boardListY >= 120 && boardListY < 281)
                                                             {
-                                                                int n3 = item % 5;
-                                                                int n4 = n3 * 40 + 360;
-                                                                int count2 = menuItems2->counts[boardCursor];
+                                                                int n2 = (item % 5) * 40 + 360;
+                                                                int count = menuItems2->counts[boardCursor];
                                                                 if (slotItems2 < 0)
                                                                     slotItems2 = itemId;
-                                                                CMenuIconAutoGet_IconMoveTarSet(IconAutoGet, space, itemMenuMainKeyFrame->boardCursor, slotItems2, count2, Float(n4), Float(boardListY));
+                                                                CMenuIconAutoGet_IconMoveTarSet(IconAutoGet, space, itemMenuMainKeyFrame->boardCursor, slotItems2, count, Float(n2), Float(boardListY));
                                                             }
                                                             else
                                                             {
@@ -1302,8 +1288,7 @@ namespace dc::game
                                                     }
                                                     if (!flag2)
                                                     {
-                                                        int itemId2 = w.menuHaveData->itemId;
-                                                        if (itemId2 > 0 && itemId2 == menuItems->slotItems[boardCursor])
+                                                        if (w.menuHaveData->itemId > 0 && w.menuHaveData->itemId == menuItems->slotItems[boardCursor])
                                                         {
                                                             menuItems->slotCounts[boardCursor]++;
                                                             w.menuHaveData->itemId = 0;
@@ -1357,8 +1342,8 @@ namespace dc::game
                                                 {
                                                     int slotItems = w.menuItems->slotItems[slotCount];
                                                     int moveIconGole = CMenuIconAutoGet_GetMoveIconGole(IconAutoGet, slotCount, slotItems);
-                                                    int word10 = itemMenuMainKeyFrame->itemData->word10;
-                                                    if ((!word10 && slotItems == boardNowPosItemExist && w.menuItems->slotCounts[slotCount] + moveIconGole < 9) || (word10 == 1 && slotItems < 132))
+                                                    int word = itemMenuMainKeyFrame->itemData->word10;
+                                                    if ((!word && slotItems == boardNowPosItemExist && w.menuItems->slotCounts[slotCount] + moveIconGole < 9) || (word == 1 && slotItems < 132))
                                                     {
                                                         flag2 = 1;
                                                         break;
@@ -1389,17 +1374,15 @@ namespace dc::game
                                                             break;
                                                         }
                                                     }
-                                                    int n2 = boardCursor / 5;
-                                                    int boardListY = fptosi(itemMenuMode().board.scrollY + Float(n2 * 40));
+                                                    int boardListY = fptosi(itemMenuMode().board.scrollY + Float((boardCursor / 5) * 40));
                                                     if (boardListY >= 120 && boardListY < 281)
                                                     {
-                                                        int n3 = boardCursor % 5;
-                                                        CMenuIconAutoGet_IconMoveTarSet(IconAutoGet, space, slotCount2, boardNowPosItemExist, itemMenuMainKeyFrame->boardSlotValue, Float(n3 * 40 + 374), Float(boardListY));
+                                                        int n2 = boardCursor % 5;
+                                                        CMenuIconAutoGet_IconMoveTarSet(IconAutoGet, space, slotCount2, boardNowPosItemExist, itemMenuMainKeyFrame->boardSlotValue, Float(n2 * 40 + 374), Float(boardListY));
                                                     }
                                                     else
                                                     {
-                                                        Pointer<ItemPack> menuItems2 = w.menuItems;
-                                                        menuItems2->slotCounts[slotCount2]++;
+                                                        w.menuItems->slotCounts[slotCount2]++;
                                                     }
                                                     menuItems->items[boardCursor] = -1;
                                                     ComMenuSePlay(1);
@@ -1527,7 +1510,7 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 15) && itemMenuMode().mode == 1 && itemMenuMainKeyFrame->oldChara == itemMenuMode().chara)
             ComMenuSePlay(2);
         int boardCursor = itemMenuMode().board.cursor;
-        int chara2 = -1;
+        int chara = -1;
         itemMenuMainKeyFrame->msgArg2 = -1;
         itemMenuMainKeyFrame->msgArg1 = -1;
         GetCommonItemInfo(w.menuHaveData->itemId);
@@ -1543,11 +1526,10 @@ namespace dc::game
         copyBytes(AddressOf(itemMenuMainKeyFrame, modeMes[0]), 0x2934e0, 16);
         *AddressOf(itemMenuMainKeyFrame, modeMes[4]).as<uint64_t>() = mode45Mes;
         itemMenuMainKeyFrame->modeMes[6] = mode6Mes.bits;
-        int mode = itemMenuMode().mode;
-        int mesId = itemMenuMainKeyFrame->modeMes[mode];
-        if (uint32_t(mode) < 6)
+        int mesId = itemMenuMainKeyFrame->modeMes[itemMenuMode().mode];
+        if (uint32_t(itemMenuMode().mode) < 6)
         {
-            switch (mode)
+            switch (itemMenuMode().mode)
             {
             case 0:
             {
@@ -1557,7 +1539,7 @@ namespace dc::game
                 break;
             }
             case 1:
-                chara2 = itemMenuMode().chara;
+                chara = itemMenuMode().chara;
                 break;
             case 2:
                 GetNowEquipWeaponDataForMsg(AddressOf(itemMenuMainKeyFrame, msgArg1), AddressOf(itemMenuMainKeyFrame, msgArg2));
@@ -1566,13 +1548,12 @@ namespace dc::game
                 break;
             case 4:
             {
-                int keyMode = AddressOf(g_ItemMenuMode, board)->keyMode;
-                if (keyMode == 2)
+                if (AddressOf(g_ItemMenuMode, board)->keyMode == 2)
                 {
                     if (w.menuHaveData->itemId < 81)
                         mesId = 190;
                 }
-                else if (keyMode == 1)
+                else if (AddressOf(g_ItemMenuMode, board)->keyMode == 1)
                 {
                     switch (AddressOf(g_ItemMenuMode, board)->tab)
                     {
@@ -1585,10 +1566,9 @@ namespace dc::game
                     }
                     case 1:
                     {
-                        int cursor = AddressOf(g_ItemMenuMode, board)->cursor;
-                        int weapon = cursor % 10;
+                        int weapon = AddressOf(g_ItemMenuMode, board)->cursor % 10;
                         Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-                        int charaWeapon = cursor / 10;
+                        int charaWeapon = AddressOf(g_ItemMenuMode, board)->cursor / 10;
                         int weaponId = menuUserStatus->charaWeapons[charaWeapon].weapons[weapon].weaponId;
                         if (weaponId >= 257)
                         {
@@ -1665,38 +1645,38 @@ namespace dc::game
                 flag2 = 1;
             int textVars = commonMenuMes2().textVars[0];
             int number = commonMenuMes2().number;
-            int msgArg1 = itemMenuMainKeyFrame->msgArg1;
-            if (msgArg1 <= 0 || textVars == msgArg1 + 100)
+            int msgArg = itemMenuMainKeyFrame->msgArg1;
+            if (msgArg <= 0 || textVars == msgArg + 100)
             {
                 int msgArg2 = itemMenuMainKeyFrame->msgArg2;
-                if ((msgArg2 < 0 || number == msgArg2) && (chara2 < 0 || textVars == chara2 + 50) && !flag2)
+                if ((msgArg2 < 0 || number == msgArg2) && (chara < 0 || textVars == chara + 50) && !flag2)
                     goto L1;
             }
             commonMenuMes2().numberSigned = 1;
             commonMenuMes2().numberZero = 0;
             commonMenuMes2().number = itemMenuMainKeyFrame->msgArg2;
-            if (msgArg1 > 0)
-                commonMenuMes2().textVars[0] = msgArg1 + 100;
-            if (chara2 >= 0)
-                commonMenuMes2().textVars[0] = chara2 + 50;
+            if (msgArg > 0)
+                commonMenuMes2().textVars[0] = msgArg + 100;
+            if (chara >= 0)
+                commonMenuMes2().textVars[0] = chara + 50;
             commonMenuMes2().mesId = -1;
             ClsMes_MakeMesWin(CommonMenuMes2, mesId);
         }
     L1:
         if (!itemMenuMode().weaponFlag)
         {
-            int mode2 = itemMenuMode().mode;
-            if (uint32_t(mode2) < 6)
+            int mode = itemMenuMode().mode;
+            if (uint32_t(mode) < 6)
             {
                 jumpTable();
-                switch (mode2)
+                switch (mode)
                 {
                 default:
                 {
                     Float mode45Mes2 = asFloat(itemModeHelpMes().mode45Mes);
                     *Pointer<uint64_t>(frame + 0x200) = *Pointer<uint64_t>(0x293500);
                     *AddressOf(itemMenuMainKeyFrame, helpMes[4]).as<uint32_t>() = mode45Mes2.bits;
-                    int helpMes = itemMenuMainKeyFrame->helpMes[mode2];
+                    int helpMes = itemMenuMainKeyFrame->helpMes[mode];
                     if (atoraNameMes().mesId != helpMes)
                         ClsMes_MakeMesWin(AtoraNameMes, helpMes);
                     break;
@@ -1732,11 +1712,11 @@ namespace dc::game
                 int n = -1;
                 int n2 = -1;
                 int n3 = -1;
-                int mode2 = itemMenuMode().mode;
-                if (uint32_t(mode2) < 6)
+                int mode = itemMenuMode().mode;
+                if (uint32_t(mode) < 6)
                 {
                     jumpTable();
-                    switch (mode2)
+                    switch (mode)
                     {
                     case 0:
                     case 1:
@@ -1789,18 +1769,17 @@ namespace dc::game
         int boardCursor = int16_t(uint16_t(itemMenuMode().board.cursor));
         itemMenuModeDrawFrame->modePos[0] = (boardCursor << 6) + 62;
         itemMenuModeDrawFrame->modePos[11] = boardCursor * 44 + 126;
-        int mode2 = itemMenuMode().mode;
-        int modePos = itemMenuModeDrawFrame->modePos[mode2 * 2];
-        int modePos2 = itemMenuModeDrawFrame->modePos[mode2 * 2 + 1];
-        if (mode2 == 4)
+        int mode = itemMenuMode().mode;
+        int modePos = itemMenuModeDrawFrame->modePos[mode * 2];
+        int modePos2 = itemMenuModeDrawFrame->modePos[mode * 2 + 1];
+        if (mode == 4)
         {
             int boardPage = g_ItemMenuMode->board.keyMode;
             if (boardPage != 2)
             {
                 if (boardPage == 1)
                 {
-                    int n = g_ItemMenuMode->board.cursor % 5;
-                    modePos = n * 40 + 328;
+                    modePos = (g_ItemMenuMode->board.cursor % 5) * 40 + 328;
                     int boardScroll = g_ItemMenuMode->board.topRow;
                     modePos2 = ((g_ItemMenuMode->board.cursor - boardScroll * 5) / 5) * 40 + 124;
                 }
@@ -1815,7 +1794,7 @@ namespace dc::game
         int h = 34;
         int n = modePos + 23;
         int n2 = modePos2 - 2;
-        if (mode2 == 1)
+        if (mode == 1)
         {
             h = 104;
             w = 104;
@@ -1825,12 +1804,12 @@ namespace dc::game
         int n3 = 0;
         if (g_ItemMenuMode->board.held.itemId >= 81)
             n3 = 2;
-        else if (mode2 != 4 && mode2 != 5)
+        else if (mode != 4 && mode != 5)
         {
-            if (!mode2)
+            if (!mode)
             {
-                int boardCursor2 = itemMenuMode().board.cursor;
-                if (boardCursor2 >= 0 && world().menuItems->slotItems[boardCursor2] >= 132)
+                boardCursor = itemMenuMode().board.cursor;
+                if (boardCursor >= 0 && world().menuItems->slotItems[boardCursor] >= 132)
                     n3 = 1;
             }
         }
@@ -1841,9 +1820,9 @@ namespace dc::game
             if (itemMenuMode().board.keyMode == 2 && g_ItemMenuMode->board.held.itemId < 81)
                 n3 = 0;
         }
-        Float offset2 = asFloat(itemCursorOffsets().offset2);
+        Float offset = asFloat(itemCursorOffsets().offset2);
         copyBytes(AddressOf(itemMenuModeDrawFrame, cursorOffsets[0]), 0x293550, 8);
-        *AddressOf(itemMenuModeDrawFrame, cursorOffsets[4]).as<uint32_t>() = offset2.bits;
+        *AddressOf(itemMenuModeDrawFrame, cursorOffsets[4]).as<uint32_t>() = offset.bits;
         int x = (n3 << 5) + 64;
         Float x2 = world().sysCur.x;
         world().sysCur.x = x2 + (Float(modePos + itemMenuModeDrawFrame->cursorOffsets[n3 * 2]) - x2) / 4.0f;
@@ -1939,15 +1918,15 @@ namespace dc::game
         ClsMes_DrawMesWin(CommonMenuMes1);
         setbilinear(0);
         MenuTextureReload(world().battleMenuReadBlock);
-        int n4 = 316 - (weaponHoleNum * 18 + 10);
-        DrawWepHole(n4, 90, equipWeapon, 1, 128);
+        n = 316 - (weaponHoleNum * 18 + 10);
+        DrawWepHole(n, 90, equipWeapon, 1, 128);
         MenuTextureReload(world().menuTexture);
-        DrawWepAttach(n4 + 14, 96, equipWeapon, 1, 128);
+        DrawWepAttach(n + 14, 96, equipWeapon, 1, 128);
         MenuTextureReload(world().battleMenuReadBlock);
         DrawDngYesNoDialog(276, 230, 128);
-        int n5 = itemMenuMode().dialogChoice * 28 + 224;
-        DrawMenuWaku(268.0f, Float(n5 - 2), 96, 24, 0, world().stayTexture, 128);
-        DrawMenuObjectVibe(242, n5, 0, 64);
+        n = itemMenuMode().dialogChoice * 28 + 224;
+        DrawMenuWaku(268.0f, Float(n - 2), 96, 24, 0, world().stayTexture, 128);
+        DrawMenuObjectVibe(242, n, 0, 64);
     }
 
     // void ActiveItemDraw(int, int, int): the active items' row drawn.
@@ -1994,7 +1973,7 @@ namespace dc::game
         Pointer<SpriteRgba> spriteRgba2(frame + 0x144);
         Pointer<SpriteRgba> spriteRgba3(frame + 0x148);
         Pointer<SpriteRgba> spriteRgba4(frame + 0x14c);
-        Pointer<WeaponHave> weaponHave2(frame + 0x150);
+        Pointer<WeaponHave> weaponHave(frame + 0x150);
         Pointer<IntRect> intRect2(frame + 0x280);
         Pointer<IntRect> intRect3(frame + 0x290);
         Pointer<SpriteRgba> spriteRgba5(frame + 0x460);
@@ -2035,18 +2014,17 @@ namespace dc::game
             int hpMax = menuUserStatus->hpMax[chara2];
             if (hpMax <= 0)
                 hpMax = 1;
-            int weaponSlots = menuUserStatus->weaponSlots[chara2];
-            Pointer<WeaponHave> weaponHave;
-            if (weaponSlots < 0)
-                weaponHave = AddressOf(g_ItemMenuMode, board.heldWeapon);
+            Pointer<WeaponHave> weaponHave2;
+            if (menuUserStatus->weaponSlots[chara2] < 0)
+                weaponHave2 = AddressOf(g_ItemMenuMode, board.heldWeapon);
             else
-                weaponHave = AddressOf(menuUserStatus, charaWeapons[chara2].weapons[weaponSlots]);
+                weaponHave2 = AddressOf(menuUserStatus, charaWeapons[chara2].weapons[menuUserStatus->weaponSlots[chara2]]);
             Float whp = 0.0f;
             Float nowMax = 0.0f;
-            if (weaponHave)
+            if (weaponHave2)
             {
-                whp = weaponHave->whp;
-                nowMax = Float(weaponHave->maxWhp);
+                whp = weaponHave2->whp;
+                nowMax = Float(weaponHave2->maxWhp);
             }
             if (nowMax < 0.0f)
                 nowMax = 1.0f;
@@ -2058,25 +2036,25 @@ namespace dc::game
             int y = a1 + 65;
             DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y, itemMenuCharaStatusFrame->hpBarLen, 16), intRect, alpha);
             DrawMenu2DSprite(world().statusTexture, Rect(x + 26 + itemMenuCharaStatusFrame->hpBarLen, y, 10, 16), Rect(340, 0, 10, 16), alpha);
-            int y2 = a1 + 81;
-            DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y2, itemMenuCharaStatusFrame->whpBarLen, 16), intRect, alpha);
-            DrawMenu2DSprite(world().statusTexture, Rect(x + 26 + itemMenuCharaStatusFrame->whpBarLen, y2, 10, 16), Rect(344, 0, 10, 16), alpha);
+            y = a1 + 81;
+            DrawMenu2DSprite(world().statusTexture, Rect(x + 34, y, itemMenuCharaStatusFrame->whpBarLen, 16), intRect, alpha);
+            DrawMenu2DSprite(world().statusTexture, Rect(x + 26 + itemMenuCharaStatusFrame->whpBarLen, y, 10, 16), Rect(344, 0, 10, 16), alpha);
             itemMenuCharaStatusFrame->waterCells = fptosi(Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->waterMax[0] / 10.0f);
             int x2 = x + 30;
-            int n2 = a1 + 98;
+            n = a1 + 98;
             for (int i = 0; turn(i < int(itemMenuCharaStatusFrame->waterCells - 1)); i++)
             {
-                DrawMenu2DSprite(world().statusTexture, Rect(x2, n2 + 2, 18, 21), Rect(340, 16, 18, 20), alpha);
+                DrawMenu2DSprite(world().statusTexture, Rect(x2, n + 2, 18, 21), Rect(340, 16, 18, 20), alpha);
                 x2 += 18;
             }
-            DrawMenu2DSprite(world().statusTexture, Rect(x2, n2 + 2, 24, 21), Rect(358, 16, 24, 20), alpha);
-            int x3 = x + 31;
-            int n3 = a1 + 71;
+            DrawMenu2DSprite(world().statusTexture, Rect(x2, n + 2, 24, 21), Rect(358, 16, 24, 20), alpha);
+            x2 = x + 31;
+            n = a1 + 71;
             Float f = Float(hpMax);
             Float w = Float(itemMenuCharaStatusFrame->hpBarLen * itemMenuCharaStatusFrame->hp) / f;
             int i = 0;
-            Float f2 = 0.3f * f;
-            if (Float(itemMenuCharaStatusFrame->hp) < f2)
+            f = 0.3f * f;
+            if (Float(itemMenuCharaStatusFrame->hp) < f)
                 i = 1;
             if (Float(itemMenuCharaStatusFrame->hp) < 0.15f * Float(hpMax))
                 i++;
@@ -2086,14 +2064,14 @@ namespace dc::game
             spriteRgba3->alpha = alpha;
             spriteRgba2->alpha = alpha;
             spriteRgba->alpha = alpha;
-            DrawMenuColorGradation(Rect(x3, n3 - 1, fptosi(w), 6), gradationColorInfo, gradationColorInfo + 1, gradationColorInfo + 2, gradationColorInfo + 3);
+            DrawMenuColorGradation(Rect(x2, n - 1, fptosi(w), 6), gradationColorInfo, gradationColorInfo + 1, gradationColorInfo + 2, gradationColorInfo + 3);
             copyBytes(AddressOf(itemMenuCharaStatusFrame, nowMax[0]), 0x2a2098, 8);
             itemMenuCharaStatusFrame->nowMax[0] = itemMenuCharaStatusFrame->hp;
             itemMenuCharaStatusFrame->nowMax[1] = hpMax;
             DrawStatusNumberNowAndMax(AddressOf(itemMenuCharaStatusFrame, nowMax[0]), x + 60 + itemMenuCharaStatusFrame->hpBarLen, a1 + 71, 1, alpha);
             int motionNo = menuCharaFrame().motionNo;
             int motionNo2;
-            if (w < f2)
+            if (w < f)
                 motionNo2 = 1;
             else
                 motionNo2 = 0;
@@ -2103,86 +2081,86 @@ namespace dc::game
                 menuCharaFrame().motionFlags = 0;
                 menuCharaFrame().motionOverride = -1.0f;
             }
-            Float w2 = Float(itemMenuCharaStatusFrame->whpBarLen) * whp / nowMax;
+            w = Float(itemMenuCharaStatusFrame->whpBarLen) * whp / nowMax;
             memcpy(spriteRgba, GetGradationColorInfo2(25), 16);
             spriteRgba4->alpha = alpha;
             spriteRgba3->alpha = alpha;
             spriteRgba2->alpha = alpha;
             spriteRgba->alpha = alpha;
-            DrawMenuColorGradation(Rect(x + 31, a1 + 86, fptosi(w2), 6), spriteRgba, spriteRgba2, spriteRgba3, spriteRgba4);
+            DrawMenuColorGradation(Rect(x + 31, a1 + 86, fptosi(w), 6), spriteRgba, spriteRgba2, spriteRgba3, spriteRgba4);
             int whpBarLen = x + 60 + itemMenuCharaStatusFrame->whpBarLen;
             itemMenuCharaStatusFrame->nowMax[0] = GetDispVolumeForFloat(whp);
             itemMenuCharaStatusFrame->nowMax[1] = fptosi(nowMax);
             DrawStatusNumberNowAndMax(AddressOf(itemMenuCharaStatusFrame, nowMax[0]), whpBarLen, a1 + 87, 1, alpha);
-            int x4 = x + 32;
-            int y3 = a1 + 96;
-            int n4 = fptosi(Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->water[0]) / 10;
-            for (int i2 = 0; turn(i2 < n4); i2++)
+            x2 = x + 32;
+            y = a1 + 96;
+            n = fptosi(Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->water[0]) / 10;
+            for (int i2 = 0; turn(i2 < n); i2++)
             {
-                DrawMenu2DSprite(world().statusTexture, Rect(x4, y3, 16, 20), Rect(296, 44, 16, 20), alpha);
-                x4 += 18;
+                DrawMenu2DSprite(world().statusTexture, Rect(x2, y, 16, 20), Rect(296, 44, 16, 20), alpha);
+                x2 += 18;
             }
-            int n5 = fptosi(Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->water[0]) % 10;
-            if (n5)
+            n = fptosi(Pointer<CDngStatusData>(itemMenuCharaStatusFrame->charaOffset + world().menuUserStatus.address)->water[0]) % 10;
+            if (n)
             {
-                DrawMenu2DSprite(world().statusTexture, Rect(x4, y3, 16, 20), Rect(((3 - fptosi(Float(n5) / 2.5f)) << 4) + 296, 44, 16, 20), alpha);
+                DrawMenu2DSprite(world().statusTexture, Rect(x2, y, 16, 20), Rect(((3 - fptosi(Float(n) / 2.5f)) << 4) + 296, 44, 16, 20), alpha);
             }
-            int n6 = a1 - 20;
+            n = a1 - 20;
             itemMenuCharaStatusFrame->partySize = world().menuUserStatus->partySize;
-            int i2 = 0;
+            i = 0;
             itemMenuCharaStatusFrame->member = 0;
             int flag = 0;
             while (turn(itemMenuCharaStatusFrame->partySize >= itemMenuCharaStatusFrame->member))
             {
-                if (i2 == chara2)
+                if (i == chara2)
                 {
                     if (flag)
                     {
-                        int x5 = x + 16 + chara2 * 12;
-                        DrawMenu2DSprite(world().statusTexture, Rect(x5, n6 - 1, 32, 27), Rect(0, 216, 32, 28), alpha);
-                        DrawMenu2DSprite(world().statusTexture, Rect(x5 + 32, n6 - 1, 94, 27), Rect(32, 216, 74, 28), alpha);
-                        DrawMenu2DSprite(world().statusTexture, Rect(x5 + 126, n6 - 1, 32, 27), Rect(106, 216, 32, 28), alpha);
+                        x2 = x + 16 + chara2 * 12;
+                        DrawMenu2DSprite(world().statusTexture, Rect(x2, n - 1, 32, 27), Rect(0, 216, 32, 28), alpha);
+                        DrawMenu2DSprite(world().statusTexture, Rect(x2 + 32, n - 1, 94, 27), Rect(32, 216, 74, 28), alpha);
+                        DrawMenu2DSprite(world().statusTexture, Rect(x2 + 126, n - 1, 32, 27), Rect(106, 216, 32, 28), alpha);
                     }
                     else
                     {
                         flag = 1;
-                        i2 = itemMenuCharaStatusFrame->partySize - 1;
+                        i = itemMenuCharaStatusFrame->partySize - 1;
                     }
                 }
                 else
                 {
-                    int x5 = i2 * 12 + (x + 16 + (flag * 15) * 7);
-                    n6 = a1 - 20;
+                    int x3 = i * 12 + (x + 16 + flag * 105);
+                    n = a1 - 20;
                     itemMenuCharaStatusFrame->texV = 216;
                     if (!flag)
                     {
                         itemMenuCharaStatusFrame->texU = 166;
-                        i2++;
+                        i++;
                     }
                     else
                     {
                         itemMenuCharaStatusFrame->texU = 138;
-                        i2--;
+                        i--;
                         if (GetMenuLangFlag() > 0)
-                            x5 += 20;
+                            x3 += 20;
                     }
                     int texV = itemMenuCharaStatusFrame->texV;
-                    DrawMenu2DSprite(world().statusTexture, Rect(x5, n6 + 2, 28, 19), Rect(itemMenuCharaStatusFrame->texU, texV, 28, 20), alpha);
+                    DrawMenu2DSprite(world().statusTexture, Rect(x3, n + 2, 28, 19), Rect(itemMenuCharaStatusFrame->texU, texV, 28, 20), alpha);
                 }
                 itemMenuCharaStatusFrame->member++;
             }
-            int weaponId = weaponHave->weaponId;
-            int x5 = x + 22;
-            int y4 = a1 + 16;
+            int weaponId = weaponHave2->weaponId;
+            x2 = x + 22;
+            y = a1 + 16;
             RetCTex(weaponId, AddressOf(itemMenuCharaStatusFrame, texU), AddressOf(itemMenuCharaStatusFrame, texV));
             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29d518 /* "wepicon" */, -1);
             if (texture && weaponId >= 257)
             {
                 MenuTextureReload(world().menuTexture);
-                WeaponAllValueSet(weaponHave, weaponHave2, 0);
+                WeaponAllValueSet(weaponHave2, weaponHave, 0);
                 int texV = itemMenuCharaStatusFrame->texV;
-                DrawMenu2DSprite(texture, Rect(x5, y4, 32, 32), Rect(itemMenuCharaStatusFrame->texU, texV, 32, 32), alpha);
-                DrawMenuNumber(weaponHave2->attack, x5 + 32, y4 + 20, world().statusTexture, screenRect, 1, alpha);
+                DrawMenu2DSprite(texture, Rect(x2, y, 32, 32), Rect(itemMenuCharaStatusFrame->texU, texV, 32, 32), alpha);
+                DrawMenuNumber(weaponHave->attack, x2 + 32, y + 20, world().statusTexture, screenRect, 1, alpha);
             }
             MenuTextureReload(commonMenuMes3().fontTexture);
             int mesId = chara2 + 194;
@@ -2299,8 +2277,7 @@ namespace dc::game
                 return 0;
             Pointer<ItemPack> menuItems = w.menuItems;
             MenuDataSwap2(AddressOf(menuItems, items[menuItems->size + boardCursor]), AddressOf(g_ItemMenuMode, board.held.itemId));
-            Pointer<ItemPack> menuItems2 = w.menuItems;
-            MenuDataSwap2(AddressOf(g_ItemMenuMode, board.held.count), AddressOf(menuItems2, counts[menuItems2->size + boardCursor]));
+            MenuDataSwap2(AddressOf(g_ItemMenuMode, board.held.count), AddressOf(w.menuItems, counts[w.menuItems->size + boardCursor]));
             return 1;
         }
         if (whatIsKindofItem != 1 && whatIsKindofItem != -1)
@@ -2374,31 +2351,31 @@ namespace dc::game
         }
         for (int charaWeapon = 0; turn(charaWeapon < 6); charaWeapon++)
         {
-            Pointer<CDngStatusData> menuUserStatus2 = w.menuUserStatus;
-            int weaponId = menuUserStatus2->charaWeapons[charaWeapon].weapons[10].weaponId;
+            menuUserStatus = w.menuUserStatus;
+            int weaponId = menuUserStatus->charaWeapons[charaWeapon].weapons[10].weaponId;
             if (weaponId >= 257)
             {
                 i++;
                 if (out)
                     out[3] = weaponId;
                 if (out2)
-                    out2[3] = menuUserStatus2->charaWeapons[charaWeapon].weapons[10].level;
+                    out2[3] = menuUserStatus->charaWeapons[charaWeapon].weapons[10].level;
                 break;
             }
         }
-        Pointer<CDngStatusData> menuUserStatus2 = w.menuUserStatus;
+        menuUserStatus = w.menuUserStatus;
         for (int i2 = 0; turn(i2 < 3); i2++)
         {
-            int itemId = menuUserStatus2->attachStock[i2 + 40].itemId;
+            int itemId = menuUserStatus->attachStock[i2 + 40].itemId;
             if (itemId >= 81)
             {
                 i++;
                 if (out)
                     out[i2 + 4] = itemId;
                 if (out2 && itemId >= 91 && itemId < 95)
-                    out2[i2 + 4] = Element(AttachList, values, int(AddressOf(menuUserStatus2, attachStock[i2 + 34].elements[itemId * 2 + 2]).address));
+                    out2[i2 + 4] = Element(AttachList, values, int(AddressOf(menuUserStatus, attachStock[i2 + 34].elements[itemId * 2 + 2]).address));
                 if (out2 && itemId == 90)
-                    out2[i2 + 4] = menuUserStatus2->attachStock[i2 + 40].weaponId;
+                    out2[i2 + 4] = menuUserStatus->attachStock[i2 + 40].weaponId;
             }
         }
         if (i > 0)
@@ -2455,9 +2432,9 @@ namespace dc::game
             } while (turn(ReadBGSync()));
         }
         Pointer<CDngStatusData> menuUserStatus = world().menuUserStatus;
-        Float item2 = asFloat(actItemNoInit().item2);
+        Float item = asFloat(actItemNoInit().item2);
         copyBytes(AddressOf(dngActItemModelBuildFrame, slotItems[0]), 0x2942c0, 8);
-        dngActItemModelBuildFrame->slotItems[2] = item2.bits;
+        dngActItemModelBuildFrame->slotItems[2] = item.bits;
         dngActItemModelBuildFrame->slotItems[0] = menuUserStatus->slotItems[0];
         dngActItemModelBuildFrame->slotItems[1] = menuUserStatus->slotItems[1];
         dngActItemModelBuildFrame->slotItems[2] = menuUserStatus->slotItems[2];
@@ -2560,15 +2537,15 @@ namespace dc::game
         Pointer<DngActiveWeaponTextureCopyFrame> dngActiveWeaponTextureCopyFrame(frame + 0x0);
         Pointer<char> name(frame + 0x20);
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
-        int chara2 = dunStatus->chara;
+        int chara = dunStatus->chara;
         dngActiveWeaponTextureCopyFrame.as<StackArgs>()->arg13 = *Pointer<uint64_t>(0x2a2190 /* "wepicon" */);
-        int weaponSlots = dunStatus->weaponSlots[chara2];
-        int defaultWeaponNo = GetDefaultWeaponNo(chara2);
+        int weaponSlots = dunStatus->weaponSlots[chara];
+        int defaultWeaponNo = GetDefaultWeaponNo(chara);
         Float slot2Pos = asFloat(weaponTexPos().slot2Pos);
         copyBytes(AddressOf(dngActiveWeaponTextureCopyFrame, slotPos[0]), 0x2942e0, 8);
         *AddressOf(dngActiveWeaponTextureCopyFrame, slotPos[4]).as<uint32_t>() = slot2Pos.bits;
         copyBytes(frame + 0x38, 0x2a2198 /* 0, 0, 0 */, 6);
-        dngActiveWeaponTextureCopyFrame->items[0] = uint16_t(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
+        dngActiveWeaponTextureCopyFrame->items[0] = uint16_t(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
         dngActiveWeaponTextureCopyFrame->items[1] = defaultWeaponNo + 1;
         dngActiveWeaponTextureCopyFrame->items[2] = defaultWeaponNo;
         for (int item = 0; turn(item < 3); item++)
@@ -2703,8 +2680,7 @@ namespace dc::game
         {
             itemMenuMode().mode = 4;
             itemMenuMode().board.keyMode = 1;
-            int n = itemMenuMode().board.topRow + itemMenuMode().board.cursor;
-            itemMenuMode().board.cursor = n * 5;
+            itemMenuMode().board.cursor = (itemMenuMode().board.topRow + itemMenuMode().board.cursor) * 5;
             break;
         }
         }
@@ -2766,8 +2742,8 @@ namespace dc::game
         *intRect = {*u, menuClipV->v, 32, height};
         int y2 = menuClipY->y + 1;
         set2DSprite6(GetVif1Packet(), retCTex, Rect(x + 2, y2, 32, height), intRect, 0, 0, 0, ((alpha * 80) >> 7) & 255);
-        int height2 = menuClipHeight->height;
-        DrawMenu2DSprite(retCTex, Rect(x, menuClipY->y, 32, height2), intRect, alpha);
+        height = menuClipHeight->height;
+        DrawMenu2DSprite(retCTex, Rect(x, menuClipY->y, 32, height), intRect, alpha);
         DrawAttachNumberOrWeapon(x, y, top, bottom, item, item2, alpha, 0);
     }
 

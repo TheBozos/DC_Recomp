@@ -136,42 +136,37 @@ namespace dc::game
         dir->y = -dir->y;
         dir->z = -dir->z;
         Float x = dir->x;
-        Float y = dir->y;
-        Float z = dir->z;
-        Float f = sqrtf(x * x + y * y + z * z);
-        Float x2 = dir->x;
-        Float z2 = dir->z;
-        Float f2 = sqrtf(x2 * x2 + z2 * z2);
+        Float f = sqrtf(x * x + dir->y * dir->y + dir->z * dir->z);
+        x = dir->x;
+        Float f2 = sqrtf(x * x + dir->z * dir->z);
         if (0.0f == f2)
             f2 = 1.0f;
         if (0.0f == f)
             f = 1.0f;
-        Float m00 = dir->z / f2;
-        Float m20 = dir->x / f2;
-        Float f3 = f2 / f;
-        Float y2 = dir->y / f;
-        matrix->m00 = m00;
-        matrix->m01 = -m20 * y2;
-        matrix->m02 = m20 * f3;
+        Float m = dir->z / f2;
+        Float m2 = dir->x / f2;
+        f2 /= f;
+        Float y = dir->y / f;
+        matrix->m00 = m;
+        matrix->m01 = -m2 * y;
+        matrix->m02 = m2 * f2;
         matrix->m03 = 0.0f;
         matrix->m10 = 0.0f;
-        matrix->m11 = -f3;
-        matrix->m12 = -y2;
+        matrix->m11 = -f2;
+        matrix->m12 = -y;
         matrix->m13 = 0.0f;
-        matrix->m20 = m20;
-        matrix->m21 = m00 * y2;
-        matrix->m22 = -m00 * f3;
+        matrix->m20 = m2;
+        matrix->m21 = m * y;
+        matrix->m22 = -m * f2;
         matrix->m23 = 0.0f;
-        matrix->m30 = -self->positionX * m00 - self->positionZ * m20;
-        matrix->m31 = y2 * (self->positionX * m20) + self->positionY * f3 - y2 * (self->positionZ * m00);
-        matrix->m32 = f3 * (-self->positionX * m20) + self->positionY * y2 + f3 * (self->positionZ * m00);
+        matrix->m30 = -self->positionX * m - self->positionZ * m2;
+        matrix->m31 = y * (self->positionX * m2) + self->positionY * f2 - y * (self->positionZ * m);
+        matrix->m32 = f2 * (-self->positionX * m2) + self->positionY * y + f2 * (self->positionZ * m);
         matrix->m33 = 1.0f;
-        Float roll = self->roll;
-        if (roll > 3.1415927f)
-            self->roll = roll - 6.2831855f;
-        Float roll2 = self->roll;
-        if (roll2 < -3.1415927f)
-            self->roll = roll2 + 6.2831855f;
+        if (self->roll > 3.1415927f)
+            self->roll -= 6.2831855f;
+        if (self->roll < -3.1415927f)
+            self->roll += 6.2831855f;
         sceVu0UnitMatrix(matrix2);
         Float sinf2 = sinf(self->roll);
         Float cosf2 = cosf(self->roll);
@@ -298,24 +293,21 @@ namespace dc::game
         self->minZ = vector->z;
         for (int i = 0; turn(i < int(*value)); i++)
         {
+            if (self->maxX < vector->x)
+                self->maxX = vector->x;
+            if (self->maxY < vector->y)
+                self->maxY = vector->y;
+            if (self->maxZ < vector->z)
+                self->maxZ = vector->z;
             Float x = vector->x;
-            if (self->maxX < x)
-                self->maxX = x;
+            if (self->minX > x)
+                self->minX = x;
             Float y = vector->y;
-            if (self->maxY < y)
-                self->maxY = y;
+            if (self->minY > y)
+                self->minY = y;
             Float z = vector->z;
-            if (self->maxZ < z)
-                self->maxZ = z;
-            Float x2 = vector->x;
-            if (self->minX > x2)
-                self->minX = x2;
-            Float y2 = vector->y;
-            if (self->minY > y2)
-                self->minY = y2;
-            Float z2 = vector->z;
-            if (self->minZ > z2)
-                self->minZ = z2;
+            if (self->minZ > z)
+                self->minZ = z;
             vector++;
         }
     }
@@ -329,10 +321,9 @@ namespace dc::game
     // CCollisionMDT::GetPolygon(int, float (*)[4], float (*)[4], float (*)[4]): a leaf (no calls).
     DC_FUNCTION(0x124ec0, "GetPolygon__13CCollisionMDTFiPA4_fPA4_fPA4_f", int, CCollisionMDT_GetPolygon, (Pointer<CCollisionMDT> self, int a1, Pointer<FMatrix> a2, Pointer<FMatrix> a3, Pointer<FMatrix> a4))
     {
-        Pointer<MdtHeader> mdtData = self->mdtData;
-        if (!mdtData)
+        if (!self->mdtData)
             return 0;
-        if (uint32_t(a1) >= Pointer<MdtTriangles>(mdtData.address + mdtData->polygonOffset)->count)
+        if (uint32_t(a1) >= Pointer<MdtTriangles>(self->mdtData.address + self->mdtData->polygonOffset)->count)
             return 0;
         return 1;
     }
@@ -362,9 +353,8 @@ namespace dc::game
         vector2->z = z;
         vector2->y = 0.0f;
         q->y = 1.0f;
-        Pointer<MdtHeader> mdtData = self->mdtData;
-        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
-        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<FVector> vertices(self->mdtData.address + self->mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(self->mdtData.address + self->mdtData->polygonOffset);
         Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
         for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
         {
@@ -373,19 +363,16 @@ namespace dc::game
             *c = vertices[triangle->corners[2]];
             triangle++;
             vu_maxmin3(vector3, vector4, a, b, c);
-            Float x2 = vector->x;
-            if (x2 >= vector4->x && x2 <= vector3->x)
+            if (vector->x >= vector4->x && vector->x <= vector3->x)
             {
-                Float z2 = vector->z;
-                if (z2 >= vector4->z && z2 <= vector3->z)
+                if (vector->z >= vector4->z && vector->z <= vector3->z)
                 {
                     vu_normal(normal, a, b, c);
                     if (IntersectionPoint_line_poly3(vector2, q, a, b, c, normal, out))
                     {
                         flag = 1;
-                        Float y2 = out->y;
-                        if (y < y2)
-                            y = y2;
+                        if (y < out->y)
+                            y = out->y;
                     }
                 }
             }
@@ -405,9 +392,8 @@ namespace dc::game
         {
             if (self->following)
             {
-                Float angleTarget = self->angleTarget;
-                self->angle = angleTarget;
-                Float sinf2 = sinf(angleTarget);
+                self->angle = self->angleTarget;
+                Float sinf2 = sinf(self->angleTarget);
                 Float x = self->follow.x + self->distance * sinf2;
                 Float cosf2 = cosf(self->angle);
                 CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosf2);
@@ -418,17 +404,16 @@ namespace dc::game
         }
         if (Double(self->angleTarget) > 6.283185307179586)
             self->angleTarget -= 6.2831855f;
-        Float angleTarget = self->angleTarget;
-        if (angleTarget < 0.0f)
-            self->angleTarget = angleTarget + 6.2831855f;
+        if (self->angleTarget < 0.0f)
+            self->angleTarget += 6.2831855f;
         for (int i = 0; turn(i < a1); i++)
         {
             if (self->following)
             {
-                Float speed2 = self->speed / 2.0f;
-                if (speed2 < 1.0f)
-                    speed2 = 1.0f;
-                self->angle = AngleInterpolate(self->angle, self->angleTarget, speed2, 1);
+                Float speed = self->speed / 2.0f;
+                if (speed < 1.0f)
+                    speed = 1.0f;
+                self->angle = AngleInterpolate(self->angle, self->angleTarget, speed, 1);
                 if (self->speed < 1.1f)
                     self->angle = self->angleTarget;
                 Float sinf2 = sinf(self->angle);

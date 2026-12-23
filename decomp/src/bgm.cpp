@@ -189,8 +189,8 @@ namespace dc::game
     {
         if (world().bgmNo < 0)
             return 0;
-        Pointer<Pointer<int>> midiState2(CSound_GetMidiState(CSnd));
-        return midiState2[12][3];
+        Pointer<Pointer<int>> midiState(CSound_GetMidiState(CSnd));
+        return midiState[12][3];
     }
 
     // void SndBgmFadeIn(int frames, int to, int from): a fade up to `to` (< 0: the default volume) from `from`
@@ -239,15 +239,15 @@ namespace dc::game
             bgmFadeStep = -bgmFadeStep;
         if (bgmFadeStep < 0.0001f)
             w.bgmFade = 0;
-        Float bgmFadeVol2 = Float(w.bgmFadeTo);
+        Float bgmFadeVol = Float(w.bgmFadeTo);
         bool c;
         if (w.bgmFade > 0)
-            c = w.bgmFadeVol >= bgmFadeVol2;
+            c = w.bgmFadeVol >= bgmFadeVol;
         else
-            c = w.bgmFadeVol <= bgmFadeVol2;
+            c = w.bgmFadeVol <= bgmFadeVol;
         if (c)
         {
-            w.bgmFadeVol = bgmFadeVol2;
+            w.bgmFadeVol = bgmFadeVol;
             w.bgmFade = 0;
         }
         SndSetBgmVol(fptosi(w.bgmFadeVol));
@@ -298,7 +298,7 @@ namespace dc::game
             else
             {
                 if (w.battleMusicWait)
-                    w.battleMusicWait = w.battleMusicWait - 1;
+                    w.battleMusicWait--;
                 else
                 {
                     Float battleMusicLevel = w.battleMusicLevel - 0.033333335f;
@@ -477,21 +477,21 @@ namespace dc::game
             self->scales[alpha] = 0.0f;
             self->alphas[alpha] = 0.0f;
         }
-        for (int offset2 = 0; turn(offset2 < self->count); offset2++)
+        for (int offset = 0; turn(offset < self->count); offset++)
         {
-            self->sizes[offset2] = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
-            self->scales[offset2] = 1.0f;
-            self->alphas[offset2] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
-            self->fading[offset2] = 0;
+            self->sizes[offset] = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
+            self->scales[offset] = 1.0f;
+            self->alphas[offset] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
+            self->fading[offset] = 0;
             Float spread = self->spread;
-            self->offsets[offset2].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
-            Float spread2 = self->spread;
-            self->offsets[offset2].y = spread2 * Float(rand()) / 2.1474836e+09f - spread2 / 2.0f;
-            Float spread3 = self->spread;
-            self->offsets[offset2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
-            self->offsets[offset2].w = 1.0f;
+            self->offsets[offset].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            spread = self->spread;
+            self->offsets[offset].y = spread * Float(rand()) / 2.1474836e+09f - spread / 2.0f;
+            spread = self->spread;
+            self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            self->offsets[offset].w = 1.0f;
             int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset2] = n * 48;
+            self->cells[offset] = n * 48;
         }
     }
 
@@ -539,27 +539,27 @@ namespace dc::game
             self->cellTimer = 4;
         if (self->emitTime > 0)
         {
-            self->emitTime = self->emitTime - 1;
+            self->emitTime--;
             self->emitWait--;
             if (self->emitWait <= 0)
             {
-                for (int offset2 = 0; turn(offset2 < 32); offset2++)
+                for (int offset = 0; turn(offset < 32); offset++)
                 {
-                    if (0.0f == self->alphas[offset2])
+                    if (0.0f == self->alphas[offset])
                     {
-                        self->sizes[offset2] = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
-                        self->scales[offset2] = 1.0f;
-                        self->alphas[offset2] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
-                        self->fading[offset2] = 0;
+                        self->sizes[offset] = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
+                        self->scales[offset] = 1.0f;
+                        self->alphas[offset] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
+                        self->fading[offset] = 0;
                         Float spread = self->spread;
-                        self->offsets[offset2].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
-                        Float spread2 = self->spread;
-                        self->offsets[offset2].y = spread2 * Float(rand()) / 2.1474836e+09f - spread2 / 2.0f;
-                        Float spread3 = self->spread;
-                        self->offsets[offset2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
-                        self->offsets[offset2].w = 1.0f;
+                        self->offsets[offset].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                        spread = self->spread;
+                        self->offsets[offset].y = spread * Float(rand()) / 2.1474836e+09f - spread / 2.0f;
+                        spread = self->spread;
+                        self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                        self->offsets[offset].w = 1.0f;
                         int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                        self->cells[offset2] = n * 48;
+                        self->cells[offset] = n * 48;
                         Float f = Float(rand());
                         self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                         break;
@@ -586,15 +586,15 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
-        for (int offset2 = 0; turn(offset2 < 32); offset2++)
+        for (int offset = 0; turn(offset < 32); offset++)
         {
-            int cells = self->cells[offset2];
-            if (self->alphas[offset2] > 0.0f)
+            int cells = self->cells[offset];
+            if (self->alphas[offset] > 0.0f)
             {
-                Float f = self->sizeScale * (self->sizes[offset2] * self->scales[offset2]);
-                pos->x = vector->x + self->offsets[offset2].x;
-                pos->y = vector->y + self->offsets[offset2].y;
-                pos->z = vector->z + self->offsets[offset2].z;
+                Float f = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
+                pos->x = vector->x + self->offsets[offset].x;
+                pos->y = vector->y + self->offsets[offset].y;
+                pos->z = vector->z + self->offsets[offset].z;
                 if (MGRotTransPers3DSprite(intVector, intVector4, pos, f, f / 2.0f, 0) == 1)
                 {
                     intVector2[0] = intVector4[0];
@@ -603,7 +603,7 @@ namespace dc::game
                     intVector3[0] = intVector->x;
                     intVector3[1] = intVector4[1];
                     intVector3[2] = intVector4[2];
-                    set3DSprite2(0, texture, Rect(208, cells, 48, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[offset2]));
+                    set3DSprite2(0, texture, Rect(208, cells, 48, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[offset]));
                 }
             }
         }
@@ -625,21 +625,21 @@ namespace dc::game
             self->scales[alpha] = 0.0f;
             self->alphas[alpha] = 0.0f;
         }
-        for (int offset2 = 0; turn(offset2 < self->count); offset2++)
+        for (int offset = 0; turn(offset < self->count); offset++)
         {
-            self->sizes[offset2] = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
-            self->scales[offset2] = 1.0f;
-            self->alphas[offset2] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
-            self->fading[offset2] = 0;
+            self->sizes[offset] = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
+            self->scales[offset] = 1.0f;
+            self->alphas[offset] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
+            self->fading[offset] = 0;
             Float spread = self->spread;
-            self->offsets[offset2].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
-            Float spread2 = self->spread;
-            self->offsets[offset2].y = spread2 / 2.0f + spread2 * Float(rand()) / 2.1474836e+09f;
-            Float spread3 = self->spread;
-            self->offsets[offset2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
-            self->offsets[offset2].w = 1.0f;
+            self->offsets[offset].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            spread = self->spread;
+            self->offsets[offset].y = spread / 2.0f + spread * Float(rand()) / 2.1474836e+09f;
+            spread = self->spread;
+            self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            self->offsets[offset].w = 1.0f;
             int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset2] = n * 48;
+            self->cells[offset] = n * 48;
         }
     }
 
@@ -664,8 +664,8 @@ namespace dc::game
                 }
                 if (self->cellTimer == 4)
                 {
-                    int n2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[alpha] = n2 * 48;
+                    n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+                    self->cells[alpha] = n * 48;
                 }
                 if (self->fading[alpha])
                 {
@@ -688,27 +688,27 @@ namespace dc::game
             self->cellTimer = 4;
         if (self->emitTime > 0)
         {
-            self->emitTime = self->emitTime - 1;
+            self->emitTime--;
             self->emitWait--;
             if (self->emitWait <= 0)
             {
-                for (int offset2 = 0; turn(offset2 < 32); offset2++)
+                for (int offset = 0; turn(offset < 32); offset++)
                 {
-                    if (0.0f == self->alphas[offset2])
+                    if (0.0f == self->alphas[offset])
                     {
-                        self->sizes[offset2] = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
-                        self->scales[offset2] = 1.0f;
-                        self->alphas[offset2] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
-                        self->fading[offset2] = 0;
+                        self->sizes[offset] = 3.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
+                        self->scales[offset] = 1.0f;
+                        self->alphas[offset] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
+                        self->fading[offset] = 0;
                         Float spread = self->spread;
-                        self->offsets[offset2].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
-                        Float spread2 = self->spread;
-                        self->offsets[offset2].y = spread2 / 2.0f + spread2 * Float(rand()) / 2.1474836e+09f;
-                        Float spread3 = self->spread;
-                        self->offsets[offset2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
-                        self->offsets[offset2].w = 1.0f;
+                        self->offsets[offset].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                        spread = self->spread;
+                        self->offsets[offset].y = spread / 2.0f + spread * Float(rand()) / 2.1474836e+09f;
+                        spread = self->spread;
+                        self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                        self->offsets[offset].w = 1.0f;
                         int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                        self->cells[offset2] = n * 48;
+                        self->cells[offset] = n * 48;
                         Float f = Float(rand());
                         self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                         break;
@@ -735,15 +735,15 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
-        for (int offset2 = 0; turn(offset2 < 32); offset2++)
+        for (int offset = 0; turn(offset < 32); offset++)
         {
-            int cells = self->cells[offset2];
-            if (self->alphas[offset2] > 0.0f)
+            int cells = self->cells[offset];
+            if (self->alphas[offset] > 0.0f)
             {
-                Float f = self->sizeScale * (self->sizes[offset2] * self->scales[offset2]);
-                pos->x = vector->x + self->offsets[offset2].x;
-                pos->y = vector->y + self->offsets[offset2].y;
-                pos->z = vector->z + self->offsets[offset2].z;
+                Float f = self->sizeScale * (self->sizes[offset] * self->scales[offset]);
+                pos->x = vector->x + self->offsets[offset].x;
+                pos->y = vector->y + self->offsets[offset].y;
+                pos->z = vector->z + self->offsets[offset].z;
                 if (MGRotTransPers3DSprite(intVector, intVector4, pos, f, f / 2.0f, 0) == 1)
                 {
                     intVector2[0] = intVector4[0];
@@ -752,7 +752,7 @@ namespace dc::game
                     intVector3[0] = intVector->x;
                     intVector3[1] = intVector4[1];
                     intVector3[2] = intVector4[2];
-                    set3DSprite2(0, texture, Rect(160, cells, 48, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[offset2]));
+                    set3DSprite2(0, texture, Rect(160, cells, 48, 48), intVector, intVector2, intVector3, intVector4, fptoui(self->alphas[offset]));
                 }
             }
         }
@@ -775,27 +775,27 @@ namespace dc::game
             self->scales[alpha] = 0.0f;
             self->alphas[alpha] = 0.0f;
         }
-        for (int offset2 = 0; turn(offset2 < self->count); offset2++)
+        for (int offset = 0; turn(offset < self->count); offset++)
         {
-            self->sizes[offset2] = 2.0f + 4.0f * Float(rand()) / 2.1474836e+09f;
-            self->scales[offset2] = 1.0f;
-            self->alphas[offset2] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
-            self->fading[offset2] = 0;
+            self->sizes[offset] = 2.0f + 4.0f * Float(rand()) / 2.1474836e+09f;
+            self->scales[offset] = 1.0f;
+            self->alphas[offset] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
+            self->fading[offset] = 0;
             Float spread = self->spread;
-            self->offsets[offset2].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
-            Float spread2 = self->spread;
-            self->offsets[offset2].y = 2.0f * (spread2 * Float(rand())) / 2.1474836e+09f - spread2;
-            Float spread3 = self->spread;
-            self->offsets[offset2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
-            self->offsets[offset2].w = 1.0f;
-            Pointer<FVector> direction = AddressOf(self, velocities[offset2]);
-            sceVu0CopyVector(direction, AddressOf(self, offsets[offset2]));
+            self->offsets[offset].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            spread = self->spread;
+            self->offsets[offset].y = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            spread = self->spread;
+            self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+            self->offsets[offset].w = 1.0f;
+            Pointer<FVector> direction = AddressOf(self, velocities[offset]);
+            sceVu0CopyVector(direction, AddressOf(self, offsets[offset]));
             sceVu0Normalize(direction, direction);
             sceVu0ScaleVector(direction, direction, 0.3f * Float(rand()) / 2.1474836e+09f);
-            self->angles[offset2] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
-            self->spins[offset2] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
+            self->angles[offset] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
+            self->spins[offset] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
             int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-            self->cells[offset2] = n * 48;
+            self->cells[offset] = n * 48;
         }
     }
 
@@ -842,37 +842,37 @@ namespace dc::game
             self->cellTimer = 4;
         if (self->emitTime > 0)
         {
-            self->emitTime = self->emitTime - 1;
+            self->emitTime--;
             self->emitWait--;
             if (self->emitWait <= 0)
             {
-                int offset2;
-                for (offset2 = 0; turn(offset2 < 32); offset2++)
+                int offset;
+                for (offset = 0; turn(offset < 32); offset++)
                 {
-                    if (0.0f == self->alphas[offset2])
+                    if (0.0f == self->alphas[offset])
                         break;
                 }
-                if (offset2 < 32)
+                if (offset < 32)
                 {
-                    self->sizes[offset2] = 2.0f + 4.0f * Float(rand()) / 2.1474836e+09f;
-                    self->scales[offset2] = 1.0f;
-                    self->alphas[offset2] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
-                    self->fading[offset2] = 0;
+                    self->sizes[offset] = 2.0f + 4.0f * Float(rand()) / 2.1474836e+09f;
+                    self->scales[offset] = 1.0f;
+                    self->alphas[offset] = 1.0f + 48.0f * Float(rand()) / 2.1474836e+09f;
+                    self->fading[offset] = 0;
                     Float spread = self->spread;
-                    self->offsets[offset2].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
-                    Float spread2 = self->spread;
-                    self->offsets[offset2].y = 2.0f * (spread2 * Float(rand())) / 2.1474836e+09f - spread2;
-                    Float spread3 = self->spread;
-                    self->offsets[offset2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
-                    self->offsets[offset2].w = 1.0f;
-                    Pointer<FVector> direction = AddressOf(self, velocities[offset2]);
-                    sceVu0CopyVector(direction, AddressOf(self, offsets[offset2]));
+                    self->offsets[offset].x = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                    spread = self->spread;
+                    self->offsets[offset].y = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                    spread = self->spread;
+                    self->offsets[offset].z = 2.0f * (spread * Float(rand())) / 2.1474836e+09f - spread;
+                    self->offsets[offset].w = 1.0f;
+                    Pointer<FVector> direction = AddressOf(self, velocities[offset]);
+                    sceVu0CopyVector(direction, AddressOf(self, offsets[offset]));
                     sceVu0Normalize(direction, direction);
                     sceVu0ScaleVector(direction, direction, 0.3f * Float(rand()) / 2.1474836e+09f);
-                    self->angles[offset2] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
-                    self->spins[offset2] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
+                    self->angles[offset] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
+                    self->spins[offset] = 0.09817475f + 0.1963495f * Float(rand()) / 2.1474836e+09f;
                     int n = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-                    self->cells[offset2] = n * 48;
+                    self->cells[offset] = n * 48;
                     Float f = Float(rand());
                     self->emitWait = fptosi(Float(self->emitInterval) * f / 2.1474836e+09f) + 1;
                 }

@@ -250,9 +250,8 @@ namespace dc::game
         Pointer<char> path(frame + 0x10);
         Pointer<uint8_t> size(frame + 0x5c);
         World &w = world();
-        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-        int chara2 = menuUserStatus->chara;
-        w.wepEffectPointer = Get_Main_EffectPtr(chara2, menuUserStatus->charaWeapons[chara2].weapons[menuUserStatus->weaponSlots[chara2]].element).address;
+        int chara = w.menuUserStatus->chara;
+        w.wepEffectPointer = Get_Main_EffectPtr(chara, w.menuUserStatus->charaWeapons[chara].weapons[w.menuUserStatus->weaponSlots[chara]].element).address;
         sprintf(path, 0x29ddb0 /* "dun/mainchara/wep_eff/%s.chr" */, w.wepEffectPointer);
         w.wepEffectBuffer = GetWepEffectMenuReadBuf();
         w.wepEffectBuffer = MenuCalcBufAlignment(w.wepEffectBuffer);

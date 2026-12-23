@@ -88,9 +88,8 @@ namespace dc::game
     {
         Frame<0x130> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        Pointer<WeaponHave> weaponHave2 = AddressOf(self, weapons[cursor]);
-        memcpy(bytes, weaponHave2, 248);
-        memcpy(weaponHave2, weaponHave, 248);
+        memcpy(bytes, AddressOf(self, weapons[cursor]), 248);
+        memcpy(AddressOf(self, weapons[cursor]), weaponHave, 248);
         memcpy(weaponHave, bytes, 248);
     }
 
@@ -105,9 +104,8 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        Pointer<AttachList> attachList2 = AddressOf(self, attachments[cursor]);
-        memcpy(bytes, attachList2, 32);
-        memcpy(attachList2, attachList, 32);
+        memcpy(bytes, AddressOf(self, attachments[cursor]), 32);
+        memcpy(AddressOf(self, attachments[cursor]), attachList, 32);
         memcpy(attachList, bytes, 32);
     }
 
@@ -207,10 +205,9 @@ namespace dc::game
         for (int elementValue = 0; turn(elementValue < 5); elementValue++)
         {
             weaponHave->elementValues[elementValue] = uint16_t(weaponData->elementValues[elementValue]);
-            int elementValues = weaponHave->elementValues[elementValue];
-            if (n < elementValues)
+            if (n < weaponHave->elementValues[elementValue])
             {
-                n = elementValues;
+                n = weaponHave->elementValues[elementValue];
                 element = elementValue;
             }
         }
@@ -220,12 +217,12 @@ namespace dc::game
         weaponHave->statusFlags = uint16_t(weaponData->statusFlags);
         if (IsDefaultWeapon(weaponHave->weaponId) >= 0)
             return;
-        int n2 = rand() % 1000;
-        if (n2 >= 1000)
+        n = rand() % 1000;
+        if (n >= 1000)
             return;
-        if (n2 < 10)
+        if (n < 10)
             weaponHave->statusFlags |= 512;
-        if (n2 < 990)
+        if (n < 990)
             return;
         weaponHave->statusFlags |= 256;
     }
@@ -333,9 +330,7 @@ namespace dc::game
     {
         if (!texture)
             return;
-        int h = menuDispRc().h;
-        int w = menuDispRc().w;
-        DrawMenu2DSprite(texture, Rect(x, y, w, h), g_MenuDispRc, a3);
+        DrawMenu2DSprite(texture, Rect(x, y, menuDispRc().w, menuDispRc().h), g_MenuDispRc, a3);
     }
 
     // EastKingTextureEnter(): it calls ReadBGSync, SndBgmSyncBG, GetReadBGFile, sprintf, GetPackFile,
@@ -348,7 +343,7 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
-        Pointer<char> packFile2(frame + 0x60);
+        Pointer<char> packFile(frame + 0x60);
         World &w = world();
         if (w.eastKing.ready)
             return;
@@ -361,14 +356,14 @@ namespace dc::game
         textureFileEntry->slot = argument;
         textureFileEntry2->slot = argument;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        copyBlock(packFile2, 0x295690 /* "st.img" */, 64, 16);
-        sprintf(packFile2, packFile2, w.eastKing.which);
-        textureFileEntry2->name = GetPackFile2(readBGFile->data, packFile2, 0);
+        copyBlock(packFile, 0x295690 /* "st.img" */, 64, 16);
+        sprintf(packFile, packFile, w.eastKing.which);
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, packFile, 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.eastKing.argument);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         int glyphBuf = w.eastKing.buffer + ((readBGFile->size >> 4) << 4) + 16;
-        int packFile = GetPackFile2(readBGFile->data, 0x29f288 /* "eastking.bin" */, 0);
+        int packFile2 = GetPackFile2(readBGFile->data, 0x29f288 /* "eastking.bin" */, 0);
         eastKingMsgCls().cols = 70;
         eastKingMsgCls().rows = 10;
         eastKingMsgCls().lineCount = 0;
@@ -418,7 +413,7 @@ namespace dc::game
         eastKingMsgCls().centerText = 1;
         eastKingMsgCls().fontTexture = 26;
         eastKingMsgCls().glyphBuf = Pointer<char>(glyphBuf);
-        ClsMes_SetBuff(EastKingMsgCls, packFile);
+        ClsMes_SetBuff(EastKingMsgCls, packFile2);
         eastKingMsgCls().mesId = -1;
         eastKingMsgCls().word2C = 16;
         eastKingMsgCls().word30 = 16;
@@ -557,8 +552,7 @@ namespace dc::game
             if (self->stateTimer < 0 || self->state == -1)
             {
                 self->stateTimer = GetActCnt2();
-                int state = self->state;
-                switch (state)
+                switch (self->state)
                 {
                 case 6:
                     if (CFish_EatFood(self))
@@ -583,7 +577,7 @@ namespace dc::game
                     self->state = -1;
                     break;
                 default:
-                    if (state == -1 && CFish_FindFood(self))
+                    if (self->state == -1 && CFish_FindFood(self))
                         self->state = 6;
                     break;
                 }
@@ -654,23 +648,20 @@ namespace dc::game
             rotation->x = 0.0f;
             rotation->y = AngleInterpolate(rotation->y, self->targetRot.y, f, 0);
             CFish_SetRotation(self, rotation);
-            Float speed2 = self->speed;
-            if (speed2 < self->targetSpeed)
+            if (self->speed < self->targetSpeed)
             {
-                Float speed3 = speed2 + f2;
-                self->speed = speed3;
+                Float speed = self->speed + f2;
+                self->speed = speed;
                 Float targetSpeed = self->targetSpeed;
-                if (speed3 > targetSpeed)
+                if (speed > targetSpeed)
                     self->speed = targetSpeed;
             }
-            Float speed3 = self->speed;
-            if (speed3 > self->targetSpeed)
+            if (self->speed > self->targetSpeed)
             {
-                Float speed4 = speed3 - f2;
-                self->speed = speed4;
-                Float targetSpeed = self->targetSpeed;
-                if (speed4 < targetSpeed)
-                    self->speed = targetSpeed;
+                Float speed = self->speed - f2;
+                self->speed = speed;
+                if (speed < self->targetSpeed)
+                    self->speed = self->targetSpeed;
             }
             Float sinf2 = sinf(rotation->y);
             vector->x = self->speed * sinf2;
@@ -693,10 +684,8 @@ namespace dc::game
             int state = self->state;
             if (state == 8 || state == 11)
                 CFish_SetMotion(self, 1, 0);
-            Float secondModelScale = self->secondModelScale;
-            self->secondModel.vtable->setScaleXyz(AddressOf(self, secondModel), secondModelScale, secondModelScale, secondModelScale);
-            Float firstModelScale = self->firstModelScale;
-            self->firstModel.vtable->setScaleXyz(AddressOf(self, firstModel), firstModelScale, firstModelScale, firstModelScale);
+            self->secondModel.vtable->setScaleXyz(AddressOf(self, secondModel), self->secondModelScale, self->secondModelScale, self->secondModelScale);
+            self->firstModel.vtable->setScaleXyz(AddressOf(self, firstModel), self->firstModelScale, self->firstModelScale, self->firstModelScale);
             if (self->useSecondModel)
                 self->secondModel.vtable->step(AddressOf(self, secondModel));
             else

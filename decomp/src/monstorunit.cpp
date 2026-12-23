@@ -39,9 +39,9 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x80);
         World &w = world();
         int i = 0;
-        Float choice2 = asFloat(keyChoices().choice2);
+        Float choice = asFloat(keyChoices().choice2);
         copyBytes(values, 0x2917f0, 8);
-        values[2] = choice2.bits;
+        values[2] = choice.bits;
         if (self->uraDungeon)
             return;
         int dunNumber = w.dunNumber;
@@ -53,7 +53,7 @@ namespace dc::game
         if (self->liveCount < 2)
             return;
         int i3 = 0;
-        int dropItem2;
+        int dropItem;
         for (;;)
         {
             int n = rand();
@@ -63,42 +63,42 @@ namespace dc::game
                 slot = 0;
             if (self->slots[slot].state != -1)
             {
-                int dunNumber2 = w.dunNumber;
-                if (uint32_t(dunNumber2) < 7)
+                dunNumber = w.dunNumber;
+                if (uint32_t(dunNumber) < 7)
                 {
                     jumpTable();
-                    switch (dunNumber2)
+                    switch (dunNumber)
                     {
                     case 0:
-                        dropItem2 = 195;
+                        dropItem = 195;
                         break;
                     case 1:
-                        dropItem2 = values[i];
+                        dropItem = values[i];
                         break;
                     case 2:
-                        dropItem2 = 201;
+                        dropItem = 201;
                         break;
                     case 3:
-                        dropItem2 = 202;
+                        dropItem = 202;
                         break;
                     case 4:
-                        dropItem2 = 203;
+                        dropItem = 203;
                         break;
                     case 5:
-                        dropItem2 = 204;
+                        dropItem = 204;
                         break;
                     default:
-                        dropItem2 = 206;
+                        dropItem = 206;
                         break;
                     }
                 }
                 else
-                    dropItem2 = -1;
+                    dropItem = -1;
                 if (self->slots[slot].dropItem2 == -1 && self->slots[slot].half0DA)
                 {
-                    printf(0x29cf10 /* "check ---> %d\n" */, CDngStatusData_SearchItemIndexNo(w.dunStatus, dropItem2));
-                    if (CDngStatusData_SearchItemIndexNo(w.dunStatus, dropItem2) < 0 && !CRandomItem_CheckItemNo(w.dunRandomItem, dropItem2))
-                        self->slots[slot].dropItem2 = dropItem2;
+                    printf(0x29cf10 /* "check ---> %d\n" */, CDngStatusData_SearchItemIndexNo(w.dunStatus, dropItem));
+                    if (CDngStatusData_SearchItemIndexNo(w.dunStatus, dropItem) < 0 && !CRandomItem_CheckItemNo(w.dunRandomItem, dropItem))
+                        self->slots[slot].dropItem2 = dropItem;
                     i++;
                     i2--;
                     if (i2 <= 0)
@@ -166,10 +166,10 @@ namespace dc::game
             else
                 self->params[baseModel].shot = eFFECT_PACK_Entry;
         }
-        int shot2 = MonstorTable[a2].shot2;
-        if (shot2 != -1)
+        shot = MonstorTable[a2].shot2;
+        if (shot != -1)
         {
-            int eFFECT_PACK_Entry = CSHOT_EFFECT_PACK_Entry(w.dunMonsterData, BtEntryEffectTbl->effects[shot2], w.readBuffer, textureGroup, dataAlloc, partCount);
+            int eFFECT_PACK_Entry = CSHOT_EFFECT_PACK_Entry(w.dunMonsterData, BtEntryEffectTbl->effects[shot], w.readBuffer, textureGroup, dataAlloc, partCount);
             if (eFFECT_PACK_Entry == -1)
                 printf(0x29d010 /* "******* ShotEntry Error !!***********\n" */);
             else
@@ -259,42 +259,19 @@ namespace dc::game
             if (self->slots[currentUnit].state == 2)
             {
                 self->currentUnit = currentUnit;
-                int currentUnit2 = self->currentUnit;
-                if (self->slots[currentUnit2].half0F4)
+                if (self->slots[self->currentUnit].half0F4)
                 {
-                    self->slots[currentUnit2].nextMotionFlags &= -5;
-                    int currentUnit3 = self->currentUnit;
-                    if (self->slots[currentUnit3].nextMotionFlags == 2)
+                    self->slots[self->currentUnit].nextMotionFlags &= -5;
+                    int currentUnit2 = self->currentUnit;
+                    if (self->slots[currentUnit2].nextMotionFlags == 2)
                     {
-                        self->units[currentUnit3].charas[0].motionNo = self->slots[currentUnit3].nextMotion;
-                        self->units[currentUnit3].charas[0].motionFlags = 2;
-                        self->units[currentUnit3].charas[0].motionOverride = -1.0f;
-                        int currentUnit4 = self->currentUnit;
-                        Float nextMotionOverride = self->slots[currentUnit4].nextMotionOverride;
+                        self->units[currentUnit2].charas[0].motionNo = self->slots[currentUnit2].nextMotion;
+                        self->units[currentUnit2].charas[0].motionFlags = 2;
+                        self->units[currentUnit2].charas[0].motionOverride = -1.0f;
+                        int currentUnit3 = self->currentUnit;
+                        Float nextMotionOverride = self->slots[currentUnit3].nextMotionOverride;
                         if (nextMotionOverride >= 0.0f)
-                            self->units[currentUnit4].charas[0].motionOverride = nextMotionOverride;
-                        int partCount = 0;
-                        for (;;)
-                        {
-                            int currentUnit5 = self->currentUnit;
-                            if (partCount >= self->slots[currentUnit5].partCount)
-                                break;
-                            loopTurned();
-                            self->units[currentUnit5].charas[partCount + 1].motionNo = self->slots[currentUnit5].nextMotion;
-                            self->units[currentUnit5].charas[partCount + 1].motionFlags = 2;
-                            self->units[currentUnit5].charas[partCount + 1].motionOverride = -1.0f;
-                            int currentUnit6 = self->currentUnit;
-                            Float nextMotionOverride2 = self->slots[currentUnit6].nextMotionOverride;
-                            if (nextMotionOverride2 >= 0.0f)
-                                self->units[currentUnit6].charas[partCount + 1].motionOverride = nextMotionOverride2;
-                            partCount++;
-                        }
-                    }
-                    else
-                    {
-                        self->units[currentUnit3].charas[0].motionNo = self->slots[currentUnit3].nextMotion;
-                        self->units[currentUnit3].charas[0].motionFlags = 0;
-                        self->units[currentUnit3].charas[0].motionOverride = -1.0f;
+                            self->units[currentUnit3].charas[0].motionOverride = nextMotionOverride;
                         int partCount = 0;
                         for (;;)
                         {
@@ -303,27 +280,48 @@ namespace dc::game
                                 break;
                             loopTurned();
                             self->units[currentUnit4].charas[partCount + 1].motionNo = self->slots[currentUnit4].nextMotion;
-                            self->units[currentUnit4].charas[partCount + 1].motionFlags = 0;
+                            self->units[currentUnit4].charas[partCount + 1].motionFlags = 2;
                             self->units[currentUnit4].charas[partCount + 1].motionOverride = -1.0f;
                             int currentUnit5 = self->currentUnit;
-                            Float nextMotionOverride = self->slots[currentUnit5].nextMotionOverride;
+                            Float nextMotionOverride2 = self->slots[currentUnit5].nextMotionOverride;
+                            if (nextMotionOverride2 >= 0.0f)
+                                self->units[currentUnit5].charas[partCount + 1].motionOverride = nextMotionOverride2;
+                            partCount++;
+                        }
+                    }
+                    else
+                    {
+                        self->units[currentUnit2].charas[0].motionNo = self->slots[currentUnit2].nextMotion;
+                        self->units[currentUnit2].charas[0].motionFlags = 0;
+                        self->units[currentUnit2].charas[0].motionOverride = -1.0f;
+                        int partCount = 0;
+                        for (;;)
+                        {
+                            int currentUnit3 = self->currentUnit;
+                            if (partCount >= self->slots[currentUnit3].partCount)
+                                break;
+                            loopTurned();
+                            self->units[currentUnit3].charas[partCount + 1].motionNo = self->slots[currentUnit3].nextMotion;
+                            self->units[currentUnit3].charas[partCount + 1].motionFlags = 0;
+                            self->units[currentUnit3].charas[partCount + 1].motionOverride = -1.0f;
+                            int currentUnit4 = self->currentUnit;
+                            Float nextMotionOverride = self->slots[currentUnit4].nextMotionOverride;
                             if (nextMotionOverride >= 0.0f)
-                                self->units[currentUnit5].charas[partCount + 1].motionOverride = nextMotionOverride;
+                                self->units[currentUnit4].charas[partCount + 1].motionOverride = nextMotionOverride;
                             partCount++;
                         }
                     }
                     self->slots[self->currentUnit].half0F4 = 0;
                 }
-                int currentUnit3 = self->currentUnit;
-                if (self->slots[currentUnit3].mimicState)
+                if (self->slots[self->currentUnit].mimicState)
                 {
                     if (self->uraDungeon)
-                        self->slots[currentUnit3].bin2 = 180;
+                        self->slots[self->currentUnit].bin2 = 180;
                     w.workBuffer->used = 0;
                     int n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
                     self->slots[self->currentUnit].polys = n1_Alloc;
-                    int currentUnit4 = self->currentUnit;
-                    self->units[currentUnit4].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit4]), out);
+                    int currentUnit2 = self->currentUnit;
+                    self->units[currentUnit2].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit2]), out);
                     int setCollisionData2 = setCollisionData(w.nowDngMap, self->slots[self->currentUnit].polys, out, 30.0f, 5.0f);
                     self->slots[self->currentUnit].polyCount = setCollisionData2;
                     int polyCount = self->slots[self->currentUnit].polyCount;
@@ -344,75 +342,63 @@ namespace dc::game
                             CFrame_SetPosition(self->frame, out3);
                             Float x2 = 2.0f * (0.1f * self->slots[slot].collisionWidth);
                             CFrame_SetScale2(self->frame, x2, x2, x2);
-                            int currentUnit5 = self->currentUnit;
-                            int polyCount2 = self->slots[currentUnit5].polyCount;
-                            int pickUpNearPoly = CFrame_PickUpNearPoly(self->frame, self->slots[currentUnit5].polys + polyCount2 * 80, boxCorners);
-                            int currentUnit6 = self->currentUnit;
-                            self->slots[currentUnit6].polyCount += pickUpNearPoly;
+                            int polyCount2 = self->slots[self->currentUnit].polyCount;
+                            int pickUpNearPoly = CFrame_PickUpNearPoly(self->frame, self->slots[self->currentUnit].polys + polyCount2 * 80, boxCorners);
+                            self->slots[self->currentUnit].polyCount += pickUpNearPoly;
                         }
                     }
-                    int polyCount2 = self->slots[self->currentUnit].polyCount;
-                    if (polyCount2 >= 400)
-                        printf(0x29cf88 /* "err %d\n" */, polyCount2);
+                    if (self->slots[self->currentUnit].polyCount >= 400)
+                        printf(0x29cf88 /* "err %d\n" */, self->slots[self->currentUnit].polyCount);
                     int dmg = CMonstorUnit_CheckDmg(self);
                     if (dmg != 2)
                     {
                         if (dmg == 1)
                         {
-                            int currentUnit5 = self->currentUnit;
-                            CRunScript_run(AddressOf(self, scripts[currentUnit5]), 110);
+                            CRunScript_run(AddressOf(self, scripts[self->currentUnit]), 110);
                             self->word50[self->currentUnit] = 1;
                         }
                     }
                     else
                     {
-                        int currentUnit5 = self->currentUnit;
-                        CRunScript_run(AddressOf(self, scripts[currentUnit5]), 120);
+                        CRunScript_run(AddressOf(self, scripts[self->currentUnit]), 120);
                         self->word50[self->currentUnit] = 1;
                     }
-                    int currentUnit5 = self->currentUnit;
-                    if (self->slots[currentUnit5].timer08 > 0)
+                    int currentUnit3 = self->currentUnit;
+                    if (self->slots[currentUnit3].timer08 > 0)
                     {
                         CMonstorUnit_PalletStep(self);
-                        int currentUnit6 = self->currentUnit;
-                        int muteki = self->slots[currentUnit6].muteki;
-                        if (muteki > 0)
-                            self->slots[currentUnit6].muteki = muteki - 1;
+                        if (self->slots[self->currentUnit].muteki > 0)
+                            self->slots[self->currentUnit].muteki--;
                     }
                     else
                     {
-                        if (!self->word50[currentUnit5])
+                        if (!self->word50[currentUnit3])
                         {
-                            if (self->slots[currentUnit5].mimicState == 1)
+                            if (self->slots[currentUnit3].mimicState == 1)
                             {
-                                CRunScript_run(AddressOf(self, scripts[currentUnit5]), 50);
+                                CRunScript_run(AddressOf(self, scripts[currentUnit3]), 50);
                                 self->slots[self->currentUnit].mimicState = -1;
                             }
                             else
-                                CRunScript_run(AddressOf(self, scripts[currentUnit5]), 100);
+                                CRunScript_run(AddressOf(self, scripts[currentUnit3]), 100);
                             self->word50[self->currentUnit] = 1;
                         }
                         else
                         {
-                            CRunScript_resume(AddressOf(self, scripts[currentUnit5]));
-                            int currentUnit6 = self->currentUnit;
-                            if (self->scripts[currentUnit6].finished)
-                                self->word50[currentUnit6] = 0;
+                            CRunScript_resume(AddressOf(self, scripts[currentUnit3]));
+                            if (self->scripts[self->currentUnit].finished)
+                                self->word50[self->currentUnit] = 0;
                         }
-                        int currentUnit6 = self->currentUnit;
-                        self->units[currentUnit6].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit6]), out);
-                        int currentUnit7 = self->currentUnit;
-                        if (self->slots[currentUnit7].push > 0.0f)
+                        int currentUnit4 = self->currentUnit;
+                        self->units[currentUnit4].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit4]), out);
+                        if (self->slots[self->currentUnit].push > 0.0f)
                         {
-                            sceVu0CopyVector(AddressOf(self, slots[currentUnit7].dirX), AddressOf(self, slots[currentUnit7].vec170));
-                            int currentUnit8 = self->currentUnit;
-                            self->slots[currentUnit8].move = self->slots[currentUnit8].push;
-                            int currentUnit9 = self->currentUnit;
-                            self->slots[currentUnit9].push -= self->slots[currentUnit9].pushDecel;
-                            int currentUnit10 = self->currentUnit;
-                            if (self->slots[currentUnit10].push <= 0.0f)
+                            sceVu0CopyVector(AddressOf(self, slots[self->currentUnit].dirX), AddressOf(self, slots[self->currentUnit].pushDirection));
+                            self->slots[self->currentUnit].move = self->slots[self->currentUnit].push;
+                            self->slots[self->currentUnit].push -= self->slots[self->currentUnit].pushDecel;
+                            if (self->slots[self->currentUnit].push <= 0.0f)
                             {
-                                self->slots[currentUnit10].push = 0.0f;
+                                self->slots[self->currentUnit].push = 0.0f;
                                 self->slots[self->currentUnit].move = 0.0f;
                             }
                         }
@@ -421,75 +407,63 @@ namespace dc::game
                         if (self->slots[self->currentUnit].colOff <= 0)
                             CMonstorUnit_MoveChecMonster(self);
                         self->slots[self->currentUnit].polyCount = polyCount;
-                        int currentUnit8 = self->currentUnit;
-                        Float move = self->slots[currentUnit8].move;
-                        if (0.0f != move || (self->slots[currentUnit8].fall && 0.0f == move))
+                        if (0.0f != self->slots[self->currentUnit].move || (self->slots[self->currentUnit].fall && 0.0f == self->slots[self->currentUnit].move))
                         {
-                            q->x = out->x + 10.0f * self->slots[currentUnit8].dirX;
+                            q->x = out->x + 10.0f * self->slots[self->currentUnit].dirX;
                             q->y = out->y + 10.0f * self->slots[self->currentUnit].dirY;
                             q->z = out->z + 10.0f * self->slots[self->currentUnit].dirZ;
                             out->y += 5.0f;
                             q->y += 5.0f;
-                            int currentUnit9 = self->currentUnit;
-                            if (CheckHit(self->slots[currentUnit9].polys, self->slots[currentUnit9].polyCount, out, q, out2, 0, 0) >= 0 && self->slots[self->currentUnit].colOff <= 0)
+                            if (CheckHit(self->slots[self->currentUnit].polys, self->slots[self->currentUnit].polyCount, out, q, out2, 0, 0) >= 0 && self->slots[self->currentUnit].colOff <= 0)
                             {
                                 out->y -= 5.0f;
                                 self->slots[self->currentUnit].move = 0.0f;
-                                int currentUnit10 = self->currentUnit;
-                                self->units[currentUnit10].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit10]), out);
+                                int currentUnit5 = self->currentUnit;
+                                self->units[currentUnit5].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit5]), out);
                             }
                             else
                             {
                                 out->y -= 5.0f;
-                                int currentUnit10 = self->currentUnit;
-                                if (self->slots[currentUnit10].fall && self->slots[currentUnit10].height > 0.0001f)
+                                int currentUnit5 = self->currentUnit;
+                                if (self->slots[currentUnit5].fall && self->slots[currentUnit5].height > 0.0001f)
                                 {
-                                    q->x = out->x + self->slots[currentUnit10].dirX * self->slots[currentUnit10].move;
-                                    int currentUnit11 = self->currentUnit;
-                                    q->y = out->y + (self->slots[currentUnit11].dirY * self->slots[currentUnit11].move - 0.2f);
-                                    int currentUnit12 = self->currentUnit;
-                                    q->z = out->z + self->slots[currentUnit12].dirZ * self->slots[currentUnit12].move;
+                                    q->x = out->x + self->slots[currentUnit5].dirX * self->slots[currentUnit5].move;
+                                    q->y = out->y + (self->slots[self->currentUnit].dirY * self->slots[self->currentUnit].move - 0.2f);
+                                    q->z = out->z + self->slots[self->currentUnit].dirZ * self->slots[self->currentUnit].move;
                                 }
                                 else
                                 {
-                                    q->x = out->x + self->slots[currentUnit10].dirX * self->slots[currentUnit10].move;
-                                    int currentUnit11 = self->currentUnit;
-                                    q->y = out->y + self->slots[currentUnit11].dirY * self->slots[currentUnit11].move;
-                                    int currentUnit12 = self->currentUnit;
-                                    q->z = out->z + self->slots[currentUnit12].dirZ * self->slots[currentUnit12].move;
+                                    q->x = out->x + self->slots[currentUnit5].dirX * self->slots[currentUnit5].move;
+                                    q->y = out->y + self->slots[self->currentUnit].dirY * self->slots[self->currentUnit].move;
+                                    q->z = out->z + self->slots[self->currentUnit].dirZ * self->slots[self->currentUnit].move;
                                 }
-                                int currentUnit11 = self->currentUnit;
-                                self->units[currentUnit11].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit11]), q);
-                                int currentUnit12 = self->currentUnit;
-                                if (self->slots[currentUnit12].fall && self->slots[currentUnit12].height > 0.0001f)
+                                int currentUnit6 = self->currentUnit;
+                                self->units[currentUnit6].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit6]), q);
+                                if (self->slots[self->currentUnit].fall && self->slots[self->currentUnit].height > 0.0001f)
                                 {
                                     Float distVector = DistVector2(q, out);
                                     self->slots[self->currentUnit].move = distVector;
                                     q->x -= out->x;
                                     q->y -= out->y;
                                     q->z -= out->z;
-                                    int currentUnit13 = self->currentUnit;
-                                    int n = currentUnit13 * 5;
-                                    sceVu0Normalize(self.address + n * 80 + 0x1e430, q);
+                                    sceVu0Normalize(self.address + (self->currentUnit * 5) * 80 + 0x1e430, q);
                                 }
                             }
-                            int currentUnit10 = self->currentUnit;
-                            self->units[currentUnit10].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit10]), out4);
+                            int currentUnit5 = self->currentUnit;
+                            self->units[currentUnit5].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit5]), out4);
                             out4->y += 5.0f;
-                            int currentUnit11 = self->currentUnit;
-                            if (CheckWidth(self->slots[currentUnit11].polys, self->slots[currentUnit11].polyCount, out4, self->slots[currentUnit11].radius, vector, 0))
+                            if (CheckWidth(self->slots[self->currentUnit].polys, self->slots[self->currentUnit].polyCount, out4, self->slots[self->currentUnit].radius, vector, 0))
                             {
                                 vector->y -= 5.0f;
-                                int currentUnit12 = self->currentUnit;
-                                self->units[currentUnit12].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit12]), vector);
+                                int currentUnit6 = self->currentUnit;
+                                self->units[currentUnit6].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit6]), vector);
                             }
                         }
                         self->slots[self->currentUnit].height = 0.0f;
-                        int currentUnit9 = self->currentUnit;
-                        self->units[currentUnit9].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit9]), out);
+                        int currentUnit5 = self->currentUnit;
+                        self->units[currentUnit5].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit5]), out);
                         out->y += 10.0f;
-                        int currentUnit10 = self->currentUnit;
-                        if (CheckHitVertical(self->slots[currentUnit10].polys, self->slots[currentUnit10].polyCount, out, -130.0f, out2, 0) >= 0)
+                        if (CheckHitVertical(self->slots[self->currentUnit].polys, self->slots[self->currentUnit].polyCount, out, -130.0f, out2, 0) >= 0)
                         {
                             Float y2 = out->y - 10.0f;
                             out->y = y2;
@@ -497,80 +471,66 @@ namespace dc::game
                             if (y2 < y3)
                             {
                                 out->y = y3;
-                                int currentUnit11 = self->currentUnit;
-                                if (self->slots[currentUnit11].fall)
+                                if (self->slots[self->currentUnit].fall)
                                 {
-                                    self->slots[currentUnit11].dirY *= -1.0f;
-                                    int currentUnit12 = self->currentUnit;
-                                    Float dirY = self->slots[currentUnit12].dirY;
-                                    if (dirY > 0.0f)
+                                    self->slots[self->currentUnit].dirY *= -1.0f;
+                                    if (self->slots[self->currentUnit].dirY > 0.0f)
                                     {
-                                        self->slots[currentUnit12].move *= 0.5f * (2.0f - dirY);
-                                        int currentUnit13 = self->currentUnit;
-                                        if (self->slots[currentUnit13].move < 0.2f)
-                                            self->slots[currentUnit13].move = 0.0f;
+                                        self->slots[self->currentUnit].move *= 0.5f * (2.0f - self->slots[self->currentUnit].dirY);
+                                        if (self->slots[self->currentUnit].move < 0.2f)
+                                            self->slots[self->currentUnit].move = 0.0f;
                                     }
                                 }
                             }
                             self->slots[self->currentUnit].height = out->y - out2->y;
                             self->slots[self->currentUnit].groundY = out2->y;
-                            int currentUnit11 = self->currentUnit;
-                            if (self->slots[currentUnit11].fall)
+                            int currentUnit6 = self->currentUnit;
+                            if (self->slots[currentUnit6].fall)
                             {
-                                self->units[currentUnit11].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit11]), out);
-                                int currentUnit12 = self->currentUnit;
-                                if (!self->slots[currentUnit12].gravity)
-                                    self->units[currentUnit12].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit12]), out2);
+                                self->units[currentUnit6].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit6]), out);
+                                int currentUnit7 = self->currentUnit;
+                                if (!self->slots[currentUnit7].gravity)
+                                    self->units[currentUnit7].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit7]), out2);
                             }
                         }
-                        int currentUnit11 = self->currentUnit;
-                        if (0.0f != self->slots[currentUnit11].rotation)
+                        int currentUnit6 = self->currentUnit;
+                        if (0.0f != self->slots[currentUnit6].rotation)
                         {
-                            self->units[currentUnit11].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit11]), out5);
-                            int currentUnit12 = self->currentUnit;
-                            self->units[currentUnit12].charas[0].vtable->getRotationPtr(AddressOf(self, units[currentUnit12]), xyz);
-                            int currentUnit13 = self->currentUnit;
-                            int n = currentUnit13 * 5;
-                            sceVu0SubVector(delta, self.address + n * 80 + 0x1e440, out5);
+                            self->units[currentUnit6].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit6]), out5);
+                            int currentUnit7 = self->currentUnit;
+                            self->units[currentUnit7].charas[0].vtable->getRotationPtr(AddressOf(self, units[currentUnit7]), xyz);
+                            sceVu0SubVector(delta, self.address + (self->currentUnit * 5) * 80 + 0x1e440, out5);
                             Float atan2f2 = atan2f(delta->x, delta->z);
                             xyz->y = AngleInterpolate(xyz->y, atan2f2, self->slots[self->currentUnit].rotation, 0);
-                            int currentUnit14 = self->currentUnit;
-                            self->units[currentUnit14].charas[0].vtable->setRotationPtr(AddressOf(self, units[currentUnit14]), xyz);
+                            int currentUnit8 = self->currentUnit;
+                            self->units[currentUnit8].charas[0].vtable->setRotationPtr(AddressOf(self, units[currentUnit8]), xyz);
                             if (!AngleCmp(xyz->y, atan2f2, 0.05235988f))
                                 self->slots[self->currentUnit].rotation = 0.0f;
                         }
-                        int currentUnit12 = self->currentUnit;
-                        int muteki = self->slots[currentUnit12].muteki;
-                        if (muteki > 0)
-                            self->slots[currentUnit12].muteki = muteki - 1;
-                        int currentUnit13 = self->currentUnit;
-                        int colOff = self->slots[currentUnit13].colOff;
-                        if (colOff > 0)
-                            self->slots[currentUnit13].colOff = colOff - 1;
-                        int currentUnit14 = self->currentUnit;
-                        if (self->shots[currentUnit14].state == 2)
+                        if (self->slots[self->currentUnit].muteki > 0)
+                            self->slots[self->currentUnit].muteki--;
+                        if (self->slots[self->currentUnit].colOff > 0)
+                            self->slots[self->currentUnit].colOff--;
+                        if (self->shots[self->currentUnit].state == 2)
                         {
-                            int shot = self->slots[currentUnit14].shot;
+                            int shot = self->slots[self->currentUnit].shot;
                             Pointer<CShotEffectPack> dunMonsterData = w.dunMonsterData;
-                            CSHOT_EFFECT_Set(AddressOf(dunMonsterData, effects[shot]), AddressOf(self, shots[currentUnit14].vec10[0]), AddressOf(self, shots[currentUnit14]), -1, -1, 0, 0, -1);
+                            CSHOT_EFFECT_Set(AddressOf(dunMonsterData, effects[shot]), AddressOf(self, shots[self->currentUnit].vec10[0]), AddressOf(self, shots[self->currentUnit]), -1, -1, 0, 0, -1);
                             dunMonsterData->lastEffect = shot;
                             CSHOT_EFFECT_PACK_SetUserID2(w.dunMonsterData, self->currentUnit);
-                            int dmg2 = self->shots[self->currentUnit].dmg;
-                            if (dmg2 != -1)
-                                CSHOT_EFFECT_PACK_SetDmg(w.dunMonsterData, dmg2);
+                            if (self->shots[self->currentUnit].dmg != -1)
+                                CSHOT_EFFECT_PACK_SetDmg(w.dunMonsterData, self->shots[self->currentUnit].dmg);
                             self->shots[self->currentUnit].state = 0;
                         }
-                        int currentUnit15 = self->currentUnit;
-                        if (self->shots2[currentUnit15].state == 2)
+                        if (self->shots2[self->currentUnit].state == 2)
                         {
-                            int shot2 = self->slots[currentUnit15].shot2;
+                            int shot = self->slots[self->currentUnit].shot2;
                             Pointer<CShotEffectPack> dunMonsterData = w.dunMonsterData;
-                            CSHOT_EFFECT_Set(AddressOf(dunMonsterData, effects[shot2]), AddressOf(self, shots2[currentUnit15].vec10[0]), AddressOf(self, shots2[currentUnit15]), -1, -1, 0, 0, -1);
-                            dunMonsterData->lastEffect = shot2;
+                            CSHOT_EFFECT_Set(AddressOf(dunMonsterData, effects[shot]), AddressOf(self, shots2[self->currentUnit].vec10[0]), AddressOf(self, shots2[self->currentUnit]), -1, -1, 0, 0, -1);
+                            dunMonsterData->lastEffect = shot;
                             CSHOT_EFFECT_PACK_SetUserID2(w.dunMonsterData, self->currentUnit);
-                            int dmg2 = self->shots2[self->currentUnit].dmg;
-                            if (dmg2 != -1)
-                                CSHOT_EFFECT_PACK_SetDmg(w.dunMonsterData, dmg2);
+                            if (self->shots2[self->currentUnit].dmg != -1)
+                                CSHOT_EFFECT_PACK_SetDmg(w.dunMonsterData, self->shots2[self->currentUnit].dmg);
                             self->shots2[self->currentUnit].state = 0;
                         }
                         CMonstorUnit_PalletStep(self);
@@ -578,79 +538,76 @@ namespace dc::game
                         if (self->slots[self->currentUnit].state == -1)
                         {
                             Pointer<CDngStatusData> dunStatus = w.dunStatus;
-                            int chara2 = dunStatus->chara;
-                            int weaponSlots = dunStatus->weaponSlots[chara2];
+                            int chara = dunStatus->chara;
+                            int weaponSlots = dunStatus->weaponSlots[chara];
                             int flag = 0;
-                            if (!CDngStatusData_CheckDefaultWeapon(dunStatus, chara2))
+                            if (!CDngStatusData_CheckDefaultWeapon(dunStatus, chara))
                                 flag = 1;
-                            if (dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId == 268 && !CSaveData_GetGameFlag(w.saveDataPtr, 48))
+                            if (dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId == 268 && !CSaveData_GetGameFlag(w.saveDataPtr, 48))
                                 flag = 1;
-                            if (self->slots[self->currentUnit].killedBy == chara2 && !flag)
+                            if (self->slots[self->currentUnit].killedBy == chara && !flag)
                             {
-                                int weaponMaxExp = GetWeaponMaxExp(AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlots]));
-                                int currentUnit16 = self->currentUnit;
-                                int points = self->slots[currentUnit16].points;
+                                int weaponMaxExp = GetWeaponMaxExp(AddressOf(dunStatus, charaWeapons[chara].weapons[weaponSlots]));
+                                int points = self->slots[self->currentUnit].points;
                                 if (self->uraDungeon)
                                     points = points << 1;
-                                if (self->work[currentUnit16].hitStatus & 8192)
+                                if (self->work[self->currentUnit].hitStatus & 8192)
                                     points = fptosi(Float(points) * 1.2f);
                                 if (w.dunStatus->limitZone == 10)
                                 {
-                                    dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs -= points;
-                                    if (dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs <= 0)
-                                        dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs = 0;
+                                    dunStatus->charaWeapons[chara].weapons[weaponSlots].abs -= points;
+                                    if (dunStatus->charaWeapons[chara].weapons[weaponSlots].abs <= 0)
+                                        dunStatus->charaWeapons[chara].weapons[weaponSlots].abs = 0;
                                 }
                                 else
                                 {
-                                    int n = portSite(0x1df2a0, {{7, points}, {19, AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlots])}}, 7);
-                                    int abs2 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs;
-                                    if (abs2 < weaponMaxExp)
+                                    int n = portSite(0x1df2a0, {{7, points}, {19, AddressOf(dunStatus, charaWeapons[chara].weapons[weaponSlots])}}, 7);
+                                    int held = dunStatus->charaWeapons[chara].weapons[weaponSlots].abs;
+                                    if (held < weaponMaxExp)
                                     {
-                                        int abs3 = abs2 + n;
-                                        if (abs3 >= weaponMaxExp)
+                                        int total = held + n;
+                                        if (total >= weaponMaxExp)
                                         {
-                                            dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs = weaponMaxExp;
-                                            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId);
-                                            dngMessMan().itemValue1 = dunStatus->charaWeapons[chara2].weapons[weaponSlots].level;
+                                            dunStatus->charaWeapons[chara].weapons[weaponSlots].abs = weaponMaxExp;
+                                            dngMessMan().itemName1 = GetCommonItemDataSystemMsg(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
+                                            dngMessMan().itemValue1 = dunStatus->charaWeapons[chara].weapons[weaponSlots].level;
                                             dngMessMan().messageId = 150;
                                             dngMessMan().framesLeft = 480;
                                             dngMessMan().altWindow = 0;
-                                            dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs = weaponMaxExp;
+                                            dunStatus->charaWeapons[chara].weapons[weaponSlots].abs = weaponMaxExp;
                                         }
                                         else
-                                            dunStatus->charaWeapons[chara2].weapons[weaponSlots].abs = abs3;
+                                            dunStatus->charaWeapons[chara].weapons[weaponSlots].abs = total;
                                     }
                                 }
                             }
                             if (self->work[self->currentUnit].hitStatus & 16)
-                                CUserStatus_AddDrink(w.dunStatus, chara2, 10, 255.0f);
-                            int currentUnit16 = self->currentUnit;
-                            if (self->slots[currentUnit16].dropItem > 0)
+                                CUserStatus_AddDrink(w.dunStatus, chara, 10, 255.0f);
+                            int currentUnit7 = self->currentUnit;
+                            if (self->slots[currentUnit7].dropItem > 0)
                             {
-                                self->units[currentUnit16].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit16]), out6);
+                                self->units[currentUnit7].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit7]), out6);
                                 out6->x += 1.5f;
                                 out6->y -= self->slots[self->currentUnit].height;
                                 out6->x += 1.5f;
                                 CRandomItem_Set(w.dunRandomItem, out6, 1, self->slots[self->currentUnit].dropItem, -1);
                                 self->slots[self->currentUnit].dropChance = 0;
                             }
-                            int currentUnit17 = self->currentUnit;
-                            if (self->slots[currentUnit17].half040 != 2 && self->slots[currentUnit17].half0DA)
+                            if (self->slots[self->currentUnit].half040 != 2 && self->slots[self->currentUnit].half0DA)
                             {
-                                printf(0x29cf90 /* "************ item = %d ************ \n" */, self->slots[currentUnit17].dropItem2);
-                                int currentUnit18 = self->currentUnit;
-                                if (self->slots[currentUnit18].dropItem2 == -1 && self->slots[currentUnit18].item0E0 != -1 && 100.0f * Float(rand()) / 2.1474836e+09f < 10.0f)
+                                printf(0x29cf90 /* "************ item = %d ************ \n" */, self->slots[self->currentUnit].dropItem2);
+                                int currentUnit8 = self->currentUnit;
+                                if (self->slots[currentUnit8].dropItem2 == -1 && self->slots[currentUnit8].item0E0 != -1 && 100.0f * Float(rand()) / 2.1474836e+09f < 10.0f)
                                 {
-                                    int currentUnit19 = self->currentUnit;
-                                    self->slots[currentUnit19].dropItem2 = uint16_t(self->slots[currentUnit19].item0E0);
+                                    self->slots[self->currentUnit].dropItem2 = uint16_t(self->slots[self->currentUnit].item0E0);
                                 }
-                                int dropItem2 = self->slots[self->currentUnit].dropItem2;
-                                if (dropItem2 != -1)
+                                int dropItem = self->slots[self->currentUnit].dropItem2;
+                                if (dropItem != -1)
                                 {
-                                    if (SetGateKeyStack(dropItem2))
+                                    if (SetGateKeyStack(dropItem))
                                     {
-                                        int currentUnit19 = self->currentUnit;
-                                        self->units[currentUnit19].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit19]), out7);
+                                        int currentUnit9 = self->currentUnit;
+                                        self->units[currentUnit9].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit9]), out7);
                                         out7->y -= self->slots[self->currentUnit].height;
                                         CRandomItem_Set(w.dunRandomItem, out7, 1, -1, self->slots[self->currentUnit].dropItem2);
                                     }
@@ -658,32 +615,31 @@ namespace dc::game
                                 else
                                 {
                                     int selectAttachi = CMonstorUnit_SelectAttachi(self);
-                                    int currentUnit19 = self->currentUnit;
-                                    if (self->slots[currentUnit19].killedBy == 0xffffffff && selectAttachi != -1)
+                                    int currentUnit9 = self->currentUnit;
+                                    if (self->slots[currentUnit9].killedBy == 0xffffffff && selectAttachi != -1)
                                     {
-                                        self->units[currentUnit19].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit19]), out8);
+                                        self->units[currentUnit9].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit9]), out8);
                                         out8->y -= self->slots[self->currentUnit].height;
                                         CRandomItem_Set(w.dunRandomItem, out8, 1, -1, selectAttachi);
                                         self->slots[self->currentUnit].dropItem2 = selectAttachi;
                                     }
                                     else
-                                        self->slots[currentUnit19].dropItem2 = -1;
+                                        self->slots[currentUnit9].dropItem2 = -1;
                                 }
                                 if (self->slots[self->currentUnit].dropItem2 == -1)
                                 {
                                     int dropChance = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                                    int currentUnit19 = self->currentUnit;
-                                    if (dropChance < self->slots[currentUnit19].dropChance)
+                                    int currentUnit9 = self->currentUnit;
+                                    if (dropChance < self->slots[currentUnit9].dropChance)
                                     {
-                                        int dropAmount = self->slots[currentUnit19].dropAmount;
+                                        int dropAmount = self->slots[currentUnit9].dropAmount;
                                         Float f = Float(dropAmount) * Float(rand()) / 2.0f / 2.1474836e+09f;
                                         int amounts = dropAmount + fptosi(f);
-                                        int hitStatus = self->work[currentUnit19].hitStatus;
-                                        if (hitStatus & 2)
+                                        if (self->work[currentUnit9].hitStatus & 2)
                                             amounts = amounts << 1;
-                                        if (hitStatus & 4 && amounts >= 2)
+                                        if (self->work[currentUnit9].hitStatus & 4 && amounts >= 2)
                                             amounts = int(Double(amounts) * 0.5);
-                                        self->units[currentUnit19].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit19]), out9);
+                                        self->units[currentUnit9].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit9]), out9);
                                         out9->y -= self->slots[self->currentUnit].height;
                                         CRandomItem_Set(w.dunRandomItem, out9, 1, amounts, -1);
                                     }
@@ -701,7 +657,7 @@ namespace dc::game
     DC_FUNCTION(0x1d9f10, "CheckDmg__12CMonstorUnitFv", int, CMonstorUnit_CheckDmg, (Pointer<CMonstorUnit> self))
     {
         Frame<0x270> frame;
-        Pointer<FVector> direction2(frame + 0x110);
+        Pointer<FVector> direction(frame + 0x110);
         Pointer<FVector> out(frame + 0x120);
         Pointer<FVector> vector(frame + 0x130);
         Pointer<FMatrix> matrix(frame + 0x140);
@@ -709,14 +665,14 @@ namespace dc::game
         Pointer<FVector> out2(frame + 0x1c0);
         Pointer<FVector> out3(frame + 0x1d0);
         Pointer<FVector> vector2(frame + 0x1e0);
-        Pointer<FVector> direction3(frame + 0x1f0);
+        Pointer<FVector> direction2(frame + 0x1f0);
         Pointer<FVector> out4(frame + 0x200);
         Pointer<FVector> out5(frame + 0x210);
         Pointer<FVector> vector3(frame + 0x220);
-        Pointer<FVector> direction4(frame + 0x230);
+        Pointer<FVector> direction3(frame + 0x230);
         Pointer<FVector> vector4(frame + 0x240);
-        Pointer<FVector> direction5(frame + 0x250);
-        Pointer<FVector> direction6(frame + 0x260);
+        Pointer<FVector> direction4(frame + 0x250);
+        Pointer<FVector> direction5(frame + 0x260);
         World &w = world();
         int n = 0;
         int flag = 0;
@@ -734,33 +690,32 @@ namespace dc::game
                         if (self->slots[currentUnit].bin2 > 0)
                             damage = damage << 1;
                         int set = CCollisionData_Set(w.dunCollision, AddressOf(self, dmgCols[currentUnit].pos[tagId]), damage, 2, self->dmgCols[currentUnit].radius[tagId], 0.0f, 1, self->dmgCols[currentUnit].kind[tagId], self->dmgCols[currentUnit].attribute[tagId], 0);
-                        int currentUnit2 = self->currentUnit;
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
-                        dunCollision->entries[dunCollision->lastSet].tagKind = currentUnit2 * 5 + 200;
+                        dunCollision->entries[dunCollision->lastSet].tagKind = self->currentUnit * 5 + 200;
                         dunCollision->entries[dunCollision->lastSet].tagId = tagId;
-                        int currentUnit3 = self->currentUnit;
-                        if (self->dmgCols[currentUnit3].kind[tagId] == 3)
+                        currentUnit = self->currentUnit;
+                        if (self->dmgCols[currentUnit].kind[tagId] == 3)
                         {
-                            Float knockAngle = self->dmgCols[currentUnit3].knockAngle[tagId];
+                            Float knockAngle = self->dmgCols[currentUnit].knockAngle[tagId];
                             if (0.0f == knockAngle)
                             {
-                                sceVu0CopyVector(direction2, AddressOf(CharaMain, position));
-                                int currentUnit4 = self->currentUnit;
-                                self->units[currentUnit4].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit4]), out);
-                                direction2->x -= out->x;
-                                direction2->y = 0.0f;
-                                direction2->z -= out->z;
-                                direction2->w = 1.0f;
-                                sceVu0Normalize(direction2, direction2);
-                                Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                                sceVu0Normalize(direction5, direction2);
-                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision2, entries[set].vec20[0]), direction5, 1.0f);
+                                sceVu0CopyVector(direction, AddressOf(CharaMain, position));
+                                int currentUnit2 = self->currentUnit;
+                                self->units[currentUnit2].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit2]), out);
+                                direction->x -= out->x;
+                                direction->y = 0.0f;
+                                direction->z -= out->z;
+                                direction->w = 1.0f;
+                                sceVu0Normalize(direction, direction);
+                                dunCollision = w.dunCollision;
+                                sceVu0Normalize(direction4, direction);
+                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[set].vec20[0]), direction4, 1.0f);
                             }
                             else
                             {
                                 if (knockAngle >= 180.0f)
                                     knockAngle -= 360.0f;
-                                Pointer<Float> rotation(self->units[currentUnit3].charas[0].vtable->getRotation(AddressOf(self, units[currentUnit3])));
+                                Pointer<Float> rotation(self->units[currentUnit].charas[0].vtable->getRotation(AddressOf(self, units[currentUnit])));
                                 Float f = 0.017453292f * knockAngle + rotation[1];
                                 if (f > 6.2831855f)
                                     f -= 6.2831855f;
@@ -770,9 +725,9 @@ namespace dc::game
                                 sceVu0UnitMatrix(matrix2);
                                 sceVu0RotMatrixY(matrix, matrix2, f);
                                 sceVu0ApplyMatrix(vector, matrix, vector);
-                                Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                                sceVu0Normalize(direction6, vector);
-                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision2, entries[set].vec20[0]), direction6, 1.0f);
+                                dunCollision = w.dunCollision;
+                                sceVu0Normalize(direction5, vector);
+                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[set].vec20[0]), direction5, 1.0f);
                             }
                         }
                     }
@@ -790,73 +745,65 @@ namespace dc::game
             return 0;
         }
         self->slots[currentUnit].dmgId = -1;
-        int currentUnit2 = self->currentUnit;
-        if (self->slots[currentUnit2].timer08 > 0)
+        if (self->slots[self->currentUnit].timer08 > 0)
         {
-            self->slots[currentUnit2].tintR = 160.0f;
+            self->slots[self->currentUnit].tintR = 160.0f;
             self->slots[self->currentUnit].tintG = 160.0f;
             self->slots[self->currentUnit].tintB = 160.0f;
             self->slots[self->currentUnit].tintOn = 1;
-            int currentUnit3 = self->currentUnit;
-            self->slots[currentUnit3].timer08--;
-            int currentUnit4 = self->currentUnit;
-            if (!self->slots[currentUnit4].timer08)
-                self->slots[currentUnit4].half0F4 = 1;
+            self->slots[self->currentUnit].timer08--;
+            if (!self->slots[self->currentUnit].timer08)
+                self->slots[self->currentUnit].half0F4 = 1;
         }
-        int currentUnit3 = self->currentUnit;
-        if (self->slots[currentUnit3].timer14 > 0)
+        if (self->slots[self->currentUnit].timer14 > 0)
         {
-            self->slots[currentUnit3].tintR = 25.0f;
+            self->slots[self->currentUnit].tintR = 25.0f;
             self->slots[self->currentUnit].tintG = 37.5f;
             self->slots[self->currentUnit].tintB = 63.75f;
             self->slots[self->currentUnit].tintOn = 1;
         }
-        int currentUnit4 = self->currentUnit;
-        if (self->slots[currentUnit4].bin2 > 0)
+        if (self->slots[self->currentUnit].bin2 > 0)
         {
-            self->slots[currentUnit4].tintR = 127.5f;
+            self->slots[self->currentUnit].tintR = 127.5f;
             self->slots[self->currentUnit].tintG = 80.0f;
             self->slots[self->currentUnit].tintB = 15.0f;
             self->slots[self->currentUnit].tintOn = 1;
-            int currentUnit5 = self->currentUnit;
-            self->slots[currentUnit5].bin2--;
+            self->slots[self->currentUnit].bin2--;
         }
-        int currentUnit5 = self->currentUnit;
-        if (self->slots[currentUnit5].timer0C > 0)
+        currentUnit = self->currentUnit;
+        if (self->slots[currentUnit].timer0C > 0)
         {
-            self->slots[currentUnit5].tintR = 47.0f;
+            self->slots[currentUnit].tintR = 47.0f;
             self->slots[self->currentUnit].tintG = 0.5f;
             self->slots[self->currentUnit].tintB = 63.75f;
             self->slots[self->currentUnit].tintOn = 1;
-            int currentUnit6 = self->currentUnit;
-            self->slots[currentUnit6].timer0C--;
-            int currentUnit7 = self->currentUnit;
-            if (!self->slots[currentUnit7].timer0C)
+            self->slots[self->currentUnit].timer0C--;
+            currentUnit = self->currentUnit;
+            if (!self->slots[currentUnit].timer0C)
             {
-                self->slots[currentUnit7].timer0C = 180;
-                int currentUnit8 = self->currentUnit;
-                Float maxLife = 0.1f * Float(self->slots[currentUnit8].maxLife);
-                self->slots[currentUnit8].life -= fptosi(maxLife);
+                self->slots[currentUnit].timer0C = 180;
+                currentUnit = self->currentUnit;
+                Float maxLife = 0.1f * Float(self->slots[currentUnit].maxLife);
+                self->slots[currentUnit].life -= fptosi(maxLife);
                 n = 1;
-                int currentUnit9 = self->currentUnit;
-                if (self->slots[currentUnit9].life <= 0)
+                if (self->slots[self->currentUnit].life <= 0)
                 {
-                    self->slots[currentUnit9].life = 0;
+                    self->slots[self->currentUnit].life = 0;
                     self->liveCount--;
                     n = 2;
                     CDngStatusData_AddKills(w.dunStatus);
                 }
-                int currentUnit10 = self->currentUnit;
-                self->units[currentUnit10].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit10]), out2);
+                currentUnit = self->currentUnit;
+                self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out2);
                 out2->y += self->units[self->currentUnit].charas[0].shopTalkScale;
                 int hitDmgVol = fptosi(maxLife);
                 HitValueEntry(w.dunHitValues, out2, hitDmgVol, 0, 0);
             }
         }
-        int currentUnit6 = self->currentUnit;
-        if (self->slots[currentUnit6].muteki > 0)
+        currentUnit = self->currentUnit;
+        if (self->slots[currentUnit].muteki > 0)
             return n;
-        self->slots[currentUnit6].wordE4 = 0;
+        self->slots[currentUnit].wordE4 = 0;
         int area = 0;
         int entry;
         int dmgId;
@@ -865,18 +812,18 @@ namespace dc::game
             if (area >= 16)
                 return n;
             loopTurned();
-            int currentUnit7 = self->currentUnit;
-            if (self->work[currentUnit7].used[area])
+            currentUnit = self->currentUnit;
+            if (self->work[currentUnit].used[area])
             {
-                Float frameFrom = self->work[currentUnit7].frameFrom[area];
+                Float frameFrom = self->work[currentUnit].frameFrom[area];
                 if (0.0f != frameFrom)
                 {
-                    Float motionFrame = self->units[currentUnit7].charas[0].motion.state.time;
-                    if (frameFrom >= motionFrame || self->work[currentUnit7].frameTo[area] < motionFrame)
+                    Float motionFrame = self->units[currentUnit].charas[0].motion.state.time;
+                    if (frameFrom >= motionFrame || self->work[currentUnit].frameTo[area] < motionFrame)
                         continue;
                 }
-                Float radius = self->work[currentUnit7].radius[area];
-                Pointer<FVector> spot = AddressOf(self, work[currentUnit7].pos[area]);
+                Float radius = self->work[currentUnit].radius[area];
+                Pointer<FVector> spot = AddressOf(self, work[currentUnit].pos[area]);
                 Pointer<CCollisionData> dunCollision = w.dunCollision;
                 entry = 0;
                 for (; turn(entry < 96); entry++)
@@ -893,20 +840,19 @@ namespace dc::game
                 int flag2 = 0;
                 if (entry != -1)
                 {
-                    Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                    int ownerUnit = dunCollision2->entries[entry].ownerUnit;
-                    int currentUnit8 = self->currentUnit;
-                    if (ownerUnit == currentUnit8)
+                    dunCollision = w.dunCollision;
+                    int ownerUnit = dunCollision->entries[entry].ownerUnit;
+                    int currentUnit2 = self->currentUnit;
+                    if (ownerUnit == currentUnit2)
                         flag2 = 1;
-                    if (ownerUnit != -1 && ownerUnit != currentUnit8)
+                    if (ownerUnit != -1 && ownerUnit != currentUnit2)
                     {
                         Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
-                        if (dunCollision2->entries[entry].attribute & 4096)
+                        if (dunCollision->entries[entry].attribute & 4096)
                         {
-                            int currentUnit9 = self->currentUnit;
-                            if (f < Float(self->slots[currentUnit9].statusChance) && !self->slots[currentUnit9].bin2)
+                            if (f < Float(self->slots[self->currentUnit].statusChance) && !self->slots[self->currentUnit].bin2)
                             {
-                                self->slots[currentUnit9].bin2 = 1800;
+                                self->slots[self->currentUnit].bin2 = 1800;
                                 self->slots[self->currentUnit].timer0C = 0;
                                 self->slots[self->currentUnit].timer14 = 0;
                                 SndSePlay(111, -1, 0);
@@ -919,44 +865,36 @@ namespace dc::game
                 {
                     for (int i = 0; turn(i < 3); i++)
                     {
-                        int currentUnit8 = self->currentUnit;
-                        if (self->guards[currentUnit8].used[i])
+                        int currentUnit2 = self->currentUnit;
+                        if (self->guards[currentUnit2].used[i])
                         {
-                            Float motionFrame = self->units[currentUnit8].charas[0].motion.state.time;
-                            if (self->guards[currentUnit8].frameFrom[i] <= motionFrame && self->guards[currentUnit8].frameTo[i] >= motionFrame)
+                            Float motionFrame = self->units[currentUnit2].charas[0].motion.state.time;
+                            if (self->guards[currentUnit2].frameFrom[i] <= motionFrame && self->guards[currentUnit2].frameTo[i] >= motionFrame)
                             {
-                                Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                                if (dunCollision2->entries[entry].kickBackKind == 2)
+                                dunCollision = w.dunCollision;
+                                if (dunCollision->entries[entry].kickBackKind == 2)
                                 {
-                                    self->units[currentUnit8].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit8]), out3);
-                                    sceVu0CopyVector(vector2, AddressOf(dunCollision2, entries[entry].kickBackX));
+                                    self->units[currentUnit2].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit2]), out3);
+                                    sceVu0CopyVector(vector2, AddressOf(dunCollision, entries[entry].kickBackX));
                                     out3->y = 0.0f;
                                     vector2->y = 0.0f;
-                                    int currentUnit9 = self->currentUnit;
-                                    sceVu0SubVector(AddressOf(self, slots[currentUnit9].vec170), out3, vector2);
-                                    int currentUnit10 = self->currentUnit;
-                                    int n5 = currentUnit10 * 5;
-                                    int direction = self.address + n5 * 80 + 0x1e540;
-                                    sceVu0Normalize(direction, direction);
-                                    int currentUnit11 = self->currentUnit;
-                                    self->slots[currentUnit11].push = 1.5f * dunCollision2->entries[entry].word90 * self->slots[currentUnit11].pushScale;
-                                    int currentUnit12 = self->currentUnit;
-                                    self->slots[currentUnit12].pushDecel = 1.5f * dunCollision2->entries[entry].word94 * self->slots[currentUnit12].pushScale;
+                                    sceVu0SubVector(AddressOf(self, slots[self->currentUnit].pushDirection), out3, vector2);
+                                    Pointer<FVector> knock = AddressOf(self, slots[self->currentUnit].pushDirection);
+                                    sceVu0Normalize(knock, knock);
+                                    self->slots[self->currentUnit].push = 1.5f * dunCollision->entries[entry].word90 * self->slots[self->currentUnit].pushScale;
+                                    self->slots[self->currentUnit].pushDecel = 1.5f * dunCollision->entries[entry].word94 * self->slots[self->currentUnit].pushScale;
                                 }
-                                Pointer<CCollisionData> dunCollision3 = w.dunCollision;
-                                int tagKind = dunCollision3->entries[entry].tagKind;
-                                if (!dunCollision3->entries[entry].tagId && (!tagKind || tagKind == 2 || tagKind == 4))
+                                int tagKind = w.dunCollision->entries[entry].tagKind;
+                                if (!w.dunCollision->entries[entry].tagId && (!tagKind || tagKind == 2 || tagKind == 4))
                                     SwordDmgCheck1.from(0x1dae9c, entry * 160)(0.1f, self->slots[self->currentUnit].half092);
-                                *direction3 = {0.0f, 2.5f, 0.0f, 1.0f};
-                                int currentUnit9 = self->currentUnit;
+                                *direction2 = {0.0f, 2.5f, 0.0f, 1.0f};
                                 int monDmgKind = w.monDmgKind;
-                                CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[currentUnit9].pos[area]), direction3, 2, 0.8f, 0.005f, 0.02f, 1.3f, 32, self->slots[currentUnit9].groundY);
-                                int currentUnit10 = self->currentUnit;
-                                int monDmgKind2 = w.monDmgKind;
-                                sceVu0CopyVector(HitPointMark + monDmgKind2, AddressOf(self, work[currentUnit10].pos[area]));
-                                HitPointMark[monDmgKind2].shown = 1;
-                                HitPointMark[monDmgKind2].blink = 0;
-                                HitPointMark[monDmgKind2].timer = 16;
+                                CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[self->currentUnit].pos[area]), direction2, 2, 0.8f, 0.005f, 0.02f, 1.3f, 32, self->slots[self->currentUnit].groundY);
+                                monDmgKind = w.monDmgKind;
+                                sceVu0CopyVector(HitPointMark + monDmgKind, AddressOf(self, work[self->currentUnit].pos[area]));
+                                HitPointMark[monDmgKind].shown = 1;
+                                HitPointMark[monDmgKind].blink = 0;
+                                HitPointMark[monDmgKind].timer = 16;
                                 SndSePlay(162, -1, 0);
                                 flag2 = 1;
                                 i = 3;
@@ -1005,97 +943,85 @@ namespace dc::game
             break;
         }
         self->slots[self->currentUnit].wordC8 = kind;
-        int currentUnit7 = self->currentUnit;
-        if (self->slots[currentUnit7].stealItem != -1 && self->work[currentUnit7].hitStatus & 128)
+        currentUnit = self->currentUnit;
+        if (self->slots[currentUnit].stealItem != -1 && self->work[currentUnit].hitStatus & 128)
         {
             Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
             if (fptosi(f) < 10 && !CDngStatusData_CheckItemGet(w.dunStatus, self->slots[self->currentUnit].stealItem))
             {
-                int currentUnit8 = self->currentUnit;
-                self->units[currentUnit8].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit8]), out4);
+                currentUnit = self->currentUnit;
+                self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out4);
                 out4->y += 12.0f;
                 CStealItem_Set(StealItem, out4, self->slots[self->currentUnit].stealItem);
                 self->slots[self->currentUnit].stealItem = -1;
             }
         }
-        int tagKind2 = w.dunCollision->entries[entry].tagKind;
-        if (!tagKind2 || tagKind2 == 2 || tagKind2 == 4)
+        if (!w.dunCollision->entries[entry].tagKind || w.dunCollision->entries[entry].tagKind == 2 || w.dunCollision->entries[entry].tagKind == 4)
             SwordDmgCheck1.from(0x1db390, entry * 160)(1.0f, self->slots[self->currentUnit].half092);
         n = 1;
         int flag2 = 0;
-        int dunNumber = w.dunNumber;
-        if (!dunNumber && w.dunStatus->floor == 14)
+        if (!w.dunNumber && w.dunStatus->floor == 14)
             flag2 = 1;
-        if ((dunNumber != 5 || w.dunStatus->floor != 24) && !flag2)
+        if ((w.dunNumber != 5 || w.dunStatus->floor != 24) && !flag2)
         {
             if (tagKind == 5 && w.dunCollision->entries[entry].tagId == 6)
                 n = 0;
             if (tagKind == 1)
                 n = 0;
         }
-        Pointer<CCollisionData> dunCollision3 = w.dunCollision;
-        if (dunCollision3->entries[entry].kickBackKind == 2)
+        dunCollision2 = w.dunCollision;
+        if (dunCollision2->entries[entry].kickBackKind == 2)
         {
-            int currentUnit8 = self->currentUnit;
-            self->units[currentUnit8].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit8]), out5);
-            sceVu0CopyVector(vector3, AddressOf(dunCollision3, entries[entry].kickBackX));
+            currentUnit = self->currentUnit;
+            self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out5);
+            sceVu0CopyVector(vector3, AddressOf(dunCollision2, entries[entry].kickBackX));
             out5->y = 0.0f;
             vector3->y = 0.0f;
-            int currentUnit9 = self->currentUnit;
-            sceVu0SubVector(AddressOf(self, slots[currentUnit9].vec170), out5, vector3);
-            int currentUnit10 = self->currentUnit;
-            int n4 = currentUnit10 * 5;
-            int direction = self.address + n4 * 80 + 0x1e540;
-            sceVu0Normalize(direction, direction);
-            int currentUnit11 = self->currentUnit;
-            self->slots[currentUnit11].push = dunCollision3->entries[entry].word90 * self->slots[currentUnit11].pushScale;
-            int currentUnit12 = self->currentUnit;
-            self->slots[currentUnit12].pushDecel = dunCollision3->entries[entry].word94 * self->slots[currentUnit12].pushScale;
+            sceVu0SubVector(AddressOf(self, slots[self->currentUnit].pushDirection), out5, vector3);
+            Pointer<FVector> knock = AddressOf(self, slots[self->currentUnit].pushDirection);
+            sceVu0Normalize(knock, knock);
+            self->slots[self->currentUnit].push = dunCollision2->entries[entry].word90 * self->slots[self->currentUnit].pushScale;
+            self->slots[self->currentUnit].pushDecel = dunCollision2->entries[entry].word94 * self->slots[self->currentUnit].pushScale;
         }
-        *direction4 = {0.0f, 1.1f, 0.0f, 1.0f};
-        int currentUnit8 = self->currentUnit;
+        *direction3 = {0.0f, 1.1f, 0.0f, 1.0f};
         int monDmgKind = w.monDmgKind;
-        CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[currentUnit8].pos[area]), direction4, 0, 0.5f, 0.01f, 0.02f, 1.0f, 32, self->slots[currentUnit8].groundY);
-        int currentUnit9 = self->currentUnit;
-        int monDmgKind2 = w.monDmgKind;
-        sceVu0CopyVector(HitPointMark + monDmgKind2, AddressOf(self, work[currentUnit9].pos[area]));
-        HitPointMark[monDmgKind2].shown = 1;
-        HitPointMark[monDmgKind2].blink = 0;
-        HitPointMark[monDmgKind2].timer = 16;
-        int monDmgKind3 = w.monDmgKind;
-        if (monDmgKind3 == 15)
+        CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[self->currentUnit].pos[area]), direction3, 0, 0.5f, 0.01f, 0.02f, 1.0f, 32, self->slots[self->currentUnit].groundY);
+        currentUnit = self->currentUnit;
+        monDmgKind = w.monDmgKind;
+        sceVu0CopyVector(HitPointMark + monDmgKind, AddressOf(self, work[currentUnit].pos[area]));
+        HitPointMark[monDmgKind].shown = 1;
+        HitPointMark[monDmgKind].blink = 0;
+        HitPointMark[monDmgKind].timer = 16;
+        if (w.monDmgKind == 15)
             w.monDmgKind = 0;
         else
-            w.monDmgKind = monDmgKind3 + 1;
+            w.monDmgKind++;
         if (int(kind.address) < 5)
         {
-            Pointer<CDngStatusData> dunStatus = w.dunStatus;
-            int weaponSlots = dunStatus->weaponSlots[tagKind];
-            Float f = Float(Pointer<WeaponHave>(dunStatus->charaWeapons[tagKind].weapons[weaponSlots].element)->elementValues[int(AddressOf(dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]);
+            int weaponSlots = w.dunStatus->weaponSlots[tagKind];
+            Float f = Float(Pointer<WeaponHave>(w.dunStatus->charaWeapons[tagKind].weapons[weaponSlots].element)->elementValues[int(AddressOf(w.dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]);
             if (!w.monDmgStaticSet)
             {
                 w.monDmgStatic = 0;
                 w.monDmgStaticSet = 1;
             }
-            int currentUnit10 = self->currentUnit;
-            Pointer<FMatrix> anchor = AddressOf(self, work[currentUnit10].pos[area]).as<FMatrix>();
+            Pointer<FMatrix> anchor = AddressOf(self, work[self->currentUnit].pos[area]).as<FMatrix>();
             int monDmgStatic = w.monDmgStatic;
-            CWeaponElement_Set(CWeaponElFx + monDmgStatic * 1984, anchor, anchor, f, kind.address, self->slots[currentUnit10].radius);
-            int monDmgStatic2 = w.monDmgStatic;
-            if (monDmgStatic2 >= 3)
+            CWeaponElement_Set(CWeaponElFx + monDmgStatic * 1984, anchor, anchor, f, kind.address, self->slots[self->currentUnit].radius);
+            monDmgStatic = w.monDmgStatic;
+            if (monDmgStatic >= 3)
                 w.monDmgStatic = 0;
             else
-                w.monDmgStatic = monDmgStatic2 + 1;
+                w.monDmgStatic = monDmgStatic + 1;
         }
         Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
         if (self->work[self->currentUnit].hitStatus & 32)
         {
             if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f)
             {
-                int currentUnit10 = self->currentUnit;
-                if (f < Float(self->slots[currentUnit10].statusChance))
+                if (f < Float(self->slots[self->currentUnit].statusChance))
                 {
-                    self->slots[currentUnit10].timer0C = 180;
+                    self->slots[self->currentUnit].timer0C = 180;
                     self->slots[self->currentUnit].timer14 = 0;
                     goto L2;
                 }
@@ -1108,15 +1034,14 @@ namespace dc::game
         {
             if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f)
             {
-                int currentUnit10 = self->currentUnit;
-                if (f < Float(self->slots[currentUnit10].statusChance))
+                if (f < Float(self->slots[self->currentUnit].statusChance))
                 {
-                    if (self->slots[currentUnit10].timer08 > 0)
+                    if (self->slots[self->currentUnit].timer08 > 0)
                     {
-                        self->slots[currentUnit10].timer08 = 0;
+                        self->slots[self->currentUnit].timer08 = 0;
                         goto L3;
                     }
-                    self->slots[currentUnit10].timer08 = 300;
+                    self->slots[self->currentUnit].timer08 = 300;
                     self->slots[self->currentUnit].timer0C = 0;
                     self->slots[self->currentUnit].timer14 = 0;
                     self->slots[self->currentUnit].bin2 = 0;
@@ -1128,20 +1053,18 @@ namespace dc::game
                 flag = 1;
         }
     L3:
-        int currentUnit10 = self->currentUnit;
-        int statusChance = self->slots[currentUnit10].statusChance;
-        Float f2;
-        if (!statusChance)
-            f2 = 100.0f;
+        currentUnit = self->currentUnit;
+        if (!self->slots[currentUnit].statusChance)
+            f = 100.0f;
         else
-            f2 = 0.0f;
+            f = 0.0f;
         if (dunCollision->entries[entry].attribute & 512)
         {
-            if (f2 < Float(statusChance))
+            if (f < Float(self->slots[currentUnit].statusChance))
             {
-                if (!self->slots[currentUnit10].timer08 && !self->slots[currentUnit10].bin2)
+                if (!self->slots[currentUnit].timer08 && !self->slots[currentUnit].bin2)
                 {
-                    self->slots[currentUnit10].timer0C = 180;
+                    self->slots[currentUnit].timer0C = 180;
                     self->slots[self->currentUnit].timer14 = 0;
                 }
             }
@@ -1150,133 +1073,130 @@ namespace dc::game
         }
         if (dunCollision->entries[entry].attribute & 256)
         {
-            int currentUnit11 = self->currentUnit;
-            if (f2 < Float(self->slots[currentUnit11].statusChance))
+            if (f < Float(self->slots[self->currentUnit].statusChance))
             {
-                if (self->slots[currentUnit11].timer08 <= 0)
+                if (self->slots[self->currentUnit].timer08 <= 0)
                 {
-                    self->slots[currentUnit11].timer08 = 300;
+                    self->slots[self->currentUnit].timer08 = 300;
                     self->slots[self->currentUnit].timer0C = 0;
                     self->slots[self->currentUnit].timer14 = 0;
                     self->slots[self->currentUnit].bin2 = 0;
                     self->slots[self->currentUnit].move = 0.0f;
                 }
                 else
-                    self->slots[currentUnit11].timer08 = 0;
+                    self->slots[self->currentUnit].timer08 = 0;
             }
             else if (tagKind == -1)
                 flag = 1;
         }
         if (dunCollision->entries[entry].attribute & 2048)
         {
-            int currentUnit11 = self->currentUnit;
-            if (f2 < Float(self->slots[currentUnit11].statusChance))
+            currentUnit = self->currentUnit;
+            if (f < Float(self->slots[currentUnit].statusChance))
             {
-                if (!self->slots[currentUnit11].timer08 && !self->slots[currentUnit11].timer0C && !self->slots[currentUnit11].bin2)
-                    self->slots[currentUnit11].timer14 = 180;
+                if (!self->slots[currentUnit].timer08 && !self->slots[currentUnit].timer0C && !self->slots[currentUnit].bin2)
+                    self->slots[currentUnit].timer14 = 180;
             }
             else if (tagKind == -1)
                 flag = 1;
         }
-        Float f3 = Float(dunCollision3->entries[entry].word34);
+        f = Float(dunCollision2->entries[entry].word34);
         if (tagKind == 1 || tagKind == 3 || tagKind == 5)
         {
             sceVu0CopyVector(vector4, AddressOf(CharaMain, position));
-            Float distVector = DistVector2(vector4, AddressOf(dunCollision3, entries[entry]));
+            Float distVector = DistVector2(vector4, AddressOf(dunCollision2, entries[entry]));
             if (distVector <= 20.0f)
             {
-                f3 *= 1.5f;
+                f *= 1.5f;
                 printf(0x29cf78 /* "c_dist = %.3f\n" */, Double(1.5));
             }
             if (distVector >= 50.0f)
             {
-                Float f4 = (100.0f - (distVector - 50.0f)) / 100.0f;
-                if (f4 < 0.5f)
-                    f4 = 0.5f;
-                f3 *= f4;
-                printf(0x29cf78 /* "c_dist = %.3f\n" */, Double(f4));
+                Float f2 = (100.0f - (distVector - 50.0f)) / 100.0f;
+                if (f2 < 0.5f)
+                    f2 = 0.5f;
+                f *= f2;
+                printf(0x29cf78 /* "c_dist = %.3f\n" */, Double(f2));
             }
         }
-        uint32_t currentUnit11 = self->currentUnit;
-        Float half = Float(self->slots[int(currentUnit11)].half090);
+        uint32_t currentUnit2 = self->currentUnit;
+        Float half = Float(self->slots[int(currentUnit2)].half090);
         if (tagKind == 3)
             half /= 2.0f;
-        Float f4 = f3 - half;
-        if (f4 <= 0.0f)
-            f4 = 1.0f;
+        f -= half;
+        if (f <= 0.0f)
+            f = 1.0f;
         if (attribute)
         {
-            Float f5 = f4;
-            Float f6 = 0.0f;
+            Float f2 = f;
+            Float f3 = 0.0f;
             if (tagKind != -1)
             {
-                Pointer<CDngStatusData> dunStatus = w.dunStatus;
-                int weaponSlots = dunStatus->weaponSlots[tagKind];
-                f6 = f4 * (0.005f * Float(dunStatus->charaWeapons[tagKind].weapons[weaponSlots].magic) + 0.004f * Float(kind->elementValues[int(AddressOf(dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]));
+                int weaponSlots = w.dunStatus->weaponSlots[tagKind];
+                f3 = f * (0.005f * Float(w.dunStatus->charaWeapons[tagKind].weapons[weaponSlots].magic) + 0.004f * Float(kind->elementValues[int(AddressOf(w.dunStatus, charaWeapons[tagKind].weapons[weaponSlots]).address)]));
             }
-            f4 = (f4 + f6) * (0.01f * Float(self->slots[int(currentUnit11)].halves02A[kind.address]));
-            if (f4 <= 0.0f && f5 > 0.0f)
+            f = (f + f3) * (0.01f * Float(self->slots[int(currentUnit2)].halves02A[kind.address]));
+            if (f <= 0.0f && f2 > 0.0f)
                 flag = 1;
         }
-        int word64 = dunCollision3->entries[entry].word64;
-        if (word64)
-            f4 += f4 * (0.015f * Float(int8_t(*Pointer<uint8_t>(word64 + self->slots[int(currentUnit11)].half028))));
+        int word = dunCollision2->entries[entry].word64;
+        if (word)
+            f += f * (0.015f * Float(int8_t(*Pointer<uint8_t>(word + self->slots[int(currentUnit2)].half028))));
         if (tagKind != -1)
         {
-            Float f5 = f4;
-            f4 = f4 / 100.0f * Float(self->work[int(currentUnit11)].charRate[area * 6 + tagKind]);
-            if (f4 <= 0.0f)
-                f4 = 0.0f;
-            if (f4 <= 0.0f && f5 > 0.0f)
+            Float f2 = f;
+            f = f / 100.0f * Float(self->work[int(currentUnit2)].charRate[area * 6 + tagKind]);
+            if (f <= 0.0f)
+                f = 0.0f;
+            if (f <= 0.0f && f2 > 0.0f)
                 flag = 1;
         }
-        int word68 = w.dunCollision->entries[entry].word68;
-        if (word68 != -1 && self->slots[int(currentUnit11)].half028 != word68)
+        word = w.dunCollision->entries[entry].word68;
+        if (word != -1 && self->slots[int(currentUnit2)].half028 != word)
         {
-            f4 = 0.0f;
+            f = 0.0f;
             flag = 1;
         }
-        if (self->slots[int(currentUnit11)].bin2 > 0)
-            f4 /= 2.0f;
+        if (self->slots[int(currentUnit2)].bin2 > 0)
+            f /= 2.0f;
         if (tagKind == -1)
-            f4 *= 0.01f * Float(self->slots[int(currentUnit11)].half0DC);
-        if (f4 <= 0.0f)
-            f4 = 0.0f;
-        int n6 = fptosi(f4);
-        int i = n6;
-        if (f4 - Float(n6) > 0.0f)
+            f *= 0.01f * Float(self->slots[int(currentUnit2)].half0DC);
+        if (f <= 0.0f)
+            f = 0.0f;
+        int n2 = fptosi(f);
+        int i = n2;
+        if (f - Float(n2) > 0.0f)
             i++;
-        if (self->work[int(currentUnit11)].hitStatus & 1024 && f4 >= 100.0f)
+        if (self->work[int(currentUnit2)].hitStatus & 1024 && f >= 100.0f)
         {
             uint32_t dunStatus = w.dunStatus.address;
             if (int16_t(*Pointer<uint16_t>(tagKind * 2 + dunStatus + 18)) > 0)
             {
-                Float f5 = 0.01f * f4;
-                fptosi(f5);
-                CUserStatus_AddNowLife(dunStatus, tagKind, int16_t(fptosi(f5)), 255.0f);
+                f = 0.01f * f;
+                fptosi(f);
+                CUserStatus_AddNowLife(dunStatus, tagKind, int16_t(fptosi(f)), 255.0f);
             }
         }
-        int currentUnit12 = self->currentUnit;
-        if (self->work[currentUnit12].hitStatus & 4096 && self->slots[currentUnit12].half040 != 2 && 100.0f * Float(rand()) / 2.1474836e+09f < 1.0f)
+        currentUnit = self->currentUnit;
+        if (self->work[currentUnit].hitStatus & 4096 && self->slots[currentUnit].half040 != 2 && 100.0f * Float(rand()) / 2.1474836e+09f < 1.0f)
             i = self->slots[self->currentUnit].life;
         if (i > 0 && (!tagKind || tagKind == 2 || tagKind == 4) && int(kind.address) >= 0 && int(kind.address) < 5)
             SndSePlay(int(AddressOf(kind, attach[1].vsValues[8]).address), -1, 0);
         btActStatus().wordA8 = tagKind;
-        int currentUnit13 = self->currentUnit;
-        int life = self->slots[currentUnit13].life;
+        currentUnit = self->currentUnit;
+        int life = self->slots[currentUnit].life;
         int hitDmgVol = portSite(0x1dc3f4, {{2, life}, {20, i}}, 20);
-        self->slots[currentUnit13].life = life - hitDmgVol;
-        int currentUnit14 = self->currentUnit;
-        if (self->slots[currentUnit14].life <= 0)
+        self->slots[currentUnit].life = life - hitDmgVol;
+        currentUnit = self->currentUnit;
+        if (self->slots[currentUnit].life <= 0)
         {
-            self->slots[currentUnit14].killedBy = tagKind;
+            self->slots[currentUnit].killedBy = tagKind;
             self->slots[self->currentUnit].life = 0;
             self->liveCount--;
             n = 2;
             CDngStatusData_AddKills.from(0x1dc484, self.address, tagKind)(w.dunStatus);
-            int currentUnit15 = self->currentUnit;
-            if (self->slots[currentUnit15].half0F6 != -1)
-                self->slots[currentUnit15].half0F8 = 1;
+            if (self->slots[self->currentUnit].half0F6 != -1)
+                self->slots[self->currentUnit].half0F8 = 1;
         }
         if (!flag)
         {
@@ -1286,14 +1206,12 @@ namespace dc::game
             self->slots[self->currentUnit].pallet = 1;
             self->slots[self->currentUnit].pulseStep = 0.08f;
             self->slots[self->currentUnit].pulse = 0.0f;
-            int currentUnit15 = self->currentUnit;
-            HitValueEntry(w.dunHitValues, AddressOf(self, work[currentUnit15].pos[area]), hitDmgVol, 0, 0);
+            HitValueEntry(w.dunHitValues, AddressOf(self, work[self->currentUnit].pos[area]), hitDmgVol, 0, 0);
             SndSePlay(160, -1, 0);
         }
         else
         {
-            int currentUnit15 = self->currentUnit;
-            HitValueEntry(w.dunHitValues, AddressOf(self, work[currentUnit15].pos[area]), 0, -1, 0);
+            HitValueEntry(w.dunHitValues, AddressOf(self, work[self->currentUnit].pos[area]), 0, -1, 0);
             self->slots[self->currentUnit].flashR = 255.0f;
             self->slots[self->currentUnit].flashG = 255.0f;
             self->slots[self->currentUnit].flashB = 255.0f;
@@ -1302,9 +1220,8 @@ namespace dc::game
             self->slots[self->currentUnit].pulse = 0.0f;
             SndSePlay(159, -1, 0);
         }
-        Pointer<CCollisionData> dunCollision4 = w.dunCollision;
-        if (dunCollision4->entries[entry].targetMask != 3)
-            dunCollision4->used[entry] = 0;
+        if (w.dunCollision->entries[entry].targetMask != 3)
+            w.dunCollision->used[entry] = 0;
         if (n == 2)
             return 2;
         return n;
@@ -1314,26 +1231,24 @@ namespace dc::game
     DC_FUNCTION(0x1d6fa0, "CheckPosition__11CRandomItemFv", int, CRandomItem_CheckPosition, (Pointer<CRandomItem> self))
     {
         Frame<0xd0> frame;
-        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> vector(frame + 0xc0);
         World &w = world();
         int hitDmgVol = 0;
-        sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         for (int getError = 0; turn(getError < 32); getError++)
         {
             if (self->kinds[getError] != -1 && self->states[getError] == 1)
             {
-                Pointer<FVector> vector = AddressOf(self, places[getError]);
-                self->dists[getError] = DistVector2(vector, vector2);
+                self->dists[getError] = DistVector2(AddressOf(self, places[getError]), vector);
                 if (self->getErrors[getError] > 0 && self->dists[getError] >= 8.5f)
                     self->getErrors[getError] = 0;
                 if (!self->getErrors[getError] && self->dists[getError] <= 5.0f)
                 {
                     if (self->amounts[getError] == -1)
                     {
-                        int itemNos = self->itemNos[getError];
-                        if (itemNos != -1)
+                        if (self->itemNos[getError] != -1)
                         {
-                            int itemGet = CDngStatusData_CheckItemGet(w.dunStatus, itemNos);
+                            int itemGet = CDngStatusData_CheckItemGet(w.dunStatus, self->itemNos[getError]);
                             if (itemGet)
                             {
                                 self->getErrors[getError] = itemGet;
@@ -1349,7 +1264,7 @@ namespace dc::game
                         SndSePlay(223, -1, 0);
                     hitDmgVol += self->amounts[getError];
                     self->places[getError].y += 5.0f;
-                    HitValueEntry(w.dunHitValues, vector, hitDmgVol, 1, 0);
+                    HitValueEntry(w.dunHitValues, AddressOf(self, places[getError]), hitDmgVol, 1, 0);
                     self->places[getError].y -= 5.0f;
                 }
             }
@@ -1406,10 +1321,9 @@ namespace dc::game
             Float f = 3200.0f;
             for (int i3 = 0; turn(i3 < i); i3++)
             {
-                int inView = checkViewLevelFrame->inView[i3];
-                if (inView != -1)
+                if (checkViewLevelFrame->inView[i3] != -1)
                 {
-                    Float viewDistance = self->slots[inView].viewDistance;
+                    Float viewDistance = self->slots[checkViewLevelFrame->inView[i3]].viewDistance;
                     if (f > viewDistance)
                     {
                         f = viewDistance;
@@ -1535,153 +1449,147 @@ namespace dc::game
         if (currentUnit == -1)
             return;
         self->allocs[currentUnit]->used = 0;
-        int currentUnit2 = self->currentUnit;
-        BtSetEventScript(AddressOf(self, scripts[currentUnit2]), self->baseData[baseModel], self->allocs[currentUnit2]);
-        int currentUnit3 = self->currentUnit;
-        CObject_assign(AddressOf(self, units[currentUnit3]), AddressOf(self, baseModels[baseModel]));
-        self->units[currentUnit3].charas[0].bodyRadius = self->baseModels[baseModel].charas[0].bodyRadius;
-        self->units[currentUnit3].charas[0].shopTalkScale = self->baseModels[baseModel].charas[0].shopTalkScale;
-        self->units[currentUnit3].charas[0].bodySizeC = self->baseModels[baseModel].charas[0].bodySizeC;
-        self->units[currentUnit3].charas[0].rootFrame = self->baseModels[baseModel].charas[0].rootFrame;
-        self->units[currentUnit3].charas[0].partFrame = self->baseModels[baseModel].charas[0].partFrame;
-        Float texName1 = asFloat(self->baseModels[baseModel].charas[0].texName1);
+        BtSetEventScript(AddressOf(self, scripts[self->currentUnit]), self->baseData[baseModel], self->allocs[self->currentUnit]);
+        currentUnit = self->currentUnit;
+        CObject_assign(AddressOf(self, units[currentUnit]), AddressOf(self, baseModels[baseModel]));
+        self->units[currentUnit].charas[0].bodyRadius = self->baseModels[baseModel].charas[0].bodyRadius;
+        self->units[currentUnit].charas[0].shopTalkScale = self->baseModels[baseModel].charas[0].shopTalkScale;
+        self->units[currentUnit].charas[0].bodySizeC = self->baseModels[baseModel].charas[0].bodySizeC;
+        self->units[currentUnit].charas[0].rootFrame = self->baseModels[baseModel].charas[0].rootFrame;
+        self->units[currentUnit].charas[0].partFrame = self->baseModels[baseModel].charas[0].partFrame;
+        Float texName = asFloat(self->baseModels[baseModel].charas[0].texName1);
         Float texName2 = asFloat(self->baseModels[baseModel].charas[0].texName2);
         Float texName3 = asFloat(self->baseModels[baseModel].charas[0].texName3);
-        self->units[currentUnit3].charas[0].texName0 = self->baseModels[baseModel].charas[0].texName0;
-        self->units[currentUnit3].charas[0].texName1 = texName1.bits;
-        self->units[currentUnit3].charas[0].texName2 = texName2.bits;
-        self->units[currentUnit3].charas[0].texName3 = texName3.bits;
-        self->units[currentUnit3].charas[0].infoCopy = self->baseModels[baseModel].charas[0].infoCopy;
-        self->units[currentUnit3].charas[0].infoSize = self->baseModels[baseModel].charas[0].infoSize;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].texAnime), AddressOf(self, baseModels[baseModel].charas[0].texAnime), 496, 8);
-        self->units[currentUnit3].charas[0].frameData = self->baseModels[baseModel].charas[0].frameData;
-        self->units[currentUnit3].charas[0].shadowFrameData = self->baseModels[baseModel].charas[0].shadowFrameData;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motion), AddressOf(self, baseModels[baseModel].charas[0].motion), 128, 32);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].shadowMotion), AddressOf(self, baseModels[baseModel].charas[0].shadowMotion), 128, 32);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motionKeyStart[0]), AddressOf(self, baseModels[baseModel].charas[0].motionKeyStart[0]), 32, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motionKeyEnd[0]), AddressOf(self, baseModels[baseModel].charas[0].motionKeyEnd[0]), 32, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motions), AddressOf(self, baseModels[baseModel].charas[0].motions), 1024, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].shadowMotions), AddressOf(self, baseModels[baseModel].charas[0].shadowMotions), 1024, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motionTypes[0]), AddressOf(self, baseModels[baseModel].charas[0].motionTypes[0]), 32, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].shadowMotionTypes[0]), AddressOf(self, baseModels[baseModel].charas[0].shadowMotionTypes[0]), 32, 8);
-        self->units[currentUnit3].charas[0].motionOverride = self->baseModels[baseModel].charas[0].motionOverride;
-        self->units[currentUnit3].charas[0].motionFlags = self->baseModels[baseModel].charas[0].motionFlags;
-        self->units[currentUnit3].charas[0].motionNo = self->baseModels[baseModel].charas[0].motionNo;
-        self->units[currentUnit3].charas[0].wordC6C = self->baseModels[baseModel].charas[0].wordC6C;
-        self->units[currentUnit3].charas[0].motionState = self->baseModels[baseModel].charas[0].motionState;
-        self->units[currentUnit3].charas[0].cloths = self->baseModels[baseModel].charas[0].cloths;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].clothSlots[0]), AddressOf(self, baseModels[baseModel].charas[0].clothSlots[0]), 32, 8);
-        self->units[currentUnit3].charas[0].clothWind = self->baseModels[baseModel].charas[0].clothWind;
-        self->units[currentUnit3].charas[0].lightDim = self->baseModels[baseModel].charas[0].lightDim;
-        self->units[currentUnit3].charas[0].tintTarget = self->baseModels[baseModel].charas[0].tintTarget;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].tintColors[0]), AddressOf(self, baseModels[baseModel].charas[0].tintColors[0]), 32, 8);
+        self->units[currentUnit].charas[0].texName0 = self->baseModels[baseModel].charas[0].texName0;
+        self->units[currentUnit].charas[0].texName1 = texName.bits;
+        self->units[currentUnit].charas[0].texName2 = texName2.bits;
+        self->units[currentUnit].charas[0].texName3 = texName3.bits;
+        self->units[currentUnit].charas[0].infoCopy = self->baseModels[baseModel].charas[0].infoCopy;
+        self->units[currentUnit].charas[0].infoSize = self->baseModels[baseModel].charas[0].infoSize;
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].texAnime), AddressOf(self, baseModels[baseModel].charas[0].texAnime), 496, 8);
+        self->units[currentUnit].charas[0].frameData = self->baseModels[baseModel].charas[0].frameData;
+        self->units[currentUnit].charas[0].shadowFrameData = self->baseModels[baseModel].charas[0].shadowFrameData;
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].motion), AddressOf(self, baseModels[baseModel].charas[0].motion), 128, 32);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].shadowMotion), AddressOf(self, baseModels[baseModel].charas[0].shadowMotion), 128, 32);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].motionKeyStart[0]), AddressOf(self, baseModels[baseModel].charas[0].motionKeyStart[0]), 32, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].motionKeyEnd[0]), AddressOf(self, baseModels[baseModel].charas[0].motionKeyEnd[0]), 32, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].motions), AddressOf(self, baseModels[baseModel].charas[0].motions), 1024, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].shadowMotions), AddressOf(self, baseModels[baseModel].charas[0].shadowMotions), 1024, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].motionTypes[0]), AddressOf(self, baseModels[baseModel].charas[0].motionTypes[0]), 32, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].shadowMotionTypes[0]), AddressOf(self, baseModels[baseModel].charas[0].shadowMotionTypes[0]), 32, 8);
+        self->units[currentUnit].charas[0].motionOverride = self->baseModels[baseModel].charas[0].motionOverride;
+        self->units[currentUnit].charas[0].motionFlags = self->baseModels[baseModel].charas[0].motionFlags;
+        self->units[currentUnit].charas[0].motionNo = self->baseModels[baseModel].charas[0].motionNo;
+        self->units[currentUnit].charas[0].wordC6C = self->baseModels[baseModel].charas[0].wordC6C;
+        self->units[currentUnit].charas[0].motionState = self->baseModels[baseModel].charas[0].motionState;
+        self->units[currentUnit].charas[0].cloths = self->baseModels[baseModel].charas[0].cloths;
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].clothSlots[0]), AddressOf(self, baseModels[baseModel].charas[0].clothSlots[0]), 32, 8);
+        self->units[currentUnit].charas[0].clothWind = self->baseModels[baseModel].charas[0].clothWind;
+        self->units[currentUnit].charas[0].lightDim = self->baseModels[baseModel].charas[0].lightDim;
+        self->units[currentUnit].charas[0].tintTarget = self->baseModels[baseModel].charas[0].tintTarget;
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].tintColors[0]), AddressOf(self, baseModels[baseModel].charas[0].tintColors[0]), 32, 8);
         Float tint = self->baseModels[baseModel].charas[0].tint[1];
         Float tint2 = self->baseModels[baseModel].charas[0].tint[2];
         Float tint3 = self->baseModels[baseModel].charas[0].tint[3];
-        self->units[currentUnit3].charas[0].tint[0] = self->baseModels[baseModel].charas[0].tint[0];
-        self->units[currentUnit3].charas[0].tint[1] = tint;
-        self->units[currentUnit3].charas[0].tint[2] = tint2;
-        self->units[currentUnit3].charas[0].tint[3] = tint3;
+        self->units[currentUnit].charas[0].tint[0] = self->baseModels[baseModel].charas[0].tint[0];
+        self->units[currentUnit].charas[0].tint[1] = tint;
+        self->units[currentUnit].charas[0].tint[2] = tint2;
+        self->units[currentUnit].charas[0].tint[3] = tint3;
         Float ambientAddG = self->baseModels[baseModel].charas[0].ambientAddG;
         Float ambientAddB = self->baseModels[baseModel].charas[0].ambientAddB;
         Float ambientAlpha = self->baseModels[baseModel].charas[0].ambientAlpha;
-        self->units[currentUnit3].charas[0].ambientAddR = self->baseModels[baseModel].charas[0].ambientAddR;
-        self->units[currentUnit3].charas[0].ambientAddG = ambientAddG;
-        self->units[currentUnit3].charas[0].ambientAddB = ambientAddB;
-        self->units[currentUnit3].charas[0].ambientAlpha = ambientAlpha;
-        Float wordCF4 = asFloat(self->baseModels[baseModel].charas[0].wordCF4);
-        Float wordCF8 = asFloat(self->baseModels[baseModel].charas[0].wordCF8);
+        self->units[currentUnit].charas[0].ambientAddR = self->baseModels[baseModel].charas[0].ambientAddR;
+        self->units[currentUnit].charas[0].ambientAddG = ambientAddG;
+        self->units[currentUnit].charas[0].ambientAddB = ambientAddB;
+        self->units[currentUnit].charas[0].ambientAlpha = ambientAlpha;
+        Float wordCF = asFloat(self->baseModels[baseModel].charas[0].wordCF4);
+        Float wordCF2 = asFloat(self->baseModels[baseModel].charas[0].wordCF8);
         Float lightScaleMin = self->baseModels[baseModel].charas[0].lightScaleMin;
-        self->units[currentUnit3].charas[0].lightScale = self->baseModels[baseModel].charas[0].lightScale;
-        self->units[currentUnit3].charas[0].wordCF4 = wordCF4.bits;
-        self->units[currentUnit3].charas[0].wordCF8 = wordCF8.bits;
-        self->units[currentUnit3].charas[0].lightScaleMin = lightScaleMin;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].pointLights[0]), AddressOf(self, baseModels[baseModel].charas[0].pointLights[0]), 96, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].footSounds[0]), AddressOf(self, baseModels[baseModel].charas[0].footSounds[0]), 120, 8);
-        self->units[currentUnit3].charas[0].footSoundId = self->baseModels[baseModel].charas[0].footSoundId;
-        self->units[currentUnit3].charas[0].footSoundOn = self->baseModels[baseModel].charas[0].footSoundOn;
-        self->units[currentUnit3].charas[0].footSoundWait = self->baseModels[baseModel].charas[0].footSoundWait;
-        self->units[currentUnit3].charas[0].eventsOn = self->baseModels[baseModel].charas[0].eventsOn;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].events[0]), AddressOf(self, baseModels[baseModel].charas[0].events[0]), 640, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].slots1068[0]), AddressOf(self, baseModels[baseModel].charas[0].slots1068[0]), 320, 8);
-        int currentUnit4 = self->currentUnit;
-        self->units[currentUnit4].charas[0].motionTypes[0] = AddressOf(self, units[currentUnit4].charas[0].motion);
-        int currentUnit5 = self->currentUnit;
-        self->units[currentUnit5].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit5]), vector);
-        int currentUnit6 = self->currentUnit;
-        self->units[currentUnit6].charas[0].vtable->setRotationXyz(AddressOf(self, units[currentUnit6]), 0.0f, 0.0f, 0.0f);
-        Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        if (dunStatus->dungeon == 3 && dunStatus->floor == 17 && self->currentUnit == 1)
+        self->units[currentUnit].charas[0].lightScale = self->baseModels[baseModel].charas[0].lightScale;
+        self->units[currentUnit].charas[0].wordCF4 = wordCF.bits;
+        self->units[currentUnit].charas[0].wordCF8 = wordCF2.bits;
+        self->units[currentUnit].charas[0].lightScaleMin = lightScaleMin;
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].pointLights[0]), AddressOf(self, baseModels[baseModel].charas[0].pointLights[0]), 96, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].footSounds[0]), AddressOf(self, baseModels[baseModel].charas[0].footSounds[0]), 120, 8);
+        self->units[currentUnit].charas[0].footSoundId = self->baseModels[baseModel].charas[0].footSoundId;
+        self->units[currentUnit].charas[0].footSoundOn = self->baseModels[baseModel].charas[0].footSoundOn;
+        self->units[currentUnit].charas[0].footSoundWait = self->baseModels[baseModel].charas[0].footSoundWait;
+        self->units[currentUnit].charas[0].eventsOn = self->baseModels[baseModel].charas[0].eventsOn;
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].events[0]), AddressOf(self, baseModels[baseModel].charas[0].events[0]), 640, 8);
+        copyBlock(AddressOf(self, units[currentUnit].charas[0].slots1068[0]), AddressOf(self, baseModels[baseModel].charas[0].slots1068[0]), 320, 8);
+        self->units[self->currentUnit].charas[0].motionTypes[0] = AddressOf(self, units[self->currentUnit].charas[0].motion);
+        currentUnit = self->currentUnit;
+        self->units[currentUnit].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit]), vector);
+        currentUnit = self->currentUnit;
+        self->units[currentUnit].charas[0].vtable->setRotationXyz(AddressOf(self, units[currentUnit]), 0.0f, 0.0f, 0.0f);
+        if (w.dunStatus->dungeon == 3 && w.dunStatus->floor == 17 && self->currentUnit == 1)
             InitBee(self->units[1].charas[0].rootFrame, 15);
         self->slots[self->currentUnit].partCount = 0;
         for (int partName = 0; turn(partName < 3); partName++)
         {
             if (self->params[baseModel].partNames[partName].name[0])
             {
-                int currentUnit7 = self->currentUnit;
-                CObject_assign(AddressOf(self, units[currentUnit7].charas[partName + 1]), AddressOf(self, baseModels[baseModel].charas[partName + 1]));
-                self->units[currentUnit7].charas[partName + 1].bodyRadius = self->baseModels[baseModel].charas[partName + 1].bodyRadius;
-                self->units[currentUnit7].charas[partName + 1].shopTalkScale = self->baseModels[baseModel].charas[partName + 1].shopTalkScale;
-                self->units[currentUnit7].charas[partName + 1].bodySizeC = self->baseModels[baseModel].charas[partName + 1].bodySizeC;
-                self->units[currentUnit7].charas[partName + 1].rootFrame = self->baseModels[baseModel].charas[partName + 1].rootFrame;
-                self->units[currentUnit7].charas[partName + 1].partFrame = self->baseModels[baseModel].charas[partName + 1].partFrame;
-                self->units[currentUnit7].charas[partName + 1].texName0 = self->baseModels[baseModel].charas[partName + 1].texName0;
-                self->units[currentUnit7].charas[partName + 1].texName1 = self->baseModels[baseModel].charas[partName + 1].texName1;
-                self->units[currentUnit7].charas[partName + 1].texName2 = self->baseModels[baseModel].charas[partName + 1].texName2;
-                self->units[currentUnit7].charas[partName + 1].texName3 = self->baseModels[baseModel].charas[partName + 1].texName3;
-                self->units[currentUnit7].charas[partName + 1].infoCopy = self->baseModels[baseModel].charas[partName + 1].infoCopy;
-                self->units[currentUnit7].charas[partName + 1].infoSize = self->baseModels[baseModel].charas[partName + 1].infoSize;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].texAnime), AddressOf(self, baseModels[baseModel].charas[partName + 1].texAnime), 496, 8);
-                self->units[currentUnit7].charas[partName + 1].frameData = self->baseModels[baseModel].charas[partName + 1].frameData;
-                self->units[currentUnit7].charas[partName + 1].shadowFrameData = self->baseModels[baseModel].charas[partName + 1].shadowFrameData;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motion), AddressOf(self, baseModels[baseModel].charas[partName + 1].motion), 128, 32);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].shadowMotion), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotion), 128, 32);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motionKeyStart[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionKeyStart[0]), 32, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motionKeyEnd[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionKeyEnd[0]), 32, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motions), AddressOf(self, baseModels[baseModel].charas[partName + 1].motions), 1024, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].shadowMotions), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotions), 1024, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motionTypes[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionTypes[0]), 32, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].shadowMotionTypes[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotionTypes[0]), 32, 8);
-                self->units[currentUnit7].charas[partName + 1].motionOverride = self->baseModels[baseModel].charas[partName + 1].motionOverride;
-                self->units[currentUnit7].charas[partName + 1].motionFlags = self->baseModels[baseModel].charas[partName + 1].motionFlags;
-                self->units[currentUnit7].charas[partName + 1].motionNo = self->baseModels[baseModel].charas[partName + 1].motionNo;
-                self->units[currentUnit7].charas[partName + 1].wordC6C = self->baseModels[baseModel].charas[partName + 1].wordC6C;
-                self->units[currentUnit7].charas[partName + 1].motionState = self->baseModels[baseModel].charas[partName + 1].motionState;
-                self->units[currentUnit7].charas[partName + 1].cloths = self->baseModels[baseModel].charas[partName + 1].cloths;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].clothSlots[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].clothSlots[0]), 32, 8);
-                self->units[currentUnit7].charas[partName + 1].clothWind = self->baseModels[baseModel].charas[partName + 1].clothWind;
-                self->units[currentUnit7].charas[partName + 1].lightDim = self->baseModels[baseModel].charas[partName + 1].lightDim;
-                self->units[currentUnit7].charas[partName + 1].tintTarget = self->baseModels[baseModel].charas[partName + 1].tintTarget;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].tintColors[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].tintColors[0]), 32, 8);
-                Float tint4 = self->baseModels[baseModel].charas[partName + 1].tint[1];
-                Float tint5 = self->baseModels[baseModel].charas[partName + 1].tint[2];
-                Float tint6 = self->baseModels[baseModel].charas[partName + 1].tint[3];
-                self->units[currentUnit7].charas[partName + 1].tint[0] = self->baseModels[baseModel].charas[partName + 1].tint[0];
-                self->units[currentUnit7].charas[partName + 1].tint[1] = tint4;
-                self->units[currentUnit7].charas[partName + 1].tint[2] = tint5;
-                self->units[currentUnit7].charas[partName + 1].tint[3] = tint6;
-                self->units[currentUnit7].charas[partName + 1].ambientAddR = self->baseModels[baseModel].charas[partName + 1].ambientAddR;
-                self->units[currentUnit7].charas[partName + 1].ambientAddG = self->baseModels[baseModel].charas[partName + 1].ambientAddG;
-                self->units[currentUnit7].charas[partName + 1].ambientAddB = self->baseModels[baseModel].charas[partName + 1].ambientAddB;
-                self->units[currentUnit7].charas[partName + 1].ambientAlpha = self->baseModels[baseModel].charas[partName + 1].ambientAlpha;
-                self->units[currentUnit7].charas[partName + 1].lightScale = self->baseModels[baseModel].charas[partName + 1].lightScale;
-                self->units[currentUnit7].charas[partName + 1].wordCF4 = self->baseModels[baseModel].charas[partName + 1].wordCF4;
-                self->units[currentUnit7].charas[partName + 1].wordCF8 = self->baseModels[baseModel].charas[partName + 1].wordCF8;
-                self->units[currentUnit7].charas[partName + 1].lightScaleMin = self->baseModels[baseModel].charas[partName + 1].lightScaleMin;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].pointLights[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].pointLights[0]), 96, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].footSounds[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].footSounds[0]), 120, 8);
-                self->units[currentUnit7].charas[partName + 1].footSoundId = self->baseModels[baseModel].charas[partName + 1].footSoundId;
-                self->units[currentUnit7].charas[partName + 1].footSoundOn = self->baseModels[baseModel].charas[partName + 1].footSoundOn;
-                self->units[currentUnit7].charas[partName + 1].footSoundWait = self->baseModels[baseModel].charas[partName + 1].footSoundWait;
-                self->units[currentUnit7].charas[partName + 1].eventsOn = self->baseModels[baseModel].charas[partName + 1].eventsOn;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].events[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].events[0]), 640, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].slots1068[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].slots1068[0]), 320, 8);
-                int currentUnit8 = self->currentUnit;
-                self->units[currentUnit8].charas[partName + 1].motionTypes[0] = AddressOf(self, units[currentUnit8].charas[partName + 1].motion);
-                int currentUnit9 = self->currentUnit;
-                CFrame_SetParent(self->units[currentUnit9].charas[partName + 1].rootFrame, self->units[currentUnit9].charas[0].rootFrame);
-                int currentUnit10 = self->currentUnit;
-                self->slots[currentUnit10].partCount++;
+                currentUnit = self->currentUnit;
+                CObject_assign(AddressOf(self, units[currentUnit].charas[partName + 1]), AddressOf(self, baseModels[baseModel].charas[partName + 1]));
+                self->units[currentUnit].charas[partName + 1].bodyRadius = self->baseModels[baseModel].charas[partName + 1].bodyRadius;
+                self->units[currentUnit].charas[partName + 1].shopTalkScale = self->baseModels[baseModel].charas[partName + 1].shopTalkScale;
+                self->units[currentUnit].charas[partName + 1].bodySizeC = self->baseModels[baseModel].charas[partName + 1].bodySizeC;
+                self->units[currentUnit].charas[partName + 1].rootFrame = self->baseModels[baseModel].charas[partName + 1].rootFrame;
+                self->units[currentUnit].charas[partName + 1].partFrame = self->baseModels[baseModel].charas[partName + 1].partFrame;
+                self->units[currentUnit].charas[partName + 1].texName0 = self->baseModels[baseModel].charas[partName + 1].texName0;
+                self->units[currentUnit].charas[partName + 1].texName1 = self->baseModels[baseModel].charas[partName + 1].texName1;
+                self->units[currentUnit].charas[partName + 1].texName2 = self->baseModels[baseModel].charas[partName + 1].texName2;
+                self->units[currentUnit].charas[partName + 1].texName3 = self->baseModels[baseModel].charas[partName + 1].texName3;
+                self->units[currentUnit].charas[partName + 1].infoCopy = self->baseModels[baseModel].charas[partName + 1].infoCopy;
+                self->units[currentUnit].charas[partName + 1].infoSize = self->baseModels[baseModel].charas[partName + 1].infoSize;
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].texAnime), AddressOf(self, baseModels[baseModel].charas[partName + 1].texAnime), 496, 8);
+                self->units[currentUnit].charas[partName + 1].frameData = self->baseModels[baseModel].charas[partName + 1].frameData;
+                self->units[currentUnit].charas[partName + 1].shadowFrameData = self->baseModels[baseModel].charas[partName + 1].shadowFrameData;
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].motion), AddressOf(self, baseModels[baseModel].charas[partName + 1].motion), 128, 32);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].shadowMotion), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotion), 128, 32);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].motionKeyStart[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionKeyStart[0]), 32, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].motionKeyEnd[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionKeyEnd[0]), 32, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].motions), AddressOf(self, baseModels[baseModel].charas[partName + 1].motions), 1024, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].shadowMotions), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotions), 1024, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].motionTypes[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionTypes[0]), 32, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].shadowMotionTypes[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotionTypes[0]), 32, 8);
+                self->units[currentUnit].charas[partName + 1].motionOverride = self->baseModels[baseModel].charas[partName + 1].motionOverride;
+                self->units[currentUnit].charas[partName + 1].motionFlags = self->baseModels[baseModel].charas[partName + 1].motionFlags;
+                self->units[currentUnit].charas[partName + 1].motionNo = self->baseModels[baseModel].charas[partName + 1].motionNo;
+                self->units[currentUnit].charas[partName + 1].wordC6C = self->baseModels[baseModel].charas[partName + 1].wordC6C;
+                self->units[currentUnit].charas[partName + 1].motionState = self->baseModels[baseModel].charas[partName + 1].motionState;
+                self->units[currentUnit].charas[partName + 1].cloths = self->baseModels[baseModel].charas[partName + 1].cloths;
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].clothSlots[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].clothSlots[0]), 32, 8);
+                self->units[currentUnit].charas[partName + 1].clothWind = self->baseModels[baseModel].charas[partName + 1].clothWind;
+                self->units[currentUnit].charas[partName + 1].lightDim = self->baseModels[baseModel].charas[partName + 1].lightDim;
+                self->units[currentUnit].charas[partName + 1].tintTarget = self->baseModels[baseModel].charas[partName + 1].tintTarget;
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].tintColors[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].tintColors[0]), 32, 8);
+                tint = self->baseModels[baseModel].charas[partName + 1].tint[1];
+                tint2 = self->baseModels[baseModel].charas[partName + 1].tint[2];
+                tint3 = self->baseModels[baseModel].charas[partName + 1].tint[3];
+                self->units[currentUnit].charas[partName + 1].tint[0] = self->baseModels[baseModel].charas[partName + 1].tint[0];
+                self->units[currentUnit].charas[partName + 1].tint[1] = tint;
+                self->units[currentUnit].charas[partName + 1].tint[2] = tint2;
+                self->units[currentUnit].charas[partName + 1].tint[3] = tint3;
+                self->units[currentUnit].charas[partName + 1].ambientAddR = self->baseModels[baseModel].charas[partName + 1].ambientAddR;
+                self->units[currentUnit].charas[partName + 1].ambientAddG = self->baseModels[baseModel].charas[partName + 1].ambientAddG;
+                self->units[currentUnit].charas[partName + 1].ambientAddB = self->baseModels[baseModel].charas[partName + 1].ambientAddB;
+                self->units[currentUnit].charas[partName + 1].ambientAlpha = self->baseModels[baseModel].charas[partName + 1].ambientAlpha;
+                self->units[currentUnit].charas[partName + 1].lightScale = self->baseModels[baseModel].charas[partName + 1].lightScale;
+                self->units[currentUnit].charas[partName + 1].wordCF4 = self->baseModels[baseModel].charas[partName + 1].wordCF4;
+                self->units[currentUnit].charas[partName + 1].wordCF8 = self->baseModels[baseModel].charas[partName + 1].wordCF8;
+                self->units[currentUnit].charas[partName + 1].lightScaleMin = self->baseModels[baseModel].charas[partName + 1].lightScaleMin;
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].pointLights[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].pointLights[0]), 96, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].footSounds[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].footSounds[0]), 120, 8);
+                self->units[currentUnit].charas[partName + 1].footSoundId = self->baseModels[baseModel].charas[partName + 1].footSoundId;
+                self->units[currentUnit].charas[partName + 1].footSoundOn = self->baseModels[baseModel].charas[partName + 1].footSoundOn;
+                self->units[currentUnit].charas[partName + 1].footSoundWait = self->baseModels[baseModel].charas[partName + 1].footSoundWait;
+                self->units[currentUnit].charas[partName + 1].eventsOn = self->baseModels[baseModel].charas[partName + 1].eventsOn;
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].events[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].events[0]), 640, 8);
+                copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].slots1068[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].slots1068[0]), 320, 8);
+                self->units[self->currentUnit].charas[partName + 1].motionTypes[0] = AddressOf(self, units[self->currentUnit].charas[partName + 1].motion);
+                CFrame_SetParent(self->units[self->currentUnit].charas[partName + 1].rootFrame, self->units[self->currentUnit].charas[0].rootFrame);
+                self->slots[self->currentUnit].partCount++;
             }
         }
         self->slots[self->currentUnit].state = 1;
@@ -1717,10 +1625,10 @@ namespace dc::game
         if (self->params[baseModel].half054 == 8)
         {
             self->slots[self->currentUnit].mimicState = 0;
-            int half078 = self->params[baseModel].half078;
-            if (half078 != 4)
+            int half = self->params[baseModel].half078;
+            if (half != 4)
             {
-                if (half078 == 3)
+                if (half == 3)
                     CDungeonMap_SetMimicEvent(w.nowDngMap, vector->x, vector->y, vector->z, self->currentUnit, 1);
             }
             else
@@ -1730,11 +1638,10 @@ namespace dc::game
             self->slots[self->currentUnit].mimicState = -1;
         for (int i = 0; turn(i < 3); i++)
             self->guards[self->currentUnit].used[i] = 0;
-        int currentUnit7 = self->currentUnit;
-        if (CRunScript_check_program(AddressOf(self, scripts[currentUnit7]), 1))
+        currentUnit = self->currentUnit;
+        if (CRunScript_check_program(AddressOf(self, scripts[currentUnit]), 1))
         {
-            int currentUnit8 = self->currentUnit;
-            CRunScript_run(AddressOf(self, scripts[currentUnit8]), 1);
+            CRunScript_run(AddressOf(self, scripts[self->currentUnit]), 1);
         }
         self->word50[self->currentUnit] = 0;
         self->liveCount++;
@@ -1746,30 +1653,30 @@ namespace dc::game
     {
         Frame<0x150> frame;
         Pointer<UnitMoveCheckFrame> unitMoveCheckFrame(frame + 0x0);
-        Pointer<FVector> vector3(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xb0);
         Pointer<FVector> out(frame + 0xc0);
         Pointer<FVector> out2(frame + 0xd0);
-        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> vector3(frame + 0xe0);
         Pointer<FVector> direction(frame + 0xf0);
         Pointer<FVector> direction2(frame + 0x100);
-        Pointer<FVector> vector5(frame + 0x110);
-        Pointer<FVector> vector6(frame + 0x120);
-        sceVu0CopyVector(vector3, a1);
-        vector4->x = vector3->x + vector->x;
-        vector4->y = vector3->y + vector->y;
-        vector4->z = vector3->z + vector->z;
+        Pointer<FVector> vector4(frame + 0x110);
+        Pointer<FVector> vector5(frame + 0x120);
+        sceVu0CopyVector(vector2, a1);
+        vector3->x = vector2->x + vector->x;
+        vector3->y = vector2->y + vector->y;
+        vector3->z = vector2->z + vector->z;
         vector->w = 1.0f;
         sceVu0Normalize(direction2, vector);
         direction2->y = 1.0f;
-        sceVu0CopyVector(vector5, vector4);
-        sceVu0CopyVector(vector6, vector4);
-        uint64_t heights45 = unitCharaHitHeights().heights45;
+        sceVu0CopyVector(vector4, vector3);
+        sceVu0CopyVector(vector5, vector3);
+        uint64_t heights = unitCharaHitHeights().heights45;
         copyBytes(AddressOf(unitMoveCheckFrame, heights[0]), 0x27eb70, 16);
-        *AddressOf(unitMoveCheckFrame, heights[4]).as<uint64_t>() = heights45;
-        vector5->y += unitMoveCheckFrame->heights[world().dunStatus->chara];
-        vector6->y = 1.0f;
-        Float y = vector5->y;
-        Float y2 = vector4->y;
+        *AddressOf(unitMoveCheckFrame, heights[4]).as<uint64_t>() = heights;
+        vector4->y += unitMoveCheckFrame->heights[world().dunStatus->chara];
+        vector5->y = 1.0f;
+        Float y = vector4->y;
+        Float y2 = vector3->y;
         for (int slot = 0; turn(slot < 16); slot++)
         {
             if (self->slots[slot].state == 2 && self->slots[slot].mimicState)
@@ -1784,7 +1691,7 @@ namespace dc::game
                         out->y = 1.0f;
                         y2 = 1.0f;
                     }
-                    Float distVector = DistVector2(out2, vector6);
+                    Float distVector = DistVector2(out2, vector5);
                     Float radius = self->slots[slot].radius;
                     if (distVector < 6.0f + radius)
                     {
@@ -1799,8 +1706,8 @@ namespace dc::game
                             flag = 0;
                         if ((f >= y && y3 < y2) || !flag)
                         {
-                            direction->x = out->x - vector3->x;
-                            direction->z = out->z - vector3->z;
+                            direction->x = out->x - vector2->x;
+                            direction->z = out->z - vector2->z;
                             direction->y = 0.0f;
                             direction->w = 1.0f;
                             sceVu0Normalize(direction, direction);
@@ -1818,11 +1725,11 @@ namespace dc::game
                 {
                     for (int area = 0; turn(area < self->movCols[slot].count); area++)
                     {
-                        Pointer<FVector> vector2 = AddressOf(self, movCols[slot].pos[area]);
-                        sceVu0CopyVector(out, vector2);
-                        sceVu0CopyVector(out2, vector2);
+                        vector3 = AddressOf(self, movCols[slot].pos[area]);
+                        sceVu0CopyVector(out, vector3);
+                        sceVu0CopyVector(out2, vector3);
                         out2->y = 1.0f;
-                        Float distVector = DistVector2(out2, vector6);
+                        Float distVector = DistVector2(out2, vector5);
                         if (distVector <= 6.0f + self->movCols[slot].radius[area])
                         {
                             if (dunTarget)
@@ -1831,10 +1738,9 @@ namespace dc::game
                                 y2 = 1.0f;
                             }
                             int flag = 1;
-                            Float y3 = out->y;
                             Float radius = self->movCols[slot].radius[area];
-                            Float f = y3 - radius;
-                            Float f2 = y3 + radius;
+                            Float f = out->y - radius;
+                            Float f2 = out->y + radius;
                             if (f > y && f2 < y)
                                 flag = 0;
                             if (f > y2 && f2 < y2)
@@ -1843,8 +1749,8 @@ namespace dc::game
                                 flag = 0;
                             if ((f > y && f2 < y2) || !flag)
                             {
-                                direction->x = out->x - vector3->x;
-                                direction->z = out->z - vector3->z;
+                                direction->x = out->x - vector2->x;
+                                direction->z = out->z - vector2->z;
                                 direction->y = 0.0f;
                                 direction->w = 1.0f;
                                 sceVu0Normalize(direction, direction);
@@ -1868,9 +1774,9 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<FVector> local(frame + 0x70);
-        Pointer<FVector> color2(frame + 0x80);
+        Pointer<FVector> color(frame + 0x80);
         copyBytes(local, 0x291800, 16);
-        MGGetAmbient(color2);
+        MGGetAmbient(color);
         CTextureManager_ReloadTexture(TexManager, 0, 42);
         for (int unit = 0; turn(unit < 16); unit++)
         {
@@ -1904,7 +1810,7 @@ namespace dc::game
                 Pointer<CDngStatusData> dunStatus = world().dunStatus;
                 if (dunStatus->dungeon == 3 && dunStatus->floor == 17 && unit == 1)
                     DrawBee(self->units[unit].charas[0].rootFrame, 15);
-                MGSetAmbient(color2);
+                MGSetAmbient(color);
                 for (int i = 0; turn(i < 16); i++)
                 {
                     if (self->work[unit].used[i])
@@ -1925,15 +1831,13 @@ namespace dc::game
                     CFrame_GetWorldPosition(self->shots2[unit].frame, AddressOf(self, shots2[unit].vec10[0]), local);
                     self->shots2[unit].state = 2;
                 }
-                Pointer<CFrame> lockOnTrg = self->slots[unit].lockOnTrg;
-                if (lockOnTrg)
-                    CFrame_GetWorldPosition(lockOnTrg, AddressOf(self, slots[unit].lockOnPos), local);
-                for (int count2 = 0; turn(count2 < self->movCols[unit].count); count2++)
+                if (self->slots[unit].lockOnTrg)
+                    CFrame_GetWorldPosition(self->slots[unit].lockOnTrg, AddressOf(self, slots[unit].lockOnPos), local);
+                for (int count = 0; turn(count < self->movCols[unit].count); count++)
                 {
-                    Pointer<CFrame> frame2 = self->movCols[unit].frame[count2];
-                    if (!frame2)
+                    if (!self->movCols[unit].frame[count])
                         break;
-                    CFrame_GetWorldPosition(frame2, AddressOf(self, movCols[unit].pos[count2]), local);
+                    CFrame_GetWorldPosition(self->movCols[unit].frame[count], AddressOf(self, movCols[unit].pos[count]), local);
                 }
             }
         }
@@ -1949,12 +1853,11 @@ namespace dc::game
         int flag;
         for (int slot = 0; turn(slot < 16); slot++)
         {
-            int state = self->slots[slot].state;
-            if (state != -1 && self->slots[slot].mimicState)
+            if (self->slots[slot].state != -1 && self->slots[slot].mimicState)
             {
                 if (!w.equipMasuisyou && !w.debugStatus.setting0C)
                 {
-                    if (state == 2)
+                    if (self->slots[slot].state == 2)
                         flag = 1;
                     else
                         flag = 0;
@@ -1996,8 +1899,7 @@ namespace dc::game
         CFrame_SetRotation(itemModelFrame, 1.5707964f, 0.0f, 0.0f);
         self->throwTimers[freeModelNo] = 0;
         self->cashes[freeModelNo] = self->cashes[cashe];
-        int cashes = self->cashes[cashe];
-        self->cashRefs[cashes]++;
+        self->cashRefs[self->cashes[cashe]]++;
     }
 
     // CMainItemModel::Draw(): it calls CFrame::SearchFrame, CTextureManager::ReloadTexture, sceVu0CopyVector,
@@ -2061,9 +1963,9 @@ namespace dc::game
         Float phase = self->phase;
         if (phase < 1.5707964f)
         {
-            Float phase2 = phase + 1.5707964f / self->duration;
-            self->phase = phase2;
-            Float sinf2 = sinf(phase2);
+            phase = phase + 1.5707964f / self->duration;
+            self->phase = phase;
+            Float sinf2 = sinf(phase);
             self->alpha = 160.0f * sinf2;
             self->size = self->baseSize + self->sizeGrowth * sinf2;
         }
@@ -2304,8 +2206,7 @@ namespace dc::game
     {
         for (int getError = 0; turn(getError < 32); getError++)
         {
-            int getErrors = self->getErrors[getError];
-            if (getErrors > 0 && getErrors < 3)
+            if (self->getErrors[getError] > 0 && self->getErrors[getError] < 3)
             {
                 self->getErrors[getError] = 3;
                 return 1;
@@ -2498,8 +2399,7 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 8); i++)
         {
-            int state = self->state[i];
-            if (state != -1 && state == 2)
+            if (self->state[i] != -1 && self->state[i] == 2)
             {
                 self->state[i] = -1;
                 return self->item[i];
@@ -2586,8 +2486,8 @@ namespace dc::game
                             {
                                 int n = rand();
                                 param = fptosi(Float(self->baseModelCount) * Float(n) / 2.1474836e+09f);
-                                int half078 = self->params[param].half078;
-                                if (half078 && half078 != 3)
+                                int half = self->params[param].half078;
+                                if (half && half != 3)
                                 {
                                     if (values[param])
                                         continue;
@@ -2615,32 +2515,30 @@ namespace dc::game
     DC_FUNCTION(0x1d83b0, "PalletSet__12CMonstorUnitFv", void, CMonstorUnit_PalletSet, (Pointer<CMonstorUnit> self))
     {
         Frame<0x30> frame;
-        Pointer<FVector> color2(frame + 0x20);
-        MGGetAmbient(color2);
-        int currentUnit = self->currentUnit;
-        if (self->slots[currentUnit].pallet > 0)
+        Pointer<FVector> color(frame + 0x20);
+        MGGetAmbient(color);
+        if (self->slots[self->currentUnit].pallet > 0)
         {
-            color2->x = self->slots[currentUnit].colorR;
-            color2->y = self->slots[self->currentUnit].colorG;
-            color2->z = self->slots[self->currentUnit].colorB;
+            color->x = self->slots[self->currentUnit].colorR;
+            color->y = self->slots[self->currentUnit].colorG;
+            color->z = self->slots[self->currentUnit].colorB;
         }
-        color2->w = self->slots[self->currentUnit].alphaNow;
-        int currentUnit2 = self->currentUnit;
-        if (self->slots[currentUnit2].tintOn)
+        color->w = self->slots[self->currentUnit].alphaNow;
+        if (self->slots[self->currentUnit].tintOn)
         {
-            color2->x = self->slots[currentUnit2].tintR;
-            color2->y = self->slots[self->currentUnit].tintG;
-            color2->z = self->slots[self->currentUnit].tintB;
+            color->x = self->slots[self->currentUnit].tintR;
+            color->y = self->slots[self->currentUnit].tintG;
+            color->z = self->slots[self->currentUnit].tintB;
             self->slots[self->currentUnit].tintOn = 0;
         }
-        MGSetAmbient(color2);
+        MGSetAmbient(color);
     }
 
     // CMonstorUnit::PalletStep(): it calls MGGetAmbient, sceVu0CopyVector.
     DC_FUNCTION(0x1d8570, "PalletStep__12CMonstorUnitFv", void, CMonstorUnit_PalletStep, (Pointer<CMonstorUnit> self))
     {
         Frame<0x30> frame;
-        Pointer<FVector> color2(frame + 0x20);
+        Pointer<FVector> color(frame + 0x20);
         int currentUnit = self->currentUnit;
         int alphaWait = self->slots[currentUnit].alphaWait;
         if (!alphaWait)
@@ -2649,47 +2547,39 @@ namespace dc::game
             int currentUnit2 = self->currentUnit;
             if (self->slots[currentUnit2].alphaNow <= 0.0f)
                 self->slots[currentUnit2].alphaNow = 0.0f;
-            int currentUnit3 = self->currentUnit;
-            if (self->slots[currentUnit3].alphaNow >= 128.0f)
-                self->slots[currentUnit3].alphaNow = 128.0f;
+            if (self->slots[self->currentUnit].alphaNow >= 128.0f)
+                self->slots[self->currentUnit].alphaNow = 128.0f;
         }
         else
             self->slots[currentUnit].alphaWait = alphaWait - 1;
-        int currentUnit2 = self->currentUnit;
-        self->slots[currentUnit2].shadowOn = uint16_t(self->slots[currentUnit2].shadowFlag);
-        int currentUnit3 = self->currentUnit;
-        if (self->slots[currentUnit3].alphaNow <= 32.0f)
-            self->slots[currentUnit3].shadowOn = 0;
-        MGGetAmbient(color2);
-        int currentUnit4 = self->currentUnit;
-        int n = currentUnit4 * 5;
-        sceVu0CopyVector(self.address + n * 80 + 0x1e510, color2);
-        int currentUnit5 = self->currentUnit;
-        if (self->slots[currentUnit5].pallet <= 0)
+        self->slots[self->currentUnit].shadowOn = uint16_t(self->slots[self->currentUnit].shadowFlag);
+        currentUnit = self->currentUnit;
+        if (self->slots[currentUnit].alphaNow <= 32.0f)
+            self->slots[currentUnit].shadowOn = 0;
+        MGGetAmbient(color);
+        sceVu0CopyVector(self.address + (self->currentUnit * 5) * 80 + 0x1e510, color);
+        if (self->slots[self->currentUnit].pallet <= 0)
             return;
-        self->slots[currentUnit5].pulse += self->slots[currentUnit5].pulseStep;
-        int currentUnit6 = self->currentUnit;
-        if (self->slots[currentUnit6].pulseStep <= 0.0f)
+        self->slots[self->currentUnit].pulse += self->slots[self->currentUnit].pulseStep;
+        currentUnit = self->currentUnit;
+        if (self->slots[currentUnit].pulseStep <= 0.0f)
         {
-            if (self->slots[currentUnit6].pulse <= 0.0f)
+            if (self->slots[currentUnit].pulse <= 0.0f)
             {
-                self->slots[currentUnit6].pulse = 0.0f;
-                int currentUnit7 = self->currentUnit;
-                self->slots[currentUnit7].pulseStep *= -1.0f;
-                int currentUnit8 = self->currentUnit;
-                self->slots[currentUnit8].pallet--;
+                self->slots[currentUnit].pulse = 0.0f;
+                self->slots[self->currentUnit].pulseStep *= -1.0f;
+                self->slots[self->currentUnit].pallet--;
             }
         }
-        else if (self->slots[currentUnit6].pulse >= 1.0f)
+        else if (self->slots[currentUnit].pulse >= 1.0f)
         {
-            self->slots[currentUnit6].pulse = 1.0f;
-            int currentUnit7 = self->currentUnit;
-            self->slots[currentUnit7].pulseStep *= -1.0f;
+            self->slots[currentUnit].pulse = 1.0f;
+            self->slots[self->currentUnit].pulseStep *= -1.0f;
         }
         for (int i = 0; turn(i < 3); i++)
         {
-            int currentUnit7 = self->currentUnit;
-            *Pointer<uint32_t>(i * 4 + (currentUnit7 * 400 + self.address) + 0x1e510) = (asFloat(*Pointer<uint32_t>(i * 4 + (currentUnit7 * 400 + self.address) + 0x1e510)) + self->slots[currentUnit7].pulse * (asFloat(*Pointer<uint32_t>(i * 4 + (currentUnit7 * 400 + self.address) + 0x1e500)) - asFloat(*Pointer<uint32_t>(i * 4 + (frame + 0) + 32)))).bits;
+            currentUnit = self->currentUnit;
+            *Pointer<uint32_t>(i * 4 + (currentUnit * 400 + self.address) + 0x1e510) = (asFloat(*Pointer<uint32_t>(i * 4 + (currentUnit * 400 + self.address) + 0x1e510)) + self->slots[currentUnit].pulse * (asFloat(*Pointer<uint32_t>(i * 4 + (currentUnit * 400 + self.address) + 0x1e500)) - asFloat(*Pointer<uint32_t>(i * 4 + (frame + 0) + 32)))).bits;
         }
     }
 
@@ -2701,34 +2591,32 @@ namespace dc::game
         Pointer<FVector> out(frame + 0x50);
         int currentUnit = self->currentUnit;
         self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out);
-        int currentUnit2 = self->currentUnit;
-        Float motionFrame = self->units[currentUnit2].charas[0].motion.state.time;
+        currentUnit = self->currentUnit;
+        Float motionFrame = self->units[currentUnit].charas[0].motion.state.time;
         Float x = 50.0f;
         Float soundFar = 500.0f;
-        if (self->slots[currentUnit2].half040 == 2)
+        if (self->slots[currentUnit].half040 == 2)
         {
             x = 350.0f;
             soundFar = 1000.0f;
         }
-        if (self->sounds[currentUnit2].loopFrom <= motionFrame && self->sounds[currentUnit2].loopTo > motionFrame)
+        if (self->sounds[currentUnit].loopFrom <= motionFrame && self->sounds[currentUnit].loopTo > motionFrame)
         {
-            SndSeSeqPlayStop(self->sounds[currentUnit2].loopSe, self->sounds[currentUnit2].loopLength, currentUnit2 << 1);
+            SndSeSeqPlayStop(self->sounds[currentUnit].loopSe, self->sounds[currentUnit].loopLength, currentUnit << 1);
             SndGetVolPan(AddressOf(monstorSoundCheckFrame, volume), AddressOf(monstorSoundCheckFrame, pan), out, x, soundFar);
-            int currentUnit3 = self->currentUnit;
-            SndSetSeVolf(self->sounds[currentUnit3].loopSe, monstorSoundCheckFrame->volume, currentUnit3 << 1);
-            int currentUnit4 = self->currentUnit;
-            SndSetSePanf(self->sounds[currentUnit4].loopSe, monstorSoundCheckFrame->pan, currentUnit4 << 1);
+            SndSetSeVolf(self->sounds[self->currentUnit].loopSe, monstorSoundCheckFrame->volume, self->currentUnit << 1);
+            SndSetSePanf(self->sounds[self->currentUnit].loopSe, monstorSoundCheckFrame->pan, self->currentUnit << 1);
         }
         for (int i = 0; turn(i < 16); i++)
         {
-            int currentUnit3 = self->currentUnit;
-            int frameWait2 = self->sounds[currentUnit3].frameWait[i];
-            if (frameWait2 > 0)
-                self->sounds[currentUnit3].frameWait[i] = frameWait2 - 1;
+            currentUnit = self->currentUnit;
+            int frameWait = self->sounds[currentUnit].frameWait[i];
+            if (frameWait > 0)
+                self->sounds[currentUnit].frameWait[i] = frameWait - 1;
             else
             {
-                int frameSe = self->sounds[currentUnit3].frameSe[i];
-                if (frameSe != -1 && self->sounds[currentUnit3].frameFrom[i] <= motionFrame && self->sounds[currentUnit3].frameTo[i] > motionFrame)
+                int frameSe = self->sounds[currentUnit].frameSe[i];
+                if (frameSe != -1 && self->sounds[currentUnit].frameFrom[i] <= motionFrame && self->sounds[currentUnit].frameTo[i] > motionFrame)
                 {
                     SndSePlay(frameSe, -1, 0);
                     SndGetVolPan(AddressOf(monstorSoundCheckFrame, volume2), AddressOf(monstorSoundCheckFrame, pan2), out, x, soundFar);
@@ -2809,9 +2697,9 @@ namespace dc::game
                 int y = BeeTbl[i].row << 6;
                 int x = n << 6;
                 set3DCellModel(out, 0x29cf60 /* "c15a03" */, 7.0f, x, y, x + 64, y + 64);
-                Float frame3 = BeeTbl[i].frame + 0.2f;
-                BeeTbl[i].frame = frame3;
-                if (frame3 > 5.0f)
+                Float frame2 = BeeTbl[i].frame + 0.2f;
+                BeeTbl[i].frame = frame2;
+                if (frame2 > 5.0f)
                     BeeTbl[i].frame = 0.0f;
                 i++;
             }
@@ -2853,8 +2741,7 @@ namespace dc::game
         int n2 = 0;
         for (int i = 1; turn(i < 5); i++)
         {
-            int currentUnit = self->currentUnit;
-            if (self->slots[currentUnit].halves02A[n2] < self->slots[currentUnit].halves02A[i])
+            if (self->slots[self->currentUnit].halves02A[n2] < self->slots[self->currentUnit].halves02A[i])
             {
                 n2 = i;
                 flag = 1;
@@ -2862,14 +2749,14 @@ namespace dc::game
         }
         if (n < 30 && flag)
         {
-            int n3 = n2 + 81;
-            if (n3 >= 81 && n3 < 86)
-                return n3;
+            n = n2 + 81;
+            if (n >= 81 && n < 86)
+                return n;
             return -1;
         }
-        int n3 = self->slots[self->currentUnit].half028 + 111;
-        if (n3 >= 111 && n3 < 121)
-            return n3;
+        n = self->slots[self->currentUnit].half028 + 111;
+        if (n >= 111 && n < 121)
+            return n;
         return -1;
     }
 
@@ -2888,19 +2775,14 @@ namespace dc::game
         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int currentUnit = self->currentUnit;
         self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out);
-        int currentUnit2 = self->currentUnit;
         Float x = out->x;
-        vector2->x = x + self->slots[currentUnit2].dirX * self->slots[currentUnit2].move;
-        int currentUnit3 = self->currentUnit;
-        vector2->y = out->y + self->slots[currentUnit3].dirY * self->slots[currentUnit3].move;
-        int currentUnit4 = self->currentUnit;
+        vector2->x = x + self->slots[self->currentUnit].dirX * self->slots[self->currentUnit].move;
+        vector2->y = out->y + self->slots[self->currentUnit].dirY * self->slots[self->currentUnit].move;
         Float z = out->z;
-        vector2->z = z + self->slots[currentUnit4].dirZ * self->slots[currentUnit4].move;
+        vector2->z = z + self->slots[self->currentUnit].dirZ * self->slots[self->currentUnit].move;
         *direction2 = {vector2->x - x, 0.0f, vector2->z - z, 1.0f};
         sceVu0Normalize(direction2, direction2);
-        int currentUnit5 = self->currentUnit;
-        int n = currentUnit5 * 5;
-        sceVu0Normalize(direction, self.address + n * 80 + 0x1e430);
+        sceVu0Normalize(direction, self.address + (self->currentUnit * 5) * 80 + 0x1e430);
         sceVu0CopyVector(vector3, vector);
         sceVu0CopyVector(vector4, vector2);
         vector3->y = 1.0f;
@@ -2937,19 +2819,14 @@ namespace dc::game
         Pointer<FVector> vector3(frame + 0xd0);
         int currentUnit = self->currentUnit;
         self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out2);
-        int currentUnit2 = self->currentUnit;
         Float x = out2->x;
-        vector->x = x + self->slots[currentUnit2].dirX * self->slots[currentUnit2].move;
-        int currentUnit3 = self->currentUnit;
-        vector->y = out2->y + self->slots[currentUnit3].dirY * self->slots[currentUnit3].move;
-        int currentUnit4 = self->currentUnit;
+        vector->x = x + self->slots[self->currentUnit].dirX * self->slots[self->currentUnit].move;
+        vector->y = out2->y + self->slots[self->currentUnit].dirY * self->slots[self->currentUnit].move;
         Float z = out2->z;
-        vector->z = z + self->slots[currentUnit4].dirZ * self->slots[currentUnit4].move;
+        vector->z = z + self->slots[self->currentUnit].dirZ * self->slots[self->currentUnit].move;
         *direction2 = {vector->x - x, 0.0f, vector->z - z, 1.0f};
         sceVu0Normalize(direction2, direction2);
-        int currentUnit5 = self->currentUnit;
-        int n = currentUnit5 * 5;
-        sceVu0Normalize(direction, self.address + n * 80 + 0x1e430);
+        sceVu0Normalize(direction, self.address + (self->currentUnit * 5) * 80 + 0x1e430);
         sceVu0CopyVector(vector3, vector);
         vector3->y = 1.0f;
         int slot = 0;
@@ -3036,17 +2913,16 @@ namespace dc::game
             self->slots[slot].partCount = 0;
             self->slots[slot].shadowOn = 1;
             self->slots[slot].shadowFlag = 1;
-            self->slots[slot].vec170.x = 0.0f;
-            self->slots[slot].vec170.y = 0.0f;
-            self->slots[slot].vec170.z = 0.0f;
-            self->slots[slot].vec170.w = 1.0f;
+            self->slots[slot].pushDirection.x = 0.0f;
+            self->slots[slot].pushDirection.y = 0.0f;
+            self->slots[slot].pushDirection.z = 0.0f;
+            self->slots[slot].pushDirection.w = 1.0f;
             self->slots[slot].push = 0.0f;
             self->slots[slot].pushDecel = 0.0f;
             self->slots[slot].pushScale = 1.0f;
             self->word50[slot] = 0;
-            Pointer<CDataAlloc2> allocs = self->allocs[slot];
-            if (allocs)
-                allocs->used = 0;
+            if (self->allocs[slot])
+                self->allocs[slot]->used = 0;
             for (int i = 0; turn(i < 16); i++)
             {
                 self->work[slot].used[i] = 0;

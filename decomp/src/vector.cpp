@@ -62,8 +62,7 @@ namespace dc::game
                 VectorMaxMin3(vector8, vector9, matrix2, vector, vector2, vector3);
                 VectorMaxMin3(vector10, vector11, vector4, vector5, vector6, vector7);
                 VectorMaxMin3(vector12, vector13, vector8, vector10, vector9, vector11);
-                Pointer<CCollision> collision = self->collision;
-                i2 = callAt<int>(collision->vtable[7], collision, a1, vector12, vector10, vector9, vector11);
+                i2 = callAt<int>(self->collision->vtable[7], self->collision, a1, vector12, vector10, vector9, vector11);
                 i = a1;
                 pre_trance_normal(lWMatrix);
                 for (int i3 = 0; turn(i3 < i2); i3++, i += 80)

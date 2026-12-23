@@ -23,29 +23,29 @@ namespace dc::game
         if (!self->shotData)
             return;
         CTextureManager_ReloadTexture(TexManager, 0, self->textureGroup);
-        for (int chara2 = 0; turn(chara2 < 8); chara2++)
+        for (int chara = 0; turn(chara < 8); chara++)
         {
-            if (self->partOn[chara2])
+            if (self->partOn[chara])
             {
-                self->charas[chara2].vtable->step(AddressOf(self, charas[chara2]));
-                if (self->randomRates[chara2] >= 0.0f)
+                self->charas[chara].vtable->step(AddressOf(self, charas[chara]));
+                if (self->randomRates[chara] >= 0.0f)
                 {
-                    self->charas[chara2].vtable->getPositionPtr(AddressOf(self, charas[chara2]), out);
-                    Float randomRates = self->randomRates[chara2];
+                    self->charas[chara].vtable->getPositionPtr(AddressOf(self, charas[chara]), out);
+                    Float randomRates = self->randomRates[chara];
                     Float f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
                     vector->x = out->x + f - randomRates;
-                    Float randomRates2 = self->randomRates[chara2];
-                    Float f2 = 2.0f * (randomRates2 * Float(rand())) / 2.1474836e+09f;
-                    vector->y = out->y + f2 - randomRates2;
-                    Float randomRates3 = self->randomRates[chara2];
-                    Float f3 = 2.0f * (randomRates3 * Float(rand())) / 2.1474836e+09f;
-                    vector->z = out->z + f3 - randomRates3;
+                    randomRates = self->randomRates[chara];
+                    f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
+                    vector->y = out->y + f - randomRates;
+                    randomRates = self->randomRates[chara];
+                    f = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
+                    vector->z = out->z + f - randomRates;
                     vector->w = 1.0f;
-                    self->charas[chara2].vtable->setPositionPtr(AddressOf(self, charas[chara2]), vector);
+                    self->charas[chara].vtable->setPositionPtr(AddressOf(self, charas[chara]), vector);
                 }
-                self->charas[chara2].vtable->draw(AddressOf(self, charas[chara2]));
-                if (self->randomRates[chara2] >= 0.0f)
-                    self->charas[chara2].vtable->setPositionPtr(AddressOf(self, charas[chara2]), out);
+                self->charas[chara].vtable->draw(AddressOf(self, charas[chara]));
+                if (self->randomRates[chara] >= 0.0f)
+                    self->charas[chara].vtable->setPositionPtr(AddressOf(self, charas[chara]), out);
             }
         }
     }

@@ -108,8 +108,7 @@ namespace dc::game
         }
         int y2 = fptosi(Float(y) + 4.0f * sinf(w.charaStatusPhase));
         int n = -1;
-        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-        int statusErrors = menuUserStatus->statusErrors[chara2];
+        int statusErrors = w.menuUserStatus->statusErrors[chara2];
         if (statusErrors & 64)
             n = 5;
         if (statusErrors & 32)
@@ -120,15 +119,15 @@ namespace dc::game
             n = 1;
         if (statusErrors & 4)
             n = 3;
-        if (menuUserStatus->hp[chara2] <= 0)
+        if (w.menuUserStatus->hp[chara2] <= 0)
             n = 0;
         else if (statusErrors & 2)
             n = 0;
         if (n >= 0)
         {
             int n2 = n / 3;
-            int n3 = n % 3;
-            DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y2, 68, 35), Rect(n2 * 68 + 120, n3 * 36 + 20, 68, 36), alpha);
+            n = n % 3;
+            DrawMenu2DSprite(w.btStatus2Texture, Rect(x, y2, 68, 35), Rect(n2 * 68 + 120, n * 36 + 20, 68, 36), alpha);
         }
         Float f;
         if (scaled)

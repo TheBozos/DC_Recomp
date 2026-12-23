@@ -126,8 +126,7 @@ namespace dc::game
         }
         if (w.opEnding)
             return;
-        int opPause = w.opPause;
-        if (!opPause)
+        if (!w.opPause)
         {
             if (!CGamePad_Down(GamePad, 2048))
                 return;
@@ -148,7 +147,7 @@ namespace dc::game
                 n++;
             }
         }
-        if (opPause != 1)
+        if (w.opPause != 1)
             return;
         if (!CGamePad_Down(GamePad, 32))
         {

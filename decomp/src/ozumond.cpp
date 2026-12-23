@@ -90,8 +90,7 @@ namespace dc::game
         Pointer<FVector> out2(frame + 0x50);
         Pointer<FVector> direction(frame + 0x60);
         World &w = world();
-        Pointer<WeaponHave> nowWeaponHave = w.nowWeaponHave;
-        int power = (nowWeaponHave->attack >> 1) + (nowWeaponHave->magic >> 1);
+        int power = (w.nowWeaponHave->attack >> 1) + (w.nowWeaponHave->magic >> 1);
         if (StatusErrCheck(8))
             power = power << 1;
         Float f = 1.5f - 0.01f * Float(w.nowWeaponHave->speed);
@@ -187,13 +186,12 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbe0c0, "BattleActionPlay_Ozumond_H__Fi", void, BattleActionPlay_Ozumond_H, (int aimed))
     {
         Frame<0x70> frame;
-        Pointer<FVector> out2(frame + 0x40);
+        Pointer<FVector> out(frame + 0x40);
         Pointer<FVector> vector(frame + 0x50);
         Pointer<FVector> vector2(frame + 0x60);
         World &w = world();
-        Pointer<WeaponHave> nowWeaponHave = w.nowWeaponHave;
-        int element = nowWeaponHave->element;
-        int attack = nowWeaponHave->attack;
+        int element = w.nowWeaponHave->element;
+        int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
         if (btActStatus().attackKind != 11)
@@ -212,25 +210,25 @@ namespace dc::game
             if (aimed)
             {
                 setShotVector(vector, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-                sceVu0CopyVector(out2, AddressOf(CharaMain, position));
-                out2->y += 10.0f;
+                sceVu0CopyVector(out, AddressOf(CharaMain, position));
+                out->y += 10.0f;
             }
             else
             {
-                getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out2);
+                getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out);
                 getCharacterVector(vector, 0.0f);
             }
             sceVu0CopyVector(vector2, vector);
-            vector->x += out2->x;
-            vector->y += out2->y;
-            vector->z += out2->z;
+            vector->x += out->x;
+            vector->y += out->y;
+            vector->z += out->z;
             Pointer<CShotEffect> dunShotEffect = w.dunShotEffect;
-            int out;
+            int out2;
             if (w.dunTarget)
-                out = AddressOf(g_BtActStatus, tipX).address;
+                out2 = AddressOf(g_BtActStatus, tipX).address;
             else
-                out = vector.address;
-            if (CSHOT_EFFECT_Set(dunShotEffect, out2, out, 5, element, 0, 0, -1) != -1)
+                out2 = vector.address;
+            if (CSHOT_EFFECT_Set(dunShotEffect, out, out2, 5, element, 0, 0, -1) != -1)
             {
                 CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
                 CSHOT_EFFECT_SetWepStatus(w.dunShotEffect, w.nowWeaponHave->statusFlags);

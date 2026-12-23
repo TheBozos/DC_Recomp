@@ -29,7 +29,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db6710, "DrawCloud__Fv", void, DrawCloud, ())
     {
         Frame<0x30> frame;
-        Pointer<FVector> color2(frame + 0x20);
+        Pointer<FVector> color(frame + 0x20);
         World &w = world();
         if (!w.titleCloudStarted)
         {
@@ -47,8 +47,7 @@ namespace dc::game
         CTextureManager_ReloadTexture(TexManager, 0, 8);
         if (!w.opPause)
             setCloudTexScroll();
-        Float titleCloudSize = w.titleCloudSize;
-        CFrame_SetScale2(titleCloudSky().rootFrame, titleCloudSize, titleCloudSize, titleCloudSize);
+        CFrame_SetScale2(titleCloudSky().rootFrame, w.titleCloudSize, w.titleCloudSize, w.titleCloudSize);
         int step = opScript().step;
         if (step != 44 && step != 16)
         {
@@ -60,16 +59,16 @@ namespace dc::game
             CCharacter_SetPosition3(Cloud, 0.0f, 30.0f, -10.0f);
             CCharacter_SetRotation3(Cloud, 0.0f, 3.1415927f, 0.0f);
         }
-        MGGetAmbient(color2);
+        MGGetAmbient(color);
         MGSetAmbient(ambient_2);
         CCharacter_Draw(Cloud);
         SmokeProcess();
-        MGSetAmbient(color2);
+        MGSetAmbient(color);
         if (w.opPause)
             return;
-        Float titleCloudSize2 = w.titleCloudSize;
-        if (Double(titleCloudSize2) < 1.0)
-            w.titleCloudSize = 0.005f + titleCloudSize2;
+        Float titleCloudSize = w.titleCloudSize;
+        if (Double(titleCloudSize) < 1.0)
+            w.titleCloudSize = 0.005f + titleCloudSize;
         Float f = asFloat(*Pointer<uint32_t>(kFade));
         if (f >= 80.0f)
             return;

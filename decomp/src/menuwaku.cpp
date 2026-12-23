@@ -64,19 +64,18 @@ namespace dc::game
             return;
         *intRect2 = {x2, y2, 24, 22};
         *intRect = {x, y, 24, 22};
-        int n2 = alpha * 5;
-        int n3 = (n2 * 20) >> 7;
-        DrawMenu2DSprite(texture, intRect, intRect2, n3);
-        DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n3);
-        DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n3);
+        n = (alpha * 5 * 20) >> 7;
+        DrawMenu2DSprite(texture, intRect, intRect2, n);
+        DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n);
+        DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n);
         int x3 = x + 24;
-        DrawMenu2DSprite(texture, Rect(x3, y, w, 22), Rect(x2 + 22, y2, 16, 22), n3);
-        DrawMenu2DSprite(texture, Rect(x3, y3, w, h), Rect(x2 + 22, y2 + 22, 16, 20), n3);
-        DrawMenu2DSprite(texture, Rect(x3, y4, w, 22), Rect(x2 + 22, y2 + 42, 16, 22), n3);
-        int x4 = x3 + w;
-        DrawMenu2DSprite(texture, Rect(x4, y, 24, 22), Rect(x2 + 38, y2, 24, 22), n3);
-        DrawMenu2DSprite(texture, Rect(x4, y3, 24, h), Rect(x2 + 38, y2 + 22, 24, 20), n3);
-        DrawMenu2DSprite(texture, Rect(x4, y4, 24, 22), Rect(x2 + 38, y2 + 42, 24, 22), n3);
+        DrawMenu2DSprite(texture, Rect(x3, y, w, 22), Rect(x2 + 22, y2, 16, 22), n);
+        DrawMenu2DSprite(texture, Rect(x3, y3, w, h), Rect(x2 + 22, y2 + 22, 16, 20), n);
+        DrawMenu2DSprite(texture, Rect(x3, y4, w, 22), Rect(x2 + 22, y2 + 42, 16, 22), n);
+        x3 += w;
+        DrawMenu2DSprite(texture, Rect(x3, y, 24, 22), Rect(x2 + 38, y2, 24, 22), n);
+        DrawMenu2DSprite(texture, Rect(x3, y3, 24, h), Rect(x2 + 38, y2 + 22, 24, 20), n);
+        DrawMenu2DSprite(texture, Rect(x3, y4, 24, 22), Rect(x2 + 38, y2 + 42, 24, 22), n);
     }
 
     // MenuHelpWinDraw(int, int, float, float, int): it calls CTextureManager::GetTexture, MenuHelpWinDraw.
@@ -127,11 +126,9 @@ namespace dc::game
             menuClipHeight->height = drawMenuNumberFrame->picture.height;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, 0, 448);
             int height2 = menuClipHeight->height;
-            int v = menuClipV->v;
-            *intRect = {x2, v, width2, height2};
-            int y3 = menuClipY->y;
-            DrawMenu2DSprite2(texture, Rect(x, y3, width2, height2 - 1), intRect, a6, a7, uint8_t(a8), alpha);
-            n = n / 10;
+            *intRect = {x2, menuClipV->v, width2, height2};
+            DrawMenu2DSprite2(texture, Rect(x, menuClipY->y, width2, height2 - 1), intRect, a6, a7, uint8_t(a8), alpha);
+            n /= 10;
         }
     }
 }

@@ -179,17 +179,17 @@ namespace dc::game
                 // It turns toward its point by a step, and goes on by 4.
                 const Float turned = 0.05f, toward = atan2f(o.target - x, Float(-100.0f) - y);
                 if (toward < angle)
-                    angle = angle - turned;
+                    angle -= turned;
                 if (toward > angle)
-                    angle = angle + turned;
+                    angle += turned;
                 x = x + along(sin, angle, 4.0);
                 y = y + along(cos, angle, 4.0);
                 // Its alpha: down by 4 a line above line 32. Off the top it starts again.
-                int alpha = 128;
+                int alpha2 = 128;
                 if (y < 32.0f)
-                    alpha = fptosi(Float(128.0f) - Float(4.0f) * (Float(32.0f) - y));
-                if (alpha < 0)
-                    alpha = 0;
+                    alpha2 = fptosi(Float(128.0f) - Float(4.0f) * (Float(32.0f) - y));
+                if (alpha2 < 0)
+                    alpha2 = 0;
                 if (y <= 0.0f)
                 {
                     x = o.start;
@@ -202,7 +202,7 @@ namespace dc::game
                 screen->x = fptosi(x);
                 screen->y = fptosi(y);
                 screen->w = screen->h = 0xb2 - cut;
-                draw(kSheet, alpha & 0xff);
+                draw(kSheet, alpha2 & 0xff);
             }
         }
         start(w.setsumeiX4Started, w.setsumeiX4, 426.0f);
@@ -216,11 +216,11 @@ namespace dc::game
             x = x + along(sin, angle, 3.0); // 3 a frame
             y = y + along(cos, angle, 3.0);
             // Its alpha: down by 4 a line below line 148. Past line 178 it starts again.
-            int alpha = 128;
+            int alpha2 = 128;
             if (y > 148.0f)
-                alpha = fptosi(Float(128.0f) - Float(4.0f) * (y - 148.0f));
-            if (alpha < 0)
-                alpha = 0;
+                alpha2 = fptosi(Float(128.0f) - Float(4.0f) * (y - 148.0f));
+            if (alpha2 < 0)
+                alpha2 = 0;
             if (y >= 178.0f)
             {
                 x = &o == kFlying ? 426.0f : 726.0f;
@@ -233,7 +233,7 @@ namespace dc::game
             screen->y = fptosi(y);
             screen->w = 0xd2;
             screen->h = 0xce;
-            draw(kSheet, alpha & 0xff);
+            draw(kSheet, alpha2 & 0xff);
         }
         if (opScript().cue == 6)
             sprites(kPage5, kPage6);

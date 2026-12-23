@@ -104,9 +104,8 @@ namespace dc::game
     // what CRunScript::run answers.
     DC_FUNCTION(0x1976a0, "RunEvent__FP10CRunScriptiP14CDataAlloc2<1>", int, RunEvent3, (Pointer<CRunScript> script, int entry, Pointer<int> alloc))
     {
-        int n = alloc[2];
-        int size = alloc[3] - n;
-        edEventBuffer().base = *alloc + (n << 4);
+        int size = alloc[3] - alloc[2];
+        edEventBuffer().base = *alloc + (alloc[2] << 4);
         edEventBuffer().size = size;
         edEventBuffer().used = 0;
         world_rot->w = 0.0f;
@@ -130,17 +129,16 @@ namespace dc::game
             mapParts->vtable->setScalePtr(mapParts, a1);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->setScalePtr(character2, a1);
+            character->vtable->setScalePtr(character, a1);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            Pointer<CFrame> frames = objectHandle->frames[frame2];
-            if (frames)
-                CFrame_SetScale(frames, a1);
+            if (objectHandle->frames[frame])
+                CFrame_SetScale(objectHandle->frames[frame], a1);
         }
     }
 
@@ -153,15 +151,15 @@ namespace dc::game
             mapParts->vtable->getScale(mapParts, out);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->getScale(character2, out);
+            character->vtable->getScale(character, out);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            Pointer<CFrame> frames = objectHandle->frames[frame2];
+            Pointer<CFrame> frames = objectHandle->frames[frame];
             if (frames)
             {
                 *out = frames->scale.x;
@@ -193,9 +191,9 @@ namespace dc::game
     DC_FUNCTION(0x18aea0, "sync_obj_obj__FP10OBJ_HANDLEP10OBJ_HANDLE", void, sync_obj_obj, (Pointer<ObjectHandle> objectHandle, Pointer<ObjectHandle> objectHandle2))
     {
         Pointer<CFrame> parent(nullptr);
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            Pointer<CFrame> frames = objectHandle->frames[frame2];
+            Pointer<CFrame> frames = objectHandle->frames[frame];
             if (frames)
             {
                 parent = frames;
@@ -204,9 +202,9 @@ namespace dc::game
         }
         if (!parent)
             return;
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            Pointer<CFrame> frames = objectHandle2->frames[frame2];
+            Pointer<CFrame> frames = objectHandle2->frames[frame];
             if (frames)
                 CFrame_SetReference(frames, parent);
         }
@@ -215,31 +213,27 @@ namespace dc::game
     // release_obj_obj(OBJ_HANDLE *): it calls CFrame::DeleteReference.
     DC_FUNCTION(0x18af60, "release_obj_obj__FP10OBJ_HANDLE", void, release_obj_obj, (Pointer<ObjectHandle> objectHandle))
     {
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            Pointer<CFrame> frames = objectHandle->frames[frame2];
-            if (frames)
-                CFrame_DeleteReference(frames);
+            if (objectHandle->frames[frame])
+                CFrame_DeleteReference(objectHandle->frames[frame]);
         }
     }
 
     // set_attr_obj(OBJ_HANDLE *, CFrameAttr &, int, int): it calls CFrame::SetAttr.
     DC_FUNCTION(0x18afd0, "set_attr_obj__FP10OBJ_HANDLER10CFrameAttrii", void, set_attr_obj, (Pointer<ObjectHandle> objectHandle, Pointer<FrameAttributes> frameAttributes, int a2, int a3))
     {
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        if (objectHandle->character)
         {
-            Pointer<CFrame> rootFrame = character2->rootFrame;
-            if (!rootFrame)
+            if (!objectHandle->character->rootFrame)
                 return;
-            CFrame_SetAttr(rootFrame, frameAttributes, a2, a3);
+            CFrame_SetAttr(objectHandle->character->rootFrame, frameAttributes, a2, a3);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            Pointer<CFrame> frames = objectHandle->frames[frame2];
-            if (frames)
-                CFrame_SetAttr(frames, frameAttributes, a2, a3);
+            if (objectHandle->frames[frame])
+                CFrame_SetAttr(objectHandle->frames[frame], frameAttributes, a2, a3);
         }
     }
 
@@ -277,8 +271,7 @@ namespace dc::game
     {
         if (villagerCount < 0 || villagerCount >= edEventInfo().villagerCount)
             return 0;
-        int n = villagerCount * 33;
-        return edEventInfo().villagers.address + n * 160;
+        return edEventInfo().villagers.address + (villagerCount * 33) * 160;
     }
 
     // GetChara(int): a leaf (no calls).
@@ -288,8 +281,7 @@ namespace dc::game
             return edEventInfo().player;
         if (villagerCount < 0 || villagerCount >= edEventInfo().villagerCount)
             return nullptr;
-        int n = villagerCount * 33;
-        return Pointer<CCharacter>(edEventInfo().villagers.address + n * 160);
+        return Pointer<CCharacter>(edEventInfo().villagers.address + (villagerCount * 33) * 160);
     }
 
     // GetItemFrame(int): a leaf (no calls).
@@ -307,10 +299,9 @@ namespace dc::game
             return;
         if (itemFrame > 0)
             return;
-        Pointer<CFrame> itemFrames = g_EdEventInfo->itemFrames[itemFrame];
-        if (!itemFrames)
+        if (!g_EdEventInfo->itemFrames[itemFrame])
             return;
-        CFrame_DeleteReference(itemFrames);
+        CFrame_DeleteReference(g_EdEventInfo->itemFrames[itemFrame]);
         g_EdEventInfo->itemFrames[itemFrame] = nullptr;
     }
 
@@ -419,13 +410,12 @@ namespace dc::game
     // exch_ok_cancel(int): a leaf (no calls).
     DC_FUNCTION(0x18b840, "exch_ok_cancel__Fi", int, exch_ok_cancel, (int a0))
     {
-        int n = a0 & 64;
-        int n2 = a0 & -97;
+        int n = a0 & -97;
         if (a0 & 32)
-            n2 = n2 | 64;
-        if (n)
-            return n2 | 32;
-        return n2;
+            n |= 64;
+        if (a0 & 64)
+            return n | 32;
+        return n;
     }
 
     // _GET_PADON(RS_STACKDATA *, int): it calls CGamePad::GetPadOn, exch_ok_cancel, SetStack.

@@ -29,7 +29,7 @@ namespace dc::game
     {
         CRunScript_check_stack(self);
         const Pointer<uint64_t> slot(self->stackTop.address);
-        self->stackTop = self->stackTop + 1;
+        self->stackTop++;
         *slot = data;
     }
 
@@ -64,7 +64,7 @@ namespace dc::game
     // RS_STACKDATA CRunScript::pop(): the top slot, returned through a0 (this in a1); through a2, v1, f1, f0.
     DC_FUNCTION(0x23db80, "pop__10CRunScriptFv", void, CRunScript_pop, (Pointer<ScriptStackData> result, Pointer<CRunScript> self))
     {
-        self->stackTop = self->stackTop - 1;
+        self->stackTop--;
         *result = *self->stackTop;
     }
 
@@ -253,7 +253,7 @@ namespace dc::game
         self->frameBase = Pointer<ScriptStackData>(self->stackTop.address - (curFunc->argCount << 3));
         self->stackTop = self->frameBase + int(curFunc->frameSlots);
         self->curFunc = curFunc;
-        self->callStackTop = self->callStackTop + 1;
+        self->callStackTop++;
         memset(self->frameBase + self->curFunc->argCount, 0, (self->curFunc->frameSlots - self->curFunc->argCount) << 3);
         CRunScript_check_stack(self);
         return self->code + curFunc->codeOffset;
@@ -262,7 +262,7 @@ namespace dc::game
     // CRunScript::ret_func(): a leaf (no calls).
     DC_FUNCTION(0x23dcc0, "ret_func__10CRunScriptFv", int, CRunScript_ret_func, (Pointer<CRunScript> self))
     {
-        self->callStackTop = self->callStackTop - 1;
+        self->callStackTop--;
         self->frameBase = Pointer<ScriptStackData>(self->callStackTop->frameBase);
         self->curFunc = Pointer<ScriptFunction>(self->callStackTop->func);
         return self->callStackTop->returnCode;
@@ -494,7 +494,7 @@ namespace dc::game
                     }
                     break;
                 case 4:
-                    self->stackTop = self->stackTop - 1;
+                    self->stackTop--;
                     break;
                 case 5:
                 {
@@ -510,14 +510,13 @@ namespace dc::game
                 {
                     CRunScript_pop(scriptStackData2, self);
                     CRunScript_pop(scriptStackData3, self);
-                    int type = scriptStackData3->type;
-                    if (!type && !scriptStackData2->type)
+                    if (!scriptStackData3->type && !scriptStackData2->type)
                         CRunScript_push_int(self, scriptStackData3->value + scriptStackData2->value);
-                    else if (type == 1 && scriptStackData2->type == 1)
+                    else if (scriptStackData3->type == 1 && scriptStackData2->type == 1)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) + asFloat(scriptStackData2->value));
-                    else if (!type && scriptStackData2->type == 1)
+                    else if (!scriptStackData3->type && scriptStackData2->type == 1)
                         CRunScript_push_float(self, Float(scriptStackData3->value) + asFloat(scriptStackData2->value));
-                    else if (type == 1 && !scriptStackData2->type)
+                    else if (scriptStackData3->type == 1 && !scriptStackData2->type)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) + Float(scriptStackData2->value));
                     else
                     {
@@ -530,14 +529,13 @@ namespace dc::game
                 {
                     CRunScript_pop(scriptStackData2, self);
                     CRunScript_pop(scriptStackData3, self);
-                    int type = scriptStackData3->type;
-                    if (!type && !scriptStackData2->type)
+                    if (!scriptStackData3->type && !scriptStackData2->type)
                         CRunScript_push_int(self, scriptStackData3->value - scriptStackData2->value);
-                    else if (type == 1 && scriptStackData2->type == 1)
+                    else if (scriptStackData3->type == 1 && scriptStackData2->type == 1)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) - asFloat(scriptStackData2->value));
-                    else if (!type && scriptStackData2->type == 1)
+                    else if (!scriptStackData3->type && scriptStackData2->type == 1)
                         CRunScript_push_float(self, Float(scriptStackData3->value) - asFloat(scriptStackData2->value));
-                    else if (type == 1 && !scriptStackData2->type)
+                    else if (scriptStackData3->type == 1 && !scriptStackData2->type)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) - Float(scriptStackData2->value));
                     else
                     {
@@ -550,14 +548,13 @@ namespace dc::game
                 {
                     CRunScript_pop(scriptStackData2, self);
                     CRunScript_pop(scriptStackData3, self);
-                    int type = scriptStackData3->type;
-                    if (!type && !scriptStackData2->type)
+                    if (!scriptStackData3->type && !scriptStackData2->type)
                         CRunScript_push_int(self, scriptStackData3->value * scriptStackData2->value);
-                    else if (type == 1 && scriptStackData2->type == 1)
+                    else if (scriptStackData3->type == 1 && scriptStackData2->type == 1)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) * asFloat(scriptStackData2->value));
-                    else if (!type && scriptStackData2->type == 1)
+                    else if (!scriptStackData3->type && scriptStackData2->type == 1)
                         CRunScript_push_float(self, Float(scriptStackData3->value) * asFloat(scriptStackData2->value));
-                    else if (type == 1 && !scriptStackData2->type)
+                    else if (scriptStackData3->type == 1 && !scriptStackData2->type)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) * Float(scriptStackData2->value));
                     else
                     {
@@ -572,14 +569,13 @@ namespace dc::game
                     if (!scriptStackData2->value)
                         divby0error();
                     CRunScript_pop(scriptStackData3, self);
-                    int type = scriptStackData3->type;
-                    if (!type && !scriptStackData2->type)
+                    if (!scriptStackData3->type && !scriptStackData2->type)
                         CRunScript_push_int(self, scriptStackData3->value / scriptStackData2->value);
-                    else if (type == 1 && scriptStackData2->type == 1)
+                    else if (scriptStackData3->type == 1 && scriptStackData2->type == 1)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) / asFloat(scriptStackData2->value));
-                    else if (!type && scriptStackData2->type == 1)
+                    else if (!scriptStackData3->type && scriptStackData2->type == 1)
                         CRunScript_push_float(self, Float(scriptStackData3->value) / asFloat(scriptStackData2->value));
-                    else if (type == 1 && !scriptStackData2->type)
+                    else if (scriptStackData3->type == 1 && !scriptStackData2->type)
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) / Float(scriptStackData2->value));
                     else
                     {
@@ -644,8 +640,7 @@ namespace dc::game
                 {
                     CRunScript_pop(scriptStackData2, self);
                     CRunScript_pop(scriptStackData3, self);
-                    int type = scriptStackData3->type;
-                    if (!type && !scriptStackData2->type)
+                    if (!scriptStackData3->type && !scriptStackData2->type)
                     {
                         int value3 = scriptStackData2->value;
                         int value4 = scriptStackData3->value;
@@ -678,17 +673,17 @@ namespace dc::game
                     }
                     else
                     {
-                        if (type == 1 && scriptStackData2->type == 1)
+                        if (scriptStackData3->type == 1 && scriptStackData2->type == 1)
                         {
                             value = asFloat(scriptStackData2->value);
                             value2 = asFloat(scriptStackData3->value);
                         }
-                        else if (!type && scriptStackData2->type == 1)
+                        else if (!scriptStackData3->type && scriptStackData2->type == 1)
                         {
                             value = asFloat(scriptStackData2->value);
                             value2 = Float(scriptStackData3->value);
                         }
-                        else if (type == 1 && !scriptStackData2->type)
+                        else if (scriptStackData3->type == 1 && !scriptStackData2->type)
                         {
                             value = Float(scriptStackData2->value);
                             value2 = asFloat(scriptStackData3->value);
@@ -809,7 +804,7 @@ namespace dc::game
                     break;
                 case 19:
                     self->pc = Pointer<ScriptInstruction>(CRunScript_call_func(self, self->code + pc2->operand2.bits, pc2));
-                    self->pc = self->pc - 1;
+                    self->pc--;
                     break;
                 case 20:
                     self->stackTop = Pointer<ScriptStackData>(self->stackTop.address - (pc2->operand << 3));
@@ -861,7 +856,7 @@ namespace dc::game
                     if (self->skipping)
                     {
                         self->skipping = 0;
-                        self->pc = self->pc + 1;
+                        self->pc++;
                         return;
                     }
                     break;
@@ -895,7 +890,7 @@ namespace dc::game
                 }
                 }
             }
-            self->pc = self->pc + 1;
+            self->pc++;
             loopTurned();
         }
     }

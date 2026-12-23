@@ -152,12 +152,11 @@ namespace dc::game
         case 4:
         {
             w.openBook.windowWord--;
-            int windowWord = w.openBook.windowWord;
-            if (windowWord > 0)
+            if (w.openBook.windowWord > 0)
                 return 0;
             if (w.openBook.step != 4)
                 return 0;
-            if (windowWord > 0)
+            if (w.openBook.windowWord > 0)
                 return 0;
             CommonMenuMes2->endCursor = 0;
             InitNameRegist(0, w.openBook.nameKind, w.openingBookBuffer);

@@ -43,21 +43,18 @@ namespace dc::game
         }
         if (CGamePad_Down(GamePad, 4096))
         {
-            int dunLoaderSelect = w.dunLoaderSelect;
-            if (dunLoaderSelect)
-                w.dunLoaderSelect = dunLoaderSelect - 1;
+            if (w.dunLoaderSelect)
+                w.dunLoaderSelect--;
         }
         if (CGamePad_Down(GamePad, 16384))
         {
-            int dunLoaderSelect = w.dunLoaderSelect;
-            if (dunLoaderSelect != 6)
-                w.dunLoaderSelect = dunLoaderSelect + 1;
+            if (w.dunLoaderSelect != 6)
+                w.dunLoaderSelect++;
         }
         if (CGamePad_Down(GamePad, 2048) || CGamePad_Down(GamePad, 96))
         {
-            int dunLoaderSelect = w.dunLoaderSelect;
-            w.dunNumber = dunLoaderSelect;
-            w.mainDungeon = dunLoaderSelect;
+            w.dunNumber = w.dunLoaderSelect;
+            w.mainDungeon = w.dunLoaderSelect;
             MapJump(w.dunNumber + 200, -1);
             MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
             flag = 1;

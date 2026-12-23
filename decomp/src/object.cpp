@@ -258,14 +258,14 @@ namespace dc::game
     {
         if (!a1)
             return;
-        for (int frame2 = 0; turn(frame2 < 4); frame2++)
+        for (int frame = 0; turn(frame < 4); frame++)
         {
-            Pointer<CFrame> frames = self->frames[frame2];
+            Pointer<CFrame> frames = self->frames[frame];
             if (frames)
             {
-                Pointer<CFrame> frame3 = CFrame_SearchFrame(frames, a1);
-                if (frame3)
-                    frame3->attr.drawFlags = drawFlags;
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(frames, a1);
+                if (frame2)
+                    frame2->attr.drawFlags = drawFlags;
             }
         }
     }
@@ -275,10 +275,9 @@ namespace dc::game
     {
         if (!self->visible)
             return;
-        Pointer<CFrame> frame2 = self->frames[0];
-        if (!frame2)
+        if (!self->frames[0])
             return;
-        CFrame_SetPosition(frame2, AddressOf(self, position));
+        CFrame_SetPosition(self->frames[0], AddressOf(self, position));
         CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
         CFrame_SetScale2(self->frames[0], self->scaleX, self->scaleY, self->scaleZ);
         MGDraw(self->frames[0]);
@@ -295,8 +294,7 @@ namespace dc::game
         int n2 = a3;
         if (!self->visible)
             return;
-        Pointer<CFrame> frame2 = self->frames[0];
-        if (!frame2)
+        if (!self->frames[0])
             return;
         if (n < 0)
             n = 0;
@@ -304,25 +302,25 @@ namespace dc::game
             n2 = 3;
         if (n2 < n)
             n2 = n;
-        int frame3;
+        int frame2;
         if (n == n2)
         {
-            for (frame3 = n; turn(frame3 >= 0); frame3--)
+            for (frame2 = n; turn(frame2 >= 0); frame2--)
             {
-                if (self->frames[frame3])
+                if (self->frames[frame2])
                     break;
             }
         }
         else
         {
-            CFrame_SetPosition(frame2, AddressOf(self, position));
+            CFrame_SetPosition(self->frames[0], AddressOf(self, position));
             CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
             CFrame_GetLWMatrix(self->frames[0], lWMatrix);
             MulMatrix(matrix, AddressOf(g_mgRenderInfo, viewMatrix), lWMatrix);
-            Float m30 = matrix->m30;
-            Float m31 = matrix->m31;
-            Float m32 = matrix->m32;
-            Float f = m30 * m30 + m31 * m31 + m32 * m32;
+            Float m = matrix->m30;
+            Float m2 = matrix->m31;
+            Float m3 = matrix->m32;
+            Float f = m * m + m2 * m2 + m3 * m3;
             int n3 = 0;
             for (int i = 0; turn(i < 4); i++)
             {
@@ -335,23 +333,22 @@ namespace dc::game
                 n3 = n;
             if (n3 >= n2)
                 n3 = n2;
-            for (frame3 = n3; turn(frame3 >= 0); frame3--)
+            for (frame2 = n3; turn(frame2 >= 0); frame2--)
             {
-                if (self->frames[frame3])
+                if (self->frames[frame2])
                     break;
             }
         }
-        Pointer<CFrame> frames = self->frames[frame3];
-        if (frames)
+        if (self->frames[frame2])
         {
-            CFrame_SetPosition(frames, AddressOf(self, position));
-            CFrame_SetRotation(self->frames[frame3], self->rotX, self->rotY, self->rotZ);
-            CFrame_SetScale2(self->frames[frame3], self->scaleX, self->scaleY, self->scaleZ);
-            MGDraw(self->frames[frame3]);
+            CFrame_SetPosition(self->frames[frame2], AddressOf(self, position));
+            CFrame_SetRotation(self->frames[frame2], self->rotX, self->rotY, self->rotZ);
+            CFrame_SetScale2(self->frames[frame2], self->scaleX, self->scaleY, self->scaleZ);
+            MGDraw(self->frames[frame2]);
         }
         if (!out)
             return;
-        *out = frame3;
+        *out = frame2;
     }
 
     // CWater::__as(CWater &): it calls CVisualPolyVu1::__as, CFrameVu1::__as.

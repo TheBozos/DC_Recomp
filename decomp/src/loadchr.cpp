@@ -104,9 +104,8 @@ namespace dc::game
         g_EdEventInfo->npcDrawOf[villagerCount] = 1;
         g_EdEventInfo->npcDrawShadowOf[villagerCount] = 1;
         CCharacter_SetMotionCamera(nPC, edEventInfo().camera);
-        Pointer<CFrame> rootFrame = nPC.as<CCharacter>()->rootFrame;
-        if (rootFrame)
-            CFrame_SetAttr(rootFrame, frameAttributes, 1, 4);
+        if (nPC.as<CCharacter>()->rootFrame)
+            CFrame_SetAttr(nPC.as<CCharacter>()->rootFrame, frameAttributes, 1, 4);
         PrintMemory();
         return 1;
     }

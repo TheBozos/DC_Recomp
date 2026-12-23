@@ -40,8 +40,7 @@ namespace dc::game
         int mode = dEnterMenu().mode;
         if (mode == 1 && dEnterMenu().loaded)
         {
-            int frame2 = dEnterMenu().frame;
-            n = frame2 * 6;
+            n = dEnterMenu().frame * 6;
             alpha = n;
         }
         if (alpha < 0)
@@ -58,8 +57,7 @@ namespace dc::game
                 world().cursorVibeCnt = 0;
             if (!dEnterMenu().mode)
             {
-                int n2 = dEnterMenu().cursor - dEnterMenu().top;
-                int y = n2 * 40 + 116;
+                int y = (dEnterMenu().cursor - dEnterMenu().top) * 40 + 116;
                 if (!world().dunEnterCursorStarted)
                 {
                     world().dunEnterCursorFrame = 0;
@@ -77,9 +75,9 @@ namespace dc::game
                 DrawMenu2DSprite(world().dunEnterTexture, Rect(x, y2, w, h), Rect(values[0], y4, w, h), alpha);
                 int x3 = values[0] + w;
                 DrawMenu2DSprite(world().dunEnterTexture, Rect(x2, y2, w, h), Rect(x3, y4, w, h), alpha);
-                int y5 = y4 + h;
-                DrawMenu2DSprite(world().dunEnterTexture, Rect(x, y3, w, h), Rect(values[0], y5, w, h), alpha);
-                DrawMenu2DSprite(world().dunEnterTexture, Rect(x2, y3, w, h), Rect(x3, y5, w, h), alpha);
+                y2 = y4 + h;
+                DrawMenu2DSprite(world().dunEnterTexture, Rect(x, y3, w, h), Rect(values[0], y2, w, h), alpha);
+                DrawMenu2DSprite(world().dunEnterTexture, Rect(x2, y3, w, h), Rect(x3, y2, w, h), alpha);
                 world().dunEnterCursorFrame++;
                 int dunEnterCursorFrame2 = world().dunEnterCursorFrame;
                 if (dunEnterCursorFrame2 < 0)
@@ -100,24 +98,22 @@ namespace dc::game
         }
         else
             MGFillBox(intRect, 0, 0, 0, 128);
-        int n2 = 128;
-        int mode2 = dEnterMenu().mode;
-        if (mode2 == 2)
+        n = 128;
+        mode = dEnterMenu().mode;
+        if (mode == 2)
         {
-            int frame2 = dEnterMenu().frame;
-            n2 = frame2 * 9;
+            n = dEnterMenu().frame * 9;
         }
-        else if (mode2 == 1)
+        else if (mode == 1)
         {
-            int frame2 = dEnterMenu().frame;
-            n2 = 128 - frame2 * 6;
+            n = 128 - dEnterMenu().frame * 6;
         }
-        if (n2 < 0)
-            n2 = 0;
-        if (n2 >= 129)
-            n2 = 128;
-        if (mode2 == 2 || mode2 == 1)
-            MGFillBox(intRect, 0, 0, 0, n2 & 255);
+        if (n < 0)
+            n = 0;
+        if (n >= 129)
+            n = 128;
+        if (mode == 2 || mode == 1)
+            MGFillBox(intRect, 0, 0, 0, n & 255);
         setbilinear(1);
     }
 
@@ -209,17 +205,15 @@ namespace dc::game
             else
             {
                 dEnterMenu().cursor++;
-                int top2 = dEnterMenu().top;
-                if (top2 + 4 < dEnterMenu().cursor)
-                    dEnterMenu().top = top2 + 1;
+                if (dEnterMenu().top + 4 < dEnterMenu().cursor)
+                    dEnterMenu().top++;
             }
         }
         else
         {
             dEnterMenu().cursor--;
-            int top2 = dEnterMenu().top;
-            if (dEnterMenu().cursor < top2)
-                dEnterMenu().top = top2 - 1;
+            if (dEnterMenu().cursor < dEnterMenu().top)
+                dEnterMenu().top--;
         }
         if (dEnterMenu().top < 0 || dEnterMenu().cursor < 0)
         {
@@ -234,14 +228,14 @@ namespace dc::game
             if (dEnterMenu().top < 0)
                 dEnterMenu().top = 0;
         }
-        int cursor3 = dEnterMenu().floors - 1;
-        if (cursor3 < dEnterMenu().cursor)
-            dEnterMenu().cursor = cursor3;
+        cursor2 = dEnterMenu().floors - 1;
+        if (cursor2 < dEnterMenu().cursor)
+            dEnterMenu().cursor = cursor2;
         int floors = dEnterMenu().floors;
         if (floors < 6)
         {
-            int cursor4 = floors - 1;
-            if (cursor4 < dEnterMenu().cursor || cursor4 < dEnterMenu().top)
+            cursor2 = floors - 1;
+            if (cursor2 < dEnterMenu().cursor || cursor2 < dEnterMenu().top)
             {
                 dEnterMenu().cursor = floors - 1;
                 dEnterMenu().top = 0;
@@ -324,8 +318,8 @@ namespace dc::game
         int n = 0;
         if (btGetFloorLevel < 10)
             n = -6;
-        int dungeon2 = dEnterMenu().dungeon;
-        if (dungeon2 == 5 || dungeon2 == 6)
+        dungeon = dEnterMenu().dungeon;
+        if (dungeon == 5 || dungeon == 6)
         {
             if (btGetFloorLevel < 10)
                 n = -12;
@@ -334,19 +328,19 @@ namespace dc::game
             if (btGetFloorLevel >= 100)
             {
                 n = 0;
-                if (dungeon2 == 6 && GetMenuLangFlag() == 1)
+                if (dungeon == 6 && GetMenuLangFlag() == 1)
                     n = 4;
             }
         }
-        copyBytes(bytes, 0x2941e0, 49);
+        copyBlock(bytes, 0x2941e0, 49, 16);
         int menuLangFlag = GetMenuLangFlag();
-        int dungeon3 = n + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
+        dungeon = n + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
         *value2 = y;
         copyBytes(screenRect, 0x294220, 16);
         if (y + *value3 < top)
             return;
         *value = uint64_t(alpha);
-        DrawMenuNumber2(btGetFloorLevel, dungeon3, y, screenRect, w.dunEnterFloorTexture, 0, top, bottom, *value);
+        DrawMenuNumber2(btGetFloorLevel, dungeon, y, screenRect, w.dunEnterFloorTexture, 0, top, bottom, *value);
     }
 
     // void DunEnterBoardWaku(int, int, int): the dungeon entry board's frame drawn.
@@ -363,9 +357,9 @@ namespace dc::game
         int x2 = x + 508;
         int top = fptosi(32.0f + Float(y) + 108.0f * Float(dEnterMenu().top) / Float(floors));
         Float thumbY = dEnterMenu().thumbY;
-        Float thumbY2 = thumbY + (Float(top) - thumbY) / 4.0f;
-        dEnterMenu().thumbY = thumbY2;
-        int y2 = fptosi(thumbY2);
+        thumbY = thumbY + (Float(top) - thumbY) / 4.0f;
+        dEnterMenu().thumbY = thumbY;
+        int y2 = fptosi(thumbY);
         int h;
         for (h = fptosi(540.0f / Float(floors)); turn(y + 152 < y2 + (h + 8)); h--)
         {
@@ -373,22 +367,21 @@ namespace dc::game
         DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2, 8, 4), Rect(96, 96, 8, 4), alpha);
         DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2 + 4, 8, h), Rect(96, 100, 8, 4), alpha);
         DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2 + h + 4, 8, 4), Rect(96, 104, 8, 4), alpha);
-        int x3 = x + 40;
-        int y3 = y - 20;
+        x2 = x + 40;
+        y2 = y - 20;
         int dungeon = dEnterMenu().dungeon;
         int n = dungeon;
         if (dungeon >= 6)
             n = 5;
-        int x4 = (n / 3) << 8;
-        int n2 = n % 3;
-        int y4 = n2 * 40 + 256;
+        int x3 = (n / 3) << 8;
+        int y3 = (n % 3) * 40 + 256;
         if (dungeon != 6)
         {
-            DrawMenu2DSprite(w.dunEnterTexture, Rect(x3, y3, 256, 40), Rect(x4, y4, 256, 40), alpha);
+            DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2, 256, 40), Rect(x3, y3, 256, 40), alpha);
             return;
         }
-        DrawMenu2DSprite(w.dunEnterTexture, Rect(x3, y3, 128, 35), Rect(32, 128, 128, 36), alpha);
-        DrawMenu2DSprite(w.dunEnterTexture, Rect(x3 + 128, y3, 128, 35), Rect(32, 164, 128, 36), alpha);
+        DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2, 128, 35), Rect(32, 128, 128, 36), alpha);
+        DrawMenu2DSprite(w.dunEnterTexture, Rect(x2 + 128, y2, 128, 35), Rect(32, 164, 128, 36), alpha);
     }
 
     // void DunEnterBoard(int, int, int): the dungeon entry board drawn: the floors, the monsters left, the Atla got.
@@ -403,37 +396,35 @@ namespace dc::game
         Pointer<IntRect> intRect4(frame + 0x220);
         Pointer<IntRect> intRect5(frame + 0x240);
         World &w = world();
-        uint32_t n = a0;
         Float f = Float(a0);
         int top = a1 + 25;
         int bottom = a1 + 239;
-        int top2 = dEnterMenu().top;
-        int n2 = a1 + 28 - top2 * 40;
-        int listY = fptosi(Float(n2) - dEnterMenu().listY);
+        int n = a1 + 28 - dEnterMenu().top * 40;
+        int listY = fptosi(Float(n) - dEnterMenu().listY);
         dEnterMenu().listY += Float(listY >> 2);
         if (abs(listY) < 2)
-            dEnterMenu().listY = Float(n2);
+            dEnterMenu().listY = Float(n);
         int clipY = fptosi(dEnterMenu().listY);
         *intRect = {32, 32, 40, 7};
-        int n3 = (alpha * 80) >> 7;
+        n = (alpha * 80) >> 7;
         int x = fptosi(32.0f + f);
         if (!dEnterMenu().top)
         {
-            DrawMenu2DSprite(w.dunEnterTexture, Rect(x - 10, 115, 10, 3), intRect, n3);
+            DrawMenu2DSprite(w.dunEnterTexture, Rect(x - 10, 115, 10, 3), intRect, n);
             for (int i = 0; turn(i < 11); i++)
             {
-                DrawMenu2DSprite(w.dunEnterTexture, Rect(x, 115, 40, 3), intRect, n3);
+                DrawMenu2DSprite(w.dunEnterTexture, Rect(x, 115, 40, 3), intRect, n);
                 x += 40;
             }
-            DrawMenu2DSprite(w.dunEnterTexture, Rect(x, 115, 10, 3), intRect, n3);
+            DrawMenu2DSprite(w.dunEnterTexture, Rect(x, 115, 10, 3), intRect, n);
         }
-        int x2 = n + 32;
+        x = a0 + 32;
         for (int i = 0; turn(i < 100); i++)
         {
             dunEnterBoardFrame->clipV = 32;
             dunEnterBoardFrame->clipHeight = 40;
             dunEnterBoardFrame->clipY = clipY;
-            Float x3 = Float(x2);
+            Float x2 = Float(x);
             if (clipY >= bottom)
                 break;
             if (top >= clipY + 40)
@@ -445,71 +436,69 @@ namespace dc::game
                 int clipV = dunEnterBoardFrame->clipV;
                 *intRect2 = {32, clipV, 10, clipHeight};
                 uint32_t clipY2 = dunEnterBoardFrame->clipY;
-                DrawMenu2DSprite(w.dunEnterTexture, Rect(fptosi(x3 - 10.0f), clipY2, 10, clipHeight), intRect2, n3);
+                DrawMenu2DSprite(w.dunEnterTexture, Rect(fptosi(x2 - 10.0f), clipY2, 10, clipHeight), intRect2, n);
                 for (int i2 = 0; turn(i2 < 12); i2++)
                 {
                     uint32_t clipHeight2 = dunEnterBoardFrame->clipHeight;
-                    int clipV2 = dunEnterBoardFrame->clipV;
-                    *intRect3 = {32, clipV2, 40, clipHeight2};
-                    uint32_t clipY3 = dunEnterBoardFrame->clipY;
-                    DrawMenu2DSprite(w.dunEnterTexture, Rect(fptosi(x3), clipY3, 40, clipHeight2), intRect3, n3);
-                    x3 += 40.0f;
+                    clipV = dunEnterBoardFrame->clipV;
+                    *intRect3 = {32, clipV, 40, clipHeight2};
+                    clipY2 = dunEnterBoardFrame->clipY;
+                    DrawMenu2DSprite(w.dunEnterTexture, Rect(fptosi(x2), clipY2, 40, clipHeight2), intRect3, n);
+                    x2 += 40.0f;
                 }
-                int clipHeight2 = dunEnterBoardFrame->clipHeight;
-                uint32_t clipY3 = dunEnterBoardFrame->clipY;
-                DrawMenu2DSprite(w.dunEnterTexture, Rect(fptosi(x3), clipY3, 10, clipHeight2), intRect2, n3);
+                clipHeight = dunEnterBoardFrame->clipHeight;
+                clipY2 = dunEnterBoardFrame->clipY;
+                DrawMenu2DSprite(w.dunEnterTexture, Rect(fptosi(x2), clipY2, 10, clipHeight), intRect2, n);
                 if (dEnterMenu().floors - 1 < i)
                     clipY += 40;
                 else
                 {
                     dunEnterBoardFrame->clipY = clipY + 4;
-                    DrawDunEnterFloorName(x2, dunEnterBoardFrame->clipY, i + 1, top, bottom, alpha);
+                    DrawDunEnterFloorName(x, dunEnterBoardFrame->clipY, i + 1, top, bottom, alpha);
                     int dungeon = dEnterMenu().dungeon;
                     if (i == maxFloorTbl_3[dungeon] - 1)
                     {
-                        uint64_t dword10 = dunEnterBoardInit().dword10;
+                        uint64_t dword = dunEnterBoardInit().dword10;
                         copyBytes(values, 0x2941c0, 16);
-                        values[2] = dword10;
-                        int x4 = x2 + 130;
+                        values[2] = dword;
+                        int x3 = x + 130;
                         dunEnterBoardFrame->clipY = clipY + 6;
                         dunEnterBoardFrame->clipHeight = 24;
                         dunEnterBoardFrame->clipV = dungeon * 24 + 32;
                         MenuTextureClip(AddressOf(dunEnterBoardFrame, clipY), AddressOf(dunEnterBoardFrame, clipV), AddressOf(dunEnterBoardFrame, clipHeight), top, bottom);
-                        int clipY4 = dunEnterBoardFrame->clipY;
-                        if (clipY4 < bottom)
+                        int clipY3 = dunEnterBoardFrame->clipY;
+                        if (clipY3 < bottom)
                         {
-                            int clipHeight3 = dunEnterBoardFrame->clipHeight;
-                            int clipV2 = dunEnterBoardFrame->clipV;
-                            DrawMenu2DSprite(w.dunEnterTexture, Rect(x4, clipY4, 220, clipHeight3), Rect(252, clipV2, 220, clipHeight3), alpha);
+                            clipHeight = dunEnterBoardFrame->clipHeight;
+                            clipV = dunEnterBoardFrame->clipV;
+                            DrawMenu2DSprite(w.dunEnterTexture, Rect(x3, clipY3, 220, clipHeight), Rect(252, clipV, 220, clipHeight), alpha);
                         }
                     }
                     else if (dungeon < 6)
                     {
-                        int x4 = x2 + 114;
+                        int x3 = x + 114;
                         dunEnterBoardFrame->clipY = clipY;
                         dunEnterBoardFrame->clipHeight = 32;
                         dunEnterBoardFrame->clipV = 32;
                         MenuTextureClip(AddressOf(dunEnterBoardFrame, clipY), AddressOf(dunEnterBoardFrame, clipV), AddressOf(dunEnterBoardFrame, clipHeight), top - 10, bottom);
                         if (dunEnterBoardFrame->clipY < bottom)
                         {
-                            uint32_t n4 = g_DEnterMenu->maxAtla[i] - g_DEnterMenu->atla[i];
-                            for (uint32_t n5 = 0; turn(int(n5) < int(n4)); n5++)
+                            uint32_t n2 = g_DEnterMenu->maxAtla[i] - g_DEnterMenu->atla[i];
+                            for (uint32_t n3 = 0; turn(int(n3) < int(n2)); n3++)
                             {
-                                int clipHeight3 = dunEnterBoardFrame->clipHeight;
-                                int clipV2 = dunEnterBoardFrame->clipV;
-                                *intRect4 = {72, clipV2, 32, clipHeight3};
-                                int clipY4 = dunEnterBoardFrame->clipY;
-                                DrawMenu2DSprite(w.dunEnterTexture, Rect(x4, clipY4, 32, clipHeight3), intRect4, alpha);
-                                x4 += 26;
+                                clipHeight = dunEnterBoardFrame->clipHeight;
+                                *intRect4 = {72, dunEnterBoardFrame->clipV, 32, clipHeight};
+                                int clipY3 = dunEnterBoardFrame->clipY;
+                                DrawMenu2DSprite(w.dunEnterTexture, Rect(x3, clipY3, 32, clipHeight), intRect4, alpha);
+                                x3 += 26;
                             }
                             for (uint32_t atla = 0; turn(int(atla) < g_DEnterMenu->atla[i]); atla++)
                             {
-                                int clipHeight3 = dunEnterBoardFrame->clipHeight;
-                                int clipV2 = dunEnterBoardFrame->clipV;
-                                *intRect5 = {104, clipV2, 32, clipHeight3};
-                                int clipY4 = dunEnterBoardFrame->clipY;
-                                DrawMenu2DSprite(w.dunEnterTexture, Rect(x4, clipY4, 32, clipHeight3), intRect5, alpha);
-                                x4 += 26;
+                                clipHeight = dunEnterBoardFrame->clipHeight;
+                                *intRect5 = {104, dunEnterBoardFrame->clipV, 32, clipHeight};
+                                int clipY3 = dunEnterBoardFrame->clipY;
+                                DrawMenu2DSprite(w.dunEnterTexture, Rect(x3, clipY3, 32, clipHeight), intRect5, alpha);
+                                x3 += 26;
                             }
                         }
                     }
@@ -525,13 +514,12 @@ namespace dc::game
                 break;
             if (dEnterMenu().floors - 1 >= i2)
             {
-                int n4 = n + 366;
                 if (i < bottom)
-                    DrawGetAtoraNumBoard(i2, n4, i, top, bottom, alpha);
+                    DrawGetAtoraNumBoard(i2, a0 + 366, i, top, bottom, alpha);
                 i += 40;
             }
         }
-        DunEnterBoardWaku(n, a1, alpha);
+        DunEnterBoardWaku(a0, a1, alpha);
     }
 
     // void DrawEnemyNum(int, int, int, int, int, int): a number drawn with the board's digits.
@@ -553,11 +541,9 @@ namespace dc::game
             menuClipHeight->height = 12;
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height = menuClipHeight->height;
-            int v = menuClipV->v;
-            *intRect = {n2 * 12 + 32, v, 12, height};
-            int y2 = menuClipY->y;
-            DrawMenu2DSprite(world().dunEnterTexture, Rect(x, y2, 12, height - 1), intRect, alpha);
-            n = n / 10;
+            *intRect = {n2 * 12 + 32, menuClipV->v, 12, height};
+            DrawMenu2DSprite(world().dunEnterTexture, Rect(x, menuClipY->y, 12, height - 1), intRect, alpha);
+            n /= 10;
         }
     }
 
@@ -581,13 +567,11 @@ namespace dc::game
         int height = menuClipHeight->height;
         int v = menuClipV->v;
         *intRect = {136, v, 43, height};
-        int y2 = menuClipY->y;
-        DrawMenu2DSprite(w.dunEnterTexture, Rect(x, y2, 43, height), intRect, alpha);
+        DrawMenu2DSprite(w.dunEnterTexture, Rect(x, menuClipY->y, 43, height), intRect, alpha);
         menuClipY->y = y + 8;
-        int atla = g_DEnterMenu->atla[kill2];
-        int y3 = menuClipY->y;
-        if (top < y3)
-            DrawDunNumberClip(x + 5, y3, top, bottom, atla, alpha);
+        int y2 = menuClipY->y;
+        if (top < y2)
+            DrawDunNumberClip(x + 5, y2, top, bottom, g_DEnterMenu->atla[kill2], alpha);
         menuClipY->y = y + 16;
         DrawDunNumberClip(x + 27, menuClipY->y, top, bottom, g_DEnterMenu->maxAtla[kill2], alpha);
         int kills = g_DEnterMenu->kills[kill2];
@@ -596,18 +580,18 @@ namespace dc::game
         menuClipV->v = 32;
         menuClipHeight->height = 35;
         MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
-        int y4 = menuClipY->y;
-        if (y4 < bottom)
+        y2 = menuClipY->y;
+        if (y2 < bottom)
         {
-            int height2 = menuClipHeight->height;
-            int v2 = menuClipV->v;
-            DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y4, 30, height2), Rect(179, v2, 30, height2), alpha);
+            height = menuClipHeight->height;
+            v = menuClipV->v;
+            DrawMenu2DSprite(w.dunEnterTexture, Rect(x2, y2, 30, height), Rect(179, v, 30, height), alpha);
         }
         menuClipY->y = y + 16;
-        int y5 = menuClipY->y;
-        if (y5 >= bottom - 4)
+        y2 = menuClipY->y;
+        if (y2 >= bottom - 4)
             return;
-        DrawEnemyNum(x2 + 68, y5, top, bottom - 6, kills, alpha);
+        DrawEnemyNum(x2 + 68, y2, top, bottom - 6, kills, alpha);
     }
 
     // void DrawDunNumberClip(int, int, int, int, int, int): a floor's number drawn, clipped.
@@ -622,12 +606,12 @@ namespace dc::game
         menuClipV->v = 72;
         menuClipHeight->height = 12;
         MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, top, bottom);
-        Pointer<VillagerInfo> r52 = argSpills->r5;
-        if (int(r52.address) >= bottom)
+        Pointer<VillagerInfo> r = argSpills->r5;
+        if (int(r.address) >= bottom)
             return;
         int height = menuClipHeight->height;
         int v = menuClipV->v;
-        DrawMenu2DSprite(world().dunEnterTexture, Rect(x, r52.address, 12, height), Rect(x2, v, 12, height), alpha);
+        DrawMenu2DSprite(world().dunEnterTexture, Rect(x, r.address, 12, height), Rect(x2, v, 12, height), alpha);
     }
 
     // int InitDunEnterMenu(int, int, int): the dungeon-entry menu set up: its status (dunEnterStatus), the floors'
@@ -673,15 +657,15 @@ namespace dc::game
             dEnterMenu().floors = dunEnterStatus + 1;
         else
             dEnterMenu().floors = 1;
-        for (int kill2 = 0; turn(kill2 < maxFloorTbl_3[dungeon]); kill2++)
+        for (int kill = 0; turn(kill < maxFloorTbl_3[dungeon]); kill++)
         {
-            g_DEnterMenu->maxAtla[kill2] = CDngStatusData_GetMaxAtraNum(w.dunEnterStatus, dungeon, kill2);
-            g_DEnterMenu->atla[kill2] = CDngStatusData_GetAtraNum(w.dunEnterStatus, dungeon, kill2);
-            g_DEnterMenu->kills[kill2] = CDngStatusData_ChkKills(w.dunEnterStatus, dungeon, kill2);
-            if (g_DEnterMenu->kills[kill2] >= 1000)
-                g_DEnterMenu->kills[kill2] = 999;
-            if (cursor == -1 && g_DEnterMenu->maxAtla[kill2] != g_DEnterMenu->atla[kill2])
-                cursor = kill2;
+            g_DEnterMenu->maxAtla[kill] = CDngStatusData_GetMaxAtraNum(w.dunEnterStatus, dungeon, kill);
+            g_DEnterMenu->atla[kill] = CDngStatusData_GetAtraNum(w.dunEnterStatus, dungeon, kill);
+            g_DEnterMenu->kills[kill] = CDngStatusData_ChkKills(w.dunEnterStatus, dungeon, kill);
+            if (g_DEnterMenu->kills[kill] >= 1000)
+                g_DEnterMenu->kills[kill] = 999;
+            if (cursor == -1 && g_DEnterMenu->maxAtla[kill] != g_DEnterMenu->atla[kill])
+                cursor = kill;
         }
         dEnterMenu().cursor = dEnterMenu().floors - 1;
         dEnterMenu().top = uint8_t(dEnterMenu().cursor);

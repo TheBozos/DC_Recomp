@@ -38,10 +38,9 @@ namespace dc::game
             w.healWaterTime = healWaterTime - 1;
         else
         {
-            Pointer<CDngStatusData> dunStatus = w.dunStatus;
-            int chara2 = dunStatus->chara;
-            CUserStatus_AddDrink(dunStatus, chara2, 255, 255.0f);
-            CUserStatus_AddNowLife(w.dunStatus, chara2, 255, 255.0f);
+            int chara = w.dunStatus->chara;
+            CUserStatus_AddDrink(w.dunStatus, chara, 255, 255.0f);
+            CUserStatus_AddNowLife(w.dunStatus, chara, 255, 255.0f);
             w.healWaterTime = 10;
         }
         if (healEffect().busy)
@@ -52,9 +51,7 @@ namespace dc::game
             w.healWaterOn = 0;
             return;
         }
-        Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        int chara2 = dunStatus->chara;
-        if (dunStatus->hp[chara2] == dunStatus->hpMax[chara2])
+        if (w.dunStatus->hp[w.dunStatus->chara] == w.dunStatus->hpMax[w.dunStatus->chara])
             return;
         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         CHealEffect_Set(g_HealEffect, vector);
@@ -108,9 +105,9 @@ namespace dc::game
         w.btErrFrames++;
         if (dunStatus->statusErrors[dunStatus->chara] & 16 && w.btErrFrames >= 180)
         {
-            int chara2 = dunStatus->chara;
-            int lowHp = int(0.04 * Double(dunStatus->hpMax[chara2]));
-            CUserStatus_AddNowLife(dunStatus, int8_t(chara2), int16_t(0 - lowHp), 10.0f);
+            int chara = dunStatus->chara;
+            int lowHp = int(0.04 * Double(dunStatus->hpMax[chara]));
+            CUserStatus_AddNowLife(dunStatus, int8_t(chara), int16_t(0 - lowHp), 10.0f);
             copyBytes(vector, 0x26b060, 16);
             copyBytes(AddressOf(btStatusErrStepFrame, hitHeights[0]), 0x26b040, 24);
             vector->y = btStatusErrStepFrame->hitHeights[w.dunStatus->chara];
@@ -228,9 +225,9 @@ namespace dc::game
                         SndSePlay(547, -1, 0);
                         w.btWaterSplashed = 1;
                     }
-                    int n2 = 1;
+                    n = 1;
                     checkWaterInfo().inWater = 1;
-                    return n2;
+                    return n;
                 }
             }
         }
@@ -284,8 +281,7 @@ namespace dc::game
     {
         World &w = world();
         int flag = 0;
-        Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        int statusErrors = dunStatus->statusErrors[dunStatus->chara];
+        int statusErrors = w.dunStatus->statusErrors[w.dunStatus->chara];
         if (statusErrors & 4)
         {
             w.statusColor.r = 127.5f;
@@ -320,42 +316,40 @@ namespace dc::game
     {
         World &w = world();
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        int chara2 = dunStatus->chara;
+        int chara = dunStatus->chara;
         switch (a0)
         {
         case 8:
-            if (dunStatus->statusErrors[chara2] & 4)
+            if (dunStatus->statusErrors[chara] & 4)
                 return;
-            dunStatus->statusErrors[chara2] |= a0;
-            w.dunStatus->statusTimers[chara2] = 1800;
+            dunStatus->statusErrors[chara] |= a0;
+            w.dunStatus->statusTimers[chara] = 1800;
             return;
         case 16:
         {
-            if (dunStatus->statusErrors[chara2] & 12)
+            if (dunStatus->statusErrors[chara] & 12)
                 return;
-            dunStatus->statusErrors[chara2] |= a0;
-            Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
-            dunStatus2->statusErrors[chara2] &= -65;
+            dunStatus->statusErrors[chara] |= a0;
+            w.dunStatus->statusErrors[chara] &= -65;
             SndSePlay(107, -1, 0);
             return;
         }
         case 32:
-            dunStatus->statusErrors[chara2] |= a0;
+            dunStatus->statusErrors[chara] |= a0;
             SndSePlay(107, -1, 0);
             return;
         case 64:
-            if (dunStatus->statusErrors[chara2] & 28)
+            if (dunStatus->statusErrors[chara] & 28)
                 return;
-            dunStatus->statusErrors[chara2] |= a0;
+            dunStatus->statusErrors[chara] |= a0;
             SndSePlay(107, -1, 0);
             return;
         }
         if (a0 != 4)
             return;
-        dunStatus->statusErrors[chara2] |= a0;
-        Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
-        dunStatus2->statusErrors[chara2] &= -89;
-        w.dunStatus->statusTimers[chara2] = 300;
+        dunStatus->statusErrors[chara] |= a0;
+        w.dunStatus->statusErrors[chara] &= -89;
+        w.dunStatus->statusTimers[chara] = 300;
         SndSePlay(107, -1, 0);
     }
 
@@ -365,9 +359,9 @@ namespace dc::game
         Frame<0xc0> frame;
         Pointer<BtStatusErrDrawFrame> btStatusErrDrawFrame(frame + 0x0);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b550 /* "itempack" */, -1);
-        Float bit4 = asFloat(statusErrBits().bit4);
+        Float bit = asFloat(statusErrBits().bit4);
         copyBytes(AddressOf(btStatusErrDrawFrame, errBits[0]), 0x26b070, 16);
-        btStatusErrDrawFrame->errBits[4] = bit4.bits;
+        btStatusErrDrawFrame->errBits[4] = bit.bits;
         copyBlock(AddressOf(btStatusErrDrawFrame, cells[0]), 0x26b090, 40, 16);
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
         int statusErrors = dunStatus->statusErrors[dunStatus->chara];
@@ -397,9 +391,9 @@ namespace dc::game
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b550 /* "itempack" */, -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29b540 /* "stayframe" */, -1);
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        int chara2 = dunStatus->chara;
-        Float hp = Float(dunStatus->hp[chara2]);
-        Float hpMax = Float(dunStatus->hpMax[chara2]);
+        int chara = dunStatus->chara;
+        Float hp = Float(dunStatus->hp[chara]);
+        Float hpMax = Float(dunStatus->hpMax[chara]);
         int n2 = fptosi(0.74f * hpMax);
         if (n2 < 2)
             n2 = 2;
@@ -431,10 +425,10 @@ namespace dc::game
         ValuePrint(x + 10, y + 7, fptosi(hpMax), 0, btAlarmAlpha & 255);
         set2DSprite3(0, texture, Rect(32, y, 16, 16), Rect(64, 160, 16, 16), btAlarmAlpha & 255);
         Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
-        int chara3 = dunStatus2->chara;
-        int weaponSlot = dunStatus2->weaponSlots[chara3];
-        Float hpMax2 = Float(dunStatus2->charaWeapons[chara3].weapons[weaponSlot].maxWhp);
-        Float whp = dunStatus2->charaWeapons[chara3].weapons[weaponSlot].whp;
+        int chara2 = dunStatus2->chara;
+        int weaponSlot = dunStatus2->weaponSlots[chara2];
+        Float hpMax2 = Float(dunStatus2->charaWeapons[chara2].weapons[weaponSlot].maxWhp);
+        Float whp = dunStatus2->charaWeapons[chara2].weapons[weaponSlot].whp;
         Float f = 1.4949495f * hpMax2;
         int n6 = fptosi(f);
         if (n6 < 2)
@@ -461,9 +455,9 @@ namespace dc::game
             set2DSpriteC4(0, Rect(52, y + 22, n9 - 2, 6), btGetStatusPal3, btGetStatusPal4, btGetStatusPal3, btGetStatusPal4);
         }
         Pointer<CDngStatusData> dunStatus3 = w.dunStatus;
-        int chara4 = dunStatus3->chara;
-        int weaponSlots = dunStatus3->weaponSlots[chara4];
-        uint32_t weaponMaxExp = GetWeaponMaxExp(AddressOf(dunStatus3, charaWeapons[chara4].weapons[weaponSlots]));
+        int chara3 = dunStatus3->chara;
+        int weaponSlots = dunStatus3->weaponSlots[chara3];
+        uint32_t weaponMaxExp = GetWeaponMaxExp(AddressOf(dunStatus3, charaWeapons[chara3].weapons[weaponSlots]));
         int n9 = fptosi(f);
         intRect3->x = 832;
         int y2 = ((y + 31) >> 1) << 4;
@@ -471,10 +465,10 @@ namespace dc::game
         intRect3->w = (n9 - 1) << 4;
         intRect3->h = 16;
         MGFillBox(intRect3, 64, 64, 64, btAlarmAlpha2 & 255);
-        int abs2 = dunStatus3->charaWeapons[chara4].weapons[weaponSlots].abs;
-        if (abs2 > 0)
+        int held = dunStatus3->charaWeapons[chara3].weapons[weaponSlots].abs;
+        if (held > 0)
         {
-            int n10 = fptosi(Float(abs2) * (Float(n9) / Float(int(weaponMaxExp))));
+            int n10 = fptosi(Float(held) * (Float(n9) / Float(int(weaponMaxExp))));
             MGFillBox(Rect(832, y2, (n10 - 1) << 4, 16), 0, 162, 255, btAlarmAlpha2 & 255);
         }
         int n10 = n8 + 56;
@@ -487,9 +481,9 @@ namespace dc::game
         ValuePrint(x2 + 10, y + 24, fptosi(hpMax2), 0, btAlarmAlpha2 & 255);
         set2DSprite3(0, texture, Rect(32, y + 16, 16, 16), Rect(64, 176, 16, 16), btAlarmAlpha2 & 255);
         Pointer<CDngStatusData> dunStatus4 = w.dunStatus;
-        int chara5 = dunStatus4->chara;
-        Float waterMax = dunStatus4->waterMax[chara5];
-        Float water = dunStatus4->water[chara5];
+        int chara4 = dunStatus4->chara;
+        Float waterMax = dunStatus4->waterMax[chara4];
+        Float water = dunStatus4->water[chara4];
         int btAlarmAlpha3 = 128;
         if (water < 0.15f * waterMax)
             btAlarmAlpha3 = w.btAlarmAlpha;
@@ -599,11 +593,11 @@ namespace dc::game
         set2DSprite3.from(0x1b17e0)(0, texture, Rect(24, 396, 42, 29), Rect(120, 55, 42, 29), hurtShake & 255);
         set2DSprite3.from(0x1b1834)(0, texture, Rect(69, 392, 43, 16), Rect(162, 55, 43, 16), hurtShake & 255);
         Pointer<CDngStatusData> dunStatus6 = w.dunStatus;
-        int chara6 = dunStatus6->chara;
+        int chara5 = dunStatus6->chara;
         int x3 = 0;
         int y3 = 0;
-        int weaponId = dunStatus6->charaWeapons[chara6].weapons[dunStatus6->weaponSlots[chara6]].weaponId;
-        int charaWeapons = defWeapon[chara6];
+        int weaponId = dunStatus6->charaWeapons[chara5].weapons[dunStatus6->weaponSlots[chara5]].weaponId;
+        int charaWeapons = defWeapon[chara5];
         if (weaponId == charaWeapons + 1)
             y3 = 32;
         if (weaponId == charaWeapons)
@@ -641,11 +635,9 @@ namespace dc::game
         vector3->z -= nowDngMap->parts[part].healZoneDepth / 2.0f;
         vector4->x += nowDngMap->parts[part].healZoneWidth / 2.0f;
         vector4->z += nowDngMap->parts[part].healZoneDepth / 2.0f;
-        Float x2 = vector->x;
-        if (x2 >= vector3->x && x2 <= vector4->x)
+        if (vector->x >= vector3->x && vector->x <= vector4->x)
         {
-            Float z2 = vector->z;
-            if (z2 >= vector3->z && z2 < vector4->z && vector->y < vector2->y)
+            if (vector->z >= vector3->z && vector->z < vector4->z && vector->y < vector2->y)
             {
                 btActStatus().inHealZone = 1;
                 return 1;
@@ -666,15 +658,15 @@ namespace dc::game
         if (n > 0)
         {
             set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(n * 12, y2, 12, 12), alpha);
-            int n2 = n * 5;
-            i -= n2 * 20;
+            n *= 5;
+            i -= n * 20;
             x += 12;
             flag = 1;
         }
-        int n2 = i / 10;
-        set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(n2 * 12, y2, 12, 12), alpha);
-        int n3 = i % 10;
-        set2DSprite3(0, texture, Rect(x + 12, y, 12, 12), Rect(n3 * 12, y2, 12, 12), alpha);
+        n = i / 10;
+        set2DSprite3(0, texture, Rect(x, y, 12, 12), Rect(n * 12, y2, 12, 12), alpha);
+        n = i % 10;
+        set2DSprite3(0, texture, Rect(x + 12, y, 12, 12), Rect(n * 12, y2, 12, 12), alpha);
         return flag + 2;
     }
 
@@ -693,8 +685,7 @@ namespace dc::game
                     CTextureManager_ReloadTexture(TexManager, 0, 70);
                     flag = 1;
                 }
-                int kind = self->kind[i];
-                switch (kind)
+                switch (self->kind[i])
                 {
                 case 2:
                     n = 1;
@@ -710,7 +701,7 @@ namespace dc::game
                     break;
                 default:
                     flag2 = 1;
-                    if (kind != 1)
+                    if (self->kind[i] != 1)
                         n = 0;
                     else
                         n = 1;
@@ -758,17 +749,17 @@ namespace dc::game
                 Float z = WaterWaveLing[i].pos.z;
                 Float z2 = z - size;
                 vector->z = z2;
-                Float x3 = size + x;
-                vector2->x = x3;
+                x = size + x;
+                vector2->x = x;
                 vector2->y = y;
                 vector2->z = z2;
                 vector3->x = x2;
                 vector3->y = y;
-                Float z3 = size + z;
-                vector3->z = z3;
-                vector4->x = x3;
+                z = size + z;
+                vector3->z = z;
+                vector4->x = x;
                 vector4->y = y;
-                vector4->z = z3;
+                vector4->z = z;
                 int flag = 1;
                 for (int corner = 0; turn(corner < 4); corner++)
                 {

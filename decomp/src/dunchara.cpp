@@ -65,8 +65,8 @@ namespace dc::game
         Pointer<FrameAttributes> frameAttributes2(frame + 0x100);
         Pointer<FrameAttributes> frameAttributes3(frame + 0x160);
         Pointer<uint32_t> values(frame + 0x1c0);
-        Pointer<int> packFile3(frame + 0x1d8);
-        Pointer<int> packFile4(frame + 0x1dc);
+        Pointer<int> packFile(frame + 0x1d8);
+        Pointer<int> packFile2(frame + 0x1dc);
         World &w = world();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->renderByte = 1;
@@ -118,27 +118,27 @@ namespace dc::game
         if (chara2 == 5)
         {
             copyBytes(values, 0x1dc2820 /* 0, 70, 0, 0, 70, 0 */, 24);
-            int packFile = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, packFile3);
-            int n2 = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(n2, packFile, *packFile3);
-            *packFile3 = (((*packFile3 >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile3);
-            values[0] = n2;
+            int packFile3 = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, packFile);
+            int n = charaModelBuffer().base + (charaModelBuffer().used << 4);
+            memcpy(n, packFile3, *packFile);
+            *packFile = (((*packFile >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile);
+            values[0] = n;
             CTextureManager_DeleteTextureBlock(TexManager, 70);
             CTextureManager_LoadTextureBlockEX(TexManager, 70, values);
-            int packFile2 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, packFile3);
+            packFile3 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, packFile);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(w.dunCharaShotData, packFile2, *packFile3);
-            *packFile3 = (((*packFile3 >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile3);
+            memcpy(w.dunCharaShotData, packFile3, *packFile);
+            *packFile = (((*packFile >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile);
         }
         if (chara2 == 3)
         {
-            int packFile = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, packFile4);
+            int packFile3 = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, packFile2);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(w.dunCharaShotData, packFile, *packFile4);
-            *packFile4 = (((*packFile4 >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile4);
+            memcpy(w.dunCharaShotData, packFile3, *packFile2);
+            *packFile2 = (((*packFile2 >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile2);
         }
         int used = charaModelBuffer().used;
         weaponModelBuffer().base = charaModelBuffer().base + (used << 4);
@@ -266,27 +266,25 @@ namespace dc::game
         int fptoui2 = fptoui(f / 10.0f);
         weaponFx().glowR2 = fptoui2;
         weaponFx().glowR = fptoui2;
-        Float f2;
         if (n2 >= 0)
-            f2 = Float(n2);
+            f = Float(n2);
         else
         {
-            Float f3 = Float(int((uint32_t(n2) >> 1) | (n2 & 1)));
-            f2 = f3 + f3;
+            Float f2 = Float(int((uint32_t(n2) >> 1) | (n2 & 1)));
+            f = f2 + f2;
         }
-        int fptoui3 = fptoui(f2 / 10.0f);
-        weaponFx().glowG2 = fptoui3;
-        weaponFx().glowG = fptoui3;
-        Float f3;
+        fptoui2 = fptoui(f / 10.0f);
+        weaponFx().glowG2 = fptoui2;
+        weaponFx().glowG = fptoui2;
         if (n >= 0)
-            f3 = Float(n);
+            f = Float(n);
         else
         {
-            Float f4 = Float(int((uint32_t(n) >> 1) | (n & 1)));
-            f3 = f4 + f4;
+            Float f2 = Float(int((uint32_t(n) >> 1) | (n & 1)));
+            f = f2 + f2;
         }
-        int fptoui4 = fptoui(f3 / 10.0f);
-        weaponFx().glowB2 = fptoui4;
-        weaponFx().glowB = fptoui4;
+        fptoui2 = fptoui(f / 10.0f);
+        weaponFx().glowB2 = fptoui2;
+        weaponFx().glowB = fptoui2;
     }
 }

@@ -62,11 +62,10 @@ namespace dc::game
         Pointer<MdsHeader> mdsHeader = file + 1;
         w.mdsVisualSize = 0;
         w.mdsFrameCount = file->frameCount;
-        int frameCount = file->frameCount;
-        int n1_Alloc = CDataAlloc2_1_Alloc(alloc, uint32_t(frameCount * 624) >> 4);
+        int n1_Alloc = CDataAlloc2_1_Alloc(alloc, uint32_t(file->frameCount * 624) >> 4);
         // new[] of count * 0x270 + 16 (the count first), in doublewords as the original computes it.
-        uint64_t frameCount2 = uint64_t(file->frameCount);
-        Pointer<CFrameVu1> frames(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), kFrameCtor, 0, kFrameSize, frameCount2));
+        uint64_t frameCount = uint64_t(file->frameCount);
+        Pointer<CFrameVu1> frames(game_construct_new_array(operator_new_array(int(frameCount) * 624 + 16, n1_Alloc), kFrameCtor, 0, kFrameSize, frameCount));
         int index = 0;
         for (;;)
         {
@@ -127,21 +126,21 @@ namespace dc::game
                             words++;
                         }
                     }
-                    Pointer<int> words2(values[1]);
-                    if (words2)
+                    words = Pointer<int>(values[1]);
+                    if (words)
                     {
                         for (;;)
                         {
-                            int n = *words2;
+                            int n = *words;
                             if (!n)
                                 break;
                             loopTurned();
                             if (FrameNameComp(AddressOf(frames + index, name), n))
                             {
-                                attr2 = attr2 | 2;
+                                attr2 |= 2;
                                 break;
                             }
-                            words2++;
+                            words++;
                         }
                     }
                     CFrameVu1_SetVisual(frames + index, CreateVisual(file.address + mdsFrameEntry->model, alloc, attr2));
@@ -222,10 +221,10 @@ namespace dc::game
             memcpy(n1_Alloc, model, model[2]);
             if (n)
                 operator_new2->vtable->setMDTDataAddress(operator_new2, n1_Alloc);
-            int n3 = attr & 16;
-            if (n3)
+            n = attr & 16;
+            if (n)
                 operator_new2.as<CVisualMDTVu1>()->allocEachDraw = 1;
-            if (attr & 4 && !n3)
+            if (attr & 4 && !n)
             {
                 CDataAlloc2_1_Align64(alloc);
                 operator_new2.as<CVisualMDTVu1>()->vuData0 = operator_new2->vuData.address;
@@ -257,10 +256,9 @@ namespace dc::game
         Pointer<FVector> delta(frame + 0x7090);
         Pointer<FVector> delta2(frame + 0x70a0);
         Pointer<FVector> normal(frame + 0x70b0);
-        int polygonOffset = mdtHeader->polygonOffset;
         int vertexOffset = mdtHeader.address + mdtHeader->vertexOffset;
-        int n = *Pointer<uint32_t>(mdtHeader.address + polygonOffset + 8);
-        int i = mdtHeader.address + polygonOffset + 16;
+        int n = *Pointer<uint32_t>(mdtHeader.address + mdtHeader->polygonOffset + 8);
+        int i = mdtHeader.address + mdtHeader->polygonOffset + 16;
         int i2 = 0;
         for (int i3 = 0; turn(i3 < n); i3++)
         {
@@ -368,10 +366,9 @@ namespace dc::game
                 CFrame_SetParent(frames + index, 0);
             else
                 CFrame_SetParent(frames + index, frames + parent);
-            int model = mdsFrameEntry->model;
-            if (model)
+            if (mdsFrameEntry->model)
             {
-                Pointer<MdtHeader> mdtHeader(mdsHeader.address + model);
+                Pointer<MdtHeader> mdtHeader(mdsHeader.address + mdsFrameEntry->model);
                 CFrame_SetCollision(frames + index, CreateCollisionMDT(mdtHeader, dataAlloc));
                 CreateBBox(AddressOf(frames + index, boxA), mdtHeader.address + mdtHeader->vertexOffset, mdtHeader->vertexCount);
                 loadCollisionFileFrame->corners[0] = AddressOf(frames + index, boxB).address;

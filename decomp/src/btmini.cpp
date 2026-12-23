@@ -269,8 +269,7 @@ namespace dc::game
         Pointer<FVector> ref(frame + 0x30);
         Pointer<FVector> vector(frame + 0x40);
         World &w = world();
-        int btGetStep = w.btGetStep;
-        if (btGetStep == 3)
+        if (w.btGetStep == 3)
         {
             if (!CGamePad_Down(GamePad, 96))
                 return 0;
@@ -289,7 +288,7 @@ namespace dc::game
             w.dunCamera = MainCamera_3.as<CCamera>();
             return 1;
         }
-        if (btGetStep == 2)
+        if (w.btGetStep == 2)
         {
             Float f = Float(charaMain().motion.motionInfo[34].endFrame);
             Float motionFrame = charaMain().motion.state.time;
@@ -302,9 +301,9 @@ namespace dc::game
             w.btGetStep++;
             return 0;
         }
-        if (btGetStep != 1)
+        if (w.btGetStep != 1)
         {
-            if (btGetStep)
+            if (w.btGetStep)
                 return 0;
             if (!ReadBGSync())
             {
@@ -459,7 +458,7 @@ namespace dc::game
         case 1:
         {
             if (w.dunLampLevel < 256.0f)
-                w.dunLampLevel = w.dunLampLevel + 2.0f;
+                w.dunLampLevel += 2.0f;
             Float motionFrame = g_shortAtraEffect->motion.state.time;
             if (motionFrame >= 53.0f && motionFrame < 54.0f)
                 SndSPSePlay(1, -1);
@@ -547,10 +546,10 @@ namespace dc::game
                 SndSePlay(207, -1, 0);
                 SndSPSePlay(2, -1);
             }
-            Float motionFrame2 = itemOpenSmallFx().motionFrame;
-            if (motionFrame2 > 50.0f && motionFrame2 <= 55.0f)
+            Float motionFrame = itemOpenSmallFx().motionFrame;
+            if (motionFrame > 50.0f && motionFrame <= 55.0f)
             {
-                Float btTreasureScale = 0.2f * (motionFrame2 - 50.0f);
+                Float btTreasureScale = 0.2f * (motionFrame - 50.0f);
                 w.btTreasureScale = btTreasureScale;
                 CFrame_SetScale2(w.btItemModel, btTreasureScale, btTreasureScale, btTreasureScale);
             }
@@ -573,16 +572,15 @@ namespace dc::game
             btActStatus().shadowOn = 1;
             CTextureManager_DeleteTextureBlock(TexManager, 28);
             CTextureManager_CleanUpTextureList(TexManager);
-            int btItem = w.btItem;
-            if (uint32_t(btItem - 233) < 2)
+            if (uint32_t(w.btItem - 233) < 2)
             {
-                if (btItem == 233)
+                if (w.btItem == 233)
                     w.dunMapReady = 1;
-                if (btItem == 234)
+                if (w.btItem == 234)
                     w.equipMasuisyou = 1;
             }
             else
-                CDngStatusData_GetItem(w.dunStatus, btItem, w.btItemCount);
+                CDngStatusData_GetItem(w.dunStatus, w.btItem, w.btItemCount);
             sceVu0CopyVector(position2, AddressOf(CharaMain, position));
             position2->z += 10.0f;
             CCharacter_SetPosition(CharaMain, position2);
@@ -809,10 +807,10 @@ namespace dc::game
                 SndSePlay(206, -1, 0);
                 SndSPSePlay(2, -1);
             }
-            Float motionFrame2 = itemOpenBigFx().motionFrame;
-            if (motionFrame2 > 50.0f && motionFrame2 <= 55.0f)
+            Float motionFrame = itemOpenBigFx().motionFrame;
+            if (motionFrame > 50.0f && motionFrame <= 55.0f)
             {
-                Float btBigScale = w.btBigTarget / 5.0f * (motionFrame2 - 50.0f);
+                Float btBigScale = w.btBigTarget / 5.0f * (motionFrame - 50.0f);
                 w.btBigScale = btBigScale;
                 CFrame_SetScale2(w.btItemModel, btBigScale, btBigScale, btBigScale);
             }
@@ -1111,10 +1109,9 @@ namespace dc::game
                     CMainItemModel_DeleteModel(activeItem().modelMan, g_activeItem->slotModels[i + 1]);
                     g_activeItem->slotModels[i + 1] = -1;
                 }
-                int size = fileSize2->size;
                 if (g_activeItem->slotModels[i + 1] != -1)
                     CMainItemModel_DeleteModel(activeItem().modelMan, g_activeItem->slotModels[i + 1]);
-                g_activeItem->slotModels[i + 1] = CMainItemModel_SetCashModel(activeItem().modelMan, slotItems, file, int((file + fileSize->size).address), size);
+                g_activeItem->slotModels[i + 1] = CMainItemModel_SetCashModel(activeItem().modelMan, slotItems, file, int((file + fileSize->size).address), fileSize2->size);
                 g_activeItem->slotFlags[i + 1] = 0;
                 g_activeItem->itemIds[i + 1] = slotItems;
             }
@@ -1126,11 +1123,10 @@ namespace dc::game
     DC_FUNCTION(0x1d5580, "checkItemUsed__Fi", int, checkItemUsed, (int slotItem))
     {
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
-        int chara2 = dunStatus->chara;
-        Float water = dunStatus->water[chara2];
-        Float waterMax = dunStatus->waterMax[chara2];
-        int hp = dunStatus->hp[chara2];
-        int statusErrors = dunStatus->statusErrors[chara2];
+        int chara = dunStatus->chara;
+        Float water = dunStatus->water[chara];
+        Float waterMax = dunStatus->waterMax[chara];
+        int statusErrors = dunStatus->statusErrors[chara];
         int slotItems = dunStatus->slotItems[slotItem];
         switch (slotItems)
         {
@@ -1140,7 +1136,7 @@ namespace dc::game
         case 149:
         case 155:
         case 170:
-            if (int16_t(hp) >= int16_t(dunStatus->hpMax[chara2]))
+            if (int16_t(dunStatus->hp[chara]) >= int16_t(dunStatus->hpMax[chara]))
                 return 0;
             return 1;
         case 151:
@@ -1167,10 +1163,10 @@ namespace dc::game
     DC_FUNCTION(0x1d56f0, "usedActiveItem__FP11CUserStatusi", void, usedActiveItem, (Pointer<CDngStatusData> dngStatusData, int itemIds))
     {
         World &w = world();
-        int chara2 = dngStatusData->chara;
+        int chara = dngStatusData->chara;
         if (itemIds == 170)
         {
-            CUserStatus_AddNowLife(dngStatusData, chara2, 200, 100.0f);
+            CUserStatus_AddNowLife(dngStatusData, chara, 200, 100.0f);
             CUserStatus_AddDrink(dngStatusData, dngStatusData->chara, -20, 5.0f);
             return;
         }
@@ -1179,7 +1175,7 @@ namespace dc::game
             int amount = 0;
             if (ITEM_LIST[itemIds - 81].effects & 64)
             {
-                CUserStatus_AddNowLife(dngStatusData, chara2, ITEM_LIST[itemIds - 81].amounts[0], 100.0f);
+                CUserStatus_AddNowLife(dngStatusData, chara, ITEM_LIST[itemIds - 81].amounts[0], 100.0f);
                 amount = 1;
             }
             if (ITEM_LIST[itemIds - 81].effects & 128)
@@ -1194,29 +1190,29 @@ namespace dc::game
         }
         if (ITEM_LIST[itemIds - 81].effects & 0x20000)
         {
-            if (w.dunStatus->statusErrors[chara2] & 64)
-                w.dunStatus->statusErrors[chara2] = 0;
+            if (w.dunStatus->statusErrors[chara] & 64)
+                w.dunStatus->statusErrors[chara] = 0;
         }
         if (ITEM_LIST[itemIds - 81].effects & 32768)
         {
-            if (w.dunStatus->statusErrors[chara2] & 16)
-                w.dunStatus->statusErrors[chara2] = 0;
+            if (w.dunStatus->statusErrors[chara] & 16)
+                w.dunStatus->statusErrors[chara] = 0;
         }
         if (!(ITEM_LIST[itemIds - 81].effects & 0x3c000))
             return;
-        if (!w.dunStatus->statusErrors[chara2] && w.dunStatus->statusErrors[chara2] == 8)
+        if (!w.dunStatus->statusErrors[chara] && w.dunStatus->statusErrors[chara] == 8)
             return;
-        w.dunStatus->statusErrors[chara2] = 0;
+        w.dunStatus->statusErrors[chara] = 0;
     }
 
     // GetWeaponData(int): it calls GetItemTypeInfo.
     DC_FUNCTION(0x1d0f50, "GetWeaponData__Fi", Pointer<WeaponData>, GetWeaponData, (int item))
     {
         Frame<0x20> frame;
-        Pointer<char> itemTypeInfo2(frame + 0x1c);
-        int itemTypeInfo = GetItemTypeInfo(item, itemTypeInfo2);
-        if (itemTypeInfo2[0] == 2 && itemTypeInfo >= 0)
-            return (WeaponList + itemTypeInfo * 76).as<WeaponData>();
+        Pointer<char> itemTypeInfo(frame + 0x1c);
+        int itemTypeInfo2 = GetItemTypeInfo(item, itemTypeInfo);
+        if (itemTypeInfo[0] == 2 && itemTypeInfo2 >= 0)
+            return (WeaponList + itemTypeInfo2 * 76).as<WeaponData>();
         return nullptr;
     }
 
@@ -1269,22 +1265,22 @@ namespace dc::game
         int selectedSlot = self->selectedSlot;
         if (selectedSlot <= 0)
             return 0;
-        int selectedSlot2 = self[selectedSlot + 1].selectedSlot;
+        selectedSlot = self[selectedSlot + 1].selectedSlot;
         int n = -1;
-        if (selectedSlot2 == -1)
+        if (selectedSlot == -1)
             return 0;
-        if (selectedSlot2 != 170 && selectedSlot2 != 155 && selectedSlot2 != 154 && selectedSlot2 != 153 && selectedSlot2 != 149 && selectedSlot2 != 148)
+        if (selectedSlot != 170 && selectedSlot != 155 && selectedSlot != 154 && selectedSlot != 153 && selectedSlot != 149 && selectedSlot != 148)
         {
-            if (selectedSlot2 == 151 || selectedSlot2 == 150 || selectedSlot2 == 147 || selectedSlot2 == 146 || selectedSlot2 == 145)
+            if (selectedSlot == 151 || selectedSlot == 150 || selectedSlot == 147 || selectedSlot == 146 || selectedSlot == 145)
                 n = 2;
         }
         else
             n = 4;
         if (n != -1)
             return n;
-        if (int16_t(*(WeaponList + (selectedSlot2 * 20 + 9108)).as<uint16_t>()) & 2)
+        if (int16_t(*(WeaponList + (selectedSlot * 20 + 9108)).as<uint16_t>()) & 2)
             return 1;
-        if (selectedSlot2 == 235)
+        if (selectedSlot == 235)
             return 3;
         return 0;
     }

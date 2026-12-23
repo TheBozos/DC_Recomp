@@ -208,15 +208,15 @@ namespace dc::game
                 {
                     int packFile = GetPackFile2(readBuffer, wk_name, AddressOf(loadSoundFileFromPackFrame, size));
                     CSound_LoadSeq_A(self, packFile, loadSoundFileFromPackFrame->size);
-                    int count2;
-                    for (count2 = 0; turn(count2 < sqInfTbl().count); count2++)
+                    int count;
+                    for (count = 0; turn(count < sqInfTbl().count); count++)
                     {
-                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count2]), 9))
+                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count]), 9))
                             break;
                     }
-                    if (count2 < sqInfTbl().count)
+                    if (count < sqInfTbl().count)
                     {
-                        midi_state->bankAEe[midiState().bankACount] = AddressOf(sq_inf_tbl, entries[count2].name[0]).as<int>();
+                        midi_state->bankAEe[midiState().bankACount] = AddressOf(sq_inf_tbl, entries[count].name[0]).as<int>();
                         midiState().bankACount++;
                     }
                     else
@@ -226,15 +226,15 @@ namespace dc::game
                 {
                     int packFile = GetPackFile2(readBuffer, wk_name, AddressOf(loadSoundFileFromPackFrame, size));
                     CSound_LoadSeq_E(self, packFile, loadSoundFileFromPackFrame->size);
-                    int count2;
-                    for (count2 = 0; turn(count2 < sqInfTbl().count); count2++)
+                    int count;
+                    for (count = 0; turn(count < sqInfTbl().count); count++)
                     {
-                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count2]), 9))
+                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count]), 9))
                             break;
                     }
-                    if (count2 < sqInfTbl().count)
+                    if (count < sqInfTbl().count)
                     {
-                        midi_state->bankEEe[midiState().bankECount] = AddressOf(sq_inf_tbl, entries[count2].name[0]).as<int>();
+                        midi_state->bankEEe[midiState().bankECount] = AddressOf(sq_inf_tbl, entries[count].name[0]).as<int>();
                         midiState().bankECount++;
                     }
                     else
@@ -244,15 +244,15 @@ namespace dc::game
                 {
                     int packFile = GetPackFile2(readBuffer, wk_name, AddressOf(loadSoundFileFromPackFrame, size));
                     CSound_LoadSeq_I(self, packFile, loadSoundFileFromPackFrame->size);
-                    int count2;
-                    for (count2 = 0; turn(count2 < sqInfTbl().count); count2++)
+                    int count;
+                    for (count = 0; turn(count < sqInfTbl().count); count++)
                     {
-                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count2]), 9))
+                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count]), 9))
                             break;
                     }
-                    if (count2 < sqInfTbl().count)
+                    if (count < sqInfTbl().count)
                     {
-                        midi_state->bankIEe[midiState().bankICount] = AddressOf(sq_inf_tbl, entries[count2].name[0]).as<int>();
+                        midi_state->bankIEe[midiState().bankICount] = AddressOf(sq_inf_tbl, entries[count].name[0]).as<int>();
                         midiState().bankICount++;
                     }
                     else
@@ -335,18 +335,18 @@ namespace dc::game
     DC_FUNCTION(0x143b70, "GetSeNo__6CSoundFii", int, CSound_GetSeNo, (int self, int program, int note))
     {
         int entry = 0;
-        int count2;
+        int count;
         for (;;)
         {
-            count2 = seInfTbl().count;
-            if (entry >= count2)
+            count = seInfTbl().count;
+            if (entry >= count)
                 break;
             loopTurned();
             if (program == se_inf_tbl->entries[entry].program && note == se_inf_tbl->entries[entry].note)
                 break;
             entry++;
         }
-        if (entry < count2)
+        if (entry < count)
             return entry;
         return -1;
     }
@@ -396,8 +396,8 @@ namespace dc::game
         {
             strncpy(AddressOf(sq_inf_tbl, entries[sqInfTbl().count]), strtok2, 9);
             strcpy(bytes, strtok(0, values));
-            int n3 = atoi(bytes);
-            sq_inf_tbl->entries[sqInfTbl().count].number = n3;
+            int n = atoi(bytes);
+            sq_inf_tbl->entries[sqInfTbl().count].number = n;
             sqInfTbl().count++;
             strtok2 = strtok(0, values);
         }
@@ -493,16 +493,16 @@ namespace dc::game
         sceSifInitIopHeap();
         sceSifFreeIopHeap(sceSifAllocIopHeap2);
         sceSifInitIopHeap();
-        int sceSifAllocIopHeap3 = sceSifAllocIopHeap(size + 16);
-        if (!sceSifAllocIopHeap3)
+        sceSifAllocIopHeap2 = sceSifAllocIopHeap(size + 16);
+        if (!sceSifAllocIopHeap2)
         {
             printf(0x299750 /* "AllocIopHeap Err\n" */);
             return;
         }
-        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap3);
-        if (ezTransToIOP(sceSifAllocIopHeap3, packFile, size))
+        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
+        if (ezTransToIOP(sceSifAllocIopHeap2, packFile, size))
             printf(0x299770 /* "ezTransToIOP Err\n" */);
-        gBank().bodyAddr = sceSifAllocIopHeap3;
+        gBank().bodyAddr = sceSifAllocIopHeap2;
     }
 
     // CSound::SQ_Play(int, int, int): it calls printf, ezMidi.

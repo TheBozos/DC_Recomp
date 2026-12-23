@@ -110,8 +110,8 @@ namespace dc::game
             int mapFlag = point2->mapFlag;
             if (mapFlag <= 0 || !EdGetMapFlag(mapFlag))
             {
-                Pointer<int16_t> frame2 = point2->frame;
-                if ((!frame2 || int16_t(frame2[88]) & 1) && EdCheckTime(now, point2->hourFrom, point2->hourTo))
+                Pointer<int16_t> frame = point2->frame;
+                if ((!frame || int16_t(frame[88]) & 1) && EdCheckTime(now, point2->hourFrom, point2->hourTo))
                 {
                     if (point2->kind != 2)
                         return 1;
@@ -135,8 +135,8 @@ namespace dc::game
                     if (mapNo >= 5)
                         return 1;
                     Pointer<CDngStatusData> dngStatusData(mapNo + CSaveData_GetDngStatus(w.saveDataPtr).address);
-                    int value24 = point2->value24;
-                    if (value24 <= 0 || dngStatusData->deepestFloors[0] + 1 >= value24)
+                    int value = point2->value24;
+                    if (value <= 0 || dngStatusData->deepestFloors[0] + 1 >= value)
                         return 1;
                 }
             }
@@ -182,10 +182,10 @@ namespace dc::game
             self->npcs[npc].setUp = 0;
             self->npcs[npc].drawCount = 0;
         }
-        for (int event2 = 0; turn(event2 < 48); event2++)
+        for (int event = 0; turn(event < 48); event++)
         {
-            self->events[event2].kind = -1;
-            self->events[event2].word2C = 0;
+            self->events[event].kind = -1;
+            self->events[event].word2C = 0;
         }
         for (int chest = 0; turn(chest < 24); chest++)
         {
@@ -246,10 +246,10 @@ namespace dc::game
     // CDungeonEventMan::SearchSlot(): a leaf (no calls).
     DC_FUNCTION(0x1cc940, "SearchSlot__16CDungeonEventManFv", Pointer<CDungeonEvent>, CDungeonEventMan_SearchSlot, (Pointer<CDungeonEventMan> self))
     {
-        for (int event2 = 0; turn(event2 < 64); event2++)
+        for (int event = 0; turn(event < 64); event++)
         {
-            if (!self->events[event2].used)
-                return AddressOf(self, events[event2]);
+            if (!self->events[event].used)
+                return AddressOf(self, events[event]);
         }
         return nullptr;
     }
@@ -295,9 +295,9 @@ namespace dc::game
         vector->y = out->y + vector->y;
         vector->z = 0.0f;
         if (vector->y > 3.141592f)
-            vector->y = vector->y - 6.283184f;
+            vector->y -= 6.283184f;
         if (vector->y < -3.141592f)
-            vector->y = vector->y + 6.283184f;
+            vector->y += 6.283184f;
         return 1;
     }
 
@@ -338,10 +338,10 @@ namespace dc::game
         newEventPoint->hourFrom = ConvertTime(editPartFunction->hourFrom);
         newEventPoint->hourTo = ConvertTime(editPartFunction->hourTo);
         newEventPoint->mapFlag = editPartFunction->mapFlag;
-        Pointer<CFrame> frame2 = object->frames[0];
+        Pointer<CFrame> frame = object->frames[0];
         newEventPoint->frame = nullptr;
-        if (frame2)
-            newEventPoint->frame = CFrame_SearchFrame(frame2, AddressOf(editPartFunction, frameName)).as<int16_t>();
+        if (frame)
+            newEventPoint->frame = CFrame_SearchFrame(frame, AddressOf(editPartFunction, frameName)).as<int16_t>();
         return newEventPoint;
     }
 
@@ -405,8 +405,8 @@ namespace dc::game
                             edEventPoint[n].side = 1;
                         if (editPartFunction2->kind == 11)
                             edEventPoint[n].side = -1;
-                        int kind2 = editPartFunction2->kind;
-                        if (kind2 == 10 || kind2 == 11)
+                        kind = editPartFunction2->kind;
+                        if (kind == 10 || kind == 11)
                             edEventPoint[n].value20 = fptosi(editPartFunction2->params.x);
                     }
                 }
@@ -505,7 +505,7 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<ArgSpills> argSpills(frame + 0xd8);
         Pointer<FVector> xyz(frame + 0xe0);
-        Pointer<FVector> out2(frame + 0xf0);
+        Pointer<FVector> out(frame + 0xf0);
         Pointer<FVector> vector(frame + 0x2d0);
         Pointer<BoxCorners> boxCorners(frame + 0x2e0);
         Pointer<FVector> seq(frame + 0x300);
@@ -513,7 +513,7 @@ namespace dc::game
         if (CNPCharacter_CheckSeq(nPCharacter))
             return;
         copyBlock(AddressOf(edSetVillagerNextPosFrame, dirs[0]), 0x2699f0, 64, 16);
-        nPCharacter->vtable->getPositionPtr(nPCharacter, out2);
+        nPCharacter->vtable->getPositionPtr(nPCharacter, out);
         nPCharacter->vtable->getRotationPtr(nPCharacter, xyz);
         int distance = 0;
         for (int i = 0; turn(i < 10); i++)
@@ -523,11 +523,11 @@ namespace dc::game
                 int n = EdVillager[i].on && EdVillager[i].homeReady;
                 if (n & 255 && EdVillager[i].talkVariants)
                 {
-                    int n2 = distance << 4;
-                    int out = n2 + bytes.address + 256;
-                    EdVillager[i].vtable->getPositionPtr(EdVillager + i, out);
-                    int delta = n2 + bytes.address + 416;
-                    sceVu0SubVector(delta, out, out2);
+                    n = distance << 4;
+                    int out2 = n + bytes.address + 256;
+                    EdVillager[i].vtable->getPositionPtr(EdVillager + i, out2);
+                    int delta = n + bytes.address + 416;
+                    sceVu0SubVector(delta, out2, out);
                     Float distVector = DistVector(delta);
                     edSetVillagerNextPosFrame->distances[distance] = distVector;
                     if (distVector <= 210.0f)
@@ -549,14 +549,14 @@ namespace dc::game
         edSetVillagerNextPosFrame->weights[3] = 20;
         edSetVillagerNextPosFrame->weights[4] = 15;
         int weights = edSetVillagerNextPosFrame->weights[4];
-        edSetVillagerNextPosFrame->partsHere = CEditGround_GetParts(editGround, out2->x, out2->y, out2->z);
+        edSetVillagerNextPosFrame->partsHere = CEditGround_GetParts(editGround, out->x, out->y, out->z);
         for (int weight = 0; turn(weight < 4); weight++)
         {
             int i = weight + n;
             if (i >= 4)
                 i -= 4;
             edSetVillagerNextPosFrame->dirAddr = int(AddressOf(edSetVillagerNextPosFrame, dirs[i]).address);
-            sceVu0AddVector(vector, out2, edSetVillagerNextPosFrame->dirAddr);
+            sceVu0AddVector(vector, out, edSetVillagerNextPosFrame->dirAddr);
             int weights2 = edSetVillagerNextPosFrame->weights[weight];
             edSetVillagerNextPosFrame->weights[weight] = 0;
             edSetVillagerNextPosFrame->facing = 0;
@@ -581,20 +581,20 @@ namespace dc::game
                     Float z = vector->z;
                     if (z <= boxCorners->maxZ && z >= boxCorners->minZ)
                     {
-                        Pointer<CMapParts> parts2 = CEditGround_GetParts(editGround, x, vector->y, z);
-                        if (!parts2 && CEditGround_GetAreaCode(editGround, vector->x, vector->y, vector->z) >= 0)
+                        Pointer<CMapParts> parts = CEditGround_GetParts(editGround, x, vector->y, z);
+                        if (!parts && CEditGround_GetAreaCode(editGround, vector->x, vector->y, vector->z) >= 0)
                         {
-                            weights2 = weights2 / 5;
+                            weights2 /= 5;
                             if (weights2 <= 0)
                                 weights2 = 1;
                             weights += weights2;
                             edSetVillagerNextPosFrame->weights[weight] = weights2;
                         }
-                        if (parts2)
+                        if (parts)
                         {
-                            if (parts2->partsKind != 1)
+                            if (parts->partsKind != 1)
                             {
-                                if (edSetVillagerNextPosFrame->partsHere && edSetVillagerNextPosFrame->partsHere->partsKind != 3 && parts2->partsKind == 3)
+                                if (edSetVillagerNextPosFrame->partsHere && edSetVillagerNextPosFrame->partsHere->partsKind != 3 && parts->partsKind == 3)
                                 {
                                     weights += weights2;
                                     edSetVillagerNextPosFrame->weights[weight] = weights2;
@@ -612,7 +612,7 @@ namespace dc::game
         }
         for (int weight = 0; turn(weight < 5); weight++)
         {
-            edSetVillagerNextPosFrame->weights[weight] = (edSetVillagerNextPosFrame->weights[weight] * 5) * 20 / weights;
+            edSetVillagerNextPosFrame->weights[weight] = edSetVillagerNextPosFrame->weights[weight] * 100 / weights;
         }
         for (int weight = 1; turn(weight < 5); weight++)
             edSetVillagerNextPosFrame->weights[weight] += Element(EdSetVillagerNextPosFrame, weights, weight * 4 + bytes.address + 684);
@@ -621,11 +621,11 @@ namespace dc::game
             if (!edSetVillagerNextPosFrame->weights[weight])
                 edSetVillagerNextPosFrame->weights[weight] = -1;
         }
-        int weights2 = rand() % 100;
+        weights = rand() % 100;
         int weight;
         for (weight = 0; turn(weight < 4); weight++)
         {
-            if (weights2 < edSetVillagerNextPosFrame->weights[weight])
+            if (weights < edSetVillagerNextPosFrame->weights[weight])
                 break;
         }
         if (weight >= 4)
@@ -636,7 +636,7 @@ namespace dc::game
         int i = weight + n;
         if (i >= 4)
             i -= 4;
-        sceVu0AddVector(seq, out2, AddressOf(edSetVillagerNextPosFrame, dirs[i]));
+        sceVu0AddVector(seq, out, AddressOf(edSetVillagerNextPosFrame, dirs[i]));
         CNPCharacter_SetSeq(nPCharacter, seq, argSpills->r5->walkSpeed);
     }
 
@@ -694,10 +694,10 @@ namespace dc::game
             self->npcs[npc].setUp = 0;
             self->npcs[npc].drawCount = 0;
         }
-        for (int event2 = 0; turn(event2 < 48); event2++)
+        for (int event = 0; turn(event < 48); event++)
         {
-            self->events[event2].kind = -1;
-            self->events[event2].word2C = 0;
+            self->events[event].kind = -1;
+            self->events[event].word2C = 0;
         }
         for (int chest = 0; turn(chest < 24); chest++)
         {
@@ -750,20 +750,20 @@ namespace dc::game
         Float nearDist2 = mgRenderInfo().nearDist;
         Float farDist2 = mgRenderInfo().farDist;
         Float projScaleX2 = mgRenderInfo().projScaleX;
-        Float f2 = Float(2047) * nearDist2 / projScaleX2;
-        Float m00 = 2.0f * nearDist2 / (f2 + f2);
-        matrix->m00 = m00;
-        matrix->m11 = m00;
-        Float f3 = farDist2 - nearDist2;
-        matrix->m22 = (farDist2 + nearDist2) / f3;
-        matrix->m32 = -2.0f * (farDist2 * nearDist2) / f3;
+        f = Float(2047) * nearDist2 / projScaleX2;
+        Float m = 2.0f * nearDist2 / (f + f);
+        matrix->m00 = m;
+        matrix->m11 = m;
+        Float f2 = farDist2 - nearDist2;
+        matrix->m22 = (farDist2 + nearDist2) / f2;
+        matrix->m32 = -2.0f * (farDist2 * nearDist2) / f2;
         matrix->m23 = 1.0f;
         matrix->m33 = 0.0f;
         sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, clipMatrix), matrix);
         sceVu0UnitMatrix(AddressOf(g_mgRenderInfo, screenMatrix));
-        Float screen00 = f2 * (projScaleX2 * 1.0f) / nearDist2;
-        mgRenderInfo().screen00 = screen00;
-        mgRenderInfo().screen11 = screen00;
+        Float screen = f * (projScaleX2 * 1.0f) / nearDist2;
+        mgRenderInfo().screen00 = screen;
+        mgRenderInfo().screen11 = screen;
         mgRenderInfo().screen22 = (-Float(16700000) + 1.0f) / 2.0f;
         mgRenderInfo().screen32 = 8350000.5f;
         mgRenderInfo().screen30 = 2048.0f;
@@ -1147,7 +1147,7 @@ namespace dc::game
             int mGClipVertex = MGClipVertex(vector + corner);
             if (!mGClipVertex)
                 return 0;
-            n = n & mGClipVertex;
+            n &= mGClipVertex;
             if (!n)
                 return 0;
         }
@@ -1158,21 +1158,21 @@ namespace dc::game
     // CMapObject::GetCollisionFrame, CopyFrame, CFrame::SetPosition, CFrame::SetRotation.
     DC_FUNCTION(0x1837a0, "CopyCMapParts__FP9CMapPartsP9CMapPartsP14CDataAlloc2<1>", void, CopyCMapParts, (Pointer<CMapParts> mapParts, Pointer<CMapParts> mapParts2, int dataAlloc))
     {
-        for (int frame2 = 0; turn(frame2 < 4); frame2++)
-            CObjectFrame_SetFrame(mapParts, CopyFrameVu1(mapParts2->frames[frame2], dataAlloc), frame2);
+        for (int frame = 0; turn(frame < 4); frame++)
+            CObjectFrame_SetFrame(mapParts, CopyFrameVu1(mapParts2->frames[frame], dataAlloc), frame);
         mapParts->collisionFrame = CopyFrame(CMapObject_GetCollisionFrame(mapParts2), dataAlloc);
         mapParts->extraModelA = CopyFrameVu1(mapParts2->extraModelA, dataAlloc).as<CFrameVu1>();
         mapParts->extraModelB = CopyFrameVu1(mapParts2->extraModelB, dataAlloc).as<CFrameVu1>();
-        Pointer<CFrame> collisionFrame22;
+        Pointer<CFrame> collisionFrame;
         if (!mapParts2->collisionFrame2)
-            collisionFrame22 = nullptr;
+            collisionFrame = nullptr;
         else
         {
             CFrame_SetPosition2(mapParts2->collisionFrame2, mapParts2->positionX, mapParts2->positionY, mapParts2->positionZ);
             CFrame_SetRotation(mapParts2->collisionFrame2, mapParts2->rotationX, mapParts2->rotationY, mapParts2->rotationZ);
-            collisionFrame22 = mapParts2->collisionFrame2;
+            collisionFrame = mapParts2->collisionFrame2;
         }
-        mapParts->collisionFrame2 = CopyFrame(collisionFrame22, dataAlloc);
+        mapParts->collisionFrame2 = CopyFrame(collisionFrame, dataAlloc);
         mapParts->subFrame = CopyFrameVu1(mapParts2->subFrame, dataAlloc);
     }
 
@@ -1358,34 +1358,34 @@ namespace dc::game
         Float w = 1.0f / vector->w;
         vector->x *= w;
         vector->y *= w;
-        Float w2 = vector->w;
-        if (w2 < mgRenderInfo().nearDist)
+        w = vector->w;
+        if (w < mgRenderInfo().nearDist)
             n = 32;
-        if (w2 > mgRenderInfo().farDist)
-            n = n | 16;
-        if (w2 <= 0.0f)
+        if (w > mgRenderInfo().farDist)
+            n |= 16;
+        if (w <= 0.0f)
         {
             Float f = vector->y - mgRenderInfo().screenCenterY;
             if (f > -112.0f)
-                n = n | 8;
+                n |= 8;
             if (f < 112.0f)
-                n = n | 4;
-            Float f2 = vector->x - mgRenderInfo().screenCenterX;
-            if (f2 > -320.0f)
-                n = n | 2;
-            if (f2 < 320.0f)
+                n |= 4;
+            f = vector->x - mgRenderInfo().screenCenterX;
+            if (f > -320.0f)
+                n |= 2;
+            if (f < 320.0f)
                 return n | 1;
             return n;
         }
         Float f = vector->y - mgRenderInfo().screenCenterY;
         if (f < -112.0f)
-            n = n | 8;
+            n |= 8;
         if (f > 112.0f)
-            n = n | 4;
-        Float f2 = vector->x - mgRenderInfo().screenCenterX;
-        if (f2 < -320.0f)
-            n = n | 2;
-        if (f2 <= 320.0f)
+            n |= 4;
+        f = vector->x - mgRenderInfo().screenCenterX;
+        if (f < -320.0f)
+            n |= 2;
+        if (f <= 320.0f)
             return n;
         return n | 1;
     }

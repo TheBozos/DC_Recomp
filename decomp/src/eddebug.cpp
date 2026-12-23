@@ -78,8 +78,7 @@ namespace dc::game
         int sceOpen2 = sceOpen(0x29a270 /* "host0:debug.txt" */, 1538);
         if (sceOpen2 < 0)
             return;
-        Pointer<CDebugFont> edDebugFont = w.edDebugFont;
-        sceWrite(sceOpen2, int(AddressOf(edDebugFont, text).address), edDebugFont->textLen);
+        sceWrite(sceOpen2, int(AddressOf(w.edDebugFont, text).address), w.edDebugFont->textLen);
         sceClose(sceOpen2);
     }
 
@@ -89,8 +88,7 @@ namespace dc::game
     {
         int strlen2 = strlen(s);
         strcpy(AddressOf(font, text[font->textLen]), s);
-        Pointer<CDebugFont> edDebugFont = world().edDebugFont;
-        edDebugFont->textLen += strlen2;
+        world().edDebugFont->textLen += strlen2;
         return strlen2;
     }
 
@@ -114,10 +112,9 @@ namespace dc::game
         World &w = world();
         if (!w.edDebugOn)
             return;
-        Pointer<CDebugFont> edDebugFont = w.edDebugFont;
-        if (!edDebugFont)
+        if (!w.edDebugFont)
             return;
-        AddStr(edDebugFont, s);
+        AddStr(w.edDebugFont, s);
     }
 
     // void EdDMoveCamera(float *eye, float *ref): with the debug print on, the camera moved by the pad around ref
@@ -136,8 +133,7 @@ namespace dc::game
         {
             sceVu0SubVector(delta, ref, eye);
             Float x = delta->x;
-            Float z = delta->z;
-            Float f = sqrtf(x * x + z * z);
+            Float f = sqrtf(x * x + delta->z * delta->z);
             Float atan2f2 = atan2f(delta->x, delta->z);
             Float lXf = -CGamePad_GetLXf(GamePad);
             if (CGamePad_On(GamePad, 8))
@@ -149,8 +145,8 @@ namespace dc::game
             Float cosf2 = lXf * cosf(atan2f2);
             vector->x = cosf2 + lYf * sinf(atan2f2);
             vector->y = y;
-            Float cosf3 = lYf * cosf(atan2f2);
-            vector->z = cosf3 - lXf * sinf(atan2f2);
+            cosf2 = lYf * cosf(atan2f2);
+            vector->z = cosf2 - lXf * sinf(atan2f2);
             if (CGamePad_On(GamePad, 64))
                 sceVu0ScaleVector(vector, vector, 3.0f);
             sceVu0AddVector(eye, eye, vector);
@@ -173,10 +169,10 @@ namespace dc::game
             {
                 for (uint32_t n2 = 0; n2 < 3; n2++)
                 {
-                    Float f2 = values[(uint64_t(i) & (1 << n2)) != 0];
+                    f = values[(uint64_t(i) & (1 << n2)) != 0];
                     if (!n2)
                         n = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(n + 176 + n2 * 4) = f2.bits;
+                    *Pointer<uint32_t>(n + 176 + n2 * 4) = f.bits;
                 }
                 *Pointer<uint32_t>(n + 188) = 0x3f800000;
             }
@@ -199,8 +195,7 @@ namespace dc::game
         {
             sceVu0SubVector(delta, ref, eye);
             Float x = delta->x;
-            Float z = delta->z;
-            Float f = sqrtf(x * x + z * z);
+            Float f = sqrtf(x * x + delta->z * delta->z);
             Float atan2f2 = atan2f(delta->x, delta->z);
             Float lXf = -CGamePad_GetLXf(GamePad);
             if (CGamePad_On(GamePad, 8))
@@ -212,8 +207,8 @@ namespace dc::game
             Float cosf2 = lXf * cosf(atan2f2);
             vector->x = cosf2 + lYf * sinf(atan2f2);
             vector->y = rYf;
-            Float cosf3 = lYf * cosf(atan2f2);
-            vector->z = cosf3 - lXf * sinf(atan2f2);
+            cosf2 = lYf * cosf(atan2f2);
+            vector->z = cosf2 - lXf * sinf(atan2f2);
             sceVu0AddVector(ref, ref, vector);
             if (CGamePad_On(GamePad, 128) && !CGamePad_On(GamePad, 12))
                 sceVu0AddVector(eye, eye, vector);
@@ -224,10 +219,10 @@ namespace dc::game
             {
                 for (uint32_t n2 = 0; n2 < 3; n2++)
                 {
-                    Float f2 = values[(uint64_t(i) & (1 << n2)) != 0];
+                    f = values[(uint64_t(i) & (1 << n2)) != 0];
                     if (!n2)
                         n = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(n + 176 + n2 * 4) = f2.bits;
+                    *Pointer<uint32_t>(n + 176 + n2 * 4) = f.bits;
                 }
                 *Pointer<uint32_t>(n + 188) = 0x3f800000;
             }
@@ -373,17 +368,15 @@ namespace dc::game
                 xyz->y += -0.06f;
             if (CGamePad_On(GamePad, 4))
                 xyz->y += 0.06f;
-            Float y2 = xyz->y;
-            if (y2 > 3.141592f)
-                xyz->y = y2 - 6.283184f;
-            Float y3 = xyz->y;
-            if (y3 < -3.141592f)
-                xyz->y = y3 + 6.283184f;
+            if (xyz->y > 3.141592f)
+                xyz->y -= 6.283184f;
+            if (xyz->y < -3.141592f)
+                xyz->y += 6.283184f;
             Float cosf2 = lXf * cosf(atan2f2);
             vector->x = cosf2 + lYf * sinf(atan2f2);
             vector->y = y;
-            Float cosf3 = lYf * cosf(atan2f2);
-            vector->z = cosf3 - lXf * sinf(atan2f2);
+            cosf2 = lYf * cosf(atan2f2);
+            vector->z = cosf2 - lXf * sinf(atan2f2);
             if (CGamePad_On(GamePad, 128))
                 f = 1.0f;
             sceVu0ScaleVector(vector, vector, f);

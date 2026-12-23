@@ -60,15 +60,13 @@ namespace dc::game
         }
         if (f > 0.0f)
         {
-            Float edEyePitch = w.edEyePitch;
-            if (edEyePitch < 0.65f)
-                w.edEyePitch = edEyePitch + f * 0.02f;
+            if (w.edEyePitch < 0.65f)
+                w.edEyePitch = w.edEyePitch + f * 0.02f;
         }
         if (f < -0.0f)
         {
-            Float edEyePitch = w.edEyePitch;
-            if (edEyePitch > -1.0f)
-                w.edEyePitch = edEyePitch + f * 0.02f;
+            if (w.edEyePitch > -1.0f)
+                w.edEyePitch = w.edEyePitch + f * 0.02f;
         }
         EdEyeCamera(camera2, chara2);
     }

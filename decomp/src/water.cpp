@@ -58,8 +58,7 @@ namespace dc::game
             heightsA = Pointer<Float>(self->heightsB);
         }
         self->heights = heightsB;
-        Float ripple = self->ripple;
-        Float f = ripple * ripple;
+        Float f = self->ripple * self->ripple;
         Float f2 = 2.0f * (1.0f - 2.0f * f);
         Float damping = self->damping;
         for (int i = 1; turn(i < self->rows - 1); i++)
@@ -92,23 +91,19 @@ namespace dc::game
     // CWater::Shake(int, int, float): a leaf (no calls).
     DC_FUNCTION(0x161370, "Shake__6CWaterFiif", void, CWater_Shake, (Pointer<CWater> self, int a1, int a2, Float a3))
     {
-        int rows = self->rows;
-        int n = a1 % rows;
-        int columns = self->columns;
-        int n2 = a2 % columns;
+        int n = a1 % self->rows;
+        int n2 = a2 % self->columns;
         if (n <= 0)
             n = 1;
         if (n2 <= 0)
             n2 = 1;
-        int n3 = rows - 2;
+        int n3 = self->rows - 2;
         if (n3 < n)
             n = n3;
-        int n4 = columns - 2;
-        if (n4 < n2)
-            n2 = n4;
-        Pointer<Float> heights = self->heights;
-        int n5 = n * columns;
-        heights[n2 + n5] += a3;
+        n3 = self->columns - 2;
+        if (n3 < n2)
+            n2 = n3;
+        self->heights[n2 + (n * self->columns)] += a3;
     }
 
     // CWater::SetSize(int, int, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Align64,
@@ -116,13 +111,13 @@ namespace dc::game
     DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int rows, int columns, int a3))
     {
         Frame<0x3b0> frame;
-        Pointer<MgRenderInfo> mgRenderInfo2(frame + 0x60);
-        Pointer<CDataAlloc2> dataAlloc2(a3);
-        if (!dataAlloc2)
-            dataAlloc2 = WaterData;
+        Pointer<MgRenderInfo> mgRenderInfo(frame + 0x60);
+        Pointer<CDataAlloc2> dataAlloc(a3);
+        if (!dataAlloc)
+            dataAlloc = WaterData;
         int n = ((rows * columns) >> 2) + 1;
-        self->heightsA = CDataAlloc2_1_Alloc(dataAlloc2, n);
-        self->heightsB = CDataAlloc2_1_Alloc(dataAlloc2, n);
+        self->heightsA = CDataAlloc2_1_Alloc(dataAlloc, n);
+        self->heightsB = CDataAlloc2_1_Alloc(dataAlloc, n);
         self->rows = rows;
         self->columns = columns;
         for (int i = 0; turn(i < self->rows * self->columns); i++)
@@ -131,27 +126,27 @@ namespace dc::game
             *Pointer<uint32_t>(self->heightsA + i * 4) = 0;
         }
         self->heights = Pointer<Float>(self->heightsA);
-        mgRenderInfo2->scissor = 0;
-        mgRenderInfo2->drawFlags = 0;
-        mgRenderInfo2->scissorForce = 0;
-        mgRenderInfo2->word31C = 0;
-        mgRenderInfo2->drawMode = 0;
-        mgRenderInfo2->word324 = 0;
-        mgRenderInfo2->fogScale = 0.0f;
-        mgRenderInfo2->fogOffset = 0.0f;
-        mgRenderInfo2->fogMin = 0.0f;
-        mgRenderInfo2->fogMax = 255.0f;
-        mgRenderInfo2->fogB = -1;
-        mgRenderInfo2->fogG = -1;
-        mgRenderInfo2->fogR = -1;
-        mgRenderInfo2->skyFlag = 0;
+        mgRenderInfo->scissor = 0;
+        mgRenderInfo->drawFlags = 0;
+        mgRenderInfo->scissorForce = 0;
+        mgRenderInfo->word31C = 0;
+        mgRenderInfo->drawMode = 0;
+        mgRenderInfo->word324 = 0;
+        mgRenderInfo->fogScale = 0.0f;
+        mgRenderInfo->fogOffset = 0.0f;
+        mgRenderInfo->fogMin = 0.0f;
+        mgRenderInfo->fogMax = 255.0f;
+        mgRenderInfo->fogB = -1;
+        mgRenderInfo->fogG = -1;
+        mgRenderInfo->fogR = -1;
+        mgRenderInfo->skyFlag = 0;
         self->vuDataBuilt = 0;
-        CDataAlloc2_1_Align64(dataAlloc2);
-        self->vuDataA = dataAlloc2->base + (dataAlloc2->used << 4);
-        int createVUData = CWater_CreateVUData(self, self->vuDataA, mgRenderInfo2);
-        CDataAlloc2_1_Alloc(dataAlloc2, createVUData);
-        self->vuDataB = CDataAlloc2_1_Alloc64(dataAlloc2, createVUData).address;
-        CWater_CreateVUData(self, self->vuDataB, mgRenderInfo2);
+        CDataAlloc2_1_Align64(dataAlloc);
+        self->vuDataA = dataAlloc->base + (dataAlloc->used << 4);
+        int createVUData = CWater_CreateVUData(self, self->vuDataA, mgRenderInfo);
+        CDataAlloc2_1_Alloc(dataAlloc, createVUData);
+        self->vuDataB = CDataAlloc2_1_Alloc64(dataAlloc, createVUData).address;
+        CWater_CreateVUData(self, self->vuDataB, mgRenderInfo);
         self->vuDataBuilt = 1;
     }
 }

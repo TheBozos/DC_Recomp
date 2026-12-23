@@ -40,7 +40,7 @@ namespace dc::game
         Pointer<FVector> local(frame + 0x90);
         Pointer<FVector> posRot(frame + 0xa0);
         World &w = world();
-        Pointer<EdEventPoint> point2 = points;
+        Pointer<EdEventPoint> point = points;
         Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
         if (!w.edEventPolyMade)
         {
@@ -55,16 +55,16 @@ namespace dc::game
         }
         chara->bodyRadius = 3.0f;
         int i = 0;
-        for (int i2 = 0; turn(i2 < count2); i2++, point2++)
+        for (int i2 = 0; turn(i2 < count2); i2++, point++)
         {
-            if (point2->kind == 2 && CheckEventPoint(point2, range))
+            if (point->kind == 2 && CheckEventPoint(point, range))
             {
-                sceVu0CopyVector(local, AddressOf(point2, point));
-                sceVu0CopyVector(posRot, AddressOf(point2, turn));
-                Pointer<CMapObject> object(point2->object);
-                if (point2->partsNo >= 0)
+                sceVu0CopyVector(local, AddressOf(point, point));
+                sceVu0CopyVector(posRot, AddressOf(point, turn));
+                Pointer<CMapObject> object(point->object);
+                if (point->partsNo >= 0)
                 {
-                    Pointer<CMapObject> partsObject(CEditGround_GetPartsObject(word0C, point2->partsNo));
+                    Pointer<CMapObject> partsObject(CEditGround_GetPartsObject(word0C, point->partsNo));
                     if (partsObject)
                     {
                         GetPosRot(partsObject, local, posRot);
@@ -100,9 +100,9 @@ namespace dc::game
         if (w.edMapFlag[0])
             return;
         Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
-        Pointer<CFrame> word10 = w.edExchangeInfo.word10;
-        Pointer<C3DSprite> word14 = w.edExchangeInfo.word14;
-        Pointer<EdEventPoint> point2 = points;
+        Pointer<CFrame> word = w.edExchangeInfo.word10;
+        Pointer<C3DSprite> word2 = w.edExchangeInfo.word14;
+        Pointer<EdEventPoint> point = points;
         if (!w.edEventSpinStarted)
         {
             w.edEventSpin = 0.0f;
@@ -133,45 +133,45 @@ namespace dc::game
             w.edEventWait = 0;
         }
         w.edEventWait--;
-        for (int i = 0; turn(i < count2); i++, point2++)
+        for (int i = 0; turn(i < count2); i++, point++)
         {
-            if (CheckEventPoint(point2, range))
+            if (CheckEventPoint(point, range))
             {
-                if (point2->kind == 3)
+                if (point->kind == 3)
                 {
-                    if (point2->value20 <= 0)
+                    if (point->value20 <= 0)
                         continue;
                 }
-                else if (point2->kind != 2)
+                else if (point->kind != 2)
                     continue;
-                sceVu0CopyVector(local, AddressOf(point2, point));
-                sceVu0CopyVector(posRot, AddressOf(point2, turn));
-                Pointer<CMapObject> object(point2->object);
-                if (point2->partsNo < 0)
+                sceVu0CopyVector(local, AddressOf(point, point));
+                sceVu0CopyVector(posRot, AddressOf(point, turn));
+                Pointer<CMapObject> object(point->object);
+                if (point->partsNo < 0)
                 {
                     if (object)
                         GetPosRot(object, local, posRot);
                 }
                 else
                 {
-                    Pointer<CMapObject> partsObject(CEditGround_GetPartsObject(word0C, point2->partsNo));
+                    Pointer<CMapObject> partsObject(CEditGround_GetPartsObject(word0C, point->partsNo));
                     if (!partsObject)
                         continue;
                     GetPosRot(partsObject, local, posRot);
                 }
-                if (point2->kind == 2 && word10)
+                if (point->kind == 2 && word)
                 {
-                    CFrame_SetPosition(word10, local);
-                    CFrame_SetRotation(word10, 0.0f, posRot->y, 0.0f);
-                    MGDraw(word10);
+                    CFrame_SetPosition(word, local);
+                    CFrame_SetRotation(word, 0.0f, posRot->y, 0.0f);
+                    MGDraw(word);
                 }
-                if (point2->kind == 3)
+                if (point->kind == 3)
                 {
-                    sceVu0CopyVector(word14, local);
-                    word14->width = 2.0f * w.edEventTwinkle;
-                    word14->height = w.edEventTwinkle;
-                    word14->position.y += 1.0f;
-                    C3DSprite_Draw(word14);
+                    sceVu0CopyVector(word2, local);
+                    word2->width = 2.0f * w.edEventTwinkle;
+                    word2->height = w.edEventTwinkle;
+                    word2->position.y += 1.0f;
+                    C3DSprite_Draw(word2);
                 }
             }
         }
@@ -232,8 +232,7 @@ namespace dc::game
                     position->w = 1.0f;
                     if (MGRotTransPers2D(values, position, 0))
                     {
-                        int n = w.mapNo * 5;
-                        MonsterNameMake(n * 20 - 2000 + EdVillager[i].talkInfo);
+                        MonsterNameMake(w.mapNo * 5 * 20 - 2000 + EdVillager[i].talkInfo);
                         MonsterNamePosSet(values[0], values[1] - 70);
                         SetMonsterNameDrawFlag(1);
                     }
@@ -316,9 +315,8 @@ namespace dc::game
             }
             EdDDebug(1);
             Pointer<int> words = AddressOf(g_EdEventInfo, npcCollision).as<int>();
-            int edEventDebugChara = w.edEventDebugChara;
-            if (edEventDebugChara >= 0)
-                words = AddressOf(g_EdEventInfo, npcCollisionOf[edEventDebugChara]).as<int>();
+            if (w.edEventDebugChara >= 0)
+                words = AddressOf(g_EdEventInfo, npcCollisionOf[w.edEventDebugChara]).as<int>();
             CCamera_GetPos(camera2, pos);
             CCamera_GetRef(camera2, ref);
             switch (w.edEventDebugMode)
@@ -353,8 +351,7 @@ namespace dc::game
                     EdDMoveChara(edEventInfo().player, camera2);
                 else
                 {
-                    int n = w.edEventDebugChara * 33;
-                    EdDMoveChara(edEventInfo().villagers.address + n * 160, camera2);
+                    EdDMoveChara(edEventInfo().villagers.address + (w.edEventDebugChara * 33) * 160, camera2);
                 }
                 if (CGamePad_Down(GamePad, 64))
                     *words = !*words;
@@ -365,8 +362,7 @@ namespace dc::game
             Pointer<CCharacter> player = edEventInfo().player;
             if (w.edEventDebugChara >= 0)
             {
-                int n = w.edEventDebugChara * 33;
-                player = Pointer<CCharacter>(edEventInfo().villagers.address + n * 160);
+                player = Pointer<CCharacter>(edEventInfo().villagers.address + (w.edEventDebugChara * 33) * 160);
             }
             player->vtable->getPositionPtr(player, localPos);
             player->vtable->getRotationPtr(player, localRot);
@@ -383,10 +379,10 @@ namespace dc::game
             GetLocalPos(ref, ref);
             EdDPrintVector(0x29b1c0 /* " pos = " */, pos);
             EdDPrintVector(0x29b1f8 /* " ref = " */, ref);
-            Float angle2 = CCameraFollow_GetAngle(camera2);
+            Float angle = CCameraFollow_GetAngle(camera2);
             localRot->z = 0.0f;
             localRot->x = 0.0f;
-            localRot->y = angle2;
+            localRot->y = angle;
             GetLocalRot(localRot, localRot);
             sprintf(s, 0x29b200 /* " angle = %4.3f\n" */, Double(localRot->y));
             EdDPrint(s);
@@ -512,10 +508,9 @@ namespace dc::game
                 EdDrawOffAll();
                 if (EdMenuMode())
                 {
-                    int edScriptMenu = w.edScriptMenu;
-                    if (edScriptMenu != 7)
+                    if (w.edScriptMenu != 7)
                     {
-                        if (edScriptMenu != 6 && (edScriptMenu == 9 || edScriptMenu == 5))
+                        if (w.edScriptMenu != 6 && (w.edScriptMenu == 9 || w.edScriptMenu == 5))
                         {
                             int edGetUseItem = EdGetUseItem();
                             if (w.edUseItemRecord)
@@ -779,8 +774,8 @@ namespace dc::game
                     w.edTalkPage = g_EdEventInfo->talkMes[w.edTalkWait];
                     if (!edEventInfo().talkSelect && w.edTalkWait == 3)
                     {
-                        int edNowTalkCharaInfoID2 = EdNowTalkCharaInfoID();
-                        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.mapNo, edNowTalkCharaInfoID2);
+                        edNowTalkCharaInfoID = EdNowTalkCharaInfoID();
+                        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.mapNo, edNowTalkCharaInfoID);
                         if (grdNPCData)
                             grdNPCData->flags |= 2;
                     }
@@ -844,14 +839,13 @@ namespace dc::game
                     if (edEventInfo().talkSelect == 4)
                     {
                         EdSetShopNo(g_EdEventInfo->talkMes[w.edTalkWait]);
-                        int edTalkWait3 = w.edTalkWait;
-                        if (edTalkWait3 == 1)
+                        if (w.edTalkWait == 1)
                             return 2;
-                        if (edTalkWait3 == 2)
+                        if (w.edTalkWait == 2)
                             return 3;
-                        if (edTalkWait3 == 3)
+                        if (w.edTalkWait == 3)
                             return 2;
-                        if (edTalkWait3 == 4)
+                        if (w.edTalkWait == 4)
                             return 2;
                     }
                     EdSetShopNo(edEventInfo().talkMes[0]);
@@ -1077,22 +1071,22 @@ namespace dc::game
         Pointer<FMatrix> matrix(frame + 0x100);
         World &w = world();
         Pointer<CEditGround> word0C = w.edExchangeInfo.word0C;
-        Pointer<EdEventPoint> point2 = edEventPoint;
+        Pointer<EdEventPoint> point = edEventPoint;
         Float x = -1.0f;
         int i = 0;
         Float distVector;
-        for (; turn(i < eventPointsNum); i++, point2++)
+        for (; turn(i < eventPointsNum); i++, point++)
         {
-            if (CheckEventPoint(point2, now))
+            if (CheckEventPoint(point, now))
             {
-                sceVu0CopyVector(local, AddressOf(point2, point));
-                sceVu0CopyVector(local2, AddressOf(point2, camera));
-                sceVu0CopyVector(posRot, AddressOf(point2, turn));
-                sceVu0CopyVector(posRot2, AddressOf(point2, turn));
-                Pointer<CMapObject> object(point2->object);
-                if (point2->partsNo >= 0)
+                sceVu0CopyVector(local, AddressOf(point, point));
+                sceVu0CopyVector(local2, AddressOf(point, camera));
+                sceVu0CopyVector(posRot, AddressOf(point, turn));
+                sceVu0CopyVector(posRot2, AddressOf(point, turn));
+                Pointer<CMapObject> object(point->object);
+                if (point->partsNo >= 0)
                 {
-                    Pointer<CMapObject> partsObject(CEditGround_GetPartsObject(word0C, point2->partsNo));
+                    Pointer<CMapObject> partsObject(CEditGround_GetPartsObject(word0C, point->partsNo));
                     if (!partsObject)
                         continue;
                     GetPosRot(partsObject, local, posRot);
@@ -1105,7 +1099,7 @@ namespace dc::game
                     if (object)
                         GetPosRot(object, local2, posRot2);
                 }
-                if (point2->kind == 2)
+                if (point->kind == 2)
                 {
                     sceVu0SubVector(delta, local, a3);
                     delta->y = 0.0f;
@@ -1118,10 +1112,10 @@ namespace dc::game
                 else
                     distVector = DistVector2(local, a3);
                 int flag = 0;
-                if (distVector < point2->size.x)
+                if (distVector < point->size.x)
                 {
                     flag = 1;
-                    int kind = point2->kind;
+                    int kind = point->kind;
                     if (kind != 5)
                     {
                         if ((kind == 1 || kind == 4) && AngleCmp(a4[1], posRot->y, 0.8f))
@@ -1134,11 +1128,11 @@ namespace dc::game
                             flag = 0;
                     }
                 }
-                if (flag && (x < 0.0f || x > point2->size.x))
+                if (flag && (x < 0.0f || x > point->size.x))
                 {
-                    x = point2->size.x;
-                    edEventParam->kind = point2->kind;
-                    edEventParam->partsObject = point2->partsNo;
+                    x = point->size.x;
+                    edEventParam->kind = point->kind;
+                    edEventParam->partsObject = point->partsNo;
                     sceVu0CopyVector(AddressOf(edEventParam, pointPos), local);
                     sceVu0CopyVector(AddressOf(edEventParam, cameraPos), local2);
                     sceVu0CopyVector(AddressOf(edEventParam, turn), posRot);
@@ -1148,7 +1142,7 @@ namespace dc::game
                     sceVu0ApplyMatrix(vector, matrix, vector);
                     sceVu0AddVector(vector, vector, local);
                     sceVu0CopyVector(AddressOf(edEventParam, front), vector);
-                    edEventParam->point = point2;
+                    edEventParam->point = point;
                 }
             }
         }
@@ -1237,25 +1231,25 @@ namespace dc::game
         objHandle->frames[4] = CMapObject_GetCollisionFrame(mapParts);
         objHandle->frames[5] = mapParts->extraModelA.as<CFrame>();
         objHandle->frames[6] = mapParts->extraModelB.as<CFrame>();
-        Pointer<CFrame> collisionFrame22;
+        Pointer<CFrame> collisionFrame;
         if (!mapParts->collisionFrame2)
-            collisionFrame22 = nullptr;
+            collisionFrame = nullptr;
         else
         {
             CFrame_SetPosition2(mapParts->collisionFrame2, mapParts->positionX, mapParts->positionY, mapParts->positionZ);
             CFrame_SetRotation(mapParts->collisionFrame2, mapParts->rotationX, mapParts->rotationY, mapParts->rotationZ);
-            collisionFrame22 = mapParts->collisionFrame2;
+            collisionFrame = mapParts->collisionFrame2;
         }
-        objHandle->frames[7] = collisionFrame22;
+        objHandle->frames[7] = collisionFrame;
         objHandle->frames[8] = mapParts->subFrame;
-        for (int frame2 = 9; turn(frame2 < 12); frame2++)
-            objHandle->frames[frame2] = nullptr;
+        for (int frame = 9; turn(frame < 12); frame++)
+            objHandle->frames[frame] = nullptr;
         if (*a2)
         {
-            for (int frame2 = 0; turn(frame2 < 12); frame2++)
+            for (int frame = 0; turn(frame < 12); frame++)
             {
-                if (objHandle->frames[frame2])
-                    objHandle->frames[frame2] = CFrame_SearchFrame(objHandle->frames[frame2], a2);
+                if (objHandle->frames[frame])
+                    objHandle->frames[frame] = CFrame_SearchFrame(objHandle->frames[frame], a2);
             }
             objHandle->mapParts = nullptr;
         }
@@ -1277,14 +1271,14 @@ namespace dc::game
         memset(objHandle, 0, 56);
         objHandle->frames[0] = character2->rootFrame;
         objHandle->frames[1] = character2->partFrame;
-        for (int frame2 = 2; turn(frame2 < 12); frame2++)
-            objHandle->frames[frame2] = nullptr;
+        for (int frame = 2; turn(frame < 12); frame++)
+            objHandle->frames[frame] = nullptr;
         if (*a2)
         {
-            for (int frame2 = 0; turn(frame2 < 12); frame2++)
+            for (int frame = 0; turn(frame < 12); frame++)
             {
-                if (objHandle->frames[frame2])
-                    objHandle->frames[frame2] = CFrame_SearchFrame(objHandle->frames[frame2], a2);
+                if (objHandle->frames[frame])
+                    objHandle->frames[frame] = CFrame_SearchFrame(objHandle->frames[frame], a2);
             }
             objHandle->mapParts = nullptr;
         }
@@ -1321,12 +1315,12 @@ namespace dc::game
             objectHandle->mapParts->shown = shown;
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            if (objectHandle->frames[frame2])
+            if (objectHandle->frames[frame])
             {
-                objectHandle->frames[frame2]->attr.drawFlags = drawFlags;
-                objectHandle->frames[frame2]->collisionFlags = Pointer<CFrame>(collisionFlags);
+                objectHandle->frames[frame]->attr.drawFlags = drawFlags;
+                objectHandle->frames[frame]->collisionFlags = Pointer<CFrame>(collisionFlags);
             }
         }
     }
@@ -1340,16 +1334,16 @@ namespace dc::game
             mapParts->vtable->setPositionPtr(mapParts, a1);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->setPositionPtr(character2, a1);
+            character->vtable->setPositionPtr(character, a1);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            if (objectHandle->frames[frame2])
-                CFrame_SetPosition(objectHandle->frames[frame2], a1);
+            if (objectHandle->frames[frame])
+                CFrame_SetPosition(objectHandle->frames[frame], a1);
         }
     }
 
@@ -1361,17 +1355,17 @@ namespace dc::game
             CMapParts_GetPosition(objectHandle->mapParts, out);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->getPositionPtr(character2, out);
+            character->vtable->getPositionPtr(character, out);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            if (objectHandle->frames[frame2])
+            if (objectHandle->frames[frame])
             {
-                sceVu0CopyVector(out, AddressOf(objectHandle->frames[frame2], position));
+                sceVu0CopyVector(out, AddressOf(objectHandle->frames[frame], position));
                 return;
             }
         }
@@ -1387,10 +1381,10 @@ namespace dc::game
             CMapParts_GetPosition(objectHandle->mapParts, out);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->getPositionPtr(character2, out);
+            character->vtable->getPositionPtr(character, out);
             return;
         }
         copyBytes(local, 2530000, 16);
@@ -1413,18 +1407,18 @@ namespace dc::game
             mapParts->vtable->setRotationXyz(mapParts, vector->x, vector->y, vector->z);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->setRotationXyz(character2, vector->x, vector->y, vector->z);
+            character->vtable->setRotationXyz(character, vector->x, vector->y, vector->z);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            if (objectHandle->frames[frame2])
+            if (objectHandle->frames[frame])
             {
-                CFrame_SetRotType(objectHandle->frames[frame2], 2);
-                CFrame_SetRotation(objectHandle->frames[frame2], vector->x, vector->y, vector->z);
+                CFrame_SetRotType(objectHandle->frames[frame], 2);
+                CFrame_SetRotation(objectHandle->frames[frame], vector->x, vector->y, vector->z);
             }
         }
     }
@@ -1438,17 +1432,17 @@ namespace dc::game
             mapParts->vtable->getRotationPtr(mapParts, xyz);
             return;
         }
-        Pointer<CCharacter> character2 = objectHandle->character;
-        if (character2)
+        Pointer<CCharacter> character = objectHandle->character;
+        if (character)
         {
-            character2->vtable->getRotationPtr(character2, xyz);
+            character->vtable->getRotationPtr(character, xyz);
             return;
         }
-        for (int frame2 = 0; turn(frame2 < 12); frame2++)
+        for (int frame = 0; turn(frame < 12); frame++)
         {
-            if (objectHandle->frames[frame2])
+            if (objectHandle->frames[frame])
             {
-                CFrame_GetRotation(objectHandle->frames[frame2], xyz);
+                CFrame_GetRotation(objectHandle->frames[frame], xyz);
                 return;
             }
         }

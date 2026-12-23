@@ -31,17 +31,17 @@ namespace dc::game
     {
         Frame<0x140> frame;
         Pointer<FMatrix> matrix(frame + 0x30);
-        Pointer<FMatrix> color2(frame + 0x70);
-        Pointer<FMatrix> color3(frame + 0xb0);
+        Pointer<FMatrix> color(frame + 0x70);
+        Pointer<FMatrix> color2(frame + 0xb0);
         Pointer<FVector> pos(frame + 0xf0);
-        Pointer<FVector> color4(frame + 0x100);
+        Pointer<FVector> color3(frame + 0x100);
         Pointer<FVector> vector(frame + 0x110);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x128);
         Pointer<FVector> vector2(frame + 0x130);
         World &w = world();
         copyBlock(matrix, 0x1ddb250, 64, 16);
-        sceVu0CopyMatrix(color2, lightcolor);
-        sceVu0CopyMatrix(color3, matrix);
+        sceVu0CopyMatrix(color, lightcolor);
+        sceVu0CopyMatrix(color2, matrix);
         if (!w.titleFlashStarted)
         {
             w.titleFlash = 0;
@@ -72,19 +72,19 @@ namespace dc::game
             int titleBright = w.titleBright;
             Float f = Float(titleBright);
             if (asFloat(lightcolor[i * 4]) < f)
-                color2.as<FVector>()[i].x = f;
-            Float f2 = Float(titleBright);
-            if (asFloat(lightcolor[i * 4 + 1]) < f2)
-                color2.as<FVector>()[i].y = f2;
-            Float f3 = Float(titleBright);
-            if (asFloat(lightcolor[i * 4 + 2]) < f3)
-                color2.as<FVector>()[i].z = f3;
+                color.as<FVector>()[i].x = f;
+            f = Float(titleBright);
+            if (asFloat(lightcolor[i * 4 + 1]) < f)
+                color.as<FVector>()[i].y = f;
+            f = Float(titleBright);
+            if (asFloat(lightcolor[i * 4 + 2]) < f)
+                color.as<FVector>()[i].z = f;
             if (matrix.as<FVector>()[i].x < Float(titleBright))
-                color3.as<FVector>()[i].x = Float(titleBright);
+                color2.as<FVector>()[i].x = Float(titleBright);
             if (matrix.as<FVector>()[i].y < Float(titleBright))
-                color3.as<FVector>()[i].y = Float(titleBright);
+                color2.as<FVector>()[i].y = Float(titleBright);
             if (matrix.as<FVector>()[i].z < Float(titleBright))
-                color3.as<FVector>()[i].z = Float(titleBright);
+                color2.as<FVector>()[i].z = Float(titleBright);
             if (titleBright >= 3)
                 w.titleBright -= 2;
         }
@@ -98,14 +98,14 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                MGSetPLight(light, color3);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                MGSetPLight(light, color2);
+                CCharacter_Draw(character);
             }
         }
-        MGSetPLight(light, color2);
+        MGSetPLight(light, color);
         CTextureManager_ReloadTexture(TexManager, 0, 10);
         Pointer<CMapObject> object = CMap_GetObject(OP_GroundMap, 0);
         CCamera_GetPos(MainCamera_4, pos);
@@ -121,9 +121,9 @@ namespace dc::game
             ObjAnimePlay(OP_AnimeSeq + (opObjAnimeCount - 1));
         }
         if (w.titleFlash > 0)
-            w.titleFlash = w.titleFlash - 1;
-        *color4 = FVector{90.0f, 90.0f, 90.0f, 128.0f};
-        MGSetAmbient(color4);
+            w.titleFlash--;
+        *color3 = FVector{90.0f, 90.0f, 90.0f, 128.0f};
+        MGSetAmbient(color3);
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
         // The sceGsAlpha's first byte: A 0, B 2, C 0, D 1.
         gsAlphaFields->blend &= -4;
@@ -167,9 +167,9 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x230);
         Pointer<FVector> vector2(frame + 0x240);
         Pointer<FVector3> vector3(frame + 0x260);
-        Pointer<FVector3> vector32(frame + 0x270);
-        Pointer<FVector3> vector33(frame + 0x280);
-        Pointer<FVector3> vector34(frame + 0x290);
+        Pointer<FVector3> vector4(frame + 0x270);
+        Pointer<FVector3> vector5(frame + 0x280);
+        Pointer<FVector3> vector6(frame + 0x290);
         World &w = world();
         wait_now_loading_vsync();
         copyBlock(AddressOf(titleInitProcAFrame, textures[0]), 0x1ddb190, 144, 16);
@@ -194,9 +194,9 @@ namespace dc::game
         titleCharaTex().texSlot[7] = 5;
         titleCharaTex().texSlot[8] = 5;
         wait_now_loading_vsync();
-        Float name4 = asFloat(sceneAPackNames().name4);
+        Float name = asFloat(sceneAPackNames().name4);
         copyBytes(frame + 0xf0, 0x1ddb220 /* "02c01d.cfg", "02c12a.cfg", "02c08a.cfg", "02c09a.cfg" */, 16);
-        titleInitProcAFrame->packNames[4] = name4.bits;
+        titleInitProcAFrame->packNames[4] = name.bits;
         charaDataBuffer().used = 0;
         for (int packName = 0; turn(packName < 4); packName++)
         {
@@ -215,15 +215,15 @@ namespace dc::game
         CCharacter_FootSoundEnable(OpChara + 1, 0);
         for (int i = 4; turn(i < 9); i++)
         {
-            Pointer<CCharacter> character2 = OpChara + i;
-            CCharacter_LoadPackData(character2, w.readBuffer, titleInitProcAFrame->packNames[4], CharaDataBuffer_2, 0);
+            Pointer<CCharacter> character = OpChara + i;
+            CCharacter_LoadPackData(character, w.readBuffer, titleInitProcAFrame->packNames[4], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes2);
             frameAttributes2->scissor = 0;
             CFrame_SetAttr(OpChara[i].rootFrame, frameAttributes2, 1, 4);
             OpChara[i].motion.state.blendStep = 0.05f;
             OpChara[i].motion.state.motion = 0;
             OpChara[i].motion.state.motionPlaying = 0;
-            CCharacter_SetScale2(character2, 5.0f, 5.0f, 5.0f);
+            CCharacter_SetScale2(character, 5.0f, 5.0f, 5.0f);
         }
         OpChara[4].motion.state.time = 1.0f;
         OpChara[5].motion.state.time = 4.0f;
@@ -246,8 +246,8 @@ namespace dc::game
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
         *vector3 = {0.0f, 0.0f, 0.0f};
         setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
+        *vector4 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector4);
         titleInitProcAFrame->animeStart.x = 0.0f;
         titleInitProcAFrame->animeStart.y = 0.0f;
         titleInitProcAFrame->animeStart.z = 0.0f;
@@ -276,14 +276,14 @@ namespace dc::game
         titleInitProcAFrame->animeSpeed.y = 0.015f;
         titleInitProcAFrame->animeSpeed.z = 0.0f;
         SetObjAnime(0x1de02c8 /* "inazuma" */, loadMDSFile, vector, vector2);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de02d0 /* "s1401.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        CFrame_SetAttr(loadMDSFile2, frameAttributes3, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CMapObject> setObject2 = CMap_SetObject(OP_BuildingMap, loadMDSFile2, 0, 0);
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector33);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector34);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de02d0 /* "s1401.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes3, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject = CMap_SetObject(OP_BuildingMap, loadMDSFile, 0, 0);
+        *vector5 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector5);
+        *vector6 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector6);
         wait_now_loading_vsync();
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
@@ -324,9 +324,9 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -339,11 +339,11 @@ namespace dc::game
                 if (!actor && titleScript().step == 6)
                     AtraLight();
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_TextureAnime(character, CharaTex_2->texSlot[actor]);
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
                 sceVu0CopyMatrix(light, matrix);
                 sceVu0CopyMatrix(lightcolor, matrix2);
                 MGSetPLight(light, lightcolor);
@@ -397,9 +397,9 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -408,10 +408,10 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
             }
         }
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
@@ -458,9 +458,9 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -469,10 +469,10 @@ namespace dc::game
             if (actor != 3 && g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
             }
         }
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
@@ -500,16 +500,16 @@ namespace dc::game
     {
         World &w = world();
         OBJ_ANIME_SEQ_Initialize(OP_AnimeSeq + w.opObjAnimeCount);
-        int opObjAnimeCount2 = w.opObjAnimeCount;
-        OP_AnimeSeq[opObjAnimeCount2].type = 0;
-        OP_AnimeSeq[opObjAnimeCount2].mode = 0;
-        OP_AnimeSeq[opObjAnimeCount2].start[0] = vector->x;
-        OP_AnimeSeq[opObjAnimeCount2].start[1] = vector->y;
-        OP_AnimeSeq[opObjAnimeCount2].start[2] = vector->z;
-        OP_AnimeSeq[opObjAnimeCount2].speed[0] = vector2->x;
-        OP_AnimeSeq[opObjAnimeCount2].speed[1] = vector2->y;
-        OP_AnimeSeq[opObjAnimeCount2].speed[2] = vector2->z;
-        strcpy(OP_AnimeSeq + opObjAnimeCount2, a0);
+        int opObjAnimeCount = w.opObjAnimeCount;
+        OP_AnimeSeq[opObjAnimeCount].type = 0;
+        OP_AnimeSeq[opObjAnimeCount].mode = 0;
+        OP_AnimeSeq[opObjAnimeCount].start[0] = vector->x;
+        OP_AnimeSeq[opObjAnimeCount].start[1] = vector->y;
+        OP_AnimeSeq[opObjAnimeCount].start[2] = vector->z;
+        OP_AnimeSeq[opObjAnimeCount].speed[0] = vector2->x;
+        OP_AnimeSeq[opObjAnimeCount].speed[1] = vector2->y;
+        OP_AnimeSeq[opObjAnimeCount].speed[2] = vector2->z;
+        strcpy(OP_AnimeSeq + opObjAnimeCount, a0);
         InitObjAnime(frames, OP_AnimeSeq + w.opObjAnimeCount);
         w.opObjAnimeCount++;
     }
@@ -526,12 +526,12 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x1d0);
         Pointer<FVector> vector3(frame + 0x1e0);
         Pointer<FVector> vector4(frame + 0x1f0);
-        Pointer<FVector3> vector32(frame + 0x200);
-        Pointer<FVector3> vector33(frame + 0x210);
-        Pointer<FVector3> vector34(frame + 0x220);
-        Pointer<FVector3> vector35(frame + 0x230);
+        Pointer<FVector3> vector5(frame + 0x200);
+        Pointer<FVector3> vector6(frame + 0x210);
+        Pointer<FVector3> vector7(frame + 0x220);
+        Pointer<FVector3> vector8(frame + 0x230);
         World &w = world();
-        copyBytes(AddressOf(titleInitProcBFrame, textures[0]), 0x1ddb2b0, 168);
+        copyBlock(AddressOf(titleInitProcBFrame, textures[0]), 0x1ddb2b0, 168, 32);
         titleInitProcBFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcBFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0220 /* "effect.img" */, 0);
         titleInitProcBFrame->textures[6].name = GetPackFile2(w.readBuffer, 0x1de03a8 /* "d01m01.img" */, 0);
@@ -584,18 +584,18 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setPositionVec(setObject, vector32);
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector33);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0458 /* "s4202.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        CFrame_SetAttr(loadMDSFile2, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CMapObject> setObject2 = CMap_SetObject(OP_BuildingMap, loadMDSFile2, 0, 0);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector34);
-        *vector35 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector35);
+        *vector5 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector5);
+        *vector6 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector6);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0458 /* "s4202.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject = CMap_SetObject(OP_BuildingMap, loadMDSFile, 0, 0);
+        *vector7 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector7);
+        *vector8 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector8);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         copyBytes(frame + 0x1b0, 0x1ddb370 /* "rm03cam.cfg", "rm04cam.cfg", "rm05cam.cfg", 0 */, 16);
@@ -635,8 +635,8 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x3e0);
         Pointer<FVector> vector3(frame + 0x3f0);
         Pointer<FVector> vector4(frame + 0x400);
-        Pointer<FVector3> vector32(frame + 0x410);
-        Pointer<FVector3> vector33(frame + 0x420);
+        Pointer<FVector3> vector5(frame + 0x410);
+        Pointer<FVector3> vector6(frame + 0x420);
         World &w = world();
         copyBlock(AddressOf(titleInitProcCFrame, textures[0]), 0x1ddb3c0, 144, 16);
         titleInitProcCFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
@@ -670,7 +670,7 @@ namespace dc::game
         OpChara[8].motion.state.blendStep = 0.05f;
         OpChara[8].motion.state.motion = 0;
         OpChara[8].motion.state.motionPlaying = 0;
-        copyBytes(AddressOf(titleInitProcCFrame, objects[0]), 0x1ddb450, 520);
+        copyBlock(AddressOf(titleInitProcCFrame, objects[0]), 0x1ddb450, 520, 32);
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -687,14 +687,14 @@ namespace dc::game
             OP_NornMapObj[object].category = 0;
             Float z = asFloat(titleInitProcCFrame->objects[object].z);
             Float y = asFloat(titleInitProcCFrame->objects[object].y);
-            *vector32 = {titleInitProcCFrame->objects[object].x, y, z};
-            OP_NornMapObj[object].vtable->setPositionVec(OP_NornMapObj + object, vector32);
+            *vector5 = {titleInitProcCFrame->objects[object].x, y, z};
+            OP_NornMapObj[object].vtable->setPositionVec(OP_NornMapObj + object, vector5);
             Double radY = 3.141592653589793 * Double(titleInitProcCFrame->objects[object].rotY) / Double(180);
             (void)Float(radY);
-            vector33->x = 0.0f;
-            vector33->y = Float(radY);
-            vector33->z = 0.0f;
-            OP_NornMapObj[object].vtable->setRotationVec(OP_NornMapObj + object, vector33);
+            vector6->x = 0.0f;
+            vector6->y = Float(radY);
+            vector6->z = 0.0f;
+            OP_NornMapObj[object].vtable->setRotationVec(OP_NornMapObj + object, vector6);
         }
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
@@ -732,12 +732,12 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FrameAttributes> frameAttributes(frame + 0xb0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x110);
-        Pointer<FVector3> vector3(frame + 0x170);
-        Pointer<FVector3> vector32(frame + 0x180);
-        Pointer<FVector3> vector33(frame + 0x190);
-        Pointer<FVector3> vector34(frame + 0x1a0);
+        Pointer<FVector3> vector(frame + 0x170);
+        Pointer<FVector3> vector2(frame + 0x180);
+        Pointer<FVector3> vector3(frame + 0x190);
+        Pointer<FVector3> vector4(frame + 0x1a0);
         World &w = world();
-        copyBytes(AddressOf(titleInitProcDFrame, textures[0]), 0x1ddb6b0, 120);
+        copyBlock(AddressOf(titleInitProcDFrame, textures[0]), 0x1ddb6b0, 120, 16);
         titleInitProcDFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcDFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0678 /* "d02i01.img" */, 0);
         titleInitProcDFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0230 /* "c01d01.img" */, 0);
@@ -750,9 +750,9 @@ namespace dc::game
         titleCharaTex().texSlot[1] = 2;
         titleCharaTex().texSlot[2] = 2;
         titleCharaTex().texSlot[8] = 9;
-        Float name2 = asFloat(sceneDPackNames().name2);
+        Float name = asFloat(sceneDPackNames().name2);
         *Pointer<uint64_t>(frame + 0x1b0) = *Pointer<uint64_t>(0x1ddb728);
-        titleInitProcDFrame->packNames[2] = name2.bits;
+        titleInitProcDFrame->packNames[2] = name.bits;
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
@@ -787,18 +787,18 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
+        *vector = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector);
+        *vector2 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector2);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de06d8 /* "s44g02_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject = CMap_SetObject(OP_BuildingMap, loadMDSFile, 0, 0);
         *vector3 = {0.0f, 0.0f, 0.0f};
         setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de06d8 /* "s44g02_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        CFrame_SetAttr(loadMDSFile2, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CMapObject> setObject2 = CMap_SetObject(OP_BuildingMap, loadMDSFile2, 0, 0);
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector33);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector34);
+        *vector4 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector4);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         titleInitProcDFrame->packNames2 = *Pointer<uint32_t>(0x2a2290);
@@ -825,10 +825,10 @@ namespace dc::game
         Pointer<TitleInitProcEFrame> titleInitProcEFrame(frame + 0x0);
         Pointer<FrameAttributes> frameAttributes(frame + 0xb0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x110);
-        Pointer<FVector3> vector3(frame + 0x180);
-        Pointer<FVector3> vector32(frame + 0x190);
+        Pointer<FVector3> vector(frame + 0x180);
+        Pointer<FVector3> vector2(frame + 0x190);
         World &w = world();
-        copyBytes(AddressOf(titleInitProcEFrame, textures[0]), 0x1ddb740, 120);
+        copyBlock(AddressOf(titleInitProcEFrame, textures[0]), 0x1ddb740, 120, 16);
         titleInitProcEFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcEFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0748 /* "s4501.img" */, 0);
         titleInitProcEFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0230 /* "c01d01.img" */, 0);
@@ -872,10 +872,10 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
-        *vector3 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
+        *vector = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector);
+        *vector2 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector2);
         setObject->vtable->frameObjectOnOff(setObject, 0x1de0788 /* "door2" */, 0);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
@@ -903,12 +903,12 @@ namespace dc::game
         Pointer<TitleInitProcFFrame> titleInitProcFFrame(frame + 0x0);
         Pointer<FrameAttributes> frameAttributes(frame + 0xe0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x140);
-        Pointer<FVector3> vector3(frame + 0x1b0);
-        Pointer<FVector3> vector32(frame + 0x1c0);
-        Pointer<FVector3> vector33(frame + 0x1d0);
-        Pointer<FVector3> vector34(frame + 0x1e0);
+        Pointer<FVector3> vector(frame + 0x1b0);
+        Pointer<FVector3> vector2(frame + 0x1c0);
+        Pointer<FVector3> vector3(frame + 0x1d0);
+        Pointer<FVector3> vector4(frame + 0x1e0);
         World &w = world();
-        copyBytes(AddressOf(titleInitProcFFrame, textures[0]), 0x1ddb7d0, 132);
+        copyBlock(AddressOf(titleInitProcFFrame, textures[0]), 0x1ddb7d0, 132, 32);
         titleInitProcFFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcFFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0828 /* "d02b01.img" */, 0);
         titleInitProcFFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0230 /* "c01d01.img" */, 0);
@@ -925,9 +925,9 @@ namespace dc::game
         titleCharaTex().texSlot[4] = 2;
         titleCharaTex().texSlot[5] = 3;
         titleCharaTex().texSlot[8] = 9;
-        uint64_t names45 = sceneFPackNames().names45;
+        uint64_t names = sceneFPackNames().names45;
         copyBytes(frame + 0xc0, 0x1ddb860 /* "rm10c01d.cfg", "rm10c14a.cfg", "rm10c14b.cfg", "rm10c14c.cfg" */, 16);
-        *AddressOf(titleInitProcFFrame, packNames[4]).as<uint64_t>() = names45;
+        *AddressOf(titleInitProcFFrame, packNames[4]).as<uint64_t>() = names;
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
@@ -964,19 +964,19 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
+        *vector = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector);
+        *vector2 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector2);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0888 /* "s4602.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject = CMap_SetObject(OP_BuildingMap, loadMDSFile, 0, 0);
         *vector3 = {0.0f, 0.0f, 0.0f};
         setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0888 /* "s4602.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        CFrame_SetAttr(loadMDSFile2, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CMapObject> setObject2 = CMap_SetObject(OP_BuildingMap, loadMDSFile2, 0, 0);
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector33);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector34);
-        setObject2->vtable->frameObjectOnOff(setObject2, 0x1de0898 /* "rock1" */, 0);
+        *vector4 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector4);
+        setObject->vtable->frameObjectOnOff(setObject, 0x1de0898 /* "rock1" */, 0);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         copyBytes(frame + 0x1a0, 0x1ddb880 /* "rm10cam.cfg", "rm11cam.cfg", 0, 0 */, 16);
@@ -1003,10 +1003,10 @@ namespace dc::game
         Pointer<TitleInitProcGFrame> titleInitProcGFrame(frame + 0x0);
         Pointer<FrameAttributes> frameAttributes(frame + 0xc0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x120);
-        Pointer<FVector3> vector3(frame + 0x180);
-        Pointer<FVector3> vector32(frame + 0x190);
-        Pointer<FVector3> vector33(frame + 0x1a0);
-        Pointer<FVector3> vector34(frame + 0x1b0);
+        Pointer<FVector3> vector(frame + 0x180);
+        Pointer<FVector3> vector2(frame + 0x190);
+        Pointer<FVector3> vector3(frame + 0x1a0);
+        Pointer<FVector3> vector4(frame + 0x1b0);
         World &w = world();
         copyBlock(AddressOf(titleInitProcGFrame, textures[0]), 0x1ddb890, 144, 16);
         titleInitProcGFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
@@ -1022,9 +1022,9 @@ namespace dc::game
         titleCharaTex().texSlot[0] = 1;
         titleCharaTex().texSlot[1] = 2;
         titleCharaTex().texSlot[2] = 2;
-        Float name2 = asFloat(sceneGPackNames().name2);
+        Float name = asFloat(sceneGPackNames().name2);
         *Pointer<uint64_t>(frame + 0x1c0) = *Pointer<uint64_t>(0x1ddb920);
-        titleInitProcGFrame->packNames[2] = name2.bits;
+        titleInitProcGFrame->packNames[2] = name.bits;
         charaDataBuffer().used = 0;
         CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 3); packName++)
@@ -1056,23 +1056,23 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
+        *vector = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector);
+        *vector2 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector2);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0988 /* "e02s01_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject = CMap_SetObject(OP_BuildingMap, loadMDSFile, 0, 0);
         *vector3 = {0.0f, 0.0f, 0.0f};
         setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0988 /* "e02s01_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        CFrame_SetAttr(loadMDSFile2, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CMapObject> setObject2 = CMap_SetObject(OP_BuildingMap, loadMDSFile2, 0, 0);
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector33);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector34);
+        *vector4 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector4);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        Float name22 = asFloat(sceneGPackNames2().name2);
+        name = asFloat(sceneGPackNames2().name2);
         *Pointer<uint64_t>(frame + 0x1d0) = *Pointer<uint64_t>(0x1ddb930);
-        titleInitProcGFrame->packNames2[2] = name22.bits;
+        titleInitProcGFrame->packNames2[2] = name.bits;
         for (int i = 0; turn(i < 3); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcGFrame->packNames2[i], PathDataBuffer, 0);
@@ -1096,18 +1096,18 @@ namespace dc::game
         Pointer<TitleInitProcHFrame> titleInitProcHFrame(frame + 0x0);
         Pointer<FrameAttributes> frameAttributes(frame + 0xc0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x120);
-        Pointer<FVector3> vector3(frame + 0x180);
-        Pointer<FVector3> vector32(frame + 0x190);
-        Pointer<FVector3> vector33(frame + 0x1a0);
-        Pointer<FVector3> vector34(frame + 0x1b0);
-        Pointer<FVector3> vector35(frame + 0x1c0);
-        Pointer<FVector3> vector36(frame + 0x1d0);
-        Pointer<FVector3> vector37(frame + 0x1e0);
-        Pointer<FVector3> vector38(frame + 0x1f0);
-        Pointer<FVector3> vector39(frame + 0x200);
-        Pointer<FVector3> vector310(frame + 0x210);
-        Pointer<FVector3> vector311(frame + 0x220);
-        Pointer<FVector3> vector312(frame + 0x230);
+        Pointer<FVector3> vector(frame + 0x180);
+        Pointer<FVector3> vector2(frame + 0x190);
+        Pointer<FVector3> vector3(frame + 0x1a0);
+        Pointer<FVector3> vector4(frame + 0x1b0);
+        Pointer<FVector3> vector5(frame + 0x1c0);
+        Pointer<FVector3> vector6(frame + 0x1d0);
+        Pointer<FVector3> vector7(frame + 0x1e0);
+        Pointer<FVector3> vector8(frame + 0x1f0);
+        Pointer<FVector3> vector9(frame + 0x200);
+        Pointer<FVector3> vector10(frame + 0x210);
+        Pointer<FVector3> vector11(frame + 0x220);
+        Pointer<FVector3> vector12(frame + 0x230);
         World &w = world();
         copyBlock(AddressOf(titleInitProcHFrame, textures[0]), 0x1ddb940, 144, 16);
         titleInitProcHFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
@@ -1169,55 +1169,55 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
+        *vector = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector);
+        *vector2 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector2);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a58 /* "s4802.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        frameAttributes2->renderByte = 1;
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        Pointer<CObjectFrame> setObject2(CMap_SetObject2(OP_BuildingMap, 0, loadMDSFile, 0, 0));
         *vector3 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a58 /* "s4802.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        setObject2->vtable->setPositionVec(setObject2, vector3);
+        *vector4 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector4);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a68 /* "s4803.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile2, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CObjectFrame> setObject2(CMap_SetObject2(OP_BuildingMap, 0, loadMDSFile2, 0, 0));
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector33);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector34);
-        Pointer<CFrameVu1> loadMDSFile3 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a68 /* "s4803.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 1, loadMDSFile, 0, 0));
+        *vector5 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector5);
+        *vector6 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector6);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a78 /* "s4804.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile3, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile3, 1);
-        Pointer<CObjectFrame> setObject3(CMap_SetObject2(OP_BuildingMap, 1, loadMDSFile3, 0, 0));
-        *vector35 = {0.0f, 0.0f, 0.0f};
-        setObject3->vtable->setPositionVec(setObject3, vector35);
-        *vector36 = {0.0f, 0.0f, 0.0f};
-        setObject3->vtable->setRotationVec(setObject3, vector36);
-        Pointer<CFrameVu1> loadMDSFile4 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a78 /* "s4804.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 2, loadMDSFile, 0, 0));
+        *vector7 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector7);
+        *vector8 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector8);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a88 /* "s4805.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile4, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile4, 1);
-        Pointer<CObjectFrame> setObject4(CMap_SetObject2(OP_BuildingMap, 2, loadMDSFile4, 0, 0));
-        *vector37 = {0.0f, 0.0f, 0.0f};
-        setObject4->vtable->setPositionVec(setObject4, vector37);
-        *vector38 = {0.0f, 0.0f, 0.0f};
-        setObject4->vtable->setRotationVec(setObject4, vector38);
-        Pointer<CFrameVu1> loadMDSFile5 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a88 /* "s4805.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 3, loadMDSFile, 0, 0));
+        *vector9 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector9);
+        *vector10 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector10);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a98 /* "s4806.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile5, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile5, 1);
-        Pointer<CObjectFrame> setObject5(CMap_SetObject2(OP_BuildingMap, 3, loadMDSFile5, 0, 0));
-        *vector39 = {0.0f, 0.0f, 0.0f};
-        setObject5->vtable->setPositionVec(setObject5, vector39);
-        *vector310 = {0.0f, 0.0f, 0.0f};
-        setObject5->vtable->setRotationVec(setObject5, vector310);
-        Pointer<CFrameVu1> loadMDSFile6 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0a98 /* "s4806.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile6, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile6, 1);
-        Pointer<CObjectFrame> setObject6(CMap_SetObject2(OP_BuildingMap, 4, loadMDSFile6, 0, 0));
-        *vector311 = {0.0f, 0.0f, 0.0f};
-        setObject6->vtable->setPositionVec(setObject6, vector311);
-        *vector312 = {0.0f, 0.0f, 0.0f};
-        setObject6->vtable->setRotationVec(setObject6, vector312);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 4, loadMDSFile, 0, 0));
+        *vector11 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector11);
+        *vector12 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector12);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         copyBytes(AddressOf(titleInitProcHFrame, packNames2[0]), 0x2a22b8, 8);
@@ -1244,18 +1244,18 @@ namespace dc::game
         Pointer<TitleInitProcIFrame> titleInitProcIFrame(frame + 0x0);
         Pointer<FrameAttributes> frameAttributes(frame + 0xb0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x110);
-        Pointer<FVector3> vector3(frame + 0x180);
-        Pointer<FVector3> vector32(frame + 0x190);
-        Pointer<FVector3> vector33(frame + 0x1a0);
-        Pointer<FVector3> vector34(frame + 0x1b0);
-        Pointer<FVector3> vector35(frame + 0x1c0);
-        Pointer<FVector3> vector36(frame + 0x1d0);
-        Pointer<FVector3> vector37(frame + 0x1e0);
-        Pointer<FVector3> vector38(frame + 0x1f0);
-        Pointer<FVector3> vector39(frame + 0x200);
-        Pointer<FVector3> vector310(frame + 0x210);
+        Pointer<FVector3> vector(frame + 0x180);
+        Pointer<FVector3> vector2(frame + 0x190);
+        Pointer<FVector3> vector3(frame + 0x1a0);
+        Pointer<FVector3> vector4(frame + 0x1b0);
+        Pointer<FVector3> vector5(frame + 0x1c0);
+        Pointer<FVector3> vector6(frame + 0x1d0);
+        Pointer<FVector3> vector7(frame + 0x1e0);
+        Pointer<FVector3> vector8(frame + 0x1f0);
+        Pointer<FVector3> vector9(frame + 0x200);
+        Pointer<FVector3> vector10(frame + 0x210);
         World &w = world();
-        copyBytes(AddressOf(titleInitProcIFrame, textures[0]), 0x1ddb9d0, 120);
+        copyBlock(AddressOf(titleInitProcIFrame, textures[0]), 0x1ddb9d0, 120, 16);
         titleInitProcIFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcIFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0b18 /* "e305ex2.img" */, 0);
         titleInitProcIFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0b28 /* "s1202.img" */, 0);
@@ -1267,9 +1267,9 @@ namespace dc::game
         titleCharaTex().texSlot[0] = 1;
         titleCharaTex().texSlot[1] = 2;
         titleCharaTex().texSlot[2] = 3;
-        Float name2 = asFloat(sceneIPackNames().name2);
+        Float name = asFloat(sceneIPackNames().name2);
         *Pointer<uint64_t>(frame + 0x220) = *Pointer<uint64_t>(0x1ddba48);
-        titleInitProcIFrame->packNames[2] = name2.bits;
+        titleInitProcIFrame->packNames[2] = name.bits;
         charaDataBuffer().used = 0;
         CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 3); packName++)
@@ -1298,46 +1298,46 @@ namespace dc::game
         CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
         SetFrameAttr(loadMDSFile, 1);
         Pointer<CMapObject> setObject = CMap_SetObject(OP_GroundMap, loadMDSFile, 0, 0);
+        *vector = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setPositionVec(setObject, vector);
+        *vector2 = {0.0f, 0.0f, 0.0f};
+        setObject->vtable->setRotationVec(setObject, vector2);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b68 /* "s24g02_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        frameAttributes2->renderByte = 1;
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        Pointer<CObjectFrame> setObject2(CMap_SetObject2(OP_BuildingMap, 0, loadMDSFile, 0, 0));
         *vector3 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setPositionVec(setObject, vector3);
-        *vector32 = {0.0f, 0.0f, 0.0f};
-        setObject->vtable->setRotationVec(setObject, vector32);
-        Pointer<CFrameVu1> loadMDSFile2 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b68 /* "s24g02_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        setObject2->vtable->setPositionVec(setObject2, vector3);
+        *vector4 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector4);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b78 /* "s24g03_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile2, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile2, 1);
-        Pointer<CObjectFrame> setObject2(CMap_SetObject2(OP_BuildingMap, 0, loadMDSFile2, 0, 0));
-        *vector33 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setPositionVec(setObject2, vector33);
-        *vector34 = {0.0f, 0.0f, 0.0f};
-        setObject2->vtable->setRotationVec(setObject2, vector34);
-        Pointer<CFrameVu1> loadMDSFile3 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b78 /* "s24g03_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 1, loadMDSFile, 0, 0));
+        *vector5 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector5);
+        *vector6 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector6);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b88 /* "ship.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile3, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile3, 1);
-        Pointer<CObjectFrame> setObject3(CMap_SetObject2(OP_BuildingMap, 1, loadMDSFile3, 0, 0));
-        *vector35 = {0.0f, 0.0f, 0.0f};
-        setObject3->vtable->setPositionVec(setObject3, vector35);
-        *vector36 = {0.0f, 0.0f, 0.0f};
-        setObject3->vtable->setRotationVec(setObject3, vector36);
-        Pointer<CFrameVu1> loadMDSFile4 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b88 /* "ship.mds" */, 0), MapDataBuffer, 2, 0, 0);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap, 2, loadMDSFile, 0, 0));
+        *vector7 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector7);
+        *vector8 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector8);
+        loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b98 /* "s24g04_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
         frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile4, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile4, 1);
-        Pointer<CObjectFrame> setObject4(CMap_SetObject2(OP_BuildingMap, 2, loadMDSFile4, 0, 0));
-        *vector37 = {0.0f, 0.0f, 0.0f};
-        setObject4->vtable->setPositionVec(setObject4, vector37);
-        *vector38 = {0.0f, 0.0f, 0.0f};
-        setObject4->vtable->setRotationVec(setObject4, vector38);
-        Pointer<CFrameVu1> loadMDSFile5 = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x1de0b98 /* "s24g04_0.mds" */, 0), MapDataBuffer, 2, 0, 0);
-        frameAttributes2->renderByte = 1;
-        CFrame_SetAttr(loadMDSFile5, frameAttributes2, 1, 64);
-        SetFrameAttr(loadMDSFile5, 1);
-        Pointer<CObjectFrame> setObject5(CMap_SetObject2(OP_BuildingMap2, 0, loadMDSFile5, 0, 0));
-        *vector39 = {0.0f, 0.0f, 0.0f};
-        setObject5->vtable->setPositionVec(setObject5, vector39);
-        *vector310 = {0.0f, 0.0f, 0.0f};
-        setObject5->vtable->setRotationVec(setObject5, vector310);
+        CFrame_SetAttr(loadMDSFile, frameAttributes2, 1, 64);
+        SetFrameAttr(loadMDSFile, 1);
+        setObject2 = Pointer<CObjectFrame>(CMap_SetObject2(OP_BuildingMap2, 0, loadMDSFile, 0, 0));
+        *vector9 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setPositionVec(setObject2, vector9);
+        *vector10 = {0.0f, 0.0f, 0.0f};
+        setObject2->vtable->setRotationVec(setObject2, vector10);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
         copyBytes(frame + 0x170, 0x1ddba60 /* "rm17cam.cfg", "rm18cam.cfg", 0, 0 */, 16);
@@ -1370,9 +1370,9 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -1381,11 +1381,11 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_TextureAnime(character, CharaTex_2->texSlot[actor]);
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
             }
         }
     }
@@ -1445,9 +1445,9 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -1456,11 +1456,11 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_TextureAnime(character, CharaTex_2->texSlot[actor]);
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
             }
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
@@ -1490,9 +1490,9 @@ namespace dc::game
         {
             if (actor != 5 && g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -1501,11 +1501,11 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on && actor != 5)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_TextureAnime(character, CharaTex_2->texSlot[actor]);
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
             }
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
@@ -1529,9 +1529,9 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_ShadowStep(character2);
-                CCharacter_DrawShadow(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_ShadowStep(character);
+                CCharacter_DrawShadow(character);
             }
         }
         MGEndDrawShadow(52);
@@ -1540,10 +1540,10 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = OpChara + actor;
-                CCharacter_Step(character2);
-                CCharacter_ClothStep(character2, 0);
-                CCharacter_Draw(character2);
+                Pointer<CCharacter> character = OpChara + actor;
+                CCharacter_Step(character);
+                CCharacter_ClothStep(character, 0);
+                CCharacter_Draw(character);
             }
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);

@@ -138,23 +138,22 @@ namespace dc::game
             int vif1Packet = GetVif1Packet();
             set2DSprite2(vif1Packet, world().ebOkTexture, intRect2, *words, words[1]);
         }
-        int n2 = x + 24;
+        n = x + 24;
         for (int i2 = 0; turn(i2 < 8); i2++)
         {
             int direction = (dir + i2 * 16).address;
             sceVu0Normalize(direction, direction);
             sceVu0ScaleVector(vector, direction, 2.0f * Float(int(30 - world().drawOkFrames)));
             int w = intRect->w;
-            int x2 = n2 + fptosi(vector->x) - (w >> 1);
+            int x2 = n + fptosi(vector->x) - (w >> 1);
             int y = fptosi(vector->y);
             int h = intRect->h;
-            int y2 = y + 352 - h - 2;
-            int n3 = 128 - int(128.0 * Double(Float(int(30 - (world().drawOkFrames << 1)))) / 30.0);
-            if (n3 > 0)
+            int n2 = 128 - int(128.0 * Double(Float(int(30 - (world().drawOkFrames << 1)))) / 30.0);
+            if (n2 > 0)
             {
-                *intRect3 = {x2, y2, w, h};
+                *intRect3 = {x2, y + 352 - h - 2, w, h};
                 int vif1Packet = GetVif1Packet();
-                set2DSprite3(vif1Packet, world().editButtonTexture, intRect3, intRect, n3 & 255);
+                set2DSprite3(vif1Packet, world().editButtonTexture, intRect3, intRect, n2 & 255);
             }
         }
     }
@@ -233,37 +232,35 @@ namespace dc::game
         int entry = 0;
         for (;; loopTurned())
         {
-            int motion2 = motions[entry];
-            if (motion2 < 0)
+            if (motions[entry] < 0)
                 break;
-            eb_motion->entries[entry].motion = motion2;
+            eb_motion->entries[entry].motion = motions[entry];
             entry++;
         }
         eb_motion->entries[entry].motion = -1;
         w.ebCharacter = who;
-        int entry2 = 0;
+        entry = 0;
         for (;; loopTurned())
         {
-            int motion2 = eb_motion->entries[entry2].motion;
-            if (motion2 < 0)
+            if (eb_motion->entries[entry].motion < 0)
             {
                 w.ebRunning = 1;
                 w.ebAllHit = 1;
                 CGamePad_MenuModeOn(GamePad, 80);
                 return;
             }
-            Pointer<MotionInfo> motionInfo = CCharacter_GetMotionInfo(w.ebCharacter, motion2);
+            Pointer<MotionInfo> motionInfo = CCharacter_GetMotionInfo(w.ebCharacter, eb_motion->entries[entry].motion);
             if (!motionInfo)
                 return;
             Float start = Float(motionInfo->startFrame);
             Float end = Float(motionInfo->endFrame);
-            eb_motion->entries[entry2].start = start;
-            eb_motion->entries[entry2].end = end;
-            eb_motion->entries[entry2].speed = motionInfo->step;
+            eb_motion->entries[entry].start = start;
+            eb_motion->entries[entry].end = end;
+            eb_motion->entries[entry].speed = motionInfo->step;
             int frames = fptosi((end - start) / motionInfo->step);
             w.ebLength += frames;
-            eb_motion->entries[entry2].frames = frames;
-            entry2++;
+            eb_motion->entries[entry].frames = frames;
+            entry++;
         }
     }
 
@@ -329,8 +326,7 @@ namespace dc::game
         Frame<0x0> frame;
         if (!world().ebIntro)
             return 1;
-        int ebIntroFrame = world().ebIntroFrame;
-        int w = ebIntroFrame * 640 / 100;
+        int w = world().ebIntroFrame * 640 / 100;
         if (w >= 641)
             w = 640;
         ebDrawRect().x = 640 - w;
@@ -362,15 +358,14 @@ namespace dc::game
         World &w = world();
         if (!w.ebRunning)
             return 1;
-        int ebEndWait = w.ebEndWait;
-        if (ebEndWait > 0)
+        if (w.ebEndWait > 0)
         {
-            if (ebEndWait == 1)
+            if (w.ebEndWait == 1)
             {
                 EBExit();
                 return w.ebResult;
             }
-            w.ebEndWait = ebEndWait - 1;
+            w.ebEndWait = w.ebEndWait - 1;
             return 0;
         }
         if (!w.ebFrame && w.ebLoadSound)
@@ -612,11 +607,11 @@ namespace dc::game
             int vif1Packet = GetVif1Packet();
             set2DSprite2(vif1Packet, world().ebOkTexture, intRect5, caution().texU, caution().texV);
         }
-        int ebIntroFrame2 = world().ebIntroFrame;
-        int i2 = ebIntroFrame2 & 7;
-        if (ebIntroFrame2 < 0 && i2)
-            i2 -= 8;
-        if (i2)
+        ebIntroFrame = world().ebIntroFrame;
+        i = ebIntroFrame & 7;
+        if (ebIntroFrame < 0 && i)
+            i -= 8;
+        if (i)
             return;
         SndSePlay(8, -1, 0);
     }

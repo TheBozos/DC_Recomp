@@ -102,13 +102,13 @@ namespace dc::game
         self->nowTime = nowTime + a1;
         if (nowTime < 8.5f && Double(self->nowTime) >= 8.5)
             CSaveData_AddDay(self, 1);
-        Float nowTime2 = self->nowTime;
-        if (nowTime2 >= 12.0f)
-            self->nowTime = nowTime2 - 12.0f;
-        Float nowTime3 = self->nowTime;
-        if (nowTime3 >= 0.0f)
+        nowTime = self->nowTime;
+        if (nowTime >= 12.0f)
+            self->nowTime = nowTime - 12.0f;
+        nowTime = self->nowTime;
+        if (nowTime >= 0.0f)
             return;
-        self->nowTime = nowTime3 + 12.0f;
+        self->nowTime = nowTime + 12.0f;
     }
 
     // int CSaveData::GetPlayTime(): the play time in frames (+0x1D4).
@@ -482,23 +482,23 @@ namespace dc::game
                 if (self->fishRanks[fishRank3].size < self->fishRanks[fishRank4].size)
                 {
                     Float size2 = self->fishRanks[fishRank3].size;
-                    Float word08 = asFloat(self->fishRanks[fishRank3].word08);
+                    Float word = asFloat(self->fishRanks[fishRank3].word08);
                     Float word0C = asFloat(self->fishRanks[fishRank3].word0C);
                     setFishingRankFrame->swap.fish = self->fishRanks[fishRank3].fish;
                     setFishingRankFrame->swap.size = size2;
-                    setFishingRankFrame->swap.word08 = word08.bits;
+                    setFishingRankFrame->swap.word08 = word.bits;
                     setFishingRankFrame->swap.word0C = word0C.bits;
                     self->fishRanks[fishRank3].fish = self->fishRanks[fishRank4].fish;
                     self->fishRanks[fishRank3].size = self->fishRanks[fishRank4].size;
                     self->fishRanks[fishRank3].word08 = self->fishRanks[fishRank4].word08;
                     self->fishRanks[fishRank3].word0C = self->fishRanks[fishRank4].word0C;
-                    Float size3 = setFishingRankFrame->swap.size;
-                    Float word082 = asFloat(setFishingRankFrame->swap.word08);
-                    Float word0C2 = asFloat(setFishingRankFrame->swap.word0C);
+                    size2 = setFishingRankFrame->swap.size;
+                    word = asFloat(setFishingRankFrame->swap.word08);
+                    word0C = asFloat(setFishingRankFrame->swap.word0C);
                     self->fishRanks[fishRank4].fish = setFishingRankFrame->swap.fish;
-                    self->fishRanks[fishRank4].size = size3;
-                    self->fishRanks[fishRank4].word08 = word082.bits;
-                    self->fishRanks[fishRank4].word0C = word0C2.bits;
+                    self->fishRanks[fishRank4].size = size2;
+                    self->fishRanks[fishRank4].word08 = word.bits;
+                    self->fishRanks[fishRank4].word0C = word0C.bits;
                 }
             }
         }
@@ -507,29 +507,29 @@ namespace dc::game
     // int CSaveData::AtraPartsGet(int, int): an Atla part got (its village's edit parts info).
     DC_FUNCTION(0x158660, "AtraPartsGet__9CSaveDataFii", int, CSaveData_AtraPartsGet, (Pointer<CSaveData> self, int village, int partNo))
     {
-        Pointer<SavePartInfo> editPartsInfo2 = CSaveData_GetEditPartsInfo(self, village, partNo);
-        if (!editPartsInfo2)
+        Pointer<SavePartInfo> editPartsInfo = CSaveData_GetEditPartsInfo(self, village, partNo);
+        if (!editPartsInfo)
             return 0;
         int editAtraPartsData = GetEditAtraPartsData(village, partNo);
         if (!editAtraPartsData)
             return 0;
         if (int(*Pointer<uint32_t>(editAtraPartsData + 4)) > 0)
         {
-            if (!editPartsInfo2->inUse)
-                editPartsInfo2->totalCount = 5;
+            if (!editPartsInfo->inUse)
+                editPartsInfo->totalCount = 5;
             else
             {
-                editPartsInfo2->totalCount += 5;
-                if (int(*Pointer<uint32_t>(editAtraPartsData)) < editPartsInfo2->totalCount)
-                    editPartsInfo2->totalCount = *Pointer<uint16_t>(editAtraPartsData);
+                editPartsInfo->totalCount += 5;
+                if (int(*Pointer<uint32_t>(editAtraPartsData)) < editPartsInfo->totalCount)
+                    editPartsInfo->totalCount = *Pointer<uint16_t>(editAtraPartsData);
             }
-            editPartsInfo2->inUse = 1;
+            editPartsInfo->inUse = 1;
         }
         else
         {
-            if (editPartsInfo2->inUse)
+            if (editPartsInfo->inUse)
                 return 0;
-            editPartsInfo2->inUse = 1;
+            editPartsInfo->inUse = 1;
         }
         return 1;
     }
@@ -560,8 +560,7 @@ namespace dc::game
             return nullptr;
         if (a1 < 0 || a1 >= 100)
             return nullptr;
-        int n = mapNo * 15;
-        return (EditElementData + (a1 * 12 + n * 80)).as<int>();
+        return (EditElementData + (a1 * 12 + (mapNo * 15) * 80)).as<int>();
     }
 
     // GetEditAtraPartsData(int, int): a leaf (no calls).
@@ -633,8 +632,8 @@ namespace dc::game
         Float f = Float((n + n2) >> 1) / 2.7f;
         fptosi(f);
         *intRect = {0, 0, 10240, 3584};
-        int n3 = fptosi(f) & 255;
-        MGFillBox(intRect, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n3);
+        n = fptosi(f) & 255;
+        MGFillBox(intRect, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n);
     }
 
     // CObjectFrame::SetRotAcceleration(CVector3<f>): a leaf (no calls).

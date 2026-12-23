@@ -99,17 +99,17 @@ namespace dc::game
         w.titleSpin -= 0.0005f;
         *intRect4 = {0, 0, 288, 160};
         *intRect3 = {0, 80, 288, 160};
-        int vif1Packet2 = GetVif1Packet();
-        set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), intRect3, intRect4, 128);
+        vif1Packet = GetVif1Packet();
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), intRect3, intRect4, 128);
         *intRect6 = {288, 49, 352, 160};
         *intRect5 = {288, 129, 352, 160};
-        int vif1Packet3 = GetVif1Packet();
-        set2DSprite3(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), intRect5, intRect6, 128);
+        vif1Packet = GetVif1Packet();
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), intRect5, intRect6, 128);
         *intRect8 = {0, 208, 640, 48};
         *intRect7 = {0, 366, 640, 48};
-        int vif1Packet4 = GetVif1Packet();
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1);
-        set2DSprite3(vif1Packet4, texture2, intRect7, intRect8, uint8_t(w.titleStartAlpha));
+        vif1Packet = GetVif1Packet();
+        texture = CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1);
+        set2DSprite3(vif1Packet, texture, intRect7, intRect8, uint8_t(w.titleStartAlpha));
         w.titleStartWait++;
         if (w.titleStartWait >= 60)
         {
@@ -137,7 +137,7 @@ namespace dc::game
         Pointer<FMatrix> cameraMatrix(frame + 0x30);
         Pointer<FMatrix> matrix(frame + 0x70);
         Pointer<FMatrix> matrix2(frame + 0xb0);
-        Pointer<CTexture> texture2(frame + 0xf0);
+        Pointer<CTexture> texture(frame + 0xf0);
         Pointer<IntRect> intRect(frame + 0x140);
         Pointer<IntRect> intRect2(frame + 0x150);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x188);
@@ -172,8 +172,8 @@ namespace dc::game
                 *intRect2 = {0, 0, 256, 32};
                 *intRect = {192, 360, 256, 32};
                 int vif1Packet = GetVif1Packet();
-                Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddff28 /* "start2" */, -1);
-                set2DSprite3(vif1Packet, texture, intRect, intRect2, uint8_t(w.titleBlink));
+                Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddff28 /* "start2" */, -1);
+                set2DSprite3(vif1Packet, texture2, intRect, intRect2, uint8_t(w.titleBlink));
                 w.titleBlink = (w.titleBlink + 2) & 127;
             }
             if (CGamePad_Down(GamePad, 240))
@@ -182,9 +182,9 @@ namespace dc::game
                 w.titleBlink = 0;
         }
         MGGetFBuffBackTex(gsTex0Reg);
-        CTexture_construct(texture2);
-        texture2->tex0 = gsTex0Reg->value;
-        set2DSprite6(0, texture2, Rect(0, 0, 640, 448), Rect(0, 0, 640, 224), 128, 128, 128, 35);
+        CTexture_construct(texture);
+        texture->tex0 = gsTex0Reg->value;
+        set2DSprite6(0, texture, Rect(0, 0, 640, 448), Rect(0, 0, 640, 224), 128, 128, 128, 35);
     }
 
     // void RollLight(float *at): on the title's steps 111..113 (0x1DE1B00), a light from a frame's world matrix (step
@@ -200,37 +200,36 @@ namespace dc::game
         Frame<0x110> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x40);
         Pointer<FMatrix> light2(frame + 0x80);
-        Pointer<FMatrix> color2(frame + 0xc0);
+        Pointer<FMatrix> color(frame + 0xc0);
         Pointer<FVector> direction(frame + 0x100);
         World &w = world();
-        int step = opScript().step;
-        if (step < 111)
+        if (opScript().step < 111)
             return;
-        if (step >= 114)
+        if (opScript().step >= 114)
             return;
         Pointer<CFrame> frame2;
-        if (step == 111)
+        if (opScript().step == 111)
             frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
         else
             frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, 0x1ddfe10 /* "atrp" */);
         CFrame_GetLWMatrix(frame2, lWMatrix);
-        int step2 = opScript().step;
-        if (step2 != 113)
+        int step = opScript().step;
+        if (step != 113)
         {
-            if (step2 == 112 || step2 == 111)
+            if (step == 112 || step == 111)
             {
                 direction->x = lWMatrix->m30 - *at2;
                 direction->y = lWMatrix->m31;
                 direction->z = lWMatrix->m32 - at2[2];
                 sceVu0Normalize(direction, direction);
                 sceVu0CopyMatrix(light2, light);
-                sceVu0CopyMatrix(color2, lightcolor);
+                sceVu0CopyMatrix(color, lightcolor);
                 light2->m01 = direction->x;
                 light2->m11 = direction->y;
                 light2->m21 = direction->z;
-                color2->m10 = 255.0f;
-                color2->m11 = 255.0f;
-                color2->m12 = 255.0f;
+                color->m10 = 255.0f;
+                color->m11 = 255.0f;
+                color->m12 = 255.0f;
             }
         }
         else
@@ -249,15 +248,15 @@ namespace dc::game
             direction->z = Float(lWMatrix->m32 + 25.0 * cos(w.rollLightAngle) - at2[2]);
             sceVu0Normalize(direction, direction);
             sceVu0CopyMatrix(light2, light);
-            sceVu0CopyMatrix(color2, lightcolor);
+            sceVu0CopyMatrix(color, lightcolor);
             light2->m01 = direction->x;
             light2->m11 = direction->y;
             light2->m21 = direction->z;
-            color2->m10 = 128.0f;
-            color2->m11 = 128.0f;
-            color2->m12 = 128.0f;
+            color->m10 = 128.0f;
+            color->m11 = 128.0f;
+            color->m12 = 128.0f;
         }
-        MGSetPLight(light2, color2);
+        MGSetPLight(light2, color);
     }
 
     // void EffectAtraPrizum(): while the title shows Atla's prism (0x1DE1D6C), two angles (each from 0 on its first
@@ -274,7 +273,7 @@ namespace dc::game
         Frame<0xf0> frame;
         Pointer<FMatrix> matrix(frame + 0x30);
         Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> color2(frame + 0x70);
+        Pointer<FVector> color(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
         Pointer<FMatrix> matrix2(frame + 0x90);
         Pointer<FVector> vector3(frame + 0xd0);
@@ -294,18 +293,18 @@ namespace dc::game
         }
         if (!w.opPause)
         {
-            Float prizumAngle1 = w.prizumAngle1 + 0.01f;
-            w.prizumAngle1 = prizumAngle1;
-            if (prizumAngle1 > 3.14f)
+            Float prizumAngle = w.prizumAngle1 + 0.01f;
+            w.prizumAngle1 = prizumAngle;
+            if (prizumAngle > 3.14f)
                 w.prizumAngle1 -= 6.28f;
-            Float prizumAngle2 = w.prizumAngle2 - 0.01f;
-            w.prizumAngle2 = prizumAngle2;
-            if (prizumAngle2 < -3.14f)
+            prizumAngle = w.prizumAngle2 - 0.01f;
+            w.prizumAngle2 = prizumAngle;
+            if (prizumAngle < -3.14f)
                 w.prizumAngle2 += 6.28f;
         }
-        sceVu0CopyVector(color2, ambientlight);
-        color2->w = 32.0f;
-        MGSetAmbient(color2);
+        sceVu0CopyVector(color, ambientlight);
+        color->w = 32.0f;
+        MGSetAmbient(color);
         gsAlphaReg->value = *mgAlpha;
         *gsAlphaReg.as<uint8_t>() = (*gsAlphaReg.as<uint8_t>() & -4) | 3;
         *gsAlphaReg.as<uint8_t>() = (*gsAlphaReg.as<uint8_t>() & -13) | 8;

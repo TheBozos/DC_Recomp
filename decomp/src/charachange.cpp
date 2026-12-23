@@ -23,9 +23,9 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
         Pointer<uint64_t> value(frame + 0x70);
         World &w = world();
-        uint64_t dword10 = quickChangeTexInit().dword10;
+        uint64_t dword = quickChangeTexInit().dword10;
         copyBytes(textureFileEntry, 0x294230, 16);
-        *value = dword10;
+        *value = dword;
         textureFileEntry->slot = ccCursor;
         CTextureManager_DeleteTextureBlock(TexManager, ccCursor);
         CTextureManager_CleanUpTextureList(TexManager);
@@ -39,10 +39,9 @@ namespace dc::game
         w.ccPlaceX = *a2;
         w.ccPlaceY = a2[1];
         w.ccStatus = w.dunStatus;
-        Pointer<CDngStatusData> ccStatus = w.ccStatus;
-        if (!ccStatus)
+        if (!w.ccStatus)
             return;
-        changeMenu().cursor = uint8_t(ccStatus->chara);
+        changeMenu().cursor = uint8_t(w.ccStatus->chara);
         CMenuItemStep_CheckItemVolume(ItemVolumeStep);
         changeMenu().stepFrames = 0;
         w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29ef98 /* "stayframe" */, -1).address;
@@ -52,18 +51,16 @@ namespace dc::game
         changeMenu().itemFlag = itemFlag;
         changeMenu().cursorRow = 0;
         changeMenu().variant = 0;
-        Pointer<CDngStatusData> ccStatus2 = w.ccStatus;
-        int limitZone = ccStatus2->limitZone;
+        int limitZone = w.ccStatus->limitZone;
         if (limitZone < 6 && limitZone >= 0)
             changeMenu().variant = 1;
-        else if (ccStatus2->chara == 5 && btActStatus().floorAttrA == 10)
+        else if (w.ccStatus->chara == 5 && btActStatus().floorAttrA == 10)
             changeMenu().variant = 2;
         if (changeMenu().itemFlag)
         {
             changeMenu().step = 2;
             changeMenu().markX = Float(commonMenuMes3().x - 28);
-            int cursorRow = changeMenu().cursorRow;
-            changeMenu().markY = Float(commonMenuMes3().y - 4 + cursorRow * 24);
+            changeMenu().markY = Float(commonMenuMes3().y - 4 + changeMenu().cursorRow * 24);
         }
         else
         {
@@ -73,16 +70,14 @@ namespace dc::game
             {
                 changeMenu().cursorRow = 1;
                 changeMenu().markX = Float(commonMenuMes3().x - 28);
-                int cursorRow = changeMenu().cursorRow;
-                changeMenu().markY = Float(commonMenuMes3().y - 4 + cursorRow * 24);
+                changeMenu().markY = Float(commonMenuMes3().y - 4 + changeMenu().cursorRow * 24);
             }
             else if (variant == 2)
             {
                 printf(0x29efb0 /* " not change area \n" */);
                 changeMenu().cursorRow = 1;
                 changeMenu().markX = Float(commonMenuMes3().x - 28);
-                int cursorRow = changeMenu().cursorRow;
-                changeMenu().markY = Float(commonMenuMes3().y - 4 + cursorRow * 24);
+                changeMenu().markY = Float(commonMenuMes3().y - 4 + changeMenu().cursorRow * 24);
             }
         }
         changeMenu().charCount = uint8_t(w.ccStatus->partySize);
@@ -91,12 +86,11 @@ namespace dc::game
         for (int charCount2 = 0; turn(charCount2 < changeMenu().charCount); charCount2++)
         {
             g_ChangeMenu->ringSlot[charCount2] = charCount2 - changeMenu().cursor;
-            int ringSlot = g_ChangeMenu->ringSlot[charCount2];
-            if (ringSlot < 0)
-                g_ChangeMenu->ringSlot[charCount2] = ringSlot + changeMenu().charCount;
-            Float ringSlot2 = 3.1415927f + charCount * Float(g_ChangeMenu->ringSlot[charCount2]);
-            g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(ringSlot2));
-            g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(ringSlot2));
+            if (g_ChangeMenu->ringSlot[charCount2] < 0)
+                g_ChangeMenu->ringSlot[charCount2] = g_ChangeMenu->ringSlot[charCount2] + changeMenu().charCount;
+            Float ringSlot = 3.1415927f + charCount * Float(g_ChangeMenu->ringSlot[charCount2]);
+            g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(ringSlot));
+            g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(ringSlot));
         }
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
         CGamePad_MenuModeOn(GamePad, 120);
@@ -157,9 +151,9 @@ namespace dc::game
             CGamePad_AutoRepeatOff(GamePad);
             CTextureManager_DeleteTextureBlock(TexManager, w.ccCursor);
             CTextureManager_CleanUpTextureList(TexManager);
-            uint64_t dword10 = charaChangeTexInit().dword10;
+            uint64_t dword = charaChangeTexInit().dword10;
             copyBytes(textureFileEntry3, 2704000, 16);
-            *value = dword10;
+            *value = dword;
             textureFileEntry3->slot = w.ccCursor;
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry3);
         }
@@ -182,8 +176,7 @@ namespace dc::game
             {
                 if (CGamePad_Down(GamePad, 64))
                 {
-                    int cursor = changeMenu().cursor;
-                    if (changeMenu().charCount - 1 < cursor)
+                    if (changeMenu().charCount - 1 < changeMenu().cursor)
                     {
                         ComMenuSePlay(2);
                         changeMenu().step = 3;
@@ -205,12 +198,12 @@ namespace dc::game
                         return 0;
                     }
                     Pointer<CDngStatusData> ccStatus = w.ccStatus;
-                    if (ccStatus->hp[cursor] <= 0 || ccStatus->statusErrors[cursor] & 2)
+                    if (ccStatus->hp[changeMenu().cursor] <= 0 || ccStatus->statusErrors[changeMenu().cursor] & 2)
                     {
                         ComMenuSePlay(2);
                         return 0;
                     }
-                    if (cursor != ccStatus->chara)
+                    if (changeMenu().cursor != ccStatus->chara)
                     {
                         ComMenuSePlay(1);
                         w.ccStatus->chara = uint8_t(changeMenu().cursor);
@@ -225,16 +218,14 @@ namespace dc::game
                 }
                 else if (CGamePad_Down(GamePad, 32))
                 {
-                    Pointer<CDngStatusData> ccStatus = w.ccStatus;
-                    if (ccStatus->hp[ccStatus->chara] >= 0 && !changeMenu().itemFlag)
+                    if (w.ccStatus->hp[w.ccStatus->chara] >= 0 && !changeMenu().itemFlag)
                         n = 1;
                     else
                     {
                         changeMenu().step = 2;
                         changeMenu().cursorRow = 0;
                         changeMenu().markX = Float(commonMenuMes3().x - 30);
-                        int cursorRow = changeMenu().cursorRow;
-                        changeMenu().markY = Float(commonMenuMes3().y + 16 + cursorRow * 24);
+                        changeMenu().markY = Float(commonMenuMes3().y + 16 + changeMenu().cursorRow * 24);
                     }
                     ComMenuSePlay(2);
                 }
@@ -318,14 +309,14 @@ namespace dc::game
                     }
                     else
                     {
-                        int variant2 = changeMenu().variant;
-                        if (variant2 == 1)
+                        variant = changeMenu().variant;
+                        if (variant == 1)
                         {
                             ComMenuSePlay(2);
                             changeMenu().step = 3;
                             return 0;
                         }
-                        if (variant2 == 2)
+                        if (variant == 2)
                         {
                             ComMenuSePlay(2);
                             changeMenu().step = 3;
@@ -466,25 +457,23 @@ namespace dc::game
                 int y2 = 0;
                 if (charCount2 >= 3)
                 {
-                    int n2 = charCount2 - 3;
-                    x2 = n2 * 48;
+                    x2 = (charCount2 - 3) * 48;
                     y2 = 48;
                 }
-                Pointer<CDngStatusData> ccStatus = w.ccStatus;
-                if (ccStatus && ccStatus->hp[charCount2] <= 0)
+                if (w.ccStatus && w.ccStatus->hp[charCount2] <= 0)
                     n = 64;
                 *intRect2 = {x2, y2, 48, 48};
                 *intRect = {fptosi(x), fptosi(y), 48, 48};
-                int n2 = n & 255;
-                DrawMenu2DSprite2(ccTexture, intRect, intRect2, n2, n2, n2, alpha);
+                n &= 255;
+                DrawMenu2DSprite2(ccTexture, intRect, intRect2, n, n, n, alpha);
             }
-            int step2 = changeMenu().step;
-            if (step2 != 6 && step2 != 5 && step2 != 3 && step2 != 4)
+            step = changeMenu().step;
+            if (step != 6 && step != 5 && step != 3 && step != 4)
                 DrawMenuWaku(Float(w.ccPlaceX) - w.ccRate - 11.0f, Float(w.ccPlaceY - 12), 52, 52, 0, w.stayTexture, 128);
-            int step3 = changeMenu().step;
+            step = changeMenu().step;
             int x;
             int n;
-            if (step3 != 2 && step3 != 3 && step3 != 4)
+            if (step != 2 && step != 3 && step != 4)
             {
                 commonMenuMes3().anchorMode = -1;
                 x = fptosi(Float(w.ccPlaceX) - w.ccRate - 32.0f);
@@ -538,8 +527,8 @@ namespace dc::game
                 int numberKeta = GetNumberKeta(nowItemNum);
                 DrawMenuNumber2(nowItemNum, (int(screenRect2->width) >> 1) * numberKeta + 290, 344, screenRect2, w.stayTexture, 0, 0, 448, alpha);
             }
-            int step4 = changeMenu().step;
-            if (step4 != 6 && step4 != 5 && step4 != 3 && step4 != 4)
+            step = changeMenu().step;
+            if (step != 6 && step != 5 && step != 3 && step != 4)
                 DrawMenuObjectVibe(x, n, 1, 64);
             setbilinear(1);
         }

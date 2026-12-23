@@ -519,27 +519,27 @@ namespace dc::game
             }
             while (turn(parent))
             {
-                int matrixValid2 = parent->matrixValid;
-                if (!matrixValid2)
+                matrixValid = parent->matrixValid;
+                if (!matrixValid)
                     break;
                 parent = parent->parent;
                 if (!parent)
                 {
                     sceVu0CopyMatrix(matrix, AddressOf(self, worldMatrix));
-                    return matrixValid2;
+                    return matrixValid;
                 }
             }
         }
         if (self->child)
         {
             self->child->matrixValid = 0;
-            Pointer<CFrame> child2 = self->child;
-            if (child2->brother)
+            Pointer<CFrame> child = self->child;
+            if (child->brother)
             {
-                while (turn(child2->brother))
+                while (turn(child->brother))
                 {
-                    child2->brother->matrixValid = 0;
-                    child2 = child2->brother;
+                    child->brother->matrixValid = 0;
+                    child = child->brother;
                 }
             }
         }
@@ -587,18 +587,17 @@ namespace dc::game
         }
         else
             sceVu0CopyMatrix(matrix2, AddressOf(self, restMatrix));
-        Pointer<CFrame> parent = self->parent;
-        if (!parent)
+        if (!self->parent)
         {
             sceVu0CopyMatrix(AddressOf(self, worldMatrix), matrix2);
             sceVu0CopyMatrix(matrix, AddressOf(self, worldMatrix));
             self->matrixValid = 1;
             return touched;
         }
-        if (parent->attr.billboard)
-            sceVu0CopyMatrix(lWMatrix, AddressOf(parent, worldMatrix));
+        if (self->parent->attr.billboard)
+            sceVu0CopyMatrix(lWMatrix, AddressOf(self->parent, worldMatrix));
         else
-            CFrame_GetLWMatrix(parent, lWMatrix);
+            CFrame_GetLWMatrix(self->parent, lWMatrix);
         int n = int(AddressOf(self, worldMatrix).address);
         loadVector(vf[5], matrix2.address);
         loadVector(vf[1], lWMatrix.address);
@@ -900,13 +899,13 @@ namespace dc::game
             if (self->child)
             {
                 self->child->matrixValid = 0;
-                Pointer<CFrame> child2 = self->child;
-                if (child2->brother)
+                Pointer<CFrame> child = self->child;
+                if (child->brother)
                 {
-                    while (turn(child2->brother))
+                    while (turn(child->brother))
                     {
-                        child2->brother->matrixValid = 0;
-                        child2 = child2->brother;
+                        child->brother->matrixValid = 0;
+                        child = child->brother;
                     }
                 }
             }
@@ -1077,17 +1076,17 @@ namespace dc::game
                 {
                     if (frameDrawVu1Frame->clipMin.z < word31C)
                         n2 = 8;
-                    Float f3 = 0.96f * (2048.0f * projScaleX);
-                    if (frameDrawVu1Frame->clipMin.z > nearDist && frameDrawVu1Frame->clipMax.x < f3 && frameDrawVu1Frame->clipMin.x > -f3 && frameDrawVu1Frame->clipMax.y < f3 && frameDrawVu1Frame->clipMin.y > -f3)
+                    f = 0.96f * (2048.0f * projScaleX);
+                    if (frameDrawVu1Frame->clipMin.z > nearDist && frameDrawVu1Frame->clipMax.x < f && frameDrawVu1Frame->clipMin.x > -f && frameDrawVu1Frame->clipMax.y < f && frameDrawVu1Frame->clipMin.y > -f)
                         n3 = 8;
                     flag = 1;
                 }
             }
             mgRenderInfo2->word31C = self->attr.attrFloat.bits;
-            int n5 = n2 && n3 < 8;
-            if (n5)
-                n5 = self->attr.scissor || mgRenderInfo2->scissorForce;
-            mgRenderInfo2->scissor = n5 & 255;
+            n2 = n2 && n3 < 8;
+            if (n2)
+                n2 = self->attr.scissor || mgRenderInfo2->scissorForce;
+            mgRenderInfo2->scissor = n2 & 255;
             mgRenderInfo2->word324 = self->attr.renderByte;
             mgRenderInfo2->frameAttrM = self->attr.renderAttr;
             mgRenderInfo2->drawFlags = 0;
@@ -1140,12 +1139,12 @@ namespace dc::game
                         frameDrawVu1Frame->lightG = mgRenderInfo2->lightColors.m01;
                         frameDrawVu1Frame->lightB = mgRenderInfo2->lightColors.m02;
                         sceVu0CopyMatrix(matrix4, AddressOf(mgRenderInfo2, lightDirs));
-                        int n6 = int(AddressOf(mgRenderInfo2, lightDirs).address);
+                        n2 = int(AddressOf(mgRenderInfo2, lightDirs).address);
                         vu0::sub(ctx, vf[15], vf[15], vf[15], 15);
-                        storeVector(vf[15], uint32_t(n6));
-                        storeVector(vf[15], uint32_t(n6 + 16));
-                        storeVector(vf[15], uint32_t(n6 + 32));
-                        storeVector(vf[15], uint32_t(n6 + 48));
+                        storeVector(vf[15], uint32_t(n2));
+                        storeVector(vf[15], uint32_t(n2 + 16));
+                        storeVector(vf[15], uint32_t(n2 + 32));
+                        storeVector(vf[15], uint32_t(n2 + 48));
                         *value = *AddressOf(mgRenderInfo2, ambient).as<Quad>();
                         mgRenderInfo2->ambient.x += 0.3f * frameDrawVu1Frame->lightR;
                         mgRenderInfo2->ambient.y += 0.3f * frameDrawVu1Frame->lightG;
@@ -1154,12 +1153,12 @@ namespace dc::game
                     else
                     {
                         sceVu0CopyMatrix(matrix4, AddressOf(mgRenderInfo2, lightDirs));
-                        int n6 = int(AddressOf(mgRenderInfo2, lightDirs).address);
+                        n2 = int(AddressOf(mgRenderInfo2, lightDirs).address);
                         vu0::sub(ctx, vf[15], vf[15], vf[15], 15);
-                        storeVector(vf[15], uint32_t(n6));
-                        storeVector(vf[15], uint32_t(n6 + 16));
-                        storeVector(vf[15], uint32_t(n6 + 32));
-                        storeVector(vf[15], uint32_t(n6 + 48));
+                        storeVector(vf[15], uint32_t(n2));
+                        storeVector(vf[15], uint32_t(n2 + 16));
+                        storeVector(vf[15], uint32_t(n2 + 32));
+                        storeVector(vf[15], uint32_t(n2 + 48));
                         *value = *AddressOf(mgRenderInfo2, ambient).as<Quad>();
                         mgRenderInfo2->ambient.x = self->attr.ambientR;
                         mgRenderInfo2->ambient.y = self->attr.ambientG;
@@ -1222,26 +1221,26 @@ namespace dc::game
         Float x2 = direction->x;
         Float y2 = direction->y;
         Float z2 = direction->z;
-        Float f2 = x * x2;
-        Float f3 = y * y2;
-        Float f4 = f2 + f3 + z * z2;
-        Float f5 = -1.0f / f4;
-        matrix->m00 = f5 * (f2 - f4);
-        matrix->m10 = f5 * (y * x2);
-        matrix->m20 = f5 * (z * x2);
-        matrix->m30 = f5 * -x2;
-        matrix->m01 = f5 * (x * y2);
-        matrix->m11 = f5 * (f3 - f4);
-        matrix->m21 = f5 * (z * y2);
-        matrix->m31 = f5 * -y2;
-        matrix->m02 = f5 * (x * z2);
-        matrix->m12 = f5 * (y * z2);
-        matrix->m22 = f5 * (z * z2 - f4);
-        matrix->m32 = f5 * -z2;
+        f = x * x2;
+        Float f2 = y * y2;
+        Float f3 = f + f2 + z * z2;
+        Float f4 = -1.0f / f3;
+        matrix->m00 = f4 * (f - f3);
+        matrix->m10 = f4 * (y * x2);
+        matrix->m20 = f4 * (z * x2);
+        matrix->m30 = f4 * -x2;
+        matrix->m01 = f4 * (x * y2);
+        matrix->m11 = f4 * (f2 - f3);
+        matrix->m21 = f4 * (z * y2);
+        matrix->m31 = f4 * -y2;
+        matrix->m02 = f4 * (x * z2);
+        matrix->m12 = f4 * (y * z2);
+        matrix->m22 = f4 * (z * z2 - f3);
+        matrix->m32 = f4 * -z2;
         matrix->m03 = 0.0f;
         matrix->m13 = 0.0f;
         matrix->m23 = 0.0f;
-        matrix->m33 = f5 * -f4;
+        matrix->m33 = f4 * -f3;
     }
 
     // CFrame::DrawVu1(unsigned int *, RenderInfo *): a leaf (no calls).
@@ -1256,10 +1255,10 @@ namespace dc::game
         int n = (self.address + (self->used << 4)) & 63;
         if (n)
             self->used = self->used + (uint32_t(64 - n) >> 4);
-        int used2 = self->used;
-        if (used2 < 1690000)
+        int used = self->used;
+        if (used < 1690000)
             return;
-        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, used2, 1690000);
+        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, used, 1690000);
         for (;;)
             loopTurned();
     }
@@ -1436,7 +1435,6 @@ namespace dc::game
             MulMatrix(matrix3, AddressOf(mgRenderInfo2, viewMatrix), matrix);
         else
             MulMatrix(matrix3, AddressOf(mgRenderInfo2, worldToScreen), matrix);
-        uint32_t n = current.address;
         *current = 0x10000000;
         current[1] = 0;
         current[2] = 0;
@@ -1617,7 +1615,7 @@ namespace dc::game
         out[17] = 0;
         out[18] = 26;
         out[19] = 0;
-        return (int(int((out + 20).address) - n)) >> 2;
+        return (int(int((out + 20).address) - current.address)) >> 2;
     }
     DC_REPLACED(0x135000);
 }

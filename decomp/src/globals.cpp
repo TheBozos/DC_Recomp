@@ -159,9 +159,9 @@ namespace dc::game
             f = lYf;
         else
             f = a0;
-        Float f2 = 0.8f * (0.1f + f);
-        *Pointer<uint32_t>(motionInfo.address + 40) = f2.bits;
-        if (f2 >= 0.7f)
+        f = 0.8f * (0.1f + f);
+        *Pointer<uint32_t>(motionInfo.address + 40) = f.bits;
+        if (f >= 0.7f)
             *Pointer<uint32_t>(motionInfo.address + 40) = 0x3f333333;
         if (a0 + lYf < 0.85f)
             return 2;
@@ -218,18 +218,18 @@ namespace dc::game
     DC_FUNCTION(0x140aa0, "LoadOverlay__Fi", void, LoadOverlay, (int a0))
     {
         Frame<0xb0> frame;
-        Pointer<uint8_t> bytes2(frame + 0x30);
-        Pointer<uint8_t> bytes(binfile[a0]);
-        if (!*bytes)
+        Pointer<uint8_t> bytes(frame + 0x30);
+        Pointer<uint8_t> bytes2(binfile[a0]);
+        if (!*bytes2)
             return;
-        if (!strcmp(bytes, now_binfile))
+        if (!strcmp(bytes2, now_binfile))
             return;
         strcpy(now_binfile, binfile[a0]);
         int address = overlayLoadAddress().address;
-        copyBlock(bytes2, 0x251b00 /* "cdrom0:\\" */, 128, 32);
-        strcat(bytes2, binfile[a0]);
-        strcat(bytes2, 0x299218 /* ";1" */);
-        mwLoadOverlay(bytes2.address, address);
+        copyBlock(bytes, 0x251b00 /* "cdrom0:\\" */, 128, 32);
+        strcat(bytes, binfile[a0]);
+        strcat(bytes, 0x299218 /* ";1" */);
+        mwLoadOverlay(bytes.address, address);
     }
 
     // LoadSndTxt(): it calls CSound::LoadSeInf, CSound::LoadSqInf, SndInitSeTable.

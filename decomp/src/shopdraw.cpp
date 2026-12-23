@@ -96,10 +96,9 @@ namespace dc::game
         *value3 = 12;
         if (sold)
             *value2 = 188;
-        int n = *value;
-        if (top >= n + 12)
+        if (top >= *value + 12)
             return;
-        if (n >= bottom)
+        if (*value >= bottom)
             return;
         MenuTextureClip(value, value2, value3, top, bottom);
         int h = *value3;
@@ -138,7 +137,6 @@ namespace dc::game
         copyBytes(screenRect, 0x292790, 16);
         DrawMenuNumber(number, x + 247, y - 14, w.shopTexture, screenRect, 1, alpha);
         int penX = x + 242;
-        int y2 = y - 34;
         int i = 0;
         switch (int(shopMenu().board.tab))
         {
@@ -164,7 +162,7 @@ namespace dc::game
             }
             break;
         }
-        DrawMenuNumber(i, penX, y2, w.shopTexture, screenRect, 1, alpha);
+        DrawMenuNumber(i, penX, y - 34, w.shopTexture, screenRect, 1, alpha);
     }
 
     // void ChargeShopBoardDraw(int x, int y, int alpha): the charge shop's board: the scroll eased, the board, the
@@ -181,11 +179,10 @@ namespace dc::game
         int z = y + 9;
         int alpha2 = y + 169;
         int n = x + 20;
-        int goodsFirstRow = shopMenu().goodsFirstRow;
         Float goodsScrollY = shopMenu().goodsScrollY;
-        Float goodsScrollY2 = goodsScrollY + (Float(y + 6 - goodsFirstRow * 40) - goodsScrollY) / 4.0f;
-        shopMenu().goodsScrollY = goodsScrollY2;
-        int bagScrollY = fptosi(goodsScrollY2);
+        goodsScrollY = goodsScrollY + (Float(y + 6 - shopMenu().goodsFirstRow * 40) - goodsScrollY) / 4.0f;
+        shopMenu().goodsScrollY = goodsScrollY;
+        int bagScrollY = fptosi(goodsScrollY);
         DrawPerBoardDraw(0, 100, n, bagScrollY, z, alpha2, w.shopTexture, alpha);
         int bagTab = shopMenu().board.tab;
         int number = 0;
@@ -226,20 +223,20 @@ namespace dc::game
             chargeShopBoardFrame->kinds[number] = 0;
         }
         ShopIconDraw(AddressOf(chargeShopBoardFrame, numbers[0]), AddressOf(chargeShopBoardFrame, kinds[0]), 128, n + 4, bagScrollY + 6, z, alpha2, 128);
-        int offset2 = 0;
+        int offset = 0;
         switch (bagTab)
         {
         case 0:
-            offset2 = 12;
+            offset = 12;
             break;
         case 1:
-            offset2 = 10;
+            offset = 10;
             break;
         case 2:
-            offset2 = 1;
+            offset = 1;
             break;
         }
-        PersonalBoardTagDraw(bagTab, x, y, w.shopTexture, offset2, alpha);
+        PersonalBoardTagDraw(bagTab, x, y, w.shopTexture, offset, alpha);
         PersonalBoardDrawWaku(x, y, w.shopTexture, alpha);
         PersonalBoardScrlBarDraw(int16_t(ChargeShopMax[bagTab]), x, y, AddressOf(g_ShopMenu, scrollBarPos), shopMenu().goodsFirstRow, w.shopTexture, alpha);
         ChargeShopMaxDraw(int16_t(ChargeShopMax[bagTab]), x, y, alpha);
@@ -258,23 +255,21 @@ namespace dc::game
         uint32_t z = y + 9;
         int alpha2 = y + 169;
         int n = x + 20;
-        int goodsFirstRow = shopMenu().goodsFirstRow;
         Float goodsScrollY = shopMenu().goodsScrollY;
-        Float goodsScrollY2 = goodsScrollY + (Float(y + 6 - goodsFirstRow * 40) - goodsScrollY) / 4.0f;
-        shopMenu().goodsScrollY = goodsScrollY2;
-        int bagScrollY = fptosi(goodsScrollY2);
+        goodsScrollY = goodsScrollY + (Float(y + 6 - shopMenu().goodsFirstRow * 40) - goodsScrollY) / 4.0f;
+        shopMenu().goodsScrollY = goodsScrollY;
+        int bagScrollY = fptosi(goodsScrollY);
         DrawPerBoardDraw(0, 30, n, bagScrollY, z, alpha2, w.shopTexture, 128);
         int x2 = n + 2;
         int y2 = bagScrollY + 6;
         for (int i = 0; turn(i < 30); i++)
         {
-            Pointer<ShopGood> shopList = w.shopList;
-            int item = shopList[i].item;
+            int item = w.shopList[i].item;
             int values = 0;
             if (item >= 91 && item < 95)
-                values = Element(AttachList, values, item * 2 + (shopList.address + i * 252) - 170);
+                values = Element(AttachList, values, item * 2 + (w.shopList.address + i * 252) - 170);
             if (item == 90)
-                values = int16_t(*Pointer<uint16_t>(i * 252 + shopList.address + 6));
+                values = int16_t(*Pointer<uint16_t>(i * 252 + w.shopList.address + 6));
             DrawIconParts(item, x2, y2, z, alpha2, alpha, values);
             x2 += 40;
             if (i % 5 == 4)
@@ -315,14 +310,12 @@ namespace dc::game
         {
             if (phase == 1)
             {
-                int phaseFrames = shopMenu().phaseFrames;
-                n = 128 - phaseFrames * 3;
+                n = 128 - shopMenu().phaseFrames * 3;
             }
         }
         else
         {
-            int phaseFrames = shopMenu().phaseFrames;
-            n = phaseFrames * 3 + 64;
+            n = shopMenu().phaseFrames * 3 + 64;
         }
         if (n < 64)
             n = 64;
@@ -338,23 +331,23 @@ namespace dc::game
             ChargeShopBoardDraw(50, 132, 128);
             if (w.shopHaveItems->itemId < 81)
                 ChargeShopLRDraw(128);
-            int phase2 = shopMenu().phase;
-            if (phase2 != 24 && phase2 != 25)
+            phase = shopMenu().phase;
+            if (phase != 24 && phase != 25)
             {
                 int focus = shopMenu().focus;
-                int n2 = 0;
+                n = 0;
                 int goodsFirstRow = 0;
                 if (focus != 1)
                 {
                     if (!focus)
                     {
-                        n2 = 34;
+                        n = 34;
                         goodsFirstRow = shopMenu().goodsFirstRow;
                     }
                 }
                 else
                 {
-                    n2 = 324;
+                    n = 324;
                     goodsFirstRow = shopMenu().board.topRow;
                 }
                 int space = 0;
@@ -376,18 +369,18 @@ namespace dc::game
                     if (space > 0)
                         space = 1;
                 }
-                ShopCurDraw(n2, 144, shopMenu().board.cursor, goodsFirstRow, 0, space, 128);
+                ShopCurDraw(n, 144, shopMenu().board.cursor, goodsFirstRow, 0, space, 128);
             }
             DrawShopIcon(76, 42, 1, 128);
             ShopIconMove_IconAutoMoveDraw(g_ShopDataMove);
             ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 0);
-            int phase3 = shopMenu().phase;
-            if (phase3 != 17 && phase3 != 18)
+            phase = shopMenu().phase;
+            if (phase != 17 && phase != 18)
                 commonMenuMes1().fitToText = 0;
             else
             {
                 copyBytes(values4, 0x2a1ff8, 8);
-                int mesId = values[phase3];
+                int mesId = values[phase];
                 if (commonMenuMes1().mesId != mesId)
                     ClsMes_MakeMesWin(CommonMenuMes1, mesId);
                 commonMenuMes1().x = 330;
@@ -420,12 +413,11 @@ namespace dc::game
                 copyBytes(values2, 0x292770, 16);
                 *Pointer<uint64_t>(values2.address + 16) = lang4And5X;
                 *Pointer<uint32_t>(values2.address + 24) = lang6X.bits;
-                int language = shopMenu().language;
-                atoraNameMes().x = int16_t(values2[language * 2]);
+                atoraNameMes().x = int16_t(values2[shopMenu().language * 2]);
                 if (shopMenu().focus == 1)
                 {
                     mesId = 1304;
-                    atoraNameMes().x = int16_t(uint16_t(values3[language]));
+                    atoraNameMes().x = int16_t(uint16_t(values3[shopMenu().language]));
                 }
                 if (atoraNameMes().mesId != mesId)
                     ClsMes_MakeMesWin(AtoraNameMes, mesId);
@@ -448,8 +440,7 @@ namespace dc::game
         int y = a1;
         for (int cursor = 0; turn(cursor < 30); cursor++)
         {
-            int shopFlags = w.shopFlags[cursor];
-            if (!shopFlags)
+            if (!w.shopFlags[cursor])
             {
                 x += 40;
                 if (cursor % 5 == 4)
@@ -466,7 +457,7 @@ namespace dc::game
                 if (!shopMenu().focus && cursor == shopMenu().board.cursor)
                     flag = 0;
                 int sold = 0;
-                if (shopFlags == 2)
+                if (w.shopFlags[cursor] == 2)
                     sold = 1;
                 if (flag)
                     DrawSmallSellTicket(sold, x, y, top, bottom, alpha);
@@ -487,9 +478,9 @@ namespace dc::game
         Pointer<Float> values(frame + 0x90);
         World &w = world();
         int bagTab = shopMenu().board.tab;
-        Float word08 = asFloat(sellTicketTable().word08);
+        Float word = asFloat(sellTicketTable().word08);
         copyBytes(values, 0x292840 /* "d" */, 8);
-        values[2] = word08;
+        values[2] = word;
         Pointer<CDngStatusData> shopParty = w.shopParty;
         if (bagTab == 2)
         {
@@ -540,9 +531,7 @@ namespace dc::game
     {
         if (cursor != shopMenu().board.cursor || shopMenu().focus != 1)
         {
-            int n = cursor % 5;
-            int n2 = cursor / 5;
-            DrawSmallSellTicket(0, a0 + n * 40, a1 + n2 * 40, top, bottom, alpha);
+            DrawSmallSellTicket(0, a0 + (cursor % 5) * 40, a1 + (cursor / 5) * 40, top, bottom, alpha);
             return;
         }
         int calItemMoney = CalItemMoney(item, 0);
@@ -550,8 +539,8 @@ namespace dc::game
             calItemMoney = 1;
         int n = cursor % 5;
         int x = a0 + n * 40;
-        int n2 = cursor / 5;
-        int y = a1 + n2 * 40;
+        n = cursor / 5;
+        int y = a1 + n * 40;
         if (y < top && y >= bottom)
             return;
         DrawBigSellTicket(0, calItemMoney, x, y, 128);

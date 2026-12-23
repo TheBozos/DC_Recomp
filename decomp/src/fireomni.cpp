@@ -34,33 +34,33 @@ namespace dc::game
             return;
         if (texture->kind != 1)
         {
-            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
-            *Pointer<uint64_t>(frame + 0xd8) = texture2->tex0;
+            texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+            *Pointer<uint64_t>(frame + 0xd8) = texture->tex0;
             int flameFrame = fptosi(self->flameFrame);
             *intRect8 = {0, flameFrame << 6, 64, 64};
             *intRect7 = {0, 0, 128, 128};
             int y = fptosi(self->scroll);
             *intRect6 = {0, y, 128, 64};
             *intRect5 = {0, 0, 128, 128};
-            Pointer<CTexture> texture3 = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
-            Pointer<CTexture> texture4 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
-            blendTextuer(0, values[4] & 16383, (*Pointer<uint64_t>(frame + 0xd8) << 44) >> 58, (uint64_t(values[5]) << 54) >> 58, texture3, intRect5, intRect6, texture4, intRect7, intRect8);
+            texture = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
+            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+            blendTextuer(0, values[4] & 16383, (*Pointer<uint64_t>(frame + 0xd8) << 44) >> 58, (uint64_t(values[5]) << 54) >> 58, texture, intRect5, intRect6, texture2, intRect7, intRect8);
             return;
         }
         int flameFrame = fptosi(self->flameFrame);
         int i = flameFrame & 3;
         if (flameFrame < 0 && i)
             i -= 4;
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
-        *values.as<uint64_t>() = texture2->tex0;
+        texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+        *values.as<uint64_t>() = texture->tex0;
         *intRect4 = {i << 6, (flameFrame >> 2) << 6, 64, 64};
         *intRect3 = {0, 0, 128, 128};
         int y = fptosi(self->scroll);
         *intRect2 = {0, y, 128, 64};
         *intRect = {0, 0, 128, 128};
-        Pointer<CTexture> texture3 = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
-        Pointer<CTexture> texture4 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
-        blendTextuer(0, values[0] & 16383, (*values.as<uint64_t>() << 44) >> 58, (uint64_t(values[1]) << 54) >> 58, texture3, intRect, intRect2, texture4, intRect3, intRect4);
+        texture = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+        blendTextuer(0, values[0] & 16383, (*values.as<uint64_t>() << 44) >> 58, (uint64_t(values[1]) << 54) >> 58, texture, intRect, intRect2, texture2, intRect3, intRect4);
     }
 
     // void CFireOmni::DrawRaster(): the fire's flames drawn as sprites.
@@ -75,36 +75,34 @@ namespace dc::game
         Pointer<uint16_t> values2(frame + 0xe8);
         if (MGRotTransPers3DSprite(intVector, values, Vector(self->position.x, 3.0f + self->position.y, self->position.z, 1.0f), 15.0f, 16.0f, 0) != 1)
             return;
-        int x = intVector->x;
-        int x2 = (x - 27648) >> 4;
-        int y = intVector->y;
-        int y2 = (y - 30976) >> 3;
-        int w = (values[0] - x) >> 4;
-        int h = (values[1] - y) >> 4 >> 1;
-        if (x2 + w >= 640 && x2 < 640)
-            w = 639 - x2;
-        if (x2 < 0)
+        int x = (intVector->x - 27648) >> 4;
+        int y = (intVector->y - 30976) >> 3;
+        int w = (values[0] - intVector->x) >> 4;
+        int h = (values[1] - intVector->y) >> 4 >> 1;
+        if (x + w >= 640 && x < 640)
+            w = 639 - x;
+        if (x < 0)
         {
-            int n = x2 + w;
+            int n = x + w;
             if (n > 0)
             {
                 w = n;
-                x2 = 0;
+                x = 0;
             }
         }
-        if (y2 <= 0)
+        if (y <= 0)
         {
-            h += y2 >> 1;
-            y2 = 0;
+            h += y >> 1;
+            y = 0;
         }
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
         *values2.as<uint64_t>() = texture->tex0;
         *intRect3 = {0, 0, 64, 64};
         *intRect2 = {0, 0, w, h};
-        *intRect = {x2, y2 >> 1, w, h};
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0e8 /* "alpha01" */, -1);
-        blendTextuerTest(0, values2[0] & 16383, (*values2.as<uint64_t>() << 44) >> 58, (uint64_t(values2[1]) << 54) >> 58, intRect, texture2, intRect2, intRect3, Float(intVector->z >> 4), self->rasterPhase);
-        set2DSprite(0, CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1), Rect(x2, y2, w, h << 1), Rect(1, 1, w - 2, h - 2));
+        *intRect = {x, y >> 1, w, h};
+        texture = CTextureManager_GetTexture2(TexManager, 0x29a0e8 /* "alpha01" */, -1);
+        blendTextuerTest(0, values2[0] & 16383, (*values2.as<uint64_t>() << 44) >> 58, (uint64_t(values2[1]) << 54) >> 58, intRect, texture, intRect2, intRect3, Float(intVector->z >> 4), self->rasterPhase);
+        set2DSprite(0, CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1), Rect(x, y, w, h << 1), Rect(1, 1, w - 2, h - 2));
     }
 
     // void CFireOmni::DrawFire(int, int, CCamera *, float *, float, int, float): the fire drawn: its flames as 3D
@@ -116,10 +114,10 @@ namespace dc::game
         Pointer<FVector> pos(frame + 0x90);
         Pointer<FVector> ref(frame + 0xa0);
         Pointer<FVector> pos2(frame + 0xd0);
-        Pointer<IntVector4> intVector4(frame + 0xe0);
-        Pointer<IntVector4> intVector42(frame + 0xf0);
-        Pointer<IntVector4> intVector43(frame + 0x100);
-        Pointer<IntVector4> intVector44(frame + 0x110);
+        Pointer<IntVector4> intVector(frame + 0xe0);
+        Pointer<IntVector4> intVector2(frame + 0xf0);
+        Pointer<IntVector4> intVector3(frame + 0x100);
+        Pointer<IntVector4> intVector4(frame + 0x110);
         Pointer<SpriteRgba> spriteRgba(frame + 0x16c);
         if (!self->texSet)
         {
@@ -137,10 +135,10 @@ namespace dc::game
         if (pointKind & 1)
         {
             *pos2 = {self->position.x, 4.6f + self->position.y, self->position.z, 1.0f};
-            if (MGRotTransPers3DSprite(intVector4, intVector42, pos2, 18.0f * size, 9.0f * size, 1) == 1)
+            if (MGRotTransPers3DSprite(intVector, intVector2, pos2, 18.0f * size, 9.0f * size, 1) == 1)
             {
-                set3DSpriteFog(0, self->texture0, Rect(0, 0, 64, 64), intVector4, intVector42, spriteRgba);
-                set3DSpriteFog(0, self->texture1, Rect(2, 2, 124, 124), intVector4, intVector42, spriteRgba);
+                set3DSpriteFog(0, self->texture0, Rect(0, 0, 64, 64), intVector, intVector2, spriteRgba);
+                set3DSpriteFog(0, self->texture1, Rect(2, 2, 124, 124), intVector, intVector2, spriteRgba);
             }
         }
         if (pointKind & 2)
@@ -155,16 +153,16 @@ namespace dc::game
                 self->drawCount = 0;
             }
             *pos2 = {self->position.x, 4.6f + self->position.y, self->position.z, 1.0f};
-            if (MGRotTransPers3DSprite(intVector4, intVector42, pos2, 45.0f * self->flickerW * size, 45.0f * self->flickerH * size / 2.0f, 1) == 1)
+            if (MGRotTransPers3DSprite(intVector, intVector2, pos2, 45.0f * self->flickerW * size, 45.0f * self->flickerH * size / 2.0f, 1) == 1)
             {
                 fireOmniDrawFireFrame->cornerB.x = fireOmniDrawFireFrame->spriteMax.x;
                 fireOmniDrawFireFrame->cornerB.y = fireOmniDrawFireFrame->spriteMin.y;
                 fireOmniDrawFireFrame->cornerB.z = fireOmniDrawFireFrame->spriteMin.z;
-                intVector43->w = intVector4->w;
+                intVector3->w = intVector->w;
                 fireOmniDrawFireFrame->cornerC.x = fireOmniDrawFireFrame->spriteMin.x;
                 fireOmniDrawFireFrame->cornerC.y = fireOmniDrawFireFrame->spriteMax.y;
                 fireOmniDrawFireFrame->cornerC.z = fireOmniDrawFireFrame->spriteMax.z;
-                intVector44->w = intVector42->w;
+                intVector4->w = intVector2->w;
                 pos2->x += pos->x;
                 pos2->y += pos->y;
                 pos2->z += pos->z;
@@ -177,7 +175,7 @@ namespace dc::game
                     fireOmniDrawFireFrame->spriteMin.z = z;
                     fireOmniDrawFireFrame->cornerB.z = z;
                 }
-                set3DSpriteFog2(0, self->texture0, Rect(0, 0, 64, 64), intVector4, intVector43, intVector44, intVector42, 128);
+                set3DSpriteFog2(0, self->texture0, Rect(0, 0, 64, 64), intVector, intVector3, intVector4, intVector2, 128);
             }
         }
     }

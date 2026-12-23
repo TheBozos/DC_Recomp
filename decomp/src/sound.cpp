@@ -280,11 +280,11 @@ namespace dc::game
     DC_FUNCTION(0x15b2a0, "SndGetAmbientDefaultVol__Fv", int, SndGetAmbientDefaultVol, ())
     {
         World &w = world();
-        Pointer<int> midiState2(CSound_GetMidiState(CSnd));
-        if (!midiState2[w.ambientNo + 76])
+        Pointer<int> midiState(CSound_GetMidiState(CSnd));
+        if (!midiState[w.ambientNo + 76])
             return 64;
-        Pointer<Pointer<int>> midiState3(CSound_GetMidiState(CSnd));
-        return midiState3[w.ambientNo + 76][3];
+        Pointer<Pointer<int>> midiState2(CSound_GetMidiState(CSnd));
+        return midiState2[w.ambientNo + 76][3];
     }
 
     DC_FUNCTION(0x15b390, "SetVoiceFile__FiPUiPc", void, SetVoiceFile, (int sndVoiceNo, Pointer<int> sndReadBuffer, Pointer<char> a2))
@@ -435,17 +435,17 @@ namespace dc::game
         Pointer<uint16_t> seInfo(GetSeInfo(se));
         if (!seInfo)
             return 0;
-        Pointer<uint16_t> seInfTbl2 = CSound_GetSeInfTbl(CSnd);
+        Pointer<uint16_t> seInfTbl = CSound_GetSeInfTbl(CSnd);
         int n = 64;
         int n2 = int16_t(seInfo[2]);
         if (n2 >= 0)
-            n = int16_t(seInfTbl2[n2 * 2 + 1]);
-        int n3 = fptosi(Float(n) * volume);
-        if (n3 < 0)
-            n3 = 0;
-        if (n3 >= 128)
-            n3 = 127;
-        return n3;
+            n = int16_t(seInfTbl[n2 * 2 + 1]);
+        n = fptosi(Float(n) * volume);
+        if (n < 0)
+            n = 0;
+        if (n >= 128)
+            n = 127;
+        return n;
     }
 
     // SndExit(): it calls CSound::Stop, CSound::StopVoice, SndSeSeqInit, SndBgmInit, SndAmbientInit.
@@ -713,14 +713,14 @@ namespace dc::game
             n = -1;
         if (sceVu0InnerProduct2 < 0.0f)
             sceVu0InnerProduct2 = -sceVu0InnerProduct2;
-        Float f2 = sceVu0InnerProduct2 * sceVu0InnerProduct2;
-        Float f3 = 0.7f * (Float(n) * (f2 * f2));
-        *out = f3;
-        if (f3 < 0.0f)
-            f3 = -f3;
-        Float f4 = *a0 * (0.7f + 0.3f * f3);
-        *a0 = f4;
-        *a0 = f4 * 1.4f;
+        f = sceVu0InnerProduct2 * sceVu0InnerProduct2;
+        f = 0.7f * (Float(n) * (f * f));
+        *out = f;
+        if (f < 0.0f)
+            f = -f;
+        f = *a0 * (0.7f + 0.3f * f);
+        *a0 = f;
+        *a0 = f * 1.4f;
     }
 
     // InitSeSeq(SND_SE_SEQ *): a leaf (no calls).
@@ -873,8 +873,8 @@ namespace dc::game
         Pointer<SeTableEntry> sPInfo = GetSPInfo(a0);
         if (!sPInfo)
             return;
-        Pointer<uint16_t> seInfTbl2 = CSound_GetSeInfTbl(CSnd);
-        int seNo = fptosi(Float(int16_t(seInfTbl2[sPInfo->seNo * 2 + 1])) * volume);
+        Pointer<uint16_t> seInfTbl = CSound_GetSeInfTbl(CSnd);
+        int seNo = fptosi(Float(int16_t(seInfTbl[sPInfo->seNo * 2 + 1])) * volume);
         if (seNo < 0)
             seNo = 0;
         if (seNo >= 128)

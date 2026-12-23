@@ -71,9 +71,9 @@ namespace dc::game
             return;
         if (self->digit0 == -2)
         {
-            Float digitRise0 = self->digitRise0 + 0.1570796f;
-            self->digitRise0 = digitRise0;
-            if (digitRise0 >= 3.141592f)
+            Float digitRise = self->digitRise0 + 0.1570796f;
+            self->digitRise0 = digitRise;
+            if (digitRise >= 3.141592f)
             {
                 self->digitRise0 = 3.141592f;
                 self->alphaStep *= -1.2f;
@@ -99,18 +99,16 @@ namespace dc::game
                 }
             }
         }
-        Float alphaStep = self->alphaStep;
-        if (alphaStep > 0.0f)
+        if (self->alphaStep > 0.0f)
         {
-            Float alpha = self->alpha + alphaStep;
+            Float alpha = self->alpha + self->alphaStep;
             self->alpha = alpha;
             if (alpha >= 128.0f)
                 self->alpha = 128.0f;
         }
-        Float alphaStep2 = self->alphaStep;
-        if (alphaStep2 >= 0.0f)
+        if (self->alphaStep >= 0.0f)
             return;
-        Float alpha = self->alpha + alphaStep2;
+        Float alpha = self->alpha + self->alphaStep;
         self->alpha = alpha;
         if (alpha > 0.0f)
             return;
@@ -130,32 +128,31 @@ namespace dc::game
             return;
         copyBytes(vector, 0x26b0c0, 16);
         int i = 0;
-        for (int angle2 = 0; turn(angle2 < 32); angle2++)
+        for (int angle = 0; turn(angle < 32); angle++)
         {
-            Float phases = self->phases[angle2];
-            if (phases < 3.1415927f)
+            if (self->phases[angle] < 3.1415927f)
             {
-                Float sinf2 = sinf(phases);
-                self->phases[angle2] += 0.05235988f;
+                Float sinf2 = sinf(self->phases[angle]);
+                self->phases[angle] += 0.05235988f;
                 Float alphas = 128.0f * sinf2 - 32.0f;
-                self->alphas[angle2] = alphas;
+                self->alphas[angle] = alphas;
                 if (alphas <= 0.0f)
-                    self->alphas[angle2] = 0.0f;
-                Float angles = self->angles[angle2] + self->spins[angle2];
-                self->angles[angle2] = angles;
+                    self->alphas[angle] = 0.0f;
+                Float angles = self->angles[angle] + self->spins[angle];
+                self->angles[angle] = angles;
                 if (angles > 3.1415927f)
-                    self->angles[angle2] -= 6.2831855f;
-                Float angles2 = self->angles[angle2];
+                    self->angles[angle] -= 6.2831855f;
+                Float angles2 = self->angles[angle];
                 if (angles2 < -3.1415927f)
-                    self->angles[angle2] = angles2 + 6.2831855f;
+                    self->angles[angle] = angles2 + 6.2831855f;
                 vector->x = 0.0f;
                 int n = rand();
-                vector->y = self->offsets[angle2].y + 0.3f * Float(n) / 2.1474836e+09f;
-                vector->z = sinf2 * self->radii[angle2];
+                vector->y = self->offsets[angle].y + 0.3f * Float(n) / 2.1474836e+09f;
+                vector->z = sinf2 * self->radii[angle];
                 sceVu0UnitMatrix(matrix);
-                sceVu0RotMatrixY(matrix2, matrix, self->angles[angle2]);
+                sceVu0RotMatrixY(matrix2, matrix, self->angles[angle]);
                 sceVu0ApplyMatrix(vector, matrix2, vector);
-                sceVu0CopyVector(AddressOf(self, offsets[angle2]), vector);
+                sceVu0CopyVector(AddressOf(self, offsets[angle]), vector);
             }
             else
             {
@@ -180,15 +177,15 @@ namespace dc::game
         copyBytes(values, 0x26b0d0, 16);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1);
         sceVu0CopyVector(self, AddressOf(CharaMain, position));
-        for (int offset2 = 0; turn(offset2 < 32); offset2++)
+        for (int offset = 0; turn(offset < 32); offset++)
         {
-            if (self->phases[offset2] < 3.1415927f)
+            if (self->phases[offset] < 3.1415927f)
             {
-                out->x = self->posX + self->offsets[offset2].x;
-                out->y = self->posY + self->offsets[offset2].y;
-                out->z = self->posZ + self->offsets[offset2].z;
-                int alphas = fptosi(self->alphas[offset2]);
-                BtSet3DCellModel(out, texture, self->sizes[offset2], 16, 0, 32, 32, alphas);
+                out->x = self->posX + self->offsets[offset].x;
+                out->y = self->posY + self->offsets[offset].y;
+                out->z = self->posZ + self->offsets[offset].z;
+                int alphas = fptosi(self->alphas[offset]);
+                BtSet3DCellModel(out, texture, self->sizes[offset], 16, 0, 32, 32, alphas);
             }
         }
     }
@@ -216,12 +213,12 @@ namespace dc::game
             Float spread2 = self->spread;
             Float f = spread2 * Float(rand());
             self->sparkVel[i].x = direction->x + f / 2.1474836e+09f - spread2 / 2.0f;
-            Float spread3 = self->spread;
-            Float f2 = spread3 * Float(rand());
-            self->sparkVel[i].y = direction->x + f2 / 2.1474836e+09f - spread3 / 2.0f;
-            Float spread4 = self->spread;
-            Float f3 = spread4 * Float(rand());
-            self->sparkVel[i].z = direction->x + f3 / 2.1474836e+09f - spread4 / 2.0f;
+            spread2 = self->spread;
+            f = spread2 * Float(rand());
+            self->sparkVel[i].y = direction->x + f / 2.1474836e+09f - spread2 / 2.0f;
+            spread2 = self->spread;
+            f = spread2 * Float(rand());
+            self->sparkVel[i].z = direction->x + f / 2.1474836e+09f - spread2 / 2.0f;
             self->sparkLife[i] = 0.1f + 1.2f * Float(rand()) / 2.1474836e+09f;
             self->sparkOn[i] = 1;
         }
@@ -304,10 +301,9 @@ namespace dc::game
     // CMotionModel::Draw(): it calls MGDraw.
     DC_FUNCTION(0x1b6d40, "Draw__12CMotionModelFv", void, CMotionModel_Draw, (Pointer<CMotionModel> self))
     {
-        Pointer<CFrame> frame2 = self->frame;
-        if (!frame2)
+        if (!self->frame)
             return;
-        MGDraw(frame2);
+        MGDraw(self->frame);
     }
 
     // CMotionModel::LoadPack(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, MOTION_INFO *, int): it calls
@@ -316,46 +312,46 @@ namespace dc::game
     {
         Frame<0x1e0> frame;
         Pointer<MotionFileInfo> motionFileInfo(frame + 0xa0);
-        Pointer<int> packFile2(frame + 0xb4);
-        Pointer<int> packFile3(frame + 0xc0);
-        Pointer<char> packFile4(frame + 0xd0);
+        Pointer<int> packFile(frame + 0xb4);
+        Pointer<int> packFile2(frame + 0xc0);
+        Pointer<char> packFile3(frame + 0xd0);
         Pointer<char> bbpName(frame + 0x110);
         Pointer<char> motName(frame + 0x150);
         Pointer<char> wgtName(frame + 0x190);
-        Pointer<int> packFile5(frame + 0x1dc);
-        strcpy(packFile4, a2);
+        Pointer<int> packFile4(frame + 0x1dc);
+        strcpy(packFile3, a2);
         strcpy(bbpName, a2);
         strcpy(motName, a2);
         strcpy(wgtName, a2);
-        strcat(packFile4, 0x29bb38 /* ".mds" */);
+        strcat(packFile3, 0x29bb38 /* ".mds" */);
         strcat(bbpName, 0x29bb40 /* ".bbp" */);
         strcat(motName, 0x29bb48 /* ".mot" */);
         strcat(wgtName, 0x29bb50 /* ".wgt" */);
         int attr = 0;
         if (a6)
             attr = 6;
-        int packFile = GetPackFile2(readBuffer, packFile4, packFile5);
-        if (!packFile)
+        int packFile5 = GetPackFile2(readBuffer, packFile3, packFile4);
+        if (!packFile5)
         {
-            printf(0x29bb60 /* "Model NotFound!! %s\n" */, packFile4);
+            printf(0x29bb60 /* "Model NotFound!! %s\n" */, packFile3);
             game_exit2(-1);
         }
-        self->frame = LoadMDSFile2(packFile, alloc, attr, 0, 0).as<CFrame>();
-        printf(0x29bb78 /* "pack = %s\n" */, packFile4);
+        self->frame = LoadMDSFile2(packFile5, alloc, attr, 0, 0).as<CFrame>();
+        printf(0x29bb78 /* "pack = %s\n" */, packFile3);
         motionFileInfo->motName = motName.address;
         motionFileInfo->bbpName = Pointer<uint8_t>(bbpName.address);
         motionFileInfo->wgtName = Pointer<uint8_t>(wgtName.address);
         motionFileInfo->bbpSize = 0;
+        *packFile = 0;
         *packFile2 = 0;
-        *packFile3 = 0;
         motionFileInfo->bbpData = GetPackFile2(readBuffer, bbpName, AddressOf(motionFileInfo, bbpSize));
-        motionFileInfo->motData = Pointer<MotFileList>(GetPackFile2(readBuffer, motName, packFile2));
-        motionFileInfo->wgtData = Pointer<MotFileList>(GetPackFile2(readBuffer, wgtName, packFile3));
+        motionFileInfo->motData = Pointer<MotFileList>(GetPackFile2(readBuffer, motName, packFile));
+        motionFileInfo->wgtData = Pointer<MotFileList>(GetPackFile2(readBuffer, wgtName, packFile2));
         if (!motionFileInfo->bbpSize)
             motionFileInfo->bbpName = nullptr;
-        if (!*packFile2)
+        if (!*packFile)
             motionFileInfo->motName = 0;
-        if (!*packFile3)
+        if (!*packFile2)
             motionFileInfo->wgtName = nullptr;
         CreateAnimeDataEX(AddressOf(self, motion), a4, motionFileInfo);
         if (a6)
@@ -373,13 +369,13 @@ namespace dc::game
     DC_FUNCTION(0x1b6d70, "LoadMDSFilePack__FPUiPcP14CDataAlloc2<1>", int, LoadMDSFilePack, (Pointer<int> readBuffer, Pointer<char> a1, int alloc))
     {
         Frame<0x50> frame;
-        Pointer<int> packFile2(frame + 0x4c);
-        int packFile = GetPackFile2(readBuffer, a1, packFile2);
-        if (!packFile)
+        Pointer<int> packFile(frame + 0x4c);
+        int packFile2 = GetPackFile2(readBuffer, a1, packFile);
+        if (!packFile2)
         {
             printf(0x29bb90 /* "Model NotFound!!%s\n" */, a1);
             game_exit2(-1);
         }
-        return LoadMDSFile2(packFile, alloc, 0, 0, 0).address;
+        return LoadMDSFile2(packFile2, alloc, 0, 0, 0).address;
     }
 }

@@ -48,7 +48,7 @@ namespace dc::game
             flag = 1;
         }
         else
-            w.dunWaterTimer = w.dunWaterTimer + 1;
+            w.dunWaterTimer++;
         uint32_t n2 = 0;
         int n3 = 0;
         for (int i = 0; turn(i < 16); i++)
@@ -109,10 +109,9 @@ namespace dc::game
         }
         if (*Pointer<uint32_t>(n + 92))
         {
-            Pointer<CFrame> nearWaterModel = self->nearWaterModel;
-            if (nearWaterModel)
+            if (self->nearWaterModel)
             {
-                CFrame_SetPosition2(nearWaterModel, 160.0f * Float(int(n2)), 0.0f, 160.0f * Float(n3));
+                CFrame_SetPosition2(self->nearWaterModel, 160.0f * Float(int(n2)), 0.0f, 160.0f * Float(n3));
                 MGDraw(self->nearWaterModel);
             }
         }
@@ -163,19 +162,18 @@ namespace dc::game
             {
                 if (i >= 0 && i < 20 && i2 >= 0 && i2 < 20 && self->cells[i2 + i * 20].part != -1 && self->cells[i2 + i * 20].word08 <= 160.0f * (3.0f + self->viewLevel))
                 {
-                    int point2 = 0;
+                    int point = 0;
                     for (;;)
                     {
                         int part = self->cells[i2 + i * 20].part;
-                        if (point2 >= self->parts[part].pointCount)
+                        if (point >= self->parts[part].pointCount)
                             break;
                         loopTurned();
-                        *vector = {self->parts[part].points[point2].x, self->parts[part].points[point2].y, self->parts[part].points[point2].z, 1.0f};
-                        uint32_t pointKind = self->parts[part].pointKinds[point2];
-                        int word04 = self->cells[i2 + i * 20].word04;
-                        int n = 4 - word04;
+                        *vector = {self->parts[part].points[point].x, self->parts[part].points[point].y, self->parts[part].points[point].z, 1.0f};
+                        uint32_t pointKind = self->parts[part].pointKinds[point];
+                        int n = 4 - self->cells[i2 + i * 20].word04;
                         Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
-                        if (word04)
+                        if (self->cells[i2 + i * 20].word04)
                         {
                             Float sinf2 = sinf(f2);
                             Float z3 = -vector->z * sinf2;
@@ -208,7 +206,7 @@ namespace dc::game
                             sceVu0CopyVector(vector3, vector);
                             sceVu0ScaleVectorXYZ(vector3, vector3, 10.0f);
                         }
-                        point2++;
+                        point++;
                     }
                 }
             }
@@ -238,25 +236,25 @@ namespace dc::game
             {
                 if (i >= 0 && i < 20 && i2 >= 0 && i2 < 20 && self->cells[i2 + i * 20].part != -1 && self->cells[i2 + i * 20].word08 <= 240.0f && self->cells[i2 + i * 20].word0C == 1)
                 {
-                    int point2 = 0;
+                    int point = 0;
                     for (;;)
                     {
                         int part = self->cells[i2 + i * 20].part;
-                        if (point2 >= self->parts[part].pointCount)
+                        if (point >= self->parts[part].pointCount)
                             break;
                         loopTurned();
-                        Float x2 = self->parts[part].points[point2].x;
-                        Float y = self->parts[part].points[point2].y;
-                        Float z2 = self->parts[part].points[point2].z;
-                        int word04 = self->cells[i2 + i * 20].word04;
-                        int n = 4 - word04;
+                        Float x2 = self->parts[part].points[point].x;
+                        Float y = self->parts[part].points[point].y;
+                        Float z2 = self->parts[part].points[point].z;
+                        int word = self->cells[i2 + i * 20].word04;
+                        int n = 4 - word;
                         Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
-                        if (word04)
+                        if (word)
                         {
                             Float sinf2 = -z2 * sinf(f2);
                             Float cosf2 = sinf2 - x2 * cosf(f2);
-                            Float sinf3 = -x2 * sinf(f2);
-                            z2 = sinf3 + z2 * cosf(f2);
+                            sinf2 = -x2 * sinf(f2);
+                            z2 = sinf2 + z2 * cosf(f2);
                             f = cosf2 * -1.0f;
                         }
                         else
@@ -266,7 +264,7 @@ namespace dc::game
                         self->fire.position.z = 10.0f * (z2 + 16.0f * Float(i));
                         self->fire.position.w = 1.0f;
                         CFireOmni_DrawRaster(AddressOf(self, fire));
-                        point2++;
+                        point++;
                     }
                 }
             }
@@ -295,10 +293,9 @@ namespace dc::game
                 Float distVector = DistVector2(n, a1);
                 if (distVector <= 160.0f * self->viewLevel)
                 {
-                    int type = self->treasureBoxes[chest].type;
-                    if (type != 1)
+                    if (self->treasureBoxes[chest].type != 1)
                     {
-                        if (!type)
+                        if (!self->treasureBoxes[chest].type)
                         {
                             CFrame_SetPosition(self->treasureBoxModel0, n);
                             sceVu0CopyVector(position, self->treasureBoxModel0 + 544);
@@ -523,11 +520,11 @@ namespace dc::game
                     if ((g_buildMapDat[i2 + (i - 1) * 20].flags & 1) == 1)
                         from = 1;
                     if ((g_buildMapDat[i2 + (i + 1) * 20].flags & 1) == 1)
-                        from = from | 8;
+                        from |= 8;
                     if ((g_buildMapDat[i2 + i * 20 + 1].flags & 1) == 1)
-                        from = from | 2;
+                        from |= 2;
                     if ((g_buildMapDat[i2 + i * 20 - 1].flags & 1) == 1)
-                        from = from | 4;
+                        from |= 4;
                     for (int i3 = 0; turn(i3 < 4); i3++)
                     {
                         if (from == chainTableDoor[i3].from)
@@ -565,19 +562,19 @@ namespace dc::game
                     if ((flags8 & 16) == 16)
                         from = 1;
                     if ((flags7 & 16) == 16)
-                        from = from | 8;
+                        from |= 8;
                     if ((flags6 & 16) == 16)
-                        from = from | 2;
+                        from |= 2;
                     if ((flags5 & 16) == 16)
-                        from = from | 4;
+                        from |= 4;
                     if ((flags8 & 1) == 1)
-                        from = from | 16;
+                        from |= 16;
                     if ((flags7 & 1) == 1)
-                        from = from | 128;
+                        from |= 128;
                     if ((flags6 & 1) == 1)
-                        from = from | 32;
+                        from |= 32;
                     if ((flags5 & 1) == 1)
-                        from = from | 64;
+                        from |= 64;
                     for (int i3 = 0; turn(i3 < 6); i3++)
                     {
                         if (from == chainTableDivid[i3].from)
@@ -602,11 +599,11 @@ namespace dc::game
                     if ((flags8 & 16) == 16)
                         from = 1;
                     if ((flags7 & 16) == 16)
-                        from = from | 8;
+                        from |= 8;
                     if ((flags6 & 16) == 16)
-                        from = from | 2;
+                        from |= 2;
                     if ((flags5 & 16) == 16)
-                        from = from | 4;
+                        from |= 4;
                     for (int i3 = 0; turn(i3 < 2); i3++)
                     {
                         if (from == chainTableDividDoor[i3].from)

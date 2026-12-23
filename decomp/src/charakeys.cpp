@@ -64,13 +64,13 @@ namespace dc::game
             basic_damage(0, 4);
             CCollisionData_SetKickBack(w.dunCollision, vector, 2.0f, 0.1f, 2);
         }
-        Float key2 = asFloat(ungagaKeyTable().key2);
+        Float key = asFloat(ungagaKeyTable().key2);
         copyBytes(AddressOf(ungagaKeyPlayFrame, keys[0]), 0x2965f0 /* "%" */, 8);
-        ungagaKeyPlayFrame->keys[2] = key2.bits;
-        for (int key = 0; turn(key < 3); key++)
+        ungagaKeyPlayFrame->keys[2] = key.bits;
+        for (int key2 = 0; turn(key2 < 3); key2++)
         {
             Pointer<MotionInfo> keyData = charaMain().motion.motionInfo;
-            if (Float(keyData[ungagaKeyPlayFrame->keys[key]].startFrame) < motionFrame && Float(keyData[ungagaKeyPlayFrame->keys[key]].endFrame) > motionFrame)
+            if (Float(keyData[ungagaKeyPlayFrame->keys[key2]].startFrame) < motionFrame && Float(keyData[ungagaKeyPlayFrame->keys[key2]].endFrame) > motionFrame)
                 btActStatus().gaugeGainBlock = 1;
         }
         if (motionFrame >= Float(674) && motionFrame <= 674.5f)
@@ -620,8 +620,8 @@ namespace dc::game
             }
             if (btActStatus().buttonReleased == 1)
             {
-                Float attackScale2 = btActStatus().attackScale;
-                if (attackScale2 < 1.5f)
+                attackScale = btActStatus().attackScale;
+                if (attackScale < 1.5f)
                 {
                     if (w.dunTarget)
                         btActStatus().motion = 18;
@@ -632,9 +632,9 @@ namespace dc::game
                 else
                 {
                     int flag = 0;
-                    if (w.dunStatus->specialSkills[0] && attackScale2 >= 2.5f)
+                    if (w.dunStatus->specialSkills[0] && attackScale >= 2.5f)
                         flag = 1;
-                    if (attackScale2 >= 3.0f)
+                    if (attackScale >= 3.0f)
                         btActStatus().attackScale = 3.0f;
                     if (!flag)
                     {
@@ -863,12 +863,12 @@ namespace dc::game
             CCollisionData_Set(w.dunCollision, out2, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
             w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
             w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
-            Pointer<CCollisionData> dunCollision3 = w.dunCollision;
+            Pointer<CCollisionData> dunCollision = w.dunCollision;
             int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
-            dunCollision3->entries[dunCollision3->lastSet].attribute = weaponElementAttr;
-            Pointer<CCollisionData> dunCollision4 = w.dunCollision;
-            dunCollision4->entries[dunCollision4->lastSet].tagKind = 2;
-            dunCollision4->entries[dunCollision4->lastSet].tagId = 1;
+            dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
+            dunCollision = w.dunCollision;
+            dunCollision->entries[dunCollision->lastSet].tagKind = 2;
+            dunCollision->entries[dunCollision->lastSet].tagId = 1;
         }
         if (motionFrame >= 482.0f && motionFrame < 482.4f)
         {
@@ -1006,12 +1006,12 @@ namespace dc::game
         World &w = world();
         w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
         w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
-        Pointer<CCollisionData> dunCollision3 = w.dunCollision;
+        Pointer<CCollisionData> dunCollision = w.dunCollision;
         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
-        dunCollision3->entries[dunCollision3->lastSet].attribute = weaponElementAttr;
-        Pointer<CCollisionData> dunCollision4 = w.dunCollision;
-        dunCollision4->entries[dunCollision4->lastSet].tagKind = tagKind;
-        dunCollision4->entries[dunCollision4->lastSet].tagId = tagId;
+        dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
+        dunCollision = w.dunCollision;
+        dunCollision->entries[dunCollision->lastSet].tagKind = tagKind;
+        dunCollision->entries[dunCollision->lastSet].tagId = tagId;
     }
 
     // GetFishFileName(int): a leaf (no calls).

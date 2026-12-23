@@ -27,8 +27,7 @@ namespace dc::game
                 w.riverPartStarted = 1;
             }
             w.riverPartExtra = CEditArea_GetPartsExtra(self, width, height);
-            int riverPartExtra = w.riverPartExtra;
-            if (riverPartExtra == 2 || riverPartExtra == 3 || riverPartExtra == 5)
+            if (w.riverPartExtra == 2 || w.riverPartExtra == 3 || w.riverPartExtra == 5)
             {
                 if ((width != a3 || height != a4) && !CEditArea_CheckRiverChain(self, width - 1, height, a3, a4) && !CEditArea_CheckRiverChain(self, width + 1, height, a3, a4) && !CEditArea_CheckRiverChain(self, width, height - 1, a3, a4))
                     return CEditArea_CheckRiverChain(self, width, height + 1, a3, a4) != 0;
@@ -52,8 +51,7 @@ namespace dc::game
         int z = cell->z;
         CEditArea_GetPos(self, cell, asFloat(values[0]), asFloat(values[1]), asFloat(values[2]));
         int x2 = cell->x;
-        int z2 = cell->z;
-        return CEditArea_PickUpPoly(self, a1, Rect(x - 1, z - 1, x2 - x + 2, z2 - z + 2));
+        return CEditArea_PickUpPoly(self, a1, Rect(x - 1, z - 1, x2 - x + 2, cell->z - z + 2));
     }
 
     // CEditArea::ChainWorkClear(): a leaf (no calls).
@@ -77,15 +75,13 @@ namespace dc::game
         if (self->gridRemakeFrames > 0)
         {
             CEditArea_RemakeGrid(self);
-            Pointer<CFrame> gridFrame = self->gridFrame;
-            if (gridFrame)
-                gridFrame->attr.boxTest = 0;
+            if (self->gridFrame)
+                self->gridFrame->attr.boxTest = 0;
         }
         else
         {
-            Pointer<CFrame> gridFrame = self->gridFrame;
-            if (gridFrame)
-                gridFrame->attr.boxTest = 1;
+            if (self->gridFrame)
+                self->gridFrame->attr.boxTest = 1;
         }
         self->gridChanged = 0;
         if (self->gridRemakeFrames < 0)
@@ -100,38 +96,38 @@ namespace dc::game
     // CEditArea::GetPartsRect(CRect<i> &, int *, int): it calls CEditArea::GetPartsID.
     DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (Pointer<CEditArea> self, Pointer<IntRect> intRect, Pointer<int> a2, int a3))
     {
-        int i = 0;
+        int i2 = 0;
         for (int width = intRect->x; turn(width < intRect->x + intRect->w); width++)
         {
             for (int height = intRect->y; turn(height < intRect->y + intRect->h); height++)
             {
-                if (i >= a3)
+                if (i2 >= a3)
                     break;
                 int partsID = CEditArea_GetPartsID(self, width, height);
                 if (partsID >= 0)
                 {
-                    if (!i)
+                    if (!i2)
                     {
-                        a2[i] = partsID;
-                        i++;
+                        a2[i2] = partsID;
+                        i2++;
                     }
                     else
                     {
                         int flag = 0;
-                        for (int i2 = 0; turn(i2 < i); i2++)
+                        for (int i3 = 0; turn(i3 < i2); i3++)
                         {
-                            if (partsID == a2[i2])
+                            if (partsID == a2[i3])
                                 flag = 1;
                         }
                         if (!flag)
                         {
-                            a2[i] = partsID;
-                            i++;
+                            a2[i2] = partsID;
+                            i2++;
                         }
                     }
                 }
             }
         }
-        return i;
+        return i2;
     }
 }

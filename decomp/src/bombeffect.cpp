@@ -105,8 +105,8 @@ namespace dc::game
                 direction->x *= 2.0f * Float(self->puffPhase[i]) + 5.0f * f;
                 direction->z *= 5.0f * f + 2.0f * Float(self->puffPhase[i]);
                 *pos2 = {direction->x + self->puffPos[i].x, direction->y + self->puffPos[i].y, direction->z + self->puffPos[i].z, 1.0f};
-                Float f2 = self->puffSize[i] * self->scale;
-                if (MGRotTransPers3DSprite(intVector, intVector2, pos2, f2, f2 / 2.0f, 0) == 1)
+                f = self->puffSize[i] * self->scale;
+                if (MGRotTransPers3DSprite(intVector, intVector2, pos2, f, f / 2.0f, 0) == 1)
                 {
                     *intVector3 = {intVector2->x, intVector->y, intVector->z};
                     intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;

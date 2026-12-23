@@ -20,7 +20,6 @@ namespace dc::game
     // __kernel_cosf(): a leaf (no calls).
     DC_FUNCTION(0x11bd78, "__kernel_cosf", void, __kernel_cosf, (Float a0, Float a1))
     {
-        int n = a0.bits & 0x7fffffff;
     }
     DC_REPLACED(0x11bd78); // the engine answers it by name
 

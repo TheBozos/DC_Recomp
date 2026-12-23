@@ -30,15 +30,15 @@ namespace dc::game
         }
         sort_table->rank = 9;
         int flag = 0;
-        for (int count2 = 0; turn(count2 < itemPack->size - 1); count2++)
+        for (int count = 0; turn(count < itemPack->size - 1); count++)
         {
-            for (int count3 = count2 + 1; turn(count3 < itemPack->size); count3++)
+            for (int count2 = count + 1; turn(count2 < itemPack->size); count2++)
             {
-                if (CompItem1(itemPack->items[count2], itemPack->items[count3]) > 0)
+                if (CompItem1(itemPack->items[count], itemPack->items[count2]) > 0)
                 {
-                    SwapItem(itemPack, count2, count3);
+                    SwapItem(itemPack, count, count2);
                     int shopItemFlags = w.shopItemFlags;
-                    MenuDataSwap3(shopItemFlags + (count2 << 2), shopItemFlags + (count3 << 2));
+                    MenuDataSwap3(shopItemFlags + (count << 2), shopItemFlags + (count2 << 2));
                     flag = 1;
                 }
             }
@@ -57,13 +57,13 @@ namespace dc::game
         }
         sort_table_2->rank = 9;
         int flag = 0;
-        for (int count2 = 0; turn(count2 < itemPack->size - 1); count2++)
+        for (int count = 0; turn(count < itemPack->size - 1); count++)
         {
-            for (int count3 = count2 + 1; turn(count3 < itemPack->size); count3++)
+            for (int count2 = count + 1; turn(count2 < itemPack->size); count2++)
             {
-                if (CompItem(itemPack->items[count2], itemPack->items[count3]) > 0)
+                if (CompItem(itemPack->items[count], itemPack->items[count2]) > 0)
                 {
-                    SwapItem(itemPack, count2, count3);
+                    SwapItem(itemPack, count, count2);
                     flag = 1;
                 }
             }
@@ -331,8 +331,8 @@ namespace dc::game
     {
         Pointer<SortRank> sortRank = (asort_table + GetAttachKind(attachList->itemId)).as<SortRank>();
         int rank = sortRank->rank;
-        Pointer<SortRank> sortRank2 = (asort_table + GetAttachKind(attachList2->itemId)).as<SortRank>();
-        int rank2 = sortRank2->rank;
+        sortRank = (asort_table + GetAttachKind(attachList2->itemId)).as<SortRank>();
+        int rank2 = sortRank->rank;
         int itemId = attachList->itemId;
         if (itemId < 81)
             rank = 5;
@@ -367,8 +367,8 @@ namespace dc::game
     {
         Pointer<SortRank> sortRank = (tip_table + GetTipKind(a0)).as<SortRank>();
         int rank = sortRank->rank;
-        Pointer<SortRank> sortRank2 = (tip_table + GetTipKind(a1)).as<SortRank>();
-        int rank2 = sortRank2->rank;
+        sortRank = (tip_table + GetTipKind(a1)).as<SortRank>();
+        int rank2 = sortRank->rank;
         if (a0 < 0)
             rank = 3;
         if (a1 < 0)
@@ -440,8 +440,8 @@ namespace dc::game
     {
         Pointer<SortRank> sortRank = (asort_table_2 + GetAttachKind(attachList->itemId)).as<SortRank>();
         int rank = sortRank->rank;
-        Pointer<SortRank> sortRank2 = (asort_table_2 + GetAttachKind(attachList2->itemId)).as<SortRank>();
-        int rank2 = sortRank2->rank;
+        sortRank = (asort_table_2 + GetAttachKind(attachList2->itemId)).as<SortRank>();
+        int rank2 = sortRank->rank;
         int itemId = attachList->itemId;
         if (itemId < 81)
             rank = 5;
@@ -467,9 +467,9 @@ namespace dc::game
         Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
         if (!commonItemInfo)
             return -1;
-        Float kind2 = asFloat(itemKindTable().kind2);
+        Float kind = asFloat(itemKindTable().kind2);
         copyBytes(AddressOf(whatIsKindofItemFrame, kinds[0]), 0x295638, 8);
-        whatIsKindofItemFrame->kinds[2] = kind2.bits;
+        whatIsKindofItemFrame->kinds[2] = kind.bits;
         return whatIsKindofItemFrame->kinds[commonItemInfo->kind];
     }
 
@@ -518,8 +518,8 @@ namespace dc::game
     {
         Pointer<int> words = (asort_table_3 + GetAttachKind(attachList->itemId)).as<int>();
         int n = *words;
-        Pointer<int> words2 = (asort_table_3 + GetAttachKind(attachList2->itemId)).as<int>();
-        int n2 = *words2;
+        words = (asort_table_3 + GetAttachKind(attachList2->itemId)).as<int>();
+        int n2 = *words;
         int itemId = attachList->itemId;
         if (itemId < 81)
             n = 5;

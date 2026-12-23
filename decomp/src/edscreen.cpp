@@ -169,32 +169,29 @@ namespace dc::game
             w.itemBoxShut = 0;
             return;
         }
-        Pointer<CFrame> itemBoxFrame = w.itemBoxFrame;
-        if (!itemBoxFrame)
+        if (!w.itemBoxFrame)
             return;
-        CFrame_SetPosition(itemBoxFrame, ibox_pos);
+        CFrame_SetPosition(w.itemBoxFrame, ibox_pos);
         CFrame_SetRotation(w.itemBoxFrame, itemBoxRot().x, itemBoxRot().y, itemBoxRot().z);
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(w.itemBoxFrame, 0x29a310 /* "top" */);
-        CFrame_SetRotType(frame2, 2);
+        Pointer<CFrame> frame = CFrame_SearchFrame(w.itemBoxFrame, 0x29a310 /* "top" */);
+        CFrame_SetRotType(frame, 2);
         Float x;
         if (w.itemBoxOpening)
         {
-            int itemBoxFrames = w.itemBoxFrames;
-            if (itemBoxFrames < 21)
+            if (w.itemBoxFrames < 21)
                 return;
-            x = -(1.5707964f - 1.5707964f * Float(itemBoxFrames - 20) / 20.0f);
+            x = -(1.5707964f - 1.5707964f * Float(w.itemBoxFrames - 20) / 20.0f);
         }
         else
         {
-            int itemBoxFrames = w.itemBoxFrames;
             Float f;
-            if (itemBoxFrames >= 6)
-                f = 1.5707964f - 1.5707964f * Float(itemBoxFrames - 5) / 5.0f;
+            if (w.itemBoxFrames >= 6)
+                f = 1.5707964f - 1.5707964f * Float(w.itemBoxFrames - 5) / 5.0f;
             else
-                f = 1.5707964f * Float(itemBoxFrames) / 5.0f;
+                f = 1.5707964f * Float(w.itemBoxFrames) / 5.0f;
             x = 0.2f * -f;
         }
-        CFrame_SetRotation(frame2, x, 0.0f, 0.0f);
+        CFrame_SetRotation(frame, x, 0.0f, 0.0f);
     }
 
     // void EdDrawOpenItemBox(): while the box opens: the box posed again, the ambient kept (MGGetAmbient to sp + 0x10,
@@ -203,26 +200,24 @@ namespace dc::game
     DC_FUNCTION(0x173d00, "EdDrawOpenItemBox__Fv", void, EdDrawOpenItemBox, ())
     {
         Frame<0x30> frame;
-        Pointer<FVector> color2(frame + 0x10);
-        Pointer<FVector> color3(frame + 0x20);
+        Pointer<FVector> color(frame + 0x10);
+        Pointer<FVector> color2(frame + 0x20);
         World &w = world();
         if (!w.itemBoxOpening && !w.itemBoxShut)
             return;
-        Pointer<CFrame> itemBoxFrame = w.itemBoxFrame;
-        if (itemBoxFrame)
+        if (w.itemBoxFrame)
         {
-            CFrame_SetPosition(itemBoxFrame, ibox_pos);
+            CFrame_SetPosition(w.itemBoxFrame, ibox_pos);
             CFrame_SetRotation(w.itemBoxFrame, itemBoxRot().x, itemBoxRot().y, itemBoxRot().z);
         }
-        MGGetAmbient(color2);
-        sceVu0CopyVector(color3, color2);
-        int itemBoxFrames = w.itemBoxFrames;
-        if (itemBoxFrames < 20)
-            color2->w = 128.0f * Float(itemBoxFrames) / 20.0f;
+        MGGetAmbient(color);
+        sceVu0CopyVector(color2, color);
+        if (w.itemBoxFrames < 20)
+            color->w = 128.0f * Float(w.itemBoxFrames) / 20.0f;
         if (w.itemBoxOpening)
-            MGSetAmbient(color2);
+            MGSetAmbient(color);
         MGDraw(w.itemBoxItem);
-        MGSetAmbient(color3);
+        MGSetAmbient(color2);
     }
 
     // EdSetLightParam(float, int, EDIT_MAP_INFO *, CFrameVu1 *): it calls fptosi, MGSetBGColor, sceVu0CopyVector,
@@ -235,16 +230,16 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> vector2(frame + 0xe0);
         Pointer<FVector> vector3(frame + 0xf0);
-        Pointer<FVector> color2(frame + 0x100);
+        Pointer<FVector> color(frame + 0x100);
         Pointer<FVector> vector4(frame + 0x110);
         Pointer<FVector> vector5(frame + 0x120);
-        Pointer<FMatrix> light2(frame + 0x130);
+        Pointer<FMatrix> light(frame + 0x130);
         Pointer<FVector> direction(frame + 0x140);
         Pointer<FVector> direction2(frame + 0x150);
         Pointer<FVector> direction3(frame + 0x160);
         Pointer<FMatrix> matrix(frame + 0x170);
         Pointer<FMatrix> matrix2(frame + 0x1b0);
-        Pointer<FMatrix> color3(frame + 0x1f0);
+        Pointer<FMatrix> color2(frame + 0x1f0);
         Pointer<FMatrix> matrix3(frame + 0x230);
         Pointer<FMatrix> matrix4(frame + 0x270);
         Pointer<FVector> vector6(frame + 0x2b0);
@@ -292,101 +287,99 @@ namespace dc::game
             Float f4 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
             f3 = f4 + f4;
         }
-        Float f4 = f3 * f;
-        int rgb2 = editFog2->rgb[0];
-        Float f5;
-        if (rgb2 >= 0)
-            f5 = Float(rgb2);
+        f3 *= f;
+        rgb = editFog2->rgb[0];
+        Float f4;
+        if (rgb >= 0)
+            f4 = Float(rgb);
         else
         {
-            Float f6 = Float(int((uint32_t(rgb2) >> 1) | (rgb2 & 1)));
+            Float f5 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
+            f4 = f5 + f5;
+        }
+        f3 = f3 + f4 * f2;
+        rgb = editFog->rgb[1];
+        if (rgb >= 0)
+            f4 = Float(rgb);
+        else
+        {
+            Float f5 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
+            f4 = f5 + f5;
+        }
+        f4 *= f;
+        rgb = editFog2->rgb[1];
+        Float f5;
+        if (rgb >= 0)
+            f5 = Float(rgb);
+        else
+        {
+            Float f6 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
             f5 = f6 + f6;
         }
-        Float f6 = f4 + f5 * f2;
-        int rgb3 = editFog->rgb[1];
-        Float f7;
-        if (rgb3 >= 0)
-            f7 = Float(rgb3);
+        f4 = f4 + f5 * f2;
+        rgb = editFog->rgb[2];
+        if (rgb >= 0)
+            f5 = Float(rgb);
         else
         {
-            Float f8 = Float(int((uint32_t(rgb3) >> 1) | (rgb3 & 1)));
-            f7 = f8 + f8;
+            Float f6 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
+            f5 = f6 + f6;
         }
-        Float f8 = f7 * f;
-        int rgb4 = editFog2->rgb[1];
-        Float f9;
-        if (rgb4 >= 0)
-            f9 = Float(rgb4);
+        f5 *= f;
+        rgb = editFog2->rgb[2];
+        Float f6;
+        if (rgb >= 0)
+            f6 = Float(rgb);
         else
         {
-            Float f10 = Float(int((uint32_t(rgb4) >> 1) | (rgb4 & 1)));
-            f9 = f10 + f10;
+            Float f7 = Float(int((uint32_t(rgb) >> 1) | (rgb & 1)));
+            f6 = f7 + f7;
         }
-        Float f10 = f8 + f9 * f2;
-        int rgb5 = editFog->rgb[2];
-        Float f11;
-        if (rgb5 >= 0)
-            f11 = Float(rgb5);
-        else
-        {
-            Float f12 = Float(int((uint32_t(rgb5) >> 1) | (rgb5 & 1)));
-            f11 = f12 + f12;
-        }
-        Float f12 = f11 * f;
-        int rgb6 = editFog2->rgb[2];
-        Float f13;
-        if (rgb6 >= 0)
-            f13 = Float(rgb6);
-        else
-        {
-            Float f14 = Float(int((uint32_t(rgb6) >> 1) | (rgb6 & 1)));
-            f13 = f14 + f14;
-        }
-        Float f14 = f12 + f13 * f2;
-        fptoui(f6);
-        fptoui(f10);
-        fptoui(f14);
+        f5 = f5 + f6 * f2;
+        fptoui(f3);
+        fptoui(f4);
+        fptoui(f5);
         Float fogMin = editFog->value0C * f + editFog2->value0C * f2;
         Float fogMax = editFog->value10 * f + editFog2->value10 * f2;
-        int fptoui2 = fptoui(f6);
-        int fptoui3 = fptoui(f10);
-        MGSetFogParm(fogNear, fogFar, fptoui2, fptoui3, fptoui(f14), fogMin, fogMax);
+        int fptoui2 = fptoui(f3);
+        int fptoui3 = fptoui(f4);
+        MGSetFogParm(fogNear, fogFar, fptoui2, fptoui3, fptoui(f5), fogMin, fogMax);
         int n3 = editMapInfo.address + (n << 4);
         sceVu0CopyVector(vector4, n3 + 112);
         int n4 = editMapInfo.address + (n2 << 4);
         sceVu0CopyVector(vector5, n4 + 112);
         sceVu0ScaleVector(vector4, vector4, f);
-        Float f15 = f2;
-        sceVu0ScaleVector(vector5, vector5, f15);
-        sceVu0AddVector(color2, vector4, vector5);
-        MGSetAmbient(color2);
-        int n5 = editMapInfo.address + (n << 6);
-        sceVu0CopyMatrix(matrix3, n5 + 1072);
-        int n6 = editMapInfo.address + (n2 << 6);
-        sceVu0CopyMatrix(matrix4, n6 + 1072);
-        sceVu0TransposeMatrix(matrix, n5 + 304);
-        sceVu0TransposeMatrix(matrix2, n6 + 304);
+        f3 = f2;
+        sceVu0ScaleVector(vector5, vector5, f3);
+        sceVu0AddVector(color, vector4, vector5);
+        MGSetAmbient(color);
+        n = editMapInfo.address + (n << 6);
+        sceVu0CopyMatrix(matrix3, n + 1072);
+        n2 = editMapInfo.address + (n2 << 6);
+        sceVu0CopyMatrix(matrix4, n2 + 1072);
+        sceVu0TransposeMatrix(matrix, n + 304);
+        sceVu0TransposeMatrix(matrix2, n2 + 304);
         for (int i = 0; turn(i < 4); i++)
         {
-            int n7 = i << 4;
-            int n8 = n7 + bytes.address + 560;
-            sceVu0ScaleVector(n8, n8, f);
-            int n9 = n7 + bytes.address + 624;
-            sceVu0ScaleVector(n9, n9, f2);
-            sceVu0AddVector(n7 + bytes.address + 496, n8, n9);
-            int n10 = n7 + bytes.address + 368;
-            sceVu0ScaleVector(n10, n10, f);
-            int n11 = n7 + bytes.address + 432;
-            f15 = f2;
-            sceVu0ScaleVector(n11, n11, f15);
-            sceVu0AddVector(n7 + bytes.address + 304, n10, n11);
+            n = i << 4;
+            n2 = n + bytes.address + 560;
+            sceVu0ScaleVector(n2, n2, f);
+            int n5 = n + bytes.address + 624;
+            sceVu0ScaleVector(n5, n5, f2);
+            sceVu0AddVector(n + bytes.address + 496, n2, n5);
+            n5 = n + bytes.address + 368;
+            sceVu0ScaleVector(n5, n5, f);
+            int n6 = n + bytes.address + 432;
+            f3 = f2;
+            sceVu0ScaleVector(n6, n6, f3);
+            sceVu0AddVector(n + bytes.address + 304, n5, n6);
         }
-        sceVu0Normalize(light2, light2);
+        sceVu0Normalize(light, light);
         sceVu0Normalize(direction, direction);
         sceVu0Normalize(direction2, direction2);
         sceVu0Normalize(direction3, direction3);
-        sceVu0TransposeMatrix(light2, light2);
-        MGSetPLight(light2, color3);
+        sceVu0TransposeMatrix(light, light);
+        MGSetPLight(light, color2);
         if (frameVu1)
         {
             Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frameVu1);
@@ -485,9 +478,8 @@ namespace dc::game
         int areaRect;
         for (areaRect = 0; turn(areaRect < 8); areaRect++)
         {
-            Pointer<EditMapInfo> editMapList = w.editMapList;
-            Float x = editMapList->areaRects[areaRect].min.x;
-            if (editMapList->areaRects[areaRect].max.x == x || editMapList->areaRects[areaRect].max.z == x)
+            Float x = w.editMapList->areaRects[areaRect].min.x;
+            if (w.editMapList->areaRects[areaRect].max.x == x || w.editMapList->areaRects[areaRect].max.z == x)
                 break;
         }
         if (!areaRect)
@@ -524,9 +516,8 @@ namespace dc::game
         int areaRect;
         for (areaRect = 0; turn(areaRect < 8); areaRect++)
         {
-            Pointer<EditMapInfo> editMapList = w.editMapList;
-            Float x = editMapList->areaRects[areaRect].min.x;
-            if (editMapList->areaRects[areaRect].max.x == x || editMapList->areaRects[areaRect].max.z == x)
+            Float x = w.editMapList->areaRects[areaRect].min.x;
+            if (w.editMapList->areaRects[areaRect].max.x == x || w.editMapList->areaRects[areaRect].max.z == x)
                 break;
         }
         if (!areaRect)
@@ -537,11 +528,10 @@ namespace dc::game
         for (int areaRect2 = 0; turn(areaRect2 < areaRect); areaRect2++)
         {
             Pointer<EditMapInfo> editMapList = w.editMapList;
-            Float x = vector->x;
-            if (x <= editMapList->areaRects[areaRect2].max.x)
+            if (vector->x <= editMapList->areaRects[areaRect2].max.x)
             {
                 Float z = vector->z;
-                if (z <= editMapList->areaRects[areaRect2].max.z && x >= editMapList->areaRects[areaRect2].min.x && z >= editMapList->areaRects[areaRect2].min.z)
+                if (z <= editMapList->areaRects[areaRect2].max.z && vector->x >= editMapList->areaRects[areaRect2].min.x && z >= editMapList->areaRects[areaRect2].min.z)
                 {
                     vector->y = GetMaxHeightCursor(vector);
                     return;

@@ -76,12 +76,12 @@ namespace dc::game
                 uint32_t hourTo = info->hourTo.bits;
                 if ((Float::raw(hourFrom) <= Float::raw(hourTo) || Float::raw(hourFrom) <= now || Float::raw(hourTo) > now) && (Float::raw(hourFrom) >= Float::raw(hourTo) || (Float::raw(hourFrom) <= now && Float::raw(hourTo) > now)))
                 {
-                    Pointer<CFrame> frame2 = info->frame;
-                    if (!frame2)
+                    Pointer<CFrame> frame = info->frame;
+                    if (!frame)
                         return 1;
-                    if (frame2->attr.drawFlags & 1)
+                    if (frame->attr.drawFlags & 1)
                     {
-                        for (Pointer<CFrame> parent = frame2->parent; turn(parent); parent = parent->parent)
+                        for (Pointer<CFrame> parent = frame->parent; turn(parent); parent = parent->parent)
                         {
                             if (!(*AddressOf(parent, attr).as<int16_t>() & 1))
                                 return 0;

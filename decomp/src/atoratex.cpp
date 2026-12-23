@@ -31,10 +31,8 @@ namespace dc::game
         World &w = world();
         Pointer<int> editAtraChipData = GetEditAtraChipData(g_MenuAtoraSel->village, chip);
         int n = *editAtraChipData;
-        int n2 = (n + 7) % 7;
-        *u = n2 * 36;
-        int n3 = n / 7;
-        *v = n3 * 36;
+        *u = ((n + 7) % 7) * 36;
+        *v = (n / 7) * 36;
         return Pointer<CTexture>(chip < 40 ? w.atoraTipTexture : w.atoraPersonTexture);
     }
 
@@ -126,11 +124,9 @@ namespace dc::game
             menuClipHeight->height = values[3];
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height2 = menuClipHeight->height;
-            int v = menuClipV->v;
-            *intRect = {x2, v, w, height2};
-            int y3 = menuClipY->y;
-            DrawMenu2DSprite(texture, Rect(x, y3, w, height2 - 1), intRect, alpha);
-            n = n / 10;
+            *intRect = {x2, menuClipV->v, w, height2};
+            DrawMenu2DSprite(texture, Rect(x, menuClipY->y, w, height2 - 1), intRect, alpha);
+            n /= 10;
         }
         return x;
     }
@@ -168,14 +164,14 @@ namespace dc::game
             return;
         if (x >= 601)
             return;
-        int r52 = argSpills->r5.address;
-        if (r52 < 80)
+        int r = argSpills->r5.address;
+        if (r < 80)
             return;
-        if (r52 >= 301)
+        if (r >= 301)
             return;
-        if (r52 < top - 35)
+        if (r < top - 35)
             return;
-        if (r52 >= bottom)
+        if (r >= bottom)
             return;
         if (chip < 0)
             return;
@@ -185,13 +181,10 @@ namespace dc::game
         menuClipHeight->height = 36;
         MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
-        int v = menuClipV->v;
-        *intRect = {*u, v, 36, height};
+        *intRect = {*u, menuClipV->v, 36, height};
         int y = AddressOf(argSpills->r5, name[1]).address;
         DrawMenu2DSprite2(retCTexAtora, Rect(x + 2, y, 36, height), intRect, 0, 0, 0, (scale * 80) >> 7);
-        int height2 = menuClipHeight->height;
-        Pointer<VillagerInfo> r53 = argSpills->r5;
-        DrawMenu2DSprite(retCTexAtora, Rect(x, r53.address, 36, height2), intRect, scale);
+        DrawMenu2DSprite(retCTexAtora, Rect(x, argSpills->r5.address, 36, menuClipHeight->height), intRect, scale);
     }
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
@@ -209,10 +202,8 @@ namespace dc::game
             return;
         if (n >= 40)
             return;
-        int n2 = n % 7;
-        *out = n2 * 36;
-        int n3 = n / 7;
-        *out2 = n3 * 36;
+        *out = (n % 7) * 36;
+        *out2 = (n / 7) * 36;
     }
 
     // AtoraTipObjectOrPerson(int, int, int, int, int): it calls RetCTexAtora, DrawMenu2DSprite.
@@ -223,8 +214,7 @@ namespace dc::game
         Pointer<int> u(frame + 0x78);
         Pointer<int> value(frame + 0x7c);
         Pointer<CTexture> retCTexAtora = RetCTexAtora(chip, u, value);
-        int y2 = *value;
-        *intRect = {*u, y2, 36, 36};
+        *intRect = {*u, *value, 36, 36};
         int n = 128;
         int n2 = 128;
         if (atoraAllTipGet)

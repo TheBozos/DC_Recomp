@@ -623,15 +623,15 @@ namespace dc::game
             for (int i = 0; turn(i < 4); i++)
             {
                 Float cosf2 = cosf(titleSpin);
-                Float f3 = asFloat(values2[i]);
+                f = asFloat(values2[i]);
                 Float sinf2 = sinf(titleSpin);
-                Float f4 = asFloat(values[i]);
-                Float cosf3 = f4 * cosf(titleSpin);
-                Float sinf3 = cosf3 - f3 * sinf(titleSpin);
-                int n = fptosi(f3 * cosf2 + f4 * sinf2);
+                Float f2 = asFloat(values[i]);
+                Float cosf3 = f2 * cosf(titleSpin);
+                Float sinf3 = cosf3 - f * sinf(titleSpin);
+                int n = fptosi(f * cosf2 + f2 * sinf2);
                 values[i] = Float(((n + intRect->x) << 4) + 27648).bits;
-                int n2 = fptosi(sinf3);
-                values2[i] = Float(((n2 + intRect->y) << 3) + 30976).bits;
+                n = fptosi(sinf3);
+                values2[i] = Float(((n + intRect->y) << 3) + 30976).bits;
             }
             sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
             sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
@@ -640,14 +640,14 @@ namespace dc::game
             int game_fixunssfdi2 = game_fixunssfdi(asFloat(values[0]));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
             sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect->w) << 4));
-            int game_fixunssfdi3 = game_fixunssfdi(asFloat(values[1]));
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
+            game_fixunssfdi2 = game_fixunssfdi(asFloat(values[1]));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
-            int game_fixunssfdi4 = game_fixunssfdi(asFloat(values[2]));
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
+            game_fixunssfdi2 = game_fixunssfdi(asFloat(values[2]));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
-            int game_fixunssfdi5 = game_fixunssfdi(asFloat(values[3]));
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
+            game_fixunssfdi2 = game_fixunssfdi(asFloat(values[3]));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
             sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
             sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
             sceVif1PkCloseGifTag(vif1Packet);
@@ -689,21 +689,21 @@ namespace dc::game
         Float w = Float(((intRect->w - pivotX) << 4) - 1);
         values[3] = w.bits;
         values[1] = w.bits;
-        Float f2 = Float((0 - pivotY) << 4);
-        values2[1] = f2.bits;
-        values2[0] = f2.bits;
+        f = Float((0 - pivotY) << 4);
+        values2[1] = f.bits;
+        values2[0] = f.bits;
         Float h = Float(((intRect->h - pivotY) << 4) - 1);
         values2[3] = h.bits;
         values2[2] = h.bits;
         for (int i = 0; turn(i < 4); i++)
         {
             Float sinf2 = sinf(angle2);
-            Float f3 = asFloat(values2[i]);
+            f = asFloat(values2[i]);
             Float cosf2 = cosf(angle2);
-            Float f4 = asFloat(values[i]);
-            Float sinf3 = -f4 * sinf(angle2);
-            Float cosf3 = sinf3 + f3 * cosf(angle2);
-            int n = fptosi(-f3 * sinf2 - f4 * cosf2);
+            Float f2 = asFloat(values[i]);
+            Float sinf3 = -f2 * sinf(angle2);
+            Float cosf3 = sinf3 + f * cosf(angle2);
+            int n = fptosi(-f * sinf2 - f2 * cosf2);
             values[i] = Float(n + (intRect->x << 4) + 27648).bits;
             values2[i] = Float(fptosi(0.5f * cosf3) + (intRect->y << 3) + 30976).bits;
         }
@@ -714,14 +714,14 @@ namespace dc::game
         int game_fixunssfdi2 = game_fixunssfdi(asFloat(values[0]));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect->w) << 4));
-        int game_fixunssfdi3 = game_fixunssfdi(asFloat(values[1]));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
+        game_fixunssfdi2 = game_fixunssfdi(asFloat(values[1]));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
-        int game_fixunssfdi4 = game_fixunssfdi(asFloat(values[2]));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
+        game_fixunssfdi2 = game_fixunssfdi(asFloat(values[2]));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
-        int game_fixunssfdi5 = game_fixunssfdi(asFloat(values[3]));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
+        game_fixunssfdi2 = game_fixunssfdi(asFloat(values[3]));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
         sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
         sceVif1PkCloseGifTag(vif1Packet);
@@ -762,21 +762,21 @@ namespace dc::game
         Float w = Float(((intRect->w - a4) << 4) - 1);
         values[3] = w.bits;
         values[1] = w.bits;
-        Float f2 = Float((0 - a5) << 4);
-        values2[1] = f2.bits;
-        values2[0] = f2.bits;
+        f = Float((0 - a5) << 4);
+        values2[1] = f.bits;
+        values2[0] = f.bits;
         Float h = Float(((intRect->h - a5) << 4) - 1);
         values2[3] = h.bits;
         values2[2] = h.bits;
         for (int i = 0; turn(i < 4); i++)
         {
             Float cosf2 = cosf(editNowTime);
-            Float f3 = asFloat(values2[i]);
+            f = asFloat(values2[i]);
             Float sinf2 = sinf(editNowTime);
-            Float f4 = asFloat(values[i]);
-            Float cosf3 = f4 * cosf(editNowTime);
-            Float sinf3 = cosf3 - f3 * sinf(editNowTime);
-            int n = fptosi(f3 * cosf2 + f4 * sinf2);
+            Float f2 = asFloat(values[i]);
+            Float cosf3 = f2 * cosf(editNowTime);
+            Float sinf3 = cosf3 - f * sinf(editNowTime);
+            int n = fptosi(f * cosf2 + f2 * sinf2);
             values[i] = Float(n + (intRect->x << 4) + 27648).bits;
             values2[i] = Float(fptosi(0.5f * sinf3) + (intRect->y << 3) + 30976).bits;
         }
@@ -787,14 +787,14 @@ namespace dc::game
         int game_fixunssfdi2 = game_fixunssfdi(asFloat(values[0]));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect->w) << 4));
-        int game_fixunssfdi3 = game_fixunssfdi(asFloat(values[1]));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
+        game_fixunssfdi2 = game_fixunssfdi(asFloat(values[1]));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
-        int game_fixunssfdi4 = game_fixunssfdi(asFloat(values[2]));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
+        game_fixunssfdi2 = game_fixunssfdi(asFloat(values[2]));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
-        int game_fixunssfdi5 = game_fixunssfdi(asFloat(values[3]));
-        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
+        game_fixunssfdi2 = game_fixunssfdi(asFloat(values[3]));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
         sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
         sceVif1PkCloseGifTag(vif1Packet);

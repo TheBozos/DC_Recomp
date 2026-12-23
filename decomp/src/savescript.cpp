@@ -174,8 +174,8 @@ namespace dc::game
         int n = GetStackInt(args) - 1;
         for (int i = 0; turn(i < 24); i++)
         {
-            Pointer<SavePartInfo> editPartsInfo2 = CSaveData_GetEditPartsInfo(world().saveDataPtr, n, i);
-            if (editPartsInfo2 && editPartsInfo2->inUse)
+            Pointer<SavePartInfo> editPartsInfo = CSaveData_GetEditPartsInfo(world().saveDataPtr, n, i);
+            if (editPartsInfo && editPartsInfo->inUse)
                 argCount2++;
         }
         SetStack(args + 1, argCount2);
@@ -282,7 +282,7 @@ namespace dc::game
             SetStack(args + 1, 100);
         else
         {
-            SetStack(args + 1, (i * 5) * 20 / goalCount);
+            SetStack(args + 1, i * 100 / goalCount);
         }
         return 1;
     }
@@ -421,15 +421,15 @@ namespace dc::game
         for (int i = 0; turn(i < argCount - 1); i++)
         {
             int villagerCount = GetStackInt(arg++);
-            Pointer<CCharacter> chara2 = GetChara(villagerCount);
-            if (chara2)
+            Pointer<CCharacter> chara = GetChara(villagerCount);
+            if (chara)
             {
                 if (villagerCount < 0)
                     edEventInfo().npcFootSound = npcFootSound;
                 if (villagerCount >= 0 && villagerCount < 16)
                     g_EdEventInfo->npcFootSoundOf[villagerCount] = npcFootSound;
                 if (npcFootSound == 2)
-                    CCharacter_FootSoundEnable(chara2, 1);
+                    CCharacter_FootSoundEnable(chara, 1);
             }
         }
         return 1;
@@ -438,10 +438,10 @@ namespace dc::game
     // _SET_NPC_FLOOR_ID(RS_STACKDATA *, int): it calls GetStackInt, GetChara, CCharacter::SetFootSoundID.
     DC_FUNCTION(0x18f020, "_SET_NPC_FLOOR_ID__FP12RS_STACKDATAi", int, _SET_NPC_FLOOR_ID, (Pointer<ScriptStackData> args, int argCount))
     {
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
-        CCharacter_SetFootSoundID(chara2, GetStackInt(args + 1));
+        CCharacter_SetFootSoundID(chara, GetStackInt(args + 1));
         return 1;
     }
 
@@ -515,25 +515,25 @@ namespace dc::game
     // _NPC_CLOTH_FLOOR(RS_STACKDATA *, int): it calls GetStackInt, GetChara.
     DC_FUNCTION(0x18f330, "_NPC_CLOTH_FLOOR__FP12RS_STACKDATAi", int, _NPC_CLOTH_FLOOR, (Pointer<ScriptStackData> args, int argCount))
     {
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
         int n = GetStackInt(args + 1);
-        chara2->vtable->clothFloor(chara2, n);
+        chara->vtable->clothFloor(chara, n);
         return 1;
     }
 
     // _NPC_CLOTH_STEP(RS_STACKDATA *, int): it calls GetStackInt, GetChara.
     DC_FUNCTION(0x18f3b0, "_NPC_CLOTH_STEP__FP12RS_STACKDATAi", int, _NPC_CLOTH_STEP, (Pointer<ScriptStackData> args, int argCount))
     {
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
         int n = 1;
         if (argCount >= 2)
             n = GetStackInt(args + 1);
         for (int i = 0; turn(i < n); i++)
-            chara2->vtable->clothStep(chara2, 0);
+            chara->vtable->clothStep(chara, 0);
         return 1;
     }
 
@@ -543,30 +543,30 @@ namespace dc::game
         Frame<0x50> frame;
         Pointer<FVector> vector(frame + 0x40);
         Pointer<ScriptStackData> arg = args + 1;
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
         copyBytes(vector, 0x269bb0, 16);
         if (argCount == 1)
         {
-            sceVu0CopyVector(AddressOf(chara2, ambientAddR), vector);
+            sceVu0CopyVector(AddressOf(chara, ambientAddR), vector);
             return 1;
         }
         if (uint32_t(argCount - 2) < 2)
         {
             Float ambientAddB = Float(GetStackInt(arg++));
-            chara2->ambientAddR = ambientAddB;
-            chara2->ambientAddG = ambientAddB;
-            chara2->ambientAddB = ambientAddB;
+            chara->ambientAddR = ambientAddB;
+            chara->ambientAddG = ambientAddB;
+            chara->ambientAddB = ambientAddB;
         }
         if (argCount >= 4)
         {
-            chara2->ambientAddR = Float(GetStackInt(arg++));
-            chara2->ambientAddG = Float(GetStackInt(arg++));
-            chara2->ambientAddB = Float(GetStackInt(arg++));
+            chara->ambientAddR = Float(GetStackInt(arg++));
+            chara->ambientAddG = Float(GetStackInt(arg++));
+            chara->ambientAddB = Float(GetStackInt(arg++));
         }
         if (argCount >= 5)
-            chara2->ambientAlpha = Float(GetStackInt(arg));
+            chara->ambientAlpha = Float(GetStackInt(arg));
         return 1;
     }
 
@@ -574,15 +574,15 @@ namespace dc::game
     DC_FUNCTION(0x18f5f0, "_SET_NPC_BODY_SIZE__FP12RS_STACKDATAi", int, _SET_NPC_BODY_SIZE, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<ScriptStackData> arg = args + 1;
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
         if (argCount >= 2)
-            chara2->bodyRadius = GetStackFloat(arg++);
+            chara->bodyRadius = GetStackFloat(arg++);
         if (argCount >= 3)
-            chara2->shopTalkScale = GetStackFloat(arg++);
+            chara->shopTalkScale = GetStackFloat(arg++);
         if (argCount >= 4)
-            chara2->bodySizeC = GetStackFloat(arg);
+            chara->bodySizeC = GetStackFloat(arg);
         return 1;
     }
 
@@ -590,25 +590,25 @@ namespace dc::game
     DC_FUNCTION(0x18f6b0, "_GET_NPC_BODY_SIZE__FP12RS_STACKDATAi", int, _GET_NPC_BODY_SIZE, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<ScriptStackData> arg = args + 1;
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
         if (argCount >= 2)
-            SetStack2(arg++, chara2->bodyRadius);
+            SetStack2(arg++, chara->bodyRadius);
         if (argCount >= 3)
-            SetStack2(arg++, chara2->shopTalkScale);
+            SetStack2(arg++, chara->shopTalkScale);
         if (argCount >= 4)
-            SetStack2(arg, chara2->bodySizeC);
+            SetStack2(arg, chara->bodySizeC);
         return 1;
     }
 
     // _NPC_PLIGHT_INIT(RS_STACKDATA *, int): it calls GetStackInt, GetChara, CCharacter::ClearPointLight.
     DC_FUNCTION(0x18f770, "_NPC_PLIGHT_INIT__FP12RS_STACKDATAi", int, _NPC_PLIGHT_INIT, (Pointer<ScriptStackData> args, int argCount))
     {
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
-        CCharacter_ClearPointLight(chara2);
+        CCharacter_ClearPointLight(chara);
         return 1;
     }
 
@@ -619,14 +619,14 @@ namespace dc::game
         Frame<0x60> frame;
         Pointer<SetNpcPlightFrame> setNpcPlightFrame(frame + 0x0);
         Pointer<FVector> in(frame + 0x30);
-        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
-        if (!chara2)
+        Pointer<CCharacter> chara = GetChara(GetStackInt(args));
+        if (!chara)
             return 0;
         GetPosition(args + 1, in);
         Pointer<ScriptStackData> arg = args + 4;
         for (int arg2 = 0; turn(arg2 < 5); arg2++)
             setNpcPlightFrame->args[arg2] = GetStackFloat(arg++);
-        return CCharacter_SetPointLight(chara2, in, setNpcPlightFrame->args[0], setNpcPlightFrame->args[1], setNpcPlightFrame->args[2], setNpcPlightFrame->args[3], setNpcPlightFrame->args[4], 128.0f);
+        return CCharacter_SetPointLight(chara, in, setNpcPlightFrame->args[0], setNpcPlightFrame->args[1], setNpcPlightFrame->args[2], setNpcPlightFrame->args[3], setNpcPlightFrame->args[4], 128.0f);
     }
 
     // GetMes(int): a leaf (no calls).
@@ -647,10 +647,10 @@ namespace dc::game
         Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        Pointer<CCameraFollow> camera2 = edEventInfo().camera;
-        if (camera2)
+        Pointer<CCameraFollow> camera = edEventInfo().camera;
+        if (camera)
         {
-            CCamera_GetCameraMatrix(camera2, matrix);
+            CCamera_GetCameraMatrix(camera, matrix);
             CCamera_GetPos(edEventInfo().camera, pos);
             MGSetViewMatrix2(matrix, pos);
         }
@@ -708,10 +708,10 @@ namespace dc::game
         Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        Pointer<CCameraFollow> camera2 = edEventInfo().camera;
-        if (camera2)
+        Pointer<CCameraFollow> camera = edEventInfo().camera;
+        if (camera)
         {
-            CCamera_GetCameraMatrix(camera2, matrix);
+            CCamera_GetCameraMatrix(camera, matrix);
             CCamera_GetPos(edEventInfo().camera, pos);
             MGSetViewMatrix2(matrix, pos);
         }

@@ -56,10 +56,9 @@ namespace dc::game
             loopTurned();
             MiniMenu->wanted[wantedCount] = wanted[wantedCount];
             printf(0x29ed38 /* "itemno = %d\n" */, wanted[eventItemSelect().wantedCount]);
-            int wantedCount2 = eventItemSelect().wantedCount;
-            if (wanted[wantedCount2] < 0)
+            if (wanted[eventItemSelect().wantedCount] < 0)
                 break;
-            eventItemSelect().wantedCount = wantedCount2 + 1;
+            eventItemSelect().wantedCount++;
         }
         eventItemSelect().choice = -1;
         eventItemSelect().vanish = vanish;
@@ -68,9 +67,8 @@ namespace dc::game
         else
             printf(0x29ed70 /* "exist after use \n" */);
         copyBytes(values, 0x2940f0, 24);
-        int eventItemBlock = w.eventItemBlock;
-        values[1] = eventItemBlock;
-        CTextureManager_DeleteTextureBlock(TexManager, eventItemBlock);
+        values[1] = w.eventItemBlock;
+        CTextureManager_DeleteTextureBlock(TexManager, w.eventItemBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
         StartReadBG();
@@ -81,12 +79,12 @@ namespace dc::game
         int topRow = eventItemSelect().topRow;
         Float eventItemY = w.eventItemY;
         w.eventItemRows = fptosi(56.0f + eventItemY - Float(topRow * 40));
-        int n3 = w.eventItemPack->size / 5;
-        if (n3 <= 0)
-            n3 = 1;
-        int n4 = fptosi(68.0f * Float(topRow));
+        int n = w.eventItemPack->size / 5;
+        if (n <= 0)
+            n = 1;
+        int n2 = fptosi(68.0f * Float(topRow));
         Float f = 60.0f + eventItemY;
-        w.eventItemScroll = f + Float(n4 / n3);
+        w.eventItemScroll = f + Float(n2 / n);
         int cursor = eventItemSelect().cursor;
         w.eventItemCursorX = 6.0f + w.eventItemX + Float((cursor + 5) % 5 * 7 * 6);
         w.eventItemCursorY = f + Float((cursor - topRow * 5) / 5 * 40);
@@ -112,18 +110,18 @@ namespace dc::game
         *intRect2 = {x2 + w, y, 32, h};
         DrawEventAndFishMenuBoard_Ver(tex, Rect(x2, y, w, h), 236, 6, kind, alpha);
         DrawEventAndFishMenuBoard_Ver(tex, intRect2, 244, 32, kind, alpha);
-        int n2 = world().eventItemPack->size / 5;
-        if (n2 <= 0)
-            n2 = 1;
-        Float h2 = 136.0f / Float(n2);
+        n = world().eventItemPack->size / 5;
+        if (n <= 0)
+            n = 1;
+        Float h2 = 136.0f / Float(n);
         if (68.0f < h2)
             h2 = 68.0f;
-        int topRow = fptosi(Float(y + 60) + 68.0f * Float(eventItemSelect().topRow) / Float(n2));
+        int topRow = fptosi(Float(y + 60) + 68.0f * Float(eventItemSelect().topRow) / Float(n));
         Float eventItemScroll = world().eventItemScroll;
-        Float eventItemScroll2 = eventItemScroll + (Float(topRow) - eventItemScroll) / 4.0f;
-        world().eventItemScroll = eventItemScroll2;
-        fptosi(eventItemScroll2);
-        DrawMenu2DSprite(tex, Rect(x + 246 + w, fptosi(eventItemScroll2), 8, fptosi(h2)), Rect(0, 228, 8, 12), alpha);
+        eventItemScroll = eventItemScroll + (Float(topRow) - eventItemScroll) / 4.0f;
+        world().eventItemScroll = eventItemScroll;
+        fptosi(eventItemScroll);
+        DrawMenu2DSprite(tex, Rect(x + 246 + w, fptosi(eventItemScroll), 8, fptosi(h2)), Rect(0, 228, 8, 12), alpha);
     }
 
     // void EventItemSelectDraw(): the event and fishing item list, while shown (gp - 0x68B0): its alpha (128, or
@@ -174,9 +172,9 @@ namespace dc::game
             values[47] = fptosi(28.0f + eventItemX);
             int eventItemRows = fptosi(f - Float(eventItemSelect().topRow * 40));
             int eventItemRows2 = w.eventItemRows;
-            int eventItemRows3 = eventItemRows2 + ((eventItemRows - eventItemRows2) >> 2);
-            w.eventItemRows = eventItemRows3;
-            if (abs(eventItemRows3 - eventItemRows) < 4)
+            eventItemRows2 = eventItemRows2 + ((eventItemRows - eventItemRows2) >> 2);
+            w.eventItemRows = eventItemRows2;
+            if (abs(eventItemRows2 - eventItemRows) < 4)
                 w.eventItemRows = eventItemRows;
             int y2 = w.eventItemRows;
             for (int i2 = 0; turn(i2 < w.eventItemPack->size / 5); i2++)
@@ -201,24 +199,24 @@ namespace dc::game
                 }
                 item++;
             }
-            int eventItemRows4 = w.eventItemRows;
+            eventItemRows = w.eventItemRows;
             for (int good2 = 0; turn(good2 < 100); good2++)
             {
                 if (alpha2 < y)
                     break;
-                y = eventItemRows4 + 4;
+                y = eventItemRows + 4;
                 DrawIconParts(eventItemSelectDrawFrame->goods[good2], x, y, z, alpha2, alpha, 0);
                 x += 42;
                 i++;
                 if (good2 % 5 == 4)
                 {
                     x = fptosi(f2);
-                    eventItemRows4 += 40;
+                    eventItemRows += 40;
                 }
             }
-            int x2 = fptosi(eventItemX);
-            int y3 = fptosi(eventItemY);
-            DrawEventAndFishMenuBoard(tex, x2, y3, alpha, eventItemSelect().language);
+            x = fptosi(eventItemX);
+            y = fptosi(eventItemY);
+            DrawEventAndFishMenuBoard(tex, x, y, alpha, eventItemSelect().language);
             int cursor = eventItemSelect().cursor;
             int n = fptosi(6.0f + eventItemX + Float((cursor + 5) % 5 * 7 * 6));
             int topRow = fptosi(60.0f + eventItemY + Float((cursor - eventItemSelect().topRow * 5) / 5 * 40));
@@ -227,16 +225,16 @@ namespace dc::game
             w.eventItemCursorX = eventItemCursorX + (Float(n) - eventItemCursorX) / 4.0f;
             Float eventItemCursorY = w.eventItemCursorY;
             w.eventItemCursorY = eventItemCursorY + (Float(topRow) - eventItemCursorY) / 4.0f;
-            int x3 = fptosi(w.eventItemCursorX);
-            DrawMenuObjectVibe(x3, fptosi(w.eventItemCursorY), 1, 64);
+            x = fptosi(w.eventItemCursorX);
+            DrawMenuObjectVibe(x, fptosi(w.eventItemCursorY), 1, 64);
             w.cursorVibeCnt++;
             if (w.cursorVibeCnt >= 0x405f7e00)
                 w.cursorVibeCnt = 0;
             commonMenuMes2().alpha = alpha;
             copyBytes(AddressOf(eventItemSelectDrawFrame, mesOffsets[0]), 0x294140 /* 0, 252, 252, 252, 252, 252, 252 */, 14);
             int language = eventItemSelect().language;
-            int x4 = fptosi(20.0f + eventItemX + Float(eventItemSelectDrawFrame->mesOffsets[language * 2]));
-            DrawMenuClsMes(CommonMenuMes2, x4, fptosi(146.0f + eventItemY + Float(eventItemSelectDrawFrame->mesOffsets[language * 2 + 1])));
+            x = fptosi(20.0f + eventItemX + Float(eventItemSelectDrawFrame->mesOffsets[language * 2]));
+            DrawMenuClsMes(CommonMenuMes2, x, fptosi(146.0f + eventItemY + Float(eventItemSelectDrawFrame->mesOffsets[language * 2 + 1])));
             if (eventItemSelect().fade == 1)
             {
                 if (commonMenuMes1().mesId != 1)
@@ -342,9 +340,8 @@ namespace dc::game
         {
             if (CGamePad_Down(GamePad, 4096))
             {
-                int cursor2 = eventItemSelect().cursor;
-                if (cursor2 >= 5)
-                    eventItemSelect().cursor = cursor2 - 5;
+                if (eventItemSelect().cursor >= 5)
+                    eventItemSelect().cursor -= 5;
             }
             if (CGamePad_Down(GamePad, 16384))
             {
@@ -354,23 +351,19 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 32768))
             {
-                int cursor2 = eventItemSelect().cursor;
-                if (cursor2 > 0)
-                    eventItemSelect().cursor = cursor2 - 1;
+                if (eventItemSelect().cursor > 0)
+                    eventItemSelect().cursor--;
             }
             if (CGamePad_Down(GamePad, 8192))
             {
-                int cursor2 = eventItemSelect().cursor;
-                if (cursor2 < size - 1)
-                    eventItemSelect().cursor = cursor2 + 1;
+                if (eventItemSelect().cursor < size - 1)
+                    eventItemSelect().cursor++;
             }
             // The list's top row (eventItemSelect.topRow) kept so the cursor is in its two rows.
-            int topRow = eventItemSelect().topRow;
-            if (eventItemSelect().cursor < topRow * 5)
-                eventItemSelect().topRow = topRow - 1;
-            int topRow2 = eventItemSelect().topRow;
-            if ((topRow2 + 2) * 5 - 1 < eventItemSelect().cursor)
-                eventItemSelect().topRow = topRow2 + 1;
+            if (eventItemSelect().cursor < eventItemSelect().topRow * 5)
+                eventItemSelect().topRow--;
+            if ((eventItemSelect().topRow + 2) * 5 - 1 < eventItemSelect().cursor)
+                eventItemSelect().topRow++;
             if (cursor != eventItemSelect().cursor)
                 ComMenuSePlay(0);
             if (CGamePad_Down(GamePad, 128))
@@ -382,9 +375,9 @@ namespace dc::game
             {
                 // The item under the cursor: the bag's goods (132 on) counted to it.
                 int item = -1;
-                int cursor2 = eventItemSelect().cursor;
+                cursor = eventItemSelect().cursor;
                 Pointer<uint16_t> words;
-                if (cursor2 < eventItemSelect().usable)
+                if (cursor < eventItemSelect().usable)
                 {
                     int i = 0;
                     Pointer<ItemPack> eventItemPack = w.eventItemPack;
@@ -392,14 +385,14 @@ namespace dc::game
                     item = 0;
                     for (;;)
                     {
-                        int size2 = eventItemPack->size;
-                        if (item >= size2)
+                        size = eventItemPack->size;
+                        if (item >= size)
                             break;
                         loopTurned();
                         int n = int16_t(*words);
                         if (n >= 132)
                         {
-                            if (cursor2 == i)
+                            if (cursor == i)
                             {
                                 *chosen = n;
                                 break;
@@ -407,8 +400,8 @@ namespace dc::game
                             i++;
                         }
                         words++;
-                        if (item == size2 - 1)
-                            item = size2;
+                        if (item == size - 1)
+                            item = size;
                         item++;
                     }
                 }
@@ -425,9 +418,8 @@ namespace dc::game
                         flag2 = 1;
                         if (eventItemSelect().vanish && item >= 0)
                         {
-                            Pointer<ItemPack> eventItemPack = w.eventItemPack;
-                            if (item < eventItemPack->size)
-                                eventItemPack->items[item] = 0;
+                            if (item < w.eventItemPack->size)
+                                w.eventItemPack->items[item] = 0;
                         }
                         break;
                     }
@@ -461,8 +453,8 @@ namespace dc::game
         }
         // The message for the item under the cursor.
         Pointer<uint16_t> words(nullptr);
-        int cursor2 = eventItemSelect().cursor;
-        if (cursor2 < eventItemSelect().usable)
+        cursor = eventItemSelect().cursor;
+        if (cursor < eventItemSelect().usable)
         {
             int i = 0;
             Pointer<ItemPack> eventItemPack = w.eventItemPack;
@@ -471,7 +463,7 @@ namespace dc::game
             {
                 if (int16_t(*words) >= 132)
                 {
-                    if (cursor2 == i)
+                    if (cursor == i)
                         break;
                     i++;
                 }
@@ -505,10 +497,10 @@ namespace dc::game
         *intRect2 = {x, 0, w, 148};
         int w2 = values[2];
         DrawMenu2DSprite(texture, Rect(values[0], y, w2, 148), intRect2, alpha);
-        int y2 = y + 148;
+        y += 148;
         *intRect3 = {x, 148, w, 20};
         int h = values[3] + 50;
-        DrawMenu2DSprite(texture, Rect(values[0], y2, w2, h), intRect3, alpha);
-        DrawMenu2DSprite(texture, Rect(values[0], y2 + h, w2, 30), Rect(x, 198, w, 30), alpha);
+        DrawMenu2DSprite(texture, Rect(values[0], y, w2, h), intRect3, alpha);
+        DrawMenu2DSprite(texture, Rect(values[0], y + h, w2, 30), Rect(x, 198, w, 30), alpha);
     }
 }

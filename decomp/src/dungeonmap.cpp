@@ -57,9 +57,8 @@ namespace dc::game
         Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt2(args));
         if (!objHDL->kind)
         {
-            Pointer<CFrame> frame2 = objHDL->frame;
-            if (frame2)
-                CFrame_GetWorldPosition(frame2, out, local);
+            if (objHDL->frame)
+                CFrame_GetWorldPosition(objHDL->frame, out, local);
         }
         if (objHDL->kind == 1)
         {
@@ -83,10 +82,9 @@ namespace dc::game
         Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt2(args));
         if (!objHDL->kind)
         {
-            Pointer<CFrame> frame2 = objHDL->frame;
-            if (frame2)
+            if (objHDL->frame)
             {
-                CFrame_GetLWMatrix(frame2, lWMatrix);
+                CFrame_GetLWMatrix(objHDL->frame, lWMatrix);
                 xyz->x = 0.0f;
                 xyz->y = atan2f(lWMatrix->m20, lWMatrix->m22);
                 xyz->z = 0.0f;

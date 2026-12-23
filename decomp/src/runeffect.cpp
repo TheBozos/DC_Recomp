@@ -63,8 +63,7 @@ namespace dc::game
                 intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
                 *intVector4 = {intVector->x, intVector2->y, intVector2->z};
                 intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
-                int framesLeft2 = uint8_t(self->framesLeft[i]);
-                spriteRgba->alpha = framesLeft2 * 10;
+                spriteRgba->alpha = uint8_t(self->framesLeft[i]) * 10;
                 if (w.runDustSide)
                 {
                     set3DSprite3(0, texture, Rect(0, 0, 32, 32), intVector, intVector3, intVector4, intVector2, spriteRgba);
@@ -246,20 +245,19 @@ namespace dc::game
         *AddressOf(self, texRectX).as<Quad>() = *AddressOf(effectParam, texU).as<Quad>();
         self->animList = Pointer<int>(effectParam->texAnime);
         self->animPeriod = effectParam->texAnimeLoop;
-        int fadeMode = self->fadeMode;
-        if (fadeMode == 2)
+        if (self->fadeMode == 2)
         {
             self->alpha = effectParam->alpha;
             self->alphaStep = -effectParam->alpha / Float(self->life);
             return;
         }
-        if (fadeMode == 1)
+        if (self->fadeMode == 1)
         {
             self->alpha = effectParam->alpha;
             self->alphaStep = (1.0f - effectParam->alpha) / Float(self->life);
             return;
         }
-        if (fadeMode)
+        if (self->fadeMode)
             return;
         self->alpha = effectParam->alpha;
         self->alphaStep = 0.0f;
@@ -283,8 +281,7 @@ namespace dc::game
             return;
         if (!MGRotTransPers3DSprite(intVector, intVector2, Vector(self->posX, self->posY, self->posZ, 1.0f), self->scaleX, self->scaleY, 0))
             return;
-        int n = intVector[1];
-        intVector2[1] = n + ((intVector2[1] - n) >> 1);
+        intVector2[1] = intVector[1] + ((intVector2[1] - intVector[1]) >> 1);
         *spriteRgba = *Pointer<SpriteRgba>(0x2a1efc);
         copyBytes(gsAlphaFields, mgAlpha, 8);
         gsAlphaFields->blend &= -4;
@@ -356,21 +353,20 @@ namespace dc::game
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
         uint32_t n = 0;
-        int i = 0;
         int i2 = 0;
+        int i3 = 0;
         Float f2 = 0.0f;
         for (int h = 0; turn(h < intRect->h); h += 2)
         {
-            int i3 = i2 + fptosi(rasterPhase);
-            if (i3 >= 8)
-                i3 -= 8;
-            int n2 = fptosi(16.0f * (f * (f2 * asFloat(waveAnimeCnt[i3]))));
-            i += 2;
-            int x = intRect->x;
-            int n3 = (x << 4) + n2;
+            int i4 = i3 + fptosi(rasterPhase);
+            if (i4 >= 8)
+                i4 -= 8;
+            int n2 = fptosi(16.0f * (f * (f2 * asFloat(waveAnimeCnt[i4]))));
+            i2 += 2;
+            int n3 = (intRect->x << 4) + n2;
             if (n3 < 0)
                 n3 = 0;
-            int w = n2 + ((x + intRect->w) << 4);
+            int w = n2 + ((intRect->x + intRect->w) << 4);
             if (w >= 10225)
                 w = 10224;
             sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
@@ -378,14 +374,14 @@ namespace dc::game
             sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
             sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(n3) | (uint64_t(int((intRect->y + n) << 4)) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((h << 4) + 30976) << 16) | 27648);
-            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(w) | (uint64_t((intRect->y + i) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(w) | (uint64_t((intRect->y + i2) << 4) << 16));
             sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->w << 4) + 27648) | (uint64_t(((h + 2) << 4) + 30976) << 16));
-            n = i;
-            i2++;
-            if (i2 >= 8)
+            n = i2;
+            i3++;
+            if (i3 >= 8)
                 f2 = 1.3f * Float(rand()) / 2.1474836e+09f;
-            if (i2 >= 8)
-                i2 = 0;
+            if (i3 >= 8)
+                i3 = 0;
         }
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
         copyBytes(gsAlphaFields, mgAlpha, 8);

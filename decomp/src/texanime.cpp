@@ -53,12 +53,10 @@ namespace dc::game
     {
         World &w = world();
         w.texAnimeGroup = **args;
-        Pointer<CTextureAnime> texAnime = w.texAnime;
-        int texAnimeGroup = w.texAnimeGroup;
         if (*args[1])
-            CTextureAnime_Enable(texAnime, texAnimeGroup);
+            CTextureAnime_Enable(w.texAnime, w.texAnimeGroup);
         else
-            CTextureAnime_Disable(texAnime, texAnimeGroup);
+            CTextureAnime_Disable(w.texAnime, w.texAnimeGroup);
     }
 
     // TEX_ANIME_DATA from to k0 k1 k2 k3 ... loop: a texture copied over another (CTexAnimeData at sp + 0x50, kind 0):
@@ -194,13 +192,13 @@ namespace dc::game
     {
         self->animeData = animeData;
         self->animeDataCount = animeDataCount;
-        for (int frame2 = 0; turn(frame2 < 24); frame2++)
+        for (int frame = 0; turn(frame < 24); frame++)
         {
-            self->first[frame2] = nullptr;
-            self->current[frame2] = nullptr;
-            self->last[frame2] = nullptr;
-            self->frames[frame2] = 0;
-            self->enabled[frame2] = 0;
+            self->first[frame] = nullptr;
+            self->current[frame] = nullptr;
+            self->last[frame] = nullptr;
+            self->frames[frame] = 0;
+            self->enabled[frame] = 0;
         }
     }
 
@@ -260,9 +258,8 @@ namespace dc::game
         if (!newTexAnimeData)
             return nullptr;
         CTexAnimeData_Initialize(newTexAnimeData);
-        Pointer<CTexAnimeData> last = self->last[group];
-        if (last)
-            last->next = newTexAnimeData;
+        if (self->last[group])
+            self->last[group]->next = newTexAnimeData;
         self->last[group] = newTexAnimeData.as<CTexAnimeData>();
         *(newTexAnimeData + 42).as<uint32_t>() = 0;
         if (!self->current[group])
@@ -282,16 +279,16 @@ namespace dc::game
         newTexAnimeGroupData->group = uint16_t(texAnimeData->group);
         newTexAnimeGroupData->duration = uint16_t(texAnimeData->duration);
         newTexAnimeGroupData->enableSlot = uint16_t(texAnimeData->enableSlot);
-        uint64_t srcTex0 = texAnimeData->srcTex0;
-        uint64_t srcMipTbp1 = texAnimeData->srcMipTbp1;
+        uint64_t srcTex = texAnimeData->srcTex0;
+        uint64_t srcMipTbp = texAnimeData->srcMipTbp1;
         *AddressOf(newTexAnimeGroupData, srcGroup).as<uint64_t>() = *AddressOf(texAnimeData, srcGroup).as<uint64_t>();
-        newTexAnimeGroupData->srcTex0 = srcTex0;
-        newTexAnimeGroupData->srcMipTbp1 = srcMipTbp1;
-        uint64_t dstTex0 = texAnimeData->dstTex0;
-        uint64_t dstMipTbp1 = texAnimeData->dstMipTbp1;
+        newTexAnimeGroupData->srcTex0 = srcTex;
+        newTexAnimeGroupData->srcMipTbp1 = srcMipTbp;
+        uint64_t dstTex = texAnimeData->dstTex0;
+        uint64_t dstMipTbp = texAnimeData->dstMipTbp1;
         *AddressOf(newTexAnimeGroupData, dstGroup).as<uint64_t>() = *AddressOf(texAnimeData, dstGroup).as<uint64_t>();
-        newTexAnimeGroupData->dstTex0 = dstTex0;
-        newTexAnimeGroupData->dstMipTbp1 = dstMipTbp1;
+        newTexAnimeGroupData->dstTex0 = dstTex;
+        newTexAnimeGroupData->dstMipTbp1 = dstMipTbp;
         newTexAnimeGroupData->srcX = uint16_t(texAnimeData->srcX);
         newTexAnimeGroupData->srcY = newTexAnimeGroupData->srcHeight - texAnimeData->srcY - texAnimeData->srcH;
         newTexAnimeGroupData->srcW = uint16_t(texAnimeData->srcW);
@@ -315,10 +312,9 @@ namespace dc::game
         {
             if (self->enabled[i])
             {
-                Pointer<CTexAnimeData> current = self->current[i];
-                if (current)
+                if (self->current[i])
                 {
-                    int enableSlot = current->enableSlot;
+                    int enableSlot = self->current[i]->enableSlot;
                     if (enableSlot >= 0)
                         CTextureAnime_Enable(self, enableSlot);
                 }
@@ -335,10 +331,8 @@ namespace dc::game
                     {
                         if (!current->kind)
                         {
-                            int srcH = current->srcH;
-                            int srcW = current->srcW;
                             int srcY = current->srcY;
-                            MGMoveImage(AddressOf(current, srcTex0), Rect(current->srcX, srcY, srcW, srcH), AddressOf(current, dstTex0), current->dstX, current->dstY, 0);
+                            MGMoveImage(AddressOf(current, srcTex0), Rect(current->srcX, srcY, current->srcW, current->srcH), AddressOf(current, dstTex0), current->dstX, current->dstY, 0);
                             if (current->srcW == current->srcWidth && current->srcH == current->srcHeight && current->srcKind == 1)
                             {
                                 *gsTex0Reg.as<uint16_t>() = (*gsTex0Reg.as<uint16_t>() & -16384) | (int((current->srcTex0 << 13) >> 50) & 16383);
@@ -364,58 +358,54 @@ namespace dc::game
                             {
                                 MGMoveImage(AddressOf(current, srcTex0), Rect(x, y, w2, h2), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
-                            int x2 = current->srcX + w;
+                            x = current->srcX + w;
                             int srcY = current->srcY;
-                            int w3 = current->srcW - w;
-                            int dstX2 = current->dstX;
-                            int dstY2 = current->dstY + current->srcH - h;
-                            if (w3 > 0 && h > 0)
+                            w2 = current->srcW - w;
+                            dstX = current->dstX;
+                            dstY = current->dstY + current->srcH - h;
+                            if (w2 > 0 && h > 0)
                             {
-                                MGMoveImage(AddressOf(current, srcTex0), Rect(x2, srcY, w3, h), AddressOf(current, dstTex0), dstX2, dstY2, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(x, srcY, w2, h), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
                             int srcX = current->srcX;
-                            int y2 = current->srcY + h;
-                            int h3 = current->srcH - h;
-                            int dstX3 = current->dstX + current->srcW - w;
-                            int dstY3 = current->dstY;
-                            if (w > 0 && h3 > 0)
+                            y = current->srcY + h;
+                            h2 = current->srcH - h;
+                            dstX = current->dstX + current->srcW - w;
+                            dstY = current->dstY;
+                            if (w > 0 && h2 > 0)
                             {
-                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX, y2, w, h3), AddressOf(current, dstTex0), dstX3, dstY3, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX, y, w, h2), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
-                            int srcX2 = current->srcX;
-                            int srcY2 = current->srcY;
-                            int dstX4 = srcX2 + current->srcW - w;
-                            int dstY4 = current->dstY + current->srcH - h;
+                            srcX = current->srcX;
+                            srcY = current->srcY;
+                            dstX = srcX + current->srcW - w;
+                            dstY = current->dstY + current->srcH - h;
                             if (w > 0 && h > 0)
                             {
-                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX2, srcY2, w, h), AddressOf(current, dstTex0), dstX4, dstY4, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX, srcY, w, h), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
                         }
                         if (current->kind == 1 && !world().texAnimeStopped)
                         {
-                            Float scrollU = current->scrollU;
-                            if (0.0f != scrollU)
+                            if (0.0f != current->scrollU)
                             {
-                                Float scrollOffU = current->scrollOffU + scrollU;
+                                Float scrollOffU = current->scrollOffU + current->scrollU;
                                 current->scrollOffU = scrollOffU;
                                 Float srcW = Float(current->srcW);
                                 if (scrollOffU >= srcW)
                                     current->scrollOffU = scrollOffU - srcW;
-                                Float scrollOffU2 = current->scrollOffU;
-                                if (scrollOffU2 < 0.0f)
-                                    current->scrollOffU = Float(current->srcW) + scrollOffU2;
+                                if (current->scrollOffU < 0.0f)
+                                    current->scrollOffU = Float(current->srcW) + current->scrollOffU;
                             }
-                            Float scrollV = current->scrollV;
-                            if (0.0f != scrollV)
+                            if (0.0f != current->scrollV)
                             {
-                                Float scrollOffV = current->scrollOffV + scrollV;
+                                Float scrollOffV = current->scrollOffV + current->scrollV;
                                 current->scrollOffV = scrollOffV;
                                 Float srcH = Float(current->srcH);
                                 if (scrollOffV >= srcH)
                                     current->scrollOffV = scrollOffV - srcH;
-                                Float scrollOffV2 = current->scrollOffV;
-                                if (scrollOffV2 < 0.0f)
-                                    current->scrollOffV = Float(current->srcH) + scrollOffV2;
+                                if (current->scrollOffV < 0.0f)
+                                    current->scrollOffV = Float(current->srcH) + current->scrollOffV;
                             }
                         }
                         if (current->duration)

@@ -61,9 +61,8 @@ namespace dc::game
         if (ReadBGSync() || w.itemViewOn || w.itemViewLoaded)
             return 0;
         copyBlock(textureFileEntry, 0x294320, 36, 16);
-        int itemMenuTexBlock = w.itemMenuTexBlock;
-        textureFileEntry->slot = itemMenuTexBlock;
-        textureFileEntry2->slot = itemMenuTexBlock;
+        textureFileEntry->slot = w.itemMenuTexBlock;
+        textureFileEntry2->slot = w.itemMenuTexBlock;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
         Pointer<ReadBGRequest> readBGFile2 = GetReadBGFile(1);
         textureFileEntry2->name = readBGFile2->data;
@@ -104,9 +103,9 @@ namespace dc::game
             Float f = menudebugrot[i];
             if (f < -3.1415927f)
                 menudebugrot[i] = (f + 6.2831855f);
-            Float f2 = menudebugrot[i];
-            if (f2 > 3.1415927f)
-                menudebugrot[i] = (f2 - 6.2831855f);
+            f = menudebugrot[i];
+            if (f > 3.1415927f)
+                menudebugrot[i] = (f - 6.2831855f);
         }
         if (CGamePad_Down2(GamePad, 32))
             w.itemViewLoaded = 0;
@@ -114,18 +113,16 @@ namespace dc::game
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                Float f = menudebugrscale[i];
-                if (f <= 5.0f)
-                    menudebugrscale[i] = (f + 0.1f);
+                if (menudebugrscale[i] <= 5.0f)
+                    menudebugrscale[i] = (menudebugrscale[i] + 0.1f);
             }
         }
         if (CGamePad_On2(GamePad, 128))
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                Float f = menudebugrscale[i];
-                if (0.1f < f)
-                    menudebugrscale[i] = (f - 0.1f);
+                if (0.1f < menudebugrscale[i])
+                    menudebugrscale[i] = (menudebugrscale[i] - 0.1f);
             }
         }
         CFrame_SetRotation(w.itemViewFrame, itemViewTurn().x, itemViewTurn().y, itemViewTurn().z);
@@ -151,7 +148,7 @@ namespace dc::game
     {
         World &w = world();
         int n = 0;
-        int select2 = debugItemGet().select;
+        int select = debugItemGet().select;
         int page = debugItemGet().page;
         if (CGamePad_Down(GamePad, 4096))
             debugItemGet().select -= 8;
@@ -174,14 +171,12 @@ namespace dc::game
             debugItemGet().select -= 64;
         if (CGamePad_Down(GamePad, 10))
             debugItemGet().select += 64;
-        int select3 = debugItemGet().select;
-        if (select3 < 0)
-            debugItemGet().select = select3 + 320;
-        int select4 = debugItemGet().select;
-        if (select4 >= 320)
-            debugItemGet().select = select4 - 320;
+        if (debugItemGet().select < 0)
+            debugItemGet().select += 320;
+        if (debugItemGet().select >= 320)
+            debugItemGet().select -= 320;
         debugItemGet().page = debugItemGet().select >> 6;
-        if (select2 != debugItemGet().select || page != debugItemGet().page)
+        if (select != debugItemGet().select || page != debugItemGet().page)
             ComMenuSePlay(0);
         if (CGamePad_Down(GamePad, 64))
         {
@@ -224,10 +219,9 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0xb0);
         World &w = world();
         int n = item;
-        int menuMode = w.menuMode;
-        if (menuMode == 1)
+        if (w.menuMode == 1)
             item = 31;
-        else if (!menuMode)
+        else if (!w.menuMode)
             item = 12;
         MenuTextureReload(item);
         copyBlock(value, 0x2943e0, 128, 32);
@@ -237,10 +231,10 @@ namespace dc::game
         {
             int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, 0x29f100 /* "-----ItemData View-----\n" */, bytes, AllMenuTextureDir);
             itemViewFont().textLen += sprintf2;
-            int sprintf3 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
-            itemViewFont().textLen += sprintf3;
-            int sprintf4 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], value);
-            itemViewFont().textLen += sprintf4;
+            sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
+            itemViewFont().textLen += sprintf2;
+            sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], value);
+            itemViewFont().textLen += sprintf2;
             *value = 0;
         }
         if (CGamePad_Down(GamePad, 16))

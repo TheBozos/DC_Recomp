@@ -50,9 +50,9 @@ namespace dc::game
                     dunCollision->entries[dunCollision->lastSet].tagId = 6;
                     w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
                     w.dunCollision->entries[w.dunCollision->lastSet].word64 = int(AddressOf(w.nowWeaponHave, vsValues[0]).address);
-                    Pointer<CCollisionData> dunCollision4 = w.dunCollision;
+                    dunCollision = w.dunCollision;
                     int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
-                    dunCollision4->entries[dunCollision4->lastSet].attribute = weaponElementAttr;
+                    dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
                 }
                 for (uint32_t n = 0; n < 12; n += 4)
                     *Pointer<uint32_t>(i * 16 + self.address + n) = (asFloat(*Pointer<uint32_t>(i * 16 + self.address + n)) + asFloat(*Pointer<uint32_t>(i * 16 + self.address + 1024 + n))).bits;
@@ -88,9 +88,9 @@ namespace dc::game
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         dunCollision->entries[dunCollision->lastSet].tagKind = 1;
                         dunCollision->entries[dunCollision->lastSet].tagId = 0;
-                        Pointer<CCollisionData> dunCollision2 = w.dunCollision;
+                        dunCollision = w.dunCollision;
                         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
-                        dunCollision2->entries[dunCollision2->lastSet].attribute = weaponElementAttr;
+                        dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
                         w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
                         w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
                         self->active[i] = 0;
@@ -111,9 +111,9 @@ namespace dc::game
         Pointer<FVector> pos(frame + 0x110);
         Pointer<FVector> out(frame + 0x120);
         Pointer<FVector> vector(frame + 0x130);
-        Pointer<FVector> direction2(frame + 0x140);
-        Pointer<FVector> direction3(frame + 0x150);
-        Pointer<FVector> direction4(frame + 0x160);
+        Pointer<FVector> direction(frame + 0x140);
+        Pointer<FVector> direction2(frame + 0x150);
+        Pointer<FVector> direction3(frame + 0x160);
         World &w = world();
         for (int step = 0; turn(step < 8); step++)
         {
@@ -152,13 +152,13 @@ namespace dc::game
                     self->charas[step].vtable->getPositionPtr(AddressOf(self, charas[step]), out);
                     self->charas[step].vtable->getPositionPtr(AddressOf(self, charas[step]), pos);
                     uint32_t checkCollision2 = 0;
-                    int steps2 = self->steps[step];
-                    if (steps2 < 2)
+                    steps = self->steps[step];
+                    if (steps < 2)
                     {
-                        checkCollision2 = checkCollision(pos, out, AddressOf(self, partVecs[step]), self->shotData->targetMask, self->shotData->radii[steps2]);
+                        checkCollision2 = checkCollision(pos, out, AddressOf(self, partVecs[step]), self->shotData->targetMask, self->shotData->radii[steps]);
                     }
                     if (self->lifeTimes[step] > 0)
-                        self->lifeTimes[step] = self->lifeTimes[step] - 1;
+                        self->lifeTimes[step]--;
                     Pointer<BtShotEffect> shotData = self->shotData;
                     Float radii = shotData->radii[self->steps[step]];
                     if (radii > 0.0f && self->lifeTimes[step])
@@ -171,10 +171,10 @@ namespace dc::game
                             int set = CCollisionData_Set(w.dunCollision, pos, self->damages[step], 2, radii, 1.0f, shotData->targetMask, shotData->hitKind, shotData->attribute, 0);
                             if (set != -1)
                             {
-                                int setArg2 = self->setArg2[step];
+                                int setArg = self->setArg2[step];
                                 Pointer<CCollisionData> dunCollision = w.dunCollision;
                                 dunCollision->entries[dunCollision->lastSet].tagKind = self->userIds[step];
-                                dunCollision->entries[dunCollision->lastSet].tagId = setArg2;
+                                dunCollision->entries[dunCollision->lastSet].tagId = setArg;
                                 w.dunCollision->entries[w.dunCollision->lastSet].word6C = self->wepStatus[step];
                                 w.dunCollision->entries[w.dunCollision->lastSet].word64 = self->vsMonsters[step].address;
                                 w.dunCollision->entries[w.dunCollision->lastSet].ownerUnit = self->userIds2[step];
@@ -185,19 +185,19 @@ namespace dc::game
                                     if (self->shotData->speeds[self->steps[step]] <= 0.0f)
                                     {
                                         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
-                                        *direction2 = {vector->x - out->x, 0.0f, vector->z - out->z, 1.0f};
-                                        sceVu0Normalize(direction2, direction2);
-                                        uint32_t dunCollision6 = w.dunCollision.address;
-                                        sceVu0Normalize(direction3, direction2);
+                                        *direction = {vector->x - out->x, 0.0f, vector->z - out->z, 1.0f};
+                                        sceVu0Normalize(direction, direction);
+                                        uint32_t dunCollision2 = w.dunCollision.address;
+                                        sceVu0Normalize(direction2, direction);
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, direction3, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision2 + set * 160 + 32, direction2, 1.0f);
                                     }
                                     else
                                     {
-                                        uint32_t dunCollision6 = w.dunCollision.address;
-                                        sceVu0Normalize(direction4, AddressOf(self, partVecs[step]));
+                                        uint32_t dunCollision2 = w.dunCollision.address;
+                                        sceVu0Normalize(direction3, AddressOf(self, partVecs[step]));
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, direction4, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision2 + set * 160 + 32, direction3, 1.0f);
                                     }
                                 }
                                 self->waitMarks[step] = uint8_t(self->waits[step]);
@@ -208,15 +208,14 @@ namespace dc::game
                     {
                         if (self->steps[step] == 1)
                         {
-                            self->steps[step] = self->steps[step] + 1;
+                            self->steps[step]++;
                             int motions = self->shotData->motions[self->steps[step]];
                             if (motions == -1)
                             {
                                 self->partOn[step] = 0;
-                                Pointer<BtShotEffect> shotData2 = self->shotData;
-                                if (shotData2->endAction != 100)
+                                if (self->shotData->endAction != 100)
                                     goto L1;
-                                SetBombEffect(pos, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
+                                SetBombEffect(pos, self->shotData->targetMask, self->shotData->bombDamage, self->shotData->bombScale);
                                 goto L1;
                             }
                             if (motions != -1)
@@ -225,9 +224,9 @@ namespace dc::game
                                 self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
                                 self->charas[step].motionFlags = 6;
                                 self->charas[step].motionOverride = -1.0f;
-                                Pointer<FVector> direction = AddressOf(self, partVecs[step]);
-                                sceVu0Normalize(direction, direction);
-                                sceVu0ScaleVectorXYZ(direction, direction, self->shotData->speeds[self->steps[step]]);
+                                Pointer<FVector> direction4 = AddressOf(self, partVecs[step]);
+                                sceVu0Normalize(direction4, direction4);
+                                sceVu0ScaleVectorXYZ(direction4, direction4, self->shotData->speeds[self->steps[step]]);
                                 int sounds = self->shotData->sounds[self->steps[step]];
                                 if (sounds != -1 && !self->noSound[step])
                                     SndSePlay(sounds, -1, 0);
@@ -244,7 +243,7 @@ namespace dc::game
                         {
                             if (self->recWord38[step] != -1)
                             {
-                                self->recWord38[step] = self->recWord38[step] - 1;
+                                self->recWord38[step]--;
                                 if (self->recWord38[step] == 0xffffffff)
                                 {
                                     self->steps[step] += 2;
@@ -252,10 +251,9 @@ namespace dc::game
                                     if (motions == -1)
                                     {
                                         self->partOn[step] = 0;
-                                        Pointer<BtShotEffect> shotData2 = self->shotData;
-                                        if (shotData2->endAction != 100)
+                                        if (self->shotData->endAction != 100)
                                             goto L1;
-                                        SetBombEffect(pos, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
+                                        SetBombEffect(pos, self->shotData->targetMask, self->shotData->bombDamage, self->shotData->bombScale);
                                         goto L1;
                                     }
                                     if (self->steps[step] != -1)
@@ -264,9 +262,9 @@ namespace dc::game
                                         self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
                                         self->charas[step].motionFlags = 6;
                                         self->charas[step].motionOverride = -1.0f;
-                                        Pointer<FVector> direction = AddressOf(self, partVecs[step]);
-                                        sceVu0Normalize(direction, direction);
-                                        sceVu0ScaleVectorXYZ(direction, direction, self->shotData->speeds[self->steps[step]]);
+                                        Pointer<FVector> direction4 = AddressOf(self, partVecs[step]);
+                                        sceVu0Normalize(direction4, direction4);
+                                        sceVu0ScaleVectorXYZ(direction4, direction4, self->shotData->speeds[self->steps[step]]);
                                         int sounds = self->shotData->sounds[self->steps[step]];
                                         if (sounds != -1 && !self->noSound[step])
                                             SndSePlay(sounds, -1, 0);
@@ -275,16 +273,15 @@ namespace dc::game
                             }
                         }
                     }
-                    int steps3 = self->steps[step];
-                    if (steps3 == 2 || steps3 == 3)
+                    steps = self->steps[step];
+                    if (steps == 2 || steps == 3)
                     {
-                        Float motionFrame2 = self->charas[step].motion.state.time;
-                        if (motionFrame2 >= endFrame - 1.0f && motionFrame2 < endFrame)
+                        motionFrame = self->charas[step].motion.state.time;
+                        if (motionFrame >= endFrame - 1.0f && motionFrame < endFrame)
                         {
                             self->partOn[step] = 0;
-                            Pointer<BtShotEffect> shotData2 = self->shotData;
-                            if (shotData2->endAction == 100)
-                                SetBombEffect(pos, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
+                            if (self->shotData->endAction == 100)
+                                SetBombEffect(pos, self->shotData->targetMask, self->shotData->bombDamage, self->shotData->bombScale);
                         }
                     }
                 }
@@ -321,9 +318,9 @@ namespace dc::game
                         dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
                         w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
                         w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
-                        Pointer<CCollisionData> dunCollision4 = w.dunCollision;
-                        dunCollision4->entries[dunCollision4->lastSet].tagKind = 5;
-                        dunCollision4->entries[dunCollision4->lastSet].tagId = 6;
+                        dunCollision = w.dunCollision;
+                        dunCollision->entries[dunCollision->lastSet].tagKind = 5;
+                        dunCollision->entries[dunCollision->lastSet].tagId = 6;
                         self.as<CShotMachinegun>()->age[i] = 0;
                     }
                     self[i].x += self[i + 16].x;
@@ -354,9 +351,9 @@ namespace dc::game
         if (targetMask != 2)
         {
             sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
-            uint64_t heights45 = charaHitHeights().heights45;
+            uint64_t heights = charaHitHeights().heights45;
             copyBytes(values, 0x26afe0, 16);
-            *Pointer<uint64_t>(values.address + 16) = heights45;
+            *Pointer<uint64_t>(values.address + 16) = heights;
             vector2->y += values[w.dunStatus->chara];
             if (DistVector2(vector2, q) <= 6.0f + radii)
             {
@@ -396,11 +393,11 @@ namespace dc::game
             sceVu0CopyVector(a0, vector);
             return 0;
         }
-        int attr40 = int16_t(uint16_t(n1_Alloc[hit].attr40));
-        if (attr40 > 0 && attr40 < 13)
+        int attr = int16_t(uint16_t(n1_Alloc[hit].attr40));
+        if (attr > 0 && attr < 13)
         {
-            if (w.nowDranMapField->pieceStates[attr40 - 1] >= 2)
-                w.nowDranMapField->pieceStates[attr40 - 1] = w.nowDranMapField->pieceStates[attr40 - 1] - 1;
+            if (w.nowDranMapField->pieceStates[attr - 1] >= 2)
+                w.nowDranMapField->pieceStates[attr - 1] = w.nowDranMapField->pieceStates[attr - 1] - 1;
         }
         return 1;
     }
@@ -491,7 +488,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<FMatrix> matrix(frame + 0xb0);
-        int chara2 = -1;
+        int chara = -1;
         self->lastPart = -1;
         Pointer<BtShotEffect> shotData = self->shotData;
         if (!shotData)
@@ -500,23 +497,23 @@ namespace dc::game
         {
             if (!self->partOn[partCount])
             {
-                chara2 = partCount;
+                chara = partCount;
                 break;
             }
         }
-        if (chara2 == -1)
+        if (chara == -1)
             return 0;
         int steps2 = 0;
         if (shotData->motions[0] == -1)
             steps2 = 1;
-        self->steps[chara2] = steps2;
+        self->steps[chara] = steps2;
         if (steps != -1)
-            self->steps[chara2] = steps;
+            self->steps[chara] = steps;
         if (!self->shotData->fixed)
         {
             out[3] = 1.0f;
             out2[3] = 1.0f;
-            Pointer<FVector> delta = AddressOf(self, partVecs[chara2]);
+            Pointer<FVector> delta = AddressOf(self, partVecs[chara]);
             sceVu0SubVector(delta, out2, out);
             sceVu0Normalize(delta, delta);
             if (!parent)
@@ -524,52 +521,52 @@ namespace dc::game
                 if (self->shotData->faceShot)
                 {
                     LookAtMatrixZ(matrix, delta);
-                    CFrame_SetTransMatrix(self->charas[chara2].rootFrame, matrix);
+                    CFrame_SetTransMatrix(self->charas[chara].rootFrame, matrix);
                 }
-                CFrame_DeleteReference(self->charas[chara2].rootFrame);
+                CFrame_DeleteReference(self->charas[chara].rootFrame);
             }
             else
             {
-                CFrame_SetReference(self->charas[chara2].rootFrame, parent);
-                self->charas[chara2].vtable->setPositionXyz(AddressOf(self, charas[chara2]), 0.0f, 0.0f, 0.0f);
-                self->charas[chara2].vtable->setRotationXyz(AddressOf(self, charas[chara2]), 0.0f, -1.5707964f, 0.0f);
+                CFrame_SetReference(self->charas[chara].rootFrame, parent);
+                self->charas[chara].vtable->setPositionXyz(AddressOf(self, charas[chara]), 0.0f, 0.0f, 0.0f);
+                self->charas[chara].vtable->setRotationXyz(AddressOf(self, charas[chara]), 0.0f, -1.5707964f, 0.0f);
             }
-            sceVu0ScaleVectorXYZ(delta, delta, self->shotData->speeds[self->steps[chara2]]);
+            sceVu0ScaleVectorXYZ(delta, delta, self->shotData->speeds[self->steps[chara]]);
         }
-        if (!self->steps[chara2])
+        if (!self->steps[chara])
         {
-            self->charas[chara2].motionNo = self->shotData->motions[0];
-            self->charas[chara2].motionFlags = 6;
-            self->charas[chara2].motionOverride = -1.0f;
-            self->charas[chara2].motion.state.time = Float(self->charas[chara2].motion.motionInfo[self->shotData->motions[0]].startFrame);
+            self->charas[chara].motionNo = self->shotData->motions[0];
+            self->charas[chara].motionFlags = 6;
+            self->charas[chara].motionOverride = -1.0f;
+            self->charas[chara].motion.state.time = Float(self->charas[chara].motion.motionInfo[self->shotData->motions[0]].startFrame);
         }
         else
         {
-            self->charas[chara2].motionNo = self->shotData->motions[1];
-            self->charas[chara2].motionFlags = 4;
-            self->charas[chara2].motionOverride = -1.0f;
-            self->charas[chara2].motion.state.time = Float(self->charas[chara2].motion.motionInfo[self->shotData->motions[1]].startFrame);
+            self->charas[chara].motionNo = self->shotData->motions[1];
+            self->charas[chara].motionFlags = 4;
+            self->charas[chara].motionOverride = -1.0f;
+            self->charas[chara].motion.state.time = Float(self->charas[chara].motion.motionInfo[self->shotData->motions[1]].startFrame);
         }
         if (!parent)
-            self->charas[chara2].vtable->setPositionPtr(AddressOf(self, charas[chara2]), out);
-        self->damages[chara2] = self->shotData->damage;
-        self->recWord38[chara2] = self->shotData->word38;
-        self->partOn[chara2] = 1;
-        self->userIds[chara2] = userIds;
-        self->setArg2[chara2] = element;
-        self->wepStatus[chara2] = 1;
-        self->setArg3[chara2] = a5;
-        self->loops[chara2] = -1;
-        self->randomRates[chara2] = -1.0f;
-        self->lifeTimes[chara2] = -1;
+            self->charas[chara].vtable->setPositionPtr(AddressOf(self, charas[chara]), out);
+        self->damages[chara] = self->shotData->damage;
+        self->recWord38[chara] = self->shotData->word38;
+        self->partOn[chara] = 1;
+        self->userIds[chara] = userIds;
+        self->setArg2[chara] = element;
+        self->wepStatus[chara] = 1;
+        self->setArg3[chara] = a5;
+        self->loops[chara] = -1;
+        self->randomRates[chara] = -1.0f;
+        self->lifeTimes[chara] = -1;
         self->wordA148 = 0;
-        self->lastPart = chara2;
-        self->userIds2[chara2] = -1;
-        self->enemyAttrs[chara2] = -1;
-        self->noSound[chara2] = 0;
-        self->waits[chara2] = 0;
-        self->waitMarks[chara2] = 0;
-        return chara2;
+        self->lastPart = chara;
+        self->userIds2[chara] = -1;
+        self->enemyAttrs[chara] = -1;
+        self->noSound[chara] = 0;
+        self->waits[chara] = 0;
+        self->waitMarks[chara] = 0;
+        return chara;
     }
 
     // CSHOT_EFFECT::SetWait(int): a leaf (no calls).
@@ -670,19 +667,17 @@ namespace dc::game
     // CSHOT_EFFECT_PACK::SetUserID2(int): it calls CSHOT_EFFECT::SetUserID2.
     DC_FUNCTION(0x1ae5c0, "SetUserID2__17CSHOT_EFFECT_PACKFi", void, CSHOT_EFFECT_PACK_SetUserID2, (Pointer<CShotEffectPack> self, int userIds))
     {
-        int lastEffect = self->lastEffect;
-        if (lastEffect == -1)
+        if (self->lastEffect == -1)
             return;
-        CSHOT_EFFECT_SetUserID2(AddressOf(self, effects[lastEffect]), userIds);
+        CSHOT_EFFECT_SetUserID2(AddressOf(self, effects[self->lastEffect]), userIds);
     }
 
     // CSHOT_EFFECT_PACK::SetDmg(int): it calls CSHOT_EFFECT::SetDmg.
     DC_FUNCTION(0x1ae610, "SetDmg__17CSHOT_EFFECT_PACKFi", void, CSHOT_EFFECT_PACK_SetDmg, (Pointer<CShotEffectPack> self, int damages))
     {
-        int lastEffect = self->lastEffect;
-        if (lastEffect == -1)
+        if (self->lastEffect == -1)
             return;
-        CSHOT_EFFECT_SetDmg(AddressOf(self, effects[lastEffect]), damages);
+        CSHOT_EFFECT_SetDmg(AddressOf(self, effects[self->lastEffect]), damages);
     }
 
     // CSHOT_MACHINGUN::Set(float *, float *, int, int): it calls sceVu0CopyVector.
@@ -730,9 +725,8 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 16); i++)
         {
-            int n = self[i + 64];
-            if (n >= 0)
-                set3DCellModel2(self + i * 4, 0x29b520 /* "basefx00" */, 5.0f, (2 - n / 6) << 4, 112, 16, 16, 128);
+            if (self[i + 64] >= 0)
+                set3DCellModel2(self + i * 4, 0x29b520 /* "basefx00" */, 5.0f, (2 - self[i + 64] / 6) << 4, 112, 16, 16, 128);
         }
     }
 
@@ -790,8 +784,8 @@ namespace dc::game
             self->vel[i + self->firstFlame].y = (vector->y + vector2->y * f - self->pos[i + self->firstFlame].y) / f2;
             self->vel[i + self->firstFlame].z = (vector->z + vector2->z * f - self->pos[i + self->firstFlame].z) / f2;
             self->state[i + self->firstFlame] = 0;
-            Float f3 = 3.0f * Float(rand()) / 2.1474836e+09f;
-            self->turn[i + self->firstFlame] = 3.0f + 0.3f * Float(i) + f3;
+            f = 3.0f * Float(rand()) / 2.1474836e+09f;
+            self->turn[i + self->firstFlame] = 3.0f + 0.3f * Float(i) + f;
             self->fade[i + self->firstFlame] = 180.0f - 8.0f * Float(i);
             self->hitSize[i] = hitSize;
             self->kind[i] = kind;
@@ -822,76 +816,76 @@ namespace dc::game
         self->chara.vtable->initialize(AddressOf(self, chara));
         self->chara.vtable->loadPackData3(AddressOf(self, chara), readBuffer, file, dataAlloc, self->textureGroup, dataAlloc, 1, 16);
         self->partCount = partCount;
-        for (int chara2 = 0; turn(chara2 < partCount); chara2++)
+        for (int chara = 0; turn(chara < partCount); chara++)
         {
-            CObject_assign(AddressOf(self, charas[chara2]), AddressOf(self, chara));
-            self->charas[chara2].bodyRadius = self->chara.bodyRadius;
-            self->charas[chara2].shopTalkScale = self->chara.shopTalkScale;
-            self->charas[chara2].bodySizeC = self->chara.bodySizeC;
-            self->charas[chara2].rootFrame = self->chara.rootFrame;
-            self->charas[chara2].partFrame = self->chara.partFrame;
-            Float texName1 = asFloat(self->chara.texName1);
+            CObject_assign(AddressOf(self, charas[chara]), AddressOf(self, chara));
+            self->charas[chara].bodyRadius = self->chara.bodyRadius;
+            self->charas[chara].shopTalkScale = self->chara.shopTalkScale;
+            self->charas[chara].bodySizeC = self->chara.bodySizeC;
+            self->charas[chara].rootFrame = self->chara.rootFrame;
+            self->charas[chara].partFrame = self->chara.partFrame;
+            Float texName = asFloat(self->chara.texName1);
             Float texName2 = asFloat(self->chara.texName2);
             Float texName3 = asFloat(self->chara.texName3);
-            self->charas[chara2].texName0 = self->chara.texName0;
-            self->charas[chara2].texName1 = texName1.bits;
-            self->charas[chara2].texName2 = texName2.bits;
-            self->charas[chara2].texName3 = texName3.bits;
-            self->charas[chara2].infoCopy = self->chara.infoCopy;
-            self->charas[chara2].infoSize = self->chara.infoSize;
-            copyBlock(AddressOf(self, charas[chara2].texAnime), AddressOf(self, chara.texAnime), 496, 8);
-            self->charas[chara2].frameData = self->chara.frameData;
-            self->charas[chara2].shadowFrameData = self->chara.shadowFrameData;
-            copyBlock(AddressOf(self, charas[chara2].motion), AddressOf(self, chara.motion), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].motions), AddressOf(self, chara.motions), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
-            self->charas[chara2].motionOverride = self->chara.motionOverride;
-            self->charas[chara2].motionFlags = self->chara.motionFlags;
-            self->charas[chara2].motionNo = self->chara.motionNo;
-            self->charas[chara2].wordC6C = self->chara.wordC6C;
-            self->charas[chara2].motionState = self->chara.motionState;
-            self->charas[chara2].cloths = self->chara.cloths;
-            copyBlock(AddressOf(self, charas[chara2].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
-            self->charas[chara2].clothWind = self->chara.clothWind;
-            self->charas[chara2].lightDim = self->chara.lightDim;
-            self->charas[chara2].tintTarget = self->chara.tintTarget;
-            copyBlock(AddressOf(self, charas[chara2].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
+            self->charas[chara].texName0 = self->chara.texName0;
+            self->charas[chara].texName1 = texName.bits;
+            self->charas[chara].texName2 = texName2.bits;
+            self->charas[chara].texName3 = texName3.bits;
+            self->charas[chara].infoCopy = self->chara.infoCopy;
+            self->charas[chara].infoSize = self->chara.infoSize;
+            copyBlock(AddressOf(self, charas[chara].texAnime), AddressOf(self, chara.texAnime), 496, 8);
+            self->charas[chara].frameData = self->chara.frameData;
+            self->charas[chara].shadowFrameData = self->chara.shadowFrameData;
+            copyBlock(AddressOf(self, charas[chara].motion), AddressOf(self, chara.motion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].motions), AddressOf(self, chara.motions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
+            self->charas[chara].motionOverride = self->chara.motionOverride;
+            self->charas[chara].motionFlags = self->chara.motionFlags;
+            self->charas[chara].motionNo = self->chara.motionNo;
+            self->charas[chara].wordC6C = self->chara.wordC6C;
+            self->charas[chara].motionState = self->chara.motionState;
+            self->charas[chara].cloths = self->chara.cloths;
+            copyBlock(AddressOf(self, charas[chara].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
+            self->charas[chara].clothWind = self->chara.clothWind;
+            self->charas[chara].lightDim = self->chara.lightDim;
+            self->charas[chara].tintTarget = self->chara.tintTarget;
+            copyBlock(AddressOf(self, charas[chara].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
             Float tint = self->chara.tint[1];
             Float tint2 = self->chara.tint[2];
             Float tint3 = self->chara.tint[3];
-            self->charas[chara2].tint[0] = self->chara.tint[0];
-            self->charas[chara2].tint[1] = tint;
-            self->charas[chara2].tint[2] = tint2;
-            self->charas[chara2].tint[3] = tint3;
+            self->charas[chara].tint[0] = self->chara.tint[0];
+            self->charas[chara].tint[1] = tint;
+            self->charas[chara].tint[2] = tint2;
+            self->charas[chara].tint[3] = tint3;
             Float ambientAddG = self->chara.ambientAddG;
             Float ambientAddB = self->chara.ambientAddB;
             Float ambientAlpha = self->chara.ambientAlpha;
-            self->charas[chara2].ambientAddR = self->chara.ambientAddR;
-            self->charas[chara2].ambientAddG = ambientAddG;
-            self->charas[chara2].ambientAddB = ambientAddB;
-            self->charas[chara2].ambientAlpha = ambientAlpha;
-            Float wordCF4 = asFloat(self->chara.wordCF4);
-            Float wordCF8 = asFloat(self->chara.wordCF8);
+            self->charas[chara].ambientAddR = self->chara.ambientAddR;
+            self->charas[chara].ambientAddG = ambientAddG;
+            self->charas[chara].ambientAddB = ambientAddB;
+            self->charas[chara].ambientAlpha = ambientAlpha;
+            Float wordCF = asFloat(self->chara.wordCF4);
+            Float wordCF2 = asFloat(self->chara.wordCF8);
             Float lightScaleMin = self->chara.lightScaleMin;
-            self->charas[chara2].lightScale = self->chara.lightScale;
-            self->charas[chara2].wordCF4 = wordCF4.bits;
-            self->charas[chara2].wordCF8 = wordCF8.bits;
-            self->charas[chara2].lightScaleMin = lightScaleMin;
-            copyBlock(AddressOf(self, charas[chara2].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
-            copyBlock(AddressOf(self, charas[chara2].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
-            self->charas[chara2].footSoundId = self->chara.footSoundId;
-            self->charas[chara2].footSoundOn = self->chara.footSoundOn;
-            self->charas[chara2].footSoundWait = self->chara.footSoundWait;
-            self->charas[chara2].eventsOn = self->chara.eventsOn;
-            copyBlock(AddressOf(self, charas[chara2].events[0]), AddressOf(self, chara.events[0]), 640, 8);
-            copyBlock(AddressOf(self, charas[chara2].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
-            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].motion);
-            self->charas[chara2].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
+            self->charas[chara].lightScale = self->chara.lightScale;
+            self->charas[chara].wordCF4 = wordCF.bits;
+            self->charas[chara].wordCF8 = wordCF2.bits;
+            self->charas[chara].lightScaleMin = lightScaleMin;
+            copyBlock(AddressOf(self, charas[chara].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
+            copyBlock(AddressOf(self, charas[chara].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
+            self->charas[chara].footSoundId = self->chara.footSoundId;
+            self->charas[chara].footSoundOn = self->chara.footSoundOn;
+            self->charas[chara].footSoundWait = self->chara.footSoundWait;
+            self->charas[chara].eventsOn = self->chara.eventsOn;
+            copyBlock(AddressOf(self, charas[chara].events[0]), AddressOf(self, chara.events[0]), 640, 8);
+            copyBlock(AddressOf(self, charas[chara].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
+            self->charas[chara].motionTypes[0] = AddressOf(self, charas[chara].motion);
+            self->charas[chara].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
         }
         self->shotData = shotData;
         if (self->shotData)
@@ -913,76 +907,76 @@ namespace dc::game
         self->chara.vtable->initialize(AddressOf(self, chara));
         self->chara.vtable->loadPackData3(AddressOf(self, chara), dunCharaShotData, text, dataAlloc, textureGroup, dataAlloc, 1, 16);
         self->partCount = partCount;
-        for (int chara2 = 0; turn(chara2 < partCount); chara2++)
+        for (int chara = 0; turn(chara < partCount); chara++)
         {
-            CObject_assign(AddressOf(self, charas[chara2]), AddressOf(self, chara));
-            self->charas[chara2].bodyRadius = self->chara.bodyRadius;
-            self->charas[chara2].shopTalkScale = self->chara.shopTalkScale;
-            self->charas[chara2].bodySizeC = self->chara.bodySizeC;
-            self->charas[chara2].rootFrame = self->chara.rootFrame;
-            self->charas[chara2].partFrame = self->chara.partFrame;
-            Float texName1 = asFloat(self->chara.texName1);
+            CObject_assign(AddressOf(self, charas[chara]), AddressOf(self, chara));
+            self->charas[chara].bodyRadius = self->chara.bodyRadius;
+            self->charas[chara].shopTalkScale = self->chara.shopTalkScale;
+            self->charas[chara].bodySizeC = self->chara.bodySizeC;
+            self->charas[chara].rootFrame = self->chara.rootFrame;
+            self->charas[chara].partFrame = self->chara.partFrame;
+            Float texName = asFloat(self->chara.texName1);
             Float texName2 = asFloat(self->chara.texName2);
             Float texName3 = asFloat(self->chara.texName3);
-            self->charas[chara2].texName0 = self->chara.texName0;
-            self->charas[chara2].texName1 = texName1.bits;
-            self->charas[chara2].texName2 = texName2.bits;
-            self->charas[chara2].texName3 = texName3.bits;
-            self->charas[chara2].infoCopy = self->chara.infoCopy;
-            self->charas[chara2].infoSize = self->chara.infoSize;
-            copyBlock(AddressOf(self, charas[chara2].texAnime), AddressOf(self, chara.texAnime), 496, 8);
-            self->charas[chara2].frameData = self->chara.frameData;
-            self->charas[chara2].shadowFrameData = self->chara.shadowFrameData;
-            copyBlock(AddressOf(self, charas[chara2].motion), AddressOf(self, chara.motion), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].motions), AddressOf(self, chara.motions), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
-            self->charas[chara2].motionOverride = self->chara.motionOverride;
-            self->charas[chara2].motionFlags = self->chara.motionFlags;
-            self->charas[chara2].motionNo = self->chara.motionNo;
-            self->charas[chara2].wordC6C = self->chara.wordC6C;
-            self->charas[chara2].motionState = self->chara.motionState;
-            self->charas[chara2].cloths = self->chara.cloths;
-            copyBlock(AddressOf(self, charas[chara2].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
-            self->charas[chara2].clothWind = self->chara.clothWind;
-            self->charas[chara2].lightDim = self->chara.lightDim;
-            self->charas[chara2].tintTarget = self->chara.tintTarget;
-            copyBlock(AddressOf(self, charas[chara2].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
+            self->charas[chara].texName0 = self->chara.texName0;
+            self->charas[chara].texName1 = texName.bits;
+            self->charas[chara].texName2 = texName2.bits;
+            self->charas[chara].texName3 = texName3.bits;
+            self->charas[chara].infoCopy = self->chara.infoCopy;
+            self->charas[chara].infoSize = self->chara.infoSize;
+            copyBlock(AddressOf(self, charas[chara].texAnime), AddressOf(self, chara.texAnime), 496, 8);
+            self->charas[chara].frameData = self->chara.frameData;
+            self->charas[chara].shadowFrameData = self->chara.shadowFrameData;
+            copyBlock(AddressOf(self, charas[chara].motion), AddressOf(self, chara.motion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].motions), AddressOf(self, chara.motions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
+            self->charas[chara].motionOverride = self->chara.motionOverride;
+            self->charas[chara].motionFlags = self->chara.motionFlags;
+            self->charas[chara].motionNo = self->chara.motionNo;
+            self->charas[chara].wordC6C = self->chara.wordC6C;
+            self->charas[chara].motionState = self->chara.motionState;
+            self->charas[chara].cloths = self->chara.cloths;
+            copyBlock(AddressOf(self, charas[chara].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
+            self->charas[chara].clothWind = self->chara.clothWind;
+            self->charas[chara].lightDim = self->chara.lightDim;
+            self->charas[chara].tintTarget = self->chara.tintTarget;
+            copyBlock(AddressOf(self, charas[chara].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
             Float tint = self->chara.tint[1];
             Float tint2 = self->chara.tint[2];
             Float tint3 = self->chara.tint[3];
-            self->charas[chara2].tint[0] = self->chara.tint[0];
-            self->charas[chara2].tint[1] = tint;
-            self->charas[chara2].tint[2] = tint2;
-            self->charas[chara2].tint[3] = tint3;
+            self->charas[chara].tint[0] = self->chara.tint[0];
+            self->charas[chara].tint[1] = tint;
+            self->charas[chara].tint[2] = tint2;
+            self->charas[chara].tint[3] = tint3;
             Float ambientAddG = self->chara.ambientAddG;
             Float ambientAddB = self->chara.ambientAddB;
             Float ambientAlpha = self->chara.ambientAlpha;
-            self->charas[chara2].ambientAddR = self->chara.ambientAddR;
-            self->charas[chara2].ambientAddG = ambientAddG;
-            self->charas[chara2].ambientAddB = ambientAddB;
-            self->charas[chara2].ambientAlpha = ambientAlpha;
-            Float wordCF4 = asFloat(self->chara.wordCF4);
-            Float wordCF8 = asFloat(self->chara.wordCF8);
+            self->charas[chara].ambientAddR = self->chara.ambientAddR;
+            self->charas[chara].ambientAddG = ambientAddG;
+            self->charas[chara].ambientAddB = ambientAddB;
+            self->charas[chara].ambientAlpha = ambientAlpha;
+            Float wordCF = asFloat(self->chara.wordCF4);
+            Float wordCF2 = asFloat(self->chara.wordCF8);
             Float lightScaleMin = self->chara.lightScaleMin;
-            self->charas[chara2].lightScale = self->chara.lightScale;
-            self->charas[chara2].wordCF4 = wordCF4.bits;
-            self->charas[chara2].wordCF8 = wordCF8.bits;
-            self->charas[chara2].lightScaleMin = lightScaleMin;
-            copyBlock(AddressOf(self, charas[chara2].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
-            copyBlock(AddressOf(self, charas[chara2].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
-            self->charas[chara2].footSoundId = self->chara.footSoundId;
-            self->charas[chara2].footSoundOn = self->chara.footSoundOn;
-            self->charas[chara2].footSoundWait = self->chara.footSoundWait;
-            self->charas[chara2].eventsOn = self->chara.eventsOn;
-            copyBlock(AddressOf(self, charas[chara2].events[0]), AddressOf(self, chara.events[0]), 640, 8);
-            copyBlock(AddressOf(self, charas[chara2].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
-            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].motion);
-            self->charas[chara2].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
+            self->charas[chara].lightScale = self->chara.lightScale;
+            self->charas[chara].wordCF4 = wordCF.bits;
+            self->charas[chara].wordCF8 = wordCF2.bits;
+            self->charas[chara].lightScaleMin = lightScaleMin;
+            copyBlock(AddressOf(self, charas[chara].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
+            copyBlock(AddressOf(self, charas[chara].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
+            self->charas[chara].footSoundId = self->chara.footSoundId;
+            self->charas[chara].footSoundOn = self->chara.footSoundOn;
+            self->charas[chara].footSoundWait = self->chara.footSoundWait;
+            self->charas[chara].eventsOn = self->chara.eventsOn;
+            copyBlock(AddressOf(self, charas[chara].events[0]), AddressOf(self, chara.events[0]), 640, 8);
+            copyBlock(AddressOf(self, charas[chara].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
+            self->charas[chara].motionTypes[0] = AddressOf(self, charas[chara].motion);
+            self->charas[chara].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
         }
         self->shotData = shotData;
         if (self->shotData)
@@ -993,76 +987,76 @@ namespace dc::game
     // CSHOT_EFFECT::ReEntry(BT_SHOT_EFFECT *, CDataAlloc2<1> *): it calls CObject::__as, CopyFrameVu1.
     DC_FUNCTION(0x1ad810, "ReEntry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTP14CDataAlloc2<1>", void, CSHOT_EFFECT_ReEntry, (Pointer<CShotEffect> self, Pointer<BtShotEffect> shotData, int dataAlloc))
     {
-        for (int chara2 = 0; turn(chara2 < self->partCount); chara2++)
+        for (int chara = 0; turn(chara < self->partCount); chara++)
         {
-            CObject_assign(AddressOf(self, charas[chara2]), AddressOf(self, chara));
-            self->charas[chara2].bodyRadius = self->chara.bodyRadius;
-            self->charas[chara2].shopTalkScale = self->chara.shopTalkScale;
-            self->charas[chara2].bodySizeC = self->chara.bodySizeC;
-            self->charas[chara2].rootFrame = self->chara.rootFrame;
-            self->charas[chara2].partFrame = self->chara.partFrame;
-            Float texName1 = asFloat(self->chara.texName1);
+            CObject_assign(AddressOf(self, charas[chara]), AddressOf(self, chara));
+            self->charas[chara].bodyRadius = self->chara.bodyRadius;
+            self->charas[chara].shopTalkScale = self->chara.shopTalkScale;
+            self->charas[chara].bodySizeC = self->chara.bodySizeC;
+            self->charas[chara].rootFrame = self->chara.rootFrame;
+            self->charas[chara].partFrame = self->chara.partFrame;
+            Float texName = asFloat(self->chara.texName1);
             Float texName2 = asFloat(self->chara.texName2);
             Float texName3 = asFloat(self->chara.texName3);
-            self->charas[chara2].texName0 = self->chara.texName0;
-            self->charas[chara2].texName1 = texName1.bits;
-            self->charas[chara2].texName2 = texName2.bits;
-            self->charas[chara2].texName3 = texName3.bits;
-            self->charas[chara2].infoCopy = self->chara.infoCopy;
-            self->charas[chara2].infoSize = self->chara.infoSize;
-            copyBlock(AddressOf(self, charas[chara2].texAnime), AddressOf(self, chara.texAnime), 496, 8);
-            self->charas[chara2].frameData = self->chara.frameData;
-            self->charas[chara2].shadowFrameData = self->chara.shadowFrameData;
-            copyBlock(AddressOf(self, charas[chara2].motion), AddressOf(self, chara.motion), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].motions), AddressOf(self, chara.motions), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
-            self->charas[chara2].motionOverride = self->chara.motionOverride;
-            self->charas[chara2].motionFlags = self->chara.motionFlags;
-            self->charas[chara2].motionNo = self->chara.motionNo;
-            self->charas[chara2].wordC6C = self->chara.wordC6C;
-            self->charas[chara2].motionState = self->chara.motionState;
-            self->charas[chara2].cloths = self->chara.cloths;
-            copyBlock(AddressOf(self, charas[chara2].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
-            self->charas[chara2].clothWind = self->chara.clothWind;
-            self->charas[chara2].lightDim = self->chara.lightDim;
-            self->charas[chara2].tintTarget = self->chara.tintTarget;
-            copyBlock(AddressOf(self, charas[chara2].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
+            self->charas[chara].texName0 = self->chara.texName0;
+            self->charas[chara].texName1 = texName.bits;
+            self->charas[chara].texName2 = texName2.bits;
+            self->charas[chara].texName3 = texName3.bits;
+            self->charas[chara].infoCopy = self->chara.infoCopy;
+            self->charas[chara].infoSize = self->chara.infoSize;
+            copyBlock(AddressOf(self, charas[chara].texAnime), AddressOf(self, chara.texAnime), 496, 8);
+            self->charas[chara].frameData = self->chara.frameData;
+            self->charas[chara].shadowFrameData = self->chara.shadowFrameData;
+            copyBlock(AddressOf(self, charas[chara].motion), AddressOf(self, chara.motion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].motions), AddressOf(self, chara.motions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[chara].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
+            self->charas[chara].motionOverride = self->chara.motionOverride;
+            self->charas[chara].motionFlags = self->chara.motionFlags;
+            self->charas[chara].motionNo = self->chara.motionNo;
+            self->charas[chara].wordC6C = self->chara.wordC6C;
+            self->charas[chara].motionState = self->chara.motionState;
+            self->charas[chara].cloths = self->chara.cloths;
+            copyBlock(AddressOf(self, charas[chara].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
+            self->charas[chara].clothWind = self->chara.clothWind;
+            self->charas[chara].lightDim = self->chara.lightDim;
+            self->charas[chara].tintTarget = self->chara.tintTarget;
+            copyBlock(AddressOf(self, charas[chara].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
             Float tint = self->chara.tint[1];
             Float tint2 = self->chara.tint[2];
             Float tint3 = self->chara.tint[3];
-            self->charas[chara2].tint[0] = self->chara.tint[0];
-            self->charas[chara2].tint[1] = tint;
-            self->charas[chara2].tint[2] = tint2;
-            self->charas[chara2].tint[3] = tint3;
+            self->charas[chara].tint[0] = self->chara.tint[0];
+            self->charas[chara].tint[1] = tint;
+            self->charas[chara].tint[2] = tint2;
+            self->charas[chara].tint[3] = tint3;
             Float ambientAddG = self->chara.ambientAddG;
             Float ambientAddB = self->chara.ambientAddB;
             Float ambientAlpha = self->chara.ambientAlpha;
-            self->charas[chara2].ambientAddR = self->chara.ambientAddR;
-            self->charas[chara2].ambientAddG = ambientAddG;
-            self->charas[chara2].ambientAddB = ambientAddB;
-            self->charas[chara2].ambientAlpha = ambientAlpha;
-            Float wordCF4 = asFloat(self->chara.wordCF4);
-            Float wordCF8 = asFloat(self->chara.wordCF8);
+            self->charas[chara].ambientAddR = self->chara.ambientAddR;
+            self->charas[chara].ambientAddG = ambientAddG;
+            self->charas[chara].ambientAddB = ambientAddB;
+            self->charas[chara].ambientAlpha = ambientAlpha;
+            Float wordCF = asFloat(self->chara.wordCF4);
+            Float wordCF2 = asFloat(self->chara.wordCF8);
             Float lightScaleMin = self->chara.lightScaleMin;
-            self->charas[chara2].lightScale = self->chara.lightScale;
-            self->charas[chara2].wordCF4 = wordCF4.bits;
-            self->charas[chara2].wordCF8 = wordCF8.bits;
-            self->charas[chara2].lightScaleMin = lightScaleMin;
-            copyBlock(AddressOf(self, charas[chara2].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
-            copyBlock(AddressOf(self, charas[chara2].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
-            self->charas[chara2].footSoundId = self->chara.footSoundId;
-            self->charas[chara2].footSoundOn = self->chara.footSoundOn;
-            self->charas[chara2].footSoundWait = self->chara.footSoundWait;
-            self->charas[chara2].eventsOn = self->chara.eventsOn;
-            copyBlock(AddressOf(self, charas[chara2].events[0]), AddressOf(self, chara.events[0]), 640, 8);
-            copyBlock(AddressOf(self, charas[chara2].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
-            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].motion);
-            self->charas[chara2].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
+            self->charas[chara].lightScale = self->chara.lightScale;
+            self->charas[chara].wordCF4 = wordCF.bits;
+            self->charas[chara].wordCF8 = wordCF2.bits;
+            self->charas[chara].lightScaleMin = lightScaleMin;
+            copyBlock(AddressOf(self, charas[chara].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
+            copyBlock(AddressOf(self, charas[chara].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
+            self->charas[chara].footSoundId = self->chara.footSoundId;
+            self->charas[chara].footSoundOn = self->chara.footSoundOn;
+            self->charas[chara].footSoundWait = self->chara.footSoundWait;
+            self->charas[chara].eventsOn = self->chara.eventsOn;
+            copyBlock(AddressOf(self, charas[chara].events[0]), AddressOf(self, chara.events[0]), 640, 8);
+            copyBlock(AddressOf(self, charas[chara].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
+            self->charas[chara].motionTypes[0] = AddressOf(self, charas[chara].motion);
+            self->charas[chara].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
         }
         self->shotData = shotData;
     }

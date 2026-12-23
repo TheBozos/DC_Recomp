@@ -34,17 +34,17 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0xc0);
         Pointer<uint32_t> values2(frame + 0xd0);
         World &w = world();
-        for (int count2 = 0; turn(count2 < 7); count2++)
+        for (int count = 0; turn(count < 7); count++)
         {
-            drawTrushItemFrame->items[count2] = 0;
-            drawTrushItemFrame->counts[count2] = 0;
+            drawTrushItemFrame->items[count] = 0;
+            drawTrushItemFrame->counts[count] = 0;
         }
         if (!CheckItemThrow(AddressOf(drawTrushItemFrame, items[0]), AddressOf(drawTrushItemFrame, counts[0])) && !g_ItemMenuMode->weaponFlag)
             return;
         int itemCategory = itemMenuMode().board.tab;
         copyBytes(values, 0x293470, 12);
         copyBytes(values2, 0x293480, 12);
-        int count2 = values2[itemCategory];
+        int count = values2[itemCategory];
         int y = 126;
         MenuTextureReload(w.menuTexture);
         if (!w.trushStarted)
@@ -61,13 +61,13 @@ namespace dc::game
         }
         if (categoryCount < 3)
         {
-            for (int categoryCounts = 0; turn(categoryCounts < g_ItemMenuMode->categoryCounts[categoryCount]); y += 46, categoryCounts++, count2++)
+            for (int categoryCounts = 0; turn(categoryCounts < g_ItemMenuMode->categoryCounts[categoryCount]); y += 46, categoryCounts++, count++)
             {
                 *intRect2 = {194, 214, 42, 42};
                 *intRect = {312, y, 42, 41};
                 int n2 = n & 255;
                 DrawMenu2DSprite2(w.statusTexture, intRect, intRect2, n2, n2, n2, 128);
-                DrawIconParts(drawTrushItemFrame->items[count2], 316, y + 6, 0, 640, 128, drawTrushItemFrame->counts[count2]);
+                DrawIconParts(drawTrushItemFrame->items[count], 316, y + 6, 0, 640, 128, drawTrushItemFrame->counts[count]);
             }
         }
         w.trushFrame++;
@@ -97,10 +97,9 @@ namespace dc::game
         {
             for (int area = 0; turn(area < 16); area++)
             {
-                Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-                if (nowMonstorUnit->work[i].used[area])
+                if (w.nowMonstorUnit->work[i].used[area])
                 {
-                    Float distVector = DistVector2(AddressOf(nowMonstorUnit, work[i].pos[area]), vector);
+                    Float distVector = DistVector2(AddressOf(w.nowMonstorUnit, work[i].pos[area]), vector);
                     if (distVector <= 1.5f + w.nowMonstorUnit->work[i].radius[area])
                         return 2;
                 }
@@ -203,9 +202,9 @@ namespace dc::game
         memcpy(name, size, size2);
         CTextureManager_DeleteTextureBlock(TexManager, freeCashNo + 56);
         CTextureManager_CleanUpBuffer(TexManager);
-        uint64_t dword10 = cashModelArgs().dword10;
+        uint64_t dword = cashModelArgs().dword10;
         copyBytes(textureFileEntry, 0x27eae0, 16);
-        *value = dword10;
+        *value = dword;
         textureFileEntry->name = name;
         int slot = freeCashNo + 56;
         textureFileEntry->slot = slot;
@@ -222,14 +221,12 @@ namespace dc::game
     // CMainItemModel::DeleteModel(int): it calls printf.
     DC_FUNCTION(0x1d4770, "DeleteModel__14CMainItemModelFi", void, CMainItemModel_DeleteModel, (Pointer<CMainItemModel> self, int cashe))
     {
-        int cashes = self->cashes[cashe];
-        self->cashRefs[cashes]--;
-        int cashes2 = self->cashes[cashe];
-        if (self->cashRefs[cashes2] <= 0)
+        self->cashRefs[self->cashes[cashe]]--;
+        if (self->cashRefs[self->cashes[cashe]] <= 0)
         {
-            self->cashFrames[cashes2] = nullptr;
+            self->cashFrames[self->cashes[cashe]] = nullptr;
             self->cashRefs[self->cashes[cashe]] = 0;
-            printf(0x29ce88 /* "remove !!\n" */, AddressOf(self, cashFrames[cashes]), AddressOf(self, cashFrames[cashe]));
+            printf(0x29ce88 /* "remove !!\n" */, AddressOf(self, cashFrames[self->cashes[cashe]]), AddressOf(self, cashFrames[cashe]));
         }
         self->states[cashe] = -1;
         self->cashes[cashe] = -1;
@@ -247,8 +244,7 @@ namespace dc::game
         CFrame_SetPosition2(itemModelFrame, 0.0f, 0.0f, 0.0f);
         CFrame_SetRotation(itemModelFrame, 1.5707964f, 0.0f, 0.0f);
         self->cashes[freeModelNo] = self->cashes[cashe];
-        int cashes = self->cashes[cashe];
-        self->cashRefs[cashes]++;
+        self->cashRefs[self->cashes[cashe]]++;
         printf(0x29cea0 /* "code = %d, lock = %d\n" */, freeModelNo, self->cashRefs[self->cashes[cashe]]);
         return freeModelNo;
     }

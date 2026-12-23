@@ -19,13 +19,13 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kPrintf = 0x104698, kFlushCache = 0x1145a0, kReserve = 0x1278a0, kNewArray = 0x127b90,
-                           kNew = 0x127b80, kConstructArray = 0x122400, kFrameCtor = 0x12a260, kMemcmp = 0x103318,
-                           kSetScale = 0x127f50, kRotate = 0x128dc0, kSetPosition = 0x127e80, kStrcpy = 0x105568,
-                           kSetTransMatrix = 0x128560, kSetFrameAttr = 0x125ef0, kSetParent = 0x128080,
-                           kCreateBBox = 0x1274e0, kFrameNameComp = 0x1286e0, kCreateVisual = 0x126770,
-                           kSetVisual = 0x12a210, kMdtCtor = 0x134fb0, kVisualCtor = 0x134f00, kAlign64 = 0x127980,
-                           kShadowMdt = 0x136530, kArrangeShadow = 0x126b30, kMdt = 0x135aa0, kMemcpy = 0x1033b0;
+        constexpr uint32_t kPrintf = printf.address, kFlushCache = FlushCache.address, kReserve = CDataAlloc2_1_Alloc.address, kNewArray = operator_new_array.address,
+                           kNew = operator_new.address, kConstructArray = game_construct_new_array.address, kFrameCtor = CFrameVu1_construct.address, kMemcmp = memcmp.address,
+                           kSetScale = CFrame_SetScale2.address, kRotate = CFrame_SetRotation.address, kSetPosition = CFrame_SetPosition2.address, kStrcpy = strcpy.address,
+                           kSetTransMatrix = CFrame_SetTransMatrix.address, kSetFrameAttr = SetFrameAttr.address, kSetParent = CFrame_SetParent.address,
+                           kCreateBBox = CreateBBox.address, kFrameNameComp = FrameNameComp.address, kCreateVisual = CreateVisual.address,
+                           kSetVisual = CFrameVu1_SetVisual.address, kMdtCtor = CVisualMDTVu1_construct.address, kVisualCtor = CVisualVu1_construct.address, kAlign64 = CDataAlloc2_1_Align64.address,
+                           kShadowMdt = CVisualShadow_CreateVUdataShadow.address, kArrangeShadow = ArrangeShadowMDT.address, kMdt = CVisualVu1_CreateVUdataFromMDT.address, kMemcpy = memcpy.address;
         constexpr uint32_t kFrameSize = 0x270;
 
     }
@@ -348,7 +348,7 @@ namespace dc::game
             return 0;
         int n1_Alloc = CDataAlloc2_1_Alloc(dataAlloc, uint32_t(frameCount * 624) >> 4);
         uint64_t frameCount2 = uint64_t(mdsHeader->frameCount);
-        Pointer<CFrameVu1> frames(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), 0x12a260, 0, 624, frameCount2));
+        Pointer<CFrameVu1> frames(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), CFrameVu1_construct.address, 0, 624, frameCount2));
         for (int index = 0; turn(uint32_t(index) < mdsHeader->frameCount); index++)
         {
             Pointer<MdsFrameEntry> mdsFrameEntry = mdsHeader2.as<MdsFrameEntry>();

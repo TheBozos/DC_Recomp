@@ -91,15 +91,15 @@ namespace dc::game
         edNPCBuffer().used = 0;
         SetPacketReadBuffer(30000, 140000);
         ePartsInfoBuff().used = 0;
-        w.edAreas = game_construct_new_array(operator_new_array(33168, CDataAlloc2_1_Alloc(EtcDataBuffer, 2076)), 0x170220, 0, 8288, 4);
+        w.edAreas = game_construct_new_array(operator_new_array(33168, CDataAlloc2_1_Alloc(EtcDataBuffer, 2076)), CEditArea_construct.address, 0, 8288, 4);
         Pointer<CEditGround> operator_new2(operator_new(0x20960, CDataAlloc2_1_Alloc(EtcDataBuffer, 8343)));
         if (operator_new2)
             operator_new2 = CEditGround_construct(operator_new2);
         w.editGround = operator_new2;
-        w.edBuildParts = Pointer<CMapParts>(game_construct_new_array(operator_new_array(16144, CDataAlloc2_1_Alloc(EtcDataBuffer, 1009)), 0x19a960, 0, 672, 24));
-        w.edVillagers = Pointer<CCharacter>(game_construct_new_array(operator_new_array(18128, CDataAlloc2_1_Alloc(EtcDataBuffer, 1136)), 0x143530, 0, 4528, 4));
-        w.edParts23 = game_construct_new_array(operator_new_array(10768, CDataAlloc2_1_Alloc(EtcDataBuffer, 688)), 0x19a960, 0, 672, 16);
-        w.edParts1 = game_construct_new_array(operator_new_array(4048, CDataAlloc2_1_Alloc(EtcDataBuffer, 258)), 0x19a960, 0, 672, 6);
+        w.edBuildParts = Pointer<CMapParts>(game_construct_new_array(operator_new_array(16144, CDataAlloc2_1_Alloc(EtcDataBuffer, 1009)), CMapParts_construct.address, 0, 672, 24));
+        w.edVillagers = Pointer<CCharacter>(game_construct_new_array(operator_new_array(18128, CDataAlloc2_1_Alloc(EtcDataBuffer, 1136)), CCharacter_construct.address, 0, 4528, 4));
+        w.edParts23 = game_construct_new_array(operator_new_array(10768, CDataAlloc2_1_Alloc(EtcDataBuffer, 688)), CMapParts_construct.address, 0, 672, 16);
+        w.edParts1 = game_construct_new_array(operator_new_array(4048, CDataAlloc2_1_Alloc(EtcDataBuffer, 258)), CMapParts_construct.address, 0, 672, 6);
         MGSetRenderInfo(800.0f, 10.0f, Float(65535));
         GetEditDataDir(editDataDir);
         strcat(editDataDir, "mapinfo.cfb");

@@ -3053,7 +3053,7 @@ namespace dc::game
     DC_FUNCTION(0x1e8370, "ShopPersonDraw__Fi", void, ShopPersonDraw, (int shopId))
     {
         MenuTextureReload(shopMenu().keeperBlock);
-        MenuPolygonDraw(128, 0x1e82b0);
+        MenuPolygonDraw(128, LocalShopPersonDraw.address);
     }
 
     // ShopMasterVectorSet(int): it calls CCamera::GetPos, sceVu0CopyVector, CObject::GetRotation, sceVu0SubVector,

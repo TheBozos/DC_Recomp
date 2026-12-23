@@ -172,7 +172,7 @@ namespace dc::game
             w.nextMapNo = -1;
             while (turn(check_now_loading() == 0))
                 ;
-            MGInitVSyncCallBack(0x140f30); // PlayTimeCount
+            MGInitVSyncCallBack(PlayTimeCount.address);
             sceGsSyncV();
             Pointer<CSaveData>(w.saveDataPtr)->mapNo = w.mapNo;
         }
@@ -411,7 +411,7 @@ namespace dc::game
             do
             {
                 native(call, [&] { runFrame(answer, skipRush, call.sp() + 0x70); });
-                if (call.callGuest(8, 0x12d100, 0x141b4c)) // MGEndFrame
+                if (call.callGuest(8, MGEndFrame.address, 0x141b4c))
                     return;
             frameEnded:
                 native(call, [&] {
@@ -420,7 +420,7 @@ namespace dc::game
                 });
             } while (answer == 0);
             native(call, [] { MGBeginFrame(); });
-            if (call.callGuest(8, 0x12d100, 0x141bcc)) // MGEndFrame
+            if (call.callGuest(8, MGEndFrame.address, 0x141bcc))
                 return;
         modeEnded:
             native(call, [] {

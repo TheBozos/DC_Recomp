@@ -2460,7 +2460,7 @@ namespace dc::game
     DC_FUNCTION(0x143680, "__ct__12CSHOT_EFFECTFv", Pointer<CShotEffect>, CSHOT_EFFECT_construct, (Pointer<CShotEffect> self))
     {
         CCharacter_construct(AddressOf(self, chara));
-        game_construct_array(AddressOf(self, charas[0]), 0x143530, 0, 4528, 8);
+        game_construct_array(AddressOf(self, charas[0]), CCharacter_construct.address, 0, 4528, 8);
         return self;
     }
 

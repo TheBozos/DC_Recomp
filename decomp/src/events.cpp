@@ -1291,7 +1291,7 @@ namespace dc::game
             call.open(0x60, saves);
             native(call, beforeWait);
             call.ctx->r[4].sd[0] = static_cast<int32_t>(world().oldVCount);
-            if (call.callGuest(8, 0x12d070, 0x12d494)) // WaitVSync
+            if (call.callGuest(8, WaitVSync.address, 0x12d494))
                 return;
         }
         native(call, afterWait);

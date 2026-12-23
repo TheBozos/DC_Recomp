@@ -293,7 +293,7 @@ namespace dc::game::functions
     inline constexpr Function<0x123f00, Float(Float angle)> Cosf{}; // Cosf__Ff
     inline constexpr Function<0x123f30, void(Address self, int steps)> CCamera_Step{}; // Step__7CCameraFi
     inline constexpr Function<0x124210, void(Address self)> CCamera_Stay{}; // Stay__7CCameraFv
-    inline constexpr Function<0x124260, void(Address self, Address Address, Float x, Float y, Float z)> CCamera_SetPos2{}; // SetPos__7CCameraFP6CFramefff
+    inline constexpr Function<0x124260, void(Address self, Address unused, Float x, Float y, Float z)> CCamera_SetPos2{}; // SetPos__7CCameraFP6CFramefff
     inline constexpr Function<0x124290, void(Address self, Address xyz)> CCamera_SetPos{}; // SetPos__7CCameraFPf
     inline constexpr Function<0x1242d0, void(Address self, Address frame, Float x, Float y, Float z)> CCamera_SetNextPos{}; // SetNextPos__7CCameraFP6CFramefff
     inline constexpr Function<0x1242f0, void(Address self, Address frame, Float nextRefX, Float nextRefY, Float nextRefZ)> CCamera_SetRef3{}; // SetRef__7CCameraFP6CFramefff
@@ -544,8 +544,8 @@ namespace dc::game::functions
     inline constexpr Function<0x133bb0, int(Address name, Address dummyName, Address out, Address out2, Address out3)> GetDummyInfo{}; // GetDummyInfo__FPcPcPiPiPi
     inline constexpr Function<0x133d30, void(Address self, int onlySlot, Address readBuffer)> CTextureManager_LoadTextureBlock{}; // LoadTextureBlock__15CTextureManagerFiPUi
     inline constexpr Function<0x133d60, void(Address self, int onlySlot, Address defaultLoadList, Address readBuffer)> CTextureManager_LoadTextureBlock3{}; // LoadTextureBlock__15CTextureManagerFiP16LOADTEXTURE_INFOPUi
-    inline constexpr Function<0x133f20, int(Address self, int onlySlot, Address textureFileEntry)> CTextureManager_LoadTextureBlock2{}; // LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2
-    inline constexpr Function<0x1340c0, int(Address self, int slot, Address textureFileEntry)> CTextureManager_LoadTextureBlockEX{}; // LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2
+    inline constexpr Function<0x133f20, int(Address self, int onlySlot, Address files)> CTextureManager_LoadTextureBlock2{}; // LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2
+    inline constexpr Function<0x1340c0, int(Address self, int slot, Address files)> CTextureManager_LoadTextureBlockEX{}; // LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2
     inline constexpr Function<0x134260, void(Address self, Address defaultLoadList)> CTextureManager_EnterTextureFile{}; // EnterTextureFile__15CTextureManagerFP16LOADTEXTURE_INFO
     inline constexpr Function<0x134270, void(int width, int height, Address source, Address converted)> PageConv8to32{}; // PageConv8to32__FiiPUcPUc
     inline constexpr Function<0x134490, void(Address source, Address out)> BlockConv8to32{}; // BlockConv8to32__FPUcPUc

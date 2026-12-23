@@ -35,7 +35,7 @@ namespace dc::game
         static constexpr int kChannelsClear[] = {0, 0x1ce8298, 0x1ce8318, 0x1ce8398, 0x1ce8498, 0x1ce8418,
             0x1ce8518, 0x1ce8598};
         static constexpr int kChannelsSize[] = {0x5010, 0x7d010, 0x7d010, 0x16e900, 0x16e900, 0x16e900, 0x18ae20,
-            0x1b6d40};
+            CMotionModel_Draw.address};
         if (!w.csoundStarted)
         {
             w.csoundFirstWord = 0;

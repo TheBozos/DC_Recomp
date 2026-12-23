@@ -325,6 +325,8 @@ namespace dc::decomp
     template <uint32_t Address, typename R, typename... P>
     struct Variadic<Address, R(P...)>
     {
+        static constexpr uint32_t address = Address;
+
         template <typename... A>
         R operator()(std::type_identity_t<P>... p, A... a) const
         {
@@ -338,6 +340,8 @@ namespace dc::decomp
     template <uint32_t Address, typename R, typename... P>
     struct Function<Address, R(P...)>
     {
+        static constexpr uint32_t address = Address;   // to hand the routine itself to another one
+
         R operator()(std::type_identity_t<P>... p) const
         {
             return callWith<true, R, P...>(Address, p...);

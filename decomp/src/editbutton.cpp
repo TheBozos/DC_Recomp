@@ -196,7 +196,7 @@ namespace dc::game
     // button, the kind, the buttons pressed, done, shown, late) and its state (world.h: eb...).
     namespace
     {
-        constexpr uint32_t kMotions = 0x266b90, kKeys = 0x1d18f70, kPad = 0x1cbc540, kFptosi = 0x1110b0;
+        constexpr uint32_t kMotions = 0x266b90, kKeys = 0x1d18f70, kPad = 0x1cbc540, kFptosi = fptosi.address;
 
     }
 

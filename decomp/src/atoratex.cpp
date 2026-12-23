@@ -20,7 +20,7 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kTextures = 0x1c75870, kGetTexture = 0x1312d0, kTown = 0x1da80dc;
+        constexpr uint32_t kTextures = 0x1c75870, kGetTexture = CTextureManager_GetTexture2.address, kTown = 0x1da80dc;
 
     }
 

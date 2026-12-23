@@ -35,7 +35,7 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kWait = 0x153f70, kSetDataBuffer = 0x125a90, kAlloc = 0x1278a0, kCamera = 0x1e095e0,
+        constexpr uint32_t kWait = wait_now_loading_vsync.address, kSetDataBuffer = SetDataBuffer.address, kAlloc = CDataAlloc2_1_Alloc.address, kCamera = 0x1e095e0,
                            kFade = 0x1e0e5b0;
 
     }

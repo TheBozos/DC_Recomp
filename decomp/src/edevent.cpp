@@ -47,9 +47,9 @@ namespace dc::game
             CObject_construct2(chara, 1.0f);
             chara->vtable = CCharacterVtable;
             CTextureAnime_construct2(AddressOf(chara, texAnime), 0, 0);
-            game_construct_array(AddressOf(chara, motions), 0x143610, 0, 128, 8);
-            game_construct_array(AddressOf(chara, shadowMotions), 0x143610, 0, 128, 8);
-            game_construct_array(AddressOf(chara, pointLights[0]), 0x156b60, 0, 48, 2);
+            game_construct_array(AddressOf(chara, motions), MotionParam_construct.address, 0, 128, 8);
+            game_construct_array(AddressOf(chara, shadowMotions), MotionParam_construct.address, 0, 128, 8);
+            game_construct_array(AddressOf(chara, pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
             chara->vtable->initialize(chara);
             w.edEventPolyMade = 1;
         }

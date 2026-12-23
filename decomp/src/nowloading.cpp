@@ -123,7 +123,7 @@ namespace dc::game
         w.loadingLogoCount = 0;
         w.loadingEnd = 0;
         w.loadingVSyncEnd = 1;
-        MGInitVSyncCallBack(0x154320);
+        MGInitVSyncCallBack(VSyncCallBack_Load.address);
     }
     DC_WAITS(0x153fc0);
 

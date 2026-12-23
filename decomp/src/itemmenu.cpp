@@ -1988,7 +1988,7 @@ namespace dc::game
             {
                 MenuTextureReload(world().menuWeaponModel);
                 MGSetWindowRect2(Rect(x + 130, 93, 118, 63));
-                MenuPolygonDraw(alpha, 0x206ab0);
+                MenuPolygonDraw(alpha, MenuCharaPolyDraw.address);
                 MGSetWindowRect();
                 spriteRgba6->blue = 128;
                 spriteRgba6->green = 128;

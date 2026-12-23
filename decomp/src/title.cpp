@@ -677,23 +677,23 @@ namespace dc::game
     // destructors registered), the title's mode 0.
     DC_OVERLAY_FUNCTION(title, 0x1de1860, "__sinit_title.cpp", void, __sinit_title_cpp, ())
     {
-        game_register_global_object(CCamera_construct(Camera, 4.0f).address, 0x124770, 0x1e51610);
-        game_register_global_object(CCameraFollow_construct(FCamera, 60.0f, 20.0f, 0.0f, 4.0f).address, 0x124c80, 0x1e518e0);
+        game_register_global_object(CCamera_construct(Camera, 4.0f).address, CCamera_destroy.address, 0x1e51610);
+        game_register_global_object(CCameraFollow_construct(FCamera, 60.0f, 20.0f, 0.0f, 4.0f).address, CCameraFollow_destroy.address, 0x1e518e0);
         CObject_construct2(Cloud_2, 1.0f);
         titleCloud().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Cloud_2, texAnime), 0, 0);
-        game_construct_array(AddressOf(Cloud_2, motions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Cloud_2, shadowMotions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Cloud_2, pointLights[0]), 0x156b60, 0, 48, 2);
+        game_construct_array(AddressOf(Cloud_2, motions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(Cloud_2, shadowMotions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(Cloud_2, pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
         titleCloud().vtable->initialize(Cloud_2);
         CObject_construct2(Logo, 1.0f);
         titleLogo().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Logo, texAnime), 0, 0);
-        game_construct_array(AddressOf(Logo, motions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Logo, shadowMotions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Logo, pointLights[0]), 0x156b60, 0, 48, 2);
+        game_construct_array(AddressOf(Logo, motions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(Logo, shadowMotions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(Logo, pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
         titleLogo().vtable->initialize(Logo);
-        game_construct_array(Spark, 0x143530, 0, 4528, 9);
+        game_construct_array(Spark, CCharacter_construct.address, 0, 4528, 9);
         world().titleMode = 0;
         CFade->level = 0;
         CSprite_construct(g_CSprite);

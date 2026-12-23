@@ -594,7 +594,7 @@ namespace dc::game
         mgZeroMatrix().m22 = 0.0f;
         mgZeroMatrix().m33 = 0.0f;
         CreateSinTable();
-        at_113de8(0x12c170);
+        at_113de8(VSyncCallBack.address);
         w.vsyncCallback = 0;
         w.vcount = 0;
     }

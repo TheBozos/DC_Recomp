@@ -136,7 +136,7 @@ namespace dc::game
     DC_FUNCTION(0x22b1b0, "DrawItemPolygonView__Fv", void, DrawItemPolygonView, ())
     {
         MenuTextureReload(world().itemMenuTexBlock);
-        MenuPolygonDraw(128, 0x22af40);
+        MenuPolygonDraw(128, LocalDrawItemPolygonView.address);
     }
 
     // int DebugItemGetKey(): the debug item list's keys. The select (0x1DA8FC0, 320 items, 64 a page at 0x1DA8FC4)

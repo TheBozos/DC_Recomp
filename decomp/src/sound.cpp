@@ -30,10 +30,10 @@ namespace dc::game
             int32_t World::*bgTo;
             uint32_t name, getFile, setFile;
         };
-        constexpr Bank kBgm{&World::bgmNo, &World::bgmBgNo, &World::bgmBgTo, 0x1cfb490, 0x159790, 0x159810};
-        constexpr Bank kSet{&World::sndSetNo, &World::sndSetBgNo, &World::sndSetBgTo, 0x1cfb4b0, 0x15a240, 0x15a2c0};
-        constexpr Bank kVoice{&World::sndVoiceNo, &World::sndVoiceBgNo, &World::sndVoiceBgTo, 0x1cfb4d0, 0x15b310,
-                              0x15b390};
+        constexpr Bank kBgm{&World::bgmNo, &World::bgmBgNo, &World::bgmBgTo, 0x1cfb490, GetBGMFile.address, SetBGMFile.address};
+        constexpr Bank kSet{&World::sndSetNo, &World::sndSetBgNo, &World::sndSetBgTo, 0x1cfb4b0, GetSoundFile.address, SetSoundFile.address};
+        constexpr Bank kVoice{&World::sndVoiceNo, &World::sndVoiceBgNo, &World::sndVoiceBgTo, 0x1cfb4d0, GetVoiceFile.address,
+                              SetVoiceFile.address};
 
     }
 

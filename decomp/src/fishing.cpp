@@ -261,7 +261,7 @@ namespace dc::game
     {
         World &w = world();
         w.fishDrawAll = spot != 3;
-        w.fishingFish = Pointer<CFish>(game_construct_new_array(operator_new_array(0xd870, CDataAlloc2_1_Alloc(alloc, 0xd8c)), 0x1a8dc0, 0, 0x2410, 6));
+        w.fishingFish = Pointer<CFish>(game_construct_new_array(operator_new_array(0xd870, CDataAlloc2_1_Alloc(alloc, 0xd8c)), CFish_construct.address, 0, 0x2410, 6));
         w.fishingTextureGroup = textureGroup;
         w.fishingFishCount = spot == 0 || spot == 4 ? 4 : 5;
         // The rare fish: one draw in so many, by the time of day.
@@ -1873,16 +1873,16 @@ namespace dc::game
         CObject_construct2(AddressOf(self, firstModel), 1.0f);
         self->firstModel.vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(self, firstModel.texAnime), 0, 0);
-        game_construct_array(AddressOf(self, firstModel.motions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, firstModel.shadowMotions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, firstModel.pointLights[0]), 0x156b60, 0, 48, 2);
+        game_construct_array(AddressOf(self, firstModel.motions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, firstModel.shadowMotions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, firstModel.pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
         self->firstModel.vtable->initialize(AddressOf(self, firstModel));
         CObject_construct2(AddressOf(self, secondModel), 1.0f);
         self->secondModel.vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(self, secondModel.texAnime), 0, 0);
-        game_construct_array(AddressOf(self, secondModel.motions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, secondModel.shadowMotions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, secondModel.pointLights[0]), 0x156b60, 0, 48, 2);
+        game_construct_array(AddressOf(self, secondModel.motions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, secondModel.shadowMotions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, secondModel.pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
         self->secondModel.vtable->initialize(AddressOf(self, secondModel));
         CFish_Initialize(self);
         return self;

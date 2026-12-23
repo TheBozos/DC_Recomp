@@ -508,7 +508,7 @@ namespace dc::game
     }
 
     // int CTextureManager::LoadTextureBlockEX(int, LOADTEXTURE_INFO2 *): a block loaded from a list of files.
-    DC_FUNCTION(0x1340c0, "LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlockEX, (Pointer<CTextureManager> self, int slot, Pointer<TextureFileEntry> textureFileEntry))
+    DC_FUNCTION(0x1340c0, "LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlockEX, (Pointer<CTextureManager> self, int slot, Pointer<TextureFileEntry> files))
     {
         Frame<0xe0> frame;
         Pointer<LoadTextureBlockEXFrame> loadTextureBlockEXFrame(frame + 0x0);
@@ -518,6 +518,7 @@ namespace dc::game
             if (slot < 0 || slot == slot2)
             {
                 int flag = 0;
+                Pointer<TextureFileEntry> textureFileEntry = files;
                 for (;; loopTurned())
                 {
                     Pointer<uint8_t> name2(textureFileEntry->name);
@@ -585,7 +586,7 @@ namespace dc::game
     }
 
     // int CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO2 *): a block loaded from a list of files.
-    DC_FUNCTION(0x133f20, "LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlock2, (Pointer<CTextureManager> self, int onlySlot, Pointer<TextureFileEntry> textureFileEntry))
+    DC_FUNCTION(0x133f20, "LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlock2, (Pointer<CTextureManager> self, int onlySlot, Pointer<TextureFileEntry> files))
     {
         Frame<0xe0> frame;
         Pointer<LoadTextureBlock2Frame> loadTextureBlock2Frame(frame + 0x0);
@@ -595,6 +596,7 @@ namespace dc::game
             if (onlySlot < 0 || onlySlot == slot)
             {
                 int flag = 0;
+                Pointer<TextureFileEntry> textureFileEntry = files;
                 for (;; loopTurned())
                 {
                     Pointer<uint8_t> name2(textureFileEntry->name);

@@ -28,9 +28,9 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kPad = 0x1cbc540, kWind = 0x1d1b520, kGetNowTime = 0x157bd0, kSetNowTime = 0x157bc0,
-                           kAddNowTime = 0x157be0, kEdGetTime = 0x187e60, kCos = 0x11d6b0, kSin = 0x11d8a0,
-                           kDown2 = 0x12b8b0, kOn2 = 0x12b840, kFrameOnOff = 0x17dd40;
+        constexpr uint32_t kPad = 0x1cbc540, kWind = 0x1d1b520, kGetNowTime = CSaveData_GetNowTime.address, kSetNowTime = CSaveData_SetNowTime.address,
+                           kAddNowTime = CSaveData_AddNowTime.address, kEdGetTime = EdGetTime.address, kCos = cosf.address, kSin = sinf.address,
+                           kDown2 = CGamePad_Down2.address, kOn2 = CGamePad_On2.address, kFrameOnOff = FrameOnOff.address;
     }
 
     // void MainEditMode(): sp + 0x60 the map's wind vector, sp + 0x70 the wind's direction, sp + 0x80 / + 0x90 the

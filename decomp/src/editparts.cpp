@@ -2737,9 +2737,9 @@ namespace dc::game
     // CEditGround::CEditGround(): it calls __construct_array, CEditGround::Initialize.
     DC_FUNCTION(0x1a59f0, "__ct__11CEditGroundFv", Pointer<CEditGround>, CEditGround_construct, (Pointer<CEditGround> self))
     {
-        game_construct_array(AddressOf(self, parts[0]), 0x19a960, 0, 672, 128);
-        game_construct_array(AddressOf(self, waters[0]), 0x1a5ae0, 0, 944, 4);
-        game_construct_array(AddressOf(self, moreParts[0]), 0x19a960, 0, 672, 64);
+        game_construct_array(AddressOf(self, parts[0]), CMapParts_construct.address, 0, 672, 128);
+        game_construct_array(AddressOf(self, waters[0]), CGroundWater_construct.address, 0, 944, 4);
+        game_construct_array(AddressOf(self, moreParts[0]), CMapParts_construct.address, 0, 672, 64);
         self->groundModelState = 0;
         self->peoplePoints[0] = nullptr;
         self->cursorModels[1] = nullptr;

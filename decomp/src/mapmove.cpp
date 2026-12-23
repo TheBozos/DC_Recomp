@@ -919,7 +919,7 @@ namespace dc::game
     DC_FUNCTION(0x20a3e0, "DrawWorldMap__Fi", void, DrawWorldMap, (int alpha))
     {
         MenuTextureReload(world().menuMove.argument);
-        MenuPolygonDraw(alpha, 0x20a370);
+        MenuPolygonDraw(alpha, LocalDrawWorldMap.address);
     }
 
     // MenuDataSwap(MAP_JUMP_COMPARE *, MAP_JUMP_COMPARE *): it calls memcpy.

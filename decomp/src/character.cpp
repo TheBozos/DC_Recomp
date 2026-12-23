@@ -374,9 +374,9 @@ namespace dc::game
         CTextureAnime_construct(AddressOf(self, texAnime));
         MotionParam_construct(AddressOf(self, motion));
         MotionParam_construct(AddressOf(self, shadowMotion));
-        game_construct_array(AddressOf(self, motions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, shadowMotions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, pointLights[0]), 0x156b60, 0, 48, 2);
+        game_construct_array(AddressOf(self, motions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, shadowMotions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
         self->vtable->initialize(self);
     }
 
@@ -620,9 +620,9 @@ namespace dc::game
         CObject_construct2(self, 1.0f);
         self->vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(self, texAnime), 0, 0);
-        game_construct_array(AddressOf(self, motions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, shadowMotions), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, pointLights[0]), 0x156b60, 0, 48, 2);
+        game_construct_array(AddressOf(self, motions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, shadowMotions), MotionParam_construct.address, 0, 128, 8);
+        game_construct_array(AddressOf(self, pointLights[0]), CFakePointLight_construct.address, 0, 48, 2);
         self->vtable->initialize(self);
         self->vtable = CNPCharacterVtable.as<CCharacterVtbl>();
         self->vtable->initialize(self);

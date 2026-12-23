@@ -1164,7 +1164,7 @@ namespace dc::game
                 nPCharacter = EdVillager + i;
                 npcCollisionOf = g_EdEventInfo->npcCollisionOf[i];
                 if (!CNPCharacter_CheckDraw(nPCharacter))
-                    goto L1;
+                    continue;
                 nPCharacter->vtable->getPositionPtr(nPCharacter, position);
                 npcFootSoundOf = g_EdEventInfo->npcFootSoundOf[i];
             }
@@ -1218,8 +1218,6 @@ namespace dc::game
                     interiorChara2->vtable->setPositionPtr(interiorChara2, position);
                 }
             }
-        L1:
-            ;
         }
     }
 

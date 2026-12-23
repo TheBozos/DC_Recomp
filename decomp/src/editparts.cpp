@@ -1016,30 +1016,27 @@ namespace dc::game
         }
         if (i == 2)
         {
-            if (!setRiverPartsFrame->linked[0] || !setRiverPartsFrame->linked[2])
+            if ((setRiverPartsFrame->linked[0] && setRiverPartsFrame->linked[2]) || (setRiverPartsFrame->linked[1] && setRiverPartsFrame->linked[3]))
             {
-                if (!setRiverPartsFrame->linked[1] || !setRiverPartsFrame->linked[3])
-                {
-                    n = 1;
-                    if (setRiverPartsFrame->linked[1] && setRiverPartsFrame->linked[2])
-                        n2 = 3;
-                    if (setRiverPartsFrame->linked[2] && setRiverPartsFrame->linked[3])
-                        n2 = 2;
-                    if (setRiverPartsFrame->linked[3] && setRiverPartsFrame->linked[0])
-                        n2 = 1;
-                    if (!setRiverPartsFrame->linked[0] || !setRiverPartsFrame->linked[1])
-                        goto L1;
+                n = 2;
+                if (setRiverPartsFrame->linked[0])
                     n2 = 0;
-                    goto L1;
-                }
+                if (setRiverPartsFrame->linked[1])
+                    n2 = 1;
             }
-            n = 2;
-            if (setRiverPartsFrame->linked[0])
-                n2 = 0;
-            if (setRiverPartsFrame->linked[1])
-                n2 = 1;
+            else
+            {
+                n = 1;
+                if (setRiverPartsFrame->linked[1] && setRiverPartsFrame->linked[2])
+                    n2 = 3;
+                if (setRiverPartsFrame->linked[2] && setRiverPartsFrame->linked[3])
+                    n2 = 2;
+                if (setRiverPartsFrame->linked[3] && setRiverPartsFrame->linked[0])
+                    n2 = 1;
+                if (setRiverPartsFrame->linked[0] && setRiverPartsFrame->linked[1])
+                    n2 = 0;
+            }
         }
-    L1:
         if (i == 1)
         {
             n = 6;
@@ -1095,30 +1092,27 @@ namespace dc::game
         }
         if (i == 2)
         {
-            if (!setRoadPartsFrame->linked[0] || !setRoadPartsFrame->linked[2])
+            if ((setRoadPartsFrame->linked[0] && setRoadPartsFrame->linked[2]) || (setRoadPartsFrame->linked[1] && setRoadPartsFrame->linked[3]))
             {
-                if (!setRoadPartsFrame->linked[1] || !setRoadPartsFrame->linked[3])
-                {
-                    n = 1;
-                    if (setRoadPartsFrame->linked[1] && setRoadPartsFrame->linked[2])
-                        n2 = 0;
-                    if (setRoadPartsFrame->linked[2] && setRoadPartsFrame->linked[3])
-                        n2 = 3;
-                    if (setRoadPartsFrame->linked[3] && setRoadPartsFrame->linked[0])
-                        n2 = 2;
-                    if (!setRoadPartsFrame->linked[0] || !setRoadPartsFrame->linked[1])
-                        goto L1;
+                n = 2;
+                if (setRoadPartsFrame->linked[0])
+                    n2 = 0;
+                if (setRoadPartsFrame->linked[1])
                     n2 = 1;
-                    goto L1;
-                }
             }
-            n = 2;
-            if (setRoadPartsFrame->linked[0])
-                n2 = 0;
-            if (setRoadPartsFrame->linked[1])
-                n2 = 1;
+            else
+            {
+                n = 1;
+                if (setRoadPartsFrame->linked[1] && setRoadPartsFrame->linked[2])
+                    n2 = 0;
+                if (setRoadPartsFrame->linked[2] && setRoadPartsFrame->linked[3])
+                    n2 = 3;
+                if (setRoadPartsFrame->linked[3] && setRoadPartsFrame->linked[0])
+                    n2 = 2;
+                if (setRoadPartsFrame->linked[0] && setRoadPartsFrame->linked[1])
+                    n2 = 1;
+            }
         }
-    L1:
         if (i == 1)
         {
             n = 6;

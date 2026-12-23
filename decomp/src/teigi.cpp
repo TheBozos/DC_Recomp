@@ -644,25 +644,24 @@ namespace dc::game
                         slot->frame = cols;
                         slot->markerFrame = CFrame_SearchFrame(slot->frame, frame2).address;
                         if (!slot->markerFrame)
-                        {
                             printf("*********** not fount null == %s\n", frame2);
-                            goto L1;
-                        }
                     }
-                    slot->partsId = teigiPartsCount;
-                    strcpy(slot, frame2);
-                    slot->radius = values;
-                    slot->word20 = teigiMdsLoadFrame->event1Word20;
-                    slot->word28 = teigiMdsLoadFrame->event1Word28;
-                    slot->word24 = teigiMdsLoadFrame->event1Word24;
-                    slot->hitKind = -1;
-                    slot->element = -1;
-                    slot->active = teigiMdsLoadFrame->event1Active;
-                    slot->word38 = n;
-                    slot->used = 1;
+                    if (!cols || slot->markerFrame)
+                    {
+                        slot->partsId = teigiPartsCount;
+                        strcpy(slot, frame2);
+                        slot->radius = values;
+                        slot->word20 = teigiMdsLoadFrame->event1Word20;
+                        slot->word28 = teigiMdsLoadFrame->event1Word28;
+                        slot->word24 = teigiMdsLoadFrame->event1Word24;
+                        slot->hitKind = -1;
+                        slot->element = -1;
+                        slot->active = teigiMdsLoadFrame->event1Active;
+                        slot->word38 = n;
+                        slot->used = 1;
+                    }
                 }
             }
-        L1:
             if (dunTeigiPtHitMarker().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 strcpy(frame3, argStrBuff + teigiEntry * 36);
@@ -683,25 +682,24 @@ namespace dc::game
                         slot->frame = cols;
                         slot->markerFrame = CFrame_SearchFrame(slot->frame, frame3).address;
                         if (!slot->markerFrame)
-                        {
                             printf("*********** not fount null == %s\n", frame3);
-                            goto L2;
-                        }
                     }
-                    slot->partsId = teigiPartsCount;
-                    strcpy(slot, frame3);
-                    slot->radius = values;
-                    slot->word20 = teigiMdsLoadFrame->event2Word20;
-                    slot->word28 = 0;
-                    slot->word24 = 0;
-                    slot->hitKind = teigiMdsLoadFrame->event2HitKind;
-                    slot->element = element;
-                    slot->active = teigiMdsLoadFrame->event2Active;
-                    slot->word38 = teigiMdsLoadFrame->event2Word38;
-                    slot->used = 1;
+                    if (!cols || slot->markerFrame)
+                    {
+                        slot->partsId = teigiPartsCount;
+                        strcpy(slot, frame3);
+                        slot->radius = values;
+                        slot->word20 = teigiMdsLoadFrame->event2Word20;
+                        slot->word28 = 0;
+                        slot->word24 = 0;
+                        slot->hitKind = teigiMdsLoadFrame->event2HitKind;
+                        slot->element = element;
+                        slot->active = teigiMdsLoadFrame->event2Active;
+                        slot->word38 = teigiMdsLoadFrame->event2Word38;
+                        slot->used = 1;
+                    }
                 }
             }
-        L2:
             if (dunTeigiPtRot().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
                 if (w.teigiFrameAnimCount >= 48)

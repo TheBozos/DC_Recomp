@@ -779,90 +779,84 @@ namespace dc::game
                         if (grdNPCData)
                             grdNPCData->flags |= 2;
                     }
-                    if (!w.edTalkWait)
+                    int talkSelect = edEventInfo().talkSelect;
+                    if (w.edTalkWait > 0 ? talkSelect == 4 : !w.edTalkWait && talkSelect > 0 && talkSelect != 4)
                     {
-                        int talkSelect = edEventInfo().talkSelect;
-                        if (talkSelect > 0 && talkSelect != 4)
-                            goto L1;
-                    }
-                    if (w.edTalkWait <= 0 || edEventInfo().talkSelect != 4)
-                        goto L2;
-                L1:
-                    editMes1().textSpeed = editMes1().textSpeedNormal;
-                    editMes1().mesId = -1;
-                    editMes1().fadeIn = 0;
-                    editMes1().cols = 70;
-                    editMes1().rows = 10;
-                    editMes1().lineCount = 0;
-                    editMes1().textWidthPx = 0;
-                    editMes1().textHeightPx = 0;
-                    editMes1().fade = 0.0f;
-                    editMes1().fadeIn = 1;
-                    editMes1().textSpeed = editMes1().textSpeedNormal;
-                    editMes1().pageEnd = 0;
-                    editMes1().shownChars = 0.0f;
-                    editMes1().entriesDone = 0;
-                    editMes1().pageStart = 0;
-                    editMes1().pageLast = 0;
-                    ClsMes_InitMesWinTbl(EditMes1);
-                    editMes1().clutDefault = editMes1().clutNow;
-                    editMes1().waitFrames = 0;
-                    editMes1().pageFrames = 0;
-                    editMes1().pageAutoFrames = 0;
-                    editMes1().mesId = -1;
-                    editMes1().alpha = 128;
-                    for (int i2 = 0; turn(i2 < 10); i2++)
-                        EditMes1->textVars[i2] = -1;
-                    for (int number = 0; turn(number < 8); number++)
-                        EditMes1->numbers[number] = 0;
-                    editMes1().number = 0;
-                    editMes1().numberSigned = 0;
-                    editMes1().numberZero = 1;
-                    editMes1().numberNarrow = 0;
-                    editMes1().extraW = -1;
-                    editMes1().extraH = -1;
-                    editMes1().cursorLine = -1;
-                    editMes1().cursorY = 0;
-                    editMes1().cursorOnly = 0;
-                    for (int line = 0; turn(line < 10); line++)
-                    {
-                        EditMes1->lines[line].x = -1;
-                        EditMes1->lines[line].y = -1;
-                    }
-                    if (cameraFollow)
-                        CCameraFollow_FollowOn(cameraFollow);
-                    edTalkChara->motionNo = 0;
-                    edTalkChara->motionFlags = 0;
-                    edTalkChara->motionOverride = -1.0f;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    if (edEventInfo().talkSelect == 4)
-                    {
-                        EdSetShopNo(g_EdEventInfo->talkMes[w.edTalkWait]);
-                        if (w.edTalkWait == 1)
+                        editMes1().textSpeed = editMes1().textSpeedNormal;
+                        editMes1().mesId = -1;
+                        editMes1().fadeIn = 0;
+                        editMes1().cols = 70;
+                        editMes1().rows = 10;
+                        editMes1().lineCount = 0;
+                        editMes1().textWidthPx = 0;
+                        editMes1().textHeightPx = 0;
+                        editMes1().fade = 0.0f;
+                        editMes1().fadeIn = 1;
+                        editMes1().textSpeed = editMes1().textSpeedNormal;
+                        editMes1().pageEnd = 0;
+                        editMes1().shownChars = 0.0f;
+                        editMes1().entriesDone = 0;
+                        editMes1().pageStart = 0;
+                        editMes1().pageLast = 0;
+                        ClsMes_InitMesWinTbl(EditMes1);
+                        editMes1().clutDefault = editMes1().clutNow;
+                        editMes1().waitFrames = 0;
+                        editMes1().pageFrames = 0;
+                        editMes1().pageAutoFrames = 0;
+                        editMes1().mesId = -1;
+                        editMes1().alpha = 128;
+                        for (int i2 = 0; turn(i2 < 10); i2++)
+                            EditMes1->textVars[i2] = -1;
+                        for (int number = 0; turn(number < 8); number++)
+                            EditMes1->numbers[number] = 0;
+                        editMes1().number = 0;
+                        editMes1().numberSigned = 0;
+                        editMes1().numberZero = 1;
+                        editMes1().numberNarrow = 0;
+                        editMes1().extraW = -1;
+                        editMes1().extraH = -1;
+                        editMes1().cursorLine = -1;
+                        editMes1().cursorY = 0;
+                        editMes1().cursorOnly = 0;
+                        for (int line = 0; turn(line < 10); line++)
+                        {
+                            EditMes1->lines[line].x = -1;
+                            EditMes1->lines[line].y = -1;
+                        }
+                        if (cameraFollow)
+                            CCameraFollow_FollowOn(cameraFollow);
+                        edTalkChara->motionNo = 0;
+                        edTalkChara->motionFlags = 0;
+                        edTalkChara->motionOverride = -1.0f;
+                        CGamePad_AutoRepeatOff(GamePad);
+                        CGamePad_MenuModeOff(GamePad);
+                        if (edEventInfo().talkSelect == 4)
+                        {
+                            EdSetShopNo(g_EdEventInfo->talkMes[w.edTalkWait]);
+                            if (w.edTalkWait == 1)
+                                return 2;
+                            if (w.edTalkWait == 2)
+                                return 3;
+                            if (w.edTalkWait == 3)
+                                return 2;
+                            if (w.edTalkWait == 4)
+                                return 2;
+                        }
+                        EdSetShopNo(edEventInfo().talkMes[0]);
+                        if (edEventInfo().talkSelect == 1)
                             return 2;
-                        if (w.edTalkWait == 2)
+                        if (edEventInfo().talkSelect == 2)
                             return 3;
-                        if (w.edTalkWait == 3)
-                            return 2;
-                        if (w.edTalkWait == 4)
-                            return 2;
+                        if (edEventInfo().talkSelect != 3)
+                            return 1;
+                        if (out)
+                            *out = edEventInfo().talkMes[0];
+                        return 4;
                     }
-                    EdSetShopNo(edEventInfo().talkMes[0]);
-                    if (edEventInfo().talkSelect == 1)
-                        return 2;
-                    if (edEventInfo().talkSelect == 2)
-                        return 3;
-                    if (edEventInfo().talkSelect != 3)
-                        return 1;
-                    if (out)
-                        *out = edEventInfo().talkMes[0];
-                    return 4;
                 }
                 else
                     editMes1().textSpeed = 0.0f;
             }
-        L2:
             if (CGamePad_Down(GamePad, 32))
             {
                 CGamePad_AutoRepeatOff(GamePad);

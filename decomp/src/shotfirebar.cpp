@@ -142,7 +142,7 @@ namespace dc::game
                         if (motions == -1)
                         {
                             self->partOn[step] = 0;
-                            goto L1;
+                            continue;
                         }
                         self->charas[step].motion.state.time = Float(self->charas[step].motion.motionInfo[motions].startFrame);
                         self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
@@ -214,9 +214,9 @@ namespace dc::game
                             {
                                 self->partOn[step] = 0;
                                 if (self->shotData->endAction != 100)
-                                    goto L1;
+                                    continue;
                                 SetBombEffect(pos, self->shotData->targetMask, self->shotData->bombDamage, self->shotData->bombScale);
-                                goto L1;
+                                continue;
                             }
                             if (motions != -1)
                             {
@@ -252,9 +252,9 @@ namespace dc::game
                                     {
                                         self->partOn[step] = 0;
                                         if (self->shotData->endAction != 100)
-                                            goto L1;
+                                            continue;
                                         SetBombEffect(pos, self->shotData->targetMask, self->shotData->bombDamage, self->shotData->bombScale);
-                                        goto L1;
+                                        continue;
                                     }
                                     if (self->steps[step] != -1)
                                     {
@@ -286,8 +286,6 @@ namespace dc::game
                     }
                 }
             }
-        L1:
-            ;
         }
     }
 

@@ -404,6 +404,7 @@ namespace dc::game
                 break;
             case 4:
             {
+                mesId2 = 313;
                 int map = w.menuMove.map - 3;
                 if (uint32_t(map) < 11)
                 {
@@ -416,11 +417,9 @@ namespace dc::game
                         break;
                     default:
                         mesId2 = 314;
-                        goto L1;
+                        break;
                     }
                 }
-                mesId2 = 313;
-            L1:
                 if (CGamePad_Down(GamePad, 64))
                 {
                     w.mapEscape = g_MenuGrobalMapNoTbl->mapNos[w.menuMove.map];

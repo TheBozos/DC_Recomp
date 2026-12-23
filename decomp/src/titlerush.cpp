@@ -102,19 +102,14 @@ namespace dc::game
             w.rushEnding = 1;
             SndBgmFadeOut(32, 0);
         }
-        if (w.rushEnding)
-        {
-            int rushFrames = w.rushFrames;
-            if (rushFrames >= 128)
-                goto L1;
-            w.rushFrames = rushFrames + 8;
-        }
-        if (!titleScript().halted)
+        bool faded = w.rushEnding && w.rushFrames >= 128;
+        if (w.rushEnding && !faded)
+            w.rushFrames += 8;
+        if (!faded && !titleScript().halted)
         {
             SndStep();
             return 0;
         }
-    L1:
         do
         {
         } while (turn(ReadBGSync()));
@@ -707,7 +702,7 @@ namespace dc::game
                             Pointer<CCharacter> character = OpChara + actor;
                             CCharacter_SetRotation3(character, 0.0f, angle, 0.0f);
                             CCharacter_SetPosition3(character, worldMatrix->m30, worldMatrix->m31, worldMatrix->m32);
-                            goto L1;
+                            continue;
                         }
                     }
                     Pointer<CCharacter> character = OpChara + actor;
@@ -716,8 +711,6 @@ namespace dc::game
                     CFrame_SetReference(OpChara[actor].rootFrame, frame2);
                 }
             }
-        L1:
-            ;
         }
         act = titleScript().act;
         if (act == 1 || act == 3 || act == 5 || act == 7)

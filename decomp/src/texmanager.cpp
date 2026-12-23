@@ -304,7 +304,7 @@ namespace dc::game
                             if (imageType != 1)
                             {
                                 name2 += 12;
-                                goto L1;
+                                continue;
                             }
                         }
                         else
@@ -367,8 +367,6 @@ namespace dc::game
                 CTextureManager_EnterTextureEX(self, block, name2, image, imageWidth, imageHeight, kind, clut, stackArgs->arg9, stackArgs->arg10, int(stackArgs->arg11), int(stackArgs->arg12), int(stackArgs->arg13), stackArgs->arg14, stackArgs->arg15);
             }
             name2 += 12;
-        L1:
-            ;
         }
     }
 

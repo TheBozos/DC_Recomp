@@ -738,21 +738,15 @@ namespace dc::game
                 SndSePlay(se, -1, 0);
                 Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, w.edCursorPart));
                 // Mode 1, or the part's last one set: back to the move mode, the part and its angle dropped.
-                if (w.editMenuStatus.mode != 1)
+                if (w.editMenuStatus.mode == 1 || (partsInfo && partsInfo->totalCount > 0 && partsInfo->placedCount == partsInfo->totalCount))
                 {
-                    if (!partsInfo)
-                        goto L1;
-                    int totalCount = partsInfo->totalCount;
-                    if (totalCount <= 0 || partsInfo->placedCount != totalCount)
-                        goto L1;
+                    mode = 3;
+                    w.edCursorPart = -1;
+                    w.edAngle = 0;
+                    w.edAngleWas = 0;
                 }
-                mode = 3;
-                w.edCursorPart = -1;
-                w.edAngle = 0;
-                w.edAngleWas = 0;
             }
         }
-    L1:
         // Move (mode 3): a key deletes the part under the cursor, the part focused, a key picks one up.
         if (w.editMenuStatus.mode == 3)
         {
@@ -2064,7 +2058,7 @@ namespace dc::game
                 nPCharacter = EdVillager + i;
                 npcCollisionOf = g_EdEventInfo->npcCollisionOf[i];
                 if (!CNPCharacter_CheckDraw(nPCharacter))
-                    goto L1;
+                    continue;
                 nPCharacter->vtable->getPositionPtr(nPCharacter, position);
                 npcFootSoundOf = g_EdEventInfo->npcFootSoundOf[i];
             }
@@ -2132,8 +2126,6 @@ namespace dc::game
                     edChara2->vtable->setPositionPtr(edChara2, position);
                 }
             }
-        L1:
-            ;
         }
     }
 

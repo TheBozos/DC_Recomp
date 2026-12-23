@@ -1646,23 +1646,21 @@ namespace dc::game
             int textVars = commonMenuMes2().textVars[0];
             int number = commonMenuMes2().number;
             int msgArg = itemMenuMainKeyFrame->msgArg1;
-            if (msgArg <= 0 || textVars == msgArg + 100)
+            int msgArg2 = itemMenuMainKeyFrame->msgArg2;
+            bool shown = (msgArg <= 0 || textVars == msgArg + 100) && (msgArg2 < 0 || number == msgArg2) && (chara < 0 || textVars == chara + 50) && !flag2;
+            if (!shown)
             {
-                int msgArg2 = itemMenuMainKeyFrame->msgArg2;
-                if ((msgArg2 < 0 || number == msgArg2) && (chara < 0 || textVars == chara + 50) && !flag2)
-                    goto L1;
+                commonMenuMes2().numberSigned = 1;
+                commonMenuMes2().numberZero = 0;
+                commonMenuMes2().number = itemMenuMainKeyFrame->msgArg2;
+                if (msgArg > 0)
+                    commonMenuMes2().textVars[0] = msgArg + 100;
+                if (chara >= 0)
+                    commonMenuMes2().textVars[0] = chara + 50;
+                commonMenuMes2().mesId = -1;
+                ClsMes_MakeMesWin(CommonMenuMes2, mesId);
             }
-            commonMenuMes2().numberSigned = 1;
-            commonMenuMes2().numberZero = 0;
-            commonMenuMes2().number = itemMenuMainKeyFrame->msgArg2;
-            if (msgArg > 0)
-                commonMenuMes2().textVars[0] = msgArg + 100;
-            if (chara >= 0)
-                commonMenuMes2().textVars[0] = chara + 50;
-            commonMenuMes2().mesId = -1;
-            ClsMes_MakeMesWin(CommonMenuMes2, mesId);
         }
-    L1:
         if (!itemMenuMode().weaponFlag)
         {
             int mode = itemMenuMode().mode;

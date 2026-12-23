@@ -115,15 +115,13 @@ namespace dc::game
         int n = *Pointer<uint32_t>(editAtraPartsData + 8);
         *out = ((n / 6) * 7) * 12 + 260;
         *out2 = (((n + 6) % 6) * 7) * 12;
-        if (g_MenuAtoraSel->village == 5)
+        if (g_MenuAtoraSel->village == 5 && complete)
         {
-            if (!complete)
-                goto L1;
             x2 = x + 20;
             y2 = y + 12;
         }
-        DrawMenu2DSprite(world().atoraPlateTexture, Rect(x2, y2, 84, 84), Rect(*out, *out2, 84, 84), alpha);
-    L1:
+        if (g_MenuAtoraSel->village != 5 || complete)
+            DrawMenu2DSprite(world().atoraPlateTexture, Rect(x2, y2, 84, 84), Rect(*out, *out2, 84, 84), alpha);
         *out = 0;
         *out2 = 0;
         int i = 120;

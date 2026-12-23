@@ -736,7 +736,7 @@ namespace dc::game
                 if (subKind != 1)
                 {
                     if (subKind != 3 && subKind != 2)
-                        goto L1;
+                        continue;
                     mapParts = Pointer<CMapParts>(w.edParts23 + (index * 7) * 96);
                     loadObjectPartsFrame->index = index;
                     index++;
@@ -823,8 +823,6 @@ namespace dc::game
                 loadObjectPartsFrame->loaded[i].parts = mapParts;
                 i++;
             }
-        L1:
-            ;
         }
     }
 

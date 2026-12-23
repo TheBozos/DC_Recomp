@@ -1017,42 +1017,32 @@ namespace dc::game
         Float f = 100.0f * Float(rand()) / 2.1474836e+09f;
         if (self->work[self->currentUnit].hitStatus & 32)
         {
-            if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f)
+            if (100.0f * Float(rand()) / 2.1474836e+09f <= 10.0f && f < Float(self->slots[self->currentUnit].statusChance))
             {
-                if (f < Float(self->slots[self->currentUnit].statusChance))
-                {
-                    self->slots[self->currentUnit].timer0C = 180;
-                    self->slots[self->currentUnit].timer14 = 0;
-                    goto L2;
-                }
+                self->slots[self->currentUnit].timer0C = 180;
+                self->slots[self->currentUnit].timer14 = 0;
             }
-            if (tagKind == -1)
+            else if (tagKind == -1)
                 flag = 1;
         }
-    L2:
         if (self->work[self->currentUnit].hitStatus & 64)
         {
-            if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f)
+            if (100.0f * Float(rand()) / 2.1474836e+09f <= 4.0f && f < Float(self->slots[self->currentUnit].statusChance))
             {
-                if (f < Float(self->slots[self->currentUnit].statusChance))
+                if (self->slots[self->currentUnit].timer08 > 0)
+                    self->slots[self->currentUnit].timer08 = 0;
+                else
                 {
-                    if (self->slots[self->currentUnit].timer08 > 0)
-                    {
-                        self->slots[self->currentUnit].timer08 = 0;
-                        goto L3;
-                    }
                     self->slots[self->currentUnit].timer08 = 300;
                     self->slots[self->currentUnit].timer0C = 0;
                     self->slots[self->currentUnit].timer14 = 0;
                     self->slots[self->currentUnit].bin2 = 0;
                     self->slots[self->currentUnit].move = 0.0f;
-                    goto L3;
                 }
             }
-            if (tagKind == -1)
+            else if (tagKind == -1)
                 flag = 1;
         }
-    L3:
         currentUnit = self->currentUnit;
         if (!self->slots[currentUnit].statusChance)
             f = 100.0f;
@@ -1252,11 +1242,11 @@ namespace dc::game
                             if (itemGet)
                             {
                                 self->getErrors[getError] = itemGet;
-                                goto L1;
+                                continue;
                             }
                             self->pendingItems[getError] = self->itemNos[getError];
                             self->kinds[getError] = -1;
-                            goto L1;
+                            continue;
                         }
                     }
                     self->states[getError] = 2;
@@ -1268,8 +1258,6 @@ namespace dc::game
                     self->places[getError].y -= 5.0f;
                 }
             }
-        L1:
-            ;
         }
         return hitDmgVol;
     }
@@ -2127,6 +2115,8 @@ namespace dc::game
                 }
                 else
                 {
+                    x = 64;
+                    y = 192;
                     int itemNos = self->itemNos[amount];
                     int n = itemNos - 195;
                     if (uint32_t(n) < 12)
@@ -2137,7 +2127,7 @@ namespace dc::game
                         case 1:
                             x = 64;
                             y = 64;
-                            goto L1;
+                            break;
                         case 2:
                         case 4:
                         case 5:
@@ -2145,16 +2135,13 @@ namespace dc::game
                         case 3:
                             x = 0;
                             y = 64;
-                            goto L1;
+                            break;
                         default:
                             x = 0;
                             y = 0;
-                            goto L1;
+                            break;
                         }
                     }
-                    x = 64;
-                    y = 192;
-                L1:
                     if (itemNos >= 81 && itemNos < 86)
                     {
                         x = 0;

@@ -1322,7 +1322,7 @@ namespace dc::game
                     {
                         Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo[i].partsNo));
                         if (!partsInfo->inUse || !partsInfo->pieces[villagerInfo[i].partsEntry].got)
-                            goto L1;
+                            continue;
                         EdVillager[i].shown = 1;
                         sceVu0CopyVector(position, AddressOf(villagerInfo + i, pos));
                         sceVu0CopyVector(rot, AddressOf(villagerInfo + i, rot));
@@ -1356,8 +1356,6 @@ namespace dc::game
                     }
                 }
             }
-        L1:
-            ;
         }
         GetNearVill(word, chara, EdVillager, values, vector2);
         for (int i = 0; turn(i < 2); i++)

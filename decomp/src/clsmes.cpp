@@ -1669,25 +1669,25 @@ namespace dc::game
                             if (cursorLine < 0)
                             {
                                 ClsMes_DrawGaijiFont(self, texture, entriesDone, intRect4, intRect3, 0, flag);
-                                goto L1;
+                                continue;
                             }
                             if (self->cursorOnly == 1)
                             {
                                 if (line == cursorLine)
                                 {
                                     ClsMes_DrawGaijiFont(self, texture, entriesDone, intRect4, intRect3, 1, flag);
-                                    goto L1;
+                                    continue;
                                 }
                                 ClsMes_DrawGaijiFont(self, texture, entriesDone, intRect4, intRect3, 0, flag);
-                                goto L1;
+                                continue;
                             }
                             if (line == cursorLine)
                             {
                                 ClsMes_DrawGaijiFont(self, texture, entriesDone, intRect4, intRect3, 0, flag);
-                                goto L1;
+                                continue;
                             }
                             ClsMes_DrawGaijiFont(self, texture, entriesDone, intRect4, intRect3, 1, flag);
-                            goto L1;
+                            continue;
                         }
                     }
                     int y = self->winTbl[entriesDone].offsetY + self->y;
@@ -1716,8 +1716,6 @@ namespace dc::game
                         ClsMes_DrawGaijiFont(self, texture, entriesDone, intRect2, intRect, 1, flag);
                 }
             }
-        L1:
-            ;
         }
         set2DSprite_End(0, texture);
         if (self->endCursor && ((self->entriesDone >= self->lineCount && self->cursorLine < 0) || self->pageEnd))

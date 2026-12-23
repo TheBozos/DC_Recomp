@@ -1513,12 +1513,13 @@ namespace dc::game
             {
                 if (ReadBGSync())
                     return;
-                if (w.menuWeaponModelRead)
-                    goto L1;
-                w.menuWeaponModelRead = EnterWeaponModel(wepMenu().character, w.menuWeaponModel, wepMenu().weaponSlot);
-                BtlMenuTexBlockEnter();
-                w.menuChara = 0;
-                wepMenu().stepFrames = 0;
+                if (!w.menuWeaponModelRead)
+                {
+                    w.menuWeaponModelRead = EnterWeaponModel(wepMenu().character, w.menuWeaponModel, wepMenu().weaponSlot);
+                    BtlMenuTexBlockEnter();
+                    w.menuChara = 0;
+                    wepMenu().stepFrames = 0;
+                }
             }
             if (menuWepLevelUp().buildModelFlag == 1)
             {
@@ -1528,7 +1529,6 @@ namespace dc::game
                 w.menuWeaponModelRead++;
             }
         }
-    L1:
         if (wepMenu().step)
             wepMenu().stepFrames++;
         else
@@ -1894,20 +1894,18 @@ namespace dc::game
             if (menuWeapon[weaponSlot].weaponId == 268 && !GetMenuHebikiriFlag())
                 buildMes = 167;
         }
-        if (commonMenuMes2().mesId == screenMes)
+        bool shown = commonMenuMes2().mesId == screenMes && commonMenuMes2().number == level &&
+                     (commonMenuMes2().mesId != 590 || commonMenuMes2().textVars[0] == buildUps + 100);
+        if (!shown)
         {
-            int number = commonMenuMes2().number;
-            if (number == level && (commonMenuMes2().mesId != 590 || (commonMenuMes2().textVars[0] == buildUps + 100 && number == level)))
-                goto L2;
+            commonMenuMes2().numberSigned = 1;
+            commonMenuMes2().numberZero = 0;
+            if (buildUps > 0)
+                commonMenuMes2().textVars[0] = buildUps + 100;
+            commonMenuMes2().number = level;
+            commonMenuMes2().mesId = -1;
+            ClsMes_MakeMesWin(CommonMenuMes2, screenMes);
         }
-        commonMenuMes2().numberSigned = 1;
-        commonMenuMes2().numberZero = 0;
-        if (buildUps > 0)
-            commonMenuMes2().textVars[0] = buildUps + 100;
-        commonMenuMes2().number = level;
-        commonMenuMes2().mesId = -1;
-        ClsMes_MakeMesWin(CommonMenuMes2, screenMes);
-    L2:
         int flag = 0;
         screen = wepMenu().screen;
         if (screen != 5 && screen != 7)

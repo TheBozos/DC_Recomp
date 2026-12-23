@@ -521,18 +521,18 @@ namespace dc::game
         if (w.mapNo < 6)
         {
             Pointer<CFrameVu1> model = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a03_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel0 = model;
+            w.editGround->cursorModels[0] = model;
             model = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a04_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel1 = model;
+            w.editGround->cursorModels[1] = model;
             model = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a05_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel2 = model;
+            w.editGround->cursorModels[2] = model;
             w.editGround->groundModelState = 2;
         }
         else
         {
-            w.editGround->groundModel0 = nullptr;
-            w.editGround->groundModel1 = nullptr;
-            w.editGround->groundModel2 = nullptr;
+            w.editGround->cursorModels[0] = nullptr;
+            w.editGround->cursorModels[1] = nullptr;
+            w.editGround->cursorModels[2] = nullptr;
         }
         wait_now_loading_vsync();
         for (int motionPart = 0; turn(motionPart < 4); motionPart++)

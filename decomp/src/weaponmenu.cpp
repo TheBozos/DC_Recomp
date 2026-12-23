@@ -1078,12 +1078,12 @@ namespace dc::game
         weaponMenuDrawFrame->cursorRects[10].x = x;
         weaponMenuDrawFrame->cursorRects[10].y = y2;
         Float y3 = asFloat(intRect[screen].y);
-        Float w = asFloat(intRect[screen].w);
-        Float h = asFloat(intRect[screen].h);
+        uint32_t w = intRect[screen].w;
+        uint32_t h = intRect[screen].h;
         weaponMenuDrawFrame->cursor.x = intRect[screen].x;
         weaponMenuDrawFrame->cursor.y = y3.bits;
-        weaponMenuDrawFrame->cursor.w = w.bits;
-        weaponMenuDrawFrame->cursor.h = h.bits;
+        weaponMenuDrawFrame->cursor.w = w;
+        weaponMenuDrawFrame->cursor.h = h;
         Pointer<WeaponHave> nowSelectWeapon = GetNowSelectWeapon();
         if (nowSelectWeapon && nowSelectWeapon->weaponId < 257)
         {
@@ -1218,10 +1218,10 @@ namespace dc::game
         if (step == 13)
         {
             DrawDngYesNoDialog(400, 190, 128);
-            Float lang4And = asFloat(weaponMenuMesOffsets().lang4And5);
+            uint32_t lang4And = weaponMenuMesOffsets().lang4And5;
             int lang = weaponMenuMesOffsets().lang6;
             copyBytes(AddressOf(weaponMenuDrawFrame, mesOffsets[0]), 0x293460, 8);
-            *AddressOf(weaponMenuDrawFrame, mesOffsets[8]).as<uint32_t>() = lang4And.bits;
+            *AddressOf(weaponMenuDrawFrame, mesOffsets[8]).as<uint32_t>() = lang4And;
             *value = lang;
             commonMenuMes1().anchorMode = -1;
             int menuLanguage = world().menuLanguage;
@@ -1881,9 +1881,9 @@ namespace dc::game
         step = wepMenu().step;
         if (step == 11)
         {
-            Float steps8And = asFloat(weaponMenuStepMes().steps8And9);
+            uint32_t steps8And = weaponMenuStepMes().steps8And9;
             copyBytes(AddressOf(weaponMenuSelectFrame, stepMes[0]), 0x2932f0, 16);
-            *AddressOf(weaponMenuSelectFrame, stepMes[8]).as<uint32_t>() = steps8And.bits;
+            *AddressOf(weaponMenuSelectFrame, stepMes[8]).as<uint32_t>() = steps8And;
             buildMes = weaponMenuSelectFrame->stepMes[wepMenu().stepMessage];
         }
         if (step == 13)
@@ -2415,10 +2415,10 @@ namespace dc::game
         World &w = world();
         MenuTextureReload(w.battleMenuReadBlock);
         copyBlock(AddressOf(drawBuildUpWeaponSelectFrame, scales[0]), "33cA", 56, 16);
-        Float lang4And = asFloat(buildUpSelectMesOffsets().lang4And5);
+        uint32_t lang4And = buildUpSelectMesOffsets().lang4And5;
         int lang = buildUpSelectMesOffsets().lang6;
         copyBytes(AddressOf(drawBuildUpWeaponSelectFrame, offsets[0]), 0x293358, 8);
-        *AddressOf(drawBuildUpWeaponSelectFrame, offsets[8]).as<uint32_t>() = lang4And.bits;
+        *AddressOf(drawBuildUpWeaponSelectFrame, offsets[8]).as<uint32_t>() = lang4And;
         *AddressOf(drawBuildUpWeaponSelectFrame, offsets[12]).as<uint16_t>() = lang;
         int menuLanguage = w.menuLanguage;
         MenuHelpWinDraw(x - 14 + drawBuildUpWeaponSelectFrame->offsets[menuLanguage * 2], a1 - 12 + drawBuildUpWeaponSelectFrame->offsets[menuLanguage * 2 + 1], drawBuildUpWeaponSelectFrame->scales[menuLanguage].x, drawBuildUpWeaponSelectFrame->scales[menuLanguage].y, 128);
@@ -2681,13 +2681,13 @@ namespace dc::game
         Pointer<SpriteRgba> spriteRgba2(frame + 0xb4);
         Pointer<SpriteRgba> spriteRgba3(frame + 0xb8);
         Pointer<SpriteRgba> spriteRgba4(frame + 0xbc);
-        Float y = asFloat(screenRect->y);
-        Float width = asFloat(screenRect->width);
-        Float height = asFloat(screenRect->height);
+        uint32_t y = screenRect->y;
+        uint32_t width = screenRect->width;
+        uint32_t height = screenRect->height;
         wepStatusVolumeDrawFrame->rect.x = screenRect->x;
-        wepStatusVolumeDrawFrame->rect.y = y.bits;
-        wepStatusVolumeDrawFrame->rect.width = width.bits;
-        wepStatusVolumeDrawFrame->rect.height = height.bits;
+        wepStatusVolumeDrawFrame->rect.y = y;
+        wepStatusVolumeDrawFrame->rect.width = width;
+        wepStatusVolumeDrawFrame->rect.height = height;
         int y2 = wepStatusVolumeDrawFrame->rect.y;
         int w = fptosi(Float(a2[1] * a1) / Float(*a2));
         if (a1 < w)
@@ -2825,9 +2825,9 @@ namespace dc::game
         *screenRect = {0, 0, -4, -2};
         screenRect->x = argSpills2->r4 + 74;
         screenRect->y = AddressOf(argSpills->r5, talkEvent).address;
-        Float base = asFloat(wepStatusBarValues().base);
+        uint32_t base = wepStatusBarValues().base;
         copyBytes(AddressOf(drawWeaponStatusTagFrame, barBase[0]), 0x2930f0, 8);
-        drawWeaponStatusTagFrame->barBase[2] = base.bits;
+        drawWeaponStatusTagFrame->barBase[2] = base;
         drawWeaponStatusTagFrame->barBase[0] = 100;
         for (int gain = 0; turn(gain < 4); gain++)
         {
@@ -2893,9 +2893,9 @@ namespace dc::game
             for (int elementValue = 0; turn(elementValue < 5); elementValue++)
                 drawWeaponElemTagFrame->compare[elementValue] = weaponData->elementValues[elementValue];
         }
-        Float base = asFloat(wepElemBarValues().base);
+        uint32_t base = wepElemBarValues().base;
         copyBytes(AddressOf(drawWeaponElemTagFrame, barValues[0]), 0x293148, 8);
-        drawWeaponElemTagFrame->barValues[2] = base.bits;
+        drawWeaponElemTagFrame->barValues[2] = base;
         drawWeaponElemTagFrame->barValues[0] = 100;
         for (int elementValue = 0; turn(elementValue < 5); elementValue++)
         {
@@ -3524,9 +3524,9 @@ namespace dc::game
         *screenRect = {0, 0, 16, -8};
         screenRect->x = x + 34;
         screenRect->y = drawWeaponVsMonsterFrame->firstRowY;
-        Float base = asFloat(wepVsMonsterBarValues().base);
+        uint32_t base = wepVsMonsterBarValues().base;
         copyBytes(AddressOf(drawWeaponVsMonsterFrame, barMax), "d", 8);
-        drawWeaponVsMonsterFrame->barBase = base.bits;
+        drawWeaponVsMonsterFrame->barBase = base;
         copyBlock(AddressOf(drawWeaponVsMonsterFrame, attachUps[0]), 0x293180, 40, 16);
         copyBlock(AddressOf(drawWeaponVsMonsterFrame, dataValues[0]), 0x2931b0, 40, 16);
         if (!a3)

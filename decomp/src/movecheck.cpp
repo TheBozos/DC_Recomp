@@ -351,13 +351,13 @@ namespace dc::game
             if (!getFootPolyFrame->attrs[2])
                 getFootPolyFrame->attrs[2] = n1_Alloc[hitPolys].attr44;
         }
-        Float attr = asFloat(*AddressOf(getFootPolyFrame, attrs[2]).as<uint32_t>());
-        Float f = asFloat(*AddressOf(getFootPolyFrame, attrs[4]).as<uint32_t>());
-        Float f2 = asFloat(*AddressOf(getFootPolyFrame, attrs[6]).as<uint32_t>());
+        uint32_t attr = *AddressOf(getFootPolyFrame, attrs[2]).as<uint32_t>();
+        uint32_t f = *AddressOf(getFootPolyFrame, attrs[4]).as<uint32_t>();
+        uint32_t f2 = *AddressOf(getFootPolyFrame, attrs[6]).as<uint32_t>();
         collisionPoly->attr40 = *Pointer<uint32_t>(frame + 0x530);
-        collisionPoly->attr44 = attr.bits;
-        collisionPoly->word48 = f.bits;
-        collisionPoly->word4C = f2.bits;
+        collisionPoly->attr44 = attr;
+        collisionPoly->word48 = f;
+        collisionPoly->word4C = f2;
         return hits > 0;
     }
 
@@ -395,13 +395,13 @@ namespace dc::game
             if (!getEventPolyFrame->attrs[2])
                 getEventPolyFrame->attrs[2] = n1_Alloc[hitPolys].attr44;
         }
-        Float attr = asFloat(*AddressOf(getEventPolyFrame, attrs[2]).as<uint32_t>());
-        Float f = asFloat(*AddressOf(getEventPolyFrame, attrs[4]).as<uint32_t>());
-        Float f2 = asFloat(*AddressOf(getEventPolyFrame, attrs[6]).as<uint32_t>());
+        uint32_t attr = *AddressOf(getEventPolyFrame, attrs[2]).as<uint32_t>();
+        uint32_t f = *AddressOf(getEventPolyFrame, attrs[4]).as<uint32_t>();
+        uint32_t f2 = *AddressOf(getEventPolyFrame, attrs[6]).as<uint32_t>();
         collisionPoly->attr40 = *Pointer<uint32_t>(frame + 0x340);
-        collisionPoly->attr44 = attr.bits;
-        collisionPoly->word48 = f.bits;
-        collisionPoly->word4C = f2.bits;
+        collisionPoly->attr44 = attr;
+        collisionPoly->word48 = f;
+        collisionPoly->word4C = f2;
         return getEventPolyFrame->attrs[0];
     }
 

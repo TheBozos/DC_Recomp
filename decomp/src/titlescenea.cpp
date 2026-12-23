@@ -194,9 +194,9 @@ namespace dc::game
         titleCharaTex().texSlot[7] = 5;
         titleCharaTex().texSlot[8] = 5;
         wait_now_loading_vsync();
-        Float name = asFloat(sceneAPackNames().name4);
+        uint32_t name = sceneAPackNames().name4;
         copyBytes(frame + 0xf0, 0x1ddb220 /* "02c01d.cfg", "02c12a.cfg", "02c08a.cfg", "02c09a.cfg" */, 16);
-        titleInitProcAFrame->packNames[4] = name.bits;
+        titleInitProcAFrame->packNames[4] = name;
         charaDataBuffer().used = 0;
         for (int packName = 0; turn(packName < 4); packName++)
         {
@@ -750,9 +750,9 @@ namespace dc::game
         titleCharaTex().texSlot[1] = 2;
         titleCharaTex().texSlot[2] = 2;
         titleCharaTex().texSlot[8] = 9;
-        Float name = asFloat(sceneDPackNames().name2);
+        uint32_t name = sceneDPackNames().name2;
         *Pointer<uint64_t>(frame + 0x1b0) = *Pointer<uint64_t>(0x1ddb728);
-        titleInitProcDFrame->packNames[2] = name.bits;
+        titleInitProcDFrame->packNames[2] = name;
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
@@ -1267,9 +1267,9 @@ namespace dc::game
         titleCharaTex().texSlot[0] = 1;
         titleCharaTex().texSlot[1] = 2;
         titleCharaTex().texSlot[2] = 3;
-        Float name = asFloat(sceneIPackNames().name2);
+        uint32_t name = sceneIPackNames().name2;
         *Pointer<uint64_t>(frame + 0x220) = *Pointer<uint64_t>(0x1ddba48);
-        titleInitProcIFrame->packNames[2] = name.bits;
+        titleInitProcIFrame->packNames[2] = name;
         charaDataBuffer().used = 0;
         CCharacter_LoadPackData(OpChara, w.readBuffer, "c01d.cfg", CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 3); packName++)

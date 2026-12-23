@@ -198,7 +198,7 @@ namespace dc::game
                     callAt<void>(parts->vtable->frameObjectOnOff, parts, editMapList + editModeTimed, drawFlags, Float(editNowTime), Float(timeFrom), Float(timeTo));
                 else
                 {
-                    Pointer<CFrame> frame2(*Pointer<uint32_t>(editMapList.address + editModeTimed * 32 + 20));
+                    Pointer<CFrame> frame2(editMapList[editModeTimed].frame.address);
                     if (frame2)
                     {
                         frame2 = CFrame_SearchFrame(frame2, editMapList + editModeTimed);

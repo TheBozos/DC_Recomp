@@ -54,9 +54,9 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<GetNowModeSpaceFrame> getNowModeSpaceFrame(frame + 0x0);
-        Float mode2Places = asFloat(stockModeSpaces().mode2Places);
+        uint32_t mode2Places = stockModeSpaces().mode2Places;
         copyBytes(AddressOf(getNowModeSpaceFrame, spaces[0]), 0x296038, 8);
-        getNowModeSpaceFrame->spaces[2] = mode2Places.bits;
+        getNowModeSpaceFrame->spaces[2] = mode2Places;
         for (int spaces = 0; turn(spaces < getNowModeSpaceFrame->spaces[space]); spaces++)
         {
             if (!CStockItem_SearchSpace(self, spaces, space))
@@ -448,7 +448,7 @@ namespace dc::game
         Float distance = DistVector2(AddressOf(self, foodPos), fishPos);
         if (distance > self->foodRange)
             return 0;
-        int passed = rand_check(0.3f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int passed = rand_check(0.3f * self->foodRates[self->foodKind]);
         int flag = 1;
         if (!passed)
             flag = 0;
@@ -465,7 +465,7 @@ namespace dc::game
             return 0;
         if (DistVector2(AddressOf(self, foodPos), fishPos) > 1.0f)
             return 0;
-        int passed = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int passed = rand_check(0.5f * self->foodRates[self->foodKind]);
         int flag = 1;
         if (!passed)
             flag = 0;
@@ -482,7 +482,7 @@ namespace dc::game
             return 0;
         if (DistVector2(AddressOf(self, foodPos), fishPos) > 1.0f)
             return 0;
-        int passed = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int passed = rand_check(0.5f * self->foodRates[self->foodKind]);
         int flag = 1;
         if (!passed)
             flag = 0;

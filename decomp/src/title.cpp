@@ -823,8 +823,8 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 12); i++)
         {
-            AddressOf(self, trailX0)[i] = 0.0f;
-            AddressOf(self, trailY0)[i] = 150.0f;
+            self->trailX[i] = 0.0f;
+            self->trailY[i] = 150.0f;
         }
         self->heading = 2.57f;
         self->started = 0;
@@ -835,8 +835,8 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 12); i++)
         {
-            AddressOf(self, trailX0)[i] = 0.0f;
-            AddressOf(self, trailY0)[i] = 150.0f;
+            self->trailX[i] = 0.0f;
+            self->trailY[i] = 150.0f;
         }
         self->heading = 2.57f;
         self->started = 0;
@@ -849,10 +849,10 @@ namespace dc::game
             self->started = 1;
         for (int i = 0; turn(i < 11); i++)
         {
-            *Pointer<uint32_t>(self.address + ((11 - i) << 2)) = *Pointer<uint32_t>(self.address + ((10 - i) << 2));
-            *Pointer<uint32_t>(self.address + ((11 - i) << 2) + 48) = *Pointer<uint32_t>(self.address + ((10 - i) << 2) + 48);
+            self->trailX[11 - i] = self->trailX[10 - i];
+            self->trailY[11 - i] = self->trailY[10 - i];
         }
-        Float trailX = self->trailX0;
+        Float trailX = self->trailX[0];
         if (trailX >= 700.0f)
             return;
         Float f = 0;
@@ -887,15 +887,15 @@ namespace dc::game
             f = 150.0f;
             f2 = 154.0f;
         }
-        Float heading = Float(atan2(Double(f - trailX), f2 - self->trailY0));
+        Float heading = Float(atan2(Double(f - trailX), f2 - self->trailY[0]));
         if (self->heading > heading)
             self->heading -= 0.08f;
         if (self->heading < heading)
             self->heading += 0.08f;
         Float dx = Float(7.5 * sin(self->heading));
-        self->trailX0 += dx;
+        self->trailX[0] += dx;
         Float dy = Float(7.5 * cos(self->heading));
-        self->trailY0 += dy;
+        self->trailY[0] += dy;
     }
 
     // CSprite::Draw(): it calls fptosi, GetVif1Packet, CTextureManager::GetTexture, rand, CScFader::Get, set2DSprite.
@@ -912,14 +912,14 @@ namespace dc::game
         Pointer<IntRect> intRect2(frame + 0xd0);
         Pointer<uint8_t> bytes(frame + 0xe8);
         Pointer<uint8_t> bytes2(frame + 0xf0);
-        if (self->trailX0 >= 700.0f)
+        if (self->trailX[0] >= 700.0f)
             return;
         copyBytes(bytes, 0x2a22d8 /* 250, 60, 40, 20, 20 */, 5);
         for (int i = 0; turn(i < 5); i++)
         {
             *source = {0, 0, 64, 64};
-            int y = fptosi(AddressOf(self, trailY0)[i] - 16.0f);
-            Float x = AddressOf(self, trailX0)[i];
+            int y = fptosi(self->trailY[i] - 16.0f);
+            Float x = self->trailX[i];
             fptosi(x);
             *dest = {fptosi(x), y, 64, 64};
             int vif1Packet = GetVif1Packet();
@@ -931,12 +931,12 @@ namespace dc::game
         int i = roll & 15;
         if (roll < 0 && i)
             i -= 16;
-        int y = fptosi(self->trailY0 + Float(i));
+        int y = fptosi(self->trailY[0] + Float(i));
         int roll2 = rand();
         i = roll2 & 7;
         if (roll2 < 0 && i)
             i -= 8;
-        *dest2 = {fptosi(8.0f + (self->trailX0 - Float(i))), y, 16, 16};
+        *dest2 = {fptosi(8.0f + (self->trailX[0] - Float(i))), y, 16, 16};
         int vif1Packet = GetVif1Packet();
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "pat02", -1);
         int roll3 = rand();
@@ -945,12 +945,12 @@ namespace dc::game
             i -= 128;
         set2DSprite3(vif1Packet, texture, dest2, source2, CScFader_Get(CFade, i) & 255);
         *source3 = {0, 0, 32, 32};
-        y = fptosi(self->trailY0 + Float(rand() % 24) - 6.0f);
+        y = fptosi(self->trailY[0] + Float(rand() % 24) - 6.0f);
         int roll4 = rand();
         i = roll4 & 15;
         if (roll4 < 0 && i)
             i -= 16;
-        *dest3 = {fptosi(8.0f + (self->trailX0 - Float(i))), y, 16, 16};
+        *dest3 = {fptosi(8.0f + (self->trailX[0] - Float(i))), y, 16, 16};
         vif1Packet = GetVif1Packet();
         texture = CTextureManager_GetTexture2(TexManager, "pat02", -1);
         int n = rand();
@@ -970,12 +970,12 @@ namespace dc::game
             i = n & 15;
             if (n < 0 && i)
                 i -= 16;
-            y = fptosi(4.0f + (AddressOf(self, trailY0)[i2] + Float(i)));
+            y = fptosi(4.0f + (self->trailY[i2] + Float(i)));
             int roll5 = rand();
             int i3 = roll5 & 7;
             if (roll5 < 0 && i3)
                 i3 -= 8;
-            intRect->x = fptosi(8.0f + (AddressOf(self, trailX0)[i2] - Float(i3)));
+            intRect->x = fptosi(8.0f + (self->trailX[i2] - Float(i3)));
             intRect->y = y;
             intRect->w = 8;
             intRect->h = 8;
@@ -997,11 +997,11 @@ namespace dc::game
         self->selected = 0;
         self->posY = 288.0f;
         self->targetY = 288.0f;
-        self->rowLevel4 = 0;
-        self->rowLevel3 = 0;
-        self->rowLevel2 = 0;
-        self->rowLevel1 = 0;
-        self->rowLevel0 = 0;
+        self->rowLevels[4] = 0;
+        self->rowLevels[3] = 0;
+        self->rowLevels[2] = 0;
+        self->rowLevels[1] = 0;
+        self->rowLevels[0] = 0;
     }
 
     // CCursol::Init(): a leaf (no calls).
@@ -1010,11 +1010,11 @@ namespace dc::game
         self->selected = 0;
         self->posY = 288.0f;
         self->targetY = 288.0f;
-        self->rowLevel4 = 0;
-        self->rowLevel3 = 0;
-        self->rowLevel2 = 0;
-        self->rowLevel1 = 0;
-        self->rowLevel0 = 0;
+        self->rowLevels[4] = 0;
+        self->rowLevels[3] = 0;
+        self->rowLevels[2] = 0;
+        self->rowLevels[1] = 0;
+        self->rowLevels[0] = 0;
     }
 
     // CCursol::Move(): a leaf (no calls).
@@ -1049,97 +1049,97 @@ namespace dc::game
         {
         case 0:
         {
-            int rowLevel = self->rowLevel0;
+            int rowLevel = self->rowLevels[0];
             if (rowLevel < 127)
-                self->rowLevel0 = rowLevel + 8;
-            rowLevel = self->rowLevel1;
+                self->rowLevels[0] = rowLevel + 8;
+            rowLevel = self->rowLevels[1];
             if (rowLevel > 0)
-                self->rowLevel1 = rowLevel - 8;
-            rowLevel = self->rowLevel2;
+                self->rowLevels[1] = rowLevel - 8;
+            rowLevel = self->rowLevels[2];
             if (rowLevel > 0)
-                self->rowLevel2 = rowLevel - 8;
-            rowLevel = self->rowLevel3;
+                self->rowLevels[2] = rowLevel - 8;
+            rowLevel = self->rowLevels[3];
             if (rowLevel > 0)
-                self->rowLevel3 = rowLevel - 8;
-            rowLevel = self->rowLevel4;
+                self->rowLevels[3] = rowLevel - 8;
+            rowLevel = self->rowLevels[4];
             if (rowLevel > 0)
-                self->rowLevel4 = rowLevel - 8;
+                self->rowLevels[4] = rowLevel - 8;
             break;
         }
         case 1:
         {
-            int rowLevel = self->rowLevel0;
+            int rowLevel = self->rowLevels[0];
             if (rowLevel > 0)
-                self->rowLevel0 = rowLevel - 8;
-            rowLevel = self->rowLevel1;
+                self->rowLevels[0] = rowLevel - 8;
+            rowLevel = self->rowLevels[1];
             if (rowLevel < 127)
-                self->rowLevel1 = rowLevel + 8;
-            rowLevel = self->rowLevel2;
+                self->rowLevels[1] = rowLevel + 8;
+            rowLevel = self->rowLevels[2];
             if (rowLevel > 0)
-                self->rowLevel2 = rowLevel - 8;
-            rowLevel = self->rowLevel3;
+                self->rowLevels[2] = rowLevel - 8;
+            rowLevel = self->rowLevels[3];
             if (rowLevel > 0)
-                self->rowLevel3 = rowLevel - 8;
-            rowLevel = self->rowLevel4;
+                self->rowLevels[3] = rowLevel - 8;
+            rowLevel = self->rowLevels[4];
             if (rowLevel > 0)
-                self->rowLevel4 = rowLevel - 8;
+                self->rowLevels[4] = rowLevel - 8;
             break;
         }
         case 2:
         {
-            int rowLevel = self->rowLevel0;
+            int rowLevel = self->rowLevels[0];
             if (rowLevel > 0)
-                self->rowLevel0 = rowLevel - 8;
-            rowLevel = self->rowLevel1;
+                self->rowLevels[0] = rowLevel - 8;
+            rowLevel = self->rowLevels[1];
             if (rowLevel > 0)
-                self->rowLevel1 = rowLevel - 8;
-            rowLevel = self->rowLevel2;
+                self->rowLevels[1] = rowLevel - 8;
+            rowLevel = self->rowLevels[2];
             if (rowLevel < 127)
-                self->rowLevel2 = rowLevel + 8;
-            rowLevel = self->rowLevel3;
+                self->rowLevels[2] = rowLevel + 8;
+            rowLevel = self->rowLevels[3];
             if (rowLevel > 0)
-                self->rowLevel3 = rowLevel - 8;
-            rowLevel = self->rowLevel4;
+                self->rowLevels[3] = rowLevel - 8;
+            rowLevel = self->rowLevels[4];
             if (rowLevel > 0)
-                self->rowLevel4 = rowLevel - 8;
+                self->rowLevels[4] = rowLevel - 8;
             break;
         }
         case 3:
         {
-            int rowLevel = self->rowLevel0;
+            int rowLevel = self->rowLevels[0];
             if (rowLevel > 0)
-                self->rowLevel0 = rowLevel - 8;
-            rowLevel = self->rowLevel1;
+                self->rowLevels[0] = rowLevel - 8;
+            rowLevel = self->rowLevels[1];
             if (rowLevel > 0)
-                self->rowLevel1 = rowLevel - 8;
-            rowLevel = self->rowLevel2;
+                self->rowLevels[1] = rowLevel - 8;
+            rowLevel = self->rowLevels[2];
             if (rowLevel > 0)
-                self->rowLevel2 = rowLevel - 8;
-            rowLevel = self->rowLevel3;
+                self->rowLevels[2] = rowLevel - 8;
+            rowLevel = self->rowLevels[3];
             if (rowLevel < 127)
-                self->rowLevel3 = rowLevel + 8;
-            rowLevel = self->rowLevel4;
+                self->rowLevels[3] = rowLevel + 8;
+            rowLevel = self->rowLevels[4];
             if (rowLevel > 0)
-                self->rowLevel4 = rowLevel - 8;
+                self->rowLevels[4] = rowLevel - 8;
             break;
         }
         case 4:
         {
-            int rowLevel = self->rowLevel0;
+            int rowLevel = self->rowLevels[0];
             if (rowLevel > 0)
-                self->rowLevel0 = rowLevel - 8;
-            rowLevel = self->rowLevel1;
+                self->rowLevels[0] = rowLevel - 8;
+            rowLevel = self->rowLevels[1];
             if (rowLevel > 0)
-                self->rowLevel1 = rowLevel - 8;
-            rowLevel = self->rowLevel2;
+                self->rowLevels[1] = rowLevel - 8;
+            rowLevel = self->rowLevels[2];
             if (rowLevel > 0)
-                self->rowLevel2 = rowLevel - 8;
-            rowLevel = self->rowLevel3;
+                self->rowLevels[2] = rowLevel - 8;
+            rowLevel = self->rowLevels[3];
             if (rowLevel > 0)
-                self->rowLevel3 = rowLevel - 8;
-            rowLevel = self->rowLevel4;
+                self->rowLevels[3] = rowLevel - 8;
+            rowLevel = self->rowLevels[4];
             if (rowLevel < 127)
-                self->rowLevel4 = rowLevel + 8;
+                self->rowLevels[4] = rowLevel + 8;
             break;
         }
         }

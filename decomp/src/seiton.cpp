@@ -467,9 +467,9 @@ namespace dc::game
         Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
         if (!commonItemInfo)
             return -1;
-        Float kind = asFloat(itemKindTable().kind2);
+        uint32_t kind = itemKindTable().kind2;
         copyBytes(AddressOf(whatIsKindofItemFrame, kinds[0]), 0x295638, 8);
-        whatIsKindofItemFrame->kinds[2] = kind.bits;
+        whatIsKindofItemFrame->kinds[2] = kind;
         return whatIsKindofItemFrame->kinds[commonItemInfo->kind];
     }
 

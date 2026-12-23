@@ -39,9 +39,9 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x80);
         World &w = world();
         int i = 0;
-        Float choice = asFloat(keyChoices().choice2);
+        uint32_t choice = keyChoices().choice2;
         setAll(values, {196, 198});
-        values[2] = choice.bits;
+        values[2] = choice;
         if (self->uraDungeon)
             return;
         int dunNumber = w.dunNumber;
@@ -1445,13 +1445,13 @@ namespace dc::game
         self->units[currentUnit].charas[0].bodySizeC = self->baseModels[baseModel].charas[0].bodySizeC;
         self->units[currentUnit].charas[0].rootFrame = self->baseModels[baseModel].charas[0].rootFrame;
         self->units[currentUnit].charas[0].partFrame = self->baseModels[baseModel].charas[0].partFrame;
-        Float texName = asFloat(self->baseModels[baseModel].charas[0].texName1);
-        Float texName2 = asFloat(self->baseModels[baseModel].charas[0].texName2);
-        Float texName3 = asFloat(self->baseModels[baseModel].charas[0].texName3);
-        self->units[currentUnit].charas[0].texName0 = self->baseModels[baseModel].charas[0].texName0;
-        self->units[currentUnit].charas[0].texName1 = texName.bits;
-        self->units[currentUnit].charas[0].texName2 = texName2.bits;
-        self->units[currentUnit].charas[0].texName3 = texName3.bits;
+        uint32_t texName = self->baseModels[baseModel].charas[0].texNames[1];
+        uint32_t texName2 = self->baseModels[baseModel].charas[0].texNames[2];
+        uint32_t texName3 = self->baseModels[baseModel].charas[0].texNames[3];
+        self->units[currentUnit].charas[0].texNames[0] = self->baseModels[baseModel].charas[0].texNames[0];
+        self->units[currentUnit].charas[0].texNames[1] = texName;
+        self->units[currentUnit].charas[0].texNames[2] = texName2;
+        self->units[currentUnit].charas[0].texNames[3] = texName3;
         self->units[currentUnit].charas[0].infoCopy = self->baseModels[baseModel].charas[0].infoCopy;
         self->units[currentUnit].charas[0].infoSize = self->baseModels[baseModel].charas[0].infoSize;
         copyBlock(AddressOf(self, units[currentUnit].charas[0].texAnime), AddressOf(self, baseModels[baseModel].charas[0].texAnime), 496, 8);
@@ -1490,12 +1490,12 @@ namespace dc::game
         self->units[currentUnit].charas[0].ambientAddG = ambientAddG;
         self->units[currentUnit].charas[0].ambientAddB = ambientAddB;
         self->units[currentUnit].charas[0].ambientAlpha = ambientAlpha;
-        Float wordCF = asFloat(self->baseModels[baseModel].charas[0].wordCF4);
-        Float wordCF2 = asFloat(self->baseModels[baseModel].charas[0].wordCF8);
+        uint32_t wordCF = self->baseModels[baseModel].charas[0].wordCF4;
+        uint32_t wordCF2 = self->baseModels[baseModel].charas[0].wordCF8;
         Float lightScaleMin = self->baseModels[baseModel].charas[0].lightScaleMin;
         self->units[currentUnit].charas[0].lightScale = self->baseModels[baseModel].charas[0].lightScale;
-        self->units[currentUnit].charas[0].wordCF4 = wordCF.bits;
-        self->units[currentUnit].charas[0].wordCF8 = wordCF2.bits;
+        self->units[currentUnit].charas[0].wordCF4 = wordCF;
+        self->units[currentUnit].charas[0].wordCF8 = wordCF2;
         self->units[currentUnit].charas[0].lightScaleMin = lightScaleMin;
         copyBlock(AddressOf(self, units[currentUnit].charas[0].pointLights[0]), AddressOf(self, baseModels[baseModel].charas[0].pointLights[0]), 96, 8);
         copyBlock(AddressOf(self, units[currentUnit].charas[0].footSounds[0]), AddressOf(self, baseModels[baseModel].charas[0].footSounds[0]), 120, 8);
@@ -1524,10 +1524,10 @@ namespace dc::game
                 self->units[currentUnit].charas[partName + 1].bodySizeC = self->baseModels[baseModel].charas[partName + 1].bodySizeC;
                 self->units[currentUnit].charas[partName + 1].rootFrame = self->baseModels[baseModel].charas[partName + 1].rootFrame;
                 self->units[currentUnit].charas[partName + 1].partFrame = self->baseModels[baseModel].charas[partName + 1].partFrame;
-                self->units[currentUnit].charas[partName + 1].texName0 = self->baseModels[baseModel].charas[partName + 1].texName0;
-                self->units[currentUnit].charas[partName + 1].texName1 = self->baseModels[baseModel].charas[partName + 1].texName1;
-                self->units[currentUnit].charas[partName + 1].texName2 = self->baseModels[baseModel].charas[partName + 1].texName2;
-                self->units[currentUnit].charas[partName + 1].texName3 = self->baseModels[baseModel].charas[partName + 1].texName3;
+                self->units[currentUnit].charas[partName + 1].texNames[0] = self->baseModels[baseModel].charas[partName + 1].texNames[0];
+                self->units[currentUnit].charas[partName + 1].texNames[1] = self->baseModels[baseModel].charas[partName + 1].texNames[1];
+                self->units[currentUnit].charas[partName + 1].texNames[2] = self->baseModels[baseModel].charas[partName + 1].texNames[2];
+                self->units[currentUnit].charas[partName + 1].texNames[3] = self->baseModels[baseModel].charas[partName + 1].texNames[3];
                 self->units[currentUnit].charas[partName + 1].infoCopy = self->baseModels[baseModel].charas[partName + 1].infoCopy;
                 self->units[currentUnit].charas[partName + 1].infoSize = self->baseModels[baseModel].charas[partName + 1].infoSize;
                 copyBlock(AddressOf(self, units[currentUnit].charas[partName + 1].texAnime), AddressOf(self, baseModels[baseModel].charas[partName + 1].texAnime), 496, 8);
@@ -2566,7 +2566,7 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             currentUnit = self->currentUnit;
-            *Pointer<uint32_t>(i * 4 + (currentUnit * 400 + self.address) + 0x1e510) = (asFloat(*Pointer<uint32_t>(i * 4 + (currentUnit * 400 + self.address) + 0x1e510)) + self->slots[currentUnit].pulse * (asFloat(*Pointer<uint32_t>(i * 4 + (currentUnit * 400 + self.address) + 0x1e500)) - asFloat(*Pointer<uint32_t>(i * 4 + (frame + 0) + 32)))).bits;
+            AddressOf(self, slots[currentUnit].colorR)[i] += self->slots[currentUnit].pulse * (AddressOf(self, slots[currentUnit].flashR)[i] - AddressOf(self, slots[currentUnit].colorR)[i]);
         }
     }
 

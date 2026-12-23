@@ -2112,11 +2112,11 @@ namespace dc::game
                     n = 1;
                     n2 = -1;
                 }
-                CFrame_SetPosition(*Pointer<uint32_t>(n * 4 + self.address + 8), position);
-                CFrame_SetRotation(*Pointer<uint32_t>(n * 4 + self.address + 8), 0.0f, 1.5707964f * Float(n2), 0.0f);
+                CFrame_SetPosition(self->models[n], position);
+                CFrame_SetRotation(self->models[n], 0.0f, 1.5707964f * Float(n2), 0.0f);
                 Float x = self->unitSize / 100.0f;
-                CFrame_SetScale2(*Pointer<uint32_t>(n * 4 + self.address + 8), x, x, x);
-                MGDraw(*Pointer<uint32_t>(n * 4 + self.address + 8));
+                CFrame_SetScale2(self->models[n], x, x, x);
+                MGDraw(self->models[n]);
                 position->z += 0.5f * self->unitSize;
             }
             position->x += 0.5f * self->unitSize;
@@ -2743,9 +2743,9 @@ namespace dc::game
         game_construct_array(AddressOf(self, moreParts[0]), 0x19a960, 0, 672, 64);
         self->groundModelState = 0;
         self->peoplePoints[0] = nullptr;
-        self->groundModel1 = nullptr;
-        self->groundModel0 = nullptr;
-        self->word20748 = 1.0f;
+        self->cursorModels[1] = nullptr;
+        self->cursorModels[0] = nullptr;
+        self->cursorUnit = 1.0f;
         CEditGround_Initialize(self);
         return self;
     }

@@ -452,11 +452,11 @@ namespace dc::game
         textureFileEntry->value = 0;
         textureFileEntry->name = 0;
         int texture = 0;
-        if (w.infoChara->texName0 && !*load_img)
-            *load_img = w.infoChara->texName0;
+        if (w.infoChara->texNames[0] && !*load_img)
+            *load_img = w.infoChara->texNames[0];
         for (int i = 0; turn(i < 4); i++)
         {
-            Pointer<CCharacter>(i * 4 + w.infoChara.address)->texName0 = load_img[i];
+            w.infoChara->texNames[i] = load_img[i];
             int name = load_img[i];
             if (name)
             {

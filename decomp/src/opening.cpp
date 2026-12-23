@@ -6723,7 +6723,7 @@ namespace dc::game
         int start = textPos;
         for (int arg = 0; turn(arg < scriptCommand->argCount); arg++)
         {
-            int n = *Pointer<uint32_t>(arg * 4 + scriptCommand.address + 12);
+            int n = scriptCommand->argTypes[arg];
             if (n != 2)
             {
                 if (n == 1)

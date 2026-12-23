@@ -1110,9 +1110,9 @@ namespace dc::game
         int y2 = y - 14;
         int x2 = x + 16;
         *source = {352, 26, 68, 28};
-        Float xStep = asFloat(fishRecordXSteps().xStep2);
+        uint32_t xStep = fishRecordXSteps().xStep2;
         copyBytes(AddressOf(fishRecordViewBoardFrame, xSteps[0]), "T", 8);
-        fishRecordViewBoardFrame->xSteps[2] = xStep.bits;
+        fishRecordViewBoardFrame->xSteps[2] = xStep;
         int xStep2 = 0;
         while (turn(xStep2 < 3))
         {

@@ -2614,10 +2614,7 @@ namespace dc::decomp
         Float bodySizeC; // + 0xB8: the body size's third value (BODY_SIZE's third, 60.0 at reset)
         Pointer<CFrame> rootFrame; // + 0xBC: the model's root CFrame pointer (parts are searched by name in it; the motion's target)
         Pointer<CFrame> partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
-        uint32_t texName0; // + 0xC4: the first of the four texture names (pointers, +0xC4..+0xD0, from the info file's IMG_END); the one DeleteExtendTexture reloads into the block
-        uint32_t texName1; // + 0xC8: the second texture name (pointer; 0 none)
-        uint32_t texName2; // + 0xCC: the third texture name (pointer; 0 none)
-        uint32_t texName3; // + 0xD0: the fourth texture name (pointer; 0 none)
+        uint32_t texNames[4]; // + 0xC4: the texture names (pointers, 0 none; from the info file's IMG_END); the one DeleteExtendTexture reloads into the block
         uint32_t infoCopy; // + 0xD4: a copy of the character's info file (pointer, from the model's allocator; 0 none); its texture animations are read again from it
         uint32_t infoSize; // + 0xD8: the info file copy's size in bytes
         CTextureAnime texAnime; // + 0xDC: its texture animation (InitializeTexAnime, TexAnimeOn / Off, ClearTexAnime work on it)
@@ -2680,10 +2677,7 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, bodySizeC) == 0xB8);
     static_assert(offsetof(CCharacter, rootFrame) == 0xBC);
     static_assert(offsetof(CCharacter, partFrame) == 0xC0);
-    static_assert(offsetof(CCharacter, texName0) == 0xC4);
-    static_assert(offsetof(CCharacter, texName1) == 0xC8);
-    static_assert(offsetof(CCharacter, texName2) == 0xCC);
-    static_assert(offsetof(CCharacter, texName3) == 0xD0);
+    static_assert(offsetof(CCharacter, texNames) == 0xC4);
     static_assert(offsetof(CCharacter, infoCopy) == 0xD4);
     static_assert(offsetof(CCharacter, infoSize) == 0xD8);
     static_assert(offsetof(CCharacter, texAnime) == 0xDC);
@@ -4250,11 +4244,7 @@ namespace dc::decomp
     {
         Float posY; // + 0x00: the cursor's place (288.0 from Init; Move brings it a quarter of the way to targetY each frame, onto it within 1.0; GetPos returns it as an int)
         Float targetY; // + 0x04: the place the cursor moves to (288.0 from Init; Set)
-        uint32_t rowLevel0; // + 0x08: the first row's level (5 ints in a row, one per row: Move raises the selected row's by 8 while under 127, lowers the others by 8 to 0)
-        uint32_t rowLevel1; // + 0x0C: the second row's level (as rowLevel0)
-        uint32_t rowLevel2; // + 0x10: the third row's level (as rowLevel0)
-        uint32_t rowLevel3; // + 0x14: the fourth row's level (as rowLevel0)
-        uint32_t rowLevel4; // + 0x18: the fifth row's level (as rowLevel0)
+        uint32_t rowLevels[5]; // + 0x08: the rows\' levels (Move raises the selected row's by 8 while under 127, lowers the others by 8 to 0)
         int32_t selected; // + 0x1C: the menu's selected row (0..2, wrapped by the pad's up/down)
         uint8_t arrived; // + 0x20: a byte Move sets to 1 when the cursor reaches targetY, else 0
         uint8_t gap021[0x3];
@@ -4262,11 +4252,7 @@ namespace dc::decomp
     static_assert(sizeof(CCursol) == 0x24);
     static_assert(offsetof(CCursol, posY) == 0x0);
     static_assert(offsetof(CCursol, targetY) == 0x4);
-    static_assert(offsetof(CCursol, rowLevel0) == 0x8);
-    static_assert(offsetof(CCursol, rowLevel1) == 0xC);
-    static_assert(offsetof(CCursol, rowLevel2) == 0x10);
-    static_assert(offsetof(CCursol, rowLevel3) == 0x14);
-    static_assert(offsetof(CCursol, rowLevel4) == 0x18);
+    static_assert(offsetof(CCursol, rowLevels) == 0x8);
     static_assert(offsetof(CCursol, selected) == 0x1C);
     static_assert(offsetof(CCursol, arrived) == 0x20);
     // the title menu's cursor
@@ -8702,8 +8688,8 @@ namespace dc::decomp
         uint8_t gap01C[0x4];
         Float unitSize; // + 0x20: a cell's size (SetSize; GetUnitSize)
         Float unitAlt; // + 0x24: one altitude step (SetSize; GetUnitAlt)
-        EditCell cells[288]; // + 0x28: the grid, a row of 16 cells (0x1C0 bytes) for each step across (width rows; a town's area 14 x 12)
-        uint8_t gap1FA8[0x80];
+        EditCell cells[256]; // + 0x28: the grid, a row of 16 cells (0x1C0 bytes) for each step across (width rows; a town's area 14 x 12)
+        uint32_t riverChecked[16][16]; // + 0x1C28: the cells CheckRiverChain has been through
         Pointer<CFrame> gridFrame; // + 0x2028: the grid's frame (CFrameVu1 *; SetGridFrame; DrawGrid places and draws it, RemakeGrid rebuilds it)
         uint8_t gap202C[0x4];
         Float partsBoxMaxX; // + 0x2030: the box round the cells holding parts, its far corner's x (+ 0x2030..0x203C, then the near corner at + 0x2040..0x204C; MakePartsBox, GetPartsBox copies the 0x20 bytes)
@@ -8809,10 +8795,8 @@ namespace dc::decomp
         CMapParts moreParts[64]; // + 0x15F40: 64 more CMapParts (the constructor's second __construct_array of them)
         uint32_t word20740; // + 0x20740: 0 from Initialize (a loop over one entry)
         uint32_t groundModelState; // + 0x20744: 2 once LoadGroundData has loaded the ground models (0 from the constructor)
-        Float word20748; // + 0x20748: 1.0 from the constructor
-        Pointer<CFrameVu1> groundModel0; // + 0x2074C: a ground model LoadGroundData loads (LoadMDSFile; 0 for the maps it does not load them for)
-        Pointer<CFrameVu1> groundModel1; // + 0x20750: a second ground model (as groundModel0)
-        Pointer<CFrameVu1> groundModel2; // + 0x20754: a third ground model (as groundModel0)
+        Float cursorUnit; // + 0x20748: the parts cursor's unit, the edited area's cell size (1.0 from the constructor; a CPartsCursor from + 0x20744)
+        Pointer<CFrameVu1> cursorModels[3]; // + 0x2074C: the parts cursor's models, a ground model LoadGroundData loads (LoadMDSFile; 0 for the maps it does not load them for)
         Pointer<EdEventPoint> peoplePoints[128]; // + 0x20758: the event points villagers stand on (EdEventPoint *: LoadPTS adds those of kind 1, peoplePointCount of them; GetPeoplePos walks them; Initialize clears them)
         int32_t peoplePointCount; // + 0x20958: the points in peoplePoints (0 from Initialize; LoadPTS adds one)
         uint32_t waterOff; // + 0x2095C: set by the script's _DRAW_EDIT_WATER (its argument 0), 0 from Initialize: DrawWater and DrawRipple skip the water while it is set
@@ -8839,10 +8823,8 @@ namespace dc::decomp
     static_assert(offsetof(CEditGround, roadParts) == 0x15F38);
     static_assert(offsetof(CEditGround, word20740) == 0x20740);
     static_assert(offsetof(CEditGround, groundModelState) == 0x20744);
-    static_assert(offsetof(CEditGround, word20748) == 0x20748);
-    static_assert(offsetof(CEditGround, groundModel0) == 0x2074C);
-    static_assert(offsetof(CEditGround, groundModel1) == 0x20750);
-    static_assert(offsetof(CEditGround, groundModel2) == 0x20754);
+    static_assert(offsetof(CEditGround, cursorUnit) == 0x20748);
+    static_assert(offsetof(CEditGround, cursorModels) == 0x2074C);
     static_assert(offsetof(CEditGround, peoplePoints) == 0x20758);
     static_assert(offsetof(CEditGround, peoplePointCount) == 0x20958);
     static_assert(offsetof(CEditGround, waterOff) == 0x2095C);
@@ -9035,7 +9017,7 @@ namespace dc::decomp
         Float maxSize; // + 0x0C: the kind's largest size (SetScale clamps the size to it, GetFP)
         int32_t minFP; // + 0x10: the kind's FP at the smallest size (int; GetFP)
         int32_t maxFP; // + 0x14: the kind's FP at the largest size (int; GetFP scales between the two by the size)
-        uint8_t gap018[0x34];
+        Float foodRates[13]; // + 0x18: how much the kind likes each food (by foodKind): times 0.3, the chance that it takes it
         int32_t moveMode; // + 0x4C: the fish's movement (-1 at first; 0 still, 1 swimming, drawn by rand; 10 angled, 11 battle): picks the motion (0: motion 6, 1: 0, 2: 1)
         int32_t state; // + 0x50: the fish's state toward the food (-1 free; 6 going to the food, 7 at the food, 8 hooked, 9 leaving; 10 angled, 11 battle)
         int32_t moveTimer; // + 0x54: the frames until the next movement is drawn (GetActCnt, + 30 when swimming; Step counts it down)
@@ -9224,10 +9206,8 @@ namespace dc::decomp
         Float posZ; // + 0x08: the number's position's z
         Float posW; // + 0x0C: the number's position's w (1.0 from EntryValue)
         Pointer<CFrame> frame; // + 0x10: the frame followed (CFrame *, EntryValue; 0 = none): drawn at its + 0x220 plus the position
-        Float digitRise0; // + 0x14: the first of 5 digits' rise phases (5 in a row): Step advances each to its limit, Draw lifts the digit by 48 x its sine
-        uint8_t gap018[0x10];
-        int32_t digit0; // + 0x28: the first of 5 digits (5 ints in a row, the highest first; -1 = not shown; -2 here = a miss, drawn as one sprite)
-        uint8_t gap02C[0x10];
+        Float digitRise[5]; // + 0x14: the digits' rise phases: Step advances each to its limit, Draw lifts the digit by 48 x its sine
+        int32_t digits[5]; // + 0x28: the digits, the highest first (-1 = not shown; -2 in the first = a miss, drawn as one sprite)
         Float alpha; // + 0x3C: the number's alpha (0..128; Step moves it by alphaStep; cleared, the number ends)
         Float alphaStep; // + 0x40: the alpha's step per frame (3.0 from EntryValue, multiplied by gp - 0x7A4C once the leading digit has risen; negative, it fades the number out)
         int32_t fadeDigit; // + 0x44: the digit index whose finished rise starts the fade: Step then scales alphaStep by gp - 0x7A4C and sets it to -1 (EntryValue sets it; 1 for a miss)
@@ -9244,8 +9224,8 @@ namespace dc::decomp
     static_assert(offsetof(CHitValue, posZ) == 0x8);
     static_assert(offsetof(CHitValue, posW) == 0xC);
     static_assert(offsetof(CHitValue, frame) == 0x10);
-    static_assert(offsetof(CHitValue, digitRise0) == 0x14);
-    static_assert(offsetof(CHitValue, digit0) == 0x28);
+    static_assert(offsetof(CHitValue, digitRise) == 0x14);
+    static_assert(offsetof(CHitValue, digits) == 0x28);
     static_assert(offsetof(CHitValue, alpha) == 0x3C);
     static_assert(offsetof(CHitValue, alphaStep) == 0x40);
     static_assert(offsetof(CHitValue, fadeDigit) == 0x44);
@@ -10231,8 +10211,9 @@ namespace dc::decomp
     {
         uint8_t gap000[0x4];
         Float unitSize; // + 0x04: the grid unit's size (Draw lays the cursor out in tiles half a unit apart and scales the model by unit/100)
+        Pointer<CFrameVu1> models[3]; // + 0x08: the middle's model, an edge's, a corner's
     };
-    static_assert(sizeof(CPartsCursor) == 0x8);
+    static_assert(sizeof(CPartsCursor) == 0x14);
     static_assert(offsetof(CPartsCursor, unitSize) == 0x4);
 
     // The run's dust (CRunEffect: the puffs kicked up by a running character, eight from + 0x90 and + 0xB0; src/runeffect.cpp): a typed view.
@@ -10486,8 +10467,9 @@ namespace dc::decomp
         Pointer<int> tags; // + 0x418: the TAG_PARAM table (SetTAG; 0 = none: GetNextTAG returns -1): each entry's first word the command's name, from + 4 its argument kinds
         Pointer<int> functions; // + 0x41C: the SPI_FUNC_PARAM table (SetFunction; 0 = none): each entry's first word the function's name
         int32_t functionCount; // + 0x420: the SPI_FUNC_PARAM table's entries (SetFunction)
+        Pointer<char> args[24]; // + 0x424: the arguments just read, each in the buffer after the table (+ 0x484)
     };
-    static_assert(sizeof(CScriptInterpreter) == 0x424);
+    static_assert(sizeof(CScriptInterpreter) == 0x484);
     static_assert(offsetof(CScriptInterpreter, script) == 0x0);
     static_assert(offsetof(CScriptInterpreter, scriptSize) == 0x4);
     static_assert(offsetof(CScriptInterpreter, readPos) == 0x8);
@@ -10550,16 +10532,14 @@ namespace dc::decomp
     // A title-screen sprite (CSprite: a 12-point trail that moves along waypoints; src/title.cpp): a typed view.
     struct CSprite
     {
-        Float trailX0; // + 0x00: the trail's first x (an array of 12 at +0x00 that Move shifts along)
-        uint8_t gap004[0x2C];
-        Float trailY0; // + 0x30: the trail's first y (an array of 12 at +0x30; the constructor sets 150)
-        uint8_t gap034[0x2C];
+        Float trailX[12]; // + 0x00: the trail's places, x (Move shifts them along)
+        Float trailY[12]; // + 0x30: the trail's places, y (150 from the constructor)
         Float heading; // + 0x60: the heading (radians; Move turns it toward the next waypoint and moves 7.5 a step)
         uint32_t started; // + 0x64: flag: the first Move has run (0 by the constructor and Init; Se returns it)
     };
     static_assert(sizeof(CSprite) == 0x68);
-    static_assert(offsetof(CSprite, trailX0) == 0x0);
-    static_assert(offsetof(CSprite, trailY0) == 0x30);
+    static_assert(offsetof(CSprite, trailX) == 0x0);
+    static_assert(offsetof(CSprite, trailY) == 0x30);
     static_assert(offsetof(CSprite, heading) == 0x60);
     static_assert(offsetof(CSprite, started) == 0x64);
 
@@ -11983,7 +11963,7 @@ namespace dc::decomp
         uint32_t name; // + 0x0: the command's name (char *): Step memcmp's the text at the read position against it, nameLength bytes
         uint32_t nameLength; // + 0x4: the name's length: Step compares that many bytes and moves the read position past them when they match
         int32_t argCount; // + 0x08: the number of arguments: CheckScript calls CheckArg only when non-zero, and CheckArg reads that many (types at + 0xC + 4 i)
-        uint8_t gap00C[0x20];
+        uint32_t argTypes[8]; // + 0x0C: the arguments' types
     };
     static_assert(sizeof(ScriptCommand) == 0x2C);
     static_assert(offsetof(ScriptCommand, nameLength) == 0x4);
@@ -13072,7 +13052,7 @@ namespace dc::decomp
     {
         uint8_t name[16]; // + 0x00: its name (a C string)
         Pointer<CMapParts> parts; // + 0x10: its part (CMapParts *)
-        uint8_t gap014[0x4];
+        Pointer<CFrame> frame; // + 0x14: without a part, the frame it shows or hides
         uint32_t timeFrom; // + 0x18: the time it starts (ConvertTime's)
         uint32_t timeTo; // + 0x1C: the time it ends (ConvertTime's)
     };

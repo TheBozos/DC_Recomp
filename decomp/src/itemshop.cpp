@@ -360,9 +360,9 @@ namespace dc::game
             ClsMes_DrawMesWin(CommonMenuMes2);
             if (w.shopHaveItems->itemId < 81)
             {
-                Float focus2Mes = asFloat(itemShopFocusMes().focus2Mes);
+                uint32_t focus2Mes = itemShopFocusMes().focus2Mes;
                 copyBytes(AddressOf(itemShopDraw2Frame, focusMes[0]), 0x2929b0, 8);
-                itemShopDraw2Frame->focusMes[2] = focus2Mes.bits;
+                itemShopDraw2Frame->focusMes[2] = focus2Mes;
                 int focusMes = itemShopDraw2Frame->focusMes[shopMenu().focus];
                 if (atoraNameMes().mesId != focusMes)
                     ClsMes_MakeMesWin(AtoraNameMes, focusMes);
@@ -381,10 +381,10 @@ namespace dc::game
                 int mesId = int16_t(*AddressOf(itemShopDraw2Frame, mesOffsets[phase * 2 + 2]).as<uint16_t>());
                 if (commonMenuMes1().mesId != mesId)
                     ClsMes_MakeMesWin(CommonMenuMes1, mesId);
-                Float lang4And = asFloat(itemShopMesOffsets().lang4And5);
+                uint32_t lang4And = itemShopMesOffsets().lang4And5;
                 int lang = itemShopMesOffsets().lang6;
                 copyBytes(AddressOf(itemShopDraw2Frame, mesOffsets[0]), 0x2929c0, 8);
-                *AddressOf(itemShopDraw2Frame, mesOffsets[8]).as<uint32_t>() = lang4And.bits;
+                *AddressOf(itemShopDraw2Frame, mesOffsets[8]).as<uint32_t>() = lang4And;
                 *AddressOf(itemShopDraw2Frame, mesOffsets[12]).as<uint16_t>() = lang;
                 commonMenuMes1().x = itemShopDraw2Frame->mesOffsets[shopMenu().language * 2] + 300;
                 commonMenuMes1().y = 190;
@@ -1571,12 +1571,12 @@ namespace dc::game
                 count++;
             item++;
         }
-        Float attachCount = asFloat(shopFlagCounts().attachCount);
+        uint32_t attachCount = shopFlagCounts().attachCount;
         copyBytes(AddressOf(checkBuyItemFunc2Frame, flagCounts[0]), 0x2927b0 /* "d" */, 8);
-        checkBuyItemFunc2Frame->flagCounts[2] = attachCount.bits;
-        Float attachFlags = asFloat(shopFlagLists().attachFlags);
+        checkBuyItemFunc2Frame->flagCounts[2] = attachCount;
+        uint32_t attachFlags = shopFlagLists().attachFlags;
         copyBytes(AddressOf(checkBuyItemFunc2Frame, flagLists[0]), 0x2927c0, 8);
-        checkBuyItemFunc2Frame->flagLists[2] = Pointer<int>(attachFlags.bits);
+        checkBuyItemFunc2Frame->flagLists[2] = Pointer<int>(attachFlags);
         checkBuyItemFunc2Frame->flagLists[0] = Pointer<int>(w.shopItemFlags);
         checkBuyItemFunc2Frame->flagLists[1] = w.shopWeaponFlags;
         checkBuyItemFunc2Frame->flagLists[2] = w.shopAttachFlags;

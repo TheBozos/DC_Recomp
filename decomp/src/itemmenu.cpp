@@ -1522,10 +1522,10 @@ namespace dc::game
             itemMenuMainKeyFrame->msgArg2 = GetAttachVolumeForMsg(AddressOf(g_ItemMenuMode, board.heldAttach));
         }
         uint64_t mode45Mes = itemModeMes().mode45Mes;
-        Float mode6Mes = asFloat(itemModeMes().mode6Mes);
+        uint32_t mode6Mes = itemModeMes().mode6Mes;
         copyBytes(AddressOf(itemMenuMainKeyFrame, modeMes[0]), 0x2934e0, 16);
         *AddressOf(itemMenuMainKeyFrame, modeMes[4]).as<uint64_t>() = mode45Mes;
-        itemMenuMainKeyFrame->modeMes[6] = mode6Mes.bits;
+        itemMenuMainKeyFrame->modeMes[6] = mode6Mes;
         int mesId = itemMenuMainKeyFrame->modeMes[itemMenuMode().mode];
         if (uint32_t(itemMenuMode().mode) < 6)
         {
@@ -1671,9 +1671,9 @@ namespace dc::game
                 {
                 default:
                 {
-                    Float mode45Mes2 = asFloat(itemModeHelpMes().mode45Mes);
+                    uint32_t mode45Mes2 = itemModeHelpMes().mode45Mes;
                     *Pointer<uint64_t>(frame + 0x200) = *Pointer<uint64_t>(0x293500);
-                    *AddressOf(itemMenuMainKeyFrame, helpMes[4]).as<uint32_t>() = mode45Mes2.bits;
+                    *AddressOf(itemMenuMainKeyFrame, helpMes[4]).as<uint32_t>() = mode45Mes2;
                     int helpMes = itemMenuMainKeyFrame->helpMes[mode];
                     if (atoraNameMes().mesId != helpMes)
                         ClsMes_MakeMesWin(AtoraNameMes, helpMes);
@@ -1760,10 +1760,10 @@ namespace dc::game
         if (itemMenuMode().step == 5)
             DebugItemGetDraw();
         uint64_t mode45Pos = itemModePos().mode45Pos;
-        Float mode6Pos = asFloat(itemModePos().mode6Pos);
+        uint32_t mode6Pos = itemModePos().mode6Pos;
         copyBytes(AddressOf(itemMenuModeDrawFrame, modePos[0]), 0x293530, 16);
         *AddressOf(itemMenuModeDrawFrame, modePos[8]).as<uint64_t>() = mode45Pos;
-        *AddressOf(itemMenuModeDrawFrame, modePos[12]).as<uint32_t>() = mode6Pos.bits;
+        *AddressOf(itemMenuModeDrawFrame, modePos[12]).as<uint32_t>() = mode6Pos;
         int boardCursor = int16_t(uint16_t(itemMenuMode().board.cursor));
         itemMenuModeDrawFrame->modePos[0] = (boardCursor << 6) + 62;
         itemMenuModeDrawFrame->modePos[11] = boardCursor * 44 + 126;
@@ -1818,9 +1818,9 @@ namespace dc::game
             if (itemMenuMode().board.keyMode == 2 && g_ItemMenuMode->board.held.itemId < 81)
                 n2 = 0;
         }
-        Float offset = asFloat(itemCursorOffsets().offset2);
+        uint32_t offset = itemCursorOffsets().offset2;
         copyBytes(AddressOf(itemMenuModeDrawFrame, cursorOffsets[0]), 0x293550, 8);
-        *AddressOf(itemMenuModeDrawFrame, cursorOffsets[4]).as<uint32_t>() = offset.bits;
+        *AddressOf(itemMenuModeDrawFrame, cursorOffsets[4]).as<uint32_t>() = offset;
         int x = (n2 << 5) + 64;
         Float x2 = world().sysCur.x;
         world().sysCur.x = x2 + (Float(modePos + itemMenuModeDrawFrame->cursorOffsets[n2 * 2]) - x2) / 4.0f;
@@ -2201,10 +2201,10 @@ namespace dc::game
         DrawMenu2DSprite(w.btStatus2Texture, Rect(x + 134, y2 + 8, 16, 16), Rect(96, 88, 16, 16), alpha);
         int numberKeta = GetNumberKeta(nowItemNum);
         DrawMenuNumber(nowItemNum, x + 162 + numberKeta * 6, y2 + 8, w.stayTexture, AddressOf(g_NumberSprite, digitRect), 2, alpha);
-        Float lang45Mes = asFloat(escapeHelpMes().lang45Mes);
+        uint32_t lang45Mes = escapeHelpMes().lang45Mes;
         int lang6Mes = escapeHelpMes().lang6Mes;
         setAll(values, {312, 424, 424, 424});
-        *Pointer<uint32_t>(values.address + 8) = lang45Mes.bits;
+        *Pointer<uint32_t>(values.address + 8) = lang45Mes;
         values[6] = lang6Mes;
         int mesId = int16_t(values[w.menuLanguage]);
         if (commonMenuMes1().mesId != mesId)
@@ -2232,9 +2232,9 @@ namespace dc::game
         Frame<0x30> frame;
         Pointer<int> textures(frame + 0x20);
         World &w = world();
-        Float endMark = asFloat(existItemList().endMark);
+        uint32_t endMark = existItemList().endMark;
         setAll(textures, {0, 0});
-        textures[2] = endMark.bits;
+        textures[2] = endMark;
         textures[0] = w.menuWeaponModel;
         textures[1] = w.menuTexture;
         MenuTextureDelete(textures);
@@ -2430,9 +2430,9 @@ namespace dc::game
             } while (turn(ReadBGSync()));
         }
         Pointer<CDngStatusData> menuUserStatus = world().menuUserStatus;
-        Float item = asFloat(actItemNoInit().item2);
+        uint32_t item = actItemNoInit().item2;
         copyBytes(AddressOf(dngActItemModelBuildFrame, slotItems[0]), 0x2942c0, 8);
-        dngActItemModelBuildFrame->slotItems[2] = item.bits;
+        dngActItemModelBuildFrame->slotItems[2] = item;
         dngActItemModelBuildFrame->slotItems[0] = menuUserStatus->slotItems[0];
         dngActItemModelBuildFrame->slotItems[1] = menuUserStatus->slotItems[1];
         dngActItemModelBuildFrame->slotItems[2] = menuUserStatus->slotItems[2];
@@ -2539,9 +2539,9 @@ namespace dc::game
         dngActiveWeaponTextureCopyFrame.as<StackArgs>()->arg13 = *Pointer<uint64_t>(0x2a2190 /* "wepicon" */);
         int weaponSlots = dunStatus->weaponSlots[chara];
         int defaultWeaponNo = GetDefaultWeaponNo(chara);
-        Float slot2Pos = asFloat(weaponTexPos().slot2Pos);
+        uint32_t slot2Pos = weaponTexPos().slot2Pos;
         copyBytes(AddressOf(dngActiveWeaponTextureCopyFrame, slotPos[0]), 0x2942e0, 8);
-        *AddressOf(dngActiveWeaponTextureCopyFrame, slotPos[4]).as<uint32_t>() = slot2Pos.bits;
+        *AddressOf(dngActiveWeaponTextureCopyFrame, slotPos[4]).as<uint32_t>() = slot2Pos;
         copyBytes(frame + 0x38, 0x2a2198 /* 0, 0, 0 */, 6);
         dngActiveWeaponTextureCopyFrame->items[0] = uint16_t(dunStatus->charaWeapons[chara].weapons[weaponSlots].weaponId);
         dngActiveWeaponTextureCopyFrame->items[1] = defaultWeaponNo + 1;

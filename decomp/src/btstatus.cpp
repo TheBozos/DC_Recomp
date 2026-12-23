@@ -359,9 +359,9 @@ namespace dc::game
         Frame<0xc0> frame;
         Pointer<BtStatusErrDrawFrame> btStatusErrDrawFrame(frame + 0x0);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "itempack", -1);
-        Float bit = asFloat(statusErrBits().bit4);
+        uint32_t bit = statusErrBits().bit4;
         copyBytes(AddressOf(btStatusErrDrawFrame, errBits[0]), 0x26b070, 16);
-        btStatusErrDrawFrame->errBits[4] = bit.bits;
+        btStatusErrDrawFrame->errBits[4] = bit;
         copyBlock(AddressOf(btStatusErrDrawFrame, cells[0]), 0x26b090, 40, 16);
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
         int statusErrors = dunStatus->statusErrors[dunStatus->chara];

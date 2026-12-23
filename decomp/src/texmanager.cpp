@@ -483,8 +483,8 @@ namespace dc::game
                         {
                             for (int i = 0; turn(i < 4); i++)
                             {
-                                if (*Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56))
-                                    *Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56) -= n;
+                                if (AddressOf(self, textures[texture].pixels)[i].address)
+                                    AddressOf(self, textures[texture].pixels)[i].address -= n;
                             }
                             if (self->textures[texture].palette)
                                 self->textures[texture].palette -= n;
@@ -1081,7 +1081,7 @@ namespace dc::game
         texture->kind = kind;
         texture->pixels = Pointer<char>(pixels);
         for (int mipPixel = 1; turn(mipPixel < 4); mipPixel++)
-            *Pointer<uint32_t>(mipPixel * 4 + texture.address + 56) = setTextureInfoFrame->mipPixels[mipPixel];
+            AddressOf(texture, pixels)[mipPixel].address = setTextureInfoFrame->mipPixels[mipPixel];
         texture->palette = palette;
         int count = 0;
         int count2 = 0;
@@ -1697,13 +1697,13 @@ namespace dc::game
                     }
                     for (uint32_t count = 0; turn(int(count) < 4); count++)
                     {
-                        if (!*Pointer<uint32_t>(count * 4 + texture.address + 56))
+                        if (!AddressOf(texture, pixels)[count].address)
                             break;
                         uint64_t tex = reloadTextureFrame->tex0;
                         if (!((tex << 44) >> 58))
                             reloadTextureFrame->tex0 = (tex & 0xfffffffffff03fffull) | 16384;
                         uint32_t n2 = width * height;
-                        current += LoadImage(current, uint16_t(reloadTextureFrame->tex0) & 16383, (uint64_t(*Pointer<uint16_t>(frame + 0x10a)) << 54) >> 58, (reloadTextureFrame->tex0 << 44) >> 58, *Pointer<uint32_t>(count * 4 + texture.address + 56), int(kind * n2) >> 4, 0, 0, width, height) << 2;
+                        current += LoadImage(current, uint16_t(reloadTextureFrame->tex0) & 16383, (uint64_t(*Pointer<uint16_t>(frame + 0x10a)) << 54) >> 58, (reloadTextureFrame->tex0 << 44) >> 58, AddressOf(texture, pixels)[count].address, int(kind * n2) >> 4, 0, 0, width, height) << 2;
                         int tex2 = uint16_t(reloadTextureFrame->tex0);
                         *Pointer<uint16_t>(frame + 0x108) = (tex2 & -16384) | ((tex2 & 16383) + ((int(n2) >> 6) & 65535) & 16383);
                         uint64_t tex3 = reloadTextureFrame->tex0;

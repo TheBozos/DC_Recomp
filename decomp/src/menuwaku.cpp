@@ -107,13 +107,13 @@ namespace dc::game
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
         int n = a0;
         int x = a1;
-        Float y2 = asFloat(screenRect->y);
-        Float width = asFloat(screenRect->width);
-        Float height = asFloat(screenRect->height);
+        uint32_t y2 = screenRect->y;
+        uint32_t width = screenRect->width;
+        uint32_t height = screenRect->height;
         drawMenuNumberFrame->picture.x = screenRect->x;
-        drawMenuNumberFrame->picture.y = y2.bits;
-        drawMenuNumberFrame->picture.width = width.bits;
-        drawMenuNumberFrame->picture.height = height.bits;
+        drawMenuNumberFrame->picture.y = y2;
+        drawMenuNumberFrame->picture.width = width;
+        drawMenuNumberFrame->picture.height = height;
         if (!texture)
             return;
         for (int numberKeta = GetNumberKeta(a0); turn(numberKeta > 0); numberKeta--)

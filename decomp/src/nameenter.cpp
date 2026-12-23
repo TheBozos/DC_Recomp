@@ -61,9 +61,9 @@ namespace dc::game
         Pointer<int> out2(frame + 0x9c);
         World &w = world();
         int x = a1;
-        Float texture = asFloat(nameTextureInit().texture2);
+        uint32_t texture = nameTextureInit().texture2;
         setAll(values, {0, 0});
-        values[2] = texture.bits;
+        values[2] = texture;
         values[0] = w.nameTexture3;
         values[1] = w.nameTexture2;
         values[2] = w.nameTexture1;
@@ -564,10 +564,10 @@ namespace dc::game
                 }
                 else
                 {
-                    Float cursorX = asFloat(nameCursorXs().cursorX89);
+                    uint32_t cursorX = nameCursorXs().cursorX89;
                     int cursorX2 = nameCursorXs().cursorX10;
                     copyBytes(AddressOf(nameEnterDrawFrame, cursorXs[0]), 0x295b00 /* "X" */, 16);
-                    *AddressOf(nameEnterDrawFrame, cursorXs[8]).as<uint32_t>() = cursorX.bits;
+                    *AddressOf(nameEnterDrawFrame, cursorXs[8]).as<uint32_t>() = cursorX;
                     nameEnterDrawFrame->cursorXs[10] = cursorX2;
                     x = Float(nameEnterDrawFrame->cursorXs[world().nameSelect.cursor]);
                 }

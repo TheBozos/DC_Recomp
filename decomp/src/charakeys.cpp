@@ -64,9 +64,9 @@ namespace dc::game
             basic_damage(0, 4);
             CCollisionData_SetKickBack(w.dunCollision, position, 2.0f, 0.1f, 2);
         }
-        Float key = asFloat(ungagaKeyTable().key2);
+        uint32_t key = ungagaKeyTable().key2;
         copyBytes(AddressOf(ungagaKeyPlayFrame, keys[0]), "%", 8);
-        ungagaKeyPlayFrame->keys[2] = key.bits;
+        ungagaKeyPlayFrame->keys[2] = key;
         for (int key2 = 0; turn(key2 < 3); key2++)
         {
             Pointer<MotionInfo> keyData = charaMain().motion.motionInfo;

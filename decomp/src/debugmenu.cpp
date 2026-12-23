@@ -603,9 +603,9 @@ namespace dc::game
             uint64_t names = debugSetting44Names().names45;
             copyBytes(AddressOf(debugInfoDrawFrame, statusNames[0]), 0x26b160, 16);
             *AddressOf(debugInfoDrawFrame, statusNames[4]).as<uint64_t>() = names;
-            Float name = asFloat(debugSetting50Names().name2);
+            uint32_t name = debugSetting50Names().name2;
             copyBytes(AddressOf(debugInfoDrawFrame, ultraManNames[0]), 0x26b178, 8);
-            debugInfoDrawFrame->ultraManNames[2] = name.bits;
+            debugInfoDrawFrame->ultraManNames[2] = name;
             for (int code = 0; turn(DebugInfoMsg[code]); code++)
             {
                 if (w.debugInfoPage == code)

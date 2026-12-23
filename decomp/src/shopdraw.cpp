@@ -409,10 +409,10 @@ namespace dc::game
             {
                 int mesId = 1305;
                 uint64_t lang4And5X = chargeShopMesX().lang4And5X;
-                Float lang6X = asFloat(chargeShopMesX().lang6X);
+                uint32_t lang6X = chargeShopMesX().lang6X;
                 setAll(values2, {162, 180, 180, 180, 180, 180, 180, 180});
                 *Pointer<uint64_t>(values2.address + 16) = lang4And5X;
-                *Pointer<uint32_t>(values2.address + 24) = lang6X.bits;
+                *Pointer<uint32_t>(values2.address + 24) = lang6X;
                 atoraNameMes().x = int16_t(values2[shopMenu().language * 2]);
                 if (shopMenu().focus == 1)
                 {

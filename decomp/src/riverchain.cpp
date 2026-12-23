@@ -18,9 +18,9 @@ namespace dc::game
     DC_FUNCTION(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", int, CEditArea_CheckRiverChain, (Pointer<CEditArea> self, int width, int height, int a3, int a4))
     {
         World &w = world();
-        if (width >= 0 && height >= 0 && width < 16 && height < 16 && !*Pointer<uint32_t>(height * 4 + (width * 64 + self.address) + 7208))
+        if (width >= 0 && height >= 0 && width < 16 && height < 16 && !self->riverChecked[width][height])
         {
-            *Pointer<uint32_t>(height * 4 + (width * 64 + self.address) + 7208) = 1;
+            self->riverChecked[width][height] = 1;
             if (!w.riverPartStarted)
             {
                 w.riverPartExtra = 0;
@@ -60,7 +60,7 @@ namespace dc::game
         for (int i = 0; turn(i < 16); i++)
         {
             for (int i2 = 0; turn(i2 < 16); i2++)
-                *Pointer<uint32_t>(i2 * 4 + (i * 64 + self.address) + 7208) = 0;
+                self->riverChecked[i][i2] = 0;
         }
     }
 

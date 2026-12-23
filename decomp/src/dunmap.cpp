@@ -335,9 +335,9 @@ namespace dc::game
         if (w.dunNumber == 1)
         {
             int choice = fptosi(3.0f * Float(rand()) / 2.1474836e+09f);
-            Float choice2 = asFloat(randomMapChoices().choice2);
+            uint32_t choice2 = randomMapChoices().choice2;
             copyBytes(AddressOf(buildRandomMapFrame, choices[0]), 0x27a090, 8);
-            buildRandomMapFrame->choices[2] = choice2.bits;
+            buildRandomMapFrame->choices[2] = choice2;
             if (choice < 0 || choice >= 3)
                 choice = 0;
             self->gateKeyNo = buildRandomMapFrame->choices[choice];

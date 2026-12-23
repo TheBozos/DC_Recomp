@@ -1325,10 +1325,10 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<LoadStartLogoFrame> loadStartLogoFrame(frame + 0x0);
         uint64_t files = startLogoFiles().files45;
-        Float file = asFloat(startLogoFiles().file6);
+        uint32_t file = startLogoFiles().file6;
         copyBytes(frame + 0x30, 0x1dc2900 /* "dname00.img", "dname01.img", "dname02.img", "dname03.img" */, 16);
         *AddressOf(loadStartLogoFrame, files[4]).as<uint64_t>() = files;
-        loadStartLogoFrame->files[6] = file.bits;
+        loadStartLogoFrame->files[6] = file;
         uint64_t textures = startLogoTextures().textures45;
         Float texture = asFloat(startLogoTextures().texture6);
         copyBytes(frame + 0x50, 0x1dc2920 /* "floor00", "floor01", "floor02", "floor03" */, 16);
@@ -1714,11 +1714,11 @@ namespace dc::game
         uraDungeonMap().dummyCount = mainDungeonMap().dummyCount;
         uraDungeonMap().gateKeyNo = mainDungeonMap().gateKeyNo;
         uraDungeonMap().randomSeed = mainDungeonMap().randomSeed;
-        Float dummyModels = asFloat(MainDungeonMap->dummyModels[1].address);
-        Float dummyModels2 = asFloat(MainDungeonMap->dummyModels[2].address);
+        uint32_t dummyModels = MainDungeonMap->dummyModels[1].address;
+        uint32_t dummyModels2 = MainDungeonMap->dummyModels[2].address;
         uraDungeonMap().dummyModels[0] = MainDungeonMap->dummyModels[0];
-        uraDungeonMap().dummyModels[1] = Pointer<CFrameVu1>(dummyModels.bits);
-        uraDungeonMap().dummyModels[2] = Pointer<CFrameVu1>(dummyModels2.bits);
+        uraDungeonMap().dummyModels[1] = Pointer<CFrameVu1>(dummyModels);
+        uraDungeonMap().dummyModels[2] = Pointer<CFrameVu1>(dummyModels2);
         copyBlock(AddressOf(UraDungeonMap, bgModels[0]), AddressOf(MainDungeonMap, bgModels[0]), 24, 8);
         copyBlock(AddressOf(UraDungeonMap, parts[0]), AddressOf(MainDungeonMap, parts[0]), 33408, 8);
         copyBlock(AddressOf(UraDungeonMap, cellMarks[0]), AddressOf(MainDungeonMap, cellMarks[0]), 1600, 8);

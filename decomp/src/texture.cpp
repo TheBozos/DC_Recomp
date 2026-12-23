@@ -23,7 +23,7 @@ namespace dc::game
 
     DC_FUNCTION(0x131290, "GetTexture__15CTextureManagerFi", Pointer<CTexture>, CTextureManager_GetTexture, (Pointer<CTextureManager> self, int textureHandle))
     {
-        if (textureHandle >= 0 && textureHandle < int(*Pointer<uint32_t>(self.address)))
+        if (textureHandle >= 0 && textureHandle < int(self->lastRecord))
             return Pointer<CTexture>(self.address + kTextures + textureHandle * kTextureSize);
         return Pointer<CTexture>(self.address + kTextures);
     }

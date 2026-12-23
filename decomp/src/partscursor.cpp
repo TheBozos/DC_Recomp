@@ -126,7 +126,7 @@ namespace dc::game
             MGSetAmbient(color3);
             MGSetPLight(g_mgZeroMatrix, g_mgZeroMatrix);
         }
-        self->word20748 = CEditArea_GetUnitSize(areas);
+        self->cursorUnit = CEditArea_GetUnitSize(areas);
         if (self->groundModelState == area)
             CPartsCursor_Draw(AddressOf(self, groundModelState), pos, width, height);
         if (!parts)

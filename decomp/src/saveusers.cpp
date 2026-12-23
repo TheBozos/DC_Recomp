@@ -797,9 +797,9 @@ namespace dc::game
         Frame<0x70> frame;
         Pointer<IconAutoMoveFrame> iconAutoMoveFrame(frame + 0x0);
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        Float slot2X = asFloat(iconAutoGetSlotX().slot2X);
+        uint32_t slot2X = iconAutoGetSlotX().slot2X;
         copyBytes(AddressOf(iconAutoMoveFrame, slotXs[0]), 0x2959a0, 8);
-        iconAutoMoveFrame->slotXs[2] = slot2X.bits;
+        iconAutoMoveFrame->slotXs[2] = slot2X;
         for (int icon = 0; turn(icon < 3); icon++)
         {
             if (self->icons[icon].item > 0)
@@ -925,9 +925,9 @@ namespace dc::game
             sceVu0CopyVector(position, self);
         if (!MGRotTransPers2D(values, position, 0))
             return;
-        if (self->digit0 == -2)
+        if (self->digits[0] == -2)
         {
-            int n = fptosi(48.0f * sinf(self->digitRise0));
+            int n = fptosi(48.0f * sinf(self->digitRise[0]));
             *source = {0, 128, 72, 24};
             int y = values[1] - n - 48;
             *dest = {values[0], y, 72, 24};
@@ -936,13 +936,13 @@ namespace dc::game
         }
         for (int i = 0; turn(i < 5); i++)
         {
-            if (*Pointer<uint32_t>(i * 4 + self.address + 40) != 0xffffffff)
+            if (self->digits[i] != -1)
             {
-                int sinf2 = fptosi(48.0f * sinf(AddressOf(self, digitRise0)[i]));
+                int sinf2 = fptosi(48.0f * sinf(self->digitRise[i]));
                 int digitHeight = self->digitHeight;
                 int digitWidth = self->digitWidth;
                 int digitV = self->digitV;
-                source2->x = self->digitU + *Pointer<uint32_t>(i * 4 + self.address + 40) * digitWidth;
+                source2->x = self->digitU + self->digits[i] * digitWidth;
                 source2->y = digitV;
                 source2->w = digitWidth;
                 source2->h = digitHeight;
@@ -3178,8 +3178,8 @@ namespace dc::game
         int n = 10000;
         for (int i2 = 0; turn(i2 < 5); i2++)
         {
-            *Pointer<uint32_t>(i2 * 4 + self.address + 40) = -1;
-            AddressOf(self, digitRise0)[i2] = -3.141592f;
+            self->digits[i2] = -1;
+            self->digitRise[i2] = -3.141592f;
         }
         self->kind = kind;
         self->alpha = 0.0f;
@@ -3190,7 +3190,7 @@ namespace dc::game
         self->posW = 1.0f;
         if (kind == -1)
         {
-            self->digit0 = -2;
+            self->digits[0] = -2;
             self->fadeDigit = 1;
             return;
         }
@@ -3202,7 +3202,7 @@ namespace dc::game
                 flag = 1;
             if (!fadeDigit || flag)
             {
-                *Pointer<uint32_t>(fadeDigit * 4 + self.address + 40) = n2;
+                self->digits[fadeDigit] = n2;
                 i -= n2 * n;
                 if (n < 9)
                     self->fadeDigit = fadeDigit;
@@ -3438,11 +3438,11 @@ namespace dc::game
         Frame<0x60> frame;
         Pointer<uint16_t> values(frame + 0x40);
         uint64_t weapons8To = lastWeaponTable().weapons8To11;
-        Float weapons12To = asFloat(lastWeaponTable().weapons12To13);
+        uint32_t weapons12To = lastWeaponTable().weapons12To13;
         int weapon = lastWeaponTable().weapon14;
         setAll(values, {280, 295, 296, 297, 312, 313, 324, 329});
         *Pointer<uint64_t>(values.address + 16) = weapons8To;
-        *Pointer<uint32_t>(values.address + 24) = weapons12To.bits;
+        *Pointer<uint32_t>(values.address + 24) = weapons12To;
         values[14] = weapon;
         int i = 0;
         for (;; loopTurned())

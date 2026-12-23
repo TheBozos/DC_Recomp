@@ -451,9 +451,9 @@ namespace dc::game
         Pointer<Float> values3(frame + 0xd8);
         self->loadBuffer = loadBuffer;
         self->loadBuffer = MenuCalcBufAlignment(self->loadBuffer);
-        Float fileName = asFloat(levelUpEffectFiles().fileName4);
+        uint32_t fileName = levelUpEffectFiles().fileName4;
         copyBytes(values, 0x295850, 16);
-        values[4] = fileName.bits;
+        values[4] = fileName;
         copyBlock(path, "commenu/effect/", 64, 16);
         Float fileNo8To = asFloat(levelUpEffectFileNo().fileNo8To11);
         int fileNo12To = levelUpEffectFileNo().fileNo12To13;

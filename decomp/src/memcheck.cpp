@@ -179,10 +179,10 @@ namespace dc::game
         self->bodySizeC = character2->bodySizeC;
         self->rootFrame = character2->rootFrame;
         self->partFrame = character2->partFrame;
-        self->texName0 = character2->texName0;
-        self->texName1 = character2->texName1;
-        self->texName2 = character2->texName2;
-        self->texName3 = character2->texName3;
+        self->texNames[0] = character2->texNames[0];
+        self->texNames[1] = character2->texNames[1];
+        self->texNames[2] = character2->texNames[2];
+        self->texNames[3] = character2->texNames[3];
         self->infoCopy = character2->infoCopy;
         self->infoSize = character2->infoSize;
         copyBlock(AddressOf(self, texAnime), AddressOf(character2, texAnime), 496, 8);

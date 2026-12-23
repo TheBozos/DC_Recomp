@@ -1777,7 +1777,7 @@ namespace dc::game
         int i2 = 0;
         for (int i3 = 0; turn(i3 < i); i3++)
         {
-            *Pointer<uint32_t>(i3 * 4 + self.address + 1060) = self.address + i2 + 1156;
+            self->args[i3].address = self.address + i2 + 1156;
             int i4 = 0;
             if (!SkipSpace3(self))
                 return 0;
@@ -1824,8 +1824,8 @@ namespace dc::game
                         i4++;
                     }
                     scriptGetArgFrame->token[i4] = 0;
-                    strcpy(*Pointer<uint32_t>(i3 * 4 + self.address + 1060), AddressOf(scriptGetArgFrame, token[1]));
-                    i2 += (((strlen(*Pointer<uint32_t>(i3 * 4 + self.address + 1060)) + 1) >> 2) + 1) << 2;
+                    strcpy(self->args[i3].address, AddressOf(scriptGetArgFrame, token[1]));
+                    i2 += (((strlen(self->args[i3].address) + 1) >> 2) + 1) << 2;
                 }
                 else
                 {
@@ -1842,7 +1842,7 @@ namespace dc::game
                         i4++;
                     }
                     n = atoi(AddressOf(scriptGetArgFrame, token[0]));
-                    *Pointer<uint32_t>(*Pointer<uint32_t>(i3 * 4 + self.address + 1060)) = n;
+                    *Pointer<uint32_t>(self->args[i3].address) = n;
                     i2 += 4;
                 }
             }
@@ -1861,7 +1861,7 @@ namespace dc::game
                     i4++;
                 }
                 Float number = Float(atof(AddressOf(scriptGetArgFrame, token[0])));
-                *Pointer<uint32_t>(*Pointer<uint32_t>(i3 * 4 + self.address + 1060)) = number.bits;
+                *Pointer<uint32_t>(self->args[i3].address) = number.bits;
                 i2 += 4;
             }
         }

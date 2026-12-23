@@ -580,7 +580,7 @@ namespace dc::game
             if (n >= 7)
                 return;
             Pointer<int> words = args[int(n) + 2];
-            *Pointer<uint32_t>(editMapInfo.address + area * 92 + 56288 + 4 * n) = *words;
+            AddressOf(editMapInfo, areas[area].width)[n] = *words;
             n++;
         }
     }

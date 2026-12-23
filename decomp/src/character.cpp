@@ -1146,11 +1146,11 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
         if (self->infoCopy)
             CTextureAnime_LoadCFGFile(AddressOf(self, texAnime), self->infoCopy, self->infoSize);
-        if (!self->texName1 && !self->texName2 && !self->texName3)
+        if (!self->texNames[1] && !self->texNames[2] && !self->texNames[3])
             return;
         textureFileEntry->slot = slot;
         textureFileEntry->value = 0;
-        textureFileEntry->name = self->texName0;
+        textureFileEntry->name = self->texNames[0];
         textureFileEntry2->slot = 0;
         textureFileEntry2->value = 0;
         textureFileEntry2->name = 0;

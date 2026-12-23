@@ -105,13 +105,13 @@ namespace dc::game
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
         int n = btGetFloorLevel;
         int x = dungeon;
-        Float y2 = asFloat(screenRect->y);
-        Float width = asFloat(screenRect->width);
-        Float height = asFloat(screenRect->height);
+        uint32_t y2 = screenRect->y;
+        uint32_t width = screenRect->width;
+        uint32_t height = screenRect->height;
         values[0] = screenRect->x;
-        values[1] = y2.bits;
-        values[2] = width.bits;
-        values[3] = height.bits;
+        values[1] = y2;
+        values[2] = width;
+        values[3] = height;
         if (!texture)
             return 0;
         for (int numberKeta = GetNumberKeta(btGetFloorLevel); turn(numberKeta > 0); numberKeta--)

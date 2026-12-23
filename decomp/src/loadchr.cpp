@@ -121,7 +121,7 @@ namespace dc::game
         Pointer<CNPCharacter> nPC(GetNPC(villagerCount));
         if (!nPC)
             return 0;
-        if (nPC->texName0)
+        if (nPC->texNames[0])
             return 1;
         int slot = edEventInfo().charaBlockBase + villagerCount;
         int _pack_file = get_pack_file();

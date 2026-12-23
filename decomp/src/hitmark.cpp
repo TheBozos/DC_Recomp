@@ -69,13 +69,13 @@ namespace dc::game
     {
         if (!self->active)
             return;
-        if (self->digit0 == -2)
+        if (self->digits[0] == -2)
         {
-            Float digitRise = self->digitRise0 + 0.1570796f;
-            self->digitRise0 = digitRise;
+            Float digitRise = self->digitRise[0] + 0.1570796f;
+            self->digitRise[0] = digitRise;
             if (digitRise >= 3.141592f)
             {
-                self->digitRise0 = 3.141592f;
+                self->digitRise[0] = 3.141592f;
                 self->alphaStep *= -1.2f;
             }
         }
@@ -83,13 +83,13 @@ namespace dc::game
         {
             for (int fadeDigit = 0; turn(fadeDigit < 5); fadeDigit++)
             {
-                if (*Pointer<uint32_t>(fadeDigit * 4 + self.address + 40) != 0xffffffff)
+                if (self->digits[fadeDigit] != -1)
                 {
-                    Float f = AddressOf(self, digitRise0)[fadeDigit] + 3.141592f / (20.0f + 5.0f * Float(fadeDigit));
-                    *Pointer<uint32_t>(fadeDigit * 4 + self.address + 20) = f.bits;
+                    Float f = self->digitRise[fadeDigit] + 3.141592f / (20.0f + 5.0f * Float(fadeDigit));
+                    self->digitRise[fadeDigit] = f;
                     if (f >= 3.141592f)
                     {
-                        AddressOf(self, digitRise0)[fadeDigit] = 3.141592f;
+                        self->digitRise[fadeDigit] = 3.141592f;
                         if (fadeDigit == self->fadeDigit)
                         {
                             self->alphaStep *= -1.2f;

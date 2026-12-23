@@ -1160,7 +1160,7 @@ namespace dc::game
         if (self->work[int(currentUnit2)].hitStatus & 1024 && roll >= 100.0f)
         {
             uint32_t dunStatus = w.dunStatus.address;
-            if (int16_t(*Pointer<uint16_t>(tagKind * 2 + dunStatus + 18)) > 0)
+            if (int16_t(Pointer<uint16_t>(dunStatus + 18)[tagKind]) > 0)
             {
                 roll = 0.01f * roll;
                 fptosi(roll);

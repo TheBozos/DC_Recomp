@@ -480,7 +480,7 @@ namespace dc::game
         for (int table = 0; turn(table < 6); table++)
         {
             if (n1_Alloc->tables[table])
-                n1_Alloc->tables[table] = n1_Alloc.address + *Pointer<uint32_t>(table * 4 + (ptsPart.address + infoOffset) + 88);
+                n1_Alloc->tables[table] = n1_Alloc.address + Pointer<uint32_t>(ptsPart.address + infoOffset + 88)[table];
         }
         n1_Alloc->functions = Pointer<EditPartFunction>(n1_Alloc.address + Pointer<PtsInfo>(ptsPart.address + infoOffset)->functions.address);
         Pointer<EditPartFunction> functions = n1_Alloc->functions;
@@ -1515,7 +1515,7 @@ namespace dc::game
         int partsID = CEditGround_GetPartsID(self, x, y, z);
         if (partsID < 0)
             return nullptr;
-        return Pointer<CMapParts>(self.address + (partsID * 7) * 96 + 48);
+        return Pointer<CMapParts>(self.address + 48) + partsID;
     }
 
     // CEditGround::CheckEffect(): a leaf (no calls).

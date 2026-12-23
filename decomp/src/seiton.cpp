@@ -37,7 +37,7 @@ namespace dc::game
                 if (CompItem1(itemPack->items[count], itemPack->items[count2]) > 0)
                 {
                     SwapItem(itemPack, count, count2);
-                    int shopItemFlags = w.shopItemFlags;
+                    int shopItemFlags = w.shopItemFlags.address;
                     MenuDataSwap3(shopItemFlags + (count << 2), shopItemFlags + (count2 << 2));
                     flag = 1;
                 }

@@ -1097,8 +1097,8 @@ namespace dc::game
         {
             for (int column2 = searchiDoPutAreaFrame->column; turn(column2 < int(searchiDoPutAreaFrame->column + searchiDoPutAreaFrame->columns)); column2++)
             {
-                searchiDoPutAreaFrame->cellPart = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320 + column2 * 16)->part;
-                searchiDoPutAreaFrame->cellDirection = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320 + column2 * 16)->turn;
+                searchiDoPutAreaFrame->cellPart = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320)[column2].part;
+                searchiDoPutAreaFrame->cellDirection = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320)[column2].turn;
                 int i = 0;
                 for (;;)
                 {

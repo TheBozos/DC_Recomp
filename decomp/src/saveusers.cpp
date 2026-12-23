@@ -995,7 +995,7 @@ namespace dc::game
         optionMenu().monsterNames = menuOptionConfig->monsterNames;
         optionMenu().depthOfField = menuOptionConfig->depthOfField;
         for (int i = 0; turn(i < 12); i++)
-            g_OptionMenu->backup[i] = *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address);
+            g_OptionMenu->backup[i] = optionChoices[i];
     }
 
     // void ExitMenuOption(): the option menu left: its config kept, the sound's mode, the pad back.

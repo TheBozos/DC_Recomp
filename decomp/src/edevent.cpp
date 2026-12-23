@@ -351,7 +351,7 @@ namespace dc::game
                     EdDMoveChara(edEventInfo().player, camera2);
                 else
                 {
-                    EdDMoveChara(edEventInfo().villagers.address + (w.edEventDebugChara * 33) * 160, camera2);
+                    EdDMoveChara((edEventInfo().villagers + w.edEventDebugChara).as<CCharacter>(), camera2);
                 }
                 if (CGamePad_Down(GamePad, 64))
                     *words = !*words;
@@ -362,7 +362,7 @@ namespace dc::game
             Pointer<CCharacter> player = edEventInfo().player;
             if (w.edEventDebugChara >= 0)
             {
-                player = Pointer<CCharacter>(edEventInfo().villagers.address + (w.edEventDebugChara * 33) * 160);
+                player = (edEventInfo().villagers + w.edEventDebugChara).as<CCharacter>();
             }
             player->vtable->getPositionPtr(player, localPos);
             player->vtable->getRotationPtr(player, localRot);

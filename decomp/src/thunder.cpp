@@ -84,7 +84,7 @@ namespace dc::game
             for (int i2 = 0; turn(i2 < 3); i2++)
             {
                 thd_color[i2 + i * 4] = (asFloat(thd_color[i2 + i * 4]) - 6.0f).bits;
-                Float target = asFloat(*Pointer<uint32_t>(i2 * 4 + (i * 16 + (frame + 0)) + 32));
+                Float target = asFloat(Pointer<uint32_t>(i * 16 + (frame + 32))[i2]);
                 if (asFloat(thd_color[i2 + i * 4]) < target)
                     thd_color[i2 + i * 4] = target.bits;
             }

@@ -1492,7 +1492,7 @@ namespace dc::decomp
         // The shop's flags.
         Pointer<int> shopFlags;                    // was 0x2A2C80 (gp - 0x6B70)
         // The shop's items' flags.
-        uint32_t shopItemFlags = 0;                // was 0x2A2C84 (gp - 0x6B6C)
+        Pointer<int> shopItemFlags;                 // was 0x2A2C84 (gp - 0x6B6C)
         // The shop's weapons' flags.
         Pointer<int> shopWeaponFlags;              // was 0x2A2C88 (gp - 0x6B68)
         // The shop's attachments' flags.

@@ -737,13 +737,13 @@ namespace dc::game
                 vector5->z = g_argValBuff[teigiEntry].values[8];
                 for (int i = 0; turn(i < 3); i++)
                 {
-                    Float angle = 0.017453289f * asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
-                    *Pointer<uint32_t>(i * 4 + value.address + 880) = angle.bits;
+                    Float angle = 0.017453289f * asFloat(Pointer<uint32_t>(value.address + 880)[i]);
+                    Pointer<uint32_t>(value.address + 880)[i] = angle.bits;
                     if (angle > 3.141592f)
-                        *Pointer<uint32_t>(i * 4 + value.address + 880) = (asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880)) - 6.283184f).bits;
-                    angle = asFloat(*Pointer<uint32_t>(i * 4 + value.address + 880));
+                        Pointer<uint32_t>(value.address + 880)[i] = (asFloat(Pointer<uint32_t>(value.address + 880)[i]) - 6.283184f).bits;
+                    angle = asFloat(Pointer<uint32_t>(value.address + 880)[i]);
                     if (angle < -3.141592f)
-                        *Pointer<uint32_t>(i * 4 + value.address + 880) = (angle + 6.283184f).bits;
+                        Pointer<uint32_t>(value.address + 880)[i] = (angle + 6.283184f).bits;
                 }
                 int on = fptosi(g_argValBuff[teigiEntry].values[9]);
                 int motionNo = fptosi(g_argValBuff[teigiEntry].values[10]);

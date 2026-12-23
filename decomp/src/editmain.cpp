@@ -1130,7 +1130,7 @@ namespace dc::game
                 w.edListUnusedSet = 1;
             }
             for (int name = 0; turn(name < 64); name++)
-                menu_2->names[name] = Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + name * 4));
+                menu_2->names[name] = (*interior_name)[name];
             int edMapListCursor;
             for (edMapListCursor = 0; turn(*menu_2->names[edMapListCursor]); edMapListCursor++)
             {

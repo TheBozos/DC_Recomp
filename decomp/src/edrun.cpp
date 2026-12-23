@@ -1289,7 +1289,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return _GET_CHARA_TALK_POS(args + 1, argCount - 1);
         if (villagerCount < 0 || villagerCount >= edEventInfo().villagerCount)
             return 0;
-        GetScrPosFromChar(edEventInfo().villagers.address + (villagerCount * 33) * 160, AddressOf(getNpcTalkPosScriptFrame, screenPos));
+        GetScrPosFromChar((edEventInfo().villagers + villagerCount).as<CCharacter>(), AddressOf(getNpcTalkPosScriptFrame, screenPos));
         SetStack(args + 1, getNpcTalkPosScriptFrame->screenPos.x);
         SetStack(args + 2, getNpcTalkPosScriptFrame->screenPos.y);
         return 1;

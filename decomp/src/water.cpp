@@ -51,11 +51,11 @@ namespace dc::game
         Pointer<Float> heightsA(self->heightsA);
         Pointer<Float> heightsB;
         if (self->heights.address == heightsA.address)
-            heightsB = Pointer<Float>(self->heightsB);
+            heightsB = self->heightsB;
         else
         {
             heightsB = heightsA;
-            heightsA = Pointer<Float>(self->heightsB);
+            heightsA = self->heightsB;
         }
         self->heights = heightsB;
         Float rippleSquared = self->ripple * self->ripple;
@@ -115,16 +115,16 @@ namespace dc::game
         if (!dataAlloc)
             dataAlloc = WaterData;
         int size = ((rows * columns) >> 2) + 1;
-        self->heightsA = CDataAlloc2_1_Alloc(dataAlloc, size);
-        self->heightsB = CDataAlloc2_1_Alloc(dataAlloc, size);
+        self->heightsA = Pointer<Float>(CDataAlloc2_1_Alloc(dataAlloc, size));
+        self->heightsB = Pointer<Float>(CDataAlloc2_1_Alloc(dataAlloc, size));
         self->rows = rows;
         self->columns = columns;
         for (int i = 0; turn(i < self->rows * self->columns); i++)
         {
-            *Pointer<uint32_t>(self->heightsB + i * 4) = 0;
-            *Pointer<uint32_t>(self->heightsA + i * 4) = 0;
+            self->heightsB[i] = 0.0f;
+            self->heightsA[i] = 0.0f;
         }
-        self->heights = Pointer<Float>(self->heightsA);
+        self->heights = self->heightsA;
         mgRenderInfo->scissor = 0;
         mgRenderInfo->drawFlags = 0;
         mgRenderInfo->scissorForce = 0;

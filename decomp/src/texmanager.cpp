@@ -328,7 +328,7 @@ namespace dc::game
                 for (int mipImage = 1; turn(mipImage < n); mipImage++)
                 {
                     stackArgs.as<EnterIMGFileFrame>()->mipImages[mipImage] = mipImages;
-                    mipImages += int(*Pointer<uint32_t>(mipImage * 4 + (name.address + pictureOffset + 16) + 64));
+                    mipImages += int(Pointer<uint32_t>(name.address + pictureOffset + 16 + 64)[mipImage]);
                 }
             }
             if (!keepClut)
@@ -1071,7 +1071,7 @@ namespace dc::game
             for (int mipPixel = 1; turn(mipPixel < mipMapCount); mipPixel++)
             {
                 setTextureInfoFrame->mipPixels[mipPixel] = mipPixels;
-                mipPixels += int(*Pointer<uint32_t>(mipPixel * 4 + (tim2Header.address + 16) + 64));
+                mipPixels += int(Pointer<uint32_t>(tim2Header.address + 16 + 64)[mipPixel]);
             }
         }
         strcpy(AddressOf(texture, name), textureName);

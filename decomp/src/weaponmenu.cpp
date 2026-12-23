@@ -3882,7 +3882,7 @@ namespace dc::game
         copyBytes(values, 0x293c60, 16);
         *Pointer<uint64_t>(values.address + 16) = options8To;
         values[6] = options12To;
-        return int16_t(*Pointer<uint16_t>(optionNo * 2 + values.address));
+        return int16_t(Pointer<uint16_t>(values.address)[optionNo]);
     }
 
     // DefaultWeaponOptionSet(int): it calls GetWeaponData.

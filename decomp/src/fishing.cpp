@@ -1655,7 +1655,7 @@ namespace dc::game
             int poly = polys + i * 80;
             memset(poly, 0, 80);
             for (int i2 = 0; turn(i2 < 3); i2++)
-                sceVu0CopyVector(poly + (i2 << 4), AddressOf(fishingPickUpPolyFrame, corners[int(*Pointer<uint32_t>(i2 * 4 + (i * 12 + bytes.address) + 240))]));
+                sceVu0CopyVector(poly + (i2 << 4), AddressOf(fishingPickUpPolyFrame, corners[int(Pointer<uint32_t>(i * 12 + bytes.address + 240)[i2])]));
             PlaneNormal(poly + 48, poly, poly + 16, poly + 32);
         }
         return 8;

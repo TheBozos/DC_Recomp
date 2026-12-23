@@ -410,7 +410,7 @@ namespace dc::game
                     {
                         CRunScript_pop(scriptStackValue, self);
                         int index = chk_int(scriptStackValue->packed, self->curFunc) << 3;
-                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase.address + (self->pc->operand << 3) + index));
+                        CRunScript_push(self, Pointer<uint64_t>(self->frameBase.address + index)[self->pc->operand]);
                         break;
                     }
                     case 4:
@@ -437,7 +437,7 @@ namespace dc::game
                         CRunScript_pop(scriptStackValue4, self);
                         int integer = chk_int(scriptStackValue4->packed, self->curFunc);
                         *Pointer<uint32_t>(self->frameBase[int(self->pc->operand)].value + integer * 8) = 1;
-                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase[int(self->pc->operand)].value + integer * 8));
+                        CRunScript_push(self, Pointer<uint64_t>(self->frameBase[int(self->pc->operand)].value)[integer]);
                         break;
                     }
                     }

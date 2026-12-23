@@ -224,7 +224,7 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> use_item{0x2a2760};
     inline constexpr Pointer<uint32_t> EdInteriorDoorSound{0x2a2828};
     inline constexpr Pointer<CEffectGroup> EdEffectGroup{0x2a2838};
-    inline constexpr Pointer<uint32_t> interior_name{0x2a28d0};
+    inline constexpr Pointer<Pointer<Pointer<uint8_t>>> interior_name{0x2a28d0};
     inline constexpr Pointer<uint32_t> talk_villager{0x2a292c};
     inline constexpr Pointer<uint8_t> statusRGBColor_life{0x2a2b98};
     inline constexpr Pointer<uint32_t> statusRGBColor_weapon{0x2a2b9c};
@@ -524,6 +524,7 @@ namespace dc::game::data
     inline constexpr Pointer<MenuAtoraSel> g_MenuAtoraSel{0x1da80d0};
     inline constexpr Pointer<CMemoryCardAccess> g_McAccess{0x1da8280};
     inline constexpr Pointer<OptionMenu> g_OptionMenu{0x1da8a40};
+    inline constexpr Pointer<uint32_t> optionChoices{0x1da8a64};   // its twelve rows' choices, menuCursorFlag to depthOfField
     inline constexpr Pointer<uint32_t> SaveMenuMojiTextbl{0x1da8b10};
     inline constexpr Pointer<EventItemSelect> MiniMenu{0x1da8b20};
     inline constexpr Pointer<DEnterMenu> g_DEnterMenu{0x1da8b80};

@@ -3874,8 +3874,8 @@ namespace dc::decomp
         int32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
         int32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
         Pointer<Float> heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
-        int32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
-        int32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
+        Pointer<Float> heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
+        Pointer<Float> heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
         uint8_t gap014[0xC];
         FVector corners[4]; // + 0x20: its four corners (SetVertex)
         uint32_t word60; // + 0x60: used by __as, __ct (cleared, copied)

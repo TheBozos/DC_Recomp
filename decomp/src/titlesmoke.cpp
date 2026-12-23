@@ -204,7 +204,7 @@ namespace dc::game
                 {
                     picture = 16 * uint32_t(step);
                     for (uint32_t count2 = 0; count2 < 4; count2++)
-                        *Pointer<uint32_t>(address2 + picture + count2 * 4) = count2 > 1 ? 64 : ((uint32_t(step) >> count2) & 1) * 64;
+                        Pointer<uint32_t>(address2 + picture)[count2] = count2 > 1 ? 64 : ((uint32_t(step) >> count2) & 1) * 64;
                     *Pointer<Quad>(address + 192) = *Pointer<Quad>(address2 + picture);
                 }
                 *Pointer<uint32_t>(address + 8) = 0x41a00000;

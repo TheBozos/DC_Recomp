@@ -106,7 +106,7 @@ namespace dc::game
                     {
                         frames[index].boxCorners[i2].w = 1.0f;
                         for (uint32_t axis = 0; axis < 3; axis++)
-                            *Pointer<uint32_t>(AddressOf(frames + index, boxCorners[i2]).address + axis * 4) = *Pointer<uint32_t>(values2[(uint64_t(i2) & (1 << axis)) != 0] + axis * 4);
+                            Pointer<uint32_t>(AddressOf(frames + index, boxCorners[i2]).address)[axis] = Pointer<uint32_t>(values2[(uint64_t(i2) & (1 << axis)) != 0])[axis];
                     }
                     values[0] = attr2;
                     Pointer<int> words(values[2]);

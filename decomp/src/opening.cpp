@@ -3208,7 +3208,7 @@ namespace dc::game
                     object->index = 1;
                     object->category = 1;
                     for (int i = 0; turn(i < 4); i++)
-                        *Pointer<uint32_t>(i * 4 + AddressOf(OP_BuildingMap, categories[1]).address) = *Pointer<uint32_t>(i * 4 + levelOfDitialZ.address);
+                        Pointer<uint32_t>(AddressOf(OP_BuildingMap, categories[1]).address)[i] = Pointer<uint32_t>(levelOfDitialZ.address)[i];
                     OP_BuildingMap->categories[1].lodFirst = 0;
                     OP_BuildingMap->categories[1].lodLast = 3;
                     for (int frame2 = 0; turn(frame2 < 4); frame2++)
@@ -3285,7 +3285,7 @@ namespace dc::game
                     object->index = 1;
                     object->category = 1;
                     for (int i = 0; turn(i < 4); i++)
-                        *Pointer<uint32_t>(i * 4 + AddressOf(OP_BuildingMap2, categories[1]).address) = *Pointer<uint32_t>(i * 4 + levelOfDitialZ.address);
+                        Pointer<uint32_t>(AddressOf(OP_BuildingMap2, categories[1]).address)[i] = Pointer<uint32_t>(levelOfDitialZ.address)[i];
                     OP_BuildingMap2->categories[1].lodFirst = 0;
                     OP_BuildingMap2->categories[1].lodLast = 3;
                     for (int frame2 = 0; turn(frame2 < 4); frame2++)
@@ -7545,17 +7545,17 @@ namespace dc::game
                 i2 -= 4;
             if (i2 < 2)
             {
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = skyColorFrame->topColour.x;
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = skyColorFrame->topColour.y;
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = skyColorFrame->topColour.z;
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].x = skyColorFrame->topColour.x;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].y = skyColorFrame->topColour.y;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].z = skyColorFrame->topColour.z;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].w = 1.0f;
             }
             else
             {
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = skyColorFrame->bottomColour.x;
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = skyColorFrame->bottomColour.y;
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = skyColorFrame->bottomColour.z;
-                Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].x = skyColorFrame->bottomColour.x;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].y = skyColorFrame->bottomColour.y;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].z = skyColorFrame->bottomColour.z;
+                Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].w = 1.0f;
             }
         }
         frameVu1->attr.visualDirty = 1;

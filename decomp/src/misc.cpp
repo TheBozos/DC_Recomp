@@ -760,7 +760,7 @@ namespace dc::game
             for (int rows = 0; turn(rows < self->rows); rows++)
             {
                 for (int columns = 0; turn(columns < self->columns); columns++)
-                    *Pointer<Quad>(rows * 256 + 0x70000000 + columns * 16) = *AddressOf(self, pos[rows].points[columns]).as<Quad>();
+                    Pointer<Quad>(rows * 256 + 0x70000000)[columns] = *AddressOf(self, pos[rows].points[columns]).as<Quad>();
             }
             if (self->anchorFrame)
             {
@@ -790,9 +790,9 @@ namespace dc::game
                 {
                     if (flag)
                     {
-                        Pointer<FVector>(rows * 256 + 0x70000000 + point * 16)->x += delta->x;
-                        Pointer<FVector>(rows * 256 + 0x70000000 + point * 16)->y += delta->y;
-                        Pointer<FVector>(rows * 256 + 0x70000000 + point * 16)->z += delta->z;
+                        Pointer<FVector>(rows * 256 + 0x70000000)[point].x += delta->x;
+                        Pointer<FVector>(rows * 256 + 0x70000000)[point].y += delta->y;
+                        Pointer<FVector>(rows * 256 + 0x70000000)[point].z += delta->z;
                     }
                     else if (self->anchorFrame)
                     {
@@ -820,9 +820,9 @@ namespace dc::game
                     }
                     else
                     {
-                        Pointer<FVector>(rows * 256 + 0x70000000 + point * 16)->x += self->vel[rows].points[point].x;
-                        Pointer<FVector>(rows * 256 + 0x70000000 + point * 16)->y += self->vel[rows].points[point].y;
-                        Pointer<FVector>(rows * 256 + 0x70000000 + point * 16)->z += self->vel[rows].points[point].z;
+                        Pointer<FVector>(rows * 256 + 0x70000000)[point].x += self->vel[rows].points[point].x;
+                        Pointer<FVector>(rows * 256 + 0x70000000)[point].y += self->vel[rows].points[point].y;
+                        Pointer<FVector>(rows * 256 + 0x70000000)[point].z += self->vel[rows].points[point].z;
                     }
                 }
             }
@@ -833,8 +833,8 @@ namespace dc::game
             for (int i = 0; turn(i < self->columns - 1); i++)
             {
                 Float y = 0.3f + 0.2f * (Float(i) / Float(self->columns));
-                Pointer<FVector>(i * 16 + 0x70001000)->y = y;
-                Pointer<FVector>(i * 16 + 0x70001000)->z = 1.0f - y;
+                Pointer<FVector>(0x70001000)[i].y = y;
+                Pointer<FVector>(0x70001000)[i].z = 1.0f - y;
             }
             for (int i = 0; turn(i < 4 && !flag); i++)
             {
@@ -890,9 +890,9 @@ namespace dc::game
                     }
                     if (flag2)
                     {
-                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->x = sum->x / neighbours;
-                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->y = sum->y / neighbours;
-                        Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->z = sum->z / neighbours;
+                        Pointer<FVector>(link * 256 + 0x70000000)[point].x = sum->x / neighbours;
+                        Pointer<FVector>(link * 256 + 0x70000000)[point].y = sum->y / neighbours;
+                        Pointer<FVector>(link * 256 + 0x70000000)[point].z = sum->z / neighbours;
                         self->links[link].points[point].w = weightSum / neighbours;
                     }
                     else
@@ -909,9 +909,9 @@ namespace dc::game
                 }
                 for (int point = 0; turn(point < self->columns); point++)
                 {
-                    self->vel[link].points[point].x += self->forceX + (Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->x - self->prev[link].points[point].x);
-                    self->vel[link].points[point].y += self->forceY + (Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->y - self->prev[link].points[point].y);
-                    self->vel[link].points[point].z += self->forceZ + (Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->z - self->prev[link].points[point].z);
+                    self->vel[link].points[point].x += self->forceX + (Pointer<FVector>(link * 256 + 0x70000000)[point].x - self->prev[link].points[point].x);
+                    self->vel[link].points[point].y += self->forceY + (Pointer<FVector>(link * 256 + 0x70000000)[point].y - self->prev[link].points[point].y);
+                    self->vel[link].points[point].z += self->forceZ + (Pointer<FVector>(link * 256 + 0x70000000)[point].z - self->prev[link].points[point].z);
                     sceVu0CopyVector(AddressOf(self, prev[link].points[point]), link * 256 + 0x70000000 + point * 16);
                     sceVu0Normalize(direction, AddressOf(self, vel[link].points[point]));
                     Float dot = sceVu0InnerProduct(direction, AddressOf(self, normals[link].points[point]));
@@ -941,9 +941,9 @@ namespace dc::game
                             self->vel[link].points[point].y *= self->links[link].points[point].w;
                             self->vel[link].points[point].z *= self->links[link].points[point].w;
                         }
-                        if (Pointer<FVector>(point * 16 + (link * 256 + 0x70000000))->y <= floorY && self->floorOn)
+                        if (Pointer<FVector>(link * 256 + 0x70000000)[point].y <= floorY && self->floorOn)
                         {
-                            Pointer<FVector>(point * 16 + (link * 256 + 0x70000000))->y = floorY;
+                            Pointer<FVector>(link * 256 + 0x70000000)[point].y = floorY;
                             self->vel[link].points[point].x *= 0.4f;
                             self->vel[link].points[point].z *= 0.4f;
                         }
@@ -994,7 +994,7 @@ namespace dc::game
             for (int rows = 0; turn(rows < self->rows); rows++)
             {
                 for (int columns2 = 0; turn(columns2 < self->columns); columns2++)
-                    *AddressOf(self, pos[rows].points[columns2]).as<Quad>() = *Pointer<Quad>(rows * 256 + 0x70000000 + columns2 * 16);
+                    *AddressOf(self, pos[rows].points[columns2]).as<Quad>() = Pointer<Quad>(rows * 256 + 0x70000000)[columns2];
             }
         }
     }

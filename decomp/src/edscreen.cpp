@@ -368,17 +368,17 @@ namespace dc::game
                             i2 -= 4;
                         if (i2 < 2)
                         {
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = vector->x;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = vector->y;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = vector->z;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].x = vector->x;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].y = vector->y;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].z = vector->z;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].w = 1.0f;
                         }
                         else
                         {
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->x = sum2->x;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->y = sum2->y;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->z = sum2->z;
-                            Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].x = sum2->x;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].y = sum2->y;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].z = sum2->z;
+                            Pointer<FVector>(mDTDataAddress.address + colourOffset)[i].w = 1.0f;
                         }
                     }
                     frameVu1->attr.visualDirty = 1;

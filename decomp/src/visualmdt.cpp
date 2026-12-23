@@ -66,16 +66,16 @@ namespace dc::game
         int address4 = address3 + arrayBytes;
         for (int i = count; turn(i > 0); i--)
         {
-            *Pointer<Quad>(address) = *Pointer<Quad>(vertices + (*indexes << 4));
+            *Pointer<Quad>(address) = Pointer<Quad>(vertices)[*indexes];
             address += 16;
-            *Pointer<Quad>(address2) = *Pointer<Quad>(normals + (indexes[1] << 4));
+            *Pointer<Quad>(address2) = Pointer<Quad>(normals)[indexes[1]];
             address2 += 16;
-            *Pointer<Quad>(address3) = *Pointer<Quad>(texCoords + (indexes[2] << 4));
+            *Pointer<Quad>(address3) = Pointer<Quad>(texCoords)[indexes[2]];
             address3 += 16;
             indexes += 3;
             if (colors)
             {
-                *Pointer<Quad>(address4) = *Pointer<Quad>(colors + (*indexes << 4));
+                *Pointer<Quad>(address4) = Pointer<Quad>(colors)[*indexes];
                 address4 += 16;
                 indexes++;
             }
@@ -280,21 +280,21 @@ namespace dc::game
                             values2[0] = words[2];
                             values2[1] = words[5];
                             values2[2] = words[8];
-                            *Pointer<Quad>(address + 16) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexA * 16);
-                            *Pointer<Quad>(address + 32) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexB * 16);
-                            *Pointer<Quad>(address + 48) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexC * 16);
+                            *Pointer<Quad>(address + 16) = Pointer<Quad>(mdtData.address + vertexOffset)[vertexA];
+                            *Pointer<Quad>(address + 32) = Pointer<Quad>(mdtData.address + vertexOffset)[vertexB];
+                            *Pointer<Quad>(address + 48) = Pointer<Quad>(mdtData.address + vertexOffset)[vertexC];
                             sceVu0SubVector(delta, address + 32, address + 16);
                             sceVu0SubVector(delta2, address + 48, address + 16);
                             sceVu0OuterProduct(normal, delta, delta2);
                             if (sceVu0InnerProduct(normal, transformed) <= 0.0f)
                             {
-                                *Pointer<Quad>(address + 64) = *Pointer<Quad>(mdtData.address + vertexOffset + vertexC * 16);
+                                *Pointer<Quad>(address + 64) = Pointer<Quad>(mdtData.address + vertexOffset)[vertexC];
                                 i3++;
                                 *Pointer<Quad>(address) = *values2.as<Quad>();
-                                *transformed2.as<Quad>() = *Pointer<Quad>(vertexA * 16 + 0x70000000);
-                                *transformed3 = *Pointer<FVector>(vertexB * 16 + 0x70000000);
-                                *vector4 = *Pointer<FVector>(vertexC * 16 + 0x70000000);
-                                *vector5 = *Pointer<FVector>(vertexA * 16 + 0x70000000);
+                                *transformed2.as<Quad>() = Pointer<Quad>(0x70000000)[vertexA];
+                                *transformed3 = Pointer<FVector>(0x70000000)[vertexB];
+                                *vector4 = Pointer<FVector>(0x70000000)[vertexC];
+                                *vector5 = Pointer<FVector>(0x70000000)[vertexA];
                                 *matrix7.as<Quad>() = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexA * 16);
                                 *Pointer<Quad>(frame + 0x500) = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexB * 16);
                                 *Pointer<Quad>(frame + 0x510) = *Pointer<Quad>(scratchVertices * 16 + 0x70000000 + vertexC * 16);
@@ -527,7 +527,7 @@ namespace dc::game
                 {
                     for (int i4 = n10; turn(i4 > 0); i4--)
                     {
-                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + vertexOffset + (*words2 << 4));
+                        *Pointer<Quad>(address2) = Pointer<Quad>(mdtData.address + vertexOffset)[*words2];
                         address2 += 16;
                         words2 += 3;
                     }
@@ -537,9 +537,9 @@ namespace dc::game
                 {
                     for (int i4 = n10; turn(i4 > 0); i4--)
                     {
-                        *Pointer<Quad>(address2) = *Pointer<Quad>(mdtData.address + vertexOffset + (*words2 << 4));
+                        *Pointer<Quad>(address2) = Pointer<Quad>(mdtData.address + vertexOffset)[*words2];
                         address2 += 16;
-                        *Pointer<Quad>(i3) = *Pointer<Quad>(normals + (words2[3] << 4));
+                        *Pointer<Quad>(i3) = Pointer<Quad>(normals)[words2[3]];
                         i3 += 16;
                         words2 += 4;
                     }
@@ -621,9 +621,9 @@ namespace dc::game
                     *Pointer<Quad>(address) = values2[0];
                     *Pointer<Quad>(address + 16) = values2[0];
                     *Pointer<Quad>(address + 32) = values2[0];
-                    *Pointer<Quad>(address + 48) = *Pointer<Quad>(model.address + vertexOffset + (*words2 << 4));
-                    *Pointer<Quad>(address + 64) = *Pointer<Quad>(model.address + vertexOffset + (words2[3] << 4));
-                    *Pointer<Quad>(address + 80) = *Pointer<Quad>(model.address + vertexOffset + (words2[6] << 4));
+                    *Pointer<Quad>(address + 48) = Pointer<Quad>(model.address + vertexOffset)[*words2];
+                    *Pointer<Quad>(address + 64) = Pointer<Quad>(model.address + vertexOffset)[words2[3]];
+                    *Pointer<Quad>(address + 80) = Pointer<Quad>(model.address + vertexOffset)[words2[6]];
                     address += 96;
                 }
                 words = words + i4 * 9;

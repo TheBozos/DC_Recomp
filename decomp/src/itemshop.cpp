@@ -25,7 +25,7 @@ namespace dc::game
     {
         World &w = world();
         w.shopFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 120));
-        w.shopItemFlags = CDataAlloc2_1_Alloc(ShopCashBuffer, 400);
+        w.shopItemFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 400));
         w.shopWeaponFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 240));
         w.shopAttachFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 160));
         memset(w.shopFlags, 0, 120);
@@ -49,14 +49,14 @@ namespace dc::game
         Pointer<CDngStatusData> shopParty = w.shopParty;
         for (int count = 0; turn(count < 100); count++)
         {
-            if (*Pointer<uint32_t>(w.shopItemFlags + count * 4) == 1)
+            if (w.shopItemFlags[count] == 1)
             {
                 i++;
                 w.itemShopHeld[i].item = uint16_t(AddressOf(shopParty, packSize).as<ItemPack>()->items[count]);
                 w.itemShopHeld[i].count = AddressOf(shopParty, packSize).as<ItemPack>()->counts[count];
                 AddressOf(shopParty, packSize).as<ItemPack>()->items[count] = 0;
                 AddressOf(shopParty, packSize).as<ItemPack>()->counts[count] = 0;
-                *Pointer<uint32_t>(w.shopItemFlags + count * 4) = 0;
+                w.shopItemFlags[count] = 0;
             }
         }
         for (int i2 = 0; turn(i2 < 60); i2++)
@@ -106,7 +106,7 @@ namespace dc::game
                         case 0:
                             AddressOf(shopParty, packSize).as<ItemPack>()->items[boardSpace] = item;
                             AddressOf(shopParty, packSize).as<ItemPack>()->counts[boardSpace] = w.shopList[i2].count;
-                            shopItemFlags = Pointer<int>(w.shopItemFlags);
+                            shopItemFlags = w.shopItemFlags;
                             break;
                         case 1:
                         {
@@ -462,7 +462,7 @@ namespace dc::game
                     Pointer<CDngStatusData> shopParty = w.shopParty;
                     shopParty->items[self->slot] = uint16_t(self->item);
                     shopParty->itemCounts[self->slot] = uint16_t(self->data.weaponId);
-                    words = Pointer<int>(w.shopItemFlags + (self->slot << 2));
+                    words = w.shopItemFlags + self->slot;
                 }
                 break;
             case 1:
@@ -1438,7 +1438,7 @@ namespace dc::game
         Pointer<ItemPack> shopParty = AddressOf(w.shopParty, packSize).as<ItemPack>();
         for (int item = 0; turn(item < 100); item++)
         {
-            if (*Pointer<uint32_t>(w.shopItemFlags + item * 4) == 1)
+            if (w.shopItemFlags[item] == 1)
                 i += CalItemMoney(shopParty->items[item], 0);
         }
         for (int charaWeapon = 0; turn(charaWeapon < 6); charaWeapon++)
@@ -1563,7 +1563,7 @@ namespace dc::game
         uint32_t attachFlags = shopFlagLists().attachFlags;
         copyBytes(AddressOf(checkBuyItemFunc2Frame, flagLists[0]), 0x2927c0, 8);
         checkBuyItemFunc2Frame->flagLists[2] = Pointer<int>(attachFlags);
-        checkBuyItemFunc2Frame->flagLists[0] = Pointer<int>(w.shopItemFlags);
+        checkBuyItemFunc2Frame->flagLists[0] = w.shopItemFlags;
         checkBuyItemFunc2Frame->flagLists[1] = w.shopWeaponFlags;
         checkBuyItemFunc2Frame->flagLists[2] = w.shopAttachFlags;
         for (int flagCount = 0; turn(flagCount < 3); flagCount++)
@@ -1681,9 +1681,9 @@ namespace dc::game
         for (int i = 0; turn(i < 100); i++)
         {
             if (Element(CDngStatusData, items, uint32_t(i * 2 + shopParty + 14)) >= 132)
-                *Pointer<uint32_t>(w.shopItemFlags + i * 4) = 2;
+                w.shopItemFlags[i] = 2;
             else
-                *Pointer<uint32_t>(w.shopItemFlags + i * 4) = 0;
+                w.shopItemFlags[i] = 0;
         }
         for (int i = 0; turn(i < 6); i++)
         {
@@ -2116,7 +2116,7 @@ namespace dc::game
                                 switch (bagTab2)
                                 {
                                 case 0:
-                                    shopItemFlags2 = Pointer<int>(w.shopItemFlags);
+                                    shopItemFlags2 = w.shopItemFlags;
                                     break;
                                 case 1:
                                     shopItemFlags2 = w.shopWeaponFlags;
@@ -2164,7 +2164,7 @@ namespace dc::game
                             switch (int(shopMenu().board.tab))
                             {
                             case 0:
-                                shopItemFlags2 = Pointer<int>(w.shopItemFlags + (shopMenu().board.cursor << 2));
+                                shopItemFlags2 = w.shopItemFlags + shopMenu().board.cursor;
                                 break;
                             case 1:
                                 shopItemFlags2 = w.shopWeaponFlags + shopMenu().board.cursor;
@@ -2355,7 +2355,7 @@ namespace dc::game
                                 switch (int(itemShopKey2Frame->swapKind))
                                 {
                                 case 0:
-                                    shopItemFlags = Pointer<int>(w.shopItemFlags);
+                                    shopItemFlags = w.shopItemFlags;
                                     break;
                                 case 1:
                                     shopItemFlags = w.shopWeaponFlags;
@@ -2631,7 +2631,7 @@ namespace dc::game
                         {
                         case 0:
                             itemShopKey2Frame->iconData[0] = w.shopList[shopMenu().board.cursor].count;
-                            shopItemFlags = Pointer<int>(w.shopItemFlags);
+                            shopItemFlags = w.shopItemFlags;
                             break;
                         case 1:
                         {
@@ -2692,7 +2692,7 @@ namespace dc::game
                             items = shopParty->items[item];
                             shopParty->items[item] = -1;
                             shopParty->itemCounts[item] = 0;
-                            shopItemFlags = Pointer<int>(w.shopItemFlags);
+                            shopItemFlags = w.shopItemFlags;
                             break;
                         }
                         case 1:

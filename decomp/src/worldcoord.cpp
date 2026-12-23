@@ -271,7 +271,7 @@ namespace dc::game
     {
         if (villagerCount < 0 || villagerCount >= edEventInfo().villagerCount)
             return 0;
-        return edEventInfo().villagers.address + (villagerCount * 33) * 160;
+        return (edEventInfo().villagers + villagerCount).address;
     }
 
     // GetChara(int): a leaf (no calls).
@@ -281,7 +281,7 @@ namespace dc::game
             return edEventInfo().player;
         if (villagerCount < 0 || villagerCount >= edEventInfo().villagerCount)
             return nullptr;
-        return Pointer<CCharacter>(edEventInfo().villagers.address + (villagerCount * 33) * 160);
+        return (edEventInfo().villagers + villagerCount).as<CCharacter>();
     }
 
     // GetItemFrame(int): a leaf (no calls).

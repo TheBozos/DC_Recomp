@@ -125,19 +125,19 @@ namespace dc::game
                 loopTurned();
                 if (letter >= 97 && letter < 123)
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = letter;
+                    (*interior_name)[count2][i] = letter;
                     i++;
                 }
                 else if (letter >= 48 && letter < 58)
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = letter;
+                    (*interior_name)[count2][i] = letter;
                     i++;
                 }
                 else if (letter != 47 && letter != 95)
                 {
                     if (i >= 2)
                     {
-                        *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = 0;
+                        (*interior_name)[count2][i] = 0;
                         i = 0;
                         count2++;
                     }
@@ -146,11 +146,11 @@ namespace dc::game
                 }
                 else
                 {
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4) + i) = letter;
+                    (*interior_name)[count2][i] = letter;
                     i++;
                 }
             }
-            *Pointer<uint8_t>(*Pointer<uint32_t>(*interior_name + count2 * 4)) = 0;
+            *(*interior_name)[count2] = 0;
         }
         SndSetReadBuffer(w.readBuffer);
         if (w.startEventNo < 0)
@@ -737,13 +737,13 @@ namespace dc::game
                 {
                     if (subKind != 3 && subKind != 2)
                         continue;
-                    mapParts = Pointer<CMapParts>(w.edParts23 + (index * 7) * 96);
+                    mapParts = Pointer<CMapParts>(w.edParts23) + index;
                     loadObjectPartsFrame->index = index;
                     index++;
                 }
                 else
                 {
-                    mapParts = Pointer<CMapParts>(w.edParts1 + (index2 * 7) * 96);
+                    mapParts = Pointer<CMapParts>(w.edParts1) + index2;
                     loadObjectPartsFrame->index = index2;
                     index2++;
                 }

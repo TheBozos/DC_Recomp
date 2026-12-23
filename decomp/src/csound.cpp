@@ -94,7 +94,7 @@ namespace dc::game
             *Pointer<uint32_t>(kChannelsBase[channel]) = 0;
             *Pointer<uint32_t>(kChannelsBase[channel] + 4) = kChannelsSize[channel];
             for (int i2 = 0; turn(i2 < 10); i2++)
-                *Pointer<uint32_t>(kChannelsBase[i] + 8 + i2 * 4) = 0;
+                Pointer<uint32_t>(kChannelsBase[i] + 8)[i2] = 0;
             i++;
         }
     }
@@ -447,10 +447,10 @@ namespace dc::game
             sceSdRemote(1, 32848, i | 7424, 0x1fffff - (i << 17));
             setSpuFrame->attr.depthL = 0;
             setSpuFrame->attr.depthR = 0;
-            setSpuFrame->attr.mode = *Pointer<uint32_t>(i * 4 + setSpuFrame.address + 80) | 256;
+            setSpuFrame->attr.mode = Pointer<uint32_t>(setSpuFrame.address + 80)[i] | 256;
             sceSdRemote(1, 33072, i, frame + 0x30);
             sceSdRemote(1, 32880, i | 2, 1);
-            int depth = (*Pointer<uint32_t>(i * 4 + setSpuFrame.address + 88) << 8) & 65535;
+            int depth = (Pointer<uint32_t>(setSpuFrame.address + 88)[i] << 8) & 65535;
             sceSdRemote(1, 32784, i | 2944, depth);
             sceSdRemote(1, 32784, i | 3200, depth);
             sceSdRemote(1, 32784, i | 2432, 16383);

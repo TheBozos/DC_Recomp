@@ -500,7 +500,7 @@ namespace dc::game
                 return;
             for (int cursor = 0; turn(cursor < 100); cursor++)
             {
-                if (*Pointer<uint32_t>(w.shopItemFlags + cursor * 4) == 1)
+                if (w.shopItemFlags[cursor] == 1)
                 {
                     int items = shopParty->items[cursor];
                     if (items >= 132)

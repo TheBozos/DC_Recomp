@@ -172,7 +172,7 @@ namespace dc::game
                     flatLength = values[(uint64_t(i) & (1 << axis)) != 0];
                     if (!axis)
                         address = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(address + 176 + axis * 4) = flatLength.bits;
+                    Pointer<uint32_t>(address + 176)[axis] = flatLength.bits;
                 }
                 *Pointer<uint32_t>(address + 188) = 0x3f800000;
             }
@@ -222,7 +222,7 @@ namespace dc::game
                     flatLength = values[(uint64_t(i) & (1 << axis)) != 0];
                     if (!axis)
                         address = (i << 4) + bytes.address;
-                    *Pointer<uint32_t>(address + 176 + axis * 4) = flatLength.bits;
+                    Pointer<uint32_t>(address + 176)[axis] = flatLength.bits;
                 }
                 *Pointer<uint32_t>(address + 188) = 0x3f800000;
             }

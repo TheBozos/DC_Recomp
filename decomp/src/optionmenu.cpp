@@ -17,12 +17,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kValues = 0x1da8a60;
-
-    }
-
     // void OptionMenuDraw(int x, int y, int helpX, int helpY, int alpha): the options' twelve rows (two columns of
     // six, 0x1E apart, the second 0x230 right): each its name (from 0x293EC0's table: row 0..6 of the first strip
     // of names, else the second), and by its kind (0x293EF0's table) its value: 0..2, two choices (0x40 wide, the
@@ -66,7 +60,7 @@ namespace dc::game
                 if (rowKinds == 2 || rowKinds == 1 || !rowKinds)
                 {
                     // Two choices: the chosen one (its value * 0x40 as the texture's x: 0 or 0x40) and the other.
-                    int x3 = *Pointer<uint32_t>(rowKind * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) << 6;
+                    int x3 = optionChoices[rowKind] << 6;
                     DrawMenu2DSprite(w.optionTexture, Rect(x2 + 238, i + 1, 64, 23), Rect(x3, rowKinds * 48 + 177, 64, 24), alpha);
                     int x4 = 64;
                     if (x3 >= 64)
@@ -79,7 +73,7 @@ namespace dc::game
             {
                 int i2 = 176;
                 int x3 = x2 + 238;
-                int setting = *Pointer<uint32_t>(rowKind * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address);
+                int setting = optionChoices[rowKind];
                 for (int i3 = 0; turn(i3 < 3); i3++)
                 {
                     int x4 = 160;
@@ -248,7 +242,7 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 64))
             {
                 ComMenuSePlay(1);
-                *Pointer<uint32_t>(((g_OptionMenu->cursor / 10) << 2) + kValues) = g_OptionMenu->cursor % 10;
+                optionChoices[g_OptionMenu->cursor / 10 - 1] = g_OptionMenu->cursor % 10;
             }
         }
         if (cursor != g_OptionMenu->cursor || onDefault != g_OptionMenu->onDefault)
@@ -506,7 +500,7 @@ namespace dc::game
     DC_FUNCTION(0x21e910, "InitOptionFlag__Fv", void, InitOptionFlag, ())
     {
         for (int i = 0; turn(i < 12); i++)
-            *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) = 0;
+            optionChoices[i] = 0;
         optionMenu().minimapMode = 1;
     }
 
@@ -514,6 +508,6 @@ namespace dc::game
     DC_FUNCTION(0x21e960, "PrevOptionSetFunc__Fv", void, PrevOptionSetFunc, ())
     {
         for (int i = 0; turn(i < 12); i++)
-            *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) = g_OptionMenu->backup[i];
+            optionChoices[i] = g_OptionMenu->backup[i];
     }
 }

@@ -28,7 +28,7 @@ BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallbac
 
 ## For players (Windows and Linux)
 
-Download **`DC_Recomp-0.9.0-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
+Download **`DC_Recomp-0.10.0-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
 check its `.sha256`, and extract it to a writable folder such as `D:\Games\DC_Recomp_Bozo`.
 Open **DC Launcher.exe**, select your own USA disc image (`.iso` or `.bin`/`.cue`), click **Prepare the game**,
 then **Play**. Preparation runs locally with the bundled offline tools; no developer software is needed.
@@ -50,7 +50,7 @@ same build (its setup step), show the language and video settings on the game's 
 set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
 copy `mc0` across to bring saves from DC Launcher.
 
-**Linux.** Download `DC_Recomp-0.9.0-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
+**Linux.** Download `DC_Recomp-0.10.0-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
 (`dc-launcher`), our code and the SDL3 and Dear ImGui sources, but no compiler: the game is built with your system's.
 Install GCC, CMake, Ninja, pkg-config, Python 3 and the FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL
 and audio development files; on Debian or Ubuntu:
@@ -238,7 +238,7 @@ pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,ffmpeg,libarch
 with VSync enabled. **F8** captures a frame when a capture directory is configured.
 
 **Save states:** **F5** saves the whole game at that moment into the selected slot, **F7** loads it back, **F6** /
-**Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. States made by 0.8.6 load in 0.9.0; a newer
+**Shift+F6** choose the slot (0–9); **F2 → Save states** shows them. States made by 0.8.6 and 0.9.0 load in 0.10.0; a newer
 version's state does not load in an older one (the game says so and carries on). For progress you want to keep, use the
 game's own memory-card saves. `--save-state FILE --save-state-at FRAME` and
 `--load-state FILE [--load-state-at FRAME]` do the same from the command line.
@@ -251,6 +251,21 @@ with more of the scene at the sides; the HUD moves to the screen's edges while m
 centred. Quit Game asks for confirmation,
 with Cancel selected initially. Save through the game's normal save menu before quitting to keep progress;
 quitting does not autosave.
+
+### Online co-op (experimental)
+
+Two to four players in the dungeons together, each on their own PC with their own copy of the disc. Everyone needs the
+same version of the port, and all Windows or all Linux.
+
+1. **The host** loads their save, presses **F2**, opens **Online co-op**, chooses **Host** and **Invite code**, clicks
+   **Host a session** and sends the code to the others.
+2. **The guests** start the game, press **F2**, choose **Join**, type the code and click **Join the session**. The
+   host's game is sent to their PC.
+3. Go into a dungeon together: players 2 to 4 appear only there. In town, everyone watches player 1.
+
+**Select** changes a guest's character. A player who falls gets up again when a teammate stands beside them for three
+seconds. If the game stutters, host again with a higher **Input delay** (3 frames by default). Memory-card saves made
+online go to a separate `netplay` folder: your own are never touched.
 
 ### Cheats
 
@@ -351,7 +366,7 @@ licences and corresponding toolchain sources, and audits the archives for game d
 ```bash
 python tools/make_build_kit.py --out D:/dc_kit/kit
 scripts/bench_run.sh --alone 20 "release package" python tools/make_release.py \
-    --version 0.9.0 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
+    --version 0.10.0 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
 ```
 
 Only committed source is exported. Follow [the release checklist](docs/RELEASE_CHECKLIST.md) before publishing;

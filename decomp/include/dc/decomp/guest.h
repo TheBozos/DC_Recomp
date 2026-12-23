@@ -15,6 +15,28 @@
 
 namespace dc::decomp
 {
+    // What the native routines run on (game.h): the game's memory and the thread's registers (for the calling convention
+    // only).
+    struct Machine
+    {
+        uint8_t *ram = nullptr;
+        R5900Context *ctx = nullptr;
+        Runtime *rt = nullptr;
+        uint32_t site = 0; // where the running routine's calls return to (kNativeSites)
+        // The running routine. One that called itself by name returns to another routine through the dispatcher, as the
+        // generated code does (Call::recursedReturn), unless a stop has taken it off its caller's stack since.
+        struct Level
+        {
+            uint32_t address;
+            bool inner;            // called by itself
+            Level *up;             // the native routine under it
+            bool recursed = false; // has called itself
+            uint32_t from = 0, told[2] = {0, 0}; // the call it makes, for the port's hooks (Function::from)
+        };
+        Level *level = nullptr;
+    };
+    extern Machine g_machine;
+
     // A block of guest RAM that lives natively (record.h: the save record, the town's villagers, the bones...):
     // native while `native` is set. Each holds whole host pages; g_blocksLo and g_blocksSpan bound them all (guest
     // addresses, g_blocksLo on a host page), and g_blockPage gives each host page there its block (index + 1, 0 for
@@ -99,8 +121,9 @@ namespace dc::decomp
         explicit operator bool() const { return address != 0; }
     };
 
-    // The 128-bit and float vector types the game's classes keep (CVector3<float> is padded to 16 bytes, aligned).
-    struct alignas(16) Vec4
+    // The 128-bit and float vector types the game's classes keep (CVector3<float> is padded to 16 bytes). Not alignas(16):
+    // the game copies some by halves at addresses that are multiples of 8 only, and GCC would use an aligned move.
+    struct Vec4
     {
         float x, y, z, w;
         float &operator[](int i) { return (&x)[i]; }
@@ -108,11 +131,16 @@ namespace dc::decomp
     };
     static_assert(sizeof(Vec4) == 16);
     // sceVu0FMATRIX: four rows of four floats (a point is a row: p' = p.x * row[0] + ... + p.w * row[3]).
-    struct alignas(16) Mat4
+    struct Mat4
     {
         Vec4 row[4];
     };
     static_assert(sizeof(Mat4) == 64);
+
+    // DC_STACK_JUNK=<word> (hexadecimal, a test's): each routine's frame filled with that word as it opens. What differs
+    // between two runs with two words is what the original leaves uninitialised (decomp/tools/junk.py).
+    inline const uint32_t *g_junk = nullptr;
+    void fillFrame(uint8_t *ram, uint32_t sp, uint32_t size);
 
     // The calling convention (CodeWarrior's EE ABI), as a decompiled routine sees it: integer and pointer arguments in
     // a0-a3 then t0-t3, floats in f12-f19, results in v0 (and v1) or f0; s0-s7, fp, gp, sp, ra and f20-f31 survive a
@@ -176,6 +204,8 @@ namespace dc::decomp
         void open(uint32_t size, std::initializer_list<Save> saves) const
         {
             const uint32_t sp = this->sp() - size;
+            if (g_junk) [[unlikely]]
+                fillFrame(ram, sp, size);
             ctx->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp)));
             for (const Save &s : saves)
                 std::memcpy(at(ram, sp + s.offset, 16), &ctx->r[s.reg], 16);

@@ -4,6 +4,8 @@
 // and writers. A sub fills its order table (the orders from the current one, the table's first word their count),
 // then bubble-sorts the list by comparing pairs, swapping the ones out of order (and the shop's price table with
 // them); it answers whether anything moved. The board tries the orders in turn until one moves something.
+#include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -15,1058 +17,523 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
+    DC_FUNCTION(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", int, SeitonShopItemBoardSub, (Pointer<ItemPack> itemPack))
     {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint64_t sh(int16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(v)); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-
-        constexpr std::initializer_list<Call::Save> kSaves5 = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr std::initializer_list<Call::Save> kSaves7 = {
-            {31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr std::initializer_list<Call::Save> kSaves4 = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr std::initializer_list<Call::Save> kSaves3 = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr std::initializer_list<Call::Save> kSaves2 = {{31, 0x10}, {16, 0}};
-
-        // What a sub sorts: an item pack's ids (halfwords from + 0xE, its count the pack's first byte; SwapItem(pack,
-        // i, j)); attachments (32 bytes each; swapped whole); halfword ids (the stock's charge items: swapped with
-        // their second table, + 0x78; the Atla tips, the list at 0x1DA8110).
-        enum class Kind
+        World &w = world();
+        int seitonShopItem = w.seitonShopItem;
+        for (int rank = 0; turn(rank < 9); rank++)
         {
-            item,
-            attach,
-            charge,
-            tip
-        };
-
-        struct Sub
-        {
-            Kind kind;
-            int32_t World::*order;
-            uint32_t frame;
-            const std::initializer_list<Call::Save> *saves;
-            uint32_t table, count, fillHead;
-            int base, result, outer, inner; // registers
-            int32_t outerCount, innerCount; // 0: the pack's
-            uint32_t outerHead, innerHead;
-            uint32_t compare, compared, swap, swapped;
-            uint32_t extra, extraDone; // the shop's price swap, the charge items' second swap: 0 none
-            uint32_t World::*prices;   // the shop's price table (world.h), or none
-        };
-
-        constexpr uint32_t kSwapItem = 0x2317c0, kSwapInts = 0x22e510, kSwapAttach = 0x22e5d0, kSwapShorts = 0x22e4e0;
-
-        constexpr Sub kShopItemSub = {Kind::item, &World::seitonShopItem, 0x50, &kSaves5, 0x2927d0, 9, 0x1ebc9c, 19, 18,
-            16, 17, 0, 0, 0x1ebcf0, 0x1ebcfc, 0x1ebb50, 0x1ebd1c, kSwapItem, 0x1ebd38, kSwapInts, 0x1ebd54,
-            &World::shopItemFlags};
-        constexpr Sub kItemSub = {Kind::item, &World::seitonItem, 0x50, &kSaves5, 0x2955f0, 9, 0x23194c, 19, 18, 16,
-            17, 0, 0, 0x2319a0, 0x2319ac, 0x231800, 0x2319cc, kSwapItem, 0x2319e8, 0, 0, nullptr};
-        constexpr Sub kShopAttachSub = {Kind::attach, &World::seitonShopAttach, 0x70, &kSaves7, 0x292800, 5, 0x1ebf74,
-            19, 18, 16, 17, 39, 40, 0x1ebfc8, 0x1ebfd4, 0x1ebe40, 0x1ebff4, kSwapAttach, 0x1ec00c, kSwapInts, 0x1ec028,
-            &World::shopAttachFlags};
-        constexpr Sub kAttachSub = {Kind::attach, &World::seitonAttach, 0x70, &kSaves7, 0x295620, 5, 0x231ca4, 17, 19,
-            16, 18, 39, 40, 0x231cf8, 0x231d04, 0x231b70, 0x231d24, kSwapAttach, 0x231d3c, 0, 0, nullptr};
-        constexpr Sub kChargeItemSub = {Kind::charge, &World::seitonChargeItem, 0x70, &kSaves7, 0x295ff0, 9, 0x23fb74,
-            17, 19, 16, 18, 59, 60, 0x23fbc8, 0x23fbd4, 0x23fa20, 0x23fbf4, kSwapShorts, 0x23fc0c, kSwapShorts,
-            0x23fc1c, nullptr};
-        constexpr Sub kChargeAttachSub = {Kind::attach, &World::seitonChargeAttach, 0x70, &kSaves7, 0x296020, 5,
-            0x23fe24, 17, 19, 16, 18, 29, 30, 0x23fe78, 0x23fe84, 0x23fcf0, 0x23fea4, kSwapAttach, 0x23febc, 0, 0,
-            nullptr};
-        constexpr Sub kTipSub = {Kind::tip, &World::seitonAtoraTip, 0x40, &kSaves4, 0x293eb0, 3, 0x21c184, 16, 8, 17,
-            18, 119, 120, 0x21c1e0, 0x21c1ec, 0x21c090, 0x21c20c, kSwapShorts, 0x21c224, 0, 0, nullptr};
-
-        // A sub: 1 when the sort moved something, else 0.
-        void sub(const Call &call, const Sub &s)
-        {
-            auto &r = call.ctx->r;
-            World &w = world();
-            const bool tip = s.kind == Kind::tip;
-            const int order = tip ? 5 : 4, index = tip ? 4 : 16;
-            const int a = tip ? 10 : 21, b = tip ? 9 : 20; // the pair's elements (attach, charge, tip)
-            const uint32_t from = call.from;
-            if (from == s.fillHead)
-                goto fill;
-            if (from == s.outerHead)
-                goto outerBody;
-            if (from == s.innerHead)
-                goto innerBody;
-            if (from == s.compared)
-                goto compared;
-            if (from == s.swapped)
-                goto swapped;
-            if (s.extra != 0 && from == s.extraDone)
-                goto extraDone;
-            call.open(s.frame, *s.saves);
-            if (!tip)
-                r[s.base] = r[4];
-            r[order].ud[0] = sx(static_cast<uint32_t>(w.*s.order));
-            r[index] = r[0];
-            for (;;)
-            {
-                r[2].ud[0] = sd(r[index].ud[0]) < s.count ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, s.fillHead))
-                    return;
-            fill:
-                r[3].ud[0] = sx(r[order].uw[0] << 2);
-                r[2].ud[0] = 0x290000;
-                r[2].ud[0] = sx(s.table);
-                word(call, r[2].uw[0] + r[3].uw[0]) = r[index].uw[0];
-                r[order].ud[0] = sx(r[order].uw[0] + 1);
-                r[2].ud[0] = sd(r[order].ud[0]) < s.count ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    r[order] = r[0];
-                r[index].ud[0] = sx(r[index].uw[0] + 1);
-            }
-            r[2].ud[0] = s.count;
-            r[1].ud[0] = 0x290000;
-            word(call, s.table) = s.count;
-            r[s.result] = r[0];
-            if (tip)
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[16].ud[0] = sx(menuAtoraSel(call.ram).tipList);
-            }
-            r[s.outer] = r[0];
-            for (;;)
-            {
-                if (s.kind == Kind::item)
-                {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[s.base].uw[0]}));
-                    r[2].ud[0] = sd(r[s.outer].ud[0]) < sd(sx(r[2].uw[0] - 1)) ? 1 : 0;
-                }
-                else
-                    r[2].ud[0] = sd(r[s.outer].ud[0]) < s.outerCount ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, s.outerHead))
-                    return;
-            outerBody:
-                r[s.inner].ud[0] = sx(r[s.outer].uw[0] + 1);
-                for (;;)
-                {
-                    if (s.kind == Kind::item)
-                    {
-                        r[2].ud[0] =
-                            static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[s.base].uw[0]}));
-                        r[2].ud[0] = sd(r[s.inner].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                    }
-                    else
-                        r[2].ud[0] = sd(r[s.inner].ud[0]) < s.innerCount ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, s.innerHead))
-                        return;
-                innerBody:
-                    switch (s.kind)
-                    {
-                    case Kind::item:
-                        r[2].ud[0] = sx(r[s.outer].uw[0] << 1);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[s.base].uw[0]);
-                        r[4].ud[0] = sh(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe));
-                        r[2].ud[0] = sx(r[s.inner].uw[0] << 1);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[s.base].uw[0]);
-                        r[5].ud[0] = sh(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe));
-                        break;
-                    case Kind::attach:
-                        r[2].ud[0] = sx(r[s.outer].uw[0] << 5);
-                        r[a].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
-                        r[2].ud[0] = sx(r[s.inner].uw[0] << 5);
-                        r[b].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
-                        r[4] = r[a], r[5] = r[b];
-                        break;
-                    case Kind::charge:
-                    case Kind::tip:
-                        r[2].ud[0] = sx(r[s.outer].uw[0] << 1);
-                        r[a].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
-                        r[4].ud[0] = sh(half(call, r[a].uw[0]));
-                        r[2].ud[0] = sx(r[s.inner].uw[0] << 1);
-                        r[b].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
-                        r[5].ud[0] = sh(half(call, r[b].uw[0]));
-                        break;
-                    }
-                    if (call.callGuest(8, s.compare, s.compared))
-                        return;
-                compared:
-                    if (sd(r[2].ud[0]) > 0)
-                    {
-                        if (s.kind == Kind::item)
-                            r[4] = r[s.base], r[5] = r[s.outer], r[6] = r[s.inner];
-                        else
-                            r[4] = r[a], r[5] = r[b];
-                        if (call.callGuest(8, s.swap, s.swapped))
-                            return;
-                    swapped:
-                        if (s.extra != 0)
-                        {
-                            if (s.kind == Kind::charge)
-                            {
-                                r[4].ud[0] = sx(r[a].uw[0] + 0x78);
-                                r[5].ud[0] = sx(r[b].uw[0] + 0x78);
-                            }
-                            else
-                            {
-                                r[3].ud[0] = sx(world().*s.prices);
-                                r[2].ud[0] = sx(r[s.outer].uw[0] << 2);
-                                r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                r[2].ud[0] = sx(r[s.inner].uw[0] << 2);
-                                r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                            }
-                            if (call.callGuest(8, s.extra, s.extraDone))
-                                return;
-                        }
-                    extraDone:
-                        r[s.result].ud[0] = 1;
-                    }
-                    r[s.inner].ud[0] = sx(r[s.inner].uw[0] + 1);
-                }
-                r[s.outer].ud[0] = sx(r[s.outer].uw[0] + 1);
-            }
-            r[2] = r[s.result];
-            call.close(s.frame, *s.saves);
+            sort_table[seitonShopItem].rank = rank;
+            seitonShopItem++;
+            if (seitonShopItem >= 9)
+                seitonShopItem = 0;
         }
-
-        // A board: no list (when it takes one), nothing; else up to `count` orders tried from the current one, each
-        // that moved nothing passing to the next (after the last, `wrap`), until one moves something. The attachment
-        // boards answer 1 (0 for no list).
-        enum class Check
+        sort_table->rank = 9;
+        int flag = 0;
+        for (int count = 0; turn(count < itemPack->size - 1); count++)
         {
-            none,
-            item,
-            attach
-        };
-
-        struct Board
-        {
-            Check check;
-            bool tip; // no list: the Atla tips
-            int32_t World::*order;
-            uint32_t sub, returned, head;
-            int32_t count, wrap;
-            int temp;          // the register the loop's test and the order's step use
-            uint32_t argument; // added to the list: the stock's attachments at + 0x1E00
-        };
-
-        void board(const Call &call, const Board &b)
-        {
-            auto &r = call.ctx->r;
-            World &w = world();
-            const auto &saves = b.tip ? kSaves2 : kSaves3;
-            const uint32_t frame = b.tip ? 0x20 : 0x30;
-            const int t = b.temp;
-            if (call.from == b.head)
-                goto body;
-            if (call.from == b.returned)
-                goto returned;
-            call.open(frame, saves);
-            if (!b.tip)
+            for (int count2 = count + 1; turn(count2 < itemPack->size); count2++)
             {
-                r[17] = r[4];
-                if (b.check == Check::item && r[17].ud[0] == 0)
-                    goto out;
-                if (b.check == Check::attach && r[17].ud[0] == 0)
+                if (CompItem1(itemPack->items[count], itemPack->items[count2]) > 0)
                 {
-                    r[2] = r[0];
-                    goto out;
+                    SwapItem(itemPack, count, count2);
+                    int shopItemFlags = w.shopItemFlags.address;
+                    MenuDataSwap3(shopItemFlags + (count << 2), shopItemFlags + (count2 << 2));
+                    flag = 1;
                 }
             }
-            r[16] = r[0];
-            for (;;)
+        }
+        return flag;
+    }
+    DC_FUNCTION(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", int, SeitonItemBoardSub, (Pointer<ItemPack> itemPack))
+    {
+        int seitonItem = world().seitonItem;
+        for (int rank = 0; turn(rank < 9); rank++)
+        {
+            sort_table_2[seitonItem].rank = rank;
+            seitonItem++;
+            if (seitonItem >= 9)
+                seitonItem = 0;
+        }
+        sort_table_2->rank = 9;
+        int flag = 0;
+        for (int count = 0; turn(count < itemPack->size - 1); count++)
+        {
+            for (int count2 = count + 1; turn(count2 < itemPack->size); count2++)
             {
-                r[t].ud[0] = sd(r[16].ud[0]) < b.count ? 1 : 0;
-                if (r[t].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, b.head))
-                    return;
-            body:
-                if (!b.tip)
+                if (CompItem(itemPack->items[count], itemPack->items[count2]) > 0)
                 {
-                    if (b.argument != 0)
-                        r[4].ud[0] = sx(r[17].uw[0] + b.argument);
-                    else
-                        r[4] = r[17];
+                    SwapItem(itemPack, count, count2);
+                    flag = 1;
                 }
-                if (call.callGuest(8, b.sub, b.returned))
-                    return;
-            returned:
-                if (r[2].ud[0] != 0)
-                    goto moved;
-                r[t].ud[0] = sx(static_cast<uint32_t>(w.*b.order));
-                r[t].ud[0] = sx(r[t].uw[0] + 1);
-                w.*b.order = static_cast<int32_t>(r[t].uw[0]);
-                r[t].ud[0] = sx(static_cast<uint32_t>(w.*b.order));
-                r[t].ud[0] = sd(r[t].ud[0]) < b.count ? 1 : 0;
-                if (r[t].ud[0] == 0)
-                {
-                    if (b.wrap != 0)
-                        r[t].ud[0] = static_cast<uint32_t>(b.wrap);
-                    w.*b.order = b.wrap;
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
             }
-        moved:
-            if (b.check == Check::attach)
-                r[2].ud[0] = 1;
-        out:
-            call.close(frame, saves);
+        }
+        return flag;
+    }
+    DC_FUNCTION(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", int, SeitonShopAttachBoardSub, (Pointer<AttachList> attachList))
+    {
+        World &w = world();
+        int seitonShopAttach = w.seitonShopAttach;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            asort_table[seitonShopAttach] = i;
+            seitonShopAttach++;
+            if (seitonShopAttach >= 5)
+                seitonShopAttach = 0;
+        }
+        *asort_table = 5;
+        int flag = 0;
+        for (int i = 0; turn(i < 39); i++)
+        {
+            for (int i2 = i + 1; turn(i2 < 40); i2++)
+            {
+                Pointer<AttachList> attachList2 = attachList + i;
+                Pointer<AttachList> attachList3 = attachList + i2;
+                if (CompAttach1(attachList2, attachList3) > 0)
+                {
+                    MenuDataSwap5(attachList2, attachList3);
+                    int shopAttachFlags = w.shopAttachFlags.address;
+                    MenuDataSwap3(shopAttachFlags + (i << 2), shopAttachFlags + (i2 << 2));
+                    flag = 1;
+                }
+            }
+        }
+        return flag;
+    }
+    DC_FUNCTION(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub, (Pointer<AttachList> attachList))
+    {
+        int seitonAttach = world().seitonAttach;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            asort_table_2[seitonAttach] = i;
+            seitonAttach++;
+            if (seitonAttach >= 5)
+                seitonAttach = 0;
+        }
+        *asort_table_2 = 5;
+        int flag = 0;
+        for (int i = 0; turn(i < 39); i++)
+        {
+            for (int i2 = i + 1; turn(i2 < 40); i2++)
+            {
+                Pointer<AttachList> attachList2 = attachList + i;
+                Pointer<AttachList> attachList3 = attachList + i2;
+                if (CompAttach(attachList2, attachList3) > 0)
+                {
+                    MenuDataSwap5(attachList2, attachList3);
+                    flag = 1;
+                }
+            }
+        }
+        return flag;
+    }
+    DC_FUNCTION(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", int, CStockItem_SeitonChargeItemBoardSub, (Pointer<CStockItem> self))
+    {
+        int rank = world().seitonChargeItem;
+        for (int ranks = 0; turn(ranks < 9); ranks++)
+        {
+            sort_table_3->ranks[rank] = ranks;
+            rank++;
+            if (rank >= 9)
+                rank = 0;
+        }
+        sort_table_3->ranks[0] = 9;
+        int flag = 0;
+        for (int item = 0; turn(item < 59); item++)
+        {
+            for (int item2 = item + 1; turn(item2 < 60); item2++)
+            {
+                if (CompChargeItem(self->items[item], self->items[item2]) > 0)
+                {
+                    MenuDataSwap2(AddressOf(self, items[item]), AddressOf(self, items[item2]));
+                    MenuDataSwap2(AddressOf(self, counts[item]), AddressOf(self, counts[item2]));
+                    flag = 1;
+                }
+            }
+        }
+        return flag;
+    }
+    DC_FUNCTION(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub2, (Pointer<AttachList> attachList))
+    {
+        int seitonChargeAttach = world().seitonChargeAttach;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            asort_table_3[seitonChargeAttach] = i;
+            seitonChargeAttach++;
+            if (seitonChargeAttach >= 5)
+                seitonChargeAttach = 0;
+        }
+        *asort_table_3 = 5;
+        int flag = 0;
+        for (int i = 0; turn(i < 29); i++)
+        {
+            for (int i2 = i + 1; turn(i2 < 30); i2++)
+            {
+                Pointer<AttachList> attachList2 = attachList + i;
+                Pointer<AttachList> attachList3 = attachList + i2;
+                if (CompChargeAttach(attachList2, attachList3) > 0)
+                {
+                    MenuDataSwap5(attachList2, attachList3);
+                    flag = 1;
+                }
+            }
+        }
+        return flag;
+    }
+    DC_FUNCTION(0x21c160, "SeitonAtoraTipBoardSub__Fv", int, SeitonAtoraTipBoardSub, ())
+    {
+        int seitonAtoraTip = world().seitonAtoraTip;
+        for (int i = 0; turn(i < 3); i++)
+        {
+            tip_table[seitonAtoraTip] = i;
+            seitonAtoraTip++;
+            if (seitonAtoraTip >= 3)
+                seitonAtoraTip = 0;
+        }
+        *tip_table = 3;
+        int flag = 0;
+        Pointer<uint16_t> tipList = menuAtoraSel().board.atoraParts;
+        for (int i = 0; turn(i < 119); i++)
+        {
+            for (int i2 = i + 1; turn(i2 < 120); i2++)
+            {
+                if (CompTip(int16_t(tipList[i]), int16_t(tipList[i2])) > 0)
+                {
+                    MenuDataSwap2(tipList + i, tipList + i2);
+                    flag = 1;
+                }
+            }
+        }
+        return flag;
+    }
+
+    DC_FUNCTION(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", void, SeitonShopItemBoard, (Pointer<ItemPack> itemPack))
+    {
+        World &w = world();
+        if (!itemPack)
+            return;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            if (SeitonShopItemBoardSub(itemPack))
+                return;
+            w.seitonShopItem++;
+            if (w.seitonShopItem >= 9)
+                w.seitonShopItem = 1;
         }
     }
-
-    DC_ROUTINE(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kShopItemSub); }
-    DC_RESUMES(0x1ebc70, 0x1ebc9c, 0x1ebcf0, 0x1ebcfc, 0x1ebd1c, 0x1ebd38, 0x1ebd54);
-    DC_ROUTINE(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kItemSub); }
-    DC_RESUMES(0x231920, 0x23194c, 0x2319a0, 0x2319ac, 0x2319cc, 0x2319e8);
-    DC_ROUTINE(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kShopAttachSub); }
-    DC_RESUMES(0x1ebf40, 0x1ebf74, 0x1ebfc8, 0x1ebfd4, 0x1ebff4, 0x1ec00c, 0x1ec028);
-    DC_ROUTINE(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kAttachSub); }
-    DC_RESUMES(0x231c70, 0x231ca4, 0x231cf8, 0x231d04, 0x231d24, 0x231d3c);
-    DC_ROUTINE(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", calls, v0) { sub(call, kChargeItemSub); }
-    DC_RESUMES(0x23fb40, 0x23fb74, 0x23fbc8, 0x23fbd4, 0x23fbf4, 0x23fc0c, 0x23fc1c);
-    DC_ROUTINE(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kChargeAttachSub); }
-    DC_RESUMES(0x23fdf0, 0x23fe24, 0x23fe78, 0x23fe84, 0x23fea4, 0x23febc);
-    DC_ROUTINE(0x21c160, "SeitonAtoraTipBoardSub__Fv", calls, v0) { sub(call, kTipSub); }
-    DC_RESUMES(0x21c160, 0x21c184, 0x21c1e0, 0x21c1ec, 0x21c20c, 0x21c224);
-
-    DC_ROUTINE(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", calls, none)
+    DC_FUNCTION(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", void, SeitonItemBoard, (Pointer<ItemPack> itemPack))
     {
-        board(call, {Check::item, false, &World::seitonShopItem, 0x1ebc70, 0x1ebde4, 0x1ebdd8, 9, 1, 3, 0});
+        World &w = world();
+        if (!itemPack)
+            return;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            if (SeitonItemBoardSub(itemPack))
+                return;
+            w.seitonItem++;
+            if (w.seitonItem >= 9)
+                w.seitonItem = 1;
+        }
     }
-    DC_RESUMES(0x1ebdb0, 0x1ebdd8, 0x1ebde4);
-    DC_ROUTINE(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", calls, none)
+    DC_FUNCTION(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", void, SeitonShopAttachBoard, (Pointer<AttachList> attachList))
     {
-        board(call, {Check::item, false, &World::seitonItem, 0x231920, 0x231a74, 0x231a68, 9, 1, 3, 0});
+        World &w = world();
+        if (!attachList)
+            return;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            if (SeitonShopAttachBoardSub(attachList))
+                break;
+            w.seitonShopAttach++;
+            if (w.seitonShopAttach >= 5)
+                w.seitonShopAttach = 0;
+        }
     }
-    DC_RESUMES(0x231a40, 0x231a68, 0x231a74);
-    DC_ROUTINE(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", void, SeitonAttachBoard, (Pointer<AttachList> attachList))
     {
-        board(call, {Check::attach, false, &World::seitonShopAttach, 0x1ebf40, 0x1ec0c0, 0x1ec0b4, 5, 0, 2, 0});
+        World &w = world();
+        if (!attachList)
+            return;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            if (SeitonAttachBoardSub(attachList))
+                break;
+            w.seitonAttach++;
+            if (w.seitonAttach >= 5)
+                w.seitonAttach = 0;
+        }
     }
-    DC_RESUMES(0x1ec080, 0x1ec0b4, 0x1ec0c0);
-    DC_ROUTINE(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x23fc70, "SeitonItem__10CStockItemFv", void, CStockItem_SeitonItem, (Pointer<CStockItem> self))
     {
-        board(call, {Check::attach, false, &World::seitonAttach, 0x231c70, 0x231dd0, 0x231dc4, 5, 0, 2, 0});
+        World &w = world();
+        for (int i = 0; turn(i < 9); i++)
+        {
+            if (CStockItem_SeitonChargeItemBoardSub(self))
+                return;
+            w.seitonChargeItem++;
+            if (w.seitonChargeItem >= 9)
+                w.seitonChargeItem = 1;
+        }
     }
-    DC_RESUMES(0x231d90, 0x231dc4, 0x231dd0);
-    DC_ROUTINE(0x23fc70, "SeitonItem__10CStockItemFv", calls, none)
+    DC_FUNCTION(0x23ff10, "SeitonAttach__10CStockItemFv", void, CStockItem_SeitonAttach, (Pointer<CStockItem> self))
     {
-        board(call, {Check::none, false, &World::seitonChargeItem, 0x23fb40, 0x23fc9c, 0x23fc90, 9, 1, 3, 0});
+        World &w = world();
+        for (int i = 0; turn(i < 5); i++)
+        {
+            if (SeitonAttachBoardSub2(AddressOf(self, attachments[0])))
+                return;
+            w.seitonChargeAttach++;
+            if (w.seitonChargeAttach >= 5)
+                w.seitonChargeAttach = 0;
+        }
     }
-    DC_RESUMES(0x23fc70, 0x23fc90, 0x23fc9c);
-    DC_ROUTINE(0x23ff10, "SeitonAttach__10CStockItemFv", calls, none)
+    DC_FUNCTION(0x21c270, "SeitonAtoraTipBoard__Fv", void, SeitonAtoraTipBoard, ())
     {
-        board(call, {Check::none, false, &World::seitonChargeAttach, 0x23fdf0, 0x23ff3c, 0x23ff30, 5, 0, 3, 0x1e00});
+        World &w = world();
+        for (int i = 0; turn(i < 3); i++)
+        {
+            if (SeitonAtoraTipBoardSub())
+                return;
+            w.seitonAtoraTip++;
+            if (w.seitonAtoraTip >= 3)
+                w.seitonAtoraTip = 1;
+        }
     }
-    DC_RESUMES(0x23ff10, 0x23ff30, 0x23ff3c);
-    DC_ROUTINE(0x21c270, "SeitonAtoraTipBoard__Fv", calls, none)
-    {
-        board(call, {Check::none, true, &World::seitonAtoraTip, 0x21c160, 0x21c290, 0x21c288, 3, 1, 3, 0});
-    }
-    DC_RESUMES(0x21c270, 0x21c288, 0x21c290);
 
     // CompItem1(int, int): it calls GetItemData.
-    DC_ROUTINE(0x1ebb50, "CompItem1__Fii", calls, v0)
+    DC_FUNCTION(0x1ebb50, "CompItem1__Fii", int, CompItem1, (int item, int item2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ebb74: goto L1ebb74;
-        case 0x1ebb84: goto L1ebb84;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d0e80, 0x1ebb74)) // GetItemData
-            return;
-    L1ebb74:
-        r[18] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1d0e80, 0x1ebb84)) // GetItemData
-            return;
-    L1ebb84:
-        r[4] = {};
-        r[5] = {};
-        if (r[18].ud[0] != 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
-            r[4].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = sx(0x2927d0u + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[3].uw[0]));
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2927d0u + r[3].uw[0]);
-            r[5].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        }
-        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L1ebc50;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L1ebc50;
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L1ebc50;
-        }
-    L1ebc50:
-    out:
-        call.close(0x40, saves);
+        Pointer<UseItemData> itemData = GetItemData(item);
+        Pointer<UseItemData> itemData2 = GetItemData(item2);
+        int rank = 0;
+        int rank2 = 0;
+        if (itemData)
+            rank = sort_table[itemData->type].rank;
+        if (itemData2)
+            rank2 = sort_table[itemData2->type].rank;
+        if (item < 132)
+            rank = 9;
+        if (item2 < 132)
+            rank2 = 9;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (item2 < item)
+            return 1;
+        if (item >= item2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x1ebb50, 0x1ebb74, 0x1ebb84);
 
     // CompAttach1(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_ROUTINE(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach1, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ebe68: goto L1ebe68;
-        case 0x1ebe88: goto L1ebe88;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x1ebe68)) // GetAttachKind
-            return;
-    L1ebe68:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x292800u + r[3].uw[0]);
-        r[18].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x1ebe88)) // GetAttachKind
-            return;
-    L1ebe88:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x292800u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[18].ud[0] = 5;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 5;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L1ebf20;
-            }
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L1ebf20;
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L1ebf20;
-        }
-    L1ebf20:
-    out:
-        call.close(0x40, saves);
+        Pointer<SortRank> sortRank = (asort_table + GetAttachKind(attachList->itemId)).as<SortRank>();
+        int rank = sortRank->rank;
+        sortRank = (asort_table + GetAttachKind(attachList2->itemId)).as<SortRank>();
+        int rank2 = sortRank->rank;
+        int itemId = attachList->itemId;
+        if (itemId < 81)
+            rank = 5;
+        int itemId2 = attachList2->itemId;
+        if (itemId2 < 81)
+            rank2 = 5;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (itemId2 < itemId)
+            return 1;
+        if (itemId >= itemId2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x1ebe40, 0x1ebe68, 0x1ebe88);
 
     // GetTipKind(int): a leaf (no calls).
-    DC_ROUTINE(0x21c020, "GetTipKind__Fi", leaf, v0)
+    DC_FUNCTION(0x21c020, "GetTipKind__Fi", int, GetTipKind, (int tipNo))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) >= 0)
-        {
-            r[3].ud[0] = sd(r[4].ud[0]) < 100 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-                goto L21c040;
-        }
-        r[2] = {};
-        goto L21c07c;
-    L21c040:
-        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L21c07c;
-            }
-        }
-        r[3].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[2].ud[0] = 2;
-            goto L21c07c;
-        }
-    L21c07c:
-        return;
+        if (tipNo < 0 || tipNo >= 100)
+            return 0;
+        if (tipNo >= 0 && tipNo < 40)
+            return 1;
+        if (tipNo >= 40)
+            return 2;
+        return 0;
     }
 
     // CompTip(int, int): it calls GetTipKind.
-    DC_ROUTINE(0x21c090, "CompTip__Fii", calls, v0)
+    DC_FUNCTION(0x21c090, "CompTip__Fii", int, CompTip, (int tipA, int tipB))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x21c0a4: goto L21c0a4;
-        case 0x21c0c4: goto L21c0c4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[7] = r[4];
-        if (call.callGuest(8, 0x21c020, 0x21c0a4)) // GetTipKind
-            return;
-    L21c0a4:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x293eb0u + r[3].uw[0]);
-        r[6].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4] = r[5];
-        if (call.callGuest(8, 0x21c020, 0x21c0c4)) // GetTipKind
-            return;
-    L21c0c4:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x293eb0u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        if (sd(r[7].ud[0]) < 0)
-        {
-            r[6].ud[0] = 3;
-        }
-        if (sd(r[5].ud[0]) < 0)
-        {
-            r[2].ud[0] = 3;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L21c14c;
-            }
-            r[1].ud[0] = sd(r[5].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L21c14c;
-            }
-            r[1].ud[0] = sd(r[7].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L21c14c;
-        }
-    L21c14c:
-    out:
-        call.close(0x10, saves);
+        Pointer<SortRank> sortRank = (tip_table + GetTipKind(tipA)).as<SortRank>();
+        int rank = sortRank->rank;
+        sortRank = (tip_table + GetTipKind(tipB)).as<SortRank>();
+        int rank2 = sortRank->rank;
+        if (tipA < 0)
+            rank = 3;
+        if (tipB < 0)
+            rank2 = 3;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (tipB < tipA)
+            return 1;
+        if (tipA >= tipB)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x21c090, 0x21c0a4, 0x21c0c4);
 
     // SwapItem(ITEM_PACK *, int, int): a leaf (no calls).
-    DC_ROUTINE(0x2317c0, "SwapItem__FP9ITEM_PACKii", leaf, v0)
+    DC_FUNCTION(0x2317c0, "SwapItem__FP9ITEM_PACKii", void, SwapItem, (Pointer<ItemPack> itemPack, int count2, int count3))
     {
-        auto &r = call.ctx->r;
-        r[8].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[8].uw[0] + 0xe)));
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[8].uw[0] + 0xdc)));
-        r[4].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[4].uw[0] + 0xe)));
-        DC_ELEMENT(ItemPack, items, call.ram, r[8].uw[0] + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[4].uw[0] + 0xdc)));
-        DC_ELEMENT(ItemPack, counts, call.ram, r[8].uw[0] + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_ELEMENT(ItemPack, items, call.ram, r[4].uw[0] + 0xe) = static_cast<uint16_t>(r[7].uw[0]);
-        DC_ELEMENT(ItemPack, counts, call.ram, r[4].uw[0] + 0xdc) = static_cast<uint16_t>(r[5].uw[0]);
-        return;
+        int items = itemPack->items[count2];
+        int counts = itemPack->counts[count2];
+        itemPack->items[count2] = uint16_t(itemPack->items[count3]);
+        itemPack->counts[count2] = uint16_t(itemPack->counts[count3]);
+        itemPack->items[count3] = items;
+        itemPack->counts[count3] = counts;
     }
 
     // CompItem(int, int): it calls GetItemData.
-    DC_ROUTINE(0x231800, "CompItem__Fii", calls, v0)
+    DC_FUNCTION(0x231800, "CompItem__Fii", int, CompItem, (int item, int item2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x231824: goto L231824;
-        case 0x231834: goto L231834;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d0e80, 0x231824)) // GetItemData
-            return;
-    L231824:
-        r[18] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1d0e80, 0x231834)) // GetItemData
-            return;
-    L231834:
-        r[4] = {};
-        r[5] = {};
-        if (r[18].ud[0] != 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
-            r[4].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = sx(0x2955f0u + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[3].uw[0]));
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2955f0u + r[3].uw[0]);
-            r[5].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        }
-        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L231900;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L231900;
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L231900;
-        }
-    L231900:
-    out:
-        call.close(0x40, saves);
+        Pointer<UseItemData> itemData = GetItemData(item);
+        Pointer<UseItemData> itemData2 = GetItemData(item2);
+        int rank = 0;
+        int rank2 = 0;
+        if (itemData)
+            rank = sort_table_2[itemData->type].rank;
+        if (itemData2)
+            rank2 = sort_table_2[itemData2->type].rank;
+        if (item < 132)
+            rank = 9;
+        if (item2 < 132)
+            rank2 = 9;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (item2 < item)
+            return 1;
+        if (item >= item2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x231800, 0x231824, 0x231834);
 
     // GetAttachKind(int): a leaf (no calls).
-    DC_ROUTINE(0x231ad0, "GetAttachKind__Fi", leaf, v0)
+    DC_FUNCTION(0x231ad0, "GetAttachKind__Fi", int, GetAttachKind, (int itemId))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 91 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 91 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 2;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 110 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 3;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 111 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 122 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 4;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = 5;
-    L231b64:
-        return;
+        if (itemId >= 81 && itemId < 91)
+            return 1;
+        if (itemId >= 91 && itemId < 96)
+            return 2;
+        if (itemId >= 96 && itemId < 110)
+            return 3;
+        if (itemId >= 111 && itemId < 122)
+            return 4;
+        return 5;
     }
 
     // CompAttach(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_ROUTINE(0x231b70, "CompAttach__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x231b70, "CompAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x231b98: goto L231b98;
-        case 0x231bb8: goto L231bb8;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x231b98)) // GetAttachKind
-            return;
-    L231b98:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x295620u + r[3].uw[0]);
-        r[18].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x231bb8)) // GetAttachKind
-            return;
-    L231bb8:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x295620u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[18].ud[0] = 5;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 5;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L231c50;
-            }
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L231c50;
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L231c50;
-        }
-    L231c50:
-    out:
-        call.close(0x40, saves);
+        Pointer<SortRank> sortRank = (asort_table_2 + GetAttachKind(attachList->itemId)).as<SortRank>();
+        int rank = sortRank->rank;
+        sortRank = (asort_table_2 + GetAttachKind(attachList2->itemId)).as<SortRank>();
+        int rank2 = sortRank->rank;
+        int itemId = attachList->itemId;
+        if (itemId < 81)
+            rank = 5;
+        int itemId2 = attachList2->itemId;
+        if (itemId2 < 81)
+            rank2 = 5;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (itemId2 < itemId)
+            return 1;
+        if (itemId >= itemId2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x231b70, 0x231b98, 0x231bb8);
 
     // WhatIsKindofItem(int): it calls GetCommonItemInfo.
-    DC_ROUTINE(0x231e20, "WhatIsKindofItem__Fi", calls, v0)
+    DC_FUNCTION(0x231e20, "WhatIsKindofItem__Fi", int, WhatIsKindofItem, (int item))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x231e30: goto L231e30;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (call.callGuest(8, 0x1d0dd0, 0x231e30)) // GetCommonItemInfo
-            return;
-    L231e30:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            r[3].ud[0] = 0x290000;
-            r[5].ud[0] = 0x295638;
-            r[4].ud[0] = sx(call.sp() + 0x10);
-            r[3].ud[0] = dword(call, r[5].uw[0]);
-            f[0] = itemKindTable(call.ram).kind2;
-            dword(call, r[4].uw[0]) = r[3].ud[0];
-            DC_MEMBER(WhatIsKindofItemFrame, kinds[2], call.ram, r[4].uw[0] + 0x8) = f[0];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
-            r[2].ud[0] = sx(DC_ELEMENT(WhatIsKindofItemFrame, kinds, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x10));
-        }
-    out:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<WhatIsKindofItemFrame> whatIsKindofItemFrame(frame + 0x0);
+        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
+        if (!commonItemInfo)
+            return -1;
+        uint32_t kind = itemKindTable().kind2;
+        copyBytes(AddressOf(whatIsKindofItemFrame, kinds[0]), 0x295638, 8);
+        whatIsKindofItemFrame->kinds[2] = kind;
+        return whatIsKindofItemFrame->kinds[commonItemInfo->kind];
     }
-    DC_RESUMES(0x231e20, 0x231e30);
 
     // WhoIsWeaponEquip(int): it calls GetCommonItemInfo, GetWeaponDataInfo.
-    DC_ROUTINE(0x231e90, "WhoIsWeaponEquip__Fi", calls, v0)
+    DC_FUNCTION(0x231e90, "WhoIsWeaponEquip__Fi", int, WhoIsWeaponEquip, (int item))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x231ea0: goto L231ea0;
-        case 0x231edc: goto L231edc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x1d0dd0, 0x231ea0)) // GetCommonItemInfo
-            return;
-    L231ea0:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L231ef4;
-            }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, index, call.ram, r[2].uw[0])));
-            if (call.callGuest(8, 0x1d0d90, 0x231edc)) // GetWeaponDataInfo
-                return;
-        L231edc:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponData, owner, call.ram, r[2].uw[0])));
-                goto L231ef4;
-            }
-            r[2].ud[0] = sx(0xffffffff);
-        }
-    L231ef4:
-    out:
-        call.close(0x10, saves);
+        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
+        if (!commonItemInfo)
+            return -1;
+        if (commonItemInfo->kind != 2)
+            return -1;
+        Pointer<WeaponData> weaponDataInfo = GetWeaponDataInfo(commonItemInfo->index);
+        if (weaponDataInfo)
+            return weaponDataInfo->owner;
+        return -1;
     }
-    DC_RESUMES(0x231e90, 0x231ea0, 0x231edc);
 
     // CompChargeItem(int, int): it calls GetItemData.
-    DC_ROUTINE(0x23fa20, "CompChargeItem__Fii", calls, v0)
+    DC_FUNCTION(0x23fa20, "CompChargeItem__Fii", int, CompChargeItem, (int item, int item2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23fa44: goto L23fa44;
-        case 0x23fa54: goto L23fa54;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d0e80, 0x23fa44)) // GetItemData
-            return;
-    L23fa44:
-        r[18] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1d0e80, 0x23fa54)) // GetItemData
-            return;
-    L23fa54:
-        r[4] = {};
-        r[5] = {};
-        if (r[18].ud[0] != 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
-            r[4].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = sx(0x295ff0u + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(ItemTypeSortOrder, ranks, call.ram, r[3].uw[0]));
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x295ff0u + r[3].uw[0]);
-            r[5].ud[0] = sx(DC_ELEMENT(ItemTypeSortOrder, ranks, call.ram, r[2].uw[0]));
-        }
-        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L23fb20;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L23fb20;
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L23fb20;
-        }
-    L23fb20:
-    out:
-        call.close(0x40, saves);
+        Pointer<UseItemData> itemData = GetItemData(item);
+        Pointer<UseItemData> itemData2 = GetItemData(item2);
+        int ranks = 0;
+        int ranks2 = 0;
+        if (itemData)
+            ranks = sort_table_3->ranks[itemData->type];
+        if (itemData2)
+            ranks2 = sort_table_3->ranks[itemData2->type];
+        if (item < 132)
+            ranks = 9;
+        if (item2 < 132)
+            ranks2 = 9;
+        if (ranks2 < ranks)
+            return 1;
+        if (ranks < ranks2)
+            return -1;
+        if (item2 < item)
+            return 1;
+        if (item >= item2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x23fa20, 0x23fa44, 0x23fa54);
 
     // CompChargeAttach(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_ROUTINE(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompChargeAttach, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23fd18: goto L23fd18;
-        case 0x23fd38: goto L23fd38;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x23fd18)) // GetAttachKind
-            return;
-    L23fd18:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x296020u + r[3].uw[0]);
-        r[18].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x23fd38)) // GetAttachKind
-            return;
-    L23fd38:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x296020u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[18].ud[0] = 5;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 5;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L23fdd0;
-            }
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L23fdd0;
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L23fdd0;
-        }
-    L23fdd0:
-    out:
-        call.close(0x40, saves);
+        Pointer<int> words = (asort_table_3 + GetAttachKind(attachList->itemId)).as<int>();
+        int order = *words;
+        words = (asort_table_3 + GetAttachKind(attachList2->itemId)).as<int>();
+        int order2 = *words;
+        int itemId = attachList->itemId;
+        if (itemId < 81)
+            order = 5;
+        int itemId2 = attachList2->itemId;
+        if (itemId2 < 81)
+            order2 = 5;
+        if (order2 < order)
+            return 1;
+        if (order < order2)
+            return -1;
+        if (itemId2 < itemId)
+            return 1;
+        if (itemId >= itemId2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x23fcf0, 0x23fd18, 0x23fd38);
 }

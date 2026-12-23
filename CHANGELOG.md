@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.10.0] - Unreleased
+
+### Added
+- **Online co-op, experimental** (**F2 → Online co-op**): two to four players in the dungeons together, each on their own
+  PC. One hosts and gives the others an invite code; nothing has to be set up on a router. The host's game is sent to
+  the guests, so everyone plays in the host's save. Players 2 to 4 appear in dungeons, each with their own character
+  (**Select** changes it), life, weapon and camera; a player who falls gets up again when a teammate stands beside them
+  for three seconds. In town, everyone watches player 1. Memory-card saves made online go to a separate `netplay`
+  folder: your own are never touched. All players need the same version of the port, and all Windows or all Linux.
+
+### Changed
+- Setup is much shorter: converting the game's textures takes seconds instead of about six minutes, with the same
+  result, and needs far less memory.
+- BozoEngine 0.7.91 -> 0.7.100. Among its changes: the scenery stays in step while the camera turns at more than the
+  game's own frame rate, the sound recovers smoothly after a long frame, and **Select + R3** held for a second opens the
+  settings window.
+- The decompiled code (`decomp/`) reads like ordinary C++: its parameters, variables, structures and tables have names. It
+  plays the same as in 0.9.0.
+
+### Fixed
+- Linux without a graphics driver (Mesa's software renderer): parts of the picture close to the camera are no longer
+  drawn too dark.
+
+### Save states
+- States made with 0.8.6 and 0.9.0 load in this version. A state made with this version does not load in an older one.
+
+### Linux
+- Checked on Ubuntu 24.04, without a graphics card: prepared by the launcher from the disc, then the same game memory as
+  on Windows after a tour of three towns and seven dungeon floors, after 81 scripted scenarios, and in online co-op with
+  two and four players. Not checked on a Linux graphics card for this version.
+
 ## [0.9.0] - 2026-12-22
 
 ### Changed

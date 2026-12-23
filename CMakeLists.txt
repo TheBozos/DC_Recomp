@@ -27,6 +27,8 @@ option(DC_AUDIT_INDIRECT "Instrument generated register transfers for local audi
 set(BOZO_APP ${DC_WINDOW} CACHE BOOL "" FORCE)
 set(BOZO_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BOZO_REQUIRE_FFMPEG ON CACHE BOOL "Native movie decoding is required by this port" FORCE)
+# 64 MB of EE RAM: the game keeps its own 32 MB; the co-op's other players (their models, their files) live above it.
+set(BOZO_EE_RAM_MB 64 CACHE STRING "" FORCE)
 set(DC_ISO "${CMAKE_SOURCE_DIR}/Dark Cloud (USA).iso" CACHE FILEPATH "User-owned NTSC-U disc image")
 add_subdirectory("${BOZO_ENGINE_DIR}" BozoEngine)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -54,7 +56,7 @@ add_custom_command(OUTPUT ${dc_externals} ${dc_overlay_externals}
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_bozo_externals.py ${dc_gen}/native_externals.txt ${dc_externals} ${dc_overlay_externals}
   DEPENDS bozo-externals ${CMAKE_SOURCE_DIR}/tools/dc_bozo_externals.py ${CMAKE_SOURCE_DIR}/runtime/dc_native.cpp
           ${CMAKE_SOURCE_DIR}/runtime/dc_port.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_cheats.cpp
-          ${CMAKE_SOURCE_DIR}/runtime/dc_ingame_cheats.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_warp.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_camera.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_pad.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_sound.cpp ${dc_decomp_sources} ${DC_GAME_DIR}/SCUS_971.11)
+          ${CMAKE_SOURCE_DIR}/runtime/dc_ingame_cheats.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_warp.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_camera.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_coop.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_pad.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_sound.cpp ${dc_decomp_sources} ${DC_GAME_DIR}/SCUS_971.11)
 set(dc_sources)
 foreach(image dc title dun)
   set(chunks 32)
@@ -111,6 +113,9 @@ target_link_libraries(dc_warp PUBLIC dc_cheats dc_pad bozo_host)
 # The dungeon camera in front of walls (dc_camera.h, issue #91).
 add_library(dc_camera STATIC runtime/dc_camera.cpp)
 target_link_libraries(dc_camera PUBLIC bozo_host)
+# Co-op: a second player in the dungeon (dc_coop.h; a probe for now).
+add_library(dc_coop STATIC runtime/dc_coop.cpp)
+target_link_libraries(dc_coop PUBLIC bozo_host)
 add_library(dc_ingame_cheats STATIC runtime/dc_ingame_cheats.cpp)
 target_link_libraries(dc_ingame_cheats PUBLIC dc_cheats dc_warp dc_language bozo_host)
 add_library(dc_pad STATIC runtime/dc_pad.cpp)
@@ -125,10 +130,11 @@ add_library(dc_sound STATIC runtime/dc_sound.cpp)
 target_link_libraries(dc_sound PUBLIC bozo_host)
 add_library(dc_decomp OBJECT ${dc_decomp_sources})
 target_include_directories(dc_decomp PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
+target_include_directories(dc_decomp PRIVATE ${CMAKE_SOURCE_DIR}/runtime) # dc_caller.h
 target_link_libraries(dc_decomp PUBLIC bozo_host bozo_decomp) # bozo_decomp: the shared library routines' binder
-target_compile_options(dc_decomp PRIVATE -fno-strict-aliasing) # views read guest bytes in place
+target_compile_options(dc_decomp PRIVATE -fno-strict-aliasing -fwrapv -fno-aggressive-loop-optimizations -Wno-narrowing -Wno-invalid-offsetof) # views read guest bytes in place; int wraps as the EE's, a braced word too
 add_executable(dc-headless runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp)
-target_link_libraries(dc-headless PRIVATE dc_game bozo_host dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
+target_link_libraries(dc-headless PRIVATE dc_game bozo_host bozo_netplay dc_cheats dc_ingame_cheats dc_warp dc_camera dc_coop dc_pad dc_language dc_text)
 target_sources(dc-headless PRIVATE $<TARGET_OBJECTS:dc_decomp>)
 # BozoEngine's shared library routines (an OBJECT library: their static registrations linked into the program itself)
 # and their binder, which the decomp objects (install.cpp) call.
@@ -142,6 +148,7 @@ set(dc_u64_letter $<IF:$<PLATFORM_ID:Windows>,y,m>)
 target_link_options(dc-headless PRIVATE -Wl,--wrap=_Z12bozo_syscallPhP12R5900ContextP7Runtimej
   -Wl,--wrap=_Z14bozo_cop0_readP12R5900ContextP7Runtimej -Wl,--wrap=_Z15bozo_cop0_writeP12R5900ContextP7Runtimejj
   -Wl,--wrap=_Z12bozo_io_readP12R5900ContextP7Runtimejj -Wl,--wrap=_Z13bozo_io_writeP12R5900ContextP7Runtimejj${dc_u64_letter})
+bozo_add_invites(dc-headless) # online co-op's invite codes: wyrmyon's bridge beside the program
 if(MINGW)
   target_link_options(dc-headless PRIVATE -static)
 endif()
@@ -151,7 +158,16 @@ if(WIN32)
   target_include_directories(dc-headless PRIVATE runtime/app)
   set_source_files_properties(runtime/app/utf8.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/runtime/app/dc.manifest")
 endif()
-target_compile_definitions(dc-headless PRIVATE DC_IMAGE_DIR="${dc_gen}")
+target_compile_definitions(dc-headless PRIVATE DC_IMAGE_DIR="${dc_gen}" DC_PORT_VERSION="${PROJECT_VERSION}")
+
+# Online co-op: what two players' builds must share (each is compiled on its own PC: the programs' bytes differ).
+set(dc_identity ${CMAKE_BINARY_DIR}/dc_identity)
+add_custom_target(dc_build_identity BYPRODUCTS ${dc_identity}/dc_build_identity.h
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_build_identity.py ${CMAKE_SOURCE_DIR} ${dc_identity}/dc_build_identity.h
+          "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} ${CMAKE_BUILD_TYPE}"
+  COMMENT "The build's identity, for online co-op" VERBATIM)
+target_include_directories(dc-headless PRIVATE ${dc_identity})
+add_dependencies(dc-headless dc_build_identity)
 
 set(dc_audio_gen ${CMAKE_BINARY_DIR}/dc_audio_gen)
 set(dc_audio_outputs ${dc_audio_gen}/dc_audio_modules.h)
@@ -176,10 +192,11 @@ add_dependencies(dc-headless dc_native_audio)
 
 if(DC_WINDOW)
   add_executable(dc runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp runtime/dc_audio.cpp runtime/dc_cheats_ui.cpp $<TARGET_OBJECTS:dc_audio_code>)
-  target_link_libraries(dc PRIVATE dc_game bozo_host bozo_app dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
+  target_link_libraries(dc PRIVATE dc_game bozo_host bozo_app bozo_netplay_ui dc_cheats dc_ingame_cheats dc_warp dc_camera dc_coop dc_pad dc_language dc_text)
   target_sources(dc PRIVATE $<TARGET_OBJECTS:dc_decomp>)
   target_link_libraries(dc PRIVATE bozo_decomp bozo_decomp_lib)
   target_include_directories(dc PRIVATE ${CMAKE_SOURCE_DIR}/decomp/include)
+  bozo_add_invites(dc)
   if(WIN32)
     enable_language(RC)
     string(REPLACE "." "," DC_FILEVERSION "${PROJECT_VERSION}.0")
@@ -191,9 +208,9 @@ if(DC_WINDOW)
     endif()
     target_include_directories(dc PRIVATE runtime/app)
   endif()
-  target_include_directories(dc PRIVATE ${dc_audio_gen})
-  add_dependencies(dc dc_native_audio)
-  target_compile_definitions(dc PRIVATE DC_WITH_WINDOW DC_IMAGE_DIR="${dc_gen}")
+  target_include_directories(dc PRIVATE ${dc_audio_gen} ${dc_identity})
+  add_dependencies(dc dc_native_audio dc_build_identity)
+  target_compile_definitions(dc PRIVATE DC_WITH_WINDOW DC_IMAGE_DIR="${dc_gen}" DC_PORT_VERSION="${PROJECT_VERSION}")
   if(MINGW)
     target_link_options(dc PRIVATE -static)
   endif()

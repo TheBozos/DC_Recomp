@@ -1,4 +1,4 @@
-"""The generated code's sites BozoEngine's shared routines bind by (decomp/README.md, "Shared library routines").
+"""The generated code's sites BozoEngine's shared routines bind by (decomp/README.md, "Layout").
 
 Reads the recompiler's output for the main ELF (build/decomp/dc_gen/dc_*.cpp) and writes decomp/core/shared_sites.cpp:
 - every bozo_tail_call (a tail call through the dispatcher), as (the entry of the function holding it, its target):

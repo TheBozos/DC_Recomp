@@ -5,6 +5,8 @@
 // visited (a town) or its dungeon reached (QuestDungeon), with the story flags for the two towns that need them.
 // The save data they read (the menu's copy of saveDataPtr) left guest RAM for the native world (world.h:
 // menuSaveData).
+#include "dc/decomp/functions.h"
+#include "dc/decomp/globals.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -18,3321 +20,995 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-
-        // The move screen's work (0x1D9EDB0..0x1D9EDCC) is the typed record world().menuMove (world.h: MenuMove).
-        constexpr uint32_t kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
-        constexpr uint32_t kPrintf = 0x104698, kVisitMap = 0x158800, kQuestDungeon = 0x158870;
-    }
-
     // void InitMenuMove(int mode, int arg, void *buffer). s0 the buffer, s1 arg, s2 mode.
-    DC_ROUTINE(0x207ef0, "InitMenuMove__FiiP1", calls, none)
+    DC_FUNCTION(0x207ef0, "InitMenuMove__FiiP1", void, InitMenuMove, (int mode, int arg, int buffer2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        // A field of the move screen's work (world().menuMove), with r1 the upper half the original's access leaves.
-        const auto mv = [&](auto &field) -> auto & {
-            r[1].ud[0] = 0x1da0000;
-            return field;
-        };
-        const auto saveData = [&] { r[4].ud[0] = sx(world().saveDataPtr); };
-        const auto print = [&](uint32_t text, uint32_t ret) {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(text);
-            return call.callGuest(8, kPrintf, ret);
-        };
-        const auto preset = [&](uint32_t ret) {
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(kMes);
-            return call.callGuest(8, 0x14da60, ret); // ClsMes::Preset
-        };
-        // The cursor's y by the map: 26 a row from 174.
-        const auto cursorY = [&] {
-            r[4].ud[0] = sx(mv(w.menuMove.map));
-            r[3].ud[0] = sx((((((r[4].uw[0] << 1) + r[4].uw[0]) << 2) + r[4].uw[0]) << 1) + 0xae);
-            f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-            r[1].ud[0] = 0x1d90000;
-            world().sysCur.y = f[0];
-        };
-        switch (call.from)
+        Pointer<CSaveData> configData;
+        int argument = arg;
+        int address = buffer2;
+        w.menuSaveData = w.saveDataPtr;
+        w.menuMove.mode = mode;
+        if (mode != 10)
         {
-        case 0x207f88: goto townPreset;
-        case 0x207ff0: goto status;
-        case 0x208010: goto stay;
-        case 0x208028: goto menuMode;
-        case 0x208044: goto worldMap;
-        case 0x208050: goto config;
-        case 0x208074: goto visited;
-        case 0x20808c: goto clearPrinted;
-        case 0x2080ac: goto shaft;
-        case 0x2080cc: goto shaftOn;
-        case 0x2080dc: goto mapNo;
-        case 0x2080f0: goto config2;
-        case 0x20810c: goto quest;
-        case 0x208120: goto quested;
-        case 0x208138: goto mapNo;
-        case 0x20814c: goto mapPrinted;
-        case 0x208160: goto transformed;
-        case 0x208180: goto loadMap;
-        case 0x2081a0: goto selectPrinted;
-        case 0x2081b8: goto loadPrinted;
-        case 0x2081e8: goto aligned;
-        case 0x20820c: goto loading;
-        case 0x208218: goto sync;
-        case 0x208220: goto synced;
-        case 0x208244: goto worldPreset;
-        case 0x208280: goto endPreset;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        w.menuSaveData = world().saveDataPtr;
-        mv(w.menuMove.mode) = r[18].uw[0];
-        r[3].ud[0] = 0xa;
-        if (r[18].ud[0] != 0xa)
-        {
-            r[3].ud[0] = 1;
-            if (r[18].ud[0] != 1)
+            switch (mode)
             {
-                r[3].ud[0] = 5;
-                if (r[18].ud[0] != 5)
-                {
-                    r[3].ud[0] = 2;
-                    if (r[18].ud[0] != 2 && r[18].ud[0] != 0)
-                        goto out;
-                    // From the town: the first map, the cursor on it.
-                    world().mapEscape = 0;
-                    r[5].ud[0] = 1;
-                    mv(w.menuMove.map) = 1;
-                    mv(w.menuMove.message) = 1;
-                    if (preset(0x207f88))
-                        return;
-                townPreset:
-                    r[3].ud[0] = 3;
-                    r[1].ud[0] = 0x1da0000;
-                    commonMenuMes3(call.ram).maxRows = 3;
-                    r[3].ud[0] = sx(0xffffffff);
-                    r[1].ud[0] = 0x1da0000;
-                    commonMenuMes3(call.ram).anchorMode = 0xffffffff;
-                    cursorY();
-                    world().worldMapFrame = 0;
-                    world().worldMapTexture = 0;
-                    goto out;
-                }
-                r[4].ud[0] = sx(w.menuSaveData);
-                if (call.callGuest(8, 0x1581e0, 0x207ff0)) // CSaveData::GetDngStatus
-                    return;
-            status:
-                world().menuUserStatus = r[2].uw[0];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = sx(kTextures);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = sx(0x29db68); // "stayfram"
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x208010)) // CTextureManager::GetTexture
-                    return;
-            stay:
-                world().stayTexture = r[2].uw[0];
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = sx(kPad);
-                r[5].ud[0] = 0x78;
-                if (call.callGuest(8, 0x12b920, 0x208028)) // CGamePad::MenuModeOn
-                    return;
-            menuMode:
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = sx(kPad);
-                r[5].ud[0] = 0xf000;
-                r[6].ud[0] = 0x1e;
-                r[7].ud[0] = 5;
-                if (call.callGuest(8, 0x12b560, 0x208044)) // CGamePad::SetAutoRepeat
-                    return;
+            case 0:
+            case 2:
+            {
+                // From the town: the first map, the cursor on it.
+                w.mapEscape = 0;
+                w.menuMove.map = 1;
+                w.menuMove.message = 1;
+                ClsMes_Preset(CommonMenuMes3, 1);
+                commonMenuMes3().maxRows = 3;
+                commonMenuMes3().anchorMode = -1;
+                w.sysCur.y = Float(w.menuMove.map * 26 + 174);
+                w.worldMapFrame = 0;
+                w.worldMapTexture = 0;
+                goto L1;
             }
-        worldMap:
+            case 1:
+                break;
+            case 5:
+                w.menuUserStatus = CSaveData_GetDngStatus(w.menuSaveData);
+                w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayfram", -1).address;
+                CGamePad_MenuModeOn(GamePad, 120);
+                arg = 61440;
+                buffer2 = 30;
+                CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
+                break;
+            default:
+                goto L1;
+            }
             // The world map: the game cleared (the config's + 0x38) opens the demon shaft once its map is visited.
-            saveData();
-            if (call.callGuest(8, 0x157b30, 0x208050)) // CSaveData::GetConfigData
-                return;
-        config:
-            r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
-            if (r[2].ud[0] != 0)
+            Pointer<CSaveData> configData2 = CSaveData_GetConfigData(w.saveDataPtr);
+            if (configData2->clearFlag)
             {
-                r[1].ud[0] = 0x290000;
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNos[13])));
-                saveData();
-                r[6] = {};
-                if (call.callGuest(8, kVisitMap, 0x208074))
-                    return;
-            visited:
-                if (sd(r[2].ud[0]) > 0)
+                arg = menuGrobalMapNoTbl().mapNos[13];
+                buffer2 = 0;
+                if (CSaveData_VisitMap(w.saveDataPtr, arg, 0) > 0)
                 {
-                    if (print(0x29db78, 0x20808c)) // "clear!!!!\n"
-                        return;
-                clearPrinted:
-                    r[1].ud[0] = 0x290000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNos[15])));
-                    r[5].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
-                    r[5].ud[0] = r[5].ud[0] ^ 1;
-                    saveData();
-                    r[6] = {};
-                    if (call.callGuest(8, kVisitMap, 0x2080ac))
-                        return;
-                shaft:
-                    if (r[2].ud[0] == 0)
-                        goto mapNo;
-                    r[1].ud[0] = 0x290000;
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNos[15])));
-                    saveData();
-                    r[6].ud[0] = 1;
-                    if (call.callGuest(8, kVisitMap, 0x2080cc))
-                        return;
-                shaftOn:
-                    if (print(0x29db90, 0x2080dc)) // "demon shaft On!!!!!\n"
-                        return;
-                    goto mapNo;
+                    printf("clear!!!!\n", arg, 0);
+                    if (!CSaveData_VisitMap(w.saveDataPtr, menuGrobalMapNoTbl().mapNos[15] <= 0, 0))
+                        goto L2;
+                    int mapNos = menuGrobalMapNoTbl().mapNos[15];
+                    CSaveData_VisitMap(w.saveDataPtr, mapNos, 1);
+                    printf("demon shaft On!!!!!\n", mapNos, 1);
+                    goto L2;
                 }
             }
-            saveData();
-            if (call.callGuest(8, 0x157b30, 0x2080f0))
-                return;
-        config2:
-            r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
-            if (r[2].ud[0] == 0)
+            configData = CSaveData_GetConfigData(w.saveDataPtr);
+            if (!configData->clearFlag)
+                printf("not clear \n", arg, buffer2);
+            if (CSaveData_QuestDungeon(w.saveDataPtr, 5, 0) <= 0)
+                printf("not toki no kairou\n", 5, 0);
+        L2:
+            printf("MapNo = %d\n", w.mapNo);
+            w.mapEscape = -1;
+            w.menuMove.map = MapNoTransFunc(w.mapNo);
+            w.menuMove.mapHalf = w.menuMove.map;
+            w.menuMove.loadedMap = IsLoadMapNo();
+            printf("Now select map = %d\n", w.menuMove.map);
+            printf("Now Load MapNo = %d\n", w.menuMove.loadedMap);
+            w.worldMapEntry = TownOrDngPos + w.menuMove.map;
+            w.menuMove.argument = argument;
+            int aligned = MenuCalcBufAlignment(address);
+            w.menuMove.speed = 15;
+            StartLoadWorldMap(w.menuMove.loadedMap, aligned);
+            if (mode == 5)
             {
-                if (print(0x29dba8, 0x20810c)) // "not clear \n"
-                    return;
-            }
-        quest:
-            saveData();
-            r[5].ud[0] = 5;
-            r[6] = {};
-            if (call.callGuest(8, kQuestDungeon, 0x208120))
-                return;
-        quested:
-            if (sd(r[2].ud[0]) <= 0)
-            {
-                if (print(0x29dbc0, 0x208138)) // "not toki no kairou\n"
-                    return;
-            }
-        mapNo:
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x29dbd8); // "MapNo = %d\n"
-            r[5].ud[0] = sx(world().mapNo);
-            if (call.callGuest(8, kPrintf, 0x20814c))
-                return;
-        mapPrinted:
-            r[2].ud[0] = sx(0xffffffff);
-            world().mapEscape = 0xffffffff;
-            r[4].ud[0] = sx(world().mapNo);
-            if (call.callGuest(8, 0x20ad80, 0x208160)) // MapNoTransFunc
-                return;
-        transformed:
-            mv(w.menuMove.map) = r[2].uw[0];
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.menuMove.map)));
-            mv(w.menuMove.mapHalf) = static_cast<uint16_t>(r[2].uw[0]);
-            if (call.callGuest(8, 0x20ac70, 0x208180)) // IsLoadMapNo
-                return;
-        loadMap:
-            mv(w.menuMove.loadedMap) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x29dbf0); // "Now select map = %d\n"
-            r[5].ud[0] = sx(mv(w.menuMove.map));
-            if (call.callGuest(8, kPrintf, 0x2081a0))
-                return;
-        selectPrinted:
-            r[1].ud[0] = 0x1da0000;
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.menuMove.loadedMap)));
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x29dc10); // "Now Load MapNo = %d\n"
-            if (call.callGuest(8, kPrintf, 0x2081b8))
-                return;
-        loadPrinted:
-            r[2].ud[0] = sx(mv(w.menuMove.map));
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2935c0u + r[3].uw[0]);
-            world().worldMapEntry = r[2].uw[0];
-            mv(w.menuMove.argument) = r[17].uw[0];
-            r[4] = r[16];
-            if (call.callGuest(8, 0x22bc00, 0x2081e8)) // MenuCalcBufAlignment
-                return;
-        aligned:
-            r[16] = r[2];
-            r[2].ud[0] = 0xf;
-            mv(w.menuMove.speed) = 0xf;
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.menuMove.loadedMap)));
-            r[5] = r[16];
-            if (call.callGuest(8, 0x209f80, 0x20820c)) // StartLoadWorldMap
-                return;
-        loading:
-            r[2].ud[0] = 5;
-            if (r[18].ud[0] == 5)
-            {
-                for (;;)
+                do
                 {
-                sync:
-                    if (call.callGuest(8, 0x13ee30, 0x208220)) // ReadBGSync
-                        return;
-                synced:
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x208218))
-                        return;
-                }
+                } while (turn(ReadBGSync()));
             }
-            mv(w.menuMove.message) = 0;
-            r[5].ud[0] = 4;
-            if (preset(0x208244))
-                return;
-        worldPreset:
-            r[3].ud[0] = 1;
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).maxRows = 1;
-            world().worldMapFrame = 0;
-            goto out;
+            w.menuMove.message = 0;
+            ClsMes_Preset(CommonMenuMes3, 4);
+            commonMenuMes3().maxRows = 1;
+            w.worldMapFrame = 0;
         }
-        // The end (mode 10): the first map, the cursor on it.
-        r[5].ud[0] = 1;
-        mv(w.menuMove.map) = 1;
-        r[2].ud[0] = sx(0xffffffff);
-        world().mapEscape = 0xffffffff;
-        if (preset(0x208280))
-            return;
-    endPreset:
-        r[3].ud[0] = 3;
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).maxRows = 3;
-        cursorY();
-    out:
-        r[3].ud[0] = 1;
-        mv(w.menuMove.step) = 1;
-        mv(w.menuMove.frames) = 1;
-        r[3].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes2(call.ram).mesId = 0xffffffff;
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).mesId = 0xffffffff;
-        call.close(0x40, saves);
+        else
+        {
+            // The end (mode 10): the first map, the cursor on it.
+            w.menuMove.map = 1;
+            w.mapEscape = -1;
+            ClsMes_Preset(CommonMenuMes3, 1);
+            commonMenuMes3().maxRows = 3;
+            w.sysCur.y = Float(w.menuMove.map * 26 + 174);
+        }
+    L1:
+        w.menuMove.step = 1;
+        w.menuMove.frames = 1;
+        commonMenuMes2().mesId = -1;
+        commonMenuMes3().mesId = -1;
     }
-    DC_RESUMES(0x207ef0, 0x207f88, 0x207ff0, 0x208010, 0x208028, 0x208044, 0x208050, 0x208074, 0x20808c, 0x2080ac,
-               0x2080cc, 0x2080dc, 0x2080f0, 0x20810c, 0x208120, 0x208138, 0x20814c, 0x208160, 0x208180, 0x2081a0,
-               0x2081b8, 0x2081e8, 0x20820c, 0x208218, 0x208220, 0x208244, 0x208280);
 
     // int GetVisitInfo(int map, int flag): a town (its entry at 0x2935A0, less 200 past it) visited (VisitMap; the
     // story flag's 1 or 5 with the town's map 1 makes it 1), or a dungeon reached (QuestDungeon).
-    DC_ROUTINE(0x20ab00, "GetVisitInfo__Fii", calls, v0)
+    DC_FUNCTION(0x20ab00, "GetVisitInfo__Fii", int, GetVisitInfo, (int map, int flag))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        static constexpr uint32_t kTowns[9] = {15, 13, 11, 10, 8, 7, 5, 4, 2};
-        switch (call.from)
-        {
-        case 0x20abe4: goto visited;
-        case 0x20abf4: goto flagged;
-        case 0x20ac40: goto quested;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[5];
-        r[3].ud[0] = sx(r[4].uw[0] << 1);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MenuGrobalMapNoTbl, mapNos, call.ram, r[2].uw[0])));
-        r[2].ud[0] = sd(r[16].ud[0]) < 200 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-            r[16].ud[0] = sx(r[16].uw[0] - 200);
-        {
-            bool town = false;
-            for (uint32_t i = 0; i < 9 && !town; ++i)
-            {
-                r[2].ud[0] = kTowns[i];
-                town = r[4].ud[0] == kTowns[i];
-            }
-            town = town || r[4].ud[0] == 0;
-            if (town)
-                r[2] = {};
-            else
-                r[2].ud[0] = 1;
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(w.menuSaveData);
-            r[5] = r[16];
-            r[6] = {};
-            if (call.callGuest(8, kQuestDungeon, 0x20ac40))
-                return;
-            goto quested;
-        }
-        r[4].ud[0] = sx(w.menuSaveData);
-        r[5] = r[16];
-        r[6] = {};
-        if (call.callGuest(8, kVisitMap, 0x20abe4))
-            return;
-    visited:
-        r[18] = r[2];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x20bec0, 0x20abf4)) // NowGetGameFlagForBtlMenu
-            return;
-    flagged:
-        r[3].ud[0] = 5;
-        if (r[2].ud[0] != 5)
-        {
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] != 1)
-                goto out;
-        }
-        r[2].ud[0] = 1;
-        if (r[16].ud[0] == 1)
-            r[18] = r[2];
-        goto out;
-    quested:
-        r[18] = r[2];
-    out:
-        r[2] = r[18];
-        call.close(0x40, saves);
+        static constexpr uint32_t kTowns[] = {15, 13, 11, 10, 8, 7, 5, 4, 2};
+        int mapNos = g_MenuGrobalMapNoTbl->mapNos[map];
+        if (mapNos >= 200)
+            mapNos -= 200;
+        bool c = false;
+        for (uint32_t town = 0; town < 9 && !c; town++)
+            c = uint64_t(map) == uint64_t(kTowns[int(town)]);
+        if (!c && map)
+            return CSaveData_QuestDungeon(w.menuSaveData, mapNos, 0);
+        int visitMap = CSaveData_VisitMap(w.menuSaveData, mapNos, 0);
+        int menuFlag = NowGetGameFlagForBtlMenu(flag);
+        if (menuFlag != 5 && menuFlag != 1)
+            return visitMap;
+        if (mapNos == 1)
+            return 1;
+        return visitMap;
     }
-    DC_RESUMES(0x20ab00, 0x20abe4, 0x20abf4, 0x20ac40);
 
     // int IsLoadMapNo(): the map whose world map loads: the furthest of the 80 towns visited (their order at
     // 0x2938A0), then of the five dungeons reached (their order at gp - 0x7728).
-    DC_ROUTINE(0x20ac70, "IsLoadMapNo__Fv", calls, v0)
+    DC_FUNCTION(0x20ac70, "IsLoadMapNo__Fv", int, IsLoadMapNo, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x90> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x30);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        const auto ask = [&](uint32_t target, uint32_t ret) {
-            r[4].ud[0] = sx(w.menuSaveData);
-            r[5] = r[17];
-            r[6] = {};
-            return call.callGuest(8, target, ret);
-        };
-        switch (call.from)
+        int result = -1;
+        copyBlock(values, 0x2938a0, 80, 16);
+        for (int i = 0; turn(i < 80); i++)
         {
-        case 0x20ac94: goto copy;
-        case 0x20acbc: goto town;
-        case 0x20acd0: goto visited;
-        case 0x20ad20: goto dungeon;
-        case 0x20ad34: goto quested;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[16].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x2938a0);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[3].ud[0] = 5;
-        for (;;)
-        {
-        copy:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x20ac94))
-                return;
-        }
-        r[17] = {};
-        goto townTest;
-        for (;;)
-        {
-        town:
-            if (ask(kVisitMap, 0x20acd0))
-                return;
-        visited:
-            if (r[2].ud[0] != 0)
+            if (CSaveData_VisitMap(w.menuSaveData, i, 0))
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(IsLoadMapNoFrame, townMaps, call.ram, (r[17].uw[0] + call.sp()) + 0x30)));
-                r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    r[16] = r[2];
+                int townMaps = Pointer<IsLoadMapNoFrame>(i + bytes.address)->townMaps[0];
+                if (result < townMaps)
+                    result = townMaps;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-        townTest:
-            r[2].ud[0] = sd(r[17].ud[0]) < 80 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x20acbc))
-                return;
         }
-        r[3].ud[0] = sx(call.sp() + 0x88);
-        f[0] = gpWord(call, -0x7728);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7724))));
-        word(call, r[3].uw[0]) = f[0];
-        half(call, r[3].uw[0] + 4) = static_cast<uint16_t>(r[2].uw[0]);
-        r[17].ud[0] = 1;
-        goto dungeonTest;
-        for (;;)
+        copyBytes(values + 22, 0x2a20c8 /* 0, 1, 2, 3, 4, 5 */, 6);
+        for (int i = 1; turn(i < 6); i++)
         {
-        dungeon:
-            if (ask(kQuestDungeon, 0x20ad34))
-                return;
-        quested:
-            if (r[2].ud[0] != 0)
+            if (CSaveData_QuestDungeon(w.menuSaveData, i, 0))
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(IsLoadMapNoFrame, dungeonMaps, call.ram, (r[17].uw[0] + call.sp()) + 0x87)));
-                r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    r[16] = r[2];
+                int dungeonMaps = Element(IsLoadMapNoFrame, dungeonMaps, i + bytes.address + 135);
+                if (result < dungeonMaps)
+                    result = dungeonMaps;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-        dungeonTest:
-            r[1].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x20ad20))
-                return;
         }
-        r[2] = r[16];
-        call.close(0x90, saves);
+        return result;
     }
-    DC_RESUMES(0x20ac70, 0x20ac94, 0x20acbc, 0x20acd0, 0x20ad20, 0x20ad34);
 
     // int MenuMoveKey(): the world map's keys: the place chosen (worldMapEntry), the marker moved; the choice or 0.
-    DC_ROUTINE(0x208490, "MenuMoveKey__Fv", calls, v0)
+    DC_FUNCTION(0x208490, "MenuMoveKey__Fv", int, MenuMoveKey, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xd0> frame;
+        Pointer<MenuMoveKeyFrame> menuMoveKeyFrame(frame + 0x0);
+        Pointer<FVector> worldPos(frame + 0x60);
+        Pointer<FVector> local(frame + 0x70);
+        Pointer<uint16_t> values(frame + 0xc8);
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int flag = 1;
+        int flag2 = 0;
+        int mesId = commonMenuMes3().mesId;
+        int mesId2 = 0;
+        int step = w.menuMove.step;
+        if (uint32_t(step) < 8)
         {
-        case 0x2089f8: goto L2089f8;
-        case 0x2084f0: goto L2084f0;
-        case 0x2086a4: goto L2086a4;
-        case 0x208794: goto L208794;
-        case 0x2088a0: goto L2088a0;
-        case 0x208eac: goto L208eac;
-        case 0x208810: goto L208810;
-        case 0x208e7c: goto L208e7c;
-        case 0x2084fc: goto L2084fc;
-        case 0x208574: goto L208574;
-        case 0x208598: goto L208598;
-        case 0x2085e0: goto L2085e0;
-        case 0x2086b0: goto L2086b0;
-        case 0x2086f8: goto L2086f8;
-        case 0x208724: goto L208724;
-        case 0x208734: goto L208734;
-        case 0x20874c: goto L20874c;
-        case 0x208764: goto L208764;
-        case 0x2088d4: goto L2088d4;
-        case 0x2088e0: goto L2088e0;
-        case 0x2088f8: goto L2088f8;
-        case 0x208940: goto L208940;
-        case 0x20897c: goto L20897c;
-        case 0x208998: goto L208998;
-        case 0x208a58: goto L208a58;
-        case 0x208aa0: goto L208aa0;
-        case 0x208afc: goto L208afc;
-        case 0x208b04: goto L208b04;
-        case 0x208b30: goto L208b30;
-        case 0x208b9c: goto L208b9c;
-        case 0x208bc4: goto L208bc4;
-        case 0x208be8: goto L208be8;
-        case 0x208c20: goto L208c20;
-        case 0x208c68: goto L208c68;
-        case 0x208c98: goto L208c98;
-        case 0x208cf8: goto L208cf8;
-        case 0x208d0c: goto L208d0c;
-        case 0x208d3c: goto L208d3c;
-        case 0x208d9c: goto L208d9c;
-        case 0x208db8: goto L208db8;
-        case 0x208e30: goto L208e30;
-        case 0x208e74: goto L208e74;
-        case 0x208ea8: goto L208ea8;
-        case 0x208ebc: goto L208ebc;
-        case 0x208f5c: goto L208f5c;
-        case 0x208f98: goto L208f98;
-        case 0x208fbc: goto L208fbc;
-        default: break;
-        }
-        call.open(0xd0, saves);
-        r[16].ud[0] = 1;
-        r[17] = {};
-        r[1].ud[0] = 0x1da0000;
-        r[18].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-        r[19] = {};
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[1].ud[0] = r[4].ud[0] < 0x8 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = 0x29dc80;
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
+            jumpTable();
+            switch (step)
             {
-                const uint32_t target = r[2].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x2089f8: goto L2089f8;
-                case 0x2084f0: goto L2084f0;
-                case 0x2086a4: goto L2086a4;
-                case 0x208794: goto L208794;
-                case 0x2088a0: goto L2088a0;
-                case 0x208eac: goto L208eac;
-                case 0x208810: goto L208810;
-                case 0x208e7c: goto L208e7c;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L2084f0:
-            r[4] = {};
-            if (call.callGuest(8, 0x1f6f60, 0x2084fc)) // ToFromSelect
-                return;
-        L2084fc:
-            r[17] = r[2];
-            r[20].ud[0] = 1;
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(world().menuMove.mode);
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] != r[2].ud[0])
+            case 0:
             {
-                if (r[3].ud[0] != r[20].ud[0])
+                int map = w.menuMove.map;
+                int mode = w.menuMove.mode;
+                if (mode != 5 && mode != 1)
                 {
-                    r[2].ud[0] = 2;
-                    if (r[3].ud[0] != r[2].ud[0])
+                    if (mode == 2 || mode == 10 || !mode)
                     {
-                        r[2].ud[0] = 0xa;
-                        if (r[3].ud[0] != r[2].ud[0])
+                        if (CGamePad_Down(GamePad, 20480))
                         {
-                            if (r[3].ud[0] != 0)
-                            {
-                                goto L2085e0;
-                            }
+                            if (w.menuMove.map)
+                                w.menuMove.map = 0;
+                            else
+                                w.menuMove.map = 1;
                         }
-                    }
-                    r[2].ud[0] = 1;
-                    r[1].ud[0] = 0x1da0000;
-                    world().menuMove.message = static_cast<uint16_t>(r[2].uw[0]);
-                    goto L2085e0;
-                }
-            }
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
-            if (r[2].ud[0] == 0)
-            {
-                if (call.callGuest(8, 0x20a040, 0x208574)) // LoadWorldMap
-                    return;
-            L208574:
-                r[1].ud[0] = 0x1da0000;
-                world().menuMove.message = static_cast<uint16_t>(r[2].uw[0]);
-                r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = 0x9b;
-                    if (call.callGuest(8, 0x22cef0, 0x208598)) // ComMenuSePlay
-                        return;
-                }
-            L208598:
-                r[20] = {};
-            }
-            else
-            {
-                r[20] = {};
-                r[1].ud[0] = 0x1d90000;
-                r[3].ud[0] = sx(menuCharaFrame(call.ram).motionState);
-                r[2].ud[0] = 3;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[20].ud[0] = 1;
-                    r[1].ud[0] = 0x1d90000;
-                    world().sysCur.x = 0x43a40000u;
-                    r[2].ud[0] = 0x43240000;
-                    r[1].ud[0] = 0x1d90000;
-                    world().sysCur.y = r[2].uw[0];
-                    if (call.callGuest(8, 0x208310, 0x2085e0)) // GetTownOrDngPos
-                        return;
-                }
-            }
-        L2085e0:
-            if (r[17].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = sx(world().menuMove.frames);
-                r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
-                    if (r[2].ud[0] != 0)
-                    {
-                        if (r[20].ud[0] != 0)
+                        if (CGamePad_Down(GamePad, 64))
                         {
-                            r[1].ud[0] = 0x1da0000;
-                            r[3].ud[0] = sx(world().menuMove.mode);
-                            r[2].ud[0] = 5;
-                            if (r[3].ud[0] != r[2].ud[0])
+                            flag2 = 1;
+                            if (!w.menuMove.map)
                             {
-                                world().battleMenuFlag = r[2].uw[0];
-                            }
-                            r[1].ud[0] = 0x1da0000;
-                            world().menuMove.step = static_cast<uint16_t>(0);
-                            r[1].ud[0] = 0x1da0000;
-                            r[3].ud[0] = sx(world().menuMove.mode);
-                            r[2].ud[0] = 1;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = 5;
-                                if (r[3].ud[0] != r[2].ud[0])
+                                flag = 0;
+                                switch (w.menuMove.mode)
                                 {
-                                    r[2].ud[0] = 2;
-                                    if (r[3].ud[0] == r[2].ud[0])
-                                        goto L208eac;
-                                    r[2].ud[0] = 0xa;
-                                    if (r[3].ud[0] == r[2].ud[0])
-                                        goto L208eac;
-                                    if (r[3].ud[0] == 0)
-                                        goto L208eac;
-                                    goto L208eac;
-                                }
-                            }
-                            r[1].ud[0] = 0x1d90000;
-                            world().sysCur.x = 0x43a40000u;
-                            r[2].ud[0] = 0x43240000;
-                            r[1].ud[0] = 0x1d90000;
-                            world().sysCur.y = r[2].uw[0];
-                            goto L208eac;
-                        L2086a4:
-                            r[4] = r[16];
-                            if (call.callGuest(8, 0x1f6f60, 0x2086b0)) // ToFromSelect
-                                return;
-                        L2086b0:
-                            r[17] = r[2];
-                            r[1].ud[0] = 0x1da0000;
-                            r[3].ud[0] = sx(world().menuMove.mode);
-                            r[2].ud[0] = 5;
-                            if (r[3].ud[0] == r[2].ud[0])
-                            {
-                                r[17] = r[16];
-                            }
-                            if (r[17].ud[0] != 0)
-                            {
-                                r[1].ud[0] = 0x1da0000;
-                                r[2].ud[0] = sx(world().menuMove.frames);
-                                r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
-                                if (r[1].ud[0] == 0)
+                                case 0:
                                 {
-                                    r[1].ud[0] = 0x1da0000;
-                                    world().menuMove.message = static_cast<uint16_t>(0);
-                                    if (call.callGuest(8, 0x1f7200, 0x2086f8)) // ForBackMenu
-                                        return;
-                                L2086f8:
-                                    r[1].ud[0] = 0x1da0000;
-                                    r[3].ud[0] = sx(world().menuMove.mode);
-                                    r[2].ud[0] = 5;
-                                    if (r[3].ud[0] != r[2].ud[0])
+                                    CMonstorUnit_GetMonstorNum(w.nowMonstorUnit);
+                                    int escaping = EscapeDungeonMode();
+                                    if (escaping)
                                     {
+                                        if (escaping == 1)
+                                            CDngStatusData_LostItem(w.menuUserStatus, 175);
                                     }
                                     else
                                     {
-                                        r[2].ud[0] = 0x1cc0000;
-                                        r[4].ud[0] = 0x1cbc540;
-                                        if (call.callGuest(8, 0x12b8f0, 0x208724)) // CGamePad::AutoRepeatOff
-                                            return;
-                                    L208724:
-                                        r[2].ud[0] = 0x1cc0000;
-                                        r[4].ud[0] = 0x1cbc540;
-                                        if (call.callGuest(8, 0x12b930, 0x208734)) // CGamePad::MenuModeOff
-                                            return;
-                                    L208734:
-                                        r[2].ud[0] = 0x1c70000;
-                                        r[4].ud[0] = 0x1c75870;
-                                        r[1].ud[0] = 0x1da0000;
-                                        r[5].ud[0] = sx(world().menuMove.argument);
-                                        if (call.callGuest(8, 0x133700, 0x20874c)) // CTextureManager::DeleteTextureBlock
-                                            return;
-                                    L20874c:
-                                        goto L208758;
+                                        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
+                                        int money = menuUserStatus->money;
+                                        int lostMoney = money >> 1;
+                                        if (money - lostMoney >= 65535)
+                                            menuUserStatus->money = 65535;
+                                        else
+                                            menuUserStatus->money = money + (0 - lostMoney);
                                     }
-                                    world().battleMenuFlag = 0;
-                                L208758:
-                                    r[5] = {};
-                                    goto L208780;
-                                    for (;;)
-                                    {
-                                    L208764:
-                                        r[4].ud[0] = sx(0xffffffff);
-                                        r[3].ud[0] = sx(r[5].uw[0] << 2);
-                                        r[2].ud[0] = 0x1da0000;
-                                        r[2].ud[0] = sx(0x1da51f0u + r[3].uw[0]);
-                                        DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]) = r[4].uw[0];
-                                        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                                    L208780:
-                                        r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-                                        if (r[2].ud[0] == 0)
-                                            break;
-                                        if (call.checkpoint(32, 0x208764))
-                                            return;
-                                    }
-                                    goto L208eac;
-                                L208794:
-                                    r[1].ud[0] = 0x290000;
-                                    r[1].ud[0] = 0x290000;
-                                    r[1].ud[0] = 0x290000;
-                                    mapMovePos(call.ram).x = bozo::fadd(call.ctx, mapMovePos(call.ram).x, mapMoveStep(call.ram).x);
-                                    r[1].ud[0] = 0x290000;
-                                    r[1].ud[0] = 0x290000;
-                                    r[1].ud[0] = 0x290000;
-                                    mapMovePos(call.ram).y = bozo::fadd(call.ctx, mapMovePos(call.ram).y, mapMoveStep(call.ram).y);
-                                    r[1].ud[0] = 0x290000;
-                                    f[1] = mapMovePos(call.ram).z;
-                                    r[1].ud[0] = 0x290000;
-                                    f[0] = bozo::fadd(call.ctx, f[1], mapMoveStep(call.ram).z);
-                                    r[1].ud[0] = 0x290000;
-                                    mapMovePos(call.ram).z = f[0];
-                                    r[1].ud[0] = 0x1da0000;
-                                    r[2].ud[0] = sx(world().menuMove.frames);
-                                    r[1].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
-                                    if (r[1].ud[0] == 0)
-                                    {
-                                        r[2].ud[0] = 4;
-                                        r[1].ud[0] = 0x1da0000;
-                                        world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
-                                        goto L208eac;
-                                    L208810:
-                                        r[1].ud[0] = 0x290000;
-                                        r[1].ud[0] = 0x290000;
-                                        r[1].ud[0] = 0x290000;
-                                        mapMovePos(call.ram).x = bozo::fadd(call.ctx, mapMovePos(call.ram).x, mapMoveStep(call.ram).x);
-                                        r[1].ud[0] = 0x290000;
-                                        r[1].ud[0] = 0x290000;
-                                        r[1].ud[0] = 0x290000;
-                                        mapMovePos(call.ram).y = bozo::fadd(call.ctx, mapMovePos(call.ram).y, mapMoveStep(call.ram).y);
-                                        r[1].ud[0] = 0x290000;
-                                        f[1] = mapMovePos(call.ram).z;
-                                        r[1].ud[0] = 0x290000;
-                                        f[0] = bozo::fadd(call.ctx, f[1], mapMoveStep(call.ram).z);
-                                        r[1].ud[0] = 0x290000;
-                                        mapMovePos(call.ram).z = f[0];
-                                        r[1].ud[0] = 0x1da0000;
-                                        r[2].ud[0] = sx(world().menuMove.frames);
-                                        r[1].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
-                                        if (r[1].ud[0] == 0)
-                                        {
-                                            r[1].ud[0] = 0x290000;
-                                            mapMovePos(call.ram).x = 0;
-                                            r[1].ud[0] = 0x290000;
-                                            mapMovePos(call.ram).y = 0;
-                                            r[1].ud[0] = 0x290000;
-                                            mapMovePos(call.ram).z = 0;
-                                            r[1].ud[0] = 0x1da0000;
-                                            world().menuMove.step = static_cast<uint16_t>(0);
-                                            goto L208eac;
-                                        L2088a0:
-                                            r[1].ud[0] = 0x1da0000;
-                                            r[2].ud[0] = sx(world().menuMove.map);
-                                            r[4].ud[0] = sx(r[2].uw[0] - 0x3);
-                                            r[1].ud[0] = r[4].ud[0] < 0xb ? 1 : 0;
-                                            if (r[1].ud[0] != 0)
-                                            {
-                                                r[2].ud[0] = 0x2a0000;
-                                                r[3].ud[0] = 0x29dc50;
-                                                r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-                                                {
-                                                    const uint32_t target = r[2].uw[0];
-                                                    if (call.checkpoint(8, target))
-                                                        return;
-                                                    if (call.jump(target))
-                                                        return;
-                                                    switch (target)
-                                                    {
-                                                    case 0x2088d4: goto L2088d4;
-                                                    case 0x2088e0: goto L2088e0;
-                                                    default: break;
-                                                    }
-                                                    call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                                                    return;
-                                                }
-                                            L2088d4:
-                                                r[19].ud[0] = 0x13a;
-                                            }
-                                            else
-                                            {
-                                            L2088e0:
-                                                r[19].ud[0] = 0x139;
-                                            }
-                                            r[2].ud[0] = 0x1cc0000;
-                                            r[4].ud[0] = 0x1cbc540;
-                                            r[5].ud[0] = 0x40;
-                                            if (call.callGuest(8, 0x12b870, 0x2088f8)) // CGamePad::Down
-                                                return;
-                                        L2088f8:
-                                            if (r[2].ud[0] != 0)
-                                            {
-                                                r[1].ud[0] = 0x1da0000;
-                                                r[2].ud[0] = sx(world().menuMove.map);
-                                                r[3].ud[0] = sx(r[2].uw[0] << 1);
-                                                r[2].ud[0] = 0x290000;
-                                                r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MenuGrobalMapNoTbl, mapNos, call.ram, r[2].uw[0])));
-                                                world().mapEscape = r[2].uw[0];
-                                                r[4].ud[0] = sx(world().mapNo);
-                                                r[2].ud[0] = sx(world().mapEscape);
-                                                if (r[4].ud[0] != r[2].ud[0])
-                                                {
-                                                    r[16] = {};
-                                                    r[4].ud[0] = 1;
-                                                    if (call.callGuest(8, 0x22cef0, 0x208940)) // ComMenuSePlay
-                                                        return;
-                                                L208940:
-                                                    goto L208eac;
-                                                }
-                                                r[1].ud[0] = 0x1da0000;
-                                                r[3].ud[0] = sx(world().menuMove.mode);
-                                                r[2].ud[0] = 5;
-                                                if (r[3].ud[0] == r[2].ud[0])
-                                                {
-                                                    r[16] = {};
-                                                    world().mapEscape = r[4].uw[0];
-                                                    goto L208eac;
-                                                }
-                                                r[16].ud[0] = 1;
-                                                r[4].ud[0] = 2;
-                                                if (call.callGuest(8, 0x22cef0, 0x20897c)) // ComMenuSePlay
-                                                    return;
-                                            L20897c:
-                                                goto L208eac;
-                                            }
-                                            r[2].ud[0] = 0x1cc0000;
-                                            r[4].ud[0] = 0x1cbc540;
-                                            r[5].ud[0] = 0x20;
-                                            if (call.callGuest(8, 0x12b870, 0x208998)) // CGamePad::Down
-                                                return;
-                                        L208998:
-                                            if (r[2].ud[0] != 0)
-                                            {
-                                                r[2].ud[0] = 6;
-                                                r[1].ud[0] = 0x1da0000;
-                                                world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
-                                                r[1].ud[0] = 0x1da0000;
-                                                world().menuMove.frames = 0;
-                                                r[1].ud[0] = 0x290000;
-                                                r[1].ud[0] = 0x290000;
-                                                mapMoveStep(call.ram).x = mapMoveStep(call.ram).x ^ 0x80000000;
-                                                r[1].ud[0] = 0x290000;
-                                                r[1].ud[0] = 0x290000;
-                                                mapMoveStep(call.ram).y = mapMoveStep(call.ram).y ^ 0x80000000;
-                                                r[1].ud[0] = 0x290000;
-                                                f[0] = mapMoveStep(call.ram).z ^ 0x80000000;
-                                                r[1].ud[0] = 0x290000;
-                                                mapMoveStep(call.ram).z = f[0];
-                                                goto L208eac;
-                                            L2089f8:
-                                                r[1].ud[0] = 0x1da0000;
-                                                r[20].ud[0] = sx(world().menuMove.map);
-                                                r[1].ud[0] = 0x1da0000;
-                                                r[3].ud[0] = sx(world().menuMove.mode);
-                                                r[2].ud[0] = 5;
-                                                if (r[3].ud[0] != r[2].ud[0])
-                                                {
-                                                    if (r[3].ud[0] != r[16].ud[0])
-                                                    {
-                                                        r[2].ud[0] = 2;
-                                                        if (r[3].ud[0] != r[2].ud[0])
-                                                        {
-                                                            r[2].ud[0] = 0xa;
-                                                            if (r[3].ud[0] != r[2].ud[0])
-                                                            {
-                                                                if (r[3].ud[0] != 0)
-                                                                {
-                                                                    goto L208d80;
-                                                                }
-                                                            }
-                                                        }
-                                                        r[2].ud[0] = 0x1cc0000;
-                                                        r[4].ud[0] = 0x1cbc540;
-                                                        r[5].ud[0] = 0x5000;
-                                                        if (call.callGuest(8, 0x12b870, 0x208a58)) // CGamePad::Down
-                                                            return;
-                                                    L208a58:
-                                                        if (r[2].ud[0] != 0)
-                                                        {
-                                                            r[1].ud[0] = 0x1da0000;
-                                                            r[2].ud[0] = sx(world().menuMove.map);
-                                                            if (r[2].ud[0] != 0)
-                                                            {
-                                                                r[1].ud[0] = 0x1da0000;
-                                                                world().menuMove.map = 0;
-                                                                goto L208a8c;
-                                                            }
-                                                            r[2].ud[0] = 1;
-                                                            r[1].ud[0] = 0x1da0000;
-                                                            world().menuMove.map = r[2].uw[0];
-                                                        }
-                                                    L208a8c:
-                                                        r[2].ud[0] = 0x1cc0000;
-                                                        r[4].ud[0] = 0x1cbc540;
-                                                        r[5].ud[0] = 0x40;
-                                                        if (call.callGuest(8, 0x12b870, 0x208aa0)) // CGamePad::Down
-                                                            return;
-                                                    L208aa0:
-                                                        if (r[2].ud[0] != 0)
-                                                        {
-                                                            r[17].ud[0] = 1;
-                                                            r[1].ud[0] = 0x1da0000;
-                                                            r[2].ud[0] = sx(world().menuMove.map);
-                                                            if (r[2].ud[0] == 0)
-                                                            {
-                                                                r[16] = {};
-                                                                r[1].ud[0] = 0x1da0000;
-                                                                r[3].ud[0] = sx(world().menuMove.mode);
-                                                                r[2].ud[0] = 2;
-                                                                if (r[3].ud[0] != r[2].ud[0])
-                                                                {
-                                                                    r[2].ud[0] = 0xa;
-                                                                    if (r[3].ud[0] != r[2].ud[0])
-                                                                    {
-                                                                        if (r[3].ud[0] != 0)
-                                                                        {
-                                                                            goto L208bb8;
-                                                                        }
-                                                                        r[4].ud[0] = sx(world().nowMonstorUnit);
-                                                                        if (call.callGuest(8, 0x1d7a40, 0x208afc)) // CMonstorUnit::GetMonstorNum
-                                                                            return;
-                                                                    L208afc:
-                                                                        if (call.callGuest(8, 0x1f3f40, 0x208b04)) // EscapeDungeonMode
-                                                                            return;
-                                                                    L208b04:
-                                                                        if (r[2].ud[0] != 0)
-                                                                        {
-                                                                            r[3] = r[17];
-                                                                            if (r[2].ud[0] != r[3].ud[0])
-                                                                            {
-                                                                                goto L208b70;
-                                                                            }
-                                                                            r[4].ud[0] = sx(world().menuUserStatus);
-                                                                            r[5].ud[0] = 0xaf;
-                                                                            if (call.callGuest(8, 0x1bdb60, 0x208b30)) // CDngStatusData::LostItem
-                                                                                return;
-                                                                        L208b30:
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            r[6].ud[0] = sx(world().menuUserStatus);
-                                                                            r[4].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[6].uw[0]);
-                                                                            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
-                                                                            r[2].ud[0] = sx(r[4].uw[0] - r[5].uw[0]);
-                                                                            r[3].ud[0] = 0xffff;
-                                                                            r[2].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                                                                            if (r[2].ud[0] == 0)
-                                                                            {
-                                                                                DC_FIELD(CDngStatusData, money, call.ram, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                                                                                goto L208b70;
-                                                                            }
-                                                                            r[2].ud[0] = sx(r[4].uw[0] + (0 - r[5].uw[0]));
-                                                                            DC_FIELD(CDngStatusData, money, call.ram, r[6].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                                                        }
-                                                                    L208b70:
-                                                                        r[2].ud[0] = 1;
-                                                                        world().mapEscape = r[2].uw[0];
-                                                                        goto L208bb8;
-                                                                    }
-                                                                    r[2].ud[0] = 0xc8;
-                                                                    world().mapEscape = r[2].uw[0];
-                                                                }
-                                                                else
-                                                                {
-                                                                    r[4] = r[17];
-                                                                    if (call.callGuest(8, 0x1f3fc0, 0x208b9c)) // SetInteriorOutFlag
-                                                                        return;
-                                                                L208b9c:
-                                                                    world().battleEffectCount = 0;
-                                                                    r[2].ud[0] = 7;
-                                                                    r[1].ud[0] = 0x1da0000;
-                                                                    world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
-                                                                    r[1].ud[0] = 0x1da0000;
-                                                                    world().menuMove.frames = 0;
-                                                                    r[16] = r[17];
-                                                                }
-                                                            L208bb8:
-                                                                r[4].ud[0] = 1;
-                                                                if (call.callGuest(8, 0x22cef0, 0x208bc4)) // ComMenuSePlay
-                                                                    return;
-                                                            L208bc4:
-                                                                goto L208be8;
-                                                            }
-                                                            r[4].ud[0] = 2;
-                                                            r[1].ud[0] = 0x1da0000;
-                                                            world().menuMove.step = static_cast<uint16_t>(r[4].uw[0]);
-                                                            r[2].ud[0] = 0x15;
-                                                            world().battleMenuFlag = r[2].uw[0];
-                                                            if (call.callGuest(8, 0x22cef0, 0x208be8)) // ComMenuSePlay
-                                                                return;
-                                                        }
-                                                    L208be8:
-                                                        r[1].ud[0] = 0x1da0000;
-                                                        r[3].ud[0] = sx(world().menuMove.mode);
-                                                        r[2].ud[0] = 2;
-                                                        if (r[3].ud[0] != r[2].ud[0])
-                                                        {
-                                                            r[2].ud[0] = 0xa;
-                                                            if (r[3].ud[0] != r[2].ud[0])
-                                                            {
-                                                                if (r[3].ud[0] != 0)
-                                                                {
-                                                                    goto L208d80;
-                                                                }
-                                                                if (call.callGuest(8, 0x1f3f40, 0x208c20)) // EscapeDungeonMode
-                                                                    return;
-                                                            L208c20:
-                                                                r[4].ud[0] = sx(call.sp() + 0xc8);
-                                                                f[0] = gpWord(call, -0x7738);
-                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7734))));
-                                                                word(call, r[4].uw[0]) = f[0];
-                                                                half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-                                                                r[2].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-                                                                r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc8)));
-                                                                goto L208d80;
-                                                            }
-                                                            r[18].ud[0] = 0x136;
-                                                            goto L208d80;
-                                                        }
-                                                        r[18].ud[0] = 0x137;
-                                                        goto L208d80;
-                                                    }
-                                                }
-                                                if (call.callGuest(8, 0x20a860, 0x208c68)) // WorldMapMoveKey
-                                                    return;
-                                            L208c68:
-                                                r[1].ud[0] = 0x1da0000;
-                                                r[2].ud[0] = sx(world().menuMove.map);
-                                                if (sd(r[2].ud[0]) < 0)
-                                                {
-                                                    r[2].ud[0] = 4;
-                                                    r[1].ud[0] = 0x1da0000;
-                                                    world().menuMove.map = r[2].uw[0];
-                                                }
-                                                r[2].ud[0] = 0x1cc0000;
-                                                r[4].ud[0] = 0x1cbc540;
-                                                r[5].ud[0] = 0x40;
-                                                if (call.callGuest(8, 0x12b870, 0x208c98)) // CGamePad::Down
-                                                    return;
-                                            L208c98:
-                                                if (r[2].ud[0] != 0)
-                                                {
-                                                    r[17].ud[0] = 1;
-                                                    r[1].ud[0] = 0x1da0000;
-                                                    r[2].ud[0] = sx(world().menuMove.map);
-                                                    r[3].ud[0] = sx(r[2].uw[0] << 1);
-                                                    r[2].ud[0] = 0x290000;
-                                                    r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MenuGrobalMapNoTbl, mapNos, call.ram, r[2].uw[0])));
-                                                    world().mapEscape = r[2].uw[0];
-                                                    r[1].ud[0] = 0x1da0000;
-                                                    r[3].ud[0] = sx(world().menuMove.mode);
-                                                    r[2].ud[0] = 5;
-                                                    if (r[3].ud[0] != r[2].ud[0])
-                                                    {
-                                                        r[3].ud[0] = sx(world().mapNo);
-                                                        r[2].ud[0] = sx(world().mapEscape);
-                                                        if (r[3].ud[0] == r[2].ud[0])
-                                                        {
-                                                            r[16] = r[17];
-                                                            r[4].ud[0] = 2;
-                                                            if (call.callGuest(8, 0x22cef0, 0x208cf8)) // ComMenuSePlay
-                                                                return;
-                                                        L208cf8:
-                                                            goto L208d7c;
-                                                        }
-                                                    }
-                                                    r[4].ud[0] = 1;
-                                                    if (call.callGuest(8, 0x22cef0, 0x208d0c)) // ComMenuSePlay
-                                                        return;
-                                                L208d0c:
-                                                    r[1].ud[0] = 0x1da0000;
-                                                    world().menuMove.step = static_cast<uint16_t>(3);
-                                                    r[2].ud[0] = 0x290000;
-                                                    r[2].ud[0] = 0x293700;
-                                                    r[6].ud[0] = sx(call.sp() + 0x70);
-                                                    lq(call.ram, r[2].uw[0], &r[2]);
-                                                    sq(call.ram, r[6].uw[0], &r[2]);
-                                                    r[4].ud[0] = sx(w.worldMapFrame);
-                                                    r[5].ud[0] = sx(call.sp() + 0x60);
-                                                    if (call.callGuest(8, 0x128d60, 0x208d3c)) // CFrame::GetWorldPosition
-                                                        return;
-                                                L208d3c:
-                                                    r[2].ud[0] = 0x41700000;
-                                                    f[1] = r[2].uw[0];
-                                                    f[0] = bozo::fdiv(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) ^ 0x80000000, f[1]);
-                                                    r[1].ud[0] = 0x290000;
-                                                    mapMoveStep(call.ram).x = f[0];
-                                                    f[0] = bozo::fdiv(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) ^ 0x80000000, f[1]);
-                                                    r[1].ud[0] = 0x290000;
-                                                    mapMoveStep(call.ram).y = f[0];
-                                                    f[0] = gpWord(call, -0x7d20);
-                                                    r[1].ud[0] = 0x290000;
-                                                    mapMoveStep(call.ram).z = f[0];
-                                                }
-                                            L208d7c:
-                                                r[18].ud[0] = 0x138;
-                                            L208d80:
-                                                r[1].ud[0] = 0x1da0000;
-                                                r[2].ud[0] = sx(world().menuMove.map);
-                                                if (r[20].ud[0] != r[2].ud[0])
-                                                {
-                                                    r[4] = {};
-                                                    if (call.callGuest(8, 0x22cef0, 0x208d9c)) // ComMenuSePlay
-                                                        return;
-                                                }
-                                            L208d9c:
-                                                if (r[17].ud[0] == 0)
-                                                {
-                                                    r[2].ud[0] = 0x1cc0000;
-                                                    r[4].ud[0] = 0x1cbc540;
-                                                    r[5].ud[0] = 0x20;
-                                                    if (call.callGuest(8, 0x12b870, 0x208db8)) // CGamePad::Down
-                                                        return;
-                                                L208db8:
-                                                    if (r[2].ud[0] != 0)
-                                                    {
-                                                        r[1].ud[0] = 0x1da0000;
-                                                        r[3].ud[0] = sx(world().menuMove.mode);
-                                                        r[2].ud[0] = 2;
-                                                        if (r[3].ud[0] != r[2].ud[0])
-                                                        {
-                                                            r[2].ud[0] = 0xa;
-                                                            if (r[3].ud[0] != r[2].ud[0])
-                                                            {
-                                                                r[2].ud[0] = 1;
-                                                                if (r[3].ud[0] != r[2].ud[0])
-                                                                {
-                                                                    r[2].ud[0] = 5;
-                                                                    if (r[3].ud[0] == r[2].ud[0])
-                                                                        goto L208e30;
-                                                                    if (r[3].ud[0] != 0)
-                                                                    {
-                                                                        goto L208e30;
-                                                                    }
-                                                                    world().mapEscape = 0;
-                                                                    goto L208e30;
-                                                                }
-                                                            }
-                                                            r[2].ud[0] = sx(0xffffffff);
-                                                            world().mapEscape = r[2].uw[0];
-                                                        }
-                                                        else
-                                                        {
-                                                            r[4] = {};
-                                                            if (call.callGuest(8, 0x1f3fc0, 0x208e30)) // SetInteriorOutFlag
-                                                                return;
-                                                        }
-                                                    L208e30:
-                                                        r[1].ud[0] = 0x1da0000;
-                                                        r[2].ud[0] = sx(world().menuMove.mode);
-                                                        r[3].ud[0] = 5;
-                                                        if (r[2].ud[0] != r[3].ud[0])
-                                                        {
-                                                            r[1].ud[0] = 0x1da0000;
-                                                            world().menuMove.step = static_cast<uint16_t>(2);
-                                                            r[1].ud[0] = 0x1da0000;
-                                                            r[2].ud[0] = sx(world().menuMove.mode);
-                                                            if (r[2].ud[0] != r[3].ud[0])
-                                                            {
-                                                                r[2].ud[0] = 0x15;
-                                                                world().battleMenuFlag = r[2].uw[0];
-                                                            }
-                                                        }
-                                                        r[4].ud[0] = 2;
-                                                        if (call.callGuest(8, 0x22cef0, 0x208e74)) // ComMenuSePlay
-                                                            return;
-                                                    L208e74:
-                                                        goto L208eac;
-                                                    L208e7c:
-                                                        f[1] = world().battleEffectCount;
-                                                        r[2].ud[0] = 0x42300000;
-                                                        f[0] = r[2].uw[0];
-                                                        {
-                                                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                                                            call.leaveCondition(c);
-                                                            if (c)
-                                                                goto L208eac;
-                                                        }
-                                                        r[4] = r[16];
-                                                        if (call.callGuest(8, 0x1f5b00, 0x208ea8)) // ExitBattleMenu
-                                                            return;
-                                                    L208ea8:
-                                                        r[16] = {};
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+                                    w.mapEscape = 1;
+                                    break;
                                 }
+                                case 2:
+                                    SetInteriorOutFlag(1);
+                                    w.battleEffectCount = 0.0f;
+                                    w.menuMove.step = 7;
+                                    w.menuMove.frames = 0;
+                                    flag = 1;
+                                    break;
+                                case 10:
+                                    w.mapEscape = 200;
+                                    break;
+                                }
+                                ComMenuSePlay(1);
                             }
+                            else
+                            {
+                                w.menuMove.step = 2;
+                                w.battleMenuFlag = 21;
+                                ComMenuSePlay(2);
+                            }
+                        }
+                        switch (w.menuMove.mode)
+                        {
+                        case 0:
+                        {
+                            int escaping = EscapeDungeonMode();
+                            copyBytes(values, 0x2a20b8 /* 305, 304, 303 */, 6);
+                            mesId = int16_t(values[escaping]);
+                            break;
+                        }
+                        case 2:
+                            mesId = 311;
+                            break;
+                        case 10:
+                            mesId = 310;
+                            break;
                         }
                     }
                 }
-            }
-        }
-    L208eac:
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x293710;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[3].ud[0] = 4;
-        for (;;)
-        {
-        L208ebc:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
+                else
+                {
+                    WorldMapMoveKey();
+                    if (w.menuMove.map < 0)
+                        w.menuMove.map = 4;
+                    if (CGamePad_Down(GamePad, 64))
+                    {
+                        flag2 = 1;
+                        w.mapEscape = g_MenuGrobalMapNoTbl->mapNos[w.menuMove.map];
+                        if (w.menuMove.mode != 5 && w.mapNo == w.mapEscape)
+                        {
+                            flag = 1;
+                            ComMenuSePlay(2);
+                        }
+                        else
+                        {
+                            ComMenuSePlay(1);
+                            w.menuMove.step = 3;
+                            *local = {0.0f, 0.0f, 0.0f, 1.0f};
+                            CFrame_GetWorldPosition(w.worldMapFrame, worldPos, local);
+                            mapMoveStep().x = -worldPos->x / 15.0f;
+                            mapMoveStep().y = -worldPos->y / 15.0f;
+                            mapMoveStep().z = 2.4f;
+                        }
+                    }
+                    mesId = 312;
+                }
+                if (map != w.menuMove.map)
+                    ComMenuSePlay(0);
+                if (!flag2 && CGamePad_Down(GamePad, 32))
+                {
+                    mode = w.menuMove.mode;
+                    if (mode != 2)
+                    {
+                        if (mode != 10 && mode != 1)
+                        {
+                            if (mode != 5 && !mode)
+                                w.mapEscape = 0;
+                        }
+                        else
+                            w.mapEscape = -1;
+                    }
+                    else
+                        SetInteriorOutFlag(0);
+                    if (w.menuMove.mode != 5)
+                    {
+                        w.menuMove.step = 2;
+                        if (w.menuMove.mode != 5)
+                            w.battleMenuFlag = 21;
+                    }
+                    ComMenuSePlay(2);
+                }
                 break;
-            if (call.checkpoint(32, 0x208ebc))
-                return;
-        }
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(world().menuMove.map);
-        r[17].ud[0] = sx(DC_ELEMENT(MenuMoveKeyFrame, mapNumbers, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80) + 0xa);
-        r[2].ud[0] = 0x138;
-        if (r[18].ud[0] == r[2].ud[0])
-        {
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes3(call.ram).textVars[0]);
-            if (r[2].ud[0] != r[17].ud[0])
+            }
+            case 1:
             {
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).textVars[0] = r[17].uw[0];
-                r[2].ud[0] = sx(0xffffffff);
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).mesId = r[2].uw[0];
+                int choice = ToFromSelect(0);
+                flag2 = 1;
+                int mode = w.menuMove.mode;
+                if (mode != 5 && mode != 1)
+                {
+                    if (mode == 2 || mode == 10 || !mode)
+                        w.menuMove.message = 1;
+                }
+                else if (!w.menuMove.message)
+                {
+                    w.menuMove.message = LoadWorldMap();
+                    if (w.menuMove.message)
+                        ComMenuSePlay(155);
+                    flag2 = 0;
+                }
+                else
+                {
+                    flag2 = 0;
+                    if (menuCharaFrame().motionState == 3)
+                    {
+                        flag2 = 1;
+                        w.sysCur.x = 328.0f;
+                        w.sysCur.y = 164.0f;
+                        GetTownOrDngPos();
+                    }
+                }
+                if (choice && w.menuMove.frames >= 21 && w.menuMove.message && flag2)
+                {
+                    if (w.menuMove.mode != 5)
+                        w.battleMenuFlag = 5;
+                    w.menuMove.step = 0;
+                    if (w.menuMove.mode == 1 || w.menuMove.mode == 5)
+                    {
+                        w.sysCur.x = 328.0f;
+                        w.sysCur.y = 164.0f;
+                    }
+                }
+                break;
+            }
+            case 2:
+            {
+                int choice = ToFromSelect(1);
+                if ((w.menuMove.mode == 5 || choice) && w.menuMove.frames >= 21)
+                {
+                    w.menuMove.message = 0;
+                    ForBackMenu();
+                    if (w.menuMove.mode != 5)
+                        w.battleMenuFlag = 0;
+                    else
+                    {
+                        CGamePad_AutoRepeatOff(GamePad);
+                        CGamePad_MenuModeOff(GamePad);
+                        CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
+                    }
+                    for (int i = 0; turn(i < 10); i++)
+                        CommonMenuMes3->textVars[i] = -1;
+                }
+                break;
+            }
+            case 3:
+                mapMovePos().x += mapMoveStep().x;
+                mapMovePos().y += mapMoveStep().y;
+                mapMovePos().z += mapMoveStep().z;
+                if (w.menuMove.frames >= 16)
+                    w.menuMove.step = 4;
+                break;
+            case 4:
+            {
+                mesId2 = 313;
+                int map = w.menuMove.map - 3;
+                if (uint32_t(map) < 11)
+                {
+                    jumpTable();
+                    switch (map)
+                    {
+                    case 2:
+                    case 3:
+                    case 9:
+                        break;
+                    default:
+                        mesId2 = 314;
+                        break;
+                    }
+                }
+                if (CGamePad_Down(GamePad, 64))
+                {
+                    w.mapEscape = g_MenuGrobalMapNoTbl->mapNos[w.menuMove.map];
+                    if (w.mapNo != w.mapEscape)
+                    {
+                        flag = 0;
+                        ComMenuSePlay(1);
+                    }
+                    else if (w.menuMove.mode == 5)
+                    {
+                        flag = 0;
+                        w.mapEscape = w.mapNo;
+                    }
+                    else
+                    {
+                        flag = 1;
+                        ComMenuSePlay(2);
+                    }
+                }
+                else if (CGamePad_Down(GamePad, 32))
+                {
+                    w.menuMove.step = 6;
+                    w.menuMove.frames = 0;
+                    mapMoveStep().x = -mapMoveStep().x;
+                    mapMoveStep().y = -mapMoveStep().y;
+                    mapMoveStep().z = -mapMoveStep().z;
+                }
+                break;
+            }
+            case 5:
+                break;
+            case 6:
+                mapMovePos().x += mapMoveStep().x;
+                mapMovePos().y += mapMoveStep().y;
+                mapMovePos().z += mapMoveStep().z;
+                if (w.menuMove.frames >= 16)
+                {
+                    mapMovePos().x = 0.0f;
+                    mapMovePos().y = 0.0f;
+                    mapMovePos().z = 0.0f;
+                    w.menuMove.step = 0;
+                }
+                break;
+            default:
+                if (w.battleEffectCount > 44.0f)
+                {
+                    ExitBattleMenu(1);
+                    flag = 0;
+                }
+                break;
             }
         }
-        r[2].ud[0] = sx(r[19].uw[0] - 0x139);
-        r[1].ud[0] = r[2].ud[0] < 0x2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        copyBlock(AddressOf(menuMoveKeyFrame, mapNumbers[0]), 0x293710, 64, 16);
+        int textVars = menuMoveKeyFrame->mapNumbers[w.menuMove.map] + 10;
+        if (mesId == 312 && commonMenuMes3().textVars[0] != textVars)
         {
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes2(call.ram).textVars[0]);
-            if (r[2].ud[0] != r[17].ud[0])
-            {
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).textVars[0] = r[17].uw[0];
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da2350;
-                r[5] = r[17];
-                if (call.callGuest(8, 0x218170, 0x208f5c)) // GetMsgLengthMenu
-                    return;
-            L208f5c:
-                r[19].ud[0] = 0x13a;
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).textVars[0] = r[17].uw[0];
-                r[2].ud[0] = sx(0xffffffff);
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).mesId = r[2].uw[0];
-            }
+            commonMenuMes3().textVars[0] = textVars;
+            commonMenuMes3().mesId = -1;
         }
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-        if (r[2].ud[0] != r[18].ud[0])
+        if (uint32_t(mesId2 - 313) < 2 && commonMenuMes2().textVars[0] != textVars)
         {
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da3b10;
-            r[5] = r[18];
-            if (call.callGuest(8, 0x150550, 0x208f98)) // ClsMes::MakeMesWin
-                return;
+            commonMenuMes2().textVars[0] = textVars;
+            GetMsgLengthMenu(CommonMenuMes2, textVars);
+            mesId2 = 314;
+            commonMenuMes2().textVars[0] = textVars;
+            commonMenuMes2().mesId = -1;
         }
-    L208f98:
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(commonMenuMes2(call.ram).mesId);
-        if (r[2].ud[0] != r[19].ud[0])
-        {
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da2350;
-            r[5] = r[19];
-            if (call.callGuest(8, 0x150550, 0x208fbc)) // ClsMes::MakeMesWin
-                return;
-        }
-    L208fbc:
-        r[2] = r[16];
-        call.close(0xd0, saves);
+        if (commonMenuMes3().mesId != mesId)
+            ClsMes_MakeMesWin(CommonMenuMes3, mesId);
+        if (commonMenuMes2().mesId == mesId2)
+            return flag;
+        ClsMes_MakeMesWin(CommonMenuMes2, mesId2);
+        return flag;
     }
-    DC_RESUMES(0x208490, 0x2089f8, 0x2084f0, 0x2086a4, 0x208794, 0x2088a0, 0x208eac, 0x208810, 0x208e7c, 0x2084fc,
-               0x208574, 0x208598, 0x2085e0, 0x2086b0, 0x2086f8, 0x208724, 0x208734, 0x20874c, 0x208764, 0x2088d4,
-               0x2088e0, 0x2088f8, 0x208940, 0x20897c, 0x208998, 0x208a58, 0x208aa0, 0x208afc, 0x208b04, 0x208b30,
-               0x208b9c, 0x208bc4, 0x208be8, 0x208c20, 0x208c68, 0x208c98, 0x208cf8, 0x208d0c, 0x208d3c, 0x208d9c,
-               0x208db8, 0x208e30, 0x208e74, 0x208ea8, 0x208ebc, 0x208f5c, 0x208f98, 0x208fbc);
 
     // void DrawMenuMove(): the world map drawn: its texture, the places, the marker, the names.
-    DC_ROUTINE(0x208ff0, "DrawMenuMove__Fv", calls, none)
+    DC_FUNCTION(0x208ff0, "DrawMenuMove__Fv", void, DrawMenuMove, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {21, 0x60}, {20, 0x50}, {19, 0x40},
-                                                                    {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x120> frame;
+        Pointer<DrawMenuMoveFrame> drawMenuMoveFrame(frame + 0x0);
+        Pointer<MesWinSize> mesWinSize(frame + 0x80);
+        Pointer<IntRect> intRect(frame + 0xd0);
+        if (world().menuMove.mode == 5)
         {
-        case 0x209040: goto L209040;
-        case 0x209050: goto L209050;
-        case 0x209058: goto L209058;
-        case 0x209160: goto L209160;
-        case 0x209190: goto L209190;
-        case 0x2091f0: goto L2091f0;
-        case 0x209204: goto L209204;
-        case 0x209258: goto L209258;
-        case 0x209320: goto L209320;
-        case 0x2093d0: goto L2093d0;
-        case 0x2093ec: goto L2093ec;
-        case 0x209400: goto L209400;
-        case 0x20944c: goto L20944c;
-        case 0x20945c: goto L20945c;
-        case 0x209518: goto L209518;
-        case 0x2095b0: goto L2095b0;
-        case 0x2095bc: goto L2095bc;
-        case 0x209604: goto L209604;
-        case 0x209610: goto L209610;
-        case 0x2096f4: goto L2096f4;
-        case 0x20970c: goto L20970c;
-        case 0x209724: goto L209724;
-        case 0x209734: goto L209734;
-        case 0x209748: goto L209748;
-        case 0x209758: goto L209758;
-        case 0x209764: goto L209764;
-        case 0x209788: goto L209788;
-        case 0x20979c: goto L20979c;
-        case 0x209840: goto L209840;
-        case 0x209864: goto L209864;
-        case 0x20987c: goto L20987c;
-        case 0x209894: goto L209894;
-        case 0x2098a0: goto L2098a0;
-        case 0x2098d8: goto L2098d8;
-        case 0x2098f8: goto L2098f8;
-        case 0x209944: goto L209944;
-        case 0x209990: goto L209990;
-        case 0x2099a0: goto L2099a0;
-        case 0x209a54: goto L209a54;
-        case 0x209a64: goto L209a64;
-        case 0x209a90: goto L209a90;
-        case 0x209a98: goto L209a98;
-        case 0x209ad4: goto L209ad4;
-        case 0x209ae4: goto L209ae4;
-        case 0x209b00: goto L209b00;
-        case 0x209b10: goto L209b10;
-        case 0x209b28: goto L209b28;
-        case 0x209b48: goto L209b48;
-        case 0x209b60: goto L209b60;
-        case 0x209b70: goto L209b70;
-        case 0x209b94: goto L209b94;
-        case 0x209ba0: goto L209ba0;
-        case 0x209bec: goto L209bec;
-        case 0x209c08: goto L209c08;
-        case 0x209c3c: goto L209c3c;
-        default: break;
+            MenuWorldTrans(MenuCamera);
+            FrameImageDraw(64, 128);
         }
-        call.open(0x120, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(world().menuMove.mode);
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
+        BtlMenuTexBlockEnter();
+        int alpha = 128;
+        int step = world().menuMove.step;
+        if (step != 2)
         {
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da08d0;
-            if (call.callGuest(8, 0x22bdf0, 0x209040)) // MenuWorldTrans
-                return;
-        L209040:
-            r[4].ud[0] = 0x40;
-            r[5].ud[0] = 0x80;
-            if (call.callGuest(8, 0x22d2b0, 0x209050)) // FrameImageDraw
-                return;
-        }
-    L209050:
-        if (call.callGuest(8, 0x1f58a0, 0x209058)) // BtlMenuTexBlockEnter
-            return;
-    L209058:
-        r[21].ud[0] = 0x80;
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] != r[2].ud[0])
+            if (step == 1)
             {
-                goto L2090b0;
+                alpha = world().menuMove.frames * 6;
             }
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(world().menuMove.frames);
-            r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
-            r[21].ud[0] = sx(r[2].uw[0] << 1);
         }
         else
+            alpha = 128 - (world().menuMove.frames << 3);
+        if (alpha >= 129)
+            alpha = 128;
+        if (alpha < 0)
+            alpha = 0;
+        Float wobble = 4.0f;
+        int x = 0;
+        int y = 0;
+        switch (world().menuMove.mode)
         {
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(world().menuMove.frames);
-            r[2].ud[0] = sx(r[2].uw[0] << 3);
-            r[21].ud[0] = sx(r[21].uw[0] - r[2].uw[0]);
+        case 0:
+        {
+            DrawEscapeItem(50, 320, alpha);
+            int cellW = 320 - (commonMenuMes3().cellW >> 1);
+            ClsMes_NeedMesWinWH(CommonMenuMes3, commonMenuMes3().mesId, mesWinSize);
+            commonMenuMes3().x = cellW - (mesWinSize->widthPx >> 1) + 10;
+            commonMenuMes3().y = 126;
+            commonMenuMes3().fitToText = 1;
+            if (world().menuMove.step == 2)
+                commonMenuMes3().fitToText = 0;
+            commonMenuMes3().alpha = alpha;
+            MenuTextureReload(world().battleMenuReadBlock);
+            DrawDngYesNoDialog(280, 220, alpha);
+            x = 246;
+            y = world().menuMove.map * 28 + 210;
+            break;
         }
-    L2090b0:
-        r[1].ud[0] = sd(r[21].ud[0]) < 129 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        case 1:
+        case 5:
         {
-            r[21].ud[0] = 0x80;
-        }
-        if (sd(r[21].ud[0]) < 0)
-        {
-            r[21] = {};
-        }
-        f[20] = 0x40800000;
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(world().menuMove.mode);
-        r[2].ud[0] = 0xa;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] != r[2].ud[0])
+            Pointer<WorldMapPlace> worldMapEntry = world().worldMapEntry;
+            if (worldMapEntry)
             {
-                if (r[3].ud[0] != 0)
-                {
-                    goto L20910c;
-                }
-            }
-            goto L20910c;
-        }
-    L20910c:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 0xa;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 2;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        if (r[3].ud[0] != 0)
-                        {
-                            goto L209518;
-                        }
-                        r[4].ud[0] = 0x32;
-                        r[5].ud[0] = 0x140;
-                        r[6] = r[21];
-                        if (call.callGuest(8, 0x209cc0, 0x209160)) // DrawEscapeItem
-                            return;
-                    L209160:
-                        r[1].ud[0] = 0x1da0000;
-                        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(commonMenuMes3(call.ram).cellW) >> 1));
-                        r[16].ud[0] = sx(0x140u - r[3].uw[0]);
-                        r[2].ud[0] = 0x1da0000;
-                        r[4].ud[0] = 0x1da3b10;
-                        r[1].ud[0] = 0x1da0000;
-                        r[5].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-                        r[6].ud[0] = sx(call.sp() + 0x80);
-                        if (call.callGuest(8, 0x14fd60, 0x209190)) // ClsMes::NeedMesWinWH
-                            return;
-                    L209190:
-                        r[2].ud[0] = sx(r[16].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(MesWinSize, widthPx, call.ram, call.sp() + 0x88)) >> 1));
-                        r[1].ud[0] = 0x1da0000;
-                        commonMenuMes3(call.ram).x = r[2].uw[0] + 0xa;
-                        r[1].ud[0] = 0x1da0000;
-                        commonMenuMes3(call.ram).y = 0x7e;
-                        r[1].ud[0] = 0x1da0000;
-                        commonMenuMes3(call.ram).fitToText = 1;
-                        r[1].ud[0] = 0x1da0000;
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-                        r[2].ud[0] = 2;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[1].ud[0] = 0x1da0000;
-                            commonMenuMes3(call.ram).fitToText = 0;
-                        }
-                        r[1].ud[0] = 0x1da0000;
-                        commonMenuMes3(call.ram).alpha = r[21].uw[0];
-                        r[4].ud[0] = sx(world().battleMenuReadBlock);
-                        if (call.callGuest(8, 0x22d0e0, 0x2091f0)) // MenuTextureReload
-                            return;
-                    L2091f0:
-                        r[4].ud[0] = 0x118;
-                        r[5].ud[0] = 0xdc;
-                        r[6] = r[21];
-                        if (call.callGuest(8, 0x1f3fe0, 0x209204)) // DrawDngYesNoDialog
-                            return;
-                    L209204:
-                        r[20].ud[0] = 0xf6;
-                        r[1].ud[0] = 0x1da0000;
-                        r[3].ud[0] = sx(world().menuMove.map);
-                        r[2].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 2);
-                        r[16].ud[0] = sx(r[2].uw[0] + 0xd2);
-                        goto L209518;
-                    }
-                }
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(commonMenuMes3(call.ram).cellW) >> 1));
-                r[16].ud[0] = sx(0x140u - r[3].uw[0]);
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da3b10;
-                r[1].ud[0] = 0x1da0000;
-                r[5].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-                r[6].ud[0] = sx(call.sp() + 0x80);
-                if (call.callGuest(8, 0x14fd60, 0x209258)) // ClsMes::NeedMesWinWH
-                    return;
-            L209258:
-                r[17].ud[0] = sx(call.sp() + 0x88);
-                r[4].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).x = (r[16].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1)) + 0xa;
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(world().menuMove.mode);
-                r[2].ud[0] = 0xa;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-                    if (sd(r[2].ud[0]) > 0)
-                    {
-                        r[2].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(DC_MEMBER(MesWinSize, heightPx, call.ram, call.sp() + 0x8c));
-                            r[1].ud[0] = sd(r[3].ud[0]) < 201 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[1].ud[0] = 0x1da0000;
-                                commonMenuMes3(call.ram).y = 0x94;
-                                f[12] = bozo::fadd(call.ctx, 0x41000000u, bozo::ps2f::fromInt(r[4].uw[0]));
-                                f[1] = 0x40000000;
-                                f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-                                f[13] = bozo::fadd(call.ctx, f[1], f[0]);
-                                r[1].ud[0] = 0x1da0000;
-                                r[4].ud[0] = sx(commonMenuMes3(call.ram).x - 0x1a);
-                                r[1].ud[0] = 0x1da0000;
-                                r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
-                                r[5].ud[0] = sx(r[2].uw[0] - 0x4);
-                                r[6] = r[21];
-                                r[7] = {};
-                                r[8] = {};
-                                r[9].ud[0] = sx(world().stayTexture);
-                                if (call.callGuest(8, 0x217710, 0x209320)) // MenuHelpWinDraw2
-                                    return;
-                            }
-                        }
-                    }
-                }
-            L209320:
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(world().menuMove.mode);
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
-                    if (sd(r[2].ud[0]) > 0)
-                    {
-                        r[4].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
-                        r[2].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(DC_MEMBER(MesWinSize, heightPx, call.ram, call.sp() + 0x8c));
-                            r[1].ud[0] = sd(r[3].ud[0]) < 201 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[1].ud[0] = 0x1da0000;
-                                commonMenuMes3(call.ram).y = 0x92;
-                                f[12] = bozo::fadd(call.ctx, 0x41000000u, bozo::ps2f::fromInt(r[4].uw[0]));
-                                f[1] = 0x40000000;
-                                f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-                                f[13] = bozo::fadd(call.ctx, f[1], f[0]);
-                                r[1].ud[0] = 0x1da0000;
-                                r[4].ud[0] = sx(commonMenuMes3(call.ram).x - 0x1a);
-                                r[1].ud[0] = 0x1da0000;
-                                r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
-                                r[5].ud[0] = sx(r[2].uw[0] - 0x4);
-                                r[6] = r[21];
-                                r[7] = {};
-                                r[8] = {};
-                                r[9].ud[0] = sx(world().stayTexture);
-                                if (call.callGuest(8, 0x217710, 0x2093d0)) // MenuHelpWinDraw2
-                                    return;
-                            }
-                        }
-                    }
-                }
-            L2093d0:
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).fitToText = 0;
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).alpha = r[21].uw[0];
-                r[4].ud[0] = sx(world().battleMenuReadBlock);
-                if (call.callGuest(8, 0x22d0e0, 0x2093ec)) // MenuTextureReload
-                    return;
-            L2093ec:
-                r[4].ud[0] = 0x118;
-                r[5].ud[0] = 0xd8;
-                r[6] = r[21];
-                if (call.callGuest(8, 0x1f3fe0, 0x209400)) // DrawDngYesNoDialog
-                    return;
-            L209400:
-                r[20].ud[0] = 0xf6;
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(world().menuMove.map);
-                r[2].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 2);
-                r[16].ud[0] = sx(r[2].uw[0] + 0xd2);
-                goto L209518;
-            }
-        }
-        r[2].ud[0] = sx(w.worldMapEntry);
-        if (r[2].ud[0] != 0)
-        {
-            r[20].ud[0] = sx(DC_FIELD(WorldMapPlace, x, call.ram, r[2].uw[0]));
-            r[16].ud[0] = sx(DC_FIELD(WorldMapPlace, y, call.ram, r[2].uw[0]));
-        }
-        else
-        {
-            r[4].ud[0] = sx(world().mapNo);
-            if (call.callGuest(8, 0x20ad80, 0x20944c)) // MapNoTransFunc
-                return;
-        L20944c:
-            r[3].ud[0] = 0x290000;
-            r[8].ud[0] = 0x293750;
-            r[7].ud[0] = sx(call.sp() + 0x90);
-            r[6].ud[0] = 3;
-            for (;;)
-            {
-            L20945c:
-                lq(call.ram, r[8].uw[0], &r[3]);
-                r[8].ud[0] = sx(r[8].uw[0] + 0x10);
-                r[6].ud[0] = sx(r[6].uw[0] - 0x1);
-                sq(call.ram, r[7].uw[0], &r[3]);
-                r[7].ud[0] = sx(r[7].uw[0] + 0x10);
-                if (sd(r[6].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x20945c))
-                    return;
-            }
-            r[6].ud[0] = dword(call, r[8].uw[0]);
-            f[3] = word(call, r[8].uw[0] + 0x8);
-            dword(call, r[7].uw[0]) = r[6].ud[0];
-            word(call, r[7].uw[0] + 0x8) = f[3];
-            r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawMenuMoveFrame, placeXY, call.ram, r[2].uw[0] + 0x90)));
-            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawMenuMoveFrame, placeXY, call.ram, r[2].uw[0] + 0x92)));
-            r[1].ud[0] = 0x1d90000;
-            world().sysCur.x = bozo::ps2f::fromInt(r[20].uw[0]);
-            f[0] = bozo::ps2f::fromInt(r[16].uw[0]);
-            r[1].ud[0] = 0x1d90000;
-            world().sysCur.y = f[0];
-        }
-        f[20] = 0x40400000;
-        r[6].ud[0] = 0x80;
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-        }
-        else
-        {
-            r[6] = r[21];
-        }
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            r[2].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
-            if (r[2].ud[0] != 0)
-            {
-                r[4] = r[6];
-                if (call.callGuest(8, 0x20a3e0, 0x209518)) // DrawWorldMap
-                    return;
-            }
-        }
-    L209518:
-        r[1].ud[0] = 0x1d90000;
-        f[1] = world().sysCur.x;
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, bozo::fsub(call.ctx, bozo::ps2f::fromInt(r[20].uw[0]), f[1]), f[20]));
-        r[1].ud[0] = 0x1d90000;
-        world().sysCur.x = f[0];
-        r[1].ud[0] = 0x1d90000;
-        f[1] = world().sysCur.y;
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, bozo::fsub(call.ctx, bozo::ps2f::fromInt(r[16].uw[0]), f[1]), f[20]));
-        r[1].ud[0] = 0x1d90000;
-        world().sysCur.y = f[0];
-        r[17].ud[0] = 1;
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(world().menuMove.mode);
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            if (r[3].ud[0] != r[17].ud[0])
-            {
-                goto L209664;
-            }
-        }
-        r[1].ud[0] = 0x1d90000;
-        f[1] = world().sysCur.x;
-        f[0] = bozo::ps2f::fromInt(r[20].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x2095b0)) // fptosi
-            return;
-    L2095b0:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1001c8, 0x2095bc)) // abs
-            return;
-    L2095bc:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        r[2].ud[0] = 0x40800000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L20963c;
-        }
-        r[1].ud[0] = 0x1d90000;
-        f[1] = world().sysCur.y;
-        f[0] = bozo::ps2f::fromInt(r[16].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x209604)) // fptosi
-            return;
-    L209604:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1001c8, 0x209610)) // abs
-            return;
-    L209610:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        r[2].ud[0] = 0x40800000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L20963c;
-        }
-        r[17] = {};
-    L20963c:
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
-                goto L209664;
-        }
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).fitToText = 0;
-    L209664:
-        r[18].ud[0] = sx(r[20].uw[0] + 0x1a);
-        r[19].ud[0] = sx(r[16].uw[0] - 0x2);
-        f[22] = 0x3f800000;
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(world().menuMove.mode);
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 0xa;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        if (r[3].ud[0] != 0)
-                        {
-                            goto L209778;
-                        }
-                    }
-                }
-                r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = sx(world().menuMove.map);
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x42c40000;
-                    f[22] = r[2].uw[0];
-                    goto L209778;
-                }
-                r[2].ud[0] = 0x42c40000;
-                f[22] = r[2].uw[0];
-                goto L209778;
-            }
-        }
-        if (call.callGuest(8, 0x22ba00, 0x2096f4)) // GetMenuLangFlag
-            return;
-    L2096f4:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da3b10;
-        r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(commonMenuMes3(call.ram).textVars[0]);
-        if (call.callGuest(8, 0x14f320, 0x20970c)) // ClsMes::GetMesWidth_system
-            return;
-    L20970c:
-        f[0] = r[2].uw[0];
-        f[22] = bozo::ps2f::fromInt(f[0]);
-        r[4] = r[20];
-        if (call.callGuest(8, 0x1103f0, 0x209724)) // litodp
-            return;
-    L209724:
-        r[20] = r[2];
-        f[12] = f[22];
-        if (call.callGuest(8, 0x111240, 0x209734)) // fptodp
-            return;
-    L209734:
-        r[3].ud[0] = 0x40000000;
-        r[5].ud[0] = r[3].ud[0] << 32;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110120, 0x209748)) // dpdiv
-            return;
-    L209748:
-        r[4] = r[20];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fe10, 0x209758)) // dpsub
-            return;
-    L209758:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1104a8, 0x209764)) // dptoli
-            return;
-    L209764:
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).x = r[2].uw[0];
-        r[2].ud[0] = sx(r[16].uw[0] - 0x22);
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).y = r[2].uw[0];
-    L209778:
-        r[1].ud[0] = 0x1d90000;
-        f[12] = world().sysCur.x;
-        if (call.callGuest(8, 0x1110b0, 0x209788)) // fptosi
-            return;
-    L209788:
-        r[20] = r[2];
-        r[1].ud[0] = 0x1d90000;
-        f[12] = world().sysCur.y;
-        if (call.callGuest(8, 0x1110b0, 0x20979c)) // fptosi
-            return;
-    L20979c:
-        r[16] = r[2];
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[7].ud[0] = 2;
-            if (r[3].ud[0] == r[7].ud[0])
-                goto L209990;
-            r[6].ud[0] = 1;
-            if (r[3].ud[0] == r[6].ud[0])
-                goto L209990;
-            if (r[3].ud[0] != 0)
-            {
-                goto L209990;
-            }
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(world().menuMove.mode);
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                if (r[3].ud[0] != r[6].ud[0])
-                {
-                    if (r[3].ud[0] != r[7].ud[0])
-                    {
-                        r[2].ud[0] = 0xa;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            if (r[3].ud[0] != 0)
-                            {
-                                goto L209990;
-                            }
-                        }
-                    }
-                    f[21] = bozo::ps2f::fromInt(r[18].uw[0]);
-                    f[0] = r[19].uw[0];
-                    f[20] = bozo::ps2f::fromInt(f[0]);
-                    f[12] = f[22];
-                    if (call.callGuest(8, 0x1110b0, 0x209840)) // fptosi
-                        return;
-                L209840:
-                    f[12] = f[21];
-                    f[13] = f[20];
-                    r[4] = r[2];
-                    r[5].ud[0] = 0x1a;
-                    r[6] = {};
-                    r[7].ud[0] = sx(world().stayTexture);
-                    r[8].ud[0] = 0x80;
-                    if (call.callGuest(8, 0x217b00, 0x209864)) // DrawMenuWaku
-                        return;
-                L209864:
-                    r[4] = r[20];
-                    r[5] = r[16];
-                    r[6].ud[0] = 1;
-                    r[7].ud[0] = 0x40;
-                    if (call.callGuest(8, 0x216f40, 0x20987c)) // DrawMenuObjectVibe
-                        return;
-                L20987c:
-                    goto L209990;
-                }
-            }
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(world().menuMove.argument);
-            if (call.callGuest(8, 0x22d0e0, 0x209894)) // MenuTextureReload
-                return;
-        L209894:
-            r[4].ud[0] = 0x80;
-            if (call.callGuest(8, 0x20a9b0, 0x2098a0)) // DrawMapCheck
-                return;
-        L2098a0:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0xe0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = 0;
-            r[2].ud[0] = 0x20;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-            r[4].ud[0] = sx(r[20].uw[0] + 0x2);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x2);
-            r[6].ud[0] = sx(w.worldMapTexture);
-            r[7].ud[0] = sx(call.sp() + 0xd0);
-            r[8].ud[0] = 0xa;
-            r[9].ud[0] = 0x50;
-            if (call.callGuest(8, 0x216d90, 0x2098d8)) // DrawObjectVibe
-                return;
-        L2098d8:
-            r[4] = r[20];
-            r[5] = r[16];
-            r[6].ud[0] = sx(w.worldMapTexture);
-            r[7].ud[0] = sx(call.sp() + 0xd0);
-            r[8].ud[0] = 0x80;
-            r[9] = r[8];
-            if (call.callGuest(8, 0x216d90, 0x2098f8)) // DrawObjectVibe
-                return;
-        L2098f8:
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).fitToText = 0;
-            f[0] = 0x3f800000;
-            f[12] = bozo::fadd(call.ctx, f[0], f[22]);
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(commonMenuMes3(call.ram).x - 0x18);
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
-            r[5].ud[0] = sx(r[2].uw[0] - 0xe);
-            f[13] = 0;
-            r[6].ud[0] = 0x80;
-            r[7] = {};
-            r[8] = {};
-            r[9].ud[0] = sx(world().stayTexture);
-            if (call.callGuest(8, 0x217710, 0x209944)) // MenuHelpWinDraw2
-                return;
-        L209944:
-        }
-        else
-        {
-            f[0] = 0x3f800000;
-            f[12] = bozo::fadd(call.ctx, f[0], f[22]);
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(commonMenuMes3(call.ram).x - 0x18);
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
-            r[5].ud[0] = sx(r[2].uw[0] - 0xe);
-            f[13] = 0;
-            r[6].ud[0] = 0x80;
-            r[7] = {};
-            r[8] = {};
-            r[9].ud[0] = sx(world().stayTexture);
-            if (call.callGuest(8, 0x217710, 0x209990)) // MenuHelpWinDraw2
-                return;
-        }
-    L209990:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(commonMenuMes3(call.ram).fontTexture);
-        if (call.callGuest(8, 0x22d0e0, 0x2099a0)) // MenuTextureReload
-            return;
-    L2099a0:
-        if (r[17].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-            r[3].ud[0] = 4;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] == r[3].ud[0])
-                    goto L209a64;
-            }
-            r[2].ud[0] = 6;
-            if (r[4].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 3;
-                if (r[4].ud[0] != r[2].ud[0])
-                {
-                    goto L209a20;
-                }
-                r[4].ud[0] = 0x80;
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(world().menuMove.frames);
-                r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
-                r[21].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
+                x = worldMapEntry->x;
+                y = worldMapEntry->y;
             }
             else
             {
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(world().menuMove.frames);
-                r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
-                r[21].ud[0] = sx(r[2].uw[0] << 1);
+                int mapNoTransFunc = MapNoTransFunc(world().mapNo);
+                copyBlock(AddressOf(drawMenuMoveFrame, placeXY[0]), 0x293750, 60, 16);
+                x = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2];
+                y = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2 + 1];
+                world().sysCur.x = Float(x);
+                world().sysCur.y = Float(y);
             }
-        L209a20:
-            if (sd(r[21].ud[0]) < 0)
-            {
-                r[21] = {};
-            }
-            r[1].ud[0] = sd(r[21].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[21].ud[0] = 0x80;
-            }
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).alpha = r[21].uw[0];
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da3b10;
-            if (call.callGuest(8, 0x14dd90, 0x209a54)) // ClsMes::Step
-                return;
-        L209a54:
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da3b10;
-            if (call.callGuest(8, 0x153310, 0x209a64)) // ClsMes::DrawMesWin
-                return;
+            wobble = 3.0f;
+            int alpha2 = 128;
+            if (world().menuMove.step == 2)
+                alpha2 = alpha;
+            if (world().menuMove.message && menuCharaFrame().rootFrame)
+                DrawWorldMap(alpha2);
+            break;
         }
-    L209a64:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[3].ud[0] = 4;
-        if (r[4].ud[0] == r[3].ud[0])
+        case 2:
+        case 10:
         {
-            r[4].ud[0] = sx(call.sp() + 0x108);
-            r[5].ud[0] = sx(call.sp() + 0x10c);
-            r[6].ud[0] = sx(call.sp() + 0x110);
-            r[7].ud[0] = sx(call.sp() + 0x114);
-            if (call.callGuest(8, 0x22e310, 0x209a90)) // GetMainMenuRightHelpWinLangOffset
-                return;
-        L209a90:
-            if (call.callGuest(8, 0x22ba00, 0x209a98)) // GetMenuLangFlag
-                return;
-        L209a98:
-            if (sd(r[2].ud[0]) > 0)
+            int cellW = 320 - (commonMenuMes3().cellW >> 1);
+            ClsMes_NeedMesWinWH(CommonMenuMes3, commonMenuMes3().mesId, mesWinSize);
+            int widthPx = mesWinSize->widthPx;
+            commonMenuMes3().x = cellW - (widthPx >> 1) + 10;
+            if (world().menuMove.mode == 10 && commonMenuMes3().mesId > 0 && widthPx >= 40)
             {
-                r[2].ud[0] = 0x41400000;
-                DC_MEMBER(DrawMenuMoveFrame, helpX, call.ram, call.sp() + 0x108) = bozo::fsub(call.ctx, DC_MEMBER(DrawMenuMoveFrame, helpX, call.ram, call.sp() + 0x108), r[2].uw[0]);
-                f[1] = gpWord(call, -0x7cf8);
-                f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(DrawMenuMoveFrame, helpW, call.ram, call.sp() + 0x110));
-                DC_MEMBER(DrawMenuMoveFrame, helpW, call.ram, call.sp() + 0x110) = f[0];
-            }
-            f[12] = DC_MEMBER(DrawMenuMoveFrame, helpX, call.ram, call.sp() + 0x108);
-            if (call.callGuest(8, 0x1110b0, 0x209ad4)) // fptosi
-                return;
-        L209ad4:
-            r[16] = r[2];
-            f[12] = DC_MEMBER(DrawMenuMoveFrame, helpY, call.ram, call.sp() + 0x10c);
-            if (call.callGuest(8, 0x1110b0, 0x209ae4)) // fptosi
-                return;
-        L209ae4:
-            r[4] = r[16];
-            r[5] = r[2];
-            f[12] = DC_MEMBER(DrawMenuMoveFrame, helpW, call.ram, call.sp() + 0x110);
-            f[13] = DC_MEMBER(DrawMenuMoveFrame, helpH, call.ram, call.sp() + 0x114);
-            r[6].ud[0] = 0x80;
-            if (call.callGuest(8, 0x217a60, 0x209b00)) // MenuHelpWinDraw
-                return;
-        L209b00:
-            r[4].ud[0] = sx(call.sp() + 0x118);
-            r[5].ud[0] = sx(call.sp() + 0x11c);
-            if (call.callGuest(8, 0x22e3c0, 0x209b10)) // GetMainMenuRightHelpMsgLangOffset
-                return;
-        L209b10:
-            f[1] = DC_MEMBER(DrawMenuMoveFrame, helpX, call.ram, call.sp() + 0x108);
-            f[0] = bozo::ps2f::fromInt(DC_MEMBER(DrawMenuMoveFrame, msgX, call.ram, call.sp() + 0x118));
-            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x209b28)) // fptosi
-                return;
-        L209b28:
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).x = r[2].uw[0];
-            f[1] = DC_MEMBER(DrawMenuMoveFrame, helpY, call.ram, call.sp() + 0x10c);
-            f[0] = bozo::ps2f::fromInt(DC_MEMBER(DrawMenuMoveFrame, msgY, call.ram, call.sp() + 0x11c));
-            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x209b48)) // fptosi
-                return;
-        L209b48:
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).y = r[2].uw[0];
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da2350;
-            if (call.callGuest(8, 0x14dd90, 0x209b60)) // ClsMes::Step
-                return;
-        L209b60:
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da2350;
-            if (call.callGuest(8, 0x153310, 0x209b70)) // ClsMes::DrawMesWin
-                return;
-        }
-    L209b70:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(world().menuMove.mode);
-        r[3].ud[0] = 5;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = sx(world().menuMove.argument);
-            if (call.callGuest(8, 0x22d0e0, 0x209b94)) // MenuTextureReload
-                return;
-        L209b94:
-            r[16].ud[0] = 0xd8;
-            if (call.callGuest(8, 0x22ba00, 0x209ba0)) // GetMenuLangFlag
-                return;
-        L209ba0:
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[16].ud[0] = 0xde;
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[16].uw[0];
-            r[3].ud[0] = 0x28;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = r[3].uw[0];
-            r[2].ud[0] = 0x3c;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[3].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[16].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[3].uw[0];
-            r[4].ud[0] = sx(w.worldMapTexture);
-            r[5].ud[0] = sx(call.sp() + 0xe0);
-            r[6].ud[0] = sx(call.sp() + 0xf0);
-            r[7].ud[0] = 0x80;
-            if (call.callGuest(8, 0x22cf20, 0x209bec)) // DrawMenu2DSprite
-                return;
-        }
-    L209bec:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[3].ud[0] = 7;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            if (call.callGuest(8, 0x1f3fd0, 0x209c08)) // GetInteriorOutFlag
-                return;
-        L209c08:
-            if (r[2].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1da0000;
-                r[3].ud[0] = sx(world().menuMove.frames);
-                r[2].ud[0] = sx(r[3].uw[0] << 1);
-                r[21].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[1].ud[0] = sd(r[21].ud[0]) < 129 ? 1 : 0;
-                if (r[1].ud[0] == 0)
+                int heightPx = mesWinSize->heightPx;
+                if (heightPx < 201)
                 {
-                    r[21].ud[0] = 0x80;
-                }
-                r[4] = r[21];
-                if (call.callGuest(8, 0x22d280, 0x209c3c)) // AllFadeForMenu
-                    return;
-            }
-        }
-    L209c3c:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
-        r[3].ud[0] = 4;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            if (r[4].ud[0] != 0)
-            {
-                goto L209c70;
-            }
-        }
-        r[1].ud[0] = 0x1da0000;
-        world().menuMove.frames = 0;
-        goto L209c84;
-    L209c70:
-        r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(world().menuMove.frames);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        r[1].ud[0] = 0x1da0000;
-        world().menuMove.frames = r[3].uw[0];
-    L209c84:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x120, saves);
-    }
-    DC_RESUMES(0x208ff0, 0x209040, 0x209050, 0x209058, 0x209160, 0x209190, 0x2091f0, 0x209204, 0x209258, 0x209320,
-               0x2093d0, 0x2093ec, 0x209400, 0x20944c, 0x20945c, 0x209518, 0x2095b0, 0x2095bc, 0x209604, 0x209610,
-               0x2096f4, 0x20970c, 0x209724, 0x209734, 0x209748, 0x209758, 0x209764, 0x209788, 0x20979c, 0x209840,
-               0x209864, 0x20987c, 0x209894, 0x2098a0, 0x2098d8, 0x2098f8, 0x209944, 0x209990, 0x2099a0, 0x209a54,
-               0x209a64, 0x209a90, 0x209a98, 0x209ad4, 0x209ae4, 0x209b00, 0x209b10, 0x209b28, 0x209b48, 0x209b60,
-               0x209b70, 0x209b94, 0x209ba0, 0x209bec, 0x209c08, 0x209c3c);
-
-    // int LoadWorldMap(): the world map's texture and marker loaded; 1 when done.
-    DC_ROUTINE(0x20a040, "LoadWorldMap__Fv", calls, v0)
-    {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x20a058: goto L20a058;
-        case 0x20a06c: goto L20a06c;
-        case 0x20a0c0: goto L20a0c0;
-        case 0x20a0dc: goto L20a0dc;
-        case 0x20a0ec: goto L20a0ec;
-        case 0x20a148: goto L20a148;
-        case 0x20a160: goto L20a160;
-        case 0x20a17c: goto L20a17c;
-        case 0x20a198: goto L20a198;
-        case 0x20a1b8: goto L20a1b8;
-        case 0x20a1c8: goto L20a1c8;
-        case 0x20a1d0: goto L20a1d0;
-        case 0x20a1e8: goto L20a1e8;
-        case 0x20a204: goto L20a204;
-        case 0x20a234: goto L20a234;
-        case 0x20a244: goto L20a244;
-        case 0x20a274: goto L20a274;
-        case 0x20a2bc: goto L20a2bc;
-        case 0x20a2f8: goto L20a2f8;
-        case 0x20a340: goto L20a340;
-        default: break;
-        }
-        call.open(0x100, saves);
-        if (call.callGuest(8, 0x13ee30, 0x20a058)) // ReadBGSync
-            return;
-    L20a058:
-        if (r[2].ud[0] == 0)
-        {
-            r[4] = {};
-            if (call.callGuest(8, 0x13ec60, 0x20a06c)) // GetReadBGFile
-                return;
-        L20a06c:
-            r[16] = r[2];
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x2937e0;
-            r[5].ud[0] = sx(call.sp() + 0x30);
-            lq(call.ram, r[2].uw[0], &r[3]);
-            lq(call.ram, (r[2].uw[0] + 0x10), &r[2]);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x293800;
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            lq(call.ram, r[2].uw[0], &r[3]);
-            lq(call.ram, (r[2].uw[0] + 0x10), &r[2]);
-            sq(call.ram, r[4].uw[0], &r[3]);
-            sq(call.ram, (r[4].uw[0] + 0x10), &r[2]);
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.loadedMap));
-            r[6].ud[0] = sx(r[2].uw[0] + 0x1);
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            if (call.callGuest(8, 0x105058, 0x20a0c0)) // sprintf
-                return;
-        L20a0c0:
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.loadedMap));
-            r[6].ud[0] = sx(r[2].uw[0] + 0x1);
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x105058, 0x20a0dc)) // sprintf
-                return;
-        L20a0dc:
-            r[2].ud[0] = 0x290000;
-            r[5].ud[0] = 0x293820;
-            r[4].ud[0] = sx(call.sp() + 0xb0);
-            r[3].ud[0] = 3;
-            for (;;)
-            {
-            L20a0ec:
-                lq(call.ram, r[5].uw[0], &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                sq(call.ram, r[4].uw[0], &r[2]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                if (sd(r[3].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x20a0ec))
-                    return;
-            }
-            r[3].ud[0] = dword(call, r[5].uw[0]);
-            f[2] = word(call, r[5].uw[0] + 0x8);
-            dword(call, r[4].uw[0]) = r[3].ud[0];
-            word(call, r[4].uw[0] + 0x8) = f[2];
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(world().menuMove.argument);
-            DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xb4) = r[2].uw[0];
-            DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-            DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-            DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29dd30;
-            r[6] = {};
-            if (call.callGuest(8, 0x13f720, 0x20a148)) // GetPackFile
-                return;
-        L20a148:
-            DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0x70);
-            r[6] = {};
-            if (call.callGuest(8, 0x13f720, 0x20a160)) // GetPackFile
-                return;
-        L20a160:
-            DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xc8) = r[2].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29dd40;
-            r[6] = {};
-            if (call.callGuest(8, 0x13f720, 0x20a17c)) // GetPackFile
-                return;
-        L20a17c:
-            DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xd4) = r[2].uw[0];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[1].ud[0] = 0x1da0000;
-            r[5].ud[0] = sx(world().menuMove.argument);
-            if (call.callGuest(8, 0x133700, 0x20a198)) // CTextureManager::DeleteTextureBlock
-                return;
-        L20a198:
-            r[4].ud[0] = sx(call.sp() + 0xf8);
-            dword(call, r[4].uw[0]) = dword(call, call.gpRelative(-0x7730));
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(world().menuMove.argument);
-            word(call, call.sp() + 0xf8) = r[2].uw[0];
-            if (call.callGuest(8, 0x22d130, 0x20a1b8)) // MenuTextureDelete
-                return;
-        L20a1b8:
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            if (call.callGuest(8, 0x133a60, 0x20a1c8)) // CTextureManager::CleanUpTextureList
-                return;
-        L20a1c8:
-            if (call.callGuest(8, 0x1f58a0, 0x20a1d0)) // BtlMenuTexBlockEnter
-                return;
-        L20a1d0:
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = sx(0xffffffff);
-            r[6].ud[0] = sx(call.sp() + 0xb0);
-            if (call.callGuest(8, 0x1340c0, 0x20a1e8)) // CTextureManager::LoadTextureBlockEX
-                return;
-        L20a1e8:
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29dd50;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x20a204)) // CTextureManager::GetTexture
-                return;
-        L20a204:
-            w.worldMapTexture = r[2].uw[0];
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(world().menuMove.mode);
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29d5b8;
-                r[6] = {};
-                if (call.callGuest(8, 0x13f720, 0x20a234)) // GetPackFile
-                    return;
-            L20a234:
-                r[4].ud[0] = 5;
-                r[5] = r[2];
-                if (call.callGuest(8, 0x22c140, 0x20a244)) // InitMenuMesSet
-                    return;
-            }
-        L20a244:
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 6) + 0x1) << 6);
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
-            r[17].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]) + r[3].uw[0]);
-            r[2].ud[0] = 0x1d90000;
-            r[4].ud[0] = 0x1d90480;
-            if (call.callGuest(8, 0x1399d0, 0x20a274)) // CCharacter::Initialize
-                return;
-        L20a274:
-            r[1].ud[0] = 0x1d90000;
-            menuExCashBuffer(call.ram).base = r[17].uw[0];
-            r[1].ud[0] = 0x1d90000;
-            menuExCashBuffer(call.ram).size = 0xcf80;
-            r[1].ud[0] = 0x1d90000;
-            menuExCashBuffer(call.ram).used = 0;
-            r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 0x1d90000;
-            r[4].ud[0] = 0x1d90480;
-            r[6].ud[0] = sx(call.sp() + 0x90);
-            r[2].ud[0] = 0x1d90000;
-            r[7].ud[0] = 0x1d90410;
-            r[2].ud[0] = 0x1d90000;
-            r[8].ud[0] = 0x1d90410;
-            r[9] = {};
-            if (call.callGuest(8, 0x139820, 0x20a2bc)) // CCharacter::LoadPackData
-                return;
-        L20a2bc:
-            r[1].ud[0] = 0x290000;
-            mapMovePos(call.ram).z = 0;
-            r[1].ud[0] = 0x290000;
-            mapMovePos(call.ram).y = 0;
-            r[1].ud[0] = 0x290000;
-            mapMovePos(call.ram).x = 0;
-            r[1].ud[0] = 0x290000;
-            mapMovePos(call.ram).w = 0x3f800000;
-            r[2].ud[0] = 0x1d90000;
-            r[4].ud[0] = 0x1d90480;
-            r[2].ud[0] = 0x290000;
-            r[5].ud[0] = 0x2936c0;
-            if (call.callGuest(8, 0x1390e0, 0x20a2f8)) // CCharacter::SetPosition
-                return;
-        L20a2f8:
-            r[1].ud[0] = 0x1d90000;
-            menuCharaFrame(call.ram).motionNo = 0;
-            r[1].ud[0] = 0x1d90000;
-            menuCharaFrame(call.ram).motionFlags = 2;
-            r[2].ud[0] = 0xffffffffbf800000ull;
-            r[1].ud[0] = 0x1d90000;
-            menuCharaFrame(call.ram).motionOverride = r[2].uw[0];
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(world().menuMove.map);
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x2935c0;
-            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[1].ud[0] = 0x1d90000;
-            r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
-            if (call.callGuest(8, 0x128700, 0x20a340)) // CFrame::SearchFrame
-                return;
-        L20a340:
-            w.worldMapFrame = r[2].uw[0];
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[2] = {};
-        }
-        call.close(0x100, saves);
-    }
-    DC_RESUMES(0x20a040, 0x20a058, 0x20a06c, 0x20a0c0, 0x20a0dc, 0x20a0ec, 0x20a148, 0x20a160, 0x20a17c, 0x20a198,
-               0x20a1b8, 0x20a1c8, 0x20a1d0, 0x20a1e8, 0x20a204, 0x20a234, 0x20a244, 0x20a274, 0x20a2bc, 0x20a2f8,
-               0x20a340);
-
-    // int WorldMapMoveKey(): the world map's frame: its keys; 1.
-    DC_ROUTINE(0x20a860, "WorldMapMoveKey__Fv", calls, v0)
-    {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x20a87c: goto L20a87c;
-        case 0x20a890: goto L20a890;
-        case 0x20a8ac: goto L20a8ac;
-        case 0x20a8cc: goto L20a8cc;
-        case 0x20a8ec: goto L20a8ec;
-        case 0x20a90c: goto L20a90c;
-        case 0x20a930: goto L20a930;
-        case 0x20a98c: goto L20a98c;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[1].ud[0] = 0x1d90000;
-        f[12] = world().sysCur.x;
-        if (call.callGuest(8, 0x1110b0, 0x20a87c)) // fptosi
-            return;
-    L20a87c:
-        DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x28) = r[2].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        f[12] = world().sysCur.y;
-        if (call.callGuest(8, 0x1110b0, 0x20a890)) // fptosi
-            return;
-    L20a890:
-        DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x2c) = r[2].uw[0];
-        r[16] = {};
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x1000;
-        if (call.callGuest(8, 0x12b870, 0x20a8ac)) // CGamePad::Down
-            return;
-    L20a8ac:
-        if (r[2].ud[0] != 0)
-        {
-            r[16].ud[0] = r[16].ud[0] | 0x1;
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x4000;
-        if (call.callGuest(8, 0x12b870, 0x20a8cc)) // CGamePad::Down
-            return;
-    L20a8cc:
-        if (r[2].ud[0] != 0)
-        {
-            r[16].ud[0] = r[16].ud[0] | 0x2;
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x2000;
-        if (call.callGuest(8, 0x12b870, 0x20a8ec)) // CGamePad::Down
-            return;
-    L20a8ec:
-        if (r[2].ud[0] != 0)
-        {
-            r[16].ud[0] = r[16].ud[0] | 0x8;
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x8000;
-        if (call.callGuest(8, 0x12b870, 0x20a90c)) // CGamePad::Down
-            return;
-    L20a90c:
-        if (r[2].ud[0] != 0)
-        {
-            r[16].ud[0] = r[16].ud[0] | 0x4;
-        }
-        if (sd(r[16].ud[0]) > 0)
-        {
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x28);
-            if (call.callGuest(8, 0x20a4a0, 0x20a930)) // GetNearWorldPos
-                return;
-        L20a930:
-            r[16] = r[2];
-            r[1].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (sd(r[16].ud[0]) >= 0)
-                {
-                    r[2].ud[0] = 0x290000;
-                    r[2].ud[0] = sx(0x2935c0u + (r[16].uw[0] << 4));
-                    w.worldMapEntry = r[2].uw[0];
-                    r[1].ud[0] = 0x1da0000;
-                    world().menuMove.map = r[16].uw[0];
-                    r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = sx(world().menuMove.map);
-                    r[3].ud[0] = sx(r[2].uw[0] << 4);
-                    r[2].ud[0] = 0x290000;
-                    r[2].ud[0] = 0x2935c0;
-                    r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[1].ud[0] = 0x1d90000;
-                    r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
-                    if (call.callGuest(8, 0x128700, 0x20a98c)) // CFrame::SearchFrame
-                        return;
-                L20a98c:
-                    w.worldMapFrame = r[2].uw[0];
+                    commonMenuMes3().y = 148;
+                    MenuHelpWinDraw23(commonMenuMes3().x - 26, commonMenuMes3().y - 4, 8.0f + Float(widthPx), 2.0f + Float(heightPx), alpha, 0, 0, world().stayTexture);
                 }
             }
-        }
-        r[2].ud[0] = 1;
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x20a860, 0x20a87c, 0x20a890, 0x20a8ac, 0x20a8cc, 0x20a8ec, 0x20a90c, 0x20a930, 0x20a98c);
-
-    // void DrawMapCheck(int): the world map's places' marks drawn (16).
-    DC_ROUTINE(0x20a9b0, "DrawMapCheck__Fi", calls, none)
-    {
-        auto &r = call.ctx->r;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x20a9d0: goto L20a9d0;
-        case 0x20aa60: goto L20aa60;
-        case 0x20aa78: goto L20aa78;
-        case 0x20aad8: goto L20aad8;
-        case 0x20aa2c: goto L20aa2c;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[3].ud[0] = 0x290000;
-        r[6].ud[0] = 0x293860;
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[4].ud[0] = 4;
-        for (;;)
-        {
-        L20a9d0:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x20a9d0))
-                return;
-        }
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0;
-        r[17].ud[0] = sx(call.sp() + 0x74);
-        DC_MEMBER(IntRect, y, call.ram, r[17].uw[0]) = 0;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = 0x10;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = 0xf;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = 0x68;
-        r[3].ud[0] = 0x15;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[3].uw[0];
-        r[16] = {};
-        goto L20aadc;
-        for (;;)
-        {
-        L20aa2c:
-            r[4].ud[0] = sx(r[16].uw[0] << 4);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = 0x2935c0;
-            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            if (r[5].ud[0] != 0)
+            if (world().menuMove.mode == 2 && commonMenuMes3().mesId > 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WorldMapPlace, open, call.ram, r[5].uw[0])));
-                if (sd(r[3].ud[0]) > 0)
+                widthPx = mesWinSize->widthPx;
+                if (widthPx >= 40)
                 {
-                    r[1].ud[0] = 0x1d90000;
-                    r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
-                    if (call.callGuest(8, 0x128700, 0x20aa60)) // CFrame::SearchFrame
-                        return;
-                L20aa60:
-                    r[4] = r[2];
-                    if (r[4].ud[0] != 0)
+                    int heightPx = mesWinSize->heightPx;
+                    if (heightPx < 201)
                     {
-                        r[5].ud[0] = sx(call.sp() + 0x98);
-                        if (call.callGuest(8, 0x22c020, 0x20aa78)) // Get3DPosTo2DPos
-                            return;
-                    L20aa78:
-                        r[4].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawMapCheckFrame, markOffsets[0].x, call.ram, r[4].uw[0] + 0x30)));
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = DC_MEMBER(DrawMapCheckFrame, screenPos.x, call.ram, call.sp() + 0x98) + r[3].uw[0];
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawMapCheckFrame, markOffsets[0].y, call.ram, r[4].uw[0] + 0x32)));
-                        DC_MEMBER(IntRect, y, call.ram, r[17].uw[0]) = DC_MEMBER(DrawMapCheckFrame, screenPos.y, call.ram, call.sp() + 0x9c) + r[3].uw[0];
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
-                        r[1].ud[0] = 0x1da0000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.mapHalf));
-                        if (r[2].ud[0] == r[16].ud[0])
-                        {
-                            r[2].ud[0] = sx(DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) + 0x14);
-                            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[2].uw[0];
-                        }
-                        r[4].ud[0] = sx(w.worldMapTexture);
-                        r[5].ud[0] = sx(call.sp() + 0x70);
-                        r[6].ud[0] = sx(call.sp() + 0x80);
-                        r[7].ud[0] = 0x80;
-                        if (call.callGuest(8, 0x22cf20, 0x20aad8)) // DrawMenu2DSprite
-                            return;
+                        commonMenuMes3().y = 146;
+                        MenuHelpWinDraw23(commonMenuMes3().x - 26, commonMenuMes3().y - 4, 8.0f + Float(widthPx), 2.0f + Float(heightPx), alpha, 0, 0, world().stayTexture);
                     }
                 }
             }
-        L20aad8:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L20aadc:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x20aa2c))
-                return;
+            commonMenuMes3().fitToText = 0;
+            commonMenuMes3().alpha = alpha;
+            MenuTextureReload(world().battleMenuReadBlock);
+            DrawDngYesNoDialog(280, 216, alpha);
+            x = 246;
+            y = world().menuMove.map * 28 + 210;
+            break;
         }
-        call.close(0xa0, saves);
+        }
+        Float x2 = world().sysCur.x;
+        world().sysCur.x = x2 + (Float(x) - x2) / wobble;
+        Float y2 = world().sysCur.y;
+        world().sysCur.y = y2 + (Float(y) - y2) / wobble;
+        int flag = 1;
+        int mode = world().menuMove.mode;
+        if (mode == 5 || mode == 1)
+        {
+            if (Float(abs(fptosi(world().sysCur.x - Float(x)))) > 4.0f && Float(abs(fptosi(world().sysCur.y - Float(y)))) > 4.0f)
+                flag = 0;
+            step = world().menuMove.step;
+            if (step != 4 || step != 2)
+                commonMenuMes3().fitToText = 0;
+        }
+        int x3 = x + 26;
+        int y3 = y - 2;
+        wobble = 1.0f;
+        mode = world().menuMove.mode;
+        if (mode != 5 && mode != 1)
+        {
+            if (mode == 2 || mode == 10 || !mode)
+                wobble = 98.0f;
+        }
+        else
+        {
+            GetMenuLangFlag();
+            wobble = Float(ClsMes_GetMesWidth_system(CommonMenuMes3, commonMenuMes3().textVars[0]));
+            commonMenuMes3().x = int(Double(x) - Double(wobble) / 2.0);
+            commonMenuMes3().y = y - 34;
+        }
+        x = fptosi(world().sysCur.x);
+        y = fptosi(world().sysCur.y);
+        step = world().menuMove.step;
+        if (step != 4)
+        {
+            if (step != 2 && step != 1 && !step)
+            {
+                mode = world().menuMove.mode;
+                if (mode != 5 && mode != 1)
+                {
+                    if (mode == 2 || mode == 10 || !mode)
+                    {
+                        int w = fptosi(wobble);
+                        DrawMenuWaku(Float(x3), Float(y3), w, 26, 0, world().stayTexture, 128);
+                        DrawMenuObjectVibe(x, y, 1, 64);
+                    }
+                }
+                else
+                {
+                    MenuTextureReload(world().menuMove.argument);
+                    DrawMapCheck(128);
+                    *intRect = {224, 0, 32, 32};
+                    DrawObjectVibe(x + 2, y + 2, world().worldMapTexture, intRect, 10, 80);
+                    DrawObjectVibe(x, y, world().worldMapTexture, intRect, 128, 128);
+                    commonMenuMes3().fitToText = 0;
+                    MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + wobble, 0.0f, 128, 0, 0, world().stayTexture);
+                }
+            }
+        }
+        else
+            MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + wobble, 0.0f, 128, 0, 0, world().stayTexture);
+        MenuTextureReload(commonMenuMes3().fontTexture);
+        if (flag)
+        {
+            step = world().menuMove.step;
+            if (step != 4 || step != 2)
+            {
+                if (step != 6)
+                {
+                    if (step == 3)
+                    {
+                        alpha = 128 - world().menuMove.frames * 10;
+                    }
+                }
+                else
+                {
+                    alpha = world().menuMove.frames * 6;
+                }
+                if (alpha < 0)
+                    alpha = 0;
+                if (alpha >= 129)
+                    alpha = 128;
+                commonMenuMes3().alpha = alpha;
+                ClsMes_Step(CommonMenuMes3);
+                ClsMes_DrawMesWin(CommonMenuMes3);
+            }
+        }
+        if (world().menuMove.step == 4)
+        {
+            GetMainMenuRightHelpWinLangOffset(AddressOf(drawMenuMoveFrame, helpX), AddressOf(drawMenuMoveFrame, helpY), AddressOf(drawMenuMoveFrame, helpW), AddressOf(drawMenuMoveFrame, helpH));
+            if (GetMenuLangFlag() > 0)
+            {
+                drawMenuMoveFrame->helpX -= 12.0f;
+                drawMenuMoveFrame->helpW = 1.2f + drawMenuMoveFrame->helpW;
+            }
+            x = fptosi(drawMenuMoveFrame->helpX);
+            y = fptosi(drawMenuMoveFrame->helpY);
+            MenuHelpWinDraw(x, y, drawMenuMoveFrame->helpW, drawMenuMoveFrame->helpH, 128);
+            GetMainMenuRightHelpMsgLangOffset(AddressOf(drawMenuMoveFrame, msgX), AddressOf(drawMenuMoveFrame, msgY));
+            commonMenuMes2().x = fptosi(drawMenuMoveFrame->helpX + Float(drawMenuMoveFrame->msgX));
+            commonMenuMes2().y = fptosi(drawMenuMoveFrame->helpY + Float(drawMenuMoveFrame->msgY));
+            ClsMes_Step(CommonMenuMes2);
+            ClsMes_DrawMesWin(CommonMenuMes2);
+        }
+        if (world().menuMove.mode == 5)
+        {
+            MenuTextureReload(world().menuMove.argument);
+            int w = 216;
+            if (GetMenuLangFlag() > 0)
+                w = 222;
+            DrawMenu2DSprite(world().worldMapTexture, Rect(60, 40, w, 40), Rect(0, 0, w, 40), 128);
+        }
+        if (world().menuMove.step == 7 && GetInteriorOutFlag())
+        {
+            int frames = world().menuMove.frames * 3;
+            if (frames >= 129)
+                frames = 128;
+            AllFadeForMenu(frames);
+        }
+        step = world().menuMove.step;
+        if (step != 4 && step)
+            world().menuMove.frames++;
+        else
+            world().menuMove.frames = 0;
     }
-    DC_RESUMES(0x20a9b0, 0x20a9d0, 0x20aa60, 0x20aa78, 0x20aad8, 0x20aa2c);
+
+    // int LoadWorldMap(): the world map's texture and marker loaded; 1 when done.
+    DC_FUNCTION(0x20a040, "LoadWorldMap__Fv", int, LoadWorldMap, ())
+    {
+        Frame<0x100> frame;
+        Pointer<uint32_t> values(frame + 0x30);
+        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<char> packFile(frame + 0x70);
+        Pointer<char> name(frame + 0x90);
+        Pointer<TextureFileEntry> textureFileEntry(frame + 0xb0);
+        Pointer<TextureFileEntry> textureFileEntry2(frame + 0xbc);
+        Pointer<TextureFileEntry> textureFileEntry3(frame + 0xc8);
+        Pointer<TextureFileEntry> textureFileEntry4(frame + 0xd4);
+        Pointer<int> textures(frame + 0xf8);
+        World &w = world();
+        if (ReadBGSync())
+            return 0;
+        Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
+        copyBytes(values, "w_map_1%d.img", 64);
+        sprintf(packFile, values, w.menuMove.loadedMap + 1);
+        sprintf(name, bytes, w.menuMove.loadedMap + 1);
+        copyBlock(textureFileEntry, 0x293820, 60, 16);
+        int argument = w.menuMove.argument;
+        textureFileEntry->slot = argument;
+        textureFileEntry2->slot = argument;
+        textureFileEntry3->slot = argument;
+        textureFileEntry4->slot = argument;
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, "w_map_02.img", 0);
+        textureFileEntry3->name = GetPackFile2(readBGFile->data, packFile, 0);
+        textureFileEntry4->name = GetPackFile2(readBGFile->data, "menumove.img", 0);
+        CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
+        setAll(textures, {0, -1});
+        textures[0] = w.menuMove.argument;
+        MenuTextureDelete(textures);
+        CTextureManager_CleanUpTextureList(TexManager);
+        BtlMenuTexBlockEnter();
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
+        w.worldMapTexture = CTextureManager_GetTexture2(TexManager, "menumove", -1).address;
+        if (w.menuMove.mode == 5)
+            InitMenuMesSet(5, GetPackFile2(readBGFile->data, "allmenu.mes", 0));
+        int base = readBGFile->data + (((((readBGFile->size >> 6) + 1) << 6) >> 4) << 4);
+        CCharacter_Initialize(MenuCharaFrame);
+        menuExCashBuffer().base = base;
+        menuExCashBuffer().size = 53120;
+        menuExCashBuffer().used = 0;
+        CCharacter_LoadPackData2(MenuCharaFrame, readBGFile->data, name, MenuExCashBuffer, MenuExCashBuffer, 0);
+        mapMovePos().z = 0.0f;
+        mapMovePos().y = 0.0f;
+        mapMovePos().x = 0.0f;
+        mapMovePos().w = 1.0f;
+        CCharacter_SetPosition(MenuCharaFrame, mapo);
+        menuCharaFrame().motionNo = 0;
+        menuCharaFrame().motionFlags = 2;
+        menuCharaFrame().motionOverride = -1.0f;
+        w.worldMapFrame = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + w.menuMove.map).address;
+        return 1;
+    }
+
+    // int WorldMapMoveKey(): the world map's frame: its keys; 1.
+    DC_FUNCTION(0x20a860, "WorldMapMoveKey__Fv", void, WorldMapMoveKey, ())
+    {
+        Frame<0x30> frame;
+        Pointer<IntPoint> nearWorldPos(frame + 0x28);
+        World &w = world();
+        *nearWorldPos = {fptosi(w.sysCur.x), fptosi(w.sysCur.y)};
+        int directions = 0;
+        if (CGamePad_Down(GamePad, 4096))
+            directions = 1;
+        if (CGamePad_Down(GamePad, 16384))
+            directions |= 2;
+        if (CGamePad_Down(GamePad, 8192))
+            directions |= 8;
+        if (CGamePad_Down(GamePad, 32768))
+            directions |= 4;
+        if (directions <= 0)
+            return;
+        int nearWorldPos2 = GetNearWorldPos(directions, nearWorldPos);
+        if (nearWorldPos2 >= 16)
+            return;
+        if (nearWorldPos2 < 0)
+            return;
+        w.worldMapEntry = TownOrDngPos + nearWorldPos2;
+        w.menuMove.map = nearWorldPos2;
+        w.worldMapFrame = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + w.menuMove.map).address;
+    }
+
+    // void DrawMapCheck(int): the world map's places' marks drawn (16).
+    DC_FUNCTION(0x20a9b0, "DrawMapCheck__Fi", void, DrawMapCheck, (int unused))
+    {
+        Frame<0xa0> frame;
+        Pointer<DrawMapCheckFrame> drawMapCheckFrame(frame + 0x0);
+        Pointer<IntRect> dest(frame + 0x70);
+        Pointer<IntRect> source(frame + 0x80);
+        World &w = world();
+        copyBlock(AddressOf(drawMapCheckFrame, markOffsets[0]), 0x293860, 64, 16);
+        *dest = {0, 0, 16, 15};
+        *source = {0, 104, 21, 21};
+        for (int markOffset = 0; turn(markOffset < 16); markOffset++)
+        {
+            if ((TownOrDngPos + markOffset).address && TownOrDngPos[markOffset].open > 0)
+            {
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + markOffset);
+                if (frame2)
+                {
+                    Get3DPosTo2DPos(frame2, AddressOf(drawMapCheckFrame, screenPos));
+                    dest->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[markOffset].x;
+                    dest->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[markOffset].y;
+                    source->x = 0;
+                    if (w.menuMove.mapHalf == markOffset)
+                        source->x += 20;
+                    DrawMenu2DSprite(w.worldMapTexture, dest, source, 128);
+                }
+            }
+        }
+    }
 
     // GetTownOrDngPos(): it calls MenuWorldTrans, CCharacter::SetScale, CCharacter::SetPosition, CCamera::SetRef,
     // CCamera::SetPos, GetVisitInfo, CFrame::SearchFrame, printf and others.
-    DC_ROUTINE(0x208310, "GetTownOrDngPos__Fv", calls, v0)
+    DC_FUNCTION(0x208310, "GetTownOrDngPos__Fv", void, GetTownOrDngPos, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x60> frame;
+        Pointer<GetTownOrDngPosFrame> getTownOrDngPosFrame(frame + 0x0);
+        Pointer<FVector> ref(frame + 0x30);
+        Pointer<FVector> pos(frame + 0x40);
+        MenuWorldTrans(MenuCamera);
+        CCharacter_SetScale2(MenuCharaFrame, 2.2f, 2.2f, 2.2f);
+        CCharacter_SetPosition(MenuCharaFrame, mapo);
+        copyBytes(ref, 0x2936e0, 32);
+        CCamera_SetRef(MenuCamera, ref);
+        CCamera_SetPos(MenuCamera, pos);
+        for (int map = 0; turn(map < 16); map++)
         {
-        case 0x208330: goto L208330;
-        case 0x20834c: goto L20834c;
-        case 0x208364: goto L208364;
-        case 0x20839c: goto L20839c;
-        case 0x2083b0: goto L2083b0;
-        case 0x2083e8: goto L2083e8;
-        case 0x20841c: goto L20841c;
-        case 0x208438: goto L208438;
-        case 0x208450: goto L208450;
-        case 0x2083bc: goto L2083bc;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da08d0;
-        if (call.callGuest(8, 0x22bdf0, 0x208330)) // MenuWorldTrans
-            return;
-    L208330:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        f[12] = gpWord(call, -0x7d24);
-        f[13] = f[12];
-        f[14] = f[12];
-        if (call.callGuest(8, 0x139250, 0x20834c)) // CCharacter::SetScale
-            return;
-    L20834c:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x2936c0;
-        if (call.callGuest(8, 0x1390e0, 0x208364)) // CCharacter::SetPosition
-            return;
-    L208364:
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x2936e0;
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x2936f0;
-        r[3].ud[0] = sx(call.sp() + 0x40);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da08d0;
-        if (call.callGuest(8, 0x124310, 0x20839c)) // CCamera::SetRef
-            return;
-    L20839c:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da08d0;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x124290, 0x2083b0)) // CCamera::SetPos
-            return;
-    L2083b0:
-        r[16] = {};
-        goto L20846c;
-        for (;;)
-        {
-        L2083bc:
-            r[4].ud[0] = sx(r[16].uw[0] << 4);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = 0x2935c0;
-            r[17].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            if (r[17].ud[0] != 0)
+            if ((TownOrDngPos + map).address)
             {
-                r[4] = r[16];
-                r[1].ud[0] = 0x1da0000;
-                r[5].ud[0] = sx(world().menuMove.mode);
-                if (call.callGuest(8, 0x20ab00, 0x2083e8)) // GetVisitInfo
-                    return;
-            L2083e8:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(0xffffffff);
-                    DC_FIELD(WorldMapPlace, open, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                }
+                if (!GetVisitInfo(map, world().menuMove.mode))
+                    TownOrDngPos[map].open = -1;
+                else
+                    TownOrDngPos[map].open = 1;
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + map);
+                if (!frame2)
+                    printf("%d is NULL nothing\n", map);
                 else
                 {
-                    r[2].ud[0] = 1;
-                    DC_FIELD(WorldMapPlace, open, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    Get3DPosTo2DPos(frame2, AddressOf(getTownOrDngPosFrame, screen[0]));
+                    TownOrDngPos[map].x = getTownOrDngPosFrame->screen[0] - 4;
+                    TownOrDngPos[map].y = getTownOrDngPosFrame->screen[1] - 42;
                 }
-                r[1].ud[0] = 0x1d90000;
-                r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
-                r[5] = r[17];
-                if (call.callGuest(8, 0x128700, 0x20841c)) // CFrame::SearchFrame
-                    return;
-            L20841c:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x29dc30;
-                    r[5] = r[16];
-                    if (call.callGuest(8, 0x104698, 0x208438)) // printf
-                        return;
-                L208438:
-                    goto L208468;
-                }
-                r[4] = r[2];
-                r[5].ud[0] = sx(call.sp() + 0x58);
-                if (call.callGuest(8, 0x22c020, 0x208450)) // Get3DPosTo2DPos
-                    return;
-            L208450:
-                DC_FIELD(WorldMapPlace, x, call.ram, r[17].uw[0]) = DC_MEMBER(GetTownOrDngPosFrame, screen[0], call.ram, call.sp() + 0x58) - 0x4;
-                r[3].ud[0] = sx(DC_MEMBER(GetTownOrDngPosFrame, screen[1], call.ram, call.sp() + 0x5c) - 0x2a);
-                DC_FIELD(WorldMapPlace, y, call.ram, r[17].uw[0]) = r[3].uw[0];
             }
-        L208468:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L20846c:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2083bc))
-                return;
         }
-    out:
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x208310, 0x208330, 0x20834c, 0x208364, 0x20839c, 0x2083b0, 0x2083e8, 0x20841c, 0x208438, 0x208450,
-               0x2083bc);
 
     // StartLoadWorldMap(int, ...): it calls GetPathReadDifferntLang, strcat, StartReadBG, LoadFileBG.
-    DC_ROUTINE(0x209f80, "StartLoadWorldMap__FiP1", calls, v0)
+    DC_FUNCTION(0x209f80, "StartLoadWorldMap__FiP1", void, StartLoadWorldMap, (int loadedMap, int dest))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x209fc0: goto L209fc0;
-        case 0x209fd4: goto L209fd4;
-        case 0x20a008: goto L20a008;
-        case 0x20a010: goto L20a010;
-        case 0x20a024: goto L20a024;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (sd(r[17].ud[0]) < 0)
-            goto L209fac;
-        r[1].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-        L209fac:
-        }
-        else
-        {
-            r[4].ud[0] = sx(call.sp() + 0x30);
-            if (call.callGuest(8, 0x22ba50, 0x209fc0)) // GetPathReadDifferntLang
-                return;
-        L209fc0:
-            r[4].ud[0] = sx(call.sp() + 0x30);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29dd00;
-            if (call.callGuest(8, 0x1052f0, 0x209fd4)) // strcat
-                return;
-        L209fd4:
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x2937c0;
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            lq(call.ram, r[2].uw[0], &r[3]);
-            r[2].ud[0] = worldMapPacks(call.ram).pack45;
-            sq(call.ram, r[4].uw[0], &r[3]);
-            dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-            r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-            r[4].ud[0] = sx(call.sp() + 0x30);
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
-            if (call.callGuest(8, 0x1052f0, 0x20a008)) // strcat
-                return;
-        L20a008:
-            if (call.callGuest(8, 0x13ecc0, 0x20a010)) // StartReadBG
-                return;
-        L20a010:
-            r[4].ud[0] = sx(call.sp() + 0x30);
-            r[5] = r[16];
-            r[6].ud[0] = sx(call.sp() + 0x8c);
-            if (call.callGuest(8, 0x13eab0, 0x20a024)) // LoadFileBG
-                return;
-        }
-    L20a024:
-    out:
-        call.close(0x90, saves);
+        Frame<0x90> frame;
+        Pointer<char> path(frame + 0x30);
+        Pointer<uint32_t> values(frame + 0x70);
+        Pointer<uint8_t> size(frame + 0x8c);
+        if (loadedMap < 0)
+            return;
+        if (loadedMap >= 6)
+            return;
+        GetPathReadDifferntLang(path);
+        strcat(path, "map/");
+        uint64_t pack = worldMapPacks().pack45;
+        copyBytes(values, 0x2937c0, 16);
+        *Pointer<uint64_t>(values.address + 16) = pack;
+        strcat(path, values[loadedMap]);
+        StartReadBG();
+        LoadFileBG(path, dest, size);
     }
-    DC_RESUMES(0x209f80, 0x209fc0, 0x209fd4, 0x20a008, 0x20a010, 0x20a024);
 
     // LocalDrawWorldMap(): it calls CCharacter::SetScale, CCharacter::SetPosition, CCharacter::Step, CCharacter::Draw.
-    DC_ROUTINE(0x20a370, "LocalDrawWorldMap__Fv", calls, v0)
+    DC_FUNCTION(0x20a370, "LocalDrawWorldMap__Fv", void, LocalDrawWorldMap, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x20a394: goto L20a394;
-        case 0x20a3ac: goto L20a3ac;
-        case 0x20a3bc: goto L20a3bc;
-        case 0x20a3cc: goto L20a3cc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        f[12] = gpWord(call, -0x7d24);
-        f[13] = f[12];
-        f[14] = f[12];
-        if (call.callGuest(8, 0x139250, 0x20a394)) // CCharacter::SetScale
-            return;
-    L20a394:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x2936c0;
-        if (call.callGuest(8, 0x1390e0, 0x20a3ac)) // CCharacter::SetPosition
-            return;
-    L20a3ac:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        if (call.callGuest(8, 0x138530, 0x20a3bc)) // CCharacter::Step
-            return;
-    L20a3bc:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        if (call.callGuest(8, 0x139310, 0x20a3cc)) // CCharacter::Draw
-            return;
-    L20a3cc:
-    out:
-        call.close(0x10, saves);
+        CCharacter_SetScale2(MenuCharaFrame, 2.2f, 2.2f, 2.2f);
+        CCharacter_SetPosition(MenuCharaFrame, mapo);
+        CCharacter_Step(MenuCharaFrame);
+        CCharacter_Draw(MenuCharaFrame);
     }
-    DC_RESUMES(0x20a370, 0x20a394, 0x20a3ac, 0x20a3bc, 0x20a3cc);
 
     // DrawWorldMap(int): it calls MenuTextureReload, MenuPolygonDraw.
-    DC_ROUTINE(0x20a3e0, "DrawWorldMap__Fi", calls, v0)
+    DC_FUNCTION(0x20a3e0, "DrawWorldMap__Fi", void, DrawWorldMap, (int alpha))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x20a400: goto L20a400;
-        case 0x20a414: goto L20a414;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(world().menuMove.argument);
-        if (call.callGuest(8, 0x22d0e0, 0x20a400)) // MenuTextureReload
-            return;
-    L20a400:
-        r[4] = r[16];
-        r[2].ud[0] = 0x210000;
-        r[5].ud[0] = 0x20a370;
-        if (call.callGuest(8, 0x22be90, 0x20a414)) // MenuPolygonDraw
-            return;
-    L20a414:
-    out:
-        call.close(0x20, saves);
+        MenuTextureReload(world().menuMove.argument);
+        MenuPolygonDraw(alpha, LocalDrawWorldMap.address);
     }
-    DC_RESUMES(0x20a3e0, 0x20a400, 0x20a414);
 
     // MenuDataSwap(MAP_JUMP_COMPARE *, MAP_JUMP_COMPARE *): it calls memcpy.
-    DC_ROUTINE(0x20a430, "MenuDataSwap__FP16MAP_JUMP_COMPAREP16MAP_JUMP_COMPARE", calls, v0)
+    DC_FUNCTION(0x20a430, "MenuDataSwap__FP16MAP_JUMP_COMPAREP16MAP_JUMP_COMPARE", void, MenuDataSwap, (Pointer<MapJumpCompare> mapJumpCompare, Pointer<MapJumpCompare> mapJumpCompare2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x20a45c: goto L20a45c;
-        case 0x20a470: goto L20a470;
-        case 0x20a484: goto L20a484;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[17];
-        r[6].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1033b0, 0x20a45c)) // memcpy
-            return;
-    L20a45c:
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1033b0, 0x20a470)) // memcpy
-            return;
-    L20a470:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1033b0, 0x20a484)) // memcpy
-            return;
-    L20a484:
-    out:
-        call.close(0x50, saves);
+        Frame<0x50> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
+        memcpy(bytes, mapJumpCompare, 20);
+        memcpy(mapJumpCompare, mapJumpCompare2, 20);
+        memcpy(mapJumpCompare2, bytes, 20);
     }
-    DC_RESUMES(0x20a430, 0x20a45c, 0x20a470, 0x20a484);
 
     // GetNearWorldPos(int, int *): a leaf (no calls).
-    DC_ROUTINE(0x20a4a0, "GetNearWorldPos__FiPi", calls, v0)
+    DC_FUNCTION(0x20a4a0, "GetNearWorldPos__FiPi", int, GetNearWorldPos, (int directions, Pointer<int> nearWorldPos))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x1d0> frame;
+        Pointer<MapJumpCompare> mapJumpCompare(frame + 0x90);
+        World &w = world();
+        if (!directions)
+            return -1;
+        int map = w.menuMove.map;
+        Float dirX = 0.0f;
+        Float dirY = 0.0f;
+        int wantUp = directions & 1;
+        if (wantUp)
+            dirY = -1.0f;
+        int wantDown = directions & 2;
+        if (wantDown)
+            dirY += 1.0f;
+        int wantRight = directions & 8;
+        if (wantRight)
+            dirX = 1.0f;
+        int wantLeft = directions & 4;
+        if (wantLeft)
+            dirX -= 1.0f;
+        Float length = Float(sqrt(dirX * dirX + dirY * dirY));
+        if (0.0f != length)
+            dirX /= length;
+        if (0.0f != length)
+            dirY /= length;
+        for (int place = 0; turn(place < 16); place++)
         {
-        case 0x20a584: goto L20a584;
-        case 0x20a590: goto L20a590;
-        case 0x20a59c: goto L20a59c;
-        case 0x20a67c: goto L20a67c;
-        case 0x20a688: goto L20a688;
-        case 0x20a694: goto L20a694;
-        case 0x20a5e0: goto L20a5e0;
-        case 0x20a744: goto L20a744;
-        case 0x20a710: goto L20a710;
-        case 0x20a6ec: goto L20a6ec;
-        case 0x20a790: goto L20a790;
-        default: break;
+            mapJumpCompare[place].place = place;
+            if (TownOrDngPos[place].open > 0 && place != w.menuMove.map)
+                mapJumpCompare[place].usable = 1;
+            else
+                mapJumpCompare[place].usable = 0;
+            mapJumpCompare[place].dx = TownOrDngPos[place].x - TownOrDngPos[map].x;
+            mapJumpCompare[place].dy = TownOrDngPos[place].y - TownOrDngPos[map].y;
+            mapJumpCompare[place].distance2 = mapJumpCompare[place].dx * mapJumpCompare[place].dx + mapJumpCompare[place].dy * mapJumpCompare[place].dy;
+            length = Float(sqrt(Double(mapJumpCompare[place].distance2)));
+            Float dx = Float(mapJumpCompare[place].dx);
+            Float dy = Float(mapJumpCompare[place].dy);
+            if (0.0f != length)
+            {
+                dx /= length;
+                dy /= length;
+            }
+            mapJumpCompare[place].score = dx * dirX + dy * dirY;
         }
-        call.open(0x1d0, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        if (r[4].ud[0] == 0)
+        int i = 0;
+        while (turn(i < 16))
         {
-            r[2].ud[0] = sx(0xffffffff);
+            int i2;
+            for (i2 = i + 1; turn(i2 < 16); i2++)
+            {
+                if (mapJumpCompare[i].score < mapJumpCompare[i2].score)
+                    break;
+            }
+            if (i2 < 16)
+            {
+                MenuDataSwap(mapJumpCompare + i, mapJumpCompare + i2);
+                continue;
+            }
+            i++;
         }
-        else
+        int place = -1;
+        int nearest = 600000;
+        for (int i2 = 0; turn(i2 < 16); i2++)
         {
-            r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(world().menuMove.map);
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x2935c0;
-            r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            f[20] = 0;
-            f[21] = f[20];
-            r[16].ud[0] = r[4].ud[0] & 0x1;
-            if (r[16].ud[0] != 0)
+            if (mapJumpCompare[i2].usable > 0 && (!wantUp || mapJumpCompare[i2].dy < 0) && (!wantDown || mapJumpCompare[i2].dy > 0) && (!wantRight || mapJumpCompare[i2].dx > 0) && (!wantLeft || mapJumpCompare[i2].dx < 0))
             {
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                f[21] = bozo::fsub(call.ctx, f[20], f[0]);
-            }
-            r[17].ud[0] = r[4].ud[0] & 0x2;
-            if (r[17].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                f[21] = bozo::fadd(call.ctx, f[21], f[0]);
-            }
-            r[18].ud[0] = r[4].ud[0] & 0x8;
-            if (r[18].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-            }
-            r[19].ud[0] = r[4].ud[0] & 0x4;
-            if (r[19].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                f[20] = bozo::fsub(call.ctx, f[20], f[0]);
-            }
-            call.ctx->facc = bozo::fmul(call.ctx, f[20], f[20]);
-            f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[21], f[21]);
-            if (call.callGuest(8, 0x111240, 0x20a584)) // fptodp
-                return;
-        L20a584:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x11db30, 0x20a590)) // sqrt
-                return;
-        L20a590:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x20a59c)) // dptofp
-                return;
-        L20a59c:
-            f[1] = 0;
-            {
-                const bool c = bozo::ps2f::eq(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L20a5b8;
-            }
-            f[20] = bozo::fdiv(call.ctx, f[20], f[0]);
-        L20a5b8:
-            f[1] = 0;
-            {
-                const bool c = bozo::ps2f::eq(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L20a5d4;
-            }
-            f[21] = bozo::fdiv(call.ctx, f[21], f[0]);
-        L20a5d4:
-            r[21] = {};
-            goto L20a6d4;
-            for (;;)
-            {
-            L20a5e0:
-                r[22].ud[0] = sx(((((r[21].uw[0] << 2) + r[21].uw[0]) << 2) + call.sp()) + 0x90);
-                DC_FIELD(MapJumpCompare, place, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[21].uw[0]);
-                r[3].ud[0] = sx(r[21].uw[0] << 4);
-                r[2].ud[0] = 0x290000;
-                r[4].ud[0] = sx(0x2935c0u + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WorldMapPlace, open, call.ram, r[4].uw[0])));
-                if (sd(r[2].ud[0]) <= 0)
-                    goto L20a624;
-                r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = sx(world().menuMove.map);
-                if (r[21].ud[0] == r[2].ud[0])
+                if (mapJumpCompare[i2].distance2 < nearest)
                 {
-                L20a624:
-                    DC_FIELD(MapJumpCompare, usable, call.ram, r[22].uw[0]) = static_cast<uint8_t>(0);
+                    place = mapJumpCompare[i2].place;
+                    nearest = mapJumpCompare[i2].distance2;
                 }
-                else
-                {
-                    r[2].ud[0] = 1;
-                    DC_FIELD(MapJumpCompare, usable, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-                }
-                DC_FIELD(MapJumpCompare, dx, call.ram, r[22].uw[0]) = DC_FIELD(WorldMapPlace, x, call.ram, r[4].uw[0]) - DC_FIELD(WorldMapPlace, x, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(WorldMapPlace, y, call.ram, r[4].uw[0]));
-                DC_FIELD(MapJumpCompare, dy, call.ram, r[22].uw[0]) = r[3].uw[0] - DC_FIELD(WorldMapPlace, y, call.ram, r[20].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(MapJumpCompare, dx, call.ram, r[22].uw[0]));
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(MapJumpCompare, dy, call.ram, r[22].uw[0]));
-                r[2].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[2].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                DC_FIELD(MapJumpCompare, distance2, call.ram, r[22].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(DC_FIELD(MapJumpCompare, distance2, call.ram, r[22].uw[0]));
-                if (call.callGuest(8, 0x1103f0, 0x20a67c)) // litodp
-                    return;
-            L20a67c:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x11db30, 0x20a688)) // sqrt
-                    return;
-            L20a688:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x110648, 0x20a694)) // dptofp
-                    return;
-            L20a694:
-                f[2] = bozo::ps2f::fromInt(DC_FIELD(MapJumpCompare, dx, call.ram, r[22].uw[0]));
-                f[3] = bozo::ps2f::fromInt(DC_FIELD(MapJumpCompare, dy, call.ram, r[22].uw[0]));
-                f[1] = 0;
-                {
-                    const bool c = bozo::ps2f::eq(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L20a6c4;
-                }
-                f[2] = bozo::fdiv(call.ctx, f[2], f[0]);
-                f[3] = bozo::fdiv(call.ctx, f[3], f[0]);
-            L20a6c4:
-                call.ctx->facc = bozo::fmul(call.ctx, f[2], f[20]);
-                f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[3], f[21]);
-                DC_FIELD(MapJumpCompare, score, call.ram, r[22].uw[0]) = f[0];
-                r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-            L20a6d4:
-                r[2].ud[0] = sd(r[21].ud[0]) < 16 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x20a5e0))
-                    return;
-            }
-            r[20] = {};
-            goto L20a76c;
-            for (;;)
-            {
-            L20a6ec:
-                r[3] = {};
-                r[2].ud[0] = sx((((r[20].uw[0] << 2) + r[20].uw[0]) << 2) + call.sp());
-                r[4].ud[0] = sx(r[2].uw[0] + 0x90);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x1);
-                goto L20a754;
-                for (;;)
-                {
-                L20a710:
-                    r[2].ud[0] = sx((((r[6].uw[0] << 2) + r[6].uw[0]) << 2) + call.sp());
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x90);
-                    f[1] = DC_FIELD(MapJumpCompare, score, call.ram, r[4].uw[0]);
-                    f[0] = DC_FIELD(MapJumpCompare, score, call.ram, r[5].uw[0]);
-                    {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L20a750;
-                    }
-                    if (call.callGuest(8, 0x20a430, 0x20a744)) // MenuDataSwap
-                        return;
-                L20a744:
-                    r[3].ud[0] = 1;
-                    goto L20a760;
-                L20a750:
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                L20a754:
-                    r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x20a710))
-                        return;
-                }
-            L20a760:
-                if (r[3].ud[0] == 0)
-                {
-                    r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                }
-            L20a76c:
-                r[2].ud[0] = sd(r[20].ud[0]) < 16 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x20a6ec))
-                    return;
-            }
-            r[2].ud[0] = sx(0xffffffff);
-            r[3].ud[0] = 0x90000;
-            r[4].ud[0] = r[3].ud[0] | 0x27c0;
-            r[5] = {};
-            goto L20a81c;
-            for (;;)
-            {
-            L20a790:
-                r[6].ud[0] = sx(((((r[5].uw[0] << 2) + r[5].uw[0]) << 2) + call.sp()) + 0x90);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapJumpCompare, usable, call.ram, r[6].uw[0])));
-                if (sd(r[3].ud[0]) > 0)
-                {
-                    if (r[16].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dy, call.ram, r[6].uw[0]));
-                        if (sd(r[3].ud[0]) >= 0)
-                            goto L20a818;
-                    }
-                    if (r[17].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dy, call.ram, r[6].uw[0]));
-                        if (sd(r[3].ud[0]) <= 0)
-                            goto L20a818;
-                    }
-                    if (r[18].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dx, call.ram, r[6].uw[0]));
-                        if (sd(r[3].ud[0]) <= 0)
-                            goto L20a818;
-                    }
-                    if (r[19].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dx, call.ram, r[6].uw[0]));
-                        if (sd(r[3].ud[0]) >= 0)
-                            goto L20a818;
-                    }
-                    r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, distance2, call.ram, r[6].uw[0]));
-                    r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapJumpCompare, place, call.ram, r[6].uw[0])));
-                        r[4] = r[3];
-                    }
-                }
-            L20a818:
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L20a81c:
-                r[3].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x20a790))
-                    return;
             }
         }
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x1d0, saves);
+        return place;
     }
-    DC_RESUMES(0x20a4a0, 0x20a584, 0x20a590, 0x20a59c, 0x20a67c, 0x20a688, 0x20a694, 0x20a5e0, 0x20a744, 0x20a710,
-               0x20a6ec, 0x20a790);
 }

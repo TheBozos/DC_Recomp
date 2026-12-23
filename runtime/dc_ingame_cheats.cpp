@@ -2,8 +2,11 @@
 // text buffers, menu-table extensions, save-format changes or console packets.
 #include "dc_ingame_cheats.h"
 #include "dc_cheats.h"
+#include "dc_caller.h"
 #include "dc_language.h"
 #include "dc_warp.h"
+#include "bozo/ram_size.h"
+#include "bozo/net/rules.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
 #include "bozo/app/video_settings.h"
@@ -94,8 +97,8 @@ std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
         for(uint32_t k=0;k<9;++k)name[k]=static_cast<char>(byteAt(ram,record+8+k));
         if(std::memcmp(name,"ankfnt24",9)!=0)continue;
         const uint32_t w=read<uint32_t>(ram,record)>>16,h=read<uint32_t>(ram,record+4)&65535;
-        const uint32_t kind=read<uint32_t>(ram,record+4)>>16,p=read<uint32_t>(ram,record+0x38)&0x1ffffff;
-        if(w!=128 || h!=128 || (kind!=3 && kind!=4) || !p || p>0x2000000-w*h*kind || read<uint32_t>(ram,record+0x4c))return {};
+        const uint32_t kind=read<uint32_t>(ram,record+4)>>16,p=read<uint32_t>(ram,record+0x38)&bozo::kRamMask;
+        if(w!=128 || h!=128 || (kind!=3 && kind!=4) || !p || p>bozo::kRamSize-w*h*kind || read<uint32_t>(ram,record+0x4c))return {};
         auto font=std::make_shared<bozo::render::Texture>();font->width=160;font->height=144;
         font->key=0x4443434845415446ull;font->version=++fontVersion;font->rgba.resize(font->width*font->height);
         // The game's ASCII atlas is white coverage on black RGB. Turn that
@@ -271,6 +274,7 @@ void travelKey(uint32_t pressed)
     if(travel.row==FloorChoice && delta)travel.floor=std::clamp(travel.floor+delta,1,dc::warp::dungeon(travel.dungeon).floors);
     if(travel.row==ChapterChoice && delta)travel.chapter=std::clamp(travel.chapter+(delta>0?1:-1),1,dc::warp::chapterCount());
     if(!(pressed&kCross))return;
+    if(bozo::net::live()){travel.note="Not during online co-op";return;}
     const char *queued="Queued: close Options to go";
     if(travel.row==WarpTown){dc::warp::requestPlace(dc::warp::place(travel.place).map);travel.note=queued;}
     else if(travel.row==WarpFloor){dc::warp::requestDungeon(travel.dungeon,travel.floor-1);travel.note=queued;}
@@ -496,10 +500,10 @@ void draw(uint8_t *r,R5900Context *c,Runtime *rt)
 }
 bool customPage(){return menu.active && menu.font && menu.page!=Page::Game;}
 void help(uint8_t *r,R5900Context *c,Runtime *rt){
-    if(customPage() && getRegU32(c,31)==0x1F6598u)done(c);else originalHelp(r,c,rt);
+    if(customPage() && dc::callerAt(c)==0x1F6598u)done(c);else originalHelp(r,c,rt);
 }
 void message(uint8_t *r,R5900Context *c,Runtime *rt){
-    if(customPage() && getRegU32(c,31)==0x1F6640u && getRegU32(c,4)==0x1DA2350u)done(c);else originalMessage(r,c,rt);
+    if(customPage() && dc::callerAt(c)==0x1F6640u && getRegU32(c,4)==0x1DA2350u)done(c);else originalMessage(r,c,rt);
 }
 }
 void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare)(),Original (*original)(Runtime &,uint32_t))

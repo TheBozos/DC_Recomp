@@ -7,15 +7,15 @@
 namespace
 {
     // tools/dc_build.py's STEPS (the build on BozoEngine), with their usual seconds on a player's build with the kit
-    // (16 threads, SSD; a first build): offline texture conversion is the longest step.
+    // (16 threads, SSD; a first build): compiling the game is the longest step.
     struct StepInfo
     {
         const char *id;
         double weight;
     };
     const StepInfo kSteps[] = {
-        {"verify", 1},  {"extract", 2},   {"configure", 60}, {"tools", 7},
-        {"recompile", 2}, {"packs", 280}, {"compile", 55},   {"stage", 1},
+        {"verify", 1},  {"extract", 2},   {"configure", 84}, {"tools", 16},
+        {"recompile", 1}, {"packs", 5}, {"compile", 196},  {"stage", 1},
     };
 
     int indexOf(const std::vector<BuildStep> &steps, const std::string &id)

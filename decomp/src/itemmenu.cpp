@@ -207,93 +207,79 @@ namespace dc::game
     DC_FUNCTION(0x20c3e0, "ItemUseFunc__FP11CUserStatusiiiP11WEAPON_HAVE", int, ItemUseFunc, (Pointer<CDngStatusData> status, int item, int chara2, int mode, Pointer<WeaponHave> weapon))
     {
         Frame<0x270> frame;
-        Pointer<uint32_t> values(frame + 0xb0);
         Pointer<WeaponHave> weaponHave(frame + 0x160);
-        Pointer<uint16_t> values2(frame + 0x260);
+        Pointer<int16_t> values2(frame + 0x260);
         World &w = world();
         static constexpr int kCuresAilment[] = {4, 16, 32, 64};
         static constexpr int kCuresFlag[] = {0x4000, 0x8000, 0x10000, 0x20000};
-        values[43] = chara2;
-        values[42] = mode;
         int n = 0;
         w.menuItemUseVolume = 0;
-        values[12] = chara2 << 1;
-        Pointer<CDngStatusData> dngStatusData(values[12] + status.address);
-        values[36] = int(AddressOf(dngStatusData, hp[0]).address);
-        int hp = dngStatusData->hp[0];
-        values[32] = int(AddressOf(dngStatusData, hpMax[0]).address);
-        values[0] = dngStatusData->hpMax[0];
-        values[16] = chara2 << 2;
-        int n2 = values[16];
-        values[20] = n2 + status.address + 17156;
-        values[7] = fptosi(Pointer<CDngStatusData>(n2 + status.address)->water[0]);
-        int n3 = values[16];
-        values[24] = n3 + status.address + 17132;
-        Float waterMax = Pointer<CDngStatusData>(n3 + status.address)->waterMax[0];
-        int statusErrors = Pointer<CDngStatusData>(n3 + status.address)->statusErrors[0];
+        int hp = status->hp[chara2];
+        int hpMax = status->hpMax[chara2];
+        int drink = fptosi(status->water[chara2]);
+        Float waterMax = status->waterMax[chara2];
+        int statusErrors = status->statusErrors[chara2];
         printf(0x29dd60 /* "trueNo = %d\n" */, item);
         int amount = 0;
         Pointer<UseItemData> itemData = GetItemData(item);
         if (!itemData)
             return 0;
-        if (itemData->kind & 4 && values[42] == 1)
+        if (itemData->kind & 4 && mode == 1)
         {
             if (item != 170)
             {
-                if (itemData->effects & 64 && hp > 0 && hp < int(values[0]))
+                if (itemData->effects & 64 && hp > 0 && hp < hpMax)
                 {
                     amount = 1;
-                    CUserStatus_SetNextLife(status, values[43], int16_t(hp + itemData->amounts[0]), 5.0f);
+                    CUserStatus_SetNextLife(status, chara2, int16_t(hp + itemData->amounts[0]), 5.0f);
                     n = 1;
                 }
-                if (itemData->effects & 128 && 2.0f + Float(int(values[7])) < waterMax)
+                if (itemData->effects & 128 && 2.0f + Float(drink) < waterMax)
                 {
                     int amounts = itemData->amounts[amount];
                     amount++;
-                    Float waterMax2 = Element(CDngStatusData, waterMax, values[24]);
-                    Float water = Element(CDngStatusData, water, values[20]) + Float(amounts);
+                    Float waterMax2 = status->waterMax[chara2];
+                    Float water = status->water[chara2] + Float(amounts);
                     if (waterMax2 < water)
                         water = waterMax2;
-                    Element(CDngStatusData, water, values[20]) = water;
+                    status->water[chara2] = water;
                     n = 1;
                 }
             }
-            else if (hp > 0 && hp < int(values[0]))
+            else if (hp > 0 && hp < hpMax)
             {
                 amount = 1;
-                CUserStatus_SetNextLife(status, values[43], int16_t(hp + 200), 5.0f);
-                CUserStatus_AddDrink(status, values[43], -20, 1.0f);
+                CUserStatus_SetNextLife(status, chara2, int16_t(hp + 200), 5.0f);
+                CUserStatus_AddDrink(status, chara2, -20, 1.0f);
                 n = 1;
             }
         }
         if (itemData->kind & 32 && itemData->effects & 32 && item >= 136 && item < 142)
         {
-            if (values[43] != item - 136)
+            if (chara2 != item - 136)
                 n = 0;
             else
             {
-                int n4 = values[16];
-                values[28] = n4 + status.address + 17224;
-                int defense = Pointer<CDngStatusData>(n4 + status.address)->defense[0];
-                values[8] = itemData->amounts[1];
-                if (int(values[8]) <= 0)
+                int defense = status->defense[chara2];
+                int range = itemData->amounts[1];
+                if (range <= 0)
                 {
                     printf(0x29dd70 /* "value=0\n" */);
-                    values[8] = 1;
+                    range = 1;
                 }
                 int n5 = rand();
-                int menuItemUseVolume = itemData->amounts[0] + n5 % int(values[8]);
+                int menuItemUseVolume = itemData->amounts[0] + n5 % range;
                 w.menuItemUseVolume = menuItemUseVolume;
                 int defense2 = defense + menuItemUseVolume;
                 if (defense2 >= 99)
                     defense2 = 99;
-                Element(CDngStatusData, defense, values[28]) = defense2;
+                status->defense[chara2] = defense2;
                 n = 1;
             }
         }
         if (itemData->kind & 1)
         {
-            if (values[42] == 1)
+            if (mode == 1)
             {
                 if (itemData->effects & 32)
                 {
@@ -324,20 +310,19 @@ namespace dc::game
                         copyBytes(values2, 0x293978, 12);
                         if (!(statusErrors & 2) && hp > 0)
                         {
-                            int hpMax = int16_t(*Pointer<uint16_t>(values[12] + (frame + 0) + 608));
-                            if (int16_t(uint16_t(values[0])) >= hpMax)
+                            int hpLimit = values2[chara2];
+                            if (hpMax >= hpLimit)
                                 n = 0;
                             else
                             {
-                                int n4 = values[32];
-                                Element(CDngStatusData, hpMax, uint32_t(n4)) = values[0] + itemData->amounts[amount];
-                                int hpMax2 = Element(CDngStatusData, hpMax, uint32_t(n4));
-                                if (hpMax2 >= hpMax)
+                                status->hpMax[chara2] = hpMax + itemData->amounts[amount];
+                                int hpMax2 = status->hpMax[chara2];
+                                if (hpMax2 >= hpLimit)
                                 {
-                                    hpMax2 = int16_t(hpMax);
-                                    Element(CDngStatusData, hpMax, values[32]) = hpMax;
+                                    hpMax2 = hpLimit;
+                                    status->hpMax[chara2] = hpLimit;
                                 }
-                                CUserStatus_SetNextLife(status, values[43], hpMax2, 0.0f);
+                                CUserStatus_SetNextLife(status, chara2, hpMax2, 0.0f);
                                 n = 1;
                             }
                         }
@@ -348,8 +333,8 @@ namespace dc::game
                         if (waterMax <= 90.0f)
                         {
                             Float water = waterMax + Float(itemData->amounts[amount]);
-                            Element(CDngStatusData, waterMax, values[24]) = water;
-                            Element(CDngStatusData, water, values[20]) = water;
+                            status->waterMax[chara2] = water;
+                            status->water[chara2] = water;
                             n = 1;
                         }
                         break;
@@ -373,42 +358,41 @@ namespace dc::game
                             effects2 = effects & kCuresFlag[i];
                         if (effects2 && statusErrors & kCuresAilment[i])
                         {
-                            *Pointer<uint32_t>(n3 + status.address + 17096) = *Pointer<uint32_t>(n3 + status.address + 17096) ^ kCuresAilment[i];
+                            status->statusErrors[chara2] ^= kCuresAilment[i];
                             n = 1;
                         }
                     }
                     if (item == 154 && statusErrors & 116)
                     {
-                        int n4 = *Pointer<uint32_t>(n3 + status.address + 17096) & 8;
-                        *Pointer<uint32_t>(n3 + status.address + 17096) = 0;
+                        int n4 = status->statusErrors[chara2] & 8;
+                        status->statusErrors[chara2] = 0;
                         if (n4)
-                            *Pointer<uint32_t>(n3 + status.address + 17096) |= 8;
+                            status->statusErrors[chara2] |= 8;
                         n = 1;
                     }
                     if (!w.menuMode && itemData->effects & 4096)
                     {
-                        int n4 = *Pointer<uint32_t>(n3 + status.address + 17096);
+                        int n4 = status->statusErrors[chara2];
                         if (!(n4 & 4))
                         {
-                            *Pointer<uint32_t>(n3 + status.address + 17096) = n4 | 8;
-                            Pointer<CDngStatusData>(values[12] + status.address)->statusTimers[0] = 1800;
+                            status->statusErrors[chara2] = n4 | 8;
+                            status->statusTimers[chara2] = 1800;
                             n = 1;
                         }
                     }
                 }
                 else if (item == 176)
                 {
-                    *Pointer<uint32_t>(n3 + status.address + 17096) = 0;
-                    Element(CDngStatusData, hp, values[36]) = int(values[0]) >> 1;
+                    status->statusErrors[chara2] = 0;
+                    status->hp[chara2] = hpMax >> 1;
                     n = 1;
                 }
             }
-            int n4 = values[42];
-            if (n4 == 4 || n4 == 2)
+            if (mode == 4 || mode == 2)
             {
                 if (!weapon)
                     return n;
-                int defaultWeaponNo = GetDefaultWeaponNo(values[43]);
+                int defaultWeaponNo = GetDefaultWeaponNo(chara2);
                 if (item == 177)
                 {
                     Float whp = Float(weapon->maxWhp);
@@ -442,46 +426,46 @@ namespace dc::game
             }
         }
         // The ailments the item gives (outside the menu, on a living, unmarked character).
-        if (!w.menuMode && !(statusErrors & 2) && hp > 0 && itemData->kind & 2 && values[42] == 1)
+        if (!w.menuMode && !(statusErrors & 2) && hp > 0 && itemData->kind & 2 && mode == 1)
         {
-            int n4 = *Pointer<uint32_t>(n3 + status.address + 17096);
+            int n4 = status->statusErrors[chara2];
             if (itemData->effects & 256)
             {
                 if (statusErrors & 4)
-                    *Pointer<uint32_t>(n3 + status.address + 17096) = n4 ^ 4;
+                    status->statusErrors[chara2] = n4 ^ 4;
                 else
                 {
-                    *Pointer<uint32_t>(n3 + status.address + 17096) = n4 | 4;
-                    *Pointer<uint32_t>(n3 + status.address + 17096) &= -89;
-                    Pointer<CDngStatusData>(values[12] + status.address)->statusTimers[0] = 300;
+                    status->statusErrors[chara2] = n4 | 4;
+                    status->statusErrors[chara2] &= -89;
+                    status->statusTimers[chara2] = 300;
                 }
                 ComMenuSePlay(107);
             }
             if (itemData->effects & 512)
             {
-                int n5 = *Pointer<uint32_t>(n3 + status.address + 17096);
+                int n5 = status->statusErrors[chara2];
                 if (!(n5 & 12))
                 {
-                    *Pointer<uint32_t>(n3 + status.address + 17096) = n5 | 16;
-                    *Pointer<uint32_t>(n3 + status.address + 17096) &= -65;
+                    status->statusErrors[chara2] = n5 | 16;
+                    status->statusErrors[chara2] &= -65;
                     ComMenuSePlay(107);
                 }
             }
             if (itemData->effects & 1024)
             {
-                *Pointer<uint32_t>(n3 + status.address + 17096) |= 32;
+                status->statusErrors[chara2] |= 32;
                 ComMenuSePlay(107);
             }
             if (itemData->effects & 2048)
             {
-                int n5 = *Pointer<uint32_t>(n3 + status.address + 17096);
+                int n5 = status->statusErrors[chara2];
                 if (!(n5 & 28))
                 {
-                    *Pointer<uint32_t>(n3 + status.address + 17096) = n5 | 64;
+                    status->statusErrors[chara2] = n5 | 64;
                     ComMenuSePlay(107);
                 }
             }
-            if (n4 != *Pointer<uint32_t>(n3 + status.address + 17096))
+            if (n4 != status->statusErrors[chara2])
                 n = 1;
         }
         return n;

@@ -126,8 +126,8 @@ namespace dc::game
     // per character) against the mask: 1, or 0 (the low doubleword only, as MOVZ leaves it). v1 the bits & mask.
     DC_FUNCTION(0x1b1930, "StatusErrCheck__Fi", int, StatusErrCheck, (int mask))
     {
-        uint32_t dunStatus = world().dunStatus.address;
-        return (*Pointer<uint32_t>(dunStatus + (*Pointer<int8_t>(dunStatus + 4) << 2) + 17096) & mask) != 0;
+        Pointer<CDngStatusData> dunStatus = world().dunStatus;
+        return (dunStatus->statusErrors[dunStatus->chara] & mask) != 0;
     }
 
     // int GetMenuLangFlag(): the menu's language (a gp word).

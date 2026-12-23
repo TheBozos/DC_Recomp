@@ -26,21 +26,15 @@ namespace dc::game
     DC_FUNCTION(0x1f8d30, "DrawWepDamageDraw__F4RECTP11WEAPON_HAVEi", void, DrawWepDamageDraw, (Pointer<ScreenRect> rect, Pointer<WeaponHave> weapon, int alpha))
     {
         Frame<0x180> frame;
-        Pointer<uint32_t> values(frame + 0xb0);
         Pointer<SpriteRgba> spriteRgba(frame + 0xc0);
         Pointer<SpriteRgba> spriteRgba2(frame + 0xc4);
         Pointer<SpriteRgba> spriteRgba3(frame + 0xc8);
         Pointer<SpriteRgba> spriteRgba4(frame + 0xcc);
         Pointer<ScreenRect> screenRect(frame + 0xd0);
-        Float y = asFloat(rect->y);
-        Float width = asFloat(rect->width);
-        Float height = asFloat(rect->height);
-        values[0] = rect->x;
-        values[1] = y.bits;
-        values[2] = width.bits;
-        values[3] = height.bits;
-        int n = values[0];
-        int y2 = values[1];
+        int x = rect->x;
+        int y = rect->y;
+        int width = rect->width;
+        int height = rect->height;
         int maxWhp = weapon->maxWhp;
         int dispVolumeForFloat = GetDispVolumeForFloat(weapon->whp);
         int weaponMaxExp = GetWeaponMaxExp(weapon);
@@ -53,7 +47,7 @@ namespace dc::game
             weaponMaxExp = 99;
         int n2 = abs2 * 33;
         uint32_t w = n2 * 3 / weaponMaxExp;
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(values[0], y2, maxWhp, 8), Rect(256, 112, 8, 8), alpha);
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(x, y, maxWhp, 8), Rect(256, 112, 8, 8), alpha);
         if (!world().wepDamageStarted)
         {
             world().wepDamageFrame = 0;
@@ -67,29 +61,28 @@ namespace dc::game
             if (world().wepDamageFrame >= 0xf4241)
                 world().wepDamageFrame = 0;
         }
-        MGFillBox(Rect(values[0] << 4, ((y2 - 1) >> 1) << 4, (maxWhp + 1) << 4, 80), 79, 79, 79, alpha & 255);
+        MGFillBox(Rect(x << 4, ((y - 1) >> 1) << 4, (maxWhp + 1) << 4, 80), 79, 79, 79, alpha & 255);
         memcpy(spriteRgba, GetGradationColorInfo2(25), 16);
         spriteRgba4->alpha = alpha;
         spriteRgba3->alpha = alpha;
         spriteRgba2->alpha = alpha;
         spriteRgba->alpha = alpha;
-        DrawMenuColorGradation(Rect(values[0], y2, dispVolumeForFloat, 8), spriteRgba, spriteRgba2, spriteRgba3, spriteRgba4);
-        int y3 = y2 + values[3];
+        DrawMenuColorGradation(Rect(x, y, dispVolumeForFloat, 8), spriteRgba, spriteRgba2, spriteRgba3, spriteRgba4);
+        int y3 = y + height;
         copyBytes(screenRect, 0x293020, 16);
-        int penX = n + values[2];
+        int penX = x + width;
         DrawMenuNumber(maxWhp, penX, y3, world().wepStatusTexture, screenRect, 1, alpha);
         DrawMenu2DSprite(world().wepStatusTexture, Rect(penX - 32, y3, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
         DrawMenuNumber(dispVolumeForFloat, penX - 32, y3, world().wepStatusTexture, screenRect, 1, alpha);
-        values[1] += 20;
-        int y4 = values[1];
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(values[0], y4, w, 8), Rect(256, 120, 8, 8), alpha);
+        int y4 = y + 20;
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(x, y4, w, 8), Rect(256, 120, 8, 8), alpha);
         int numberKeta = GetNumberKeta(weaponMaxExp);
-        int y5 = y4 + values[3];
-        int penX2 = values[0] + numberKeta * 24;
+        int y5 = y4 + height;
+        int penX2 = x + numberKeta * 24;
         DrawMenuNumber(weaponMaxExp, penX2, y5, world().wepStatusTexture, screenRect, 1, alpha);
-        int x = penX2 - (numberKeta << 4);
-        DrawMenu2DSprite(world().wepStatusTexture, Rect(x, y5, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
-        DrawMenuNumber(abs2, x, y5, world().wepStatusTexture, screenRect, 1, alpha);
+        int slashX = penX2 - (numberKeta << 4);
+        DrawMenu2DSprite(world().wepStatusTexture, Rect(slashX, y5, 12, 11), Rect(screenRect->x + 120, screenRect->y, 12, 12), alpha);
+        DrawMenuNumber(abs2, slashX, y5, world().wepStatusTexture, screenRect, 1, alpha);
     }
 
     // void DrawWeaponSelectDialog(int x, int y, int alpha): the weapon picked's panel at (x, y) (shaken by 2 while

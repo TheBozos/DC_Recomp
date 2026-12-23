@@ -169,11 +169,11 @@ namespace dc::game
             return;
         for (int i2 = 0; turn(i2 < 4); i2++)
         {
-            *(vector + i2).as<uint32_t>() = *args[i];
-            *Pointer<uint32_t>(i2 * 16 + (frame + 0) + 100) = *args[i + 1];
-            *Pointer<uint32_t>(i2 * 16 + (frame + 0) + 104) = *args[i + 2];
+            vector[i2].x.bits = *args[i];
+            vector[i2].y.bits = *args[i + 1];
+            vector[i2].z.bits = *args[i + 2];
             i += 3;
-            *Pointer<uint32_t>(i2 * 16 + (frame + 0) + 108) = kOne;
+            vector[i2].w.bits = kOne;
         }
         vector->w = 0.0f;
         CBound_SetDir3(operator_new2, frame2, vector2, vector3, vector, asFloat(values[0]), asFloat(values[1]));

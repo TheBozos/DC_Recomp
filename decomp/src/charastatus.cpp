@@ -78,8 +78,8 @@ namespace dc::game
         {
             if (bytes[i] && w.itemNaviFrame % 60 < 30)
             {
-                int x = *Pointer<int16_t>(i * 4 + (frame + 0) + 144);
-                int y = *Pointer<int16_t>(i * 4 + (frame + 0) + 146);
+                int x = values[i * 2];
+                int y = values[i * 2 + 1];
                 *intRect = {216, 0, 40, 20};
                 int i2 = 0;
                 while (turn(i2 < 2))

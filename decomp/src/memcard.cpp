@@ -653,7 +653,7 @@ namespace dc::game
         sceMcOpen(self->port, 1, 0x29e660 /* "test" */, 514);
         sceMcSync(0, bytes2, mcSyncResult);
         self->fd = mcSyncResult->result;
-        sceMcWrite(self->fd, bytes.address, (GlobalDataBuffer + (GlobalDataBuffer + 0x219700).address).address);
+        sceMcWrite(self->fd, bytes.address, 0x76f800);
         sceMcSync(0, bytes2, mcSyncResult);
         sceMcFlush(self->fd);
         sceMcSync(0, bytes2, mcSyncResult);

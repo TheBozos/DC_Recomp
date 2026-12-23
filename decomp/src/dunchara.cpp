@@ -42,9 +42,9 @@ namespace dc::game
         else
             printf(0x1dc3150 /* "set eff sucsess !\n" */);
         if (w.dunStatus->chara == 5)
-            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[0], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
+            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[9], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
         if (w.dunStatus->chara == 3)
-            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[0], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
+            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[3], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
         w.dunShotEffect = CharaMainEffect;
     }
 

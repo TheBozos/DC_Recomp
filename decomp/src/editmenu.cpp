@@ -496,7 +496,7 @@ namespace dc::game
         if (editMenuMax == 6)
         {
             for (int i = 0; turn(i < editMenuMax); i++)
-                bytes2[i] = *Pointer<uint8_t>(i + (frame + 0) + 200);
+                bytes2[i] = values3.as<uint8_t>()[i];
         }
         for (int place = 0; turn(place < editMenuMax); place++)
         {
@@ -1035,8 +1035,8 @@ namespace dc::game
             int i2 = 0;
             if (place == world().editMenuMode - 9)
             {
-                n3 = *Pointer<int16_t>(place * 4 + (frame + 0) + 160);
-                y = *Pointer<int16_t>(place * 4 + (frame + 0) + 162);
+                n3 = values[place * 2];
+                y = values2[place * 2];
             }
             else
             {

@@ -919,14 +919,14 @@ namespace dc::game
                         RunEvent(130, MainCamera);
                     else if (EdPadDown(64, 1) && !EdCheckViewMode() && !w.edEventLock)
                     {
-                        Pointer<EdEventPoint> point2 = AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point;
+                        Pointer<EdEventPoint> point2 = g_EdMoveCharaInfo->eventParam.point;
                         if (point2->value24 > 0)
                         {
                             int edInitGotoInterior = EdInitGotoInterior(g_EdEventInfo, AddressOf(g_EdMoveCharaInfo, eventParam));
                             RunEvent(edInitGotoInterior, w.talkCamera);
                         }
                         else
-                            GotoInterior(AddressOf(point2, name), AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->partsObject, point2->side, AddressOf(g_EdMoveCharaInfo, eventParam), -1);
+                            GotoInterior(AddressOf(point2, name), g_EdMoveCharaInfo->eventParam.partsObject, point2->side, AddressOf(g_EdMoveCharaInfo, eventParam), -1);
                     }
                 }
             }

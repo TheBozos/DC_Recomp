@@ -72,22 +72,22 @@ namespace dc::game
             int titleBright = w.titleBright;
             Float f = Float(titleBright);
             if (asFloat(lightcolor[i * 4]) < f)
-                *Pointer<uint32_t>(i * 16 + (frame + 0) + 112) = f.bits;
+                color2.as<FVector>()[i].x = f;
             Float f2 = Float(titleBright);
             if (asFloat(lightcolor[i * 4 + 1]) < f2)
-                *Pointer<uint32_t>(i * 16 + (frame + 0) + 116) = f2.bits;
+                color2.as<FVector>()[i].y = f2;
             Float f3 = Float(titleBright);
             if (asFloat(lightcolor[i * 4 + 2]) < f3)
-                *Pointer<uint32_t>(i * 16 + (frame + 0) + 120) = f3.bits;
+                color2.as<FVector>()[i].z = f3;
             Float f4 = Float(titleBright);
-            if (asFloat(*Pointer<uint32_t>(i * 16 + (frame + 0) + 48)) < f4)
-                *Pointer<uint32_t>(i * 16 + (frame + 0) + 176) = f4.bits;
+            if (matrix.as<FVector>()[i].x < f4)
+                color3.as<FVector>()[i].x = f4;
             Float f5 = Float(titleBright);
-            if (asFloat(*Pointer<uint32_t>(i * 16 + (frame + 0) + 52)) < f5)
-                *Pointer<uint32_t>(i * 16 + (frame + 0) + 180) = f5.bits;
+            if (matrix.as<FVector>()[i].y < f5)
+                color3.as<FVector>()[i].y = f5;
             Float f6 = Float(titleBright);
-            if (asFloat(*Pointer<uint32_t>(i * 16 + (frame + 0) + 56)) < f6)
-                *Pointer<uint32_t>(i * 16 + (frame + 0) + 184) = f6.bits;
+            if (matrix.as<FVector>()[i].z < f6)
+                color3.as<FVector>()[i].z = f6;
             if (titleBright >= 3)
                 w.titleBright -= 2;
         }

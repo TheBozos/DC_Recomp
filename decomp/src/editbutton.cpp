@@ -281,13 +281,13 @@ namespace dc::game
         int entry = 0;
         while (eb_motion->entries[entry].motion >= 0)
         {
-            Float start = AddressOf(eb_motion, entries[entry]).as<EbMotionEntry>()->start;
-            if (time >= start && time < AddressOf(eb_motion, entries[entry]).as<EbMotionEntry>()->end)
+            Float start = eb_motion->entries[entry].start;
+            if (time >= start && time < eb_motion->entries[entry].end)
             {
-                eb_key[ebKeyCount].frame = fptosi(Float(eb_key[ebKeyCount].frame) + (time - start) / AddressOf(eb_motion, entries[entry]).as<EbMotionEntry>()->speed);
+                eb_key[ebKeyCount].frame = fptosi(Float(eb_key[ebKeyCount].frame) + (time - start) / eb_motion->entries[entry].speed);
                 break;
             }
-            eb_key[ebKeyCount].frame += AddressOf(eb_motion, entries[entry]).as<EbMotionEntry>()->frames;
+            eb_key[ebKeyCount].frame += eb_motion->entries[entry].frames;
             entry++;
             loopTurned();
         }

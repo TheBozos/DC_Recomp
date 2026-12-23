@@ -414,7 +414,7 @@ namespace dc::game
     // CSound::StopVoice(int): it calls sceSdRemote, printf.
     DC_FUNCTION(0x143bf0, "StopVoice__6CSoundFi", int, CSound_StopVoice, (int self, int a1))
     {
-        sceSdRemote(1, 32816, a1 | 5632, GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (g_currentDir + 383).address).address).address).address).address);
+        sceSdRemote(1, 32816, a1 | 5632, 0xffffff);
         return printf(0x2996d0 /* "voice completed Core=%d\n" */, a1);
     }
 

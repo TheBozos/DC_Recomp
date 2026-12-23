@@ -1,5 +1,5 @@
-// Dark Cloud decompilation: a routine in its native form, an ordinary C++ function (decomp/README.md, "The native
-// form"): parameters, locals and calls as in any program, no guest register and no label.
+// Dark Cloud decompilation: a routine in its native form, an ordinary C++ function (decomp/README.md, "A
+// routine"): parameters, locals and calls as in any program, no guest register and no label.
 //
 //   // int BtMiniChrSelect_Loop(): one frame of the character select; 1 once it closed.
 //   DC_FUNCTION(0x1d32d0, "BtMiniChrSelect_Loop__Fv", int, BtMiniChrSelect_Loop, ())

@@ -286,7 +286,7 @@ namespace dc::game
         {
             copyBlock(values, 0x292f60, 64, 16);
             int menuMode = w.menuMode;
-            w.battleMenuCommand = *Pointer<uint32_t>((w.battleMenuCursor << 2) + (menuMode * 32 + (frame + 0)) + 48);
+            w.battleMenuCommand = values[w.battleMenuCursor + menuMode * 8];
             commonMenuMes1().fitToText = 0;
             Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
             int chara2 = menuUserStatus->chara;
@@ -828,8 +828,8 @@ namespace dc::game
                 GetMenuIconPos(place, intVector);
             else if (place == w.battleMenuCursor)
             {
-                intVector[0] = *Pointer<uint32_t>(place * 8 + (frame + 0) + 160);
-                intVector[1] = *Pointer<uint32_t>(place * 8 + (frame + 0) + 164);
+                intVector[0] = values[place * 2];
+                intVector[1] = values[place * 2 + 1];
             }
             else
             {

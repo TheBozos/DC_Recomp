@@ -794,7 +794,7 @@ namespace dc::game
         mgRenderInfo().screen30 = 2048.0f;
         mgRenderInfo().screen31 = 2048.0f;
         mgRenderInfo().screen33 = 1.0f;
-        return (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + 0x1c1b00).address).address).address).address).address).address).address).address).address).address;
+        return 0x1c70000;
     }
 
     // MGSetProjection(float): it calls MGSetRenderInfo.

@@ -30,7 +30,6 @@ namespace dc::game
     DC_FUNCTION(0x230210, "PersonalBoardTagDraw__FiiiP8CTextureii", void, PersonalBoardTagDraw, (int chosen, int x, int y, Pointer<CTexture> tex, int offset2, int alpha))
     {
         Frame<0x200> frame;
-        Pointer<uint32_t> values(frame + 0xa0);
         Pointer<uint8_t> bytes(frame + 0xe0);
         Pointer<uint8_t> bytes2(frame + 0x100);
         Pointer<uint8_t> bytes3(frame + 0x120);
@@ -38,14 +37,14 @@ namespace dc::game
         Pointer<IntRect> intRect2(frame + 0x150);
         Pointer<IntRect> intRect3(frame + 0x1c0);
         Pointer<IntRect> intRect4(frame + 0x1d0);
-        values[0] = 128;
+        int shade = 128;
         int page = world().pbBoard->page;
         if (page != 2)
         {
             switch (page)
             {
             case 1:
-                values[0] = 64;
+                shade = 64;
                 [[fallthrough]];
             case 0:
             {
@@ -58,7 +57,7 @@ namespace dc::game
                         *intRect2 = {256, i * 48, 256, 48};
                         *intRect = {x, y - 46, 256, 47};
                         int vif1Packet = GetVif1Packet();
-                        int cellValue = uint8_t(values[0]);
+                        int cellValue = uint8_t(shade);
                         set2DSprite6(vif1Packet, tex, intRect, intRect2, cellValue, cellValue, cellValue, alpha & 255);
                     }
                     i2++;
@@ -82,9 +81,9 @@ namespace dc::game
                 *Pointer<uint32_t>(bytes3.address + 16) = f3.bits;
                 bytes3[20] = n4;
                 int menuLangFlag = GetMenuLangFlag();
-                int w = int8_t(*Pointer<uint8_t>(chosen + (menuLangFlag * 3 + (frame + 0)) + 224));
-                int x2 = int8_t(*Pointer<uint8_t>(chosen + (menuLangFlag * 3 + (frame + 0)) + 256));
-                int x3 = x + 18 + chosen * 68 + int8_t(*Pointer<uint8_t>(chosen + (menuLangFlag * 3 + (frame + 0)) + 288)) + offset2;
+                int w = int8_t(bytes[chosen + menuLangFlag * 3]);
+                int x2 = int8_t(bytes2[chosen + menuLangFlag * 3]);
+                int x3 = x + 18 + chosen * 68 + int8_t(bytes3[chosen + menuLangFlag * 3]) + offset2;
                 if (offset2)
                     return;
                 DrawMenu2DSprite(tex, Rect(x3, n + 1, w, 27), Rect(x2, 192, w, 28), alpha);
@@ -98,11 +97,11 @@ namespace dc::game
         if (!atoraVilTag)
             return;
         MenuTextureReload(int16_t(*atoraVilTag));
-        values[4] = 0;
+        bool last = false; // the chosen one, drawn over the others
         int i = 2;
         int atoraMaxVillage = GetAtoraMaxVillage();
         int n = 1;
-        values[8] = 0;
+        int drawn = 0;
         int n2 = y - 48;
         do
         {
@@ -115,9 +114,9 @@ namespace dc::game
             if (i == chosen)
             {
                 if (n == 1 && i == atoraMaxVillage)
-                    values[4] = 1;
+                    last = true;
                 else if (n == -1)
-                    values[4] = 1;
+                    last = true;
                 else if (n == 1)
                 {
                     n = -1;
@@ -125,24 +124,24 @@ namespace dc::game
                 }
             }
             int n3 = i - 3;
-            values[12] = x + n3 * 26;
-            if (values[4])
+            int tagX = x + n3 * 26;
+            if (last)
             {
                 DrawMenu2DSprite(world().atoraVilTag, Rect(x, y - 18, 256, 19), Rect(0, 144, 256, 20), alpha);
-                values[0] = 128;
+                shade = 128;
             }
             int i2 = n3 & 1;
             if (n3 < 0 && i2)
                 i2 -= 2;
             *intRect4 = {i2 * 96, (n3 >> 1) * 48, 96, 48};
-            *intRect3 = {values[12], n2 + 2, 96, 47};
+            *intRect3 = {tagX, n2 + 2, 96, 47};
             int vif1Packet = GetVif1Packet();
-            int cellValue = uint8_t(values[0]);
+            int cellValue = uint8_t(shade);
             set2DSprite6(vif1Packet, world().atoraVilTag, intRect3, intRect4, cellValue, cellValue, cellValue, alpha & 255);
-            if (values[4])
+            if (last)
                 break;
-            values[8]++;
-        } while (int(values[8]) < 7);
+            drawn++;
+        } while (drawn < 7);
         DrawMenu2DSprite(world().atoraVilName, Rect(x, y - 89, 256, 39), Rect(0, (chosen - 3) * 40, 256, 40), alpha);
     }
 

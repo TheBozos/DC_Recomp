@@ -1,9 +1,7 @@
-// Typed views (decomp/README.md, "Typed views"): records of the game's .bss that other code also reaches through a
-// pointer (passed to a routine, kept in another record), so their bytes cannot move into the native world. They stay
-// where they live, in their native block (core/record.cpp; else guest RAM), and each view names them: a struct laid
-// out as the original (its gaps kept as padding, every offset asserted), reached through Ptr at every access, so a
-// pointer access elsewhere and the view meet the same bytes. Each field has the type the routines' byte/half/word
-// accessors gave it (unsigned, its width). Generated and kept by tools/recview.py from a spec per record.
+// The game's records: every struct the sources use, laid out as the original's (each size and offset asserted), by the
+// symbols' names where the game has one. They stay where the game has them, in their native block (core/record.cpp;
+// else guest RAM), because other code also reaches them through pointers. A record at a fixed address has a function
+// that gives it (shopMenu()); the others are reached through Pointer<T> (game.h).
 #pragma once
 
 #include "dc/decomp/guest.h"
@@ -83,7 +81,7 @@ namespace dc::decomp
     // An object's bytes in one place: all in a native block's home (or the blocks after it, one after the other), or
     // all in guest RAM; null when it lies across a native region's end, part native and part guest (its fields are then
     // looked up one by one). Only the region's whole host pages move, so where its ends fall depends on guest RAM's host
-    // alignment: the views of objects near one take this path (tools/recview.py).
+    // alignment: the views of objects near one take this path.
     inline uint8_t *viewWhole(uint8_t *ram, uint32_t address, uint32_t size)
     {
         if (uint8_t *p = nativeAt(address, size))
@@ -93,23 +91,14 @@ namespace dc::decomp
         return nullptr;
     }
 
-    // A member of an object of a view's type (T: its name in dc::decomp) at any guest address (a method's this, a
-    // pointer the code holds): the member's own bytes, through Ptr as a byte/half/word/dword access there is, typed as
-    // the member (tools/memview.py).
-#define DC_FIELD(T, f, ram, addr)                                                                                      \
-    (*::dc::decomp::Ptr<std::remove_reference_t<decltype(::dc::decomp::T::f)>>{                                          \
-        (ram), static_cast<uint32_t>((addr) + offsetof(::dc::decomp::T, f))})
-    // The same member reached at its own address as the original forms it (a register pointing inside the object plus an
-    // offset: tools/memflow.py): the address unchanged, the member named and typed.
+    // A member reached at its own address, as the original forms it (a pointer inside the object plus an offset): the
+    // address unchanged, the member typed. game.h's Member() and Element().
 #define DC_MEMBER(T, f, ram, addr) \
     (*::dc::decomp::Ptr<std::remove_reference_t<decltype(::dc::decomp::T::f)>>{(ram), static_cast<uint32_t>(addr)})
-    // An element of an array member, at an index the text doesn't show (the address a register holds: the array's
-    // start plus an index times the element's size, tools/memflow.py), the address unchanged.
+    // An element of an array member, the same way: at an index the text doesn't show.
 #define DC_ELEMENT(T, f, ram, addr) \
     (*::dc::decomp::Ptr<std::remove_extent_t<decltype(::dc::decomp::T::f)>>{(ram), static_cast<uint32_t>(addr)})
 
-    // <views>
-    // <view FVector>
     // The program's 16-byte float vectors (sceVu0FVECTOR: x, y, z, w) at fixed addresses: a typed view.
     struct FVector
     {
@@ -233,9 +222,7 @@ namespace dc::decomp
     // the character's fixed rotation, the town walk's copy (fix_chara_rot in editin)
     constexpr uint32_t kEditInFixCharaRot = 0x1D4D5E0;
     inline FVector &editInFixCharaRot(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kEditInFixCharaRot}; }
-    // </view FVector>
 
-    // <view MgRenderInfo>
     // The renderer's state (mgRenderInfo, 0x1C75520..0x1C75870 in .bss; the MG* routines): a typed view.
     struct MgRenderInfo
     {
@@ -455,9 +442,7 @@ namespace dc::decomp
             return {*reinterpret_cast<Float *>(p + 0x0), *reinterpret_cast<Float *>(p + 0x98), *reinterpret_cast<Float *>(p + 0xA8), *reinterpret_cast<Float *>(p + 0xB8), *reinterpret_cast<Float *>(p + 0x150), *reinterpret_cast<Float *>(p + 0x154), *reinterpret_cast<Float *>(p + 0x158), *reinterpret_cast<Float *>(p + 0x190), *reinterpret_cast<Float *>(p + 0x194), *reinterpret_cast<Float *>(p + 0x198), *reinterpret_cast<Float *>(p + 0x1A0), *reinterpret_cast<Float *>(p + 0x1A4), *reinterpret_cast<Float *>(p + 0x1A8), *reinterpret_cast<Float *>(p + 0x1B0), *reinterpret_cast<Float *>(p + 0x1B4), *reinterpret_cast<Float *>(p + 0x1B8), *reinterpret_cast<Float *>(p + 0x1C0), *reinterpret_cast<Float *>(p + 0x1C4), *reinterpret_cast<Float *>(p + 0x1C8), *reinterpret_cast<Float *>(p + 0x1D0), *reinterpret_cast<Float *>(p + 0x1D4), *reinterpret_cast<Float *>(p + 0x1D8), *reinterpret_cast<Float *>(p + 0x1E0), *reinterpret_cast<Float *>(p + 0x1E4), *reinterpret_cast<Float *>(p + 0x1E8), *reinterpret_cast<uint32_t *>(p + 0x1EC), *reinterpret_cast<Float *>(p + 0x200), *reinterpret_cast<Float *>(p + 0x204), *reinterpret_cast<Float *>(p + 0x210), *reinterpret_cast<Float *>(p + 0x214), *reinterpret_cast<uint32_t *>(p + 0x218), *reinterpret_cast<Float *>(p + 0x21C), *reinterpret_cast<uint32_t *>(p + 0x220), *reinterpret_cast<uint32_t *>(p + 0x224), *reinterpret_cast<uint32_t *>(p + 0x228), *reinterpret_cast<Float *>(p + 0x22C), *reinterpret_cast<Float *>(p + 0x270), *reinterpret_cast<Float *>(p + 0x284), *reinterpret_cast<Float *>(p + 0x298), *reinterpret_cast<Float *>(p + 0x2A0), *reinterpret_cast<Float *>(p + 0x2A4), *reinterpret_cast<Float *>(p + 0x2A8), *reinterpret_cast<Float *>(p + 0x2AC), *reinterpret_cast<uint32_t *>(p + 0x310), *reinterpret_cast<uint32_t *>(p + 0x314), *reinterpret_cast<uint32_t *>(p + 0x318), *reinterpret_cast<uint32_t *>(p + 0x31C), *reinterpret_cast<uint32_t *>(p + 0x320), *reinterpret_cast<uint32_t *>(p + 0x324), *reinterpret_cast<Float *>(p + 0x328), *reinterpret_cast<Float *>(p + 0x32C), *reinterpret_cast<Float *>(p + 0x330), *reinterpret_cast<Float *>(p + 0x334), *reinterpret_cast<int8_t *>(p + 0x338), *reinterpret_cast<int8_t *>(p + 0x339), *reinterpret_cast<int8_t *>(p + 0x33A), *reinterpret_cast<uint32_t *>(p + 0x33C), *reinterpret_cast<uint32_t *>(p + 0x340)};
         return {*Ptr<Float>{ram, o + 0x0}, *Ptr<Float>{ram, o + 0x98}, *Ptr<Float>{ram, o + 0xA8}, *Ptr<Float>{ram, o + 0xB8}, *Ptr<Float>{ram, o + 0x150}, *Ptr<Float>{ram, o + 0x154}, *Ptr<Float>{ram, o + 0x158}, *Ptr<Float>{ram, o + 0x190}, *Ptr<Float>{ram, o + 0x194}, *Ptr<Float>{ram, o + 0x198}, *Ptr<Float>{ram, o + 0x1A0}, *Ptr<Float>{ram, o + 0x1A4}, *Ptr<Float>{ram, o + 0x1A8}, *Ptr<Float>{ram, o + 0x1B0}, *Ptr<Float>{ram, o + 0x1B4}, *Ptr<Float>{ram, o + 0x1B8}, *Ptr<Float>{ram, o + 0x1C0}, *Ptr<Float>{ram, o + 0x1C4}, *Ptr<Float>{ram, o + 0x1C8}, *Ptr<Float>{ram, o + 0x1D0}, *Ptr<Float>{ram, o + 0x1D4}, *Ptr<Float>{ram, o + 0x1D8}, *Ptr<Float>{ram, o + 0x1E0}, *Ptr<Float>{ram, o + 0x1E4}, *Ptr<Float>{ram, o + 0x1E8}, *Ptr<uint32_t>{ram, o + 0x1EC}, *Ptr<Float>{ram, o + 0x200}, *Ptr<Float>{ram, o + 0x204}, *Ptr<Float>{ram, o + 0x210}, *Ptr<Float>{ram, o + 0x214}, *Ptr<uint32_t>{ram, o + 0x218}, *Ptr<Float>{ram, o + 0x21C}, *Ptr<uint32_t>{ram, o + 0x220}, *Ptr<uint32_t>{ram, o + 0x224}, *Ptr<uint32_t>{ram, o + 0x228}, *Ptr<Float>{ram, o + 0x22C}, *Ptr<Float>{ram, o + 0x270}, *Ptr<Float>{ram, o + 0x284}, *Ptr<Float>{ram, o + 0x298}, *Ptr<Float>{ram, o + 0x2A0}, *Ptr<Float>{ram, o + 0x2A4}, *Ptr<Float>{ram, o + 0x2A8}, *Ptr<Float>{ram, o + 0x2AC}, *Ptr<uint32_t>{ram, o + 0x310}, *Ptr<uint32_t>{ram, o + 0x314}, *Ptr<uint32_t>{ram, o + 0x318}, *Ptr<uint32_t>{ram, o + 0x31C}, *Ptr<uint32_t>{ram, o + 0x320}, *Ptr<uint32_t>{ram, o + 0x324}, *Ptr<Float>{ram, o + 0x328}, *Ptr<Float>{ram, o + 0x32C}, *Ptr<Float>{ram, o + 0x330}, *Ptr<Float>{ram, o + 0x334}, *Ptr<int8_t>{ram, o + 0x338}, *Ptr<int8_t>{ram, o + 0x339}, *Ptr<int8_t>{ram, o + 0x33A}, *Ptr<uint32_t>{ram, o + 0x33C}, *Ptr<uint32_t>{ram, o + 0x340}};
     }
-    // </view MgRenderInfo>
 
-    // <view ShopMenu>
     // The item shop's menu state (ShopMenu, 0x1D900D0..0x1D90278 in .bss; src/itemshop.cpp, src/shopdraw.cpp): a typed view.
     struct ShopMenu
     {
@@ -532,9 +517,7 @@ namespace dc::decomp
     static_assert(offsetof(ShopMenu, idleFrames) == 0x1A4);
     constexpr uint32_t kShopMenu = 0x1D900D0;
     inline ShopMenu &shopMenu(uint8_t *ram = g_machine.ram) { return *Ptr<ShopMenu>{ram, kShopMenu}; }
-    // </view ShopMenu>
 
-    // <view IconPlace>
     // A menu icon's place (8 bytes: MenuIconPos's six, BtlMenuIconPos's eight).
     struct IconPlace
     {
@@ -544,9 +527,7 @@ namespace dc::decomp
     static_assert(sizeof(IconPlace) == 0x8);
     static_assert(offsetof(IconPlace, x) == 0x0);
     static_assert(offsetof(IconPlace, y) == 0x4);
-    // </view IconPlace>
 
-    // <view ChangeMenu>
     // The dungeon's quick character change menu (ChangeMenu, 0x1DA8D30..0x1DA8D90 in .bss; src/charachange.cpp): a typed view.
     struct ChangeMenu
     {
@@ -586,9 +567,7 @@ namespace dc::decomp
     static_assert(offsetof(ChangeMenu, itemFlag) == 0x5C);
     constexpr uint32_t kChangeMenu = 0x1DA8D30;
     inline ChangeMenu &changeMenu(uint8_t *ram = g_machine.ram) { return *Ptr<ChangeMenu>{ram, kChangeMenu}; }
-    // </view ChangeMenu>
 
-    // <view WepMenu>
     // The weapon menu's state (WepMenu, 0x1D9EA70..0x1D9EBEC in .bss; src/weaponmenu.cpp, mainmenu.cpp, wepdamage.cpp), with the personal board embedded at 0x1D9EA84: a typed view.
     struct WepMenu
     {
@@ -640,9 +619,7 @@ namespace dc::decomp
     static_assert(offsetof(WepMenu, row) == 0x179);
     constexpr uint32_t kWepMenu = 0x1D9EA70;
     inline WepMenu &wepMenu(uint8_t *ram = g_machine.ram) { return *Ptr<WepMenu>{ram, kWepMenu}; }
-    // </view WepMenu>
 
-    // <view ItemMenuMode>
     // The item menu's state (ItemMenuMode, 0x1D9EBF0..0x1D9ED78 in .bss; src/itemmenu.cpp, saveusers.cpp, trushitem.cpp, weaponmenu.cpp), with the personal board embedded at 0x1D9EC10: a typed view.
     struct ItemMenuMode
     {
@@ -707,9 +684,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMode, nowEquipNumber) == 0x186);
     constexpr uint32_t kItemMenuMode = 0x1D9EBF0;
     inline ItemMenuMode &itemMenuMode(uint8_t *ram = g_machine.ram) { return *Ptr<ItemMenuMode>{ram, kItemMenuMode}; }
-    // </view ItemMenuMode>
 
-    // <view BtObjHandle>
     // One of the dungeon script's object handles (12 bytes, 32 at 0x1D56800 in .bss, after BtEventInfo: GetObjHDL's
     // result, or 0 past 31; cleared at the event's start; _GET_NPC_OBJHDL points one at a floor NPC).
     struct BtObjHandle
@@ -723,9 +698,7 @@ namespace dc::decomp
     static_assert(offsetof(BtObjHandle, npc) == 0x4);
     static_assert(offsetof(BtObjHandle, kind) == 0x8);
     constexpr uint32_t kBtObjHandles = 0x1D56800; // 32 of them
-    // </view BtObjHandle>
 
-    // <view BtEventInfo>
     // The dungeon's event state (BtEventInfo, 0x1D56740..0x1D56800 in .bss; src/btsystemscript.cpp, dunmove.cpp, dunmain.cpp, btmini.cpp, dungeonmap.cpp, savescript.cpp): the event's place, the script's requests and their results; a typed view.
     struct BtEventInfo
     {
@@ -796,9 +769,7 @@ namespace dc::decomp
     static_assert(offsetof(BtEventInfo, noStatusRecover) == 0xB8);
     constexpr uint32_t kBtEventInfo = 0x1D56740;
     inline BtEventInfo &btEventInfo(uint8_t *ram = g_machine.ram) { return *Ptr<BtEventInfo>{ram, kBtEventInfo}; }
-    // </view BtEventInfo>
 
-    // <view EdEventInfo>
     // The town's event state (EdEventInfo, 0x1D3D1D0..0x1D3D620 in .bss; src/edevent.cpp, edrun.cpp, editmain.cpp, editdraw.cpp, editin.cpp, ...): the event run, its cameras, characters, windows, lights and results; a typed view.
     struct EdEventInfo
     {
@@ -956,9 +927,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, exitCode) == 0x44C);
     constexpr uint32_t kEdEventInfo = 0x1D3D1D0;
     inline EdEventInfo &edEventInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EdEventInfo>{ram, kEdEventInfo}; }
-    // </view EdEventInfo>
 
-    // <view DngMessMan>
     // The dungeon's message manager (CDngMessageMan, 0x1EA7690..0x1EA76B8 in .bss; src/dunbattle.cpp, dunmain.cpp, dunmove.cpp, monstorunit.cpp, wepdamage.cpp): a typed view.
     struct DngMessMan
     {
@@ -987,9 +956,7 @@ namespace dc::decomp
     // the dungeon's one message manager (item pickup/exchange messages and the like)
     constexpr uint32_t kDngMessMan = 0x1EA7690; // in the dungeon overlay
     inline DngMessMan &dngMessMan(uint8_t *ram = g_machine.ram) { return *Ptr<DngMessMan>{ram, kDngMessMan}; }
-    // </view DngMessMan>
 
-    // <view MidiState>
     // The sound library's MIDI state (midi_state, 0x1CE8240..0x1CE8640 in .bss; src/csound.cpp, motion.cpp): eight sound banks of 0x80 bytes and the channels' fades: a typed view.
     struct MidiState
     {
@@ -1225,7 +1192,6 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<int32_t *>(p + 0x58), *reinterpret_cast<uint32_t *>(p + 0x5C), *reinterpret_cast<int32_t *>(p + 0x60), *reinterpret_cast<Float *>(p + 0x64), *reinterpret_cast<Float *>(p + 0x68), *reinterpret_cast<uint32_t *>(p + 0x80), *reinterpret_cast<uint32_t *>(p + 0x84), *reinterpret_cast<int32_t *>(p + 0xD8), *reinterpret_cast<uint32_t *>(p + 0xEC), *reinterpret_cast<int32_t *>(p + 0xF0), *reinterpret_cast<Float *>(p + 0xF4), *reinterpret_cast<Float *>(p + 0xF8), *reinterpret_cast<uint32_t *>(p + 0x100), *reinterpret_cast<uint32_t *>(p + 0x104), *reinterpret_cast<int32_t *>(p + 0x158), *reinterpret_cast<uint32_t *>(p + 0x15C), *reinterpret_cast<int32_t *>(p + 0x160), *reinterpret_cast<Float *>(p + 0x164), *reinterpret_cast<Float *>(p + 0x168), *reinterpret_cast<uint32_t *>(p + 0x180), *reinterpret_cast<uint32_t *>(p + 0x184), *reinterpret_cast<int32_t *>(p + 0x1D8), *reinterpret_cast<uint32_t *>(p + 0x1EC), *reinterpret_cast<int32_t *>(p + 0x1F0), *reinterpret_cast<Float *>(p + 0x1F4), *reinterpret_cast<Float *>(p + 0x1F8), *reinterpret_cast<uint32_t *>(p + 0x200), *reinterpret_cast<int32_t *>(p + 0x204), *reinterpret_cast<int32_t *>(p + 0x258), *reinterpret_cast<uint32_t *>(p + 0x25C), *reinterpret_cast<int32_t *>(p + 0x260), *reinterpret_cast<Float *>(p + 0x264), *reinterpret_cast<Float *>(p + 0x268), *reinterpret_cast<uint32_t *>(p + 0x26C), *reinterpret_cast<int32_t *>(p + 0x270), *reinterpret_cast<Float *>(p + 0x274), *reinterpret_cast<Float *>(p + 0x278), *reinterpret_cast<uint32_t *>(p + 0x280), *reinterpret_cast<uint32_t *>(p + 0x284), *reinterpret_cast<int32_t *>(p + 0x2D8), *reinterpret_cast<uint32_t *>(p + 0x2EC), *reinterpret_cast<int32_t *>(p + 0x2F0), *reinterpret_cast<Float *>(p + 0x2F4), *reinterpret_cast<Float *>(p + 0x2F8), *reinterpret_cast<uint32_t *>(p + 0x300), *reinterpret_cast<uint32_t *>(p + 0x304), *reinterpret_cast<int32_t *>(p + 0x358), *reinterpret_cast<uint32_t *>(p + 0x36C), *reinterpret_cast<int32_t *>(p + 0x370), *reinterpret_cast<Float *>(p + 0x374), *reinterpret_cast<Float *>(p + 0x378), *reinterpret_cast<uint32_t *>(p + 0x380), *reinterpret_cast<uint32_t *>(p + 0x384), *reinterpret_cast<int32_t *>(p + 0x3D8), *reinterpret_cast<uint32_t *>(p + 0x3EC), *reinterpret_cast<int32_t *>(p + 0x3F0), *reinterpret_cast<Float *>(p + 0x3F4), *reinterpret_cast<Float *>(p + 0x3F8)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<int32_t>{ram, o + 0x58}, *Ptr<uint32_t>{ram, o + 0x5C}, *Ptr<int32_t>{ram, o + 0x60}, *Ptr<Float>{ram, o + 0x64}, *Ptr<Float>{ram, o + 0x68}, *Ptr<uint32_t>{ram, o + 0x80}, *Ptr<uint32_t>{ram, o + 0x84}, *Ptr<int32_t>{ram, o + 0xD8}, *Ptr<uint32_t>{ram, o + 0xEC}, *Ptr<int32_t>{ram, o + 0xF0}, *Ptr<Float>{ram, o + 0xF4}, *Ptr<Float>{ram, o + 0xF8}, *Ptr<uint32_t>{ram, o + 0x100}, *Ptr<uint32_t>{ram, o + 0x104}, *Ptr<int32_t>{ram, o + 0x158}, *Ptr<uint32_t>{ram, o + 0x15C}, *Ptr<int32_t>{ram, o + 0x160}, *Ptr<Float>{ram, o + 0x164}, *Ptr<Float>{ram, o + 0x168}, *Ptr<uint32_t>{ram, o + 0x180}, *Ptr<uint32_t>{ram, o + 0x184}, *Ptr<int32_t>{ram, o + 0x1D8}, *Ptr<uint32_t>{ram, o + 0x1EC}, *Ptr<int32_t>{ram, o + 0x1F0}, *Ptr<Float>{ram, o + 0x1F4}, *Ptr<Float>{ram, o + 0x1F8}, *Ptr<uint32_t>{ram, o + 0x200}, *Ptr<int32_t>{ram, o + 0x204}, *Ptr<int32_t>{ram, o + 0x258}, *Ptr<uint32_t>{ram, o + 0x25C}, *Ptr<int32_t>{ram, o + 0x260}, *Ptr<Float>{ram, o + 0x264}, *Ptr<Float>{ram, o + 0x268}, *Ptr<uint32_t>{ram, o + 0x26C}, *Ptr<int32_t>{ram, o + 0x270}, *Ptr<Float>{ram, o + 0x274}, *Ptr<Float>{ram, o + 0x278}, *Ptr<uint32_t>{ram, o + 0x280}, *Ptr<uint32_t>{ram, o + 0x284}, *Ptr<int32_t>{ram, o + 0x2D8}, *Ptr<uint32_t>{ram, o + 0x2EC}, *Ptr<int32_t>{ram, o + 0x2F0}, *Ptr<Float>{ram, o + 0x2F4}, *Ptr<Float>{ram, o + 0x2F8}, *Ptr<uint32_t>{ram, o + 0x300}, *Ptr<uint32_t>{ram, o + 0x304}, *Ptr<int32_t>{ram, o + 0x358}, *Ptr<uint32_t>{ram, o + 0x36C}, *Ptr<int32_t>{ram, o + 0x370}, *Ptr<Float>{ram, o + 0x374}, *Ptr<Float>{ram, o + 0x378}, *Ptr<uint32_t>{ram, o + 0x380}, *Ptr<uint32_t>{ram, o + 0x384}, *Ptr<int32_t>{ram, o + 0x3D8}, *Ptr<uint32_t>{ram, o + 0x3EC}, *Ptr<int32_t>{ram, o + 0x3F0}, *Ptr<Float>{ram, o + 0x3F4}, *Ptr<Float>{ram, o + 0x3F8}};
     }
-    // </view MidiState>
 
     // An entry of a message window's size table (8 bytes; ClsMes's 700 from + 0xC4: InitMesWinTbl clears them,
     // SetMesWinTbl adds one, State reads them back): a typed view.
@@ -1252,7 +1218,6 @@ namespace dc::decomp
     static_assert(sizeof(MesLinePos) == 0x8);
     static_assert(offsetof(MesLinePos, x) == 0x0);
     static_assert(offsetof(MesLinePos, y) == 0x4);
-    // <view ClsMes>
     // The message window class ClsMes (6072 bytes an object; 19 instances in the .bss: the system message, the town editor's, the menus', the dungeon's and the battle events'; src/clsmes.cpp): a typed view.
     struct ClsMes
     {
@@ -1486,9 +1451,7 @@ namespace dc::decomp
     // the opening's subtitle message window
     constexpr uint32_t kOpMes1 = 0x1E0CDF0; // in the title overlay
     inline ClsMes &opMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kOpMes1}; }
-    // </view ClsMes>
 
-    // <view BtActStatus>
     // The dungeon's battle and action state (BtActStatus, 0x1DC4480..0x1DC45D0 in the dungeon overlay's .bss; src/btmini.cpp, btstatus.cpp, btsystemscript.cpp, charachange.cpp, charakeys.cpp, dunbattle.cpp, dunmain.cpp, dunmove.cpp and others): a typed view.
     struct BtActStatus
     {
@@ -1729,9 +1692,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<int32_t *>(p + 0x4), *reinterpret_cast<int32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<int32_t *>(p + 0x18), *reinterpret_cast<Float *>(p + 0x1C), *reinterpret_cast<int32_t *>(p + 0x20), *reinterpret_cast<uint32_t *>(p + 0x24), *reinterpret_cast<uint32_t *>(p + 0x28), *reinterpret_cast<Float *>(p + 0x30), *reinterpret_cast<Float *>(p + 0x34), *reinterpret_cast<Float *>(p + 0x38), *reinterpret_cast<uint32_t *>(p + 0x40), *reinterpret_cast<Float *>(p + 0x44), *reinterpret_cast<Float *>(p + 0x48), *reinterpret_cast<uint32_t *>(p + 0x4C), *reinterpret_cast<uint32_t *>(p + 0x54), *reinterpret_cast<uint32_t *>(p + 0x58), *reinterpret_cast<uint32_t *>(p + 0x5C), *reinterpret_cast<uint32_t *>(p + 0x60), *reinterpret_cast<int16_t *>(p + 0x64), *reinterpret_cast<uint16_t *>(p + 0x66), *reinterpret_cast<uint32_t *>(p + 0x68), *reinterpret_cast<uint32_t *>(p + 0x6C), *reinterpret_cast<uint32_t *>(p + 0x70), *reinterpret_cast<Float *>(p + 0x80), *reinterpret_cast<Float *>(p + 0x84), *reinterpret_cast<Float *>(p + 0x88), *reinterpret_cast<int16_t *>(p + 0x90), *reinterpret_cast<int16_t *>(p + 0x92), *reinterpret_cast<int16_t *>(p + 0x94), *reinterpret_cast<uint32_t *>(p + 0x98), *reinterpret_cast<uint32_t *>(p + 0x9C), *reinterpret_cast<uint32_t *>(p + 0xA0), *reinterpret_cast<uint32_t *>(p + 0xA4), *reinterpret_cast<int32_t *>(p + 0xA8), *reinterpret_cast<Float *>(p + 0xB4), *reinterpret_cast<Float *>(p + 0xB8), *reinterpret_cast<Float *>(p + 0xBC), *reinterpret_cast<Float *>(p + 0xC0), *reinterpret_cast<uint32_t *>(p + 0xC4), *reinterpret_cast<Float *>(p + 0xC8), *reinterpret_cast<uint32_t *>(p + 0xCC), *reinterpret_cast<Float *>(p + 0xD0), *reinterpret_cast<Float *>(p + 0xD4), *reinterpret_cast<Float *>(p + 0xD8), *reinterpret_cast<int32_t *>(p + 0xE0), *reinterpret_cast<uint32_t *>(p + 0xE4), *reinterpret_cast<uint32_t *>(p + 0xE8), *reinterpret_cast<uint32_t *>(p + 0xF0), *reinterpret_cast<Float *>(p + 0xF4), *reinterpret_cast<uint32_t *>(p + 0xF8), *reinterpret_cast<Float *>(p + 0x100), *reinterpret_cast<Float *>(p + 0x104), *reinterpret_cast<Float *>(p + 0x108), *reinterpret_cast<Float *>(p + 0x10C), *reinterpret_cast<Float *>(p + 0x110), *reinterpret_cast<Float *>(p + 0x114), *reinterpret_cast<Float *>(p + 0x118), *reinterpret_cast<Float *>(p + 0x11C), *reinterpret_cast<Float *>(p + 0x120), *reinterpret_cast<int32_t *>(p + 0x124), *reinterpret_cast<int32_t *>(p + 0x128), *reinterpret_cast<int16_t *>(p + 0x144), *reinterpret_cast<int16_t *>(p + 0x146), *reinterpret_cast<int16_t *>(p + 0x148), *reinterpret_cast<int16_t *>(p + 0x14A), *reinterpret_cast<int16_t *>(p + 0x14C)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<int32_t>{ram, o + 0x4}, *Ptr<int32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<int32_t>{ram, o + 0x18}, *Ptr<Float>{ram, o + 0x1C}, *Ptr<int32_t>{ram, o + 0x20}, *Ptr<uint32_t>{ram, o + 0x24}, *Ptr<uint32_t>{ram, o + 0x28}, *Ptr<Float>{ram, o + 0x30}, *Ptr<Float>{ram, o + 0x34}, *Ptr<Float>{ram, o + 0x38}, *Ptr<uint32_t>{ram, o + 0x40}, *Ptr<Float>{ram, o + 0x44}, *Ptr<Float>{ram, o + 0x48}, *Ptr<uint32_t>{ram, o + 0x4C}, *Ptr<uint32_t>{ram, o + 0x54}, *Ptr<uint32_t>{ram, o + 0x58}, *Ptr<uint32_t>{ram, o + 0x5C}, *Ptr<uint32_t>{ram, o + 0x60}, *Ptr<int16_t>{ram, o + 0x64}, *Ptr<uint16_t>{ram, o + 0x66}, *Ptr<uint32_t>{ram, o + 0x68}, *Ptr<uint32_t>{ram, o + 0x6C}, *Ptr<uint32_t>{ram, o + 0x70}, *Ptr<Float>{ram, o + 0x80}, *Ptr<Float>{ram, o + 0x84}, *Ptr<Float>{ram, o + 0x88}, *Ptr<int16_t>{ram, o + 0x90}, *Ptr<int16_t>{ram, o + 0x92}, *Ptr<int16_t>{ram, o + 0x94}, *Ptr<uint32_t>{ram, o + 0x98}, *Ptr<uint32_t>{ram, o + 0x9C}, *Ptr<uint32_t>{ram, o + 0xA0}, *Ptr<uint32_t>{ram, o + 0xA4}, *Ptr<int32_t>{ram, o + 0xA8}, *Ptr<Float>{ram, o + 0xB4}, *Ptr<Float>{ram, o + 0xB8}, *Ptr<Float>{ram, o + 0xBC}, *Ptr<Float>{ram, o + 0xC0}, *Ptr<uint32_t>{ram, o + 0xC4}, *Ptr<Float>{ram, o + 0xC8}, *Ptr<uint32_t>{ram, o + 0xCC}, *Ptr<Float>{ram, o + 0xD0}, *Ptr<Float>{ram, o + 0xD4}, *Ptr<Float>{ram, o + 0xD8}, *Ptr<int32_t>{ram, o + 0xE0}, *Ptr<uint32_t>{ram, o + 0xE4}, *Ptr<uint32_t>{ram, o + 0xE8}, *Ptr<uint32_t>{ram, o + 0xF0}, *Ptr<Float>{ram, o + 0xF4}, *Ptr<uint32_t>{ram, o + 0xF8}, *Ptr<Float>{ram, o + 0x100}, *Ptr<Float>{ram, o + 0x104}, *Ptr<Float>{ram, o + 0x108}, *Ptr<Float>{ram, o + 0x10C}, *Ptr<Float>{ram, o + 0x110}, *Ptr<Float>{ram, o + 0x114}, *Ptr<Float>{ram, o + 0x118}, *Ptr<Float>{ram, o + 0x11C}, *Ptr<Float>{ram, o + 0x120}, *Ptr<int32_t>{ram, o + 0x124}, *Ptr<int32_t>{ram, o + 0x128}, *Ptr<int16_t>{ram, o + 0x144}, *Ptr<int16_t>{ram, o + 0x146}, *Ptr<int16_t>{ram, o + 0x148}, *Ptr<int16_t>{ram, o + 0x14A}, *Ptr<int16_t>{ram, o + 0x14C}};
     }
-    // </view BtActStatus>
 
-    // <view MenuAtoraSel>
     // The Atla (georama parts) menu's state (MenuAtoraSel, 0x1DA80D0..0x1DA827C in .bss; src/atoramenu.cpp, atoratex.cpp, atoratip.cpp, optionmenu.cpp, saveusers.cpp, seiton.cpp), with the personal board embedded at 0x1DA80E4: a typed view.
     struct MenuAtoraSel
     {
@@ -1793,9 +1754,7 @@ namespace dc::decomp
     // the Atla menu (the town's parts menu opened from the town's and the main menu)
     constexpr uint32_t kMenuAtoraSel = 0x1DA80D0;
     inline MenuAtoraSel &menuAtoraSel(uint8_t *ram = g_machine.ram) { return *Ptr<MenuAtoraSel>{ram, kMenuAtoraSel}; }
-    // </view MenuAtoraSel>
 
-    // <view DEnterMenu>
     // The dungeon entry menu's state (DEnterMenu, 0x1DA8B80..0x1DA8D2C in .bss; src/dunenter.cpp): a typed view.
     struct DEnterMenu
     {
@@ -1839,9 +1798,7 @@ namespace dc::decomp
     // the dungeon entry menu (the floor list shown on entering a dungeon)
     constexpr uint32_t kDEnterMenu = 0x1DA8B80;
     inline DEnterMenu &dEnterMenu(uint8_t *ram = g_machine.ram) { return *Ptr<DEnterMenu>{ram, kDEnterMenu}; }
-    // </view DEnterMenu>
 
-    // <view OptionMenu>
     // The options screen's state (OptionMenu, 0x1DA8A40..0x1DA8AC8 in .bss; src/optionmenu.cpp, savemenu.cpp, saveusers.cpp), its twelve rows' values at + 0x24 (the backup copy at + 0x54 is reached by index only: rows by index read and write them as the words from + 0x24): a typed view.
     struct OptionMenu
     {
@@ -1895,9 +1852,7 @@ namespace dc::decomp
     // the options screen (the main menu's options)
     constexpr uint32_t kOptionMenu = 0x1DA8A40;
     inline OptionMenu &optionMenu(uint8_t *ram = g_machine.ram) { return *Ptr<OptionMenu>{ram, kOptionMenu}; }
-    // </view OptionMenu>
 
-    // <view ManualMenu>
     // The in-game manual's state (ManualMenu, 0x1DAA870..0x1DAA8A4 in .bss; src/menumanual.cpp, saveusers.cpp): a typed view.
     struct ManualMenu
     {
@@ -1936,9 +1891,7 @@ namespace dc::decomp
     // the in-game manual (the main menu's manual screen)
     constexpr uint32_t kManualMenu = 0x1DAA870;
     inline ManualMenu &manualMenu(uint8_t *ram = g_machine.ram) { return *Ptr<ManualMenu>{ram, kManualMenu}; }
-    // </view ManualMenu>
 
-    // <view ShopDataMove>
     // The shop's moving icon (ShopDataMove, a ShopIconMove at 0x1D90280..0x1D9038C in .bss; src/itemshop.cpp), with a copy of the item's data (248 bytes, MENU_ITEMDATA) at + 0x14: a typed view.
     struct ShopDataMove
     {
@@ -1961,9 +1914,7 @@ namespace dc::decomp
     // the shop's moving icon (an item flying between the shop's bag and the party)
     constexpr uint32_t kShopDataMove = 0x1D90280;
     inline ShopDataMove &shopDataMove(uint8_t *ram = g_machine.ram) { return *Ptr<ShopDataMove>{ram, kShopDataMove}; }
-    // </view ShopDataMove>
 
-    // <view EdEventParam>
     // The town event an event point started: its kind, its map object, three vectors (+ 0x10, + 0x20, + 0x30) and the point (EdGetEvent, EdSearchEvent fill it).
     struct EdEventParam
     {
@@ -1976,9 +1927,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventParam, kind) == 0x0);
     static_assert(offsetof(EdEventParam, partsObject) == 0x4);
     static_assert(offsetof(EdEventParam, point) == 0x50);
-    // </view EdEventParam>
 
-    // <view EdMoveCharaInfo>
     // The town's player move info (EdMoveCharaInfo, 0x1D19670..0x1D19720 in .bss; src/editin.cpp, editmain.cpp, edmovechara.cpp), filled by MoveChara (the town) or MoveCharacter (an interior) for EdMoveChara, with the event's parameter block at + 0x30..0x84: a typed view.
     struct EdMoveCharaInfo
     {
@@ -2028,9 +1977,7 @@ namespace dc::decomp
     // the player move's in and out record (MoveChara fills it in the town, MoveCharacter in an interior; EdMoveChara reads it and leaves the events in it)
     constexpr uint32_t kEdMoveCharaInfo = 0x1D19670;
     inline EdMoveCharaInfo &edMoveCharaInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EdMoveCharaInfo>{ram, kEdMoveCharaInfo}; }
-    // </view EdMoveCharaInfo>
 
-    // <view CDataAlloc6000>
     // The fixed data allocator CDataAlloc<1,6000> (6000 blocks of 16 bytes, then the count handed out: Alloc gives
     // this + used * 16 and stops at printf when a request passes 6000; Align64 rounds the count; the constructor clears
     // it; src/misc.cpp).
@@ -2041,9 +1988,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CDataAlloc6000) == 0x17704);
     static_assert(offsetof(CDataAlloc6000, used) == 0x17700);
-    // </view CDataAlloc6000>
 
-    // <view CDataAlloc1690000>
     // The big data allocator CDataAlloc<1,1690000> (1,690,000 blocks of 16 bytes, then the count handed out): Alloc64
     // aligns the count to 64 bytes (Align64), hands out this + used * 16 and stops at printf once the count passes
     // 1,690,000 (src/misc.cpp, src/frame.cpp).
@@ -2054,9 +1999,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CDataAlloc1690000) == 0x19C9904);
     static_assert(offsetof(CDataAlloc1690000, used) == 0x19C9900);
-    // </view CDataAlloc1690000>
 
-    // <view CDataAlloc2>
     // The data allocators CDataAlloc2<1> (16 bytes each; 40 instances in .bss: the town's, the menus', the shops', the dungeon's and the battle's model, script, message and work buffers; SetDataBuffer gives each its area, CDataAlloc2<1>::Alloc hands out 16-byte blocks from it): a typed view.
     struct CDataAlloc2
     {
@@ -2287,7 +2230,6 @@ namespace dc::decomp
             return {*reinterpret_cast<int32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<int32_t *>(p + 0xC)};
         return {*Ptr<int32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<int32_t>{ram, o + 0xC}};
     }
-    // </view CDataAlloc2>
 
     // A character's foot sound on its motion (0x14 bytes; CCharacter's 6 from + 0xD60: SetFootSound fills two free
     // ones, Step plays them): a typed view.
@@ -2333,7 +2275,6 @@ namespace dc::decomp
     static_assert(offsetof(CharaEvent, sound) == 0x8);
     static_assert(offsetof(CharaEvent, motion) == 0xC);
     static_assert(offsetof(CharaEvent, word10) == 0x10);
-    // <view CFakePointLight>
     // A character's fake point light (CFakePointLight, 0x30 bytes: two in each CCharacter from + 0xD00, its place, colour and reach; set by CCharacter::SetPointLight, src/character.cpp): a typed view.
     struct CFakePointLight
     {
@@ -2357,9 +2298,7 @@ namespace dc::decomp
     static_assert(offsetof(CFakePointLight, farDist) == 0x24);
     static_assert(offsetof(CFakePointLight, active) == 0x28);
     static_assert(offsetof(CFakePointLight, positionW) == 0x2C);
-    // </view CFakePointLight>
 
-    // <view FishExchangeItem>
     // An item the fishing points buy (the table at 0x2929D0 in .data, 4 bytes an entry; GetExchangeItemList hands one
     // out by number: FishingExchangeKey, FishExchangeItemDraw).
     struct FishExchangeItem
@@ -2370,8 +2309,6 @@ namespace dc::decomp
     static_assert(sizeof(FishExchangeItem) == 0x4);
     static_assert(offsetof(FishExchangeItem, item) == 0x0);
     static_assert(offsetof(FishExchangeItem, points) == 0x2);
-    // </view FishExchangeItem>
-    // <view PutAreaBox>
     // A dungeon part's put areas (the tables 0x279D50[dunNumber] points at in .data, 0x64 bytes a record, ended by a
     // part of -1: SearchiDoPutArea turns each box to its cell and offers points in it; CDungeonMap::DrawMap draws them
     // as the map's markers). A box is two corners, in tenths of a map unit.
@@ -2391,8 +2328,6 @@ namespace dc::decomp
     static_assert(offsetof(PutAreaBox, x1) == 0xC);
     static_assert(offsetof(PutAreaBox, y1) == 0x10);
     static_assert(offsetof(PutAreaBox, z1) == 0x14);
-    // </view PutAreaBox>
-    // <view PutAreaRecord>
     // A dungeon part's record in the put-area table (see PutAreaBox).
     struct PutAreaRecord
     {
@@ -2407,8 +2342,6 @@ namespace dc::decomp
     static_assert(offsetof(PutAreaRecord, boxCount) == 0x1);
     static_assert(offsetof(PutAreaRecord, direction) == 0x2);
     static_assert(offsetof(PutAreaRecord, boxes) == 0x4);
-    // </view PutAreaRecord>
-    // <view PartsFilterRule>
     // A rule of mapPartsFilter's (the random dungeon's cells' parts swapped by their neighbours): the tables at
     // 0x279EB0, 0x279EE0, 0x279FA0, 0x27A000 and 0x27A050 in .data, 12 bytes a rule; a cell whose kind is from
     // becomes kind with its word04 set.
@@ -2422,8 +2355,6 @@ namespace dc::decomp
     static_assert(offsetof(PartsFilterRule, from) == 0x0);
     static_assert(offsetof(PartsFilterRule, kind) == 0x4);
     static_assert(offsetof(PartsFilterRule, word04) == 0x8);
-    // </view PartsFilterRule>
-    // <view SeTableEntry>
     // A sound effect's entry in the game's effect tables (6 bytes: the common table at 0x25DFB0, 2800 entries; the
     // banks', the maps' (0x265BA0) and the voice sets' (0x266580) lists, 100 each): the program and note it plays,
     // and the effect number SndInitSeTable looks up for them (CSound::GetSeNo; a program of -128 ends a list; the table
@@ -2442,8 +2373,6 @@ namespace dc::decomp
     static_assert(offsetof(SeTableEntry, byte02) == 0x2);
     static_assert(offsetof(SeTableEntry, byte03) == 0x3);
     static_assert(offsetof(SeTableEntry, seNo) == 0x4);
-    // </view SeTableEntry>
-    // <view OpPlacedModel>
     // A model the opening places (OpB_InitProcess's two tables, copied to its frame: 68 at 0x1DD6B40 and 23 at
     // 0x1DD73C0 in the title overlay): its files, place and turn (degrees: made radians through the double library).
     struct OpPlacedModel
@@ -2466,9 +2395,7 @@ namespace dc::decomp
     static_assert(offsetof(OpPlacedModel, rotX) == 0x14);
     static_assert(offsetof(OpPlacedModel, rotY) == 0x18);
     static_assert(offsetof(OpPlacedModel, rotZ) == 0x1C);
-    // </view OpPlacedModel>
 
-    // <view SmallItemList>
     // A floor's small item list (PresetSmallItemNo_Get: the pointer table at 0x2763D0, [dungeon + 7 x kind], each
     // pointing at lists of these, a floor of -1 ending them): the items the floor's boxes and drops are picked from.
     struct SmallItemList
@@ -2481,9 +2408,7 @@ namespace dc::decomp
     static_assert(offsetof(SmallItemList, floor) == 0x0);
     static_assert(offsetof(SmallItemList, count) == 0x4);
     static_assert(offsetof(SmallItemList, items) == 0x8);
-    // </view SmallItemList>
 
-    // <view PieroPrizeSet>
     // One of the clown's prize lists (GetPieroItem): two item lists, one pick from each (an index by rand, kept when
     // rand's percent is below the dungeon's chance for the item: an int16 per item, the table at 0x279D30[dungeon]).
     struct PieroPrizeSet
@@ -2498,9 +2423,7 @@ namespace dc::decomp
     static_assert(offsetof(PieroPrizeSet, count1) == 0x4);
     static_assert(offsetof(PieroPrizeSet, items0) == 0x8);
     static_assert(offsetof(PieroPrizeSet, items1) == 0x108);
-    // </view PieroPrizeSet>
 
-    // <view PieroPrizes>
     // The clown's prizes for a dungeon and a kind (GetPieroItem's first two arguments: the pointer table at 0x279CF0,
     // [dungeon + 7 x kind], 0x276410..0x279CF0): the lists above the dungeon's floor threshold (0x279D70[dungeon])
     // and the ones from it on.
@@ -2512,9 +2435,7 @@ namespace dc::decomp
     static_assert(sizeof(PieroPrizes) == 0x410);
     static_assert(offsetof(PieroPrizes, shallow) == 0x0);
     static_assert(offsetof(PieroPrizes, deep) == 0x208);
-    // </view PieroPrizes>
 
-    // <view WorldMapPlace>
     // A place on the world map (the table at 0x2935C0 in .data, 16 entries of 16 bytes: MenuMoveKey, DrawMenuMove,
     // GetNearWorldPos; worldMapEntry points at the one chosen).
     struct WorldMapPlace
@@ -2529,8 +2450,6 @@ namespace dc::decomp
     static_assert(offsetof(WorldMapPlace, open) == 0x6);
     static_assert(offsetof(WorldMapPlace, x) == 0x8);
     static_assert(offsetof(WorldMapPlace, y) == 0xC);
-    // </view WorldMapPlace>
-    // <view MapJumpCompare>
     // MAP_JUMP_COMPARE: a place weighed by GetNearWorldPos (its 16 on the stack, sorted by score; MenuDataSwap swaps
     // two with memcpy).
     struct MapJumpCompare
@@ -2550,8 +2469,6 @@ namespace dc::decomp
     static_assert(offsetof(MapJumpCompare, dx) == 0x8);
     static_assert(offsetof(MapJumpCompare, dy) == 0xC);
     static_assert(offsetof(MapJumpCompare, distance2) == 0x10);
-    // </view MapJumpCompare>
-    // <view CTextureAnime>
     // A texture animation set: five 24-word tables, then the pool of CTexAnimeData entries it plays.
     struct CTextureAnime
     {
@@ -2571,8 +2488,6 @@ namespace dc::decomp
     static_assert(offsetof(CTextureAnime, enabled) == 0x0);
     static_assert(offsetof(CTextureAnime, animeData) == 0x1E0);
     static_assert(offsetof(CTextureAnime, animeDataCount) == 0x1E4);
-    // </view CTextureAnime>
-    // <view CCharacter>
     // The characters and models (CCharacter, 4,528 bytes): the dungeon's main character and its hand, the menus' character model, the town's scene model, the title overlay's cast (23), logo, clouds and effect: a typed view.
     struct CCharacter
     {
@@ -2821,9 +2736,7 @@ namespace dc::decomp
     // Atla's model in the short Atla-found scene ("info.cfg")
     constexpr uint32_t kShortAtraEffect = 0x1EB4CA0; // in the dungeon overlay
     inline CCharacter &shortAtraEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kShortAtraEffect}; }
-    // </view CCharacter>
 
-    // <view CDebugFont>
     // The debug text fonts (CDebugFont, 540 bytes; DbgMsg, the dungeon's, and DebugFont, the town's): a typed view.
     struct CDebugFont
     {
@@ -2888,9 +2801,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<int32_t *>(p + 0x18)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<int32_t>{ram, o + 0x18}};
     }
-    // </view CDebugFont>
 
-    // <view MenuWepLevelUp>
     // The weapon level-up screen's state (MenuWepLevelUp, 0x1DAA8E0..0x1DABC10 in .bss; src/weaponmenu.cpp, src/itemmenu.cpp, src/statics.cpp): a typed view.
     struct MenuWepLevelUp
     {
@@ -2960,9 +2871,7 @@ namespace dc::decomp
             return {*reinterpret_cast<Pointer<int> *>(p + 0x1C0), *reinterpret_cast<uint32_t *>(p + 0xD90), *reinterpret_cast<Pointer<WeaponHave> *>(p + 0x12D4), *reinterpret_cast<uint16_t *>(p + 0x12DE), *reinterpret_cast<int8_t *>(p + 0x12E0), *reinterpret_cast<int8_t *>(p + 0x12E1), *reinterpret_cast<int16_t *>(p + 0x12E2), *reinterpret_cast<uint32_t *>(p + 0x12E4), *reinterpret_cast<int16_t *>(p + 0x12E8), *reinterpret_cast<int16_t *>(p + 0x1300), *reinterpret_cast<int16_t *>(p + 0x1302), *reinterpret_cast<Float *>(p + 0x1310), *reinterpret_cast<int16_t *>(p + 0x1314), *reinterpret_cast<int16_t *>(p + 0x1316), *reinterpret_cast<int16_t *>(p + 0x1318)};
         return {*Ptr<Pointer<int>>{ram, o + 0x1C0}, *Ptr<uint32_t>{ram, o + 0xD90}, *Ptr<Pointer<WeaponHave>>{ram, o + 0x12D4}, *Ptr<uint16_t>{ram, o + 0x12DE}, *Ptr<int8_t>{ram, o + 0x12E0}, *Ptr<int8_t>{ram, o + 0x12E1}, *Ptr<int16_t>{ram, o + 0x12E2}, *Ptr<uint32_t>{ram, o + 0x12E4}, *Ptr<int16_t>{ram, o + 0x12E8}, *Ptr<int16_t>{ram, o + 0x1300}, *Ptr<int16_t>{ram, o + 0x1302}, *Ptr<Float>{ram, o + 0x1310}, *Ptr<int16_t>{ram, o + 0x1314}, *Ptr<int16_t>{ram, o + 0x1316}, *Ptr<int16_t>{ram, o + 0x1318}};
     }
-    // </view MenuWepLevelUp>
 
-    // <view McCardInfo>
     // A memory card slot's card (0x24 bytes: McAccess's two, McCheckMCPs2 fills them).
     struct McCardInfo
     {
@@ -2975,9 +2884,7 @@ namespace dc::decomp
     static_assert(offsetof(McCardInfo, present) == 0x0);
     static_assert(offsetof(McCardInfo, type) == 0x4);
     static_assert(offsetof(McCardInfo, formatted) == 0x8);
-    // </view McCardInfo>
 
-    // <view McFileInfo>
     // A save file on the card (0x38 bytes: McAccess's twelve; DrawMenuSave, SaveMenuKeyFileSelect, SaveMenuKeyLoadDecide).
     struct McFileInfo
     {
@@ -2998,9 +2905,7 @@ namespace dc::decomp
     static_assert(offsetof(McFileInfo, partySize) == 0x2C);
     static_assert(offsetof(McFileInfo, mapNo) == 0x30);
     static_assert(offsetof(McFileInfo, questSum) == 0x34);
-    // </view McFileInfo>
 
-    // <view McAccess>
     // The memory card access state (McAccess, CMemoryCardAccess, 0x1DA8280..0x1DA8A40 in .bss; src/saveusers.cpp, src/savemenu.cpp): a typed view.
     struct McAccess
     {
@@ -3026,9 +2931,7 @@ namespace dc::decomp
     static_assert(offsetof(McAccess, wordC4) == 0xC4);
     constexpr uint32_t kMcAccess = 0x1DA8280;
     inline McAccess &mcAccess(uint8_t *ram = g_machine.ram) { return *Ptr<McAccess>{ram, kMcAccess}; }
-    // </view McAccess>
 
-    // <view GBank>
     // The sound library's current bank (gBank, 0x1CE8200..0x1CE8240 in .bss; src/csound.cpp, src/motion.cpp): a typed view.
     struct GBank
     {
@@ -3059,9 +2962,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
-    // </view GBank>
 
-    // <view MgDBuff>
     // The renderer's double buffer (sceGsDBuff draw environments, MgDBuff, 0x1C752D0..0x1C75500 in .bss; src/gamepad.cpp, src/events.cpp): a typed view.
     struct MgDBuff
     {
@@ -3106,9 +3007,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint8_t *>(p + 0x100), *reinterpret_cast<uint8_t *>(p + 0x101), *reinterpret_cast<uint8_t *>(p + 0x102), *reinterpret_cast<uint8_t *>(p + 0x103), *reinterpret_cast<uint8_t *>(p + 0x1F0), *reinterpret_cast<uint8_t *>(p + 0x1F1), *reinterpret_cast<uint8_t *>(p + 0x1F2), *reinterpret_cast<uint8_t *>(p + 0x1F3)};
         return {*Ptr<uint8_t>{ram, o + 0x100}, *Ptr<uint8_t>{ram, o + 0x101}, *Ptr<uint8_t>{ram, o + 0x102}, *Ptr<uint8_t>{ram, o + 0x103}, *Ptr<uint8_t>{ram, o + 0x1F0}, *Ptr<uint8_t>{ram, o + 0x1F1}, *Ptr<uint8_t>{ram, o + 0x1F2}, *Ptr<uint8_t>{ram, o + 0x1F3}};
     }
-    // </view MgDBuff>
 
-    // <view MgWindowRect>
     // The renderer's window rectangle (MgWindowRect, 0x1C75510..0x1C75520 in .bss; src/events.cpp, src/gamepad.cpp): a typed view.
     struct MgWindowRect
     {
@@ -3138,9 +3037,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<int32_t *>(p + 0x8), *reinterpret_cast<int32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<int32_t>{ram, o + 0x8}, *Ptr<int32_t>{ram, o + 0xC}};
     }
-    // </view MgWindowRect>
 
-    // <view MgBackColor>
     // The renderer's background colour (MgBackColor, 0x1C75500..0x1C75510 in .bss; src/events.cpp, src/gamepad.cpp): a typed view.
     struct MgBackColor
     {
@@ -3170,9 +3067,7 @@ namespace dc::decomp
             return {*reinterpret_cast<Float *>(p + 0x0), *reinterpret_cast<Float *>(p + 0x4), *reinterpret_cast<Float *>(p + 0x8), *reinterpret_cast<Float *>(p + 0xC)};
         return {*Ptr<Float>{ram, o + 0x0}, *Ptr<Float>{ram, o + 0x4}, *Ptr<Float>{ram, o + 0x8}, *Ptr<Float>{ram, o + 0xC}};
     }
-    // </view MgBackColor>
 
-    // <view GiftagAD>
     // The GIF tag header (GiftagAD, 16 bytes at 0x1C752C0 in .bss, cleared and set by MGInit): a typed view.
     struct GiftagAD
     {
@@ -3202,9 +3097,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint8_t *>(p + 0x1), *reinterpret_cast<uint8_t *>(p + 0x7), *reinterpret_cast<uint8_t *>(p + 0x8)};
         return {*Ptr<uint8_t>{ram, o + 0x1}, *Ptr<uint8_t>{ram, o + 0x7}, *Ptr<uint8_t>{ram, o + 0x8}};
     }
-    // </view GiftagAD>
 
-    // <view MenuMes>
     // The menu's message window (MenuMes, MenuClsMes, 0x1D903F0..0x1D90410 in .bss; src/weaponmenu.cpp): a typed view.
     struct MenuMes
     {
@@ -3228,9 +3121,7 @@ namespace dc::decomp
     // the weapon select's message window
     constexpr uint32_t kMenuMes = 0x1D903F0;
     inline MenuMes &menuMes(uint8_t *ram = g_machine.ram) { return *Ptr<MenuMes>{ram, kMenuMes}; }
-    // </view MenuMes>
 
-    // <view SyncCameraRefOffset>
     // The camera reference's offset from its character or object (sync_camera_ref_offset, 0x1D3EF80..0x1D3EF8C in .bss; src/edrun.cpp, src/edevent.cpp): a typed view.
     struct SyncCameraRefOffset
     {
@@ -3245,9 +3136,7 @@ namespace dc::decomp
     static_assert(offsetof(SyncCameraRefOffset, z) == 0x8);
     constexpr uint32_t kSyncCameraRefOffset = 0x1D3EF80;
     inline SyncCameraRefOffset &syncCameraRefOffset(uint8_t *ram = g_machine.ram) { return *Ptr<SyncCameraRefOffset>{ram, kSyncCameraRefOffset}; }
-    // </view SyncCameraRefOffset>
 
-    // <view Dof>
     // The depth of field (dof, DEPTH_OF_FIELD_INFO copy, 0x1D19960..0x1D1997C in .bss; src/thunder.cpp): a typed view.
     struct Dof
     {
@@ -3269,9 +3158,7 @@ namespace dc::decomp
     static_assert(offsetof(Dof, word18) == 0x18);
     constexpr uint32_t kDof = 0x1D19960;
     inline Dof &dof(uint8_t *ram = g_machine.ram) { return *Ptr<Dof>{ram, kDof}; }
-    // </view Dof>
 
-    // <view CWeaponFx>
     // The equipped weapon's effect (CWeaponFx, 0x1E58F40..0x1E59480 in .bss; src/dunchara.cpp SetWeaponColor, src/dunbattle.cpp EquipWeaponFrame): a typed view.
     struct CWeaponFx
     {
@@ -3316,9 +3203,7 @@ namespace dc::decomp
     // the weapon effect of the dungeon's player character, its colours set by SetWeaponColor
     constexpr uint32_t kWeaponFx = 0x1E58F40; // in the dungeon overlay
     inline CWeaponFx &weaponFx(uint8_t *ram = g_machine.ram) { return *Ptr<CWeaponFx>{ram, kWeaponFx}; }
-    // </view CWeaponFx>
 
-    // <view EnemyLifeGage>
     // The lock-on target's life bar state (EnemyLifeGage, 0x1E58F20..0x1E58F38 in .bss; src/dununit.cpp DrawTargetLife, SetNearLockOnTarget, setTargetCursor): a typed view.
     struct EnemyLifeGage
     {
@@ -3339,9 +3224,7 @@ namespace dc::decomp
     // the dungeon's lock-on target life bar
     constexpr uint32_t kEnemyLifeGage = 0x1E58F20; // in the dungeon overlay
     inline EnemyLifeGage &enemyLifeGage(uint8_t *ram = g_machine.ram) { return *Ptr<EnemyLifeGage>{ram, kEnemyLifeGage}; }
-    // </view EnemyLifeGage>
 
-    // <view ActiveItem>
     // The dungeon's usable-item state (activeItem, 0x1EC7870..0x1EC78AC in .bss; src/dunbattle.cpp BattleActionDrink, BattleActionThlow, src/dunmove.cpp MoveChara): a typed view.
     struct ActiveItem
     {
@@ -3362,9 +3245,7 @@ namespace dc::decomp
     // the item slots' selection and the thrown or drunk item's model
     constexpr uint32_t kActiveItem = 0x1EC7870; // in the dungeon overlay
     inline ActiveItem &activeItem(uint8_t *ram = g_machine.ram) { return *Ptr<ActiveItem>{ram, kActiveItem}; }
-    // </view ActiveItem>
 
-    // <view Velo>
     // The player's movement velocity this frame (velo, 0x1DC2550..0x1DC2560 in .bss; src/dunmove.cpp MoveChara, src/dunbattle.cpp BtCheckDamageProc): a typed view.
     struct Velo
     {
@@ -3380,9 +3261,7 @@ namespace dc::decomp
     // the player character's velocity vector
     constexpr uint32_t kVelo = 0x1DC2550; // in the dungeon overlay
     inline Velo &velo(uint8_t *ram = g_machine.ram) { return *Ptr<Velo>{ram, kVelo}; }
-    // </view Velo>
 
-    // <view RogoAlphaA>
     // The floor title logo's fade (rogoAlphaA, 0x1EB3AB0..0x1EB3ABC in .bss; src/dunmain.cpp MainDraw, FloorTitleOn, src/dunmove.cpp MoveChara): a typed view.
     struct RogoAlphaA
     {
@@ -3394,9 +3273,7 @@ namespace dc::decomp
     // the dungeon floor's title logo alpha
     constexpr uint32_t kRogoAlphaA = 0x1EB3AB0; // in the dungeon overlay
     inline RogoAlphaA &rogoAlphaA(uint8_t *ram = g_machine.ram) { return *Ptr<RogoAlphaA>{ram, kRogoAlphaA}; }
-    // </view RogoAlphaA>
 
-    // <view BombInfo>
     // The bomb throw's aim and phase (BombInfo, 0x1EB62F0..0x1EB6310 in .bss; src/dunbattle.cpp BattleActionThlow, MoveChara): a typed view.
     struct BombInfo
     {
@@ -3417,9 +3294,7 @@ namespace dc::decomp
     // the player's bomb throw
     constexpr uint32_t kBombInfo = 0x1EB62F0; // in the dungeon overlay
     inline BombInfo &bombInfo(uint8_t *ram = g_machine.ram) { return *Ptr<BombInfo>{ram, kBombInfo}; }
-    // </view BombInfo>
 
-    // <view RubyEffectVec>
     // The ruby shot's destination (ruby_effect_vec, 0x1F068C0..0x1F068D0 in .bss; src/dunbattle.cpp BattleActionShotRuby): a typed view.
     struct RubyEffectVec
     {
@@ -3448,9 +3323,7 @@ namespace dc::decomp
             return {*reinterpret_cast<Float *>(p + 0x0), *reinterpret_cast<Float *>(p + 0x4), *reinterpret_cast<Float *>(p + 0x8)};
         return {*Ptr<Float>{ram, o + 0x0}, *Ptr<Float>{ram, o + 0x4}, *Ptr<Float>{ram, o + 0x8}};
     }
-    // </view RubyEffectVec>
 
-    // <view Ukip>
     // The fishing line's four points (ukip, 4 vectors of 16 bytes at 0x1D56350..0x1D56390 in .bss; src/fishing.cpp FishLineInit, FishLineStep): a typed view.
     struct Ukip
     {
@@ -3479,9 +3352,7 @@ namespace dc::decomp
     // the float's points' velocities (as fishLineVel; y lifted by the float's buoyancy)
     constexpr uint32_t kUkiVel = 0x1D563D0; // 4 of them
     inline FVector &ukiVel(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kUkiVel + i * 0x10}; }
-    // </view Ukip>
 
-    // <view BuildMapCell>
     // A cell of the random dungeon's 20 x 20 build grid (BUILD_MAP_INFO, 0x4C bytes; buildRandomMap, buildRoom, joinRoom,
     // setStair, mapPartsFilter, GetRoomLinkInfo in src/dunmap.cpp and src/dunwater.cpp; copyMapInfo copies the grid but
     // + 0x04): buildMapDat, the map built, and buildMapWork, joinRoom's copy.
@@ -3503,9 +3374,7 @@ namespace dc::decomp
     // buildMapWork: joinRoom's copy of it
     constexpr uint32_t kBuildMapWork = 0x1D5E460; // 400 of them
     inline BuildMapCell &buildMapWork(uint8_t *ram, uint32_t i) { return *Ptr<BuildMapCell>{ram, kBuildMapWork + i * 0x4C}; }
-    // </view BuildMapCell>
 
-    // <view RoomRect>
     // A room of the random dungeon (roomStack, 16 bytes each: buildRandomMap places them, joinRoom joins two, setRoomDivid
     // and setRoomObject fill them; src/dunmap.cpp): its cells on the build grid.
     struct RoomRect
@@ -3523,9 +3392,7 @@ namespace dc::decomp
     // roomStack: the random map's rooms
     constexpr uint32_t kRoomStack = 0x1D65B20; // 16 of them
     inline RoomRect &roomStack(uint8_t *ram, uint32_t i) { return *Ptr<RoomRect>{ram, kRoomStack + i * 0x10}; }
-    // </view RoomRect>
 
-    // <view TeigiEntry>
     // A dungeon floor definition's entry (argValBuff, 0x90 bytes each: TEIGIAnalyz fills one per definition line, its
     // keyword's numbers and arguments; TEIGIMdsLoad, TEIGIImgLoad and the other TEIGI loaders read them; src/teigi.cpp).
     struct TeigiEntry
@@ -3537,9 +3404,7 @@ namespace dc::decomp
     // argValBuff: the definition's entries (world().teigiEntry the one being filled)
     constexpr uint32_t kArgValBuff = 0x1D6B620; // 640 of them
     inline TeigiEntry &argValBuff(uint8_t *ram, uint32_t i) { return *Ptr<TeigiEntry>{ram, kArgValBuff + i * 0x90}; }
-    // </view TeigiEntry>
 
-    // <view OpDefEntry>
     // An entry of the opening's model definitions (the title overlay's argValBuff, 0x100 bytes each; OPMdsLoad reads one
     // per model: its place, turn and the like as floats; src/opening.cpp).
     struct OpDefEntry
@@ -3551,9 +3416,7 @@ namespace dc::decomp
     // argValBuff (the title overlay's): the opening's definition entries
     constexpr uint32_t kOpArgValBuff = 0x1E12440; // 128 of them, in the title overlay
     inline OpDefEntry &opArgValBuff(uint8_t *ram, uint32_t i) { return *Ptr<OpDefEntry>{ram, kOpArgValBuff + i * 0x100}; }
-    // </view OpDefEntry>
 
-    // <view OpArgText>
     // An opening definition line's argument (64 bytes, the title overlay's, from 0x1E10440 up to argValBuff): checkArg
     // copies its characters there and ends it with 0; OPMdsLoad takes the lines whose first character is set.
     struct OpArgText
@@ -3563,9 +3426,7 @@ namespace dc::decomp
     static_assert(sizeof(OpArgText) == 0x40);
     static_assert(offsetof(OpArgText, text) == 0x0);
     constexpr uint32_t kOpArgText = 0x1E10440; // 128 of them, in the title overlay
-    // </view OpArgText>
 
-    // <view ScanRoomInfoWork>
     // CDungeonMap::GetRoomLinkInfo's scan grid (scanRoomInfoWork, 16 x 16 words, row-major; src/dunmap.cpp).
     struct ScanRoomInfoWork
     {
@@ -3575,9 +3436,7 @@ namespace dc::decomp
     static_assert(offsetof(ScanRoomInfoWork, cells) == 0x0);
     constexpr uint32_t kScanRoomInfoWork = 0x1D569A0;
     inline ScanRoomInfoWork &scanRoomInfoWork(uint8_t *ram = g_machine.ram) { return *Ptr<ScanRoomInfoWork>{ram, kScanRoomInfoWork}; }
-    // </view ScanRoomInfoWork>
 
-    // <view SysCharaSlot>
     // A place on the main menu's character ring (SysChara, 12 bytes each, .data; InitMenuChara sets them, DrawCharaSelect
     // turns them; src/mainmenu.cpp).
     struct SysCharaSlot
@@ -3596,9 +3455,7 @@ namespace dc::decomp
     // SysChara: the ring's places, one per character
     constexpr uint32_t kSysChara = 0x292B50; // 6 of them
     inline SysCharaSlot &sysChara(uint8_t *ram, uint32_t i) { return *Ptr<SysCharaSlot>{ram, kSysChara + i * 0xC}; }
-    // </view SysCharaSlot>
 
-    // <view BtShotEffect>
     // A battle shot effect's definition (BT_SHOT_EFFECT, 0x70 bytes: the dungeon overlay's .data from 0x1DC1B60, 0x70
     // apart; MyEffectEntryTbl's, the monsters' through the table at 0x27FA70): CSHOT_EFFECT::Entry, Entry2 and ReEntry
     // keep it (CShotEffect.shotData); Set and Step play its steps, 0 to 3 (src/shotfirebar.cpp).
@@ -3637,9 +3494,7 @@ namespace dc::decomp
     static_assert(offsetof(BtShotEffect, bombScale) == 0x58);
     static_assert(offsetof(BtShotEffect, bombDamage) == 0x5C);
     static_assert(offsetof(BtShotEffect, sounds) == 0x60);
-    // </view BtShotEffect>
 
-    // <view CDungeonParts>
     // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
     struct CDungeonParts
     {
@@ -3706,7 +3561,6 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonParts, posY) == 0xF4);
     static_assert(offsetof(CDungeonParts, posZ) == 0xF8);
     static_assert(offsetof(CDungeonParts, posW) == 0xFC);
-    // </view CDungeonParts>
 
     // A dungeon map's event (0x50 bytes; DngMap's 48 from + 0x8D50: buildEventData, SetTreasureBox and SetAtraBoll take a
     // free one, GetActiveIvent finds the one near a place): a typed view.
@@ -3872,7 +3726,6 @@ namespace dc::decomp
     static_assert(offsetof(DngRoomLink, boxCellZ) == 0xC);
     static_assert(offsetof(DngRoomLink, boxSet) == 0x10);
     static_assert(offsetof(DngRoomLink, word14) == 0x14);
-    // <view DngMap>
     // The dungeon map record (DngMap, 68368 bytes: MainDungeonMap at 0x1DC4BE0 and UraDungeonMap at 0x1DD56F0 in .bss; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
     struct DngMap
     {
@@ -4006,9 +3859,7 @@ namespace dc::decomp
     // the ura (back) dungeon's map: a field-by-field copy of the main map made by BtCleatRandomMap, then rebuilt with its own events
     constexpr uint32_t kUraDungeonMap = 0x1DD56F0; // in the dungeon overlay
     inline DngMap &uraDungeonMap(uint8_t *ram = g_machine.ram) { return *Ptr<DngMap>{ram, kUraDungeonMap}; }
-    // </view DngMap>
 
-    // <view ObjAnimeSeq>
     // The map objects' animation sequences (OBJ_ANIME_SEQ, 144 bytes; src/objanime.cpp plays them: the value at + 0x50 applied to the frame at + 0x60): the opening's windmill (2), door and torches (12), in the title overlay: a typed view.
     struct ObjAnimeSeq
     {
@@ -4060,9 +3911,7 @@ namespace dc::decomp
     // the opening's scene C's two map animations (OpC_InitProcess, OpC_InitProcess5; OpC_MotionProcess plays them)
     constexpr uint32_t kOpCMapAnimes = 0x1E2AB70; // 2 of them, in the title overlay
     inline ObjAnimeSeq &opCMapAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpCMapAnimes + i * 0x90}; }
-    // </view ObjAnimeSeq>
 
-    // <view OpFires>
     // The opening's fires (0x900 bytes at 0x1E1D720 in the title overlay: OPMdsLoad's FIRE tags (teigiFire's tag) add one
     // each, opObjCount of them, the scenes' inits clear the count; each frame OpA_DrawProcess and the others draw each
     // with opFireC's CFireOmni at its position times 10).
@@ -4079,9 +3928,7 @@ namespace dc::decomp
     // the opening's fires
     constexpr uint32_t kOpFires = 0x1E1D720; // in the title overlay
     inline OpFires &opFires(uint8_t *ram = g_machine.ram) { return *Ptr<OpFires>{ram, kOpFires}; }
-    // </view OpFires>
 
-    // <view CFire>
     // The title scenes' and the opening's fires (CFire, 64 bytes; four instances; src/titlescenea.cpp, src/opening.cpp): a typed view.
     struct CFire
     {
@@ -4112,9 +3959,7 @@ namespace dc::decomp
     // the town editor's effect fire (DrawEditEffect)
     constexpr uint32_t kEditFire = 0x1D18EF0;
     inline CFire &editFire(uint8_t *ram = g_machine.ram) { return *Ptr<CFire>{ram, kEditFire}; }
-    // </view CFire>
 
-    // <view CharaTexOp>
     // The opening's table of texture slots, one byte per character slot (CharaTexOp, 0x1E095B0..0x1E095C7 in .bss; src/opening.cpp): a typed view.
     struct CharaTexOp
     {
@@ -4125,9 +3970,7 @@ namespace dc::decomp
     // the opening scenes' per-character texture slots
     constexpr uint32_t kOpCharaTex = 0x1E095B0; // in the title overlay
     inline CharaTexOp &opCharaTex(uint8_t *ram = g_machine.ram) { return *Ptr<CharaTexOp>{ram, kOpCharaTex}; }
-    // </view CharaTexOp>
 
-    // <view CharaTexLoad>
     // The title scenes' table of texture slots, one byte per character (CharaTexLoad, 0x1E3D010..0x1E3D018 in .bss; src/titlescenea.cpp, src/titleload.cpp): a typed view.
     struct CharaTexLoad
     {
@@ -4138,9 +3981,7 @@ namespace dc::decomp
     // the title scenes' per-character texture slots
     constexpr uint32_t kTitleCharaTex = 0x1E3D010; // in the title overlay
     inline CharaTexLoad &titleCharaTex(uint8_t *ram = g_machine.ram) { return *Ptr<CharaTexLoad>{ram, kTitleCharaTex}; }
-    // </view CharaTexLoad>
 
-    // <view CharaF>
     // The dancers' character frames (CharaF, 0x1E2D270..0x1E2D27B in .bss; src/opening.cpp, DrawDancer): a typed view.
     struct CharaF
     {
@@ -4155,9 +3996,7 @@ namespace dc::decomp
     // the dancers' root frame handles kept while drawing
     constexpr uint32_t kOpCharaF = 0x1E2D270; // in the title overlay
     inline CharaF &opCharaF(uint8_t *ram = g_machine.ram) { return *Ptr<CharaF>{ram, kOpCharaF}; }
-    // </view CharaF>
 
-    // <view Face>
     // The title's face-change texture copy (face$1340, 0x1DDB0F0..0x1DDB113 in .bss; src/titlerush.cpp, FaceChange): a typed view.
     struct Face
     {
@@ -4197,9 +4036,7 @@ namespace dc::decomp
     // the opening's scene C's faces (its FaceChange, for OpC_DrawProcess's actors; room for 21 before the next table)
     constexpr uint32_t kOpCFaces = 0x1DDA9C0; // 21 of them, in the title overlay
     inline Face &opCFaces(uint8_t *ram, uint32_t i) { return *Ptr<Face>{ram, kOpCFaces + i * 0x2C}; }
-    // </view Face>
 
-    // <view OpFogRate>
     // The opening's fog parameters (op_fogRate, 0x1DD5C30..0x1DD5C3F in .bss; src/opening.cpp, OPMdsLoad and OpC_DrawProcess): a typed view.
     struct OpFogRate
     {
@@ -4222,9 +4059,7 @@ namespace dc::decomp
     // the dungeon's fog arguments (the sub map)
     constexpr uint32_t kSubFogRate = 0x1DC24B0; // in the dungeon overlay
     inline OpFogRate &subFogRate(uint8_t *ram = g_machine.ram) { return *Ptr<OpFogRate>{ram, kSubFogRate}; }
-    // </view OpFogRate>
 
-    // <view CCursol>
     // The title menu's cursor (CCursol, 0x1E5DF40..0x1E5DF63 in .bss; src/title.cpp, CCursol::Init/Move/Set): a typed view.
     struct CCursol
     {
@@ -4252,9 +4087,7 @@ namespace dc::decomp
     // the title menu's cursor
     constexpr uint32_t kTitleCursol = 0x1E5DF40; // in the title overlay
     inline CCursol &titleCursol(uint8_t *ram = g_machine.ram) { return *Ptr<CCursol>{ram, kTitleCursol}; }
-    // </view CCursol>
 
-    // <view TeigiTag>
     // The opening's scene-list tags (TEIGI_*: the fog, the sky, the water, the lights.. of a scene; OPMdsLoad compares a scene's first value with each tag's id): their ids, a typed view (the rest of each tag's record is its own size).
     struct TeigiTag
     {
@@ -4446,9 +4279,7 @@ namespace dc::decomp
     // TEIGI_VIEWLEVEL: the dungeon floor definitions' tag for the view level: its value into the dungeon map's +0x3B0
     constexpr uint32_t kDunTeigiViewLevel = 0x27A1C8;
     inline TeigiTag &dunTeigiViewLevel(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiViewLevel}; }
-    // </view TeigiTag>
 
-    // <view TitleVec4>
     // The title overlay's 16-byte float vectors (sceVu0FVECTOR): the beam's points, the rotation, the water's place and corners, the ambient light, the fog rates, the level-of-detail distances, the dancer's keys: a typed view.
     struct TitleVec4
     {
@@ -4501,9 +4332,7 @@ namespace dc::decomp
     // the dancer's rotation keys (35)
     constexpr uint32_t kOpDancerRot = 0x1E1E290; // 35 of them, in the title overlay
     inline TitleVec4 &opDancerRot(uint8_t *ram, uint32_t i) { return *Ptr<TitleVec4>{ram, kOpDancerRot + i * 0x10}; }
-    // </view TitleVec4>
 
-    // <view TitleMotionInfo>
     // The title overlay's motion infos (16 bytes: a motion's first frame, its length, its speed; MotionProcess, OpC_MotionProcess): a typed view.
     struct TitleMotionInfo
     {
@@ -4522,9 +4351,7 @@ namespace dc::decomp
     // the title scenes' (MotionInfo)
     constexpr uint32_t kTitleMotionInfo = 0x1E50AB0; // in the title overlay
     inline TitleMotionInfo &titleMotionInfo(uint8_t *ram = g_machine.ram) { return *Ptr<TitleMotionInfo>{ram, kTitleMotionInfo}; }
-    // </view TitleMotionInfo>
 
-    // <view TitleMotionTable>
     // The opening's motion tables (ten 16-byte entries each: a motion's first frame and length): a typed view.
     struct TitleMotionTable
     {
@@ -4541,9 +4368,7 @@ namespace dc::decomp
     // dancer (0x1DD61E0): feeds the partner's motion
     constexpr uint32_t kOpDancerMotion = 0x1DD61E0; // 10 of them, in the title overlay
     inline TitleMotionTable &opDancerMotion(uint8_t *ram, uint32_t i) { return *Ptr<TitleMotionTable>{ram, kOpDancerMotion + i * 0x10}; }
-    // </view TitleMotionTable>
 
-    // <view TitleSprite>
     // The title's CSprite object (0x1E5DE70 in .bss; src/title.cpp TitleLoop, CSprite::Init, Draw): a typed view.
     struct TitleSprite
     {
@@ -4555,9 +4380,7 @@ namespace dc::decomp
     // the title screen's sprite
     constexpr uint32_t kTitleSprite = 0x1E5DE70; // in the title overlay
     inline TitleSprite &titleSprite(uint8_t *ram = g_machine.ram) { return *Ptr<TitleSprite>{ram, kTitleSprite}; }
-    // </view TitleSprite>
 
-    // <view SeireiKing>
     // The opening scene D's object (0x1E2E490 in .bss; src/opening.cpp OpD_InitProcess, src/overlaystatics.cpp): a typed view.
     struct SeireiKing
     {
@@ -4569,9 +4392,7 @@ namespace dc::decomp
     // the scene D's object
     constexpr uint32_t kSeireiKing = 0x1E2E490; // in the title overlay
     inline SeireiKing &seireiKing(uint8_t *ram = g_machine.ram) { return *Ptr<SeireiKing>{ram, kSeireiKing}; }
-    // </view SeireiKing>
 
-    // <view TaimatsuFrames>
     // The opening scene C's table of the map's frame pointers (12 words, 0x1E2ACC0 in .bss; src/opening.cpp MapLoad, MapLoad2, OpC_InitProcess, OpC_InitProcess5): a typed view.
     struct TaimatsuFrames
     {
@@ -4582,9 +4403,7 @@ namespace dc::decomp
     // the frames (torches) found in the map, handed to the animation set-up
     constexpr uint32_t kTaimatsuFrames = 0x1E2ACC0; // in the title overlay
     inline TaimatsuFrames &taimatsuFrames(uint8_t *ram = g_machine.ram) { return *Ptr<TaimatsuFrames>{ram, kTaimatsuFrames}; }
-    // </view TaimatsuFrames>
 
-    // <view CScriptActor>
     // A character's entry in the title overlay's script (CScript + 0x30, 0x34 bytes each, 23 of them: CScript::Load sets
     // them up, CheckScript's commands set them by the character's number, the acts' MotionProcess and FaceChange play
     // them; src/opening.cpp, titlerush.cpp, titletex.cpp, titlescenea.cpp).
@@ -4621,9 +4440,7 @@ namespace dc::decomp
     static_assert(offsetof(CScriptActor, loadPack) == 0x28);
     static_assert(offsetof(CScriptActor, loadState) == 0x2C);
     static_assert(offsetof(CScriptActor, motionSpeed) == 0x30);
-    // </view CScriptActor>
 
-    // <view CScript>
     // The title overlay's script interpreter object (CScript, 0x1DE1B00..0x1DEFEE0 and 0x1E2E9C0 in .bss; src/opening.cpp, titlerush.cpp, titlescenea.cpp, titledraw.cpp, titleload.cpp, ...): the step, act, fade, data loads, 52-byte entry table, scene motion read, subtitle message and sound requests: a typed view.
     struct CScript
     {
@@ -4732,9 +4549,7 @@ namespace dc::decomp
     // the title scenes' script (the scene's step and mode, its characters' on flags and motion reads)
     constexpr uint32_t kTitleScript = 0x1E2E9C0; // in the title overlay
     inline CScript &titleScript(uint8_t *ram = g_machine.ram) { return *Ptr<CScript>{ram, kTitleScript}; }
-    // </view CScript>
 
-    // <view ActItemNoInit>
     // DngActItemModelBuild's three active item numbers' initial values (@1674, 0x2942C0 in .data, copied to its stack; src/itemmenu.cpp): a typed view.
     struct ActItemNoInit
     {
@@ -4746,9 +4561,7 @@ namespace dc::decomp
     // DngActItemModelBuild's active item numbers' initial values (@1674)
     constexpr uint32_t kActItemNoInit = 0x2942C0;
     inline ActItemNoInit &actItemNoInit(uint8_t *ram = g_machine.ram) { return *Ptr<ActItemNoInit>{ram, kActItemNoInit}; }
-    // </view ActItemNoInit>
 
-    // <view BaseTexData>
     // The dungeon's base texture list (texdata, 12-byte entries ended by a null name, 0x1DC2580 in the dungeon overlay's .data; src/dunmain.cpp LoadBaseTexture): a typed view.
     struct BaseTexData
     {
@@ -4761,9 +4574,7 @@ namespace dc::decomp
     // the dungeon's base texture list (12-byte entries)
     constexpr uint32_t kBaseTexData = 0x1DC2580; // in the dungeon overlay
     inline BaseTexData &baseTexData(uint8_t *ram = g_machine.ram) { return *Ptr<BaseTexData>{ram, kBaseTexData}; }
-    // </view BaseTexData>
 
-    // <view BtlWeaponCharaTex>
     // The battle weapon menu's texture names by character (@2250, 6 words at 0x2932A0 in .bss/.data; src/weaponmenu.cpp BtlWeaponDraw): a typed view.
     struct BtlWeaponCharaTex
     {
@@ -4775,9 +4586,7 @@ namespace dc::decomp
     // the texture name pointer of each character (wepMenu.character)
     constexpr uint32_t kBtlWeaponCharaTex = 0x2932A0;
     inline BtlWeaponCharaTex &btlWeaponCharaTex(uint8_t *ram = g_machine.ram) { return *Ptr<BtlWeaponCharaTex>{ram, kBtlWeaponCharaTex}; }
-    // </view BtlWeaponCharaTex>
 
-    // <view BuildUpSelectMesOffsets>
     // The build-up weapon select's help offsets by language (@3968, 7 pairs of signed bytes at 0x293358 in .bss/.data; src/weaponmenu.cpp DrawBuildUpWeaponSelect): a typed view.
     struct BuildUpSelectMesOffsets
     {
@@ -4791,9 +4600,7 @@ namespace dc::decomp
     // the x and y offsets (signed bytes) of the help window per menuLanguage
     constexpr uint32_t kBuildUpSelectMesOffsets = 0x293358;
     inline BuildUpSelectMesOffsets &buildUpSelectMesOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<BuildUpSelectMesOffsets>{ram, kBuildUpSelectMesOffsets}; }
-    // </view BuildUpSelectMesOffsets>
 
-    // <view BuyMoneyCheckTable>
     // A three-word table of the shop's money check (@1465, 0x2927A0 in .bss/.data; src/itemshop.cpp BuyMoneyCheck2): a typed view.
     struct BuyMoneyCheckTable
     {
@@ -4805,9 +4612,7 @@ namespace dc::decomp
     // a three-word table copied to BuyMoneyCheck2's stack
     constexpr uint32_t kBuyMoneyCheckTable = 0x2927A0;
     inline BuyMoneyCheckTable &buyMoneyCheckTable(uint8_t *ram = g_machine.ram) { return *Ptr<BuyMoneyCheckTable>{ram, kBuyMoneyCheckTable}; }
-    // </view BuyMoneyCheckTable>
 
-    // <view CCameraFollow>
     // The town's follow camera (EditCamera, 0x1D34840 in .bss; a CCameraFollow, 752 bytes; src/editinit.cpp): a typed view.
     struct CCameraFollow
     {
@@ -4846,9 +4651,7 @@ namespace dc::decomp
     // the town's follow camera (EditCamera)
     constexpr uint32_t kEditCamera = 0x1D34840;
     inline CCameraFollow &editCamera(uint8_t *ram = g_machine.ram) { return *Ptr<CCameraFollow>{ram, kEditCamera}; }
-    // </view CCameraFollow>
 
-    // <view CHitMark>
     // The dungeon's weapon crash effect (WeaponCrashEffect, 0x1EBDAE0 in the dungeon overlay's .bss; a CHitMark, 1,632 bytes; src/overlaystatics.cpp): a typed view.
     struct CHitMark
     {
@@ -4906,9 +4709,7 @@ namespace dc::decomp
     // the dungeon's weapon crash effect (WeaponCrashEffect)
     constexpr uint32_t kWeaponCrashEffect = 0x1EBDAE0; // in the dungeon overlay
     inline CHitMark &weaponCrashEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CHitMark>{ram, kWeaponCrashEffect}; }
-    // </view CHitMark>
 
-    // <view CHitPointMark>
     // The dungeon's hit marks (MyHitPointMark, 16 CHitPointMark of 32 bytes at 0x1EC4940 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BtCheckDamageProc): a typed view.
     struct CHitPointMark
     {
@@ -4925,9 +4726,7 @@ namespace dc::decomp
     // the dungeon's hit point marks (16 of 32 bytes; this view is the first)
     constexpr uint32_t kMyHitPointMark = 0x1EC4940; // in the dungeon overlay
     inline CHitPointMark &myHitPointMark(uint8_t *ram = g_machine.ram) { return *Ptr<CHitPointMark>{ram, kMyHitPointMark}; }
-    // </view CHitPointMark>
 
-    // <view CMainChara>
     // The town's main character (MainChara, 0x1D331C0 in .bss; a CMainChara, 4,768 bytes; src/editinit.cpp, src/statics.cpp): a typed view.
     struct CMainChara
     {
@@ -4967,9 +4766,7 @@ namespace dc::decomp
     // the town's main character (MainChara; world().edChara points to it)
     constexpr uint32_t kTownMainChara = 0x1D331C0;
     inline CMainChara &townMainChara(uint8_t *ram = g_machine.ram) { return *Ptr<CMainChara>{ram, kTownMainChara}; }
-    // </view CMainChara>
 
-    // <view TownPartsFile>
     // The town's parts as saved (CEditGround::Save writes it to a file, Load reads it back; the save data keeps only the
     // records, CSaveData::GetParts): an 8-byte header, then 16-byte TownPartsRecords from recordsOffset, -1 ending them.
     struct TownPartsFile
@@ -4983,9 +4780,7 @@ namespace dc::decomp
     static_assert(offsetof(TownPartsFile, count) == 0x0);
     static_assert(offsetof(TownPartsFile, size) == 0x2);
     static_assert(offsetof(TownPartsFile, recordsOffset) == 0x4);
-    // </view TownPartsFile>
 
-    // <view TownPartsRecord>
     // A placed part of the town as saved (16 bytes; CEditGround::Save, Load: SetMapParts puts it back).
     struct TownPartsRecord
     {
@@ -5001,9 +4796,7 @@ namespace dc::decomp
     static_assert(offsetof(TownPartsRecord, x) == 0x4);
     static_assert(offsetof(TownPartsRecord, y) == 0x8);
     static_assert(offsetof(TownPartsRecord, z) == 0xC);
-    // </view TownPartsRecord>
 
-    // <view MapPartsRow>
     // A row of CEditGround::RequestCheck's parts table (0x100 bytes; 24 rows on its stack, one per part number, each
     // the placed CMapParts of that number in the town's order, 0 after them): the Georama request checks
     // (YellowRequest, MuskaRequest, QueensRequest, NornRequest, MatatagiRequest: CMapParts *(*)[64]) look at its cells.
@@ -5013,9 +4806,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MapPartsRow) == 0x100);
     static_assert(offsetof(MapPartsRow, parts) == 0x0);
-    // </view MapPartsRow>
 
-    // <view CMapParts>
     // A map part (CMapParts, 0x2A0 bytes: the interior's 10 (InteriorParts at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData), the town editor's in CEditGround): a typed view.
     struct CMapParts
     {
@@ -5132,9 +4923,7 @@ namespace dc::decomp
     // the interior's map parts (an array of 10 CMapParts, 0x2A0 bytes each)
     constexpr uint32_t kInteriorMapParts = 0x1D4D5F0; // 10 of them
     inline CMapParts &interiorMapParts(uint8_t *ram, uint32_t i) { return *Ptr<CMapParts>{ram, kInteriorMapParts + i * 0x2A0}; }
-    // </view CMapParts>
 
-    // <view CRandomItem>
     // The dungeon's main random items (MainRandomItem, a CRandomItem, 0x1EA76C0 in the dungeon overlay's .bss; dunRandomItem; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
     struct CRandomItem
     {
@@ -5170,9 +4959,7 @@ namespace dc::decomp
     // the dungeon's second random items (CRandomItem)
     constexpr uint32_t kSubRandomItem = 0x1EA7CE0; // in the dungeon overlay
     inline CRandomItem &subRandomItem(uint8_t *ram = g_machine.ram) { return *Ptr<CRandomItem>{ram, kSubRandomItem}; }
-    // </view CRandomItem>
 
-    // <view CShotEffect>
     // The dungeon's main character's shot effect (CharaMainEffect, 0x1E8DA60 in the dungeon overlay's .bss; a CSHOT_EFFECT, 41,312 bytes: a CCharacter at +0x10 and eight more at +0x11C0; src/overlaystatics.cpp): a typed view.
     struct CShotEffect
     {
@@ -5236,9 +5023,7 @@ namespace dc::decomp
     // the dungeon's main character's crash shot effect (CharaMainEffectCrash)
     constexpr uint32_t kCharaMainEffectCrash = 0x1E97BC0; // in the dungeon overlay
     inline CShotEffect &charaMainEffectCrash(uint8_t *ram = g_machine.ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffectCrash}; }
-    // </view CShotEffect>
 
-    // <view CShotEffectPack>
     // CSHOT_EFFECT_PACK: five CShotEffects, then the one set last (world: dunMonsterData; CMonstorUnit::Step sets an
     // effect for a unit's SET_SHOT and keeps its number here; SetUserID2 and SetDmg pass theirs to it, -1 none).
     struct CShotEffectPack
@@ -5248,9 +5033,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CShotEffectPack) == 0x326E4);
     static_assert(offsetof(CShotEffectPack, lastEffect) == 0x326E0);
-    // </view CShotEffectPack>
 
-    // <view CSpriteTable>
     // The town's sprite table (SpriteTable, 0x1D48E70 in .bss; a CSpriteTable, 148 bytes; zeroed by the static constructor, src/statics.cpp; set up in src/edrun.cpp): a typed view.
     struct CSpriteTable
     {
@@ -5276,9 +5059,7 @@ namespace dc::decomp
     // the town's back sprite table (SpriteTableBack)
     constexpr uint32_t kSpriteTableBack = 0x1D48F10;
     inline CSpriteTable &spriteTableBack(uint8_t *ram = g_machine.ram) { return *Ptr<CSpriteTable>{ram, kSpriteTableBack}; }
-    // </view CSpriteTable>
 
-    // <view MgSprite>
     // A sprite to add (MG_SPRITE, CSpriteTable::AddTable's argument; the RECT form builds one on its stack with 0x80 colours).
     struct MgSprite
     {
@@ -5302,9 +5083,7 @@ namespace dc::decomp
     static_assert(offsetof(MgSprite, green) == 0x19);
     static_assert(offsetof(MgSprite, blue) == 0x1A);
     static_assert(offsetof(MgSprite, alpha) == 0x1B);
-    // </view MgSprite>
 
-    // <view SpriteTableEntry>
     // A sprite table's entry (SPRITE_TABLE, 0x38 bytes: Initialize's pool, GetNext hands them out; AddTable fills one from an
     // MG_SPRITE, its flags moving x and y by the width and height (1, 2) or by their halves (4, 8); DrawTable draws a layer's chain).
     struct SpriteTableEntry
@@ -5341,9 +5120,7 @@ namespace dc::decomp
     static_assert(offsetof(SpriteTableEntry, alpha) == 0x16);
     static_assert(offsetof(SpriteTableEntry, tex0) == 0x28);
     static_assert(offsetof(SpriteTableEntry, next) == 0x30);
-    // </view SpriteTableEntry>
 
-    // <view CashModelArgs>
     // CMainItemModel::SetCashModel's six-word local block, zeros, its first two words then set (@862, 0x27EAE0 in .data, copied to its stack; src/trushitem.cpp): a typed view.
     struct CashModelArgs
     {
@@ -5355,9 +5132,7 @@ namespace dc::decomp
     // SetCashModel's six-word local block (@862)
     constexpr uint32_t kCashModelArgs = 0x27EAE0;
     inline CashModelArgs &cashModelArgs(uint8_t *ram = g_machine.ram) { return *Ptr<CashModelArgs>{ram, kCashModelArgs}; }
-    // </view CashModelArgs>
 
-    // <view Caution>
     // The town editor's caution sprite's texture rect (Caution, 0x29A1C0 in .bss/.data; src/editbutton.cpp EBDraw, src/statics.cpp): a typed view.
     struct Caution
     {
@@ -5374,9 +5149,7 @@ namespace dc::decomp
     // the caution sprite's texture rect (u, v, width, height)
     constexpr uint32_t kCaution = 0x29A1C0;
     inline Caution &caution(uint8_t *ram = g_machine.ram) { return *Ptr<Caution>{ram, kCaution}; }
-    // </view Caution>
 
-    // <view CharaChangeTexInit>
     // The quick character change loop's texture block argument's initializer (@1368, 0x294280 in .data; src/charachange.cpp): a typed view.
     struct CharaChangeTexInit
     {
@@ -5388,9 +5161,7 @@ namespace dc::decomp
     // the initial value of CharaChangeLoop's LoadTextureBlockEX argument (its +4 then ccCursor)
     constexpr uint32_t kCharaChangeTexInit = 0x294280;
     inline CharaChangeTexInit &charaChangeTexInit(uint8_t *ram = g_machine.ram) { return *Ptr<CharaChangeTexInit>{ram, kCharaChangeTexInit}; }
-    // </view CharaChangeTexInit>
 
-    // <view CharaFirstWeapon>
     // CDngStatusData::Initialize's six characters' first weapon numbers (@781, 0x26B550 in .data, copied to its stack and not read: 0x101, 0x12B, 0x13A, 0x14B, 0x15B, 0x16B; src/dngstatus.cpp): a typed view.
     struct CharaFirstWeapon
     {
@@ -5402,9 +5173,7 @@ namespace dc::decomp
     // Initialize's six characters' first weapon numbers (@781)
     constexpr uint32_t kCharaFirstWeapon = 0x26B550;
     inline CharaFirstWeapon &charaFirstWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<CharaFirstWeapon>{ram, kCharaFirstWeapon}; }
-    // </view CharaFirstWeapon>
 
-    // <view CharaHitHeights>
     // The heights added to the player's y by the active character (@345, six floats, at 0x26AFE0, 0x27EB70 and 0x1DC1B40 in .data; src/shotfirebar.cpp checkCollision): a typed view.
     struct CharaHitHeights
     {
@@ -5422,9 +5191,7 @@ namespace dc::decomp
     // the same table, the monster units' copy (@345 in monstorunit)
     constexpr uint32_t kUnitCharaHitHeights = 0x27EB70;
     inline CharaHitHeights &unitCharaHitHeights(uint8_t *ram = g_machine.ram) { return *Ptr<CharaHitHeights>{ram, kUnitCharaHitHeights}; }
-    // </view CharaHitHeights>
 
-    // <view CharaStatusInit4348>
     // CDngStatusData::Initialize's six characters' values, written to the status's words at +0x4348 (@783, 0x26B590 in .data, copied to its stack: 3, 1, 12, 23, 38, 46; src/dngstatus.cpp): a typed view.
     struct CharaStatusInit4348
     {
@@ -5436,9 +5203,7 @@ namespace dc::decomp
     // Initialize's six characters' values for the status's +0x4348 (@783)
     constexpr uint32_t kCharaStatusInit4348 = 0x26B590;
     inline CharaStatusInit4348 &charaStatusInit4348(uint8_t *ram = g_machine.ram) { return *Ptr<CharaStatusInit4348>{ram, kCharaStatusInit4348}; }
-    // </view CharaStatusInit4348>
 
-    // <view CharaStatusInit6>
     // CDngStatusData::Initialize's six characters' values, written to the status's halves at +0x6 and +0x12 (@782, 0x26B570 in .data, copied to its stack: 70, 60, 100, 90, 110, 100; src/dngstatus.cpp): a typed view.
     struct CharaStatusInit6
     {
@@ -5450,9 +5215,7 @@ namespace dc::decomp
     // Initialize's six characters' values for the status's +0x6 and +0x12 (@782)
     constexpr uint32_t kCharaStatusInit6 = 0x26B570;
     inline CharaStatusInit6 &charaStatusInit6(uint8_t *ram = g_machine.ram) { return *Ptr<CharaStatusInit6>{ram, kCharaStatusInit6}; }
-    // </view CharaStatusInit6>
 
-    // <view ChargeShopMesX>
     // The charge shop's message x by language (@1363, 7 pairs of int16 at 0x292770 in .bss/.data; src/shopdraw.cpp DrawChargeShop): a typed view.
     struct ChargeShopMesX
     {
@@ -5466,9 +5229,7 @@ namespace dc::decomp
     // the charge shop's message window x, a pair of int16 per language
     constexpr uint32_t kChargeShopMesX = 0x292770;
     inline ChargeShopMesX &chargeShopMesX(uint8_t *ram = g_machine.ram) { return *Ptr<ChargeShopMesX>{ram, kChargeShopMesX}; }
-    // </view ChargeShopMesX>
 
-    // <view CheckWaterInfo>
     // The healing water check's places (CheckWaterInfo, 0x1D564D0 in .bss: the place kept out of the water at + 0, the place in it at + 0x10, the in-water flag at + 0x20; src/btstatus.cpp CheckHealingWater): a typed view.
     struct CheckWaterInfo
     {
@@ -5487,9 +5248,7 @@ namespace dc::decomp
     // the healing water check's two places and its in-water flag
     constexpr uint32_t kCheckWaterInfo = 0x1D564D0;
     inline CheckWaterInfo &checkWaterInfo(uint8_t *ram = g_machine.ram) { return *Ptr<CheckWaterInfo>{ram, kCheckWaterInfo}; }
-    // </view CheckWaterInfo>
 
-    // <view CurrentDir>
     // The event scripts' current directory (CurrentDir, 0x1D3EEA0 in .bss; src/edrun.cpp): a typed view.
     struct CurrentDir
     {
@@ -5504,9 +5263,7 @@ namespace dc::decomp
     // the town map loader's current directory (LoadEditMapData empties it)
     constexpr uint32_t kEditMapDir = 0x1D19AF0;
     inline CurrentDir &editMapDir(uint8_t *ram = g_machine.ram) { return *Ptr<CurrentDir>{ram, kEditMapDir}; }
-    // </view CurrentDir>
 
-    // <view DebugSetting44Names>
     // The debug information page's names for debugStatus.setting44 (@1554, six string pointers, 0x26B160 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
     struct DebugSetting44Names
     {
@@ -5518,9 +5275,7 @@ namespace dc::decomp
     // the debug page's names for debugStatus.setting44
     constexpr uint32_t kDebugSetting44Names = 0x26B160;
     inline DebugSetting44Names &debugSetting44Names(uint8_t *ram = g_machine.ram) { return *Ptr<DebugSetting44Names>{ram, kDebugSetting44Names}; }
-    // </view DebugSetting44Names>
 
-    // <view DebugSetting50Names>
     // The debug information page's names for debugStatus.setting50 (@1558, three string pointers, 0x26B178 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
     struct DebugSetting50Names
     {
@@ -5532,9 +5287,7 @@ namespace dc::decomp
     // the debug page's names for debugStatus.setting50
     constexpr uint32_t kDebugSetting50Names = 0x26B178;
     inline DebugSetting50Names &debugSetting50Names(uint8_t *ram = g_machine.ram) { return *Ptr<DebugSetting50Names>{ram, kDebugSetting50Names}; }
-    // </view DebugSetting50Names>
 
-    // <view DngComStatusInit>
     // DngComStatus's 24-byte local's initial values (@791, 0x292E70 in .data; src/mainmenu.cpp): a typed view.
     struct DngComStatusInit
     {
@@ -5546,9 +5299,7 @@ namespace dc::decomp
     // DngComStatus's 24-byte local's initial values
     constexpr uint32_t kDngComStatusInit = 0x292E70;
     inline DngComStatusInit &dngComStatusInit(uint8_t *ram = g_machine.ram) { return *Ptr<DngComStatusInit>{ram, kDngComStatusInit}; }
-    // </view DngComStatusInit>
 
-    // <view DranMapField>
     // The dungeon's dran map field (DranMapField, a CDranMapField, 0x1DE6200 in the dungeon overlay's .bss: its first 0xD440 bytes twelve 0x11B0-byte models GameInit calls; nowDranMapField; src/dunmain.cpp): a typed view.
     struct DranMapField
     {
@@ -5568,9 +5319,7 @@ namespace dc::decomp
     // the dungeon's dran map field (nowDranMapField)
     constexpr uint32_t kDranMapField = 0x1DE6200; // in the dungeon overlay
     inline DranMapField &dranMapField(uint8_t *ram = g_machine.ram) { return *Ptr<DranMapField>{ram, kDranMapField}; }
-    // </view DranMapField>
 
-    // <view DrinkFrame>
     // The drink's frame by character (@5631, 6 floats at 0x1DC28A0 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BattleActionDrink): a typed view.
     struct DrinkFrame
     {
@@ -5582,9 +5331,7 @@ namespace dc::decomp
     // the motion frame (float bits) BattleActionDrink compares with, per character
     constexpr uint32_t kDrinkFrame = 0x1DC28A0; // in the dungeon overlay
     inline DrinkFrame &drinkFrame(uint8_t *ram = g_machine.ram) { return *Ptr<DrinkFrame>{ram, kDrinkFrame}; }
-    // </view DrinkFrame>
 
-    // <view DunBattleMenuParams>
     // The dungeon's battle menu parameters (@2646, 5 ints at 0x1DC2790 in the dungeon overlay's .bss/.data; src/dunmove.cpp MoveChara): a typed view.
     struct DunBattleMenuParams
     {
@@ -5596,9 +5343,7 @@ namespace dc::decomp
     // the parameters MoveChara hands to BattleMenuInit
     constexpr uint32_t kDunBattleMenuParams = 0x1DC2790; // in the dungeon overlay
     inline DunBattleMenuParams &dunBattleMenuParams(uint8_t *ram = g_machine.ram) { return *Ptr<DunBattleMenuParams>{ram, kDunBattleMenuParams}; }
-    // </view DunBattleMenuParams>
 
-    // <view DunCharaFirstWeapon>
     // The characters' first weapon numbers (@4999, 6 ints at 0x1DC27D0 in the dungeon overlay's .bss/.data; src/dunbattle.cpp LoadWeapon2): a typed view.
     struct DunCharaFirstWeapon
     {
@@ -5610,9 +5355,7 @@ namespace dc::decomp
     // the number each character's weapons start at
     constexpr uint32_t kDunCharaFirstWeapon = 0x1DC27D0; // in the dungeon overlay
     inline DunCharaFirstWeapon &dunCharaFirstWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<DunCharaFirstWeapon>{ram, kDunCharaFirstWeapon}; }
-    // </view DunCharaFirstWeapon>
 
-    // <view DunEnterBoardInit>
     // DunEnterBoard's 24-byte local table's initial values (@1074, 0x2941C0 in .data; src/dunenter.cpp): a typed view.
     struct DunEnterBoardInit
     {
@@ -5624,9 +5367,7 @@ namespace dc::decomp
     // DunEnterBoard's 24-byte local table's initial values
     constexpr uint32_t kDunEnterBoardInit = 0x2941C0;
     inline DunEnterBoardInit &dunEnterBoardInit(uint8_t *ram = g_machine.ram) { return *Ptr<DunEnterBoardInit>{ram, kDunEnterBoardInit}; }
-    // </view DunEnterBoardInit>
 
-    // <view EbDrawRect>
     // The edit button intro's wipe rect (draw_rect, 0x1D18F60 in .bss/.data; src/editbutton.cpp EBInitIntro, EBIntroLoop, EBDraw): a typed view.
     struct EbDrawRect
     {
@@ -5643,9 +5384,7 @@ namespace dc::decomp
     // the edit button intro's wipe rect (x, y, width, height)
     constexpr uint32_t kEbDrawRect = 0x1D18F60;
     inline EbDrawRect &ebDrawRect(uint8_t *ram = g_machine.ram) { return *Ptr<EbDrawRect>{ram, kEbDrawRect}; }
-    // </view EbDrawRect>
 
-    // <view EbMotionEntry>
     // One motion of the edit button sequence (20 bytes; EBSetMotion fills it from the character's MotionInfo).
     struct EbMotionEntry
     {
@@ -5661,9 +5400,7 @@ namespace dc::decomp
     static_assert(offsetof(EbMotionEntry, end) == 0x8);
     static_assert(offsetof(EbMotionEntry, speed) == 0xC);
     static_assert(offsetof(EbMotionEntry, frames) == 0x10);
-    // </view EbMotionEntry>
 
-    // <view EbMotion>
     // The edit button sequence's motions (eb_motion, 32 entries of 5 words at 0x266B90 in .bss/.data; src/editbutton.cpp EBInit): a typed view.
     struct EbMotion
     {
@@ -5675,9 +5412,7 @@ namespace dc::decomp
     constexpr uint32_t kEbMotion = 0x266B90;
     inline EbMotion &ebMotion(uint8_t *ram = g_machine.ram) { return *Ptr<EbMotion>{ram, kEbMotion}; }
 
-    // </view EbMotion>
 
-    // <view EbKey>
     // A key of the edit button sequence (eb_key, 28 bytes; at most 64 of them at 0x1D18F70: EBSetKey adds one, EBLoop checks them, EBDraw draws them).
     struct EbKey
     {
@@ -5698,9 +5433,7 @@ namespace dc::decomp
     static_assert(offsetof(EbKey, passed) == 0x14);
     static_assert(offsetof(EbKey, ahead) == 0x18);
     constexpr uint32_t kEbKeys = 0x1D18F70; // 64 of them
-    // </view EbKey>
 
-    // <view EdEventScript>
     // The town event's script runner (EdEventScript, a CRunScript, 0x1D4A430 in .bss/.data; src/edevent.cpp EdEventMode, src/edrun.cpp): a typed view.
     struct EdEventScript
     {
@@ -5713,9 +5446,7 @@ namespace dc::decomp
     // the town event's script runner (CRunScript)
     constexpr uint32_t kEdEventScript = 0x1D4A430;
     inline EdEventScript &edEventScript(uint8_t *ram = g_machine.ram) { return *Ptr<EdEventScript>{ram, kEdEventScript}; }
-    // </view EdEventScript>
 
-    // <view EdMapJumpInit>
     // EdMapJump's 20-byte local's initial values (@691, 0x269950 in .data; src/mapjump.cpp): a typed view.
     struct EdMapJumpInit
     {
@@ -5727,9 +5458,7 @@ namespace dc::decomp
     // EdMapJump's 20-byte local's initial values
     constexpr uint32_t kEdMapJumpInit = 0x269950;
     inline EdMapJumpInit &edMapJumpInit(uint8_t *ram = g_machine.ram) { return *Ptr<EdMapJumpInit>{ram, kEdMapJumpInit}; }
-    // </view EdMapJumpInit>
 
-    // <view EditHelpPlaces>
     // The town editor's help's two button icons' places (0x1D24360 in .bss; src/edmes.cpp EdSetHelpMes): a typed view.
     struct EditHelpPlaces
     {
@@ -5746,9 +5475,7 @@ namespace dc::decomp
     // the town editor's help's button icons
     constexpr uint32_t kEditHelpPlaces = 0x1D24360;
     inline EditHelpPlaces &editHelpPlaces(uint8_t *ram = g_machine.ram) { return *Ptr<EditHelpPlaces>{ram, kEditHelpPlaces}; }
-    // </view EditHelpPlaces>
 
-    // <view EditInTexData>
     // The interior's texture list (texdata$1374, a function-static at 0x26A6B0 in .bss/.data; src/editin.cpp LoadTexture): a typed view.
     struct EditInTexData
     {
@@ -5760,9 +5487,7 @@ namespace dc::decomp
     // the texture list LoadTexture hands to LoadTextureBlockEX
     constexpr uint32_t kEditInTexData = 0x26A6B0;
     inline EditInTexData &editInTexData(uint8_t *ram = g_machine.ram) { return *Ptr<EditInTexData>{ram, kEditInTexData}; }
-    // </view EditInTexData>
 
-    // <view AtlaPartsPiece>
     // A piece of a Georama part in the Atla parts data (0x1C bytes; AtlaPartsData's 6 from + 0x14): a typed view.
     struct AtlaPartsPiece
     {
@@ -5776,9 +5501,7 @@ namespace dc::decomp
     static_assert(offsetof(AtlaPartsPiece, word04) == 0x4);
     static_assert(offsetof(AtlaPartsPiece, names) == 0x8);
     static_assert(offsetof(AtlaPartsPiece, person) == 0x18);
-    // </view AtlaPartsPiece>
 
-    // <view AtlaPartsData>
     // A Georama part's Atla data (0xBC bytes; 24 a town from 0x2540D0 in .data, 0x125C bytes a town: GetEditAtraPartsData; CEditPartsInfo::Initialize copies it into the part's EditPartRecord): a typed view.
     struct AtlaPartsData
     {
@@ -5796,9 +5519,7 @@ namespace dc::decomp
     static_assert(offsetof(AtlaPartsData, word0C) == 0xC);
     static_assert(offsetof(AtlaPartsData, value10) == 0x10);
     static_assert(offsetof(AtlaPartsData, pieces) == 0x14);
-    // </view AtlaPartsData>
 
-    // <view EditPartPiece>
     // A piece of a Georama part (EditPartRecord's 6 from + 0x24, 0x20 bytes: CEditPartsInfo::Initialize copies them from the
     // part's Atla data, GetEditAtraPartsData's).
     struct EditPartPiece
@@ -5815,9 +5536,7 @@ namespace dc::decomp
     static_assert(offsetof(EditPartPiece, got) == 0x8);
     static_assert(offsetof(EditPartPiece, names) == 0xC);
     static_assert(offsetof(EditPartPiece, person) == 0x1C);
-    // </view EditPartPiece>
 
-    // <view EditPartRecord>
     // One Georama part's state in CEditPartsInfo (EDITPARTS_INFO: 24 of them, 0xE8 bytes each, at + 0x64; GetPartsInfo).
     struct EditPartRecord
     {
@@ -5845,9 +5564,7 @@ namespace dc::decomp
     static_assert(offsetof(EditPartRecord, depth) == 0x20);
     static_assert(offsetof(EditPartRecord, pieces) == 0x24);
     static_assert(offsetof(EditPartRecord, header) == 0xE4);
-    // </view EditPartRecord>
 
-    // <view EditPartsInfo>
     // A town's Georama parts info (CEditPartsInfo, 0x1628 bytes: the editor's at 0x1D19BF0 in .bss, the Atla menu's for
     // another town at 0x1DA6AA0; a request count, 24 request flags, the 24 parts' records; src/editparts.cpp, editmain.cpp).
     struct EditPartsInfo
@@ -5868,9 +5585,7 @@ namespace dc::decomp
     // the Atla menu's parts info for another town (Load fills it)
     constexpr uint32_t kAtoraPartsInfo = 0x1DA6AA0;
     inline EditPartsInfo &atoraPartsInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EditPartsInfo>{ram, kAtoraPartsInfo}; }
-    // </view EditPartsInfo>
 
-    // <view EscapeHelpMes>
     // DrawEscapeItem's message numbers by the menu's language, for commonMenuMes1's window (@6188, 0x2937B0 in .data, copied to its stack: 0x138, then 0x1A8 for the six others; src/itemmenu.cpp): a typed view.
     struct EscapeHelpMes
     {
@@ -5884,9 +5599,7 @@ namespace dc::decomp
     // DrawEscapeItem's message numbers by language (@6188)
     constexpr uint32_t kEscapeHelpMes = 0x2937B0;
     inline EscapeHelpMes &escapeHelpMes(uint8_t *ram = g_machine.ram) { return *Ptr<EscapeHelpMes>{ram, kEscapeHelpMes}; }
-    // </view EscapeHelpMes>
 
-    // <view EscapeHelpWinArgs>
     // DrawEscapeItem's first float for MenuHelpWinDraw by the menu's language (@6185, 0x293790 in .data, copied to its stack: 8.6, then 9.0 for the six others; src/itemmenu.cpp): a typed view.
     struct EscapeHelpWinArgs
     {
@@ -5900,9 +5613,7 @@ namespace dc::decomp
     // DrawEscapeItem's help window floats by language (@6185)
     constexpr uint32_t kEscapeHelpWinArgs = 0x293790;
     inline EscapeHelpWinArgs &escapeHelpWinArgs(uint8_t *ram = g_machine.ram) { return *Ptr<EscapeHelpWinArgs>{ram, kEscapeHelpWinArgs}; }
-    // </view EscapeHelpWinArgs>
 
-    // <view ExistItemList>
     // ExistItemMenu's three-word local list: the weapon model and the texture written in, -1 after (@4433, 0x2934B8 in .data, copied to its stack; src/itemmenu.cpp): a typed view.
     struct ExistItemList
     {
@@ -5914,9 +5625,7 @@ namespace dc::decomp
     // ExistItemMenu's local list (@4433)
     constexpr uint32_t kExistItemList = 0x2934B8;
     inline ExistItemList &existItemList(uint8_t *ram = g_machine.ram) { return *Ptr<ExistItemList>{ram, kExistItemList}; }
-    // </view ExistItemList>
 
-    // <view EzMidiBuffer>
     // The ezMidi calls' send and receive buffer (sbuff, 0x1CECE80 in .bss; src/motion.cpp): a typed view.
     struct EzMidiBuffer
     {
@@ -5939,9 +5648,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0)};
         return {*Ptr<uint32_t>{ram, o + 0x0}};
     }
-    // </view EzMidiBuffer>
 
-    // <view EzMidiClient>
     // The ezMidi IOP module's RPC client (gCd, 0x1CECEC0 in .bss; src/motion.cpp): a typed view.
     struct EzMidiClient
     {
@@ -5964,9 +5671,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x24)};
         return {*Ptr<uint32_t>{ram, o + 0x24}};
     }
-    // </view EzMidiClient>
 
-    // <view FMatrix>
     // The program's 4x4 float matrices (sceVu0FMATRIX) at fixed addresses: a typed view.
     struct FMatrix
     {
@@ -6010,8 +5715,6 @@ namespace dc::decomp
     // the zero matrix (mgZeroMatrix)
     constexpr uint32_t kMgZeroMatrix = 0x1C7A740;
     inline FMatrix &mgZeroMatrix(uint8_t *ram = g_machine.ram) { return *Ptr<FMatrix>{ram, kMgZeroMatrix}; }
-    // </view FMatrix>
-    // <view TitleLightSet>
     // The title's and the opening's lights (0x251B80 in .data): the light direction matrix (titleLightMatrix) read by
     // light, then the colour matrix (one row a light), both handed to 0x12DC20 (the lights set). The dungeon floor's two
     // light sets (0x1DF86B0 and 0x1DF8730, TEIGIMdsLoad's TEIGI_LIGHT_C) are laid out the same.
@@ -6029,9 +5732,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleLightSet, dirZ) == 0x20);
     static_assert(offsetof(TitleLightSet, dirW) == 0x30);
     static_assert(offsetof(TitleLightSet, colours) == 0x40);
-    // </view TitleLightSet>
 
-    // <view FadeColour>
     // The event screen's fade colour (fade_col, 0x1D3D1C0 in .bss; src/edscreen.cpp): a typed view.
     struct FadeColour
     {
@@ -6048,9 +5749,7 @@ namespace dc::decomp
     // the event screen's fade colour (EdGetFadeColor)
     constexpr uint32_t kFadeColour = 0x1D3D1C0;
     inline FadeColour &fadeColour(uint8_t *ram = g_machine.ram) { return *Ptr<FadeColour>{ram, kFadeColour}; }
-    // </view FadeColour>
 
-    // <view FishLinePoints>
     // The fishing line's points (point, 24 16-byte vectors, 0x1D55E30 in .bss; src/fishing.cpp FishLineStep): a typed view.
     struct FishLinePoints
     {
@@ -6061,9 +5760,7 @@ namespace dc::decomp
     // the fishing line's 24 points
     constexpr uint32_t kFishLinePoints = 0x1D55E30;
     inline FishLinePoints &fishLinePoints(uint8_t *ram = g_machine.ram) { return *Ptr<FishLinePoints>{ram, kFishLinePoints}; }
-    // </view FishLinePoints>
 
-    // <view FishRecordXSteps>
     // The fish record board's x steps (@3333, three words, 0x292AE8 in .data; src/fishing.cpp FishRecordViewBoard): a typed view.
     struct FishRecordXSteps
     {
@@ -6075,9 +5772,7 @@ namespace dc::decomp
     // the fish record board's x steps between its three pieces
     constexpr uint32_t kFishRecordXSteps = 0x292AE8;
     inline FishRecordXSteps &fishRecordXSteps(uint8_t *ram = g_machine.ram) { return *Ptr<FishRecordXSteps>{ram, kFishRecordXSteps}; }
-    // </view FishRecordXSteps>
 
-    // <view HealEffect>
     // The healing water's effect (HealEffect, a CHealEffect, 0x1EC4B40 in the dungeon overlay's .bss; src/btstatus.cpp HealingWater, src/dunmain.cpp): a typed view.
     struct HealEffect
     {
@@ -6090,9 +5785,7 @@ namespace dc::decomp
     // the healing water's effect (CHealEffect)
     constexpr uint32_t kHealEffect = 0x1EC4B40; // in the dungeon overlay
     inline HealEffect &healEffect(uint8_t *ram = g_machine.ram) { return *Ptr<HealEffect>{ram, kHealEffect}; }
-    // </view HealEffect>
 
-    // <view HelpMsgLangOffsets>
     // The main menu's right help message offsets by language (@998, seven pairs of signed bytes, 0x295560 in .data; src/personalboard.cpp GetMainMenuRightHelpMsgLangOffset): a typed view.
     struct HelpMsgLangOffsets
     {
@@ -6106,9 +5799,7 @@ namespace dc::decomp
     // the main menu's right help message offsets by language
     constexpr uint32_t kHelpMsgLangOffsets = 0x295560;
     inline HelpMsgLangOffsets &helpMsgLangOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<HelpMsgLangOffsets>{ram, kHelpMsgLangOffsets}; }
-    // </view HelpMsgLangOffsets>
 
-    // <view HookPoints>
     // The fishing line's three hook points (hookp, three 16-byte vectors, 0x1D562B0 in .bss; src/fishing.cpp FishLineInit, FishLineDraw): a typed view.
     struct HookPoints
     {
@@ -6119,8 +5810,6 @@ namespace dc::decomp
     // the fishing line's three hook points
     constexpr uint32_t kHookp = 0x1D562B0;
     inline HookPoints &hookp(uint8_t *ram = g_machine.ram) { return *Ptr<HookPoints>{ram, kHookp}; }
-    // </view HookPoints>
-    // <view FishLinkLengths>
     // The fishing line's links' rest lengths (src/fishing.cpp: FishLineInit measures each pair of points, FishLinePair's,
     // FishLineStep pulls each link back to its length by half the difference): the hook's three (0x1D56340 in .bss) and the
     // float's six (0x1D56410): a typed view.
@@ -6134,8 +5823,6 @@ namespace dc::decomp
     constexpr uint32_t kHookLinkLengths = 0x1D56340;
     // the float's links' lengths (six)
     constexpr uint32_t kUkiLinkLengths = 0x1D56410;
-    // </view FishLinkLengths>
-    // <view DunMonsterTables>
     // The dungeons' monster tables (0x2917B0 in .data; src/dunbattle.cpp BtLoadMonstor): for each dungeon a table of 0x70
     // bytes a floor (the floor's monsters, 12 bytes each), the first list's when BtLoadMonstor's argument is 0, else the
     // second's: a typed view.
@@ -6149,8 +5836,6 @@ namespace dc::decomp
     static_assert(offsetof(DunMonsterTables, tables2) == 0x20);
     // the dungeons' monster tables
     constexpr uint32_t kDunMonsterTables = 0x2917B0;
-    // </view DunMonsterTables>
-    // <view FishingRect>
     // The fishing spot's box (0x1D549D0 in .bss; src/fishing.cpp: FishingSetRect copies its CBoxVu0 in whole, FishingPickUpPoly
     // hands its corners on, FishingCheckUkiHook tests the float and the hook against them axis by axis): a typed view.
     struct FishingRect
@@ -6161,8 +5846,6 @@ namespace dc::decomp
     static_assert(offsetof(FishingRect, corners) == 0x0);
     // the fishing spot's box
     constexpr uint32_t kFishingRect = 0x1D549D0;
-    // </view FishingRect>
-    // <view MenuWeaponModelSlot>
     // A weapon's model slot in the menus (42 words at 0x1D9EDD0 in .bss, one a weapon counted from its character's
     // default weapon; InitMenuWeaponModelData clears them; GetMenuWeaponModelData hands one out; src/mainmenu.cpp
     // DngWeaponEquipModelBuild fills an empty one with the model it builds): a typed view.
@@ -6175,9 +5858,7 @@ namespace dc::decomp
     // the menus' weapon model slots
     constexpr uint32_t kMenuWeaponModelSlots = 0x1D9EDD0; // 42 of them
     inline MenuWeaponModelSlot &menuWeaponModelSlots(uint8_t *ram, uint32_t i) { return *Ptr<MenuWeaponModelSlot>{ram, kMenuWeaponModelSlots + i * 0x4}; }
-    // </view MenuWeaponModelSlot>
 
-    // <view IconAutoGetSlotX>
     // The menu icons' slot x targets (@1515, 3 ints at 0x2959A0 in .bss/.data; src/saveusers.cpp CMenuIconAutoGet::IconAutoMove): a typed view.
     struct IconAutoGetSlotX
     {
@@ -6189,9 +5870,7 @@ namespace dc::decomp
     // the x each icon slot eases toward
     constexpr uint32_t kIconAutoGetSlotX = 0x2959A0;
     inline IconAutoGetSlotX &iconAutoGetSlotX(uint8_t *ram = g_machine.ram) { return *Ptr<IconAutoGetSlotX>{ram, kIconAutoGetSlotX}; }
-    // </view IconAutoGetSlotX>
 
-    // <view Reent>
     // The C library's reentrancy state (newlib's struct _reent, what _impure_ptr points to; its first members): a typed view.
     struct Reent
     {
@@ -6205,9 +5884,7 @@ namespace dc::decomp
     static_assert(offsetof(Reent, stdinFile) == 0x4);
     static_assert(offsetof(Reent, stdoutFile) == 0x8);
     static_assert(offsetof(Reent, stderrFile) == 0xC);
-    // </view Reent>
 
-    // <view ImpurePtr>
     // The C library's reentrancy pointer (_impure_ptr, 0x24FDEC in .bss/.data; src/runscript.cpp print, runerror, chk_int, CRunScript::exe): a typed view.
     struct ImpurePtr
     {
@@ -6229,9 +5906,7 @@ namespace dc::decomp
             return {*reinterpret_cast<Pointer<Reent> *>(p + 0x0)};
         return {*Ptr<Pointer<Reent>>{ram, o + 0x0}};
     }
-    // </view ImpurePtr>
 
-    // <view ItemAutoGet>
     // The debug item list's state (ItemAutoGet, 0x1DA8FC0 in .bss/.data; src/itemview.cpp DebugItemGetKey, DebugItemGetDraw, DrawItemDataView): a typed view.
     struct ItemAutoGet
     {
@@ -6246,9 +5921,7 @@ namespace dc::decomp
     // the debug item list's select, page and view
     constexpr uint32_t kDebugItemGet = 0x1DA8FC0;
     inline ItemAutoGet &debugItemGet(uint8_t *ram = g_machine.ram) { return *Ptr<ItemAutoGet>{ram, kDebugItemGet}; }
-    // </view ItemAutoGet>
 
-    // <view ItemCursorOffsets>
     // ItemMenuModeDraw's three (x, y) offsets the system cursor is moved toward (@5370, 0x293550 in .data, copied to its stack: (0, 0), (24, 24), (28, 13); src/itemmenu.cpp): a typed view.
     struct ItemCursorOffsets
     {
@@ -6260,9 +5933,7 @@ namespace dc::decomp
     // ItemMenuModeDraw's three cursor offsets (@5370)
     constexpr uint32_t kItemCursorOffsets = 0x293550;
     inline ItemCursorOffsets &itemCursorOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<ItemCursorOffsets>{ram, kItemCursorOffsets}; }
-    // </view ItemCursorOffsets>
 
-    // <view ItemHelpWinArgs>
     // ItemMenuModeDraw's first float for MenuHelpWinDraw by the menu's language (@5342, 0x293510 in .data, copied to its stack: 11.4, then 12.7 for the six others; src/itemmenu.cpp): a typed view.
     struct ItemHelpWinArgs
     {
@@ -6276,9 +5947,7 @@ namespace dc::decomp
     // ItemMenuModeDraw's help window floats by language (@5342)
     constexpr uint32_t kItemHelpWinArgs = 0x293510;
     inline ItemHelpWinArgs &itemHelpWinArgs(uint8_t *ram = g_machine.ram) { return *Ptr<ItemHelpWinArgs>{ram, kItemHelpWinArgs}; }
-    // </view ItemHelpWinArgs>
 
-    // <view ItemIconName>
     // The texture name "itemicon" DngActiveItemTextureCopy copies to its stack for setItemToReserved (@1707, 0x2942D0 in .data; src/itemmenu.cpp): a typed view.
     struct ItemIconName
     {
@@ -6290,9 +5959,7 @@ namespace dc::decomp
     // the texture name "itemicon" (@1707)
     constexpr uint32_t kItemIconName = 0x2942D0;
     inline ItemIconName &itemIconName(uint8_t *ram = g_machine.ram) { return *Ptr<ItemIconName>{ram, kItemIconName}; }
-    // </view ItemIconName>
 
-    // <view ItemKindTable>
     // The items' kinds by category (@1920, 3 ints at 0x295638 in .bss/.data; src/seiton.cpp WhatIsKindofItem): a typed view.
     struct ItemKindTable
     {
@@ -6304,9 +5971,7 @@ namespace dc::decomp
     // the kind WhatIsKindofItem returns for the item info's first byte
     constexpr uint32_t kItemKindTable = 0x295638;
     inline ItemKindTable &itemKindTable(uint8_t *ram = g_machine.ram) { return *Ptr<ItemKindTable>{ram, kItemKindTable}; }
-    // </view ItemKindTable>
 
-    // <view ItemModeHelpMes>
     // ItemMenuMainKey's help message numbers by the item menu's mode, for atoraNameMes's window (@5068, 0x293500 in .data, copied to its stack: 0xB4, 0xB6, 0xB6, 0xB6, 0xB5, 0xB6; src/itemmenu.cpp): a typed view.
     struct ItemModeHelpMes
     {
@@ -6318,9 +5983,7 @@ namespace dc::decomp
     // ItemMenuMainKey's help message numbers by mode (@5068)
     constexpr uint32_t kItemModeHelpMes = 0x293500;
     inline ItemModeHelpMes &itemModeHelpMes(uint8_t *ram = g_machine.ram) { return *Ptr<ItemModeHelpMes>{ram, kItemModeHelpMes}; }
-    // </view ItemModeHelpMes>
 
-    // <view ItemModeMes>
     // ItemMenuMainKey's message numbers by the item menu's mode, for its common message window (@4996, 0x2934E0 in .data, copied to its stack: -1, 0xC1, 0xBF, 0xBD, -1, -1, -1; -1 none; src/itemmenu.cpp): a typed view.
     struct ItemModeMes
     {
@@ -6334,9 +5997,7 @@ namespace dc::decomp
     // ItemMenuMainKey's message numbers by mode (@4996)
     constexpr uint32_t kItemModeMes = 0x2934E0;
     inline ItemModeMes &itemModeMes(uint8_t *ram = g_machine.ram) { return *Ptr<ItemModeMes>{ram, kItemModeMes}; }
-    // </view ItemModeMes>
 
-    // <view ItemModePos>
     // ItemMenuModeDraw's (x, y) half pairs by the item menu's mode (@5345, 0x293530 in .data, copied to its stack; mode 0's and mode 5's y replaced from the board cursor; src/itemmenu.cpp): a typed view.
     struct ItemModePos
     {
@@ -6350,9 +6011,7 @@ namespace dc::decomp
     // ItemMenuModeDraw's (x, y) by mode (@5345)
     constexpr uint32_t kItemModePos = 0x293530;
     inline ItemModePos &itemModePos(uint8_t *ram = g_machine.ram) { return *Ptr<ItemModePos>{ram, kItemModePos}; }
-    // </view ItemModePos>
 
-    // <view ItemOpenBig>
     // The big treasure box's lid model (itemOpenBig, 0x1EB5F90 in the dungeon overlay's .bss; src/btmini.cpp): a typed view.
     struct ItemOpenBig
     {
@@ -6367,9 +6026,7 @@ namespace dc::decomp
     // the big treasure box's lid (a CMotionModel: "dun/etc/itemget_b/d01i01m")
     constexpr uint32_t kItemOpenBig = 0x1EB5F90; // in the dungeon overlay
     inline ItemOpenBig &itemOpenBig(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenBig>{ram, kItemOpenBig}; }
-    // </view ItemOpenBig>
 
-    // <view ItemOpenBigFx>
     // The big treasure box's opening effect model (itemOpenBigFx, a CMotionModel, 0x1EB6030 in the dungeon overlay's .bss; src/dunmain.cpp LoadData, MainDraw): a typed view.
     struct ItemOpenBigFx
     {
@@ -6384,9 +6041,7 @@ namespace dc::decomp
     // the big treasure box's opening effect model (a CMotionModel)
     constexpr uint32_t kItemOpenBigFx = 0x1EB6030; // in the dungeon overlay
     inline ItemOpenBigFx &itemOpenBigFx(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenBigFx>{ram, kItemOpenBigFx}; }
-    // </view ItemOpenBigFx>
 
-    // <view ItemOpenSmallFx>
     // The small treasure box's body model (a CMotionModel, 0x1EB5EF0 in the dungeon overlay's .bss; src/btmini.cpp, dunmain.cpp, dunbattle.cpp): a typed view.
     struct ItemOpenSmallFx
     {
@@ -6401,9 +6056,7 @@ namespace dc::decomp
     // the small treasure box's body model (a CMotionModel)
     constexpr uint32_t kItemOpenSmallFx = 0x1EB5EF0; // in the dungeon overlay
     inline ItemOpenSmallFx &itemOpenSmallFx(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenSmallFx>{ram, kItemOpenSmallFx}; }
-    // </view ItemOpenSmallFx>
 
-    // <view ItemOpenSmall>
     // The small treasure box's lid model (itemOpenSmall, 0x1EB5E50 in the dungeon overlay's .bss; src/btmini.cpp): a typed view.
     struct ItemOpenSmall
     {
@@ -6418,9 +6071,7 @@ namespace dc::decomp
     // the small treasure box's lid (a CMotionModel: "dun/etc/itemget_s/d01i02m")
     constexpr uint32_t kItemOpenSmall = 0x1EB5E50; // in the dungeon overlay
     inline ItemOpenSmall &itemOpenSmall(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenSmall>{ram, kItemOpenSmall}; }
-    // </view ItemOpenSmall>
 
-    // <view ItemShopFocusMes>
     // The item shop's message by focus (@2851, 3 ints at 0x2929B0 in .bss/.data; src/itemshop.cpp ItemShopDraw2): a typed view.
     struct ItemShopFocusMes
     {
@@ -6432,9 +6083,7 @@ namespace dc::decomp
     // the message id of each shopMenu.focus
     constexpr uint32_t kItemShopFocusMes = 0x2929B0;
     inline ItemShopFocusMes &itemShopFocusMes(uint8_t *ram = g_machine.ram) { return *Ptr<ItemShopFocusMes>{ram, kItemShopFocusMes}; }
-    // </view ItemShopFocusMes>
 
-    // <view ItemShopMesOffsets>
     // The item shop's message offsets by language (@2860, 7 pairs of signed bytes at 0x2929C0 in .bss/.data; src/itemshop.cpp ItemShopDraw2): a typed view.
     struct ItemShopMesOffsets
     {
@@ -6448,9 +6097,7 @@ namespace dc::decomp
     // the x and y offsets (signed bytes) of commonMenuMes1 per language
     constexpr uint32_t kItemShopMesOffsets = 0x2929C0;
     inline ItemShopMesOffsets &itemShopMesOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<ItemShopMesOffsets>{ram, kItemShopMesOffsets}; }
-    // </view ItemShopMesOffsets>
 
-    // <view KeyChoices>
     // CMonstorUnit::SetKey's three values, one taken by index as the key (@606, 0x2917F0 in .data, copied to its stack: 196, 198, 205; src/monstorunit.cpp): a typed view.
     struct KeyChoices
     {
@@ -6462,9 +6109,7 @@ namespace dc::decomp
     // SetKey's three values (@606)
     constexpr uint32_t kKeyChoices = 0x2917F0;
     inline KeyChoices &keyChoices(uint8_t *ram = g_machine.ram) { return *Ptr<KeyChoices>{ram, kKeyChoices}; }
-    // </view KeyChoices>
 
-    // <view LangsetAlpha>
     // The language screen's rows' alphas (Alpha, 0x1DABC80 in .bss; LangsetDraw; src/gamemain.cpp): a typed view.
     struct LangsetAlpha
     {
@@ -6498,9 +6143,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}};
     }
-    // </view LangsetAlpha>
 
-    // <view LastWeaponTable>
     // The weapons IsLastWeapon checks (@399, 15 int16 at 0x295810 in .bss/.data; src/saveusers.cpp IsLastWeapon): a typed view.
     struct LastWeaponTable
     {
@@ -6516,9 +6159,7 @@ namespace dc::decomp
     // the weapon numbers (int16) IsLastWeapon runs through TransWepNo
     constexpr uint32_t kLastWeaponTable = 0x295810;
     inline LastWeaponTable &lastWeaponTable(uint8_t *ram = g_machine.ram) { return *Ptr<LastWeaponTable>{ram, kLastWeaponTable}; }
-    // </view LastWeaponTable>
 
-    // <view LevelUpEffectFileNo>
     // The weapon level-up's effect file number by kind (@848, 0x2958B0 in .data; src/weaponlevelup.cpp): a typed view.
     struct LevelUpEffectFileNo
     {
@@ -6532,9 +6173,7 @@ namespace dc::decomp
     // the weapon level-up effect's file number by its kind (14 bytes, indexes of @846)
     constexpr uint32_t kLevelUpEffectFileNo = 0x2958B0;
     inline LevelUpEffectFileNo &levelUpEffectFileNo(uint8_t *ram = g_machine.ram) { return *Ptr<LevelUpEffectFileNo>{ram, kLevelUpEffectFileNo}; }
-    // </view LevelUpEffectFileNo>
 
-    // <view LevelUpEffectFiles>
     // The weapon level-up's effect file names (@846, 0x295850 in .data; src/weaponlevelup.cpp): a typed view.
     struct LevelUpEffectFiles
     {
@@ -6546,9 +6185,7 @@ namespace dc::decomp
     // the weapon level-up effect files' names (five string pointers)
     constexpr uint32_t kLevelUpEffectFiles = 0x295850;
     inline LevelUpEffectFiles &levelUpEffectFiles(uint8_t *ram = g_machine.ram) { return *Ptr<LevelUpEffectFiles>{ram, kLevelUpEffectFiles}; }
-    // </view LevelUpEffectFiles>
 
-    // <view LevelUpEffectSeNo>
     // The weapon level-up's effect sound number by kind (@849, 0x2958C0 in .data; src/weaponlevelup.cpp): a typed view.
     struct LevelUpEffectSeNo
     {
@@ -6562,9 +6199,7 @@ namespace dc::decomp
     // the weapon level-up effect's sound number by its kind (14 halves, for SndSPSeLoadBG)
     constexpr uint32_t kLevelUpEffectSeNo = 0x2958C0;
     inline LevelUpEffectSeNo &levelUpEffectSeNo(uint8_t *ram = g_machine.ram) { return *Ptr<LevelUpEffectSeNo>{ram, kLevelUpEffectSeNo}; }
-    // </view LevelUpEffectSeNo>
 
-    // <view LoadWeapon2Table>
     // A six-word table of the dungeon's weapon load (@4998, 0x1DC27B0 in the dungeon overlay's .bss/.data; src/dunbattle.cpp LoadWeapon2): a typed view.
     struct LoadWeapon2Table
     {
@@ -6576,9 +6211,7 @@ namespace dc::decomp
     // a six-word table copied to LoadWeapon2's stack
     constexpr uint32_t kLoadWeapon2Table = 0x1DC27B0; // in the dungeon overlay
     inline LoadWeapon2Table &loadWeapon2Table(uint8_t *ram = g_machine.ram) { return *Ptr<LoadWeapon2Table>{ram, kLoadWeapon2Table}; }
-    // </view LoadWeapon2Table>
 
-    // <view LockOnReachTable>
     // The lock-on's per-character reach factors (@344, 0x1DC1B20 in the dungeon overlay's .data; src/dununit.cpp): a typed view.
     struct LockOnReachTable
     {
@@ -6590,10 +6223,8 @@ namespace dc::decomp
     // the six characters' lock-on reach factors (floats, by the active character)
     constexpr uint32_t kLockOnReachTable = 0x1DC1B20; // in the dungeon overlay
     inline LockOnReachTable &lockOnReachTable(uint8_t *ram = g_machine.ram) { return *Ptr<LockOnReachTable>{ram, kLockOnReachTable}; }
-    // </view LockOnReachTable>
 
 
-    // <view MapJumpName>
     // The edit map's last map jump name (mapjump_name, 0x1D19B30 in .bss; src/editmap.cpp): a typed view.
     struct MapJumpName
     {
@@ -6605,9 +6236,7 @@ namespace dc::decomp
     // the last map jump's name, copied into each entrance (CommandENTRANCE)
     constexpr uint32_t kMapJumpName = 0x1D19B30;
     inline MapJumpName &mapJumpName(uint8_t *ram = g_machine.ram) { return *Ptr<MapJumpName>{ram, kMapJumpName}; }
-    // </view MapJumpName>
 
-    // <view MapNoTrans>
     // The map numbers' translation (@6408, five halves, 0x2938F0 in .data; src/mainmenu.cpp MapNoTransFunc): a typed view.
     struct MapNoTrans
     {
@@ -6619,9 +6248,7 @@ namespace dc::decomp
     // the map numbers' translation for maps 0..4
     constexpr uint32_t kMapNoTrans = 0x2938F0;
     inline MapNoTrans &mapNoTrans(uint8_t *ram = g_machine.ram) { return *Ptr<MapNoTrans>{ram, kMapNoTrans}; }
-    // </view MapNoTrans>
 
-    // <view MenuDispRc>
     // The menu screen's rectangle (MenuDispRc, 0x1DA6A90 in .bss; set by the static constructor, given to DrawMenu2DSprite by DrawFullSizePicture; src/statics.cpp, src/stockitem.cpp): a typed view.
     struct MenuDispRc
     {
@@ -6638,9 +6265,7 @@ namespace dc::decomp
     // the menu screen's rectangle (MenuDispRc)
     constexpr uint32_t kMenuDispRc = 0x1DA6A90;
     inline MenuDispRc &menuDispRc(uint8_t *ram = g_machine.ram) { return *Ptr<MenuDispRc>{ram, kMenuDispRc}; }
-    // </view MenuDispRc>
 
-    // <view BtlMenuIconPos>
     // The main (battle) menu's icon places (0x1D90420 in .bss: eight (x, y) float pairs; src/mainmenu.cpp): the town
     // edit menu's MenuIconPos's twin.
     struct BtlMenuIconPos
@@ -6652,9 +6277,7 @@ namespace dc::decomp
     // the main menu's icon places
     constexpr uint32_t kBtlMenuIconPos = 0x1D90420;
     inline BtlMenuIconPos &btlMenuIconPos(uint8_t *ram = g_machine.ram) { return *Ptr<BtlMenuIconPos>{ram, kBtlMenuIconPos}; }
-    // </view BtlMenuIconPos>
 
-    // <view MenuIconPos>
     // The town edit menu's icon places (MenuIconPos, 0x1D9EF20 in .bss: six (x, y) float pairs, 8 bytes each; src/editmenu.cpp): a typed view.
     struct MenuIconPos
     {
@@ -6665,9 +6288,7 @@ namespace dc::decomp
     // the town edit menu's icon places (an (x, y) pair each)
     constexpr uint32_t kMenuIconPos = 0x1D9EF20;
     inline MenuIconPos &menuIconPos(uint8_t *ram = g_machine.ram) { return *Ptr<MenuIconPos>{ram, kMenuIconPos}; }
-    // </view MenuIconPos>
 
-    // <view MgPickQuery>
     // One of the z-buffer pick queries (16 bytes; mgPickZBuff's 16 from 0x1C751C0; MgPickZBuff below is the first;
     // src/events.cpp reads them back after the frame, src/editdraw.cpp's lens flare asks).
     struct MgPickQuery
@@ -6682,9 +6303,7 @@ namespace dc::decomp
     static_assert(offsetof(MgPickQuery, x) == 0x4);
     static_assert(offsetof(MgPickQuery, y) == 0x8);
     static_assert(offsetof(MgPickQuery, depth) == 0xC);
-    // </view MgPickQuery>
 
-    // <view MgPickZBuff>
     // The z-buffer pick queries (mgPickZBuff, 16 entries of 16 bytes at 0x1C751C0 in .bss/.data; src/editdraw.cpp EdDrawLensFlare): a typed view.
     struct MgPickZBuff
     {
@@ -6716,9 +6335,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
-    // </view MgPickZBuff>
 
-    // <view MinimapTexInit>
     // The floor images' texture block argument's initializer (@770, 0x27A680 in .data; src/teigi.cpp): a typed view.
     struct MinimapTexInit
     {
@@ -6730,9 +6347,7 @@ namespace dc::decomp
     // the initial value of TEIGIImgLoad's LoadTextureBlock argument (its +0 then the mini map's file)
     constexpr uint32_t kMinimapTexInit = 0x27A680;
     inline MinimapTexInit &minimapTexInit(uint8_t *ram = g_machine.ram) { return *Ptr<MinimapTexInit>{ram, kMinimapTexInit}; }
-    // </view MinimapTexInit>
 
-    // <view MotionStepSpeeds>
     // The menu character's motion speeds by step count (@1136, three floats, 0x293A98 in .data; src/mainmenu.cpp SetNowCharaMotionNo): a typed view.
     struct MotionStepSpeeds
     {
@@ -6744,9 +6359,7 @@ namespace dc::decomp
     // the menu character's motion speeds by step count
     constexpr uint32_t kMotionStepSpeeds = 0x293A98;
     inline MotionStepSpeeds &motionStepSpeeds(uint8_t *ram = g_machine.ram) { return *Ptr<MotionStepSpeeds>{ram, kMotionStepSpeeds}; }
-    // </view MotionStepSpeeds>
 
-    // <view MoveCameraRefSigns>
     // EdDMoveCameraRef's corner signs for the bound's eight corners (@449, 0x2A1F30 in .data, copied to its stack: -1.0, 1.0; src/eddebug.cpp): a typed view.
     struct MoveCameraRefSigns
     {
@@ -6768,9 +6381,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint64_t *>(p + 0x0)};
         return {*Ptr<uint64_t>{ram, o + 0x0}};
     }
-    // </view MoveCameraRefSigns>
 
-    // <view MoveCameraSigns>
     // EdDMoveCamera's corner signs for the bound's eight corners (@425, 0x2A1F28 in .data, copied to its stack: -1.0, 1.0; src/eddebug.cpp): a typed view.
     struct MoveCameraSigns
     {
@@ -6792,9 +6403,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint64_t *>(p + 0x0)};
         return {*Ptr<uint64_t>{ram, o + 0x0}};
     }
-    // </view MoveCameraSigns>
 
-    // <view MonsterShotEffects>
     // The monsters' shot effects (0x27FA70: 34 pointers to BtShotEffect, 0x70 apart from 0x27EB90): SetupBaseModel enters
     // a base model's shot and shot2 through it (CSHOT_E::Entry).
     struct MonsterShotEffects
@@ -6804,9 +6413,7 @@ namespace dc::decomp
     static_assert(sizeof(MonsterShotEffects) == 0x88);
     static_assert(offsetof(MonsterShotEffects, effects) == 0x0);
     constexpr uint32_t kMonsterShotEffects = 0x27FA70;
-    // </view MonsterShotEffects>
 
-    // <view MyEffectEntryTbl>
     // The characters' effect entry pointers (MyEffectEntry_Tbl, 0x1DC21F0 in the dungeon overlay's .data: 15 pointers to 0x70-byte entries, character 3's five at +0xC, character 5's six at +0x24; Get_Main_EffectPtr; src/dunchara.cpp): a typed view.
     struct MyEffectEntryTbl
     {
@@ -6817,9 +6424,7 @@ namespace dc::decomp
     // the characters' effect entries by character (MyEffectEntry_Tbl)
     constexpr uint32_t kMyEffectEntryTbl = 0x1DC21F0; // in the dungeon overlay
     inline MyEffectEntryTbl &myEffectEntryTbl(uint8_t *ram = g_machine.ram) { return *Ptr<MyEffectEntryTbl>{ram, kMyEffectEntryTbl}; }
-    // </view MyEffectEntryTbl>
 
-    // <view NameCharWidths>
     // The entered name's letter widths by language (@417, seven floats, 0x2959F0 in .data; src/nameenter.cpp DrawCharaNameUp): a typed view.
     struct NameCharWidths
     {
@@ -6833,9 +6438,7 @@ namespace dc::decomp
     // the entered name's letter widths by language
     constexpr uint32_t kNameCharWidths = 0x2959F0;
     inline NameCharWidths &nameCharWidths(uint8_t *ram = g_machine.ram) { return *Ptr<NameCharWidths>{ram, kNameCharWidths}; }
-    // </view NameCharWidths>
 
-    // <view NameCursorXs>
     // The name entry's cursor x by cursor, the second layout (@694, eleven halves, 0x295B00 in .data; src/nameenter.cpp NameEnterDraw): a typed view.
     struct NameCursorXs
     {
@@ -6849,9 +6452,7 @@ namespace dc::decomp
     // the name entry's cursor x by cursor (the second layout)
     constexpr uint32_t kNameCursorXs = 0x295B00;
     inline NameCursorXs &nameCursorXs(uint8_t *ram = g_machine.ram) { return *Ptr<NameCursorXs>{ram, kNameCursorXs}; }
-    // </view NameCursorXs>
 
-    // <view NameEnterKeyInit>
     // NameEnterKey's 12-byte local's initial values (@887, 0x295B18 in .data; src/nameenter.cpp): a typed view.
     struct NameEnterKeyInit
     {
@@ -6863,9 +6464,7 @@ namespace dc::decomp
     // NameEnterKey's 12-byte local's initial values
     constexpr uint32_t kNameEnterKeyInit = 0x295B18;
     inline NameEnterKeyInit &nameEnterKeyInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterKeyInit>{ram, kNameEnterKeyInit}; }
-    // </view NameEnterKeyInit>
 
-    // <view NameTextureInit>
     // The name drawing's texture table's initial values (@365, three words, 0x2959C0 in .data; src/nameenter.cpp DrawCharaName): a typed view.
     struct NameTextureInit
     {
@@ -6877,9 +6476,7 @@ namespace dc::decomp
     // the name drawing's three texture slots' initial values
     constexpr uint32_t kNameTextureInit = 0x2959C0;
     inline NameTextureInit &nameTextureInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameTextureInit>{ram, kNameTextureInit}; }
-    // </view NameTextureInit>
 
-    // <view NumberSprite>
     // The menu numbers' sprite rects (NumberSprite, 0x292B10 in .bss/.data; src/weaponmenu.cpp RepairAndLevelUpDraw; its +0x10 rect is DrawMenuNumber's): a typed view.
     struct NumberSprite
     {
@@ -6892,9 +6489,7 @@ namespace dc::decomp
     // the menu numbers' sprite rects (the digits' RECT at +0x10)
     constexpr uint32_t kNumberSprite = 0x292B10;
     inline NumberSprite &numberSprite(uint8_t *ram = g_machine.ram) { return *Ptr<NumberSprite>{ram, kNumberSprite}; }
-    // </view NumberSprite>
 
-    // <view OpSceneFiles>
     // The opening scene's model files (@388, 3 pairs of words at 0x1DD5800 in the title overlay's .bss/.data; src/opening.cpp LoadScene): a typed view.
     struct OpSceneFiles
     {
@@ -6906,8 +6501,6 @@ namespace dc::decomp
     // the file and pack names of LoadScene's three models
     constexpr uint32_t kOpSceneFiles = 0x1DD5800; // in the title overlay
     inline OpSceneFiles &opSceneFiles(uint8_t *ram = g_machine.ram) { return *Ptr<OpSceneFiles>{ram, kOpSceneFiles}; }
-    // </view OpSceneFiles>
-    // <view OpSceneModelFile>
     // One of the opening scene's model files (OpSceneFiles' pairs, copied to LoadScene's stack).
     struct OpSceneModelFile
     {
@@ -6917,8 +6510,6 @@ namespace dc::decomp
     static_assert(sizeof(OpSceneModelFile) == 0x8);
     static_assert(offsetof(OpSceneModelFile, file) == 0x0);
     static_assert(offsetof(OpSceneModelFile, pack) == 0x4);
-    // </view OpSceneModelFile>
-    // <view PackFileRequest>
     // A pack file to look up (SaveMenuTextureEnter's parts, on its stack): GetPackFile's name and size out, and the file it found.
     struct PackFileRequest
     {
@@ -6930,8 +6521,6 @@ namespace dc::decomp
     static_assert(offsetof(PackFileRequest, name) == 0x0);
     static_assert(offsetof(PackFileRequest, file) == 0x4);
     static_assert(offsetof(PackFileRequest, size) == 0x8);
-    // </view PackFileRequest>
-    // <view EdEventLights>
     // The town event's lights (0x1D3D500 in .bss; src/edrun.cpp EdEventInit saves the point light into them with
     // MGGetPLight, _SET_LIGHT and _SET_LIGHT_COLOR change them): sceVu0's normal light matrix, its light colour matrix
     // and the ambient: a typed view.
@@ -6952,8 +6541,6 @@ namespace dc::decomp
     static_assert(offsetof(EdEventLights, ambient) == 0x80);
     // the town event's lights
     constexpr uint32_t kEdEventLights = 0x1D3D500;
-    // </view EdEventLights>
-    // <view GaijiGlyph>
     // A message's special glyph (the gaiji table, 32 bytes a code, element code + 0x300 from 0x2529D0 in .data;
     // src/clsmes.cpp DrawMesWin draws codes -735..-612 with it through ClsMes::DrawGaijiFont).
     struct GaijiGlyph
@@ -6976,8 +6563,6 @@ namespace dc::decomp
     static_assert(offsetof(GaijiGlyph, offsetX) == 0x14);
     static_assert(offsetof(GaijiGlyph, offsetY) == 0x18);
     static_assert(offsetof(GaijiGlyph, cells) == 0x1C);
-    // </view GaijiGlyph>
-    // <view MesFuchiPass>
     // One pass of a message glyph's outline (the fuchi table, 24 bytes a pass from 0x253F20 in .data; src/clsmes.cpp
     // ClsMes::Myset2DSprite_Fuchi draws the glyph once a pass, shifted and tinted, until a pass marked as the end).
     struct MesFuchiPass
@@ -6999,8 +6584,6 @@ namespace dc::decomp
     static_assert(offsetof(MesFuchiPass, green) == 0xC);
     static_assert(offsetof(MesFuchiPass, blue) == 0x10);
     static_assert(offsetof(MesFuchiPass, more) == 0x14);
-    // </view MesFuchiPass>
-    // <view StatusPallet>
     // A monster flash colour (the pallet table, 12 bytes an entry from 0x291850 in .data; src/monscript.cpp
     // _STATUS_SET_PALLET sets the monster's flash red, green and blue from the entry its pallet number picks).
     struct StatusPallet
@@ -7013,8 +6596,6 @@ namespace dc::decomp
     static_assert(offsetof(StatusPallet, red) == 0x0);
     static_assert(offsetof(StatusPallet, green) == 0x4);
     static_assert(offsetof(StatusPallet, blue) == 0x8);
-    // </view StatusPallet>
-    // <view BtExtendFunc>
     // One of the battle script's extension functions (the extend table, 8 bytes an entry from 0x2918A0 in .data, ended
     // by a null function; src/monscript.cpp BtSetEventExtendTable copies each into the 256 slots at 0x1D8FCB0 by its
     // number, printing a duplicate or an out-of-range number; btsystemscript.cpp AddSystemEventScript reads the system
@@ -7027,8 +6608,6 @@ namespace dc::decomp
     static_assert(sizeof(BtExtendFunc) == 0x8);
     static_assert(offsetof(BtExtendFunc, func) == 0x0);
     static_assert(offsetof(BtExtendFunc, no) == 0x4);
-    // </view BtExtendFunc>
-    // <view MenuTrushMarks>
     // The item menu's trash marks (100 bytes at 0x1DA9010 in .bss; src/personalboard.cpp SetMenuTrushMark marks the
     // pack's slots to throw away, DeleteMenuTrushMark clears them, CommonIconDraw, PersonalBoardItemPush and
     // GetBoardSpace read them): a typed view.
@@ -7040,8 +6619,6 @@ namespace dc::decomp
     static_assert(offsetof(MenuTrushMarks, marks) == 0x0);
     // the item menu's trash marks
     constexpr uint32_t kMenuTrushMarks = 0x1DA9010;
-    // </view MenuTrushMarks>
-    // <view LensFlareColor>
     // A town lens flare colour (12 bytes a row, 12 rows from 0x269A40 in .data; src/editdraw.cpp EdDrawLensFlare
     // blends the row for the time and the next one, and hands LensFlare the three as bytes).
     struct LensFlareColor
@@ -7054,8 +6631,6 @@ namespace dc::decomp
     static_assert(offsetof(LensFlareColor, red) == 0x0);
     static_assert(offsetof(LensFlareColor, green) == 0x4);
     static_assert(offsetof(LensFlareColor, blue) == 0x8);
-    // </view LensFlareColor>
-    // <view BtScriptGlobals>
     // The battle event script's globals and extension functions (0x1D8FC80 in .bss; src/monscript.cpp
     // _SET_GLOBAL_INT and _GET_GLOBAL_INT, BtSetEventExtendTable fills the slots, BtSetEventScript hands them to
     // CRunScript::ext_func): a typed view.
@@ -7069,8 +6644,6 @@ namespace dc::decomp
     static_assert(offsetof(BtScriptGlobals, extFuncs) == 0x30);
     // the battle event script's globals and extension functions
     constexpr uint32_t kBtScriptGlobals = 0x1D8FC80;
-    // </view BtScriptGlobals>
-    // <view OpMdsLodNames>
     // The opening's model LOD file names (0x1E1A440 in the title overlay's .bss; src/opening.cpp OPMdsLoad fills them
     // from the scene's argument texts and hands them to LoadLODData): a typed view.
     struct OpMdsLodNames
@@ -7081,8 +6654,6 @@ namespace dc::decomp
     static_assert(offsetof(OpMdsLodNames, names) == 0x0);
     // the opening's model LOD file names
     constexpr uint32_t kOpMdsLodNames = 0x1E1A440;
-    // </view OpMdsLodNames>
-    // <view ElementColor>
     // A weapon element's colour (3 bytes an element, elements 0..5 from 0x1DC2810 in the dungeon overlay's .data;
     // src/dunchara.cpp SetWeaponColor sets the weapon effect's colours to a quarter of them).
     struct ElementColor
@@ -7095,8 +6666,6 @@ namespace dc::decomp
     static_assert(offsetof(ElementColor, red) == 0x0);
     static_assert(offsetof(ElementColor, green) == 0x1);
     static_assert(offsetof(ElementColor, blue) == 0x2);
-    // </view ElementColor>
-    // <view DunFloorCounts>
     // The dungeon entry menu's floor counts by dungeon (ints from 0x294150 in .data, up to the table at 0x294180;
     // src/dunenter.cpp InitDunEnterMenu lists the floors up to it, DunEnterBoard marks the last one): a typed view.
     struct DunFloorCounts
@@ -7107,8 +6676,6 @@ namespace dc::decomp
     static_assert(offsetof(DunFloorCounts, counts) == 0x0);
     // the dungeon entry menu's floor counts
     constexpr uint32_t kDunFloorCounts = 0x294150;
-    // </view DunFloorCounts>
-    // <view ManualTextures>
     // The in-game manual's page part textures (0x1DAA8B0 in .bss, up to the menu effect cache at 0x1DAA8D0;
     // src/saveusers.cpp ManualImgEnter looks them up for the page's parts, src/menumanual.cpp MenuManualDraw draws
     // them): a typed view.
@@ -7120,8 +6687,6 @@ namespace dc::decomp
     static_assert(offsetof(ManualTextures, textures) == 0x0);
     // the in-game manual's page part textures
     constexpr uint32_t kManualTextures = 0x1DAA8B0;
-    // </view ManualTextures>
-    // <view BeeCell>
     // A bee's animation cell (8 bytes a bee from 0x1D87380 in .bss; src/monstorunit.cpp InitBee seeds them at random,
     // DrawBee hands set3DCellModel the 64-pixel cell and steps the frame).
     struct BeeCell
@@ -7132,8 +6697,6 @@ namespace dc::decomp
     static_assert(sizeof(BeeCell) == 0x8);
     static_assert(offsetof(BeeCell, row) == 0x0);
     static_assert(offsetof(BeeCell, frame) == 0x4);
-    // </view BeeCell>
-    // <view DunPrizeTables>
     // The dungeons' prize tables (0x279CF0 in .data, ints and pointers by dungeon; src/btsystemscript.cpp
     // GetPieroItem and PresetSmallItemNo_Get, src/dunmap.cpp CDungeonMap::DrawMap and SearchiDoPutArea): a typed view.
     struct DunPrizeTables
@@ -7150,8 +6713,6 @@ namespace dc::decomp
     static_assert(offsetof(DunPrizeTables, deepFloors) == 0x80);
     // the dungeons' prize tables
     constexpr uint32_t kDunPrizeTables = 0x279CF0;
-    // </view DunPrizeTables>
-    // <view WeaponElementAttrs>
     // The weapon elements' attributes (six ints at 0x26B1B0 in .data; src/hitmark.cpp GetWeaponElementAttr returns
     // element i's, an element out of 0..5 taken as 5): a typed view.
     struct WeaponElementAttrs
@@ -7162,8 +6723,6 @@ namespace dc::decomp
     static_assert(offsetof(WeaponElementAttrs, attrs) == 0x0);
     // the weapon elements' attributes
     constexpr uint32_t kWeaponElementAttrs = 0x26B1B0;
-    // </view WeaponElementAttrs>
-    // <view BombPuffCell>
     // A bomb puff frame's texture cell (8 bytes a frame from 0x27EB10 in .data, frames 0..3; src/bombeffect.cpp
     // CItemBombEffect::Draw picks the puff's by its frame, past 3 the last).
     struct BombPuffCell
@@ -7174,8 +6733,6 @@ namespace dc::decomp
     static_assert(sizeof(BombPuffCell) == 0x8);
     static_assert(offsetof(BombPuffCell, col) == 0x0);
     static_assert(offsetof(BombPuffCell, row) == 0x4);
-    // </view BombPuffCell>
-    // <view GateKeyStack>
     // The gate keys already handed out (32 ints at 0x1D56600 in the dungeon overlay's .bss; src/dngstatus.cpp
     // ClearGateKeyStack sets them all to -1, SetGateKeyStack adds a key in the first free slot unless it is there
     // already): a typed view.
@@ -7187,8 +6744,6 @@ namespace dc::decomp
     static_assert(offsetof(GateKeyStack, keys) == 0x0);
     // the gate keys already handed out
     constexpr uint32_t kGateKeyStack = 0x1D56600;
-    // </view GateKeyStack>
-    // <view SortRank>
     // A sort rank (an int a kind in the item sort tables of .data; src/seiton.cpp: CompItem1 by the item's type from
     // 0x2927D0, CompAttach1 by GetAttachKind from 0x292800, CompTip by GetTipKind from 0x293EB0, CompItem from
     // 0x2955F0, CompAttach from 0x295620): the lower first.
@@ -7198,8 +6753,6 @@ namespace dc::decomp
     };
     static_assert(sizeof(SortRank) == 0x4);
     static_assert(offsetof(SortRank, rank) == 0x0);
-    // </view SortRank>
-    // <view OpMdsFrames>
     // The opening's loaded model frames (0x1E0E610 in the title overlay's .bss; src/opening.cpp OPMdsLoad: each model
     // read with LoadFile and made a frame with LoadMDSFile, put in a list, placed and turned by its definition entry):
     // a typed view.
@@ -7213,8 +6766,6 @@ namespace dc::decomp
     static_assert(offsetof(OpMdsFrames, frames2) == 0x100);
     // the opening's loaded model frames
     constexpr uint32_t kOpMdsFrames = 0x1E0E610;
-    // </view OpMdsFrames>
-    // <view EdSkyFrames>
     // The town editor's sky and sun models (0x1D35730 in .bss, up to the system effect sprites at 0x1D35750;
     // src/editinit.cpp LoadGroundData loads the edit map's first four skies and suns into them with LoadMDSFile;
     // src/editdraw.cpp draws the skies and hands EdDrawLensFlare the suns): a typed view.
@@ -7228,8 +6779,6 @@ namespace dc::decomp
     static_assert(offsetof(EdSkyFrames, suns) == 0x10);
     // the town editor's sky and sun models
     constexpr uint32_t kEdSkyFrames = 0x1D35730;
-    // </view EdSkyFrames>
-    // <view DebugInfoPages>
     // The debug information's pages (0x26B0E0 in .data: 14 page codes, 10, 20, 41, 70, 50, 150, 100, 30, 110, 80, 90, 120,
     // 130 and 140, then -1; src/debugmenu.cpp DebugInfomationIF steps debugInfoPage through them and acts on the codes
     // 90 and 140): a typed view.
@@ -7241,8 +6790,6 @@ namespace dc::decomp
     static_assert(offsetof(DebugInfoPages, codes) == 0x0);
     // the debug information's page codes
     constexpr uint32_t kDebugInfoPages = 0x26B0E0;
-    // </view DebugInfoPages>
-    // <view EdMapListNames>
     // The town editor's map list (0x1D3B850 in .bss: 64 names; src/editmain.cpp EditLoop copies them from the table at
     // gp - 0x6F20 when the list opens, counts them to the first empty name, and draws them): a typed view.
     struct EdMapListNames
@@ -7253,8 +6800,6 @@ namespace dc::decomp
     static_assert(offsetof(EdMapListNames, names) == 0x0);
     // the town editor's map list
     constexpr uint32_t kEdMapListNames = 0x1D3B850;
-    // </view EdMapListNames>
-    // <view TeigiLoads>
     // The dungeon floor definitions' loaded files (0x1D83A20 in .bss, up to the bees' cells at 0x1D87380; src/teigi.cpp
     // TEIGIMdsLoad): each model path loaded once (LoadMDSFile; teigiFilePathCount of them) and each collision path once
     // (LoadCollisionFile; teigiColCount of them), found again by name (strcmp) for the next line asking for it: a typed view.
@@ -7272,8 +6817,6 @@ namespace dc::decomp
     static_assert(offsetof(TeigiLoads, cols) == 0x3720);
     // the dungeon floor definitions' loaded files
     constexpr uint32_t kTeigiLoads = 0x1D83A20;
-    // </view TeigiLoads>
-    // <view DunStatusTables>
     // Two small tables of the dungeon status (0x26B000 in .data; src/btstatus.cpp): each dungeon's floor count (15, 17, 18,
     // 18, 15, 25, 100; SetBattleStyle takes the last floor, count - 1, as the boss's), and a weapon number for each
     // character (topStatusInfo marks the held weapon when its number is that plus one): a typed view.
@@ -7287,9 +6830,7 @@ namespace dc::decomp
     static_assert(offsetof(DunStatusTables, charaWeapons) == 0x20);
     // the dungeon status's floor counts and characters' weapon numbers
     constexpr uint32_t kDunStatusTables = 0x26B000;
-    // </view DunStatusTables>
 
-    // <view CShot>
     // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts
     // them, the battle steps and draws them): twelve shots, each a place and a velocity, alive while its active flag is up.
     struct CShot
@@ -7316,9 +6857,7 @@ namespace dc::decomp
     static_assert(offsetof(CShot, word3A0) == 0x3A0);
     static_assert(offsetof(CShot, active) == 0x3D0);
     constexpr uint32_t kDunShots = 0x1EC8540; // in the dungeon overlay
-    // </view CShot>
 
-    // <view CShotMachinegun>
     // Ozumond's machine gun shots (CSHOT_MACHINGUN, 0x2C0 bytes, 0x1EFB030 in the dungeon overlay's .bss: Ozumond's
     // attack sets one, the battle steps them): sixteen shots, each a place and a velocity, alive while its age counts.
     struct CShotMachinegun
@@ -7336,9 +6875,7 @@ namespace dc::decomp
     static_assert(offsetof(CShotMachinegun, word240) == 0x240);
     static_assert(offsetof(CShotMachinegun, age) == 0x280);
     constexpr uint32_t kOzumondGun = 0x1EFB030; // in the dungeon overlay
-    // </view CShotMachinegun>
 
-    // <view OzumondFire>
     // Ozumond's flame (OzumondFire, a CSHOT_FIREBAR of 3344 bytes, 0x1EFB2F0 in the dungeon overlay's .bss; src/dunmain.cpp GameInit, src/ozumond.cpp): a typed view.
     struct OzumondFire
     {
@@ -7351,9 +6888,7 @@ namespace dc::decomp
     // Ozumond's flame (a CSHOT_FIREBAR)
     constexpr uint32_t kOzumondFire = 0x1EFB2F0; // in the dungeon overlay
     inline OzumondFire &ozumondFire(uint8_t *ram = g_machine.ram) { return *Ptr<OzumondFire>{ram, kOzumondFire}; }
-    // </view OzumondFire>
 
-    // <view QuickChangeTexInit>
     // The quick character change's texture block argument's initializer (@1302, 0x294230 in .data; src/charachange.cpp): a typed view.
     struct QuickChangeTexInit
     {
@@ -7365,9 +6900,7 @@ namespace dc::decomp
     // the initial value of StartQuickChange's LoadTextureBlockEX argument (its +4 then its second argument)
     constexpr uint32_t kQuickChangeTexInit = 0x294230;
     inline QuickChangeTexInit &quickChangeTexInit(uint8_t *ram = g_machine.ram) { return *Ptr<QuickChangeTexInit>{ram, kQuickChangeTexInit}; }
-    // </view QuickChangeTexInit>
 
-    // <view RandTable>
     // The speech bubbles' random table (RandTbl, 64 floats, 0x1CF8FF0 in .bss; src/clsmes.cpp MakeRandTbl, DrawMaru, ClsMes::MakeFukidashi_sub): a typed view.
     struct RandTable
     {
@@ -7381,9 +6914,7 @@ namespace dc::decomp
     // the speech bubbles' second random table (64 floats)
     constexpr uint32_t kRandTbl2 = 0x1CF90F0;
     inline RandTable &randTbl2(uint8_t *ram = g_machine.ram) { return *Ptr<RandTable>{ram, kRandTbl2}; }
-    // </view RandTable>
 
-    // <view RandomMapChoices>
     // buildRandomMap's three values, one picked at random into the map's +0x464 (@3162, 0x27A090 in .data, copied to its stack: 196, 198, 205; src/dunmap.cpp): a typed view.
     struct RandomMapChoices
     {
@@ -7395,9 +6926,7 @@ namespace dc::decomp
     // buildRandomMap's three values (@3162)
     constexpr uint32_t kRandomMapChoices = 0x27A090;
     inline RandomMapChoices &randomMapChoices(uint8_t *ram = g_machine.ram) { return *Ptr<RandomMapChoices>{ram, kRandomMapChoices}; }
-    // </view RandomMapChoices>
 
-    // <view RogoAlphaW>
     // The floor title logo's hold (rogoAlphaW, 0x1EB3AC0 in the dungeon overlay's .bss/.data; src/dunmove.cpp MoveChara): a typed view.
     struct RogoAlphaW
     {
@@ -7409,9 +6938,7 @@ namespace dc::decomp
     // the floor title logo's hold counter
     constexpr uint32_t kRogoAlphaW = 0x1EB3AC0; // in the dungeon overlay
     inline RogoAlphaW &rogoAlphaW(uint8_t *ram = g_machine.ram) { return *Ptr<RogoAlphaW>{ram, kRogoAlphaW}; }
-    // </view RogoAlphaW>
 
-    // <view SceneAPackNames>
     // The title scene A's character pack names (@881, five string pointers, 0x1DDB220 in the title overlay's .data; src/titlescenea.cpp InitProcA): a typed view.
     struct SceneAPackNames
     {
@@ -7423,9 +6950,7 @@ namespace dc::decomp
     // the title scene A's character pack names
     constexpr uint32_t kSceneAPackNames = 0x1DDB220; // in the title overlay
     inline SceneAPackNames &sceneAPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneAPackNames>{ram, kSceneAPackNames}; }
-    // </view SceneAPackNames>
 
-    // <view SceneDPackNames>
     // The title scene D's character pack names (@1266, three string pointers, 0x1DDB728 in the title overlay's .data; src/titlescenea.cpp InitProcD): a typed view.
     struct SceneDPackNames
     {
@@ -7437,9 +6962,7 @@ namespace dc::decomp
     // the title scene D's character pack names
     constexpr uint32_t kSceneDPackNames = 0x1DDB728; // in the title overlay
     inline SceneDPackNames &sceneDPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneDPackNames>{ram, kSceneDPackNames}; }
-    // </view SceneDPackNames>
 
-    // <view SceneFPackNames>
     // The title scene F's character pack names (@1391, six string pointers, 0x1DDB860 in the title overlay's .data; src/titlescenea.cpp InitProcF): a typed view.
     struct SceneFPackNames
     {
@@ -7451,9 +6974,7 @@ namespace dc::decomp
     // the title scene F's character pack names
     constexpr uint32_t kSceneFPackNames = 0x1DDB860; // in the title overlay
     inline SceneFPackNames &sceneFPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneFPackNames>{ram, kSceneFPackNames}; }
-    // </view SceneFPackNames>
 
-    // <view SceneGPackNames>
     // The title scene G's character pack names (@1462, three string pointers, 0x1DDB920 in the title overlay's .data; src/titlescenea.cpp InitProcG): a typed view.
     struct SceneGPackNames
     {
@@ -7465,9 +6986,7 @@ namespace dc::decomp
     // the title scene G's character pack names
     constexpr uint32_t kSceneGPackNames = 0x1DDB920; // in the title overlay
     inline SceneGPackNames &sceneGPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneGPackNames>{ram, kSceneGPackNames}; }
-    // </view SceneGPackNames>
 
-    // <view SceneGPackNames2>
     // The title scene G's second models' pack names (@1471, three string pointers, 0x1DDB930 in the title overlay's .data; src/titlescenea.cpp InitProcG, the models at 0x1E4C3F0): a typed view.
     struct SceneGPackNames2
     {
@@ -7479,9 +6998,7 @@ namespace dc::decomp
     // the title scene G's second models' pack names
     constexpr uint32_t kSceneGPackNames2 = 0x1DDB930; // in the title overlay
     inline SceneGPackNames2 &sceneGPackNames2(uint8_t *ram = g_machine.ram) { return *Ptr<SceneGPackNames2>{ram, kSceneGPackNames2}; }
-    // </view SceneGPackNames2>
 
-    // <view SceneIPackNames>
     // The title scene I's character pack names (@1613, three string pointers, 0x1DDBA48 in the title overlay's .data; src/titlescenea.cpp InitProcI): a typed view.
     struct SceneIPackNames
     {
@@ -7493,9 +7010,7 @@ namespace dc::decomp
     // the title scene I's character pack names
     constexpr uint32_t kSceneIPackNames = 0x1DDBA48; // in the title overlay
     inline SceneIPackNames &sceneIPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneIPackNames>{ram, kSceneIPackNames}; }
-    // </view SceneIPackNames>
 
-    // <view SeInfEntry>
     // A sound effect's entry in se_inf_tbl (4 bytes; SeInfTbl's 3,000; src/csound.cpp).
     struct SeInfEntry
     {
@@ -7507,9 +7022,7 @@ namespace dc::decomp
     static_assert(offsetof(SeInfEntry, program) == 0x0);
     static_assert(offsetof(SeInfEntry, note) == 0x1);
     static_assert(offsetof(SeInfEntry, level) == 0x2);
-    // </view SeInfEntry>
 
-    // <view SeInfTbl>
     // The sound effects' table (se_inf_tbl, 0x1CE9F50 in .bss: 3,000 4-byte entries read from the file by LoadSeInf, then the count; src/csound.cpp): a typed view.
     struct SeInfTbl
     {
@@ -7533,9 +7046,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x2EE0)};
         return {*Ptr<uint32_t>{ram, o + 0x2EE0}};
     }
-    // </view SeInfTbl>
 
-    // <view SellTicketTable>
     // A three-word table of the shop's ticket draw (@1894, 0x292840 in .bss/.data; src/shopdraw.cpp DrawSellTicket22): a typed view.
     struct SellTicketTable
     {
@@ -7547,9 +7058,7 @@ namespace dc::decomp
     // a three-word table copied to DrawSellTicket22's stack
     constexpr uint32_t kSellTicketTable = 0x292840;
     inline SellTicketTable &sellTicketTable(uint8_t *ram = g_machine.ram) { return *Ptr<SellTicketTable>{ram, kSellTicketTable}; }
-    // </view SellTicketTable>
 
-    // <view ShockWave>
     // The bombs' shock wave light (ShockWave, a CShockWave, 0x1F00110 in the dungeon overlay's .bss; dunBombLight; src/dunmain.cpp GameInit): a typed view.
     struct ShockWave
     {
@@ -7562,9 +7071,7 @@ namespace dc::decomp
     // the bombs' shock wave light (CShockWave; dunBombLight)
     constexpr uint32_t kShockWave = 0x1F00110; // in the dungeon overlay
     inline ShockWave &shockWave(uint8_t *ram = g_machine.ram) { return *Ptr<ShockWave>{ram, kShockWave}; }
-    // </view ShockWave>
 
-    // <view ShopFlagCounts>
     // The shop's flag lists' lengths (@1581, 3 ints at 0x2927B0 in .bss/.data; src/itemshop.cpp CheckBuyItemFunc2): a typed view.
     struct ShopFlagCounts
     {
@@ -7576,9 +7083,7 @@ namespace dc::decomp
     // the lengths of the item, weapon and attachment flag lists
     constexpr uint32_t kShopFlagCounts = 0x2927B0;
     inline ShopFlagCounts &shopFlagCounts(uint8_t *ram = g_machine.ram) { return *Ptr<ShopFlagCounts>{ram, kShopFlagCounts}; }
-    // </view ShopFlagCounts>
 
-    // <view ShopFlagLists>
     // The shop's flag lists (@1582, 3 words at 0x2927C0 in .bss/.data; src/itemshop.cpp CheckBuyItemFunc2): a typed view.
     struct ShopFlagLists
     {
@@ -7590,9 +7095,7 @@ namespace dc::decomp
     // the item, weapon and attachment flag list slots
     constexpr uint32_t kShopFlagLists = 0x2927C0;
     inline ShopFlagLists &shopFlagLists(uint8_t *ram = g_machine.ram) { return *Ptr<ShopFlagLists>{ram, kShopFlagLists}; }
-    // </view ShopFlagLists>
 
-    // <view SqInfTbl>
     // The sequences' table (sq_inf_tbl, 0x1CE8640 in .bss: 400 16-byte entries read from the file by LoadSqInf, then the count; src/csound.cpp): a typed view.
     struct SqInfTbl
     {
@@ -7615,9 +7118,7 @@ namespace dc::decomp
             return {*reinterpret_cast<int32_t *>(p + 0x1900)};
         return {*Ptr<int32_t>{ram, o + 0x1900}};
     }
-    // </view SqInfTbl>
 
-    // <view StartLogoFiles>
     // The floors' start logos' file names (@6752, seven string pointers, 0x1DC2900 in the dungeon overlay's .data; src/dunmain.cpp LoadStartLogo): a typed view.
     struct StartLogoFiles
     {
@@ -7631,9 +7132,7 @@ namespace dc::decomp
     // the floors' start logos' file names
     constexpr uint32_t kStartLogoFiles = 0x1DC2900; // in the dungeon overlay
     inline StartLogoFiles &startLogoFiles(uint8_t *ram = g_machine.ram) { return *Ptr<StartLogoFiles>{ram, kStartLogoFiles}; }
-    // </view StartLogoFiles>
 
-    // <view StartLogoTextures>
     // The floors' start logos' texture names (@6760, seven string pointers, 0x1DC2920 in the dungeon overlay's .data; src/dunmain.cpp LoadStartLogo): a typed view.
     struct StartLogoTextures
     {
@@ -7647,9 +7146,7 @@ namespace dc::decomp
     // the floors' start logos' texture names
     constexpr uint32_t kStartLogoTextures = 0x1DC2920; // in the dungeon overlay
     inline StartLogoTextures &startLogoTextures(uint8_t *ram = g_machine.ram) { return *Ptr<StartLogoTextures>{ram, kStartLogoTextures}; }
-    // </view StartLogoTextures>
 
-    // <view StatusErrBits>
     // The status ailment icons' bits (@1238, five words, 0x26B070 in .data; src/btstatus.cpp BtStatusErrDraw): a typed view.
     struct StatusErrBits
     {
@@ -7661,9 +7158,7 @@ namespace dc::decomp
     // the status ailment icons' bits
     constexpr uint32_t kStatusErrBits = 0x26B070;
     inline StatusErrBits &statusErrBits(uint8_t *ram = g_machine.ram) { return *Ptr<StatusErrBits>{ram, kStatusErrBits}; }
-    // </view StatusErrBits>
 
-    // <view StockModeSpaces>
     // The stock's place counts by mode (@459, 3 ints at 0x296038 in .bss/.data; src/stockitem.cpp CStockItem::GetNowModeSpace): a typed view.
     struct StockModeSpaces
     {
@@ -7675,9 +7170,7 @@ namespace dc::decomp
     // the number of places GetNowModeSpace searches for each mode
     constexpr uint32_t kStockModeSpaces = 0x296038;
     inline StockModeSpaces &stockModeSpaces(uint8_t *ram = g_machine.ram) { return *Ptr<StockModeSpaces>{ram, kStockModeSpaces}; }
-    // </view StockModeSpaces>
 
-    // <view SubWeaponCharaItems>
     // The sub weapon damage's per-character item ids (@612, 0x26B1D0 in .data; src/wepdamage.cpp): a typed view.
     struct SubWeaponCharaItems
     {
@@ -7689,9 +7182,7 @@ namespace dc::decomp
     // the six characters' item ids (ints, by the active character) that BattleSubWeaponDmg skips
     constexpr uint32_t kSubWeaponCharaItems = 0x26B1D0;
     inline SubWeaponCharaItems &subWeaponCharaItems(uint8_t *ram = g_machine.ram) { return *Ptr<SubWeaponCharaItems>{ram, kSubWeaponCharaItems}; }
-    // </view SubWeaponCharaItems>
 
-    // <view SvConfigSys>
     // The system config file (sys_config, SV_CONFIG_SYS, 64 bytes at 0x1DA0880 in .bss/.data; src/saveusers.cpp LoadSysConfig, SaveToMc): a typed view.
     struct SvConfigSys
     {
@@ -7710,9 +7201,7 @@ namespace dc::decomp
     // the memory card's system config (SV_CONFIG_SYS)
     constexpr uint32_t kSysConfig = 0x1DA0880;
     inline SvConfigSys &sysConfig(uint8_t *ram = g_machine.ram) { return *Ptr<SvConfigSys>{ram, kSysConfig}; }
-    // </view SvConfigSys>
 
-    // <view SystemEffect>
     // The town editor's system effect sprites (SystemEffect, eight C3DSprite of 0x40 bytes, 0x1D35750 in .bss; src/editmain.cpp LoadTexture, EditLoop): a typed view.
     struct SystemEffect
     {
@@ -7730,9 +7219,7 @@ namespace dc::decomp
     // the town editor's eight 3D sprites (C3DSprite, 0x40 bytes each)
     constexpr uint32_t kSystemEffect = 0x1D35750;
     inline SystemEffect &systemEffect(uint8_t *ram = g_machine.ram) { return *Ptr<SystemEffect>{ram, kSystemEffect}; }
-    // </view SystemEffect>
 
-    // <view SystemMesBuffer>
     // The system messages' buffer (SystemMesBuffer, a CDataAlloc<1, 6000>: 6000 16-byte blocks then its count, 0x1CBCA00 in .bss; src/sysmes.cpp LoadSystemMessage): a typed view.
     struct SystemMesBuffer
     {
@@ -7756,9 +7243,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x17700)};
         return {*Ptr<uint32_t>{ram, o + 0x17700}};
     }
-    // </view SystemMesBuffer>
 
-    // <view TempTextureList>
     // SetTempTexture's texture list template (@665, 24 bytes, 0x1DC2730 in the dungeon overlay's .data; src/dunmain.cpp): a typed view.
     struct TempTextureList
     {
@@ -7770,9 +7255,7 @@ namespace dc::decomp
     // SetTempTexture's texture list template
     constexpr uint32_t kTempTextureList = 0x1DC2730; // in the dungeon overlay
     inline TempTextureList &tempTextureList(uint8_t *ram = g_machine.ram) { return *Ptr<TempTextureList>{ram, kTempTextureList}; }
-    // </view TempTextureList>
 
-    // <view TextureManager>
     // The texture manager (TexManager, a CTextureManager, 0x1C75870 in .bss; src/editmain.cpp LoadTexture, src/texmanager.cpp): a typed view.
     struct TextureManager
     {
@@ -7802,9 +7285,7 @@ namespace dc::decomp
             return {*reinterpret_cast<int32_t *>(p + 0x4E38), *reinterpret_cast<uint32_t *>(p + 0x4E3C), *reinterpret_cast<uint32_t *>(p + 0x4E40)};
         return {*Ptr<int32_t>{ram, o + 0x4E38}, *Ptr<uint32_t>{ram, o + 0x4E3C}, *Ptr<uint32_t>{ram, o + 0x4E40}};
     }
-    // </view TextureManager>
 
-    // <view ThrowReleaseFrame>
     // The throw's frame by character (@5574, 6 floats at 0x1DC2860 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BattleActionThlow): a typed view.
     struct ThrowReleaseFrame
     {
@@ -7816,9 +7297,7 @@ namespace dc::decomp
     // the motion frame (float bits) BattleActionThlow compares with, per character
     constexpr uint32_t kThrowReleaseFrame = 0x1DC2860; // in the dungeon overlay
     inline ThrowReleaseFrame &throwReleaseFrame(uint8_t *ram = g_machine.ram) { return *Ptr<ThrowReleaseFrame>{ram, kThrowReleaseFrame}; }
-    // </view ThrowReleaseFrame>
 
-    // <view TitleSpriteFaders>
     // The title sprites' fader numbers (@929, 0x1DDBD58 in the title overlay's .data; src/title.cpp): a typed view.
     struct TitleSpriteFaders
     {
@@ -7832,9 +7311,7 @@ namespace dc::decomp
     // CSprite::Draw's fader numbers (11 bytes; entries 1..11 given to CScFader::Get)
     constexpr uint32_t kTitleSpriteFaders = 0x1DDBD58; // in the title overlay
     inline TitleSpriteFaders &titleSpriteFaders(uint8_t *ram = g_machine.ram) { return *Ptr<TitleSpriteFaders>{ram, kTitleSpriteFaders}; }
-    // </view TitleSpriteFaders>
 
-    // <view TopId>
     // The thread library's top thread id (topId, 0x2509E8 in .bss/.data; src/syslib.cpp iSuspendThread): a typed view.
     struct TopId
     {
@@ -7856,9 +7333,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0)};
         return {*Ptr<uint32_t>{ram, o + 0x0}};
     }
-    // </view TopId>
 
-    // <view TransData>
     // ezTransToIOP's DMA transfer record (transData, 0x1CECEF0 in .bss; src/motion.cpp): a typed view.
     struct TransData
     {
@@ -7889,9 +7364,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
-    // </view TransData>
 
-    // <view UngagaKeyTable>
     // Ungaga's key data entries (@836, 3 ints at 0x2965F0 in .bss/.data; src/charakeys.cpp UngagaKey_Play): a typed view.
     struct UngagaKeyTable
     {
@@ -7903,9 +7376,7 @@ namespace dc::decomp
     // the key data entries UngagaKey_Play goes through
     constexpr uint32_t kUngagaKeyTable = 0x2965F0;
     inline UngagaKeyTable &ungagaKeyTable(uint8_t *ram = g_machine.ram) { return *Ptr<UngagaKeyTable>{ram, kUngagaKeyTable}; }
-    // </view UngagaKeyTable>
 
-    // <view UseItemList>
     // The town's usable items list (use_item_list, 0x1D19A00 in .bss: 32 item numbers, -1 ending; EdSetUseItem fills it, InitEventItemSelect shows it; src/edmenu.cpp): a typed view.
     struct UseItemList
     {
@@ -7916,9 +7387,7 @@ namespace dc::decomp
     // the town's usable items list (use_item_list)
     constexpr uint32_t kUseItemList = 0x1D19A00;
     inline UseItemList &useItemList(uint8_t *ram = g_machine.ram) { return *Ptr<UseItemList>{ram, kUseItemList}; }
-    // </view UseItemList>
 
-    // <view WeaponMenuMesOffsets>
     // The weapon menu's message offsets by language (@4149, 7 pairs of signed bytes at 0x293460 in .bss/.data; src/weaponmenu.cpp WeaponMenuDraw): a typed view.
     struct WeaponMenuMesOffsets
     {
@@ -7932,9 +7401,7 @@ namespace dc::decomp
     // the x and y offsets (signed bytes) of commonMenuMes1 per menuLanguage
     constexpr uint32_t kWeaponMenuMesOffsets = 0x293460;
     inline WeaponMenuMesOffsets &weaponMenuMesOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuMesOffsets>{ram, kWeaponMenuMesOffsets}; }
-    // </view WeaponMenuMesOffsets>
 
-    // <view WeaponMenuScreenMes>
     // The weapon menu's message by screen (@2612, 12 int16 at 0x2932C0 in .bss/.data; src/weaponmenu.cpp WeaponMenuSelect): a typed view.
     struct WeaponMenuScreenMes
     {
@@ -7946,9 +7413,7 @@ namespace dc::decomp
     // the message id (int16) of each weapon menu screen
     constexpr uint32_t kWeaponMenuScreenMes = 0x2932C0;
     inline WeaponMenuScreenMes &weaponMenuScreenMes(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuScreenMes>{ram, kWeaponMenuScreenMes}; }
-    // </view WeaponMenuScreenMes>
 
-    // <view WeaponMenuSelectTable>
     // A five-int16 table of the weapon menu's select (@2616, 0x2932D8 in .bss/.data; src/weaponmenu.cpp WeaponMenuSelect): a typed view.
     struct WeaponMenuSelectTable
     {
@@ -7960,9 +7425,7 @@ namespace dc::decomp
     // a five-int16 table copied to WeaponMenuSelect's stack
     constexpr uint32_t kWeaponMenuSelectTable = 0x2932D8;
     inline WeaponMenuSelectTable &weaponMenuSelectTable(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuSelectTable>{ram, kWeaponMenuSelectTable}; }
-    // </view WeaponMenuSelectTable>
 
-    // <view WeaponMenuStepMes>
     // The weapon menu's message by step (@2679, 10 int16 at 0x2932F0 in .bss/.data; src/weaponmenu.cpp WeaponMenuSelect): a typed view.
     struct WeaponMenuStepMes
     {
@@ -7974,9 +7437,7 @@ namespace dc::decomp
     // the message id (int16) of each wepMenu.stepMessage
     constexpr uint32_t kWeaponMenuStepMes = 0x2932F0;
     inline WeaponMenuStepMes &weaponMenuStepMes(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuStepMes>{ram, kWeaponMenuStepMes}; }
-    // </view WeaponMenuStepMes>
 
-    // <view WeaponNameFirst>
     // makeWeaponName's six characters' first weapon numbers, taken from the weapon's to number its file (@894, 0x26B210 in .data, copied to its stack: 0x101, 0x12B, 0x13A, 0x14B, 0x15B, 0x16B; src/dngstatus.cpp): a typed view.
     struct WeaponNameFirst
     {
@@ -7988,9 +7449,7 @@ namespace dc::decomp
     // makeWeaponName's six characters' first weapon numbers (@894)
     constexpr uint32_t kWeaponNameFirst = 0x26B210;
     inline WeaponNameFirst &weaponNameFirst(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponNameFirst>{ram, kWeaponNameFirst}; }
-    // </view WeaponNameFirst>
 
-    // <view WeaponNamePrefix>
     // makeWeaponName's six characters' weapon file name prefixes (@893, 0x26B1F0 in .data, copied to its stack: pointers to "c01w", "c04w", "c06w", "c05w", "c10w", "c18w"; src/dngstatus.cpp): a typed view.
     struct WeaponNamePrefix
     {
@@ -8002,9 +7461,7 @@ namespace dc::decomp
     // makeWeaponName's six characters' weapon name prefixes (@893)
     constexpr uint32_t kWeaponNamePrefix = 0x26B1F0;
     inline WeaponNamePrefix &weaponNamePrefix(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponNamePrefix>{ram, kWeaponNamePrefix}; }
-    // </view WeaponNamePrefix>
 
-    // <view WeaponOptionGoodBad>
     // The weapon options' good or bad table (@1463, 14 int16 at 0x293C60 in .bss/.data; src/weaponmenu.cpp IsWeaponOptionGoodOrBad): a typed view.
     struct WeaponOptionGoodBad
     {
@@ -8018,9 +7475,7 @@ namespace dc::decomp
     // the int16 IsWeaponOptionGoodOrBad returns for each option
     constexpr uint32_t kWeaponOptionGoodBad = 0x293C60;
     inline WeaponOptionGoodBad &weaponOptionGoodBad(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponOptionGoodBad>{ram, kWeaponOptionGoodBad}; }
-    // </view WeaponOptionGoodBad>
 
-    // <view WeaponPathPrefix>
     // BtGetWeaponNamePath2's six characters' weapon file name prefixes, one copied into 0x1D566C0 and 0x1D56700 (@940, 0x26B230 in .data, copied to its stack: pointers to "c01w" .. "c18w"; src/dngstatus.cpp): a typed view.
     struct WeaponPathPrefix
     {
@@ -8032,9 +7487,7 @@ namespace dc::decomp
     // BtGetWeaponNamePath2's six characters' weapon name prefixes (@940)
     constexpr uint32_t kWeaponPathPrefix = 0x26B230;
     inline WeaponPathPrefix &weaponPathPrefix(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponPathPrefix>{ram, kWeaponPathPrefix}; }
-    // </view WeaponPathPrefix>
 
-    // <view WeaponTexPos>
     // DngActiveWeaponTextureCopy's three weapons' (x, y) places in the reserved texture, given to setItemToReserved (@1731, 0x2942E0 in .data, copied to its stack: (0, 0), (0, 32), (32, 32); src/itemmenu.cpp): a typed view.
     struct WeaponTexPos
     {
@@ -8046,9 +7499,7 @@ namespace dc::decomp
     // the three weapons' places in the reserved texture (@1731)
     constexpr uint32_t kWeaponTexPos = 0x2942E0;
     inline WeaponTexPos &weaponTexPos(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponTexPos>{ram, kWeaponTexPos}; }
-    // </view WeaponTexPos>
 
-    // <view WeaponVolumeNumberRect>
     // The weapon status's digits rect (WeaponVolumeNumberRect, 0x293070 in .bss/.data; src/weaponmenu.cpp DrawWeaponStatusTag, WepStatusVolumeDraw): a typed view.
     struct WeaponVolumeNumberRect
     {
@@ -8064,9 +7515,7 @@ namespace dc::decomp
     // the weapon status numbers' digits rect in the status texture
     constexpr uint32_t kWeaponVolumeNumberRect = 0x293070;
     inline WeaponVolumeNumberRect &weaponVolumeNumberRect(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponVolumeNumberRect>{ram, kWeaponVolumeNumberRect}; }
-    // </view WeaponVolumeNumberRect>
 
-    // <view WepElemAttachUp>
     // The weapon's element attachment bonuses (@2003, 5 ints at 0x293110 in .bss/.data; src/weaponmenu.cpp DrawWeaponElemTag): a typed view.
     struct WepElemAttachUp
     {
@@ -8078,9 +7527,7 @@ namespace dc::decomp
     // the five elements' attachment bonuses
     constexpr uint32_t kWepElemAttachUp = 0x293110;
     inline WepElemAttachUp &wepElemAttachUp(uint8_t *ram = g_machine.ram) { return *Ptr<WepElemAttachUp>{ram, kWepElemAttachUp}; }
-    // </view WepElemAttachUp>
 
-    // <view WepElemBarValues>
     // The weapon element bar's values (@2020, 3 ints at 0x293148 in .bss/.data; src/weaponmenu.cpp DrawWeaponElemTag): a typed view.
     struct WepElemBarValues
     {
@@ -8092,9 +7539,7 @@ namespace dc::decomp
     // the max, value and base handed to WepStatusVolumeDraw
     constexpr uint32_t kWepElemBarValues = 0x293148;
     inline WepElemBarValues &wepElemBarValues(uint8_t *ram = g_machine.ram) { return *Ptr<WepElemBarValues>{ram, kWepElemBarValues}; }
-    // </view WepElemBarValues>
 
-    // <view WepElemCompare>
     // The weapon's element values compared with (@2004, 5 ints at 0x293130 in .bss/.data; src/weaponmenu.cpp DrawWeaponElemTag): a typed view.
     struct WepElemCompare
     {
@@ -8106,9 +7551,7 @@ namespace dc::decomp
     // the five elements' values the bars are compared with
     constexpr uint32_t kWepElemCompare = 0x293130;
     inline WepElemCompare &wepElemCompare(uint8_t *ram = g_machine.ram) { return *Ptr<WepElemCompare>{ram, kWepElemCompare}; }
-    // </view WepElemCompare>
 
-    // <view WepHoleColors>
     // The weapon holes' colours (@6473, 3 RGB triples at 0x293948 in .bss/.data; src/weaponmenu.cpp DrawWepHole): a typed view.
     struct WepHoleColors
     {
@@ -8120,9 +7563,7 @@ namespace dc::decomp
     // the three RGB colours a hole is drawn with
     constexpr uint32_t kWepHoleColors = 0x293948;
     inline WepHoleColors &wepHoleColors(uint8_t *ram = g_machine.ram) { return *Ptr<WepHoleColors>{ram, kWepHoleColors}; }
-    // </view WepHoleColors>
 
-    // <view WepStatusBarValues>
     // The weapon status bar's values (@1946, 3 ints at 0x2930F0 in .bss/.data; src/weaponmenu.cpp DrawWeaponStatusTag): a typed view.
     struct WepStatusBarValues
     {
@@ -8134,9 +7575,7 @@ namespace dc::decomp
     // the max, value and base handed to WepStatusVolumeDraw
     constexpr uint32_t kWepStatusBarValues = 0x2930F0;
     inline WepStatusBarValues &wepStatusBarValues(uint8_t *ram = g_machine.ram) { return *Ptr<WepStatusBarValues>{ram, kWepStatusBarValues}; }
-    // </view WepStatusBarValues>
 
-    // <view WepVsMonsterBarValues>
     // The weapon's anti-monster bar values (@2057, 3 ints at 0x293170 in .bss/.data; src/weaponmenu.cpp DrawWeaponVsMonster): a typed view.
     struct WepVsMonsterBarValues
     {
@@ -8148,9 +7587,7 @@ namespace dc::decomp
     // the max, value and base handed to WepStatusVolumeDraw
     constexpr uint32_t kWepVsMonsterBarValues = 0x293170;
     inline WepVsMonsterBarValues &wepVsMonsterBarValues(uint8_t *ram = g_machine.ram) { return *Ptr<WepVsMonsterBarValues>{ram, kWepVsMonsterBarValues}; }
-    // </view WepVsMonsterBarValues>
 
-    // <view WorldMapPacks>
     // StartLoadWorldMap's six pack file names, one appended to the path (@6227, 0x2937C0 in .data, copied to its stack: "matatagi.pac", "queen.pac", "musuka.pac", "moon.pac", "dark.pac", "lastdng.pac"; src/mapmove.cpp): a typed view.
     struct WorldMapPacks
     {
@@ -8162,9 +7599,7 @@ namespace dc::decomp
     // StartLoadWorldMap's six pack names (@6227)
     constexpr uint32_t kWorldMapPacks = 0x2937C0;
     inline WorldMapPacks &worldMapPacks(uint8_t *ram = g_machine.ram) { return *Ptr<WorldMapPacks>{ram, kWorldMapPacks}; }
-    // </view WorldMapPacks>
 
-    // <view NameEnterDrawInit>
     // The name entry's draw table initializer (@665, 14 bytes at 0x295AC8 in .data: four halves, a float, a half; NameEnterDraw copies it to its stack): a typed view.
     struct NameEnterDrawInit
     {
@@ -8178,9 +7613,7 @@ namespace dc::decomp
     // NameEnterDraw's table (@665)
     constexpr uint32_t kNameEnterDrawInit = 0x295AC8;
     inline NameEnterDrawInit &nameEnterDrawInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterDrawInit>{ram, kNameEnterDrawInit}; }
-    // </view NameEnterDrawInit>
 
-    // <view NameEnterDrawInit2>
     // The name entry's key table initializer (@691, 22 bytes at 0x295AE0 in .data: 16 bytes, a float, a half; NameEnterDraw copies it to its stack): a typed view.
     struct NameEnterDrawInit2
     {
@@ -8194,9 +7627,7 @@ namespace dc::decomp
     // NameEnterDraw's second table (@691)
     constexpr uint32_t kNameEnterDrawInit2 = 0x295AE0;
     inline NameEnterDrawInit2 &nameEnterDrawInit2(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterDrawInit2>{ram, kNameEnterDrawInit2}; }
-    // </view NameEnterDrawInit2>
 
-    // <view NameEnterSelInit>
     // The name entry's selection table initializer (@998, 28 bytes at 0x295B30 in .data: 16 bytes, two words, a float; NameEnterKey copies it to its stack): a typed view.
     struct NameEnterSelInit
     {
@@ -8210,9 +7641,7 @@ namespace dc::decomp
     // NameEnterKey's table (@998)
     constexpr uint32_t kNameEnterSelInit = 0x295B30;
     inline NameEnterSelInit &nameEnterSelInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterSelInit>{ram, kNameEnterSelInit}; }
-    // </view NameEnterSelInit>
 
-    // <view DataAllocCount>
     // The data allocators' count (a .bss word at 0x1C74980 no symbol names; BufferAllClear clears it and steps the allocators at 0x2AB080 by it): a typed view.
     struct DataAllocCount
     {
@@ -8234,9 +7663,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0)};
         return {*Ptr<uint32_t>{ram, o + 0x0}};
     }
-    // </view DataAllocCount>
 
-    // <view OverlayLoad>
     // The overlays' load address (a word at 0x2A17B4 no symbol names; LoadOverlay passes it to mwLoadOverlay): a typed view.
     struct OverlayLoad
     {
@@ -8258,9 +7685,7 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0)};
         return {*Ptr<uint32_t>{ram, o + 0x0}};
     }
-    // </view OverlayLoad>
 
-    // <view MenuGrobalMapNoTbl>
     // The world map's places' map numbers (MenuGrobalMapNoTbl, 16 halves at 0x2935A0 in .data; src/mapmove.cpp InitMenuMove, which passes the table on too): a typed view.
     struct MenuGrobalMapNoTbl
     {
@@ -8271,9 +7696,7 @@ namespace dc::decomp
     // the world map's places' map numbers
     constexpr uint32_t kMenuGrobalMapNoTbl = 0x2935A0;
     inline MenuGrobalMapNoTbl &menuGrobalMapNoTbl(uint8_t *ram = g_machine.ram) { return *Ptr<MenuGrobalMapNoTbl>{ram, kMenuGrobalMapNoTbl}; }
-    // </view MenuGrobalMapNoTbl>
 
-    // <view LoadImageTags>
     // libgraph's load-image GIF tag templates (two 16-byte tags at 0x298C88 in .data, no symbol naming them; sceGifPkRefLoadImage and sceVif1PkRefLoadImage copy them into the packet they build: a GS image transfer's header, the original's own): a typed view.
     struct LoadImageTags
     {
@@ -8290,9 +7713,7 @@ namespace dc::decomp
     // libgraph's load-image tag templates
     constexpr uint32_t kLoadImageTags = 0x298C88;
     inline LoadImageTags &loadImageTags(uint8_t *ram = g_machine.ram) { return *Ptr<LoadImageTags>{ram, kLoadImageTags}; }
-    // </view LoadImageTags>
 
-    // <view TopThreadRequest>
     // The top thread's request (a .bss record at 0x2A53A0 no symbol names; iSuspendThread fills it for the top thread, topThread reads it): a typed view.
     struct TopThreadRequest
     {
@@ -8307,9 +7728,7 @@ namespace dc::decomp
     // the top thread's request
     constexpr uint32_t kTopThreadRequest = 0x2A53A0;
     inline TopThreadRequest &topThreadRequest(uint8_t *ram = g_machine.ram) { return *Ptr<TopThreadRequest>{ram, kTopThreadRequest}; }
-    // </view TopThreadRequest>
 
-    // <view C3DSprite>
     // A 3D billboard sprite: a position, a size, a texture rectangle and colour, drawn with set3DSprite.
     struct C3DSprite
     {
@@ -8345,9 +7764,7 @@ namespace dc::decomp
     static_assert(offsetof(C3DSprite, colorA) == 0x33);
     static_assert(offsetof(C3DSprite, alphaBlend) == 0x34);
     static_assert(offsetof(C3DSprite, zBuffer) == 0x38);
-    // </view C3DSprite>
 
-    // <view CActionSeq>
     // A character's action sequence (CActionSeq: queues of ACT_SEQ commands, 0x20 bytes each, for its moves and turns, motions and texture animations, played each frame on the synced character; src/nowloading.cpp, src/character.cpp): a typed view.
     struct CActionSeq
     {
@@ -8410,9 +7827,7 @@ namespace dc::decomp
     static_assert(offsetof(CActionSeq, seqCount) == 0xC4);
     static_assert(offsetof(CActionSeq, seqPool) == 0xC8);
     static_assert(offsetof(CActionSeq, chara) == 0xCC);
-    // </view CActionSeq>
 
-    // <view CActiveItemPack>
     // The dungeon's usable-item pack: the selected slot, then the item ids per slot (activeItem, 0x1EC7870).
     struct CActiveItemPack
     {
@@ -8420,9 +7835,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CActiveItemPack) == 0x4);
     static_assert(offsetof(CActiveItemPack, selectedSlot) == 0x0);
-    // </view CActiveItemPack>
 
-    // <view CBound>
     // A collision bound for the cloths (CBound, 0x130 bytes: a box between two ends set on one or two frames, its size, centre, direction and matrices; InCheck tests a point against it; src/misc.cpp): a typed view.
     struct CBound
     {
@@ -8522,9 +7935,7 @@ namespace dc::decomp
     static_assert(offsetof(CBound, stretchA) == 0x120);
     static_assert(offsetof(CBound, stretchB) == 0x124);
     static_assert(offsetof(CBound, vtable) == 0x128);
-    // </view CBound>
 
-    // <view CCamera>
     // The game's camera (CCamera: a CFrame, its base members at +0x00..+0x25F, whose eye and point looked at move toward their targets each Step; src/camera.cpp, Step in src/trig.cpp): a typed view.
     struct CCamera
     {
@@ -8573,9 +7984,7 @@ namespace dc::decomp
     static_assert(offsetof(CCamera, angleV) == 0x2B0);
     static_assert(offsetof(CCamera, snapDistance) == 0x2B4);
     static_assert(offsetof(CCamera, vtable) == 0x2B8);
-    // </view CCamera>
 
-    // <view CCandleEffect>
     // A candle flame effect (CCandleEffect: a textured 3D sprite at a position, its flame animated through 8 cells of the texture; src/runeffect.cpp): a typed view.
     struct CCandleEffect
     {
@@ -8599,7 +8008,6 @@ namespace dc::decomp
     static_assert(offsetof(CCandleEffect, posZ) == 0x18);
     static_assert(offsetof(CCandleEffect, scaleX) == 0x20);
     static_assert(offsetof(CCandleEffect, scaleY) == 0x24);
-    // </view CCandleEffect>
 
     // A row of a cloth's grid (0x100 bytes: 16 points of 4 floats; CCloth's six grids of 16 rows from + 0x110, point (i, j) at
     // a grid + i x 0x100 + j x 0x10): a typed view.
@@ -8609,7 +8017,6 @@ namespace dc::decomp
     };
     static_assert(sizeof(ClothRow) == 0x100);
     static_assert(offsetof(ClothRow, points) == 0x0);
-    // <view CCloth>
     // A cloth simulated as a grid of points hung from an anchor frame and drawn on VU1 (a CVisualVu1; 0x8550 bytes, the new in src/cloth.cpp: six grids of 16 x 16 points from + 0x110).
     struct CCloth
     {
@@ -8708,9 +8115,7 @@ namespace dc::decomp
     static_assert(offsetof(CCloth, links) == 0x3110);
     static_assert(offsetof(CCloth, vel) == 0x4110);
     static_assert(offsetof(CCloth, normals) == 0x5110);
-    // </view CCloth>
 
-    // <view CCollision>
     // The collision base class (CCollision: a model's bounding box, built by CreateBBox from the vertices its GetVertexAddress gives; src/camera.cpp, its empty Initialize in src/misc.cpp): a typed view.
     struct CCollision
     {
@@ -8732,7 +8137,6 @@ namespace dc::decomp
     static_assert(offsetof(CCollision, minY) == 0x14);
     static_assert(offsetof(CCollision, minZ) == 0x18);
     static_assert(offsetof(CCollision, vtable) == 0x20);
-    // </view CCollision>
 
     // An entry of the dungeon's attack collision table (0xA0 bytes; CCollisionData's 96: Set fills a free one from its
     // arguments, SetKickBack gives the last one its knock-back): a typed view.
@@ -8802,7 +8206,6 @@ namespace dc::decomp
     static_assert(offsetof(CollisionEntry, kickBackY) == 0x84);
     static_assert(offsetof(CollisionEntry, kickBackZ) == 0x88);
     static_assert(offsetof(CollisionEntry, kickBackKind) == 0x98);
-    // <view CCollisionData>
     // The dungeon's attack collision table (CCollisionData: up to 96 entries of 0xA0 bytes each (a position, two floats and six ints from Set), their in-use flags from + 0x3C00; Set adds one, SetKickBack gives the last one its knock-back; src/dngstatus.cpp): a typed view.
     struct CCollisionData
     {
@@ -8814,9 +8217,7 @@ namespace dc::decomp
     static_assert(offsetof(CCollisionData, entries) == 0x0);
     static_assert(offsetof(CCollisionData, used) == 0x3C00);
     static_assert(offsetof(CCollisionData, lastSet) == 0x3D80);
-    // </view CCollisionData>
 
-    // <view Box3>
     // A bounding box (CBox3<float>, 0x20 bytes: its largest corner then its smallest; CreateBBox grows it over the
     // points given, or zeroes it for none).
     struct Box3
@@ -8837,9 +8238,7 @@ namespace dc::decomp
     static_assert(offsetof(Box3, minX) == 0x10);
     static_assert(offsetof(Box3, minY) == 0x14);
     static_assert(offsetof(Box3, minZ) == 0x18);
-    // </view Box3>
 
-    // <view CCollisionMDT>
     // A model's collision from MDT data (CCollisionMDT: a CCollision, its bounding box from + 0, with the MDT data and its polygons; src/collisionmdt.cpp, src/camera.cpp): a typed view.
     struct CCollisionMDT
     {
@@ -8854,9 +8253,7 @@ namespace dc::decomp
     static_assert(offsetof(CCollisionMDT, mdtData) == 0x30);
     static_assert(offsetof(CCollisionMDT, polyList) == 0x34);
     static_assert(offsetof(CCollisionMDT, polyCount) == 0x38);
-    // </view CCollisionMDT>
 
-    // <view CDispCtrl>
     // The screen fade (fade out or in by black 640x224 boxes drawn with MGFillBox).
     struct CDispCtrl
     {
@@ -8868,9 +8265,7 @@ namespace dc::decomp
     static_assert(offsetof(CDispCtrl, rate) == 0x0);
     static_assert(offsetof(CDispCtrl, speed) == 0x4);
     static_assert(offsetof(CDispCtrl, mode) == 0x8);
-    // </view CDispCtrl>
 
-    // <view CDispFade>
     // The title overlay's screen fade (black or white boxes; src/opening.cpp).
     struct CDispFade
     {
@@ -8884,9 +8279,7 @@ namespace dc::decomp
     static_assert(offsetof(CDispFade, speed) == 0x4);
     static_assert(offsetof(CDispFade, mode) == 0x8);
     static_assert(offsetof(CDispFade, white) == 0xC);
-    // </view CDispFade>
 
-    // <view CDngMessageMan>
     // The dungeon's message manager (CDngMessageMan: the pickup, status and Steeve messages; one, dngMessMan; src/dngstatus.cpp, src/wepdamage.cpp): a typed view.
     struct CDngMessageMan
     {
@@ -8905,9 +8298,7 @@ namespace dc::decomp
     static_assert(offsetof(CDngMessageMan, altWindow) == 0x1C);
     static_assert(offsetof(CDngMessageMan, steevMesIndex) == 0x20);
     static_assert(offsetof(CDngMessageMan, messageId) == 0x24);
-    // </view CDngMessageMan>
 
-    // <view AttachList>
     // an attachment record (ATTACH_LIST, 0x20 bytes: copied whole by MenuDataSwap and the shop); here the shop's personal board's held attachment (0x1D90214: the board's + 0x13C)
     struct AttachList
     {
@@ -8929,9 +8320,7 @@ namespace dc::decomp
     static_assert(offsetof(AttachList, values) == 0x8);
     static_assert(offsetof(AttachList, elements) == 0x10);
     static_assert(offsetof(AttachList, vsValues) == 0x15);
-    // </view AttachList>
 
-    // <view WeaponData>
     // A weapon's data (0x4C bytes; GetWeaponData: the weapon's entry in the table at 0x27A6C0, by its number among the
     // weapons, or 0): what a new weapon starts with (WepDataListToHaveCopy) and its caps.
     struct WeaponData
@@ -8973,9 +8362,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponData, attackMax) == 0x44);
     static_assert(offsetof(WeaponData, magicMax) == 0x46);
     constexpr uint32_t kWeaponData = 0x27A6C0; // the weapons' entries (GetWeaponData's table)
-    // </view WeaponData>
 
-    // <view WeaponHave>
     // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
     struct WeaponHave
     {
@@ -9016,7 +8403,6 @@ namespace dc::decomp
     static_assert(offsetof(WeaponHave, attachBytes) == 0xE8);
     static_assert(offsetof(WeaponHave, statusFlags) == 0xEE);
     static_assert(offsetof(WeaponHave, starTotal) == 0xF0);
-    // </view WeaponHave>
 
     // A character's weapons (0xAA8 bytes: 11 WeaponHave; CDngStatusData's 6 from + 0x450C, one per character: the item menu and
     // the battle take a character's by its index times 0xAA8, then a weapon slot's by its index times 0xF8): a typed view.
@@ -9026,7 +8412,6 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaWeapons) == 0xAA8);
     static_assert(offsetof(CharaWeapons, weapons) == 0x0);
-    // <view ItemTypeSortOrder>
     // The items' sort rank by type (0x295FF0 in .data; src/seiton.cpp CompChargeItem): type 0 last (9), the others in
     // their order (0..7).
     struct ItemTypeSortOrder
@@ -9037,9 +8422,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemTypeSortOrder, ranks) == 0x0);
     constexpr uint32_t kItemTypeSortOrder = 0x295FF0;
     inline ItemTypeSortOrder &itemTypeSortOrder(uint8_t *ram = g_machine.ram) { return *Ptr<ItemTypeSortOrder>{ram, kItemTypeSortOrder}; }
-    // </view ItemTypeSortOrder>
 
-    // <view CharaFilePack>
     // A character's file and its pack's name (8 bytes; the opening's LoadCharaData's six, copied from 0x1DD6950).
     struct CharaFilePack
     {
@@ -9049,9 +8432,7 @@ namespace dc::decomp
     static_assert(sizeof(CharaFilePack) == 0x8);
     static_assert(offsetof(CharaFilePack, file) == 0x0);
     static_assert(offsetof(CharaFilePack, pack) == 0x4);
-    // </view CharaFilePack>
 
-    // <view HalfXY>
     // An x and y pair of signed halves (4 bytes; DrawMapCheck's mark offsets, copied onto the stack from 0x293860).
     struct HalfXY
     {
@@ -9061,9 +8442,7 @@ namespace dc::decomp
     static_assert(sizeof(HalfXY) == 0x4);
     static_assert(offsetof(HalfXY, x) == 0x0);
     static_assert(offsetof(HalfXY, y) == 0x2);
-    // </view HalfXY>
 
-    // <view HalfSize>
     // A width and height pair of signed halves (4 bytes; DrawMainMenuIcon's two icon sizes, from gp - 0x7648).
     struct HalfSize
     {
@@ -9073,9 +8452,7 @@ namespace dc::decomp
     static_assert(sizeof(HalfSize) == 0x4);
     static_assert(offsetof(HalfSize, w) == 0x0);
     static_assert(offsetof(HalfSize, h) == 0x2);
-    // </view HalfSize>
 
-    // <view ByteXY>
     // An x and y pair of signed bytes (2 bytes; the menus' per-language offsets and cell sizes copied onto the stack:
     // NameEnterDraw's, GetMainMenuRightHelpMsgLangOffset's).
     struct ByteXY
@@ -9086,9 +8463,7 @@ namespace dc::decomp
     static_assert(sizeof(ByteXY) == 0x2);
     static_assert(offsetof(ByteXY, x) == 0x0);
     static_assert(offsetof(ByteXY, y) == 0x1);
-    // </view ByteXY>
 
-    // <view BalloonPoint>
     // A point of the speech balloon's outline (8 bytes; MakeFukidashi_sub's 14, from 0x253FA0: fractions of the
     // window's width and height, the second point repeated last to close it).
     struct BalloonPoint
@@ -9099,9 +8474,7 @@ namespace dc::decomp
     static_assert(sizeof(BalloonPoint) == 0x8);
     static_assert(offsetof(BalloonPoint, x) == 0x0);
     static_assert(offsetof(BalloonPoint, y) == 0x4);
-    // </view BalloonPoint>
 
-    // <view MesScale>
     // A message's x and y scale (8 bytes; DrawBuildUpWeaponSelect's per language, from 0x293320: 14.2 x 13.4 for the first, 13.4 x 1.0 after).
     struct MesScale
     {
@@ -9111,9 +8484,7 @@ namespace dc::decomp
     static_assert(sizeof(MesScale) == 0x8);
     static_assert(offsetof(MesScale, x) == 0x0);
     static_assert(offsetof(MesScale, y) == 0x4);
-    // </view MesScale>
 
-    // <view CellStep>
     // A step to a neighbouring dungeon cell (8 bytes; setCollisionData's eight, copied from 0x279E60: the cell itself,
     // then left, up, right, down and the four diagonals).
     struct CellStep
@@ -9124,9 +8495,7 @@ namespace dc::decomp
     static_assert(sizeof(CellStep) == 0x8);
     static_assert(offsetof(CellStep, dx) == 0x0);
     static_assert(offsetof(CellStep, dz) == 0x4);
-    // </view CellStep>
 
-    // <view AtlaFloorRanges>
     // The dungeons' Atla floor ranges (0x279E20; BtAtraListMake, BtAtraFloorCyoice): a -1 Atla goes to a random floor
     // below splitFloors, a -2 one to splitFloors plus a random one below endFloors - splitFloors - 1.
     struct AtlaFloorRanges
@@ -9138,9 +8507,7 @@ namespace dc::decomp
     static_assert(offsetof(AtlaFloorRanges, splitFloors) == 0x0);
     static_assert(offsetof(AtlaFloorRanges, endFloors) == 0x20);
     constexpr uint32_t kAtlaFloorRanges = 0x279E20;
-    // </view AtlaFloorRanges>
 
-    // <view AtlaKindLists>
     // The dungeons' Atla kind lists (0x25DF30, six used): BtAtraListMake copies the dungeon's into CDngStatusData.atlaKinds.
     struct AtlaKindLists
     {
@@ -9149,9 +8516,7 @@ namespace dc::decomp
     static_assert(sizeof(AtlaKindLists) == 0x20);
     static_assert(offsetof(AtlaKindLists, lists) == 0x0);
     constexpr uint32_t kAtlaKindLists = 0x25DF30;
-    // </view AtlaKindLists>
 
-    // <view AtlaKind>
     // An Atla kind a dungeon holds (CDngStatusData.atlaKinds, 12 bytes: BtAtraListMake copies them from the dungeon's list).
     struct AtlaKind
     {
@@ -9163,9 +8528,7 @@ namespace dc::decomp
     static_assert(offsetof(AtlaKind, id) == 0x0);
     static_assert(offsetof(AtlaKind, floorSpec) == 0x4);
     static_assert(offsetof(AtlaKind, left) == 0x8);
-    // </view AtlaKind>
 
-    // <view CDngStatusData>
     // The dungeon's status data inside the save data (+0x540C; the code reaches 0x8B20 bytes of it; CUserStatus is the same object): dungeon, floor, party, per-dungeon kills and floors, the item pack, money and the characters' weapons.
     struct CDngStatusData
     {
@@ -9263,9 +8626,7 @@ namespace dc::decomp
     static_assert(offsetof(CDngStatusData, word8B08) == 0x8B08);
     static_assert(offsetof(CDngStatusData, pickUpShown) == 0x8B0C);
     static_assert(offsetof(CDngStatusData, limitZone) == 0x8B10);
-    // </view CDngStatusData>
 
-    // <view CDungeonEventData>
     // A dungeon event's slot (CDungeonEventData, 0x40 bytes: CDungeonEventMan's 96 from + 0x1000; an event switched on and off and its switch checked; src/events.cpp): a typed view.
     struct CDungeonEventData
     {
@@ -9286,9 +8647,7 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonEventData, active) == 0x34);
     static_assert(offsetof(CDungeonEventData, pos) == 0x10);
     static_assert(offsetof(CDungeonEventData, rot) == 0x20);
-    // </view CDungeonEventData>
 
-    // <view CDungeonEvent>
     // A dungeon event (CDungeonEvent, 0x40 bytes: CDungeonEventMan's 64 from + 0x0; a floor definition's marker or hit
     // marker takes a free one (SearchSlot) and fills it; SetupEvent gives each a slot (CDungeonEventData::Set);
     // src/teigi.cpp, src/events.cpp, src/dunmap.cpp).
@@ -9322,9 +8681,7 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonEvent, active) == 0x34);
     static_assert(offsetof(CDungeonEvent, word38) == 0x38);
     static_assert(offsetof(CDungeonEvent, used) == 0x3C);
-    // </view CDungeonEvent>
 
-    // <view CDungeonEventMan>
     // The dungeon's event manager (CDungeonEventMan, 0x2800 bytes: its events and their slots; world().dunEventMan
     // points at one of the two, DngEventMan or UraEventMan; src/events.cpp, src/dunmap.cpp).
     struct CDungeonEventMan
@@ -9340,9 +8697,7 @@ namespace dc::decomp
     inline CDungeonEventMan &dngEventMan(uint8_t *ram = g_machine.ram) { return *Ptr<CDungeonEventMan>{ram, kDngEventMan}; }
     constexpr uint32_t kUraEventMan = 0x1DF5EB0; // in the dun overlay
     inline CDungeonEventMan &uraEventMan(uint8_t *ram = g_machine.ram) { return *Ptr<CDungeonEventMan>{ram, kUraEventMan}; }
-    // </view CDungeonEventMan>
 
-    // <view EditCell>
     // A cell of a town edit area's grid (CEditArea cells, 0x1C bytes; Clear sets them as below): what part stands on it.
     struct EditCell
     {
@@ -9362,9 +8717,7 @@ namespace dc::decomp
     static_assert(offsetof(EditCell, code) == 0x10);
     static_assert(offsetof(EditCell, partsExtra) == 0x14);
     static_assert(offsetof(EditCell, word18) == 0x18);
-    // </view EditCell>
 
-    // <view CEditArea>
     // The town editor's area (CEditArea: a grid of cells, 0x1C bytes each in rows of 0x1C0 from + 0x28, holding each cell's parts number, ID, extra, code and altitudes, with the grid's size, offset, unit size and grid frame; src/eddebug.cpp, src/editparts.cpp, src/riverchain.cpp): a typed view.
     struct CEditArea
     {
@@ -9415,9 +8768,7 @@ namespace dc::decomp
     static_assert(offsetof(CEditArea, gridChanged) == 0x2050);
     static_assert(offsetof(CEditArea, gridRemakeFrames) == 0x2054);
     static_assert(offsetof(CEditArea, cells) == 0x28);
-    // </view CEditArea>
 
-    // <view CWater>
     // A rippling water surface (CWater: a grid of heights in two buffers that Hamon steps as ripples and Shake disturbs, built into double-buffered VU data and drawn through its visual at + 0x70 and its frame (a CFrameVu1) at + 0xB0; src/water.cpp): a typed view.
     struct CWater
     {
@@ -9473,9 +8824,7 @@ namespace dc::decomp
     static_assert(offsetof(CWater, heightScale) == 0x9C);
     static_assert(offsetof(CWater, slopeScale) == 0xA0);
     static_assert(offsetof(CWater, vuDataBuilt) == 0xA4);
-    // </view CWater>
 
-    // <view WaterShake>
     // One of a ground water's four shakes (CGroundWater shakes, from the edit map's WATER_SHAKE: StepWater shakes the
     // water there each step while the height and spread aren't both 0).
     struct WaterShake
@@ -9490,9 +8839,7 @@ namespace dc::decomp
     static_assert(offsetof(WaterShake, column) == 0x4);
     static_assert(offsetof(WaterShake, spread) == 0x8);
     static_assert(offsetof(WaterShake, height) == 0xC);
-    // </view WaterShake>
 
-    // <view CGroundWater>
     // One of the town ground's four waters (CGroundWater, 0x3B0 bytes, at CEditGround + 0x15040: LoadGroundData sets
     // each up from the edit map's water surface info; StepWater shakes and ripples it, DrawWater draws it). The
     // interior's water (0x1D536F0, editin's LoadData, StepWater and DrawWaterSurface) is one too.
@@ -9517,9 +8864,7 @@ namespace dc::decomp
     static_assert(offsetof(CGroundWater, pos) == 0x40);
     static_assert(offsetof(CGroundWater, shakes) == 0x50);
     static_assert(offsetof(CGroundWater, water) == 0x90);
-    // </view CGroundWater>
 
-    // <view CEditGround>
     // The town editor's ground (CEditGround, 0x20960 bytes (CreateEditGround's new): the town being edited, its four edit areas, its map parts and waters; src/editparts.cpp): a typed view.
     struct CEditGround
     {
@@ -9587,9 +8932,7 @@ namespace dc::decomp
     static_assert(offsetof(CEditGround, peoplePointCount) == 0x20958);
     static_assert(offsetof(CEditGround, waterOff) == 0x2095C);
     static_assert(offsetof(CEditGround, waters) == 0x15040);
-    // </view CEditGround>
 
-    // <view CEffect>
     // A sprite effect (CEffect: a textured quad or camera-facing sprite that moves, wobbles, scales and fades over its life; 0x100 bytes each in a CEffectGroup; src/effects.cpp, SetEffect in src/runeffect.cpp): a typed view.
     struct CEffect
     {
@@ -9679,9 +9022,7 @@ namespace dc::decomp
     static_assert(offsetof(CEffect, texRectH) == 0xEC);
     static_assert(offsetof(CEffect, animList) == 0xF0);
     static_assert(offsetof(CEffect, animPeriod) == 0xF4);
-    // </view CEffect>
 
-    // <view CEffectGroup>
     // A group of sprite effects (CEffectGroup: its CEffect array and their count; src/effects.cpp): a typed view.
     struct CEffectGroup
     {
@@ -9691,9 +9032,7 @@ namespace dc::decomp
     static_assert(sizeof(CEffectGroup) == 0x8);
     static_assert(offsetof(CEffectGroup, effects) == 0x0);
     static_assert(offsetof(CEffectGroup, count) == 0x4);
-    // </view CEffectGroup>
 
-    // <view CEffectParam>
     // A particle effect's parameters (Initialize; SetEffect copies them into a CEffect; e.g. EffectSmoke).
     struct CEffectParam
     {
@@ -9788,9 +9127,7 @@ namespace dc::decomp
     static_assert(offsetof(CEffectParam, texH) == 0xCC);
     static_assert(offsetof(CEffectParam, texAnime) == 0xD0);
     static_assert(offsetof(CEffectParam, texAnimeLoop) == 0xD4);
-    // </view CEffectParam>
 
-    // <view CFireOmni>
     // A fire's flame sprite drawn from a blended, scrolled fire texture.
     struct CFireOmni
     {
@@ -9826,9 +9163,7 @@ namespace dc::decomp
     static_assert(offsetof(CFireOmni, texSet) == 0x30);
     static_assert(offsetof(CFireOmni, texture0) == 0x34);
     static_assert(offsetof(CFireOmni, texture1) == 0x38);
-    // </view CFireOmni>
 
-    // <view CFish>
     // A fish of the fishing ponds (CFish: its kind's record, size, state toward the food and hook, and two CCharacter models at + 0xA0 and + 0x1250; six made by FishingLoadFish; src/fishing.cpp): a typed view.
     struct CFish
     {
@@ -9916,9 +9251,7 @@ namespace dc::decomp
     static_assert(offsetof(CFish, secondModelMotionNo) == 0x1EB8);
     static_assert(offsetof(CFish, cpoly) == 0x2400);
     static_assert(offsetof(CFish, cpolyCount) == 0x2404);
-    // </view CFish>
 
-    // <view FrameAttributes>
     // A frame's drawing attributes, which CFrame::SetAttr copies into the frame's + 0xB0 block (whole, 0x60 bytes, with mask 0; else member by member by mask bit).
     struct FrameAttributes
     {
@@ -9973,9 +9306,7 @@ namespace dc::decomp
     static_assert(offsetof(FrameAttributes, zAlways) == 0x55);
     static_assert(offsetof(FrameAttributes, renderAttr) == 0x56);
     static_assert(offsetof(FrameAttributes, billboard) == 0x58);
-    // </view FrameAttributes>
 
-    // <view CFrame>
     // The game's 3D frames (CFrame: a model's node, its collision, bounding box, name, parent, children and brother, its world, inverse and local matrices, scale, position and rotation; src/frame.cpp): a typed view.
     struct CFrame
     {
@@ -10059,9 +9390,7 @@ namespace dc::decomp
     static_assert(offsetof(CFrame, rotType) == 0x248);
     static_assert(offsetof(CFrame, touched) == 0x24C);
     static_assert(offsetof(CFrame, vtable) == 0x250);
-    // </view CFrame>
 
-    // <view CameraBox>
     // A camera box SetCameraPos builds on its stack (0x2F0 bytes, 8 of them from sp + 0x90; src/mapinfo.cpp): a map
     // record of kind 7's frame (constructed here, its matrix the named frame's world matrix x the record's), its box's
     // two corners (the record's + 0x70 and + 0x60) and its id (0: a box without a flag).
@@ -10080,9 +9409,7 @@ namespace dc::decomp
     static_assert(offsetof(CameraBox, boxMax) == 0x2C0);
     static_assert(offsetof(CameraBox, boxMin) == 0x2D0);
     static_assert(offsetof(CameraBox, id) == 0x2E0);
-    // </view CameraBox>
 
-    // <view CFrameVu1>
     // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
     struct CFrameVu1
     {
@@ -10094,9 +9421,7 @@ namespace dc::decomp
     static_assert(sizeof(CFrameVu1) == 0x270);
     static_assert(offsetof(CFrameVu1, frame) == 0x0);
     static_assert(offsetof(CFrameVu1, visual) == 0x260);
-    // </view CFrameVu1>
 
-    // <view PadStatus>
     // A controller's state read each frame (read_pad, pad_button_read): its buttons, its sticks, the pad's set-up step and its motors' alignment (CGamePad + 0x4 and + 0x50).
     struct PadStatus
     {
@@ -10133,9 +9458,7 @@ namespace dc::decomp
     static_assert(offsetof(PadStatus, phase) == 0x14);
     static_assert(offsetof(PadStatus, padState) == 0x18);
     static_assert(offsetof(PadStatus, padId) == 0x1C);
-    // </view PadStatus>
 
-    // <view AutoRepeat>
     // A pad's auto-repeat (0x188 bytes: CGamePad's two from + 0x144; SetAutoRepeat / CancelAutoRepeat set them up,
     // UpDate runs the first pad's: a held button's frames counted, it repeats from its delay, and at each interval its
     // held bit is cleared for a frame, so the next reads as a new press).
@@ -10153,9 +9476,7 @@ namespace dc::decomp
     static_assert(offsetof(AutoRepeat, counts) == 0x8);
     static_assert(offsetof(AutoRepeat, delays) == 0x88);
     static_assert(offsetof(AutoRepeat, intervals) == 0x108);
-    // </view AutoRepeat>
 
-    // <view CGamePad>
     // The game pad (CGamePad: the two pads' buttons and sticks as read each frame (0x4C bytes each from + 4 and + 0x50), the buttons the frame before, the auto-repeat, the key locks and the vibration; src/gamepad.cpp): a typed view.
     struct CGamePad
     {
@@ -10186,9 +9507,7 @@ namespace dc::decomp
     static_assert(offsetof(CGamePad, vibration) == 0x464);
     static_assert(offsetof(CGamePad, repeats) == 0x144);
     static_assert(offsetof(CGamePad, menuMode2) == 0x458);
-    // </view CGamePad>
 
-    // <view CHealEffect>
     // The dungeon's heal effect (CHealEffect: 32 sparkles rising and turning around a position, their offsets from + 0x10, 16 bytes each, and their floats in arrays of 32 from + 0x210; src/hitmark.cpp): a typed view.
     struct CHealEffect
     {
@@ -10217,9 +9536,7 @@ namespace dc::decomp
     static_assert(offsetof(CHealEffect, phases) == 0x410);
     static_assert(offsetof(CHealEffect, sizes) == 0x490);
     static_assert(offsetof(CHealEffect, active) == 0x510);
-    // </view CHealEffect>
 
-    // <view CHitValue>
     // A damage number of the dungeon (CHitValue: up to 5 digits that rise in turn and fade, at a position or following a frame; src/hitmark.cpp, src/saveusers.cpp): a typed view.
     struct CHitValue
     {
@@ -10259,9 +9576,7 @@ namespace dc::decomp
     static_assert(offsetof(CHitValue, digitWidth) == 0x54);
     static_assert(offsetof(CHitValue, digitHeight) == 0x58);
     static_assert(offsetof(CHitValue, active) == 0x5C);
-    // </view CHitValue>
 
-    // <view CBombEffect>
     // The opening's bomb puffs (CBombEffect, 0x120 bytes: eight puffs, CItemBombEffect's kin with 8 for 5; three in the
     // title overlay's .bss, OpC_DrawProcess sets one off at the cleared target and steps and draws all three; Step and
     // Draw in the title overlay, the constructor and Initialize in the main program).
@@ -10284,9 +9599,7 @@ namespace dc::decomp
     // the opening's bomb effects (OpC_DrawProcess)
     constexpr uint32_t kOpBombEffects = 0x1E2BA90; // 3 of them, in the title overlay
     inline CBombEffect &opBombEffects(uint8_t *ram, uint32_t i) { return *Ptr<CBombEffect>{ram, kOpBombEffects + i * 0x120}; }
-    // </view CBombEffect>
 
-    // <view CItemBombEffect>
     // The bomb item's explosion (CItemBombEffect: five smoke puffs, each with a position, phase, frame count, size, alpha and active flag; src/bombeffect.cpp): a typed view.
     struct CItemBombEffect
     {
@@ -10306,9 +9619,7 @@ namespace dc::decomp
     static_assert(offsetof(CItemBombEffect, puffAlpha) == 0x8C);
     static_assert(offsetof(CItemBombEffect, puffActive) == 0xA0);
     static_assert(offsetof(CItemBombEffect, scale) == 0xB4);
-    // </view CItemBombEffect>
 
-    // <view CLogo>
     // The title's logo (CLogo: its nine letters' alphas from + 0, fading in one after another, sparkling; the title overlay, src/title.cpp): a typed view.
     struct CLogo
     {
@@ -10317,9 +9628,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CLogo) == 0x4C);
     static_assert(offsetof(CLogo, fadeFrame) == 0x48);
-    // </view CLogo>
 
-    // <view CMajinBeem>
     // The opening's demon beam (CMajinBeem, the title overlay: a trail of 59 points, 16 bytes each from + 0, their ages from + 0x3D4, sizes from + 0x4C4 and alphas from + 0x5B4, shot from a body point toward a target, and a glow drawn by Draw2; MajinBeemProcess; src/opening.cpp): a typed view.
     struct CMajinBeem
     {
@@ -10365,9 +9674,7 @@ namespace dc::decomp
     // the opening's three beams (OpC_InitProcess, MajinBeemProcess; 16-byte aligned)
     constexpr uint32_t kOpBeams = 0x1E2BDF0; // 3 of them, in the title overlay
     inline CMajinBeem &opBeams(uint8_t *ram, uint32_t i) { return *Ptr<CMajinBeem>{ram, kOpBeams + i * 0x6C0}; }
-    // </view CMajinBeem>
 
-    // <view CMapObject>
     // A map object (CMapObject: a CObjectFrame, CObject's members at +0x00..+0xAF and its frames at +0xB0, with collision, shadow and shade frames, a draw category and its number in its table; src/misc.cpp, src/mapobject.cpp): a typed view.
     struct CMapObject
     {
@@ -10434,9 +9741,7 @@ namespace dc::decomp
     // the opening's scene B map object (OP_ToanMapObj)
     constexpr uint32_t kOpToanMapObj = 0x1E2AA40; // in the title overlay
     inline CMapObject &opToanMapObj(uint8_t *ram = g_machine.ram) { return *Ptr<CMapObject>{ram, kOpToanMapObj}; }
-    // </view CMapObject>
 
-    // <view CategoryAttr>
     // A map category's draw settings (CategoryAttr: its LOD distances and level range; CMap holds 16, its objects pick one by number; src/character.cpp, CMap::Draw in src/misc.cpp): a typed view.
     struct CategoryAttr
     {
@@ -10449,9 +9754,7 @@ namespace dc::decomp
     static_assert(offsetof(CategoryAttr, lodDistance0) == 0x0);
     static_assert(offsetof(CategoryAttr, lodFirst) == 0x10);
     static_assert(offsetof(CategoryAttr, lodLast) == 0x14);
-    // </view CategoryAttr>
 
-    // <view CMap>
     // A map's draw list: 16 entries of 24 bytes and 10 CMapObjects (0xF0 bytes each, from +0x180).
     struct CMap
     {
@@ -10463,9 +9766,7 @@ namespace dc::decomp
     static_assert(offsetof(CMap, categories) == 0x0);
     static_assert(offsetof(CMap, objects) == 0x180);
     static_assert(offsetof(CMap, drawFlag) == 0xAE0);
-    // </view CMap>
 
-    // <view McListFile>
     // One of the save's files (CMemoryCardAccess.files, 12 bytes: SetIconData sets them, MakeDir writes them).
     struct McListFile
     {
@@ -10477,9 +9778,7 @@ namespace dc::decomp
     static_assert(offsetof(McListFile, name) == 0x0);
     static_assert(offsetof(McListFile, data) == 0x4);
     static_assert(offsetof(McListFile, size) == 0x8);
-    // </view McListFile>
 
-    // <view CMemoryCardAccess>
     // The memory card access: a step machine (Step's jump table at 0x29E600) that saves, loads, lists and deletes the game's files.
     struct CMemoryCardAccess
     {
@@ -10537,9 +9836,7 @@ namespace dc::decomp
     static_assert(offsetof(CMemoryCardAccess, files) == 0x4B0);
     static_assert(offsetof(CMemoryCardAccess, cardInfo0) == 0x4D4);
     static_assert(offsetof(CMemoryCardAccess, cardInfo1) == 0x4F8);
-    // </view CMemoryCardAccess>
 
-    // <view CMenuItemStep>
     // The item menu's timed step: counts frames and uses up the volumes of the pack's lasting items (0xF5..0xF7, 0xE2).
     struct CMenuItemStep
     {
@@ -10560,7 +9857,6 @@ namespace dc::decomp
     static_assert(offsetof(CMenuItemStep, stepOn) == 0xC);
     static_assert(offsetof(CMenuItemStep, half0E) == 0xE);
     static_assert(offsetof(CMenuItemStep, pendingSteps) == 0x28);
-    // </view CMenuItemStep>
 
     // A monster's model (0x3510 bytes: three characters; CMonstorUnit's base models and units): a typed view.
     struct MonsterModel
@@ -10769,7 +10065,6 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, push) == 0x180);
     static_assert(offsetof(MonsterSlot, pushDecel) == 0x184);
     static_assert(offsetof(MonsterSlot, pushScale) == 0x188);
-    // <view CRunScript>
     // The script interpreter (CRunScript: its extension table, value and call stacks, program counter and loaded program; src/runscript.cpp): a typed view.
     struct CRunScript
     {
@@ -10811,9 +10106,7 @@ namespace dc::decomp
     static_assert(offsetof(CRunScript, program) == 0x3C);
     static_assert(offsetof(CRunScript, code) == 0x40);
     static_assert(offsetof(CRunScript, result) == 0x44);
-    // </view CRunScript>
 
-    // <view RsCallData>
     // RS_CALLDATA: a CRunScript call stack entry (12 bytes from callStackBase): call_func pushes one, ret_func pops it.
     struct RsCallData
     {
@@ -10825,9 +10118,7 @@ namespace dc::decomp
     static_assert(offsetof(RsCallData, returnCode) == 0x0);
     static_assert(offsetof(RsCallData, frameBase) == 0x4);
     static_assert(offsetof(RsCallData, func) == 0x8);
-    // </view RsCallData>
 
-    // <view MonsterPartName>
     // A base model's extra part's name (16 chars; MonsterParams' three from + 0x10): a typed view.
     struct MonsterPartName
     {
@@ -10835,7 +10126,6 @@ namespace dc::decomp
     };
     static_assert(sizeof(MonsterPartName) == 0x10);
     static_assert(offsetof(MonsterPartName, name) == 0x0);
-    // </view MonsterPartName>
 
     // A base model's parameters (0x9C bytes; CMonstorUnit's 9 from + 0x1DE30: SetupBaseModel copies them in with a memcpy,
     // SetupViewMonstor copies them into the unit's MonsterSlot): a typed view.
@@ -10936,7 +10226,6 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSounds, loopTo) == 0x104);
     static_assert(offsetof(MonsterSounds, loopLength) == 0x108);
     static_assert(offsetof(MonsterSounds, loopSe) == 0x10C);
-    // <view MonsterUnitWork>
     // A monster unit's body collision (0x510 bytes; CMonstorUnit's 16 from + 0x55250, one per unit: 16 spheres on its
     // frames where it can be hurt, set by the script's SET_BODY_COL / SET_BODY_COL_PARA (src/bodycol.cpp); CheckDmg tests
     // the hits against them, DrawMonstor places them).
@@ -10965,8 +10254,6 @@ namespace dc::decomp
     static_assert(offsetof(MonsterUnitWork, charRate) == 0x380);
     static_assert(offsetof(MonsterUnitWork, word500) == 0x500);
     static_assert(offsetof(MonsterUnitWork, hitStatus) == 0x504);
-    // </view MonsterUnitWork>
-    // <view DamageCols>
     // A monster unit's attack spheres (0x350 bytes; CMonstorUnit's 16 from + 0x5A350: 16 slots, set by the script's
     // SET_DMG_COL / SET_DMG_PARA (src/monscript.cpp); CheckDmg makes their hits with CCollisionData::Set).
     struct DamageCols
@@ -10996,8 +10283,6 @@ namespace dc::decomp
     static_assert(offsetof(DamageCols, frameTo) == 0x2C0);
     static_assert(offsetof(DamageCols, used) == 0x300);
     static_assert(offsetof(DamageCols, lastSlot) == 0x340);
-    // </view DamageCols>
-    // <view MoveCols>
     // A monster unit's blocking spheres (0x160 bytes; CMonstorUnit's 16 from + 0x5D850: 12 slots the script's SET_MOV_COL
     // adds; MoveCheck keeps the character out of them).
     struct MoveCols
@@ -11015,8 +10300,6 @@ namespace dc::decomp
     static_assert(offsetof(MoveCols, radius) == 0xF0);
     static_assert(offsetof(MoveCols, used) == 0x120);
     static_assert(offsetof(MoveCols, count) == 0x150);
-    // </view MoveCols>
-    // <view MonsterGuard>
     // A monster unit's guard windows (0x20 bytes; CMonstorUnit's 16 from + 0x60550: the script's _SET_GUARD_FRAME; CheckDmg
     // takes the unit as guarding between a window's frames).
     struct MonsterGuard
@@ -11030,8 +10313,6 @@ namespace dc::decomp
     static_assert(offsetof(MonsterGuard, used) == 0x0);
     static_assert(offsetof(MonsterGuard, frameFrom) == 0x8);
     static_assert(offsetof(MonsterGuard, frameTo) == 0x14);
-    // </view MonsterGuard>
-    // <view CMonstorUnit>
     // The dungeon's monsters (CMonstorUnit, 0x60750 bytes: 16 model allocator pointers at + 0, their base models and the 16 units on the floor, set up, moved, hit and drawn; one, MainMonstorUnit, reached through nowMonstorUnit; src/monstorunit.cpp, dunmain.cpp, dunmove.cpp): a typed view.
     struct CMonstorUnit
     {
@@ -11085,9 +10366,7 @@ namespace dc::decomp
     static_assert(offsetof(CMonstorUnit, currentUnit) == 0x90);
     static_assert(offsetof(CMonstorUnit, pendingEvent) == 0x94);
     static_assert(offsetof(CMonstorUnit, stepHeld) == 0x98);
-    // </view CMonstorUnit>
 
-    // <view CMotionModel>
     // A model with motions (CMotionModel: its frame and its current, last and requested motion; src/hitmark.cpp): a typed view.
     struct CMotionModel
     {
@@ -11118,9 +10397,7 @@ namespace dc::decomp
     static_assert(offsetof(CMotionModel, blending) == 0x3C);
     static_assert(offsetof(CMotionModel, motionInfo) == 0x74);
     static_assert(offsetof(CMotionModel, motionRequest) == 0x90);
-    // </view CMotionModel>
 
-    // <view NpcSeq>
     // One of a villager's queued moves (0x50 bytes; CNPCharacter's ring of 8 from + 0x11C0: SetSeq and SetWait fill
     // the next (GetNextSeq), PlaySeq plays the one at seqNow; src/character.cpp, src/misc.cpp).
     struct NpcSeq
@@ -11141,9 +10418,7 @@ namespace dc::decomp
     static_assert(offsetof(NpcSeq, speed) == 0x20);
     static_assert(offsetof(NpcSeq, speed2) == 0x24);
     static_assert(offsetof(NpcSeq, speed3) == 0x28);
-    // </view NpcSeq>
 
-    // <view CNPCharacter>
     // A town villager (CNPCharacter, 0x14A0 bytes (the villagers are an array of them, src/editin.cpp kVillagerSize): a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
     struct CNPCharacter
     {
@@ -11248,9 +10523,7 @@ namespace dc::decomp
     // EdVillager: the town's villagers (their index a pointer's distance from here over 0x14A0: EdTalkEvent)
     constexpr uint32_t kEdVillager = 0x1D25B90; // 10 of them
     inline CNPCharacter &edVillager(uint8_t *ram, uint32_t i) { return *Ptr<CNPCharacter>{ram, kEdVillager + i * 0x14A0}; }
-    // </view CNPCharacter>
 
-    // <view CObject>
     // A moving object (CObject: its mass, position, velocity, acceleration, gravity, moment, rotation with its velocity and acceleration, and scale, the vtable after them; the base of CCharacter; src/object.cpp): a typed view.
     struct CObject
     {
@@ -11279,9 +10552,7 @@ namespace dc::decomp
     static_assert(offsetof(CObject, position) == 0x10);
     static_assert(offsetof(CObject, mass) == 0x0);
     static_assert(offsetof(CObject, vtable) == 0xA0);
-    // </view CObject>
 
-    // <view CObjectFrame>
     // An object drawn with a frame (CObjectFrame: a CObject, its place, rotation and scale given to up to four frames, one per level of detail; the map's objects; src/object.cpp, src/mapobject.cpp): a typed view.
     struct CObjectFrame
     {
@@ -11329,9 +10600,7 @@ namespace dc::decomp
     static_assert(offsetof(CObjectFrame, frames) == 0xB0);
     static_assert(offsetof(CObjectFrame, changed) == 0xC0);
     static_assert(offsetof(CObjectFrame, visible) == 0xC4);
-    // </view CObjectFrame>
 
-    // <view CPartsCursor>
     // The town editor's part cursor (CPartsCursor: its frame and the grid unit it is laid out by; src/editparts.cpp): a typed view.
     struct CPartsCursor
     {
@@ -11340,9 +10609,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CPartsCursor) == 0x8);
     static_assert(offsetof(CPartsCursor, unitSize) == 0x4);
-    // </view CPartsCursor>
 
-    // <view CRunEffect>
     // The run's dust (CRunEffect: the puffs kicked up by a running character, eight from + 0x90 and + 0xB0; src/runeffect.cpp): a typed view.
     struct CRunEffect
     {
@@ -11357,9 +10624,7 @@ namespace dc::decomp
     static_assert(offsetof(CRunEffect, rises) == 0x90);
     static_assert(offsetof(CRunEffect, framesLeft) == 0xB0);
     static_assert(offsetof(CRunEffect, lit) == 0x0);
-    // </view CRunEffect>
 
-    // <view CSHOT_FIREBAR>
     // The fire bar's shot (CSHOT_FIREBAR: 24 flames, each a position at + 16 i, a velocity at + 0x400 + 16 i, a turn at + 0x800 + 4 i, a size at + 0x900 + 4 i, a hit size at + 0xA00 + 4 i, a kind at + 0xB00 + 4 i and a state at + 0xC00 + 4 i; src/shotfirebar.cpp, src/btstatus.cpp): a typed view.
     struct CSHOT_FIREBAR
     {
@@ -11385,9 +10650,7 @@ namespace dc::decomp
     static_assert(offsetof(CSHOT_FIREBAR, kind) == 0xB00);
     static_assert(offsetof(CSHOT_FIREBAR, state) == 0xC00);
     static_assert(offsetof(CSHOT_FIREBAR, firstFlame) == 0xD00);
-    // </view CSHOT_FIREBAR>
 
-    // <view CMenuCursor>
     // The menus' cursors kept in the save (CMenuCursor, 0x2C bytes at CSaveData + 0x650: CSaveData::GetMenuCursor's
     // result; InitPos puts them back). A menu left with reset 0 stores where it was; opened again, it starts there.
     struct CMenuCursor
@@ -11402,9 +10665,7 @@ namespace dc::decomp
     static_assert(offsetof(CMenuCursor, cursor) == 0x2);
     static_assert(offsetof(CMenuCursor, screen) == 0x16);
     static_assert(offsetof(CMenuCursor, itemCategory) == 0x2A);
-    // </view CMenuCursor>
 
-    // <view SaveFishRank>
     // A fishing rank in the save data (CSaveData + 0x1E0, 64 of them, 16 bytes each; GetFishingRank returns one, 0 when its size is 0 or less or its fish negative).
     struct SaveFishRank
     {
@@ -11418,9 +10679,7 @@ namespace dc::decomp
     static_assert(offsetof(SaveFishRank, size) == 0x4);
     static_assert(offsetof(SaveFishRank, word08) == 0x8);
     static_assert(offsetof(SaveFishRank, word0C) == 0xC);
-    // </view SaveFishRank>
 
-    // <view SavePartInfo>
     // A Georama part's saved info (a town's SaveGround + 0x68, 24 of them; GetEditPartsInfo returns one): what CEditPartsInfo::Save keeps of an EditPartRecord, and Load puts back.
     struct SavePartInfo
     {
@@ -11437,9 +10696,7 @@ namespace dc::decomp
     static_assert(offsetof(SavePartInfo, placedCount) == 0x6);
     static_assert(offsetof(SavePartInfo, totalCount) == 0x8);
     static_assert(offsetof(SavePartInfo, piecesGot) == 0xA);
-    // </view SavePartInfo>
 
-    // <view SaveGrdNpc>
     // A villager's saved data (12 bytes: a town's SaveGround + 0xAC8, 20 of them, or CSaveData + 0x52CC for the maps listed at 0x25DF50; GetGrdNPCData returns one).
     struct SaveGrdNpc
     {
@@ -11451,9 +10708,7 @@ namespace dc::decomp
     static_assert(offsetof(SaveGrdNpc, flags) == 0x0);
     static_assert(offsetof(SaveGrdNpc, word04) == 0x4);
     static_assert(offsetof(SaveGrdNpc, talkMes) == 0x8);
-    // </view SaveGrdNpc>
 
-    // <view SaveGround>
     // A town's saved Georama (CSaveData + 0x67C, 6 of them, 0xBB8 bytes each; GetGrdData returns one): the parts info's head, the parts' infos, the placed parts and the villagers.
     struct SaveGround
     {
@@ -11471,9 +10726,7 @@ namespace dc::decomp
     static_assert(offsetof(SaveGround, parts) == 0x68);
     static_assert(offsetof(SaveGround, placed) == 0x2A8);
     static_assert(offsetof(SaveGround, npcs) == 0xAC8);
-    // </view SaveGround>
 
-    // <view SaveElemData>
     // An element's saved Atla chips (CSaveData + 0x4CCC, 6 of them, 256 bytes each; GetElemData returns one).
     struct SaveElemData
     {
@@ -11481,9 +10734,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SaveElemData) == 0x100);
     static_assert(offsetof(SaveElemData, chips) == 0x0);
-    // </view SaveElemData>
 
-    // <view SaveCharaName>
     // A character's name in the save data (64 bytes: CSaveData's six, GetCharaName; the name entry edits one through
     // its pointer, world: nameEnterName, a character code per half).
     struct SaveCharaName
@@ -11492,9 +10743,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SaveCharaName) == 0x40);
     static_assert(offsetof(SaveCharaName, text) == 0x0);
-    // </view SaveCharaName>
 
-    // <view CStockItem>
     // The stock (CStockItem, 0x21C0 bytes: the save data's + 0xE0A8, CSaveData::GetStockItem; src/stockitem.cpp): the
     // items, the weapons and the attachments kept, each at a place (SearchSpace, SetItemToPos, SetWepToPos, ...).
     struct CStockItem
@@ -11509,9 +10758,7 @@ namespace dc::decomp
     static_assert(offsetof(CStockItem, counts) == 0x78);
     static_assert(offsetof(CStockItem, weapons) == 0xF0);
     static_assert(offsetof(CStockItem, attachments) == 0x1E00);
-    // </view CStockItem>
 
-    // <view CSaveData>
     // The save data (CSaveData, 0x131C0 bytes: the configuration, the names, the time of day, play time, day count, fishing points and ranks, the menu cursor, the towns' Georamas, the Atla chips, the dungeon status, the stock, the game and map flags; src/csavedata.cpp): a typed view.
     struct CSaveData
     {
@@ -11596,9 +10843,7 @@ namespace dc::decomp
     static_assert(offsetof(CSaveData, fishingPoints) == 0x1DC);
     static_assert(offsetof(CSaveData, menuCursor) == 0x650);
     static_assert(offsetof(CSaveData, menuCursor.reset) == 0x650);
-    // </view CSaveData>
 
-    // <view CScFader>
     // The title's sprite fader: one level that fades in and out (src/title.cpp).
     struct CScFader
     {
@@ -11606,9 +10851,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CScFader) == 0x4);
     static_assert(offsetof(CScFader, level) == 0x0);
-    // </view CScFader>
 
-    // <view CScriptInterpreter>
     // A script reader (CScriptInterpreter: walks a text script command by command, matching each command against a TAG_PARAM table (100 bytes each) and calls against an SPI_FUNC_PARAM table (104 bytes each), its argument strings kept in a 1024-byte buffer from + 0x18; src/misc.cpp): a typed view.
     struct CScriptInterpreter
     {
@@ -11633,9 +10876,7 @@ namespace dc::decomp
     static_assert(offsetof(CScriptInterpreter, tags) == 0x418);
     static_assert(offsetof(CScriptInterpreter, functions) == 0x41C);
     static_assert(offsetof(CScriptInterpreter, functionCount) == 0x420);
-    // </view CScriptInterpreter>
 
-    // <view CSeireiKing>
     // The title's spirit-king light trail (CSeireiKing: a trail of 19 points with their ages and sprite levels, and a light; src/opening.cpp): a typed view.
     struct CSeireiKing
     {
@@ -11657,9 +10898,7 @@ namespace dc::decomp
     static_assert(offsetof(CSeireiKing, ages) == 0x140);
     static_assert(offsetof(CSeireiKing, levels) == 0x190);
     static_assert(offsetof(CSeireiKing, lightLevel) == 0x1DC);
-    // </view CSeireiKing>
 
-    // <view CShockWave>
     // A ground shock wave ring that grows and fades (drawn with the texture at 0x29CEB8 by set3DSprite).
     struct CShockWave
     {
@@ -11686,9 +10925,7 @@ namespace dc::decomp
     static_assert(offsetof(CShockWave, phase) == 0x20);
     static_assert(offsetof(CShockWave, alpha) == 0x24);
     static_assert(offsetof(CShockWave, active) == 0x28);
-    // </view CShockWave>
 
-    // <view CSprite>
     // A title-screen sprite (CSprite: a 12-point trail that moves along waypoints; src/title.cpp): a typed view.
     struct CSprite
     {
@@ -11704,9 +10941,7 @@ namespace dc::decomp
     static_assert(offsetof(CSprite, trailY0) == 0x30);
     static_assert(offsetof(CSprite, heading) == 0x60);
     static_assert(offsetof(CSprite, started) == 0x64);
-    // </view CSprite>
 
-    // <view CStealItem>
     // The items a monster's hit gives (CStealItem: up to eight, each a place from + 0x10 and a state; set by CMonstorUnit::CheckDmg, moved by Step, drawn spinning with one model; one at 0x1EA8300 in the dungeon overlay; src/monstorunit.cpp): a typed view.
     struct CStealItem
     {
@@ -11731,9 +10966,7 @@ namespace dc::decomp
     static_assert(offsetof(CStealItem, spinAngle) == 0x110);
     static_assert(offsetof(CStealItem, phase) == 0x114);
     static_assert(offsetof(CStealItem, item) == 0x134);
-    // </view CStealItem>
 
-    // <view CTexAnimeData>
     // A texture animation's entry (CTexAnimeData: a texture copied into another or scrolled, its source rectangle and destination, how long it lasts and the next entry; src/texanime.cpp): a typed view.
     struct CTexAnimeData
     {
@@ -11791,9 +11024,7 @@ namespace dc::decomp
     static_assert(offsetof(CTexAnimeData, scrollOffU) == 0x4C);
     static_assert(offsetof(CTexAnimeData, scrollOffV) == 0x50);
     static_assert(offsetof(CTexAnimeData, next) == 0x54);
-    // </view CTexAnimeData>
 
-    // <view CTexture>
     // A texture record (CTexture: its group, size, kind, name, GS TEX0 and TEX1 settings, pixels by mip level and palette; 0x50 bytes each in the CTextureManager from +0x10F8; src/texmanager.cpp): a typed view.
     struct CTexture
     {
@@ -11826,10 +11057,8 @@ namespace dc::decomp
     static_assert(offsetof(CTexture, pixels3) == 0x44);
     static_assert(offsetof(CTexture, palette) == 0x48);
     static_assert(offsetof(CTexture, preSwizzled) == 0x4C);
-    // </view CTexture>
 
 
-    // <view CTextureBlock>
     // A texture block (CTextureBlock, 0x3C bytes: 72 in the texture manager from + 0x18, the textures loaded and sent to the GS together: their GS area and their pixels' range in the buffer; src/texmanager.cpp): a typed view.
     struct CTextureBlock
     {
@@ -11852,9 +11081,7 @@ namespace dc::decomp
     static_assert(offsetof(CTextureBlock, overwrittenTo) == 0x30);
     static_assert(offsetof(CTextureBlock, pixelStart) == 0x34);
     static_assert(offsetof(CTextureBlock, pixelEnd) == 0x38);
-    // </view CTextureBlock>
 
-    // <view CTextureManager>
     // The texture manager (CTextureManager: 72 texture blocks from + 0x18, 196 texture records from + 0x10F8, the pixel buffer from + 0x4E38; one, texManager; src/texmanager.cpp, src/texture.cpp): a typed view.
     struct CTextureManager
     {
@@ -11884,9 +11111,7 @@ namespace dc::decomp
     static_assert(offsetof(CTextureManager, bufUsed) == 0x4E3C);
     static_assert(offsetof(CTextureManager, bufSize) == 0x4E40);
     static_assert(offsetof(CTextureManager, defaultLoadList) == 0x4E44);
-    // </view CTextureManager>
 
-    // <view CTextureTexAnime>
     // A texture animation frame's texture: a copy of a CTexture's id, size, kind and GS registers (Copy).
     struct CTextureTexAnime
     {
@@ -11904,9 +11129,7 @@ namespace dc::decomp
     static_assert(offsetof(CTextureTexAnime, kind) == 0x6);
     static_assert(offsetof(CTextureTexAnime, tex0) == 0x8);
     static_assert(offsetof(CTextureTexAnime, mipTbp1) == 0x10);
-    // </view CTextureTexAnime>
 
-    // <view CVisual>
     // A frame's visual, the base of the drawn models (CVisual: two words and the vtable after them; CVisualVu1 and its kinds derive from it; src/frame.cpp): a typed view.
     struct CVisual
     {
@@ -11918,9 +11141,7 @@ namespace dc::decomp
     static_assert(offsetof(CVisual, word00) == 0x0);
     static_assert(offsetof(CVisual, word04) == 0x4);
     static_assert(offsetof(CVisual, vtable) == 0x8);
-    // </view CVisual>
 
-    // <view CVisualMDTVu1>
     // A model's visual drawn through VU1 from MDT data (CVisualMDTVu1: a CVisualVu1 with the MDT data's address and two VU data buffers; src/visualmdt.cpp, src/frame.cpp): a typed view.
     struct CVisualMDTVu1
     {
@@ -11942,9 +11163,7 @@ namespace dc::decomp
     static_assert(offsetof(CVisualMDTVu1, allocEachDraw) == 0x24);
     static_assert(offsetof(CVisualMDTVu1, vuData0) == 0x28);
     static_assert(offsetof(CVisualMDTVu1, vuData1) == 0x2C);
-    // </view CVisualMDTVu1>
 
-    // <view CVisualShadow>
     // A model's shadow drawn on VU1 (a CVisualMDTVu1; these members are the base class's).
     struct CVisualShadow
     {
@@ -11962,9 +11181,7 @@ namespace dc::decomp
     static_assert(offsetof(CVisualShadow, mdtData) == 0x20);
     static_assert(offsetof(CVisualShadow, vuBuffer0) == 0x28);
     static_assert(offsetof(CVisualShadow, vuBuffer1) == 0x2C);
-    // </view CVisualShadow>
 
-    // <view CVisualVu1>
     // A visual drawn through VU1 (CVisualVu1: a CVisual with its VU data made from the model's MDT data, sent by a DMA reference; the base of CVisualMDTVu1 and CVisualShadow; src/frame.cpp, src/visualmdt.cpp): a typed view.
     struct CVisualVu1
     {
@@ -11982,7 +11199,6 @@ namespace dc::decomp
     static_assert(offsetof(CVisualVu1, word14) == 0x14);
     static_assert(offsetof(CVisualVu1, vuData) == 0x18);
     static_assert(offsetof(CVisualVu1, vuDataSize) == 0x1C);
-    // </view CVisualVu1>
 
     // a weapon trail's point pair (CWeaponEffect's ring): its two frames' world positions
     struct TrailPair
@@ -11992,7 +11208,6 @@ namespace dc::decomp
     };
     static_assert(sizeof(TrailPair) == 0x20);
     static_assert(offsetof(TrailPair, b) == 0x10);
-    // <view CWeaponEffect>
     // A weapon's trail (CWeaponEffect: a ring of 32 point pairs taken from two frames of the weapon's model, the pair i at + 0x10 + 32 i, its fade at + 0x410 + 4 i and its flag at + 0x490 + 4 i, drawn as fading quads; src/monstorunit.cpp): a typed view.
     struct CWeaponEffect
     {
@@ -12033,9 +11248,7 @@ namespace dc::decomp
     static_assert(offsetof(CWeaponEffect, fade) == 0x52C);
     static_assert(offsetof(CWeaponEffect, fadeFall) == 0x530);
     static_assert(offsetof(CWeaponEffect, pairFade) == 0x534);
-    // </view CWeaponEffect>
 
-    // <view CWeaponElement>
     // A weapon's element effect in the dungeon (CWeaponElement: fire, cold, thunder, wind or holy particles around a followed position, up to 32, their offsets from + 0x20 (16 bytes each) and sizes, alphas and speeds in arrays of 32 from + 0x420; Set picks the kind, Step and Draw run its routines; src/bgm.cpp, src/btsystemscript.cpp): a typed view.
     struct CWeaponElement
     {
@@ -12093,9 +11306,7 @@ namespace dc::decomp
     static_assert(offsetof(CWeaponElement, boltTimes) == 0x77C);
     static_assert(offsetof(CWeaponElement, boltFrames) == 0x79C);
     static_assert(offsetof(CWeaponElement, boltCount) == 0x7BC);
-    // </view CWeaponElement>
 
-    // <view CWeaponLevelUp>
     // The weapon menu's level-up effect (CWeaponLevelUp: a working copy of the weapon (its WEAPON_HAVE, 0xF8 bytes) at + 0, a status break's 0x20-byte attachment record at + 0xF8, the effect's model (a CCharacter) at + 0x120, then the kind, scene, timer and BGM fade; level-up, status break, build-up, recover and cure effects; src/weaponlevelup.cpp): a typed view.
     struct CWeaponLevelUp
     {
@@ -12160,9 +11371,7 @@ namespace dc::decomp
     static_assert(offsetof(CWeaponLevelUp, bgmTarget) == 0x131A);
     static_assert(offsetof(CWeaponLevelUp, bgmStep) == 0x131C);
     static_assert(offsetof(CWeaponLevelUp, loadBuffer) == 0x1328);
-    // </view CWeaponLevelUp>
 
-    // <view CWind>
     // The wind (CWind: a gust factor that wanders at random, a direction and a speed; src/misc.cpp): a typed view.
     struct CWind
     {
@@ -12173,9 +11382,7 @@ namespace dc::decomp
     static_assert(sizeof(CWind) == 0x24);
     static_assert(offsetof(CWind, gust) == 0x0);
     static_assert(offsetof(CWind, velocity) == 0x20);
-    // </view CWind>
 
-    // <view Fader>
     // A fade level (Fader: In raises it by 4 to 128, Out lowers it by 4 to 0, Get scales a value by it / 128; the language select's fades; src/gamemain.cpp): a typed view.
     struct Fader
     {
@@ -12183,9 +11390,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(Fader) == 0x4);
     static_assert(offsetof(Fader, level) == 0x0);
-    // </view Fader>
 
-    // <view MAP_NPC_MODEL>
     // An NPC model on the dungeon map (MAP_NPC_MODEL: a CCharacter, its 0x11B0 bytes, with more members from + 0x11B0; the dungeon map holds four, copied whole by __as; src/character.cpp, src/memcheck.cpp): a typed view.
     struct MAP_NPC_MODEL
     {
@@ -12219,9 +11424,7 @@ namespace dc::decomp
     static_assert(offsetof(MAP_NPC_MODEL, word11D8) == 0x11D8);
     static_assert(offsetof(MAP_NPC_MODEL, word11DC) == 0x11DC);
     static_assert(offsetof(MAP_NPC_MODEL, word1320) == 0x1320);
-    // </view MAP_NPC_MODEL>
 
-    // <view MenuClsMes>
     // The menu's weapon status message lines, shown in the ClsMes window 0x1DA9080.
     struct MenuClsMes
     {
@@ -12248,9 +11451,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuClsMes, weapon) == 0x14);
     static_assert(offsetof(MenuClsMes, glyphBuf) == 0x18);
     static_assert(offsetof(MenuClsMes, clsMes) == 0x1C);
-    // </view MenuClsMes>
 
-    // <view ShopIconMove>
     // A shop item icon flying to its place (ShopIconMove: the item, its target slot and cell, its screen place, and a copy of its MENU_ITEMDATA (0xF8 bytes) from + 0x14; IconAutoMove moves it a quarter of the way each frame and stores the item on arrival; src/itemshop.cpp): a typed view.
     struct ShopIconMove
     {
@@ -12273,9 +11474,7 @@ namespace dc::decomp
     static_assert(offsetof(ShopIconMove, y) == 0xC);
     static_assert(offsetof(ShopIconMove, data) == 0x14);
     static_assert(offsetof(ShopIconMove, item) == 0x10);
-    // </view ShopIconMove>
 
-    // <view HaveItem>
     // the entry held in a menu (IHAVEITEM, 0x14 bytes: InitHaveData clears it): the item, its count and where it came from; here the Atla menu's personal board's (0x1DA8114: the board at 0x1DA80E4's + 0x30)
     struct HaveItem
     {
@@ -12293,9 +11492,7 @@ namespace dc::decomp
     static_assert(offsetof(HaveItem, fromSlot) == 0xC);
     static_assert(offsetof(HaveItem, itemId) == 0x10);
     static_assert(offsetof(HaveItem, count) == 0x12);
-    // </view HaveItem>
 
-    // <view WaterSurfaceInfo>
     // A water surface in the edit map's info (0xC0 bytes: CommandWATER_SURFACE and WATER_SHAKE; LoadGroundData sets up four).
     struct WaterSurfaceInfo
     {
@@ -12327,9 +11524,7 @@ namespace dc::decomp
     static_assert(offsetof(WaterSurfaceInfo, params) == 0x60);
     static_assert(offsetof(WaterSurfaceInfo, groundWater) == 0x70);
     static_assert(offsetof(WaterSurfaceInfo, shakes) == 0x80);
-    // </view WaterSurfaceInfo>
 
-    // <view InteriorInfo>
     // the inside view's info (EdInInfo: 0x44C0 bytes from the town's allocator, cleared by EditInInit): its projection, light, background colour and fog set by its map info's tags, its event points and models
     struct InteriorInfo
     {
@@ -12379,9 +11574,7 @@ namespace dc::decomp
     static_assert(offsetof(InteriorInfo, fogB) == 0x57A);
     static_assert(offsetof(InteriorInfo, fog5) == 0x57C);
     static_assert(offsetof(InteriorInfo, fog6) == 0x580);
-    // </view InteriorInfo>
 
-    // <view FVector3>
     // Three floats (CVector3<float>, 12 bytes: the arguments of CObject's, CEditArea's and CCharacter's methods that take
     // a position or a direction).
     struct FVector3
@@ -12394,9 +11587,7 @@ namespace dc::decomp
     static_assert(offsetof(FVector3, x) == 0x0);
     static_assert(offsetof(FVector3, y) == 0x4);
     static_assert(offsetof(FVector3, z) == 0x8);
-    // </view FVector3>
 
-    // <view TextureFileEntry>
     // An entry of a texture file list (LOADTEXTURE_INFO and LOADTEXTURE_INFO2, 12 bytes each, ended by a null name):
     // the loaders (CTextureManager::LoadTextureBlock, LoadTextureBlockEX) load each file and enter its textures
     // (EnterIMGFile), the EX one a slot at a time (its + 4 matched against the slot it is filling).
@@ -12410,9 +11601,7 @@ namespace dc::decomp
     static_assert(offsetof(TextureFileEntry, name) == 0x0);
     static_assert(offsetof(TextureFileEntry, slot) == 0x4);
     static_assert(offsetof(TextureFileEntry, value) == 0x8);
-    // </view TextureFileEntry>
 
-    // <view IntRect>
     // A rectangle of ints (CRect<int>, 16 bytes: the sprite routines' and MGMoveImage's `const CRect<int> &` arguments,
     // a texture's rectangle and the screen's).
     struct IntRect
@@ -12427,9 +11616,7 @@ namespace dc::decomp
     static_assert(offsetof(IntRect, y) == 0x4);
     static_assert(offsetof(IntRect, w) == 0x8);
     static_assert(offsetof(IntRect, h) == 0xC);
-    // </view IntRect>
 
-    // <view IntVector>
     // A point given as int * (gcc 2's Pi): x and y on the screen, and z for the sprites' corners (set3DSprite,
     // setColSprite, set3DColSprite: GS fixed point, packed into the XYZ register), DrawLine's ends, the menu icons' and
     // Get3DPosTo2DPos's results.
@@ -12443,9 +11630,7 @@ namespace dc::decomp
     static_assert(offsetof(IntVector, x) == 0x0);
     static_assert(offsetof(IntVector, y) == 0x4);
     static_assert(offsetof(IntVector, z) == 0x8);
-    // </view IntVector>
 
-    // <view IntVector4>
     // A projected point as the vu0 routines leave it (sceVu0RotTransPers, MGRotTransPers3DSprite: four ints): x, y, z
     // as IntVector, and w, copied along with them when a sprite's corners are mixed from two points.
     struct IntVector4
@@ -12460,9 +11645,7 @@ namespace dc::decomp
     static_assert(offsetof(IntVector4, y) == 0x4);
     static_assert(offsetof(IntVector4, z) == 0x8);
     static_assert(offsetof(IntVector4, w) == 0xC);
-    // </view IntVector4>
 
-    // <view MenuWeaponModelRef>
     // The weapon menu's model references (8 bytes, 12 at 0x1D9EE80 in .bss: GetMenuWeaponModelInfo's result):
     // which loaded model a weapon kind shares (WeaponModelBuildFunc fills them; -1, -1 after InitMenuWeaponModelReference).
     struct MenuWeaponModelRef
@@ -12474,9 +11657,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuWeaponModelRef, model) == 0x0);
     static_assert(offsetof(MenuWeaponModelRef, kind) == 0x4);
     constexpr uint32_t kMenuWeaponModelRefs = 0x1D9EE80; // 12 of them
-    // </view MenuWeaponModelRef>
 
-    // <view ItemInfo>
     // An item's common info (ITEM_INFO, 8 bytes; GetCommonItemInfo: the entry in the table at 0x27DE50 for an item,
     // or 0): its kind and its number among that kind's items, its icon and its message.
     struct ItemInfo
@@ -12493,9 +11674,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemInfo, icon) == 0x4);
     static_assert(offsetof(ItemInfo, message) == 0x6);
     constexpr uint32_t kItemInfos = 0x27DE50; // the common items' table
-    // </view ItemInfo>
 
-    // <view ItemPack>
     // an item pack (ITEM_PACK, 0x1AC bytes, in the user status at + 0x4360: its size, then the items' numbers at + 0xE and their counts at + 0xDC); here InitEventItemSelect's argument
     struct ItemPack
     {
@@ -12514,9 +11693,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemPack, slotCounts) == 0x8);
     static_assert(offsetof(ItemPack, items) == 0xE);
     static_assert(offsetof(ItemPack, counts) == 0xDC);
-    // </view ItemPack>
 
-    // <view PersonalBoard>
     // the personal board (PERSONAL_BOARD: the menus' board of items, weapons and attachments; InitPersonalBoardMode's second argument): its page, tab, cursor and scroll, the character's pack and entries, the held item (IHAVEITEM at + 0x30), weapon (WEAPON_HAVE at + 0x44) and attachment (ATTACH_LIST at + 0x13C)
     struct PersonalBoard
     {
@@ -12561,10 +11738,8 @@ namespace dc::decomp
     static_assert(offsetof(PersonalBoard, haveItemId) == 0x40);
     static_assert(offsetof(PersonalBoard, haveAttachWeaponId) == 0x13E);
     static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
-    // </view PersonalBoard>
 
 
-    // <view BoxCorners>
     // An axis-aligned box as two vu0 vectors, the maximum corner then the minimum corner (0x20 bytes, copied whole by CEditArea::GetPartsBox).
     struct BoxCorners
     {
@@ -12586,9 +11761,7 @@ namespace dc::decomp
     static_assert(offsetof(BoxCorners, minY) == 0x14);
     static_assert(offsetof(BoxCorners, minZ) == 0x18);
     static_assert(offsetof(BoxCorners, minW) == 0x1C);
-    // </view BoxCorners>
 
-    // <view CollisionPoly>
     // A collision polygon as the PickUpNearPoly routines gather them (0x50 bytes; GetFootPoly copies one whole as five quadwords).
     struct CollisionPoly
     {
@@ -12606,9 +11779,7 @@ namespace dc::decomp
     static_assert(offsetof(CollisionPoly, attr44) == 0x44);
     static_assert(offsetof(CollisionPoly, word48) == 0x48);
     static_assert(offsetof(CollisionPoly, word4C) == 0x4C);
-    // </view CollisionPoly>
 
-    // <view CollisionPolyBox>
     // A polygon picked near a point (0x70 bytes: CCollisionMDT's polyList; PickUpNearPoly copies it with its box).
     struct CollisionPolyBox
     {
@@ -12618,9 +11789,7 @@ namespace dc::decomp
     static_assert(sizeof(CollisionPolyBox) == 0x70);
     static_assert(offsetof(CollisionPolyBox, poly) == 0x0);
     static_assert(offsetof(CollisionPolyBox, box) == 0x50);
-    // </view CollisionPolyBox>
 
-    // <view DataFileHeader>
     // A DATA.DAT file's header in the file tree (20 bytes each after the nodes; copy_data_head fills it from the index record; SearchFile returns it).
     struct DataFileHeader
     {
@@ -12636,9 +11805,7 @@ namespace dc::decomp
     static_assert(offsetof(DataFileHeader, size) == 0x8);
     static_assert(offsetof(DataFileHeader, sector) == 0xC);
     static_assert(offsetof(DataFileHeader, sectorCount) == 0x10);
-    // </view DataFileHeader>
 
-    // <view DataFileRecord>
     // A record of the DATA.HD2 index as read from the disc (32 bytes each; the count is the first record's word / 32), turned into the tree's DATA_HEADER by copy_data_head.
     struct DataFileRecord
     {
@@ -12655,9 +11822,7 @@ namespace dc::decomp
     static_assert(offsetof(DataFileRecord, size) == 0x14);
     static_assert(offsetof(DataFileRecord, sector) == 0x18);
     static_assert(offsetof(DataFileRecord, sectorCount) == 0x1C);
-    // </view DataFileRecord>
 
-    // <view EdSprite>
     // One of the town event script's 16 sprites (ED_SPRITE, 0x88 bytes each at 0x1D3DD20; GetSprite, InitSprite, the _SP_ commands;
     // EdEventSpriteDraw draws those with a texture that are shown, moving each by its step a frame).
     struct EdSprite
@@ -12709,9 +11874,7 @@ namespace dc::decomp
     static_assert(offsetof(EdSprite, stepX) == 0x2C);
     static_assert(offsetof(EdSprite, stepY) == 0x30);
     static_assert(offsetof(EdSprite, texture) == 0x38);
-    // </view EdSprite>
 
-    // <view EditChipAttachment>
     // An Atla chip attached to a Georama part (28 bytes each in the part's chip list, from + 0x14), as AtraTipCanDisplay checks it.
     struct EditChipAttachment
     {
@@ -12722,9 +11885,7 @@ namespace dc::decomp
     static_assert(sizeof(EditChipAttachment) == 0x1C);
     static_assert(offsetof(EditChipAttachment, chipNo) == 0x0);
     static_assert(offsetof(EditChipAttachment, npcNo) == 0x18);
-    // </view EditChipAttachment>
 
-    // <view EditEffectInfo>
     // A Georama part's effect (fire, smoke, candle; 0x70 bytes each, EnterPartsEffect's stride), set up by InitEditEffect from the part's function data and drawn by DrawEditEffect.
     struct EditEffectInfo
     {
@@ -12760,9 +11921,7 @@ namespace dc::decomp
     static_assert(offsetof(EditEffectInfo, word60) == 0x60);
     static_assert(offsetof(EditEffectInfo, soundNear) == 0x64);
     static_assert(offsetof(EditEffectInfo, soundFar) == 0x68);
-    // </view EditEffectInfo>
 
-    // <view EditPartFunction>
     // A map part's function (EPARTS_FUNC_DATA, 0xC0 bytes: GetFuncPoint copies them from each part's PTS file into the
     // map's records, world.mapRecords, 128 at most): an effect, an object animation, a map jump, a door, a camera box,
     // an event point; src/editin.cpp, mapinfo.cpp, editor.cpp, events.cpp, objanime.cpp.
@@ -12799,9 +11958,7 @@ namespace dc::decomp
     static_assert(offsetof(EditPartFunction, low) == 0x60);
     static_assert(offsetof(EditPartFunction, params) == 0x70);
     static_assert(offsetof(EditPartFunction, matrix) == 0x80);
-    // </view EditPartFunction>
 
-    // <view EditPartsInfoHeader>
     // A Georama part's info as EdInitToEPInfo builds it from its INIT_PARTSINFO: this 0x78-byte header, then the cell map and the six piece names.
     struct EditPartsInfoHeader
     {
@@ -12821,9 +11978,7 @@ namespace dc::decomp
     static_assert(offsetof(EditPartsInfoHeader, depth) == 0xC);
     static_assert(offsetof(EditPartsInfoHeader, word10) == 0x10);
     static_assert(offsetof(EditPartsInfoHeader, cellMap) == 0x3C);
-    // </view EditPartsInfoHeader>
 
-    // <view GsAlphaReg>
     // A GS ALPHA_1 register value (64 bits), as the sce libraries hold it; MGSetGsALPHA and setAlphaFlag add it to a VIF1 packet with sceVif1PkAddGsAD (register 0x42).
     struct GsAlphaReg
     {
@@ -12831,9 +11986,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GsAlphaReg) == 0x8);
     static_assert(offsetof(GsAlphaReg, value) == 0x0);
-    // </view GsAlphaReg>
 
-    // <view GsAlphaFields>
     // The same GS ALPHA_1 register value by the bytes the code builds it with (sceGsAlpha's bit fields: A, B, C and D
     // two bits each in its first byte, FIX its fifth), before MGSetGsALPHA or setAlphaFlag adds it to a packet: the
     // blend is (A - B) * C >> 7 + D, each of A, B, D 0 the source, 1 the frame buffer, 2 zero, C 0 the source alpha,
@@ -12848,9 +12001,7 @@ namespace dc::decomp
     static_assert(sizeof(GsAlphaFields) == 0x8);
     static_assert(offsetof(GsAlphaFields, blend) == 0x0);
     static_assert(offsetof(GsAlphaFields, fix) == 0x4);
-    // </view GsAlphaFields>
 
-    // <view GsTestFields>
     // The same GS TEST_1 register value by the bytes the code builds it with (sceGsTest's bit fields), before
     // MGSetGsTEST or SetGsReg3 adds it to a packet.
     struct GsTestFields
@@ -12864,9 +12015,7 @@ namespace dc::decomp
     static_assert(offsetof(GsTestFields, alphaTest) == 0x0);
     static_assert(offsetof(GsTestFields, alphaFail) == 0x1);
     static_assert(offsetof(GsTestFields, depthTest) == 0x2);
-    // </view GsTestFields>
 
-    // <view GsZbufFields>
     // The same GS ZBUF_1 register value by the bytes the code builds it with (sceGsZbuf's bit fields), before
     // MGSetGsZBUF or SetGsReg3 adds it to a packet.
     struct GsZbufFields
@@ -12879,9 +12028,7 @@ namespace dc::decomp
     static_assert(sizeof(GsZbufFields) == 0x8);
     static_assert(offsetof(GsZbufFields, format) == 0x3);
     static_assert(offsetof(GsZbufFields, mask) == 0x4);
-    // </view GsZbufFields>
 
-    // <view GsTexaFields>
     // A GS TEXA register value by the bytes the code builds it with (sceGsTexa's bit fields): the alpha given to
     // RGB24 and 16-bit texels.
     struct GsTexaFields
@@ -12896,9 +12043,7 @@ namespace dc::decomp
     static_assert(offsetof(GsTexaFields, alpha0) == 0x0);
     static_assert(offsetof(GsTexaFields, mode) == 0x1);
     static_assert(offsetof(GsTexaFields, alpha1) == 0x4);
-    // </view GsTexaFields>
 
-    // <view GsTex1Fields>
     // A GS TEX1_1 register value by the half the code builds it with (sceGsTex1's bit fields): the texture's
     // filtering.
     struct GsTex1Fields
@@ -12908,9 +12053,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GsTex1Fields) == 0x8);
     static_assert(offsetof(GsTex1Fields, filter) == 0x0);
-    // </view GsTex1Fields>
 
-    // <view GsTestReg>
     // A GS TEST_1 register value (64 bits), as the sce libraries hold it; MGSetGsTEST add it to a VIF1 packet with sceVif1PkAddGsAD (register 0x47).
     struct GsTestReg
     {
@@ -12918,9 +12061,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GsTestReg) == 0x8);
     static_assert(offsetof(GsTestReg, value) == 0x0);
-    // </view GsTestReg>
 
-    // <view GsTex0Reg>
     // A GS TEX0 register value (64 bits: the texture's buffer base, width, pixel format, size), as the sce libraries hold it; MGMoveImage / MGStretchMoveImage take the buffer fields from it, CSpriteTable::AddTable copies it.
     struct GsTex0Reg
     {
@@ -12928,9 +12069,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GsTex0Reg) == 0x8);
     static_assert(offsetof(GsTex0Reg, value) == 0x0);
-    // </view GsTex0Reg>
 
-    // <view GsTexaReg>
     // A GS TEXA register value (64 bits), as the sce libraries hold it; MGSetGsTEXA add it to a VIF1 packet with sceVif1PkAddGsAD (register 0x3B).
     struct GsTexaReg
     {
@@ -12938,9 +12077,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GsTexaReg) == 0x8);
     static_assert(offsetof(GsTexaReg, value) == 0x0);
-    // </view GsTexaReg>
 
-    // <view GsZbufReg>
     // A GS ZBUF_1 register value (64 bits), as the sce libraries hold it; MGSetGsZBUF add it to a VIF1 packet with sceVif1PkAddGsAD (register 0x4E).
     struct GsZbufReg
     {
@@ -12948,9 +12085,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GsZbufReg) == 0x8);
     static_assert(offsetof(GsZbufReg, value) == 0x0);
-    // </view GsZbufReg>
 
-    // <view InitPartsInfo>
     // A Georama part's initial info in the edit map list (0x124 bytes each from + 0x12150): its size, its cell map, six values and six piece names (+ 0x64, 32 bytes each).
     struct InitPartsInfo
     {
@@ -12964,9 +12099,7 @@ namespace dc::decomp
     static_assert(offsetof(InitPartsInfo, width) == 0x0);
     static_assert(offsetof(InitPartsInfo, depth) == 0x4);
     static_assert(offsetof(InitPartsInfo, word48) == 0x48);
-    // </view InitPartsInfo>
 
-    // <view InfoCommandDef>
     // A character info file's command (0x44 bytes; 19 of them at 0x250F60, their handlers at 0x251470): SearchCommand
     // matches the name, GetArg reads the arguments by the kinds, ReadInfo calls the handler.
     struct InfoCommandDef
@@ -12979,9 +12112,7 @@ namespace dc::decomp
     static_assert(offsetof(InfoCommandDef, argKinds) == 0x4);
     constexpr uint32_t kInfoCommandDefs = 0x250F60; // 19 of them
     inline InfoCommandDef &infoCommandDef(uint8_t *ram, uint32_t i) { return *Ptr<InfoCommandDef>{ram, kInfoCommandDefs + i * 0x44}; }
-    // </view InfoCommandDef>
 
-    // <view InputText>
     // A text being parsed (the cloth and frame info files: PreProcess, SkipSpace, SearchCommand, GetArg): the text, its size, the read position.
     struct InputText
     {
@@ -12993,9 +12124,7 @@ namespace dc::decomp
     static_assert(offsetof(InputText, text) == 0x0);
     static_assert(offsetof(InputText, size) == 0x4);
     static_assert(offsetof(InputText, pos) == 0x8);
-    // </view InputText>
 
-    // <view MdsFrameEntry>
     // A frame of an MDS file (a model's node list: 0x70 bytes each from the file's + 0x10; LoadMDSFile makes a CFrameVu1 of each): a typed view.
     struct MdsFrameEntry
     {
@@ -13010,9 +12139,7 @@ namespace dc::decomp
     static_assert(offsetof(MdsFrameEntry, model) == 0x28);
     static_assert(offsetof(MdsFrameEntry, parent) == 0x2C);
     static_assert(offsetof(MdsFrameEntry, matrix) == 0x30);
-    // </view MdsFrameEntry>
 
-    // <view MdsHeader>
     // An MDS file's header (a model's frame list; LoadMDSFile; its frames from + 0x10): a typed view.
     struct MdsHeader
     {
@@ -13022,9 +12149,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MdsHeader) == 0x10);
     static_assert(offsetof(MdsHeader, frameCount) == 0x8);
-    // </view MdsHeader>
 
-    // <view MdtHeader>
     // An MDT model file's header: offsets (from the header) of its tables (CCloth::Initialize builds the cloth's points from them).
     struct MdtHeader
     {
@@ -13049,9 +12174,7 @@ namespace dc::decomp
     static_assert(offsetof(MdtHeader, polygonOffset) == 0x28);
     static_assert(offsetof(MdtHeader, vectorTableOffset) == 0x30);
     static_assert(offsetof(MdtHeader, recordTableOffset) == 0x38);
-    // </view MdtHeader>
 
-    // <view MemoryCardInfo>
     // A memory card port's info (CMemoryCardAccess + 0x4D4 + port * 36, filled by SearchMcType from sceMcGetInfo).
     struct MemoryCardInfo
     {
@@ -13074,9 +12197,7 @@ namespace dc::decomp
     static_assert(offsetof(MemoryCardInfo, formatChanged) == 0xC);
     static_assert(offsetof(MemoryCardInfo, freeClusters) == 0x18);
     static_assert(offsetof(MemoryCardInfo, result) == 0x20);
-    // </view MemoryCardInfo>
 
-    // <view MotionFileInfo>
     // A model's three motion files found in its pack (CMotionModel::LoadPack: name.bbp, name.mot, name.wgt; each its name, data, size), given to CreateAnimeDataEX.
     struct MotionFileInfo
     {
@@ -13098,9 +12219,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionFileInfo, motData) == 0x10);
     static_assert(offsetof(MotionFileInfo, wgtName) == 0x18);
     static_assert(offsetof(MotionFileInfo, wgtData) == 0x1C);
-    // </view MotionFileInfo>
 
-    // <view MotionInfo>
     // One motion's frame range in a model's motion table (16 bytes each, indexed by the motion's number: SetMotionEX, NextMotionTime_GET_EX).
     struct MotionInfo
     {
@@ -13113,9 +12232,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionInfo, step) == 0x8);
     static_assert(offsetof(MotionInfo, endFrame) == 0x4);
     static_assert(offsetof(MotionInfo, startFrame) == 0x0);
-    // </view MotionInfo>
 
-    // <view FrameInf>
     // A model frame's motion info (tagFRAME_INF, 0xD0 bytes, one per frame: AnimeDataInit fills them, MotionProc2
     // reads them; src/motionproc.cpp).
     struct FrameInf
@@ -13132,9 +12249,7 @@ namespace dc::decomp
     static_assert(offsetof(FrameInf, boneQuads) == 0x4);
     static_assert(offsetof(FrameInf, bones) == 0x8);
     static_assert(offsetof(FrameInf, matrix) == 0x10);
-    // </view FrameInf>
 
-    // <view MotFileList>
     // A key list's record in a .mot or .wgt file (32 bytes, its keys right after it, 32 bytes each): CreateAnimeDataEX
     // copies it into a MotionKeyList and the keys into a buffer of their own, then goes on while + 0x14 is set.
     struct MotFileList
@@ -13153,9 +12268,7 @@ namespace dc::decomp
     static_assert(offsetof(MotFileList, kind) == 0x8);
     static_assert(offsetof(MotFileList, keyCount) == 0x10);
     static_assert(offsetof(MotFileList, more) == 0x14);
-    // </view MotFileList>
 
-    // <view MotionKey>
     // A motion key (32 bytes; a MotionKeyList's keyCount of them from its keys; src/motion.cpp, src/motionproc.cpp).
     struct MotionKey
     {
@@ -13166,9 +12279,7 @@ namespace dc::decomp
     static_assert(sizeof(MotionKey) == 0x20);
     static_assert(offsetof(MotionKey, frame) == 0x0);
     static_assert(offsetof(MotionKey, value) == 0x10);
-    // </view MotionKey>
 
-    // <view MotionKeyList>
     // A motion's key list for one frame of the model (CreateAnimeDataEX builds them from the .mot/.wgt files, linked by + 0x14), searched by MotionProc.
     struct MotionKeyList
     {
@@ -13186,9 +12297,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionKeyList, next) == 0x14);
     static_assert(offsetof(MotionKeyList, keys) == 0x10);
     static_assert(offsetof(MotionKeyList, keyCount) == 0xC);
-    // </view MotionKeyList>
 
-    // <view MotionState>
     // A model's motion playback state (SetMotionEX, MotionProc, NextMotionTime_GET_EX): the time, the keys interpolated, the motion and the blend into a new one, and a look-at.
     struct MotionState
     {
@@ -13221,9 +12330,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionState, lookFrame) == 0x28);
     static_assert(offsetof(MotionState, lookTarget) == 0x2C);
     static_assert(offsetof(MotionState, lookConstraint) == 0x40);
-    // </view MotionState>
 
-    // <view MotionType>
     // A model's motion data built from its .bbp/.mot/.wgt files (CreateAnimeDataEX), played by SetMotionEX and set up on a frame tree by AnimeDataInit.
     struct MotionType
     {
@@ -13235,9 +12342,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionType, bbpData) == 0x0);
     static_assert(offsetof(MotionType, motKeys) == 0x4);
     static_assert(offsetof(MotionType, wgtKeys) == 0x8);
-    // </view MotionType>
 
-    // <view MotionSlot>
     // A character's motion slot (0x80 bytes: CCharacter.motionTypes and shadowMotionTypes point at them, slot 0's at
     // the character's + 0x2E0 and + 0x360): its motion data, its playback state and the tables SetMotionEX takes with
     // them (SetMotionEX(frame, &type, motionInfo, &state, frameInf); ShadowStep copies the state to the shadow's).
@@ -13256,9 +12361,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionSlot, state) == 0x10);
     static_assert(offsetof(MotionSlot, frameInf) == 0x60);
     static_assert(offsetof(MotionSlot, motionInfo) == 0x64);
-    // </view MotionSlot>
 
-    // <view MoveCheckInfo>
     // What MoveCheck found under a move's end: whether it lands on a floor polygon, the polygon (GetFootPoly's, twice) and the foot point.
     struct MoveCheckInfo
     {
@@ -13276,9 +12379,7 @@ namespace dc::decomp
     static_assert(offsetof(MoveCheckInfo, poly) == 0x10);
     static_assert(offsetof(MoveCheckInfo, poly2) == 0x70);
     static_assert(offsetof(MoveCheckInfo, foot) == 0xC0);
-    // </view MoveCheckInfo>
 
-    // <view NameTree>
     // A node of a pack file's name tree (16 bytes; create_word_tree, add_tree, search_tree): its name, its children.
     struct NameTree
     {
@@ -13289,9 +12390,7 @@ namespace dc::decomp
     static_assert(sizeof(NameTree) == 0x10);
     static_assert(offsetof(NameTree, firstChild) == 0x8);
     static_assert(offsetof(NameTree, next) == 0xC);
-    // </view NameTree>
 
-    // <view ObjectHandle>
     // An event script's handle on an object: a map part, a character or up to 12 frames (get_obj_pos, set_obj_pos, set_obj_rot, set_obj_scale, set_attr_obj).
     struct ObjectHandle
     {
@@ -13305,9 +12404,7 @@ namespace dc::decomp
     static_assert(offsetof(ObjectHandle, frames) == 0x8);
     constexpr uint32_t kObjectHandles = 0x1D3D620; // 32 of them (GetObjHandle's, right after EdEventInfo; EdInitEventParam clears them)
     inline ObjectHandle &objectHandles(uint8_t *ram, uint32_t i) { return *Ptr<ObjectHandle>{ram, kObjectHandles + i * 0x38}; }
-    // </view ObjectHandle>
 
-    // <view PtsArchive>
     // A town's PTS archive (edPtsBuffer, LoadFile2 of the map's PTS file): its parts' files by name (SearchPTS by name
     // or by number gives the archive plus the entry's offset, a PtsPart).
     struct PtsEntry
@@ -13329,9 +12426,7 @@ namespace dc::decomp
     static_assert(sizeof(PtsArchive) == 0x40);
     static_assert(offsetof(PtsArchive, count) == 0x4);
     static_assert(offsetof(PtsArchive, entries) == 0x10);
-    // </view PtsArchive>
 
-    // <view PtsPart>
     // A town part's file in the PTS archive (SearchPTS's result: the archive plus its entry's offset): its info block and
     // its models' and collisions' places, each an offset from this header and a size (0 for none). LoadPTS hands the
     // nine (LODs 0 to 3, extra model A, collision, extra model B, sub model, second collision) to LoadMDSFile /
@@ -13373,9 +12468,7 @@ namespace dc::decomp
     static_assert(offsetof(PtsPart, collision2Size) == 0xC4);
     static_assert(offsetof(PtsPart, subOffset) == 0xD8);
     static_assert(offsetof(PtsPart, subSize) == 0xDC);
-    // </view PtsPart>
 
-    // <view PtsInfo>
     // A town part's info block in its PTS file (PtsPart.infoOffset on): the full LoadPTS copies it whole into the
     // parts' allocator and turns its offsets (from the block's start) into pointers.
     struct PtsInfo
@@ -13407,9 +12500,7 @@ namespace dc::decomp
     static_assert(offsetof(PtsInfo, tables) == 0x58);
     static_assert(offsetof(PtsInfo, functions) == 0x70);
     static_assert(offsetof(PtsInfo, functionCount) == 0x74);
-    // </view PtsInfo>
 
-    // <view ScreenRect>
     // A rectangle in screen pixels (x, y, width, height; ints): a sprite's source or destination, a message window's hit test.
     struct ScreenRect
     {
@@ -13423,9 +12514,7 @@ namespace dc::decomp
     static_assert(offsetof(ScreenRect, y) == 0x4);
     static_assert(offsetof(ScreenRect, width) == 0x8);
     static_assert(offsetof(ScreenRect, height) == 0xC);
-    // </view ScreenRect>
 
-    // <view ScriptCommand>
     // An entry of the title script's command table (0x1DD5380, 0x2C bytes each): its name, the name's length, the argument count, then each argument's type from + 0xC.
     struct ScriptCommand
     {
@@ -13438,9 +12527,7 @@ namespace dc::decomp
     static_assert(offsetof(ScriptCommand, nameLength) == 0x4);
     static_assert(offsetof(ScriptCommand, name) == 0x0);
     static_assert(offsetof(ScriptCommand, argCount) == 0x8);
-    // </view ScriptCommand>
 
-    // <view ScriptFunction>
     // A script function's description (CRunScript::call_func: where its code starts and its stack frame's size).
     struct ScriptFunction
     {
@@ -13454,9 +12541,7 @@ namespace dc::decomp
     static_assert(offsetof(ScriptFunction, codeOffset) == 0x0);
     static_assert(offsetof(ScriptFunction, frameSlots) == 0x8);
     static_assert(offsetof(ScriptFunction, argCount) == 0xC);
-    // </view ScriptFunction>
 
-    // <view InfoArgs>
     // An info file command's arguments (the void ** every Command...__FPPv handler takes: ReadInfo's GetArg fills 16
     // buffers of 256 bytes on its stack and hands their pointers; the cloth, edit map, sound, texture animation and map
     // info readers do the same).
@@ -13466,9 +12551,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InfoArgs) == 0x40);
     static_assert(offsetof(InfoArgs, args) == 0x0);
-    // </view InfoArgs>
 
-    // <view SoundSrc>
     // A town sound source (0x88 bytes; 4 at 0x1D19720: init_sound_src frees them, get_sound_src finds a sound's or a
     // free one, EdSetSoundSrcVol adds each nearby map effect's volume and pan, EdPlaySoundSrc plays the loudest).
     struct SoundSrc
@@ -13484,9 +12567,7 @@ namespace dc::decomp
     static_assert(offsetof(SoundSrc, volumes) == 0x8);
     static_assert(offsetof(SoundSrc, pans) == 0x48);
     constexpr uint32_t kSoundSrcs = 0x1D19720; // 4 of them
-    // </view SoundSrc>
 
-    // <view ScriptFuncEntry>
     // A compiled script program's function entry (8 bytes, in the table at the header's + funcTableOffset; CRunScript::run looks one up by its id).
     struct ScriptFuncEntry
     {
@@ -13496,9 +12577,7 @@ namespace dc::decomp
     static_assert(sizeof(ScriptFuncEntry) == 0x8);
     static_assert(offsetof(ScriptFuncEntry, id) == 0x0);
     static_assert(offsetof(ScriptFuncEntry, offset) == 0x4);
-    // </view ScriptFuncEntry>
 
-    // <view ScriptProgramHeader>
     // A compiled script program's header (RS_PROG_HEADER: CRunScript::load, reload, run).
     struct ScriptProgramHeader
     {
@@ -13513,9 +12592,7 @@ namespace dc::decomp
     static_assert(offsetof(ScriptProgramHeader, codeOffset) == 0x8);
     static_assert(offsetof(ScriptProgramHeader, funcTableOffset) == 0xC);
     static_assert(offsetof(ScriptProgramHeader, funcCount) == 0x10);
-    // </view ScriptProgramHeader>
 
-    // <view ScriptInstruction>
     // One of the script VM's instructions (vmcode_t, 12 bytes; CRunScript's pc walks them, exe dispatches on the opcode).
     struct ScriptInstruction
     {
@@ -13527,9 +12604,7 @@ namespace dc::decomp
     static_assert(offsetof(ScriptInstruction, opcode) == 0x0);
     static_assert(offsetof(ScriptInstruction, operand) == 0x4);
     static_assert(offsetof(ScriptInstruction, operand2) == 0x8);
-    // </view ScriptInstruction>
 
-    // <view ScriptStackData>
     // A slot of the script VM's value stack (8 bytes; the script functions get their arguments as an array of them).
     struct ScriptStackData
     {
@@ -13539,9 +12614,7 @@ namespace dc::decomp
     static_assert(sizeof(ScriptStackData) == 0x8);
     static_assert(offsetof(ScriptStackData, type) == 0x0);
     static_assert(offsetof(ScriptStackData, value) == 0x4);
-    // </view ScriptStackData>
 
-    // <view ScriptStackValue>
     // The same script stack value read or written whole (a doubleword: CRunScript::pop returns it in memory, its
     // callers pass it on by value to chk_int, chk_float and the like).
     struct ScriptStackValue
@@ -13550,9 +12623,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ScriptStackValue) == 0x8);
     static_assert(offsetof(ScriptStackValue, packed) == 0x0);
-    // </view ScriptStackValue>
 
-    // <view SeSequence>
     // A sound effect played for a time (32 of them, 8 bytes each, at 0x1CFB530: SndSeSeqPlayStop, SndSeSeqStep, SndSeSeqAllStop).
     struct SeSequence
     {
@@ -13568,9 +12639,7 @@ namespace dc::decomp
     static_assert(offsetof(SeSequence, pan) == 0x6);
     constexpr uint32_t kSeSequences = 0x1CFB530; // 32 of them
     inline SeSequence &seSequence(uint8_t *ram, uint32_t i) { return *Ptr<SeSequence>{ram, kSeSequences + i * 0x8}; }
-    // </view SeSequence>
 
-    // <view ShopListItem>
     // An entry of the shop's goods list (252 bytes each from shopList, indexed by the cursor): the item's number, then its data.
     struct ShopListItem
     {
@@ -13579,9 +12648,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ShopListItem) == 0xFC);
     static_assert(offsetof(ShopListItem, itemId) == 0x0);
-    // </view ShopListItem>
 
-    // <view SpriteRgba>
     // A sprite's colour, 4 bytes (SetspRGBA sets them; the set2D/3D sprite routines put them in the GS RGBAQ).
     struct SpriteRgba
     {
@@ -13595,9 +12662,7 @@ namespace dc::decomp
     static_assert(offsetof(SpriteRgba, green) == 0x1);
     static_assert(offsetof(SpriteRgba, blue) == 0x2);
     static_assert(offsetof(SpriteRgba, alpha) == 0x3);
-    // </view SpriteRgba>
 
-    // <view Tim2Header>
     // A TIM2 texture file's start: its 16-byte file header, then the first picture header at + 0x10 (SetTextureInfo fills a CTexture from it).
     struct Tim2Header
     {
@@ -13620,9 +12685,7 @@ namespace dc::decomp
     static_assert(offsetof(Tim2Header, imageType) == 0x23);
     static_assert(offsetof(Tim2Header, imageWidth) == 0x24);
     static_assert(offsetof(Tim2Header, imageHeight) == 0x26);
-    // </view Tim2Header>
 
-    // <view TrapCircle>
     // A dungeon floor's trap circle (three of them, 32 bytes apart, at CDungeonMap + 0x10AB0: SetupTrapCircle, DistTrapCircle), the one the player stepped on given to Run_TrapCircle.
     struct TrapCircle
     {
@@ -13632,9 +12695,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(TrapCircle) == 0x20);
     static_assert(offsetof(TrapCircle, effect) == 0x14);
-    // </view TrapCircle>
 
-    // <view ArgSpills>
     // A routine's argument registers kept in its stack frame (stored once in its prologue, only read after; where it
     // keeps one is its own, so this names the slot by the register: the gcc EE ABI's r4..r11, its 1st to 8th argument,
     // r4 a method's this).
@@ -13658,9 +12719,7 @@ namespace dc::decomp
     static_assert(offsetof(ArgSpills, r9) == 0x14);
     static_assert(offsetof(ArgSpills, r10) == 0x18);
     static_assert(offsetof(ArgSpills, r11) == 0x1C);
-    // </view ArgSpills>
 
-    // <view FileSize>
     // A file's size out argument (int *size: GetPackFile, LoadFile, LoadFile2 and LoadFileBG store the file's
     // bytes there when it is non-zero).
     struct FileSize
@@ -13669,9 +12728,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(FileSize) == 0x4);
     static_assert(offsetof(FileSize, size) == 0x0);
-    // </view FileSize>
 
-    // <view MenuClipY>
     // MenuTextureClip's first argument (int &y: a sprite row's screen y, moved down to the clip's top).
     struct MenuClipY
     {
@@ -13679,9 +12736,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MenuClipY) == 0x4);
     static_assert(offsetof(MenuClipY, y) == 0x0);
-    // </view MenuClipY>
 
-    // <view MenuClipV>
     // MenuTextureClip's second argument (int &v: the row's texture v, moved down as much as its y).
     struct MenuClipV
     {
@@ -13689,9 +12744,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MenuClipV) == 0x4);
     static_assert(offsetof(MenuClipV, v) == 0x0);
-    // </view MenuClipV>
 
-    // <view MenuClipHeight>
     // MenuTextureClip's third argument (int &height: the row's height, cut to the clip's top and bottom).
     struct MenuClipHeight
     {
@@ -13699,9 +12752,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MenuClipHeight) == 0x4);
     static_assert(offsetof(MenuClipHeight, height) == 0x0);
-    // </view MenuClipHeight>
 
-    // <view IntPoint>
     // A screen point of two ints (AreaAddPos's int *point).
     struct IntPoint
     {
@@ -13711,9 +12762,7 @@ namespace dc::decomp
     static_assert(sizeof(IntPoint) == 0x8);
     static_assert(offsetof(IntPoint, x) == 0x0);
     static_assert(offsetof(IntPoint, y) == 0x4);
-    // </view IntPoint>
 
-    // <view IntBounds>
     // A box as its edges, four ints (AreaAddPos's int *box and int *out: grown to take in a point).
     struct IntBounds
     {
@@ -13727,9 +12776,7 @@ namespace dc::decomp
     static_assert(offsetof(IntBounds, top) == 0x4);
     static_assert(offsetof(IntBounds, right) == 0x8);
     static_assert(offsetof(IntBounds, bottom) == 0xC);
-    // </view IntBounds>
 
-    // <view HsSynthMessage>
     // A message for the hardware synthesizer's MIDI input (sceMSIn_PutHsMsg's third argument): a status byte, then
     // its data bytes (CSound::SE_Play sends 0xF9 with a sub-command, a channel and a value, then 0xFD with the effect's
     // number, volume, pan and pitch).
@@ -13741,9 +12788,7 @@ namespace dc::decomp
     static_assert(sizeof(HsSynthMessage) == 0x8);
     static_assert(offsetof(HsSynthMessage, status) == 0x0);
     static_assert(offsetof(HsSynthMessage, data) == 0x1);
-    // </view HsSynthMessage>
 
-    // <view MesWinSize>
     // A message window's size as ClsMes::NeedMesWinWH gives it back (its int *): the longest line in characters, the
     // lines, and the same in pixels.
     struct MesWinSize
@@ -13758,9 +12803,7 @@ namespace dc::decomp
     static_assert(offsetof(MesWinSize, rows) == 0x4);
     static_assert(offsetof(MesWinSize, widthPx) == 0x8);
     static_assert(offsetof(MesWinSize, heightPx) == 0xC);
-    // </view MesWinSize>
 
-    // <view ShopGood>
     // A shop's good (0xFC bytes: the shop's list of 30, shopList, and the goods held back while it is open,
     // itemShopHeld): its item number, then an item's count, or a weapon's (0xF8 bytes, WeaponHave) or an
     // attachment's (0x20, AttachList) copy from + 4 (ShopCancelGoodReturn2, the shop menus).
@@ -13774,9 +12817,7 @@ namespace dc::decomp
     static_assert(sizeof(ShopGood) == 0xFC);
     static_assert(offsetof(ShopGood, item) == 0x0);
     static_assert(offsetof(ShopGood, count) == 0x4);
-    // </view ShopGood>
 
-    // <view ShopCancelGoodReturn2Frame>
     // ShopCancelGoodReturn2's stack frame: the bag's item pack and GetBoardSpace's answer for a bought good.
     struct ShopCancelGoodReturn2Frame
     {
@@ -13788,9 +12829,7 @@ namespace dc::decomp
     static_assert(sizeof(ShopCancelGoodReturn2Frame) == 0xC0);
     static_assert(offsetof(ShopCancelGoodReturn2Frame, itemPack) == 0xA0);
     static_assert(offsetof(ShopCancelGoodReturn2Frame, boardKind) == 0xBC);
-    // </view ShopCancelGoodReturn2Frame>
 
-    // <view CObjectFrameVtbl>
     // The virtual table of CObjectFrame, CMapObject, CMapParts (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a1530, 0x2a1490, 0x2a1680): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -13873,9 +12912,7 @@ namespace dc::decomp
     static_assert(offsetof(CObjectFrameVtbl, frameObjectOnOff) == 0x90);
     static_assert(offsetof(CObjectFrameVtbl, draw) == 0x94);
     static_assert(offsetof(CObjectFrameVtbl, drawLOD) == 0x98);
-    // </view CObjectFrameVtbl>
 
-    // <view CCharacterVtbl>
     // The virtual table of CCharacter, CNPCharacter, CMainChara (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a12b0, 0x2a13c0, 0x2a11e0): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -13980,9 +13017,7 @@ namespace dc::decomp
     static_assert(offsetof(CCharacterVtbl, loadPackData2) == 0xBC);
     static_assert(offsetof(CCharacterVtbl, loadPackData3) == 0xC0);
     static_assert(offsetof(CCharacterVtbl, initialize) == 0xC4);
-    // </view CCharacterVtbl>
 
-    // <view CCameraVtbl>
     // The virtual table of CCamera (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a10b0): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -13997,9 +13032,7 @@ namespace dc::decomp
     static_assert(offsetof(CCameraVtbl, step) == 0x8);
     static_assert(offsetof(CCameraVtbl, stay) == 0xC);
     static_assert(offsetof(CCameraVtbl, destructor) == 0x10);
-    // </view CCameraVtbl>
 
-    // <view CFrameVtbl>
     // The virtual table of CFrame, CFrameVu1 (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a1130, 0x2a1150): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -14014,9 +13047,7 @@ namespace dc::decomp
     static_assert(offsetof(CFrameVtbl, drawVu1) == 0x8);
     static_assert(offsetof(CFrameVtbl, drawVu1Packet) == 0xC);
     static_assert(offsetof(CFrameVtbl, initialize) == 0x10);
-    // </view CFrameVtbl>
 
-    // <view CVisualVtbl>
     // The virtual table of CVisual (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a1168): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -14027,9 +13058,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CVisualVtbl) == 0xC);
     static_assert(offsetof(CVisualVtbl, initialize) == 0x8);
-    // </view CVisualVtbl>
 
-    // <view CVisualVu1Vtbl>
     // The virtual table of CVisualVu1 (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a11c0): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -14050,9 +13079,7 @@ namespace dc::decomp
     static_assert(offsetof(CVisualVu1Vtbl, remakeData) == 0x14);
     static_assert(offsetof(CVisualVu1Vtbl, drawVu1) == 0x18);
     static_assert(offsetof(CVisualVu1Vtbl, drawVu1Packet) == 0x1C);
-    // </view CVisualVu1Vtbl>
 
-    // <view CClothVtbl>
     // The virtual table of CCloth (gcc 2: two zero words, then the virtual routines' addresses;
     // dc.elf at 0x2a1390): each slot named by the virtual routine it calls (the
     // routine each class has there, where they differ).
@@ -14077,9 +13104,7 @@ namespace dc::decomp
     static_assert(offsetof(CClothVtbl, drawVu1Packet) == 0x1C);
     static_assert(offsetof(CClothVtbl, initializeAlloc) == 0x20);
     static_assert(offsetof(CClothVtbl, initializeMdt) == 0x24);
-    // </view CClothVtbl>
 
-    // <view TexScroll2Frame>
     // The second setTexScroll()'s stack frame (the title's water texture, scrolled sideways): the two source rectangles MoveImageTest copies (the columns right of the scroll position to the left, then the columns left of it after them).
     struct TexScroll2Frame
     {
@@ -14091,8 +13116,6 @@ namespace dc::decomp
     static_assert(sizeof(TexScroll2Frame) == 0xA0);
     static_assert(offsetof(TexScroll2Frame, right) == 0x70);
     static_assert(offsetof(TexScroll2Frame, left) == 0x80);
-    // </view TexScroll2Frame>
-    // <view DrawMainUnitFrame>
     // Draw_MainUnit()'s stack frame (the dungeon's player unit drawn under its lights): the point lights' direction and colour matrices (MGGetPLight) and their kept copies, put back after; the camera's place, the light's direction to the unit (scaled by the strength), the unit's world place and matrix; the ambient light set for it (flashed by the error colour, the damage colour, the ambient animation) and the one kept.
     struct DrawMainUnitFrame
     {
@@ -14120,8 +13143,6 @@ namespace dc::decomp
     static_assert(offsetof(DrawMainUnitFrame, unitMatrix) == 0x180);
     static_assert(offsetof(DrawMainUnitFrame, ambient) == 0x1C0);
     static_assert(offsetof(DrawMainUnitFrame, keptAmbient) == 0x1D0);
-    // </view DrawMainUnitFrame>
-    // <view ShadowEdge>
     // An edge of the shadow model's triangles (ArrangeShadowMDT's table on its stack, three a triangle): its two vertices, whether the opposite edge of a neighbour with the same facing was found, and the address of the word in the triangle's entry that ArrangeShadowMDT sets to 1 for a shared edge (cleared first).
     struct ShadowEdge
     {
@@ -14136,8 +13157,6 @@ namespace dc::decomp
     static_assert(offsetof(ShadowEdge, to) == 0x2);
     static_assert(offsetof(ShadowEdge, matched) == 0x4);
     static_assert(offsetof(ShadowEdge, flagAddr) == 0x8);
-    // </view ShadowEdge>
-    // <view ArrangeShadowMdtFrame>
     // ArrangeShadowMDT(unsigned int *)'s stack frame: the shadow model's edges (three a triangle, at most 1,020) and each triangle's normal (kept three times, once an edge), the two edges' vectors and their cross product.
     struct ArrangeShadowMdtFrame
     {
@@ -14154,8 +13173,6 @@ namespace dc::decomp
     static_assert(offsetof(ArrangeShadowMdtFrame, edgeA) == 0x7090);
     static_assert(offsetof(ArrangeShadowMdtFrame, edgeB) == 0x70A0);
     static_assert(offsetof(ArrangeShadowMdtFrame, cross) == 0x70B0);
-    // </view ArrangeShadowMdtFrame>
-    // <view OpMapPlace>
     // A map object's placement in the opening's tables (32 bytes; MapLoad copies 75 and 87 of them from 0x1DD7F30 and
     // 0x1DD8890 to its frame, MapLoad2 76 and 62 from 0x1DD9370 and 0x1DD9CF0): the model's file, its place (times
     // 10) and its turn (degrees, made radians: z first, then y, then x).
@@ -14179,9 +13196,7 @@ namespace dc::decomp
     static_assert(offsetof(OpMapPlace, rotX) == 0x14);
     static_assert(offsetof(OpMapPlace, rotY) == 0x18);
     static_assert(offsetof(OpMapPlace, rotZ) == 0x1C);
-    // </view OpMapPlace>
 
-    // <view OpMapLoadFrame>
     // MapLoad()'s stack frame (the opening's first map loaded): the two placement tables copied from the overlay's data.
     struct OpMapLoadFrame
     {
@@ -14192,9 +13207,7 @@ namespace dc::decomp
     };
     static_assert(offsetof(OpMapLoadFrame, places2) == 0xA50);
     static_assert(sizeof(OpMapLoadFrame) == 0x1530);
-    // </view OpMapLoadFrame>
 
-    // <view OpMapLoad2Frame>
     // MapLoad2()'s stack frame (the opening's second map loaded): the two placement tables copied from the overlay's data.
     struct OpMapLoad2Frame
     {
@@ -14205,9 +13218,7 @@ namespace dc::decomp
     };
     static_assert(offsetof(OpMapLoad2Frame, places2) == 0xA70);
     static_assert(sizeof(OpMapLoad2Frame) == 0x1230);
-    // </view OpMapLoad2Frame>
 
-    // <view MotionTable>
     // A model's motion table (a CCharacter's keyData, MOTION_INFO *): one MotionInfo a motion, by its number. The
     // table is as long as the model's motions; 64 here (the code reads up to motion 40 by a constant).
     struct MotionTable
@@ -14216,9 +13227,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MotionTable) == 0x400);
     static_assert(offsetof(MotionTable, motions) == 0x0);
-    // </view MotionTable>
 
-    // <view EventItemSelect>
     // The event item list's state (0x1DA8B20 in .bss; src/eventitem.cpp: InitEventItemSelect sets it up,
     // EventItemSelect and EventItemSelectDraw run it): the kind of list, the usable items counted, the cursor, the
     // items the event wants, the list's top row and the message's fade.
@@ -14253,9 +13262,7 @@ namespace dc::decomp
     static_assert(offsetof(EventItemSelect, fadeFrames) == 0x50);
     constexpr uint32_t kEventItemSelect = 0x1DA8B20;
     inline EventItemSelect &eventItemSelect(uint8_t *ram = g_machine.ram) { return *Ptr<EventItemSelect>{ram, kEventItemSelect}; }
-    // </view EventItemSelect>
 
-    // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).
     struct McSyncCommand
@@ -14264,9 +13271,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(McSyncCommand) == 0x4);
     static_assert(offsetof(McSyncCommand, command) == 0x0);
-    // </view McSyncCommand>
 
-    // <view McSyncResult>
     // sceMcSync's result out argument (int *result: the finished request's result: a file descriptor for Open, the
     // bytes for Read and Write, negative on an error).
     struct McSyncResult
@@ -14275,9 +13280,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(McSyncResult) == 0x4);
     static_assert(offsetof(McSyncResult, result) == 0x0);
-    // </view McSyncResult>
 
-    // <view SdEffectAttr>
     // The SPU2 reverb's settings (the SDK's sceSdEffectAttr, 0x14 bytes), handed to sceSdRemote's
     // SetEffectAttr (0x8130): SetReverb and set_spu build one on their stacks per core.
     struct SdEffectAttr
@@ -14296,9 +13299,7 @@ namespace dc::decomp
     static_assert(offsetof(SdEffectAttr, depthR) == 0xA);
     static_assert(offsetof(SdEffectAttr, delay) == 0xC);
     static_assert(offsetof(SdEffectAttr, feedback) == 0x10);
-    // </view SdEffectAttr>
 
-    // <view CdReadMode>
     // A CD read's mode (the SDK's sceCdRMode, 4 bytes): CDRead builds one on its stack for sceCdRead.
     struct CdReadMode
     {
@@ -14312,9 +13313,7 @@ namespace dc::decomp
     static_assert(offsetof(CdReadMode, spindle) == 0x1);
     static_assert(offsetof(CdReadMode, dataPattern) == 0x2);
     static_assert(offsetof(CdReadMode, pad) == 0x3);
-    // </view CdReadMode>
 
-    // <view SndInfo>
     // A sound set's info (SND_INFO, 0x10 bytes): LoadSoundInfo clears it, then its tags fill it (CommandREVERBE,
     // CommandTABLE: each copies the two words its arguments point at). SetSoundFile's is on its stack.
     struct SndInfo
@@ -14329,9 +13328,7 @@ namespace dc::decomp
     static_assert(offsetof(SndInfo, reverbDepth) == 0x4);
     static_assert(offsetof(SndInfo, seBankTable) == 0x8);
     static_assert(offsetof(SndInfo, seMapTable) == 0xC);
-    // </view SndInfo>
 
-    // <view StackArgs>
     // A call's arguments past the eight argument registers, at the bottom of the caller's stack frame (the gcc EE ABI:
     // the 9th on, a doubleword each, from sp; the callee finds them above its own frame).
     struct StackArgs
@@ -14354,9 +13351,7 @@ namespace dc::decomp
     static_assert(offsetof(StackArgs, arg14) == 0x28);
     static_assert(offsetof(StackArgs, arg15) == 0x30);
     static_assert(offsetof(StackArgs, arg16) == 0x38);
-    // </view StackArgs>
 
-    // <view StackArgWords>
     // StackArgs as the callee reads them: each argument's low word (lw from above its own frame: its sp plus its frame
     // size), then the high word the caller's sd also wrote.
     struct StackArgWords
@@ -14395,9 +13390,7 @@ namespace dc::decomp
     static_assert(offsetof(StackArgWords, arg15High) == 0x34);
     static_assert(offsetof(StackArgWords, arg16) == 0x38);
     static_assert(offsetof(StackArgWords, arg16High) == 0x3C);
-    // </view StackArgWords>
 
-    // <view FloatSaves>
     // The callee-saved float registers in a routine's stack frame (the gcc EE ABI's f20..f31: a routine that uses them
     // stores them in its prologue, f20 lowest, and loads them back before each return; the integer ones are Call::Save's).
     struct FloatSaves
@@ -14428,9 +13421,7 @@ namespace dc::decomp
     static_assert(offsetof(FloatSaves, f29) == 0x24);
     static_assert(offsetof(FloatSaves, f30) == 0x28);
     static_assert(offsetof(FloatSaves, f31) == 0x2C);
-    // </view FloatSaves>
 
-    // <view GifPacket>
     // A GIF packet being built (the sce libpkt sceGifPacket, 0x10 bytes: sceGifPkInit sets its current and base,
     // sceGifPkOpenGifTag / sceGifPkCloseGifTag its open GIF tag; sceGifPkTerminate ends it, sceDmaSend sends it from
     // its base).
@@ -14446,9 +13437,7 @@ namespace dc::decomp
     static_assert(offsetof(GifPacket, base) == 0x4);
     static_assert(offsetof(GifPacket, dmaTag) == 0x8);
     static_assert(offsetof(GifPacket, gifTag) == 0xC);
-    // </view GifPacket>
 
-    // <view Vif1Packet>
     // A VIF1 DMA packet being built (the sce libvif packet: sceVif1PkTerminate, sceVif1PkReserve and the drawing routines append to it).
     struct Vif1Packet
     {
@@ -14456,9 +13445,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(Vif1Packet) == 0x4);
     static_assert(offsetof(Vif1Packet, current) == 0x0);
-    // </view Vif1Packet>
 
-    // <view VillagerDefault>
     // A town's villager as the map starts (0x14 bytes; 20 a town for the towns 0..4 from 0x267070 in .data; LoadEditMapData copies each into the map info's VillagerInfo): a typed view.
     struct VillagerDefault
     {
@@ -14478,9 +13465,7 @@ namespace dc::decomp
     static_assert(offsetof(VillagerDefault, word0C) == 0xC);
     static_assert(offsetof(VillagerDefault, waitCompEvent) == 0x10);
     static_assert(offsetof(VillagerDefault, half12) == 0x12);
-    // </view VillagerDefault>
 
-    // <view VillagerInfo>
     // A town villager's entry (VILLAGER_INFO, 0x90 bytes: the 16 people of the map file at EditMapInfo + 0x18400, filled by CommandPEOPLE / CommandPEOPLE2 and LoadEditMapData; the town's 10 copied from them by EdSelectVillager; GetRandomVillager indexes them so); EdCheckVillager(In) check the building it belongs to.
     struct VillagerInfo
     {
@@ -14516,9 +13501,7 @@ namespace dc::decomp
     static_assert(offsetof(VillagerInfo, talkDir) == 0x6C);
     static_assert(offsetof(VillagerInfo, pos) == 0x70);
     static_assert(offsetof(VillagerInfo, rot) == 0x80);
-    // </view VillagerInfo>
 
-    // <view WeaponBuildUpList>
     // The weapons a weapon can build up into: 4-byte entries (a weapon number, a buildable flag), ended by weapon number -1 (EnableBuildUpModel, EnableBuildUpModelSpecial).
     struct WeaponBuildUpList
     {
@@ -14532,9 +13515,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponBuildUpList, buildable) == 0x2);
     static_assert(offsetof(WeaponBuildUpList, nextWeaponNo) == 0x4);
     static_assert(offsetof(WeaponBuildUpList, nextBuildable) == 0x6);
-    // </view WeaponBuildUpList>
 
-    // <view MapPartName>
     // One of a map part's object names (64 bytes, a C string; MapPartsInfo's nine; empty: nothing loaded).
     struct MapPartName
     {
@@ -14543,9 +13524,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MapPartName) == 0x40);
     static_assert(offsetof(MapPartName, first) == 0x0);
-    // </view MapPartName>
 
-    // <view MapPartsInfo>
     // A map part's info (MAP_PARTS_INFO, 0x2D8 bytes: the edit map script's GROUND / BUILD / WATER, BLD / GRD / ROAD /
     // RIVER / BRIDGE / LAKE / ON_RIVER_PARTS commands fill them in EditMapInfo; LoadGroundData, LoadObjectParts and LoadPTS read them).
     struct MapPartsInfo
@@ -14571,9 +13550,7 @@ namespace dc::decomp
     static_assert(offsetof(MapPartsInfo, float264) == 0x264);
     static_assert(offsetof(MapPartsInfo, objAnimes) == 0x268);
     static_assert(offsetof(MapPartsInfo, eventPoints) == 0x2C8);
-    // </view MapPartsInfo>
 
-    // <view EditSkyInfo>
     // A sky's or sun's model in the edit map's info (0xF8 bytes: CommandSKY's five, CommandSUN's four; LoadGroundData).
     struct EditSkyInfo
     {
@@ -14585,9 +13562,7 @@ namespace dc::decomp
     static_assert(sizeof(EditSkyInfo) == 0xF8);
     static_assert(offsetof(EditSkyInfo, name) == 0x0);
     static_assert(offsetof(EditSkyInfo, objAnimes) == 0x98);
-    // </view EditSkyInfo>
 
-    // <view EditAreaInfo>
     // An edit area's grid in the edit map's info (0x5C bytes: CommandEDITAREA; LoadGroundData reads four).
     struct EditAreaInfo
     {
@@ -14610,9 +13585,7 @@ namespace dc::decomp
     static_assert(offsetof(EditAreaInfo, x) == 0x50);
     static_assert(offsetof(EditAreaInfo, y) == 0x54);
     static_assert(offsetof(EditAreaInfo, z) == 0x58);
-    // </view EditAreaInfo>
 
-    // <view MotionPartInfo>
     // A moving part in the edit map's info (0x64 bytes: CommandMOTION_PARTS; LoadGroundData loads them into edVillager's characters).
     struct MotionPartInfo
     {
@@ -14626,9 +13599,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionPartInfo, name) == 0x0);
     static_assert(offsetof(MotionPartInfo, pos) == 0x40);
     static_assert(offsetof(MotionPartInfo, rot) == 0x4C);
-    // </view MotionPartInfo>
 
-    // <view EditFog>
     // A light number's fog in the edit map's info (0x14 bytes; EditInit copies the one in use to 0x1D33190).
     struct EditFog
     {
@@ -14645,9 +13616,7 @@ namespace dc::decomp
     static_assert(offsetof(EditFog, rgb) == 0x8);
     static_assert(offsetof(EditFog, value0C) == 0xC);
     static_assert(offsetof(EditFog, value10) == 0x10);
-    // </view EditFog>
 
-    // <view EditImage>
     // An image in the edit map's info (0x48 bytes: a path and two ints; editmain.cpp).
     struct EditImage
     {
@@ -14660,9 +13629,7 @@ namespace dc::decomp
     static_assert(offsetof(EditImage, name) == 0x0);
     static_assert(offsetof(EditImage, value40) == 0x40);
     static_assert(offsetof(EditImage, value44) == 0x44);
-    // </view EditImage>
 
-    // <view EditObjectTimer>
     // An object timer in the edit map's info (EDIT_OBJECT_TIMER, 0x20 bytes: LoadPTS adds one; MainEditMode runs them).
     struct EditObjectTimer
     {
@@ -14678,9 +13645,7 @@ namespace dc::decomp
     static_assert(offsetof(EditObjectTimer, parts) == 0x10);
     static_assert(offsetof(EditObjectTimer, timeFrom) == 0x18);
     static_assert(offsetof(EditObjectTimer, timeTo) == 0x1C);
-    // </view EditObjectTimer>
 
-    // <view EdEventPoint>
     // An event point in the edit map's info (ED_EVENT_POINT, 0x90 bytes: ENTRANCE / MAPJUMP and LoadPTS's kinds 1 and 9
     // add them; EdInitEventPoint, EdInitHashigo, the map jumps).
     struct EdEventPoint
@@ -14725,9 +13690,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventPoint, point) == 0x50);
     static_assert(offsetof(EdEventPoint, size) == 0x60);
     static_assert(offsetof(EdEventPoint, turn) == 0x70);
-    // </view EdEventPoint>
 
-    // <view EditMapInfo>
     // An edit area box (0x20 bytes; EditMapInfo's 8 from + 0x182D0: CommandEDITAREA_RECT, LimitEditCursorPos): a typed view.
     struct EditAreaRect
     {
@@ -14839,10 +13802,8 @@ namespace dc::decomp
     static_assert(offsetof(EditMapInfo, partsEffects) == 0x20660);
     static_assert(offsetof(EditMapInfo, objTimers) == 0x22260);
     static_assert(offsetof(EditMapInfo, eventPoints) == 0x23260);
-    // </view EditMapInfo>
 
 
-    // <view VillagerAppear>
     // A villager's appearance order (12 bytes: VillagerControl's 16; the events' _VILLAGER_APPEAR_* commands set them,
     // EdSelectVillager reads them when it picks who is out).
     struct VillagerAppear
@@ -14855,9 +13816,7 @@ namespace dc::decomp
     static_assert(offsetof(VillagerAppear, state) == 0x0);
     static_assert(offsetof(VillagerAppear, priority) == 0x4);
     static_assert(offsetof(VillagerAppear, moveTo) == 0x8);
-    // </view VillagerAppear>
 
-    // <view VillagerControl>
     // Who of the town's villagers is out (0x120 bytes at 0x1D3CB00 in .bss: EdInitVillagerTable, EdSelectVillager, the
     // events' appearance commands).
     struct VillagerControl
@@ -14873,9 +13832,7 @@ namespace dc::decomp
     // the town's villager control
     constexpr uint32_t kVillagerControl = 0x1D3CB00;
     inline VillagerControl &villagerControl(uint8_t *ram = g_machine.ram) { return *Ptr<VillagerControl>{ram, kVillagerControl}; }
-    // </view VillagerControl>
 
-    // <view WaterLing>
     // A water splash ring (0x20 bytes, six at 0x1D56500 in .bss: StepWaterLing sets one off at the water check's point,
     // DrawWaterLing draws it; src/btstatus.cpp).
     struct WaterLing
@@ -14892,9 +13849,7 @@ namespace dc::decomp
     // the water's splash rings
     constexpr uint32_t kWaterLings = 0x1D56500; // 6 of them
     inline WaterLing &waterLings(uint8_t *ram, uint32_t i) { return *Ptr<WaterLing>{ram, kWaterLings + i * 0x20}; }
-    // </view WaterLing>
 
-    // <view FishLinePair>
     // Two points of the fishing line's hook or float held at a rest length (8 bytes, in .data: three for the hook's
     // points at 0x26AF80, six for the float's at 0x26AFA0; FishLineInit measures them, FishLineStep keeps them).
     struct FishLinePair
@@ -14911,9 +13866,7 @@ namespace dc::decomp
     // the float's points' pairs
     constexpr uint32_t kUkiPairs = 0x26AFA0; // 6 of them
     inline FishLinePair &ukiPairs(uint8_t *ram, uint32_t i) { return *Ptr<FishLinePair>{ram, kUkiPairs + i * 0x8}; }
-    // </view FishLinePair>
 
-    // <view OpPLight>
     // One of the opening's point lights (0x20 bytes, 96 at 0x1E0E810 in the title overlay's .bss: OPMdsLoad fills one per
     // teigiPLight tag from its values, OPAnalyz clears them; src/opening.cpp).
     struct OpPLight
@@ -14944,9 +13897,7 @@ namespace dc::decomp
     // the opening's point lights
     constexpr uint32_t kOpPLights = 0x1E0E810; // 96 of them, in the title overlay
     inline OpPLight &opPLights(uint8_t *ram, uint32_t i) { return *Ptr<OpPLight>{ram, kOpPLights + i * 0x20}; }
-    // </view OpPLight>
 
-    // <view UseItemData>
     // A usable item's data (0x14 bytes, in .data at 0x27D0A0, by item - 0x51: GetItemData returns it for item type 1;
     // usedActiveItem, ItemUseFunc, the shop read it).
     struct UseItemData
@@ -14968,9 +13919,7 @@ namespace dc::decomp
     // the usable items' data (items 0x51 on; room for 175 before the next table)
     constexpr uint32_t kUseItemData = 0x27D0A0; // 175 of them
     inline UseItemData &useItemData(uint8_t *ram, uint32_t i) { return *Ptr<UseItemData>{ram, kUseItemData + i * 0x14}; }
-    // </view UseItemData>
 
-    // <view EdSePlay>
     // The edit mode's sound sources' playing effects (0x20 bytes at 0x1D19940 in .bss; src/thunder.cpp: check_se_play marks
     // the ones still wanted each frame, the rest are stopped).
     struct EdSePlay
@@ -14983,9 +13932,7 @@ namespace dc::decomp
     static_assert(offsetof(EdSePlay, seen) == 0x10);
     constexpr uint32_t kEdSePlay = 0x1D19940;
     inline EdSePlay &edSePlay(uint8_t *ram = g_machine.ram) { return *Ptr<EdSePlay>{ram, kEdSePlay}; }
-    // </view EdSePlay>
 
-    // <view ActSeq>
     // One of a character's action commands (ACT_SEQ, 0x20 bytes: CActionSeq's queues link them; GetNextSeq hands out a
     // free one, the SetPos/MoveSeq/Rot*/MotionSeq/AnimeSeq builders fill it, Play runs it, DeleteSeq frees it).
     struct ActSeq
@@ -15002,9 +13949,7 @@ namespace dc::decomp
     static_assert(offsetof(ActSeq, word08) == 0x8);
     static_assert(offsetof(ActSeq, next) == 0xC);
     static_assert(offsetof(ActSeq, params) == 0x10);
-    // </view ActSeq>
 
-    // <view MotionFileList>
     // A key list's header in a .mot / .wgt file (0x20 bytes, its keyCount keys of 0x20 bytes after it, then the next
     // header; CreateAnimeDataEX copies them into the MotionKeyLists).
     struct MotionFileList
@@ -15023,9 +13968,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionFileList, kind) == 0x8);
     static_assert(offsetof(MotionFileList, keyCount) == 0x10);
     static_assert(offsetof(MotionFileList, more) == 0x14);
-    // </view MotionFileList>
 
-    // <view ReadBGRequest>
     // A background file read (0x9C bytes, 32 at 0x1CBB0C0 in .bss: LoadFileBG fills one, the frame's ReadBG serves them
     // one at a time, GetReadBGFile returns one; src/readbg.cpp, src/files.cpp).
     struct ReadBGRequest
@@ -15051,9 +13994,7 @@ namespace dc::decomp
     // the background reads
     constexpr uint32_t kReadBGRequests = 0x1CBB0C0; // 32 of them
     inline ReadBGRequest &readBGRequests(uint8_t *ram, uint32_t i) { return *Ptr<ReadBGRequest>{ram, kReadBGRequests + i * 0x9C}; }
-    // </view ReadBGRequest>
 
-    // <view ItemModelFrame>
     // A CFrame padded to 16 bytes (0x260: CMainItemModel's sixteen).
     struct ItemModelFrame
     {
@@ -15062,9 +14003,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ItemModelFrame) == 0x260);
     static_assert(offsetof(ItemModelFrame, frame) == 0x0);
-    // </view ItemModelFrame>
 
-    // <view CMainItemModel>
     // The dungeon's item models (CMainItemModel, 0x2810 bytes at 0x1EC5060 in the dungeon overlay's .bss, ActiveItem right
     // after it: six cached models, sixteen in use: held, thrown; src/trushitem.cpp, src/monstorunit.cpp, src/btmini.cpp).
     struct CMainItemModel
@@ -15091,9 +14030,7 @@ namespace dc::decomp
     // the dungeon's item models
     constexpr uint32_t kMainItemModel = 0x1EC5060; // 1 of them, in the dun overlay
     inline CMainItemModel &mainItemModel(uint8_t *ram = g_machine.ram) { return *Ptr<CMainItemModel>{ram, kMainItemModel}; }
-    // </view CMainItemModel>
 
-    // <view MenuIconInfo>
     // A main menu icon's entry (MENU_ICON_INFO, 0x28 bytes; GetMenuIconInfo: the language's table at 0x2945A0 + 0x230
     // per language): DrawMainMenuIcon draws its frame then the icon from the stay texture.
     struct MenuIconInfo
@@ -15120,9 +14057,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuIconInfo, iconV) == 0x18);
     static_assert(offsetof(MenuIconInfo, iconWidth) == 0x1C);
     static_assert(offsetof(MenuIconInfo, iconHeight) == 0x20);
-    // </view MenuIconInfo>
 
-    // <view MenuIconMove>
     // An item icon flying to its slot (0x10 bytes: CMenuIconAutoGet's three; IconMoveTarSet sets one, IconAutoMove moves it).
     struct MenuIconMove
     {
@@ -15139,9 +14074,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuIconMove, item) == 0x8);
     static_assert(offsetof(MenuIconMove, target) == 0xA);
     static_assert(offsetof(MenuIconMove, uses) == 0xC);
-    // </view MenuIconMove>
 
-    // <view CMenuIconAutoGet>
     // The item menu's icons flying to the active item slots (CMenuIconAutoGet, 0x30 bytes at 0x1D9ED80 in .bss; src/itemmenu.cpp
     // calls it, src/saveusers.cpp and src/nameenter.cpp hold its methods).
     struct CMenuIconAutoGet
@@ -15152,9 +14085,7 @@ namespace dc::decomp
     static_assert(offsetof(CMenuIconAutoGet, icons) == 0x0);
     constexpr uint32_t kMenuIconAutoGet = 0x1D9ED80;
     inline CMenuIconAutoGet &menuIconAutoGet(uint8_t *ram = g_machine.ram) { return *Ptr<CMenuIconAutoGet>{ram, kMenuIconAutoGet}; }
-    // </view CMenuIconAutoGet>
 
-    // <view EnterFixTextureFrame>
     // CTextureManager::EnterFixTexture's stack frame (0x190 bytes, then its stack arguments: the gcc EE ABI's 9th on, a doubleword each): a resident texture loaded to VRAM, its mip levels' sizes and buffer widths, the GIF packet that loads it (sceGifPkRefLoadImage for the image, each mip level and the CLUT), sent on DMA channel 2.
     struct EnterFixTextureFrame
     {
@@ -15225,9 +14156,7 @@ namespace dc::decomp
     static_assert(offsetof(EnterFixTextureFrame, arg11) == 0x1A8);
     static_assert(offsetof(EnterFixTextureFrame, tex1) == 0x1B0);
     static_assert(offsetof(EnterFixTextureFrame, upload32) == 0x1B8);
-    // </view EnterFixTextureFrame>
 
-    // <view DunEnterBoardFrame>
     // DunEnterBoard's stack frame (0x260 bytes): the dungeon entry menu's floor list, each row clipped to the board (MenuTextureClip's y, texture v and height, in and out), the Atla icons' counts and loops; the sprites' screen and texture rectangles are IntRects.
     struct DunEnterBoardFrame
     {
@@ -15267,9 +14196,7 @@ namespace dc::decomp
     static_assert(offsetof(DunEnterBoardFrame, clipV) == 0x254);
     static_assert(offsetof(DunEnterBoardFrame, clipHeight) == 0x258);
     static_assert(offsetof(DunEnterBoardFrame, clipY) == 0x25C);
-    // </view DunEnterBoardFrame>
 
-    // <view SearchiDoPutAreaFrame>
     // SearchiDoPutArea's stack frame (0x2620 bytes): the points a dungeon area's parts offer (the dungeon's put-area table, its records' boxes turned to each cell's direction), 0x30 bytes each from sp (at most 196), one picked at random; then the box's corners and the arguments.
     struct SearchiDoPutAreaFrame
     {
@@ -15312,9 +14239,7 @@ namespace dc::decomp
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerX) == 0x25F0);
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerY) == 0x2600);
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerZ) == 0x2610);
-    // </view SearchiDoPutAreaFrame>
 
-    // <view ReloadTextureFrame>
     // CTextureManager::ReloadTexture's stack frame (0x110 bytes): a texture block's textures loaded back to VRAM through the VIF1 packet (LoadImage for each texture's CLUT and its image and mip levels), each from a copy of its GS TEX0 register value whose base pointer moves on per mip level.
     struct ReloadTextureFrame
     {
@@ -15337,9 +14262,7 @@ namespace dc::decomp
     static_assert(offsetof(ReloadTextureFrame, blockLoaded) == 0xE0);
     static_assert(offsetof(ReloadTextureFrame, texels) == 0xF0);
     static_assert(offsetof(ReloadTextureFrame, tex0) == 0x108);
-    // </view ReloadTextureFrame>
 
-    // <view MakeMesWinTblFrame>
     // ClsMes::MakeMesWinTbl's stack frame (0x50 bytes): the pen laying a message's characters out in the window table (ClsMes::SetMesWinTbl takes its x and line as halves; MakeMesWinTbl_value moves it by reference).
     struct MakeMesWinTblFrame
     {
@@ -15350,9 +14273,7 @@ namespace dc::decomp
     static_assert(sizeof(MakeMesWinTblFrame) == 0x50);
     static_assert(offsetof(MakeMesWinTblFrame, penX) == 0x48);
     static_assert(offsetof(MakeMesWinTblFrame, penLine) == 0x4C);
-    // </view MakeMesWinTblFrame>
 
-    // <view NeedMesWinWHFrame>
     // ClsMes::NeedMesWinWH's stack frame (0x1B0 bytes): a message measured for its window, line by line (two sprintf'd number texts at + 0xA0 and + 0x120, counted by NeedMesWinWH_sub as a run of characters of a width).
     struct NeedMesWinWHFrame
     {
@@ -15363,9 +14284,7 @@ namespace dc::decomp
     static_assert(sizeof(NeedMesWinWHFrame) == 0x1B0);
     static_assert(offsetof(NeedMesWinWHFrame, lineChars) == 0x1A8);
     static_assert(offsetof(NeedMesWinWHFrame, lineWidth) == 0x1AC);
-    // </view NeedMesWinWHFrame>
 
-    // <view TeigiMdsLoadFrame>
     // TEIGIMdsLoad's stack frame (0x390 bytes): a dungeon map's definition file read entry by entry (TeigiEntry: a keyword and its values); the values kept here wait for the part or event they are stored into.
     struct TeigiMdsLoadFrame
     {
@@ -15401,9 +14320,7 @@ namespace dc::decomp
     static_assert(offsetof(TeigiMdsLoadFrame, event2HitKind) == 0x120);
     static_assert(offsetof(TeigiMdsLoadFrame, event2Active) == 0x124);
     static_assert(offsetof(TeigiMdsLoadFrame, event2Word38) == 0x128);
-    // </view TeigiMdsLoadFrame>
 
-    // <view DrawWeaponStatusTagFrame>
     // DrawWeaponStatusTag's stack frame (0x1C0 bytes): a weapon's status tag (its WHP and its gauge, its level and experience, its numbers drawn digit by digit from a pen that starts at the tag's x and y).
     struct DrawWeaponStatusTagFrame
     {
@@ -15437,9 +14354,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponStatusTagFrame, barBase) == 0x1B0);
     static_assert(offsetof(DrawWeaponStatusTagFrame, whpNow) == 0x1BC);
     static_assert(offsetof(DrawWeaponStatusTagFrame, whpMax) == 0x1BE);
-    // </view DrawWeaponStatusTagFrame>
 
-    // <view ItemMenuMainKeyFrame>
     // ItemMenuMainKey's stack frame (0x220 bytes): the item menu's input, with the menu's mode, board cursor, character and item category kept on entry (a change of any plays the cursor sound at the end).
     struct ItemMenuMainKeyFrame
     {
@@ -15490,9 +14405,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMainKeyFrame, useSounds2) == 0x214);
     static_assert(offsetof(ItemMenuMainKeyFrame, msgArg2) == 0x218);
     static_assert(offsetof(ItemMenuMainKeyFrame, msgArg1) == 0x21C);
-    // </view ItemMenuMainKeyFrame>
 
-    // <view CheckDmgFrame>
     // CMonstorUnit::CheckDmg's stack frame (0x210 bytes): the current monster's damage checks, one weapon hit (collision entry, 0xA0 bytes at world().dunCollision) after another.
     struct CheckDmgFrame
     {
@@ -15517,9 +14430,7 @@ namespace dc::decomp
     static_assert(offsetof(CheckDmgFrame, collisionFlags) == 0xE0);
     static_assert(offsetof(CheckDmgFrame, unit) == 0xF0);
     static_assert(offsetof(CheckDmgFrame, dunStatus) == 0x100);
-    // </view CheckDmgFrame>
 
-    // <view MapPartsByName>
     // A town part loaded, by its name (0x24 bytes; LoadGroundData's and LoadObjectParts's 64 on the stack): a part
     // whose name is already here is not loaded again.
     struct MapPartsByName
@@ -15530,9 +14441,7 @@ namespace dc::decomp
     static_assert(sizeof(MapPartsByName) == 0x24);
     static_assert(offsetof(MapPartsByName, name) == 0x0);
     static_assert(offsetof(MapPartsByName, parts) == 0x20);
-    // </view MapPartsByName>
 
-    // <view LoadObjectPartsFrame>
     // LoadObjectParts's stack frame (0xC00 bytes): the town's object parts set up and their PTS files loaded (LoadPTS gets the edit map info's tables), from a table of 0x24-byte entries on the stack.
     struct LoadObjectPartsFrame
     {
@@ -15571,9 +14480,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadObjectPartsFrame, partsNo) == 0x108);
     static_assert(offsetof(LoadObjectPartsFrame, index) == 0x10C);
     static_assert(offsetof(LoadObjectPartsFrame, entryOffset) == 0x110);
-    // </view LoadObjectPartsFrame>
 
-    // <view OpBInitProcessFrame>
     // OpB_InitProcess's stack frame (0xE10 bytes): the opening's texture list (24 entries copied from 0x1DD6A20, the 6th to the 22nd pointed at their files in the read buffer's pack by GetPackFile) for CTextureManager::LoadTextureBlock.
     struct OpBInitProcessFrame
     {
@@ -15587,9 +14494,7 @@ namespace dc::decomp
     static_assert(offsetof(OpBInitProcessFrame, textures) == 0x80);
     static_assert(offsetof(OpBInitProcessFrame, models) == 0x1A0);
     static_assert(offsetof(OpBInitProcessFrame, models2) == 0xA80);
-    // </view OpBInitProcessFrame>
 
-    // <view OpeningLoadTextureFrame>
     // The opening's LoadTexture stack frame (0x180 bytes): its texture list (30 entries, 0x168 bytes copied from 0x1DD6280; the 5th on pointed at their files in the loaded pack by GetPackFile) for CTextureManager::LoadTextureBlock.
     struct OpeningLoadTextureFrame
     {
@@ -15599,9 +14504,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpeningLoadTextureFrame) == 0x180);
     static_assert(offsetof(OpeningLoadTextureFrame, textures) == 0x10);
-    // </view OpeningLoadTextureFrame>
 
-    // <view FrameDrawVu1Frame>
     // CFrameVu1::DrawVu1(unsigned int *, RenderInfo *)'s stack frame (0x2F0 bytes): the shadow box's eight corners (ShadowClipBox) and their projected bounds, the light's colour added to the ambient, and the three GS registers (TEST, ZBUF, ALPHA) built from the frame's attributes for SetGsReg3.
     struct FrameDrawVu1Frame
     {
@@ -15628,9 +14531,7 @@ namespace dc::decomp
     static_assert(offsetof(FrameDrawVu1Frame, test) == 0x2D8);
     static_assert(offsetof(FrameDrawVu1Frame, zbuf) == 0x2E0);
     static_assert(offsetof(FrameDrawVu1Frame, alpha) == 0x2E8);
-    // </view FrameDrawVu1Frame>
 
-    // <view DungeonDrawMapFrame>
     // CDungeonMap::DrawMap(CCameraFollow *, CFrameVu1 *)'s stack frame (0x260 bytes): the camera's position and direction, the nearest special cell (parts 0x41 and 0x4B), the ambient faded with the distance, and the four corners of each of the dungeon's map markers turned and projected.
     struct DungeonDrawMapFrame
     {
@@ -15674,9 +14575,7 @@ namespace dc::decomp
     static_assert(offsetof(DungeonDrawMapFrame, screenCorners) == 0x1F0);
     static_assert(offsetof(DungeonDrawMapFrame, cornerX) == 0x230);
     static_assert(offsetof(DungeonDrawMapFrame, cornerZ) == 0x240);
-    // </view DungeonDrawMapFrame>
 
-    // <view DepthOfFieldFrame>
     // DepthOfField(float *, int, int, int)'s stack frame (0x1C0 bytes): the frame buffer shrunk into a texture and back, four points around the focus (copied from 0x266930, their z set from the focus) projected for their depths, and the GS registers of the blur's sprites.
     struct DepthOfFieldFrame
     {
@@ -15688,9 +14587,7 @@ namespace dc::decomp
     static_assert(sizeof(DepthOfFieldFrame) == 0x120);
     static_assert(offsetof(DepthOfFieldFrame, focusPoint) == 0xC0);
     static_assert(offsetof(DepthOfFieldFrame, points) == 0xE0);
-    // </view DepthOfFieldFrame>
 
-    // <view SetRiverPartsFrame>
     // CEditArea::SetRiverParts(int x, int y)'s stack frame: whether each of the cell's four neighbours carries a river (its GetPartsExtra 2, 3 or 5), which picks the river part laid there.
     struct SetRiverPartsFrame
     {
@@ -15699,9 +14596,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetRiverPartsFrame) == 0x80);
     static_assert(offsetof(SetRiverPartsFrame, linked) == 0x70);
-    // </view SetRiverPartsFrame>
 
-    // <view SetRoadPartsFrame>
     // CEditArea::SetRoadParts(int x, int y)'s stack frame: whether each of the cell's four neighbours carries a road (its GetPartsExtra 1), which picks the road part laid there.
     struct SetRoadPartsFrame
     {
@@ -15710,9 +14605,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetRoadPartsFrame) == 0x70);
     static_assert(offsetof(SetRoadPartsFrame, linked) == 0x60);
-    // </view SetRoadPartsFrame>
 
-    // <view UnitRotationFrame>
     // unitRotation(CFrameVu1 *, float)'s stack frame: the frame's rotation (CFrame::GetRotation), its y turned toward the angle given by the shortest way.
     struct UnitRotationFrame
     {
@@ -15721,9 +14614,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(UnitRotationFrame) == 0x50);
     static_assert(offsetof(UnitRotationFrame, rotation) == 0x40);
-    // </view UnitRotationFrame>
 
-    // <view OpCInitProcess5Frame>
     // OpC_InitProcess5's stack frame: the scene's texture list (15 entries copied from 0x1DD7E70, its first entries pointed at their files in the pack) for CTextureManager::LoadTextureBlock, loaded twice over.
     struct OpCInitProcess5Frame
     {
@@ -15733,9 +14624,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpCInitProcess5Frame) == 0x130);
     static_assert(offsetof(OpCInitProcess5Frame, textures) == 0x70);
-    // </view OpCInitProcess5Frame>
 
-    // <view TitleInitProcAFrame>
     // The title's InitProcA stack frame: its texture list (12 entries copied from 0x1DDB190, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the five characters' pack names (copied from 0x1DDB220) handed to CCharacter::LoadPackData.
     struct TitleInitProcAFrame
     {
@@ -15753,9 +14642,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcAFrame, animeStart) == 0x230);
     static_assert(offsetof(TitleInitProcAFrame, animeSpeed) == 0x240);
     static_assert(offsetof(TitleInitProcAFrame, packNames2) == 0x250);
-    // </view TitleInitProcAFrame>
 
-    // <view LoadSoundFileFromPackFrame>
     // CSound::LoadSoundFileFromPack(char *, unsigned int *)'s stack frame: the sizes GetPackFile gives back for the list file and the files it names, and the line separators strtok splits the list with.
     struct LoadSoundFileFromPackFrame
     {
@@ -15769,9 +14656,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadSoundFileFromPackFrame, size) == 0x44);
     static_assert(offsetof(LoadSoundFileFromPackFrame, bodySize) == 0x48);
     static_assert(offsetof(LoadSoundFileFromPackFrame, separators) == 0x4C);
-    // </view LoadSoundFileFromPackFrame>
 
-    // <view CheckHitFrame>
     // CheckHit(CCPoly *, int, float *, float *, float *, int, int)'s stack frame: the segment's and each polygon's bounding boxes (VectorMaxMin) for the quick rejection, then the hit point on the polygon and its distance to the segment's start, the nearest kept.
     struct CheckHitFrame
     {
@@ -15792,9 +14677,7 @@ namespace dc::decomp
     static_assert(offsetof(CheckHitFrame, segmentMax) == 0x100);
     static_assert(offsetof(CheckHitFrame, segmentMin) == 0x110);
     static_assert(offsetof(CheckHitFrame, edge) == 0x120);
-    // </view CheckHitFrame>
 
-    // <view ScissiorFrame>
     // scissior(float (*)[4], float (*)[4], float (*)[4], float z)'s stack frame: the z of the two triangles' three corners less the cutting plane's z (their signs counted, the products locating the crossings).
     struct ScissiorFrame
     {
@@ -15807,9 +14690,7 @@ namespace dc::decomp
     static_assert(sizeof(ScissiorFrame) == 0x110);
     static_assert(offsetof(ScissiorFrame, depthA) == 0xF0);
     static_assert(offsetof(ScissiorFrame, depthB) == 0x100);
-    // </view ScissiorFrame>
 
-    // <view DngComStatusFrame>
     // DngComStatus(int, int, int, int)'s stack frame (the main menu's character status): the HP and the weapon's WHP with their maxima (floats, a maximum under 1 taken as 32) drawn as gauges, two by two.
     struct DngComStatusFrame
     {
@@ -15839,9 +14720,7 @@ namespace dc::decomp
     static_assert(offsetof(DngComStatusFrame, gaugeScales) == 0x238);
     static_assert(offsetof(DngComStatusFrame, colourSteps) == 0x240);
     static_assert(offsetof(DngComStatusFrame, shown) == 0x248);
-    // </view DngComStatusFrame>
 
-    // <view WeaponLevelUpDrawMesFrame>
     // CWeaponLevelUp::DrawMes's stack frame: the message's text variable and number for the level-up message picked by the stat that rose (each pair cleared from the small data first), compared with the shown message's to rebuild it only on a change.
     struct WeaponLevelUpDrawMesFrame
     {
@@ -15854,9 +14733,7 @@ namespace dc::decomp
     static_assert(sizeof(WeaponLevelUpDrawMesFrame) == 0x40);
     static_assert(offsetof(WeaponLevelUpDrawMesFrame, textVar) == 0x30);
     static_assert(offsetof(WeaponLevelUpDrawMesFrame, number) == 0x38);
-    // </view WeaponLevelUpDrawMesFrame>
 
-    // <view CharacterStepFrame>
     // CCharacter::Step's stack frame: GetMotionParam's answers for the character's motion (its index in its slot, the slot holding it) and the character's position (its virtual slot 0xA4) for the footstep sounds.
     struct CharacterStepFrame
     {
@@ -15870,9 +14747,7 @@ namespace dc::decomp
     static_assert(offsetof(CharacterStepFrame, position) == 0x40);
     static_assert(offsetof(CharacterStepFrame, motionIndex) == 0x58);
     static_assert(offsetof(CharacterStepFrame, motionSlot) == 0x5C);
-    // </view CharacterStepFrame>
 
-    // <view EditAreaClipFrame>
     // CEditGround::EditAreaClip(CCamera *, float)'s stack frame: the camera's position, reference point and view direction (the reference moved along the flattened direction), and each edit area's box (from its offset, width, height and altitude) tested against the view (MGClipBox) and by its centre's side of the camera.
     struct EditAreaClipFrame
     {
@@ -15897,9 +14772,7 @@ namespace dc::decomp
     static_assert(offsetof(EditAreaClipFrame, areaDots) == 0x100);
     static_assert(offsetof(EditAreaClipFrame, toCenter) == 0x110);
     static_assert(offsetof(EditAreaClipFrame, center) == 0x120);
-    // </view EditAreaClipFrame>
 
-    // <view ItemShopKey2Frame>
     // ItemShopKey2's stack frame (the item shop's buy and sell keys): three MENU_ITEMDATA records (0xF8 bytes: an item's count, or a weapon's or an attachment's record): the icon's to fly (ShopIconMove::IconMoveTarSet), the shop good's and the bag good's for a swap (both cleared together, 0x1F0 bytes); and the goods' kinds (WhatIsKindofItem) handed to GetBoardSpace.
     struct ItemShopKey2Frame
     {
@@ -15920,9 +14793,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemShopKey2Frame, buyKind) == 0x394);
     static_assert(offsetof(ItemShopKey2Frame, sellKind) == 0x398);
     static_assert(offsetof(ItemShopKey2Frame, swapKind) == 0x39C);
-    // </view ItemShopKey2Frame>
 
-    // <view EffectDrawFrame>
     // CEffect::Draw's stack frame: a flat effect's four world corners (its position, widened by half its width and height) put through MGRotTransPers to four screen corners, or a billboard's two screen corners (MGRotTransPers3DSprite); the GS ZBUF and ALPHA it sets; its texture rectangle and colour for set3DSprite.
     struct EffectDrawFrame
     {
@@ -15959,9 +14830,7 @@ namespace dc::decomp
     static_assert(offsetof(EffectDrawFrame, zbuf) == 0xF8);
     static_assert(offsetof(EffectDrawFrame, alpha) == 0x100);
     static_assert(offsetof(EffectDrawFrame, color) == 0x10C);
-    // </view EffectDrawFrame>
 
-    // <view ShotEffectStepFrame>
     // CSHOT_EFFECT::Step's stack frame (each live shot's step): the shot character's position twice (its virtual getPositionPtr): the segment checkCollision tests, the end moved by the shot's step; the player's place and the flattened direction to it, normalised into the collision entry; the addresses and the collision kept across the calls.
     struct ShotEffectStepFrame
     {
@@ -15997,9 +14866,7 @@ namespace dc::decomp
     static_assert(offsetof(ShotEffectStepFrame, toPlayer) == 0x140);
     static_assert(offsetof(ShotEffectStepFrame, direction) == 0x150);
     static_assert(offsetof(ShotEffectStepFrame, shotDir) == 0x160);
-    // </view ShotEffectStepFrame>
 
-    // <view ClothInitializeMdtFrame>
     // CCloth::Initialize(MDT_HEADER *, CDataAlloc2<1> *)'s stack frame: the MDT's tables' addresses (vertices, normals, records; the polygon list after its 0x10-byte head and its count), and the cloth point being set (its vertex number) with the number of polygon references found for it.
     struct ClothInitializeMdtFrame
     {
@@ -16026,9 +14893,7 @@ namespace dc::decomp
     static_assert(offsetof(ClothInitializeMdtFrame, polygonCount) == 0xE0);
     static_assert(offsetof(ClothInitializeMdtFrame, refCount) == 0xF0);
     static_assert(offsetof(ClothInitializeMdtFrame, vertexNo) == 0x100);
-    // </view ClothInitializeMdtFrame>
 
-    // <view EdSetVillagerNextPosFrame>
     // EdSetVillagerNextPos's stack frame (a walking villager's next step): its place and turn; the other shown villagers near it (their places, their offsets from it, their distances); the four step directions (from the table at 0x2699F0) with each one's weight for the random pick (40, 20, 5, 20, then 15); the part under it; the candidate place and its part's box; the place picked.
     struct EdSetVillagerNextPosFrame
     {
@@ -16064,9 +14929,7 @@ namespace dc::decomp
     static_assert(offsetof(EdSetVillagerNextPosFrame, candidate) == 0x2D0);
     static_assert(offsetof(EdSetVillagerNextPosFrame, partBox) == 0x2E0);
     static_assert(offsetof(EdSetVillagerNextPosFrame, nextPos) == 0x300);
-    // </view EdSetVillagerNextPosFrame>
 
-    // <view LoadPTSFrame>
     // LoadPTS(CMapParts *, unsigned int *)'s stack frame: the PTS file's sections' addresses (cleared from the table at 0x26A7B0 first; each set where its size is above 0): the four LOD models, an extra, the collision, another extra, the sub model and the second collision; then the part's place for its virtual setPositionPtr.
     struct LoadPTSFrame
     {
@@ -16088,9 +14951,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadPTSFrame, sub) == 0x4C);
     static_assert(offsetof(LoadPTSFrame, collision2) == 0x50);
     static_assert(offsetof(LoadPTSFrame, position) == 0x60);
-    // </view LoadPTSFrame>
 
-    // <view SetMapPartsFrame>
     // CEditGround::SetMapParts(int, float, float, float, int)'s stack frame: the edit area the place is in, the part's width and height in cells, DeleteMapParts' two answers, the grid point (CEditArea::GetGrid) moved to the part's middle and set on the ground (GetAlt), and the part's place for its virtual setPositionVec.
     struct SetMapPartsFrame
     {
@@ -16113,9 +14974,7 @@ namespace dc::decomp
     static_assert(offsetof(SetMapPartsFrame, position) == 0xE0);
     static_assert(offsetof(SetMapPartsFrame, deletedA) == 0xF8);
     static_assert(offsetof(SetMapPartsFrame, deletedB) == 0xFC);
-    // </view SetMapPartsFrame>
 
-    // <view LoadPTSPartsFrame>
     // LoadPTS(CMapParts *, unsigned *, MAP_PARTS_INFO *, ...)'s stack frame: the PTS file's sections' addresses (cleared from the table at 0x2698F0 first) handed to LoadMapObject; the part's nine frames (its four LODs, its extra model, its collision frame, the second extra, the sub frame, the second collision) handed to InitObjAnime; the bounds of its collision frames (GetBoundBox, merged by VectorMaxMin, copied to the part's bbox); the part's place for its virtual setPositionPtr.
     struct LoadPTSPartsFrame
     {
@@ -16158,9 +15017,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadPTSPartsFrame, frameMax) == 0x130);
     static_assert(offsetof(LoadPTSPartsFrame, frameMin) == 0x140);
     static_assert(offsetof(LoadPTSPartsFrame, position) == 0x150);
-    // </view LoadPTSPartsFrame>
 
-    // <view TexScrollFrame>
     // setTexScroll()'s stack frame (the title's scrolling smoke texture): the two source rectangles MoveImageTest copies (the rows below the scroll position to the top, then the rows above it below them).
     struct TexScrollFrame
     {
@@ -16171,9 +15028,7 @@ namespace dc::decomp
     static_assert(sizeof(TexScrollFrame) == 0xA0);
     static_assert(offsetof(TexScrollFrame, lower) == 0x80);
     static_assert(offsetof(TexScrollFrame, upper) == 0x90);
-    // </view TexScrollFrame>
 
-    // <view FireOmniDrawFireFrame>
     // CFireOmni::DrawFire's stack frame: the camera's direction to the fire (GetPos less GetRef, normalized, scaled); the flame's place and its projected screen corners (MGRotTransPers3DSprite), the two other corners made from them, a second, smaller sprite's corners; the texture windows; the GS TEST, ZBUF and ALPHA fields put in the packet; the fog value.
     struct FireOmniDrawFireFrame
     {
@@ -16219,9 +15074,7 @@ namespace dc::decomp
     static_assert(offsetof(FireOmniDrawFireFrame, zbuf) == 0x158);
     static_assert(offsetof(FireOmniDrawFireFrame, alpha) == 0x160);
     static_assert(offsetof(FireOmniDrawFireFrame, fog) == 0x16C);
-    // </view FireOmniDrawFireFrame>
 
-    // <view SeireiKingDraw2Frame>
     // CSeireiKing::Draw2's stack frame (the spirit king's light): the camera's direction to it (GetPos less the place, normalized, scaled); the light's place and its projected screen corners (MGRotTransPers3DSprite), the two other corners made from them, a second, smaller sprite's corners; the texture window; the GS ALPHA and ZBUF fields.
     struct SeireiKingDraw2Frame
     {
@@ -16256,9 +15109,7 @@ namespace dc::decomp
     static_assert(offsetof(SeireiKingDraw2Frame, texRect) == 0x120);
     static_assert(offsetof(SeireiKingDraw2Frame, alpha) == 0x130);
     static_assert(offsetof(SeireiKingDraw2Frame, zbuf) == 0x138);
-    // </view SeireiKingDraw2Frame>
 
-    // <view EdDrawSkyFrame>
     // EdDrawSky's stack frame (the town's sky by the time of day): this period's sky model and the next one's (from the list by the hour / 3), the period; the ambient light blended for the sky and the one it found (put back after); the sky's transform (a unit matrix lifted 2100); the camera's place and the sky's centre under it.
     struct EdDrawSkyFrame
     {
@@ -16283,9 +15134,7 @@ namespace dc::decomp
     static_assert(offsetof(EdDrawSkyFrame, transform) == 0x100);
     static_assert(offsetof(EdDrawSkyFrame, cameraPos) == 0x140);
     static_assert(offsetof(EdDrawSkyFrame, center) == 0x150);
-    // </view EdDrawSkyFrame>
 
-    // <view CheckHitsFrame>
     // CheckHits(CCPoly *, int, float *, float *, ...)'s stack frame: the line's box and each polygon's box (VectorMaxMin, the largest corner first; a polygon whose box misses the line's is skipped), the line's direction, the point the line meets a polygon (IntersectionPoint_line_poly3), and a vector kept while two hits swap places (nearest first).
     struct CheckHitsFrame
     {
@@ -16306,9 +15155,7 @@ namespace dc::decomp
     static_assert(offsetof(CheckHitsFrame, lineMin) == 0x100);
     static_assert(offsetof(CheckHitsFrame, direction) == 0x110);
     static_assert(offsetof(CheckHitsFrame, swap) == 0x120);
-    // </view CheckHitsFrame>
 
-    // <view WeaponMenuDrawFrame>
     // WeaponMenuDraw()'s stack frame: the cursor's rectangle (picked from the table below by the screen, or set by the step), the screens' list positions (x, y pairs from the table at 0x293370, the rest by the board's cursor and choices), and the cursor's rectangles by screen (from the table at 0x2933A0, the rest by the list's place).
     struct WeaponMenuDrawFrame
     {
@@ -16327,9 +15174,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuDrawFrame, screenXY) == 0xC0);
     static_assert(offsetof(WeaponMenuDrawFrame, cursorRects) == 0xF0);
     static_assert(offsetof(WeaponMenuDrawFrame, mesOffsets) == 0x1F0);
-    // </view WeaponMenuDrawFrame>
 
-    // <view GetRectPartsFrame>
     // CEditGround::GetRectParts(CRect<i> *, CMapParts *, int, int)'s stack frame: the part's width in cells, the x offset turned by the part's rotation, the part's place (CMapParts::GetPosition), its grid cell (CEditArea::GetPos), and the empty rectangle the answer starts as.
     struct GetRectPartsFrame
     {
@@ -16348,9 +15193,7 @@ namespace dc::decomp
     static_assert(offsetof(GetRectPartsFrame, position) == 0xC0);
     static_assert(offsetof(GetRectPartsFrame, cell) == 0xD0);
     static_assert(offsetof(GetRectPartsFrame, empty) == 0xE0);
-    // </view GetRectPartsFrame>
 
-    // <view ChargeShopKeyFrame>
     // ChargeShopKey()'s stack frame (the charge shop's keys): the flying icon's MENU_ITEMDATA (an item's count, or the attachment's record copied), the bag good's MENU_ITEMDATA (its count, or its weapon's or attachment's record from CStockItem's Set*ToPos), a weapon's and an attachment's records, the bag good's board kind (GetBoardSpace), its item and count (CStockItem::SetItemToPos's short *).
     struct ChargeShopKeyFrame
     {
@@ -16373,9 +15216,7 @@ namespace dc::decomp
     static_assert(offsetof(ChargeShopKeyFrame, boardKind) == 0x3B8);
     static_assert(offsetof(ChargeShopKeyFrame, goodItem) == 0x3BC);
     static_assert(offsetof(ChargeShopKeyFrame, goodCount) == 0x3BE);
-    // </view ChargeShopKeyFrame>
 
-    // <view ItemMenuCharaStatusFrame>
     // ItemMenuCharaStatusDraw(int, int, int, int)'s stack frame (a character's status panel in the item menu): the character's HP, the HP and WHp gauges' lengths, the water gauge's cells, the party's size and the loop over it, the character's offset into the status arrays, the now/max pair DrawStatusNumberNowAndMax draws, and the texture place RetCTex gives.
     struct ItemMenuCharaStatusFrame
     {
@@ -16412,9 +15253,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuCharaStatusFrame, nameOffset) == 0x458);
     static_assert(offsetof(ItemMenuCharaStatusFrame, texU) == 0x468);
     static_assert(offsetof(ItemMenuCharaStatusFrame, texV) == 0x46C);
-    // </view ItemMenuCharaStatusFrame>
 
-    // <view WeaponMenuSelectFrame>
     // WeaponMenuSelect()'s stack frame (the weapon menu's help line chosen): the weapon's build-up list (EnableBuildUpModel's WEP_BUILDUP_INFO *: a weapon number and a buildable flag an entry, -1 ending it), the help message for each screen (from 0x2932C0) and each step (from 0x2932F0), the build-up screen's messages (from 0x2932D8), and the message window's shown weapons kept as halves.
     struct WeaponMenuSelectFrame
     {
@@ -16434,9 +15273,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuSelectFrame, stepMes) == 0xC0);
     static_assert(offsetof(WeaponMenuSelectFrame, buildMes) == 0xD8);
     static_assert(offsetof(WeaponMenuSelectFrame, shownWeapons) == 0xE8);
-    // </view WeaponMenuSelectFrame>
 
-    // <view BuildCharaSpecialPartsFrame>
     // CDungeonMap::BuildCharaSpecialParts()'s stack frame: the floor's cells that fit a special part (CDungeonMap::CreatPartsList's int *: 64 x, y pairs), one picked at random for each part.
     struct BuildCharaSpecialPartsFrame
     {
@@ -16445,9 +15282,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BuildCharaSpecialPartsFrame) == 0x250);
     static_assert(offsetof(BuildCharaSpecialPartsFrame, cells) == 0x50);
-    // </view BuildCharaSpecialPartsFrame>
 
-    // <view CreatPartsListFrame>
     // CDungeonMap::CreatPartsList(int *, int, int, int)'s stack frame: the four neighbours' offsets (x, y pairs, from 0x27A070) a cell's sides are checked by.
     struct CreatPartsListFrame
     {
@@ -16455,9 +15290,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CreatPartsListFrame) == 0x20);
     static_assert(offsetof(CreatPartsListFrame, sides) == 0x0);
-    // </view CreatPartsListFrame>
 
-    // <view WeaponAllValueSetFrame>
     // WeaponAllValueSet(WEAPON_HAVE *, WEAPON_HAVE *, int)'s stack frame: the weapon's attachments summed (an ATTACH_LIST cleared, then PlusAttachmentVolume for each, scaled by the weapon's rate), and the new values worked out from the weapon data's.
     struct WeaponAllValueSetFrame
     {
@@ -16468,9 +15301,7 @@ namespace dc::decomp
     static_assert(sizeof(WeaponAllValueSetFrame) == 0xD0);
     static_assert(offsetof(WeaponAllValueSetFrame, sum) == 0xA0);
     static_assert(offsetof(WeaponAllValueSetFrame, maxima) == 0xC0);
-    // </view WeaponAllValueSetFrame>
 
-    // <view GetRandomPlanePosFrame>
     // CEditGround::GetRandomPlanePos(float *, float (*)[4], int, float *)'s stack frame: the area's size in cells, the free flat cells found (x, y and height packed in a word each: x the low byte, y the next, height the third), the part's place with its height (for DistVector), and the cells' places from CEditArea::GetPos.
     struct GetRandomPlanePosFrame
     {
@@ -16495,9 +15326,7 @@ namespace dc::decomp
     static_assert(offsetof(GetRandomPlanePosFrame, partPos) == 0x20F0);
     static_assert(offsetof(GetRandomPlanePosFrame, cellPos) == 0x2100);
     static_assert(offsetof(GetRandomPlanePosFrame, pickedPos) == 0x2110);
-    // </view GetRandomPlanePosFrame>
 
-    // <view ChargeSelectKeyFrame>
     // ChargeSelectKey()'s stack frame (the charge shop's selection keys): the bag's items kept on entry (20 bytes of the shop's held items, compared after to see a change), the bag good's attachment and weapon records (CStockItem::GetAttachInfo, GetWeaponInfo), its board kind (GetBoardSpace), the mode's count (GetNowModeMaxNum) and its item and count (CStockItem::GetItemInfo's short *).
     struct ChargeSelectKeyFrame
     {
@@ -16520,9 +15349,7 @@ namespace dc::decomp
     static_assert(offsetof(ChargeSelectKeyFrame, modeMaxNum) == 0x188);
     static_assert(offsetof(ChargeSelectKeyFrame, goodItem) == 0x18C);
     static_assert(offsetof(ChargeSelectKeyFrame, goodCount) == 0x18E);
-    // </view ChargeSelectKeyFrame>
 
-    // <view EdInitEventPointFrame>
     // EdInitEventPoint(CMapParts *, short *, EPARTS_FUNC_DATA *, int, ED_EVENT_POINT *, int)'s stack frame: whether the marker's offset was placed yet, the new points counted (the answer), the point's offset in the list, and the marker's offset turned by the point's turn (a vector from 0x269930 and the turn's matrix).
     struct EdInitEventPointFrame
     {
@@ -16542,9 +15369,7 @@ namespace dc::decomp
     static_assert(offsetof(EdInitEventPointFrame, pointOffset) == 0xC0);
     static_assert(offsetof(EdInitEventPointFrame, offset) == 0xE0);
     static_assert(offsetof(EdInitEventPointFrame, turn) == 0xF0);
-    // </view EdInitEventPointFrame>
 
-    // <view DrawMenuMoveFrame>
     // DrawMenuMove()'s stack frame (the world map drawn): the places' marker positions (an x and a y a place, from 0x293750, picked by MapNoTransFunc's number), and the right help window's place and size (GetMainMenuRightHelpWinLangOffset's floats) and its message's offset (GetMainMenuRightHelpMsgLangOffset's ints).
     struct DrawMenuMoveFrame
     {
@@ -16566,9 +15391,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawMenuMoveFrame, helpH) == 0x114);
     static_assert(offsetof(DrawMenuMoveFrame, msgX) == 0x118);
     static_assert(offsetof(DrawMenuMoveFrame, msgY) == 0x11C);
-    // </view DrawMenuMoveFrame>
 
-    // <view EdMoveCharaFrame>
     // EdMoveChara()'s stack frame (the town's player moved), its scalars and the vectors passed by address: the event lock kept, the event poly found (GetEventPoly), the door and walking flags, the wall hits (CheckHits' list: the polys' numbers and the hit points), the fishing line's hook and float, the fish's status, and the caught fish's size and FP.
     struct EdMoveCharaFrame
     {
@@ -16630,9 +15453,7 @@ namespace dc::decomp
     static_assert(offsetof(EdMoveCharaFrame, fishStatus) == 0x7D4);
     static_assert(offsetof(EdMoveCharaFrame, fishSize) == 0x7D8);
     static_assert(offsetof(EdMoveCharaFrame, fishFp) == 0x7DC);
-    // </view EdMoveCharaFrame>
 
-    // <view DrawMesWinSubFrame>
     // ClsMes::DrawMesWin_sub(CTexture *, int, int, int)'s stack frame: the window's box (its frame, grown by AreaAddPos to take its centre and its tail's points), the rows and columns of its nine pieces (it opens from its centre by its fade), the sprites' rectangles (a texture and a screen one for each piece), and the two colours (SetspRGBA).
     struct DrawMesWinSubFrame
     {
@@ -16680,9 +15501,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawMesWinSubFrame, point) == 0x2E0);
     static_assert(offsetof(DrawMesWinSubFrame, colour) == 0x2E8);
     static_assert(offsetof(DrawMesWinSubFrame, colour2) == 0x2EC);
-    // </view DrawMesWinSubFrame>
 
-    // <view DrawNameTempleteFrame>
     // DrawNameTemplete(int, int, int, int)'s stack frame (the name entry's letter table drawn): the columns' x and widths for the two languages (11 halves each, from 0x295A10 and 0x295A40), the table's texture, the sprites' rectangles, and the four tables' counts (8 bytes from gp - 0x75F0).
     struct DrawNameTempleteFrame
     {
@@ -16706,9 +15525,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawNameTempleteFrame, columnW) == 0xF0);
     static_assert(offsetof(DrawNameTempleteFrame, rects) == 0x120);
     static_assert(offsetof(DrawNameTempleteFrame, counts) == 0x208);
-    // </view DrawNameTempleteFrame>
 
-    // <view MoveCharaFrame>
     // MoveChara()'s stack frame (the dungeon's player moved): the player's turn, the three moves checked (MoveCheck's results: the floor polygon and the foot point), each floor polygon's copy (its attribute halves become btActStatus's floorAttrA and floorAttrB), and the camera object's turns.
     struct MoveCharaFrame
     {
@@ -16741,9 +15558,7 @@ namespace dc::decomp
     static_assert(offsetof(MoveCharaFrame, floorAttrs3) == 0x6A0);
     static_assert(offsetof(MoveCharaFrame, objectTurn) == 0x6D0);
     static_assert(offsetof(MoveCharaFrame, objectTurn2) == 0x700);
-    // </view MoveCharaFrame>
 
-    // <view TitleInitProcBFrame>
     // The title's InitProcB stack frame: its texture list (14 entries copied from the scene's table, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, the characters' pack names (from 0x1DDB360 and 0x1DDB370) handed to CCharacter::LoadPackData, and the water's four corners (CWater::SetVertex).
     struct TitleInitProcBFrame
     {
@@ -16760,9 +15575,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcBFrame, packNames) == 0xE0);
     static_assert(offsetof(TitleInitProcBFrame, packNames2) == 0x1B0);
     static_assert(offsetof(TitleInitProcBFrame, waterCorners) == 0x1C0);
-    // </view TitleInitProcBFrame>
 
-    // <view TitleInitProcFFrame>
     // The title's InitProcF stack frame: its texture list (11 entries copied from 0x1DDB7D0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB860 and 0x1DDB880) handed to CCharacter::LoadPackData.
     struct TitleInitProcFFrame
     {
@@ -16777,9 +15590,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcFFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcFFrame, packNames) == 0xC0);
     static_assert(offsetof(TitleInitProcFFrame, packNames2) == 0x1A0);
-    // </view TitleInitProcFFrame>
 
-    // <view TitleInitProcGFrame>
     // The title's InitProcG stack frame: its texture list (11 entries copied from 0x1DDB890, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB920 and 0x1DDB930) handed to CCharacter::LoadPackData.
     struct TitleInitProcGFrame
     {
@@ -16795,9 +15606,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcGFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcGFrame, packNames) == 0x1C0);
     static_assert(offsetof(TitleInitProcGFrame, packNames2) == 0x1D0);
-    // </view TitleInitProcGFrame>
 
-    // <view TitleInitProcHFrame>
     // The title's InitProcH stack frame: its texture list (11 entries copied from 0x1DDB940, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock.
     struct TitleInitProcHFrame
     {
@@ -16809,9 +15618,7 @@ namespace dc::decomp
     static_assert(sizeof(TitleInitProcHFrame) == 0x250);
     static_assert(offsetof(TitleInitProcHFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcHFrame, packNames2) == 0x248);
-    // </view TitleInitProcHFrame>
 
-    // <view SetNearLockOnTargetFrame>
     // SetNearLockOnTarget(int, int)'s stack frame: the player's place and the way it faces, the monsters' places, the candidates in front within reach (their numbers and distances, then sorted nearest first), the reach for each character (from 0x1DC1B20), and the cursor's screen point.
     struct SetNearLockOnTargetFrame
     {
@@ -16845,9 +15652,7 @@ namespace dc::decomp
     static_assert(offsetof(SetNearLockOnTargetFrame, sorted) == 0x2F0);
     static_assert(offsetof(SetNearLockOnTargetFrame, screen) == 0x330);
     static_assert(offsetof(SetNearLockOnTargetFrame, reach) == 0x340);
-    // </view SetNearLockOnTargetFrame>
 
-    // <view DrawSaveBoardCharaName2Frame>
     // DrawSaveBoardCharaName2(int, int, short *, CTexture **, spRGBA, spRGBA)'s stack frame: the two colours given (spilled), the shadow's two colours (from gp - 0x75E8 and - 0x75E4, each with the given one's alpha), a letter's place in the name texture (GetNameTextureInfo's int &s) and the sprites' rectangles.
     struct DrawSaveBoardCharaName2Frame
     {
@@ -16872,9 +15677,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawSaveBoardCharaName2Frame, shadow2) == 0xE4);
     static_assert(offsetof(DrawSaveBoardCharaName2Frame, texX) == 0xE8);
     static_assert(offsetof(DrawSaveBoardCharaName2Frame, texY) == 0xEC);
-    // </view DrawSaveBoardCharaName2Frame>
 
-    // <view DrawNameRegiWakuFrame>
     // DrawNameRegiWaku(int, int, int, int, int)'s stack frame (the name entry's cursor frame): its box pulsing by the blink, its four corners' screen points and texture points (x, y halves; from 0x2959D0 and 0x2959E0), and each corner's rectangles for DrawMenu2DSprite.
     struct DrawNameRegiWakuFrame
     {
@@ -16891,9 +15694,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawNameRegiWakuFrame, texCorners) == 0xA0);
     static_assert(offsetof(DrawNameRegiWakuFrame, screenRect) == 0xB0);
     static_assert(offsetof(DrawNameRegiWakuFrame, texRect) == 0xC0);
-    // </view DrawNameRegiWakuFrame>
 
-    // <view TitleInitFrame>
     // TitleInit(int)'s stack frame: the fixed textures' list (7 entries from 0x1DDBAC0) for CTextureManager::LoadTextureBlock, the title's texture list (14 entries from 0x1DDBB20, pointed at their files in the read buffer's pack), the model's place, and the title characters' pack names (from 0x1DDBBD0).
     struct TitleInitFrame
     {
@@ -16911,9 +15712,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitFrame, textures) == 0xB0);
     static_assert(offsetof(TitleInitFrame, modelPos) == 0x160);
     static_assert(offsetof(TitleInitFrame, packNames) == 0x170);
-    // </view TitleInitFrame>
 
-    // <view ClsMesAutoSetFrame>
     // ClsMes::AutoSet(int *)'s stack frame (where the message window goes, away from the two points given): the second point, the nine places the window may take (a 3 x 3 grid of RECTs), whether each holds a point, and each one's distance to the points (GetDisPosToRect; -1 for one holding a point).
     struct ClsMesAutoSetFrame
     {
@@ -16937,9 +15736,7 @@ namespace dc::decomp
     static_assert(offsetof(ClsMesAutoSetFrame, places) == 0xD0);
     static_assert(offsetof(ClsMesAutoSetFrame, holdsPoint) == 0x160);
     static_assert(offsetof(ClsMesAutoSetFrame, distance) == 0x190);
-    // </view ClsMesAutoSetFrame>
 
-    // <view ItemShopSelectKey2Frame>
     // ItemShopSelectKey2()'s stack frame (the item shop's swap of a good with the held one): the good's record and the held one's (0xF8 bytes each, cleared first: a count for an item, a WEAPON_HAVE for a weapon, an ATTACH_LIST for an attachment), their item numbers, and the board kind (GetBoardSpace's int *).
     struct ItemShopSelectKey2Frame
     {
@@ -16959,9 +15756,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemShopSelectKey2Frame, goodItem) == 0x280);
     static_assert(offsetof(ItemShopSelectKey2Frame, heldItem) == 0x284);
     static_assert(offsetof(ItemShopSelectKey2Frame, boardKind) == 0x28C);
-    // </view ItemShopSelectKey2Frame>
 
-    // <view DrawAtoraSelectFrame>
     // DrawAtoraSelect(int)'s stack frame (the Atla menu's selection drawn): the menu's mode kept, whether the part's Atla is complete or tied to an event, the sprites' rectangles, the GS alpha setting (MGSetGsALPHA) and the chip's place in its texture (RetCTexAtora's int &u, int &v).
     struct DrawAtoraSelectFrame
     {
@@ -16978,9 +15773,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawAtoraSelectFrame, compOrEvent) == 0xCC);
     static_assert(offsetof(DrawAtoraSelectFrame, chipU) == 0x1B8);
     static_assert(offsetof(DrawAtoraSelectFrame, chipV) == 0x1BC);
-    // </view DrawAtoraSelectFrame>
 
-    // <view LoadGroundDataFrame>
     // LoadGroundData()'s stack frame: the map list's tables handed to LoadPTS (the effects at + 0x1EA60, the object timers at + 0x22260, the event points at + 0x23260), and the pack file's path (GetEditDataDir, strcat).
     struct LoadGroundDataFrame
     {
@@ -16998,9 +15791,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadGroundDataFrame, timers) == 0xB0);
     static_assert(offsetof(LoadGroundDataFrame, eventPoints) == 0xC0);
     static_assert(offsetof(LoadGroundDataFrame, loaded) == 0x2C0);
-    // </view LoadGroundDataFrame>
 
-    // <view WepStatusVolumeDrawFrame>
     // WepStatusVolumeDraw(RECT, int, int *, int, int, int, int)'s stack frame: the RECT given (copied), the bar's four colours (GetGradationColorInfo2's 16 bytes, their alpha the fade) and the bar's rectangle (DrawMenuColorGradation's).
     struct WepStatusVolumeDrawFrame
     {
@@ -17013,9 +15804,7 @@ namespace dc::decomp
     static_assert(offsetof(WepStatusVolumeDrawFrame, rect) == 0xA0);
     static_assert(offsetof(WepStatusVolumeDrawFrame, colours) == 0xB0);
     static_assert(offsetof(WepStatusVolumeDrawFrame, bar) == 0xC0);
-    // </view WepStatusVolumeDrawFrame>
 
-    // <view DrawWepVolumeDisplayFrame>
     // DrawWepVolumeDisplay(int, int, WEAPON_HAVE *, int)'s stack frame: the weapon with its attachments summed (WeaponAllValueSet), the sprites' rectangles, the number's layout (from 0x293040), the four values and their maxima (scaled by the weapon's rate, capped).
     struct DrawWepVolumeDisplayFrame
     {
@@ -17039,9 +15828,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawWepVolumeDisplayFrame, maxima) == 0x1F0);
     static_assert(offsetof(DrawWepVolumeDisplayFrame, elementScreen) == 0x200);
     static_assert(offsetof(DrawWepVolumeDisplayFrame, elementTex) == 0x210);
-    // </view DrawWepVolumeDisplayFrame>
 
-    // <view DrawWeaponElemTagFrame>
     // DrawWeaponElemTag(int, int, WEAPON_HAVE *, int, int, int)'s stack frame: the element's value's place in the weapon, the element's offset, the bar's RECT, the attachments' gains (GetWeaponAttachStatusUp, from 0x293110), the compared weapon's element values (from 0x293130), the tag's rectangles, and the bar's values (WepStatusVolumeDraw's int *: the maximum, 100, then the value).
     struct DrawWeaponElemTagFrame
     {
@@ -17070,9 +15857,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponElemTagFrame, screenRect) == 0x120);
     static_assert(offsetof(DrawWeaponElemTagFrame, texRect) == 0x130);
     static_assert(offsetof(DrawWeaponElemTagFrame, barValues) == 0x160);
-    // </view DrawWeaponElemTagFrame>
 
-    // <view TitleObjPlace>
     // One of the title's scene C objects (20 bytes; InitProcC's 26, copied from 0x1DDB450): its model and its place.
     struct TitleObjPlace
     {
@@ -17088,9 +15873,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleObjPlace, y) == 0x8);
     static_assert(offsetof(TitleObjPlace, z) == 0xC);
     static_assert(offsetof(TitleObjPlace, rotY) == 0x10);
-    // </view TitleObjPlace>
 
-    // <view TitleInitProcCFrame>
     // The title's InitProcC stack frame: its texture list (12 entries copied from 0x1DDB3C0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, the scene's 26 objects (copied from 0x1DDB450) and the characters' pack names (from 0x1DDB660) handed to CCharacter::LoadPackData.
     struct TitleInitProcCFrame
     {
@@ -17105,9 +15888,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcCFrame, textures) == 0x60);
     static_assert(offsetof(TitleInitProcCFrame, objects) == 0x150);
     static_assert(offsetof(TitleInitProcCFrame, packNames) == 0x3C0);
-    // </view TitleInitProcCFrame>
 
-    // <view TitleInitProcDFrame>
     // The title's InitProcD stack frame: its texture list (10 entries copied from 0x1DDB6B0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB728, then one from gp - 0x7560) handed to CCharacter::LoadPackData.
     struct TitleInitProcDFrame
     {
@@ -17121,9 +15902,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcDFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcDFrame, packNames) == 0x1B0);
     static_assert(offsetof(TitleInitProcDFrame, packNames2) == 0x1BC);
-    // </view TitleInitProcDFrame>
 
-    // <view TitleInitProcEFrame>
     // The title's InitProcE stack frame: its texture list (10 entries copied from 0x1DDB740, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from gp - 0x7550) handed to CCharacter::LoadPackData.
     struct TitleInitProcEFrame
     {
@@ -17138,9 +15917,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcEFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcEFrame, packNames2) == 0x170);
     static_assert(offsetof(TitleInitProcEFrame, packNames) == 0x1A8);
-    // </view TitleInitProcEFrame>
 
-    // <view TitleInitProcIFrame>
     // The title's InitProcI stack frame: its texture list (10 entries copied from 0x1DDB9D0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDBA48) handed to CCharacter::LoadPackData.
     struct TitleInitProcIFrame
     {
@@ -17156,9 +15933,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcIFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcIFrame, packNames2) == 0x170);
     static_assert(offsetof(TitleInitProcIFrame, packNames) == 0x220);
-    // </view TitleInitProcIFrame>
 
-    // <view MoveCheckFrame>
     // MoveCheck(float *, float *, float *, MoveCheckInfo *, CCPoly *, int, int)'s stack frame: whether the move is free, the wall polygon hit, the hit point (CheckHit's), the probe's two ends (the start raised, the end), the floor polygon under the end (GetFootPoly's copy, its normal normalised) and the probe point stepped along, and the width check's point (CheckWidth).
     struct MoveCheckFrame
     {
@@ -17183,9 +15958,7 @@ namespace dc::decomp
     static_assert(offsetof(MoveCheckFrame, footPoly) == 0x110);
     static_assert(offsetof(MoveCheckFrame, probe) == 0x160);
     static_assert(offsetof(MoveCheckFrame, widthPos) == 0x170);
-    // </view MoveCheckFrame>
 
-    // <view GetEventPolyFrame>
     // GetEventPoly(float *, float *, CCPoly *, int *, float *, CCPoly *, int, int)'s stack frame: the probe's two ends, CheckHits' lists (the polygons hit and the hit points, at most 32), and the attribute block merged from them (each half the first non-zero one among the polygons hit; copied to the CCPoly given's + 0x40).
     struct GetEventPolyFrame
     {
@@ -17202,9 +15975,7 @@ namespace dc::decomp
     static_assert(offsetof(GetEventPolyFrame, to) == 0x130);
     static_assert(offsetof(GetEventPolyFrame, hitPoints) == 0x140);
     static_assert(offsetof(GetEventPolyFrame, attrs) == 0x340);
-    // </view GetEventPolyFrame>
 
-    // <view GetFootPolyFrame>
     // GetFootPoly(float *, float, CCPoly *, float *, CCPoly *, int, int)'s stack frame: the probe's two ends, CheckHits' lists (the polygons hit and the hit points, at most 32), and the attribute block merged from them (each half the first non-zero one among the polygons hit).
     struct GetFootPolyFrame
     {
@@ -17222,9 +15993,7 @@ namespace dc::decomp
     static_assert(offsetof(GetFootPolyFrame, to) == 0x120);
     static_assert(offsetof(GetFootPolyFrame, hitPoints) == 0x130);
     static_assert(offsetof(GetFootPolyFrame, attrs) == 0x530);
-    // </view GetFootPolyFrame>
 
-    // <view EdInitVilagerPositionFrame>
     // EdInitVilagerPosition(CNPCharacter *, VILLAGER_INFO *, CEditGround *, float (*)[4])'s stack frame: how many villagers to place at random, rand's state kept (srand'd back at the end), the chosen villager's placed and walks flags (their addresses), its place and turn, its route's points, and the random spots found on its part (CEditGround::GetRandomPlanePos).
     struct EdInitVilagerPositionFrame
     {
@@ -17254,9 +16023,7 @@ namespace dc::decomp
     static_assert(offsetof(EdInitVilagerPositionFrame, route) == 0x110);
     static_assert(offsetof(EdInitVilagerPositionFrame, spot) == 0x1C0);
     static_assert(offsetof(EdInitVilagerPositionFrame, partPos) == 0x1D0);
-    // </view EdInitVilagerPositionFrame>
 
-    // <view ClsMesStepFrame>
     // ClsMes::Step()'s stack frame: the tail's base point and its two corners turned about it by the tail's angle (RollPos: float x, y pairs).
     struct ClsMesStepFrame
     {
@@ -17273,9 +16040,7 @@ namespace dc::decomp
     static_assert(offsetof(ClsMesStepFrame, cornerTurned) == 0x58);
     static_assert(offsetof(ClsMesStepFrame, corner2) == 0x60);
     static_assert(offsetof(ClsMesStepFrame, corner2Turned) == 0x68);
-    // </view ClsMesStepFrame>
 
-    // <view FishExchangeItemDrawFrame>
     // FishExchangeItemDraw(int, int, int)'s stack frame: the help window's place and sizes (GetMainMenuRightHelpWinLangOffset's float &s, in its argument order: x, y, then the two MenuHelpWinDraw takes) and its message's offset (GetMainMenuRightHelpMsgLangOffset's int &s).
     struct FishExchangeItemDrawFrame
     {
@@ -17294,9 +16059,7 @@ namespace dc::decomp
     static_assert(offsetof(FishExchangeItemDrawFrame, helpW) == 0x164);
     static_assert(offsetof(FishExchangeItemDrawFrame, msgX) == 0x168);
     static_assert(offsetof(FishExchangeItemDrawFrame, msgY) == 0x16C);
-    // </view FishExchangeItemDrawFrame>
 
-    // <view DeleteMapPartsFrame>
     // CEditArea::DeleteMapParts(int, CMapParts *, float, float, float)'s stack frame: the part's size in cells (CMapParts::GetWidth, GetHeight), its cell (CEditArea::GetPos's int *), and its place (its height from CEditArea::GetAlt).
     struct DeleteMapPartsFrame
     {
@@ -17312,9 +16075,7 @@ namespace dc::decomp
     static_assert(offsetof(DeleteMapPartsFrame, partHeight) == 0xAC);
     static_assert(offsetof(DeleteMapPartsFrame, cell) == 0xB0);
     static_assert(offsetof(DeleteMapPartsFrame, pos) == 0xC0);
-    // </view DeleteMapPartsFrame>
 
-    // <view LensFlareFrame>
     // LensFlare(CTexture *, float *, unsigned char, unsigned char, unsigned char)'s stack frame: the flash's colour (the three bytes given), the light's screen point (MGRotTransPers2D's), the eight ghosts' places along the line through the screen's centre and their sizes (two 32-byte tables copied from the data), the ghost's sprite and texture rects, and the whole-screen flash box (MGFillBox).
     struct LensFlareFrame
     {
@@ -17340,9 +16101,7 @@ namespace dc::decomp
     static_assert(offsetof(LensFlareFrame, sprite) == 0x110);
     static_assert(offsetof(LensFlareFrame, tex) == 0x120);
     static_assert(offsetof(LensFlareFrame, flash) == 0x130);
-    // </view LensFlareFrame>
 
-    // <view GetNearWorldPosFrame>
     // GetNearWorldPos(int, int *)'s stack frame: the 16 world map places weighed against the pad's direction (MAP_JUMP_COMPARE records), sorted by score; the nearest usable one on the pad's side is the answer.
     struct GetNearWorldPosFrame
     {
@@ -17351,9 +16110,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetNearWorldPosFrame) == 0x1D0);
     static_assert(offsetof(GetNearWorldPosFrame, places) == 0x90);
-    // </view GetNearWorldPosFrame>
 
-    // <view GetTownOrDngPosFrame>
     // GetTownOrDngPos()'s stack frame: a world map place's marker point on the screen (Get3DPosTo2DPos's int *), kept in the place as its x less 4 and y less 42.
     struct GetTownOrDngPosFrame
     {
@@ -17362,9 +16119,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetTownOrDngPosFrame) == 0x60);
     static_assert(offsetof(GetTownOrDngPosFrame, screen) == 0x58);
-    // </view GetTownOrDngPosFrame>
 
-    // <view SetCharaDoorFrame>
     // CDungeonMap::SetCharaDoor(int)'s stack frame: the floor's cells that fit the part placed (CDungeonMap::CreatPartsList's int *: 64 x, y pairs), one picked at random.
     struct SetCharaDoorFrame
     {
@@ -17373,9 +16128,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetCharaDoorFrame) == 0x230);
     static_assert(offsetof(SetCharaDoorFrame, cells) == 0x30);
-    // </view SetCharaDoorFrame>
 
-    // <view SetRoomDividFrame>
     // setRoomDivid()'s stack frame: the lines a room can be divided along (64 at most; a straight run of floor cells across the room), one picked at random and its cells flagged (0x10, its door 0x20).
     struct SetRoomDividFrame
     {
@@ -17390,9 +16143,7 @@ namespace dc::decomp
     static_assert(offsetof(SetRoomDividFrame, lineZ) == 0x150);
     static_assert(offsetof(SetRoomDividFrame, lineLength) == 0x250);
     static_assert(offsetof(SetRoomDividFrame, lineAlongZ) == 0x350);
-    // </view SetRoomDividFrame>
 
-    // <view SetStairFrame>
     // setStair()'s stack frame: the floor cells a stair can stand on (an x and a z an entry, 60 at most; all set to -1 first), one picked at random for the up stair, then for the down one.
     struct SetStairFrame
     {
@@ -17401,9 +16152,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetStairFrame) == 0x200);
     static_assert(offsetof(SetStairFrame, cells) == 0x20);
-    // </view SetStairFrame>
 
-    // <view BtCheckDamageProcFrame>
     // BtCheckDamageProc()'s stack frame: the player's place raised by the active character's height (three copies of the six heights table, 0x1DC1B40, one per check: the shot hit, the monster's blow, the trap), the places checked and the push away from the monster.
     struct BtCheckDamageProcFrame
     {
@@ -17433,9 +16182,7 @@ namespace dc::decomp
     static_assert(offsetof(BtCheckDamageProcFrame, heights) == 0x110);
     static_assert(offsetof(BtCheckDamageProcFrame, blowHeights) == 0x130);
     static_assert(offsetof(BtCheckDamageProcFrame, trapHeights) == 0x150);
-    // </view BtCheckDamageProcFrame>
 
-    // <view ItemMenuModeDrawFrame>
     // ItemMenuModeDraw()'s stack frame: the help window's first float by the menu's language (ItemHelpWinArgs' copy), the mode's cursor point by mode (x, y halves, from 0x293530; the first and the twelfth half follow the board's cursor), and the system cursor's three offsets (ItemCursorOffsets' copy).
     struct ItemMenuModeDrawFrame
     {
@@ -17451,9 +16198,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuModeDrawFrame, helpArgs) == 0x90);
     static_assert(offsetof(ItemMenuModeDrawFrame, modePos) == 0xB0);
     static_assert(offsetof(ItemMenuModeDrawFrame, cursorOffsets) == 0xD0);
-    // </view ItemMenuModeDrawFrame>
 
-    // <view SkyColorFrame>
     // SkyColor(CFrameVu1 *)'s stack frame: the sky's two colours (from 0x1DDB040 and 0x1DDB050, over 128), written to the model's 32 vertex colours: the first to each four's first two, the second to the rest.
     struct SkyColorFrame
     {
@@ -17464,9 +16209,7 @@ namespace dc::decomp
     static_assert(sizeof(SkyColorFrame) == 0x40);
     static_assert(offsetof(SkyColorFrame, topColour) == 0x20);
     static_assert(offsetof(SkyColorFrame, bottomColour) == 0x30);
-    // </view SkyColorFrame>
 
-    // <view CompareBuildUpModelData2Frame>
     // CompareBuildUpModelData2(WEAPON_HAVE *, WEAPON_HAVE *)'s stack frame: the second weapon with its attachments summed in (WeaponAllValueSet's WEAPON_HAVE *), the attack and magic to reach (the sum's) and the first weapon's, compared pair by pair, then the element and monster values.
     struct CompareBuildUpModelData2Frame
     {
@@ -17479,9 +16222,7 @@ namespace dc::decomp
     static_assert(offsetof(CompareBuildUpModelData2Frame, summed) == 0x20);
     static_assert(offsetof(CompareBuildUpModelData2Frame, needed) == 0x118);
     static_assert(offsetof(CompareBuildUpModelData2Frame, have) == 0x11C);
-    // </view CompareBuildUpModelData2Frame>
 
-    // <view CheckItemVolumeFrame>
     // CMenuItemStep::CheckItemVolume()'s stack frame: each pack slot's guard (cleared first; a guard gem at a slot adds 100 to the slots beside it: left and right, above and below in the pack's rows of five), at most 100, and the 16 bytes copied from 0x295830.
     struct CheckItemVolumeFrame
     {
@@ -17492,9 +16233,7 @@ namespace dc::decomp
     static_assert(sizeof(CheckItemVolumeFrame) == 0x210);
     static_assert(offsetof(CheckItemVolumeFrame, guard) == 0x70);
     static_assert(offsetof(CheckItemVolumeFrame, table) == 0x200);
-    // </view CheckItemVolumeFrame>
 
-    // <view ItemShopDraw2Frame>
     // ItemShopDraw2()'s stack frame: the help message for the shop's focus (three words from 0x2929B0), the message's x and y offsets by language (bytes from 0x2929C0: ItemShopMesOffsets) and the help message's offsets (GetMainMenuRightHelpMsgLangOffset's int &s).
     struct ItemShopDraw2Frame
     {
@@ -17512,9 +16251,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemShopDraw2Frame, mesOffsets) == 0x70);
     static_assert(offsetof(ItemShopDraw2Frame, helpMsgX) == 0x84);
     static_assert(offsetof(ItemShopDraw2Frame, helpMsgY) == 0x88);
-    // </view ItemShopDraw2Frame>
 
-    // <view DrawMiniMapFrame>
     // CDungeonMap::DrawMiniMap's stack frame: three byte tables by the mini map's mode (copied from the gp data: the cell value, and the two values passed on to each cell's draw), the picked first value, and dunMapReady and equipMasuisyou saved across the draw.
     struct DrawMiniMapFrame
     {
@@ -17536,9 +16273,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawMiniMapFrame, modeTable0) == 0x184);
     static_assert(offsetof(DrawMiniMapFrame, modeTable1) == 0x188);
     static_assert(offsetof(DrawMiniMapFrame, modeTable2) == 0x18C);
-    // </view DrawMiniMapFrame>
 
-    // <view DrawWeaponVsMonsterFrame>
     // DrawWeaponVsMonster(int, int, WEAPON_HAVE *, int, int, int)'s stack frame: the rows' rectangle, the ten anti-monster ups from the attachments and the weapon data's own ten values (both zeroed from .data first), and the bar's three values handed to WepStatusVolumeDraw.
     struct DrawWeaponVsMonsterFrame
     {
@@ -17563,9 +16298,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponVsMonsterFrame, barMax) == 0x140);
     static_assert(offsetof(DrawWeaponVsMonsterFrame, barValue) == 0x144);
     static_assert(offsetof(DrawWeaponVsMonsterFrame, barBase) == 0x148);
-    // </view DrawWeaponVsMonsterFrame>
 
-    // <view CheckBuyItemFunc2Frame>
     // CheckBuyItemFunc2()'s stack frame: the shop's three flag lists (items, weapons, attachments) and their lengths, copied from .data (ShopFlagCounts, ShopFlagLists) with the live lists put in.
     struct CheckBuyItemFunc2Frame
     {
@@ -17577,9 +16310,7 @@ namespace dc::decomp
     static_assert(sizeof(CheckBuyItemFunc2Frame) == 0x20);
     static_assert(offsetof(CheckBuyItemFunc2Frame, flagCounts) == 0x0);
     static_assert(offsetof(CheckBuyItemFunc2Frame, flagLists) == 0x10);
-    // </view CheckBuyItemFunc2Frame>
 
-    // <view EBDrawFrame>
     // EBDraw()'s stack frame (the edit mode's OK / result button): the result's picture in the OK texture (copied from one of three built at 0x90, 0xA0 and 0xB0 by the result), the intro's three bands (in 1/16 pixels, moved by the draw rectangle's x) and the sprites' screen rectangles.
     struct EBDrawFrame
     {
@@ -17600,9 +16331,7 @@ namespace dc::decomp
     static_assert(offsetof(EBDrawFrame, result1Picture) == 0xB0);
     static_assert(offsetof(EBDrawFrame, screen) == 0xC0);
     static_assert(offsetof(EBDrawFrame, screen2) == 0xD0);
-    // </view EBDrawFrame>
 
-    // <view DrawMenuNumberFrame>
     // DrawMenuNumber's stack frame: the digits' picture (the RECT given, copied: its width a digit's), the digit's u in it, MenuTextureClip's y, v and height, and the sprite's screen and texture rectangles.
     struct DrawMenuNumberFrame
     {
@@ -17625,9 +16354,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawMenuNumberFrame, clipY) == 0xE4);
     static_assert(offsetof(DrawMenuNumberFrame, clipV) == 0xE8);
     static_assert(offsetof(DrawMenuNumberFrame, clipHeight) == 0xEC);
-    // </view DrawMenuNumberFrame>
 
-    // <view DrawWeaponTagBoardFrame>
     // DrawWeaponTagBoard's stack frame: the tags drawn in turn (0 up, then from 2 down once the selected column's is reached, so it is drawn last), and the tag sprite's screen and texture rectangles.
     struct DrawWeaponTagBoardFrame
     {
@@ -17644,9 +16371,7 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponTagBoardFrame, turned) == 0xB0);
     static_assert(offsetof(DrawWeaponTagBoardFrame, screen) == 0xC0);
     static_assert(offsetof(DrawWeaponTagBoardFrame, texture) == 0xD0);
-    // </view DrawWeaponTagBoardFrame>
 
-    // <view EditMainDrawFrame>
     // The town's MainDraw()'s stack frame (some of it): a lit part's light, the shadows' depth ranges and the water sprays drawn on map 1.
     struct EditMainDrawFrame
     {
@@ -17663,9 +16388,7 @@ namespace dc::decomp
     static_assert(offsetof(EditMainDrawFrame, shadowDepths) == 0x370);
     static_assert(offsetof(EditMainDrawFrame, sprayPos) == 0x390);
     static_assert(offsetof(EditMainDrawFrame, sprayDir) == 0x3A0);
-    // </view EditMainDrawFrame>
 
-    // <view DungeonDrawFireFrame>
     // CDungeonMap::DrawFire's stack frame (some of it): the camera's column (the fires within five of it drawn), the fire's kind byte, and the fire sound's volume and pan (SndGetVolPan's outputs).
     struct DungeonDrawFireFrame
     {
@@ -17681,9 +16404,7 @@ namespace dc::decomp
     static_assert(offsetof(DungeonDrawFireFrame, fireKind) == 0xC0);
     static_assert(offsetof(DungeonDrawFireFrame, soundVolume) == 0x138);
     static_assert(offsetof(DungeonDrawFireFrame, soundPan) == 0x13C);
-    // </view DungeonDrawFireFrame>
 
-    // <view SetLevelUpValueFrame>
     // CWeaponLevelUp::SetLevelUpValue's stack frame: the weapon's fitted attachments summed (AttachMentValuePlus into a zeroed record; doubled where the weapon's attachment byte is 3).
     struct SetLevelUpValueFrame
     {
@@ -17692,9 +16413,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetLevelUpValueFrame) == 0x80);
     static_assert(offsetof(SetLevelUpValueFrame, summed) == 0x60);
-    // </view SetLevelUpValueFrame>
 
-    // <view WeaponLevelUpDrawFrame>
     // CWeaponLevelUp::Draw's stack frame: the attachments shown with the level-up (those of item 81 and up from attachItems, with their values), drawn as icons (DrawIconParts).
     struct WeaponLevelUpDrawFrame
     {
@@ -17705,9 +16424,7 @@ namespace dc::decomp
     static_assert(sizeof(WeaponLevelUpDrawFrame) == 0xB0);
     static_assert(offsetof(WeaponLevelUpDrawFrame, iconItems) == 0x90);
     static_assert(offsetof(WeaponLevelUpDrawFrame, iconValues) == 0xA0);
-    // </view WeaponLevelUpDrawFrame>
 
-    // <view SetStatusBreakFrame>
     // CWeaponLevelUp::SetStatusBreak's stack frame: the weapon's attachments summed into a zeroed record (the broken weapon's kind put in), the weapon's four stats before they are scaled into the break record, and GetBoardSpace's answer.
     struct SetStatusBreakFrame
     {
@@ -17721,9 +16438,7 @@ namespace dc::decomp
     static_assert(offsetof(SetStatusBreakFrame, summed) == 0x60);
     static_assert(offsetof(SetStatusBreakFrame, stats) == 0x80);
     static_assert(offsetof(SetStatusBreakFrame, boardSpace) == 0x8C);
-    // </view SetStatusBreakFrame>
 
-    // <view GetRoomLinkInfoFrame>
     // CDungeonMap::GetRoomLinkInfo's stack frame (some of it): a room's cells with the build flag 4 (column and row pairs, up to 32; one picked at random) and the rooms matching a cell (up to 32; one picked).
     struct GetRoomLinkInfoFrame
     {
@@ -17734,9 +16449,7 @@ namespace dc::decomp
     static_assert(sizeof(GetRoomLinkInfoFrame) == 0x200);
     static_assert(offsetof(GetRoomLinkInfoFrame, cells) == 0x80);
     static_assert(offsetof(GetRoomLinkInfoFrame, rooms) == 0x180);
-    // </view GetRoomLinkInfoFrame>
 
-    // <view PickUpPolyFrame>
     // CEditArea::PickUpPoly's stack frame (some of it): the rectangle given (copied: the cells looked at), a cell's flat normal and its polygons' attribute block (zeroed, the map's attribute half at + 2 from 0x266ED0), copied into each of the cell's two polygons.
     struct PickUpPolyFrame
     {
@@ -17756,9 +16469,7 @@ namespace dc::decomp
     static_assert(offsetof(PickUpPolyFrame, attr44) == 0x114);
     static_assert(offsetof(PickUpPolyFrame, word48) == 0x118);
     static_assert(offsetof(PickUpPolyFrame, word4C) == 0x11C);
-    // </view PickUpPolyFrame>
 
-    // <view EdDrawCharacterFrame>
     // EdDrawCharacter()'s stack frame (some of it): the villager's offset in the CNPCharacter array (its index times 0x14A0) and the address of its texture group, kept across the calls that reload and animate its texture.
     struct EdDrawCharacterFrame
     {
@@ -17771,9 +16482,7 @@ namespace dc::decomp
     static_assert(sizeof(EdDrawCharacterFrame) == 0xD0);
     static_assert(offsetof(EdDrawCharacterFrame, villagerOffset) == 0xB0);
     static_assert(offsetof(EdDrawCharacterFrame, textureGroupAt) == 0xC0);
-    // </view EdDrawCharacterFrame>
 
-    // <view EdSetLightParamFrame>
     // EdSetLightParam()'s stack frame (some of it): the light number's fog (copied out of the map info, its distances scaled by 10, then handed on), the other vectors being the colours it blends.
     struct EdSetLightParamFrame
     {
@@ -17783,9 +16492,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EdSetLightParamFrame) == 0xD0);
     static_assert(offsetof(EdSetLightParamFrame, fog) == 0xB0);
-    // </view EdSetLightParamFrame>
 
-    // <view PresetSmallItemFrame>
     // PresetSmallItemNo_Get()'s stack frame (some of it): the candidate items gathered from the floor's list, and the dungeon's item chances (copied, 190 int16 by item number from 1; lowered by 10 or 20 for items held).
     struct PresetSmallItemFrame
     {
@@ -17797,9 +16504,7 @@ namespace dc::decomp
     static_assert(sizeof(PresetSmallItemFrame) == 0x430);
     static_assert(offsetof(PresetSmallItemFrame, candidates) == 0x70);
     static_assert(offsetof(PresetSmallItemFrame, chances) == 0x2B0);
-    // </view PresetSmallItemFrame>
 
-    // <view BtAtraFloorCyoiceFrame>
     // BtAtraFloorCyoice()'s stack frame (some of it): the dungeon's Atla kinds (copied out of CDngStatusData, their counts taken down as each floor gets one) and the floors' picks, compacted (-1 for none).
     struct BtAtraFloorCyoiceFrame
     {
@@ -17811,9 +16516,7 @@ namespace dc::decomp
     static_assert(sizeof(BtAtraFloorCyoiceFrame) == 0x690);
     static_assert(offsetof(BtAtraFloorCyoiceFrame, kinds) == 0x70);
     static_assert(offsetof(BtAtraFloorCyoiceFrame, picks) == 0x670);
-    // </view BtAtraFloorCyoiceFrame>
 
-    // <view MapPartsDrawPartsFrame>
     // CMapParts::DrawParts(float, float *, int, int, int *)'s stack frame (some of it): the lights set for the part (the effect lights' directions, normalized, and their colours scaled; MGSetPLight's matrices) and the LOD distances (the ones given plus a quarter of the part's box size; DrawLOD's float *).
     struct MapPartsDrawPartsFrame
     {
@@ -17825,9 +16528,7 @@ namespace dc::decomp
     static_assert(sizeof(MapPartsDrawPartsFrame) == 0x1F0);
     static_assert(offsetof(MapPartsDrawPartsFrame, lights) == 0xC0);
     static_assert(offsetof(MapPartsDrawPartsFrame, lodDistances) == 0x1E0);
-    // </view MapPartsDrawPartsFrame>
 
-    // <view WeaponLevelUpStepFrame>
     // CWeaponLevelUp::Step()'s stack frame (some of it): the effect files' names (copied from 0x295920 and 0x295940), the kinds' file index (copied from 0x295908, int8 by kind) and the model's scale.
     struct WeaponLevelUpStepFrame
     {
@@ -17846,9 +16547,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponLevelUpStepFrame, imgNames) == 0xA0);
     static_assert(offsetof(WeaponLevelUpStepFrame, fileIndex) == 0x130);
     static_assert(offsetof(WeaponLevelUpStepFrame, scale) == 0x140);
-    // </view WeaponLevelUpStepFrame>
 
-    // <view EditLoadTextureFrame>
     // The town editor's LoadTexture stack frame (some of it): the map's image lists for CTextureManager::LoadTextureBlock: with the img.pak its files (GetPackFile), else the names in the load buffer; each entry's two ints from the map list's image (EditImage value40, value44); a zero entry ends each.
     struct EditLoadTextureFrame
     {
@@ -17860,9 +16559,7 @@ namespace dc::decomp
     static_assert(sizeof(EditLoadTextureFrame) == 0x840);
     static_assert(offsetof(EditLoadTextureFrame, packImages) == 0x100);
     static_assert(offsetof(EditLoadTextureFrame, bufferImages) == 0x540);
-    // </view EditLoadTextureFrame>
 
-    // <view LoadMotionDataFrame>
     // Scene A's LoadMotionData stack frame: the two dancers' file names by motion (0xA0 bytes copied from 0x1DD6980): two words a motion, the pack's file (LoadFileBG reads it ahead) and the name CCharacter::LoadPackData takes.
     struct LoadMotionDataFrame
     {
@@ -17873,9 +16570,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadMotionDataFrame) == 0xB0);
     static_assert(offsetof(LoadMotionDataFrame, dancerFiles) == 0x10);
     static_assert(offsetof(LoadMotionDataFrame, partnerFiles) == 0x60);
-    // </view LoadMotionDataFrame>
 
-    // <view ChargeShopBoardFrame>
     // ChargeShopBoardDraw()'s stack frame (some of it): the tab's goods drawn by ShopIconDraw: their numbers (the stock's weapons', items' or attachments' item numbers) and their kind bytes.
     struct ChargeShopBoardFrame
     {
@@ -17888,9 +16583,7 @@ namespace dc::decomp
     static_assert(sizeof(ChargeShopBoardFrame) == 0x1D0);
     static_assert(offsetof(ChargeShopBoardFrame, numbers) == 0xA0);
     static_assert(offsetof(ChargeShopBoardFrame, kinds) == 0x190);
-    // </view ChargeShopBoardFrame>
 
-    // <view DebugInfoDrawFrame>
     // DebugInfomationDraw()'s stack frame (some of it): the settings' value names, copied for the status page (each printed by the setting's value: sprintf's string).
     struct DebugInfoDrawFrame
     {
@@ -17907,9 +16600,7 @@ namespace dc::decomp
     static_assert(offsetof(DebugInfoDrawFrame, switchNames) == 0x150);
     static_assert(offsetof(DebugInfoDrawFrame, switchNames2) == 0x158);
     static_assert(offsetof(DebugInfoDrawFrame, setting50Names) == 0x160);
-    // </view DebugInfoDrawFrame>
 
-    // <view EventItemSelectDrawFrame>
     // EventItemSelectDraw()'s stack frame (some of it): the pack's goods listed (the items under 132, cleared to 0 first) and the message's offsets by the language (copied from 0x294140).
     struct EventItemSelectDrawFrame
     {
@@ -17922,9 +16613,7 @@ namespace dc::decomp
     static_assert(sizeof(EventItemSelectDrawFrame) == 0x1A0);
     static_assert(offsetof(EventItemSelectDrawFrame, goods) == 0xC0);
     static_assert(offsetof(EventItemSelectDrawFrame, mesOffsets) == 0x190);
-    // </view EventItemSelectDrawFrame>
 
-    // <view OpDInitProcessFrame>
     // Scene D's set-up stack frame (some of it): the texture list LoadTextureBlock takes, refilled from the pack (GetPackFile) for each block.
     struct OpDInitProcessFrame
     {
@@ -17934,9 +16623,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpDInitProcessFrame) == 0x80);
     static_assert(offsetof(OpDInitProcessFrame, textures) == 0x50);
-    // </view OpDInitProcessFrame>
 
-    // <view OpCInitProcess3Frame>
     // Scene C's third set-up stack frame (some of it): the texture list LoadTextureBlock takes, refilled from the pack (GetPackFile) for each block.
     struct OpCInitProcess3Frame
     {
@@ -17946,9 +16633,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpCInitProcess3Frame) == 0x70);
     static_assert(offsetof(OpCInitProcess3Frame, textures) == 0x40);
-    // </view OpCInitProcess3Frame>
 
-    // <view ScriptCallFunctionFrame>
     // CScriptInterpreter::CallFunction's stack frame (some of it): the function's name as read and its arguments' places.
     struct ScriptCallFunctionFrame
     {
@@ -17959,9 +16644,7 @@ namespace dc::decomp
     static_assert(sizeof(ScriptCallFunctionFrame) == 0x2E0);
     static_assert(offsetof(ScriptCallFunctionFrame, name) == 0x80);
     static_assert(offsetof(ScriptCallFunctionFrame, argPlaces) == 0x280);
-    // </view ScriptCallFunctionFrame>
 
-    // <view ScriptGetArgFrame>
     // CScriptInterpreter::GetArg's stack frame (some of it): the argument's text as read.
     struct ScriptGetArgFrame
     {
@@ -17970,9 +16653,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ScriptGetArgFrame) == 0x1A0);
     static_assert(offsetof(ScriptGetArgFrame, token) == 0xA0);
-    // </view ScriptGetArgFrame>
 
-    // <view ScaleBoundBoxFrame>
     // CFrame::ScaleBoundBox's stack frame (some of it): the two corners its eight box corners are built from.
     struct ScaleBoundBoxFrame
     {
@@ -17981,9 +16662,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ScaleBoundBoxFrame) == 0xD0);
     static_assert(offsetof(ScaleBoundBoxFrame, corners) == 0xC8);
-    // </view ScaleBoundBoxFrame>
 
-    // <view LoadCollisionFileFrame>
     // LoadCollisionFile's stack frame (some of it): the two corners each frame's eight box corners are built from.
     struct LoadCollisionFileFrame
     {
@@ -17992,9 +16671,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(LoadCollisionFileFrame) == 0xD0);
     static_assert(offsetof(LoadCollisionFileFrame, corners) == 0xC8);
-    // </view LoadCollisionFileFrame>
 
-    // <view ClothDrawFrame>
     // CCloth::Draw's stack frame (some of it): the two corners the bounding frame's eight box corners are built from.
     struct ClothDrawFrame
     {
@@ -18003,9 +16680,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ClothDrawFrame) == 0x300);
     static_assert(offsetof(ClothDrawFrame, corners) == 0x2F8);
-    // </view ClothDrawFrame>
 
-    // <view AtoraBoardKeyFrame>
     // AtoraBoardKey's stack frame (some of it): which of the board's six places the cursor may move to.
     struct AtoraBoardKeyFrame
     {
@@ -18015,9 +16690,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(AtoraBoardKeyFrame) == 0xA0);
     static_assert(offsetof(AtoraBoardKeyFrame, movable) == 0x80);
-    // </view AtoraBoardKeyFrame>
 
-    // <view AtoraTipKeyFrame>
     // AtoraTipKey's stack frame (some of it): which of the board's six places the cursor may move to.
     struct AtoraTipKeyFrame
     {
@@ -18027,9 +16700,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(AtoraTipKeyFrame) == 0x90);
     static_assert(offsetof(AtoraTipKeyFrame, movable) == 0x70);
-    // </view AtoraTipKeyFrame>
 
-    // <view ClothGetArgFrame>
     // The cloth reader's GetArg stack frame (some of it): the argument's text as read.
     struct ClothGetArgFrame
     {
@@ -18038,9 +16709,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ClothGetArgFrame) == 0x180);
     static_assert(offsetof(ClothGetArgFrame, token) == 0x80);
-    // </view ClothGetArgFrame>
 
-    // <view InfoGetArgFrame>
     // The info reader's GetArg stack frame (some of it): the argument's text as read.
     struct InfoGetArgFrame
     {
@@ -18049,9 +16718,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InfoGetArgFrame) == 0x180);
     static_assert(offsetof(InfoGetArgFrame, token) == 0x80);
-    // </view InfoGetArgFrame>
 
-    // <view DunMainDrawFrame>
     // The dungeon's MainDraw stack frame (some of it): two copies of the characters' hit heights (dunCharaHitHeights), each indexed by the character in use.
     struct DunMainDrawFrame
     {
@@ -18064,9 +16731,7 @@ namespace dc::decomp
     static_assert(sizeof(DunMainDrawFrame) == 0x680);
     static_assert(offsetof(DunMainDrawFrame, heights) == 0x640);
     static_assert(offsetof(DunMainDrawFrame, heights2) == 0x660);
-    // </view DunMainDrawFrame>
 
-    // <view CheckViewLevelFrame>
     // CMonstorUnit::CheckViewLevel's stack frame (some of it): each monster slot's level and the slots in view.
     struct CheckViewLevelFrame
     {
@@ -18077,9 +16742,7 @@ namespace dc::decomp
     static_assert(sizeof(CheckViewLevelFrame) == 0x100);
     static_assert(offsetof(CheckViewLevelFrame, levels) == 0x80);
     static_assert(offsetof(CheckViewLevelFrame, inView) == 0xC0);
-    // </view CheckViewLevelFrame>
 
-    // <view WeaponStatusBuildUpFrame>
     // WeaponStatusBuildUp's stack frame (some of it): the weapon's build-up list.
     struct WeaponStatusBuildUpFrame
     {
@@ -18089,9 +16752,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(WeaponStatusBuildUpFrame) == 0x40);
     static_assert(offsetof(WeaponStatusBuildUpFrame, buildUps) == 0x20);
-    // </view WeaponStatusBuildUpFrame>
 
-    // <view WeaponMenuTagKeyFrame>
     // WeaponMenuTagKey's stack frame (some of it): each column's row count.
     struct WeaponMenuTagKeyFrame
     {
@@ -18101,9 +16762,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(WeaponMenuTagKeyFrame) == 0x130);
     static_assert(offsetof(WeaponMenuTagKeyFrame, columnRows) == 0x128);
-    // </view WeaponMenuTagKeyFrame>
 
-    // <view InitItemModeFrame>
     // InitItemMode's stack frame (some of it): what the party could throw away.
     struct InitItemModeFrame
     {
@@ -18113,9 +16772,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InitItemModeFrame) == 0x60);
     static_assert(offsetof(InitItemModeFrame, throwList) == 0x40);
-    // </view InitItemModeFrame>
 
-    // <view InitCDFileFrame>
     // InitCDFile's stack frame (some of it): the sceCdlFILE sceCdSearchFile fills for \DATA.DAT;1.
     struct InitCDFileFrame
     {
@@ -18125,9 +16782,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InitCDFileFrame) == 0x4B040);
     static_assert(offsetof(InitCDFileFrame, dataFileLsn) == 0x4B030);
-    // </view InitCDFileFrame>
 
-    // <view OpBgmPlayFrame>
     // OpBgmPlay's stack frame (some of it): the opening's music cues, copied from 0x1DD5C10.
     struct OpBgmPlayFrame
     {
@@ -18136,9 +16791,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpBgmPlayFrame) == 0x30);
     static_assert(offsetof(OpBgmPlayFrame, cues) == 0x10);
-    // </view OpBgmPlayFrame>
 
-    // <view WhatIsKindofItemFrame>
     // WhatIsKindofItem's stack frame (some of it): the board kind per item kind, copied from the item kind table.
     struct WhatIsKindofItemFrame
     {
@@ -18148,9 +16801,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(WhatIsKindofItemFrame) == 0x20);
     static_assert(offsetof(WhatIsKindofItemFrame, kinds) == 0x10);
-    // </view WhatIsKindofItemFrame>
 
-    // <view GetNowModeSpaceFrame>
     // CStockItem::GetNowModeSpace's stack frame (some of it): each mode's places, copied from the stock's mode table.
     struct GetNowModeSpaceFrame
     {
@@ -18160,9 +16811,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetNowModeSpaceFrame) == 0x60);
     static_assert(offsetof(GetNowModeSpaceFrame, spaces) == 0x50);
-    // </view GetNowModeSpaceFrame>
 
-    // <view ItemMenuModeKeyFrame>
     // ItemMenuModeKey's stack frame (some of it): a board cursor per item menu mode, copied from 0x293560.
     struct ItemMenuModeKeyFrame
     {
@@ -18171,9 +16820,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ItemMenuModeKeyFrame) == 0x20);
     static_assert(offsetof(ItemMenuModeKeyFrame, boardCursors) == 0x10);
-    // </view ItemMenuModeKeyFrame>
 
-    // <view MenuMoveKeyFrame>
     // MenuMoveKey's stack frame (some of it): a map number per map move entry, copied from 0x293710 (64 bytes).
     struct MenuMoveKeyFrame
     {
@@ -18182,9 +16829,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MenuMoveKeyFrame) == 0xC0);
     static_assert(offsetof(MenuMoveKeyFrame, mapNumbers) == 0x80);
-    // </view MenuMoveKeyFrame>
 
-    // <view MenuManualKeyFrame>
     // MenuManualKey's stack frame (some of it): a limit per manual part, copied from 0x295800 (32 bytes).
     struct MenuManualKeyFrame
     {
@@ -18193,9 +16838,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MenuManualKeyFrame) == 0x70);
     static_assert(offsetof(MenuManualKeyFrame, partLimits) == 0x50);
-    // </view MenuManualKeyFrame>
 
-    // <view DrawPrevNextCursorFrame>
     // DrawPrevNextCursor's stack frame (some of it): the two cursors' x, from gp - 0x7630.
     struct DrawPrevNextCursorFrame
     {
@@ -18204,9 +16847,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DrawPrevNextCursorFrame) == 0xA0);
     static_assert(offsetof(DrawPrevNextCursorFrame, cursorXs) == 0x98);
-    // </view DrawPrevNextCursorFrame>
 
-    // <view IconAutoMoveFrame>
     // CMenuIconAutoGet::IconAutoMove's stack frame (some of it): the three slots' x, copied from IconAutoGetSlotX.
     struct IconAutoMoveFrame
     {
@@ -18216,9 +16857,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(IconAutoMoveFrame) == 0x70);
     static_assert(offsetof(IconAutoMoveFrame, slotXs) == 0x60);
-    // </view IconAutoMoveFrame>
 
-    // <view BattleSubWeaponDmgFrame>
     // BattleSubWeaponDmg's stack frame (some of it): each character's no-damage item, copied from SubWeaponCharaItems.
     struct BattleSubWeaponDmgFrame
     {
@@ -18228,9 +16867,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BattleSubWeaponDmgFrame) == 0x90);
     static_assert(offsetof(BattleSubWeaponDmgFrame, charaItems) == 0x70);
-    // </view BattleSubWeaponDmgFrame>
 
-    // <view MapNoTransFuncFrame>
     // MapNoTransFunc's stack frame (some of it): the numbers maps 0 to 4 are given, copied from MapNoTrans (0x2938F0).
     struct MapNoTransFuncFrame
     {
@@ -18240,9 +16877,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MapNoTransFuncFrame) == 0x60);
     static_assert(offsetof(MapNoTransFuncFrame, mapNumbers) == 0x48);
-    // </view MapNoTransFuncFrame>
 
-    // <view OptionMenuDrawFrame>
     // OptionMenuDraw's stack frame (some of it): the twelve rows' names and kinds, copied from 0x293EC0 and 0x293EF0.
     struct OptionMenuDrawFrame
     {
@@ -18253,9 +16888,7 @@ namespace dc::decomp
     static_assert(sizeof(OptionMenuDrawFrame) == 0x110);
     static_assert(offsetof(OptionMenuDrawFrame, rowNames) == 0xB0);
     static_assert(offsetof(OptionMenuDrawFrame, rowKinds) == 0xE0);
-    // </view OptionMenuDrawFrame>
 
-    // <view AtoraNameDrawFrame>
     // AtoraNameDraw's stack frame (some of it): the message's first three text variables, saved to see which change.
     struct AtoraNameDrawFrame
     {
@@ -18265,9 +16898,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(AtoraNameDrawFrame) == 0x70);
     static_assert(offsetof(AtoraNameDrawFrame, savedTextVars) == 0x60);
-    // </view AtoraNameDrawFrame>
 
-    // <view GetRandomVillagerFrame>
     // GetRandomVillager's stack frame (some of it): the villagers it can pick from (first copied from 0x269970).
     struct GetRandomVillagerFrame
     {
@@ -18277,9 +16908,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetRandomVillagerFrame) == 0x50);
     static_assert(offsetof(GetRandomVillagerFrame, candidates) == 0x20);
-    // </view GetRandomVillagerFrame>
 
-    // <view GetRandomMoveVillagerFrame>
     // GetRandomMoveVillager's stack frame (some of it): the villagers it can pick from (first copied from 0x2699A0).
     struct GetRandomMoveVillagerFrame
     {
@@ -18289,9 +16918,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetRandomMoveVillagerFrame) == 0x50);
     static_assert(offsetof(GetRandomMoveVillagerFrame, candidates) == 0x20);
-    // </view GetRandomMoveVillagerFrame>
 
-    // <view DngActItemModelBuildFrame>
     // DngActItemModelBuild's stack frame (some of it): the three active slots' items (first from ActItemNoInit, then the status's slot items).
     struct DngActItemModelBuildFrame
     {
@@ -18301,9 +16928,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DngActItemModelBuildFrame) == 0xB0);
     static_assert(offsetof(DngActItemModelBuildFrame, slotItems) == 0xA0);
-    // </view DngActItemModelBuildFrame>
 
-    // <view UnitMoveCheckFrame>
     // CMonstorUnit::MoveCheck's stack frame (some of it): each character's hit height, copied from CharaHitHeights (0x27EB70).
     struct UnitMoveCheckFrame
     {
@@ -18313,9 +16938,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(UnitMoveCheckFrame) == 0x150);
     static_assert(offsetof(UnitMoveCheckFrame, heights) == 0x130);
-    // </view UnitMoveCheckFrame>
 
-    // <view FishRecordViewBoardFrame>
     // FishRecordViewBoard's stack frame (some of it): the x step after each piece, copied from FishRecordXSteps (0x292AE8).
     struct FishRecordViewBoardFrame
     {
@@ -18325,9 +16948,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(FishRecordViewBoardFrame) == 0x1A0);
     static_assert(offsetof(FishRecordViewBoardFrame, xSteps) == 0x190);
-    // </view FishRecordViewBoardFrame>
 
-    // <view BtStatusErrDrawFrame>
     // BtStatusErrDraw's stack frame (some of it): the ailment icons' bits, copied from StatusErrBits (0x26B070).
     struct BtStatusErrDrawFrame
     {
@@ -18339,9 +16960,7 @@ namespace dc::decomp
     static_assert(sizeof(BtStatusErrDrawFrame) == 0x98);
     static_assert(offsetof(BtStatusErrDrawFrame, errBits) == 0x50);
     static_assert(offsetof(BtStatusErrDrawFrame, cells) == 0x70);
-    // </view BtStatusErrDrawFrame>
 
-    // <view UngagaKeyPlayFrame>
     // UngagaKey_Play's stack frame (some of it): Ungaga's key entries, copied from UngagaKeyTable (0x2965F0).
     struct UngagaKeyPlayFrame
     {
@@ -18351,9 +16970,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(UngagaKeyPlayFrame) == 0xF0);
     static_assert(offsetof(UngagaKeyPlayFrame, keys) == 0xE0);
-    // </view UngagaKeyPlayFrame>
 
-    // <view ToanKeyPlayFrame>
     // ToanKey_Play's stack frame (some of it): Toan's key entries, copied from 0x2965C0.
     struct ToanKeyPlayFrame
     {
@@ -18362,9 +16979,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ToanKeyPlayFrame) == 0x70);
     static_assert(offsetof(ToanKeyPlayFrame, keys) == 0x60);
-    // </view ToanKeyPlayFrame>
 
-    // <view BuildRandomMapFrame>
     // CDungeonMap::buildRandomMap's stack frame (some of it): the three values one is picked from, copied from RandomMapChoices.
     struct BuildRandomMapFrame
     {
@@ -18374,9 +16989,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BuildRandomMapFrame) == 0xB0);
     static_assert(offsetof(BuildRandomMapFrame, choices) == 0xA0);
-    // </view BuildRandomMapFrame>
 
-    // <view TitleLoadDataFrame>
     // The title's LoadData stack frame (some of it): the dancers' pack names, copied from 0x1DD63F0.
     struct TitleLoadDataFrame
     {
@@ -18385,9 +16998,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(TitleLoadDataFrame) == 0x40);
     static_assert(offsetof(TitleLoadDataFrame, packNames) == 0x30);
-    // </view TitleLoadDataFrame>
 
-    // <view GetMenuCommonFontWFrame>
     // GetMenuCommonFontW's stack frame (some of it): the common font's seven widths, copied from gp - 0x7650.
     struct GetMenuCommonFontWFrame
     {
@@ -18397,9 +17008,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetMenuCommonFontWFrame) == 0x10);
     static_assert(offsetof(GetMenuCommonFontWFrame, widths) == 0x8);
-    // </view GetMenuCommonFontWFrame>
 
-    // <view DrawAallWeaponFrame>
     // DrawAallWeapon's stack frame (some of it): the two hole-row scales, from gp - 0x7780.
     struct DrawAallWeaponFrame
     {
@@ -18408,9 +17017,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DrawAallWeaponFrame) == 0xE0);
     static_assert(offsetof(DrawAallWeaponFrame, holeScales) == 0xD8);
-    // </view DrawAallWeaponFrame>
 
-    // <view NameEnterDrawFrame>
     // NameEnterDraw's stack frame (some of it): the key table and the cursor x's, copied from 0x295AE0 and NameCursorXs (0x295B00); the message cell size per language.
     struct NameEnterDrawFrame
     {
@@ -18426,9 +17033,7 @@ namespace dc::decomp
     static_assert(offsetof(NameEnterDrawFrame, keyTable) == 0x90);
     static_assert(offsetof(NameEnterDrawFrame, cursorXs) == 0xB0);
     static_assert(offsetof(NameEnterDrawFrame, cellSizes) == 0x180);
-    // </view NameEnterDrawFrame>
 
-    // <view EyeCameraFrame>
     // EyeCamera's stack frame (some of it): each character's hit height, copied from dunCharaHitHeights (0x1DC1B40).
     struct EyeCameraFrame
     {
@@ -18438,9 +17043,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EyeCameraFrame) == 0x100);
     static_assert(offsetof(EyeCameraFrame, heights) == 0xE0);
-    // </view EyeCameraFrame>
 
-    // <view CMenuEffectDataLoadFrame>
     // CWeaponLevelUp::CMenuEffectDataLoad's stack frame (some of it): the effects' sound numbers and file numbers by kind, copied from 0x2958C0 and LevelUpEffectFileNo (0x2958B0).
     struct CMenuEffectDataLoadFrame
     {
@@ -18453,9 +17056,7 @@ namespace dc::decomp
     static_assert(sizeof(CMenuEffectDataLoadFrame) == 0xF0);
     static_assert(offsetof(CMenuEffectDataLoadFrame, seNos) == 0xB0);
     static_assert(offsetof(CMenuEffectDataLoadFrame, fileNos) == 0xD8);
-    // </view CMenuEffectDataLoadFrame>
 
-    // <view SetTextureInfoFrame>
     // SetTextureInfo's stack frame (some of it): the mip levels' pixel addresses (first copied from 0x250EA0), then stored in the texture.
     struct SetTextureInfoFrame
     {
@@ -18464,9 +17065,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetTextureInfoFrame) == 0x90);
     static_assert(offsetof(SetTextureInfoFrame, mipPixels) == 0x80);
-    // </view SetTextureInfoFrame>
 
-    // <view EdCreateVillagerTableFrame>
     // EdCreateVillagerTable's stack frame (some of it): the map's people, listed, shuffled (100 random swaps) and dealt to the four time tables.
     struct EdCreateVillagerTableFrame
     {
@@ -18475,9 +17074,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EdCreateVillagerTableFrame) == 0xA0);
     static_assert(offsetof(EdCreateVillagerTableFrame, people) == 0x60);
-    // </view EdCreateVillagerTableFrame>
 
-    // <view IsLoadMapNoFrame>
     // IsLoadMapNo's stack frame (some of it): the load map number of each town map and each dungeon, copied from 0x2938A0 and gp - 0x7728; the highest of those visited or quested wins.
     struct IsLoadMapNoFrame
     {
@@ -18490,9 +17087,7 @@ namespace dc::decomp
     static_assert(sizeof(IsLoadMapNoFrame) == 0x90);
     static_assert(offsetof(IsLoadMapNoFrame, townMaps) == 0x30);
     static_assert(offsetof(IsLoadMapNoFrame, dungeonMaps) == 0x88);
-    // </view IsLoadMapNoFrame>
 
-    // <view MotionDriveFrame>
     // motionDrive's stack frame (some of it): each character's hit height, copied from dunCharaHitHeights (0x1DC1B40).
     struct MotionDriveFrame
     {
@@ -18502,9 +17097,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MotionDriveFrame) == 0xA0);
     static_assert(offsetof(MotionDriveFrame, heights) == 0x80);
-    // </view MotionDriveFrame>
 
-    // <view LoadWeapon2Frame>
     // LoadWeapon2's stack frame (some of it): LoadWeapon2Table and each character's first weapon number, copied from 0x1DC27B0 and DunCharaFirstWeapon (0x1DC27D0).
     struct LoadWeapon2Frame
     {
@@ -18517,9 +17110,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadWeapon2Frame) == 0xA0);
     static_assert(offsetof(LoadWeapon2Frame, table) == 0x60);
     static_assert(offsetof(LoadWeapon2Frame, firstWeapons) == 0x80);
-    // </view LoadWeapon2Frame>
 
-    // <view LoadStartLogoFrame>
     // LoadStartLogo's stack frame (some of it): the start logos' file names and texture places, copied from StartLogoFiles (0x1DC2900) and StartLogoTextures (0x1DC2920); the argument picks one.
     struct LoadStartLogoFrame
     {
@@ -18535,9 +17126,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadStartLogoFrame, files) == 0x30);
     static_assert(offsetof(LoadStartLogoFrame, textures) == 0x50);
     static_assert(offsetof(LoadStartLogoFrame, loadList) == 0x70);
-    // </view LoadStartLogoFrame>
 
-    // <view OpLoadSceneFrame>
     // The opening's LoadScene stack frame (some of it): the three models' file and pack names, copied from OpSceneFiles (0x1DD5800).
     struct OpLoadSceneFrame
     {
@@ -18547,9 +17136,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpLoadSceneFrame) == 0x60);
     static_assert(offsetof(OpLoadSceneFrame, models) == 0x40);
-    // </view OpLoadSceneFrame>
 
-    // <view InitEventItemSelectFrame>
     // InitEventItemSelect's stack frame (some of it): a y offset per menu language, from gp - 0x7680.
     struct InitEventItemSelectFrame
     {
@@ -18559,9 +17146,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InitEventItemSelectFrame) == 0xB0);
     static_assert(offsetof(InitEventItemSelectFrame, langYs) == 0xA8);
-    // </view InitEventItemSelectFrame>
 
-    // <view EastKingTextureEnterFrame>
     // EastKingTextureEnter's stack frame (some of it): a cell width per menu language, from gp - 0x7638.
     struct EastKingTextureEnterFrame
     {
@@ -18571,9 +17156,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EastKingTextureEnterFrame) == 0xB0);
     static_assert(offsetof(EastKingTextureEnterFrame, langCellWs) == 0xA8);
-    // </view EastKingTextureEnterFrame>
 
-    // <view CleanUpBufferFrame>
     // CTextureManager::CleanUpBuffer's stack frame: the 72 blocks' pixel starts and numbers, sorted by start so the blocks can be packed down the buffer in order.
     struct CleanUpBufferFrame
     {
@@ -18583,9 +17166,7 @@ namespace dc::decomp
     static_assert(sizeof(CleanUpBufferFrame) == 0x240);
     static_assert(offsetof(CleanUpBufferFrame, starts) == 0x0);
     static_assert(offsetof(CleanUpBufferFrame, blocks) == 0x120);
-    // </view CleanUpBufferFrame>
 
-    // <view TEIGIImgLoadFrame>
     // TEIGIImgLoad's stack frame (some of it): the floor images' texture list (copied from 0x27A610, filled from the pack), the second list (copied from 0x27A650; its second name the pack's file) and GetPackFile's size.
     struct TEIGIImgLoadFrame
     {
@@ -18600,9 +17181,7 @@ namespace dc::decomp
     static_assert(offsetof(TEIGIImgLoadFrame, textures) == 0x190);
     static_assert(offsetof(TEIGIImgLoadFrame, textures2) == 0x1D0);
     static_assert(offsetof(TEIGIImgLoadFrame, packSize) == 0x21C);
-    // </view TEIGIImgLoadFrame>
 
-    // <view SetFishingRankFrame>
     // CSaveData::SetFishingRank's stack frame (some of it): the rank held while two are swapped by the sort.
     struct SetFishingRankFrame
     {
@@ -18610,9 +17189,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetFishingRankFrame) == 0x10);
     static_assert(offsetof(SetFishingRankFrame, swap) == 0x0);
-    // </view SetFishingRankFrame>
 
-    // <view GetEditMenuIconPosFrame>
     // GetEditMenuIconPos's stack frame (some of it): the icons' x for a six-icon and a five-icon menu (from gp - 0x76F0 and - 0x76E8), and the one used (from gp - 0x76E0, overwritten by the layout for the menu's count).
     struct GetEditMenuIconPosFrame
     {
@@ -18628,9 +17205,7 @@ namespace dc::decomp
     static_assert(offsetof(GetEditMenuIconPosFrame, sixXs) == 0x38);
     static_assert(offsetof(GetEditMenuIconPosFrame, fiveXs) == 0x40);
     static_assert(offsetof(GetEditMenuIconPosFrame, iconXs) == 0x48);
-    // </view GetEditMenuIconPosFrame>
 
-    // <view CheckPartsFrame>
     // CEditArea::CheckParts's stack frame (some of it): the four neighbouring cells' part extras (GetPartsExtra: x + 1, x - 1, z - 1, z + 1), checked in turn.
     struct CheckPartsFrame
     {
@@ -18639,9 +17214,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CheckPartsFrame) == 0xC0);
     static_assert(offsetof(CheckPartsFrame, neighbourExtras) == 0xB0);
-    // </view CheckPartsFrame>
 
-    // <view RequestCheckFrame>
     // CEditGround::RequestCheck's stack frame (some of it): the placed parts listed by part number (24 lists of 64, cleared first) and each list's count.
     struct RequestCheckFrame
     {
@@ -18652,9 +17225,7 @@ namespace dc::decomp
     static_assert(sizeof(RequestCheckFrame) == 0x1890);
     static_assert(offsetof(RequestCheckFrame, partsByNo) == 0x30);
     static_assert(offsetof(RequestCheckFrame, counts) == 0x1830);
-    // </view RequestCheckFrame>
 
-    // <view NornRequestFrame>
     // CEditGround::NornRequest's stack frame (some of it): the parts in the area's rectangle (GetPartsRect's int *, up to 256).
     struct NornRequestFrame
     {
@@ -18663,9 +17234,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(NornRequestFrame) == 0x470);
     static_assert(offsetof(NornRequestFrame, parts) == 0x70);
-    // </view NornRequestFrame>
 
-    // <view MatatagiRequestFrame>
     // CEditGround::MatatagiRequest's stack frame (some of it): two lists of the parts in a rectangle (GetPartsRect's int *, up to 256 each).
     struct MatatagiRequestFrame
     {
@@ -18677,9 +17246,7 @@ namespace dc::decomp
     static_assert(sizeof(MatatagiRequestFrame) == 0x8A0);
     static_assert(offsetof(MatatagiRequestFrame, parts) == 0x40);
     static_assert(offsetof(MatatagiRequestFrame, parts2) == 0x4A0);
-    // </view MatatagiRequestFrame>
 
-    // <view CheckPartsRectFrame>
     // CEditGround::CheckPartsRect's stack frame (some of it): the parts in the rectangle (GetPartsRect's int *, up to 256).
     struct CheckPartsRectFrame
     {
@@ -18688,9 +17255,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CheckPartsRectFrame) == 0x430);
     static_assert(offsetof(CheckPartsRectFrame, parts) == 0x30);
-    // </view CheckPartsRectFrame>
 
-    // <view LoadMapObjectFrame>
     // LoadMapObject's stack frame (some of it): the part's four LOD frames (LoadMDSFileLOD fills them; each gets the frame attributes, then CObjectFrame::SetFrame).
     struct LoadMapObjectFrame
     {
@@ -18699,9 +17264,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(LoadMapObjectFrame) == 0x80);
     static_assert(offsetof(LoadMapObjectFrame, lodFrames) == 0x70);
-    // </view LoadMapObjectFrame>
 
-    // <view DngActiveWeaponTextureCopyFrame>
     // DngActiveWeaponTextureCopy's stack frame (some of it): the three icon slots' x and y (copied from the weapon texture positions) and the three item numbers drawn there (the weapon, the default weapon + 1, the default weapon).
     struct DngActiveWeaponTextureCopyFrame
     {
@@ -18714,9 +17277,7 @@ namespace dc::decomp
     static_assert(sizeof(DngActiveWeaponTextureCopyFrame) == 0x40);
     static_assert(offsetof(DngActiveWeaponTextureCopyFrame, slotPos) == 0x28);
     static_assert(offsetof(DngActiveWeaponTextureCopyFrame, items) == 0x38);
-    // </view DngActiveWeaponTextureCopyFrame>
 
-    // <view MainMenuRightHelpWinLangFrame>
     // GetMainMenuRightHelpWinLangOffset's stack frame (some of it): the right help window's four offsets for each of the seven languages (copied from 0x2954F0), the menu language's row handed back.
     struct MainMenuRightHelpWinLangFrame
     {
@@ -18725,9 +17286,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MainMenuRightHelpWinLangFrame) == 0xC0);
     static_assert(offsetof(MainMenuRightHelpWinLangFrame, langOffsets) == 0x50);
-    // </view MainMenuRightHelpWinLangFrame>
 
-    // <view SaveMenuTextureEnterFrame>
     // SaveMenuTextureEnter's stack frame (some of it): the four card slots' texture names (copied from 0x294010) and the three parts' pack file look-ups (copied from 0x294020).
     struct SaveMenuTextureEnterFrame
     {
@@ -18739,9 +17298,7 @@ namespace dc::decomp
     static_assert(sizeof(SaveMenuTextureEnterFrame) == 0xC0);
     static_assert(offsetof(SaveMenuTextureEnterFrame, slotTexNames) == 0x80);
     static_assert(offsetof(SaveMenuTextureEnterFrame, parts) == 0x90);
-    // </view SaveMenuTextureEnterFrame>
 
-    // <view MGClipBoxFrame>
     // MGClipBox(CBoxVu0 *)'s stack frame (some of it): the box's eight corners built one at a time (each axis from one of its two ends by the corner's bits, w 1.0) for MGClipVertex, and the two ends.
     struct MGClipBoxFrame
     {
@@ -18753,9 +17310,7 @@ namespace dc::decomp
     static_assert(sizeof(MGClipBoxFrame) == 0xC0);
     static_assert(offsetof(MGClipBoxFrame, corners) == 0x30);
     static_assert(offsetof(MGClipBoxFrame, ends) == 0xB0);
-    // </view MGClipBoxFrame>
 
-    // <view OpSetVolPanSEFrame>
     // OpSetVolPanSE(float *, float, float, int, int, int)'s stack frame (some of it): the effect's volume and pan from its position (SndGetVolPan's outputs).
     struct OpSetVolPanSEFrame
     {
@@ -18766,9 +17321,7 @@ namespace dc::decomp
     static_assert(sizeof(OpSetVolPanSEFrame) == 0x60);
     static_assert(offsetof(OpSetVolPanSEFrame, volume) == 0x58);
     static_assert(offsetof(OpSetVolPanSEFrame, pan) == 0x5C);
-    // </view OpSetVolPanSEFrame>
 
-    // <view OpPlayVolPanSEFrame>
     // OpPlayVolPanSE(float *, float, float, int, int, int)'s stack frame (some of it): the effect's volume and pan from its position (SndGetVolPan's outputs).
     struct OpPlayVolPanSEFrame
     {
@@ -18779,9 +17332,7 @@ namespace dc::decomp
     static_assert(sizeof(OpPlayVolPanSEFrame) == 0x70);
     static_assert(offsetof(OpPlayVolPanSEFrame, volume) == 0x68);
     static_assert(offsetof(OpPlayVolPanSEFrame, pan) == 0x6C);
-    // </view OpPlayVolPanSEFrame>
 
-    // <view SetNpcPlightFrame>
     // _SET_NPC_PLIGHT(RS_STACKDATA *, int)'s stack frame: the villager's position (GetPosition) and the script's five floats, handed to CCharacter::SetPointLight.
     struct SetNpcPlightFrame
     {
@@ -18793,9 +17344,7 @@ namespace dc::decomp
     static_assert(sizeof(SetNpcPlightFrame) == 0x60);
     static_assert(offsetof(SetNpcPlightFrame, pos) == 0x30);
     static_assert(offsetof(SetNpcPlightFrame, args) == 0x40);
-    // </view SetNpcPlightFrame>
 
-    // <view SetFollowCameraFrame>
     // _SET_FOLLOW_CAMERA(RS_STACKDATA *, int)'s stack frame: the script's four floats, the followed character's position and the rotation made the world's.
     struct SetFollowCameraFrame
     {
@@ -18809,9 +17358,7 @@ namespace dc::decomp
     static_assert(offsetof(SetFollowCameraFrame, args) == 0x40);
     static_assert(offsetof(SetFollowCameraFrame, pos) == 0x60);
     static_assert(offsetof(SetFollowCameraFrame, rot) == 0x70);
-    // </view SetFollowCameraFrame>
 
-    // <view SetFrameAttrFrame>
     // SetFrameAttr(CFrame *, int)'s stack frame (some of it): the two letters read from the frame's name, made upper case, that pick the attributes.
     struct SetFrameAttrFrame
     {
@@ -18820,9 +17367,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetFrameAttrFrame) == 0x40);
     static_assert(offsetof(SetFrameAttrFrame, code) == 0x3C);
-    // </view SetFrameAttrFrame>
 
-    // <view CameraAutoMoveFrame>
     // CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float)'s stack frame (some of it): the camera's reference and the way from it to the point.
     struct CameraAutoMoveFrame
     {
@@ -18833,9 +17378,7 @@ namespace dc::decomp
     static_assert(sizeof(CameraAutoMoveFrame) == 0x60);
     static_assert(offsetof(CameraAutoMoveFrame, ref) == 0x40);
     static_assert(offsetof(CameraAutoMoveFrame, toPoint) == 0x50);
-    // </view CameraAutoMoveFrame>
 
-    // <view SetSoundFileFrame>
     // SetSoundFile(int, unsigned int *, char *)'s stack frame (some of it): the info file's name, the sound set's info LoadSoundInfo fills, and the file's size.
     struct SetSoundFileFrame
     {
@@ -18849,9 +17392,7 @@ namespace dc::decomp
     static_assert(offsetof(SetSoundFileFrame, infoName) == 0x40);
     static_assert(offsetof(SetSoundFileFrame, info) == 0x80);
     static_assert(offsetof(SetSoundFileFrame, infoSize) == 0x9C);
-    // </view SetSoundFileFrame>
 
-    // <view EnterIMGFileFrame>
     // CTextureManager::EnterIMGFile(unsigned char *, int, int, int)'s stack frame (some of it): a picture's mipmap levels' pixels.
     struct EnterIMGFileFrame
     {
@@ -18860,9 +17401,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EnterIMGFileFrame) == 0xE0);
     static_assert(offsetof(EnterIMGFileFrame, mipImages) == 0xD0);
-    // </view EnterIMGFileFrame>
 
-    // <view LoadTextureBlockEXFrame>
     // CTextureManager::LoadTextureBlockEX(int, LOADTEXTURE_INFO2 *)'s stack frame (some of it): a dummy texture's size and kind, read from its file name (GetDummyInfo).
     struct LoadTextureBlockEXFrame
     {
@@ -18875,9 +17414,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadTextureBlockEXFrame, dummyWidth) == 0xD4);
     static_assert(offsetof(LoadTextureBlockEXFrame, dummyHeight) == 0xD8);
     static_assert(offsetof(LoadTextureBlockEXFrame, dummyKind) == 0xDC);
-    // </view LoadTextureBlockEXFrame>
 
-    // <view LoadTextureBlockFrame>
     // CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO *, unsigned int *)'s stack frame (some of it): a dummy texture's size and kind, read from its file name (GetDummyInfo).
     struct LoadTextureBlockFrame
     {
@@ -18890,9 +17427,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadTextureBlockFrame, dummyWidth) == 0xE4);
     static_assert(offsetof(LoadTextureBlockFrame, dummyHeight) == 0xE8);
     static_assert(offsetof(LoadTextureBlockFrame, dummyKind) == 0xEC);
-    // </view LoadTextureBlockFrame>
 
-    // <view LoadTextureBlock2Frame>
     // CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO2 *)'s stack frame (some of it): a dummy texture's size and kind, read from its file name (GetDummyInfo).
     struct LoadTextureBlock2Frame
     {
@@ -18905,9 +17440,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadTextureBlock2Frame, dummyWidth) == 0xD4);
     static_assert(offsetof(LoadTextureBlock2Frame, dummyHeight) == 0xD8);
     static_assert(offsetof(LoadTextureBlock2Frame, dummyKind) == 0xDC);
-    // </view LoadTextureBlock2Frame>
 
-    // <view CreateCollisionMDTFrame>
     // CreateCollisionMDT(unsigned int *, CDataAlloc2<1> *)'s stack frame (some of it): where the MDT's records and polygons are.
     struct CreateCollisionMDTFrame
     {
@@ -18920,9 +17453,7 @@ namespace dc::decomp
     static_assert(sizeof(CreateCollisionMDTFrame) == 0xC0);
     static_assert(offsetof(CreateCollisionMDTFrame, recordTable) == 0xA0);
     static_assert(offsetof(CreateCollisionMDTFrame, polygons) == 0xB0);
-    // </view CreateCollisionMDTFrame>
 
-    // <view ReadInfoFrame>
     // ReadInfo(CCharacter *, ...)'s stack frame (some of it): the info file's 16 argument buffers and their list, the file's size and the command found.
     struct ReadInfoFrame
     {
@@ -18938,9 +17469,7 @@ namespace dc::decomp
     static_assert(offsetof(ReadInfoFrame, args) == 0x1020);
     static_assert(offsetof(ReadInfoFrame, fileSize) == 0x1078);
     static_assert(offsetof(ReadInfoFrame, command) == 0x107C);
-    // </view ReadInfoFrame>
 
-    // <view WeaponLevelUpValueCalcFrame>
     // WeaponLevelUpValueCalc(WEAPON_HAVE *, WEAPON_HAVE *, int, int)'s stack frame (some of it): the weapon's attachments summed.
     struct WeaponLevelUpValueCalcFrame
     {
@@ -18949,9 +17478,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(WeaponLevelUpValueCalcFrame) == 0xC0);
     static_assert(offsetof(WeaponLevelUpValueCalcFrame, total) == 0xA0);
-    // </view WeaponLevelUpValueCalcFrame>
 
-    // <view MonstorSoundCheckFrame>
     // CMonstorUnit::SoundCheck()'s stack frame (some of it): the monster's position and its sounds' volume and pan.
     struct MonstorSoundCheckFrame
     {
@@ -18968,9 +17495,7 @@ namespace dc::decomp
     static_assert(offsetof(MonstorSoundCheckFrame, pan) == 0x64);
     static_assert(offsetof(MonstorSoundCheckFrame, volume2) == 0x68);
     static_assert(offsetof(MonstorSoundCheckFrame, pan2) == 0x6C);
-    // </view MonstorSoundCheckFrame>
 
-    // <view SetBGMFileFrame>
     // SetBGMFile(int, unsigned int *, char *)'s stack frame (some of it): the info file's name, the music's info LoadSoundInfo fills, and the file's size (SetSoundFile's layout).
     struct SetBGMFileFrame
     {
@@ -18984,9 +17509,7 @@ namespace dc::decomp
     static_assert(offsetof(SetBGMFileFrame, infoName) == 0x40);
     static_assert(offsetof(SetBGMFileFrame, info) == 0x80);
     static_assert(offsetof(SetBGMFileFrame, infoSize) == 0x9C);
-    // </view SetBGMFileFrame>
 
-    // <view SetBattleStyleFrame>
     // SetBattleStyle(int, int)'s stack frame (some of it): the battle music mix's two levels.
     struct SetBattleStyleFrame
     {
@@ -18997,9 +17520,7 @@ namespace dc::decomp
     static_assert(sizeof(SetBattleStyleFrame) == 0x90);
     static_assert(offsetof(SetBattleStyleFrame, music) == 0x88);
     static_assert(offsetof(SetBattleStyleFrame, ambience) == 0x8C);
-    // </view SetBattleStyleFrame>
 
-    // <view SetupEventFrame>
     // CDungeonEventMan::SetupEvent(CDungeonMap *, int)'s stack frame (some of it): the cell's part looked up.
     struct SetupEventFrame
     {
@@ -19009,9 +17530,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetupEventFrame) == 0xB0);
     static_assert(offsetof(SetupEventFrame, part) == 0xA0);
-    // </view SetupEventFrame>
 
-    // <view SetReverbFrame>
     // CSound::SetReverb(int, int, int)'s stack frame (some of it): the reverb's settings for sceSdRemote's SetEffectAttr.
     struct SetReverbFrame
     {
@@ -19021,9 +17540,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetReverbFrame) == 0x60);
     static_assert(offsetof(SetReverbFrame, attr) == 0x40);
-    // </view SetReverbFrame>
 
-    // <view SetSpuFrame>
     // set_spu(int, int, int, int)'s stack frame (some of it): each core's reverb settings for sceSdRemote's SetEffectAttr.
     struct SetSpuFrame
     {
@@ -19033,9 +17550,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetSpuFrame) == 0x50);
     static_assert(offsetof(SetSpuFrame, attr) == 0x30);
-    // </view SetSpuFrame>
 
-    // <view CDReadFrame>
     // CDRead(char *, unsigned int *, int *)'s stack frame (some of it): the read's mode for sceCdRead.
     struct CDReadFrame
     {
@@ -19044,9 +17559,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CDReadFrame) == 0x50);
     static_assert(offsetof(CDReadFrame, mode) == 0x4C);
-    // </view CDReadFrame>
 
-    // <view GetPackFileExtFrame>
     // GetPackFileExt(unsigned int *, char *, unsigned int **, int, int *, char **)'s stack frame (some of it): a pack entry's size and name (GetPackFile(pack, i, &name, &size)'s outputs).
     struct GetPackFileExtFrame
     {
@@ -19057,9 +17570,7 @@ namespace dc::decomp
     static_assert(sizeof(GetPackFileExtFrame) == 0xB0);
     static_assert(offsetof(GetPackFileExtFrame, size) == 0xA8);
     static_assert(offsetof(GetPackFileExtFrame, name) == 0xAC);
-    // </view GetPackFileExtFrame>
 
-    // <view RandomItemCheckPositionFrame>
     // CRandomItem::CheckPosition()'s stack frame (some of it): the player's place, and item i's kind and number slots kept across calls.
     struct RandomItemCheckPositionFrame
     {
@@ -19074,9 +17585,7 @@ namespace dc::decomp
     static_assert(offsetof(RandomItemCheckPositionFrame, itemNoSlot) == 0xA0);
     static_assert(offsetof(RandomItemCheckPositionFrame, kindSlot) == 0xB0);
     static_assert(offsetof(RandomItemCheckPositionFrame, playerPos) == 0xC0);
-    // </view RandomItemCheckPositionFrame>
 
-    // <view EditAreaSetMapPartsFrame>
     // CEditArea::SetMapParts(int, CMapParts *, float, float, float, int)'s stack frame (some of it): the part's width and its place's cell.
     struct EditAreaSetMapPartsFrame
     {
@@ -19088,9 +17597,7 @@ namespace dc::decomp
     static_assert(sizeof(EditAreaSetMapPartsFrame) == 0xD0);
     static_assert(offsetof(EditAreaSetMapPartsFrame, width) == 0xBC);
     static_assert(offsetof(EditAreaSetMapPartsFrame, pos) == 0xC0);
-    // </view EditAreaSetMapPartsFrame>
 
-    // <view WeaponLevelUpEffectLoadFrame>
     // CWeaponLevelUp::CMenuEffectDataLoad(...)'s stack frame (some of it): the loaded file's size.
     struct WeaponLevelUpEffectLoadFrame
     {
@@ -19099,9 +17606,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(WeaponLevelUpEffectLoadFrame) == 0xF0);
     static_assert(offsetof(WeaponLevelUpEffectLoadFrame, fileSize) == 0xEC);
-    // </view WeaponLevelUpEffectLoadFrame>
 
-    // <view GetPieroItemScriptFrame>
     // _GET_PIERO_ITEM(RS_STACKDATA *, int)'s stack frame (some of it): the clown's two picks (GetPieroItem's outputs), each set to a script variable.
     struct GetPieroItemScriptFrame
     {
@@ -19112,9 +17617,7 @@ namespace dc::decomp
     static_assert(sizeof(GetPieroItemScriptFrame) == 0x30);
     static_assert(offsetof(GetPieroItemScriptFrame, item0) == 0x28);
     static_assert(offsetof(GetPieroItemScriptFrame, item1) == 0x2C);
-    // </view GetPieroItemScriptFrame>
 
-    // <view LoadCharaTextureScriptFrame>
     // _LOAD_CHARA_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadCharaTextureScriptFrame
     {
@@ -19125,9 +17628,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadCharaTextureScriptFrame) == 0x160);
     static_assert(offsetof(LoadCharaTextureScriptFrame, textures) == 0x90);
     static_assert(offsetof(LoadCharaTextureScriptFrame, fileSize) == 0x15C);
-    // </view LoadCharaTextureScriptFrame>
 
-    // <view LoadTextureScriptFrame>
     // _LOAD_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadTextureScriptFrame
     {
@@ -19138,9 +17639,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadTextureScriptFrame) == 0x150);
     static_assert(offsetof(LoadTextureScriptFrame, textures) == 0x80);
     static_assert(offsetof(LoadTextureScriptFrame, fileSize) == 0x14C);
-    // </view LoadTextureScriptFrame>
 
-    // <view LoadSpriteTextureScriptFrame>
     // _LOAD_SPRITE_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadSpriteTextureScriptFrame
     {
@@ -19151,9 +17650,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadSpriteTextureScriptFrame) == 0x140);
     static_assert(offsetof(LoadSpriteTextureScriptFrame, textures) == 0x70);
     static_assert(offsetof(LoadSpriteTextureScriptFrame, fileSize) == 0x13C);
-    // </view LoadSpriteTextureScriptFrame>
 
-    // <view LoadBgSpriteTextureScriptFrame>
     // _LOAD_BG_SPRITE_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadBgSpriteTextureScriptFrame
     {
@@ -19164,9 +17661,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadBgSpriteTextureScriptFrame) == 0x140);
     static_assert(offsetof(LoadBgSpriteTextureScriptFrame, textures) == 0x70);
     static_assert(offsetof(LoadBgSpriteTextureScriptFrame, fileSize) == 0x13C);
-    // </view LoadBgSpriteTextureScriptFrame>
 
-    // <view GetCharaTalkPosScriptFrame>
     // _GET_CHARA_TALK_POS(RS_STACKDATA *, int)'s stack frame (some of it): the character's place on the screen.
     struct GetCharaTalkPosScriptFrame
     {
@@ -19175,9 +17670,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetCharaTalkPosScriptFrame) == 0x30);
     static_assert(offsetof(GetCharaTalkPosScriptFrame, screenPos) == 0x28);
-    // </view GetCharaTalkPosScriptFrame>
 
-    // <view GetNpcTalkPosScriptFrame>
     // _GET_NPC_TALK_POS(RS_STACKDATA *, int)'s stack frame (some of it): the villager's place on the screen.
     struct GetNpcTalkPosScriptFrame
     {
@@ -19186,9 +17679,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetNpcTalkPosScriptFrame) == 0x40);
     static_assert(offsetof(GetNpcTalkPosScriptFrame, screenPos) == 0x38);
-    // </view GetNpcTalkPosScriptFrame>
 
-    // <view LoadItemFileScriptFrame>
     // _LOAD_ITEM_FILE(RS_STACKDATA *, int)'s stack frame (some of it): the item's file paths (EdGetItemFile, BtGetItemNamePath's) and the loaded file's size.
     struct LoadItemFileScriptFrame
     {
@@ -19202,9 +17693,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadItemFileScriptFrame, mdsPath) == 0x20);
     static_assert(offsetof(LoadItemFileScriptFrame, imgPath) == 0xA0);
     static_assert(offsetof(LoadItemFileScriptFrame, imgSize) == 0x12C);
-    // </view LoadItemFileScriptFrame>
 
-    // <view SetSpecialSeVolScriptFrame>
     // _SET_SPECIAL_SE_VOL(RS_STACKDATA *, int)'s stack frame (some of it): the character's place and the sound's volume and pan from it.
     struct SetSpecialSeVolScriptFrame
     {
@@ -19218,9 +17707,7 @@ namespace dc::decomp
     static_assert(offsetof(SetSpecialSeVolScriptFrame, pos) == 0x40);
     static_assert(offsetof(SetSpecialSeVolScriptFrame, volume) == 0x58);
     static_assert(offsetof(SetSpecialSeVolScriptFrame, pan) == 0x5C);
-    // </view SetSpecialSeVolScriptFrame>
 
-    // <view ChkMoveInfoScriptFrame>
     // _CHK_MOVE_INFO(RS_STACKDATA *, int)'s stack frame (some of it): the monster's place and the script's offset from it.
     struct ChkMoveInfoScriptFrame
     {
@@ -19231,9 +17718,7 @@ namespace dc::decomp
     static_assert(sizeof(ChkMoveInfoScriptFrame) == 0x60);
     static_assert(offsetof(ChkMoveInfoScriptFrame, pos) == 0x40);
     static_assert(offsetof(ChkMoveInfoScriptFrame, offset) == 0x50);
-    // </view ChkMoveInfoScriptFrame>
 
-    // <view EdSetSoundSrcVolFrame>
     // EdSetSoundSrcVol(float, CMapParts **, int, float *, float *)'s stack frame (some of it): the two kinds of sound source's volume and pan (SndGetVolPan's outputs), each kept in the source's volumes.
     struct EdSetSoundSrcVolFrame
     {
@@ -19248,9 +17733,7 @@ namespace dc::decomp
     static_assert(offsetof(EdSetSoundSrcVolFrame, pan) == 0xF4);
     static_assert(offsetof(EdSetSoundSrcVolFrame, volume2) == 0xF8);
     static_assert(offsetof(EdSetSoundSrcVolFrame, pan2) == 0xFC);
-    // </view EdSetSoundSrcVolFrame>
 
-    // <view SndSePlayAtFrame>
     // SndSePlay(int, float *, float, float, float)'s stack frame (some of it): the effect's volume and pan from its place (SndGetVolPan's outputs).
     struct SndSePlayAtFrame
     {
@@ -19261,9 +17744,7 @@ namespace dc::decomp
     static_assert(sizeof(SndSePlayAtFrame) == 0x30);
     static_assert(offsetof(SndSePlayAtFrame, volume) == 0x28);
     static_assert(offsetof(SndSePlayAtFrame, pan) == 0x2C);
-    // </view SndSePlayAtFrame>
 
-    // <view SndPlayFootSoundFrame>
     // SndPlayFootSound(int, int, float *)'s stack frame (some of it): the step's volume and pan from its place (SndGetVolPan's outputs).
     struct SndPlayFootSoundFrame
     {
@@ -19274,9 +17755,7 @@ namespace dc::decomp
     static_assert(sizeof(SndPlayFootSoundFrame) == 0x30);
     static_assert(offsetof(SndPlayFootSoundFrame, volume) == 0x28);
     static_assert(offsetof(SndPlayFootSoundFrame, pan) == 0x2C);
-    // </view SndPlayFootSoundFrame>
 
-    // <view AttachMentValuePlusFrame>
     // AttachMentValuePlus(ATTACH_LIST *, ATTACH_LIST *, float)'s stack frame (some of it): the four values' caps.
     struct AttachMentValuePlusFrame
     {
@@ -19285,9 +17764,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(AttachMentValuePlusFrame) == 0x80);
     static_assert(offsetof(AttachMentValuePlusFrame, caps) == 0x70);
-    // </view AttachMentValuePlusFrame>
 
-    // <view NowWeaponStatusValueFrame>
     // NowWeaponStatusValue(WEAPON_HAVE *)'s stack frame (some of it): the weapon's build-up count.
     struct NowWeaponStatusValueFrame
     {
@@ -19296,9 +17773,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(NowWeaponStatusValueFrame) == 0x50);
     static_assert(offsetof(NowWeaponStatusValueFrame, buildUpCount) == 0x4C);
-    // </view NowWeaponStatusValueFrame>
 
-    // <view CommandModelFrame>
     // CommandMODEL(void **)'s stack frame (some of it): the MDT and double-buffer name lists LoadMDSFile gets.
     struct CommandModelFrame
     {
@@ -19309,9 +17784,7 @@ namespace dc::decomp
     static_assert(sizeof(CommandModelFrame) == 0x90);
     static_assert(offsetof(CommandModelFrame, mdtNames) == 0x30);
     static_assert(offsetof(CommandModelFrame, dbuffNames) == 0x60);
-    // </view CommandModelFrame>
 
-    // <view CommandIMGEndFrame>
     // CommandIMG_END(void **)'s stack frame (some of it): the texture list for CTextureManager::LoadTextureBlockEX.
     struct CommandIMGEndFrame
     {
@@ -19320,9 +17793,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CommandIMGEndFrame) == 0x4C);
     static_assert(offsetof(CommandIMGEndFrame, textures) == 0x10);
-    // </view CommandIMGEndFrame>
 
-    // <view CommandIMGFrame>
     // CommandIMG(void **)'s stack frame (some of it): the picture file's size.
     struct CommandIMGFrame
     {
@@ -19331,9 +17802,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CommandIMGFrame) == 0x40);
     static_assert(offsetof(CommandIMGFrame, fileSize) == 0x3C);
-    // </view CommandIMGFrame>
 
-    // <view CharaChangeInitToGL2Frame>
     // CharaChangeInitToGL2(int)'s stack frame (some of it): the loaded file's size.
     struct CharaChangeInitToGL2Frame
     {
@@ -19342,9 +17811,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaChangeInitToGL2Frame) == 0x20);
     static_assert(offsetof(CharaChangeInitToGL2Frame, fileSize) == 0x1C);
-    // </view CharaChangeInitToGL2Frame>
 
-    // <view ShopPersonBuildFrame>
     // ShopPersonBuild(int, int)'s stack frame (some of it): the second shop buffer's size.
     struct ShopPersonBuildFrame
     {
@@ -19353,9 +17820,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ShopPersonBuildFrame) == 0xE0);
     static_assert(offsetof(ShopPersonBuildFrame, buffer2Size) == 0xDC);
-    // </view ShopPersonBuildFrame>
 
-    // <view ShotCheckCollisionFrame>
     // checkCollision(float *, float *, float *, int, float)'s stack frame (some of it): the hit monster's mimic state.
     struct ShotCheckCollisionFrame
     {
@@ -19365,9 +17830,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ShotCheckCollisionFrame) == 0xC0);
     static_assert(offsetof(ShotCheckCollisionFrame, mimicState) == 0xB0);
-    // </view ShotCheckCollisionFrame>
 
-    // <view GotoUseItemScriptFrame>
     // _GOTO_USE_ITEM(RS_STACKDATA *, int)'s stack frame (some of it): the items to choose from.
     struct GotoUseItemScriptFrame
     {
@@ -19376,9 +17839,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GotoUseItemScriptFrame) == 0xC0);
     static_assert(offsetof(GotoUseItemScriptFrame, items) == 0x40);
-    // </view GotoUseItemScriptFrame>
 
-    // <view EditInLoadDataFrame>
     // The interior's LoadData stack frame (some of it): a part's frames gathered for its effects.
     struct EditInLoadDataFrame
     {
@@ -19388,9 +17849,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EditInLoadDataFrame) == 0x180);
     static_assert(offsetof(EditInLoadDataFrame, frames) == 0x150);
-    // </view EditInLoadDataFrame>
 
-    // <view AnalyzeBarDrawFrame>
     // AnalyzeBarDraw's stack frame (some of it): the analysis bars' per cents and lengths.
     struct AnalyzeBarDrawFrame
     {
@@ -19403,9 +17862,7 @@ namespace dc::decomp
     static_assert(sizeof(AnalyzeBarDrawFrame) == 0x160);
     static_assert(offsetof(AnalyzeBarDrawFrame, percents) == 0x140);
     static_assert(offsetof(AnalyzeBarDrawFrame, lengths) == 0x150);
-    // </view AnalyzeBarDrawFrame>
 
-    // <view GetMesLenSystemFrame>
     // ClsMes::GetMesLen_system(int)'s stack frame (some of it): the text's two lines' lengths (the longer is returned).
     struct GetMesLenSystemFrame
     {
@@ -19414,9 +17871,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetMesLenSystemFrame) == 0x50);
     static_assert(offsetof(GetMesLenSystemFrame, lineLens) == 0x48);
-    // </view GetMesLenSystemFrame>
 
-    // <view GetMesWidthSystemFrame>
     // ClsMes::GetMesWidth_system(int)'s stack frame (some of it): the text's two lines' widths (the wider is returned).
     struct GetMesWidthSystemFrame
     {
@@ -19425,9 +17880,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(GetMesWidthSystemFrame) == 0x50);
     static_assert(offsetof(GetMesWidthSystemFrame, lineWidths) == 0x48);
-    // </view GetMesWidthSystemFrame>
 
-    // <view LoadBaseTextureFrame>
     // LoadBaseTexture()'s stack frame (some of it): the dungeon's base texture list for CTextureManager::LoadTextureBlock.
     struct LoadBaseTextureFrame
     {
@@ -19437,9 +17890,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(LoadBaseTextureFrame) == 0x4D0);
     static_assert(offsetof(LoadBaseTextureFrame, textures) == 0x40);
-    // </view LoadBaseTextureFrame>
 
-    // <view LoadTempTextureFrame>
     // LoadTempTexture(char **, int, char *)'s stack frame (some of it): the texture list for CTextureManager::LoadTextureBlockEX.
     struct LoadTempTextureFrame
     {
@@ -19449,9 +17900,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(LoadTempTextureFrame) == 0xC0);
     static_assert(offsetof(LoadTempTextureFrame, textures) == 0x60);
-    // </view LoadTempTextureFrame>
 
-    // <view PickUpNearPolyFrame>
     // CFrame::PickUpNearPoly(CCPoly *, const CBoxVu0 &)'s stack frame (some of it): the box and its eight corners.
     struct PickUpNearPolyFrame
     {
@@ -19463,9 +17912,7 @@ namespace dc::decomp
     static_assert(sizeof(PickUpNearPolyFrame) == 0x1C0);
     static_assert(offsetof(PickUpNearPolyFrame, corners) == 0x60);
     static_assert(offsetof(PickUpNearPolyFrame, box) == 0x1A0);
-    // </view PickUpNearPolyFrame>
 
-    // <view FishingPickUpPolyFrame>
     // FishingPickUpPoly(CCPoly *)'s stack frame (some of it): the box and its eight corners.
     struct FishingPickUpPolyFrame
     {
@@ -19476,9 +17923,7 @@ namespace dc::decomp
     static_assert(sizeof(FishingPickUpPolyFrame) == 0xF0);
     static_assert(offsetof(FishingPickUpPolyFrame, corners) == 0x50);
     static_assert(offsetof(FishingPickUpPolyFrame, box) == 0xD0);
-    // </view FishingPickUpPolyFrame>
 
-    // <view SetCollisionDataFrame>
     // setCollisionData(CDungeonMap *, CCPoly *, float *, float, float)'s stack frame (some of it): the neighbouring cells' steps.
     struct SetCollisionDataFrame
     {
@@ -19487,9 +17932,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(SetCollisionDataFrame) == 0xF0);
     static_assert(offsetof(SetCollisionDataFrame, steps) == 0xB0);
-    // </view SetCollisionDataFrame>
 
-    // <view LoadPTSInfoFrame>
     // LoadPTS(CMapParts *, MAP_PARTS_INFO *, ...)'s stack frame (some of it): the part's model names and its frames.
     struct LoadPTSInfoFrame
     {
@@ -19502,9 +17945,7 @@ namespace dc::decomp
     static_assert(sizeof(LoadPTSInfoFrame) == 0x80);
     static_assert(offsetof(LoadPTSInfoFrame, names) == 0x20);
     static_assert(offsetof(LoadPTSInfoFrame, frames) == 0x50);
-    // </view LoadPTSInfoFrame>
 
-    // <view EdDMoveCharaFrame>
     // EdDMoveChara(CCharacter *, CCamera *)'s stack frame (some of it): the debug box's eight corners and its extents.
     struct EdDMoveCharaFrame
     {
@@ -19518,9 +17959,7 @@ namespace dc::decomp
     static_assert(offsetof(EdDMoveCharaFrame, corners) == 0xF0);
     static_assert(offsetof(EdDMoveCharaFrame, xzRange) == 0x320);
     static_assert(offsetof(EdDMoveCharaFrame, yRange) == 0x328);
-    // </view EdDMoveCharaFrame>
 
-    // <view ClothSearchCommandFrame>
     // The cloth info file's SearchCommand(input_str &, int *)'s stack frame (some of it): the command word read.
     struct ClothSearchCommandFrame
     {
@@ -19529,9 +17968,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(ClothSearchCommandFrame) == 0x150);
     static_assert(offsetof(ClothSearchCommandFrame, word) == 0x50);
-    // </view ClothSearchCommandFrame>
 
-    // <view InfoSearchCommandFrame>
     // The character info file's SearchCommand(input_str &, int *)'s stack frame (some of it): the command word read.
     struct InfoSearchCommandFrame
     {
@@ -19540,9 +17977,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InfoSearchCommandFrame) == 0x150);
     static_assert(offsetof(InfoSearchCommandFrame, word) == 0x50);
-    // </view InfoSearchCommandFrame>
 
-    // <view DrawBuildUpWeaponSelectFrame>
     // DrawBuildUpWeaponSelect(int, int, int)'s stack frame (some of it): the help window's text scale and offset per menu language.
     struct DrawBuildUpWeaponSelectFrame
     {
@@ -19554,9 +17989,7 @@ namespace dc::decomp
     static_assert(sizeof(DrawBuildUpWeaponSelectFrame) == 0xB0);
     static_assert(offsetof(DrawBuildUpWeaponSelectFrame, scales) == 0x60);
     static_assert(offsetof(DrawBuildUpWeaponSelectFrame, offsets) == 0x98);
-    // </view DrawBuildUpWeaponSelectFrame>
 
-    // <view WeaponNameDrawFrame>
     // WeaponNameDraw(int, int, int)'s stack frame (some of it): the message system's text values and numbers kept across the draw.
     struct WeaponNameDrawFrame
     {
@@ -19567,9 +18000,7 @@ namespace dc::decomp
     static_assert(sizeof(WeaponNameDrawFrame) == 0xC0);
     static_assert(offsetof(WeaponNameDrawFrame, textVars) == 0xA0);
     static_assert(offsetof(WeaponNameDrawFrame, numbers) == 0xB0);
-    // </view WeaponNameDrawFrame>
 
-    // <view MakeFukidashiSubFrame>
     // ClsMes::MakeFukidashi_sub(sceVif1Packet *, int)'s stack frame (some of it): the speech balloon's outline points.
     struct MakeFukidashiSubFrame
     {
@@ -19578,9 +18009,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MakeFukidashiSubFrame) == 0x150);
     static_assert(offsetof(MakeFukidashiSubFrame, points) == 0xE0);
-    // </view MakeFukidashiSubFrame>
 
-    // <view DngStatusInitFrame>
     // CDngStatusData::Initialize()'s stack frame (some of it): the six characters' starting weapons, HP and defense, copied from their tables.
     struct DngStatusInitFrame
     {
@@ -19596,9 +18025,7 @@ namespace dc::decomp
     static_assert(offsetof(DngStatusInitFrame, firstWeapons) == 0x20);
     static_assert(offsetof(DngStatusInitFrame, startHp) == 0x40);
     static_assert(offsetof(DngStatusInitFrame, startDefense) == 0x60);
-    // </view DngStatusInitFrame>
 
-    // <view DrawEscapeItemFrame>
     // DrawEscapeItem(int, int, int)'s stack frame (some of it): the help window's text scale per menu language.
     struct DrawEscapeItemFrame
     {
@@ -19608,9 +18035,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DrawEscapeItemFrame) == 0x80);
     static_assert(offsetof(DrawEscapeItemFrame, helpScales) == 0x60);
-    // </view DrawEscapeItemFrame>
 
-    // <view HelpMsgLangOffsetFrame>
     // GetMainMenuRightHelpMsgLangOffset(int &, int &)'s stack frame (some of it): the main menu's right help message offset per language.
     struct HelpMsgLangOffsetFrame
     {
@@ -19620,9 +18045,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(HelpMsgLangOffsetFrame) == 0x40);
     static_assert(offsetof(HelpMsgLangOffsetFrame, offsets) == 0x30);
-    // </view HelpMsgLangOffsetFrame>
 
-    // <view DrawMainMenuIconFrame>
     // DrawMainMenuIcon(int, int, int, int, int, int)'s stack frame (some of it): the icon's size, plain and selected.
     struct DrawMainMenuIconFrame
     {
@@ -19631,9 +18054,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DrawMainMenuIconFrame) == 0xD0);
     static_assert(offsetof(DrawMainMenuIconFrame, iconSizes) == 0xC8);
-    // </view DrawMainMenuIconFrame>
 
-    // <view StartReadWepMdsFrame>
     // StartReadWepMDS's stack frame (some of it): the weapon model's and its texture's paths, and the six characters' name lists.
     struct StartReadWepMdsFrame
     {
@@ -19650,9 +18071,7 @@ namespace dc::decomp
     static_assert(offsetof(StartReadWepMdsFrame, modelNames) == 0x70);
     static_assert(offsetof(StartReadWepMdsFrame, texturePath) == 0x90);
     static_assert(offsetof(StartReadWepMdsFrame, textureNames) == 0xD0);
-    // </view StartReadWepMdsFrame>
 
-    // <view RushMotionProcessFrame>
     // The title rush's MotionProcess()'s stack frame (some of it): the frame each of the nine actors is placed by, by name.
     struct RushMotionProcessFrame
     {
@@ -19665,9 +18084,7 @@ namespace dc::decomp
     static_assert(sizeof(RushMotionProcessFrame) == 0xC0);
     static_assert(offsetof(RushMotionProcessFrame, frameNames) == 0x60);
     static_assert(offsetof(RushMotionProcessFrame, frameNamesActing) == 0x90);
-    // </view RushMotionProcessFrame>
 
-    // <view DrawMapCheckFrame>
     // DrawMapCheck(int)'s stack frame (some of it): each world map place's check mark offset and the place's screen position.
     struct DrawMapCheckFrame
     {
@@ -19679,9 +18096,7 @@ namespace dc::decomp
     static_assert(sizeof(DrawMapCheckFrame) == 0xA0);
     static_assert(offsetof(DrawMapCheckFrame, markOffsets) == 0x30);
     static_assert(offsetof(DrawMapCheckFrame, screenPos) == 0x98);
-    // </view DrawMapCheckFrame>
 
-    // <view EbSetMotionScriptFrame>
     // The script's _EB_SET_MOTION(RS_STACKDATA *, int)'s stack frame (some of it): the motion list handed to EBSetMotion.
     struct EbSetMotionScriptFrame
     {
@@ -19690,9 +18105,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(EbSetMotionScriptFrame) == 0x250);
     static_assert(offsetof(EbSetMotionScriptFrame, motions) == 0x50);
-    // </view EbSetMotionScriptFrame>
 
-    // <view MoveEditCursorFrame>
     // MoveEditCursor()'s stack frame (some of it): the follow camera's distance and height for each cursor zoom.
     struct MoveEditCursorFrame
     {
@@ -19703,9 +18116,7 @@ namespace dc::decomp
     static_assert(sizeof(MoveEditCursorFrame) == 0x100);
     static_assert(offsetof(MoveEditCursorFrame, zoomDistances) == 0xE0);
     static_assert(offsetof(MoveEditCursorFrame, zoomHeights) == 0xF0);
-    // </view MoveEditCursorFrame>
 
-    // <view EdPartsObjectOnOffFrame>
     // EdPartsObjectOnOff(CMapParts *, EDITPARTS_INFO *, int)'s stack frame (some of it): the part's element object names and the values they are switched to.
     struct EdPartsObjectOnOffFrame
     {
@@ -19719,9 +18130,7 @@ namespace dc::decomp
     static_assert(offsetof(EdPartsObjectOnOffFrame, nameBuffers) == 0x80);
     static_assert(offsetof(EdPartsObjectOnOffFrame, names) == 0x480);
     static_assert(offsetof(EdPartsObjectOnOffFrame, onOffValues) == 0x500);
-    // </view EdPartsObjectOnOffFrame>
 
-    // <view BattleActionDrinkFrame>
     // BattleActionDrink()'s stack frame (some of it): each character's drink motion frame.
     struct BattleActionDrinkFrame
     {
@@ -19731,9 +18140,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BattleActionDrinkFrame) == 0x40);
     static_assert(offsetof(BattleActionDrinkFrame, drinkFrames) == 0x20);
-    // </view BattleActionDrinkFrame>
 
-    // <view BattleActionThlowFrame>
     // BattleActionThlow()'s stack frame (some of it): each character's throw release frame.
     struct BattleActionThlowFrame
     {
@@ -19743,9 +18150,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BattleActionThlowFrame) == 0x80);
     static_assert(offsetof(BattleActionThlowFrame, releaseFrames) == 0x60);
-    // </view BattleActionThlowFrame>
 
-    // <view MakeWeaponNameFrame>
     // makeWeaponName(char *, int)'s stack frame (some of it): each character's weapon name prefix and first weapon.
     struct MakeWeaponNameFrame
     {
@@ -19758,9 +18163,7 @@ namespace dc::decomp
     static_assert(sizeof(MakeWeaponNameFrame) == 0x80);
     static_assert(offsetof(MakeWeaponNameFrame, namePrefixes) == 0x40);
     static_assert(offsetof(MakeWeaponNameFrame, firstWeapons) == 0x60);
-    // </view MakeWeaponNameFrame>
 
-    // <view BtGetWeaponNamePath2Frame>
     // BtGetWeaponNamePath2(char *, char *, int, int)'s stack frame (some of it): each character's weapon path prefix.
     struct BtGetWeaponNamePath2Frame
     {
@@ -19770,9 +18173,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BtGetWeaponNamePath2Frame) == 0x70);
     static_assert(offsetof(BtGetWeaponNamePath2Frame, pathPrefixes) == 0x50);
-    // </view BtGetWeaponNamePath2Frame>
 
-    // <view BtStatusErrStepFrame>
     // BtStatusErrStep()'s stack frame (some of it): each character's ailment hit value height.
     struct BtStatusErrStepFrame
     {
@@ -19782,9 +18183,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BtStatusErrStepFrame) == 0x70);
     static_assert(offsetof(BtStatusErrStepFrame, hitHeights) == 0x50);
-    // </view BtStatusErrStepFrame>
 
-    // <view BtGetTreasureboxSmallInitFrame>
     // BtGetTreasureboxSmall_Init(int)'s stack frame (some of it): each character's treasure box pack name.
     struct BtGetTreasureboxSmallInitFrame
     {
@@ -19794,9 +18193,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BtGetTreasureboxSmallInitFrame) == 0x60);
     static_assert(offsetof(BtGetTreasureboxSmallInitFrame, boxPacks) == 0x40);
-    // </view BtGetTreasureboxSmallInitFrame>
 
-    // <view BtGetTreasureboxBigInitFrame>
     // BtGetTreasureboxBig_Init()'s stack frame (some of it): each character's treasure box pack name.
     struct BtGetTreasureboxBigInitFrame
     {
@@ -19806,9 +18203,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BtGetTreasureboxBigInitFrame) == 0x40);
     static_assert(offsetof(BtGetTreasureboxBigInitFrame, boxPacks) == 0x20);
-    // </view BtGetTreasureboxBigInitFrame>
 
-    // <view DrawThunderFrame>
     // CWeaponElement::Draw_Thunder()'s stack frame (some of it): the bolt's texture cells.
     struct DrawThunderFrame
     {
@@ -19817,9 +18212,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(DrawThunderFrame) == 0x100);
     static_assert(offsetof(DrawThunderFrame, boltCells) == 0xE0);
-    // </view DrawThunderFrame>
 
-    // <view BuildEventDataFrame>
     // CDungeonMap::buildEventData(int, int, int)'s stack frame (some of it): the floor's Atla numbers.
     struct BuildEventDataFrame
     {
@@ -19828,9 +18221,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(BuildEventDataFrame) == 0xE0);
     static_assert(offsetof(BuildEventDataFrame, atlaNos) == 0xC0);
-    // </view BuildEventDataFrame>
 
-    // <view InitClothFrame>
     // InitCloth(CFrameVu1 *, input_str &, CDataAlloc2<1> *)'s stack frame (some of it): the command's argument buffers and the command read.
     struct InitClothFrame
     {
@@ -19844,9 +18235,7 @@ namespace dc::decomp
     static_assert(offsetof(InitClothFrame, argBuffers) == 0x30);
     static_assert(offsetof(InitClothFrame, args) == 0x1030);
     static_assert(offsetof(InitClothFrame, command) == 0x107C);
-    // </view InitClothFrame>
 
-    // <view DrawWaterLingFrame>
     // DrawWaterLing()'s stack frame (some of it): the water ring's four corners and their screen positions.
     struct DrawWaterLingFrame
     {
@@ -19857,9 +18246,7 @@ namespace dc::decomp
     static_assert(sizeof(DrawWaterLingFrame) == 0xE0);
     static_assert(offsetof(DrawWaterLingFrame, corners) == 0x60);
     static_assert(offsetof(DrawWaterLingFrame, screenCorners) == 0xA0);
-    // </view DrawWaterLingFrame>
 
-    // <view OpLoadCharaDataFrame>
     // The opening's LoadCharaData(int, int)'s stack frame (some of it): the characters' files and pack names.
     struct OpLoadCharaDataFrame
     {
@@ -19868,9 +18255,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(OpLoadCharaDataFrame) == 0xA0);
     static_assert(offsetof(OpLoadCharaDataFrame, files) == 0x70);
-    // </view OpLoadCharaDataFrame>
 
-    // <view MajinBeemProcessFrame>
     // The opening's MajinBeemProcess()'s stack frame (some of it): the demon's frames the beam can leave from.
     struct MajinBeemProcessFrame
     {
@@ -19879,9 +18264,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MajinBeemProcessFrame) == 0x80);
     static_assert(offsetof(MajinBeemProcessFrame, beamFrames) == 0x60);
-    // </view MajinBeemProcessFrame>
 
-    // <view InitDancerPosFrame>
     // The opening's InitDancerPos()'s stack frame (some of it): the dancers' places.
     struct InitDancerPosFrame
     {
@@ -19890,9 +18273,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(InitDancerPosFrame) == 0x240);
     static_assert(offsetof(InitDancerPosFrame, places) == 0x10);
-    // </view InitDancerPosFrame>
 
-    // <view DrawTrushItemFrame>
     // DrawTrushItem()'s stack frame (some of it): the items CheckItemThrow found and their counts.
     struct DrawTrushItemFrame
     {
@@ -19905,9 +18286,7 @@ namespace dc::decomp
     static_assert(sizeof(DrawTrushItemFrame) == 0xA0);
     static_assert(offsetof(DrawTrushItemFrame, items) == 0x60);
     static_assert(offsetof(DrawTrushItemFrame, counts) == 0x80);
-    // </view DrawTrushItemFrame>
 
-    // <view DebugItemGetDrawFrame>
     // DebugItemGetDraw()'s stack frame (some of it): each tab's icon texture and its strip's place in it.
     struct DebugItemGetDrawFrame
     {
@@ -19920,7 +18299,5 @@ namespace dc::decomp
     static_assert(sizeof(DebugItemGetDrawFrame) == 0x80);
     static_assert(offsetof(DebugItemGetDrawFrame, pageTextures) == 0x40);
     static_assert(offsetof(DebugItemGetDrawFrame, pageOffsets) == 0x60);
-    // </view DebugItemGetDrawFrame>
 
-    // </views>
 }

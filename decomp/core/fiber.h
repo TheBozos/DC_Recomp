@@ -1,5 +1,5 @@
-// Dark Cloud decompilation: a C++ stack of its own for the decompiled routines a thread runs (decomp/README.md, "The
-// native form"), so that a stop inside one sets the stack aside, its locals and callers with it, and the thread runs on
+// Dark Cloud decompilation: a C++ stack of its own for the decompiled routines a thread runs (decomp/README.md, "How a
+// native routine stops"), so that a stop inside one sets the stack aside, its locals and callers with it, and the thread runs on
 // from there later.
 #pragma once
 

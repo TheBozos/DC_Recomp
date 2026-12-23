@@ -1744,10 +1744,10 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             Float x = Member(FishingRect, corners[0].x, (fishing_rect + i * 4).address);
-            Float f = asFloat(*Pointer<uint32_t>(i * 4 + (frame + 0) + 16));
+            Float f = vector.as<Float>()[i];
             if (x < f)
                 return 1;
-            Float f2 = asFloat(*Pointer<uint32_t>(i * 4 + (frame + 0) + 32));
+            Float f2 = vector2.as<Float>()[i];
             if (x < f2)
                 return 1;
             Float x2 = Member(FishingRect, corners[1].x, uint32_t((fishing_rect + (i * 4 + 16)).address));

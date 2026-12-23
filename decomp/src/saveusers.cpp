@@ -509,7 +509,7 @@ namespace dc::game
         int length = 0;
         for (;;)
         {
-            int text = int16_t(*Pointer<uint16_t>(length * 2 + (chara2 * 22 + (menuLangFlag * 132 + (frame + 0))) + 48));
+            int text = int16_t(values[length + chara2 * 11 + menuLangFlag * 66]);
             if (!text || length >= 10)
                 break;
             loopTurned();
@@ -3593,7 +3593,7 @@ namespace dc::game
             weaponBuildUpList->weaponNo = weaponHave->weaponId + 1;
             int fishMardanGarayanNum = GetFishMardanGarayanNum();
             copyBytes(values, 0x2a21d0, 8);
-            if (fishMardanGarayanNum >= int(*Pointer<uint32_t>((weaponHave->weaponId << 2) + (frame + 0) - 1040)))
+            if (fishMardanGarayanNum >= int(values[weaponHave->weaponId - 278]))
                 weaponBuildUpList->buildable = 1;
         }
         weaponBuildUpList->nextWeaponNo = -1;

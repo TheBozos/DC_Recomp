@@ -88,7 +88,7 @@ namespace dc::game
         SetDataBuffer(MotionData, 7900);
         SetDataBuffer(EdMesBuffer, 13000);
         SetDataBuffer(DataBuffer_2, 1216000);
-        edNPCBuffer().base = (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (dataBuffer().base + dataBuffer().used * 16 + 0x24c300)).address).address).address).address;
+        edNPCBuffer().base = dataBuffer().base + dataBuffer().used * 16 + 13600000;
         edNPCBuffer().size = 326000;
         edNPCBuffer().used = 0;
         SetPacketReadBuffer(30000, 140000);
@@ -906,7 +906,7 @@ namespace dc::game
     DC_FUNCTION(0x125990, "InitializeDataBuffer__Fv", void, InitializeDataBuffer, ())
     {
         dataAllocCount().count = 0;
-        memset(GlobalDataBuffer + dataAllocCount().count * 16, 0, (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + 0x1c6480).address).address).address).address).address).address).address).address).address);
+        memset(GlobalDataBuffer + dataAllocCount().count * 16, 0, 1690000 * 16);
         waterData().base = CDataAlloc_1_1690000_Alloc64(GlobalDataBuffer, 10);
         waterData().size = 10;
         waterData().used = 0;

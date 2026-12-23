@@ -488,7 +488,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x10);
         World &w = world();
         copyBlock(values, AddressOf(UraDungeonMap, gap080[176]), 1008, 16);
-        if (*Pointer<uint32_t>((w.opSceneIndex << 3) + (frame + 0) + 16) == 0x1ddd738)
+        if (values[w.opSceneIndex * 2] == 0x1ddd738)
             return;
         int opSceneState = w.opSceneState;
         if (opSceneState == 2)
@@ -499,7 +499,7 @@ namespace dc::game
                 return;
             int opSceneSlot = w.opSceneSlot;
             *(PassDataBuffer + (opSceneSlot * 16 + 8)).as<uint32_t>() = 0;
-            CCharacter_LoadPackData(Cam + opSceneSlot, w.opSceneBuffer, *Pointer<uint32_t>((w.opSceneIndex << 3) + (frame + 0) + 20), PassDataBuffer + opSceneSlot * 16, 0);
+            CCharacter_LoadPackData(Cam + opSceneSlot, w.opSceneBuffer, values[w.opSceneIndex * 2 + 1], PassDataBuffer + opSceneSlot * 16, 0);
             w.opSceneIndex++;
             w.opSceneSlot++;
             if (w.opSceneSlot >= 3)
@@ -514,7 +514,7 @@ namespace dc::game
         } while (turn(ReadBGSync()));
         if (!(w.opSceneIndex % 5))
             StartReadBG();
-        LoadFileBG(*Pointer<uint32_t>((w.opSceneIndex << 3) + (frame + 0) + 16), w.opSceneBuffer, 0);
+        LoadFileBG(values[w.opSceneIndex * 2], w.opSceneBuffer, 0);
         w.opSceneState = 1;
     }
 
@@ -1364,7 +1364,7 @@ namespace dc::game
         frameAttributes->renderByte = 1;
         while (turn(i < 11))
         {
-            Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, *Pointer<uint32_t>(i * 32 + (frame + 0) + 176), 0), MapDataBuffer, 2, 0, 0);
+            Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(GetPackFile2(w.readBuffer, values[i * 8 + 20], 0), MapDataBuffer, 2, 0, 0);
             if (i == 7)
             {
                 frameAttributes->ownLight = 1;
@@ -1385,19 +1385,19 @@ namespace dc::game
             OP_NornMapObj[i].category = 0;
             if (i == 7)
                 OP_NornMapObj[i].vtable->frameObjectOnOff(OP_NornMapObj + i, 0x1ddfd88 /* "flo_S" */, 0);
-            Float f2 = 10.0f * asFloat(*Pointer<uint32_t>(i * 32 + (frame + 0) + 192));
-            Float f3 = 10.0f * asFloat(*Pointer<uint32_t>(i * 32 + (frame + 0) + 188));
-            values4[0] = (10.0f * asFloat(*Pointer<uint32_t>(i * 32 + (frame + 0) + 184))).bits;
+            Float f2 = 10.0f * asFloat(values2[i * 8]);
+            Float f3 = 10.0f * asFloat(values[i * 8 + 23]);
+            values4[0] = (10.0f * asFloat(values[i * 8 + 22])).bits;
             values4[1] = f3.bits;
             values4[2] = f2.bits;
             OP_NornMapObj[i].vtable->setPositionVec(OP_NornMapObj + i, values4);
-            uint64_t dpmul2 = dpmul(0x400921fb54442d18, fptodp(asFloat(*Pointer<uint32_t>(i * 32 + (frame + 0) + 204))));
+            uint64_t dpmul2 = dpmul(0x400921fb54442d18, fptodp(asFloat(values3[i * 8 + 1])));
             uint64_t dpdiv2 = dpdiv(dpmul2, litodp(180));
             dptofp(dpdiv2);
-            uint64_t dpmul3 = dpmul(0x400921fb54442d18, fptodp(asFloat(*Pointer<uint32_t>(i * 32 + (frame + 0) + 200))));
+            uint64_t dpmul3 = dpmul(0x400921fb54442d18, fptodp(asFloat(values3[i * 8])));
             uint64_t dpdiv3 = dpdiv(dpmul3, litodp(180));
             dptofp(dpdiv3);
-            Float f4 = asFloat(*Pointer<uint32_t>(i * 32 + (frame + 0) + 196));
+            Float f4 = asFloat(values2[i * 8 + 1]);
             uint64_t dpmul4 = dpmul(0x400921fb54442d18, fptodp(f4));
             values5[0] = dptofp(dpdiv(dpmul4, litodp(180))).bits;
             values5[1] = dptofp(dpdiv3).bits;

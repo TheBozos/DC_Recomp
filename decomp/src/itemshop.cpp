@@ -2923,8 +2923,8 @@ namespace dc::game
         Pointer<FVector> rotation(frame + 0x420);
         copyBlock(values, 0x2922f0, 432, 16);
         copyBlock(values2, 0x2924a0, 576, 32);
-        position->x.bits = *Pointer<uint32_t>(shopId * 12 + (a0 * 216 + (frame + 0)) + 16);
-        position->y.bits = *Pointer<uint32_t>(shopId * 12 + (a0 * 216 + (frame + 0)) + 20);
+        position->x.bits = values[shopId * 3 + a0 * 54];
+        position->y.bits = values[shopId * 3 + a0 * 54 + 1];
         position->z = 1.0f;
         position->w = 0.0f;
         int i = 0;
@@ -2938,8 +2938,8 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            values2[i + 148] = *Pointer<uint32_t>(shopId * 12 + (a0 * 216 + (frame + 0)) + 24);
-            values2[i + 152] = *Pointer<uint32_t>(i * 4 + (shopId * 16 + (a0 * 288 + (frame + 0))) + 448);
+            values2[i + 148] = values[shopId * 3 + a0 * 54 + 2];
+            values2[i + 152] = values2[i + shopId * 4 + a0 * 72];
             i++;
         }
     }
@@ -3468,7 +3468,7 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0xb0);
         Pointer<uint8_t> bytes2(frame + 0xd0);
         copyBlock(values, 0x292850, 144, 16);
-        strcpy(bytes, *Pointer<uint32_t>(shopId * 4 + (a0 * 72 + (frame + 0)) + 32));
+        strcpy(bytes, values[shopId + a0 * 18]);
         strcat(bytes, 0x29d2d8 /* "a.pac" */);
         int i = 0x2928e0 /* "commenu/shopchara/" */;
         int i2 = bytes2.address;
@@ -3506,7 +3506,7 @@ namespace dc::game
             i2 += 16;
             if (i3 <= 0)
             {
-                strcpy(a2, *Pointer<uint32_t>(shopId * 4 + (a0 * 72 + (frame + 0)) + 32));
+                strcpy(a2, values[shopId + a0 * 18]);
                 strcat(a2, 0x29d368 /* "01.img" */);
                 return;
             }

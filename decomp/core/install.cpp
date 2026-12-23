@@ -797,7 +797,7 @@ namespace dc::decomp
         };
         Running g_running[kRunning];
 
-        // ---- The routines' stacks (decomp/README.md, "The native form") ---------------------------------------------
+        // ---- The routines' stacks (decomp/README.md, "How a native routine stops") ------------------------------------
         // Every routine the engine enters runs on a C++ stack of its own (a Base), with the routines it calls. One in
         // the register form leaves at a stop as before: it returns, and the thread runs on at its label from the guest
         // state. A native one has no label. Its stop sets the whole stack aside (setAside), the callers' part with it;

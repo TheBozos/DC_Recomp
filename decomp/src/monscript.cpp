@@ -310,8 +310,9 @@ namespace dc::game
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         Float f = 240.0f;
-        int argCount2 = -1;
-        int n = callAt<int>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, AddressOf(nowMonstorUnit, units[currentUnit]), vector);
+        int nearest = -1;
+        nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), vector);
+        int n = 1; // what the original leaves here is never 0 (0 has the interpreter say the call was illegal)
         for (int slot = 0; turn(slot < 16); slot++)
         {
             if (slot != currentUnit)
@@ -326,7 +327,7 @@ namespace dc::game
                     {
                         sceVu0CopyVector(vector2, out);
                         f = distVector;
-                        argCount2 = slot;
+                        nearest = slot;
                     }
                 }
             }
@@ -334,7 +335,7 @@ namespace dc::game
         SetStack6(args, vector2->x);
         SetStack6(args + 1, vector2->y);
         SetStack6(args + 2, vector2->z);
-        SetStack5(args + 3, argCount2);
+        SetStack5(args + 3, nearest);
         return n;
     }
 

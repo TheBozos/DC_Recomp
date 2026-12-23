@@ -22,11 +22,7 @@ namespace dc::game
     DC_FUNCTION(0x217b00, "DrawMenuWaku__FffiiiP8CTexturei", void, DrawMenuWaku, (Float x, Float y, int w, int h, int kind, Pointer<CTexture> texture, int alpha))
     {
         Frame<0x140> frame;
-        Pointer<uint32_t> values(frame + 0xa0);
-        Pointer<IntRect> intRect(frame + 0xd0);
-        Pointer<IntRect> intRect2(frame + 0xf0);
-        Pointer<IntRect> intRect3(frame + 0x110);
-        Pointer<IntRect> intRect4(frame + 0x130);
+        Pointer<IntRect> corners(frame + 0xa0);
         if (texture)
         {
             if (!world().menuWakuStarted)
@@ -39,39 +35,13 @@ namespace dc::game
             int y2 = fptosi(y + menuWakuFrame);
             int x3 = fptosi(x + Float(w) - menuWakuFrame);
             int y3 = fptosi(y + Float(h) - menuWakuFrame);
-            copyBytes(values, 0x293e40 /* "J" */, 32);
-            uint32_t y4 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 164);
-            uint32_t w2 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 168);
-            uint32_t h2 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 172);
-            intRect->x = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 160);
-            intRect->y = y4;
-            intRect->w = w2;
-            intRect->h = h2;
-            DrawMenu2DSprite(texture, Rect(x2, y2, w2, h2), intRect, alpha);
-            uint32_t y5 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 164);
-            uint32_t w3 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 168);
-            uint32_t h3 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 172);
-            intRect2->x = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 160) + w3;
-            intRect2->y = y5;
-            intRect2->w = w3;
-            intRect2->h = h3;
-            DrawMenu2DSprite(texture, Rect(x3, y2, w3, h3), intRect2, alpha);
-            uint32_t n = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 164);
-            uint32_t w4 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 168);
-            uint32_t h4 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 172);
-            intRect3->x = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 160);
-            intRect3->y = n + h4;
-            intRect3->w = w4;
-            intRect3->h = h4;
-            DrawMenu2DSprite(texture, Rect(x2, y3, w4, h4), intRect3, alpha);
-            uint32_t n2 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 164);
-            uint32_t w5 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 168);
-            uint32_t h5 = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 172);
-            intRect4->x = *Pointer<uint32_t>(kind * 16 + (frame + 0) + 160) + w5;
-            intRect4->y = n2 + h5;
-            intRect4->w = w5;
-            intRect4->h = h5;
-            DrawMenu2DSprite(texture, Rect(x3, y3, w5, h5), intRect4, alpha);
+            copyBytes(corners, 0x293e40 /* "J" */, 32);
+            // The texture's four corner pieces of this kind, two by two, at the window's own corners.
+            IntRect piece = corners[kind];
+            DrawMenu2DSprite(texture, Rect(x2, y2, piece.w, piece.h), Rect(piece.x, piece.y, piece.w, piece.h), alpha);
+            DrawMenu2DSprite(texture, Rect(x3, y2, piece.w, piece.h), Rect(piece.x + piece.w, piece.y, piece.w, piece.h), alpha);
+            DrawMenu2DSprite(texture, Rect(x2, y3, piece.w, piece.h), Rect(piece.x, piece.y + piece.h, piece.w, piece.h), alpha);
+            DrawMenu2DSprite(texture, Rect(x3, y3, piece.w, piece.h), Rect(piece.x + piece.w, piece.y + piece.h, piece.w, piece.h), alpha);
             world().menuWakuFrame++;
             int menuWakuFrame2 = world().menuWakuFrame;
             if (menuWakuFrame2 < 0 || menuWakuFrame2 >= 30)

@@ -693,8 +693,8 @@ namespace dc::game
                             i++;
                     }
                     int boardCursor = wepMenu().boardCursor;
-                    int boardEntry = int16_t(*Pointer<uint16_t>(boardCursor * 4 + (frame + 0) + 352));
-                    int n = int16_t(*Pointer<uint16_t>(boardCursor * 4 + (frame + 0) + 354));
+                    int boardEntry = int16_t(weaponBuildUpList[boardCursor * 2]);
+                    int n = int16_t(weaponBuildUpList[boardCursor * 2 + 1]);
                     if (n == 1 && !i)
                     {
                         menuWepLevelUp().boardEntry = boardEntry;

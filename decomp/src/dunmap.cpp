@@ -1998,8 +1998,8 @@ namespace dc::game
             {
                 if ((g_buildMapDat[i3 + i2 * 20].flags & 21) == 1 && i < 60)
                 {
-                    *Pointer<uint32_t>(i * 8 + (frame + 0) + 80) = i3;
-                    *Pointer<uint32_t>(i * 8 + (frame + 0) + 84) = i2;
+                    values[i * 2] = i3;
+                    values[i * 2 + 1] = i2;
                     i++;
                 }
             }
@@ -2010,8 +2010,8 @@ namespace dc::game
         {
             int n = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
             printf(0x29be60 /* "[s]%d\n" */, n);
-            int n2 = *Pointer<uint32_t>(n * 8 + (frame + 0) + 80);
-            int n3 = *Pointer<uint32_t>(n * 8 + (frame + 0) + 84);
+            int n2 = values[n * 2];
+            int n3 = values[n * 2 + 1];
             if (!g_buildMapDat[n2 + (n3 - 1) * 20].flags && (g_buildMapDat[n2 + n3 * 20 + 1].flags & 5) == 1 && (g_buildMapDat[n2 + n3 * 20 - 1].flags & 5) == 1)
             {
                 g_buildMapDat[n2 + n3 * 20].flags = 513;

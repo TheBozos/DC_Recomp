@@ -422,7 +422,7 @@ namespace dc::game
                 *Pointer<uint64_t>(values2.address + 16) = lang4And5X;
                 *Pointer<uint32_t>(values2.address + 24) = lang6X.bits;
                 int language = shopMenu().language;
-                atoraNameMes().x = int16_t(*Pointer<uint16_t>(language * 4 + (frame + 0) + 64));
+                atoraNameMes().x = int16_t(values2[language * 2]);
                 if (shopMenu().focus == 1)
                 {
                     mesId = 1304;

@@ -666,16 +666,16 @@ namespace dc::game
             {
                 if (g_EdMoveCharaInfo->eventParam.kind == 2 && PadDown(64) && (!w.edViewMode || inside))
                 {
-                    int side = AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point->side;
+                    int side = g_EdMoveCharaInfo->eventParam.point->side;
                     int edCheckGetItem = EdCheckGetItem(side);
                     if (!edCheckGetItem)
                     {
-                        EdSetMapFlag(AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point->mapFlag, 1);
+                        EdSetMapFlag(g_EdMoveCharaInfo->eventParam.point->mapFlag, 1);
                         int n2 = -1;
-                        if (GetAddAttachItem(AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point->side))
+                        if (GetAddAttachItem(g_EdMoveCharaInfo->eventParam.point->side))
                             n2 = rand() % 3 + 1;
-                        EdGetItem(side, AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point->value20, n2);
-                        EdItemGetMes(side, AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point->value20, n2, 40);
+                        EdGetItem(side, g_EdMoveCharaInfo->eventParam.point->value20, n2);
+                        EdItemGetMes(side, g_EdMoveCharaInfo->eventParam.point->value20, n2, 40);
                         EdSetOpenItemBox(AddressOf(g_EdMoveCharaInfo, eventParam.gap008[8]), AddressOf(g_EdMoveCharaInfo, eventParam.gap008[40]));
                         SndSePlay(153, -1, 0);
                     }
@@ -688,7 +688,7 @@ namespace dc::game
                 int kind = g_EdMoveCharaInfo->eventParam.kind;
                 if (kind == 3)
                 {
-                    int side = AddressOf(g_EdMoveCharaInfo, eventParam).as<EdEventParam>()->point->side;
+                    int side = g_EdMoveCharaInfo->eventParam.point->side;
                     if (side > 0)
                         event2 = side;
                 }

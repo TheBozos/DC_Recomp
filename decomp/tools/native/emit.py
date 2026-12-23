@@ -1272,7 +1272,65 @@ class Emit:
                 return (a[0] + b[0] if e[0] == '+' else a[0] - b[0], a[1])
         return (1, e)
 
+    def sum_of(self, e, out, c=1):
+        """An address as a sum: out[term] = its factor, the constant under None."""
+        while e[0] == 'cv' and SIZE.get(e[2][1], 16) == 4 and SIZE.get(e[1]) == 4:
+            e = e[2]
+        if e[0] in ('+', '-'):
+            self.sum_of(e[2], out, c)
+            self.sum_of(e[3], out, c if e[0] == '+' else -c)
+        elif e[0] == 'k':
+            out[None] = out.get(None, 0) + c * e[2]
+        elif e[0] == 'sp':
+            out['sp'] = out.get('sp', 0) + c
+            out[None] = out.get(None, 0) + c * e[2]
+        elif e[0] == '*' and e[3][0] == 'k':
+            self.sum_of(e[2], out, c * e[3][2])
+        elif e[0] == '*' and e[2][0] == 'k':
+            self.sum_of(e[3], out, c * e[2][2])
+        elif e[0] == '<<' and e[3][0] == 'k':
+            self.sum_of(e[2], out, c << (e[3][2] & 31))
+        else:
+            out[repr(e)] = out.get(repr(e), 0) + c
+
+    def place_of(self, l):
+        """Where an lvalue is, as sum_of() says it; None when its records are not laid out."""
+        b, out = l[2], {}
+        self.sum_of(b[2] if b[0] == 'at' else b[3], out)
+        T, dims, n, own = b[1], [], self.T.size(b[1]) or 0, True
+        path = [(p, True) for p in l[3]] if b[0] == 'at' else [(p, False) for p in b[2]] + [(('[', k('i32', 0)), False)] * (b[0] == 'el') + [(p, True) for p in l[3]]
+        for p, counts in path:
+            if p[0] == '.':
+                m = next((x for x in self.T.laid(T) or () if x[1] == p[1]), None)
+                if m is None:
+                    return None
+                if counts:
+                    out[None] = out.get(None, 0) + m[0]
+                T, dims, n = m[2], list(m[3]), m[4]
+            else:
+                if not dims:
+                    return None
+                dims.pop(0)
+                st = n
+                for d in dims:
+                    st *= d
+                if counts:
+                    self.sum_of(p[1], out, st)
+        out[None] = out.get(None, 0)
+        return {x: c & 0xffffffff for x, c in out.items() if x is None or c & 0xffffffff}
+
+    def same_place(self, l, r, by):
+        """No way of naming a word may move it."""
+        if r:
+            a, b = self.place_of(l), self.place_of(r)
+            if a is not None and b is not None and a != b:
+                raise AssertionError(f'{by}: {l} is not {r}: {a} {b}')
+        return r
+
     def rebase(self, l):
+        return self.same_place(l, self.rebased(l), 'rebase')
+
+    def rebased(self, l):
         """A member reached at its own address as the object's: DC_MEMBER(T, f, p + off) -> p->f."""
         b = l[2]
         r = self.whole(l)
@@ -1329,12 +1387,12 @@ class Emit:
                 if any(y[0] == 'loc' and self.typ[y[2]][:1] == '*' and self.wide(self.typ[y[2]][1:]) for y in a):
                     return (x[0], x[1], ('lv', l[1], ('at', l[1], l[2][3]), ())) if x[0] == 'mem' else (x[0], ('lv', l[1], ('at', l[1], l[2][3]), ()), x[2])
             if type(l) is tuple and len(l) == 4 and l[0] == 'lv' and l[2][0] == 'at' and l[2][1] not in SIZE and l[3] and l[1] in SIZE:
-                r = self.flat(l)  # (a record made up for what is a row of words)
+                r = self.same_place(l, self.flat(l), 'flat')  # (a record made up for what is a row of words)
                 if r:
                     return x[:1] + (x[1], r) if x[0] == 'mem' else (x[0], r, x[2])
             if type(l) is tuple and len(l) == 4 and l[0] == 'lv' and l[2][0] == 'at' and l[2][1] in SIZE and not l[3] and l[1] == l[2][1] and l[1] != 'q':
                 self.loose = True
-                r = self.whole(l) or self.in_frame(l)
+                r = self.same_place(l, self.whole(l) or self.in_frame(l), 'settle')
                 self.loose = False
                 t = r and self.kind_of(r)
                 if t and x[0] == 'mem':
@@ -1448,7 +1506,7 @@ class Emit:
         bases = [x for x in a if self.points(x)]
         if not bases and self.names:
             e = b[2] if b[0] == 'at' else b[3]
-            if b[0] != 'at' and l[3]:
+            if b[0] == 'at' or l[3]:  # (the path's own offset counts too)
                 e = arith('+', conv(e, 'i32'), k('i32', off - self.terms(e, [])))
             r = self.spot(e)
             if r and r[0][2] not in SIZE:

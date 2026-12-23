@@ -534,7 +534,7 @@ namespace dc::game
                 y += 130.0f;
                 atraBoardMaxNum--;
             }
-            if (world().atoraTalkFrame >= (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + 0x188501).address).address).address)
+            if (world().atoraTalkFrame >= 10000001)
                 world().atoraTalkFrame = 0;
             if (flag || (menuAtoraSel().village == 5 && atoraAllTipGet))
             {

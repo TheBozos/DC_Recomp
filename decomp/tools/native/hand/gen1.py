@@ -1,4 +1,4 @@
-# makes hand/simple.cpp: the small vector routines
+# makes hand/simple.inc: the small vector routines
 o = []
 
 
@@ -117,4 +117,4 @@ def records(b):
 
 
 o = [records(b) for b in o]
-open('build/pending/hand/simple.cpp', 'w', newline='\n').write('\n'.join(o))
+open('build/pending/hand/simple.inc', 'w', newline='\n').write('\n'.join(o))

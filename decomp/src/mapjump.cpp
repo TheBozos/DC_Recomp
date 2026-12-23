@@ -120,7 +120,7 @@ namespace dc::game
         LoadFile(file, w.readBuffer, value2);
         wait_now_loading_vsync();
         int n = *value2;
-        if (n >= (GlobalDataBuffer + (GlobalDataBuffer + 0xc4700).address).address)
+        if (n >= 6400000)
         {
             printf(0x29b5e0 /* "MAPDATA BUFFER OVER!! %d\n" */, n);
             game_exit2(1);

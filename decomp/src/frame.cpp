@@ -153,34 +153,34 @@ namespace dc::game
     }
 
     // void CFrameAttr::Initialize(): the defaults.
-    DC_FUNCTION(0x127cc0, "Initialize__10CFrameAttrFv", void, CFrameAttr_Initialize, (int self))
+    DC_FUNCTION(0x127cc0, "Initialize__10CFrameAttrFv", void, CFrameAttr_Initialize, (Pointer<FrameAttributes> self))
     {
-        *Pointer<uint32_t>(self + 4) = 0;
-        *Pointer<uint8_t>(self + 12) = 0;
-        *Pointer<uint8_t>(self + 9) = 0;
-        *Pointer<uint8_t>(self + 10) = 0;
-        *Pointer<uint8_t>(self + 8) = 0;
-        *Pointer<uint8_t>(self + 11) = 0;
-        *Pointer<uint8_t>(self + 13) = 0;
-        *Pointer<uint32_t>(self + 16) = 0;
-        *Pointer<uint8_t>(self + 20) = 0;
-        *Pointer<uint32_t>(self + 44) = 0x43000000;
-        *Pointer<uint32_t>(self + 40) = 0x43000000;
-        *Pointer<uint32_t>(self + 36) = 0x43000000;
-        *Pointer<uint32_t>(self + 32) = 0x43000000;
-        *Pointer<uint16_t>(self + 80) = 65535;
-        *Pointer<uint16_t>(self) = 1;
-        *Pointer<uint8_t>(self + 84) = 1;
-        *Pointer<uint8_t>(self + 85) = 0;
-        *Pointer<uint16_t>(self + 86) = 0;
-        *Pointer<uint16_t>(self + 88) = 0;
-        *Pointer<uint16_t>(self + 82) = 0;
-        *Pointer<uint8_t>(self + 48) = 1;
-        *Pointer<uint8_t>(self + 49) = 0;
-        *Pointer<uint32_t>(self + 76) = 0;
-        *Pointer<uint32_t>(self + 72) = 0;
-        *Pointer<uint32_t>(self + 64) = 0;
-        *Pointer<uint32_t>(self + 68) = 0x3f800000;
+        self->attrFloat = 0.0f;
+        self->renderByte = 0;
+        self->byte09 = 0;
+        self->visualDirty = 0;
+        self->scissor = 0;
+        self->renderBit = 0;
+        self->byte0D = 0;
+        self->word10 = 0;
+        self->ownLight = 0;
+        self->ambientA = 128.0f;
+        self->ambientB = 128.0f;
+        self->ambientG = 128.0f;
+        self->ambientR = 128.0f;
+        self->alphaRef = -1;
+        self->drawFlags = 1;
+        self->zWrite = 1;
+        self->zAlways = 0;
+        self->renderAttr = 0;
+        self->billboard = 0;
+        self->blend = 0;
+        self->boxTest = 1;
+        self->lightsToAmbient = 0;
+        *Pointer<uint32_t>(self.address + 76) = 0;
+        *Pointer<uint32_t>(self.address + 72) = 0;
+        *Pointer<uint32_t>(self.address + 64) = 0;
+        *Pointer<uint32_t>(self.address + 68) = 0x3f800000;
     }
 
     // CFrameVu1's visual (+ 0x260) and CVisualMDTVu1's model data (+ 0x20).
@@ -400,10 +400,11 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            *Pointer<uint32_t>(i * 16 + (frame + 0) + 284) = 0x3f800000;
-            *Pointer<uint32_t>(i * 16 + (frame + 0) + 272) = *Pointer<uint32_t>(int((vector15 + (i & 1)).address));
-            *Pointer<uint32_t>(i * 16 + (frame + 0) + 276) = *Pointer<uint32_t>((((i & 2) != 0) << 4) + (frame + 0) + 404);
-            *Pointer<uint32_t>(i * 16 + (frame + 0) + 280) = *Pointer<uint32_t>((((i & 4) != 0) << 4) + (frame + 0) + 408);
+            Pointer<FVector> corner = matrix6.as<FVector>() + i;
+            corner->w = 1.0f;
+            corner->x = vector15[(i & 1) != 0].x;
+            corner->y = vector15[(i & 2) != 0].y;
+            corner->z = vector15[(i & 4) != 0].z;
             i++;
         }
     }

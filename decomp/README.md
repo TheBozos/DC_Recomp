@@ -56,6 +56,13 @@ since the title's and the dungeon's code share their addresses. The symbol is th
 - **`Pointer<T>`** is an address the game keeps in 32 bits. It reaches the bytes where they live, native block or not.
   `p.as<U>()` sees another type there, `AddressOf(p, member)` is a member's address.
 - **The game's variables** are `world().name`; its named objects `mainMenu()`, `GamePad`, `CharaMain`.
+- **Texts** are texts: `printf("OK\n")`. The game passes a text's address, looked up in `texts.h` when the code is compiled; a
+  text it does not hold does not compile. Where one file uses two copies of a text, the second keeps its address with the
+  text beside it.
+- **Constants** are values: `*axis = {0.0f, 1.0f, 0.0f, 0.0f}`, `setAll(sizes, {3, 1, 3})`. `copyBlock` is a copy the original
+  makes in a loop, whose turns take time.
+- **`word90`, `half042`** in a structure is a field by its offset: the game only clears or copies it, or what it means is not
+  known. The comment beside it says what is.
 - **Locals handed out by address** stand on the game's own stack: `Local<Mat4> m;` or, laid out as the original's,
   `Frame<0x50> frame; Pointer<FVector> place(frame + 0x30);`. They start at zero. The original reads a few values it
   never set (a vector's fourth component, a chest's height as it looks for a free place) and gets whatever the stack
@@ -150,7 +157,8 @@ result nobody reads. It ends a run that waits inside a checked routine (the boot
 it fails on the kernel's or the IOP's own state, which is not put back: a semaphore, thread, DMA or RPC number.
 
 **Statically.** `tools/audit.py <decomp/src> <dc_gen> [--where]` reads every routine against its original's generated code:
-calls one has and the other lacks, variables and tables the original never reaches. It covers what no scenario runs. Build with
+calls one has and the other lacks, variables, tables and texts the original never reaches, and `texts.h` against the game's
+data. It covers what no scenario runs. Build with
 `-Wtype-limits -Wsign-compare` after a change to a table's type: a comparison that lost its sign shows there.
 
 **Co-op.** `tools/coop.sh <exe> <tag>` runs eight scenarios for four players in none and on, `tools/coop_net.sh` one of them online,

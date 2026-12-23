@@ -322,8 +322,8 @@ namespace dc::game
                     self->slots[self->currentUnit].polys = n1_Alloc;
                     int currentUnit2 = self->currentUnit;
                     self->units[currentUnit2].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit2]), position);
-                    int setCollisionData2 = setCollisionData(w.nowDngMap, self->slots[self->currentUnit].polys, position, 30.0f, 5.0f);
-                    self->slots[self->currentUnit].polyCount = setCollisionData2;
+                    int polyCount3 = setCollisionData(w.nowDngMap, self->slots[self->currentUnit].polys, position, 30.0f, 5.0f);
+                    self->slots[self->currentUnit].polyCount = polyCount3;
                     int polyCount = self->slots[self->currentUnit].polyCount;
                     Float x = position->x;
                     boxCorners->maxX = 30.0f + x;
@@ -343,8 +343,8 @@ namespace dc::game
                             Float x2 = 2.0f * (0.1f * self->slots[slot].collisionWidth);
                             CFrame_SetScale2(self->frame, x2, x2, x2);
                             int polyCount2 = self->slots[self->currentUnit].polyCount;
-                            int pickUpNearPoly = CFrame_PickUpNearPoly(self->frame, self->slots[self->currentUnit].polys + polyCount2 * 80, boxCorners);
-                            self->slots[self->currentUnit].polyCount += pickUpNearPoly;
+                            int polyCount4 = CFrame_PickUpNearPoly(self->frame, self->slots[self->currentUnit].polys + polyCount2 * 80, boxCorners);
+                            self->slots[self->currentUnit].polyCount += polyCount4;
                         }
                     }
                     if (self->slots[self->currentUnit].polyCount >= 400)
@@ -441,8 +441,8 @@ namespace dc::game
                                 self->units[currentUnit6].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit6]), q);
                                 if (self->slots[self->currentUnit].fall && self->slots[self->currentUnit].height > 0.0001f)
                                 {
-                                    Float distVector = DistVector2(q, position);
-                                    self->slots[self->currentUnit].move = distVector;
+                                    Float distance = DistVector2(q, position);
+                                    self->slots[self->currentUnit].move = distance;
                                     q->x -= position->x;
                                     q->y -= position->y;
                                     q->z -= position->z;
@@ -500,11 +500,11 @@ namespace dc::game
                             int currentUnit7 = self->currentUnit;
                             self->units[currentUnit7].charas[0].vtable->getRotationPtr(AddressOf(self, units[currentUnit7]), xyz);
                             sceVu0SubVector(delta, self.address + (self->currentUnit * 5) * 80 + 0x1e440, out2);
-                            Float atan2f2 = atan2f(delta->x, delta->z);
-                            xyz->y = AngleInterpolate(xyz->y, atan2f2, self->slots[self->currentUnit].rotation, 0);
+                            Float angle = atan2f(delta->x, delta->z);
+                            xyz->y = AngleInterpolate(xyz->y, angle, self->slots[self->currentUnit].rotation, 0);
                             int currentUnit8 = self->currentUnit;
                             self->units[currentUnit8].charas[0].vtable->setRotationPtr(AddressOf(self, units[currentUnit8]), xyz);
-                            if (!AngleCmp(xyz->y, atan2f2, 0.05235988f))
+                            if (!AngleCmp(xyz->y, angle, 0.05235988f))
                                 self->slots[self->currentUnit].rotation = 0.0f;
                         }
                         if (self->slots[self->currentUnit].muteki > 0)
@@ -689,7 +689,7 @@ namespace dc::game
                         int damage = self->dmgCols[currentUnit].damage[tagId];
                         if (self->slots[currentUnit].bin2 > 0)
                             damage = damage << 1;
-                        int set = CCollisionData_Set(w.dunCollision, AddressOf(self, dmgCols[currentUnit].pos[tagId]), damage, 2, self->dmgCols[currentUnit].radius[tagId], 0.0f, 1, self->dmgCols[currentUnit].kind[tagId], self->dmgCols[currentUnit].attribute[tagId], 0);
+                        int entry2 = CCollisionData_Set(w.dunCollision, AddressOf(self, dmgCols[currentUnit].pos[tagId]), damage, 2, self->dmgCols[currentUnit].radius[tagId], 0.0f, 1, self->dmgCols[currentUnit].kind[tagId], self->dmgCols[currentUnit].attribute[tagId], 0);
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         dunCollision->entries[dunCollision->lastSet].tagKind = self->currentUnit * 5 + 200;
                         dunCollision->entries[dunCollision->lastSet].tagId = tagId;
@@ -709,7 +709,7 @@ namespace dc::game
                                 sceVu0Normalize(position, position);
                                 dunCollision = w.dunCollision;
                                 sceVu0Normalize(direction3, position);
-                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[set].vec20[0]), direction3, 1.0f);
+                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[entry2].vec20[0]), direction3, 1.0f);
                             }
                             else
                             {
@@ -727,7 +727,7 @@ namespace dc::game
                                 sceVu0ApplyMatrix(transformed, rotation, transformed);
                                 dunCollision = w.dunCollision;
                                 sceVu0Normalize(direction4, transformed);
-                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[set].vec20[0]), direction4, 1.0f);
+                                sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[entry2].vec20[0]), direction4, 1.0f);
                             }
                         }
                     }
@@ -830,8 +830,8 @@ namespace dc::game
                 {
                     if (dunCollision->used[entry] && dunCollision->entries[entry].targetMask & 2 && dunCollision->entries[entry].hitTimer == dunCollision->entries[entry].hitInterval)
                     {
-                        Float distVector = DistVector2(spot, AddressOf(dunCollision, entries[entry]));
-                        if (distVector <= radius + dunCollision->entries[entry].radius)
+                        Float distance = DistVector2(spot, AddressOf(dunCollision, entries[entry]));
+                        if (distance <= radius + dunCollision->entries[entry].radius)
                             break;
                     }
                 }
@@ -1104,15 +1104,15 @@ namespace dc::game
         if (tagKind == 1 || tagKind == 3 || tagKind == 5)
         {
             sceVu0CopyVector(vector, AddressOf(CharaMain, position));
-            Float distVector = DistVector2(vector, AddressOf(dunCollision2, entries[entry]));
-            if (distVector <= 20.0f)
+            Float distance = DistVector2(vector, AddressOf(dunCollision2, entries[entry]));
+            if (distance <= 20.0f)
             {
                 f *= 1.5f;
                 printf("c_dist = %.3f\n", Double(1.5));
             }
-            if (distVector >= 50.0f)
+            if (distance >= 50.0f)
             {
-                Float f2 = (100.0f - (distVector - 50.0f)) / 100.0f;
+                Float f2 = (100.0f - (distance - 50.0f)) / 100.0f;
                 if (f2 < 0.5f)
                     f2 = 0.5f;
                 f *= f2;
@@ -1295,11 +1295,11 @@ namespace dc::game
                 self->units[slot].charas[0].vtable->getPositionPtr(AddressOf(self, units[slot]), position2);
                 position2->w = 1.0f;
                 position->w = 1.0f;
-                Float distVector = DistVector2(position, position2);
-                self->slots[slot].viewDistance = distVector;
-                if (self->slots[slot].state == 1 && distVector < self->slots[slot].clipLevel)
+                Float distance = DistVector2(position, position2);
+                self->slots[slot].viewDistance = distance;
+                if (self->slots[slot].state == 1 && distance < self->slots[slot].clipLevel)
                     self->slots[slot].state = 2;
-                if (self->slots[slot].state == 2 && distVector > 10.0f + self->slots[slot].clipLevel)
+                if (self->slots[slot].state == 2 && distance > 10.0f + self->slots[slot].clipLevel)
                     self->slots[slot].state = 1;
                 if (self->slots[slot].life <= 0)
                     self->slots[slot].state = 2;
@@ -1691,9 +1691,9 @@ namespace dc::game
                         position->y = 1.0f;
                         y2 = 1.0f;
                     }
-                    Float distVector = DistVector2(position2, vector5);
+                    Float distance = DistVector2(position2, vector5);
                     Float radius = self->slots[slot].radius;
-                    if (distVector < 6.0f + radius)
+                    if (distance < 6.0f + radius)
                     {
                         int flag = 1;
                         Float y3 = position->y;
@@ -1729,8 +1729,8 @@ namespace dc::game
                         sceVu0CopyVector(position, vector3);
                         sceVu0CopyVector(position2, vector3);
                         position2->y = 1.0f;
-                        Float distVector = DistVector2(position2, vector5);
-                        if (distVector <= 6.0f + self->movCols[slot].radius[area])
+                        Float distance = DistVector2(position2, vector5);
+                        if (distance <= 6.0f + self->movCols[slot].radius[area])
                         {
                             if (dunTarget)
                             {
@@ -1965,9 +1965,9 @@ namespace dc::game
         {
             phase = phase + 1.5707964f / self->duration;
             self->phase = phase;
-            Float sinf2 = sinf(phase);
-            self->alpha = 160.0f * sinf2;
-            self->size = self->baseSize + self->sizeGrowth * sinf2;
+            Float sine = sinf(phase);
+            self->alpha = 160.0f * sine;
+            self->size = self->baseSize + self->sizeGrowth * sine;
         }
         if (self->phase < 1.5707964f)
             return;
@@ -2787,8 +2787,8 @@ namespace dc::game
         sceVu0CopyVector(vector3, vector);
         vector2->y = 1.0f;
         vector3->y = 1.0f;
-        Float distVector = DistVector2(vector2, vector3);
-        if (distVector > 6.0f + self->slots[self->currentUnit].radius)
+        Float distance = DistVector2(vector2, vector3);
+        if (distance > 6.0f + self->slots[self->currentUnit].radius)
             return;
         if (vector->y >= 18.0f + position->y)
             return;
@@ -2840,9 +2840,9 @@ namespace dc::game
                 self->units[slot].charas[0].vtable->getPositionPtr(AddressOf(self, units[slot]), position);
                 sceVu0CopyVector(vector2, position);
                 vector2->y = 1.0f;
-                Float distVector = DistVector2(vector2, vector3);
+                Float distance = DistVector2(vector2, vector3);
                 Float collisionWidth = self->slots[slot].collisionWidth;
-                if (distVector <= collisionWidth + self->slots[self->currentUnit].collisionWidth && vector->y < position->y + 2.0f * collisionWidth)
+                if (distance <= collisionWidth + self->slots[self->currentUnit].collisionWidth && vector->y < position->y + 2.0f * collisionWidth)
                 {
                     direction3->x = position->x - position2->x;
                     direction3->z = position->z - position2->z;

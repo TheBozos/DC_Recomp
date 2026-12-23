@@ -175,8 +175,8 @@ namespace dc::game
             printf("not found %s\n", *args);
             return;
         }
-        Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(packFile, w.infoAlloc, attr, 0, 0);
-        w.infoChara->partFrame = loadMDSFile.as<CFrame>();
+        Pointer<CFrameVu1> model = LoadMDSFile2(packFile, w.infoAlloc, attr, 0, 0);
+        w.infoChara->partFrame = model.as<CFrame>();
     }
 
     // void CommandMOTION(void **args): motion args[0] (of 8; with a model): its events cleared, its type (chara +

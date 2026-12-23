@@ -528,9 +528,9 @@ namespace dc::game
                     EdVillager[i].vtable->getPositionPtr(EdVillager + i, out);
                     int delta = n + bytes.address + 416;
                     sceVu0SubVector(delta, out, position);
-                    Float distVector = DistVector(delta);
-                    edSetVillagerNextPosFrame->distances[distance] = distVector;
-                    if (distVector <= 210.0f)
+                    Float distance2 = DistVector(delta);
+                    edSetVillagerNextPosFrame->distances[distance] = distance2;
+                    if (distance2 <= 210.0f)
                         distance++;
                 }
             }
@@ -1192,11 +1192,11 @@ namespace dc::game
     {
         for (;; loopTurned())
         {
-            int mGGetVSyncCount = MGGetVSyncCount();
+            int vsyncs = MGGetVSyncCount();
             for (int n = 0; turn(n < 10); n = 0 - (0 - n) + 1)
             {
             }
-            if (a0 != mGGetVSyncCount)
+            if (a0 != vsyncs)
                 return;
             for (int n = 0; turn(n < 10); n = 0 - (0 - n) + 1)
             {

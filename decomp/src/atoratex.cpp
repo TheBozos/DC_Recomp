@@ -175,16 +175,16 @@ namespace dc::game
             return;
         if (chip < 0)
             return;
-        Pointer<CTexture> retCTexAtora = RetCTexAtora(chip, u, menuClipV);
-        if (!retCTexAtora)
+        Pointer<CTexture> atoraTexture = RetCTexAtora(chip, u, menuClipV);
+        if (!atoraTexture)
             return;
         menuClipHeight->height = 36;
         MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
         *source = {*u, menuClipV->v, 36, height};
         int y = AddressOf(argSpills->r5, name[1]).address;
-        DrawMenu2DSprite2(retCTexAtora, Rect(x + 2, y, 36, height), source, 0, 0, 0, (scale * 80) >> 7);
-        DrawMenu2DSprite(retCTexAtora, Rect(x, argSpills->r5.address, 36, menuClipHeight->height), source, scale);
+        DrawMenu2DSprite2(atoraTexture, Rect(x + 2, y, 36, height), source, 0, 0, 0, (scale * 80) >> 7);
+        DrawMenu2DSprite(atoraTexture, Rect(x, argSpills->r5.address, 36, menuClipHeight->height), source, scale);
     }
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
@@ -213,7 +213,7 @@ namespace dc::game
         Pointer<IntRect> source(frame + 0x50);
         Pointer<int> u(frame + 0x78);
         Pointer<int> value(frame + 0x7c);
-        Pointer<CTexture> retCTexAtora = RetCTexAtora(chip, u, value);
+        Pointer<CTexture> atoraTexture = RetCTexAtora(chip, u, value);
         *source = {*u, *value, 36, 36};
         int n = 128;
         int n2 = 128;
@@ -222,6 +222,6 @@ namespace dc::game
             n = 68;
             n2 = 0;
         }
-        DrawMenu2DSprite2(retCTexAtora, Rect(x, y, source->w, source->h - 1), source, 128, n & 255, n2 & 255, alpha);
+        DrawMenu2DSprite2(atoraTexture, Rect(x, y, source->w, source->h - 1), source, 128, n & 255, n2 & 255, alpha);
     }
 }

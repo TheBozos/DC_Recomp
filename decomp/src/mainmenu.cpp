@@ -334,10 +334,10 @@ namespace dc::game
                 }
                 case 5:
                 {
-                    int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(menuMode);
-                    if (!nowGetGameFlagForBtlMenu || nowGetGameFlagForBtlMenu == 2 || nowGetGameFlagForBtlMenu == 10 || nowGetGameFlagForBtlMenu == 1 || nowGetGameFlagForBtlMenu != 11)
+                    int menuFlag = NowGetGameFlagForBtlMenu(menuMode);
+                    if (!menuFlag || menuFlag == 2 || menuFlag == 10 || menuFlag == 1 || menuFlag != 11)
                     {
-                        InitMenuMove(nowGetGameFlagForBtlMenu, w.menuWeaponModel, menuModelBuffer);
+                        InitMenuMove(menuFlag, w.menuWeaponModel, menuModelBuffer);
                         w.battleHelpOn = 0;
                         break;
                     }
@@ -584,8 +584,8 @@ namespace dc::game
         }
         else if (w.menuScreenFade != 1)
         {
-            int menuAtoraSelectKey = MenuAtoraSelectKey();
-            if (menuAtoraSelectKey && menuAtoraSelectKey == 100)
+            int result = MenuAtoraSelectKey();
+            if (result && result == 100)
             {
                 w.menuScreenFade = 0;
                 w.battleEffectCount = 0.0f;
@@ -628,13 +628,13 @@ namespace dc::game
             w.battleEffectCount = 0.0f;
         else
             w.battleEffectCount += 1.0f;
-        int menuOptionKey = MenuOptionKey();
+        int result = MenuOptionKey();
         if (!OptionMenuFadeOutStart())
             return;
         w.menuScreenFade = 0;
         if (!toFromSelect)
             return;
-        if (!menuOptionKey)
+        if (!result)
             return;
         w.battleMenuCommand = 6;
         w.battleMenuFlag = 22;
@@ -729,8 +729,8 @@ namespace dc::game
         int mesId = menuIconInfo->mesId;
         if (w.battleMenuCursor == 4)
         {
-            int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(w.menuMode);
-            switch (nowGetGameFlagForBtlMenu)
+            int menuFlag = NowGetGameFlagForBtlMenu(w.menuMode);
+            switch (menuFlag)
             {
             case 0:
             {
@@ -988,13 +988,13 @@ namespace dc::game
                     w.battleMenuKataTexture = CTextureManager_GetTexture2(TexManager, "kata", w.itemMenuTexBlock).address;
                     w.itemMenuModelBuilt = 1;
                 }
-                int toFromSelect = ToFromSelect(0);
+                int choice = ToFromSelect(0);
                 int itemMenuModelBuilt = w.itemMenuModelBuilt;
                 if (itemMenuModelBuilt)
                     w.menuCharaRing.frame += 1.0f;
                 if (w.menuCharaRing.frame >= 20.0f)
                     w.menuCharaRing.frame = 20.0f;
-                if (w.menuCharaRing.frame >= 20.0f && toFromSelect == 1 && itemMenuModelBuilt)
+                if (w.menuCharaRing.frame >= 20.0f && choice == 1 && itemMenuModelBuilt)
                 {
                     w.menuTurnStep = 0.0f;
                     w.menuCharaRing.state = 0;
@@ -1005,10 +1005,10 @@ namespace dc::game
             }
             case 2:
             {
-                int toFromSelect = ToFromSelect(1);
+                int choice = ToFromSelect(1);
                 Float frame2 = w.menuCharaRing.frame + 1.0f;
                 w.menuCharaRing.frame = frame2;
-                if (frame2 > 20.0f && toFromSelect == 1)
+                if (frame2 > 20.0f && choice == 1)
                 {
                     ForBackMenu();
                     setAll(textures2, {0, -1});
@@ -1149,11 +1149,11 @@ namespace dc::game
         int weaponSlots = menuUserStatus->weaponSlots[chara2];
         if (int(AddressOf(menuUserStatus, charaWeapons[chara2].weapons[weaponSlots]).address))
         {
-            Pointer<CTexture> retCTex = RetCTex(menuUserStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId, u, value);
-            if (retCTex)
+            Pointer<CTexture> itemTexture = RetCTex(menuUserStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId, u, value);
+            if (itemTexture)
             {
                 WeaponAllValueSet(AddressOf(menuUserStatus, charaWeapons[chara2].weapons[weaponSlots]), weaponHave, 0);
-                DrawMenu2DSprite(retCTex, Rect(n + 2, n2 + 2, 32, 32), Rect(*u, *value, 32, 32), alpha);
+                DrawMenu2DSprite(itemTexture, Rect(n + 2, n2 + 2, 32, 32), Rect(*u, *value, 32, 32), alpha);
                 DrawMenuNumber(weaponHave->attack, n + 32, n2 + 20, texture, screenRect, 1, alpha);
             }
         }
@@ -1421,10 +1421,10 @@ namespace dc::game
             {
                 if (state2 != 6)
                 {
-                    Float cosf2 = cosf(3.1415927f);
-                    Float x2 = 394.0f + world().menuCharaSelectX * cosf2 - 184.0f;
-                    Float sinf2 = sinf(3.1415927f);
-                    Float y2 = 120.0f + world().menuCharaSelectX * sinf2 - 26.0f;
+                    Float cosine = cosf(3.1415927f);
+                    Float x2 = 394.0f + world().menuCharaSelectX * cosine - 184.0f;
+                    Float sine = sinf(3.1415927f);
+                    Float y2 = 120.0f + world().menuCharaSelectX * sine - 26.0f;
                     int w = 258;
                     int n4 = 60;
                     int i;
@@ -1484,9 +1484,9 @@ namespace dc::game
             out[i] = int16_t(BtlDrawTbl[i + w.menuMode * 8]);
         if (!w.menuMode)
             return;
-        int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(w.menuMode);
+        int menuFlag = NowGetGameFlagForBtlMenu(w.menuMode);
         int n = 0;
-        switch (nowGetGameFlagForBtlMenu)
+        switch (menuFlag)
         {
         case 1:
             n = 8;
@@ -3070,8 +3070,8 @@ namespace dc::game
         }
         if (item != 90)
             return;
-        Pointer<CTexture> retCTex = RetCTex(int16_t(item2), u, menuClipV);
-        if (!retCTex)
+        Pointer<CTexture> itemTexture = RetCTex(int16_t(item2), u, menuClipV);
+        if (!itemTexture)
             return;
         menuClipHeight->height = 32;
         menuClipY->y = y;
@@ -3080,11 +3080,11 @@ namespace dc::game
         *source2 = {*u, menuClipV->v, 32, height};
         if (a7)
         {
-            DrawObjectVibe(x, menuClipY->y, retCTex, source2, 128, 128);
+            DrawObjectVibe(x, menuClipY->y, itemTexture, source2, 128, 128);
             return;
         }
         int y2 = menuClipY->y;
-        DrawMenu2DSprite(retCTex, Rect(x, y2, 32, height), source2, int64_t(uint64_t(alpha) << 39) >> 39);
+        DrawMenu2DSprite(itemTexture, Rect(x, y2, 32, height), source2, int64_t(uint64_t(alpha) << 39) >> 39);
     }
 
     // SetspRGBA(spRGBA *, int, int, int, int): a leaf (no calls).

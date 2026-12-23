@@ -228,7 +228,7 @@ namespace dc::game
             {
                 GetEditDataDir(editDataDir2);
                 strcat(editDataDir2, "gdata0.edt");
-                int loadFile = LoadFile2(editDataDir2, w.readBuffer, 0, 0);
+                int loaded = LoadFile2(editDataDir2, w.readBuffer, 0, 0);
                 for (int partsNo = 0; turn(partsNo < 22); partsNo++)
                 {
                     g_EditPartsInfo->records[partsNo].inUse = 1;
@@ -240,7 +240,7 @@ namespace dc::game
                     *(EditElementInfo + (i * 8 + 4)).as<uint32_t>() = i % 15 + 1;
                 copyBlock(bytes, 0x269350, 80, 16);
                 Pointer<uint16_t> elemData(CSaveData_GetElemData(w.saveDataPtr, 0));
-                if (loadFile)
+                if (loaded)
                     CEditGround_Load(w.editGround, w.readBuffer);
                 CEditGround_MakePartsBox(w.editGround);
                 for (int i = 0; turn(i < 128); i++)
@@ -510,8 +510,8 @@ namespace dc::game
                 CEditArea_SetMapInfo(w.edAreas + n, w.edNowMap, area);
                 CEditArea_SetSize(w.edAreas + n, editMapList->areas[area].width, editMapList->areas[area].depth, editMapList->areas[area].cellW, editMapList->areas[area].cellD);
                 CEditArea_SetOffset(w.edAreas + n, editMapList->areas[area].x - 0.01f * Float(editMapList->areas[area].width), editMapList->areas[area].y, editMapList->areas[area].z - 0.01f * Float(editMapList->areas[area].depth));
-                Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(edLoadFile, DataBuffer_2, 6, 0, 0);
-                CEditArea_SetGridFrame(w.edAreas + n, loadMDSFile);
+                Pointer<CFrameVu1> model2 = LoadMDSFile2(edLoadFile, DataBuffer_2, 6, 0, 0);
+                CEditArea_SetGridFrame(w.edAreas + n, model2);
                 CFrameAttr_construct(frameAttributes3);
                 frameAttributes3->renderByte = 1;
                 CFrame_SetAttr(CEditArea_GetGridFrame(w.edAreas + n), frameAttributes3, 1, 64);
@@ -520,12 +520,12 @@ namespace dc::game
         }
         if (w.mapNo < 6)
         {
-            Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a03_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel0 = loadMDSFile;
-            loadMDSFile = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a04_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel1 = loadMDSFile;
-            loadMDSFile = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a05_0.mds"), DataBuffer_2, 0, 0, 0);
-            w.editGround->groundModel2 = loadMDSFile;
+            Pointer<CFrameVu1> model2 = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a03_0.mds"), DataBuffer_2, 0, 0, 0);
+            w.editGround->groundModel0 = model2;
+            model2 = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a04_0.mds"), DataBuffer_2, 0, 0, 0);
+            w.editGround->groundModel1 = model2;
+            model2 = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a05_0.mds"), DataBuffer_2, 0, 0, 0);
+            w.editGround->groundModel2 = model2;
             w.editGround->groundModelState = 2;
         }
         else

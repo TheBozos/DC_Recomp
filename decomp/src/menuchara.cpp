@@ -39,11 +39,11 @@ namespace dc::game
         strcat(path, "dungeon/");
         sprintf(text, "c0%dmodel.pak", chara2 + 1);
         strcat(path, text);
-        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2);
+        int aligned = MenuCalcBufAlignment(buffer2);
         world().menuCharaSlot = slot;
         if (!slot)
             StartReadBG();
-        if (LoadFileBG(path, menuCalcBufAlignment, size))
+        if (LoadFileBG(path, aligned, size))
             return 0;
         return 1;
     }
@@ -145,16 +145,16 @@ namespace dc::game
         StartReadBG();
         if (!LoadFileBG(AddressOf(startReadWepMdsFrame, modelPath[0]), buffer2, fileSize))
             return 0;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2 + (((fileSize->size >> 4) + 1) << 4));
+        int aligned = MenuCalcBufAlignment(buffer2 + (((fileSize->size >> 4) + 1) << 4));
         GetPathReadDifferntLang(AddressOf(startReadWepMdsFrame, texturePath[0]));
         copyBytes(AddressOf(startReadWepMdsFrame, textureNames[0]), 0x2939f0, 24);
         strcat(AddressOf(startReadWepMdsFrame, texturePath[0]), startReadWepMdsFrame->textureNames[chara2]);
         strcat(AddressOf(startReadWepMdsFrame, texturePath[0]), "2.img");
-        if (!LoadFileBG(AddressOf(startReadWepMdsFrame, texturePath[0]), menuCalcBufAlignment, fileSize))
+        if (!LoadFileBG(AddressOf(startReadWepMdsFrame, texturePath[0]), aligned, fileSize))
             return 0;
         if (!w.menuMode)
         {
-            SetWepEffectMenuReadBuf(menuCalcBufAlignment + (((fileSize->size >> 4) + 1) << 4));
+            SetWepEffectMenuReadBuf(aligned + (((fileSize->size >> 4) + 1) << 4));
             DngWepEffectReadStart();
         }
         return 1;

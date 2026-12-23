@@ -161,9 +161,9 @@ namespace dc::game
         World &w = world();
         int doorOpen = door;
         copyBytes(values, 0x269480, 20);
-        int edGetTime = EdGetTime(w.editNowTime);
+        int period = EdGetTime(w.editNowTime);
         strcpy(EdInteriorName, name);
-        sprintf(text, "%sin/%s/%s%s", EditDataDir, name, name, values[edGetTime]);
+        sprintf(text, "%sin/%s/%s%s", EditDataDir, name, name, values[period]);
         sprintf(interior_map_name, "%s", text);
         w.interiorEntrance = entrance;
         edNPCBuffer().used = 0;
@@ -182,9 +182,9 @@ namespace dc::game
         {
             w.interiorThroughDoor = 1;
             *EdInteriorDoorSound = event2->point->value20;
-            int edGetDoorMotion = EdGetDoorMotion(event2->point->value20, doorOpen > 0);
+            int doorMotion = EdGetDoorMotion(event2->point->value20, doorOpen > 0);
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->motionNo = edGetDoorMotion;
+            edChara->motionNo = doorMotion;
             edChara->motionFlags = 6;
             edChara->motionOverride = -1.0f;
             sceVu0CopyVector(fix_chara_pos, AddressOf(event2, pointPos));
@@ -811,37 +811,37 @@ namespace dc::game
                 Float distance = CObject_GetDistance(w.interiorChara, edNowTalkChara);
                 CObject_GetDir(w.interiorChara, edNowTalkChara, delta);
                 Float pitch = -atan2f(-w.interiorChara->shopTalkScale + (1.3f + edNowTalkChara[45] + delta->y), distance);
-                Float atan2f2 = atan2f(delta->x, delta->z);
-                Float edAGetViewAngleH = EdAGetViewAngleH();
-                Float edAGetViewAngleV = EdAGetViewAngleV();
-                Float angleInterpolate = AngleInterpolate(edAGetViewAngleH, atan2f2, 0.05f, 0);
-                Float angleInterpolate2 = AngleInterpolate(edAGetViewAngleV, pitch, 0.03f, 0);
-                EdASetViewAngle(angleInterpolate, angleInterpolate2);
+                Float angle = atan2f(delta->x, delta->z);
+                Float viewAngleH = EdAGetViewAngleH();
+                Float viewAngleV = EdAGetViewAngleV();
+                Float turned = AngleInterpolate(viewAngleH, angle, 0.05f, 0);
+                Float turned2 = AngleInterpolate(viewAngleV, pitch, 0.03f, 0);
+                EdASetViewAngle(turned, turned2);
                 EdEyeCamera(ViewCamera_2, w.interiorChara);
                 if (EdCheckViewMode())
                 {
-                    Float f = angleInterpolate - atan2f2;
+                    Float f = turned - angle;
                     if (f < 0.0f)
                         f = -f;
                     if (f >= 0.001f)
                         break;
-                    f = angleInterpolate2 - pitch;
+                    f = turned2 - pitch;
                     if (f < 0.0f)
                         f = -f;
                     if (f >= 0.001f)
                         break;
                 }
-                EdASetViewAngle(atan2f2, pitch);
+                EdASetViewAngle(angle, pitch);
                 *value = 0;
-                int edCheckViewMode = EdCheckViewMode();
-                int edTalkMode = EdTalkMode(w.interiorChara, 0, edCheckViewMode, value);
-                if (edTalkMode)
+                int viewMode = EdCheckViewMode();
+                int talkResult = EdTalkMode(w.interiorChara, 0, viewMode, value);
+                if (talkResult)
                 {
-                    if (edTalkMode == 2)
+                    if (talkResult == 2)
                         w.interiorEvents[0] = 3;
-                    if (edTalkMode == 3)
+                    if (talkResult == 3)
                         w.interiorEvents[0] = 4;
-                    if (edTalkMode == 4)
+                    if (talkResult == 4)
                     {
                         if (*value > 0)
                             RunEvent2(*value, w.interiorCamera);
@@ -857,12 +857,12 @@ namespace dc::game
                 interiorChara = w.interiorChara;
                 interiorChara->vtable->setVelocity(interiorChara, velocity2);
                 edEventInfo().nowTime = w.interiorScale;
-                int edEventMode = EdEventMode(EventCamera_2, 0);
-                if (edEventMode)
+                int eventResult = EdEventMode(EventCamera_2, 0);
+                if (eventResult)
                 {
                     w.interiorGameMode = 0;
                     w.interiorCamera = MainCamera_2.as<CCamera>();
-                    switch (edEventMode)
+                    switch (eventResult)
                     {
                     case 7:
                         if (w.mapNo == 3 && !strcmp(EdInteriorName, "i04h04"))
@@ -1238,12 +1238,12 @@ namespace dc::game
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
         sprintf(text3, "_%d.mes", w.languageCode);
         strcpy(text2, w.interiorInfo);
-        int strlen2 = strlen(text2);
-        if (strlen2 > 0)
+        int length = strlen(text2);
+        if (length > 0)
         {
-            int n = int8_t(bytes2[strlen2]);
+            int n = int8_t(bytes2[length]);
             if (n == 109 || n == 110 || n == 101)
-                bytes2[strlen2] = 0;
+                bytes2[length] = 0;
         }
         strcat(text2, text3);
         printf("mes = %s\n", text2);

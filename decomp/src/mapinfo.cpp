@@ -288,8 +288,8 @@ namespace dc::game
         }
         callAt<void>(chara2->vtable->setPositionXyz, chara2, mapRecordCount, Float(mapRecords->point.x), Float(mapRecords->point.y), Float(mapRecords->point.z));
         printf("%f %f %f\n", Double(mapRecords->point.x), Double(mapRecords->point.y), Double(mapRecords->point.z));
-        Float angleLimit = AngleLimit(3.141592f + mapRecords->dir.y);
-        chara2->vtable->setRotationXyz(chara2, Float(0.0f), Float(angleLimit), Float(0.0f));
+        Float limited = AngleLimit(3.141592f + mapRecords->dir.y);
+        chara2->vtable->setRotationXyz(chara2, Float(0.0f), Float(limited), Float(0.0f));
     }
 
     // int GetDoorPos(int door, float *pos, float *dir, int *motion, int *kind): the map's door record (kind 10, or 11)

@@ -193,11 +193,11 @@ namespace dc::game
                     vector->x = 160.0f * Float(i2);
                     vector->y = nowDngMap->parts[part].waterCorners[0].y;
                     vector->z = 160.0f * Float(i);
-                    Float distVector = DistVector2(position, vector);
-                    if (distVector < f)
+                    Float distance = DistVector2(position, vector);
+                    if (distance < f)
                     {
                         n = int(AddressOf(nowDngMap, parts[part].waterSet).address);
-                        f = distVector;
+                        f = distance;
                         x = vector->x;
                         y = vector->y;
                         z = vector->z;
@@ -257,9 +257,9 @@ namespace dc::game
                 if (mimicState)
                 {
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position);
-                    Float distVector = DistVector2(position2, position);
-                    if (distVector < nearest)
-                        nearest = distVector;
+                    Float distance = DistVector2(position2, position);
+                    if (distance < nearest)
+                        nearest = distance;
                 }
             }
         }

@@ -920,8 +920,8 @@ namespace dc::game
             world().dunDrawSpin[1] = dunDrawSpin;
             if (dunDrawSpin >= 3.1415927f)
                 world().dunDrawSpin[1] -= 6.2831855f;
-            Float sinf2 = sinf(world().dunDrawSpin[1]);
-            position3->y += 0.03f * sinf2;
+            Float sine = sinf(world().dunDrawSpin[1]);
+            position3->y += 0.03f * sine;
             CFrame_SetPosition(world().btItemModel, position3);
             CTextureManager_ReloadTexture(TexManager, 0, 28);
             MGDraw(world().btItemModel);
@@ -1398,10 +1398,10 @@ namespace dc::game
         w.dunBombLockModel = LoadMDSFilePack(w.readBuffer, "dun/etc/bomblock.mds", MainModelBuffer);
         w.dunBicModel = LoadMDSFilePack(w.readBuffer, "dun/etc/bic.mds", MainModelBuffer);
         CFrame_SetScale2(w.dunBicModel, 0.7f, 0.7f, 0.7f);
-        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, "dun/etc/atr.mds", MainModelBuffer);
-        w.nowDngMap->atlaBallModel = loadMDSFilePack;
-        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, "dun/etc/atrcol.mds", MainModelBuffer);
-        w.nowDngMap->atlaBallCollision = Pointer<CFrame>(loadCollisionFilePack);
+        int model = LoadMDSFilePack(w.readBuffer, "dun/etc/atr.mds", MainModelBuffer);
+        w.nowDngMap->atlaBallModel = model;
+        int collisionModel = LoadCollisionFilePack(w.readBuffer, "dun/etc/atrcol.mds", MainModelBuffer);
+        w.nowDngMap->atlaBallCollision = Pointer<CFrame>(collisionModel);
         CFrame_SetAttr(w.nowDngMap->atlaBallModel, frameAttributes, 1, 0);
         CCharacter_LoadPackData23(NewChangeFx, GetPackFile2(w.readBuffer, "ceffe_s.chr", 0), "info.cfg", MainModelBuffer, 11, MainModelBuffer, 0);
         CMotionModel_LoadPack(g_itemOpenSmallFx, w.readBuffer, "igetfx", MainModelBuffer, MotionData, itemOpenSmallFx_info, 0);
@@ -1526,34 +1526,34 @@ namespace dc::game
                 break;
             case 4:
             {
-                int dunEnterMenuLoop = DunEnterMenuLoop();
-                if (dunEnterMenuLoop != -1)
+                int result = DunEnterMenuLoop();
+                if (result != -1)
                 {
                     Pointer<int> entranceResult = btEventInfo().entranceResultPtr;
                     if (entranceResult)
-                        entranceResult[1] = dunEnterMenuLoop;
+                        entranceResult[1] = result;
                     btEventInfo().entranceResultPtr = nullptr;
-                    CDngStatusData_SetNowFloor(w.dunStatus, dunEnterMenuLoop);
+                    CDngStatusData_SetNowFloor(w.dunStatus, result);
                     w.dunMenuMode = 1;
                 }
                 break;
             }
             case 5:
             {
-                int charaChangeLoop = CharaChangeLoop();
-                w.dunCharaChanged = charaChangeLoop;
-                if (charaChangeLoop)
+                int result2 = CharaChangeLoop();
+                w.dunCharaChanged = result2;
+                if (result2)
                     w.dunMenuMode = 1;
                 break;
             }
             default:
             {
-                int dngEscapeMsgLoop = DngEscapeMsgLoop();
-                if (dngEscapeMsgLoop > 0)
+                int result3 = DngEscapeMsgLoop();
+                if (result3 > 0)
                 {
                     Pointer<int> escapeResult = btEventInfo().escapeResultPtr;
                     if (escapeResult)
-                        escapeResult[1] = dngEscapeMsgLoop;
+                        escapeResult[1] = result3;
                     btEventInfo().escapeResultPtr = nullptr;
                     w.dunMenuMode = 1;
                 }

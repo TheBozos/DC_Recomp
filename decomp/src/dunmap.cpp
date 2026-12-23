@@ -386,34 +386,34 @@ namespace dc::game
                 dungeonDrawMapFrame->distance.y = 0.0f;
                 dungeonDrawMapFrame->distance.z = z2;
                 dungeonDrawMapFrame->distance.w = 0.0f;
-                Float distVector = DistVector(vector3);
-                self->cells[i2 + i * 20].word08 = distVector;
+                Float distance2 = DistVector(vector3);
+                self->cells[i2 + i * 20].word08 = distance2;
                 if (self->cells[i2 + i * 20].part == -1)
                     self->cells[i2 + i * 20].word0C = 0;
                 else
                 {
-                    if (self->cells[i2 + i * 20].part == 59 && world().dunStatus->dungeon == 2 && distVector < f)
+                    if (self->cells[i2 + i * 20].part == 59 && world().dunStatus->dungeon == 2 && distance2 < f)
                     {
-                        f = distVector;
+                        f = distance2;
                         *vector2 = {x, 0.0f, z, 1.0f};
                         dungeonDrawMapFrame->nearestPart = 65;
                     }
-                    if (self->cells[i2 + i * 20].part == 75 && distVector < f)
+                    if (self->cells[i2 + i * 20].part == 75 && distance2 < f)
                     {
-                        f = distVector;
+                        f = distance2;
                         *vector2 = {x, 0.0f, z, 1.0f};
                         dungeonDrawMapFrame->nearestPart = 75;
                     }
-                    if (distVector < 160.0f * self->viewLevel)
+                    if (distance2 < 160.0f * self->viewLevel)
                     {
                         *ref = {x2 - vector->x, 0.0f, z2 - vector->z, 1.0f};
                         sceVu0Normalize(ref, ref);
-                        Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction, ref);
+                        Float dot = sceVu0InnerProduct(direction, ref);
                         flag = 1;
                         int dungeon = world().dunStatus->dungeon;
                         if (dungeon == 5 && self->cells[i2 + i * 20].part == 44)
-                            sceVu0InnerProduct2 = 1.0f;
-                        if (sceVu0InnerProduct2 <= 0.0f && distVector >= 160.0f)
+                            dot = 1.0f;
+                        if (dot <= 0.0f && distance2 >= 160.0f)
                             flag = 0;
                         int part = self->cells[i2 + i * 20].part;
                         if (part >= 40 && part < 44 && dungeon == 5)
@@ -441,11 +441,11 @@ namespace dc::game
                         {
                             MGGetAmbient(color2);
                             MGGetAmbient(color);
-                            if (distVector <= 480.0f)
+                            if (distance2 <= 480.0f)
                                 dungeonDrawMapFrame->ambient.w = 128.0f;
                             else
                             {
-                                Float w = 128.0f - (distVector - 480.0f);
+                                Float w = 128.0f - (distance2 - 480.0f);
                                 dungeonDrawMapFrame->ambient.w = w;
                                 if (w < 0.0f)
                                     dungeonDrawMapFrame->ambient.w = 0.0f;
@@ -487,17 +487,17 @@ namespace dc::game
                                         dungeonDrawMapFrame->cornerZ[2] = dungeonDrawMapFrame->cornerZ[3];
                                         for (int i5 = 0; turn(i5 < 4); i5++)
                                         {
-                                            Float sinf2 = sinf(f2);
+                                            Float sine = sinf(f2);
                                             Float cornerZ = dungeonDrawMapFrame->cornerZ[i5];
-                                            Float cosf2 = cosf(f2);
+                                            Float cosine = cosf(f2);
                                             Float cornerX = dungeonDrawMapFrame->cornerX[i5];
                                             dungeonDrawMapFrame->cornerOffset = i5 << 4;
                                             int cornerOffset = dungeonDrawMapFrame->cornerOffset;
-                                            Pointer<FVector>(cornerOffset + value.address + 432)->x = -cornerZ * sinf2 - cornerX * cosf2;
-                                            sinf2 = -cornerX * sinf(f2);
-                                            cosf2 = cosf(f2);
+                                            Pointer<FVector>(cornerOffset + value.address + 432)->x = -cornerZ * sine - cornerX * cosine;
+                                            sine = -cornerX * sinf(f2);
+                                            cosine = cosf(f2);
                                             int cornerOffset2 = dungeonDrawMapFrame->cornerOffset;
-                                            Member(FVector, z, cornerOffset2 + value.address + 440) = sinf2 + cornerZ * cosf2;
+                                            Member(FVector, z, cornerOffset2 + value.address + 440) = sine + cornerZ * cosine;
                                             x2 = Pointer<FVector>(cornerOffset + value.address + 432)->x * -1.0f;
                                             Pointer<FVector>(cornerOffset + value.address + 432)->x = x2;
                                             Pointer<FVector>(cornerOffset + value.address + 432)->x = x2 + x;
@@ -903,10 +903,10 @@ namespace dc::game
             n = 0;
         if (w.dunStatus->partySize >= 2 && n >= 51)
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList > 0)
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
+            if (partCount > 0)
             {
-                n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                 self->cells[buildCharaSpecialPartsFrame->cells[n * 2] + buildCharaSpecialPartsFrame->cells[n * 2 + 1] * 20].part = 59;
             }
         }
@@ -919,20 +919,20 @@ namespace dc::game
         {
             if (dunStatus->partySize >= 3 && n < 20)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 51;
                     return;
                 }
             }
             if (w.dunStatus->partySize >= 4 && n < 40)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 55;
                     return;
                 }
@@ -943,10 +943,10 @@ namespace dc::game
                 return;
             if (floor < 9)
                 return;
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList <= 0)
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
+            if (partCount <= 0)
                 return;
-            int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part = 68;
             return;
         }
@@ -954,30 +954,30 @@ namespace dc::game
         {
             if (dunStatus->partySize >= 3 && n < 10)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 51;
                     return;
                 }
             }
             if (w.dunStatus->partySize >= 4 && n < 20)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 55;
                     return;
                 }
             }
             if (w.dunStatus->partySize >= 5 && n < 30)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part = 68;
                     return;
                 }
@@ -988,10 +988,10 @@ namespace dc::game
                 return;
             if (floor < 8)
                 return;
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList <= 0)
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
+            if (partCount <= 0)
                 return;
-            int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part = 69;
             return;
         }
@@ -999,30 +999,30 @@ namespace dc::game
         {
             if (dunStatus->partySize >= 3 && n < 10)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 51;
                     return;
                 }
             }
             if (w.dunStatus->partySize >= 4 && n < 20)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 55;
                     return;
                 }
             }
             if (w.dunStatus->partySize >= 5 && n < 30)
             {
-                int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
-                if (creatPartsList > 0)
+                int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
+                if (partCount > 0)
                 {
-                    int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                    int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                     self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part = 68;
                     return;
                 }
@@ -1031,10 +1031,10 @@ namespace dc::game
                 return;
             if (n < 41)
                 return;
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList <= 0)
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 0, -1);
+            if (partCount <= 0)
                 return;
-            int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part = 69;
             return;
         }
@@ -1049,19 +1049,19 @@ namespace dc::game
                 return;
             if (floor < 9)
                 return;
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-            if (creatPartsList <= 0)
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+            if (partCount <= 0)
                 return;
-            int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 51;
             return;
         }
         if (dunStatus->partySize >= 3 && n < 40)
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-            if (creatPartsList > 0)
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+            if (partCount > 0)
             {
-                int n2 = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+                int n2 = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
                 self->cells[buildCharaSpecialPartsFrame->cells[n2 * 2] + buildCharaSpecialPartsFrame->cells[n2 * 2 + 1] * 20].part += 51;
                 return;
             }
@@ -1072,10 +1072,10 @@ namespace dc::game
             return;
         if (floor < 9)
             return;
-        int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
-        if (creatPartsList <= 0)
+        int partCount = CDungeonMap_CreatPartsList(self, AddressOf(buildCharaSpecialPartsFrame, cells[0]), 64, 9, 12);
+        if (partCount <= 0)
             return;
-        n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+        n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
         self->cells[buildCharaSpecialPartsFrame->cells[n * 2] + buildCharaSpecialPartsFrame->cells[n * 2 + 1] * 20].part += 55;
     }
 
@@ -1132,20 +1132,20 @@ namespace dc::game
                                 if (i < 196)
                                 {
                                     searchiDoPutAreaFrame->cornerOffset = i4 << 2;
-                                    Float sinf2 = sinf(f);
+                                    Float sine = sinf(f);
                                     Float cornerZ = Pointer<SearchiDoPutAreaFrame>(searchiDoPutAreaFrame->cornerOffset + bytes.address)->cornerZ[0];
-                                    Float cosf2 = cosf(f);
+                                    Float cosine = cosf(f);
                                     Float cornerX = Pointer<SearchiDoPutAreaFrame>(searchiDoPutAreaFrame->cornerOffset + bytes.address)->cornerX[0];
                                     searchiDoPutAreaFrame->pointOffset = i * 48;
                                     searchiDoPutAreaFrame->pointCorner = i4 * 12;
                                     int pointCorner = searchiDoPutAreaFrame->pointCorner;
                                     int pointOffset = searchiDoPutAreaFrame->pointOffset;
-                                    Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = -cornerZ * sinf2 - cornerX * cosf2;
-                                    sinf2 = -cornerX * sinf(f);
-                                    cosf2 = cosf(f);
+                                    Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = -cornerZ * sine - cornerX * cosine;
+                                    sine = -cornerX * sinf(f);
+                                    cosine = cosf(f);
                                     int pointCorner2 = searchiDoPutAreaFrame->pointCorner;
                                     int pointOffset2 = searchiDoPutAreaFrame->pointOffset;
-                                    Pointer<SearchiDoPutAreaFrame>(pointCorner2 + pointOffset2 + bytes.address)->points[2] = sinf2 + cornerZ * cosf2;
+                                    Pointer<SearchiDoPutAreaFrame>(pointCorner2 + pointOffset2 + bytes.address)->points[2] = sine + cornerZ * cosine;
                                     Float points = Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] * -1.0f;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = points;
                                     Pointer<SearchiDoPutAreaFrame>(pointCorner + pointOffset + bytes.address)->points[0] = points + 160.0f * Float(column2);
@@ -1345,57 +1345,57 @@ namespace dc::game
         {
             if (world().dunStatus->partySize < 2)
                 return 0;
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList <= 0)
-                return creatPartsList;
-            int n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 0, -1);
+            if (partCount <= 0)
+                return partCount;
+            int n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[setCharaDoorFrame->cells[n * 2] + setCharaDoorFrame->cells[n * 2 + 1] * 20].part = 59;
-            return creatPartsList;
+            return partCount;
         }
         case 1:
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 9, 12);
-            if (creatPartsList <= 0)
-                return creatPartsList;
-            int n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 9, 12);
+            if (partCount <= 0)
+                return partCount;
+            int n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[setCharaDoorFrame->cells[n * 2] + setCharaDoorFrame->cells[n * 2 + 1] * 20].part += 46;
-            return creatPartsList;
+            return partCount;
         }
         case 2:
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 9, 12);
-            if (creatPartsList <= 0)
-                return creatPartsList;
-            int n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 9, 12);
+            if (partCount <= 0)
+                return partCount;
+            int n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[setCharaDoorFrame->cells[n * 2] + setCharaDoorFrame->cells[n * 2 + 1] * 20].part += 51;
-            return creatPartsList;
+            return partCount;
         }
         case 3:
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 9, 12);
-            if (creatPartsList <= 0)
-                return creatPartsList;
-            int n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 9, 12);
+            if (partCount <= 0)
+                return partCount;
+            int n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[setCharaDoorFrame->cells[n * 2] + setCharaDoorFrame->cells[n * 2 + 1] * 20].part += 55;
-            return creatPartsList;
+            return partCount;
         }
         case 4:
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList <= 0)
-                return creatPartsList;
-            int n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 0, -1);
+            if (partCount <= 0)
+                return partCount;
+            int n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[setCharaDoorFrame->cells[n * 2] + setCharaDoorFrame->cells[n * 2 + 1] * 20].part = 68;
-            return creatPartsList;
+            return partCount;
         }
         default:
         {
-            int creatPartsList = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 0, -1);
-            if (creatPartsList <= 0)
-                return creatPartsList;
-            int n = fptosi(Float(creatPartsList) * Float(rand()) / 2.1474836e+09f);
+            int partCount = CDungeonMap_CreatPartsList(self, AddressOf(setCharaDoorFrame, cells[0]), 64, 0, -1);
+            if (partCount <= 0)
+                return partCount;
+            int n = fptosi(Float(partCount) * Float(rand()) / 2.1474836e+09f);
             self->cells[setCharaDoorFrame->cells[n * 2] + setCharaDoorFrame->cells[n * 2 + 1] * 20].part = 69;
-            return creatPartsList;
+            return partCount;
         }
         }
     }
@@ -1557,8 +1557,8 @@ namespace dc::game
             if (self->dummyModels[int(self->dummyKinds[dummyKind])])
             {
                 Pointer<FVector> vector = AddressOf(self, dummyPlaces[dummyKind]);
-                Float distVector = DistVector2(vector, pos);
-                if (distVector < 160.0f * (1.0f + self->viewLevel))
+                Float distance = DistVector2(vector, pos);
+                if (distance < 160.0f * (1.0f + self->viewLevel))
                 {
                     CFrame_SetPosition(self->dummyModels[int(self->dummyKinds[dummyKind])], vector);
                     MGDraw(self->dummyModels[int(self->dummyKinds[dummyKind])]);
@@ -1646,14 +1646,14 @@ namespace dc::game
                 else
                 {
                     Float f2 = 3.1415927f * (90.0f * (4.0f - subTurns)) / 180.0f;
-                    Float sinf2 = sinf(f2);
-                    Float z2 = -vector->z * sinf2;
-                    Float cosf2 = cosf(f2);
-                    Float x2 = z2 - vector->x * cosf2;
-                    sinf2 = sinf(f2);
-                    Float x3 = -vector->x * sinf2;
-                    cosf2 = cosf(f2);
-                    z = x3 + vector->z * cosf2;
+                    Float sine = sinf(f2);
+                    Float z2 = -vector->z * sine;
+                    Float cosine = cosf(f2);
+                    Float x2 = z2 - vector->x * cosine;
+                    sine = sinf(f2);
+                    Float x3 = -vector->x * sine;
+                    cosine = cosf(f2);
+                    z = x3 + vector->z * cosine;
                     x = x2 * -1.0f;
                 }
                 vector->x = subOffsets->x / 10.0f + x;
@@ -1666,10 +1666,10 @@ namespace dc::game
                 self->fire.position.z = 10.0f * z2;
                 self->fire.position.w = 1.0f;
                 CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, position, 1.0f, pointKinds, 15.0f);
-                Float distVector = DistVector2(pos, vector);
-                if (f >= distVector)
+                Float distance = DistVector2(pos, vector);
+                if (f >= distance)
                 {
-                    f = distVector;
+                    f = distance;
                     sceVu0CopyVector(vector2, vector);
                     sceVu0ScaleVectorXYZ(vector2, vector2, 10.0f);
                 }
@@ -2077,8 +2077,8 @@ namespace dc::game
             if (self->trapCircles[trapCircle].active)
             {
                 Pointer<DngTrapCircle> dngTrapCircle = AddressOf(self, trapCircles[trapCircle]);
-                Float distVector = DistVector2(dngTrapCircle, position);
-                if (distVector <= 160.0f * self->viewLevel)
+                Float distance = DistVector2(dngTrapCircle, position);
+                if (distance <= 160.0f * self->viewLevel)
                 {
                     if (!flag)
                     {
@@ -2303,8 +2303,8 @@ namespace dc::game
         {
             if (self->events[event].kind != -1)
             {
-                Float distVector = DistVector2(AddressOf(self, events[event].posX), position);
-                if (distVector <= self->events[event].radius)
+                Float distance = DistVector2(AddressOf(self, events[event].posX), position);
+                if (distance <= self->events[event].radius)
                     return event;
             }
         }

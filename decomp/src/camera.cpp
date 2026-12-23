@@ -168,12 +168,12 @@ namespace dc::game
         if (self->roll < -3.1415927f)
             self->roll += 6.2831855f;
         sceVu0UnitMatrix(matrix2);
-        Float sinf2 = sinf(self->roll);
-        Float cosf2 = cosf(self->roll);
-        matrix2->m00 = cosf2;
-        matrix2->m10 = sinf2;
-        matrix2->m01 = -sinf2;
-        matrix2->m11 = cosf2;
+        Float sine = sinf(self->roll);
+        Float cosine = cosf(self->roll);
+        matrix2->m00 = cosine;
+        matrix2->m10 = sine;
+        matrix2->m01 = -sine;
+        matrix2->m11 = cosine;
         MulMatrix(matrix, matrix2, matrix);
     }
 
@@ -393,10 +393,10 @@ namespace dc::game
             if (self->following)
             {
                 self->angle = self->angleTarget;
-                Float sinf2 = sinf(self->angleTarget);
-                Float x = self->follow.x + self->distance * sinf2;
-                Float cosf2 = cosf(self->angle);
-                CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosf2);
+                Float sine = sinf(self->angleTarget);
+                Float x = self->follow.x + self->distance * sine;
+                Float cosine = cosf(self->angle);
+                CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosine);
                 CCamera_SetNextRef(self, 0, self->follow.x, self->follow.y, self->follow.z);
             }
             CCamera_Step(self, a1);
@@ -416,10 +416,10 @@ namespace dc::game
                 self->angle = AngleInterpolate(self->angle, self->angleTarget, speed, 1);
                 if (self->speed < 1.1f)
                     self->angle = self->angleTarget;
-                Float sinf2 = sinf(self->angle);
-                Float x = self->follow.x + self->distance * sinf2;
-                Float cosf2 = cosf(self->angle);
-                CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosf2);
+                Float sine = sinf(self->angle);
+                Float x = self->follow.x + self->distance * sine;
+                Float cosine = cosf(self->angle);
+                CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosine);
                 CCamera_SetNextRef(self, 0, self->follow.x, self->follow.y, self->follow.z);
             }
             CCamera_Step(self, 1);

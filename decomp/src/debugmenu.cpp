@@ -562,36 +562,36 @@ namespace dc::game
                 Float x3 = ref->x - Float(n) - 160.0f;
                 Float y3 = ref->y;
                 Float z3 = ref->z - f - 160.0f;
-                int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "gpos %.2f/ %.2f/ %.2f\n", Double(x), Double(y), Double(z));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lpos %.2f/ %.2f/ %.2f\n", Double(x - Float(n) - 160.0f), Double(y), Double(z - f - 160.0f));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "rot %.2f/ %.2f/ %.2f\n", Double(rotation->x), Double(rotation->y), Double(rotation->z));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "CAM\n");
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "cpos %.2f/ %.2f/ %.2f\n", Double(pos->x), Double(pos->y), Double(pos->z));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "cref %.2f/ %.2f/ %.2f\n", Double(ref->x), Double(ref->y), Double(ref->z));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lcpos %.2f/ %.2f/ %.2f\n", Double(x2), Double(y2), Double(z2));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lcref %.2f/ %.2f/ %.2f\n", Double(x3), Double(y3), Double(z3));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Angle = %.3f\n", Double(values[42]));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Dist = %.3f\n", Double(values[43]));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Height = %.3f\n", Double(height));
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "RANDOM MAP CODE = %d\n", w.nowDngMap->randomSeed);
-                dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "WeaponList Ver 2000/%d\n", *VERSION_VOL);
-                dbgMsg().textLen += sprintf2;
+                int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "gpos %.2f/ %.2f/ %.2f\n", Double(x), Double(y), Double(z));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lpos %.2f/ %.2f/ %.2f\n", Double(x - Float(n) - 160.0f), Double(y), Double(z - f - 160.0f));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "rot %.2f/ %.2f/ %.2f\n", Double(rotation->x), Double(rotation->y), Double(rotation->z));
+                dbgMsg().textLen += length;
+                length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "CAM\n");
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "cpos %.2f/ %.2f/ %.2f\n", Double(pos->x), Double(pos->y), Double(pos->z));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "cref %.2f/ %.2f/ %.2f\n", Double(ref->x), Double(ref->y), Double(ref->z));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lcpos %.2f/ %.2f/ %.2f\n", Double(x2), Double(y2), Double(z2));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lcref %.2f/ %.2f/ %.2f\n", Double(x3), Double(y3), Double(z3));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Angle = %.3f\n", Double(values[42]));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Dist = %.3f\n", Double(values[43]));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Height = %.3f\n", Double(height));
+                dbgMsg().textLen += length;
+                length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "RANDOM MAP CODE = %d\n", w.nowDngMap->randomSeed);
+                dbgMsg().textLen += length;
+                length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "WeaponList Ver 2000/%d\n", *VERSION_VOL);
+                dbgMsg().textLen += length;
                 CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, dataSlotPos);
                 int dataNum = CDungeonEventMan_GetDataNum(w.dunEventMan);
-                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "EventID = %d\n", dataNum);
-                dbgMsg().textLen += sprintf2;
+                length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "EventID = %d\n", dataNum);
+                dbgMsg().textLen += length;
                 MGFillBox(Rect(512, 640, 4096, 1792), 8, 8, 8, 96);
                 CDebugFont_Draw(DbgMsg);
             }
@@ -610,119 +610,119 @@ namespace dc::game
             {
                 if (w.debugInfoPage == code)
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bad0);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bad0);
+                    dbgMsg().textLen += length;
                 }
                 else
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bad8);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bad8);
+                    dbgMsg().textLen += length;
                 }
                 switch (int(DebugInfoCode->codes[code]))
                 {
                 case 0:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 10:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 20:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 30:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 40:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting20);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting20);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 41:
                 {
                     if (w.debugStatus.setting24 == -1)
                     {
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], Address("OFF"));
-                        dbgMsg().textLen += sprintf2;
+                        int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], Address("OFF"));
+                        dbgMsg().textLen += length;
                     }
                     else
                     {
                         sprintf(text, "%d", w.debugStatus.setting24 + 1);
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], text);
-                        dbgMsg().textLen += sprintf2;
+                        int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], text);
+                        dbgMsg().textLen += length;
                     }
                     break;
                 }
                 case 50:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 70:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 80:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 90:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting2C);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting2C);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 100:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting38, w.debugStatus.setting3C);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting38, w.debugStatus.setting3C);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 110:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 120:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 130:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting48);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting48);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 140:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting4C);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting4C);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 case 150:
                 {
-                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
-                    dbgMsg().textLen += sprintf2;
+                    int length = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
+                    dbgMsg().textLen += length;
                     break;
                 }
                 }

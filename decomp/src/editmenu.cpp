@@ -668,16 +668,16 @@ namespace dc::game
         }
         else
         {
-            int menuAtoraSelectKey = MenuAtoraSelectKey();
-            if (menuAtoraSelectKey)
+            int result = MenuAtoraSelectKey();
+            if (result)
             {
-                if (menuAtoraSelectKey == 100)
+                if (result == 100)
                 {
                     w.editMenuMode = 16;
                     w.editMenuShown = 2;
                     w.editMenuShownTime = 0.0f;
                 }
-                else if (menuAtoraSelectKey == 10 || menuAtoraSelectKey == 110)
+                else if (result == 10 || result == 110)
                     flag = 1;
             }
         }
@@ -828,13 +828,13 @@ namespace dc::game
             w.editMenuShownTime = 0.0f;
         else
             w.editMenuShownTime += 1.0f;
-        int menuOptionKey = MenuOptionKey();
+        int result = MenuOptionKey();
         if (!OptionMenuFadeOutStart())
             return;
         w.editMenuShown = 2;
         if (!calMoveToMenuIcon)
             return;
-        if (!menuOptionKey)
+        if (!result)
             return;
         w.editMenuSub = 0;
         w.editMenuMode = 2;

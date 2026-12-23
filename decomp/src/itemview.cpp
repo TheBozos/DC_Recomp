@@ -38,10 +38,10 @@ namespace dc::game
         BtGetItemNamePath(path, path2, item);
         StartReadBG();
         w.itemViewLoaded = 0;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2);
-        if (!LoadFileBG(path, menuCalcBufAlignment, fileSize))
+        int aligned = MenuCalcBufAlignment(buffer2);
+        if (!LoadFileBG(path, aligned, fileSize))
             return 1;
-        if (!LoadFileBG(path2, MenuCalcBufAlignment(menuCalcBufAlignment + ((fileSize->size >> 4) << 4) + 16), fileSize))
+        if (!LoadFileBG(path2, MenuCalcBufAlignment(aligned + ((fileSize->size >> 4) << 4) + 16), fileSize))
             return 1;
         w.itemViewFrame = 0;
         return 0;
@@ -164,8 +164,8 @@ namespace dc::game
                 debugItemGet().view = 0;
             else
                 debugItemGet().view = 1;
-            int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
-            w.itemViewOn = InitItemPolygonView(convDebugSelectToExcelListNo, w.menuModelBuffer);
+            int listNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
+            w.itemViewOn = InitItemPolygonView(listNo, w.menuModelBuffer);
         }
         if (CGamePad_Down(GamePad, 5))
             debugItemGet().select -= 64;
@@ -182,8 +182,8 @@ namespace dc::game
         {
             ComMenuSePlay(1);
             int n2 = rand();
-            int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
-            CDngStatusData_GetItem(w.menuUserStatus, convDebugSelectToExcelListNo, n2 % 3 + 1);
+            int listNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
+            CDngStatusData_GetItem(w.menuUserStatus, listNo, n2 % 3 + 1);
         }
         if (CGamePad_Down(GamePad, 32))
         {
@@ -229,18 +229,18 @@ namespace dc::game
             return;
         if (!w.itemViewLoaded)
         {
-            int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, "-----ItemData View-----\n", bytes, AllMenuTextureDir);
-            itemViewFont().textLen += sprintf2;
-            sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
-            itemViewFont().textLen += sprintf2;
-            sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], value);
-            itemViewFont().textLen += sprintf2;
+            int length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, "-----ItemData View-----\n", bytes, AllMenuTextureDir);
+            itemViewFont().textLen += length;
+            length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
+            itemViewFont().textLen += length;
+            length = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], value);
+            itemViewFont().textLen += length;
             *value = 0;
         }
         if (CGamePad_Down(GamePad, 16))
         {
-            int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
-            w.itemViewOn = InitItemPolygonView(convDebugSelectToExcelListNo, w.menuModelBuffer);
+            int listNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
+            w.itemViewOn = InitItemPolygonView(listNo, w.menuModelBuffer);
         }
         if (!w.itemViewOn)
             w.itemViewOn = EnterItemPolygonView();
@@ -279,15 +279,15 @@ namespace dc::game
             MenuTextureReload(pageTextures->group);
         MGFillBox(Rect(1120, 640, 4096, 2048), 0, 0, 0, 96);
         DrawMenu2DSprite(pageTextures, Rect(70, 80, 256, h), Rect(0, pageOffsets, 256, h), 128);
-        int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
+        int listNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
         if (debugItemGet().view)
-            DrawItemDataView(convDebugSelectToExcelListNo);
+            DrawItemDataView(listNo);
         int n = debugItemGet().select - (debugItemGet().page << 6);
         int i = n & 7;
         if (n < 0 && i)
             i -= 8;
         DrawMenuObjectVibe((i << 5) + 46, ((n >> 3) << 5) + 80, 1, 64);
-        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(convDebugSelectToExcelListNo);
+        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(listNo);
         if (!commonItemInfo)
             return;
         int mesId = commonItemInfo->message + 500;

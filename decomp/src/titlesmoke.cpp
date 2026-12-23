@@ -343,22 +343,22 @@ namespace dc::game
         sceVu0CopyMatrix(color, lightcolor);
         *vector = {x, y, z, 0.0f};
         *vector2 = {0.0f, 0.0f, 299.99f, 0.0f};
-        int distVector = fptosi(DistVector2(vector, vector2)) / 20;
-        if (distVector >= 61)
-            distVector = 60;
-        color->m00 -= Float(distVector);
+        int distance = fptosi(DistVector2(vector, vector2)) / 20;
+        if (distance >= 61)
+            distance = 60;
+        color->m00 -= Float(distance);
         int n = rand();
         color->m00 += Float(n % 20 - 10);
         MGSetPLight(light, color);
         sceVu0CopyVector(color2, ambientlight);
         if (opScript().act != 7)
         {
-            distVector = fptosi(DistVector2(vector, vector2)) / 10;
-            if (distVector >= 21)
-                distVector = 20;
+            distance = fptosi(DistVector2(vector, vector2)) / 10;
+            if (distance >= 21)
+                distance = 20;
             Float x2 = color2->x + 20.0f;
             color2->x = x2;
-            color2->x = x2 - Float(distVector);
+            color2->x = x2 - Float(distance);
         }
         else
         {

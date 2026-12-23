@@ -43,27 +43,27 @@ namespace dc::game
         Pointer<ScreenRect> screenRect(frame + 0x70);
         World &w = world();
         DrawMenu2DSprite(w.shopTexture, Rect(x, y + 1, 96, 27), Rect(208, 192, 96, 28), alpha);
-        int buyMoneyCheck = BuyMoneyCheck2();
-        int sellMoneyCheck = SellMoneyCheck2() - buyMoneyCheck;
+        int cost = BuyMoneyCheck2();
+        int balance = SellMoneyCheck2() - cost;
         *screenRect = {0, 220, 12, 12};
         int x2 = 0;
         int y2 = 0;
-        if (sellMoneyCheck < 0)
+        if (balance < 0)
         {
             screenRect->y += 12;
             x2 = 132;
             y2 = 232;
         }
-        if (sellMoneyCheck > 0)
+        if (balance > 0)
         {
             screenRect->y += 24;
             x2 = 120;
             y2 = 244;
         }
         int y3 = y + 7;
-        int n = abs(sellMoneyCheck);
+        int n = abs(balance);
         int drawMenuNumber = DrawMenuNumber(n, x + 84, y3, w.shopTexture, screenRect, 1, alpha);
-        if (!sellMoneyCheck)
+        if (!balance)
             return;
         DrawMenu2DSprite(w.shopTexture, Rect(drawMenuNumber - 12, y3, 12, 12), Rect(x2, y2, 12, 12), alpha);
     }
@@ -534,15 +534,15 @@ namespace dc::game
             DrawSmallSellTicket(0, a0 + (cursor % 5) * 40, a1 + (cursor / 5) * 40, top, bottom, alpha);
             return;
         }
-        int calItemMoney = CalItemMoney(item, 0);
-        if (calItemMoney < 0)
-            calItemMoney = 1;
+        int price = CalItemMoney(item, 0);
+        if (price < 0)
+            price = 1;
         int n = cursor % 5;
         int x = a0 + n * 40;
         n = cursor / 5;
         int y = a1 + n * 40;
         if (y < top && y >= bottom)
             return;
-        DrawBigSellTicket(0, calItemMoney, x, y, 128);
+        DrawBigSellTicket(0, price, x, y, 128);
     }
 }

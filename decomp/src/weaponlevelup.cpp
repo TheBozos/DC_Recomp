@@ -111,9 +111,9 @@ namespace dc::game
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
             int data = readBGFile->data;
-            int menuCalcBufAlignment = MenuCalcBufAlignment(data + ((readBGFile->size >> 4) << 4) + 16);
+            int aligned = MenuCalcBufAlignment(data + ((readBGFile->size >> 4) << 4) + 16);
             self->model.vtable->initialize(AddressOf(self, model));
-            menuEffectCashBuffer().base = menuCalcBufAlignment;
+            menuEffectCashBuffer().base = aligned;
             menuEffectCashBuffer().size = 37120;
             menuEffectCashBuffer().used = 0;
             self->model.vtable->loadPackData(AddressOf(self, model), data, bytes2, MenuEffectCashBuffer, MenuEffectCashBuffer);

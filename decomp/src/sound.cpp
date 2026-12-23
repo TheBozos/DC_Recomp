@@ -601,11 +601,11 @@ namespace dc::game
         if (!seInfo)
             return;
         int sndGetVolf = SndGetVolf(se, volume);
-        int sndGetPanf = SndGetPanf(pan);
+        int panned = SndGetPanf(pan);
         if (int16_t(*Pointer<uint16_t>(seInfo + 4)) < 0)
             sndGetVolf = 127;
         int portNo = GetPortNo(se);
-        CSound_SE_Play4(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), sndGetPanf, 127, sndGetVolf, a3);
+        CSound_SE_Play4(CSnd, portNo, int8_t(*Pointer<uint8_t>(seInfo)), int8_t(*Pointer<uint8_t>(seInfo + 1)), panned, 127, sndGetVolf, a3);
     }
 
     // SndSePlay(int, float *, float, float): it calls SndGetVolPan, SndSePlay.
@@ -669,9 +669,9 @@ namespace dc::game
         Pointer<uint8_t> seInfo(GetSeInfo(se));
         if (!seInfo)
             return seInfo;
-        int sndGetPanf = SndGetPanf(pan);
+        int panned = SndGetPanf(pan);
         int portNo = GetPortNo(se);
-        return Pointer<uint8_t>(CSound_SE_SetPan2(CSnd, portNo, int8_t(*seInfo), int8_t(seInfo[1]), sndGetPanf, a2));
+        return Pointer<uint8_t>(CSound_SE_SetPan2(CSnd, portNo, int8_t(*seInfo), int8_t(seInfo[1]), panned, a2));
     }
 
     // SndPlayFootSound(int, int, float *): it calls SndGetVolPan, SndSePlay.
@@ -690,11 +690,11 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> direction(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
-        Float distVector = DistVector2(a2, camera_pos);
-        Float f = 1.0f - (distVector - x) / (soundFar - x);
-        if (distVector > soundFar)
+        Float distance = DistVector2(a2, camera_pos);
+        Float f = 1.0f - (distance - x) / (soundFar - x);
+        if (distance > soundFar)
             f = 0.0f;
-        if (distVector < x)
+        if (distance < x)
             f = 1.0f;
         *a0 = f;
         *out = 0.0f;

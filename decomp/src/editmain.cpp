@@ -87,7 +87,7 @@ namespace dc::game
         }
         Float nowTime = CSaveData_GetNowTime(w.saveDataPtr);
         int flag = 1;
-        int edGetTime = EdGetTime(w.editNowTime);
+        int period = EdGetTime(w.editNowTime);
         Float nowTime2 = CSaveData_GetNowTime(w.saveDataPtr);
         if (w.editNowTime != nowTime2)
             flag = 0;
@@ -129,8 +129,8 @@ namespace dc::game
             w.editNowTime = 0.0f;
             CSaveData_SetNowTime(w.saveDataPtr, nowTime);
         }
-        int edGetTime2 = EdGetTime(w.editNowTime);
-        if (flag && w.editModeDayOn && edGetTime != edGetTime2 && !flag2)
+        int period2 = EdGetTime(w.editNowTime);
+        if (flag && w.editModeDayOn && period != period2 && !flag2)
         {
             if (w.mapNo < 4)
                 w.edStopDay = 1;
@@ -1157,8 +1157,8 @@ namespace dc::game
             debugFont().textLen = 0;
             for (int edMapListCursor2 = w.edMapListTop; turn(edMapListCursor2 < w.edMapListTop + 14); edMapListCursor2++)
             {
-                int sprintf2 = sprintf(AddressOf(DebugFont_3, text[debugFont().textLen]), "%s %s\n", values2[edMapListCursor2 == w.edMapListCursor], menu_2->names[edMapListCursor2]);
-                debugFont().textLen += sprintf2;
+                int length = sprintf(AddressOf(DebugFont_3, text[debugFont().textLen]), "%s %s\n", values2[edMapListCursor2 == w.edMapListCursor], menu_2->names[edMapListCursor2]);
+                debugFont().textLen += length;
             }
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 31);
             CDebugFont_Draw(DebugFont_3);
@@ -1814,8 +1814,8 @@ namespace dc::game
             EdVillager[i].fadeStepOnce = 128;
             EdVillager[i].shown = 0;
         }
-        int edTalkMode = EdTalkMode(w.edChara, TalkCamera, 0, value);
-        if (!edTalkMode)
+        int talkResult = EdTalkMode(w.edChara, TalkCamera, 0, value);
+        if (!talkResult)
         {
             for (int i = 0; turn(i < 10); i++)
             {
@@ -1825,11 +1825,11 @@ namespace dc::game
             }
             return;
         }
-        if (edTalkMode == 2)
+        if (talkResult == 2)
             w.gotoMenu = 3;
-        if (edTalkMode == 3)
+        if (talkResult == 3)
             w.gotoMenu = 4;
-        if (edTalkMode == 4)
+        if (talkResult == 4)
         {
             if (*value > 0)
                 RunEvent(*value, w.talkCamera);
@@ -1845,10 +1845,10 @@ namespace dc::game
         Pointer<FVector> pos(frame + 0x30);
         Pointer<FVector> ref(frame + 0x40);
         World &w = world();
-        int edEventMode = EdEventMode(EventCamera, 0);
-        if (!edEventMode)
+        int eventResult = EdEventMode(EventCamera, 0);
+        if (!eventResult)
             return;
-        int n = edEventMode - 4;
+        int n = eventResult - 4;
         if (uint32_t(n) < 8)
         {
             jumpTable();
@@ -2160,7 +2160,7 @@ namespace dc::game
         boxCorners->maxY = Float(20000);
         boxCorners->minY = Float(-20000);
         vector->y += 500.0f;
-        int pickUpPoly = CEditGround_PickUpPoly(w.editGround, n1_Alloc, boxCorners, 0);
+        int polyCount = CEditGround_PickUpPoly(w.editGround, n1_Alloc, boxCorners, 0);
         int flag = 1;
         for (int i = 0; turn(i < 4); i++)
         {
@@ -2179,7 +2179,7 @@ namespace dc::game
                 vector2->z -= 2.6776f;
             sceVu0CopyVector(q, vector2);
             q->y -= 1000.0f;
-            if (CheckHit(n1_Alloc, pickUpPoly, vector2, q, hitPoint, 1, 0) < 0)
+            if (CheckHit(n1_Alloc, polyCount, vector2, q, hitPoint, 1, 0) < 0)
                 flag = 0;
             else if (w.edDebugMove > 0)
             {

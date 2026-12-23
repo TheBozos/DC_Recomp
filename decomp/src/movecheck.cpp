@@ -157,10 +157,10 @@ namespace dc::game
                 if (checkHitFrame->segmentMax.x >= checkHitFrame->polyMin.x && checkHitFrame->segmentMax.y >= checkHitFrame->polyMin.y && checkHitFrame->segmentMax.z >= checkHitFrame->polyMin.z && checkHitFrame->segmentMin.x <= checkHitFrame->polyMax.x && checkHitFrame->segmentMin.y <= checkHitFrame->polyMax.y && checkHitFrame->segmentMin.z <= checkHitFrame->polyMax.z)
                 {
                     sceVu0SubVector(delta, vector, a);
-                    Float sceVu0InnerProduct2 = sceVu0InnerProduct(a + 24, delta);
+                    Float dot = sceVu0InnerProduct(a + 24, delta);
                     sceVu0SubVector(delta, q, a);
-                    Float sceVu0InnerProduct3 = sceVu0InnerProduct(a + 24, delta);
-                    if ((sceVu0InnerProduct2 <= 0.0f || sceVu0InnerProduct3 <= 0.0f) && (sceVu0InnerProduct2 >= 0.0f || sceVu0InnerProduct3 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, a + 8, a + 16, a + 24, out))
+                    Float dot2 = sceVu0InnerProduct(a + 24, delta);
+                    if ((dot <= 0.0f || dot2 <= 0.0f) && (dot >= 0.0f || dot2 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, a + 8, a + 16, a + 24, out))
                     {
                         if (!a5)
                             break;
@@ -261,10 +261,10 @@ namespace dc::game
                 if (checkHitsFrame->lineMax.x >= checkHitsFrame->polyMin.x && checkHitsFrame->lineMax.y >= checkHitsFrame->polyMin.y && checkHitsFrame->lineMax.z >= checkHitsFrame->polyMin.z && checkHitsFrame->lineMin.x <= checkHitsFrame->polyMax.x && checkHitsFrame->lineMin.y <= checkHitsFrame->polyMax.y && checkHitsFrame->lineMin.z <= checkHitsFrame->polyMax.z)
                 {
                     sceVu0SubVector(delta, a2, a);
-                    Float sceVu0InnerProduct2 = sceVu0InnerProduct(a + 24, delta);
+                    Float dot = sceVu0InnerProduct(a + 24, delta);
                     sceVu0SubVector(delta, q, a);
-                    Float sceVu0InnerProduct3 = sceVu0InnerProduct(a + 24, delta);
-                    if ((sceVu0InnerProduct2 <= 0.0f || sceVu0InnerProduct3 <= 0.0f) && (sceVu0InnerProduct2 >= 0.0f || sceVu0InnerProduct3 >= 0.0f) && IntersectionPoint_line_poly3(a2, q, a, a + 8, a + 16, a + 24, out))
+                    Float dot2 = sceVu0InnerProduct(a + 24, delta);
+                    if ((dot <= 0.0f || dot2 <= 0.0f) && (dot >= 0.0f || dot2 >= 0.0f) && IntersectionPoint_line_poly3(a2, q, a, a + 8, a + 16, a + 24, out))
                     {
                         if (i >= int(a4))
                             break;

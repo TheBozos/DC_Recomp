@@ -158,11 +158,11 @@ namespace dc::game
                                 vector2->w = 0.0f;
                                 sceVu0OuterProduct(normal, vector2, Vector(c->x - x, c->y - y, c->z - z, 0.0f));
                                 normal->w = 0.0f;
-                                Float sceVu0InnerProduct2 = sceVu0InnerProduct(normal, a);
-                                Float sceVu0InnerProduct3 = sceVu0InnerProduct(normal, vector);
-                                Float sceVu0InnerProduct4 = sceVu0InnerProduct(normal, q);
-                                Float f2 = sceVu0InnerProduct2 - sceVu0InnerProduct3;
-                                if ((f2 <= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 <= 0.0f) && (f2 >= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, b, c, normal, out))
+                                Float dot = sceVu0InnerProduct(normal, a);
+                                Float dot2 = sceVu0InnerProduct(normal, vector);
+                                Float dot3 = sceVu0InnerProduct(normal, q);
+                                Float f2 = dot - dot2;
+                                if ((f2 <= 0.0f || dot - dot3 <= 0.0f) && (f2 >= 0.0f || dot - dot3 >= 0.0f) && IntersectionPoint_line_poly3(vector, q, a, b, c, normal, out))
                                 {
                                     x = out->x - vector->x;
                                     y = out->y - vector->y;

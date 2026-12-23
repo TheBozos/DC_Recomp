@@ -85,8 +85,8 @@ namespace dc::game
             }
             if (itemMenuMode().board.tab == 1)
             {
-                int whoIsWeaponEquip = WhoIsWeaponEquip(throwList);
-                itemMenuMode().board.cursor = whoIsWeaponEquip * 10;
+                int owner = WhoIsWeaponEquip(throwList);
+                itemMenuMode().board.cursor = owner * 10;
                 itemMenuMode().board.topRow = itemMenuMode().board.cursor / 5;
                 if (itemMenuMode().board.topRow < 0)
                     itemMenuMode().board.topRow = 0;
@@ -580,9 +580,9 @@ namespace dc::game
                         break;
                     case 4:
                     {
-                        int personalBoardKey = PersonalBoardKey();
+                        int result = PersonalBoardKey();
                         int boardCursor = itemMenuMode().board.cursor / 5 - itemMenuMode().board.topRow;
-                        if (!personalBoardKey)
+                        if (!result)
                             break;
                         if (boardCursor < 2)
                         {
@@ -744,11 +744,11 @@ namespace dc::game
                                     ComMenuSePlay(2);
                                 else
                                 {
-                                    int itemUseFunc = ItemUseFunc(w.menuUserStatus, w.menuHaveData->itemId, itemMenuMode().chara, 1, 0);
+                                    int used2 = ItemUseFunc(w.menuUserStatus, w.menuHaveData->itemId, itemMenuMode().chara, 1, 0);
                                     copyBytes(AddressOf(itemMenuMainKeyFrame, useSounds[0]), 0x2934d0, 16);
                                     int useSounds;
-                                    if (itemUseFunc < 4)
-                                        useSounds = itemMenuMainKeyFrame->useSounds[itemUseFunc];
+                                    if (used2 < 4)
+                                        useSounds = itemMenuMainKeyFrame->useSounds[used2];
                                     else
                                         useSounds = 2;
                                     if (useSounds == 2)
@@ -901,12 +901,12 @@ namespace dc::game
                                     ComMenuSePlay(2);
                                 else
                                 {
-                                    int itemUseFunc = ItemUseFunc(w.menuUserStatus, itemId, itemMenuMode().chara, 4, equipWeapon);
+                                    int used2 = ItemUseFunc(w.menuUserStatus, itemId, itemMenuMode().chara, 4, equipWeapon);
                                     int weaponId2 = itemMenuMode().equipWeapon->weaponId;
-                                    if (uint32_t(itemUseFunc - 1) < 2)
+                                    if (uint32_t(used2 - 1) < 2)
                                     {
                                         *Pointer<uint32_t>(frame + 0x214) = *Pointer<uint32_t>(0x2a2090);
-                                        ComMenuSePlay(Element(ItemMenuMainKeyFrame, useSounds2, itemUseFunc * 2 + bytes.address + 530));
+                                        ComMenuSePlay(Element(ItemMenuMainKeyFrame, useSounds2, used2 * 2 + bytes.address + 530));
                                         CWeaponLevelUp_CureEffect(g_MenuWepLevelUp, -16, 1, menuExCashBuffer().base + (menuExCashBuffer().used << 4), w.itemMenuTexBlock, 6);
                                         if (!w.menuMode)
                                         {
@@ -1104,8 +1104,8 @@ namespace dc::game
                             case 5:
                             {
                                 int item = int16_t(itemId);
-                                int whatIsKindofItem = WhatIsKindofItem(item);
-                                switch (whatIsKindofItem)
+                                int kind2 = WhatIsKindofItem(item);
+                                switch (kind2)
                                 {
                                 case 0:
                                 {
@@ -1119,12 +1119,12 @@ namespace dc::game
                                 }
                                 case 1:
                                 {
-                                    int whoIsWeaponEquip = WhoIsWeaponEquip(item) * 2728;
+                                    int owner = WhoIsWeaponEquip(item) * 2728;
                                     Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-                                    int weaponId = Member(CharaWeapons, weapons[10].weaponId, menuUserStatus.address + whoIsWeaponEquip + 20156);
-                                    MenuDataSwap4(menuUserStatus.address + whoIsWeaponEquip + 20156, AddressOf(g_ItemMenuMode, board.heldWeapon));
+                                    int weaponId = Member(CharaWeapons, weapons[10].weaponId, menuUserStatus.address + owner + 20156);
+                                    MenuDataSwap4(menuUserStatus.address + owner + 20156, AddressOf(g_ItemMenuMode, board.heldWeapon));
                                     w.menuHaveData->itemId = weaponId;
-                                    Pointer<WeaponHave>(menuUserStatus.address + whoIsWeaponEquip + 20156)->weaponId = itemId;
+                                    Pointer<WeaponHave>(menuUserStatus.address + owner + 20156)->weaponId = itemId;
                                     if (w.menuHaveData->itemId < 257)
                                     {
                                         InitHaveData(w.menuHaveData);
@@ -1404,9 +1404,9 @@ namespace dc::game
                 break;
             case 2:
             {
-                int toFromSelect = ToFromSelect(0);
+                int choice = ToFromSelect(0);
                 itemMenuMode().stepFrames++;
-                if (itemMenuMode().stepFrames >= 17 && toFromSelect)
+                if (itemMenuMode().stepFrames >= 17 && choice)
                 {
                     w.menuScreenFade = -1;
                     itemMenuMode().step = 0;
@@ -1417,11 +1417,11 @@ namespace dc::game
             }
             case 3:
             {
-                int toFromSelect = ToFromSelect(1);
+                int choice = ToFromSelect(1);
                 if (!w.itemMenuModelBuilt)
                     w.itemMenuModelBuilt = DngActItemModelBuild(0);
                 itemMenuMode().stepFrames++;
-                if (itemMenuMode().stepFrames >= 18 && toFromSelect && w.itemMenuModelBuilt)
+                if (itemMenuMode().stepFrames >= 18 && choice && w.itemMenuModelBuilt)
                 {
                     ExistItemMenu();
                     w.battleMenuFlag = 0;
@@ -1465,11 +1465,11 @@ namespace dc::game
                 {
                     if (!itemMenuMode().dialogChoice)
                     {
-                        int itemUseFunc = ItemUseFunc(w.menuUserStatus, w.menuHaveData->itemId, itemMenuMode().chara, 2, itemMenuMode().equipWeapon);
-                        if (uint32_t(itemUseFunc - 1) < 2)
+                        int used2 = ItemUseFunc(w.menuUserStatus, w.menuHaveData->itemId, itemMenuMode().chara, 2, itemMenuMode().equipWeapon);
+                        if (uint32_t(used2 - 1) < 2)
                         {
                             itemMenuMainKeyFrame->gpConstant = *Pointer<uint64_t>(0x2a2088);
-                            ComMenuSePlay(values[itemUseFunc]);
+                            ComMenuSePlay(values[used2]);
                         }
                         int dialogMessage = itemMenuMode().dialogMessage;
                         if (dialogMessage == 2)
@@ -2197,9 +2197,9 @@ namespace dc::game
             w.perBrdTexture = CTextureManager_GetTexture2(TexManager, "perbrd", -1);
         CommonMoneyBoardDraw(x, y - 30, w.menuUserStatus->money, alpha);
         int nowItemNum = GetNowItemNum(175, w.menuItems);
-        Pointer<CTexture> retCTex = RetCTex(175, u, value);
+        Pointer<CTexture> itemTexture = RetCTex(175, u, value);
         int y3 = *value;
-        DrawMenu2DSprite(retCTex, Rect(x + 20, y2, 32, 32), Rect(*u, y3, 32, 32), alpha);
+        DrawMenu2DSprite(itemTexture, Rect(x + 20, y2, 32, 32), Rect(*u, y3, 32, 32), alpha);
         DrawMenu2DSprite(w.btStatus2Texture, Rect(x + 134, y2 + 8, 16, 16), Rect(96, 88, 16, 16), alpha);
         int numberKeta = GetNumberKeta(nowItemNum);
         DrawMenuNumber(nowItemNum, x + 162 + numberKeta * 6, y2 + 8, w.stayTexture, AddressOf(g_NumberSprite, digitRect), 2, alpha);
@@ -2256,11 +2256,11 @@ namespace dc::game
     {
         World &w = world();
         int itemCategory = itemMenuMode().board.tab;
-        int whatIsKindofItem = WhatIsKindofItem(w.menuHaveData->itemId);
+        int kind = WhatIsKindofItem(w.menuHaveData->itemId);
         int itemId = w.menuHaveData->itemId;
         if (itemCategory == 2)
         {
-            if (whatIsKindofItem != 2 && whatIsKindofItem != -1)
+            if (kind != 2 && kind != -1)
                 return 0;
             Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
             int itemId2 = menuUserStatus->attachStock[boardCursor + 40].itemId;
@@ -2273,19 +2273,19 @@ namespace dc::game
         {
             if (itemCategory)
                 return 0;
-            if (whatIsKindofItem && whatIsKindofItem != -1)
+            if (kind && kind != -1)
                 return 0;
             Pointer<ItemPack> menuItems = w.menuItems;
             MenuDataSwap2(AddressOf(menuItems, items[menuItems->size + boardCursor]), AddressOf(g_ItemMenuMode, board.held.itemId));
             MenuDataSwap2(AddressOf(g_ItemMenuMode, board.held.count), AddressOf(w.menuItems, counts[w.menuItems->size + boardCursor]));
             return 1;
         }
-        if (whatIsKindofItem != 1 && whatIsKindofItem != -1)
+        if (kind != 1 && kind != -1)
             return 0;
         int owner = -1;
-        int whoIsWeaponEquip = WhoIsWeaponEquip(int16_t(itemId));
+        int owner2 = WhoIsWeaponEquip(int16_t(itemId));
         Pointer<WeaponHave> weaponHave;
-        if (whoIsWeaponEquip < 0)
+        if (owner2 < 0)
         {
             for (int i = 0; turn(i < 6); i++)
             {
@@ -2303,9 +2303,9 @@ namespace dc::game
         }
         else
         {
-            weaponHave = AddressOf(w.menuUserStatus, charaWeapons[whoIsWeaponEquip].weapons[10]);
+            weaponHave = AddressOf(w.menuUserStatus, charaWeapons[owner2].weapons[10]);
             if (weaponHave)
-                owner = whoIsWeaponEquip;
+                owner = owner2;
         }
         int flag = 0;
         for (int i = 0; turn(i < 6); i++)
@@ -2320,7 +2320,7 @@ namespace dc::game
             flag2 = 0;
         if (flag)
             flag2 = 0;
-        if (whoIsWeaponEquip >= 0 && owner != whoIsWeaponEquip && owner >= 0)
+        if (owner2 >= 0 && owner != owner2 && owner >= 0)
             flag2 = 0;
         if (!flag2)
             return 0;
@@ -2733,17 +2733,17 @@ namespace dc::game
             return;
         if (commonItemInfo->icon < 0)
             return;
-        Pointer<CTexture> retCTex = RetCTex(int16_t(item), u, menuClipV);
-        if (!retCTex)
+        Pointer<CTexture> itemTexture = RetCTex(int16_t(item), u, menuClipV);
+        if (!itemTexture)
             return;
         menuClipHeight->height = 32;
         MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
         *source = {*u, menuClipV->v, 32, height};
         int y2 = menuClipY->y + 1;
-        set2DSprite6(GetVif1Packet(), retCTex, Rect(x + 2, y2, 32, height), source, 0, 0, 0, ((alpha * 80) >> 7) & 255);
+        set2DSprite6(GetVif1Packet(), itemTexture, Rect(x + 2, y2, 32, height), source, 0, 0, 0, ((alpha * 80) >> 7) & 255);
         height = menuClipHeight->height;
-        DrawMenu2DSprite(retCTex, Rect(x, menuClipY->y, 32, height), source, alpha);
+        DrawMenu2DSprite(itemTexture, Rect(x, menuClipY->y, 32, height), source, alpha);
         DrawAttachNumberOrWeapon(x, y, top, bottom, item, item2, alpha, 0);
     }
 

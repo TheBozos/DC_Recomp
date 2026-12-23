@@ -237,11 +237,11 @@ namespace dc::game
                                 if ((kind == 1 || kind == 3 || kind == 2) && info->frame && CheckEditEffect(info, w.editNowTime))
                                 {
                                     CFrame_GetWorldPosition(info->frame, worldPos, AddressOf(info, position));
-                                    Float distVector = DistVector2(position, worldPos);
-                                    if (distVector <= 40.0f)
+                                    Float distance = DistVector2(position, worldPos);
+                                    if (distance <= 40.0f)
                                     {
                                         Float colorB = 80.0f + Float(rand() % 48);
-                                        editMainDrawFrame->lightPos.w = distVector;
+                                        editMainDrawFrame->lightPos.w = distance;
                                         CCharacter_SetPointLight(w.edChara, worldPos, 5.0f, 40.0f, colorB, colorB, colorB, 128.0f);
                                     }
                                 }

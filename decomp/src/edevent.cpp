@@ -512,9 +512,9 @@ namespace dc::game
                     {
                         if (w.edScriptMenu != 6 && (w.edScriptMenu == 9 || w.edScriptMenu == 5))
                         {
-                            int edGetUseItem = EdGetUseItem();
+                            int usedItem = EdGetUseItem();
                             if (w.edUseItemRecord)
-                                w.edUseItemRecord->value = edGetUseItem;
+                                w.edUseItemRecord->value = usedItem;
                             w.edUseItemRecord = nullptr;
                         }
                     }
@@ -640,11 +640,11 @@ namespace dc::game
         edTalkChara->vtable->getPositionPtr(edTalkChara, position2);
         edTalkChara->vtable->getRotationPtr(edTalkChara, xyz2);
         sceVu0SubVector(delta, position2, position);
-        Float atan2f2 = atan2f(delta->x, delta->z);
-        Float atan2f3 = atan2f(-delta->x, -delta->z);
-        xyz->y = AngleInterpolate(xyz->y, atan2f2, 0.1f, 0);
+        Float angle = atan2f(delta->x, delta->z);
+        Float angle2 = atan2f(-delta->x, -delta->z);
+        xyz->y = AngleInterpolate(xyz->y, angle, 0.1f, 0);
         character2->vtable->setRotationPtr(character2, xyz);
-        xyz2->y = AngleInterpolate(xyz2->y, atan2f3, 0.1f, 0);
+        xyz2->y = AngleInterpolate(xyz2->y, angle2, 0.1f, 0);
         if (!w.edInterior || !edEventInfo().villagerInfo[w.edTalkInfo * 36 + 26])
             edTalkChara->vtable->setRotationPtr(edTalkChara, xyz2);
         sceVu0AddVector(ref, position, position2);
@@ -656,7 +656,7 @@ namespace dc::game
             CCamera_SetRef(cameraFollow, ref);
         }
         sceVu0UnitMatrix(rotation);
-        sceVu0RotMatrixY(rotation, rotation, atan2f2);
+        sceVu0RotMatrixY(rotation, rotation, angle);
         sceVu0ApplyMatrix(pos, rotation, vv_2 + w.edTalkVariant * 16);
         sceVu0AddVector(pos, ref, pos);
         if (cameraFollow)
@@ -1123,8 +1123,8 @@ namespace dc::game
                     }
                     else
                     {
-                        Float angleLimit = AngleLimit(a4[1] - 3.14f);
-                        if (AngleCmp(angleLimit, posRot->y, 0.8f))
+                        Float limited = AngleLimit(a4[1] - 3.14f);
+                        if (AngleCmp(limited, posRot->y, 0.8f))
                             flag = 0;
                     }
                 }

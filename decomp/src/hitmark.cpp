@@ -132,9 +132,9 @@ namespace dc::game
         {
             if (self->phases[angle] < 3.1415927f)
             {
-                Float sinf2 = sinf(self->phases[angle]);
+                Float sine = sinf(self->phases[angle]);
                 self->phases[angle] += 0.05235988f;
-                Float alphas = 128.0f * sinf2 - 32.0f;
+                Float alphas = 128.0f * sine - 32.0f;
                 self->alphas[angle] = alphas;
                 if (alphas <= 0.0f)
                     self->alphas[angle] = 0.0f;
@@ -148,7 +148,7 @@ namespace dc::game
                 offsets->x = 0.0f;
                 int n = rand();
                 offsets->y = self->offsets[angle].y + 0.3f * Float(n) / 2.1474836e+09f;
-                offsets->z = sinf2 * self->radii[angle];
+                offsets->z = sine * self->radii[angle];
                 sceVu0UnitMatrix(matrix);
                 sceVu0RotMatrixY(rotation, matrix, self->angles[angle]);
                 sceVu0ApplyMatrix(offsets, rotation, offsets);

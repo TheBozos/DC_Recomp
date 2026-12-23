@@ -99,8 +99,8 @@ namespace dc::game
             {
                 if (w.nowMonstorUnit->work[i].used[area])
                 {
-                    Float distVector = DistVector2(AddressOf(w.nowMonstorUnit, work[i].pos[area]), vector);
-                    if (distVector <= 1.5f + w.nowMonstorUnit->work[i].radius[area])
+                    Float distance = DistVector2(AddressOf(w.nowMonstorUnit, work[i].pos[area]), vector);
+                    if (distance <= 1.5f + w.nowMonstorUnit->work[i].radius[area])
                         return 2;
                 }
             }

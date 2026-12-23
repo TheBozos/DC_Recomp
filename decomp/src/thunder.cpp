@@ -237,8 +237,8 @@ namespace dc::game
         sceVu0SubVector(delta, a1, a0);
         sceVu0SubVector(delta2, a2, a0);
         sceVu0SubVector(delta3, delta2, delta);
-        Float distVector = DistVector(delta3);
-        Float sceVu0InnerProduct2 = -sceVu0InnerProduct(delta, delta3) / (distVector * distVector);
+        Float distance = DistVector(delta3);
+        Float sceVu0InnerProduct2 = -sceVu0InnerProduct(delta, delta3) / (distance * distance);
         if (sceVu0InnerProduct2 >= 0.0f && sceVu0InnerProduct2 <= 1.0f)
         {
             sceVu0ScaleVector(vector, delta3, sceVu0InnerProduct2);
@@ -246,15 +246,15 @@ namespace dc::game
             sceVu0AddVector(a3, vector, a0);
             return DistVector(vector);
         }
-        distVector = DistVector2(a0, a1);
-        Float distVector2 = DistVector2(a0, a2);
-        if (distVector < distVector2)
+        distance = DistVector2(a0, a1);
+        Float distance2 = DistVector2(a0, a2);
+        if (distance < distance2)
         {
             sceVu0CopyVector(a3, a1);
-            return distVector;
+            return distance;
         }
         sceVu0CopyVector(a3, a2);
-        return distVector2;
+        return distance2;
     }
 
     // EdSetSoundSrcVol(float, CMapParts **, int, float *, float *): it calls SndSetCamera, init_sound_src,

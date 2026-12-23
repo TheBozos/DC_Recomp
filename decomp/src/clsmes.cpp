@@ -209,12 +209,12 @@ namespace dc::game
                 }
                 else if (n >= -1286 && n < -1280)
                 {
-                    Pointer<uint16_t> setAndGetNameRegistTbl = SetAndGetNameRegistTbl(n + 1286);
-                    if (!setAndGetNameRegistTbl)
+                    Pointer<uint16_t> nameTable = SetAndGetNameRegistTbl(n + 1286);
+                    if (!nameTable)
                         loopTurned();
                     else
                     {
-                        int n2 = int16_t(*setAndGetNameRegistTbl);
+                        int n2 = int16_t(*nameTable);
                         while (n2 != -256)
                         {
                             if (n2 == -255)
@@ -222,8 +222,8 @@ namespace dc::game
                             loopTurned();
                             ClsMes_SetMesWinTbl(self, n2, 0, int16_t(uint16_t(makeMesWinTblFrame->penX)), int16_t(uint16_t(makeMesWinTblFrame->penLine)));
                             makeMesWinTblFrame->penX += self->cellW;
-                            setAndGetNameRegistTbl++;
-                            n2 = int16_t(*setAndGetNameRegistTbl);
+                            nameTable++;
+                            n2 = int16_t(*nameTable);
                         }
                         loopTurned();
                     }
@@ -323,12 +323,12 @@ namespace dc::game
             textLineDataTop_system++;
             if (n >= -1286 && n < -1280)
             {
-                Pointer<uint16_t> setAndGetNameRegistTbl = SetAndGetNameRegistTbl(n + 1286);
-                if (!setAndGetNameRegistTbl)
+                Pointer<uint16_t> nameTable = SetAndGetNameRegistTbl(n + 1286);
+                if (!nameTable)
                     loopTurned();
                 else
                 {
-                    int n2 = int16_t(*setAndGetNameRegistTbl);
+                    int n2 = int16_t(*nameTable);
                     while (n2 != -256)
                     {
                         if (n2 == -255)
@@ -336,8 +336,8 @@ namespace dc::game
                         loopTurned();
                         ClsMes_SetMesWinTbl(self, n2, 0, int16_t(*Pointer<uint16_t>(a2)), int16_t(*Pointer<uint16_t>(a3)));
                         *Pointer<uint32_t>(a2) += self->cellW;
-                        setAndGetNameRegistTbl++;
-                        n2 = int16_t(*setAndGetNameRegistTbl);
+                        nameTable++;
+                        n2 = int16_t(*nameTable);
                     }
                     loopTurned();
                 }
@@ -403,8 +403,8 @@ namespace dc::game
         }
         else
             sprintf(text, "%d\n", self->numbers[number], a3);
-        int strlen2 = strlen(text);
-        for (int i = 0; turn(i < strlen2); i++)
+        int length = strlen(text);
+        for (int i = 0; turn(i < length); i++)
         {
             int n = -1;
             int n2 = int8_t(text[i]);
@@ -466,8 +466,8 @@ namespace dc::game
         }
         else
             sprintf(text, "%d\n", self->number);
-        int strlen2 = strlen(text);
-        for (int i = 0; turn(i < strlen2); i++)
+        int length = strlen(text);
+        for (int i = 0; turn(i < length); i++)
         {
             int n = -1;
             int n2 = int8_t(text[i]);
@@ -642,15 +642,15 @@ namespace dc::game
                             sprintf(text, "%d\n", self->number);
                         if (self->numberNarrow)
                         {
-                            int strlen2 = strlen(text) - 1;
+                            int length = strlen(text) - 1;
                             int cellW = self->cellW >> 2;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, cellW * 3, strlen2);
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, cellW * 3, length);
                             loopTurned();
                         }
                         else
                         {
-                            int strlen2 = strlen(text) - 1;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, strlen2);
+                            int length = strlen(text) - 1;
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, length);
                             loopTurned();
                         }
                     }
@@ -672,15 +672,15 @@ namespace dc::game
                             sprintf(text2, "%d\n", self->numbers[-1030 - n2]);
                         if (self->numberNarrow)
                         {
-                            int strlen2 = strlen(text2) - 1;
+                            int length = strlen(text2) - 1;
                             int cellW = self->cellW >> 2;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, cellW * 3, strlen2);
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, cellW * 3, length);
                             loopTurned();
                         }
                         else
                         {
-                            int strlen2 = strlen(text2) - 1;
-                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, strlen2);
+                            int length = strlen(text2) - 1;
+                            NeedMesWinWH_sub(AddressOf(needMesWinWHFrame, lineChars), mesWinSize, AddressOf(needMesWinWHFrame, lineWidth), n, self->cellW, length);
                             loopTurned();
                         }
                     }
@@ -2082,8 +2082,8 @@ namespace dc::game
         while (turn(f < 128.0f))
         {
             Float f2 = 6.2831855f * f / 128.0f;
-            Float cosf2 = cosf(f2);
-            Float sinf2 = sinf(f2);
+            Float cosine = cosf(f2);
+            Float sine = sinf(f2);
             if (balloonShape == 1)
             {
                 int i2 = i & 1;
@@ -2091,12 +2091,12 @@ namespace dc::game
                     i2 -= 2;
                 if (i2 == 1)
                 {
-                    cosf2 *= 0.9f;
-                    sinf2 *= 0.85f;
+                    cosine *= 0.9f;
+                    sine *= 0.85f;
                 }
             }
-            int n = fptosi((cosf2 + 1.0f) * Float(cellW) / 2.0f);
-            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n + a1) << 4) + 27648) | (uint64_t(((fptosi((sinf2 + 1.0f) * Float(cellH) / 2.0f) + (a2 - frameY)) << 4) + 30976) << 16));
+            int n = fptosi((cosine + 1.0f) * Float(cellW) / 2.0f);
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n + a1) << 4) + 27648) | (uint64_t(((fptosi((sine + 1.0f) * Float(cellH) / 2.0f) + (a2 - frameY)) << 4) + 30976) << 16));
             if (balloonShape == 1)
                 f += RandTbl->values[i];
             else
@@ -2193,12 +2193,12 @@ namespace dc::game
             while (turn(f < 128.0f))
             {
                 Float f2 = 6.2831855f * f / 128.0f;
-                Float cosf2 = cosf(f2);
-                Float sinf2 = sinf(f2);
+                Float cosine = cosf(f2);
+                Float sine = sinf(f2);
                 values[2] = i << 2;
                 f2 = asFloat(*Pointer<uint32_t>(values[2] + RandTbl2.address));
-                Float f3 = (sinf2 * f2 + 0.5f) * Float(int(values[1]));
-                n4 = fptosi((cosf2 * f2 + 0.5f) * Float(n3));
+                Float f3 = (sine * f2 + 0.5f) * Float(int(values[1]));
+                n4 = fptosi((cosine * f2 + 0.5f) * Float(n3));
                 sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((n4 + n) << 4) + 27648) | (uint64_t(((fptosi(f3) + (n2 - frameY)) << 4) + 30976) << 16));
                 f += asFloat(*Pointer<uint32_t>(values[2] + RandTbl.address));
                 i++;

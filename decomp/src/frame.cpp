@@ -827,9 +827,9 @@ namespace dc::game
             self->matrixValid = 0;
             CFrame_GetWorldPosition(self, worldPos, local);
             CFrame_GetLWMatrix(self, lWMatrix);
-            Float distVector = DistVector(lWMatrix);
-            Float distVector2 = DistVector(vector);
-            Float distVector3 = DistVector(vector2);
+            Float distance = DistVector(lWMatrix);
+            Float distance2 = DistVector(vector);
+            Float distance3 = DistVector(vector2);
             if (self->attr.billboard & 2 && !(self->attr.billboard & 1))
             {
                 sceVu0CopyMatrix(worldMatrix, mgUnitMatrix);
@@ -848,11 +848,11 @@ namespace dc::game
                 Float y = delta2->y;
                 delta2->y = 0.0f;
                 delta2->w = 0.0f;
-                Float distVector4 = DistVector(delta2);
-                matrix2->m11 = distVector4;
+                Float distance4 = DistVector(delta2);
+                matrix2->m11 = distance4;
                 matrix2->m12 = -y;
                 matrix2->m21 = y;
-                matrix2->m22 = distVector4;
+                matrix2->m22 = distance4;
                 sceVu0CopyMatrix(worldMatrix, mgUnitMatrix);
                 sceVu0SubVector(delta, AddressOf(mgRenderInfo2, viewPoint), worldPos);
                 delta->y = 0.0f;
@@ -889,9 +889,9 @@ namespace dc::game
                 storeVector(vf[22], int(AddressOf(delta, x).address));
                 storeVector(vf[23], int(AddressOf(worldMatrix, m30).address));
             }
-            sceVu0ScaleVector(worldMatrix, worldMatrix, distVector);
-            sceVu0ScaleVector(scaled, scaled, distVector2);
-            sceVu0ScaleVector(delta, delta, distVector3);
+            sceVu0ScaleVector(worldMatrix, worldMatrix, distance);
+            sceVu0ScaleVector(scaled, scaled, distance2);
+            sceVu0ScaleVector(delta, delta, distance3);
             worldMatrix->m30 = worldPos->x;
             worldMatrix->m31 = worldPos->y;
             worldMatrix->m32 = worldPos->z;
@@ -1205,15 +1205,15 @@ namespace dc::game
         *direction = {matrix2->m00, matrix2->m10, matrix2->m20, 0.0f};
         sceVu0CopyVector(vector, a2);
         sceVu0CopyVector(vector2, a3);
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector2, vector);
-        if (0.0f == sceVu0InnerProduct2)
+        Float dot = sceVu0InnerProduct(vector2, vector);
+        if (0.0f == dot)
         {
             vector->x -= 0.1f * vector2->x;
             vector->y -= 0.1f * vector2->y;
             vector->z -= 0.1f * vector2->z;
-            sceVu0InnerProduct2 = sceVu0InnerProduct(vector2, vector);
+            dot = sceVu0InnerProduct(vector2, vector);
         }
-        Float f = 1.0f / sceVu0InnerProduct2;
+        Float f = 1.0f / dot;
         Float x = vector2->x * f;
         Float y = vector2->y * f;
         Float z = vector2->z * f;
@@ -1402,9 +1402,9 @@ namespace dc::game
     DC_FUNCTION(0x134bc0, "DrawVu1__10CVisualVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualVu1_DrawVu1, (Pointer<CVisualVu1> self, Pointer<Vif1Packet> vif1Packet, Pointer<FMatrix> matrix, int mgRenderInfo2, int a4, int a5, int a6, int a7))
     {
         sceVif1PkTerminate(vif1Packet.address);
-        int drawVu = CVisualVu1_DrawVu12(self, vif1Packet->current, matrix, mgRenderInfo2, a4, a5, a6, a7);
-        sceVif1PkReserve(vif1Packet.address, drawVu);
-        return drawVu;
+        int packetWords = CVisualVu1_DrawVu12(self, vif1Packet->current, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        sceVif1PkReserve(vif1Packet.address, packetWords);
+        return packetWords;
     }
     DC_REPLACED(0x134bc0);
 

@@ -74,9 +74,9 @@ namespace dc::game
             int _pack_file = get_pack_file();
             if (!_pack_file)
                 return 0;
-            int _buffer = get_buffer();
-            int _buffer2 = get_buffer();
-            player->vtable->loadPackData2(player, _pack_file, n, _buffer, edEventInfo().playerExtTex, _buffer2, 0);
+            int eventBuffer = get_buffer();
+            int eventBuffer2 = get_buffer();
+            player->vtable->loadPackData2(player, _pack_file, n, eventBuffer, edEventInfo().playerExtTex, eventBuffer2, 0);
             CCharacter_SetMotionCamera(player, edEventInfo().camera);
             PrintMemory();
             return 1;
@@ -90,9 +90,9 @@ namespace dc::game
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
-        int _buffer = get_buffer();
-        int _buffer2 = get_buffer();
-        nPC.as<CCharacter>()->vtable->loadPackData2(nPC, _pack_file, n, _buffer, edEventInfo().charaBlockBase + villagerCount, _buffer2, 0);
+        int eventBuffer = get_buffer();
+        int eventBuffer2 = get_buffer();
+        nPC.as<CCharacter>()->vtable->loadPackData2(nPC, _pack_file, n, eventBuffer, edEventInfo().charaBlockBase + villagerCount, eventBuffer2, 0);
         nPC->textureGroup = edEventInfo().charaBlockBase + villagerCount;
         nPC->on = 1;
         nPC->homeReady = 1;

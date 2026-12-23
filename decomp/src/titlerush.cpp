@@ -703,9 +703,9 @@ namespace dc::game
                         if (step != 16 && (step != 17 || actor))
                         {
                             CFrame_GetLWMatrix(frame2, worldMatrix);
-                            Float atan2f2 = atan2f(direction2->x, direction2->z);
+                            Float angle = atan2f(direction2->x, direction2->z);
                             Pointer<CCharacter> character = OpChara + actor;
-                            CCharacter_SetRotation3(character, 0.0f, atan2f2, 0.0f);
+                            CCharacter_SetRotation3(character, 0.0f, angle, 0.0f);
                             CCharacter_SetPosition3(character, worldMatrix->m30, worldMatrix->m31, worldMatrix->m32);
                             goto L1;
                         }

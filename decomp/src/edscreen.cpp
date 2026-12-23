@@ -341,9 +341,9 @@ namespace dc::game
         fptoui(f5);
         Float fogMin = editFog->value0C * f + editFog2->value0C * f2;
         Float fogMax = editFog->value10 * f + editFog2->value10 * f2;
-        int fptoui2 = fptoui(f3);
-        int fptoui3 = fptoui(f4);
-        MGSetFogParm(fogNear, fogFar, fptoui2, fptoui3, fptoui(f5), fogMin, fogMax);
+        int whole = fptoui(f3);
+        int whole2 = fptoui(f4);
+        MGSetFogParm(fogNear, fogFar, whole, whole2, fptoui(f5), fogMin, fogMax);
         int n3 = editMapInfo.address + (n << 4);
         sceVu0CopyVector(scaled, n3 + 112);
         int n4 = editMapInfo.address + (n2 << 4);
@@ -452,10 +452,10 @@ namespace dc::game
             editPartsInfoHeader->names[i] = cellMap.address;
             int n = int(AddressOf(initPartsInfo, names[i][0]).address);
             strcpy(cellMap, n);
-            int strlen2 = strlen(n);
-            cellMap[strlen2] = 0;
-            cellMap[strlen2 + 1] = 0;
-            cellMap = cellMap + strlen2 + 2;
+            int length = strlen(n);
+            cellMap[length] = 0;
+            cellMap[length + 1] = 0;
+            cellMap = cellMap + length + 2;
         }
         editPartsInfoHeader->totalSize = cellMap.address - editPartsInfoHeader.address;
         return editPartsInfoHeader->totalSize;
@@ -553,16 +553,16 @@ namespace dc::game
                     VectorMax(vector3, vector3, AddressOf(editMapList, areaRects[areaRect2].min));
                     sceVu0SubVector(delta, vector3, vector);
                     delta->y = 0.0f;
-                    Float distVector = DistVector(delta);
+                    Float distance = DistVector(delta);
                     if (n < 0)
                     {
                         n = areaRect2;
-                        f = distVector;
+                        f = distance;
                     }
-                    else if (distVector < f)
+                    else if (distance < f)
                     {
                         n = areaRect2;
-                        f = distVector;
+                        f = distance;
                     }
                 }
             }

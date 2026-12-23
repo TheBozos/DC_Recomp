@@ -330,13 +330,13 @@ namespace dc::game
         int y = a1 + a3;
         int haveItemId = w.pbBoard->held.itemId;
         *intRect = {128, 40, 32, 32};
-        Pointer<CTexture> retCTex = RetCTex(haveItemId, u, value);
-        if (!retCTex)
+        Pointer<CTexture> itemTexture = RetCTex(haveItemId, u, value);
+        if (!itemTexture)
             return;
         DrawObjectVibe(x + 4, a1 + 2, CTextureManager_GetTexture2(TexManager, "StayTex", -1), intRect, 0, 80);
         *intRect2 = {*u, *value, 32, 32};
-        DrawObjectVibe(x2 + 4, y + 2, retCTex, intRect2, 0, 80);
-        DrawObjectVibe(x2, y, retCTex, intRect2, 128, 128);
+        DrawObjectVibe(x2 + 4, y + 2, itemTexture, intRect2, 0, 80);
+        DrawObjectVibe(x2, y, itemTexture, intRect2, 128, 128);
         int attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(w.pbBoard, heldAttach));
         int item = int16_t(haveItemId);
         if (item == 90)
@@ -379,13 +379,13 @@ namespace dc::game
     {
         World &w = world();
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
-        int personalRetMax = PersonalRetMax(pbBoard->tab);
+        int limit = PersonalRetMax(pbBoard->tab);
         int topRow = w.pbBoard->topRow;
-        int n = personalRetMax / 5;
+        int n = limit / 5;
         int topRow2 = n - 4;
         if (topRow2 < 0)
             topRow2 = 0;
-        if (personalRetMax - 1 >= pbBoard->cursor)
+        if (limit - 1 >= pbBoard->cursor)
         {
             if (topRow2 >= topRow)
                 return;
@@ -404,7 +404,7 @@ namespace dc::game
         for (;;)
         {
             cursor = pbBoard->cursor;
-            if (cursor < personalRetMax)
+            if (cursor < limit)
                 break;
             loopTurned();
             pbBoard->cursor -= 5;
@@ -426,7 +426,7 @@ namespace dc::game
         int flag = 0;
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
         int keyMode = pbBoard->keyMode;
-        int personalRetMax = PersonalRetMax(pbBoard->tab);
+        int limit = PersonalRetMax(pbBoard->tab);
         if (CGamePad_Down(GamePad, 4096))
         {
             int keyMode2 = w.pbBoard->keyMode;
@@ -444,7 +444,7 @@ namespace dc::game
             if (keyMode2 != 2 && keyMode2 == 1)
             {
                 int cursor = pbBoard->cursor;
-                if (cursor < personalRetMax - 5)
+                if (cursor < limit - 5)
                     pbBoard->cursor = cursor + 5;
                 if (w.pbBoard->topRow + 3 < pbBoard->cursor / 5)
                     w.pbBoard->topRow++;
@@ -488,8 +488,8 @@ namespace dc::game
     DC_FUNCTION(0x22ef90, "PersonalBoardItemPush__FP9IHAVEITEMi", int, PersonalBoardItemPush, (Pointer<HaveItem> haveItem, int item))
     {
         World &w = world();
-        int whatIsKindofItem = WhatIsKindofItem(haveItem->itemId);
-        if (whatIsKindofItem && whatIsKindofItem >= 0)
+        int kind2 = WhatIsKindofItem(haveItem->itemId);
+        if (kind2 && kind2 >= 0)
             return 0;
         Pointer<ItemPack> itemPack = w.pbBoard->itemPack;
         int n = int(AddressOf(itemPack, counts[item]).address);
@@ -512,12 +512,12 @@ namespace dc::game
     {
         World &w = world();
         int n = 0;
-        int whatIsKindofItem = WhatIsKindofItem(menuHaveData->itemId);
+        int kind2 = WhatIsKindofItem(menuHaveData->itemId);
         int charaWeapon = fromSlot / 10;
         int weapon = fromSlot % 10;
         Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
         int weaponId = pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId;
-        if (!whatIsKindofItem)
+        if (!kind2)
         {
             if (weaponId < 257)
                 return 0;
@@ -548,12 +548,12 @@ namespace dc::game
                 }
             }
         }
-        if (whatIsKindofItem == 1 || whatIsKindofItem < 0)
+        if (kind2 == 1 || kind2 < 0)
         {
-            if (whatIsKindofItem == 1)
+            if (kind2 == 1)
             {
-                int whoIsWeaponEquip = WhoIsWeaponEquip(menuHaveData->itemId);
-                if (whoIsWeaponEquip != charaWeapon)
+                int owner = WhoIsWeaponEquip(menuHaveData->itemId);
+                if (owner != charaWeapon)
                     n = 0;
                 else
                 {
@@ -562,14 +562,14 @@ namespace dc::game
                     MenuDataSwap4(AddressOf(w.pbBoard, heldWeapon), AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]));
                     menuHaveData->itemId = weaponId;
                     pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId = itemId;
-                    if (weapon == w.pbWeapons->weaponSlots[whoIsWeaponEquip])
+                    if (weapon == w.pbWeapons->weaponSlots[owner])
                     {
                         w.pbBoard->heldEquipSlot = weapon;
-                        w.pbWeapons->weaponSlots[whoIsWeaponEquip] = -1;
+                        w.pbWeapons->weaponSlots[owner] = -1;
                     }
                     else if (w.pbBoard->heldEquipSlot >= 0)
                     {
-                        w.pbWeapons->weaponSlots[whoIsWeaponEquip] = weapon;
+                        w.pbWeapons->weaponSlots[owner] = weapon;
                         w.pbBoard->heldEquipSlot = -1;
                     }
                     n = 1;
@@ -602,8 +602,8 @@ namespace dc::game
     DC_FUNCTION(0x22f3f0, "PersonalBoardAttachPush__FP9IHAVEITEMi", int, PersonalBoardAttachPush, (Pointer<HaveItem> haveItem, int fromSlot))
     {
         World &w = world();
-        int whatIsKindofItem = WhatIsKindofItem(haveItem->itemId);
-        if (whatIsKindofItem != 2 && whatIsKindofItem >= 0)
+        int kind2 = WhatIsKindofItem(haveItem->itemId);
+        if (kind2 != 2 && kind2 >= 0)
             return 0;
         haveItem->kind = 2;
         haveItem->fromSlot = fromSlot;
@@ -714,7 +714,7 @@ namespace dc::game
     DC_FUNCTION(0x22f7d0, "DrawPersonalBoard__Fiiiii", void, DrawPersonalBoard, (int a0, int a1, int kind, int alpha, int a4))
     {
         World &w = world();
-        int personalRetMax = PersonalRetMax(kind);
+        int limit = PersonalRetMax(kind);
         int z = a1 + 9;
         uint32_t alpha2 = z + 160;
         int n = a0 + 19;
@@ -728,7 +728,7 @@ namespace dc::game
         int n2 = 0;
         if (kind == 1)
             n2 = 2;
-        DrawPerBoardDraw(n2, personalRetMax, n, bagScrollY, z, alpha2, w.perBrdTexture, alpha);
+        DrawPerBoardDraw(n2, limit, n, bagScrollY, z, alpha2, w.perBrdTexture, alpha);
         if (w.pbBoard->page)
         {
             if (w.pbBoard->page == 2)
@@ -736,9 +736,9 @@ namespace dc::game
         }
         else
             MenuTextureReload(w.menuTexture);
-        CommonIconDraw(kind, personalRetMax, n + 2, bagScrollY + 6, z, alpha2, alpha);
+        CommonIconDraw(kind, limit, n + 2, bagScrollY + 6, z, alpha2, alpha);
         MenuTextureReload(w.perBrdTexture->group);
-        PersonalBoardOptionDraw(kind, personalRetMax, a0, a1, w.perBrdTexture, alpha);
+        PersonalBoardOptionDraw(kind, limit, a0, a1, w.perBrdTexture, alpha);
     }
 
     // void PersonalBoardOptionDraw(int, int, int, int, CTexture *, int): the board's option row drawn.
@@ -781,8 +781,8 @@ namespace dc::game
                 int haveItemId = w.pbBoard->held.itemId;
                 if (haveItemId >= 81)
                 {
-                    int whatIsKindofItem = WhatIsKindofItem(haveItemId);
-                    if (whatIsKindofItem == w.pbBoard->tab)
+                    int kind = WhatIsKindofItem(haveItemId);
+                    if (kind == w.pbBoard->tab)
                         nowModeMaxNum2++;
                 }
                 if (personalRetMax < nowModeMaxNum2)
@@ -845,9 +845,9 @@ namespace dc::game
         int n = 0;
         if (item >= 257)
         {
-            int whoIsWeaponEquip = WhoIsWeaponEquip(item);
-            Pointer<WeaponHave> weaponHave = AddressOf(w.pbWeapons, charaWeapons[whoIsWeaponEquip].weapons[0]);
-            int defaultWeaponNo = GetDefaultWeaponNo(whoIsWeaponEquip);
+            int owner = WhoIsWeaponEquip(item);
+            Pointer<WeaponHave> weaponHave = AddressOf(w.pbWeapons, charaWeapons[owner].weapons[0]);
+            int defaultWeaponNo = GetDefaultWeaponNo(owner);
             for (int i = 0; turn(i < 11); i++)
             {
                 int weaponId = weaponHave[i].weaponId;
@@ -857,7 +857,7 @@ namespace dc::game
                     break;
                 }
             }
-            if (w.pbWeapons->partySize - 1 < whoIsWeaponEquip)
+            if (w.pbWeapons->partySize - 1 < owner)
                 n = 1;
             if (item == 268)
             {
@@ -925,7 +925,7 @@ namespace dc::game
         if (item < 81)
             return -1;
         *a1 = WhatIsKindofItem(item);
-        int personalRetMax = PersonalRetMax(*a1);
+        int limit = PersonalRetMax(*a1);
         switch (*a1)
         {
         case 0:
@@ -937,7 +937,7 @@ namespace dc::game
             int item2 = 0;
             for (;;)
             {
-                if (item2 >= personalRetMax - i)
+                if (item2 >= limit - i)
                     return n;
                 loopTurned();
                 if (AddressOf(pbWeapons, packSize).as<ItemPack>()->items[item2] < 132 && !MenuTrushMark->marks[item2])
@@ -949,8 +949,8 @@ namespace dc::game
         }
         case 1:
         {
-            int whoIsWeaponEquip = WhoIsWeaponEquip(item);
-            Pointer<WeaponHave> weaponHave = AddressOf(w.pbWeapons, charaWeapons[whoIsWeaponEquip].weapons[0]);
+            int owner = WhoIsWeaponEquip(item);
+            Pointer<WeaponHave> weaponHave = AddressOf(w.pbWeapons, charaWeapons[owner].weapons[0]);
             int i = 0;
             for (;;)
             {
@@ -961,7 +961,7 @@ namespace dc::game
                     break;
                 i++;
             }
-            n = i + whoIsWeaponEquip * 10;
+            n = i + owner * 10;
             break;
         }
         case 2:
@@ -970,7 +970,7 @@ namespace dc::game
             int i = 0;
             for (;;)
             {
-                if (i >= personalRetMax)
+                if (i >= limit)
                     return n;
                 loopTurned();
                 if (pbWeapons[i].itemId < 81)

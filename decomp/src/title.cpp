@@ -338,8 +338,8 @@ namespace dc::game
                 break;
             case 11:
             {
-                int menuSaveKey = MenuSaveKey();
-                switch (menuSaveKey)
+                int result = MenuSaveKey();
+                switch (result)
                 {
                 case 0:
                     CScFader_In(CFade);

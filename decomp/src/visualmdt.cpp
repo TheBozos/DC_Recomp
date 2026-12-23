@@ -23,9 +23,9 @@ namespace dc::game
         self->vuData = AddressOf(self, vuData0)[*DBuffID];
         if (self->allocEachDraw)
             self->vuData = CDataAlloc2_1_Alloc64(*ActiveData, self->vuDataSize).address;
-        int drawVu = CVisualVu1_DrawVu12(self, current, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualVu1_DrawVu12(self, current, matrix, mgRenderInfo2, a4, a5, a6, a7);
         self->vuData = AddressOf(self, vuData0)[*DBuffID];
-        return drawVu;
+        return packetWords;
     }
 
     // int CVisualMDTVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, ...): the model's packet
@@ -109,11 +109,11 @@ namespace dc::game
         CDataAlloc2_1_Alloc(*ActiveData, createVUdataShadowCLIP);
         self->vuBuffer0 = self->vuData.address;
         self->vuBuffer1 = self->vuData.address;
-        int drawVu = CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualMDTVu1_DrawVu12(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
         self->vuBuffer0 = vuBuffer;
         self->vuBuffer1 = vuBuffer2;
         self->vuDataSize = vuDataSize;
-        return drawVu;
+        return packetWords;
     }
 
     // CVisualShadow::RemakeData(unsigned int *): it calls CVisualShadow::CreateVUdataShadow.
@@ -179,15 +179,15 @@ namespace dc::game
             sceVu0CopyVector(shadowPoint, AddressOf(mgRenderInfo2, shadowPoint));
             sceVu0CopyVector(shadowNormal, AddressOf(mgRenderInfo2, shadowNormal));
             *direction2 = {mgRenderInfo2->lightDirs.m00, mgRenderInfo2->lightDirs.m10, mgRenderInfo2->lightDirs.m20, 0.0f};
-            Float sceVu0InnerProduct2 = sceVu0InnerProduct(shadowNormal, shadowPoint);
-            if (0.0f == sceVu0InnerProduct2)
+            Float dot = sceVu0InnerProduct(shadowNormal, shadowPoint);
+            if (0.0f == dot)
             {
                 shadowPoint->x -= 0.1f * shadowNormal->x;
                 shadowPoint->y -= 0.1f * shadowNormal->y;
                 shadowPoint->z -= 0.1f * shadowNormal->z;
-                sceVu0InnerProduct2 = 1.0f;
+                dot = 1.0f;
             }
-            Float f = 1.0f / sceVu0InnerProduct2;
+            Float f = 1.0f / dot;
             Float x = shadowNormal->x * f;
             Float y = shadowNormal->y * f;
             Float z = shadowNormal->z * f;
@@ -575,11 +575,11 @@ namespace dc::game
         CDataAlloc2_1_Alloc(*ActiveData, createVUdataShadowCLIP);
         self->vuBuffer0 = self->vuData.address;
         self->vuBuffer1 = self->vuData.address;
-        int drawVu = CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, a5, a6, a7);
+        int packetWords = CVisualMDTVu1_DrawVu1(self, a1, matrix, mgRenderInfo2, a4, a5, a6, a7);
         self->vuBuffer0 = vuBuffer;
         self->vuBuffer1 = vuBuffer2;
         self->vuDataSize = vuDataSize;
-        return drawVu;
+        return packetWords;
     }
     DC_REPLACED(0x136290);
 

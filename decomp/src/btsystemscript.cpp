@@ -203,12 +203,12 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         sceVu0CopyVector(pos, AddressOf(CharaMain, position));
         pos->y += 16.0f;
         pos->z -= 3.0f;
-        int setBombEffect = SetBombEffect(pos, 1, w.dunNumber * 20 + 20, 0.8f);
-        if (setBombEffect != -1)
+        int slot = SetBombEffect(pos, 1, w.dunNumber * 20 + 20, 0.8f);
+        if (slot != -1)
         {
             Pointer<CCollisionData> dunCollision = w.dunCollision;
             sceVu0Normalize(direction, vector);
-            sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[setBombEffect].vec20[0]), direction, 0.8f);
+            sceVu0ScaleVectorXYZ(AddressOf(dunCollision, entries[slot].vec20[0]), direction, 0.8f);
         }
         btActStatus().bombWait = 30;
         return 1;
@@ -372,13 +372,13 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         sceVu0CopyVector(position, AddressOf(CharaMain, position));
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), position2);
-        Float distVector = DistVector2(position, position2);
+        Float distance = DistVector2(position, position2);
         *direction = {position2->x - position->x, 0.0f, position2->z - position->z, 1.0f};
         sceVu0Normalize(direction, direction);
         if (Double(sceVu0InnerProduct(AddressOf(g_BtActStatus, dirX), direction)) >= 0.35)
             btActStatus().sinceAttack = 3600;
         SetStack5(args, btActStatus().sinceAttack);
-        SetStack6(args + 1, distVector);
+        SetStack6(args + 1, distance);
         SetStack5(args + 2, w.dunStatus->chara);
         return 1;
     }
@@ -1129,9 +1129,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (frame)
             {
                 CFrame_SetRotType(frame, 2);
-                Float angleLimit = AngleLimit(stackFloat);
-                Float angleLimit2 = AngleLimit(stackFloat2);
-                CFrame_SetRotation(frame, angleLimit, angleLimit2, AngleLimit(stackFloat3));
+                Float limited = AngleLimit(stackFloat);
+                Float limited2 = AngleLimit(stackFloat2);
+                CFrame_SetRotation(frame, limited, limited2, AngleLimit(stackFloat3));
             }
         }
         if (objHDL->kind == 1)
@@ -1139,10 +1139,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
             {
-                Float angleLimit = AngleLimit(stackFloat);
-                Float angleLimit2 = AngleLimit(stackFloat2);
-                Float angleLimit3 = AngleLimit(stackFloat3);
-                npc->vtable->setRotationXyz(npc, angleLimit, angleLimit2, angleLimit3);
+                Float limited = AngleLimit(stackFloat);
+                Float limited2 = AngleLimit(stackFloat2);
+                Float limited3 = AngleLimit(stackFloat3);
+                npc->vtable->setRotationXyz(npc, limited, limited2, limited3);
             }
         }
         return 1;

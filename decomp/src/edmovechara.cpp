@@ -173,9 +173,9 @@ namespace dc::game
             }
             if (0.0f != x || 0.0f != z)
             {
-                Float atan2f2 = atan2f(x, z);
-                Float angleInterpolate = AngleInterpolate(edMoveCharaFrame->rotation.y, atan2f2, 0.2f, 0);
-                chara->vtable->setRotationXyz(chara, 0.0f, angleInterpolate, 0.0f);
+                Float angle = atan2f(x, z);
+                Float turned = AngleInterpolate(edMoveCharaFrame->rotation.y, angle, 0.2f, 0);
+                chara->vtable->setRotationXyz(chara, 0.0f, turned, 0.0f);
             }
         }
         else if (inside)
@@ -345,8 +345,8 @@ namespace dc::game
         int n = canMove;
         if (!w.edViewMode && !inside && w.edDebugMove < 2)
         {
-            Float distVector = Float(1000000);
-            Float distVector2 = distVector;
+            Float distance6 = Float(1000000);
+            Float distVector2 = distance6;
             CCamera_GetPos(camera, pos2);
             CCamera_GetRef(camera, ref2);
             sceVu0SubVector(delta2, ref2, pos2);
@@ -354,13 +354,13 @@ namespace dc::game
             sceVu0Normalize(direction5, delta2);
             w.workBuffer->used = 0;
             int n1_Alloc2 = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
-            Float distVector3 = DistVector2(q, ref2);
+            Float distance4 = DistVector2(q, ref2);
             Float x = pos2->x;
-            boxCorners2->maxX = x + distVector3;
-            boxCorners2->minX = x - distVector3;
+            boxCorners2->maxX = x + distance4;
+            boxCorners2->minX = x - distance4;
             Float z = pos2->z;
-            boxCorners2->maxZ = z + distVector3;
-            boxCorners2->minZ = z - distVector3;
+            boxCorners2->maxZ = z + distance4;
+            boxCorners2->minZ = z - distance4;
             Float y2 = pos2->y;
             boxCorners2->maxY = 100.0f + y2;
             boxCorners2->minY = y2 - 100.0f;
@@ -405,7 +405,7 @@ namespace dc::game
                         canMove = 0;
                 }
                 else
-                    distVector = DistVector2(vector8, hitPoint);
+                    distance6 = DistVector2(vector8, hitPoint);
             }
             direction4->x = -delta2->z;
             direction4->y = 0.0f;
@@ -449,22 +449,22 @@ namespace dc::game
                         if (hitCount < edMoveCharaFrame->hitCount)
                         {
                             edMoveCharaFrame->hitPoint = (hitCount << 4) + value.address + 1120;
-                            Float distVector4 = DistVector2(pos2, edMoveCharaFrame->hitPoint);
+                            Float distance5 = DistVector2(pos2, edMoveCharaFrame->hitPoint);
                             int hitPoint3 = (n2 << 4) + value.address + 1120;
-                            if (distVector4 - DistVector2(pos2, hitPoint3) < 0.0f)
+                            if (distance5 - DistVector2(pos2, hitPoint3) < 0.0f)
                             {
                                 int hitPolys = Pointer<EdMoveCharaFrame>(edMoveCharaFrame->hitOffset + value.address)->hitPolys[1];
-                                CameraAutoMove(camera, n1_Alloc2 + hitPolys * 80, edMoveCharaFrame->hitPoint, distVector, distVector2);
+                                CameraAutoMove(camera, n1_Alloc2 + hitPolys * 80, edMoveCharaFrame->hitPoint, distance6, distVector2);
                             }
                             else
                             {
-                                CameraAutoMove(camera, n1_Alloc2 + *Pointer<uint32_t>(hitOffset + value.address + 992) * 80, hitPoint3, distVector, distVector2);
+                                CameraAutoMove(camera, n1_Alloc2 + *Pointer<uint32_t>(hitOffset + value.address + 992) * 80, hitPoint3, distance6, distVector2);
                             }
                         }
                         else
                         {
                             int hitPoint3 = (n2 << 4) + value.address + 1120;
-                            CameraAutoMove(camera, n1_Alloc2 + *Pointer<uint32_t>(hitOffset + value.address + 992) * 80, hitPoint3, distVector, distVector2);
+                            CameraAutoMove(camera, n1_Alloc2 + *Pointer<uint32_t>(hitOffset + value.address + 992) * 80, hitPoint3, distance6, distVector2);
                             sceVu0CopyVector(vector6, hitPoint3);
                         }
                     }
@@ -474,7 +474,7 @@ namespace dc::game
                     sceVu0CopyVector(vector10, n1_Alloc2 + edMoveCharaFrame->hitPolys[0] * 80 + 48);
                     if (sceVu0InnerProduct(delta2, vector10) < 0.0f)
                     {
-                        CameraAutoMove(camera, n1_Alloc2 + edMoveCharaFrame->hitPolys[0] * 80, hitPoint2, distVector, distVector2);
+                        CameraAutoMove(camera, n1_Alloc2 + edMoveCharaFrame->hitPolys[0] * 80, hitPoint2, distance6, distVector2);
                         edMoveCharaFrame->canMove = 0;
                     }
                 }
@@ -562,8 +562,8 @@ namespace dc::game
                     if (!n)
                         lXf = -0.5f;
                 }
-                Float distVector = lXf * (DistVector(delta) / 1.6f / 2.0f);
-                if (distVector > 0.1f && canMove)
+                Float distance6 = lXf * (DistVector(delta) / 1.6f / 2.0f);
+                if (distance6 > 0.1f && canMove)
                 {
                     if (f < 0.4f)
                         f = 0.4f;
@@ -571,7 +571,7 @@ namespace dc::game
                         f = 1.0f;
                     CCameraFollow_AddAngle(camera, 2.0f * (-0.017453292f * f));
                 }
-                if (distVector < -0.1f && n)
+                if (distance6 < -0.1f && n)
                 {
                     if (f > -0.4f)
                         f = -0.4f;
@@ -1238,8 +1238,8 @@ namespace dc::game
             }
             Float edMoveStride = w.edMoveStride;
             vector->y = 0.0f;
-            Float distVector = DistVector(vector);
-            Float edMoveStride2 = w.edMoveStride + distVector;
+            Float distance6 = DistVector(vector);
+            Float edMoveStride2 = w.edMoveStride + distance6;
             w.edMoveStride = edMoveStride2;
             if (edMoveStride2 > 10.0f && edMoveStride <= 10.0f)
                 SndPlayFootSound(chara->townFootSound, 1, soundPos);
@@ -1343,9 +1343,9 @@ namespace dc::game
                         chara->vtable->getPositionPtr(chara, position2);
                         Pointer<CNPCharacter> nPCharacter = EdVillager + i;
                         sceVu0CopyVector(vector, AddressOf(nPCharacter, position));
-                        Float distVector = DistVector2(position2, vector);
+                        Float distance = DistVector2(position2, vector);
                         EdVillager[i].seqOn = 1;
-                        if (distVector < 20.0f)
+                        if (distance < 20.0f)
                         {
                             EdVillager[i].seqOn = 0;
                             EdVillager[i].motionNo = 0;
@@ -1543,24 +1543,24 @@ namespace dc::game
                     {
                         position2->y = 0.0f;
                         position->y = 0.0f;
-                        Float distVector = DistVector2(position, position2);
-                        if (distVector <= 5.0f + 1.2f * nPCharacter[i].bodyRadius)
+                        Float distance = DistVector2(position, position2);
+                        if (distance <= 5.0f + 1.2f * nPCharacter[i].bodyRadius)
                         {
                             CObject_GetDir(object, nPCharacter + i, delta);
                             atan2f(delta->x, delta->z);
                             CObject_GetDir(nPCharacter + i, object, delta);
-                            Float atan2f2 = atan2f(delta->x, delta->z);
+                            Float angle = atan2f(delta->x, delta->z);
                             nPCharacter[i].vtable->getRotationPtr(nPCharacter + i, xyz2);
-                            if (!AngleCmp(atan2f2, xyz2->y, 1.570796f) || edEventInfo().villagerInfo[nPCharacter[i].talkInfo * 36 + 27] || nPCharacter[i].talkVariants)
+                            if (!AngleCmp(angle, xyz2->y, 1.570796f) || edEventInfo().villagerInfo[nPCharacter[i].talkInfo * 36 + 27] || nPCharacter[i].talkVariants)
                             {
                                 if (n < 0)
                                 {
-                                    f = distVector;
+                                    f = distance;
                                     n = i;
                                 }
-                                else if (distVector < f)
+                                else if (distance < f)
                                 {
-                                    f = distVector;
+                                    f = distance;
                                     n = i;
                                 }
                             }

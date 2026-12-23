@@ -75,21 +75,21 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        int sceOpen2 = sceOpen("host0:debug.txt", 1538);
-        if (sceOpen2 < 0)
+        int handle = sceOpen("host0:debug.txt", 1538);
+        if (handle < 0)
             return;
-        sceWrite(sceOpen2, int(AddressOf(w.edDebugFont, text).address), w.edDebugFont->textLen);
-        sceClose(sceOpen2);
+        sceWrite(handle, int(AddressOf(w.edDebugFont, text).address), w.edDebugFont->textLen);
+        sceClose(handle);
     }
 
     // int AddStr(CDebugFont *font, char *s): s appended to the font's text (+ 0x1C, its length + 0x18); the
     // length added to the debug font's (as the original does, the global's, not the argument's). s's length.
     DC_FUNCTION(0x1703d0, "AddStr__FP10CDebugFontPc", int, AddStr, (Pointer<CDebugFont> font, Pointer<char> s))
     {
-        int strlen2 = strlen(s);
+        int length = strlen(s);
         strcpy(AddressOf(font, text[font->textLen]), s);
-        world().edDebugFont->textLen += strlen2;
-        return strlen2;
+        world().edDebugFont->textLen += length;
+        return length;
     }
 
     // void EdDPrintVector(char *name, float *v): with the debug print on and a font, "name x y z" (0x29A280) added.
@@ -134,7 +134,7 @@ namespace dc::game
             sceVu0SubVector(delta, ref, eye);
             Float x = delta->x;
             Float f = sqrtf(x * x + delta->z * delta->z);
-            Float atan2f2 = atan2f(delta->x, delta->z);
+            Float angle = atan2f(delta->x, delta->z);
             Float lXf = -CGamePad_GetLXf(GamePad);
             if (CGamePad_On(GamePad, 8))
                 lXf = 0.02f * f;
@@ -142,11 +142,11 @@ namespace dc::game
                 lXf = 0.02f * -f;
             Float y = -CGamePad_GetRYf(GamePad);
             Float lYf = -CGamePad_GetLYf(GamePad);
-            Float cosf2 = lXf * cosf(atan2f2);
-            scaled->x = cosf2 + lYf * sinf(atan2f2);
+            Float cosf2 = lXf * cosf(angle);
+            scaled->x = cosf2 + lYf * sinf(angle);
             scaled->y = y;
-            cosf2 = lYf * cosf(atan2f2);
-            scaled->z = cosf2 - lXf * sinf(atan2f2);
+            cosf2 = lYf * cosf(angle);
+            scaled->z = cosf2 - lXf * sinf(angle);
             if (CGamePad_On(GamePad, 64))
                 sceVu0ScaleVector(scaled, scaled, 3.0f);
             sceVu0AddVector(eye, eye, scaled);
@@ -196,7 +196,7 @@ namespace dc::game
             sceVu0SubVector(delta, ref, eye);
             Float x = delta->x;
             Float f = sqrtf(x * x + delta->z * delta->z);
-            Float atan2f2 = atan2f(delta->x, delta->z);
+            Float angle = atan2f(delta->x, delta->z);
             Float lXf = -CGamePad_GetLXf(GamePad);
             if (CGamePad_On(GamePad, 8))
                 lXf = 0.02f * -f;
@@ -204,11 +204,11 @@ namespace dc::game
                 lXf = 0.02f * f;
             Float rYf = CGamePad_GetRYf(GamePad);
             Float lYf = -CGamePad_GetLYf(GamePad);
-            Float cosf2 = lXf * cosf(atan2f2);
-            vector->x = cosf2 + lYf * sinf(atan2f2);
+            Float cosf2 = lXf * cosf(angle);
+            vector->x = cosf2 + lYf * sinf(angle);
             vector->y = rYf;
-            cosf2 = lYf * cosf(atan2f2);
-            vector->z = cosf2 - lXf * sinf(atan2f2);
+            cosf2 = lYf * cosf(angle);
+            vector->z = cosf2 - lXf * sinf(angle);
             sceVu0AddVector(ref, ref, vector);
             if (CGamePad_On(GamePad, 128) && !CGamePad_On(GamePad, 12))
                 sceVu0AddVector(eye, eye, vector);
@@ -359,7 +359,7 @@ namespace dc::game
             CCamera_GetPos(camera2, pos);
             CCamera_GetRef(camera2, ref);
             sceVu0SubVector(delta, ref, pos);
-            Float atan2f2 = atan2f(delta->x, delta->z);
+            Float angle = atan2f(delta->x, delta->z);
             Float f = 0.5f;
             Float lXf = -CGamePad_GetLXf(GamePad);
             Float y = -CGamePad_GetRYf(GamePad);
@@ -372,11 +372,11 @@ namespace dc::game
                 xyz->y -= 6.283184f;
             if (xyz->y < -3.141592f)
                 xyz->y += 6.283184f;
-            Float cosf2 = lXf * cosf(atan2f2);
-            scaled->x = cosf2 + lYf * sinf(atan2f2);
+            Float cosf2 = lXf * cosf(angle);
+            scaled->x = cosf2 + lYf * sinf(angle);
             scaled->y = y;
-            cosf2 = lYf * cosf(atan2f2);
-            scaled->z = cosf2 - lXf * sinf(atan2f2);
+            cosf2 = lYf * cosf(angle);
+            scaled->z = cosf2 - lXf * sinf(angle);
             if (CGamePad_On(GamePad, 128))
                 f = 1.0f;
             sceVu0ScaleVector(scaled, scaled, f);

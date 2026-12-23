@@ -101,11 +101,11 @@ namespace dc::game
             return;
         uint32_t editAtraPartsData = GetEditAtraPartsData(g_MenuAtoraSel->village, partsInfo->partNo);
         uint32_t complete = CEditPartsInfo_CheckComplete(world().edPartsInfo, part);
-        uint32_t atoraAllTipGet = AtoraAllTipGet(part);
+        uint32_t allTips = AtoraAllTipGet(part);
         int atoraCompOrEvent = AtoraCompOrEvent(partsInfo);
         *out = 0;
         *out2 = 0;
-        if (atoraAllTipGet || (partsInfo->inUse && partsInfo->pieces[0].tipId < 0))
+        if (allTips || (partsInfo->inUse && partsInfo->pieces[0].tipId < 0))
             *out2 = 120;
         DrawMenu2DSprite(world().atoraPlateTexture, Rect(x, y, 256, 120), Rect(0, *out2, 256, 121), alpha);
         if (partsInfo->totalCount > 0 && g_MenuAtoraSel->village != 5)
@@ -140,21 +140,21 @@ namespace dc::game
                 GetEditAtraChipData(g_MenuAtoraSel->village, *Pointer<uint32_t>(piece * 28 + editAtraPartsData + 20));
                 if (int(*Pointer<uint32_t>(editAtraPartsData + piece * 28 + 20)) >= 0)
                 {
-                    uint32_t atoraTipStatusSearch = AtoraTipStatusSearch(partsInfo, piece);
+                    uint32_t tipStatus = AtoraTipStatusSearch(partsInfo, piece);
                     if (!AtraTipCanDisplay(editAtraPartsData + piece * 28 + 20))
-                        atoraTipStatusSearch = 50;
+                        tipStatus = 50;
                     x2 = x + i;
                     y2 = y + n2;
-                    AtoraTipRelationDraw(x2, y2, partsInfo, piece, atoraTipStatusSearch, alpha);
-                    if ((int(*Pointer<uint32_t>(editAtraPartsData + piece * 28 + 24)) < 0 || int(atoraTipStatusSearch) < 3) && atoraTipStatusSearch != 50)
+                    AtoraTipRelationDraw(x2, y2, partsInfo, piece, tipStatus, alpha);
+                    if ((int(*Pointer<uint32_t>(editAtraPartsData + piece * 28 + 24)) < 0 || int(tipStatus) < 3) && tipStatus != 50)
                     {
                         AtoraTipGetTexPos(Pointer<EditChipAttachment>(editAtraPartsData + piece * 28 + 20)->chipNo, out, out2);
-                        Pointer<CTexture> atoraTipHoleTexInfoGet = AtoraTipHoleTexInfoGet(atoraAllTipGet, rgb);
-                        DrawMenu2DSprite2(atoraTipHoleTexInfoGet, Rect(x2, y2, 36, 36), Rect(*out, *out2, 36, 37), uint8_t(rgb[0]), uint8_t(rgb[1]), uint8_t(rgb[2]), alpha);
+                        Pointer<CTexture> holeTexture = AtoraTipHoleTexInfoGet(allTips, rgb);
+                        DrawMenu2DSprite2(holeTexture, Rect(x2, y2, 36, 36), Rect(*out, *out2, 36, 37), uint8_t(rgb[0]), uint8_t(rgb[1]), uint8_t(rgb[2]), alpha);
                     }
                     if (partsInfo->pieces[piece].got)
                     {
-                        AtoraTipObjectOrPerson(x2, y2, partsInfo->pieces[piece].tipId, atoraAllTipGet, alpha);
+                        AtoraTipObjectOrPerson(x2, y2, partsInfo->pieces[piece].tipId, allTips, alpha);
                         if (!complete && Pointer<EditChipAttachment>(editAtraPartsData + piece * 28 + 20)->npcNo >= 0 && !AlreadyPeopleTalk(g_MenuAtoraSel->village, Pointer<EditChipAttachment>(editAtraPartsData + piece * 28 + 20)->chipNo) && world().atoraTalkFrame % (Pointer<EditChipAttachment>(editAtraPartsData + piece * 28 + 20)->chipNo + 75) < 70)
                         {
                             DrawMenu2DSprite(world().atoraCompleteTexture, Rect(x2 - 9, y2 - 7, 32, 21), Rect(226, 0, 32, 22), alpha);
@@ -180,13 +180,13 @@ namespace dc::game
                 if (partsInfo->pieces[piece].tipId >= 0)
                     i++;
             }
-            Float cosf2 = cosf(3.1415927f * Float(world().atoraFrame) / (160.0f + Float(i >> 1)));
-            Float f = 6.0f * cosf2;
+            Float cosine = cosf(3.1415927f * Float(world().atoraFrame) / (160.0f + Float(i >> 1)));
+            Float f = 6.0f * cosine;
             int n3 = fptosi(Float((x + 112) - 6) + f);
-            n = fptosi(Float(n) + 2.0f * cosf2);
+            n = fptosi(Float(n) + 2.0f * cosine);
             Float w = 128.0f + f;
             fptosi(w);
-            Float h = 88.0f + 3.0f * cosf2;
+            Float h = 88.0f + 3.0f * cosine;
             fptosi(h);
             x2 = fptosi(Float(n3) + 8.0f * cosf(3.1415927f * Float(world().atoraFrame) / (180.0f + Float(i))));
             y2 = fptosi(Float(n) + 4.0f * sinf(3.1415927f * Float(world().atoraFrame) / (140.0f + Float(i))));

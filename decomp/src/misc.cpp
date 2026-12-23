@@ -916,15 +916,15 @@ namespace dc::game
                     self->vel[link].points[point].z += self->forceZ + (Pointer<FVector>(link * 256 + 0x70000000 + point * 16)->z - self->prev[link].points[point].z);
                     sceVu0CopyVector(AddressOf(self, prev[link].points[point]), link * 256 + 0x70000000 + point * 16);
                     sceVu0Normalize(direction, AddressOf(self, vel[link].points[point]));
-                    Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction, AddressOf(self, normals[link].points[point]));
-                    if (sceVu0InnerProduct2 < 0.0f)
-                        sceVu0InnerProduct2 *= -1.0f;
-                    Float f = 0.6f + (1.0f - sceVu0InnerProduct2);
+                    Float dot = sceVu0InnerProduct(direction, AddressOf(self, normals[link].points[point]));
+                    if (dot < 0.0f)
+                        dot *= -1.0f;
+                    Float f = 0.6f + (1.0f - dot);
                     if (f > 1.0f)
                         f = 1.0f;
-                    self->vel[link].points[point].x += sceVu0InnerProduct2 * scaled->x;
-                    self->vel[link].points[point].y += sceVu0InnerProduct2 * scaled->y;
-                    self->vel[link].points[point].z += sceVu0InnerProduct2 * scaled->z;
+                    self->vel[link].points[point].x += dot * scaled->x;
+                    self->vel[link].points[point].y += dot * scaled->y;
+                    self->vel[link].points[point].z += dot * scaled->z;
                     self->vel[link].points[point].x *= f;
                     self->vel[link].points[point].y *= f;
                     self->vel[link].points[point].z *= f;
@@ -1088,10 +1088,10 @@ namespace dc::game
         vector2->x = vector2->x * self->invSize.x;
         vector2->y *= self->invSize.y;
         vector2->z *= self->invSize.z;
-        Float vuabs2 = vuabs(vector2);
-        if (vuabs2 >= 1.0f)
+        Float magnitude = vuabs(vector2);
+        if (magnitude >= 1.0f)
             return 0;
-        if (0.0f == vuabs2)
+        if (0.0f == magnitude)
         {
             vector2->x = self->size.x;
             vector2->y = self->size.y;
@@ -1099,9 +1099,9 @@ namespace dc::game
         }
         else
         {
-            vector2->x = vector2->x * self->size.x / vuabs2;
-            vector2->y = vector2->y * self->size.y / vuabs2;
-            vector2->z = vector2->z * self->size.z / vuabs2;
+            vector2->x = vector2->x * self->size.x / magnitude;
+            vector2->y = vector2->y * self->size.y / magnitude;
+            vector2->z = vector2->z * self->size.z / magnitude;
         }
         vector2->w = 0.0f;
         sceVu0ApplyMatrix(vector2, AddressOf(self, inverse), vector2);
@@ -1190,24 +1190,24 @@ namespace dc::game
     DC_FUNCTION(0x13d8a0, "SetDir__6CBoundFPf", void, CBound_SetDir, (Pointer<CBound> self, Pointer<Float> a1))
     {
         sceVu0Normalize(AddressOf(self, dir), a1);
-        Float vuabs2 = vuabs(int(AddressOf(self, dir).address));
+        Float magnitude = vuabs(int(AddressOf(self, dir).address));
         Float dirY = self->dir.y;
         self->dir.y = 0.0f;
-        Float vuabs3 = vuabs(int(AddressOf(self, dir).address));
+        Float magnitude2 = vuabs(int(AddressOf(self, dir).address));
         self->dir.y = dirY;
         Float m = 0.0f;
         Float m2;
-        if (0.0f == vuabs3)
+        if (0.0f == magnitude2)
             m2 = 1.0f;
         else
         {
-            m2 = self->dir.z / vuabs3;
-            m = -self->dir.x / vuabs3;
+            m2 = self->dir.z / magnitude2;
+            m = -self->dir.x / magnitude2;
         }
-        if (0.0f == vuabs2)
-            vuabs2 = 1.0f;
-        Float f = vuabs3 / vuabs2;
-        dirY = self->dir.y / vuabs2;
+        if (0.0f == magnitude)
+            magnitude = 1.0f;
+        Float f = magnitude2 / magnitude;
+        dirY = self->dir.y / magnitude;
         sceVu0UnitMatrix(AddressOf(self, rotation));
         self->rotation.m00 = m2;
         self->rotation.m01 = -m * dirY;

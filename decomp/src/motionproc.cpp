@@ -358,8 +358,8 @@ namespace dc::game
             wgtKeys = Pointer<MotionKeyList>(MotionProc2(frame2, type, inf, wgtKeys));
         Float time = motionState->time + motionInfo[int(motionState->motion)].step;
         motionState->time = time;
-        int fptoui2 = fptoui(time);
-        if (uint32_t(fptoui2) < uint32_t(motionInfo[motionState->motion].endFrame))
+        int whole = fptoui(time);
+        if (uint32_t(whole) < uint32_t(motionInfo[motionState->motion].endFrame))
             return;
         motionState->time -= Float(motionInfo[motionState->motion].endFrame) - Float(motionInfo[motionState->motion].startFrame);
         motionState->key = motionInfo[int(motionState->motion)].startFrame;
@@ -395,20 +395,20 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<FVector> direction(frame + 0x40);
-        Float cosf2 = cosf(acosf2);
-        Float sinf2 = sinf(acosf2);
-        Float f = 1.0f - cosf2;
+        Float cosine = cosf(acosf2);
+        Float sine = sinf(acosf2);
+        Float f = 1.0f - cosine;
         sceVu0UnitMatrix(matrix);
         sceVu0Normalize(direction, a1);
-        matrix->m00 = cosf2 + f * (direction->x * direction->x);
-        matrix->m01 = f * (direction->x * direction->y) - direction->z * sinf2;
-        matrix->m02 = f * (direction->x * direction->z) + direction->y * sinf2;
-        matrix->m10 = f * (direction->y * direction->x) + direction->z * sinf2;
-        matrix->m11 = cosf2 + f * (direction->y * direction->y);
-        matrix->m12 = f * (direction->y * direction->z) - direction->x * sinf2;
-        matrix->m20 = f * (direction->z * direction->x) - direction->y * sinf2;
-        matrix->m21 = f * (direction->z * direction->y) + direction->x * sinf2;
-        matrix->m22 = cosf2 + f * (direction->z * direction->z);
+        matrix->m00 = cosine + f * (direction->x * direction->x);
+        matrix->m01 = f * (direction->x * direction->y) - direction->z * sine;
+        matrix->m02 = f * (direction->x * direction->z) + direction->y * sine;
+        matrix->m10 = f * (direction->y * direction->x) + direction->z * sine;
+        matrix->m11 = cosine + f * (direction->y * direction->y);
+        matrix->m12 = f * (direction->y * direction->z) - direction->x * sine;
+        matrix->m20 = f * (direction->z * direction->x) - direction->y * sine;
+        matrix->m21 = f * (direction->z * direction->y) + direction->x * sine;
+        matrix->m22 = cosine + f * (direction->z * direction->z);
     }
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,
@@ -461,11 +461,11 @@ namespace dc::game
         sceVu0OuterProduct(normal, rotationMatrixFromDir, direction2);
         sceVu0Normalize(direction4, normal);
         direction4->w = 1.0f;
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction3, direction4);
-        if (sceVu0InnerProduct2 >= 0.99999f)
+        Float dot = sceVu0InnerProduct(direction3, direction4);
+        if (dot >= 0.99999f)
             return;
         sceVu0UnitMatrix(matrix);
-        Float acosf2 = acosf(sceVu0InnerProduct2);
+        Float acosf2 = acosf(dot);
         if (acosf2 > 0.7853982f)
             acosf2 = 0.7853982f;
         if (acosf(sceVu0InnerProduct(direction2, direction3)) <= 1.5707964f)

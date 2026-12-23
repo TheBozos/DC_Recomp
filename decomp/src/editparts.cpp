@@ -1665,9 +1665,9 @@ namespace dc::game
                 sceVu0AddVector(vector2, r, offset);
                 sceVu0ScaleVector(vector2, vector2, 0.5f);
                 sceVu0SubVector(delta3, vector2, pos);
-                Float sceVu0InnerProduct2 = sceVu0InnerProduct(delta3, delta);
-                editAreaClipFrame->areaDots[areaDepth] = sceVu0InnerProduct2;
-                if (sceVu0InnerProduct2 > 0.0f)
+                Float dot = sceVu0InnerProduct(delta3, delta);
+                editAreaClipFrame->areaDots[areaDepth] = dot;
+                if (dot > 0.0f)
                     f += 1.0f;
                 sceVu0CopyVector(vector5, r);
                 vector5->y = 0.0f;
@@ -1858,15 +1858,15 @@ namespace dc::game
                         getRandomPlanePosFrame->partPos.z = vector2->z;
                         if (argSpills->r8.as<FVector>()->w > 0.0f)
                         {
-                            Float distVector = DistVector2(argSpills->r8.as<FVector>(), vector);
-                            if (distVector > argSpills->r8.as<FVector>()->w)
+                            Float distance = DistVector2(argSpills->r8.as<FVector>(), vector);
+                            if (distance > argSpills->r8.as<FVector>()->w)
                                 flag = 1;
                         }
                         for (int r = 0; turn(r < argSpills2->r7); r++)
                         {
                             getRandomPlanePosFrame->pointOffset = r << 4;
-                            Float distVector = DistVector2(argSpills3->r6.address + getRandomPlanePosFrame->pointOffset, vector);
-                            if (distVector < asFloat(*Pointer<uint32_t>(getRandomPlanePosFrame->pointOffset + argSpills3->r6.address + 12)))
+                            Float distance = DistVector2(argSpills3->r6.address + getRandomPlanePosFrame->pointOffset, vector);
+                            if (distance < asFloat(*Pointer<uint32_t>(getRandomPlanePosFrame->pointOffset + argSpills3->r6.address + 12)))
                             {
                                 flag = 1;
                                 break;

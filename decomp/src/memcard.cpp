@@ -829,11 +829,11 @@ namespace dc::game
                 self->slots[errorFileNo].questSum = 0;
                 for (int i2 = 0; turn(i2 < 6); i2++)
                 {
-                    int questDungeon = CSaveData_QuestDungeon(self->infoBuffer, i2, 0);
-                    self->slots[errorFileNo].questSum += questDungeon;
+                    int questCount = CSaveData_QuestDungeon(self->infoBuffer, i2, 0);
+                    self->slots[errorFileNo].questSum += questCount;
                 }
-                int questDungeon = CSaveData_QuestDungeon(self->infoBuffer, 6, 0);
-                self->slots[errorFileNo].questSum += questDungeon;
+                int questCount = CSaveData_QuestDungeon(self->infoBuffer, 6, 0);
+                self->slots[errorFileNo].questSum += questCount;
                 if (self->slots[errorFileNo].questSum >= 10000)
                     self->slots[errorFileNo].questSum = 9999;
                 self->step++;

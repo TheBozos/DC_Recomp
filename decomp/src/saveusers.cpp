@@ -227,9 +227,9 @@ namespace dc::game
     DC_FUNCTION(0x173270, "EdCheckItem__Fi", int, EdCheckItem, (int a0))
     {
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        int convertItemNo = ConvertItemNo(a0);
-        if (convertItemNo >= 0)
-            return CDngStatusData_SearchItemIndexNo(dngStatus, convertItemNo);
+        int converted = ConvertItemNo(a0);
+        if (converted >= 0)
+            return CDngStatusData_SearchItemIndexNo(dngStatus, converted);
         return -1;
     }
 
@@ -237,9 +237,9 @@ namespace dc::game
     DC_FUNCTION(0x1732e0, "EdCheckGetItem__Fi", int, EdCheckGetItem, (int side))
     {
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        int convertItemNo = ConvertItemNo(side);
-        if (convertItemNo >= 0)
-            return CDngStatusData_CheckItemGet(dngStatus, convertItemNo);
+        int converted = ConvertItemNo(side);
+        if (converted >= 0)
+            return CDngStatusData_CheckItemGet(dngStatus, converted);
         return 0;
     }
 
@@ -250,15 +250,15 @@ namespace dc::game
         if (n < 0)
             n = 1;
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        int convertItemNo = ConvertItemNo(side);
-        if (convertItemNo < 0)
+        int converted = ConvertItemNo(side);
+        if (converted < 0)
             return;
         for (int i = 0; turn(i < n); i++)
         {
             if (a2 > 0)
-                CDngStatusData_GetItem(dngStatus, convertItemNo, a2);
+                CDngStatusData_GetItem(dngStatus, converted, a2);
             else
-                CDngStatusData_GetItem(dngStatus, convertItemNo, 0);
+                CDngStatusData_GetItem(dngStatus, converted, 0);
         }
     }
 
@@ -959,9 +959,9 @@ namespace dc::game
         World &w = world();
         if (!editMenuBuffer)
             editMenuBuffer = w.readBuffer;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(editMenuBuffer);
+        int aligned = MenuCalcBufAlignment(editMenuBuffer);
         StartReadBG();
-        if (LoadFileBGMenuData("option.pac", menuCalcBufAlignment) <= 0)
+        if (LoadFileBGMenuData("option.pac", aligned) <= 0)
             return;
         optionMenu().helpOff = helpOff;
         optionMenu().textureBlock = textureBlock;
@@ -1254,14 +1254,14 @@ namespace dc::game
         World &w = world();
         int flag = 0;
         ReadBG();
-        int alreadyGetMardanWeapon = AlreadyGetMardanWeapon();
+        int mardanState = AlreadyGetMardanWeapon();
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
         int partySize = dngStatus->partySize;
         if (partySize <= 0)
             partySize = 1;
         int half = partySize + 25;
         int half2 = partySize + 22;
-        if (alreadyGetMardanWeapon == 1)
+        if (mardanState == 1)
         {
             half++;
             half2++;
@@ -1330,7 +1330,7 @@ namespace dc::game
             if (half3 != w.fishMenu.half14)
                 ComMenuSePlay(0);
             Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half14);
-            if (alreadyGetMardanWeapon == 1 && w.fishMenu.half14 == half)
+            if (mardanState == 1 && w.fishMenu.half14 == half)
                 exchangeItemList = GetExchangeItemList(32);
             if (exchangeItemList)
             {
@@ -1346,9 +1346,9 @@ namespace dc::game
             {
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
                 int flag2 = 0;
-                int whatIsKindofItem = WhatIsKindofItem(exchangeItemList->item);
+                int kind = WhatIsKindofItem(exchangeItemList->item);
                 int i = 0;
-                switch (whatIsKindofItem)
+                switch (kind)
                 {
                 case 0:
                 {
@@ -1372,11 +1372,11 @@ namespace dc::game
                 }
                 case 1:
                 {
-                    int whoIsWeaponEquip = WhoIsWeaponEquip(exchangeItemList->item);
+                    int owner = WhoIsWeaponEquip(exchangeItemList->item);
                     int i2 = 0;
                     for (int weapon = 0; turn(weapon < 10); weapon++)
                     {
-                        if (dngStatus->charaWeapons[whoIsWeaponEquip].weapons[weapon].weaponId >= 257)
+                        if (dngStatus->charaWeapons[owner].weapons[weapon].weaponId >= 257)
                             i2++;
                     }
                     if (i2 >= 10)
@@ -1404,7 +1404,7 @@ namespace dc::game
                 }
                 else if (flag2)
                 {
-                    w.fishMenu.half06 = whatIsKindofItem;
+                    w.fishMenu.half06 = kind;
                     w.fishMenu.half16 = 5;
                     ComMenuSePlay(2);
                 }
@@ -1427,7 +1427,7 @@ namespace dc::game
                 exchangeItemList = GetExchangeItemList(w.fishMenu.half18);
                 for (int i = 0; turn(i < 5); i++)
                 {
-                    if (alreadyGetMardanWeapon == 1)
+                    if (mardanState == 1)
                     {
                         half2 = w.fishMenu.half14;
                         if (half2 == w.fishMenu.half18 + i && half2 == half)
@@ -1464,7 +1464,7 @@ namespace dc::game
             {
                 int flag2 = 1;
                 Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half14);
-                if (alreadyGetMardanWeapon == 1 && w.fishMenu.half14 == half)
+                if (mardanState == 1 && w.fishMenu.half14 == half)
                     exchangeItemList = GetExchangeItemList(32);
                 if (!exchangeItemList)
                 {
@@ -1504,7 +1504,7 @@ namespace dc::game
                 w.fishMenu.half16 = 3;
             }
             Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half14);
-            if (alreadyGetMardanWeapon == 1 && w.fishMenu.half14 == half)
+            if (mardanState == 1 && w.fishMenu.half14 == half)
                 exchangeItemList = GetExchangeItemList(32);
             if (exchangeItemList)
             {
@@ -1768,12 +1768,12 @@ namespace dc::game
         int n = a0;
         if (!a0)
             n = edMenuBuffer().base + (edMenuBuffer().used << 4);
-        int menuCalcBufAlignment = MenuCalcBufAlignment(n);
+        int aligned = MenuCalcBufAlignment(n);
         w.fishRecord.textureBlock = *a1;
         w.fishRecord.word20 = a1[1];
         w.fishRecord.argument = argument;
         StartReadBG();
-        LoadFileBGMenuData("fishrec.pak", menuCalcBufAlignment);
+        LoadFileBGMenuData("fishrec.pak", aligned);
         w.fishRecord.texturesEntered = 0;
         w.fishRecord.column = 0;
         w.fishRecord.row = 0;
@@ -3297,16 +3297,16 @@ namespace dc::game
         int part = manualMenu().part + 1;
         int page = manualMenu().page + part * 10;
         sprintf(path, path, page);
-        int menuCalcBufAlignment = MenuCalcBufAlignment(manualMenu().readBuffer);
+        int aligned = MenuCalcBufAlignment(manualMenu().readBuffer);
         StartReadBG();
-        LoadFileBG(path, menuCalcBufAlignment, fileSize);
-        menuCalcBufAlignment = MenuCalcBufAlignment(menuCalcBufAlignment + (((fileSize->size >> 4) + 1) << 4));
+        LoadFileBG(path, aligned, fileSize);
+        aligned = MenuCalcBufAlignment(aligned + (((fileSize->size >> 4) + 1) << 4));
         if (uint32_t(page - 11) < 2 || uint32_t(page - 21) < 2 || page == 31 || page == 42)
         {
             GetPathReadDifferntLang(path);
             strcat(path, "manual/m%db.pac");
             sprintf(path, path, page);
-            LoadFileBG(path, menuCalcBufAlignment, fileSize);
+            LoadFileBG(path, aligned, fileSize);
         }
         ReadBG();
         manualMenu().imageX = 0;
@@ -3447,11 +3447,11 @@ namespace dc::game
         int i = 0;
         for (;; loopTurned())
         {
-            int transWepNo = TransWepNo(int16_t(values[i]));
-            if (weaponIndex == transWepNo)
+            int weaponNo = TransWepNo(int16_t(values[i]));
+            if (weaponIndex == weaponNo)
                 return 1;
             i++;
-            if (transWepNo <= 0)
+            if (weaponNo <= 0)
                 return 0;
             if (i >= 15)
                 return 0;

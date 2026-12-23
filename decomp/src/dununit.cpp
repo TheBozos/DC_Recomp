@@ -123,12 +123,12 @@ namespace dc::game
         World &w = world();
         if (!w.ambientOn)
             return;
-        Float sinf2 = sinf(w.ambientPhase);
-        *colour = 64.0f + *unitAmbientAnime_rgb * sinf2;
-        sinf2 = sinf(w.ambientPhase);
-        colour[1] = 64.0f + unitAmbientAnime_rgb[1] * sinf2;
-        sinf2 = sinf(w.ambientPhase);
-        colour[2] = 64.0f + unitAmbientAnime_rgb[2] * sinf2;
+        Float sine = sinf(w.ambientPhase);
+        *colour = 64.0f + *unitAmbientAnime_rgb * sine;
+        sine = sinf(w.ambientPhase);
+        colour[1] = 64.0f + unitAmbientAnime_rgb[1] * sine;
+        sine = sinf(w.ambientPhase);
+        colour[2] = 64.0f + unitAmbientAnime_rgb[2] * sine;
         colour[3] = 128.0f;
         Float ambientPhase = w.ambientPhase + 3.1415927f / w.ambientPeriod;
         w.ambientPhase = ambientPhase;
@@ -196,20 +196,20 @@ namespace dc::game
                 if (setNearLockOnTargetFrame->mimicState && nowMonstorUnit->slots[slot].lockOnSw)
                 {
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), vector + slot);
-                    Float distVector = DistVector2(position, vector + slot);
-                    if (distVector < w.nowMonstorUnit->slots[slot].lockOnDist * reach)
+                    Float distance = DistVector2(position, vector + slot);
+                    if (distance < w.nowMonstorUnit->slots[slot].lockOnDist * reach)
                     {
                         direction->x = vector[slot].x - position->x;
                         direction->z = setNearLockOnTargetFrame->monsterPos[slot].z - position->z;
                         direction->y = 0.0f;
                         direction->w = 1.0f;
                         sceVu0Normalize(direction, direction);
-                        Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction2, direction);
-                        MonstorPicupInner[slot] = sceVu0InnerProduct2;
-                        if (sceVu0InnerProduct2 >= 0.25f)
+                        Float dot = sceVu0InnerProduct(direction2, direction);
+                        MonstorPicupInner[slot] = dot;
+                        if (dot >= 0.25f)
                         {
                             setNearLockOnTargetFrame->candidates[candidate] = slot;
-                            setNearLockOnTargetFrame->candidateDist[candidate] = distVector;
+                            setNearLockOnTargetFrame->candidateDist[candidate] = distance;
                             candidate++;
                         }
                     }
@@ -331,9 +331,9 @@ namespace dc::game
         Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
         int dunLockOnIndex2 = w.dunLockOnIndex;
         nowMonstorUnit2->units[dunLockOnIndex2].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit2, units[dunLockOnIndex2]), lockOnPos2);
-        Float distVector = DistVector2(vector, lockOnPos2);
+        Float distance = DistVector2(vector, lockOnPos2);
         int dunLockOnIndex3 = w.dunLockOnIndex;
-        if (distVector >= w.nowMonstorUnit->slots[dunLockOnIndex3].lockOnDist * f)
+        if (distance >= w.nowMonstorUnit->slots[dunLockOnIndex3].lockOnDist * f)
             flag = 0;
         if (w.nowMonstorUnit->slots[dunLockOnIndex3].half040 != 2)
         {
@@ -341,8 +341,8 @@ namespace dc::game
             sceVu0CopyVector(vector3, lockOnPos2);
             vector3->y = 0.0f;
             vector2->y = 0.0f;
-            Float distVector2 = DistVector2(vector2, vector3);
-            if (distVector2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + lockOnPos2->y)
+            Float distance2 = DistVector2(vector2, vector3);
+            if (distance2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + lockOnPos2->y)
                 flag = 0;
             Float y = vector->y - lockOnPos2->y;
             if (y < 0.0f)
@@ -418,9 +418,9 @@ namespace dc::game
         Pointer<FVector> rotation(frame + 0x20);
         World &w = world();
         CFrame_GetRotation(w.dunMainChara, rotation);
-        Float atan2f2 = atan2f(vector->x, vector->z);
-        rotation->y = atan2f2;
-        Float y = atan2f2 - 3.1415927f;
+        Float angle = atan2f(vector->x, vector->z);
+        rotation->y = angle;
+        Float y = angle - 3.1415927f;
         rotation->y = y;
         if (y <= -3.1415927f)
             rotation->y += 6.2831855f;

@@ -1103,12 +1103,12 @@ namespace dc::game
                     vector->z = Float(aimZ - lXf * sinf(angle));
                     vector->y = bombInfo().targetY;
                     vector->w = 1.0f;
-                    Float distVector = DistVector2(vector, position);
-                    if (distVector >= 30.0f && distVector <= 120.0f)
+                    Float distance = DistVector2(vector, position);
+                    if (distance >= 30.0f && distance <= 120.0f)
                         sceVu0CopyVector(g_BombInfo, vector);
-                    Float atan2f2 = atan2f(vector->x - position->x, vector->z - position->z);
-                    Float unitRotation2 = unitRotation(w.dunMainChara, atan2f2);
-                    CFrame_SetRotation(w.dunMainChara, 0.0f, unitRotation2, 0.0f);
+                    Float angle2 = atan2f(vector->x - position->x, vector->z - position->z);
+                    Float facing = unitRotation(w.dunMainChara, angle2);
+                    CFrame_SetRotation(w.dunMainChara, 0.0f, facing, 0.0f);
                     btActStatus().motion = 26;
                 }
                 else
@@ -1543,8 +1543,8 @@ namespace dc::game
         CTextureManager_CleanUpTextureList(TexManager);
         LoadFile("dun/etc/atrcol.mds", w.readBuffer, 0);
         wait_now_loading_vsync();
-        int loadCollisionFile = LoadCollisionFile2(w.readBuffer, MonstorModelBuffer);
-        w.nowMonstorUnit->frame = Pointer<CFrame>(loadCollisionFile);
+        int collisionModel = LoadCollisionFile2(w.readBuffer, MonstorModelBuffer);
+        w.nowMonstorUnit->frame = Pointer<CFrame>(collisionModel);
         Pointer<CShotEffectPack> dunMonsterData = w.dunMonsterData;
         for (int i = 0; turn(i < 5); i++)
             CSHOT_EFFECT_Initialize(AddressOf(dunMonsterData, effects[i]));

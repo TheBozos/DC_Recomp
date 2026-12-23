@@ -427,17 +427,17 @@ namespace dc::game
                     case 16:
                     {
                         CRunScript_pop(scriptStackValue3, self);
-                        int chk_int2 = chk_int(scriptStackValue3->packed, self->curFunc);
-                        self->frameBase[self->pc->operand + chk_int2].type = Float(Float::raw(0x1)).bits;
-                        CRunScript_push(self, *Pointer<uint64_t>(int((self->frameBase + (self->pc->operand + chk_int2)).address)));
+                        int integer = chk_int(scriptStackValue3->packed, self->curFunc);
+                        self->frameBase[self->pc->operand + integer].type = Float(Float::raw(0x1)).bits;
+                        CRunScript_push(self, *Pointer<uint64_t>(int((self->frameBase + (self->pc->operand + integer)).address)));
                         break;
                     }
                     case 32:
                     {
                         CRunScript_pop(scriptStackValue4, self);
-                        int chk_int2 = chk_int(scriptStackValue4->packed, self->curFunc);
-                        *Pointer<uint32_t>(self->frameBase[int(self->pc->operand)].value + chk_int2 * 8) = 1;
-                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase[int(self->pc->operand)].value + chk_int2 * 8));
+                        int integer = chk_int(scriptStackValue4->packed, self->curFunc);
+                        *Pointer<uint32_t>(self->frameBase[int(self->pc->operand)].value + integer * 8) = 1;
+                        CRunScript_push(self, *Pointer<uint64_t>(self->frameBase[int(self->pc->operand)].value + integer * 8));
                         break;
                     }
                     }
@@ -587,11 +587,11 @@ namespace dc::game
                 case 10:
                 {
                     CRunScript_pop(scriptStackValue11, self);
-                    int chk_int2 = chk_int(scriptStackValue11->packed, self->curFunc);
-                    if (!chk_int2)
+                    int integer = chk_int(scriptStackValue11->packed, self->curFunc);
+                    if (!integer)
                         modby0error();
                     CRunScript_pop(scriptStackValue12, self);
-                    CRunScript_push_int(self, chk_int(scriptStackValue12->packed, self->curFunc) % chk_int2);
+                    CRunScript_push_int(self, chk_int(scriptStackValue12->packed, self->curFunc) % integer);
                     break;
                 }
                 case 11:
@@ -825,17 +825,17 @@ namespace dc::game
                 case 24:
                 {
                     CRunScript_pop(scriptStackValue13, self);
-                    int chk_int2 = chk_int(scriptStackValue13->packed, self->curFunc);
+                    int integer = chk_int(scriptStackValue13->packed, self->curFunc);
                     CRunScript_pop(scriptStackValue14, self);
-                    CRunScript_push_int(self, chk_int2 & chk_int(scriptStackValue14->packed, self->curFunc));
+                    CRunScript_push_int(self, integer & chk_int(scriptStackValue14->packed, self->curFunc));
                     break;
                 }
                 case 25:
                 {
                     CRunScript_pop(scriptStackValue15, self);
-                    int chk_int2 = chk_int(scriptStackValue15->packed, self->curFunc);
+                    int integer = chk_int(scriptStackValue15->packed, self->curFunc);
                     CRunScript_pop(scriptStackValue16, self);
-                    CRunScript_push_int(self, chk_int2 | chk_int(scriptStackValue16->packed, self->curFunc));
+                    CRunScript_push_int(self, integer | chk_int(scriptStackValue16->packed, self->curFunc));
                     break;
                 }
                 case 26:

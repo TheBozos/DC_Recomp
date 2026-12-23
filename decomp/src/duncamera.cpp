@@ -206,9 +206,9 @@ namespace dc::game
                         if (n2 < hits)
                         {
                             int n3 = (n2 << 4) + stackArgs.address + 480;
-                            Float distVector = DistVector2(pos2, n3);
+                            Float distance5 = DistVector2(pos2, n3);
                             int n4 = (n << 4) + stackArgs.address + 480;
-                            if (distVector - DistVector2(pos2, n4) < 0.0f)
+                            if (distance5 - DistVector2(pos2, n4) < 0.0f)
                             {
                                 int n5 = values2[n];
                                 CameraAutoMove_dun(w.dunCamera, n1_Alloc + n5 * 80, n3, Float(1000000), Float(1000000));
@@ -253,9 +253,9 @@ namespace dc::game
             }
             sceVu0CopyVector(position, AddressOf(CharaMain, position));
             CCamera_GetPos(w.dunCamera, pos3);
-            Float distVector = DistVector2(position, pos3);
+            Float distance5 = DistVector2(position, pos3);
             Float camTrialDistance;
-            if (distVector < *camera_up_near_dist)
+            if (distance5 < *camera_up_near_dist)
             {
                 CCameraFollow_AddHeight(w.dunCamera, 0.5f);
                 Float height = CCameraFollow_GetHeight(w.dunCamera);
@@ -307,8 +307,8 @@ namespace dc::game
                 if (distance4 < *camera_far_dist_2)
                 {
                     Float dunCamAngle = w.dunCamAngle;
-                    Float distVector2 = DistVector(ref_off);
-                    Float dunCamAngle2 = w.dunCamAngle * (distVector2 / 1.3f / 2.0f);
+                    Float distance6 = DistVector(ref_off);
+                    Float dunCamAngle2 = w.dunCamAngle * (distance6 / 1.3f / 2.0f);
                     w.dunCamAngle = dunCamAngle2;
                     if (dunCamAngle2 > 0.1f)
                     {
@@ -336,8 +336,8 @@ namespace dc::game
                 Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
                 int dunLockOnIndex = w.dunLockOnIndex;
                 nowMonstorUnit->units[dunLockOnIndex].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[dunLockOnIndex]), out2);
-                Float distVector2 = DistVector2(position2, out2);
-                if (distVector2 > 30.0f)
+                Float distance6 = DistVector2(position2, out2);
+                if (distance6 > 30.0f)
                 {
                     CFrame_GetLWMatrix(charaMain().rootFrame, lWMatrix);
                     Float facing = Float(Double(atan2f(lWMatrix->m20, lWMatrix->m22)) - 3.141592653589793);
@@ -346,18 +346,18 @@ namespace dc::game
                     if (facing < -3.141592f)
                         facing += 6.283184f;
                     Float angle = CCameraFollow_GetAngle(w.dunCamera);
-                    Float f = 70.0f * ((60.0f - distVector2) / 30.0f) + 20.0f;
+                    Float f = 70.0f * ((60.0f - distance6) / 30.0f) + 20.0f;
                     if (f >= 90.0f)
                         f = 90.0f;
                     if (f < 0.0f)
                         f = 0.0f;
-                    if (distVector2 > 80.0f)
+                    if (distance6 > 80.0f)
                         f = 10.0f;
                     if (AngleCmp(facing, angle, 0.017453289f * f))
                     {
-                        Float angleInterpolate = AngleInterpolate(angle, facing, 0.392699f, 0);
-                        CCameraFollow_SetAngle(w.dunCamera, angleInterpolate);
-                        if (AngleCmp(facing, angleInterpolate, 1.570796f))
+                        Float turned = AngleInterpolate(angle, facing, 0.392699f, 0);
+                        CCameraFollow_SetAngle(w.dunCamera, turned);
+                        if (AngleCmp(facing, turned, 1.570796f))
                             CCamera_SetSpeed(w.dunCamera, 8.0f);
                     }
                 }
@@ -457,8 +457,8 @@ namespace dc::game
             f = 0.05f;
         if (f2 < 0.0f)
             f *= 2.0f;
-        Float atan2f2 = atan2f(cameraAutoMoveFrame->toPoint.x, vector->z);
-        CCameraFollow_SetAngle(w.dunCamera, atan2f2);
+        Float angle = atan2f(cameraAutoMoveFrame->toPoint.x, vector->z);
+        CCameraFollow_SetAngle(w.dunCamera, angle);
         if (a3 < a4)
             CCameraFollow_AddAngle(w.dunCamera, 0.2f * -f);
         else

@@ -453,7 +453,7 @@ namespace dc::game
                 }
                 if (self->packSize < i + 1)
                     self->stockFull = 1;
-                int itemDataToHaveCopy = ItemDataToHaveCopy(items);
+                int amount = ItemDataToHaveCopy(items);
                 if (self->stockFull)
                 {
                     for (int i2 = 0; turn(i2 < 3); i2++)
@@ -461,7 +461,7 @@ namespace dc::game
                         if (self->items[self->packSize + i2] == -1)
                         {
                             self->items[self->packSize + i2] = items;
-                            self->itemCounts[self->packSize + i2] = itemDataToHaveCopy;
+                            self->itemCounts[self->packSize + i2] = amount;
                             return item;
                         }
                     }
@@ -469,7 +469,7 @@ namespace dc::game
                 else
                 {
                     self->items[item] = items;
-                    self->itemCounts[item] = itemDataToHaveCopy;
+                    self->itemCounts[item] = amount;
                 }
                 return item;
             }
@@ -1009,8 +1009,8 @@ namespace dc::game
                     dunMoveCount += CFrame_PickUpNearPoly(treasureBoxCollision, n1_Alloc + dunMoveCount * 80, boxCorners);
                 }
             }
-            int createCollision = CDungeonMap_CreateCollision(dngMap, n1_Alloc, boxCorners, dunMoveCount);
-            return CDranMapField_AddCollision(world().nowDranMapField, n1_Alloc, createCollision, boxCorners);
+            int polyCount = CDungeonMap_CreateCollision(dngMap, n1_Alloc, boxCorners, dunMoveCount);
+            return CDranMapField_AddCollision(world().nowDranMapField, n1_Alloc, polyCount, boxCorners);
         }
         int mainTurns;
         for (int step = 0; turn(step < 9); step++)
@@ -1242,15 +1242,15 @@ namespace dc::game
     // BtGetItemNamePath(char *, char *, int): it calls TransWepNo, makeWeaponName, strcpy, strcat, printf.
     DC_FUNCTION(0x1b7120, "BtGetItemNamePath__FPcPci", void, BtGetItemNamePath, (Pointer<char> a0, Pointer<char> a1, int item))
     {
-        int transWepNo = TransWepNo(item);
-        if (transWepNo >= 257)
-            makeWeaponName(a0, transWepNo);
+        int weaponNo = TransWepNo(item);
+        if (weaponNo >= 257)
+            makeWeaponName(a0, weaponNo);
         else
         {
-            if (!*(ComItemInfo + (transWepNo * 4 + 2172)).as<uint32_t>())
-                transWepNo = 145;
+            if (!*(ComItemInfo + (weaponNo * 4 + 2172)).as<uint32_t>())
+                weaponNo = 145;
             strcpy(a0, "dun/item/main_data/");
-            strcat(a0, *(ComItemInfo + (transWepNo * 4 + 2172)).as<uint32_t>());
+            strcat(a0, *(ComItemInfo + (weaponNo * 4 + 2172)).as<uint32_t>());
         }
         strcpy(a1, a0);
         strcat(a0, ".mds");
@@ -1328,9 +1328,9 @@ namespace dc::game
             {
                 sceVu0CopyVector(entries, AddressOf(self, entries[entry]));
                 entries->y = 0.0f;
-                Float distVector = DistVector2(vector, entries);
+                Float distance = DistVector2(vector, entries);
                 Float radius = self->entries[entry].radius;
-                if (distVector <= radius)
+                if (distance <= radius)
                 {
                     int flag = 1;
                     Float posY = self->entries[entry].posY;

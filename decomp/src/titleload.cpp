@@ -93,9 +93,9 @@ namespace dc::game
             if (w > opAShade)
                 color->w = opAShade;
             MGSetAmbient(color);
-            Float atan2f2 = atan2f(x, z);
+            Float angle = atan2f(x, z);
             CFrame_SetPosition2(world().titleShadowModel, x, 0.05f, z);
-            CFrame_SetRotation(world().titleShadowModel, 1.553343f, atan2f2, 0.0f);
+            CFrame_SetRotation(world().titleShadowModel, 1.553343f, angle, 0.0f);
             MGDraw(world().titleShadowModel);
             MGSetAmbient(ambientlight);
         }

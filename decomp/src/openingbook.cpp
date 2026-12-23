@@ -175,9 +175,9 @@ namespace dc::game
         int readBuffer2 = readBuffer;
         if (!readBuffer)
             readBuffer2 = w.readBuffer;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer2);
+        int aligned = MenuCalcBufAlignment(readBuffer2);
         StartReadBG();
-        LoadFileBGMenuData("openbook.pak", menuCalcBufAlignment);
+        LoadFileBGMenuData("openbook.pak", aligned);
         w.openBook.textureBlock = *a1;
         w.openBook.nameKind = a1[2];
         w.openBook.shown = 0;

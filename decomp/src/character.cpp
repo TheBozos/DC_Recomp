@@ -497,8 +497,8 @@ namespace dc::game
             {
                 self->vtable->getPositionPtr(self, position);
                 sceVu0SubVector(delta, AddressOf(self, pointLights[pointLight]), position);
-                Float distVector = DistVector(delta);
-                if (distVector <= self->pointLights[pointLight].farDist)
+                Float distance = DistVector(delta);
+                if (distance <= self->pointLights[pointLight].farDist)
                 {
                     sceVu0Normalize(delta, delta);
                     titleLightSet->dirX[i + 44] = delta->x;
@@ -506,8 +506,8 @@ namespace dc::game
                     titleLightSet->dirZ[i + 44] = delta->z;
                     Float farDist = 1.0f;
                     Float nearDist = self->pointLights[pointLight].nearDist;
-                    if (distVector > nearDist)
-                        farDist = 1.0f - (distVector - nearDist) / (self->pointLights[pointLight].farDist - nearDist);
+                    if (distance > nearDist)
+                        farDist = 1.0f - (distance - nearDist) / (self->pointLights[pointLight].farDist - nearDist);
                     titleLightSet->colours[i + 11].x = self->pointLights[pointLight].colorR * farDist;
                     titleLightSet->colours[i + 11].y = self->pointLights[pointLight].colorG * farDist;
                     titleLightSet->colours[i + 11].z = self->pointLights[pointLight].colorB * farDist;
@@ -1195,141 +1195,141 @@ namespace dc::game
     // CActionSeq::SetPos(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
     DC_FUNCTION(0x154fc0, "SetPos__10CActionSeqFPf", void, CActionSeq_SetPos, (Pointer<CActionSeq> self, Pointer<Float> a1))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 1;
-        sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
+        nextStep->kind = 1;
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
         sceVu0CopyVector(AddressOf(self, lastTarget), a1);
-        nextMoveSeq->frames = 0;
+        nextStep->frames = 0;
     }
 
     // CActionSeq::RotRefSeq(float *, float): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
     DC_FUNCTION(0x155040, "RotRefSeq__10CActionSeqFPff", void, CActionSeq_RotRefSeq, (Pointer<CActionSeq> self, Pointer<Float> a1, Float params))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 4;
-        sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
-        nextMoveSeq->params[3] = params;
-        nextMoveSeq->frames = 0;
+        nextStep->kind = 4;
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
+        nextStep->params[3] = params;
+        nextStep->frames = 0;
     }
 
     // CActionSeq::RotAngleSeq(float, float): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x1550b0, "RotAngleSeq__10CActionSeqFff", void, CActionSeq_RotAngleSeq, (Pointer<CActionSeq> self, Float params, Float params2))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 6;
-        nextMoveSeq->params[0] = 0.0f;
-        nextMoveSeq->params[1] = params;
-        nextMoveSeq->params[2] = 0.0f;
-        nextMoveSeq->params[3] = params2;
-        nextMoveSeq->frames = 0;
+        nextStep->kind = 6;
+        nextStep->params[0] = 0.0f;
+        nextStep->params[1] = params;
+        nextStep->params[2] = 0.0f;
+        nextStep->params[3] = params2;
+        nextStep->frames = 0;
     }
 
     // CActionSeq::RotMoveSeq(float): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x155110, "RotMoveSeq__10CActionSeqFf", void, CActionSeq_RotMoveSeq, (Pointer<CActionSeq> self, Float params))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 5;
-        nextMoveSeq->params[3] = params;
-        nextMoveSeq->frames = 0;
+        nextStep->kind = 5;
+        nextStep->params[3] = params;
+        nextStep->frames = 0;
     }
 
     // CActionSeq::ClearRotSeq(): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x155160, "ClearRotSeq__10CActionSeqFv", void, CActionSeq_ClearRotSeq, (Pointer<CActionSeq> self))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 7;
-        nextMoveSeq->frames = 0;
+        nextStep->kind = 7;
+        nextStep->frames = 0;
     }
 
     // CActionSeq::WaitRotSeq(): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x1551a0, "WaitRotSeq__10CActionSeqFv", void, CActionSeq_WaitRotSeq, (Pointer<CActionSeq> self))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 8;
-        nextMoveSeq->frames = 0;
+        nextStep->kind = 8;
+        nextStep->frames = 0;
     }
 
     // CActionSeq::SetRot(float *): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
     DC_FUNCTION(0x1551e0, "SetRot__10CActionSeqFPf", void, CActionSeq_SetRot, (Pointer<CActionSeq> self, Pointer<Float> a1))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 10;
-        sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
-        nextMoveSeq->frames = 0;
+        nextStep->kind = 10;
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
+        nextStep->frames = 0;
     }
 
     // CActionSeq::SetDelayRot(int): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x155240, "SetDelayRot__10CActionSeqFi", void, CActionSeq_SetDelayRot, (Pointer<CActionSeq> self, int frames))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 11;
-        nextMoveSeq->frames = frames;
+        nextStep->kind = 11;
+        nextStep->frames = frames;
     }
 
     // CActionSeq::MotionTrg(int): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x155280, "MotionTrg__10CActionSeqFi", void, CActionSeq_MotionTrg, (Pointer<CActionSeq> self, int frames))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 14;
-        nextMoveSeq->frames = frames;
+        nextStep->kind = 14;
+        nextStep->frames = frames;
     }
 
     // CActionSeq::AnimeTrg(int): it calls CActionSeq::NextMoveSeq.
     DC_FUNCTION(0x1552c0, "AnimeTrg__10CActionSeqFi", void, CActionSeq_AnimeTrg, (Pointer<CActionSeq> self, int frames))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 18;
-        nextMoveSeq->frames = frames;
+        nextStep->kind = 18;
+        nextStep->frames = frames;
     }
 
     // CActionSeq::MotionSeq(int, int, float, int): it calls CActionSeq::NextMotionSeq.
     DC_FUNCTION(0x155300, "MotionSeq__10CActionSeqFiifi", void, CActionSeq_MotionSeq, (Pointer<CActionSeq> self, int params, int params2, Float params3, int a4))
     {
-        Pointer<ActSeq> nextMotionSeq = CActionSeq_NextMotionSeq(self);
-        if (!nextMotionSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMotionSeq(self);
+        if (!nextStep)
             return;
-        nextMotionSeq->kind = 12;
-        nextMotionSeq->frames = 0;
-        nextMotionSeq->params[0].bits = params;
-        nextMotionSeq->params[1].bits = params2;
-        nextMotionSeq->params[2] = params3;
-        nextMotionSeq->params[3].bits = a4 & 4;
+        nextStep->kind = 12;
+        nextStep->frames = 0;
+        nextStep->params[0].bits = params;
+        nextStep->params[1].bits = params2;
+        nextStep->params[2] = params3;
+        nextStep->params[3].bits = a4 & 4;
     }
 
     // CActionSeq::AnimeSeq(int, int, int, int): it calls CActionSeq::NextAnimeSeq.
     DC_FUNCTION(0x155380, "AnimeSeq__10CActionSeqFiiii", void, CActionSeq_AnimeSeq, (Pointer<CActionSeq> self, int params, int params2, int frames, int params3))
     {
-        Pointer<ActSeq> nextAnimeSeq = CActionSeq_NextAnimeSeq(self);
-        if (!nextAnimeSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextAnimeSeq(self);
+        if (!nextStep)
             return;
-        nextAnimeSeq->kind = 15;
-        nextAnimeSeq->frames = frames;
-        nextAnimeSeq->params[0].bits = params;
-        nextAnimeSeq->params[1].bits = params2;
-        nextAnimeSeq->params[2] = 0.0f;
+        nextStep->kind = 15;
+        nextStep->frames = frames;
+        nextStep->params[0].bits = params;
+        nextStep->params[1].bits = params2;
+        nextStep->params[2] = 0.0f;
         if (frames <= 0)
             return;
-        nextAnimeSeq->params[2].bits = params3;
+        nextStep->params[2].bits = params3;
     }
 
     // CActionSeq::CheckEnd(): a leaf (no calls).
@@ -1390,8 +1390,8 @@ namespace dc::game
         sceVu0ScaleVector(delta, delta, nowSeq->speed);
         sceVu0CopyVector(vector, position);
         vector->y = nowSeq->target.y;
-        Float distVector = DistVector2(AddressOf(nowSeq, target), vector);
-        if (distVector <= nowSeq->speed)
+        Float distance = DistVector2(AddressOf(nowSeq, target), vector);
+        if (distance <= nowSeq->speed)
         {
             sceVu0CopyVector(target, AddressOf(nowSeq, target));
             CNPCharacter_NextSeq(self);
@@ -1401,9 +1401,9 @@ namespace dc::game
         }
         else
             sceVu0AddVector(target, position, delta);
-        Float atan2f2 = atan2f(delta->x, delta->z);
-        Float angleInterpolate = AngleInterpolate(self->rotation.y, atan2f2, 0.1f, 0);
-        self->vtable->setRotationXyz(self, 0.0f, angleInterpolate, 0.0f);
+        Float angle = atan2f(delta->x, delta->z);
+        Float turned = AngleInterpolate(self->rotation.y, angle, 0.1f, 0);
+        self->vtable->setRotationXyz(self, 0.0f, turned, 0.0f);
         self->vtable->setPositionPtr(self, target);
         self->motionNo = 1;
         self->motionFlags = 0;
@@ -1459,8 +1459,8 @@ namespace dc::game
             bodyRadius = 2.0f;
         sceVu0SubVector(delta, pos, position);
         delta->y = 0.0f;
-        Float distVector = DistVector(delta);
-        if (distVector > 4.0f * bodyRadius || distVector < bodyRadius)
+        Float distance = DistVector(delta);
+        if (distance > 4.0f * bodyRadius || distance < bodyRadius)
             return 0;
         Float shopTalkScale = self->shopTalkScale;
         Float y = position->y;
@@ -1723,9 +1723,9 @@ namespace dc::game
                 sceVu0SubVector(delta3, AddressOf(self, position), AddressOf(self, moveStart));
             if (self->rotMode == 3)
             {
-                Float angleInterpolate = AngleInterpolate(self->rotation.y, self->turnTarget.y, self->turnTarget.w, 0);
-                self->rotation.y = angleInterpolate;
-                if (!AngleCmp(angleInterpolate, self->turnTarget.y, 0.001f))
+                Float turned = AngleInterpolate(self->rotation.y, self->turnTarget.y, self->turnTarget.w, 0);
+                self->rotation.y = turned;
+                if (!AngleCmp(turned, self->turnTarget.y, 0.001f))
                     self->rotDone = 1;
             }
             else
@@ -1734,10 +1734,10 @@ namespace dc::game
                     self->rotDone = 1;
                 else
                 {
-                    Float atan2f2 = atan2f(delta3->x, delta3->z);
-                    Float angleInterpolate = AngleInterpolate(self->rotation.y, atan2f2, self->turnTarget.w, 0);
-                    self->rotation.y = angleInterpolate;
-                    if (!AngleCmp(angleInterpolate, atan2f2, 0.001f))
+                    Float angle = atan2f(delta3->x, delta3->z);
+                    Float turned = AngleInterpolate(self->rotation.y, angle, self->turnTarget.w, 0);
+                    self->rotation.y = turned;
+                    if (!AngleCmp(turned, angle, 0.001f))
                         self->rotDone = 1;
                 }
             }

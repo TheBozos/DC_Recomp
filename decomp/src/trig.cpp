@@ -76,22 +76,22 @@ namespace dc::game
         sceVu0Normalize(direction, delta);
         sceVu0CopyVector(vector, direction);
         vector->y = 0.0f;
-        Float distVector = DistVector(vector);
+        Float distance = DistVector(vector);
         DistVector(vector);
         Float m = 0.0f;
         Float m2;
-        if (0.0f == distVector)
+        if (0.0f == distance)
             m2 = 1.0f;
         else
         {
-            m = direction->x / distVector;
-            m2 = direction->z / distVector;
+            m = direction->x / distance;
+            m2 = direction->z / distance;
         }
-        matrix2->m11 = distVector;
+        matrix2->m11 = distance;
         Float y = direction->y;
         matrix2->m12 = -y;
         matrix2->m21 = y;
-        matrix2->m22 = distVector;
+        matrix2->m22 = distance;
         matrix3->m00 = m2;
         matrix3->m02 = -m;
         matrix3->m20 = m;

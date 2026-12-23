@@ -33,10 +33,10 @@ namespace dc::game
         Frame<0x30> frame;
         Pointer<uint8_t> bytes(frame + 0x2c);
         World &w = world();
-        int mGGetVSyncCount = MGGetVSyncCount();
-        if (w.readBgFrame == mGGetVSyncCount)
+        int vsyncs = MGGetVSyncCount();
+        if (w.readBgFrame == vsyncs)
             return;
-        w.readBgFrame = mGGetVSyncCount;
+        w.readBgFrame = vsyncs;
         w.readBgFrames++;
         bytes[0] = 0;
         bytes[1] = 1;

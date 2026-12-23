@@ -61,19 +61,19 @@ namespace dc::game
                     vector->x = 160.0f * Float(i2);
                     vector->y = self->parts[part].waterCorners[0].y;
                     vector->z = 160.0f * Float(i);
-                    Float distVector = DistVector2(player, vector);
-                    if (distVector < f)
+                    Float distance = DistVector2(player, vector);
+                    if (distance < f)
                     {
                         n = int(AddressOf(self, parts[part].waterSet).address);
-                        f = distVector;
+                        f = distance;
                         position->x = vector->x;
                         position->y = vector->y;
                         position->z = vector->z;
                         n2 = i2;
                         n3 = i;
                     }
-                    if (f2 >= distVector)
-                        f2 = distVector;
+                    if (f2 >= distance)
+                        f2 = distance;
                 }
             }
         }
@@ -175,14 +175,14 @@ namespace dc::game
                         Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
                         if (self->cells[i2 + i * 20].word04)
                         {
-                            Float sinf2 = sinf(f2);
-                            Float z3 = -vector->z * sinf2;
-                            Float cosf2 = cosf(f2);
-                            Float x3 = z3 - vector->x * cosf2;
-                            sinf2 = sinf(f2);
-                            Float x4 = -vector->x * sinf2;
-                            cosf2 = cosf(f2);
-                            z2 = x4 + vector->z * cosf2;
+                            Float sine = sinf(f2);
+                            Float z3 = -vector->z * sine;
+                            Float cosine = cosf(f2);
+                            Float x3 = z3 - vector->x * cosine;
+                            sine = sinf(f2);
+                            Float x4 = -vector->x * sine;
+                            cosine = cosf(f2);
+                            z2 = x4 + vector->z * cosine;
                             x2 = x3 * -1.0f;
                         }
                         else
@@ -199,10 +199,10 @@ namespace dc::game
                         self->fire.position.z = 10.0f * z3;
                         self->fire.position.w = 1.0f;
                         CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, position, 1.0f, pointKind, 15.0f);
-                        Float distVector = DistVector2(pos, vector);
-                        if (f >= distVector)
+                        Float distance = DistVector2(pos, vector);
+                        if (f >= distance)
                         {
-                            f = distVector;
+                            f = distance;
                             sceVu0CopyVector(vector2, vector);
                             sceVu0ScaleVectorXYZ(vector2, vector2, 10.0f);
                         }
@@ -290,8 +290,8 @@ namespace dc::game
             if (self->treasureBoxes[chest].used)
             {
                 int n = int(AddressOf(self, treasureBoxes[chest].posX).address);
-                Float distVector = DistVector2(n, a1);
-                if (distVector <= 160.0f * self->viewLevel)
+                Float distance = DistVector2(n, a1);
+                if (distance <= 160.0f * self->viewLevel)
                 {
                     if (self->treasureBoxes[chest].type != 1)
                     {
@@ -335,12 +335,12 @@ namespace dc::game
             if (self->atlaBalls[atlaBall].active)
             {
                 Pointer<DngAtlaBall> dngAtlaBall = AddressOf(self, atlaBalls[atlaBall]);
-                Float distVector = DistVector2(dngAtlaBall, a1);
-                if (distVector <= 160.0f * self->viewLevel)
+                Float distance = DistVector2(dngAtlaBall, a1);
+                if (distance <= 160.0f * self->viewLevel)
                 {
                     sceVu0CopyVector(position, dngAtlaBall);
-                    Float sinf2 = sinf(self->atlaBalls[atlaBall].bob);
-                    position->y += sinf2;
+                    Float sine = sinf(self->atlaBalls[atlaBall].bob);
+                    position->y += sine;
                     CFrame_SetPosition(self->atlaBallModel, position);
                     MGDraw(self->atlaBallModel);
                     Float bob = self->atlaBalls[atlaBall].bob;

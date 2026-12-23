@@ -474,7 +474,7 @@ namespace dc::game
         int readBuffer = a2;
         if (!a2)
             readBuffer = w.readBuffer;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer);
+        int aligned = MenuCalcBufAlignment(readBuffer);
         w.saveMenu.mode = mode;
         w.saveMenu.textureId = textureId;
         w.saveMenu.result = 0;
@@ -483,7 +483,7 @@ namespace dc::game
         w.saveMenu.slot = 0;
         w.saveMenu.newFile = 0;
         StartReadBG();
-        LoadFileBGMenuData("savetex.pak", menuCalcBufAlignment);
+        LoadFileBGMenuData("savetex.pak", aligned);
         if (CMemoryCardAccess_InitForMC(g_McAccess))
             return;
         int mode2 = w.saveMenu.mode;

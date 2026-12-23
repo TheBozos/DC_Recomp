@@ -124,13 +124,13 @@ namespace dc::game
         direction->y = 0.0f;
         direction->w = 1.0f;
         sceVu0Normalize(direction, direction);
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction2, direction);
-        int n = sceVu0InnerProduct2.bits;
-        if (sceVu0InnerProduct2 >= stackInt)
+        Float dot = sceVu0InnerProduct(direction2, direction);
+        int n = dot.bits;
+        if (dot >= stackInt)
         {
-            Float distVector = DistVector2(position, position2);
-            n = distVector.bits;
-            if (distVector < stackFloat)
+            Float distance = DistVector2(position, position2);
+            n = distance.bits;
+            if (distance < stackFloat)
                 argCount2 = 1;
         }
         SetStack5(arg, argCount2);
@@ -318,12 +318,12 @@ namespace dc::game
                 if (nowMonstorUnit->slots[slot].state == 2)
                 {
                     nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), position2);
-                    Float distVector = DistVector2(position, position2);
-                    n = distVector.bits;
-                    if (distVector < f)
+                    Float distance = DistVector2(position, position2);
+                    n = distance.bits;
+                    if (distance < f)
                     {
                         sceVu0CopyVector(vector, position2);
-                        f = distVector;
+                        f = distance;
                         nearest = slot;
                     }
                 }

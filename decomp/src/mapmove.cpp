@@ -93,9 +93,9 @@ namespace dc::game
             printf("Now Load MapNo = %d\n", w.menuMove.loadedMap);
             w.worldMapEntry = TownOrDngPos + w.menuMove.map;
             w.menuMove.argument = argument;
-            int menuCalcBufAlignment = MenuCalcBufAlignment(n);
+            int aligned = MenuCalcBufAlignment(n);
             w.menuMove.speed = 15;
-            StartLoadWorldMap(w.menuMove.loadedMap, menuCalcBufAlignment);
+            StartLoadWorldMap(w.menuMove.loadedMap, aligned);
             if (mode == 5)
             {
                 do
@@ -138,8 +138,8 @@ namespace dc::game
         if (!c && map)
             return CSaveData_QuestDungeon(w.menuSaveData, mapNos, 0);
         int visitMap = CSaveData_VisitMap(w.menuSaveData, mapNos, 0);
-        int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(flag);
-        if (nowGetGameFlagForBtlMenu != 5 && nowGetGameFlagForBtlMenu != 1)
+        int menuFlag = NowGetGameFlagForBtlMenu(flag);
+        if (menuFlag != 5 && menuFlag != 1)
             return visitMap;
         if (mapNos == 1)
             return 1;
@@ -223,10 +223,10 @@ namespace dc::game
                                 case 0:
                                 {
                                     CMonstorUnit_GetMonstorNum(w.nowMonstorUnit);
-                                    int escapeDungeonMode = EscapeDungeonMode();
-                                    if (escapeDungeonMode)
+                                    int escaping = EscapeDungeonMode();
+                                    if (escaping)
                                     {
-                                        if (escapeDungeonMode == 1)
+                                        if (escaping == 1)
                                             CDngStatusData_LostItem(w.menuUserStatus, 175);
                                     }
                                     else
@@ -266,9 +266,9 @@ namespace dc::game
                         {
                         case 0:
                         {
-                            int escapeDungeonMode = EscapeDungeonMode();
+                            int escaping = EscapeDungeonMode();
                             copyBytes(values, 0x2a20b8 /* 305, 304, 303 */, 6);
-                            mesId = int16_t(values[escapeDungeonMode]);
+                            mesId = int16_t(values[escaping]);
                             break;
                         }
                         case 2:
@@ -336,7 +336,7 @@ namespace dc::game
             }
             case 1:
             {
-                int toFromSelect = ToFromSelect(0);
+                int choice = ToFromSelect(0);
                 flag2 = 1;
                 int mode = w.menuMove.mode;
                 if (mode != 5 && mode != 1)
@@ -362,7 +362,7 @@ namespace dc::game
                         GetTownOrDngPos();
                     }
                 }
-                if (toFromSelect && w.menuMove.frames >= 21 && w.menuMove.message && flag2)
+                if (choice && w.menuMove.frames >= 21 && w.menuMove.message && flag2)
                 {
                     if (w.menuMove.mode != 5)
                         w.battleMenuFlag = 5;
@@ -377,8 +377,8 @@ namespace dc::game
             }
             case 2:
             {
-                int toFromSelect = ToFromSelect(1);
-                if ((w.menuMove.mode == 5 || toFromSelect) && w.menuMove.frames >= 21)
+                int choice = ToFromSelect(1);
+                if ((w.menuMove.mode == 5 || choice) && w.menuMove.frames >= 21)
                 {
                     w.menuMove.message = 0;
                     ForBackMenu();

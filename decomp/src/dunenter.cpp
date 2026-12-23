@@ -625,12 +625,12 @@ namespace dc::game
         CSaveData_QuestDungeon(w.saveDataPtr, dungeon, 1);
         w.dunEnterStatus = w.dunStatus.address;
         StartReadBG();
-        int menuCalcBufAlignment = MenuCalcBufAlignment(w.readBuffer);
+        int aligned = MenuCalcBufAlignment(w.readBuffer);
         dEnterMenu().dungeon = dungeon;
         GetPathReadDifferntLang(path);
         strcat(path, "dunenter/dunenter%d.pak");
         sprintf(path, path, dEnterMenu().dungeon);
-        LoadFileBG(path, menuCalcBufAlignment, size);
+        LoadFileBG(path, aligned, size);
         ReadBG();
         w.dunEnterLoadFrame = 0;
         dEnterMenu().textureBlock = textureBlock;
@@ -724,11 +724,11 @@ namespace dc::game
     {
         rand();
         ReadBG();
-        int dunEnterMenuKey = DunEnterMenuKey();
+        int result = DunEnterMenuKey();
         DunEnterDraw();
         CMenuItemStep_LoopStep(ItemVolumeStep, 60);
-        if (dunEnterMenuKey < 0)
-            return dunEnterMenuKey;
+        if (result < 0)
+            return result;
         ExitDunEnterMenu();
         CMenuItemStep_CheckItemVolume(ItemVolumeStep);
         return dEnterMenu().picked;

@@ -445,12 +445,12 @@ namespace dc::game
         CFish_GetPosition(self, fishPos);
         if (self->foodRange <= 0.0f)
             return 0;
-        Float distVector = DistVector2(AddressOf(self, foodPos), fishPos);
-        if (distVector > self->foodRange)
+        Float distance = DistVector2(AddressOf(self, foodPos), fishPos);
+        if (distance > self->foodRange)
             return 0;
-        int rand_check2 = rand_check(0.3f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int passed = rand_check(0.3f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int flag = 1;
-        if (!rand_check2)
+        if (!passed)
             flag = 0;
         return flag;
     }
@@ -465,9 +465,9 @@ namespace dc::game
             return 0;
         if (DistVector2(AddressOf(self, foodPos), fishPos) > 1.0f)
             return 0;
-        int rand_check2 = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int passed = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int flag = 1;
-        if (!rand_check2)
+        if (!passed)
             flag = 0;
         return flag;
     }
@@ -482,9 +482,9 @@ namespace dc::game
             return 0;
         if (DistVector2(AddressOf(self, foodPos), fishPos) > 1.0f)
             return 0;
-        int rand_check2 = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
+        int passed = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int flag = 1;
-        if (!rand_check2)
+        if (!passed)
             flag = 0;
         return flag;
     }
@@ -619,8 +619,8 @@ namespace dc::game
             }
             if (self->state == 8)
             {
-                Float atan2f2 = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
-                Float targetRotY = atan2f2 + 0.2f * (Float(rand()) / 2.1474836e+09f);
+                Float angle = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
+                Float targetRotY = angle + 0.2f * (Float(rand()) / 2.1474836e+09f);
                 self->targetRot.y = targetRotY;
                 self->targetRot.y = AngleLimit(targetRotY);
                 self->targetSpeed = 0.0f;
@@ -636,9 +636,9 @@ namespace dc::game
             }
             if (self->state == 9)
             {
-                Float atan2f2 = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
-                self->targetRot.y = atan2f2;
-                self->targetRot.y = AngleLimit(atan2f2 - 3.1415927f);
+                Float angle = atan2f(self->foodPos.x - fishPos->x, self->foodPos.z - fishPos->z);
+                self->targetRot.y = angle;
+                self->targetRot.y = AngleLimit(angle - 3.1415927f);
                 self->targetSpeed = 0.5f;
             }
             self->moveTimer--;
@@ -663,11 +663,11 @@ namespace dc::game
                 if (speed < self->targetSpeed)
                     self->speed = self->targetSpeed;
             }
-            Float sinf2 = sinf(rotation->y);
-            vector->x = self->speed * sinf2;
+            Float sine = sinf(rotation->y);
+            vector->x = self->speed * sine;
             vector->y = 0.0f;
-            Float cosf2 = cosf(rotation->y);
-            vector->z = self->speed * cosf2;
+            Float cosine = cosf(rotation->y);
+            vector->z = self->speed * cosine;
             vector->w = 0.0f;
             switch (self->moveMode)
             {
@@ -703,11 +703,11 @@ namespace dc::game
                 boxCorners->minX = x - 10.0f;
                 boxCorners->minY = y;
                 boxCorners->minZ = z - 10.0f;
-                int pickUpNearPoly = PickUpNearPoly(collisionPoly, boxCorners, self->cpoly, self->cpolyCount);
-                if (CheckHit(collisionPoly, pickUpNearPoly, fishPos, position, hitPoint, 0, 0) < 0)
+                int polyCount = PickUpNearPoly(collisionPoly, boxCorners, self->cpoly, self->cpolyCount);
+                if (CheckHit(collisionPoly, polyCount, fishPos, position, hitPoint, 0, 0) < 0)
                     CFish_SetPosition(self, position);
                 CFish_GetPosition(self, fishPos);
-                CheckWidth(collisionPoly, pickUpNearPoly, fishPos, 2.0f * self->secondModelScale, position, 0);
+                CheckWidth(collisionPoly, polyCount, fishPos, 2.0f * self->secondModelScale, position, 0);
                 CFish_SetPosition(self, position);
             }
             if (self->moveMode == 10)

@@ -296,8 +296,8 @@ namespace dc::game
                     if (self->clipDist > 0.0f)
                     {
                         CMapParts_GetPosition(mapParts, partPos);
-                        Float distVector = DistVector2(partPos, AddressOf(self, clipX));
-                        if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
+                        Float distance = DistVector2(partPos, AddressOf(self, clipX));
+                        if (distance > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
                     *color2 = {32.0f, 32.0f, 128.0f, 128.0f};
@@ -385,8 +385,8 @@ namespace dc::game
                         CMapParts_GetPosition(partsObject, partPos);
                         if (self->clipDist > 0.0f)
                         {
-                            Float distVector = DistVector2(partPos, AddressOf(self, clipX));
-                            if (distVector > self->clipDist && !CMapParts_ChangeDigData(partsObject))
+                            Float distance = DistVector2(partPos, AddressOf(self, clipX));
+                            if (distance > self->clipDist && !CMapParts_ChangeDigData(partsObject))
                                 continue;
                         }
                         sceVu0AddVector(position, position, partPos);
@@ -475,8 +475,8 @@ namespace dc::game
                     if (self->clipDist > 0.0f)
                     {
                         CMapParts_GetPosition(mapParts, partPos);
-                        Float distVector = DistVector2(partPos, AddressOf(self, clipX));
-                        if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
+                        Float distance = DistVector2(partPos, AddressOf(self, clipX));
+                        if (distance > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
                     if (mapParts->subFrame)
@@ -525,8 +525,8 @@ namespace dc::game
                     if (self->clipDist > 0.0f)
                     {
                         CMapParts_GetPosition(mapParts, partPos);
-                        Float distVector = DistVector2(partPos, AddressOf(self, clipX));
-                        if (distVector > self->clipDist && !CMapParts_ChangeDigData(mapParts))
+                        Float distance = DistVector2(partPos, AddressOf(self, clipX));
+                        if (distance > self->clipDist && !CMapParts_ChangeDigData(mapParts))
                             continue;
                     }
                     CMapParts_GetPosition(mapParts, position);
@@ -534,8 +534,8 @@ namespace dc::game
                     sceVu0ApplyMatrix(transformed, AddressOf(g_mgRenderInfo, viewMatrix), position);
                     if (mapParts->word120 > 0.0f && !a1)
                     {
-                        Float distVector = DistVector(transformed);
-                        if (mapParts->word120 < distVector)
+                        Float distance = DistVector(transformed);
+                        if (mapParts->word120 < distance)
                             continue;
                     }
                     if (transformed->z > f && transformed->z < shadowDepths2)
@@ -589,8 +589,8 @@ namespace dc::game
                 if (self->clipDist > 0.0f)
                 {
                     CMapParts_GetPosition(mapParts, partPos);
-                    Float distVector = DistVector2(partPos, AddressOf(self, clipX));
-                    if (distVector <= self->clipDist)
+                    Float distance = DistVector2(partPos, AddressOf(self, clipX));
+                    if (distance <= self->clipDist)
                         CMapParts_DrawEffect(mapParts, cameraFollow, editNowTime, effectGroup);
                 }
                 else
@@ -815,9 +815,9 @@ namespace dc::game
                 Pointer<CFrame> collisionFrame = CMapObject_GetCollisionFrame(mapParts);
                 if (collisionFrame && CMapParts_CheckBox(mapParts, boxCorners))
                 {
-                    int pickUpNearPoly = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                    i2 += pickUpNearPoly * 80;
-                    i += pickUpNearPoly;
+                    int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
+                    i2 += polyCount * 80;
+                    i += polyCount;
                 }
             }
         }
@@ -829,9 +829,9 @@ namespace dc::game
                 Pointer<CFrame> collisionFrame = CMapObject_GetCollisionFrame(mapParts);
                 if (collisionFrame && CMapParts_CheckBox2(mapParts, boxCorners))
                 {
-                    int pickUpNearPoly = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                    i2 += pickUpNearPoly * 80;
-                    i += pickUpNearPoly;
+                    int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
+                    i2 += polyCount * 80;
+                    i += polyCount;
                 }
             }
         }
@@ -839,9 +839,9 @@ namespace dc::game
         {
             if (self->areas[area])
             {
-                int pickUpPoly = CEditArea_PickUpPoly2(self->areas[area], i2, boxCorners);
-                i2 += pickUpPoly * 80;
-                i += pickUpPoly;
+                int polyCount2 = CEditArea_PickUpPoly2(self->areas[area], i2, boxCorners);
+                i2 += polyCount2 * 80;
+                i += polyCount2;
             }
         }
         return i;
@@ -880,9 +880,9 @@ namespace dc::game
                     Pointer<CFrame> collisionFrame = mapParts->collisionFrame2;
                     if (collisionFrame && CMapParts_CheckBox(mapParts, boxCorners))
                     {
-                        int pickUpNearPoly = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                        i2 += pickUpNearPoly * 80;
-                        i += pickUpNearPoly;
+                        int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
+                        i2 += polyCount * 80;
+                        i += polyCount;
                     }
                 }
             }
@@ -899,9 +899,9 @@ namespace dc::game
                     collisionFrame = self->moreParts[morePart].collisionFrame2;
                     if (collisionFrame && CMapParts_CheckBox(AddressOf(self, moreParts[morePart]), boxCorners))
                     {
-                        int pickUpNearPoly = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
-                        i2 += pickUpNearPoly * 80;
-                        i += pickUpNearPoly;
+                        int polyCount = CFrame_PickUpNearPoly(collisionFrame, i2, boxCorners);
+                        i2 += polyCount * 80;
+                        i += polyCount;
                     }
                 }
             }

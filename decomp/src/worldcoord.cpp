@@ -255,8 +255,8 @@ namespace dc::game
         character2->vtable->getPositionPtr(character2, position);
         character2->vtable->getRotationPtr(character2, xyz);
         sceVu0SubVector(delta, a1, position);
-        Float atan2f2 = atan2f(delta->x, delta->z);
-        xyz->y = AngleInterpolate(xyz->y, atan2f2, a2, 0);
+        Float angle = atan2f(delta->x, delta->z);
+        xyz->y = AngleInterpolate(xyz->y, angle, a2, 0);
         character2->vtable->setRotationPtr(character2, xyz);
     }
 

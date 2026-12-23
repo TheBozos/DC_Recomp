@@ -107,7 +107,7 @@ namespace dc::game
         Pointer<int> words(y + int8_t(n));
         Pointer<WeaponHave> nowSelectWeapon = GetNowSelectWeapon();
         int nowItemNum = GetNowItemNum(177, w.menuItems);
-        uint32_t nowWeaponStatusValue = NowWeaponStatusValue(nowSelectWeapon);
+        uint32_t statusValue = NowWeaponStatusValue(nowSelectWeapon);
         int y2 = 104;
         if (wepMenu().step == 5)
             y2 = 264;
@@ -153,7 +153,7 @@ namespace dc::game
         *dest = {x2, y2, 96, 31};
         for (x2 = 1; turn(x2 < 4); x2++)
         {
-            if (nowWeaponStatusValue & (1 << (x2 & 31)))
+            if (statusValue & (1 << (x2 & 31)))
             {
                 n = i & 255;
                 DrawMenu2DSprite2(w.wepStatusTexture, dest, source, n, n, n, alpha);

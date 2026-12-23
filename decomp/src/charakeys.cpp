@@ -459,8 +459,8 @@ namespace dc::game
         {
             if (btActStatus().moveDist > 0.0f)
             {
-                Float unitRotation2 = unitRotation(charaMain().rootFrame, btActStatus().attackFacing);
-                CFrame_SetRotation(charaMain().rootFrame, 0.0f, unitRotation2, 0.0f);
+                Float facing = unitRotation(charaMain().rootFrame, btActStatus().attackFacing);
+                CFrame_SetRotation(charaMain().rootFrame, 0.0f, facing, 0.0f);
             }
             btActStatus().motion = 37;
             Float f = Float(charaMain().motion.motionInfo[37].endFrame);
@@ -500,8 +500,8 @@ namespace dc::game
         {
             if (btActStatus().moveDist > 0.0f)
             {
-                Float unitRotation2 = unitRotation(charaMain().rootFrame, btActStatus().attackFacing);
-                CFrame_SetRotation(charaMain().rootFrame, 0.0f, unitRotation2, 0.0f);
+                Float facing = unitRotation(charaMain().rootFrame, btActStatus().attackFacing);
+                CFrame_SetRotation(charaMain().rootFrame, 0.0f, facing, 0.0f);
             }
             btActStatus().motion = 38;
             Float f = Float(charaMain().motion.motionInfo[38].endFrame);
@@ -541,8 +541,8 @@ namespace dc::game
         {
             if (btActStatus().moveDist > 0.0f)
             {
-                Float unitRotation2 = unitRotation(charaMain().rootFrame, btActStatus().attackFacing);
-                CFrame_SetRotation(charaMain().rootFrame, 0.0f, unitRotation2, 0.0f);
+                Float facing = unitRotation(charaMain().rootFrame, btActStatus().attackFacing);
+                CFrame_SetRotation(charaMain().rootFrame, 0.0f, facing, 0.0f);
             }
             btActStatus().motion = 39;
             Float f = Float(charaMain().motion.motionInfo[39].endFrame);

@@ -128,9 +128,9 @@ namespace dc::game
     // LoopSave(): it calls MenuSaveKey, DrawMenuSave.
     DC_FUNCTION(0x142c10, "LoopSave__Fv", int, LoopSave, ())
     {
-        int menuSaveKey = MenuSaveKey();
+        int result = MenuSaveKey();
         DrawMenuSave(0);
-        return menuSaveKey;
+        return result;
     }
 
     // TrialEndInit(): a leaf (no calls).

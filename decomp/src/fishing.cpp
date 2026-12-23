@@ -588,10 +588,10 @@ namespace dc::game
                 int delta2 = AddressOf(point, points[i2 - 1]).address;
                 int n = AddressOf(point, points[i2]).address;
                 sceVu0SubVector(delta, delta2, n);
-                Float distVector = DistVector(delta);
-                Float f2 = distVector - *distp;
-                sceVu0ScaleVector(scaled, delta, (1.0f - f) * f2 / distVector);
-                sceVu0ScaleVector(scaled2, delta, f * f2 / distVector);
+                Float distance = DistVector(delta);
+                Float f2 = distance - *distp;
+                sceVu0ScaleVector(scaled, delta, (1.0f - f) * f2 / distance);
+                sceVu0ScaleVector(scaled2, delta, f * f2 / distance);
                 sceVu0SubVector(delta2, delta2, scaled);
                 sceVu0AddVector(n, n, scaled2);
             }
@@ -599,24 +599,24 @@ namespace dc::game
             for (int i2 = 0; turn(i2 < 3); i2++)
             {
                 sceVu0SubVector(delta, AddressOf(g_hookp, points[hook_link[i2].a]), AddressOf(g_hookp, points[hook_link[i2].b]));
-                Float distVector = DistVector(delta);
-                sceVu0ScaleVector(scaled, delta, 0.5f * (distVector - Element(FishLinkLengths, lengths, (hook_dist + i2).address)) / distVector);
+                Float distance = DistVector(delta);
+                sceVu0ScaleVector(scaled, delta, 0.5f * (distance - Element(FishLinkLengths, lengths, (hook_dist + i2).address)) / distance);
                 int delta2 = AddressOf(g_hookp, points[hook_link[i2].a]).address;
                 sceVu0SubVector(delta2, delta2, scaled);
                 int n = AddressOf(g_hookp, points[hook_link[i2].b]).address;
                 sceVu0AddVector(n, n, scaled);
             }
             sceVu0SubVector(delta, AddressOf(point, points[18]), g_ukip);
-            Float distVector = DistVector(delta);
-            sceVu0ScaleVector(scaled, delta, distVector * 0.8f / distVector);
-            sceVu0ScaleVector(scaled2, delta, distVector * 0.2f / distVector);
+            Float distance = DistVector(delta);
+            sceVu0ScaleVector(scaled, delta, distance * 0.8f / distance);
+            sceVu0ScaleVector(scaled2, delta, distance * 0.2f / distance);
             sceVu0SubVector(AddressOf(point, points[18]), AddressOf(point, points[18]), scaled);
             sceVu0AddVector(g_ukip, g_ukip, scaled2);
             for (int length = 0; turn(length < 6); length++)
             {
                 sceVu0SubVector(delta, AddressOf(g_ukip, points[uki_link[length].a]), AddressOf(g_ukip, points[uki_link[length].b]));
-                Float distVector2 = DistVector(delta);
-                sceVu0ScaleVector(scaled, delta, 0.5f * (distVector2 - uki_dist->lengths[length]) / distVector2);
+                Float distance2 = DistVector(delta);
+                sceVu0ScaleVector(scaled, delta, 0.5f * (distance2 - uki_dist->lengths[length]) / distance2);
                 int delta2 = AddressOf(g_ukip, points[uki_link[length].a]).address;
                 sceVu0SubVector(delta2, delta2, scaled);
                 int n = AddressOf(g_ukip, points[uki_link[length].b]).address;
@@ -957,13 +957,13 @@ namespace dc::game
         Pointer<IntRect> source2(frame + 0xd0);
         World &w = world();
         MenuTextureReload(w.fishMenu.textureBlock);
-        int alreadyGetMardanWeapon = AlreadyGetMardanWeapon();
+        int mardanState = AlreadyGetMardanWeapon();
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
         int partySize = dngStatus->partySize;
         if (partySize <= 0)
             partySize = 1;
         int i = partySize + 25;
-        if (alreadyGetMardanWeapon == 1)
+        if (mardanState == 1)
             i++;
         DrawMenu2DSprite(w.fishRecordTexture, Rect(x, y, 352, 208), Rect(0, 0, 352, 208), alpha);
         int x2 = x + 324;
@@ -980,7 +980,7 @@ namespace dc::game
         for (int line = 0; turn(line < 5); line++, y3 += 34)
         {
             Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half18 + line);
-            if (alreadyGetMardanWeapon == 1 && line == 4 && w.fishMenu.half18 + 4 == i)
+            if (mardanState == 1 && line == 4 && w.fishMenu.half18 + 4 == i)
                 exchangeItemList = GetExchangeItemList(32);
             DrawIconParts(exchangeItemList->item, x3, y3, y, y + 206, alpha, 0);
             DrawMenu2DSprite(w.fishRecordTexture, Rect(x3 + 260, y3 + 8, 32, 20), Rect(480, 236, 32, 20), alpha);

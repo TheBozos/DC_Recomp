@@ -59,9 +59,9 @@ namespace dc::game
             return nameTree;
         for (Pointer<NameTree> firstChild = nameTree->firstChild; turn(firstChild); firstChild = firstChild->next)
         {
-            Pointer<NameTree> search_tree2 = search_tree(firstChild, a1);
-            if (search_tree2)
-                return search_tree2;
+            Pointer<NameTree> node = search_tree(firstChild, a1);
+            if (node)
+                return node;
         }
         return nullptr;
     }

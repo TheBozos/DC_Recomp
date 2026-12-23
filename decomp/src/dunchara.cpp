@@ -263,9 +263,9 @@ namespace dc::game
             Float f2 = Float(int((uint32_t(n3) >> 1) | (n3 & 1)));
             f = f2 + f2;
         }
-        int fptoui2 = fptoui(f / 10.0f);
-        weaponFx().glowR2 = fptoui2;
-        weaponFx().glowR = fptoui2;
+        int whole = fptoui(f / 10.0f);
+        weaponFx().glowR2 = whole;
+        weaponFx().glowR = whole;
         if (n2 >= 0)
             f = Float(n2);
         else
@@ -273,9 +273,9 @@ namespace dc::game
             Float f2 = Float(int((uint32_t(n2) >> 1) | (n2 & 1)));
             f = f2 + f2;
         }
-        fptoui2 = fptoui(f / 10.0f);
-        weaponFx().glowG2 = fptoui2;
-        weaponFx().glowG = fptoui2;
+        whole = fptoui(f / 10.0f);
+        weaponFx().glowG2 = whole;
+        weaponFx().glowG = whole;
         if (n >= 0)
             f = Float(n);
         else
@@ -283,8 +283,8 @@ namespace dc::game
             Float f2 = Float(int((uint32_t(n) >> 1) | (n & 1)));
             f = f2 + f2;
         }
-        fptoui2 = fptoui(f / 10.0f);
-        weaponFx().glowB2 = fptoui2;
-        weaponFx().glowB = fptoui2;
+        whole = fptoui(f / 10.0f);
+        weaponFx().glowB2 = whole;
+        weaponFx().glowB = whole;
     }
 }

@@ -240,22 +240,22 @@ namespace dc::game
     // CActionSeq::MoveSeq(float *, int): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
     DC_FUNCTION(0x154e50, "MoveSeq__10CActionSeqFPfi", void, CActionSeq_MoveSeq2, (Pointer<CActionSeq> self, Pointer<Float> a1, int frames))
     {
-        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
-        if (!nextMoveSeq)
+        Pointer<ActSeq> nextStep = CActionSeq_NextMoveSeq(self);
+        if (!nextStep)
             return;
-        nextMoveSeq->kind = 2;
-        sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
+        nextStep->kind = 2;
+        sceVu0CopyVector(AddressOf(nextStep, params[0]), a1);
         sceVu0CopyVector(AddressOf(self, lastTarget), a1);
-        nextMoveSeq->frames = frames;
+        nextStep->frames = frames;
     }
 
     // CActionSeq::MoveSeq(float *, float): it calls DistVector, fptosi, fptodp, _dpfgt, CActionSeq::MoveSeq.
     DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (Pointer<CActionSeq> self, Pointer<Float> a1, Float a2))
     {
-        Float distVector = DistVector2(a1, AddressOf(self, lastTarget)) / a2;
-        int n = fptosi(distVector);
+        Float distance = DistVector2(a1, AddressOf(self, lastTarget)) / a2;
+        int n = fptosi(distance);
         int frames = n;
-        if (Double(distVector - Float(n)) > 0.0)
+        if (Double(distance - Float(n)) > 0.0)
             frames++;
         CActionSeq_MoveSeq2(self, a1, frames);
     }

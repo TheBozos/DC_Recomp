@@ -1462,8 +1462,8 @@ namespace dc::game
     // GenMdsName(MAP_PARTS_INFO *, char *): it calls strlen, sprintf.
     DC_FUNCTION(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", int, GenMdsName, (Pointer<MapPartsInfo> mapPartsInfo, Pointer<char> a1))
     {
-        int strlen2 = strlen(a1);
-        if (a1[strlen2 - 3] != 112 || a1[strlen2 - 2] != 116 || a1[strlen2 - 1] != 115)
+        int length = strlen(a1);
+        if (a1[length - 3] != 112 || a1[length - 2] != 116 || a1[length - 1] != 115)
         {
             sprintf(mapPartsInfo, "%s0.mds", a1);
             sprintf(AddressOf(mapPartsInfo, names[1]), "%s1.mds", a1);

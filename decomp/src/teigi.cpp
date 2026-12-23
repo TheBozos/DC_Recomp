@@ -67,7 +67,7 @@ namespace dc::game
                     loopTurned();
             }
             loopTurned();
-            int skipSpace3 = skipSpace(base + used * 16, skipSpace2);
+            int next = skipSpace(base + used * 16, skipSpace2);
             int i = 0;
             for (;;)
             {
@@ -76,35 +76,35 @@ namespace dc::game
                     goto L1;
                 loopTurned();
                 strlen2 = strlen(n);
-                if (!memcmp(base + used * 16 + skipSpace3, TEIGI_TABLE[i], strlen2))
+                if (!memcmp(base + used * 16 + next, TEIGI_TABLE[i], strlen2))
                     break;
                 i++;
             }
             if (uint32_t(i - 11) < 2)
             {
-                skipSpace3 = skipSpace(base + used * 16, skipSpace3 + strlen2);
+                next = skipSpace(base + used * 16, next + strlen2);
                 g_argValBuff[w.teigiEntry].values[0] = Float(int(*Pointer<uint32_t>(TEIGI_ARG_TABLE[i])));
             }
             else
             {
-                int skipSpace4 = skipSpace(base + used * 16, skipSpace3 + strlen2);
-                int checkArg2 = checkArg(base + used * 16, skipSpace4, TEIGI_ARG_TABLE[i]);
+                int next2 = skipSpace(base + used * 16, next + strlen2);
+                int checkArg2 = checkArg(base + used * 16, next2, TEIGI_ARG_TABLE[i]);
                 if (checkArg2 == -1)
                 {
                     printf("def Error:%s\n", TEIGI_TABLE[i]);
                     game_exit2(-1);
                 }
-                skipSpace3 = skipSpace(base + used * 16, checkArg2);
+                next = skipSpace(base + used * 16, checkArg2);
             }
             w.teigiEntry++;
             if (w.teigiEntry >= 640)
                 break;
             goto L2;
         L1:
-            printf("TAG SyntaxError!! >>%s\n", base + used * 16 + skipSpace3);
+            printf("TAG SyntaxError!! >>%s\n", base + used * 16 + next);
             game_exit2(-1);
         L2:
-            skipSpace2 = skipSpace(base + used * 16, skipSpace3);
+            skipSpace2 = skipSpace(base + used * 16, next);
         }
         printf("arg line level err!!\n");
         for (;;)
@@ -291,12 +291,12 @@ namespace dc::game
                 int packFile4 = GetPackFile2(pack, argStrBuff + teigiEntry * 36, packFile2);
                 if (!packFile4)
                     printf("ERR = %s\n", file);
-                Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(packFile4, MapModelBuffer, 0, 0, 0);
+                Pointer<CFrameVu1> model = LoadMDSFile2(packFile4, MapModelBuffer, 0, 0, 0);
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 int bgModelCount = nowDngMap->bgModelCount;
                 if (bgModelCount < 6)
                 {
-                    nowDngMap->bgModels[bgModelCount] = loadMDSFile.address;
+                    nowDngMap->bgModels[bgModelCount] = model.address;
                     nowDngMap->bgModelCount++;
                 }
             }
@@ -323,14 +323,14 @@ namespace dc::game
                 int packFile4 = GetPackFile2(pack, argStrBuff + teigiEntry * 36, packFile2);
                 if (!packFile4)
                     printf("ERR = %s\n", file);
-                Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(packFile4, MapModelBuffer, 0, 0, 0);
-                CFrame_SetAttr(loadMDSFile, frameAttributes, 1, 64);
-                SetFrameAttr(loadMDSFile, 1);
+                Pointer<CFrameVu1> model = LoadMDSFile2(packFile4, MapModelBuffer, 0, 0, 0);
+                CFrame_SetAttr(model, frameAttributes, 1, 64);
+                SetFrameAttr(model, 1);
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 int dummyModelCount = nowDngMap->dummyModelCount;
                 if (dummyModelCount < 3)
                 {
-                    nowDngMap->dummyModels[dummyModelCount] = loadMDSFile;
+                    nowDngMap->dummyModels[dummyModelCount] = model;
                     nowDngMap->dummyModelCount++;
                 }
             }
@@ -813,31 +813,31 @@ namespace dc::game
             {
                 if (a0[skipSpace3] != 34)
                     return -1;
-                int skipSpace4 = skipSpace3 + 1;
+                int next = skipSpace3 + 1;
                 int i;
                 for (i = 0; turn(i < 32); i++)
                 {
-                    if (a0[skipSpace4] == 34)
+                    if (a0[next] == 34)
                     {
                         argStrBuff[i + teigiEntry * 36] = 0;
-                        skipSpace4++;
+                        next++;
                         break;
                     }
-                    argStrBuff[i + teigiEntry * 36] = a0[skipSpace4];
-                    skipSpace4++;
+                    argStrBuff[i + teigiEntry * 36] = a0[next];
+                    next++;
                 }
                 if (i == 32)
                     return -1;
-                skipSpace3 = skipSpace(a0, skipSpace4);
+                skipSpace3 = skipSpace(a0, next);
                 break;
             }
             case 1:
             {
                 if (a0[skipSpace3] != 44)
                     return -1;
-                int skipSpace4 = skipSpace(a0, skipSpace3 + 1);
-                int skipSpace5 = skipSpace4;
-                Pointer<uint8_t> bytes = (a0 + skipSpace4).as<uint8_t>();
+                int next = skipSpace(a0, skipSpace3 + 1);
+                int skipSpace5 = next;
+                Pointer<uint8_t> bytes = (a0 + next).as<uint8_t>();
                 if (!memcmp(bytes, "ON", 2))
                 {
                     g_argValBuff[w.teigiEntry].values[argCount + 1] = 1.0f;
@@ -1152,8 +1152,8 @@ namespace dc::game
             printf(" ************* over!!\n", mdsHeader, dataAlloc);
             return;
         }
-        int loadCollisionFile = LoadCollisionFile2(mdsHeader, dataAlloc);
-        self->colFrames[self->colCount] = Pointer<CFrame>(loadCollisionFile);
+        int collisionModel = LoadCollisionFile2(mdsHeader, dataAlloc);
+        self->colFrames[self->colCount] = Pointer<CFrame>(collisionModel);
         CFrame_SetPosition2(self->colFrames[self->colCount], 0.0f, 0.0f, 0.0f);
         CFrame_SetRotation(self->colFrames[self->colCount], 0.0f, 0.0f, 0.0f);
         self->colCount++;

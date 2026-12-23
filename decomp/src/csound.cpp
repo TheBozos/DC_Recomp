@@ -196,12 +196,12 @@ namespace dc::game
         Pointer<LoadSoundFileFromPackFrame> loadSoundFileFromPackFrame(frame + 0x0);
         loadSoundFileFromPackFrame->separators = *Pointer<uint16_t>(0x2a1ea0);
         printf("SND_INF= %s \n", a1, readBuffer);
-        int strtok2 = strtok(GetPackFile2(readBuffer, a1, AddressOf(loadSoundFileFromPackFrame, size)), AddressOf(loadSoundFileFromPackFrame, separators));
-        while (turn(strtok2))
+        int token = strtok(GetPackFile2(readBuffer, a1, AddressOf(loadSoundFileFromPackFrame, size)), AddressOf(loadSoundFileFromPackFrame, separators));
+        while (turn(token))
         {
             strncpy(wk_name, 0x2997c0, 9);
             strncpy(wk_name2, 0x2997c0, 9);
-            strncpy(wk_name, strtok2, 9);
+            strncpy(wk_name, token, 9);
             if (!strncmp(wk_name + 6, ".sq", 3))
             {
                 if (!strncmp(wk_name + 5, "a", 1))
@@ -326,7 +326,7 @@ namespace dc::game
                     CSound_LoadHdBd_S(self, packFile, loadSoundFileFromPackFrame->size, packFile2, loadSoundFileFromPackFrame->bodySize);
                 }
             }
-            strtok2 = strtok(0, AddressOf(loadSoundFileFromPackFrame, separators));
+            token = strtok(0, AddressOf(loadSoundFileFromPackFrame, separators));
         }
         return 0;
     }
@@ -363,10 +363,10 @@ namespace dc::game
         copyBytes(values, 0x2a1eb0 /* 32, 59, 44, 9, 10, 13, 0 */, 7);
         seInfTbl().count = 0;
         strtok(readBuffer, 0x299888);
-        int strtok2 = strtok(0, values);
-        while (turn(strtok2))
+        int token = strtok(0, values);
+        while (turn(token))
         {
-            strncpy(bytes, strtok2, 4);
+            strncpy(bytes, token, 4);
             int program = atoi(bytes);
             se_inf_tbl->entries[int(seInfTbl().count)].program = program;
             strncpy(bytes, strtok(0, values), 4);
@@ -375,7 +375,7 @@ namespace dc::game
             strncpy(bytes, strtok(0, values), 4);
             int level = atoi(bytes);
             se_inf_tbl->entries[int(seInfTbl().count)].level = level;
-            strtok2 = strtok(0, values);
+            token = strtok(0, values);
             seInfTbl().count++;
         }
     }
@@ -391,15 +391,15 @@ namespace dc::game
         *Pointer<uint8_t>(readBuffer + fileSize->size) = 0;
         copyBytes(values, 0x2a1ea8 /* 32, 59, 44, 9, 10, 13, 0 */, 7);
         strtok(readBuffer, 0x299888);
-        int strtok2 = strtok(0, values);
-        while (turn(strtok2))
+        int token = strtok(0, values);
+        while (turn(token))
         {
-            strncpy(AddressOf(sq_inf_tbl, entries[sqInfTbl().count]), strtok2, 9);
+            strncpy(AddressOf(sq_inf_tbl, entries[sqInfTbl().count]), token, 9);
             strcpy(bytes, strtok(0, values));
             int n = atoi(bytes);
             sq_inf_tbl->entries[sqInfTbl().count].number = n;
             sqInfTbl().count++;
-            strtok2 = strtok(0, values);
+            token = strtok(0, values);
         }
     }
 
@@ -478,31 +478,31 @@ namespace dc::game
             return;
         }
         sceSifInitIopHeap();
-        int sceSifAllocIopHeap2 = sceSifAllocIopHeap(headSize + 16);
-        if (!sceSifAllocIopHeap2)
+        int iopBlock = sceSifAllocIopHeap(headSize + 16);
+        if (!iopBlock)
         {
             printf("AllocIopHeap Err\n");
             return;
         }
-        if (ezTransToIOP(sceSifAllocIopHeap2, packFile2, headSize))
+        if (ezTransToIOP(iopBlock, packFile2, headSize))
             printf("ezTransToIOP Err\n");
-        gBank().headAddr = sceSifAllocIopHeap2;
+        gBank().headAddr = iopBlock;
         gBank().headSize = headSize;
         FlushCache();
         ezMidi(36976, g_gBank.address);
         sceSifInitIopHeap();
-        sceSifFreeIopHeap(sceSifAllocIopHeap2);
+        sceSifFreeIopHeap(iopBlock);
         sceSifInitIopHeap();
-        sceSifAllocIopHeap2 = sceSifAllocIopHeap(size + 16);
-        if (!sceSifAllocIopHeap2)
+        iopBlock = sceSifAllocIopHeap(size + 16);
+        if (!iopBlock)
         {
             printf("AllocIopHeap Err\n");
             return;
         }
-        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
-        if (ezTransToIOP(sceSifAllocIopHeap2, packFile, size))
+        printf("AllocIopHeap %d \n", iopBlock);
+        if (ezTransToIOP(iopBlock, packFile, size))
             printf("ezTransToIOP Err\n");
-        gBank().bodyAddr = sceSifAllocIopHeap2;
+        gBank().bodyAddr = iopBlock;
     }
 
     // CSound::SQ_Play(int, int, int): it calls printf, ezMidi.

@@ -39,15 +39,15 @@ namespace dc::game
         CItemBombEffect_SetBomb(w.dunBombEffects + n, pos, scale);
         SndSePlay(108, -1, 0);
         int life = fptosi(45.0f * scale);
-        int set = CCollisionData_Set(w.dunCollision, pos, b, life, 20.0f * scale, 0.0f, a, 3, 0, 0);
-        if (set != -1)
+        int entry = CCollisionData_Set(w.dunCollision, pos, b, life, 20.0f * scale, 0.0f, a, 3, 0, 0);
+        if (entry != -1)
         {
             Pointer<CCollisionData> dunCollision = w.dunCollision;
             dunCollision->entries[dunCollision->lastSet].hitTimer = 10;
             dunCollision->entries[dunCollision->lastSet].hitInterval = 10;
         }
         if (scale <= 1.0f)
-            return set;
+            return entry;
         Pointer<CShockWave> dunBombLight = w.dunBombLight;
         sceVu0CopyVector(dunBombLight, pos);
         dunBombLight->posW = 1.0f;
@@ -59,7 +59,7 @@ namespace dc::game
         dunBombLight->phase = 0.0f;
         dunBombLight->alpha = 0.0f;
         dunBombLight->active = 1;
-        return set;
+        return entry;
     }
 
     // CItemBombEffect::Draw(CCamera *): it calls CCamera::GetPos, MGSetGsALPHA, MGSetGsZBUF, sceVu0Normalize,

@@ -231,45 +231,45 @@ namespace dc::game
     DC_FUNCTION(0x147730, "LoadSeq_A__6CSoundFii", void, CSound_LoadSeq_A, (int self, int packFile, int size))
     {
         sceSifInitIopHeap();
-        int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
-        if (!sceSifAllocIopHeap2)
+        int iopBlock = sceSifAllocIopHeap(64000);
+        if (!iopBlock)
         {
             printf("AllocIopHeap Err\n");
             return;
         }
-        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
-        ezTransToIOP(sceSifAllocIopHeap2, packFile, size);
-        midi_state->bankAIop[midiState().bankACount] = sceSifAllocIopHeap2;
+        printf("AllocIopHeap %d \n", iopBlock);
+        ezTransToIOP(iopBlock, packFile, size);
+        midi_state->bankAIop[midiState().bankACount] = iopBlock;
     }
 
     // CSound::LoadSeq_E(int, int): it calls sceSifInitIopHeap, sceSifAllocIopHeap, printf, ezTransToIOP.
     DC_FUNCTION(0x1477f0, "LoadSeq_E__6CSoundFii", void, CSound_LoadSeq_E, (int self, int packFile, int size))
     {
         sceSifInitIopHeap();
-        int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
-        if (!sceSifAllocIopHeap2)
+        int iopBlock = sceSifAllocIopHeap(64000);
+        if (!iopBlock)
         {
             printf("AllocIopHeap Err\n");
             return;
         }
-        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
-        ezTransToIOP(sceSifAllocIopHeap2, packFile, size);
-        midi_state->bankEIop[midiState().bankECount] = sceSifAllocIopHeap2;
+        printf("AllocIopHeap %d \n", iopBlock);
+        ezTransToIOP(iopBlock, packFile, size);
+        midi_state->bankEIop[midiState().bankECount] = iopBlock;
     }
 
     // CSound::LoadSeq_I(int, int): it calls sceSifInitIopHeap, sceSifAllocIopHeap, printf, ezTransToIOP.
     DC_FUNCTION(0x1478b0, "LoadSeq_I__6CSoundFii", void, CSound_LoadSeq_I, (int self, int packFile, int size))
     {
         sceSifInitIopHeap();
-        int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
-        if (!sceSifAllocIopHeap2)
+        int iopBlock = sceSifAllocIopHeap(64000);
+        if (!iopBlock)
         {
             printf("AllocIopHeap Err\n");
             return;
         }
-        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
-        ezTransToIOP(sceSifAllocIopHeap2, packFile, size);
-        midi_state->bankIIop[midiState().bankICount] = sceSifAllocIopHeap2;
+        printf("AllocIopHeap %d \n", iopBlock);
+        ezTransToIOP(iopBlock, packFile, size);
+        midi_state->bankIIop[midiState().bankICount] = iopBlock;
     }
 
     // MotionProc(CFrame *, MOTION_STATE *, Mot_List *): it calls sceVu0CopyVector, QuatSlerp, CFrame::SetTransMatrix,

@@ -168,8 +168,8 @@ namespace dc::game
                             self->waitMarks[step] = waitMark - 1;
                         else
                         {
-                            int set = CCollisionData_Set(w.dunCollision, pos, self->damages[step], 2, radii, 1.0f, shotData->targetMask, shotData->hitKind, shotData->attribute, 0);
-                            if (set != -1)
+                            int entry = CCollisionData_Set(w.dunCollision, pos, self->damages[step], 2, radii, 1.0f, shotData->targetMask, shotData->hitKind, shotData->attribute, 0);
+                            if (entry != -1)
                             {
                                 int setArg = self->setArg2[step];
                                 Pointer<CCollisionData> dunCollision = w.dunCollision;
@@ -190,14 +190,14 @@ namespace dc::game
                                         uint32_t dunCollision2 = w.dunCollision.address;
                                         sceVu0Normalize(direction2, direction);
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision2 + set * 160 + 32, direction2, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision2 + entry * 160 + 32, direction2, 1.0f);
                                     }
                                     else
                                     {
                                         uint32_t dunCollision2 = w.dunCollision.address;
                                         sceVu0Normalize(direction3, AddressOf(self, partVecs[step]));
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision2 + set * 160 + 32, direction3, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision2 + entry * 160 + 32, direction3, 1.0f);
                                     }
                                 }
                                 self->waitMarks[step] = uint8_t(self->waits[step]);
@@ -342,9 +342,9 @@ namespace dc::game
         World &w = world();
         w.workBuffer->used = 0;
         Pointer<CollisionPoly> n1_Alloc(CDataAlloc2_1_Alloc(w.workBuffer, 1280));
-        int setCollisionData2 = setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f);
-        if (setCollisionData2 >= 256)
-            printf("err %d\n", setCollisionData2);
+        int polyCount = setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f);
+        if (polyCount >= 256)
+            printf("err %d\n", polyCount);
         q->x = vector->x + *a2;
         q->y = vector->y + a2[1];
         q->z = vector->z + a2[2];
@@ -375,8 +375,8 @@ namespace dc::game
                         {
                             if (w.nowMonstorUnit->work[slot].used[area])
                             {
-                                Float distVector = DistVector2(AddressOf(w.nowMonstorUnit, work[slot].pos[area]), vector);
-                                if (distVector <= radii + w.nowMonstorUnit->work[slot].radius[area])
+                                Float distance = DistVector2(AddressOf(w.nowMonstorUnit, work[slot].pos[area]), vector);
+                                if (distance <= radii + w.nowMonstorUnit->work[slot].radius[area])
                                 {
                                     sceVu0CopyVector(a0, AddressOf(w.nowMonstorUnit, work[slot].pos[area]));
                                     return 3;
@@ -387,7 +387,7 @@ namespace dc::game
                 }
             }
         }
-        int hit = CheckHit(n1_Alloc, setCollisionData2, vector, q, a0, 1, 4);
+        int hit = CheckHit(n1_Alloc, polyCount, vector, q, a0, 1, 4);
         if (hit < 0)
         {
             sceVu0CopyVector(a0, vector);

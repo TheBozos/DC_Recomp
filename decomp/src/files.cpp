@@ -54,9 +54,9 @@ namespace dc::game
             }
         }
         *bytes = 0;
-        Pointer<NameTree> search_tree2 = search_tree(fileTree, text);
-        if (search_tree2)
-            return search_tree2->dataHead;
+        Pointer<NameTree> node = search_tree(fileTree, text);
+        if (node)
+            return node->dataHead;
         return 0;
     }
 
@@ -169,23 +169,23 @@ namespace dc::game
                     *bytes2 = 0;
                     if (!text[0])
                         break;
-                    Pointer<NameTree> search_tree2 = search_tree(fileTree, text);
-                    if (!search_tree2)
+                    Pointer<NameTree> node = search_tree(fileTree, text);
+                    if (!node)
                     {
-                        search_tree2 = Pointer<NameTree>(i2);
+                        node = Pointer<NameTree>(i2);
                         memset(i2, 0, 16);
                         i2 += 16;
                         i -= strlen(text) + 1;
                         strcpy(i, text);
-                        search_tree2->name = i;
-                        add_tree(fileTree, search_tree2);
+                        node->name = i;
+                        add_tree(fileTree, node);
                     }
-                    fileTree = search_tree2;
+                    fileTree = node;
                     bytes2 = text.as<uint8_t>();
                     if (!*bytes)
                     {
-                        search_tree2->dataHead = i2;
-                        copy_data_head(search_tree2->dataHead, index + fileCount * 8);
+                        node->dataHead = i2;
+                        copy_data_head(node->dataHead, index + fileCount * 8);
                         i2 += 20;
                         break;
                     }
@@ -221,16 +221,16 @@ namespace dc::game
             }
         }
         w.fileDataSector = initCDFileFrame->dataFileLsn;
-        int sceOpen2 = sceOpen("cdrom0:\\DATA.HD2;1", 1);
-        if (sceOpen2 < 0)
+        int handle = sceOpen("cdrom0:\\DATA.HD2;1", 1);
+        if (handle < 0)
         {
             printf("File open error \"\"\n \n \n");
             game_assert("etc.cpp", 556);
         }
-        int at_1180d = at_1180d0(sceOpen2, 0, 2);
-        at_1180d0(sceOpen2, 0, 0);
-        sceRead(sceOpen2, index.address, at_1180d);
-        sceClose(sceOpen2);
+        int at_1180d = at_1180d0(handle, 0, 2);
+        at_1180d0(handle, 0, 0);
+        sceRead(handle, index.address, at_1180d);
+        sceClose(handle);
         create_word_tree(index, 0x40000, header_buff);
     }
 
@@ -483,11 +483,11 @@ namespace dc::game
     // WriteFile(char *, void *, int): it calls sceOpen, sceWrite, sceClose.
     DC_FUNCTION(0x13f620, "WriteFile__FPcPvi", void, WriteFile, (Pointer<char> a0, int a1, int size))
     {
-        int sceOpen2 = sceOpen(a0, 1538, size);
-        if (sceOpen2 < 0)
+        int handle = sceOpen(a0, 1538, size);
+        if (handle < 0)
             return;
-        sceWrite(sceOpen2, a1, size);
-        sceClose(sceOpen2);
+        sceWrite(handle, a1, size);
+        sceClose(handle);
     }
 
     // GetPackFile(unsigned int *, char *, int *): it calls strcasecmp.

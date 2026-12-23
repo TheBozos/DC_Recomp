@@ -980,9 +980,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
-        int _buffer = get_buffer();
-        int _buffer2 = get_buffer();
-        scene->vtable->loadPackData(scene, _pack_file, n, _buffer, _buffer2);
+        int eventBuffer = get_buffer();
+        int eventBuffer2 = get_buffer();
+        scene->vtable->loadPackData(scene, _pack_file, n, eventBuffer, eventBuffer2);
         scene->motion.state.camera = DmmyCamera.as<CCamera>();
         if (argCount >= 3)
             scene->motionOverride = GetStackFloat(args + 2);
@@ -1109,8 +1109,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         readBGFile = GetReadBGFile(1);
         if (!readBGFile)
             return 0;
-        int _buffer = get_buffer();
-        g_EdEventInfo->itemFrames[itemFrame] = LoadMDSFile2(readBGFile->data, _buffer, 0, 0, 0).as<CFrame>();
+        int eventBuffer = get_buffer();
+        g_EdEventInfo->itemFrames[itemFrame] = LoadMDSFile2(readBGFile->data, eventBuffer, 0, 0, 0).as<CFrame>();
         if (!g_EdEventInfo->itemFrames[itemFrame])
             return 0;
         return 1;
@@ -1640,9 +1640,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (fixPartsCount < 0 || fixPartsCount >= edEventInfo().fixPartsCount)
             return 0;
         int n2 = GetStackString(args + 2);
-        int setObjHandle = SetObjHandle2(n, edEventInfo().fixParts + fixPartsCount, n2);
+        int handle = SetObjHandle2(n, edEventInfo().fixParts + fixPartsCount, n2);
         int flag = 1;
-        if (!setObjHandle)
+        if (!handle)
             flag = 0;
         return flag;
     }
@@ -1659,9 +1659,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (editPartsCount < 0 || editPartsCount >= edEventInfo().editPartsCount)
             return 0;
         int n2 = GetStackString(args + 2);
-        int setObjHandle = SetObjHandle2(n, edEventInfo().editParts + editPartsCount, n2);
+        int handle = SetObjHandle2(n, edEventInfo().editParts + editPartsCount, n2);
         int flag = 1;
-        if (!setObjHandle)
+        if (!handle)
             flag = 0;
         return flag;
     }
@@ -1678,9 +1678,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (interiorPartsCount < 0 || interiorPartsCount >= edEventInfo().interiorPartsCount)
             return 0;
         int n2 = GetStackString(args + 2);
-        int setObjHandle = SetObjHandle2(n, edEventInfo().interiorParts + interiorPartsCount, n2);
+        int handle = SetObjHandle2(n, edEventInfo().interiorParts + interiorPartsCount, n2);
         int flag = 1;
-        if (!setObjHandle)
+        if (!handle)
             flag = 0;
         return flag;
     }
@@ -1692,9 +1692,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara = GetChara(GetStackInt(args + 1));
         if (!chara)
             return 0;
-        int setObjHandle = SetObjHandle3(n, chara, GetStackString(args + 2));
+        int handle = SetObjHandle3(n, chara, GetStackString(args + 2));
         int flag = 1;
-        if (!setObjHandle)
+        if (!handle)
             flag = 0;
         return flag;
     }
@@ -1734,9 +1734,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CFrame> itemFrame = GetItemFrame(GetStackInt(args + 1));
         if (!itemFrame)
             return 0;
-        int setObjHandle = SetObjHandle(n, itemFrame);
+        int handle = SetObjHandle(n, itemFrame);
         int flag = 1;
-        if (!setObjHandle)
+        if (!handle)
             flag = 0;
         return flag;
     }
@@ -1925,7 +1925,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!edEventInfo().villagers[edEventInfo().talkNpc].talkVariants)
             n = 0;
         sceVu0SubVector(delta, position2, position);
-        Float atan2f2 = atan2f(delta->x, delta->z);
+        Float angle = atan2f(delta->x, delta->z);
         sceVu0AddVector(ref, position, position2);
         sceVu0ScaleVector(ref, ref, 0.5f);
         ref->y += 15.0f;
@@ -1937,7 +1937,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             CCamera_SetRef(camera, ref);
         }
         sceVu0UnitMatrix(rotation);
-        sceVu0RotMatrixY(rotation, rotation, atan2f2);
+        sceVu0RotMatrixY(rotation, rotation, angle);
         sceVu0ApplyMatrix(pos, rotation, vv + n * 16);
         sceVu0AddVector(pos, ref, pos);
         if (camera)
@@ -2147,12 +2147,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             sceVu0SubVector(delta, ref, pos);
             if (argCount == 1)
                 delta->y = 0.0f;
-            Float distVector = DistVector(delta);
+            Float distance = DistVector(delta);
             Float angleLimit = 0.0f;
             if (argCount == 2)
                 angleLimit = AngleLimit(GetStackFloat(args + 1));
             *vector = {0.0f, 0.0f, 0.0f, 0.0f};
-            vector->z = distVector;
+            vector->z = distance;
             sceVu0UnitMatrix(matrix);
             sceVu0RotMatrixX(rotation, matrix, angleLimit);
             sceVu0RotMatrixY(rotation, rotation, localRotY);
@@ -2185,13 +2185,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         CCamera_GetRef(camera, ref);
         sceVu0SubVector(delta, ref, pos);
         *direction = {delta->x, 0.0f, delta->z, 0.0f};
-        Float distVector = DistVector(direction);
+        Float distance = DistVector(direction);
         sceVu0Normalize(direction, direction);
-        Float atan2f2 = atan2f(direction->x, direction->z);
-        Float f = -atan2f(delta->y, distVector);
+        Float angle = atan2f(direction->x, direction->z);
+        Float f = -atan2f(delta->y, distance);
         if (argCount > 0)
         {
-            Float localRotY = GetLocalRotY(atan2f2);
+            Float localRotY = GetLocalRotY(angle);
             SetStack2(arg++, localRotY);
         }
         if (argCount >= 2)
@@ -2218,9 +2218,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         CCamera_GetRef(camera, ref);
         sceVu0SubVector(delta, ref, pos);
         delta->y = 0.0f;
-        Float distVector = DistVector(delta);
+        Float distance = DistVector(delta);
         *vector = {0.0f, 0.0f, 0.0f, 0.0f};
-        vector->z = distVector;
+        vector->z = distance;
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(rotation, matrix, worldRotY);
         sceVu0ApplyMatrix(vector, rotation, vector);

@@ -173,8 +173,8 @@ namespace dc::game
         ezMidi(189, 0);
     }
 
-    // CSound::LoadHdBd_Q(int, int, int, int): it calls ezMidi, sceSifInitIopHeap, sceSifFreeIopHeap, TransHdBd.
-    DC_FUNCTION(0x147450, "LoadHdBd_Q__6CSoundFiiii", void, CSound_LoadHdBd_Q, (int self, int packFile, int size, int packFile2, int headSize))
+    // CSound::LoadHdBd(int, int, int, int): it calls ezMidi, sceSifInitIopHeap, sceSifFreeIopHeap, TransHdBd.
+    DC_FUNCTION(0x147450, "LoadHdBd_Q__6CSoundFiiii", void, CSound_LoadHdBd, (int self, int packFile, int size, int packFile2, int headSize))
     {
         if (midiState().bankQData)
         {
@@ -275,7 +275,7 @@ namespace dc::game
     // MotionProc(CFrame *, MOTION_STATE *, Mot_List *): it calls sceVu0CopyVector, QuatSlerp, CFrame::SetTransMatrix,
     // sceVu0InterVectorXYZ, sceVu0CopyVectorXYZ, CFrame::SetScale, CFrameVu1::GetVisual, CFrame::GetWorldPosition and
     // others.
-    DC_FUNCTION(0x147d20, "MotionProc__FP6CFrameP12MOTION_STATEP8Mot_List", int, MotionProc, (Pointer<CFrame> frame2, Pointer<MotionState> motionState, Pointer<MotionKeyList> motionKeyList))
+    DC_FUNCTION(0x147d20, "MotionProc__FP6CFrameP12MOTION_STATEP8Mot_List", int, MotionProc, (Pointer<CFrameVu1> frames, Pointer<MotionState> motionState, Pointer<MotionKeyList> motionKeyList))
     {
         Frame<0xc0> frame;
         Pointer<FVector> worldPosition(frame + 0x80);
@@ -372,16 +372,16 @@ namespace dc::game
                     if (t > 0.0001f && t < 0.9999f)
                     {
                         QuatSlerp(a, b, t, out);
-                        CFrame_SetTransMatrix2(frame2.address + frame4 * 624, out);
+                        CFrame_SetTransMatrix2(frames + frame4, out);
                     }
                     else
                     {
                         a->x = -a->x;
                         b->x = -b->x;
                         if (t <= 0.0001f)
-                            CFrame_SetTransMatrix2(frame2.address + frame4 * 624, a);
+                            CFrame_SetTransMatrix2(frames + frame4, a);
                         if (t >= 0.9999f)
-                            CFrame_SetTransMatrix2(frame2.address + frame4 * 624, b);
+                            CFrame_SetTransMatrix2(frames + frame4, b);
                     }
                     break;
                 case 1:
@@ -397,7 +397,7 @@ namespace dc::game
                         if (t >= 0.9999f)
                             sceVu0CopyVectorXYZ(worldPosition, next->keys + (n2 << 5) + 16);
                     }
-                    CFrame_SetScale2(frame2.address + frame4 * 624, worldPosition->x, worldPosition->y, worldPosition->z);
+                    CFrame_SetScale2(frames + frame4, worldPosition->x, worldPosition->y, worldPosition->z);
                     break;
                 case 2:
                     if (t > 0.0001f && t < 0.9999f)
@@ -412,17 +412,17 @@ namespace dc::game
                         if (t >= 0.9999f)
                             sceVu0CopyVectorXYZ(worldPosition, next->keys + (n2 << 5) + 16);
                     }
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.motionPosX = worldPosition->x;
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.motionPosY = worldPosition->y;
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.motionPosZ = worldPosition->z;
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.matrixValid = 0;
+                    frames[frame4].restMatrix.m30 = worldPosition->x;
+                    frames[frame4].restMatrix.m31 = worldPosition->y;
+                    frames[frame4].restMatrix.m32 = worldPosition->z;
+                    frames[frame4].matrixValid = 0;
                     break;
                 case 12:
                 {
-                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2.address + frame4 * 624);
+                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame4);
                     Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
                     int n3 = mDTDataAddress.address + mDTDataAddress[4];
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.visualDirty = 1;
+                    frames[frame4].attr.visualDirty = 1;
                     int frame5 = next->frame;
                     if (t > 0.0001f && t < 0.9999f)
                     {
@@ -467,7 +467,7 @@ namespace dc::game
                     {
                         int keys2 = next->keys;
                         sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
-                        CFrame_GetWorldPosition(frame2, worldPosition, worldPosition);
+                        CFrame_GetWorldPosition(frames, worldPosition, worldPosition);
                         CCamera_SetPos2(motionState->camera, 0, worldPosition->x, worldPosition->y, worldPosition->z);
                     }
                     break;
@@ -476,7 +476,7 @@ namespace dc::game
                     {
                         int keys2 = next->keys;
                         sceVu0InterVectorXYZ(worldPosition, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
-                        CFrame_GetWorldPosition(frame2, worldPosition, worldPosition);
+                        CFrame_GetWorldPosition(frames, worldPosition, worldPosition);
                         CCamera_SetRef3(motionState->camera, 0, worldPosition->x, worldPosition->y, worldPosition->z);
                     }
                     break;
@@ -499,34 +499,34 @@ namespace dc::game
                     break;
                 case 40:
                 {
-                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2.address + frame4 * 624);
+                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame4);
                     Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
                     Pointer<MotionKey> keys2(next->keys);
                     *Pointer<uint32_t>(next->parentFrame * 96 + (mDTDataAddress.address + mDTDataAddress[14]) + 12) = (1.0f - ((1.0f - t) * keys2->value[n * 8] + t * keys2->value[n2 * 8])).bits;
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.visualDirty = 2;
+                    frames[frame4].attr.visualDirty = 2;
                     break;
                 }
                 case 41:
                 {
-                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2.address + frame4 * 624);
+                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame4);
                     Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
                     int keys2 = next->keys;
                     int parentFrame = next->parentFrame;
                     sceVu0InterVectorXYZ(mDTDataAddress.address + mDTDataAddress[14] + parentFrame * 96, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, t);
-                    Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.visualDirty = 2;
+                    frames[frame4].attr.visualDirty = 2;
                     break;
                 }
                 case 50:
                     if (Pointer<MotionKey>(n * 32 + next->keys)->value[0] < 1.0f)
-                        Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.drawFlags = 0;
+                        frames[frame4].attr.drawFlags = 0;
                     else
-                        Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.drawFlags = 3;
+                        frames[frame4].attr.drawFlags = 3;
                     break;
                 case 51:
                     if (Pointer<MotionKey>(n * 32 + next->keys)->value[0] < 1.0f)
-                        Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.drawFlags = 2;
+                        frames[frame4].attr.drawFlags = 2;
                     else
-                        Pointer<CFrameVu1>(frame2.address + frame4 * 624)->frame.attr.drawFlags = 1;
+                        frames[frame4].attr.drawFlags = 1;
                     break;
                 }
             }
@@ -552,9 +552,8 @@ namespace dc::game
             loopTurned();
         }
         printf(0x299a20 /* "error: sceSifBindRpc \n" */, 0x12346, 0);
-        do
-        {
-        } while (turn(true));
+        for (;;)
+            loopTurned();
     }
 
     // ezMidi(int, int): a leaf (no calls).

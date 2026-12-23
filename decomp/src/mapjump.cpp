@@ -168,7 +168,7 @@ namespace dc::game
     DC_FUNCTION(0x184eb0, "EdMapJump__FiPc", void, EdMapJump, (int a0, Pointer<char> names))
     {
         Frame<0xa0> frame;
-        Pointer<uint32_t> values(frame + 0x30);
+        Pointer<Float> values(frame + 0x30);
         Pointer<char> path(frame + 0x50);
         Pointer<FileSize> fileSize(frame + 0x9c);
         if (!names)
@@ -177,7 +177,7 @@ namespace dc::game
             return;
         Float word10 = asFloat(edMapJumpInit().word10);
         copyBytes(values, 0x269950, 16);
-        values[4] = word10.bits;
+        values[4] = word10;
         StartReadBG();
         int readBuffer = world().readBuffer;
         sprintf(path, 0x29b070 /* "%s.scn" */, names);
@@ -202,9 +202,8 @@ namespace dc::game
         if (fileSize->size < 0x200001)
             return;
         printf(0x29b090 /* "img size over!!!\n" */);
-        do
-        {
-        } while (turn(true));
+        for (;;)
+            loopTurned();
     }
 
     // EdSearchEvent(ED_EVENT_PARAM *, char *, int, float): it calls CheckEventPoint, strcmp, sceVu0CopyVector,
@@ -231,7 +230,7 @@ namespace dc::game
             point2++;
         }
         sceVu0CopyVector(local, AddressOf(point2, point));
-        sceVu0CopyVector(local2, AddressOf(point2, gap080[0]));
+        sceVu0CopyVector(local2, AddressOf(point2, camera));
         sceVu0CopyVector(posRot, AddressOf(point2, turn));
         sceVu0CopyVector(posRot2, AddressOf(point2, turn));
         Pointer<CMapObject> object(point2->object);
@@ -253,9 +252,9 @@ namespace dc::game
         }
         edEventParam->kind = point2->kind;
         edEventParam->partsObject = point2->partsNo;
-        sceVu0CopyVector(AddressOf(edEventParam, gap008[8]), local);
-        sceVu0CopyVector(AddressOf(edEventParam, gap008[24]), local2);
-        sceVu0CopyVector(AddressOf(edEventParam, gap008[40]), posRot);
+        sceVu0CopyVector(AddressOf(edEventParam, pointPos), local);
+        sceVu0CopyVector(AddressOf(edEventParam, cameraPos), local2);
+        sceVu0CopyVector(AddressOf(edEventParam, turn), posRot);
         edEventParam->point = point2;
         return 1;
     }
@@ -356,8 +355,7 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 10); i++)
         {
-            int edGetTime = int(AddressOf(editMapInfo, modelEffects[49].gap024[i * 4 + EdGetTime(now) * 64 + 12]).address);
-            appear_table[i] = Element(EditMapInfo, timeTables, uint32_t(edGetTime - 29440));
+            appear_table[i] = editMapInfo->timeTables[EdGetTime(now) * 16 + i];
         }
     }
 

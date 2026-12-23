@@ -21,10 +21,9 @@ namespace dc::game
     {
         self->lastFloor = uint8_t(self->floor);
         self->floor = deepestFloors;
-        int dungeon = self->dungeon;
-        if (self->deepestFloors[dungeon] >= deepestFloors)
+        if (self->deepestFloors[self->dungeon] >= deepestFloors)
             return;
-        self->deepestFloors[dungeon] = deepestFloors;
+        self->deepestFloors[self->dungeon] = deepestFloors;
     }
 
     // void CDngStatusData::SetDead(): the party marked dead.
@@ -51,9 +50,7 @@ namespace dc::game
     // void CDngStatusData::AddKills(): a kill counted.
     DC_FUNCTION(0x1bf700, "AddKills__14CDngStatusDataFv", void, CDngStatusData_AddKills, (Pointer<CDngStatusData> self))
     {
-        int dungeon = self->dungeon;
-        int floor2 = self->floor;
-        self->floorKills[floor2 + dungeon * 100]++;
+        self->floorKills[self->floor + self->dungeon * 100]++;
     }
 
     // int CDngStatusData::ChkKills(int, int): a kill count.
@@ -465,10 +462,9 @@ namespace dc::game
                 {
                     for (int i2 = 0; turn(i2 < 3); i2++)
                     {
-                        int packSize = self->packSize;
-                        if (self->items[packSize + i2] == -1)
+                        if (self->items[self->packSize + i2] == -1)
                         {
-                            self->items[packSize + i2] = items;
+                            self->items[self->packSize + i2] = items;
                             self->itemCounts[self->packSize + i2] = itemDataToHaveCopy;
                             return item;
                         }
@@ -640,26 +636,23 @@ namespace dc::game
                     dungeon *= 2.0f;
                 if (!a1)
                     self->water[chara2] -= dungeon;
-                int chara3 = self->chara;
-                if (self->water[chara3] <= 0.0f)
-                    self->water[chara3] = 0.0f;
+                if (self->water[self->chara] <= 0.0f)
+                    self->water[self->chara] = 0.0f;
             }
             int chara3 = self->chara;
             if (self->water[chara3] <= 0.0f)
                 self->thirst[chara3] += 0.008333334f;
-            int chara4 = self->chara;
-            if (self->thirst[chara4] >= 1.0f)
+            if (self->thirst[self->chara] >= 1.0f)
             {
-                self->thirst[chara4] = 0.0f;
+                self->thirst[self->chara] = 0.0f;
                 CUserStatus_AddNowLife(self, self->chara, -1, 10.0f);
             }
         }
         for (int waterStep = 0; turn(waterStep < 6); waterStep++)
         {
-            int waterSteps = self->waterSteps[waterStep];
-            if (waterSteps)
+            if (self->waterSteps[waterStep])
             {
-                self->water[waterStep] += Float(waterSteps);
+                self->water[waterStep] += Float(self->waterSteps[waterStep]);
                 if (self->waterSteps[waterStep] < 0)
                 {
                     Float water = Float(self->nextWater[waterStep]);
@@ -682,25 +675,22 @@ namespace dc::game
         }
         for (int lifeStep = 0; turn(lifeStep < 6); lifeStep++)
         {
-            int lifeSteps = self->lifeSteps[lifeStep];
-            if (lifeSteps)
+            if (self->lifeSteps[lifeStep])
             {
-                self->hp[lifeStep] += lifeSteps;
+                self->hp[lifeStep] += self->lifeSteps[lifeStep];
                 if (self->lifeSteps[lifeStep] < 0)
                 {
-                    int nextLife = self->nextLife[lifeStep];
-                    if (nextLife >= self->hp[lifeStep])
+                    if (self->nextLife[lifeStep] >= self->hp[lifeStep])
                     {
-                        self->hp[lifeStep] = nextLife;
+                        self->hp[lifeStep] = self->nextLife[lifeStep];
                         self->lifeSteps[lifeStep] = 0;
                     }
                 }
                 if (self->lifeSteps[lifeStep] > 0)
                 {
-                    int nextLife = self->nextLife[lifeStep];
-                    if (self->hp[lifeStep] >= nextLife)
+                    if (self->hp[lifeStep] >= self->nextLife[lifeStep])
                     {
-                        self->hp[lifeStep] = nextLife;
+                        self->hp[lifeStep] = self->nextLife[lifeStep];
                         self->lifeSteps[lifeStep] = 0;
                     }
                 }
@@ -721,18 +711,16 @@ namespace dc::game
             self->hp[lifeStep] += amounts;
             if (self->hp[lifeStep] <= 0)
                 self->hp[lifeStep] = 0;
-            int hpMax = self->hpMax[lifeStep];
-            if (self->hp[lifeStep] < hpMax)
+            if (self->hp[lifeStep] < self->hpMax[lifeStep])
                 return;
-            self->hp[lifeStep] = hpMax;
+            self->hp[lifeStep] = self->hpMax[lifeStep];
             return;
         }
         self->nextLife[lifeStep] = self->hp[lifeStep] + amounts;
         if (self->nextLife[lifeStep] <= 0)
             self->nextLife[lifeStep] = 0;
-        int hpMax = self->hpMax[lifeStep];
-        if (self->nextLife[lifeStep] >= hpMax)
-            self->nextLife[lifeStep] = hpMax;
+        if (self->nextLife[lifeStep] >= self->hpMax[lifeStep])
+            self->nextLife[lifeStep] = self->hpMax[lifeStep];
         self->lifeSteps[lifeStep] = fptosi(a3 * (Float(self->nextLife[lifeStep] - self->hp[lifeStep]) / 100.0f));
         if (self->lifeSteps[lifeStep])
             return;
@@ -754,9 +742,8 @@ namespace dc::game
         }
         if (int16_t(hp) <= 0)
             hp = 0;
-        int hpMax = self->hpMax[lifeStep];
-        if (int16_t(hp) >= hpMax)
-            hp = int16_t(hpMax);
+        if (int16_t(hp) >= self->hpMax[lifeStep])
+            hp = int16_t(self->hpMax[lifeStep]);
         if (0.0f == a3)
         {
             self->hp[lifeStep] = hp;
@@ -851,7 +838,7 @@ namespace dc::game
         int i = 0;
         int i2 = 0;
         int i3 = 0;
-        while (turn(lists[i].id != -1))
+        for (; turn(lists[i].id != -1); i++)
         {
             int floorSpec = lists[i].floorSpec;
             if (floorSpec == -1)
@@ -860,7 +847,6 @@ namespace dc::game
                 i3 += lists[i].left;
             if (floorSpec != -1 && floorSpec != -2)
                 CDngStatusData_SetGetAtra(w.dunStatus, dunNumber, floorSpec - 1, i);
-            i++;
         }
         for (int i4 = 0; turn(i4 < i2); i4++)
         {
@@ -942,23 +928,17 @@ namespace dc::game
         for (int pick = 0; turn(pick < 8); pick++)
             btAtraFloorCyoiceFrame->picks[pick] = -1;
         int pick = 0;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 8); i2++)
         {
-            if (i2 >= 8)
-            {
-                memcpy(a2, AddressOf(btAtraFloorCyoiceFrame, picks[0]), 32);
-                return i;
-            }
-            loopTurned();
             int picks = a2[i2];
             if (picks >= 0)
             {
                 btAtraFloorCyoiceFrame->picks[pick] = picks;
                 pick++;
             }
-            i2++;
         }
+        memcpy(a2, AddressOf(btAtraFloorCyoiceFrame, picks[0]), 32);
+        return i;
     }
 
     // chkAtraFloor(int, int): a leaf (no calls).
@@ -1025,23 +1005,17 @@ namespace dc::game
                     }
                 }
             }
-            int treasureBoxe = 0;
-            for (;;)
+            for (int chest = 0; turn(chest < 24); chest++)
             {
-                if (treasureBoxe >= 24)
-                {
-                    int createCollision = CDungeonMap_CreateCollision(dngMap, n1_Alloc, boxCorners, dunMoveCount);
-                    return CDranMapField_AddCollision(world().nowDranMapField, n1_Alloc, createCollision, boxCorners);
-                }
-                loopTurned();
-                if (dngMap->treasureBoxes[treasureBoxe].used)
+                if (dngMap->treasureBoxes[chest].used)
                 {
                     Pointer<CFrame> treasureBoxCollision = dngMap->treasureBoxCollision;
-                    CFrame_SetPosition(treasureBoxCollision, AddressOf(dngMap, treasureBoxes[treasureBoxe].posX));
+                    CFrame_SetPosition(treasureBoxCollision, AddressOf(dngMap, treasureBoxes[chest].posX));
                     dunMoveCount += CFrame_PickUpNearPoly(treasureBoxCollision, n1_Alloc + dunMoveCount * 80, boxCorners);
                 }
-                treasureBoxe++;
             }
+            int createCollision = CDungeonMap_CreateCollision(dngMap, n1_Alloc, boxCorners, dunMoveCount);
+            return CDranMapField_AddCollision(world().nowDranMapField, n1_Alloc, createCollision, boxCorners);
         }
         int mainTurns;
         for (int step = 0; turn(step < 9); step++)
@@ -1075,12 +1049,12 @@ namespace dc::game
                 }
             }
         }
-        for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
+        for (int chest = 0; turn(chest < 24); chest++)
         {
-            if (dngMap->treasureBoxes[treasureBoxe].used)
+            if (dngMap->treasureBoxes[chest].used)
             {
                 Pointer<CFrame> treasureBoxCollision = dngMap->treasureBoxCollision;
-                CFrame_SetPosition(treasureBoxCollision, AddressOf(dngMap, treasureBoxes[treasureBoxe].posX));
+                CFrame_SetPosition(treasureBoxCollision, AddressOf(dngMap, treasureBoxes[chest].posX));
                 dunMoveCount += CFrame_PickUpNearPoly(treasureBoxCollision, n1_Alloc + dunMoveCount * 80, boxCorners);
             }
         }

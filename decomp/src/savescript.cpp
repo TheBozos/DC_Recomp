@@ -172,20 +172,14 @@ namespace dc::game
     {
         int argCount2 = 0;
         int n = GetStackInt(args) - 1;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 24); i++)
         {
-            if (i >= 24)
-            {
-                SetStack(args + 1, argCount2);
-                return 1;
-            }
-            loopTurned();
             Pointer<SavePartInfo> editPartsInfo2 = CSaveData_GetEditPartsInfo(world().saveDataPtr, n, i);
             if (editPartsInfo2 && editPartsInfo2->inUse)
                 argCount2++;
-            i++;
         }
+        SetStack(args + 1, argCount2);
+        return 1;
     }
 
     // int _SGET_EQUIP_WEAPON(RS_STACKDATA *, int): the script command that pushes a character's equipped weapon (in the
@@ -288,8 +282,7 @@ namespace dc::game
             SetStack(args + 1, 100);
         else
         {
-            int n2 = i * 5;
-            SetStack(args + 1, n2 * 20 / goalCount);
+            SetStack(args + 1, (i * 5) * 20 / goalCount);
         }
         return 1;
     }
@@ -672,7 +665,7 @@ namespace dc::game
             for (int i = 4; turn(argCount >= i); i++)
             {
                 int n2 = GetStackInt(arg++);
-                *Pointer<uint32_t>(i * 4 + mes.address + 5840) = n2;
+                AddressOf(mes, word16D0)[i] = n2;
                 printf(0x29b0f8 /* "%d %d\n" */, i - 4, n2);
             }
         }
@@ -724,18 +717,10 @@ namespace dc::game
         }
         if (argCount == 5)
         {
-            int i = 0;
-            for (;;)
-            {
-                if (i >= 4)
-                {
-                    ClsMes_AutoSet(mes, values);
-                    return 1;
-                }
-                loopTurned();
+            for (int i = 0; turn(i < 4); i++)
                 values[i] = GetStackInt(arg++);
-                i++;
-            }
+            ClsMes_AutoSet(mes, values);
+            return 1;
         }
         if (argCount != 3)
             return 0;

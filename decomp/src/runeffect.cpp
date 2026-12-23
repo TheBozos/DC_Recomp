@@ -173,7 +173,7 @@ namespace dc::game
         Pointer<uint8_t> gsZbufReg(frame + 0x48);
         if (!self->texture)
             return;
-        self->posW = 1.0f;
+        self->position.w = 1.0f;
         if (!MGRotTransPers3DSprite(intVector, intVector2, self, self->width, self->height, 0))
             return;
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
@@ -230,12 +230,12 @@ namespace dc::game
         self->scaleWaveFlags = effectParam->sizeSwayFlags;
         self->width = effectParam->width;
         self->height = effectParam->height;
-        sceVu0CopyVector(AddressOf(self, posX), AddressOf(effectParam, posX));
-        self->posW = 1.0f;
-        sceVu0CopyVector(AddressOf(self, gap030[0]), AddressOf(effectParam, velX));
-        sceVu0CopyVector(AddressOf(self, gap030[16]), AddressOf(effectParam, accelX));
-        sceVu0CopyVector(AddressOf(self, waveAmpX), AddressOf(effectParam, waveAmpX));
-        sceVu0CopyVector(AddressOf(self, waveFreqX), AddressOf(effectParam, waveFreqX));
+        sceVu0CopyVector(AddressOf(self, position), AddressOf(effectParam, posX));
+        self->position.w = 1.0f;
+        sceVu0CopyVector(AddressOf(self, velocity), AddressOf(effectParam, velX));
+        sceVu0CopyVector(AddressOf(self, acceleration), AddressOf(effectParam, accelX));
+        sceVu0CopyVector(AddressOf(self, waveAmp), AddressOf(effectParam, waveAmpX));
+        sceVu0CopyVector(AddressOf(self, waveFreq), AddressOf(effectParam, waveFreqX));
         sceVu0CopyVector(AddressOf(self, scaleX), AddressOf(effectParam, sizeX));
         sceVu0CopyVector(AddressOf(self, scaleVelX), AddressOf(effectParam, scaleVelX));
         sceVu0CopyVector(AddressOf(self, scaleWaveAmpX), AddressOf(effectParam, scaleWaveAmpX));
@@ -309,19 +309,13 @@ namespace dc::game
     // CRunEffect::CRunEffect(): a leaf (no calls).
     DC_FUNCTION(0x1639f0, "__ct__10CRunEffectFv", Pointer<CRunEffect>, CRunEffect_construct, (Pointer<CRunEffect> self))
     {
-        int rise = 0;
-        for (;;)
+        for (int rise = 0; turn(rise < 8); rise++)
         {
-            if (rise >= 8)
-            {
-                self->lit = 0;
-                return self;
-            }
-            loopTurned();
             self->rises[rise] = 0.0f;
             self->framesLeft[rise] = 0;
-            rise++;
         }
+        self->lit = 0;
+        return self;
     }
 
     // CCandleEffect::CCandleEffect(): it calls CCandleEffect::Initialize.

@@ -139,7 +139,7 @@ namespace dc::game
         {
             if (MonstorTable[a2].partNames[partName].name[0])
             {
-                sprintf(file, 0x29cfc0 /* "dun/monstor/%s.chr" */, AddressOf(MonstorTable + a2, gap000[(partName + 1) * 16]));
+                sprintf(file, 0x29cfc0 /* "dun/monstor/%s.chr" */, AddressOf(MonstorTable + a2, modelName.name[(partName + 1) * 16]));
                 LoadFile(file, w.readBuffer, 0);
                 wait_now_loading_vsync();
                 self->baseModels[baseModel].charas[partName + 1].vtable->loadPackData(AddressOf(self, baseModels[baseModel].charas[partName + 1]), w.readBuffer, 0x29cfd8 /* "info.cfg" */, dataAlloc, dataAlloc);
@@ -147,7 +147,7 @@ namespace dc::game
                 SetFrameAttr(self->baseModels[baseModel].charas[partName + 1].rootFrame, 1);
             }
         }
-        sprintf(file, 0x29cff0 /* "dun/monstor/%s.stb" */, AddressOf(MonstorTable + a2, gap040[0]));
+        sprintf(file, 0x29cff0 /* "dun/monstor/%s.stb" */, AddressOf(MonstorTable + a2, scriptName));
         LoadFile(file, w.readBuffer, fileSize);
         wait_now_loading_vsync();
         self->baseData[baseModel] = dataAlloc->base + (dataAlloc->used << 4);
@@ -682,7 +682,7 @@ namespace dc::game
                                         if (hitStatus & 2)
                                             amounts = amounts << 1;
                                         if (hitStatus & 4 && amounts >= 2)
-                                            amounts = dptoli(dpmul(litodp(amounts), 0x3fe0000000000000));
+                                            amounts = int(Double(amounts) * 0.5);
                                         self->units[currentUnit19].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit19]), out9);
                                         out9->y -= self->slots[self->currentUnit].height;
                                         CRandomItem_Set(w.dunRandomItem, out9, 1, amounts, -1);
@@ -727,7 +727,7 @@ namespace dc::game
                 int currentUnit = self->currentUnit;
                 if (self->dmgCols[currentUnit].used[tagId])
                 {
-                    Float motionFrame = self->units[currentUnit].charas[0].motionFrame;
+                    Float motionFrame = self->units[currentUnit].charas[0].motion.state.time;
                     if (self->dmgCols[currentUnit].frameFrom[tagId] < motionFrame && self->dmgCols[currentUnit].frameTo[tagId] > motionFrame)
                     {
                         int damage = self->dmgCols[currentUnit].damage[tagId];
@@ -744,7 +744,7 @@ namespace dc::game
                             Float knockAngle = self->dmgCols[currentUnit3].knockAngle[tagId];
                             if (0.0f == knockAngle)
                             {
-                                sceVu0CopyVector(direction2, AddressOf(CharaMain, posX));
+                                sceVu0CopyVector(direction2, AddressOf(CharaMain, position));
                                 int currentUnit4 = self->currentUnit;
                                 self->units[currentUnit4].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit4]), out);
                                 direction2->x -= out->x;
@@ -857,46 +857,39 @@ namespace dc::game
         if (self->slots[currentUnit6].muteki > 0)
             return n;
         self->slots[currentUnit6].wordE4 = 0;
-        uint32_t radiu = 0;
-        int n2;
+        int area = 0;
         int entry;
         int dmgId;
-        for (;;)
+        for (;; area++)
         {
-            if (int(radiu) >= 16)
+            if (area >= 16)
                 return n;
             loopTurned();
             int currentUnit7 = self->currentUnit;
-            if (self->work[currentUnit7].used[int(radiu)])
+            if (self->work[currentUnit7].used[area])
             {
-                Float frameFrom = self->work[currentUnit7].frameFrom[int(radiu)];
+                Float frameFrom = self->work[currentUnit7].frameFrom[area];
                 if (0.0f != frameFrom)
                 {
-                    Float motionFrame = self->units[currentUnit7].charas[0].motionFrame;
-                    if (frameFrom >= motionFrame || self->work[currentUnit7].frameTo[int(radiu)] < motionFrame)
-                        goto L1;
+                    Float motionFrame = self->units[currentUnit7].charas[0].motion.state.time;
+                    if (frameFrom >= motionFrame || self->work[currentUnit7].frameTo[area] < motionFrame)
+                        continue;
                 }
-                Float radius = self->work[currentUnit7].radius[int(radiu)];
-                n2 = radiu << 4;
-                int n3 = currentUnit7 * 1296 + self.address + n2 + 0x55250;
+                Float radius = self->work[currentUnit7].radius[area];
+                Pointer<FVector> spot = AddressOf(self, work[currentUnit7].pos[area]);
                 Pointer<CCollisionData> dunCollision = w.dunCollision;
                 entry = 0;
-                for (;;)
+                for (; turn(entry < 96); entry++)
                 {
-                    if (entry >= 96)
-                    {
-                        entry = -1;
-                        break;
-                    }
-                    loopTurned();
                     if (dunCollision->used[entry] && dunCollision->entries[entry].targetMask & 2 && dunCollision->entries[entry].hitTimer == dunCollision->entries[entry].hitInterval)
                     {
-                        Float distVector = DistVector2(n3, AddressOf(dunCollision, entries[entry]));
+                        Float distVector = DistVector2(spot, AddressOf(dunCollision, entries[entry]));
                         if (distVector <= radius + dunCollision->entries[entry].radius)
                             break;
                     }
-                    entry++;
                 }
+                if (entry >= 96)
+                    entry = -1;
                 int flag2 = 0;
                 if (entry != -1)
                 {
@@ -929,7 +922,7 @@ namespace dc::game
                         int currentUnit8 = self->currentUnit;
                         if (self->guards[currentUnit8].used[i])
                         {
-                            Float motionFrame = self->units[currentUnit8].charas[0].motionFrame;
+                            Float motionFrame = self->units[currentUnit8].charas[0].motion.state.time;
                             if (self->guards[currentUnit8].frameFrom[i] <= motionFrame && self->guards[currentUnit8].frameTo[i] >= motionFrame)
                             {
                                 Pointer<CCollisionData> dunCollision2 = w.dunCollision;
@@ -940,8 +933,7 @@ namespace dc::game
                                     out3->y = 0.0f;
                                     vector2->y = 0.0f;
                                     int currentUnit9 = self->currentUnit;
-                                    int n4 = currentUnit9 * 5;
-                                    sceVu0SubVector(self.address + n4 * 80 + 0x1e540, out3, vector2);
+                                    sceVu0SubVector(AddressOf(self, slots[currentUnit9].vec170), out3, vector2);
                                     int currentUnit10 = self->currentUnit;
                                     int n5 = currentUnit10 * 5;
                                     int direction = self.address + n5 * 80 + 0x1e540;
@@ -958,16 +950,13 @@ namespace dc::game
                                 *direction3 = {0.0f, 2.5f, 0.0f, 1.0f};
                                 int currentUnit9 = self->currentUnit;
                                 int monDmgKind = w.monDmgKind;
-                                int n4 = monDmgKind * 17;
-                                int n5 = currentUnit9 * 9;
-                                CHitMark_Set(HitMark + n4 * 96, self.address + n5 * 144 + n2 + 0x55250, direction3, 2, 0.8f, 0.005f, 0.02f, 1.3f, 32, self->slots[currentUnit9].groundY);
+                                CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[currentUnit9].pos[area]), direction3, 2, 0.8f, 0.005f, 0.02f, 1.3f, 32, self->slots[currentUnit9].groundY);
                                 int currentUnit10 = self->currentUnit;
-                                int n6 = currentUnit10 * 9;
                                 int monDmgKind2 = w.monDmgKind;
-                                sceVu0CopyVector(AddressOf(HitPointMark, gap000[monDmgKind2 * 32]), self.address + n6 * 144 + n2 + 0x55250);
-                                AddressOf(HitPointMark, gap000[monDmgKind2 * 32]).as<CHitPointMark>()->shown = 1;
-                                AddressOf(HitPointMark, gap000[monDmgKind2 * 32]).as<CHitPointMark>()->blink = 0;
-                                AddressOf(HitPointMark, gap000[monDmgKind2 * 32]).as<CHitPointMark>()->timer = 16;
+                                sceVu0CopyVector(HitPointMark + monDmgKind2, AddressOf(self, work[currentUnit10].pos[area]));
+                                HitPointMark[monDmgKind2].shown = 1;
+                                HitPointMark[monDmgKind2].blink = 0;
+                                HitPointMark[monDmgKind2].timer = 16;
                                 SndSePlay(162, -1, 0);
                                 flag2 = 1;
                                 i = 3;
@@ -979,11 +968,9 @@ namespace dc::game
                 if (entry != -1 && !flag2)
                     break;
             }
-        L1:
-            radiu++;
         }
         Pointer<CCollisionData> dunCollision = w.dunCollision;
-        self->work[self->currentUnit].word500 = radiu;
+        self->work[self->currentUnit].word500 = area;
         Pointer<CCollisionData> dunCollision2 = w.dunCollision;
         int tagId = dunCollision2->entries[entry].tagId;
         int tagKind = dunCollision2->entries[entry].tagKind;
@@ -1055,8 +1042,7 @@ namespace dc::game
             out5->y = 0.0f;
             vector3->y = 0.0f;
             int currentUnit9 = self->currentUnit;
-            int n3 = currentUnit9 * 5;
-            sceVu0SubVector(self.address + n3 * 80 + 0x1e540, out5, vector3);
+            sceVu0SubVector(AddressOf(self, slots[currentUnit9].vec170), out5, vector3);
             int currentUnit10 = self->currentUnit;
             int n4 = currentUnit10 * 5;
             int direction = self.address + n4 * 80 + 0x1e540;
@@ -1069,16 +1055,13 @@ namespace dc::game
         *direction4 = {0.0f, 1.1f, 0.0f, 1.0f};
         int currentUnit8 = self->currentUnit;
         int monDmgKind = w.monDmgKind;
-        int n3 = monDmgKind * 17;
-        int n4 = currentUnit8 * 9;
-        CHitMark_Set(HitMark + n3 * 96, self.address + n4 * 144 + n2 + 0x55250, direction4, 0, 0.5f, 0.01f, 0.02f, 1.0f, 32, self->slots[currentUnit8].groundY);
+        CHitMark_Set(HitMark + monDmgKind, AddressOf(self, work[currentUnit8].pos[area]), direction4, 0, 0.5f, 0.01f, 0.02f, 1.0f, 32, self->slots[currentUnit8].groundY);
         int currentUnit9 = self->currentUnit;
-        int n5 = currentUnit9 * 9;
         int monDmgKind2 = w.monDmgKind;
-        sceVu0CopyVector(AddressOf(HitPointMark, gap000[monDmgKind2 * 32]), self.address + n5 * 144 + n2 + 0x55250);
-        AddressOf(HitPointMark, gap000[monDmgKind2 * 32]).as<CHitPointMark>()->shown = 1;
-        AddressOf(HitPointMark, gap000[monDmgKind2 * 32]).as<CHitPointMark>()->blink = 0;
-        AddressOf(HitPointMark, gap000[monDmgKind2 * 32]).as<CHitPointMark>()->timer = 16;
+        sceVu0CopyVector(HitPointMark + monDmgKind2, AddressOf(self, work[currentUnit9].pos[area]));
+        HitPointMark[monDmgKind2].shown = 1;
+        HitPointMark[monDmgKind2].blink = 0;
+        HitPointMark[monDmgKind2].timer = 16;
         int monDmgKind3 = w.monDmgKind;
         if (monDmgKind3 == 15)
             w.monDmgKind = 0;
@@ -1095,8 +1078,7 @@ namespace dc::game
                 w.monDmgStaticSet = 1;
             }
             int currentUnit10 = self->currentUnit;
-            int n6 = currentUnit10 * 9;
-            Pointer<FMatrix> anchor(self.address + n6 * 144 + n2 + 0x55250);
+            Pointer<FMatrix> anchor = AddressOf(self, work[currentUnit10].pos[area]).as<FMatrix>();
             int monDmgStatic = w.monDmgStatic;
             CWeaponElement_Set(CWeaponElFx + monDmgStatic * 1984, anchor, anchor, f, kind.address, self->slots[currentUnit10].radius);
             int monDmgStatic2 = w.monDmgStatic;
@@ -1199,12 +1181,12 @@ namespace dc::game
         Float f3 = Float(dunCollision3->entries[entry].word34);
         if (tagKind == 1 || tagKind == 3 || tagKind == 5)
         {
-            sceVu0CopyVector(vector4, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(vector4, AddressOf(CharaMain, position));
             Float distVector = DistVector2(vector4, AddressOf(dunCollision3, entries[entry]));
             if (distVector <= 20.0f)
             {
                 f3 *= 1.5f;
-                printf(0x29cf78 /* "c_dist = %.3f\n" */, 0);
+                printf(0x29cf78 /* "c_dist = %.3f\n" */, Double(1.5));
             }
             if (distVector >= 50.0f)
             {
@@ -1212,7 +1194,7 @@ namespace dc::game
                 if (f4 < 0.5f)
                     f4 = 0.5f;
                 f3 *= f4;
-                printf(0x29cf78 /* "c_dist = %.3f\n" */, fptodp(f4));
+                printf(0x29cf78 /* "c_dist = %.3f\n" */, Double(f4));
             }
         }
         uint32_t currentUnit11 = self->currentUnit;
@@ -1242,7 +1224,7 @@ namespace dc::game
         if (tagKind != -1)
         {
             Float f5 = f4;
-            f4 = f4 / 100.0f * Float(self->work[int(currentUnit11)].charRate[radiu * 6 + tagKind]);
+            f4 = f4 / 100.0f * Float(self->work[int(currentUnit11)].charRate[area * 6 + tagKind]);
             if (f4 <= 0.0f)
                 f4 = 0.0f;
             if (f4 <= 0.0f && f5 > 0.0f)
@@ -1305,15 +1287,13 @@ namespace dc::game
             self->slots[self->currentUnit].pulseStep = 0.08f;
             self->slots[self->currentUnit].pulse = 0.0f;
             int currentUnit15 = self->currentUnit;
-            int n7 = currentUnit15 * 9;
-            HitValueEntry(w.dunHitValues, self.address + n7 * 144 + n2 + 0x55250, hitDmgVol, 0, 0);
+            HitValueEntry(w.dunHitValues, AddressOf(self, work[currentUnit15].pos[area]), hitDmgVol, 0, 0);
             SndSePlay(160, -1, 0);
         }
         else
         {
             int currentUnit15 = self->currentUnit;
-            int n7 = currentUnit15 * 9;
-            HitValueEntry(w.dunHitValues, self.address + n7 * 144 + n2 + 0x55250, 0, -1, 0);
+            HitValueEntry(w.dunHitValues, AddressOf(self, work[currentUnit15].pos[area]), 0, -1, 0);
             self->slots[self->currentUnit].flashR = 255.0f;
             self->slots[self->currentUnit].flashG = 255.0f;
             self->slots[self->currentUnit].flashB = 255.0f;
@@ -1337,7 +1317,7 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0xc0);
         World &w = world();
         int hitDmgVol = 0;
-        sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
         for (int getError = 0; turn(getError < 32); getError++)
         {
             if (self->kinds[getError] != -1 && self->states[getError] == 1)
@@ -1387,7 +1367,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> out(frame + 0x70);
         World &w = world();
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int i = 0;
         for (int i2 = 0; turn(i2 < 16); i2++)
             checkViewLevelFrame->inView[i2] = -1;
@@ -1469,7 +1449,7 @@ namespace dc::game
             if (states && states != -1 && states != 3 && states == 2)
             {
                 Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[cashe]);
-                sceVu0CopyVector(pos, AddressOf(itemModelFrame, frame.posX));
+                sceVu0CopyVector(pos, AddressOf(itemModelFrame, position));
                 int itemThrowStep = ItemThrowStep(pos, AddressOf(self, throwVecs[cashe]));
                 CFrame_SetPosition(itemModelFrame, pos);
                 if (itemThrowStep == 2)
@@ -1576,12 +1556,12 @@ namespace dc::game
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].texAnime), AddressOf(self, baseModels[baseModel].charas[0].texAnime), 496, 8);
         self->units[currentUnit3].charas[0].frameData = self->baseModels[baseModel].charas[0].frameData;
         self->units[currentUnit3].charas[0].shadowFrameData = self->baseModels[baseModel].charas[0].shadowFrameData;
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].gap2D4[12]), AddressOf(self, baseModels[baseModel].charas[0].gap2D4[12]), 128, 32);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].gap35C[4]), AddressOf(self, baseModels[baseModel].charas[0].gap35C[4]), 128, 32);
+        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motion), AddressOf(self, baseModels[baseModel].charas[0].motion), 128, 32);
+        copyBlock(AddressOf(self, units[currentUnit3].charas[0].shadowMotion), AddressOf(self, baseModels[baseModel].charas[0].shadowMotion), 128, 32);
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].motionKeyStart[0]), AddressOf(self, baseModels[baseModel].charas[0].motionKeyStart[0]), 32, 8);
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].motionKeyEnd[0]), AddressOf(self, baseModels[baseModel].charas[0].motionKeyEnd[0]), 32, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].gap420[0]), AddressOf(self, baseModels[baseModel].charas[0].gap420[0]), 1024, 8);
-        copyBlock(AddressOf(self, units[currentUnit3].charas[0].gap420[1024]), AddressOf(self, baseModels[baseModel].charas[0].gap420[1024]), 1024, 8);
+        copyBlock(AddressOf(self, units[currentUnit3].charas[0].motions), AddressOf(self, baseModels[baseModel].charas[0].motions), 1024, 8);
+        copyBlock(AddressOf(self, units[currentUnit3].charas[0].shadowMotions), AddressOf(self, baseModels[baseModel].charas[0].shadowMotions), 1024, 8);
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].motionTypes[0]), AddressOf(self, baseModels[baseModel].charas[0].motionTypes[0]), 32, 8);
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].shadowMotionTypes[0]), AddressOf(self, baseModels[baseModel].charas[0].shadowMotionTypes[0]), 32, 8);
         self->units[currentUnit3].charas[0].motionOverride = self->baseModels[baseModel].charas[0].motionOverride;
@@ -1625,7 +1605,7 @@ namespace dc::game
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].events[0]), AddressOf(self, baseModels[baseModel].charas[0].events[0]), 640, 8);
         copyBlock(AddressOf(self, units[currentUnit3].charas[0].slots1068[0]), AddressOf(self, baseModels[baseModel].charas[0].slots1068[0]), 320, 8);
         int currentUnit4 = self->currentUnit;
-        self->units[currentUnit4].charas[0].motionTypes[0] = AddressOf(self, units[currentUnit4].charas[0].gap2D4[12]).as<MotionSlot>();
+        self->units[currentUnit4].charas[0].motionTypes[0] = AddressOf(self, units[currentUnit4].charas[0].motion);
         int currentUnit5 = self->currentUnit;
         self->units[currentUnit5].charas[0].vtable->setPositionPtr(AddressOf(self, units[currentUnit5]), vector);
         int currentUnit6 = self->currentUnit;
@@ -1654,12 +1634,12 @@ namespace dc::game
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].texAnime), AddressOf(self, baseModels[baseModel].charas[partName + 1].texAnime), 496, 8);
                 self->units[currentUnit7].charas[partName + 1].frameData = self->baseModels[baseModel].charas[partName + 1].frameData;
                 self->units[currentUnit7].charas[partName + 1].shadowFrameData = self->baseModels[baseModel].charas[partName + 1].shadowFrameData;
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].gap2D4[12]), AddressOf(self, baseModels[baseModel].charas[partName + 1].gap2D4[12]), 128, 32);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].gap35C[4]), AddressOf(self, baseModels[baseModel].charas[partName + 1].gap35C[4]), 128, 32);
+                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motion), AddressOf(self, baseModels[baseModel].charas[partName + 1].motion), 128, 32);
+                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].shadowMotion), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotion), 128, 32);
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motionKeyStart[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionKeyStart[0]), 32, 8);
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motionKeyEnd[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionKeyEnd[0]), 32, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].gap420[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].gap420[0]), 1024, 8);
-                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].gap420[1024]), AddressOf(self, baseModels[baseModel].charas[partName + 1].gap420[1024]), 1024, 8);
+                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motions), AddressOf(self, baseModels[baseModel].charas[partName + 1].motions), 1024, 8);
+                copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].shadowMotions), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotions), 1024, 8);
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].motionTypes[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].motionTypes[0]), 32, 8);
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].shadowMotionTypes[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].shadowMotionTypes[0]), 32, 8);
                 self->units[currentUnit7].charas[partName + 1].motionOverride = self->baseModels[baseModel].charas[partName + 1].motionOverride;
@@ -1697,7 +1677,7 @@ namespace dc::game
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].events[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].events[0]), 640, 8);
                 copyBlock(AddressOf(self, units[currentUnit7].charas[partName + 1].slots1068[0]), AddressOf(self, baseModels[baseModel].charas[partName + 1].slots1068[0]), 320, 8);
                 int currentUnit8 = self->currentUnit;
-                self->units[currentUnit8].charas[partName + 1].motionTypes[0] = AddressOf(self, units[currentUnit8].charas[partName + 1].gap2D4[12]).as<MotionSlot>();
+                self->units[currentUnit8].charas[partName + 1].motionTypes[0] = AddressOf(self, units[currentUnit8].charas[partName + 1].motion);
                 int currentUnit9 = self->currentUnit;
                 CFrame_SetParent(self->units[currentUnit9].charas[partName + 1].rootFrame, self->units[currentUnit9].charas[0].rootFrame);
                 int currentUnit10 = self->currentUnit;
@@ -1836,14 +1816,14 @@ namespace dc::game
                 }
                 else
                 {
-                    for (int radiu = 0; turn(radiu < self->movCols[slot].count); radiu++)
+                    for (int area = 0; turn(area < self->movCols[slot].count); area++)
                     {
-                        Pointer<FVector> vector2 = AddressOf(self, movCols[slot].pos[radiu]);
+                        Pointer<FVector> vector2 = AddressOf(self, movCols[slot].pos[area]);
                         sceVu0CopyVector(out, vector2);
                         sceVu0CopyVector(out2, vector2);
                         out2->y = 1.0f;
                         Float distVector = DistVector2(out2, vector6);
-                        if (distVector <= 6.0f + self->movCols[slot].radius[radiu])
+                        if (distVector <= 6.0f + self->movCols[slot].radius[area])
                         {
                             if (dunTarget)
                             {
@@ -1852,7 +1832,7 @@ namespace dc::game
                             }
                             int flag = 1;
                             Float y3 = out->y;
-                            Float radius = self->movCols[slot].radius[radiu];
+                            Float radius = self->movCols[slot].radius[area];
                             Float f = y3 - radius;
                             Float f2 = y3 + radius;
                             if (f > y && f2 < y)
@@ -1947,7 +1927,7 @@ namespace dc::game
                 }
                 Pointer<CFrame> lockOnTrg = self->slots[unit].lockOnTrg;
                 if (lockOnTrg)
-                    CFrame_GetWorldPosition(lockOnTrg, AddressOf(self, slots[unit].gap100[0]), local);
+                    CFrame_GetWorldPosition(lockOnTrg, AddressOf(self, slots[unit].lockOnPos), local);
                 for (int count2 = 0; turn(count2 < self->movCols[unit].count); count2++)
                 {
                     Pointer<CFrame> frame2 = self->movCols[unit].frame[count2];
@@ -2036,7 +2016,7 @@ namespace dc::game
             {
                 CTextureManager_ReloadTexture(TexManager, 0, self->cashes[cashe] + 56);
                 Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[cashe]);
-                sceVu0CopyVector(position, AddressOf(itemModelFrame, frame.posX));
+                sceVu0CopyVector(position, AddressOf(itemModelFrame, position));
                 CFrame_GetRotation(itemModelFrame, out);
                 CFrame_SetPosition(self->cashFrames[self->cashes[cashe]], position);
                 CFrame_SetRotation(self->cashFrames[self->cashes[cashe]], out->x, out->y, out->z);
@@ -2048,7 +2028,7 @@ namespace dc::game
             {
                 CTextureManager_ReloadTexture(TexManager, 0, self->cashes[cashe] + 56);
                 Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[cashe]);
-                sceVu0CopyVector(position, AddressOf(itemModelFrame, frame.posX));
+                sceVu0CopyVector(position, AddressOf(itemModelFrame, position));
                 CFrame_GetRotation(itemModelFrame, out);
                 CFrame_SetPosition(itemModelFrame, position);
                 CFrame_SetPosition(self->cashFrames[self->cashes[cashe]], position);
@@ -2062,7 +2042,7 @@ namespace dc::game
                 CTextureManager_ReloadTexture(TexManager, 0, self->cashes[cashe] + 56);
                 CFrame_DeleteReference(self->cashFrames[self->cashes[cashe]]);
                 Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[cashe]);
-                sceVu0CopyVector(position, AddressOf(itemModelFrame, frame.posX));
+                sceVu0CopyVector(position, AddressOf(itemModelFrame, position));
                 CFrame_GetRotation(itemModelFrame, out);
                 CFrame_SetPosition(self->cashFrames[self->cashes[cashe]], position);
                 CFrame_SetRotation(self->cashFrames[self->cashes[cashe]], out->x, out->y, out->z);
@@ -2205,29 +2185,23 @@ namespace dc::game
         MGSetGsZBUF(gsZbufReg);
         int pairFade = 0;
         int pairFade2;
-        for (;;)
+        for (; turn(pairFade < 32); pairFade++)
         {
-            if (pairFade >= 32)
-            {
-                MGSetGsALPHA(0);
-                MGSetGsZBUF(0);
-                return;
-            }
-            loopTurned();
             if (!pairFade)
                 pairFade2 = 31;
             else
                 pairFade2 = pairFade - 1;
             if (self->pairLive[pairFade] && self->pairLive[pairFade2] && MGRotTransPers(intVector, AddressOf(self, pairs[pairFade2]), 0) && MGRotTransPers(intVector2, self.address + (((pairFade2 << 1) + 1) << 4) + 16, 0) && MGRotTransPers(intVector3, AddressOf(self, pairs[pairFade]), 0) && MGRotTransPers(intVector4, self.address + (((pairFade << 1) + 1) << 4) + 16, 0))
             {
-                self->color0Alpha = fptoui(self->pairFades[pairFade2]);
-                self->color1Alpha = fptoui(self->pairFades[pairFade2]);
-                self->color2Alpha = fptoui(self->pairFades[pairFade]);
-                self->color3Alpha = fptoui(self->pairFades[pairFade]);
-                set3DColSprite(0, intVector, intVector3, intVector2, intVector4, AddressOf(self, gap510[0]), AddressOf(self, gap518[0]), AddressOf(self, gap514[0]), AddressOf(self, gap51C[0]));
+                self->color0[3] = fptoui(self->pairFades[pairFade2]);
+                self->color1[3] = fptoui(self->pairFades[pairFade2]);
+                self->color2[3] = fptoui(self->pairFades[pairFade]);
+                self->color3[3] = fptoui(self->pairFades[pairFade]);
+                set3DColSprite(0, intVector, intVector3, intVector2, intVector4, AddressOf(self, color0), AddressOf(self, color2), AddressOf(self, color1), AddressOf(self, color3));
             }
-            pairFade++;
         }
+        MGSetGsALPHA(0);
+        MGSetGsZBUF(0);
     }
 
     // CRandomItem::Draw(): it calls sceVu0CopyVector, sinf, BtSet3DCellModel.
@@ -2360,19 +2334,13 @@ namespace dc::game
     // CRandomItem::CheckID(): a leaf (no calls).
     DC_FUNCTION(0x1d72d0, "CheckID__11CRandomItemFv", int, CRandomItem_CheckID, (Pointer<CRandomItem> self))
     {
-        int kind = 0;
-        for (;;)
+        for (int kind = 0; turn(kind < 32); kind++)
         {
-            if (kind >= 32)
-            {
-                self->phase = 0.0f;
-                return -1;
-            }
-            loopTurned();
             if (self->kinds[kind] == -1)
                 return kind;
-            kind++;
         }
+        self->phase = 0.0f;
+        return -1;
     }
 
     // CRandomItem::CheckItemNo(int): a leaf (no calls).
@@ -2466,7 +2434,7 @@ namespace dc::game
         Frame<0xc0> frame;
         Pointer<FVector> vector(frame + 0xa0);
         Pointer<FVector> direction(frame + 0xb0);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         vector->y = 15.0f;
         Float spinAngle = self->spinAngle + 0.31415927f;
         self->spinAngle = spinAngle;
@@ -2577,15 +2545,8 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0xc0);
         for (int i = 0; turn(i < 10); i++)
             values[i] = 0;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < setting); i++)
         {
-            if (i >= setting)
-            {
-                CMonstorUnit_SetKey(self);
-                return;
-            }
-            loopTurned();
             int flag = 0;
             int i2 = 0;
             while (turn(!flag))
@@ -2639,8 +2600,8 @@ namespace dc::game
                     }
                 }
             }
-            i++;
         }
+        CMonstorUnit_SetKey(self);
     }
 
     // CMonstorUnit::AllBin2(): a leaf (no calls).
@@ -2741,7 +2702,7 @@ namespace dc::game
         int currentUnit = self->currentUnit;
         self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out);
         int currentUnit2 = self->currentUnit;
-        Float motionFrame = self->units[currentUnit2].charas[0].motionFrame;
+        Float motionFrame = self->units[currentUnit2].charas[0].motion.state.time;
         Float x = 50.0f;
         Float soundFar = 500.0f;
         if (self->slots[currentUnit2].half040 == 2)
@@ -2798,32 +2759,23 @@ namespace dc::game
     }
 
     // InitBee(CFrame *, int): it calls CFrame::GetFrameNum, printf, rand, fptosi.
-    DC_FUNCTION(0x1d9420, "InitBee__FP6CFramei", void, InitBee, (Pointer<CFrame> frame2, int a1))
+    DC_FUNCTION(0x1d9420, "InitBee__FP6CFramei", void, InitBee, (Pointer<CFrameVu1> frames, int a1))
     {
-        int frameNum = CFrame_GetFrameNum(frame2);
+        int frameNum = CFrame_GetFrameNum(frames);
         printf(0x29cf40 /* "bee num = %d\n" */, frameNum);
         for (int i = 0; turn(i < frameNum * a1); i++)
         {
             BeeTbl[i].frame = 6.0f * Float(rand()) / 2.1474836e+09f;
             BeeTbl[i].row = fptosi(2.0f * Float(rand()) / 2.1474836e+09f);
         }
-        int i = 0;
-        for (;;)
-        {
-            if (i >= frameNum)
-            {
-                printf(0x29cf50 /* "INIT BEE END!!\n" */);
-                return;
-            }
-            loopTurned();
-            *Pointer<uint16_t>(frame2.address + i * 624 + 176) = 0;
-            i++;
-        }
+        for (int i = 0; turn(i < frameNum); i++)
+            frames[i].attr.drawFlags = 0;
+        printf(0x29cf50 /* "INIT BEE END!!\n" */);
     }
 
     // DrawBee(CFrame *, int): it calls CFrame::GetFrameNum, MGSetGsZBUF, setAlphaFlag, CFrame::GetLWMatrix,
     // sceVu0InterVectorXYZ, fptosi, set3DCellModel, MGSetGsALPHA.
-    DC_FUNCTION(0x1d9590, "DrawBee__FP6CFramei", void, DrawBee, (Pointer<CFrame> frame2, int a1))
+    DC_FUNCTION(0x1d9590, "DrawBee__FP6CFramei", void, DrawBee, (Pointer<CFrameVu1> frames, int a1))
     {
         Frame<0x130> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x90);
@@ -2834,7 +2786,7 @@ namespace dc::game
         Pointer<GsZbufFields> gsZbufFields(frame + 0x120);
         Pointer<uint8_t> gsZbufReg(frame + 0x120);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x128);
-        int frameNum = CFrame_GetFrameNum(frame2);
+        int frameNum = CFrame_GetFrameNum(frames);
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
@@ -2845,18 +2797,10 @@ namespace dc::game
         gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
         setAlphaFlag(0, gsAlphaFields);
         int i = 0;
-        int i2 = 2;
-        for (;;)
+        for (int i2 = 2; turn(i2 < frameNum); i2++)
         {
-            if (i2 >= frameNum)
-            {
-                MGSetGsALPHA(0);
-                MGSetGsZBUF(0);
-                return;
-            }
-            loopTurned();
-            CFrame_GetLWMatrix(frame2.address + i2 * 624, lWMatrix);
-            CFrame_GetLWMatrix(Pointer<CFrame>(frame2.address + i2 * 624)->parent, lWMatrix2);
+            CFrame_GetLWMatrix(frames + i2, lWMatrix);
+            CFrame_GetLWMatrix(frames[i2].parent, lWMatrix2);
             for (int i3 = 0; turn(i3 < a1); i3++)
             {
                 sceVu0InterVectorXYZ(out, vector2, vector, 1.0f / Float(a1) * Float(i3));
@@ -2871,8 +2815,9 @@ namespace dc::game
                     BeeTbl[i].frame = 0.0f;
                 i++;
             }
-            i2++;
         }
+        MGSetGsALPHA(0);
+        MGSetGsZBUF(0);
     }
 
     // CMonstorUnit::DrawShadowMonstor(): it calls CFrame::SetPosition, CFrame::SetRotation, MGDrawShadowFast.
@@ -2940,7 +2885,7 @@ namespace dc::game
         Pointer<FVector> direction3(frame + 0x90);
         Pointer<FVector> vector3(frame + 0xa0);
         Pointer<FVector> vector4(frame + 0xb0);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int currentUnit = self->currentUnit;
         self->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(self, units[currentUnit]), out);
         int currentUnit2 = self->currentUnit;
@@ -3042,16 +2987,8 @@ namespace dc::game
     // CMonstorUnit::CleanViewMonstor(int): a leaf (no calls).
     DC_FUNCTION(0x1df9f0, "CleanViewMonstor__12CMonstorUnitFi", void, CMonstorUnit_CleanViewMonstor, (Pointer<CMonstorUnit> self, int uraDungeon))
     {
-        int slot = 0;
-        for (;;)
+        for (int slot = 0; turn(slot < 16); slot++)
         {
-            if (slot >= 16)
-            {
-                self->uraDungeon = uraDungeon;
-                self->liveCount = 0;
-                return;
-            }
-            loopTurned();
             self->slots[slot].state = -1;
             self->slots[slot].timer08 = 0;
             self->slots[slot].timer0C = 0;
@@ -3133,7 +3070,8 @@ namespace dc::game
             self->shots[slot].state = 0;
             self->shots2[slot].frame = nullptr;
             self->shots2[slot].state = 0;
-            slot++;
         }
+        self->uraDungeon = uraDungeon;
+        self->liveCount = 0;
     }
 }

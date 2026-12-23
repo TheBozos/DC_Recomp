@@ -37,15 +37,13 @@ namespace dc::game
         CCameraFollow_SetHeight(FCamera, 2.0f);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
         setbilinear(1);
-        copyBlock(AddressOf(titleInitFrame, fixedTextures[0]), 0x1ddbac0, 80, 16);
-        titleInitFrame->fixedTextures[6].value = *Pointer<uint32_t>(0x1ddbb10);
+        copyBytes(AddressOf(titleInitFrame, fixedTextures[0]), 0x1ddbac0, 84);
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_LoadTextureBlock3(TexManager, -1, AddressOf(titleInitFrame, fixedTextures[0]), w.readBuffer);
         LoadFileMenuData(0x1de0d58 /* "stayframe.img" */, w.readBuffer);
         CTextureManager_EnterFixTextureZ(TexManager, w.readBuffer);
         LoadFile(0x1de0d70 /* "titledat/title.pak" */, w.readBuffer, 0);
-        copyBlock(AddressOf(titleInitFrame, textures[0]), 0x1ddbb20, 160, 32);
-        *Pointer<uint64_t>(frame + 0x150) = *Pointer<uint64_t>(0x1ddbbc0);
+        copyBytes(AddressOf(titleInitFrame, textures[0]), 0x1ddbb20, 168);
         titleInitFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0d88 /* "bg.img" */, 0);
         titleInitFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0d90 /* "title.img" */, 0);
         titleInitFrame->textures[6].name = GetPackFile2(w.readBuffer, 0x1de0da0 /* "main.img" */, 0);
@@ -62,31 +60,30 @@ namespace dc::game
         position->z = -28.0f;
         CFrame_SetPosition(w.titleModel, position);
         CCharacter_LoadPackData(Cloud_2, w.readBuffer, 0x1de0e18 /* "cloud.cfg" */, MotionData, 0);
-        titleCloud().motionFrame = 100.0f;
-        titleCloud().motionSpeed = 0.1f;
-        titleCloud().stepMotion = 0;
-        titleCloud().lastMotion = 0;
-        titleCloud().word30C = 0;
+        titleCloud().motion.state.time = 100.0f;
+        titleCloud().motion.state.blendStep = 0.1f;
+        titleCloud().motion.state.motion = 0;
+        titleCloud().motion.state.motionPlaying = 0;
+        titleCloud().motion.state.blending = 0;
         titleCloud().motionNo = 0;
         CCharacter_SetPosition3(Cloud_2, 0.0f, 0.0f, -5.0f);
         CCharacter_LoadPackData(Logo, w.readBuffer, 0x1de0e28 /* "logo.cfg" */, MotionData, 0);
-        titleLogo().motionFrame = 1.0f;
-        titleLogo().motionSpeed = 0.1f;
-        titleLogo().stepMotion = 0;
-        titleLogo().lastMotion = 0;
-        titleLogo().word30C = 0;
+        titleLogo().motion.state.time = 1.0f;
+        titleLogo().motion.state.blendStep = 0.1f;
+        titleLogo().motion.state.motion = 0;
+        titleLogo().motion.state.motionPlaying = 0;
+        titleLogo().motion.state.blending = 0;
         titleLogo().motionNo = 0;
-        copyBlock(AddressOf(titleInitFrame, packNames[0]), 0x1ddbbd0, 32, 16);
-        titleInitFrame->packNames[8] = *Pointer<uint32_t>(0x1ddbbf0);
+        copyBytes(AddressOf(titleInitFrame, packNames[0]), 0x1ddbbd0 /* "logo_p1.cfg", "logo_p2.cfg", "logo_p3.cfg", "logo_p4.cfg", "logo_p5.cfg", "logo_p6.cfg", "logo_p7.cfg", "logo_p8.cfg", "logo_p9.cfg" */, 36);
         for (int packName = 0; turn(packName < 9); packName++)
         {
             Pointer<CCharacter> character2 = Spark + packName;
             CCharacter_LoadPackData(character2, w.readBuffer, titleInitFrame->packNames[packName], MotionData, 0);
-            Spark[packName].motionFrame = 1.0f;
-            Spark[packName].motionSpeed = 0.1f;
-            Spark[packName].stepMotion = 0;
-            Spark[packName].lastMotion = 0;
-            Spark[packName].word30C = 0;
+            Spark[packName].motion.state.time = 1.0f;
+            Spark[packName].motion.state.blendStep = 0.1f;
+            Spark[packName].motion.state.motion = 0;
+            Spark[packName].motion.state.motionPlaying = 0;
+            Spark[packName].motion.state.blending = 0;
             Spark[packName].motionNo = 0;
             CCharacter_SetPosition3(character2, 0.0f, 11.599f, -19.099f);
         }
@@ -152,9 +149,8 @@ namespace dc::game
                     CScFader_Skip(CFade);
                     w.titleMode = 3;
                 }
-                int titleLoopWait = w.titleLoopWait;
-                if (titleLoopWait < 100)
-                    w.titleLoopWait = titleLoopWait + 1;
+                if (w.titleLoopWait < 100)
+                    w.titleLoopWait = w.titleLoopWait + 1;
                 break;
             }
             case 1:
@@ -163,9 +159,8 @@ namespace dc::game
                 break;
             case 2:
             {
-                int titleStep = w.titleStep;
-                if (titleStep < 120)
-                    w.titleStep = titleStep + 1;
+                if (w.titleStep < 120)
+                    w.titleStep = w.titleStep + 1;
                 else
                     w.titleMode = 3;
                 if (CGamePad_Down(GamePad, 2048))
@@ -178,13 +173,13 @@ namespace dc::game
                 CSprite_Move(g_CSprite);
                 if (CGamePad_Down(GamePad, 2048))
                 {
-                    titleLogo().motionFrame = 116.0f;
+                    titleLogo().motion.state.time = 116.0f;
                     w.titleScene = 128;
                     titleSprite().timer = 700.0f;
                 }
                 if (titleSprite().timer > 100.0f)
                 {
-                    if (titleLogo().motionFrame < 116.0f)
+                    if (titleLogo().motion.state.time < 116.0f)
                     {
                         for (int i = 0; turn(i < 9); i++)
                             CCharacter_Step(Spark + i);
@@ -193,9 +188,8 @@ namespace dc::game
                     }
                     else
                     {
-                        int titleScene = w.titleScene;
-                        if (titleScene < 128)
-                            w.titleScene = titleScene + 1;
+                        if (w.titleScene < 128)
+                            w.titleScene = w.titleScene + 1;
                         else
                         {
                             w.titleSceneB = (w.titleSceneB + 2) & 127;
@@ -445,17 +439,16 @@ namespace dc::game
         Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x490);
         Pointer<GsTex0Reg> gsTex0Reg3(frame + 0x498);
         World &w = world();
-        *direction = *Pointer<FVector>(0x1ddbc00);
-        *direction2 = *Pointer<FVector>(0x1ddbc10);
-        *direction3 = *Pointer<FVector>(0x1ddbc20);
+        *direction = FVector{2.4578f, 9.9294f, -2.8074f, 0.0f};
+        *direction2 = FVector{4.6086f, -10.4028f, -0.8286f, 0.0f};
+        *direction3 = FVector{0.0f, 0.0f, -10.0f, 0.0f};
         copyBlock(color2, 0x1ddbc30, 64, 16);
-        *direction4 = *Pointer<FVector>(0x1ddbc70);
-        *direction5 = *Pointer<FVector>(0x1ddbc80);
-        *direction6 = *Pointer<FVector>(0x1ddbc90);
+        *direction4 = FVector{0.0f, 6.0f, -8.0f, 0.0f};
+        *direction5 = FVector{0.0f, 0.0f, 0.0f, 0.0f};
+        *direction6 = FVector{0.0f, 0.0f, 0.0f, 0.0f};
         copyBlock(color3, 0x1ddbca0, 64, 16);
-        *color4 = *Pointer<FVector>(0x1ddbce0);
-        int titleMode = w.titleMode;
-        if (titleMode && (titleMode != 6 || CCursol_GetSelect(g_CCursol)) && w.titleMode != 7)
+        *color4 = FVector{0.0f, 0.0f, 0.0f, 100.0f};
+        if (w.titleMode && (w.titleMode != 6 || CCursol_GetSelect(g_CCursol)) && w.titleMode != 7)
             color4->w = 128.0f;
         else
             color4->w = Float(CScFader_Get(CFade, 128));
@@ -465,8 +458,7 @@ namespace dc::game
         sceVu0Normalize(direction3, direction3);
         sceVu0NormalLightMatrix(light2, direction, direction2, direction3);
         MGSetPLight(light2, color2);
-        int titleMode2 = w.titleMode;
-        if (titleMode2 != 9 && titleMode2 != 14)
+        if (w.titleMode != 9 && w.titleMode != 14)
         {
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
             Float y = titleRot().y + 0.001f;
@@ -476,12 +468,10 @@ namespace dc::game
             CFrame_SetRotation(w.titleModel, titleRot().x, titleRot().y, titleRot().z);
             MGDraw(w.titleModel);
         }
-        int titleMode3 = w.titleMode;
-        if (titleMode3 != 9 && titleMode3 != 14)
+        if (w.titleMode != 9 && w.titleMode != 14)
         {
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 1);
-            int titleMode4 = w.titleMode;
-            if (titleMode4 && (titleMode4 != 6 || CCursol_GetSelect(g_CCursol)) && w.titleMode != 7)
+            if (w.titleMode && (w.titleMode != 6 || CCursol_GetSelect(g_CCursol)) && w.titleMode != 7)
                 color4->w = 100.0f;
             else
                 color4->w = Float(CScFader_Get(CFade, 100));
@@ -503,11 +493,10 @@ namespace dc::game
             {
                 intRect4->x = 1;
                 int n = i * 7;
-                int n2 = n * 3;
-                intRect4->y = n2 << 1;
+                intRect4->y = n * 6;
                 intRect4->w = 639;
                 intRect4->h = 45;
-                *intRect3 = {0, (n2 << 2) + 1, 640, 84};
+                *intRect3 = {0, n * 12 + 1, 640, 84};
                 int vif1Packet2 = GetVif1Packet();
                 set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x1de0e90 /* "frame_image" */, -1), intRect3, intRect4, 114);
             }
@@ -541,7 +530,7 @@ namespace dc::game
             sceVu0Normalize(direction6, direction6);
             sceVu0NormalLightMatrix(light3, direction4, direction5, direction6);
             MGSetPLight(light3, color3);
-            CLogo_Sparkdraw(g_CLogo, titleLogo().motionFrame);
+            CLogo_Sparkdraw(g_CLogo, titleLogo().motion.state.time);
             CLogo_Draw(g_CLogo);
             *intRect10 = {0, 0, 288, 170};
             *intRect9 = {0, 62, 288, 170};
@@ -693,15 +682,15 @@ namespace dc::game
         CObject_construct2(Cloud_2, 1.0f);
         titleCloud().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Cloud_2, texAnime), 0, 0);
-        game_construct_array(AddressOf(Cloud_2, gap420[0]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Cloud_2, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Cloud_2, motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Cloud_2, shadowMotions), 0x143610, 0, 128, 8);
         game_construct_array(AddressOf(Cloud_2, pointLights[0]), 0x156b60, 0, 48, 2);
         titleCloud().vtable->initialize(Cloud_2);
         CObject_construct2(Logo, 1.0f);
         titleLogo().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Logo, texAnime), 0, 0);
-        game_construct_array(AddressOf(Logo, gap420[0]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Logo, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Logo, motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Logo, shadowMotions), 0x143610, 0, 128, 8);
         game_construct_array(AddressOf(Logo, pointLights[0]), 0x156b60, 0, 48, 2);
         titleLogo().vtable->initialize(Logo);
         game_construct_array(Spark, 0x143530, 0, 4528, 9);
@@ -716,9 +705,8 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dd43d0, "Move__5CLogoFv", void, CLogo_Move, (Pointer<CLogo> self))
     {
         World &w = world();
-        int titleLogoAlpha = w.titleLogoAlpha;
-        if (titleLogoAlpha < 128)
-            w.titleLogoAlpha = titleLogoAlpha + 4;
+        if (w.titleLogoAlpha < 128)
+            w.titleLogoAlpha = w.titleLogoAlpha + 4;
         if (w.titleLogoAlpha < 65)
             return;
         CLogo_FadeOut(self);
@@ -727,19 +715,10 @@ namespace dc::game
     // CLogo::CLogo(): a leaf (no calls).
     DC_OVERLAY_FUNCTION(title, 0x1dd3e00, "__ct__5CLogoFv", void, CLogo_construct, (Pointer<CLogo> self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 9)
-            {
-                self->fadeFrame = 0;
-                *(self + 1).as<uint32_t>() = 0;
-                return;
-            }
-            loopTurned();
-            *Pointer<uint32_t>(self.address + i * 4) = 0;
-            i++;
-        }
+        for (int i = 0; turn(i < 9); i++)
+            self->alphas[i] = 0;
+        self->fadeFrame = 0;
+        self->word4C = 0;
     }
 
     // CLogo::Init(): it calls CFrame::SetPosition.
@@ -747,18 +726,18 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 9); i++)
         {
-            *Pointer<uint32_t>(self.address + i * 4) = 0;
-            *AddressOf(self, gap000[i * 4 + 36]).as<uint32_t>() = 40;
+            self->alphas[i] = 0;
+            self->glows[i] = 40;
         }
         self->fadeFrame = 0;
-        *(self + 1).as<uint32_t>() = 0;
-        *Pointer<uint32_t>(self.address + 80) = 0;
-        *Pointer<uint32_t>(self.address + 84) = 0x41599581;
-        *Pointer<uint32_t>(self.address + 88) = 0xc198cac1;
-        CFrame_SetPosition(titleLogo().rootFrame, self.address + 80);
-        titleLogo().motionFrame = 1.0f;
+        self->word4C = 0;
+        self->position.x = 0.0f;
+        self->position.y = 13.599f;
+        self->position.z = -19.099001f;
+        CFrame_SetPosition(titleLogo().rootFrame, AddressOf(self, position));
+        titleLogo().motion.state.time = 1.0f;
         for (int i = 0; turn(i < 9); i++)
-            Spark[i].motionFrame = 1.0f;
+            Spark[i].motion.state.time = 1.0f;
     }
 
     // CLogo::Fade(): a leaf (no calls).
@@ -772,9 +751,9 @@ namespace dc::game
         {
             if (i * 10 < self->fadeFrame)
             {
-                *Pointer<uint32_t>(self.address + i * 4) += 4;
-                if (int(*Pointer<uint32_t>(self.address + i * 4)) >= 129)
-                    *Pointer<uint32_t>(self.address + i * 4) = 128;
+                self->alphas[i] += 4;
+                if (self->alphas[i] > 128)
+                    self->alphas[i] = 128;
             }
         }
     }
@@ -784,9 +763,8 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 9); i++)
         {
-            int n = *Pointer<uint32_t>(self.address + i * 4);
-            if (n > 0)
-                *Pointer<uint32_t>(self.address + i * 4) = n - 4;
+            if (self->alphas[i] > 0)
+                self->alphas[i] -= 4;
         }
     }
 
@@ -795,7 +773,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> color2(frame + 0x20);
-        *color2 = *Pointer<FVector>(0x1ddbd10);
+        *color2 = FVector{0.0f, 0.0f, 0.0f, 120.0f};
         MGSetAmbient(color2);
         if (motionFrame > 1.0f && motionFrame < 41.0f)
             CCharacter_Draw(Spark);
@@ -808,16 +786,16 @@ namespace dc::game
         if (motionFrame > 40.0f && motionFrame < 80.0f)
             CCharacter_Draw(Spark + 4);
         if (motionFrame > 50.0f && motionFrame < 90.0f)
-            CCharacter_Draw(CWeaponElFx + 816);
+            CCharacter_Draw(Spark + 5);
         if (motionFrame > 60.0f && motionFrame < 100.0f)
-            CCharacter_Draw(CWeaponElFx + 5344);
+            CCharacter_Draw(Spark + 6);
         if (motionFrame > 70.0f && motionFrame < 110.0f)
-            CCharacter_Draw(MasekiEffect + 1936);
+            CCharacter_Draw(Spark + 7);
         if (motionFrame <= 80.0f)
             return;
         if (motionFrame >= 105.0f)
             return;
-        CCharacter_Draw(MasekiEffect + 6464);
+        CCharacter_Draw(Spark + 8);
     }
 
     // CLogo::Draw(): it calls CFrame::SearchFrame, MGSetAmbient, MGDraw.
@@ -826,17 +804,16 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<FVector> color2(frame + 0x50);
         Pointer<uint32_t> values(frame + 0x60);
-        *color2 = *Pointer<FVector>(0x1ddbd20);
+        *color2 = FVector{0.0f, 0.0f, 0.0f, 128.0f};
         for (int i = 0; turn(i < 9); i++)
         {
-            copyBlock(values, 0x1ddbd30, 32, 16);
-            values[8] = *Pointer<uint32_t>(0x1ddbd50);
+            copyBytes(values, 0x1ddbd30 /* "logo_D1", "logo_A1", "logo_R1", "logo_K1", "logo_C1", "logo_L1", "logo_O1", "logo_U1", "logo_D2" */, 36);
             Pointer<CFrame> frame2 = CFrame_SearchFrame(titleLogo().rootFrame, values[i]);
-            color2->w = Float(int(*Pointer<uint32_t>(self.address + i * 4)));
-            *AddressOf(self, gap000[i * 4 + 36]).as<uint32_t>() = 40;
-            color2->x = Float(int(*AddressOf(self, gap000[i * 4 + 36]).as<uint32_t>())) / 2.0f;
-            color2->y = Float(int(*AddressOf(self, gap000[i * 4 + 36]).as<uint32_t>())) / 4.0f;
-            color2->z = Float(int(*AddressOf(self, gap000[i * 4 + 36]).as<uint32_t>()));
+            color2->w = Float(self->alphas[i]);
+            self->glows[i] = 40;
+            color2->x = Float(self->glows[i]) / 2.0f;
+            color2->y = Float(self->glows[i]) / 4.0f;
+            color2->z = Float(self->glows[i]);
             MGSetAmbient(color2);
             MGDraw(frame2);
         }
@@ -845,39 +822,25 @@ namespace dc::game
     // CSprite::CSprite(): a leaf (no calls).
     DC_OVERLAY_FUNCTION(title, 0x1dd4420, "__ct__7CSpriteFv", void, CSprite_construct, (Pointer<CSprite> self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 12); i++)
         {
-            if (i >= 12)
-            {
-                self->heading = 2.57f;
-                self->started = 0;
-                return;
-            }
-            loopTurned();
-            *Pointer<uint32_t>(self.address + i * 4) = 0;
-            *Pointer<uint32_t>(self.address + i * 4 + 48) = 0x43160000;
-            i++;
+            AddressOf(self, trailX0)[i] = 0.0f;
+            AddressOf(self, trailY0)[i] = 150.0f;
         }
+        self->heading = 2.57f;
+        self->started = 0;
     }
 
     // CSprite::Init(): a leaf (no calls).
     DC_OVERLAY_FUNCTION(title, 0x1dd4470, "Init__7CSpriteFv", void, CSprite_Init, (Pointer<CSprite> self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 12); i++)
         {
-            if (i >= 12)
-            {
-                self->heading = 2.57f;
-                self->started = 0;
-                return;
-            }
-            loopTurned();
-            *Pointer<uint32_t>(self.address + i * 4) = 0;
-            *Pointer<uint32_t>(self.address + i * 4 + 48) = 0x43160000;
-            i++;
+            AddressOf(self, trailX0)[i] = 0.0f;
+            AddressOf(self, trailY0)[i] = 150.0f;
         }
+        self->heading = 2.57f;
+        self->started = 0;
     }
 
     // CSprite::Move(): it calls fptodp, atan2, dptofp, sin, dpmul, cos.
@@ -925,18 +888,17 @@ namespace dc::game
             f = 150.0f;
             f2 = 154.0f;
         }
-        uint64_t fptodp2 = fptodp(f - trailX0);
-        Float dptofp2 = dptofp(atan2(fptodp2, fptodp(f2 - self->trailY0)));
+        Float heading3 = Float(atan2(Double(f - trailX0), f2 - self->trailY0));
         Float heading = self->heading;
-        if (heading > dptofp2)
+        if (heading > heading3)
             self->heading = heading - 0.08f;
         Float heading2 = self->heading;
-        if (heading2 < dptofp2)
+        if (heading2 < heading3)
             self->heading = heading2 + 0.08f;
-        Float dptofp3 = dptofp(dpmul(0x401e000000000000, sin(fptodp(self->heading))));
-        self->trailX0 += dptofp3;
-        Float dptofp4 = dptofp(dpmul(0x401e000000000000, cos(fptodp(self->heading))));
-        self->trailY0 += dptofp4;
+        Float dx = Float(7.5 * sin(self->heading));
+        self->trailX0 += dx;
+        Float dy = Float(7.5 * cos(self->heading));
+        self->trailY0 += dy;
     }
 
     // CSprite::Draw(): it calls fptosi, GetVif1Packet, CTextureManager::GetTexture, rand, CScFader::Get, set2DSprite.
@@ -955,20 +917,17 @@ namespace dc::game
         Pointer<uint8_t> bytes2(frame + 0xf0);
         if (self->trailX0 >= 700.0f)
             return;
-        int n = *Pointer<uint8_t>(0x2a22dc);
-        *bytes.as<uint32_t>() = *Pointer<uint32_t>(0x2a22d8);
-        bytes[4] = n;
+        copyBytes(bytes, 0x2a22d8 /* 250, 60, 40, 20, 20 */, 5);
         for (int i = 0; turn(i < 5); i++)
         {
             *intRect2 = {0, 0, 64, 64};
-            int y = fptosi(asFloat(*Pointer<uint32_t>(i * 4 + self.address + 48)) - 16.0f);
-            Float x = asFloat(*Pointer<uint32_t>(self.address + i * 4));
+            int y = fptosi(AddressOf(self, trailY0)[i] - 16.0f);
+            Float x = AddressOf(self, trailX0)[i];
             fptosi(x);
             *intRect = {fptosi(x), y, 64, 64};
             int vif1Packet = GetVif1Packet();
             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0f08 /* "pat01" */, -1);
-            int n2 = rand();
-            set2DSprite3(vif1Packet, texture, intRect, intRect2, CScFader_Get(CFade, n2 % bytes[i]) & 255);
+            set2DSprite3(vif1Packet, texture, intRect, intRect2, CScFader_Get(CFade, rand() % bytes[i]) & 255);
         }
         *intRect4 = {0, 0, 32, 32};
         int n2 = rand();
@@ -989,8 +948,7 @@ namespace dc::game
             i3 -= 128;
         set2DSprite3(vif1Packet, texture, intRect3, intRect4, CScFader_Get(CFade, i3) & 255);
         *intRect6 = {0, 0, 32, 32};
-        int n5 = rand();
-        int y2 = fptosi(self->trailY0 + Float(n5 % 24) - 6.0f);
+        int y2 = fptosi(self->trailY0 + Float(rand() % 24) - 6.0f);
         int n6 = rand();
         int i4 = n6 & 15;
         if (n6 < 0 && i4)
@@ -1015,12 +973,12 @@ namespace dc::game
             int i7 = n8 & 15;
             if (n8 < 0 && i7)
                 i7 -= 16;
-            int y3 = fptosi(4.0f + (asFloat(*Pointer<uint32_t>(i6 * 4 + self.address + 48)) + Float(i7)));
+            int y3 = fptosi(4.0f + (AddressOf(self, trailY0)[i6] + Float(i7)));
             int n9 = rand();
             int i8 = n9 & 7;
             if (n9 < 0 && i8)
                 i8 -= 8;
-            intRect7->x = fptosi(8.0f + (asFloat(*Pointer<uint32_t>(self.address + i6 * 4)) - Float(i8)));
+            intRect7->x = fptosi(8.0f + (AddressOf(self, trailX0)[i6] - Float(i8)));
             intRect7->y = y3;
             intRect7->w = 8;
             intRect7->h = 8;

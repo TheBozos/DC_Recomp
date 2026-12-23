@@ -57,7 +57,7 @@ namespace dc::game
             sceVu0UnitMatrix(kParent);
             sceVu0UnitMatrix(kModel);
             sceVu0InversMatrix(kParentInverse, bone(list->frame).address + 0x10);
-            root->frame.attr.visualDirty = 1;
+            root->attr.visualDirty = 1;
             sceVu0UnitMatrix(modelOf(list->parentFrame));
             sceVu0UnitMatrix(parentOf(list->parentFrame));
         }
@@ -220,40 +220,40 @@ namespace dc::game
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF *): a frame tree's animation data
     // set up.
-    DC_FUNCTION(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", int, AnimeDataInit2, (Pointer<CFrame> frame2, Pointer<MotionType> motionType, Pointer<CDataAlloc2> dataAlloc2, Pointer<FrameInf> frameInf))
+    DC_FUNCTION(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", int, AnimeDataInit2, (Pointer<CFrameVu1> frames, Pointer<MotionType> motionType, Pointer<CDataAlloc2> dataAlloc2, Pointer<FrameInf> frameInf))
     {
         Frame<0xe0> frame;
         Pointer<FMatrix> matrix(frame + 0xa0);
         Pointer<MotionKeyList> wgtKeys = motionType->wgtKeys;
         int frame3 = -1;
-        int frameNum = CFrame_GetFrameNum(frame2);
+        int frameNum = CFrame_GetFrameNum(frames);
         for (int i = 0; turn(i < frameNum); i++)
         {
-            motionType = AddressOf(frame2, gap144[i * 624 + 140]).as<MotionType>();
+            motionType = AddressOf(frames + i, restMatrix).as<MotionType>();
             sceVu0CopyMatrix(AddressOf(frameInf + i, matrix), motionType);
-            frameInf[i].parent = int(*Pointer<uint32_t>(frame2.address + i * 624 + 272) - frame2.address) / 624;
+            frameInf[i].parent = int(frames[i].parent.address - frames.address) / 624;
         }
         while (turn(wgtKeys))
         {
             if (wgtKeys->kind != 200)
             {
                 int parentFrame = wgtKeys->parentFrame;
-                int n = *Pointer<uint32_t>(frame2.address + parentFrame * 624 + 272);
+                int n = frames[parentFrame].parent.address;
                 for (int i = 0; turn(uint32_t(i) < uint32_t(parentFrame)); i++)
                 {
-                    if (n == frame2.address + i * 624)
+                    if (n == (frames + i).address)
                         break;
                 }
                 int frame4 = wgtKeys->frame;
                 if (frame3 != frame4)
                 {
-                    int n2 = *Pointer<uint32_t>(frame2.address + frame4 * 624 + 272);
+                    int n2 = frames[frame4].parent.address;
                     for (int i = 0; turn(uint32_t(i) < uint32_t(frame4)); i++)
                     {
-                        if (n2 == frame2.address + i * 624)
+                        if (n2 == (frames + i).address)
                             break;
                     }
-                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2.address + frame4 * 624);
+                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frames + frame4);
                     if (visual)
                     {
                         Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
@@ -327,7 +327,7 @@ namespace dc::game
                 if (lookTarget)
                     LookAt2(motionState->lookFrame, lookTarget, motionState->lookConstraint);
                 else
-                    LookAt(motionState->lookFrame, AddressOf(motionState, gap030[0]), motionState->lookConstraint);
+                    LookAt(motionState->lookFrame, AddressOf(motionState, lookPoint), motionState->lookConstraint);
             }
             for (Pointer<MotionKeyList> wgtKeys = type->wgtKeys; turn(wgtKeys); wgtKeys = Pointer<MotionKeyList>(MotionProc2(frame2, type, inf, wgtKeys)))
             {
@@ -356,7 +356,7 @@ namespace dc::game
             if (lookTarget)
                 LookAt2(motionState->lookFrame, lookTarget, motionState->lookConstraint);
             else
-                LookAt(motionState->lookFrame, AddressOf(motionState, gap030[0]), motionState->lookConstraint);
+                LookAt(motionState->lookFrame, AddressOf(motionState, lookPoint), motionState->lookConstraint);
         }
         Pointer<MotionKeyList> wgtKeys = type->wgtKeys;
         while (turn(wgtKeys))
@@ -445,9 +445,9 @@ namespace dc::game
         Pointer<FVector> vector6(frame + 0x130);
         Pointer<FMatrix> matrix2(frame + 0x150);
         sceVu0UnitMatrix(lWMatrix);
-        CFrame_GetLWMatrix(frameVu1->frame.parent, lWMatrix);
+        CFrame_GetLWMatrix(frameVu1->parent, lWMatrix);
         sceVu0UnitMatrix(matrix);
-        sceVu0CopyMatrix(matrix, AddressOf(frameVu1, frame.gap144[140]));
+        sceVu0CopyMatrix(matrix, AddressOf(frameVu1, gap144[140]));
         if (lookConstraint == 2)
             sceVu0Normalize(direction, matrix);
         if (lookConstraint == 1)
@@ -515,8 +515,7 @@ namespace dc::game
         loadVector(ctx->vu0_vf[11], value2.address);
         int i2 = cpoly2;
         int i3 = a0;
-        int i4 = 0;
-        while (turn(i4 < cpolyCount))
+        for (int i4 = 0; turn(i4 < cpolyCount); i4++, i2 += 80)
         {
             VectorMaxMin2(vector, vector2, i2, i2 + 16, i2 + 32);
             loadVector(ctx->vu0_vf[12], vector.address);
@@ -530,8 +529,6 @@ namespace dc::game
                 i3 += 80;
                 i++;
             }
-            i4++;
-            i2 += 80;
         }
         return i;
     }

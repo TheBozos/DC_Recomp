@@ -39,13 +39,13 @@ namespace dc::game
         CScriptInterpreter_construct(bytes);
         CScriptInterpreter_SetScript(bytes, text, size);
         CScriptInterpreter_SetTAG(bytes, Command_4, 5);
-        do
+        for (;; loopTurned())
         {
             int nextTAG = CScriptInterpreter_GetNextTAG(bytes);
             if (nextTAG < 0)
                 return;
             callAt<void>(CommandExe_3[nextTAG], bytes2);
-        } while (turn(true));
+        }
     }
 
     // TEX_ANIME group on: the group the next data fill; the group's slot enabled or disabled.
@@ -243,13 +243,10 @@ namespace dc::game
         Pointer<CTexAnimeData> animeData = self->animeData;
         if (!animeData)
             return nullptr;
-        int animeDataCount = 0;
-        while (turn(animeDataCount < self->animeDataCount))
+        for (int animeDataCount = 0; turn(animeDataCount < self->animeDataCount); animeDataCount++, animeData++)
         {
             if (animeData->kind == -1)
                 return animeData.as<uint16_t>();
-            animeDataCount++;
-            animeData++;
         }
         return nullptr;
     }
@@ -334,7 +331,7 @@ namespace dc::game
                 Pointer<CTexAnimeData> current = self->current[frame2];
                 if (current && current->srcGroup == dstGroup && current->dstGroup == dstGroup)
                 {
-                    do
+                    for (;; loopTurned())
                     {
                         if (!current->kind)
                         {
@@ -427,7 +424,7 @@ namespace dc::game
                         if (!next)
                             break;
                         current = Pointer<CTexAnimeData>(next);
-                    } while (turn(true));
+                    }
                     if (!world().texAnimeStopped)
                         self->frames[frame2]++;
                     int duration = current->duration;

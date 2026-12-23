@@ -6,7 +6,8 @@ originals (decomp/README.md, "Verifying"): what the check cannot see in a routin
 - calls: a function of the game (functions.h) the routine calls and its original does not, or the other way round.
 - world: a member of the native world (world.h) the routine names whose old home the original never forms.
 - data: one of the game's own data (globals.h) the routine names and the original forms no address in it.
-- called less: fewer calls of a function than the original has (code written twice makes for more, never for fewer).
+- called less: fewer calls of a function than the original has (code written twice makes for more, never for fewer; two
+  cases of a switch joined into one make for fewer too).
 
 One line a finding, then the count of routines read; --where: the source's line first.
 """
@@ -16,6 +17,8 @@ import re
 import sys
 
 
+# The compiler's arithmetic on doubles and 64-bit integers: the Double type's operators here, not calls by name.
+ARITHMETIC = re.compile(r'(fptodp|dptofp|litodp|dptoli|dptoul|dp(add|sub|mul|div)|game_dpf\w+|game_fix\w+|game_float\w+)$')
 GP = 0x2A97F0  # the game's gp (main's mode, gp - 0x72BC, is 0x2A2534)
 
 
@@ -109,6 +112,8 @@ def main(src, gen, where):
                     found.append(f'{at}calls {a[3]}: {say(x)}, its original does not')
             for x, c in theirs.items():
                 if x not in ours:
+                    if ARITHMETIC.match(say(x)):
+                        continue
                     if x not in back and int(a[2], 16) < x < int(a[2], 16) + 0x10000:
                         continue  # (a jump inside it)
                     found.append(f'{at}calls {a[3]}: not {say(x)} ({x:#x})')

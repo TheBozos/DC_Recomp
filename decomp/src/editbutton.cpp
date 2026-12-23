@@ -149,7 +149,7 @@ namespace dc::game
             int y = fptosi(vector->y);
             int h = intRect->h;
             int y2 = y + 352 - h - 2;
-            int n3 = 128 - dptoli(dpdiv(dpmul(0x4060000000000000, fptodp(Float(int(30 - (world().drawOkFrames << 1))))), 0x403e000000000000));
+            int n3 = 128 - int(128.0 * Double(Float(int(30 - (world().drawOkFrames << 1)))) / 30.0);
             if (n3 > 0)
             {
                 *intRect3 = {x2, y2, w, h};
@@ -231,18 +231,18 @@ namespace dc::game
         if (!who)
             return;
         int entry = 0;
-        do
+        for (;; loopTurned())
         {
             int motion2 = motions[entry];
             if (motion2 < 0)
                 break;
             eb_motion->entries[entry].motion = motion2;
             entry++;
-        } while (turn(true));
+        }
         eb_motion->entries[entry].motion = -1;
         w.ebCharacter = who;
         int entry2 = 0;
-        do
+        for (;; loopTurned())
         {
             int motion2 = eb_motion->entries[entry2].motion;
             if (motion2 < 0)
@@ -264,7 +264,7 @@ namespace dc::game
             w.ebLength += frames;
             eb_motion->entries[entry2].frames = frames;
             entry2++;
-        } while (turn(true));
+        }
     }
 
     // void EBSetKey(float time, int button, int kind): a key (when fewer than 64) at the frame time falls on: the
@@ -312,14 +312,14 @@ namespace dc::game
         w.ebIntro = 0;
         w.ebEndWait = 0;
         init_draw_ok();
-        do
+        for (;; loopTurned())
         {
             if (!SndSPSeSyncBG())
             {
                 InitReadBG();
                 return;
             }
-        } while (turn(true));
+        }
     }
 
     // int EBIntroLoop(): 1 when no intro; else the wipe's two edges (0x1D18F60, 0x1D18F68) at 640 - x and x, x

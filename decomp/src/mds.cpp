@@ -66,48 +66,48 @@ namespace dc::game
         int n1_Alloc = CDataAlloc2_1_Alloc(alloc, uint32_t(frameCount * 624) >> 4);
         // new[] of count * 0x270 + 16 (the count first), in doublewords as the original computes it.
         uint64_t frameCount2 = uint64_t(file->frameCount);
-        Pointer<CFrame> game_construct_new_array2(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), kFrameCtor, 0, kFrameSize, frameCount2));
-        int frameCount3 = 0;
+        Pointer<CFrameVu1> frames(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), kFrameCtor, 0, kFrameSize, frameCount2));
+        int index = 0;
         for (;;)
         {
-            if (uint32_t(frameCount3) >= file->frameCount)
+            if (uint32_t(index) >= file->frameCount)
             {
                 w.mdsLoaded = 1;
-                return game_construct_new_array2.as<CFrameVu1>();
+                return frames;
             }
             loopTurned();
             Pointer<MdsFrameEntry> mdsFrameEntry = mdsHeader.as<MdsFrameEntry>();
             mdsHeader += 7;
-            if (memcmp(AddressOf(mdsFrameEntry, name[0]), 0x298da8 /* "func_" */, 5))
+            if (memcmp(AddressOf(mdsFrameEntry, name), 0x298da8 /* "func_" */, 5))
             {
-                Pointer<CFrame>(game_construct_new_array2.address + frameCount3 * 624)->vtable->initialize(game_construct_new_array2.address + frameCount3 * 624);
-                CFrame_SetScale2(game_construct_new_array2.address + frameCount3 * 624, 1.0f, 1.0f, 1.0f);
-                CFrame_SetRotation(game_construct_new_array2.address + frameCount3 * 624, 0.0f, 0.0f, 0.0f);
-                CFrame_SetPosition2(game_construct_new_array2.address + frameCount3 * 624, 0.0f, 0.0f, 0.0f);
+                frames[index].vtable->initialize(frames + index);
+                CFrame_SetScale2(frames + index, 1.0f, 1.0f, 1.0f);
+                CFrame_SetRotation(frames + index, 0.0f, 0.0f, 0.0f);
+                CFrame_SetPosition2(frames + index, 0.0f, 0.0f, 0.0f);
                 for (int i2 = 0; turn(i2 < 4); i2++)
                 {
                     for (int i3 = 0; turn(i3 < 4); i3++)
-                        *Pointer<uint32_t>(i2 * 4 + (i3 * 16 + (frame + 0)) + 176) = mdsFrameEntry->matrix[i2 + i3 * 4].bits;
+                        matrix.as<Float>()[i2 + i3 * 4] = mdsFrameEntry->matrix[i2 + i3 * 4];
                 }
-                strcpy(game_construct_new_array2.address + frameCount3 * 624 + 280, AddressOf(mdsFrameEntry, name[0]));
-                CFrame_SetTransMatrix(game_construct_new_array2.address + frameCount3 * 624, matrix);
-                SetFrameAttr(game_construct_new_array2.address + frameCount3 * 624, 0);
+                strcpy(AddressOf(frames + index, name), AddressOf(mdsFrameEntry, name));
+                CFrame_SetTransMatrix(frames + index, matrix);
+                SetFrameAttr(frames + index, 0);
                 int parent = mdsFrameEntry->parent;
                 if (parent < 0)
-                    CFrame_SetParent(game_construct_new_array2.address + frameCount3 * 624, 0);
+                    CFrame_SetParent(frames + index, 0);
                 else
-                    CFrame_SetParent(game_construct_new_array2.address + frameCount3 * 624, game_construct_new_array2.address + parent * 624);
+                    CFrame_SetParent(frames + index, frames + parent);
                 int model = mdsFrameEntry->model;
                 if (model)
                 {
-                    CreateBBox(game_construct_new_array2.address + frameCount3 * 624 + 16, file.address + model + Pointer<MdtHeader>(file.address + model)->vertexOffset, Pointer<MdtHeader>(file.address + model)->vertexCount);
-                    values2[0] = game_construct_new_array2.address + frameCount3 * 624 + 32;
-                    values2[1] = game_construct_new_array2.address + frameCount3 * 624 + 16;
+                    CreateBBox(AddressOf(frames + index, boxA), file.address + model + Pointer<MdtHeader>(file.address + model)->vertexOffset, Pointer<MdtHeader>(file.address + model)->vertexCount);
+                    values2[0] = AddressOf(frames + index, boxB).address;
+                    values2[1] = AddressOf(frames + index, boxA).address;
                     for (int i2 = 0; turn(i2 < 8); i2++)
                     {
-                        game_construct_new_array2->boxCorners[frameCount3 * 39 + i2].w = 1.0f;
+                        frames[index].boxCorners[i2].w = 1.0f;
                         for (uint32_t n = 0; n < 3; n++)
-                            *Pointer<uint32_t>(i2 * 16 + (game_construct_new_array2.address + frameCount3 * 624) + 48 + n * 4) = *Pointer<uint32_t>(values2[(uint64_t(i2) & (1 << n)) != 0] + n * 4);
+                            *Pointer<uint32_t>(AddressOf(frames + index, boxCorners[i2]).address + n * 4) = *Pointer<uint32_t>(values2[(uint64_t(i2) & (1 << n)) != 0] + n * 4);
                     }
                     values[0] = attr2;
                     Pointer<int> words(values[2]);
@@ -119,7 +119,7 @@ namespace dc::game
                             if (!n)
                                 break;
                             loopTurned();
-                            if (FrameNameComp(game_construct_new_array2.address + frameCount3 * 624 + 280, n))
+                            if (FrameNameComp(AddressOf(frames + index, name), n))
                             {
                                 attr2 = attr2 | 2 | 4;
                                 break;
@@ -136,7 +136,7 @@ namespace dc::game
                             if (!n)
                                 break;
                             loopTurned();
-                            if (FrameNameComp(game_construct_new_array2.address + frameCount3 * 624 + 280, n))
+                            if (FrameNameComp(AddressOf(frames + index, name), n))
                             {
                                 attr2 = attr2 | 2;
                                 break;
@@ -144,11 +144,11 @@ namespace dc::game
                             words2++;
                         }
                     }
-                    CFrameVu1_SetVisual(game_construct_new_array2.address + frameCount3 * 624, CreateVisual(file.address + mdsFrameEntry->model, alloc, attr2));
+                    CFrameVu1_SetVisual(frames + index, CreateVisual(file.address + mdsFrameEntry->model, alloc, attr2));
                     attr2 = values[0];
                 }
             }
-            frameCount3++;
+            index++;
         }
     }
 
@@ -298,9 +298,8 @@ namespace dc::game
                 if (i2 >= 1021)
                 {
                     printf(0x298db0 /* "shadow initialize failed\n" */, frame + 0x98, to, n4, from, n3);
-                    do
-                    {
-                    } while (turn(true));
+                    for (;;)
+                        loopTurned();
                 }
                 i += 36;
             }
@@ -344,7 +343,6 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<LoadCollisionFileFrame> loadCollisionFileFrame(frame + 0x0);
-        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FMatrix> matrix(frame + 0x80);
         Pointer<MdsHeader> mdsHeader2 = mdsHeader + 1;
         int frameCount = mdsHeader->frameCount;
@@ -352,41 +350,41 @@ namespace dc::game
             return 0;
         int n1_Alloc = CDataAlloc2_1_Alloc(dataAlloc, uint32_t(frameCount * 624) >> 4);
         uint64_t frameCount2 = uint64_t(mdsHeader->frameCount);
-        Pointer<CFrame> game_construct_new_array2(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), 0x12a260, 0, 624, frameCount2));
-        for (int frameCount3 = 0; turn(uint32_t(frameCount3) < mdsHeader->frameCount); frameCount3++)
+        Pointer<CFrameVu1> frames(game_construct_new_array(operator_new_array(int(frameCount2) * 624 + 16, n1_Alloc), 0x12a260, 0, 624, frameCount2));
+        for (int index = 0; turn(uint32_t(index) < mdsHeader->frameCount); index++)
         {
             Pointer<MdsFrameEntry> mdsFrameEntry = mdsHeader2.as<MdsFrameEntry>();
             mdsHeader2 += 7;
-            Pointer<CFrame>(game_construct_new_array2.address + frameCount3 * 624)->vtable->initialize(game_construct_new_array2.address + frameCount3 * 624);
+            frames[index].vtable->initialize(frames + index);
             for (int i = 0; turn(i < 4); i++)
             {
                 for (int i2 = 0; turn(i2 < 4); i2++)
-                    *Pointer<uint32_t>(i * 4 + (i2 * 16 + bytes.address) + 128) = mdsFrameEntry->matrix[i + i2 * 4].bits;
+                    matrix.as<Float>()[i + i2 * 4] = mdsFrameEntry->matrix[i + i2 * 4];
             }
-            strcpy(game_construct_new_array2.address + frameCount3 * 624 + 280, AddressOf(mdsFrameEntry, name[0]));
-            CFrame_SetTransMatrix(game_construct_new_array2.address + frameCount3 * 624, matrix);
+            strcpy(AddressOf(frames + index, name), AddressOf(mdsFrameEntry, name));
+            CFrame_SetTransMatrix(frames + index, matrix);
             int parent = mdsFrameEntry->parent;
             if (parent < 0)
-                CFrame_SetParent(game_construct_new_array2.address + frameCount3 * 624, 0);
+                CFrame_SetParent(frames + index, 0);
             else
-                CFrame_SetParent(game_construct_new_array2.address + frameCount3 * 624, game_construct_new_array2.address + parent * 624);
+                CFrame_SetParent(frames + index, frames + parent);
             int model = mdsFrameEntry->model;
             if (model)
             {
                 Pointer<MdtHeader> mdtHeader(mdsHeader.address + model);
-                CFrame_SetCollision(game_construct_new_array2.address + frameCount3 * 624, CreateCollisionMDT(mdtHeader, dataAlloc));
-                CreateBBox(game_construct_new_array2.address + frameCount3 * 624 + 16, mdtHeader.address + mdtHeader->vertexOffset, mdtHeader->vertexCount);
-                loadCollisionFileFrame->corners[0] = game_construct_new_array2.address + frameCount3 * 624 + 32;
-                loadCollisionFileFrame->corners[1] = game_construct_new_array2.address + frameCount3 * 624 + 16;
+                CFrame_SetCollision(frames + index, CreateCollisionMDT(mdtHeader, dataAlloc));
+                CreateBBox(AddressOf(frames + index, boxA), mdtHeader.address + mdtHeader->vertexOffset, mdtHeader->vertexCount);
+                loadCollisionFileFrame->corners[0] = AddressOf(frames + index, boxB).address;
+                loadCollisionFileFrame->corners[1] = AddressOf(frames + index, boxA).address;
                 for (int i = 0; turn(i < 8); i++)
                 {
-                    game_construct_new_array2->boxCorners[frameCount3 * 39 + i].w = 1.0f;
-                    game_construct_new_array2->boxCorners[frameCount3 * 39 + i].x = Pointer<FVector>(loadCollisionFileFrame->corners[i & 1])->x;
-                    game_construct_new_array2->boxCorners[frameCount3 * 39 + i].y = Pointer<FVector>(loadCollisionFileFrame->corners[(i & 2) != 0])->y;
-                    game_construct_new_array2->boxCorners[frameCount3 * 39 + i].z = Pointer<FVector>(loadCollisionFileFrame->corners[(i & 4) != 0])->z;
+                    frames[index].boxCorners[i].w = 1.0f;
+                    frames[index].boxCorners[i].x = Pointer<FVector>(loadCollisionFileFrame->corners[i & 1])->x;
+                    frames[index].boxCorners[i].y = Pointer<FVector>(loadCollisionFileFrame->corners[(i & 2) != 0])->y;
+                    frames[index].boxCorners[i].z = Pointer<FVector>(loadCollisionFileFrame->corners[(i & 4) != 0])->z;
                 }
             }
         }
-        return game_construct_new_array2.address;
+        return frames.address;
     }
 }

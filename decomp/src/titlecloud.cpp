@@ -68,7 +68,7 @@ namespace dc::game
         if (w.opPause)
             return;
         Float titleCloudSize2 = w.titleCloudSize;
-        if (game_dpflt(fptodp(titleCloudSize2), 0x3ff0000000000000))
+        if (Double(titleCloudSize2) < 1.0)
             w.titleCloudSize = 0.005f + titleCloudSize2;
         Float f = asFloat(*Pointer<uint32_t>(kFade));
         if (f >= 80.0f)

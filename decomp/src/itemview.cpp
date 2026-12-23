@@ -101,12 +101,12 @@ namespace dc::game
         itemViewTurn().y += rXf / 32.0f;
         for (int i = 0; turn(i < 3); i++)
         {
-            Float f = asFloat(menudebugrot[i]);
+            Float f = menudebugrot[i];
             if (f < -3.1415927f)
-                menudebugrot[i] = (f + 6.2831855f).bits;
-            Float f2 = asFloat(menudebugrot[i]);
+                menudebugrot[i] = (f + 6.2831855f);
+            Float f2 = menudebugrot[i];
             if (f2 > 3.1415927f)
-                menudebugrot[i] = (f2 - 6.2831855f).bits;
+                menudebugrot[i] = (f2 - 6.2831855f);
         }
         if (CGamePad_Down2(GamePad, 32))
             w.itemViewLoaded = 0;
@@ -114,18 +114,18 @@ namespace dc::game
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                Float f = asFloat(menudebugrscale[i]);
+                Float f = menudebugrscale[i];
                 if (f <= 5.0f)
-                    menudebugrscale[i] = (f + 0.1f).bits;
+                    menudebugrscale[i] = (f + 0.1f);
             }
         }
         if (CGamePad_On2(GamePad, 128))
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                Float f = asFloat(menudebugrscale[i]);
+                Float f = menudebugrscale[i];
                 if (0.1f < f)
-                    menudebugrscale[i] = (f - 0.1f).bits;
+                    menudebugrscale[i] = (f - 0.1f);
             }
         }
         CFrame_SetRotation(w.itemViewFrame, itemViewTurn().x, itemViewTurn().y, itemViewTurn().z);
@@ -198,15 +198,8 @@ namespace dc::game
         }
         if (!CGamePad_Down2(GamePad, 64))
             return n;
-        int item = 257;
-        for (;;)
+        for (int item = 257; turn(item < 377); item++)
         {
-            if (item >= 377)
-            {
-                ComMenuSePlay(1);
-                return n;
-            }
-            loopTurned();
             Pointer<WeaponData> weaponData = GetWeaponData(item);
             if (weaponData)
             {
@@ -214,8 +207,9 @@ namespace dc::game
                 if (statusFlags && statusFlags != 1)
                     CDngStatusData_GetItem(w.menuUserStatus, item, 0);
             }
-            item++;
         }
+        ComMenuSePlay(1);
+        return n;
     }
 
     // void DrawItemDataView(int item): the debug item view. The menu's texture block reloaded (0x1F or 0xC by the
@@ -241,11 +235,11 @@ namespace dc::game
             return;
         if (!w.itemViewLoaded)
         {
-            int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, gap01C[0]).address, 0x29f100 /* "-----ItemData View-----\n" */, bytes, AllMenuTextureDir);
+            int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, 0x29f100 /* "-----ItemData View-----\n" */, bytes, AllMenuTextureDir);
             itemViewFont().textLen += sprintf2;
-            int sprintf3 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, gap01C[0]).address, *ItemTemplete, n);
+            int sprintf3 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
             itemViewFont().textLen += sprintf3;
-            int sprintf4 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, gap01C[0]).address, ItemTemplete[1], value);
+            int sprintf4 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, ItemTemplete[1], value);
             itemViewFont().textLen += sprintf4;
             *value = 0;
         }
@@ -312,7 +306,7 @@ namespace dc::game
     DC_FUNCTION(0x22abc0, "GetDispVolumeForFloat__Ff", int, GetDispVolumeForFloat, (Float whp))
     {
         int n = fptosi(whp);
-        if (game_dpfgt(fptodp(whp - Float(n)), 0))
+        if (Double(whp - Float(n)) > 0.0)
             return n + 1;
         return n;
     }

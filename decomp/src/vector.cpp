@@ -66,13 +66,8 @@ namespace dc::game
                 i2 = callAt<int>(collision->vtable[7], collision, a1, vector12, vector10, vector9, vector11);
                 i = a1;
                 pre_trance_normal(lWMatrix);
-                int i3 = 0;
-                while (turn(i3 < i2))
-                {
+                for (int i3 = 0; turn(i3 < i2); i3++, i += 80)
                     trance_normal(i, i + 16, i + 32, i + 48);
-                    i3++;
-                    i += 80;
-                }
             }
             if (!(self->collisionFlags.address & 2))
             {

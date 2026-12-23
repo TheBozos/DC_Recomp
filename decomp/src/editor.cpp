@@ -139,28 +139,22 @@ namespace dc::game
             return 0;
         }
         editEffectInfo->mapFlag = editPartFunction->mapFlag;
-        if (editPartFunction->frameName)
-            strcpy(editEffectInfo, AddressOf(editPartFunction, frameName));
+        if (editPartFunction->frameName[0])
+            strcpy(AddressOf(editEffectInfo, name), AddressOf(editPartFunction, frameName));
         else
-            strcpy(editEffectInfo, AddressOf(frame2, name));
+            strcpy(AddressOf(editEffectInfo, name), AddressOf(frame2, name));
         editEffectInfo->hourFrom = ConvertTime(editPartFunction->hourFrom);
         editEffectInfo->hourTo = ConvertTime(editPartFunction->hourTo);
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-            {
-                editEffectInfo->posW = 0x3f800000;
-                InitEditEffect(frame2, editEffectInfo);
-                return 1;
-            }
-            loopTurned();
-            *AddressOf(editEffectInfo, gap024[i * 4 + 12]).as<uint32_t>() = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 64);
-            *Pointer<uint32_t>(i * 4 + editEffectInfo.address + 64) = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 80);
-            *Pointer<uint32_t>(i * 4 + editEffectInfo.address + 80) = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 96);
-            *Pointer<uint32_t>(i * 4 + editEffectInfo.address + 96) = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 112);
-            i++;
+            AddressOf(editEffectInfo, position).as<int>()[i] = AddressOf(editPartFunction, point).as<int>()[i];
+            AddressOf(editEffectInfo, direction).as<int>()[i] = AddressOf(editPartFunction, dir).as<int>()[i];
+            AddressOf(editEffectInfo, scale).as<int>()[i] = AddressOf(editPartFunction, low).as<int>()[i];
+            AddressOf(editEffectInfo, params).as<int>()[i] = AddressOf(editPartFunction, params).as<int>()[i];
         }
+        editEffectInfo->position.w = 1.0f;
+        InitEditEffect(frame2, editEffectInfo);
+        return 1;
     }
 
     // EditEffectStep(): it calls CFireOmni::FireStep, CCandleEffect::Step, CTextureManager::GetTexture,

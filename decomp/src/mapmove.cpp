@@ -167,9 +167,7 @@ namespace dc::game
                     n = townMaps;
             }
         }
-        int n2 = int16_t(*Pointer<uint16_t>(0x2a20cc));
-        values[22] = *Pointer<uint32_t>(0x2a20c8);
-        *Pointer<uint16_t>(frame + 0x88 + 4) = n2;
+        copyBytes(values + 22, 0x2a20c8 /* 0, 1, 2, 3, 4, 5 */, 6);
         for (int i = 1; turn(i < 6); i++)
         {
             if (CSaveData_QuestDungeon(w.menuSaveData, i, 0))
@@ -271,9 +269,7 @@ namespace dc::game
                         case 0:
                         {
                             int escapeDungeonMode = EscapeDungeonMode();
-                            int n = int16_t(*Pointer<uint16_t>(0x2a20bc));
-                            *values.as<uint32_t>() = *Pointer<uint32_t>(0x2a20b8);
-                            values[2] = n;
+                            copyBytes(values, 0x2a20b8 /* 305, 304, 303 */, 6);
                             mesId = int16_t(values[escapeDungeonMode]);
                             break;
                         }
@@ -648,8 +644,7 @@ namespace dc::game
         {
             GetMenuLangFlag();
             f2 = Float(ClsMes_GetMesWidth_system(CommonMenuMes3, commonMenuMes3().textVars[0]));
-            uint64_t litodp2 = litodp(x);
-            commonMenuMes3().x = dptoli(dpsub(litodp2, dpdiv(fptodp(f2), 0x4000000000000000)));
+            commonMenuMes3().x = int(Double(x) - Double(f2) / 2.0);
             commonMenuMes3().y = y - 34;
         }
         int x3 = fptosi(world().sysCur.x);
@@ -971,11 +966,11 @@ namespace dc::game
         int n4 = a0 & 4;
         if (n4)
             f -= 1.0f;
-        Float dptofp2 = dptofp(sqrt(fptodp(f * f + f2 * f2)));
-        if (0.0f != dptofp2)
-            f /= dptofp2;
-        if (0.0f != dptofp2)
-            f2 /= dptofp2;
+        Float length2 = Float(sqrt(f * f + f2 * f2));
+        if (0.0f != length2)
+            f /= length2;
+        if (0.0f != length2)
+            f2 /= length2;
         for (int place = 0; turn(place < 16); place++)
         {
             mapJumpCompare[place].place = place;
@@ -988,13 +983,13 @@ namespace dc::game
             int dx = mapJumpCompare[place].dx;
             int dy = mapJumpCompare[place].dy;
             mapJumpCompare[place].distance2 = dx * dx + dy * dy;
-            Float dptofp3 = dptofp(sqrt(litodp(mapJumpCompare[place].distance2)));
+            Float length = Float(sqrt(Double(mapJumpCompare[place].distance2)));
             Float dx2 = Float(mapJumpCompare[place].dx);
             Float dy2 = Float(mapJumpCompare[place].dy);
-            if (0.0f != dptofp3)
+            if (0.0f != length)
             {
-                dx2 /= dptofp3;
-                dy2 /= dptofp3;
+                dx2 /= length;
+                dy2 /= length;
             }
             mapJumpCompare[place].score = dx2 * f + dy2 * f2;
         }

@@ -117,9 +117,7 @@ namespace dc::game
         w.dunMainChara = charaMain().rootFrame.address;
         if (chara2 == 5)
         {
-            uint64_t n = *Pointer<uint64_t>(0x1dc2830 /* "F" */);
-            *values.as<Quad>() = *Pointer<Quad>(0x1dc2820);
-            *Pointer<uint64_t>(values.address + 16) = n;
+            copyBytes(values, 0x1dc2820 /* 0, 70, 0, 0, 70, 0 */, 24);
             int packFile = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, packFile3);
             int n2 = charaModelBuffer().base + (charaModelBuffer().used << 4);
             memcpy(n2, packFile, *packFile3);

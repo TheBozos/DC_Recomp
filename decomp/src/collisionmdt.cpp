@@ -16,51 +16,44 @@ namespace dc::game
     using namespace decomp;
 
     // int CCollisionMDT::PickUpNearPoly(CCPoly *, float *, float): the polygons within a radius of a point gathered.
-    DC_FUNCTION(0x125540, "PickUpNearPoly__13CCollisionMDTFP6CCPolyPff", int, CCollisionMDT_PickUpNearPoly3, (Pointer<CCollisionMDT> self, int a1, Pointer<FVector> vector, Float a3))
+    DC_FUNCTION(0x125540, "PickUpNearPoly__13CCollisionMDTFP6CCPolyPff", int, CCollisionMDT_PickUpNearPoly3, (Pointer<CCollisionMDT> self, Pointer<CollisionPoly> poly, Pointer<FVector> center, Float radius))
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector2(frame + 0x10);
-        Pointer<FVector> vector3(frame + 0x20);
-        int i = a1;
-        int i2 = 0;
-        Float x = vector->x;
-        Float f = x + a3;
-        Float y = vector->y;
-        Float f2 = y + a3;
-        Float z = vector->z;
-        Float f3 = z + a3;
-        Float f4 = x - a3;
-        Float f5 = y - a3;
-        Float f6 = z - a3;
+        Pointer<FVector> polyMax(frame + 0x10);
+        Pointer<FVector> polyMin(frame + 0x20);
+        int picked = 0;
+        Float maxX = center->x + radius;
+        Float maxY = center->y + radius;
+        Float maxZ = center->z + radius;
+        Float minX = center->x - radius;
+        Float minY = center->y - radius;
+        Float minZ = center->z - radius;
         Pointer<MdtHeader> mdtData = self->mdtData;
-        int vertexOffset = mdtData->vertexOffset;
-        int polygonOffset = mdtData->polygonOffset;
-        Pointer<int> words(mdtData.address + polygonOffset + 24);
-        for (int i3 = 0; turn(uint32_t(i3) < *Pointer<uint32_t>(mdtData.address + polygonOffset + 20)); i3++)
+        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
+        for (int i3 = 0; turn(uint32_t(i3) < triangles->count); i3++)
         {
-            *Pointer<Quad>(i) = *Pointer<Quad>(mdtData.address + vertexOffset + (*words << 4));
-            *Pointer<Quad>(i + 16) = *Pointer<Quad>(mdtData.address + vertexOffset + (words[1] << 4));
-            *Pointer<Quad>(i + 32) = *Pointer<Quad>(mdtData.address + vertexOffset + (words[2] << 4));
-            words += 5;
-            int n = i + 16;
-            int n2 = i + 32;
-            vu_maxmin3(vector2, vector3, i, n, n2);
-            if (f4 <= vector2->x && f5 <= vector2->y && f6 <= vector2->z && f >= vector3->x && f2 >= vector3->y && f3 >= vector3->z)
+            for (int corner = 0; corner < 3; corner++)
+                poly->vertices[corner] = vertices[triangle->corners[corner]];
+            triangle++;
+            vu_maxmin3(polyMax, polyMin, AddressOf(poly, vertices[0]), AddressOf(poly, vertices[1]), AddressOf(poly, vertices[2]));
+            if (minX <= polyMax->x && minY <= polyMax->y && minZ <= polyMax->z && maxX >= polyMin->x && maxY >= polyMin->y && maxZ >= polyMin->z)
             {
-                vu_normal(i + 48, i, n, n2);
-                i += 80;
-                i2++;
+                vu_normal(AddressOf(poly, normal), AddressOf(poly, vertices[0]), AddressOf(poly, vertices[1]), AddressOf(poly, vertices[2]));
+                poly++;
+                picked++;
             }
         }
-        return i2;
+        return picked;
     }
 
     // int CCollisionMDT::PickUpNearPoly(CCPoly *, const CBoxVu0 &): the polygons a box reaches gathered.
-    DC_FUNCTION(0x1256c0, "PickUpNearPoly__13CCollisionMDTFP6CCPolyRC7CBoxVu0", int, CCollisionMDT_PickUpNearPoly2, (Pointer<CCollisionMDT> self, Pointer<Float> out, Pointer<BoxCorners> boxCorners))
+    DC_FUNCTION(0x1256c0, "PickUpNearPoly__13CCollisionMDTFP6CCPolyRC7CBoxVu0", int, CCollisionMDT_PickUpNearPoly2, (Pointer<CCollisionMDT> self, Pointer<CollisionPoly> out, Pointer<BoxCorners> boxCorners))
     {
         Frame<0x20> frame;
-        Pointer<uint32_t> values(frame + 0x0);
-        Pointer<uint32_t> values2(frame + 0x10);
+        Pointer<Float> values(frame + 0x0);
+        Pointer<Float> values2(frame + 0x10);
         R5900Context *ctx = g_machine.ctx;
         if (boxCorners->minX > self->bbox.maxX)
             return 0;
@@ -76,61 +69,47 @@ namespace dc::game
         if (boxCorners->maxZ < self->bbox.minZ)
             return 0;
         int i = 0;
-        values[0] = maxX.bits;
-        values[1] = boxCorners->maxY.bits;
-        values[2] = boxCorners->maxZ.bits;
-        values2[0] = boxCorners->minX.bits;
-        values2[1] = boxCorners->minY.bits;
-        values2[2] = boxCorners->minZ.bits;
+        values[0] = maxX;
+        values[1] = boxCorners->maxY;
+        values[2] = boxCorners->maxZ;
+        values2[0] = boxCorners->minX;
+        values2[1] = boxCorners->minY;
+        values2[2] = boxCorners->minZ;
         loadVector(ctx->vu0_vf[10], values.address);
         loadVector(ctx->vu0_vf[11], values2.address);
-        Pointer<Float> polyList = self->polyList;
-        int polyCount = 0;
-        while (turn(polyCount < self->polyCount))
+        Pointer<CollisionPolyBox> polyBox = self->polyList;
+        for (int polyCount = 0; turn(polyCount < self->polyCount); polyCount++, polyBox++)
         {
-            loadVector(ctx->vu0_vf[12], int((polyList + 20).address));
-            loadVector(ctx->vu0_vf[13], int((polyList + 24).address));
+            loadVector(ctx->vu0_vf[12], int(AddressOf(polyBox, box.maxX).address));
+            loadVector(ctx->vu0_vf[13], int(AddressOf(polyBox, box.minX).address));
             vu0::writeControl(ctx, g_machine.rt, 16, 0);
             vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[10], ctx->vu0_vf[13], 14);
             vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[12], ctx->vu0_vf[11], 14);
             if (!(vu0::readControl(ctx, g_machine.rt, 16) & 192))
             {
-                *out.as<Quad>() = *polyList.as<Quad>();
-                *(out + 4).as<Quad>() = *(polyList + 4).as<Quad>();
-                *(out + 8).as<Quad>() = *(polyList + 8).as<Quad>();
-                Float f = polyList[17];
-                Float f2 = polyList[18];
-                Float f3 = polyList[19];
-                out[16] = polyList[16];
-                out[17] = f;
-                out[18] = f2;
-                out[19] = f3;
-                *(out + 12).as<Quad>() = *(polyList + 12).as<Quad>();
-                out += 20;
+                *out = polyBox->poly;
+                out++;
                 i++;
             }
-            polyCount++;
-            polyList += 28;
         }
         return i;
     }
 
     // int CCollisionMDT::PickUpNearPoly(CCPoly *): all the model's polygons gathered.
-    DC_FUNCTION(0x1258b0, "PickUpNearPoly__13CCollisionMDTFP6CCPoly", int, CCollisionMDT_PickUpNearPoly, (Pointer<CCollisionMDT> self, int a1))
+    DC_FUNCTION(0x1258b0, "PickUpNearPoly__13CCollisionMDTFP6CCPoly", int, CCollisionMDT_PickUpNearPoly, (Pointer<CCollisionMDT> self, Pointer<CollisionPoly> poly))
     {
         int i = 0;
         Pointer<MdtHeader> mdtData = self->mdtData;
-        int vertexOffset = mdtData->vertexOffset;
-        int polygonOffset = mdtData->polygonOffset;
-        Pointer<int> words(mdtData.address + polygonOffset + 24);
-        for (int i2 = 0; turn(uint32_t(i2) < *Pointer<uint32_t>(mdtData.address + polygonOffset + 20)); i2++)
+        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
+        for (int i2 = 0; turn(uint32_t(i2) < triangles->count); i2++)
         {
-            *Pointer<Quad>(a1) = *Pointer<Quad>(mdtData.address + vertexOffset + (*words << 4));
-            *Pointer<Quad>(a1 + 16) = *Pointer<Quad>(mdtData.address + vertexOffset + (words[1] << 4));
-            *Pointer<Quad>(a1 + 32) = *Pointer<Quad>(mdtData.address + vertexOffset + (words[2] << 4));
-            words += 5;
-            vu_normal(a1 + 48, a1, a1 + 16, a1 + 32);
-            a1 += 80;
+            for (int corner = 0; corner < 3; corner++)
+                poly->vertices[corner] = vertices[triangle->corners[corner]];
+            triangle++;
+            vu_normal(AddressOf(poly, normal), AddressOf(poly, vertices[0]), AddressOf(poly, vertices[1]), AddressOf(poly, vertices[2]));
+            poly++;
             i++;
         }
         return i;
@@ -151,16 +130,16 @@ namespace dc::game
         Pointer<FVector> vector4(frame + 0x120);
         int flag = 0;
         Pointer<MdtHeader> mdtData = self->mdtData;
-        int vertexOffset = mdtData->vertexOffset;
-        int polygonOffset = mdtData->polygonOffset;
-        Pointer<int> words(mdtData.address + polygonOffset + 24);
+        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
         Float f = 0;
-        for (int i = 0; turn(uint32_t(i) < *Pointer<uint32_t>(mdtData.address + polygonOffset + 20)); i++)
+        for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
         {
-            *a = *Pointer<FVector>(mdtData.address + vertexOffset + (*words << 4));
-            *b = *Pointer<FVector>(mdtData.address + vertexOffset + (words[1] << 4));
-            *c = *Pointer<FVector>(mdtData.address + vertexOffset + (words[2] << 4));
-            words += 5;
+            *a = vertices[triangle->corners[0]];
+            *b = vertices[triangle->corners[1]];
+            *c = vertices[triangle->corners[2]];
+            triangle++;
             vu_maxmin3(vector3, vector4, a, b, c);
             Float x = vector->x;
             Float x2 = vector4->x;

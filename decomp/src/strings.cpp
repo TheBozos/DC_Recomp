@@ -55,7 +55,7 @@ namespace dc::game
 
     DC_FUNCTION(0x13eef0, "search_tree__FP9NAME_TREEPc", Pointer<NameTree>, search_tree, (Pointer<NameTree> nameTree, Pointer<char> a1))
     {
-        if (!strcasecmp(*nameTree.as<uint32_t>(), a1))
+        if (!strcasecmp(nameTree->name, a1))
             return nameTree;
         for (Pointer<NameTree> firstChild = nameTree->firstChild; turn(firstChild); firstChild = firstChild->next)
         {
@@ -72,12 +72,10 @@ namespace dc::game
         ReadBG();
         Pointer<int> words = bg_read_info.as<int>();
         int i = 0;
-        while (turn(i < 32))
+        for (; turn(i < 32); i++, words += 39)
         {
             if (*words && (!words[1] || !words[2]))
                 break;
-            i++;
-            words += 39;
         }
         if (i == 32)
             return 0;

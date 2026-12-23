@@ -47,13 +47,13 @@ namespace dc::game
             EdSetLightParam(w.editNowTime, w.edDrawSwitches[3], w.editMapList, w.edSky5Frame);
         else
         {
-            MGSetPLight(AddressOf(g_EdEventInfo, gap324[12]), AddressOf(g_EdEventInfo, gap324[76]));
-            MGSetAmbient(AddressOf(g_EdEventInfo, ambientR));
+            MGSetPLight(AddressOf(g_EdEventInfo, lights), AddressOf(g_EdEventInfo, lights.colors[0]));
+            MGSetAmbient(AddressOf(g_EdEventInfo, lights.ambient));
         }
         CEditGround_StepWater(w.editGround);
         sceVu0CopyVector(vector, AddressOf(w.editMapList, wind));
-        if (edEventInfo().windW > 0.0f)
-            sceVu0CopyVector(vector, AddressOf(g_EdEventInfo, windX));
+        if (edEventInfo().wind.w > 0.0f)
+            sceVu0CopyVector(vector, AddressOf(g_EdEventInfo, wind));
         Float lXf = CGamePad_GetLXf2(GamePad);
         Float lYf = CGamePad_GetLYf2(GamePad);
         Float angle2 = CCameraFollow_GetAngle(MainCamera);
@@ -68,11 +68,10 @@ namespace dc::game
         CWind_SetDir(EdWind, dir);
         CWind_SetVelocity(EdWind, vector->w);
         CWind_Step(EdWind);
-        w.edChara->chara.clothWind = kWind;
+        w.edChara->clothWind = kWind;
         for (int i = 0; turn(i < 4); i++)
         {
-            Pointer<CCharacter> edVillagers = w.edVillagers;
-            callAt<void>(edVillagers[i].vtable->step, edVillagers + i);
+            callAt<void>(w.edVillagers[i].vtable->step, w.edVillagers + i);
         }
         int objAnime = 0;
         for (;;)
@@ -90,10 +89,9 @@ namespace dc::game
         int flag = 1;
         int edGetTime = EdGetTime(w.editNowTime);
         Float nowTime2 = CSaveData_GetNowTime(w.saveDataPtr);
-        Float editNowTime = w.editNowTime;
-        if (editNowTime != nowTime2)
+        if (w.editNowTime != nowTime2)
             flag = 0;
-        CSaveData_SetNowTime(w.saveDataPtr, editNowTime);
+        CSaveData_SetNowTime(w.saveDataPtr, w.editNowTime);
         if (!w.editModeDayOnStarted)
         {
             w.editModeDayOn = 1;
@@ -164,12 +162,8 @@ namespace dc::game
             on = 2;
             on2 = 1;
         }
-        int n2 = *Pointer<int16_t>(0x269468);
-        copyBytes(name, 0x269460 /* "win1" */, 8);
-        *Pointer<uint16_t>(name.address + 8) = n2;
-        int n3 = *Pointer<int16_t>(0x269478);
-        copyBytes(name2, 0x269470 /* "win2" */, 8);
-        *Pointer<uint16_t>(name2.address + 8) = n3;
+        copyBytes(name, 0x269460 /* "win1" */, 10);
+        copyBytes(name2, 0x269470 /* "win2" */, 10);
         for (int i = 0; turn(i < 4); i++)
         {
             Pointer<CFrame> frame2 = w.edBuildParts->frames[i + w.editModeWindow * 168];
@@ -191,7 +185,7 @@ namespace dc::game
             if (w.editModeTimed >= w.editMapList->objTimerCount)
                 w.editModeTimed = 0;
             int editModeTimed = w.editModeTimed;
-            if (editMapList[editModeTimed].name)
+            if (editMapList[editModeTimed].name[0])
             {
                 int drawFlags = 1;
                 Float editNowTime2 = w.editNowTime;
@@ -262,9 +256,8 @@ namespace dc::game
         } while (n < 3);
         CTextureManager_LoadTextureBlock2(TexManager, -1, bytes);
         copyBlock(file, 0x269540 /* "gedit/system/esys.pak" */, 64, 16);
-        int languageCode = w.languageCode;
-        if (languageCode > 0)
-            sprintf(file, 0x29aeb0 /* "gedit/system/esys_%d.pak" */, languageCode);
+        if (w.languageCode > 0)
+            sprintf(file, 0x29aeb0 /* "gedit/system/esys_%d.pak" */, w.languageCode);
         LoadFile(file, w.readBuffer, 0);
         wait_now_loading_vsync();
         CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, 0x29aed0 /* "e01t02.img" */, 0), -1, 0, 0);
@@ -292,20 +285,18 @@ namespace dc::game
         CFrameAttr_construct(frameAttributes2);
         frameAttributes2->scissor = 0;
         frameAttributes2->renderByte = 1;
-        Pointer<CFrame> edIbox0Model = w.edIbox0Model;
-        if (edIbox0Model)
-            CFrame_SetAttr(edIbox0Model, frameAttributes2, 1, 68);
-        Pointer<CFrame> edIbox1Model = w.edIbox1Model;
-        if (edIbox1Model)
-            CFrame_SetAttr(edIbox1Model, frameAttributes2, 1, 68);
-        systemEffect().texture = CTextureManager_GetTexture2(TexManager, 0x29af68 /* "s_ef01" */, -1).address;
+        if (w.edIbox0Model)
+            CFrame_SetAttr(w.edIbox0Model, frameAttributes2, 1, 68);
+        if (w.edIbox1Model)
+            CFrame_SetAttr(w.edIbox1Model, frameAttributes2, 1, 68);
+        systemEffect().exclamation.texture = CTextureManager_GetTexture2(TexManager, 0x29af68 /* "s_ef01" */, -1).address;
         values2[0] = 0;
         values2[1] = 0;
         values2[2] = 32;
         values2[3] = 32;
-        *AddressOf(g_SystemEffect, gap01C[4]).as<Quad>() = *values2.as<Quad>();
-        systemEffect().alphaBlend = 1;
-        systemEffect().zMask = 1;
+        *AddressOf(g_SystemEffect, exclamation.texRectX).as<Quad>() = *values2.as<Quad>();
+        systemEffect().exclamation.alphaBlend = 1;
+        systemEffect().exclamation.zBuffer = 1;
         GetEditDataDir(editDataDir);
         strcat(editDataDir, 0x29af70 /* "img.pak" */);
         int readBuffer = edNPCBuffer().base + (edNPCBuffer().used << 4);
@@ -322,7 +313,7 @@ namespace dc::game
             for (;;)
             {
                 editMapList = w.editMapList;
-                if (!editMapList->images[image].name)
+                if (!editMapList->images[image].name[0])
                     break;
                 loopTurned();
                 editLoadTextureFrame->bufferImages[bufferImage].name = int(AddressOf(editMapList, images[image]).address);
@@ -344,7 +335,7 @@ namespace dc::game
             for (;;)
             {
                 Pointer<EditMapInfo> editMapList = w.editMapList;
-                if (!editMapList->images[image].name)
+                if (!editMapList->images[image].name[0])
                     break;
                 loopTurned();
                 editLoadTextureFrame->packImages[packImage].name = GetPackFile2(readBuffer, AddressOf(editMapList, images[image]), 0);
@@ -540,7 +531,7 @@ namespace dc::game
             set2DSprite3(GetVif1Packet(), texture, intRect14, intRect9, n3 & 255);
             x = x3 + (intRect9->w + 12);
         }
-        while (turn(i > 0))
+        for (; turn(i > 0); i--)
         {
             *intRect11 = *values4.as<IntRect>();
             int n4 = values2[i];
@@ -549,7 +540,6 @@ namespace dc::game
             *intRect15 = {x, 210, intRect11->w, intRect11->h};
             set2DSprite3(GetVif1Packet(), texture, intRect15, intRect11, n3 & 255);
             x += intRect11->w;
-            i--;
         }
         int languageCode2 = world().languageCode;
         if (languageCode2 != 1)
@@ -577,9 +567,8 @@ namespace dc::game
         int x2 = 316 - (i2 >> 1);
         *intRect21 = {x2, 236, intRect5->w, intRect5->h};
         set2DSprite3(GetVif1Packet(), texture, intRect21, intRect5, n3 & 255);
-        int w = intRect5->w;
-        int i3 = w;
-        int x3 = x2 + w;
+        int i3 = intRect5->w;
+        int x3 = x2 + intRect5->w;
         int w2 = i2 - intRect7->w;
         int w3;
         for (;;)
@@ -590,10 +579,9 @@ namespace dc::game
             loopTurned();
             *intRect22 = {x3, 236, intRect6->w, intRect6->h};
             set2DSprite3(GetVif1Packet(), texture, intRect22, intRect6, n3 & 255);
-            int w4 = intRect6->w;
-            x3 += w4;
-            w2 -= w4;
-            i3 += w4;
+            x3 += intRect6->w;
+            w2 -= intRect6->w;
+            i3 += intRect6->w;
         }
         intRect7->x += w3 - w2;
         intRect7->w = w2;
@@ -615,7 +603,7 @@ namespace dc::game
         Pointer<MoveEditCursorFrame> moveEditCursorFrame(frame + 0x0);
         Pointer<FVector> position(frame + 0x90);
         Pointer<FVector> vector(frame + 0xa0);
-        Pointer<uint32_t> values(frame + 0xb0);
+        Pointer<Float> values(frame + 0xb0);
         Pointer<FVector> vector2(frame + 0xc0);
         Pointer<FVector> vector3(frame + 0xd0);
         Pointer<uint32_t> values2(frame + 0x100);
@@ -690,8 +678,8 @@ namespace dc::game
         {
             CEditArea_GetGrid(areas, values, position->x, position->y, position->z);
             Float unitSize = CEditArea_GetUnitSize(areas) / 2.0f;
-            position->x = asFloat(values[0]) + unitSize;
-            position->z = asFloat(values[2]) + unitSize;
+            position->x = values[0] + unitSize;
+            position->z = values[2] + unitSize;
             CFrame_SetPosition(*ECursorFrame, position);
         }
         MoveCamera(EditCamera);
@@ -715,15 +703,13 @@ namespace dc::game
         {
             if (EdPadDown(2, 2))
             {
-                int edAngle = w.edAngle;
-                w.edAngleWas = edAngle;
-                w.edAngle = edAngle - 1;
+                w.edAngleWas = w.edAngle;
+                w.edAngle = w.edAngle - 1;
             }
             else if (EdPadDown(1, 2))
             {
-                int edAngle = w.edAngle;
-                w.edAngleWas = edAngle;
-                w.edAngle = edAngle + 1;
+                w.edAngleWas = w.edAngle;
+                w.edAngle = w.edAngle + 1;
             }
         }
         if (w.edAngle >= 3)
@@ -775,10 +761,9 @@ namespace dc::game
             CEditGround_SetFocusParts(w.editGround, vector2->x, vector2->y, vector2->z);
             if (EdPadDown(64, 2))
             {
-                Pointer<CMapParts> nowFocusParts = w.nowFocusParts;
-                if (nowFocusParts)
+                if (w.nowFocusParts)
                 {
-                    int width = CMapParts_GetWidth(nowFocusParts);
+                    int width = CMapParts_GetWidth(w.nowFocusParts);
                     if (width * CMapParts_GetHeight(w.nowFocusParts) > 0)
                     {
                         // A part with an area: its place kept (0x1D35C40, 0x1D359C0 with the ground's height), the cursor on it.
@@ -816,17 +801,15 @@ namespace dc::game
         if (CEditGround_GetAreaCode(w.editGround, position->x, position->y, position->z) >= 0)
         {
             Float alt = CEditGround_GetAlt(w.editGround, position->x, position->y, position->z);
-            Float y = position->y;
-            if (y < alt)
-                position->y = CEditGround_GetAlt(w.editGround, position->x, y, position->z);
+            if (position->y < alt)
+                position->y = CEditGround_GetAlt(w.editGround, position->x, position->y, position->z);
         }
         CFrame_SetPosition2(*ECursorFrame, position->x, position->y, position->z);
         sceVu0CopyVector(NextCursorPos, position);
         // The message window: the part's atora message (a new part closes the old one), held while it moves.
-        Pointer<CMapParts> nowFocusParts = w.nowFocusParts;
-        if (nowFocusParts)
+        if (w.nowFocusParts)
         {
-            if (CMapParts_GetWidth(nowFocusParts) >= 2)
+            if (CMapParts_GetWidth(w.nowFocusParts) >= 2)
                 CMapParts_GetHeight(w.nowFocusParts);
             editNameMes().textVars[0] = GetAtraMsgNo(w.mapNo, w.nowFocusParts->partsNo);
             if (w.edPartsWas != w.nowFocusParts.address)
@@ -903,14 +886,12 @@ namespace dc::game
         edMoveCharaInfo().eventPointsNum = editMapList->eventPointCount;
         edMoveCharaInfo().modeFlag = w.gameMode == 16;
         EdMoveChara();
-        int systemEvent = edMoveCharaInfo().systemEvent;
-        if (systemEvent > 0)
-            RunSystemEvent(systemEvent, MainCamera);
+        if (edMoveCharaInfo().systemEvent > 0)
+            RunSystemEvent(edMoveCharaInfo().systemEvent, MainCamera);
         else
         {
-            int event2 = edMoveCharaInfo().event;
-            if (event2 > 0)
-                RunEvent(event2, MainCamera);
+            if (edMoveCharaInfo().event > 0)
+                RunEvent(edMoveCharaInfo().event, MainCamera);
             else if (edMoveCharaInfo().eventHit)
             {
                 if (g_EdMoveCharaInfo->eventParam.kind == 1)
@@ -935,7 +916,7 @@ namespace dc::game
                 if (w.edFrames >= 61)
                 {
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->chara.vtable->getPositionPtr(edChara, out);
+                    edChara->vtable->getPositionPtr(edChara, out);
                     Pointer<CMapParts> parts2 = CEditGround_GetParts(w.editGround, out->x, out->y, out->z);
                     if (parts2)
                     {
@@ -948,7 +929,7 @@ namespace dc::game
                 if (CGamePad_Down(GamePad, 64))
                 {
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->chara.vtable->getPositionPtr(edChara, out);
+                    edChara->vtable->getPositionPtr(edChara, out);
                     Pointer<CMapParts> parts2 = CEditGround_GetParts(w.editGround, out->x, out->y, out->z);
                     if (parts2)
                     {
@@ -962,7 +943,7 @@ namespace dc::game
                         out->w = 1.0f;
                         sceVu0ApplyMatrix(out, matrix2, out);
                         Pointer<CMainChara> edChara2 = w.edChara;
-                        edChara2->chara.vtable->getRotationPtr(edChara2, out);
+                        edChara2->vtable->getRotationPtr(edChara2, out);
                         Float y = out->y - xyz->y;
                         out->y = y;
                         if (y > 3.141592f)
@@ -974,7 +955,7 @@ namespace dc::game
                     else
                     {
                         Pointer<CMainChara> edChara2 = w.edChara;
-                        edChara2->chara.vtable->getRotationPtr(edChara2, out);
+                        edChara2->vtable->getRotationPtr(edChara2, out);
                     }
                 }
             }
@@ -982,13 +963,13 @@ namespace dc::game
         if (CheckMotionTime(edMoveCharaInfo().motionTimeA, edMoveCharaInfo().motionTimeB, 74.0f))
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->chara.vtable->getPositionPtr(edChara, out3);
+            edChara->vtable->getPositionPtr(edChara, out3);
             CRunEffect_Set(RunEffect, out3);
         }
         if (CheckMotionTime(edMoveCharaInfo().motionTimeA, edMoveCharaInfo().motionTimeB, 84.0f))
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->chara.vtable->getPositionPtr(edChara, out4);
+            edChara->vtable->getPositionPtr(edChara, out4);
             CRunEffect_Set(RunEffect, out4);
         }
         if (w.gameMode != 1)
@@ -1097,12 +1078,12 @@ namespace dc::game
                     sceVu0CopyVector(fix_camera_pos, vector2);
                 }
                 Pointer<CMainChara> edChara = w.edChara;
-                edChara->chara.vtable->setPositionPtr(edChara, fix_chara_pos);
+                edChara->vtable->setPositionPtr(edChara, fix_chara_pos);
                 Float y = fixCharaRot().y + 3.141592f;
                 if (y > 3.141592f)
                     y -= 6.283184f;
                 Pointer<CMainChara> edChara2 = w.edChara;
-                edChara2->chara.vtable->setRotationXyz(edChara2, fixCharaRot().x, y, fixCharaRot().z);
+                edChara2->vtable->setRotationXyz(edChara2, fixCharaRot().x, y, fixCharaRot().z);
                 CCameraFollow_FollowOff(MainCamera);
                 CCamera_SetPos(MainCamera, fix_camera_pos);
                 CCamera_SetRef2(MainCamera, fixCharaPos().x, 14.0f + fixCharaPos().y, fixCharaPos().z);
@@ -1112,15 +1093,14 @@ namespace dc::game
                 CCameraFollow_FollowOn(MainCamera);
                 CCameraFollow_SetAngleSoon(MainCamera, angleH);
                 Pointer<CMainChara> edChara3 = w.edChara;
-                edChara3->chara.vtable->clothStep(edChara3, -1);
+                edChara3->vtable->clothStep(edChara3, -1);
                 sceGsSyncV();
                 sceGsSyncV();
                 EdInitSoundSrc();
                 PlayAmbient(w.editNowTime);
                 EdSetAmbientVol(1.0f);
-                int edBeforeInBgm = w.edBeforeInBgm;
-                if (edBeforeInBgm >= 0)
-                    SndBgmLoad(edBeforeInBgm);
+                if (w.edBeforeInBgm >= 0)
+                    SndBgmLoad(w.edBeforeInBgm);
                 sceGsSyncV();
                 sceGsSyncV();
                 EdFadeIn(64, 0.0f, 0.0f, 0.0f);
@@ -1132,9 +1112,8 @@ namespace dc::game
                 }
                 if (w.mapNo < 5)
                     EdWalkToEditMes(60);
-                int outsideNo = edEventInfo().outsideNo;
-                if (outsideNo >= 0)
-                    RunEvent(outsideNo, 0);
+                if (edEventInfo().outsideNo >= 0)
+                    RunEvent(edEventInfo().outsideNo, 0);
             }
             return 0;
         }
@@ -1172,14 +1151,13 @@ namespace dc::game
             if (w.edMapListCursor >= edMapListCursor)
                 w.edMapListCursor = edMapListCursor - 1;
             w.edMapListTop = 0;
-            int edMapListCursor2 = w.edMapListCursor;
-            if (edMapListCursor2 >= 14)
-                w.edMapListTop = edMapListCursor2 - 13;
+            if (w.edMapListCursor >= 14)
+                w.edMapListTop = w.edMapListCursor - 13;
             copyBytes(values2, 0x2a1f68, 8);
             debugFont().textLen = 0;
             for (int edMapListCursor3 = w.edMapListTop; turn(edMapListCursor3 < w.edMapListTop + 14); edMapListCursor3++)
             {
-                int sprintf2 = sprintf(debugFont().textLen + DebugFont_3.address + 28, 0x29aad8 /* "%s %s\n" */, values2[edMapListCursor3 == w.edMapListCursor], menu_2->names[edMapListCursor3]);
+                int sprintf2 = sprintf(AddressOf(DebugFont_3, text[debugFont().textLen]), 0x29aad8 /* "%s %s\n" */, values2[edMapListCursor3 == w.edMapListCursor], menu_2->names[edMapListCursor3]);
                 debugFont().textLen += sprintf2;
             }
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 31);
@@ -1231,12 +1209,11 @@ namespace dc::game
                     w.gotoReturnMenu = 0;
                     if (EdFadeOutCheck())
                     {
-                        int edFadeEventPending = w.edFadeEventPending;
-                        if (edFadeEventPending < 0)
+                        if (w.edFadeEventPending < 0)
                             EdExitLoop();
                         else
                         {
-                            RunEvent(edFadeEventPending, 0);
+                            RunEvent(w.edFadeEventPending, 0);
                             EdFadeIn(60, 0.0f, 0.0f, 0.0f);
                         }
                         w.edFadeEventPending = 0;
@@ -1275,17 +1252,17 @@ namespace dc::game
                 }
                 w.talkCamera = MainCamera.as<CCamera>();
                 Pointer<CMainChara> edChara = w.edChara;
-                Pointer<FVector3>(edChara->chara.vtable->getVelocity(edChara))->y = 0.0f;
+                Pointer<FVector3>(edChara->vtable->getVelocity(edChara))->y = 0.0f;
                 Pointer<CMainChara> edChara2 = w.edChara;
-                edChara2->chara.motionNo = 0;
-                edChara2->chara.motionFlags = 0;
-                edChara2->chara.motionOverride = -1.0f;
+                edChara2->motionNo = 0;
+                edChara2->motionFlags = 0;
+                edChara2->motionOverride = -1.0f;
                 Pointer<CMainChara> edChara3 = w.edChara;
-                edChara3->chara.vtable->step(edChara3);
+                edChara3->vtable->step(edChara3);
                 Pointer<CMainChara> edChara4 = w.edChara;
-                edChara4->chara.vtable->clothStep(edChara4, 0);
+                edChara4->vtable->clothStep(edChara4, 0);
                 Pointer<CMainChara> edChara5 = w.edChara;
-                edChara5->chara.vtable->shadowStep(edChara5);
+                edChara5->vtable->shadowStep(edChara5);
                 MainEditMode();
                 w.edLoadFrames--;
                 Pointer<CCamera> talkCamera = w.talkCamera;
@@ -1303,8 +1280,7 @@ namespace dc::game
                         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(menuCharaSlot);
                         if (readBGFile)
                         {
-                            int n = menuCharaSlot * 33;
-                            Pointer<CNPCharacter> nPCharacter(n * 160 + EdVillager.address);
+                            Pointer<CNPCharacter> nPCharacter(EdVillager + menuCharaSlot);
                             EdLoadVillager2(readBGFile->data, AddressOf(nPCharacter, name), nPCharacter, EdVillagerBuffer);
                         }
                     }
@@ -1371,10 +1347,9 @@ namespace dc::game
                 {
                     w.gameMode = 1;
                     EdExitMenu();
-                    int mapEscape = w.mapEscape;
-                    if (mapEscape >= 0)
+                    if (w.mapEscape >= 0)
                     {
-                        MapJump(mapEscape, -1);
+                        MapJump(w.mapEscape, -1);
                         edEventInfo().iArgs[0] = w.mapEscape;
                         RunSystemEvent(2, w.talkCamera);
                         w.mapEscape = -1;
@@ -1399,7 +1374,7 @@ namespace dc::game
                 if (w.edFadeFrames == 100 && int(*EdInteriorDoorSound) >= 0)
                 {
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->chara.vtable->getPositionPtr(edChara, out);
+                    edChara->vtable->getPositionPtr(edChara, out);
                     EdDoorOpenSe(*EdInteriorDoorSound, out);
                 }
                 if (w.edFadeFrames < 150 && EdFadeOutCheck())
@@ -1471,8 +1446,7 @@ namespace dc::game
         CCamera_GetCameraMatrix(w.talkCamera, matrix);
         CCamera_GetPos(w.talkCamera, pos);
         MGSetViewMatrix2(matrix, pos);
-        int gameMode2 = w.gameMode;
-        if (gameMode2 != 4 && gameMode2 != 5 && gameMode2 != 10)
+        if (w.gameMode != 4 && w.gameMode != 5 && w.gameMode != 10)
         {
             if (w.edViewTimer > 0)
                 CEditGround_EditAreaClip(w.editGround, w.talkCamera, -1.0f);
@@ -1525,7 +1499,7 @@ namespace dc::game
         if (w.gameMode == 1)
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->chara.vtable->getPositionPtr(edChara, out2);
+            edChara->vtable->getPositionPtr(edChara, out2);
         }
         else
             sceVu0CopyVector(out2, *ECursorFrame + 544);
@@ -1542,12 +1516,12 @@ namespace dc::game
                 CCamera_GetRef(MainCamera, pos2);
                 CCamera_SetRef(EditCamera, pos2);
                 Pointer<CMainChara> edChara = w.edChara;
-                edChara->chara.vtable->getPositionPtr(edChara, pos2);
+                edChara->vtable->getPositionPtr(edChara, pos2);
                 w.edAngle = 0;
                 w.edAngleWas = 0;
                 w.edAngleNow = 0.0f;
                 Pointer<CMainChara> edChara2 = w.edChara;
-                edChara2->chara.vtable->getPositionPtr(edChara2, pos2);
+                edChara2->vtable->getPositionPtr(edChara2, pos2);
                 CFrame_SetPosition(*ECursorFrame, pos2);
                 sceVu0CopyVector(NowPartsCursorPos, *ECursorFrame + 544);
                 sceVu0CopyVector(NowCursorPos, *ECursorFrame + 544);
@@ -1568,7 +1542,7 @@ namespace dc::game
                 {
                     w.gameMode = 1;
                     Pointer<CMainChara> edChara = w.edChara;
-                    edChara->chara.vtable->setPositionPtr(edChara, pos2);
+                    edChara->vtable->setPositionPtr(edChara, pos2);
                     CCameraFollow_SetAngleSoon(MainCamera, CCameraFollow_GetAngle(EditCamera));
                     CCamera_GetPos(EditCamera, pos2);
                     CCamera_SetPos(MainCamera, pos2);
@@ -1599,8 +1573,7 @@ namespace dc::game
         if (w.edViewTimer < 0)
             w.edViewTimer = 0;
         w.edViewTimer--;
-        int gameMode4 = w.gameMode;
-        if (gameMode4 == 5 || gameMode4 == 7)
+        if (w.gameMode == 5 || w.gameMode == 7)
         {
             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29aae0 /* "frame_image" */, -1);
             int edInitModeFinish = EdInitModeFinish(w.talkCamera, texture);
@@ -1621,10 +1594,9 @@ namespace dc::game
         if (w.gameMode == 1 && (EdPadDown(16, 1) || w.gotoMenu || (!SystemMesCheck() && EdCheckItemOver())))
         {
             int kind = 2;
-            int gotoMenu = w.gotoMenu;
-            if (gotoMenu)
+            if (w.gotoMenu)
             {
-                kind = gotoMenu;
+                kind = w.gotoMenu;
                 w.gotoMenu = 0;
             }
             if (EdInitMenu(kind))
@@ -1644,8 +1616,7 @@ namespace dc::game
             w.edModeUnused = 0;
             w.edModeUnusedSet = 1;
         }
-        int gameMode5 = w.gameMode;
-        if (gameMode5 != 6 && gameMode5 != 4 && w.edFrames >= 11)
+        if (w.gameMode != 6 && w.gameMode != 4 && w.edFrames >= 11)
         {
             CCamera_GetPos(w.talkCamera, pos3);
             CCamera_GetDir(w.talkCamera, dir2);
@@ -1690,10 +1661,9 @@ namespace dc::game
             w.startEvent = 150;
         if (w.gameMode != 14)
         {
-            Pointer<CMainChara> edChara = w.edChara;
-            if (edChara->word11D0 && w.edFrames >= 11)
+            if (w.edChara->word11D0 && w.edFrames >= 11)
             {
-                int eventNo = edChara->eventNo;
+                int eventNo = w.edChara->eventNo;
                 if (eventNo > 0)
                 {
                     RunEvent(eventNo, w.talkCamera);
@@ -1709,10 +1679,9 @@ namespace dc::game
             CCamera_SetPos(EventCamera, pos4);
             CCamera_SetRef(EventCamera, ref);
             CCameraFollow_Step(EventCamera, -1);
-            int startSystemEvent = w.startSystemEvent;
-            if (startSystemEvent > 0)
+            if (w.startSystemEvent > 0)
             {
-                if (EdEventInit(startSystemEvent, EdWorkBuffer, w.edSystemEventData))
+                if (EdEventInit(w.startSystemEvent, EdWorkBuffer, w.edSystemEventData))
                 {
                     EdInitMesParam();
                     w.gameMode = 14;
@@ -1776,9 +1745,8 @@ namespace dc::game
         }
         if (w.gotoDungeon && !w.edExitDelay)
         {
-            int edNowMap = w.edNowMap;
-            w.mainDungeon = edNowMap;
-            MapJump(edNowMap + 200, -1);
+            w.mainDungeon = w.edNowMap;
+            MapJump(w.edNowMap + 200, -1);
             w.edExitDelay = 1;
             w.edJumpResult = 1;
         }
@@ -1788,13 +1756,12 @@ namespace dc::game
             EditExit();
             return 1;
         }
-        int edExitDelay = w.edExitDelay;
-        if (edExitDelay == 1)
+        if (w.edExitDelay == 1)
         {
             EditExit();
             return w.edJumpResult;
         }
-        w.edExitDelay = edExitDelay - 1;
+        w.edExitDelay = w.edExitDelay - 1;
         if (w.edExitDelay < 0)
             w.edExitDelay = 0;
         SndStep();
@@ -1831,18 +1798,18 @@ namespace dc::game
             return;
         }
         Pointer<CMainChara> edChara = w.edChara;
-        edChara->chara.motionNo = 0;
-        edChara->chara.motionFlags = 0;
-        edChara->chara.motionOverride = -1.0f;
+        edChara->motionNo = 0;
+        edChara->motionFlags = 0;
+        edChara->motionOverride = -1.0f;
         *vector3 = {0.0f, 0.0f, 0.0f};
         Pointer<CMainChara> edChara2 = w.edChara;
-        edChara2->chara.vtable->setVelocity(edChara2, vector3);
+        edChara2->vtable->setVelocity(edChara2, vector3);
         Pointer<CMainChara> edChara3 = w.edChara;
-        edChara3->chara.vtable->step(edChara3);
+        edChara3->vtable->step(edChara3);
         Pointer<CMainChara> edChara4 = w.edChara;
-        edChara4->chara.vtable->shadowStep(edChara4);
+        edChara4->vtable->shadowStep(edChara4);
         Pointer<CMainChara> edChara5 = w.edChara;
-        edChara5->chara.vtable->clothStep(edChara5, 0);
+        edChara5->vtable->clothStep(edChara5, 0);
         for (int i = 0; turn(i < 10); i++)
         {
             EdVillager[i].fadeStepOnce = 128;
@@ -1853,8 +1820,7 @@ namespace dc::game
         {
             for (int i = 0; turn(i < 10); i++)
             {
-                int n2 = i * 33;
-                Pointer<CNPCharacter> nPCharacter(n2 * 160 + EdVillager.address);
+                Pointer<CNPCharacter> nPCharacter(EdVillager + i);
                 CNPCharacter_Step(nPCharacter);
                 CCharacter_ClothStep(nPCharacter, 0);
             }
@@ -1866,9 +1832,8 @@ namespace dc::game
             w.gotoMenu = 4;
         if (edTalkMode == 4)
         {
-            int n2 = *value;
-            if (n2 > 0)
-                RunEvent(n2, w.talkCamera);
+            if (*value > 0)
+                RunEvent(*value, w.talkCamera);
         }
         w.gameMode = 1;
         w.talkCamera = MainCamera.as<CCamera>();
@@ -1891,7 +1856,7 @@ namespace dc::game
             switch (n)
             {
             case 0:
-                GotoInterior(AddressOf(g_EdEventInfo, gap2B0[0]), edEventInfo().interiorNo, 0, 0, edEventInfo().interiorArg);
+                GotoInterior(AddressOf(g_EdEventInfo, interiorName), edEventInfo().interiorNo, 0, 0, edEventInfo().interiorArg);
                 return;
             case 1:
                 GotoDungeon();
@@ -1918,12 +1883,12 @@ namespace dc::game
         if (edEventInfo().resetCamera > 0)
         {
             Pointer<CMainChara> edChara = w.edChara;
-            edChara->chara.vtable->getPositionPtr(edChara, pos);
+            edChara->vtable->getPositionPtr(edChara, pos);
             Pointer<CMainChara> edChara2 = w.edChara;
-            edChara2->chara.vtable->getRotationPtr(edChara2, ref);
+            edChara2->vtable->getRotationPtr(edChara2, ref);
             CCameraFollow_FollowOn(MainCamera);
             CCameraFollow_SetAngleSoon(MainCamera, AngleLimit(ref->y + edEventInfo().resetCameraAngle));
-            CCameraFollow_SetFollow(MainCamera, pos->x, pos->y + w.edChara->chara.shopTalkScale - 3.0f, pos->z);
+            CCameraFollow_SetFollow(MainCamera, pos->x, pos->y + w.edChara->shopTalkScale - 3.0f, pos->z);
             EdInitCameraParam(MainCamera);
             CCameraFollow_Step(MainCamera, -1);
         }
@@ -1939,14 +1904,12 @@ namespace dc::game
             CCameraFollow_FollowOn(MainCamera);
             CCameraFollow_SetHeight(MainCamera, pos->y - ref->y);
             CCameraFollow_SetFollow(MainCamera, ref->x, ref->y, ref->z);
-            uint64_t fptodp2 = fptodp(pos->x - ref->x);
-            CCameraFollow_SetAngleSoon(MainCamera, dptofp(atan2(fptodp2, fptodp(pos->z - ref->z))));
+            CCameraFollow_SetAngleSoon(MainCamera, Float(atan2(Double(pos->x - ref->x), pos->z - ref->z)));
             CCameraFollow_Step(MainCamera, -1);
             CCameraFollow_Step(MainCamera, 1);
         }
-        int fadeoutEvent = edEventInfo().fadeoutEvent;
-        if (fadeoutEvent >= 0)
-            FadeOutToEvent(fadeoutEvent, 0);
+        if (edEventInfo().fadeoutEvent >= 0)
+            FadeOutToEvent(edEventInfo().fadeoutEvent, 0);
         w.editGround->clipDist = -1.0f;
     }
     DC_WAITS(0x17e970);
@@ -1959,19 +1922,19 @@ namespace dc::game
         World &w = world();
         *vector3 = {0.0f, 0.0f, 0.0f};
         Pointer<CMainChara> edChara = w.edChara;
-        edChara->chara.vtable->setVelocity(edChara, vector3);
+        edChara->vtable->setVelocity(edChara, vector3);
         Pointer<CMainChara> edChara2 = w.edChara;
-        edChara2->chara.vtable->step(edChara2);
+        edChara2->vtable->step(edChara2);
         Pointer<CMainChara> edChara3 = w.edChara;
-        edChara3->chara.vtable->shadowStep(edChara3);
+        edChara3->vtable->shadowStep(edChara3);
         Pointer<CMainChara> edChara4 = w.edChara;
-        edChara4->chara.vtable->clothStep(edChara4, 0);
+        edChara4->vtable->clothStep(edChara4, 0);
         if (!w.doorOpen)
             return;
         Pointer<CMainChara> edChara5 = w.edChara;
-        edChara5->chara.vtable->setPositionPtr(edChara5, fix_chara_pos);
+        edChara5->vtable->setPositionPtr(edChara5, fix_chara_pos);
         Pointer<CMainChara> edChara6 = w.edChara;
-        edChara6->chara.vtable->setRotationXyz(edChara6, fixCharaRot().x, fixCharaRot().y, fixCharaRot().z);
+        edChara6->vtable->setRotationXyz(edChara6, fixCharaRot().x, fixCharaRot().y, fixCharaRot().z);
         CCamera_SetPos(MainCamera, fix_camera_pos);
         CCamera_SetRef2(MainCamera, fixCharaPos().x, 14.0f + fixCharaPos().y, fixCharaPos().z);
     }
@@ -1990,10 +1953,9 @@ namespace dc::game
     DC_FUNCTION(0x1775c0, "FishingDrawCheck__Fv", int, FishingDrawCheck, ())
     {
         World &w = world();
-        int gameMode = w.gameMode;
-        if (gameMode == 16)
+        if (w.gameMode == 16)
             return 1;
-        if (gameMode == 9 && w.oldGameMode == 16)
+        if (w.gameMode == 9 && w.oldGameMode == 16)
             return 1;
         return 0;
     }
@@ -2100,8 +2062,7 @@ namespace dc::game
             Pointer<CNPCharacter> nPCharacter(nullptr);
             if (i >= 0)
             {
-                int n = i * 33;
-                nPCharacter = Pointer<CNPCharacter>(n * 160 + EdVillager.address);
+                nPCharacter = EdVillager + i;
                 npcCollisionOf = g_EdEventInfo->npcCollisionOf[i];
                 if (!CNPCharacter_CheckDraw(nPCharacter))
                     goto L1;
@@ -2112,7 +2073,7 @@ namespace dc::game
             {
                 npcCollisionOf = edEventInfo().npcCollision;
                 Pointer<CMainChara> edChara2 = w.edChara;
-                edChara2->chara.vtable->getPositionPtr(edChara2, out);
+                edChara2->vtable->getPositionPtr(edChara2, out);
                 npcFootSoundOf = edEventInfo().npcFootSound;
             }
             w.workBuffer->used = 0;
@@ -2169,7 +2130,7 @@ namespace dc::game
                 else
                 {
                     Pointer<CMainChara> edChara2 = w.edChara;
-                    edChara2->chara.vtable->setPositionPtr(edChara2, out);
+                    edChara2->vtable->setPositionPtr(edChara2, out);
                 }
             }
         L1:
@@ -2202,15 +2163,8 @@ namespace dc::game
         vector->y += 500.0f;
         int pickUpPoly = CEditGround_PickUpPoly(w.editGround, n1_Alloc, boxCorners, 0);
         int flag = 1;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-            {
-                sceVu0CopyVector(a0, vector);
-                return flag;
-            }
-            loopTurned();
             sceVu0CopyVector(vector3, vector);
             if (i == 1)
                 vector3->x += 0.1f;
@@ -2237,12 +2191,11 @@ namespace dc::game
             {
                 Float alt = CEditGround_GetAlt(w.editGround, vector3->x, vector3->y, vector3->z);
                 int areaCode = CEditGround_GetAreaCode(w.editGround, vector3->x, vector3->y, vector3->z);
-                Float y = vector2->y;
-                Float f = y - alt;
+                Float f = vector2->y - alt;
                 if (f < 0.0f)
                     f = -f;
                 if (f < 0.1f && areaCode >= 0)
-                    vector->y = 1.0f + y;
+                    vector->y = 1.0f + vector2->y;
                 else
                     flag = 0;
                 Pointer<CMapParts> parts2 = CEditGround_GetParts(w.editGround, vector->x, vector->y, vector->z);
@@ -2252,8 +2205,9 @@ namespace dc::game
                     flag = 1;
                 }
             }
-            i++;
         }
+        sceVu0CopyVector(a0, vector);
+        return flag;
     }
 
     // void ParamDraw(): the part in focus's name drawn.
@@ -2361,9 +2315,8 @@ namespace dc::game
     // void InitWorkBuffer(): the town's work buffers set up.
     DC_FUNCTION(0x177e20, "InitWorkBuffer__Fv", void, InitWorkBuffer, ())
     {
-        int used = edNPCBuffer().used;
-        int base = edNPCBuffer().base + (used << 4);
-        int size = edNPCBuffer().size - used;
+        int base = edNPCBuffer().base + (edNPCBuffer().used << 4);
+        int size = edNPCBuffer().size - edNPCBuffer().used;
         edVillagerBuffer().base = base;
         edVillagerBuffer().size = size;
         edVillagerBuffer().used = 0;

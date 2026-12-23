@@ -65,7 +65,7 @@ namespace dc::game
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                npc->chara.vtable->getPositionPtr(npc, out);
+                npc->vtable->getPositionPtr(npc, out);
         }
         SetStack4(args + 1, out->x);
         SetStack4(args + 2, out->y);
@@ -97,7 +97,7 @@ namespace dc::game
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                npc->chara.vtable->getRotationPtr(npc, xyz);
+                npc->vtable->getRotationPtr(npc, xyz);
         }
         SetStack4(args + 1, xyz->x);
         SetStack4(args + 2, xyz->y);

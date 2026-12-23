@@ -61,11 +61,10 @@ namespace dc::game
             return;
         if (fish >= 6)
             return;
-        Pointer<CFish> fishingFish = w.fishingFish;
-        if (fishingFish[fish].state != 8)
+        if (w.fishingFish[fish].state != 8)
             return;
-        w.fishingBattleFish = int((fishingFish + fish).address);
-        CFish_SetBattleMode(fishingFish + fish);
+        w.fishingBattleFish = int((w.fishingFish + fish).address);
+        CFish_SetBattleMode(w.fishingFish + fish);
     }
 
     // void FishingBattleToAngleFish(uint *info, CDataAlloc2<1> *alloc): the battle fish (kept as the angled fish) back
@@ -80,7 +79,7 @@ namespace dc::game
         if (!fishingAngleFish)
             return;
         if (info)
-            fishingAngleFish->secondModelVtable->loadPackData2(AddressOf(fishingAngleFish, gapD0C[1348]), info, 0x29b4b0 /* "info.cfg" */, alloc, w.fishingTextureGroup + 1, alloc, 0);
+            fishingAngleFish->secondModel.vtable->loadPackData2(AddressOf(fishingAngleFish, secondModel), info, 0x29b4b0 /* "info.cfg" */, alloc, w.fishingTextureGroup + 1, alloc, 0);
         CFish_SetAngleMode(w.fishingAngleFish);
         w.fishingAngleFish->useSecondModel = 1;
     }
@@ -98,9 +97,8 @@ namespace dc::game
     DC_FUNCTION(0x1a8f50, "FishingLoadEsa__FiP9CFrameVu1i", void, FishingLoadEsa, (int item, Pointer<CFrameVu1> hook, int arg))
     {
         World &w = world();
-        int fishingBait = w.fishingBait;
-        if (fishingBait >= 0)
-            EdGetItem(esa_info[fishingBait * 2], 1, -1);
+        if (w.fishingBait >= 0)
+            EdGetItem(esa_info[w.fishingBait * 2], 1, -1);
         w.fishEsaHook = hook;
         w.fishEsaArg = arg;
         w.fishingBait = 0;
@@ -135,22 +133,14 @@ namespace dc::game
     DC_FUNCTION(0x1a90f0, "FishingExit__Fv", void, FishingExit, ())
     {
         World &w = world();
-        int fishingBait = w.fishingBait;
-        if (fishingBait >= 0)
-            EdGetItem(esa_info[fishingBait * 2], 1, -1);
-        int i = 0;
-        for (;;)
+        if (w.fishingBait >= 0)
+            EdGetItem(esa_info[w.fishingBait * 2], 1, -1);
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i >= 6)
-            {
-                FishingInit();
-                return;
-            }
-            loopTurned();
             uint32_t n = i;
             CFish_Initialize(w.fishingFish + int(n));
-            i++;
         }
+        FishingInit();
     }
 
     // void FishingAngleFish(int fish): none angled, or fish 0..5 when hooked (state 8): CFish::SetAngleMode, its
@@ -163,11 +153,10 @@ namespace dc::game
             return;
         if (fish >= 6)
             return;
-        Pointer<CFish> fishingFish = w.fishingFish;
-        if (fishingFish[fish].state != 8)
+        if (w.fishingFish[fish].state != 8)
             return;
-        w.fishingAngleFish = fishingFish + fish;
-        CFish_SetAngleMode(fishingFish + fish);
+        w.fishingAngleFish = w.fishingFish + fish;
+        CFish_SetAngleMode(w.fishingFish + fish);
         w.fishingFish[fish].useSecondModel = 1;
     }
 
@@ -176,10 +165,9 @@ namespace dc::game
     DC_FUNCTION(0x1a9830, "FishingGetAngleFishSize__FPiPi", int, FishingGetAngleFishSize, (Pointer<int> size, Pointer<int> fp))
     {
         World &w = world();
-        Pointer<CFish> fishingAngleFish = w.fishingAngleFish;
-        if (!fishingAngleFish)
+        if (!w.fishingAngleFish)
             return -1;
-        *size = fptosi(10.0f * fishingAngleFish->size);
+        *size = fptosi(10.0f * w.fishingAngleFish->size);
         *fp = CFish_GetFP(w.fishingAngleFish);
         return w.fishingAngleFish->kind;
     }
@@ -205,10 +193,9 @@ namespace dc::game
         hookPos->y -= 3.0f;
         if (!w.fishingFish)
             return;
-        Pointer<CFish> fishingAngleFish = w.fishingAngleFish;
-        if (fishingAngleFish)
+        if (w.fishingAngleFish)
         {
-            CFish_Step(fishingAngleFish);
+            CFish_Step(w.fishingAngleFish);
             return;
         }
         Float foodRange;
@@ -378,10 +365,9 @@ namespace dc::game
                 *which = i;
             if (n == -1 && w.fishingFish[i].state == 7)
                 n = 7;
-            int state = w.fishingFish[i].state;
-            if (state == 8)
+            if (w.fishingFish[i].state == 8)
                 return 8;
-            if (state == 11)
+            if (w.fishingFish[i].state == 11)
                 return 11;
         }
         return n;
@@ -480,9 +466,8 @@ namespace dc::game
         w.fishRodFrame = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29b498 /* "uki.mds" */, 0), alloc, 0, 0, 0).as<CFrame>();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->ownLight = 1;
-        Pointer<CFrame> fishRodFrame = w.fishRodFrame;
-        if (fishRodFrame)
-            CFrame_SetAttr(fishRodFrame, frameAttributes, 1, 512);
+        if (w.fishRodFrame)
+            CFrame_SetAttr(w.fishRodFrame, frameAttributes, 1, 512);
         w.fishPolys = CDataAlloc2_1_Alloc(alloc, 6144);
         w.fishPolyCount = 0;
         SndSPSeLoad(47);
@@ -509,19 +494,12 @@ namespace dc::game
     DC_FUNCTION(0x1a91e0, "FishingSetCPoly__FP6CCPolyi", void, FishingSetCPoly, (int a0, int fishPolyCount))
     {
         World &w = world();
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < fishPolyCount); i++)
         {
-            if (i >= fishPolyCount)
-            {
-                w.fishPolyCount = fishPolyCount;
-                return;
-            }
-            loopTurned();
             int n = i * 80;
             memcpy(w.fishPolys + n, a0 + n, 80);
-            i++;
         }
+        w.fishPolyCount = fishPolyCount;
     }
 
     // void FishLineStep(float *, float *): the line's and float's step: sinking to the water and the ground, against
@@ -616,7 +594,7 @@ namespace dc::game
                 int n = AddressOf(point, points[i2]).address;
                 sceVu0SubVector(delta2, delta, n);
                 Float distVector = DistVector(delta2);
-                Float f2 = distVector - asFloat(*distp);
+                Float f2 = distVector - *distp;
                 sceVu0ScaleVector(vector4, delta2, (1.0f - f) * f2 / distVector);
                 sceVu0ScaleVector(vector5, delta2, f * f2 / distVector);
                 sceVu0SubVector(delta, delta, vector4);
@@ -663,8 +641,7 @@ namespace dc::game
         for (int point2 = 0; turn(point2 < 24); point2++)
         {
             int n = AddressOf(point, points[point2]).address;
-            int n2 = (old_p + point2).address;
-            sceVu0SubVector(g_velo + point2, n, n2);
+            sceVu0SubVector(g_velo + point2, n, (old_p + point2).address);
             if (point2 != 23)
                 sceVu0ScaleVector(g_velo + point2, g_velo + point2, 0.96f);
             else
@@ -683,13 +660,12 @@ namespace dc::game
                 if (point2 < 19)
                     g_velo[point2].y += 0.1f;
             }
-            sceVu0CopyVector(n2, n);
+            sceVu0CopyVector((old_p + point2).address, n);
         }
         for (int point2 = 0; turn(point2 < 3); point2++)
         {
             int n = AddressOf(g_hookp, points[point2]).address;
-            int n2 = (hookop + point2).address;
-            sceVu0SubVector(hookv + point2, n, n2);
+            sceVu0SubVector(hookv + point2, n, (hookop + point2).address);
             Float fishGroundLevel22 = w.fishGroundLevel2;
             if (g_hookp->points[point2].y < fishGroundLevel22)
             {
@@ -698,14 +674,13 @@ namespace dc::game
                 hookv[point2].y *= -0.6f;
                 hookv[point2].z *= 0.8f;
             }
-            sceVu0CopyVector(n2, n);
+            sceVu0CopyVector((hookop + point2).address, n);
             sceVu0ScaleVector(hookv + point2, hookv + point2, 0.99f);
         }
         for (int point2 = 0; turn(point2 < 4); point2++)
         {
             int n = AddressOf(g_ukip, points[point2]).address;
-            int n2 = (ukiop + point2).address;
-            sceVu0SubVector(ukiv + point2, n, n2);
+            sceVu0SubVector(ukiv + point2, n, (ukiop + point2).address);
             Float fishGroundLevel3 = w.fishGroundLevel;
             if (g_ukip->points[point2].y < fishGroundLevel3)
             {
@@ -749,7 +724,7 @@ namespace dc::game
                 if (f2 > 0.001f)
                     ukiv[point2].y += 0.3f * (fishWaterLevel - y2) / f;
             }
-            sceVu0CopyVector(n2, n);
+            sceVu0CopyVector((ukiop + point2).address, n);
             sceVu0ScaleVector(ukiv + point2, ukiv + point2, 0.999f);
         }
         Float fishWaterLevel2 = asFloat(w.fishWaterLevel2);
@@ -894,11 +869,10 @@ namespace dc::game
         vector->w = 1.0f;
         for (int i = 0; turn(i < 24); i++)
         {
-            int n = i << 4;
-            sceVu0CopyVector(n + point.address, vector);
-            sceVu0CopyVector(n + old_p.address, vector);
-            sceVu0CopyVector(n + g_velo.address, vector2);
-            vector->y -= asFloat(*distp);
+            sceVu0CopyVector(AddressOf(point, points[i]), vector);
+            sceVu0CopyVector(old_p + i, vector);
+            sceVu0CopyVector(g_velo + i, vector2);
+            vector->y -= *distp;
         }
         for (int i = 0; turn(i < 3); i++)
             sceVu0CopyVector(AddressOf(g_hookp, points[i]), AddressOf(point, points[23]));
@@ -909,8 +883,8 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             int n = i << 4;
-            sceVu0CopyVector(n + hookop.address, n + g_hookp.address);
-            sceVu0CopyVector(n + hookv.address, vector2);
+            sceVu0CopyVector(hookop + i, AddressOf(g_hookp, points[i]));
+            sceVu0CopyVector(hookv + i, vector2);
         }
         for (int i = 0; turn(i < 3); i++)
             Element(FishLinkLengths, lengths, (hook_dist + i).address) = DistVector2(AddressOf(g_hookp, points[hook_link[i].a]), AddressOf(g_hookp, points[hook_link[i].b]));
@@ -926,8 +900,8 @@ namespace dc::game
         for (int i = 0; turn(i < 4); i++)
         {
             int n = i << 4;
-            sceVu0CopyVector(n + ukiop.address, n + g_ukip.address);
-            sceVu0CopyVector(n + ukiv.address, vector2);
+            sceVu0CopyVector(ukiop + i, AddressOf(g_ukip, points[i]));
+            sceVu0CopyVector(ukiv + i, vector2);
         }
         for (int length = 0; turn(length < 6); length++)
             uki_dist->lengths[length] = DistVector2(AddressOf(g_ukip, points[uki_link[length].a]), AddressOf(g_ukip, points[uki_link[length].b]));
@@ -1011,8 +985,7 @@ namespace dc::game
         DrawMenu2DSprite(w.fishRecordTexture, Rect(x2, fptosi(Float(y2 + 4) + h), 8, 4), intRect, alpha);
         int x3 = x + 22;
         int y3 = y + 20;
-        int line = 0;
-        while (turn(line < 5))
+        for (int line = 0; turn(line < 5); line++, y3 += 34)
         {
             Pointer<FishExchangeItem> exchangeItemList = GetExchangeItemList(w.fishMenu.half18 + line);
             if (alreadyGetMardanWeapon == 1 && line == 4 && w.fishMenu.half18 + 4 == i)
@@ -1026,8 +999,6 @@ namespace dc::game
                 AtoraNameMes->lines[line].x = x3 + 36;
                 AtoraNameMes->lines[line].y = y3 + 4;
             }
-            line++;
-            y3 += 34;
         }
         int half = w.fishMenu.half14 - w.fishMenu.half18;
         int half2 = y + 20 + half * 34;
@@ -1120,24 +1091,17 @@ namespace dc::game
         InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29d440 /* "fishmes.bin" */, 0));
         commonMenuMes2().mesId = -1;
         atoraNameMes().mesId = -1;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 5); i++)
         {
-            if (i >= 5)
-            {
-                ClsMes_MakeMesWin(AtoraNameMes, 200);
-                w.fishRecord.alpha = 126;
-                w.fishRecord.texturesEntered = 1;
-                return;
-            }
-            loopTurned();
             Pointer<SaveFishRank> fishingRankData = GetFishingRankData(w.fishRecord.row + i);
             if (fishingRankData)
                 AtoraNameMes->textVars[i] = GetFishMsgNo(fishingRankData->fish);
             else
                 AtoraNameMes->textVars[i] = 0;
-            i++;
         }
+        ClsMes_MakeMesWin(AtoraNameMes, 200);
+        w.fishRecord.alpha = 126;
+        w.fishRecord.texturesEntered = 1;
     }
 
     // void FishRecordViewBoard(int, int, int): the fish record board drawn.
@@ -1177,8 +1141,7 @@ namespace dc::game
         DrawMenu2DSprite(world().fishRecordTexture, Rect(x3, fptosi(Float(y3 + 4) + 23.5f), 8, 4), intRect2, alpha);
         int n = x + 18;
         int i = y + 6;
-        int line = 0;
-        while (turn(line < 5))
+        for (int line = 0; turn(line < 5); line++, i += 34)
         {
             int row = world().fishRecord.row + line;
             Pointer<SaveFishRank> fishingRankData = GetFishingRankData(row);
@@ -1216,15 +1179,12 @@ namespace dc::game
                     AtoraNameMes->lines[line].y = i + 20;
                 }
             }
-            line++;
-            i += 34;
         }
         if (GetMardanGareyanFlag())
         {
             DrawMenu2DSprite(world().fishRecordTexture, Rect(x + 308, y + 182, 40, 40), Rect(472, 180, 40, 40), alpha);
         }
-        int n2 = world().fishRecord.column - world().fishRecord.row;
-        int alpha2 = y + 20 + n2 * 34;
+        int alpha2 = y + 20 + (world().fishRecord.column - world().fishRecord.row) * 34;
         int x4 = x - 6;
         int alpha3 = fptosi(Float(alpha2 - world().fishRecord.alpha) / 4.0f);
         world().fishRecord.alpha += alpha3;
@@ -1248,7 +1208,7 @@ namespace dc::game
             return;
         LoadFile(0x29fc98 /* "chara/f00s.chr" */, w.readBuffer, 0);
         CFish_Initialize(fish);
-        fish->firstModelVtable->loadPackData3(AddressOf(fish, gap09C[4]), w.readBuffer, 0x29fca8 /* "info.cfg" */, a3, a2, a3, a4, 0);
+        fish->firstModel.vtable->loadPackData3(AddressOf(fish, firstModel), w.readBuffer, 0x29fca8 /* "info.cfg" */, a3, a2, a3, a4, 0);
         memcpy(AddressOf(fish, baseSize), fish_info + kind * 72, 72);
         CFish_SetScale(fish);
         fish->kind = kind;
@@ -1350,23 +1310,17 @@ namespace dc::game
         if (column == w.fishRecord.column)
             return 0;
         ComMenuSePlay(0);
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 5); i++)
         {
-            if (i >= 5)
-            {
-                atoraNameMes().mesId = -1;
-                ClsMes_MakeMesWin(AtoraNameMes, 200);
-                return 0;
-            }
-            loopTurned();
             Pointer<SaveFishRank> fishingRankData = GetFishingRankData(w.fishRecord.row + i);
             if (fishingRankData)
                 AtoraNameMes->textVars[i] = GetFishMsgNo(fishingRankData->fish);
             else
                 AtoraNameMes->textVars[i] = 0;
-            i++;
         }
+        atoraNameMes().mesId = -1;
+        ClsMes_MakeMesWin(AtoraNameMes, 200);
+        return 0;
     }
 
     // CEditGround::MuskaRequest(CMapParts (**)[64]): it calls CEditGround::CheckPartsRect,
@@ -1771,17 +1725,17 @@ namespace dc::game
             return;
         if (self->useSecondModel)
         {
-            self->secondModelVtable->draw(AddressOf(self, gapD0C[1348]));
+            self->secondModel.vtable->draw(AddressOf(self, secondModel));
             return;
         }
-        self->firstModelVtable->draw(AddressOf(self, gap09C[4]));
+        self->firstModel.vtable->draw(AddressOf(self, firstModel));
     }
 
     // CFish::SetFoodPos(int, float *, float): it calls sceVu0CopyVector.
     DC_FUNCTION(0x240cd0, "SetFoodPos__5CFishFiPff", void, CFish_SetFoodPos, (Pointer<CFish> self, int foodKind, Pointer<Float> a2, Float foodRange))
     {
         self->foodKind = foodKind;
-        sceVu0CopyVector(AddressOf(self, foodPosX), a2);
+        sceVu0CopyVector(AddressOf(self, foodPos), a2);
         self->foodRange = foodRange;
     }
 
@@ -1822,18 +1776,16 @@ namespace dc::game
     // CFish::GetFP(): it calls fptosi.
     DC_FUNCTION(0x240e80, "GetFP__5CFishFv", int, CFish_GetFP, (Pointer<CFish> self))
     {
-        Float size = self->size;
         Float minSize = self->minSize;
         Float f;
-        if (size < minSize)
+        if (self->size < minSize)
         {
             Float minFP = Float(self->minFP);
-            f = minFP - 0.5f * (minFP * (minSize - size) / (minSize - 0.5f * minSize));
+            f = minFP - 0.5f * (minFP * (minSize - self->size) / (minSize - 0.5f * minSize));
         }
         else
         {
-            int minFP = self->minFP;
-            f = Float(minFP) + Float(self->maxFP - minFP) * (size - minSize) / (self->maxSize - minSize);
+            f = Float(self->minFP) + Float(self->maxFP - self->minFP) * (self->size - minSize) / (self->maxSize - minSize);
         }
         return fptosi(f);
     }
@@ -1841,47 +1793,47 @@ namespace dc::game
     // CFish::SetMotion(int, int): a leaf (no calls).
     DC_FUNCTION(0x240f40, "SetMotion__5CFishFii", void, CFish_SetMotion, (Pointer<CFish> self, int firstModelMotionNo, int firstModelMotionFlags))
     {
-        self->firstModelMotionNo = firstModelMotionNo;
-        self->firstModelMotionFlags = firstModelMotionFlags;
-        self->firstModelMotionOverride = 0xbf800000;
-        self->secondModelMotionNo = firstModelMotionNo;
-        self->secondModelMotionFlags = firstModelMotionFlags;
-        self->secondModelMotionOverride = 0xbf800000;
+        self->firstModel.motionNo = firstModelMotionNo;
+        self->firstModel.motionFlags = firstModelMotionFlags;
+        self->firstModel.motionOverride = -1.0f;
+        self->secondModel.motionNo = firstModelMotionNo;
+        self->secondModel.motionFlags = firstModelMotionFlags;
+        self->secondModel.motionOverride = -1.0f;
     }
 
     // CFish::SetPosition(float *): a leaf (no calls).
     DC_FUNCTION(0x240f70, "SetPosition__5CFishFPf", void, CFish_SetPosition, (Pointer<CFish> self, Pointer<Float> a1))
     {
-        self->firstModelVtable->setPositionPtr(AddressOf(self, gap09C[4]), a1);
-        self->secondModelVtable->setPositionPtr(AddressOf(self, gapD0C[1348]), a1);
+        self->firstModel.vtable->setPositionPtr(AddressOf(self, firstModel), a1);
+        self->secondModel.vtable->setPositionPtr(AddressOf(self, secondModel), a1);
     }
 
     // CFish::GetPosition(float *): a leaf (no calls).
     DC_FUNCTION(0x240fd0, "GetPosition__5CFishFPf", void, CFish_GetPosition, (Pointer<CFish> self, Pointer<Float> out))
     {
-        self->secondModelVtable->getPositionPtr(AddressOf(self, gapD0C[1348]), out);
+        self->secondModel.vtable->getPositionPtr(AddressOf(self, secondModel), out);
     }
 
     // CFish::SetRotation(float *): a leaf (no calls).
     DC_FUNCTION(0x241000, "SetRotation__5CFishFPf", void, CFish_SetRotation, (Pointer<CFish> self, Pointer<Float> a1))
     {
-        self->firstModelVtable->setRotationPtr(AddressOf(self, gap09C[4]), a1);
-        self->secondModelVtable->setRotationPtr(AddressOf(self, gapD0C[1348]), a1);
+        self->firstModel.vtable->setRotationPtr(AddressOf(self, firstModel), a1);
+        self->secondModel.vtable->setRotationPtr(AddressOf(self, secondModel), a1);
     }
 
     // CFish::GetRotation(float *): a leaf (no calls).
     DC_FUNCTION(0x241060, "GetRotation__5CFishFPf", void, CFish_GetRotation, (Pointer<CFish> self, Pointer<Float> xyz))
     {
-        self->secondModelVtable->getRotationPtr(AddressOf(self, gapD0C[1348]), xyz);
+        self->secondModel.vtable->getRotationPtr(AddressOf(self, secondModel), xyz);
     }
 
     // CFish::SetReference(CFrame *): it calls CFrame::SetReference.
     DC_FUNCTION(0x241090, "SetReference__5CFishFP6CFrame", void, CFish_SetReference, (Pointer<CFish> self, Pointer<CFrame> parent))
     {
-        Pointer<CFrame> firstModelFrame = self->firstModelFrame;
+        Pointer<CFrame> firstModelFrame = self->firstModel.rootFrame;
         if (firstModelFrame)
             CFrame_SetReference(firstModelFrame, parent);
-        Pointer<CFrame> secondModelFrame = self->secondModelFrame;
+        Pointer<CFrame> secondModelFrame = self->secondModel.rootFrame;
         if (!secondModelFrame)
             return;
         CFrame_SetReference(secondModelFrame, parent);
@@ -1890,10 +1842,10 @@ namespace dc::game
     // CFish::DeleteReference(): it calls CFrame::DeleteReference.
     DC_FUNCTION(0x2410f0, "DeleteReference__5CFishFv", void, CFish_DeleteReference, (Pointer<CFish> self))
     {
-        Pointer<CFrame> firstModelFrame = self->firstModelFrame;
+        Pointer<CFrame> firstModelFrame = self->firstModel.rootFrame;
         if (firstModelFrame)
             CFrame_DeleteReference(firstModelFrame);
-        Pointer<CFrame> secondModelFrame = self->secondModelFrame;
+        Pointer<CFrame> secondModelFrame = self->secondModel.rootFrame;
         if (!secondModelFrame)
             return;
         CFrame_DeleteReference(secondModelFrame);
@@ -1911,13 +1863,13 @@ namespace dc::game
         self->secondModelScale = 1.0f;
         self->size = 10.0f;
         self->firstModelScale = 1.0f;
-        self->firstModelVtable->initialize(AddressOf(self, gap09C[4]));
-        self->secondModelVtable->initialize(AddressOf(self, gapD0C[1348]));
+        self->firstModel.vtable->initialize(AddressOf(self, firstModel));
+        self->secondModel.vtable->initialize(AddressOf(self, secondModel));
         self->cpoly = 0;
         self->cpolyCount = 0;
-        self->targetRotZ = 0.0f;
-        self->targetRotY = 0.0f;
-        self->targetRotX = 0.0f;
+        self->targetRot.z = 0.0f;
+        self->targetRot.y = 0.0f;
+        self->targetRot.x = 0.0f;
         self->targetSpeed = 0.0f;
         self->speed = 0.0f;
         self->foodRange = -1.0f;
@@ -1926,20 +1878,20 @@ namespace dc::game
     // CFish::CFish(): it calls CObject::CObject, CTextureAnime::CTextureAnime, __construct_array, CFish::Initialize.
     DC_FUNCTION(0x1a8dc0, "__ct__5CFishFv", Pointer<CFish>, CFish_construct, (Pointer<CFish> self))
     {
-        CObject_construct2(AddressOf(self, gap09C[4]), 1.0f);
-        self->firstModelVtable = CCharacterVtable;
-        CTextureAnime_construct2(AddressOf(self, gap160[28]), 0, 0);
-        game_construct_array(AddressOf(self, gap160[864]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, gap160[1888]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, gapD0C[148]), 0x156b60, 0, 48, 2);
-        self->firstModelVtable->initialize(AddressOf(self, gap09C[4]));
-        CObject_construct2(AddressOf(self, gapD0C[1348]), 1.0f);
-        self->secondModelVtable = CCharacterVtable;
-        CTextureAnime_construct2(AddressOf(self, gap1310[28]), 0, 0);
-        game_construct_array(AddressOf(self, gap1310[864]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, gap1310[1888]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(self, gap1EBC[148]), 0x156b60, 0, 48, 2);
-        self->secondModelVtable->initialize(AddressOf(self, gapD0C[1348]));
+        CObject_construct2(AddressOf(self, firstModel), 1.0f);
+        self->firstModel.vtable = CCharacterVtable;
+        CTextureAnime_construct2(AddressOf(self, firstModel.texAnime), 0, 0);
+        game_construct_array(AddressOf(self, firstModel.motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(self, firstModel.shadowMotions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(self, firstModel.pointLights[0]), 0x156b60, 0, 48, 2);
+        self->firstModel.vtable->initialize(AddressOf(self, firstModel));
+        CObject_construct2(AddressOf(self, secondModel), 1.0f);
+        self->secondModel.vtable = CCharacterVtable;
+        CTextureAnime_construct2(AddressOf(self, secondModel.texAnime), 0, 0);
+        game_construct_array(AddressOf(self, secondModel.motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(self, secondModel.shadowMotions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(self, secondModel.pointLights[0]), 0x156b60, 0, 48, 2);
+        self->secondModel.vtable->initialize(AddressOf(self, secondModel));
         CFish_Initialize(self);
         return self;
     }

@@ -94,7 +94,7 @@ namespace dc::game
         w.dungeonFloor = -1;
         if (edEventInfo().resetCamera > 0)
         {
-            sceVu0CopyVector(pos, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(pos, AddressOf(CharaMain, position));
             CObject_GetRotation2(CharaMain, ref);
             Float angle2 = ref->y + edEventInfo().resetCameraAngle;
             if (angle2 > 3.141592f)
@@ -115,8 +115,7 @@ namespace dc::game
             CCameraFollow_FollowOn(MainCamera_3);
             CCameraFollow_SetHeight(MainCamera_3, pos->y - ref->y);
             CCameraFollow_SetFollow(MainCamera_3, ref->x, ref->y, ref->z);
-            uint64_t fptodp2 = fptodp(pos->x - ref->x);
-            CCameraFollow_SetAngleSoon(MainCamera_3, dptofp(atan2(fptodp2, fptodp(pos->z - ref->z))));
+            CCameraFollow_SetAngleSoon(MainCamera_3, Float(atan2(Double(pos->x - ref->x), pos->z - ref->z)));
             CCameraFollow_Step(MainCamera_3, -1);
             CCameraFollow_Step(MainCamera_3, 1);
         }
@@ -201,11 +200,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> direction(frame + 0x50);
         World &w = world();
         copyBytes(vector, 0x26b300, 16);
-        sceVu0CopyVector(pos, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(pos, AddressOf(CharaMain, position));
         pos->y += 16.0f;
         pos->z -= 3.0f;
-        int dunNumber = w.dunNumber;
-        int setBombEffect = SetBombEffect(pos, 1, dunNumber * 20 + 20, 0.8f);
+        int setBombEffect = SetBombEffect(pos, 1, w.dunNumber * 20 + 20, 0.8f);
         if (setBombEffect != -1)
         {
             Pointer<CCollisionData> dunCollision = w.dunCollision;
@@ -222,7 +220,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Frame<0x20> frame;
         Pointer<FVector> pos(frame + 0x10);
         BtSetStatusErr(GetStackInt2(args));
-        sceVu0CopyVector(pos, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(pos, AddressOf(CharaMain, position));
         pos->y += 16.0f;
         CCollisionData_Set(world().dunCollision, pos, 2, 2, 5.0f, 0.0f, 1, 2, 0, 0);
         return 1;
@@ -371,14 +369,13 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> direction(frame + 0x60);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
         Float distVector = DistVector2(vector, out);
         *direction = {out->x - vector->x, 0.0f, out->z - vector->z, 1.0f};
         sceVu0Normalize(direction, direction);
-        uint64_t fptodp2 = fptodp(sceVu0InnerProduct(AddressOf(g_BtActStatus, dirX), direction));
-        if (game_dpfge(fptodp2, 0x3fd6666666666666))
+        if (Double(sceVu0InnerProduct(AddressOf(g_BtActStatus, dirX), direction)) >= 0.35)
             btActStatus().sinceAttack = 3600;
         SetStack5(args, btActStatus().sinceAttack);
         SetStack6(args + 1, distVector);
@@ -391,10 +388,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         int stackInt = GetStackInt3(args);
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
-        int chara2 = dunStatus->chara;
         int statusTimers = 0;
-        if (dunStatus->statusErrors[chara2] && stackInt)
-            statusTimers = dunStatus->statusTimers[chara2];
+        if (dunStatus->statusErrors[dunStatus->chara] && stackInt)
+            statusTimers = dunStatus->statusTimers[dunStatus->chara];
         SetStack5(args + 1, statusTimers);
         return 1;
     }
@@ -514,7 +510,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             return 1;
         }
         Pointer<DngMap> nowDngMap = world().nowDngMap;
-        if (nowDngMap->npcs[stackInt2].chara.rootFrame)
+        if (nowDngMap->npcs[stackInt2].rootFrame)
         {
             objHDL->npc = AddressOf(nowDngMap, npcs[stackInt2]);
             objHDL->kind = 1;
@@ -540,7 +536,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         if (argCount >= 4)
             stackInt3 = GetStackInt2(arg);
         Pointer<DngMap> nowDngMap = world().nowDngMap;
-        if (!nowDngMap->npcs[stackInt].chara.rootFrame)
+        if (!nowDngMap->npcs[stackInt].rootFrame)
             return 1;
         if (argCount < 3)
             CDungeonMap_NPCSetMotion(nowDngMap, stackInt, stackInt2);
@@ -555,7 +551,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         int stackInt = GetStackInt2(args);
         int stackInt2 = GetStackInt2(args + 1);
         Pointer<DngMap> nowDngMap = world().nowDngMap;
-        if (!nowDngMap->npcs[stackInt].chara.rootFrame)
+        if (!nowDngMap->npcs[stackInt].rootFrame)
             return 1;
         nowDngMap->npcs[stackInt].on = stackInt2;
         return 1;
@@ -735,11 +731,10 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         self->emitInterval = 6 - fptosi(3.0f * self->power);
         self->emitWait = 0;
         self->cellTimer = 4;
-        uint64_t fptodp2 = fptodp(0.4f * self->power);
-        Float dptofp2 = dptofp(dpadd(0x3fe999999999999a, fptodp2));
-        self->spread *= dptofp2;
+        Float scale = Float(0.8 + Double(0.4f * self->power));
+        self->spread *= scale;
         self->sizeScale = 0.5f + 0.7f * self->power;
-        sceVu0CopyVector(AddressOf(self, gap004[12]), a1);
+        sceVu0CopyVector(AddressOf(self, position), a1);
         for (int alpha = 0; turn(alpha < 32); alpha++)
         {
             self->scales[alpha] = 0.0f;
@@ -806,10 +801,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         self->cellTimer--;
         if (!self->cellTimer)
             self->cellTimer = 4;
-        int emitTime = self->emitTime;
-        if (emitTime > 0)
+        if (self->emitTime > 0)
         {
-            self->emitTime = emitTime - 1;
+            self->emitTime = self->emitTime - 1;
             self->emitWait--;
             if (self->emitWait <= 0)
             {
@@ -854,7 +848,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> pos(frame + 0xe0);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
-        sceVu0CopyVector(vector, AddressOf(self, gap004[12]));
+        sceVu0CopyVector(vector, AddressOf(self, position));
         pos->w = 1.0f;
         for (int offset2 = 0; turn(offset2 < 32); offset2++)
         {
@@ -888,9 +882,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> direction(frame + 0xa0);
         self->count = fptosi(18.0f * self->power) + 6;
         self->boltCount = fptosi(7.0f * self->power) + 1;
-        uint64_t fptodp2 = fptodp(0.4f * self->power);
-        Float dptofp2 = dptofp(dpadd(0x3fe999999999999a, fptodp2));
-        self->spread *= dptofp2;
+        Float scale = Float(0.8 + Double(0.4f * self->power));
+        self->spread *= scale;
         for (int velocity = 0; turn(velocity < self->count); velocity++)
         {
             self->velocities[velocity].x = 8.0f * Float(rand()) / 2.1474836e+09f - 4.0f;
@@ -1023,9 +1016,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             MGRotTransPers(intVector3, vector2, 0);
             vector2->y -= 2.0f;
             MGRotTransPers(intVector4, vector2, 0);
-            int boltFrames = self->boltFrames[boltCount];
-            int y = drawThunderFrame->boltCells[boltFrames].y;
-            *intRect = {drawThunderFrame->boltCells[boltFrames].x, y, 24, 104};
+            int y = drawThunderFrame->boltCells[self->boltFrames[boltCount]].y;
+            *intRect = {drawThunderFrame->boltCells[self->boltFrames[boltCount]].x, y, 24, 104};
             set3DSprite2(0, texture, intRect, intVector, intVector2, intVector3, intVector4, fptoui(1.6f * self->alphas[self->boltFrom[boltCount]]));
         }
     }
@@ -1059,20 +1051,11 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         edEventInfo().playerExtTex = 17;
         edEventInfo().villagerCount = 6;
         edEventInfo().villagerInfo = nullptr;
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 8)
-            {
-                edEventInfo().mesWin[1] = BtEventMes0;
-                edEventInfo().mesWin[2] = BtEventMes1;
-                EdEventAllClear();
-                return;
-            }
-            loopTurned();
+        for (int i = 0; turn(i < 8); i++)
             g_EdEventInfo->mesWin[i] = nullptr;
-            i++;
-        }
+        edEventInfo().mesWin[1] = BtEventMes0;
+        edEventInfo().mesWin[2] = BtEventMes1;
+        EdEventAllClear();
     }
 
     // GetObjHDL(int): it calls printf.
@@ -1119,15 +1102,14 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL = GetObjHDL(stackInt);
         if (!objHDL->kind)
         {
-            Pointer<CFrame> frame2 = objHDL->frame;
-            if (frame2)
-                CFrame_SetPosition2(frame2, stackFloat, stackFloat2, stackFloat3);
+            if (objHDL->frame)
+                CFrame_SetPosition2(objHDL->frame, stackFloat, stackFloat2, stackFloat3);
         }
         if (objHDL->kind == 1)
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                npc->chara.vtable->setPositionXyz(npc, stackFloat, stackFloat2, stackFloat3);
+                npc->vtable->setPositionXyz(npc, stackFloat, stackFloat2, stackFloat3);
         }
         return 1;
     }
@@ -1160,7 +1142,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 Float angleLimit = AngleLimit(stackFloat);
                 Float angleLimit2 = AngleLimit(stackFloat2);
                 Float angleLimit3 = AngleLimit(stackFloat3);
-                npc->chara.vtable->setRotationXyz(npc, angleLimit, angleLimit2, angleLimit3);
+                npc->vtable->setRotationXyz(npc, angleLimit, angleLimit2, angleLimit3);
             }
         }
         return 1;
@@ -1186,16 +1168,14 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         }
         if (objHDL->kind != 1)
             return 1;
-        Pointer<DngNpc> npc = objHDL->npc;
-        if (!npc)
+        if (!objHDL->npc)
             return 1;
-        Pointer<CFrame> rootFrame = npc->chara.rootFrame;
-        if (!rootFrame)
+        if (!objHDL->npc->rootFrame)
             return 1;
         int drawFlags = 2;
         if (stackInt2)
             drawFlags = 1;
-        rootFrame->attr.drawFlags = drawFlags;
+        objHDL->npc->rootFrame->attr.drawFlags = drawFlags;
         return 1;
     }
 
@@ -1263,10 +1243,9 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     // _RESET_MAIN_CHR(RS_STACKDATA *, int): it calls selectChrUnit.
     DC_FUNCTION(0x1bcee0, "_RESET_MAIN_CHR__FP12RS_STACKDATAi", void, _RESET_MAIN_CHR, (Pointer<ScriptStackData> args, int argCount))
     {
-        int mainChr = btEventInfo().mainChr;
-        if (mainChr == -1)
+        if (btEventInfo().mainChr == -1)
             return;
-        selectChrUnit(mainChr, 0);
+        selectChrUnit(btEventInfo().mainChr, 0);
         btEventInfo().mainChr = -1;
     }
     DC_WAITS(0x1bcee0);
@@ -1351,29 +1330,26 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bd800, "AddSystemEventScript__Fv", void, AddSystemEventScript, ())
     {
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             int func2 = ext_func_info_2[i].func;
             if (!func2)
                 return;
             for (int i2 = 0; turn(i2 < i); i2++)
             {
-                int no = ext_func_info_2[i].no;
-                if (no == ext_func_info_2[i2].no)
+                if (ext_func_info_2[i].no == ext_func_info_2[i2].no)
                 {
-                    printf(0x29bd60 /* "same ext_func_no!!!\n" */, no, i2, i * 8, func2);
-                    do
-                    {
-                    } while (turn(true));
+                    printf(0x29bd60 /* "same ext_func_no!!!\n" */, ext_func_info_2[i].no, i2, i * 8, func2);
+                    for (;;)
+                        loopTurned();
                 }
             }
-            int no = ext_func_info_2[i].no;
-            if (no >= 0 && no < 1500)
-                ext_func[no] = func2;
+            if (ext_func_info_2[i].no >= 0 && ext_func_info_2[i].no < 1500)
+                ext_func[ext_func_info_2[i].no] = func2;
             else
                 printf(0x29bd80 /* "ext func over!!" */);
             i++;
-        } while (turn(true));
+        }
     }
 
     // PresetSmallItemNo_Get(int, int, int, int): it calls memcpy, GetNumHowManyItemsHave, printf, rand, fptosi.
@@ -1399,16 +1375,15 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         }
         int i = 0;
         int floor2 = -1;
-        do
+        for (;; loopTurned())
         {
-            int floor3 = smallItemList[i].floor;
-            if (floor3 == -1)
+            if (smallItemList[i].floor == -1)
                 break;
             int n = deepFloors + 1;
-            if (n == floor3)
+            if (n == smallItemList[i].floor)
                 floor2 = n;
             i++;
-        } while (turn(true));
+        }
         if (floor2 == -1)
         {
             if (deepFloors < floorNum[dunNumber])

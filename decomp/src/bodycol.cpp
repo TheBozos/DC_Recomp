@@ -76,11 +76,10 @@ namespace dc::game
         int stackInt2 = GetStackInt3(args + 1);
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        int bodyColourSlot = w.bodyColourSlot;
-        if (bodyColourSlot == -1)
+        if (w.bodyColourSlot == -1)
             return 1;
         if (stackInt < 10)
-            nowMonstorUnit->work[currentUnit].para5[stackInt + bodyColourSlot * 5] = stackInt2;
+            nowMonstorUnit->work[currentUnit].para5[stackInt + w.bodyColourSlot * 5] = stackInt2;
         if (stackInt < 10)
             return 1;
         w.nowMonstorUnit->work[currentUnit].para5[stackInt + w.bodyColourSlot * 6 + 70] = stackInt2;

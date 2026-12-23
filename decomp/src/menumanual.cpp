@@ -31,7 +31,7 @@ namespace dc::game
         w.manualMes->x = 134;
         w.manualMes->y = 70;
         Pointer<ClsMes> manualMes = w.manualMes;
-        int n = *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>();
+        int n = g_ManualMenu->focus;
         if (n < 0)
         {
             manualMes->alpha = n != -1 ? 128 : 80;
@@ -39,7 +39,7 @@ namespace dc::game
             ClsMes_DrawMesWin(w.manualMes);
         }
         int mesId = 0;
-        if (*AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() == -1)
+        if (g_ManualMenu->focus == -1)
         {
             CommonMenuMes3->anchorMode = -1;
             int part = g_ManualMenu->part;
@@ -85,16 +85,16 @@ namespace dc::game
         g_ManualMenu->textureBlock2 = int16_t(textures[4]);
         g_ManualMenu->step = 0;
         g_ManualMenu->part = 0;
-        *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = -2;
+        g_ManualMenu->focus = -2;
         g_ManualMenu->page = 0;
-        *AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>() = 0;
+        g_ManualMenu->exitFrames = 0;
         w.manualMes = EastKingMsgCls;
         w.manualMes->alpha = 0;
         w.manualMes->word2C = 16;
         w.manualMes->word30 = 16;
-        *AddressOf(g_ManualMenu, gap028[0]).as<uint32_t>() = CommonMenuMes3->textBuf;
-        *AddressOf(g_ManualMenu, gap028[4]).as<uint32_t>() = CommonMenuMes1->textBuf;
-        *AddressOf(g_ManualMenu, gap00E[0]).as<int16_t>() = *AddressOf(CommonMenuMes3, cellW).as<int16_t>();
+        g_ManualMenu->savedTextBuf3 = CommonMenuMes3->textBuf;
+        g_ManualMenu->savedTextBuf1 = CommonMenuMes1->textBuf;
+        g_ManualMenu->savedCellW = *AddressOf(CommonMenuMes3, cellW).as<int16_t>();
     }
 
     // int SetManualMsgBuffer(): once the manual's file is read, its texture block (the first texture's, from the
@@ -265,14 +265,14 @@ namespace dc::game
             g_ManualMenu->step = 2;
             return 0;
         case 1:
-            ++*AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>();
-            if (int(*AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>()) < 33)
+            ++*AddressOf(g_ManualMenu, exitFrames).as<uint32_t>();
+            if (g_ManualMenu->exitFrames < 33)
                 return 0;
             ExitManualMenu();
             return 1;
         case 2:
         {
-            int n = *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>();
+            int n = g_ManualMenu->focus;
             int flag = 0;
             int partLimits = 0;
             Pointer<int> words;
@@ -291,7 +291,7 @@ namespace dc::game
             }
             if (!words)
             {
-                *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = -2;
+                g_ManualMenu->focus = -2;
                 g_ManualMenu->page = 0;
             }
             else
@@ -310,7 +310,7 @@ namespace dc::game
                     *words = partLimits;
                 if (partLimits < *words)
                     *words = flag;
-                if (*AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() == -2)
+                if (g_ManualMenu->focus == -2)
                 {
                     w.manualMes->cursorLine = *words;
                     CommonMenuMes3->cursorLine = -1;
@@ -320,17 +320,17 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 64))
             {
-                int n2 = *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>();
+                int n2 = g_ManualMenu->focus;
                 if (n2 == -1)
                 {
-                    *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = n2 + 1;
+                    g_ManualMenu->focus = n2 + 1;
                     g_ManualMenu->step = 3;
                     g_ManualMenu->image = 0;
                     ManualImgLoad();
                 }
                 else if (n2 == -2)
                 {
-                    *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = n2 + 1;
+                    g_ManualMenu->focus = n2 + 1;
                     CommonMenuMes3->cursorLine = 0;
                 }
                 ComMenuSePlay(1);
@@ -338,22 +338,22 @@ namespace dc::game
             }
             if (!CGamePad_Down(GamePad, 32))
                 return 0;
-            int n2 = *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>();
+            int n2 = g_ManualMenu->focus;
             if (n2 < -1)
             {
                 g_ManualMenu->step = 1;
                 ClsMes_Preset(w.manualMes, 1);
-                ClsMes_SetBuff(CommonMenuMes3, *AddressOf(g_ManualMenu, gap028[0]).as<uint32_t>());
+                ClsMes_SetBuff(CommonMenuMes3, g_ManualMenu->savedTextBuf3);
                 for (int i = 0; turn(i < 10); i++)
                     CommonMenuMes3->textVars[i] = -1;
                 ClsMes_Preset(CommonMenuMes3, 4);
-                CommonMenuMes3->cellW = *AddressOf(g_ManualMenu, gap00E[0]).as<int16_t>();
-                ClsMes_SetBuff(w.manualMes, *AddressOf(g_ManualMenu, gap028[4]).as<uint32_t>());
+                CommonMenuMes3->cellW = g_ManualMenu->savedCellW;
+                ClsMes_SetBuff(w.manualMes, g_ManualMenu->savedTextBuf1);
                 ClsMes_Preset(w.manualMes, 1);
             }
             else if (n2 == -1)
             {
-                *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = n2 - 1;
+                g_ManualMenu->focus = n2 - 1;
                 *words = 0;
             }
             ComMenuSePlay(2);
@@ -362,14 +362,14 @@ namespace dc::game
         case 3:
             CommonMenuMes3->cursorLine = -1;
             w.manualMes->cursorLine = -1;
-            ++*AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>();
+            ++*AddressOf(g_ManualMenu, exitFrames).as<uint32_t>();
             ManualImgEnter();
             if (!g_ManualMenu->imagesEntered)
                 return 0;
-            if (int(*AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>()) < 33)
+            if (g_ManualMenu->exitFrames < 33)
                 return 0;
             g_ManualMenu->step = 5;
-            *AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>() = 0;
+            g_ManualMenu->exitFrames = 0;
             return 0;
         case 4:
             CommonMenuMes3->cursorLine = -1;
@@ -380,7 +380,7 @@ namespace dc::game
                 {
                     if (!CGamePad_Down(GamePad, 32))
                         return 0;
-                    *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = -1;
+                    g_ManualMenu->focus = -1;
                     g_ManualMenu->step = 2;
                     ComMenuSePlay(2);
                     return 0;
@@ -425,7 +425,7 @@ namespace dc::game
                 if (g_ManualMenu->pictureIndex >= nowManualPartTgaNum)
                 {
                     g_ManualMenu->step = 2;
-                    *AddressOf(g_ManualMenu, gap00A[0]).as<int16_t>() = -1;
+                    g_ManualMenu->focus = -1;
                 }
             }
             ComMenuSePlay(1);
@@ -433,8 +433,8 @@ namespace dc::game
         default:
             CommonMenuMes3->cursorLine = -1;
             w.manualMes->cursorLine = -1;
-            ++*AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>();
-            if (int(*AddressOf(g_ManualMenu, gap018[0]).as<uint32_t>()) < 33)
+            ++*AddressOf(g_ManualMenu, exitFrames).as<uint32_t>();
+            if (g_ManualMenu->exitFrames < 33)
                 return 0;
             g_ManualMenu->step = 4;
             return 0;
@@ -493,11 +493,10 @@ namespace dc::game
             Float imageX2 = Float(imageX - manualMenu().imageX);
             int n = fptosi(imageX2 / 4.0f);
             manualMenu().imageX += n;
-            if (game_dpfle(litodp(abs(fptosi(imageX2))), 0x4008000000000000))
+            if (Double(abs(fptosi(imageX2))) <= 3.0)
                 manualMenu().imageX = imageX;
             int y = manualMenu().imageX;
-            int i = 0;
-            while (turn(i < nowManualPartTgaNum))
+            for (int i = 0; turn(i < nowManualPartTgaNum); i++, y += 640)
             {
                 if (i == 3)
                     MenuTextureReload(manualMenu().textureBlock2);
@@ -530,8 +529,6 @@ namespace dc::game
                     if (i2 >= 0)
                         set2DSprite6(GetVif1Packet(), textures, intRect, intRect2, 80, 80, 80, 128);
                 }
-                i++;
-                y += 640;
             }
             MenuTextureReload(manualMenu().textureBlock0);
             DrawPrevNextCursor();

@@ -150,7 +150,8 @@ namespace dc::game
         Float rnd9 = rnd() + rnd8;
         Float rnd10 = rnd() + rnd9;
         Float rnd11 = rnd() + rnd10;
-        return rnd() + (rnd() + rnd11) - 6.0f;
+        Float rnd12 = rnd() + rnd11;
+        return rnd() + rnd12 - 6.0f;
     }
 
     // CCamera::Step(int): it calls CCamera::GetDir, sceVu0Normalize, atan2f, sqrtf.
@@ -167,8 +168,8 @@ namespace dc::game
         {
             for (int i = 0; turn(i < 3); i++)
             {
-                Pointer<CCamera>(i * 4 + self.address)->positionX = Pointer<CCamera>(i * 4 + self.address)->nextPosX;
-                Pointer<CCamera>(i * 4 + self.address)->refX = Pointer<CCamera>(i * 4 + self.address)->nextRefX;
+                AddressOf(self, positionX)[i] = AddressOf(self, nextPosX)[i];
+                AddressOf(self, refX)[i] = AddressOf(self, nextRefX)[i];
             }
         }
         else
@@ -180,15 +181,15 @@ namespace dc::game
                     Float speed2 = self->speed;
                     if (1.0f == speed2)
                     {
-                        Pointer<CCamera>(i2 * 4 + self.address)->positionX = Pointer<CCamera>(i2 * 4 + self.address)->nextPosX;
-                        Pointer<CCamera>(i2 * 4 + self.address)->refX = Pointer<CCamera>(i2 * 4 + self.address)->nextRefX;
+                        AddressOf(self, positionX)[i2] = AddressOf(self, nextPosX)[i2];
+                        AddressOf(self, refX)[i2] = AddressOf(self, nextRefX)[i2];
                     }
                     else
                     {
-                        Float f = (Pointer<CCamera>(i2 * 4 + self.address)->nextPosX - Pointer<CCamera>(i2 * 4 + self.address)->positionX) / speed2;
+                        Float f = (AddressOf(self, nextPosX)[i2] - AddressOf(self, positionX)[i2]) / speed2;
                         if (speed2 < 1.0f)
                             speed2 = 1.0f;
-                        Float f2 = (Pointer<CCamera>(i2 * 4 + self.address)->nextRefX - Pointer<CCamera>(i2 * 4 + self.address)->refX) / speed2;
+                        Float f2 = (AddressOf(self, nextRefX)[i2] - AddressOf(self, refX)[i2]) / speed2;
                         if (self->clampEyeStep == 1)
                         {
                             if (f > 2.0f)
@@ -196,17 +197,17 @@ namespace dc::game
                             if (f < -2.0f)
                                 f = -2.0f;
                         }
-                        Pointer<CCamera>(i2 * 4 + self.address)->positionX += f;
-                        Pointer<CCamera>(i2 * 4 + self.address)->refX += f2;
-                        Float nextPosX = Pointer<CCamera>(i2 * 4 + self.address)->nextPosX;
-                        Float positionX = Pointer<CCamera>(i2 * 4 + self.address)->positionX - nextPosX;
-                        Float f3 = Pointer<CCamera>(i2 * 4 + self.address)->refX - Pointer<CCamera>(i2 * 4 + self.address)->nextRefX;
+                        AddressOf(self, positionX)[i2] += f;
+                        AddressOf(self, refX)[i2] += f2;
+                        Float nextPosX = AddressOf(self, nextPosX)[i2];
+                        Float positionX = AddressOf(self, positionX)[i2] - nextPosX;
+                        Float f3 = AddressOf(self, refX)[i2] - AddressOf(self, nextRefX)[i2];
                         Float snapDistance = self->snapDistance;
                         if (positionX < snapDistance && positionX > -snapDistance)
-                            Pointer<CCamera>(i2 * 4 + self.address)->positionX = nextPosX;
+                            AddressOf(self, positionX)[i2] = nextPosX;
                         Float snapDistance2 = self->snapDistance;
                         if (f3 < snapDistance2 && f3 > -snapDistance2)
-                            Pointer<CCamera>(i2 * 4 + self.address)->refX = Pointer<CCamera>(i2 * 4 + self.address)->nextRefX;
+                            AddressOf(self, refX)[i2] = AddressOf(self, nextRefX)[i2];
                     }
                 }
             }

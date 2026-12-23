@@ -37,11 +37,7 @@ namespace dc::game
         eventItemSelect().kind = kind;
         w.eventItemBlock = block;
         eventItemSelect().language = GetMenuLangFlag();
-        int n = int16_t(*Pointer<uint16_t>(0x2a2174));
-        int n2 = *Pointer<uint8_t>(0x2a2176);
-        values[6] = *Pointer<uint32_t>(0x2a2170);
-        *Pointer<uint16_t>(frame + 0xa8 + 4) = n;
-        *Pointer<uint8_t>(frame + 0xa8 + 6) = n2;
+        copyBytes(values + 6, 0x2a2170 /* 0, 240, 240, 240, 240, 240, 240 */, 7);
         w.eventItemX = Float(x);
         w.eventItemY = Float(y) + Float(Pointer<InitEventItemSelectFrame>(eventItemSelect().language + bytes.address)->langYs[0]);
         w.eventItemPack = pack;
@@ -237,14 +233,10 @@ namespace dc::game
             if (w.cursorVibeCnt >= 0x405f7e00)
                 w.cursorVibeCnt = 0;
             commonMenuMes2().alpha = alpha;
-            Float f3 = asFloat(*Pointer<uint32_t>(0x294148));
-            int n2 = int16_t(*Pointer<uint16_t>(0x29414c));
-            copyBytes(AddressOf(eventItemSelectDrawFrame, mesOffsets[0]), 0x294140, 8);
-            *AddressOf(eventItemSelectDrawFrame, mesOffsets[8]).as<uint32_t>() = f3.bits;
-            *AddressOf(eventItemSelectDrawFrame, mesOffsets[12]).as<uint16_t>() = n2;
+            copyBytes(AddressOf(eventItemSelectDrawFrame, mesOffsets[0]), 0x294140 /* 0, 252, 252, 252, 252, 252, 252 */, 14);
             int language = eventItemSelect().language;
-            int x4 = fptosi(20.0f + eventItemX + Float(Pointer<EventItemSelectDrawFrame>(language * 2 + values.address)->mesOffsets[0]));
-            DrawMenuClsMes(CommonMenuMes2, x4, fptosi(146.0f + eventItemY + Float(Pointer<EventItemSelectDrawFrame>(language * 2 + values.address)->mesOffsets[1])));
+            int x4 = fptosi(20.0f + eventItemX + Float(eventItemSelectDrawFrame->mesOffsets[language * 2]));
+            DrawMenuClsMes(CommonMenuMes2, x4, fptosi(146.0f + eventItemY + Float(eventItemSelectDrawFrame->mesOffsets[language * 2 + 1])));
             if (eventItemSelect().fade == 1)
             {
                 if (commonMenuMes1().mesId != 1)

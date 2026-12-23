@@ -81,7 +81,7 @@ namespace dc::game
         Member(TextureFileEntry, slot, frame + 0x24) = w.atoraPartsBlock;
         Member(TextureFileEntry, slot, frame + 0x30) = w.atoraPartsBlock;
         const Pointer<ReadBGRequest> file(GetReadBGFile(0));
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x293ea0);
+        copyBytes(frame + 0x50, 0x293ea0 /* "a%d.img" */, 16);
         sprintf(int(frame + 0x50), int(frame + 0x50), *Pointer<int16_t>(kTown) + 1);
         Member(TextureFileEntry, name, frame + 0x2c) = GetPackFile2(file->data, frame + 0x50, 0);
         CTextureManager_DeleteTextureBlock(textures, w.atoraPartsBlock);
@@ -142,7 +142,7 @@ namespace dc::game
         Pointer<uint16_t> textLineDataTop_system = ClsMes_GetTextLineDataTop_system(clsMes, atraMsgNo);
         if (!textLineDataTop_system)
             return 0;
-        do
+        for (;; loopTurned())
         {
             int n = int16_t(*textLineDataTop_system);
             textLineDataTop_system++;
@@ -151,7 +151,7 @@ namespace dc::game
             if (!textLineDataTop_system)
                 return i;
             i++;
-        } while (turn(true));
+        }
     }
 
     // DrawAtoraParts(int, int, int, int, int, int): it calls RetCTexAtora, MenuTextureClip, DrawMenu2DSprite.

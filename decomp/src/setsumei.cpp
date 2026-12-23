@@ -158,7 +158,7 @@ namespace dc::game
             }
         };
         // The sine or the cosine of an angle, `far` times.
-        const auto along = [](auto wave, Float angle, uint64_t far) { return dptofp(dpmul(far, wave(fptodp(angle)))); };
+        const auto along = [](auto wave, Float angle, Double far) { return Float(far * wave(angle)); };
         sprites(0, kEvery);
         if (opScript().cue == 5)
             sprites(kEvery, kPage5);
@@ -182,8 +182,8 @@ namespace dc::game
                     angle = angle - turned;
                 if (toward > angle)
                     angle = angle + turned;
-                x = x + along(sin, angle, 0x4010000000000000);
-                y = y + along(cos, angle, 0x4010000000000000);
+                x = x + along(sin, angle, 4.0);
+                y = y + along(cos, angle, 4.0);
                 // Its alpha: down by 4 a line above line 32. Off the top it starts again.
                 int alpha = 128;
                 if (y < 32.0f)
@@ -213,8 +213,8 @@ namespace dc::game
         {
             Float &x = w.*o.x, &y = w.*o.y;
             const Float angle = atan2f(o.toX - x, o.toY - y);
-            x = x + along(sin, angle, 0x4008000000000000); // 3 a frame
-            y = y + along(cos, angle, 0x4008000000000000);
+            x = x + along(sin, angle, 3.0); // 3 a frame
+            y = y + along(cos, angle, 3.0);
             // Its alpha: down by 4 a line below line 148. Past line 178 it starts again.
             int alpha = 128;
             if (y > 148.0f)

@@ -408,13 +408,9 @@ namespace dc::game
             EastKingMsgCls->lines[line].y = -1;
         }
         ClsMes_SetMesFukidashi(EastKingMsgCls, 4);
-        int n = int16_t(*Pointer<uint16_t>(0x2a21bc));
-        int langCellWs = *Pointer<uint8_t>(0x2a21be);
-        *Pointer<uint32_t>(frame + 0xa8) = *Pointer<uint32_t>(0x2a21b8);
-        *AddressOf(eastKingTextureEnterFrame, langCellWs[4]).as<uint16_t>() = n;
-        eastKingTextureEnterFrame->langCellWs[6] = langCellWs;
+        copyBytes(frame + 0xa8, 0x2a21b8 /* 16, 14, 14, 14, 14, 14, 14 */, 7);
         int menuLangFlag = GetMenuLangFlag();
-        eastKingMsgCls().cellW = Pointer<EastKingTextureEnterFrame>(menuLangFlag + bytes.address)->langCellWs[0];
+        eastKingMsgCls().cellW = eastKingTextureEnterFrame->langCellWs[menuLangFlag];
         eastKingMsgCls().cellH = 22;
         eastKingMsgCls().maxCols = 30;
         eastKingMsgCls().textSpeed = 0.0f;
@@ -454,7 +450,7 @@ namespace dc::game
         CFish_GetPosition(self, out);
         if (self->foodRange <= 0.0f)
             return 0;
-        Float distVector = DistVector2(AddressOf(self, foodPosX), out);
+        Float distVector = DistVector2(AddressOf(self, foodPos), out);
         if (distVector > self->foodRange)
             return 0;
         int rand_check2 = rand_check(0.3f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
@@ -472,7 +468,7 @@ namespace dc::game
         CFish_GetPosition(self, out);
         if (self->foodRange <= 0.0f)
             return 0;
-        if (DistVector2(AddressOf(self, foodPosX), out) > 1.0f)
+        if (DistVector2(AddressOf(self, foodPos), out) > 1.0f)
             return 0;
         int rand_check2 = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int flag = 1;
@@ -489,7 +485,7 @@ namespace dc::game
         CFish_GetPosition(self, out);
         if (self->foodRange <= 0.0f)
             return 0;
-        if (DistVector2(AddressOf(self, foodPosX), out) > 1.0f)
+        if (DistVector2(AddressOf(self, foodPos), out) > 1.0f)
             return 0;
         int rand_check2 = rand_check(0.5f * asFloat(*Pointer<uint32_t>((self->foodKind << 2) + self.address + 24)));
         int flag = 1;
@@ -609,46 +605,46 @@ namespace dc::game
                 if (self->moveMode)
                 {
                     Float targetRotY = 6.2831855f * (Float(rand()) / 2.1474836e+09f);
-                    self->targetRotY = targetRotY;
-                    self->targetRotY = AngleLimit(targetRotY);
+                    self->targetRot.y = targetRotY;
+                    self->targetRot.y = AngleLimit(targetRotY);
                     self->moveTimer += 30;
                     self->targetSpeed = 0.2f + 0.5f * Float(rand()) / 2.1474836e+09f;
                 }
             }
             if (self->state == 6)
             {
-                self->targetRotY = atan2f(self->foodPosX - out->x, self->foodPosZ - out->z);
+                self->targetRot.y = atan2f(self->foodPos.x - out->x, self->foodPos.z - out->z);
                 self->targetSpeed = 0.1f;
-                if (DistVector2(AddressOf(self, foodPosX), out) < 1.0f)
+                if (DistVector2(AddressOf(self, foodPos), out) < 1.0f)
                     self->targetSpeed = 0.0f;
             }
             if (self->state == 7)
             {
-                self->targetRotY = atan2f(self->foodPosX - out->x, self->foodPosZ - out->z);
+                self->targetRot.y = atan2f(self->foodPos.x - out->x, self->foodPos.z - out->z);
                 self->targetSpeed = 0.0f;
             }
             if (self->state == 8)
             {
-                Float atan2f2 = atan2f(self->foodPosX - out->x, self->foodPosZ - out->z);
+                Float atan2f2 = atan2f(self->foodPos.x - out->x, self->foodPos.z - out->z);
                 Float targetRotY = atan2f2 + 0.2f * (Float(rand()) / 2.1474836e+09f);
-                self->targetRotY = targetRotY;
-                self->targetRotY = AngleLimit(targetRotY);
+                self->targetRot.y = targetRotY;
+                self->targetRot.y = AngleLimit(targetRotY);
                 self->targetSpeed = 0.0f;
             }
             if (self->state == 11)
             {
                 Float targetRotY = 6.2831855f * (Float(rand()) / 2.1474836e+09f);
-                self->targetRotY = targetRotY;
-                self->targetRotY = AngleLimit(targetRotY);
+                self->targetRot.y = targetRotY;
+                self->targetRot.y = AngleLimit(targetRotY);
                 self->targetSpeed = 0.5f;
                 f *= 2.0f;
                 f2 *= 2.0f;
             }
             if (self->state == 9)
             {
-                Float atan2f2 = atan2f(self->foodPosX - out->x, self->foodPosZ - out->z);
-                self->targetRotY = atan2f2;
-                self->targetRotY = AngleLimit(atan2f2 - 3.1415927f);
+                Float atan2f2 = atan2f(self->foodPos.x - out->x, self->foodPos.z - out->z);
+                self->targetRot.y = atan2f2;
+                self->targetRot.y = AngleLimit(atan2f2 - 3.1415927f);
                 self->targetSpeed = 0.5f;
             }
             self->moveTimer--;
@@ -656,7 +652,7 @@ namespace dc::game
             CFish_GetRotation(self, rotation);
             rotation->z = 0.0f;
             rotation->x = 0.0f;
-            rotation->y = AngleInterpolate(rotation->y, self->targetRotY, f, 0);
+            rotation->y = AngleInterpolate(rotation->y, self->targetRot.y, f, 0);
             CFish_SetRotation(self, rotation);
             Float speed2 = self->speed;
             if (speed2 < self->targetSpeed)
@@ -698,13 +694,13 @@ namespace dc::game
             if (state == 8 || state == 11)
                 CFish_SetMotion(self, 1, 0);
             Float secondModelScale = self->secondModelScale;
-            self->secondModelVtable->setScaleXyz(AddressOf(self, gapD0C[1348]), secondModelScale, secondModelScale, secondModelScale);
+            self->secondModel.vtable->setScaleXyz(AddressOf(self, secondModel), secondModelScale, secondModelScale, secondModelScale);
             Float firstModelScale = self->firstModelScale;
-            self->firstModelVtable->setScaleXyz(AddressOf(self, gap09C[4]), firstModelScale, firstModelScale, firstModelScale);
+            self->firstModel.vtable->setScaleXyz(AddressOf(self, firstModel), firstModelScale, firstModelScale, firstModelScale);
             if (self->useSecondModel)
-                self->secondModelVtable->step(AddressOf(self, gapD0C[1348]));
+                self->secondModel.vtable->step(AddressOf(self, secondModel));
             else
-                self->firstModelVtable->step(AddressOf(self, gap09C[4]));
+                self->firstModel.vtable->step(AddressOf(self, firstModel));
             CFish_GetPosition(self, out);
             sceVu0AddVector(position, out, vector);
             if (self->cpoly)

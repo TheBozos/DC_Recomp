@@ -42,14 +42,13 @@ namespace dc::game
             w.dunWaterTimer = 0;
             w.dunWaterStarted = 1;
         }
-        int dunWaterTimer = w.dunWaterTimer;
-        if (dunWaterTimer >= 30)
+        if (w.dunWaterTimer >= 30)
         {
             w.dunWaterTimer = 0;
             flag = 1;
         }
         else
-            w.dunWaterTimer = dunWaterTimer + 1;
+            w.dunWaterTimer = w.dunWaterTimer + 1;
         uint32_t n2 = 0;
         int n3 = 0;
         for (int i = 0; turn(i < 16); i++)
@@ -80,20 +79,19 @@ namespace dc::game
         }
         if (n)
         {
-            CWater_SetVertex(AddressOf(self, gap080[16]), n + 16, n + 32, n + 48, n + 64);
-            CFrame_SetPosition(AddressOf(self, gap080[192]), position);
-            CWater_SetColor(AddressOf(self, gap080[16]), *Pointer<uint8_t>(n + 80), *Pointer<uint8_t>(n + 84), *Pointer<uint8_t>(n + 88), 128);
+            CWater_SetVertex(AddressOf(self, water), n + 16, n + 32, n + 48, n + 64);
+            CFrame_SetPosition(AddressOf(self, water.frame), position);
+            CWater_SetColor(AddressOf(self, water), *Pointer<uint8_t>(n + 80), *Pointer<uint8_t>(n + 84), *Pointer<uint8_t>(n + 88), 128);
             if (flag)
             {
-                int dunNumber = w.dunNumber;
-                if (!dunNumber && dunNumber == 6)
-                    CWater_SetParam(AddressOf(self, gap080[16]), 0.12f, 0.018f, 1.0f, 11.0f);
+                if (!w.dunNumber && w.dunNumber == 6)
+                    CWater_SetParam(AddressOf(self, water), 0.12f, 0.018f, 1.0f, 11.0f);
                 else
-                    CWater_SetParam(AddressOf(self, gap080[16]), 0.12f, 0.018f, 0.0f, 11.0f);
-                CWater_Shake(AddressOf(self, gap080[16]), 16, 4, 2.15f);
+                    CWater_SetParam(AddressOf(self, water), 0.12f, 0.018f, 0.0f, 11.0f);
+                CWater_Shake(AddressOf(self, water), 16, 4, 2.15f);
             }
-            CWater_Hamon(AddressOf(self, gap080[16]));
-            CWater_DrawVu1(AddressOf(self, gap080[16]), g_mgRenderInfo, 0, 0);
+            CWater_Hamon(AddressOf(self, water));
+            CWater_DrawVu1(AddressOf(self, water), g_mgRenderInfo, 0, 0);
         }
         if (!n)
         {
@@ -143,14 +141,14 @@ namespace dc::game
         Pointer<FVector> pos2(frame + 0x100);
         Pointer<FVector> vector3(frame + 0x110);
         Pointer<FVector> vector4(frame + 0x120);
-        sceVu0CopyVector(vector2, AddressOf(frameVu1, frame.posX));
+        sceVu0CopyVector(vector2, AddressOf(frameVu1, position));
         CCamera_GetPos(cameraFollow, pos2);
         CCamera_GetPos(cameraFollow, pos);
         sceVu0ScaleVectorXYZ(pos, pos, 0.1f);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29be48 /* "lightling" */, -1);
-        CFireOmni_SetTexture(AddressOf(self, gap048[8]), texture, CTextureManager_GetTexture2(TexManager, 0x29be58 /* "blender" */, -1));
-        CFireOmni_FireCreate(AddressOf(self, gap048[8]));
-        sceVu0CopyVector(vector4, AddressOf(frameVu1, frame.posX));
+        CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, 0x29be58 /* "blender" */, -1));
+        CFireOmni_FireCreate(AddressOf(self, fire));
+        sceVu0CopyVector(vector4, AddressOf(frameVu1, position));
         vector4->x /= 10.0f;
         vector4->y /= 10.0f;
         vector4->z /= 10.0f;
@@ -176,8 +174,7 @@ namespace dc::game
                         uint32_t pointKind = self->parts[part].pointKinds[point2];
                         int word04 = self->cells[i2 + i * 20].word04;
                         int n = 4 - word04;
-                        int n2 = n * 15;
-                        Float f2 = 3.1415927f * Float(n2 * 6) / 180.0f;
+                        Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
                         if (word04)
                         {
                             Float sinf2 = sinf(f2);
@@ -199,11 +196,11 @@ namespace dc::game
                         Float z3 = z2 + 16.0f * Float(i);
                         vector->z = z3;
                         Float y = vector->y;
-                        self->fireX = 10.0f * vector->x;
-                        self->fireY = 10.0f * y;
-                        self->fireZ = 10.0f * z3;
-                        self->fireW = 1.0f;
-                        CFireOmni_DrawFire(AddressOf(self, gap048[8]), 1, 1, cameraFollow, vector2, 1.0f, pointKind, 15.0f);
+                        self->fire.position.x = 10.0f * vector->x;
+                        self->fire.position.y = 10.0f * y;
+                        self->fire.position.z = 10.0f * z3;
+                        self->fire.position.w = 1.0f;
+                        CFireOmni_DrawFire(AddressOf(self, fire), 1, 1, cameraFollow, vector2, 1.0f, pointKind, 15.0f);
                         Float distVector = DistVector2(pos, vector);
                         if (f >= distVector)
                         {
@@ -231,7 +228,7 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<FVector> vector(frame + 0xb0);
-        sceVu0CopyVector(vector, AddressOf(frameVu1, frame.posX));
+        sceVu0CopyVector(vector, AddressOf(frameVu1, position));
         int x = fptosi(vector->x / 160.0f);
         int z = fptosi(vector->z / 160.0f);
         Float f;
@@ -253,8 +250,7 @@ namespace dc::game
                         Float z2 = self->parts[part].points[point2].z;
                         int word04 = self->cells[i2 + i * 20].word04;
                         int n = 4 - word04;
-                        int n2 = n * 15;
-                        Float f2 = 3.1415927f * Float(n2 * 6) / 180.0f;
+                        Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
                         if (word04)
                         {
                             Float sinf2 = -z2 * sinf(f2);
@@ -265,11 +261,11 @@ namespace dc::game
                         }
                         else
                             f = x2;
-                        self->fireX = 10.0f * (f + 16.0f * Float(i2));
-                        self->fireY = 10.0f * y;
-                        self->fireZ = 10.0f * (z2 + 16.0f * Float(i));
-                        self->fireW = 1.0f;
-                        CFireOmni_DrawRaster(AddressOf(self, gap048[8]));
+                        self->fire.position.x = 10.0f * (f + 16.0f * Float(i2));
+                        self->fire.position.y = 10.0f * y;
+                        self->fire.position.z = 10.0f * (z2 + 16.0f * Float(i));
+                        self->fire.position.w = 1.0f;
+                        CFireOmni_DrawRaster(AddressOf(self, fire));
                         point2++;
                     }
                 }
@@ -291,15 +287,15 @@ namespace dc::game
             return;
         if (!self->treasureBoxTop1)
             return;
-        for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
+        for (int chest = 0; turn(chest < 24); chest++)
         {
-            if (self->treasureBoxes[treasureBoxe].used)
+            if (self->treasureBoxes[chest].used)
             {
-                int n = int(AddressOf(self, treasureBoxes[treasureBoxe].posX).address);
+                int n = int(AddressOf(self, treasureBoxes[chest].posX).address);
                 Float distVector = DistVector2(n, a1);
                 if (distVector <= 160.0f * self->viewLevel)
                 {
-                    int type = self->treasureBoxes[treasureBoxe].type;
+                    int type = self->treasureBoxes[chest].type;
                     if (type != 1)
                     {
                         if (!type)
@@ -309,7 +305,7 @@ namespace dc::game
                             position->y += 8.0f;
                             position->z -= 5.0f;
                             CFrame_SetPosition(self->treasureBoxTop0, position);
-                            CFrame_SetRotation(self->treasureBoxTop0, 3.1415927f * self->treasureBoxes[treasureBoxe].angle / 180.0f, 0.0f, 0.0f);
+                            CFrame_SetRotation(self->treasureBoxTop0, 3.1415927f * self->treasureBoxes[chest].angle / 180.0f, 0.0f, 0.0f);
                             MGDraw(self->treasureBoxModel0);
                             MGDraw(self->treasureBoxTop0);
                         }
@@ -321,7 +317,7 @@ namespace dc::game
                         position->y += 3.0f;
                         position->z -= 3.0f;
                         CFrame_SetPosition(self->treasureBoxTop1, position);
-                        CFrame_SetRotation(self->treasureBoxTop1, 3.1415927f * self->treasureBoxes[treasureBoxe].angle / 180.0f, 0.0f, 0.0f);
+                        CFrame_SetRotation(self->treasureBoxTop1, 3.1415927f * self->treasureBoxes[chest].angle / 180.0f, 0.0f, 0.0f);
                         MGDraw(self->treasureBoxModel1);
                         MGDraw(self->treasureBoxTop1);
                     }
@@ -372,7 +368,7 @@ namespace dc::game
         values[0] = *Pointer<Quad>(a2);
         values[1] = quad;
         Pointer<CFrame> rootFrame = charaMain().rootFrame;
-        sceVu0CopyVector(vector, AddressOf(rootFrame, posX));
+        sceVu0CopyVector(vector, AddressOf(rootFrame, position));
         Pointer<CFrame> atlaBallCollision = self->atlaBallCollision;
         if (!atlaBallCollision)
             return rootFrame.address;
@@ -402,8 +398,7 @@ namespace dc::game
                 int n = i2 + x;
                 if (n >= 0 && n < 20)
                 {
-                    int n2 = i + z;
-                    if (n2 >= 0 && n2 < 20 && g_buildMapDat[i2 + (x + n2 * 20)].kind != 0xffffffff)
+                    if (i + z >= 0 && i + z < 20 && g_buildMapDat[i2 + (x + (i + z) * 20)].kind != 0xffffffff)
                         flag = 0;
                 }
             }

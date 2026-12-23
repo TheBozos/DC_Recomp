@@ -428,7 +428,7 @@ namespace dc::game
                             Pointer<FVector>(mDTDataAddress.address + colourOffset + i * 16)->w = 1.0f;
                         }
                     }
-                    frameVu1->frame.attr.visualDirty = 1;
+                    frameVu1->attr.visualDirty = 1;
                 }
             }
         }
@@ -444,34 +444,28 @@ namespace dc::game
         editPartsInfoHeader->cellMap = nullptr;
         for (int i = 0; turn(i < 6); i++)
         {
-            *Pointer<uint32_t>(i * 4 + editPartsInfoHeader.address + 64) = *Pointer<uint32_t>(i * 4 + initPartsInfo.address + 76);
-            *AddressOf(editPartsInfoHeader, gap040[i * 4 + 24]).as<uint32_t>() = 0;
+            editPartsInfoHeader->words40[i] = initPartsInfo->words4C[i];
+            editPartsInfoHeader->names[i] = 0;
         }
         Pointer<uint8_t> cellMap(editPartsInfoHeader.address + editPartsInfoHeader->headerSize);
         editPartsInfoHeader->cellMap = cellMap;
         for (int i = 0; turn(i < int(editPartsInfoHeader->width * editPartsInfoHeader->depth)); i++)
         {
-            *cellMap = initPartsInfo->gap008[i * 2];
+            *cellMap = uint8_t(initPartsInfo->cells[i]);
             cellMap++;
         }
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i >= 6)
-            {
-                editPartsInfoHeader->totalSize = cellMap.address - editPartsInfoHeader.address;
-                return editPartsInfoHeader->totalSize;
-            }
-            loopTurned();
-            *AddressOf(editPartsInfoHeader, gap040[i * 4 + 24]).as<uint32_t>() = cellMap.address;
-            int n = int(AddressOf(initPartsInfo, gap04C[i * 32 + 24]).address);
+            editPartsInfoHeader->names[i] = cellMap.address;
+            int n = int(AddressOf(initPartsInfo, names[i][0]).address);
             strcpy(cellMap, n);
             int strlen2 = strlen(n);
             cellMap[strlen2] = 0;
             cellMap[strlen2 + 1] = 0;
             cellMap = cellMap + strlen2 + 2;
-            i++;
         }
+        editPartsInfoHeader->totalSize = cellMap.address - editPartsInfoHeader.address;
+        return editPartsInfoHeader->totalSize;
     }
 
     // EdGetFadeColor(float *): a leaf (no calls).

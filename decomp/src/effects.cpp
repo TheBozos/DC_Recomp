@@ -217,27 +217,27 @@ namespace dc::game
             self->frame = 0;
             self->active = 0;
         }
-        int n = int(AddressOf(self, posX).address);
-        sceVu0AddVector(n, n, AddressOf(self, gap030[0]));
-        int n2 = int(AddressOf(self, gap030[0]).address);
-        sceVu0AddVector(n2, n2, AddressOf(self, gap030[16]));
+        int n = int(AddressOf(self, position).address);
+        sceVu0AddVector(n, n, AddressOf(self, velocity));
+        int n2 = int(AddressOf(self, velocity).address);
+        sceVu0AddVector(n2, n2, AddressOf(self, acceleration));
         if (self->posWaveFlags & 1)
         {
             Float frame2 = Float(self->frame);
-            if (self->waveAmpX > 0.0f)
+            if (self->waveAmp.x > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->waveFreqX);
-                self->posX += self->waveAmpX * sinf2;
+                Float sinf2 = Sinf(frame2 * self->waveFreq.x);
+                self->position.x += self->waveAmp.x * sinf2;
             }
-            if (self->waveAmpY > 0.0f)
+            if (self->waveAmp.y > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->waveFreqY);
-                self->posY += self->waveAmpY * sinf2;
+                Float sinf2 = Sinf(frame2 * self->waveFreq.y);
+                self->position.y += self->waveAmp.y * sinf2;
             }
-            if (self->waveAmpZ > 0.0f)
+            if (self->waveAmp.z > 0.0f)
             {
-                Float sinf2 = Sinf(frame2 * self->waveFreqZ);
-                self->posZ += self->waveAmpZ * sinf2;
+                Float sinf2 = Sinf(frame2 * self->waveFreq.z);
+                self->position.z += self->waveAmp.z * sinf2;
             }
         }
         self->scaleX += self->scaleVelX;
@@ -317,19 +317,19 @@ namespace dc::game
         self->alphaStep = 0.0f;
         self->height = 0.0f;
         self->width = 0.0f;
-        self->posW = 0.0f;
-        self->posZ = 0.0f;
-        self->posY = 0.0f;
-        self->posX = 0.0f;
-        sceVu0CopyVector(AddressOf(self, gap030[0]), AddressOf(self, posX));
-        sceVu0CopyVector(AddressOf(self, gap030[16]), AddressOf(self, posX));
-        sceVu0CopyVector(AddressOf(self, waveAmpX), AddressOf(self, posX));
-        sceVu0CopyVector(AddressOf(self, waveFreqX), AddressOf(self, posX));
+        self->position.w = 0.0f;
+        self->position.z = 0.0f;
+        self->position.y = 0.0f;
+        self->position.x = 0.0f;
+        sceVu0CopyVector(AddressOf(self, velocity), AddressOf(self, position));
+        sceVu0CopyVector(AddressOf(self, acceleration), AddressOf(self, position));
+        sceVu0CopyVector(AddressOf(self, waveAmp), AddressOf(self, position));
+        sceVu0CopyVector(AddressOf(self, waveFreq), AddressOf(self, position));
         self->scaleY = 1.0f;
         self->scaleX = 1.0f;
-        sceVu0CopyVector(AddressOf(self, scaleVelX), AddressOf(self, posX));
-        sceVu0CopyVector(AddressOf(self, scaleWaveAmpX), AddressOf(self, posX));
-        sceVu0CopyVector(AddressOf(self, scaleWaveFreqX), AddressOf(self, posX));
+        sceVu0CopyVector(AddressOf(self, scaleVelX), AddressOf(self, position));
+        sceVu0CopyVector(AddressOf(self, scaleWaveAmpX), AddressOf(self, position));
+        sceVu0CopyVector(AddressOf(self, scaleWaveFreqX), AddressOf(self, position));
         self->texture = nullptr;
         *vector = {0.0f, 0.0f, 0.0f, 0.0f};
         *AddressOf(self, texRectX).as<Quad>() = *vector.as<Quad>();
@@ -395,13 +395,13 @@ namespace dc::game
             return;
         if (!self->texture)
             return;
-        self->posW = 1.0f;
+        self->position.w = 1.0f;
         Float f = self->scaleX * self->width;
         Float f2 = self->scaleY * self->height;
         if (self->flat)
         {
             for (int i = 0; turn(i < 4); i++)
-                sceVu0CopyVector(AddressOf(effectDrawFrame, worldCorners[i]), AddressOf(self, posX));
+                sceVu0CopyVector(AddressOf(effectDrawFrame, worldCorners[i]), AddressOf(self, position));
             Float f3 = f / 2.0f;
             effectDrawFrame->worldCorners[0].x -= f3;
             Float f4 = f2 / 2.0f;
@@ -419,7 +419,7 @@ namespace dc::game
                     return;
             }
         }
-        else if (!MGRotTransPers3DSprite(AddressOf(effectDrawFrame, spriteMin), AddressOf(effectDrawFrame, spriteMax), AddressOf(self, posX), f, f2, 0))
+        else if (!MGRotTransPers3DSprite(AddressOf(effectDrawFrame, spriteMin), AddressOf(effectDrawFrame, spriteMax), AddressOf(self, position), f, f2, 0))
             return;
         if (self->blendFlags)
         {
@@ -504,8 +504,8 @@ namespace dc::game
         for (int point2 = 0; turn(point2 < 4); point2++)
         {
             int n = point2 * 16 + values.address + 224;
-            sceVu0ApplyMatrix(n, AddressOf(g_mgRenderInfo, gap004[76]), n);
-            Float w = asFloat(*Pointer<uint32_t>(point2 * 16 + values.address + 232)) / depthOfFieldFrame->points[point2].w;
+            sceVu0ApplyMatrix(n, AddressOf(g_mgRenderInfo, projection3D), n);
+            Float w = depthOfFieldFrame->points[point2].z / depthOfFieldFrame->points[point2].w;
             *Pointer<uint32_t>(point2 * 16 + values.address + 232) = w.bits;
             *Pointer<uint32_t>(point2 * 16 + values.address + 296) = fptosi(w);
         }
@@ -571,16 +571,16 @@ namespace dc::game
                         if (a3 > 0)
                         {
                             Float f = Float(a3) * (Float(rand()) / 2.1474836e+09f - 0.5f);
-                            Float f2 = asFloat(rd[i2 + i * 15]) + 0.2f * f;
-                            rd[i2 + i * 15] = f2.bits;
+                            Float f2 = rd[i2 + i * 15] + 0.2f * f;
+                            rd[i2 + i * 15] = f2;
                             if (f2 < 0.0f)
-                                rd[i2 + i * 15] = 0;
+                                rd[i2 + i * 15] = 0.0f;
                             Float f3 = Float(a3);
-                            if (asFloat(rd[i2 + i * 15]) > f3)
-                                rd[i2 + i * 15] = f3.bits;
+                            if (rd[i2 + i * 15] > f3)
+                                rd[i2 + i * 15] = f3;
                         }
                         else
-                            rd[i2 + i * 15] = 0;
+                            rd[i2 + i * 15] = 0.0f;
                     }
                 }
             }
@@ -601,13 +601,13 @@ namespace dc::game
                     if (a3 > 0)
                     {
                         sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n2) << 16));
-                        uint64_t n6 = (uint64_t(n3) << 16) | uint64_t(n - fptosi(asFloat(rd[i + i2 * 15])));
+                        uint64_t n6 = (uint64_t(n3) << 16) | uint64_t(n - fptosi(rd[i + i2 * 15]));
                         int i3 = i2 & 1;
                         if (i2 < 0 && i3)
                             i3 -= 2;
                         sceVif1PkAddGsAD(*g_Vif1Packet, 4, (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32) | n6);
                         sceVif1PkAddGsAD(*g_Vif1Packet, 3, uint64_t(n4) | (uint64_t(n5) << 16));
-                        int n7 = n - fptosi(asFloat(rd[i + i2 * 15 + 1]));
+                        int n7 = n - fptosi(rd[i + i2 * 15 + 1]);
                         sceVif1PkAddGsAD(*g_Vif1Packet, 4, (uint64_t(int(*Pointer<uint32_t>(i3 * 16 + values.address + 328))) << 32) | ((uint64_t(int(values[44])) << 16) | uint64_t(n7)));
                     }
                     else

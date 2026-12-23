@@ -62,11 +62,10 @@ namespace dc::game
                 w.thunderFlash = 4;
                 int i = 0;
                 // The light made white: 255 in each of its two rows' three words.
-                while (turn(i < 2))
+                for (; turn(i < 2); i++)
                 {
                     for (int i2 = 0; turn(i2 < 3); i2++)
                         thd_color[i2 + i * 4] = 0x437f0000;
-                    i++;
                 }
                 SndSePlay(rand() % 6 + 67, -1, 0);
                 if (!w.thunderSeen)
@@ -80,15 +79,8 @@ namespace dc::game
         }
         w.thunderFlash--;
         w.thunderWait--;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 2); i++)
         {
-            if (i >= 2)
-            {
-                MGSetPLight(light2, thd_color);
-                return;
-            }
-            loopTurned();
             for (int i2 = 0; turn(i2 < 3); i2++)
             {
                 thd_color[i2 + i * 4] = (asFloat(thd_color[i2 + i * 4]) - 6.0f).bits;
@@ -96,8 +88,8 @@ namespace dc::game
                 if (asFloat(thd_color[i2 + i * 4]) < f)
                     thd_color[i2 + i * 4] = f.bits;
             }
-            i++;
         }
+        MGSetPLight(light2, thd_color);
     }
 
     // init_sound_src(): a leaf (no calls).
@@ -154,19 +146,12 @@ namespace dc::game
     // EdInitSoundSrc(): it calls init_sound_src.
     DC_FUNCTION(0x171800, "EdInitSoundSrc__Fv", void, EdInitSoundSrc, ())
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-            {
-                init_sound_src();
-                return;
-            }
-            loopTurned();
             now_play_se[i] = -1;
             now_play_se_flag[i] = 0;
-            i++;
         }
+        init_sound_src();
     }
 
     // EdPlaySoundSrc(): it calls check_se_play, SndSePlay, SndSetSeVolf, SndSetSePanf, SndSeStop.
@@ -227,24 +212,17 @@ namespace dc::game
     // EdStopSoundSrc(): it calls SndSeStop.
     DC_FUNCTION(0x171ad0, "EdStopSoundSrc__Fv", void, EdStopSoundSrc, ())
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-            {
-                SndSeStop(54, 0);
-                SndSeStop(52, 0);
-                return;
-            }
-            loopTurned();
             int seNo = now_play_se[i];
             if (seNo >= 0)
             {
                 SndSeStop(seNo, 0);
                 now_play_se[i] = -1;
             }
-            i++;
         }
+        SndSeStop(54, 0);
+        SndSeStop(52, 0);
     }
 
     // GetDistLine(float *, float *, float *, float *): it calls sceVu0SubVector, DistVector, sceVu0InnerProduct,
@@ -296,14 +274,8 @@ namespace dc::game
         init_sound_src();
         int i = 0;
         Float distLine;
-        for (;;)
+        for (; turn(i < interiorPartsNum); i++)
         {
-            if (i >= interiorPartsNum)
-            {
-                EdPlaySoundSrc();
-                return;
-            }
-            loopTurned();
             Pointer<CMapParts> mapParts(a1[i]);
             if (mapParts)
             {
@@ -325,18 +297,18 @@ namespace dc::game
                             int kind = effects->kind;
                             if ((kind == 7 || kind == 1 || kind == 2) && effects->frame && CheckEditEffect(effects, now))
                             {
-                                CFrame_GetWorldPosition(effects->frame, out, AddressOf(effects, gap024[12]));
-                                if (1.0f == effects->scaleW)
+                                CFrame_GetWorldPosition(effects->frame, out, AddressOf(effects, position));
+                                if (1.0f == effects->scale.w)
                                 {
-                                    CFrame_GetWorldPosition(effects->frame, out2, AddressOf(effects, scaleX));
+                                    CFrame_GetWorldPosition(effects->frame, out2, AddressOf(effects, scale));
                                     sceVu0CopyVector(vector, out);
                                     distLine = GetDistLine(a3, vector, out2, out);
                                 }
                                 else
                                     distLine = DistVector2(a3, out);
-                                Float soundFar = effects->soundFar;
-                                Float soundNear = effects->soundNear;
-                                x = effects->word60;
+                                Float soundFar = effects->params.z;
+                                Float soundNear = effects->params.y;
+                                x = effects->params.x;
                                 int sound2 = fptosi(x);
                                 int kind2 = effects->kind;
                                 if (kind2 == 1 || kind2 == 2)
@@ -384,8 +356,8 @@ namespace dc::game
                     }
                 }
             }
-            i++;
         }
+        EdPlaySoundSrc();
     }
 
     // EdDoorOpenSe(int, float *): it calls SndSePlay.
@@ -437,7 +409,7 @@ namespace dc::game
         Pointer<int> words = g_dof.as<int>();
         int i = 7;
         Pointer<int> words2 = a0;
-        do
+        for (;; loopTurned())
         {
             int n = *words2;
             words2++;
@@ -449,7 +421,7 @@ namespace dc::game
                 EdSetDOFLevel(a0[4]);
                 return;
             }
-        } while (turn(true));
+        }
     }
 
     // EdDrawDOF(int): it calls DepthOfField.

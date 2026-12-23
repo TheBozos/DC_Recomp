@@ -45,7 +45,7 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             for (int i2 = 0; turn(i2 < 18); i2++)
-                svConfigSys->gap000[i * 18 + i2] = uint8_t(self->gap000[i2 * 4]);
+                svConfigSys->config[i][i2] = self.as<int>()[i2];
         }
     }
 
@@ -54,14 +54,14 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 18); i++)
         {
-            int gap000 = svConfigSys->gap000[i];
-            if (svConfigSys->gap012[i] != gap000)
+            int value = svConfigSys->config[0][i];
+            if (svConfigSys->config[1][i] != value)
                 return 0;
-            if (svConfigSys->gap024[i] != gap000)
+            if (svConfigSys->config[2][i] != value)
                 return 0;
         }
         for (int i = 0; turn(i < 18); i++)
-            *Pointer<uint32_t>(self.address + i * 4) = svConfigSys->gap000[i];
+            self.as<int>()[i] = svConfigSys->config[0][i];
         self->menuCursor.reset = self->configCursorPos;
         if (self->menuCursor.reset)
             CMenuCursor_InitPos(AddressOf(self, menuCursor));
@@ -100,7 +100,7 @@ namespace dc::game
     {
         Float nowTime = self->nowTime;
         self->nowTime = nowTime + a1;
-        if (nowTime < 8.5f && game_dpfge(fptodp(self->nowTime), 0x4021000000000000))
+        if (nowTime < 8.5f && Double(self->nowTime) >= 8.5)
             CSaveData_AddDay(self, 1);
         Float nowTime2 = self->nowTime;
         if (nowTime2 >= 12.0f)
@@ -335,7 +335,7 @@ namespace dc::game
             return nullptr;
         }
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             int n = sub_map[i];
             if (n < 0)
@@ -343,7 +343,7 @@ namespace dc::game
             if (a1 == n)
                 return AddressOf(self, mapNpcs[i]);
             i++;
-        } while (turn(true));
+        }
     }
 
     // int CSaveData::VisitMap(int, int): whether a map was visited, or marks it.
@@ -429,8 +429,7 @@ namespace dc::game
                 self->elems[elem].chips[chip] = -1;
         }
         Pointer<SaveGround> saveGround = AddressOf(self, grounds[0]);
-        int i = 0;
-        while (turn(i < 6))
+        for (int i = 0; turn(i < 6); i++, saveGround++)
         {
             memset(saveGround, 0, 3000);
             for (int part = 0; turn(part < 24); part++)
@@ -440,8 +439,6 @@ namespace dc::game
             }
             for (int i2 = 0; turn(i2 < 130); i2++)
                 saveGround->placed[i2].partsNo = -1;
-            i++;
-            saveGround++;
         }
         CDngStatusData_Initialize(AddressOf(self, dngStatus));
         CStockItem_Initialize(AddressOf(self, stock));

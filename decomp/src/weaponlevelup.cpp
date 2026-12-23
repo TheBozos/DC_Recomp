@@ -43,7 +43,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x50);
         Pointer<uint8_t> bytes2(frame + 0xe0);
         Pointer<char> packFile(frame + 0x100);
-        Pointer<uint32_t> values2(frame + 0x120);
+        Pointer<Float> values2(frame + 0x120);
         Pointer<int> packFile2(frame + 0x14c);
         World &w = world();
         // The model (this + 0x120)'s virtual call at slot.
@@ -97,14 +97,8 @@ namespace dc::game
             copyBlock(values, 0x2958e0, 36, 16);
             values[1] = self->textureGroup;
             values[4] = self->textureGroup;
-            Float f = asFloat(*Pointer<uint32_t>(0x295910));
-            int n = int16_t(*Pointer<uint16_t>(0x295914));
-            copyBytes(AddressOf(weaponLevelUpStepFrame, fileIndex[0]), 0x295908, 8);
-            *AddressOf(weaponLevelUpStepFrame, fileIndex[8]).as<uint32_t>() = f.bits;
-            *AddressOf(weaponLevelUpStepFrame, fileIndex[12]).as<uint16_t>() = n;
-            Float cfgNames = asFloat(*Pointer<uint32_t>(0x295930));
-            copyBytes(AddressOf(weaponLevelUpStepFrame, cfgNames[0]), 0x295920, 16);
-            weaponLevelUpStepFrame->cfgNames[4] = cfgNames.bits;
+            copyBytes(AddressOf(weaponLevelUpStepFrame, fileIndex[0]), 0x295908 /* 0, 1, 2, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 */, 14);
+            copyBytes(AddressOf(weaponLevelUpStepFrame, cfgNames[0]), 0x295920 /* "wlevelup", "s_break", "buildup", "menu_ex", "w_recover" */, 20);
             copyBlock(AddressOf(weaponLevelUpStepFrame, imgNames[0]), 0x295940, 56, 16);
             int cfgName = *Pointer<int8_t>(self->kind + bytes.address + 304);
             strcpy(bytes2, weaponLevelUpStepFrame->imgNames[cfgName]);
@@ -137,8 +131,8 @@ namespace dc::game
                 case 3:
                     break;
                 default:
-                    values2[0] = self->cureX.bits;
-                    values2[1] = self->cureY.bits;
+                    values2[0] = self->cureX;
+                    values2[1] = self->cureY;
                     break;
                 }
             }
@@ -232,8 +226,7 @@ namespace dc::game
             }
             if (!flag)
             {
-                Pointer<WeaponHave> weaponHave = self->weaponHave;
-                WepDataListToHaveCopy(weaponHave->weaponId, weaponHave);
+                WepDataListToHaveCopy(self->weaponHave->weaponId, self->weaponHave);
                 return;
             }
             memset(self->weaponHave, 0, 248);
@@ -260,8 +253,7 @@ namespace dc::game
             if (defaultWeaponOptionSet != 1)
             {
                 int weaponOptionStatus = CheckWeaponOptionStatus(defaultWeaponOptionSet);
-                Pointer<WeaponHave> weaponHave = self->weaponHave;
-                weaponHave->statusFlags = weaponHave->statusFlags | weaponOptionStatus;
+                self->weaponHave->statusFlags = self->weaponHave->statusFlags | weaponOptionStatus;
             }
             w.menuWeaponModelRead = 0;
             self->byte12E0 = 1;
@@ -279,11 +271,10 @@ namespace dc::game
             break;
         case 15:
         {
-            Float motionFrame = self->model.motionFrame;
-            if (game_dpfgt(fptodp(motionFrame), 0x404a000000000000))
+            Float motionFrame = self->model.motion.state.time;
+            if (Double(motionFrame) > 52.0)
             {
-                uint64_t fptodp2 = fptodp(motionFrame);
-                if (game_dpflt(fptodp2, 0x404a266666666666))
+                if (Double(motionFrame) < 52.3)
                     ComMenuSePlay(19);
             }
             break;
@@ -343,10 +334,9 @@ namespace dc::game
                     int i = 0;
                     for (int attachItem = 0; turn(attachItem < 5); attachItem++)
                     {
-                        int attachItems = self->attachItems[attachItem];
-                        if (attachItems < 81)
+                        if (self->attachItems[attachItem] < 81)
                             break;
-                        weaponLevelUpDrawFrame->iconItems[attachItem] = attachItems;
+                        weaponLevelUpDrawFrame->iconItems[attachItem] = self->attachItems[attachItem];
                         weaponLevelUpDrawFrame->iconValues[attachItem] = uint16_t(self->attachValues[attachItem]);
                         i++;
                     }
@@ -354,11 +344,10 @@ namespace dc::game
                         return;
                     Float f = 6.2831855f / Float(i);
                     Float f2 = f / 140.0f;
-                    Float timer = self->timer;
-                    Float f3 = 128.0f - 128.0f * (timer / 140.0f);
-                    if (timer >= 100.0f)
+                    Float f3 = 128.0f - 128.0f * (self->timer / 140.0f);
+                    if (self->timer >= 100.0f)
                     {
-                        alpha = 128 - (fptosi(timer - 100.0f) << 2);
+                        alpha = 128 - (fptosi(self->timer - 100.0f) << 2);
                         if (alpha < 0)
                             alpha = 0;
                     }
@@ -424,17 +413,15 @@ namespace dc::game
         attachList->weaponId = uint16_t(self->breakRecord.weaponId);
         for (int attachByte = 0; turn(attachByte < 6); attachByte++)
         {
-            Pointer<WeaponHave> weaponHave3 = self->weaponHave;
-            if (weaponHave3->attach[attachByte].itemId >= 81)
+            if (self->weaponHave->attach[attachByte].itemId >= 81)
             {
                 Float f = 1.0f;
-                if (weaponHave3->attachBytes[attachByte] == 3)
+                if (self->weaponHave->attachBytes[attachByte] == 3)
                     f = 2.0f;
                 AttachMentValuePlus(attachList, AddressOf(weaponHave, attach[attachByte]), f);
-                Pointer<WeaponHave> weaponHave4 = self->weaponHave;
-                if (weaponHave4->attach[attachByte].itemId == 90)
+                if (self->weaponHave->attach[attachByte].itemId == 90)
                 {
-                    int statusFlags2 = weaponHave4->attach[attachByte].statusFlags;
+                    int statusFlags2 = self->weaponHave->attach[attachByte].statusFlags;
                     if (statusFlags2 && statusFlags2 != 1)
                         statusFlags = int16_t(statusFlags | statusFlags2);
                 }
@@ -460,8 +447,8 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<uint32_t> values(frame + 0x50);
         Pointer<char> path(frame + 0x70);
-        Pointer<uint32_t> values2(frame + 0xb0);
-        Pointer<uint32_t> values3(frame + 0xd8);
+        Pointer<Float> values2(frame + 0xb0);
+        Pointer<Float> values3(frame + 0xd8);
         self->loadBuffer = loadBuffer;
         self->loadBuffer = MenuCalcBufAlignment(self->loadBuffer);
         Float fileName4 = asFloat(levelUpEffectFiles().fileName4);
@@ -471,13 +458,13 @@ namespace dc::game
         Float fileNo8To11 = asFloat(levelUpEffectFileNo().fileNo8To11);
         int fileNo12To13 = levelUpEffectFileNo().fileNo12To13;
         copyBytes(values3, 0x2958b0, 8);
-        values3[2] = fileNo8To11.bits;
+        values3[2] = fileNo8To11;
         *Pointer<uint16_t>(values3.address + 12) = fileNo12To13;
         uint64_t seNo8To11 = levelUpEffectSeNo().seNo8To11;
         Float seNo12To13 = asFloat(levelUpEffectSeNo().seNo12To13);
         copyBytes(values2, 0x2958c0, 16);
         *Pointer<uint64_t>(values2.address + 16) = seNo8To11;
-        values2[6] = seNo12To13.bits;
+        values2[6] = seNo12To13;
         int fileNos = Pointer<CMenuEffectDataLoadFrame>(kind + bytes.address)->fileNos[0];
         int seNos = weaponLevelUpEffectLoadFrame.as<CMenuEffectDataLoadFrame>()->seNos[kind];
         if (kind == 2 && IsLastWeapon(self->weaponIndex))
@@ -566,9 +553,8 @@ namespace dc::game
         int weaponOptionStatus = CheckWeaponOptionStatus(statusFlags);
         self->weapon.statusFlags |= weaponOptionStatus;
         self->weapon.attack += setLevelUpValueFrame->summed.values[0];
-        int attackMax = weaponData->attackMax;
-        if (attackMax < self->weapon.attack)
-            self->weapon.attack = attackMax;
+        if (weaponData->attackMax < self->weapon.attack)
+            self->weapon.attack = weaponData->attackMax;
         self->weapon.endurance += setLevelUpValueFrame->summed.values[1];
         if (self->weapon.endurance >= 100)
             self->weapon.endurance = 99;
@@ -576,24 +562,23 @@ namespace dc::game
         if (self->weapon.speed >= 100)
             self->weapon.speed = 99;
         self->weapon.magic += setLevelUpValueFrame->summed.values[3];
-        int magicMax = weaponData->magicMax;
-        if (magicMax < self->weapon.magic)
-            self->weapon.magic = magicMax;
+        if (weaponData->magicMax < self->weapon.magic)
+            self->weapon.magic = weaponData->magicMax;
         for (int i = 0; turn(i < 5); i++)
         {
-            int elementValues = Pointer<CWeaponLevelUp>(i + self.address)->weapon.elementValues[0] + Pointer<AttachList>(i + bytes.address)->elements[96];
+            int elementValues = self->weapon.elementValues[i] + setLevelUpValueFrame->summed.elements[i];
             if (elementValues >= 99)
-                Pointer<CWeaponLevelUp>(i + self.address)->weapon.elementValues[0] = 99;
+                self->weapon.elementValues[i] = 99;
             else
-                Pointer<CWeaponLevelUp>(i + self.address)->weapon.elementValues[0] = elementValues;
+                self->weapon.elementValues[i] = elementValues;
         }
         for (int i = 0; turn(i < 10); i++)
         {
-            int vsValues = Pointer<CWeaponLevelUp>(i + self.address)->weapon.vsValues[0] + Pointer<AttachList>(i + bytes.address)->vsValues[96];
+            int vsValues = self->weapon.vsValues[i] + setLevelUpValueFrame->summed.vsValues[i];
             if (vsValues >= 99)
-                Pointer<CWeaponLevelUp>(i + self.address)->weapon.vsValues[0] = 99;
+                self->weapon.vsValues[i] = 99;
             else
-                Pointer<CWeaponLevelUp>(i + self.address)->weapon.vsValues[0] = vsValues;
+                self->weapon.vsValues[i] = vsValues;
         }
         if (self->weapon.maxWhp >= 99)
             self->weapon.maxWhp = 99;
@@ -602,10 +587,9 @@ namespace dc::game
         int attachItem = 0;
         for (int i = 0; turn(i < 5); i++)
         {
-            int itemId = self->weapon.attach[i].itemId;
-            if (itemId >= 81)
+            if (self->weapon.attach[i].itemId >= 81)
             {
-                self->attachItems[attachItem] = itemId;
+                self->attachItems[attachItem] = self->weapon.attach[i].itemId;
                 self->attachValues[attachItem] = 0;
                 int attachItems = self->attachItems[attachItem];
                 if (attachItems >= 91 && attachItems < 95)
@@ -620,65 +604,47 @@ namespace dc::game
         for (int i = 0; turn(i < 6); i++)
             self->weaponHave->attach[i].itemId = -1;
         int flag = 0;
-        int slot = 0;
-        for (;;)
+        for (int slot = 0; turn(slot < 5); slot++)
         {
-            if (slot >= 5)
-            {
-                memcpy(self->weaponHave, self, 248);
-                self->scene = 1;
-                return;
-            }
-            loopTurned();
             int slots = weaponData->slots[slot];
             if (slots > 0 && slots != 2)
             {
                 if (flag)
-                    Pointer<CWeaponLevelUp>(slot + self.address)->weapon.attachBytes[0] = 0;
+                    self->weapon.attachBytes[slot] = 0;
                 else if (rand() % 50 == 5)
                 {
-                    Pointer<CWeaponLevelUp>(slot + self.address)->weapon.attachBytes[0] = 3;
+                    self->weapon.attachBytes[slot] = 3;
                     flag = 1;
                 }
                 else
-                    Pointer<CWeaponLevelUp>(slot + self.address)->weapon.attachBytes[0] = 0;
+                    self->weapon.attachBytes[slot] = 0;
             }
-            slot++;
         }
+        memcpy(self->weaponHave, self, 248);
+        self->scene = 1;
     }
 
     // CWeaponLevelUp::SetLevelUpWeaponData(): it calls GetWeaponData, rand.
     DC_FUNCTION(0x236770, "SetLevelUpWeaponData__14CWeaponLevelUpFv", void, CWeaponLevelUp_SetLevelUpWeaponData, (Pointer<CWeaponLevelUp> self))
     {
         Pointer<WeaponData> weaponData = GetWeaponData(self->weaponHave->weaponId);
-        Pointer<WeaponHave> weaponHave = self->weaponHave;
-        weaponHave->attack++;
-        Pointer<WeaponHave> weaponHave2 = self->weaponHave;
-        int attackMax = weaponData->attackMax;
-        if (attackMax < weaponHave2->attack)
-            weaponHave2->attack = attackMax;
-        Pointer<WeaponHave> weaponHave3 = self->weaponHave;
-        weaponHave3->endurance++;
-        Pointer<WeaponHave> weaponHave4 = self->weaponHave;
-        if (weaponHave4->endurance >= 100)
-            weaponHave4->endurance = 99;
-        Pointer<WeaponHave> weaponHave5 = self->weaponHave;
-        weaponHave5->speed++;
-        Pointer<WeaponHave> weaponHave6 = self->weaponHave;
-        if (weaponHave6->speed >= 100)
-            weaponHave6->speed = 99;
-        Pointer<WeaponHave> weaponHave7 = self->weaponHave;
-        weaponHave7->magic++;
-        Pointer<WeaponHave> weaponHave8 = self->weaponHave;
-        int magicMax = weaponData->magicMax;
-        if (magicMax < weaponHave8->magic)
-            weaponHave8->magic = magicMax;
+        self->weaponHave->attack++;
+        if (weaponData->attackMax < self->weaponHave->attack)
+            self->weaponHave->attack = weaponData->attackMax;
+        self->weaponHave->endurance++;
+        if (self->weaponHave->endurance >= 100)
+            self->weaponHave->endurance = 99;
+        self->weaponHave->speed++;
+        if (self->weaponHave->speed >= 100)
+            self->weaponHave->speed = 99;
+        self->weaponHave->magic++;
+        if (weaponData->magicMax < self->weaponHave->magic)
+            self->weaponHave->magic = weaponData->magicMax;
         Pointer<WeaponHave> weaponHave9 = self->weaponHave;
         int n = rand();
         weaponHave9->maxWhp = weaponHave9->maxWhp + 1 + n % 3;
-        Pointer<WeaponHave> weaponHave10 = self->weaponHave;
-        if (weaponHave10->maxWhp >= 100)
-            weaponHave10->maxWhp = 99;
+        if (self->weaponHave->maxWhp >= 100)
+            self->weaponHave->maxWhp = 99;
         self->weaponHave->abs = 0;
     }
 
@@ -768,10 +734,9 @@ namespace dc::game
     // CWeaponLevelUp::StepSnd(): it calls SndSetBgmVol.
     DC_FUNCTION(0x236ef0, "StepSnd__14CWeaponLevelUpFv", void, CWeaponLevelUp_StepSnd, (Pointer<CWeaponLevelUp> self))
     {
-        int bgmStep = self->bgmStep;
-        if (!bgmStep)
+        if (!self->bgmStep)
             return;
-        self->bgmVolume += bgmStep;
+        self->bgmVolume += self->bgmStep;
         SndSetBgmVol(self->bgmVolume);
         if (self->bgmStep > 0)
         {
@@ -784,10 +749,9 @@ namespace dc::game
         }
         if (self->bgmStep >= 0)
             return;
-        int bgmTarget = self->bgmTarget;
-        if (bgmTarget < self->bgmVolume)
+        if (self->bgmTarget < self->bgmVolume)
             return;
-        self->bgmVolume = bgmTarget;
+        self->bgmVolume = self->bgmTarget;
         self->bgmStep = 0;
     }
 

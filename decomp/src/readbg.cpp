@@ -19,19 +19,10 @@ namespace dc::game
     DC_FUNCTION(0x13ea50, "InitReadBG__Fv", void, InitReadBG, ())
     {
         World &w = world();
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 32)
-            {
-                w.readBgFrame = -1;
-                w.readBgFrames = 0;
-                return;
-            }
-            loopTurned();
+        for (int i = 0; turn(i < 32); i++)
             bg_read_info[i].busy = 0;
-            i++;
-        }
+        w.readBgFrame = -1;
+        w.readBgFrames = 0;
     }
 
     // void ReadBG(): once a vsync (MGGetVSyncCount): the first request in use and not done (s0) either started
@@ -52,12 +43,10 @@ namespace dc::game
         bytes[2] = 0;
         Pointer<ReadBGRequest> readBGRequest = bg_read_info;
         int i = 0;
-        while (turn(i < 32))
+        for (; turn(i < 32); i++, readBGRequest++)
         {
             if (readBGRequest->busy && !readBGRequest->done)
                 break;
-            i++;
-            readBGRequest++;
         }
         if (i == 32)
             return;

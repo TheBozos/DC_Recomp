@@ -158,9 +158,9 @@ namespace dc::game
             {
                 w.charaStepHold = 1;
                 Pointer<CMainChara> edChara = w.edChara;
-                edChara->chara.vtable->step(edChara);
+                edChara->vtable->step(edChara);
                 Pointer<CMainChara> edChara2 = w.edChara;
-                edChara2->chara.vtable->shadowStep(edChara2);
+                edChara2->vtable->shadowStep(edChara2);
                 for (int i = 0; turn(i < 10); i++)
                 {
                     int n = EdVillager[i].on && EdVillager[i].homeReady;
@@ -202,7 +202,7 @@ namespace dc::game
                 if (gameMode == 14)
                     edEventInfo2 = g_EdEventInfo;
                 Pointer<CMainChara> edChara = w.edChara;
-                edChara->chara.vtable->getPositionPtr(edChara, out);
+                edChara->vtable->getPositionPtr(edChara, out);
                 out->y += 10.0f;
                 Float x = out->x;
                 boxCorners->minX = x - 100.0f;
@@ -237,7 +237,7 @@ namespace dc::game
                                 int kind = info->kind;
                                 if ((kind == 1 || kind == 3 || kind == 2) && info->frame && CheckEditEffect(info, w.editNowTime))
                                 {
-                                    CFrame_GetWorldPosition(info->frame, out2, AddressOf(info, gap024[12]));
+                                    CFrame_GetWorldPosition(info->frame, out2, AddressOf(info, position));
                                     Float distVector = DistVector2(out, out2);
                                     if (distVector <= 40.0f)
                                     {
@@ -328,8 +328,8 @@ namespace dc::game
                             CEffectGroup_Step(EdEffectGroup, 1);
                             if (w.edNowMap == 1)
                             {
-                                *pos4 = *Pointer<FVector>(0x269440);
-                                *dir = *Pointer<FVector>(0x269450);
+                                *pos4 = FVector{800.0f, -20.0f, 1300.0f, 1.0f};
+                                *dir = FVector{10.0f, 7.0f, 10.0f, 1.0f};
                                 for (int phase = 0; turn(phase < 5); phase++)
                                 {
                                     EffectWaterSpray(EdEffectGroup, pos4, dir, 10, phase);
@@ -353,7 +353,7 @@ namespace dc::game
                 EBDraw();
                 if (edEventInfo().screenFilter)
                 {
-                    sceVu0CopyVector(vector, AddressOf(g_EdEventInfo, filterR));
+                    sceVu0CopyVector(vector, AddressOf(g_EdEventInfo, filter));
                     *intRect2 = {0, 0, 10240, 3584};
                     int x = fptosi(vector->x) & 255;
                     int y = fptosi(vector->y) & 255;
@@ -430,9 +430,7 @@ namespace dc::game
         if (!FishingDrawCheck())
             EdDrawClock(0, 0);
         DrawDay();
-        int n = int16_t(*Pointer<uint16_t>(0x2a1f7c /* "e" */));
-        *name.as<uint32_t>() = *Pointer<uint32_t>(0x2a1f78 /* "pause" */);
-        *Pointer<uint16_t>(name.address + 4) = n;
+        copyBytes(name, 0x2a1f78 /* "pause" */, 6);
         if (uint32_t(w.gameMode - 9) >= 2 && !w.edPaused)
             return;
         MGFillBox(Rect(0, 0, 10240, 3584), 0, 0, 0, 64);
@@ -548,9 +546,9 @@ namespace dc::game
         int n4 = n3 + 1;
         if (n4 >= 4)
             n4 = 0;
-        Pointer<CFrame> frame6(*Pointer<uint32_t>(frame2.address + n3 * 4));
-        Pointer<CFrame> collisionFlags(*Pointer<uint32_t>(frame2.address + n4 * 4));
-        Pointer<CFrame> frame7(*AddressOf(frame2, gap008[0]).as<uint32_t>());
+        Pointer<CFrame> frame6(frame2.as<uint32_t>()[n3]);
+        Pointer<CFrame> collisionFlags(frame2.as<uint32_t>()[n4]);
+        Pointer<CFrame> frame7(frame2.as<uint32_t>()[2]);
         if (world().editMapList->timeStop)
         {
             n4 = 0;
@@ -661,7 +659,7 @@ namespace dc::game
         if (n3 == 2 && frame7)
         {
             edDrawSkyFrame->ambient.w = 0.0f;
-            if (f > 5.5f && game_dpflt(fptodp(f), 0x4022000000000000))
+            if (f > 5.5f && Double(f) < 9.0)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 7);
                 edDrawSkyFrame->ambient.w = 128.0f;

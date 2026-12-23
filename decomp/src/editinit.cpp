@@ -51,15 +51,13 @@ namespace dc::game
         EdSetKeyMode(65535);
         CGamePad_MenuModeOff(GamePad);
         CGamePad_AutoRepeatOff(GamePad);
-        int mapNo = w.mapNo;
-        w.edNowMap = mapNo;
+        w.edNowMap = w.mapNo;
         w.edMapNoFlag = 0;
-        if (mapNo < 9)
-            sprintf(EditMapName, 0x29a948 /* "e0%d" */, mapNo + 1);
-        int mapNo2 = w.mapNo;
-        if (mapNo2 >= 11)
+        if (w.mapNo < 9)
+            sprintf(EditMapName, 0x29a948 /* "e0%d" */, w.mapNo + 1);
+        if (w.mapNo >= 11)
         {
-            int n = mapNo2 - 10;
+            int n = w.mapNo - 10;
             if (n < 10)
                 sprintf(EditMapName, 0x29a950 /* "s0%d" */, n);
             else
@@ -171,9 +169,8 @@ namespace dc::game
                 SndStep();
             }
         }
-        int soundSet = w.editMapList->soundSet;
-        if (soundSet >= 0)
-            SndSoundLoad(soundSet);
+        if (w.editMapList->soundSet >= 0)
+            SndSoundLoad(w.editMapList->soundSet);
         else if (SndGetNowSetNo() < 0)
             SndSoundLoad(0);
         EdInitSoundSrc();
@@ -297,9 +294,9 @@ namespace dc::game
         Float g = Float(fptosi(vector3->y));
         EdFadeIn(128, r, g, Float(fptosi(vector3->z)));
         Pointer<CMainChara> edChara = w.edChara;
-        edChara->chara.vtable->setPositionPtr(edChara, vector);
+        edChara->vtable->setPositionPtr(edChara, vector);
         Pointer<CMainChara> edChara2 = w.edChara;
-        edChara2->chara.vtable->setRotationPtr(edChara2, vector2);
+        edChara2->vtable->setRotationPtr(edChara2, vector2);
         Float angle2 = vector2->y - 3.141592f;
         if (angle2 < 3.141592f)
             angle2 -= 6.2831855f;
@@ -348,9 +345,8 @@ namespace dc::game
         CDataAlloc2_1_Align64(EdMesBuffer);
         int readBuffer3 = edMesBuffer().base + (edMesBuffer().used << 4);
         copyBlock(text, 0x2693c0 /* "meswin/system14" */, 64, 16);
-        int languageCode = w.languageCode;
-        if (languageCode > 0)
-            sprintf(text, 0x29aa90 /* "meswin/system14_%d" */, languageCode);
+        if (w.languageCode > 0)
+            sprintf(text, 0x29aa90 /* "meswin/system14_%d" */, w.languageCode);
         strcat(text, 0x29aa30 /* ".mes" */);
         if (!LoadFile2(text, readBuffer3, fileSize2, 0))
             LoadFile(0x29aab0 /* "meswin/system14e.bin" */, readBuffer3, fileSize2);
@@ -398,11 +394,10 @@ namespace dc::game
         EdInitThunderEffect();
         EdInitDrawDay();
         InitWorkBuffer();
-        int startEventNo = w.startEventNo;
-        if (startEventNo < 0)
+        if (w.startEventNo < 0)
             RunEvent(128, 0);
         else
-            RunEvent(startEventNo, 0);
+            RunEvent(w.startEventNo, 0);
         w.startEventNo = -1;
         CSaveData_GetDngStatus(w.saveDataPtr)->chara = 0;
         if (!w.edInitOnceSet)
@@ -467,7 +462,7 @@ namespace dc::game
             CFrameAttr_construct(frameAttributes);
             frameAttributes->zWrite = 0;
             Pointer<EditMapInfo> editMapList2 = w.editMapList;
-            if (editMapList2->skies[sky].name)
+            if (editMapList2->skies[sky].name[0])
             {
                 Element(EdSkyFrames, skies, (SkyFrame_2 + sky).address) = LoadMDSFile2(EdLoadFile(AddressOf(editMapList2, skies[sky])), DataBuffer_2, 0, 0, 0).as<CFrame>();
                 CFrame_SetAttr(Element(EdSkyFrames, skies, (SkyFrame_2 + sky).address), frameAttributes, 1, 4096);
@@ -480,7 +475,7 @@ namespace dc::game
             }
             Element(EdSkyFrames, suns, (SunFrame + sky).address) = nullptr;
             Pointer<EditMapInfo> editMapList3 = w.editMapList;
-            if (editMapList3->suns[sky].name)
+            if (editMapList3->suns[sky].name[0])
             {
                 Element(EdSkyFrames, suns, (SunFrame + sky).address) = LoadMDSFile2(EdLoadFile(AddressOf(editMapList3, suns[sky])), DataBuffer_2, 0, 0, 0).as<CFrame>();
                 CFrame_SetAttr(Element(EdSkyFrames, suns, (SunFrame + sky).address), frameAttributes, 1, 4096);
@@ -494,9 +489,8 @@ namespace dc::game
             }
         }
         w.edSky5Frame = 0;
-        Pointer<EditMapInfo> editMapList2 = w.editMapList;
-        Pointer<EditSkyInfo> editSkyInfo = AddressOf(editMapList2, skies[4]);
-        if (editMapList2->skies[4].name)
+        Pointer<EditSkyInfo> editSkyInfo = AddressOf(w.editMapList, skies[4]);
+        if (w.editMapList->skies[4].name[0])
         {
             int edLoadFile = EdLoadFile(editSkyInfo);
             CFrameAttr_construct(frameAttributes2);
@@ -509,7 +503,7 @@ namespace dc::game
         {
             Pointer<EditMapInfo> editMapList3 = w.editMapList;
             w.editGround->areas[area] = nullptr;
-            if (editMapList3->areas[area].gridName)
+            if (editMapList3->areas[area].gridName[0])
             {
                 int edLoadFile = EdLoadFile(AddressOf(editMapList3, areas[area]));
                 int n = area * 8288;
@@ -546,7 +540,7 @@ namespace dc::game
             Pointer<EditMapInfo> editMapList3 = w.editMapList;
             Pointer<CCharacter> edVillagers = w.edVillagers;
             edVillagers[motionPart].vtable->initialize(edVillagers + motionPart);
-            if (editMapList3->motionParts[motionPart].name)
+            if (editMapList3->motionParts[motionPart].name[0])
             {
                 int edLoadFile = EdLoadFile(AddressOf(editMapList3, motionParts[motionPart]));
                 CCharacter_InitializeTexAnime(w.edVillagers + motionPart, TexAnimeData, 64);
@@ -566,9 +560,8 @@ namespace dc::game
             w.edPtsBuffer = 0;
             fileSize->size = 0;
         }
-        int edPtsBuffer = w.edPtsBuffer;
-        if (edPtsBuffer)
-            w.edGroundPack = edPtsBuffer + (((fileSize->size >> 6) + 1) << 6);
+        if (w.edPtsBuffer)
+            w.edGroundPack = w.edPtsBuffer + (((fileSize->size >> 6) + 1) << 6);
         else
             w.edGroundPack = w.readBuffer;
         do
@@ -585,7 +578,7 @@ namespace dc::game
             loadGroundDataFrame->loaded[i].name[0] = 0;
         int i = 0;
         int model = 0;
-        do
+        for (;; loopTurned())
         {
             Pointer<EditMapInfo> editMapList3 = w.editMapList;
             if (!editMapList3->models[model].names[0].first && !editMapList3->models[model].names[1].first && !editMapList3->models[model].names[2].first && !editMapList3->models[model].names[3].first)
@@ -654,7 +647,7 @@ namespace dc::game
             editGround->moreParts[model].index = model;
             editGround->moreParts[model].category = kind;
             model++;
-        } while (turn(true));
+        }
         for (int water = 0; turn(water < 4); water++)
         {
             Pointer<EditMapInfo> editMapList3 = w.editMapList;
@@ -690,7 +683,7 @@ namespace dc::game
                 sceVu0CopyVector(editGround.address + water * 944 + 0x15040 + n + 80, editMapList3.address + water * 192 + 0x17cd0 + n + 128);
             }
             CWater_SetVertex(water2, vector3, vector4, vector5, vector6);
-            CFrame_SetPosition(water2.address + 176, AddressOf(editMapList3, waters[water].pos));
+            CFrame_SetPosition(AddressOf(water2, frame), AddressOf(editMapList3, waters[water].pos));
             CWater_SetSize(water2, editMapList3->waters[water].sizeX, editMapList3->waters[water].sizeZ, DataBuffer_2);
             CWater_SetParam(water2, editMapList3->waters[water].params[0], editMapList3->waters[water].params[1], editMapList3->waters[water].params[2], editMapList3->waters[water].params[3]);
             CWater_SetColor(water2, uint8_t(editMapList3->waters[water].color[0]), uint8_t(editMapList3->waters[water].color[1]), uint8_t(editMapList3->waters[water].color[2]), 128);
@@ -759,8 +752,7 @@ namespace dc::game
             }
             else
             {
-                int n = partsNo * 7;
-                mapParts = Pointer<CMapParts>(w.edBuildParts.address + n * 96);
+                mapParts = Pointer<CMapParts>(w.edBuildParts + partsNo);
                 partsInfo = CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, partsNo);
                 loadObjectPartsFrame->index = partsNo;
             }
@@ -814,19 +806,16 @@ namespace dc::game
                 mapParts->lastLodFrame = frame2.address;
             else
             {
-                Pointer<CFrame> frame3 = mapParts->frames[2];
-                if (frame3)
-                    mapParts->lastLodFrame = frame3.address;
+                if (mapParts->frames[2])
+                    mapParts->lastLodFrame = mapParts->frames[2].address;
                 else
                 {
-                    Pointer<CFrame> frame4 = mapParts->frames[1];
-                    if (frame4)
-                        mapParts->lastLodFrame = frame4.address;
+                    if (mapParts->frames[1])
+                        mapParts->lastLodFrame = mapParts->frames[1].address;
                     else
                     {
-                        Pointer<CFrame> frame5 = mapParts->frames[0];
-                        if (frame5)
-                            mapParts->lastLodFrame = frame5.address;
+                        if (mapParts->frames[0])
+                            mapParts->lastLodFrame = mapParts->frames[0].address;
                     }
                 }
             }
@@ -857,8 +846,7 @@ namespace dc::game
             }
             loopTurned();
             Pointer<EditPartsInfo> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, nextParts));
-            int n = nextParts * 7;
-            EdPartsObjectOnOff(w.edBuildParts.address + n * 96, partsInfo, 0);
+            EdPartsObjectOnOff(w.edBuildParts + nextParts, partsInfo, 0);
             nextParts = CEditPartsInfo_GetNextParts(g_EditPartsInfo, nextParts);
         }
     }
@@ -941,7 +929,7 @@ namespace dc::game
         CFrameAttr_construct(frameAttributes);
         frameAttributes->scissor = 0;
         frameAttributes->renderByte = 1;
-        CFrame_SetAttr(townMainChara().chara.rootFrame, frameAttributes, 1, 4);
+        CFrame_SetAttr(townMainChara().rootFrame, frameAttributes, 1, 4);
         CCharacter_SetPosition3(MainChara, 0.0f, 0.0f, 0.0f);
         w.edChara = MainChara;
     }
@@ -979,7 +967,7 @@ namespace dc::game
             nPCharacter->on = 1;
             nPCharacter->homeReady = 1;
             nPCharacter->talkVariants = 0;
-            nPCharacter->fade = 128.0f;
+            nPCharacter->ambientAlpha = 128.0f;
             copyBytes(vector, 0x2699d0, 32);
             nPCharacter->vtable->setPositionPtr(nPCharacter, vector);
             nPCharacter->vtable->setRotationPtr(nPCharacter, vector2);
@@ -1077,12 +1065,11 @@ namespace dc::game
                     break;
             }
         }
-        while (turn(i2 < n))
+        for (; turn(i2 < n); i2++)
         {
             int randomVillager = GetRandomVillager(villagerInfo);
             villagerInfo[randomVillager].placed = 1;
             villagerInfo[randomVillager].walks = 0;
-            i2++;
         }
         for (int toPlace = 0; turn(toPlace < edInitVilagerPositionFrame->toPlace); toPlace++)
         {
@@ -1105,11 +1092,11 @@ namespace dc::game
                 {
                     int n2 = r;
                     r++;
-                    sceVu0CopyVector((n2 << 4) + bytes.address + 272, AddressOf(villagerInfo + i3, pos));
+                    sceVu0CopyVector(AddressOf(edInitVilagerPositionFrame, route[n2]), AddressOf(villagerInfo + i3, pos));
                 }
             }
             for (int i3 = 0; turn(i3 < r); i3++)
-                *Pointer<uint32_t>(i3 * 16 + bytes.address + 284) = 0x43480000;
+                edInitVilagerPositionFrame->route[i3].w = 200.0f;
             edInitVilagerPositionFrame->partPos.w = -1.0f;
             int partsObject = CEditGround_GetPartsObject(editGround, villagerInfo[randomMoveVillager].partsNo);
             if (partsObject)
@@ -1117,15 +1104,14 @@ namespace dc::game
                 sceVu0CopyVector(r4, partsObject + 16);
                 edInitVilagerPositionFrame->partPos.w = 200.0f;
             }
-            do
+            for (;; loopTurned())
             {
                 if (CEditGround_GetRandomPlanePos(editGround, r3, r2, r, r4))
                 {
                     sceVu0CopyVector(AddressOf(villagerInfo + randomMoveVillager, pos), r3);
                     break;
                 }
-                Float w = edInitVilagerPositionFrame->partPos.w;
-                if (w > 500.0f)
+                if (edInitVilagerPositionFrame->partPos.w > 500.0f)
                 {
                     edInitVilagerPositionFrame->partPos.w = -1.0f;
                     if (CEditGround_GetRandomPlanePos(editGround, r3, r2, r, r4))
@@ -1136,8 +1122,8 @@ namespace dc::game
                     Member(VillagerInfo, placed, edInitVilagerPositionFrame->placedFlag) = 0;
                     break;
                 }
-                edInitVilagerPositionFrame->partPos.w = w + 100.0f;
-            } while (turn(true));
+                edInitVilagerPositionFrame->partPos.w = edInitVilagerPositionFrame->partPos.w + 100.0f;
+            }
         }
         int randomVillager = GetRandomVillager(villagerInfo);
         while (turn(randomVillager >= 0))
@@ -1146,29 +1132,21 @@ namespace dc::game
             villagerInfo[randomVillager].walks = 0;
             randomVillager = GetRandomVillager(villagerInfo);
         }
-        int i3 = 0;
-        for (;;)
+        for (int i3 = 0; turn(i3 < 10); i3++)
         {
-            if (i3 >= 10)
-            {
-                srand(edInitVilagerPositionFrame->seed);
-                return;
-            }
-            loopTurned();
             if (villagerInfo[i3].placed)
             {
                 sceVu0CopyVector(vector3, AddressOf(villagerInfo + i3, pos));
                 sceVu0CopyVector(vector4, AddressOf(villagerInfo + i3, rot));
                 int homeReady = 0;
-                int partsNo = villagerInfo[i3].partsNo;
-                if (partsNo < 0)
+                if (villagerInfo[i3].partsNo < 0)
                 {
-                    nPCharacter[i3].partsNo = partsNo;
+                    nPCharacter[i3].partsNo = villagerInfo[i3].partsNo;
                     homeReady = 1;
                 }
                 else
                 {
-                    nPCharacter[i3].partsNo = partsNo;
+                    nPCharacter[i3].partsNo = villagerInfo[i3].partsNo;
                     if (CEditGround_GetPartsObject(editGround, villagerInfo[i3].partsNo))
                     {
                         Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo[i3].partsNo));
@@ -1203,8 +1181,8 @@ namespace dc::game
                 nPCharacter[i3].motionFlags = 0;
                 nPCharacter[i3].motionOverride = -1.0f;
             }
-            i3++;
         }
+        srand(edInitVilagerPositionFrame->seed);
     }
 
     // void SetPacketReadBuffer(int, int): the read buffer and the packet buffers set up.
@@ -1269,7 +1247,7 @@ namespace dc::game
         for (int i = 0; turn(i < 10); i++)
         {
             int n = i * 144;
-            copyBlock(villagerInfo.address + n, restore_info + n, 144, 16);
+            copyBlock(villagerInfo + i, restore_info + n, 144, 16);
         }
     }
 
@@ -1299,18 +1277,12 @@ namespace dc::game
             if (state != 3 && state != 1)
             {
                 int i3 = 0;
-                for (;;)
-                {
-                    if (i3 >= i)
-                    {
-                        select_table[i] = table;
-                        i++;
-                        break;
-                    }
-                    loopTurned();
-                    if (select_table[i3] == table)
-                        break;
+                while (turn(i3 < i) && select_table[i3] != table)
                     i3++;
+                if (i3 >= i) // not chosen yet
+                {
+                    select_table[i] = table;
+                    i++;
                 }
             }
         }
@@ -1324,12 +1296,10 @@ namespace dc::game
             {
                 Pointer<VillagerInfo> villagerInfo2 = villagerInfo + i2;
                 copyBlock(villagerInfo2, AddressOf(editMapInfo, villagers[chosen]), 144, 16);
-                int chosen2 = select_table[i2];
-                if (appear[chosen2].state)
+                if (appear[select_table[i2]].state)
                 {
-                    int moveTo = appear[chosen2].moveTo;
-                    if (moveTo >= 0)
-                        villagerInfo[i2].walks = moveTo;
+                    if (appear[select_table[i2]].moveTo >= 0)
+                        villagerInfo[i2].walks = appear[select_table[i2]].moveTo;
                 }
                 int i3 = (restore_info + i2 * 144).address;
                 int i4 = 9;
@@ -1364,16 +1334,14 @@ namespace dc::game
             [[fallthrough]];
         case 1:
         {
-            int partsNo = villagerInfo->partsNo;
-            if (partsNo < 0)
+            if (villagerInfo->partsNo < 0)
                 return 1;
-            int partsInfo = CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, partsNo);
+            int partsInfo = CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo->partsNo);
             if (!partsInfo)
                 return 0;
-            int partsEntry = villagerInfo->partsEntry;
-            if (partsEntry < 0)
+            if (villagerInfo->partsEntry < 0)
                 return 0;
-            if (!Member(EditPartPiece, got, uint32_t(partsEntry * 32 + partsInfo + 44)))
+            if (!Member(EditPartPiece, got, uint32_t(villagerInfo->partsEntry * 32 + partsInfo + 44)))
                 return 0;
             return 1;
         }
@@ -1390,18 +1358,16 @@ namespace dc::game
             return 0;
         if (!editGround)
             return 0;
-        int partsNo = villagerInfo->partsNo;
-        if (partsNo < 0)
+        if (villagerInfo->partsNo < 0)
             return 1;
-        int partsInfo = CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, partsNo);
+        int partsInfo = CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo->partsNo);
         if (!partsInfo)
             return 0;
         if (!CEditGround_GetPartsObject(editGround, villagerInfo->partsNo))
             return 0;
-        int partsEntry = villagerInfo->partsEntry;
-        if (partsEntry < 0)
+        if (villagerInfo->partsEntry < 0)
             return 0;
-        if (!Member(EditPartPiece, got, uint32_t(partsEntry * 32 + partsInfo + 44)))
+        if (!Member(EditPartPiece, got, uint32_t(villagerInfo->partsEntry * 32 + partsInfo + 44)))
             return 0;
         return 1;
     }
@@ -1457,10 +1423,9 @@ namespace dc::game
             if (villagerInfo[i].placed)
             {
                 int homeReady = 0;
-                int partsNo = villagerInfo[i].partsNo;
-                if (partsNo >= 0 && nPCharacter[i].talkInfo >= 0)
+                if (villagerInfo[i].partsNo >= 0 && nPCharacter[i].talkInfo >= 0)
                 {
-                    nPCharacter[i].partsNo = partsNo;
+                    nPCharacter[i].partsNo = villagerInfo[i].partsNo;
                     if (CEditGround_GetPartsObject(editGround, villagerInfo[i].partsNo))
                     {
                         Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(g_EditPartsInfo, villagerInfo[i].partsNo));
@@ -1472,7 +1437,7 @@ namespace dc::game
                 }
                 else
                 {
-                    nPCharacter[i].partsNo = partsNo;
+                    nPCharacter[i].partsNo = villagerInfo[i].partsNo;
                     homeReady = 1;
                 }
                 nPCharacter[i].homeReady = homeReady;
@@ -1529,10 +1494,10 @@ namespace dc::game
         frame2->attr.scissor = 1;
         frame2->attr.attrFloat = 150.0f;
         int n = int(AddressOf(frame2, name).address);
-        if (!frame2->name)
+        if (!frame2->name[0])
             flag = 0;
         Pointer<uint8_t> bytes(n + 1);
-        do
+        for (;; loopTurned())
         {
             int n2 = int8_t(*bytes);
             if (!n2)
@@ -1543,13 +1508,12 @@ namespace dc::game
             if (n2 == 95 && int8_t(bytes[-1]) == 95)
                 break;
             bytes++;
-        } while (turn(true));
+        }
         while (turn(flag))
         {
-            int n2 = int8_t(*bytes);
-            if (!n2)
+            if (!int8_t(*bytes))
                 break;
-            switch (n2)
+            switch (int8_t(*bytes))
             {
             case 65:
             case 97:
@@ -1564,10 +1528,9 @@ namespace dc::game
                 int code2 = setFrameAttrFrame->code[1];
                 if (code2 >= 97 && code2 < 123)
                     setFrameAttrFrame->code[1] = code2 - 32;
-                int code3 = setFrameAttrFrame->code[0];
-                if (code3 == 80 && setFrameAttrFrame->code[1] == 80)
+                if (setFrameAttrFrame->code[0] == 80 && setFrameAttrFrame->code[1] == 80)
                     frame2->attr.blend = 1;
-                else if (code3 == 78 && setFrameAttrFrame->code[1] == 78)
+                else if (setFrameAttrFrame->code[0] == 78 && setFrameAttrFrame->code[1] == 78)
                     frame2->attr.blend = -1;
                 else
                     frame2->attr.alphaRef = htoi(AddressOf(setFrameAttrFrame, code[0]));
@@ -1577,15 +1540,13 @@ namespace dc::game
             case 98:
             {
                 bytes++;
-                int n3 = int8_t(*bytes);
-                if (!n3)
+                if (!int8_t(*bytes))
                     bytes--;
                 else
                 {
-                    if (n3 == 89 || n3 == 121)
+                    if (int8_t(*bytes) == 89 || int8_t(*bytes) == 121)
                         frame2->attr.billboard = 2;
-                    int n4 = int8_t(*bytes);
-                    if (n4 == 65 || n4 == 97)
+                    if (int8_t(*bytes) == 65 || int8_t(*bytes) == 97)
                         frame2->attr.billboard = 3;
                 }
                 break;

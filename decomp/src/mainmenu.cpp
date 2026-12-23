@@ -127,11 +127,8 @@ namespace dc::game
             w.menuScreenFade = -1;
             int place = 1;
             w.menuUserStatus->stockFull = 1;
-            while (turn(place < 8))
-            {
+            for (; turn(place < 8); place++)
                 NorMenuIcon->places[place].x = -230.0f;
-                place++;
-            }
             btlMenuIconPos().places[0].x = 70.0f;
             btlMenuIconPos().places[0].y = 28.0f;
         }
@@ -210,8 +207,7 @@ namespace dc::game
             words++;
         }
         Pointer<int16_t> words2 = AddressOf(menuItems, slotItems[0]);
-        int slotCount = 0;
-        while (turn(slotCount < 3))
+        for (int slotCount = 0; turn(slotCount < 3); slotCount++, words2++)
         {
             if (int16_t(*words2) >= 132)
                 i += w.menuItems->slotCounts[slotCount];
@@ -220,8 +216,6 @@ namespace dc::game
                 *words2 = -1;
                 w.menuItems->slotCounts[slotCount] = 0;
             }
-            slotCount++;
-            words2++;
         }
         w.menuItems->byte01 = i;
         copyBytes(intVector, 0x292ee0, 24);
@@ -363,9 +357,7 @@ namespace dc::game
                 default:
                 {
                     w.battleHelpOn = 0;
-                    Float z = asFloat(*Pointer<uint32_t>(0x292fa8));
-                    *textures.as<uint64_t>() = *Pointer<uint64_t>(0x292fa0);
-                    textures->z = z.bits;
+                    copyBytes(textures, 0x292fa0 /* 0, 0, 0 */, 12);
                     *textures = {w.menuWeaponModel, w.itemMenuTexBlock, w.mainMenuTexBlock3};
                     BattleManualInit(textures, menuModelBuffer);
                     break;
@@ -743,7 +735,7 @@ namespace dc::game
         GetMenuModeMax();
         BtlMenuMekeIconInfo(values, w.menuMode);
         Pointer<MenuIconInfo> menuIconInfo = GetMenuIconInfo(values[w.battleMenuCursor]);
-        int mesId = *AddressOf(menuIconInfo, gap024[0]).as<int16_t>();
+        int mesId = menuIconInfo->mesId;
         if (w.battleMenuCursor == 4)
         {
             int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(w.menuMode);
@@ -751,9 +743,7 @@ namespace dc::game
             {
             case 0:
             {
-                int n = *Pointer<int16_t>(0x2a202c);
-                intVector[2] = *Pointer<uint32_t>(0x2a2028);
-                *Pointer<uint16_t>(frame + 0x58 + 4) = n;
+                copyBytes(intVector + 2, 0x2a2028 /* 27, 28, 15 */, 6);
                 Pointer<int16_t> words((GetEscapeDngFlag() << 1) + bytes.address);
                 mesId = int16_t(words[44]);
                 break;
@@ -1297,10 +1287,8 @@ namespace dc::game
                 {
                     Float menuCharaSelectX = world().menuCharaSelectX;
                     Float f = 3.1415927f + (world().menuSixthTurn * Float(SysChara[count2].slot) + world().menuTurnStep * world().menuCharaRing.frame);
-                    uint64_t cos2 = cos(fptodp(f));
-                    SysChara[count2].x = dptofp(dpmul(fptodp(menuCharaSelectX), cos2));
-                    uint64_t sin2 = sin(fptodp(f));
-                    SysChara[count2].y = dptofp(dpmul(fptodp(menuCharaSelectX), sin2));
+                    SysChara[count2].x = Float(menuCharaSelectX * cos(f));
+                    SysChara[count2].y = Float(menuCharaSelectX * sin(f));
                 }
                 break;
             case 4:
@@ -1310,15 +1298,13 @@ namespace dc::game
                 {
                     Float menuCharaSelectX = world().menuCharaSelectX;
                     Float f = 3.1415927f + (world().menuSixthTurn * Float(SysChara[count2].slot) + world().menuTurnStep * Float(world().menuCharaRing.wait));
-                    uint64_t cos2 = cos(fptodp(f));
-                    SysChara[count2].x = dptofp(dpmul(fptodp(menuCharaSelectX), cos2));
-                    uint64_t sin2 = sin(fptodp(f));
-                    SysChara[count2].y = dptofp(dpmul(fptodp(menuCharaSelectX), sin2));
+                    SysChara[count2].x = Float(menuCharaSelectX * cos(f));
+                    SysChara[count2].y = Float(menuCharaSelectX * sin(f));
                 }
                 break;
             }
             int chara2 = 0;
-            for (;;)
+            for (;; chara2++)
             {
                 int count2 = world().menuCharaRing.count;
                 if (chara2 >= count2)
@@ -1382,7 +1368,7 @@ namespace dc::game
                     if (alpha < 0)
                         alpha = 0;
                     if (x4 < -300.0f || Float(650) < x4 || y2 < -130.0f || 448.0f < y2)
-                        goto L1;
+                        continue;
                     MenuTextureReload(world().itemMenuTexBlock);
                     int n7 = fptosi(h2);
                     int n8 = fptosi(x3);
@@ -1439,8 +1425,6 @@ namespace dc::game
                     int n6 = n & 255;
                     DrawMenu2DSprite2(charaFaceTexture, intRect3, intRect4, n6, n6, n6, wait);
                 }
-            L1:
-                chara2++;
             }
             commonMenuMes1().anchorMode = -1;
             commonMenuMes1().fitToText = 0;
@@ -1464,9 +1448,7 @@ namespace dc::game
                     if (SysChara[i].chara >= world().menuUserStatus->partySize)
                     {
                         n5 = 160;
-                        uint64_t cos2 = cos(fptodp(3.1415927f));
-                        uint64_t dpmul2 = dpmul(fptodp(world().menuCharaSelectX), cos2);
-                        x2 = dptofp(dpsub(dpadd(litodp(394), dpmul2), 0x403e000000000000));
+                        x2 = Float(Double(394) + world().menuCharaSelectX * cos(3.1415927f) - 30.0);
                         w = 110;
                     }
                     Float x3 = world().sysCur.x;
@@ -1745,7 +1727,7 @@ namespace dc::game
     DC_FUNCTION(0x1f4870, "DrawOtherCharaStatus__Fiiii", void, DrawOtherCharaStatus, (int a0, int a1, int charaWeapon, int a3))
     {
         Frame<0x140> frame;
-        Pointer<uint32_t> values(frame + 0xa0);
+        Pointer<Float> values(frame + 0xa0);
         Pointer<IntRect> intRect(frame + 0xb0);
         Pointer<IntRect> intRect2(frame + 0xd0);
         Pointer<IntRect> intRect3(frame + 0xf0);
@@ -1769,10 +1751,10 @@ namespace dc::game
             int water = fptosi(menuUserStatus->water[charaWeapon]);
             int waterMax = fptosi(menuUserStatus->waterMax[charaWeapon]);
             copyBytes(values, 0x292e50, 16);
-            values[0] = hp.bits;
-            values[1] = hpMax.bits;
-            values[2] = whp.bits;
-            values[3] = maxWhp.bits;
+            values[0] = hp;
+            values[1] = hpMax;
+            values[2] = whp;
+            values[3] = maxWhp;
             MGFillBox(Rect((n - 3) << 4, ((i - 2) >> 1) << 4, 928, 48), 20, 20, 20, a3 & 255);
             int n2 = fptosi(52.0f * hp / hpMax);
             int x = n << 4;
@@ -1946,7 +1928,7 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<uint8_t> bytes(frame + 0x0);
-        Pointer<uint32_t> values(frame + 0x30);
+        Pointer<Float> values(frame + 0x30);
         int nowActiveCharaStatus = GetNowActiveCharaStatus(chara2);
         Pointer<CDngStatusData> menuUserStatus = world().menuUserStatus;
         Float hpMax = Float(menuUserStatus->hpMax[chara2]);
@@ -1954,7 +1936,7 @@ namespace dc::game
         int motionNo = menuCharaFrame().motionNo;
         Float speed2 = motionStepSpeeds().speed2;
         copyBytes(values, 0x293a98, 8);
-        values[2] = speed2.bits;
+        values[2] = speed2;
         int motionNo2 = motionNo;
         Float f = 0.3f * hpMax;
         if (hp >= f)
@@ -1979,7 +1961,7 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<IntRect> intRect(frame + 0x70);
         World &w = world();
-        int y = fptosi(Float(a1) + 4.0f * sinf(dptofp(dpdiv(dpmul(0x400921fb60000000, dpsub(litodp(w.cursorVibeCnt % 79), 0x4044000000000000)), 0x4044000000000000))));
+        int y = fptosi(Float(a1) + 4.0f * sinf(Float(3.1415927410125732 * (Double(w.cursorVibeCnt % 79) - 40.0) / 40.0)));
         *intRect = {98, 20, 26, 24};
         DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, intRect->w, intRect->h), intRect, alpha);
         intRect->x += intRect->w;
@@ -2731,15 +2713,15 @@ namespace dc::game
             }
             if (btlMenuDrawSpecialFlag)
             {
-                int x = fptosi(asFloat(*HelpWinHead));
-                int y = fptosi(asFloat(HelpWinHead[1]));
-                MenuHelpWinDraw.from(0x1f6598)(x, y, asFloat(*BtlHelpWinW), asFloat(*BtlHelpWinH), w.battleHelpAlpha);
+                int x = fptosi(*HelpWinHead);
+                int y = fptosi(HelpWinHead[1]);
+                MenuHelpWinDraw.from(0x1f6598)(x, y, *BtlHelpWinW, *BtlHelpWinH, w.battleHelpAlpha);
             }
         }
         MenuTextureReload(commonMenuMes2().fontTexture);
         GetMainMenuRightHelpMsgLangOffset(mainMenuRightHelpMsgLangOffset, mainMenuRightHelpMsgLangOffset2);
-        commonMenuMes2().x = fptosi(asFloat(*HelpWinHead) + Float(*mainMenuRightHelpMsgLangOffset));
-        commonMenuMes2().y = fptosi(asFloat(HelpWinHead[1]) + Float(*mainMenuRightHelpMsgLangOffset2));
+        commonMenuMes2().x = fptosi(*HelpWinHead + Float(*mainMenuRightHelpMsgLangOffset));
+        commonMenuMes2().y = fptosi(HelpWinHead[1] + Float(*mainMenuRightHelpMsgLangOffset2));
         if (w.battleMenuReadEnd && btlMenuDrawSpecialFlag)
         {
             commonMenuMes2().fitToText = 0;
@@ -2846,17 +2828,14 @@ namespace dc::game
         }
         if (mapNumber >= 11 && mapNumber < 200)
         {
-            copyBlock(values, 0x293900, 64, 16);
+            copyBytes(values, 0x293900, 68);
             int n = *Pointer<uint8_t>(0x293940 + 4);
-            values[16] = *Pointer<uint32_t>(0x293940);
             *Pointer<uint8_t>(frame + 0x40 + 4) = n;
             mapNumbers = int8_t(*Pointer<uint8_t>(mapNumber + values.address - 11));
         }
         if (mapNumber < 200)
             return mapNumbers;
-        int n = int16_t(*Pointer<uint16_t>(0x2a20d4));
-        values2[0] = *Pointer<uint32_t>(0x2a20d0);
-        *Pointer<uint16_t>(values2.address + 4) = n;
+        copyBytes(values2, 0x2a20d0 /* 1, 3, 6, 9, 12, 14 */, 6);
         return int8_t(*Pointer<uint8_t>(mapNumber - 200 + values.address + 88));
     }
 
@@ -3046,12 +3025,8 @@ namespace dc::game
         Frame<0x10> frame;
         Pointer<GetMenuCommonFontWFrame> getMenuCommonFontWFrame(frame + 0x0);
         Pointer<uint8_t> bytes(frame + 0x0);
-        int n = int16_t(*Pointer<uint16_t>(0x2a21a4));
-        int widths = *Pointer<uint8_t>(0x2a21a6);
-        *Pointer<uint32_t>(frame + 0x8) = *Pointer<uint32_t>(0x2a21a0);
-        *AddressOf(getMenuCommonFontWFrame, widths[4]).as<uint16_t>() = n;
-        getMenuCommonFontWFrame->widths[6] = widths;
-        return Pointer<GetMenuCommonFontWFrame>(menuLanguage + bytes.address)->widths[0];
+        copyBytes(frame + 0x8, 0x2a21a0 /* 16, 11, 11, 11, 11, 11, 11 */, 7);
+        return getMenuCommonFontWFrame->widths[menuLanguage];
     }
 
     // GetMenuCommonPutXY(ClsMes *, int): it calls ClsMes::NeedMesWinWH.

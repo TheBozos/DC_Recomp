@@ -38,8 +38,7 @@ namespace dc::game
             w.fireBarFrame = 0;
         for (int i = 0; turn(i < 24); i++)
         {
-            int state = self->state[i];
-            if (state != -1 && !state)
+            if (self->state[i] != -1 && !self->state[i])
             {
                 self->fade[i] -= 4.0f;
                 self->turn[i] += 0.06f;
@@ -49,10 +48,8 @@ namespace dc::game
                     Pointer<CCollisionData> dunCollision = w.dunCollision;
                     dunCollision->entries[dunCollision->lastSet].tagKind = 5;
                     dunCollision->entries[dunCollision->lastSet].tagId = 6;
-                    Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                    dunCollision2->entries[dunCollision2->lastSet].word6C = w.nowWeaponHave->statusFlags;
-                    Pointer<CCollisionData> dunCollision3 = w.dunCollision;
-                    dunCollision3->entries[dunCollision3->lastSet].word64 = int(AddressOf(w.nowWeaponHave, vsValues[0]).address);
+                    w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
+                    w.dunCollision->entries[w.dunCollision->lastSet].word64 = int(AddressOf(w.nowWeaponHave, vsValues[0]).address);
                     Pointer<CCollisionData> dunCollision4 = w.dunCollision;
                     int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                     dunCollision4->entries[dunCollision4->lastSet].attribute = weaponElementAttr;
@@ -94,10 +91,8 @@ namespace dc::game
                         Pointer<CCollisionData> dunCollision2 = w.dunCollision;
                         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                         dunCollision2->entries[dunCollision2->lastSet].attribute = weaponElementAttr;
-                        Pointer<CCollisionData> dunCollision3 = w.dunCollision;
-                        dunCollision3->entries[dunCollision3->lastSet].word6C = w.nowWeaponHave->statusFlags;
-                        Pointer<CCollisionData> dunCollision4 = w.dunCollision;
-                        dunCollision4->entries[dunCollision4->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+                        w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
+                        w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
                         self->active[i] = 0;
                     }
                 }
@@ -125,8 +120,8 @@ namespace dc::game
             if (self->partOn[step])
             {
                 int steps = self->steps[step];
-                Float motionFrame = self->charas[step].motionFrame;
-                Float endFrame = Float(self->charas[step].keyData->motions[self->shotData->motions[steps]].endFrame);
+                Float motionFrame = self->charas[step].motion.state.time;
+                Float endFrame = Float(self->charas[step].motion.motionInfo[self->shotData->motions[steps]].endFrame);
                 int loops = self->loops[step];
                 if (loops != -1)
                 {
@@ -149,7 +144,7 @@ namespace dc::game
                             self->partOn[step] = 0;
                             goto L1;
                         }
-                        self->charas[step].motionFrame = Float(self->charas[step].keyData->motions[motions].startFrame);
+                        self->charas[step].motion.state.time = Float(self->charas[step].motion.motionInfo[motions].startFrame);
                         self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
                         self->charas[step].motionFlags = 4;
                         self->charas[step].motionOverride = -1.0f;
@@ -160,12 +155,10 @@ namespace dc::game
                     int steps2 = self->steps[step];
                     if (steps2 < 2)
                     {
-                        Pointer<BtShotEffect> shotData = self->shotData;
-                        checkCollision2 = checkCollision(pos, out, AddressOf(self, partVecs[step]), shotData->targetMask, shotData->radii[steps2]);
+                        checkCollision2 = checkCollision(pos, out, AddressOf(self, partVecs[step]), self->shotData->targetMask, self->shotData->radii[steps2]);
                     }
-                    int lifeTimes = self->lifeTimes[step];
-                    if (lifeTimes > 0)
-                        self->lifeTimes[step] = lifeTimes - 1;
+                    if (self->lifeTimes[step] > 0)
+                        self->lifeTimes[step] = self->lifeTimes[step] - 1;
                     Pointer<BtShotEffect> shotData = self->shotData;
                     Float radii = shotData->radii[self->steps[step]];
                     if (radii > 0.0f && self->lifeTimes[step])
@@ -182,20 +175,16 @@ namespace dc::game
                                 Pointer<CCollisionData> dunCollision = w.dunCollision;
                                 dunCollision->entries[dunCollision->lastSet].tagKind = self->userIds[step];
                                 dunCollision->entries[dunCollision->lastSet].tagId = setArg2;
-                                Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                                dunCollision2->entries[dunCollision2->lastSet].word6C = self->wepStatus[step];
-                                Pointer<CCollisionData> dunCollision3 = w.dunCollision;
-                                dunCollision3->entries[dunCollision3->lastSet].word64 = self->vsMonsters[step].address;
-                                Pointer<CCollisionData> dunCollision4 = w.dunCollision;
-                                dunCollision4->entries[dunCollision4->lastSet].ownerUnit = self->userIds2[step];
-                                Pointer<CCollisionData> dunCollision5 = w.dunCollision;
-                                dunCollision5->entries[dunCollision5->lastSet].word68 = self->enemyAttrs[step];
+                                w.dunCollision->entries[w.dunCollision->lastSet].word6C = self->wepStatus[step];
+                                w.dunCollision->entries[w.dunCollision->lastSet].word64 = self->vsMonsters[step].address;
+                                w.dunCollision->entries[w.dunCollision->lastSet].ownerUnit = self->userIds2[step];
+                                w.dunCollision->entries[w.dunCollision->lastSet].word68 = self->enemyAttrs[step];
                                 if (self->shotData->hitKind == 3)
                                 {
                                     self->partVecs[step].w = 1.0f;
                                     if (self->shotData->speeds[self->steps[step]] <= 0.0f)
                                     {
-                                        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+                                        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
                                         *direction2 = {vector->x - out->x, 0.0f, vector->z - out->z, 1.0f};
                                         sceVu0Normalize(direction2, direction2);
                                         uint32_t dunCollision6 = w.dunCollision.address;
@@ -217,10 +206,9 @@ namespace dc::game
                     }
                     if (checkCollision2)
                     {
-                        int steps3 = self->steps[step];
-                        if (steps3 == 1)
+                        if (self->steps[step] == 1)
                         {
-                            self->steps[step] = steps3 + 1;
+                            self->steps[step] = self->steps[step] + 1;
                             int motions = self->shotData->motions[self->steps[step]];
                             if (motions == -1)
                             {
@@ -233,7 +221,7 @@ namespace dc::game
                             }
                             if (motions != -1)
                             {
-                                self->charas[step].motionFrame = Float(self->charas[step].keyData->motions[motions].startFrame);
+                                self->charas[step].motion.state.time = Float(self->charas[step].motion.motionInfo[motions].startFrame);
                                 self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
                                 self->charas[step].motionFlags = 6;
                                 self->charas[step].motionOverride = -1.0f;
@@ -254,15 +242,13 @@ namespace dc::game
                         self->charas[step].vtable->setPositionPtr(AddressOf(self, charas[step]), out);
                         if (self->steps[step] == 1)
                         {
-                            int recWord38 = self->recWord38[step];
-                            if (recWord38 != -1)
+                            if (self->recWord38[step] != -1)
                             {
-                                self->recWord38[step] = recWord38 - 1;
+                                self->recWord38[step] = self->recWord38[step] - 1;
                                 if (self->recWord38[step] == 0xffffffff)
                                 {
                                     self->steps[step] += 2;
-                                    int steps3 = self->steps[step];
-                                    int motions = self->shotData->motions[steps3];
+                                    int motions = self->shotData->motions[self->steps[step]];
                                     if (motions == -1)
                                     {
                                         self->partOn[step] = 0;
@@ -272,9 +258,9 @@ namespace dc::game
                                         SetBombEffect(pos, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
                                         goto L1;
                                     }
-                                    if (steps3 != -1)
+                                    if (self->steps[step] != -1)
                                     {
-                                        self->charas[step].motionFrame = Float(self->charas[step].keyData->motions[motions].startFrame);
+                                        self->charas[step].motion.state.time = Float(self->charas[step].motion.motionInfo[motions].startFrame);
                                         self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
                                         self->charas[step].motionFlags = 6;
                                         self->charas[step].motionOverride = -1.0f;
@@ -292,7 +278,7 @@ namespace dc::game
                     int steps3 = self->steps[step];
                     if (steps3 == 2 || steps3 == 3)
                     {
-                        Float motionFrame2 = self->charas[step].motionFrame;
+                        Float motionFrame2 = self->charas[step].motion.state.time;
                         if (motionFrame2 >= endFrame - 1.0f && motionFrame2 < endFrame)
                         {
                             self->partOn[step] = 0;
@@ -333,10 +319,8 @@ namespace dc::game
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                         dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
-                        Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                        dunCollision2->entries[dunCollision2->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-                        Pointer<CCollisionData> dunCollision3 = w.dunCollision;
-                        dunCollision3->entries[dunCollision3->lastSet].word6C = w.nowWeaponHave->statusFlags;
+                        w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+                        w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
                         Pointer<CCollisionData> dunCollision4 = w.dunCollision;
                         dunCollision4->entries[dunCollision4->lastSet].tagKind = 5;
                         dunCollision4->entries[dunCollision4->lastSet].tagId = 6;
@@ -357,7 +341,7 @@ namespace dc::game
         Pointer<ShotCheckCollisionFrame> shotCheckCollisionFrame(frame + 0x0);
         Pointer<FVector> q(frame + 0xc0);
         Pointer<FVector> vector2(frame + 0xd0);
-        Pointer<uint32_t> values(frame + 0xe0);
+        Pointer<Float> values(frame + 0xe0);
         World &w = world();
         w.workBuffer->used = 0;
         Pointer<CollisionPoly> n1_Alloc(CDataAlloc2_1_Alloc(w.workBuffer, 1280));
@@ -369,11 +353,11 @@ namespace dc::game
         q->z = vector->z + a2[2];
         if (targetMask != 2)
         {
-            sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(vector2, AddressOf(CharaMain, position));
             uint64_t heights45 = charaHitHeights().heights45;
             copyBytes(values, 0x26afe0, 16);
             *Pointer<uint64_t>(values.address + 16) = heights45;
-            vector2->y += asFloat(values[w.dunStatus->chara]);
+            vector2->y += values[w.dunStatus->chara];
             if (DistVector2(vector2, q) <= 6.0f + radii)
             {
                 sceVu0CopyVector(a0, vector2);
@@ -384,24 +368,20 @@ namespace dc::game
         {
             for (int slot = 0; turn(slot < 16); slot++)
             {
-                Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-                if (nowMonstorUnit->slots[slot].state != -1)
+                if (w.nowMonstorUnit->slots[slot].state != -1)
                 {
                     if (slot >= 0 && slot < 17)
-                        shotCheckCollisionFrame->mimicState = nowMonstorUnit->slots[slot].mimicState;
+                        shotCheckCollisionFrame->mimicState = w.nowMonstorUnit->slots[slot].mimicState;
                     if (shotCheckCollisionFrame->mimicState)
                     {
-                        for (int radiu = 0; turn(radiu < 16); radiu++)
+                        for (int area = 0; turn(area < 16); area++)
                         {
-                            Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-                            if (nowMonstorUnit2->work[slot].used[radiu])
+                            if (w.nowMonstorUnit->work[slot].used[area])
                             {
-                                int n = radiu << 4;
-                                Float distVector = DistVector2(slot * 1296 + nowMonstorUnit2.address + n + 0x55250, vector);
-                                Pointer<CMonstorUnit> nowMonstorUnit3 = w.nowMonstorUnit;
-                                if (distVector <= radii + nowMonstorUnit3->work[slot].radius[radiu])
+                                Float distVector = DistVector2(AddressOf(w.nowMonstorUnit, work[slot].pos[area]), vector);
+                                if (distVector <= radii + w.nowMonstorUnit->work[slot].radius[area])
                                 {
-                                    sceVu0CopyVector(a0, slot * 1296 + nowMonstorUnit3.address + n + 0x55250);
+                                    sceVu0CopyVector(a0, AddressOf(w.nowMonstorUnit, work[slot].pos[area]));
                                     return 3;
                                 }
                             }
@@ -419,10 +399,8 @@ namespace dc::game
         int attr40 = int16_t(uint16_t(n1_Alloc[hit].attr40));
         if (attr40 > 0 && attr40 < 13)
         {
-            Pointer<DranMapField> nowDranMapField = w.nowDranMapField;
-            int pieceStates = nowDranMapField->pieceStates[attr40 - 1];
-            if (pieceStates >= 2)
-                nowDranMapField->pieceStates[attr40 - 1] = pieceStates - 1;
+            if (w.nowDranMapField->pieceStates[attr40 - 1] >= 2)
+                w.nowDranMapField->pieceStates[attr40 - 1] = w.nowDranMapField->pieceStates[attr40 - 1] - 1;
         }
         return 1;
     }
@@ -474,10 +452,9 @@ namespace dc::game
                 if (steps == 1 || !steps)
                 {
                     self->steps[step] = 2;
-                    int motion2 = self->shotData->motions[self->steps[step]];
-                    if (motion2 != -1)
+                    if (self->shotData->motions[self->steps[step]] != -1)
                     {
-                        self->charas[step].motionFrame = Float(self->charas[step].keyData->motions[motion2].startFrame);
+                        self->charas[step].motion.state.time = Float(self->charas[step].motion.motionInfo[self->shotData->motions[self->steps[step]]].startFrame);
                         self->charas[step].motionNo = self->shotData->motions[self->steps[step]];
                         self->charas[step].motionFlags = 6;
                         self->charas[step].motionOverride = -1.0f;
@@ -502,10 +479,9 @@ namespace dc::game
     // CSHOT_EFFECT::SetLoop(int): a leaf (no calls).
     DC_FUNCTION(0x1add20, "SetLoop__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetLoop, (Pointer<CShotEffect> self, int loops))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->loops[lastPart] = loops;
+        self->loops[self->lastPart] = loops;
     }
 
     // CSHOT_EFFECT::Set(float *, float *, int, int, int, CFrame *, int): it calls printf, sceVu0SubVector,
@@ -515,8 +491,6 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<FMatrix> matrix(frame + 0xb0);
-        uint32_t setArg2 = element;
-        uint32_t setArg3 = a5;
         int chara2 = -1;
         self->lastPart = -1;
         Pointer<BtShotEffect> shotData = self->shotData;
@@ -567,14 +541,14 @@ namespace dc::game
             self->charas[chara2].motionNo = self->shotData->motions[0];
             self->charas[chara2].motionFlags = 6;
             self->charas[chara2].motionOverride = -1.0f;
-            self->charas[chara2].motionFrame = Float(self->charas[chara2].keyData->motions[self->shotData->motions[0]].startFrame);
+            self->charas[chara2].motion.state.time = Float(self->charas[chara2].motion.motionInfo[self->shotData->motions[0]].startFrame);
         }
         else
         {
             self->charas[chara2].motionNo = self->shotData->motions[1];
             self->charas[chara2].motionFlags = 4;
             self->charas[chara2].motionOverride = -1.0f;
-            self->charas[chara2].motionFrame = Float(self->charas[chara2].keyData->motions[self->shotData->motions[1]].startFrame);
+            self->charas[chara2].motion.state.time = Float(self->charas[chara2].motion.motionInfo[self->shotData->motions[1]].startFrame);
         }
         if (!parent)
             self->charas[chara2].vtable->setPositionPtr(AddressOf(self, charas[chara2]), out);
@@ -582,9 +556,9 @@ namespace dc::game
         self->recWord38[chara2] = self->shotData->word38;
         self->partOn[chara2] = 1;
         self->userIds[chara2] = userIds;
-        self->setArg2[chara2] = setArg2;
+        self->setArg2[chara2] = element;
         self->wepStatus[chara2] = 1;
-        self->setArg3[chara2] = setArg3;
+        self->setArg3[chara2] = a5;
         self->loops[chara2] = -1;
         self->randomRates[chara2] = -1.0f;
         self->lifeTimes[chara2] = -1;
@@ -601,56 +575,50 @@ namespace dc::game
     // CSHOT_EFFECT::SetWait(int): a leaf (no calls).
     DC_FUNCTION(0x1ae1c0, "SetWait__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetWait, (Pointer<CShotEffect> self, int waits))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->waits[lastPart] = waits;
+        self->waits[self->lastPart] = waits;
         self->waitMarks[self->lastPart] = 0;
     }
 
     // CSHOT_EFFECT::SetNoSound(): a leaf (no calls).
     DC_FUNCTION(0x1ae210, "SetNoSound__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_SetNoSound, (Pointer<CShotEffect> self))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->noSound[lastPart] = 1;
+        self->noSound[self->lastPart] = 1;
     }
 
     // CSHOT_EFFECT::SetRandomRate(float): a leaf (no calls).
     DC_FUNCTION(0x1ae250, "SetRandomRate__12CSHOT_EFFECTFf", void, CSHOT_EFFECT_SetRandomRate, (Pointer<CShotEffect> self, Float randomRates))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->randomRates[lastPart] = randomRates;
+        self->randomRates[self->lastPart] = randomRates;
     }
 
     // CSHOT_EFFECT::SetLifeTime(int): a leaf (no calls).
     DC_FUNCTION(0x1ae290, "SetLifeTime__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetLifeTime, (Pointer<CShotEffect> self, int lifeTimes))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->lifeTimes[lastPart] = lifeTimes;
+        self->lifeTimes[self->lastPart] = lifeTimes;
     }
 
     // CSHOT_EFFECT::SetEnemyAttr(int): a leaf (no calls).
     DC_FUNCTION(0x1ae2d0, "SetEnemyAttr__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetEnemyAttr, (Pointer<CShotEffect> self, int enemyAttrs))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->enemyAttrs[lastPart] = enemyAttrs;
+        self->enemyAttrs[self->lastPart] = enemyAttrs;
     }
 
     // CSHOT_EFFECT::SetDmg(int): a leaf (no calls).
     DC_FUNCTION(0x1ae310, "SetDmg__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetDmg, (Pointer<CShotEffect> self, int damages))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->damages[lastPart] = damages;
+        self->damages[self->lastPart] = damages;
     }
 
     // CSHOT_EFFECT::SetAttribute(int): a leaf (no calls).
@@ -664,49 +632,39 @@ namespace dc::game
     // CSHOT_EFFECT::SetWepStatus(int): a leaf (no calls).
     DC_FUNCTION(0x1ae380, "SetWepStatus__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetWepStatus, (Pointer<CShotEffect> self, int wepStatus))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->wepStatus[lastPart] = wepStatus;
+        self->wepStatus[self->lastPart] = wepStatus;
     }
 
     // CSHOT_EFFECT::SetVsMonster(char *): a leaf (no calls).
     DC_FUNCTION(0x1ae3c0, "SetVsMonster__12CSHOT_EFFECTFPc", void, CSHOT_EFFECT_SetVsMonster, (Pointer<CShotEffect> self, Pointer<char> vsMonsters))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->vsMonsters[lastPart] = vsMonsters;
+        self->vsMonsters[self->lastPart] = vsMonsters;
     }
 
     // CSHOT_EFFECT::SetUserID2(int): a leaf (no calls).
     DC_FUNCTION(0x1ae400, "SetUserID2__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetUserID2, (Pointer<CShotEffect> self, int userIds2))
     {
-        int lastPart = self->lastPart;
-        if (lastPart == -1)
+        if (self->lastPart == -1)
             return;
-        self->userIds2[lastPart] = userIds2;
+        self->userIds2[self->lastPart] = userIds2;
     }
 
     // CSHOT_EFFECT::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x1ae440, "Initialize__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_Initialize, (Pointer<CShotEffect> self))
     {
         self->shotData = nullptr;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 8); i++)
         {
-            if (i >= 8)
-            {
-                self->lastPart = -1;
-                return;
-            }
-            loopTurned();
             self->partOn[i] = 0;
             self->userIds[i] = -1;
             self->setArg2[i] = -1;
             self->partCount = 4;
-            i++;
         }
+        self->lastPart = -1;
     }
 
     // CSHOT_EFFECT_PACK::SetUserID2(int): it calls CSHOT_EFFECT::SetUserID2.
@@ -797,16 +755,8 @@ namespace dc::game
         direction->w = 1.0f;
         sceVu0Normalize(direction, direction);
         sceVu0ScaleVectorXYZ(vector2, direction, 2.0f);
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 24); i++)
         {
-            if (i >= 24)
-            {
-                self->word9FC = a3;
-                self->wordAFC = a4;
-                return;
-            }
-            loopTurned();
             sceVu0CopyVector(AddressOf(self, pos[i + self->firstFlame]), vector);
             Float f = Float(i);
             self->pos[i + self->firstFlame].x = vector->x + vector2->x * f;
@@ -818,8 +768,9 @@ namespace dc::game
             self->turn[i + self->firstFlame] = 3.0f + 0.3f * f;
             self->fade[i + self->firstFlame] = 180.0f - 8.0f * f;
             self->state[i + self->firstFlame] = 0;
-            i++;
         }
+        self->fade[63].bits = a3;
+        self->hitSize[63] = a4;
     }
 
     // CSHOT_FIREBAR::Set(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ, rand.
@@ -836,15 +787,12 @@ namespace dc::game
             int firstFlame = self->firstFlame;
             Float f2 = 1.0f + 0.5f * f;
             self->vel[i + firstFlame].x = (vector->x + vector2->x * f - self->pos[i + firstFlame].x) / f2;
-            int firstFlame2 = self->firstFlame;
-            self->vel[i + firstFlame2].y = (vector->y + vector2->y * f - self->pos[i + firstFlame2].y) / f2;
-            int firstFlame3 = self->firstFlame;
-            self->vel[i + firstFlame3].z = (vector->z + vector2->z * f - self->pos[i + firstFlame3].z) / f2;
+            self->vel[i + self->firstFlame].y = (vector->y + vector2->y * f - self->pos[i + self->firstFlame].y) / f2;
+            self->vel[i + self->firstFlame].z = (vector->z + vector2->z * f - self->pos[i + self->firstFlame].z) / f2;
             self->state[i + self->firstFlame] = 0;
             Float f3 = 3.0f * Float(rand()) / 2.1474836e+09f;
-            Float f4 = Float(i);
-            self->turn[i + self->firstFlame] = 3.0f + 0.3f * f4 + f3;
-            self->fade[i + self->firstFlame] = 180.0f - 8.0f * f4;
+            self->turn[i + self->firstFlame] = 3.0f + 0.3f * Float(i) + f3;
+            self->fade[i + self->firstFlame] = 180.0f - 8.0f * Float(i);
             self->hitSize[i] = hitSize;
             self->kind[i] = kind;
         }
@@ -894,12 +842,12 @@ namespace dc::game
             copyBlock(AddressOf(self, charas[chara2].texAnime), AddressOf(self, chara.texAnime), 496, 8);
             self->charas[chara2].frameData = self->chara.frameData;
             self->charas[chara2].shadowFrameData = self->chara.shadowFrameData;
-            copyBlock(AddressOf(self, charas[chara2].gap2D4[12]), AddressOf(self, chara.gap2D4[12]), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].gap35C[4]), AddressOf(self, chara.gap35C[4]), 128, 32);
+            copyBlock(AddressOf(self, charas[chara2].motion), AddressOf(self, chara.motion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara2].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
             copyBlock(AddressOf(self, charas[chara2].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
             copyBlock(AddressOf(self, charas[chara2].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].gap420[0]), AddressOf(self, chara.gap420[0]), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].gap420[1024]), AddressOf(self, chara.gap420[1024]), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara2].motions), AddressOf(self, chara.motions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara2].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
             copyBlock(AddressOf(self, charas[chara2].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
             copyBlock(AddressOf(self, charas[chara2].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
             self->charas[chara2].motionOverride = self->chara.motionOverride;
@@ -942,7 +890,7 @@ namespace dc::game
             self->charas[chara2].eventsOn = self->chara.eventsOn;
             copyBlock(AddressOf(self, charas[chara2].events[0]), AddressOf(self, chara.events[0]), 640, 8);
             copyBlock(AddressOf(self, charas[chara2].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
-            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].gap2D4[12]).as<MotionSlot>();
+            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].motion);
             self->charas[chara2].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
         }
         self->shotData = shotData;
@@ -985,12 +933,12 @@ namespace dc::game
             copyBlock(AddressOf(self, charas[chara2].texAnime), AddressOf(self, chara.texAnime), 496, 8);
             self->charas[chara2].frameData = self->chara.frameData;
             self->charas[chara2].shadowFrameData = self->chara.shadowFrameData;
-            copyBlock(AddressOf(self, charas[chara2].gap2D4[12]), AddressOf(self, chara.gap2D4[12]), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].gap35C[4]), AddressOf(self, chara.gap35C[4]), 128, 32);
+            copyBlock(AddressOf(self, charas[chara2].motion), AddressOf(self, chara.motion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara2].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
             copyBlock(AddressOf(self, charas[chara2].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
             copyBlock(AddressOf(self, charas[chara2].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].gap420[0]), AddressOf(self, chara.gap420[0]), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].gap420[1024]), AddressOf(self, chara.gap420[1024]), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara2].motions), AddressOf(self, chara.motions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara2].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
             copyBlock(AddressOf(self, charas[chara2].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
             copyBlock(AddressOf(self, charas[chara2].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
             self->charas[chara2].motionOverride = self->chara.motionOverride;
@@ -1033,7 +981,7 @@ namespace dc::game
             self->charas[chara2].eventsOn = self->chara.eventsOn;
             copyBlock(AddressOf(self, charas[chara2].events[0]), AddressOf(self, chara.events[0]), 640, 8);
             copyBlock(AddressOf(self, charas[chara2].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
-            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].gap2D4[12]).as<MotionSlot>();
+            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].motion);
             self->charas[chara2].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
         }
         self->shotData = shotData;
@@ -1045,15 +993,8 @@ namespace dc::game
     // CSHOT_EFFECT::ReEntry(BT_SHOT_EFFECT *, CDataAlloc2<1> *): it calls CObject::__as, CopyFrameVu1.
     DC_FUNCTION(0x1ad810, "ReEntry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTP14CDataAlloc2<1>", void, CSHOT_EFFECT_ReEntry, (Pointer<CShotEffect> self, Pointer<BtShotEffect> shotData, int dataAlloc))
     {
-        int chara2 = 0;
-        for (;;)
+        for (int chara2 = 0; turn(chara2 < self->partCount); chara2++)
         {
-            if (chara2 >= self->partCount)
-            {
-                self->shotData = shotData;
-                return;
-            }
-            loopTurned();
             CObject_assign(AddressOf(self, charas[chara2]), AddressOf(self, chara));
             self->charas[chara2].bodyRadius = self->chara.bodyRadius;
             self->charas[chara2].shopTalkScale = self->chara.shopTalkScale;
@@ -1072,12 +1013,12 @@ namespace dc::game
             copyBlock(AddressOf(self, charas[chara2].texAnime), AddressOf(self, chara.texAnime), 496, 8);
             self->charas[chara2].frameData = self->chara.frameData;
             self->charas[chara2].shadowFrameData = self->chara.shadowFrameData;
-            copyBlock(AddressOf(self, charas[chara2].gap2D4[12]), AddressOf(self, chara.gap2D4[12]), 128, 32);
-            copyBlock(AddressOf(self, charas[chara2].gap35C[4]), AddressOf(self, chara.gap35C[4]), 128, 32);
+            copyBlock(AddressOf(self, charas[chara2].motion), AddressOf(self, chara.motion), 128, 32);
+            copyBlock(AddressOf(self, charas[chara2].shadowMotion), AddressOf(self, chara.shadowMotion), 128, 32);
             copyBlock(AddressOf(self, charas[chara2].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
             copyBlock(AddressOf(self, charas[chara2].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
-            copyBlock(AddressOf(self, charas[chara2].gap420[0]), AddressOf(self, chara.gap420[0]), 1024, 8);
-            copyBlock(AddressOf(self, charas[chara2].gap420[1024]), AddressOf(self, chara.gap420[1024]), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara2].motions), AddressOf(self, chara.motions), 1024, 8);
+            copyBlock(AddressOf(self, charas[chara2].shadowMotions), AddressOf(self, chara.shadowMotions), 1024, 8);
             copyBlock(AddressOf(self, charas[chara2].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
             copyBlock(AddressOf(self, charas[chara2].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
             self->charas[chara2].motionOverride = self->chara.motionOverride;
@@ -1120,10 +1061,10 @@ namespace dc::game
             self->charas[chara2].eventsOn = self->chara.eventsOn;
             copyBlock(AddressOf(self, charas[chara2].events[0]), AddressOf(self, chara.events[0]), 640, 8);
             copyBlock(AddressOf(self, charas[chara2].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
-            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].gap2D4[12]).as<MotionSlot>();
+            self->charas[chara2].motionTypes[0] = AddressOf(self, charas[chara2].motion);
             self->charas[chara2].rootFrame = CopyFrameVu1(self->chara.rootFrame, dataAlloc);
-            chara2++;
         }
+        self->shotData = shotData;
     }
 
     // CSHOT_EFFECT_PACK::Entry(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls

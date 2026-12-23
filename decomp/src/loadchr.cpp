@@ -31,15 +31,8 @@ namespace dc::game
         int readBuffer = w.readBuffer;
         for (int i = 0; turn(i < 16); i++)
             chr_file[i] = 0;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < count2); i++)
         {
-            if (i >= count2)
-            {
-                w.loadChrPending = 1;
-                return 1;
-            }
-            loopTurned();
             int n = GetStackString(arg++);
             if (n)
             {
@@ -49,8 +42,9 @@ namespace dc::game
                 LoadFileBG(fileName, chr_file[i], fileSize);
                 readBuffer += ((((fileSize->size >> 6) + 1) << 6) >> 4) << 4;
             }
-            i++;
         }
+        w.loadChrPending = 1;
+        return 1;
     }
 
     // int _LOAD_SYNC(RS_STACKDATA *args, int count): 0 without an argument; else the reads waited for (ReadBGSync),

@@ -164,16 +164,13 @@ namespace dc::game
     DC_FUNCTION(0x154c20, "GetNextSeq__10CActionSeqFv", Pointer<ActSeq>, CActionSeq_GetNextSeq, (Pointer<CActionSeq> self))
     {
         Pointer<ActSeq> seqPool = self->seqPool;
-        int seqCount = 0;
-        while (turn(seqCount < self->seqCount))
+        for (int seqCount = 0; turn(seqCount < self->seqCount); seqCount++, seqPool++)
         {
             if (!seqPool->kind)
             {
                 seqPool->next = nullptr;
                 return seqPool;
             }
-            seqCount++;
-            seqPool++;
         }
         return nullptr;
     }
@@ -252,17 +249,17 @@ namespace dc::game
             return;
         nextMoveSeq->kind = 2;
         sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
-        sceVu0CopyVector(AddressOf(self, gap008[40]), a1);
+        sceVu0CopyVector(AddressOf(self, lastTarget), a1);
         nextMoveSeq->frames = frames;
     }
 
     // CActionSeq::MoveSeq(float *, float): it calls DistVector, fptosi, fptodp, _dpfgt, CActionSeq::MoveSeq.
     DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (Pointer<CActionSeq> self, Pointer<Float> a1, Float a2))
     {
-        Float distVector = DistVector2(a1, AddressOf(self, gap008[40])) / a2;
+        Float distVector = DistVector2(a1, AddressOf(self, lastTarget)) / a2;
         int n = fptosi(distVector);
         int frames = n;
-        if (game_dpfgt(fptodp(distVector - Float(n)), 0))
+        if (Double(distVector - Float(n)) > 0.0)
             frames++;
         CActionSeq_MoveSeq2(self, a1, frames);
     }
@@ -270,7 +267,7 @@ namespace dc::game
     // CActionSeq::MoveSeq(int): it calls CActionSeq::MoveSeq.
     DC_FUNCTION(0x154f90, "MoveSeq__10CActionSeqFi", void, CActionSeq_MoveSeq, (Pointer<CActionSeq> self, int frames))
     {
-        CActionSeq_MoveSeq2(self, AddressOf(self, gap008[40]), frames);
+        CActionSeq_MoveSeq2(self, AddressOf(self, lastTarget), frames);
     }
 
     // VSyncCallBack_Load(int): the loading screen's vblank callback (init_now_loading sets it). The field from the GS

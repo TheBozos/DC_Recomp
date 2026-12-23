@@ -48,6 +48,27 @@ namespace dc::decomp
         friend bool operator>=(Float a, Float b) { return bozo::ps2f::le(b.bits, a.bits); }
     };
 
+    // A double, which the EE has no unit for: the operators call the game's own library routines (dpadd, dpmul...;
+    // functions.h), as its compiler did. A Float next to a Double is taken as one.
+    struct Double
+    {
+        uint64_t bits = 0;
+
+        constexpr Double() = default;
+        constexpr Double(double d) : bits(__builtin_bit_cast(uint64_t, d)) {}
+        Double(Float f);
+        Double(float f) : Double(Float(f)) {}
+        explicit Double(int i);
+        static constexpr Double raw(uint64_t b)
+        {
+            Double d;
+            d.bits = b;
+            return d;
+        }
+        explicit operator Float() const;
+        explicit operator int() const;
+    };
+
     // A pointer as the game keeps one: a 32-bit address in its memory, typed.
     template <typename T>
     struct Pointer

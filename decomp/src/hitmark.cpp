@@ -23,15 +23,8 @@ namespace dc::game
         sceVu0CopyVector(vector, AddressOf(self, position));
         if (!self->sparkCount)
             return;
-        int sparkCount = 0;
-        for (;;)
+        for (int sparkCount = 0; turn(sparkCount < self->sparkCount); sparkCount++)
         {
-            if (sparkCount >= self->sparkCount)
-            {
-                self->spread -= 0.05f;
-                return;
-            }
-            loopTurned();
             if (self->sparkOn[sparkCount])
             {
                 self->sparkPos[sparkCount].x += self->sparkVel[sparkCount].x;
@@ -48,8 +41,8 @@ namespace dc::game
                     self->sparkCount--;
                 }
             }
-            sparkCount++;
         }
+        self->spread -= 0.05f;
     }
 
     // void CHitPointMark::Draw(): the hit point's sprite drawn (set3DSprite, MGRotTransPers3DSprite).
@@ -92,11 +85,11 @@ namespace dc::game
             {
                 if (*Pointer<uint32_t>(fadeDigit * 4 + self.address + 40) != 0xffffffff)
                 {
-                    Float f = asFloat(*Pointer<uint32_t>(fadeDigit * 4 + self.address + 20)) + 3.141592f / (20.0f + 5.0f * Float(fadeDigit));
+                    Float f = AddressOf(self, digitRise0)[fadeDigit] + 3.141592f / (20.0f + 5.0f * Float(fadeDigit));
                     *Pointer<uint32_t>(fadeDigit * 4 + self.address + 20) = f.bits;
                     if (f >= 3.141592f)
                     {
-                        *Pointer<uint32_t>(fadeDigit * 4 + self.address + 20) = 0x40490fd8;
+                        AddressOf(self, digitRise0)[fadeDigit] = 3.141592f;
                         if (fadeDigit == self->fadeDigit)
                         {
                             self->alphaStep *= -1.2f;
@@ -186,7 +179,7 @@ namespace dc::game
             return;
         copyBytes(values, 0x26b0d0, 16);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1);
-        sceVu0CopyVector(self, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(self, AddressOf(CharaMain, position));
         for (int offset2 = 0; turn(offset2 < 32); offset2++)
         {
             if (self->phases[offset2] < 3.1415927f)
@@ -214,15 +207,8 @@ namespace dc::game
         direction->x *= self->speed;
         direction->y *= self->speed;
         direction->z *= self->speed;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < a8); i++)
         {
-            if (i >= a8)
-            {
-                self->sparkCount = 32;
-                return;
-            }
-            loopTurned();
             self->sparkPos[i].x = Float(rand()) / 2.1474836e+09f - 0.5f;
             self->sparkPos[i].y = Float(rand()) / 2.1474836e+09f - 0.5f;
             self->sparkPos[i].z = Float(rand()) / 2.1474836e+09f - 0.5f;
@@ -238,8 +224,8 @@ namespace dc::game
             self->sparkVel[i].z = direction->x + f3 / 2.1474836e+09f - spread4 / 2.0f;
             self->sparkLife[i] = 0.1f + 1.2f * Float(rand()) / 2.1474836e+09f;
             self->sparkOn[i] = 1;
-            i++;
         }
+        self->sparkCount = 32;
     }
 
     // CHitMark::Draw(): it calls sceVu0CopyVector, CTextureManager::GetTexture, MGRotTransPers3DSprite, set3DSprite.
@@ -292,19 +278,10 @@ namespace dc::game
     // CHitMark::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x1b35d0, "Initialize__8CHitMarkFv", void, CHitMark_Initialize, (Pointer<CHitMark> self))
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 32)
-            {
-                self->word5D0 = 32;
-                self->sparkCount = 0;
-                return;
-            }
-            loopTurned();
+        for (int i = 0; turn(i < 32); i++)
             self->sparkOn[i] = 0;
-            i++;
-        }
+        self->word5D0 = 32;
+        self->sparkCount = 0;
     }
 
     // GetWeaponElementAttr(int): a leaf (no calls).
@@ -318,10 +295,10 @@ namespace dc::game
     // CMotionModel::Step(): it calls SetMotionEX.
     DC_FUNCTION(0x1b6cd0, "Step__12CMotionModelFv", void, CMotionModel_Step, (Pointer<CMotionModel> self))
     {
-        self->motionNow = self->motionRequest;
-        if (self->motionNow != self->motionLast)
-            self->nextKey = self->motionInfo[int(self->motionRequest)].startFrame;
-        SetMotionEX(self->frame, AddressOf(self, gap004[12]), self->motionInfo, AddressOf(self, motionTime), self->frameInfo);
+        self->motion.state.motion = self->motionRequest;
+        if (self->motion.state.motion != self->motion.state.motionPlaying)
+            self->motion.state.nextKey = self->motion.motionInfo[int(self->motionRequest)].startFrame;
+        SetMotionEX(self->frame, AddressOf(self, motion), self->motion.motionInfo, AddressOf(self, motion.state), self->motion.frameInf);
     }
 
     // CMotionModel::Draw(): it calls MGDraw.
@@ -380,15 +357,15 @@ namespace dc::game
             motionFileInfo->motName = 0;
         if (!*packFile3)
             motionFileInfo->wgtName = nullptr;
-        CreateAnimeDataEX(AddressOf(self, gap004[12]), a4, motionFileInfo);
+        CreateAnimeDataEX(AddressOf(self, motion), a4, motionFileInfo);
         if (a6)
-            AnimeDataInit(self->frame, AddressOf(self, gap004[12]), alloc, AddressOf(self, frameInfo));
-        self->motionInfo = motionInfo;
-        self->motionTime = Float(motionInfo->startFrame);
-        self->blendStep = 1.0f;
-        self->motionNow = 0;
-        self->motionLast = 0;
-        self->blending = 0;
+            AnimeDataInit(self->frame, AddressOf(self, motion), alloc, AddressOf(self, motion.frameInf));
+        self->motion.motionInfo = motionInfo;
+        self->motion.state.time = Float(motionInfo->startFrame);
+        self->motion.state.blendStep = 1.0f;
+        self->motion.state.motion = 0;
+        self->motion.state.motionPlaying = 0;
+        self->motion.state.blending = 0;
         self->motionRequest = 0;
     }
 

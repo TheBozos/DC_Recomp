@@ -79,7 +79,7 @@ namespace dc::game
         if (sceOpen2 < 0)
             return;
         Pointer<CDebugFont> edDebugFont = w.edDebugFont;
-        sceWrite(sceOpen2, int(AddressOf(edDebugFont, gap01C[0]).address), edDebugFont->textLen);
+        sceWrite(sceOpen2, int(AddressOf(edDebugFont, text).address), edDebugFont->textLen);
         sceClose(sceOpen2);
     }
 
@@ -88,7 +88,7 @@ namespace dc::game
     DC_FUNCTION(0x1703d0, "AddStr__FP10CDebugFontPc", int, AddStr, (Pointer<CDebugFont> font, Pointer<char> s))
     {
         int strlen2 = strlen(s);
-        strcpy(font.address + font->textLen + 28, s);
+        strcpy(AddressOf(font, text[font->textLen]), s);
         Pointer<CDebugFont> edDebugFont = world().edDebugFont;
         edDebugFont->textLen += strlen2;
         return strlen2;
@@ -104,9 +104,7 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        int fptodp2 = fptodp(*v);
-        int fptodp3 = fptodp(v[1]);
-        sprintf(s, 0x29a280 /* "%s %7.2f,%7.2f,%7.2f\n" */, name, fptodp2, fptodp3, fptodp(v[2]));
+        sprintf(s, 0x29a280 /* "%s %7.2f,%7.2f,%7.2f\n" */, name, Double(*v), Double(v[1]), Double(v[2]));
         AddStr(w.edDebugFont, s);
     }
 
@@ -133,7 +131,7 @@ namespace dc::game
         Pointer<FVector> delta(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
         Pointer<CFrame> frame2(frame + 0x80);
-        Pointer<uint32_t> values(frame + 0x2e8);
+        Pointer<Float> values(frame + 0x2e8);
         if (world().edDebugOn)
         {
             sceVu0SubVector(delta, ref, eye);
@@ -175,7 +173,7 @@ namespace dc::game
             {
                 for (uint32_t n2 = 0; n2 < 3; n2++)
                 {
-                    Float f2 = asFloat(values[(uint64_t(i) & (1 << n2)) != 0]);
+                    Float f2 = values[(uint64_t(i) & (1 << n2)) != 0];
                     if (!n2)
                         n = (i << 4) + bytes.address;
                     *Pointer<uint32_t>(n + 176 + n2 * 4) = f2.bits;
@@ -196,7 +194,7 @@ namespace dc::game
         Pointer<FVector> delta(frame + 0x60);
         Pointer<FVector> vector(frame + 0x70);
         Pointer<CFrame> frame2(frame + 0x80);
-        Pointer<uint32_t> values(frame + 0x2e8);
+        Pointer<Float> values(frame + 0x2e8);
         if (world().edDebugOn)
         {
             sceVu0SubVector(delta, ref, eye);
@@ -226,7 +224,7 @@ namespace dc::game
             {
                 for (uint32_t n2 = 0; n2 < 3; n2++)
                 {
-                    Float f2 = asFloat(values[(uint64_t(i) & (1 << n2)) != 0]);
+                    Float f2 = values[(uint64_t(i) & (1 << n2)) != 0];
                     if (!n2)
                         n = (i << 4) + bytes.address;
                     *Pointer<uint32_t>(n + 176 + n2 * 4) = f2.bits;
@@ -241,16 +239,8 @@ namespace dc::game
     // CEditArea::Clear(): a leaf (no calls).
     DC_FUNCTION(0x16ffc0, "Clear__9CEditAreaFv", void, CEditArea_Clear, (Pointer<CEditArea> self))
     {
-        int width = 0;
-        for (;;)
+        for (int width = 0; turn(width < self->width); width++)
         {
-            if (width >= self->width)
-            {
-                self->gridChanged = 1;
-                self->gridRemakeFrames = 4;
-                return;
-            }
-            loopTurned();
             for (int height = 0; turn(height < self->height); height++)
             {
                 self->cells[width * 16 + height].partsNo = -1;
@@ -261,8 +251,9 @@ namespace dc::game
                 self->cells[width * 16 + height].partsExtra = -1;
                 self->cells[width * 16 + height].word18 = -1;
             }
-            width++;
         }
+        self->gridChanged = 1;
+        self->gridRemakeFrames = 4;
     }
 
     // CEditArea::Initialize(): it calls CEditArea::SetOffset, CEditArea::SetSize, CEditArea::Clear.
@@ -494,7 +485,7 @@ namespace dc::game
             SndBgmStop();
             return;
         }
-        if (!game_dpfgt(fptodp(f), 0))
+        if (!(Double(f) > 0.0))
             return;
         SndBgmPlay(0);
         SndSetBgmVol(vol);

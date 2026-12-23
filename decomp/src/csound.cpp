@@ -80,7 +80,7 @@ namespace dc::game
             if (i >= 8)
             {
                 midi_state->bankSCount = 0;
-                *AddressOf(midi_state, gap3DC[0]).as<uint32_t>() = 0;
+                midi_state->word3DC = 0;
                 midi_state->fadeChBOn = 0;
                 return;
             }
@@ -194,7 +194,7 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<LoadSoundFileFromPackFrame> loadSoundFileFromPackFrame(frame + 0x0);
-        loadSoundFileFromPackFrame->separators = *Pointer<uint16_t>(0x2a1ea0 /* "\n" */);
+        loadSoundFileFromPackFrame->separators = *Pointer<uint16_t>(0x2a1ea0);
         printf(0x2997a8 /* "SND_INF= %s \n" */, a1, readBuffer);
         int strtok2 = strtok(GetPackFile2(readBuffer, a1, AddressOf(loadSoundFileFromPackFrame, size)), AddressOf(loadSoundFileFromPackFrame, separators));
         while (turn(strtok2))
@@ -211,12 +211,12 @@ namespace dc::game
                     int count2;
                     for (count2 = 0; turn(count2 < sqInfTbl().count); count2++)
                     {
-                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, gap000[count2 * 16]), 9))
+                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count2]), 9))
                             break;
                     }
                     if (count2 < sqInfTbl().count)
                     {
-                        midi_state->bankAEe[midiState().bankACount] = AddressOf(sq_inf_tbl, gap000[count2 * 16]).as<int>();
+                        midi_state->bankAEe[midiState().bankACount] = AddressOf(sq_inf_tbl, entries[count2].name[0]).as<int>();
                         midiState().bankACount++;
                     }
                     else
@@ -229,12 +229,12 @@ namespace dc::game
                     int count2;
                     for (count2 = 0; turn(count2 < sqInfTbl().count); count2++)
                     {
-                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, gap000[count2 * 16]), 9))
+                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count2]), 9))
                             break;
                     }
                     if (count2 < sqInfTbl().count)
                     {
-                        midi_state->bankEEe[midiState().bankECount] = AddressOf(sq_inf_tbl, gap000[count2 * 16]).as<int>();
+                        midi_state->bankEEe[midiState().bankECount] = AddressOf(sq_inf_tbl, entries[count2].name[0]).as<int>();
                         midiState().bankECount++;
                     }
                     else
@@ -247,12 +247,12 @@ namespace dc::game
                     int count2;
                     for (count2 = 0; turn(count2 < sqInfTbl().count); count2++)
                     {
-                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, gap000[count2 * 16]), 9))
+                        if (!strncmp(wk_name, AddressOf(sq_inf_tbl, entries[count2]), 9))
                             break;
                     }
                     if (count2 < sqInfTbl().count)
                     {
-                        midi_state->bankIEe[midiState().bankICount] = AddressOf(sq_inf_tbl, gap000[count2 * 16]).as<int>();
+                        midi_state->bankIEe[midiState().bankICount] = AddressOf(sq_inf_tbl, entries[count2].name[0]).as<int>();
                         midiState().bankICount++;
                     }
                     else
@@ -315,7 +315,7 @@ namespace dc::game
                     strcpy(wk_name2 + 7, 0x299858 /* "bd" */);
                     int packFile = GetPackFile2(readBuffer, wk_name, AddressOf(loadSoundFileFromPackFrame, size));
                     int packFile2 = GetPackFile2(readBuffer, wk_name2, AddressOf(loadSoundFileFromPackFrame, bodySize));
-                    CSound_LoadHdBd_Q(self, packFile, loadSoundFileFromPackFrame->size, packFile2, loadSoundFileFromPackFrame->bodySize);
+                    CSound_LoadHdBd(self, packFile, loadSoundFileFromPackFrame->size, packFile2, loadSoundFileFromPackFrame->bodySize);
                 }
                 if (!strncmp(wk_name + 5, 0x299880 /* "s" */, 1))
                 {
@@ -360,11 +360,7 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x2c);
         LoadFile(file, readBuffer, fileSize);
         *Pointer<uint8_t>(readBuffer + fileSize->size) = 0;
-        int n = int16_t(*Pointer<uint16_t>(0x2a1eb4));
-        int n2 = *Pointer<uint8_t>(0x2a1eb6);
-        values[0] = *Pointer<uint32_t>(0x2a1eb0);
-        *Pointer<uint16_t>(values.address + 4) = n;
-        *Pointer<uint8_t>(values.address + 6) = n2;
+        copyBytes(values, 0x2a1eb0 /* 32, 59, 44, 9, 10, 13, 0 */, 7);
         seInfTbl().count = 0;
         strtok(readBuffer, 0x299888);
         int strtok2 = strtok(0, values);
@@ -393,19 +389,15 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x2c);
         LoadFile(file, readBuffer, fileSize);
         *Pointer<uint8_t>(readBuffer + fileSize->size) = 0;
-        int n = int16_t(*Pointer<uint16_t>(0x2a1eac));
-        int n2 = *Pointer<uint8_t>(0x2a1eae);
-        values[0] = *Pointer<uint32_t>(0x2a1ea8);
-        *Pointer<uint16_t>(values.address + 4) = n;
-        *Pointer<uint8_t>(values.address + 6) = n2;
+        copyBytes(values, 0x2a1ea8 /* 32, 59, 44, 9, 10, 13, 0 */, 7);
         strtok(readBuffer, 0x299888);
         int strtok2 = strtok(0, values);
         while (turn(strtok2))
         {
-            strncpy(AddressOf(sq_inf_tbl, gap000[sqInfTbl().count * 16]), strtok2, 9);
+            strncpy(AddressOf(sq_inf_tbl, entries[sqInfTbl().count]), strtok2, 9);
             strcpy(bytes, strtok(0, values));
             int n3 = atoi(bytes);
-            *AddressOf(sq_inf_tbl, gap000[sqInfTbl().count * 16 + 12]).as<uint32_t>() = n3;
+            sq_inf_tbl->entries[sqInfTbl().count].number = n3;
             sqInfTbl().count++;
             strtok2 = strtok(0, values);
         }

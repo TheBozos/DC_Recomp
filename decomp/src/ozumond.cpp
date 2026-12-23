@@ -115,7 +115,7 @@ namespace dc::game
         if (still)
         {
             setShotVector(out2, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-            sceVu0CopyVector(out, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(out, AddressOf(CharaMain, position));
             out->y += 10.0f;
         }
         else
@@ -212,7 +212,7 @@ namespace dc::game
             if (aimed)
             {
                 setShotVector(vector, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-                sceVu0CopyVector(out2, AddressOf(CharaMain, posX));
+                sceVu0CopyVector(out2, AddressOf(CharaMain, position));
                 out2->y += 10.0f;
             }
             else
@@ -289,7 +289,7 @@ namespace dc::game
                 if (aimed)
                 {
                     setShotVector(direction, 1.0f, w.dunEyeYaw, w.dunEyePitch);
-                    sceVu0CopyVector(out, AddressOf(CharaMain, posX));
+                    sceVu0CopyVector(out, AddressOf(CharaMain, position));
                     out->y += 10.0f;
                 }
                 else
@@ -327,7 +327,7 @@ namespace dc::game
         if (aimed)
         {
             setShotVector(direction2, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-            sceVu0CopyVector(out2, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(out2, AddressOf(CharaMain, position));
             out2->y += 10.0f;
         }
         else

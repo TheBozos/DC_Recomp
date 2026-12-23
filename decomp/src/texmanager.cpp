@@ -29,7 +29,7 @@ namespace dc::game
     // void CTexture::Initialize(): a texture record cleared (no name, no pixels).
     DC_FUNCTION(0x130f20, "Initialize__8CTextureFv", void, CTexture_Initialize, (Pointer<CTexture> self))
     {
-        self->name = 0;
+        self->name[0] = 0;
         self->group = 0;
         self->pixels3 = 0;
         self->pixels2 = nullptr;
@@ -110,20 +110,16 @@ namespace dc::game
     DC_FUNCTION(0x131320, "SearchTexture__15CTextureManagerFPc", Pointer<CTexture>, CTextureManager_SearchTexture, (Pointer<CTextureManager> self, Pointer<char> name))
     {
         Pointer<CTexture> texture = AddressOf(self, textures[1]);
-        int i = 1;
-        while (turn(i < 196))
+        for (int i = 1; turn(i < 196); i++, texture++)
         {
             if (i == 196)
             {
                 printf(0x298ea0 /* "Texture Over!!\n" */, name);
-                do
-                {
-                } while (turn(true));
+                for (;;)
+                    loopTurned();
             }
-            if (!texture->name)
+            if (!texture->name[0])
                 break;
-            i++;
-            texture++;
         }
         CTextureManager_SearchTextureName(self, name, -1);
         return texture;
@@ -257,9 +253,8 @@ namespace dc::game
         {
             printf(0x298ed0 /* "VRAM is not enough\n" */, n6, n7, n8, tex0, vramStart, vramEnd, AddressOf(self, blocks[block].vramStart));
             printf(0x298ee8 /* "%s %d\n" */, name, self->blocks[block].vramEnd);
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
         strcpy(AddressOf(texture, name), name);
         texture->width = width;
@@ -411,17 +406,15 @@ namespace dc::game
         if (self->bufSize < bufUsed)
         {
             printf(0x298eb0 /* "texture buffer over!!\n" */, bufUsed, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
         int fixVramTop = self->fixVramTop;
         if (fixVramTop >= self->blocks[block].vramEnd)
             return;
         printf(0x298f00 /* "fix texture over!!\n" */, fixVramTop, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
-        do
-        {
-        } while (turn(true));
+        for (;;)
+            loopTurned();
     }
 
     // void CTextureManager::DeleteTextureBlock(int): a block's textures cleared.
@@ -532,7 +525,7 @@ namespace dc::game
             {
                 Pointer<TextureFileEntry> textureFileEntry(a2);
                 int flag = 0;
-                do
+                for (;; loopTurned())
                 {
                     Pointer<uint8_t> name(textureFileEntry->name);
                     if (!name || !*name)
@@ -551,7 +544,7 @@ namespace dc::game
                             CTextureManager_EnterIMGFile(self, textureFileEntry->name, textureFileEntry->slot, textureFileEntry->value, 1);
                     }
                     textureFileEntry++;
-                } while (turn(true));
+                }
                 if (flag)
                     CTextureManager_EndEnterTextureBlock(self, slot2);
             }
@@ -572,7 +565,7 @@ namespace dc::game
             {
                 Pointer<TextureFileEntry> textureFileEntry(defaultLoadList);
                 int flag = 0;
-                do
+                for (;; loopTurned())
                 {
                     Pointer<uint8_t> name(textureFileEntry->name);
                     if (!name || !*name)
@@ -591,7 +584,7 @@ namespace dc::game
                             CTextureManager_EnterIMGFile(self, readBuffer, textureFileEntry->slot, textureFileEntry->value, 0);
                     }
                     textureFileEntry++;
-                } while (turn(true));
+                }
                 if (flag)
                     CTextureManager_EndEnterTextureBlock(self, slot);
             }
@@ -610,7 +603,7 @@ namespace dc::game
             {
                 Pointer<TextureFileEntry> textureFileEntry(a2);
                 int flag = 0;
-                do
+                for (;; loopTurned())
                 {
                     Pointer<uint8_t> name(textureFileEntry->name);
                     if (!name || !*name)
@@ -629,7 +622,7 @@ namespace dc::game
                             CTextureManager_EnterIMGFile(self, textureFileEntry->name, textureFileEntry->slot, textureFileEntry->value, 0);
                     }
                     textureFileEntry++;
-                } while (turn(true));
+                }
                 if (flag)
                     CTextureManager_EndEnterTextureBlock(self, slot);
             }
@@ -662,25 +655,14 @@ namespace dc::game
         for (int texture = 1; turn(texture < 195); texture++)
         {
             Pointer<CTexture> texture2 = AddressOf(self, textures[texture]);
-            if (!self->textures[texture].name)
+            if (!self->textures[texture].name[0])
             {
                 for (int texture3 = texture + 1; turn(texture3 < 196); texture3++)
                 {
                     Pointer<CTexture> texture4 = AddressOf(self, textures[texture3]);
-                    if (self->textures[texture3].name)
+                    if (self->textures[texture3].name[0])
                     {
-                        int i = 5;
-                        Pointer<uint64_t> words = texture4.as<uint64_t>();
-                        do
-                        {
-                            uint64_t n = *words;
-                            uint64_t n2 = words[1];
-                            words += 2;
-                            i--;
-                            *texture2.as<uint64_t>() = n;
-                            *AddressOf(texture2, name).as<uint64_t>() = n2;
-                            texture2 = AddressOf(texture2, gap009[7]).as<CTexture>();
-                        } while (turn(i > 0));
+                        copyBlock(texture2, texture4, 80, 16);
                         CTexture_Initialize(texture4);
                         break;
                     }
@@ -893,8 +875,8 @@ namespace dc::game
         Pointer<CFrame> frame2 = editEffectInfo->frame;
         if (!frame2)
             return;
-        CFrame_GetWorldPosition(frame2, out, AddressOf(editEffectInfo, gap024[12]));
-        Float scaleX = editEffectInfo->scaleX;
+        CFrame_GetWorldPosition(frame2, out, AddressOf(editEffectInfo, position));
+        Float scaleX = editEffectInfo->scale.x;
         Float f = scaleX;
         int kind = editEffectInfo->kind;
         if (kind == 4)
@@ -909,11 +891,11 @@ namespace dc::game
         case 6:
             setbilinear(1);
             CCandleEffect_SetPosition(Candle, out);
-            CCandleEffect_SetScale(Candle, editEffectInfo->scaleX, editEffectInfo->scaleY);
+            CCandleEffect_SetScale(Candle, editEffectInfo->scale.x, editEffectInfo->scale.y);
             CCandleEffect_Draw(Candle);
             f *= 0.1f;
             out->y -= 4.0f;
-            if (editEffectInfo->word60 > 0.0f)
+            if (editEffectInfo->params.x > 0.0f)
                 return;
             [[fallthrough]];
         case 3:
@@ -952,9 +934,9 @@ namespace dc::game
         int lastRecord = self->lastRecord;
         Pointer<CTexture> texture = AddressOf(self, textures[lastRecord]);
         int n;
-        while (turn(lastRecord >= 0))
+        for (; turn(lastRecord >= 0); lastRecord--, texture--)
         {
-            if (texture->name && (group < 0 || group == texture->group))
+            if (texture->name[0] && (group < 0 || group == texture->group))
             {
                 Pointer<char> text = name;
                 Pointer<uint8_t> bytes = AddressOf(texture, name).as<uint8_t>();
@@ -975,8 +957,6 @@ namespace dc::game
                 if (!int8_t(n) && !*bytes)
                     return lastRecord;
             }
-            lastRecord--;
-            texture--;
         }
         return -1;
     }
@@ -987,8 +967,8 @@ namespace dc::game
     {
         if (!frame2)
             return;
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[0]), a1);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[16]), a2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), a1);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), a2);
         mgRenderInfo().drawMode = 1;
         MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
@@ -1000,8 +980,8 @@ namespace dc::game
     {
         if (!frame2)
             return;
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[0]), a1);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[16]), a2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), a1);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), a2);
         mgRenderInfo().drawMode = 1;
         MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
@@ -1016,14 +996,14 @@ namespace dc::game
         Pointer<FMatrix> matrix2(frame + 0x70);
         if (!frame2)
             return;
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[0]), a1);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[16]), a2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowPoint), a1);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, shadowNormal), a2);
         mgRenderInfo().drawMode = 2;
-        sceVu0CopyMatrix(matrix, AddressOf(g_mgRenderInfo, gap230[0]));
-        sceVu0CopyMatrix(matrix2, AddressOf(g_mgRenderInfo, screen00));
+        sceVu0CopyMatrix(matrix, AddressOf(g_mgRenderInfo, clipMatrix));
+        sceVu0CopyMatrix(matrix2, AddressOf(g_mgRenderInfo, screenMatrix));
         MGDraw(frame2);
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap230[0]), matrix);
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, screen00), matrix2);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, clipMatrix), matrix);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, screenMatrix), matrix2);
         mgRenderInfo().drawMode = 0;
     }
 
@@ -1633,7 +1613,7 @@ namespace dc::game
         out[22] = 83;
         out[23] = 0;
         Pointer<int> words = out + 24;
-        while (turn(a5 > 0))
+        for (; turn(a5 > 0); a5 -= 16384)
         {
             int n4 = 16384;
             if (a5 < 16384)
@@ -1652,7 +1632,6 @@ namespace dc::game
             words[11] = n4 | 0x50000000;
             words += 12;
             palette += n4 << 4;
-            a5 -= 16384;
         }
         return (int(words.address - out.address)) >> 2;
     }
@@ -1701,8 +1680,7 @@ namespace dc::game
             overwrittenTo = vramEnd;
         self->blocks[block].overwrittenTo = 0;
         Pointer<CTexture> texture = AddressOf(self, textures[1]);
-        int lastRecord = 1;
-        while (turn(lastRecord < self->lastRecord))
+        for (int lastRecord = 1; turn(lastRecord < self->lastRecord); lastRecord++, texture++)
         {
             if (texture->group == block)
             {
@@ -1745,8 +1723,6 @@ namespace dc::game
                     }
                 }
             }
-            lastRecord++;
-            texture++;
         }
         sceVif1PkReserve(vif1Packet.address, (int(current - n)) >> 2);
         self->blocks[block].loaded = 1;

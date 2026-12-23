@@ -138,10 +138,9 @@ namespace dc::game
             return 1;
         if (editChipAttachment->chipNo >= 40)
             return 1;
-        int npcNo = editChipAttachment->npcNo;
-        if (npcNo < 0)
+        if (editChipAttachment->npcNo < 0)
             return 1;
-        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(world().saveDataPtr, menuAtoraSel().village, npcNo);
+        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(world().saveDataPtr, menuAtoraSel().village, editChipAttachment->npcNo);
         if (!(grdNPCData->flags & 2))
             return 0;
         return 1;
@@ -273,17 +272,10 @@ namespace dc::game
             packSize = 0;
         if (packSize >= 101)
             packSize = 100;
-        for (;;)
-        {
-            if (item >= packSize)
-            {
-                dngStatus->packSize = packSize;
-                return packSize;
-            }
-            loopTurned();
+        for (; turn(item < packSize); item++)
             dngStatus->items[item] = -1;
-            item++;
-        }
+        dngStatus->packSize = packSize;
+        return packSize;
     }
 
     // int PlayerAllItemCheck(int): an item's count over the bag and the stock (SearchItemIndexNo, SearchItem).
@@ -364,13 +356,8 @@ namespace dc::game
             }
         }
         Pointer<TownPartsRecord> parts2 = CSaveData_GetParts(w.saveDataPtr, 4, parts3);
-        int i = 0;
-        while (turn(i < *parts3))
-        {
+        for (int i = 0; turn(i < *parts3); i++, parts2++)
             parts2->partsNo = -1;
-            i++;
-            parts2++;
-        }
     }
 
     // void EdSetMapFlag(int, int): a map flag set (SetMapFlag, with the map number).
@@ -400,16 +387,14 @@ namespace dc::game
     DC_FUNCTION(0x177bf0, "EditSave__Fv", void, EditSave, ())
     {
         World &w = world();
-        int mapNo = w.mapNo;
-        if (mapNo < 5 && mapNo >= 0)
+        if (w.mapNo < 5 && w.mapNo >= 0)
         {
             CEditGround_Save2(w.editGround, w.edNowMap, w.saveDataPtr);
             CEditPartsInfo_Save(g_EditPartsInfo, w.edNowMap, w.saveDataPtr);
         }
-        Pointer<EditMapInfo> editMapList = w.editMapList;
-        if (!editMapList)
+        if (!w.editMapList)
             return;
-        if (editMapList->timeStop)
+        if (w.editMapList->timeStop)
             return;
         CSaveData_SetNowTime(w.saveDataPtr, w.editNowTime);
     }
@@ -425,9 +410,9 @@ namespace dc::game
         Pointer<CMenuCursor> menuCursor = CSaveData_GetMenuCursor(world().saveDataPtr);
         if (menuCursor->reset)
             return;
-        menuCursor->cursor[0] = itemMenuMode().boardCursor;
+        menuCursor->cursor[0] = itemMenuMode().board.cursor;
         menuCursor->screen[0] = uint16_t(itemMenuMode().mode);
-        menuCursor->itemCategory = itemMenuMode().itemCategory;
+        menuCursor->itemCategory = itemMenuMode().board.tab;
     }
 
     // void ExitAtoraSelect(): the Atla select left (its menu cursor kept, the message back).
@@ -437,15 +422,14 @@ namespace dc::game
         if (!menuCursor->reset)
         {
             menuCursor->screen[3] = menuAtoraSel().page;
-            int page = menuAtoraSel().page;
             int part = 0;
-            if (page != 1)
+            if (menuAtoraSel().page != 1)
             {
-                if (!page)
+                if (!menuAtoraSel().page)
                     part = menuAtoraSel().part;
             }
             else
-                part = menuAtoraSel().row;
+                part = menuAtoraSel().board.cursor;
             menuCursor->cursor[3] = part;
         }
         ClsMes_SetBuff(CommonMenuMes2, menuAtoraSel().savedMesBuff);
@@ -490,7 +474,7 @@ namespace dc::game
         }
         CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
         int slot = w.saveMenu.slot;
-        mcAccess().savedSlot = slot;
+        mcAccess().fileNo = slot;
         CSaveData_GetConfigData(w.saveDataPtr)->cardSlot = slot;
         w.saveMenu.step = 10;
         ComMenuSePlay(1);
@@ -517,11 +501,8 @@ namespace dc::game
             length++;
         }
         w.nameSelect.length = length;
-        while (turn(length < 32))
-        {
+        for (; turn(length < 32); length++)
             charaName->text[length] = 0;
-            length++;
-        }
     }
 
     // int SetAndGetNameRegistTbl(int): a character's name in the name entry's table (NameRegistCodeJtoE).
@@ -743,16 +724,13 @@ namespace dc::game
             return 1;
         }
         Pointer<uint16_t> elemData(CSaveData_GetElemData(w.saveDataPtr, village));
-        int i = 0;
-        while (turn(i < 128))
+        for (int i = 0; turn(i < 128); i++, elemData++)
         {
             if (int16_t(*elemData) == stackInt - 40)
             {
                 flag = 1;
                 break;
             }
-            i++;
-            elemData++;
         }
         if (flag)
             return flag;
@@ -882,12 +860,11 @@ namespace dc::game
                 if (dngStatus->itemCounts[item] <= 0)
                 {
                     dngStatus->items[item]++;
-                    int items2 = dngStatus->items[item];
-                    if (items2 >= 248)
+                    if (dngStatus->items[item] >= 248)
                         dngStatus->items[item] = -1;
                     else
                     {
-                        Pointer<UseItemData> itemData = GetItemData(items2);
+                        Pointer<UseItemData> itemData = GetItemData(dngStatus->items[item]);
                         dngStatus->itemCounts[item] = uint16_t(itemData->amounts[0]);
                     }
                 }
@@ -905,7 +882,7 @@ namespace dc::game
                     dngStatus->items[item]++;
             }
         }
-        if (int16_t(*Pointer<uint16_t>((self->half0E << 1) + self.address + 16)) >= 132)
+        if (self->halves10[self->half0E] >= 132)
             self->half0A = 1;
         self->pendingSteps = 0;
         self->frames = 0;
@@ -939,10 +916,9 @@ namespace dc::game
         }
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bb18 /* "stayframe" */, -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29bb28 /* "itempack" */, -1);
-        Pointer<CFrame> frame2 = self->frame;
-        if (frame2)
+        if (self->frame)
         {
-            sceVu0CopyVector(vector, AddressOf(frame2, posX));
+            sceVu0CopyVector(vector, AddressOf(self->frame, position));
             vector->x += self->posX;
             vector->y += self->posY;
             vector->z += self->posZ;
@@ -965,7 +941,7 @@ namespace dc::game
         {
             if (*Pointer<uint32_t>(i * 4 + self.address + 40) != 0xffffffff)
             {
-                int sinf2 = fptosi(48.0f * sinf(asFloat(*Pointer<uint32_t>(i * 4 + self.address + 20))));
+                int sinf2 = fptosi(48.0f * sinf(AddressOf(self, digitRise0)[i]));
                 int digitHeight = self->digitHeight;
                 int digitWidth = self->digitWidth;
                 int digitV = self->digitV;
@@ -973,10 +949,8 @@ namespace dc::game
                 intRect4->y = digitV;
                 intRect4->w = digitWidth;
                 intRect4->h = digitHeight;
-                int digitHeight2 = self->digitHeight;
-                int digitWidth2 = self->digitWidth;
                 int y = values[1] - sinf2 - 48;
-                *intRect3 = {values[0] - i * digitWidth2, y, digitWidth2, digitHeight2};
+                *intRect3 = {values[0] - i * self->digitWidth, y, self->digitWidth, self->digitHeight};
                 set2DSprite3(0, texture, intRect3, intRect4, fptoui(self->alpha));
             }
         }
@@ -1006,8 +980,7 @@ namespace dc::game
         int cursor = optionMenu().cursor % 10;
         int n = cursor * 7;
         optionMenu().cursorX = Float(n * 10 + 316);
-        int cursor2 = (optionMenu().cursor - 10) / 10;
-        optionMenu().cursorY = Float(cursor2 * 30 + 90);
+        optionMenu().cursorY = Float(((optionMenu().cursor - 10) / 10) * 30 + 90);
         optionMenu().tableX = 136.0f;
         w.menuOptionConfig = CSaveData_GetConfigData(w.saveDataPtr);
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
@@ -1070,13 +1043,12 @@ namespace dc::game
         commonMenuMes2().numberZero = 0;
         commonMenuMes2().numberSigned = 1;
         commonMenuMes2().anchorMode = -1;
-        int mode = w.saveMenu.mode;
-        if (mode == 2)
+        if (w.saveMenu.mode == 2)
         {
             CGamePad_AutoRepeatOff(GamePad);
             CGamePad_MenuModeOff(GamePad);
         }
-        else if (mode != 1 && !mode)
+        else if (w.saveMenu.mode != 1 && !w.saveMenu.mode)
         {
             CGamePad_AutoRepeatOff(GamePad);
             CGamePad_MenuModeOff(GamePad);
@@ -1135,32 +1107,31 @@ namespace dc::game
     {
         World &w = world();
         printf(0x29eb80 /* "check end !!\n" */);
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         w.saveMenu.message = 0;
         if (!g_McAccess->cards[slot].present)
         {
             printf(0x29eb90 /* "not \n" */);
             w.saveMenu.message = 14;
             w.saveMenu.step = 3;
-            w.saveMenu.slot = mcAccess().slot;
+            w.saveMenu.slot = mcAccess().port;
             return 0;
         }
-        if (Member(MemoryCardInfo, cardType, uint32_t(AddressOf(g_McAccess, cards[slot].type).address)) != 2)
+        if (g_McAccess->cards[slot].cardType != 2)
         {
             printf(0x29eba0 /* "type is not PS2\n" */);
             w.saveMenu.message = 14;
             w.saveMenu.step = 3;
-            w.saveMenu.slot = mcAccess().slot;
+            w.saveMenu.slot = mcAccess().port;
             return 0;
         }
-        int word1C = w.saveMenu.word1C;
-        if ((word1C == 1 || w.saveMenu.mode == 2) && (!Member(MemoryCardInfo, gameDirFound, uint32_t(AddressOf(g_McAccess, cards[slot].gap00C[4]).address)) || !Member(MemoryCardInfo, formatted, uint32_t(AddressOf(g_McAccess, cards[slot].formatted).address))))
+        if ((w.saveMenu.word1C == 1 || w.saveMenu.mode == 2) && (!g_McAccess->cards[slot].gameDirFound || !g_McAccess->cards[slot].formatted))
         {
             w.saveMenu.message = 12;
             w.saveMenu.step = 14;
             return 1;
         }
-        if (word1C == 2 && !Member(MemoryCardInfo, gameDirFound, uint32_t(AddressOf(g_McAccess, cards[slot].gap00C[4]).address)) && Member(MemoryCardInfo, freeClusters, uint32_t(AddressOf(g_McAccess, cards[slot].gap00C[12]).address)) < 400 && Member(MemoryCardInfo, formatted, uint32_t(AddressOf(g_McAccess, cards[slot].formatted).address)))
+        if (w.saveMenu.word1C == 2 && !g_McAccess->cards[slot].gameDirFound && g_McAccess->cards[slot].freeClusters < 400 && g_McAccess->cards[slot].formatted)
         {
             w.saveMenu.message = 10;
             w.saveMenu.step = 14;
@@ -1168,7 +1139,7 @@ namespace dc::game
         }
         if (w.saveMenu.mode == 2)
             w.saveMenu.step = 23;
-        else if (word1C == 1)
+        else if (w.saveMenu.word1C == 1)
         {
             w.saveMenu.step = 6;
             CMemoryCardAccess_SetFuncNo(g_McAccess, 13);
@@ -1190,7 +1161,7 @@ namespace dc::game
         memcpy(self->saveImage, world().saveDataPtr, 0x131c0);
         CSaveData_ConvertConfig(self->saveImage, sys_config);
         int saveImage = int((self->saveImage + 78272).address);
-        strcpy(saveImage, AddressOf(self, gap01C[0]));
+        strcpy(saveImage, AddressOf(self, version));
         self->checksums = saveImage + 32;
         Pointer<uint8_t> saveImage2 = self->saveImage;
         int checksums = self->checksums;
@@ -1227,24 +1198,22 @@ namespace dc::game
         Frame<0x30> frame;
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x28);
         Pointer<McSyncResult> mcSyncResult(frame + 0x2c);
-        int port = self->port;
         switch (self->step)
         {
         case 0:
-            if (sceMcOpen(port, 1, AddressOf(self, gap01C[32]), 1))
+            if (sceMcOpen(self->port, 1, AddressOf(self, gameDir), 1))
                 return -1;
             self->step++;
             break;
         case 1:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 2 || (command == 2 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 2 || (mcSyncCommand->command == 2 && mcSyncResult->result < 0))
                     return -1;
                 self->fd = mcSyncResult->result;
                 self->totalBytes = 64;
                 memset(sys_config, 0, self->totalBytes + 64);
-                sysConfig().lastSave0 = 1;
+                sysConfig().config[0][17] = 1;
                 self->doneBytes = 0;
                 if (sceMcRead(self->fd, sys_config.address, self->totalBytes))
                     return -1;
@@ -1254,8 +1223,7 @@ namespace dc::game
         case 2:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 5 || (command == 5 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 5 || (mcSyncCommand->command == 5 && mcSyncResult->result < 0))
                     return -1;
                 self->doneBytes += mcSyncResult->result;
                 if (self->doneBytes >= self->totalBytes)
@@ -1269,8 +1237,7 @@ namespace dc::game
         case 3:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 3 || (command == 3 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 3 || (mcSyncCommand->command == 3 && mcSyncResult->result < 0))
                     return -1;
                 if (CSaveData_InvertConfig(world().saveDataPtr, sys_config))
                 {
@@ -1340,9 +1307,8 @@ namespace dc::game
                 w.fishMenu.half14--;
                 if (w.fishMenu.half14 < 0)
                     w.fishMenu.half14 = 0;
-                int half183 = w.fishMenu.half18;
-                if (w.fishMenu.half14 < half183)
-                    w.fishMenu.half18 = half183 - 1;
+                if (w.fishMenu.half14 < w.fishMenu.half18)
+                    w.fishMenu.half18 = w.fishMenu.half18 - 1;
                 if (w.fishMenu.half18 < 0)
                 {
                     w.fishMenu.half18 = 0;
@@ -1354,10 +1320,9 @@ namespace dc::game
                 w.fishMenu.half14++;
                 if (half14 < w.fishMenu.half14)
                     w.fishMenu.half14 = half14;
-                int half183 = w.fishMenu.half18;
-                if (half183 < w.fishMenu.half14 - 4)
+                if (w.fishMenu.half18 < w.fishMenu.half14 - 4)
                 {
-                    w.fishMenu.half18 = half183 + 1;
+                    w.fishMenu.half18 = w.fishMenu.half18 + 1;
                     if (half18 < w.fishMenu.half18)
                         w.fishMenu.half18 = half18 - 1;
                 }
@@ -1425,11 +1390,10 @@ namespace dc::game
                 case 2:
                 {
                     int i2 = 0;
-                    while (turn(i < 40))
+                    for (; turn(i < 40); i++)
                     {
                         if (dngStatus2->attachStock[i].itemId >= 81)
                             i2++;
-                        i++;
                     }
                     if (i2 >= 40)
                         flag2 = 1;
@@ -1451,8 +1415,7 @@ namespace dc::game
                 else
                 {
                     w.fishMenu.half12 = 1;
-                    int half12 = w.fishMenu.half12;
-                    w.fishMenu.word0C = half12 * 36 + 258;
+                    w.fishMenu.word0C = w.fishMenu.half12 * 36 + 258;
                     w.fishMenu.half16 = 4;
                     ComMenuSePlay(1);
                 }
@@ -1463,10 +1426,9 @@ namespace dc::game
                 w.fishMenu.word20 = 0;
                 ComMenuSePlay(2);
             }
-            int half183 = w.fishMenu.half18;
-            if (half182 != half183)
+            if (half182 != w.fishMenu.half18)
             {
-                Pointer<FishExchangeItem> exchangeItemList2 = GetExchangeItemList(half183);
+                Pointer<FishExchangeItem> exchangeItemList2 = GetExchangeItemList(w.fishMenu.half18);
                 for (int i = 0; turn(i < 5); i++)
                 {
                     if (alreadyGetMardanWeapon == 1)
@@ -1598,7 +1560,7 @@ namespace dc::game
         switch (self->step)
         {
         case 0:
-            strcpy(bytes2, AddressOf(self, gap01C[64]));
+            strcpy(bytes2, AddressOf(self, fileName));
             strcat(bytes2, 0x29e6a8 /* "%d" */);
             sprintf(bytes2, bytes2, cardSlot);
             if (sceMcOpen(self->port, 1, bytes2, 1))
@@ -1608,8 +1570,7 @@ namespace dc::game
         case 1:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 2 || (command == 2 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 2 || (mcSyncCommand->command == 2 && mcSyncResult->result < 0))
                     return -1;
                 self->fd = mcSyncResult->result;
                 self->totalBytes = 0x136a7;
@@ -1623,8 +1584,7 @@ namespace dc::game
         case 2:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 5 || (command == 5 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 5 || (mcSyncCommand->command == 5 && mcSyncResult->result < 0))
                     return -1;
                 self->doneBytes += mcSyncResult->result;
                 if (self->doneBytes >= self->totalBytes)
@@ -1638,8 +1598,7 @@ namespace dc::game
         case 3:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 3 || (command == 3 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 3 || (mcSyncCommand->command == 3 && mcSyncResult->result < 0))
                     return -1;
                 int flag = 1;
                 int readBuffer = int((self->readBuffer + 78272).address);
@@ -1705,7 +1664,7 @@ namespace dc::game
         int n = 0;
         for (int slot = 0; turn(slot < 2); slot++)
         {
-            mcAccess().slot = slot;
+            mcAccess().port = slot;
             CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
             int step;
             do
@@ -1714,11 +1673,11 @@ namespace dc::game
             } while (turn(!step));
             if (step >= 0)
             {
-                int slot2 = mcAccess().slot;
+                int slot2 = mcAccess().port;
                 if (McCheckMCPs2(AddressOf(g_McAccess, cards[slot2])))
                 {
                     flag = 1;
-                    if (!Member(MemoryCardInfo, formatted, uint32_t(AddressOf(g_McAccess, cards[slot2].formatted).address)))
+                    if (!g_McAccess->cards[slot2].formatted)
                         return 1;
                     CMemoryCardAccess_SetFuncNo(g_McAccess, 2);
                     int step2;
@@ -1728,11 +1687,10 @@ namespace dc::game
                     } while (turn(!step2));
                     if (step2 >= 0)
                     {
-                        if (Member(MemoryCardInfo, gameDirFound, uint32_t(AddressOf(g_McAccess, cards[slot2].gap00C[4]).address)))
+                        if (g_McAccess->cards[slot2].gameDirFound)
                             return 1;
-                        int freeClusters = Member(MemoryCardInfo, freeClusters, uint32_t(AddressOf(g_McAccess, cards[slot2].gap00C[12]).address));
-                        if (n < freeClusters)
-                            n = freeClusters;
+                        if (n < g_McAccess->cards[slot2].freeClusters)
+                            n = g_McAccess->cards[slot2].freeClusters;
                     }
                 }
             }
@@ -1762,16 +1720,14 @@ namespace dc::game
         {
             if (!half16)
             {
-                int word20 = w.fishMenu.word20;
-                n = 128 - (word20 << 1);
-                n2 = word20 << 2;
+                n = 128 - (w.fishMenu.word20 << 1);
+                n2 = w.fishMenu.word20 << 2;
             }
         }
         else
         {
-            int word20 = w.fishMenu.word20;
-            n = (word20 << 1) + 64;
-            n2 = 128 - (word20 << 2);
+            n = (w.fishMenu.word20 << 1) + 64;
+            n2 = 128 - (w.fishMenu.word20 << 2);
         }
         if (n >= 129)
             n = 128;
@@ -1937,26 +1893,24 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x38);
         Pointer<McSyncResult> mcSyncResult(frame + 0x3c);
-        int port = self->port;
         switch (self->step)
         {
         case 0:
-            if (sceMcOpen(port, 1, AddressOf(self, gap01C[32]), 2))
+            if (sceMcOpen(self->port, 1, AddressOf(self, gameDir), 2))
                 return -1;
             self->step++;
             break;
         case 1:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 2 || (command == 2 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 2 || (mcSyncCommand->command == 2 && mcSyncResult->result < 0))
                     return -1;
                 self->fd = mcSyncResult->result;
                 self->fd = mcSyncResult->result;
                 self->doneBytes = 0;
                 self->totalBytes = 64;
                 for (int i = 0; turn(i < 18); i++)
-                    printf(0x29e650 /* "config%d = %d\n" */, i, sys_config->gap000[i]);
+                    printf(0x29e650 /* "config%d = %d\n" */, i, sys_config->config[0][i]);
                 if (sceMcWrite(self->fd, sys_config.address, self->totalBytes))
                     return -1;
                 self->step++;
@@ -1965,8 +1919,7 @@ namespace dc::game
         case 2:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 6 || (command == 6 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 6 || (mcSyncCommand->command == 6 && mcSyncResult->result < 0))
                     return -1;
                 self->doneBytes += mcSyncResult->result;
                 if (self->doneBytes >= self->totalBytes)
@@ -1980,8 +1933,7 @@ namespace dc::game
         case 3:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 10 || (command == 10 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 10 || (mcSyncCommand->command == 10 && mcSyncResult->result < 0))
                     return -1;
                 if (sceMcClose(self->fd))
                     return -1;
@@ -1991,8 +1943,7 @@ namespace dc::game
         case 4:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command == 3 && (command != 3 || mcSyncResult->result >= 0))
+                if (mcSyncCommand->command == 3 && (mcSyncCommand->command != 3 || mcSyncResult->result >= 0))
                     return 1;
                 return -1;
             }
@@ -2011,7 +1962,7 @@ namespace dc::game
             if (!sceMcSync(1, 0, bytes))
                 return 0;
             self->step++;
-            memset(self.address + 1308, 0, 672);
+            memset(AddressOf(self, slots), 0, sizeof self->slots);
         }
         int errorFileNo = self->step - 1 >> 2;
         int saveFileInfoFromMc = CMemoryCardAccess_GetSaveFileInfoFromMc(self, errorFileNo);
@@ -2029,7 +1980,7 @@ namespace dc::game
         Pointer<char> openAttribute(frame + 0x20);
         if (slot < 0)
             return 0;
-        strcpy(openAttribute, AddressOf(self, gap01C[64]));
+        strcpy(openAttribute, AddressOf(self, fileName));
         strcat(openAttribute, 0x29e6a8 /* "%d" */);
         sprintf(openAttribute, openAttribute, slot);
         return GetOpenAttribute(openAttribute);
@@ -2044,7 +1995,7 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x60);
         Pointer<McSyncResult> mcSyncResult(frame + 0xa8);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0xac);
-        strcpy(openAttribute2, AddressOf(self, gap01C[64]));
+        strcpy(openAttribute2, AddressOf(self, fileName));
         strcat(openAttribute2, 0x29e6a8 /* "%d" */);
         sprintf(openAttribute2, openAttribute2, lastSave0);
         int step = self->step;
@@ -2055,9 +2006,9 @@ namespace dc::game
             {
             case 0:
             {
-                sysConfig().lastSave0 = lastSave0;
-                sysConfig().lastSave1 = lastSave0;
-                sysConfig().lastSave2 = lastSave0;
+                sysConfig().config[0][17] = lastSave0;
+                sysConfig().config[1][17] = lastSave0;
+                sysConfig().config[2][17] = lastSave0;
                 int openAttribute = GetOpenAttribute(openAttribute2);
                 int n = 2;
                 if (!openAttribute)
@@ -2079,10 +2030,9 @@ namespace dc::game
                         printf(0x29e7e8 /* "fd = %d\n" */, mcSyncResult->result);
                     else
                     {
-                        int result = mcSyncResult->result;
-                        if (result < 0)
+                        if (mcSyncResult->result < 0)
                             return -1;
-                        self->fd = result;
+                        self->fd = mcSyncResult->result;
                         self->doneBytes = 0;
                         self->totalBytes = 0x136a7;
                         if (sceMcWrite(self->fd, self->saveImage.address, self->totalBytes))
@@ -2094,8 +2044,7 @@ namespace dc::game
             case 2:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command != 6 || (command == 6 && mcSyncResult->result < 0))
+                    if (mcSyncCommand->command != 6 || (mcSyncCommand->command == 6 && mcSyncResult->result < 0))
                         return -1;
                     self->doneBytes += mcSyncResult->result;
                     if (self->doneBytes >= self->totalBytes)
@@ -2109,8 +2058,7 @@ namespace dc::game
             case 3:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command != 10 || (command == 10 && mcSyncResult->result < 0))
+                    if (mcSyncCommand->command != 10 || (mcSyncCommand->command == 10 && mcSyncResult->result < 0))
                         return -1;
                     if (sceMcClose(self->fd))
                         return -1;
@@ -2120,10 +2068,9 @@ namespace dc::game
             case 4:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command != 3 || (command == 3 && mcSyncResult->result < 0))
+                    if (mcSyncCommand->command != 3 || (mcSyncCommand->command == 3 && mcSyncResult->result < 0))
                         return -1;
-                    strcpy(bytes, AddressOf(self, gap01C[64]));
+                    strcpy(bytes, AddressOf(self, fileName));
                     strcat(bytes, 0x29e648);
                     if (sceMcGetDir(self->port, 1, bytes, 0, 15, SaveFileInfo))
                         return -1;
@@ -2133,15 +2080,14 @@ namespace dc::game
             case 5:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command != 13 || (command == 13 && mcSyncResult->result < 0))
+                    if (mcSyncCommand->command != 13 || (mcSyncCommand->command == 13 && mcSyncResult->result < 0))
                         return -1;
-                    *AddressOf(self, gap4D8[self->port * 36 + 12]).as<uint32_t>() = 1;
+                    self->cards[self->port].gameDirFound = 1;
                     self->step++;
                 }
                 break;
             case 6:
-                mcSyncCommand->command = sceMcOpen(self->port, 1, AddressOf(self, gap01C[32]), 2);
+                mcSyncCommand->command = sceMcOpen(self->port, 1, AddressOf(self, gameDir), 2);
                 if (mcSyncCommand->command)
                     return -1;
                 self->step++;
@@ -2151,10 +2097,9 @@ namespace dc::game
                 {
                     if (mcSyncCommand->command != 2)
                         return -1;
-                    int result = mcSyncResult->result;
-                    if (result < 0)
+                    if (mcSyncResult->result < 0)
                         return -1;
-                    self->fd = result;
+                    self->fd = mcSyncResult->result;
                     self->doneBytes = 0;
                     self->totalBytes = 64;
                     for (int i = 0; turn(i < 12); i++)
@@ -2168,8 +2113,7 @@ namespace dc::game
             case 8:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command != 6 || (command == 6 && mcSyncResult->result < 0))
+                    if (mcSyncCommand->command != 6 || (mcSyncCommand->command == 6 && mcSyncResult->result < 0))
                         return -1;
                     self->doneBytes += mcSyncResult->result;
                     if (self->doneBytes >= self->totalBytes)
@@ -2183,8 +2127,7 @@ namespace dc::game
             case 9:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command != 10 || (command == 10 && mcSyncResult->result < 0))
+                    if (mcSyncCommand->command != 10 || (mcSyncCommand->command == 10 && mcSyncResult->result < 0))
                         return -1;
                     if (sceMcClose(self->fd))
                         return -1;
@@ -2194,8 +2137,7 @@ namespace dc::game
             default:
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
-                    int command = mcSyncCommand->command;
-                    if (command == 3 && (command != 3 || mcSyncResult->result >= 0))
+                    if (mcSyncCommand->command == 3 && (mcSyncCommand->command != 3 || mcSyncResult->result >= 0))
                         return 1;
                     return -1;
                 }
@@ -2233,7 +2175,7 @@ namespace dc::game
             }
             break;
         case 2:
-            if (sceMcGetInfo(port, 1, self.address + port * 36 + 1240, AddressOf(self, gap4D8[port * 36 + 20]), AddressOf(self, gap4D8[port * 36 + 4])))
+            if (sceMcGetInfo(port, 1, AddressOf(self, cards[port].cardType), AddressOf(self, cards[port].freeClusters), AddressOf(self, cards[port].formatted)))
                 return -1;
             self->step++;
             break;
@@ -2242,10 +2184,10 @@ namespace dc::game
             {
                 if (mcSyncCommand->command != 1)
                     return -1;
-                *Pointer<uint32_t>(self.address + port * 36 + 1236) = 1;
+                self->cards[port].present = 1;
                 if (mcSyncResult->result < -9)
-                    *Pointer<uint32_t>(self.address + port * 36 + 1236) = 0;
-                *AddressOf(self, gap4D8[port * 36 + 28]).as<uint32_t>() = mcSyncResult->result;
+                    self->cards[port].present = 0;
+                self->cards[port].result = mcSyncResult->result;
                 flag = 1;
             }
             break;
@@ -2329,11 +2271,10 @@ namespace dc::game
     // AtoraBoardGoToPos(int *, int, int): a leaf (no calls).
     DC_FUNCTION(0x218c70, "AtoraBoardGoToPos__FPiii", int, AtoraBoardGoToPos, (Pointer<int> a0, int a1, int a2))
     {
-        while (turn(a2 < a1))
+        for (; turn(a2 < a1); a1--)
         {
             if (a0[a1])
                 return a1;
-            a1--;
         }
         return a1;
     }
@@ -2387,7 +2328,7 @@ namespace dc::game
                 CMemoryCardAccess_SetFuncNo(g_McAccess, 1);
                 break;
             case 2:
-                g_McAccess->result = 0;
+                g_McAccess->errorKind = 0;
                 [[fallthrough]];
             case 4:
                 if (step < 0)
@@ -2398,7 +2339,7 @@ namespace dc::game
                 }
                 else
                 {
-                    int result = g_McAccess->result;
+                    int result = g_McAccess->errorKind;
                     if (result != 4)
                     {
                         if (result != 3 && result != 2 && result == 1)
@@ -2427,12 +2368,11 @@ namespace dc::game
                 break;
             case 6:
             {
-                int mode = w.saveMenu.mode;
-                if (mode != 2)
+                if (w.saveMenu.mode != 2)
                 {
-                    if (mode != 1)
+                    if (w.saveMenu.mode != 1)
                     {
-                        if (!mode)
+                        if (!w.saveMenu.mode)
                         {
                             w.saveMenu.step = 1;
                             w.saveMenu.newFile = 1;
@@ -2446,20 +2386,19 @@ namespace dc::game
             }
             case 7:
             {
-                int result = g_McAccess->result;
+                int result = g_McAccess->errorKind;
                 if (result)
                 {
                     if (result == 1)
                     {
                         CMemoryCardAccess_SetFuncNo(g_McAccess, 4);
-                        mcAccess().wordC4 = *AddressOf(g_McAccess, gap014[0]).as<uint32_t>();
-                        int savedStep = w.saveMenu.savedStep;
-                        if (savedStep >= 0)
-                            w.saveMenu.step = savedStep;
-                        if (mcAccess().wordC4 >= 50)
-                            mcAccess().wordC4 = 0;
-                        g_McAccess->result = 0;
-                        *AddressOf(g_McAccess, gap014[4]).as<uint32_t>() = 0;
+                        mcAccess().step = g_McAccess->errorStep;
+                        if (w.saveMenu.savedStep >= 0)
+                            w.saveMenu.step = w.saveMenu.savedStep;
+                        if (mcAccess().step >= 50)
+                            mcAccess().step = 0;
+                        g_McAccess->errorKind = 0;
+                        g_McAccess->waitCount = 0;
                     }
                 }
                 else
@@ -2476,10 +2415,10 @@ namespace dc::game
         int number = w.saveMenu.slot + 1;
         int n = saveMenuMsgNo - 250;
         if (n == 30 || n == 29 || n == 17 || n == 7 || n == 6 || n == 3)
-            number = mcAccess().slot + 1;
+            number = mcAccess().port + 1;
         commonMenuMes2().number = number;
         if (saveMenuMsgNo == 299)
-            commonMenuMes2().number = mcAccess().messageNumber;
+            commonMenuMes2().number = mcAccess().errorFileNo;
         printf(0x29eb60 /* "msgno = %d\n" */, saveMenuMsgNo);
         ClsMes_MakeMesWin(CommonMenuMes2, saveMenuMsgNo);
         return w.saveMenu.result;
@@ -2563,7 +2502,7 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 64) && w.saveMenu.on)
             {
                 w.saveMenu.step = 4;
-                mcAccess().slot = w.saveMenu.slot;
+                mcAccess().port = w.saveMenu.slot;
                 CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
                 ComMenuSePlay(1);
                 return 1;
@@ -2572,17 +2511,16 @@ namespace dc::game
             {
                 w.saveMenu.step = 18;
                 CMemoryCardAccess_SetFuncNo(g_McAccess, 10);
-                mcAccess().slot = w.saveMenu.slot;
+                mcAccess().port = w.saveMenu.slot;
                 ComMenuSePlay(1);
             }
             return 1;
         }
-        int mode = w.saveMenu.mode;
-        if (mode != 2)
+        if (w.saveMenu.mode != 2)
         {
-            if (mode != 1)
+            if (w.saveMenu.mode != 1)
             {
-                if (!mode)
+                if (!w.saveMenu.mode)
                 {
                     w.saveMenu.step = 1;
                     ExitSaveSelect();
@@ -2608,14 +2546,14 @@ namespace dc::game
     DC_FUNCTION(0x2211a0, "SaveMenuKeyCheckMcType__Fv", int, SaveMenuKeyCheckMcType, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (!g_McAccess->cards[slot].present)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
             return 1;
         }
-        if (g_McAccess->cards[slot].type != 2)
+        if (g_McAccess->cards[slot].cardType != 2)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
@@ -2630,26 +2568,26 @@ namespace dc::game
     DC_FUNCTION(0x221730, "SaveMenuKeySaveCheck__Fv", int, SaveMenuKeySaveCheck, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (!McCheckMCPs2(AddressOf(g_McAccess, cards[slot])))
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->result < 0 || AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->formatChanged)
+        if (g_McAccess->cards[slot].result < 0 || g_McAccess->cards[slot].formatChanged)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 6;
             return 1;
         }
-        if (!AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->formatted)
+        if (!g_McAccess->cards[slot].formatted)
         {
             w.saveMenu.step = 17;
             CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
             return 1;
         }
-        if (!AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->gameDirFound)
+        if (!g_McAccess->cards[slot].gameDirFound)
         {
             w.saveMenu.step = 16;
             return 1;
@@ -2668,27 +2606,27 @@ namespace dc::game
     DC_FUNCTION(0x221980, "SaveMenuKeySave__Fv", int, SaveMenuKeySave, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (!McCheckMCPs2(AddressOf(g_McAccess, cards[slot])))
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->result < 0)
+        if (g_McAccess->cards[slot].result < 0)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 6;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->freeClusters < 80 && !CMemoryCardAccess_CheckFileNo(g_McAccess, w.saveMenu.slot))
+        if (g_McAccess->cards[slot].freeClusters < 80 && !CMemoryCardAccess_CheckFileNo(g_McAccess, w.saveMenu.slot))
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 11;
             return 1;
         }
         CMemoryCardAccess_SetFuncNo(g_McAccess, 5);
-        mcAccess().savedSlot = w.saveMenu.slot;
+        mcAccess().fileNo = w.saveMenu.slot;
         w.saveMenu.step = 11;
         return 1;
     }
@@ -2715,10 +2653,10 @@ namespace dc::game
             ComMenuSePlay(2);
             return 1;
         }
-        if (g_McAccess->files[w.saveMenu.slot].used)
+        if (g_McAccess->slots[w.saveMenu.slot].used)
         {
             CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
-            mcAccess().savedSlot = w.saveMenu.slot;
+            mcAccess().fileNo = w.saveMenu.slot;
             w.saveMenu.step = 13;
             ComMenuSePlay(1);
         }
@@ -2731,21 +2669,21 @@ namespace dc::game
     DC_FUNCTION(0x221c30, "SaveMenuKeyLoad__Fv", int, SaveMenuKeyLoad, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (!McCheckMCPs2(AddressOf(g_McAccess, cards[slot])))
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->result < 0)
+        if (g_McAccess->cards[slot].result < 0)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 6;
             return 1;
         }
         CMemoryCardAccess_SetFuncNo(g_McAccess, 6);
-        mcAccess().savedSlot = w.saveMenu.slot;
+        mcAccess().fileNo = w.saveMenu.slot;
         w.saveMenu.step = 7;
         return 1;
     }
@@ -2754,31 +2692,30 @@ namespace dc::game
     DC_FUNCTION(0x221d10, "SaveMenuKeyArart__Fv", int, SaveMenuKeyArart, ())
     {
         World &w = world();
-        int message = w.saveMenu.message;
-        if (message == 2)
+        if (w.saveMenu.message == 2)
         {
             if (!CGamePad_Down(GamePad, 96))
                 return 1;
             w.saveMenu.step = 3;
-            w.saveMenu.slot = mcAccess().slot;
+            w.saveMenu.slot = mcAccess().port;
             ComMenuSePlay(2);
             return 1;
         }
-        if (message == 1)
+        if (w.saveMenu.message == 1)
         {
             if (!CGamePad_Down(GamePad, 96))
                 return 1;
             w.saveMenu.step = 3;
-            w.saveMenu.slot = mcAccess().slot;
+            w.saveMenu.slot = mcAccess().port;
             ComMenuSePlay(2);
             return 1;
         }
-        if (!message)
+        if (!w.saveMenu.message)
             return 1;
         if (!CGamePad_Down(GamePad, 96))
             return 1;
         w.saveMenu.step = 3;
-        w.saveMenu.slot = mcAccess().slot;
+        w.saveMenu.slot = mcAccess().port;
         ComMenuSePlay(2);
         return 1;
     }
@@ -2797,7 +2734,7 @@ namespace dc::game
         if (!CGamePad_Down(GamePad, 32))
             return 1;
         w.saveMenu.step = 3;
-        w.saveMenu.slot = mcAccess().slot;
+        w.saveMenu.slot = mcAccess().port;
         w.saveMenu.timer = 0;
         ComMenuSePlay(2);
         return 1;
@@ -2807,20 +2744,20 @@ namespace dc::game
     DC_FUNCTION(0x221f10, "SaveMenuKeyNewDir__Fv", int, SaveMenuKeyNewDir, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (!McCheckMCPs2(AddressOf(g_McAccess, cards[slot])))
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->result < 0 || !AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->formatted)
+        if (g_McAccess->cards[slot].result < 0 || !g_McAccess->cards[slot].formatted)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 6;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->freeClusters < 400)
+        if (g_McAccess->cards[slot].freeClusters < 400)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 10;
@@ -2842,7 +2779,7 @@ namespace dc::game
         }
         for (int slot = 0; turn(slot < 2); slot++)
         {
-            mcAccess().slot = slot;
+            mcAccess().port = slot;
             CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
             int step;
             do
@@ -2851,8 +2788,8 @@ namespace dc::game
             } while (turn(!step));
             if (step >= 0)
             {
-                int slot2 = mcAccess().slot;
-                if (McCheckMCPs2(AddressOf(g_McAccess, cards[slot2])) && Member(MemoryCardInfo, formatted, uint32_t(AddressOf(g_McAccess, cards[slot2].formatted).address)))
+                int slot2 = mcAccess().port;
+                if (McCheckMCPs2(AddressOf(g_McAccess, cards[slot2])) && g_McAccess->cards[slot2].formatted)
                 {
                     CMemoryCardAccess_SetFuncNo(g_McAccess, 2);
                     do
@@ -2864,7 +2801,7 @@ namespace dc::game
                     {
                         step2 = CMemoryCardAccess_Step(g_McAccess);
                     } while (turn(!step2));
-                    if (step2 >= 0 && Member(MemoryCardInfo, gameDirFound, uint32_t(AddressOf(g_McAccess, cards[slot2].gap00C[4]).address)))
+                    if (step2 >= 0 && g_McAccess->cards[slot2].gameDirFound)
                         return 1;
                 }
             }
@@ -2892,10 +2829,8 @@ namespace dc::game
         for (int i = 0; turn(i < 5); i++)
         {
             int height = menuClipHeight->height;
-            int v = menuClipV->v;
-            *intRect = {278, v, 40, height};
-            int y2 = menuClipY->y + 1;
-            DrawMenu2DSprite(texture, Rect(x, y2, 40, height), intRect, alpha);
+            *intRect = {278, menuClipV->v, 40, height};
+            DrawMenu2DSprite(texture, Rect(x, menuClipY->y + 1, 40, height), intRect, alpha);
             x += 42;
         }
     }
@@ -2940,17 +2875,18 @@ namespace dc::game
         int i = 0;
         for (int attachByte = 0; turn(attachByte < 6); attachByte++)
         {
-            if (weaponHave->attach[attachByte].itemId - 81 >= 0)
+            Pointer<AttachList> attachment = AddressOf(weaponHave, attach[attachByte]);
+            if (attachment->itemId - 81 >= 0)
             {
                 int n = 1;
                 if (weaponHave->attachBytes[attachByte] == 3)
                     n = 2;
                 if (a1 < 5)
-                    i += weaponHave.as<AttachList>()->values[attachByte * 16 + a1 + 19] * n;
+                    i += attachment->values[a1 - 1] * n;
                 else if (a1 >= 8 && a1 < 13)
-                    i += Pointer<AttachList>(a1 + weaponHave.address + attachByte * 32)->elements[32] * n;
+                    i += attachment->elements[a1 - 8] * n;
                 else
-                    i += weaponHave->attach[attachByte].gap007[a1] * n;
+                    i += attachment->vsValues[a1 - 14] * n;
             }
         }
         return i;
@@ -2974,10 +2910,7 @@ namespace dc::game
         Pointer<uint16_t> values(frame + 0xa);
         Pointer<uint32_t> values2(frame + 0x20);
         int n = 0;
-        copyBlock(values2, 0x294490, 64, 16);
-        int n2 = int16_t(*Pointer<uint16_t>(0x2944d0 + 4));
-        values2[16] = *Pointer<uint32_t>(0x2944d0);
-        *Pointer<uint16_t>(frame + 0x60 + 4) = n2;
+        copyBytes(values2, 0x294490, 70);
         if (mapNo < 5)
             n = mapNo;
         else if (mapNo >= 11 && mapNo < 41)
@@ -3063,12 +2996,10 @@ namespace dc::game
         clsMesAutoSetFrame->point2Y = a1[3];
         int w = 202;
         int h = 138;
-        int frameWidth = self->frameWidth;
-        if (frameWidth >= 203)
-            w = frameWidth;
-        int frameHeight = self->frameHeight;
-        if (frameHeight >= 139)
-            h = frameHeight;
+        if (self->frameWidth >= 203)
+            w = self->frameWidth;
+        if (self->frameHeight >= 139)
+            h = self->frameHeight;
         for (int i = 0; turn(i < 3); i++)
         {
             for (int i2 = 0; turn(i2 < 3); i2++)
@@ -3100,8 +3031,7 @@ namespace dc::game
         }
         int n = 0;
         int n2 = 0;
-        int anchorMode = self->anchorMode;
-        if (!anchorMode)
+        if (!self->anchorMode)
         {
             for (int i = 0; turn(i < 3); i++)
             {
@@ -3143,18 +3073,16 @@ namespace dc::game
         }
         else
         {
-            int n3 = anchorMode - 1;
+            int n3 = self->anchorMode - 1;
             n = n3 % 3;
             n2 = n3 / 3;
         }
         self->frameX = clsMesAutoSetFrame->places[n2 * 3 + n].x;
         self->frameY = clsMesAutoSetFrame->places[n2 * 3 + n].y;
-        int frameWidth2 = self->frameWidth;
-        if (frameWidth2 < 202)
-            self->frameX += (202 - frameWidth2) >> 1;
-        int frameHeight2 = self->frameHeight;
-        if (frameHeight2 < 138)
-            self->frameY += (138 - frameHeight2) >> 1;
+        if (self->frameWidth < 202)
+            self->frameX += (202 - self->frameWidth) >> 1;
+        if (self->frameHeight < 138)
+            self->frameY += (138 - self->frameHeight) >> 1;
         if (!n)
             self->frameX += 16;
         if (!n2)
@@ -3172,36 +3100,30 @@ namespace dc::game
         self->centerY = self->frameY + (self->frameHeight >> 1);
         if (!self->tailOn)
             return;
-        int tailTargetX = self->tailTargetX;
-        int frameWidth3 = self->frameWidth;
-        int frameX = self->frameX;
-        int tailBaseX = frameX + (frameWidth3 >> 2);
-        if (tailBaseX >= tailTargetX)
+        int tailBaseX = self->frameX + (self->frameWidth >> 2);
+        if (tailBaseX >= self->tailTargetX)
             self->tailBaseX = tailBaseX;
         else
         {
-            int tailBaseX2 = frameX + ((frameWidth3 * 3) >> 2);
-            if (tailTargetX >= tailBaseX2)
+            int tailBaseX2 = self->frameX + ((self->frameWidth * 3) >> 2);
+            if (self->tailTargetX >= tailBaseX2)
                 self->tailBaseX = tailBaseX2;
             else
-                self->tailBaseX = tailTargetX;
+                self->tailBaseX = self->tailTargetX;
         }
-        int tailTargetY = self->tailTargetY;
-        int frameHeight3 = self->frameHeight;
-        int frameY = self->frameY;
-        int tailBaseY = frameY + (frameHeight3 >> 2);
-        if (tailBaseY >= tailTargetY)
+        int tailBaseY = self->frameY + (self->frameHeight >> 2);
+        if (tailBaseY >= self->tailTargetY)
         {
             self->tailBaseY = tailBaseY;
             return;
         }
-        int tailBaseY2 = frameY + ((frameHeight3 * 3) >> 2);
-        if (tailTargetY >= tailBaseY2)
+        int tailBaseY2 = self->frameY + ((self->frameHeight * 3) >> 2);
+        if (self->tailTargetY >= tailBaseY2)
         {
             self->tailBaseY = tailBaseY2;
             return;
         }
-        self->tailBaseY = tailTargetY;
+        self->tailBaseY = self->tailTargetY;
     }
 
     // EdGetItemFile(int, char *, char *): it calls BtGetItemNamePath.
@@ -3261,7 +3183,7 @@ namespace dc::game
         for (int i2 = 0; turn(i2 < 5); i2++)
         {
             *Pointer<uint32_t>(i2 * 4 + self.address + 40) = -1;
-            *Pointer<uint32_t>(i2 * 4 + self.address + 20) = 0xc0490fd8;
+            AddressOf(self, digitRise0)[i2] = -3.141592f;
         }
         self->kind = kind;
         self->alpha = 0.0f;
@@ -3342,15 +3264,13 @@ namespace dc::game
         case 3:
             if (w.eastKing.which == 2 && w.eastKingMsg.message == 302)
             {
-                int frames2 = w.eastKing.frames;
-                frames = frames2 * 3;
+                frames = w.eastKing.frames * 3;
             }
             break;
         case 4:
             if (w.eastKing.which == 2 && w.eastKingMsg.message == 303)
             {
-                int frames2 = w.eastKing.frames;
-                frames = 128 - frames2 * 3;
+                frames = 128 - w.eastKing.frames * 3;
             }
             break;
         }
@@ -3442,24 +3362,18 @@ namespace dc::game
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry3);
         }
         int nowManualPartTgaNum = GetNowManualPartTgaNum();
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < nowManualPartTgaNum); i++)
         {
-            if (i >= nowManualPartTgaNum)
-            {
-                manualMenu().image = 0;
-                manualMenu().pictureIndex = 0;
-                manualMenu().imagesEntered = 1;
-                return manualMenu().imagesEntered;
-            }
-            loopTurned();
             copyBytes(values, 0x295790, 16);
             strcpy(name, values[manualMenu().part]);
             strcat(name, 0x29f318 /* "%d_%d" */);
             sprintf(name, name, manualMenu().page + 1, i + 1);
             Element(ManualTextures, textures, (ManualMenuTex + i).address) = CTextureManager_GetTexture2(TexManager, name, -1);
-            i++;
         }
+        manualMenu().image = 0;
+        manualMenu().pictureIndex = 0;
+        manualMenu().imagesEntered = 1;
+        return manualMenu().imagesEntered;
     }
 
     // BuildMenuCompVolume(char, char): a leaf (no calls).
@@ -3513,12 +3427,12 @@ namespace dc::game
         }
         for (int elementValue = 0; turn(elementValue < 5); elementValue++)
         {
-            if (!BuildMenuCompVolume(weaponHave->elementValues[elementValue], Pointer<CompareBuildUpModelData2Frame>(elementValue + bytes.address)->summed.elementValues[0]))
+            if (!BuildMenuCompVolume(weaponHave->elementValues[elementValue], compareBuildUpModelData2Frame->summed.elementValues[elementValue]))
                 return 0;
         }
         for (int vsValue = 0; turn(vsValue < 10); vsValue++)
         {
-            if (!BuildMenuCompVolume(weaponHave->vsValues[vsValue], Pointer<CompareBuildUpModelData2Frame>(vsValue + bytes.address)->summed.vsValues[0]))
+            if (!BuildMenuCompVolume(weaponHave->vsValues[vsValue], compareBuildUpModelData2Frame->summed.vsValues[vsValue]))
                 return 0;
         }
         return 1;
@@ -3537,7 +3451,7 @@ namespace dc::game
         *Pointer<uint32_t>(values.address + 24) = weapons12To13.bits;
         values[14] = weapon14;
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             int transWepNo = TransWepNo(int16_t(values[i]));
             if (weaponIndex == transWepNo)
@@ -3547,7 +3461,7 @@ namespace dc::game
                 return 0;
             if (i >= 15)
                 return 0;
-        } while (turn(true));
+        }
     }
 
     // IsNotBuildUpWeapon(int): it calls GetWeaponData.
@@ -3565,12 +3479,10 @@ namespace dc::game
     DC_FUNCTION(0x235320, "SetWeaponBuildValue__FP11WEAPON_HAVEi", void, SetWeaponBuildValue, (Pointer<WeaponHave> weaponHave, int item))
     {
         Pointer<WeaponData> weaponData = GetWeaponData(item);
-        int endurance = weaponData->endurance;
-        if (endurance >= weaponHave->endurance)
-            weaponHave->endurance = endurance;
-        int speed2 = weaponData->speed;
-        if (speed2 >= weaponHave->speed)
-            weaponHave->speed = speed2;
+        if (weaponData->endurance >= weaponHave->endurance)
+            weaponHave->endurance = weaponData->endurance;
+        if (weaponData->speed >= weaponHave->speed)
+            weaponHave->speed = weaponData->speed;
         int maxWhp = weaponData->maxWhp;
         if (weaponHave->maxWhp >= maxWhp)
             return;
@@ -3653,11 +3565,11 @@ namespace dc::game
         self->stepOn = 1;
         self->pendingSteps = 0;
         for (int i = 0; turn(i < 4); i++)
-            *Pointer<uint16_t>(i * 2 + self.address + 16) = 0;
+            self->halves10[i] = 0;
         for (int i = 0; turn(i < 4); i++)
         {
-            *AddressOf(self, gap010[i * 2 + 8]).as<uint16_t>() = 65535;
-            *AddressOf(self, gap010[i * 2 + 16]).as<uint16_t>() = 65535;
+            self->halves18[i] = -1;
+            self->halves20[i] = -1;
         }
     }
 
@@ -3757,9 +3669,8 @@ namespace dc::game
             memset(AddressOf(weaponHave2, attach[0]), 0, 192);
             memcpy(weaponHave2, weaponHave, 248);
             weaponHave2->attack += weaponLevelUpValueCalcFrame->total.values[0] + 1;
-            int attackMax = weaponData->attackMax;
-            if (attackMax < weaponHave2->attack)
-                weaponHave2->attack = attackMax;
+            if (weaponData->attackMax < weaponHave2->attack)
+                weaponHave2->attack = weaponData->attackMax;
             weaponHave2->endurance += weaponLevelUpValueCalcFrame->total.values[1] + 1;
             if (weaponHave2->endurance >= 99)
                 weaponHave2->endurance = 99;
@@ -3767,9 +3678,8 @@ namespace dc::game
             if (weaponHave2->speed >= 99)
                 weaponHave2->speed = 99;
             weaponHave2->magic += weaponLevelUpValueCalcFrame->total.values[3] + 1;
-            int magicMax = weaponData->magicMax;
-            if (weaponHave2->magic >= magicMax)
-                weaponHave2->magic = magicMax;
+            if (weaponHave2->magic >= weaponData->magicMax)
+                weaponHave2->magic = weaponData->magicMax;
             for (int elementValue = 0; turn(elementValue < 5); elementValue++)
             {
                 int elementValues = weaponHave2->elementValues[elementValue] + weaponLevelUpValueCalcFrame->total.elements[elementValue];
@@ -3890,8 +3800,7 @@ namespace dc::game
         {
         }
         int flag = 0;
-        int n2 = i + 1;
-        int i2 = n2 * 22;
+        int i2 = (i + 1) * 22;
         if (i2 >= 176)
             flag = 1;
         int i3 = 0;
@@ -3900,18 +3809,16 @@ namespace dc::game
         if (flag)
             i2 -= i3;
         int x = a0 + 68 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
-        while (turn(i >= 0))
+        for (; turn(i >= 0); i--)
         {
             Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(n, a2[i], out, out2);
-            int y2 = *out2;
-            *intRect = {*out, y2, 22, 23};
+            *intRect = {*out, *out2, 22, 23};
             DrawMenu2DSprite2(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), intRect, 10, 10, 10, alpha);
             DrawMenu2DSprite(nameTextureInfo, Rect(x, y, 22, 21), intRect, alpha);
             int fontLRTumeW = 0;
             if (i >= 0 && flag == 1)
                 fontLRTumeW = GetFontLRTumeW(i, a2[i - 1], a2[i]);
             x -= 20 - fontLRTumeW;
-            i--;
         }
     }
 
@@ -3947,18 +3854,16 @@ namespace dc::game
         if (flag == 1)
             i2 -= i3;
         int x = a0 + 54 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
-        while (turn(i >= 0))
+        for (; turn(i >= 0); i--)
         {
             Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(a3, a2[i], AddressOf(drawSaveBoardCharaName2Frame, texX), AddressOf(drawSaveBoardCharaName2Frame, texY));
-            int texY = drawSaveBoardCharaName2Frame->texY;
-            *intRect = {drawSaveBoardCharaName2Frame->texX, texY, 22, 23};
+            *intRect = {drawSaveBoardCharaName2Frame->texX, drawSaveBoardCharaName2Frame->texY, 22, 23};
             DrawMenu2DSprite3(nameTextureInfo, Rect(x + 2, y + 2, 22, 21), intRect, spriteRgba5, spriteRgba5, spriteRgba6, spriteRgba6);
             DrawMenu2DSprite3(nameTextureInfo, Rect(x, y, 22, 21), intRect, spriteRgba3, spriteRgba3, spriteRgba4, spriteRgba4);
             int fontLRTumeW = 0;
             if (i >= 0 && flag == 1)
                 fontLRTumeW = GetFontLRTumeW(i, a2[i - 1], a2[i]);
             x -= 20 - fontLRTumeW;
-            i--;
         }
     }
 }

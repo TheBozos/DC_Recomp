@@ -24,8 +24,8 @@ namespace dc::game
     {
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        Float motionFrame = nowMonstorUnit->units[currentUnit].charas[0].motionFrame;
-        Float endFrame = Float(nowMonstorUnit->units[currentUnit].charas[0].keyData->motions[int(nowMonstorUnit->units[currentUnit].charas[0].motionNo)].endFrame);
+        Float motionFrame = nowMonstorUnit->units[currentUnit].charas[0].motion.state.time;
+        Float endFrame = Float(nowMonstorUnit->units[currentUnit].charas[0].motion.motionInfo[int(nowMonstorUnit->units[currentUnit].charas[0].motionNo)].endFrame);
         int argCount2 = 0;
         if (motionFrame >= endFrame - 1.0f && motionFrame < endFrame)
             argCount2 = 1;
@@ -42,10 +42,9 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<FVector> out(frame + 0x30);
         World &w = world();
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
+        int currentUnit = w.nowMonstorUnit->currentUnit;
         int argCount2 = 0;
-        if (0.0f == nowMonstorUnit->slots[currentUnit].move)
+        if (0.0f == w.nowMonstorUnit->slots[currentUnit].move)
             argCount2 = 1;
         SetStack5(args, argCount2);
         if (argCount != 2)
@@ -74,8 +73,7 @@ namespace dc::game
         q->z = GetStackFloat3(args + 2);
         chkMoveInfoScriptFrame->pos.y += 5.0f;
         q->y += 5.0f;
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-        if (CheckHit(nowMonstorUnit2->slots[currentUnit].polys, nowMonstorUnit2->slots[currentUnit].polyCount, out, q, vector, 0, 0) >= 0)
+        if (CheckHit(w.nowMonstorUnit->slots[currentUnit].polys, w.nowMonstorUnit->slots[currentUnit].polyCount, out, q, vector, 0, 0) >= 0)
             argCount2 = 0;
         SetStack5(args + 3, argCount2);
         return 1;
@@ -111,7 +109,7 @@ namespace dc::game
         Float stackFloat = Float(100000);
         if (argCount == 3)
             stackFloat = GetStackFloat3(arg++);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
         Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
@@ -185,9 +183,8 @@ namespace dc::game
             xyz->y = y;
             if (y > 3.1415927f)
                 xyz->y -= 6.2831855f;
-            Float y2 = xyz->y;
-            if (y2 < -3.1415927f)
-                xyz->y = y2 + 6.2831855f;
+            if (xyz->y < -3.1415927f)
+                xyz->y = xyz->y + 6.2831855f;
         }
         copyBytes(direction, 0x291840, 16);
         sceVu0UnitMatrix(matrix2);
@@ -213,7 +210,7 @@ namespace dc::game
         int currentUnit = nowMonstorUnit->currentUnit;
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
         if (argCount == 1)
-            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         else
         {
             vector->x = GetStackFloat3(arg++);
@@ -228,7 +225,7 @@ namespace dc::game
     DC_FUNCTION(0x1e49c0, "_GET_MONSTOR_FRM__FP12RS_STACKDATAi", int, _GET_MONSTOR_FRM, (Pointer<ScriptStackData> args, int argCount))
     {
         int stackInt = GetStackInt3(args) * 13584;
-        SetStack6(args + 1, Member(MonsterModel, charas[0].motionFrame, stackInt + world().nowMonstorUnit.address + 0x1ffc0));
+        SetStack6(args + 1, Member(MonsterModel, charas[0].motion.state.time, stackInt + world().nowMonstorUnit.address + 0x1ffc0));
         return 1;
     }
 
@@ -295,7 +292,7 @@ namespace dc::game
     DC_FUNCTION(0x1e1c60, "_GET_MOTION_FRM__FP12RS_STACKDATAi", int, _GET_MOTION_FRM, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack6(args, nowMonstorUnit->units[nowMonstorUnit->currentUnit].charas[0].motionFrame);
+        SetStack6(args, nowMonstorUnit->units[nowMonstorUnit->currentUnit].charas[0].motion.state.time);
         return 1;
     }
 
@@ -349,7 +346,7 @@ namespace dc::game
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int stackString = GetStackString3(args);
         Pointer<CFrame> frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
-        sceVu0CopyVector(local, AddressOf(frame2, posX));
+        sceVu0CopyVector(local, AddressOf(frame2, position));
         CFrame_GetWorldPosition(frame2, out, local);
         SetStack6(args + 1, out->x);
         SetStack6(args + 2, out->y);
@@ -371,7 +368,7 @@ namespace dc::game
             nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
         }
         if (stackFloat == -2)
-            sceVu0CopyVector(out, AddressOf(CharaMain, posX));
+            sceVu0CopyVector(out, AddressOf(CharaMain, position));
         SetStack6(args + 1, out->x);
         SetStack6(args + 2, out->y);
         SetStack6(args + 3, out->z);
@@ -389,10 +386,8 @@ namespace dc::game
     DC_FUNCTION(0x1e5d60, "_GET_STATUS_BIN2__FP12RS_STACKDATAi", int, _GET_STATUS_BIN2, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        int bin2 = nowMonstorUnit->slots[currentUnit].bin2;
-        nowMonstorUnit->slots[currentUnit].bin2 = bin2;
-        SetStack5(args, bin2);
+        nowMonstorUnit->slots[nowMonstorUnit->currentUnit].bin2 = nowMonstorUnit->slots[nowMonstorUnit->currentUnit].bin2;
+        SetStack5(args, nowMonstorUnit->slots[nowMonstorUnit->currentUnit].bin2);
         return 1;
     }
 
@@ -468,7 +463,7 @@ namespace dc::game
         nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[currentUnit]), out);
         Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
         nowMonstorUnit2->units[currentUnit].charas[0].vtable->getRotationPtr(AddressOf(nowMonstorUnit2, units[currentUnit]), xyz);
-        sceVu0CopyMatrix(matrix, AddressOf(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, gap144[140]));
+        sceVu0CopyMatrix(matrix, AddressOf(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, restMatrix));
         sceVu0SubVector(delta, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), out);
         if (!stackInt)
         {
@@ -595,9 +590,8 @@ namespace dc::game
     DC_FUNCTION(0x1e3fd0, "_SET_DMG_PARA__FP12RS_STACKDATAi", int, _SET_DMG_PARA, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        int lastSlot = nowMonstorUnit->dmgCols[currentUnit].lastSlot;
+        int currentUnit = w.nowMonstorUnit->currentUnit;
+        int lastSlot = w.nowMonstorUnit->dmgCols[currentUnit].lastSlot;
         if (lastSlot == -1)
             return 1;
         int stackInt = GetStackInt3(args);
@@ -741,10 +735,8 @@ namespace dc::game
         World &w = world();
         int stackInt = GetStackInt3(args);
         int stackInt2 = GetStackInt3(args + 1);
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        sceVu0CopyVector(AddressOf(nowMonstorUnit, slots[stackInt].dirX), AddressOf(nowMonstorUnit, slots[stackInt2].dirX));
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-        nowMonstorUnit2->slots[stackInt].move = nowMonstorUnit2->slots[stackInt2].move;
+        sceVu0CopyVector(AddressOf(w.nowMonstorUnit, slots[stackInt].dirX), AddressOf(w.nowMonstorUnit, slots[stackInt2].dirX));
+        w.nowMonstorUnit->slots[stackInt].move = w.nowMonstorUnit->slots[stackInt2].move;
         return 1;
     }
 
@@ -890,7 +882,7 @@ namespace dc::game
             flag = 1;
         if (argCount == 1)
         {
-            Float motionOverride = nowMonstorUnit->units[currentUnit].charas[0].keyData->motions[stackInt].step;
+            Float motionOverride = nowMonstorUnit->units[currentUnit].charas[0].motion.motionInfo[stackInt].step;
             if (flag)
                 motionOverride *= 0.5f;
             nowMonstorUnit->units[currentUnit].charas[0].motionNo = stackInt;
@@ -977,7 +969,7 @@ namespace dc::game
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         Float stackFloat = GetStackFloat3(args);
-        w.nowMonstorUnit->units[currentUnit].charas[0].motionSpeed = stackFloat;
+        w.nowMonstorUnit->units[currentUnit].charas[0].motion.state.blendStep = stackFloat;
         int partCount = 0;
         for (;;)
         {
@@ -985,7 +977,7 @@ namespace dc::game
             if (partCount >= nowMonstorUnit->slots[currentUnit].partCount)
                 return 1;
             loopTurned();
-            nowMonstorUnit->units[currentUnit].charas[partCount + 1].motionSpeed = stackFloat;
+            nowMonstorUnit->units[currentUnit].charas[partCount + 1].motion.state.blendStep = stackFloat;
             partCount++;
         }
     }
@@ -996,7 +988,7 @@ namespace dc::game
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         Float stackFloat = GetStackFloat3(args);
-        w.nowMonstorUnit->units[currentUnit].charas[0].motionFrame = stackFloat;
+        w.nowMonstorUnit->units[currentUnit].charas[0].motion.state.time = stackFloat;
         return 1;
     }
 
@@ -1019,10 +1011,9 @@ namespace dc::game
         vector->w = 1.0f;
         sceVu0Normalize(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), vector);
         Float move = GetStackFloat3(args + 3);
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-        if (nowMonstorUnit2->slots[currentUnit].timer14 > 0)
+        if (w.nowMonstorUnit->slots[currentUnit].timer14 > 0)
             move *= 0.5f;
-        nowMonstorUnit2->slots[currentUnit].move = move;
+        w.nowMonstorUnit->slots[currentUnit].move = move;
         return 1;
     }
 
@@ -1041,28 +1032,26 @@ namespace dc::game
         int stackString = GetStackString3(args);
         Float stackFloat = GetStackFloat3(args + 1);
         int currentUnit = w.nowMonstorUnit->currentUnit;
-        int radiu = 0;
+        int area = 0;
         Pointer<CFrame> frame2;
         for (;;)
         {
-            if (radiu >= 12)
+            if (area >= 12)
                 return 1;
             loopTurned();
-            Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-            if (!nowMonstorUnit->movCols[currentUnit].used[radiu])
+            if (!w.nowMonstorUnit->movCols[currentUnit].used[area])
             {
-                frame2 = CFrame_SearchFrame(nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
+                frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
                 if (frame2)
                     break;
                 printf(0x29d070 /* "[%d]mov col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
             }
-            radiu++;
+            area++;
         }
-        w.nowMonstorUnit->movCols[currentUnit].used[radiu] = 1;
-        w.nowMonstorUnit->movCols[currentUnit].frame[radiu] = frame2;
-        w.nowMonstorUnit->movCols[currentUnit].radius[radiu] = stackFloat;
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->movCols[currentUnit].count++;
+        w.nowMonstorUnit->movCols[currentUnit].used[area] = 1;
+        w.nowMonstorUnit->movCols[currentUnit].frame[area] = frame2;
+        w.nowMonstorUnit->movCols[currentUnit].radius[area] = stackFloat;
+        w.nowMonstorUnit->movCols[currentUnit].count++;
         return 1;
     }
 
@@ -1088,9 +1077,8 @@ namespace dc::game
         int stackString = GetStackString3(args + 1);
         if (!stackString)
             return 1;
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        Pointer<CFrame> rootFrame = nowMonstorUnit->units[currentUnit].charas[0].rootFrame;
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(nowMonstorUnit->units[stackInt].charas[0].rootFrame, stackString);
+        Pointer<CFrame> rootFrame = w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame;
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[stackInt].charas[0].rootFrame, stackString);
         if (!frame2)
             return 1;
         CFrame_SetReference(rootFrame, frame2);
@@ -1176,9 +1164,8 @@ namespace dc::game
     DC_FUNCTION(0x1e4120, "_SET_SHOT__FP12RS_STACKDATAi", int, _SET_SHOT, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        if (nowMonstorUnit->slots[currentUnit].shot == -1)
+        int currentUnit = w.nowMonstorUnit->currentUnit;
+        if (w.nowMonstorUnit->slots[currentUnit].shot == -1)
             return 1;
         int stackString = GetStackString3(args);
         Float stackFloat = GetStackFloat3(args + 1);
@@ -1188,10 +1175,9 @@ namespace dc::game
         Float stackFloat3 = GetStackFloat3(args + 3);
         w.nowMonstorUnit->shots[currentUnit].offsetZ = stackFloat3;
         w.nowMonstorUnit->shots[currentUnit].offsetW = 0x3f800000;
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-        if (!nowMonstorUnit2->shots[currentUnit].state)
+        if (!w.nowMonstorUnit->shots[currentUnit].state)
         {
-            Pointer<CFrame> frame2 = CFrame_SearchFrame(nowMonstorUnit2->units[currentUnit].charas[0].rootFrame, stackString);
+            Pointer<CFrame> frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
             if (!frame2)
             {
                 printf(0x29d0d0 /* "not shot null !!\n" */);
@@ -1213,9 +1199,8 @@ namespace dc::game
     DC_FUNCTION(0x1e4310, "_SET_SHOT2__FP12RS_STACKDATAi", int, _SET_SHOT2, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        if (nowMonstorUnit->slots[currentUnit].shot2 == -1)
+        int currentUnit = w.nowMonstorUnit->currentUnit;
+        if (w.nowMonstorUnit->slots[currentUnit].shot2 == -1)
             return 1;
         printf(0x29d0e8 /* "shot !!\n" */, argCount);
         int stackString = GetStackString3(args);
@@ -1226,10 +1211,9 @@ namespace dc::game
         Float stackFloat3 = GetStackFloat3(args + 3);
         w.nowMonstorUnit->shots2[currentUnit].offsetZ = stackFloat3;
         w.nowMonstorUnit->shots2[currentUnit].offsetW = 0x3f800000;
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-        if (!nowMonstorUnit2->shots2[currentUnit].state)
+        if (!w.nowMonstorUnit->shots2[currentUnit].state)
         {
-            Pointer<CFrame> frame2 = CFrame_SearchFrame(nowMonstorUnit2->units[currentUnit].charas[0].rootFrame, stackString);
+            Pointer<CFrame> frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
             if (!frame2)
             {
                 printf(0x29d0d0 /* "not shot null !!\n" */);
@@ -1362,8 +1346,7 @@ namespace dc::game
     DC_FUNCTION(0x1e2f50, "_STATUS_GET_LIFE_RATE__FP12RS_STACKDATAi", int, _STATUS_GET_LIFE_RATE, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        SetStack6(args, 100.0f * (Float(nowMonstorUnit->slots[currentUnit].life) / Float(nowMonstorUnit->slots[currentUnit].maxLife)));
+        SetStack6(args, 100.0f * (Float(nowMonstorUnit->slots[nowMonstorUnit->currentUnit].life) / Float(nowMonstorUnit->slots[nowMonstorUnit->currentUnit].maxLife)));
         return 1;
     }
 
@@ -1416,10 +1399,8 @@ namespace dc::game
     DC_FUNCTION(0x1e2e30, "_STATUS_SET_DEAD__FP12RS_STACKDATAi", int, _STATUS_SET_DEAD, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        nowMonstorUnit->slots[nowMonstorUnit->currentUnit].state = -1;
-        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
-        nowMonstorUnit2->liveCount--;
+        w.nowMonstorUnit->slots[w.nowMonstorUnit->currentUnit].state = -1;
+        w.nowMonstorUnit->liveCount--;
         return 1;
     }
 
@@ -1493,10 +1474,9 @@ namespace dc::game
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int stackInt = GetStackInt3(args);
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        if (nowMonstorUnit->slots[currentUnit].life > 0 && nowMonstorUnit->slots[currentUnit].wordE4)
+        if (w.nowMonstorUnit->slots[currentUnit].life > 0 && w.nowMonstorUnit->slots[currentUnit].wordE4)
             stackInt = 0;
-        nowMonstorUnit->slots[currentUnit].muteki = stackInt;
+        w.nowMonstorUnit->slots[currentUnit].muteki = stackInt;
         return 1;
     }
 
@@ -1505,8 +1485,7 @@ namespace dc::game
     {
         World &w = world();
         Pointer<ScriptStackData> arg = args;
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
+        int currentUnit = w.nowMonstorUnit->currentUnit;
         if (argCount == 5)
         {
             Float stackFloat = GetStackFloat3(args);
@@ -1519,8 +1498,8 @@ namespace dc::game
         }
         else
         {
-            int wordC8 = nowMonstorUnit->slots[currentUnit].wordC8.address;
-            nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[wordC8].red);
+            int wordC8 = w.nowMonstorUnit->slots[currentUnit].wordC8.address;
+            w.nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[wordC8].red);
             w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[wordC8].green);
             w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[wordC8].blue);
         }
@@ -1546,12 +1525,11 @@ namespace dc::game
     DC_FUNCTION(0x1e4740, "_STOP_LOOP_SND__FP12RS_STACKDATAi", int, _STOP_LOOP_SND, (Pointer<ScriptStackData> args, int argCount))
     {
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        int loopSe = nowMonstorUnit->sounds[currentUnit].loopSe;
+        int loopSe = nowMonstorUnit->sounds[nowMonstorUnit->currentUnit].loopSe;
         if (loopSe == -1)
             return 1;
-        nowMonstorUnit->sounds[currentUnit].loopSe = -1;
-        SndSeStop(loopSe, currentUnit << 1);
+        nowMonstorUnit->sounds[nowMonstorUnit->currentUnit].loopSe = -1;
+        SndSeStop(loopSe, nowMonstorUnit->currentUnit << 1);
         return 1;
     }
 
@@ -1671,29 +1649,26 @@ namespace dc::game
         for (int i = 0; turn(i < 256); i++)
             ext_func_2[i] = 0;
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             int func2 = ext_func_info_3[i].func;
             if (!func2)
                 return;
             for (int i2 = 0; turn(i2 < i); i2++)
             {
-                int no = ext_func_info_3[i].no;
-                if (no == ext_func_info_3[i2].no)
+                if (ext_func_info_3[i].no == ext_func_info_3[i2].no)
                 {
-                    printf(0x29d120 /* "same ext_func_no!!!\n" */, no, i2, i * 8, func2);
-                    do
-                    {
-                    } while (turn(true));
+                    printf(0x29d120 /* "same ext_func_no!!!\n" */, ext_func_info_3[i].no, i2, i * 8, func2);
+                    for (;;)
+                        loopTurned();
                 }
             }
-            int no = ext_func_info_3[i].no;
-            if (no >= 0 && no < 256)
-                ext_func_2[no] = func2;
+            if (ext_func_info_3[i].no >= 0 && ext_func_info_3[i].no < 256)
+                ext_func_2[ext_func_info_3[i].no] = func2;
             else
                 printf(0x29d140 /* "ext func over!!" */);
             i++;
-        } while (turn(true));
+        }
     }
 
     // BtSetEventScript(CRunScript *, char *, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CRunScript::load,

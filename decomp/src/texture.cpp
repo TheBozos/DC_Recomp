@@ -212,17 +212,15 @@ namespace dc::game
         if (int(self->bufUsed) >= self->bufSize)
         {
             printf(0x298eb0 /* "texture buffer over!!\n" */);
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
         if (self->vramLimit < self->blocks[id].vramEnd)
         {
             printf(0x298ed0 /* "VRAM is not enough\n" */);
             printf(0x298ee8 /* "%s %d\n" */, n, self->blocks[id].vramEnd);
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
         strcpy(AddressOf(texture, name), n);
         texture->width = w;

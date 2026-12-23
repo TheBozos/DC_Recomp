@@ -56,8 +56,8 @@ namespace dc::game
         CEffectParam_Initialize(effectParam);
         if (!w.titleSmokeCount)
         {
-            *vector2 = *Pointer<FVector>(0x1dd6670);
-            *vector3 = *Pointer<FVector>(0x1dd6680);
+            *vector2 = FVector{0.0f, 80.0f, 22.0f, 1.0f};
+            *vector3 = FVector{-30.0f, 100.0f, 30.0f, 1.0f};
             if (opScript().step == 19)
                 sceVu0CopyVector(vector, vector3);
             else
@@ -85,7 +85,7 @@ namespace dc::game
         CEffectGroup_Draw(Smoke);
         if (!w.titleSmokeCount)
         {
-            *vector4 = *Pointer<FVector>(0x1dd6690);
+            *vector4 = FVector{0.0f, 50.0f, -17.0f, 1.0f};
             sceVu0CopyVector(vector, vector4);
             CEffectGroup_EnterEffect(Smoke, effectParam);
         }
@@ -170,7 +170,7 @@ namespace dc::game
             w.titleSmoke2Count = 0;
         if (!w.titleSmoke2Count)
         {
-            *vector = *Pointer<FVector>(0x1dda9b0);
+            *vector = FVector{400.0f, 10.0f, -450.0f, 1.0f};
             int i = 0;
             Pointer<CEffectParam> effectParam;
             for (;;)
@@ -274,7 +274,7 @@ namespace dc::game
         MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
         CCamera_GetRef(OP_MainCamera, position);
         position->y = -13.0f;
-        CFrame_SetPosition(AddressOf(Water_2 + 1, heights), position);
+        CFrame_SetPosition(AddressOf(Water_2, frame), position);
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);

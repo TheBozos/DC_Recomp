@@ -29,8 +29,8 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dcd1d0, "AtraLight__Fv", void, AtraLight, ())
     {
         World &w = world();
-        CCharacter &atra = opChara(g_machine.ram, 2);
-        if (atra.motionFrame < 40.0f)
+        CCharacter &atra = OpChara[2];
+        if (atra.motion.state.time < 40.0f)
             return;
         const Pointer<CFrame> frame(CFrame_SearchFrame(atra.rootFrame, 0x1de0498));
         if (!frame)
@@ -38,12 +38,12 @@ namespace dc::game
         // The light: Atla's place less the camera's (12 lower), as long as 500 / the distance squared (10 at least).
         Local<FMatrix> placed;
         Local<FVector> own, at, camera, light;
-        sceVu0CopyMatrix((&placed).address, frame.address + 0x1d0);
+        sceVu0CopyMatrix((&placed).address, AddressOf(frame, restMatrix));
         own->x = placed->m30;
         own->y = placed->m31;
         own->z = placed->m32;
         CFrame_GetWorldPosition(frame.address, &at, &own);
-        w.titleCamera = opChara(g_machine.ram, 0).rootFrame.address;
+        w.titleCamera = OpChara[0].rootFrame.address;
         sceVu0CopyVector((&camera).address, w.titleCamera + 0x220);
         const Float x = at->x - camera->x;
         const Float y = at->y - camera->y - 12.0f;
@@ -51,7 +51,7 @@ namespace dc::game
         light->x = x;
         light->y = y;
         light->z = z;
-        Float distance = dptofp(sqrt(fptodp(x * x + y * y + z * z)));
+        Float distance = Float(sqrt(x * x + y * y + z * z));
         if (distance <= 10.0f)
             distance = 10.0f;
         const Float strength = Float(5.0f) * (Float(100.0f) / (distance * distance));
@@ -118,9 +118,7 @@ namespace dc::game
                 w.titleStartAlpha = 128;
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        Float z = asFloat(*Pointer<uint32_t>(0x1ddbab8));
-        *vector.as<uint64_t>() = *Pointer<uint64_t>(0x1ddbab0);
-        vector->z = z;
+        copyBytes(vector, 0x1ddbab0 /* 1000, 2000, 3000 */, 12);
         DepthOfField(vector, 3, 32, 0);
     }
     // void DrawProcess() (0x1DC9E70, the title menu's): nothing once the fade (0x1E2E970) is at 128 (_dpfeq on its
@@ -144,10 +142,9 @@ namespace dc::game
         Pointer<IntRect> intRect2(frame + 0x150);
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0x188);
         World &w = world();
-        static constexpr int kDraws0[] = {0x1dcbd90, 0x1dccd20, 0x1dcdae0, 0x1dce480, 0x1dcebe0, 0x1dcf4a0,
+        static constexpr int kDraws[] = {0x1dcbd90, 0x1dccd20, 0x1dcdae0, 0x1dce480, 0x1dcebe0, 0x1dcf4a0,
             0x1dcfcf0, 0x1dd08e0, 0x1dd14c0, 0x1dd1800};
-        // The modes' draws and their return sites.
-        if (game_dpfeq(0x4060000000000000, fptodp(CDispFade_GetRate(DispFade_3))))
+        if (128.0 == Double(CDispFade_GetRate(DispFade_3)))
             return;
         CCamera_GetPos(MainCamera_4, pos);
         SndSetCamera(MainCamera_4);
@@ -159,12 +156,8 @@ namespace dc::game
         int act = titleScript().act;
         if (uint32_t(act) < 10)
         {
-            uint32_t n = *Pointer<uint32_t>(act * 4 + 0x1ddff30);
             jumpTable();
-            // The table is the overlay's own: its targets are 0x1DC9F84 + 16 n, each calling the n-th draw.
-            uint32_t n2 = (n - AddressOf(MainDungeonMap, parts[43].subOffsets[1].y).address) / 16u;
-            if (n >= 0x1dc9f84 && n2 < 10 && !((n - AddressOf(MainDungeonMap, parts[43].subOffsets[1].y).address) % 16u))
-                callAt<void>(uint32_t(kDraws0[int(n2)]), act);
+            callAt<void>(uint32_t(kDraws[act]), act);
         }
         if (titleScript().act != 9)
         {
@@ -219,7 +212,7 @@ namespace dc::game
         if (step == 111)
             frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
         else
-            frame2 = CFrame_SearchFrame(opChara(g_machine.ram, 11).rootFrame, 0x1ddfe10 /* "atrp" */);
+            frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, 0x1ddfe10 /* "atrp" */);
         CFrame_GetLWMatrix(frame2, lWMatrix);
         int step2 = opScript().step;
         if (step2 != 113)
@@ -251,13 +244,9 @@ namespace dc::game
             w.rollLightAngle = rollLightAngle;
             if (rollLightAngle > 3.14f)
                 w.rollLightAngle -= 6.28f;
-            uint64_t dpmul2 = dpmul(0x4039000000000000, sin(fptodp(w.rollLightAngle)));
-            uint64_t dpadd2 = dpadd(fptodp(lWMatrix->m30), dpmul2);
-            direction->x = dptofp(dpsub(dpadd2, fptodp(*at2)));
-            direction->y = dptofp(dpadd(0x4014000000000000, fptodp(lWMatrix->m31)));
-            uint64_t dpmul3 = dpmul(0x4039000000000000, cos(fptodp(w.rollLightAngle)));
-            uint64_t dpadd3 = dpadd(fptodp(lWMatrix->m32), dpmul3);
-            direction->z = dptofp(dpsub(dpadd3, fptodp(at2[2])));
+            direction->x = Float(lWMatrix->m30 + 25.0 * sin(w.rollLightAngle) - *at2);
+            direction->y = Float(5.0 + Double(lWMatrix->m31));
+            direction->z = Float(lWMatrix->m32 + 25.0 * cos(w.rollLightAngle) - at2[2]);
             sceVu0Normalize(direction, direction);
             sceVu0CopyMatrix(light2, light);
             sceVu0CopyMatrix(color2, lightcolor);
@@ -324,7 +313,7 @@ namespace dc::game
         *gsAlphaReg.as<uint8_t>() = (*gsAlphaReg.as<uint8_t>() & -193) | 64;
         setAlphaFlag(0, gsAlphaReg);
         CTextureManager_ReloadTexture(TexManager, 0, 4);
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(opChara(g_machine.ram, 11).rootFrame, 0x1ddfe10 /* "atrp" */);
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, 0x1ddfe10 /* "atrp" */);
         if (frame2)
         {
             CFrame_GetLWMatrix(frame2, matrix);

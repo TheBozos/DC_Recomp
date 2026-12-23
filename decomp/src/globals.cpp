@@ -181,42 +181,35 @@ namespace dc::game
             f = -1.0f * y2;
         else
             f = y2;
-        uint64_t fptodp2 = fptodp(f);
-        if (game_dpfle(fptodp2, 0x400921fb54442d18))
+        if (Double(f) <= 3.141592653589793)
         {
-            uint64_t fptodp3 = fptodp(f);
-            if (game_dpfle(fptodp3, 0x3fd0c152382d7365))
+            if (Double(f) <= 0.2617993877991494)
                 y2 = 0.0f;
         }
         else
         {
-            uint64_t fptodp3 = fptodp(dptofp(dpsub(0x401921fb54442d18, fptodp(f))));
-            if (game_dpfle(fptodp3, 0x3fd0c152382d7365))
+            if (Double(Float(6.283185307179586 - Double(f))) <= 0.2617993877991494)
                 y2 = 0.0f;
         }
         if (y2 > 0.0f)
         {
-            uint64_t fptodp3 = fptodp(y2);
-            if (game_dpfle(fptodp3, 0x400921fb54442d18))
+            if (Double(y2) <= 3.141592653589793)
                 unitRotationFrame->rotation.y += 0.2617994f;
             else
                 unitRotationFrame->rotation.y -= 0.2617994f;
         }
         if (y2 < 0.0f)
         {
-            uint64_t fptodp3 = fptodp(y2);
-            if (game_dpfge(fptodp3, 0xc00921fb54442d18ull))
+            if (Double(y2) >= -3.141592653589793)
                 unitRotationFrame->rotation.y -= 0.2617994f;
             else
                 unitRotationFrame->rotation.y += 0.2617994f;
         }
         if (0.0f == y2)
             unitRotationFrame->rotation.y = y;
-        uint64_t fptodp3 = fptodp(unitRotationFrame->rotation.y);
-        if (game_dpfle(fptodp3, 0xc00921fb54442d18ull))
+        if (Double(unitRotationFrame->rotation.y) <= -3.141592653589793)
             unitRotationFrame->rotation.y += 6.2831855f;
-        uint64_t fptodp4 = fptodp(unitRotationFrame->rotation.y);
-        if (game_dpfge(fptodp4, 0x400921fb54442d18))
+        if (Double(unitRotationFrame->rotation.y) >= 3.141592653589793)
             unitRotationFrame->rotation.y -= 6.2831855f;
         return unitRotationFrame->rotation.y;
     }
@@ -233,26 +226,10 @@ namespace dc::game
             return;
         strcpy(now_binfile, binfile[a0]);
         int address = overlayLoadAddress().address;
-        int i = 0x251b00 /* "cdrom0:\\" */;
-        int i2 = bytes2.address;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            Quad quad2 = *Pointer<Quad>(i + 16);
-            i += 32;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            *Pointer<Quad>(i2 + 16) = quad2;
-            i2 += 32;
-            if (i3 <= 0)
-            {
-                strcat(bytes2, binfile[a0]);
-                strcat(bytes2, 0x299218 /* ";1" */);
-                mwLoadOverlay(bytes2.address, address);
-                return;
-            }
-        } while (turn(true));
+        copyBlock(bytes2, 0x251b00 /* "cdrom0:\\" */, 128, 32);
+        strcat(bytes2, binfile[a0]);
+        strcat(bytes2, 0x299218 /* ";1" */);
+        mwLoadOverlay(bytes2.address, address);
     }
 
     // LoadSndTxt(): it calls CSound::LoadSeInf, CSound::LoadSqInf, SndInitSeTable.

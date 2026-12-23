@@ -188,8 +188,7 @@ namespace dc::game
         }
         if (CGamePad_Down(GamePad, 32))
         {
-            int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
-            if (codes == 140)
+            if (DebugInfoCode->codes[int(w.debugInfoPage)] == 140)
             {
                 w.debugStatus.page = 0;
                 CGamePad_AutoRepeatOff(GamePad);
@@ -210,31 +209,22 @@ namespace dc::game
                     nowDngMap->events[event2].kind = -1;
                     nowDngMap->events[event2].word2C = 0;
                 }
-                for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
+                for (int chest = 0; turn(chest < 24); chest++)
                 {
-                    nowDngMap->treasureBoxes[treasureBoxe].used = 0;
-                    nowDngMap->treasureBoxes[treasureBoxe].angle = 0.0f;
-                    nowDngMap->treasureBoxes[treasureBoxe].itemTrap = 0;
+                    nowDngMap->treasureBoxes[chest].used = 0;
+                    nowDngMap->treasureBoxes[chest].angle = 0.0f;
+                    nowDngMap->treasureBoxes[chest].itemTrap = 0;
                 }
                 nowDngMap->treasureBoxCount = 0;
                 for (int atlaBall = 0; turn(atlaBall < 8); atlaBall++)
                     nowDngMap->atlaBalls[atlaBall].active = 0;
                 nowDngMap->atlaBallCount = 0;
-                int roomLink = 0;
-                for (;;)
-                {
-                    if (roomLink >= 4)
-                    {
-                        Pointer<DngMap> nowDngMap2 = w.nowDngMap;
-                        CDungeonEventMan_SetupEvent(w.dunEventMan, nowDngMap2, nowDngMap2->mapNumber);
-                        return 140;
-                    }
-                    loopTurned();
+                for (int roomLink = 0; turn(roomLink < 4); roomLink++)
                     nowDngMap->roomLinks[roomLink].boxSet = 0;
-                    roomLink++;
-                }
+                CDungeonEventMan_SetupEvent(w.dunEventMan, w.nowDngMap, w.nowDngMap->mapNumber);
+                return 140;
             }
-            switch (codes)
+            switch (DebugInfoCode->codes[int(w.debugInfoPage)])
             {
             case 40:
                 w.debugStatus.page = 0;
@@ -288,11 +278,10 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 4096))
             {
-                int debugInfoPage = w.debugInfoPage;
-                if (!debugInfoPage)
+                if (!w.debugInfoPage)
                     w.debugInfoPage = code - 1;
                 else
-                    w.debugInfoPage = debugInfoPage - 1;
+                    w.debugInfoPage = w.debugInfoPage - 1;
             }
             if (CGamePad_Down(GamePad, 8192))
             {
@@ -319,10 +308,9 @@ namespace dc::game
                 case 41:
                 {
                     w.debugStatus.setting24++;
-                    int setting24 = w.debugStatus.setting24;
-                    if (setting24 != -1)
+                    if (w.debugStatus.setting24 != -1)
                     {
-                        SndBgmLoad(setting24 * 10 + 100);
+                        SndBgmLoad(w.debugStatus.setting24 * 10 + 100);
                         SndBgmPlay(0);
                     }
                     else
@@ -346,9 +334,8 @@ namespace dc::game
                     break;
                 case 100:
                 {
-                    int setting38 = w.debugStatus.setting38;
-                    if (setting38 < 4)
-                        w.debugStatus.setting38 = setting38 + 1;
+                    if (w.debugStatus.setting38 < 4)
+                        w.debugStatus.setting38 = w.debugStatus.setting38 + 1;
                     else
                         w.debugStatus.setting38 = 0;
                     break;
@@ -361,11 +348,10 @@ namespace dc::game
                     break;
                 case 120:
                 {
-                    int setting44 = w.debugStatus.setting44;
-                    if (setting44 == 5)
+                    if (w.debugStatus.setting44 == 5)
                         w.debugStatus.setting44 = 0;
                     else
-                        w.debugStatus.setting44 = setting44 + 1;
+                        w.debugStatus.setting44 = w.debugStatus.setting44 + 1;
                     break;
                 }
                 case 130:
@@ -373,20 +359,18 @@ namespace dc::game
                     break;
                 case 140:
                 {
-                    int setting4C = w.debugStatus.setting4C;
-                    if (setting4C >= 5)
+                    if (w.debugStatus.setting4C >= 5)
                         w.debugStatus.setting4C = 0;
                     else
-                        w.debugStatus.setting4C = setting4C + 1;
+                        w.debugStatus.setting4C = w.debugStatus.setting4C + 1;
                     break;
                 }
                 case 150:
                 {
-                    int setting50 = w.debugStatus.setting50;
-                    if (setting50 == 2)
+                    if (w.debugStatus.setting50 == 2)
                         w.debugStatus.setting50 = 0;
                     else
-                        w.debugStatus.setting50 = setting50 + 1;
+                        w.debugStatus.setting50 = w.debugStatus.setting50 + 1;
                     break;
                 }
                 }
@@ -415,13 +399,11 @@ namespace dc::game
                     break;
                 case 41:
                 {
-                    int setting24 = w.debugStatus.setting24;
-                    if (setting24 >= 0)
-                        w.debugStatus.setting24 = setting24 - 1;
-                    int setting242 = w.debugStatus.setting24;
-                    if (setting242 != -1)
+                    if (w.debugStatus.setting24 >= 0)
+                        w.debugStatus.setting24 = w.debugStatus.setting24 - 1;
+                    if (w.debugStatus.setting24 != -1)
                     {
-                        SndBgmLoad(setting242 * 10 + 100);
+                        SndBgmLoad(w.debugStatus.setting24 * 10 + 100);
                         SndBgmPlay(0);
                     }
                     else
@@ -442,16 +424,14 @@ namespace dc::game
                     break;
                 case 90:
                 {
-                    int setting2C = w.debugStatus.setting2C;
-                    if (setting2C > 0)
-                        w.debugStatus.setting2C = setting2C - 1;
+                    if (w.debugStatus.setting2C > 0)
+                        w.debugStatus.setting2C = w.debugStatus.setting2C - 1;
                     break;
                 }
                 case 100:
                 {
-                    int setting38 = w.debugStatus.setting38;
-                    if (setting38 > 0)
-                        w.debugStatus.setting38 = setting38 - 1;
+                    if (w.debugStatus.setting38 > 0)
+                        w.debugStatus.setting38 = w.debugStatus.setting38 - 1;
                     else
                         w.debugStatus.setting38 = 4;
                     break;
@@ -464,11 +444,10 @@ namespace dc::game
                     break;
                 case 120:
                 {
-                    int setting44 = w.debugStatus.setting44;
-                    if (!setting44)
+                    if (!w.debugStatus.setting44)
                         w.debugStatus.setting44 = 5;
                     else
-                        w.debugStatus.setting44 = setting44 - 1;
+                        w.debugStatus.setting44 = w.debugStatus.setting44 - 1;
                     break;
                 }
                 case 130:
@@ -476,20 +455,18 @@ namespace dc::game
                     break;
                 case 140:
                 {
-                    int setting4C = w.debugStatus.setting4C;
-                    if (setting4C <= 0)
+                    if (w.debugStatus.setting4C <= 0)
                         w.debugStatus.setting4C = 5;
                     else
-                        w.debugStatus.setting4C = setting4C - 1;
+                        w.debugStatus.setting4C = w.debugStatus.setting4C - 1;
                     break;
                 }
                 case 150:
                 {
-                    int setting50 = w.debugStatus.setting50;
-                    if (!setting50)
+                    if (!w.debugStatus.setting50)
                         w.debugStatus.setting50 = 2;
                     else
-                        w.debugStatus.setting50 = setting50 - 1;
+                        w.debugStatus.setting50 = w.debugStatus.setting50 - 1;
                     break;
                 }
                 }
@@ -500,27 +477,24 @@ namespace dc::game
                 {
                 case 90:
                 {
-                    int setting2C = w.debugStatus.setting2C;
-                    if (setting2C > 0)
-                        w.debugStatus.setting2C = setting2C - 10;
+                    if (w.debugStatus.setting2C > 0)
+                        w.debugStatus.setting2C = w.debugStatus.setting2C - 10;
                     if (w.debugStatus.setting2C < 0)
                         w.debugStatus.setting2C = 0;
                     break;
                 }
                 case 100:
                 {
-                    int setting3C = w.debugStatus.setting3C;
-                    if (setting3C > 0)
-                        w.debugStatus.setting3C = setting3C - 1;
+                    if (w.debugStatus.setting3C > 0)
+                        w.debugStatus.setting3C = w.debugStatus.setting3C - 1;
                     else
                         w.debugStatus.setting3C = 16;
                     break;
                 }
                 case 130:
                 {
-                    int setting48 = w.debugStatus.setting48;
-                    if (setting48 > 0)
-                        w.debugStatus.setting48 = setting48 - 10;
+                    if (w.debugStatus.setting48 > 0)
+                        w.debugStatus.setting48 = w.debugStatus.setting48 - 10;
                     if (w.debugStatus.setting48 < 0)
                         w.debugStatus.setting48 = 0;
                     break;
@@ -536,9 +510,8 @@ namespace dc::game
                     break;
                 case 100:
                 {
-                    int setting3C = w.debugStatus.setting3C;
-                    if (setting3C < 16)
-                        w.debugStatus.setting3C = setting3C + 1;
+                    if (w.debugStatus.setting3C < 16)
+                        w.debugStatus.setting3C = w.debugStatus.setting3C + 1;
                     else
                         w.debugStatus.setting3C = 0;
                     break;
@@ -557,7 +530,7 @@ namespace dc::game
     {
         Frame<0x170> frame;
         Pointer<DebugInfoDrawFrame> debugInfoDrawFrame(frame + 0x0);
-        Pointer<uint32_t> values(frame + 0x0);
+        Pointer<Float> values(frame + 0x0);
         Pointer<FVector> dataSlotPos(frame + 0xb0);
         Pointer<FVector> rotation(frame + 0xc0);
         Pointer<FVector> pos(frame + 0xd0);
@@ -568,13 +541,13 @@ namespace dc::game
         {
             if (w.debugStatus.setting10)
             {
-                dbgMsg().textLen = sprintf(AddressOf(DbgMsg, gap01C[0]), 0x29b950 /* " ---Infomation---\n" */);
-                sceVu0CopyVector(dataSlotPos, AddressOf(CharaMain, posX));
+                dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), 0x29b950 /* " ---Infomation---\n" */);
+                sceVu0CopyVector(dataSlotPos, AddressOf(CharaMain, position));
                 CObject_GetRotation2(CharaMain, rotation);
                 CCamera_GetPos(w.dunCamera, pos);
                 CCamera_GetRef(w.dunCamera, ref);
-                values[42] = CCameraFollow_GetAngle(w.dunCamera).bits;
-                values[43] = CCameraFollow_GetDistance(w.dunCamera).bits;
+                values[42] = CCameraFollow_GetAngle(w.dunCamera);
+                values[43] = CCameraFollow_GetDistance(w.dunCamera);
                 Float height = CCameraFollow_GetHeight(w.dunCamera);
                 Float x = dataSlotPos->x;
                 int n = fptosi((x - 80.0f) / 160.0f);
@@ -583,66 +556,41 @@ namespace dc::game
                 Float z = dataSlotPos->z;
                 int n3 = fptosi((z - 80.0f) / 160.0f);
                 Float f = Float(n3 * 160);
-                Float f2 = Float(n2);
-                Float x2 = pos->x - f2 - 160.0f;
+                Float x2 = pos->x - Float(n2) - 160.0f;
                 Float y2 = pos->y;
                 Float z2 = pos->z - f - 160.0f;
-                Float x3 = ref->x - f2 - 160.0f;
+                Float x3 = ref->x - Float(n2) - 160.0f;
                 Float y3 = ref->y;
                 Float z3 = ref->z - f - 160.0f;
-                int fptodp2 = fptodp(x);
-                int fptodp3 = fptodp(y);
-                int fptodp4 = fptodp(z);
-                int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b970 /* "gpos %.2f/ %.2f/ %.2f\n" */, fptodp2, fptodp3, fptodp4);
+                int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b970 /* "gpos %.2f/ %.2f/ %.2f\n" */, Double(x), Double(y), Double(z));
                 dbgMsg().textLen += sprintf2;
-                int fptodp5 = fptodp(x - Float(n2) - 160.0f);
-                int fptodp6 = fptodp(y);
-                int fptodp7 = fptodp(z - f - 160.0f);
-                int sprintf3 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */, fptodp5, fptodp6, fptodp7);
+                int sprintf3 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */, Double(x - Float(n2) - 160.0f), Double(y), Double(z - f - 160.0f));
                 dbgMsg().textLen += sprintf3;
-                int fptodp8 = fptodp(rotation->x);
-                int fptodp9 = fptodp(rotation->y);
-                int fptodp10 = fptodp(rotation->z);
-                int sprintf4 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */, fptodp8, fptodp9, fptodp10);
+                int sprintf4 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */, Double(rotation->x), Double(rotation->y), Double(rotation->z));
                 dbgMsg().textLen += sprintf4;
-                int sprintf5 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29b9c8 /* "CAM\n" */);
+                int sprintf5 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29b9c8 /* "CAM\n" */);
                 dbgMsg().textLen += sprintf5;
-                int fptodp11 = fptodp(pos->x);
-                int fptodp12 = fptodp(pos->y);
-                int fptodp13 = fptodp(pos->z);
-                int sprintf6 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */, fptodp11, fptodp12, fptodp13);
+                int sprintf6 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */, Double(pos->x), Double(pos->y), Double(pos->z));
                 dbgMsg().textLen += sprintf6;
-                int fptodp14 = fptodp(ref->x);
-                int fptodp15 = fptodp(ref->y);
-                int fptodp16 = fptodp(ref->z);
-                int sprintf7 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */, fptodp14, fptodp15, fptodp16);
+                int sprintf7 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */, Double(ref->x), Double(ref->y), Double(ref->z));
                 dbgMsg().textLen += sprintf7;
-                int fptodp17 = fptodp(x2);
-                int fptodp18 = fptodp(y2);
-                int fptodp19 = fptodp(z2);
-                int sprintf8 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */, fptodp17, fptodp18, fptodp19);
+                int sprintf8 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */, Double(x2), Double(y2), Double(z2));
                 dbgMsg().textLen += sprintf8;
-                int fptodp20 = fptodp(x3);
-                int fptodp21 = fptodp(y3);
-                int fptodp22 = fptodp(z3);
-                int sprintf9 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */, fptodp20, fptodp21, fptodp22);
+                int sprintf9 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */, Double(x3), Double(y3), Double(z3));
                 dbgMsg().textLen += sprintf9;
-                int fptodp23 = fptodp(asFloat(values[42]));
-                int sprintf10 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba48 /* "Angle = %.3f\n" */, fptodp23);
+                int sprintf10 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba48 /* "Angle = %.3f\n" */, Double(values[42]));
                 dbgMsg().textLen += sprintf10;
-                int fptodp24 = fptodp(asFloat(values[43]));
-                int sprintf11 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba58 /* "Dist = %.3f\n" */, fptodp24);
+                int sprintf11 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba58 /* "Dist = %.3f\n" */, Double(values[43]));
                 dbgMsg().textLen += sprintf11;
-                int fptodp25 = fptodp(height);
-                int sprintf12 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba68 /* "Height = %.3f\n" */, fptodp25);
+                int sprintf12 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba68 /* "Height = %.3f\n" */, Double(height));
                 dbgMsg().textLen += sprintf12;
-                int sprintf13 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba80 /* "RANDOM MAP CODE = %d\n" */, w.nowDngMap->randomSeed);
+                int sprintf13 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba80 /* "RANDOM MAP CODE = %d\n" */, w.nowDngMap->randomSeed);
                 dbgMsg().textLen += sprintf13;
-                int sprintf14 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29baa0 /* "WeaponList Ver 2000/%d\n" */, *VERSION_VOL);
+                int sprintf14 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29baa0 /* "WeaponList Ver 2000/%d\n" */, *VERSION_VOL);
                 dbgMsg().textLen += sprintf14;
                 CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, dataSlotPos);
                 int dataNum = CDungeonEventMan_GetDataNum(w.dunEventMan);
-                int sprintf15 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29bab8 /* "EventID = %d\n" */, dataNum);
+                int sprintf15 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bab8 /* "EventID = %d\n" */, dataNum);
                 dbgMsg().textLen += sprintf15;
                 MGFillBox(Rect(512, 640, 4096, 1792), 8, 8, 8, 96);
                 CDebugFont_Draw(DbgMsg);
@@ -650,7 +598,7 @@ namespace dc::game
         }
         else
         {
-            dbgMsg().textLen = sprintf(AddressOf(DbgMsg, gap01C[0]), 0x29bac8);
+            dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), 0x29bac8);
             copyBytes(AddressOf(debugInfoDrawFrame, switchNames[0]), 0x2a1fa8, 16);
             uint64_t names45 = debugSetting44Names().names45;
             copyBytes(AddressOf(debugInfoDrawFrame, setting44Names[0]), 0x26b160, 16);
@@ -662,119 +610,118 @@ namespace dc::game
             {
                 if (w.debugInfoPage == code)
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29bad0);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bad0);
                     dbgMsg().textLen += sprintf2;
                 }
                 else
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29bad8);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bad8);
                     dbgMsg().textLen += sprintf2;
                 }
                 switch (int(DebugInfoCode->codes[code]))
                 {
                 case 0:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code]);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 10:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 20:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 30:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 40:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting20);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting20);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 41:
                 {
-                    int setting24 = w.debugStatus.setting24;
-                    if (setting24 == -1)
+                    if (w.debugStatus.setting24 == -1)
                     {
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], 0x29b8c8 /* "OFF" */);
+                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], 0x29b8c8 /* "OFF" */);
                         dbgMsg().textLen += sprintf2;
                     }
                     else
                     {
-                        sprintf(bytes, 0x29bae0 /* "%d" */, setting24 + 1);
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], bytes);
+                        sprintf(bytes, 0x29bae0 /* "%d" */, w.debugStatus.setting24 + 1);
+                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], bytes);
                         dbgMsg().textLen += sprintf2;
                     }
                     break;
                 }
                 case 50:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 70:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 80:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code]);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 90:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting2C);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting2C);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 100:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting38, w.debugStatus.setting3C);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting38, w.debugStatus.setting3C);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 110:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 120:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 130:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting48);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting48);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 140:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting4C);
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], w.debugStatus.setting4C);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }
                 case 150:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
+                    int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), DebugInfoMsg[code], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
                     dbgMsg().textLen += sprintf2;
                     break;
                 }

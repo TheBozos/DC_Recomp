@@ -32,9 +32,7 @@ namespace dc::game
         Pointer<int16_t> values(frame + 0x90);
         Pointer<uint8_t> bytes(frame + 0x9c);
         World &w = world();
-        int n = *Pointer<uint8_t>(0x2a20b2);
-        *bytes.as<uint16_t>() = *Pointer<int16_t>(0x2a20b0);
-        bytes[2] = n;
+        copyBytes(bytes, 0x2a20b0 /* 0, 0, 0 */, 3);
         Pointer<UseItemData> itemData = GetItemData(item);
         if (!itemData)
             return;

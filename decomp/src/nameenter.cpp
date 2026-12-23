@@ -33,8 +33,7 @@ namespace dc::game
         w.nameSelect.chara = chara2;
         w.nameSelect.focus = 4;
         w.nameSelect.cursor = 0;
-        int lang = w.nameSelect.lang;
-        if (lang != 1 && !lang)
+        if (w.nameSelect.lang != 1 && !w.nameSelect.lang)
             w.nameSelect.table = 0;
         else
             w.nameSelect.table = 2;
@@ -71,8 +70,7 @@ namespace dc::game
         for (int i = 0; turn(i < 10); i++)
         {
             Pointer<CTexture> nameTextureInfo = GetNameTextureInfo(values, w.nameEnterName->text[i], out, out2);
-            int y2 = *out2;
-            *intRect2 = {*out, y2, 22, 22};
+            *intRect2 = {*out, *out2, 22, 22};
             *intRect = {x, y, 22, 22};
             int n = a3 & 255;
             DrawMenu2DSprite2(nameTextureInfo, intRect, intRect2, n, n, n, alpha);
@@ -109,10 +107,8 @@ namespace dc::game
         copyBytes(AddressOf(drawNameRegiWakuFrame, texCorners[0]), 0x2959e0, 16);
         for (int i = 0; turn(i < 4); i++)
         {
-            int texCorners = drawNameRegiWakuFrame->texCorners[i * 2 + 1];
-            *intRect2 = {drawNameRegiWakuFrame->texCorners[i * 2], texCorners, 16, 16};
-            int corners = drawNameRegiWakuFrame->corners[i * 2 + 1];
-            *intRect = {drawNameRegiWakuFrame->corners[i * 2], corners, 12, 12};
+            *intRect2 = {drawNameRegiWakuFrame->texCorners[i * 2], drawNameRegiWakuFrame->texCorners[i * 2 + 1], 16, 16};
+            *intRect = {drawNameRegiWakuFrame->corners[i * 2], drawNameRegiWakuFrame->corners[i * 2 + 1], 12, 12};
             int n = a3 & 255;
             DrawMenu2DSprite2(w.nameTexture0, intRect, intRect2, n, n, n, alpha);
         }
@@ -122,7 +118,7 @@ namespace dc::game
     DC_FUNCTION(0x238a70, "DrawCharaNameUp__Fiiii", void, DrawCharaNameUp, (int a0, int a1, int a2, int alpha))
     {
         Frame<0x190> frame;
-        Pointer<uint32_t> values(frame + 0x90);
+        Pointer<Float> values(frame + 0x90);
         Pointer<IntRect> intRect(frame + 0xb0);
         Pointer<IntRect> intRect2(frame + 0xc0);
         Pointer<IntRect> intRect3(frame + 0xf0);
@@ -166,8 +162,8 @@ namespace dc::game
         Float width6 = nameCharWidths().width6;
         copyBytes(values, 2710000, 16);
         *Pointer<uint64_t>(values.address + 16) = widths45;
-        values[6] = width6.bits;
-        atoraNameMes().lines[0].x = fptosi(290.0f - asFloat(values[w.nameSelect.lang]) * (Float(mesLen_system) / 2.0f));
+        values[6] = width6;
+        atoraNameMes().lines[0].x = fptosi(290.0f - values[w.nameSelect.lang] * (Float(mesLen_system) / 2.0f));
         atoraNameMes().lines[0].y = 82;
         atoraNameMes().alpha = alpha;
         ClsMes_Step(AtoraNameMes);
@@ -264,9 +260,7 @@ namespace dc::game
         if (w.nameSelect.state == 6)
         {
             int x2 = x + drawNameTempleteFrame->columnX[lang * 11 + lastCursor];
-            int n2 = lastCursor / 6;
-            int n3 = n2 * 9;
-            int y2 = y + 6 + n3 * 3;
+            int y2 = y + 6 + ((lastCursor / 6) * 9) * 3;
             int x3 = 0;
             int i;
             int y3;
@@ -280,11 +274,8 @@ namespace dc::game
                 i = 6;
                 y3 = 352;
             }
-            while (turn(i < lastCursor))
-            {
+            for (; turn(i < lastCursor); i++)
                 x3 += drawNameTempleteFrame->columnW[lang * 11 + i];
-                i++;
-            }
             if (lastCursor == 5)
             {
                 y2 += 4;
@@ -298,17 +289,13 @@ namespace dc::game
         }
         drawNameTempleteFrame->tableOffset = table << 1;
         int x2 = x + Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnX[lang * 11];
-        int y2 = y + 6;
         int i = 0;
         int x3 = 0;
-        while (turn(i < table))
-        {
+        for (; turn(i < table); i++)
             x3 += drawNameTempleteFrame->columnW[lang * 11 + i];
-            i++;
-        }
         int columnW = Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnW[lang * 11];
         *intRect8 = {x3, 328, columnW, 24};
-        *intRect7 = {x2, y2, columnW, 24};
+        *intRect7 = {x2, y + 6, columnW, 24};
         int n2 = a2 & 255;
         DrawMenu2DSprite2(w.nameTexture0, intRect7, intRect8, n2, n2, n2, alpha);
         int n3 = x + 56;
@@ -330,9 +317,7 @@ namespace dc::game
                     i2 += 2;
                 if (counts >= 20)
                     i2 = counts + 23;
-                int n5 = i2 % 10;
-                int n6 = i2 / 10;
-                *intRect12 = {n5 * 22, n6 * 22 + 110, 22, 23};
+                *intRect12 = {(i2 % 10) * 22, (i2 / 10) * 22 + 110, 22, 23};
                 *intRect11 = {x4, y3, 22, 22};
                 int n7 = a2 & 255;
                 DrawMenu2DSprite2(w.nameTexture3, intRect11, intRect12, n7, n7, n7, alpha);
@@ -350,14 +335,11 @@ namespace dc::game
             int x4 = n3 - 14;
             for (int counts = 0; turn(counts < drawNameTempleteFrame->counts[2]); counts++)
             {
-                int n5 = counts % 10;
-                int x5 = n5 * 22;
-                int n6 = counts / 10;
-                int y4 = n6 * 22;
+                int x5 = (counts % 10) * 22;
+                int y4 = (counts / 10) * 22;
                 if (counts >= 52)
                 {
-                    int n7 = counts - 52;
-                    x5 = n7 * 22;
+                    x5 = (counts - 52) * 22;
                     y4 = 176;
                 }
                 *intRect2 = {x5, y4, 22, 23};
@@ -395,9 +377,7 @@ namespace dc::game
         int x4 = n3 - 8;
         for (int counts = 0; turn(counts < Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->counts[0]); counts++)
         {
-            int n5 = counts % 10;
-            int n6 = counts / 10;
-            *intRect = {n5 * 22, n6 * 22, 22, 23};
+            *intRect = {(counts % 10) * 22, (counts / 10) * 22, 22, 23};
             DrawMenu2DSprite2(drawNameTempleteFrame->texture, Rect(x4 + 1, y3 + 1, 22, 22), intRect, 0, 0, 0, (alpha * 80) >> 7);
             *intRect9 = {x4, y3, 22, 22};
             int n7 = a2 & 255;
@@ -546,8 +526,7 @@ namespace dc::game
         int n = 128;
         if (world().nameSelect.state == 1)
         {
-            int frames = world().nameSelect.frames;
-            alpha = frames * 5;
+            alpha = world().nameSelect.frames * 5;
             if (alpha >= 129)
             {
                 alpha = 128;
@@ -708,8 +687,7 @@ namespace dc::game
         {
         case 1:
         {
-            int frames = world().nameSelect.frames;
-            int stepFrames = 128 - frames * 6;
+            int stepFrames = 128 - world().nameSelect.frames * 6;
             if (stepFrames < 0)
                 stepFrames = 0;
             if (!world().nameSelect.chara)
@@ -722,8 +700,7 @@ namespace dc::game
             [[fallthrough]];
         case 2:
         {
-            int frames = world().nameSelect.frames;
-            int frames2 = frames * 3;
+            int frames2 = world().nameSelect.frames * 3;
             if (frames2 >= 129)
                 frames2 = 128;
             AllFadeForMenu(frames2);
@@ -740,8 +717,8 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<uint32_t> values(frame + 0x80);
-        Pointer<uint32_t> values2(frame + 0x90);
-        Pointer<uint32_t> values3(frame + 0xb0);
+        Pointer<Float> values2(frame + 0x90);
+        Pointer<Float> values3(frame + 0xb0);
         World &w = world();
         if (!w.nameSelect.drawn)
             return 0;
@@ -767,8 +744,7 @@ namespace dc::game
         int length = w.nameSelect.length;
         int cursor2 = -1;
         int mesId = -1;
-        int focus = w.nameSelect.focus;
-        switch (focus)
+        switch (w.nameSelect.focus)
         {
         case 4:
             if (w.nameSelect.table >= 2)
@@ -778,21 +754,19 @@ namespace dc::game
                 int n = -1;
                 if (CGamePad_Down(GamePad, 4096))
                 {
-                    int row2 = w.nameSelect.row;
-                    if (row2 == 1)
+                    if (w.nameSelect.row == 1)
                     {
                         w.nameSelect.row = 0;
                         w.nameSelect.focus = 5;
                         w.nameSelect.cursor = 5;
                     }
                     else
-                        w.nameSelect.row = row2 - 1;
+                        w.nameSelect.row = w.nameSelect.row - 1;
                 }
                 else if (CGamePad_Down(GamePad, 16384))
                 {
-                    int row2 = w.nameSelect.row;
-                    if (row2 < 6)
-                        w.nameSelect.row = row2 + 1;
+                    if (w.nameSelect.row < 6)
+                        w.nameSelect.row = w.nameSelect.row + 1;
                 }
                 else if (CGamePad_Down(GamePad, 32768))
                     n = 1;
@@ -800,8 +774,7 @@ namespace dc::game
                     n = 0;
                 if (n != -1)
                 {
-                    int row2 = w.nameSelect.row - 1;
-                    w.nameSelect.cursor = row2 * 10 + n * 9;
+                    w.nameSelect.cursor = (w.nameSelect.row - 1) * 10 + n * 9;
                     w.nameSelect.row = 0;
                 }
             }
@@ -837,13 +810,12 @@ namespace dc::game
                 }
                 else if (CGamePad_Down(GamePad, 8192))
                 {
-                    int cursor3 = w.nameSelect.cursor;
-                    if (table - 1 != cursor3 % table)
+                    if (table - 1 != w.nameSelect.cursor % table)
                         w.nameSelect.cursor++;
                     else if (w.nameSelect.table >= 2)
                         w.nameSelect.cursor -= table - 1;
                     else
-                        w.nameSelect.row = cursor3 / table + 1;
+                        w.nameSelect.row = w.nameSelect.cursor / table + 1;
                 }
                 else if (CGamePad_Down(GamePad, 4096))
                 {
@@ -872,7 +844,7 @@ namespace dc::game
         {
             Float word08 = asFloat(nameEnterKeyInit().word08);
             copyBytes(values3, 0x295b18, 8);
-            values3[2] = word08.bits;
+            values3[2] = word08;
             if (CGamePad_Down(GamePad, 4096))
             {
                 if (lang != 1 && !lang)
@@ -1007,11 +979,10 @@ namespace dc::game
             {
                 if (lang != 1 && !lang)
                 {
-                    int cursor3 = w.nameSelect.cursor;
-                    if (cursor3 != 10)
+                    if (w.nameSelect.cursor != 10)
                     {
-                        if (cursor3 != 5)
-                            w.nameSelect.cursor = cursor3 + 1;
+                        if (w.nameSelect.cursor != 5)
+                            w.nameSelect.cursor = w.nameSelect.cursor + 1;
                         else if (!w.nameEnterKana)
                             w.nameSelect.cursor = 0;
                         else
@@ -1022,11 +993,10 @@ namespace dc::game
                 }
                 else
                 {
-                    int cursor3 = w.nameSelect.cursor;
-                    if (cursor3 != 10)
+                    if (w.nameSelect.cursor != 10)
                     {
-                        if (cursor3 != 5)
-                            w.nameSelect.cursor = cursor3 + 1;
+                        if (w.nameSelect.cursor != 5)
+                            w.nameSelect.cursor = w.nameSelect.cursor + 1;
                         else if (!w.nameEnterKana)
                             w.nameSelect.cursor = 2;
                         else
@@ -1041,10 +1011,9 @@ namespace dc::game
             else if (CGamePad_Down(GamePad, 64))
             {
                 w.nameSelect.lastCursor = w.nameSelect.cursor;
-                int cursor3 = w.nameSelect.cursor;
-                if (cursor3 < 4)
+                if (w.nameSelect.cursor < 4)
                 {
-                    if (w.nameSelect.table != cursor3)
+                    if (w.nameSelect.table != w.nameSelect.cursor)
                         w.nameSelect.table = w.nameSelect.cursor;
                 }
                 else
@@ -1055,7 +1024,7 @@ namespace dc::game
                     Float scale = nameEnterSelInit().scale;
                     copyBytes(values2, 0x295b30, 16);
                     *Pointer<uint64_t>(values2.address + 16) = pair;
-                    values2[6] = scale.bits;
+                    values2[6] = scale;
                     cursor2 = values[w.nameSelect.cursor];
                 }
             }
@@ -1071,9 +1040,9 @@ namespace dc::game
             break;
         case 7:
         case 8:
-            if (focus == 7)
+            if (w.nameSelect.focus == 7)
                 mesId = 91;
-            if (focus == 8)
+            if (w.nameSelect.focus == 8)
                 mesId = 95;
             if (CGamePad_Down(GamePad, 64))
             {
@@ -1126,15 +1095,11 @@ namespace dc::game
                 }
                 for (int i2 = 0; turn(i2 < i); i2++)
                 {
-                    Pointer<SaveCharaName> nameEnterName = w.nameEnterName;
-                    if (!nameEnterName->text[i2])
-                        nameEnterName->text[i2] = 230;
+                    if (!w.nameEnterName->text[i2])
+                        w.nameEnterName->text[i2] = 230;
                 }
-                while (turn(i < 32))
-                {
+                for (; turn(i < 32); i++)
                     w.nameEnterName->text[i] = 0;
-                    i++;
-                }
                 break;
             }
             case 2:
@@ -1174,13 +1139,11 @@ namespace dc::game
                     int i;
                     if (n2 < 5)
                     {
-                        int n3 = cursor3 / 10;
-                        i = n2 + n3 * 5;
+                        i = n2 + (cursor3 / 10) * 5;
                     }
                     else
                     {
-                        int n3 = cursor3 / 10;
-                        i = n2 + 25 + n3 * 5;
+                        i = n2 + 25 + (cursor3 / 10) * 5;
                     }
                     if (i >= 36)
                     {
@@ -1221,43 +1184,38 @@ namespace dc::game
                     if (length2 >= 10)
                         length2--;
                     w.nameEnterName->text[length2] = i + n;
-                    int length3 = w.nameSelect.length;
-                    if (length3 < 10)
-                        w.nameSelect.length = length3 + 1;
+                    if (w.nameSelect.length < 10)
+                        w.nameSelect.length = w.nameSelect.length + 1;
                     break;
                 }
                 case 1:
                     if (length2 > 0)
                     {
-                        Pointer<SaveCharaName> nameEnterName = w.nameEnterName;
-                        int text = nameEnterName->text[length2 - 1];
+                        int text = w.nameEnterName->text[length2 - 1];
                         if ((text < 6 || text >= 21) && (text < 26 || text >= 31) && (text < 87 || text >= 102) && (text < 107 || text >= 112))
                         {
                             if (text == 3)
-                                *Pointer<uint16_t>(length2 * 2 + nameEnterName.address - 2) = 81;
+                                *Pointer<uint16_t>(length2 * 2 + w.nameEnterName.address - 2) = 81;
                         }
                         else
-                            *Pointer<uint16_t>(length2 * 2 + nameEnterName.address - 2) += 50;
+                            *Pointer<uint16_t>(length2 * 2 + w.nameEnterName.address - 2) += 50;
                     }
                     break;
                 case 2:
                     if (length2 > 0)
                     {
-                        Pointer<SaveCharaName> nameEnterName = w.nameEnterName;
-                        int text = nameEnterName->text[length2 - 1];
+                        int text = w.nameEnterName->text[length2 - 1];
                         if ((text >= 26 && text < 31) || (text >= 107 && text < 112))
-                            *Pointer<uint16_t>(length2 * 2 + nameEnterName.address - 2) += 45;
+                            *Pointer<uint16_t>(length2 * 2 + w.nameEnterName.address - 2) += 45;
                     }
                     break;
                 case 3:
                 {
-                    int n2 = 222 - n;
                     if (length2 >= 10)
                         length2--;
-                    w.nameEnterName->text[length2] = n2 + n;
-                    int length3 = w.nameSelect.length;
-                    if (length3 < 10)
-                        w.nameSelect.length = length3 + 1;
+                    w.nameEnterName->text[length2] = (222 - n) + n;
+                    if (w.nameSelect.length < 10)
+                        w.nameSelect.length = w.nameSelect.length + 1;
                     break;
                 }
                 default:
@@ -1278,9 +1236,8 @@ namespace dc::game
                 if (length2 >= 10)
                     length2--;
                 w.nameEnterName->text[length2] = cursor3 + 162;
-                int length3 = w.nameSelect.length;
-                if (length3 < 10)
-                    w.nameSelect.length = length3 + 1;
+                if (w.nameSelect.length < 10)
+                    w.nameSelect.length = w.nameSelect.length + 1;
                 break;
             }
             case 3:
@@ -1299,9 +1256,8 @@ namespace dc::game
                 if (length2 >= 10)
                     length2--;
                 w.nameEnterName->text[length2] = cursor3 + 214;
-                int length3 = w.nameSelect.length;
-                if (length3 < 10)
-                    w.nameSelect.length = length3 + 1;
+                if (w.nameSelect.length < 10)
+                    w.nameSelect.length = w.nameSelect.length + 1;
                 printf(0x29f690 /* "now Input CHaraID = %d\n" */, w.nameEnterName->text[length2]);
                 break;
             }
@@ -1311,8 +1267,7 @@ namespace dc::game
         case 200:
             for (int i = w.nameSelect.length + 1; turn(i < 12); i++)
             {
-                Pointer<SaveCharaName> nameEnterName = w.nameEnterName;
-                nameEnterName->text[i - 1] = uint16_t(nameEnterName->text[i]);
+                w.nameEnterName->text[i - 1] = uint16_t(w.nameEnterName->text[i]);
             }
             break;
         case 250:
@@ -1338,8 +1293,7 @@ namespace dc::game
             int i;
             for (i = 9; turn(i >= length2); i--)
             {
-                Pointer<SaveCharaName> nameEnterName = w.nameEnterName;
-                nameEnterName->text[i + 1] = uint16_t(nameEnterName->text[i]);
+                w.nameEnterName->text[i + 1] = uint16_t(w.nameEnterName->text[i]);
             }
             w.nameEnterName->text[i + 1] = 230;
             for (int i2 = 10; turn(i2 < 32); i2++)
@@ -1385,9 +1339,8 @@ namespace dc::game
         }
         case 600:
         {
-            int length2 = w.nameSelect.length;
-            if (length2 < 10)
-                w.nameSelect.length = length2 + 1;
+            if (w.nameSelect.length < 10)
+                w.nameSelect.length = w.nameSelect.length + 1;
             break;
         }
         case 700:
@@ -1402,15 +1355,14 @@ namespace dc::game
             int length2 = w.nameSelect.length;
             if (length2 <= 0)
                 length2 = 0;
-            Pointer<SaveCharaName> nameEnterName = w.nameEnterName;
-            int text = nameEnterName->text[length2];
+            int text = w.nameEnterName->text[length2];
             if ((text < 36 || text >= 39) && (text < 117 || text >= 120))
             {
                 if ((text >= 47 && text < 50) || (text >= 128 && text < 131))
-                    nameEnterName->text[length2] -= 11;
+                    w.nameEnterName->text[length2] -= 11;
             }
             else
-                nameEnterName->text[length2] += 11;
+                w.nameEnterName->text[length2] += 11;
             switch (text)
             {
             case 18:
@@ -1427,26 +1379,22 @@ namespace dc::game
                 {
                     if ((text >= 56 && text < 71) || (text >= 76 && text < 81) || (text >= 137 && text < 152) || (text >= 157 && text < 162))
                     {
-                        Pointer<SaveCharaName> nameEnterName2 = w.nameEnterName;
-                        nameEnterName2->text[length2] -= 50;
+                        w.nameEnterName->text[length2] -= 50;
                     }
                 }
                 else
                 {
-                    Pointer<SaveCharaName> nameEnterName2 = w.nameEnterName;
-                    nameEnterName2->text[length2] += 50;
+                    w.nameEnterName->text[length2] += 50;
                 }
                 break;
             }
             if (text >= 162 && text < 188)
             {
-                Pointer<SaveCharaName> nameEnterName2 = w.nameEnterName;
-                nameEnterName2->text[length2] += 26;
+                w.nameEnterName->text[length2] += 26;
             }
             else if (text >= 188 && text < 214)
             {
-                Pointer<SaveCharaName> nameEnterName2 = w.nameEnterName;
-                nameEnterName2->text[length2] -= 26;
+                w.nameEnterName->text[length2] -= 26;
             }
             break;
         }
@@ -1458,9 +1406,8 @@ namespace dc::game
             {
                 if ((table2 == 3 || table2 == 1) && table == 2)
                 {
-                    int cursor3 = w.nameSelect.cursor;
-                    int i = cursor3 / 13;
-                    int i2 = cursor3 % 13;
+                    int i = w.nameSelect.cursor / 13;
+                    int i2 = w.nameSelect.cursor % 13;
                     if (table2 == 1 && i2 == 12)
                         w.nameSelect.row = i + 1;
                     else
@@ -1483,9 +1430,8 @@ namespace dc::game
             }
             else
             {
-                int cursor3 = w.nameSelect.cursor;
-                int n = cursor3 / 10;
-                int i = cursor3 % 10;
+                int n = w.nameSelect.cursor / 10;
+                int i = w.nameSelect.cursor % 10;
                 int row2 = w.nameSelect.row;
                 if (row2 > 0)
                     w.nameSelect.cursor = row2 * 13 - 1;
@@ -1596,10 +1542,8 @@ namespace dc::game
             n = a1 - 162;
             n2 = *a0;
         }
-        int n3 = n % 10;
-        *out = n3 * 22;
-        int n4 = n / 10;
-        *out2 = n4 * 22;
+        *out = (n % 10) * 22;
+        *out2 = (n / 10) * 22;
         return Pointer<CTexture>(n2);
     }
 

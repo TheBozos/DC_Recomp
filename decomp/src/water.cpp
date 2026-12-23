@@ -21,10 +21,10 @@ namespace dc::game
         Pointer<FMatrix> lWMatrix(frame + 0x40);
         if (CWater_CheckClip(self))
             return;
-        CFrame_GetLWMatrix(self.address + 176, lWMatrix);
-        CWater_CreateVUData(self, *Pointer<uint32_t>((!*DBuffID << 2) + self.address + 100), g_mgRenderInfo);
+        CFrame_GetLWMatrix(AddressOf(self, frame), lWMatrix);
+        CWater_CreateVUData(self, AddressOf(self, vuDataA)[!*DBuffID], g_mgRenderInfo);
         out[201] = 0;
-        self->visualVtable->drawVu1Packet(AddressOf(self, gap06C[4]), a2, lWMatrix, out, 15, 0, 0, 0);
+        self->visual.vtable->drawVu1Packet(AddressOf(self, visual), a2, lWMatrix, out, 15, 0, 0, 0);
     }
 
     // CWater::CheckClip(): it calls CFrame::GetWorldPosition, VectorMaxMin, MGClipBox.
@@ -37,10 +37,10 @@ namespace dc::game
         Pointer<FVector> out2(frame + 0x80);
         Pointer<FVector> out3(frame + 0x90);
         Pointer<FVector> out4(frame + 0xa0);
-        CFrame_GetWorldPosition(self.address + 176, out, AddressOf(self, cornerX));
-        CFrame_GetWorldPosition(self.address + 176, out2, AddressOf(self, gap02C[4]));
-        CFrame_GetWorldPosition(self.address + 176, out3, AddressOf(self, gap02C[20]));
-        CFrame_GetWorldPosition(self.address + 176, out4, AddressOf(self, gap02C[36]));
+        CFrame_GetWorldPosition(AddressOf(self, frame), out, AddressOf(self, corners));
+        CFrame_GetWorldPosition(AddressOf(self, frame), out2, AddressOf(self, corners[1]));
+        CFrame_GetWorldPosition(AddressOf(self, frame), out3, AddressOf(self, corners[2]));
+        CFrame_GetWorldPosition(AddressOf(self, frame), out4, AddressOf(self, corners[3]));
         VectorMaxMin3(r, vector, out, out2, out3, out4);
         return MGClipBox(r);
     }
@@ -83,10 +83,10 @@ namespace dc::game
     // CWater::SetVertex(float *, float *, float *, float *): it calls sceVu0CopyVector.
     DC_FUNCTION(0x1612e0, "SetVertex__6CWaterFPfPfPfPf", void, CWater_SetVertex, (Pointer<CWater> self, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> a3, Pointer<Float> a4))
     {
-        sceVu0CopyVector(AddressOf(self, cornerX), a1);
-        sceVu0CopyVector(AddressOf(self, gap02C[4]), a2);
-        sceVu0CopyVector(AddressOf(self, gap02C[20]), a3);
-        sceVu0CopyVector(AddressOf(self, gap02C[36]), a4);
+        sceVu0CopyVector(AddressOf(self, corners), a1);
+        sceVu0CopyVector(AddressOf(self, corners[1]), a2);
+        sceVu0CopyVector(AddressOf(self, corners[2]), a3);
+        sceVu0CopyVector(AddressOf(self, corners[3]), a4);
     }
 
     // CWater::Shake(int, int, float): a leaf (no calls).

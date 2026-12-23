@@ -31,7 +31,7 @@ namespace dc::game
         Pointer<uint64_t> values(frame + 0x0);
         Pointer<IntRect> intRect(frame + 0x80);
         World &w = world();
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd77b0);
+        copyBytes(frame + 0x70, 0x1dd77b0, 16);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddeb68 /* "i01e01" */, -1);
         Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddeb70 /* "i01e01_a" */, -1);
         if (!texture)
@@ -99,7 +99,7 @@ namespace dc::game
             w.cloudScroll = 0.0f;
             w.cloudScrollStarted = 1;
         }
-        *value = *Pointer<Quad>(0x1dd67d0);
+        copyBytes(value, 0x1dd67d0, 16);
         Float cloudScroll = w.cloudScroll;
         if (cloudScroll <= 0.0f)
             w.cloudScroll = 126.0f;

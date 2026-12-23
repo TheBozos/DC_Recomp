@@ -56,7 +56,7 @@ namespace dc::game
         int chara2 = dunStatus->chara;
         if (dunStatus->hp[chara2] == dunStatus->hpMax[chara2])
             return;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         CHealEffect_Set(g_HealEffect, vector);
         SndSePlay(440, -1, 0);
         w.healWaterOn = 1;
@@ -109,12 +109,12 @@ namespace dc::game
         if (dunStatus->statusErrors[dunStatus->chara] & 16 && w.btErrFrames >= 180)
         {
             int chara2 = dunStatus->chara;
-            int dptoli2 = dptoli(dpmul(0x3fa47ae147ae147b, litodp(dunStatus->hpMax[chara2])));
-            CUserStatus_AddNowLife(dunStatus, int8_t(chara2), int16_t(0 - dptoli2), 10.0f);
+            int lowHp = int(0.04 * Double(dunStatus->hpMax[chara2]));
+            CUserStatus_AddNowLife(dunStatus, int8_t(chara2), int16_t(0 - lowHp), 10.0f);
             copyBytes(vector, 0x26b060, 16);
             copyBytes(AddressOf(btStatusErrStepFrame, hitHeights[0]), 0x26b040, 24);
             vector->y = btStatusErrStepFrame->hitHeights[w.dunStatus->chara];
-            HitValueEntry(w.dunHitValues, vector, dptoli2, 2, charaMain().rootFrame);
+            HitValueEntry(w.dunHitValues, vector, lowHp, 2, charaMain().rootFrame);
         }
         if (w.btErrFrames >= 180)
             w.btErrFrames = 0;
@@ -127,18 +127,9 @@ namespace dc::game
         World &w = world();
         w.btWaterSplashed = 0;
         checkWaterInfo().inWater = 0;
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 6)
-            {
-                w.waterSplashTimer = 0;
-                return;
-            }
-            loopTurned();
+        for (int i = 0; turn(i < 6); i++)
             WaterWaveLing[i].life = 0;
-            i++;
-        }
+        w.waterSplashTimer = 0;
     }
 
     // void StepWaterLing(): while the splashes are on, every 20 frames the first free one (life 0) starts at the
@@ -157,7 +148,7 @@ namespace dc::game
                 {
                     if (!WaterWaveLing[i].life)
                     {
-                        sceVu0CopyVector(WaterWaveLing + i, AddressOf(g_CheckWaterInfo, gap008[8]));
+                        sceVu0CopyVector(WaterWaveLing + i, AddressOf(g_CheckWaterInfo, waterPos));
                         WaterWaveLing[i].size = 2.0f;
                         WaterWaveLing[i].life = 45;
                         break;
@@ -189,7 +180,7 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x90);
         World &w = world();
         Float f = 160.0f;
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int n = 0;
         Float x = 0;
         Float y = 0;
@@ -226,11 +217,11 @@ namespace dc::game
                 if (z2 >= z + Member(CDungeonParts, waterCorners[0].z, uint32_t(n + 24)) && z2 < z + Member(CDungeonParts, waterCorners[3].z, uint32_t(n + 72)) && vector->y < y)
                 {
                     vector->y = y;
-                    sceVu0CopyVector(AddressOf(g_CheckWaterInfo, gap008[8]), vector);
+                    sceVu0CopyVector(AddressOf(g_CheckWaterInfo, waterPos), vector);
                     btActStatus().inHealZone = 1;
-                    if (!w.btWaterSplashed && !checkWaterInfo().inWater && checkWaterInfo().dryY - checkWaterInfo().waterY > 0.5f)
+                    if (!w.btWaterSplashed && !checkWaterInfo().inWater && checkWaterInfo().dryPos.y - checkWaterInfo().waterPos.y > 0.5f)
                     {
-                        CCharacter_SetPosition(Water_Splash, AddressOf(g_CheckWaterInfo, gap008[8]));
+                        CCharacter_SetPosition(Water_Splash, AddressOf(g_CheckWaterInfo, waterPos));
                         waterSplash().motionNo = 0;
                         waterSplash().motionFlags = 6;
                         waterSplash().motionOverride = -1.0f;
@@ -257,7 +248,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x70);
         World &w = world();
         Float nearest = Float(10000);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int mimicState = 0;
         for (int slot = 0; turn(slot < 16); slot++)
         {
@@ -631,7 +622,7 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x60);
         Pointer<FVector> vector3(frame + 0x70);
         Pointer<FVector> vector4(frame + 0x80);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         btActStatus().inHealZone = 0;
         int x = fptosi((80.0f + vector->x) / 160.0f);
         int z = fptosi((80.0f + vector->z) / 160.0f);
@@ -754,16 +745,8 @@ namespace dc::game
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 6); i++)
         {
-            if (i >= 6)
-            {
-                MGSetGsALPHA(0);
-                MGSetGsZBUF(0);
-                return;
-            }
-            loopTurned();
             if (WaterWaveLing[i].life > 0)
             {
                 Float size = WaterWaveLing[i].size;
@@ -799,8 +782,9 @@ namespace dc::game
                     set3DSprite2(0, texture, Rect(0, 64, 64, 64), AddressOf(drawWaterLingFrame, screenCorners[0]), AddressOf(drawWaterLingFrame, screenCorners[1]), AddressOf(drawWaterLingFrame, screenCorners[2]), AddressOf(drawWaterLingFrame, screenCorners[3]), fptoui(life));
                 }
             }
-            i++;
         }
+        MGSetGsALPHA(0);
+        MGSetGsZBUF(0);
     }
 
     // BtGetStatusPal(int, float, float): a leaf (no calls).

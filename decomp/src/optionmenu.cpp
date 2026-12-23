@@ -167,21 +167,21 @@ namespace dc::game
             return 0;
         }
         int cursor = g_OptionMenu->cursor;
-        int n = *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>();
+        int n = g_OptionMenu->onDefault;
         // L1/L2/R1/R2: to the other column (rows 1..6 and 7..12).
         if (CGamePad_Down(GamePad, 15))
             g_OptionMenu->cursor += g_OptionMenu->cursor / 10 - 1 < 6 ? 60 : -60;
-        int n2 = *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>();
+        int n2 = g_OptionMenu->onDefault;
         if (n2 == 1)
         {
             if (CGamePad_Down(GamePad, 16384))
             {
-                *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() = 0;
+                g_OptionMenu->onDefault = 0;
                 g_OptionMenu->cursor = g_OptionMenu->cursor / 10 - 1 < 6 ? 10 : 60;
             }
             if (CGamePad_Down(GamePad, 4096))
             {
-                *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() = 0;
+                g_OptionMenu->onDefault = 0;
                 g_OptionMenu->cursor = g_OptionMenu->cursor / 10 - 1 < 6 ? 60 : 120;
             }
             if (CGamePad_Down(GamePad, 64))
@@ -203,7 +203,7 @@ namespace dc::game
                 if (cursor2 != 11 && cursor2 != 5)
                     g_OptionMenu->cursor += 10;
                 else
-                    *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() = 1;
+                    g_OptionMenu->onDefault = 1;
             }
             if (CGamePad_Down(GamePad, 4096))
             {
@@ -211,7 +211,7 @@ namespace dc::game
                 if (cursor2 != 6 && cursor2)
                     g_OptionMenu->cursor -= 10;
                 else
-                    *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() = 1;
+                    g_OptionMenu->onDefault = 1;
             }
             if (CGamePad_Down(GamePad, 8192))
             {
@@ -258,7 +258,7 @@ namespace dc::game
                 *Pointer<uint32_t>(((cursor3 / 10) << 2) + kValues) = cursor3 % 10;
             }
         }
-        if (cursor != g_OptionMenu->cursor || n != *AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>())
+        if (cursor != g_OptionMenu->cursor || n != g_OptionMenu->onDefault)
             ComMenuSePlay(0);
         if (CGamePad_Down(GamePad, 32))
         {
@@ -267,7 +267,7 @@ namespace dc::game
             ComMenuSePlay(2);
         }
         int mesId = g_OptionMenu->cursor / 10 + 349;
-        if (*AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() == 1)
+        if (g_OptionMenu->onDefault == 1)
             mesId = 369;
         if (CommonMenuMes2->mesId == mesId)
             return 0;
@@ -329,7 +329,7 @@ namespace dc::game
         DrawOptionLRCur(which, alpha);
         int n3;
         int n4;
-        if (*AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() == 1)
+        if (g_OptionMenu->onDefault == 1)
         {
             n3 = 402;
             n4 = 294;
@@ -360,7 +360,7 @@ namespace dc::game
         Float cursorY = g_OptionMenu->cursorY;
         g_OptionMenu->cursorY = cursorY + (Float(n4) - cursorY) / 4.0f;
         int n5;
-        if (*AddressOf(g_OptionMenu, gap004[0]).as<uint32_t>() == 1)
+        if (g_OptionMenu->onDefault == 1)
             n5 = 64;
         else
         {
@@ -519,18 +519,9 @@ namespace dc::game
     // InitOptionFlag(): a leaf (no calls).
     DC_FUNCTION(0x21e910, "InitOptionFlag__Fv", void, InitOptionFlag, ())
     {
-        int i = 0;
-        for (;;)
-        {
-            if (i >= 12)
-            {
-                optionMenu().minimapMode = 1;
-                return;
-            }
-            loopTurned();
+        for (int i = 0; turn(i < 12); i++)
             *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) = 0;
-            i++;
-        }
+        optionMenu().minimapMode = 1;
     }
 
     // PrevOptionSetFunc(): a leaf (no calls).

@@ -156,40 +156,18 @@ namespace dc::game
     }
 
     // MAP_NPC_MODEL::__as(const MAP_NPC_MODEL &): it calls CCharacter::__as.
-    DC_FUNCTION(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", void, MAP_NPC_MODEL_assign, (Pointer<MAP_NPC_MODEL> self, Pointer<MAP_NPC_MODEL> character2))
+    DC_FUNCTION(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", void, MAP_NPC_MODEL_assign, (Pointer<DngNpc> self, Pointer<DngNpc> character2))
     {
         CCharacter_assign(self, character2);
-        self->word11B0 = character2->word11B0;
-        self->word11B4 = character2->word11B4;
-        self->word11B8 = character2->word11B8;
-        self->word11BC = character2->word11BC;
-        self->word11C0 = character2->word11C0;
-        self->word11C4 = character2->word11C4;
-        self->word11C8 = character2->word11C8;
-        self->word11CC = character2->word11CC;
+        self->place = character2->place;
+        self->turn = character2->turn;
         self->word11D0 = character2->word11D0;
-        self->word11D4 = character2->word11D4;
-        self->word11D8 = character2->word11D8;
+        self->setUp = character2->setUp;
+        self->on = character2->on;
         self->word11DC = character2->word11DC;
-        copyBlock(AddressOf(self, gap11E0[0]), AddressOf(character2, gap11E0[0]), 256, 8);
-        Pointer<int> words = AddressOf(character2, gap11E0[256]).as<int>();
-        Pointer<int> words2 = AddressOf(self, gap11E0[256]).as<int>();
-        int i = 8;
-        do
-        {
-            int n = *words;
-            int n2 = words[1];
-            words += 2;
-            i--;
-            *words2 = n;
-            words2[1] = n2;
-            words2 += 2;
-            if (i <= 0)
-            {
-                self->word1320 = character2->word1320;
-                return;
-            }
-        } while (turn(true));
+        copyBlock(AddressOf(self, drawPlaces), AddressOf(character2, drawPlaces), 256, 8);
+        copyBlock(AddressOf(self, drawDirs), AddressOf(character2, drawDirs), 64, 8);
+        self->drawCount = character2->drawCount;
     }
 
     // CCharacter::__as(const CCharacter &): it calls CObject::__as.
@@ -210,12 +188,12 @@ namespace dc::game
         copyBlock(AddressOf(self, texAnime), AddressOf(character2, texAnime), 496, 8);
         self->frameData = character2->frameData;
         self->shadowFrameData = character2->shadowFrameData;
-        copyBlock(AddressOf(self, gap2D4[12]), AddressOf(character2, gap2D4[12]), 128, 32);
-        copyBlock(AddressOf(self, gap35C[4]), AddressOf(character2, gap35C[4]), 128, 32);
+        copyBlock(AddressOf(self, motion), AddressOf(character2, motion), 128, 32);
+        copyBlock(AddressOf(self, shadowMotion), AddressOf(character2, shadowMotion), 128, 32);
         copyBlock(AddressOf(self, motionKeyStart[0]), AddressOf(character2, motionKeyStart[0]), 32, 8);
         copyBlock(AddressOf(self, motionKeyEnd[0]), AddressOf(character2, motionKeyEnd[0]), 32, 8);
-        copyBlock(AddressOf(self, gap420[0]), AddressOf(character2, gap420[0]), 1024, 8);
-        copyBlock(AddressOf(self, gap420[1024]), AddressOf(character2, gap420[1024]), 1024, 8);
+        copyBlock(AddressOf(self, motions), AddressOf(character2, motions), 1024, 8);
+        copyBlock(AddressOf(self, shadowMotions), AddressOf(character2, shadowMotions), 1024, 8);
         copyBlock(AddressOf(self, motionTypes[0]), AddressOf(character2, motionTypes[0]), 32, 8);
         copyBlock(AddressOf(self, shadowMotionTypes[0]), AddressOf(character2, shadowMotionTypes[0]), 32, 8);
         self->motionOverride = character2->motionOverride;
@@ -254,7 +232,7 @@ namespace dc::game
         Pointer<CharaSlot1068> charaSlot1068 = AddressOf(character2, slots1068[0]);
         Pointer<CharaSlot1068> charaSlot10682 = AddressOf(self, slots1068[0]);
         int i = 40;
-        do
+        for (;; loopTurned())
         {
             int id = charaSlot1068->id;
             int time = charaSlot1068->time.bits;
@@ -265,6 +243,6 @@ namespace dc::game
             charaSlot10682 = AddressOf(charaSlot10682, word08).as<CharaSlot1068>();
             if (i <= 0)
                 return;
-        } while (turn(true));
+        }
     }
 }

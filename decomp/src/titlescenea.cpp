@@ -60,7 +60,7 @@ namespace dc::game
             if (n < 6)
                 SndSePlay(n + 67, -1, 0);
         }
-        if (!titleScript().step && Cam_2[w.titleSceneSlot].motionFrame > 20.0f && !w.titleThunderOnce)
+        if (!titleScript().step && Cam_2[w.titleSceneSlot].motion.state.time > 20.0f && !w.titleThunderOnce)
         {
             w.titleThunderOnce = 1;
             w.titleBright = 254;
@@ -79,29 +79,26 @@ namespace dc::game
             Float f3 = Float(titleBright);
             if (asFloat(lightcolor[i * 4 + 2]) < f3)
                 color2.as<FVector>()[i].z = f3;
-            Float f4 = Float(titleBright);
-            if (matrix.as<FVector>()[i].x < f4)
-                color3.as<FVector>()[i].x = f4;
-            Float f5 = Float(titleBright);
-            if (matrix.as<FVector>()[i].y < f5)
-                color3.as<FVector>()[i].y = f5;
-            Float f6 = Float(titleBright);
-            if (matrix.as<FVector>()[i].z < f6)
-                color3.as<FVector>()[i].z = f6;
+            if (matrix.as<FVector>()[i].x < Float(titleBright))
+                color3.as<FVector>()[i].x = Float(titleBright);
+            if (matrix.as<FVector>()[i].y < Float(titleBright))
+                color3.as<FVector>()[i].y = Float(titleBright);
+            if (matrix.as<FVector>()[i].z < Float(titleBright))
+                color3.as<FVector>()[i].z = Float(titleBright);
             if (titleBright >= 3)
                 w.titleBright -= 2;
         }
         if (titleScript().step == 2)
         {
-            CCharacter_SetScale2(AddressOf(UraEventMan, events[41].frame), 2.0f, 2.0f, 2.0f);
-            CCharacter_SetScale2(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), 2.0f, 2.0f, 2.0f);
+            CCharacter_SetScale2(OpChara + 6, 2.0f, 2.0f, 2.0f);
+            CCharacter_SetScale2(OpChara + 8, 2.0f, 2.0f, 2.0f);
         }
         for (int actor = 0; turn(actor < 9); actor++)
         {
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
                 MGSetPLight(light, color3);
@@ -120,13 +117,12 @@ namespace dc::game
             object->vtable->frameObjectOnOff(object, 0x1de02c8 /* "inazuma" */, 0);
             int n = rand();
             int opObjAnimeCount = w.opObjAnimeCount;
-            opObjAnimes(g_machine.ram, uint32_t(opObjAnimeCount - 1)).speed[0] = Float(n % 10) / 10.0f;
+            OP_AnimeSeq[uint32_t(opObjAnimeCount - 1)].speed[0] = Float(n % 10) / 10.0f;
             ObjAnimePlay(OP_AnimeSeq + (opObjAnimeCount - 1));
         }
-        int titleFlash = w.titleFlash;
-        if (titleFlash > 0)
-            w.titleFlash = titleFlash - 1;
-        *color4 = *Pointer<FVector>(0x1ddb290);
+        if (w.titleFlash > 0)
+            w.titleFlash = w.titleFlash - 1;
+        *color4 = FVector{90.0f, 90.0f, 90.0f, 128.0f};
         MGSetAmbient(color4);
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
         // The sceGsAlpha's first byte: A 0, B 2, C 0, D 1.
@@ -156,9 +152,7 @@ namespace dc::game
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector, Element(OpFires, size, (OP_FireScale + opObjCount).address), 15, 15.0f);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        Float z = asFloat(*Pointer<uint32_t>(0x1ddb2a8));
-        *vector2.as<uint64_t>() = *Pointer<uint64_t>(0x1ddb2a0);
-        vector2->z = z;
+        copyBytes(vector2, 0x1ddb2a0 /* 1000, 2000, 3000 */, 12);
         DepthOfField(vector2, 3, 32, 0);
     }
 
@@ -201,42 +195,42 @@ namespace dc::game
         titleCharaTex().texSlot[8] = 5;
         wait_now_loading_vsync();
         Float name4 = asFloat(sceneAPackNames().name4);
-        *Pointer<Quad>(frame + 0xf0) = *Pointer<Quad>(0x1ddb220);
+        copyBytes(frame + 0xf0, 0x1ddb220 /* "02c01d.cfg", "02c12a.cfg", "02c08a.cfg", "02c09a.cfg" */, 16);
         titleInitProcAFrame->packNames[4] = name4.bits;
         charaDataBuffer().used = 0;
         for (int packName = 0; turn(packName < 4); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcAFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcAFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        opChara(g_machine.ram, 2).motionFrame = 10.0f;
-        opChara(g_machine.ram, 3).motionFrame = 10.0f;
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
-        CCharacter_FootSoundEnable(Chara_3 + 1, 0);
+        OpChara[2].motion.state.time = 10.0f;
+        OpChara[3].motion.state.time = 10.0f;
+        OpChara[0].clothWind = Wind_4.address;
+        CCharacter_FootSoundEnable(OpChara + 1, 0);
         for (int i = 4; turn(i < 9); i++)
         {
-            Pointer<CCharacter> character2 = Chara_3 + i;
+            Pointer<CCharacter> character2 = OpChara + i;
             CCharacter_LoadPackData(character2, w.readBuffer, titleInitProcAFrame->packNames[4], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes2);
             frameAttributes2->scissor = 0;
-            CFrame_SetAttr(Chara_3[i].rootFrame, frameAttributes2, 1, 4);
-            Chara_3[i].motionSpeed = 0.05f;
-            Chara_3[i].stepMotion = 0;
-            Chara_3[i].lastMotion = 0;
+            CFrame_SetAttr(OpChara[i].rootFrame, frameAttributes2, 1, 4);
+            OpChara[i].motion.state.blendStep = 0.05f;
+            OpChara[i].motion.state.motion = 0;
+            OpChara[i].motion.state.motionPlaying = 0;
             CCharacter_SetScale2(character2, 5.0f, 5.0f, 5.0f);
         }
-        opChara(g_machine.ram, 4).motionFrame = 1.0f;
-        opChara(g_machine.ram, 5).motionFrame = 4.0f;
-        opChara(g_machine.ram, 6).motionFrame = 8.0f;
-        opChara(g_machine.ram, 7).motionFrame = 12.0f;
-        opChara(g_machine.ram, 8).motionFrame = 16.0f;
-        w.titleCamera = opChara(g_machine.ram, 0).rootFrame.address;
+        OpChara[4].motion.state.time = 1.0f;
+        OpChara[5].motion.state.time = 4.0f;
+        OpChara[6].motion.state.time = 8.0f;
+        OpChara[7].motion.state.time = 12.0f;
+        OpChara[8].motion.state.time = 16.0f;
+        w.titleCamera = OpChara[0].rootFrame.address;
         wait_now_loading_vsync();
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -293,26 +287,19 @@ namespace dc::game
         wait_now_loading_vsync();
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        *Pointer<Quad>(frame + 0x250) = *Pointer<Quad>(0x1ddb240);
-        int i = 0;
-        for (;;)
+        copyBytes(frame + 0x250, 0x1ddb240 /* "0201cp.cfg", "0202cp.cfg", "0203cp.cfg", "0204cp.cfg" */, 16);
+        for (int i = 0; turn(i < 4); i++)
         {
-            if (i >= 4)
-            {
-                wait_now_loading_vsync();
-                OPAnalyz(0x1de02e0 /* "sim:rmdat/rmdat1.cfg" */);
-                OPMdsLoad();
-                return;
-            }
-            loopTurned();
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcAFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
-            i++;
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
+        wait_now_loading_vsync();
+        OPAnalyz(0x1de02e0 /* "sim:rmdat/rmdat1.cfg" */);
+        OPMdsLoad();
     }
     DC_OVERLAY_WAITS(title, 0x1dcb560);
 
@@ -337,7 +324,7 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
@@ -352,7 +339,7 @@ namespace dc::game
                 if (!actor && titleScript().step == 6)
                     AtraLight();
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
@@ -365,9 +352,9 @@ namespace dc::game
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
         if (titleScript().step == 4)
         {
-            sceVu0CopyVector(vector, AddressOf(opChara(g_machine.ram, 0).rootFrame, posX));
+            sceVu0CopyVector(vector, AddressOf(OpChara[0].rootFrame, position));
             CRunEffect_Lighting(CRunFx, 1);
-            int motionFrame = fptosi(opChara(g_machine.ram, 0).motionFrame);
+            int motionFrame = fptosi(OpChara[0].motion.state.time);
             if ((motionFrame >= 73 && motionFrame < 74) || (motionFrame >= 83 && motionFrame < 84))
                 CRunEffect_Set(CRunFx, vector);
             CRunEffect_Step(CRunFx);
@@ -377,17 +364,8 @@ namespace dc::game
         sceVu0CopyVector(vector2, w.titleCamera + 544);
         CFireOmni_FireStep(g_CFire_4);
         CFireOmni_FireCreate(g_CFire_4);
-        int opObjCount = 0;
-        for (;;)
+        for (int opObjCount = 0; turn(opObjCount < w.opObjCount); opObjCount++)
         {
-            if (opObjCount >= w.opObjCount)
-            {
-                CTextureManager_ReloadTexture(TexManager, 0, 22);
-                copyBytes(values, 0x2a2280, 8);
-                DepthOfField(values, 2, 32, 0);
-                return;
-            }
-            loopTurned();
             Float z = OP_FirePosition[opObjCount].z / 10.0f;
             Float y = OP_FirePosition[opObjCount].y / 10.0f;
             titleFire().posX = 10.0f * (OP_FirePosition[opObjCount].x / 10.0f);
@@ -395,8 +373,10 @@ namespace dc::game
             titleFire().posZ = 10.0f * z;
             titleFire().posW = 1.0f;
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector2, Element(OpFires, size, (OP_FireScale + opObjCount).address), 3, 15.0f);
-            opObjCount++;
         }
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        copyBytes(values, 0x2a2280, 8);
+        DepthOfField(values, 2, 32, 0);
     }
 
     // void DrawProcC(): the title's scene C drawn.
@@ -417,7 +397,7 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
@@ -428,7 +408,7 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
                 CCharacter_Draw(character2);
@@ -439,17 +419,8 @@ namespace dc::game
         sceVu0CopyVector(vector, w.titleCamera + 544);
         CFireOmni_FireStep(g_CFire_4);
         CFireOmni_FireCreate(g_CFire_4);
-        int opObjCount = 0;
-        for (;;)
+        for (int opObjCount = 0; turn(opObjCount < w.opObjCount); opObjCount++)
         {
-            if (opObjCount >= w.opObjCount)
-            {
-                CTextureManager_ReloadTexture(TexManager, 0, 22);
-                copyBytes(values, 0x2a2288, 8);
-                DepthOfField(values, 2, 32, 0);
-                return;
-            }
-            loopTurned();
             Float z = OP_FirePosition[opObjCount].z / 10.0f;
             Float y = OP_FirePosition[opObjCount].y / 10.0f;
             titleFire().posX = 10.0f * (OP_FirePosition[opObjCount].x / 10.0f);
@@ -457,8 +428,10 @@ namespace dc::game
             titleFire().posZ = 10.0f * z;
             titleFire().posW = 1.0f;
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector, Element(OpFires, size, (OP_FireScale + opObjCount).address), 2, 15.0f);
-            opObjCount++;
         }
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        copyBytes(values, 0x2a2288, 8);
+        DepthOfField(values, 2, 32, 0);
     }
 
     // void DrawProcH(): the title's scene H drawn.
@@ -474,9 +447,9 @@ namespace dc::game
         if (titleScript().actors[3].on)
         {
             CTextureManager_ReloadTexture(TexManager, 0, titleCharaTex().texSlot[3]);
-            CCharacter_Step(Chara_3 + 3);
-            CCharacter_ClothStep(Chara_3 + 3, 0);
-            CCharacter_Draw(Chara_3 + 3);
+            CCharacter_Step(OpChara + 3);
+            CCharacter_ClothStep(OpChara + 3, 0);
+            CCharacter_Draw(OpChara + 3);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 23);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0488 /* "shadow_buff" */, -1);
@@ -485,7 +458,7 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
@@ -496,7 +469,7 @@ namespace dc::game
             if (actor != 3 && g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
                 CCharacter_Draw(character2);
@@ -507,17 +480,8 @@ namespace dc::game
         sceVu0CopyVector(vector, w.titleCamera + 544);
         CFireOmni_FireStep(g_CFire_4);
         CFireOmni_FireCreate(g_CFire_4);
-        int opObjCount = 0;
-        for (;;)
+        for (int opObjCount = 0; turn(opObjCount < w.opObjCount); opObjCount++)
         {
-            if (opObjCount >= w.opObjCount)
-            {
-                CTextureManager_ReloadTexture(TexManager, 0, 22);
-                copyBytes(values, 0x2a22c0, 8);
-                DepthOfField(values, 2, 32, 0);
-                return;
-            }
-            loopTurned();
             Float z = OP_FirePosition[opObjCount].z / 10.0f;
             Float y = OP_FirePosition[opObjCount].y / 10.0f;
             titleFire().posX = 10.0f * (OP_FirePosition[opObjCount].x / 10.0f);
@@ -525,16 +489,17 @@ namespace dc::game
             titleFire().posZ = 10.0f * z;
             titleFire().posW = 1.0f;
             CFireOmni_DrawFire(g_CFire_4, 1, 1, MainCamera_4, vector, Element(OpFires, size, (OP_FireScale + opObjCount).address), 3, 15.0f);
-            opObjCount++;
         }
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        copyBytes(values, 0x2a22c0, 8);
+        DepthOfField(values, 2, 32, 0);
     }
 
     // void SetObjAnime(char *, CFrameVu1 *, float *, float *): an object's animation set (opObjAnimeCount).
     DC_OVERLAY_FUNCTION(title, 0x1dcaec0, "SetObjAnime__FPcP9CFrameVu1PfPf", void, SetObjAnime, (Pointer<char> a0, Pointer<CFrameVu1> frames, Pointer<FVector> vector, Pointer<FVector> vector2))
     {
         World &w = world();
-        int opObjAnimeCount = w.opObjAnimeCount;
-        OBJ_ANIME_SEQ_Initialize(OP_AnimeSeq + opObjAnimeCount);
+        OBJ_ANIME_SEQ_Initialize(OP_AnimeSeq + w.opObjAnimeCount);
         int opObjAnimeCount2 = w.opObjAnimeCount;
         OP_AnimeSeq[opObjAnimeCount2].type = 0;
         OP_AnimeSeq[opObjAnimeCount2].mode = 0;
@@ -545,8 +510,7 @@ namespace dc::game
         OP_AnimeSeq[opObjAnimeCount2].speed[1] = vector2->y;
         OP_AnimeSeq[opObjAnimeCount2].speed[2] = vector2->z;
         strcpy(OP_AnimeSeq + opObjAnimeCount2, a0);
-        int opObjAnimeCount3 = w.opObjAnimeCount;
-        InitObjAnime(frames, OP_AnimeSeq + opObjAnimeCount3);
+        InitObjAnime(frames, OP_AnimeSeq + w.opObjAnimeCount);
         w.opObjAnimeCount++;
     }
 
@@ -567,8 +531,7 @@ namespace dc::game
         Pointer<FVector3> vector34(frame + 0x220);
         Pointer<FVector3> vector35(frame + 0x230);
         World &w = world();
-        copyBlock(AddressOf(titleInitProcBFrame, textures[0]), 0x1ddb2b0, 160, 32);
-        *Pointer<uint64_t>(frame + 0xd0) = *Pointer<uint64_t>(0x1ddb350);
+        copyBytes(AddressOf(titleInitProcBFrame, textures[0]), 0x1ddb2b0, 168);
         titleInitProcBFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcBFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0220 /* "effect.img" */, 0);
         titleInitProcBFrame->textures[6].name = GetPackFile2(w.readBuffer, 0x1de03a8 /* "d01m01.img" */, 0);
@@ -586,30 +549,30 @@ namespace dc::game
         titleCharaTex().texSlot[3] = 4;
         titleCharaTex().texSlot[7] = 8;
         titleCharaTex().texSlot[8] = 9;
-        *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x1ddb360);
+        copyBytes(frame + 0xe0, 0x1ddb360 /* "rm05c01d.cfg", "rm04e01a.cfg", "rm05saget.cfg", "d01o03_m.cfg" */, 16);
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
-        CCharacter_InitializeTexAnime(Chara_3 + 3, TexAnimeData_3, 30);
-        CCharacter_TexAnimeOn(Chara_3 + 3, 0);
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0418 /* "rm04c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_InitializeTexAnime(OpChara + 3, TexAnimeData_3, 30);
+        CCharacter_TexAnimeOn(OpChara + 3, 0);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0418 /* "rm04c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 4); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcBFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcBFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        opChara(g_machine.ram, 1).motionFrame = 10.0f;
-        opChara(g_machine.ram, 2).motionFrame = 30.0f;
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
-        CCharacter_LoadPackData(AddressOf(UraEventMan, slots[48]), w.readBuffer, 0x1de0428 /* "rm04ex.cfg" */, CharaDataBuffer_2, 0);
-        CCharacter_LoadPackData(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), w.readBuffer, 0x1de0438 /* "c01w03.cfg" */, CharaDataBuffer_2, 0);
+        OpChara[1].motion.state.time = 10.0f;
+        OpChara[2].motion.state.time = 30.0f;
+        OpChara[0].clothWind = Wind_4.address;
+        CCharacter_LoadPackData(OpChara + 7, w.readBuffer, 0x1de0428 /* "rm04ex.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_LoadPackData(OpChara + 8, w.readBuffer, 0x1de0438 /* "c01w03.cfg" */, CharaDataBuffer_2, 0);
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -635,26 +598,26 @@ namespace dc::game
         setObject2->vtable->setRotationVec(setObject2, vector35);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        *Pointer<Quad>(frame + 0x1b0) = *Pointer<Quad>(0x1ddb370);
+        copyBytes(frame + 0x1b0, 0x1ddb370 /* "rm03cam.cfg", "rm04cam.cfg", "rm05cam.cfg", 0 */, 16);
         for (int i = 0; turn(i < 3); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcBFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         OPAnalyz(0x1de0470 /* "sim:rmdat/rmdat2.cfg" */);
         OPMdsLoad();
-        *vector = *Pointer<FVector>(0x1ddb380);
-        *vector2 = *Pointer<FVector>(0x1ddb390);
-        *vector3 = *Pointer<FVector>(0x1ddb3a0);
-        *vector4 = *Pointer<FVector>(0x1ddb3b0);
+        *vector = FVector{260.0f, 0.0f, -400.0f, 1.0f};
+        *vector2 = FVector{380.0f, 0.0f, -400.0f, 1.0f};
+        *vector3 = FVector{260.0f, 0.0f, -250.0f, 1.0f};
+        *vector4 = FVector{380.0f, 0.0f, -250.0f, 1.0f};
         CWater_SetVertex(Water_3, vector, vector2, vector3, vector4);
-        CFrame_SetPosition2(AddressOf(Water_3 + 1, heights), 0.0f, -4.0f, 0.0f);
+        CFrame_SetPosition2(AddressOf(Water_3, frame), 0.0f, -4.0f, 0.0f);
         CWater_SetSize(Water_3, 24, 24, WaterBuffer_2);
         CWater_SetParam(Water_3, 0.1f, 0.015f, 0.0f, 2.0f);
         CWater_SetColor(Water_3, 100, 110, 120, 128);
@@ -690,25 +653,24 @@ namespace dc::game
         titleCharaTex().texSlot[0] = 1;
         titleCharaTex().texSlot[8] = 9;
         charaDataBuffer().used = 0;
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         CFrameAttr_construct(frameAttributes);
         frameAttributes->scissor = 0;
-        CFrame_SetAttr(opChara(g_machine.ram, 0).rootFrame, frameAttributes, 1, 4);
-        opChara(g_machine.ram, 0).motionFrame = 10.0f;
-        opChara(g_machine.ram, 0).motionSpeed = 0.05f;
-        opChara(g_machine.ram, 0).stepMotion = 0;
-        opChara(g_machine.ram, 0).lastMotion = 0;
-        CCharacter_FootSoundEnable(Chara_3, 0);
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
-        CCharacter_LoadPackData(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), w.readBuffer, 0x1de0618 /* "pat.cfg" */, CharaDataBuffer_2, 0);
+        CFrame_SetAttr(OpChara[0].rootFrame, frameAttributes, 1, 4);
+        OpChara[0].motion.state.time = 10.0f;
+        OpChara[0].motion.state.blendStep = 0.05f;
+        OpChara[0].motion.state.motion = 0;
+        OpChara[0].motion.state.motionPlaying = 0;
+        CCharacter_FootSoundEnable(OpChara, 0);
+        OpChara[0].clothWind = Wind_4.address;
+        CCharacter_LoadPackData(OpChara + 8, w.readBuffer, 0x1de0618 /* "pat.cfg" */, CharaDataBuffer_2, 0);
         frameAttributes->scissor = 0;
-        CFrame_SetAttr(opChara(g_machine.ram, 8).rootFrame, frameAttributes, 1, 4);
-        opChara(g_machine.ram, 8).motionFrame = 1.0f;
-        opChara(g_machine.ram, 8).motionSpeed = 0.05f;
-        opChara(g_machine.ram, 8).stepMotion = 0;
-        opChara(g_machine.ram, 8).lastMotion = 0;
-        copyBlock(AddressOf(titleInitProcCFrame, objects[0]), 0x1ddb450, 512, 32);
-        *Pointer<uint64_t>(frame + 0x350) = *Pointer<uint64_t>(0x1ddb650);
+        CFrame_SetAttr(OpChara[8].rootFrame, frameAttributes, 1, 4);
+        OpChara[8].motion.state.time = 1.0f;
+        OpChara[8].motion.state.blendStep = 0.05f;
+        OpChara[8].motion.state.motion = 0;
+        OpChara[8].motion.state.motionPlaying = 0;
+        copyBytes(AddressOf(titleInitProcCFrame, objects[0]), 0x1ddb450, 520);
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -727,36 +689,35 @@ namespace dc::game
             Float y = asFloat(titleInitProcCFrame->objects[object].y);
             *vector32 = {titleInitProcCFrame->objects[object].x, y, z};
             OP_NornMapObj[object].vtable->setPositionVec(OP_NornMapObj + object, vector32);
-            uint64_t dpmul2 = dpmul(0x400921fb54442d18, fptodp(titleInitProcCFrame->objects[object].rotY));
-            uint64_t dpdiv2 = dpdiv(dpmul2, litodp(180));
-            dptofp(dpdiv2);
+            Double radY = 3.141592653589793 * Double(titleInitProcCFrame->objects[object].rotY) / Double(180);
+            (void)Float(radY);
             vector33->x = 0.0f;
-            vector33->y = dptofp(dpdiv2);
+            vector33->y = Float(radY);
             vector33->z = 0.0f;
             OP_NornMapObj[object].vtable->setRotationVec(OP_NornMapObj + object, vector33);
         }
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        *Pointer<Quad>(frame + 0x3c0) = *Pointer<Quad>(0x1ddb660);
+        copyBytes(frame + 0x3c0, 0x1ddb660 /* "rm06cam.cfg", 0, 0, 0 */, 16);
         for (int packName = 0; turn(packName <= 0); packName++)
         {
             CCharacter_LoadPackData(Cam_2 + packName, w.readBuffer, titleInitProcCFrame->packNames[packName], PathDataBuffer, 0);
-            Cam_2[packName].motionFrame = 1.0f;
-            Cam_2[packName].motionSpeed = 1.0f;
-            Cam_2[packName].stepMotion = 0;
-            Cam_2[packName].lastMotion = 0;
-            Cam_2[packName].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[packName].motion.state.time = 1.0f;
+            Cam_2[packName].motion.state.blendStep = 1.0f;
+            Cam_2[packName].motion.state.motion = 0;
+            Cam_2[packName].motion.state.motionPlaying = 0;
+            Cam_2[packName].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         OPAnalyz(0x1de0620 /* "sim:rmdat/rmdat3.cfg" */);
         OPMdsLoad();
-        *vector = *Pointer<FVector>(0x1ddb670);
-        *vector2 = *Pointer<FVector>(0x1ddb680);
-        *vector3 = *Pointer<FVector>(0x1ddb690);
-        *vector4 = *Pointer<FVector>(0x1ddb6a0);
+        *vector = FVector{-120.0f, 0.0f, -120.0f, 1.0f};
+        *vector2 = FVector{120.0f, 0.0f, -120.0f, 1.0f};
+        *vector3 = FVector{-120.0f, 0.0f, 120.0f, 1.0f};
+        *vector4 = FVector{-120.0f, 0.0f, 120.0f, 1.0f};
         CWater_SetVertex(Water_3, vector, vector2, vector3, vector4);
-        CFrame_SetPosition2(AddressOf(Water_3 + 1, heights), 0.0f, 0.0f, 0.0f);
+        CFrame_SetPosition2(AddressOf(Water_3, frame), 0.0f, 0.0f, 0.0f);
         CWater_SetSize(Water_3, 32, 32, WaterBuffer_2);
         CWater_SetParam(Water_3, 0.1f, 0.015f, 0.0f, 2.0f);
         CWater_SetColor(Water_3, 128, 128, 128, 128);
@@ -776,8 +737,7 @@ namespace dc::game
         Pointer<FVector3> vector33(frame + 0x190);
         Pointer<FVector3> vector34(frame + 0x1a0);
         World &w = world();
-        copyBlock(AddressOf(titleInitProcDFrame, textures[0]), 0x1ddb6b0, 112, 16);
-        *Pointer<uint64_t>(frame + 0xa0) = *Pointer<uint64_t>(0x1ddb720);
+        copyBytes(AddressOf(titleInitProcDFrame, textures[0]), 0x1ddb6b0, 120);
         titleInitProcDFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcDFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0678 /* "d02i01.img" */, 0);
         titleInitProcDFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0230 /* "c01d01.img" */, 0);
@@ -796,25 +756,25 @@ namespace dc::game
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
-        CCharacter_InitializeTexAnime(Chara_3, TexAnimeData_3, 30);
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_InitializeTexAnime(OpChara, TexAnimeData_3, 30);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 3); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcDFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcDFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        opChara(g_machine.ram, 0).motionFrame = 10.0f;
-        opChara(g_machine.ram, 1).motionFrame = 10.0f;
-        opChara(g_machine.ram, 2).motionFrame = 10.0f;
-        CCharacter_LoadPackData(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), w.readBuffer, 0x1de06b8 /* "c01w11.cfg" */, CharaDataBuffer_2, 0);
-        CCharacter_TexAnimeOn(Chara_3, 2);
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
+        OpChara[0].motion.state.time = 10.0f;
+        OpChara[1].motion.state.time = 10.0f;
+        OpChara[2].motion.state.time = 10.0f;
+        CCharacter_LoadPackData(OpChara + 8, w.readBuffer, 0x1de06b8 /* "c01w11.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_TexAnimeOn(OpChara, 2);
+        OpChara[0].clothWind = Wind_4.address;
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -844,12 +804,12 @@ namespace dc::game
         titleInitProcDFrame->packNames2 = *Pointer<uint32_t>(0x2a2290);
         for (int i = 0; turn(i <= 0); i++)
         {
-            CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, Pointer<TitleInitProcDFrame>(i * 4 + bytes.address)->packNames2, PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 10.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, AddressOf(titleInitProcDFrame, packNames2)[i], PathDataBuffer, 0);
+            Cam_2[i].motion.state.time = 10.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -868,8 +828,7 @@ namespace dc::game
         Pointer<FVector3> vector3(frame + 0x180);
         Pointer<FVector3> vector32(frame + 0x190);
         World &w = world();
-        copyBlock(AddressOf(titleInitProcEFrame, textures[0]), 0x1ddb740, 112, 16);
-        *Pointer<uint64_t>(frame + 0xa0) = *Pointer<uint64_t>(0x1ddb7b0);
+        copyBytes(AddressOf(titleInitProcEFrame, textures[0]), 0x1ddb740, 120);
         titleInitProcEFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcEFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0748 /* "s4501.img" */, 0);
         titleInitProcEFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0230 /* "c01d01.img" */, 0);
@@ -884,23 +843,23 @@ namespace dc::game
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
-        CCharacter_InitializeTexAnime(Chara_3, TexAnimeData_3, 30);
-        CCharacter_InitializeTexAnime(Chara_3 + 1, TexAnimeData_3, 30);
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_InitializeTexAnime(OpChara, TexAnimeData_3, 30);
+        CCharacter_InitializeTexAnime(OpChara + 1, TexAnimeData_3, 30);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 2); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcEFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcEFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        CCharacter_TexAnimeOn(Chara_3, 2);
-        CCharacter_TexAnimeOn(Chara_3 + 1, 1);
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
+        CCharacter_TexAnimeOn(OpChara, 2);
+        CCharacter_TexAnimeOn(OpChara + 1, 1);
+        OpChara[0].clothWind = Wind_4.address;
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -920,15 +879,15 @@ namespace dc::game
         setObject->vtable->frameObjectOnOff(setObject, 0x1de0788 /* "door2" */, 0);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        *Pointer<Quad>(frame + 0x170) = *Pointer<Quad>(0x1ddb7c0);
+        copyBytes(frame + 0x170, 0x1ddb7c0 /* "rm08cam.cfg", "rm09cam.cfg", 0, 0 */, 16);
         for (int i = 0; turn(i < 2); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcEFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -949,8 +908,7 @@ namespace dc::game
         Pointer<FVector3> vector33(frame + 0x1d0);
         Pointer<FVector3> vector34(frame + 0x1e0);
         World &w = world();
-        copyBlock(AddressOf(titleInitProcFFrame, textures[0]), 0x1ddb7d0, 128, 32);
-        titleInitProcFFrame->textures[10].value = *Pointer<uint32_t>(0x1ddb850);
+        copyBytes(AddressOf(titleInitProcFFrame, textures[0]), 0x1ddb7d0, 132);
         titleInitProcFFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcFFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0828 /* "d02b01.img" */, 0);
         titleInitProcFFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0230 /* "c01d01.img" */, 0);
@@ -968,32 +926,32 @@ namespace dc::game
         titleCharaTex().texSlot[5] = 3;
         titleCharaTex().texSlot[8] = 9;
         uint64_t names45 = sceneFPackNames().names45;
-        *Pointer<Quad>(frame + 0xc0) = *Pointer<Quad>(0x1ddb860);
+        copyBytes(frame + 0xc0, 0x1ddb860 /* "rm10c01d.cfg", "rm10c14a.cfg", "rm10c14b.cfg", "rm10c14c.cfg" */, 16);
         *AddressOf(titleInitProcFFrame, packNames[4]).as<uint64_t>() = names45;
         charaDataBuffer().used = 0;
         for (int i = 0; turn(i < 30); i++)
             CTexAnimeData_Initialize(TexAnimeData_3 + i * 88);
-        CCharacter_InitializeTexAnime(Chara_3, TexAnimeData_3, 30);
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_InitializeTexAnime(OpChara, TexAnimeData_3, 30);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 6); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcFFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcFFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        CCharacter_TexAnimeOn(Chara_3, 4);
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
-        CCharacter_LoadPackData(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), w.readBuffer, 0x1de0868 /* "c01w01.cfg" */, CharaDataBuffer_2, 0);
-        opChara(g_machine.ram, 0).motionFrame = 150.0f;
-        opChara(g_machine.ram, 1).motionFrame = 135.0f;
-        opChara(g_machine.ram, 2).motionFrame = 135.0f;
-        opChara(g_machine.ram, 3).motionFrame = 135.0f;
-        opChara(g_machine.ram, 4).motionFrame = 135.0f;
+        CCharacter_TexAnimeOn(OpChara, 4);
+        OpChara[0].clothWind = Wind_4.address;
+        CCharacter_LoadPackData(OpChara + 8, w.readBuffer, 0x1de0868 /* "c01w01.cfg" */, CharaDataBuffer_2, 0);
+        OpChara[0].motion.state.time = 150.0f;
+        OpChara[1].motion.state.time = 135.0f;
+        OpChara[2].motion.state.time = 135.0f;
+        OpChara[3].motion.state.time = 135.0f;
+        OpChara[4].motion.state.time = 135.0f;
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -1021,15 +979,15 @@ namespace dc::game
         setObject2->vtable->frameObjectOnOff(setObject2, 0x1de0898 /* "rock1" */, 0);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        *Pointer<Quad>(frame + 0x1a0) = *Pointer<Quad>(0x1ddb880);
+        copyBytes(frame + 0x1a0, 0x1ddb880 /* "rm10cam.cfg", "rm11cam.cfg", 0, 0 */, 16);
         for (int i = 0; turn(i < 2); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcFFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -1068,24 +1026,24 @@ namespace dc::game
         *Pointer<uint64_t>(frame + 0x1c0) = *Pointer<uint64_t>(0x1ddb920);
         titleInitProcGFrame->packNames[2] = name2.bits;
         charaDataBuffer().used = 0;
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 3); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcGFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcGFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        opChara(g_machine.ram, 0).motionFrame = 10.0f;
-        opChara(g_machine.ram, 1).motionFrame = 10.0f;
-        opChara(g_machine.ram, 2).motionFrame = 82.0f;
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
-        opChara(g_machine.ram, 1).clothWind = Wind_4.address;
-        opChara(g_machine.ram, 2).clothWind = Wind_4.address;
+        OpChara[0].motion.state.time = 10.0f;
+        OpChara[1].motion.state.time = 10.0f;
+        OpChara[2].motion.state.time = 82.0f;
+        OpChara[0].clothWind = Wind_4.address;
+        OpChara[1].clothWind = Wind_4.address;
+        OpChara[2].clothWind = Wind_4.address;
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -1118,11 +1076,11 @@ namespace dc::game
         for (int i = 0; turn(i < 3); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcGFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -1167,38 +1125,38 @@ namespace dc::game
         titleCharaTex().texSlot[2] = 3;
         titleCharaTex().texSlot[3] = 4;
         titleCharaTex().texSlot[8] = 9;
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0a18 /* "rm15c12a.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0a18 /* "rm15c12a.cfg" */, CharaDataBuffer_2, 0);
         CFrameAttr_construct(frameAttributes);
         frameAttributes->scissor = 0;
-        CFrame_SetAttr(opChara(g_machine.ram, 0).rootFrame, frameAttributes, 1, 4);
-        opChara(g_machine.ram, 0).motionFrame = 10.0f;
-        opChara(g_machine.ram, 0).motionSpeed = 0.05f;
-        opChara(g_machine.ram, 0).stepMotion = 0;
-        opChara(g_machine.ram, 0).lastMotion = 0;
-        CCharacter_FootSoundEnable(Chara_3, 0);
-        CCharacter_LoadPackData(Chara_3 + 1, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CFrame_SetAttr(OpChara[0].rootFrame, frameAttributes, 1, 4);
+        OpChara[0].motion.state.time = 10.0f;
+        OpChara[0].motion.state.blendStep = 0.05f;
+        OpChara[0].motion.state.motion = 0;
+        OpChara[0].motion.state.motionPlaying = 0;
+        CCharacter_FootSoundEnable(OpChara, 0);
+        CCharacter_LoadPackData(OpChara + 1, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         frameAttributes->scissor = 0;
-        CFrame_SetAttr(opChara(g_machine.ram, 1).rootFrame, frameAttributes, 1, 4);
-        opChara(g_machine.ram, 1).motionFrame = 70.0f;
-        opChara(g_machine.ram, 1).motionSpeed = 0.05f;
-        opChara(g_machine.ram, 1).stepMotion = 0;
-        opChara(g_machine.ram, 1).lastMotion = 0;
-        CCharacter_LoadPackData(Chara_3 + 2, w.readBuffer, 0x1de0a28 /* "f_boll_2.cfg" */, CharaDataBuffer_2, 0);
+        CFrame_SetAttr(OpChara[1].rootFrame, frameAttributes, 1, 4);
+        OpChara[1].motion.state.time = 70.0f;
+        OpChara[1].motion.state.blendStep = 0.05f;
+        OpChara[1].motion.state.motion = 0;
+        OpChara[1].motion.state.motionPlaying = 0;
+        CCharacter_LoadPackData(OpChara + 2, w.readBuffer, 0x1de0a28 /* "f_boll_2.cfg" */, CharaDataBuffer_2, 0);
         frameAttributes->scissor = 0;
-        CFrame_SetAttr(opChara(g_machine.ram, 2).rootFrame, frameAttributes, 1, 4);
-        opChara(g_machine.ram, 2).motionFrame = 20.0f;
-        opChara(g_machine.ram, 2).motionSpeed = 0.05f;
-        opChara(g_machine.ram, 2).stepMotion = 0;
-        opChara(g_machine.ram, 2).lastMotion = 0;
-        CCharacter_LoadPackData(Chara_3 + 3, w.readBuffer, 0x1de0a38 /* "rm16yuka.cfg" */, CharaDataBuffer_2, 0);
+        CFrame_SetAttr(OpChara[2].rootFrame, frameAttributes, 1, 4);
+        OpChara[2].motion.state.time = 20.0f;
+        OpChara[2].motion.state.blendStep = 0.05f;
+        OpChara[2].motion.state.motion = 0;
+        OpChara[2].motion.state.motionPlaying = 0;
+        CCharacter_LoadPackData(OpChara + 3, w.readBuffer, 0x1de0a38 /* "rm16yuka.cfg" */, CharaDataBuffer_2, 0);
         frameAttributes->scissor = 0;
-        CFrame_SetAttr(opChara(g_machine.ram, 3).rootFrame, frameAttributes, 1, 4);
-        opChara(g_machine.ram, 3).motionFrame = 2.0f;
-        opChara(g_machine.ram, 3).motionSpeed = 0.05f;
-        opChara(g_machine.ram, 3).stepMotion = 0;
-        opChara(g_machine.ram, 3).lastMotion = 0;
-        CCharacter_LoadPackData(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), w.readBuffer, 0x1de0868 /* "c01w01.cfg" */, CharaDataBuffer_2, 0);
-        opChara(g_machine.ram, 1).clothWind = Wind_4.address;
+        CFrame_SetAttr(OpChara[3].rootFrame, frameAttributes, 1, 4);
+        OpChara[3].motion.state.time = 2.0f;
+        OpChara[3].motion.state.blendStep = 0.05f;
+        OpChara[3].motion.state.motion = 0;
+        OpChara[3].motion.state.motionPlaying = 0;
+        CCharacter_LoadPackData(OpChara + 8, w.readBuffer, 0x1de0868 /* "c01w01.cfg" */, CharaDataBuffer_2, 0);
+        OpChara[1].clothWind = Wind_4.address;
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -1266,11 +1224,11 @@ namespace dc::game
         for (int i = 0; turn(i < 2); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcHFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -1297,8 +1255,7 @@ namespace dc::game
         Pointer<FVector3> vector39(frame + 0x200);
         Pointer<FVector3> vector310(frame + 0x210);
         World &w = world();
-        copyBlock(AddressOf(titleInitProcIFrame, textures[0]), 0x1ddb9d0, 112, 16);
-        *Pointer<uint64_t>(frame + 0xa0) = *Pointer<uint64_t>(0x1ddba40);
+        copyBytes(AddressOf(titleInitProcIFrame, textures[0]), 0x1ddb9d0, 120);
         titleInitProcIFrame->textures[3].name = GetPackFile2(w.readBuffer, 0x1de0210 /* "start.img" */, 0);
         titleInitProcIFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0b18 /* "e305ex2.img" */, 0);
         titleInitProcIFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0b28 /* "s1202.img" */, 0);
@@ -1314,21 +1271,21 @@ namespace dc::game
         *Pointer<uint64_t>(frame + 0x220) = *Pointer<uint64_t>(0x1ddba48);
         titleInitProcIFrame->packNames[2] = name2.bits;
         charaDataBuffer().used = 0;
-        CCharacter_LoadPackData(Chara_3, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
+        CCharacter_LoadPackData(OpChara, w.readBuffer, 0x1de0408 /* "c01d.cfg" */, CharaDataBuffer_2, 0);
         for (int packName = 0; turn(packName < 3); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleInitProcIFrame->packNames[packName], CharaDataBuffer_2, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleInitProcIFrame->packNames[packName], CharaDataBuffer_2, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 1.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 1.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        opChara(g_machine.ram, 1).motionFrame = 23.0f;
-        opChara(g_machine.ram, 0).clothWind = Wind_4.address;
-        CCharacter_SetScale2(Chara_3 + 2, 20.0f, 20.0f, 20.0f);
+        OpChara[1].motion.state.time = 23.0f;
+        OpChara[0].clothWind = Wind_4.address;
+        CCharacter_SetScale2(OpChara + 2, 20.0f, 20.0f, 20.0f);
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         mapDataBuffer().used = 0;
@@ -1383,15 +1340,15 @@ namespace dc::game
         setObject5->vtable->setRotationVec(setObject5, vector310);
         pathDataBuffer().used = 0;
         w.titleSceneSlot = -1;
-        *Pointer<Quad>(frame + 0x170) = *Pointer<Quad>(0x1ddba60);
+        copyBytes(frame + 0x170, 0x1ddba60 /* "rm17cam.cfg", "rm18cam.cfg", 0, 0 */, 16);
         for (int i = 0; turn(i < 2); i++)
         {
             CCharacter_LoadPackData(Cam_2 + i, w.readBuffer, titleInitProcIFrame->packNames2[i], PathDataBuffer, 0);
-            Cam_2[i].motionFrame = 1.0f;
-            Cam_2[i].motionSpeed = 1.0f;
-            Cam_2[i].stepMotion = 0;
-            Cam_2[i].lastMotion = 0;
-            Cam_2[i].motionCamera = MainCamera_4.as<CCamera>();
+            Cam_2[i].motion.state.time = 1.0f;
+            Cam_2[i].motion.state.blendStep = 1.0f;
+            Cam_2[i].motion.state.motion = 0;
+            Cam_2[i].motion.state.motionPlaying = 0;
+            Cam_2[i].motion.state.camera = MainCamera_4.as<CCamera>();
         }
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
@@ -1404,8 +1361,8 @@ namespace dc::game
     {
         CTextureManager_ReloadTexture(TexManager, 0, 10);
         CMap_Draw(OP_GroundMap);
-        if (titleScript().step == 10 && Cam_2[world().titleSceneSlot].motionFrame >= 70.0f)
-            CCharacter_TexAnimeOn(Chara_3, 3);
+        if (titleScript().step == 10 && Cam_2[world().titleSceneSlot].motion.state.time >= 70.0f)
+            CCharacter_TexAnimeOn(OpChara, 3);
         CTextureManager_ReloadTexture(TexManager, 0, 23);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0488 /* "shadow_buff" */, -1);
         MGBeginDrawShadow(int(texture->tex0));
@@ -1413,7 +1370,7 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
@@ -1424,7 +1381,7 @@ namespace dc::game
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
@@ -1455,16 +1412,15 @@ namespace dc::game
         MGSetGsZBUF(gsZbufReg);
         if (titleScript().act == 1)
         {
-            *position = *Pointer<FVector>(0x1ddb180);
-            CFrame_SetPosition(AddressOf(Water_3 + 1, heights), position);
-            uint64_t dpmul2 = dpmul(0x4012000000000000, fptodp(Float(rand())));
-            CWater_Shake(Water_3, 12, 4, dptofp(dpadd(0x3fe0000000000000, dpdiv(dpmul2, litodp(0x7fffffff)))));
+            *position = FVector{0.0f, -0.4f, 0.0f, 0.0f};
+            CFrame_SetPosition(AddressOf(Water_3, frame), position);
+            CWater_Shake(Water_3, 12, 4, Float(0.5 + 4.5 * Double(Float(rand())) / Double(0x7fffffff)));
         }
         else
         {
             CCamera_GetRef(MainCamera_4, position2);
             position2->y = 0.0f;
-            CFrame_SetPosition(AddressOf(Water_3 + 1, heights), position2);
+            CFrame_SetPosition(AddressOf(Water_3, frame), position2);
             int n = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
             CWater_Shake(Water_3, n, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
         }
@@ -1489,33 +1445,27 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
         }
         MGEndDrawShadow(52);
-        int actor = 0;
-        for (;;)
+        for (int actor = 0; turn(actor < 9); actor++)
         {
-            if (actor >= 9)
-            {
-                CTextureManager_ReloadTexture(TexManager, 0, 22);
-                copyBytes(values, 0x2a2298, 8);
-                return DepthOfField(values, 2, 32, 0);
-            }
-            loopTurned();
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
                 CCharacter_Draw(character2);
             }
-            actor++;
         }
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        copyBytes(values, 0x2a2298, 8);
+        return DepthOfField(values, 2, 32, 0);
     }
 
     // DrawProcF(): it calls CTextureManager::ReloadTexture, CMap::Draw, CCharacter::Step, CCharacter::Draw,
@@ -1530,8 +1480,8 @@ namespace dc::game
         if (titleScript().actors[5].on)
         {
             CTextureManager_ReloadTexture(TexManager, 0, titleCharaTex().texSlot[5]);
-            CCharacter_Step(AddressOf(DngEventMan, slots[66].rot));
-            CCharacter_Draw(AddressOf(DngEventMan, slots[66].rot));
+            CCharacter_Step(OpChara + 5);
+            CCharacter_Draw(OpChara + 5);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 23);
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0488 /* "shadow_buff" */, -1);
@@ -1540,33 +1490,27 @@ namespace dc::game
         {
             if (actor != 5 && g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
         }
         MGEndDrawShadow(52);
-        int actor = 0;
-        for (;;)
+        for (int actor = 0; turn(actor < 9); actor++)
         {
-            if (actor >= 9)
-            {
-                CTextureManager_ReloadTexture(TexManager, 0, 22);
-                copyBytes(values, 0x2a22a8, 8);
-                return DepthOfField(values, 2, 32, 0);
-            }
-            loopTurned();
             if (g_CScript_2->actors[actor].on && actor != 5)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_TextureAnime(character2, CharaTex_2->texSlot[actor]);
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
                 CCharacter_Draw(character2);
             }
-            actor++;
         }
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        copyBytes(values, 0x2a22a8, 8);
+        return DepthOfField(values, 2, 32, 0);
     }
 
     // DrawProcG(): it calls CTextureManager::ReloadTexture, CMap::Draw, CTextureManager::GetTexture, MGBeginDrawShadow,
@@ -1585,31 +1529,25 @@ namespace dc::game
         {
             if (g_CScript_2->actors[actor].on)
             {
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_ShadowStep(character2);
                 CCharacter_DrawShadow(character2);
             }
         }
         MGEndDrawShadow(52);
-        int actor = 0;
-        for (;;)
+        for (int actor = 0; turn(actor < 9); actor++)
         {
-            if (actor >= 9)
-            {
-                CTextureManager_ReloadTexture(TexManager, 0, 22);
-                copyBytes(values, 0x2a22b0, 8);
-                return DepthOfField(values, 2, 32, 0);
-            }
-            loopTurned();
             if (g_CScript_2->actors[actor].on)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, CharaTex_2->texSlot[actor]);
-                Pointer<CCharacter> character2 = Chara_3 + actor;
+                Pointer<CCharacter> character2 = OpChara + actor;
                 CCharacter_Step(character2);
                 CCharacter_ClothStep(character2, 0);
                 CCharacter_Draw(character2);
             }
-            actor++;
         }
+        CTextureManager_ReloadTexture(TexManager, 0, 22);
+        copyBytes(values, 0x2a22b0, 8);
+        return DepthOfField(values, 2, 32, 0);
     }
 }

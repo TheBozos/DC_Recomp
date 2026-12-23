@@ -55,6 +55,7 @@ namespace dc::decomp
     struct EditPartRecord;
     struct EditPartsInfo;
     struct EditPartsInfoHeader;
+    struct CollisionPolyBox;
     struct FMatrix;
     struct FVector;
     struct ItemPack;
@@ -63,7 +64,6 @@ namespace dc::decomp
     struct MotionInfo;
     struct MotionKeyList;
     struct MotionSlot;
-    struct MotionTable;
     struct NameTree;
     struct PieroPrizeSet;
     struct PutAreaRecord;
@@ -223,31 +223,55 @@ namespace dc::decomp
     constexpr uint32_t kEditInFixCharaRot = 0x1D4D5E0;
     inline FVector &editInFixCharaRot(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kEditInFixCharaRot}; }
 
+    // The program's 4x4 float matrices (sceVu0FMATRIX) at fixed addresses: a typed view.
+    struct FMatrix
+    {
+        Float m00; // + 0x00: row 0, column 0
+        Float m01; // + 0x04: row 0, column 1
+        Float m02; // + 0x08: row 0, column 2
+        Float m03; // + 0x0C: row 0, column 3
+        Float m10; // + 0x10: row 1, column 0
+        Float m11; // + 0x14: row 1, column 1
+        Float m12; // + 0x18: row 1, column 2
+        Float m13; // + 0x1C: row 1, column 3
+        Float m20; // + 0x20: row 2, column 0
+        Float m21; // + 0x24: row 2, column 1
+        Float m22; // + 0x28: row 2, column 2
+        Float m23; // + 0x2C: row 2, column 3
+        Float m30; // + 0x30: row 3, column 0
+        Float m31; // + 0x34: row 3, column 1
+        Float m32; // + 0x38: row 3, column 2
+        Float m33; // + 0x3C: row 3, column 3
+    };
+    static_assert(sizeof(FMatrix) == 0x40);
+    static_assert(offsetof(FMatrix, m00) == 0x0);
+    static_assert(offsetof(FMatrix, m01) == 0x4);
+    static_assert(offsetof(FMatrix, m02) == 0x8);
+    static_assert(offsetof(FMatrix, m03) == 0xC);
+    static_assert(offsetof(FMatrix, m10) == 0x10);
+    static_assert(offsetof(FMatrix, m11) == 0x14);
+    static_assert(offsetof(FMatrix, m12) == 0x18);
+    static_assert(offsetof(FMatrix, m13) == 0x1C);
+    static_assert(offsetof(FMatrix, m20) == 0x20);
+    static_assert(offsetof(FMatrix, m21) == 0x24);
+    static_assert(offsetof(FMatrix, m22) == 0x28);
+    static_assert(offsetof(FMatrix, m23) == 0x2C);
+    static_assert(offsetof(FMatrix, m30) == 0x30);
+    static_assert(offsetof(FMatrix, m31) == 0x34);
+    static_assert(offsetof(FMatrix, m32) == 0x38);
+    static_assert(offsetof(FMatrix, m33) == 0x3C);
     // The renderer's state (mgRenderInfo, 0x1C75520..0x1C75870 in .bss; the MG* routines): a typed view.
     struct MgRenderInfo
     {
         Float projection; // + 0x00: the projection scale: MGSetRenderInfo's first argument, returned by MGGetProjection
-        uint8_t gap004[0x94];
-        Float viewMat02; // + 0x98: row 0, column 2 of the view matrix copy at +0x90
-        uint8_t gap09C[0xC];
-        Float viewMat12; // + 0xA8: row 1, column 2 of the view matrix copy at +0x90
-        uint8_t gap0AC[0xC];
-        Float viewMat22; // + 0xB8: row 2, column 2 of the view matrix copy at +0x90
-        uint8_t gap0BC[0x54];
-        Float lightDir00; // + 0x110: row 0, column 0 of MGSetPLight's direction matrix at + 0x110 (CVisualShadow::CreateVUdataShadowCLIP takes column 0 as its light)
-        uint8_t gap114[0xC];
-        Float lightDir10; // + 0x120: row 1, column 0 of that matrix
-        uint8_t gap124[0xC];
-        Float lightDir20; // + 0x130: row 2, column 0 of that matrix
-        uint8_t gap134[0x1C];
-        Float light0ColorR; // + 0x150: the first parallel light's red (row 0 of MGSetPLight's colour matrix at + 0x150): DrawVu1 adds it, times gp - 0x7F84, to the ambient for a frame with its + 0xE1 set
-        Float light0ColorG; // + 0x154: the first parallel light's green
-        Float light0ColorB; // + 0x158: the first parallel light's blue
-        uint8_t gap15C[0x34];
-        Float ambientR; // + 0x190: the ambient colour's red (MGSetAmbient's vector at + 0x190): DrawVu1 saves it around a frame, lightens it for frames with + 0xE1 and sets the frame's + 0xD0 colour for frames with + 0xC4
-        Float ambientG; // + 0x194: the ambient colour's green
-        Float ambientB; // + 0x198: the ambient colour's blue
-        uint8_t gap19C[0x4];
+        uint8_t gap004[0xC];
+        FMatrix viewMatrix; // + 0x10: the world to the view, scaled to the screen's shape
+        FMatrix projection3D; // + 0x50: the view to the screen
+        FMatrix cameraMatrix; // + 0x90: the view matrix as it was given
+        FMatrix worldToScreen; // + 0xD0: the world to the screen
+        FMatrix lightDirs; // + 0x110: the three parallel lights' directions, a column each
+        FMatrix lightColors; // + 0x150: their colours, a row each
+        FVector ambient; // + 0x190: the ambient colour (MGSetAmbient)
         Float projScaleX; // + 0x1A0: the screen x scale (the projection; float bits)
         Float projScaleY; // + 0x1A4: the screen y scale (the projection; float bits)
         Float depthScale; // + 0x1A8: the depth scale: depth = depthScale / w + depthOffset
@@ -264,11 +288,8 @@ namespace dc::decomp
         Float farVecY; // + 0x1D4: y of the vector at +0x1D0 (set by MGSetRenderInfo; float bits)
         Float farDist; // + 0x1D8: the far clip distance
         uint8_t gap1DC[0x4];
-        Float eyeX; // + 0x1E0: x of the camera position: the view matrix's row 3, or the position passed in
-        Float eyeY; // + 0x1E4: y of the camera position: the view matrix's row 3, or the position passed in
-        Float eyeZ; // + 0x1E8: z of the camera position: the view matrix's row 3, or the position passed in
-        uint32_t eyeW; // + 0x1EC: w of the camera position, 0
-        uint8_t gap1F0[0x10];
+        FVector eye; // + 0x1E0: the camera's position
+        FVector viewPoint; // + 0x1F0: the point MGSetViewMatrix was given
         Float cameraPitch; // + 0x200: the camera's pitch, from the view matrix's third column
         Float cameraYaw; // + 0x204: the camera's yaw, from the view matrix's third column
         uint8_t gap208[0x8];
@@ -280,18 +301,11 @@ namespace dc::decomp
         uint32_t nearVec2Y; // + 0x224: y of the vector at +0x220, 0
         uint32_t nearVec2Z; // + 0x228: z of the vector at +0x220, 0
         Float nearVec2W; // + 0x22C: w of the vector at +0x220: the near clip distance
-        uint8_t gap230[0x40];
-        Float screen00; // + 0x270: row 0, column 0 of the screen matrix at +0x270
-        uint8_t gap274[0x10];
-        Float screen11; // + 0x284: row 1, column 1 of the screen matrix at +0x270
-        uint8_t gap288[0x10];
-        Float screen22; // + 0x298: row 2, column 2 of the screen matrix at +0x270
-        uint8_t gap29C[0x4];
-        Float screen30; // + 0x2A0: row 3, x of the screen matrix at +0x270: 2048.0
-        Float screen31; // + 0x2A4: row 3, y of the screen matrix at +0x270: 2048.0
-        Float screen32; // + 0x2A8: row 3, z of the screen matrix at +0x270
-        Float screen33; // + 0x2AC: row 3, w of the screen matrix at +0x270: 1.0
-        uint8_t gap2B0[0x60];
+        FMatrix clipMatrix; // + 0x230: the view to the clip space
+        FMatrix screenMatrix; // + 0x270: the clip space to the screen
+        FVector shadowPoint; // + 0x2B0: a point of the plane the shadow falls on
+        FVector shadowNormal; // + 0x2C0: that plane's normal
+        FMatrix shadowMatrix; // + 0x2D0: the shadow's matrix
         uint32_t drawFlags; // + 0x310: CFrameVu1::DrawVu1 sets it per frame: 1 its matrix is new (the first 8 frames, or the frame's visual changed, + 0xBA), 2 scissoring (+ 0x314), 4 the frame's byte + 0xBB; cleared at start-up
         uint32_t scissor; // + 0x314: CFrameVu1::DrawVu1 sets it per frame: 1 when the frame is scissored (its + 0xB8 above 0 or MGScisioringForce on, in its first 8 frames); cleared at start-up
         uint32_t scissorForce; // + 0x318: MGScisioringForce's argument (set by it, cleared at start-up)
@@ -312,18 +326,6 @@ namespace dc::decomp
     };
     static_assert(sizeof(MgRenderInfo) == 0x350);
     static_assert(offsetof(MgRenderInfo, projection) == 0x0);
-    static_assert(offsetof(MgRenderInfo, viewMat02) == 0x98);
-    static_assert(offsetof(MgRenderInfo, viewMat12) == 0xA8);
-    static_assert(offsetof(MgRenderInfo, viewMat22) == 0xB8);
-    static_assert(offsetof(MgRenderInfo, lightDir00) == 0x110);
-    static_assert(offsetof(MgRenderInfo, lightDir10) == 0x120);
-    static_assert(offsetof(MgRenderInfo, lightDir20) == 0x130);
-    static_assert(offsetof(MgRenderInfo, light0ColorR) == 0x150);
-    static_assert(offsetof(MgRenderInfo, light0ColorG) == 0x154);
-    static_assert(offsetof(MgRenderInfo, light0ColorB) == 0x158);
-    static_assert(offsetof(MgRenderInfo, ambientR) == 0x190);
-    static_assert(offsetof(MgRenderInfo, ambientG) == 0x194);
-    static_assert(offsetof(MgRenderInfo, ambientB) == 0x198);
     static_assert(offsetof(MgRenderInfo, projScaleX) == 0x1A0);
     static_assert(offsetof(MgRenderInfo, projScaleY) == 0x1A4);
     static_assert(offsetof(MgRenderInfo, depthScale) == 0x1A8);
@@ -336,10 +338,6 @@ namespace dc::decomp
     static_assert(offsetof(MgRenderInfo, farVecX) == 0x1D0);
     static_assert(offsetof(MgRenderInfo, farVecY) == 0x1D4);
     static_assert(offsetof(MgRenderInfo, farDist) == 0x1D8);
-    static_assert(offsetof(MgRenderInfo, eyeX) == 0x1E0);
-    static_assert(offsetof(MgRenderInfo, eyeY) == 0x1E4);
-    static_assert(offsetof(MgRenderInfo, eyeZ) == 0x1E8);
-    static_assert(offsetof(MgRenderInfo, eyeW) == 0x1EC);
     static_assert(offsetof(MgRenderInfo, cameraPitch) == 0x200);
     static_assert(offsetof(MgRenderInfo, cameraYaw) == 0x204);
     static_assert(offsetof(MgRenderInfo, farVec2X) == 0x210);
@@ -350,13 +348,6 @@ namespace dc::decomp
     static_assert(offsetof(MgRenderInfo, nearVec2Y) == 0x224);
     static_assert(offsetof(MgRenderInfo, nearVec2Z) == 0x228);
     static_assert(offsetof(MgRenderInfo, nearVec2W) == 0x22C);
-    static_assert(offsetof(MgRenderInfo, screen00) == 0x270);
-    static_assert(offsetof(MgRenderInfo, screen11) == 0x284);
-    static_assert(offsetof(MgRenderInfo, screen22) == 0x298);
-    static_assert(offsetof(MgRenderInfo, screen30) == 0x2A0);
-    static_assert(offsetof(MgRenderInfo, screen31) == 0x2A4);
-    static_assert(offsetof(MgRenderInfo, screen32) == 0x2A8);
-    static_assert(offsetof(MgRenderInfo, screen33) == 0x2AC);
     static_assert(offsetof(MgRenderInfo, drawFlags) == 0x310);
     static_assert(offsetof(MgRenderInfo, scissor) == 0x314);
     static_assert(offsetof(MgRenderInfo, scissorForce) == 0x318);
@@ -443,6 +434,119 @@ namespace dc::decomp
         return {*Ptr<Float>{ram, o + 0x0}, *Ptr<Float>{ram, o + 0x98}, *Ptr<Float>{ram, o + 0xA8}, *Ptr<Float>{ram, o + 0xB8}, *Ptr<Float>{ram, o + 0x150}, *Ptr<Float>{ram, o + 0x154}, *Ptr<Float>{ram, o + 0x158}, *Ptr<Float>{ram, o + 0x190}, *Ptr<Float>{ram, o + 0x194}, *Ptr<Float>{ram, o + 0x198}, *Ptr<Float>{ram, o + 0x1A0}, *Ptr<Float>{ram, o + 0x1A4}, *Ptr<Float>{ram, o + 0x1A8}, *Ptr<Float>{ram, o + 0x1B0}, *Ptr<Float>{ram, o + 0x1B4}, *Ptr<Float>{ram, o + 0x1B8}, *Ptr<Float>{ram, o + 0x1C0}, *Ptr<Float>{ram, o + 0x1C4}, *Ptr<Float>{ram, o + 0x1C8}, *Ptr<Float>{ram, o + 0x1D0}, *Ptr<Float>{ram, o + 0x1D4}, *Ptr<Float>{ram, o + 0x1D8}, *Ptr<Float>{ram, o + 0x1E0}, *Ptr<Float>{ram, o + 0x1E4}, *Ptr<Float>{ram, o + 0x1E8}, *Ptr<uint32_t>{ram, o + 0x1EC}, *Ptr<Float>{ram, o + 0x200}, *Ptr<Float>{ram, o + 0x204}, *Ptr<Float>{ram, o + 0x210}, *Ptr<Float>{ram, o + 0x214}, *Ptr<uint32_t>{ram, o + 0x218}, *Ptr<Float>{ram, o + 0x21C}, *Ptr<uint32_t>{ram, o + 0x220}, *Ptr<uint32_t>{ram, o + 0x224}, *Ptr<uint32_t>{ram, o + 0x228}, *Ptr<Float>{ram, o + 0x22C}, *Ptr<Float>{ram, o + 0x270}, *Ptr<Float>{ram, o + 0x284}, *Ptr<Float>{ram, o + 0x298}, *Ptr<Float>{ram, o + 0x2A0}, *Ptr<Float>{ram, o + 0x2A4}, *Ptr<Float>{ram, o + 0x2A8}, *Ptr<Float>{ram, o + 0x2AC}, *Ptr<uint32_t>{ram, o + 0x310}, *Ptr<uint32_t>{ram, o + 0x314}, *Ptr<uint32_t>{ram, o + 0x318}, *Ptr<uint32_t>{ram, o + 0x31C}, *Ptr<uint32_t>{ram, o + 0x320}, *Ptr<uint32_t>{ram, o + 0x324}, *Ptr<Float>{ram, o + 0x328}, *Ptr<Float>{ram, o + 0x32C}, *Ptr<Float>{ram, o + 0x330}, *Ptr<Float>{ram, o + 0x334}, *Ptr<int8_t>{ram, o + 0x338}, *Ptr<int8_t>{ram, o + 0x339}, *Ptr<int8_t>{ram, o + 0x33A}, *Ptr<uint32_t>{ram, o + 0x33C}, *Ptr<uint32_t>{ram, o + 0x340}};
     }
 
+    // the entry held in a menu (IHAVEITEM, 0x14 bytes: InitHaveData clears it): the item, its count and where it came from; here the Atla menu's personal board's (0x1DA8114: the board at 0x1DA80E4's + 0x30)
+    struct HaveItem
+    {
+        uint32_t source; // + 0x00: where the held entry came from: 0 the board, 1 the Atla menu's tips list (AtoraMenuTipCancel gives it back there), 4 or 5 in the item menu (5 from ItemTrushKey); the shops clear it or swap it with a shop flag
+        uint32_t kind; // + 0x04: the held entry's kind: 0 an item, 1 a weapon, 2 an attachment (the personal board's pushes; PersonalBoardItemCancel gives it back by it); the shop's bag tab; 9 in the weapon menu's attachments
+        int32_t menuPart; // + 0x08: the Atla menu's part the entry was taken in (AtoraBoardKey sets it; AtoraMenuTipCancel sets the menu back to it; -1 from AtoraTipInfoInit)
+        int32_t fromSlot; // + 0x0C: the slot the held entry was taken from (the board's, the bag's or the tips list's cursor; -1 from AtoraTipInfoInit)
+        int16_t itemId; // + 0x10: the held item's number (int16; -1 none; in the Atla menu the held tip)
+        int16_t count; // + 0x12: the held item's count (int16; swapped with the pack's counts at its + 0xDC)
+    };
+    static_assert(sizeof(HaveItem) == 0x14);
+    static_assert(offsetof(HaveItem, source) == 0x0);
+    static_assert(offsetof(HaveItem, kind) == 0x4);
+    static_assert(offsetof(HaveItem, menuPart) == 0x8);
+    static_assert(offsetof(HaveItem, fromSlot) == 0xC);
+    static_assert(offsetof(HaveItem, itemId) == 0x10);
+    static_assert(offsetof(HaveItem, count) == 0x12);
+    // an attachment record (ATTACH_LIST, 0x20 bytes: copied whole by MenuDataSwap and the shop); here the shop's personal board's held attachment (0x1D90214: the board's + 0x13C)
+    struct AttachList
+    {
+        int16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
+        int16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
+        int16_t statusFlags; // + 0x4: status bits (int16): with item 0x5A, WeaponLevelUpValueCalc ORs them (when not 0 or 1) into the weapon's statusFlags
+        int8_t weaponLevel; // + 0x06: with item 0x5A, the broken weapon's level (a byte from its WEAPON_HAVE's + 2: SetStatusBreak; CWeaponLevelUp::DrawMes shows it)
+        int8_t gap007[0x1];
+        int16_t values[4]; // + 0x08: the attachment's attack, endurance, speed and magic (int16s; PlusAttachmentVolume adds another's, scaled)
+        int8_t elements[5]; // + 0x10: its five element values (signed bytes; PlusAttachmentVolume adds them)
+        int8_t vsValues[10]; // + 0x15: its ten values against the monster kinds (signed bytes; PlusAttachmentVolume adds them)
+        uint8_t gap01F[0x1];
+    };
+    static_assert(sizeof(AttachList) == 0x20);
+    static_assert(offsetof(AttachList, statusFlags) == 0x4);
+    static_assert(offsetof(AttachList, weaponLevel) == 0x6);
+    static_assert(offsetof(AttachList, itemId) == 0x0);
+    static_assert(offsetof(AttachList, weaponId) == 0x2);
+    static_assert(offsetof(AttachList, values) == 0x8);
+    static_assert(offsetof(AttachList, elements) == 0x10);
+    static_assert(offsetof(AttachList, vsValues) == 0x15);
+    // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
+    struct WeaponHave
+    {
+        int16_t weaponId; // + 0x00: the weapon's kind (its item number; GetWeaponData's argument); CSHOT::draw picks the shot by it
+        int16_t level; // + 0x02: the weapon's level (int16): GetWeaponMaxExp adds the weapon data's + 0x32 once per level to its + 0x30 for the ABS needed (capped at 999); WeaponMenuSelect adds 1 at a level up
+        int16_t attack; // + 0x04: the weapon's attack (int16; the first value SetLevelUpValue raises, capped by the weapon data's + 0x44; BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play use it for the hit)
+        int16_t endurance; // + 0x06: the weapon's endurance (int16; the second value SetLevelUpValue raises, capped at 99; BattleSubWeaponDmg scales the WHp a hit takes by 1.5 - it x a constant)
+        int16_t speed; // + 0x08: the weapon's speed (int16; the third value SetLevelUpValue raises, capped at 99; motionDrive takes it / 30 as the attack motion's rate)
+        int16_t magic; // + 0x0A: the weapon's magic (int16; the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46; BattleActionPlay_Ozumond, BattleActionShotRuby use it for the magic shot)
+        int16_t maxWhp; // + 0x0C: the maximum WHp (int16; 'now MaxWHp is %d': the gate's WHp up/down moves it by 3..5 within 1..99; SetWeaponBuildValue raises it to the weapon data's + 0x00; the WHp at + 0x10, a float, is kept at or below it)
+        uint8_t gap00E[0x2];
+        Float whp; // + 0x10: the weapon's WHp now (BattleSubWeaponDmg takes the hit's damage from it, maxWhp its ceiling; cleared after the weapon list's copy)
+        int16_t abs; // + 0x14: the ABS gathered (int16): at GetWeaponMaxExp or more NowWeaponStatusValue reports a level up; the gate's 'abs full' sets it to that maximum
+        int8_t element; // + 0x16: the weapon's element (a signed byte: GetWeaponElementAttr's argument; SetWeaponColor colours the weapon by it)
+        int8_t elementValues[5]; // + 0x17: the weapon's five element values (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x12 and sets element to the largest's index; DrawWeaponElemTag draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
+        int8_t vsValues[10]; // + 0x1C: the weapon's ten values against the monster kinds (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x1C; DrawWeaponVsMonster draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
+        uint8_t gap026[0x2];
+        AttachList attach[6]; // + 0x28: the weapon's six attachments (GetWeaponAttachStatusUp sums a value of each, by its kind)
+        int8_t attachBytes[6]; // + 0xE8: a signed byte per attachment: GetWeaponAttachStatusUp counts the attachment's value twice when it is 3
+        int16_t statusFlags; // + 0xEE: the weapon's status bits (copied into the hit records at dunCollision's + 0x64 and + 0x6C by the attacks; CUserStatus::Step reads it)
+        int32_t starTotal; // + 0xF0: a total WeaponStarDraw draws as the weapon's stars (at most 49): WeaponMenuSelect adds the level-up's gain (MenuWepLevelUp's expGain), WeaponLevelUpValueCalc the attachments of item 0x5A it applied
+        uint8_t gap0F4[0x4];
+    };
+    static_assert(sizeof(WeaponHave) == 0xF8);
+    static_assert(offsetof(WeaponHave, weaponId) == 0x0);
+    static_assert(offsetof(WeaponHave, level) == 0x2);
+    static_assert(offsetof(WeaponHave, attack) == 0x4);
+    static_assert(offsetof(WeaponHave, endurance) == 0x6);
+    static_assert(offsetof(WeaponHave, speed) == 0x8);
+    static_assert(offsetof(WeaponHave, magic) == 0xA);
+    static_assert(offsetof(WeaponHave, maxWhp) == 0xC);
+    static_assert(offsetof(WeaponHave, whp) == 0x10);
+    static_assert(offsetof(WeaponHave, abs) == 0x14);
+    static_assert(offsetof(WeaponHave, element) == 0x16);
+    static_assert(offsetof(WeaponHave, elementValues) == 0x17);
+    static_assert(offsetof(WeaponHave, vsValues) == 0x1C);
+    static_assert(offsetof(WeaponHave, attach) == 0x28);
+    static_assert(offsetof(WeaponHave, attachBytes) == 0xE8);
+    static_assert(offsetof(WeaponHave, statusFlags) == 0xEE);
+    static_assert(offsetof(WeaponHave, starTotal) == 0xF0);
+    // the personal board (PERSONAL_BOARD: the menus' board of items, weapons and attachments; InitPersonalBoardMode's second argument): its page, tab, cursor and scroll, the character's pack and entries, the held item (IHAVEITEM at + 0x30), weapon (WEAPON_HAVE at + 0x44) and attachment (ATTACH_LIST at + 0x13C)
+    struct PersonalBoard
+    {
+        uint32_t page; // + 0x00: the board's page (InitPersonalBoardMode's third argument: 0, 1 or 2; 2 the villages' tabs in PersonalBoardTagDraw; BoardModeChangeKey moves the tab only on page 0)
+        int32_t tab; // + 0x04: the tab shown (InitPersonalBoardMode's fourth argument; BoardModeChangeKey wraps it in 0..2; PersonalRetMax's kind)
+        uint32_t keyMode; // + 0x08: the board's key mode (1 at set-up; PersonalBoardKeySub moves the cursor only while it is 1, not at 2)
+        int32_t cursor; // + 0x0C: the cursor's entry (five to a row; PersonalBoardKeySub moves it, 5 a row up and down; PersonalBoardItemPush copies it into the held entry's + 0xC; cleared at set-up)
+        Float scrollY; // + 0x10: the list's y: 127 - 40 x the top row (InitPersonalBoardMode, PersonalBoardLimmitCheck); DrawPersonalBoard eases it
+        Float barY; // + 0x14: the scroll bar's y: 140 + 114 x the top row / the rows (InitPersonalBoardMode, PersonalBoardLimmitCheck)
+        int32_t topRow; // + 0x18: the top row shown (five entries a row; PersonalBoardLimmitCheck keeps the cursor in view)
+        int16_t half1C; // + 0x1C: used by CommonTrushDraw, InitPersonalBoardMode (cleared)
+        uint8_t gap01E[0x2];
+        uint32_t word20; // + 0x20: used by InitPersonalBoardMode (cleared)
+        Pointer<ItemPack> itemPack; // + 0x24: the character's item pack (the user status's + 0x4360: its size byte, the items at + 0xE, the counts at + 0xDC); PersonalRetMax reads its first byte
+        Pointer<AttachList> entries; // + 0x28: the board's entries (the user status's + 0x84FC; 32 bytes each, CommonIconDraw kind 2)
+        Pointer<uint16_t> atoraParts; // + 0x2C: the atora parts (int16 each; CommonIconDraw kinds 3..8)
+        HaveItem held; // + 0x30: the entry held
+        WeaponHave heldWeapon; // + 0x44: the weapon held
+        AttachList heldAttach; // + 0x13C: the attachment held
+        int32_t heldEquipSlot; // + 0x15C: the equipped weapon's slot when that weapon was picked up (its equip byte at the user status's + 0x4340 set to -1 meanwhile); -1 none (InitPersonalBoardMode, PersonalBoardWeaponPush, PersonalBoardItemCancel, IsEnableTrushThrow)
+    };
+    static_assert(sizeof(PersonalBoard) == 0x160);
+    static_assert(offsetof(PersonalBoard, page) == 0x0);
+    static_assert(offsetof(PersonalBoard, tab) == 0x4);
+    static_assert(offsetof(PersonalBoard, keyMode) == 0x8);
+    static_assert(offsetof(PersonalBoard, cursor) == 0xC);
+    static_assert(offsetof(PersonalBoard, scrollY) == 0x10);
+    static_assert(offsetof(PersonalBoard, barY) == 0x14);
+    static_assert(offsetof(PersonalBoard, topRow) == 0x18);
+    static_assert(offsetof(PersonalBoard, half1C) == 0x1C);
+    static_assert(offsetof(PersonalBoard, word20) == 0x20);
+    static_assert(offsetof(PersonalBoard, itemPack) == 0x24);
+    static_assert(offsetof(PersonalBoard, entries) == 0x28);
+    static_assert(offsetof(PersonalBoard, atoraParts) == 0x2C);
+    static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
     // The item shop's menu state (ShopMenu, 0x1D900D0..0x1D90278 in .bss; src/itemshop.cpp, src/shopdraw.cpp): a typed view.
     struct ShopMenu
     {
@@ -450,15 +554,7 @@ namespace dc::decomp
         int16_t focus; // + 0x02: the active area: item shop 0 goods grid, 1 the bag's list, 2 below the grid; the charge shop starts at 1
         uint16_t initArg; // + 0x04: ShopMenuInit's third argument (also given to BtlMenuBufferSet); stored, not read back
         int16_t keyHandled; // + 0x06: 1 once a key press was handled this frame (cleared each frame by CommonShopLoop)
-        uint8_t gap008[0x4];
-        uint32_t bagTab; // + 0x0C: the bag's tab shown: 0 items, 1 weapons, 2 attachments
-        uint32_t sideColumn; // + 0x10: a column index (0..2, drawn 40 pixels apart); CheckSideKey2 sets it to 1
-        int32_t cursor; // + 0x14: the cursor's index in the active list (5 per row; the goods list has 30)
-        Float bagScrollY; // + 0x18: the bag list's scroll in pixels (float), eased a quarter of the way per frame toward its first row x 40
-        uint8_t gap01C[0x4];
-        int32_t bagFirstRow; // + 0x20: the bag list's first visible row
-        uint8_t gap024[0x140];
-        int32_t heldGoods; // + 0x164: the held goods (-1 when none)
+        PersonalBoard board; // + 0x08: the bag's board
         uint8_t gap168[0x4];
         Float goodsScrollY; // + 0x16C: the goods list's scroll in pixels (float), eased a quarter of the way per frame toward its first row x 40
         Float scrollBarPos; // + 0x170: the scroll bar's position (float, passed to its draw)
@@ -490,12 +586,6 @@ namespace dc::decomp
     static_assert(offsetof(ShopMenu, focus) == 0x2);
     static_assert(offsetof(ShopMenu, initArg) == 0x4);
     static_assert(offsetof(ShopMenu, keyHandled) == 0x6);
-    static_assert(offsetof(ShopMenu, bagTab) == 0xC);
-    static_assert(offsetof(ShopMenu, sideColumn) == 0x10);
-    static_assert(offsetof(ShopMenu, cursor) == 0x14);
-    static_assert(offsetof(ShopMenu, bagScrollY) == 0x18);
-    static_assert(offsetof(ShopMenu, bagFirstRow) == 0x20);
-    static_assert(offsetof(ShopMenu, heldGoods) == 0x164);
     static_assert(offsetof(ShopMenu, goodsScrollY) == 0x16C);
     static_assert(offsetof(ShopMenu, scrollBarPos) == 0x170);
     static_assert(offsetof(ShopMenu, half174) == 0x174);
@@ -583,16 +673,8 @@ namespace dc::decomp
         int16_t step; // + 0x0C: the menu's step (0..14; WeaponMenuSelect switches on it)
         uint8_t gap00E[0x2];
         int32_t stepFrames; // + 0x10: frames since the step began
-        uint8_t gap014[0x4];
-        uint32_t boardKind; // + 0x18: the personal board's kind (board + 4; 2 from InitWeaponSelect, passed to DrawPersonalBoard)
-        uint32_t boardPage; // + 0x1C: the personal board's page (1 or 2; 1 from InitPersonalBoardMode)
-        int32_t boardCursor; // + 0x20: the personal board's cursor (index into its list, 5 to a row)
-        Float boardListY; // + 0x24: the personal board's list Y (a float: 127 - 40 x the scroll row)
-        Float boardThumbY; // + 0x28: the personal board's scroll thumb Y (a float, from the scroll row)
-        int32_t boardScroll; // + 0x2C: the personal board's first visible row (the cursor / 5, kept within the list)
-        uint8_t gap030[0x122];
-        int16_t attachMsgItem; // + 0x152: the attachment's item number for its message (in the record at 0x1D9EBC0 that GetAttachVolumeForMsg fills)
-        uint8_t gap154[0x24];
+        PersonalBoard board; // + 0x14: the attachments' board
+        uint8_t gap174[0x4];
         int8_t column; // + 0x178: the attach screens' column (0..2)
         int8_t row; // + 0x179: the attach screens' row, within the column's rows
         uint8_t gap17A[0x2];
@@ -608,13 +690,6 @@ namespace dc::decomp
     static_assert(offsetof(WepMenu, yesNoChoice) == 0x9);
     static_assert(offsetof(WepMenu, step) == 0xC);
     static_assert(offsetof(WepMenu, stepFrames) == 0x10);
-    static_assert(offsetof(WepMenu, boardKind) == 0x18);
-    static_assert(offsetof(WepMenu, boardPage) == 0x1C);
-    static_assert(offsetof(WepMenu, boardCursor) == 0x20);
-    static_assert(offsetof(WepMenu, boardListY) == 0x24);
-    static_assert(offsetof(WepMenu, boardThumbY) == 0x28);
-    static_assert(offsetof(WepMenu, boardScroll) == 0x2C);
-    static_assert(offsetof(WepMenu, attachMsgItem) == 0x152);
     static_assert(offsetof(WepMenu, column) == 0x178);
     static_assert(offsetof(WepMenu, row) == 0x179);
     constexpr uint32_t kWepMenu = 0x1D9EA70;
@@ -635,24 +710,7 @@ namespace dc::decomp
         int16_t step; // + 0x18: the main key's step (0..6; ItemMenuMainKey switches on it)
         uint8_t gap01A[0x2];
         int32_t stepFrames; // + 0x1C: frames since the step began
-        uint8_t gap020[0x4];
-        uint32_t itemCategory; // + 0x24: the item category (the personal board's kind: 0 goods, 1 attachments, 2 weapons)
-        uint32_t boardPage; // + 0x28: the personal board's page (1 or 2; 1 from InitPersonalBoardMode)
-        int32_t boardCursor; // + 0x2C: the cursor's index in the category's list
-        Float boardListY; // + 0x30: the personal board's list Y (a float: 127 - 40 x the scroll row)
-        Float boardBarY; // + 0x34: the list's scroll bar's Y (a float: 140 + 114 x the scroll row / the rows; InitItemMode)
-        int32_t boardScroll; // + 0x38: the list's first visible row
-        uint16_t half3C; // + 0x3C: int16 set to 1 by ItemMenuMainKey when IsEnableTrushThrow allows the throw (with + 0x40 cleared)
-        uint8_t gap03E[0x2];
-        uint32_t word40; // + 0x40: cleared with + 0x3C set
-        uint8_t gap044[0x1C];
-        int16_t heldItem; // + 0x60: the item being moved (int16; MenuDataSwap trades it with an ItemPack entry; items 1..80 are the common ones)
-        uint8_t gap062[0x2];
-        int16_t haveWepNo; // + 0x64: the first half of the personal board's held-weapon record (board + 0x44, InitHaveWep): a weapon number
-        uint8_t gap066[0xF8];
-        int16_t attachMsgItem; // + 0x15E: the attachment's item number for its message (GetWeaponMsgNo2's argument)
-        uint8_t gap160[0x1C];
-        int32_t word17C; // + 0x17C: used by ItemTrushKey
+        PersonalBoard board; // + 0x20: the items' board
         uint8_t gap180[0x4];
         int16_t nowEquipKind; // + 0x184: the equipped weapon's kind for the messages (SetNowEquipWeaponDataForMsg's first argument)
         int16_t nowEquipNumber; // + 0x186: the equipped weapon's number for the messages (SetNowEquipWeaponDataForMsg's second argument)
@@ -668,18 +726,6 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMode, equipWeapon) == 0x14);
     static_assert(offsetof(ItemMenuMode, step) == 0x18);
     static_assert(offsetof(ItemMenuMode, stepFrames) == 0x1C);
-    static_assert(offsetof(ItemMenuMode, itemCategory) == 0x24);
-    static_assert(offsetof(ItemMenuMode, boardPage) == 0x28);
-    static_assert(offsetof(ItemMenuMode, boardCursor) == 0x2C);
-    static_assert(offsetof(ItemMenuMode, boardListY) == 0x30);
-    static_assert(offsetof(ItemMenuMode, boardBarY) == 0x34);
-    static_assert(offsetof(ItemMenuMode, boardScroll) == 0x38);
-    static_assert(offsetof(ItemMenuMode, half3C) == 0x3C);
-    static_assert(offsetof(ItemMenuMode, word40) == 0x40);
-    static_assert(offsetof(ItemMenuMode, heldItem) == 0x60);
-    static_assert(offsetof(ItemMenuMode, haveWepNo) == 0x64);
-    static_assert(offsetof(ItemMenuMode, attachMsgItem) == 0x15E);
-    static_assert(offsetof(ItemMenuMode, word17C) == 0x17C);
     static_assert(offsetof(ItemMenuMode, nowEquipKind) == 0x184);
     static_assert(offsetof(ItemMenuMode, nowEquipNumber) == 0x186);
     constexpr uint32_t kItemMenuMode = 0x1D9EBF0;
@@ -770,12 +816,32 @@ namespace dc::decomp
     constexpr uint32_t kBtEventInfo = 0x1D56740;
     inline BtEventInfo &btEventInfo(uint8_t *ram = g_machine.ram) { return *Ptr<BtEventInfo>{ram, kBtEventInfo}; }
 
+    // The town event's lights (0x1D3D500 in .bss; src/edrun.cpp EdEventInit saves the point light into them with
+    // MGGetPLight, _SET_LIGHT and _SET_LIGHT_COLOR change them): sceVu0's normal light matrix, its light colour matrix
+    // and the ambient: a typed view.
+    struct EdEventLights
+    {
+        Float lightXs[4]; // + 0x00: light i's direction x (the normal light matrix's first row: _SET_LIGHT normalizes the direction)
+        Float lightYs[4]; // + 0x10: light i's direction y
+        Float lightZs[4]; // + 0x20: light i's direction z
+        uint8_t gap030[0x10];
+        FVector colors[4]; // + 0x40: light i's colour (r, g, b in x, y, z: _SET_LIGHT's or _SET_LIGHT_COLOR's floats)
+        FVector ambient; // + 0x80: the ambient colour (MGGetPLight's third)
+    };
+    static_assert(sizeof(EdEventLights) == 0x90);
+    static_assert(offsetof(EdEventLights, lightXs) == 0x0);
+    static_assert(offsetof(EdEventLights, lightYs) == 0x10);
+    static_assert(offsetof(EdEventLights, lightZs) == 0x20);
+    static_assert(offsetof(EdEventLights, colors) == 0x40);
+    static_assert(offsetof(EdEventLights, ambient) == 0x80);
     // The town's event state (EdEventInfo, 0x1D3D1D0..0x1D3D620 in .bss; src/edevent.cpp, edrun.cpp, editmain.cpp, editdraw.cpp, editin.cpp, ...): the event run, its cameras, characters, windows, lights and results; a typed view.
     struct EdEventInfo
     {
         uint32_t eventNo; // + 0x00: the number of the event being run
         uint32_t word04; // + 0x04: used by EdEventMode, EditInit
-        uint8_t gap008[0x28];
+        uint8_t gap008[0x8];
+        FVector startPos; // + 0x10: the player's place when the event starts
+        FVector startRot; // + 0x20: the player's rotation then
         uint32_t mapJumpBgmStop; // + 0x30: whether the music stops at a map jump (MAP_JUMP_BGM_STOP, 1 by default)
         uint32_t mapJumpBgmPlay; // + 0x34: whether the music plays at a map jump (MAP_JUMP_BGM_PLAY, 1 by default)
         int32_t soundOffCount; // + 0x38: the script's sound-off count, 0..10 (SOUND_OFF_COUNT)
@@ -805,10 +871,7 @@ namespace dc::decomp
         Pointer<ClsMes> mesWin[8]; // + 0x200: the message windows (ClsMes *): 0 and 1 the town's (EditInit), 1 also the script's message buffer owner, 1 and 2 the dungeon's (btsystemscript), 4 EditInit's fifth
         Float nowTime; // + 0x220: the town's time of day (a float)
         uint8_t gap224[0xC];
-        Float windX; // + 0x230: the wind vector, x (SET_WIND)
-        Float windY; // + 0x234: the wind vector, y
-        Float windZ; // + 0x238: the wind vector, z
-        Float windW; // + 0x23C: the wind vector's fourth float (positive when set, -1.0 none)
+        FVector wind; // + 0x230: the wind (SET_WIND; w positive when set, -1.0 none)
         Pointer<CEditGround> ground; // + 0x240: the town's ground (CEditGround *)
         int32_t fixPartsCount; // + 0x244: the number of fixed parts (0x40)
         int32_t fixParts; // + 0x248: the fixed parts' array (HOBJ_FIXPARTS)
@@ -822,7 +885,7 @@ namespace dc::decomp
         uint32_t talkSelectPage; // + 0x2A4: the talk's page when a selection is set (SET_TALK_SELECT_MES)
         int32_t talkSelect; // + 0x2A8: the talk's selection mode (SET_TALK_SELECT_MES, -1 none)
         int32_t interiorNo; // + 0x2AC: the interior the script goes to (GOTO_INTERIOR, -1 none)
-        uint8_t gap2B0[0x20];
+        uint8_t interiorName[32]; // + 0x2B0: the interior's file (GOTO_INTERIOR)
         int32_t interiorArg; // + 0x2D0: the interior's third argument (GOTO_INTERIOR)
         int32_t outsideNo; // + 0x2D4: the outside place the script goes to (GOTO_OUTSIDE, -1 none)
         uint32_t exclamationMark; // + 0x2D8: 1 when the exclamation mark is drawn (DRAW_EXCLAMATION_MARK)
@@ -835,17 +898,11 @@ namespace dc::decomp
         uint8_t gap2FC[0x4];
         uint32_t screenFilter; // + 0x300: whether the screen filter is on (SCREEN_FILTER)
         uint8_t gap304[0xC];
-        Float filterR; // + 0x310: the screen filter's colour, red
-        Float filterG; // + 0x314: the screen filter's colour, green
-        Float filterB; // + 0x318: the screen filter's colour, blue
-        Float filterA; // + 0x31C: the screen filter's colour, alpha
+        FVector filter; // + 0x310: the screen filter's colour, w its alpha
         uint32_t lightChanged; // + 0x320: set when the script changed the lights (SET_LIGHT, SET_AMBIENT)
-        uint8_t gap324[0x8C];
-        Float ambientR; // + 0x3B0: the ambient light, first float (SET_AMBIENT)
-        Float ambientG; // + 0x3B4: the ambient light, second float
-        Float ambientB; // + 0x3B8: the ambient light, third float
-        Float ambientA; // + 0x3BC: the ambient light, fourth float
-        uint8_t gap3C0[0x40];
+        uint8_t gap324[0xC];
+        EdEventLights lights; // + 0x330: the lights the script set
+        FVector vArgs[4]; // + 0x3C0: the event's vector arguments (GET_V_ARG)
         uint32_t iArgs[8]; // + 0x400: the event's integer arguments (GET_I_ARG i; EdInitHashigo: 1 the event point's + 0x1C, 2 its + 0x20)
         uint32_t fArgs[8]; // + 0x420: the event's float arguments (GET_F_ARG i; EdInitHashigo stores an int in the first: the event point's + 0x6C made an int)
         int32_t fadeoutEvent; // + 0x440: the event to run after the fade out (FADEOUT_TO_EVENT, -1 none)
@@ -884,10 +941,6 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, villagerCount) == 0x1F8);
     static_assert(offsetof(EdEventInfo, villagerInfo) == 0x1FC);
     static_assert(offsetof(EdEventInfo, nowTime) == 0x220);
-    static_assert(offsetof(EdEventInfo, windX) == 0x230);
-    static_assert(offsetof(EdEventInfo, windY) == 0x234);
-    static_assert(offsetof(EdEventInfo, windZ) == 0x238);
-    static_assert(offsetof(EdEventInfo, windW) == 0x23C);
     static_assert(offsetof(EdEventInfo, ground) == 0x240);
     static_assert(offsetof(EdEventInfo, fixPartsCount) == 0x244);
     static_assert(offsetof(EdEventInfo, fixParts) == 0x248);
@@ -910,15 +963,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, backG) == 0x2F4);
     static_assert(offsetof(EdEventInfo, backB) == 0x2F8);
     static_assert(offsetof(EdEventInfo, screenFilter) == 0x300);
-    static_assert(offsetof(EdEventInfo, filterR) == 0x310);
-    static_assert(offsetof(EdEventInfo, filterG) == 0x314);
-    static_assert(offsetof(EdEventInfo, filterB) == 0x318);
-    static_assert(offsetof(EdEventInfo, filterA) == 0x31C);
     static_assert(offsetof(EdEventInfo, lightChanged) == 0x320);
-    static_assert(offsetof(EdEventInfo, ambientR) == 0x3B0);
-    static_assert(offsetof(EdEventInfo, ambientG) == 0x3B4);
-    static_assert(offsetof(EdEventInfo, ambientB) == 0x3B8);
-    static_assert(offsetof(EdEventInfo, ambientA) == 0x3BC);
     static_assert(offsetof(EdEventInfo, iArgs) == 0x400);
     static_assert(offsetof(EdEventInfo, fArgs) == 0x420);
     static_assert(offsetof(EdEventInfo, fadeoutEvent) == 0x440);
@@ -1043,7 +1088,8 @@ namespace dc::decomp
         uint32_t bankSIop[10]; // + 0x388: bank S's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
         uint32_t bankSEe[10]; // + 0x3B0: bank S's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         int32_t bankSCount; // + 0x3D8: number of entries loaded in bank S (its lists at +8 and +0x30; bounds SQ_Play's index)
-        uint8_t gap3DC[0x10];
+        uint32_t word3DC; // + 0x3DC: cleared with the channels
+        uint8_t gap3E0[0xC];
         uint32_t fadeChBOn; // + 0x3EC: channel 0xB's fade flag (set by Fade, cleared when the target is reached)
         int32_t fadeChBTarget; // + 0x3F0: channel 0xB's fade target volume (int)
         Float fadeChBVolume; // + 0x3F4: channel 0xB's current fade volume (float, from ezMidi at the start)
@@ -1702,16 +1748,8 @@ namespace dc::decomp
         int16_t village; // + 0x0C: the village (half)
         int16_t part; // + 0x0E: the cursor's part within the village (half)
         int32_t listY; // + 0x10: the parts list's y (eased toward 146 - 130 x the part)
-        uint8_t gap014[0x4];
-        int32_t boardKind; // + 0x18: the personal board's kind (board + 4; passed to PersonalRetMax)
-        uint32_t boardPage; // + 0x1C: the personal board's page (1 when the tips page opens)
-        int32_t row; // + 0x20: the tips page's cursor (the personal board's cursor, 5 to a row)
-        Float boardListY; // + 0x24: the personal board's list y (eased toward 127 - 40 x the scroll row)
-        uint8_t gap028[0x4];
-        int32_t boardScroll; // + 0x2C: the personal board's first visible row
-        uint8_t gap030[0x10];
-        Pointer<uint16_t> tipList; // + 0x40: the tips' list (a pointer to halves, one tip number per row, -1 none; the sort's list)
-        uint8_t gap044[0x13A];
+        PersonalBoard board; // + 0x14: the tips' board
+        uint8_t gap174[0xA];
         uint16_t choicePart; // + 0x17E: the part last chosen on the board (half; written, never read)
         Float vibeX; // + 0x180: the board's object's x (eased)
         Float vibeY; // + 0x184: the board's object's y (eased)
@@ -1735,12 +1773,6 @@ namespace dc::decomp
     static_assert(offsetof(MenuAtoraSel, village) == 0xC);
     static_assert(offsetof(MenuAtoraSel, part) == 0xE);
     static_assert(offsetof(MenuAtoraSel, listY) == 0x10);
-    static_assert(offsetof(MenuAtoraSel, boardKind) == 0x18);
-    static_assert(offsetof(MenuAtoraSel, boardPage) == 0x1C);
-    static_assert(offsetof(MenuAtoraSel, row) == 0x20);
-    static_assert(offsetof(MenuAtoraSel, boardListY) == 0x24);
-    static_assert(offsetof(MenuAtoraSel, boardScroll) == 0x2C);
-    static_assert(offsetof(MenuAtoraSel, tipList) == 0x40);
     static_assert(offsetof(MenuAtoraSel, choicePart) == 0x17E);
     static_assert(offsetof(MenuAtoraSel, vibeX) == 0x180);
     static_assert(offsetof(MenuAtoraSel, vibeY) == 0x184);
@@ -1803,7 +1835,8 @@ namespace dc::decomp
     struct OptionMenu
     {
         uint32_t helpOff; // + 0x00: the help window off (InitMenuOption's first argument; 0 also sets the pad's repeat and menu mode)
-        uint8_t gap004[0x8];
+        uint32_t onDefault; // + 0x04: 1 while the cursor is on the line under the table
+        uint8_t gap008[0x4];
         int32_t cursor; // + 0x0C: the cursor (tens the row 1..12, units the choice)
         uint32_t mode; // + 0x10: the screen's mode (0 keys, 1 opening, 2 leaving)
         uint32_t timer; // + 0x14: frames in the opening or leaving mode
@@ -1861,17 +1894,18 @@ namespace dc::decomp
         int16_t textureBlock2; // + 0x04: the manual's third texture block (half; ManualImgEnter enters the page's images in it)
         int16_t loaded; // + 0x06: 1 once the manual's file and texture are loaded (half; set by SetManualMsgBuffer)
         int16_t imagesEntered; // + 0x08: 1 once the page's images are entered, 0 while they load (half; ManualImgLoad clears it)
-        uint8_t gap00A[0x2];
+        int16_t focus; // + 0x0A: what the cursor is on: -1 the parts, -2 the part's pages, 0 a page
         int16_t step; // + 0x0C: the manual's step (half; 0 buffer, 1 exit, 2 contents, 3 images entering, 4 page, 5 wait)
-        uint8_t gap00E[0x2];
+        int16_t savedCellW; // + 0x0E: the third message window's cell width, put back at the exit
         uint32_t part; // + 0x10: the manual's part
         int32_t page; // + 0x14: the manual's page within the part
-        uint8_t gap018[0x4];
+        int32_t exitFrames; // + 0x18: frames since the exit began
         int32_t imageX; // + 0x1C: the page images' x (eased toward -640 x the picture's index)
         uint32_t word20; // + 0x20: cleared by ManualImgLoad (used by ManualImgLoad, never read)
         uint16_t image; // + 0x24: the image number within the page (half; adds to the page's message number)
         int16_t pictureIndex; // + 0x26: the shown picture's index among the part's pictures (half)
-        uint8_t gap028[0x8];
+        uint32_t savedTextBuf3; // + 0x28: the third message window's text, put back at the exit
+        uint32_t savedTextBuf1; // + 0x2C: the first's
         uint32_t readBuffer; // + 0x30: the buffer the page's images are read into (placed after the manual's file)
     };
     static_assert(sizeof(ManualMenu) == 0x34);
@@ -1902,7 +1936,8 @@ namespace dc::decomp
         Float x; // + 0x08: the icon's x (eased a quarter of the way a frame)
         Float y; // + 0x0C: the icon's y (eased a quarter of the way a frame)
         int16_t item; // + 0x10: the moving item's number (half; -1 none; below 81 it is not moved)
-        uint8_t gap012[0xFA];
+        uint8_t gap012[0x2];
+        WeaponHave weapon; // + 0x14: the weapon moved
     };
     static_assert(sizeof(ShopDataMove) == 0x10C);
     static_assert(offsetof(ShopDataMove, half02) == 0x2);
@@ -1920,7 +1955,11 @@ namespace dc::decomp
     {
         uint32_t kind; // + 0x00: the event's kind (the event point's + 0x10; EdInitHashigo swaps its two vectors for 4)
         uint32_t partsObject; // + 0x04: the event point's map object (its + 0xC; CEditGround::GetPartsObject's index, negative none)
-        uint8_t gap008[0x48];
+        uint8_t gap008[0x8];
+        FVector pointPos; // + 0x10: the event point's place
+        FVector cameraPos; // + 0x20: the place its camera looks from
+        FVector turn; // + 0x30: its turn
+        FVector front; // + 0x40: a point in front of it
         Pointer<EdEventPoint> point; // + 0x50: the ED_EVENT_POINT found (0x90 bytes each; EdInitHashigo reads its + 0x1C, + 0x20, + 0x6C, EdInitGotoInterior its + 0x24)
     };
     static_assert(sizeof(EdEventParam) == 0x54);
@@ -2488,29 +2527,86 @@ namespace dc::decomp
     static_assert(offsetof(CTextureAnime, enabled) == 0x0);
     static_assert(offsetof(CTextureAnime, animeData) == 0x1E0);
     static_assert(offsetof(CTextureAnime, animeDataCount) == 0x1E4);
+    // A model's motion data built from its .bbp/.mot/.wgt files (CreateAnimeDataEX), played by SetMotionEX and set up on a frame tree by AnimeDataInit.
+    struct MotionType
+    {
+        uint32_t bbpData; // + 0x00: the .bbp file's copy (allocated by CreateAnimeDataEX, its size / 16 + 1 quadwords)
+        Pointer<MotionKeyList> motKeys; // + 0x04: the .mot key lists' head (Mot_List, linked by + 0x14; 0 none); SetMotionEX runs MotionProc on each
+        Pointer<MotionKeyList> wgtKeys; // + 0x08: the .wgt key lists' head (Mot_List, linked by + 0x14; 0 none); SetMotionEX runs MotionProc2 on each, AnimeDataInit walks it
+    };
+    static_assert(sizeof(MotionType) == 0xC);
+    static_assert(offsetof(MotionType, bbpData) == 0x0);
+    static_assert(offsetof(MotionType, motKeys) == 0x4);
+    static_assert(offsetof(MotionType, wgtKeys) == 0x8);
+    // A model's motion playback state (SetMotionEX, MotionProc, NextMotionTime_GET_EX): the time, the keys interpolated, the motion and the blend into a new one, and a look-at.
+    struct MotionState
+    {
+        Float time; // + 0x00: the current frame time; SetMotionEX adds the motion's + 0x8 step and wraps it within the motion's range
+        Float blend; // + 0x04: the weight between key and nextKey: time - key, or while blending into a new motion its progress (0 to 1.0 by blendStep)
+        Float blendStep; // + 0x08: added to blend each frame while blending into a new motion
+        uint32_t key; // + 0x0C: the frame interpolated from (fptoui of time; MotionProc searches the key lists for it)
+        uint32_t nextKey; // + 0x10: the frame interpolated to: key + 1 (while blending, the new motion's frame; time takes it when the blend ends)
+        uint32_t motion; // + 0x14: the motion asked for (its index in the MOTION_INFO table)
+        uint32_t motionPlaying; // + 0x18: the motion playing; a blend starts when it differs from motion, which it then takes
+        uint32_t blending; // + 0x1C: 1 while blending from the old motion into a new one (SetMotionEX; 0 when blend reaches 1.0)
+        Pointer<CCamera> camera; // + 0x20: the camera the motion moves (CCamera *; not 0: MotionProc sets its position and its reference point (SetPos, SetRef) from the key lists)
+        uint32_t lookAtOn; // + 0x24: non-zero: SetMotionEX turns lookFrame toward the target (LookAt)
+        uint32_t lookFrame; // + 0x28: the CFrameVu1 turned by LookAt (its first argument)
+        Pointer<CFrameVu1> lookTarget; // + 0x2C: the CFrameVu1 looked at (0: the point at + 0x30 instead)
+        FVector lookPoint; // + 0x30: the point it looks at
+        uint32_t lookConstraint; // + 0x40: LookAt's _FRAMECONSTRAINT argument
+    };
+    static_assert(sizeof(MotionState) == 0x44);
+    static_assert(offsetof(MotionState, camera) == 0x20);
+    static_assert(offsetof(MotionState, time) == 0x0);
+    static_assert(offsetof(MotionState, blend) == 0x4);
+    static_assert(offsetof(MotionState, blendStep) == 0x8);
+    static_assert(offsetof(MotionState, key) == 0xC);
+    static_assert(offsetof(MotionState, nextKey) == 0x10);
+    static_assert(offsetof(MotionState, motion) == 0x14);
+    static_assert(offsetof(MotionState, motionPlaying) == 0x18);
+    static_assert(offsetof(MotionState, blending) == 0x1C);
+    static_assert(offsetof(MotionState, lookAtOn) == 0x24);
+    static_assert(offsetof(MotionState, lookFrame) == 0x28);
+    static_assert(offsetof(MotionState, lookTarget) == 0x2C);
+    static_assert(offsetof(MotionState, lookConstraint) == 0x40);
+    // A character's motion slot (0x80 bytes: CCharacter.motionTypes and shadowMotionTypes point at them, slot 0's at
+    // the character's + 0x2E0 and + 0x360): its motion data, its playback state and the tables SetMotionEX takes with
+    // them (SetMotionEX(frame, &type, motionInfo, &state, frameInf); ShadowStep copies the state to the shadow's).
+    struct MotionSlot
+    {
+        MotionType type; // + 0x00: its motion data (CreateAnimeDataEX's)
+        uint8_t gap00C[0x4];
+        MotionState state; // + 0x10: its playback state
+        uint8_t gap054[0xC];
+        uint32_t frameInf; // + 0x60: its frame data (tagFRAME_INF *, AnimeDataInit's; 0 none)
+        Pointer<MotionInfo> motionInfo; // + 0x64: its motions' table (MOTION_INFO, 0x10 bytes each; 0 none)
+        uint32_t word68; // + 0x68: cleared by Initialize
+        uint32_t word6C; // + 0x6C: cleared by Initialize
+        uint32_t word70; // + 0x70: cleared by Initialize
+        uint32_t word74; // + 0x74: cleared by Initialize
+        uint32_t word78; // + 0x78: cleared by Initialize
+        uint8_t gap07C[0x4];
+    };
+    static_assert(sizeof(MotionSlot) == 0x80);
+    static_assert(offsetof(MotionSlot, type) == 0x0);
+    static_assert(offsetof(MotionSlot, state) == 0x10);
+    static_assert(offsetof(MotionSlot, frameInf) == 0x60);
+    static_assert(offsetof(MotionSlot, motionInfo) == 0x64);
     // The characters and models (CCharacter, 4,528 bytes): the dungeon's main character and its hand, the menus' character model, the town's scene model, the title overlay's cast (23), logo, clouds and effect: a typed view.
     struct CCharacter
     {
         Float mass; // + 0x0: its mass (CObject's SetMass, Initialize's argument)
         uint8_t gap004[0xC];
-        Float posX; // + 0x10: the position's x (CObject's base member, set by SetPosition, given to the model's frame)
-        Float posY; // + 0x14: the position's y (CObject's)
-        Float posZ; // + 0x18: the position's z (CObject's)
-        Float posW; // + 0x1C: the position's w (set to 1.0 by ClothStep before the frame's world position)
+        FVector position; // + 0x10: its position (CObject's: set by SetPosition, given to the model's frame)
         FVector velocity; // + 0x20: its velocity (CObject's)
         FVector acceleration; // + 0x30: its acceleration (CObject's)
         FVector gravity; // + 0x40: its gravity (CObject's)
         FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
-        Float rotX; // + 0x60: the rotation's x (radians; CObject's base member, given to the model's frame)
-        Float rotY; // + 0x64: the rotation's y (radians; CObject's)
-        Float rotZ; // + 0x68: the rotation's z (radians; CObject's)
-        uint32_t rotW; // + 0x6C: its rotation's w (CObject's)
+        FVector rotation; // + 0x60: its rotation (CObject's: Euler angles, radians, given to the model's frame)
         FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
         FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
-        Float scaleX; // + 0x90: the scale's x (CObject's base member, given to the model's and shadow's frames)
-        Float scaleY; // + 0x94: the scale's y (CObject's)
-        Float scaleZ; // + 0x98: the scale's z (CObject's)
-        uint32_t scaleW; // + 0x9C: its scale's w (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's: given to the model's and the shadow's frames)
         Pointer<CCharacterVtbl> vtable; // + 0xA0: the derived class's vtable pointer (0x2A12B0), set by the static constructor
         uint8_t gap0A4[0xC];
         Float bodyRadius; // + 0xB0: the body's radius (BODY_SIZE's second value, 7.0 at reset; PickUpPoly's reach, at least 2.0)
@@ -2528,33 +2624,13 @@ namespace dc::decomp
         uint8_t gap2C4[0x8];
         uint32_t frameData; // + 0x2CC: the model's animation frame data (AnimeDataInit's, made at the first MOTION; each motion's +0x60)
         uint32_t shadowFrameData; // + 0x2D0: the shadow model's animation frame data (made at the first SHADOW_MOTION)
-        uint8_t gap2D4[0x1C];
-        Float motionFrame; // + 0x2F0: the motion's current frame (the opening starts at 5.0, 10.0, 60.0, 75.0, 160.0; held back by the motion's last frame)
-        uint8_t gap2F4[0x4];
-        Float motionSpeed; // + 0x2F8: the motion's step per frame (1.0 or the script's speed, cleared while held)
-        uint8_t gap2FC[0x8];
-        uint32_t stepMotion; // + 0x304: the motion number the motion block is stepping (0 at set-up; 1 on the opening's second model)
-        uint32_t lastMotion; // + 0x308: the motion number last stepped (a change from stepMotion restarts the motion)
-        uint32_t word30C; // + 0x30C: the motion block's word at +0x2C (TitleInit clears it on the title's characters)
-        Pointer<CCamera> motionCamera; // + 0x310: the camera its motion moves (CCamera *; the motion state at + 0x2F0's camera, MotionState + 0x20: the opening's camera rigs point it at OP_MainCamera)
-        uint32_t frameHeld; // + 0x314: 1 while motionDrive holds the main character's named frame (target set, no weapon flag), else 0
-        uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
-        uint8_t gap31C[0x14];
-        uint32_t heldMode; // + 0x330: set to 2 together with frameHeld; used by motionDrive
-        uint8_t gap334[0xC];
-        uint32_t motion0Data; // + 0x340: motion 0's block (at +0x2E0) word +0x60: its frame data (0 at reset)
-        Pointer<MotionTable> keyData; // + 0x344: pointer to the key data record passed to keyCtrl (its fields are read as ints turned to float)
-        uint32_t word348; // + 0x348: motion 0's block (at +0x2E0) word +0x68, zeroed at reset; used by Initialize
-        uint32_t word34C; // + 0x34C: motion 0's block (at +0x2E0) word +0x6C, zeroed at reset; used by Initialize
-        uint32_t word350; // + 0x350: motion 0's block (at +0x2E0) word +0x70, zeroed at reset; used by Initialize
-        uint32_t word354; // + 0x354: motion 0's block (at +0x2E0) word +0x74, zeroed at reset; used by Initialize
-        uint32_t word358; // + 0x358: motion 0's block (at +0x2E0) word +0x78, zeroed at reset; used by Initialize
-        uint8_t gap35C[0x64];
-        uint32_t shadowMotion0Data; // + 0x3C0: motion 0's shadow block (at +0x360) word +0x60: its frame data (0 at reset)
-        uint8_t gap3C4[0x1C];
+        uint8_t gap2D4[0xC];
+        MotionSlot motion; // + 0x2E0: its own motion (motion slot 0): the data and the playback
+        MotionSlot shadowMotion; // + 0x360: its shadow model's own motion
         int32_t motionKeyStart[8]; // + 0x3E0: the motions' first key frames (one per motion slot; -1 none, motion 0's 0 at reset)
         int32_t motionKeyEnd[8]; // + 0x400: the motions' last key frames (-1 none, motion 0's 0x100 at reset); a frame below it falls in that motion
-        uint8_t gap420[0x800];
+        MotionSlot motions[8]; // + 0x420: the motions loaded in the other slots (readinfo's MOTION)
+        MotionSlot shadowMotions[8]; // + 0x820: the shadow's
         Pointer<MotionSlot> motionTypes[8]; // + 0xC20: the motion slots' blocks (slot 0 the built-in block at +0x2E0, the others +0x420 + 0x80n)
         Pointer<MotionSlot> shadowMotionTypes[8]; // + 0xC40: the shadow's motion blocks (slot 0 the block at +0x360, the others +0x820 + 0x80n)
         Float motionOverride; // + 0xC60: a float written to the motion entry's +8 when above 0 (-1.0 = none)
@@ -2591,26 +2667,13 @@ namespace dc::decomp
     };
     static_assert(offsetof(CCharacter, slots1068) == 0x1068);
     static_assert(sizeof(CCharacter) == 0x11B0);
-    static_assert(offsetof(CCharacter, scaleW) == 0x9C);
     static_assert(offsetof(CCharacter, rotAcceleration) == 0x80);
     static_assert(offsetof(CCharacter, rotVelocity) == 0x70);
-    static_assert(offsetof(CCharacter, rotW) == 0x6C);
     static_assert(offsetof(CCharacter, moment) == 0x50);
     static_assert(offsetof(CCharacter, gravity) == 0x40);
     static_assert(offsetof(CCharacter, acceleration) == 0x30);
     static_assert(offsetof(CCharacter, velocity) == 0x20);
     static_assert(offsetof(CCharacter, mass) == 0x0);
-    static_assert(offsetof(CCharacter, motionCamera) == 0x310);
-    static_assert(offsetof(CCharacter, posX) == 0x10);
-    static_assert(offsetof(CCharacter, posY) == 0x14);
-    static_assert(offsetof(CCharacter, posZ) == 0x18);
-    static_assert(offsetof(CCharacter, posW) == 0x1C);
-    static_assert(offsetof(CCharacter, rotX) == 0x60);
-    static_assert(offsetof(CCharacter, rotY) == 0x64);
-    static_assert(offsetof(CCharacter, rotZ) == 0x68);
-    static_assert(offsetof(CCharacter, scaleX) == 0x90);
-    static_assert(offsetof(CCharacter, scaleY) == 0x94);
-    static_assert(offsetof(CCharacter, scaleZ) == 0x98);
     static_assert(offsetof(CCharacter, vtable) == 0xA0);
     static_assert(offsetof(CCharacter, bodyRadius) == 0xB0);
     static_assert(offsetof(CCharacter, shopTalkScale) == 0xB4);
@@ -2626,22 +2689,6 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, texAnime) == 0xDC);
     static_assert(offsetof(CCharacter, frameData) == 0x2CC);
     static_assert(offsetof(CCharacter, shadowFrameData) == 0x2D0);
-    static_assert(offsetof(CCharacter, motionFrame) == 0x2F0);
-    static_assert(offsetof(CCharacter, motionSpeed) == 0x2F8);
-    static_assert(offsetof(CCharacter, stepMotion) == 0x304);
-    static_assert(offsetof(CCharacter, lastMotion) == 0x308);
-    static_assert(offsetof(CCharacter, word30C) == 0x30C);
-    static_assert(offsetof(CCharacter, frameHeld) == 0x314);
-    static_assert(offsetof(CCharacter, heldFrame) == 0x318);
-    static_assert(offsetof(CCharacter, heldMode) == 0x330);
-    static_assert(offsetof(CCharacter, motion0Data) == 0x340);
-    static_assert(offsetof(CCharacter, keyData) == 0x344);
-    static_assert(offsetof(CCharacter, word348) == 0x348);
-    static_assert(offsetof(CCharacter, word34C) == 0x34C);
-    static_assert(offsetof(CCharacter, word350) == 0x350);
-    static_assert(offsetof(CCharacter, word354) == 0x354);
-    static_assert(offsetof(CCharacter, word358) == 0x358);
-    static_assert(offsetof(CCharacter, shadowMotion0Data) == 0x3C0);
     static_assert(offsetof(CCharacter, motionKeyStart) == 0x3E0);
     static_assert(offsetof(CCharacter, motionKeyEnd) == 0x400);
     static_assert(offsetof(CCharacter, motionTypes) == 0xC20);
@@ -2747,7 +2794,7 @@ namespace dc::decomp
         uint32_t texName; // + 0x10: pointer to the font texture's name (0x1DC2E68), given to GetTexture
         uint32_t texAlpha; // + 0x14: the font texture's alpha byte (96 from GameInit), written to the GS TEXA register
         int32_t textLen; // + 0x18: the length of the text in the buffer at +0x1C (AddStr appends there)
-        uint8_t gap01C[0x200];
+        uint8_t text[512]; // + 0x1C: the text
     };
     static_assert(sizeof(CDebugFont) == 0x21C);
     static_assert(offsetof(CDebugFont, x) == 0x0);
@@ -2802,48 +2849,6 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<int32_t>{ram, o + 0x18}};
     }
 
-    // The weapon level-up screen's state (MenuWepLevelUp, 0x1DAA8E0..0x1DABC10 in .bss; src/weaponmenu.cpp, src/itemmenu.cpp, src/statics.cpp): a typed view.
-    struct MenuWepLevelUp
-    {
-        uint8_t gap000[0x1C0];
-        Pointer<int> objectTable; // + 0x1C0: pointer stored at +0xa0 of the CObject at 0x1DAAA00, set to 0x2A12B0 by the constructor and used for a virtual call at +0xc4
-        uint8_t gap1C4[0xBCC];
-        uint32_t state; // + 0xD90: the item menu's state; ItemMenuMainKey acts on the confirm key only when it is 3
-        uint8_t gapD94[0x540];
-        Pointer<WeaponHave> weaponPtr; // + 0x12D4: pointer to the weapon record being levelled up (its +2 level raised, its +0xf0 total added to)
-        uint8_t gap12D8[0x6];
-        uint16_t boardEntry; // + 0x12DE: the weapon board entry chosen (the first half of the entry whose flag is 1)
-        int8_t buildModelFlag; // + 0x12E0: flag: 1 = the weapon model is to be built (cleared once built)
-        int8_t hideMessage; // + 0x12E1: flag: when nonzero the weapon message's alpha is 0; cleared after the default weapon is equipped
-        int16_t useTarget; // + 0x12E2: the item use's character number (or a message id 0x1a3..0x1a5, or -1)
-        uint32_t useVolume; // + 0x12E4: the item's use volume (GetMenuItemUseVolume result, 0 otherwise)
-        int16_t expGain; // + 0x12E8: the amount added to the weapon's +0xf0 total at a level up
-        uint8_t gap12EA[0x16];
-        int16_t lockFlag; // + 0x1300: nonzero = the weapon select ignores the confirm key
-        int16_t mode; // + 0x1302: the screen's mode: -1 = none, 3..13 are other modes; the weapon draw and keys branch on it
-        uint8_t gap1304[0xC];
-        Float fade; // + 0x1310: the message fade; times 4 subtracted from 128.0 gives the message alpha
-        int16_t menuKind; // + 0x1314: which menu/item kind is open (3, 6, 9, 0xb weapon select; 0xd..0x1f item menu)
-        int16_t soundA; // + 0x1316: first sound argument given to CWeaponLevelUp::SetSnd
-        int16_t soundB; // + 0x1318: second sound argument given to CWeaponLevelUp::SetSnd
-        uint8_t gap131A[0x16];
-    };
-    static_assert(sizeof(MenuWepLevelUp) == 0x1330);
-    static_assert(offsetof(MenuWepLevelUp, objectTable) == 0x1C0);
-    static_assert(offsetof(MenuWepLevelUp, state) == 0xD90);
-    static_assert(offsetof(MenuWepLevelUp, weaponPtr) == 0x12D4);
-    static_assert(offsetof(MenuWepLevelUp, boardEntry) == 0x12DE);
-    static_assert(offsetof(MenuWepLevelUp, buildModelFlag) == 0x12E0);
-    static_assert(offsetof(MenuWepLevelUp, hideMessage) == 0x12E1);
-    static_assert(offsetof(MenuWepLevelUp, useTarget) == 0x12E2);
-    static_assert(offsetof(MenuWepLevelUp, useVolume) == 0x12E4);
-    static_assert(offsetof(MenuWepLevelUp, expGain) == 0x12E8);
-    static_assert(offsetof(MenuWepLevelUp, lockFlag) == 0x1300);
-    static_assert(offsetof(MenuWepLevelUp, mode) == 0x1302);
-    static_assert(offsetof(MenuWepLevelUp, fade) == 0x1310);
-    static_assert(offsetof(MenuWepLevelUp, menuKind) == 0x1314);
-    static_assert(offsetof(MenuWepLevelUp, soundA) == 0x1316);
-    static_assert(offsetof(MenuWepLevelUp, soundB) == 0x1318);
     // MenuWepLevelUp by its fields, each looked up on its own: an object across a native region's end (above).
     struct MenuWepLevelUpFields
     {
@@ -2872,19 +2877,6 @@ namespace dc::decomp
         return {*Ptr<Pointer<int>>{ram, o + 0x1C0}, *Ptr<uint32_t>{ram, o + 0xD90}, *Ptr<Pointer<WeaponHave>>{ram, o + 0x12D4}, *Ptr<uint16_t>{ram, o + 0x12DE}, *Ptr<int8_t>{ram, o + 0x12E0}, *Ptr<int8_t>{ram, o + 0x12E1}, *Ptr<int16_t>{ram, o + 0x12E2}, *Ptr<uint32_t>{ram, o + 0x12E4}, *Ptr<int16_t>{ram, o + 0x12E8}, *Ptr<int16_t>{ram, o + 0x1300}, *Ptr<int16_t>{ram, o + 0x1302}, *Ptr<Float>{ram, o + 0x1310}, *Ptr<int16_t>{ram, o + 0x1314}, *Ptr<int16_t>{ram, o + 0x1316}, *Ptr<int16_t>{ram, o + 0x1318}};
     }
 
-    // A memory card slot's card (0x24 bytes: McAccess's two, McCheckMCPs2 fills them).
-    struct McCardInfo
-    {
-        uint32_t present; // + 0x00: a card is in (nonzero)
-        uint32_t type; // + 0x04: its type (2 a PS2 card: SaveMenuKeyCheckMcType)
-        uint32_t formatted; // + 0x08: read by SaveMenuKeyUnFormat (its format state, uncertain)
-        uint8_t gap00C[0x18];
-    };
-    static_assert(sizeof(McCardInfo) == 0x24);
-    static_assert(offsetof(McCardInfo, present) == 0x0);
-    static_assert(offsetof(McCardInfo, type) == 0x4);
-    static_assert(offsetof(McCardInfo, formatted) == 0x8);
-
     // A save file on the card (0x38 bytes: McAccess's twelve; DrawMenuSave, SaveMenuKeyFileSelect, SaveMenuKeyLoadDecide).
     struct McFileInfo
     {
@@ -2906,31 +2898,29 @@ namespace dc::decomp
     static_assert(offsetof(McFileInfo, mapNo) == 0x30);
     static_assert(offsetof(McFileInfo, questSum) == 0x34);
 
-    // The memory card access state (McAccess, CMemoryCardAccess, 0x1DA8280..0x1DA8A40 in .bss; src/saveusers.cpp, src/savemenu.cpp): a typed view.
-    struct McAccess
+    // A memory card port's info (CMemoryCardAccess + 0x4D4 + port * 36, filled by SearchMcType from sceMcGetInfo).
+    struct MemoryCardInfo
     {
-        int32_t slot; // + 0x00: the memory card slot being accessed (0/1; indexes the 36-byte card records at +0x4d4, shown as slot+1)
-        uint32_t savedSlot; // + 0x04: the card slot chosen for the save/load (also stored in the config data's +0x44)
-        uint32_t result; // + 0x08: the access's result (1 done: MenuSaveKey then takes its + 0xC, + 0x14 here, into wordC4)
-        uint8_t gap00C[0x4];
-        uint32_t messageNumber; // + 0x10: the number shown in common message 0x12b
-        uint8_t gap014[0xB0];
-        int32_t wordC4; // + 0xC4: copy of the access result's +0xc value, reset to 0 when 50 or more; used by MenuSaveKey
-        uint8_t gap0C8[0x40C];
-        McCardInfo cards[2]; // + 0x4D4: the two slots' cards (McCheckMCPs2 fills them; indexed by slot)
-        McFileInfo files[12]; // + 0x51C: the card's save files (indexed by the save menu's slot)
-        uint8_t gap7BC[0x4];
+        uint32_t present; // + 0x00: 1 once sceMcGetInfo's answer is read (SearchMcType); 0 no card: McCheckMCPs2 answers 0
+        uint32_t cardType; // + 0x04: the card's type (sceMcGetInfo's type out); McCheckMCPs2 answers 1 for 2, a PS2 card
+        uint32_t formatted; // + 0x08: sceMcGetInfo's format out: 0 after sceMcSync's -2 (unformatted), 1 after -1 (SearchMcType)
+        int32_t formatChanged; // + 0x0C: SearchMcType: 1 when the card was unformatted when the search began and is now formatted, -1 the other way, else 0 (SaveMenuKeySaveCheck, SaveMenuKeyNewDir test it)
+        uint32_t gameDirFound; // + 0x10: 1 when GetDir finds the game's directory on the card (sceMcChdir's sync not an error; 0 before it looks): SaveMenuKeySaveCheck reads it
+        uint8_t gap014[0x4];
+        int32_t freeClusters; // + 0x18: sceMcGetInfo's free out: SaveMenuKeySave wants 80 or more
+        uint32_t dirEntries; // + 0x1C: the entries sceMcGetDir found in the game's directory (its sceMcSync result; GetDir)
+        int32_t result; // + 0x20: sceMcSync's result for the info (SearchMcType); the save menus take a negative one as an error
     };
-    static_assert(sizeof(McAccess) == 0x7C0);
-    static_assert(offsetof(McAccess, result) == 0x8);
-    static_assert(offsetof(McAccess, cards) == 0x4D4);
-    static_assert(offsetof(McAccess, files) == 0x51C);
-    static_assert(offsetof(McAccess, slot) == 0x0);
-    static_assert(offsetof(McAccess, savedSlot) == 0x4);
-    static_assert(offsetof(McAccess, messageNumber) == 0x10);
-    static_assert(offsetof(McAccess, wordC4) == 0xC4);
-    constexpr uint32_t kMcAccess = 0x1DA8280;
-    inline McAccess &mcAccess(uint8_t *ram = g_machine.ram) { return *Ptr<McAccess>{ram, kMcAccess}; }
+    static_assert(offsetof(MemoryCardInfo, dirEntries) == 0x1C);
+    static_assert(offsetof(MemoryCardInfo, gameDirFound) == 0x10);
+    static_assert(sizeof(MemoryCardInfo) == 0x24);
+    static_assert(offsetof(MemoryCardInfo, present) == 0x0);
+    static_assert(offsetof(MemoryCardInfo, cardType) == 0x4);
+    static_assert(offsetof(MemoryCardInfo, formatted) == 0x8);
+    static_assert(offsetof(MemoryCardInfo, formatChanged) == 0xC);
+    static_assert(offsetof(MemoryCardInfo, freeClusters) == 0x18);
+    static_assert(offsetof(MemoryCardInfo, result) == 0x20);
+
 
     // The sound library's current bank (gBank, 0x1CE8200..0x1CE8240 in .bss; src/csound.cpp, src/motion.cpp): a typed view.
     struct GBank
@@ -2966,12 +2956,16 @@ namespace dc::decomp
     // The renderer's double buffer (sceGsDBuff draw environments, MgDBuff, 0x1C752D0..0x1C75500 in .bss; src/gamepad.cpp, src/events.cpp): a typed view.
     struct MgDBuff
     {
-        uint8_t gap000[0x100];
+        uint8_t gap000[0x60];
+        uint64_t drawEnv0[16]; // + 0x60: the first draw environment (sceGsDrawEnv1)
+        uint8_t gap0E0[0x20];
         uint8_t clearR0; // + 0x100: red byte of the RGBAQ value (a GS register value) in the first draw environment's clear, from the back colour
         uint8_t clearG0; // + 0x101: green byte of that RGBAQ value in the first draw environment
         uint8_t clearB0; // + 0x102: blue byte of that RGBAQ value in the first draw environment
         uint8_t clearA0; // + 0x103: alpha byte of that RGBAQ value in the first draw environment
-        uint8_t gap104[0xEC];
+        uint8_t gap104[0x4C];
+        uint64_t drawEnv1[16]; // + 0x150: the second
+        uint8_t gap1D0[0x20];
         uint8_t clearR1; // + 0x1F0: red byte of the RGBAQ value (a GS register value) in the second draw environment's clear, from the back colour
         uint8_t clearG1; // + 0x1F1: green byte of that RGBAQ value in the second draw environment
         uint8_t clearB1; // + 0x1F2: blue byte of that RGBAQ value in the second draw environment
@@ -3665,9 +3659,8 @@ namespace dc::decomp
     static_assert(offsetof(DngAtlaBall, active) == 0x14);
     static_assert(offsetof(DngAtlaBall, bob) == 0x18);
     // A dungeon map's NPC (0x1330 bytes; DngMap's 4 from + 0xBDF0: a character, then its draw reservations): a typed view.
-    struct DngNpc
+    struct DngNpc : CCharacter
     {
-        CCharacter chara; // + 0x00: the NPC's character (initalize calls its vtable's + 0xC4 entry; NPCSetMotion sets its motion; the script's SET_NPC_ON_OFF its root frame)
         FVector place; // + 0x11B0: the NPC's place (SetNPC copies its first float * here): DrawNPCDraw adds it to each reserved draw's place
         FVector turn; // + 0x11C0: the NPC's turn (SetNPC copies its second float * here): DrawNPCDraw adds its y to the angle the draw's direction gives
         uint32_t word11D0; // + 0x11D0: DrawMap and DrawMapFreeStyle compare it with a word they hold and go on with the NPC when the two agree
@@ -3683,7 +3676,6 @@ namespace dc::decomp
     static_assert(offsetof(DngNpc, word11DC) == 0x11DC);
     static_assert(offsetof(DngNpc, on) == 0x11D8);
     static_assert(offsetof(DngNpc, word11D0) == 0x11D0);
-    static_assert(offsetof(DngNpc, chara) == 0x0);
     static_assert(offsetof(DngNpc, setUp) == 0x11D4);
     static_assert(offsetof(DngNpc, place) == 0x11B0);
     static_assert(offsetof(DngNpc, turn) == 0x11C0);
@@ -3726,18 +3718,217 @@ namespace dc::decomp
     static_assert(offsetof(DngRoomLink, boxCellZ) == 0xC);
     static_assert(offsetof(DngRoomLink, boxSet) == 0x10);
     static_assert(offsetof(DngRoomLink, word14) == 0x14);
+    // A fire's flame sprite drawn from a blended, scrolled fire texture.
+    struct CFireOmni
+    {
+        uint32_t word00; // + 0x00: zeroed by the constructor; used by __ct
+        Float rasterPhase; // + 0x04: RasterStep adds a random 0..2 and wraps at 8.0; given to blendTextuerTest
+        Float scroll; // + 0x08: +1.0 per step, wraps at 128.0; the y offset in FireCreate's blend
+        Float flameFrame; // + 0x0C: the flame's cell (15.0 at construction, counts down by gp-0x7E2C, back to gp-0x7E18 at 0); int & 3 picks the column, >> 2 the row of 64-pixel cells
+        Float flickerW; // + 0x10: the width's flicker, 1.0 plus a random amount (renewed every 5 draws)
+        Float flickerH; // + 0x14: the height's flicker, 1.0 plus a random amount (renewed every 5 draws)
+        int16_t seed; // + 0x18: FireStep sets a random 0..60000; DrawFire calls srand with it
+        uint8_t gap01A[0x2];
+        int32_t drawCount; // + 0x1C: counts draws; at 5 the flicker is renewed (random 0..3 at construction)
+        FVector position; // + 0x20: where the fire burns (raised when drawn)
+        uint32_t texSet; // + 0x30: 1 after SetTexture
+        Pointer<CTexture> texture0; // + 0x34: the first texture (looked up by name in DrawFire when 0)
+        Pointer<CTexture> texture1; // + 0x38: the second texture (looked up by name in DrawFire when 0)
+    };
+    static_assert(sizeof(CFireOmni) == 0x3C);
+    static_assert(offsetof(CFireOmni, word00) == 0x0);
+    static_assert(offsetof(CFireOmni, rasterPhase) == 0x4);
+    static_assert(offsetof(CFireOmni, scroll) == 0x8);
+    static_assert(offsetof(CFireOmni, flameFrame) == 0xC);
+    static_assert(offsetof(CFireOmni, flickerW) == 0x10);
+    static_assert(offsetof(CFireOmni, flickerH) == 0x14);
+    static_assert(offsetof(CFireOmni, seed) == 0x18);
+    static_assert(offsetof(CFireOmni, drawCount) == 0x1C);
+    static_assert(offsetof(CFireOmni, texSet) == 0x30);
+    static_assert(offsetof(CFireOmni, texture0) == 0x34);
+    static_assert(offsetof(CFireOmni, texture1) == 0x38);
+    // A visual drawn through VU1 (CVisualVu1: a CVisual with its VU data made from the model's MDT data, sent by a DMA reference; the base of CVisualMDTVu1 and CVisualShadow; src/frame.cpp, src/visualmdt.cpp): a typed view.
+    struct CVisualVu1
+    {
+        uint8_t gap000[0x8];
+        Pointer<CVisualVu1Vtbl> vtable; // + 0x08: the vtable pointer (CVisual's 0x2A1168, then CVisualVu1's 0x2A11C0, set by the constructor, which calls its + 8 entry)
+        uint8_t gap00C[0x4];
+        uint32_t word10; // + 0x10: used by Initialize, __as (cleared, copied)
+        uint32_t word14; // + 0x14: used by Initialize, __as (cleared, copied)
+        Pointer<int> vuData; // + 0x18: the VU data's address (CreateVUdataFromMDT and CreateVUdataFromMDTRemake set it to their buffer; 0 = none: DrawVu1 draws nothing)
+        uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords (set by CreateVUdataFromMDT and CreateVUdataFromMDTRemake; DrawVu1 puts it in a DMA ref tag, 0x30000000 | it, with vuData)
+    };
+    static_assert(sizeof(CVisualVu1) == 0x20);
+    static_assert(offsetof(CVisualVu1, vtable) == 0x8);
+    static_assert(offsetof(CVisualVu1, word10) == 0x10);
+    static_assert(offsetof(CVisualVu1, word14) == 0x14);
+    static_assert(offsetof(CVisualVu1, vuData) == 0x18);
+    static_assert(offsetof(CVisualVu1, vuDataSize) == 0x1C);
+    // A frame's drawing attributes, which CFrame::SetAttr copies into the frame's + 0xB0 block (whole, 0x60 bytes, with mask 0; else member by member by mask bit).
+    struct FrameAttributes
+    {
+        int16_t drawFlags; // + 0x00: the frame's draw flags (to its + 0xB0, mask 0x1; 1 from Initialize): CFrameVu1::DrawVu1 draws nothing (returns 0) when bit 0 is clear and bit 1 set (CommandFRAME sets 2 on the cloth's frame), and tests the box (+ 0x30) only while it is nonzero; CheckEditEffect takes the frame as on with bit 0
+        uint8_t gap002[0x2];
+        Float attrFloat; // + 0x04: a float (to the frame's + 0xB4, mask 0x2; 0 from Initialize, 150.0 from SetFrameAttr): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x31C
+        int8_t scissor; // + 0x08: the scissor flag (a signed byte; to the frame's + 0xB8, mask 0x4; 0 from Initialize, 1 from SetFrameAttr, 0 for a name with the N letter; MainChara_Effect sets 1 for the second model): positive, CFrameVu1::DrawVu1 sets the RenderInfo's scissor when its box test asks for it
+        int8_t byte09; // + 0x09: to the frame's + 0xB9 (mask 0x8; 0 from Initialize); used by SetAttr
+        int8_t visualDirty; // + 0x0A: to the frame's + 0xBA (mask 0x10; 0 from Initialize): set to 1 after the visual's vertex colours are rewritten (SkyColor, EdSetLightParam, RemakeGrid on the edit area's grid frame): CFrameVu1::DrawVu1 then calls the visual's vtable + 0x14 entry and clears it
+        int8_t renderBit; // + 0x0B: to the frame's + 0xBB (mask 0x20; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 sets the RenderInfo's drawFlags bit 4
+        int8_t renderByte; // + 0x0C: to the frame's + 0xBC (mask 0x40; 0 from Initialize): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x324
+        int8_t byte0D; // + 0x0D: to the frame's + 0xBD (mask 0x80; 0 from Initialize); used by SetAttr
+        uint8_t gap00E[0x2];
+        uint32_t word10; // + 0x10: to the frame's + 0xC0 (mask 0x100; 0 from Initialize); used by SetAttr
+        int8_t ownLight; // + 0x14: to the frame's + 0xC4 (mask 0x200; 0 from Initialize; the town editor sets 1 for its name mark, arrow and point cursor models): nonzero (or + 0x31 set), CFrameVu1::DrawVu1 clears the light matrix and lights the frame by the ambient alone: its own colour (+ 0x20) unless + 0x31 is set
+        uint8_t gap015[0xB];
+        Float ambientR; // + 0x20: the frame's own ambient colour's r (a vector with + 0x24, + 0x28): with ownLight set and lightsToAmbient clear, CFrameVu1::DrawVu1 lights the frame by it alone
+        Float ambientG; // + 0x24: the own ambient colour's g
+        Float ambientB; // + 0x28: the own ambient colour's b
+        Float ambientA; // + 0x2C: the own ambient colour's fourth (SetFrameAttr sets 128.0 with r, g and b)
+        int8_t boxTest; // + 0x30: to the frame's + 0xE0 (copied with the whole block): while it and drawFlags are set, CFrameVu1::DrawVu1 projects the 8 corners of the frame's box and checks them against the screen, which decides the frame's scissoring and whether it is drawn; DrawGrid clears it on the grid frame in the frames the grid is remade and sets 1 otherwise
+        int8_t lightsToAmbient; // + 0x31: to the frame's + 0xE1: nonzero, CFrameVu1::DrawVu1 clears the light matrix and adds the first light's colour (scaled) to the scene's ambient instead
+        uint8_t gap032[0x1E];
+        int16_t alphaRef; // + 0x50: the alpha test's reference (to the frame's + 0x100, mask 0x800; 0xFFFF from Initialize): 0 or more, CFrameVu1::DrawVu1 puts its low byte in the GS TEST register's AREF
+        int16_t blend; // + 0x52: the blending (to the frame's + 0x102, mask 0x8000; 0 from Initialize): positive, CFrameVu1::DrawVu1 adds the frame's colour (the GS ALPHA register's Cs x As + Cd), negative subtracts it ((0 - Cs) x As + Cd); 0 the usual
+        int8_t zWrite; // + 0x54: to the frame's + 0x104 (mask 0x1000; 1 from Initialize): positive, CFrameVu1::DrawVu1 lets the frame write depth (the GS ZBUF register's ZMSK clear), else not
+        int8_t zAlways; // + 0x55: to the frame's + 0x105 (mask 0x10000; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 makes the GS TEST register's depth test always pass
+        int16_t renderAttr; // + 0x56: to the frame's + 0x106 (mask 0x2000; 0 from Initialize): CFrameVu1::DrawVu1 copies it to the RenderInfo's frameAttrM
+        int16_t billboard; // + 0x58: the billboard flags (to the frame's + 0x108, mask 0x4000; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 turns the frame's matrix toward the camera, keeping its scale, bits 1 and 2 picking how; EdDrawSysCursor sets 2 on the point cursor's model
+        uint8_t gap05A[0x6];
+    };
+    static_assert(sizeof(FrameAttributes) == 0x60);
+    static_assert(offsetof(FrameAttributes, ambientA) == 0x2C);
+    static_assert(offsetof(FrameAttributes, lightsToAmbient) == 0x31);
+    static_assert(offsetof(FrameAttributes, ambientB) == 0x28);
+    static_assert(offsetof(FrameAttributes, ambientG) == 0x24);
+    static_assert(offsetof(FrameAttributes, ambientR) == 0x20);
+    static_assert(offsetof(FrameAttributes, drawFlags) == 0x0);
+    static_assert(offsetof(FrameAttributes, attrFloat) == 0x4);
+    static_assert(offsetof(FrameAttributes, scissor) == 0x8);
+    static_assert(offsetof(FrameAttributes, byte09) == 0x9);
+    static_assert(offsetof(FrameAttributes, visualDirty) == 0xA);
+    static_assert(offsetof(FrameAttributes, renderBit) == 0xB);
+    static_assert(offsetof(FrameAttributes, renderByte) == 0xC);
+    static_assert(offsetof(FrameAttributes, byte0D) == 0xD);
+    static_assert(offsetof(FrameAttributes, word10) == 0x10);
+    static_assert(offsetof(FrameAttributes, ownLight) == 0x14);
+    static_assert(offsetof(FrameAttributes, boxTest) == 0x30);
+    static_assert(offsetof(FrameAttributes, alphaRef) == 0x50);
+    static_assert(offsetof(FrameAttributes, blend) == 0x52);
+    static_assert(offsetof(FrameAttributes, zWrite) == 0x54);
+    static_assert(offsetof(FrameAttributes, zAlways) == 0x55);
+    static_assert(offsetof(FrameAttributes, renderAttr) == 0x56);
+    static_assert(offsetof(FrameAttributes, billboard) == 0x58);
+
+    // The game's 3D frames (CFrame: a model's node, its collision, bounding box, name, parent, children and brother, its world, inverse and local matrices, scale, position and rotation; src/frame.cpp): a typed view.
+    struct CFrame
+    {
+        Pointer<CFrame> collisionFlags; // + 0x00: the frame's collision flags (1 from Initialize): PickUpNearPoly gathers its own polygons with bit 0 (and a collision at + 4), skips its children with bit 1 or 2, and does nothing when it is 4
+        Pointer<CCollision> collision; // + 0x04: the frame's collision (CCollision *; SetCollision; 0 from Initialize; PickUpNearPoly gathers its polygons)
+        uint8_t gap008[0x8];
+        FVector boxA; // + 0x10: the bounding box's first corner
+        FVector boxB; // + 0x20: the bounding box's other corner
+        FVector boxCorners[8]; // + 0x30: the box's eight corners (float bits; LoadMDSFile: corner i takes each axis from the first corner or the other by bit i, w 1)
+        FrameAttributes attr; // + 0xB0: the drawing attributes (SetAttr copies them in, whole or by mask)
+        Pointer<CFrame> parent; // + 0x110: the parent frame (CFrame *; SetParent, which then makes this its child; SetReference points it at a frame with + 0x114 set; 0 from Initialize and __as)
+        uint32_t isReference; // + 0x114: 1 when + 0x110 is a reference (SetReference), not a parent: GetLWMatrix then rebuilds the matrix each time (0 from Initialize, DeleteReference)
+        int8_t name[32]; // + 0x118: the frame's name (a C string from + 0x118, which SearchFrame compares; Initialize empties it)
+        Pointer<CFrame> child; // + 0x138: the first child (CFrame *; SetChild; the others chained by their + 0x13C; 0 from Initialize and __as)
+        Pointer<CFrame> brother; // + 0x13C: the next brother (CFrame *; SetBrother; 0 from Initialize and __as)
+        Pointer<CFrame> word140; // + 0x140: used by Initialize (cleared)
+        uint8_t gap144[0xC];
+        FMatrix worldMatrix; // + 0x150: the world matrix (up to date while matrixValid)
+        FMatrix localMatrix; // + 0x190: the local matrix: the scale, the rotation and the position put together
+        FMatrix restMatrix; // + 0x1D0: the matrix the model's file gives it; a motion's translation keys set its last row
+        FVector scale; // + 0x210: the scale (1.0 each from Initialize; SetScale)
+        FVector position; // + 0x220: the position (0 from Initialize; SetPosition)
+        FVector rotation; // + 0x230: the rotation: Euler angles, radians (SetRotation; 0 from Initialize)
+        uint32_t matrixValid; // + 0x240: set while the world matrix (+ 0x150) is up to date; cleared when the transform changes (the setters, SetTransMatrix), for a frame's children by GetLWMatrix, and by Initialize and __as
+        uint32_t noRotation; // + 0x244: while set GetRotation gives zeros (1 from Initialize; cleared by SetRotation and __as)
+        uint32_t rotType; // + 0x248: SetRotType's type (0 from Initialize): bit 0 GetLWMatrix turns by the rotation (+ 0x230; also set when the rotation changes), bit 1 the translation set apart and the position added after the turn
+        uint32_t touched; // + 0x24C: set by SetPosition and SetRotation (0 from Initialize): GetLWMatrix rebuilds the local matrix from the scale, rotation and position while it is set
+        Pointer<CFrameVtbl> vtable; // + 0x250: the vtable pointer (CFrame's, 0x2A1130), set by the constructor
+    };
+    static_assert(sizeof(CFrame) == 0x254);
+    static_assert(offsetof(CFrame, attr) == 0xB0);
+    static_assert(offsetof(CFrame, collisionFlags) == 0x0);
+    static_assert(offsetof(CFrame, collision) == 0x4);
+    static_assert(offsetof(CFrame, boxCorners) == 0x30);
+    static_assert(offsetof(CFrame, parent) == 0x110);
+    static_assert(offsetof(CFrame, isReference) == 0x114);
+    static_assert(offsetof(CFrame, child) == 0x138);
+    static_assert(offsetof(CFrame, brother) == 0x13C);
+    static_assert(offsetof(CFrame, word140) == 0x140);
+    static_assert(offsetof(CFrame, matrixValid) == 0x240);
+    static_assert(offsetof(CFrame, noRotation) == 0x244);
+    static_assert(offsetof(CFrame, rotType) == 0x248);
+    static_assert(offsetof(CFrame, touched) == 0x24C);
+    static_assert(offsetof(CFrame, vtable) == 0x250);
+
+    // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
+    struct CFrameVu1 : CFrame
+    {
+        uint8_t gap254[0xC];
+        Pointer<CVisualVu1> visual; // + 0x260: the frame's visual (CVisualVu1 *; GetVisual, SetVisual; copied by __as; DrawVu1 draws through it)
+        uint8_t gap264[0xC];
+    };
+    static_assert(sizeof(CFrameVu1) == 0x270);
+    static_assert(offsetof(CFrameVu1, visual) == 0x260);
+
+    // A rippling water surface (CWater: a grid of heights in two buffers that Hamon steps as ripples and Shake disturbs, built into double-buffered VU data and drawn through its visual at + 0x70 and its frame (a CFrameVu1) at + 0xB0; src/water.cpp): a typed view.
+    struct CWater
+    {
+        int32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
+        int32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
+        Pointer<Float> heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
+        int32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
+        int32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
+        uint8_t gap014[0xC];
+        FVector corners[4]; // + 0x20: its four corners (SetVertex)
+        uint32_t word60; // + 0x60: used by __as, __ct (cleared, copied)
+        uint32_t vuDataA; // + 0x64: the first VU data buffer (SetSize builds it; DrawVu1 picks one of the two by the frame's parity)
+        uint32_t vuDataB; // + 0x68: the second VU data buffer (SetSize builds it)
+        uint8_t gap06C[0x4];
+        CVisualVu1 visual; // + 0x70: its visual
+        uint8_t red; // + 0x90: the water's color's red (0x80 from the constructor; SetColor; CopyParam copies the four as a word)
+        uint8_t green; // + 0x91: its green
+        uint8_t blue; // + 0x92: its blue
+        uint8_t alpha; // + 0x93: its alpha
+        Float ripple; // + 0x94: the ripples' spread (SetParam's first; Hamon weights the four neighbours by its square)
+        Float damping; // + 0x98: the ripples' damping (SetParam's second; Hamon takes it x each point's change off)
+        Float heightScale; // + 0x9C: the heights' scale (SetParam's third; CreateVUData puts each vertex at the corner's y + height x it)
+        Float slopeScale; // + 0xA0: the slopes' scale (SetParam's fourth; CreateVUData shifts each vertex's texture coordinates by its height differences x it)
+        uint32_t vuDataBuilt; // + 0xA4: set once SetSize has built the VU data: CreateVUData then only rewrites the vertices
+        uint8_t gap0A8[0x8];
+        CFrameVu1 frame; // + 0xB0: the frame that places it
+    };
+    static_assert(sizeof(CWater) == 0x320);
+    static_assert(offsetof(CWater, rows) == 0x0);
+    static_assert(offsetof(CWater, columns) == 0x4);
+    static_assert(offsetof(CWater, heights) == 0x8);
+    static_assert(offsetof(CWater, heightsA) == 0xC);
+    static_assert(offsetof(CWater, heightsB) == 0x10);
+    static_assert(offsetof(CWater, word60) == 0x60);
+    static_assert(offsetof(CWater, vuDataA) == 0x64);
+    static_assert(offsetof(CWater, vuDataB) == 0x68);
+    static_assert(offsetof(CWater, red) == 0x90);
+    static_assert(offsetof(CWater, green) == 0x91);
+    static_assert(offsetof(CWater, blue) == 0x92);
+    static_assert(offsetof(CWater, alpha) == 0x93);
+    static_assert(offsetof(CWater, ripple) == 0x94);
+    static_assert(offsetof(CWater, damping) == 0x98);
+    static_assert(offsetof(CWater, heightScale) == 0x9C);
+    static_assert(offsetof(CWater, slopeScale) == 0xA0);
+    static_assert(offsetof(CWater, vuDataBuilt) == 0xA4);
     // The dungeon map record (DngMap, 68368 bytes: MainDungeonMap at 0x1DC4BE0 and UraDungeonMap at 0x1DD56F0 in .bss; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
     struct DngMap
     {
         uint32_t word00; // + 0x00: copied by BtCleatRandomMap's assignment of the map; no routine reads it through the map's pointer
         uint32_t word04; // + 0x04: copied by the map's assignment, as word00
         uint32_t roomsSeen[16]; // + 0x8: the rooms marked on the minimap (checkMask sets one the first time the player stands in it and marks its cells in cellMarks; FlushCheckMask clears them)
-        uint8_t gap048[0x28];
-        Float fireX; // + 0x70: the fire's x (the position, 4 floats, of the CFireOmni at + 0x50 (its + 0x20): DrawFire, DrawFireFreeStyle and DrawRaster set it to 10 x the place they work out before CFireOmni::DrawFire / DrawRaster)
-        Float fireY; // + 0x74: the fire's y (as fireX)
-        Float fireZ; // + 0x78: the fire's z (as fireX)
-        Float fireW; // + 0x7C: the fire position's fourth float (1.0, set with fireX)
-        uint8_t gap080[0x330];
+        uint8_t gap048[0x8];
+        CFireOmni fire; // + 0x50: the floor's fire
+        uint8_t gap08C[0x4];
+        CWater water; // + 0x90: the floor's water
         Float viewLevel; // + 0x3B0: the view level (TEIGI_VIEW_LEVEL sets it, GameInit too)
         uint32_t bgModelCount; // + 0x3B4: the BG models loaded (TEIGI_BG_MODEL: up to 6, their frames from + 0x478)
         uint32_t dummyModelCount; // + 0x3B8: the dummy models loaded (TEIGI_DUMMY_MODEL: up to 3, their frames: dummyModels)
@@ -3778,10 +3969,6 @@ namespace dc::decomp
     static_assert(offsetof(DngMap, roomsSeen) == 0x8);
     static_assert(offsetof(DngMap, word00) == 0x0);
     static_assert(offsetof(DngMap, word04) == 0x4);
-    static_assert(offsetof(DngMap, fireX) == 0x70);
-    static_assert(offsetof(DngMap, fireY) == 0x74);
-    static_assert(offsetof(DngMap, fireZ) == 0x78);
-    static_assert(offsetof(DngMap, fireW) == 0x7C);
     static_assert(offsetof(DngMap, viewLevel) == 0x3B0);
     static_assert(offsetof(DngMap, bgModelCount) == 0x3B4);
     static_assert(offsetof(DngMap, dummyModelCount) == 0x3B8);
@@ -3863,8 +4050,7 @@ namespace dc::decomp
     // The map objects' animation sequences (OBJ_ANIME_SEQ, 144 bytes; src/objanime.cpp plays them: the value at + 0x50 applied to the frame at + 0x60): the opening's windmill (2), door and torches (12), in the title overlay: a typed view.
     struct ObjAnimeSeq
     {
-        int8_t frameName; // + 0x00: the animated frame's name's first byte (a C string, strcpy'd from EPARTS_FUNC_DATA + 0x30; InitObjAnime looks it up with CFrame::SearchFrame; empty: none)
-        uint8_t gap001[0xF];
+        int8_t frameName[16]; // + 0x00: the animated frame's name (a C string, strcpy'd from EPARTS_FUNC_DATA + 0x30; InitObjAnime looks it up with CFrame::SearchFrame; empty: none)
         int32_t type; // + 0x10: the sequence's type: 0 a rotation, 1 the position, 2 the scale, 3 the matrix vector (< 0 off; -1 from Initialize)
         uint32_t mode; // + 0x14: how the value moves (0 by speed, 1 wrapping, 2 bouncing, 3 to the end, 4..7 random; InitObjAnime: the parts function data's + 0x44 as an int)
         uint8_t gap018[0x8];
@@ -3877,7 +4063,6 @@ namespace dc::decomp
         uint8_t gap08C[0x4];
     };
     static_assert(sizeof(ObjAnimeSeq) == 0x90);
-    static_assert(offsetof(ObjAnimeSeq, frameName) == 0x0);
     static_assert(offsetof(ObjAnimeSeq, type) == 0x10);
     static_assert(offsetof(ObjAnimeSeq, mode) == 0x14);
     static_assert(offsetof(ObjAnimeSeq, start) == 0x20);
@@ -4384,11 +4569,11 @@ namespace dc::decomp
     // The opening scene D's object (0x1E2E490 in .bss; src/opening.cpp OpD_InitProcess, src/overlaystatics.cpp): a typed view.
     struct SeireiKing
     {
-        uint8_t gap000[0x1DC];
-        Float ripple128; // + 0x1DC: a float set to 128.0 by OpD_InitProcess after the ripple words before it
+        uint8_t gap000[0x140];
+        int32_t rippleFrames[20]; // + 0x140: each ripple's frame (negative: not started)
+        Float rippleAlphas[20]; // + 0x190: each ripple's alpha
     };
     static_assert(sizeof(SeireiKing) == 0x1E0);
-    static_assert(offsetof(SeireiKing, ripple128) == 0x1DC);
     // the scene D's object
     constexpr uint32_t kSeireiKing = 0x1E2E490; // in the title overlay
     inline SeireiKing &seireiKing(uint8_t *ram = g_machine.ram) { return *Ptr<SeireiKing>{ram, kSeireiKing}; }
@@ -4492,7 +4677,8 @@ namespace dc::decomp
         uint32_t seStop; // + 0x5E0: 1 when the sound effect is to be stopped (cleared once done)
         int32_t musicFadeOut; // + 0x5E4: the music's fade-out time (non-zero asks it; cleared once done; the title's fade request too)
         uint32_t scriptSize; // + 0x5E8: the script's size in bytes (LoadFile's size output; CScript::SkipSpace stops at it)
-        uint8_t gap5EC[0xDAD4]; // the script's text from + 0x600 (LoadFile reads it there)
+        uint8_t gap5EC[0x14];
+        uint8_t script[0xDAC0]; // + 0x600: the script's text (LoadFile reads it there)
         uint32_t text; // + 0xE0C0: the script text's address (this + 0x600, set by Load; Step and CheckScript read from it)
         uint32_t textPos; // + 0xE0C4: the read position in the text (0 at Load; SkipSpace and CheckScript move it on; -1 at its end)
         Float args[128]; // + 0xE0C8: the command's arguments (CheckArg parses up to 128, Load zeroes them): the first an entry number for most commands; CheckScript makes the fifth an int for messageY or pointerX (or a beam target's y), the sixth for pointerX or pointerY (or a beam target's z), the seventh for pointerY
@@ -4563,14 +4749,18 @@ namespace dc::decomp
     inline ActItemNoInit &actItemNoInit(uint8_t *ram = g_machine.ram) { return *Ptr<ActItemNoInit>{ram, kActItemNoInit}; }
 
     // The dungeon's base texture list (texdata, 12-byte entries ended by a null name, 0x1DC2580 in the dungeon overlay's .data; src/dunmain.cpp LoadBaseTexture): a typed view.
+    // One of the dungeon's base textures: its file and its place in the texture blocks.
+    struct BaseTexture
+    {
+        uint32_t name; // + 0x00: the texture's file (0 ends the list)
+        uint32_t slot; // + 0x04: its texture block
+        uint32_t word08;
+    };
     struct BaseTexData
     {
-        uint8_t gap000[0x18];
-        uint32_t name2; // + 0x18: the third entry's name (a buffer LoadBaseTexture prints the dungeon's number into)
-        uint8_t gap01C[0xF8];
+        BaseTexture entries[23]; // + 0x00: the third's name is a buffer LoadBaseTexture prints the dungeon's number into
     };
     static_assert(sizeof(BaseTexData) == 0x114);
-    static_assert(offsetof(BaseTexData, name2) == 0x18);
     // the dungeon's base texture list (12-byte entries)
     constexpr uint32_t kBaseTexData = 0x1DC2580; // in the dungeon overlay
     inline BaseTexData &baseTexData(uint8_t *ram = g_machine.ram) { return *Ptr<BaseTexData>{ram, kBaseTexData}; }
@@ -4616,17 +4806,16 @@ namespace dc::decomp
     // The town's follow camera (EditCamera, 0x1D34840 in .bss; a CCameraFollow, 752 bytes; src/editinit.cpp): a typed view.
     struct CCameraFollow
     {
-        uint8_t gap000[0x2A8];
+        uint8_t gap000[0x290];
+        FVector nextTarget; // + 0x290: the next point looked at (Stay takes it as the point followed)
+        uint8_t gap2A0[0x8];
         Float speed; // + 0x2A8: the camera's speed (CCamera's constructor argument, 1.0 when 0 or less): Step turns angle toward angleTarget by speed / 2 (at most all the way), and at once under gp - 0x7F0C
         Float angleH; // + 0x2AC: the horizontal angle CCamera::Step works out: when following is off, Step copies it into angleTarget and angle
         uint8_t gap2B0[0x4];
         uint32_t word2B4; // + 0x2B4: a float the CCamera constructor sets (gp - 0x7F34); 1.0 from EditInit; used by EditInit
         uint32_t vtable; // + 0x2B8: the vtable pointer (CCameraFollow's, 0x2A1090; CCamera's 0x2A10B0 before; set by __ct and __dt)
         uint8_t gap2BC[0x4];
-        Float followX; // + 0x2C0: the point followed's x (a 4-float vector from + 0x2C0: SetFollow; the eye is placed around it at distance and angle, and looked at)
-        Float followY; // + 0x2C4: the point followed's y (the eye's y is it + height)
-        Float followZ; // + 0x2C8: the point followed's z
-        uint32_t followW; // + 0x2CC: the point followed's fourth float (copied by __as; Stay copies the camera's next look-at point (+ 0x290) into the 4 floats while following)
+        FVector follow; // + 0x2C0: the point followed (SetFollow)
         Float distance; // + 0x2D0: the distance from the point followed (SetDistance, AddDistance, the constructor's first float)
         Float height; // + 0x2D4: the height above the point followed (SetHeight, AddHeight, the constructor's second float)
         Float angleTarget; // + 0x2D8: the angle around the point followed that Step turns to (SetAngle, AddAngle, the constructor's third float)
@@ -4639,10 +4828,6 @@ namespace dc::decomp
     static_assert(offsetof(CCameraFollow, angleH) == 0x2AC);
     static_assert(offsetof(CCameraFollow, word2B4) == 0x2B4);
     static_assert(offsetof(CCameraFollow, vtable) == 0x2B8);
-    static_assert(offsetof(CCameraFollow, followX) == 0x2C0);
-    static_assert(offsetof(CCameraFollow, followY) == 0x2C4);
-    static_assert(offsetof(CCameraFollow, followZ) == 0x2C8);
-    static_assert(offsetof(CCameraFollow, followW) == 0x2CC);
     static_assert(offsetof(CCameraFollow, distance) == 0x2D0);
     static_assert(offsetof(CCameraFollow, height) == 0x2D4);
     static_assert(offsetof(CCameraFollow, angleTarget) == 0x2D8);
@@ -4713,13 +4898,13 @@ namespace dc::decomp
     // The dungeon's hit marks (MyHitPointMark, 16 CHitPointMark of 32 bytes at 0x1EC4940 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BtCheckDamageProc): a typed view.
     struct CHitPointMark
     {
-        uint8_t gap000[0x10];
+        FVector position; // + 0x00: where it is
         uint32_t timer; // + 0x10: frames left to show (16 when set by BtCheckDamageProc; Step hides the mark at 0)
         uint32_t blink; // + 0x14: the blink: toggled every fourth frame by Step; the sprite is drawn while 1
         uint32_t shown; // + 0x18: 1 while the mark is shown (set by BtCheckDamageProc)
-        uint8_t gap01C[0x1E4];
+        uint8_t gap01C[0x4];
     };
-    static_assert(sizeof(CHitPointMark) == 0x200);
+    static_assert(sizeof(CHitPointMark) == 0x20);
     static_assert(offsetof(CHitPointMark, timer) == 0x10);
     static_assert(offsetof(CHitPointMark, blink) == 0x14);
     static_assert(offsetof(CHitPointMark, shown) == 0x18);
@@ -4728,9 +4913,8 @@ namespace dc::decomp
     inline CHitPointMark &myHitPointMark(uint8_t *ram = g_machine.ram) { return *Ptr<CHitPointMark>{ram, kMyHitPointMark}; }
 
     // The town's main character (MainChara, 0x1D331C0 in .bss; a CMainChara, 4,768 bytes; src/editinit.cpp, src/statics.cpp): a typed view.
-    struct CMainChara
+    struct CMainChara : CCharacter
     {
-        CCharacter chara; // + 0x00: its character (CCharacter: the vtable CCharacter's (0x2A12B0), then CMainChara's (0x2A11E0), set by the static constructor; EdLoadMainChara gives the root frame attribute 4; GotoInterior, EditLoop and TalkMode set the motion; MainEditMode the cloth's wind)
         uint32_t word11B0; // + 0x11B0: zeroed by Initialize after CCharacter::Initialize; used by Initialize
         uint32_t word11B4; // + 0x11B4: zeroed by Initialize; used by Initialize
         uint32_t word11B8; // + 0x11B8: zeroed by Initialize; used by Initialize
@@ -4740,7 +4924,8 @@ namespace dc::decomp
         uint32_t word11C8; // + 0x11C8: zeroed by Initialize; used by Initialize
         uint32_t word11CC; // + 0x11CC: zeroed by Initialize; used by Initialize
         uint32_t word11D0; // + 0x11D0: used by EditLoop, EditInLoop: when nonzero the event at + 0x1220 is run (EditLoop) or taken as the start event (EditInLoop)
-        uint8_t gap11D4[0x4C];
+        uint8_t gap11D4[0x3C];
+        FVector pushDir; // + 0x1210: EdMoveChara turns the player along it while the event is set
         int16_t eventNo; // + 0x1220: an event number (int16): run by EditLoop (RunEvent) when + 0x11D0 is set and above 0, then cleared; EditInLoop's start event
         int16_t townFootSound; // + 0x1222: the foot sound's id (int16; EdMoveChara passes it to CCharacter::SetFootSoundID)
         uint8_t gap1224[0xC];
@@ -4753,7 +4938,6 @@ namespace dc::decomp
     static_assert(offsetof(CMainChara, half1284) == 0x1284);
     static_assert(offsetof(CMainChara, word1230) == 0x1230);
     static_assert(offsetof(CMainChara, townFootSound) == 0x1222);
-    static_assert(offsetof(CMainChara, chara) == 0x0);
     static_assert(offsetof(CMainChara, word11B0) == 0x11B0);
     static_assert(offsetof(CMainChara, word11B4) == 0x11B4);
     static_assert(offsetof(CMainChara, word11B8) == 0x11B8);
@@ -5233,17 +5417,12 @@ namespace dc::decomp
     // The healing water check's places (CheckWaterInfo, 0x1D564D0 in .bss: the place kept out of the water at + 0, the place in it at + 0x10, the in-water flag at + 0x20; src/btstatus.cpp CheckHealingWater): a typed view.
     struct CheckWaterInfo
     {
-        uint8_t gap000[0x4];
-        Float dryY; // + 0x04: the y of the place kept while out of the water (the vector at + 0)
-        uint8_t gap008[0xC];
-        Float waterY; // + 0x14: the y of the place in the water, its height clamped (the vector at + 0x10)
-        uint8_t gap018[0x8];
+        FVector dryPos; // + 0x00: the place kept while out of the water
+        FVector waterPos; // + 0x10: the place in the water, its height clamped
         uint32_t inWater; // + 0x20: 1 while the player is in the water (CheckHealingWater; StepWaterLing spawns splashes only then)
         uint8_t gap024[0xC];
     };
     static_assert(sizeof(CheckWaterInfo) == 0x30);
-    static_assert(offsetof(CheckWaterInfo, dryY) == 0x4);
-    static_assert(offsetof(CheckWaterInfo, waterY) == 0x14);
     static_assert(offsetof(CheckWaterInfo, inWater) == 0x20);
     // the healing water check's two places and its in-water flag
     constexpr uint32_t kCheckWaterInfo = 0x1D564D0;
@@ -5252,11 +5431,9 @@ namespace dc::decomp
     // The event scripts' current directory (CurrentDir, 0x1D3EEA0 in .bss; src/edrun.cpp): a typed view.
     struct CurrentDir
     {
-        uint8_t firstChar; // + 0x00: the path's first character (a 64-byte string; 0, empty, after EdInitEventParamSimple)
-        uint8_t gap001[0x3F];
+        uint8_t path[64]; // + 0x00: the path (a 64-byte string; 0, empty, after EdInitEventParamSimple)
     };
     static_assert(sizeof(CurrentDir) == 0x40);
-    static_assert(offsetof(CurrentDir, firstChar) == 0x0);
     // the event scripts' current directory (_SET_CURRENT_DIR; put before file names by GetFileName)
     constexpr uint32_t kCurrentDir = 0x1D3EEA0;
     inline CurrentDir &currentDir(uint8_t *ram = g_machine.ram) { return *Ptr<CurrentDir>{ram, kCurrentDir}; }
@@ -5672,43 +5849,6 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x24}};
     }
 
-    // The program's 4x4 float matrices (sceVu0FMATRIX) at fixed addresses: a typed view.
-    struct FMatrix
-    {
-        Float m00; // + 0x00: light 0's direction x (LightSet; float bits)
-        Float m01; // + 0x04: light 1's direction x (LightSet; float bits)
-        Float m02; // + 0x08: row 0, column 2
-        Float m03; // + 0x0C: the point light's direction x (AtraLight; float bits)
-        Float m10; // + 0x10: light 0's direction y (LightSet; a constant from DrawProcI; float bits)
-        Float m11; // + 0x14: light 1's direction y (LightSet; float bits)
-        Float m12; // + 0x18: row 1, column 2
-        Float m13; // + 0x1C: the point light's direction y (AtraLight; float bits)
-        Float m20; // + 0x20: light 0's direction z (LightSet; float bits)
-        Float m21; // + 0x24: light 1's direction z (LightSet; float bits)
-        Float m22; // + 0x28: row 2, column 2 (0: cleared)
-        Float m23; // + 0x2C: the point light's direction z (AtraLight; float bits)
-        Float m30; // + 0x30: row 3, column 0 (a transform's x translation)
-        Float m31; // + 0x34: row 3, column 1 (its y translation)
-        Float m32; // + 0x38: row 3, column 2 (its z translation)
-        Float m33; // + 0x3C: row 3, column 3 (0 from AtraLight)
-    };
-    static_assert(sizeof(FMatrix) == 0x40);
-    static_assert(offsetof(FMatrix, m00) == 0x0);
-    static_assert(offsetof(FMatrix, m01) == 0x4);
-    static_assert(offsetof(FMatrix, m02) == 0x8);
-    static_assert(offsetof(FMatrix, m03) == 0xC);
-    static_assert(offsetof(FMatrix, m10) == 0x10);
-    static_assert(offsetof(FMatrix, m11) == 0x14);
-    static_assert(offsetof(FMatrix, m12) == 0x18);
-    static_assert(offsetof(FMatrix, m13) == 0x1C);
-    static_assert(offsetof(FMatrix, m20) == 0x20);
-    static_assert(offsetof(FMatrix, m21) == 0x24);
-    static_assert(offsetof(FMatrix, m22) == 0x28);
-    static_assert(offsetof(FMatrix, m23) == 0x2C);
-    static_assert(offsetof(FMatrix, m30) == 0x30);
-    static_assert(offsetof(FMatrix, m31) == 0x34);
-    static_assert(offsetof(FMatrix, m32) == 0x38);
-    static_assert(offsetof(FMatrix, m33) == 0x3C);
     // the title's light direction matrix (light)
     constexpr uint32_t kTitleLightMatrix = 0x251B80;
     inline FMatrix &titleLightMatrix(uint8_t *ram = g_machine.ram) { return *Ptr<FMatrix>{ram, kTitleLightMatrix}; }
@@ -6228,11 +6368,9 @@ namespace dc::decomp
     // The edit map's last map jump name (mapjump_name, 0x1D19B30 in .bss; src/editmap.cpp): a typed view.
     struct MapJumpName
     {
-        uint8_t firstChar; // + 0x00: the name's first character (a 128-byte string; 0, empty, after LoadEditMapData)
-        uint8_t gap001[0x7F];
+        uint8_t name[128]; // + 0x00: the name (a 128-byte string; 0, empty, after LoadEditMapData)
     };
     static_assert(sizeof(MapJumpName) == 0x80);
-    static_assert(offsetof(MapJumpName, firstChar) == 0x0);
     // the last map jump's name, copied into each entrance (CommandENTRANCE)
     constexpr uint32_t kMapJumpName = 0x1D19B30;
     inline MapJumpName &mapJumpName(uint8_t *ram = g_machine.ram) { return *Ptr<MapJumpName>{ram, kMapJumpName}; }
@@ -6477,15 +6615,27 @@ namespace dc::decomp
     constexpr uint32_t kNameTextureInit = 0x2959C0;
     inline NameTextureInit &nameTextureInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameTextureInit>{ram, kNameTextureInit}; }
 
+    // A rectangle of ints (CRect<int>, 16 bytes: the sprite routines' and MGMoveImage's `const CRect<int> &` arguments,
+    // a texture's rectangle and the screen's).
+    struct IntRect
+    {
+        int32_t x; // + 0x00: its left (int)
+        int32_t y; // + 0x04: its top (int)
+        int32_t w; // + 0x08: its width (int)
+        int32_t h; // + 0x0C: its height (int)
+    };
+    static_assert(sizeof(IntRect) == 0x10);
+    static_assert(offsetof(IntRect, x) == 0x0);
+    static_assert(offsetof(IntRect, y) == 0x4);
+    static_assert(offsetof(IntRect, w) == 0x8);
+    static_assert(offsetof(IntRect, h) == 0xC);
     // The menu numbers' sprite rects (NumberSprite, 0x292B10 in .bss/.data; src/weaponmenu.cpp RepairAndLevelUpDraw; its +0x10 rect is DrawMenuNumber's): a typed view.
     struct NumberSprite
     {
-        uint8_t gap000[0x18];
-        int32_t digitW; // + 0x18: the digits' rect width; RepairAndLevelUpDraw moves a one-digit number right by half of it
-        uint8_t gap01C[0x4];
+        uint8_t gap000[0x10];
+        IntRect digitRect; // + 0x10: a digit's rectangle in the texture
     };
     static_assert(sizeof(NumberSprite) == 0x20);
-    static_assert(offsetof(NumberSprite, digitW) == 0x18);
     // the menu numbers' sprite rects (the digits' RECT at +0x10)
     constexpr uint32_t kNumberSprite = 0x292B10;
     inline NumberSprite &numberSprite(uint8_t *ram = g_machine.ram) { return *Ptr<NumberSprite>{ram, kNumberSprite}; }
@@ -6521,24 +6671,6 @@ namespace dc::decomp
     static_assert(offsetof(PackFileRequest, name) == 0x0);
     static_assert(offsetof(PackFileRequest, file) == 0x4);
     static_assert(offsetof(PackFileRequest, size) == 0x8);
-    // The town event's lights (0x1D3D500 in .bss; src/edrun.cpp EdEventInit saves the point light into them with
-    // MGGetPLight, _SET_LIGHT and _SET_LIGHT_COLOR change them): sceVu0's normal light matrix, its light colour matrix
-    // and the ambient: a typed view.
-    struct EdEventLights
-    {
-        Float lightXs[4]; // + 0x00: light i's direction x (the normal light matrix's first row: _SET_LIGHT normalizes the direction)
-        Float lightYs[4]; // + 0x10: light i's direction y
-        Float lightZs[4]; // + 0x20: light i's direction z
-        uint8_t gap030[0x10];
-        FVector colors[4]; // + 0x40: light i's colour (r, g, b in x, y, z: _SET_LIGHT's or _SET_LIGHT_COLOR's floats)
-        FVector ambient; // + 0x80: the ambient colour (MGGetPLight's third)
-    };
-    static_assert(sizeof(EdEventLights) == 0x90);
-    static_assert(offsetof(EdEventLights, lightXs) == 0x0);
-    static_assert(offsetof(EdEventLights, lightYs) == 0x10);
-    static_assert(offsetof(EdEventLights, lightZs) == 0x20);
-    static_assert(offsetof(EdEventLights, colors) == 0x40);
-    static_assert(offsetof(EdEventLights, ambient) == 0x80);
     // the town event's lights
     constexpr uint32_t kEdEventLights = 0x1D3D500;
     // A message's special glyph (the gaiji table, 32 bytes a code, element code + 0x300 from 0x2529D0 in .data;
@@ -6876,18 +7008,7 @@ namespace dc::decomp
     static_assert(offsetof(CShotMachinegun, age) == 0x280);
     constexpr uint32_t kOzumondGun = 0x1EFB030; // in the dungeon overlay
 
-    // Ozumond's flame (OzumondFire, a CSHOT_FIREBAR of 3344 bytes, 0x1EFB2F0 in the dungeon overlay's .bss; src/dunmain.cpp GameInit, src/ozumond.cpp): a typed view.
-    struct OzumondFire
-    {
-        uint8_t gap000[0xD00];
-        uint32_t firstFlame; // + 0xD00: the first flame slot (added to each flame's index into the position, velocity, turn and size arrays; GameInit clears it)
-        uint8_t gapD04[0xC];
-    };
-    static_assert(sizeof(OzumondFire) == 0xD10);
-    static_assert(offsetof(OzumondFire, firstFlame) == 0xD00);
     // Ozumond's flame (a CSHOT_FIREBAR)
-    constexpr uint32_t kOzumondFire = 0x1EFB2F0; // in the dungeon overlay
-    inline OzumondFire &ozumondFire(uint8_t *ram = g_machine.ram) { return *Ptr<OzumondFire>{ram, kOzumondFire}; }
 
     // The quick character change's texture block argument's initializer (@1302, 0x294230 in .data; src/charachange.cpp): a typed view.
     struct QuickChangeTexInit
@@ -7096,10 +7217,18 @@ namespace dc::decomp
     constexpr uint32_t kShopFlagLists = 0x2927C0;
     inline ShopFlagLists &shopFlagLists(uint8_t *ram = g_machine.ram) { return *Ptr<ShopFlagLists>{ram, kShopFlagLists}; }
 
+    // A sequence of the sound's list (LoadSqInf).
+    struct SqInfEntry
+    {
+        uint8_t name[12]; // + 0x00: its name (9 characters compared)
+        uint32_t number; // + 0x0C: its number
+    };
+    static_assert(sizeof(SqInfEntry) == 0x10);
+
     // The sequences' table (sq_inf_tbl, 0x1CE8640 in .bss: 400 16-byte entries read from the file by LoadSqInf, then the count; src/csound.cpp): a typed view.
     struct SqInfTbl
     {
-        uint8_t gap000[0x1900];
+        SqInfEntry entries[400]; // + 0x00: the sequences' names and numbers
         int32_t count; // + 0x1900: the entries read (LoadSqInf counts them; LoadSoundFileFromPack's bound)
     };
     static_assert(sizeof(SqInfTbl) == 0x1904);
@@ -7186,36 +7315,54 @@ namespace dc::decomp
     // The system config file (sys_config, SV_CONFIG_SYS, 64 bytes at 0x1DA0880 in .bss/.data; src/saveusers.cpp LoadSysConfig, SaveToMc): a typed view.
     struct SvConfigSys
     {
-        int8_t gap000[0x11];
-        uint8_t lastSave0; // + 0x11: the save number last written by SaveToMc (1 in a new config), in the first 18-byte block
-        int8_t gap012[0x11];
-        uint8_t lastSave1; // + 0x23: the same save number, in the second 18-byte block
-        int8_t gap024[0x11];
-        uint8_t lastSave2; // + 0x35: the same save number, in the third 18-byte block
+        int8_t config[3][18]; // + 0x00: the config's 18 entries, three times; the last is the save number last written (SaveToMc)
         uint8_t gap036[0xA];
     };
     static_assert(sizeof(SvConfigSys) == 0x40);
-    static_assert(offsetof(SvConfigSys, lastSave0) == 0x11);
-    static_assert(offsetof(SvConfigSys, lastSave1) == 0x23);
-    static_assert(offsetof(SvConfigSys, lastSave2) == 0x35);
     // the memory card's system config (SV_CONFIG_SYS)
     constexpr uint32_t kSysConfig = 0x1DA0880;
     inline SvConfigSys &sysConfig(uint8_t *ram = g_machine.ram) { return *Ptr<SvConfigSys>{ram, kSysConfig}; }
 
+    // A 3D billboard sprite: a position, a size, a texture rectangle and colour, drawn with set3DSprite.
+    struct C3DSprite
+    {
+        FVector position; // + 0x00: where it stands (Draw writes 1.0 in w)
+        Float width; // + 0x10: the sprite's width (given to MGRotTransPers3DSprite)
+        Float height; // + 0x14: the sprite's height (given to MGRotTransPers3DSprite)
+        uint32_t texture; // + 0x18: the CTexture drawn (none: nothing is drawn)
+        uint8_t gap01C[0x4];
+        uint32_t texRectX; // + 0x20: the texture rectangle's x (a CRect<int> given to set3DSprite)
+        uint32_t texRectY; // + 0x24: the texture rectangle's y
+        uint32_t texRectW; // + 0x28: the texture rectangle's width
+        uint32_t texRectH; // + 0x2C: the texture rectangle's height
+        uint8_t colorR; // + 0x30: the sprite's red (spRGBA; 0x80 by default)
+        uint8_t colorG; // + 0x31: the sprite's green (0x80 by default)
+        uint8_t colorB; // + 0x32: the sprite's blue (0x80 by default)
+        uint8_t colorA; // + 0x33: the sprite's alpha (0x80 by default)
+        int32_t alphaBlend; // + 0x34: above 0: Draw sets the GS ALPHA register (alpha blending)
+        uint32_t zBuffer; // + 0x38: non-zero: Draw sets the GS ZBUF register
+    };
+    static_assert(sizeof(C3DSprite) == 0x3C);
+    static_assert(offsetof(C3DSprite, width) == 0x10);
+    static_assert(offsetof(C3DSprite, height) == 0x14);
+    static_assert(offsetof(C3DSprite, texture) == 0x18);
+    static_assert(offsetof(C3DSprite, texRectX) == 0x20);
+    static_assert(offsetof(C3DSprite, texRectY) == 0x24);
+    static_assert(offsetof(C3DSprite, texRectW) == 0x28);
+    static_assert(offsetof(C3DSprite, texRectH) == 0x2C);
+    static_assert(offsetof(C3DSprite, colorR) == 0x30);
+    static_assert(offsetof(C3DSprite, colorG) == 0x31);
+    static_assert(offsetof(C3DSprite, colorB) == 0x32);
+    static_assert(offsetof(C3DSprite, colorA) == 0x33);
+    static_assert(offsetof(C3DSprite, alphaBlend) == 0x34);
+    static_assert(offsetof(C3DSprite, zBuffer) == 0x38);
     // The town editor's system effect sprites (SystemEffect, eight C3DSprite of 0x40 bytes, 0x1D35750 in .bss; src/editmain.cpp LoadTexture, EditLoop): a typed view.
     struct SystemEffect
     {
-        uint8_t gap000[0x18];
-        uint32_t texture; // + 0x18: the first sprite's texture ("s_ef01" from LoadTexture)
-        uint8_t gap01C[0x18];
-        uint32_t alphaBlend; // + 0x34: the first sprite's blend switch (1 from LoadTexture; C3DSprite::Draw calls MGSetGsALPHA while it is positive)
-        uint32_t zMask; // + 0x38: the first sprite's z switch (1 from LoadTexture; C3DSprite::Draw calls MGSetGsZBUF with the mask bit while nonzero)
+        C3DSprite exclamation; // + 0x00: the exclamation mark's sprite
         uint8_t gap03C[0x1C4];
     };
     static_assert(sizeof(SystemEffect) == 0x200);
-    static_assert(offsetof(SystemEffect, texture) == 0x18);
-    static_assert(offsetof(SystemEffect, alphaBlend) == 0x34);
-    static_assert(offsetof(SystemEffect, zMask) == 0x38);
     // the town editor's eight 3D sprites (C3DSprite, 0x40 bytes each)
     constexpr uint32_t kSystemEffect = 0x1D35750;
     inline SystemEffect &systemEffect(uint8_t *ram = g_machine.ram) { return *Ptr<SystemEffect>{ram, kSystemEffect}; }
@@ -7223,7 +7370,7 @@ namespace dc::decomp
     // The system messages' buffer (SystemMesBuffer, a CDataAlloc<1, 6000>: 6000 16-byte blocks then its count, 0x1CBCA00 in .bss; src/sysmes.cpp LoadSystemMessage): a typed view.
     struct SystemMesBuffer
     {
-        uint8_t gap000[0x17700];
+        uint8_t blocks[6000][16]; // + 0x00: the messages, in blocks of 16
         uint32_t used; // + 0x17700: the 16-byte blocks handed out (cleared by LoadSystemMessage)
         uint8_t gap17704[0xC];
     };
@@ -7256,19 +7403,6 @@ namespace dc::decomp
     constexpr uint32_t kTempTextureList = 0x1DC2730; // in the dungeon overlay
     inline TempTextureList &tempTextureList(uint8_t *ram = g_machine.ram) { return *Ptr<TempTextureList>{ram, kTempTextureList}; }
 
-    // The texture manager (TexManager, a CTextureManager, 0x1C75870 in .bss; src/editmain.cpp LoadTexture, src/texmanager.cpp): a typed view.
-    struct TextureManager
-    {
-        uint8_t gap000[0x4E38];
-        int32_t bufBase; // + 0x4E38: the pixel buffer's start (SetBuffer, aligned to 128)
-        uint32_t bufUsed; // + 0x4E3C: the pixel buffer's used 16-byte blocks (cleared by SetBuffer)
-        uint32_t bufSize; // + 0x4E40: the pixel buffer's size (SetBuffer; the town editor's LoadTexture sets it to the used count)
-        uint8_t gap4E44[0x4];
-    };
-    static_assert(sizeof(TextureManager) == 0x4E48);
-    static_assert(offsetof(TextureManager, bufBase) == 0x4E38);
-    static_assert(offsetof(TextureManager, bufUsed) == 0x4E3C);
-    static_assert(offsetof(TextureManager, bufSize) == 0x4E40);
     // TextureManager by its fields, each looked up on its own: an object across a native region's end (above).
     struct TextureManagerFields
     {
@@ -7729,48 +7863,16 @@ namespace dc::decomp
     constexpr uint32_t kTopThreadRequest = 0x2A53A0;
     inline TopThreadRequest &topThreadRequest(uint8_t *ram = g_machine.ram) { return *Ptr<TopThreadRequest>{ram, kTopThreadRequest}; }
 
-    // A 3D billboard sprite: a position, a size, a texture rectangle and colour, drawn with set3DSprite.
-    struct C3DSprite
-    {
-        uint8_t gap000[0xC];
-        Float posW; // + 0x0C: the position's w (Draw writes 1.0; the position vector starts at +0)
-        Float width; // + 0x10: the sprite's width (given to MGRotTransPers3DSprite)
-        Float height; // + 0x14: the sprite's height (given to MGRotTransPers3DSprite)
-        uint32_t texture; // + 0x18: the CTexture drawn (none: nothing is drawn)
-        uint8_t gap01C[0x4];
-        uint32_t texRectX; // + 0x20: the texture rectangle's x (a CRect<int> given to set3DSprite)
-        uint32_t texRectY; // + 0x24: the texture rectangle's y
-        uint32_t texRectW; // + 0x28: the texture rectangle's width
-        uint32_t texRectH; // + 0x2C: the texture rectangle's height
-        uint8_t colorR; // + 0x30: the sprite's red (spRGBA; 0x80 by default)
-        uint8_t colorG; // + 0x31: the sprite's green (0x80 by default)
-        uint8_t colorB; // + 0x32: the sprite's blue (0x80 by default)
-        uint8_t colorA; // + 0x33: the sprite's alpha (0x80 by default)
-        int32_t alphaBlend; // + 0x34: above 0: Draw sets the GS ALPHA register (alpha blending)
-        uint32_t zBuffer; // + 0x38: non-zero: Draw sets the GS ZBUF register
-    };
-    static_assert(sizeof(C3DSprite) == 0x3C);
-    static_assert(offsetof(C3DSprite, posW) == 0xC);
-    static_assert(offsetof(C3DSprite, width) == 0x10);
-    static_assert(offsetof(C3DSprite, height) == 0x14);
-    static_assert(offsetof(C3DSprite, texture) == 0x18);
-    static_assert(offsetof(C3DSprite, texRectX) == 0x20);
-    static_assert(offsetof(C3DSprite, texRectY) == 0x24);
-    static_assert(offsetof(C3DSprite, texRectW) == 0x28);
-    static_assert(offsetof(C3DSprite, texRectH) == 0x2C);
-    static_assert(offsetof(C3DSprite, colorR) == 0x30);
-    static_assert(offsetof(C3DSprite, colorG) == 0x31);
-    static_assert(offsetof(C3DSprite, colorB) == 0x32);
-    static_assert(offsetof(C3DSprite, colorA) == 0x33);
-    static_assert(offsetof(C3DSprite, alphaBlend) == 0x34);
-    static_assert(offsetof(C3DSprite, zBuffer) == 0x38);
 
     // A character's action sequence (CActionSeq: queues of ACT_SEQ commands, 0x20 bytes each, for its moves and turns, motions and texture animations, played each frame on the synced character; src/nowloading.cpp, src/character.cpp): a typed view.
     struct CActionSeq
     {
         Pointer<ActSeq> moveHead; // + 0x00: the move queue's first command (ACT_SEQ *; Play runs it: 1 SetPos, 2 MoveSeq, 4..8 and 0xB the turns, 0xA SetRot, 0xE MotionTrg, 0x12 AnimeTrg)
         Pointer<ActSeq> moveTail; // + 0x04: the move queue's last command (NextMoveSeq links the new one after it by + 0xC)
-        uint8_t gap008[0x38];
+        uint8_t gap008[0x8];
+        FVector position; // + 0x10: the character's position (Play moves it and hands it to the character)
+        FVector moveStart; // + 0x20: where the current move started
+        FVector lastTarget; // + 0x30: the place the last move queued goes to
         int32_t moveFrame; // + 0x40: the frames the current move has run (Play counts it to the command's frames, the place going from + 0x20 to the command's)
         int32_t animeFrame; // + 0x44: the frames the current texture animation command (AnimeSeq, kind 0xF) has run (Play; 0 when the next one starts)
         uint32_t rotMode; // + 0x48: how Play turns the character: 0 not (ClearRotSeq), 1 toward the point at + 0x70 (RotRefSeq), 2 along the move (RotMoveSeq), 3 to the angle at + 0x74 (RotAngleSeq), 4 along the vector at + 0x70
@@ -7780,17 +7882,13 @@ namespace dc::decomp
         int32_t motionTriggerWait; // + 0x58: MotionTrg's frames, counted down by Play
         uint32_t animeTrigger; // + 0x5C: set when an AnimeTrg command arms the texture animation queue (cleared when it empties)
         int32_t animeTriggerWait; // + 0x60: AnimeTrg's frames, counted down by Play
-        uint8_t gap064[0x10];
-        Float rotTargetY; // + 0x74: the turn's target's y (the vector at + 0x70 from the turn's command: RotRefSeq's point, RotAngleSeq's angle)
-        uint8_t gap078[0x4];
-        Float rotSpeed; // + 0x7C: the turn's rate (the command's fourth value, AngleInterpolate's third argument)
+        uint8_t gap064[0xC];
+        FVector turnTarget; // + 0x70: the turn's target: a point, or angles; w its rate
         Pointer<ActSeq> rotQueue; // + 0x80: a queue of commands (ACT_SEQ *) Play runs on the rotation at + 0x90: kind 0xA sets it, any other moves it from + 0xA0 to the command's over its frames (+ 0xB0 counts them)
         uint32_t word84; // + 0x84: used by ClearSeq (cleared with + 0x80; no method here appends to that queue)
         uint8_t gap088[0x8];
-        Float rotX; // + 0x90: the character's rotation, x (+ 0x90..0x98, handed to the character by Play; SetRot's)
-        Float rotY; // + 0x94: the rotation's y (turned toward the target by AngleInterpolate)
-        Float rotZ; // + 0x98: the rotation's z
-        uint8_t gap09C[0x14];
+        FVector rotation; // + 0x90: the character's rotation (Play turns it and hands it to the character)
+        FVector turnStart; // + 0xA0: the rotation the turn queue's command started from
         int32_t rotFrame; // + 0xB0: the frames the turn queue's command has run (Play)
         Pointer<ActSeq> motionHead; // + 0xB4: the motion queue's first command (ACT_SEQ *, kind 0xC from MotionSeq; CheckEnd's end needs it empty or its first holding a motion not of type 7)
         Pointer<ActSeq> motionTail; // + 0xB8: the motion queue's last command
@@ -7812,13 +7910,8 @@ namespace dc::decomp
     static_assert(offsetof(CActionSeq, motionTriggerWait) == 0x58);
     static_assert(offsetof(CActionSeq, animeTrigger) == 0x5C);
     static_assert(offsetof(CActionSeq, animeTriggerWait) == 0x60);
-    static_assert(offsetof(CActionSeq, rotTargetY) == 0x74);
-    static_assert(offsetof(CActionSeq, rotSpeed) == 0x7C);
     static_assert(offsetof(CActionSeq, rotQueue) == 0x80);
     static_assert(offsetof(CActionSeq, word84) == 0x84);
-    static_assert(offsetof(CActionSeq, rotX) == 0x90);
-    static_assert(offsetof(CActionSeq, rotY) == 0x94);
-    static_assert(offsetof(CActionSeq, rotZ) == 0x98);
     static_assert(offsetof(CActionSeq, rotFrame) == 0xB0);
     static_assert(offsetof(CActionSeq, motionHead) == 0xB4);
     static_assert(offsetof(CActionSeq, motionTail) == 0xB8);
@@ -7842,51 +7935,21 @@ namespace dc::decomp
         Pointer<CBound> word00; // + 0x00: used by InitParam (cleared)
         uint32_t word04; // + 0x04: used by InitParam (cleared)
         uint8_t gap008[0x8];
-        Float sizeX; // + 0x10: the bound's size along its x (the constructor's and SetDir(CFrame *, ...)'s; InCheck)
-        Float sizeY; // + 0x14: the bound's size along its y
-        Float sizeZ; // + 0x18: the bound's size along its z (kept by SetDir(CFrame *, ...))
-        uint8_t gap01C[0x4];
-        Float invSizeX; // + 0x20: 1 / + 0x10 (left as it was when the size is 0 or less; InCheck)
-        Float invSizeY; // + 0x24: 1 / + 0x14
-        Float invSizeZ; // + 0x28: 1 / + 0x18
-        uint8_t gap02C[0x4];
+        FVector size; // + 0x10: the bound's size along its x, y and z
+        FVector invSize; // + 0x20: 1 / the size (left as it was when a size is 0)
         uint32_t word30; // + 0x30: used by InitParam (set to 0.5)
-        uint8_t gap034[0x4C];
-        Float m00; // + 0x80: the bound's rotation matrix (4 x 4 from + 0x80, built by SetDir(float *) from the direction; InCheck puts a point less the centre through it; its transpose at + 0x40): row 0, column 0
-        Float m01; // + 0x84: the matrix's row 0, column 1
-        Float m02; // + 0x88: the matrix's row 0, column 2
-        uint32_t m03; // + 0x8C: the matrix's row 0, column 3 (0)
-        uint32_t m10; // + 0x90: the matrix's row 1, column 0 (0)
-        Float m11; // + 0x94: the matrix's row 1, column 1
-        Float m12; // + 0x98: the matrix's row 1, column 2
-        uint32_t m13; // + 0x9C: the matrix's row 1, column 3 (0)
-        Float m20; // + 0xA0: the matrix's row 2, column 0
-        Float m21; // + 0xA4: the matrix's row 2, column 1
-        Float m22; // + 0xA8: the matrix's row 2, column 2
-        uint32_t m23; // + 0xAC: the matrix's row 2, column 3 (0)
-        uint8_t gap0B0[0x10];
-        Float centerX; // + 0xC0: the bound's centre, x (0 from InitParam; UpDateDir and UpDateDirPos: the two ends' midpoint; InCheck)
-        Float centerY; // + 0xC4: the centre's y
-        Float centerZ; // + 0xC8: the centre's z
-        Float centerW; // + 0xCC: the centre's fourth value (1.0 from InitParam)
-        Float dirX; // + 0xD0: the bound's direction, x (SetDir(float *)'s argument normalized, the matrix at + 0x80 built from it)
-        Float dirY; // + 0xD4: the direction's y
-        Float dirZ; // + 0xD8: the direction's z
-        uint8_t gap0DC[0x4];
+        uint8_t gap034[0xC];
+        FMatrix inverse; // + 0x40: the rotation, transposed: from the world to the bound's axes
+        FMatrix rotation; // + 0x80: the bound's rotation (ChangeDir builds it)
+        FVector center; // + 0xC0: the bound's centre
+        FVector dir; // + 0xD0: the bound's direction (SetDir's argument)
         Pointer<CFrame> attached; // + 0xE0: 1 once SetDir(CFrame *, ...) has set the bound on a frame
         Pointer<CFrame> frame; // + 0xE4: the frame the bound's ends follow (CFrame *; SetDir(CFrame *, ...)'s; 0 from InitParam; none: UpDateDir uses the ends as they are)
         Pointer<CFrame> frame2; // + 0xE8: the frame the second end follows in UpDateDirPos (CFrame *; 0 from InitParam and SetDir(CFrame *, ...))
         uint8_t gap0EC[0x4];
-        Float endAX; // + 0xF0: the first end, x (ChangeDir sets it, in the frame's space; InitParam copies the centre)
-        Float endAY; // + 0xF4: the first end's y
-        Float endAZ; // + 0xF8: the first end's z
-        Float endAW; // + 0xFC: the first end's fourth value (1.0 from UpDateDirPos)
-        Float endBX; // + 0x100: the second end, x (ChangeDir sets it)
-        Float endBY; // + 0x104: the second end's y
-        Float endBZ; // + 0x108: the second end's z
-        Float endBW; // + 0x10C: the second end's fourth value (1.0 from UpDateDirPos)
-        uint8_t gap110[0xC];
-        uint32_t upW; // + 0x11C: the up point's fourth value (the up point from + 0x110, ChangeDir's third, handed to SetDir; UpDateDir clears this before putting it through the frame)
+        FVector endA; // + 0xF0: the first end (ChangeDir sets it, in the frame's space when it follows one)
+        FVector endB; // + 0x100: the second end
+        FVector up; // + 0x110: the up point
         Float stretchA; // + 0x120: the first end's stretch (1.0 from InitParam): UpDateDirPos moves it out by (this - 1) / 2 of the bound's length
         Float stretchB; // + 0x124: the second end's stretch (1.0 from InitParam), as + 0x120
         uint32_t vtable; // + 0x128: the vtable pointer (CBound's, 0x2A1380), set by the constructor
@@ -7894,44 +7957,10 @@ namespace dc::decomp
     static_assert(sizeof(CBound) == 0x12C);
     static_assert(offsetof(CBound, word00) == 0x0);
     static_assert(offsetof(CBound, word04) == 0x4);
-    static_assert(offsetof(CBound, sizeX) == 0x10);
-    static_assert(offsetof(CBound, sizeY) == 0x14);
-    static_assert(offsetof(CBound, sizeZ) == 0x18);
-    static_assert(offsetof(CBound, invSizeX) == 0x20);
-    static_assert(offsetof(CBound, invSizeY) == 0x24);
-    static_assert(offsetof(CBound, invSizeZ) == 0x28);
     static_assert(offsetof(CBound, word30) == 0x30);
-    static_assert(offsetof(CBound, m00) == 0x80);
-    static_assert(offsetof(CBound, m01) == 0x84);
-    static_assert(offsetof(CBound, m02) == 0x88);
-    static_assert(offsetof(CBound, m03) == 0x8C);
-    static_assert(offsetof(CBound, m10) == 0x90);
-    static_assert(offsetof(CBound, m11) == 0x94);
-    static_assert(offsetof(CBound, m12) == 0x98);
-    static_assert(offsetof(CBound, m13) == 0x9C);
-    static_assert(offsetof(CBound, m20) == 0xA0);
-    static_assert(offsetof(CBound, m21) == 0xA4);
-    static_assert(offsetof(CBound, m22) == 0xA8);
-    static_assert(offsetof(CBound, m23) == 0xAC);
-    static_assert(offsetof(CBound, centerX) == 0xC0);
-    static_assert(offsetof(CBound, centerY) == 0xC4);
-    static_assert(offsetof(CBound, centerZ) == 0xC8);
-    static_assert(offsetof(CBound, centerW) == 0xCC);
-    static_assert(offsetof(CBound, dirX) == 0xD0);
-    static_assert(offsetof(CBound, dirY) == 0xD4);
-    static_assert(offsetof(CBound, dirZ) == 0xD8);
     static_assert(offsetof(CBound, attached) == 0xE0);
     static_assert(offsetof(CBound, frame) == 0xE4);
     static_assert(offsetof(CBound, frame2) == 0xE8);
-    static_assert(offsetof(CBound, endAX) == 0xF0);
-    static_assert(offsetof(CBound, endAY) == 0xF4);
-    static_assert(offsetof(CBound, endAZ) == 0xF8);
-    static_assert(offsetof(CBound, endAW) == 0xFC);
-    static_assert(offsetof(CBound, endBX) == 0x100);
-    static_assert(offsetof(CBound, endBY) == 0x104);
-    static_assert(offsetof(CBound, endBZ) == 0x108);
-    static_assert(offsetof(CBound, endBW) == 0x10C);
-    static_assert(offsetof(CBound, upW) == 0x11C);
     static_assert(offsetof(CBound, stretchA) == 0x120);
     static_assert(offsetof(CBound, stretchB) == 0x124);
     static_assert(offsetof(CBound, vtable) == 0x128);
@@ -8041,9 +8070,9 @@ namespace dc::decomp
         Pointer<CWind> wind; // + 0x50: the CWind whose noise (GetWindNoise) pushes the points (0 none)
         Float windScale; // + 0x54: the wind noise's scale (1.0)
         Float normalScale; // + 0x58: scales each point's summed cross-product normal before it is normalized into +0x5110 (1.0)
-        uint8_t gap05C[0x38];
-        uint8_t byte94; // + 0x94: zeroed at the end of InitParam
-        uint8_t gap095[0x2B];
+        uint8_t gap05C[0x4];
+        uint8_t material[0x34]; // + 0x60: its material: a record of the model's own (96 bytes, with the texture's name)
+        uint8_t textureName[0x2C]; // + 0x94: its texture's name (emptied by InitParam)
         Float forceX; // + 0xC0: x of a constant force added to every point's velocity (+0x4110) each step (0)
         Float forceY; // + 0xC4: y of that force (gp-0x7F74 from InitParam)
         Float forceZ; // + 0xC8: z of that force (0)
@@ -8070,7 +8099,10 @@ namespace dc::decomp
         ClothRow links[16]; // + 0x3110: per point: x the rest distance to the next row's point, y to the next column's (Initialize, vuabs of the gap); w scales the velocity each step (Step)
         ClothRow vel[16]; // + 0x4110: the points' velocities (Clear and Initialize zero them; Step adds the force, the wind and the pulls)
         ClothRow normals[16]; // + 0x5110: the points' normals (Step: the summed cross products scaled by normalScale, normalized)
-        uint8_t gap6110[0x2440];
+        ClothRow texCoords[16]; // + 0x6110: the points' texture coordinates (from the model's data)
+        uint32_t rowFlipped[16]; // + 0x7110: a row whose quads are cut along the other diagonal (the POLYDIVE command)
+        uint32_t boundMask[16][16]; // + 0x7150: per point, the bounds it collides with, a bit each (0xFFFF: the first sixteen)
+        ClothRow restWorld[16]; // + 0x7550: the resting places in the world (Step applies the anchor's matrix to rest)
     };
     static_assert(sizeof(CCloth) == 0x8550);
     static_assert(offsetof(CCloth, word00) == 0x0);
@@ -8092,7 +8124,7 @@ namespace dc::decomp
     static_assert(offsetof(CCloth, wind) == 0x50);
     static_assert(offsetof(CCloth, windScale) == 0x54);
     static_assert(offsetof(CCloth, normalScale) == 0x58);
-    static_assert(offsetof(CCloth, byte94) == 0x94);
+    static_assert(offsetof(CCloth, textureName) == 0x94);
     static_assert(offsetof(CCloth, forceX) == 0xC0);
     static_assert(offsetof(CCloth, forceY) == 0xC4);
     static_assert(offsetof(CCloth, forceZ) == 0xC8);
@@ -8245,7 +8277,7 @@ namespace dc::decomp
         Box3 bbox; // + 0x00: the bounding box (the base CCollision's, made by CreateBBox; PickUpNearPoly tests a box against it)
         uint8_t gap020[0x10];
         Pointer<MdtHeader> mdtData; // + 0x30: the collision's MDT data (0: every method returns 0; its + 0xC the vertex count, + 0x10 the vertices' offset, + 0x28 the polygon block's offset, that block's + 0x14 the polygon count)
-        Pointer<Float> polyList; // + 0x34: the polygons with their boxes (0x70 bytes each: a CCPoly's 0x50 bytes, then the box's two corners at + 0x50 and + 0x60), gathered by PickUpNearPoly(CCPoly *, const CBoxVu0 &)
+        Pointer<CollisionPolyBox> polyList; // + 0x34: the polygons with their boxes, gathered by PickUpNearPoly(CCPoly *, const CBoxVu0 &)
         int32_t polyCount; // + 0x38: the polygons at + 0x34
     };
     static_assert(sizeof(CCollisionMDT) == 0x3C);
@@ -8299,27 +8331,6 @@ namespace dc::decomp
     static_assert(offsetof(CDngMessageMan, steevMesIndex) == 0x20);
     static_assert(offsetof(CDngMessageMan, messageId) == 0x24);
 
-    // an attachment record (ATTACH_LIST, 0x20 bytes: copied whole by MenuDataSwap and the shop); here the shop's personal board's held attachment (0x1D90214: the board's + 0x13C)
-    struct AttachList
-    {
-        int16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
-        int16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
-        int16_t statusFlags; // + 0x4: status bits (int16): with item 0x5A, WeaponLevelUpValueCalc ORs them (when not 0 or 1) into the weapon's statusFlags
-        int8_t weaponLevel; // + 0x06: with item 0x5A, the broken weapon's level (a byte from its WEAPON_HAVE's + 2: SetStatusBreak; CWeaponLevelUp::DrawMes shows it)
-        int8_t gap007[0x1];
-        int16_t values[4]; // + 0x08: the attachment's attack, endurance, speed and magic (int16s; PlusAttachmentVolume adds another's, scaled)
-        int8_t elements[5]; // + 0x10: its five element values (signed bytes; PlusAttachmentVolume adds them)
-        int8_t vsValues[10]; // + 0x15: its ten values against the monster kinds (signed bytes; PlusAttachmentVolume adds them)
-        uint8_t gap01F[0x1];
-    };
-    static_assert(sizeof(AttachList) == 0x20);
-    static_assert(offsetof(AttachList, statusFlags) == 0x4);
-    static_assert(offsetof(AttachList, weaponLevel) == 0x6);
-    static_assert(offsetof(AttachList, itemId) == 0x0);
-    static_assert(offsetof(AttachList, weaponId) == 0x2);
-    static_assert(offsetof(AttachList, values) == 0x8);
-    static_assert(offsetof(AttachList, elements) == 0x10);
-    static_assert(offsetof(AttachList, vsValues) == 0x15);
 
     // A weapon's data (0x4C bytes; GetWeaponData: the weapon's entry in the table at 0x27A6C0, by its number among the
     // weapons, or 0): what a new weapon starts with (WepDataListToHaveCopy) and its caps.
@@ -8363,46 +8374,6 @@ namespace dc::decomp
     static_assert(offsetof(WeaponData, magicMax) == 0x46);
     constexpr uint32_t kWeaponData = 0x27A6C0; // the weapons' entries (GetWeaponData's table)
 
-    // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
-    struct WeaponHave
-    {
-        int16_t weaponId; // + 0x00: the weapon's kind (its item number; GetWeaponData's argument); CSHOT::draw picks the shot by it
-        int16_t level; // + 0x02: the weapon's level (int16): GetWeaponMaxExp adds the weapon data's + 0x32 once per level to its + 0x30 for the ABS needed (capped at 999); WeaponMenuSelect adds 1 at a level up
-        int16_t attack; // + 0x04: the weapon's attack (int16; the first value SetLevelUpValue raises, capped by the weapon data's + 0x44; BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play use it for the hit)
-        int16_t endurance; // + 0x06: the weapon's endurance (int16; the second value SetLevelUpValue raises, capped at 99; BattleSubWeaponDmg scales the WHp a hit takes by 1.5 - it x a constant)
-        int16_t speed; // + 0x08: the weapon's speed (int16; the third value SetLevelUpValue raises, capped at 99; motionDrive takes it / 30 as the attack motion's rate)
-        int16_t magic; // + 0x0A: the weapon's magic (int16; the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46; BattleActionPlay_Ozumond, BattleActionShotRuby use it for the magic shot)
-        int16_t maxWhp; // + 0x0C: the maximum WHp (int16; 'now MaxWHp is %d': the gate's WHp up/down moves it by 3..5 within 1..99; SetWeaponBuildValue raises it to the weapon data's + 0x00; the WHp at + 0x10, a float, is kept at or below it)
-        uint8_t gap00E[0x2];
-        Float whp; // + 0x10: the weapon's WHp now (BattleSubWeaponDmg takes the hit's damage from it, maxWhp its ceiling; cleared after the weapon list's copy)
-        int16_t abs; // + 0x14: the ABS gathered (int16): at GetWeaponMaxExp or more NowWeaponStatusValue reports a level up; the gate's 'abs full' sets it to that maximum
-        int8_t element; // + 0x16: the weapon's element (a signed byte: GetWeaponElementAttr's argument; SetWeaponColor colours the weapon by it)
-        int8_t elementValues[5]; // + 0x17: the weapon's five element values (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x12 and sets element to the largest's index; DrawWeaponElemTag draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
-        int8_t vsValues[10]; // + 0x1C: the weapon's ten values against the monster kinds (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x1C; DrawWeaponVsMonster draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
-        uint8_t gap026[0x2];
-        AttachList attach[6]; // + 0x28: the weapon's six attachments (GetWeaponAttachStatusUp sums a value of each, by its kind)
-        int8_t attachBytes[6]; // + 0xE8: a signed byte per attachment: GetWeaponAttachStatusUp counts the attachment's value twice when it is 3
-        int16_t statusFlags; // + 0xEE: the weapon's status bits (copied into the hit records at dunCollision's + 0x64 and + 0x6C by the attacks; CUserStatus::Step reads it)
-        int32_t starTotal; // + 0xF0: a total WeaponStarDraw draws as the weapon's stars (at most 49): WeaponMenuSelect adds the level-up's gain (MenuWepLevelUp's expGain), WeaponLevelUpValueCalc the attachments of item 0x5A it applied
-        uint8_t gap0F4[0x4];
-    };
-    static_assert(sizeof(WeaponHave) == 0xF8);
-    static_assert(offsetof(WeaponHave, weaponId) == 0x0);
-    static_assert(offsetof(WeaponHave, level) == 0x2);
-    static_assert(offsetof(WeaponHave, attack) == 0x4);
-    static_assert(offsetof(WeaponHave, endurance) == 0x6);
-    static_assert(offsetof(WeaponHave, speed) == 0x8);
-    static_assert(offsetof(WeaponHave, magic) == 0xA);
-    static_assert(offsetof(WeaponHave, maxWhp) == 0xC);
-    static_assert(offsetof(WeaponHave, whp) == 0x10);
-    static_assert(offsetof(WeaponHave, abs) == 0x14);
-    static_assert(offsetof(WeaponHave, element) == 0x16);
-    static_assert(offsetof(WeaponHave, elementValues) == 0x17);
-    static_assert(offsetof(WeaponHave, vsValues) == 0x1C);
-    static_assert(offsetof(WeaponHave, attach) == 0x28);
-    static_assert(offsetof(WeaponHave, attachBytes) == 0xE8);
-    static_assert(offsetof(WeaponHave, statusFlags) == 0xEE);
-    static_assert(offsetof(WeaponHave, starTotal) == 0xF0);
 
     // A character's weapons (0xAA8 bytes: 11 WeaponHave; CDngStatusData's 6 from + 0x450C, one per character: the item menu and
     // the battle take a character's by its index times 0xAA8, then a weapon slot's by its index times 0xF8): a typed view.
@@ -8769,61 +8740,6 @@ namespace dc::decomp
     static_assert(offsetof(CEditArea, gridRemakeFrames) == 0x2054);
     static_assert(offsetof(CEditArea, cells) == 0x28);
 
-    // A rippling water surface (CWater: a grid of heights in two buffers that Hamon steps as ripples and Shake disturbs, built into double-buffered VU data and drawn through its visual at + 0x70 and its frame (a CFrameVu1) at + 0xB0; src/water.cpp): a typed view.
-    struct CWater
-    {
-        int32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
-        int32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
-        Pointer<Float> heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
-        int32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
-        int32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
-        uint8_t gap014[0xC];
-        Float cornerX; // + 0x20: the first corner's (SetVertex's first vector, 4 corners from + 0x20, 16 bytes each) x: the grid's origin
-        Float cornerY; // + 0x24: the first corner's y (the heights are added to it)
-        Float cornerZ; // + 0x28: the first corner's z
-        uint8_t gap02C[0x34];
-        uint32_t word60; // + 0x60: used by __as, __ct (cleared, copied)
-        uint32_t vuDataA; // + 0x64: the first VU data buffer (SetSize builds it; DrawVu1 picks one of the two by the frame's parity)
-        uint32_t vuDataB; // + 0x68: the second VU data buffer (SetSize builds it)
-        uint8_t gap06C[0xC];
-        Pointer<CVisualVu1Vtbl> visualVtable; // + 0x78: the vtable pointer of the visual at + 0x70 (a CVisualVu1 kind, 0x2A1660), set by the constructor; DrawVu1 draws through its + 0x1C entry
-        uint8_t gap07C[0xC];
-        Pointer<int> visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
-        uint32_t visualVuDataSize; // + 0x8C: the visual's VU data size in quadwords (its + 0x1C; CreateVUData sets it)
-        uint8_t red; // + 0x90: the water's color's red (0x80 from the constructor; SetColor; CopyParam copies the four as a word)
-        uint8_t green; // + 0x91: its green
-        uint8_t blue; // + 0x92: its blue
-        uint8_t alpha; // + 0x93: its alpha
-        Float ripple; // + 0x94: the ripples' spread (SetParam's first; Hamon weights the four neighbours by its square)
-        Float damping; // + 0x98: the ripples' damping (SetParam's second; Hamon takes it x each point's change off)
-        Float heightScale; // + 0x9C: the heights' scale (SetParam's third; CreateVUData puts each vertex at the corner's y + height x it)
-        Float slopeScale; // + 0xA0: the slopes' scale (SetParam's fourth; CreateVUData shifts each vertex's texture coordinates by its height differences x it)
-        uint32_t vuDataBuilt; // + 0xA4: set once SetSize has built the VU data: CreateVUData then only rewrites the vertices
-    };
-    static_assert(sizeof(CWater) == 0xA8);
-    static_assert(offsetof(CWater, rows) == 0x0);
-    static_assert(offsetof(CWater, columns) == 0x4);
-    static_assert(offsetof(CWater, heights) == 0x8);
-    static_assert(offsetof(CWater, heightsA) == 0xC);
-    static_assert(offsetof(CWater, heightsB) == 0x10);
-    static_assert(offsetof(CWater, cornerX) == 0x20);
-    static_assert(offsetof(CWater, cornerY) == 0x24);
-    static_assert(offsetof(CWater, cornerZ) == 0x28);
-    static_assert(offsetof(CWater, word60) == 0x60);
-    static_assert(offsetof(CWater, vuDataA) == 0x64);
-    static_assert(offsetof(CWater, vuDataB) == 0x68);
-    static_assert(offsetof(CWater, visualVtable) == 0x78);
-    static_assert(offsetof(CWater, visualVuData) == 0x88);
-    static_assert(offsetof(CWater, visualVuDataSize) == 0x8C);
-    static_assert(offsetof(CWater, red) == 0x90);
-    static_assert(offsetof(CWater, green) == 0x91);
-    static_assert(offsetof(CWater, blue) == 0x92);
-    static_assert(offsetof(CWater, alpha) == 0x93);
-    static_assert(offsetof(CWater, ripple) == 0x94);
-    static_assert(offsetof(CWater, damping) == 0x98);
-    static_assert(offsetof(CWater, heightScale) == 0x9C);
-    static_assert(offsetof(CWater, slopeScale) == 0xA0);
-    static_assert(offsetof(CWater, vuDataBuilt) == 0xA4);
 
     // One of a ground water's four shakes (CGroundWater shakes, from the edit map's WATER_SHAKE: StepWater shakes the
     // water there each step while the height and spread aren't both 0).
@@ -8854,7 +8770,6 @@ namespace dc::decomp
         FVector pos; // + 0x40: its position (from its info)
         WaterShake shakes[4]; // + 0x50: its shakes (from its info)
         CWater water; // + 0x90: the water itself (CWater::Shake, Hamon, CheckClip)
-        uint8_t gap138[0x278];
     };
     static_assert(sizeof(CGroundWater) == 0x3B0);
     static_assert(offsetof(CGroundWater, name) == 0x00);
@@ -8944,19 +8859,11 @@ namespace dc::decomp
         Float height; // + 0x0C: the quad's height (times the scale at +0x84)
         uint32_t posWaveFlags; // + 0x10: bit 0: the position wobbles by the sine wave at +0x50/+0x60 (the parameters' +0x04)
         uint8_t gap014[0xC];
-        Float posX; // + 0x20: the position's x (a vector at +0x20; the velocity at +0x30 is added each step, the acceleration at +0x40 to the velocity)
-        Float posY; // + 0x24: the position's y
-        Float posZ; // + 0x28: the position's z
-        Float posW; // + 0x2C: the position's w (1.0)
-        uint8_t gap030[0x20];
-        Float waveAmpX; // + 0x50: the position wave's x amplitude (a vector at +0x50)
-        Float waveAmpY; // + 0x54: the position wave's y amplitude
-        Float waveAmpZ; // + 0x58: the position wave's z amplitude
-        uint8_t gap05C[0x4];
-        Float waveFreqX; // + 0x60: the position wave's x frequency a frame (a vector at +0x60)
-        Float waveFreqY; // + 0x64: the position wave's y frequency a frame
-        Float waveFreqZ; // + 0x68: the position wave's z frequency a frame
-        uint8_t gap06C[0x4];
+        FVector position; // + 0x20: the position (the velocity is added each step)
+        FVector velocity; // + 0x30: the velocity (the acceleration is added each step)
+        FVector acceleration; // + 0x40: the acceleration
+        FVector waveAmp; // + 0x50: the position wave's amplitude
+        FVector waveFreq; // + 0x60: the position wave's frequency a frame
         uint32_t scaleWaveFlags; // + 0x70: bit 0: the scale wobbles by the sine wave at +0xA0/+0xB0 (the parameters' +0x14)
         uint8_t gap074[0xC];
         Float scaleX; // + 0x80: the width's scale (1.0 to start; a pair at +0x80)
@@ -8992,16 +8899,6 @@ namespace dc::decomp
     static_assert(offsetof(CEffect, width) == 0x8);
     static_assert(offsetof(CEffect, height) == 0xC);
     static_assert(offsetof(CEffect, posWaveFlags) == 0x10);
-    static_assert(offsetof(CEffect, posX) == 0x20);
-    static_assert(offsetof(CEffect, posY) == 0x24);
-    static_assert(offsetof(CEffect, posZ) == 0x28);
-    static_assert(offsetof(CEffect, posW) == 0x2C);
-    static_assert(offsetof(CEffect, waveAmpX) == 0x50);
-    static_assert(offsetof(CEffect, waveAmpY) == 0x54);
-    static_assert(offsetof(CEffect, waveAmpZ) == 0x58);
-    static_assert(offsetof(CEffect, waveFreqX) == 0x60);
-    static_assert(offsetof(CEffect, waveFreqY) == 0x64);
-    static_assert(offsetof(CEffect, waveFreqZ) == 0x68);
     static_assert(offsetof(CEffect, scaleWaveFlags) == 0x70);
     static_assert(offsetof(CEffect, scaleX) == 0x80);
     static_assert(offsetof(CEffect, scaleY) == 0x84);
@@ -9128,41 +9025,6 @@ namespace dc::decomp
     static_assert(offsetof(CEffectParam, texAnime) == 0xD0);
     static_assert(offsetof(CEffectParam, texAnimeLoop) == 0xD4);
 
-    // A fire's flame sprite drawn from a blended, scrolled fire texture.
-    struct CFireOmni
-    {
-        uint32_t word00; // + 0x00: zeroed by the constructor; used by __ct
-        Float rasterPhase; // + 0x04: RasterStep adds a random 0..2 and wraps at 8.0; given to blendTextuerTest
-        Float scroll; // + 0x08: +1.0 per step, wraps at 128.0; the y offset in FireCreate's blend
-        Float flameFrame; // + 0x0C: the flame's cell (15.0 at construction, counts down by gp-0x7E2C, back to gp-0x7E18 at 0); int & 3 picks the column, >> 2 the row of 64-pixel cells
-        Float flickerW; // + 0x10: the width's flicker, 1.0 plus a random amount (renewed every 5 draws)
-        Float flickerH; // + 0x14: the height's flicker, 1.0 plus a random amount (renewed every 5 draws)
-        int16_t seed; // + 0x18: FireStep sets a random 0..60000; DrawFire calls srand with it
-        uint8_t gap01A[0x2];
-        int32_t drawCount; // + 0x1C: counts draws; at 5 the flicker is renewed (random 0..3 at construction)
-        Float posX; // + 0x20: the fire's x
-        Float posY; // + 0x24: the fire's y (raised when drawn)
-        Float posZ; // + 0x28: the fire's z
-        uint8_t gap02C[0x4];
-        uint32_t texSet; // + 0x30: 1 after SetTexture
-        Pointer<CTexture> texture0; // + 0x34: the first texture (looked up by name in DrawFire when 0)
-        Pointer<CTexture> texture1; // + 0x38: the second texture (looked up by name in DrawFire when 0)
-    };
-    static_assert(sizeof(CFireOmni) == 0x3C);
-    static_assert(offsetof(CFireOmni, word00) == 0x0);
-    static_assert(offsetof(CFireOmni, rasterPhase) == 0x4);
-    static_assert(offsetof(CFireOmni, scroll) == 0x8);
-    static_assert(offsetof(CFireOmni, flameFrame) == 0xC);
-    static_assert(offsetof(CFireOmni, flickerW) == 0x10);
-    static_assert(offsetof(CFireOmni, flickerH) == 0x14);
-    static_assert(offsetof(CFireOmni, seed) == 0x18);
-    static_assert(offsetof(CFireOmni, drawCount) == 0x1C);
-    static_assert(offsetof(CFireOmni, posX) == 0x20);
-    static_assert(offsetof(CFireOmni, posY) == 0x24);
-    static_assert(offsetof(CFireOmni, posZ) == 0x28);
-    static_assert(offsetof(CFireOmni, texSet) == 0x30);
-    static_assert(offsetof(CFireOmni, texture0) == 0x34);
-    static_assert(offsetof(CFireOmni, texture1) == 0x38);
 
     // A fish of the fishing ponds (CFish: its kind's record, size, state toward the food and hook, and two CCharacter models at + 0xA0 and + 0x1250; six made by FishingLoadFish; src/fishing.cpp): a typed view.
     struct CFish
@@ -9183,34 +9045,14 @@ namespace dc::decomp
         Float secondModelScale; // + 0x64: the second model's scale (the size / baseSize)
         Float firstModelScale; // + 0x68: the first model's scale (the size / 25.0)
         uint8_t gap06C[0x4];
-        Float targetRotX; // + 0x70: the target rotation's x (only cleared by Initialize)
-        Float targetRotY; // + 0x74: the target rotation's y: the heading the fish turns to (random, or toward or away from the food)
-        Float targetRotZ; // + 0x78: the target rotation's z (only cleared by Initialize)
-        uint8_t gap07C[0x4];
+        FVector targetRot; // + 0x70: the rotation the fish turns to
         Float targetSpeed; // + 0x80: the speed the fish speeds up or slows down to (0 when still or at the food)
         Float speed; // + 0x84: the fish's speed: moved toward targetSpeed each Step, the position moved by it along the heading
         uint32_t foodKind; // + 0x88: the food's kind (SetFoodPos; negative = none): picks the kind record's appetite float at + 0x18 + 4 x kind
         Float foodRange; // + 0x8C: the food's reach (SetFoodPos; -1.0 from Initialize = none): FindFood needs the fish within it
-        Float foodPosX; // + 0x90: the food's position's x (SetFoodPos copies the vector here)
-        uint8_t gap094[0x4];
-        Float foodPosZ; // + 0x98: the food's position's z
-        uint8_t gap09C[0xA4];
-        Pointer<CCharacterVtbl> firstModelVtable; // + 0x140: the first model's (the CCharacter at + 0xA0) vtable pointer (CCharacter's, 0x2A12B0), set by the constructor
-        uint8_t gap144[0x18];
-        Pointer<CFrame> firstModelFrame; // + 0x15C: the first model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
-        uint8_t gap160[0xBA0];
-        uint32_t firstModelMotionOverride; // + 0xD00: the first model's motion override (its CCharacter + 0xC60; SetMotion sets -1.0)
-        uint32_t firstModelMotionFlags; // + 0xD04: the first model's motion flags (its CCharacter + 0xC64; SetMotion's second argument)
-        uint32_t firstModelMotionNo; // + 0xD08: the first model's motion number (its CCharacter + 0xC68; SetMotion's first argument)
-        uint8_t gapD0C[0x5E4];
-        Pointer<CCharacterVtbl> secondModelVtable; // + 0x12F0: the second model's (the CCharacter at + 0x1250) vtable pointer (CCharacter's, 0x2A12B0), set by the constructor
-        uint8_t gap12F4[0x18];
-        Pointer<CFrame> secondModelFrame; // + 0x130C: the second model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
-        uint8_t gap1310[0xBA0];
-        uint32_t secondModelMotionOverride; // + 0x1EB0: the second model's motion override (its CCharacter + 0xC60; SetMotion sets -1.0)
-        uint32_t secondModelMotionFlags; // + 0x1EB4: the second model's motion flags (its CCharacter + 0xC64; SetMotion's second argument)
-        uint32_t secondModelMotionNo; // + 0x1EB8: the second model's motion number (its CCharacter + 0xC68; SetMotion's first argument)
-        uint8_t gap1EBC[0x544];
+        FVector foodPos; // + 0x90: the food's position (SetFoodPos)
+        CCharacter firstModel; // + 0xA0: the first model
+        CCharacter secondModel; // + 0x1250: the second model
         uint32_t cpoly; // + 0x2400: the collision polygons (CCPoly *, SetCPoly; 0 = none): Step keeps the fish off them (PickUpNearPoly, CheckHit, CheckWidth)
         uint32_t cpolyCount; // + 0x2404: the collision polygons' count (SetCPoly's int)
         uint8_t gap2408[0x8]; // (to the object's end: FishingLoadFish's new[] makes six 0x2410 apart)
@@ -9230,166 +9072,14 @@ namespace dc::decomp
     static_assert(offsetof(CFish, size) == 0x60);
     static_assert(offsetof(CFish, secondModelScale) == 0x64);
     static_assert(offsetof(CFish, firstModelScale) == 0x68);
-    static_assert(offsetof(CFish, targetRotX) == 0x70);
-    static_assert(offsetof(CFish, targetRotY) == 0x74);
-    static_assert(offsetof(CFish, targetRotZ) == 0x78);
     static_assert(offsetof(CFish, targetSpeed) == 0x80);
     static_assert(offsetof(CFish, speed) == 0x84);
     static_assert(offsetof(CFish, foodKind) == 0x88);
     static_assert(offsetof(CFish, foodRange) == 0x8C);
-    static_assert(offsetof(CFish, foodPosX) == 0x90);
-    static_assert(offsetof(CFish, foodPosZ) == 0x98);
-    static_assert(offsetof(CFish, firstModelVtable) == 0x140);
-    static_assert(offsetof(CFish, firstModelFrame) == 0x15C);
-    static_assert(offsetof(CFish, firstModelMotionOverride) == 0xD00);
-    static_assert(offsetof(CFish, firstModelMotionFlags) == 0xD04);
-    static_assert(offsetof(CFish, firstModelMotionNo) == 0xD08);
-    static_assert(offsetof(CFish, secondModelVtable) == 0x12F0);
-    static_assert(offsetof(CFish, secondModelFrame) == 0x130C);
-    static_assert(offsetof(CFish, secondModelMotionOverride) == 0x1EB0);
-    static_assert(offsetof(CFish, secondModelMotionFlags) == 0x1EB4);
-    static_assert(offsetof(CFish, secondModelMotionNo) == 0x1EB8);
     static_assert(offsetof(CFish, cpoly) == 0x2400);
     static_assert(offsetof(CFish, cpolyCount) == 0x2404);
 
-    // A frame's drawing attributes, which CFrame::SetAttr copies into the frame's + 0xB0 block (whole, 0x60 bytes, with mask 0; else member by member by mask bit).
-    struct FrameAttributes
-    {
-        int16_t drawFlags; // + 0x00: the frame's draw flags (to its + 0xB0, mask 0x1; 1 from Initialize): CFrameVu1::DrawVu1 draws nothing (returns 0) when bit 0 is clear and bit 1 set (CommandFRAME sets 2 on the cloth's frame), and tests the box (+ 0x30) only while it is nonzero; CheckEditEffect takes the frame as on with bit 0
-        uint8_t gap002[0x2];
-        Float attrFloat; // + 0x04: a float (to the frame's + 0xB4, mask 0x2; 0 from Initialize, 150.0 from SetFrameAttr): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x31C
-        int8_t scissor; // + 0x08: the scissor flag (a signed byte; to the frame's + 0xB8, mask 0x4; 0 from Initialize, 1 from SetFrameAttr, 0 for a name with the N letter; MainChara_Effect sets 1 for the second model): positive, CFrameVu1::DrawVu1 sets the RenderInfo's scissor when its box test asks for it
-        int8_t byte09; // + 0x09: to the frame's + 0xB9 (mask 0x8; 0 from Initialize); used by SetAttr
-        int8_t visualDirty; // + 0x0A: to the frame's + 0xBA (mask 0x10; 0 from Initialize): set to 1 after the visual's vertex colours are rewritten (SkyColor, EdSetLightParam, RemakeGrid on the edit area's grid frame): CFrameVu1::DrawVu1 then calls the visual's vtable + 0x14 entry and clears it
-        int8_t renderBit; // + 0x0B: to the frame's + 0xBB (mask 0x20; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 sets the RenderInfo's drawFlags bit 4
-        int8_t renderByte; // + 0x0C: to the frame's + 0xBC (mask 0x40; 0 from Initialize): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x324
-        int8_t byte0D; // + 0x0D: to the frame's + 0xBD (mask 0x80; 0 from Initialize); used by SetAttr
-        uint8_t gap00E[0x2];
-        uint32_t word10; // + 0x10: to the frame's + 0xC0 (mask 0x100; 0 from Initialize); used by SetAttr
-        int8_t ownLight; // + 0x14: to the frame's + 0xC4 (mask 0x200; 0 from Initialize; the town editor sets 1 for its name mark, arrow and point cursor models): nonzero (or + 0x31 set), CFrameVu1::DrawVu1 clears the light matrix and lights the frame by the ambient alone: its own colour (+ 0x20) unless + 0x31 is set
-        uint8_t gap015[0xB];
-        Float ambientR; // + 0x20: the frame's own ambient colour's r (a vector with + 0x24, + 0x28): with ownLight set and lightsToAmbient clear, CFrameVu1::DrawVu1 lights the frame by it alone
-        Float ambientG; // + 0x24: the own ambient colour's g
-        Float ambientB; // + 0x28: the own ambient colour's b
-        Float ambientA; // + 0x2C: the own ambient colour's fourth (SetFrameAttr sets 128.0 with r, g and b)
-        int8_t boxTest; // + 0x30: to the frame's + 0xE0 (copied with the whole block): while it and drawFlags are set, CFrameVu1::DrawVu1 projects the 8 corners of the frame's box and checks them against the screen, which decides the frame's scissoring and whether it is drawn; DrawGrid clears it on the grid frame in the frames the grid is remade and sets 1 otherwise
-        int8_t lightsToAmbient; // + 0x31: to the frame's + 0xE1: nonzero, CFrameVu1::DrawVu1 clears the light matrix and adds the first light's colour (scaled) to the scene's ambient instead
-        uint8_t gap032[0x1E];
-        int16_t alphaRef; // + 0x50: the alpha test's reference (to the frame's + 0x100, mask 0x800; 0xFFFF from Initialize): 0 or more, CFrameVu1::DrawVu1 puts its low byte in the GS TEST register's AREF
-        int16_t blend; // + 0x52: the blending (to the frame's + 0x102, mask 0x8000; 0 from Initialize): positive, CFrameVu1::DrawVu1 adds the frame's colour (the GS ALPHA register's Cs x As + Cd), negative subtracts it ((0 - Cs) x As + Cd); 0 the usual
-        int8_t zWrite; // + 0x54: to the frame's + 0x104 (mask 0x1000; 1 from Initialize): positive, CFrameVu1::DrawVu1 lets the frame write depth (the GS ZBUF register's ZMSK clear), else not
-        int8_t zAlways; // + 0x55: to the frame's + 0x105 (mask 0x10000; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 makes the GS TEST register's depth test always pass
-        int16_t renderAttr; // + 0x56: to the frame's + 0x106 (mask 0x2000; 0 from Initialize): CFrameVu1::DrawVu1 copies it to the RenderInfo's frameAttrM
-        int16_t billboard; // + 0x58: the billboard flags (to the frame's + 0x108, mask 0x4000; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 turns the frame's matrix toward the camera, keeping its scale, bits 1 and 2 picking how; EdDrawSysCursor sets 2 on the point cursor's model
-        uint8_t gap05A[0x6];
-    };
-    static_assert(sizeof(FrameAttributes) == 0x60);
-    static_assert(offsetof(FrameAttributes, ambientA) == 0x2C);
-    static_assert(offsetof(FrameAttributes, lightsToAmbient) == 0x31);
-    static_assert(offsetof(FrameAttributes, ambientB) == 0x28);
-    static_assert(offsetof(FrameAttributes, ambientG) == 0x24);
-    static_assert(offsetof(FrameAttributes, ambientR) == 0x20);
-    static_assert(offsetof(FrameAttributes, drawFlags) == 0x0);
-    static_assert(offsetof(FrameAttributes, attrFloat) == 0x4);
-    static_assert(offsetof(FrameAttributes, scissor) == 0x8);
-    static_assert(offsetof(FrameAttributes, byte09) == 0x9);
-    static_assert(offsetof(FrameAttributes, visualDirty) == 0xA);
-    static_assert(offsetof(FrameAttributes, renderBit) == 0xB);
-    static_assert(offsetof(FrameAttributes, renderByte) == 0xC);
-    static_assert(offsetof(FrameAttributes, byte0D) == 0xD);
-    static_assert(offsetof(FrameAttributes, word10) == 0x10);
-    static_assert(offsetof(FrameAttributes, ownLight) == 0x14);
-    static_assert(offsetof(FrameAttributes, boxTest) == 0x30);
-    static_assert(offsetof(FrameAttributes, alphaRef) == 0x50);
-    static_assert(offsetof(FrameAttributes, blend) == 0x52);
-    static_assert(offsetof(FrameAttributes, zWrite) == 0x54);
-    static_assert(offsetof(FrameAttributes, zAlways) == 0x55);
-    static_assert(offsetof(FrameAttributes, renderAttr) == 0x56);
-    static_assert(offsetof(FrameAttributes, billboard) == 0x58);
 
-    // The game's 3D frames (CFrame: a model's node, its collision, bounding box, name, parent, children and brother, its world, inverse and local matrices, scale, position and rotation; src/frame.cpp): a typed view.
-    struct CFrame
-    {
-        Pointer<CFrame> collisionFlags; // + 0x00: the frame's collision flags (1 from Initialize): PickUpNearPoly gathers its own polygons with bit 0 (and a collision at + 4), skips its children with bit 1 or 2, and does nothing when it is 4
-        Pointer<CCollision> collision; // + 0x04: the frame's collision (CCollision *; SetCollision; 0 from Initialize; PickUpNearPoly gathers its polygons)
-        uint8_t gap008[0x8];
-        Float boxAX; // + 0x10: the bounding box's first corner, x (x, y, z at + 0x10..0x18, the other corner at + 0x20..0x28; 0 from Initialize; GetBoundBox, ScaleBoundBox)
-        Float boxAY; // + 0x14: the bounding box's first corner, y
-        Float boxAZ; // + 0x18: the bounding box's first corner, z
-        uint8_t gap01C[0x4];
-        Float boxBX; // + 0x20: the bounding box's other corner, x
-        Float boxBY; // + 0x24: the bounding box's other corner, y
-        Float boxBZ; // + 0x28: the bounding box's other corner, z
-        uint8_t gap02C[0x4];
-        FVector boxCorners[8]; // + 0x30: the box's eight corners (float bits; LoadMDSFile: corner i takes each axis from the first corner or the other by bit i, w 1)
-        FrameAttributes attr; // + 0xB0: the drawing attributes (SetAttr copies them in, whole or by mask)
-        Pointer<CFrame> parent; // + 0x110: the parent frame (CFrame *; SetParent, which then makes this its child; SetReference points it at a frame with + 0x114 set; 0 from Initialize and __as)
-        uint32_t isReference; // + 0x114: 1 when + 0x110 is a reference (SetReference), not a parent: GetLWMatrix then rebuilds the matrix each time (0 from Initialize, DeleteReference)
-        int8_t name; // + 0x118: the frame's name's first byte (a C string from + 0x118, which SearchFrame compares; Initialize empties it)
-        uint8_t gap119[0x1F];
-        Pointer<CFrame> child; // + 0x138: the first child (CFrame *; SetChild; the others chained by their + 0x13C; 0 from Initialize and __as)
-        Pointer<CFrame> brother; // + 0x13C: the next brother (CFrame *; SetBrother; 0 from Initialize and __as)
-        Pointer<CFrame> word140; // + 0x140: used by Initialize (cleared)
-        uint8_t gap144[0xBC];
-        Float motionPosX; // + 0x200: x of the place a motion's translation keys give it (MotionProc: a key's, or two keys' blend; the matrix redone after)
-        Float motionPosY; // + 0x204: its y
-        Float motionPosZ; // + 0x208: its z
-        uint8_t gap20C[0x4];
-        Float scaleX; // + 0x210: the scale's x (1.0 from Initialize; SetScale)
-        Float scaleY; // + 0x214: the scale's y (1.0 from Initialize)
-        Float scaleZ; // + 0x218: the scale's z (1.0 from Initialize)
-        Float scaleW; // + 0x21C: the scale's fourth value (1.0 from Initialize)
-        Float posX; // + 0x220: the position's x (0 from Initialize; SetPosition)
-        Float posY; // + 0x224: the position's y
-        Float posZ; // + 0x228: the position's z
-        uint32_t posW; // + 0x22C: the position's fourth value (0 from Initialize)
-        Float rotX; // + 0x230: the rotation's x, an Euler angle (radians as sceVu0RotMatrixX takes it; SetRotation; 0 from Initialize)
-        Float rotY; // + 0x234: the rotation's y (GetLWMatrix's sceVu0RotMatrixY)
-        Float rotZ; // + 0x238: the rotation's z (GetLWMatrix's sceVu0RotMatrixZ)
-        uint32_t word23C; // + 0x23C: used by Initialize (cleared; SetRotation clears it too)
-        uint32_t matrixValid; // + 0x240: set while the world matrix (+ 0x150) is up to date; cleared when the transform changes (the setters, SetTransMatrix), for a frame's children by GetLWMatrix, and by Initialize and __as
-        uint32_t noRotation; // + 0x244: while set GetRotation gives zeros (1 from Initialize; cleared by SetRotation and __as)
-        uint32_t rotType; // + 0x248: SetRotType's type (0 from Initialize): bit 0 GetLWMatrix turns by the rotation (+ 0x230; also set when the rotation changes), bit 1 the translation set apart and the position added after the turn
-        uint32_t touched; // + 0x24C: set by SetPosition and SetRotation (0 from Initialize): GetLWMatrix rebuilds the local matrix from the scale, rotation and position while it is set
-        Pointer<CFrameVtbl> vtable; // + 0x250: the vtable pointer (CFrame's, 0x2A1130), set by the constructor
-    };
-    static_assert(sizeof(CFrame) == 0x254);
-    static_assert(offsetof(CFrame, attr) == 0xB0);
-    static_assert(offsetof(CFrame, collisionFlags) == 0x0);
-    static_assert(offsetof(CFrame, collision) == 0x4);
-    static_assert(offsetof(CFrame, boxAX) == 0x10);
-    static_assert(offsetof(CFrame, boxAY) == 0x14);
-    static_assert(offsetof(CFrame, boxAZ) == 0x18);
-    static_assert(offsetof(CFrame, boxBX) == 0x20);
-    static_assert(offsetof(CFrame, boxBY) == 0x24);
-    static_assert(offsetof(CFrame, boxBZ) == 0x28);
-    static_assert(offsetof(CFrame, boxCorners) == 0x30);
-    static_assert(offsetof(CFrame, parent) == 0x110);
-    static_assert(offsetof(CFrame, isReference) == 0x114);
-    static_assert(offsetof(CFrame, name) == 0x118);
-    static_assert(offsetof(CFrame, child) == 0x138);
-    static_assert(offsetof(CFrame, brother) == 0x13C);
-    static_assert(offsetof(CFrame, word140) == 0x140);
-    static_assert(offsetof(CFrame, motionPosX) == 0x200);
-    static_assert(offsetof(CFrame, motionPosY) == 0x204);
-    static_assert(offsetof(CFrame, motionPosZ) == 0x208);
-    static_assert(offsetof(CFrame, scaleX) == 0x210);
-    static_assert(offsetof(CFrame, scaleY) == 0x214);
-    static_assert(offsetof(CFrame, scaleZ) == 0x218);
-    static_assert(offsetof(CFrame, scaleW) == 0x21C);
-    static_assert(offsetof(CFrame, posX) == 0x220);
-    static_assert(offsetof(CFrame, posY) == 0x224);
-    static_assert(offsetof(CFrame, posZ) == 0x228);
-    static_assert(offsetof(CFrame, posW) == 0x22C);
-    static_assert(offsetof(CFrame, rotX) == 0x230);
-    static_assert(offsetof(CFrame, rotY) == 0x234);
-    static_assert(offsetof(CFrame, rotZ) == 0x238);
-    static_assert(offsetof(CFrame, word23C) == 0x23C);
-    static_assert(offsetof(CFrame, matrixValid) == 0x240);
-    static_assert(offsetof(CFrame, noRotation) == 0x244);
-    static_assert(offsetof(CFrame, rotType) == 0x248);
-    static_assert(offsetof(CFrame, touched) == 0x24C);
-    static_assert(offsetof(CFrame, vtable) == 0x250);
 
     // A camera box SetCameraPos builds on its stack (0x2F0 bytes, 8 of them from sp + 0x90; src/mapinfo.cpp): a map
     // record of kind 7's frame (constructed here, its matrix the named frame's world matrix x the record's), its box's
@@ -9410,17 +9100,6 @@ namespace dc::decomp
     static_assert(offsetof(CameraBox, boxMin) == 0x2D0);
     static_assert(offsetof(CameraBox, id) == 0x2E0);
 
-    // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
-    struct CFrameVu1
-    {
-        CFrame frame; // + 0x00: the CFrame it is (its vtable CFrameVu1's, 0x2A1150; DrawVu1 calls its + 8 entry)
-        uint8_t gap254[0xC];
-        Pointer<CVisualVu1> visual; // + 0x260: the frame's visual (CVisualVu1 *; GetVisual, SetVisual; copied by __as; DrawVu1 draws through it)
-        uint8_t gap264[0xC];
-    };
-    static_assert(sizeof(CFrameVu1) == 0x270);
-    static_assert(offsetof(CFrameVu1, frame) == 0x0);
-    static_assert(offsetof(CFrameVu1, visual) == 0x260);
 
     // A controller's state read each frame (read_pad, pad_button_read): its buttons, its sticks, the pad's set-up step and its motors' alignment (CGamePad + 0x4 and + 0x50).
     struct PadStatus
@@ -9623,10 +9302,13 @@ namespace dc::decomp
     // The title's logo (CLogo: its nine letters' alphas from + 0, fading in one after another, sparkling; the title overlay, src/title.cpp): a typed view.
     struct CLogo
     {
-        uint8_t gap000[0x48];
-        int32_t fadeFrame; // + 0x48: the fade-in's frame count (0 from the constructor and Init, up to 2000): letter i's alpha (+ i * 4) rises by 4 to 128 once it passes i * 10
+        int32_t alphas[9]; // + 0x00: its letters' alphas (each rises by 4 a frame to 128 once fadeFrame passes 10 x the letter)
+        int32_t glows[9]; // + 0x24: their light (40 from Init)
+        int32_t fadeFrame; // + 0x48: the fade-in's frame count (0 from the constructor and Init, up to 2000)
+        uint32_t word4C; // + 0x4C: cleared by Init; no other use seen
+        FVector position; // + 0x50: where the logo stands
     };
-    static_assert(sizeof(CLogo) == 0x4C);
+    static_assert(sizeof(CLogo) == 0x60);
     static_assert(offsetof(CLogo, fadeFrame) == 0x48);
 
     // The opening's demon beam (CMajinBeem, the title overlay: a trail of 59 points, 16 bytes each from + 0, their ages from + 0x3D4, sizes from + 0x4C4 and alphas from + 0x5B4, shot from a body point toward a target, and a glow drawn by Draw2; MajinBeemProcess; src/opening.cpp): a typed view.
@@ -9779,6 +9461,27 @@ namespace dc::decomp
     static_assert(offsetof(McListFile, data) == 0x4);
     static_assert(offsetof(McListFile, size) == 0x8);
 
+
+    // A save's icon.sys as the card's browser reads it (sceMcIconSys, 964 bytes).
+    struct McIconSys
+    {
+        uint8_t head[4]; // + 0x000: "PS2D"
+        uint16_t reserved1; // + 0x004: 0
+        uint16_t offsLF; // + 0x006: where the title breaks into its second line, in bytes
+        uint32_t reserved2; // + 0x008: 0
+        uint32_t transRate; // + 0x00C: the background's transparency
+        int32_t bgColor[4][4]; // + 0x010: the background's four corners' colours
+        Float lightDir[3][4]; // + 0x050: the three lights' directions
+        Float lightColor[3][4]; // + 0x080: the three lights' colours
+        Float ambient[4]; // + 0x0B0: the ambient colour
+        uint8_t title[68]; // + 0x0C0: the save's title
+        uint8_t viewIcon[64]; // + 0x104: the icon's file shown
+        uint8_t copyIcon[64]; // + 0x144: the icon's file while it is copied
+        uint8_t deleteIcon[64]; // + 0x184: the icon's file while it is deleted
+        uint8_t reserved3[512]; // + 0x1C4: 0
+    };
+    static_assert(sizeof(McIconSys) == 0x3C4);
+
     // The memory card access: a step machine (Step's jump table at 0x29E600) that saves, loads, lists and deletes the game's files.
     struct CMemoryCardAccess
     {
@@ -9789,7 +9492,10 @@ namespace dc::decomp
         uint32_t errorFileNo; // + 0x10: the error record's file number
         uint32_t errorStep; // + 0x14: the error record's step (McError and GetSaveFileInfoFromMc copy the operation's step there; McError prints it)
         int32_t waitCount; // + 0x18: syncs without progress; the read gives up past 100, the delete past 120
-        uint8_t gap01C[0xA0];
+        uint8_t version[32]; // + 0x1C: the save's version text (GetVersion)
+        uint8_t gameDir[32]; // + 0x3C: the game's directory on the card
+        uint8_t fileName[32]; // + 0x5C: the save files' name
+        uint8_t currentDir[64]; // + 0x7C: the card's directory before the access
         uint32_t funcNo; // + 0xBC: the operation (0..15, Step's jump table); 1 at set-up and after each operation
         uint8_t gap0C0[0x4];
         int32_t step; // + 0xC4: the operation's step
@@ -9802,18 +9508,15 @@ namespace dc::decomp
         uint32_t wordE0; // + 0xE0: 61 at set-up and on SetFuncNo(1)
         int32_t doneBytes; // + 0xE4: the bytes done
         int32_t totalBytes; // + 0xE8: the bytes to do (0x136A7 for the info read)
-        uint8_t gap0EC[0x6];
-        uint16_t iconOffsLF; // + 0xF2: icon.sys's OffsLF (20); icon.sys is a sceMcIconSys at +0xEC
-        uint8_t gap0F4[0x4];
-        uint32_t iconTransRate; // + 0xF8: icon.sys's TransRate (0x60)
-        uint8_t gap0FC[0x3B4];
+        McIconSys iconSys; // + 0xEC: the save's icon.sys, as written
         McListFile files[3]; // + 0x4B0: the save's three files (SetIconData sets them; MakeDir opens, writes and closes each)
-        uint32_t cardInfo0; // + 0x4D4: port 0's card info's first word (36-byte entries; 1 at set-up)
-        uint8_t gap4D8[0x20];
-        uint32_t cardInfo1; // + 0x4F8: port 1's card info's first word (1 at set-up)
+        MemoryCardInfo cards[2]; // + 0x4D4: the two ports' cards (present 1 at set-up)
+        McFileInfo slots[12]; // + 0x51C: the save slots' files, as the list shows them
     };
-    static_assert(sizeof(CMemoryCardAccess) == 0x4FC);
+    static_assert(sizeof(CMemoryCardAccess) == 0x7BC);
     static_assert(offsetof(CMemoryCardAccess, errorStep) == 0x14);
+    static_assert(offsetof(CMemoryCardAccess, cards) == 0x4D4);
+    static_assert(offsetof(CMemoryCardAccess, slots) == 0x51C);
     static_assert(offsetof(CMemoryCardAccess, errorFuncNo) == 0xC);
     static_assert(offsetof(CMemoryCardAccess, port) == 0x0);
     static_assert(offsetof(CMemoryCardAccess, fileNo) == 0x4);
@@ -9831,11 +9534,9 @@ namespace dc::decomp
     static_assert(offsetof(CMemoryCardAccess, wordE0) == 0xE0);
     static_assert(offsetof(CMemoryCardAccess, doneBytes) == 0xE4);
     static_assert(offsetof(CMemoryCardAccess, totalBytes) == 0xE8);
-    static_assert(offsetof(CMemoryCardAccess, iconOffsLF) == 0xF2);
-    static_assert(offsetof(CMemoryCardAccess, iconTransRate) == 0xF8);
     static_assert(offsetof(CMemoryCardAccess, files) == 0x4B0);
-    static_assert(offsetof(CMemoryCardAccess, cardInfo0) == 0x4D4);
-    static_assert(offsetof(CMemoryCardAccess, cardInfo1) == 0x4F8);
+    constexpr uint32_t kMcAccess = 0x1DA8280;
+    inline CMemoryCardAccess &mcAccess(uint8_t *ram = g_machine.ram) { return *Ptr<CMemoryCardAccess>{ram, kMcAccess}; }
 
     // The item menu's timed step: counts frames and uses up the volumes of the pack's lasting items (0xF5..0xF7, 0xE2).
     struct CMenuItemStep
@@ -9846,7 +9547,9 @@ namespace dc::decomp
         uint16_t half0A; // + 0x0A: CheckItemVolume sets 1 when the half at +0x10 (indexed by +0xE) is 132 or more
         int16_t stepOn; // + 0x0C: 1 at set-up; LoopStep counts only while it is non-zero
         int16_t half0E; // + 0x0E: CheckItemVolume zeroes it; an index into the halves at +0x10
-        uint8_t gap010[0x18];
+        int16_t halves10[4]; // + 0x10: 0 at set-up; CheckItemVolume looks at one of them, by + 0x0E
+        int16_t halves18[4]; // + 0x18: -1 at set-up
+        int16_t halves20[4]; // + 0x20: -1 at set-up
         uint32_t pendingSteps; // + 0x28: LoopStep adds 1 at each wrap; CheckItemVolume takes it off the items' volumes (+0xDC) and clears it
     };
     static_assert(sizeof(CMenuItemStep) == 0x2C);
@@ -9943,7 +9646,7 @@ namespace dc::decomp
         int16_t half0F8; // + 0xF8: set to 1 by CheckDmg on the kill when + 0xF6 is not -1
         uint8_t gap0FA[0x2];
         Pointer<CFrame> lockOnTrg; // + 0xFC: set by _STATUS_SET_LOCKON_TRG; setTargetCursor tests it
-        uint8_t gap100[0x10];
+        FVector lockOnPos; // + 0x100: where the lock-on cursor stands on it
         Float lockOnWidth; // + 0x110: the lock-on cursor's width factor (_STATUS_SET_LOCKON_TRG sets it with the target, CleanViewMonstor resets it; setTargetCursor: x (12 + the cursor scale))
         Float lockOnHeight; // + 0x114: the lock-on cursor's height factor (as lockOnWidth; setTargetCursor: x (6 + half the cursor scale))
         Float lockOnDist; // + 0x118: the lock-on distance (_SET_LOCKON_DIST and _STATUS_SET_LOCKON_DIST; setTargetCursor reads it)
@@ -10131,9 +9834,9 @@ namespace dc::decomp
     // SetupViewMonstor copies them into the unit's MonsterSlot): a typed view.
     struct MonsterParams
     {
-        uint8_t gap000[0x10];
+        MonsterPartName modelName; // + 0x00: the model's name (dun/monstor/<name>.chr)
         MonsterPartName partNames[3]; // + 0x10: the extra parts' names (16 chars each; SetupViewMonstor copies a part's character into the unit when its first byte isn't 0)
-        uint8_t gap040[0x10];
+        MonsterPartName scriptName; // + 0x40: the script's name (dun/monstor/<name>.stb)
         uint32_t life; // + 0x50: the life (SetupViewMonstor: the slot's maxLife and life)
         int16_t half054; // + 0x54: the slot's half028 (8: SetupViewMonstor sets the unit up as a mimic)
         int16_t halves056[5]; // + 0x56: copied into the slot's 5 halves from + 0x2A
@@ -10371,31 +10074,12 @@ namespace dc::decomp
     struct CMotionModel
     {
         Pointer<CFrame> frame; // + 0x00: the model's frame (CFrame *; Draw skips at 0; SetMotionEX's frame)
-        uint8_t gap004[0x1C];
-        Float motionTime; // + 0x20: the embedded MOTION_STATE's time: LoadPack starts it at the MOTION_INFO table's first entry's start frame
-        uint8_t gap024[0x4];
-        Float blendStep; // + 0x28: the embedded MOTION_STATE's + 0x08, the blend's step a call (1.0 from LoadPack; SetMotionEX adds it to the blend at + 0x24)
-        uint8_t gap02C[0x4];
-        uint32_t nextKey; // + 0x30: the embedded MOTION_STATE's + 0x10 (nextKey): Step sets it to the requested motion's startFrame when the motion changes
-        uint32_t motionNow; // + 0x34: the motion playing (written to the MOTION_STATE at +0x20's +0x14; Step copies +0x90 into it)
-        uint32_t motionLast; // + 0x38: the motion before (the MOTION_STATE's +0x18; SetMotionEX copies +0x34 into it; when they differ Step takes the new motion's start frame into +0x30)
-        uint32_t blending; // + 0x3C: the embedded MOTION_STATE's + 0x1C, set while blending into a new motion (SetMotionEX; 0 from LoadPack)
-        uint8_t gap040[0x30];
-        uint32_t frameInfo; // + 0x70: the frame info (tagFRAME_INF *) Step hands SetMotionEX as its last argument (which passes it on to MotionProc2)
-        Pointer<MotionInfo> motionInfo; // + 0x74: the motion table (MOTION_INFO *, 16 bytes an entry: start and end frames first; LoadPack's MOTION_INFO argument)
-        uint8_t gap078[0x18];
+        uint8_t gap004[0xC];
+        MotionSlot motion; // + 0x10: its motion
         uint32_t motionRequest; // + 0x90: the motion asked for: an index into the MOTION_INFO table at +0x74, 16 bytes each (LoadPack sets 0)
     };
     static_assert(sizeof(CMotionModel) == 0x94);
-    static_assert(offsetof(CMotionModel, frameInfo) == 0x70);
-    static_assert(offsetof(CMotionModel, nextKey) == 0x30);
     static_assert(offsetof(CMotionModel, frame) == 0x0);
-    static_assert(offsetof(CMotionModel, motionTime) == 0x20);
-    static_assert(offsetof(CMotionModel, blendStep) == 0x28);
-    static_assert(offsetof(CMotionModel, motionNow) == 0x34);
-    static_assert(offsetof(CMotionModel, motionLast) == 0x38);
-    static_assert(offsetof(CMotionModel, blending) == 0x3C);
-    static_assert(offsetof(CMotionModel, motionInfo) == 0x74);
     static_assert(offsetof(CMotionModel, motionRequest) == 0x90);
 
     // One of a villager's queued moves (0x50 bytes; CNPCharacter's ring of 8 from + 0x11C0: SetSeq and SetWait fill
@@ -10420,40 +10104,8 @@ namespace dc::decomp
     static_assert(offsetof(NpcSeq, speed3) == 0x28);
 
     // A town villager (CNPCharacter, 0x14A0 bytes (the villagers are an array of them, src/editin.cpp kVillagerSize): a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
-    struct CNPCharacter
+    struct CNPCharacter : CCharacter
     {
-        Float mass; // + 0x0: its mass (CObject's)
-        uint8_t gap004[0xC];
-        FVector position; // + 0x10: its position (CObject's)
-        FVector velocity; // + 0x20: its velocity (CObject's)
-        FVector acceleration; // + 0x30: its acceleration (CObject's)
-        FVector gravity; // + 0x40: its gravity (CObject's)
-        FVector moment; // + 0x50: its moment (CObject's)
-        Float rotX; // + 0x60: its rotation's x (CObject's)
-        Float rotY; // + 0x64: the CCharacter's rotation's y: PlaySeq turns it toward the walk's target (AngleInterpolate) and sets the rotation
-        Float rotZ; // + 0x68: its rotation's z (CObject's)
-        uint32_t rotW; // + 0x6C: its rotation's w (CObject's)
-        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
-        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
-        FVector scale; // + 0x90: its scale (CObject's)
-        Pointer<CCharacterVtbl> vtable; // + 0xA0: the vtable pointer (CCharacter's 0x2A12B0, then CNPCharacter's 0x2A13C0, set by the constructor); PlaySeq calls its entries
-        uint8_t gap0A4[0xC];
-        Float wordB0; // + 0xB0: used by Initialize (it sets 7.0, a float)
-        Float shopTalkScale; // + 0xB4: the CCharacter's talk height scale (the event camera's raised targets scale it by 0x2A1B1C's float)
-        uint8_t gap0B8[0x4];
-        uint32_t rootFrame; // + 0xBC: the CCharacter's root frame (its model; 0 = none: Step, Draw and DrawShadow skip the villager)
-        uint8_t gap0C0[0x4];
-        uint32_t texName0; // + 0xC4: the CCharacter's first texture name (a pointer; _LOAD_CHARA_TEXTURE loads the textures only when it is set)
-        uint8_t gap0C8[0xB98];
-        Float motionOverride; // + 0xC60: the CCharacter's motion override (PlaySeq sets -1.0)
-        uint32_t motionFlags; // + 0xC64: the CCharacter's motion flags (PlaySeq clears them)
-        uint32_t motionNo; // + 0xC68: the CCharacter's motion number (PlaySeq: 1 while walking, 0 when the walk or the wait ends)
-        uint8_t gapC6C[0x74];
-        Float ambientR; // + 0xCE0: the light added to the ambient's red while the villager is drawn (cleared by Initialize)
-        Float ambientG; // + 0xCE4: the light added to the ambient's green
-        Float ambientB; // + 0xCE8: the light added to the ambient's blue
-        Float fade; // + 0xCEC: the villager's fade (0..128; the ambient's alpha in Draw; Step raises it while shown, lowers it while not; drawn only above 0)
-        uint8_t gapCF0[0x4C0];
         uint32_t seqOn; // + 0x11B0: set by ClearSeq: PlaySeq plays the sequences only while set (the town clears it for a moment around a step)
         uint32_t seqNow; // + 0x11B4: the sequence playing (0..7 in the ring from + 0x11C0; NextSeq moves it on while it differs from seqNext)
         uint32_t seqNext; // + 0x11B8: the ring's next free sequence (0..7; GetNextSeq hands it out and moves it on)
@@ -10461,8 +10113,7 @@ namespace dc::decomp
         NpcSeq seqs[8]; // + 0x11C0: the queued moves, a ring (seqNow plays, seqNext is filled next)
         int32_t partsNo; // + 0x1440: the map part the villager belongs to (its VillagerInfo's partsNo, copied by EdLoadVillager's callers and EdInitVillagerOnOff; -1 with no info; cleared by Initialize)
         int32_t talkInfo; // + 0x1444: the villager's own talk info id: EdTalkModeInit returns 0 (no talk) when it is below 0 and uses it when its info argument is below 0
-        uint8_t name; // + 0x1448: the villager's name (a string, EdLoadVillager copies it; its first byte cleared by Initialize)
-        uint8_t gap1449[0x1F];
+        uint8_t name[32]; // + 0x1448: the villager's name (a string, EdLoadVillager copies it; its first byte cleared by Initialize)
         uint32_t word1468; // + 0x1468: used by Initialize (cleared)
         uint32_t on; // + 0x146C: set while the villager is in use: Step, Draw, DrawShadow, PickUpPoly and the town skip it while clear
         uint32_t homeReady; // + 0x1470: whether the villager's part is in the town and ready (EdInitVillagerOnOff: 1 when the part is placed and its entry is set, or its completion event is done; edrun sets 1 on loading); the town draws and steps a villager only while it is above 0
@@ -10476,39 +10127,13 @@ namespace dc::decomp
         int32_t word1490; // + 0x1490: used by Initialize (set to -1)
         uint8_t gap1494[0xC];
     };
-    static_assert(offsetof(CNPCharacter, shopTalkScale) == 0xB4);
-    static_assert(offsetof(CNPCharacter, texName0) == 0xC4);
     static_assert(sizeof(CNPCharacter) == 0x14A0);
-    static_assert(offsetof(CNPCharacter, scale) == 0x90);
-    static_assert(offsetof(CNPCharacter, rotAcceleration) == 0x80);
-    static_assert(offsetof(CNPCharacter, rotVelocity) == 0x70);
-    static_assert(offsetof(CNPCharacter, rotW) == 0x6C);
-    static_assert(offsetof(CNPCharacter, rotZ) == 0x68);
-    static_assert(offsetof(CNPCharacter, rotX) == 0x60);
-    static_assert(offsetof(CNPCharacter, moment) == 0x50);
-    static_assert(offsetof(CNPCharacter, gravity) == 0x40);
-    static_assert(offsetof(CNPCharacter, acceleration) == 0x30);
-    static_assert(offsetof(CNPCharacter, velocity) == 0x20);
-    static_assert(offsetof(CNPCharacter, position) == 0x10);
-    static_assert(offsetof(CNPCharacter, mass) == 0x0);
-    static_assert(offsetof(CNPCharacter, rotY) == 0x64);
-    static_assert(offsetof(CNPCharacter, vtable) == 0xA0);
-    static_assert(offsetof(CNPCharacter, wordB0) == 0xB0);
-    static_assert(offsetof(CNPCharacter, rootFrame) == 0xBC);
-    static_assert(offsetof(CNPCharacter, motionOverride) == 0xC60);
-    static_assert(offsetof(CNPCharacter, motionFlags) == 0xC64);
-    static_assert(offsetof(CNPCharacter, motionNo) == 0xC68);
-    static_assert(offsetof(CNPCharacter, ambientR) == 0xCE0);
-    static_assert(offsetof(CNPCharacter, ambientG) == 0xCE4);
-    static_assert(offsetof(CNPCharacter, ambientB) == 0xCE8);
-    static_assert(offsetof(CNPCharacter, fade) == 0xCEC);
     static_assert(offsetof(CNPCharacter, seqOn) == 0x11B0);
     static_assert(offsetof(CNPCharacter, seqs) == 0x11C0);
     static_assert(offsetof(CNPCharacter, seqNow) == 0x11B4);
     static_assert(offsetof(CNPCharacter, seqNext) == 0x11B8);
     static_assert(offsetof(CNPCharacter, partsNo) == 0x1440);
     static_assert(offsetof(CNPCharacter, talkInfo) == 0x1444);
-    static_assert(offsetof(CNPCharacter, name) == 0x1448);
     static_assert(offsetof(CNPCharacter, word1468) == 0x1468);
     static_assert(offsetof(CNPCharacter, on) == 0x146C);
     static_assert(offsetof(CNPCharacter, homeReady) == 0x1470);
@@ -10631,10 +10256,8 @@ namespace dc::decomp
         FVector pos[64]; // + 0x000: flame i's position (at firstFlame + i; Init lays them along its direction, Step moves them)
         FVector vel[64]; // + 0x400: flame i's velocity (Init: its direction scaled; Set: the way to its target over 1 + i / 2 frames)
         Float turn[64]; // + 0x800: flame i's turn (3 + a step per flame, plus a random part in Set; up by 0.06 a step; Draw's set3DCellModel angle)
-        Float fade[63]; // + 0x900: flame i's fade (180 - 8 i to start, lowered each step; Draw hands set3DCellModel its integer, a byte)
-        uint32_t word9FC; // + 0x9FC: used by Init: its first int argument, stored once after its loop in the slot just before the flames' hit sizes
-        uint32_t hitSize[63]; // + 0xA00: flame i's hit size (Set's first int argument; Step's CCollisionData::Set)
-        uint32_t wordAFC; // + 0xAFC: used by Init: its second int argument, stored once after its loop in the slot just before the flames' kinds
+        Float fade[64]; // + 0x900: flame i's fade (180 - 8 i to start, lowered each step)
+        uint32_t hitSize[64]; // + 0xA00: flame i's hit size (Set's first int argument)
         uint32_t kind[64]; // + 0xB00: flame i's kind (Set's second int argument; Draw picks the texture cell by it: 0..4)
         int32_t state[64]; // + 0xC00: flame i's state (0 alive, -1 dead: Rset kills them all)
         int32_t firstFlame; // + 0xD00: the index Init and Set start at: flame i's position, velocity, turn and size are at this + i (only read here)
@@ -10643,13 +10266,11 @@ namespace dc::decomp
     static_assert(offsetof(CSHOT_FIREBAR, pos) == 0x0);
     static_assert(offsetof(CSHOT_FIREBAR, vel) == 0x400);
     static_assert(offsetof(CSHOT_FIREBAR, turn) == 0x800);
-    static_assert(offsetof(CSHOT_FIREBAR, fade) == 0x900);
-    static_assert(offsetof(CSHOT_FIREBAR, word9FC) == 0x9FC);
-    static_assert(offsetof(CSHOT_FIREBAR, hitSize) == 0xA00);
-    static_assert(offsetof(CSHOT_FIREBAR, wordAFC) == 0xAFC);
     static_assert(offsetof(CSHOT_FIREBAR, kind) == 0xB00);
     static_assert(offsetof(CSHOT_FIREBAR, state) == 0xC00);
     static_assert(offsetof(CSHOT_FIREBAR, firstFlame) == 0xD00);
+    constexpr uint32_t kOzumondFire = 0x1EFB2F0; // in the dungeon overlay
+    inline CSHOT_FIREBAR &ozumondFire(uint8_t *ram = g_machine.ram) { return *Ptr<CSHOT_FIREBAR>{ram, kOzumondFire}; }
 
     // The menus' cursors kept in the save (CMenuCursor, 0x2C bytes at CSaveData + 0x650: CSaveData::GetMenuCursor's
     // result; InitPos puts them back). A menu left with reset 0 stores where it was; opened again, it starts there.
@@ -11032,8 +10653,7 @@ namespace dc::decomp
         int16_t width; // + 0x02: the width in texels (int16)
         int16_t height; // + 0x04: the height in texels (int16)
         int16_t kind; // + 0x06: the pixel kind (int16): 1 8-bit with a palette, 3 24-bit, 4 32-bit
-        int8_t name; // + 0x08: the name's first character (a 32-character string at +0x08; Initialize clears it)
-        uint8_t gap009[0x1F];
+        int8_t name[32]; // + 0x08: the name (a 32-character string at +0x08; Initialize clears it)
         uint64_t tex0; // + 0x28: the GS TEX0 setting (its place, size and pixel format)
         uint64_t tex1; // + 0x30: the GS TEX1 setting (filtering and mipmap LOD; EnterTextureEX sets it when the texture has mip levels)
         Pointer<char> pixels; // + 0x38: level 0's pixels (an array of 4 level pointers at +0x38)
@@ -11048,7 +10668,6 @@ namespace dc::decomp
     static_assert(offsetof(CTexture, width) == 0x2);
     static_assert(offsetof(CTexture, height) == 0x4);
     static_assert(offsetof(CTexture, kind) == 0x6);
-    static_assert(offsetof(CTexture, name) == 0x8);
     static_assert(offsetof(CTexture, tex0) == 0x28);
     static_assert(offsetof(CTexture, tex1) == 0x30);
     static_assert(offsetof(CTexture, pixels) == 0x38);
@@ -11182,23 +10801,6 @@ namespace dc::decomp
     static_assert(offsetof(CVisualShadow, vuBuffer0) == 0x28);
     static_assert(offsetof(CVisualShadow, vuBuffer1) == 0x2C);
 
-    // A visual drawn through VU1 (CVisualVu1: a CVisual with its VU data made from the model's MDT data, sent by a DMA reference; the base of CVisualMDTVu1 and CVisualShadow; src/frame.cpp, src/visualmdt.cpp): a typed view.
-    struct CVisualVu1
-    {
-        uint8_t gap000[0x8];
-        Pointer<CVisualVu1Vtbl> vtable; // + 0x08: the vtable pointer (CVisual's 0x2A1168, then CVisualVu1's 0x2A11C0, set by the constructor, which calls its + 8 entry)
-        uint8_t gap00C[0x4];
-        uint32_t word10; // + 0x10: used by Initialize, __as (cleared, copied)
-        uint32_t word14; // + 0x14: used by Initialize, __as (cleared, copied)
-        Pointer<int> vuData; // + 0x18: the VU data's address (CreateVUdataFromMDT and CreateVUdataFromMDTRemake set it to their buffer; 0 = none: DrawVu1 draws nothing)
-        uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords (set by CreateVUdataFromMDT and CreateVUdataFromMDTRemake; DrawVu1 puts it in a DMA ref tag, 0x30000000 | it, with vuData)
-    };
-    static_assert(sizeof(CVisualVu1) == 0x20);
-    static_assert(offsetof(CVisualVu1, vtable) == 0x8);
-    static_assert(offsetof(CVisualVu1, word10) == 0x10);
-    static_assert(offsetof(CVisualVu1, word14) == 0x14);
-    static_assert(offsetof(CVisualVu1, vuData) == 0x18);
-    static_assert(offsetof(CVisualVu1, vuDataSize) == 0x1C);
 
     // a weapon trail's point pair (CWeaponEffect's ring): its two frames' world positions
     struct TrailPair
@@ -11217,14 +10819,10 @@ namespace dc::decomp
         TrailPair pairs[32]; // + 0x10: the trail's point pairs (a ring of 32; head is the newest): frameA's and frameB's world positions (CFrame::GetWorldPosition), w 1.0
         Float pairFades[32]; // + 0x410: each pair's fade (128.0 from Set, the new pairs' fade from Step, then less pairFade a frame)
         uint32_t pairLive[32]; // + 0x490: 1 while the pair is drawn (Set and Step set the head's; Step clears it once its fade reaches 0)
-        uint8_t gap510[0x3];
-        uint8_t color0Alpha; // + 0x513: the quad's first vertex colour's alpha (the previous pair's fade; four colours of 4 bytes from + 0x510, set3DColSprite's)
-        uint8_t gap514[0x3];
-        uint8_t color1Alpha; // + 0x517: the second vertex colour's alpha (the previous pair's fade)
-        uint8_t gap518[0x3];
-        uint8_t color2Alpha; // + 0x51B: the third vertex colour's alpha (the current pair's fade)
-        uint8_t gap51C[0x3];
-        uint8_t color3Alpha; // + 0x51F: the fourth vertex colour's alpha (the current pair's fade)
+        uint8_t color0[4]; // + 0x510: the corners' colours, r, g, b, a
+        uint8_t color1[4]; // + 0x514: the second
+        uint8_t color2[4]; // + 0x518: the third
+        uint8_t color3[4]; // + 0x51C: the fourth
         uint32_t head; // + 0x520: the newest pair's index (0..31, a ring)
         uint32_t holdCount; // + 0x524: frames since Set (0 from Set; counted up to + 0x528, then + 0x52C falls)
         int32_t holdFrames; // + 0x528: the frames the trail keeps its full fade (Set's int)
@@ -11238,10 +10836,6 @@ namespace dc::decomp
     static_assert(offsetof(CWeaponEffect, pairs) == 0x10);
     static_assert(offsetof(CWeaponEffect, pairFades) == 0x410);
     static_assert(offsetof(CWeaponEffect, pairLive) == 0x490);
-    static_assert(offsetof(CWeaponEffect, color0Alpha) == 0x513);
-    static_assert(offsetof(CWeaponEffect, color1Alpha) == 0x517);
-    static_assert(offsetof(CWeaponEffect, color2Alpha) == 0x51B);
-    static_assert(offsetof(CWeaponEffect, color3Alpha) == 0x51F);
     static_assert(offsetof(CWeaponEffect, head) == 0x520);
     static_assert(offsetof(CWeaponEffect, holdCount) == 0x524);
     static_assert(offsetof(CWeaponEffect, holdFrames) == 0x528);
@@ -11253,7 +10847,8 @@ namespace dc::decomp
     struct CWeaponElement
     {
         Pointer<FMatrix> anchor; // + 0x00: the position followed (float *, Set's first argument): Draw_Cold, Draw_Holy, Draw_Thunder and Draw_Wind draw the particles at it plus their offsets
-        uint8_t gap004[0x1C];
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: where the particles start
         FVector offsets[32]; // + 0x20: the particles' places around the centre (the Init_ and Step_ routines draw x, y and z within the spread, w 1.0; Draw_ adds them to the centre)
         FVector velocities[32]; // + 0x220: the particles' moves a frame (Init_Thunder: random, scaled; Step_Thunder and Step_Wind add them to the offsets)
         Float sizes[32]; // + 0x420: the particles' sizes (random from the Init_ and Step_ routines): drawn at size x scale x sizeScale
@@ -11376,7 +10971,8 @@ namespace dc::decomp
     struct CWind
     {
         Float gust; // + 0x00: the gust factor, 0..1 (the constructor starts it at random, Step moves it at random and clamps it; GetWindNoise scales by it)
-        uint8_t gap004[0x1C];
+        uint8_t gap004[0xC];
+        FVector direction; // + 0x10: its direction
         Float velocity; // + 0x20: the wind's speed (SetVelocity sets it, the constructor 0; GetWind scales the direction at +0x10 by it)
     };
     static_assert(sizeof(CWind) == 0x24);
@@ -11391,39 +10987,6 @@ namespace dc::decomp
     static_assert(sizeof(Fader) == 0x4);
     static_assert(offsetof(Fader, level) == 0x0);
 
-    // An NPC model on the dungeon map (MAP_NPC_MODEL: a CCharacter, its 0x11B0 bytes, with more members from + 0x11B0; the dungeon map holds four, copied whole by __as; src/character.cpp, src/memcheck.cpp): a typed view.
-    struct MAP_NPC_MODEL
-    {
-        uint8_t gap000[0x11B0];
-        uint32_t word11B0; // + 0x11B0: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
-        uint32_t word11B4; // + 0x11B4: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
-        uint32_t word11B8; // + 0x11B8: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
-        uint32_t word11BC; // + 0x11BC: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
-        uint32_t word11C0; // + 0x11C0: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
-        uint32_t word11C4; // + 0x11C4: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
-        uint32_t word11C8; // + 0x11C8: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
-        uint32_t word11CC; // + 0x11CC: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
-        uint32_t word11D0; // + 0x11D0: used by __as (copied as a word)
-        uint32_t word11D4; // + 0x11D4: used by __as (copied as a word)
-        uint32_t word11D8; // + 0x11D8: used by __as (copied as a word)
-        uint32_t word11DC; // + 0x11DC: used by __as (copied as a word)
-        uint8_t gap11E0[0x140];
-        uint32_t word1320; // + 0x1320: used by __as (copied as a word)
-    };
-    static_assert(sizeof(MAP_NPC_MODEL) == 0x1324);
-    static_assert(offsetof(MAP_NPC_MODEL, word11B0) == 0x11B0);
-    static_assert(offsetof(MAP_NPC_MODEL, word11B4) == 0x11B4);
-    static_assert(offsetof(MAP_NPC_MODEL, word11B8) == 0x11B8);
-    static_assert(offsetof(MAP_NPC_MODEL, word11BC) == 0x11BC);
-    static_assert(offsetof(MAP_NPC_MODEL, word11C0) == 0x11C0);
-    static_assert(offsetof(MAP_NPC_MODEL, word11C4) == 0x11C4);
-    static_assert(offsetof(MAP_NPC_MODEL, word11C8) == 0x11C8);
-    static_assert(offsetof(MAP_NPC_MODEL, word11CC) == 0x11CC);
-    static_assert(offsetof(MAP_NPC_MODEL, word11D0) == 0x11D0);
-    static_assert(offsetof(MAP_NPC_MODEL, word11D4) == 0x11D4);
-    static_assert(offsetof(MAP_NPC_MODEL, word11D8) == 0x11D8);
-    static_assert(offsetof(MAP_NPC_MODEL, word11DC) == 0x11DC);
-    static_assert(offsetof(MAP_NPC_MODEL, word1320) == 0x1320);
 
     // The menu's weapon status message lines, shown in the ClsMes window 0x1DA9080.
     struct MenuClsMes
@@ -11475,29 +11038,11 @@ namespace dc::decomp
     static_assert(offsetof(ShopIconMove, data) == 0x14);
     static_assert(offsetof(ShopIconMove, item) == 0x10);
 
-    // the entry held in a menu (IHAVEITEM, 0x14 bytes: InitHaveData clears it): the item, its count and where it came from; here the Atla menu's personal board's (0x1DA8114: the board at 0x1DA80E4's + 0x30)
-    struct HaveItem
-    {
-        uint32_t source; // + 0x00: where the held entry came from: 0 the board, 1 the Atla menu's tips list (AtoraMenuTipCancel gives it back there), 4 or 5 in the item menu (5 from ItemTrushKey); the shops clear it or swap it with a shop flag
-        uint32_t kind; // + 0x04: the held entry's kind: 0 an item, 1 a weapon, 2 an attachment (the personal board's pushes; PersonalBoardItemCancel gives it back by it); the shop's bag tab; 9 in the weapon menu's attachments
-        int32_t menuPart; // + 0x08: the Atla menu's part the entry was taken in (AtoraBoardKey sets it; AtoraMenuTipCancel sets the menu back to it; -1 from AtoraTipInfoInit)
-        int32_t fromSlot; // + 0x0C: the slot the held entry was taken from (the board's, the bag's or the tips list's cursor; -1 from AtoraTipInfoInit)
-        int16_t itemId; // + 0x10: the held item's number (int16; -1 none; in the Atla menu the held tip)
-        int16_t count; // + 0x12: the held item's count (int16; swapped with the pack's counts at its + 0xDC)
-    };
-    static_assert(sizeof(HaveItem) == 0x14);
-    static_assert(offsetof(HaveItem, source) == 0x0);
-    static_assert(offsetof(HaveItem, kind) == 0x4);
-    static_assert(offsetof(HaveItem, menuPart) == 0x8);
-    static_assert(offsetof(HaveItem, fromSlot) == 0xC);
-    static_assert(offsetof(HaveItem, itemId) == 0x10);
-    static_assert(offsetof(HaveItem, count) == 0x12);
 
     // A water surface in the edit map's info (0xC0 bytes: CommandWATER_SURFACE and WATER_SHAKE; LoadGroundData sets up four).
     struct WaterSurfaceInfo
     {
-        uint8_t name; // + 0x00: its name's first byte (a C string)
-        uint8_t gap001[0xF];
+        uint8_t name[16]; // + 0x00: its name (a C string)
         int32_t sizeX; // + 0x10: its size in cells across (CWater::SetSize; 0 or less: none)
         uint32_t sizeZ; // + 0x14: its size in cells deep (SetSize)
         uint32_t partsNo; // + 0x18: the parts number current when it was read
@@ -11513,7 +11058,6 @@ namespace dc::decomp
         Float shakes[16]; // + 0x80: four shakes of 16 bytes (two values made floats, then the command's third and second arguments; free when + 8 and + 0xC are 0)
     };
     static_assert(sizeof(WaterSurfaceInfo) == 0xC0);
-    static_assert(offsetof(WaterSurfaceInfo, name) == 0x0);
     static_assert(offsetof(WaterSurfaceInfo, sizeX) == 0x10);
     static_assert(offsetof(WaterSurfaceInfo, sizeZ) == 0x14);
     static_assert(offsetof(WaterSurfaceInfo, partsNo) == 0x18);
@@ -11525,6 +11069,80 @@ namespace dc::decomp
     static_assert(offsetof(WaterSurfaceInfo, groundWater) == 0x70);
     static_assert(offsetof(WaterSurfaceInfo, shakes) == 0x80);
 
+    // A Georama part's effect (fire, smoke, candle; 0x70 bytes each, EnterPartsEffect's stride), set up by InitEditEffect from the part's function data and drawn by DrawEditEffect.
+    struct EditEffectInfo
+    {
+        uint8_t name[16]; // + 0x00: the name of the frame it is on
+        int32_t kind; // + 0x10: the effect's kind, from the function's kind (InitEditEffect: 1..7); DrawEditEffect: 1..3 fire, 4 smoke, 6 a candle; 0 or less none
+        uint32_t mapFlag; // + 0x14: a map flag (the function data's + 0x24): when above 0 and set, CheckEditEffect hides the effect
+        Float hourFrom; // + 0x18: the hour the effect starts showing (ConvertTime of the function data's + 0x18; float bits)
+        Float hourTo; // + 0x1C: the hour it stops (ConvertTime of the function data's + 0x1C; float bits; the window may wrap past midnight)
+        Pointer<CFrame> frame; // + 0x20: the CFrame it follows (SearchFrame by the name at + 0, else the part's own frame; 0 none)
+        uint8_t gap024[0xC];
+        FVector position; // + 0x30: the place, from the frame
+        FVector direction; // + 0x40: the function's direction
+        FVector scale; // + 0x50: the size
+        FVector params; // + 0x60: x: a candle (kind 6) also draws the fire when it is set; y, z: a sound source's near and far distances
+    };
+    static_assert(sizeof(EditEffectInfo) == 0x70);
+    static_assert(offsetof(EditEffectInfo, kind) == 0x10);
+    static_assert(offsetof(EditEffectInfo, mapFlag) == 0x14);
+    static_assert(offsetof(EditEffectInfo, hourFrom) == 0x18);
+    static_assert(offsetof(EditEffectInfo, hourTo) == 0x1C);
+    static_assert(offsetof(EditEffectInfo, frame) == 0x20);
+    // An event point in the edit map's info (ED_EVENT_POINT, 0x90 bytes: ENTRANCE / MAPJUMP and LoadPTS's kinds 1 and 9
+    // add them; EdInitEventPoint, EdInitHashigo, the map jumps).
+    struct EdEventPoint
+    {
+        uint32_t used; // + 0x00: 1 once GetNewEventPoint has set it up (CheckEventPoint wants it set)
+        uint32_t target; // + 0x04: where it leads (the map jump's target)
+        uint32_t mapFlag; // + 0x08: its function's map flag (used when above 0: CheckEventPoint wants it not yet set)
+        int32_t partsNo; // + 0x0C: its part's number in edBuildParts, or -1 for a part without one (then object)
+        int32_t kind; // + 0x10: its kind (0 free: GetNewEventPoint takes the first such; 1 LoadPTS's, then EdInitEventPoint's 2 (a marker model), 3 (a sprite), 4, 5; CheckEventPoint wants it above 0)
+        uint32_t object; // + 0x14: the part (a CMapParts) it moves with when that has no number (partsNo -1), else 0
+        Pointer<int16_t> frame; // + 0x18: the frame of its part named by its function's frameName (CFrame::SearchFrame; 0 for none); CheckEventPoint wants it shown
+        int32_t side; // + 0x1C: its function's params.x made an int (1 or -1 for a door's kind 0xA / 0xB)
+        int32_t value20; // + 0x20: its function's params.y made an int (a kind 3 sprite's count)
+        int32_t value24; // + 0x24: its function's params.z made an int (a kind 2 point's dungeon floor: CheckEventPoint wants the dungeon reached that far)
+        uint32_t param3; // + 0x28: its function's params.w made an int
+        uint8_t gap02C[0x4];
+        uint8_t name[16]; // + 0x30: its name (a C string)
+        Float hourFrom; // + 0x40: the hour it starts (ConvertTime of its function's hourFrom)
+        Float hourTo; // + 0x44: the hour it ends (ConvertTime of its function's hourTo)
+        uint8_t gap048[0x8];
+        FVector point; // + 0x50: its point (its function's point)
+        FVector size; // + 0x60: how near counts: x, y and z the box's half sizes (15 for kind 2, 6 for kinds 4 and 5), w a float the kind passes on (its function's params.x)
+        FVector turn; // + 0x70: its turn (its function's dir; EdEventPointDraw turns the marker by it)
+        FVector camera; // + 0x80: where its camera stands
+    };
+    static_assert(sizeof(EdEventPoint) == 0x90);
+    static_assert(offsetof(EdEventPoint, used) == 0x0);
+    static_assert(offsetof(EdEventPoint, target) == 0x4);
+    static_assert(offsetof(EdEventPoint, mapFlag) == 0x8);
+    static_assert(offsetof(EdEventPoint, partsNo) == 0xC);
+    static_assert(offsetof(EdEventPoint, kind) == 0x10);
+    static_assert(offsetof(EdEventPoint, object) == 0x14);
+    static_assert(offsetof(EdEventPoint, frame) == 0x18);
+    static_assert(offsetof(EdEventPoint, side) == 0x1C);
+    static_assert(offsetof(EdEventPoint, value20) == 0x20);
+    static_assert(offsetof(EdEventPoint, value24) == 0x24);
+    static_assert(offsetof(EdEventPoint, param3) == 0x28);
+    static_assert(offsetof(EdEventPoint, hourFrom) == 0x40);
+    static_assert(offsetof(EdEventPoint, hourTo) == 0x44);
+    static_assert(offsetof(EdEventPoint, point) == 0x50);
+    static_assert(offsetof(EdEventPoint, size) == 0x60);
+    static_assert(offsetof(EdEventPoint, turn) == 0x70);
+    // A moving part in the edit map's info (0x64 bytes: CommandMOTION_PARTS; LoadGroundData loads them into edVillager's characters).
+    struct MotionPartInfo
+    {
+        int8_t name[64]; // + 0x00: its model's path (a C string)
+        Float pos[3]; // + 0x40: its position
+        Float rot[3]; // + 0x4C: its rotation
+        Float scale[3]; // + 0x58: its scale
+    };
+    static_assert(sizeof(MotionPartInfo) == 0x64);
+    static_assert(offsetof(MotionPartInfo, pos) == 0x40);
+    static_assert(offsetof(MotionPartInfo, rot) == 0x4C);
     // the inside view's info (EdInInfo: 0x44C0 bytes from the town's allocator, cleared by EditInInit): its projection, light, background colour and fog set by its map info's tags, its event points and models
     struct InteriorInfo
     {
@@ -11550,13 +11168,14 @@ namespace dc::decomp
         Float fog6; // + 0x580: the FOG tag's seventh value (as MGSetFogParm's seventh argument, 255.0 in EditInInit's default)
         uint8_t gap584[0x5AC];
         ObjAnimeSeq objAnimes[32]; // + 0xB30: the interior's object animations (EditInInit's InitObjAnime fills them, interiorObjAnimes of them, 32 at most; EditInLoop steps them)
-        uint8_t gap1D30[0x2190];
-        WaterSurfaceInfo waterSurface; // + 0x3EC0: the interior's water surface (editin's LoadData sets the water at 0x1D536F0 up from it while its sizeX is above 0)
-        uint8_t gap3F80[0x540];
+        EditEffectInfo effects[32]; // + 0x1D30: the interior's effects
+        EdEventPoint eventPoints[32]; // + 0x2B30: the interior's event points
+        MotionPartInfo motionParts[4]; // + 0x3D30: the interior's moving parts
+        WaterSurfaceInfo waters[8]; // + 0x3EC0: the interior's water surfaces (CommandWATER_SURFACE; editin's LoadData sets the water at 0x1D536F0 up from the first while its sizeX is above 0)
     };
     static_assert(sizeof(InteriorInfo) == 0x44C0);
     static_assert(offsetof(InteriorInfo, objAnimes) == 0xB30);
-    static_assert(offsetof(InteriorInfo, waterSurface) == 0x3EC0);
+    static_assert(offsetof(InteriorInfo, waters) == 0x3EC0);
     static_assert(offsetof(InteriorInfo, projection) == 0x4C0);
     static_assert(offsetof(InteriorInfo, ambientR) == 0x4D0);
     static_assert(offsetof(InteriorInfo, ambientG) == 0x4D4);
@@ -11602,20 +11221,6 @@ namespace dc::decomp
     static_assert(offsetof(TextureFileEntry, slot) == 0x4);
     static_assert(offsetof(TextureFileEntry, value) == 0x8);
 
-    // A rectangle of ints (CRect<int>, 16 bytes: the sprite routines' and MGMoveImage's `const CRect<int> &` arguments,
-    // a texture's rectangle and the screen's).
-    struct IntRect
-    {
-        int32_t x; // + 0x00: its left (int)
-        int32_t y; // + 0x04: its top (int)
-        int32_t w; // + 0x08: its width (int)
-        int32_t h; // + 0x0C: its height (int)
-    };
-    static_assert(sizeof(IntRect) == 0x10);
-    static_assert(offsetof(IntRect, x) == 0x0);
-    static_assert(offsetof(IntRect, y) == 0x4);
-    static_assert(offsetof(IntRect, w) == 0x8);
-    static_assert(offsetof(IntRect, h) == 0xC);
 
     // A point given as int * (gcc 2's Pi): x and y on the screen, and z for the sprites' corners (set3DSprite,
     // setColSprite, set3DColSprite: GS fixed point, packed into the XYZ register), DrawLine's ends, the menu icons' and
@@ -11694,50 +11299,6 @@ namespace dc::decomp
     static_assert(offsetof(ItemPack, items) == 0xE);
     static_assert(offsetof(ItemPack, counts) == 0xDC);
 
-    // the personal board (PERSONAL_BOARD: the menus' board of items, weapons and attachments; InitPersonalBoardMode's second argument): its page, tab, cursor and scroll, the character's pack and entries, the held item (IHAVEITEM at + 0x30), weapon (WEAPON_HAVE at + 0x44) and attachment (ATTACH_LIST at + 0x13C)
-    struct PersonalBoard
-    {
-        uint32_t page; // + 0x00: the board's page (InitPersonalBoardMode's third argument: 0, 1 or 2; 2 the villages' tabs in PersonalBoardTagDraw; BoardModeChangeKey moves the tab only on page 0)
-        int32_t tab; // + 0x04: the tab shown (InitPersonalBoardMode's fourth argument; BoardModeChangeKey wraps it in 0..2; PersonalRetMax's kind)
-        uint32_t keyMode; // + 0x08: the board's key mode (1 at set-up; PersonalBoardKeySub moves the cursor only while it is 1, not at 2)
-        int32_t cursor; // + 0x0C: the cursor's entry (five to a row; PersonalBoardKeySub moves it, 5 a row up and down; PersonalBoardItemPush copies it into the held entry's + 0xC; cleared at set-up)
-        Float scrollY; // + 0x10: the list's y: 127 - 40 x the top row (InitPersonalBoardMode, PersonalBoardLimmitCheck); DrawPersonalBoard eases it
-        Float barY; // + 0x14: the scroll bar's y: 140 + 114 x the top row / the rows (InitPersonalBoardMode, PersonalBoardLimmitCheck)
-        int32_t topRow; // + 0x18: the top row shown (five entries a row; PersonalBoardLimmitCheck keeps the cursor in view)
-        int16_t half1C; // + 0x1C: used by CommonTrushDraw, InitPersonalBoardMode (cleared)
-        uint8_t gap01E[0x2];
-        uint32_t word20; // + 0x20: used by InitPersonalBoardMode (cleared)
-        Pointer<ItemPack> itemPack; // + 0x24: the character's item pack (the user status's + 0x4360: its size byte, the items at + 0xE, the counts at + 0xDC); PersonalRetMax reads its first byte
-        Pointer<AttachList> entries; // + 0x28: the board's entries (the user status's + 0x84FC; 32 bytes each, CommonIconDraw kind 2)
-        Pointer<uint16_t> atoraParts; // + 0x2C: the atora parts (int16 each; CommonIconDraw kinds 3..8)
-        uint8_t gap030[0x4];
-        uint32_t haveKind; // + 0x34: the held entry's kind (the IHAVEITEM at + 0x30, InitHaveData's: its + 4; 0 an item, 1 a weapon, 2 an attachment: PersonalBoardItemCancel gives it back by it)
-        uint8_t gap038[0x4];
-        uint32_t haveFromSlot; // + 0x3C: the held entry's source slot (the IHAVEITEM at + 0x30: its + 0xC)
-        int16_t haveItemId; // + 0x40: the held item's number (int16; the IHAVEITEM at + 0x30: its + 0x10)
-        uint8_t gap042[0xFC];
-        int16_t haveAttachWeaponId; // + 0x13E: the held attachment's + 2 (the ATTACH_LIST at + 0x13C): with item 0x5A the broken weapon's kind (DrawMenuVibeItem)
-        uint8_t gap140[0x1C];
-        int32_t heldEquipSlot; // + 0x15C: the equipped weapon's slot when that weapon was picked up (its equip byte at the user status's + 0x4340 set to -1 meanwhile); -1 none (InitPersonalBoardMode, PersonalBoardWeaponPush, PersonalBoardItemCancel, IsEnableTrushThrow)
-    };
-    static_assert(sizeof(PersonalBoard) == 0x160);
-    static_assert(offsetof(PersonalBoard, page) == 0x0);
-    static_assert(offsetof(PersonalBoard, tab) == 0x4);
-    static_assert(offsetof(PersonalBoard, keyMode) == 0x8);
-    static_assert(offsetof(PersonalBoard, cursor) == 0xC);
-    static_assert(offsetof(PersonalBoard, scrollY) == 0x10);
-    static_assert(offsetof(PersonalBoard, barY) == 0x14);
-    static_assert(offsetof(PersonalBoard, topRow) == 0x18);
-    static_assert(offsetof(PersonalBoard, half1C) == 0x1C);
-    static_assert(offsetof(PersonalBoard, word20) == 0x20);
-    static_assert(offsetof(PersonalBoard, itemPack) == 0x24);
-    static_assert(offsetof(PersonalBoard, entries) == 0x28);
-    static_assert(offsetof(PersonalBoard, atoraParts) == 0x2C);
-    static_assert(offsetof(PersonalBoard, haveKind) == 0x34);
-    static_assert(offsetof(PersonalBoard, haveFromSlot) == 0x3C);
-    static_assert(offsetof(PersonalBoard, haveItemId) == 0x40);
-    static_assert(offsetof(PersonalBoard, haveAttachWeaponId) == 0x13E);
-    static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
 
 
     // An axis-aligned box as two vu0 vectors, the maximum corner then the minimum corner (0x20 bytes, copied whole by CEditArea::GetPartsBox).
@@ -11886,41 +11447,6 @@ namespace dc::decomp
     static_assert(offsetof(EditChipAttachment, chipNo) == 0x0);
     static_assert(offsetof(EditChipAttachment, npcNo) == 0x18);
 
-    // A Georama part's effect (fire, smoke, candle; 0x70 bytes each, EnterPartsEffect's stride), set up by InitEditEffect from the part's function data and drawn by DrawEditEffect.
-    struct EditEffectInfo
-    {
-        uint8_t gap000[0x10];
-        int32_t kind; // + 0x10: the effect's kind, from the function's kind (InitEditEffect: 1..7); DrawEditEffect: 1..3 fire, 4 smoke, 6 a candle; 0 or less none
-        uint32_t mapFlag; // + 0x14: a map flag (the function data's + 0x24): when above 0 and set, CheckEditEffect hides the effect
-        Float hourFrom; // + 0x18: the hour the effect starts showing (ConvertTime of the function data's + 0x18; float bits)
-        Float hourTo; // + 0x1C: the hour it stops (ConvertTime of the function data's + 0x1C; float bits; the window may wrap past midnight)
-        Pointer<CFrame> frame; // + 0x20: the CFrame it follows (SearchFrame by the name at + 0, else the part's own frame; 0 none)
-        uint8_t gap024[0x18];
-        uint32_t posW; // + 0x3C: the w of the position at + 0x30 (1.0; the position is the function data's + 0x40, in the frame's space)
-        uint8_t gap040[0x10];
-        Float scaleX; // + 0x50: the size's x (the function data's + 0x60; CCandleEffect::SetScale's first; the fire's size; float bits)
-        Float scaleY; // + 0x54: the size's y (CCandleEffect::SetScale's second; float bits)
-        Float scaleZ; // + 0x58: the size's z (CMapParts::DrawParts copies the three with 128.0 as w)
-        Float scaleW; // + 0x5C: the size's w (1.0 makes a sound source a line from the place, + 0x30, to + 0x50: EdSetSoundSrcVol's GetDistLine)
-        Float word60; // + 0x60: the function data's + 0x70: a candle (kind 6) also draws the fire when it is 0 or less; used by DrawEditEffect
-        Float soundNear; // + 0x64: a sound source's near distance (SndGetVolPan's: EdSetSoundSrcVol)
-        Float soundFar; // + 0x68: its far distance (heard within it: EdSetSoundSrcVol)
-        uint8_t gap06C[0x4];
-    };
-    static_assert(sizeof(EditEffectInfo) == 0x70);
-    static_assert(offsetof(EditEffectInfo, kind) == 0x10);
-    static_assert(offsetof(EditEffectInfo, mapFlag) == 0x14);
-    static_assert(offsetof(EditEffectInfo, hourFrom) == 0x18);
-    static_assert(offsetof(EditEffectInfo, hourTo) == 0x1C);
-    static_assert(offsetof(EditEffectInfo, frame) == 0x20);
-    static_assert(offsetof(EditEffectInfo, posW) == 0x3C);
-    static_assert(offsetof(EditEffectInfo, scaleX) == 0x50);
-    static_assert(offsetof(EditEffectInfo, scaleY) == 0x54);
-    static_assert(offsetof(EditEffectInfo, scaleZ) == 0x58);
-    static_assert(offsetof(EditEffectInfo, scaleW) == 0x5C);
-    static_assert(offsetof(EditEffectInfo, word60) == 0x60);
-    static_assert(offsetof(EditEffectInfo, soundNear) == 0x64);
-    static_assert(offsetof(EditEffectInfo, soundFar) == 0x68);
 
     // A map part's function (EPARTS_FUNC_DATA, 0xC0 bytes: GetFuncPoint copies them from each part's PTS file into the
     // map's records, world.mapRecords, 128 at most): an effect, an object animation, a map jump, a door, a camera box,
@@ -11936,8 +11462,7 @@ namespace dc::decomp
         uint32_t mapFlag; // + 0x24: a map flag (used when above 0), copied to the effect's + 0x14, the animation's + 0x88 and the event point
         int8_t startState; // + 0x28: a signed byte: the first time the map's init flag for mapFlag is not set, LoadData and LoadPTS set it and set mapFlag to 1 when this is 0 (or not above 0, LoadPTS), else to 0
         uint8_t gap029[0x7];
-        uint8_t frameName; // + 0x30: the name of the frame it is on (a C string from + 0x30; empty: the part's own frame's name)
-        uint8_t gap031[0xF];
+        uint8_t frameName[16]; // + 0x30: the name of the frame it is on (a C string from + 0x30; empty: the part's own frame's name)
         FVector point; // + 0x40: its point (the effect's, the jump's or door's position; SearchMapJump sets w to 1.0); InitObjAnime makes x, y, z ints (the sequence's kind, + 0x14, step count)
         FVector dir; // + 0x50: its direction (y the jump's or door's angle; the animation's start)
         FVector low; // + 0x60: a camera box's low corner (inside: the point not below it); the animation's start or step
@@ -11952,7 +11477,6 @@ namespace dc::decomp
     static_assert(offsetof(EditPartFunction, id) == 0x20);
     static_assert(offsetof(EditPartFunction, mapFlag) == 0x24);
     static_assert(offsetof(EditPartFunction, startState) == 0x28);
-    static_assert(offsetof(EditPartFunction, frameName) == 0x30);
     static_assert(offsetof(EditPartFunction, point) == 0x40);
     static_assert(offsetof(EditPartFunction, dir) == 0x50);
     static_assert(offsetof(EditPartFunction, low) == 0x60);
@@ -11969,7 +11493,8 @@ namespace dc::decomp
         uint32_t word10; // + 0x10: INIT_PARTSINFO's + 0x48; used by EdInitToEPInfo
         uint8_t gap014[0x28];
         Pointer<uint8_t> cellMap; // + 0x3C: the cell map (width * depth bytes after the header)
-        uint8_t gap040[0x38];
+        uint32_t words40[6]; // + 0x40: INIT_PARTSINFO's + 0x4C
+        uint32_t names[8]; // + 0x58: the parts' names it lists (pointers after the cell map)
     };
     static_assert(sizeof(EditPartsInfoHeader) == 0x78);
     static_assert(offsetof(EditPartsInfoHeader, headerSize) == 0x0);
@@ -12091,9 +11616,10 @@ namespace dc::decomp
     {
         uint32_t width; // + 0x00: the part's width in cells
         uint32_t depth; // + 0x04: the part's depth in cells (the cells are halves from + 0x8, their low bytes taken)
-        uint8_t gap008[0x40];
+        uint16_t cells[32]; // + 0x08: the part's cells, row by row (their low bytes make the header's map)
         uint32_t word48; // + 0x48: copied to the header's + 0x10; used by EdInitToEPInfo
-        uint8_t gap04C[0xD8];
+        uint32_t words4C[6]; // + 0x4C: copied to the header's + 0x40
+        uint8_t names[6][32]; // + 0x64: the parts' names it lists
     };
     static_assert(sizeof(InitPartsInfo) == 0x124);
     static_assert(offsetof(InitPartsInfo, width) == 0x0);
@@ -12175,28 +11701,24 @@ namespace dc::decomp
     static_assert(offsetof(MdtHeader, vectorTableOffset) == 0x30);
     static_assert(offsetof(MdtHeader, recordTableOffset) == 0x38);
 
-    // A memory card port's info (CMemoryCardAccess + 0x4D4 + port * 36, filled by SearchMcType from sceMcGetInfo).
-    struct MemoryCardInfo
+    // One triangle of a collision model (its polygons are triangles alone).
+    struct MdtTriangle
     {
-        uint32_t present; // + 0x00: 1 once sceMcGetInfo's answer is read (SearchMcType); 0 no card: McCheckMCPs2 answers 0
-        uint32_t cardType; // + 0x04: the card's type (sceMcGetInfo's type out); McCheckMCPs2 answers 1 for 2, a PS2 card
-        uint32_t formatted; // + 0x08: sceMcGetInfo's format out: 0 after sceMcSync's -2 (unformatted), 1 after -1 (SearchMcType)
-        int32_t formatChanged; // + 0x0C: SearchMcType: 1 when the card was unformatted when the search began and is now formatted, -1 the other way, else 0 (SaveMenuKeySaveCheck, SaveMenuKeyNewDir test it)
-        uint32_t gameDirFound; // + 0x10: 1 when GetDir finds the game's directory on the card (sceMcChdir's sync not an error; 0 before it looks): SaveMenuKeySaveCheck reads it
-        uint8_t gap014[0x4];
-        int32_t freeClusters; // + 0x18: sceMcGetInfo's free out: SaveMenuKeySave wants 80 or more
-        uint32_t dirEntries; // + 0x1C: the entries sceMcGetDir found in the game's directory (its sceMcSync result; GetDir)
-        int32_t result; // + 0x20: sceMcSync's result for the info (SearchMcType); the save menus take a negative one as an error
+        int32_t corners[3]; // + 0x00: its corners, by their place in the model's vertices
+        int32_t attribute; // + 0x0C: its attribute's place in the model's records (16 bytes each), negative without one
+        uint8_t gap10[0x4];
     };
-    static_assert(offsetof(MemoryCardInfo, dirEntries) == 0x1C);
-    static_assert(offsetof(MemoryCardInfo, gameDirFound) == 0x10);
-    static_assert(sizeof(MemoryCardInfo) == 0x24);
-    static_assert(offsetof(MemoryCardInfo, present) == 0x0);
-    static_assert(offsetof(MemoryCardInfo, cardType) == 0x4);
-    static_assert(offsetof(MemoryCardInfo, formatted) == 0x8);
-    static_assert(offsetof(MemoryCardInfo, formatChanged) == 0xC);
-    static_assert(offsetof(MemoryCardInfo, freeClusters) == 0x18);
-    static_assert(offsetof(MemoryCardInfo, result) == 0x20);
+    static_assert(sizeof(MdtTriangle) == 0x14);
+    // A collision model's polygons (MdtHeader's polygonOffset).
+    struct MdtTriangles
+    {
+        uint8_t gap00[0x14];
+        uint32_t count; // + 0x14: how many
+        MdtTriangle first; // + 0x18: the first, the others after it
+    };
+    static_assert(offsetof(MdtTriangles, first) == 0x18);
+    static_assert(sizeof(MdtTriangles) == 0x2C);
+
 
     // A model's three motion files found in its pack (CMotionModel::LoadPack: name.bbp, name.mot, name.wgt; each its name, data, size), given to CreateAnimeDataEX.
     struct MotionFileInfo
@@ -12298,69 +11820,8 @@ namespace dc::decomp
     static_assert(offsetof(MotionKeyList, keys) == 0x10);
     static_assert(offsetof(MotionKeyList, keyCount) == 0xC);
 
-    // A model's motion playback state (SetMotionEX, MotionProc, NextMotionTime_GET_EX): the time, the keys interpolated, the motion and the blend into a new one, and a look-at.
-    struct MotionState
-    {
-        Float time; // + 0x00: the current frame time; SetMotionEX adds the motion's + 0x8 step and wraps it within the motion's range
-        Float blend; // + 0x04: the weight between key and nextKey: time - key, or while blending into a new motion its progress (0 to 1.0 by blendStep)
-        Float blendStep; // + 0x08: added to blend each frame while blending into a new motion
-        uint32_t key; // + 0x0C: the frame interpolated from (fptoui of time; MotionProc searches the key lists for it)
-        uint32_t nextKey; // + 0x10: the frame interpolated to: key + 1 (while blending, the new motion's frame; time takes it when the blend ends)
-        uint32_t motion; // + 0x14: the motion asked for (its index in the MOTION_INFO table)
-        uint32_t motionPlaying; // + 0x18: the motion playing; a blend starts when it differs from motion, which it then takes
-        uint32_t blending; // + 0x1C: 1 while blending from the old motion into a new one (SetMotionEX; 0 when blend reaches 1.0)
-        Pointer<CCamera> camera; // + 0x20: the camera the motion moves (CCamera *; not 0: MotionProc sets its position and its reference point (SetPos, SetRef) from the key lists)
-        uint32_t lookAtOn; // + 0x24: non-zero: SetMotionEX turns lookFrame toward the target (LookAt)
-        uint32_t lookFrame; // + 0x28: the CFrameVu1 turned by LookAt (its first argument)
-        Pointer<CFrameVu1> lookTarget; // + 0x2C: the CFrameVu1 looked at (0: the point at + 0x30 instead)
-        uint8_t gap030[0x10];
-        uint32_t lookConstraint; // + 0x40: LookAt's _FRAMECONSTRAINT argument
-    };
-    static_assert(sizeof(MotionState) == 0x44);
-    static_assert(offsetof(MotionState, camera) == 0x20);
-    static_assert(offsetof(MotionState, time) == 0x0);
-    static_assert(offsetof(MotionState, blend) == 0x4);
-    static_assert(offsetof(MotionState, blendStep) == 0x8);
-    static_assert(offsetof(MotionState, key) == 0xC);
-    static_assert(offsetof(MotionState, nextKey) == 0x10);
-    static_assert(offsetof(MotionState, motion) == 0x14);
-    static_assert(offsetof(MotionState, motionPlaying) == 0x18);
-    static_assert(offsetof(MotionState, blending) == 0x1C);
-    static_assert(offsetof(MotionState, lookAtOn) == 0x24);
-    static_assert(offsetof(MotionState, lookFrame) == 0x28);
-    static_assert(offsetof(MotionState, lookTarget) == 0x2C);
-    static_assert(offsetof(MotionState, lookConstraint) == 0x40);
 
-    // A model's motion data built from its .bbp/.mot/.wgt files (CreateAnimeDataEX), played by SetMotionEX and set up on a frame tree by AnimeDataInit.
-    struct MotionType
-    {
-        uint32_t bbpData; // + 0x00: the .bbp file's copy (allocated by CreateAnimeDataEX, its size / 16 + 1 quadwords)
-        Pointer<MotionKeyList> motKeys; // + 0x04: the .mot key lists' head (Mot_List, linked by + 0x14; 0 none); SetMotionEX runs MotionProc on each
-        Pointer<MotionKeyList> wgtKeys; // + 0x08: the .wgt key lists' head (Mot_List, linked by + 0x14; 0 none); SetMotionEX runs MotionProc2 on each, AnimeDataInit walks it
-    };
-    static_assert(sizeof(MotionType) == 0xC);
-    static_assert(offsetof(MotionType, bbpData) == 0x0);
-    static_assert(offsetof(MotionType, motKeys) == 0x4);
-    static_assert(offsetof(MotionType, wgtKeys) == 0x8);
 
-    // A character's motion slot (0x80 bytes: CCharacter.motionTypes and shadowMotionTypes point at them, slot 0's at
-    // the character's + 0x2E0 and + 0x360): its motion data, its playback state and the tables SetMotionEX takes with
-    // them (SetMotionEX(frame, &type, motionInfo, &state, frameInf); ShadowStep copies the state to the shadow's).
-    struct MotionSlot
-    {
-        MotionType type; // + 0x00: its motion data (CreateAnimeDataEX's)
-        uint8_t gap00C[0x4];
-        MotionState state; // + 0x10: its playback state
-        uint8_t gap054[0xC];
-        uint32_t frameInf; // + 0x60: its frame data (tagFRAME_INF *, AnimeDataInit's; 0 none)
-        Pointer<MotionInfo> motionInfo; // + 0x64: its motions' table (MOTION_INFO, 0x10 bytes each; 0 none)
-        uint8_t gap068[0x18];
-    };
-    static_assert(sizeof(MotionSlot) == 0x80);
-    static_assert(offsetof(MotionSlot, type) == 0x0);
-    static_assert(offsetof(MotionSlot, state) == 0x10);
-    static_assert(offsetof(MotionSlot, frameInf) == 0x60);
-    static_assert(offsetof(MotionSlot, motionInfo) == 0x64);
 
     // What MoveCheck found under a move's end: whether it lands on a floor polygon, the polygon (GetFootPoly's, twice) and the foot point.
     struct MoveCheckInfo
@@ -12383,7 +11844,8 @@ namespace dc::decomp
     // A node of a pack file's name tree (16 bytes; create_word_tree, add_tree, search_tree): its name, its children.
     struct NameTree
     {
-        uint8_t gap000[0x8];
+        uint32_t name; // + 0x00: this level's name (a file's or a folder's)
+        uint32_t dataHead; // + 0x04: a file: its place in the pack (copy_data_head); 0 for a folder
         Pointer<NameTree> firstChild; // + 0x08: the first child node (0 none; the children linked through their next; add_tree appends there)
         Pointer<NameTree> next; // + 0x0C: the next sibling (0 none)
     };
@@ -12644,7 +12106,8 @@ namespace dc::decomp
     struct ShopListItem
     {
         uint16_t itemId; // + 0x00: the item's number (WhatIsKindofItem's argument; InitShopItemListData clears it and the 0xF8 bytes after + 0x4)
-        uint8_t gap002[0xFA];
+        uint8_t gap002[0x2];
+        WeaponHave weapon; // + 0x04: the weapon, when it is one
     };
     static_assert(sizeof(ShopListItem) == 0xFC);
     static_assert(offsetof(ShopListItem, itemId) == 0x0);
@@ -13219,14 +12682,6 @@ namespace dc::decomp
     static_assert(offsetof(OpMapLoad2Frame, places2) == 0xA70);
     static_assert(sizeof(OpMapLoad2Frame) == 0x1230);
 
-    // A model's motion table (a CCharacter's keyData, MOTION_INFO *): one MotionInfo a motion, by its number. The
-    // table is as long as the model's motions; 64 here (the code reads up to motion 40 by a constant).
-    struct MotionTable
-    {
-        MotionInfo motions[64]; // + 0x00: the motions' frame ranges
-    };
-    static_assert(sizeof(MotionTable) == 0x400);
-    static_assert(offsetof(MotionTable, motions) == 0x0);
 
     // The event item list's state (0x1DA8B20 in .bss; src/eventitem.cpp: InitEventItemSelect sets it up,
     // EventItemSelect and EventItemSelectDraw run it): the kind of list, the usable items counted, the cursor, the
@@ -13554,20 +13009,18 @@ namespace dc::decomp
     // A sky's or sun's model in the edit map's info (0xF8 bytes: CommandSKY's five, CommandSUN's four; LoadGroundData).
     struct EditSkyInfo
     {
-        int8_t name; // + 0x00: its model file's path's first byte (a C string: the map's folder and the name; EdLoadFile, LoadMDSFile; empty: none)
-        uint8_t gap001[0x97];
+        int8_t name[64]; // + 0x00: its model file's path (a C string: the map's folder and the name; EdLoadFile, LoadMDSFile; empty: none)
+        uint8_t gap040[0x58];
         int16_t objAnimes[8]; // + 0x98: its object animations (int16, 1-based indexes into EditMapInfo's objAnimes; OBJ_ANIME)
         uint8_t gap0A8[0x50];
     };
     static_assert(sizeof(EditSkyInfo) == 0xF8);
-    static_assert(offsetof(EditSkyInfo, name) == 0x0);
     static_assert(offsetof(EditSkyInfo, objAnimes) == 0x98);
 
     // An edit area's grid in the edit map's info (0x5C bytes: CommandEDITAREA; LoadGroundData reads four).
     struct EditAreaInfo
     {
-        int8_t gridName; // + 0x00: the grid model's path's first byte (a C string)
-        uint8_t gap001[0x3F];
+        int8_t gridName[64]; // + 0x00: the grid model's path (a C string)
         int32_t width; // + 0x40: its width in cells (CEditArea::SetSize)
         int32_t depth; // + 0x44: its depth in cells (SetSize)
         Float cellW; // + 0x48: float bits (SetSize)
@@ -13577,7 +13030,6 @@ namespace dc::decomp
         Float z; // + 0x58: its z (SetOffset takes z - k d)
     };
     static_assert(sizeof(EditAreaInfo) == 0x5C);
-    static_assert(offsetof(EditAreaInfo, gridName) == 0x0);
     static_assert(offsetof(EditAreaInfo, width) == 0x40);
     static_assert(offsetof(EditAreaInfo, depth) == 0x44);
     static_assert(offsetof(EditAreaInfo, cellW) == 0x48);
@@ -13586,19 +13038,6 @@ namespace dc::decomp
     static_assert(offsetof(EditAreaInfo, y) == 0x54);
     static_assert(offsetof(EditAreaInfo, z) == 0x58);
 
-    // A moving part in the edit map's info (0x64 bytes: CommandMOTION_PARTS; LoadGroundData loads them into edVillager's characters).
-    struct MotionPartInfo
-    {
-        int8_t name; // + 0x00: its model's path's first byte (a C string)
-        uint8_t gap001[0x3F];
-        Float pos[3]; // + 0x40: its position
-        Float rot[3]; // + 0x4C: its rotation
-        uint8_t gap058[0xC];
-    };
-    static_assert(sizeof(MotionPartInfo) == 0x64);
-    static_assert(offsetof(MotionPartInfo, name) == 0x0);
-    static_assert(offsetof(MotionPartInfo, pos) == 0x40);
-    static_assert(offsetof(MotionPartInfo, rot) == 0x4C);
 
     // A light number's fog in the edit map's info (0x14 bytes; EditInit copies the one in use to 0x1D33190).
     struct EditFog
@@ -13620,76 +13059,28 @@ namespace dc::decomp
     // An image in the edit map's info (0x48 bytes: a path and two ints; editmain.cpp).
     struct EditImage
     {
-        int8_t name; // + 0x00: its path's first byte (a C string)
-        uint8_t gap001[0x3F];
+        int8_t name[64]; // + 0x00: its path (a C string)
         int32_t value40; // + 0x40: an int
         uint32_t value44; // + 0x44: an int
     };
     static_assert(sizeof(EditImage) == 0x48);
-    static_assert(offsetof(EditImage, name) == 0x0);
     static_assert(offsetof(EditImage, value40) == 0x40);
     static_assert(offsetof(EditImage, value44) == 0x44);
 
     // An object timer in the edit map's info (EDIT_OBJECT_TIMER, 0x20 bytes: LoadPTS adds one; MainEditMode runs them).
     struct EditObjectTimer
     {
-        uint8_t name; // + 0x00: its name's first byte (a C string)
-        uint8_t gap001[0xF];
+        uint8_t name[16]; // + 0x00: its name (a C string)
         Pointer<CMapParts> parts; // + 0x10: its part (CMapParts *)
         uint8_t gap014[0x4];
         uint32_t timeFrom; // + 0x18: the time it starts (ConvertTime's)
         uint32_t timeTo; // + 0x1C: the time it ends (ConvertTime's)
     };
     static_assert(sizeof(EditObjectTimer) == 0x20);
-    static_assert(offsetof(EditObjectTimer, name) == 0x0);
     static_assert(offsetof(EditObjectTimer, parts) == 0x10);
     static_assert(offsetof(EditObjectTimer, timeFrom) == 0x18);
     static_assert(offsetof(EditObjectTimer, timeTo) == 0x1C);
 
-    // An event point in the edit map's info (ED_EVENT_POINT, 0x90 bytes: ENTRANCE / MAPJUMP and LoadPTS's kinds 1 and 9
-    // add them; EdInitEventPoint, EdInitHashigo, the map jumps).
-    struct EdEventPoint
-    {
-        uint32_t used; // + 0x00: 1 once GetNewEventPoint has set it up (CheckEventPoint wants it set)
-        uint32_t target; // + 0x04: where it leads (the map jump's target)
-        uint32_t mapFlag; // + 0x08: its function's map flag (used when above 0: CheckEventPoint wants it not yet set)
-        int32_t partsNo; // + 0x0C: its part's number in edBuildParts, or -1 for a part without one (then object)
-        int32_t kind; // + 0x10: its kind (0 free: GetNewEventPoint takes the first such; 1 LoadPTS's, then EdInitEventPoint's 2 (a marker model), 3 (a sprite), 4, 5; CheckEventPoint wants it above 0)
-        uint32_t object; // + 0x14: the part (a CMapParts) it moves with when that has no number (partsNo -1), else 0
-        Pointer<int16_t> frame; // + 0x18: the frame of its part named by its function's frameName (CFrame::SearchFrame; 0 for none); CheckEventPoint wants it shown
-        int32_t side; // + 0x1C: its function's params.x made an int (1 or -1 for a door's kind 0xA / 0xB)
-        int32_t value20; // + 0x20: its function's params.y made an int (a kind 3 sprite's count)
-        int32_t value24; // + 0x24: its function's params.z made an int (a kind 2 point's dungeon floor: CheckEventPoint wants the dungeon reached that far)
-        uint32_t param3; // + 0x28: its function's params.w made an int
-        uint8_t gap02C[0x4];
-        uint8_t name; // + 0x30: its name's first byte (a C string)
-        uint8_t gap031[0xF];
-        Float hourFrom; // + 0x40: the hour it starts (ConvertTime of its function's hourFrom)
-        Float hourTo; // + 0x44: the hour it ends (ConvertTime of its function's hourTo)
-        uint8_t gap048[0x8];
-        FVector point; // + 0x50: its point (its function's point)
-        FVector size; // + 0x60: how near counts: x, y and z the box's half sizes (15 for kind 2, 6 for kinds 4 and 5), w a float the kind passes on (its function's params.x)
-        FVector turn; // + 0x70: its turn (its function's dir; EdEventPointDraw turns the marker by it)
-        uint8_t gap080[0x10];
-    };
-    static_assert(sizeof(EdEventPoint) == 0x90);
-    static_assert(offsetof(EdEventPoint, used) == 0x0);
-    static_assert(offsetof(EdEventPoint, target) == 0x4);
-    static_assert(offsetof(EdEventPoint, mapFlag) == 0x8);
-    static_assert(offsetof(EdEventPoint, partsNo) == 0xC);
-    static_assert(offsetof(EdEventPoint, kind) == 0x10);
-    static_assert(offsetof(EdEventPoint, object) == 0x14);
-    static_assert(offsetof(EdEventPoint, frame) == 0x18);
-    static_assert(offsetof(EdEventPoint, side) == 0x1C);
-    static_assert(offsetof(EdEventPoint, value20) == 0x20);
-    static_assert(offsetof(EdEventPoint, value24) == 0x24);
-    static_assert(offsetof(EdEventPoint, param3) == 0x28);
-    static_assert(offsetof(EdEventPoint, name) == 0x30);
-    static_assert(offsetof(EdEventPoint, hourFrom) == 0x40);
-    static_assert(offsetof(EdEventPoint, hourTo) == 0x44);
-    static_assert(offsetof(EdEventPoint, point) == 0x50);
-    static_assert(offsetof(EdEventPoint, size) == 0x60);
-    static_assert(offsetof(EdEventPoint, turn) == 0x70);
 
     // An edit area box (0x20 bytes; EditMapInfo's 8 from + 0x182D0: CommandEDITAREA_RECT, LimitEditCursorPos): a typed view.
     struct EditAreaRect
@@ -13703,8 +13094,7 @@ namespace dc::decomp
     // the town map's info (EDIT_MAP_INFO, 0x2C260 bytes from the town's allocator): what LoadEditMapData fills from the map's scene file (its tags' values: the time, sound, lights, fog, sky, ground, parts, entrances)
     struct EditMapInfo
     {
-        uint8_t sceneName; // + 0x00: the scene file's name's first byte (a C string: CommandSCN)
-        uint8_t gap001[0x3F];
+        uint8_t sceneName[64]; // + 0x00: the scene file's name (a C string: CommandSCN)
         uint32_t timeStop; // + 0x40: set by the map's TIME_STOP tag: EdDrawClock draws no clock and EditInit sets no time-based BGM volume while set; LoadEditMapData's default lights only when 0; EdDrawSky, MainEditMode, EditSave read it
         uint32_t ambientOff; // + 0x44: set by the map's SE_AMBIENT_OFF tag (and by LoadEditMapData with no sound set): PlayAmbient plays the ambient sound (EdAmbientPlay) only when 0
         uint32_t bgmNo; // + 0x48: the map's tune (the BGM_NO tag; EditInit loads it when 0 or more: SndBgmLoad)
@@ -13755,7 +13145,6 @@ namespace dc::decomp
         EdEventPoint eventPoints[256]; // + 0x23260: the event points (ENTRANCE / MAPJUMP)
     };
     static_assert(sizeof(EditMapInfo) == 0x2C260);
-    static_assert(offsetof(EditMapInfo, sceneName) == 0x0);
     static_assert(offsetof(EditMapInfo, timeStop) == 0x40);
     static_assert(offsetof(EditMapInfo, ambientOff) == 0x44);
     static_assert(offsetof(EditMapInfo, bgmNo) == 0x48);
@@ -13996,13 +13385,11 @@ namespace dc::decomp
     inline ReadBGRequest &readBGRequests(uint8_t *ram, uint32_t i) { return *Ptr<ReadBGRequest>{ram, kReadBGRequests + i * 0x9C}; }
 
     // A CFrame padded to 16 bytes (0x260: CMainItemModel's sixteen).
-    struct ItemModelFrame
+    struct ItemModelFrame : CFrame
     {
-        CFrame frame; // + 0x00: the frame
         uint8_t gap254[0xC];
     };
     static_assert(sizeof(ItemModelFrame) == 0x260);
-    static_assert(offsetof(ItemModelFrame, frame) == 0x0);
 
     // The dungeon's item models (CMainItemModel, 0x2810 bytes at 0x1EC5060 in the dungeon overlay's .bss, ActiveItem right
     // after it: six cached models, sixteen in use: held, thrown; src/trushitem.cpp, src/monstorunit.cpp, src/btmini.cpp).
@@ -14045,7 +13432,8 @@ namespace dc::decomp
         uint32_t iconV; // + 0x18: the icon's source y
         uint32_t iconWidth; // + 0x1C: the icon's width (also its drawn width)
         uint32_t iconHeight; // + 0x20: the icon's height (drawn one less high)
-        uint8_t gap024[0x4];
+        int16_t mesId; // + 0x24: the icon's message
+        uint8_t gap026[0x2];
     };
     static_assert(sizeof(MenuIconInfo) == 0x28);
     static_assert(offsetof(MenuIconInfo, selectedIcon) == 0x0);

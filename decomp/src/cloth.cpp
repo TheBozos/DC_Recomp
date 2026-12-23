@@ -97,7 +97,7 @@ namespace dc::game
         w.clothCloth->anchorFrame = frame2.as<CFrame>();
         if (!frame2)
             return;
-        frame2->frame.attr.drawFlags = 2;
+        frame2->attr.drawFlags = 2;
         Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2);
         Pointer<MdtHeader> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
         Pointer<CCloth> clothCloth = w.clothCloth;
@@ -141,7 +141,7 @@ namespace dc::game
             int n = int8_t(*bytes);
             if (!n)
                 return;
-            *AddressOf(world().clothCloth, gap6110[i * 4 + 4096]).as<uint32_t>() = (n ^ 48) != 0;
+            world().clothCloth->rowFlipped[i] = (n ^ 48) != 0;
             bytes++;
         }
     }
@@ -156,7 +156,7 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> vector2(frame + 0x70);
         Pointer<FVector> vector3(frame + 0x80);
-        Pointer<uint32_t> values(frame + 0x90);
+        Pointer<Float> values(frame + 0x90);
         World &w = world();
         Pointer<CBound> operator_new2(operator_new(304, CDataAlloc2_1_Alloc(w.clothAlloc, 20)));
         if (operator_new2)
@@ -176,19 +176,19 @@ namespace dc::game
             vector[i2].w.bits = kOne;
         }
         vector->w = 0.0f;
-        CBound_SetDir3(operator_new2, frame2, vector2, vector3, vector, asFloat(values[0]), asFloat(values[1]));
-        Float sizeZ = asFloat(values[2]);
-        Float sizeY = asFloat(values[1]);
-        Float sizeX = asFloat(values[0]);
-        operator_new2->sizeX = sizeX;
-        operator_new2->sizeY = sizeY;
-        operator_new2->sizeZ = sizeZ;
-        if (operator_new2->sizeX > 0.0f)
-            operator_new2->invSizeX = 1.0f / sizeX;
-        if (operator_new2->sizeY > 0.0f)
-            operator_new2->invSizeY = 1.0f / sizeY;
-        if (operator_new2->sizeZ > 0.0f)
-            operator_new2->invSizeZ = 1.0f / sizeZ;
+        CBound_SetDir3(operator_new2, frame2, vector2, vector3, vector, values[0], values[1]);
+        Float sizeZ = values[2];
+        Float sizeY = values[1];
+        Float sizeX = values[0];
+        operator_new2->size.x = sizeX;
+        operator_new2->size.y = sizeY;
+        operator_new2->size.z = sizeZ;
+        if (operator_new2->size.x > 0.0f)
+            operator_new2->invSize.x = 1.0f / sizeX;
+        if (operator_new2->size.y > 0.0f)
+            operator_new2->invSize.y = 1.0f / sizeY;
+        if (operator_new2->size.z > 0.0f)
+            operator_new2->invSize.z = 1.0f / sizeZ;
         operator_new2->word30 = *args[i];
         Pointer<CBound> clothBoundTail = w.clothBoundTail;
         if (clothBoundTail)
@@ -205,7 +205,7 @@ namespace dc::game
         Pointer<GetPackFileExtFrame> getPackFileExtFrame(frame + 0x0);
         int i = 0;
         int i2 = 0;
-        do
+        for (;; loopTurned())
         {
             int packFile = GetPackFile3(a0, i2, AddressOf(getPackFileExtFrame, name), AddressOf(getPackFileExtFrame, size));
             if (!packFile)
@@ -236,7 +236,7 @@ namespace dc::game
                     return i;
             }
             i2++;
-        } while (turn(true));
+        }
     }
 
     // GetArg(input_str &, int *, void **): it calls SkipSpace, CheckChar, strcpy, atoi, atof, dptofp.
@@ -259,7 +259,7 @@ namespace dc::game
             int i3 = 0;
             if (!SkipSpace2(inputText))
                 return 0;
-            do
+            for (;; loopTurned())
             {
                 int pos = inputText->pos;
                 int token = *Pointer<uint8_t>(inputText->text + pos);
@@ -268,10 +268,10 @@ namespace dc::game
                     return 0;
                 if (token == 44 || !CheckChar2(int8_t(token)))
                     break;
-                Pointer<ClothGetArgFrame>(i3 + bytes.address)->token[0] = token;
+                clothGetArgFrame->token[i3] = token;
                 i3++;
-            } while (turn(true));
-            Pointer<ClothGetArgFrame>(i3 + bytes.address)->token[0] = 0;
+            }
+            clothGetArgFrame->token[i3] = 0;
             int n2 = a1[i2];
             if (n2 != 2)
             {
@@ -282,7 +282,7 @@ namespace dc::game
                         return -1;
                     if (clothGetArgFrame->token[0] != 34)
                         return -1;
-                    do
+                    for (;; loopTurned())
                     {
                         int token = clothGetArgFrame->token[i4];
                         if (token == 34)
@@ -290,7 +290,7 @@ namespace dc::game
                         if (!token)
                             return -1;
                         i4++;
-                    } while (turn(true));
+                    }
                     clothGetArgFrame->token[i4] = 0;
                     strcpy(args[i2], AddressOf(clothGetArgFrame, token[1]));
                 }
@@ -299,7 +299,7 @@ namespace dc::game
                     int i5 = 0;
                     for (;;)
                     {
-                        int token = Pointer<ClothGetArgFrame>(i5 + bytes.address)->token[0];
+                        int token = clothGetArgFrame->token[i5];
                         if (!token)
                             break;
                         loopTurned();
@@ -317,7 +317,7 @@ namespace dc::game
                 int i4 = 0;
                 for (;;)
                 {
-                    int token = Pointer<ClothGetArgFrame>(i4 + bytes.address)->token[0];
+                    int token = clothGetArgFrame->token[i4];
                     if (!token)
                         break;
                     loopTurned();
@@ -326,8 +326,8 @@ namespace dc::game
                         return -1;
                     i4++;
                 }
-                Float dptofp2 = dptofp(atof(AddressOf(clothGetArgFrame, token[0])));
-                *args[i2] = dptofp2.bits;
+                Float number = Float(atof(AddressOf(clothGetArgFrame, token[0])));
+                *args[i2] = number.bits;
             }
         }
         return 1;
@@ -342,7 +342,7 @@ namespace dc::game
         if (!SkipSpace2(inputText))
             return 0;
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             int pos = inputText->pos;
             int token = *Pointer<uint8_t>(inputText->text + pos);
@@ -353,24 +353,18 @@ namespace dc::game
                 break;
             Pointer<ClothSearchCommandFrame>(i + bytes.address)->word[0] = token;
             i++;
-        } while (turn(true));
+        }
         Pointer<ClothSearchCommandFrame>(i + bytes.address)->word[0] = 0;
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 9); i2++)
         {
-            if (i2 >= 9)
-            {
-                *out = 10;
-                return 1;
-            }
-            loopTurned();
             if (!strcmp(Command_2[i2 * 17], bytes2))
             {
                 *out = i2;
                 return 1;
             }
-            i2++;
         }
+        *out = 10;
+        return 1;
     }
 
     // SkipSpace(input_str &): it calls CheckChar.

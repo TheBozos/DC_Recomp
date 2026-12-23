@@ -192,7 +192,7 @@ namespace dc::game
         }
         *tip_table = 3;
         int flag = 0;
-        Pointer<uint16_t> tipList = menuAtoraSel().tipList;
+        Pointer<uint16_t> tipList = menuAtoraSel().board.atoraParts;
         for (int i = 0; turn(i < 119); i++)
         {
             for (int i2 = i + 1; turn(i2 < 120); i2++)

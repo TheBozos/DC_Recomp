@@ -127,7 +127,7 @@ namespace dc::game
         World &w = world();
         systemMesBuffer().used = 0;
         CDataAlloc_1_6000_Align64(g_SystemMesBuffer);
-        w.systemMesEntry = AddressOf(g_SystemMesBuffer, gap000[systemMesBuffer().used * 16]).address;
+        w.systemMesEntry = AddressOf(g_SystemMesBuffer, blocks[systemMesBuffer().used][0]).address;
         copyBlock(text, 0x251c10 /* "meswin/system" */, 64, 16);
         int languageCode = w.languageCode;
         if (languageCode > 0)
@@ -332,7 +332,7 @@ namespace dc::game
     DC_FUNCTION(0x1607e0, "CreateVUData__6CWaterFPUiP10RenderInfo", int, CWater_CreateVUData, (Pointer<CWater> self, Pointer<int> visualVuData, int a2))
     {
         Frame<0x20180> frame;
-        Pointer<uint32_t> values4(frame + 0x0);
+        Pointer<Float> values4(frame + 0x0);
         Pointer<uint32_t> values5(frame + 0x80);
         Pointer<uint32_t> values6(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
@@ -348,7 +348,7 @@ namespace dc::game
             Float f2 = Float(int((uint32_t(red) >> 1) | (red & 1)));
             f = f2 + f2;
         }
-        values4[28] = f.bits;
+        values4[28] = f;
         int green = self->green;
         Float f2;
         if (green >= 0)
@@ -358,7 +358,7 @@ namespace dc::game
             Float f3 = Float(int((uint32_t(green) >> 1) | (green & 1)));
             f2 = f3 + f3;
         }
-        values4[29] = f2.bits;
+        values4[29] = f2;
         int blue = self->blue;
         Float f3;
         if (blue >= 0)
@@ -368,7 +368,7 @@ namespace dc::game
             Float f4 = Float(int((uint32_t(blue) >> 1) | (blue & 1)));
             f3 = f4 + f4;
         }
-        values4[30] = f3.bits;
+        values4[30] = f3;
         int alpha = self->alpha;
         Float f4;
         if (alpha >= 0)
@@ -378,16 +378,16 @@ namespace dc::game
             Float f5 = Float(int((uint32_t(alpha) >> 1) | (alpha & 1)));
             f4 = f5 + f5;
         }
-        values4[31] = f4.bits;
+        values4[31] = f4;
         copyBytes(values5, 0x2668c0, 80);
-        self->visualVuData = visualVuData;
-        CFrame_GetLWMatrix(self.address + 176, lWMatrix);
+        self->visual.vuData = visualVuData;
+        CFrame_GetLWMatrix(AddressOf(self, frame), lWMatrix);
         sceVu0MulMatrix(matrix, a2 + 208, lWMatrix);
         for (int i = 0; turn(i < 3); i++)
         {
-            Float f5 = asFloat(*Pointer<uint32_t>(i * 4 + self.address + 32));
-            values6[i] = ((asFloat(*AddressOf(self, gap02C[i * 4 + 4]).as<uint32_t>()) - f5) / Float(self->rows - 1)).bits;
-            values6[i + 4] = ((asFloat(*AddressOf(self, gap02C[i * 4 + 20]).as<uint32_t>()) - f5) / Float(self->columns - 1)).bits;
+            Float f5 = AddressOf(self, corners[0]).as<Float>()[i];
+            values6[i] = ((AddressOf(self, corners[1]).as<Float>()[i] - f5) / Float(self->rows - 1)).bits;
+            values6[i + 4] = ((AddressOf(self, corners[2]).as<Float>()[i] - f5) / Float(self->columns - 1)).bits;
         }
         vector->w = 0.0f;
         values6[3] = 0;
@@ -398,11 +398,11 @@ namespace dc::game
         vector2->w = 1.0f;
         int rows = 0;
         Float f5 = 0.0f;
-        while (turn(rows < self->rows))
+        for (; turn(rows < self->rows); rows++, f5 += 1.0f)
         {
-            vector2->x = self->cornerX + f5 * asFloat(values6[0]);
-            vector2->y = self->cornerY + f5 * asFloat(values6[1]);
-            vector2->z = self->cornerZ + f5 * asFloat(values6[2]);
+            vector2->x = self->corners[0].x + f5 * asFloat(values6[0]);
+            vector2->y = self->corners[0].y + f5 * asFloat(values6[1]);
+            vector2->z = self->corners[0].z + f5 * asFloat(values6[2]);
             int columns = self->columns;
             Pointer<Float> values = self->heights + rows * columns;
             Pointer<Float> values2(values.address - (columns << 2));
@@ -423,8 +423,6 @@ namespace dc::game
                 values++;
                 values2++;
             }
-            rows++;
-            f5 += 1.0f;
         }
         Pointer<CTexture> texture = CTextureManager_GetTexture(TexManager, CTextureManager_GetTextureHandle(TexManager, 0x29a0b8 /* "work" */, -1));
         *Pointer<uint64_t>(frame + 0x68) = texture->tex0;
@@ -441,8 +439,8 @@ namespace dc::game
         {
             if (i >= self->rows - 1)
             {
-                self->visualVuDataSize = setTEX0 >> 2;
-                return self->visualVuDataSize;
+                self->visual.vuDataSize = setTEX0 >> 2;
+                return self->visual.vuDataSize;
             }
             loopTurned();
             int columns = self->columns;
@@ -458,7 +456,7 @@ namespace dc::game
             int i6 = n4 + 368;
             int i7 = n3 + 0x10170;
             int i8 = n4 + 0x10170;
-            while (turn(columns > 0))
+            for (; turn(columns > 0); columns -= 27)
             {
                 int n5 = 27;
                 if (columns < 27)
@@ -520,7 +518,6 @@ namespace dc::game
                         *Pointer<Quad>(int((visualVuData + (n + 4 + n5 * 24)).address)) = *Pointer<Quad>(frame + 0xb0);
                     setTEX0 = n + 4 + n5 * 24 + 4;
                 }
-                columns -= 27;
             }
             if (self->vuDataBuilt)
                 setTEX0 += 4;

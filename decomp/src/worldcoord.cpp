@@ -164,9 +164,9 @@ namespace dc::game
             Pointer<CFrame> frames = objectHandle->frames[frame2];
             if (frames)
             {
-                *out = frames->scaleX;
-                out[1] = frames->scaleY;
-                out[2] = frames->scaleZ;
+                *out = frames->scale.x;
+                out[1] = frames->scale.y;
+                out[2] = frames->scale.z;
                 return;
             }
         }
@@ -182,7 +182,7 @@ namespace dc::game
             return;
         objAnime->type = type;
         objAnime->mode = mode;
-        objAnime->frameName = 0;
+        objAnime->frameName[0] = 0;
         sceVu0CopyVector(AddressOf(objAnime, speed[0]), a4);
         sceVu0CopyVector(AddressOf(objAnime, start[0]), a5);
         sceVu0CopyVector(AddressOf(objAnime, end[0]), a6);
@@ -508,7 +508,7 @@ namespace dc::game
     DC_FUNCTION(0x18bb80, "_GOTO_INTERIOR__FP12RS_STACKDATAi", int, _GOTO_INTERIOR, (Pointer<ScriptStackData> args, int argCount))
     {
         edEventInfo().interiorNo = GetStackInt(args);
-        strcpy(AddressOf(g_EdEventInfo, gap2B0[0]), GetStackString(args + 1));
+        strcpy(AddressOf(g_EdEventInfo, interiorName), GetStackString(args + 1));
         if (argCount >= 3)
             edEventInfo().interiorArg = GetStackInt(args + 2);
         else

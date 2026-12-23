@@ -97,11 +97,11 @@ namespace dc::game
                 Pointer<CFrame> frame2 = seq->frames[0];
                 if (frame2)
                 {
-                    sceVu0CopyVector(position, AddressOf(frame2, posX));
+                    sceVu0CopyVector(position, AddressOf(frame2, position));
                     Pointer<CFrame> frame3 = seq->frames[0];
-                    scale->x = frame3->scaleX;
-                    scale->y = frame3->scaleY;
-                    scale->z = frame3->scaleZ;
+                    scale->x = frame3->scale.x;
+                    scale->y = frame3->scale.y;
+                    scale->z = frame3->scale.z;
                     CFrame_GetRotation(seq->frames[0], out);
                     for (int frame4 = 1; turn(frame4 < 10); frame4++)
                     {
@@ -263,7 +263,7 @@ namespace dc::game
             objAnimeSeq->frames[frame2] = nullptr;
         if (objAnimeSeq->type < 0)
             return 0;
-        if (objAnimeSeq->frameName)
+        if (objAnimeSeq->frameName[0])
             objAnimeSeq->frames[0] = CFrame_SearchFrame(frames, objAnimeSeq);
         else
             objAnimeSeq->frames[frame2] = frames;
@@ -280,26 +280,19 @@ namespace dc::game
             return;
         for (int frame2 = 0; turn(frame2 < 10); frame2++)
             objAnimeSeq->frames[frame2] = nullptr;
-        int frame2 = 0;
-        for (;;)
+        for (int frame2 = 0; turn(frame2 < 4); frame2++)
         {
-            if (frame2 >= 4)
-            {
-                sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
-                return;
-            }
-            loopTurned();
             objAnimeSeq->frames[frame2] = nullptr;
             Pointer<CFrame> frames(a0[frame2]);
             if (frames)
             {
-                if (objAnimeSeq->frameName)
+                if (objAnimeSeq->frameName[0])
                     objAnimeSeq->frames[frame2] = CFrame_SearchFrame(frames, objAnimeSeq);
                 else
                     objAnimeSeq->frames[frame2] = frames;
             }
-            frame2++;
         }
+        sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
     }
 
     // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
@@ -313,27 +306,20 @@ namespace dc::game
             n = 10;
         for (int frame3 = 0; turn(frame3 < 10); frame3++)
             objAnimeSeq->frames[frame3] = nullptr;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < n); i++)
         {
-            if (i >= n)
-            {
-                sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
-                return;
-            }
-            loopTurned();
             Pointer<CFrame> frames(a0[i]);
             if (frames)
             {
-                if (objAnimeSeq->frameName)
+                if (objAnimeSeq->frameName[0])
                     objAnimeSeq->frames[frame2] = CFrame_SearchFrame(frames, objAnimeSeq);
                 else
                     objAnimeSeq->frames[frame2] = frames;
                 if (objAnimeSeq->frames[frame2])
                     frame2++;
             }
-            i++;
         }
+        sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
     }
 
     // InitObjAnime(CFrame **, int, EPARTS_FUNC_DATA *, OBJ_ANIME_SEQ *): it calls fptosi, strcpy, sceVu0CopyVector,

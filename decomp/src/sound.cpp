@@ -403,13 +403,13 @@ namespace dc::game
         CScriptInterpreter_construct(bytes);
         CScriptInterpreter_SetScript(bytes, text, size);
         CScriptInterpreter_SetTAG(bytes, Command_3, 2);
-        do
+        for (;; loopTurned())
         {
             int nextTAG = CScriptInterpreter_GetNextTAG(bytes);
             if (nextTAG < 0)
                 return;
             callAt<void>(CommandExe_6[nextTAG], bytes2);
-        } while (turn(true));
+        }
     }
 
     // The sound info's tags: each copies its two values (the words its arguments point at) to the info.

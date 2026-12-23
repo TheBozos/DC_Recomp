@@ -200,7 +200,7 @@ namespace dc::game
         CCamera_Stay(self);
         if (!self->following)
             return;
-        sceVu0CopyVector(AddressOf(self, followX), AddressOf(self, gap000[656]));
+        sceVu0CopyVector(AddressOf(self, follow), AddressOf(self, nextTarget));
         self->angleTarget = self->angle;
     }
 
@@ -332,7 +332,7 @@ namespace dc::game
         Pointer<MdtHeader> mdtData = self->mdtData;
         if (!mdtData)
             return 0;
-        if (uint32_t(a1) >= *Pointer<uint32_t>(mdtData.address + mdtData->polygonOffset + 20))
+        if (uint32_t(a1) >= Pointer<MdtTriangles>(mdtData.address + mdtData->polygonOffset)->count)
             return 0;
         return 1;
     }
@@ -363,15 +363,15 @@ namespace dc::game
         vector2->y = 0.0f;
         q->y = 1.0f;
         Pointer<MdtHeader> mdtData = self->mdtData;
-        int vertexOffset = mdtData->vertexOffset;
-        int polygonOffset = mdtData->polygonOffset;
-        Pointer<int> words(mdtData.address + polygonOffset + 24);
-        for (int i = 0; turn(uint32_t(i) < *Pointer<uint32_t>(mdtData.address + polygonOffset + 20)); i++)
+        Pointer<FVector> vertices(mdtData.address + mdtData->vertexOffset);
+        Pointer<MdtTriangles> triangles(mdtData.address + mdtData->polygonOffset);
+        Pointer<MdtTriangle> triangle = AddressOf(triangles, first);
+        for (int i = 0; turn(uint32_t(i) < triangles->count); i++)
         {
-            *a = *Pointer<FVector>(mdtData.address + vertexOffset + (*words << 4));
-            *b = *Pointer<FVector>(mdtData.address + vertexOffset + (words[1] << 4));
-            *c = *Pointer<FVector>(mdtData.address + vertexOffset + (words[2] << 4));
-            words += 5;
+            *a = vertices[triangle->corners[0]];
+            *b = vertices[triangle->corners[1]];
+            *c = vertices[triangle->corners[2]];
+            triangle++;
             vu_maxmin3(vector3, vector4, a, b, c);
             Float x2 = vector->x;
             if (x2 >= vector4->x && x2 <= vector3->x)
@@ -408,16 +408,15 @@ namespace dc::game
                 Float angleTarget = self->angleTarget;
                 self->angle = angleTarget;
                 Float sinf2 = sinf(angleTarget);
-                Float x = self->followX + self->distance * sinf2;
+                Float x = self->follow.x + self->distance * sinf2;
                 Float cosf2 = cosf(self->angle);
-                CCamera_SetNextPos(self, 0, x, self->followY + self->height, self->followZ + self->distance * cosf2);
-                CCamera_SetNextRef(self, 0, self->followX, self->followY, self->followZ);
+                CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosf2);
+                CCamera_SetNextRef(self, 0, self->follow.x, self->follow.y, self->follow.z);
             }
             CCamera_Step(self, a1);
             return;
         }
-        uint64_t fptodp2 = fptodp(self->angleTarget);
-        if (game_dpfgt(fptodp2, 0x401921fb54442d18))
+        if (Double(self->angleTarget) > 6.283185307179586)
             self->angleTarget -= 6.2831855f;
         Float angleTarget = self->angleTarget;
         if (angleTarget < 0.0f)
@@ -433,10 +432,10 @@ namespace dc::game
                 if (self->speed < 1.1f)
                     self->angle = self->angleTarget;
                 Float sinf2 = sinf(self->angle);
-                Float x = self->followX + self->distance * sinf2;
+                Float x = self->follow.x + self->distance * sinf2;
                 Float cosf2 = cosf(self->angle);
-                CCamera_SetNextPos(self, 0, x, self->followY + self->height, self->followZ + self->distance * cosf2);
-                CCamera_SetNextRef(self, 0, self->followX, self->followY, self->followZ);
+                CCamera_SetNextPos(self, 0, x, self->follow.y + self->height, self->follow.z + self->distance * cosf2);
+                CCamera_SetNextRef(self, 0, self->follow.x, self->follow.y, self->follow.z);
             }
             CCamera_Step(self, 1);
         }
@@ -449,9 +448,9 @@ namespace dc::game
     // CCameraFollow::SetFollow(float, float, float): a leaf (no calls).
     DC_FUNCTION(0x124ae0, "SetFollow__13CCameraFollowFfff", void, CCameraFollow_SetFollow, (Pointer<CCameraFollow> self, Float followX, Float followY, Float followZ))
     {
-        self->followX = followX;
-        self->followY = followY;
-        self->followZ = followZ;
+        self->follow.x = followX;
+        self->follow.y = followY;
+        self->follow.z = followZ;
     }
 
     // CCamera::CCamera(float): it calls CFrame::CFrame.
@@ -483,10 +482,10 @@ namespace dc::game
     // CCameraFollow::__as(const CCameraFollow &): a leaf (no calls).
     DC_FUNCTION(0x124aa0, "__as__13CCameraFollowFRC13CCameraFollow", void, CCameraFollow_assign, (Pointer<CCameraFollow> self, Pointer<CCameraFollow> cameraFollow))
     {
-        self->followX = cameraFollow->followX;
-        self->followY = cameraFollow->followY;
-        self->followZ = cameraFollow->followZ;
-        self->followW = cameraFollow->followW;
+        self->follow.x = cameraFollow->follow.x;
+        self->follow.y = cameraFollow->follow.y;
+        self->follow.z = cameraFollow->follow.z;
+        self->follow.w = cameraFollow->follow.w;
         self->distance = cameraFollow->distance;
         self->height = cameraFollow->height;
     }
@@ -496,9 +495,9 @@ namespace dc::game
     {
         CCamera_construct(self, speed2);
         self->vtable = CCameraFollowVtable.address;
-        self->followX = 0.0f;
-        self->followY = 0.0f;
-        self->followZ = 0.0f;
+        self->follow.x = 0.0f;
+        self->follow.y = 0.0f;
+        self->follow.z = 0.0f;
         self->angleTarget = angle2;
         self->angle = angle2;
         self->distance = distance;

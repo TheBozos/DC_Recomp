@@ -30,10 +30,10 @@ namespace dc::game
         Pointer<FVector> out2(frame + 0xc0);
         Pointer<FVector> out3(frame + 0xd0);
         World &w = world();
-        Float motionFrame = charaMain().motionFrame;
+        Float motionFrame = charaMain().motion.state.time;
         getFramePos(w.dunPlayerChara->rootFrame, 0x29fd80 /* "dcol0" */, pos);
         getFramePos(w.dunPlayerChara->rootFrame, 0x29fd78 /* "dcol1" */, pos2);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
@@ -69,9 +69,8 @@ namespace dc::game
         ungagaKeyPlayFrame->keys[2] = key2.bits;
         for (int key = 0; turn(key < 3); key++)
         {
-            Pointer<MotionTable> keyData = charaMain().keyData;
-            int keys = ungagaKeyPlayFrame->keys[key];
-            if (Float(keyData->motions[keys].startFrame) < motionFrame && Float(keyData->motions[keys].endFrame) > motionFrame)
+            Pointer<MotionInfo> keyData = charaMain().motion.motionInfo;
+            if (Float(keyData[ungagaKeyPlayFrame->keys[key]].startFrame) < motionFrame && Float(keyData[ungagaKeyPlayFrame->keys[key]].endFrame) > motionFrame)
                 btActStatus().gaugeGainBlock = 1;
         }
         if (motionFrame >= Float(674) && motionFrame <= 674.5f)
@@ -93,7 +92,7 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 37;
-            Float f = Float(charaMain().keyData->motions[37].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[37].endFrame);
             btActStatus().comboWindow = 1;
             if (motionFrame >= f - 1.0f && motionFrame <= f)
             {
@@ -141,7 +140,7 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 38;
-            Float f = Float(charaMain().keyData->motions[38].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[38].endFrame);
             btActStatus().comboWindow = 1;
             if (motionFrame >= f - 0.5f && motionFrame <= f)
             {
@@ -180,7 +179,7 @@ namespace dc::game
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
             btActStatus().motion = 39;
-            Float f = Float(charaMain().keyData->motions[39].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[39].endFrame);
             btActStatus().comboWindow = 1;
             if (motionFrame >= f - 1.0f && motionFrame <= f)
             {
@@ -206,7 +205,7 @@ namespace dc::game
                 if (w.dunTarget)
                     btActStatus().motion = 18;
             }
-            Float f = Float(charaMain().keyData->motions[13].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[13].endFrame);
             if (motionFrame >= f - 2.0f && motionFrame <= f)
             {
                 btActStatus().motion = 14;
@@ -253,7 +252,7 @@ namespace dc::game
         if (btActStatus().attackKind != 15)
             return;
         btActStatus().motion = 15;
-        Float f = Float(charaMain().keyData->motions[15].endFrame);
+        Float f = Float(charaMain().motion.motionInfo[15].endFrame);
         if (motionFrame < f - 2.0f)
             return;
         if (motionFrame > f)
@@ -282,7 +281,7 @@ namespace dc::game
             btActStatus().attackScale = 1.0f;
             btActStatus().effectStarted = 0;
             world().dunBattleTold = 1;
-            charaMain().motionFrame = 136.0f;
+            charaMain().motion.state.time = 136.0f;
             btActStatus().comboWindow = 0;
             btActStatus().comboQueued = 0;
             btActStatus().sinceAttack = 0;
@@ -330,12 +329,12 @@ namespace dc::game
         Pointer<FVector> vector3(frame + 0xf0);
         Pointer<FVector> vector4(frame + 0x100);
         World &w = world();
-        Float motionFrame = charaMain().motionFrame;
+        Float motionFrame = charaMain().motion.state.time;
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
         getFramePos(w.dunPlayerChara->rootFrame, 0x29fd78 /* "dcol1" */, pos);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         if (motionFrame >= Float(825) && motionFrame <= 828.0f)
         {
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 2.8f, 0.0f, 2, 2, 0, 0);
@@ -369,14 +368,14 @@ namespace dc::game
         }
         if (motionFrame >= 193.0f && motionFrame <= 196.0f)
         {
-            attack = dptoli(dpmul(litodp(attack), 0x3ff8000000000000));
+            attack = int(Double(attack) * 1.5);
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 6.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(2, 0);
             CCollisionData_SetKickBack(w.dunCollision, vector, 3.0f, 0.3f, 2);
         }
         if (motionFrame >= 720.0f && motionFrame <= Float(722))
         {
-            attack = dptoli(dpmul(litodp(attack), 0x3ff8000000000000));
+            attack = int(Double(attack) * 1.5);
             CCollisionData_Set(w.dunCollision, pos, attack, 1, 12.0f, 0.0f, 2, 2, 0, 0);
             basic_damage(3, 0);
             CCollisionData_SetKickBack(w.dunCollision, vector, 3.0f, 0.3f, 2);
@@ -384,9 +383,8 @@ namespace dc::game
         copyBytes(AddressOf(toanKeyPlayFrame, keys[0]), 0x2965c0 /* "%" */, 16);
         for (int key = 0; turn(key < 4); key++)
         {
-            Pointer<MotionTable> keyData = charaMain().keyData;
-            int keys = toanKeyPlayFrame->keys[key];
-            if (Float(keyData->motions[keys].startFrame) < motionFrame && Float(keyData->motions[keys].endFrame) > motionFrame)
+            Pointer<MotionInfo> keyData = charaMain().motion.motionInfo;
+            if (Float(keyData[toanKeyPlayFrame->keys[key]].startFrame) < motionFrame && Float(keyData[toanKeyPlayFrame->keys[key]].endFrame) > motionFrame)
                 btActStatus().gaugeGainBlock = 1;
         }
         sound_play(Float(825), 825.3f, motionFrame, 400);
@@ -416,7 +414,7 @@ namespace dc::game
             btActStatus().motion = 36;
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
-            Float f = Float(charaMain().keyData->motions[36].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[36].endFrame);
             if (motionFrame >= 824.0f && motionFrame <= Float(825))
                 CWeaponEffect_Set(g_CWeaponFx, 8, 32.0f, 64.0f);
             btActStatus().comboWindow = 1;
@@ -465,7 +463,7 @@ namespace dc::game
                 CFrame_SetRotation(charaMain().rootFrame, 0.0f, unitRotation2, 0.0f);
             }
             btActStatus().motion = 37;
-            Float f = Float(charaMain().keyData->motions[37].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[37].endFrame);
             if (motionFrame >= 832.0f && motionFrame <= Float(833))
                 CWeaponEffect_Set(g_CWeaponFx, 10, 32.0f, 32.0f);
             btActStatus().comboWindow = 1;
@@ -506,7 +504,7 @@ namespace dc::game
                 CFrame_SetRotation(charaMain().rootFrame, 0.0f, unitRotation2, 0.0f);
             }
             btActStatus().motion = 38;
-            Float f = Float(charaMain().keyData->motions[38].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[38].endFrame);
             if (motionFrame >= Float(841) && motionFrame <= 841.5f)
                 CWeaponEffect_Set(g_CWeaponFx, 8, 32.0f, 64.0f);
             btActStatus().comboWindow = 1;
@@ -547,7 +545,7 @@ namespace dc::game
                 CFrame_SetRotation(charaMain().rootFrame, 0.0f, unitRotation2, 0.0f);
             }
             btActStatus().motion = 39;
-            Float f = Float(charaMain().keyData->motions[39].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[39].endFrame);
             if (motionFrame >= Float(849) && motionFrame <= 849.5f)
                 CWeaponEffect_Set(g_CWeaponFx, 10, 32.0f, 32.0f);
             btActStatus().comboWindow = 1;
@@ -589,7 +587,7 @@ namespace dc::game
             btActStatus().motion = 40;
             if (motionFrame >= Float(861) && motionFrame <= 861.5f)
                 CWeaponEffect_Set(g_CWeaponFx, 14, 24.0f, 32.0f);
-            Float f = Float(charaMain().keyData->motions[40].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[40].endFrame);
             if (motionFrame >= f - 1.0f && motionFrame <= f)
             {
                 if (w.dunTarget)
@@ -648,7 +646,7 @@ namespace dc::game
                     if (flag)
                     {
                         copyBytes(out3, 0x2965e0, 16);
-                        sceVu0CopyVector(out2, AddressOf(CharaMain, posX));
+                        sceVu0CopyVector(out2, AddressOf(CharaMain, position));
                         CSHOT_EFFECT_Set(w.dunShotEffect, out2, out3, 0, -1, 0, 0, -1);
                         CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
                         CSHOT_EFFECT_SetWepStatus(w.dunShotEffect, w.nowWeaponHave->statusFlags);
@@ -674,7 +672,7 @@ namespace dc::game
             btActStatus().attackProtect = 1;
             btActStatus().padOn = 0;
             btActStatus().motion = 24;
-            Float f = Float(charaMain().keyData->motions[24].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[24].endFrame);
             if (motionFrame >= f - 1.0f && motionFrame <= f)
             {
                 if (w.dunTarget)
@@ -695,7 +693,7 @@ namespace dc::game
             btActStatus().padOn = 0;
             if (motionFrame >= 187.0f && motionFrame < 188.0f)
             {
-                sceVu0CopyVector(vector3, AddressOf(CharaMain, posX));
+                sceVu0CopyVector(vector3, AddressOf(CharaMain, position));
                 getCharacterVector(vector4, 0.0f);
                 sceVu0ScaleVectorXYZ(vector4, vector4, 16.0f);
                 vector4->x += vector3->x;
@@ -706,14 +704,14 @@ namespace dc::game
                 btActStatus().jumpVelZ = 0.0f;
                 btActStatus().jumpVelX = 0.0f;
             }
-            Pointer<MotionTable> keyData = charaMain().keyData;
-            Float endFrame = Float(keyData->motions[15].endFrame);
+            Pointer<MotionInfo> keyData = charaMain().motion.motionInfo;
+            Float endFrame = Float(keyData[15].endFrame);
             if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 btActStatus().attackKind = 16;
                 btActStatus().motion = 16;
                 w.dunBattleTold = 1;
-                charaMain().motionFrame = Float(keyData->motions[16].startFrame);
+                charaMain().motion.state.time = Float(keyData[16].startFrame);
             }
         }
         if (btActStatus().attackKind == 16)
@@ -724,20 +722,20 @@ namespace dc::game
                 btActStatus().attackKind = 3;
                 w.dunBattleTold = 1;
                 CWeaponEffect_Set(g_CWeaponFx, 20, 16.0f, 64.0f);
-                charaMain().motionFrame = Float(charaMain().keyData->motions[3].startFrame);
+                charaMain().motion.state.time = Float(charaMain().motion.motionInfo[3].startFrame);
                 SndSePlay(422, -1, 0);
             }
         }
         if (btActStatus().attackKind == 3)
         {
             btActStatus().motion = 3;
-            Pointer<MotionTable> keyData = charaMain().keyData;
-            Float endFrame = Float(keyData->motions[3].endFrame);
+            Pointer<MotionInfo> keyData = charaMain().motion.motionInfo;
+            Float endFrame = Float(keyData[3].endFrame);
             if (motionFrame >= endFrame - 1.0f && motionFrame <= endFrame)
             {
                 btActStatus().attackKind = 25;
                 w.dunBattleTold = 1;
-                charaMain().motionFrame = Float(keyData->motions[25].startFrame);
+                charaMain().motion.state.time = Float(keyData[25].startFrame);
             }
         }
         if (btActStatus().attackKind == 25)
@@ -748,13 +746,13 @@ namespace dc::game
                 btActStatus().attackKind = 17;
                 btActStatus().jumping = 0;
                 w.dunBattleTold = 1;
-                charaMain().motionFrame = Float(charaMain().keyData->motions[17].startFrame);
+                charaMain().motion.state.time = Float(charaMain().motion.motionInfo[17].startFrame);
             }
         }
         if (btActStatus().attackKind != 17)
             return;
         btActStatus().motion = 17;
-        Float f = Float(charaMain().keyData->motions[17].endFrame);
+        Float f = Float(charaMain().motion.motionInfo[17].endFrame);
         if (motionFrame < f - 1.0f)
             return;
         if (motionFrame > f)
@@ -802,7 +800,7 @@ namespace dc::game
         btActStatus().attackScale = 1.0f;
         btActStatus().effectStarted = 0;
         w.dunBattleTold = 1;
-        charaMain().motionFrame = 136.0f;
+        charaMain().motion.state.time = 136.0f;
         btActStatus().comboWindow = 0;
         btActStatus().comboQueued = 0;
         btActStatus().sinceAttack = 0;
@@ -826,7 +824,7 @@ namespace dc::game
         btActStatus().gauge = 0.0f;
         btActStatus().effectStarted = 0;
         world().dunBattleTold = 1;
-        charaMain().motionFrame = 136.0f;
+        charaMain().motion.state.time = 136.0f;
         btActStatus().comboWindow = 0;
         btActStatus().comboQueued = 0;
         btActStatus().sinceAttack = 0;
@@ -846,13 +844,13 @@ namespace dc::game
         Pointer<FMatrix> matrix(frame + 0x90);
         Pointer<FVector> rotation(frame + 0xd0);
         World &w = world();
-        Float motionFrame = charaMain().motionFrame;
+        Float motionFrame = charaMain().motion.state.time;
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
         copyBytes(out, 0x296610, 16);
         getFramePos(w.dunPlayerChara->rootFrame, 0x29fd80 /* "dcol0" */, out2);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+        sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         if (motionFrame >= 99.0f && motionFrame <= 102.0f)
         {
             CCollisionData_Set(w.dunCollision, out2, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
@@ -861,12 +859,10 @@ namespace dc::game
         }
         if (motionFrame >= 462.0f && motionFrame <= 482.0f)
         {
-            attack = dptoli(dpmul(litodp(attack), 0x3ff8000000000000));
+            attack = int(Double(attack) * 1.5);
             CCollisionData_Set(w.dunCollision, out2, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
-            Pointer<CCollisionData> dunCollision = w.dunCollision;
-            dunCollision->entries[dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-            Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-            dunCollision2->entries[dunCollision2->lastSet].word6C = w.nowWeaponHave->statusFlags;
+            w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+            w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
             Pointer<CCollisionData> dunCollision3 = w.dunCollision;
             int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
             dunCollision3->entries[dunCollision3->lastSet].attribute = weaponElementAttr;
@@ -920,7 +916,7 @@ namespace dc::game
             btActStatus().motion = 36;
             if (!CGamePad_On(GamePad, w.dunActionButton))
                 btActStatus().buttonReleased = 1;
-            Float f = Float(charaMain().keyData->motions[36].endFrame);
+            Float f = Float(charaMain().motion.motionInfo[36].endFrame);
             btActStatus().comboWindow = 1;
             if (motionFrame >= 95.0f && motionFrame <= 95.5f && !btActStatus().buttonReleased)
             {
@@ -987,7 +983,7 @@ namespace dc::game
         if (btActStatus().attackKind != 14)
             return;
         btActStatus().motion = 14;
-        Float f = Float(charaMain().keyData->motions[14].endFrame);
+        Float f = Float(charaMain().motion.motionInfo[14].endFrame);
         if (motionFrame < f - 1.0f)
             return;
         if (motionFrame > f)
@@ -1008,10 +1004,8 @@ namespace dc::game
     DC_FUNCTION(0x241370, "basic_damage__Fii", void, basic_damage, (int tagId, int tagKind))
     {
         World &w = world();
-        Pointer<CCollisionData> dunCollision = w.dunCollision;
-        dunCollision->entries[dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-        Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-        dunCollision2->entries[dunCollision2->lastSet].word6C = w.nowWeaponHave->statusFlags;
+        w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+        w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
         Pointer<CCollisionData> dunCollision3 = w.dunCollision;
         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
         dunCollision3->entries[dunCollision3->lastSet].attribute = weaponElementAttr;

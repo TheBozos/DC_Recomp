@@ -20,11 +20,11 @@ namespace dc::game
     // built at a buffer.
     DC_FUNCTION(0x1360e0, "DrawVu1__13CVisualMDTVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu1, (Pointer<CVisualMDTVu1> self, Pointer<int> current, Pointer<FMatrix> matrix, int mgRenderInfo2, int a4, int a5, int a6, int a7))
     {
-        self->vuData = *Pointer<uint32_t>((*DBuffID << 2) + self.address + 40);
+        self->vuData = AddressOf(self, vuData0)[*DBuffID];
         if (self->allocEachDraw)
             self->vuData = CDataAlloc2_1_Alloc64(*ActiveData, self->vuDataSize).address;
         int drawVu = CVisualVu1_DrawVu12(self, current, matrix, mgRenderInfo2, a4, a5, a6, a7);
-        self->vuData = *Pointer<uint32_t>((*DBuffID << 2) + self.address + 40);
+        self->vuData = AddressOf(self, vuData0)[*DBuffID];
         return drawVu;
     }
 
@@ -32,7 +32,7 @@ namespace dc::game
     // built in a VIF1 packet.
     DC_FUNCTION(0x136200, "DrawVu1__13CVisualMDTVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu12, (Pointer<CVisualMDTVu1> self, int vif1Packet, Pointer<FMatrix> matrix, int mgRenderInfo2, int a4, int a5, int a6, int a7))
     {
-        self->vuData = *Pointer<uint32_t>((*DBuffID << 2) + self.address + 40);
+        self->vuData = AddressOf(self, vuData0)[*DBuffID];
         return CVisualVu1_DrawVu1(self, vif1Packet, matrix, mgRenderInfo2, a4, a5, a6, a7);
     }
 
@@ -92,7 +92,7 @@ namespace dc::game
         int mdtData = self->mdtData.address;
         if (!mdtData)
             return 0;
-        return CVisualVu1_CreateVUdataFromMDTRemake(self, *Pointer<uint32_t>((*DBuffID << 2) + self.address + 40), mdtData, 1);
+        return CVisualVu1_CreateVUdataFromMDTRemake(self, AddressOf(self, vuData0)[*DBuffID], mdtData, 1);
     }
 
     // CVisualShadow::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
@@ -126,7 +126,7 @@ namespace dc::game
         int mdtData = self->mdtData;
         if (!mdtData)
             return 0;
-        return CVisualShadow_CreateVUdataShadow(self, *Pointer<uint32_t>((*DBuffID << 2) + self.address + 40), mdtData);
+        return CVisualShadow_CreateVUdataShadow(self, AddressOf(self, vuBuffer0)[*DBuffID], mdtData);
     }
 
     // CVisualShadow::CreateVUdataShadowCLIP(unsigned int *, unsigned int *, RenderInfo *, float (*)[4]): it calls
@@ -174,16 +174,16 @@ namespace dc::game
             vuDataSize = 0;
         else
         {
-            *vector2 = {mgRenderInfo2->lightDir00, mgRenderInfo2->lightDir10, mgRenderInfo2->lightDir20, 0.0f};
+            *vector2 = {mgRenderInfo2->lightDirs.m00, mgRenderInfo2->lightDirs.m10, mgRenderInfo2->lightDirs.m20, 0.0f};
             sceVu0TransposeMatrix(matrix6, matrix);
             sceVu0ApplyMatrix(vector, matrix6, vector2);
-            MulMatrix(matrix7, AddressOf(mgRenderInfo2, gap004[12]), matrix);
-            sceVu0ApplyMatrix(direction, AddressOf(mgRenderInfo2, gap004[12]), vector2);
-            MulMatrix(matrix5, AddressOf(mgRenderInfo2, gap230[0]), matrix7);
+            MulMatrix(matrix7, AddressOf(mgRenderInfo2, viewMatrix), matrix);
+            sceVu0ApplyMatrix(direction, AddressOf(mgRenderInfo2, viewMatrix), vector2);
+            MulMatrix(matrix5, AddressOf(mgRenderInfo2, clipMatrix), matrix7);
             sceVu0Normalize(direction, direction);
-            sceVu0CopyVector(vector3, AddressOf(mgRenderInfo2, gap2B0[0]));
-            sceVu0CopyVector(vector4, AddressOf(mgRenderInfo2, gap2B0[16]));
-            *direction2 = {mgRenderInfo2->lightDir00, mgRenderInfo2->lightDir10, mgRenderInfo2->lightDir20, 0.0f};
+            sceVu0CopyVector(vector3, AddressOf(mgRenderInfo2, shadowPoint));
+            sceVu0CopyVector(vector4, AddressOf(mgRenderInfo2, shadowNormal));
+            *direction2 = {mgRenderInfo2->lightDirs.m00, mgRenderInfo2->lightDirs.m10, mgRenderInfo2->lightDirs.m20, 0.0f};
             Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector4, vector3);
             if (0.0f == sceVu0InnerProduct2)
             {
@@ -199,9 +199,9 @@ namespace dc::game
             sceVu0Normalize(direction2, direction2);
             sceVu0DropShadowMatrix(matrix4, direction2, 0, x, y, z);
             MulMatrix(matrix4, matrix4, matrix);
-            MulMatrix(matrix8, AddressOf(mgRenderInfo2, gap004[12]), matrix4);
-            MulMatrix(matrix4, AddressOf(mgRenderInfo2, gap230[0]), matrix8);
-            MulMatrix(matrix2, AddressOf(mgRenderInfo2, gap004[12]), matrix);
+            MulMatrix(matrix8, AddressOf(mgRenderInfo2, viewMatrix), matrix4);
+            MulMatrix(matrix4, AddressOf(mgRenderInfo2, clipMatrix), matrix8);
+            MulMatrix(matrix2, AddressOf(mgRenderInfo2, viewMatrix), matrix);
             copyBytes(vector5, 0x250ef0, 32);
             vector6->z = mgRenderInfo2->nearDist;
             Float sceVu0InnerProduct3 = 1.0f / sceVu0InnerProduct(vector5, vector6);
@@ -210,7 +210,7 @@ namespace dc::game
             Float z2 = vector5->z * sceVu0InnerProduct3;
             sceVu0Normalize(direction3, direction);
             sceVu0DropShadowMatrix(matrix3, direction3, 0, x2, y2, z2);
-            sceVu0CopyMatrix(matrix2, AddressOf(mgRenderInfo2, gap230[0]));
+            sceVu0CopyMatrix(matrix2, AddressOf(mgRenderInfo2, clipMatrix));
             uint32_t n = 1;
             int i = 0;
             copyBytes(values, 0x250f10, 16);
@@ -277,8 +277,7 @@ namespace dc::game
                         int n10 = i + 12;
                         int i3 = int((vuData + n10).address);
                         int i4 = 0;
-                        uint32_t n11 = 0;
-                        while (turn(int(n11) < 12 && int(n9) < int(n7)))
+                        for (uint32_t n11 = 0; turn(int(n11) < 12 && int(n9) < int(n7)); n11++, n9 += 3, words += 9)
                         {
                             int n12 = *words;
                             int n13 = words[3];
@@ -346,9 +345,6 @@ namespace dc::game
                                     i3 += 176;
                                 }
                             }
-                            n11++;
-                            n9 += 3;
-                            words += 9;
                         }
                         if (i4 > 0)
                         {
@@ -421,15 +417,8 @@ namespace dc::game
         uint32_t n10 = model.address + model[14];
         Pointer<int> words(model.address + n2 + 16);
         uint32_t n11 = *Pointer<uint32_t>(model.address + n2 + 8);
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < int(n11)); i2++)
         {
-            if (i2 >= int(n11))
-            {
-                self->vuDataSize = i >> 2;
-                return self->vuDataSize;
-            }
-            loopTurned();
             int i3 = words[1];
             uint32_t n12 = *words;
             int n13 = words[2];
@@ -447,7 +436,7 @@ namespace dc::game
             if (n8)
                 n15 = 33;
             int flag = 0;
-            while (turn(i3 > 0))
+            for (; turn(i3 > 0); i3 -= n15)
             {
                 int n16 = n15;
                 if (i3 < n15)
@@ -487,12 +476,12 @@ namespace dc::game
                     vuData[i + 4 + setVuData * 4 + 3] = 0x17000000;
                     i = i + 4 + setVuData * 4 + 4;
                 }
-                i3 -= n15;
             }
             *(vuData + i).as<Quad>() = values[0];
             i += 4;
-            i2++;
         }
+        self->vuDataSize = i >> 2;
+        return self->vuDataSize;
     }
     DC_REPLACED(0x135aa0);
 
@@ -519,14 +508,8 @@ namespace dc::game
         uint32_t n8 = *Pointer<uint32_t>(mdtData.address + n2 + 8);
         int i2 = 0;
         int n9;
-        for (;;)
+        for (; turn(i2 < int(n8)); i2++)
         {
-            if (i2 >= int(n8))
-            {
-                self->vuDataSize = i >> 2;
-                return self->vuDataSize;
-            }
-            loopTurned();
             int i3 = words[1];
             uint32_t n10 = *words;
             int n11 = words[2];
@@ -540,7 +523,7 @@ namespace dc::game
             int n13 = 54;
             if (n5)
                 n13 = 33;
-            while (turn(i3 > 0))
+            for (; turn(i3 > 0); i3 -= n13)
             {
                 int n14 = n13;
                 if (i3 < n13)
@@ -579,11 +562,11 @@ namespace dc::game
                 }
                 n = n + n9;
                 i = n15 + (n9 << 2) + 4;
-                i3 -= n13;
             }
             i += 4;
-            i2++;
         }
+        self->vuDataSize = i >> 2;
+        return self->vuDataSize;
     }
     DC_REPLACED(0x135e50);
 
@@ -627,15 +610,8 @@ namespace dc::game
         int n2 = model[4];
         Pointer<int> words(model.address + n + 16);
         int n3 = *Pointer<uint32_t>(model.address + n + 8);
-        int i2 = 0;
-        for (;;)
+        for (int i2 = 0; turn(i2 < n3); i2++)
         {
-            if (i2 >= n3)
-            {
-                self->vuDataSize = i >> 2;
-                return self->vuDataSize;
-            }
-            loopTurned();
             int n4 = words[1];
             words += 3;
             int flag2 = 0;
@@ -654,7 +630,7 @@ namespace dc::game
                 Pointer<int> words2 = words;
                 int i4 = int((vuData + (i + 8)).address);
                 int i5 = 0;
-                while (turn(i5 < 10 && i3 < n4))
+                for (; turn(i5 < 10 && i3 < n4); words2 += 9, i5++, i3 += 3)
                 {
                     *Pointer<Quad>(i4) = values2[0];
                     *Pointer<Quad>(i4 + 16) = values2[0];
@@ -663,9 +639,6 @@ namespace dc::game
                     *Pointer<Quad>(i4 + 64) = *Pointer<Quad>(model.address + n2 + (words2[3] << 4));
                     *Pointer<Quad>(i4 + 80) = *Pointer<Quad>(model.address + n2 + (words2[6] << 4));
                     i4 += 96;
-                    words2 += 9;
-                    i5++;
-                    i3 += 3;
                 }
                 words = words + i5 * 9;
                 vuData[i + 4] |= i5;
@@ -696,8 +669,9 @@ namespace dc::game
             }
             *(vuData + i).as<Quad>() = values[0];
             i += 4;
-            i2++;
         }
+        self->vuDataSize = i >> 2;
+        return self->vuDataSize;
     }
     DC_REPLACED(0x136530);
 }

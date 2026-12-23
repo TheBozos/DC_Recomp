@@ -137,7 +137,7 @@ namespace dc::game
         read_pad(AddressOf(self, pads[1]), 1, 0);
         for (int i = 0; turn(i < 2); i++)
         {
-            int menuMode = Pointer<CGamePad>(i * 4 + self.address)->menuMode;
+            int menuMode = AddressOf(self, menuMode)[i];
             if (menuMode < 0)
                 menuMode = 0;
             if (menuMode > 0)
@@ -233,7 +233,7 @@ namespace dc::game
                 self->pads[repeat].motors[motor] = 0;
                 self->pads[repeat].motorTimers[repeat] = 0;
             }
-            Pointer<CGamePad>(repeat * 4 + self.address)->menuMode = 0;
+            AddressOf(self, menuMode)[repeat] = 0;
             self->repeats[repeat].mask = 0;
             self->repeats[repeat].repeating = 0;
             for (int count2 = 0; turn(count2 < 32); count2++)
@@ -610,14 +610,14 @@ namespace dc::game
     DC_FUNCTION(0x12c700, "MGInitVSyncCallBack__FPFi_i", void, MGInitVSyncCallBack, (int vsyncCallback))
     {
         World &w = world();
-        do
+        for (;; loopTurned())
         {
             if (!w.vsyncCallbackActive)
             {
                 w.vsyncCallback = vsyncCallback;
                 return;
             }
-        } while (turn(true));
+        }
     }
     DC_WAITS(0x12c700);
 
@@ -664,7 +664,7 @@ namespace dc::game
             status->actAlign0 = 0;
             status->actAlign1 = 1;
             for (int i = 2; turn(i < 6); i++)
-                *Pointer<uint8_t>(i + status.address + 46) = 255;
+                AddressOf(status, actAlign0)[i] = 255;
             if (scePadSetActAlign(port, slot, int(AddressOf(status, actAlign0).address)))
                 status->phase++;
             break;
@@ -775,15 +775,8 @@ namespace dc::game
     // CGamePad::Step(): it calls scePadSetActDirect.
     DC_FUNCTION(0x12b140, "Step__8CGamePadFv", void, CGamePad_Step, (Pointer<CGamePad> self))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 2); i++)
         {
-            if (i >= 2)
-            {
-                scePadSetActDirect(0, 0, int(AddressOf(self, pads[0].motors[0]).address));
-                return;
-            }
-            loopTurned();
             if (!self->vibration)
             {
                 self->pads[i].motors[0] = 0;
@@ -803,8 +796,8 @@ namespace dc::game
                 self->pads[i].motorTimers[1] = 0;
                 self->pads[i].motors[1] = 0;
             }
-            i++;
         }
+        scePadSetActDirect(0, 0, int(AddressOf(self, pads[0].motors[0]).address));
     }
     DC_REPLACED(0x12b140);
 
@@ -939,8 +932,8 @@ namespace dc::game
             }
             sceOpen2 = sceOpen(bytes3, 1538);
         }
-        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap000[96]), 2048, 2048, 0);
-        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap104[76]), 2048, 2048, 0);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, drawEnv0), 2048, 2048, 0);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, drawEnv1), 2048, 2048, 0);
         FlushCache();
         sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
@@ -962,8 +955,8 @@ namespace dc::game
         else
             sceGsExecStoreImage(gs_simage, 0x2300000);
         sceGsSyncPath(0);
-        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap000[96]), 2048, 2048, 1);
-        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap104[76]), 2048, 2048, 1);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, drawEnv0), 2048, 2048, 1);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, drawEnv1), 2048, 2048, 1);
         FlushCache();
         sceGsSyncPath(0);
         sceGsSwapDBuff(g_mgDBuff, *DBuffID);

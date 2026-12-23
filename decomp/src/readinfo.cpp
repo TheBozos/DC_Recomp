@@ -207,7 +207,7 @@ namespace dc::game
         if (infoMotion > 0)
         {
             Pointer<CCharacter> infoChara2 = w.infoChara;
-            infoChara2->motionTypes[infoMotion] = AddressOf(infoChara2, gap420[infoMotion * 128]).as<MotionSlot>();
+            infoChara2->motionTypes[infoMotion] = AddressOf(infoChara2, motions[infoMotion]);
         }
         Pointer<MotionSlot> motionTypes = w.infoChara->motionTypes[w.infoMotion];
         memset(motionTypes, 0, 128);
@@ -260,7 +260,7 @@ namespace dc::game
         if (infoMotion >= 8)
             return;
         if (infoMotion > 0)
-            infoChara->shadowMotionTypes[infoMotion] = AddressOf(infoChara, gap420[infoMotion * 128 + 1024]).as<MotionSlot>();
+            infoChara->shadowMotionTypes[infoMotion] = AddressOf(infoChara, shadowMotions[infoMotion]);
         Pointer<MotionSlot> shadowMotionTypes = w.infoChara->shadowMotionTypes[w.infoMotion];
         memset(shadowMotionTypes, 0, 128);
         w.infoShadowMotion = 1;
@@ -554,7 +554,7 @@ namespace dc::game
             int i3 = 0;
             if (!SkipSpace(inputText))
                 return 0;
-            do
+            for (;; loopTurned())
             {
                 int pos = inputText->pos;
                 int token = *Pointer<uint8_t>(inputText->text + pos);
@@ -563,10 +563,10 @@ namespace dc::game
                     return 0;
                 if (token == 44 || !CheckChar(int8_t(token)))
                     break;
-                Pointer<InfoGetArgFrame>(i3 + bytes.address)->token[0] = token;
+                infoGetArgFrame->token[i3] = token;
                 i3++;
-            } while (turn(true));
-            Pointer<InfoGetArgFrame>(i3 + bytes.address)->token[0] = 0;
+            }
+            infoGetArgFrame->token[i3] = 0;
             int n2 = a1[i2];
             if (n2 != 2)
             {
@@ -577,7 +577,7 @@ namespace dc::game
                         return -1;
                     if (infoGetArgFrame->token[0] != 34)
                         return -1;
-                    do
+                    for (;; loopTurned())
                     {
                         int token = infoGetArgFrame->token[i4];
                         if (token == 34)
@@ -585,7 +585,7 @@ namespace dc::game
                         if (!token)
                             return -1;
                         i4++;
-                    } while (turn(true));
+                    }
                     infoGetArgFrame->token[i4] = 0;
                     strcpy(args[i2], AddressOf(infoGetArgFrame, token[1]));
                 }
@@ -594,7 +594,7 @@ namespace dc::game
                     int i5 = 0;
                     for (;;)
                     {
-                        int token = Pointer<InfoGetArgFrame>(i5 + bytes.address)->token[0];
+                        int token = infoGetArgFrame->token[i5];
                         if (!token)
                             break;
                         loopTurned();
@@ -612,7 +612,7 @@ namespace dc::game
                 int i4 = 0;
                 for (;;)
                 {
-                    int token = Pointer<InfoGetArgFrame>(i4 + bytes.address)->token[0];
+                    int token = infoGetArgFrame->token[i4];
                     if (!token)
                         break;
                     loopTurned();
@@ -621,8 +621,8 @@ namespace dc::game
                         return -1;
                     i4++;
                 }
-                Float dptofp2 = dptofp(atof(AddressOf(infoGetArgFrame, token[0])));
-                *args[i2] = dptofp2.bits;
+                Float number = Float(atof(AddressOf(infoGetArgFrame, token[0])));
+                *args[i2] = number.bits;
             }
         }
         return 1;

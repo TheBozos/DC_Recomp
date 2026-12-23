@@ -56,7 +56,7 @@ namespace dc::game
         *bytes = 0;
         Pointer<NameTree> search_tree2 = search_tree(fileTree, text2);
         if (search_tree2)
-            return *AddressOf(search_tree2, gap000[4]).as<uint32_t>();
+            return search_tree2->dataHead;
         return 0;
     }
 
@@ -75,21 +75,18 @@ namespace dc::game
             return 0;
         Pointer<ReadBGRequest> readBGRequest = bg_read_info;
         int i = 0;
-        while (turn(i < 32))
+        for (; turn(i < 32); i++, readBGRequest++)
         {
             if (!readBGRequest->busy)
                 break;
-            i++;
-            readBGRequest++;
         }
         if (i == 32)
             return 0;
         if (dest >= 0x2000001)
         {
             printf(0x299078 /* "address error\n" */, dest, size);
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
         int i2 = dest & 63;
         if (dest < 0 && i2)
@@ -180,15 +177,15 @@ namespace dc::game
                         i2 += 16;
                         i -= strlen(text) + 1;
                         strcpy(i, text);
-                        *search_tree2.as<uint32_t>() = i;
+                        search_tree2->name = i;
                         add_tree(fileTree, search_tree2);
                     }
                     fileTree = search_tree2;
                     bytes3 = text.as<uint8_t>();
                     if (!*bytes2)
                     {
-                        *AddressOf(search_tree2, gap000[4]).as<uint32_t>() = i2;
-                        copy_data_head(*AddressOf(search_tree2, gap000[4]).as<uint32_t>(), index + fileCount * 8);
+                        search_tree2->dataHead = i2;
+                        copy_data_head(search_tree2->dataHead, index + fileCount * 8);
                         i2 += 20;
                         break;
                     }
@@ -316,28 +313,12 @@ namespace dc::game
         if (dest >= 0x2000001)
         {
             printf(0x299078 /* "address error\n" */);
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
-        int i = 0x2516a0;
-        int i2 = path.address;
-        int i3 = 8;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            Quad quad2 = *Pointer<Quad>(i + 16);
-            i += 32;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            *Pointer<Quad>(i2 + 16) = quad2;
-            i2 += 32;
-            if (i3 <= 0)
-            {
-                strcat(path, file);
-                return CDRead(path, dest, size);
-            }
-        } while (turn(true));
+        copyBlock(path, 0x2516a0, 256, 32);
+        strcat(path, file);
+        return CDRead(path, dest, size);
     }
 
     // void add_tree(NAME_TREE *, NAME_TREE *): a name added to a name tree (the pack files' headers).
@@ -349,7 +330,7 @@ namespace dc::game
             nameTree->firstChild = firstChild;
             return;
         }
-        do
+        for (;; loopTurned())
         {
             Pointer<NameTree> next = firstChild2->next;
             if (!next)
@@ -358,7 +339,7 @@ namespace dc::game
                 return;
             }
             firstChild2 = next;
-        } while (turn(true));
+        }
     }
 
     // void copy_data_head(DATA_HEADER *, DATA_HEADER_READ *): a pack file's header copied from its read form.
@@ -388,13 +369,10 @@ namespace dc::game
                 n = int((mapPartsInfo + 1).address);
             mapPartsInfo++;
         }
-        int i = 0;
-        while (turn(i < edPtsBuffer[1]))
+        for (int i = 0; turn(i < edPtsBuffer[1]); i++, words += 12)
         {
             if (!strcmp(n, words))
                 return edPtsBuffer.address + words[4];
-            i++;
-            words += 12;
         }
         return 0;
     }

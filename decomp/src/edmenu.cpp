@@ -165,15 +165,12 @@ namespace dc::game
     DC_FUNCTION(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", void, EnterPartsEffect, (Pointer<CMapParts> mapParts, int editPartFunction, Pointer<EditEffectInfo> editEffectInfo, int a3))
     {
         Pointer<EditEffectInfo> effects = editEffectInfo;
-        int i = 1;
-        while (turn(a3 >= i))
+        for (int i = 1; turn(a3 >= i); i++, effects++)
         {
             if (i == a3)
                 return;
             if (effects->kind <= 0)
                 break;
-            i++;
-            effects++;
         }
         if (!InitEditEffect2(mapParts->frames[0], editPartFunction, effects))
             return;

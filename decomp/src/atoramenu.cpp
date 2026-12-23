@@ -31,7 +31,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x0);
         World &w = world();
         menuAtoraSel().mode = mode;
-        InitPersonalBoardMode(CSaveData_GetDngStatus(w.saveDataPtr), AddressOf(g_MenuAtoraSel, gap014[0]), 2, town + 3);
+        InitPersonalBoardMode(CSaveData_GetDngStatus(w.saveDataPtr), AddressOf(g_MenuAtoraSel, board), 2, town + 3);
         menuAtoraSel().savedMesBuff = commonMenuMes2().textBuf;
         w.atoraVillageBlock = *blocks;
         w.atoraPartsBlock = blocks[1];
@@ -48,11 +48,7 @@ namespace dc::game
         atoraNameMes().glyphBuf = MesWinTexBuff_12.as<char>();
         memset(atoraNameMes().glyphBuf, 0, 256);
         atoraNameMes().maxRows = 4;
-        int n = int16_t(*Pointer<uint16_t>(0x2a2144));
-        int n2 = *Pointer<uint8_t>(0x2a2146);
-        values[18] = *Pointer<uint32_t>(0x2a2140);
-        *Pointer<uint16_t>(frame + 0x48 + 4) = n;
-        *Pointer<uint8_t>(frame + 0x48 + 6) = n2;
+        copyBytes(values + 18, 0x2a2140 /* 16, 12, 12, 12, 12, 12, 12 */, 7);
         Pointer<char> text(GetMenuLangFlag() + values.address);
         atoraNameMes().cellW = int8_t(text[72]);
         atoraNameMes().glyphWidthMode = 2;
@@ -63,9 +59,9 @@ namespace dc::game
         }
         atoraNameMes().mesId = -1;
         atoraNameMes().shiftPunct = 1;
-        w.atoraTipInfo = AddressOf(g_MenuAtoraSel, gap044[0]).as<HaveItem>();
+        w.atoraTipInfo = AddressOf(g_MenuAtoraSel, board.held);
         menuAtoraSel().choicePart = 0;
-        menuAtoraSel().row = 0;
+        menuAtoraSel().board.cursor = 0;
         menuAtoraSel().step = 1;
         menuAtoraSel().frames = 0;
         SetMenuAtraEventFlag(0);
@@ -74,22 +70,21 @@ namespace dc::game
         {
             menuAtoraSel().page = 0;
             menuAtoraSel().part = 0;
-            menuAtoraSel().row = 0;
+            menuAtoraSel().board.cursor = 0;
         }
         else
         {
             menuAtoraSel().page = menuCursor->screen[3];
-            int page = menuAtoraSel().page;
-            if (page < 0 || page >= 2)
+            if (menuAtoraSel().page < 0 || menuAtoraSel().page >= 2)
                 menuAtoraSel().page = 0;
             int cursor = menuCursor->cursor[3];
             int page2 = menuAtoraSel().page;
             if (page2 == 1)
             {
-                menuAtoraSel().row = cursor;
-                menuAtoraSel().boardScroll = menuAtoraSel().row / 5 - 2;
-                if (menuAtoraSel().boardScroll < 0)
-                    menuAtoraSel().boardScroll = 0;
+                menuAtoraSel().board.cursor = cursor;
+                menuAtoraSel().board.topRow = menuAtoraSel().board.cursor / 5 - 2;
+                if (menuAtoraSel().board.topRow < 0)
+                    menuAtoraSel().board.topRow = 0;
             }
             else if (!page2)
                 menuAtoraSel().part = cursor;
@@ -139,8 +134,7 @@ namespace dc::game
             StartReadBG();
             LoadFileBG(path, w.atoraSelectBuffer, 0);
             menuAtoraSel().half1A8 = 0;
-            int mode = menuAtoraSel().mode;
-            if ((mode == 2 || mode == 1) && menuAtoraSel().village == w.mapNo)
+            if ((menuAtoraSel().mode == 2 || menuAtoraSel().mode == 1) && menuAtoraSel().village == w.mapNo)
                 w.edPartsInfo = g_EditPartsInfo;
             else
             {
@@ -148,7 +142,7 @@ namespace dc::game
                 CEditPartsInfo_Load(w.edPartsInfo, menuAtoraSel().village, w.saveDataPtr, 1);
             }
         }
-        menuAtoraSel().tipList = Pointer<uint16_t>(CSaveData_GetElemData(w.saveDataPtr, village2));
+        menuAtoraSel().board.atoraParts = Pointer<uint16_t>(CSaveData_GetElemData(w.saveDataPtr, village2));
         int nextPartsNum = CEditPartsInfo_GetNextPartsNum(w.edPartsInfo, -1);
         AtoraTipInfoInit();
         int part = AtraBoardMaxNum(menuAtoraSel().village) - 1;
@@ -158,12 +152,12 @@ namespace dc::game
         if (!menuAtoraSel().page)
         {
             if (!atoraInfo)
-                menuAtoraSel().row = 0;
+                menuAtoraSel().board.cursor = 0;
             else
             {
-                int row = menuAtoraSel().row;
+                int row = menuAtoraSel().board.cursor;
                 if (row > 0 && atoraInfo[row * 8 + 1] < 0)
-                    menuAtoraSel().row = 0;
+                    menuAtoraSel().board.cursor = 0;
             }
         }
         menuAtoraSel().listY = fptosi(146.0f - 130.0f * Float(menuAtoraSel().part));
@@ -175,49 +169,40 @@ namespace dc::game
         else
         {
             // The cursor by the row: x 334 + 58 x (row mod 4), y 118 + 50 x (row / 4 - the top, 0..3).
-            int row = menuAtoraSel().row;
+            int row = menuAtoraSel().board.cursor;
             int i = row & 3;
             if (row < 0 && i)
                 i -= 4;
             menuAtoraSel().vibeX = Float(i * 58 + 334);
-            int n = (menuAtoraSel().row >> 2) - menuAtoraSel().boardScroll;
+            int n = (menuAtoraSel().board.cursor >> 2) - menuAtoraSel().board.topRow;
             if (n < 0)
                 n = 0;
             if (n >= 4)
                 n = 3;
-            int n2 = n * 5;
-            menuAtoraSel().vibeY = Float(n2 * 10 + 118);
+            menuAtoraSel().vibeY = Float(n * 5 * 10 + 118);
         }
         if (nextPartsNum <= 0)
             return;
         // The three parts after the chosen one: their message numbers and the y of the first.
         int atla = menuAtoraSel().part - 1;
         int y = fptosi(Float(menuAtoraSel().listY + 80) + 130.0f * Float(atla));
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 3); i++)
         {
-            if (i >= 3)
-            {
-                atoraNameMes().mesId = -1;
-                ClsMes_MakeMesWin(AtoraNameMes, 210);
-                return;
-            }
-            loopTurned();
             Pointer<int> atoraInfo2(SearchAtoraInfo(atla));
             if (!atoraInfo2)
                 AtoraNameMes->textVars[i] = 999;
             else
             {
-                int village3 = menuAtoraSel().village;
-                int n = village3 * 5;
+                int n = menuAtoraSel().village * 5;
                 AtoraNameMes->textVars[i] = *atoraInfo2 + (n * 40 + 1000);
                 atoraNameMes().lines[0].x = 134;
                 atoraNameMes().lines[0].y = y;
                 y = fptosi(Float(y) + 130.0f);
             }
             atla++;
-            i++;
         }
+        atoraNameMes().mesId = -1;
+        ClsMes_MakeMesWin(AtoraNameMes, 210);
     }
 
     // int MenuAtoraSelectKey(): the parts page's frame. Its textures entered once the read is done; then by the step
@@ -334,23 +319,22 @@ namespace dc::game
                 [[fallthrough]];
             case 0:
             {
-                int page = menuAtoraSel().page;
-                if (page == 1)
+                if (menuAtoraSel().page == 1)
                     atoraTipKey = AtoraTipKey();
-                else if (!page)
+                else if (!menuAtoraSel().page)
                     atoraTipKey = AtoraBoardKey();
                 int atoraMaxVillage = GetAtoraMaxVillage();
                 // R1 / L1 (unless a tip's part is shown): the next / previous village, 3..the last, wrapping.
-                int boardKind = menuAtoraSel().boardKind;
+                int boardKind = menuAtoraSel().board.tab;
                 if (CGamePad_Down(GamePad, 10))
                 {
                     if (w.atoraTipInfo->itemId >= 0)
                         ComMenuSePlay(2);
                     else
                     {
-                        menuAtoraSel().boardKind++;
-                        if (atoraMaxVillage < menuAtoraSel().boardKind)
-                            menuAtoraSel().boardKind = 3;
+                        menuAtoraSel().board.tab++;
+                        if (atoraMaxVillage < menuAtoraSel().board.tab)
+                            menuAtoraSel().board.tab = 3;
                     }
                 }
                 if (CGamePad_Down(GamePad, 5))
@@ -359,12 +343,12 @@ namespace dc::game
                         ComMenuSePlay(2);
                     else
                     {
-                        menuAtoraSel().boardKind--;
-                        if (menuAtoraSel().boardKind < 3)
-                            menuAtoraSel().boardKind = atoraMaxVillage;
+                        menuAtoraSel().board.tab--;
+                        if (menuAtoraSel().board.tab < 3)
+                            menuAtoraSel().board.tab = atoraMaxVillage;
                     }
                 }
-                if (boardKind != menuAtoraSel().boardKind)
+                if (boardKind != menuAtoraSel().board.tab)
                     atoraTipKey = 20;
                 switch (atoraTipKey)
                 {
@@ -380,13 +364,13 @@ namespace dc::game
                     break;
                 }
                 case 20:
-                    // 20: another village (not while a tip's part is shown): the parts saved, the page anew.
+                    // 20: another village (not while a tip's part is shown): the parts saved, the menuAtoraSel().page anew.
                     if (w.atoraTipInfo->itemId >= 0)
                         ComMenuSePlay(2);
                     else
                     {
                         CEditPartsInfo_Save(w.edPartsInfo, menuAtoraSel().village, w.saveDataPtr);
-                        menuAtoraSel().village = int16_t(uint16_t(menuAtoraSel().boardKind)) - 3;
+                        menuAtoraSel().village = int16_t(uint16_t(menuAtoraSel().board.tab)) - 3;
                         w.atoraSelectLoaded = 0;
                         int atraBoardMaxNum = AtraBoardMaxNum(menuAtoraSel().village);
                         if (menuAtoraSel().part >= atraBoardMaxNum)
@@ -414,12 +398,11 @@ namespace dc::game
         // Atla's window: the board's part message (1000 +, -0x314: 212), the tip's (1000 + 200 x village +), none
         // until the textures are in or while the fade in waits.
         int mesId = 0;
-        int page = menuAtoraSel().page;
-        if (page != 1)
+        if (menuAtoraSel().page != 1)
         {
-            if (!page)
+            if (!menuAtoraSel().page)
             {
-                int atoraMsgNoGet = AtoraMsgNoGet(menuAtoraSel().village, menuAtoraSel().part, menuAtoraSel().row);
+                int atoraMsgNoGet = AtoraMsgNoGet(menuAtoraSel().village, menuAtoraSel().part, menuAtoraSel().board.cursor);
                 mesId = atoraMsgNoGet + 1000;
                 if (atoraMsgNoGet < 0)
                     mesId = 0;
@@ -429,19 +412,18 @@ namespace dc::game
         }
         else
         {
-            int itemId = int16_t(menuAtoraSel().tipList[menuAtoraSel().row]);
-            int village = menuAtoraSel().village;
-            int n = village * 5;
+            int itemId = int16_t(menuAtoraSel().board.atoraParts[menuAtoraSel().board.cursor]);
+            int n = menuAtoraSel().village * 5;
             int n2 = n * 40 + 1000;
             // The element's part, or (none) the tip's shown part.
             if (itemId < 0)
             {
                 itemId = w.atoraTipInfo->itemId;
                 if (itemId >= 0)
-                    mesId = n2 + AtoraTipOnlyMsgNoGet(village, itemId);
+                    mesId = n2 + AtoraTipOnlyMsgNoGet(menuAtoraSel().village, itemId);
             }
             else
-                mesId = n2 + AtoraTipOnlyMsgNoGet(village, itemId);
+                mesId = n2 + AtoraTipOnlyMsgNoGet(menuAtoraSel().village, itemId);
             if (mesId < 0)
                 mesId = 0;
         }
@@ -476,8 +458,7 @@ namespace dc::game
         }
         else
         {
-            int frames = menuAtoraSel().frames;
-            alpha = frames * 5;
+            alpha = menuAtoraSel().frames * 5;
         }
         if (alpha >= 129)
             alpha = 128;
@@ -528,12 +509,8 @@ namespace dc::game
                 y += 130.0f;
                 atraBoardMaxNum--;
             }
-            while (turn(atraBoardMaxNum > 0))
-            {
+            for (; turn(atraBoardMaxNum > 0); y += 130.0f, atraBoardMaxNum--)
                 DrawAtoraNothing(56, fptosi(y), alpha);
-                y += 130.0f;
-                atraBoardMaxNum--;
-            }
             if (world().atoraTalkFrame >= 10000001)
                 world().atoraTalkFrame = 0;
             if (flag || (menuAtoraSel().village == 5 && atoraAllTipGet))
@@ -568,27 +545,27 @@ namespace dc::game
             }
             AtoraBoardFadeEffect();
         }
-        int personalRetMax = PersonalRetMax(menuAtoraSel().boardKind);
-        int boardScroll = menuAtoraSel().boardScroll;
-        Float boardListY = menuAtoraSel().boardListY;
+        int personalRetMax = PersonalRetMax(menuAtoraSel().board.tab);
+        int boardScroll = menuAtoraSel().board.topRow;
+        Float boardListY = menuAtoraSel().board.scrollY;
         Float boardListY2 = boardListY + (Float(127 - boardScroll * 40) - boardListY) / 4.0f;
-        menuAtoraSel().boardListY = boardListY2;
+        menuAtoraSel().board.scrollY = boardListY2;
         int bagScrollY = fptosi(boardListY2);
         MenuTextureReload(world().perBrdTexture->group);
         DrawPerBoardDraw(0, personalRetMax, 360, bagScrollY, 129, 289, world().perBrdTexture, 128);
         if (world().atoraSelectLoaded)
         {
             MenuTextureReload(world().atoraPartsBlock);
-            CommonIconDraw(menuAtoraSel().boardKind, personalRetMax, 360, bagScrollY + 1, 129, 289, alpha);
+            CommonIconDraw(menuAtoraSel().board.tab, personalRetMax, 360, bagScrollY + 1, 129, 289, alpha);
         }
         MenuTextureReload(world().perBrdTexture->group);
-        PersonalBoardTagDraw(menuAtoraSel().boardKind, 340, 120, world().perBrdTexture, 0, 128);
+        PersonalBoardTagDraw(menuAtoraSel().board.tab, 340, 120, world().perBrdTexture, 0, 128);
         Pointer<CTexture> perBrdTexture = world().perBrdTexture;
         if (perBrdTexture)
         {
             MenuTextureReload(perBrdTexture->group);
             PersonalBoardDrawWaku(340, 120, world().perBrdTexture, 128);
-            PersonalBoardScrlBarDraw(personalRetMax, 340, 120, AddressOf(g_MenuAtoraSel, gap028[0]), uint8_t(menuAtoraSel().boardScroll), world().perBrdTexture, 128);
+            PersonalBoardScrlBarDraw(personalRetMax, 340, 120, AddressOf(g_MenuAtoraSel, board.barY), uint8_t(menuAtoraSel().board.topRow), world().perBrdTexture, 128);
             PersonalBoardMaxDraw(personalRetMax, 340, 120, world().perBrdTexture, 128);
         }
         AtoraNameDraw(0);
@@ -618,7 +595,7 @@ namespace dc::game
                 }
                 else
                 {
-                    int row = menuAtoraSel().row;
+                    int row = menuAtoraSel().board.cursor;
                     if (!row)
                     {
                         f = 56.0f;
@@ -630,8 +607,7 @@ namespace dc::game
                     else
                     {
                         h = 36;
-                        int n4 = (row + 2) % 3;
-                        f = Float(n4 * 44 + 146);
+                        f = Float(((row + 2) % 3) * 44 + 146);
                         if (row > 0 && row < 4)
                             f2 = 167.0f;
                         else
@@ -644,10 +620,9 @@ namespace dc::game
         }
         else
         {
-            int row = menuAtoraSel().row;
-            int n4 = row % 5;
-            f = Float(n4 * 40 + 334);
-            int boardScroll2 = row / 5 - menuAtoraSel().boardScroll;
+            int row = menuAtoraSel().board.cursor;
+            f = Float((row % 5) * 40 + 334);
+            int boardScroll2 = row / 5 - menuAtoraSel().board.topRow;
             if (boardScroll2 < 0)
                 boardScroll2 = 0;
             if (boardScroll2 >= 4)
@@ -666,12 +641,11 @@ namespace dc::game
         }
         else
         {
-            int page3 = menuAtoraSel().page;
-            if (page3 != 1)
+            if (menuAtoraSel().page != 1)
             {
-                if (!page3 && atoraInfo)
+                if (!menuAtoraSel().page && atoraInfo)
                 {
-                    int row = menuAtoraSel().row;
+                    int row = menuAtoraSel().board.cursor;
                     if (row > 0 && *Pointer<uint32_t>(row * 32 + atoraInfo.address + 12))
                     {
                         f += 27.0f;
@@ -684,8 +658,8 @@ namespace dc::game
             }
             else
             {
-                int row = menuAtoraSel().row;
-                if (row >= 0 && int16_t(menuAtoraSel().tipList[row]) >= 0)
+                int row = menuAtoraSel().board.cursor;
+                if (row >= 0 && int16_t(menuAtoraSel().board.atoraParts[row]) >= 0)
                 {
                     f += 25.0f;
                     f2 += 12.0f;
@@ -693,10 +667,8 @@ namespace dc::game
                 }
             }
         }
-        Float vibeX = menuAtoraSel().vibeX;
-        menuAtoraSel().vibeX = vibeX + (f - vibeX) / 4.0f;
-        Float vibeY = menuAtoraSel().vibeY;
-        menuAtoraSel().vibeY = vibeY + (f2 - vibeY) / 4.0f;
+        menuAtoraSel().vibeX = menuAtoraSel().vibeX + (f - menuAtoraSel().vibeX) / 4.0f;
+        menuAtoraSel().vibeY = menuAtoraSel().vibeY + (f2 - menuAtoraSel().vibeY) / 4.0f;
         if (!menuAtoraSel().step)
         {
             MenuTextureReload(world().atoraPartsBlock);
@@ -710,8 +682,7 @@ namespace dc::game
                     Float f4 = 5.0f * sinf(0.116355285f * Float(world().cursorVibeCnt));
                     int x = fptosi(2.0f + (menuAtoraSel().vibeX + f3));
                     int y2 = fptosi(menuAtoraSel().vibeY + f4 - 14.0f);
-                    int chipV = drawAtoraSelectFrame->chipV;
-                    *intRect2 = {drawAtoraSelectFrame->chipU, chipV, 36, 36};
+                    *intRect2 = {drawAtoraSelectFrame->chipU, drawAtoraSelectFrame->chipV, 36, 36};
                     DrawMenu2DSprite2(retCTexAtora, Rect(x + 5, y2 + 3, 36, 36), intRect2, 10, 10, 10, 80);
                     Float vibeX2 = menuAtoraSel().vibeX + f3;
                     fptosi(vibeX2);
@@ -722,15 +693,14 @@ namespace dc::game
                 }
             }
             int flag2 = 1;
-            int page3 = menuAtoraSel().page;
-            if (!page3)
+            if (!menuAtoraSel().page)
             {
                 if (!atoraInfo)
                     flag2 = 0;
-                if (mode == 2 && menuAtoraSel().row > 0 && atoraCompOrEvent)
+                if (mode == 2 && menuAtoraSel().board.cursor > 0 && atoraCompOrEvent)
                     flag2 = 0;
             }
-            if (menuAtoraSel().step == 3 || (!page3 && !menuAtoraSel().row && menuAtoraSel().village == 5))
+            if (menuAtoraSel().step == 3 || (!menuAtoraSel().page && !menuAtoraSel().board.cursor && menuAtoraSel().village == 5))
                 flag2 = 0;
             if (flag2)
                 DrawMenuWaku(Float(n2 + 21), Float(n3 - 14), h, h, 0, world().stayTexture, 128);
@@ -799,14 +769,12 @@ namespace dc::game
             {
             case 1:
             {
-                int frames2 = menuAtoraSel().frames;
-                n = 128 - frames2 * 7;
+                n = 128 - menuAtoraSel().frames * 7;
                 break;
             }
             case 2:
             {
-                int frames2 = menuAtoraSel().frames;
-                n = frames2 * 5 + 64;
+                n = menuAtoraSel().frames * 5 + 64;
                 break;
             }
             case 7:
@@ -862,7 +830,7 @@ namespace dc::game
         World &w = world();
         int mode = menuAtoraSel().mode;
         int atraBoardMaxNum = AtraBoardMaxNum(menuAtoraSel().village);
-        int row = menuAtoraSel().row;
+        int row = menuAtoraSel().board.cursor;
         int part = menuAtoraSel().part;
         int flag = 0;
         int n = 0;
@@ -870,35 +838,33 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 4096))
         {
             flag = 1;
-            int row2 = menuAtoraSel().row;
+            int row2 = menuAtoraSel().board.cursor;
             if (!row2)
             {
-                int part2 = menuAtoraSel().part;
-                if (part2 > 0)
-                    menuAtoraSel().part = part2 - 1;
-                menuAtoraSel().row = 0;
+                if (menuAtoraSel().part > 0)
+                    menuAtoraSel().part = menuAtoraSel().part - 1;
+                menuAtoraSel().board.cursor = 0;
             }
             else if (row2 >= 4 && row2 < 7)
-                menuAtoraSel().row = row2 - 3;
+                menuAtoraSel().board.cursor = row2 - 3;
             else
             {
-                int part2 = menuAtoraSel().part;
-                if (part2 > 0)
+                if (menuAtoraSel().part > 0)
                 {
-                    menuAtoraSel().part = part2 - 1;
+                    menuAtoraSel().part = menuAtoraSel().part - 1;
                     AtoraBoardEnableMovePos(menuAtoraSel().part, AddressOf(atoraBoardKeyFrame, movable[0]));
-                    menuAtoraSel().row += 3;
-                    int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().row - 1, 3);
+                    menuAtoraSel().board.cursor += 3;
+                    int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().board.cursor - 1, 3);
                     if (atoraBoardKeyFrame->movable[atoraBoardGoToPos])
-                        menuAtoraSel().row = atoraBoardGoToPos + 1;
+                        menuAtoraSel().board.cursor = atoraBoardGoToPos + 1;
                     else
                     {
-                        menuAtoraSel().row -= 3;
-                        int atoraBoardGoToPos2 = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().row - 1, 0);
+                        menuAtoraSel().board.cursor -= 3;
+                        int atoraBoardGoToPos2 = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().board.cursor - 1, 0);
                         if (atoraBoardKeyFrame->movable[atoraBoardGoToPos2])
-                            menuAtoraSel().row = atoraBoardGoToPos2 + 1;
+                            menuAtoraSel().board.cursor = atoraBoardGoToPos2 + 1;
                         else
-                            menuAtoraSel().row = 0;
+                            menuAtoraSel().board.cursor = 0;
                     }
                 }
             }
@@ -906,48 +872,46 @@ namespace dc::game
         else if (CGamePad_Down(GamePad, 16384))
         {
             flag = 1;
-            int row2 = menuAtoraSel().row;
+            int row2 = menuAtoraSel().board.cursor;
             if (!row2)
             {
-                int part2 = menuAtoraSel().part;
-                if (part2 < atraBoardMaxNum - 1)
-                    menuAtoraSel().part = part2 + 1;
+                if (menuAtoraSel().part < atraBoardMaxNum - 1)
+                    menuAtoraSel().part = menuAtoraSel().part + 1;
             }
             else if (row2 >= 4 && row2 < 7)
             {
-                int part2 = menuAtoraSel().part;
-                if (part2 < atraBoardMaxNum - 1)
+                if (menuAtoraSel().part < atraBoardMaxNum - 1)
                 {
-                    menuAtoraSel().part = part2 + 1;
-                    menuAtoraSel().row -= 3;
+                    menuAtoraSel().part = menuAtoraSel().part + 1;
+                    menuAtoraSel().board.cursor -= 3;
                     AtoraBoardEnableMovePos(menuAtoraSel().part, AddressOf(atoraBoardKeyFrame, movable[0]));
-                    int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().row - 1, 0);
+                    int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().board.cursor - 1, 0);
                     if (atoraBoardKeyFrame->movable[atoraBoardGoToPos])
-                        menuAtoraSel().row = atoraBoardGoToPos + 1;
+                        menuAtoraSel().board.cursor = atoraBoardGoToPos + 1;
                     else
-                        menuAtoraSel().row = 0;
+                        menuAtoraSel().board.cursor = 0;
                 }
             }
             else
             {
                 AtoraBoardEnableMovePos(menuAtoraSel().part, AddressOf(atoraBoardKeyFrame, movable[0]));
-                menuAtoraSel().row += 3;
-                int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().row - 1, 3);
+                menuAtoraSel().board.cursor += 3;
+                int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().board.cursor - 1, 3);
                 if (atoraBoardKeyFrame->movable[atoraBoardGoToPos])
-                    menuAtoraSel().row = atoraBoardGoToPos + 1;
+                    menuAtoraSel().board.cursor = atoraBoardGoToPos + 1;
                 else
                 {
                     int part2 = menuAtoraSel().part;
                     if (part2 < atraBoardMaxNum - 1)
                     {
                         menuAtoraSel().part = part2 + 1;
-                        menuAtoraSel().row -= 3;
+                        menuAtoraSel().board.cursor -= 3;
                         AtoraBoardEnableMovePos(menuAtoraSel().part, AddressOf(atoraBoardKeyFrame, movable[0]));
-                        int atoraBoardGoToPos2 = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().row - 1, 0);
+                        int atoraBoardGoToPos2 = AtoraBoardGoToPos(AddressOf(atoraBoardKeyFrame, movable[0]), menuAtoraSel().board.cursor - 1, 0);
                         if (atoraBoardKeyFrame->movable[atoraBoardGoToPos2])
-                            menuAtoraSel().row = atoraBoardGoToPos2 + 1;
+                            menuAtoraSel().board.cursor = atoraBoardGoToPos2 + 1;
                         else
-                            menuAtoraSel().row = 0;
+                            menuAtoraSel().board.cursor = 0;
                     }
                 }
             }
@@ -955,10 +919,10 @@ namespace dc::game
         else if (CGamePad_Down(GamePad, 32768))
         {
             flag = 1;
-            menuAtoraSel().row--;
-            int row2 = menuAtoraSel().row;
+            menuAtoraSel().board.cursor--;
+            int row2 = menuAtoraSel().board.cursor;
             if (row2 <= 0 || row2 == 3)
-                menuAtoraSel().row = 0;
+                menuAtoraSel().board.cursor = 0;
         }
         else if (CGamePad_Down(GamePad, 8192))
         {
@@ -971,11 +935,10 @@ namespace dc::game
             int flag2 = 0;
             if (atoraInfo && !atoraCompOrEvent)
             {
-                int row2 = menuAtoraSel().row;
-                if (atoraBoardKeyFrame->movable[row2])
+                if (atoraBoardKeyFrame->movable[menuAtoraSel().board.cursor])
                 {
-                    menuAtoraSel().row = row2 + 1;
-                    int row3 = menuAtoraSel().row;
+                    menuAtoraSel().board.cursor = menuAtoraSel().board.cursor + 1;
+                    int row3 = menuAtoraSel().board.cursor;
                     if (row3 == 4 || row3 == 7)
                         flag2 = 1;
                 }
@@ -987,11 +950,11 @@ namespace dc::game
             if (flag2)
             {
                 menuAtoraSel().page = 1;
-                int boardScroll = menuAtoraSel().boardScroll;
-                menuAtoraSel().row = boardScroll * 5 + 5;
+                int boardScroll = menuAtoraSel().board.topRow;
+                menuAtoraSel().board.cursor = boardScroll * 5 + 5;
             }
             if (menuAtoraSel().page == 1)
-                menuAtoraSel().boardPage = 1;
+                menuAtoraSel().board.keyMode = 1;
         }
         if (!menuAtoraSel().page)
         {
@@ -1000,7 +963,7 @@ namespace dc::game
             if (atoraInfo)
                 atoraCompOrEvent = AtoraCompOrEvent(atoraInfo);
             if (atoraCompOrEvent)
-                menuAtoraSel().row = 0;
+                menuAtoraSel().board.cursor = 0;
         }
         if (!flag)
         {
@@ -1019,14 +982,13 @@ namespace dc::game
                         menuAtoraSel().step = 10;
                         se = 2;
                     }
-                    else if (!menuAtoraSel().row)
+                    else if (!menuAtoraSel().board.cursor)
                     {
-                        int itemId = w.atoraTipInfo->itemId;
-                        if (itemId >= 0)
+                        if (w.atoraTipInfo->itemId >= 0)
                             se = 2;
                         else
                         {
-                            if (!flag2 && itemId < 0 && mode == 2 && w.edNowMap == menuAtoraSel().village)
+                            if (!flag2 && w.atoraTipInfo->itemId < 0 && mode == 2 && w.edNowMap == menuAtoraSel().village)
                             {
                                 menuAtoraSel().choicePart = uint16_t(menuAtoraSel().part);
                                 ComMenuSePlay(1);
@@ -1050,7 +1012,7 @@ namespace dc::game
                             return 0;
                         }
                         AtoraBoardEnableMovePos(menuAtoraSel().part, AddressOf(atoraBoardKeyFrame, movable[0]));
-                        int fromSlot = menuAtoraSel().row - 1;
+                        int fromSlot = menuAtoraSel().board.cursor - 1;
                         Pointer<HaveItem> atoraTipInfo = w.atoraTipInfo;
                         if (atoraTipInfo->itemId < 0)
                         {
@@ -1097,7 +1059,7 @@ namespace dc::game
                                 {
                                     ComMenuSePlay(15);
                                     menuAtoraSel().step = 4;
-                                    menuAtoraSel().row = 0;
+                                    menuAtoraSel().board.cursor = 0;
                                     menuAtoraSel().frames = 0;
                                 }
                                 else
@@ -1122,7 +1084,7 @@ namespace dc::game
                     AtoraMenuTipCancel();
             }
         }
-        if (row != menuAtoraSel().row || part != menuAtoraSel().part)
+        if (row != menuAtoraSel().board.cursor || part != menuAtoraSel().part)
             se = 0;
         ComMenuSePlay(se);
         return n;
@@ -1135,9 +1097,9 @@ namespace dc::game
         Pointer<AtoraTipKeyFrame> atoraTipKeyFrame(frame + 0x0);
         World &w = world();
         int n = 0;
-        int row = menuAtoraSel().row;
+        int row = menuAtoraSel().board.cursor;
         int page = menuAtoraSel().page;
-        int boardKind = menuAtoraSel().boardKind;
+        int boardKind = menuAtoraSel().board.tab;
         if (PersonalBoardKey() == 1)
         {
             Pointer<EditPartsInfo> atoraInfo(SearchAtoraInfo(menuAtoraSel().part));
@@ -1148,31 +1110,30 @@ namespace dc::game
             menuAtoraSel().page = 0;
             if (atoraInfo && !atoraCompOrEvent)
             {
-                int boardScroll = menuAtoraSel().boardScroll;
+                int boardScroll = menuAtoraSel().board.topRow;
                 int n2;
-                if (menuAtoraSel().row < boardScroll * 5 + 10)
+                if (menuAtoraSel().board.cursor < boardScroll * 5 + 10)
                     n2 = 2;
                 else
                     n2 = 5;
                 int atoraBoardGoToPos = AtoraBoardGoToPos(AddressOf(atoraTipKeyFrame, movable[0]), n2, 0);
                 if (atoraTipKeyFrame->movable[atoraBoardGoToPos])
-                    menuAtoraSel().row = atoraBoardGoToPos + 1;
+                    menuAtoraSel().board.cursor = atoraBoardGoToPos + 1;
                 else
-                    menuAtoraSel().row = 0;
+                    menuAtoraSel().board.cursor = 0;
             }
             else
-                menuAtoraSel().row = 0;
+                menuAtoraSel().board.cursor = 0;
             ComMenuSePlay(0);
         }
-        int page2 = menuAtoraSel().page;
-        if (page2 == 1)
+        if (menuAtoraSel().page == 1)
         {
-            if (row != menuAtoraSel().row || page != page2 || boardKind != menuAtoraSel().boardKind)
+            if (row != menuAtoraSel().board.cursor || page != menuAtoraSel().page || boardKind != menuAtoraSel().board.tab)
                 ComMenuSePlay(0);
             if (CGamePad_Down(GamePad, 64))
             {
-                Pointer<uint16_t> tipList = menuAtoraSel().tipList;
-                int row2 = menuAtoraSel().row;
+                Pointer<uint16_t> tipList = menuAtoraSel().board.atoraParts;
+                int row2 = menuAtoraSel().board.cursor;
                 if (w.atoraTipInfo->itemId == int16_t(tipList[row2]))
                     ComMenuSePlay(2);
                 else
@@ -1181,7 +1142,7 @@ namespace dc::game
                     int itemId = int16_t(tipList[row2]);
                     tipList[row2] = uint16_t(w.atoraTipInfo->itemId);
                     w.atoraTipInfo->itemId = itemId;
-                    w.atoraTipInfo->fromSlot = menuAtoraSel().row;
+                    w.atoraTipInfo->fromSlot = menuAtoraSel().board.cursor;
                     w.atoraTipInfo->source = 1;
                     w.atoraTipInfo->menuPart = -1;
                 }
@@ -1209,23 +1170,19 @@ namespace dc::game
     {
         World &w = world();
         Pointer<HaveItem> atoraTipInfo = w.atoraTipInfo;
-        int source = atoraTipInfo->source;
-        if (source)
+        if (atoraTipInfo->source)
         {
-            if (source != 1)
+            if (atoraTipInfo->source != 1)
                 return;
-            Pointer<uint16_t> tipList = menuAtoraSel().tipList;
-            int fromSlot = atoraTipInfo->fromSlot;
-            int itemId = int16_t(tipList[fromSlot]);
-            tipList[fromSlot] = uint16_t(atoraTipInfo->itemId);
+            Pointer<uint16_t> tipList = menuAtoraSel().board.atoraParts;
+            int itemId = int16_t(tipList[atoraTipInfo->fromSlot]);
+            tipList[atoraTipInfo->fromSlot] = uint16_t(atoraTipInfo->itemId);
             w.atoraTipInfo->itemId = itemId;
             return;
         }
         Pointer<int> atoraInfo(SearchAtoraInfo(atoraTipInfo->menuPart));
-        Pointer<HaveItem> atoraTipInfo2 = w.atoraTipInfo;
-        int fromSlot = atoraTipInfo2->fromSlot;
-        if (atoraInfo[fromSlot * 8 + 9] == atoraTipInfo2->itemId && !atoraInfo[fromSlot * 8 + 11])
-            atoraInfo[fromSlot * 8 + 11] = 1;
+        if (atoraInfo[w.atoraTipInfo->fromSlot * 8 + 9] == w.atoraTipInfo->itemId && !atoraInfo[w.atoraTipInfo->fromSlot * 8 + 11])
+            atoraInfo[w.atoraTipInfo->fromSlot * 8 + 11] = 1;
         Pointer<HaveItem> atoraTipInfo3 = w.atoraTipInfo;
         menuAtoraSel().part = atoraTipInfo3->menuPart;
         atoraTipInfo3->itemId = -1;

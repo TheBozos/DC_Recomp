@@ -49,8 +49,8 @@ namespace dc::game
         mgRenderInfo().fogG = -1;
         mgRenderInfo().fogR = -1;
         mgRenderInfo().skyFlag = 0;
-        game_construct_array(AddressOf(TexManager, gap000[24]), 0x130f60, 0, 60, 72);
-        game_construct_array(AddressOf(TexManager, gap000[4344]), 0x130ef0, 0, 80, 196);
+        game_construct_array(AddressOf(TexManager, blocks[0]), 0x130f60, 0, 60, 72);
+        game_construct_array(AddressOf(TexManager, textures[0]), 0x130ef0, 0, 80, 196);
         return CTextureManager_Initialize(TexManager, 16352);
     }
 
@@ -136,14 +136,14 @@ namespace dc::game
         game_construct_array(EdVillager, 0x156a70, 0, 5280, 10);
         CDataAlloc2_1_construct2(EPartsInfoBuff, -1);
         CObject_construct2(MainChara, 1.0f);
-        townMainChara().chara.vtable = CCharacterVtable;
-        CTextureAnime_construct2(AddressOf(MainChara, chara.texAnime), 0, 0);
-        game_construct_array(AddressOf(MainChara, chara.gap420[0]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(MainChara, chara.gap420[1024]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(MainChara, chara.pointLights[0]), 0x156b60, 0, 48, 2);
-        townMainChara().chara.vtable->initialize(MainChara);
-        townMainChara().chara.vtable = CMainCharaVtable.as<CCharacterVtbl>();
-        townMainChara().chara.vtable->initialize(MainChara);
+        townMainChara().vtable = CCharacterVtable;
+        CTextureAnime_construct2(AddressOf(MainChara, texAnime), 0, 0);
+        game_construct_array(AddressOf(MainChara, motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MainChara, shadowMotions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MainChara, pointLights[0]), 0x156b60, 0, 48, 2);
+        townMainChara().vtable->initialize(MainChara);
+        townMainChara().vtable = CMainCharaVtable.as<CCharacterVtbl>();
+        townMainChara().vtable->initialize(MainChara);
         CRunEffect_construct(RunEffect);
         game_register_global_object(CCameraFollow_construct(MainCamera, 60.0f, 20.0f, 0.0f, 4.0f).address, 0x124c80, 0x1d34530);
         game_register_global_object(CCameraFollow_construct(EditCamera, 60.0f, 20.0f, 0.0f, 4.0f).address, 0x124c80, 0x1d34830);
@@ -177,8 +177,8 @@ namespace dc::game
         CObject_construct2(SceneData, 1.0f);
         sceneData().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(SceneData, texAnime), 0, 0);
-        game_construct_array(AddressOf(SceneData, gap420[0]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(SceneData, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(SceneData, motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(SceneData, shadowMotions), 0x143610, 0, 128, 8);
         game_construct_array(AddressOf(SceneData, pointLights[0]), 0x156b60, 0, 48, 2);
         sceneData().vtable->initialize(SceneData);
         game_register_global_object(CCamera_construct(DmmyCamera, 4.0f).address, 0x124770, 0x1d4a160);
@@ -211,8 +211,8 @@ namespace dc::game
         CObject_construct2(Rod, 1.0f);
         townRod().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Rod, texAnime), 0, 0);
-        game_construct_array(AddressOf(Rod, gap420[0]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(Rod, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Rod, motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Rod, shadowMotions), 0x143610, 0, 128, 8);
         game_construct_array(AddressOf(Rod, pointLights[0]), 0x156b60, 0, 48, 2);
         return callAt<int>(townRod().vtable->initialize, Rod);
     }
@@ -244,8 +244,8 @@ namespace dc::game
         CObject_construct2(MenuCharaFrame, 1.0f);
         menuCharaFrame().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(MenuCharaFrame, texAnime), 0, 0);
-        game_construct_array(AddressOf(MenuCharaFrame, gap420[0]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(MenuCharaFrame, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MenuCharaFrame, motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MenuCharaFrame, shadowMotions), 0x143610, 0, 128, 8);
         game_construct_array(AddressOf(MenuCharaFrame, pointLights[0]), 0x156b60, 0, 48, 2);
         menuCharaFrame().vtable->initialize(MenuCharaFrame);
         return game_construct_array(DngWeaponFrm, 0x143530, 0, 4528, 12);
@@ -283,12 +283,12 @@ namespace dc::game
     DC_FUNCTION(0x2a0f20, "__sinit_m_effect.cpp", int, __sinit_m_effect_cpp, ())
     {
         CDataAlloc2_1_construct2(MenuEffectCashBuffer, -1);
-        CObject_construct2(AddressOf(g_MenuWepLevelUp, gap000[288]), 1.0f);
+        CObject_construct2(AddressOf(g_MenuWepLevelUp, model), 1.0f);
         menuWepLevelUp().objectTable = CCharacterVtable.as<int>();
-        CTextureAnime_construct2(AddressOf(g_MenuWepLevelUp, gap1C4[56]), 0, 0);
-        game_construct_array(AddressOf(g_MenuWepLevelUp, gap1C4[892]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(g_MenuWepLevelUp, gap1C4[1916]), 0x143610, 0, 128, 8);
-        game_construct_array(AddressOf(g_MenuWepLevelUp, gapD94[140]), 0x156b60, 0, 48, 2);
-        return callAt<int>(menuWepLevelUp().objectTable[49], AddressOf(g_MenuWepLevelUp, gap000[288]));
+        CTextureAnime_construct2(AddressOf(g_MenuWepLevelUp, model.texAnime), 0, 0);
+        game_construct_array(AddressOf(g_MenuWepLevelUp, model.motions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(g_MenuWepLevelUp, model.shadowMotions), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(g_MenuWepLevelUp, model.pointLights[0]), 0x156b60, 0, 48, 2);
+        return callAt<int>(menuWepLevelUp().objectTable[49], AddressOf(g_MenuWepLevelUp, model));
     }
 }

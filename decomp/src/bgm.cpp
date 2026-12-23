@@ -239,13 +239,12 @@ namespace dc::game
             bgmFadeStep = -bgmFadeStep;
         if (bgmFadeStep < 0.0001f)
             w.bgmFade = 0;
-        Float bgmFadeVol = w.bgmFadeVol;
         Float bgmFadeVol2 = Float(w.bgmFadeTo);
         bool c;
         if (w.bgmFade > 0)
-            c = bgmFadeVol >= bgmFadeVol2;
+            c = w.bgmFadeVol >= bgmFadeVol2;
         else
-            c = bgmFadeVol <= bgmFadeVol2;
+            c = w.bgmFadeVol <= bgmFadeVol2;
         if (c)
         {
             w.bgmFadeVol = bgmFadeVol2;
@@ -298,9 +297,8 @@ namespace dc::game
             }
             else
             {
-                int battleMusicWait = w.battleMusicWait;
-                if (battleMusicWait)
-                    w.battleMusicWait = battleMusicWait - 1;
+                if (w.battleMusicWait)
+                    w.battleMusicWait = w.battleMusicWait - 1;
                 else
                 {
                     Float battleMusicLevel = w.battleMusicLevel - 0.033333335f;
@@ -345,21 +343,14 @@ namespace dc::game
     {
         Float vol = Float(SndGetBgmVol());
         Float f = vol / 10.0f;
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 10); i++)
         {
-            if (i >= 10)
-            {
-                SndBgmStop();
-                return;
-            }
-            loopTurned();
             sceGsSyncV();
             vol -= f;
             SndSetBgmVol(fptosi(vol));
             SndStep();
-            i++;
         }
+        SndBgmStop();
     }
     // It waits for vblanks (sceGsSyncV) as the music fades: frames end inside it, so the check runs it as on does.
     DC_WAITS(0x159c50);
@@ -381,19 +372,12 @@ namespace dc::game
     // CWeaponElement::Initialize(): a leaf (no calls).
     DC_FUNCTION(0x1b7800, "Initialize__14CWeaponElementFv", void, CWeaponElement_Initialize, (Pointer<CWeaponElement> self))
     {
-        int alpha = 0;
-        for (;;)
+        for (int alpha = 0; turn(alpha < 32); alpha++)
         {
-            if (alpha >= 32)
-            {
-                self->active = 0;
-                return;
-            }
-            loopTurned();
             self->sizes[alpha] = 1.0f;
             self->alphas[alpha] = 1.0f;
-            alpha++;
         }
+        self->active = 0;
     }
 
     // CWeaponElement::Set(float (*)[4], float *, float, int, float): it calls CWeaponElement::Init_Cold,
@@ -431,8 +415,7 @@ namespace dc::game
     {
         if (!self->active)
             return;
-        int kind = self->kind;
-        switch (kind)
+        switch (self->kind)
         {
         case 0:
             CWeaponElement_Step_Fire(self);
@@ -444,7 +427,7 @@ namespace dc::game
             CWeaponElement_Step_Holy(self);
             return;
         }
-        if (kind != 3)
+        if (self->kind != 3)
         {
             CWeaponElement_Step_Cold(self);
             return;
@@ -458,8 +441,7 @@ namespace dc::game
     {
         if (!self->active)
             return;
-        int kind = self->kind;
-        switch (kind)
+        switch (self->kind)
         {
         case 0:
             CWeaponElement_Draw_Fire(self);
@@ -471,7 +453,7 @@ namespace dc::game
             CWeaponElement_Draw_Holy(self);
             return;
         }
-        if (kind != 3)
+        if (self->kind != 3)
         {
             CWeaponElement_Draw_Cold(self);
             return;
@@ -487,9 +469,8 @@ namespace dc::game
         self->emitInterval = 6 - fptosi(3.0f * self->power);
         self->emitWait = 0;
         self->cellTimer = 4;
-        uint64_t fptodp2 = fptodp(0.4f * self->power);
-        Float dptofp2 = dptofp(dpadd(0x3fe999999999999a, fptodp2));
-        self->spread *= dptofp2;
+        Float scale = Float(0.8 + Double(0.4f * self->power));
+        self->spread *= scale;
         self->sizeScale = 0.5f + 0.7f * self->power;
         for (int alpha = 0; turn(alpha < 32); alpha++)
         {
@@ -556,10 +537,9 @@ namespace dc::game
         self->cellTimer--;
         if (!self->cellTimer)
             self->cellTimer = 4;
-        int emitTime = self->emitTime;
-        if (emitTime > 0)
+        if (self->emitTime > 0)
         {
-            self->emitTime = emitTime - 1;
+            self->emitTime = self->emitTime - 1;
             self->emitWait--;
             if (self->emitWait <= 0)
             {
@@ -637,9 +617,8 @@ namespace dc::game
         self->emitInterval = 6 - fptosi(3.0f * self->power);
         self->emitWait = 0;
         self->cellTimer = 4;
-        uint64_t fptodp2 = fptodp(0.4f * self->power);
-        Float dptofp2 = dptofp(dpadd(0x3fe999999999999a, fptodp2));
-        self->spread *= dptofp2;
+        Float scale = Float(0.8 + Double(0.4f * self->power));
+        self->spread *= scale;
         self->sizeScale = 0.5f + 0.7f * self->power;
         for (int alpha = 0; turn(alpha < 32); alpha++)
         {
@@ -707,10 +686,9 @@ namespace dc::game
         self->cellTimer--;
         if (!self->cellTimer)
             self->cellTimer = 4;
-        int emitTime = self->emitTime;
-        if (emitTime > 0)
+        if (self->emitTime > 0)
         {
-            self->emitTime = emitTime - 1;
+            self->emitTime = self->emitTime - 1;
             self->emitWait--;
             if (self->emitWait <= 0)
             {
@@ -789,9 +767,8 @@ namespace dc::game
         self->emitInterval = 8 - fptosi(4.0f * self->power);
         self->emitWait = 0;
         self->cellTimer = 4;
-        uint64_t fptodp2 = fptodp(0.4f * self->power);
-        Float dptofp2 = dptofp(dpadd(0x3fe999999999999a, fptodp2));
-        self->spread *= dptofp2;
+        Float scale = Float(0.8 + Double(0.4f * self->power));
+        self->spread *= scale;
         self->sizeScale = 0.5f + 1.3f * (0.7f * self->power);
         for (int alpha = 0; turn(alpha < 32); alpha++)
         {
@@ -863,10 +840,9 @@ namespace dc::game
         self->cellTimer--;
         if (!self->cellTimer)
             self->cellTimer = 4;
-        int emitTime = self->emitTime;
-        if (emitTime > 0)
+        if (self->emitTime > 0)
         {
-            self->emitTime = emitTime - 1;
+            self->emitTime = self->emitTime - 1;
             self->emitWait--;
             if (self->emitWait <= 0)
             {

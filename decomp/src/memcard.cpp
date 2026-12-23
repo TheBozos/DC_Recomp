@@ -31,7 +31,7 @@ namespace dc::game
         World &w = world();
         int port = self->port;
         if (!self->step)
-            w.mcWasFormatted = Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted;
+            w.mcWasFormatted = self->cards[port].formatted;
         int step = self->step;
         int i = step & 1;
         if (step < 0 && i)
@@ -40,8 +40,8 @@ namespace dc::game
         {
             if (!i)
             {
-                memset(self.address + port * 36 + 1236, 0, 4);
-                int sceMcGetInfo2 = sceMcGetInfo(self->port, 1, self.address + port * 36 + 1240, AddressOf(self, gap4D8[port * 36 + 20]), AddressOf(self, gap4D8[port * 36 + 4]));
+                memset(AddressOf(self, cards[port]), 0, 4);
+                int sceMcGetInfo2 = sceMcGetInfo(self->port, 1, AddressOf(self, cards[port].cardType), AddressOf(self, cards[port].freeClusters), AddressOf(self, cards[port].formatted));
                 self->step += sceMcGetInfo2 ? 2 : 1;
             }
         }
@@ -51,39 +51,37 @@ namespace dc::game
                 sceMcSync(1, 0, 0);
             else
             {
-                Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->present = 1;
-                Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->result = mcSyncResult->result;
+                self->cards[port].present = 1;
+                self->cards[port].result = mcSyncResult->result;
                 int result = mcSyncResult->result;
                 if (result == -2)
-                    Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted = 0;
+                    self->cards[port].formatted = 0;
                 else if (result == -1)
-                    Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted = 1;
+                    self->cards[port].formatted = 1;
                 else if (result && result < -10)
-                    Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->present = 0;
+                    self->cards[port].present = 0;
                 self->step++;
-                int step2 = self->step;
-                if (step2 >= 2 && Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->present)
+                if (self->step >= 2 && self->cards[port].present)
                 {
-                    int formatted = Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted;
-                    if (formatted)
+                    if (self->cards[port].formatted)
                     {
-                        if (w.mcWasFormatted && formatted)
-                            Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatChanged = 0;
-                        if (!w.mcWasFormatted && Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted)
-                            Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatChanged = 1;
+                        if (w.mcWasFormatted && self->cards[port].formatted)
+                            self->cards[port].formatChanged = 0;
+                        if (!w.mcWasFormatted && self->cards[port].formatted)
+                            self->cards[port].formatChanged = 1;
                         return 1;
                     }
                 }
-                if (step2 >= 16)
+                if (self->step >= 16)
                 {
-                    if (w.mcWasFormatted && Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted)
-                        Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatChanged = 0;
-                    if (!w.mcWasFormatted && !Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted)
-                        Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatChanged = 0;
-                    if (!w.mcWasFormatted && Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted)
-                        Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatChanged = 1;
-                    if (w.mcWasFormatted && !Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatted)
-                        Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->formatChanged = -1;
+                    if (w.mcWasFormatted && self->cards[port].formatted)
+                        self->cards[port].formatChanged = 0;
+                    if (!w.mcWasFormatted && !self->cards[port].formatted)
+                        self->cards[port].formatChanged = 0;
+                    if (!w.mcWasFormatted && self->cards[port].formatted)
+                        self->cards[port].formatChanged = 1;
+                    if (w.mcWasFormatted && !self->cards[port].formatted)
+                        self->cards[port].formatChanged = -1;
                     return 1;
                 }
             }
@@ -119,7 +117,7 @@ namespace dc::game
             switch (step)
             {
             case 0:
-                if (!at_11e300(self->port, 1, int(AddressOf(self, gap01C[32]).address)))
+                if (!at_11e300(self->port, 1, int(AddressOf(self, gameDir).address)))
                 {
                     self->step++;
                     break;
@@ -131,9 +129,9 @@ namespace dc::game
                     break;
                 if (int(*value) >= 0)
                 {
-                    strcpy(bytes, AddressOf(self, gap01C[32]));
+                    strcpy(bytes, AddressOf(self, gameDir));
                     strcat(bytes, 0x29e640);
-                    if (!sceMcChdir(self->port, 1, bytes.address, int(AddressOf(self, gap01C[96]).address)))
+                    if (!sceMcChdir(self->port, 1, bytes.address, int(AddressOf(self, currentDir).address)))
                     {
                         self->step++;
                         break;
@@ -156,7 +154,7 @@ namespace dc::game
                 case 1:
                     return -1;
                 default:
-                    *value2 = sceMcOpen(self->port, 1, AddressOf(self, gap01C[32]), 514);
+                    *value2 = sceMcOpen(self->port, 1, AddressOf(self, gameDir), 514);
                     if (!*value2)
                     {
                         self->step++;
@@ -271,7 +269,7 @@ namespace dc::game
                     self->fd = *value;
                     self->doneBytes = 0;
                     self->totalBytes = 964;
-                    if (!sceMcWrite(self->fd, int(AddressOf(self, gap0EC[0]).address), self->totalBytes))
+                    if (!sceMcWrite(self->fd, int(AddressOf(self, iconSys).address), self->totalBytes))
                     {
                         self->step++;
                         break;
@@ -390,10 +388,9 @@ namespace dc::game
                 {
                     // The next file, or done after the third.
                     w.mcDirFile++;
-                    int mcDirFile = w.mcDirFile;
-                    if (mcDirFile >= 3)
+                    if (w.mcDirFile >= 3)
                         return 1;
-                    *value2 = sceMcOpen(self->port, 1, self->files[mcDirFile].name, 515);
+                    *value2 = sceMcOpen(self->port, 1, self->files[w.mcDirFile].name, 515);
                     if (!*value2)
                     {
                         self->step++;
@@ -414,12 +411,12 @@ namespace dc::game
     {
         int menuLangFlag = GetMenuLangFlag();
         if (menuLangFlag != 1 && !menuLangFlag)
-            strcpy(AddressOf(self, gap01C[32]), 0x29e4d0 /* "BISCPS-15004dkcloud" */);
+            strcpy(AddressOf(self, gameDir), 0x29e4d0 /* "BISCPS-15004dkcloud" */);
         else
-            strcpy(AddressOf(self, gap01C[32]), 0x29e4f0 /* "BASCUS-97111dkcloud" */);
-        strcpy(AddressOf(self, gap01C[64]), 0x29e508 /* "darkcloud" */);
+            strcpy(AddressOf(self, gameDir), 0x29e4f0 /* "BASCUS-97111dkcloud" */);
+        strcpy(AddressOf(self, fileName), 0x29e508 /* "darkcloud" */);
         for (int i = 0; turn(i < 64); i++)
-            self->gap01C[i + 96] = 0;
+            self->currentDir[i] = 0;
         self->port = 0;
         self->fileNo = 0;
         self->fd = -1;
@@ -434,11 +431,11 @@ namespace dc::game
         self->wordCC = SaveFileInfo.address;
         self->doneBytes = 0;
         self->totalBytes = 0;
-        memset(AddressOf(self, cardInfo0), 0, 72);
-        memset(self.address + 1308, 0, 672);
+        memset(AddressOf(self, cards), 0, sizeof self->cards);
+        memset(AddressOf(self, slots), 0, sizeof self->slots);
         memset(AddressOf(self, files[0]), 0, 36);
-        self->cardInfo0 = 1;
-        self->cardInfo1 = 1;
+        self->cards[0].present = 1;
+        self->cards[1].present = 1;
         printf(0x29e530 /* "SaveData size = %d\n" */, 0x131c0);
     }
 
@@ -538,17 +535,17 @@ namespace dc::game
         switch (self->step)
         {
         case 0:
-            strcpy(bytes, AddressOf(self, gap01C[32]));
+            strcpy(bytes, AddressOf(self, gameDir));
             strcpy(bytes2, 0x29e640);
-            strcat(bytes2, AddressOf(self, gap01C[32]));
+            strcat(bytes2, AddressOf(self, gameDir));
             InitSaveFileInfoTbl();
-            Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->gameDirFound = 0;
+            self->cards[port].gameDirFound = 0;
             self->step++;
             break;
         case 1:
             strcpy(bytes3, 0x29e640);
-            strcat(bytes3, AddressOf(self, gap01C[32]));
-            if (sceMcChdir(self->port, 1, bytes3.address, int(AddressOf(self, gap01C[96]).address)))
+            strcat(bytes3, AddressOf(self, gameDir));
+            if (sceMcChdir(self->port, 1, bytes3.address, int(AddressOf(self, currentDir).address)))
                 return -1;
             self->step++;
             break;
@@ -565,9 +562,9 @@ namespace dc::game
                     if (result < -9)
                         return -1;
                 }
-                Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->gameDirFound = 1;
+                self->cards[port].gameDirFound = 1;
                 mcSyncResult->result = 0;
-                strcpy(bytes4, AddressOf(self, gap01C[64]));
+                strcpy(bytes4, AddressOf(self, fileName));
                 strcat(bytes4, 0x29e648);
                 if (sceMcGetDir(self->port, 1, bytes4, 0, 15, SaveFileInfo))
                     return -1;
@@ -577,10 +574,9 @@ namespace dc::game
         case 3:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 13 || (command == 13 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 13 || (mcSyncCommand->command == 13 && mcSyncResult->result < 0))
                     return -1;
-                Pointer<MemoryCardInfo>(self.address + port * 36 + 1236)->dirEntries = mcSyncResult->result;
+                self->cards[port].dirEntries = mcSyncResult->result;
                 return 1;
             }
             break;
@@ -589,9 +585,9 @@ namespace dc::game
     }
 
     // int McCheckMCPs2(MC_CARD_INFO *): whether the card is a PS2 card.
-    DC_FUNCTION(0x216d50, "McCheckMCPs2__FP12MC_CARD_INFO", int, McCheckMCPs2, (Pointer<McCardInfo> mcCardInfo))
+    DC_FUNCTION(0x216d50, "McCheckMCPs2__FP12MC_CARD_INFO", int, McCheckMCPs2, (Pointer<MemoryCardInfo> mcCardInfo))
     {
-        if (mcCardInfo.as<MemoryCardInfo>()->present && mcCardInfo.as<MemoryCardInfo>()->cardType == 2)
+        if (mcCardInfo->present && mcCardInfo->cardType == 2)
             return 1;
         return 0;
     }
@@ -608,18 +604,18 @@ namespace dc::game
         copyBlock(bytes2, 0x293d90, 48, 16);
         copyBlock(bytes3, 0x293dc0, 48, 16);
         copyBytes(values, 0x293df0, 16);
-        memset(AddressOf(self, gap0EC[0]), 0, 964);
-        strcpy(AddressOf(self, gap0EC[0]), 0x29e5d8 /* "PS2D" */);
-        strcpy(AddressOf(self, gap0FC[176]), 0x29e5e0);
-        self->iconOffsLF = 20;
-        self->iconTransRate = 96;
-        memcpy(AddressOf(self, gap0FC[0]), bytes, 16);
-        memcpy(AddressOf(self, gap0FC[64]), bytes2, 16);
-        memcpy(AddressOf(self, gap0FC[112]), bytes3, 16);
-        memcpy(AddressOf(self, gap0FC[160]), values, 16);
-        strcpy(AddressOf(self, gap0FC[244]), self->files[0].name);
-        strcpy(AddressOf(self, gap0FC[308]), self->files[1].name);
-        return strcpy(AddressOf(self, gap0FC[372]), self->files[2].name);
+        memset(AddressOf(self, iconSys), 0, 964);
+        strcpy(AddressOf(self, iconSys), 0x29e5d8 /* "PS2D" */);
+        strcpy(AddressOf(self, iconSys.title[0]), 0x29e5e0);
+        self->iconSys.offsLF = 20;
+        self->iconSys.transRate = 96;
+        memcpy(AddressOf(self, iconSys.bgColor[0][0]), bytes, 16);
+        memcpy(AddressOf(self, iconSys.lightDir[0][0]), bytes2, 16);
+        memcpy(AddressOf(self, iconSys.lightColor[0][0]), bytes3, 16);
+        memcpy(AddressOf(self, iconSys.ambient[0]), values, 16);
+        strcpy(AddressOf(self, iconSys.viewIcon[0]), self->files[0].name);
+        strcpy(AddressOf(self, iconSys.copyIcon[0]), self->files[1].name);
+        return strcpy(AddressOf(self, iconSys.deleteIcon[0]), self->files[2].name);
     }
 
     // CMemoryCardAccess::GetFuncNo(): a leaf (no calls).
@@ -631,13 +627,13 @@ namespace dc::game
     // CMemoryCardAccess::SetVersion(char *): it calls strcpy.
     DC_FUNCTION(0x213db0, "SetVersion__17CMemoryCardAccessFPc", void, CMemoryCardAccess_SetVersion, (Pointer<CMemoryCardAccess> self, Pointer<char> a1))
     {
-        strcpy(AddressOf(self, gap01C[0]), a1);
+        strcpy(AddressOf(self, version), a1);
     }
 
     // CMemoryCardAccess::GetVersion(): a leaf (no calls).
     DC_FUNCTION(0x213de0, "GetVersion__17CMemoryCardAccessFv", int, CMemoryCardAccess_GetVersion, (Pointer<CMemoryCardAccess> self))
     {
-        return int(AddressOf(self, gap01C[0]).address);
+        return int(AddressOf(self, version).address);
     }
 
     // CMemoryCardAccess::Write(): it calls sceMcChdir, sceMcSync, sceMcOpen, sceMcWrite, sceMcFlush, sceMcClose.
@@ -682,18 +678,17 @@ namespace dc::game
         for (int i = 0; turn(i < 12); i++)
         {
             strcpy(bytes, 0x29e690 /* "BASCUS-97112dkcloud/" */);
-            strcat(bytes, AddressOf(self, gap01C[64]));
+            strcat(bytes, AddressOf(self, fileName));
             strcat(bytes, 0x29e6a8 /* "%d" */);
             sprintf(bytes, bytes, i);
             strcpy(bytes2, 0x29e6b0 /* "BASCUS-97111dkcloud/" */);
-            strcat(bytes2, AddressOf(self, gap01C[64]));
+            strcat(bytes2, AddressOf(self, fileName));
             strcat(bytes2, 0x29e6a8 /* "%d" */);
             sprintf(bytes2, bytes2, i);
             if (!sceMcOpen(self->port, 1, bytes, 1))
             {
                 sceMcSync(0, mcSyncCommand, mcSyncResult);
-                int command = mcSyncCommand->command;
-                if (command == 2 && (command != 2 || mcSyncResult->result >= 0))
+                if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                 {
                     int result = mcSyncResult->result;
                     printf(0x29e6c8 /* "fname = %s\n" */, bytes);
@@ -705,8 +700,7 @@ namespace dc::game
                     if (!sceMcOpen(self->port, 1, bytes2, 514))
                     {
                         sceMcSync(0, mcSyncCommand, mcSyncResult);
-                        int command2 = mcSyncCommand->command;
-                        if (command2 == 2 && (command2 != 2 || mcSyncResult->result >= 0))
+                        if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                         {
                             int result2 = mcSyncResult->result;
                             printf(0x29e6c8 /* "fname = %s\n" */, bytes2);
@@ -741,7 +735,7 @@ namespace dc::game
         switch (i)
         {
         case 0:
-            strcpy(bytes, AddressOf(self, gap01C[64]));
+            strcpy(bytes, AddressOf(self, fileName));
             strcat(bytes, 0x29e6a8 /* "%d" */);
             sprintf(bytes, bytes, errorFileNo);
             if (sceMcOpen(self->port, 1, bytes, 1))
@@ -759,7 +753,7 @@ namespace dc::game
                     if (result != -4 && result != -2)
                         return -1;
                     printf(0x29e788 /* "not found\n" */);
-                    Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->used = 0;
+                    self->slots[errorFileNo].used = 0;
                     self->step += 3;
                     return 1;
                 }
@@ -776,8 +770,7 @@ namespace dc::game
         case 2:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 5 || (command == 5 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 5 || (mcSyncCommand->command == 5 && mcSyncResult->result < 0))
                     return -1;
                 if (self->doneBytes < self->totalBytes)
                 {
@@ -803,19 +796,16 @@ namespace dc::game
         case 3:
             if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
-                int command = mcSyncCommand->command;
-                if (command != 3 || (command == 3 && mcSyncResult->result < 0))
+                if (mcSyncCommand->command != 3 || (mcSyncCommand->command == 3 && mcSyncResult->result < 0))
                     return -1;
                 int totalBytes = 0;
-                Pointer<CSaveData> infoBuffer = self->infoBuffer;
-                while (turn(totalBytes < self->totalBytes))
+                Pointer<uint8_t> infoBuffer = self->infoBuffer.as<uint8_t>();
+                for (; turn(totalBytes < self->totalBytes); infoBuffer++, totalBytes++)
                 {
                     if (!memcmp(infoBuffer, 0x29e508 /* "darkcloud" */, 9))
                         break;
-                    infoBuffer = AddressOf(infoBuffer, gap000[1]).as<CSaveData>();
-                    totalBytes++;
                 }
-                if (infoBuffer->gap000[0] == 100 && strcmp(CMemoryCardAccess_GetVersion(self), infoBuffer))
+                if (*infoBuffer == 'd' && strcmp(CMemoryCardAccess_GetVersion(self), infoBuffer))
                 {
                     self->step++;
                     self->errorStep = self->step;
@@ -831,23 +821,23 @@ namespace dc::game
                     printf(0x29e7c0 /* "not enough size\n" */);
                     return 1;
                 }
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->used = 1;
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->number = errorFileNo + 1;
-                memcpy(self.address + errorFileNo * 56 + 1316, CSaveData_GetCharaName(self->infoBuffer, 0), 32);
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->mapNo = self->infoBuffer->mapNo;
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->playTime = Float(CSaveData_GetPlayTime(self->infoBuffer));
+                self->slots[errorFileNo].used = 1;
+                self->slots[errorFileNo].number = errorFileNo + 1;
+                memcpy(AddressOf(self, slots[errorFileNo].charaName), CSaveData_GetCharaName(self->infoBuffer, 0), 32);
+                self->slots[errorFileNo].mapNo = self->infoBuffer->mapNo;
+                self->slots[errorFileNo].playTime = Float(CSaveData_GetPlayTime(self->infoBuffer));
                 Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(self->infoBuffer);
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->partySize = uint8_t(dngStatus->partySize);
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->questSum = 0;
+                self->slots[errorFileNo].partySize = uint8_t(dngStatus->partySize);
+                self->slots[errorFileNo].questSum = 0;
                 for (int i2 = 0; turn(i2 < 6); i2++)
                 {
                     int questDungeon = CSaveData_QuestDungeon(self->infoBuffer, i2, 0);
-                    Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->questSum += questDungeon;
+                    self->slots[errorFileNo].questSum += questDungeon;
                 }
                 int questDungeon = CSaveData_QuestDungeon(self->infoBuffer, 6, 0);
-                Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->questSum += questDungeon;
-                if (Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->questSum >= 10000)
-                    Pointer<McFileInfo>(self.address + errorFileNo * 56 + 1308)->questSum = 9999;
+                self->slots[errorFileNo].questSum += questDungeon;
+                if (self->slots[errorFileNo].questSum >= 10000)
+                    self->slots[errorFileNo].questSum = 9999;
                 self->step++;
                 return 1;
             }
@@ -863,10 +853,9 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x20);
         Pointer<McSyncResult> mcSyncResult(frame + 0x68);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x6c);
-        int step = self->step;
-        if (step != 1)
+        if (self->step != 1)
         {
-            if (!step)
+            if (!self->step)
             {
                 copyBlock(bytes, 0x293e00 /* "darkcloud%d" */, 64, 16);
                 sprintf(bytes, bytes, fileNo);
@@ -983,10 +972,9 @@ namespace dc::game
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x24);
         Pointer<McSyncCommand> mcSyncCommand2(frame + 0x28);
         Pointer<McSyncResult> mcSyncResult(frame + 0x2c);
-        int step = self->step;
-        if (step != 1)
+        if (self->step != 1)
         {
-            if (!step)
+            if (!self->step)
             {
                 mcSyncCommand->command = sceMcUnformat(self->port, 1);
                 if (!mcSyncCommand->command)
@@ -1003,10 +991,9 @@ namespace dc::game
             mcSyncCommand->command = sceMcSync(1, mcSyncCommand2, mcSyncResult);
             if (mcSyncCommand->command)
             {
-                int command = mcSyncCommand2->command;
-                if (command == 17 && (command != 17 || mcSyncResult->result >= 0))
+                if (mcSyncCommand2->command == 17 && (mcSyncCommand2->command != 17 || mcSyncResult->result >= 0))
                 {
-                    *AddressOf(self, gap4D8[self->port * 36 + 4]).as<uint32_t>() = 0;
+                    self->cards[self->port].formatted = 0;
                     return 1;
                 }
             }
@@ -1019,17 +1006,10 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<uint32_t> values(frame + 0x10);
-        Float y2 = asFloat(screenRect->y);
-        Float width = asFloat(screenRect->width);
-        Float height = asFloat(screenRect->height);
-        values[0] = screenRect->x;
-        values[1] = y2.bits;
-        values[2] = width.bits;
-        values[3] = height.bits;
+        copyBytes(values, screenRect, 16);
         int h = values[3];
         int w = values[2];
-        int y3 = values[1];
-        DrawObjectVibe(x, y, texture, Rect(values[0], y3, w, h), a4, alpha);
+        DrawObjectVibe(x, y, texture, Rect(values[0], values[1], w, h), a4, alpha);
     }
 
     // DrawMenuObjectVibe(int, int, int, int): it calls CTextureManager::GetTexture, DrawObjectVibe.
@@ -1088,8 +1068,7 @@ namespace dc::game
             return;
         *intRect2 = {x2, y2, 24, 22};
         *intRect = {x, y, 24, 22};
-        int n2 = alpha * 5;
-        int n3 = (n2 * 20) >> 7;
+        int n3 = (alpha * 5 * 20) >> 7;
         DrawMenu2DSprite(texture, intRect, intRect2, n3);
         DrawMenu2DSprite(texture, Rect(x, y3, 24, h), Rect(x2, y2 + 22, 24, 20), n3);
         DrawMenu2DSprite(texture, Rect(x, y4, 24, 22), Rect(x2, y2 + 42, 24, 22), n3);

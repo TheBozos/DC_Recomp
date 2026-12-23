@@ -53,7 +53,7 @@ namespace dc::decomp
     struct FVector;
     struct FishExchangeItem;
     struct ItemInfo;
-    struct MAP_NPC_MODEL;
+    struct DngNpc;
     struct MdtHeader;
     struct MenuIconInfo;
     struct MenuWeaponModelRef;
@@ -81,15 +81,15 @@ namespace dc::game::functions
 {
     using namespace decomp;
 
-    inline constexpr Function<0x1000c0, int(uint64_t, uint64_t)> game_dpfeq{}; // _dpfeq
-    inline constexpr Function<0x1000f0, int(uint64_t, uint64_t)> game_dpfne{}; // _dpfne
-    inline constexpr Function<0x100110, int(uint64_t, uint64_t)> game_dpflt{}; // _dpflt
-    inline constexpr Function<0x100130, int(uint64_t, uint64_t)> game_dpfle{}; // _dpfle
-    inline constexpr Function<0x100160, int(uint64_t, uint64_t)> game_dpfgt{}; // _dpfgt
-    inline constexpr Function<0x100180, int(uint64_t, uint64_t)> game_dpfge{}; // _dpfge
+    inline constexpr Function<0x1000c0, int(Double, Double)> game_dpfeq{}; // _dpfeq
+    inline constexpr Function<0x1000f0, int(Double, Double)> game_dpfne{}; // _dpfne
+    inline constexpr Function<0x100110, int(Double, Double)> game_dpflt{}; // _dpflt
+    inline constexpr Function<0x100130, int(Double, Double)> game_dpfle{}; // _dpfle
+    inline constexpr Function<0x100160, int(Double, Double)> game_dpfgt{}; // _dpfgt
+    inline constexpr Function<0x100180, int(Double, Double)> game_dpfge{}; // _dpfge
     inline constexpr Function<0x1001c8, int(int)> abs{}; // abs
     inline constexpr Function<0x1001e0, void(int, int)> game_assert{}; // __assert
-    inline constexpr Function<0x100218, uint64_t(Address)> atof{}; // atof
+    inline constexpr Function<0x100218, Double(Address)> atof{}; // atof
     inline constexpr Function<0x100238, int(Address)> atoi{}; // atoi
     inline constexpr Function<0x101770, int(int)> game_exit2{}; // exit
     inline constexpr Function<0x101820, void(int)> fflush{}; // fflush
@@ -122,16 +122,16 @@ namespace dc::game::functions
     inline constexpr Function<0x10c698, void(int)> sceDmaGetEnv{}; // at_10c698
     inline constexpr Function<0x10c6f8, void(int, int)> sceDmaSend{}; // at_10c6f8
     inline constexpr Function<0x10e640, int(Float)> game_fixunssfdi{}; // __fixunssfdi
-    inline constexpr Function<0x10fdb8, uint64_t(uint64_t, uint64_t)> dpadd{}; // dpadd
-    inline constexpr Function<0x10fe10, uint64_t(uint64_t, uint64_t)> dpsub{}; // dpsub
-    inline constexpr Function<0x10fe78, uint64_t(uint64_t, uint64_t)> dpmul{}; // dpmul
-    inline constexpr Function<0x110120, uint64_t(uint64_t, uint64_t)> dpdiv{}; // dpdiv
-    inline constexpr Function<0x1103f0, uint64_t(int)> litodp{}; // litodp
-    inline constexpr Function<0x1104a8, int(uint64_t)> dptoli{}; // dptoli
-    inline constexpr Function<0x110648, Float(uint64_t)> dptofp{}; // dptofp
+    inline constexpr Function<0x10fdb8, Double(Double, Double)> dpadd{}; // dpadd
+    inline constexpr Function<0x10fe10, Double(Double, Double)> dpsub{}; // dpsub
+    inline constexpr Function<0x10fe78, Double(Double, Double)> dpmul{}; // dpmul
+    inline constexpr Function<0x110120, Double(Double, Double)> dpdiv{}; // dpdiv
+    inline constexpr Function<0x1103f0, Double(int)> litodp{}; // litodp
+    inline constexpr Function<0x1104a8, int(Double)> dptoli{}; // dptoli
+    inline constexpr Function<0x110648, Float(Double)> dptofp{}; // dptofp
     inline constexpr Function<0x1110b0, int(Float)> fptosi{}; // fptosi
     inline constexpr Function<0x111140, int(Float)> fptoui{}; // fptoui
-    inline constexpr Function<0x111240, uint64_t(Float)> fptodp{}; // fptodp
+    inline constexpr Function<0x111240, Double(Float)> fptodp{}; // fptodp
     inline constexpr Function<0x1122b0, void(int, int, int, int)> at_1122b0{}; // at_1122b0
     inline constexpr Function<0x1123d0, void()> sceGsResetPath{}; // at_1123d0
     inline constexpr Function<0x112ea0, void(Address, int)> sceGsSwapDBuff{}; // sceGsSwapDBuff
@@ -171,13 +171,13 @@ namespace dc::game::functions
     inline constexpr Function<0x119558, int(int)> at_119558{}; // at_119558
     inline constexpr Function<0x11bd78, void(Float, Float)> __kernel_cosf{}; // __kernel_cosf
     inline constexpr Function<0x11c820, void(int, Float, Float)> __kernel_sinf{}; // __kernel_sinf
-    inline constexpr Function<0x11cfd0, uint64_t(uint64_t)> cos{}; // cos
-    inline constexpr Function<0x11d310, uint64_t(uint64_t)> sin{}; // sin
+    inline constexpr Function<0x11cfd0, Double(Double)> cos{}; // cos
+    inline constexpr Function<0x11d310, Double(Double)> sin{}; // sin
     inline constexpr Function<0x11d6b0, Float(Float)> cosf{}; // cosf
     inline constexpr Function<0x11d8a0, Float(Float)> sinf{}; // sinf
     inline constexpr Function<0x11d990, Float(Float)> tanf{}; // tanf
-    inline constexpr Function<0x11da18, uint64_t(uint64_t, uint64_t)> atan2{}; // atan2
-    inline constexpr Function<0x11db30, uint64_t(uint64_t)> sqrt{}; // sqrt
+    inline constexpr Function<0x11da18, Double(Double, Double)> atan2{}; // atan2
+    inline constexpr Function<0x11db30, Double(Double)> sqrt{}; // sqrt
     inline constexpr Function<0x11dc40, Float(Float)> acosf{}; // acosf
     inline constexpr Function<0x11dd40, Float(Float, Float)> atan2f{}; // atan2f
     inline constexpr Function<0x11de68, Float(Float)> sqrtf{}; // sqrtf
@@ -762,7 +762,7 @@ namespace dc::game::functions
     inline constexpr Function<0x143490, void(Address self)> CBombEffect_Initialize{}; // Initialize__11CBombEffectFv
     inline constexpr Function<0x1434c0, Pointer<CMajinBeem>(Address self)> CMajinBeem_construct{}; // __ct__10CMajinBeemFv
     inline constexpr Function<0x1434f0, void(Address self)> CMajinBeem_Initialize{}; // Initialize__10CMajinBeemFv
-    inline constexpr Function<0x143500, Pointer<MAP_NPC_MODEL>(Address self)> MAP_NPC_MODEL_construct{}; // __ct__13MAP_NPC_MODELFv
+    inline constexpr Function<0x143500, Pointer<DngNpc>(Address self)> MAP_NPC_MODEL_construct{}; // __ct__13MAP_NPC_MODELFv
     inline constexpr Function<0x143530, void(Address self)> CCharacter_construct{}; // __ct__10CCharacterFv
     inline constexpr Function<0x143610, int(Address self)> MotionParam_construct{}; // __ct__11MotionParamFv
     inline constexpr Function<0x143620, void(Address self)> CTextureAnime_construct{}; // __ct__13CTextureAnimeFv
@@ -811,7 +811,7 @@ namespace dc::game::functions
     inline constexpr Function<0x146ef0, void(Address self, int packFile, int size, int packFile2, int headSize)> CSound_LoadHdBd_G{}; // LoadHdBd_G__6CSoundFiiii
     inline constexpr Function<0x147070, void(Address self, int packFile, int size, int packFile2, int headSize)> CSound_LoadHdBd_I{}; // LoadHdBd_I__6CSoundFiiii
     inline constexpr Function<0x1472e0, void(Address self, int packFile, int size, int packFile2, int headSize)> CSound_LoadHdBd_M{}; // LoadHdBd_M__6CSoundFiiii
-    inline constexpr Function<0x147450, void(Address self, int packFile, int size, int packFile2, int headSize)> CSound_LoadHdBd_Q{}; // LoadHdBd_Q__6CSoundFiiii
+    inline constexpr Function<0x147450, void(Address self, int packFile, int size, int packFile2, int headSize)> CSound_LoadHdBd{}; // LoadHdBd_Q__6CSoundFiiii
     inline constexpr Function<0x1475c0, void(Address self, int packFile, int size, int packFile2, int headSize)> CSound_LoadHdBd_S{}; // LoadHdBd_S__6CSoundFiiii
     inline constexpr Function<0x147730, void(Address self, int packFile, int size)> CSound_LoadSeq_A{}; // LoadSeq_A__6CSoundFii
     inline constexpr Function<0x1477f0, void(Address self, int packFile, int size)> CSound_LoadSeq_E{}; // LoadSeq_E__6CSoundFii
@@ -845,7 +845,7 @@ namespace dc::game::functions
     inline constexpr Function<0x14c5a0, void(Address, Address texture, Address blinkClut)> SetClut{}; // SetClut__FP13sceVif1PacketP8CTextureP1
     inline constexpr Function<0x14c600, Float(Float, Float frameY, Float fade)> LinerInterpolation{}; // LinerInterpolation__Ffff
     inline constexpr Function<0x14c620, void(Address, Address, Address out)> AreaAddPos{}; // AreaAddPos__FPiPiPi
-    inline constexpr Function<0x14c690, void(Address vector, Address vector2, Float dptofp, Address vector3)> RollPos{}; // RollPos__FPfPffPf
+    inline constexpr Function<0x14c690, void(Address vector, Address vector2, Float angle, Address vector3)> RollPos{}; // RollPos__FPfPffPf
     inline constexpr Function<0x14c880, int(Address screenRect, int point2X, int point2Y)> CheckPosInOutForRect{}; // CheckPosInOutForRect__FP4RECTii
     inline constexpr Function<0x14c900, Float(Address screenRect, int point2X, int point2Y)> GetDisPosToRect{}; // GetDisPosToRect__FP4RECTii
     inline constexpr Function<0x14c980, void(Address character, Address intVector)> GetScrPosFromChar{}; // GetScrPosFromChar__FP10CCharacterPi
@@ -3689,4 +3689,23 @@ namespace dc::game::functions
 namespace dc::game
 {
     using namespace functions;
+
+    inline Double operator+(Double a, Double b) { return dpadd(a, b); }
+    inline Double operator-(Double a, Double b) { return dpsub(a, b); }
+    inline Double operator*(Double a, Double b) { return dpmul(a, b); }
+    inline Double operator/(Double a, Double b) { return dpdiv(a, b); }
+    inline bool operator==(Double a, Double b) { return game_dpfeq(a, b); }
+    inline bool operator!=(Double a, Double b) { return game_dpfne(a, b); }
+    inline bool operator<(Double a, Double b) { return game_dpflt(a, b); }
+    inline bool operator<=(Double a, Double b) { return game_dpfle(a, b); }
+    inline bool operator>(Double a, Double b) { return game_dpfgt(a, b); }
+    inline bool operator>=(Double a, Double b) { return game_dpfge(a, b); }
+}
+
+namespace dc::decomp
+{
+    inline Double::Double(Float f) : Double(dc::game::functions::fptodp(f)) {}
+    inline Double::Double(int i) : Double(dc::game::functions::litodp(i)) {}
+    inline Double::operator Float() const { return dc::game::functions::dptofp(*this); }
+    inline Double::operator int() const { return dc::game::functions::dptoli(*this); }
 }

@@ -161,6 +161,7 @@ in a town, the boot.
 ### Finding a difference
 
 - `DC_DECOMP_ONLY=a,b` keeps only those routines decompiled (parts of symbols or addresses), `DC_DECOMP_SKIP=a,b` all but those.
+- `DC_DECOMP=check DC_DECOMP_CHECK=a,b` compares only those routines and runs the others decompiled.
 - `BOZO_WATCH=<address>` prints who writes a word; `DC_WATCH=lo-hi` which guest code touches a range.
 - `DC_FRAME_EVERY=1` prints the clock at every frame's end; `DC_TRACE_CHECKPOINTS=frame[,frames]` every place the thread
   could stop, to compare line by line with a none run's.
@@ -175,5 +176,5 @@ in a town, the boot.
 The routines were first written by registers, one C++ statement per instruction, each compared with its original down
 to the last register (0.9.0). A converter then turned them into the functions here: it reads that form as the program it
 is, finds the parameters, locals, loops and types, and writes C++ again. The register form's sources are at commit
-`9429be5`, the converter and its hand-written parts at `d2494ac` (`decomp/tools/native`). Neither is needed to work on the
+`9429be5`, the converter and its hand-written parts at `267c5bb` (`decomp/tools/native`). Neither is needed to work on the
 code: edit `src/` by hand, then run the checks.

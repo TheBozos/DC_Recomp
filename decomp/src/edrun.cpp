@@ -89,8 +89,8 @@ namespace dc::game
         g_EdEventInfo->result = 0;
         edEventInfo().mapJumpBgmStop = 1;
         edEventInfo().mapJumpBgmPlay = 1;
-        MGGetPLight(AddressOf(g_EdEventInfo, gap324[12]), AddressOf(g_EdEventInfo, gap324[76]));
-        MGGetAmbient(AddressOf(g_EdEventInfo, ambientR));
+        MGGetPLight(AddressOf(g_EdEventInfo, lights), AddressOf(g_EdEventInfo, lights.colors[0]));
+        MGGetAmbient(AddressOf(g_EdEventInfo, lights.ambient));
         if (!w.edEventScriptSet)
             return 0;
         EdInitEventParamSimple();
@@ -134,7 +134,7 @@ namespace dc::game
         for (int i = 0; turn(i < 1500); i++)
             ext_func[i] = 0;
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             int n2 = ext_func_info[i * 2];
             if (!n2)
@@ -149,18 +149,16 @@ namespace dc::game
                 if (ext_func_info[i * 2 + 1] == ext_func_info[i2 * 2 + 1])
                 {
                     printf(0x29b140 /* "same ext_func_no!!!\n" */, i2, i * 8, n2);
-                    do
-                    {
-                    } while (turn(true));
+                    for (;;)
+                        loopTurned();
                 }
             }
-            int n3 = ext_func_info[i * 2 + 1];
-            if (n3 >= 0 && n3 < 1500)
-                ext_func[n3] = n2;
+            if (ext_func_info[i * 2 + 1] >= 0 && ext_func_info[i * 2 + 1] < 1500)
+                ext_func[ext_func_info[i * 2 + 1]] = n2;
             else
                 printf(0x29b160 /* "ext func over!!" */, i2, i * 8, n2);
             i++;
-        } while (turn(true));
+        }
     }
 
     // int _SKIP(RS_STACKDATA *args, int count): the script's skip count (its int) kept; 1.
@@ -235,13 +233,12 @@ namespace dc::game
         World &w = world();
         w.edActiveFile = GetStackInt(args);
         w.edActiveBuffer = GetStackInt(args + 1);
-        int edActiveFile = w.edActiveFile;
-        if (edActiveFile < 0)
+        if (w.edActiveFile < 0)
         {
             w.edActiveFile = 0;
             return 1;
         }
-        if (edActiveFile < 16)
+        if (w.edActiveFile < 16)
             return 1;
         w.edActiveFile = 0;
         return 1;
@@ -262,7 +259,7 @@ namespace dc::game
         edEventInfo().result = 0;
         w.edEventFieldShown = 0;
         w.edScriptMenu = 0;
-        currentDir().firstChar = 0;
+        currentDir().path[0] = 0;
         w.edActiveFile = 0;
         w.edActiveBuffer = 0;
         w.edFollowChara = nullptr;
@@ -313,7 +310,7 @@ namespace dc::game
             InitSprite(sprite);
         }
         ClearObjAnime(-1);
-        edEventInfo().windW = -1.0f;
+        edEventInfo().wind.w = -1.0f;
         edEventInfo().soundOffCount = 0;
     }
 
@@ -451,26 +448,11 @@ namespace dc::game
         if (args->type != 3)
             return 0;
         w.edUseItemRecord = Pointer<ScriptStackData>(args->value);
-        int i = 0x269ae0;
-        int i2 = value.address;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            Quad quad2 = *Pointer<Quad>(i + 16);
-            i += 32;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            *Pointer<Quad>(i2 + 16) = quad2;
-            i2 += 32;
-            if (i3 <= 0)
-            {
-                EdUseItemInit();
-                EdSetUseItem(value);
-                w.edScriptMenu = 9;
-                return 1;
-            }
-        } while (turn(true));
+        copyBlock(value, 0x269ae0, 128, 32);
+        EdUseItemInit();
+        EdSetUseItem(value);
+        w.edScriptMenu = 9;
+        return 1;
     }
 
     // int _NAME_REGISTRY(RS_STACKDATA *, int): the name entry for the stack's number, the town menu 6.
@@ -823,7 +805,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         nPC->on = 1;
         nPC->homeReady = 1;
         nPC->talkVariants = 1;
-        nPC->fade = 128.0f;
+        nPC->ambientAlpha = 128.0f;
         copyBytes(in, 0x269b60, 32);
         if (argCount >= 4)
         {
@@ -866,7 +848,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         nPC->on = 1;
         nPC->homeReady = 1;
         nPC->talkVariants = 0;
-        nPC->fade = 128.0f;
+        nPC->ambientAlpha = 128.0f;
         copyBytes(in, 0x269b80, 32);
         if (argCount >= 4)
         {
@@ -1001,7 +983,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int _buffer = get_buffer();
         int _buffer2 = get_buffer();
         scene->vtable->loadPackData(scene, _pack_file, n, _buffer, _buffer2);
-        scene->motionCamera = DmmyCamera.as<CCamera>();
+        scene->motion.state.camera = DmmyCamera.as<CCamera>();
         if (argCount >= 3)
             scene->motionOverride = GetStackFloat(args + 2);
         return 1;
@@ -1021,19 +1003,16 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             player = Pointer<CCharacter>(GetNPC(villagerCount));
         if (!player)
             return 0;
-        Pointer<CFrame> rootFrame = scene->rootFrame;
-        if (!rootFrame)
+        if (!scene->rootFrame)
             return 0;
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(rootFrame, n);
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(scene->rootFrame, n);
         if (!frame2)
             return 0;
-        Pointer<CFrame> rootFrame2 = player->rootFrame;
-        if (!rootFrame2)
+        if (!player->rootFrame)
             return 0;
-        CFrame_SetReference(rootFrame2, frame2);
-        Pointer<CFrame> partFrame = player->partFrame;
-        if (partFrame)
-            CFrame_SetReference(partFrame, frame2);
+        CFrame_SetReference(player->rootFrame, frame2);
+        if (player->partFrame)
+            CFrame_SetReference(player->partFrame, frame2);
         return 1;
     }
 
@@ -1047,7 +1026,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (camera2)
         {
             CCameraFollow_FollowOff(camera2);
-            scene->motionCamera = edEventInfo().camera.as<CCamera>();
+            scene->motion.state.camera = edEventInfo().camera.as<CCamera>();
         }
         return 1;
     }
@@ -1061,12 +1040,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             player = Pointer<CCharacter>(GetNPC(villagerCount));
         if (!player)
             return 0;
-        Pointer<CFrame> rootFrame = player->rootFrame;
-        if (rootFrame)
-            CFrame_DeleteReference(rootFrame);
-        Pointer<CFrame> partFrame = player->partFrame;
-        if (partFrame)
-            CFrame_DeleteReference(partFrame);
+        if (player->rootFrame)
+            CFrame_DeleteReference(player->rootFrame);
+        if (player->partFrame)
+            CFrame_DeleteReference(player->partFrame);
         return 1;
     }
 
@@ -1076,7 +1053,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> scene = GetScene(GetStackInt(args));
         if (!scene)
             return 0;
-        scene->motionCamera = DmmyCamera.as<CCamera>();
+        scene->motion.state.camera = DmmyCamera.as<CCamera>();
         return 1;
     }
 
@@ -1195,13 +1172,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara3 = GetChara(GetStackInt(args + 2));
         if (!chara3)
             return 0;
-        Pointer<CFrame> rootFrame = chara3->rootFrame;
-        if (!rootFrame)
+        if (!chara3->rootFrame)
             return 0;
-        CFrame_SetReference(rootFrame, frame2);
-        Pointer<CFrame> partFrame = chara3->partFrame;
-        if (partFrame)
-            CFrame_SetReference(partFrame, frame2);
+        CFrame_SetReference(chara3->rootFrame, frame2);
+        if (chara3->partFrame)
+            CFrame_SetReference(chara3->partFrame, frame2);
         return 1;
     }
 
@@ -1211,12 +1186,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        Pointer<CFrame> rootFrame = chara2->rootFrame;
-        if (rootFrame)
-            CFrame_DeleteReference(rootFrame);
-        Pointer<CFrame> partFrame = chara2->partFrame;
-        if (partFrame)
-            CFrame_DeleteReference(partFrame);
+        if (chara2->rootFrame)
+            CFrame_DeleteReference(chara2->rootFrame);
+        if (chara2->partFrame)
+            CFrame_DeleteReference(chara2->partFrame);
         return 1;
     }
 
@@ -1334,8 +1307,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!chara2)
             return 0;
         chara2->vtable->getPositionPtr(chara2, in);
-        Pointer<CFrame> rootFrame = chara2->rootFrame;
-        if (!rootFrame || !rootFrame->parent)
+        if (!chara2->rootFrame || !chara2->rootFrame->parent)
         {
             SetPosition(args + 1, in);
             return 1;
@@ -1354,8 +1326,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        Pointer<CFrame> rootFrame = chara2->rootFrame;
-        if (!rootFrame || !rootFrame->parent)
+        if (!chara2->rootFrame || !chara2->rootFrame->parent)
         {
             GetPosition(args + 1, in);
             chara2->vtable->setPositionPtr(chara2, in);
@@ -1379,9 +1350,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!chara2)
             return 0;
         Pointer<CFrame> parent(nullptr);
-        Pointer<CFrame> rootFrame = chara2->rootFrame;
-        if (rootFrame)
-            parent = rootFrame->parent;
+        if (chara2->rootFrame)
+            parent = chara2->rootFrame->parent;
         if (argCount == 4)
         {
             if (parent)
@@ -1419,8 +1389,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!chara2)
             return 0;
         chara2->vtable->getRotationPtr(chara2, rotation);
-        Pointer<CFrame> rootFrame = chara2->rootFrame;
-        if (!rootFrame || !rootFrame->parent)
+        if (!chara2->rootFrame || !chara2->rootFrame->parent)
         {
             SetRotation(args + 1, rotation);
             return 1;
@@ -1672,8 +1641,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (fixPartsCount < 0 || fixPartsCount >= edEventInfo().fixPartsCount)
             return 0;
         int n2 = GetStackString(args + 2);
-        int n3 = fixPartsCount * 7;
-        int setObjHandle = SetObjHandle2(n, edEventInfo().fixParts + n3 * 96, n2);
+        int setObjHandle = SetObjHandle2(n, edEventInfo().fixParts + (fixPartsCount * 7) * 96, n2);
         int flag = 1;
         if (!setObjHandle)
             flag = 0;
@@ -1692,8 +1660,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (editPartsCount < 0 || editPartsCount >= edEventInfo().editPartsCount)
             return 0;
         int n2 = GetStackString(args + 2);
-        int n3 = editPartsCount * 7;
-        int setObjHandle = SetObjHandle2(n, edEventInfo().editParts + n3 * 96, n2);
+        int setObjHandle = SetObjHandle2(n, edEventInfo().editParts + (editPartsCount * 7) * 96, n2);
         int flag = 1;
         if (!setObjHandle)
             flag = 0;
@@ -1712,8 +1679,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (interiorPartsCount < 0 || interiorPartsCount >= edEventInfo().interiorPartsCount)
             return 0;
         int n2 = GetStackString(args + 2);
-        int n3 = interiorPartsCount * 7;
-        int setObjHandle = SetObjHandle2(n, edEventInfo().interiorParts + n3 * 96, n2);
+        int setObjHandle = SetObjHandle2(n, edEventInfo().interiorParts + (interiorPartsCount * 7) * 96, n2);
         int flag = 1;
         if (!setObjHandle)
             flag = 0;
@@ -2499,10 +2465,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 1;
         }
         edEventInfo().screenFilter = 1;
-        edEventInfo().filterR = Float(n);
-        edEventInfo().filterG = Float(n2);
-        edEventInfo().filterB = Float(n3);
-        edEventInfo().filterA = Float(n4);
+        edEventInfo().filter.x = Float(n);
+        edEventInfo().filter.y = Float(n2);
+        edEventInfo().filter.z = Float(n3);
+        edEventInfo().filter.w = Float(n4);
         return 1;
     }
 
@@ -2520,14 +2486,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         direction->z = GetStackFloat(args + 3);
         direction->w = 0.0f;
         sceVu0Normalize(direction, direction);
-        Element(EdEventLights, lightXs, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 4 + 12]).address)) = direction->x;
-        Element(EdEventLights, lightYs, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 4 + 28]).address)) = direction->y;
-        Element(EdEventLights, lightZs, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 4 + 44]).address)) = direction->z;
+        Element(EdEventLights, lightXs, uint32_t(AddressOf(g_EdEventInfo, lights.lightXs[n]).address)) = direction->x;
+        Element(EdEventLights, lightYs, uint32_t(AddressOf(g_EdEventInfo, lights.lightYs[n]).address)) = direction->y;
+        Element(EdEventLights, lightZs, uint32_t(AddressOf(g_EdEventInfo, lights.lightZs[n]).address)) = direction->z;
         if (argCount >= 5)
         {
-            AddressOf(g_EdEventInfo, gap324[n * 16 + 76]).as<FVector>()->x = GetStackFloat(args + 4);
-            Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 16 + 80]).address)) = GetStackFloat(args + 5);
-            Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 16 + 84]).address)) = GetStackFloat(args + 6);
+            AddressOf(g_EdEventInfo, lights.colors[n])->x = GetStackFloat(args + 4);
+            Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].y).address)) = GetStackFloat(args + 5);
+            Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].z).address)) = GetStackFloat(args + 6);
         }
         return 1;
     }
@@ -2539,9 +2505,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int n = GetStackInt(args);
         if (n < 0 || n >= 4)
             return 0;
-        AddressOf(g_EdEventInfo, gap324[n * 16 + 76]).as<FVector>()->x = GetStackFloat(args + 1);
-        Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 16 + 80]).address)) = GetStackFloat(args + 2);
-        Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, gap324[n * 16 + 84]).address)) = GetStackFloat(args + 3);
+        AddressOf(g_EdEventInfo, lights.colors[n])->x = GetStackFloat(args + 1);
+        Member(FVector, y, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].y).address)) = GetStackFloat(args + 2);
+        Member(FVector, z, uint32_t(AddressOf(g_EdEventInfo, lights.colors[n].z).address)) = GetStackFloat(args + 3);
         return 1;
     }
 
@@ -2549,13 +2515,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x193750, "_SET_AMBIENT__FP12RS_STACKDATAi", int, _SET_AMBIENT, (Pointer<ScriptStackData> args, int argCount))
     {
         edEventInfo().lightChanged = 1;
-        edEventInfo().ambientR = GetStackFloat(args);
-        edEventInfo().ambientG = GetStackFloat(args + 1);
-        edEventInfo().ambientB = GetStackFloat(args + 2);
-        edEventInfo().ambientA = 128.0f;
+        edEventInfo().lights.ambient.x = GetStackFloat(args);
+        edEventInfo().lights.ambient.y = GetStackFloat(args + 1);
+        edEventInfo().lights.ambient.z = GetStackFloat(args + 2);
+        edEventInfo().lights.ambient.w = 128.0f;
         if (argCount < 4)
             return 1;
-        edEventInfo().ambientA = GetStackFloat(args + 3);
+        edEventInfo().lights.ambient.w = GetStackFloat(args + 3);
         return 1;
     }
 
@@ -2566,9 +2532,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (n < 0 || n >= 2)
             return 0;
         int n2 = n << 6;
-        sceVu0CopyMatrix(save_l + n2, AddressOf(g_EdEventInfo, gap324[12]));
-        sceVu0CopyMatrix(save_c + n2, AddressOf(g_EdEventInfo, gap324[76]));
-        sceVu0CopyVector(save_a + n * 16, AddressOf(g_EdEventInfo, ambientR));
+        sceVu0CopyMatrix(save_l + n2, AddressOf(g_EdEventInfo, lights));
+        sceVu0CopyMatrix(save_c + n2, AddressOf(g_EdEventInfo, lights.colors[0]));
+        sceVu0CopyVector(save_a + n * 16, AddressOf(g_EdEventInfo, lights.ambient));
         return 1;
     }
 
@@ -2579,16 +2545,16 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int n = GetStackInt(args);
         if (n < 0)
         {
-            MGGetPLight(AddressOf(g_EdEventInfo, gap324[12]), AddressOf(g_EdEventInfo, gap324[76]));
-            MGGetAmbient(AddressOf(g_EdEventInfo, ambientR));
+            MGGetPLight(AddressOf(g_EdEventInfo, lights), AddressOf(g_EdEventInfo, lights.colors[0]));
+            MGGetAmbient(AddressOf(g_EdEventInfo, lights.ambient));
             return 1;
         }
         if (n >= 2)
             return 0;
         int n2 = n << 6;
-        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, gap324[12]), save_l + n2);
-        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, gap324[76]), save_c + n2);
-        sceVu0CopyVector(AddressOf(g_EdEventInfo, ambientR), save_a + n * 16);
+        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, lights), save_l + n2);
+        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, lights.colors[0]), save_c + n2);
+        sceVu0CopyVector(AddressOf(g_EdEventInfo, lights.ambient), save_a + n * 16);
         return 1;
     }
 
@@ -2612,14 +2578,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 1;
         }
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             Pointer<EdSprite> sprite = GetSprite(i);
             if (!sprite)
                 return 1;
             InitSprite(sprite);
             i++;
-        } while (turn(true));
+        }
     }
 
     // _SP_SET_TEX(RS_STACKDATA *, int): it calls GetStackInt, GetSprite, GetStackString, CTextureManager::GetTexture.
@@ -2636,23 +2602,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         sprite->texHeight = GetStackInt(args + 5);
         if (argCount >= 7)
             sprite->bilinear = GetStackInt(args + 6);
-        Pointer<uint64_t> texture = CTextureManager_GetTexture2(TexManager, name, -1).as<uint64_t>();
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, name, -1);
         if (!texture)
             return 0;
-        Pointer<CTexture> texture2 = AddressOf(sprite, texture);
-        int i = 5;
-        do
-        {
-            uint64_t n = *texture;
-            uint64_t n2 = texture[1];
-            texture += 2;
-            i--;
-            *texture2.as<uint64_t>() = n;
-            *AddressOf(texture2, name).as<uint64_t>() = n2;
-            texture2 = AddressOf(texture2, gap009[7]).as<CTexture>();
-            if (i <= 0)
-                return 1;
-        } while (turn(true));
+        copyBlock(AddressOf(sprite, texture), texture, 80, 16);
+        return 1;
     }
 
     // _SP_SET_POS(RS_STACKDATA *, int): it calls GetStackInt, GetSprite.
@@ -2750,10 +2704,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _SET_WIND(RS_STACKDATA *, int): it calls GetStackFloat.
     DC_FUNCTION(0x193fd0, "_SET_WIND__FP12RS_STACKDATAi", int, _SET_WIND, (Pointer<ScriptStackData> args, int argCount))
     {
-        edEventInfo().windX = GetStackFloat(args);
-        edEventInfo().windY = GetStackFloat(args + 1);
-        edEventInfo().windZ = GetStackFloat(args + 2);
-        edEventInfo().windW = GetStackFloat(args + 3);
+        edEventInfo().wind.x = GetStackFloat(args);
+        edEventInfo().wind.y = GetStackFloat(args + 1);
+        edEventInfo().wind.z = GetStackFloat(args + 2);
+        edEventInfo().wind.w = GetStackFloat(args + 3);
         return 1;
     }
 
@@ -3018,7 +2972,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (n < 0 || n >= 4)
             return 0;
         for (int i = 0; turn(i < argCount - 1); i++)
-            SetStack2(arg++, asFloat(*AddressOf(g_EdEventInfo, gap3C0[i * 4 + n * 16]).as<uint32_t>()));
+            SetStack2(arg++, AddressOf(g_EdEventInfo, vArgs[n]).as<Float>()[i]);
         return 1;
     }
 
@@ -3059,18 +3013,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<ScriptStackData> arg = args + 1;
         Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         int motion2 = 0;
-        for (;;)
-        {
-            if (motion2 >= argCount - 1)
-            {
-                ebSetMotionScriptFrame->motions[motion2] = -1;
-                EBSetMotion(chara2, AddressOf(ebSetMotionScriptFrame, motions[0]));
-                return 1;
-            }
-            loopTurned();
+        for (; turn(motion2 < argCount - 1); motion2++)
             ebSetMotionScriptFrame->motions[motion2] = GetStackInt(arg++);
-            motion2++;
-        }
+        ebSetMotionScriptFrame->motions[motion2] = -1;
+        EBSetMotion(chara2, AddressOf(ebSetMotionScriptFrame, motions[0]));
+        return 1;
     }
 
     // _EB_SET_KEY(RS_STACKDATA *, int): it calls GetStackFloat, GetStackInt, EBSetKey.
@@ -3170,9 +3117,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             if (pickUpPoly >= 1025)
             {
                 printf(0x29b110 /* "CPOLY OVER *****************\n" */);
-                do
-                {
-                } while (turn(true));
+                for (;;)
+                    loopTurned();
             }
         }
         FishingSetCPoly(n1_Alloc, pickUpPoly);

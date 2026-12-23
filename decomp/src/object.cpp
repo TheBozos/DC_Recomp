@@ -318,7 +318,7 @@ namespace dc::game
             CFrame_SetPosition(frame2, AddressOf(self, position));
             CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
             CFrame_GetLWMatrix(self->frames[0], lWMatrix);
-            MulMatrix(matrix, AddressOf(g_mgRenderInfo, gap004[12]), lWMatrix);
+            MulMatrix(matrix, AddressOf(g_mgRenderInfo, viewMatrix), lWMatrix);
             Float m30 = matrix->m30;
             Float m31 = matrix->m31;
             Float m32 = matrix->m32;
@@ -362,17 +362,17 @@ namespace dc::game
         self->heights = water->heights;
         self->heightsA = water->heightsA;
         self->heightsB = water->heightsB;
-        copyBlock(AddressOf(self, cornerX), AddressOf(water, cornerX), 64, 8);
+        copyBlock(AddressOf(self, corners), AddressOf(water, corners), 64, 8);
         self->word60 = water->word60;
         self->vuDataA = water->vuDataA;
         self->vuDataB = water->vuDataB;
-        CVisualPolyVu1_assign(AddressOf(self, gap06C[4]), AddressOf(water, gap06C[4]));
+        CVisualPolyVu1_assign(AddressOf(self, visual), AddressOf(water, visual));
         *AddressOf(self, red).as<uint32_t>() = *AddressOf(water, red).as<uint32_t>();
         self->ripple = water->ripple;
         self->damping = water->damping;
         self->heightScale = water->heightScale;
         self->slopeScale = water->slopeScale;
         self->vuDataBuilt = water->vuDataBuilt;
-        CFrameVu1_assign(self.address + 176, water.address + 176);
+        CFrameVu1_assign(AddressOf(self, frame), AddressOf(water, frame));
     }
 }

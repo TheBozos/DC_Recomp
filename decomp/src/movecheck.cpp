@@ -210,7 +210,7 @@ namespace dc::game
         q->z = vector->z;
         int i = 0;
         Float f = 0;
-        while (turn(i < pickUpCameraPoly))
+        for (; turn(i < pickUpCameraPoly); i++, a += 40)
         {
             if (!(int16_t(a[35]) & a5) && IntersectionPoint_line_poly3(vector, q, a, a + 8, a + 16, a + 24, out))
             {
@@ -233,8 +233,6 @@ namespace dc::game
                     }
                 }
             }
-            i++;
-            a += 40;
         }
         if (n >= 0)
             out[1] = f;
@@ -261,8 +259,7 @@ namespace dc::game
         VectorMaxMin(vector3, vector4, a2, q);
         loadVector(ctx->vu0_vf[10], vector3.address);
         loadVector(ctx->vu0_vf[11], vector4.address);
-        int i2 = 0;
-        while (turn(i2 < collision))
+        for (int i2 = 0; turn(i2 < collision); i2++, a += 40)
         {
             if (!(int16_t(a[35]) & a8))
             {
@@ -278,14 +275,12 @@ namespace dc::game
                         if (i >= int(n))
                             break;
                         a5[i] = i2;
-                        sceVu0CopyVector(matrix.address + (i << 4), out);
+                        sceVu0CopyVector(matrix.as<FVector>() + i, out);
                         *Pointer<uint32_t>(i * 16 + matrix.address + 12) = DistVector2(a2, out).bits;
                         i++;
                     }
                 }
             }
-            i2++;
-            a += 40;
         }
         if (!a7)
             return i;
@@ -295,14 +290,14 @@ namespace dc::game
             {
                 for (int i4 = i3 + 1; turn(i4 < i); i4++)
                 {
-                    if (asFloat(*Pointer<uint32_t>(i3 * 16 + matrix.address + 12)) > asFloat(*Pointer<uint32_t>(i4 * 16 + matrix.address + 12)))
+                    if (matrix.as<FVector>()[i3].w > matrix.as<FVector>()[i4].w)
                     {
                         int n2 = a5[i3];
                         a5[i3] = a5[i4];
                         a5[i4] = n2;
-                        sceVu0CopyVector(vector5, i3 * 16 + matrix.address);
-                        sceVu0CopyVector(matrix.address + (i3 << 4), matrix.address + (i4 << 4));
-                        sceVu0CopyVector(matrix.address + (i4 << 4), vector5);
+                        sceVu0CopyVector(vector5, matrix.as<FVector>() + i3);
+                        sceVu0CopyVector(matrix.as<FVector>() + i3, matrix.as<FVector>() + i4);
+                        sceVu0CopyVector(matrix.as<FVector>() + i4, vector5);
                     }
                 }
             }
@@ -313,14 +308,14 @@ namespace dc::game
             {
                 for (int i4 = i3 + 1; turn(i4 < i); i4++)
                 {
-                    if (asFloat(*Pointer<uint32_t>(i3 * 16 + matrix.address + 12)) > asFloat(*Pointer<uint32_t>(i4 * 16 + matrix.address + 12)))
+                    if (matrix.as<FVector>()[i3].w > matrix.as<FVector>()[i4].w)
                     {
                         int n2 = a5[i3];
                         a5[i3] = a5[i4];
                         a5[i4] = n2;
-                        sceVu0CopyVector(vector5, i3 * 16 + matrix.address);
-                        sceVu0CopyVector(matrix.address + (i3 << 4), matrix.address + (i4 << 4));
-                        sceVu0CopyVector(matrix.address + (i4 << 4), vector5);
+                        sceVu0CopyVector(vector5, matrix.as<FVector>() + i3);
+                        sceVu0CopyVector(matrix.as<FVector>() + i3, matrix.as<FVector>() + i4);
+                        sceVu0CopyVector(matrix.as<FVector>() + i4, vector5);
                     }
                 }
             }

@@ -200,9 +200,10 @@ namespace dc::decomp
             RecompiledFunction original;
             RecompiledFunction originalResume = nullptr; // the original's resume entry (it runs on from ctx->pc)
             uint64_t calls = 0, checked = 0, skipped = 0, failed = 0, resumed = 0, vfDiffs = 0;
-            bool skip = false;
+            bool skip = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
             bool direct = false; // registered as itself (entry), no port's override wrapping it: callGuest calls it
-            bool trace = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
+            bool trace = false; // DC_DECOMP_TRACE: its first calls printed
+            bool unchecked = false; // DC_DECOMP_CHECK names others: it runs decompiled, not compared
         };
         std::vector<Bound> g_bound; // sorted by address
         std::vector<uint32_t> g_boundAt; // their addresses, in the same order (a search without a pointer a step)
@@ -834,6 +835,7 @@ namespace dc::decomp
             uint32_t site = 0, sp = 0;
             uint64_t stop = 0; // g_ran at that stop
             Machine::Level *outer = nullptr; // the native routine under its own
+            const Machine::Level *level = nullptr; // the native routine that was set aside, at the call it waits for
             std::vector<Running> running;
         };
         void drop(Base *b)
@@ -905,7 +907,7 @@ namespace dc::decomp
         {
             const Machine self = g_machine;
             Base &b = *g_base;
-            b.site = site, b.sp = sp, b.ctx = self.ctx, b.stop = g_ran;
+            b.site = site, b.sp = sp, b.ctx = self.ctx, b.stop = g_ran, b.level = self.level;
             const int levels = g_depth - b.depth;
             b.through = levels;
             b.running.assign(g_running + std::min(b.depth, kRunning), g_running + std::min(g_depth, kRunning));
@@ -1077,7 +1079,7 @@ namespace dc::decomp
                 g_running[g_depth - 1] = {b, from};
             // Checked at any depth while no check runs (its decompiled side: g_noStops; its original: g_reference,
             // above): a check keeps one copy of the state at a time. DC_DECOMP_OUTER=1: the outermost routine only.
-            const bool checkable = g_mode == Mode::check && !g_noStops && (!g_outerOnly || g_depth == 1);
+            const bool checkable = g_mode == Mode::check && !b->unchecked && !g_noStops && (!g_outerOnly || g_depth == 1);
             const uint32_t waitsFor = b->routine->waitsFor;
             const bool waits = b->routine->waits || (waitsFor && (from || ctx->r[4].uw[0] == waitsFor));
             if (checkable && waits)
@@ -1297,6 +1299,15 @@ namespace dc::decomp
         if (std::find(std::begin(kNativeSites), std::end(kNativeSites), ra) == std::end(kNativeSites))
             return {ra};
         const Machine::Level *level = g_machine.level;
+        // A stop at the call itself (the timer's, as the callee is entered): the caller's stack is set aside and the
+        // engine enters the callee, with none of this thread's stacks running.
+        if (!g_base || g_base->ctx != ctx)
+            for (size_t i = g_aside.size(); i-- > 0;)
+                if (const Base *b = g_aside[i]; b->ctx == ctx && b->site == ra && b->sp == ctx->r[29].uw[0])
+                {
+                    level = b->level;
+                    break;
+                }
         for (; level && up > 0; --up)
             level = level->up;
         if (!level)
@@ -1772,10 +1783,14 @@ namespace dc::decomp
         };
         const char *skipList = std::getenv("DC_DECOMP_SKIP"), *onlyList = std::getenv("DC_DECOMP_ONLY");
         const char *traceList = std::getenv("DC_DECOMP_TRACE");
+        // DC_DECOMP_CHECK=...: check mode compares these alone, the others run decompiled (with DC_DECOMP_EVERY=1, every
+        // call of a few routines, deep in a run, in minutes).
+        const char *checkList = std::getenv("DC_DECOMP_CHECK");
         for (Bound &b : g_bound)
         {
             b.skip = listed(skipList, *b.routine) || (onlyList && !listed(onlyList, *b.routine));
             b.trace = listed(traceList, *b.routine);
+            b.unchecked = checkList && !listed(checkList, *b.routine);
         }
         g_every = std::getenv("DC_DECOMP_EVERY") != nullptr;
         std::sort(g_bound.begin(), g_bound.end(),

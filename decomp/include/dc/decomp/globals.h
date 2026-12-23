@@ -61,7 +61,7 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> ext_func_info{0x269c50};
     inline constexpr Pointer<uint32_t> mode_name{0x26a5e8};
     inline constexpr Pointer<uint8_t> vv_2{0x26a610};
-    inline constexpr Pointer<uint32_t> camera_distance{0x26a690};
+    inline constexpr Pointer<Float> camera_distance{0x26a690};
     inline constexpr Pointer<EditInTexData> texdata_4{0x26a6b0};
     inline constexpr Pointer<uint8_t> Command_6{0x26a7f0};
     inline constexpr Pointer<uint32_t> CommandExe_5{0x26add0};
@@ -117,7 +117,7 @@ namespace dc::game::data
     inline constexpr Pointer<SysCharaSlot> SysChara{0x292b50};
     inline constexpr Pointer<uint16_t> MenuDefaultWeaponNo{0x292b98};
     inline constexpr Pointer<uint16_t> MenuCharaWeaponMax{0x292ba8};
-    inline constexpr Pointer<uint32_t> MenuWepPolyOffset{0x292bc0};
+    inline constexpr Pointer<Float> MenuWepPolyOffset{0x292bc0};
     inline constexpr Pointer<uint8_t> MenuColorInfo2{0x292cb0};
     inline constexpr Pointer<WeaponVolumeNumberRect> g_WeaponVolumeNumberRect{0x293070};
     inline constexpr Pointer<MenuGrobalMapNoTbl> g_MenuGrobalMapNoTbl{0x2935a0};
@@ -130,8 +130,8 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> SaveMenuFunc{0x293f60};
     inline constexpr Pointer<int> maxFloorTbl_3{0x294150};
     inline constexpr Pointer<Quad> menudebugpos{0x2942f0};
-    inline constexpr Pointer<uint32_t> menudebugrot{0x294300};
-    inline constexpr Pointer<uint32_t> menudebugrscale{0x294310};
+    inline constexpr Pointer<Float> menudebugrot{0x294300};
+    inline constexpr Pointer<Float> menudebugrscale{0x294310};
     inline constexpr Pointer<uint32_t> ItemTemplete{0x2943c0};
     inline constexpr Pointer<uint8_t> AllMenuTextureDir{0x294460};
     inline constexpr Pointer<uint32_t> ComMenuContryName{0x294470};
@@ -169,10 +169,10 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> basic_se_info{0x2a1ed8};
     inline constexpr Pointer<uint32_t> CommandExe_6{0x2a1ee0};
     inline constexpr Pointer<uint32_t> linear{0x2a1ee8};
-    inline constexpr Pointer<uint32_t> camera_near_dist{0x2a1f18};
+    inline constexpr Pointer<Float> camera_near_dist{0x2a1f18};
     inline constexpr Pointer<uint32_t> EdDebugEventEnable{0x2a1f20};
     inline constexpr Pointer<uint32_t> ECursorFrame{0x2a1f60};
-    inline constexpr Pointer<uint32_t> distp{0x2a1fa4};
+    inline constexpr Pointer<Float> distp{0x2a1fa4};
     inline constexpr Pointer<uint64_t> LanguageStr{0x2a1fb8};
     inline constexpr Pointer<uint32_t> TEIGI_DEF_PATS{0x2a1fd8};
     inline constexpr Pointer<uint32_t> TEIGI_DEF_ENDS{0x2a1fe0};
@@ -184,9 +184,9 @@ namespace dc::game::data
     inline constexpr Pointer<uint16_t> InputModeOrikaeshi{0x2a21f0};
     inline constexpr Pointer<uint32_t> TEIGI_DEF_PATS_2{0x2a2230};
     inline constexpr Pointer<uint32_t> TEIGI_DEF_ENDS_2{0x2a2238};
-    inline constexpr Pointer<uint32_t> camera_up_near_dist{0x2a22f4};
-    inline constexpr Pointer<uint32_t> camera_near_dist_2{0x2a22f8};
-    inline constexpr Pointer<uint32_t> camera_far_dist_2{0x2a22fc};
+    inline constexpr Pointer<Float> camera_up_near_dist{0x2a22f4};
+    inline constexpr Pointer<Float> camera_near_dist_2{0x2a22f8};
+    inline constexpr Pointer<Float> camera_far_dist_2{0x2a22fc};
     inline constexpr Pointer<uint32_t> ELife1{0x2a2300};
     inline constexpr Pointer<uint32_t> ELife2{0x2a2304};
     inline constexpr Pointer<uint32_t> ELifeB1{0x2a2308};
@@ -236,15 +236,15 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> statusRGBColor_15_2{0x2a2bb4};
     inline constexpr Pointer<uint32_t> teigiFileSize{0x2a2c00};
     inline constexpr Pointer<uint32_t> VERSION_VOL{0x2a2c14};
-    inline constexpr Pointer<uint32_t> ShopHelpWinPos{0x2a2c98};
-    inline constexpr Pointer<uint32_t> ShopHelpWinH{0x2a2ca0};
-    inline constexpr Pointer<uint32_t> ShopHelpWinW{0x2a2ca4};
-    inline constexpr Pointer<uint32_t> HelpWinHead{0x2a2d30};
-    inline constexpr Pointer<uint32_t> BtlHelpWinW{0x2a2d40};
-    inline constexpr Pointer<uint32_t> BtlHelpWinH{0x2a2d44};
-    inline constexpr Pointer<uint32_t> WindowPos{0x2a2e70};
-    inline constexpr Pointer<uint32_t> EditMenuWinW{0x2a2e78};
-    inline constexpr Pointer<uint32_t> EditMenuWinH{0x2a2e7c};
+    inline constexpr Pointer<Float> ShopHelpWinPos{0x2a2c98};
+    inline constexpr Pointer<Float> ShopHelpWinH{0x2a2ca0};
+    inline constexpr Pointer<Float> ShopHelpWinW{0x2a2ca4};
+    inline constexpr Pointer<Float> HelpWinHead{0x2a2d30};
+    inline constexpr Pointer<Float> BtlHelpWinW{0x2a2d40};
+    inline constexpr Pointer<Float> BtlHelpWinH{0x2a2d44};
+    inline constexpr Pointer<Float> WindowPos{0x2a2e70};
+    inline constexpr Pointer<Float> EditMenuWinW{0x2a2e78};
+    inline constexpr Pointer<Float> EditMenuWinH{0x2a2e7c};
     inline constexpr Pointer<Fader> g_Fade{0x2a2fd8};
     inline constexpr Pointer<uint32_t> frame_info_cam{0x2a2ff0};
     inline constexpr Pointer<uint32_t> teigiFileSize_2{0x2a3094};
@@ -270,7 +270,7 @@ namespace dc::game::data
     inline constexpr Pointer<MgBackColor> g_mgBackColor{0x1c75500};
     inline constexpr Pointer<MgWindowRect> g_mgWindowRect{0x1c75510};
     inline constexpr Pointer<MgRenderInfo> g_mgRenderInfo{0x1c75520};
-    inline constexpr Pointer<TextureManager> TexManager{0x1c75870};
+    inline constexpr Pointer<CTextureManager> TexManager{0x1c75870};
     inline constexpr Pointer<FVector> g_mgZeroVector{0x1c7a6c0};
     inline constexpr Pointer<FVector> g_mgUnitVector{0x1c7a6d0};
     inline constexpr Pointer<FVector> g_mgUnitVector2{0x1c7a6e0};
@@ -328,7 +328,7 @@ namespace dc::game::data
     inline constexpr Pointer<uint8_t> mes_data{0x1cfce00};
     inline constexpr Pointer<uint8_t> mes_buff{0x1d08980};
     inline constexpr Pointer<uint32_t> waveAnimeCnt{0x1d18980};
-    inline constexpr Pointer<uint32_t> rd{0x1d18a00};
+    inline constexpr Pointer<Float> rd{0x1d18a00};
     inline constexpr Pointer<CFire> Fire{0x1d18ef0};
     inline constexpr Pointer<CCandleEffect> Candle{0x1d18f30};
     inline constexpr Pointer<EbDrawRect> draw_rect{0x1d18f60};
@@ -522,7 +522,7 @@ namespace dc::game::data
     inline constexpr Pointer<MenuDispRc> g_MenuDispRc{0x1da6a90};
     inline constexpr Pointer<EditPartsInfo> BtEditPartsInfo{0x1da6aa0};
     inline constexpr Pointer<MenuAtoraSel> g_MenuAtoraSel{0x1da80d0};
-    inline constexpr Pointer<McAccess> g_McAccess{0x1da8280};
+    inline constexpr Pointer<CMemoryCardAccess> g_McAccess{0x1da8280};
     inline constexpr Pointer<OptionMenu> g_OptionMenu{0x1da8a40};
     inline constexpr Pointer<uint32_t> SaveMenuMojiTextbl{0x1da8b10};
     inline constexpr Pointer<EventItemSelect> MiniMenu{0x1da8b20};
@@ -536,7 +536,7 @@ namespace dc::game::data
     inline constexpr Pointer<ManualMenu> g_ManualMenu{0x1daa870};
     inline constexpr Pointer<uint32_t> ManualMenuTex{0x1daa8b0};
     inline constexpr Pointer<CDataAlloc2> MenuEffectCashBuffer{0x1daa8d0};
-    inline constexpr Pointer<MenuWepLevelUp> g_MenuWepLevelUp{0x1daa8e0};
+    inline constexpr Pointer<CWeaponLevelUp> g_MenuWepLevelUp{0x1daa8e0};
     inline constexpr Pointer<CMenuItemStep> ItemVolumeStep{0x1dabc10};
     inline constexpr Pointer<LangsetAlpha> Alpha{0x1dabc80};
     inline constexpr Pointer<uint32_t> defWeapon_6{0x1dc1b00};
@@ -623,7 +623,7 @@ namespace dc::game::data
     inline constexpr Pointer<CDataAlloc2> MapDataBuffer{0x1defeb0};
     inline constexpr Pointer<CDataAlloc2> WaterBuffer{0x1defec0};
     inline constexpr Pointer<CDataAlloc2> g_testBuffer{0x1defed0};
-    inline constexpr Pointer<CCharacter> Chara_3{0x1defee0};
+    inline constexpr Pointer<CCharacter> OpChara{0x1defee0};
     inline constexpr Pointer<CDungeonEventMan> DngEventMan{0x1df36b0};
     inline constexpr Pointer<CDungeonEventMan> UraEventMan{0x1df5eb0};
     inline constexpr Pointer<uint32_t> main_light{0x1df86b0};
@@ -746,18 +746,18 @@ namespace dc::game::data
     inline constexpr Pointer<ClsMes> BtEventMes0{0x1ebab60};
     inline constexpr Pointer<ClsMes> BtEventMes1{0x1ebc320};
     inline constexpr Pointer<CHitMark> WeaponCrashEffect{0x1ebdae0};
-    inline constexpr Pointer<uint8_t> HitMark{0x1ebe140};
+    inline constexpr Pointer<CHitMark> HitMark{0x1ebe140};
     inline constexpr Pointer<CHitPointMark> HitPointMark{0x1ec4740};
     inline constexpr Pointer<CHitPointMark> MyHitPointMark{0x1ec4940};
     inline constexpr Pointer<HealEffect> g_HealEffect{0x1ec4b40};
     inline constexpr Pointer<CMainItemModel> g_mainItemModel{0x1ec5060};
     inline constexpr Pointer<ActiveItem> g_activeItem{0x1ec7870};
-    inline constexpr Pointer<uint32_t> MonstorPicupInner{0x1ec78b0};
+    inline constexpr Pointer<Float> MonstorPicupInner{0x1ec78b0};
     inline constexpr Pointer<uint8_t> HitValue{0x1ec7940};
     inline constexpr Pointer<CShot> ShotData{0x1ec8540};
     inline constexpr Pointer<uint8_t> ShotEffect{0x1ec8940};
     inline constexpr Pointer<CShotMachinegun> OzumondShot{0x1efb030};
-    inline constexpr Pointer<OzumondFire> g_OzumondFire{0x1efb2f0};
+    inline constexpr Pointer<CSHOT_FIREBAR> g_OzumondFire{0x1efb2f0};
     inline constexpr Pointer<uint8_t> OzumondShotEffect{0x1efc000};
     inline constexpr Pointer<uint8_t> CColData{0x1efc140};
     inline constexpr Pointer<uint8_t> CBomb_2{0x1effed0};
@@ -786,7 +786,7 @@ namespace dc::game::data
     inline constexpr Pointer<FVector> ref_off{0x1f068a0};
     inline constexpr Pointer<FVector> ruby_effect_pos{0x1f068b0};
     inline constexpr Pointer<RubyEffectVec> ruby_effect_vec{0x1f068c0};
-    inline constexpr Pointer<uint32_t> unitAmbientAnime_rgb{0x1f068d0};
+    inline constexpr Pointer<Float> unitAmbientAnime_rgb{0x1f068d0};
     inline constexpr Pointer<CDebugFont> CDbgMsg{0x1f068e0};
 }
 namespace dc::game

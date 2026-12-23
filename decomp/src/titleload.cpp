@@ -40,19 +40,19 @@ namespace dc::game
         // The two set models: the character, its pack name, its attribute record and the return sites (its
         // Initialize, GetPackFile, LoadMDSFile, CFrameAttr and SetAttr; the wait before it).
         uint32_t n = 0;
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x1dd63f0);
+        copyBytes(frame + 0x30, 0x1dd63f0 /* "01c07a.cfg", "01c08a.cfg", "01c11a.cfg", "01c09a.cfg" */, 16);
         for (int packName = 0; turn(packName < 4); packName++)
         {
-            CCharacter_LoadPackData(Chara_3 + packName, w.readBuffer, titleLoadDataFrame->packNames[packName], CharaDataBuffer, 0);
+            CCharacter_LoadPackData(OpChara + packName, w.readBuffer, titleLoadDataFrame->packNames[packName], CharaDataBuffer, 0);
             CFrameAttr_construct(frameAttributes);
             frameAttributes->scissor = 0;
-            CFrame_SetAttr(Chara_3[packName].rootFrame, frameAttributes, 1, 4);
-            Chara_3[packName].motionFrame = 10.0f;
-            Chara_3[packName].motionSpeed = 0.05f;
-            Chara_3[packName].stepMotion = 0;
-            Chara_3[packName].lastMotion = 0;
+            CFrame_SetAttr(OpChara[packName].rootFrame, frameAttributes, 1, 4);
+            OpChara[packName].motion.state.time = 10.0f;
+            OpChara[packName].motion.state.blendStep = 0.05f;
+            OpChara[packName].motion.state.motion = 0;
+            OpChara[packName].motion.state.motionPlaying = 0;
         }
-        opChara(g_machine.ram, 1).motionFrame = 115.0f;
+        OpChara[1].motion.state.time = 115.0f;
         for (;;)
         {
             wait_now_loading_vsync();
@@ -65,8 +65,8 @@ namespace dc::game
                 break;
             n = 1;
         }
-        *vector = *Pointer<FVector>(0x1dd6400);
-        CFrame_ScaleBoundBox(CFrame_SearchFrame(opChara(g_machine.ram, 7).rootFrame, 0x1dddd28 /* "body" */), vector);
+        *vector = FVector{4.5f, 1.0f, 4.5f, 0.0f};
+        CFrame_ScaleBoundBox(CFrame_SearchFrame(OpChara[7].rootFrame, 0x1dddd28 /* "body" */), vector);
         InitDancerPos();
         wait_now_loading_vsync();
         titleCloudSky().rootFrame = LoadMDSFile(GetPackFile2(w.readBuffer, 0x1dddd30 /* "01cloud.mds" */, 0), 2, 0).as<CFrame>();
@@ -84,7 +84,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> color2(frame + 0x20);
-        *color2 = *Pointer<FVector>(0x1dd6790);
+        *color2 = FVector{0.0f, 0.0f, 0.0f, 64.0f};
         Float w = color2->w - 10.0f * height;
         color2->w = w;
         if (w > 0.0f)
@@ -204,10 +204,7 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<uint32_t> values(frame + 0x10);
-        copyBlock(values, 0x1ddba70, 48, 16);
-        Float f = asFloat(*Pointer<uint32_t>(0x1ddbaa0 + 8));
-        *Pointer<uint64_t>(frame + 0x40) = *Pointer<uint64_t>(0x1ddbaa0);
-        values[14] = f.bits;
+        copyBytes(values, 0x1ddba70, 60);
         values[9] = GetPackFile2(world().readBuffer, 0x1de0bc8 /* "title.img" */, 0);
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_LoadTextureBlock2(TexManager, -1, values);
@@ -219,9 +216,9 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x40);
         CTextureManager_ReloadTexture(TexManager, 0, 6);
-        CFrame_GetLWMatrix(CFrame_SearchFrame(opChara(g_machine.ram, 2).rootFrame, 0x1dddf40 /* "eff93" */), lWMatrix);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(OpChara[2].rootFrame, 0x1dddf40 /* "eff93" */), lWMatrix);
         DrawShadow(lWMatrix->m30, lWMatrix->m31, lWMatrix->m32);
-        CFrame_GetLWMatrix(CFrame_SearchFrame(opChara(g_machine.ram, 2).rootFrame, 0x1dddf48 /* "eff99" */), lWMatrix);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(OpChara[2].rootFrame, 0x1dddf48 /* "eff99" */), lWMatrix);
         DrawShadow(lWMatrix->m30, lWMatrix->m31, lWMatrix->m32);
     }
 
@@ -241,14 +238,14 @@ namespace dc::game
         if (titleScript().actors[1].on)
         {
             CTextureManager_ReloadTexture(TexManager, 0, titleCharaTex().texSlot[1]);
-            CCharacter_Step(Chara_3 + 1);
-            CCharacter_Draw(Chara_3 + 1);
+            CCharacter_Step(OpChara + 1);
+            CCharacter_Draw(OpChara + 1);
         }
         if (titleScript().actors[2].on)
         {
             CTextureManager_ReloadTexture(TexManager, 0, titleCharaTex().texSlot[2]);
-            CCharacter_Step(Chara_3 + 2);
-            CCharacter_Draw(Chara_3 + 2);
+            CCharacter_Step(OpChara + 2);
+            CCharacter_Draw(OpChara + 2);
         }
         if (titleScript().actors[0].on)
         {
@@ -259,16 +256,16 @@ namespace dc::game
             CTextureManager_ReloadTexture(TexManager, 0, 23);
             Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0488 /* "shadow_buff" */, -1);
             MGBeginDrawShadow(int(texture->tex0));
-            CCharacter_ShadowStep(Chara_3);
-            CCharacter_DrawShadow(Chara_3);
+            CCharacter_ShadowStep(OpChara);
+            CCharacter_DrawShadow(OpChara);
             MGEndDrawShadow(52);
             sceVu0CopyMatrix(light, matrix);
             sceVu0CopyMatrix(lightcolor, matrix2);
             MGSetPLight(light, lightcolor);
             CTextureManager_ReloadTexture(TexManager, 0, titleCharaTex().texSlot[0]);
-            CCharacter_Step(Chara_3);
-            CCharacter_ClothStep(Chara_3, 0);
-            CCharacter_Draw(Chara_3);
+            CCharacter_Step(OpChara);
+            CCharacter_ClothStep(OpChara, 0);
+            CCharacter_Draw(OpChara);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
         copyBytes(values, 0x2a22c8, 8);

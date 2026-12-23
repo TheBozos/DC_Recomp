@@ -49,8 +49,7 @@ namespace dc::game
             case 0:
             {
                 int i = 0;
-                int i2 = 0;
-                while (turn(i2 < 3))
+                for (int i2 = 0; turn(i2 < 3); i2++, i++)
                 {
                     if (chosen != i)
                     {
@@ -60,26 +59,15 @@ namespace dc::game
                         int cellValue = uint8_t(shade);
                         set2DSprite6(vif1Packet, tex, intRect, intRect2, cellValue, cellValue, cellValue, alpha & 255);
                     }
-                    i2++;
-                    i++;
                 }
                 DrawMenu2DSprite(tex, Rect(x, y - 46, 256, 47), Rect(256, chosen * 48, 256, 48), alpha);
                 int n = y - 76;
-                Float f = asFloat(*Pointer<uint32_t>(0x295580 /* "EN4EN" */));
-                int n2 = *Pointer<uint8_t>(0x295584 /* "N" */);
-                copyBytes(bytes, 0x295570 /* "4EN4EN4EN4EN4EN4EN4EN" */, 16);
-                *Pointer<uint32_t>(bytes.address + 16) = f.bits;
-                bytes[20] = n2;
-                Float f2 = asFloat(*Pointer<uint32_t>(0x2955a0 /* "4y" */));
-                int n3 = *Pointer<uint8_t>(0x2955a4 /* "y" */);
-                copyBytes(bytes2, 0x295590, 16);
-                *Pointer<uint32_t>(bytes2.address + 16) = f2.bits;
+                copyBytes(bytes, 0x295570, 20);
+                bytes[20] = *Pointer<uint8_t>(0x295584);
+                copyBytes(bytes2, 0x295590, 20);
+                int n3 = *Pointer<uint8_t>(0x2955a4);
                 bytes2[20] = n3;
-                Float f3 = asFloat(*Pointer<uint32_t>(0x2955c0));
-                int n4 = *Pointer<uint8_t>(0x2955c4);
-                copyBytes(bytes3, 0x2955b0, 16);
-                *Pointer<uint32_t>(bytes3.address + 16) = f3.bits;
-                bytes3[20] = n4;
+                copyBytes(bytes3, 0x2955b0 /* 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240, 2, 248, 240 */, 21);
                 int menuLangFlag = GetMenuLangFlag();
                 int w = int8_t(bytes[chosen + menuLangFlag * 3]);
                 int x2 = int8_t(bytes2[chosen + menuLangFlag * 3]);
@@ -298,14 +286,12 @@ namespace dc::game
         int n = PersonalRetMax(w.pbBoard->tab) / 5;
         if (n <= 0)
             n = 1;
-        Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-        int topRow = pbBoard2->topRow;
-        pbBoard2->scrollY = Float(127 - topRow * 40);
+        w.pbBoard->scrollY = Float(127 - w.pbBoard->topRow * 40);
         Pointer<PersonalBoard> pbBoard3 = w.pbBoard;
         pbBoard3->barY = 140.0f + 114.0f * Float(pbBoard3->topRow) / Float(n);
         w.pbBoard->keyMode = 1;
-        InitHaveData(AddressOf(w.pbBoard, gap030[0]));
-        InitHaveWep(AddressOf(w.pbBoard, gap042[2]));
+        InitHaveData(AddressOf(w.pbBoard, held));
+        InitHaveWep(AddressOf(w.pbBoard, heldWeapon));
         w.pbBoard->heldEquipSlot = -1;
         w.pbBoard->half1C = 0;
         w.pbBoard->word20 = 0;
@@ -314,11 +300,10 @@ namespace dc::game
         Pointer<CDngStatusData> pbWeapons2 = w.pbWeapons;
         if (!pbWeapons2->stockFull)
             return;
-        Pointer<PersonalBoard> pbBoard4 = w.pbBoard;
-        Pointer<ItemPack> itemPack = pbBoard4->itemPack;
+        Pointer<ItemPack> itemPack = w.pbBoard->itemPack;
         if (itemPack->items[itemPack->size] >= 132)
             n2 = 0;
-        if (int16_t(*(pbBoard4->entries + 41).as<uint16_t>()) >= 81)
+        if (int16_t(*(w.pbBoard->entries + 41).as<uint16_t>()) >= 81)
             n2 = 2;
         for (int charaWeapon = 0; turn(charaWeapon < 6); charaWeapon++)
         {
@@ -343,20 +328,19 @@ namespace dc::game
         World &w = world();
         int x2 = x + a2;
         int y = a1 + a3;
-        int haveItemId = w.pbBoard->haveItemId;
+        int haveItemId = w.pbBoard->held.itemId;
         *intRect = {128, 40, 32, 32};
         Pointer<CTexture> retCTex = RetCTex(haveItemId, u, value);
         if (!retCTex)
             return;
         DrawObjectVibe(x + 4, a1 + 2, CTextureManager_GetTexture2(TexManager, 0x29f1c0 /* "StayTex" */, -1), intRect, 0, 80);
-        int y2 = *value;
-        *intRect2 = {*u, y2, 32, 32};
+        *intRect2 = {*u, *value, 32, 32};
         DrawObjectVibe(x2 + 4, y + 2, retCTex, intRect2, 0, 80);
         DrawObjectVibe(x2, y, retCTex, intRect2, 128, 128);
-        int attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(w.pbBoard, gap042[250]));
+        int attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(w.pbBoard, heldAttach));
         int item = int16_t(haveItemId);
         if (item == 90)
-            attachVolumeForMsg = w.pbBoard->haveAttachWeaponId;
+            attachVolumeForMsg = w.pbBoard->heldAttach.weaponId;
         DrawAttachNumberOrWeapon(x2, y, 0, 640, item, attachVolumeForMsg, 128, 1);
     }
 
@@ -367,14 +351,11 @@ namespace dc::game
         int tab = w.pbBoard->tab;
         if (CGamePad_Down(GamePad, 5))
         {
-            Pointer<PersonalBoard> pbBoard = w.pbBoard;
-            int page = pbBoard->page;
-            if (page != 1 && page != 2 && !page)
+            if (w.pbBoard->page != 1 && w.pbBoard->page != 2 && !w.pbBoard->page)
             {
-                pbBoard->tab--;
-                Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-                if (pbBoard2->tab < 0)
-                    pbBoard2->tab = 2;
+                w.pbBoard->tab--;
+                if (w.pbBoard->tab < 0)
+                    w.pbBoard->tab = 2;
             }
         }
         if (CGamePad_Down(GamePad, 10))
@@ -384,9 +365,8 @@ namespace dc::game
             if (page != 1 && page != 2 && !page)
             {
                 pbBoard->tab++;
-                Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-                if (pbBoard2->tab >= 3)
-                    pbBoard2->tab = 0;
+                if (w.pbBoard->tab >= 3)
+                    w.pbBoard->tab = 0;
             }
         }
         if (tab != w.pbBoard->tab)
@@ -430,12 +410,9 @@ namespace dc::game
             pbBoard->cursor -= 5;
         }
         w.pbBoard->topRow = cursor / 5 - 3;
-        Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-        if (pbBoard2->topRow < 0)
-            pbBoard2->topRow = 0;
-        Pointer<PersonalBoard> pbBoard3 = w.pbBoard;
-        int topRow3 = pbBoard3->topRow;
-        pbBoard3->scrollY = Float(127 - topRow3 * 40);
+        if (w.pbBoard->topRow < 0)
+            w.pbBoard->topRow = 0;
+        w.pbBoard->scrollY = Float(127 - w.pbBoard->topRow * 40);
         if (n <= 0)
             n = 4;
         Pointer<PersonalBoard> pbBoard4 = w.pbBoard;
@@ -455,12 +432,10 @@ namespace dc::game
             int keyMode2 = w.pbBoard->keyMode;
             if (keyMode2 != 2 && keyMode2 == 1)
             {
-                int cursor = pbBoard->cursor;
-                if (cursor >= 5)
-                    pbBoard->cursor = cursor - 5;
-                Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-                if (pbBoard->cursor / 5 < pbBoard2->topRow)
-                    pbBoard2->topRow--;
+                if (pbBoard->cursor >= 5)
+                    pbBoard->cursor = pbBoard->cursor - 5;
+                if (pbBoard->cursor / 5 < w.pbBoard->topRow)
+                    w.pbBoard->topRow--;
             }
         }
         if (CGamePad_Down(GamePad, 16384))
@@ -471,22 +446,19 @@ namespace dc::game
                 int cursor = pbBoard->cursor;
                 if (cursor < personalRetMax - 5)
                     pbBoard->cursor = cursor + 5;
-                Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-                if (pbBoard2->topRow + 3 < pbBoard->cursor / 5)
-                    pbBoard2->topRow++;
+                if (w.pbBoard->topRow + 3 < pbBoard->cursor / 5)
+                    w.pbBoard->topRow++;
             }
         }
         if (CGamePad_Down(GamePad, 8192))
         {
-            Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-            if (pbBoard2->keyMode == 1)
+            if (w.pbBoard->keyMode == 1)
             {
-                int cursor = pbBoard->cursor;
-                int n = cursor % 5;
+                int n = pbBoard->cursor % 5;
                 if (n < 4)
-                    pbBoard->cursor = cursor + 1;
-                else if (n == 4 && pbBoard2->page != 2)
-                    pbBoard2->keyMode = 2;
+                    pbBoard->cursor = pbBoard->cursor + 1;
+                else if (n == 4 && w.pbBoard->page != 2)
+                    w.pbBoard->keyMode = 2;
             }
         }
         if (CGamePad_Down(GamePad, 32768))
@@ -500,11 +472,10 @@ namespace dc::game
             }
             else
             {
-                int cursor = pbBoard->cursor;
-                if (!(cursor % 5))
+                if (!(pbBoard->cursor % 5))
                     flag = 1;
                 else
-                    pbBoard->cursor = cursor - 1;
+                    pbBoard->cursor = pbBoard->cursor - 1;
             }
         }
         if (keyMode == w.pbBoard->keyMode)
@@ -588,18 +559,17 @@ namespace dc::game
                 {
                     int itemId = menuHaveData->itemId;
                     int weaponId2 = pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId;
-                    MenuDataSwap4(AddressOf(w.pbBoard, gap042[2]), AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]));
+                    MenuDataSwap4(AddressOf(w.pbBoard, heldWeapon), AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]));
                     menuHaveData->itemId = weaponId2;
                     pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId = itemId;
-                    Pointer<CDngStatusData> pbWeapons2 = w.pbWeapons;
-                    if (weapon == pbWeapons2->weaponSlots[whoIsWeaponEquip])
+                    if (weapon == w.pbWeapons->weaponSlots[whoIsWeaponEquip])
                     {
                         w.pbBoard->heldEquipSlot = weapon;
                         w.pbWeapons->weaponSlots[whoIsWeaponEquip] = -1;
                     }
                     else if (w.pbBoard->heldEquipSlot >= 0)
                     {
-                        pbWeapons2->weaponSlots[whoIsWeaponEquip] = weapon;
+                        w.pbWeapons->weaponSlots[whoIsWeaponEquip] = weapon;
                         w.pbBoard->heldEquipSlot = -1;
                     }
                     n = 1;
@@ -618,7 +588,7 @@ namespace dc::game
                 menuHaveData->kind = 1;
                 menuHaveData->fromSlot = fromSlot;
                 menuHaveData->itemId = uint16_t(pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId);
-                memcpy(AddressOf(w.pbBoard, gap042[2]), AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]), 248);
+                memcpy(AddressOf(w.pbBoard, heldWeapon), AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]), 248);
                 InitHaveWep(AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]));
                 pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId = 0;
                 if (pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId >= 257 || menuHaveData->itemId >= 257)
@@ -640,7 +610,7 @@ namespace dc::game
         Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
         int itemId = haveItem->itemId;
         int itemId2 = pbWeapons->attachStock[fromSlot].itemId;
-        MenuDataSwap5(AddressOf(pbWeapons, attachStock[fromSlot]), AddressOf(w.pbBoard, gap042[250]));
+        MenuDataSwap5(AddressOf(pbWeapons, attachStock[fromSlot]), AddressOf(w.pbBoard, heldAttach));
         haveItem->itemId = itemId2;
         pbWeapons->attachStock[fromSlot].itemId = itemId;
         if (haveItem->itemId < 81 && pbWeapons->attachStock[fromSlot].itemId < 81)
@@ -652,13 +622,12 @@ namespace dc::game
     DC_FUNCTION(0x22f4d0, "PersonalBoardItemGetorSwap__Fi", int, PersonalBoardItemGetorSwap, (int cursor))
     {
         Pointer<PersonalBoard> pbBoard = world().pbBoard;
-        int n = int(AddressOf(pbBoard, gap030[0]).address);
-        int tab = pbBoard->tab;
-        if (tab == 2)
+        int n = int(AddressOf(pbBoard, held).address);
+        if (pbBoard->tab == 2)
             return PersonalBoardAttachPush(n, cursor);
-        if (tab == 1)
+        if (pbBoard->tab == 1)
             return PersonalBoardWeaponPush(n, cursor);
-        if (tab)
+        if (pbBoard->tab)
             return 0;
         return PersonalBoardItemPush(n, cursor);
     }
@@ -668,9 +637,9 @@ namespace dc::game
     {
         World &w = world();
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
-        int menuHaveData = int(AddressOf(pbBoard, gap030[0]).address);
-        int haveFromSlot = pbBoard->haveFromSlot;
-        switch (int(pbBoard->haveKind))
+        int menuHaveData = int(AddressOf(pbBoard, held).address);
+        int haveFromSlot = pbBoard->held.fromSlot;
+        switch (int(pbBoard->held.kind))
         {
         case 0:
         {
@@ -681,25 +650,24 @@ namespace dc::game
         }
         case 1:
         {
-            int haveItemId = Member(PersonalBoard, haveItemId, uint32_t(menuHaveData + 16));
+            int haveItemId = Member(PersonalBoard, held.itemId, uint32_t(menuHaveData + 16));
             if (haveItemId >= 257)
             {
                 int weaponSlot = haveFromSlot / 10;
                 int heldEquipSlot = haveFromSlot % 10;
                 Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
                 int weaponId = pbWeapons->charaWeapons[weaponSlot].weapons[heldEquipSlot].weaponId;
-                MenuDataSwap4(AddressOf(pbBoard, gap042[2]), AddressOf(pbWeapons, charaWeapons[weaponSlot].weapons[heldEquipSlot]));
-                Member(PersonalBoard, haveItemId, uint32_t(menuHaveData + 16)) = weaponId;
+                MenuDataSwap4(AddressOf(pbBoard, heldWeapon), AddressOf(pbWeapons, charaWeapons[weaponSlot].weapons[heldEquipSlot]));
+                Member(PersonalBoard, held.itemId, uint32_t(menuHaveData + 16)) = weaponId;
                 pbWeapons->charaWeapons[weaponSlot].weapons[heldEquipSlot].weaponId = haveItemId;
-                Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
-                if (pbBoard2->heldEquipSlot >= 0)
+                if (w.pbBoard->heldEquipSlot >= 0)
                 {
-                    w.pbWeapons->weaponSlots[weaponSlot] = pbBoard2->heldEquipSlot;
+                    w.pbWeapons->weaponSlots[weaponSlot] = w.pbBoard->heldEquipSlot;
                     w.pbBoard->heldEquipSlot = -1;
                 }
                 else if (heldEquipSlot == w.pbWeapons->weaponSlots[weaponSlot])
                 {
-                    pbBoard2->heldEquipSlot = heldEquipSlot;
+                    w.pbBoard->heldEquipSlot = heldEquipSlot;
                     w.pbWeapons->weaponSlots[weaponSlot] = -1;
                 }
             }
@@ -708,18 +676,18 @@ namespace dc::game
         case 2:
         {
             Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
-            int haveItemId = Member(PersonalBoard, haveItemId, uint32_t(menuHaveData + 16));
+            int haveItemId = Member(PersonalBoard, held.itemId, uint32_t(menuHaveData + 16));
             int itemId = pbWeapons->attachStock[haveFromSlot].itemId;
-            MenuDataSwap5(AddressOf(pbWeapons, attachStock[haveFromSlot]), AddressOf(pbBoard, gap042[250]));
-            Member(PersonalBoard, haveItemId, uint32_t(menuHaveData + 16)) = itemId;
+            MenuDataSwap5(AddressOf(pbWeapons, attachStock[haveFromSlot]), AddressOf(pbBoard, heldAttach));
+            Member(PersonalBoard, held.itemId, uint32_t(menuHaveData + 16)) = itemId;
             pbWeapons->attachStock[haveFromSlot].itemId = haveItemId;
             break;
         }
         }
-        if (Member(PersonalBoard, haveItemId, uint32_t(menuHaveData + 16)) >= 81)
+        if (Member(PersonalBoard, held.itemId, uint32_t(menuHaveData + 16)) >= 81)
             return;
         InitHaveData(menuHaveData);
-        InitHaveWep(AddressOf(w.pbBoard, gap042[2]));
+        InitHaveWep(AddressOf(w.pbBoard, heldWeapon));
         w.pbBoard->heldEquipSlot = -1;
     }
 
@@ -750,10 +718,8 @@ namespace dc::game
         int z = a1 + 9;
         uint32_t alpha2 = z + 160;
         int n = a0 + 19;
-        Pointer<PersonalBoard> pbBoard = w.pbBoard;
-        int topRow = pbBoard->topRow;
-        Float scrollY = pbBoard->scrollY;
-        pbBoard->scrollY = scrollY + (Float(a1 + 6 - topRow * 40) - scrollY) / 4.0f;
+        Float scrollY = w.pbBoard->scrollY;
+        w.pbBoard->scrollY = scrollY + (Float(a1 + 6 - w.pbBoard->topRow * 40) - scrollY) / 4.0f;
         Pointer<PersonalBoard> pbBoard2 = w.pbBoard;
         int bagScrollY = fptosi(pbBoard2->scrollY);
         int page = pbBoard2->page;
@@ -763,10 +729,9 @@ namespace dc::game
         if (kind == 1)
             n2 = 2;
         DrawPerBoardDraw(n2, personalRetMax, n, bagScrollY, z, alpha2, w.perBrdTexture, alpha);
-        int page2 = w.pbBoard->page;
-        if (page2)
+        if (w.pbBoard->page)
         {
-            if (page2 == 2)
+            if (w.pbBoard->page == 2)
                 MenuTextureReload(w.perBrdTexture->group);
         }
         else
@@ -796,12 +761,9 @@ namespace dc::game
         DrawMenu2DSprite(texture, Rect(x + 210, y - 39, 48, 47), Rect(256, 144, 48, 48), alpha);
         copyBytes(screenRect, 0x2955d0, 16);
         int penX = x + 247;
-        int y2 = y - 14;
         if (w.pbBoard->page == 2)
             penX += 2;
-        DrawMenuNumber(personalRetMax, penX, y2, texture, screenRect, 1, alpha);
-        int penX2 = x + 244;
-        int y3 = y - 34;
+        DrawMenuNumber(personalRetMax, penX, y - 14, texture, screenRect, 1, alpha);
         int nowModeMaxNum = 0;
         *nowModeMaxNum2 = 0;
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
@@ -816,7 +778,7 @@ namespace dc::game
             case 2:
             {
                 nowModeMaxNum = GetNowModeMaxNum(tab, nowModeMaxNum2);
-                int haveItemId = w.pbBoard->haveItemId;
+                int haveItemId = w.pbBoard->held.itemId;
                 if (haveItemId >= 81)
                 {
                     int whatIsKindofItem = WhatIsKindofItem(haveItemId);
@@ -833,14 +795,14 @@ namespace dc::game
                     if (int16_t(pbBoard->atoraParts[i]) >= 0)
                         nowModeMaxNum++;
                 }
-                if (pbBoard->haveItemId >= 0)
+                if (pbBoard->held.itemId >= 0)
                     nowModeMaxNum++;
                 break;
             }
         }
         if (*nowModeMaxNum2)
             screenRect->y += screenRect->height;
-        DrawMenuNumber(nowModeMaxNum, penX2, y3, texture, screenRect, 1, alpha);
+        DrawMenuNumber(nowModeMaxNum, x + 244, y - 34, texture, screenRect, 1, alpha);
     }
 
     // void CommonTrushDraw(int, int, int): the trash mark drawn.
@@ -936,25 +898,22 @@ namespace dc::game
         World &w = world();
         if (bagTab == 2)
         {
-            Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
-            if (AddressOf(pbWeapons, attachStock[0]).address)
-                return pbWeapons->attachStock[item].itemId;
+            if (AddressOf(w.pbWeapons, attachStock[0]).address)
+                return w.pbWeapons->attachStock[item].itemId;
             return -1;
         }
         if (bagTab != 1)
         {
             if (bagTab)
                 return -1;
-            Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
-            if (!AddressOf(pbWeapons, packSize).address)
+            if (!AddressOf(w.pbWeapons, packSize).address)
                 return -1;
-            return AddressOf(pbWeapons, packSize).as<ItemPack>()->items[item];
+            return AddressOf(w.pbWeapons, packSize).as<ItemPack>()->items[item];
         }
         int weapon = item % 10;
-        Pointer<CDngStatusData> pbWeapons = w.pbWeapons;
         int charaWeapon = item / 10;
-        if (int(AddressOf(pbWeapons, charaWeapons[charaWeapon].weapons[weapon]).address))
-            return pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId;
+        if (int(AddressOf(w.pbWeapons, charaWeapons[charaWeapon].weapons[weapon]).address))
+            return w.pbWeapons->charaWeapons[charaWeapon].weapons[weapon].weaponId;
         return -1;
     }
 
@@ -1234,10 +1193,9 @@ namespace dc::game
         Pointer<SpriteRgba> spriteRgba2(frame + 0xec);
         int x = a0;
         argSpills->r5 = Pointer<VillagerInfo>(r5);
-        Pointer<VillagerInfo> r52 = argSpills->r5;
-        if (int(r52.address) < top - 39)
+        if (int(argSpills->r5.address) < top - 39)
             return;
-        if (bottom - 1 < int(r52.address))
+        if (bottom - 1 < int(argSpills->r5.address))
             return;
         menuClipV->v = 20;
         menuClipHeight->height = 40;
@@ -1254,10 +1212,8 @@ namespace dc::game
         for (int i2 = 0; turn(i2 < a4); i2++)
         {
             int height = menuClipHeight->height;
-            int v = menuClipV->v;
-            *intRect2 = {32, v, 40, height};
-            Pointer<VillagerInfo> r53 = argSpills->r5;
-            *intRect = {x, r53.address, 40, height};
+            *intRect2 = {32, menuClipV->v, 40, height};
+            *intRect = {x, argSpills->r5.address, 40, height};
             set2DSprite7(GetVif1Packet(), texture, intRect, intRect2, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
             int red = spriteRgba2->red;
             spriteRgba->blue = red;

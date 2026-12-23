@@ -34,8 +34,7 @@ namespace dc::game
         w.teigiEntry = 0;
         w.teigiEndMark = kEndMark;
         w.dunRubyElement = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
-        int dunRubyElement = w.dunRubyElement;
-        if (dunRubyElement < 0 || dunRubyElement >= 5)
+        if (w.dunRubyElement < 0 || w.dunRubyElement >= 5)
             w.dunRubyElement = 0;
         if (w.dunNumber == 2 && w.dunStatus->floor == 8)
             w.dunRubyElement = 0;
@@ -64,9 +63,8 @@ namespace dc::game
                 if (w.teigiEndMark == kEndMark)
                     return;
                 printf(0x29c270 /* "TAG MEM ERR2 !!\n" */);
-                do
-                {
-                } while (turn(true));
+                for (;;)
+                    loopTurned();
             }
             loopTurned();
             int skipSpace3 = skipSpace(base + used * 16, skipSpace2);
@@ -109,9 +107,8 @@ namespace dc::game
             skipSpace2 = skipSpace(base + used * 16, skipSpace3);
         }
         printf(0x29c230 /* "arg line level err!!\n" */);
-        do
-        {
-        } while (turn(true));
+        for (;;)
+            loopTurned();
     }
     DC_WAITS(0x1ce090);
 
@@ -311,9 +308,8 @@ namespace dc::game
                 if (!frameSearch)
                 {
                     printf(0x29c2f0 /* "**** DFLAG:%s NotFound ****\n" */, stackString);
-                    do
-                    {
-                    } while (turn(true));
+                    for (;;)
+                        loopTurned();
                 }
                 Float values5 = g_argValBuff[teigiEntry].values[2];
                 fptosi(values5);
@@ -364,9 +360,8 @@ namespace dc::game
                 if (w.teigiPartsCount >= 72)
                 {
                     printf(0x29c320 /* "parts cnt over\n" */);
-                    do
-                    {
-                    } while (turn(true));
+                    for (;;)
+                        loopTurned();
                 }
             }
             if (dunTeigiPtBase().tagId == fptosi(values5))
@@ -374,17 +369,14 @@ namespace dc::game
                 if (teigiMdsLoadFrame->slot >= 6)
                 {
                     printf(0x29c330 /* "[%d]parts num over !!\n" */, w.teigiPartsCount);
-                    do
-                    {
-                    } while (turn(true));
+                    for (;;)
+                        loopTurned();
                 }
-                int teigiFilePathCount = w.teigiFilePathCount;
-                if (teigiFilePathCount >= 72)
+                if (w.teigiFilePathCount >= 72)
                 {
-                    printf(0x29c350 /* "filePathNumOver = %d\n" */, teigiFilePathCount);
-                    do
-                    {
-                    } while (turn(true));
+                    printf(0x29c350 /* "filePathNumOver = %d\n" */, w.teigiFilePathCount);
+                    for (;;)
+                        loopTurned();
                 }
                 strcpy(file, pathName);
                 strcat(file, argStrBuff + teigiEntry * 36);
@@ -445,13 +437,11 @@ namespace dc::game
             }
             if (dunTeigiPtCols().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
-                int teigiColCount = w.teigiColCount;
-                if (teigiColCount >= 72)
+                if (w.teigiColCount >= 72)
                 {
-                    printf(0x29c380 /* "colNumOver = %d\n" */, teigiColCount);
-                    do
-                    {
-                    } while (turn(true));
+                    printf(0x29c380 /* "colNumOver = %d\n" */, w.teigiColCount);
+                    for (;;)
+                        loopTurned();
                 }
                 strcpy(file, pathName);
                 strcat(file, argStrBuff + teigiEntry * 36);
@@ -498,13 +488,11 @@ namespace dc::game
             }
             if (dunTeigiPtCam().tagId == fptosi(g_argValBuff[teigiEntry].values[0]))
             {
-                int teigiColCount = w.teigiColCount;
-                if (teigiColCount >= 72)
+                if (w.teigiColCount >= 72)
                 {
-                    printf(0x29c380 /* "colNumOver = %d\n" */, teigiColCount);
-                    do
-                    {
-                    } while (turn(true));
+                    printf(0x29c380 /* "colNumOver = %d\n" */, w.teigiColCount);
+                    for (;;)
+                        loopTurned();
                 }
                 strcpy(file, pathName);
                 strcat(file, argStrBuff + teigiEntry * 36);
@@ -554,9 +542,8 @@ namespace dc::game
                 if (!frame2)
                 {
                     printf(0x29c2f0 /* "**** DFLAG:%s NotFound ****\n" */, n);
-                    do
-                    {
-                    } while (turn(true));
+                    for (;;)
+                        loopTurned();
                 }
                 Float values6 = g_argValBuff[teigiEntry].values[2];
                 fptosi(values6);
@@ -599,7 +586,7 @@ namespace dc::game
                     nowDngMap->parts[teigiPartsCount].points[pointCount].x = values8;
                     nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].y = values7;
                     nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].z = values6;
-                    Pointer<CDungeonParts>(nowDngMap->parts[teigiPartsCount].pointCount + teigiPartsCount * 464 + nowDngMap.address)->pointKinds[1168] = 2;
+                    nowDngMap->parts[teigiPartsCount].pointKinds[nowDngMap->parts[teigiPartsCount].pointCount] = 2;
                     nowDngMap->parts[teigiPartsCount].pointCount++;
                 }
             }
@@ -808,16 +795,15 @@ namespace dc::game
                     nowDngMap->parts[teigiPartsCount].points[pointCount].x = values8;
                     nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].y = values7;
                     nowDngMap->parts[teigiPartsCount].points[nowDngMap->parts[teigiPartsCount].pointCount].z = values6;
-                    Pointer<CDungeonParts>(nowDngMap->parts[teigiPartsCount].pointCount + teigiPartsCount * 464 + nowDngMap.address)->pointKinds[1168] = 3;
+                    nowDngMap->parts[teigiPartsCount].pointKinds[nowDngMap->parts[teigiPartsCount].pointCount] = 3;
                     nowDngMap->parts[teigiPartsCount].pointCount++;
                 }
             }
             teigiEntry++;
         }
         printf(0x29c2e0 /* "ERR = %s\n" */, file);
-        do
-        {
-        } while (turn(true));
+        for (;;)
+            loopTurned();
     }
     DC_WAITS(0x1ce9f0);
 
@@ -887,8 +873,8 @@ namespace dc::game
                         flag = 1;
                     if ((n < 48 || n >= 58) && !flag)
                         return -1;
-                    Float dptofp2 = dptofp(atof(bytes));
-                    g_argValBuff[w.teigiEntry].values[argCount + 1] = dptofp2;
+                    Float number2 = Float(atof(bytes));
+                    g_argValBuff[w.teigiEntry].values[argCount + 1] = number2;
                     if (argCount >= 32)
                         printf(0x29c200 /* "************TAG OVER!!\n" */);
                     int i;
@@ -942,8 +928,8 @@ namespace dc::game
                         flag = 1;
                     if ((n < 48 || n >= 58) && !flag)
                         return -1;
-                    Float dptofp2 = dptofp(atof(bytes));
-                    g_argValBuff[w.teigiEntry].values[argCount + 1] = dptofp2;
+                    Float number = Float(atof(bytes));
+                    g_argValBuff[w.teigiEntry].values[argCount + 1] = number;
                     if (argCount >= 32)
                         printf(0x29c200 /* "************TAG OVER!!\n" */);
                     int i;
@@ -1070,9 +1056,8 @@ namespace dc::game
             return i;
         for (int colCount = 0; turn(colCount < self->colCount); colCount++)
         {
-            Pointer<CFrame> colFrames = self->colFrames[colCount];
-            if (colFrames && self->pieceStates[colCount] >= 2)
-                i += CFrame_PickUpNearPoly(colFrames, n1_Alloc + i * 80, values);
+            if (self->colFrames[colCount] && self->pieceStates[colCount] >= 2)
+                i += CFrame_PickUpNearPoly(self->colFrames[colCount], n1_Alloc + i * 80, values);
         }
         return i;
     }
@@ -1098,10 +1083,9 @@ namespace dc::game
         {
             if (self->models[pieceState].rootFrame)
             {
-                int pieceStates = self->pieceStates[pieceState];
-                if (pieceStates > 0)
+                if (self->pieceStates[pieceState] > 0)
                 {
-                    if (pieceStates == 2)
+                    if (self->pieceStates[pieceState] == 2)
                     {
                         SndSePlay(1737, -1, 0);
                         self->pieceStates[pieceState]--;

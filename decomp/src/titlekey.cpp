@@ -45,7 +45,7 @@ namespace dc::game
         }
         if (!w.titleWait)
         {
-            w.opMotionEnd = Cam[w.opDancerScene].motionFrame;
+            w.opMotionEnd = Cam[w.opDancerScene].motion.state.time;
             w.titleWait = 1;
         }
         if (w.opPause)
@@ -116,7 +116,7 @@ namespace dc::game
             w.titlePause = 0;
             w.titlePauseStarted = 1;
         }
-        if (game_dpfne(0, fptodp(CDispFade_GetRate(DispFade_2))))
+        if (0.0 != Double(CDispFade_GetRate(DispFade_2)))
             return;
         if (w.titlePause)
         {
@@ -141,7 +141,7 @@ namespace dc::game
                 {
                     w.opPause = 1;
                     w.titlePause = 0;
-                    w.opMotionEnd = Cam[w.opDancerScene].motionFrame;
+                    w.opMotionEnd = Cam[w.opDancerScene].motion.state.time;
                     return;
                 }
                 CSound_SetVol(CSnd, 15 - n, 0);
@@ -154,7 +154,7 @@ namespace dc::game
         {
             if (!CGamePad_Down(GamePad, 64))
                 return;
-            do
+            for (;; loopTurned())
             {
                 if (!ReadBGSync())
                 {
@@ -162,7 +162,7 @@ namespace dc::game
                     CDispFade_FadeOutStart(DispFade_2, 1.0f, 0);
                     return;
                 }
-            } while (turn(true));
+            }
         }
         w.titlePause = 1;
         for (uint32_t n = 0; n < 4; n++)

@@ -45,53 +45,51 @@ namespace dc::game
     // void MGSetAmbient(float *color): the scene's ambient colour (0x01C756B0), as sceVu0CopyVector.
     DC_FUNCTION(0x12dd00, "MGSetAmbient__FPf", void, MGSetAmbient, (Pointer<Float> color2))
     {
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, ambientR), color2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, ambient), color2);
     }
 
     // void MGSetPLight(float light[4][4], float color[4][4]): the parallel lights' directions (0x01C75630) and colours
     // (0x01C75670), as sceVu0CopyMatrix; the colour rows' w and the fourth colour cleared.
     DC_FUNCTION(0x12dc20, "MGSetPLight__FPA4_fPA4_f", void, MGSetPLight, (Pointer<FMatrix> light2, Pointer<FMatrix> color2))
     {
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, lightDir00), light2);
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, light0ColorR), color2);
-        *AddressOf(g_mgRenderInfo, gap15C[0]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap15C[16]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap15C[32]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap15C[48]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap134[12]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap134[16]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap134[20]).as<uint32_t>() = 0;
-        *AddressOf(g_mgRenderInfo, gap134[24]).as<uint32_t>() = 0;
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, lightDirs), light2);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, lightColors), color2);
+        g_mgRenderInfo->lightColors.m03 = 0.0f;
+        g_mgRenderInfo->lightColors.m13 = 0.0f;
+        g_mgRenderInfo->lightColors.m23 = 0.0f;
+        g_mgRenderInfo->lightColors.m33 = 0.0f;
+        g_mgRenderInfo->lightDirs.m30 = 0.0f;
+        g_mgRenderInfo->lightDirs.m31 = 0.0f;
+        g_mgRenderInfo->lightDirs.m32 = 0.0f;
+        g_mgRenderInfo->lightDirs.m33 = 0.0f;
     }
 
     // void CHitPointMark::Step(): while shown (+ 0x18), blink (+ 0x14 toggled every fourth frame) and count down
     // (+ 0x10), hidden at zero.
-    DC_FUNCTION(0x1b3710, "Step__13CHitPointMarkFv", void, CHitPointMark_Step, (Address self))
+    DC_FUNCTION(0x1b3710, "Step__13CHitPointMarkFv", void, CHitPointMark_Step, (Pointer<CHitPointMark> self))
     {
-        int &shown = *Pointer<int>(self.address + 0x18), &blink = *Pointer<int>(self.address + 0x14);
-        int &timer = *Pointer<int>(self.address + 0x10);
-        if (!shown)
+        if (!self->shown)
             return;
-        if (timer % 4 == 0)
-            blink ^= 1;
-        if (timer == 0)
-            shown = 0;
+        if (int(self->timer) % 4 == 0)
+            self->blink ^= 1;
+        if (self->timer == 0)
+            self->shown = 0;
         else
-            --timer;
+            self->timer--;
     }
 
     // void MGGetAmbient(float *color): the scene's ambient colour copied out (sceVu0CopyVector).
     DC_FUNCTION(0x12dd30, "MGGetAmbient__FPf", void, MGGetAmbient, (Pointer<Float> color2))
     {
-        sceVu0CopyVector(color2, AddressOf(g_mgRenderInfo, ambientR));
+        sceVu0CopyVector(color2, AddressOf(g_mgRenderInfo, ambient));
     }
 
     // void MGGetPLight(float light[4][4], float color[4][4]): the parallel lights' directions and colours copied out
     // (sceVu0CopyMatrix each); s0 the colours' destination.
     DC_FUNCTION(0x12dcb0, "MGGetPLight__FPA4_fPA4_f", void, MGGetPLight, (Pointer<FMatrix> light2, Pointer<FMatrix> color2))
     {
-        sceVu0CopyMatrix(light2, AddressOf(g_mgRenderInfo, lightDir00));
-        sceVu0CopyMatrix(color2, AddressOf(g_mgRenderInfo, light0ColorR));
+        sceVu0CopyMatrix(light2, AddressOf(g_mgRenderInfo, lightDirs));
+        sceVu0CopyMatrix(color2, AddressOf(g_mgRenderInfo, lightColors));
     }
 
     namespace
@@ -160,8 +158,8 @@ namespace dc::game
         self->treasureBoxModel1 = 0;
         self->treasureBoxCollision1 = 0;
         self->nearWaterModel = nullptr;
-        for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
-            self->treasureBoxes[treasureBoxe].used = 0;
+        for (int chest = 0; turn(chest < 24); chest++)
+            self->treasureBoxes[chest].used = 0;
         for (int atlaBall = 0; turn(atlaBall < self->atlaBallCount); atlaBall++)
             self->atlaBalls[atlaBall].active = 0;
         self->bgModelCount = 0;
@@ -180,7 +178,7 @@ namespace dc::game
             self->roomsSeen[i] = 0;
         for (int npc = 0; turn(npc < 4); npc++)
         {
-            self->npcs[npc].chara.vtable->initialize(AddressOf(self, npcs[npc]));
+            self->npcs[npc].vtable->initialize(AddressOf(self, npcs[npc]));
             self->npcs[npc].setUp = 0;
             self->npcs[npc].drawCount = 0;
         }
@@ -189,28 +187,19 @@ namespace dc::game
             self->events[event2].kind = -1;
             self->events[event2].word2C = 0;
         }
-        for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
+        for (int chest = 0; turn(chest < 24); chest++)
         {
-            self->treasureBoxes[treasureBoxe].used = 0;
-            self->treasureBoxes[treasureBoxe].angle = 0.0f;
-            self->treasureBoxes[treasureBoxe].itemTrap = 0;
+            self->treasureBoxes[chest].used = 0;
+            self->treasureBoxes[chest].angle = 0.0f;
+            self->treasureBoxes[chest].itemTrap = 0;
         }
         self->treasureBoxCount = 0;
         for (int atlaBall = 0; turn(atlaBall < 8); atlaBall++)
             self->atlaBalls[atlaBall].active = 0;
         self->atlaBallCount = 0;
-        int roomLink = 0;
-        for (;;)
-        {
-            if (roomLink >= 4)
-            {
-                self->viewLevel = 4.0f;
-                return;
-            }
-            loopTurned();
+        for (int roomLink = 0; turn(roomLink < 4); roomLink++)
             self->roomLinks[roomLink].boxSet = 0;
-            roomLink++;
-        }
+        self->viewLevel = 4.0f;
     }
 
     // CDungeonEventData::Set(CDungeonEvent *): it calls printf.
@@ -219,9 +208,8 @@ namespace dc::game
         if (!event2)
         {
             printf(0x29bf90 /* "******** event NULL !!\n" */, event2);
-            do
-            {
-            } while (turn(true));
+            for (;;)
+                loopTurned();
         }
         self->event = event2;
         self->word30 = event2->word28;
@@ -271,8 +259,7 @@ namespace dc::game
     {
         for (int slot = 0; turn(slot < 96); slot++)
         {
-            Pointer<CDungeonEvent> event2 = self->slots[slot].event;
-            if (event2 && self->slots[slot].used && stackInt == event2->word20)
+            if (self->slots[slot].event && self->slots[slot].used && stackInt == self->slots[slot].event->word20)
             {
                 if (stackInt2)
                     CDungeonEventData_Start(AddressOf(self, slots[slot]));
@@ -307,12 +294,10 @@ namespace dc::game
         vector->x = 0.0f;
         vector->y = out->y + vector->y;
         vector->z = 0.0f;
-        Float y = vector->y;
-        if (y > 3.141592f)
-            vector->y = y - 6.283184f;
-        Float y2 = vector->y;
-        if (y2 < -3.141592f)
-            vector->y = y2 + 6.283184f;
+        if (vector->y > 3.141592f)
+            vector->y = vector->y - 6.283184f;
+        if (vector->y < -3.141592f)
+            vector->y = vector->y + 6.283184f;
         return 1;
     }
 
@@ -386,8 +371,7 @@ namespace dc::game
                 }
                 uint32_t n2 = 0;
                 Pointer<EditPartFunction> editPartFunction2 = editPartFunction;
-                int i2 = 0;
-                while (turn(i2 < functionCount))
+                for (int i2 = 0; turn(i2 < functionCount); i2++, editPartFunction2++)
                 {
                     int kind = editPartFunction2->kind;
                     if ((kind == 16 || kind == 11 || kind == 10 || kind == 2) && editPartFunction2->id == edEventPoint[n].target)
@@ -409,12 +393,12 @@ namespace dc::game
                                 sceVu0UnitMatrix(matrix);
                                 sceVu0RotMatrixY(matrix, matrix, edEventPoint[n].turn.y);
                                 sceVu0ApplyMatrix(vector, matrix, vector);
-                                sceVu0AddVector(edEventPoint.address + n * 144 + 128, vector, AddressOf(edEventPoint + n, point));
+                                sceVu0AddVector(AddressOf(edEventPoint + n, camera), vector, AddressOf(edEventPoint + n, point));
                             }
                         }
                         if (editPartFunction2->kind == 16)
                         {
-                            sceVu0CopyVector(edEventPoint.address + n * 144 + 128, AddressOf(editPartFunction2, point));
+                            sceVu0CopyVector(AddressOf(edEventPoint + n, camera), AddressOf(editPartFunction2, point));
                             n2 = 1;
                         }
                         if (editPartFunction2->kind == 10)
@@ -425,15 +409,12 @@ namespace dc::game
                         if (kind2 == 10 || kind2 == 11)
                             edEventPoint[n].value20 = fptosi(editPartFunction2->params.x);
                     }
-                    i2++;
-                    editPartFunction2++;
                 }
             }
         }
         uint32_t n = 0;
         Pointer<EditPartFunction> editPartFunction2 = editPartFunction;
-        int i = 0;
-        while (turn(i < functionCount))
+        for (int i = 0; turn(i < functionCount); i++, editPartFunction2++)
         {
             Pointer<EdEventPoint> newEventPoint(nullptr);
             switch (int(editPartFunction2->kind))
@@ -479,7 +460,7 @@ namespace dc::game
                     {
                         if (editPartFunction[i2].kind == 20 && editPartFunction[i2].id == editPartFunction2->id)
                         {
-                            sceVu0CopyVector(AddressOf(newEventPoint, gap080[0]), AddressOf(editPartFunction + i2, point));
+                            sceVu0CopyVector(AddressOf(newEventPoint, camera), AddressOf(editPartFunction + i2, point));
                             newEventPoint->value20 = fptosi(editPartFunction[i2].params.y);
                             break;
                         }
@@ -500,7 +481,7 @@ namespace dc::game
                     {
                         if (editPartFunction[i2].kind == 19 && editPartFunction[i2].id == editPartFunction2->id)
                         {
-                            sceVu0CopyVector(AddressOf(newEventPoint, gap080[0]), AddressOf(editPartFunction + i2, point));
+                            sceVu0CopyVector(AddressOf(newEventPoint, camera), AddressOf(editPartFunction + i2, point));
                             newEventPoint->side = fptosi(editPartFunction[i2].params.y);
                             break;
                         }
@@ -510,8 +491,6 @@ namespace dc::game
             }
             if (newEventPoint)
                 n++;
-            i++;
-            editPartFunction2++;
         }
         return n;
     }
@@ -613,11 +592,9 @@ namespace dc::game
                         }
                         if (parts2)
                         {
-                            int partsKind = parts2->partsKind;
-                            if (partsKind != 1)
+                            if (parts2->partsKind != 1)
                             {
-                                Pointer<CMapParts> partsHere = edSetVillagerNextPosFrame->partsHere;
-                                if (partsHere && partsHere->partsKind != 3 && partsKind == 3)
+                                if (edSetVillagerNextPosFrame->partsHere && edSetVillagerNextPosFrame->partsHere->partsKind != 3 && parts2->partsKind == 3)
                                 {
                                     weights += weights2;
                                     edSetVillagerNextPosFrame->weights[weight] = weights2;
@@ -635,9 +612,7 @@ namespace dc::game
         }
         for (int weight = 0; turn(weight < 5); weight++)
         {
-            int weights2 = edSetVillagerNextPosFrame->weights[weight];
-            int n2 = weights2 * 5;
-            edSetVillagerNextPosFrame->weights[weight] = n2 * 20 / weights;
+            edSetVillagerNextPosFrame->weights[weight] = (edSetVillagerNextPosFrame->weights[weight] * 5) * 20 / weights;
         }
         for (int weight = 1; turn(weight < 5); weight++)
             edSetVillagerNextPosFrame->weights[weight] += Element(EdSetVillagerNextPosFrame, weights, weight * 4 + bytes.address + 684);
@@ -694,14 +669,14 @@ namespace dc::game
         self->treasureBoxModel1 = 0;
         self->treasureBoxCollision1 = 0;
         self->nearWaterModel = nullptr;
-        for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
-            self->treasureBoxes[treasureBoxe].used = 0;
+        for (int chest = 0; turn(chest < 24); chest++)
+            self->treasureBoxes[chest].used = 0;
         for (int atlaBall = 0; turn(atlaBall < self->atlaBallCount); atlaBall++)
             self->atlaBalls[atlaBall].active = 0;
         self->bgModelCount = 0;
         self->dummyModelCount = 0;
         self->dummyCount = 0;
-        CWater_SetSize(AddressOf(self, gap080[16]), 32, 32, a1);
+        CWater_SetSize(AddressOf(self, water), 32, 32, a1);
         for (int i = 0; turn(i < 72); i++)
             CDungeonParts_initalize(AddressOf(self, parts[i]));
         for (int cell = 0; turn(cell < 400); cell++)
@@ -715,7 +690,7 @@ namespace dc::game
             self->roomsSeen[i] = 0;
         for (int npc = 0; turn(npc < 4); npc++)
         {
-            self->npcs[npc].chara.vtable->initialize(AddressOf(self, npcs[npc]));
+            self->npcs[npc].vtable->initialize(AddressOf(self, npcs[npc]));
             self->npcs[npc].setUp = 0;
             self->npcs[npc].drawCount = 0;
         }
@@ -724,11 +699,11 @@ namespace dc::game
             self->events[event2].kind = -1;
             self->events[event2].word2C = 0;
         }
-        for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
+        for (int chest = 0; turn(chest < 24); chest++)
         {
-            self->treasureBoxes[treasureBoxe].used = 0;
-            self->treasureBoxes[treasureBoxe].angle = 0.0f;
-            self->treasureBoxes[treasureBoxe].itemTrap = 0;
+            self->treasureBoxes[chest].used = 0;
+            self->treasureBoxes[chest].angle = 0.0f;
+            self->treasureBoxes[chest].itemTrap = 0;
         }
         self->treasureBoxCount = 0;
         for (int atlaBall = 0; turn(atlaBall < 8); atlaBall++)
@@ -784,8 +759,8 @@ namespace dc::game
         matrix->m32 = -2.0f * (farDist2 * nearDist2) / f3;
         matrix->m23 = 1.0f;
         matrix->m33 = 0.0f;
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap230[0]), matrix);
-        sceVu0UnitMatrix(AddressOf(g_mgRenderInfo, screen00));
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, clipMatrix), matrix);
+        sceVu0UnitMatrix(AddressOf(g_mgRenderInfo, screenMatrix));
         Float screen00 = f2 * (projScaleX2 * 1.0f) / nearDist2;
         mgRenderInfo().screen00 = screen00;
         mgRenderInfo().screen11 = screen00;
@@ -818,7 +793,7 @@ namespace dc::game
         Pointer<FMatrix> matrix3(frame + 0xa0);
         Pointer<FVector> direction(frame + 0xe0);
         Pointer<FVector> direction2(frame + 0xf0);
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap004[140]), matrix);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, cameraMatrix), matrix);
         mgRenderInfo().eyeX = matrix->m30;
         mgRenderInfo().eyeY = matrix->m31;
         mgRenderInfo().eyeZ = matrix->m32;
@@ -826,7 +801,7 @@ namespace dc::game
         sceVu0UnitMatrix(matrix2);
         matrix2->m00 = m00;
         matrix2->m11 = m11;
-        MulMatrix(AddressOf(g_mgRenderInfo, gap004[12]), matrix2, matrix);
+        MulMatrix(AddressOf(g_mgRenderInfo, viewMatrix), matrix2, matrix);
         sceVu0UnitMatrix(matrix3);
         Float projScaleX = mgRenderInfo().projScaleX;
         matrix3->m11 = projScaleX;
@@ -837,8 +812,8 @@ namespace dc::game
         matrix3->m20 = 2048.0f;
         matrix3->m23 = 1.0f;
         matrix3->m32 = mgRenderInfo().depthScale;
-        MulMatrix(AddressOf(g_mgRenderInfo, gap0BC[20]), matrix3, AddressOf(g_mgRenderInfo, gap004[12]));
-        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap004[76]), matrix3);
+        MulMatrix(AddressOf(g_mgRenderInfo, worldToScreen), matrix3, AddressOf(g_mgRenderInfo, viewMatrix));
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, projection3D), matrix3);
         direction->x = -mgRenderInfo().viewMat02;
         direction->y = -mgRenderInfo().viewMat12;
         direction->z = -mgRenderInfo().viewMat22;
@@ -847,8 +822,7 @@ namespace dc::game
         sceVu0Normalize(direction2, direction2);
         mgRenderInfo().cameraYaw = atan2f(direction2->x, direction2->z);
         Float x = direction->x;
-        Float z = direction->z;
-        Float f = sqrtf(x * x + z * z);
+        Float f = sqrtf(x * x + direction->z * direction->z);
         mgRenderInfo().cameraPitch = -atan2f(direction->y, f);
         direction->w = 0.0f;
         sceVu0Normalize(direction, direction);
@@ -864,7 +838,7 @@ namespace dc::game
     DC_FUNCTION(0x12dfa0, "MGSetViewMatrix__FPA4_fPf", void, MGSetViewMatrix2, (Pointer<FMatrix> matrix, Pointer<FVector> vector))
     {
         MGSetViewMatrix(matrix);
-        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap1F0[0]), vector);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, viewPoint), vector);
         mgRenderInfo().eyeX = vector->x;
         mgRenderInfo().eyeY = vector->y;
         mgRenderInfo().eyeZ = vector->z;
@@ -939,7 +913,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x70);
         int flag = 1;
-        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, gap004[12]), a1);
+        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, viewMatrix), a1);
         if (vector->z < 1.0f)
         {
             flag = 0;
@@ -968,11 +942,9 @@ namespace dc::game
                 f = fogMax;
             out[3] = fptosi(f);
         }
-        Float x = vector->x;
-        if (x >= 0.0f)
+        if (vector->x >= 0.0f)
         {
-            Float y = vector->y;
-            if (y >= 0.0f && x <= Float(4095) && y <= Float(4095))
+            if (vector->y >= 0.0f && vector->x <= Float(4095) && vector->y <= Float(4095))
                 return flag;
         }
         return 0;
@@ -984,7 +956,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x70);
         int flag = 1;
-        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, gap004[12]), a1);
+        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, viewMatrix), a1);
         if (vector->z < 1.0f)
         {
             flag = 0;
@@ -1013,11 +985,9 @@ namespace dc::game
                 f = fogMax;
             a0[3] = fptosi(f);
         }
-        Float x = vector->x;
-        if (x >= 0.0f)
+        if (vector->x >= 0.0f)
         {
-            Float y = vector->y;
-            if (y < 0.0f || x > Float(4095) || y > Float(4095))
+            if (vector->y < 0.0f || vector->x > Float(4095) || vector->y > Float(4095))
                 flag = 0;
         }
         else
@@ -1032,7 +1002,7 @@ namespace dc::game
     {
         Frame<0x20> frame;
         Pointer<uint32_t> values(frame + 0x0);
-        Pointer<uint32_t> values2(frame + 0x10);
+        Pointer<Float> values2(frame + 0x10);
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
@@ -1041,10 +1011,10 @@ namespace dc::game
         int n;
         if (!a5)
         {
-            loadVector(vf[1], AddressOf(g_mgRenderInfo, gap0BC[20]).address);
-            loadVector(vf[2], AddressOf(g_mgRenderInfo, gap0BC[36]).address);
-            loadVector(vf[3], AddressOf(g_mgRenderInfo, gap0BC[52]).address);
-            loadVector(vf[4], AddressOf(g_mgRenderInfo, gap0BC[68]).address);
+            loadVector(vf[1], AddressOf(g_mgRenderInfo, worldToScreen).address);
+            loadVector(vf[2], AddressOf(g_mgRenderInfo, worldToScreen.m10).address);
+            loadVector(vf[3], AddressOf(g_mgRenderInfo, worldToScreen.m20).address);
+            loadVector(vf[4], AddressOf(g_mgRenderInfo, worldToScreen.m30).address);
             loadVector(vf[5], pos.address);
             loadVector(vf[6], values.address);
             vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
@@ -1078,14 +1048,14 @@ namespace dc::game
         else
         {
             copyBytes(values2, 0x250b60, 16);
-            values2[0] = mgRenderInfo().fogOffset.bits;
-            values2[1] = mgRenderInfo().fogMax.bits;
-            values2[2] = mgRenderInfo().fogMin.bits;
-            values2[3] = mgRenderInfo().fogScale.bits;
-            loadVector(vf[1], AddressOf(g_mgRenderInfo, gap0BC[20]).address);
-            loadVector(vf[2], AddressOf(g_mgRenderInfo, gap0BC[36]).address);
-            loadVector(vf[3], AddressOf(g_mgRenderInfo, gap0BC[52]).address);
-            loadVector(vf[4], AddressOf(g_mgRenderInfo, gap0BC[68]).address);
+            values2[0] = mgRenderInfo().fogOffset;
+            values2[1] = mgRenderInfo().fogMax;
+            values2[2] = mgRenderInfo().fogMin;
+            values2[3] = mgRenderInfo().fogScale;
+            loadVector(vf[1], AddressOf(g_mgRenderInfo, worldToScreen).address);
+            loadVector(vf[2], AddressOf(g_mgRenderInfo, worldToScreen.m10).address);
+            loadVector(vf[3], AddressOf(g_mgRenderInfo, worldToScreen.m20).address);
+            loadVector(vf[4], AddressOf(g_mgRenderInfo, worldToScreen.m30).address);
             loadVector(vf[5], pos.address);
             loadVector(vf[6], values.address);
             loadVector(vf[7], values2.address);
@@ -1137,14 +1107,14 @@ namespace dc::game
         *out = 255.0f;
         loadVector(vf[20], out.address);
         loadVector(vf[10], a1.address);
-        loadVector(vf[1], AddressOf(g_mgRenderInfo, lightDir00).address);
-        loadVector(vf[2], AddressOf(g_mgRenderInfo, lightDir10).address);
-        loadVector(vf[3], AddressOf(g_mgRenderInfo, lightDir20).address);
-        loadVector(vf[5], AddressOf(g_mgRenderInfo, light0ColorR).address);
-        loadVector(vf[6], AddressOf(g_mgRenderInfo, gap15C[4]).address);
-        loadVector(vf[7], AddressOf(g_mgRenderInfo, gap15C[20]).address);
-        loadVector(vf[8], AddressOf(g_mgRenderInfo, gap15C[36]).address);
-        loadVector(vf[9], AddressOf(g_mgRenderInfo, ambientR).address);
+        loadVector(vf[1], AddressOf(g_mgRenderInfo, lightDirs).address);
+        loadVector(vf[2], AddressOf(g_mgRenderInfo, lightDirs.m10).address);
+        loadVector(vf[3], AddressOf(g_mgRenderInfo, lightDirs.m20).address);
+        loadVector(vf[5], AddressOf(g_mgRenderInfo, lightColors).address);
+        loadVector(vf[6], AddressOf(g_mgRenderInfo, lightColors.m10).address);
+        loadVector(vf[7], AddressOf(g_mgRenderInfo, lightColors.m20).address);
+        loadVector(vf[8], AddressOf(g_mgRenderInfo, lightColors.m30).address);
+        loadVector(vf[9], AddressOf(g_mgRenderInfo, ambient).address);
         vu0::mul(ctx, acc, vf[1], vu0::bc(vf[10], 0), 15);
         vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[10], 1), 15);
         vu0::madd(ctx, vf[11], acc, vf[3], vu0::bc(vf[10], 2), 15);
@@ -1193,13 +1163,12 @@ namespace dc::game
         mapParts->collisionFrame = CopyFrame(CMapObject_GetCollisionFrame(mapParts2), dataAlloc);
         mapParts->extraModelA = CopyFrameVu1(mapParts2->extraModelA, dataAlloc).as<CFrameVu1>();
         mapParts->extraModelB = CopyFrameVu1(mapParts2->extraModelB, dataAlloc).as<CFrameVu1>();
-        Pointer<CFrame> collisionFrame2 = mapParts2->collisionFrame2;
         Pointer<CFrame> collisionFrame22;
-        if (!collisionFrame2)
+        if (!mapParts2->collisionFrame2)
             collisionFrame22 = nullptr;
         else
         {
-            CFrame_SetPosition2(collisionFrame2, mapParts2->positionX, mapParts2->positionY, mapParts2->positionZ);
+            CFrame_SetPosition2(mapParts2->collisionFrame2, mapParts2->positionX, mapParts2->positionY, mapParts2->positionZ);
             CFrame_SetRotation(mapParts2->collisionFrame2, mapParts2->rotationX, mapParts2->rotationY, mapParts2->rotationZ);
             collisionFrame22 = mapParts2->collisionFrame2;
         }
@@ -1221,7 +1190,7 @@ namespace dc::game
     // WaitVSync(int): it calls MGGetVSyncCount.
     DC_FUNCTION(0x12d070, "WaitVSync__Fi", void, WaitVSync, (int a0))
     {
-        do
+        for (;; loopTurned())
         {
             int mGGetVSyncCount = MGGetVSyncCount();
             for (int n = 0; turn(n < 10); n = 0 - (0 - n) + 1)
@@ -1232,7 +1201,7 @@ namespace dc::game
             for (int n = 0; turn(n < 10); n = 0 - (0 - n) + 1)
             {
             }
-        } while (turn(true));
+        }
     }
     DC_REPLACED(0x12d070);
 
@@ -1247,7 +1216,7 @@ namespace dc::game
                 const Float half = int(uint32_t(lines) >> 1 | (lines & 1));
                 count = half + half;
             }
-            fptodp(Float(100.0f) * (count / 262.0f));
+            (void)Double(Float(100.0f) * (count / 262.0f));
         }
 
         void beforeWait()
@@ -1383,7 +1352,7 @@ namespace dc::game
         Frame<0x30> frame;
         Pointer<FVector> vector(frame + 0x20);
         int n = 0;
-        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, gap0BC[20]), a0);
+        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, worldToScreen), a0);
         if (0.0f == vector->w)
             vector->w = 1.0f;
         Float w = 1.0f / vector->w;
@@ -1506,9 +1475,9 @@ namespace dc::game
     {
         int n;
         if (*DBuffID)
-            n = AddressOf(g_mgDBuff, gap104[76]).address;
+            n = AddressOf(g_mgDBuff, drawEnv1).address;
         else
-            n = AddressOf(g_mgDBuff, gap000[96]).address;
+            n = AddressOf(g_mgDBuff, drawEnv0).address;
         gsTex0Reg->value = (uint64_t(*Pointer<uint8_t>(n + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(n + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(n) & 511) << 5)) | 0x228000000;
     }
     DC_REPLACED(0x12f130);
@@ -1518,9 +1487,9 @@ namespace dc::game
     {
         int n;
         if (*DBuffID)
-            n = AddressOf(g_mgDBuff, gap000[96]).address;
+            n = AddressOf(g_mgDBuff, drawEnv0).address;
         else
-            n = AddressOf(g_mgDBuff, gap104[76]).address;
+            n = AddressOf(g_mgDBuff, drawEnv1).address;
         gsTex0Reg->value = (uint64_t(*Pointer<uint8_t>(n + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(n + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(n) & 511) << 5)) | 0x228000000;
     }
     DC_REPLACED(0x12f1a0);

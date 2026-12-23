@@ -338,8 +338,7 @@ namespace dc::game
                     n = 4;
             }
         }
-        copyBlock(bytes, 0x2941e0, 48, 16);
-        bytes[48] = *Pointer<uint8_t>(0x294210 /* "d" */);
+        copyBytes(bytes, 0x2941e0, 49);
         int menuLangFlag = GetMenuLangFlag();
         int dungeon3 = n + (x + int8_t(*Pointer<uint8_t>(dEnterMenu().dungeon + (menuLangFlag * 7 + value.address) + 144)));
         *value2 = y;

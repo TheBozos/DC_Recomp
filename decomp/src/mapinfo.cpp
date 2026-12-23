@@ -42,7 +42,7 @@ namespace dc::game
         w.mapInfoWater = 0;
         w.mapInfoLastWater = nullptr;
         w.mapInfoDebug = 0;
-        do
+        for (;; loopTurned())
         {
             int nextTAG = CScriptInterpreter_GetNextTAG(bytes);
             if (nextTAG < 0)
@@ -52,7 +52,7 @@ namespace dc::game
                 return;
             }
             callAt<void>(CommandExe_5[nextTAG], bytes2);
-        } while (turn(true));
+        }
     }
 
     // void CommandDEBUG(void **args): the DEBUG flag set.
@@ -71,14 +71,14 @@ namespace dc::game
             return;
         Pointer<InteriorInfo> interiorInfo = w.interiorInfo;
         w.mapInfoMotionParts = mapInfoMotionParts + 1;
-        strcpy(AddressOf(interiorInfo, gap1D30[mapInfoMotionParts * 100 + 8192]), g_CurrentDir_4);
-        strcat(AddressOf(interiorInfo, gap1D30[mapInfoMotionParts * 100 + 8192]), *args);
+        strcpy(AddressOf(interiorInfo, motionParts[mapInfoMotionParts]), g_CurrentDir_4);
+        strcat(AddressOf(interiorInfo, motionParts[mapInfoMotionParts]), *args);
         uint32_t n = 0;
         for (;;)
         {
             if (n >= 9)
                 return;
-            *AddressOf(interiorInfo, gap1D30[mapInfoMotionParts * 100 + n * 4 + 8256]).as<uint32_t>() = *args[int(n) + 1];
+            interiorInfo->motionParts[mapInfoMotionParts].pos[n].bits = *args[int(n) + 1];
             n++;
         }
     }
@@ -93,33 +93,33 @@ namespace dc::game
             return;
         Pointer<InteriorInfo> interiorInfo = w.interiorInfo;
         w.mapInfoWater = mapInfoWater + 1;
-        strcpy(interiorInfo.address + mapInfoWater * 192 + 16064, *args);
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16080) = *args[1];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16084) = *args[2];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16096) = *args[3];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16100) = *args[4];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16104) = *args[5];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16108) = 0x3f800000;
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16112) = *args[6];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16116) = *args[7];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16120) = *args[8];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16124) = 0x3f800000;
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16128) = *args[9];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16132) = *args[10];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16136) = *args[11];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16140) = 0x3f800000;
-        interiorInfo->waterSurface.params[mapInfoWater * 48].bits = *args[12];
-        interiorInfo->waterSurface.params[mapInfoWater * 48 + 1].bits = *args[13];
-        interiorInfo->waterSurface.params[mapInfoWater * 48 + 2].bits = *args[14];
-        interiorInfo->waterSurface.params[mapInfoWater * 48 + 3].bits = *args[15];
-        interiorInfo->waterSurface.color[mapInfoWater * 48] = *args[16];
-        interiorInfo->waterSurface.color[mapInfoWater * 48 + 1] = *args[17];
-        interiorInfo->waterSurface.color[mapInfoWater * 48 + 2] = *args[18];
-        interiorInfo->waterSurface.groundWater[mapInfoWater * 48] = *args[19];
-        interiorInfo->waterSurface.groundWater[mapInfoWater * 48 + 1] = *args[20];
-        interiorInfo->waterSurface.groundWater[mapInfoWater * 48 + 2] = *args[21];
-        *Pointer<uint32_t>(interiorInfo.address + mapInfoWater * 192 + 16088) = -1;
-        w.mapInfoLastWater = Pointer<Float>(interiorInfo.address + mapInfoWater * 192 + 16064);
+        strcpy(AddressOf(interiorInfo, waters[mapInfoWater]), *args);
+        interiorInfo->waters[mapInfoWater].sizeX = *args[1];
+        interiorInfo->waters[mapInfoWater].sizeZ = *args[2];
+        interiorInfo->waters[mapInfoWater].corner0.x.bits = *args[3];
+        interiorInfo->waters[mapInfoWater].corner0.y.bits = *args[4];
+        interiorInfo->waters[mapInfoWater].corner0.z.bits = *args[5];
+        interiorInfo->waters[mapInfoWater].corner0.w = 1.0f;
+        interiorInfo->waters[mapInfoWater].corner1.x.bits = *args[6];
+        interiorInfo->waters[mapInfoWater].corner1.y.bits = *args[7];
+        interiorInfo->waters[mapInfoWater].corner1.z.bits = *args[8];
+        interiorInfo->waters[mapInfoWater].corner1.w = 1.0f;
+        interiorInfo->waters[mapInfoWater].pos.x.bits = *args[9];
+        interiorInfo->waters[mapInfoWater].pos.y.bits = *args[10];
+        interiorInfo->waters[mapInfoWater].pos.z.bits = *args[11];
+        interiorInfo->waters[mapInfoWater].pos.w = 1.0f;
+        interiorInfo->waters[mapInfoWater].params[0].bits = *args[12];
+        interiorInfo->waters[mapInfoWater].params[1].bits = *args[13];
+        interiorInfo->waters[mapInfoWater].params[2].bits = *args[14];
+        interiorInfo->waters[mapInfoWater].params[3].bits = *args[15];
+        interiorInfo->waters[mapInfoWater].color[0] = *args[16];
+        interiorInfo->waters[mapInfoWater].color[1] = *args[17];
+        interiorInfo->waters[mapInfoWater].color[2] = *args[18];
+        interiorInfo->waters[mapInfoWater].groundWater[0] = *args[19];
+        interiorInfo->waters[mapInfoWater].groundWater[1] = *args[20];
+        interiorInfo->waters[mapInfoWater].groundWater[2] = *args[21];
+        interiorInfo->waters[mapInfoWater].partsNo = -1;
+        w.mapInfoLastWater = AddressOf(interiorInfo, waters[mapInfoWater]).as<Float>();
     }
     // void CommandWATER_SHAKE(void **args): on the last water surface, the first of its shakes (16 bytes each from
     // + 0x80) whose two floats (+ 0x88, + 0x8C) are both 0 takes args[0..1] (ints, as floats) and args[3], args[2].
@@ -169,8 +169,7 @@ namespace dc::game
             n++;
         }
         int i = 0;
-        int mapRecordCount = 0;
-        while (turn(mapRecordCount < w.mapRecordCount))
+        for (int mapRecordCount = 0; turn(mapRecordCount < w.mapRecordCount); mapRecordCount++, mapRecords++)
         {
             if (mapRecords->kind == 7)
             {
@@ -191,8 +190,6 @@ namespace dc::game
                 if (i >= 8)
                     break;
             }
-            mapRecordCount++;
-            mapRecords++;
         }
         if (i <= 0)
             return;
@@ -257,8 +254,7 @@ namespace dc::game
         Pointer<FVector> out(frame + 0x50);
         World &w = world();
         Pointer<EditPartFunction> mapRecords = w.mapRecords;
-        int mapRecordCount = 0;
-        while (turn(mapRecordCount < w.mapRecordCount))
+        for (int mapRecordCount = 0; turn(mapRecordCount < w.mapRecordCount); mapRecordCount++, mapRecords++)
         {
             if (mapRecords->kind == 2)
             {
@@ -268,8 +264,6 @@ namespace dc::game
                 if (DistVector2(pos, out) < 10.0f && !AngleCmp(dir[1], mapRecords->dir.y, 0.87f))
                     return mapRecords;
             }
-            mapRecordCount++;
-            mapRecords++;
         }
         return nullptr;
     }
@@ -293,9 +287,7 @@ namespace dc::game
             mapRecords++;
         }
         callAt<void>(chara2->vtable->setPositionXyz, chara2, mapRecordCount, Float(mapRecords->point.x), Float(mapRecords->point.y), Float(mapRecords->point.z));
-        int fptodp2 = fptodp(mapRecords->point.x);
-        int fptodp3 = fptodp(mapRecords->point.y);
-        printf(0x29b320 /* "%f %f %f\n" */, fptodp2, fptodp3, fptodp(mapRecords->point.z));
+        printf(0x29b320 /* "%f %f %f\n" */, Double(mapRecords->point.x), Double(mapRecords->point.y), Double(mapRecords->point.z));
         Float angleLimit = AngleLimit(3.141592f + mapRecords->dir.y);
         chara2->vtable->setRotationXyz(chara2, Float(0.0f), Float(angleLimit), Float(0.0f));
     }
@@ -414,12 +406,10 @@ namespace dc::game
         if (ptsPart->collision2Size > 0)
             loadPTSFrame->collision2 = ptsPart.address + ptsPart->collision2Offset;
         CObjectFrame_SetFrame(mapParts, LoadMDSFile2(loadPTSFrame->lods[0], EdNPCBuffer, 0, 0, 0), 0);
-        int collision = loadPTSFrame->collision;
-        if (collision)
-            mapParts->collisionFrame = Pointer<CFrame>(LoadCollisionFile2(collision, EdNPCBuffer));
-        int collision2 = loadPTSFrame->collision2;
-        if (collision2)
-            mapParts->collisionFrame2 = Pointer<CFrame>(LoadCollisionFile2(collision2, EdNPCBuffer));
+        if (loadPTSFrame->collision)
+            mapParts->collisionFrame = Pointer<CFrame>(LoadCollisionFile2(loadPTSFrame->collision, EdNPCBuffer));
+        if (loadPTSFrame->collision2)
+            mapParts->collisionFrame2 = Pointer<CFrame>(LoadCollisionFile2(loadPTSFrame->collision2, EdNPCBuffer));
         else
             mapParts->collisionFrame2 = nullptr;
         copyBytes(vector, 0x26a7e0, 16);
@@ -455,9 +445,8 @@ namespace dc::game
     DC_FUNCTION(0x19f9b0, "setTexAnim__Fv", void, setTexAnim, ())
     {
         World &w = world();
-        Float setTexAnimTime = w.setTexAnimTime;
-        if (setTexAnimTime < 7.0f)
-            w.setTexAnimTime = setTexAnimTime + 0.2f;
+        if (w.setTexAnimTime < 7.0f)
+            w.setTexAnimTime = w.setTexAnimTime + 0.2f;
         else
             w.setTexAnimTime = 0.0f;
         w.setTexAnimCount = fptosi(w.setTexAnimTime);
@@ -568,8 +557,7 @@ namespace dc::game
                 n = -1;
             else
             {
-                int n2 = partsNo2 * 7;
-                Pointer<CMapParts> mapParts(partsTable.address + n2 * 96);
+                Pointer<CMapParts> mapParts(partsTable + partsNo2);
                 if (mapParts->index < 0)
                     n = -1;
                 else
@@ -609,10 +597,9 @@ namespace dc::game
                                 else if (mapParts->partsKind != 1)
                                     return -1;
                             }
-                            Pointer<EditPartsInfo> partsInfo = self->partsInfo;
-                            if (partsInfo)
+                            if (self->partsInfo)
                             {
-                                Pointer<EditPartRecord> partsInfo2(CEditPartsInfo_GetPartsInfo(partsInfo, partsNo2));
+                                Pointer<EditPartRecord> partsInfo2(CEditPartsInfo_GetPartsInfo(self->partsInfo, partsNo2));
                                 if (partsInfo2)
                                 {
                                     int placedCount = partsInfo2->placedCount;
@@ -763,9 +750,8 @@ namespace dc::game
                             self->parts[partsID].subFrame = self->riverParts[n - 1].subFrame;
                             self->parts[partsID].index = self->riverParts[n - 1].index;
                             self->parts[partsID].partsKind = self->riverParts[n - 1].partsKind;
-                            Pointer<CMapParts> riverParts2 = self->riverParts;
-                            Quad quad = *Pointer<Quad>(int(AddressOf(riverParts2 + (n - 1), bboxMinX).address));
-                            *AddressOf(self, parts[partsID].bboxMaxX).as<Quad>() = *Pointer<Quad>(int(AddressOf(riverParts2 + (n - 1), bboxMaxX).address));
+                            Quad quad = *Pointer<Quad>(int(AddressOf(self->riverParts + (n - 1), bboxMinX).address));
+                            *AddressOf(self, parts[partsID].bboxMaxX).as<Quad>() = *Pointer<Quad>(int(AddressOf(self->riverParts + (n - 1), bboxMaxX).address));
                             *AddressOf(self, parts[partsID].bboxMinX).as<Quad>() = quad;
                             CMapParts_SetRotY(AddressOf(self, parts[partsID]), turns);
                         }

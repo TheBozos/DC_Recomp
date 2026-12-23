@@ -88,16 +88,8 @@ namespace dc::game
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 5); i++)
         {
-            if (i >= 5)
-            {
-                MGSetGsALPHA(0);
-                MGSetGsZBUF(0);
-                return;
-            }
-            loopTurned();
             if (self->puffActive[i] == 1 && self->puffFrame[i] >= 0)
             {
                 int n = i;
@@ -125,8 +117,9 @@ namespace dc::game
                     set3DSprite2(0, texture, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
                 }
             }
-            i++;
         }
+        MGSetGsALPHA(0);
+        MGSetGsZBUF(0);
     }
 
     // CItemBombEffect::Step(): a leaf (no calls).
@@ -183,25 +176,18 @@ namespace dc::game
     // CItemBombEffect::SetBomb(float *, float): it calls sceVu0CopyVector.
     DC_FUNCTION(0x1d60a0, "SetBomb__15CItemBombEffectFPff", void, CItemBombEffect_SetBomb, (Pointer<CItemBombEffect> self, Pointer<Float> pos, Float scale))
     {
-        int i = 0;
-        for (;;)
+        for (int i = 0; turn(i < 5); i++)
         {
-            if (i >= 5)
-            {
-                self->scale = scale;
-                self->puffPhase[0] = 2;
-                self->puffPhase[1] = 1;
-                return;
-            }
-            loopTurned();
             sceVu0CopyVector(AddressOf(self, puffPos[i]), pos);
             self->puffPhase[i] = 0;
             self->puffFrame[i] = 0 - i * 3;
             self->puffAlpha[i] = 128.0f;
             self->puffSize[i] = 20.0f;
             self->puffActive[i] = 1;
-            i++;
         }
+        self->scale = scale;
+        self->puffPhase[0] = 2;
+        self->puffPhase[1] = 1;
     }
 
     // CItemBombEffect::CheckBomb(): a leaf (no calls).

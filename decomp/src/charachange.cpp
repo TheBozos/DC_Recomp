@@ -88,28 +88,19 @@ namespace dc::game
         changeMenu().charCount = uint8_t(w.ccStatus->partySize);
         changeMenu().half48 = 0;
         Float charCount = 6.2831855f / Float(changeMenu().charCount);
-        int charCount2 = 0;
-        for (;;)
+        for (int charCount2 = 0; turn(charCount2 < changeMenu().charCount); charCount2++)
         {
-            if (charCount2 >= changeMenu().charCount)
-            {
-                CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
-                CGamePad_MenuModeOn(GamePad, 120);
-                w.ccCursor = ccCursor;
-                return;
-            }
-            loopTurned();
             g_ChangeMenu->ringSlot[charCount2] = charCount2 - changeMenu().cursor;
             int ringSlot = g_ChangeMenu->ringSlot[charCount2];
             if (ringSlot < 0)
                 g_ChangeMenu->ringSlot[charCount2] = ringSlot + changeMenu().charCount;
             Float ringSlot2 = 3.1415927f + charCount * Float(g_ChangeMenu->ringSlot[charCount2]);
-            uint64_t cos2 = cos(fptodp(ringSlot2));
-            g_ChangeMenu->ringPos[charCount2].x = dptofp(dpmul(fptodp(w.ccRate), cos2));
-            uint64_t sin2 = sin(fptodp(ringSlot2));
-            g_ChangeMenu->ringPos[charCount2].y = dptofp(dpmul(fptodp(w.ccRate), sin2));
-            charCount2++;
+            g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(ringSlot2));
+            g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(ringSlot2));
         }
+        CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
+        CGamePad_MenuModeOn(GamePad, 120);
+        w.ccCursor = ccCursor;
     }
 
     // int CharaChangeLoop(): the quick change's frame: its keys and draw; the character chosen or 0.
@@ -448,10 +439,8 @@ namespace dc::game
                     for (int charCount2 = 0; turn(charCount2 < changeMenu().charCount); charCount2++)
                     {
                         Float f2 = 3.1415927f + (charCount * Float(g_ChangeMenu->ringSlot[charCount2]) + f * Float(changeMenu().stepFrames));
-                        uint64_t cos2 = cos(fptodp(f2));
-                        g_ChangeMenu->ringPos[charCount2].x = dptofp(dpmul(fptodp(w.ccRate), cos2));
-                        uint64_t sin2 = sin(fptodp(f2));
-                        g_ChangeMenu->ringPos[charCount2].y = dptofp(dpmul(fptodp(w.ccRate), sin2));
+                        g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(f2));
+                        g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(f2));
                     }
                 }
             }
@@ -463,10 +452,8 @@ namespace dc::game
                 for (int charCount2 = 0; turn(charCount2 < changeMenu().charCount); charCount2++)
                 {
                     Float f2 = 3.1415927f + (charCount * Float(g_ChangeMenu->ringSlot[charCount2]) + f * changeMenu().stepTimer);
-                    uint64_t cos2 = cos(fptodp(f2));
-                    g_ChangeMenu->ringPos[charCount2].x = dptofp(dpmul(fptodp(w.ccRate), cos2));
-                    uint64_t sin2 = sin(fptodp(f2));
-                    g_ChangeMenu->ringPos[charCount2].y = dptofp(dpmul(fptodp(w.ccRate), sin2));
+                    g_ChangeMenu->ringPos[charCount2].x = Float(w.ccRate * cos(f2));
+                    g_ChangeMenu->ringPos[charCount2].y = Float(w.ccRate * sin(f2));
                 }
             }
             Pointer<CTexture> ccTexture = w.ccTexture;

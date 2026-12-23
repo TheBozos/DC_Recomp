@@ -73,7 +73,7 @@ namespace dc::game
         Pointer<IntRect> intRect2(frame + 0xa0);
         Pointer<IntRect> intRect3(frame + 0xb0);
         Pointer<uint16_t> values2(frame + 0xe8);
-        if (MGRotTransPers3DSprite(intVector, values, Vector(self->posX, 3.0f + self->posY, self->posZ, 1.0f), 15.0f, 16.0f, 0) != 1)
+        if (MGRotTransPers3DSprite(intVector, values, Vector(self->position.x, 3.0f + self->position.y, self->position.z, 1.0f), 15.0f, 16.0f, 0) != 1)
             return;
         int x = intVector->x;
         int x2 = (x - 27648) >> 4;
@@ -136,7 +136,7 @@ namespace dc::game
         fireOmniDrawFireFrame->fog.bits = *Pointer<uint32_t>(0x2a1ef8);
         if (pointKind & 1)
         {
-            *pos2 = {self->posX, 4.6f + self->posY, self->posZ, 1.0f};
+            *pos2 = {self->position.x, 4.6f + self->position.y, self->position.z, 1.0f};
             if (MGRotTransPers3DSprite(intVector4, intVector42, pos2, 18.0f * size, 9.0f * size, 1) == 1)
             {
                 set3DSpriteFog(0, self->texture0, Rect(0, 0, 64, 64), intVector4, intVector42, spriteRgba);
@@ -154,7 +154,7 @@ namespace dc::game
                 self->flickerH = flickerH;
                 self->drawCount = 0;
             }
-            *pos2 = {self->posX, 4.6f + self->posY, self->posZ, 1.0f};
+            *pos2 = {self->position.x, 4.6f + self->position.y, self->position.z, 1.0f};
             if (MGRotTransPers3DSprite(intVector4, intVector42, pos2, 45.0f * self->flickerW * size, 45.0f * self->flickerH * size / 2.0f, 1) == 1)
             {
                 fireOmniDrawFireFrame->cornerB.x = fireOmniDrawFireFrame->spriteMax.x;
@@ -218,9 +218,9 @@ namespace dc::game
     // CWater::CWater(): it calls CVisualVu1::CVisualVu1, CFrameVu1::CFrameVu1.
     DC_FUNCTION(0x1615c0, "__ct__6CWaterFv", void, CWater_construct, (Pointer<CWater> self))
     {
-        CVisualVu1_construct(AddressOf(self, gap06C[4]));
-        self->visualVtable = CVisualPolyVu1Vtable.as<CVisualVu1Vtbl>();
-        CFrameVu1_construct(self.address + 176);
+        CVisualVu1_construct(AddressOf(self, visual));
+        self->visual.vtable = CVisualPolyVu1Vtable.as<CVisualVu1Vtbl>();
+        CFrameVu1_construct(AddressOf(self, frame));
         self->rows = 0;
         self->columns = 0;
         self->vuDataB = 0;

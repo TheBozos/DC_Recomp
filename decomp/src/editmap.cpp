@@ -45,9 +45,9 @@ namespace dc::game
         w.editMapInfo->modelEffects[0].kind = 0;
         for (int modelEffect = 0; turn(modelEffect < 64); modelEffect++)
             w.editMapInfo->modelEffects[modelEffect].kind = 0;
-        w.editMapInfo->objTimers[0].name = 0;
+        w.editMapInfo->objTimers[0].name[0] = 0;
         for (int objTimer = 0; turn(objTimer < 128); objTimer++)
-            w.editMapInfo->objTimers[objTimer].name = 0;
+            w.editMapInfo->objTimers[objTimer].name[0] = 0;
         w.editMapInfo->eventPoints[0].kind = 0;
         for (int eventPoint = 0; turn(eventPoint < 256); eventPoint++)
             w.editMapInfo->eventPoints[eventPoint].kind = 0;
@@ -94,7 +94,7 @@ namespace dc::game
         int readBuffer = w.readBuffer;
         Pointer<int> words = bytes.as<int>();
         w.editMapLight = 0;
-        editMapDir().firstChar = 0;
+        editMapDir().path[0] = 0;
         w.editMapCompiled = 0;
         InitInfo();
         w.editMapImages = 0;
@@ -112,7 +112,7 @@ namespace dc::game
         w.editMapTalker = nullptr;
         w.editMapPartsNo = -1;
         w.editMapJumpTarget = 0;
-        mapJumpName().firstChar = 0;
+        mapJumpName().name[0] = 0;
         w.editMapTimeTable = 0;
         w.editMapWaterSurface = nullptr;
         w.editMapAreaRects = 0;
@@ -178,7 +178,7 @@ namespace dc::game
             CScriptInterpreter_SetScript(bytes2, readBuffer, fileSize->size);
             CScriptInterpreter_SetTAG(bytes2, Command_5, 61);
             CScriptInterpreter_SetFunction(bytes2, func_table, 1);
-            do
+            for (;; loopTurned())
             {
                 int nextTAG = CScriptInterpreter_GetNextTAG(bytes2);
                 if (nextTAG < 0)
@@ -189,7 +189,7 @@ namespace dc::game
                 int n = nextTAG * 5;
                 Pointer<int> words3 = (Command_5 + (n * 20 + 4)).as<int>();
                 int i = 0;
-                do
+                for (;; loopTurned())
                 {
                     int n2 = *words3;
                     words3++;
@@ -210,21 +210,19 @@ namespace dc::game
                         words2 = words4 + 1;
                     }
                     i++;
-                } while (turn(true));
+                }
                 *words2 = -1;
                 words = words2 + 1;
-            } while (turn(true));
+            }
             *words = -1;
         }
-        w.editMapInfo->images[w.editMapImages].name = 0;
+        w.editMapInfo->images[w.editMapImages].name[0] = 0;
         w.editMapInfo->images[w.editMapImages].value40 = -1;
         // The last model's four name bytes, its index x 0x2D8 (mult, mult1, mult, mult).
         for (int i = 0; i < 4; i++)
         {
-            Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
-            int editMapModels = w.editMapModels;
-            uint64_t n = uint64_t(editMapModels * 728);
-            *Pointer<uint8_t>(int(n) + editMapInfo.address + kNames[i]) = 0;
+            uint64_t n = uint64_t(w.editMapModels * 728);
+            w.editMapInfo->sceneName[int(n) + kNames[i]] = 0;
         }
         w.editMapInfo->objAnimeCount = w.editMapObjAnimes;
         w.editMapInfo->countB = w.editMapCountB;
@@ -251,10 +249,9 @@ namespace dc::game
                     w.editMapInfo->lampDirs[i * 16 + n * 4] = def_light[n + i * 4];
             }
         }
-        Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
-        if (editMapInfo->soundSet >= 0)
+        if (w.editMapInfo->soundSet >= 0)
             return;
-        editMapInfo->ambientOff = 1;
+        w.editMapInfo->ambientOff = 1;
     }
 
     // The handlers. Each gets the list of its arguments' addresses (a0): an int or float argument is the word at its
@@ -546,13 +543,13 @@ namespace dc::game
         if (!editMapWaterSurface)
             return;
         int i = 0;
-        do
+        for (;; loopTurned())
         {
             bool c = bool(0.0f == editMapWaterSurface[i * 4 + 35] && 0.0f == editMapWaterSurface[i * 4 + 34]);
             if (c)
                 break;
             i++;
-        } while (turn(true));
+        }
         uint32_t n = 0;
         for (;;)
         {
@@ -574,7 +571,7 @@ namespace dc::game
         int area = **args;
         Pointer<uint8_t> bytes = args[1].as<uint8_t>();
         if (!*bytes)
-            editMapInfo->areas[area].gridName = 0;
+            editMapInfo->areas[area].gridName[0] = 0;
         else
             sprintf(AddressOf(editMapInfo, areas[area]), kPathFormat, g_CurrentDir_2, bytes);
         uint32_t n = 0;
@@ -666,7 +663,7 @@ namespace dc::game
         int i2 = 0;
         int n = args[2].address;
         for (int i3 = 0; turn(i3 < 32); i3++)
-            *Pointer<uint16_t>(i3 * 2 + (editMapInfo.address + editMapPartsNo * 292 + 0x12150) + 8) = 0;
+            editMapInfo->partsInfos[editMapPartsNo].cells[i3] = 0;
         for (;;)
         {
             int n2 = int8_t(*Pointer<uint8_t>(n + i));
@@ -685,7 +682,7 @@ namespace dc::game
                 c = false;
             if (c)
             {
-                *Pointer<uint16_t>(i2 * 2 + (editMapInfo.address + editMapPartsNo * 292 + 0x12150) + 8) = i3;
+                editMapInfo->partsInfos[editMapPartsNo].cells[i2] = i3;
                 i2++;
             }
             if (i2 >= int(editMapInfo->partsInfos[editMapPartsNo].width * editMapInfo->partsInfos[editMapPartsNo].depth))
@@ -696,10 +693,10 @@ namespace dc::game
         int n2 = 4;
         for (int i3 = 0; turn(i3 < 6); i3++)
         {
-            *Pointer<uint32_t>(i3 * 4 + (editMapInfo.address + editMapPartsNo * 292 + 0x12150) + 76) = *args[n2];
+            editMapInfo->partsInfos[editMapPartsNo].words4C[i3] = *args[n2];
             int n3 = n2 + 1;
             n2 = n3 + 1;
-            strcpy(AddressOf(editMapInfo, partsInfos[editMapPartsNo].gap04C[i3 * 32 + 24]), args[n3]);
+            strcpy(AddressOf(editMapInfo, partsInfos[editMapPartsNo].names[i3][0]), args[n3]);
         }
     }
 
@@ -823,11 +820,10 @@ namespace dc::game
             editMapInfo->rivers[river].subKind = 3;
         if (river + 8 >= 16)
             return;
-        Pointer<uint8_t> bytes2 = args[4].as<uint8_t>();
-        if (!*bytes2)
+        if (!*args[4].as<uint8_t>())
             editMapInfo->rivers[river].names[7].first = 0;
         else
-            sprintf(AddressOf(editMapInfo, rivers[river].names[7]), kPathFormat, g_CurrentDir_2, bytes2);
+            sprintf(AddressOf(editMapInfo, rivers[river].names[7]), kPathFormat, g_CurrentDir_2, args[4].as<uint8_t>());
         w.editMapSky = 0;
         w.editMapModel = 0;
         w.editMapPart = int(AddressOf(editMapInfo, rivers[river]).address);
@@ -953,12 +949,10 @@ namespace dc::game
         Pointer<uint16_t> words;
         if (editMapSky)
             words = Pointer<uint16_t>(editMapSky + 152);
-        int editMapModel = w.editMapModel;
-        if (editMapModel)
-            words = Pointer<uint16_t>(editMapModel + 616);
-        int editMapPart = w.editMapPart;
-        if (editMapPart)
-            words = Pointer<uint16_t>(editMapPart + 616);
+        if (w.editMapModel)
+            words = Pointer<uint16_t>(w.editMapModel + 616);
+        if (w.editMapPart)
+            words = Pointer<uint16_t>(w.editMapPart + 616);
         int i = 0;
         for (;;)
         {
@@ -984,13 +978,12 @@ namespace dc::game
     {
         World &w = world();
         static constexpr uint32_t kTo[] = {80, 84, 88, 112, 116, 120, 96, 100, 104};
-        int editMapEntrances = w.editMapEntrances;
         if (w.editMapEntrances >= 256)
         {
             printf(0x29a848 /* "event over!!!\n" */);
             return;
         }
-        w.editMapEntrances = editMapEntrances - 1;
+        w.editMapEntrances = w.editMapEntrances - 1;
         Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
         int editMapEntrances2 = w.editMapEntrances;
         editMapInfo->eventPoints[editMapEntrances2].kind = 1;
@@ -1014,9 +1007,8 @@ namespace dc::game
         Pointer<uint16_t> words;
         if (editMapModel)
             words = Pointer<uint16_t>(editMapModel + 712);
-        int editMapPart = w.editMapPart;
-        if (editMapPart)
-            words = Pointer<uint16_t>(editMapPart + 712);
+        if (w.editMapPart)
+            words = Pointer<uint16_t>(w.editMapPart + 712);
         int i = 0;
         for (;;)
         {
@@ -1060,9 +1052,8 @@ namespace dc::game
         Pointer<uint16_t> words;
         if (editMapModel)
             words = Pointer<uint16_t>(editMapModel + 712);
-        int editMapPart = w.editMapPart;
-        if (editMapPart)
-            words = Pointer<uint16_t>(editMapPart + 712);
+        if (w.editMapPart)
+            words = Pointer<uint16_t>(w.editMapPart + 712);
         int i = 0;
         for (;;)
         {
@@ -1319,10 +1310,9 @@ namespace dc::game
     DC_FUNCTION(0x177480, "CommandTALK_EVENT__FPPv", void, CommandTALK_EVENT, (Pointer<Pointer<int>> args))
     {
         World &w = world();
-        Pointer<VillagerInfo> editMapTalker = w.editMapTalker;
-        if (!editMapTalker)
+        if (!w.editMapTalker)
             return;
-        editMapTalker->talkEvent = **args;
+        w.editMapTalker->talkEvent = **args;
         w.editMapTalker->talkEventOn = *args[1];
     }
 
@@ -1337,7 +1327,6 @@ namespace dc::game
         Pointer<int> words(n < 4);
         if (!words)
             return;
-        int n2 = n << 4;
         uint32_t n3 = 0;
         for (;;)
         {
@@ -1346,7 +1335,7 @@ namespace dc::game
                 words[619] = 0;
                 return;
             }
-            words = Pointer<int>(n2 + w.editMapInfo.address);
+            words = Pointer<int>((n << 4) + w.editMapInfo.address);
             words[int(n3) + 616] = *args[int(n3) + 1];
             n3++;
         }

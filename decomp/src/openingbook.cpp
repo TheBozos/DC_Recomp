@@ -107,11 +107,7 @@ namespace dc::game
                 CommonMenuMes2->alpha = w.openBook.windowWord;
                 w.openBook.shown = 1;
                 w.openBook.fade = 128;
-                int n = *Pointer<int16_t>(0x2a2214);
-                int n2 = *Pointer<uint8_t>(0x2a2216);
-                *bytes.as<uint32_t>() = *Pointer<uint32_t>(0x2a2210);
-                *Pointer<uint16_t>(bytes.address + 4) = n;
-                bytes[6] = n2;
+                copyBytes(bytes, 0x2a2210 /* 20, 16, 16, 16, 16, 16, 16 */, 7);
                 CommonMenuMes2->y = int8_t(bytes[menuLangFlag]) + 300;
                 CommonMenuMes2->mesId = -1;
                 ClsMes_MakeMesWin(CommonMenuMes2, 100);

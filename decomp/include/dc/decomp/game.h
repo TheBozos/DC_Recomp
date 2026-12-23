@@ -74,7 +74,7 @@ namespace dc::decomp
     {
         constexpr uintptr_t kAnywhere = uintptr_t{1} << 40;
         auto &m = member(*reinterpret_cast<T *>(kAnywhere));
-        return Pointer<std::remove_reference_t<decltype(m)>>(base.address + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&m) - kAnywhere));
+        return Pointer<std::remove_extent_t<std::remove_reference_t<decltype(m)>>>(base.address + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&m) - kAnywhere));
     }
 
     // Sixteen bytes moved at once.
@@ -192,6 +192,8 @@ namespace dc::decomp
             R5900Context *c = g_machine.ctx;
             if constexpr (std::is_same_v<T, Float>)
                 c->fu[12 + floats++] = v.bits;
+            else if constexpr (std::is_same_v<T, Double>)
+                put<uint64_t>(ints, floats, v.bits);
             else if (ints >= 8)
             {
                 if constexpr (requires { v.address; })
@@ -217,6 +219,8 @@ namespace dc::decomp
             const R5900Context *c = g_machine.ctx;
             if constexpr (std::is_same_v<T, Float>)
                 return Float::raw(c->fu[12 + floats++]);
+            else if constexpr (std::is_same_v<T, Double>)
+                return Double::raw(take<uint64_t>(ints, floats));
             else
             {
                 const uint64_t v = ints < 8 ? c->r[kArg[ints]].ud[0] : onStack(ints);
@@ -233,6 +237,8 @@ namespace dc::decomp
             const R5900Context *c = g_machine.ctx;
             if constexpr (std::is_same_v<R, Float>)
                 return Float::raw(c->fu[0]);
+            else if constexpr (std::is_same_v<R, Double>)
+                return Double::raw(c->r[2].ud[0]);
             else if constexpr (requires(R t) { t.address; })
                 return R(c->r[2].uw[0]);
             else
@@ -244,6 +250,8 @@ namespace dc::decomp
             R5900Context *c = g_machine.ctx;
             if constexpr (std::is_same_v<R, Float>)
                 c->fu[0] = v.bits;
+            else if constexpr (std::is_same_v<R, Double>)
+                c->r[2].ud[0] = v.bits;
             else if constexpr (requires { v.address; })
                 c->r[2].sd[0] = static_cast<int32_t>(v.address);
             else if constexpr (sizeof(R) == 8)

@@ -499,8 +499,8 @@ namespace dc::game
         World &w = world();
         setbilinear(1);
         for (int i = 0; turn(i < 5); i++)
-            *Pointer<uint32_t>(i * 4 + Alpha.address) = 64;
-        *Pointer<uint32_t>((w.langsetCursor << 2) + Alpha.address) = 128;
+            AddressOf(Alpha, row0Alpha)[i] = 64;
+        AddressOf(Alpha, row0Alpha)[w.langsetCursor] = 128;
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
         screenRect->x = 158;
         screenRect->y = 0;

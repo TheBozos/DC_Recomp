@@ -55,20 +55,12 @@ namespace dc::game
         CommonMenuMes2->cursorOnly = 1;
         int size = packFile + readBGFile->size;
         copyBlock(packFileRequest, 0x294020, 36, 16);
-        int part = 0;
-        for (;;)
-        {
-            if (part >= 3)
-            {
-                CMemoryCardAccess_SetBuff(g_McAccess, size);
-                CMemoryCardAccess_SetIconData(g_McAccess, packFileRequest);
-                CMemoryCardAccess_MakeMcIconSysInfo(g_McAccess);
-                return 1;
-            }
-            loopTurned();
+        for (int part = 0; turn(part < 3); part++)
             saveMenuTextureEnterFrame->parts[part].file = GetPackFile2(readBGFile->data, packFileRequest[part].name, part * 12 + bytes.address + 152);
-            part++;
-        }
+        CMemoryCardAccess_SetBuff(g_McAccess, size);
+        CMemoryCardAccess_SetIconData(g_McAccess, packFileRequest);
+        CMemoryCardAccess_MakeMcIconSysInfo(g_McAccess);
+        return 1;
     }
 
     // void DrawNewFileTemplete(int x, int y, int alpha): an empty slot's board at (x, y rounded up to even): its three
@@ -161,8 +153,7 @@ namespace dc::game
         if (info)
         {
             int number = info->number;
-            int digits = GetNumberKeta(number);
-            while (turn(digits > 0))
+            for (int digits = GetNumberKeta(number); turn(digits > 0); digits--)
             {
                 *value = n;
                 int w = values2[2];
@@ -174,7 +165,6 @@ namespace dc::game
                 int h = *value3;
                 DrawMenu2DSprite3(world().saveTexture, Rect(x2, *value, w, h - 1), Rect(u, *value2, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
                 number = number / 10;
-                digits--;
             }
         }
         int y2 = y + 28;
@@ -201,8 +191,7 @@ namespace dc::game
         values5[0] = n5;
         values5[1] = (n4 / 60 - n5 * 60) % 60;
         values5[2] = n4 % 60;
-        int unit = 2;
-        while (turn(unit >= 0))
+        for (int unit = 2; turn(unit >= 0); x3 -= 30, unit--)
         {
             int time = values5[unit];
             int h = values3[3];
@@ -210,8 +199,6 @@ namespace dc::game
             int v = values3[1];
             DrawMenu2DSprite3(world().saveTexture, Rect(x3, y3, w, h), Rect(values3[0] + w * (time / 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             DrawMenu2DSprite3(world().saveTexture, Rect(x3 + w, y3, w, h), Rect(values3[0] + w * (time % 10), v, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
-            x3 -= 30;
-            unit--;
         }
         *intRect = {256, 184, 12, 18};
         GetSaveBoardAlphaInfo(y3, 18, out, out2, alpha);
@@ -226,8 +213,7 @@ namespace dc::game
         spriteRgba->alpha = uint8_t(*out);
         spriteRgba2->alpha = uint8_t(*out2);
         int quests = info->questSum;
-        int digits2 = GetNumberKeta(quests);
-        while (turn(digits2 > 0))
+        for (int digits2 = GetNumberKeta(quests); turn(digits2 > 0); digits2--)
         {
             *value4 = y4;
             int w = values2[2];
@@ -239,7 +225,6 @@ namespace dc::game
             int h = *value6;
             DrawMenu2DSprite3(world().saveTexture, Rect(x5, *value4, w, h - 1), Rect(u, *value5, w, h), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             quests = quests / 10;
-            digits2--;
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
         int mapNo = info->mapNo;
@@ -356,9 +341,9 @@ namespace dc::game
         {
             for (int file = 0; turn(file < 12); file++)
             {
-                if (AddressOf(g_McAccess, files[file]).address)
+                if (AddressOf(g_McAccess, slots[file]).address)
                 {
-                    if (!g_McAccess->files[file].used)
+                    if (!g_McAccess->slots[file].used)
                     {
                         int x = fptosi(140.0f);
                         DrawNewFileTemplete(x, fptosi(y), alpha);
@@ -366,7 +351,7 @@ namespace dc::game
                     else
                     {
                         int x = fptosi(140.0f);
-                        DrawSaveBoard(AddressOf(g_McAccess, files[file]), SaveMenuMojiTextbl, x, fptosi(y), unused, alpha);
+                        DrawSaveBoard(AddressOf(g_McAccess, slots[file]), SaveMenuMojiTextbl, x, fptosi(y), unused, alpha);
                     }
                     y += 150.0f;
                 }
@@ -594,7 +579,7 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 32))
         {
             w.saveMenu.step = 3;
-            w.saveMenu.slot = mcAccess().slot;
+            w.saveMenu.slot = mcAccess().port;
             w.saveMenu.timer = 0;
             ComMenuSePlay(2);
             return 1;
@@ -610,7 +595,7 @@ namespace dc::game
                 CMemoryCardAccess_SetFuncNo(g_McAccess, 0);
             }
         }
-        else if (g_McAccess->files[w.saveMenu.slot].used)
+        else if (g_McAccess->slots[w.saveMenu.slot].used)
             w.saveMenu.step = 12;
         else
             ComMenuSePlay(2);
@@ -622,14 +607,14 @@ namespace dc::game
     DC_FUNCTION(0x222020, "SaveMenuKeyFormat__Fv", int, SaveMenuKeyFormat, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (!McCheckMCPs2(AddressOf(g_McAccess, cards[slot])))
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 1;
             return 1;
         }
-        if (AddressOf(g_McAccess, cards[slot]).as<MemoryCardInfo>()->result < 0)
+        if (g_McAccess->cards[slot].result < 0)
         {
             w.saveMenu.step = 14;
             w.saveMenu.message = 6;
@@ -645,7 +630,7 @@ namespace dc::game
         if (!CGamePad_Down(GamePad, 32))
             return 1;
         w.saveMenu.step = 3;
-        w.saveMenu.slot = mcAccess().slot;
+        w.saveMenu.slot = mcAccess().port;
         ComMenuSePlay(2);
         return 1;
     }
@@ -654,7 +639,7 @@ namespace dc::game
     DC_FUNCTION(0x222170, "SaveMenuKeyUnFormat__Fv", int, SaveMenuKeyUnFormat, ())
     {
         World &w = world();
-        int slot = mcAccess().slot;
+        int slot = mcAccess().port;
         if (g_McAccess->cards[slot].formatted)
         {
             CMemoryCardAccess_SetFuncNo(g_McAccess, 10);
@@ -671,7 +656,7 @@ namespace dc::game
         if (!CGamePad_Down(GamePad, 240))
             return 1;
         CMemoryCardAccess_SetFuncNo(g_McAccess, 7);
-        mcAccess().savedSlot = mcAccess().savedSlot;
+        mcAccess().fileNo = mcAccess().fileNo;
         return 1;
     }
 

@@ -124,11 +124,11 @@ namespace dc::game
         if (!w.ambientOn)
             return;
         Float sinf2 = sinf(w.ambientPhase);
-        *colour = 64.0f + asFloat(*unitAmbientAnime_rgb) * sinf2;
+        *colour = 64.0f + *unitAmbientAnime_rgb * sinf2;
         Float sinf3 = sinf(w.ambientPhase);
-        colour[1] = 64.0f + asFloat(unitAmbientAnime_rgb[1]) * sinf3;
+        colour[1] = 64.0f + unitAmbientAnime_rgb[1] * sinf3;
         Float sinf4 = sinf(w.ambientPhase);
-        colour[2] = 64.0f + asFloat(unitAmbientAnime_rgb[2]) * sinf4;
+        colour[2] = 64.0f + unitAmbientAnime_rgb[2] * sinf4;
         colour[3] = 128.0f;
         Float ambientPhase = w.ambientPhase + 3.1415927f / w.ambientPeriod;
         w.ambientPhase = ambientPhase;
@@ -173,11 +173,11 @@ namespace dc::game
         World &w = world();
         int i = dunCursorTarget;
         uint64_t reachScale45 = lockOnReachTable().reachScale45;
-        *Pointer<Quad>(frame + 0x340) = *Pointer<Quad>(0x1dc1b20);
+        *Pointer<FVector>(frame + 0x340) = FVector{1.2f, 1.4f, 1.1f, 1.5f};
         *AddressOf(setNearLockOnTargetFrame, reach[4]).as<uint64_t>() = reachScale45;
         Float reach = setNearLockOnTargetFrame->reach[w.dunStatus->chara];
         CFrame_GetRotation(w.dunMainChara, out);
-        *direction2 = *Pointer<FVector>(0x1dc28f0);
+        *direction2 = FVector{0.0f, 0.0f, 1.0f, 1.0f};
         sceVu0UnitMatrix(matrix);
         sceVu0RotMatrixY(matrix2, matrix, out->y);
         sceVu0ApplyMatrix(direction2, matrix2, direction2);
@@ -188,7 +188,7 @@ namespace dc::game
             setNearLockOnTargetFrame->candidates[candidate2] = -1;
         for (int slot = 0; turn(slot < 16); slot++)
         {
-            MonstorPicupInner[slot] = 0;
+            MonstorPicupInner[slot] = 0.0f;
             Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
             if (nowMonstorUnit->slots[slot].state == 2 && nowMonstorUnit->slots[slot].life > 0)
             {
@@ -206,7 +206,7 @@ namespace dc::game
                         direction->w = 1.0f;
                         sceVu0Normalize(direction, direction);
                         Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction2, direction);
-                        MonstorPicupInner[slot] = sceVu0InnerProduct2.bits;
+                        MonstorPicupInner[slot] = sceVu0InnerProduct2;
                         if (sceVu0InnerProduct2 >= 0.25f)
                         {
                             setNearLockOnTargetFrame->candidates[candidate] = slot;
@@ -225,7 +225,7 @@ namespace dc::game
         int i2 = 0;
         for (int i3 = 0; turn(i3 < 16); i3++)
             setNearLockOnTargetFrame->sorted[i3] = -1;
-        while (turn(i2 < candidate))
+        for (; turn(i2 < candidate); i2++)
         {
             int candidate2;
             for (candidate2 = 0; turn(setNearLockOnTargetFrame->candidates[candidate2] == -1); candidate2++)
@@ -246,7 +246,6 @@ namespace dc::game
             }
             setNearLockOnTargetFrame->sorted[i2] = setNearLockOnTargetFrame->candidates[candidate2];
             setNearLockOnTargetFrame->candidates[candidate2] = -1;
-            i2++;
         }
         int sorted;
         if (!a1)
@@ -316,7 +315,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0xa0);
         World &w = world();
         uint64_t reachScale45 = lockOnReachTable().reachScale45;
-        *values.as<Quad>() = *Pointer<Quad>(0x1dc1b20);
+        *values.as<FVector>() = FVector{1.2f, 1.4f, 1.1f, 1.5f};
         *Pointer<uint64_t>(values.address + 16) = reachScale45;
         Float f = asFloat(values[w.dunStatus->chara]);
         if (!dunTarget)
@@ -360,7 +359,7 @@ namespace dc::game
         int dunLockOnIndex4 = w.dunLockOnIndex;
         Pointer<CMonstorUnit> nowMonstorUnit4 = w.nowMonstorUnit;
         if (nowMonstorUnit4->slots[dunLockOnIndex4].lockOnTrg)
-            sceVu0CopyVector(out, AddressOf(nowMonstorUnit4, slots[dunLockOnIndex4].gap100[0]));
+            sceVu0CopyVector(out, AddressOf(nowMonstorUnit4, slots[dunLockOnIndex4].lockOnPos));
         sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), out);
         int dunLockOnIndex5 = w.dunLockOnIndex;
         Pointer<CMonstorUnit> nowMonstorUnit5 = w.nowMonstorUnit;

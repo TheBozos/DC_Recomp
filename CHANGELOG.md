@@ -26,6 +26,11 @@
 ### Save states
 - States made with 0.8.6 and 0.9.0 load in this version. A state made with this version does not load in an older one.
 
+### Linux
+- Checked on Ubuntu 24.04, without a graphics card: prepared by the launcher from the disc, then the same game memory as
+  on Windows after a tour of three towns and seven dungeon floors, after 81 scripted scenarios, and in online co-op with
+  two and four players. Not checked on a Linux graphics card for this version.
+
 ## [0.9.0] - 2026-12-22
 
 ### Changed

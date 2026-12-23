@@ -94,7 +94,7 @@ namespace dc::game
                 }
                 else
                     dropItem = -1;
-                if (self->slots[slot].dropItem2 == -1 && self->slots[slot].half0DA)
+                if (self->slots[slot].dropItem2 == -1 && self->slots[slot].mayDrop)
                 {
                     printf("check ---> %d\n", CDngStatusData_SearchItemIndexNo(w.dunStatus, dropItem));
                     if (CDngStatusData_SearchItemIndexNo(w.dunStatus, dropItem) < 0 && !CRandomItem_CheckItemNo(w.dunRandomItem, dropItem))
@@ -109,7 +109,7 @@ namespace dc::game
                     loopTurned();
                 else
                 {
-                    self->slots[slot].half0DA = 1;
+                    self->slots[slot].mayDrop = 1;
                     loopTurned();
                 }
             }
@@ -593,7 +593,7 @@ namespace dc::game
                                 CRandomItem_Set(w.dunRandomItem, out3, 1, self->slots[self->currentUnit].dropItem, -1);
                                 self->slots[self->currentUnit].dropChance = 0;
                             }
-                            if (self->slots[self->currentUnit].half040 != 2 && self->slots[self->currentUnit].half0DA)
+                            if (self->slots[self->currentUnit].half040 != 2 && self->slots[self->currentUnit].mayDrop)
                             {
                                 printf("************ item = %d ************ \n", self->slots[self->currentUnit].dropItem2);
                                 int currentUnit8 = self->currentUnit;
@@ -881,8 +881,8 @@ namespace dc::game
                                     sceVu0SubVector(AddressOf(self, slots[self->currentUnit].pushDirection), out2, kickBack);
                                     Pointer<FVector> knock = AddressOf(self, slots[self->currentUnit].pushDirection);
                                     sceVu0Normalize(knock, knock);
-                                    self->slots[self->currentUnit].push = 1.5f * dunCollision->entries[entry].word90 * self->slots[self->currentUnit].pushScale;
-                                    self->slots[self->currentUnit].pushDecel = 1.5f * dunCollision->entries[entry].word94 * self->slots[self->currentUnit].pushScale;
+                                    self->slots[self->currentUnit].push = 1.5f * dunCollision->entries[entry].pushSpeed * self->slots[self->currentUnit].pushScale;
+                                    self->slots[self->currentUnit].pushDecel = 1.5f * dunCollision->entries[entry].pushDecel * self->slots[self->currentUnit].pushScale;
                                 }
                                 int tagKind = w.dunCollision->entries[entry].tagKind;
                                 if (!w.dunCollision->entries[entry].tagId && (!tagKind || tagKind == 2 || tagKind == 4))
@@ -917,7 +917,7 @@ namespace dc::game
         if (tagId != -1)
             dmgId += tagId;
         self->slots[self->currentUnit].dmgId = dmgId;
-        self->work[self->currentUnit].hitStatus = w.dunCollision->entries[entry].word6C;
+        self->work[self->currentUnit].hitStatus = w.dunCollision->entries[entry].weaponStatus;
         uint32_t attribute = w.dunCollision->entries[entry].attribute;
         printf("element = %d\n", attribute);
         Pointer<WeaponHave> kind;
@@ -980,8 +980,8 @@ namespace dc::game
             sceVu0SubVector(AddressOf(self, slots[self->currentUnit].pushDirection), out4, kickBack2);
             Pointer<FVector> knock = AddressOf(self, slots[self->currentUnit].pushDirection);
             sceVu0Normalize(knock, knock);
-            self->slots[self->currentUnit].push = dunCollision2->entries[entry].word90 * self->slots[self->currentUnit].pushScale;
-            self->slots[self->currentUnit].pushDecel = dunCollision2->entries[entry].word94 * self->slots[self->currentUnit].pushScale;
+            self->slots[self->currentUnit].push = dunCollision2->entries[entry].pushSpeed * self->slots[self->currentUnit].pushScale;
+            self->slots[self->currentUnit].pushDecel = dunCollision2->entries[entry].pushDecel * self->slots[self->currentUnit].pushScale;
         }
         *direction2 = {0.0f, 1.1f, 0.0f, 1.0f};
         int monDmgKind = w.monDmgKind;
@@ -1090,7 +1090,7 @@ namespace dc::game
             else if (tagKind == -1)
                 flag = 1;
         }
-        f = Float(dunCollision2->entries[entry].word34);
+        f = Float(dunCollision2->entries[entry].attack);
         if (tagKind == 1 || tagKind == 3 || tagKind == 5)
         {
             sceVu0CopyVector(vector, AddressOf(CharaMain, position));
@@ -1129,9 +1129,9 @@ namespace dc::game
             if (f <= 0.0f && f2 > 0.0f)
                 flag = 1;
         }
-        int word = dunCollision2->entries[entry].word64;
-        if (word)
-            f += f * (0.015f * Float(int8_t(*Pointer<uint8_t>(word + self->slots[int(currentUnit2)].half028))));
+        int weapon = dunCollision2->entries[entry].weapon;
+        if (weapon)
+            f += f * (0.015f * Float(int8_t(*Pointer<uint8_t>(weapon + self->slots[int(currentUnit2)].modelKind))));
         if (tagKind != -1)
         {
             Float f2 = f;
@@ -1141,8 +1141,8 @@ namespace dc::game
             if (f <= 0.0f && f2 > 0.0f)
                 flag = 1;
         }
-        word = w.dunCollision->entries[entry].word68;
-        if (word != -1 && self->slots[int(currentUnit2)].half028 != word)
+        weapon = w.dunCollision->entries[entry].word68;
+        if (weapon != -1 && self->slots[int(currentUnit2)].modelKind != weapon)
         {
             f = 0.0f;
             flag = 1;
@@ -1185,8 +1185,8 @@ namespace dc::game
             self->liveCount--;
             n = 2;
             CDngStatusData_AddKills.from(0x1dc484, self.address, tagKind)(w.dunStatus);
-            if (self->slots[self->currentUnit].half0F6 != -1)
-                self->slots[self->currentUnit].half0F8 = 1;
+            if (self->slots[self->currentUnit].killEvent != -1)
+                self->slots[self->currentUnit].killEventDone = 1;
         }
         if (!flag)
         {
@@ -1584,7 +1584,7 @@ namespace dc::game
         self->slots[self->currentUnit].baseModel = baseModel;
         self->slots[self->currentUnit].maxLife = self->params[baseModel].life;
         self->slots[self->currentUnit].life = self->params[baseModel].life;
-        self->slots[self->currentUnit].half028 = uint16_t(self->params[baseModel].half054);
+        self->slots[self->currentUnit].modelKind = uint16_t(self->params[baseModel].modelKind);
         for (int i = 0; turn(i < 5); i++)
             self->slots[self->currentUnit].halves02A[i] = uint16_t(self->params[baseModel].halves056[i]);
         self->slots[self->currentUnit].half090 = uint16_t(self->params[baseModel].half064);
@@ -1599,18 +1599,18 @@ namespace dc::game
         self->slots[self->currentUnit].shot2 = uint16_t(self->params[baseModel].shot2);
         self->slots[self->currentUnit].points = self->params[baseModel].points;
         self->slots[self->currentUnit].stealItem = uint16_t(self->params[baseModel].stealItem);
-        self->slots[self->currentUnit].half0DA = uint16_t(self->params[baseModel].half082);
+        self->slots[self->currentUnit].mayDrop = uint16_t(self->params[baseModel].mayDrop);
         self->slots[self->currentUnit].half0DC = uint16_t(self->params[baseModel].half084);
         self->slots[self->currentUnit].statusChance = uint16_t(self->params[baseModel].half086);
         self->slots[self->currentUnit].item0E0 = uint16_t(self->params[baseModel].item088);
-        self->slots[self->currentUnit].half0F6 = half0F6;
+        self->slots[self->currentUnit].killEvent = half0F6;
         self->slots[self->currentUnit].pushScale = self->params[baseModel].pushScale;
         for (int i = 0; turn(i < 16); i++)
         {
             for (int i2 = 0; turn(i2 < 6); i2++)
                 self->work[self->currentUnit].charRate[i2 + i * 6] = self->params[baseModel].halves08A[i2];
         }
-        if (self->params[baseModel].half054 == 8)
+        if (self->params[baseModel].modelKind == 8)
         {
             self->slots[self->currentUnit].mimicState = 0;
             int half = self->params[baseModel].half078;
@@ -2412,10 +2412,10 @@ namespace dc::game
     {
         for (int slot = 0; turn(slot < 16); slot++)
         {
-            if (self->slots[slot].state == 2 && self->slots[slot].half0F8)
+            if (self->slots[slot].state == 2 && self->slots[slot].killEventDone)
             {
-                self->slots[slot].half0F8 = 0;
-                return self->slots[slot].half0F6;
+                self->slots[slot].killEventDone = 0;
+                return self->slots[slot].killEvent;
             }
         }
         return -1;
@@ -2741,7 +2741,7 @@ namespace dc::game
                 return n;
             return -1;
         }
-        n = self->slots[self->currentUnit].half028 + 111;
+        n = self->slots[self->currentUnit].modelKind + 111;
         if (n >= 111 && n < 121)
             return n;
         return -1;
@@ -2887,8 +2887,8 @@ namespace dc::game
             self->slots[slot].mimicState = -1;
             self->slots[slot].stealItem = -1;
             self->slots[slot].dropItem = 0;
-            self->slots[slot].half0F6 = -1;
-            self->slots[slot].half0F8 = 0;
+            self->slots[slot].killEvent = -1;
+            self->slots[slot].killEventDone = 0;
             self->slots[slot].alphaNow = 128.0f;
             self->slots[slot].alpha = 0.0f;
             self->slots[slot].alphaWait = 0;

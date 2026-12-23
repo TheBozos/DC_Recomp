@@ -768,7 +768,7 @@ namespace dc::game
                 i += 40;
             if (!Member(EditPartRecord, pieces[0].got, row * 32 + atoraInfo.address + 12))
                 i += 60;
-            int word = Member(EditPartRecord, pieces[0].word04, row * 32 + atoraInfo.address + 8);
+            int word = Member(EditPartRecord, pieces[0].linkedPiece, row * 32 + atoraInfo.address + 8);
             if ((word >= 0 && !atoraInfo->pieces[word].got) || !AtraTipCanDisplay(n))
                 i = -788;
         }
@@ -2212,7 +2212,7 @@ namespace dc::game
             return 0;
         if (AddressOf(editPartsInfo2, requests[piece * 8 + 8]).as<EditPartPiece>()->tipId < 0)
             return -1;
-        int word = Member(EditPartPiece, word04, int(AddressOf(editPartsInfo2, requests[piece * 8 + 9]).address));
+        int word = Member(EditPartPiece, linkedPiece, int(AddressOf(editPartsInfo2, requests[piece * 8 + 9]).address));
         if (word < 0 || Member(EditPartPiece, got, int(AddressOf(editPartsInfo2, requests[piece * 8 + 10]).address)))
             return 0;
         int i;
@@ -2222,7 +2222,7 @@ namespace dc::game
             i = 1;
         if (!Member(EditPartPiece, got, int(AddressOf(editPartsInfo2, requests[word * 8 + 10]).address)))
             i += 10;
-        word = Member(EditPartPiece, word04, int(AddressOf(editPartsInfo2, requests[word * 8 + 9]).address));
+        word = Member(EditPartPiece, linkedPiece, int(AddressOf(editPartsInfo2, requests[word * 8 + 9]).address));
         if (word < 0)
             return i;
         if (!Member(EditPartPiece, got, int(AddressOf(editPartsInfo2, requests[word * 8 + 10]).address)))
@@ -2247,12 +2247,12 @@ namespace dc::game
                 out[i] = 0;
             else
             {
-                int word = Member(EditPartPiece, word04, uint32_t(i * 32 + atoraInfo + 40));
+                int word = Member(EditPartPiece, linkedPiece, uint32_t(i * 32 + atoraInfo + 40));
                 if (word < 0)
                     out[i] = 1;
                 else
                 {
-                    word = Member(EditPartPiece, word04, uint32_t(word * 32 + atoraInfo + 40));
+                    word = Member(EditPartPiece, linkedPiece, uint32_t(word * 32 + atoraInfo + 40));
                     if (word < 0)
                         out[i] = 1;
                     else if (Member(EditPartPiece, got, uint32_t(word * 32 + atoraInfo + 44)))

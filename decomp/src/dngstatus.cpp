@@ -1027,7 +1027,7 @@ namespace dc::game
                     Pointer<CFrame> mainFrame = dngMap->parts[part].mainFrame;
                     if (mainFrame)
                     {
-                        f = Float(dngMap->cells[dx + dz * 20].word04);
+                        f = Float(dngMap->cells[dx + dz * 20].turn);
                         if (part == -1)
                             mainTurns = 0;
                         else
@@ -1107,34 +1107,34 @@ namespace dc::game
         }
         self->used[entry] = 1;
         sceVu0CopyVector(AddressOf(self, entries[entry]), pos);
-        self->entries[entry].vec10[2] = 0.0f;
-        self->entries[entry].vec10[1] = 0.0f;
-        self->entries[entry].vec10[0] = 0.0f;
-        self->entries[entry].vec10[3] = 1.0f;
+        self->entries[entry].moveDirection[2] = 0.0f;
+        self->entries[entry].moveDirection[1] = 0.0f;
+        self->entries[entry].moveDirection[0] = 0.0f;
+        self->entries[entry].moveDirection[3] = 1.0f;
         self->entries[entry].vec20[2] = 0.0f;
         self->entries[entry].vec20[1] = 0.0f;
         self->entries[entry].vec20[0] = 0.0f;
         self->entries[entry].vec20[0] = 1.0f;
-        self->entries[entry].word34 = attack;
+        self->entries[entry].attack = attack;
         self->entries[entry].vecScale = vecScale;
         self->entries[entry].life = life;
         self->entries[entry].radius = radius;
         self->entries[entry].targetMask = targetMask;
-        self->entries[entry].word4C = hitKind;
+        self->entries[entry].hitKind = hitKind;
         self->entries[entry].attribute = attribute;
         self->entries[entry].word54 = a9;
         self->entries[entry].tagKind = -1;
         self->entries[entry].ownerUnit = -1;
         self->entries[entry].tagId = -1;
-        self->entries[entry].word64 = 0;
-        self->entries[entry].word6C = 1;
+        self->entries[entry].weapon = 0;
+        self->entries[entry].weaponStatus = 1;
         self->entries[entry].word68 = -1;
         self->entries[entry].kickBackZ = 0.0f;
         self->entries[entry].kickBackY = 0.0f;
         self->entries[entry].kickBackX = 0.0f;
         self->entries[entry].word8C = 1.0f;
-        self->entries[entry].word90 = 0.0f;
-        self->entries[entry].word94 = 0.0f;
+        self->entries[entry].pushSpeed = 0.0f;
+        self->entries[entry].pushDecel = 0.0f;
         self->entries[entry].kickBackKind = 0;
         self->entries[entry].hitInterval = 0;
         self->entries[entry].hitTimer = 0;
@@ -1148,8 +1148,8 @@ namespace dc::game
         self->entries[self->lastSet].kickBackX = vector->x;
         self->entries[self->lastSet].kickBackY = vector->y;
         self->entries[self->lastSet].kickBackZ = vector->z;
-        self->entries[self->lastSet].word90 = a2;
-        self->entries[self->lastSet].word94 = a3;
+        self->entries[self->lastSet].pushSpeed = a2;
+        self->entries[self->lastSet].pushDecel = a3;
         self->entries[self->lastSet].kickBackKind = kickBackKind;
     }
 

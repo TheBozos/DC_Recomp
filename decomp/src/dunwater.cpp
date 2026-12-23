@@ -171,9 +171,9 @@ namespace dc::game
                         loopTurned();
                         *vector = {self->parts[part].points[point].x, self->parts[part].points[point].y, self->parts[part].points[point].z, 1.0f};
                         uint32_t pointKind = self->parts[part].pointKinds[point];
-                        int n = 4 - self->cells[i2 + i * 20].word04;
+                        int n = 4 - self->cells[i2 + i * 20].turn;
                         Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
-                        if (self->cells[i2 + i * 20].word04)
+                        if (self->cells[i2 + i * 20].turn)
                         {
                             Float sine = sinf(f2);
                             Float z3 = -vector->z * sine;
@@ -246,10 +246,10 @@ namespace dc::game
                         Float x2 = self->parts[part].points[point].x;
                         Float y = self->parts[part].points[point].y;
                         Float z2 = self->parts[part].points[point].z;
-                        int word = self->cells[i2 + i * 20].word04;
-                        int n = 4 - word;
+                        int turn = self->cells[i2 + i * 20].turn;
+                        int n = 4 - turn;
                         Float f2 = 3.1415927f * Float(n * 90) / 180.0f;
-                        if (word)
+                        if (turn)
                         {
                             Float sinf2 = -z2 * sinf(f2);
                             Float cosf2 = sinf2 - x2 * cosf(f2);
@@ -438,22 +438,22 @@ namespace dc::game
                     int flag = 1;
                     if ((flags5 & 5) == 1)
                         flag = 0;
-                    if (flags5 & 384 && Member(BuildMapCell, word04, uint32_t(n + AddressOf(g_buildMapDat, word04).address)))
+                    if (flags5 & 384 && Member(BuildMapCell, turn, uint32_t(n + AddressOf(g_buildMapDat, turn).address)))
                         flag = 0;
                     int flag2 = 1;
                     if ((flags6 & 5) == 1)
                         flag2 = 0;
-                    if (flags6 & 384 && Member(BuildMapCell, word04, uint32_t(n2 + AddressOf(g_buildMapDat, word04).address)) != 2)
+                    if (flags6 & 384 && Member(BuildMapCell, turn, uint32_t(n2 + AddressOf(g_buildMapDat, turn).address)) != 2)
                         flag2 = 0;
                     int flag3 = 1;
                     if ((flags7 & 5) == 1)
                         flag3 = 0;
-                    if (flags7 & 384 && g_buildMapDat[i2 + i * 20 + 1].word04 != 1)
+                    if (flags7 & 384 && g_buildMapDat[i2 + i * 20 + 1].turn != 1)
                         flag3 = 0;
                     int flag4 = 1;
                     if ((flags8 & 5) == 1)
                         flag4 = 0;
-                    if (flags8 & 384 && g_buildMapDat[i2 + i * 20 - 1].word04 != 3)
+                    if (flags8 & 384 && g_buildMapDat[i2 + i * 20 - 1].turn != 3)
                         flag4 = 0;
                     for (int room = 0; turn(room < 16); room++)
                     {
@@ -474,7 +474,7 @@ namespace dc::game
                         if (from == chainTableRoad[i3].from)
                         {
                             g_buildMapDat[i2 + i * 20].kind = chainTableRoad[i3].kind;
-                            g_buildMapDat[i2 + i * 20].word04 = chainTableRoad[i3].word04;
+                            g_buildMapDat[i2 + i * 20].turn = chainTableRoad[i3].turn;
                         }
                     }
                 }
@@ -510,7 +510,7 @@ namespace dc::game
                         if (from == chainTableRoom[i3].from)
                         {
                             g_buildMapDat[i2 + i * 20].kind = chainTableRoom[i3].kind;
-                            g_buildMapDat[i2 + i * 20].word04 = chainTableRoom[i3].word04;
+                            g_buildMapDat[i2 + i * 20].turn = chainTableRoom[i3].turn;
                         }
                     }
                 }
@@ -534,7 +534,7 @@ namespace dc::game
                 if ((g_buildMapDat[i2 + i * 20].flags & 8) == 8)
                 {
                     g_buildMapDat[i2 + i * 20].kind = 32;
-                    g_buildMapDat[i2 + i * 20].word04 = 0;
+                    g_buildMapDat[i2 + i * 20].turn = 0;
                 }
                 if ((g_buildMapDat[i2 + i * 20].flags & 64) == 64)
                 {
@@ -542,7 +542,7 @@ namespace dc::game
                         g_buildMapDat[i2 + i * 20].kind = 45;
                     else
                         g_buildMapDat[i2 + i * 20].kind = 46;
-                    g_buildMapDat[i2 + i * 20].word04 = 0;
+                    g_buildMapDat[i2 + i * 20].turn = 0;
                 }
                 if ((g_buildMapDat[i2 + i * 20].flags & 16) == 16)
                 {

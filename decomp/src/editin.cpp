@@ -1004,7 +1004,7 @@ namespace dc::game
             w.interiorStartEvent = 150;
         if (w.interiorGameMode != 4)
         {
-            if (w.interiorChara->word11D0)
+            if (w.interiorChara->startEvent)
             {
                 int eventNo = w.interiorChara->eventNo;
                 if (eventNo > 0)

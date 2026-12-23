@@ -516,15 +516,15 @@ namespace dc::game
                             if (btActStatus().padOn && !btActStatus().frozen)
                             {
                                 Pointer<CDungeonEventData> dataSlotPos2 = CDungeonEventMan_SearchDataSlotPos2(w.dunEventMan, dataSlotPos);
-                                if (dataSlotPos2 && dataSlotPos2->event->hitKind != -1 && dataSlotPos2->word3C == w.dunStatus->chara)
+                                if (dataSlotPos2 && dataSlotPos2->event->hitKind != -1 && dataSlotPos2->triggeredBy == w.dunStatus->chara)
                                     dataSlotPos2 = nullptr;
                                 btEventInfo().nextEvent = -1;
                                 if (dataSlotPos2)
                                 {
-                                    if (dataSlotPos2->event->word20 != -1)
+                                    if (dataSlotPos2->event->nextEvent != -1)
                                     {
-                                        btEventInfo().nextEvent = dataSlotPos2->event->word20;
-                                        btEventInfo().scriptReload = dataSlotPos2->event->word38;
+                                        btEventInfo().nextEvent = dataSlotPos2->event->nextEvent;
+                                        btEventInfo().scriptReload = dataSlotPos2->event->scriptReload;
                                         btEventInfo().eventStarted = 1;
                                         btEventInfo().actionMode = 0;
                                         sceVu0CopyVector(pos, AddressOf(dataSlotPos2, pos));
@@ -539,12 +539,12 @@ namespace dc::game
                                     {
                                         int chara = w.dunStatus->chara;
                                         if (chara == dataSlotPos2->event->hitKind)
-                                            dataSlotPos2->word3C = chara;
+                                            dataSlotPos2->triggeredBy = chara;
                                         w.dunMode = 400;
                                         btEventInfo().actionMode = 0;
                                         btEventInfo().charaHelp = 1;
                                     }
-                                    if (dataSlotPos2->event->word24)
+                                    if (dataSlotPos2->event->leavesDungeon)
                                     {
                                         EdFadeInit();
                                         EdFadeOut(120, 0.0f, 0.0f, 0.0f);
@@ -870,11 +870,11 @@ namespace dc::game
                                 if (dataSlotPos2 && btActStatus().padOn && dataSlotPos2->event->hitKind != -1)
                                 {
                                     btEventInfo().nextEvent = -1;
-                                    int word = dataSlotPos2->event->word20;
-                                    if (word != -1)
+                                    int nextEvent = dataSlotPos2->event->nextEvent;
+                                    if (nextEvent != -1)
                                     {
-                                        btEventInfo().nextEvent = word;
-                                        btEventInfo().scriptReload = dataSlotPos2->event->word38;
+                                        btEventInfo().nextEvent = nextEvent;
+                                        btEventInfo().scriptReload = dataSlotPos2->event->scriptReload;
                                         btEventInfo().actionMode = 0;
                                         sceVu0CopyVector(vector5, AddressOf(dataSlotPos2, pos));
                                         sceVu0CopyVector(vector6, AddressOf(dataSlotPos2, rot));
@@ -1133,12 +1133,12 @@ namespace dc::game
                                                 if (mainFrame && nowDngMap->cells[i2 + i * 20].word08 <= 240.0f)
                                                 {
                                                     nowDngMap = w.nowDngMap;
-                                                    int word = nowDngMap->cells[i2 + i * 20].word04;
+                                                    int nextEvent = nowDngMap->cells[i2 + i * 20].turn;
                                                     if (part == -1)
                                                         mainTurns = 0;
                                                     else
                                                         mainTurns = nowDngMap->parts[part].mainTurns;
-                                                    int i3 = word + mainTurns;
+                                                    int i3 = nextEvent + mainTurns;
                                                     if (i3 >= 4)
                                                         i3 -= 3;
                                                     if (i3 == 3)
@@ -1525,11 +1525,11 @@ namespace dc::game
                 if (dataSlotPos2 && dataSlotPos2->event->hitKind != -1)
                 {
                     btEventInfo().nextEvent = -1;
-                    int word = dataSlotPos2->event->word20;
-                    if (word != -1)
+                    int nextEvent = dataSlotPos2->event->nextEvent;
+                    if (nextEvent != -1)
                     {
-                        btEventInfo().nextEvent = word;
-                        btEventInfo().scriptReload = dataSlotPos2->event->word38;
+                        btEventInfo().nextEvent = nextEvent;
+                        btEventInfo().scriptReload = dataSlotPos2->event->scriptReload;
                         btEventInfo().eventStarted = 1;
                         btEventInfo().actionMode = 0;
                         sceVu0CopyVector(vector14, AddressOf(dataSlotPos2, pos));

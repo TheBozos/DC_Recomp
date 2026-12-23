@@ -861,8 +861,8 @@ namespace dc::game
         {
             attack = int(Double(attack) * 1.5);
             CCollisionData_Set(w.dunCollision, position, attack, 1, 5.0f, 0.0f, 2, 2, 0, 0);
-            w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-            w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
+            w.dunCollision->entries[w.dunCollision->lastSet].weapon = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+            w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = w.nowWeaponHave->statusFlags;
             Pointer<CCollisionData> dunCollision = w.dunCollision;
             int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
             dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
@@ -1004,8 +1004,8 @@ namespace dc::game
     DC_FUNCTION(0x241370, "basic_damage__Fii", void, basic_damage, (int tagId, int tagKind))
     {
         World &w = world();
-        w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-        w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
+        w.dunCollision->entries[w.dunCollision->lastSet].weapon = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+        w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = w.nowWeaponHave->statusFlags;
         Pointer<CCollisionData> dunCollision = w.dunCollision;
         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
         dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;

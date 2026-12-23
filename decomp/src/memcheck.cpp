@@ -161,7 +161,7 @@ namespace dc::game
         CCharacter_assign(self, character2);
         self->place = character2->place;
         self->turn = character2->turn;
-        self->word11D0 = character2->word11D0;
+        self->part = character2->part;
         self->setUp = character2->setUp;
         self->on = character2->on;
         self->word11DC = character2->word11DC;

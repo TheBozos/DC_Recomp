@@ -429,7 +429,7 @@ namespace dc::game
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].z = 10.0f * values;
                     nowDngMap->parts[teigiPartsCount].subOffsets[slot2].w = 1.0f;
                     nowDngMap->parts[teigiPartsCount].subTurns[slot] = Float(n);
-                    nowDngMap->parts[teigiPartsCount].half000 = half;
+                    nowDngMap->parts[teigiPartsCount].mapShape = half;
                 }
                 teigiMdsLoadFrame->slot++;
             }
@@ -651,13 +651,13 @@ namespace dc::game
                         slot->partsId = teigiPartsCount;
                         strcpy(slot, frame2);
                         slot->radius = values;
-                        slot->word20 = teigiMdsLoadFrame->event1Word20;
+                        slot->nextEvent = teigiMdsLoadFrame->event1Word20;
                         slot->word28 = teigiMdsLoadFrame->event1Word28;
-                        slot->word24 = teigiMdsLoadFrame->event1Word24;
+                        slot->leavesDungeon = teigiMdsLoadFrame->event1Word24;
                         slot->hitKind = -1;
                         slot->element = -1;
                         slot->active = teigiMdsLoadFrame->event1Active;
-                        slot->word38 = n;
+                        slot->scriptReload = n;
                         slot->used = 1;
                     }
                 }
@@ -689,13 +689,13 @@ namespace dc::game
                         slot->partsId = teigiPartsCount;
                         strcpy(slot, frame3);
                         slot->radius = values;
-                        slot->word20 = teigiMdsLoadFrame->event2Word20;
+                        slot->nextEvent = teigiMdsLoadFrame->event2Word20;
                         slot->word28 = 0;
-                        slot->word24 = 0;
+                        slot->leavesDungeon = 0;
                         slot->hitKind = teigiMdsLoadFrame->event2HitKind;
                         slot->element = element;
                         slot->active = teigiMdsLoadFrame->event2Active;
-                        slot->word38 = teigiMdsLoadFrame->event2Word38;
+                        slot->scriptReload = teigiMdsLoadFrame->event2Word38;
                         slot->used = 1;
                     }
                 }

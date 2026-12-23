@@ -400,7 +400,7 @@ namespace dc::game
         dof().rangeFar = 1000.0f;
         dof().level = 2;
         dof().alpha = 64;
-        dof().word18 = 0;
+        dof().lastArg = 0;
     }
 
     // EdSetDOF(DEPTH_OF_FIELD_INFO *): it calls EdSetDOFLevel.
@@ -432,6 +432,6 @@ namespace dc::game
             return;
         if (a0 < level)
             level = a0;
-        DepthOfField(AddressOf(g_dof, rangeNear), level, dof().alpha, dof().word18);
+        DepthOfField(AddressOf(g_dof, rangeNear), level, dof().alpha, dof().lastArg);
     }
 }

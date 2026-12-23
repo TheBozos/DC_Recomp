@@ -200,7 +200,7 @@ namespace dc::game
                     Member(CDungeonEventData, active, uint32_t(dunEventMan + i * 64 + 4148)) = 0;
                     Member(CDungeonEventData, used, uint32_t(dunEventMan + i * 64 + 4152)) = 0;
                     Member(CDungeonEventData, word30, uint32_t(dunEventMan + i * 64 + 4144)) = 0;
-                    Member(CDungeonEventData, word3C, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
+                    Member(CDungeonEventData, triggeredBy, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
                 }
                 printf("trap num = %d\n", CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C));
                 Pointer<DngMap> nowDngMap = w.nowDngMap;

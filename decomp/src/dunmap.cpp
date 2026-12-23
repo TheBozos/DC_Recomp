@@ -193,11 +193,11 @@ namespace dc::game
             for (int i2 = 0; turn(i2 < 20); i2++)
             {
                 g_buildMapDat[i2 + i * 20].kind = -1;
-                g_buildMapDat[i2 + i * 20].word04 = 0;
+                g_buildMapDat[i2 + i * 20].turn = 0;
                 for (int room = 0; turn(room < 16); room++)
                     g_buildMapDat[i2 + i * 20].rooms[room] = 0;
                 g_buildMapDat[i2 + i * 20].flags = 0;
-                self->cells[i2 + i * 20].word04 = 0;
+                self->cells[i2 + i * 20].turn = 0;
             }
         }
         w.randomMapCount = 0;
@@ -295,7 +295,7 @@ namespace dc::game
             for (int i3 = 0; turn(i3 < 20); i3++)
             {
                 self->cells[i3 + i2 * 20].part = g_buildMapDat[i3 + i2 * 20].kind;
-                self->cells[i3 + i2 * 20].word04 = g_buildMapDat[i3 + i2 * 20].word04;
+                self->cells[i3 + i2 * 20].turn = g_buildMapDat[i3 + i2 * 20].turn;
             }
         }
         if (w.dunNumber == 4)
@@ -425,7 +425,7 @@ namespace dc::game
                     int part = self->cells[i2 + i * 20].part;
                     if (part != -1 && flag == 1)
                     {
-                        dungeonDrawMapFrame->turnsAddr = AddressOf(self, cells[i2 + i * 20].word04);
+                        dungeonDrawMapFrame->turnsAddr = AddressOf(self, cells[i2 + i * 20].turn);
                         self->parts[part].turns = *dungeonDrawMapFrame->turnsAddr;
                         part = self->cells[i2 + i * 20].part;
                         self->parts[part].posX = x;
@@ -434,7 +434,7 @@ namespace dc::game
                         self->parts[part].posW = 1.0f;
                         for (int npc = 0; turn(npc < 4); npc++)
                         {
-                            if (self->npcs[npc].word11D0 == self->cells[i2 + i * 20].part)
+                            if (self->npcs[npc].part == self->cells[i2 + i * 20].part)
                                 CDungeonMap_ReservNPC_Draw(self, npc, x, 0.0f, z, *dungeonDrawMapFrame->turnsAddr);
                         }
                         if (world().dunStatus->dungeon == 4)
@@ -870,7 +870,7 @@ namespace dc::game
                 cellZ = self->roomLinks[roomLink].cellZ;
                 self->cells[self->roomLinks[roomLink].cellX + cellZ * 20].part = part;
                 int cellZ2 = self->roomLinks[roomLink].cellZ;
-                self->cells[self->roomLinks[roomLink].cellX + cellZ2 * 20].word04 = 0;
+                self->cells[self->roomLinks[roomLink].cellX + cellZ2 * 20].turn = 0;
                 self->roomLinks[0].boxSet = 1;
                 roomLink++;
                 flag = 0;
@@ -1098,7 +1098,7 @@ namespace dc::game
             for (int column2 = searchiDoPutAreaFrame->column; turn(column2 < int(searchiDoPutAreaFrame->column + searchiDoPutAreaFrame->columns)); column2++)
             {
                 searchiDoPutAreaFrame->cellPart = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320 + column2 * 16)->part;
-                searchiDoPutAreaFrame->cellDirection = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320 + column2 * 16)->word04;
+                searchiDoPutAreaFrame->cellDirection = Pointer<DngCell>(searchiDoPutAreaFrame->cells.address + row2 * 320 + column2 * 16)->turn;
                 int i2 = 0;
                 for (;;)
                 {
@@ -1255,11 +1255,11 @@ namespace dc::game
                 int part = self->cells[i2 + i * 20].part;
                 if (part != -1 && cellMarks == 1)
                 {
-                    int half = self->cells[i2 + i * 20].word04 + self->parts[part].half000;
-                    int i3 = half & 7;
-                    if (half < 0 && i3)
+                    int mapShape = self->cells[i2 + i * 20].turn + self->parts[part].mapShape;
+                    int i3 = mapShape & 7;
+                    if (mapShape < 0 && i3)
                         i3 -= 8;
-                    set2DSprite6(0, texture, Rect((i2 << 4) + 380, (i << 4) + 64, 16, 16), Rect(i3 << 4, (half >> 3) << 4, 16, 16), cellValue, cellValue, cellValue, modeTable2);
+                    set2DSprite6(0, texture, Rect((i2 << 4) + 380, (i << 4) + 64, 16, 16), Rect(i3 << 4, (mapShape >> 3) << 4, 16, 16), cellValue, cellValue, cellValue, modeTable2);
                 }
             }
         }
@@ -1492,7 +1492,7 @@ namespace dc::game
             CDungeonParts_Draw(AddressOf(self, parts[part]));
             for (int npc = 0; turn(npc < 4); npc++)
             {
-                if (self->npcs[npc].word11D0 == part)
+                if (self->npcs[npc].part == part)
                     CDungeonMap_ReservNPC_Draw(self, npc, 0.0f, 0.0f, 0.0f, 0);
             }
         }
@@ -1513,14 +1513,14 @@ namespace dc::game
             {
                 if (self->cells[i2 + i * 20].part != -1)
                 {
-                    self->parts[self->cells[i2 + i * 20].part].turns = self->cells[i2 + i * 20].word04;
+                    self->parts[self->cells[i2 + i * 20].part].turns = self->cells[i2 + i * 20].turn;
                     int part = self->cells[i2 + i * 20].part;
                     self->parts[part].posX = 160.0f * Float(i2);
                     self->parts[part].posY = 0.0f;
                     self->parts[part].posZ = 160.0f * Float(i);
                     self->parts[part].posW = 1.0f;
                     part = self->cells[i2 + i * 20].part;
-                    CDungeonParts_DrawCalc(AddressOf(self, parts[part]), i2, i, self->cells[i2 + i * 20].word04, mapNumber);
+                    CDungeonParts_DrawCalc(AddressOf(self, parts[part]), i2, i, self->cells[i2 + i * 20].turn, mapNumber);
                 }
             }
         }
@@ -1936,7 +1936,7 @@ namespace dc::game
             {
                 g_buildMapDat[n2 + n * 20].flags = 513;
                 g_buildMapDat[n2 + n * 20].kind = 36;
-                g_buildMapDat[n2 + n * 20].word04 = 0;
+                g_buildMapDat[n2 + n * 20].turn = 0;
                 flag = 0;
             }
             i2++;
@@ -1986,7 +1986,7 @@ namespace dc::game
         Member(BuildMapCell, flags, uint32_t(n + AddressOf(g_buildMapDat, flags).address)) = 128;
         Pointer<BuildMapCell>(n + g_buildMapDat.address)->kind = g_buildMapDat[cells2 + cells * 20].kind;
         Element(BuildMapCell, rooms, (g_buildMapDat[cells2 + cells * 20].kind << 2) + (n + AddressOf(g_buildMapDat, rooms[0]).address)) = 1;
-        Member(BuildMapCell, word04, uint32_t(n + AddressOf(g_buildMapDat, word04).address)) = 0;
+        Member(BuildMapCell, turn, uint32_t(n + AddressOf(g_buildMapDat, turn).address)) = 0;
         i = 0;
         for (int cell = 0; turn(cell < 120); cell++)
             setStairFrame->cells[cell] = -1;
@@ -2018,7 +2018,7 @@ namespace dc::game
         Member(BuildMapCell, flags, uint32_t(n + AddressOf(g_buildMapDat, flags).address)) = 256;
         Pointer<BuildMapCell>(n + g_buildMapDat.address)->kind = g_buildMapDat[cells2 + cells * 20].kind;
         Element(BuildMapCell, rooms, (g_buildMapDat[cells2 + cells * 20].kind << 2) + (n + AddressOf(g_buildMapDat, rooms[0]).address)) = 1;
-        Member(BuildMapCell, word04, uint32_t(n + AddressOf(g_buildMapDat, word04).address)) = 2;
+        Member(BuildMapCell, turn, uint32_t(n + AddressOf(g_buildMapDat, turn).address)) = 2;
     }
 
     // CDungeonMap::initTrapCircle(): a leaf (no calls).
@@ -2421,7 +2421,7 @@ namespace dc::game
         for (int i = 0; turn(i < 20); i++)
         {
             self->cells[i * 20 + 19].part = 44;
-            self->cells[i * 20 + 19].word04 = 0;
+            self->cells[i * 20 + 19].turn = 0;
         }
     }
 
@@ -2483,7 +2483,7 @@ namespace dc::game
     {
         for (int slot = 0; turn(slot < 96); slot++)
         {
-            if (self->slots[slot].event && self->slots[slot].used && stackInt == self->slots[slot].event->word20)
+            if (self->slots[slot].event && self->slots[slot].used && stackInt == self->slots[slot].event->nextEvent)
                 self->slots[slot].word30 = 0;
         }
     }
@@ -2625,7 +2625,7 @@ namespace dc::game
                                     loopTurned();
                             }
                             CDungeonEventData_Set(dataSlot, partsID);
-                            Float f = Float(dngMap->cells[i2 + i * 20].word04);
+                            Float f = Float(dngMap->cells[i2 + i * 20].turn);
                             if (dngMap->cells[i2 + i * 20].part == -1)
                                 mainTurns = 0;
                             else

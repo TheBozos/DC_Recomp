@@ -81,11 +81,11 @@ namespace dc::game
                     w.dunRubyShot = -1;
                 }
                 Pointer<CCollisionData> dunCollision = w.dunCollision;
-                int word = dunCollision->entries[hitUser].word34;
+                int attack = dunCollision->entries[hitUser].attack;
                 int defense = w.dunStatus->defense[w.dunStatus->chara];
                 if (StatusErrCheck(8))
                     defense = defense << 1;
-                int hitDmgVol = word - defense;
+                int hitDmgVol = attack - defense;
                 if (hitDmgVol <= 0)
                     hitDmgVol = 0;
                 int slot = -1;
@@ -221,7 +221,7 @@ namespace dc::game
                 {
                     hitDmgVol = w.dunStatus->hpMax[w.dunStatus->chara] >> 1;
                 }
-                if (w.dunCollision->entries[hitUser].word4C == 3)
+                if (w.dunCollision->entries[hitUser].hitKind == 3)
                 {
                     sceVu0CopyVector(entries, AddressOf(w.dunCollision, entries[hitUser]));
                     CGamePad_SetVibration(GamePad, 1, 230, 22);
@@ -272,8 +272,8 @@ namespace dc::game
                         btActStatus().hitRecover = 160;
                     }
                 }
-                int word4C = w.dunCollision->entries[hitUser].word4C;
-                if (word4C == 2 || word4C == 4)
+                int hitKind = w.dunCollision->entries[hitUser].hitKind;
+                if (hitKind == 2 || hitKind == 4)
                 {
                     sceVu0CopyVector(entries2, AddressOf(w.dunCollision, entries[hitUser]));
                     CGamePad_SetVibration(GamePad, 1, 220, 12);
@@ -348,7 +348,7 @@ namespace dc::game
                         }
                         w.dunBattleTold = 1;
                         btActStatus().hitRecover = 80;
-                        if (w.dunCollision->entries[hitUser].word4C == 4)
+                        if (w.dunCollision->entries[hitUser].hitKind == 4)
                         {
                             btActStatus().hitRecover = 8;
                             setUnitAmbientAnime(10.0f, 1.0f, 255.0f, 0.0f, 0.0f);
@@ -631,7 +631,7 @@ namespace dc::game
                     dunCollision->entries[entry].radius += dunCollision->entries[entry].radiusGrowth;
                     if (0.0f != dunCollision->entries[entry].vecScale)
                     {
-                        int n = int(AddressOf(dunCollision, entries[entry].vec10[0]).address);
+                        int n = int(AddressOf(dunCollision, entries[entry].moveDirection[0]).address);
                         sceVu0ScaleVectorXYZ(n, n, dunCollision->entries[entry].vecScale);
                     }
                 }

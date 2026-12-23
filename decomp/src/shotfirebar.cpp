@@ -48,8 +48,8 @@ namespace dc::game
                     Pointer<CCollisionData> dunCollision = w.dunCollision;
                     dunCollision->entries[dunCollision->lastSet].tagKind = 5;
                     dunCollision->entries[dunCollision->lastSet].tagId = 6;
-                    w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
-                    w.dunCollision->entries[w.dunCollision->lastSet].word64 = int(AddressOf(w.nowWeaponHave, vsValues[0]).address);
+                    w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = w.nowWeaponHave->statusFlags;
+                    w.dunCollision->entries[w.dunCollision->lastSet].weapon = int(AddressOf(w.nowWeaponHave, vsValues[0]).address);
                     dunCollision = w.dunCollision;
                     int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                     dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
@@ -91,8 +91,8 @@ namespace dc::game
                         dunCollision = w.dunCollision;
                         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                         dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
-                        w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
-                        w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+                        w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = w.nowWeaponHave->statusFlags;
+                        w.dunCollision->entries[w.dunCollision->lastSet].weapon = AddressOf(w.nowWeaponHave, vsValues[0]).address;
                         self->active[i] = 0;
                     }
                 }
@@ -175,8 +175,8 @@ namespace dc::game
                                 Pointer<CCollisionData> dunCollision = w.dunCollision;
                                 dunCollision->entries[dunCollision->lastSet].tagKind = self->userIds[step];
                                 dunCollision->entries[dunCollision->lastSet].tagId = setArg;
-                                w.dunCollision->entries[w.dunCollision->lastSet].word6C = self->wepStatus[step];
-                                w.dunCollision->entries[w.dunCollision->lastSet].word64 = self->vsMonsters[step].address;
+                                w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = self->wepStatus[step];
+                                w.dunCollision->entries[w.dunCollision->lastSet].weapon = self->vsMonsters[step].address;
                                 w.dunCollision->entries[w.dunCollision->lastSet].ownerUnit = self->userIds2[step];
                                 w.dunCollision->entries[w.dunCollision->lastSet].word68 = self->enemyAttrs[step];
                                 if (self->shotData->hitKind == 3)
@@ -314,8 +314,8 @@ namespace dc::game
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                         dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
-                        w.dunCollision->entries[w.dunCollision->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-                        w.dunCollision->entries[w.dunCollision->lastSet].word6C = w.nowWeaponHave->statusFlags;
+                        w.dunCollision->entries[w.dunCollision->lastSet].weapon = AddressOf(w.nowWeaponHave, vsValues[0]).address;
+                        w.dunCollision->entries[w.dunCollision->lastSet].weaponStatus = w.nowWeaponHave->statusFlags;
                         dunCollision = w.dunCollision;
                         dunCollision->entries[dunCollision->lastSet].tagKind = 5;
                         dunCollision->entries[dunCollision->lastSet].tagId = 6;

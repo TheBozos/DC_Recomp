@@ -297,7 +297,7 @@ namespace dc::game
             for (int piece = 0; turn(piece < 6); piece++)
             {
                 self->records[record].pieces[piece].tipId = editAtraPartsData->pieces[piece].tipId;
-                self->records[record].pieces[piece].word04 = editAtraPartsData->pieces[piece].word04;
+                self->records[record].pieces[piece].linkedPiece = editAtraPartsData->pieces[piece].word04;
                 self->records[record].pieces[piece].got = 0;
                 self->records[record].pieces[piece].names[0] = nullptr;
                 for (int name = 0; turn(name < 4); name++)
@@ -495,8 +495,8 @@ namespace dc::game
             functions++;
             i++;
         }
-        mapParts->word10C = functionCount;
-        mapParts->word110 = n1_Alloc->functions.address;
+        mapParts->ptsCount = functionCount;
+        mapParts->ptsEntries = n1_Alloc->functions.address;
         if (mapParts2)
             CopyCMapParts(mapParts, mapParts2, DataBuffer_2);
         else

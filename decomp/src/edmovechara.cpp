@@ -146,7 +146,7 @@ namespace dc::game
                 vector->x = 1.6f * x;
                 vector->z = 1.6f * z;
             }
-            if (chara->word11D0)
+            if (chara->startEvent)
             {
                 sceVu0Normalize(direction, AddressOf(chara, pushDir));
                 Float y = direction->y;
@@ -197,7 +197,7 @@ namespace dc::game
             Float cosf2 = lYf * cosf(y3);
             vector->x = 0.6f * -sinf2;
             vector->z = 0.6f * -cosf2;
-            if (chara->word11D0)
+            if (chara->startEvent)
             {
                 sceVu0Normalize(direction2, AddressOf(chara, pushDir));
                 Float y4 = direction2->y;
@@ -260,7 +260,7 @@ namespace dc::game
             printf("cpoly over!!!! %d\n", i);
         chara->vtable->getVelocityVec(chara, AddressOf(edMoveCharaFrame, velocity));
         vector->y = edMoveCharaFrame->velocity.y;
-        MoveCheck.from(0x16a9c0)(soundPos, vector, position, AddressOf(chara, word11D0), n1_Alloc, i, 0);
+        MoveCheck.from(0x16a9c0)(soundPos, vector, position, AddressOf(chara, startEvent), n1_Alloc, i, 0);
         if (w.edDebugMove >= 2)
         {
             position->x = soundPos->x + vector->x;
@@ -279,7 +279,7 @@ namespace dc::game
         if (inside && position->y < 0.0f)
         {
             position->y = 0.0f;
-            chara->word11D0 = 1;
+            chara->startEvent = 1;
         }
         chara->vtable->setPositionPtr(chara, position);
         Float y = edMoveCharaFrame->velocity.y + -0.1f;
@@ -289,7 +289,7 @@ namespace dc::game
         chara->vtable->setVelocity(chara, AddressOf(edMoveCharaFrame, velocity));
         if (w.edKeyLock & 2 && (chara->motionState == 3 || w.edViewMode))
             w.edKeyLock &= -3;
-        if (chara->word11D0)
+        if (chara->startEvent)
         {
             if (edMoveCharaFrame->velocity.y < -1.0f)
             {
@@ -1227,9 +1227,9 @@ namespace dc::game
         }
         EdStepOpenItemBox();
         Float motionFrame = chara->motion.state.time;
-        CCharacter_FootSoundEnable(chara, chara->word11D0);
+        CCharacter_FootSoundEnable(chara, chara->startEvent);
         CCharacter_SetFootSoundID(chara, chara->townFootSound);
-        if (w.edViewMode && inside && chara->word11D0)
+        if (w.edViewMode && inside && chara->startEvent)
         {
             if (!w.edMoveStrideSet)
             {

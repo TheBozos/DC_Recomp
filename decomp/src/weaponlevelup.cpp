@@ -287,7 +287,7 @@ namespace dc::game
         }
         if (motionState != 3)
             return;
-        if (self->half12E2 >= 400)
+        if (self->mesArg >= 400)
         {
             self->busy = 0;
             return;
@@ -390,7 +390,7 @@ namespace dc::game
         self->scene = 4;
         self->motionNo = 0;
         CWeaponLevelUp_CMenuEffectDataLoad(self, loadBuffer, 1);
-        self->word12D8 = character2;
+        self->character = character2;
         self->weaponHave = weaponHave;
         memset(AddressOf(self, breakRecord), 0, 32);
         self->breakRecord.itemId = 90;
@@ -501,8 +501,8 @@ namespace dc::game
         self->kind = -1;
         self->textureGroup = -1;
         self->weaponIndex = -1;
-        self->half12E2 = 0;
-        self->word12E4 = 0;
+        self->mesArg = 0;
+        self->mesNumber = 0;
         self->brokenAttachCount = 0;
         self->half12EA = 0;
         self->byte12E0 = 0;
@@ -527,7 +527,7 @@ namespace dc::game
         self->motionNo = 0;
         CWeaponLevelUp_CMenuEffectDataLoad(self, loadBuffer, 0);
         self->brokenAttachCount = 0;
-        self->word12D8 = character2;
+        self->character = character2;
         self->weaponHave = weaponHave;
         memcpy(self, self->weaponHave, 248);
         Pointer<WeaponData> weaponData = GetWeaponData(self->weapon.weaponId);
@@ -659,7 +659,7 @@ namespace dc::game
         self->scene = 7;
         self->motionNo = 0;
         CWeaponLevelUp_CMenuEffectDataLoad(self, loadBuffer, self->kind);
-        self->word12D8 = character2;
+        self->character = character2;
         self->weaponHave = weaponHave;
         memcpy(self, self->weaponHave, 248);
         SetWeaponBuildValue(self, self->weaponIndex);
@@ -684,7 +684,7 @@ namespace dc::game
         self->scene = 10;
         self->motionNo = 0;
         CWeaponLevelUp_CMenuEffectDataLoad(self, loadBuffer, self->kind);
-        self->word12D8 = character2;
+        self->character = character2;
         self->weaponHave = weaponHave;
     }
 
@@ -828,27 +828,27 @@ namespace dc::game
         }
         case 21:
             half12E = 404;
-            weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
-            weaponLevelUpDrawMesFrame->number = self->word12E4;
+            weaponLevelUpDrawMesFrame->textVar = self->mesArg + 50;
+            weaponLevelUpDrawMesFrame->number = self->mesNumber;
             break;
         case 23:
-            half12E = self->half12E2;
+            half12E = self->mesArg;
             break;
         case 25:
             half12E = 408;
-            weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
+            weaponLevelUpDrawMesFrame->textVar = self->mesArg + 50;
             break;
         case 27:
             half12E = 406;
-            weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
+            weaponLevelUpDrawMesFrame->textVar = self->mesArg + 50;
             break;
         case 29:
             half12E = 405;
-            weaponLevelUpDrawMesFrame->textVar = self->half12E2 + 50;
+            weaponLevelUpDrawMesFrame->textVar = self->mesArg + 50;
             break;
         case 31:
             half12E = 407;
-            weaponLevelUpDrawMesFrame->number = self->word12E4;
+            weaponLevelUpDrawMesFrame->number = self->mesNumber;
             break;
         }
         if (commonMenuMes1().mesId != half12E || commonMenuMes1().textVars[0] != weaponLevelUpDrawMesFrame->textVar || commonMenuMes1().numbers[0] != weaponLevelUpDrawMesFrame->number)

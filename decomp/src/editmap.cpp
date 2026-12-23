@@ -372,7 +372,7 @@ namespace dc::game
         w.editMapInfo->dof.rangeNear.bits = *args[3];
         w.editMapInfo->dof.rangeFar.bits = *args[4];
         w.editMapInfo->dof.alpha = *args[5];
-        w.editMapInfo->dof.word18 = *args[6];
+        w.editMapInfo->dof.lastArg = *args[6];
     }
 
     // void CommandIMGSub(int a, int b, char *name): the next image (72 bytes at +0x9E0): a and b at +0x40 / +0x44,

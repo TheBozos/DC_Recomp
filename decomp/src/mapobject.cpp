@@ -71,8 +71,8 @@ namespace dc::game
             self->effectUsed[effect] = 0;
             self->effects[effect] = nullptr;
         }
-        self->word10C = 0;
-        self->word110 = 0;
+        self->ptsCount = 0;
+        self->ptsEntries = 0;
     }
 
     // void CObjectFrame::Initialize(CFrameVu1 *): an object's frame set.
@@ -377,7 +377,7 @@ namespace dc::game
             self->subFrames[subFrame] = nullptr;
             self->subTurns[subFrame] = 0.0f;
         }
-        self->half000 = 0;
+        self->mapShape = 0;
         self->mainFrame = nullptr;
         self->extraFrame = nullptr;
         self->half008 = 0;
@@ -750,7 +750,7 @@ namespace dc::game
         SetFrameAttr(self->npcs[npc].rootFrame, 1);
         sceVu0CopyVector(AddressOf(self, npcs[npc].place), a4.address);
         sceVu0CopyVector(AddressOf(self, npcs[npc].turn), a5.address);
-        self->npcs[npc].word11D0 = teigiPartsCount;
+        self->npcs[npc].part = teigiPartsCount;
         self->npcs[npc].on = a6;
         self->npcs[npc].setUp = 1;
         self->npcs[npc].word11DC = motionNo;

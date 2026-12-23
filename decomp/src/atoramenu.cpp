@@ -1022,12 +1022,12 @@ namespace dc::game
                                 flag = 1;
                                 for (int i = fromSlot; turn(i < 6); i++)
                                 {
-                                    if (fromSlot == Member(EditPartPiece, word04, int(AddressOf(atoraInfo + i + 1, got).address)) && Member(EditPartPiece, got, int(AddressOf(atoraInfo + i + 1, names[0]).address)))
+                                    if (fromSlot == Member(EditPartPiece, linkedPiece, int(AddressOf(atoraInfo + i + 1, got).address)) && Member(EditPartPiece, got, int(AddressOf(atoraInfo + i + 1, names[0]).address)))
                                         flag = 0;
                                 }
                                 if (flag)
                                 {
-                                    atoraTipInfo->itemId = AddressOf(atoraInfo + fromSlot + 1, word04).as<EditPartPiece>()->tipId;
+                                    atoraTipInfo->itemId = AddressOf(atoraInfo + fromSlot + 1, linkedPiece).as<EditPartPiece>()->tipId;
                                     Member(EditPartPiece, got, int(AddressOf(atoraInfo + fromSlot + 1, names[0]).address)) = 0;
                                     w.atoraTipInfo->fromSlot = fromSlot;
                                     w.atoraTipInfo->source = 0;
@@ -1042,11 +1042,11 @@ namespace dc::game
                         {
                             int n2 = GetEditAtraPartsData(menuAtoraSel().village, atoraInfo.as<EditPartRecord>()->partNo) + fromSlot * 28 + 20;
                             flag = 1;
-                            if (w.atoraTipInfo->itemId != AddressOf(atoraInfo + fromSlot + 1, word04).as<EditPartPiece>()->tipId)
+                            if (w.atoraTipInfo->itemId != AddressOf(atoraInfo + fromSlot + 1, linkedPiece).as<EditPartPiece>()->tipId)
                                 flag = 0;
                             if (Member(EditPartPiece, got, int(AddressOf(atoraInfo + fromSlot + 1, names[0]).address)))
                                 flag = 0;
-                            int word = Member(EditPartPiece, word04, int(AddressOf(atoraInfo + fromSlot + 1, got).address));
+                            int word = Member(EditPartPiece, linkedPiece, int(AddressOf(atoraInfo + fromSlot + 1, got).address));
                             if (word >= 0 && !Member(EditPartPiece, got, int(AddressOf(atoraInfo + word + 1, names[0]).address)))
                                 flag = 0;
                             if (AtraTipCanDisplay(n2) && flag)

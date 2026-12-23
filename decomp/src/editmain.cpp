@@ -1655,7 +1655,7 @@ namespace dc::game
             w.startEvent = 150;
         if (w.gameMode != 14)
         {
-            if (w.edChara->word11D0 && w.edFrames >= 11)
+            if (w.edChara->startEvent && w.edFrames >= 11)
             {
                 int eventNo = w.edChara->eventNo;
                 if (eventNo > 0)

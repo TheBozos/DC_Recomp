@@ -212,7 +212,7 @@ namespace dc::game
         for (int event = 0; turn(event < 64); event++)
         {
             DngEventMan->events[event].name[0] = 0;
-            DngEventMan->events[event].word20 = -1;
+            DngEventMan->events[event].nextEvent = -1;
             DngEventMan->events[event].partsId = -1;
             DngEventMan->events[event].active = 0;
             DngEventMan->events[event].used = 0;
@@ -223,7 +223,7 @@ namespace dc::game
             DngEventMan->slots[slot].active = 0;
             DngEventMan->slots[slot].used = 0;
             DngEventMan->slots[slot].word30 = 0;
-            DngEventMan->slots[slot].word3C = -1;
+            DngEventMan->slots[slot].triggeredBy = -1;
         }
         w.dunEventMan = DngEventMan.address;
         w.dunMapCalc = 0;
@@ -1658,7 +1658,7 @@ namespace dc::game
             Member(CDungeonEventData, active, uint32_t(dunEventMan + i * 64 + 4148)) = 0;
             Member(CDungeonEventData, used, uint32_t(dunEventMan + i * 64 + 4152)) = 0;
             Member(CDungeonEventData, word30, uint32_t(dunEventMan + i * 64 + 4144)) = 0;
-            Member(CDungeonEventData, word3C, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
+            Member(CDungeonEventData, triggeredBy, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
         }
         Pointer<DngMap> nowDngMap = w.nowDngMap;
         for (int event = 0; turn(event < 48); event++)
@@ -1753,7 +1753,7 @@ namespace dc::game
             UraEventMan->slots[slot].active = 0;
             UraEventMan->slots[slot].used = 0;
             UraEventMan->slots[slot].word30 = 0;
-            UraEventMan->slots[slot].word3C = -1;
+            UraEventMan->slots[slot].triggeredBy = -1;
         }
         for (int i = 0; turn(i < 48); i++)
         {

@@ -1498,10 +1498,10 @@ namespace dc::game
         }
         else
         {
-            int wordC = w.nowMonstorUnit->slots[currentUnit].wordC8.address;
-            w.nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[wordC].red);
-            w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[wordC].green);
-            w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[wordC].blue);
+            int address = w.nowMonstorUnit->slots[currentUnit].wordC8.address;
+            w.nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[address].red);
+            w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[address].green);
+            w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[address].blue);
         }
         int stackInt = GetStackInt3(arg);
         w.nowMonstorUnit->slots[currentUnit].pallet = stackInt;

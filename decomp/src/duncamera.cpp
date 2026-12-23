@@ -151,7 +151,7 @@ namespace dc::game
                                 half = 0;
                             else
                                 half = nowDngMap->parts[part].half008;
-                            int i3 = nowDngMap->cells[i2 + i * 20].word04 + half;
+                            int i3 = nowDngMap->cells[i2 + i * 20].turn + half;
                             if (i3 >= 4)
                                 i3 -= 3;
                             if (i3 == 3)

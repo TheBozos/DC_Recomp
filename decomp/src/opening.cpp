@@ -6577,7 +6577,7 @@ namespace dc::game
             self->actors[fptosi(self->args[0])].talkTime = self->args[2];
             self->messageX = fptosi(self->args[3]);
             self->messageY = fptosi(self->args[4]);
-            self->word4FC = fptosi(self->args[0]);
+            self->mesArg = fptosi(self->args[0]);
             self->pointerX = fptosi(self->args[5]);
             self->pointerY = fptosi(self->args[6]);
             return arg;
@@ -6650,7 +6650,7 @@ namespace dc::game
             self->messageTime = self->args[1];
             self->messageX = fptosi(self->args[2]);
             self->messageY = fptosi(self->args[3]);
-            self->word4FC = -1;
+            self->mesArg = -1;
             self->pointerX = fptosi(self->args[4]);
             self->pointerY = fptosi(self->args[5]);
             return arg;

@@ -96,7 +96,7 @@ namespace dc::game
         for (int event = 0; turn(event < 64); event++)
         {
             DngEventMan->events[event].name[0] = 0;
-            DngEventMan->events[event].word20 = -1;
+            DngEventMan->events[event].nextEvent = -1;
             DngEventMan->events[event].partsId = -1;
             DngEventMan->events[event].active = 0;
             DngEventMan->events[event].used = 0;
@@ -107,7 +107,7 @@ namespace dc::game
             DngEventMan->slots[slot].active = 0;
             DngEventMan->slots[slot].used = 0;
             DngEventMan->slots[slot].word30 = 0;
-            DngEventMan->slots[slot].word3C = -1;
+            DngEventMan->slots[slot].triggeredBy = -1;
         }
         strcpy(file, "dun/mpd_pack/");
         strcat(file, name);

@@ -215,7 +215,7 @@ namespace dc::game
         self->word30 = event2->word28;
         self->active = event2->active;
         self->used = 1;
-        self->word3C = -1;
+        self->triggeredBy = -1;
     }
 
     // CDungeonEventData::Stop(): a leaf (no calls).
@@ -259,7 +259,7 @@ namespace dc::game
     {
         for (int slot = 0; turn(slot < 96); slot++)
         {
-            if (self->slots[slot].event && self->slots[slot].used && stackInt == self->slots[slot].event->word20)
+            if (self->slots[slot].event && self->slots[slot].used && stackInt == self->slots[slot].event->nextEvent)
             {
                 if (stackInt2)
                     CDungeonEventData_Start(AddressOf(self, slots[slot]));

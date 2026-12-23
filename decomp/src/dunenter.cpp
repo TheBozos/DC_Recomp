@@ -146,18 +146,18 @@ namespace dc::game
                 textureFileEntry->slot = textureBlock;
                 textureFileEntry2->slot = textureBlock;
                 Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-                textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29ef10 /* "dunenter.img" */, 0);
+                textureFileEntry2->name = GetPackFile2(readBGFile->data, "dunenter.img", 0);
                 CTextureManager_DeleteTextureBlock(TexManager, dEnterMenu().textureBlock);
                 CTextureManager_CleanUpTextureList(TexManager);
                 CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-                w.dunEnterTexture = CTextureManager_GetTexture2(TexManager, 0x29ef20 /* "dunenter" */, dEnterMenu().textureBlock);
-                w.dunEnterFloorTexture = CTextureManager_GetTexture2(TexManager, 0x29ef30 /* "kaisou" */, dEnterMenu().textureBlock).address;
-                InitMenuMesSet(7, GetPackFile2(readBGFile->data, 0x29ef38 /* "dunlog.bin" */, 0));
+                w.dunEnterTexture = CTextureManager_GetTexture2(TexManager, "dunenter", dEnterMenu().textureBlock);
+                w.dunEnterFloorTexture = CTextureManager_GetTexture2(TexManager, "kaisou", dEnterMenu().textureBlock).address;
+                InitMenuMesSet(7, GetPackFile2(readBGFile->data, "dunlog.bin", 0));
                 commonMenuMes2().mesId = -1;
                 ClsMes_MakeMesWin(CommonMenuMes2, 10);
                 dEnterMenu().loaded = 1;
                 dEnterMenu().shown = 0;
-                printf(0x29ef50 /* "tex enter end \n" */);
+                printf("tex enter end \n");
             }
             else
                 w.dunEnterLoadFrame++;
@@ -628,7 +628,7 @@ namespace dc::game
         int menuCalcBufAlignment = MenuCalcBufAlignment(w.readBuffer);
         dEnterMenu().dungeon = dungeon;
         GetPathReadDifferntLang(path);
-        strcat(path, 0x29ee80 /* "dunenter/dunenter%d.pak" */);
+        strcat(path, "dunenter/dunenter%d.pak");
         sprintf(path, path, dEnterMenu().dungeon);
         LoadFileBG(path, menuCalcBufAlignment, size);
         ReadBG();
@@ -651,7 +651,7 @@ namespace dc::game
             int counts = maxFloorTbl_3[dungeon];
             if (dunEnterStatus >= counts)
                 dunEnterStatus = counts - 1;
-            printf(0x29ee98 /* "maxfloor = %d\n" */, dunEnterStatus);
+            printf("maxfloor = %d\n", dunEnterStatus);
         }
         if (dunEnterStatus >= 0)
             dEnterMenu().floors = dunEnterStatus + 1;
@@ -681,8 +681,8 @@ namespace dc::game
             if (dEnterMenu().top < 0)
                 dEnterMenu().top = 0;
         }
-        printf(0x29eeb0 /* "DEnterMenu.select = %d\n" */, dEnterMenu().cursor);
-        printf(0x29eed0 /* "DEnterMenu.topline = %d\n" */, dEnterMenu().top);
+        printf("DEnterMenu.select = %d\n", dEnterMenu().cursor);
+        printf("DEnterMenu.topline = %d\n", dEnterMenu().top);
         dEnterMenu().listY = 118.0f - 40.0f * Float(dEnterMenu().top);
         int floors = dEnterMenu().floors;
         if (floors < 5)
@@ -738,7 +738,7 @@ namespace dc::game
     DC_FUNCTION(0x228350, "DrawDunEnterBack__Fi", void, DrawDunEnterBack, (int alpha))
     {
         Frame<0x30> frame;
-        DrawMenu2DSprite(CTextureManager_GetTexture2(TexManager, 0x29ef60 /* "frame" */, -1), g_MenuDispRc, g_MenuDispRc, 128);
+        DrawMenu2DSprite(CTextureManager_GetTexture2(TexManager, "frame", -1), g_MenuDispRc, g_MenuDispRc, 128);
         MGFillBox(Rect(0, 0, 10240, 7168), 10, 10, 10, ((alpha << 2) >> 7) & 255);
     }
 }

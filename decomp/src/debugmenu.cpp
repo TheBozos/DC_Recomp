@@ -202,7 +202,7 @@ namespace dc::game
                     Member(CDungeonEventData, word30, uint32_t(dunEventMan + i * 64 + 4144)) = 0;
                     Member(CDungeonEventData, word3C, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
                 }
-                printf(0x29bae8 /* "trap num = %d\n" */, CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C));
+                printf("trap num = %d\n", CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C));
                 Pointer<DngMap> nowDngMap = w.nowDngMap;
                 for (int event = 0; turn(event < 48); event++)
                 {
@@ -541,7 +541,7 @@ namespace dc::game
         {
             if (w.debugStatus.setting10)
             {
-                dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), 0x29b950 /* " ---Infomation---\n" */);
+                dbgMsg().textLen = sprintf(AddressOf(DbgMsg, text), " ---Infomation---\n");
                 sceVu0CopyVector(dataSlotPos, AddressOf(CharaMain, position));
                 CObject_GetRotation2(CharaMain, rotation);
                 CCamera_GetPos(w.dunCamera, pos);
@@ -562,35 +562,35 @@ namespace dc::game
                 Float x3 = ref->x - Float(n) - 160.0f;
                 Float y3 = ref->y;
                 Float z3 = ref->z - f - 160.0f;
-                int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b970 /* "gpos %.2f/ %.2f/ %.2f\n" */, Double(x), Double(y), Double(z));
+                int sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "gpos %.2f/ %.2f/ %.2f\n", Double(x), Double(y), Double(z));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */, Double(x - Float(n) - 160.0f), Double(y), Double(z - f - 160.0f));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lpos %.2f/ %.2f/ %.2f\n", Double(x - Float(n) - 160.0f), Double(y), Double(z - f - 160.0f));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */, Double(rotation->x), Double(rotation->y), Double(rotation->z));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "rot %.2f/ %.2f/ %.2f\n", Double(rotation->x), Double(rotation->y), Double(rotation->z));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29b9c8 /* "CAM\n" */);
+                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "CAM\n");
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */, Double(pos->x), Double(pos->y), Double(pos->z));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "cpos %.2f/ %.2f/ %.2f\n", Double(pos->x), Double(pos->y), Double(pos->z));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */, Double(ref->x), Double(ref->y), Double(ref->z));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "cref %.2f/ %.2f/ %.2f\n", Double(ref->x), Double(ref->y), Double(ref->z));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */, Double(x2), Double(y2), Double(z2));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lcpos %.2f/ %.2f/ %.2f\n", Double(x2), Double(y2), Double(z2));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */, Double(x3), Double(y3), Double(z3));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "lcref %.2f/ %.2f/ %.2f\n", Double(x3), Double(y3), Double(z3));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba48 /* "Angle = %.3f\n" */, Double(values[42]));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Angle = %.3f\n", Double(values[42]));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba58 /* "Dist = %.3f\n" */, Double(values[43]));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Dist = %.3f\n", Double(values[43]));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba68 /* "Height = %.3f\n" */, Double(height));
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "Height = %.3f\n", Double(height));
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), 0x29ba80 /* "RANDOM MAP CODE = %d\n" */, w.nowDngMap->randomSeed);
+                sprintf2 = sprintf(AddressOf(DbgMsg, text[dbgMsg().textLen]), "RANDOM MAP CODE = %d\n", w.nowDngMap->randomSeed);
                 dbgMsg().textLen += sprintf2;
-                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29baa0 /* "WeaponList Ver 2000/%d\n" */, *VERSION_VOL);
+                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "WeaponList Ver 2000/%d\n", *VERSION_VOL);
                 dbgMsg().textLen += sprintf2;
                 CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, dataSlotPos);
                 int dataNum = CDungeonEventMan_GetDataNum(w.dunEventMan);
-                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, 0x29bab8 /* "EventID = %d\n" */, dataNum);
+                sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, "EventID = %d\n", dataNum);
                 dbgMsg().textLen += sprintf2;
                 MGFillBox(Rect(512, 640, 4096, 1792), 8, 8, 8, 96);
                 CDebugFont_Draw(DbgMsg);
@@ -654,12 +654,12 @@ namespace dc::game
                 {
                     if (w.debugStatus.setting24 == -1)
                     {
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], 0x29b8c8 /* "OFF" */);
+                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], Address("OFF"));
                         dbgMsg().textLen += sprintf2;
                     }
                     else
                     {
-                        sprintf(bytes, 0x29bae0 /* "%d" */, w.debugStatus.setting24 + 1);
+                        sprintf(bytes, "%d", w.debugStatus.setting24 + 1);
                         int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, text).address, DebugInfoMsg[code], bytes);
                         dbgMsg().textLen += sprintf2;
                     }

@@ -88,19 +88,19 @@ namespace dc::game::functions
     inline constexpr Function<0x100160, int(Double, Double)> game_dpfgt{}; // _dpfgt
     inline constexpr Function<0x100180, int(Double, Double)> game_dpfge{}; // _dpfge
     inline constexpr Function<0x1001c8, int(int)> abs{}; // abs
-    inline constexpr Function<0x1001e0, void(int, int)> game_assert{}; // __assert
+    inline constexpr Function<0x1001e0, void(Address, int)> game_assert{}; // __assert
     inline constexpr Function<0x100218, Double(Address)> atof{}; // atof
     inline constexpr Function<0x100238, int(Address)> atoi{}; // atoi
     inline constexpr Function<0x101770, int(int)> game_exit2{}; // exit
     inline constexpr Function<0x101820, void(int)> fflush{}; // fflush
-    inline constexpr Variadic<0x101bb8, void(int, int, int)> fprintf{}; // fprintf
+    inline constexpr Variadic<0x101bb8, void(Address, Address)> fprintf{}; // fprintf
     inline constexpr Function<0x103318, int(Address, Address, int)> memcmp{}; // memcmp
     inline constexpr Function<0x1033b0, int(Address, Address, int)> memcpy{}; // at_1033b0
     inline constexpr Function<0x103568, void(Address, int, int)> memset{}; // at_103568
-    inline constexpr Variadic<0x104698, int(int)> printf{}; // at_104698
+    inline constexpr Variadic<0x104698, int(Address)> printf{}; // at_104698
     inline constexpr Function<0x1046e8, void(int)> srand{}; // at_1046e8
     inline constexpr Function<0x1046f8, int()> rand{}; // at_1046f8
-    inline constexpr Variadic<0x105058, int(int, int)> sprintf{}; // at_105058
+    inline constexpr Variadic<0x105058, int(Address, Address)> sprintf{}; // at_105058
     inline constexpr Function<0x105238, int(Address, Address)> strcasecmp{}; // strcasecmp
     inline constexpr Function<0x1052f0, int(Address, Address)> strcat{}; // strcat
     inline constexpr Function<0x105420, int(Address, Address)> strcmp{}; // at_105420
@@ -109,7 +109,7 @@ namespace dc::game::functions
     inline constexpr Function<0x1057b8, int(Address, Address, int)> strncmp{}; // strncmp
     inline constexpr Function<0x105970, void(Address, Address, int)> strncpy{}; // strncpy
     inline constexpr Function<0x106a88, int(Address, Address)> strtok{}; // strtok
-    inline constexpr Function<0x109ca8, int(int, int)> sceCdSearchFile{}; // at_109ca8
+    inline constexpr Function<0x109ca8, int(Address, Address)> sceCdSearchFile{}; // at_109ca8
     inline constexpr Function<0x10a4c0, int(int, int, int, int)> sceCdRead{}; // at_10a4c0
     inline constexpr Function<0x10ad98, int(int)> at_10ad98{}; // at_10ad98
     inline constexpr Function<0x10b010, void(int)> at_10b010{}; // at_10b010
@@ -158,7 +158,7 @@ namespace dc::game::functions
     inline constexpr Function<0x115aa8, void()> kputchar{}; // kputchar
     inline constexpr Function<0x116c48, void()> at_116c48{}; // at_116c48
     inline constexpr Function<0x117de0, void()> at_117de0{}; // at_117de0
-    inline constexpr Variadic<0x117e18, int(int, int)> sceOpen{}; // at_117e18
+    inline constexpr Variadic<0x117e18, int(Address, int)> sceOpen{}; // at_117e18
     inline constexpr Function<0x117fd8, void(int)> sceClose{}; // at_117fd8
     inline constexpr Function<0x1180d0, int(int, int, int)> at_1180d0{}; // at_1180d0
     inline constexpr Function<0x1182b8, void(int, int, int)> sceRead{}; // at_1182b8
@@ -166,9 +166,9 @@ namespace dc::game::functions
     inline constexpr Function<0x118888, void()> sceSifInitIopHeap{}; // at_118888
     inline constexpr Function<0x118910, int(int)> sceSifAllocIopHeap{}; // at_118910
     inline constexpr Function<0x118980, void(int)> sceSifFreeIopHeap{}; // at_118980
-    inline constexpr Function<0x119078, int(int, int, int)> at_119078{}; // at_119078
+    inline constexpr Function<0x119078, int(Address, int, int)> at_119078{}; // at_119078
     inline constexpr Function<0x119510, int()> at_119510{}; // at_119510
-    inline constexpr Function<0x119558, int(int)> at_119558{}; // at_119558
+    inline constexpr Function<0x119558, int(Address)> at_119558{}; // at_119558
     inline constexpr Function<0x11bd78, void(Float, Float)> __kernel_cosf{}; // __kernel_cosf
     inline constexpr Function<0x11c820, void(int, Float, Float)> __kernel_sinf{}; // __kernel_sinf
     inline constexpr Function<0x11cfd0, Double(Double)> cos{}; // cos

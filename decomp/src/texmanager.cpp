@@ -83,7 +83,7 @@ namespace dc::game
         self->vramTop = fixVramTop;
         self->vramLimit = self->vramTop;
         self->fixVramTop = fixVramTop;
-        int strcpy2 = strcpy(AddressOf(self, textures[0].name), 0x298e98 /* "work" */);
+        int strcpy2 = strcpy(AddressOf(self, textures[0].name), "work");
         self->textures[0].tex0 = 0x628029a40;
         self->textures[0].group = -1;
         self->reloadedBlock = -1;
@@ -113,7 +113,7 @@ namespace dc::game
         {
             if (i == 196)
             {
-                printf(0x298ea0 /* "Texture Over!!\n" */, name);
+                printf("Texture Over!!\n", name);
                 for (;;)
                     loopTurned();
             }
@@ -250,8 +250,8 @@ namespace dc::game
         self->blocks[block].vramEnd = vramEnd;
         if (self->vramLimit < self->blocks[block].vramEnd)
         {
-            printf(0x298ed0 /* "VRAM is not enough\n" */, n6, n7, n8, tex, vramStart, vramEnd, AddressOf(self, blocks[block].vramStart));
-            printf(0x298ee8 /* "%s %d\n" */, name, self->blocks[block].vramEnd);
+            printf("VRAM is not enough\n", n6, n7, n8, tex, vramStart, vramEnd, AddressOf(self, blocks[block].vramStart));
+            printf("%s %d\n", name, self->blocks[block].vramEnd);
             for (;;)
                 loopTurned();
         }
@@ -281,7 +281,7 @@ namespace dc::game
         if (!name)
             return;
         int arg = 0;
-        if (!memcmp(name, 0x298ef0 /* "IM2" */, 3))
+        if (!memcmp(name, "IM2", 3))
             arg = 1;
         Pointer<int> name2 = name + 4;
         int kind;
@@ -404,14 +404,14 @@ namespace dc::game
         int bufUsed = self->bufUsed;
         if (self->bufSize < bufUsed)
         {
-            printf(0x298eb0 /* "texture buffer over!!\n" */, bufUsed, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
+            printf("texture buffer over!!\n", bufUsed, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
             for (;;)
                 loopTurned();
         }
         int fixVramTop = self->fixVramTop;
         if (fixVramTop >= self->blocks[block].vramEnd)
             return;
-        printf(0x298f00 /* "fix texture over!!\n" */, fixVramTop, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
+        printf("fix texture over!!\n", fixVramTop, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
         for (;;)
             loopTurned();
     }

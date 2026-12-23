@@ -490,7 +490,7 @@ namespace dc::game
         argSpills->r5 = Pointer<VillagerInfo>(r5);
         depthOfFieldFrame->focusPoint = focusPoint;
         MGGetFBuffTex(gsTex0Reg);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a120 /* "frame_image" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         gsTex0Reg2->value = texture->tex0;
         *Pointer<uint16_t>(frame + 0x1a2) = (*Pointer<uint16_t>(frame + 0x1a2) & -1009) | 16;
         MGStretchMoveImage(gsTex0Reg, Rect(0, 0, 10240, 3584), gsTex0Reg2, Rect(0, 0, 5120, 3584));

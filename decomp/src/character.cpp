@@ -970,7 +970,7 @@ namespace dc::game
                 }
             }
             else
-                printf(0x298f18 /* "%d*******\n" */, n, i4, i5, i6, i7, i8, i9);
+                printf("%d*******\n", n, i4, i5, i6, i7, i8, i9);
             if (!i)
             {
                 for (int i10 = 0; turn(i10 < 5); i10++)

@@ -104,7 +104,7 @@ namespace dc::game
         at_10b950(2);
         do
         {
-        } while (turn(!at_119558(0x299220 /* "cdrom0:\MODULES\IOPRP211.IMG;1" */)));
+        } while (turn(!at_119558("cdrom0:\\MODULES\\IOPRP211.IMG;1")));
         do
         {
         } while (turn(!at_119510()));
@@ -117,7 +117,7 @@ namespace dc::game
         {
             do
             {
-            } while (turn(at_119078(32 * n + 0x299240 /* "cdrom0:\\MODULES\\SIO2MAN.IRX;1" */, 0, 0) < 0));
+            } while (turn(at_119078(32 * n + Address("cdrom0:\\MODULES\\SIO2MAN.IRX;1").address, 0, 0) < 0));
         }
         InitCDFile();
         w.vif1Channel = 0x10009000;
@@ -226,9 +226,9 @@ namespace dc::game
             return;
         strcpy(now_binfile, binfile[a0]);
         int address = overlayLoadAddress().address;
-        copyBlock(bytes, 0x251b00 /* "cdrom0:\\" */, 128, 32);
+        copyBlock(bytes, "cdrom0:\\", 128, 32);
         strcat(bytes, binfile[a0]);
-        strcat(bytes, 0x299218 /* ";1" */);
+        strcat(bytes, ";1");
         mwLoadOverlay(bytes.address, address);
     }
 

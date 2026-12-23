@@ -31,8 +31,8 @@ namespace dc::game
         Pointer<FVector> out3(frame + 0xd0);
         World &w = world();
         Float motionFrame = charaMain().motion.state.time;
-        getFramePos(w.dunPlayerChara->rootFrame, 0x29fd80 /* "dcol0" */, pos);
-        getFramePos(w.dunPlayerChara->rootFrame, 0x29fd78 /* "dcol1" */, pos2);
+        getFramePos(w.dunPlayerChara->rootFrame, "dcol0", pos);
+        getFramePos(w.dunPlayerChara->rootFrame, "dcol1", pos2);
         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
@@ -65,7 +65,7 @@ namespace dc::game
             CCollisionData_SetKickBack(w.dunCollision, vector, 2.0f, 0.1f, 2);
         }
         Float key = asFloat(ungagaKeyTable().key2);
-        copyBytes(AddressOf(ungagaKeyPlayFrame, keys[0]), 0x2965f0 /* "%" */, 8);
+        copyBytes(AddressOf(ungagaKeyPlayFrame, keys[0]), "%", 8);
         ungagaKeyPlayFrame->keys[2] = key.bits;
         for (int key2 = 0; turn(key2 < 3); key2++)
         {
@@ -228,7 +228,7 @@ namespace dc::game
             {
                 SndSeSeqPlayStop(402, 30, 1);
                 w.ungagaState = 0;
-                getFramePos(charaMain().rootFrame, 0x29fd88 /* "weapon" */, out2);
+                getFramePos(charaMain().rootFrame, "weapon", out2);
                 getCharacterVector(out3, 0.0f);
                 out3->x += out2->x;
                 out3->y += out2->y;
@@ -333,7 +333,7 @@ namespace dc::game
         int attack = w.nowWeaponHave->attack;
         if (StatusErrCheck(8))
             attack = attack << 1;
-        getFramePos(w.dunPlayerChara->rootFrame, 0x29fd78 /* "dcol1" */, pos);
+        getFramePos(w.dunPlayerChara->rootFrame, "dcol1", pos);
         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         if (motionFrame >= Float(825) && motionFrame <= 828.0f)
         {
@@ -436,7 +436,7 @@ namespace dc::game
                     btActStatus().attackKind = 37;
                     btActStatus().motion = 37;
                     w.dunBattleTold = 1;
-                    CFrame_SearchFrame(charaMain().rootFrame, 0x29fd78 /* "dcol1" */);
+                    CFrame_SearchFrame(charaMain().rootFrame, "dcol1");
                     btActStatus().sinceAttack = 0;
                     btActStatus().attackFacing = atan2f(btActStatus().moveX, btActStatus().moveZ);
                 }
@@ -478,7 +478,7 @@ namespace dc::game
                     btActStatus().attackKind = 38;
                     btActStatus().motion = 38;
                     w.dunBattleTold = 1;
-                    CFrame_SearchFrame(charaMain().rootFrame, 0x29fd78 /* "dcol1" */);
+                    CFrame_SearchFrame(charaMain().rootFrame, "dcol1");
                     btActStatus().sinceAttack = 0;
                     btActStatus().attackFacing = atan2f(btActStatus().moveX, btActStatus().moveZ);
                 }
@@ -519,7 +519,7 @@ namespace dc::game
                     btActStatus().attackKind = 39;
                     btActStatus().motion = 39;
                     w.dunBattleTold = 1;
-                    CFrame_SearchFrame(charaMain().rootFrame, 0x29fd78 /* "dcol1" */);
+                    CFrame_SearchFrame(charaMain().rootFrame, "dcol1");
                     btActStatus().sinceAttack = 0;
                     btActStatus().attackFacing = atan2f(btActStatus().moveX, btActStatus().moveZ);
                 }
@@ -560,7 +560,7 @@ namespace dc::game
                     btActStatus().attackKind = 40;
                     btActStatus().motion = 40;
                     w.dunBattleTold = 1;
-                    CFrame_SearchFrame(charaMain().rootFrame, 0x29fd78 /* "dcol1" */);
+                    CFrame_SearchFrame(charaMain().rootFrame, "dcol1");
                     btActStatus().sinceAttack = 0;
                 }
                 else
@@ -849,7 +849,7 @@ namespace dc::game
         if (StatusErrCheck(8))
             attack = attack << 1;
         copyBytes(out, 0x296610, 16);
-        getFramePos(w.dunPlayerChara->rootFrame, 0x29fd80 /* "dcol0" */, out2);
+        getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out2);
         sceVu0CopyVector(vector, AddressOf(CharaMain, position));
         if (motionFrame >= 99.0f && motionFrame <= 102.0f)
         {

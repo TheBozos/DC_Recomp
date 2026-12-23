@@ -316,13 +316,13 @@ namespace dc::game
         Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
         if (!dngStatus)
         {
-            printf(0x29ee50 /* "cdng is NULL!!!!\n" */);
+            printf("cdng is NULL!!!!\n");
             return;
         }
         Pointer<WeaponHave> weaponHave2 = AddressOf(dngStatus, charaWeapons[dngStatus->chara].weapons[dngStatus->weaponSlots[dngStatus->chara]]);
         if (!weaponHave2)
         {
-            printf(0x29ee70 /* "actwep is NULL\n" */, dngStatus->chara);
+            printf("actwep is NULL\n", dngStatus->chara);
             return;
         }
         WeaponAllValueSet(weaponHave2, weaponHave, 0);
@@ -912,7 +912,7 @@ namespace dc::game
                 return;
         }
         Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bb18 /* "stayframe" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29bb28 /* "itempack" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "itempack", -1);
         if (self->frame)
         {
             sceVu0CopyVector(vector, AddressOf(self->frame, position));
@@ -961,7 +961,7 @@ namespace dc::game
             editMenuBuffer = w.readBuffer;
         int menuCalcBufAlignment = MenuCalcBufAlignment(editMenuBuffer);
         StartReadBG();
-        if (LoadFileBGMenuData(0x29ead0 /* "option.pac" */, menuCalcBufAlignment) <= 0)
+        if (LoadFileBGMenuData("option.pac", menuCalcBufAlignment) <= 0)
             return;
         optionMenu().helpOff = helpOff;
         optionMenu().textureBlock = textureBlock;
@@ -1075,7 +1075,7 @@ namespace dc::game
         w.fishMenu.half02 = a1[2];
         w.fishMenu.half10 = half10;
         StartReadBG();
-        int n = (LoadFileBGMenuData(0x29d400 /* "fishmenu.pac" */, w.fishMenu.buffer) >> 4) << 4;
+        int n = (LoadFileBGMenuData("fishmenu.pac", w.fishMenu.buffer) >> 4) << 4;
         w.fishMenu.buffer = w.fishMenu.buffer + n + 16;
         w.fishMenu.buffer = MenuCalcBufAlignment(w.fishMenu.buffer);
         w.fishMenu.loaded = 0;
@@ -1093,7 +1093,7 @@ namespace dc::game
         }
         if (w.fishMenu.word08 >= 10000)
             w.fishMenu.word08 = 9999;
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29d160 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
         CGamePad_MenuModeOn(GamePad, 120);
     }
@@ -1102,12 +1102,12 @@ namespace dc::game
     DC_FUNCTION(0x221260, "SaveMenuKeyCheckMc__Fv", int, SaveMenuKeyCheckMc, ())
     {
         World &w = world();
-        printf(0x29eb80 /* "check end !!\n" */);
+        printf("check end !!\n");
         int slot = mcAccess().port;
         w.saveMenu.message = 0;
         if (!g_McAccess->cards[slot].present)
         {
-            printf(0x29eb90 /* "not \n" */);
+            printf("not \n");
             w.saveMenu.message = 14;
             w.saveMenu.step = 3;
             w.saveMenu.slot = mcAccess().port;
@@ -1115,7 +1115,7 @@ namespace dc::game
         }
         if (g_McAccess->cards[slot].cardType != 2)
         {
-            printf(0x29eba0 /* "type is not PS2\n" */);
+            printf("type is not PS2\n");
             w.saveMenu.message = 14;
             w.saveMenu.step = 3;
             w.saveMenu.slot = mcAccess().port;
@@ -1434,7 +1434,7 @@ namespace dc::game
                             exchangeItemList = GetExchangeItemList(32);
                     }
                     if (!exchangeItemList)
-                        printf(0x29d450 /* "getinfo is NULL\n" */);
+                        printf("getinfo is NULL\n");
                     else
                     {
                         Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(exchangeItemList->item);
@@ -1557,7 +1557,7 @@ namespace dc::game
         {
         case 0:
             strcpy(bytes, AddressOf(self, fileName));
-            strcat(bytes, 0x29e6a8 /* "%d" */);
+            strcat(bytes, "%d");
             sprintf(bytes, bytes, cardSlot);
             if (sceMcOpen(self->port, 1, bytes, 1))
                 return -1;
@@ -1603,7 +1603,7 @@ namespace dc::game
                 if (int8_t(*value2) != int8_t(*value))
                 {
                     flag = 0;
-                    printf(0x29e848 /* "not load\n" */);
+                    printf("not load\n");
                 }
                 else if (!strcmp(value, value2))
                 {
@@ -1621,7 +1621,7 @@ namespace dc::game
                         {
                             if (int8_t(i) != int8_t(*bytes))
                             {
-                                printf(0x29e830 /* "save data break!!!\n" */, i, i2);
+                                printf("save data break!!!\n", i, i2);
                                 flag = 0;
                                 break;
                             }
@@ -1773,13 +1773,13 @@ namespace dc::game
         w.fishRecord.word20 = a1[1];
         w.fishRecord.argument = argument;
         StartReadBG();
-        LoadFileBGMenuData(0x29d468 /* "fishrec.pak" */, menuCalcBufAlignment);
+        LoadFileBGMenuData("fishrec.pak", menuCalcBufAlignment);
         w.fishRecord.texturesEntered = 0;
         w.fishRecord.column = 0;
         w.fishRecord.row = 0;
         w.fishRecord.frames = 0;
         w.fishRecord.state = 0;
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29d160 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
         CGamePad_MenuModeOn(GamePad, 120);
     }
@@ -1844,7 +1844,7 @@ namespace dc::game
         {
             if (!strcmp(a0, SaveFileInfo + (i * 64 + 32)))
             {
-                printf(0x29e4b0 /* "same file existed!!!!!!\n" */);
+                printf("same file existed!!!!!!\n");
                 return 1;
             }
         }
@@ -1860,18 +1860,18 @@ namespace dc::game
         switch (sceMcInit2)
         {
         case -121:
-            printf(0x29e5c0 /* "mcman.irx is old file \n" */);
+            printf("mcman.irx is old file \n");
             return 1;
         case -120:
-            printf(0x29e5a0 /* "mcserv.irx is old file\n" */);
+            printf("mcserv.irx is old file\n");
             return 1;
         case -101:
-            printf(0x29e580 /* "Initialized Failed!!\n" */);
+            printf("Initialized Failed!!\n");
             return 1;
         }
         if (sceMcInit2)
             return 0;
-        printf(0x29e550 /* "Memory Card Initialized Successed!!\n\n\n\n" */);
+        printf("Memory Card Initialized Successed!!\n\n\n\n");
         return 0;
     }
 
@@ -1906,7 +1906,7 @@ namespace dc::game
                 self->doneBytes = 0;
                 self->totalBytes = 64;
                 for (int i = 0; turn(i < 18); i++)
-                    printf(0x29e650 /* "config%d = %d\n" */, i, sys_config->config[0][i]);
+                    printf("config%d = %d\n", i, sys_config->config[0][i]);
                 if (sceMcWrite(self->fd, sys_config.address, self->totalBytes))
                     return -1;
                 self->step++;
@@ -1977,7 +1977,7 @@ namespace dc::game
         if (slot < 0)
             return 0;
         strcpy(openAttribute, AddressOf(self, fileName));
-        strcat(openAttribute, 0x29e6a8 /* "%d" */);
+        strcat(openAttribute, "%d");
         sprintf(openAttribute, openAttribute, slot);
         return GetOpenAttribute(openAttribute);
     }
@@ -1992,7 +1992,7 @@ namespace dc::game
         Pointer<McSyncResult> mcSyncResult(frame + 0xa8);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0xac);
         strcpy(openAttribute, AddressOf(self, fileName));
-        strcat(openAttribute, 0x29e6a8 /* "%d" */);
+        strcat(openAttribute, "%d");
         sprintf(openAttribute, openAttribute, lastSave0);
         int step = self->step;
         if (uint32_t(step) < 11)
@@ -2013,7 +2013,7 @@ namespace dc::game
                 int command = mcSyncCommand->command;
                 if (command)
                 {
-                    printf(0x29e7d8 /* "cmd = %d\n" */, command);
+                    printf("cmd = %d\n", command);
                     return -1;
                 }
                 self->step++;
@@ -2023,7 +2023,7 @@ namespace dc::game
                 if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     if (mcSyncCommand->command != 2)
-                        printf(0x29e7e8 /* "fd = %d\n" */, mcSyncResult->result);
+                        printf("fd = %d\n", mcSyncResult->result);
                     else
                     {
                         if (mcSyncResult->result < 0)
@@ -2163,10 +2163,10 @@ namespace dc::game
             {
                 if (mcSyncResult->result < 0)
                 {
-                    printf(0x29e858 /* "format failed\n" */);
+                    printf("format failed\n");
                     return -1;
                 }
-                printf(0x29e870 /* "format finished\n" */);
+                printf("format finished\n");
                 self->step++;
             }
             break;
@@ -2415,7 +2415,7 @@ namespace dc::game
         commonMenuMes2().number = number;
         if (saveMenuMsgNo == 299)
             commonMenuMes2().number = mcAccess().errorFileNo;
-        printf(0x29eb60 /* "msgno = %d\n" */, saveMenuMsgNo);
+        printf("msgno = %d\n", saveMenuMsgNo);
         ClsMes_MakeMesWin(CommonMenuMes2, saveMenuMsgNo);
         return w.saveMenu.result;
     }
@@ -2770,7 +2770,7 @@ namespace dc::game
     {
         if (CMemoryCardAccess_InitForMC(g_McAccess))
         {
-            printf(0x29ed00 /* "Memory Card Initialized Failed\n" */);
+            printf("Memory Card Initialized Failed\n");
             return 0;
         }
         for (int slot = 0; turn(slot < 2); slot++)
@@ -3242,9 +3242,9 @@ namespace dc::game
         if (w.eastKing.ready)
         {
             MenuTextureReload(w.eastKing.argument);
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29f2a8 /* "st" */, w.eastKing.argument);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "st", w.eastKing.argument);
             if (w.eastKing.which == 2 && w.eastKingMsg.message == 303)
-                texture = CTextureManager_GetTexture2(TexManager, 0x29f2b0 /* "st1" */, w.eastKing.argument);
+                texture = CTextureManager_GetTexture2(TexManager, "st1", w.eastKing.argument);
             DrawFullSizePicture(texture, 0, 0, 128);
             EastKingMsgDraw();
         }
@@ -3293,7 +3293,7 @@ namespace dc::game
         if (ReadBGSync() || manualMenu().imagesEntered)
             BreakReadBG();
         GetPathReadDifferntLang(path);
-        strcat(path, 0x29f2b8 /* "manual/m%d.pac" */);
+        strcat(path, "manual/m%d.pac");
         int part = manualMenu().part + 1;
         int page = manualMenu().page + part * 10;
         sprintf(path, path, page);
@@ -3304,7 +3304,7 @@ namespace dc::game
         if (uint32_t(page - 11) < 2 || uint32_t(page - 21) < 2 || page == 31 || page == 42)
         {
             GetPathReadDifferntLang(path);
-            strcat(path, 0x29f2d0 /* "manual/m%db.pac" */);
+            strcat(path, "manual/m%db.pac");
             sprintf(path, path, page);
             LoadFileBG(path, menuCalcBufAlignment, fileSize);
         }
@@ -3337,7 +3337,7 @@ namespace dc::game
         textureFileEntry->slot = textureBlock;
         textureFileEntry2->slot = textureBlock;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        copyBytes(packFile, 0x295720 /* "%d_%d.img" */, 32);
+        copyBytes(packFile, "%d_%d.img", 32);
         sprintf(packFile, packFile, manualMenu().part + 1, manualMenu().page + 1);
         textureFileEntry2->name = GetPackFile2(readBGFile->data, packFile, 0);
         CTextureManager_DeleteTextureBlock(TexManager, manualMenu().textureBlock1);
@@ -3350,7 +3350,7 @@ namespace dc::game
             textureBlock = manualMenu().textureBlock2;
             textureFileEntry3->slot = textureBlock;
             textureFileEntry4->slot = textureBlock;
-            copyBytes(packFile2, 0x295770 /* "%d_%db.img" */, 32);
+            copyBytes(packFile2, "%d_%db.img", 32);
             sprintf(packFile2, packFile2, manualMenu().part + 1, manualMenu().page + 1);
             textureFileEntry4->name = GetPackFile2(readBGFile->data, packFile2, 0);
             CTextureManager_DeleteTextureBlock(TexManager, manualMenu().textureBlock2);
@@ -3362,7 +3362,7 @@ namespace dc::game
         {
             copyBytes(values, 0x295790, 16);
             strcpy(name, values[manualMenu().part]);
-            strcat(name, 0x29f318 /* "%d_%d" */);
+            strcat(name, "%d_%d");
             sprintf(name, name, manualMenu().page + 1, i + 1);
             Element(ManualTextures, textures, (ManualMenuTex + i).address) = CTextureManager_GetTexture2(TexManager, name, -1);
         }
@@ -3828,9 +3828,9 @@ namespace dc::game
         Pointer<SpriteRgba> spriteRgba6(frame + 0xe4);
         *spriteRgba3.as<uint32_t>() = spriteRgba.address;
         *spriteRgba4.as<uint32_t>() = spriteRgba2.address;
-        *spriteRgba5 = *Pointer<SpriteRgba>(0x2a2208 /* "\n\n\n" */);
+        *spriteRgba5 = {10, 10, 10, 0};
         drawSaveBoardCharaName2Frame->shadow.alpha = drawSaveBoardCharaName2Frame->colour.alpha;
-        *spriteRgba6 = *Pointer<SpriteRgba>(0x2a220c /* "\n\n\n" */);
+        *spriteRgba6 = {10, 10, 10, 0};
         drawSaveBoardCharaName2Frame->shadow2.alpha = drawSaveBoardCharaName2Frame->colour2.alpha;
         int i;
         for (i = 9; turn(!a2[i] && i > 0); i--)

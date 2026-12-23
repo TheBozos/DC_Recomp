@@ -310,9 +310,9 @@ namespace dc::decomp
     struct Variadic<Address, R(P...)>
     {
         template <typename... A>
-        R operator()(A... a) const
+        R operator()(std::type_identity_t<P>... p, A... a) const
         {
-            return callAt<R>(Address, a...);
+            return callAt<R>(Address, p..., a...);
         }
     };
 

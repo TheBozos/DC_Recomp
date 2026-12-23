@@ -52,7 +52,7 @@ namespace dc::game
         if (int(file.address) < 0 && i)
             i -= 16;
         if (i)
-            printf(0x298d90 /* "address error!! %d \n" */, file, attr, shadowed, lit);
+            printf("address error!! %d \n", file, attr, shadowed, lit);
         FlushCache();
         if (!w.mdsStarted)
         {
@@ -77,7 +77,7 @@ namespace dc::game
             loopTurned();
             Pointer<MdsFrameEntry> mdsFrameEntry = mdsHeader.as<MdsFrameEntry>();
             mdsHeader += 7;
-            if (memcmp(AddressOf(mdsFrameEntry, name), 0x298da8 /* "func_" */, 5))
+            if (memcmp(AddressOf(mdsFrameEntry, name), "func_", 5))
             {
                 frames[index].vtable->initialize(frames + index);
                 CFrame_SetScale2(frames + index, 1.0f, 1.0f, 1.0f);
@@ -295,7 +295,7 @@ namespace dc::game
                 i2 += 3;
                 if (i2 >= 1021)
                 {
-                    printf(0x298db0 /* "shadow initialize failed\n" */, frame + 0x98, to, n4, from, n3);
+                    printf("shadow initialize failed\n", frame + 0x98, to, n4, from, n3);
                     for (;;)
                         loopTurned();
                 }

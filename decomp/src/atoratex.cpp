@@ -79,7 +79,7 @@ namespace dc::game
         Member(TextureFileEntry, slot, frame + 0x24) = w.atoraPartsBlock;
         Member(TextureFileEntry, slot, frame + 0x30) = w.atoraPartsBlock;
         const Pointer<ReadBGRequest> file(GetReadBGFile(0));
-        copyBytes(frame + 0x50, 0x293ea0 /* "a%d.img" */, 16);
+        copyBytes(frame + 0x50, "a%d.img", 16);
         sprintf(int(frame + 0x50), int(frame + 0x50), *Pointer<int16_t>(kTown) + 1);
         Member(TextureFileEntry, name, frame + 0x2c) = GetPackFile2(file->data, frame + 0x50, 0);
         CTextureManager_DeleteTextureBlock(textures, w.atoraPartsBlock);

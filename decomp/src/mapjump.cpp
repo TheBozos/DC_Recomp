@@ -63,9 +63,9 @@ namespace dc::game
             btSteebMesBuffer().used = 0;
             int readBuffer = btSteebMesBuffer().base + (btSteebMesBuffer().used << 4);
             if (dunStatus->dungeon == 6)
-                sprintf(file2, 0x29b560 /* "dun/message/ww_mes/steve07_%d_%d.mes" */, mapJumpMessages - 5, w.languageCode);
+                sprintf(file2, "dun/message/ww_mes/steve07_%d_%d.mes", mapJumpMessages - 5, w.languageCode);
             else
-                sprintf(file2, 0x29b590 /* "dun/message/ww_mes/steve0%d_%d.mes" */, mapJumpMessages + 1, w.languageCode);
+                sprintf(file2, "dun/message/ww_mes/steve0%d_%d.mes", mapJumpMessages + 1, w.languageCode);
             LoadFile(file2, readBuffer, value);
             wait_now_loading_vsync();
             ClsMes_SetBuff(DngMesStb, readBuffer);
@@ -109,19 +109,19 @@ namespace dc::game
             DngEventMan->slots[slot].word30 = 0;
             DngEventMan->slots[slot].word3C = -1;
         }
-        strcpy(file, 0x29b5b8 /* "dun/mpd_pack/" */);
+        strcpy(file, "dun/mpd_pack/");
         strcat(file, name);
-        strcat(file, 0x29b5c8 /* ".mpd" */);
-        strcpy(name2, 0x29b5d0 /* "dun/" */);
+        strcat(file, ".mpd");
+        strcpy(name2, "dun/");
         strcat(name2, name);
-        strcat(name2, 0x29b5d8 /* ".cfg" */);
+        strcat(name2, ".cfg");
         TEIGIAnalyz(name2);
         *value2 = 0;
         LoadFile(file, w.readBuffer, value2);
         wait_now_loading_vsync();
         if (*value2 >= 6400000)
         {
-            printf(0x29b5e0 /* "MAPDATA BUFFER OVER!! %d\*value2" */, *value2);
+            printf("MAPDATA BUFFER OVER!! %d\n", *value2);
             game_exit2(1);
         }
         TEIGIImgLoad(w.readBuffer, MapModelBuffer);
@@ -131,33 +131,33 @@ namespace dc::game
         frameAttributes->attrFloat = 100.0f;
         frameAttributes->scissor = 0;
         frameAttributes->renderBit = 0;
-        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b600 /* "ibox_0.mds" */, MapModelBuffer);
+        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, "ibox_0.mds", MapModelBuffer);
         w.nowDngMap->treasureBoxModel0 = loadMDSFilePack;
-        loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b610 /* "ibox_t.mds" */, MapModelBuffer);
+        loadMDSFilePack = LoadMDSFilePack(w.readBuffer, "ibox_t.mds", MapModelBuffer);
         w.nowDngMap->treasureBoxTop0 = loadMDSFilePack;
-        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x29b620 /* "ibox_a.mds" */, MapModelBuffer);
+        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, "ibox_a.mds", MapModelBuffer);
         w.nowDngMap->treasureBoxCollision = Pointer<CFrame>(loadCollisionFilePack);
         CFrame_SetAttr(w.nowDngMap->treasureBoxModel0, frameAttributes, 1, 0);
         CFrame_SetAttr(w.nowDngMap->treasureBoxTop0, frameAttributes, 1, 0);
-        loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b630 /* "iboxs_0.mds" */, MapModelBuffer);
+        loadMDSFilePack = LoadMDSFilePack(w.readBuffer, "iboxs_0.mds", MapModelBuffer);
         w.nowDngMap->treasureBoxModel1 = loadMDSFilePack;
-        loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b640 /* "iboxs_t.mds" */, MapModelBuffer);
+        loadMDSFilePack = LoadMDSFilePack(w.readBuffer, "iboxs_t.mds", MapModelBuffer);
         w.nowDngMap->treasureBoxTop1 = loadMDSFilePack;
-        loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x29b650 /* "iboxs_a.mds" */, MapModelBuffer);
+        loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, "iboxs_a.mds", MapModelBuffer);
         w.nowDngMap->treasureBoxCollision1 = loadCollisionFilePack;
         CFrame_SetAttr(w.nowDngMap->treasureBoxModel1, frameAttributes, 1, 0);
         CFrame_SetAttr(w.nowDngMap->treasureBoxTop1, frameAttributes, 1, 0);
-        CMotionModel_LoadPack(g_itemOpenSmall, w.readBuffer, 0x29b660 /* "dun/etc/itemget_s/d01i02m" */, MapModelBuffer, MapModelBuffer, itemOpenSmall_info, 0);
-        CMotionModel_LoadPack(g_itemOpenBig, w.readBuffer, 0x29b680 /* "dun/etc/itemget_b/d01i01m" */, MapModelBuffer, MapModelBuffer, itemOpenBig_info, 0);
+        CMotionModel_LoadPack(g_itemOpenSmall, w.readBuffer, "dun/etc/itemget_s/d01i02m", MapModelBuffer, MapModelBuffer, itemOpenSmall_info, 0);
+        CMotionModel_LoadPack(g_itemOpenBig, w.readBuffer, "dun/etc/itemget_b/d01i01m", MapModelBuffer, MapModelBuffer, itemOpenBig_info, 0);
         int used = mapModelBuffer().used;
         monstorModelBuffer().base = mapModelBuffer().base + (used << 4);
         monstorModelBuffer().size = 688000 - used;
         monstorModelBuffer().used = 0;
         w.readBuffer = readBuffer;
-        printf(0x29b6a0 /* "TotalMem = %d\n" */, 688000);
-        printf(0x29b6b0 /* "MapVisualData   [%x]  %d/%d\n" */, MapModelBuffer->base + (MapModelBuffer->used << 4), MapModelBuffer->used, MapModelBuffer->size);
+        printf("TotalMem = %d\n", 688000);
+        printf("MapVisualData   [%x]  %d/%d\n", MapModelBuffer->base + (MapModelBuffer->used << 4), MapModelBuffer->used, MapModelBuffer->size);
         used = MonstorModelBuffer->used;
-        printf(0x29b6d0 /* "MonstorData     [%x]  %d/%d\n" */, MonstorModelBuffer->base + (used << 4), used, MonstorModelBuffer->size);
+        printf("MonstorData     [%x]  %d/%d\n", MonstorModelBuffer->base + (used << 4), used, MonstorModelBuffer->size);
         w.mapJumpLoaded = 1;
     }
     DC_WAITS(0x1b20e0);
@@ -178,28 +178,28 @@ namespace dc::game
         values[4] = word;
         StartReadBG();
         int readBuffer = world().readBuffer;
-        sprintf(path, 0x29b070 /* "%s.scn" */, names);
+        sprintf(path, "%s.scn", names);
         if (!LoadFileBG(path, readBuffer, fileSize))
         {
             names[strlen(names) - 1] = 0;
-            sprintf(path, 0x29b070 /* "%s.scn" */, names);
+            sprintf(path, "%s.scn", names);
             if (!LoadFileBG(path, readBuffer, fileSize))
                 return;
         }
         int dest = readBuffer + (((((fileSize->size >> 6) + 1) << 6) >> 4) << 4);
-        sprintf(path, 0x29b078 /* "%s.cfg" */, names);
+        sprintf(path, "%s.cfg", names);
         LoadFileBG(path, dest, fileSize);
         dest = edNPCBuffer().base + (edNPCBuffer().used << 4);
-        sprintf(path, 0x29b080 /* "%s.pak" */, names);
+        sprintf(path, "%s.pak", names);
         if (!LoadFileBG(path, dest, fileSize))
         {
-            sprintf(path, 0x29b088 /* "%s.img" */, names);
+            sprintf(path, "%s.img", names);
             if (!LoadFileBG(path, dest, fileSize))
                 return;
         }
         if (fileSize->size < 0x200001)
             return;
-        printf(0x29b090 /* "img size over!!!\n" */);
+        printf("img size over!!!\n");
         for (;;)
             loopTurned();
     }

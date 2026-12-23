@@ -103,8 +103,8 @@ namespace dc::game
             int cfgName = *Pointer<int8_t>(self->kind + bytes.address + 304);
             strcpy(bytes2, weaponLevelUpStepFrame->imgNames[cfgName]);
             strcpy(packFile, weaponLevelUpStepFrame->cfgNames[cfgName]);
-            strcat(packFile, 0x29f4a0 /* ".img" */);
-            strcat(bytes2, 0x29f4a8 /* ".cfg" */);
+            strcat(packFile, ".img");
+            strcat(bytes2, ".cfg");
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
             values[3] = GetPackFile2(readBGFile->data, packFile, packFile2);
             CTextureManager_DeleteTextureBlock(TexManager, self->textureGroup);
@@ -260,7 +260,7 @@ namespace dc::game
             self->model.motionNo = self->motionNo;
             self->model.motionFlags = 6;
             self->model.motionOverride = -1.0f;
-            printf(0x29f4b0 /* "effect setmotion tuuka \n" */);
+            printf("effect setmotion tuuka \n");
             self->scene++;
             return;
         }
@@ -382,7 +382,7 @@ namespace dc::game
         Pointer<AttachList> attachList(frame + 0x60);
         if (!weaponHave)
         {
-            printf(0x29f3f8 /* "src is NULL\n" */, weaponHave, character2, loadBuffer, textureGroup);
+            printf("src is NULL\n", weaponHave, character2, loadBuffer, textureGroup);
             return;
         }
         self->textureGroup = textureGroup;
@@ -454,7 +454,7 @@ namespace dc::game
         Float fileName = asFloat(levelUpEffectFiles().fileName4);
         copyBytes(values, 0x295850, 16);
         values[4] = fileName.bits;
-        copyBlock(path, 0x295870 /* "commenu/effect/" */, 64, 16);
+        copyBlock(path, "commenu/effect/", 64, 16);
         Float fileNo8To = asFloat(levelUpEffectFileNo().fileNo8To11);
         int fileNo12To = levelUpEffectFileNo().fileNo12To13;
         copyBytes(values3, 0x2958b0, 8);
@@ -470,7 +470,7 @@ namespace dc::game
         if (kind == 2 && IsLastWeapon(self->weaponIndex))
         {
             seNos = 21;
-            printf(0x29f3c8 /* "last weapon\n" */);
+            printf("last weapon\n");
         }
         strcat(path, values[fileNos]);
         StartReadBG();
@@ -480,7 +480,7 @@ namespace dc::game
             self->loadBuffer += ((weaponLevelUpEffectLoadFrame->fileSize >> 4) + 1) << 4;
             self->loadBuffer = MenuCalcBufAlignment(self->loadBuffer);
             SndSPSeLoadBG(seNos, self->loadBuffer, AddressOf(weaponLevelUpEffectLoadFrame, fileSize));
-            printf(0x29f3e0 /* "effect snd size = %d\n" */, weaponLevelUpEffectLoadFrame->fileSize);
+            printf("effect snd size = %d\n", weaponLevelUpEffectLoadFrame->fileSize);
             self->loadBuffer += ((weaponLevelUpEffectLoadFrame->fileSize >> 4) + 1) << 4;
         }
         ReadBG();
@@ -519,7 +519,7 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x0);
         if (!weaponHave)
         {
-            printf(0x29f3f8 /* "src is NULL\n" */, weaponHave, character2, loadBuffer, textureGroup);
+            printf("src is NULL\n", weaponHave, character2, loadBuffer, textureGroup);
             return;
         }
         self->textureGroup = textureGroup;
@@ -667,7 +667,7 @@ namespace dc::game
         if (weaponId != 278 && weaponId != 279)
             return;
         ClearFishMardanGarayanNum();
-        printf(0x29f410 /* "mardan num clear!!\n" */);
+        printf("mardan num clear!!\n");
     }
 
     // CWeaponLevelUp::WepRecover(WEAPON_HAVE *, CCharacter *, i *): it calls CWeaponLevelUp::CMenuEffectDataLoad.
@@ -758,7 +758,7 @@ namespace dc::game
     // CWeaponLevelUp::CheckSnd(): it calls printf, SndGetBgmVol, SndSetBgmVol, CWeaponLevelUp::InitSnd.
     DC_FUNCTION(0x236f90, "CheckSnd__14CWeaponLevelUpFv", void, CWeaponLevelUp_CheckSnd, (Pointer<CWeaponLevelUp> self))
     {
-        printf(0x29f428 /* "snd check\n" */);
+        printf("snd check\n");
         if (self->bgmRestore > 0 || self->bgmStep)
         {
             int sndGetBgmVol = SndGetBgmVol();

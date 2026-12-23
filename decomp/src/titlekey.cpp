@@ -79,7 +79,7 @@ namespace dc::game
         Pointer<FMatrix> lWMatrix(frame + 0x20);
         Pointer<FVector> vector(frame + 0x60);
         World &w = world();
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, "hikari");
         if (!frame2)
             return;
         CFrame_GetLWMatrix(frame2, lWMatrix);

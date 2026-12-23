@@ -666,7 +666,7 @@ namespace dc::game
             {
                 int n2 = GetStackInt(arg++);
                 AddressOf(mes, word16D0)[i] = n2;
-                printf(0x29b0f8 /* "%d %d\n" */, i - 4, n2);
+                printf("%d %d\n", i - 4, n2);
             }
         }
         ClsMes_MakeMesWin(mes, n);

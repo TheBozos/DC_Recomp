@@ -207,7 +207,7 @@ namespace dc::game
     {
         if (!event2)
         {
-            printf(0x29bf90 /* "******** event NULL !!\n" */, event2);
+            printf("******** event NULL !!\n", event2);
             for (;;)
                 loopTurned();
         }
@@ -319,7 +319,7 @@ namespace dc::game
         Pointer<EdEventPoint> newEventPoint = GetNewEventPoint(edEventPoint, a3);
         if (!newEventPoint)
         {
-            printf(0x29b040 /* "event over!!\n" */, a3);
+            printf("event over!!\n", a3);
             return nullptr;
         }
         newEventPoint->used = 1;

@@ -73,7 +73,7 @@ namespace dc::game
         g_ManualMenu->readBuffer = MenuCalcBufAlignment(g_ManualMenu->readBuffer);
         int readBuffer = g_ManualMenu->readBuffer;
         StartReadBG();
-        LoadFileBGMenuData(0x29f330 /* "manual/mndata.pak" */, readBuffer);
+        LoadFileBGMenuData("manual/mndata.pak", readBuffer);
         ReadBG();
         g_ManualMenu->loaded = 0;
         g_ManualMenu->imagesEntered = 0;
@@ -111,7 +111,7 @@ namespace dc::game
             int textureBlock = g_ManualMenu->textureBlock0;
             values[1] = textureBlock;
             values[4] = textureBlock;
-            copyBytes(packFile, 0x2957d0 /* "mncursor.img" */, 32);
+            copyBytes(packFile, "mncursor.img", 32);
             values[3] = GetPackFile2(readBGFile->data, packFile, 0);
             CTextureManager_DeleteTextureBlock(TexManager, g_ManualMenu->textureBlock0);
             CTextureManager_CleanUpTextureList(TexManager);
@@ -164,7 +164,7 @@ namespace dc::game
             w.manualMes->glyphBuf = CommonMenuMes1->glyphBuf;
             for (int i = 0; turn(i < 10); i++)
                 w.manualMes->textVars[i] = -1;
-            int packFile2 = GetPackFile2(readBGFile->data, 0x29f348 /* "manual.bin" */, 0);
+            int packFile2 = GetPackFile2(readBGFile->data, "manual.bin", 0);
             ClsMes_SetBuff(w.manualMes, packFile2);
             w.manualMes->mesId = -1;
             w.manualMes->fitToText = 1;
@@ -444,7 +444,7 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<DrawPrevNextCursorFrame> drawPrevNextCursorFrame(frame + 0x0);
         Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29f320 /* "mncursor" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "mncursor", -1);
         if (!texture)
             return;
         *intRect = {64, 0, 32, 32};

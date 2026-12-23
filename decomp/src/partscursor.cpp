@@ -168,7 +168,7 @@ namespace dc::game
         uint32_t drawFlags = 0;
         if (partsKind == 5)
         {
-            frame3 = CFrame_SearchFrame(frame2, 0x29b428 /* "kawa" */);
+            frame3 = CFrame_SearchFrame(frame2, "kawa");
             if (frame3)
             {
                 drawFlags = frame3->attr.drawFlags;
@@ -645,7 +645,7 @@ namespace dc::game
         townPartsRecord->y = 0.0f;
         townPartsRecord->z = 0.0f;
         townPartsFile->size = int((townPartsRecord + 1).address) - townPartsFile.address;
-        WriteFile(0x29b430 /* "host0:y:/ps2/dc_data/gdata0.edt" */, townPartsFile, townPartsFile->size);
+        WriteFile("host0:y:/ps2/dc_data/gdata0.edt", townPartsFile, townPartsFile->size);
     }
 
     // CEditGround::Load(char *): it calls CEditGround::Clear, LoadFile2, CMapParts::ChangeAltData,
@@ -658,7 +658,7 @@ namespace dc::game
         Pointer<TownPartsFile> townPartsFile = bytes.as<TownPartsFile>();
         if (readBuffer)
             townPartsFile = readBuffer.as<TownPartsFile>();
-        else if (!LoadFile2(0x29b450 /* "gdata0.edt" */, townPartsFile, 0, 0))
+        else if (!LoadFile2("gdata0.edt", townPartsFile, 0, 0))
             return;
         int recordsOffset = townPartsFile.address + townPartsFile->recordsOffset;
         Pointer<TownPartsRecord> townPartsRecord(recordsOffset);

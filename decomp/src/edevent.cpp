@@ -368,31 +368,31 @@ namespace dc::game
             player->vtable->getRotationPtr(player, localRot);
             GetLocalPos(localPos, localPos);
             GetLocalRot(localRot, localRot);
-            sprintf(s, 0x29b1a0 /* "select chara %d\ncollision %d\n" */, w.edEventDebugChara, *words);
+            sprintf(s, "select chara %d\ncollision %d\n", w.edEventDebugChara, *words);
             EdDPrint(s);
-            EdDPrintVector(0x29b1c0 /* " pos = " */, localPos);
-            EdDPrintVector(0x29b1c8 /* " rot = " */, localRot);
-            sprintf(s, 0x29b1d0 /* " amb %5.1f %5.1f %5.1f %5.1f\n" */, Double(player->ambientAddR), Double(player->ambientAddG), Double(player->ambientAddB), Double(player->ambientAlpha));
+            EdDPrintVector(" pos = ", localPos);
+            EdDPrintVector(" rot = ", localRot);
+            sprintf(s, " amb %5.1f %5.1f %5.1f %5.1f\n", Double(player->ambientAddR), Double(player->ambientAddG), Double(player->ambientAddB), Double(player->ambientAlpha));
             EdDPrint(s);
-            EdDPrint(0x29b1f0 /* "camera\n" */);
+            EdDPrint("camera\n");
             GetLocalPos(pos, pos);
             GetLocalPos(ref, ref);
-            EdDPrintVector(0x29b1c0 /* " pos = " */, pos);
-            EdDPrintVector(0x29b1f8 /* " ref = " */, ref);
+            EdDPrintVector(" pos = ", pos);
+            EdDPrintVector(" ref = ", ref);
             Float angle = CCameraFollow_GetAngle(camera2);
             localRot->z = 0.0f;
             localRot->x = 0.0f;
             localRot->y = angle;
             GetLocalRot(localRot, localRot);
-            sprintf(s, 0x29b200 /* " angle = %4.3f\n" */, Double(localRot->y));
+            sprintf(s, " angle = %4.3f\n", Double(localRot->y));
             EdDPrint(s);
-            sprintf(s, 0x29b210 /* " height = %6.2f\n" */, Double(pos->y - ref->y));
+            sprintf(s, " height = %6.2f\n", Double(pos->y - ref->y));
             EdDPrint(s);
             pos->y = 0.0f;
             ref->y = 0.0f;
-            sprintf(s, 0x29b230 /* " distance = %6.2f\n" */, Double(DistVector2(pos, ref)));
+            sprintf(s, " distance = %6.2f\n", Double(DistVector2(pos, ref)));
             EdDPrint(s);
-            sprintf(s, 0x29b250 /* " projection = %7.1f\n" */, Double(MGGetProjection()));
+            sprintf(s, " projection = %7.1f\n", Double(MGGetProjection()));
             EdDPrint(s);
             EdDCheck();
             if (CGamePad_Down(GamePad, 256))
@@ -494,7 +494,7 @@ namespace dc::game
                 if (!w.edEventMenuStep)
                 {
                     w.edEventFieldShown = 1;
-                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b268 /* "frame_image" */, -1);
+                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
                     if (EdInitModeFinish(edEventInfo().camera, texture))
                     {
                         w.edEventMenuStep = 1;

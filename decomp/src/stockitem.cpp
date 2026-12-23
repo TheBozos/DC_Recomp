@@ -158,9 +158,9 @@ namespace dc::game
             }
         }
         if (flag)
-            printf(0x29fc00 /* "itemNo [%d]  is exist!\n" */, itemId);
+            printf("itemNo [%d]  is exist!\n", itemId);
         else
-            printf(0x29fc20 /* "itemNo [%d]  is none!\n" */, itemId);
+            printf("itemNo [%d]  is none!\n", itemId);
         return flag;
     }
 
@@ -243,7 +243,7 @@ namespace dc::game
     DC_FUNCTION(0x2256e0, "TransWepNoNewToOld__Fi", int, TransWepNoNewToOld, (int weaponId))
     {
         int i = weaponId;
-        printf(0x29ee10 /* "newitemno is %d\n" */, i);
+        printf("newitemno is %d\n", i);
         int n = i < 257;
         if (!n)
         {
@@ -260,7 +260,7 @@ namespace dc::game
             else if (i >= 363 && i < 374)
                 i -= 293;
         }
-        printf(0x29ee30 /* "olditemno is %d\n" */, i);
+        printf("olditemno is %d\n", i);
         return i;
     }
 
@@ -321,7 +321,7 @@ namespace dc::game
         }
         if (item >= 132 && item < 136)
             amount = rand() % 5 + 3;
-        printf(0x29f258 /* "vol = %d\n" */, amount);
+        printf("vol = %d\n", amount);
         return amount;
     }
 
@@ -356,14 +356,14 @@ namespace dc::game
         textureFileEntry->slot = argument;
         textureFileEntry2->slot = argument;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        copyBlock(packFile, 0x295690 /* "st.img" */, 64, 16);
+        copyBlock(packFile, "st.img", 64, 16);
         sprintf(packFile, packFile, w.eastKing.which);
         textureFileEntry2->name = GetPackFile2(readBGFile->data, packFile, 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.eastKing.argument);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         int glyphBuf = w.eastKing.buffer + ((readBGFile->size >> 4) << 4) + 16;
-        int packFile2 = GetPackFile2(readBGFile->data, 0x29f288 /* "eastking.bin" */, 0);
+        int packFile2 = GetPackFile2(readBGFile->data, "eastking.bin", 0);
         eastKingMsgCls().cols = 70;
         eastKingMsgCls().rows = 10;
         eastKingMsgCls().lineCount = 0;

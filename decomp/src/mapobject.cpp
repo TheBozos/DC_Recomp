@@ -743,9 +743,9 @@ namespace dc::game
         for (int i = 0; turn(i < 32); i++)
             CTexAnimeData_Initialize(BtNPCTexAnimeData + (i * 88 + npc * 2816));
         CCharacter_InitializeTexAnime(AddressOf(self, npcs[npc]), BtNPCTexAnimeData + npc * 2816, 32);
-        self->npcs[npc].vtable->loadPackData2(AddressOf(self, npcs[npc]), packFile, 0x29bdf8 /* "info.cfg" */, a8, npc + 64, a8, 0);
+        self->npcs[npc].vtable->loadPackData2(AddressOf(self, npcs[npc]), packFile, "info.cfg", a8, npc + 64, a8, 0);
         if (!self->npcs[npc].rootFrame)
-            printf(0x29be10 /* "******* NPCEntryErr\n" */);
+            printf("******* NPCEntryErr\n");
         CFrame_SetAttr(self->npcs[npc].rootFrame, frameAttributes, 1, 64);
         SetFrameAttr(self->npcs[npc].rootFrame, 1);
         sceVu0CopyVector(AddressOf(self, npcs[npc].place), a4.address);

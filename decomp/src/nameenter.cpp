@@ -26,7 +26,7 @@ namespace dc::game
         StartReadBG();
         if (!readBuffer)
             readBuffer = w.readBuffer;
-        LoadFileBGMenuData(0x29f5d0 /* "nameregi.pak" */, MenuCalcBufAlignment(readBuffer));
+        LoadFileBGMenuData("nameregi.pak", MenuCalcBufAlignment(readBuffer));
         w.nameSelect.lang = GetMenuLangFlag();
         CGamePad_MenuModeOn(GamePad, 120);
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 9);
@@ -143,7 +143,7 @@ namespace dc::game
             y2 = (chara - 3) * 106;
         }
         DrawMenu2DSprite(w.nameEnterChara, Rect(x, y, 88, 88), Rect(x2, y2, 106, 106), alpha);
-        DrawMenuHelpWindow(CTextureManager_GetTexture2(TexManager, 0x29f5e0 /* "window" */, -1), -1, x + 102, y + 16, 8.6f, 1.0f, alpha);
+        DrawMenuHelpWindow(CTextureManager_GetTexture2(TexManager, "window", -1), -1, x + 102, y + 16, 8.6f, 1.0f, alpha);
         *intRect4 = {0, 256, 26, 24};
         *intRect3 = {x + 97, y + 16, 26, 23};
         int n = a2 & 255;
@@ -246,7 +246,7 @@ namespace dc::game
         World &w = world();
         int table = w.nameSelect.table;
         int lastCursor = w.nameSelect.lastCursor;
-        copyBytes(AddressOf(drawNameTempleteFrame, counts[0]), 0x2a2200 /* "Y" */, 8);
+        copyBytes(AddressOf(drawNameTempleteFrame, counts[0]), "Y", 8);
         *intRect4 = {0, 0, 512, 256};
         *intRect3 = {x, y, 512, 256};
         int n = a2 & 255;
@@ -255,7 +255,7 @@ namespace dc::game
         if (lang > 0)
             lang = 1;
         copyBlock(AddressOf(drawNameTempleteFrame, columnX[0]), 0x295a10, 44, 16);
-        copyBlock(AddressOf(drawNameTempleteFrame, columnW[0]), 0x295a40 /* "N" */, 44, 16);
+        copyBlock(AddressOf(drawNameTempleteFrame, columnW[0]), "N", 44, 16);
         int h = 24;
         if (w.nameSelect.state == 6)
         {
@@ -490,17 +490,17 @@ namespace dc::game
                 textureFileEntry->slot = textureBlock;
                 textureFileEntry2->slot = textureBlock;
                 Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-                textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29f610 /* "nameregi.img" */, 0);
+                textureFileEntry2->name = GetPackFile2(readBGFile->data, "nameregi.img", 0);
                 CTextureManager_DeleteTextureBlock(TexManager, world().nameSelect.textureBlock);
                 CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-                world().nameTexture0 = CTextureManager_GetTexture2(TexManager, 0x29f620 /* "nametemp" */, -1).address;
-                world().nameTexture1 = CTextureManager_GetTexture2(TexManager, 0x29f630 /* "hira" */, -1).address;
-                world().nameTexture2 = CTextureManager_GetTexture2(TexManager, 0x29f638 /* "kata" */, -1).address;
-                world().nameTexture3 = CTextureManager_GetTexture2(TexManager, 0x29f640 /* "alphabet" */, -1).address;
-                world().nameEnterChara = CTextureManager_GetTexture2(TexManager, 0x29f650 /* "charaface" */, -1).address;
+                world().nameTexture0 = CTextureManager_GetTexture2(TexManager, "nametemp", -1).address;
+                world().nameTexture1 = CTextureManager_GetTexture2(TexManager, "hira", -1).address;
+                world().nameTexture2 = CTextureManager_GetTexture2(TexManager, "kata", -1).address;
+                world().nameTexture3 = CTextureManager_GetTexture2(TexManager, "alphabet", -1).address;
+                world().nameEnterChara = CTextureManager_GetTexture2(TexManager, "charaface", -1).address;
                 world().nameSelect.drawn = 1;
-                int packFile = GetPackFile2(readBGFile->data, 0x29f660 /* "nameregi.bin" */, 0);
-                int packFile2 = GetPackFile2(readBGFile->data, 0x29f670 /* "nameregi2.bin" */, 0);
+                int packFile = GetPackFile2(readBGFile->data, "nameregi.bin", 0);
+                int packFile2 = GetPackFile2(readBGFile->data, "nameregi2.bin", 0);
                 InitMenuMesSet(3, packFile);
                 ClsMes_SetBuff(CommonMenuMes2, packFile2);
                 Float scale = nameEnterDrawInit().scale;
@@ -535,7 +535,7 @@ namespace dc::game
         }
         if (world().nameSelect.focus >= 6)
             n = 56;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29f680 /* "frame_image" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         if ((chara || !world().nameSelect.drawn) && texture)
             FrameImageDraw(128, 128);
         if (!world().nameSelect.drawn)
@@ -557,7 +557,7 @@ namespace dc::game
                 {
                     Float scale = nameEnterDrawInit2().scale;
                     int last = nameEnterDrawInit2().last;
-                    copyBytes(AddressOf(nameEnterDrawFrame, keyTable[0]), 0x295ae0 /* "X" */, 16);
+                    copyBytes(AddressOf(nameEnterDrawFrame, keyTable[0]), "X", 16);
                     *AddressOf(nameEnterDrawFrame, keyTable[8]).as<uint32_t>() = scale.bits;
                     nameEnterDrawFrame->keyTable[10] = last;
                     x = Float(nameEnterDrawFrame->keyTable[world().nameSelect.cursor]);
@@ -1107,7 +1107,7 @@ namespace dc::game
         }
         case 50:
             for (int i = 0; turn(i < 10); i++)
-                printf(0x29f6b0 /* "CharaName[%d][%d] = %d\n" */, chara, i, w.nameEnterName->text[i]);
+                printf("CharaName[%d][%d] = %d\n", chara, i, w.nameEnterName->text[i]);
             CGamePad_AutoRepeatOff(GamePad);
             CGamePad_MenuModeOff(GamePad);
             w.nameSelect.focus = 4;
@@ -1253,7 +1253,7 @@ namespace dc::game
                 w.nameEnterName->text[length2] = cursor3 + 214;
                 if (w.nameSelect.length < 10)
                     w.nameSelect.length++;
-                printf(0x29f690 /* "now Input CHaraID = %d\n" */, w.nameEnterName->text[length2]);
+                printf("now Input CHaraID = %d\n", w.nameEnterName->text[length2]);
                 break;
             }
             }

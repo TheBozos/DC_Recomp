@@ -204,14 +204,14 @@ namespace dc::game
         self->blocks[id].vramEnd = vramEnd;
         if (int(self->bufUsed) >= self->bufSize)
         {
-            printf(0x298eb0 /* "texture buffer over!!\n" */);
+            printf("texture buffer over!!\n");
             for (;;)
                 loopTurned();
         }
         if (self->vramLimit < self->blocks[id].vramEnd)
         {
-            printf(0x298ed0 /* "VRAM is not enough\n" */);
-            printf(0x298ee8 /* "%s %d\name.address" */, name.address, self->blocks[id].vramEnd);
+            printf("VRAM is not enough\n");
+            printf("%s %d\n", name.address, self->blocks[id].vramEnd);
             for (;;)
                 loopTurned();
         }

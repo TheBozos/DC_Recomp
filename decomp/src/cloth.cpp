@@ -60,11 +60,11 @@ namespace dc::game
                 if (!arg)
                     break;
                 if (arg < 0)
-                    printf(0x2991e8 /* "error!!\n" */);
+                    printf("error!!\n");
                 callAt<void>(CommandExe_2[initClothFrame->command], frame + 0x1030);
             }
             else
-                printf(0x2991d0 /* "unknown command!!\n" */);
+                printf("unknown command!!\n");
         }
         return w.clothCloth.address;
     }

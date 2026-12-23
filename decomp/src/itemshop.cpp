@@ -161,17 +161,17 @@ namespace dc::game
         values[1] = townBlock;
         values[4] = townBlock;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        values[3] = GetPackFile2(readBGFile->data, 0x29d190 /* "itemshop.img" */, 0);
+        values[3] = GetPackFile2(readBGFile->data, "itemshop.img", 0);
         CTextureManager_DeleteTextureBlock(TexManager, shopMenu().townBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
-        w.shopTexture = CTextureManager_GetTexture2(TexManager, 0x29d1a0 /* "shopbrd" */, shopMenu().townBlock).address;
-        w.perBrdTexture = CTextureManager_GetTexture2(TexManager, 0x29d1a8 /* "perbrd" */, shopMenu().townBlock);
-        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, 0x29d1b0 /* "wepicon" */, shopMenu().townBlock);
-        w.itemIconTexture = CTextureManager_GetTexture2(TexManager, 0x29d1b8 /* "itemicon" */, shopMenu().townBlock);
+        w.shopTexture = CTextureManager_GetTexture2(TexManager, "shopbrd", shopMenu().townBlock).address;
+        w.perBrdTexture = CTextureManager_GetTexture2(TexManager, "perbrd", shopMenu().townBlock);
+        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, "wepicon", shopMenu().townBlock);
+        w.itemIconTexture = CTextureManager_GetTexture2(TexManager, "itemicon", shopMenu().townBlock);
         shopMenu().texturesLoaded = 1;
-        int packFile = GetPackFile2(readBGFile->data, 0x29d1c8 /* "itemshop.bin" */, 0);
-        int packFile2 = GetPackFile2(readBGFile->data, 0x29d1d8 /* "shopman.bin" */, 0);
+        int packFile = GetPackFile2(readBGFile->data, "itemshop.bin", 0);
+        int packFile2 = GetPackFile2(readBGFile->data, "shopman.bin", 0);
         InitMenuMesSet(2, packFile);
         ClsMes_SetBuff(CommonMenuMes3, packFile2);
     }
@@ -588,7 +588,7 @@ namespace dc::game
         w.shopParty = CSaveData_GetDngStatus(w.saveDataPtr);
         shopMenu().language = GetMenuLangFlag();
         StartReadBG();
-        CDataAlloc2_1_Alloc(ShopCashBuffer, (LoadFileBGMenuData(0x29d150 /* "itemshop.pak" */, menuCalcBufAlignment) >> 4) + 258);
+        CDataAlloc2_1_Alloc(ShopCashBuffer, (LoadFileBGMenuData("itemshop.pak", menuCalcBufAlignment) >> 4) + 258);
         shopMenu().shopId = shopId;
         shopMenu().initArg = initArg;
         shopMenu().townBlock = *a0;
@@ -605,7 +605,7 @@ namespace dc::game
         shopMenu().half174 = 0;
         shopMenu().phaseFrames = 0;
         shopMenu().phase = 1;
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29d160 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         CMenuItemStep_CheckItemVolume(ItemVolumeStep);
         shopDataMove().half02 = -1;
         shopDataMove().destSlot = -1;
@@ -928,7 +928,7 @@ namespace dc::game
                     Pointer<CDngStatusData> shopParty = w.shopParty;
                     items = shopParty->items[item];
                     chargeShopKeyFrame->iconData[0] = shopParty->itemCounts[item];
-                    printf(0x29d230 /* "charge vol = %d\n" */, chargeShopKeyFrame->iconData[0]);
+                    printf("charge vol = %d\n", chargeShopKeyFrame->iconData[0]);
                     shopParty->items[item] = -1;
                     shopParty->itemCounts[item] = 0;
                     break;
@@ -1210,7 +1210,7 @@ namespace dc::game
             commonMenuMes2().textVars[0] = textVars;
         if (mesId < 501)
             mesId = 0;
-        printf(0x29d248 /* "msgno = %d\n" */, mesId);
+        printf("msgno = %d\n", mesId);
         commonMenuMes2().mesId = -1;
         ClsMes_MakeMesWin(CommonMenuMes2, mesId);
         return flag;
@@ -1447,7 +1447,7 @@ namespace dc::game
         World &w = world();
         int i = 0;
         Float word = asFloat(buyMoneyCheckTable().word08);
-        copyBytes(values, 0x2927a0 /* "d" */, 8);
+        copyBytes(values, "d", 8);
         values[2] = word;
         Pointer<ItemPack> shopParty = AddressOf(w.shopParty, packSize).as<ItemPack>();
         for (int item = 0; turn(item < 100); item++)
@@ -3030,13 +3030,13 @@ namespace dc::game
         shopCashBuffer2().size = buffer2Size;
         shopCashBuffer2().used = 0;
         CCharacter_Initialize(MenuCharaFrame);
-        CCharacter_LoadPackData2(MenuCharaFrame, data, 0x29d210 /* "info.cfg" */, ShopCashBuffer2, ShopCashBuffer2, 0);
+        CCharacter_LoadPackData2(MenuCharaFrame, data, "info.cfg", ShopCashBuffer2, ShopCashBuffer2, 0);
         copyBytes(position, 0x292740, 16);
         CCharacter_SetPosition(MenuCharaFrame, position);
         ShopPolySetInit(a0, shopId);
         if (!menuCharaFrame().rootFrame)
         {
-            printf(0x29d220 /* "Frame is NULL\n" */);
+            printf("Frame is NULL\n");
             return 0;
         }
         shopMenu().keeperMotion = 3;
@@ -3375,8 +3375,8 @@ namespace dc::game
         Pointer<uint8_t> bytes2(frame + 0xd0);
         copyBlock(values, 0x292850, 144, 16);
         strcpy(bytes, values[shopId + a0 * 18]);
-        strcat(bytes, 0x29d2d8 /* "a.pac" */);
-        int i = 0x2928e0 /* "commenu/shopchara/" */;
+        strcat(bytes, "a.pac");
+        int i = Address("commenu/shopchara/").address;
         int i2 = bytes2.address;
         int i3 = 4;
         for (;; loopTurned())
@@ -3413,7 +3413,7 @@ namespace dc::game
             if (i3 <= 0)
             {
                 strcpy(a2, values[shopId + a0 * 18]);
-                strcat(a2, 0x29d368 /* "01.img" */);
+                strcat(a2, "01.img");
                 return;
             }
         }

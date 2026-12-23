@@ -43,7 +43,7 @@ namespace dc::game
             return;
         int dungeon = w.dunStatus->dungeon + 1;
         strcpy(file, GetMenuTextureDir());
-        strcat(file, 0x29e1b8 /* "d0%do.img" */);
+        strcat(file, "d0%do.img");
         sprintf(file, file, dungeon);
         LoadFile(file, w.readBuffer, value);
         int readBuffer = w.readBuffer;
@@ -56,7 +56,7 @@ namespace dc::game
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         CGamePad_MenuModeOn(GamePad, 120);
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
-        copyBytes(name2, 0x2a20e8 /* "d0%do" */, 8);
+        copyBytes(name2, "d0%do", 8);
         sprintf(name2, name2, dungeon, 5);
         w.escapeTexture = CTextureManager_GetTexture2(TexManager, name2, -1).address;
         w.monsterNameMes = name;

@@ -158,7 +158,7 @@ namespace dc::game
         StartReadBG();
         int btEscapeData = BtCashBuffer->base + (BtCashBuffer->used << 4);
         w.btEscapeData = btEscapeData;
-        LoadFileBG(0x29c730 /* "dun/effect/escape.chr" */, btEscapeData, size);
+        LoadFileBG("dun/effect/escape.chr", btEscapeData, size);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         SndSPSeLoadBG(8, BtCashBuffer->base + (BtCashBuffer->used << 4), size);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
@@ -201,7 +201,7 @@ namespace dc::game
             return 0;
         if (!SndSPSeSyncBG() && !ReadBGSync())
         {
-            CCharacter_LoadPackData23(EscapeEffect, w.btEscapeData, 0x29c6f8 /* "info.cfg" */, BtCashBuffer, 28, BtCashBuffer, 0);
+            CCharacter_LoadPackData23(EscapeEffect, w.btEscapeData, "info.cfg", BtCashBuffer, 28, BtCashBuffer, 0);
             escapeEffect().motionNo = 0;
             escapeEffect().motionFlags = 6;
             escapeEffect().motionOverride = -1.0f;
@@ -309,7 +309,7 @@ namespace dc::game
             {
                 SetTempTexture(28, w.btPickupImage);
                 w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0).address;
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x29c728 /* "item" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, "item");
                 CFrame_SetReference(w.btItemModel, frame2);
                 CFrame_SetPosition2(w.btItemModel, 0.0f, 0.0f, 0.0f);
                 CFrame_SetRotation(w.btItemModel, 0.0f, 0.0f, 0.0f);
@@ -417,9 +417,9 @@ namespace dc::game
         case 0:
             if (!SndSPSeSyncBG() && !ReadBGSync())
             {
-                CCharacter_LoadPackData(CharaMain, w.btPickupPack, 0x29c670 /* "base2.cfg" */, BtCashBuffer, BtCashBuffer);
+                CCharacter_LoadPackData(CharaMain, w.btPickupPack, "base2.cfg", BtCashBuffer, BtCashBuffer);
                 btActStatus().shadowOn = 0;
-                CCharacter_LoadPackData23(g_shortAtraEffect, w.btAtraShortEffect, 0x29c6f8 /* "info.cfg" */, BtCashBuffer, 28, BtCashBuffer, 0);
+                CCharacter_LoadPackData23(g_shortAtraEffect, w.btAtraShortEffect, "info.cfg", BtCashBuffer, 28, BtCashBuffer, 0);
                 SetMIniMapStatus(0);
                 w.dunLockOn = -1;
                 w.dunLampState = 1;
@@ -540,7 +540,7 @@ namespace dc::game
         {
         case 2:
         {
-            setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, "cam", "int");
             if (itemOpenSmallFx().motionFrame > 19.0f && itemOpenSmallFx().motionFrame < 20.4f)
             {
                 SndSePlay(207, -1, 0);
@@ -566,7 +566,7 @@ namespace dc::game
         }
         case 3:
         {
-            setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, "cam", "int");
             if (!CGamePad_Down(GamePad, 96))
                 return 0;
             btActStatus().shadowOn = 1;
@@ -625,7 +625,7 @@ namespace dc::game
                 SndSPSeSyncBG();
                 SetTempTexture(28, w.btPickupImage);
                 w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0).address;
-                CCharacter_LoadPackData(CharaMain, w.btPickupPack, 0x29c670 /* "base2.cfg" */, BtCashBuffer, BtCashBuffer);
+                CCharacter_LoadPackData(CharaMain, w.btPickupPack, "base2.cfg", BtCashBuffer, BtCashBuffer);
                 btActStatus().shadowOn = 0;
                 w.btBoxStep++;
             }
@@ -708,16 +708,16 @@ namespace dc::game
         if (!*(ComItemInfo + (unit * 4 + 2172)).as<uint32_t>())
             unit = 102;
         int createAttachVolume2 = createAttachVolume(unit, chara2);
-        printf(0x29c690 /* "get attach vol = %d\n" */, createAttachVolume2);
+        printf("get attach vol = %d\n", createAttachVolume2);
         w.btItem = unit;
         w.btItemCount = createAttachVolume2;
-        strcpy(path, 0x29c6b0 /* "dun/item/main_data/" */);
+        strcpy(path, "dun/item/main_data/");
         strcat(path, *(ComItemInfo + (unit * 4 + 2172)).as<uint32_t>());
         strcpy(path2, path);
-        strcat(path, 0x29c6c8 /* ".mds" */);
-        strcat(path2, 0x29c6d0 /* ".img" */);
-        printf(0x29c6d8 /* "[%d]%s\n" */, unit, path);
-        printf(0x29c6d8 /* "[%d]%s\n" */, unit, path2);
+        strcat(path, ".mds");
+        strcat(path2, ".img");
+        printf("[%d]%s\n", unit, path);
+        printf("[%d]%s\n", unit, path2);
         btCashBuffer().base = w.readBuffer;
         btCashBuffer().size = 280000;
         btCashBuffer().used = 0;
@@ -762,11 +762,11 @@ namespace dc::game
         StartReadBG();
         int btPickupPack = btCashBuffer().base + (btCashBuffer().used << 4);
         w.btPickupPack = btPickupPack;
-        LoadFileBG(0x29c5b0 /* "dun/mainchara/c01d_ex00.chr" */, btPickupPack, size);
+        LoadFileBG("dun/mainchara/c01d_ex00.chr", btPickupPack, size);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         int btAtraShortEffect = btCashBuffer().base + (btCashBuffer().used << 4);
         w.btAtraShortEffect = btAtraShortEffect;
-        LoadFileBG(0x29c6e0 /* "dun/effect/saget.chr" */, btAtraShortEffect, size);
+        LoadFileBG("dun/effect/saget.chr", btAtraShortEffect, size);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         SndSPSeLoadBG(1, btCashBuffer().base + (btCashBuffer().used << 4), size);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
@@ -801,7 +801,7 @@ namespace dc::game
         {
         case 2:
         {
-            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, "cam", "int");
             if (itemOpenBigFx().motionFrame > 14.0f && itemOpenBigFx().motionFrame < 15.0f)
             {
                 SndSePlay(206, -1, 0);
@@ -823,7 +823,7 @@ namespace dc::game
             return 0;
         }
         case 3:
-            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, "cam", "int");
             if (!CGamePad_Down(GamePad, 96))
                 return 0;
             btActStatus().shadowOn = 1;
@@ -873,7 +873,7 @@ namespace dc::game
             {
                 SetTempTexture(28, w.btPickupImage);
                 w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0).address;
-                CCharacter_LoadPackData(CharaMain, w.btPickupPack, 0x29c670 /* "base2.cfg" */, BtCashBuffer, BtCashBuffer);
+                CCharacter_LoadPackData(CharaMain, w.btPickupPack, "base2.cfg", BtCashBuffer, BtCashBuffer);
                 btActStatus().shadowOn = 0;
                 w.btBoxStep++;
             }
@@ -1029,7 +1029,7 @@ namespace dc::game
         Pointer<char> file2(frame + 0x150);
         Pointer<FileSize> fileSize(frame + 0x19c);
         World &w = world();
-        printf(0x29c518 /* "%d -> %d\n" */, w.dunStatus->chara, chara2);
+        printf("%d -> %d\n", w.dunStatus->chara, chara2);
         if (chara2 == w.dunStatus->chara && !weapon)
             return;
         w.dunStatus->chara = chara2;
@@ -1040,28 +1040,28 @@ namespace dc::game
         BtGetWeaponNamePath3(text, file, defWeapon_4[chara2]);
         BtGetWeaponNamePath3(text2, file, defWeapon_4[chara2] + 1);
         BtGetWeaponNamePath3(text3, file, w.dunStatus->charaWeapons[chara2].weapons[w.dunStatus->weaponSlots[chara2]].weaponId);
-        sprintf(file, 0x29c530 /* "commenu/weapon/%s" */, text);
+        sprintf(file, "commenu/weapon/%s", text);
         LoadFile(file, readBuffer, fileSize);
         int readBuffer2 = readBuffer + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
-        sprintf(file, 0x29c530 /* "commenu/weapon/%s" */, text2);
+        sprintf(file, "commenu/weapon/%s", text2);
         LoadFile(file, readBuffer2, 0);
         int readBuffer3 = readBuffer2 + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
-        sprintf(file, 0x29c530 /* "commenu/weapon/%s" */, text3);
+        sprintf(file, "commenu/weapon/%s", text3);
         LoadFile(file, readBuffer3, 0);
         wait_now_loading_vsync();
         LoadChara2(chara2, 0, w.readBuffer, readBuffer, readBuffer2, readBuffer3);
         SetWeaponAttachStatus(w.nowWeaponHave);
         Pointer<BtShotEffect> main_EffectPtr = Get_Main_EffectPtr(chara2, w.nowWeaponHave->element);
-        sprintf(file2, 0x29c550 /* "dun/mainchara/wep_eff/%s.chr" */, main_EffectPtr);
-        printf(0x29c570 /* "[%d] %s\n" */, chara2, file2);
+        sprintf(file2, "dun/mainchara/wep_eff/%s.chr", main_EffectPtr);
+        printf("[%d] %s\n", chara2, file2);
         LoadFile(file2, w.readBuffer, fileSize);
         wait_now_loading_vsync();
-        printf(0x29c580 /* "fsize = %d\n" */, fileSize->size);
+        printf("fsize = %d\n", fileSize->size);
         MainChara_Effect(main_EffectPtr, w.readBuffer, 0);
-        CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, 0x29c590 /* "dcol0" */, 0x29c598 /* "dcol1" */);
+        CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, "dcol0", "dcol1");
         SetWeaponColor();
         SndVoiceLoad(w.dunStatus->chara);
-        LoadFileMenuData(0x29c5a0 /* "itemlst.img" */, w.readBuffer);
+        LoadFileMenuData("itemlst.img", w.readBuffer);
         wait_now_loading_vsync();
         SetTempTexture(40, w.readBuffer);
         w.btItemIconLoaded = 1;
@@ -1077,7 +1077,7 @@ namespace dc::game
     DC_FUNCTION(0x1d13a0, "LoadActiveItemIcon__Fv", void, LoadActiveItemIcon, ())
     {
         World &w = world();
-        LoadFileMenuData(0x29c5a0 /* "itemlst.img" */, w.readBuffer);
+        LoadFileMenuData("itemlst.img", w.readBuffer);
         wait_now_loading_vsync();
         SetTempTexture(40, w.readBuffer);
         w.btItemIconLoaded = 1;

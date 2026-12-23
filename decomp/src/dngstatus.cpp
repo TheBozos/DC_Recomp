@@ -199,7 +199,7 @@ namespace dc::game
     {
         if (eventFlag >= 0 || eventFlag < 51)
             return self->eventFlags[eventFlag];
-        printf(0x29bd90 /* "err flag\n" */, eventFlag);
+        printf("err flag\n", eventFlag);
         return 0;
     }
 
@@ -225,7 +225,7 @@ namespace dc::game
         copyBytes(AddressOf(dngStatusInitFrame, firstWeapons[0]), 0x26b550, 16);
         *AddressOf(dngStatusInitFrame, firstWeapons[4]).as<uint64_t>() = chara;
         uint64_t chara2 = charaStatusInit6().chara45;
-        copyBytes(AddressOf(dngStatusInitFrame, startHp[0]), 0x26b570 /* "F" */, 16);
+        copyBytes(AddressOf(dngStatusInitFrame, startHp[0]), "F", 16);
         *AddressOf(dngStatusInitFrame, startHp[4]).as<uint64_t>() = chara2;
         uint64_t chara3 = charaStatusInit4348().chara45;
         copyBytes(AddressOf(dngStatusInitFrame, startDefense[0]), 0x26b590, 16);
@@ -424,7 +424,7 @@ namespace dc::game
     // fits).
     DC_FUNCTION(0x1be060, "GetItem__14CDngStatusDataFii", int, CDngStatusData_GetItem, (Pointer<CDngStatusData> self, int items, int btItemCount))
     {
-        printf(0x29bda0 /* "GetITEM No === %d\n" */, items, btItemCount);
+        printf("GetITEM No === %d\n", items, btItemCount);
         if (items >= 132 && items < 257)
         {
             int item;
@@ -497,7 +497,7 @@ namespace dc::game
         }
         if (items >= 257)
         {
-            printf(0x29bdc0 /* "get weapon!! %d\n" */, items);
+            printf("get weapon!! %d\n", items);
             int charaWeapon = int8_t(ItemPutListTbl12[items * 76 + 750]);
             int weapon = 0;
             for (;;)
@@ -814,7 +814,7 @@ namespace dc::game
     // AtraChipGet).
     DC_FUNCTION(0x1b7470, "getAtraToSaveData__FiiP9CSaveDataii", void, getAtraToSaveData, (int btAtraShortMes, int atlaNo, Pointer<CSaveData> saveData, int chara2, int floor2))
     {
-        printf(0x29bc70 /* "GET ATRA [%d] !!\n" */, btAtraShortMes, saveData, chara2, floor2);
+        printf("GET ATRA [%d] !!\n", btAtraShortMes, saveData, chara2, floor2);
         if (btAtraShortMes < 40)
             CSaveData_AtraPartsGet(saveData, chara2, btAtraShortMes);
         else
@@ -1229,13 +1229,13 @@ namespace dc::game
             if (transWepNo >= 363)
                 firstWeapon = 5;
         }
-        strcpy(a0, 0x29bbe0 /* "dun/item/main_wep/" */);
+        strcpy(a0, "dun/item/main_wep/");
         strcat(a0, makeWeaponNameFrame->namePrefixes[firstWeapon]);
         int firstWeapons = transWepNo - makeWeaponNameFrame->firstWeapons[firstWeapon];
         if (firstWeapons < 10)
-            sprintf(bytes, 0x29bbf8 /* "0%d" */, firstWeapons);
+            sprintf(bytes, "0%d", firstWeapons);
         else
-            sprintf(bytes, 0x29bc00 /* "%2d" */, firstWeapons);
+            sprintf(bytes, "%2d", firstWeapons);
         strcat(a0, bytes);
     }
 
@@ -1249,14 +1249,14 @@ namespace dc::game
         {
             if (!*(ComItemInfo + (transWepNo * 4 + 2172)).as<uint32_t>())
                 transWepNo = 145;
-            strcpy(a0, 0x29bc10 /* "dun/item/main_data/" */);
+            strcpy(a0, "dun/item/main_data/");
             strcat(a0, *(ComItemInfo + (transWepNo * 4 + 2172)).as<uint32_t>());
         }
         strcpy(a1, a0);
-        strcat(a0, 0x29bb38 /* ".mds" */);
-        strcat(a1, 0x29bc28 /* ".img" */);
-        printf(0x29bc30 /* "mds = %s\n" */, a0);
-        printf(0x29bc40 /* "img = %s\n" */, a1);
+        strcat(a0, ".mds");
+        strcat(a1, ".img");
+        printf("mds = %s\n", a0);
+        printf("img = %s\n", a1);
     }
 
     // BtGetWeaponNamePath2(char *, char *, int, int): it calls strcpy, sprintf, strcat.
@@ -1272,13 +1272,13 @@ namespace dc::game
         strcpy(nameWepBuff_mds, pathPrefixes);
         strcpy(nameWepBuff_img, pathPrefixes);
         if (kind < 10)
-            sprintf(bytes, 0x29bbf8 /* "0%d" */, kind);
+            sprintf(bytes, "0%d", kind);
         else
-            sprintf(bytes, 0x29bc00 /* "%2d" */, kind);
+            sprintf(bytes, "%2d", kind);
         strcat(nameWepBuff_mds, bytes);
-        strcat(nameWepBuff_mds, 0x29bc50 /* ".chr" */);
+        strcat(nameWepBuff_mds, ".chr");
         strcat(nameWepBuff_img, bytes);
-        strcat(nameWepBuff_img, 0x29bc58 /* ".cfg" */);
+        strcat(nameWepBuff_img, ".cfg");
         strcpy(a0, nameWepBuff_mds);
         return strcpy(a1, nameWepBuff_img);
     }
@@ -1293,7 +1293,7 @@ namespace dc::game
             return;
         int owner = weaponData->owner;
         int n = item - defWeapon_2[owner];
-        printf(0x29bc60 /* "offset %d\n" */, n, item);
+        printf("offset %d\n", n, item);
         BtGetWeaponNamePath2(a0, a1, owner, n);
     }
 
@@ -1359,7 +1359,7 @@ namespace dc::game
         int packFile2 = GetPackFile2(readBuffer, a1, packFile);
         if (!packFile2)
         {
-            printf(0x29bb90 /* "Model NotFound!!%s\n" */, a1);
+            printf("Model NotFound!!%s\n", a1);
             game_exit2(-1);
         }
         return LoadCollisionFile2(packFile2, dataAlloc);

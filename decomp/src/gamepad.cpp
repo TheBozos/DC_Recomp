@@ -897,7 +897,7 @@ namespace dc::game
         }
         *movie_count = 1;
         int n = *DBuffID;
-        printf(0x298e08 /* "%d %d %d\n" */, *image_num, n, *VSyncField);
+        printf("%d %d %d\n", *image_num, n, *VSyncField);
         int n2 = *movie_count;
         int i = n2 & 1;
         if (n2 < 0 && i)
@@ -905,10 +905,10 @@ namespace dc::game
         int sceOpen2 = 0;
         if (i)
         {
-            strcpy(bytes2, 0x298e20 /* "host0:y:/ps2/capture/" */);
+            strcpy(bytes2, "host0:y:/ps2/capture/");
             n2 = *image_num;
             *image_num = n2 + 1;
-            sprintf(bytes, 0x298e38 /* "%si%5d.tga" */, bytes2, n2);
+            sprintf(bytes, "%si%5d.tga", bytes2, n2);
             bytes2 = bytes.as<uint8_t>();
             for (;;)
             {

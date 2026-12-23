@@ -290,10 +290,10 @@ namespace dc::game
         ClearGateKeyStack();
         CTextureManager_Initialize(TexManager, 16352);
         LoadBaseTexture();
-        LoadFileMenuData(0x1dc2d78 /* "itempack.img" */, w.readBuffer);
+        LoadFileMenuData("itempack.img", w.readBuffer);
         wait_now_loading_vsync();
         CTextureManager_EnterIMGFile(TexManager, w.readBuffer, -1, 0, 0);
-        LoadFileMenuData(0x1dc2d88 /* "stayframe.img" */, w.readBuffer);
+        LoadFileMenuData("stayframe.img", w.readBuffer);
         wait_now_loading_vsync();
         CTextureManager_EnterFixTextureZ(TexManager, w.readBuffer);
         CMainItemModel_Initialize(g_mainItemModel);
@@ -468,7 +468,7 @@ namespace dc::game
         btEventMes1().endCursor = 1;
         btEventMes1().glyphBuf = MesWinTexBuff_02.as<char>();
         int readBuffer = btMesBuffer().base + (btMesBuffer().used << 4);
-        sprintf(file, 0x1dc2da0 /* "dun/message/ww_mes/dunmsd00_%d.mes" */, w.languageCode);
+        sprintf(file, "dun/message/ww_mes/dunmsd00_%d.mes", w.languageCode);
         LoadFile(file, readBuffer, fileSize);
         wait_now_loading_vsync();
         ClsMes_SetBuff(DngMes1, readBuffer);
@@ -478,14 +478,14 @@ namespace dc::game
         CDataAlloc2_1_Alloc(BtMesBuffer, (((fileSize->size >> 6) + 1) << 6) >> 4);
         CDataAlloc2_1_Align64(BtMesBuffer);
         readBuffer = btMesBuffer().base + (btMesBuffer().used << 4);
-        sprintf(file, 0x1dc2dd0 /* "dun/message/ww_mes/font18_%d.mes" */, w.languageCode);
+        sprintf(file, "dun/message/ww_mes/font18_%d.mes", w.languageCode);
         LoadFile(file, readBuffer, fileSize);
         wait_now_loading_vsync();
         ClsMes_SetBuff(BtEventMes1, readBuffer);
         CDataAlloc2_1_Alloc(BtMesBuffer, (((fileSize->size >> 6) + 1) << 6) >> 4);
         CDataAlloc2_1_Align64(BtMesBuffer);
         readBuffer = btMesBuffer().base + (btMesBuffer().used << 4);
-        LoadFile(0x1dc2e00 /* "meswin/system14e.bin" */, readBuffer, fileSize);
+        LoadFile("meswin/system14e.bin", readBuffer, fileSize);
         wait_now_loading_vsync();
         CDataAlloc2_1_Alloc(BtMesBuffer, (fileSize->size >> 4) + 1);
         ClsMes_SetBuff_system(DngMes1, w.systemMesEntry);
@@ -596,18 +596,18 @@ namespace dc::game
         w.dunExitFloor = 0;
         w.dunExitDungeon = 0;
         w.dunClearedWord[0] = 0;
-        w.dunWepReadyTexture = CTextureManager_GetTexture2(TexManager, 0x1dc2e18 /* "wepready" */, -1).address;
-        w.dunStayFrameTexture = CTextureManager_GetTexture2(TexManager, 0x1dc2e28 /* "stayframe" */, -1).address;
-        w.dunShadowBufTexture = CTextureManager_GetTexture2(TexManager, 0x1dc2e38 /* "shadow_buf" */, -1).address;
-        sprintf(name, 0x1dc2e48 /* "gatekey0%d" */, w.dunNumber + 1);
+        w.dunWepReadyTexture = CTextureManager_GetTexture2(TexManager, "wepready", -1).address;
+        w.dunStayFrameTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
+        w.dunShadowBufTexture = CTextureManager_GetTexture2(TexManager, "shadow_buf", -1).address;
+        sprintf(name, "gatekey0%d", w.dunNumber + 1);
         w.dunFreeMapTexture = CTextureManager_GetTexture2(TexManager, name, -1).address;
         if (!w.dunFreeMapTexture)
-            printf(0x1dc2e58 /* "******** ERR\n" */);
+            printf("******** ERR\n");
         BtMapJumpCashClear();
         w.nowDngMap->viewLevel = 4.0f;
         CDngStatusData_SetNowFloor(w.dunStatus, 0);
         w.dunStatus->lastFloor = -1;
-        dbgMsg().texName = 0x1dc2e68 /* "dbgwork" */;
+        dbgMsg().texName = Address("dbgwork").address;
         dbgMsg().x = 32;
         dbgMsg().y = 80;
         dbgMsg().boxW = 256;
@@ -844,7 +844,7 @@ namespace dc::game
             CTextureManager_ReloadTexture(TexManager, 0, 13);
             MGGetFBuffTex(gsTex0Reg);
             *intRect = {0, 0, 640, 224};
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dc2e98 /* "water" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "water", -1);
             gsTex0Reg2->value = texture->tex0;
             MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
             sceVu0CopyVector(player, world().dunMainChara + 544);
@@ -1212,7 +1212,7 @@ namespace dc::game
             if (world().dunPlayStarted)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 7);
-                set2DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x1dc2ea0 /* "pause" */, -1), Rect(256, 204, 128, 40), 0, 0);
+                set2DSprite2(0, CTextureManager_GetTexture2(TexManager, "pause", -1), Rect(256, 204, 128, 40), 0, 0);
             }
             setbilinear(1);
         }
@@ -1313,7 +1313,7 @@ namespace dc::game
         if (!world().dunMenuOpen)
             return;
         CTextureManager_ReloadTexture(TexManager, 0, 23);
-        MGMoveFrameBuffImage(AddressOf(CTextureManager_GetTexture2(TexManager, 0x1dc2ea8 /* "frame_image" */, -1), tex0), 0, 0, 0);
+        MGMoveFrameBuffImage(AddressOf(CTextureManager_GetTexture2(TexManager, "frame_image", -1), tex0), 0, 0, 0);
     }
 
     // int LoadStartLogo(int n): the floor's start logo n (of 7): its file's name from the first table (0x1DC2900)
@@ -1371,50 +1371,50 @@ namespace dc::game
         frameAttributes->renderBit = 0;
         w.dunStatus->chara = 0;
         BtGetWeaponNamePath3(text, text2, w.dunStatus->charaWeapons[0].weapons[w.dunStatus->weaponSlots[0]].weaponId);
-        printf(0x1dc31b8 /* "[%d] %s\n" */, w.dunStatus->charaWeapons[0].weapons[w.dunStatus->weaponSlots[0]].weaponId, text);
-        strcpy(file, 0x1dc31d0 /* "commenu/weapon/" */);
+        printf("[%d] %s\n", w.dunStatus->charaWeapons[0].weapons[w.dunStatus->weaponSlots[0]].weaponId, text);
+        strcpy(file, "commenu/weapon/");
         strcat(file, text);
-        LoadFile(0x1dc31e0 /* "dun/mainchara/c01d.chr" */, w.readBuffer, fileSize);
+        LoadFile("dun/mainchara/c01d.chr", w.readBuffer, fileSize);
         int readBuffer = w.readBuffer + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
-        LoadFile(0x1dc3200 /* "commenu/weapon/c01w00.chr" */, readBuffer, fileSize2);
+        LoadFile("commenu/weapon/c01w00.chr", readBuffer, fileSize2);
         int readBuffer2 = readBuffer + ((uint32_t(((fileSize2->size >> 6) + 1) << 6) >> 2) << 2);
-        LoadFile(0x1dc3220 /* "commenu/weapon/c01w01.chr" */, readBuffer2, fileSize3);
+        LoadFile("commenu/weapon/c01w01.chr", readBuffer2, fileSize3);
         int readBuffer3 = readBuffer2 + ((uint32_t(((fileSize3->size >> 6) + 1) << 6) >> 2) << 2);
         LoadFile(file, readBuffer3, value);
         wait_now_loading_vsync();
         LoadChara2(w.dunStatus->chara, 1, w.readBuffer, readBuffer, readBuffer2, readBuffer3);
         CFrame_SetPosition2(w.dunMainChara, 200.0f, 0.0f, 150.0f);
         Pointer<BtShotEffect> main_EffectPtr = Get_Main_EffectPtr(w.dunStatus->chara, 0);
-        LoadFile(0x1dc3240 /* "dun/mainchara/wep_eff/c01_fuusya.chr" */, w.readBuffer, 0);
+        LoadFile("dun/mainchara/wep_eff/c01_fuusya.chr", w.readBuffer, 0);
         wait_now_loading_vsync();
         MainChara_Effect(main_EffectPtr, w.readBuffer, 0);
         if (SndVoiceLoad(0))
-            printf(0x1dc3268 /* "voice err \n" */);
+            printf("voice err \n");
         else
-            printf(0x1dc3278 /* "snd load\n" */);
-        LoadFile(0x1dc3290 /* "dun/pack/maindat.pac" */, w.readBuffer, 0);
+            printf("snd load\n");
+        LoadFile("dun/pack/maindat.pac", w.readBuffer, 0);
         wait_now_loading_vsync();
-        w.dunLockOnFrame = LoadMDSFilePack(w.readBuffer, 0x1dc32b0 /* "dun/etc/cursor.mds" */, MainModelBuffer);
-        w.dunBombLockModel = LoadMDSFilePack(w.readBuffer, 0x1dc32d0 /* "dun/etc/bomblock.mds" */, MainModelBuffer);
-        w.dunBicModel = LoadMDSFilePack(w.readBuffer, 0x1dc32f0 /* "dun/etc/bic.mds" */, MainModelBuffer);
+        w.dunLockOnFrame = LoadMDSFilePack(w.readBuffer, "dun/etc/cursor.mds", MainModelBuffer);
+        w.dunBombLockModel = LoadMDSFilePack(w.readBuffer, "dun/etc/bomblock.mds", MainModelBuffer);
+        w.dunBicModel = LoadMDSFilePack(w.readBuffer, "dun/etc/bic.mds", MainModelBuffer);
         CFrame_SetScale2(w.dunBicModel, 0.7f, 0.7f, 0.7f);
-        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x1dc3300 /* "dun/etc/atr.mds" */, MainModelBuffer);
+        int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, "dun/etc/atr.mds", MainModelBuffer);
         w.nowDngMap->atlaBallModel = loadMDSFilePack;
-        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x1dc30c0 /* "dun/etc/atrcol.mds" */, MainModelBuffer);
+        int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, "dun/etc/atrcol.mds", MainModelBuffer);
         w.nowDngMap->atlaBallCollision = Pointer<CFrame>(loadCollisionFilePack);
         CFrame_SetAttr(w.nowDngMap->atlaBallModel, frameAttributes, 1, 0);
-        CCharacter_LoadPackData23(NewChangeFx, GetPackFile2(w.readBuffer, 0x1dc3310 /* "ceffe_s.chr" */, 0), 0x1dc3320 /* "info.cfg" */, MainModelBuffer, 11, MainModelBuffer, 0);
-        CMotionModel_LoadPack(g_itemOpenSmallFx, w.readBuffer, 0x1dc3330 /* "igetfx" */, MainModelBuffer, MotionData, itemOpenSmallFx_info, 0);
-        CMotionModel_LoadPack(g_itemOpenBigFx, w.readBuffer, 0x1dc3338 /* "igetfxb" */, MainModelBuffer, MotionData, itemOpenBigFx_info, 0);
-        CCharacter_LoadPackData23(Water_Splash, GetPackFile2(w.readBuffer, 0x1dc3340 /* "water_sp.chr" */, 0), 0x1dc3320 /* "info.cfg" */, MainModelBuffer, 6, MainModelBuffer, 0);
-        int packFile2 = GetPackFile2(w.readBuffer, 0x1dc3350 /* "trap01.chr" */, 0);
+        CCharacter_LoadPackData23(NewChangeFx, GetPackFile2(w.readBuffer, "ceffe_s.chr", 0), "info.cfg", MainModelBuffer, 11, MainModelBuffer, 0);
+        CMotionModel_LoadPack(g_itemOpenSmallFx, w.readBuffer, "igetfx", MainModelBuffer, MotionData, itemOpenSmallFx_info, 0);
+        CMotionModel_LoadPack(g_itemOpenBigFx, w.readBuffer, "igetfxb", MainModelBuffer, MotionData, itemOpenBigFx_info, 0);
+        CCharacter_LoadPackData23(Water_Splash, GetPackFile2(w.readBuffer, "water_sp.chr", 0), "info.cfg", MainModelBuffer, 6, MainModelBuffer, 0);
+        int packFile2 = GetPackFile2(w.readBuffer, "trap01.chr", 0);
         CCharacter_InitializeTexAnime(Trap_Circle, Trap_Circle_TexAnim, 16);
-        CCharacter_LoadPackData23(Trap_Circle, packFile2, 0x1dc3320 /* "info.cfg" */, MainModelBuffer, 71, MainModelBuffer, 0);
+        CCharacter_LoadPackData23(Trap_Circle, packFile2, "info.cfg", MainModelBuffer, 71, MainModelBuffer, 0);
         CFrame_SetAttr(trapCircle().rootFrame, frameAttributes, 1, 64);
-        sprintf(packFile, 0x1dc3360 /* "kara0%d.mds" */, w.dunNumber + 1);
+        sprintf(packFile, "kara0%d.mds", w.dunNumber + 1);
         w.dunKaraModel = LoadMDSFile2(GetPackFile2(w.readBuffer, packFile, 0), MainModelBuffer, 0, 0, 0).address;
         masekiModelBuffer().used = 0;
-        LoadFile(0x1dc3370 /* "dun/effect/maseki_ex.chr" */, w.readBuffer, 0);
+        LoadFile("dun/effect/maseki_ex.chr", w.readBuffer, 0);
         wait_now_loading_vsync();
         CSHOT_EFFECT_Entry2(MasekiEffect, MyEntryEffect_Maseki00, w.readBuffer, 6, MasekiModelBuffer, 3);
         memcpy(0x1e654e0, MasekiEffect, 41312);
@@ -1468,7 +1468,7 @@ namespace dc::game
         light->m20 *= 0.2f;
         MGSetPLight(light, color);
         CTextureManager_ReloadTexture(TexManager, 0, 15);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dc2e38 /* "shadow_buf" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "shadow_buf", -1);
         MGBeginDrawShadow(int(texture->tex0));
         if (btActStatus().shadowOn && edEventInfo().npcDrawShadow && edEventInfo().npcDraw && btActStatus().charaOn)
             CCharacter_DrawShadow(CharaMain);
@@ -1817,8 +1817,8 @@ namespace dc::game
         Pointer<LoadBaseTextureFrame> loadBaseTextureFrame(frame + 0x0);
         Pointer<int> packFile(frame + 0x4cc);
         World &w = world();
-        sprintf(baseTexData().entries[2].name, 0x1dc2be0 /* "gatekey0%d.img" */, w.dunNumber + 1);
-        LoadFile(0x1dc2bf0 /* "dun/pack/teximg2.pac" */, w.readBuffer, 0);
+        sprintf(baseTexData().entries[2].name, "gatekey0%d.img", w.dunNumber + 1);
+        LoadFile("dun/pack/teximg2.pac", w.readBuffer, 0);
         wait_now_loading_vsync();
         int texture = 0;
         for (;;)
@@ -1840,7 +1840,7 @@ namespace dc::game
                     loadBaseTextureFrame->textures[texture].name = packFile2;
                 else
                 {
-                    printf(0x1dc2c10 /* "Error::Pack->FileNotFound [%d]%s!!\n" */, texture, name);
+                    printf("Error::Pack->FileNotFound [%d]%s!!\n", texture, name);
                     game_exit2(-1);
                 }
             }
@@ -1866,7 +1866,7 @@ namespace dc::game
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_EnterTextureFile(TexManager, texdata2);
         CTextureManager_LoadTextureBlock(TexManager, -1, world().readBuffer);
-        dunLoaderFont().texName = 0x1dc2e68 /* "dbgwork" */;
+        dunLoaderFont().texName = Address("dbgwork").address;
         dunLoaderFont().x = 32;
         dunLoaderFont().y = 16;
         dunLoaderFont().boxW = 256;

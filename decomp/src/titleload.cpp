@@ -66,15 +66,15 @@ namespace dc::game
             n = 1;
         }
         *vector = FVector{4.5f, 1.0f, 4.5f, 0.0f};
-        CFrame_ScaleBoundBox(CFrame_SearchFrame(OpChara[7].rootFrame, 0x1dddd28 /* "body" */), vector);
+        CFrame_ScaleBoundBox(CFrame_SearchFrame(OpChara[7].rootFrame, "body"), vector);
         InitDancerPos();
         wait_now_loading_vsync();
-        titleCloudSky().rootFrame = LoadMDSFile(GetPackFile2(w.readBuffer, 0x1dddd30 /* "01cloud.mds" */, 0), 2, 0).as<CFrame>();
+        titleCloudSky().rootFrame = LoadMDSFile(GetPackFile2(w.readBuffer, "01cloud.mds", 0), 2, 0).as<CFrame>();
         CCharacter_SetPosition3(Cloud, 0.0f, 50.0f, 20.0f);
         w.titleEffectBuffer = CDataAlloc2_1_Alloc(MapDataBuffer, 12800);
         CEffectGroup_Initialize(Smoke, w.titleEffectBuffer, 50);
         CEffectGroup_Clear(Smoke);
-        w.titleShadowModel = LoadMDSFile(GetPackFile2(w.readBuffer, 0x1dddd40 /* "ashikage.mds" */, 0), 2, 0).address;
+        w.titleShadowModel = LoadMDSFile(GetPackFile2(w.readBuffer, "ashikage.mds", 0), 2, 0).address;
     }
     DC_OVERLAY_WAITS(title, 0x1db5420);
     // void DrawShadow(float x, float height, float z): the ambient light (0x1DD6790's colour) darkened by 10 x the
@@ -118,34 +118,34 @@ namespace dc::game
             switch (dataLoad)
             {
             case 0:
-                LoadFile(0x1ddffb0 /* "rmdat/rmdat1.pak" */, w.readBuffer, 0);
+                LoadFile("rmdat/rmdat1.pak", w.readBuffer, 0);
                 break;
             case 1:
-                LoadFileBG(0x1ddffd0 /* "rmdat/rmdat2.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat2.pak", w.readBuffer, 0);
                 break;
             case 2:
-                LoadFileBG(0x1ddfff0 /* "rmdat/rmdat3.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat3.pak", w.readBuffer, 0);
                 break;
             case 3:
-                LoadFileBG(0x1de0010 /* "rmdat/rmdat4.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat4.pak", w.readBuffer, 0);
                 break;
             case 4:
-                LoadFileBG(0x1de0030 /* "rmdat/rmdat5.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat5.pak", w.readBuffer, 0);
                 break;
             case 5:
-                LoadFileBG(0x1de0050 /* "rmdat/rmdat6.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat6.pak", w.readBuffer, 0);
                 break;
             case 6:
-                LoadFileBG(0x1de0070 /* "rmdat/rmdat7.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat7.pak", w.readBuffer, 0);
                 break;
             case 7:
-                LoadFileBG(0x1de0090 /* "rmdat/rmdat8.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat8.pak", w.readBuffer, 0);
                 break;
             case 8:
-                LoadFileBG(0x1de00b0 /* "rmdat/rmdat9.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/rmdat9.pak", w.readBuffer, 0);
                 break;
             default:
-                LoadFileBG(0x1de00d0 /* "rmdat/title.pak" */, w.readBuffer, 0);
+                LoadFileBG("rmdat/title.pak", w.readBuffer, 0);
                 break;
             }
         }
@@ -205,7 +205,7 @@ namespace dc::game
         Frame<0x50> frame;
         Pointer<uint32_t> values(frame + 0x10);
         copyBlock(values, 0x1ddba70, 60, 16);
-        values[9] = GetPackFile2(world().readBuffer, 0x1de0bc8 /* "title.img" */, 0);
+        values[9] = GetPackFile2(world().readBuffer, "title.img", 0);
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_LoadTextureBlock2(TexManager, -1, values);
     }
@@ -216,9 +216,9 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FMatrix> lWMatrix(frame + 0x40);
         CTextureManager_ReloadTexture(TexManager, 0, 6);
-        CFrame_GetLWMatrix(CFrame_SearchFrame(OpChara[2].rootFrame, 0x1dddf40 /* "eff93" */), lWMatrix);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(OpChara[2].rootFrame, "eff93"), lWMatrix);
         DrawShadow(lWMatrix->m30, lWMatrix->m31, lWMatrix->m32);
-        CFrame_GetLWMatrix(CFrame_SearchFrame(OpChara[2].rootFrame, 0x1dddf48 /* "eff99" */), lWMatrix);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(OpChara[2].rootFrame, "eff99"), lWMatrix);
         DrawShadow(lWMatrix->m30, lWMatrix->m31, lWMatrix->m32);
     }
 
@@ -254,7 +254,7 @@ namespace dc::game
             titleLightMatrix().m10 = 1.3f;
             MGSetPLight(light, lightcolor);
             CTextureManager_ReloadTexture(TexManager, 0, 23);
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0488 /* "shadow_buff" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "shadow_buff", -1);
             MGBeginDrawShadow(int(texture->tex0));
             CCharacter_ShadowStep(OpChara);
             CCharacter_DrawShadow(OpChara);

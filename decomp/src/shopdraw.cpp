@@ -479,7 +479,7 @@ namespace dc::game
         World &w = world();
         int bagTab = shopMenu().board.tab;
         Float word = asFloat(sellTicketTable().word08);
-        copyBytes(values, 0x292840 /* "d" */, 8);
+        copyBytes(values, "d", 8);
         values[2] = word;
         Pointer<CDngStatusData> shopParty = w.shopParty;
         if (bagTab == 2)

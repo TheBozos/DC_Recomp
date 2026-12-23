@@ -1258,7 +1258,7 @@ namespace dc::game
         int used = self->used;
         if (used < 1690000)
             return;
-        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, used, 1690000);
+        printf("Alocation Error! %d/%d\n", used, 1690000);
         for (;;)
             loopTurned();
     }

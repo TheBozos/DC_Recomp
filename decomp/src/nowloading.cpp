@@ -60,7 +60,7 @@ namespace dc::game
         if (i)
             tim2Header += 64 - i;
         w.nowLoadingWord = 0;
-        i = 0x254030 /* "img" */;
+        i = 0x254030; // the loading picture, an IMG file in the program
         int i2 = bytes2.address;
         int i3 = 4;
         uint32_t n = 0x154040;
@@ -78,7 +78,7 @@ namespace dc::game
                 if (n == 0x154094)
                     break;
                 if (w.languageCode > 0)
-                    sprintf(bytes2, 0x299ba8 /* "img_%d" */, w.languageCode);
+                    sprintf(bytes2, "img_%d", w.languageCode);
                 i = 0x254070;
                 i2 = text.address;
                 i3 = 4;
@@ -86,18 +86,18 @@ namespace dc::game
             }
         }
         if (scene < 5)
-            sprintf(text, 0x299bb0 /* "%s/mt0%d.tm2" */, bytes2, scene + 1);
+            sprintf(text, "%s/mt0%d.tm2", bytes2, scene + 1);
         else if (scene < 100)
-            sprintf(text, 0x299bc0 /* "%s/mt%d.tm2" */, bytes2, scene);
+            sprintf(text, "%s/mt%d.tm2", bytes2, scene);
         else
-            sprintf(text, 0x299bc0 /* "%s/mt%d.tm2" */, bytes2, scene - 99);
+            sprintf(text, "%s/mt%d.tm2", bytes2, scene - 99);
         if (scene == 801)
         {
-            sprintf(text, 0x299bd0 /* "%s/title.img" */, bytes2);
+            sprintf(text, "%s/title.img", bytes2);
             if (!LoadFile2(text, tim2Header, value, 0))
                 return;
-            LoadTexture4(0x299be0 /* "SCElogo" */, tim2Header, nl_tex, 6720, 10000);
-            LoadTexture4(0x299be8 /* "L5logo" */, tim2Header, nl_tex2, 8000, 10100);
+            LoadTexture4("SCElogo", tim2Header, nl_tex, 6720, 10000);
+            LoadTexture4("L5logo", tim2Header, nl_tex2, 8000, 10100);
         }
         else
         {
@@ -380,7 +380,7 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x50);
-        SetTextureInfo(texture, 0x299bf0 /* "maptitle" */, tim2Header);
+        SetTextureInfo(texture, "maptitle", tim2Header);
         sceGsSetDefLoadImage(bytes, int16_t(a2), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
         FlushCache();
         sceGsExecLoadImage(bytes, texture->pixels);

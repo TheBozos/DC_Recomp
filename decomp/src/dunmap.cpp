@@ -343,7 +343,7 @@ namespace dc::game
             self->gateKeyNo = buildRandomMapFrame->choices[choice];
         }
         CDungeonMap_SetUnderLoad(self);
-        printf(0x29bf50 /* "map build success!!\n" */);
+        printf("map build success!!\n");
     }
 
     // void CDungeonMap::DrawMap(CCameraFollow *, CFrameVu1 *): the floor's map drawn.
@@ -635,7 +635,7 @@ namespace dc::game
                     event++;
                 if (event >= 48)
                 {
-                    printf(0x29bec0 /* "ivent buffer over !!\n" */, vector2);
+                    printf("ivent buffer over !!\n", vector2);
                     game_exit2(-1);
                 }
                 self->events[event].kind = 3;
@@ -737,7 +737,7 @@ namespace dc::game
             g_scanRoomInfoWork->cells[cellX + ((cellZ + 1) << 4)] = 1;
             break;
         default:
-            printf(0x29bed8 /* "ERROR !!\n" */, (cellX + (cellZ << 4)) << 2, room, flags, cellX, cellZ);
+            printf("ERROR !!\n", (cellX + (cellZ << 4)) << 2, room, flags, cellX, cellZ);
             return;
         }
         int flag = 1;
@@ -1237,8 +1237,8 @@ namespace dc::game
         int flag = 0;
         if (!w.dunMapReady)
             flag = 1;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29be28 /* "minimap1" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29be38 /* "itempack" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "minimap1", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "itempack", -1);
         int cellValue;
         for (int i = 0; turn(i < 20); i++)
         {
@@ -1624,8 +1624,8 @@ namespace dc::game
         sceVu0CopyVector(vector4, AddressOf(frameVu1, position));
         CCamera_GetPos(cameraFollow, pos);
         sceVu0ScaleVectorXYZ(pos, pos, 0.1f);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29be48 /* "lightling" */, -1);
-        CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, 0x29be58 /* "blender" */, -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lightling", -1);
+        CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, "blender", -1));
         CFireOmni_FireCreate(AddressOf(self, fire));
         Float f = 16000.0f;
         Float x;
@@ -1929,7 +1929,7 @@ namespace dc::game
         while (turn(flag))
         {
             int n = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
-            printf(0x29be60 /* "[s]%d\n" */, n);
+            printf("[s]%d\n", n);
             int n2 = values[n * 2];
             n = values[n * 2 + 1];
             if (!g_buildMapDat[n2 + (n - 1) * 20].flags && (g_buildMapDat[n2 + n * 20 + 1].flags & 5) == 1 && (g_buildMapDat[n2 + n * 20 - 1].flags & 5) == 1)
@@ -1945,7 +1945,7 @@ namespace dc::game
         }
         if (flag)
             return;
-        printf(0x29be70 /* "safeNum = %d, escapeCnt = %d\n" */, i, i2);
+        printf("safeNum = %d, escapeCnt = %d\n", i, i2);
     }
 
     // setStair(): it calls rand, fptosi, printf.
@@ -1973,7 +1973,7 @@ namespace dc::game
         int cells2;
         if (i <= 0)
         {
-            printf(0x29be90 /* "ERR: DownStair!!\n" */);
+            printf("ERR: DownStair!!\n");
             cells = 1;
             cells2 = 1;
         }
@@ -2005,7 +2005,7 @@ namespace dc::game
         n = fptosi(Float(i) * Float(rand()) / 2.1474836e+09f);
         if (i <= 0)
         {
-            printf(0x29beb0 /* "ERR: UpStair!!\n" */);
+            printf("ERR: UpStair!!\n");
             cells = 1;
             cells2 = 1;
         }
@@ -2155,7 +2155,7 @@ namespace dc::game
             event++;
         if (event >= 48)
         {
-            printf(0x29bec0 /* "ivent buffer over !!\n" */, a1);
+            printf("ivent buffer over !!\n", a1);
             game_exit2(-1);
         }
         self->events[event].kind = 3;
@@ -2192,7 +2192,7 @@ namespace dc::game
             event++;
         if (event >= 48)
         {
-            printf(0x29bec0 /* "ivent buffer over !!\n" */, vector, event, type, itemTrap);
+            printf("ivent buffer over !!\n", vector, event, type, itemTrap);
             game_exit2(-1);
         }
         self->events[event].kind = 2;
@@ -2245,7 +2245,7 @@ namespace dc::game
                 event++;
             if (event >= 48)
             {
-                printf(0x29bec0 /* "ivent buffer over !!\n" */, event, type);
+                printf("ivent buffer over !!\n", event, type);
                 game_exit2(-1);
             }
             self->events[event].kind = 8;
@@ -2620,7 +2620,7 @@ namespace dc::game
                             Pointer<CDungeonEventData> dataSlot = CDungeonEventMan_SearchDataSlot(self);
                             if (!dataSlot)
                             {
-                                printf(0x29bfb0 /* "** eventdata err \n" */);
+                                printf("** eventdata err \n");
                                 for (;;)
                                     loopTurned();
                             }

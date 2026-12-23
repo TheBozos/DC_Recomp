@@ -433,8 +433,8 @@ namespace dc::game
             }
             if (w.dunStatus->chara == 5)
             {
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30a0 /* "tukene1" */);
-                Pointer<CFrame> frame3 = CFrame_SearchFrame(charaMain().partFrame, 0x1dc30a8 /* "obj46" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, "tukene1");
+                Pointer<CFrame> frame3 = CFrame_SearchFrame(charaMain().partFrame, "obj46");
                 if (frame2)
                 {
                     if (!w.motionSpinSet)
@@ -457,7 +457,7 @@ namespace dc::game
             }
             if (w.dunTarget && w.dunStatus->chara == 1 && !w.dunWeaponFlag)
             {
-                charaMain().motion.state.lookFrame = CFrame_SearchFrame(w.dunMainChara, 0x1dc30b0 /* "jnt2_1" */).address;
+                charaMain().motion.state.lookFrame = CFrame_SearchFrame(w.dunMainChara, "jnt2_1").address;
                 sceVu0CopyVector(AddressOf(CharaMain, motion.state.lookPoint), AddressOf(g_BtActStatus, tipX));
                 charaMain().motion.state.lookAtOn = 1;
                 charaMain().motion.state.lookConstraint = 2;
@@ -867,7 +867,7 @@ namespace dc::game
                     SndSePlay(401, -1, 0);
                     SndSePlay(421, -1, 0);
                     *local = FVector{0.0f, 0.0f, 0.0f, 1.0f};
-                    Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc3398 /* "eff30" */);
+                    Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, "eff30");
                     if (frame2)
                     {
                         CFrame_GetWorldPosition(frame2, out, local);
@@ -913,7 +913,7 @@ namespace dc::game
                 SndSePlay(401, -1, 0);
                 SndSePlay(421, -1, 0);
                 *local2 = FVector{0.0f, 0.0f, 0.0f, 1.0f};
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc3398 /* "eff30" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, "eff30");
                 if (frame2)
                 {
                     CFrame_GetWorldPosition(frame2, out2, local2);
@@ -1039,7 +1039,7 @@ namespace dc::game
         if (a1)
         {
             *local = FVector{0.0f, 0.0f, 0.0f, 1.0f};
-            CFrame_GetWorldPosition(CFrame_SearchFrame(character2->rootFrame, 0x1dc30e0 /* "weapon" */), ruby_effect_pos, local);
+            CFrame_GetWorldPosition(CFrame_SearchFrame(character2->rootFrame, "weapon"), ruby_effect_pos, local);
             setShotVector(ruby_effect_vec, 3.5f, w.dunEyeYaw, w.dunEyePitch);
             rubyEffectVec().destX += rubyEffectPos().x;
             rubyEffectVec().destY += rubyEffectPos().y;
@@ -1051,7 +1051,7 @@ namespace dc::game
             CSHOT_EFFECT_SetDmg(w.dunShotEffect, damages);
             return;
         }
-        getFramePos(character2->rootFrame, 0x1dc30e0 /* "weapon" */, ruby_effect_pos);
+        getFramePos(character2->rootFrame, "weapon", ruby_effect_pos);
         int eFFECT_Set;
         if (!w.dunTarget)
         {
@@ -1141,7 +1141,7 @@ namespace dc::game
                             CMainItemModel_DeleteModel(activeItem().modelMan, activeItem().modelHandle);
                         activeItem().modelHandle = -1;
                         *local = FVector{0.0f, 0.0f, 0.0f, 1.0f};
-                        CFrame_GetWorldPosition(CFrame_SearchFrame(charaMain().rootFrame, 0x1dc3390 /* "item" */), out, local);
+                        CFrame_GetWorldPosition(CFrame_SearchFrame(charaMain().rootFrame, "item"), out, local);
                         DistVector2(out, g_BombInfo);
                         ParabolicInitialVector(vector3, out, g_BombInfo, 0.12f, 20.0f);
                         sceVu0ScaleVectorXYZ(vector3, vector3, 0.8f);
@@ -1155,7 +1155,7 @@ namespace dc::game
                             CMainItemModel_DeleteModel(activeItem().modelMan, activeItem().modelHandle);
                         activeItem().modelHandle = -1;
                         *local2 = FVector{0.0f, 0.0f, 0.0f, 1.0f};
-                        Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc3390 /* "item" */);
+                        Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, "item");
                         if (frame2)
                             CFrame_GetWorldPosition(frame2, out2, local2);
                         direction->x = btActStatus().tipX - out2->x;
@@ -1216,7 +1216,7 @@ namespace dc::game
                     btActStatus().motion = 14;
                     btActStatus().attackKind = 14;
                     btActStatus().attackScale = 0.0f;
-                    Pointer<CFrame> frame2 = CFrame_SearchFrame(character2->rootFrame, 0x1dc3390 /* "item" */);
+                    Pointer<CFrame> frame2 = CFrame_SearchFrame(character2->rootFrame, "item");
                     w.dunRubyShot = CSHOT_EFFECT_Set(w.dunShotEffect, out, out2, 3, element, 0, frame2, 0);
                     CSHOT_EFFECT_SetLoop(w.dunShotEffect, 1);
                 }
@@ -1236,7 +1236,7 @@ namespace dc::game
                     btActStatus().motion = 14;
                     btActStatus().attackKind = 14;
                     btActStatus().attackScale = 0.0f;
-                    Pointer<CFrame> frame2 = CFrame_SearchFrame(character2->rootFrame, 0x1dc3390 /* "item" */);
+                    Pointer<CFrame> frame2 = CFrame_SearchFrame(character2->rootFrame, "item");
                     w.dunRubyShot = CSHOT_EFFECT_Set(w.dunShotEffect, out3, out4, 3, element, 0, frame2, 0);
                     CSHOT_EFFECT_SetLoop(w.dunShotEffect, 1);
                 }
@@ -1419,7 +1419,7 @@ namespace dc::game
             *direction = FVector{0.0f, 1.0f, 0.0f, 1.0f};
             *local = FVector{0.0f, 0.0f, 0.0f, 1.0f};
             sceVu0CopyVector(vector, AddressOf(CharaMain, position));
-            Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0 /* "weapon" */);
+            Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, "weapon");
             if (frame2)
             {
                 CFrame_GetWorldPosition(frame2, out, local);
@@ -1486,12 +1486,12 @@ namespace dc::game
         w.dunPlayerChara = dunPlayerChara;
         Pointer<CFrame> frame;
         if (dunWeaponFlag && chara2 == 1)
-            frame = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8 /* "pati1" */);
+            frame = CFrame_SearchFrame(charaHand().rootFrame, "pati1");
         else
-            frame = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0 /* "weapon" */);
+            frame = CFrame_SearchFrame(charaMain().rootFrame, "weapon");
         if (!frame)
         {
-            printf(0x1dc30f0 /* "no weapon frame !!\n" */);
+            printf("no weapon frame !!\n");
             return;
         }
         Pointer<CCharacter> dunPlayerChara2 = w.dunPlayerChara;
@@ -1517,7 +1517,7 @@ namespace dc::game
         weaponFx().glowB = 6;
         weaponFx().word520 = 0;
         weaponFx().word524 = 0;
-        CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, 0x1dc2fa0 /* "dcol1" */);
+        CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, "dcol0", "dcol1");
         SetWeaponColor();
     }
 
@@ -1541,7 +1541,7 @@ namespace dc::game
         CTextureManager_DeleteTextureBlock(TexManager, 38);
         CTextureManager_CleanUpBuffer(TexManager);
         CTextureManager_CleanUpTextureList(TexManager);
-        LoadFile(0x1dc30c0 /* "dun/etc/atrcol.mds" */, w.readBuffer, 0);
+        LoadFile("dun/etc/atrcol.mds", w.readBuffer, 0);
         wait_now_loading_vsync();
         int loadCollisionFile = LoadCollisionFile2(w.readBuffer, MonstorModelBuffer);
         w.nowMonstorUnit->frame = Pointer<CFrame>(loadCollisionFile);
@@ -1596,9 +1596,9 @@ namespace dc::game
     {
         Pointer<CFrame> frame;
         if (a1)
-            frame = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8 /* "pati1" */);
+            frame = CFrame_SearchFrame(charaHand().rootFrame, "pati1");
         else
-            frame = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0 /* "weapon" */);
+            frame = CFrame_SearchFrame(charaMain().rootFrame, "weapon");
         character2->vtable->setPositionXyz(character2, 0.0f, 0.0f, 0.0f);
         character2->vtable->setRotationXyz(character2, 0.0f, 0.0f, 0.0f);
         CFrame_SetReference(character2->rootFrame, frame);

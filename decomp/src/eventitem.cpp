@@ -33,7 +33,7 @@ namespace dc::game
         World &w = world();
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
         CGamePad_MenuModeOn(GamePad, 120);
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29e9f0 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         eventItemSelect().kind = kind;
         w.eventItemBlock = block;
         eventItemSelect().language = GetMenuLangFlag();
@@ -55,7 +55,7 @@ namespace dc::game
                 break;
             loopTurned();
             MiniMenu->wanted[wantedCount] = wanted[wantedCount];
-            printf(0x29ed38 /* "itemno = %d\n" */, wanted[eventItemSelect().wantedCount]);
+            printf("itemno = %d\n", wanted[eventItemSelect().wantedCount]);
             if (wanted[eventItemSelect().wantedCount] < 0)
                 break;
             eventItemSelect().wantedCount++;
@@ -63,16 +63,16 @@ namespace dc::game
         eventItemSelect().choice = -1;
         eventItemSelect().vanish = vanish;
         if (eventItemSelect().vanish)
-            printf(0x29ed50 /* "vanish after use !\n" */);
+            printf("vanish after use !\n");
         else
-            printf(0x29ed70 /* "exist after use \n" */);
+            printf("exist after use \n");
         copyBytes(values, 0x2940f0, 24);
         values[1] = w.eventItemBlock;
         CTextureManager_DeleteTextureBlock(TexManager, w.eventItemBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
         StartReadBG();
-        LoadFileBGMenuData(0x29ed88 /* "eventmnu2.pak" */, MenuCalcBufAlignment(w.readBuffer));
+        LoadFileBGMenuData("eventmnu2.pak", MenuCalcBufAlignment(w.readBuffer));
         ReadBG();
         eventItemSelect().cursor = 0;
         eventItemSelect().topRow = 0;
@@ -315,14 +315,14 @@ namespace dc::game
             values[4] = eventItemBlock;
             values[7] = eventItemBlock;
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-            values[3] = GetPackFile2(readBGFile->data, 0x29ed98 /* "eventmnu.img" */, 0);
-            values[6] = GetPackFile2(readBGFile->data, 0x29eda8 /* "fishmnu.img" */, 0);
+            values[3] = GetPackFile2(readBGFile->data, "eventmnu.img", 0);
+            values[6] = GetPackFile2(readBGFile->data, "fishmnu.img", 0);
             CTextureManager_DeleteTextureBlock(TexManager, w.eventItemBlock);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
-            w.eventItemBoard = CTextureManager_GetTexture2(TexManager, 0x29edb8 /* "eventmnu" */, -1).address;
-            w.eventItemFishBoard = CTextureManager_GetTexture2(TexManager, 0x29edc8 /* "fishmnu" */, -1).address;
-            w.itemIconTexture = CTextureManager_GetTexture2(TexManager, 0x29edd0 /* "itemicon" */, -1);
-            InitMenuMesSet(1, GetPackFile2(readBGFile->data, 0x29ede0 /* "eventuse.bin" */, 0));
+            w.eventItemBoard = CTextureManager_GetTexture2(TexManager, "eventmnu", -1).address;
+            w.eventItemFishBoard = CTextureManager_GetTexture2(TexManager, "fishmnu", -1).address;
+            w.itemIconTexture = CTextureManager_GetTexture2(TexManager, "itemicon", -1);
+            InitMenuMesSet(1, GetPackFile2(readBGFile->data, "eventuse.bin", 0));
             ClsMes_MakeMesWin(CommonMenuMes2, 0);
             ClsMes_Step(CommonMenuMes2);
             w.eventItemLoaded = 1;
@@ -434,7 +434,7 @@ namespace dc::game
                 }
                 else
                 {
-                    printf(0x29edf0 /* "Miss\tselected itemNo = %d\n" */, *chosen, i);
+                    printf("Miss\tselected itemNo = %d\n", *chosen, i);
                     ComMenuSePlay(1);
                     flag = 1;
                     if (eventItemSelect().kind)

@@ -33,7 +33,7 @@ namespace dc::game
         w.ccBuffer = ccBuffer;
         w.ccBuffer = MenuCalcBufAlignment(ccBuffer);
         StartReadBG();
-        LoadFileBGMenuData(0x29ef88 /* "quickchr.pac" */, w.ccBuffer);
+        LoadFileBGMenuData("quickchr.pac", w.ccBuffer);
         w.ccStep = 0;
         ReadBG();
         w.ccPlaceX = *a2;
@@ -44,7 +44,7 @@ namespace dc::game
         changeMenu().cursor = uint8_t(w.ccStatus->chara);
         CMenuItemStep_CheckItemVolume(ItemVolumeStep);
         changeMenu().stepFrames = 0;
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29ef98 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         commonMenuMes3().x = 200;
         commonMenuMes3().y = 190;
         w.ccRate = 60.0f;
@@ -74,7 +74,7 @@ namespace dc::game
             }
             else if (variant == 2)
             {
-                printf(0x29efb0 /* " not change area \n" */);
+                printf(" not change area \n");
                 changeMenu().cursorRow = 1;
                 changeMenu().markX = Float(commonMenuMes3().x - 28);
                 changeMenu().markY = Float(commonMenuMes3().y - 4 + changeMenu().cursorRow * 24);
@@ -115,15 +115,15 @@ namespace dc::game
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
             if (!readBGFile)
                 return 1;
-            textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29efc8 /* "quickchr.img" */, 0);
+            textureFileEntry2->name = GetPackFile2(readBGFile->data, "quickchr.img", 0);
             CTextureManager_DeleteTextureBlock(TexManager, w.ccCursor);
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-            w.ccTexture = CTextureManager_GetTexture2(TexManager, 0x29efd8 /* "quickchara" */, -1);
+            w.ccTexture = CTextureManager_GetTexture2(TexManager, "quickchara", -1);
             w.ccBuffer = readBGFile->data + ((readBGFile->size >> 4) << 4) + 64;
             w.ccBuffer = MenuCalcBufAlignment(w.ccBuffer);
             w.ccStep = 1;
-            InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29efe8 /* "qchr.mes" */, 0));
+            InitMenuMesSet(0, GetPackFile2(readBGFile->data, "qchr.mes", 0));
             commonMenuMes3().anchorMode = -1;
             ClsMes_Preset(CommonMenuMes3, 1);
             int n = 1;
@@ -406,7 +406,7 @@ namespace dc::game
         if (w.ccStep)
         {
             MenuTextureReload(w.ccCursor);
-            CTextureManager_GetTexture2(TexManager, 0x29ef98 /* "stayframe" */, -1);
+            CTextureManager_GetTexture2(TexManager, "stayframe", -1);
             Float ccRate = w.ccRate;
             fptosi(Float(w.ccPlaceX) - 2.0f * ccRate);
             fptosi(Float(w.ccPlaceY) - 1.4f * ccRate);
@@ -510,7 +510,7 @@ namespace dc::game
                 DrawMenu2DSprite(w.ccTexture, Rect(118, 292, 48, 27), Rect(192, 0, 32, 28), alpha);
                 DrawMenu2DSprite(w.ccTexture, Rect(166, 292, 26, 27), Rect(224, 0, 26, 28), alpha);
                 int money = w.ccStatus->money;
-                copyBytes(screenRect, 0x2942a0 /* "p" */, 16);
+                copyBytes(screenRect, "p", 16);
                 DrawMenuNumber(money, 183, 300, w.ccTexture, screenRect, 0, alpha);
                 MenuHelpWinDraw(100, 320, 10.6f, 0.9f, alpha);
                 DrawMenu2DSprite(w.ccTexture, Rect(118, 336, 32, 32), Rect(0, 96, 32, 32), alpha);

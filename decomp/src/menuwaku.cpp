@@ -35,7 +35,7 @@ namespace dc::game
             int y2 = fptosi(y + menuWakuFrame);
             int x3 = fptosi(x + Float(w) - menuWakuFrame);
             int y3 = fptosi(y + Float(h) - menuWakuFrame);
-            copyBytes(corners, 0x293e40 /* "J" */, 32);
+            copyBytes(corners, "J", 32);
             // The texture's four corner pieces of this kind, two by two, at the window's own corners.
             IntRect piece = corners[kind];
             DrawMenu2DSprite(texture, Rect(x2, y2, piece.w, piece.h), Rect(piece.x, piece.y, piece.w, piece.h), alpha);
@@ -82,7 +82,7 @@ namespace dc::game
     DC_FUNCTION(0x217a60, "MenuHelpWinDraw__Fiiffi", void, MenuHelpWinDraw, (int x, int y, Float helpW, Float helpH, int alpha))
     {
         World &w = world();
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29e9f0 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         MenuHelpWinDraw2(x, y, helpW, helpH, alpha, 0, 0, w.stayTexture);
     }
 

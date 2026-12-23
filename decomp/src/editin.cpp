@@ -63,7 +63,7 @@ namespace dc::game
         edVillagerBuffer().base = edNPCBuffer().base + (edNPCBuffer().used << 4);
         edVillagerBuffer().size = size;
         edVillagerBuffer().used = 0;
-        printf(0x29b2b8 /* "buffer %d\n" */, size);
+        printf("buffer %d\n", size);
         LoadChara();
         MGSetRenderInfo(w.interiorInfo->projection, 5.0f, Float(65535));
         MGSetPLight(AddressOf(w.interiorInfo, lights), AddressOf(w.interiorInfo, lights.colours[0]));
@@ -111,7 +111,7 @@ namespace dc::game
         edEventInfo().interiorParts = InteriorParts;
         EdInitEventParam();
         InitWorkBuffer2();
-        printf(0x29b2b8 /* "buffer %d\n" */, edWorkBuffer().size - edWorkBuffer().used);
+        printf("buffer %d\n", edWorkBuffer().size - edWorkBuffer().used);
         EdSaveFrameImageInit();
         EdInitMenu(-1);
         EdInitSoundSrc();
@@ -163,8 +163,8 @@ namespace dc::game
         copyBytes(values, 0x269480, 20);
         int edGetTime = EdGetTime(w.editNowTime);
         strcpy(EdInteriorName, name);
-        sprintf(bytes, 0x29ac68 /* "%sin/%s/%s%s" */, EditDataDir, name, name, values[edGetTime]);
-        sprintf(interior_map_name, 0x29ac78 /* "%s" */, bytes);
+        sprintf(bytes, "%sin/%s/%s%s", EditDataDir, name, name, values[edGetTime]);
+        sprintf(interior_map_name, "%s", bytes);
         w.interiorEntrance = entrance;
         edNPCBuffer().used = 0;
         if (!event2)
@@ -296,7 +296,7 @@ namespace dc::game
         }
         MGGetFBuffTex(gsTex0Reg);
         *intRect = {0, 0, 640, 224};
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b310 /* "water_buff" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "water_buff", -1);
         gsTex0Reg2->value = texture->tex0;
         MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
         CCamera_GetRef(MainCamera_2, ref);
@@ -386,7 +386,7 @@ namespace dc::game
         }
         if (!*EdDebugParamDrawOff)
         {
-            copyBytes(name, 0x2a1f98 /* "pause" */, 6);
+            copyBytes(name, "pause", 6);
             if (w.interiorGameMode == 5 || w.edPaused)
             {
                 CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 20);
@@ -527,7 +527,7 @@ namespace dc::game
             if (interiorInfo->motionParts[i2].name[0])
             {
                 LoadFile(AddressOf(interiorInfo, motionParts[i2]), w.readBuffer, 0);
-                CCharacter_LoadPackData23(character, w.readBuffer, 0x29b358 /* "info.cfg" */, EdNPCBuffer, i2 + 50, EdNPCBuffer, 0);
+                CCharacter_LoadPackData23(character, w.readBuffer, "info.cfg", EdNPCBuffer, i2 + 50, EdNPCBuffer, 0);
                 CCharacter_SetPosition3(character, interiorInfo->motionParts[i2].pos[0], interiorInfo->motionParts[i2].pos[1], interiorInfo->motionParts[i2].pos[2]);
                 CCharacter_SetRotation3(character, interiorInfo->motionParts[i2].rot[0], interiorInfo->motionParts[i2].rot[1], interiorInfo->motionParts[i2].rot[2]);
                 CCharacter_SetScale2(character, interiorInfo->motionParts[i2].scale[0], interiorInfo->motionParts[i2].scale[1], interiorInfo->motionParts[i2].scale[2]);
@@ -865,7 +865,7 @@ namespace dc::game
                     switch (edEventMode)
                     {
                     case 7:
-                        if (w.mapNo == 3 && !strcmp(EdInteriorName, 0x29b2c8 /* "i04h04" */))
+                        if (w.mapNo == 3 && !strcmp(EdInteriorName, "i04h04"))
                             *EdInteriorDoorSound = -1;
                         return 1;
                     case 8:
@@ -965,7 +965,7 @@ namespace dc::game
             EdFadeInOut();
         if (w.interiorGameMode == 6)
         {
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b2d0 /* "frame_image" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
             if (EdInitModeFinish(w.interiorCamera, texture))
                 w.interiorGameMode = 7;
         }
@@ -978,7 +978,7 @@ namespace dc::game
             {
                 kind = interiorEvent;
                 w.interiorEvents[0] = 0;
-                printf(0x29b2e0 /* "%d\n" */, interiorEvent);
+                printf("%d\n", interiorEvent);
             }
             if (EdInitMenu(kind))
             {
@@ -1192,7 +1192,7 @@ namespace dc::game
             CCharacter_FootSoundEnable(interiorChara, 0);
             collision = GetCollision2(n1_Alloc, boxCorners);
             if (collision >= 301)
-                printf(0x29b330 /* "cpoly over!!!! %d\n" */, collision);
+                printf("cpoly over!!!! %d\n", collision);
             if (collision <= 0)
                 out->y = 0.0f;
             else
@@ -1236,7 +1236,7 @@ namespace dc::game
         World &w = world();
         edScriptBuffer().used = 0;
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        sprintf(bytes3, 0x29b278 /* "_%d.mes" */, w.languageCode);
+        sprintf(bytes3, "_%d.mes", w.languageCode);
         strcpy(text2, w.interiorInfo);
         int strlen2 = strlen(text2);
         if (strlen2 > 0)
@@ -1246,7 +1246,7 @@ namespace dc::game
                 bytes2[strlen2] = 0;
         }
         strcat(text2, bytes3);
-        printf(0x29b280 /* "mes = %s\n" */, text2);
+        printf("mes = %s\n", text2);
         strcpy(bytes, w.interiorInfo);
         bytes2 = bytes.as<uint8_t>();
         bytes3 = bytes2;
@@ -1261,7 +1261,7 @@ namespace dc::game
             bytes2++;
         }
         *bytes3 = 0;
-        sprintf(text, 0x29b290 /* "%s/event.stb" */, bytes);
+        sprintf(text, "%s/event.stb", bytes);
         if (LoadFile2(text, w.edEventData, fileSize, 0))
         {
             CDataAlloc2_1_Alloc(EdScriptBuffer, (fileSize->size >> 4) + 1);
@@ -1280,7 +1280,7 @@ namespace dc::game
         }
         CDataAlloc2_1_Align64(EdScriptBuffer);
         w.edSystemEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        if (LoadFile2(0x29b2a0 /* "gedit/system/event.stb" */, w.edSystemEventData, fileSize, 0))
+        if (LoadFile2("gedit/system/event.stb", w.edSystemEventData, fileSize, 0))
         {
             CDataAlloc2_1_Alloc(EdScriptBuffer, (fileSize->size >> 4) + 1);
             return;
@@ -1386,13 +1386,13 @@ namespace dc::game
         int text = 0;
         CTextureAnime_Initialize(TexAnime_2, 0, 0);
         int size = 0;
-        if (!strcmp(bytes, 0x29b348 /* "img" */))
+        if (!strcmp(bytes, "img"))
             editInTexData().tex0 = readBGFile->data;
         else
         {
-            if (GetPackFileExt(readBGFile->data, 0x29b348 /* "img" */, out, 1, 0, 0) > 0)
+            if (GetPackFileExt(readBGFile->data, "img", out, 1, 0, 0) > 0)
                 editInTexData().tex0 = *out;
-            if (GetPackFileExt(readBGFile->data, 0x29b350 /* "cfg" */, out, 1, out2, 0) > 0)
+            if (GetPackFileExt(readBGFile->data, "cfg", out, 1, out2, 0) > 0)
             {
                 CTextureAnime_Initialize(TexAnime_2, TexAnimeData_2, 64);
                 text = *out;

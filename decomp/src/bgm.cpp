@@ -46,13 +46,13 @@ namespace dc::game
             bytes++;
         }
         *bytes = 0;
-        strcat(AddressOf(setBGMFileFrame, infoName[0]), 0x299f80 /* ".cfg" */);
+        strcat(AddressOf(setBGMFileFrame, infoName[0]), ".cfg");
         int packFile = GetPackFile2(data, AddressOf(setBGMFileFrame, infoName[0]), AddressOf(setBGMFileFrame, infoSize));
         if (!packFile)
             return;
         LoadSoundInfo(AddressOf(setBGMFileFrame, info), packFile, setBGMFileFrame->infoSize);
         CSound_SetReverb(CSnd, 0, setBGMFileFrame->info.reverbMode, setBGMFileFrame->info.reverbDepth);
-        printf(0x299f90 /* "core 0 rev = %d %d\n" */, setBGMFileFrame->info.reverbMode, setBGMFileFrame->info.reverbDepth);
+        printf("core 0 rev = %d %d\n", setBGMFileFrame->info.reverbMode, setBGMFileFrame->info.reverbDepth);
     }
 
     // int SndBgmInit(): no tune, nothing playing, volume and fade cleared. 1.
@@ -97,7 +97,7 @@ namespace dc::game
         if (w.bgmNo == no)
             return 0;
         GetBGMFile(no, bGMFile, bgm_cfg_file);
-        printf(0x299fa8 /* "%d\n" */, no);
+        printf("%d\n", no);
         if (!LoadFileBG(bGMFile, to, done))
             return 0;
         w.bgmBgNo = no;
@@ -333,9 +333,9 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, 0x299f50 /* "bgm%d" */, no);
-        sprintf(a1, 0x299f60 /* "sound/bgm/%s.snd" */, bytes);
-        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
+        sprintf(bytes, "bgm%d", no);
+        sprintf(a1, "sound/bgm/%s.snd", bytes);
+        return sprintf(a2, "%s.txt", bytes);
     }
 
     // SndBgmFadeOutStop(): it calls SndGetBgmVol, sceGsSyncV, fptosi, SndSetBgmVol, SndStep, SndBgmStop.
@@ -583,7 +583,7 @@ namespace dc::game
         Pointer<int> intVector4(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> pos(frame + 0xe0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
         for (int offset = 0; turn(offset < 32); offset++)
@@ -732,7 +732,7 @@ namespace dc::game
         Pointer<int> intVector4(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> pos(frame + 0xe0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
         for (int offset = 0; turn(offset < 32); offset++)

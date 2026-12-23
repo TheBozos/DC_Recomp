@@ -121,7 +121,7 @@ namespace dc::game
         CTextureManager_DeleteTextureBlock(TexManager, menuTexBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values3);
-        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, 0x29def0 /* "wepicon" */, w.menuTexBlock);
+        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, "wepicon", w.menuTexBlock);
         int i = 0;
         int n2;
         for (;;)
@@ -192,14 +192,14 @@ namespace dc::game
         Pointer<char> text(frame + 0xb0);
         Pointer<char> name(frame + 0xd0);
         World &w = world();
-        printf(0x29df50 /* "weapon model build func start\n" */, block);
+        printf("weapon model build func start\n", block);
         InitMenuWeaponModelReference();
         copyBytes(textureFileEntry, 0x293a80, 24);
         textureFileEntry->slot = block;
         CTextureManager_DeleteTextureBlock(TexManager, block);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-        printf(0x29df70 /* "modelbuildbuffer = %p\n" */, w.weaponModelBuildBuffer);
+        printf("modelbuildbuffer = %p\n", w.weaponModelBuildBuffer);
         menuExCashBuffer().base = w.weaponModelBuildBuffer;
         menuExCashBuffer().size = 60416;
         menuExCashBuffer().used = 0;
@@ -244,7 +244,7 @@ namespace dc::game
                         {
                             menuWeaponModelData = Pointer<int>(GetMenuWeaponModelData(kind));
                             if (!*menuWeaponModelData)
-                                printf(0x29df90 /* "%d pack data is NULL\n" */, kind);
+                                printf("%d pack data is NULL\n", kind);
                             else
                             {
                                 BtGetWeaponNamePath2(text, name, chara2, kind);
@@ -259,11 +259,11 @@ namespace dc::game
         }
         w.weaponEffectReadBuf = w.weaponModelBuildBuffer + 0xec010;
         w.weaponEffectReadBuf = MenuCalcBufAlignment(w.weaponEffectReadBuf);
-        printf(0x29dfb0 /* "read buffer           = %p\n" */, w.readBuffer);
-        printf(0x29dfd0 /* "model build buffer    = %p\n" */, w.weaponModelBuildBuffer);
-        printf(0x29dff0 /* "WeaponBuffer Size     = %d\n" */, menuExCashBuffer().size);
-        printf(0x29e010 /* "WeaponBuffer address  = %p\n" */, menuExCashBuffer().base + (menuExCashBuffer().used << 4));
-        printf(0x29e030 /* "WepMenuEffectReadBuf = %p\n" */, w.weaponEffectReadBuf);
+        printf("read buffer           = %p\n", w.readBuffer);
+        printf("model build buffer    = %p\n", w.weaponModelBuildBuffer);
+        printf("WeaponBuffer Size     = %d\n", menuExCashBuffer().size);
+        printf("WeaponBuffer address  = %p\n", menuExCashBuffer().base + (menuExCashBuffer().used << 4));
+        printf("WepMenuEffectReadBuf = %p\n", w.weaponEffectReadBuf);
     }
 
     // int WeaponSelectKey(): the weapon menu's keys: the weapon chosen, equipped, repaired, levelled up, its effects
@@ -872,7 +872,7 @@ namespace dc::game
                     DrawMenu2DSprite2(charaFaceTexture, intRect3, intRect4, n2, n2, n2, n);
                 }
             }
-            FadeTexX(220, 50, 370, 50, 0x29d4e8 /* "frame_image" */, 0);
+            FadeTexX(220, 50, 370, 50, "frame_image", 0);
             if (!flag)
             {
                 if (!world().weaponMenuBlinkSet)
@@ -1752,7 +1752,7 @@ namespace dc::game
         if (screen >= 3 && screen < 8)
         {
             int half = weaponMenuSelectTable().half08;
-            copyBytes(AddressOf(weaponMenuSelectFrame, buildMes[0]), 0x2932d8 /* "t" */, 8);
+            copyBytes(AddressOf(weaponMenuSelectFrame, buildMes[0]), "t", 8);
             weaponMenuSelectFrame->buildMes[4] = half;
             buildMes = Element(WeaponMenuSelectFrame, buildMes, int(AddressOf(weaponMenuSelectFrame, stepMes[screen + 9]).address));
             if (menuWepLevelUp().mode != -1)
@@ -2118,7 +2118,7 @@ namespace dc::game
             return;
         if (wepMenu().step)
             return;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29d4e8 /* "frame_image" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         if (!texture)
             return;
         int vif1Packet = GetVif1Packet();
@@ -2338,7 +2338,7 @@ namespace dc::game
                         {
                             MenuTextureReload(w.battleMenuReadBlock);
                             if (!flag2 || wepMenu().step != 8)
-                                DrawMenuNothing(i - 4, 130, 180, 150, 0x29d538 /* "wepstatus" */, 0, alpha2);
+                                DrawMenuNothing(i - 4, 130, 180, 150, "wepstatus", 0, alpha2);
                         }
                         else
                         {
@@ -2400,7 +2400,7 @@ namespace dc::game
             int flag = 0;
             if (screen)
                 flag = 1;
-            FadeTexX(0, 204, 430, 210, 0x29d4e8 /* "frame_image" */, flag);
+            FadeTexX(0, 204, 430, 210, "frame_image", flag);
         }
         if (wepMenu().step == 8)
             return;
@@ -2417,7 +2417,7 @@ namespace dc::game
         Pointer<int> value(frame + 0xac);
         World &w = world();
         MenuTextureReload(w.battleMenuReadBlock);
-        copyBlock(AddressOf(drawBuildUpWeaponSelectFrame, scales[0]), 0x293320 /* "33cA" */, 56, 16);
+        copyBlock(AddressOf(drawBuildUpWeaponSelectFrame, scales[0]), "33cA", 56, 16);
         Float lang4And = asFloat(buildUpSelectMesOffsets().lang4And5);
         int lang = buildUpSelectMesOffsets().lang6;
         copyBytes(AddressOf(drawBuildUpWeaponSelectFrame, offsets[0]), 0x293358, 8);
@@ -3045,22 +3045,22 @@ namespace dc::game
                 flag = 1;
         }
         if (uint32_t(a1) >= 6)
-            printf(0x29e2c8 /* "now %d  ??? \n" */, a1, i);
+            printf("now %d  ?\?? \n", a1, i);
         else
         {
             jumpTable();
             switch (a1)
             {
             case 0:
-                printf(0x29e200 /* "abs full\n" */, a1, i);
+                printf("abs full\n", a1, i);
                 if (flag == 1)
-                    printf(0x29e210 /* "this weapon default\n" */);
+                    printf("this weapon default\n");
                 else
                     weaponHave->abs = GetWeaponMaxExp(weaponHave);
                 break;
             case 1:
                 if (IsDefaultWeapon(weaponHave->weaponId) >= 0)
-                    printf(0x29e230 /* "default Weapon\n" */, a1, i);
+                    printf("default Weapon\n", a1, i);
                 else
                 {
                     int n = rand();
@@ -3099,15 +3099,15 @@ namespace dc::game
                 break;
             case 2:
                 if (IsDefaultWeapon(weaponHave->weaponId) >= 0)
-                    printf(0x29e240 /* "this weapon No.%d is default\n" */, weaponHave->weaponId, i);
+                    printf("this weapon No.%d is default\n", weaponHave->weaponId, i);
                 else
                 {
                     int n = rand() % 3 + 3;
                     weaponHave->maxWhp += n;
                     if (weaponHave->maxWhp >= 100)
                         weaponHave->maxWhp = 99;
-                    printf(0x29e260 /* "WHp up is %d\n" */, n);
-                    printf(0x29e270 /* "now MaxWHp is %d\n" */, weaponHave->maxWhp);
+                    printf("WHp up is %d\n", n);
+                    printf("now MaxWHp is %d\n", weaponHave->maxWhp);
                 }
                 break;
             case 3:
@@ -3120,12 +3120,12 @@ namespace dc::game
                         weaponHave->whp = whp;
                     if (weaponHave->maxWhp <= 0)
                         weaponHave->maxWhp = 1;
-                    printf(0x29e290 /* "WHp down is %d\n" */, n);
-                    printf(0x29e270 /* "now MaxWHp is %d\n" */, weaponHave->maxWhp);
+                    printf("WHp down is %d\n", n);
+                    printf("now MaxWHp is %d\n", weaponHave->maxWhp);
                 }
                 break;
             case 4:
-                printf(0x29e2a0 /* "whp cure\n" */, a1, i);
+                printf("whp cure\n", a1, i);
                 if (flag == 1)
                 {
                     if (w.dunStatus)
@@ -3138,7 +3138,7 @@ namespace dc::game
                             btActStatus().weaponEffectKind = 0;
                         }
                         MenuWeaponSpSet(MainWeapon, AddressOf(w.dunStatus, charaWeapons[chara].weapons[w.dunStatus->weaponSlots[chara]]));
-                        printf(0x29e2b0 /* "equip default Weapon\n" */);
+                        printf("equip default Weapon\n");
                     }
                 }
                 else
@@ -3276,7 +3276,7 @@ namespace dc::game
                 statusFlags |= statusFlags2;
         }
         int weaponOptionStatus = CheckWeaponOptionStatus(statusFlags);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29e1c8 /* "charaface" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "charaface", -1);
         if (!texture)
             return;
         int i = 0;
@@ -3341,8 +3341,8 @@ namespace dc::game
             return;
         if (weaponHave->weaponId != 272)
             return;
-        Pointer<CFrame> frame = CFrame_SearchFrame(character2->rootFrame, 0x29dd98 /* "w15a" */);
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(character2->rootFrame, 0x29dda0 /* "w15b" */);
+        Pointer<CFrame> frame = CFrame_SearchFrame(character2->rootFrame, "w15a");
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(character2->rootFrame, "w15b");
         if (!frame)
             return;
         if (!frame2)
@@ -3528,7 +3528,7 @@ namespace dc::game
         screenRect->x = x + 34;
         screenRect->y = drawWeaponVsMonsterFrame->firstRowY;
         Float base = asFloat(wepVsMonsterBarValues().base);
-        copyBytes(AddressOf(drawWeaponVsMonsterFrame, barMax), 0x293170 /* "d" */, 8);
+        copyBytes(AddressOf(drawWeaponVsMonsterFrame, barMax), "d", 8);
         drawWeaponVsMonsterFrame->barBase = base.bits;
         copyBlock(AddressOf(drawWeaponVsMonsterFrame, attachUps[0]), 0x293180, 40, 16);
         copyBlock(AddressOf(drawWeaponVsMonsterFrame, dataValues[0]), 0x2931b0, 40, 16);
@@ -3591,8 +3591,8 @@ namespace dc::game
             weaponHave->element = 5;
         if (weaponHave->element == 5 && EnableWeaponElemNone(weaponHave->weaponId))
             SetWeaponElementStatus(weaponHave);
-        printf(0x29d890 /* "now active elem = %d\n" */, weaponHave->element);
-        printf(0x29d8b0 /* "now active vol  = %d\n" */, weaponHave->elementValues[weaponHave->element]);
+        printf("now active elem = %d\n", weaponHave->element);
+        printf("now active vol  = %d\n", weaponHave->elementValues[weaponHave->element]);
     }
 
     // WeaponMenuKastumSelectUp(int, int): a leaf (no calls).
@@ -3904,7 +3904,7 @@ namespace dc::game
         Pointer<char> text = a0;
         if (!text)
         {
-            printf(0x29e1f0 /* "target is NULL\n" */, a1, a2, a3);
+            printf("target is NULL\n", a1, a2, a3);
             return;
         }
         int n = rand() % a1;

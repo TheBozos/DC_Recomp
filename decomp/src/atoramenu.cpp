@@ -127,7 +127,7 @@ namespace dc::game
         if (!w.atoraSelectLoaded)
         {
             GetPathReadDifferntLang(path);
-            strcat(path, 0x29ea00 /* "a%d.pak" */);
+            strcat(path, "a%d.pak");
             sprintf(path, path, village2 + 1);
             if (ReadBGSync())
                 BreakReadBG();
@@ -743,7 +743,7 @@ namespace dc::game
                 menuAtoraSel().frames++;
             else
                 menuAtoraSel().frames = 0;
-            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29ea68 /* "frame_image" */, -1);
+            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
             texture->group = uint16_t(texture2->group);
             texture->width = uint16_t(texture2->width);
             texture->height = uint16_t(texture2->height);
@@ -1224,7 +1224,7 @@ namespace dc::game
         Pointer<GsTexaReg> gsTexaReg(frame + 0x150);
         Pointer<SpriteRgba> spriteRgba(frame + 0x158);
         Pointer<SpriteRgba> spriteRgba2(frame + 0x15c);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29ea68 /* "frame_image" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         texture->group = uint16_t(texture2->group);
         texture->width = uint16_t(texture2->width);
         texture->height = uint16_t(texture2->height);

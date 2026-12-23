@@ -81,7 +81,7 @@ namespace dc::game
                 nowMapTransAtraMap = 0;
             else if (nowMapTransAtraMap >= 5)
                 nowMapTransAtraMap = 0;
-            printf(0x29e460 /* "now atra load area = %d\n" */, nowMapTransAtraMap);
+            printf("now atra load area = %d\n", nowMapTransAtraMap);
             InitMenuAtora1(2, w.edNowMap, blocks, editMenuBuffer);
             InitMenuAtoraSelect(w.edNowMap);
             w.editMenuShown = 1;
@@ -185,13 +185,13 @@ namespace dc::game
         World &w = world();
         StartReadBG();
         int dest = edMenuBuffer().base + (edMenuBuffer().used << 4);
-        w.editMenuBuffer = dest + ((LoadFileBGMenuData(0x29e2f8 /* "emenu.pak" */, dest) >> 4) << 4) + 16;
+        w.editMenuBuffer = dest + ((LoadFileBGMenuData("emenu.pak", dest) >> 4) << 4) + 16;
         w.editMenuBuffer = MenuCalcBufAlignment(w.editMenuBuffer);
         w.editMenuHelpShown = 0;
         w.editMenuGroup = *rect;
         for (uint32_t n = 0; n < 3; n++)
             w.editMenuRect[n] = rect[int(n) + 1];
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29e308 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         CGamePad_MenuModeOn(GamePad, 120);
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 9);
         commonMenuMes2().mesId = -1;
@@ -364,7 +364,7 @@ namespace dc::game
         n = fptosi(Float(n) - editMenuSub);
         if (n < 0)
             n = 0;
-        FadeTexX(fptosi(editMenuSub), n, 640, 0, 0x29e498 /* "frame_image" */, 0);
+        FadeTexX(fptosi(editMenuSub), n, 640, 0, "frame_image", 0);
         DrawMoveMenuIcon();
         int editMenuSub2 = world().editMenuSub;
         int a = editMenuSub2 << 2;
@@ -524,7 +524,7 @@ namespace dc::game
             textureFileEntry->slot = w.editMenuGroup;
             textureFileEntry2->slot = w.editMenuGroup;
             Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-            textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29e400 /* "editmenu.img" */, 0);
+            textureFileEntry2->name = GetPackFile2(readBGFile->data, "editmenu.img", 0);
             copyBytes(values, 0x293d00, 20);
             values[0] = w.editMenuGroup;
             for (uint32_t n2 = 0; n2 < 3; n2++)
@@ -532,13 +532,13 @@ namespace dc::game
             MenuTextureDelete(values);
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-            w.editMenuAnalyzePanel = CTextureManager_GetTexture2(TexManager, 0x29e410 /* "analyzeB" */, w.editMenuGroup).address;
-            w.editMenuAnalyzeBar = CTextureManager_GetTexture2(TexManager, 0x29e420 /* "anabar" */, w.editMenuGroup).address;
-            w.perBrdTexture = CTextureManager_GetTexture2(TexManager, 0x29e428 /* "perbrd" */, w.editMenuGroup);
-            w.atoraVilName = CTextureManager_GetTexture2(TexManager, 0x29e430 /* "vilname" */, -1);
-            w.atoraVilTag = CTextureManager_GetTexture2(TexManager, 0x29e438 /* "viltag" */, -1).address;
-            w.atoraMesFile = GetPackFile2(readBGFile->data, 0x29e440 /* "atrames.bin" */, 0);
-            InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29e450 /* "allmenu.mes" */, 0));
+            w.editMenuAnalyzePanel = CTextureManager_GetTexture2(TexManager, "analyzeB", w.editMenuGroup).address;
+            w.editMenuAnalyzeBar = CTextureManager_GetTexture2(TexManager, "anabar", w.editMenuGroup).address;
+            w.perBrdTexture = CTextureManager_GetTexture2(TexManager, "perbrd", w.editMenuGroup);
+            w.atoraVilName = CTextureManager_GetTexture2(TexManager, "vilname", -1);
+            w.atoraVilTag = CTextureManager_GetTexture2(TexManager, "viltag", -1).address;
+            w.atoraMesFile = GetPackFile2(readBGFile->data, "atrames.bin", 0);
+            InitMenuMesSet(0, GetPackFile2(readBGFile->data, "allmenu.mes", 0));
             w.editMenuHelpShown = 1;
         }
         w.editMenuSub++;
@@ -733,7 +733,7 @@ namespace dc::game
     // void EditSaveDraw(): the save screen (0x2203D0 of 0x29E498), bilinear off, the icons moving or the save's icon.
     DC_FUNCTION(0x213080, "EditSaveDraw__Fv", void, EditSaveDraw, ())
     {
-        DrawMenuSave(0x29e498 /* "frame_image" */);
+        DrawMenuSave("frame_image");
         setbilinear(0);
         int editMenuShown = world().editMenuShown;
         if (editMenuShown != 2 && editMenuShown != 1)

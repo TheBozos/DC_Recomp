@@ -37,17 +37,17 @@ namespace dc::game
         values[1] = textureId;
         values[4] = textureId;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        int packFile = GetPackFile2(readBGFile->data, 0x29ece0 /* "saveimg.img" */, 0);
+        int packFile = GetPackFile2(readBGFile->data, "saveimg.img", 0);
         values[3] = packFile;
         CTextureManager_DeleteTextureBlock(TexManager, w.saveMenu.textureId);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
-        w.saveTexture = CTextureManager_GetTexture2(TexManager, 0x29ecf0 /* "save" */, -1).address;
+        w.saveTexture = CTextureManager_GetTexture2(TexManager, "save", -1).address;
         copyBytes(AddressOf(saveMenuTextureEnterFrame, slotTexNames[0]), 0x294010, 16);
         for (int slotTexName = 0; turn(slotTexName < 4); slotTexName++)
             SaveMenuMojiTextbl[slotTexName] = CTextureManager_GetTexture2(TexManager, saveMenuTextureEnterFrame->slotTexNames[slotTexName], -1).address;
         if (!w.saveMenu.mode || w.saveMenu.mode == 2)
-            InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29eb18 /* "allmenu.mes" */, 0));
+            InitMenuMesSet(0, GetPackFile2(readBGFile->data, "allmenu.mes", 0));
         CommonMenuMes2->fitToText = 1;
         CommonMenuMes2->numberZero = 1;
         CommonMenuMes2->numberSigned = 0;
@@ -483,7 +483,7 @@ namespace dc::game
         w.saveMenu.slot = 0;
         w.saveMenu.newFile = 0;
         StartReadBG();
-        LoadFileBGMenuData(0x29eb28 /* "savetex.pak" */, menuCalcBufAlignment);
+        LoadFileBGMenuData("savetex.pak", menuCalcBufAlignment);
         if (CMemoryCardAccess_InitForMC(g_McAccess))
             return;
         int mode2 = w.saveMenu.mode;
@@ -505,7 +505,7 @@ namespace dc::game
         {
             CSaveData_GetConfigData(w.saveDataPtr)->config14 = mode2 == 2;
             Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
-            printf(0x29eb40 /* "SaveData clear flag = %d\n" */, configData->config14);
+            printf("SaveData clear flag = %d\n", configData->config14);
             w.saveMenuConfigRead = w.saveMenu.mode == 2;
             w.saveMenu.mode = 2;
             CGamePad_SetAutoRepeat(GamePad, 40960, 30, 5);

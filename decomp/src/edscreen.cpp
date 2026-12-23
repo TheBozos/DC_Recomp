@@ -173,7 +173,7 @@ namespace dc::game
             return;
         CFrame_SetPosition(w.itemBoxFrame, ibox_pos);
         CFrame_SetRotation(w.itemBoxFrame, itemBoxRot().x, itemBoxRot().y, itemBoxRot().z);
-        Pointer<CFrame> frame = CFrame_SearchFrame(w.itemBoxFrame, 0x29a310 /* "top" */);
+        Pointer<CFrame> frame = CFrame_SearchFrame(w.itemBoxFrame, "top");
         CFrame_SetRotType(frame, 2);
         Float x;
         if (w.itemBoxOpening)

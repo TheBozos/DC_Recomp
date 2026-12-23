@@ -358,7 +358,7 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<BtStatusErrDrawFrame> btStatusErrDrawFrame(frame + 0x0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b550 /* "itempack" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "itempack", -1);
         Float bit = asFloat(statusErrBits().bit4);
         copyBytes(AddressOf(btStatusErrDrawFrame, errBits[0]), 0x26b070, 16);
         btStatusErrDrawFrame->errBits[4] = bit.bits;
@@ -388,8 +388,8 @@ namespace dc::game
         World &w = world();
         uint32_t n = floor2;
         int y = dunFloorTitleStep - 10 + btActStatus().hurtShake;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b550 /* "itempack" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29b540 /* "stayframe" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "itempack", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int chara = dunStatus->chara;
         Float hp = Float(dunStatus->hp[chara]);
@@ -651,7 +651,7 @@ namespace dc::game
     {
         int x = a0;
         int i = a2;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b540 /* "stayframe" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
         int y2 = a3 * 12 + 176;
         int flag = 0;
         int n = i / 100;
@@ -708,7 +708,7 @@ namespace dc::game
                     break;
                 }
                 int alpha = fptosi(self->fade[i]) & 255;
-                set3DCellModel2(AddressOf(self, pos[i]), 0x29b530 /* "c05w_h" */, self->turn[i], n << 7, flag2 << 7, 128, 128, alpha);
+                set3DCellModel2(AddressOf(self, pos[i]), "c05w_h", self->turn[i], n << 7, flag2 << 7, 128, 128, alpha);
             }
         }
     }
@@ -726,7 +726,7 @@ namespace dc::game
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0xf0);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xf8);
         Pointer<uint8_t> gsZbufReg(frame + 0xf8);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b538 /* "d00e01" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "d00e01", -1);
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
         gsAlphaFields->blend &= -4;
         gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;

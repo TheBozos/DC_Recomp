@@ -123,7 +123,7 @@ namespace dc::game
                 {
                     MGGetFBuffTex(gsTex0Reg);
                     *intRect = {0, 0, 640, 224};
-                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ab88 /* "water_buff" */, -1);
+                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "water_buff", -1);
                     gsTex0Reg2->value = texture->tex0;
                     MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
                     CCamera_GetRef(MainCamera, ref);
@@ -266,7 +266,7 @@ namespace dc::game
                 editMainDrawFrame->shadowDepths[2] = editMapList->shadowFar;
                 if (w.edDrawSwitches[0])
                 {
-                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ab98 /* "shadow_buff" */, -1);
+                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "shadow_buff", -1);
                     MGBeginDrawShadow(int(texture->tex0));
                     CEditGround_DrawShadow(w.editGround, 1, 0.0f, Float(100000));
                     MGEndDrawShadow(32);
@@ -275,14 +275,14 @@ namespace dc::game
                 {
                     if (editMapList->shadowLevel > 0)
                     {
-                        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ab98 /* "shadow_buff" */, -1);
+                        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "shadow_buff", -1);
                         MGBeginDrawShadow(int(texture->tex0));
                         CEditGround_DrawShadow(w.editGround, 0, editMainDrawFrame->shadowDepths[0], editMainDrawFrame->shadowDepths[1]);
                         MGEndDrawShadow(uint8_t(w.editMapList->shadowAlphaNear));
                     }
                     if (w.editMapList->shadowLevel >= 2)
                     {
-                        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ab98 /* "shadow_buff" */, -1);
+                        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "shadow_buff", -1);
                         MGBeginDrawShadow(int(texture->tex0));
                         CEditGround_DrawShadow(w.editGround, 0, editMainDrawFrame->shadowDepths[1], editMainDrawFrame->shadowDepths[2]);
                         MGEndDrawShadow(uint8_t(w.editMapList->shadowAlphaFar));
@@ -427,7 +427,7 @@ namespace dc::game
         if (!FishingDrawCheck())
             EdDrawClock(0, 0);
         DrawDay();
-        copyBytes(name, 0x2a1f78 /* "pause" */, 6);
+        copyBytes(name, "pause", 6);
         if (uint32_t(w.gameMode - 9) >= 2 && !w.edPaused)
             return;
         MGFillBox(Rect(0, 0, 10240, 3584), 0, 0, 0, 64);
@@ -691,12 +691,12 @@ namespace dc::game
         *intRect2 = {0, 0, 88, 80};
         *intRect = {a0 + 520, a1 + 14, 88, 80};
         int vif1Packet = GetVif1Packet();
-        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29ac18 /* "dayclock" */, -1), intRect, intRect2, 128);
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dayclock", -1), intRect, intRect2, 128);
         Float editNowTime = 0.5235987f + (3.141592f - 3.141592f * (2.0f * (w.editNowTime / 12.0f)));
         *intRect4 = {88, 0, 22, 40};
         *intRect3 = {a0 + 564, a1 + 54, 22, 40};
         vif1Packet = GetVif1Packet();
-        set2DSpriteRot(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29ac18 /* "dayclock" */, -1), intRect3, intRect4, 12, 40, editNowTime, 128);
+        set2DSpriteRot(vif1Packet, CTextureManager_GetTexture2(TexManager, "dayclock", -1), intRect3, intRect4, 12, 40, editNowTime, 128);
     }
 
     // EdLimitShadowLight(float (*)[4], float): a leaf (no calls).
@@ -723,11 +723,11 @@ namespace dc::game
             copyBytes(local, 0x269a30, 16);
             Pointer<CFrame> frame2(nullptr);
             if (!n)
-                frame2 = CFrame_SearchFrame(a1[n], 0x29b0c8 /* "sun1" */);
+                frame2 = CFrame_SearchFrame(a1[n], "sun1");
             if (n == 1)
-                frame2 = CFrame_SearchFrame(a1[n], 0x29b0d0 /* "sun2" */);
+                frame2 = CFrame_SearchFrame(a1[n], "sun2");
             if (n == 3)
-                frame2 = CFrame_SearchFrame(a1[n], 0x29b0d8 /* "moon" */);
+                frame2 = CFrame_SearchFrame(a1[n], "moon");
             if (frame2)
                 CFrame_GetWorldPosition(frame2, out, local);
             if (out->y >= -100.0f)
@@ -750,7 +750,7 @@ namespace dc::game
                     if (depth >= 0 && intVector->z + 100 >= depth)
                     {
                         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 23);
-                        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b0e0 /* "lensfler" */, 23);
+                        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lensfler", 23);
                         if (texture)
                             LensFlare(texture, out, red, green, blue);
                     }

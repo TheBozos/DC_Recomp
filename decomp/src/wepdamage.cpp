@@ -322,11 +322,11 @@ namespace dc::game
         }
         if (!weaponHave)
             return flag;
-        printf(0x29d8c8 /* "now elem = %d\n" */, weaponHave->element, element);
+        printf("now elem = %d\n", weaponHave->element, element);
         int element2 = weaponHave->element;
         if (element2 == 5)
             return flag;
-        printf(0x29d8e0 /* "now elem vol = %d\n" */, weaponHave2->elementValues[element2]);
+        printf("now elem vol = %d\n", weaponHave2->elementValues[element2]);
         return flag;
     }
 

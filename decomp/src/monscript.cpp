@@ -524,7 +524,7 @@ namespace dc::game
     {
         int stackInt = GetStackInt3(args);
         world().nowMonstorUnit->pendingEvent = stackInt;
-        printf(0x29d038 /* "run script !!\n" */);
+        printf("run script !!\n");
         return 1;
     }
 
@@ -580,7 +580,7 @@ namespace dc::game
         }
         else
         {
-            printf(0x29d0b0 /* "[%d] dcol -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
+            printf("[%d] dcol -> %s\n", w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
             w.nowMonstorUnit->dmgCols[currentUnit].lastSlot = -1;
         }
         return 1;
@@ -1044,7 +1044,7 @@ namespace dc::game
                 frame = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
                 if (frame)
                     break;
-                printf(0x29d070 /* "[%d]mov col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
+                printf("[%d]mov col -> %s\n", w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
             }
             area++;
         }
@@ -1180,7 +1180,7 @@ namespace dc::game
             Pointer<CFrame> frame = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
             if (!frame)
             {
-                printf(0x29d0d0 /* "not shot null !!\n" */);
+                printf("not shot null !!\n");
                 return 1;
             }
             w.nowMonstorUnit->shots[currentUnit].frame = frame;
@@ -1202,7 +1202,7 @@ namespace dc::game
         int currentUnit = w.nowMonstorUnit->currentUnit;
         if (w.nowMonstorUnit->slots[currentUnit].shot2 == -1)
             return 1;
-        printf(0x29d0e8 /* "shot !!\n" */, argCount);
+        printf("shot !!\n", argCount);
         int stackString = GetStackString3(args);
         Float stackFloat = GetStackFloat3(args + 1);
         w.nowMonstorUnit->shots2[currentUnit].offsetX = stackFloat;
@@ -1216,7 +1216,7 @@ namespace dc::game
             Pointer<CFrame> frame = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
             if (!frame)
             {
-                printf(0x29d0d0 /* "not shot null !!\n" */);
+                printf("not shot null !!\n");
                 return 1;
             }
             w.nowMonstorUnit->shots2[currentUnit].frame = frame;
@@ -1284,12 +1284,12 @@ namespace dc::game
         if (stackInt2)
         {
             CCharacter_TexAnimeOn(AddressOf(w.nowMonstorUnit, units[stackInt3]), stackInt);
-            printf(0x29d0f8 /* "animOn %d\n" */, stackInt);
+            printf("animOn %d\n", stackInt);
         }
         else
         {
             CCharacter_TexAnimeOff(AddressOf(w.nowMonstorUnit, units[stackInt3]), stackInt);
-            printf(0x29d108 /* "animOff %d\n" */, stackInt);
+            printf("animOff %d\n", stackInt);
         }
         return 1;
     }
@@ -1458,7 +1458,7 @@ namespace dc::game
         }
         Pointer<CFrame> frame = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
         if (!frame)
-            printf(0x29d050 /* "lock:NofFountNull %s\n" */, stackString);
+            printf("lock:NofFountNull %s\n", stackString);
         else
         {
             w.nowMonstorUnit->slots[currentUnit].lockOnTrg = frame;
@@ -1658,7 +1658,7 @@ namespace dc::game
             {
                 if (ext_func_info_3[i].no == ext_func_info_3[i2].no)
                 {
-                    printf(0x29d120 /* "same ext_func_no!!!\n" */, ext_func_info_3[i].no, i2, i * 8, func);
+                    printf("same ext_func_no!!!\n", ext_func_info_3[i].no, i2, i * 8, func);
                     for (;;)
                         loopTurned();
                 }
@@ -1666,7 +1666,7 @@ namespace dc::game
             if (ext_func_info_3[i].no >= 0 && ext_func_info_3[i].no < 256)
                 ext_func_2[ext_func_info_3[i].no] = func;
             else
-                printf(0x29d140 /* "ext func over!!" */);
+                printf("ext func over!!");
             i++;
         }
     }

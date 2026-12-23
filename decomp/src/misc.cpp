@@ -87,7 +87,7 @@ namespace dc::game
             self->used = used;
             return base;
         }
-        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, self->used, size);
+        printf("Alocation Error! %d/%d\n", self->used, size);
         for (;;)
             loopTurned();
     }
@@ -359,7 +359,7 @@ namespace dc::game
                 return;
             loopTurned();
             CTextureManager_DeleteTextureBlock(TexManager, n);
-            printf(0x29f180 /* "delete block: %d\n" */, a0[i]);
+            printf("delete block: %d\n", a0[i]);
             i++;
         }
     }
@@ -398,7 +398,7 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<GsTexaReg> gsTexaReg(frame + 0x48);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29f198 /* "frame_image" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         if (!texture)
             return;
         int vif1Packet = GetVif1Packet();
@@ -1591,8 +1591,8 @@ namespace dc::game
                 return -1;
             if (arg < 0)
             {
-                printf(0x29a028 /* "error at " */);
-                printf(0x29a038 /* "%s\n" */, self->tags[self->command * 25]);
+                printf("error at ");
+                printf("%s\n", self->tags[self->command * 25]);
                 for (;;)
                     loopTurned();
             }
@@ -1633,10 +1633,10 @@ namespace dc::game
         if (!SkipSpace3(self))
             return 0;
         int n = 1;
-        if (!memcmp(self->script + self->readPos, 0x29a040 /* "if" */, 2))
+        if (!memcmp(self->script + self->readPos, "if", 2))
         {
             n = 2;
-            printf(0x29a048 /* "if\n" */);
+            printf("if\n");
         }
         if (n == 1)
             return 1;
@@ -1902,7 +1902,7 @@ namespace dc::game
                 return 1;
             }
         }
-        if (!strcmp(bytes, 0x29a050 /* "end" */))
+        if (!strcmp(bytes, "end"))
             return 0;
         *out = -1;
         return 1;
@@ -2019,7 +2019,7 @@ namespace dc::game
         int boxW = self->boxW;
         int boxH = self->boxH;
         Pointer<uint8_t> bytes = AddressOf(self, text);
-        portSite(0x13dfa8, {{21, self}, {2, CTextureManager_GetTexture2(TexManager, 0x299068 /* "ankfnt24" */, -1)}});
+        portSite(0x13dfa8, {{21, self}, {2, CTextureManager_GetTexture2(TexManager, "ankfnt24", -1)}});
         portSite(0x13dff0, {{2, CTextureManager_GetTexture2(TexManager, self->texName, -1)}, {22, boxW}, {16, boxH}});
         MGGetFBuffTex(gsTex0Reg);
         int i = 0;
@@ -2196,7 +2196,7 @@ namespace dc::game
         used = self->used;
         if (used < self->size)
             return Pointer<MdtHeader>(base);
-        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, used, self->size);
+        printf("Alocation Error! %d/%d\n", used, self->size);
         for (;;)
             loopTurned();
     }
@@ -2211,7 +2211,7 @@ namespace dc::game
         used = self->used;
         if (used < self->size)
             return;
-        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, used, self->size);
+        printf("Alocation Error! %d/%d\n", used, self->size);
         for (;;)
             loopTurned();
     }
@@ -2226,7 +2226,7 @@ namespace dc::game
         used = self->used;
         if (used < 1690000)
             return n;
-        printf(0x298dd0 /* "Alocation Error! %d/%d\n" */, used, 1690000);
+        printf("Alocation Error! %d/%d\n", used, 1690000);
         for (;;)
             loopTurned();
     }

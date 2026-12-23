@@ -34,11 +34,11 @@ namespace dc::game
             w.dunLoaderSelect = 0;
             w.dunLoaderStarted = 1;
         }
-        dunLoaderFont().textLen = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, text).address, 0x1dc3530 /* "- MapInfomationFile Loader -\n" */);
+        dunLoaderFont().textLen = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, text).address, "- MapInfomationFile Loader -\n");
         for (int dunLoaderSelect = 0; turn(dunLoaderSelect < 7); dunLoaderSelect++)
         {
             strcpy(bytes, MapInfoNameArea[dunLoaderSelect]);
-            int sprintf2 = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, text).address, w.dunLoaderSelect == dunLoaderSelect ? 0x1dc3550 /* ">>[%2d] %s\n" */ : 0x1dc3560 /* "  [%2d] %s\n" */, dunLoaderSelect + 1, bytes);
+            int sprintf2 = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, text).address, w.dunLoaderSelect == dunLoaderSelect ? Address(">>[%2d] %s\n") : Address("  [%2d] %s\n"), dunLoaderSelect + 1, bytes);
             dunLoaderFont().textLen += sprintf2;
         }
         if (CGamePad_Down(GamePad, 4096))

@@ -76,7 +76,7 @@ namespace dc::game
         int packFile = GetPackFile2(pack, name, AddressOf(readInfoFrame, fileSize));
         if (!packFile)
         {
-            printf(0x299048 /* "%s not found" */, name);
+            printf("not found %s\n", name);
             return;
         }
         w.infoFile = packFile;
@@ -97,7 +97,7 @@ namespace dc::game
                 if (!arg)
                     return;
                 if (arg < 0)
-                    printf(0x299058 /* "error!! at %s\n" */, Command[int(readInfoFrame->command)].name);
+                    printf("error!! at %s\n", Command[int(readInfoFrame->command)].name);
                 callAt<void>(CommandExe[int(readInfoFrame->command)], frame + 0x1020);
             }
         }
@@ -135,7 +135,7 @@ namespace dc::game
         int packFile = GetPackFile2(w.infoPack, *args, 0);
         if (!packFile)
         {
-            printf(0x299048 /* "%s not found" */, *args);
+            printf("not found %s\n", *args);
             return;
         }
         int infoDbuffCount = w.infoDbuffCount;
@@ -172,7 +172,7 @@ namespace dc::game
         int packFile = GetPackFile2(w.infoPack, *args, 0);
         if (!packFile)
         {
-            printf(0x299048 /* "%s not found" */, *args);
+            printf("not found %s\n", *args);
             return;
         }
         Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(packFile, w.infoAlloc, attr, 0, 0);

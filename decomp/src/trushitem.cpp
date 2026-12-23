@@ -226,7 +226,7 @@ namespace dc::game
         {
             self->cashFrames[self->cashes[cashe]] = nullptr;
             self->cashRefs[self->cashes[cashe]] = 0;
-            printf(0x29ce88 /* "remove !!\n" */, AddressOf(self, cashFrames[self->cashes[cashe]]), AddressOf(self, cashFrames[cashe]));
+            printf("remove !!\n", AddressOf(self, cashFrames[self->cashes[cashe]]), AddressOf(self, cashFrames[cashe]));
         }
         self->states[cashe] = -1;
         self->cashes[cashe] = -1;
@@ -245,7 +245,7 @@ namespace dc::game
         CFrame_SetRotation(itemModelFrame, 1.5707964f, 0.0f, 0.0f);
         self->cashes[freeModelNo] = self->cashes[cashe];
         self->cashRefs[self->cashes[cashe]]++;
-        printf(0x29cea0 /* "code = %d, lock = %d\n" */, freeModelNo, self->cashRefs[self->cashes[cashe]]);
+        printf("code = %d, lock = %d\n", freeModelNo, self->cashRefs[self->cashes[cashe]]);
         return freeModelNo;
     }
 }

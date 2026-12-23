@@ -47,7 +47,7 @@ namespace dc::game
                 frame = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
                 if (frame)
                     break;
-                printf(0x29d090 /* "[%d]body col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
+                printf("[%d]body col -> %s\n", w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
                 w.bodyColourSlot = -1;
             }
             bodyColourSlot++;

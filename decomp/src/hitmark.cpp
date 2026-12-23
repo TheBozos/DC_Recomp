@@ -61,7 +61,7 @@ namespace dc::game
             return;
         *intVector2 = {intVector4->x, intVector->y, intVector->z};
         *intVector3 = {intVector->x, intVector4->y, intVector4->z};
-        set3DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1), Rect(0, 32, 48, 48), intVector, intVector2, intVector3, intVector4, 128);
+        set3DSprite2(0, CTextureManager_GetTexture2(TexManager, "basefx00", -1), Rect(0, 32, 48, 48), intVector, intVector2, intVector3, intVector4, 128);
     }
 
     // int CHitValue::Step(): the damage number's frame (its rise, its fade).
@@ -160,7 +160,7 @@ namespace dc::game
                 if (i == 32)
                 {
                     self->active = 0;
-                    printf(0x29b6f0 /* "emd!!\n" */);
+                    printf("emd!!\n");
                 }
             }
         }
@@ -175,7 +175,7 @@ namespace dc::game
         if (!self->active)
             return;
         copyBytes(values, 0x26b0d0, 16);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "basefx00", -1);
         sceVu0CopyVector(self, AddressOf(CharaMain, position));
         for (int offset = 0; turn(offset < 32); offset++)
         {
@@ -238,7 +238,7 @@ namespace dc::game
         if (!self->sparkCount)
             return;
         sceVu0CopyVector(vector, AddressOf(self, position));
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "basefx00", -1);
         for (int sparkCount = 0; turn(sparkCount < self->sparkCount); sparkCount++)
         {
             if (self->sparkOn[sparkCount])
@@ -323,21 +323,21 @@ namespace dc::game
         strcpy(bbpName, a2);
         strcpy(motName, a2);
         strcpy(wgtName, a2);
-        strcat(packFile3, 0x29bb38 /* ".mds" */);
-        strcat(bbpName, 0x29bb40 /* ".bbp" */);
-        strcat(motName, 0x29bb48 /* ".mot" */);
-        strcat(wgtName, 0x29bb50 /* ".wgt" */);
+        strcat(packFile3, ".mds");
+        strcat(bbpName, ".bbp");
+        strcat(motName, ".mot");
+        strcat(wgtName, ".wgt");
         int attr = 0;
         if (a6)
             attr = 6;
         int packFile5 = GetPackFile2(readBuffer, packFile3, packFile4);
         if (!packFile5)
         {
-            printf(0x29bb60 /* "Model NotFound!! %s\n" */, packFile3);
+            printf("Model NotFound!! %s\n", packFile3);
             game_exit2(-1);
         }
         self->frame = LoadMDSFile2(packFile5, alloc, attr, 0, 0).as<CFrame>();
-        printf(0x29bb78 /* "pack = %s\n" */, packFile3);
+        printf("pack = %s\n", packFile3);
         motionFileInfo->motName = motName.address;
         motionFileInfo->bbpName = Pointer<uint8_t>(bbpName.address);
         motionFileInfo->wgtName = Pointer<uint8_t>(wgtName.address);
@@ -373,7 +373,7 @@ namespace dc::game
         int packFile2 = GetPackFile2(readBuffer, a1, packFile);
         if (!packFile2)
         {
-            printf(0x29bb90 /* "Model NotFound!!%s\n" */, a1);
+            printf("Model NotFound!!%s\n", a1);
             game_exit2(-1);
         }
         return LoadMDSFile2(packFile2, alloc, 0, 0, 0).address;

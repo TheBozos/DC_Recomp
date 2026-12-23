@@ -128,12 +128,12 @@ namespace dc::game
         systemMesBuffer().used = 0;
         CDataAlloc_1_6000_Align64(g_SystemMesBuffer);
         w.systemMesEntry = AddressOf(g_SystemMesBuffer, blocks[systemMesBuffer().used][0]).address;
-        copyBlock(text, 0x251c10 /* "meswin/system" */, 64, 16);
+        copyBlock(text, "meswin/system", 64, 16);
         if (w.languageCode > 0)
-            sprintf(text, 0x2993a0 /* "meswin/system_%d" */, w.languageCode);
-        strcat(text, 0x2993b8 /* ".mes" */);
+            sprintf(text, "meswin/system_%d", w.languageCode);
+        strcat(text, ".mes");
         if (!LoadFile2(text, w.systemMesEntry, fileSize, 0))
-            LoadFile(0x2993c0 /* "meswin/systeme.bin" */, w.systemMesEntry, fileSize);
+            LoadFile("meswin/systeme.bin", w.systemMesEntry, fileSize);
         CDataAlloc_1_6000_Alloc(g_SystemMesBuffer, (fileSize->size >> 4) + 1);
         InitSystemMes();
     }
@@ -145,12 +145,12 @@ namespace dc::game
         Pointer<char> text(frame + 0x20);
         Pointer<int> value(frame + 0x6c);
         World &w = world();
-        copyBlock(text, 0x266810 /* "meswin/system_a" */, 64, 16);
+        copyBlock(text, "meswin/system_a", 64, 16);
         if (w.languageCode > 0)
-            sprintf(text, 0x29a060 /* "meswin/system_a_%d" */, w.languageCode);
+            sprintf(text, "meswin/system_a_%d", w.languageCode);
         strcat(text, 0x29a078 /* ".mes" */);
         if (!LoadFile2(text, mes_data, value, 0))
-            LoadFile(0x29a080 /* "meswin/system_ae.bin" */, mes_data, value);
+            LoadFile("meswin/system_ae.bin", mes_data, value);
         ClsMes_Preset(SystemMessage, 1);
         systemMessage().balloon = 0;
         systemMessage().fitToText = 1;
@@ -203,7 +203,7 @@ namespace dc::game
             message = 10;
             Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
             if (!commonItemInfo)
-                printf(0x29a0a0 /* "item_no: %d  is NULL\n" */, item, frames, wait);
+                printf("item_no: %d  is NULL\n", item, frames, wait);
             else
                 a[0] = commonItemInfo->message + 100;
         }
@@ -414,7 +414,7 @@ namespace dc::game
                 values5++;
             }
         }
-        Pointer<CTexture> texture = CTextureManager_GetTexture(TexManager, CTextureManager_GetTextureHandle(TexManager, 0x29a0b8 /* "work" */, -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture(TexManager, CTextureManager_GetTextureHandle(TexManager, "work", -1));
         *Pointer<uint64_t>(frame + 0x68) = texture->tex0;
         *Pointer<uint8_t>(frame + 0x6c) &= -5;
         int setTEX;

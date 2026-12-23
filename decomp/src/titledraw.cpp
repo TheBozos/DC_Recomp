@@ -94,21 +94,21 @@ namespace dc::game
         *intRect2 = {0, 0, 768, 768};
         *intRect = {320, 224, 768, 768};
         int vif1Packet = GetVif1Packet();
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1de0bd8 /* "bg01" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bg01", -1);
         set2DSprite5(vif1Packet, texture, intRect, intRect2, 384, 384, w.titleSpin);
         w.titleSpin -= 0.0005f;
         *intRect4 = {0, 0, 288, 160};
         *intRect3 = {0, 80, 288, 160};
         vif1Packet = GetVif1Packet();
-        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), intRect3, intRect4, 128);
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dc01", -1), intRect3, intRect4, 128);
         *intRect6 = {288, 49, 352, 160};
         *intRect5 = {288, 129, 352, 160};
         vif1Packet = GetVif1Packet();
-        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1), intRect5, intRect6, 128);
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, "dc01", -1), intRect5, intRect6, 128);
         *intRect8 = {0, 208, 640, 48};
         *intRect7 = {0, 366, 640, 48};
         vif1Packet = GetVif1Packet();
-        texture = CTextureManager_GetTexture2(TexManager, 0x1de0be0 /* "dc01" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "dc01", -1);
         set2DSprite3(vif1Packet, texture, intRect7, intRect8, uint8_t(w.titleStartAlpha));
         w.titleStartWait++;
         if (w.titleStartWait >= 60)
@@ -172,7 +172,7 @@ namespace dc::game
                 *intRect2 = {0, 0, 256, 32};
                 *intRect = {192, 360, 256, 32};
                 int vif1Packet = GetVif1Packet();
-                Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddff28 /* "start2" */, -1);
+                Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "start2", -1);
                 set2DSprite3(vif1Packet, texture2, intRect, intRect2, uint8_t(w.titleBlink));
                 w.titleBlink = (w.titleBlink + 2) & 127;
             }
@@ -209,9 +209,9 @@ namespace dc::game
             return;
         Pointer<CFrame> frame2;
         if (opScript().step == 111)
-            frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
+            frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, "hikari");
         else
-            frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, 0x1ddfe10 /* "atrp" */);
+            frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, "atrp");
         CFrame_GetLWMatrix(frame2, lWMatrix);
         int step = opScript().step;
         if (step != 113)
@@ -312,7 +312,7 @@ namespace dc::game
         *gsAlphaReg.as<uint8_t>() = (*gsAlphaReg.as<uint8_t>() & -193) | 64;
         setAlphaFlag(0, gsAlphaReg);
         CTextureManager_ReloadTexture(TexManager, 0, 4);
-        Pointer<CFrame> frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, 0x1ddfe10 /* "atrp" */);
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(OpChara[11].rootFrame, "atrp");
         if (frame2)
         {
             CFrame_GetLWMatrix(frame2, matrix);

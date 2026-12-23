@@ -148,7 +148,7 @@ namespace dc::game
             {
                 if (ext_func_info[i * 2 + 1] == ext_func_info[i2 * 2 + 1])
                 {
-                    printf(0x29b140 /* "same ext_func_no!!!\n" */, i2, i * 8, n);
+                    printf("same ext_func_no!!!\n", i2, i * 8, n);
                     for (;;)
                         loopTurned();
                 }
@@ -156,7 +156,7 @@ namespace dc::game
             if (ext_func_info[i * 2 + 1] >= 0 && ext_func_info[i * 2 + 1] < 1500)
                 ext_func[ext_func_info[i * 2 + 1]] = n;
             else
-                printf(0x29b160 /* "ext func over!!" */, i2, i * 8, n);
+                printf("ext func over!!", i2, i * 8, n);
             i++;
         }
     }
@@ -3112,10 +3112,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (ground)
         {
             pickUpPoly = CEditGround_PickUpPoly(ground, n1_Alloc, boxCorners, 0);
-            printf(0x29b100 /* "poly_num = %d\n" */, pickUpPoly);
+            printf("poly_num = %d\n", pickUpPoly);
             if (pickUpPoly >= 1025)
             {
-                printf(0x29b110 /* "CPOLY OVER *****************\n" */);
+                printf("CPOLY OVER *****************\n");
                 for (;;)
                     loopTurned();
             }
@@ -3138,7 +3138,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (chara->rootFrame)
         {
             copyBytes(local, 0x269c40, 16);
-            Pointer<CFrame> frame2 = CFrame_SearchFrame(chara->rootFrame, 0x29b130 /* "sao" */);
+            Pointer<CFrame> frame2 = CFrame_SearchFrame(chara->rootFrame, "sao");
             if (frame2)
                 CFrame_GetWorldPosition(frame2, out, local);
             FishLineInit(out);

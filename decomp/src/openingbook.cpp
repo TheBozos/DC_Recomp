@@ -44,14 +44,14 @@ namespace dc::game
                 values[1] = textureBlock;
                 values[4] = textureBlock;
                 Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-                values[3] = GetPackFile2(readBGFile->data, 0x29f6f8 /* "opentex.img" */, 0);
+                values[3] = GetPackFile2(readBGFile->data, "opentex.img", 0);
                 CTextureManager_DeleteTextureBlock(TexManager, w.openBook.textureBlock);
                 CTextureManager_CleanUpTextureList(TexManager);
                 CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
                 // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
                 w.openingBookBuffer = readBGFile->data + ((readBGFile->size >> 4) << 4) + 16;
                 w.openingBookBuffer = MenuCalcBufAlignment(w.openingBookBuffer);
-                int packFile = GetPackFile2(readBGFile->data, 0x29f708 /* "opmes.bin" */, 0);
+                int packFile = GetPackFile2(readBGFile->data, "opmes.bin", 0);
                 // The message window: its place, size and defaults.
                 CommonMenuMes2->cols = 70;
                 CommonMenuMes2->rows = 10;
@@ -177,7 +177,7 @@ namespace dc::game
             readBuffer2 = w.readBuffer;
         int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer2);
         StartReadBG();
-        LoadFileBGMenuData(0x29f6c8 /* "openbook.pak" */, menuCalcBufAlignment);
+        LoadFileBGMenuData("openbook.pak", menuCalcBufAlignment);
         w.openBook.textureBlock = *a1;
         w.openBook.nameKind = a1[2];
         w.openBook.shown = 0;

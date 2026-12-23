@@ -38,7 +38,7 @@ namespace dc::game
         values[43] = y;
         values[42] = helpX;
         values[41] = helpY;
-        copyBlock(AddressOf(optionMenuDrawFrame, rowNames[0]), 0x293ec0 /* "\n" */, 48, 16);
+        copyBlock(AddressOf(optionMenuDrawFrame, rowNames[0]), "\n", 48, 16);
         copyBlock(AddressOf(optionMenuDrawFrame, rowKinds[0]), 0x293ef0, 48, 16);
         int x2 = x;
         int i = values[43];
@@ -143,14 +143,14 @@ namespace dc::game
                     values[1] = textureBlock;
                     values[4] = textureBlock;
                     Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-                    values[3] = GetPackFile2(readBGFile->data, 0x29eb00 /* "option.img" */, 0);
+                    values[3] = GetPackFile2(readBGFile->data, "option.img", 0);
                     CTextureManager_DeleteTextureBlock(TexManager, int16_t(g_OptionMenu->textureBlock));
                     CTextureManager_CleanUpTextureList(TexManager);
                     CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
-                    world().optionTexture = CTextureManager_GetTexture2(TexManager, 0x29eb10 /* "option2" */, -1).address;
+                    world().optionTexture = CTextureManager_GetTexture2(TexManager, "option2", -1).address;
                     if (!g_OptionMenu->helpOff)
                     {
-                        InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29eb18 /* "allmenu.mes" */, 0));
+                        InitMenuMesSet(0, GetPackFile2(readBGFile->data, "allmenu.mes", 0));
                         ClsMes_MakeMesWin(CommonMenuMes2, 350);
                     }
                     g_OptionMenu->loaded = 1;

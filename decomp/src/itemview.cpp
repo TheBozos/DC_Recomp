@@ -229,7 +229,7 @@ namespace dc::game
             return;
         if (!w.itemViewLoaded)
         {
-            int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, 0x29f100 /* "-----ItemData View-----\n" */, bytes, AllMenuTextureDir);
+            int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, "-----ItemData View-----\n", bytes, AllMenuTextureDir);
             itemViewFont().textLen += sprintf2;
             sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, text).address, *ItemTemplete, n);
             itemViewFont().textLen += sprintf2;

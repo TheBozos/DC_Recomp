@@ -113,7 +113,7 @@ namespace dc::game
                     *intVector4 = {intVector->x, intVector2->y, intVector2->z};
                     intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
                     *intRect = {x, y, 64, 64};
-                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
+                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bomb_ex", -1);
                     set3DSprite2(0, texture, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
                 }
             }
@@ -266,7 +266,7 @@ namespace dc::game
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         MGSetGsZBUF(gsZbufReg);
         *intRect = {128, 0, 64, 64};
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "bomb_ex", -1);
         set3DSprite2(0, texture, intRect, intVector, intVector2, intVector3, intVector4, fptoui(self->alpha));
         MGSetGsALPHA(0);
         MGSetGsZBUF(0);

@@ -54,14 +54,14 @@ namespace dc::game
         w.edNowMap = w.mapNo;
         w.edMapNoFlag = 0;
         if (w.mapNo < 9)
-            sprintf(EditMapName, 0x29a948 /* "e0%d" */, w.mapNo + 1);
+            sprintf(EditMapName, "e0%d", w.mapNo + 1);
         if (w.mapNo >= 11)
         {
             int n = w.mapNo - 10;
             if (n < 10)
-                sprintf(EditMapName, 0x29a950 /* "s0%d" */, n);
+                sprintf(EditMapName, "s0%d", n);
             else
-                sprintf(EditMapName, 0x29a958 /* "s%d" */, n);
+                sprintf(EditMapName, "s%d", n);
         }
         if (w.edNowMap == 99)
         {
@@ -70,7 +70,7 @@ namespace dc::game
         }
         else
         {
-            strcpy(EditDataDir, 0x29a968 /* "gedit/" */);
+            strcpy(EditDataDir, "gedit/");
             strcat(EditDataDir, EditMapName);
             strcat(EditDataDir, 0x29a970);
         }
@@ -102,15 +102,15 @@ namespace dc::game
         w.edParts1 = game_construct_new_array(operator_new_array(4048, CDataAlloc2_1_Alloc(EtcDataBuffer, 258)), 0x19a960, 0, 672, 6);
         MGSetRenderInfo(800.0f, 10.0f, Float(65535));
         GetEditDataDir(editDataDir);
-        strcat(editDataDir, 0x29a978 /* "mapinfo.cfb" */);
+        strcat(editDataDir, "mapinfo.cfb");
         w.editMapList = Pointer<EditMapInfo>(CDataAlloc2_1_Alloc(EtcDataBuffer, 11303));
         w.interiorInfo = Pointer<InteriorInfo>(CDataAlloc2_1_Alloc(EtcDataBuffer, 1101));
         if (!w.edMapNoFlag)
             LoadEditMapData(w.editMapList, editDataDir, w.mapNo);
         else
         {
-            LoadEditMapData(w.editMapList, 0x29a990 /* "gedit/interior/mapinfo.cfg" */, w.mapNo);
-            LoadFile(0x29a9b0 /* "gedit/interior/interior.cfg" */, w.readBuffer, fileSize);
+            LoadEditMapData(w.editMapList, "gedit/interior/mapinfo.cfg", w.mapNo);
+            LoadFile("gedit/interior/interior.cfg", w.readBuffer, fileSize);
             int readBuffer = w.readBuffer;
             int i = 0;
             int size = fileSize->size;
@@ -215,7 +215,7 @@ namespace dc::game
         w.talkCamera = MainCamera.as<CCamera>();
         w.editMenuStatus.mode = -1;
         w.editMenuStatus.part = -1;
-        debugFont().texName = 0x29a9d0 /* "font_buff" */;
+        debugFont().texName = Address("font_buff").address;
         debugFont().x = 16;
         debugFont().y = 16;
         debugFont().boxW = 280;
@@ -227,7 +227,7 @@ namespace dc::game
             if (w.mainModeRunning == 7 && !w.debugMenuPickedAlt)
             {
                 GetEditDataDir(editDataDir2);
-                strcat(editDataDir2, 0x29a9e0 /* "gdata0.edt" */);
+                strcat(editDataDir2, "gdata0.edt");
                 int loadFile = LoadFile2(editDataDir2, w.readBuffer, 0, 0);
                 for (int partsNo = 0; turn(partsNo < 22); partsNo++)
                 {
@@ -263,7 +263,7 @@ namespace dc::game
         int base = dataBuffer().base + (used << 4);
         int size = dataBuffer().size - used;
         if (size < 326000)
-            printf(0x29a9f0 /* "Allocation error!!\n" */);
+            printf("Allocation error!!\n");
         int i = base & 63;
         if (base < 0 && i)
             i -= 64;
@@ -286,7 +286,7 @@ namespace dc::game
         EdCreateVillagerTable(w.editMapList);
         EdInitVillagerControl();
         EdInitVillagerTable(w.editNowTime, w.editMapList);
-        EdLoadMainChara(0x29aa08 /* "chara/c01d.chr" */, 0x29aa18 /* "info.cfg" */, CharaBuffer);
+        EdLoadMainChara("chara/c01d.chr", "info.cfg", CharaBuffer);
         copyBytes(vector, 0x2693a0, 32);
         w.gameMode = 1;
         EdGetFadeColor(vector3);
@@ -315,18 +315,18 @@ namespace dc::game
         GetEditDataDir(editDataDir4);
         GetEditDataDir(editDataDir3);
         strcat(editDataDir3, EditMapName);
-        strcat(editDataDir3, 0x29aa28 /* "talk" */);
+        strcat(editDataDir3, "talk");
         GetLanguageName(languageName);
         strcat(editDataDir3, languageName);
-        strcat(editDataDir3, 0x29aa30 /* ".mes" */);
-        strcat(editDataDir4, 0x29aa38 /* "fconv.bin" */);
+        strcat(editDataDir3, ".mes");
+        strcat(editDataDir4, "fconv.bin");
         if (!LoadFile2(editDataDir3, readBuffer, fileSize2, 0) && !LoadFile2(editDataDir4, readBuffer, fileSize2, 0))
-            LoadFile(0x29aa50 /* "gedit/e01/fconv.bin" */, readBuffer, fileSize2);
+            LoadFile("gedit/e01/fconv.bin", readBuffer, fileSize2);
         CDataAlloc2_1_Alloc(EdMesBuffer, (fileSize2->size >> 4) + 1);
         ClsMes_SetBuff(EditMes1, readBuffer);
         CDataAlloc2_1_Align64(EdMesBuffer);
         readBuffer = edMesBuffer().base + (edMesBuffer().used << 4);
-        LoadFile(0x29aa70 /* "gedit/system/editsys.bin" */, readBuffer, fileSize2);
+        LoadFile("gedit/system/editsys.bin", readBuffer, fileSize2);
         CDataAlloc2_1_Alloc(EdMesBuffer, (fileSize2->size >> 4) + 1);
         editSystemMes().glyphBuf = MesWinTexBuff_01.as<char>();
         editSystemMes().fontTexture = 26;
@@ -344,12 +344,12 @@ namespace dc::game
         ClsMes_SetBuff(EditNameMes, readBuffer);
         CDataAlloc2_1_Align64(EdMesBuffer);
         readBuffer = edMesBuffer().base + (edMesBuffer().used << 4);
-        copyBlock(text, 0x2693c0 /* "meswin/system14" */, 64, 16);
+        copyBlock(text, "meswin/system14", 64, 16);
         if (w.languageCode > 0)
-            sprintf(text, 0x29aa90 /* "meswin/system14_%d" */, w.languageCode);
-        strcat(text, 0x29aa30 /* ".mes" */);
+            sprintf(text, "meswin/system14_%d", w.languageCode);
+        strcat(text, ".mes");
         if (!LoadFile2(text, readBuffer, fileSize2, 0))
-            LoadFile(0x29aab0 /* "meswin/system14e.bin" */, readBuffer, fileSize2);
+            LoadFile("meswin/system14e.bin", readBuffer, fileSize2);
         CDataAlloc2_1_Alloc(EdMesBuffer, (fileSize2->size >> 4) + 1);
         ClsMes_SetBuff_system(EditMes1, readBuffer);
         ClsMes_SetBuff_system(EditEventMes1, readBuffer);
@@ -445,7 +445,7 @@ namespace dc::game
         World &w = world();
         w.edGroundPack = w.readBuffer;
         GetEditDataDir(editDataDir);
-        strcat(editDataDir, 0x29afc8 /* "mds.pak" */);
+        strcat(editDataDir, "mds.pak");
         LoadPackFile(editDataDir, w.edGroundPack, 0);
         wait_now_loading_vsync();
         Pointer<EditMapInfo> editMapList = w.editMapList;
@@ -520,11 +520,11 @@ namespace dc::game
         }
         if (w.mapNo < 6)
         {
-            Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(EdLoadFile(0x29afd0 /* "gedit/e01/mds/e01a03_0.mds" */), DataBuffer_2, 0, 0, 0);
+            Pointer<CFrameVu1> loadMDSFile = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a03_0.mds"), DataBuffer_2, 0, 0, 0);
             w.editGround->groundModel0 = loadMDSFile;
-            loadMDSFile = LoadMDSFile2(EdLoadFile(0x29aff0 /* "gedit/e01/mds/e01a04_0.mds" */), DataBuffer_2, 0, 0, 0);
+            loadMDSFile = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a04_0.mds"), DataBuffer_2, 0, 0, 0);
             w.editGround->groundModel1 = loadMDSFile;
-            loadMDSFile = LoadMDSFile2(EdLoadFile(0x29b010 /* "gedit/e01/mds/e01a05_0.mds" */), DataBuffer_2, 0, 0, 0);
+            loadMDSFile = LoadMDSFile2(EdLoadFile("gedit/e01/mds/e01a05_0.mds"), DataBuffer_2, 0, 0, 0);
             w.editGround->groundModel2 = loadMDSFile;
             w.editGround->groundModelState = 2;
         }
@@ -545,7 +545,7 @@ namespace dc::game
                 int edLoadFile = EdLoadFile(AddressOf(editMapList, motionParts[motionPart]));
                 CCharacter_InitializeTexAnime(w.edVillagers + motionPart, TexAnimeData, 64);
                 edVillagers = w.edVillagers;
-                (edVillagers + motionPart).as<CNPCharacter>()->vtable->loadPackData2(edVillagers + motionPart, edLoadFile, 0x29aa18 /* "info.cfg" */, DataBuffer_2, motionPart + 27, DataBuffer_2, 0);
+                (edVillagers + motionPart).as<CNPCharacter>()->vtable->loadPackData2(edVillagers + motionPart, edLoadFile, "info.cfg", DataBuffer_2, motionPart + 27, DataBuffer_2, 0);
                 edVillagers = w.edVillagers;
                 edVillagers[motionPart].vtable->setPositionXyz(edVillagers + motionPart, editMapList->motionParts[motionPart].pos[0], editMapList->motionParts[motionPart].pos[1], editMapList->motionParts[motionPart].pos[2]);
                 edVillagers = w.edVillagers;
@@ -620,13 +620,13 @@ namespace dc::game
                         mapPartsInfo2 = AddressOf(mapPartsInfo, names[0].rest[0]).as<MapPartsInfo>();
                     mapPartsInfo = AddressOf(mapPartsInfo, names[0].rest[0]).as<MapPartsInfo>();
                 }
-                if (!strcmp(mapPartsInfo2, 0x29b030 /* "e02c13" */))
+                if (!strcmp(mapPartsInfo2, "e02c13"))
                 {
                     CFrameAttr_construct(frameAttributes4);
                     frameAttributes4->renderByte = 1;
                     Pointer<CFrame> subFrame = editGround->moreParts[model].subFrame;
                     if (subFrame)
-                        subFrame = CFrame_SearchFrame(subFrame, 0x29b038 /* "cube1" */);
+                        subFrame = CFrame_SearchFrame(subFrame, "cube1");
                     if (subFrame)
                         CFrame_SetAttr(subFrame, frameAttributes4, 1, 64);
                 }
@@ -949,7 +949,7 @@ namespace dc::game
         if (GetPackFile2(readBuffer, 0x29b0b8 /* "info.cfg" */, 0))
             sprintf(text, 0x29b0b8 /* "info.cfg" */);
         else
-            sprintf(text, 0x29b078 /* "%s.cfg" */, a1);
+            sprintf(text, "%s.cfg", a1);
         nPCharacter->vtable->loadPackData2(nPCharacter, readBuffer, text, a3, textureGroup, a3, 0);
         if (nPCharacter->rootFrame)
         {
@@ -986,7 +986,7 @@ namespace dc::game
         if (!a0 || !*a0)
             return;
         GetEditDataDir(editDataDir);
-        sprintf(text, 0x29b0a8 /* "%schara/%s.chr" */, editDataDir, a0);
+        sprintf(text, "%schara/%s.chr", editDataDir, a0);
         if (!LoadFile2(text, w.readBuffer, 0, 0))
             return;
         EdLoadVillager2(w.readBuffer, a0, nPCharacter, a2);
@@ -1192,7 +1192,7 @@ namespace dc::game
         packetWorkBuffer().size = 2048;
         w.workBuffer = workbuffer;
         w.workBuffer->used = 0;
-        printf(0x298d88 /* "%d/%d\n" */, dataAllocCount().count, 1690000);
+        printf("%d/%d\n", dataAllocCount().count, 1690000);
     }
 
     // void EdInitVilager(VILLAGER_INFO *, CEditGround *, ...): the town's villagers loaded and placed.
@@ -1216,7 +1216,7 @@ namespace dc::game
             int n = values[i];
             strcpy(AddressOf(nPCharacter, name), n);
             GetEditDataDir(editDataDir);
-            sprintf(path, 0x29b0a8 /* "%schara/%s.chr" */, editDataDir, n);
+            sprintf(path, "%schara/%s.chr", editDataDir, n);
             if (edVillagerPick)
             {
                 LoadFileBG(path, dest, fileSize);

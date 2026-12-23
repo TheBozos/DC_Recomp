@@ -79,7 +79,7 @@ namespace dc::game
         if (!fishingAngleFish)
             return;
         if (info)
-            fishingAngleFish->secondModel.vtable->loadPackData2(AddressOf(fishingAngleFish, secondModel), info, 0x29b4b0 /* "info.cfg" */, alloc, w.fishingTextureGroup + 1, alloc, 0);
+            fishingAngleFish->secondModel.vtable->loadPackData2(AddressOf(fishingAngleFish, secondModel), info, "info.cfg", alloc, w.fishingTextureGroup + 1, alloc, 0);
         CFish_SetAngleMode(w.fishingAngleFish);
         w.fishingAngleFish->useSecondModel = 1;
     }
@@ -415,14 +415,14 @@ namespace dc::game
         int textureBlock = w.fishMenu.textureBlock;
         values[1] = textureBlock;
         values[4] = textureBlock;
-        values[3] = GetPackFile2(readBGFile->data, 0x29d428 /* "fishing.img" */, 0);
+        values[3] = GetPackFile2(readBGFile->data, "fishing.img", 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.fishMenu.textureBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
-        w.fishRecordTexture = CTextureManager_GetTexture2(TexManager, 0x29d438 /* "fishbrd" */, -1).address;
-        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, 0x29d1b0 /* "wepicon" */, -1);
-        w.itemIconTexture = CTextureManager_GetTexture2(TexManager, 0x29d1b8 /* "itemicon" */, -1);
-        InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29d440 /* "fishmes.bin" */, 0));
+        w.fishRecordTexture = CTextureManager_GetTexture2(TexManager, "fishbrd", -1).address;
+        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, "wepicon", -1);
+        w.itemIconTexture = CTextureManager_GetTexture2(TexManager, "itemicon", -1);
+        InitMenuMesSet(0, GetPackFile2(readBGFile->data, "fishmes.bin", 0));
         commonMenuMes2().mesId = -1;
         ClsMes_Preset(AtoraNameMes, 1);
         for (int half = 0; turn(half < 5); half++)
@@ -455,10 +455,10 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x30);
         World &w = world();
-        LoadFile(0x29b470 /* "chara/fishing.pak" */, w.readBuffer, 0);
+        LoadFile("chara/fishing.pak", w.readBuffer, 0);
         w.fishData = spot;
-        w.fishHookFrame = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29b488 /* "hari.mds" */, 0), alloc, 0, 0, 0).address;
-        w.fishRodFrame = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29b498 /* "uki.mds" */, 0), alloc, 0, 0, 0).as<CFrame>();
+        w.fishHookFrame = LoadMDSFile2(GetPackFile2(w.readBuffer, "hari.mds", 0), alloc, 0, 0, 0).address;
+        w.fishRodFrame = LoadMDSFile2(GetPackFile2(w.readBuffer, "uki.mds", 0), alloc, 0, 0, 0).as<CFrame>();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->ownLight = 1;
         if (w.fishRodFrame)
@@ -1075,12 +1075,12 @@ namespace dc::game
         int textureBlock = w.fishRecord.textureBlock;
         textureFileEntry->slot = textureBlock;
         textureFileEntry2->slot = textureBlock;
-        textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29d478 /* "fishrec.img" */, 0);
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, "fishrec.img", 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.fishRecord.textureBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-        w.fishRecordTexture = CTextureManager_GetTexture2(TexManager, 0x29d488 /* "fprecbrd" */, -1).address;
-        InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29d440 /* "fishmes.bin" */, 0));
+        w.fishRecordTexture = CTextureManager_GetTexture2(TexManager, "fprecbrd", -1).address;
+        InitMenuMesSet(0, GetPackFile2(readBGFile->data, "fishmes.bin", 0));
         commonMenuMes2().mesId = -1;
         atoraNameMes().mesId = -1;
         for (int i = 0; turn(i < 5); i++)
@@ -1111,7 +1111,7 @@ namespace dc::game
         int x2 = x + 16;
         *intRect = {352, 26, 68, 28};
         Float xStep = asFloat(fishRecordXSteps().xStep2);
-        copyBytes(AddressOf(fishRecordViewBoardFrame, xSteps[0]), 0x292ae8 /* "T" */, 8);
+        copyBytes(AddressOf(fishRecordViewBoardFrame, xSteps[0]), "T", 8);
         fishRecordViewBoardFrame->xSteps[2] = xStep.bits;
         int xStep2 = 0;
         while (turn(xStep2 < 3))
@@ -1198,7 +1198,7 @@ namespace dc::game
             return;
         if (kind >= 18)
             return;
-        LoadFile(0x29fc98 /* "chara/f00s.chr" */, w.readBuffer, 0);
+        LoadFile("chara/f00s.chr", w.readBuffer, 0);
         CFish_Initialize(fish);
         fish->firstModel.vtable->loadPackData3(AddressOf(fish, firstModel), w.readBuffer, 0x29fca8 /* "info.cfg" */, a3, a2, a3, a4, 0);
         memcpy(AddressOf(fish, baseSize), fish_info + kind * 72, 72);
@@ -1607,7 +1607,7 @@ namespace dc::game
         {
             int n = 2;
             Pointer<CMapParts> partsTable = self->partsTable;
-            partsTable[request].vtable->frameObjectOnOff(partsTable + request, 0x29b460 /* "setuzoku" */, 2);
+            partsTable[request].vtable->frameObjectOnOff(partsTable + request, "setuzoku", 2);
             Pointer<CMapParts> part = mapPartsRow->parts[request * 64];
             if (part)
             {
@@ -1615,7 +1615,7 @@ namespace dc::game
                 if (self->partsInfo->requests[request] && out->y < 1.0f)
                     n = 1;
                 partsTable = self->partsTable;
-                partsTable[request].vtable->frameObjectOnOff(partsTable + request, 0x29b460 /* "setuzoku" */, n);
+                partsTable[request].vtable->frameObjectOnOff(partsTable + request, "setuzoku", n);
             }
         }
     }

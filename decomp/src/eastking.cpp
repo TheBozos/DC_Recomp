@@ -120,7 +120,7 @@ namespace dc::game
         Pointer<int> done(frame + 0x8c);
         World &w = world();
         GetPathReadDifferntLang(path);
-        strcat(path, 0x29f298 /* "eastk/st%d.pak" */);
+        strcat(path, "eastk/st%d.pak");
         sprintf(path, path, which + 1);
         w.eastKing.buffer = buffer2;
         w.eastKing.buffer = MenuCalcBufAlignment(w.eastKing.buffer);

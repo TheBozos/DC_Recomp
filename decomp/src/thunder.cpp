@@ -46,7 +46,7 @@ namespace dc::game
             return;
         Pointer<CFrame> frames = ground->moreParts[1].frames[0];
         if (frames)
-            frames = CFrame_SearchFrame(frames, 0x29a298 /* "inazuma" */);
+            frames = CFrame_SearchFrame(frames, "inazuma");
         if (!frames)
             return;
         if (!w.thunderSeen)

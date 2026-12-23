@@ -62,10 +62,10 @@ namespace dc::game
     DC_FUNCTION(0x168110, "EBInit__Ff", void, EBInit, (Float scale))
     {
         World &w = world();
-        w.editButtonTexture = CTextureManager_GetTexture2(TexManager, 0x29a1d0 /* "ebat" */, -1).address;
+        w.editButtonTexture = CTextureManager_GetTexture2(TexManager, "ebat", -1).address;
         if (!w.editButtonTexture)
             return;
-        w.ebOkTexture = CTextureManager_GetTexture2(TexManager, 0x29a1d8 /* "ebat2" */, -1).address;
+        w.ebOkTexture = CTextureManager_GetTexture2(TexManager, "ebat2", -1).address;
         if (!w.ebOkTexture)
             return;
         w.ebFrame = 0;

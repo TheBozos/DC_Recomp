@@ -144,8 +144,8 @@ namespace dc::game
         CCamera_GetPos(cameraFollow, pos2);
         CCamera_GetPos(cameraFollow, pos);
         sceVu0ScaleVectorXYZ(pos, pos, 0.1f);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29be48 /* "lightling" */, -1);
-        CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, 0x29be58 /* "blender" */, -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lightling", -1);
+        CFireOmni_SetTexture(AddressOf(self, fire), texture, CTextureManager_GetTexture2(TexManager, "blender", -1));
         CFireOmni_FireCreate(AddressOf(self, fire));
         sceVu0CopyVector(vector4, AddressOf(frameVu1, position));
         vector4->x /= 10.0f;

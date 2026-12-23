@@ -84,7 +84,7 @@ namespace dc::game
             return 0;
         if (dest >= 0x2000001)
         {
-            printf(0x299078 /* "address error\n" */, dest, size);
+            printf("address error\n", dest, size);
             for (;;)
                 loopTurned();
         }
@@ -135,7 +135,7 @@ namespace dc::game
         {
             if (fileCount >= w.fileCount)
             {
-                printf(0x2990d0 /* "file header size = %d\n" */, n - (i - i2));
+                printf("file header size = %d\n", n - (i - i2));
                 return;
             }
             loopTurned();
@@ -210,7 +210,7 @@ namespace dc::game
         w.filePack = nullptr;
         for (;;)
         {
-            if (!sceCdSearchFile(frame + 0x4b030, 0x2990e8 /* "\DATA.DAT;1" */))
+            if (!sceCdSearchFile(frame + 0x4b030, "\\DATA.DAT;1"))
                 loopTurned();
             else
             {
@@ -221,11 +221,11 @@ namespace dc::game
             }
         }
         w.fileDataSector = initCDFileFrame->dataFileLsn;
-        int sceOpen2 = sceOpen(0x299100 /* "cdrom0:\\DATA.HD2;1" */, 1);
+        int sceOpen2 = sceOpen("cdrom0:\\DATA.HD2;1", 1);
         if (sceOpen2 < 0)
         {
-            printf(0x299120 /* "File open error \"\"\n \n \n" */);
-            game_assert(0x299138 /* "etc.cpp" */, 556);
+            printf("File open error \"\"\n \n \n");
+            game_assert("etc.cpp", 556);
         }
         int at_1180d = at_1180d0(sceOpen2, 0, 2);
         at_1180d0(sceOpen2, 0, 0);
@@ -290,7 +290,7 @@ namespace dc::game
         Pointer<char> path(frame + 0x160);
         if (size)
             *size = 0;
-        copyBytes(values, 0x251680 /* "sim:" */, 32);
+        copyBytes(values, "sim:", 32);
         Pointer<char> text = file;
         Pointer<uint8_t> bytes2 = bytes.as<uint8_t>();
         int n;
@@ -308,11 +308,11 @@ namespace dc::game
         }
         if (n)
             file = text + 1;
-        if (memcmp(bytes, 0x299170 /* "host" */, 4))
-            memcmp(g_CurrentDir, 0x299178 /* "host:" */, 4);
+        if (memcmp(bytes, "host", 4))
+            memcmp(g_CurrentDir, "host:", 4);
         if (dest >= 0x2000001)
         {
-            printf(0x299078 /* "address error\n" */);
+            printf("address error\n");
             for (;;)
                 loopTurned();
         }
@@ -475,8 +475,8 @@ namespace dc::game
     {
         if (LoadFile2(file, readBuffer, a2, 0))
             return 1;
-        printf(0x299150 /* "File open error \"%s\"\n \n \n" */, file);
-        game_assert(0x299138 /* "etc.cpp" */, 740);
+        printf("File open error \"%s\"\n \n \n", file);
+        game_assert("etc.cpp", 740);
         return 1;
     }
 

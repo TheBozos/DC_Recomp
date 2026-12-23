@@ -162,8 +162,8 @@ namespace dc::game
             on = 2;
             on2 = 1;
         }
-        copyBytes(name, 0x269460 /* "win1" */, 10);
-        copyBytes(name2, 0x269470 /* "win2" */, 10);
+        copyBytes(name, "win1", 10);
+        copyBytes(name2, "win2", 10);
         for (int i = 0; turn(i < 4); i++)
         {
             Pointer<CFrame> frame2 = w.edBuildParts->frames[i + w.editModeWindow * 168];
@@ -247,7 +247,7 @@ namespace dc::game
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_SetBuffer(TexManager, n2, 320000);
         copyBlock(bytes, 0x2694e0, 96, 32);
-        LoadFile(0x29ae60 /* "meswin/mes_tex.pak" */, w.readBuffer, 0);
+        LoadFile("meswin/mes_tex.pak", w.readBuffer, 0);
         wait_now_loading_vsync();
         do
         {
@@ -255,13 +255,13 @@ namespace dc::game
             n++;
         } while (n < 3);
         CTextureManager_LoadTextureBlock2(TexManager, -1, bytes);
-        copyBlock(file, 0x269540 /* "gedit/system/esys.pak" */, 64, 16);
+        copyBlock(file, "gedit/system/esys.pak", 64, 16);
         if (w.languageCode > 0)
-            sprintf(file, 0x29aeb0 /* "gedit/system/esys_%d.pak" */, w.languageCode);
+            sprintf(file, "gedit/system/esys_%d.pak", w.languageCode);
         LoadFile(file, w.readBuffer, 0);
         wait_now_loading_vsync();
-        CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, 0x29aed0 /* "e01t02.img" */, 0), -1, 0, 0);
-        CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, 0x29aee0 /* "cursor.img" */, 0), -1, 0, 0);
+        CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, "e01t02.img", 0), -1, 0, 0);
+        CTextureManager_EnterIMGFile(TexManager, GetPackFile2(w.readBuffer, "cursor.img", 0), -1, 0, 0);
         copyBlock(AddressOf(editLoadTextureFrame, packImages[0]), 0x269580, 768, 32);
         uint32_t n3 = 0;
         do
@@ -273,15 +273,15 @@ namespace dc::game
         wait_now_loading_vsync();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->ownLight = 1;
-        w.edNameMarkModel = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29af20 /* "cursor01.mds" */, 0), EtcDataBuffer, 0, 0, 0).address;
+        w.edNameMarkModel = LoadMDSFile2(GetPackFile2(w.readBuffer, "cursor01.mds", 0), EtcDataBuffer, 0, 0, 0).address;
         CFrame_SetAttr(w.edNameMarkModel, frameAttributes, 1, 512);
-        w.edArrowModel = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29af30 /* "cursor02.mds" */, 0), EtcDataBuffer, 0, 0, 0).address;
+        w.edArrowModel = LoadMDSFile2(GetPackFile2(w.readBuffer, "cursor02.mds", 0), EtcDataBuffer, 0, 0, 0).address;
         CFrame_SetAttr(w.edArrowModel, frameAttributes, 1, 512);
         CFrame_SetScale2(w.edArrowModel, 2.5f, 2.5f, 2.5f);
-        w.edPointCursorModel = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29af40 /* "bic.mds" */, 0), EtcDataBuffer, 0, 0, 0).as<CFrame>();
+        w.edPointCursorModel = LoadMDSFile2(GetPackFile2(w.readBuffer, "bic.mds", 0), EtcDataBuffer, 0, 0, 0).as<CFrame>();
         CFrame_SetAttr(w.edPointCursorModel, frameAttributes, 1, 512);
-        w.edIbox0Model = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29af48 /* "ibox_0.mds" */, 0), EtcDataBuffer, 0, 0, 0).as<CFrame>();
-        w.edIbox1Model = LoadMDSFile2(GetPackFile2(w.readBuffer, 0x29af58 /* "ibox_1.mds" */, 0), EtcDataBuffer, 0, 0, 0).as<CFrame>();
+        w.edIbox0Model = LoadMDSFile2(GetPackFile2(w.readBuffer, "ibox_0.mds", 0), EtcDataBuffer, 0, 0, 0).as<CFrame>();
+        w.edIbox1Model = LoadMDSFile2(GetPackFile2(w.readBuffer, "ibox_1.mds", 0), EtcDataBuffer, 0, 0, 0).as<CFrame>();
         CFrameAttr_construct(frameAttributes2);
         frameAttributes2->scissor = 0;
         frameAttributes2->renderByte = 1;
@@ -289,7 +289,7 @@ namespace dc::game
             CFrame_SetAttr(w.edIbox0Model, frameAttributes2, 1, 68);
         if (w.edIbox1Model)
             CFrame_SetAttr(w.edIbox1Model, frameAttributes2, 1, 68);
-        systemEffect().exclamation.texture = CTextureManager_GetTexture2(TexManager, 0x29af68 /* "s_ef01" */, -1).address;
+        systemEffect().exclamation.texture = CTextureManager_GetTexture2(TexManager, "s_ef01", -1).address;
         values2[0] = 0;
         values2[1] = 0;
         values2[2] = 32;
@@ -298,12 +298,12 @@ namespace dc::game
         systemEffect().exclamation.alphaBlend = 1;
         systemEffect().exclamation.zBuffer = 1;
         GetEditDataDir(editDataDir);
-        strcat(editDataDir, 0x29af70 /* "img.pak" */);
+        strcat(editDataDir, "img.pak");
         int readBuffer = edNPCBuffer().base + (edNPCBuffer().used << 4);
-        LoadFileMenuData(0x29af78 /* "stayframe.img" */, readBuffer);
+        LoadFileMenuData("stayframe.img", readBuffer);
         wait_now_loading_vsync();
         CTextureManager_EnterFixTextureZ(TexManager, readBuffer);
-        w.stayFrameTexture = CTextureManager_GetTexture2(TexManager, 0x29af88 /* "stayframe" */, -1).address;
+        w.stayFrameTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         if (!LoadFile2(editDataDir, readBuffer, 0, 0))
         {
             CTextureAnime_Initialize(TexAnime, 0, 0);
@@ -350,7 +350,7 @@ namespace dc::game
             editLoadTextureFrame->packImages[packImage].value = 0;
             CTextureManager_LoadTextureBlock2(TexManager, -1, AddressOf(editLoadTextureFrame, packImages[0]));
             CTextureAnime_Initialize(TexAnime, TexAnimeData, 64);
-            int packFile2 = GetPackFile2(readBuffer, 0x29af98 /* "texanime.cfg" */, packFile);
+            int packFile2 = GetPackFile2(readBuffer, "texanime.cfg", packFile);
             if (packFile2)
             {
                 for (int i = 0; turn(i < 64); i++)
@@ -463,7 +463,7 @@ namespace dc::game
         }
         int x = 320 - (i2 >> 1);
         setbilinear(0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ac08 /* "whatsday" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "whatsday", -1);
         // The texture's strips (u, v, w, h each).
         *intRect = {48, 88, 48, 24};
         *intRect2 = {100, 64, 16, 24};
@@ -896,7 +896,7 @@ namespace dc::game
             {
                 if (g_EdMoveCharaInfo->eventParam.kind == 1)
                 {
-                    if (!strcmp(AddressOf(edMoveCharaInfo().eventParam.point, name), 0x29ac80 /* "dungeon" */))
+                    if (!strcmp(AddressOf(edMoveCharaInfo().eventParam.point, name), "dungeon"))
                         RunEvent(130, MainCamera);
                     else if (EdPadDown(64, 1) && !EdCheckViewMode() && !w.edEventLock)
                     {
@@ -1157,7 +1157,7 @@ namespace dc::game
             debugFont().textLen = 0;
             for (int edMapListCursor2 = w.edMapListTop; turn(edMapListCursor2 < w.edMapListTop + 14); edMapListCursor2++)
             {
-                int sprintf2 = sprintf(AddressOf(DebugFont_3, text[debugFont().textLen]), 0x29aad8 /* "%s %s\n" */, values2[edMapListCursor2 == w.edMapListCursor], menu_2->names[edMapListCursor2]);
+                int sprintf2 = sprintf(AddressOf(DebugFont_3, text[debugFont().textLen]), "%s %s\n", values2[edMapListCursor2 == w.edMapListCursor], menu_2->names[edMapListCursor2]);
                 debugFont().textLen += sprintf2;
             }
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 31);
@@ -1575,7 +1575,7 @@ namespace dc::game
         w.edViewTimer--;
         if (w.gameMode == 5 || w.gameMode == 7)
         {
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29aae0 /* "frame_image" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
             int edInitModeFinish = EdInitModeFinish(w.talkCamera, texture);
             if (edInitModeFinish)
                 w.gameMode = edInitModeFinish;
@@ -2094,7 +2094,7 @@ namespace dc::game
                 CCharacter_FootSoundEnable(edChara, 0);
             collision = GetCollision(n1_Alloc, boxCorners);
             if (collision >= 201)
-                printf(0x29ac90 /* "cpoly over!!!! %d\n" */, collision);
+                printf("cpoly over!!!! %d\n", collision);
             if (collision > 0)
             {
                 out->y += 20.0f;
@@ -2224,7 +2224,7 @@ namespace dc::game
         MGRotTransPers2D(values, NowCursorPos, 0);
         int y = values[1] - 32;
         *intRect = {values[0] - 10, y, 32, 32};
-        set2DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x29abf8 /* "syst08" */, -1), intRect, 0, 0);
+        set2DSprite2(0, CTextureManager_GetTexture2(TexManager, "syst08", -1), intRect, 0, 0);
         values[0] = 320;
         values[1] = 224;
         if (!w.nowFocusParts)
@@ -2256,7 +2256,7 @@ namespace dc::game
         int x = values[0];
         editNameMes().lines[0].x = x + n4;
         editNameMes().lines[0].y = y2 + 14;
-        set2DSprite3(0, CTextureManager_GetTexture2(TexManager, 0x29ac00 /* "pnplate" */, -1), Rect(x, y2, 220, 48), Rect(0, y, 220, 48), 96);
+        set2DSprite3(0, CTextureManager_GetTexture2(TexManager, "pnplate", -1), Rect(x, y2, 220, 48), Rect(0, y, 220, 48), 96);
     }
 
     // void LoadScript(): the town's event and system event scripts loaded for the map.
@@ -2270,10 +2270,10 @@ namespace dc::game
         World &w = world();
         edScriptBuffer().used = 0;
         w.edEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        sprintf(bytes, 0x29a918 /* "_%d.mes" */, w.languageCode);
+        sprintf(bytes, "_%d.mes", w.languageCode);
         GetEditDataDir(editDataDir);
         GetEditDataDir(editDataDir2);
-        strcat(editDataDir, 0x29a920 /* "event.stb" */);
+        strcat(editDataDir, "event.stb");
         strcat(editDataDir2, EditMapName);
         strcat(editDataDir2, bytes);
         if (LoadFile2(editDataDir, w.edEventData, fileSize, 0))
@@ -2290,7 +2290,7 @@ namespace dc::game
             w.edEventData = 0;
         CDataAlloc2_1_Align64(EdScriptBuffer);
         w.edSystemEventData = edScriptBuffer().base + (edScriptBuffer().used << 4);
-        if (LoadFile2(0x29a930 /* "gedit/system/event.stb" */, w.edSystemEventData, fileSize, 0))
+        if (LoadFile2("gedit/system/event.stb", w.edSystemEventData, fileSize, 0))
         {
             CDataAlloc2_1_Alloc(EdScriptBuffer, (fileSize->size >> 4) + 1);
             return;
@@ -2365,7 +2365,7 @@ namespace dc::game
         int languageCode = world().languageCode;
         if (languageCode > 0)
         {
-            sprintf(out, 0x29a910 /* "_%d" */, languageCode);
+            sprintf(out, "_%d", languageCode);
             return;
         }
         *out = 0;

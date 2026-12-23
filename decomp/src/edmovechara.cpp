@@ -257,7 +257,7 @@ namespace dc::game
                 i += CNPCharacter_PickUpPoly(EdVillager + i2, out, n1_Alloc + i * 80);
         }
         if (i >= 201)
-            printf(0x29a1e0 /* "cpoly over!!!! %d\n" */, i);
+            printf("cpoly over!!!! %d\n", i);
         chara->vtable->getVelocityVec(chara, AddressOf(edMoveCharaFrame, velocity));
         vector->y = edMoveCharaFrame->velocity.y;
         MoveCheck.from(0x16a9c0)(out, vector, vector3, AddressOf(chara, word11D0), n1_Alloc, i, 0);
@@ -1157,19 +1157,19 @@ namespace dc::game
             if (chara->rootFrame)
             {
                 copyBytes(local, 0x266eb0, 16);
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(chara->rootFrame, 0x29a1f8 /* "sao" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(chara->rootFrame, "sao");
                 if (frame2)
                     CFrame_GetWorldPosition(frame2, out5, local);
-                Pointer<CFrame> frame3 = CFrame_SearchFrame(chara->rootFrame, 0x29a200 /* "uki" */);
+                Pointer<CFrame> frame3 = CFrame_SearchFrame(chara->rootFrame, "uki");
                 if (frame3)
                     CFrame_GetWorldPosition(frame3, out7, local);
-                Pointer<CFrame> frame4 = CFrame_SearchFrame(chara->rootFrame, 0x29a208 /* "hari" */);
+                Pointer<CFrame> frame4 = CFrame_SearchFrame(chara->rootFrame, "hari");
                 if (frame4)
                     CFrame_GetWorldPosition(frame4, out6, local);
-                Pointer<CFrame> frame5 = CFrame_SearchFrame(chara->rootFrame, 0x29a210 /* "maru_uki" */);
+                Pointer<CFrame> frame5 = CFrame_SearchFrame(chara->rootFrame, "maru_uki");
                 if (frame5)
                     frame5->attr.drawFlags = 2;
-                Pointer<CFrame> frame6 = CFrame_SearchFrame(chara->rootFrame, 0x29a220 /* "turibari" */);
+                Pointer<CFrame> frame6 = CFrame_SearchFrame(chara->rootFrame, "turibari");
                 if (frame6)
                     frame6->attr.drawFlags = 2;
                 FishLineSetUki(out7, f);
@@ -1474,7 +1474,7 @@ namespace dc::game
             EdLimitShadowLight(light2, 3.0f);
             MGSetPLight(light2, color);
             CTextureManager_ReloadTexture(TexManager, 0, 22);
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a2a0 /* "shadow_buff" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "shadow_buff", -1);
             MGBeginDrawShadow(int(texture->tex0));
             if (n & 2)
                 character2->vtable->drawShadow(character2);

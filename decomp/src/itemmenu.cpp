@@ -217,7 +217,7 @@ namespace dc::game
         int drink = fptosi(status->water[chara2]);
         Float waterMax = status->waterMax[chara2];
         int statusErrors = status->statusErrors[chara2];
-        printf(0x29dd60 /* "trueNo = %d\n" */, item);
+        printf("trueNo = %d\n", item);
         int amount = 0;
         Pointer<UseItemData> itemData = GetItemData(item);
         if (!itemData)
@@ -262,7 +262,7 @@ namespace dc::game
                 int range = itemData->amounts[1];
                 if (range <= 0)
                 {
-                    printf(0x29dd70 /* "value=0\n" */);
+                    printf("value=0\n");
                     range = 1;
                 }
                 int n2 = rand();
@@ -337,7 +337,7 @@ namespace dc::game
                         break;
                     }
                 }
-                printf(0x29dd80 /* "prev status = %d\n" */, statusErrors);
+                printf("prev status = %d\n", statusErrors);
                 int effects = itemData->effects;
                 if (!(statusErrors & 2) && hp > 0)
                 {
@@ -472,7 +472,7 @@ namespace dc::game
     DC_FUNCTION(0x2024b0, "StartBGReadItemMenuWepIcon__FP1Ri", void, StartBGReadItemMenuWepIcon, (int dest, Pointer<int> out))
     {
         StartReadBG();
-        *out = LoadFileBGMenuData(0x29da70 /* "wepchara.img" */, dest);
+        *out = LoadFileBGMenuData("wepchara.img", dest);
         world().itemMenuWepIconRead = 0;
     }
 
@@ -490,7 +490,7 @@ namespace dc::game
         textureFileEntry->slot = menuTexture;
         textureFileEntry2->name = readBGFile->data;
         textureFileEntry2->slot = menuTexture;
-        w.statusTexture = CTextureManager_GetTexture2(TexManager, 0x29da80 /* "status" */, -1).address;
+        w.statusTexture = CTextureManager_GetTexture2(TexManager, "status", -1).address;
         CTextureManager_DeleteTextureBlock(TexManager, w.menuTexture);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
@@ -1692,7 +1692,7 @@ namespace dc::game
         Frame<0xe0> frame;
         Pointer<ItemMenuModeDrawFrame> itemMenuModeDrawFrame(frame + 0x0);
         BtlMenuTexBlockEnter();
-        world().statusTexture = CTextureManager_GetTexture2(TexManager, 0x29da80 /* "status" */, -1).address;
+        world().statusTexture = CTextureManager_GetTexture2(TexManager, "status", -1).address;
         if (uint32_t(itemMenuMode().mode) < 6)
         {
             jumpTable();
@@ -1747,7 +1747,7 @@ namespace dc::game
             MenuTextureReload(atoraNameMes().fontTexture);
             uint64_t lang45Arg = itemHelpWinArgs().lang45Arg;
             Float lang6Arg = itemHelpWinArgs().lang6Arg;
-            copyBytes(AddressOf(itemMenuModeDrawFrame, helpArgs[0]), 0x293510 /* "ff6A33KA33KA33KA33KA33KA33KA" */, 16);
+            copyBytes(AddressOf(itemMenuModeDrawFrame, helpArgs[0]), "ff6A33KA33KA33KA33KA33KA33KA", 16);
             *AddressOf(itemMenuModeDrawFrame, helpArgs[4]).as<uint64_t>() = lang45Arg;
             itemMenuModeDrawFrame->helpArgs[6] = lang6Arg;
             MenuHelpWinDraw(54, 340, itemMenuModeDrawFrame->helpArgs[world().menuLanguage], 1.2f, 128);
@@ -2153,7 +2153,7 @@ namespace dc::game
             x2 = x + 22;
             y = a1 + 16;
             RetCTex(weaponId, AddressOf(itemMenuCharaStatusFrame, texU), AddressOf(itemMenuCharaStatusFrame, texV));
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29d518 /* "wepicon" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "wepicon", -1);
             if (texture && weaponId >= 257)
             {
                 MenuTextureReload(world().menuTexture);
@@ -2194,7 +2194,7 @@ namespace dc::game
         int y2 = y + 16;
         MenuTextureReload(w.battleMenuReadBlock);
         if (!w.perBrdTexture)
-            w.perBrdTexture = CTextureManager_GetTexture2(TexManager, 0x29d530 /* "perbrd" */, -1);
+            w.perBrdTexture = CTextureManager_GetTexture2(TexManager, "perbrd", -1);
         CommonMoneyBoardDraw(x, y - 30, w.menuUserStatus->money, alpha);
         int nowItemNum = GetNowItemNum(175, w.menuItems);
         Pointer<CTexture> retCTex = RetCTex(175, u, value);
@@ -2401,8 +2401,8 @@ namespace dc::game
         {
             if (menuUserStatus->slotItems[slotItem] >= 132)
             {
-                printf(0x29f020 /* "mds = %p\n" */, dest);
-                printf(0x29f030 /* "img = %p\n" */, dest2);
+                printf("mds = %p\n", dest);
+                printf("img = %p\n", dest2);
                 BtGetItemNamePath(path, path2, menuUserStatus->slotItems[slotItem]);
                 LoadFileBG(path, dest, fileSize);
                 dest += ((((fileSize->size >> 6) + 1) << 6) >> 4) << 4;
@@ -2507,7 +2507,7 @@ namespace dc::game
         if (!int(AddressOf(dunStatus, packSize).address))
             return;
         int terminator = itemIconName().terminator;
-        copyBytes(name, 0x2942d0 /* "itemicon" */, 8);
+        copyBytes(name, "itemicon", 8);
         name[8] = terminator;
         for (int slotItem = 0; turn(slotItem < 3); slotItem++)
         {
@@ -2523,7 +2523,7 @@ namespace dc::game
                         int i = icon & 7;
                         if (icon < 0 && i)
                             i -= 8;
-                        setItemToReserved(name, i << 5, (icon >> 3) << 5, 0x29f040 /* "itempack" */, (slotItem << 5) + 32, 0);
+                        setItemToReserved(name, i << 5, (icon >> 3) << 5, "itempack", (slotItem << 5) + 32, 0);
                     }
                 }
             }
@@ -2557,7 +2557,7 @@ namespace dc::game
                 int i = icon & 7;
                 if (icon < 0 && i)
                     i -= 8;
-                setItemToReserved(name, i << 5, (icon >> 3) << 5, 0x29f040 /* "itempack" */, dngActiveWeaponTextureCopyFrame->slotPos[item * 2], dngActiveWeaponTextureCopyFrame->slotPos[item * 2 + 1]);
+                setItemToReserved(name, i << 5, (icon >> 3) << 5, "itempack", dngActiveWeaponTextureCopyFrame->slotPos[item * 2], dngActiveWeaponTextureCopyFrame->slotPos[item * 2 + 1]);
             }
         }
     }

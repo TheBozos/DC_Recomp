@@ -234,10 +234,10 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(0x299750 /* "AllocIopHeap Err\n" */);
+            printf("AllocIopHeap Err\n");
             return;
         }
-        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
+        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, packFile, size);
         midi_state->bankAIop[midiState().bankACount] = sceSifAllocIopHeap2;
     }
@@ -249,10 +249,10 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(0x299750 /* "AllocIopHeap Err\n" */);
+            printf("AllocIopHeap Err\n");
             return;
         }
-        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
+        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, packFile, size);
         midi_state->bankEIop[midiState().bankECount] = sceSifAllocIopHeap2;
     }
@@ -264,10 +264,10 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(0x299750 /* "AllocIopHeap Err\n" */);
+            printf("AllocIopHeap Err\n");
             return;
         }
-        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
+        printf("AllocIopHeap %d \n", sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, packFile, size);
         midi_state->bankIIop[midiState().bankICount] = sceSifAllocIopHeap2;
     }
@@ -550,7 +550,7 @@ namespace dc::game
                 return 1;
             loopTurned();
         }
-        printf(0x299a20 /* "error: sceSifBindRpc \n" */, 0x12346, 0);
+        printf("error: sceSifBindRpc \n", 0x12346, 0);
         for (;;)
             loopTurned();
     }

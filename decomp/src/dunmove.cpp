@@ -113,7 +113,7 @@ namespace dc::game
                 w.dunExitDungeon = 1;
             else if (CGamePad_Down(GamePad, 2048))
             {
-                printf(0x1dc2ef8 /* "pause!!\n" */, 2048);
+                printf("pause!!\n", 2048);
                 w.dunPlayStarted = 1;
                 w.dunPaused = 1;
                 w.dunHudFlag3 = 1;
@@ -451,7 +451,7 @@ namespace dc::game
                                     btEventInfo().scriptReload = btEventInfo().clearReload;
                                     btEventInfo().clearEvent = -1;
                                     btEventInfo().clearReload = 0;
-                                    printf(0x1dc2f10 /* "dead script !!\n" */);
+                                    printf("dead script !!\n");
                                     w.dunMode = 400;
                                     break;
                                 }
@@ -837,7 +837,7 @@ namespace dc::game
                                     }
                                     if (CActiveItemPack_CheckStatusType(g_activeItem) == 1 && btActStatus().padOn && checkItemUsed2 && btActStatus().attackRunning != 2 && dunStatus->slotCounts[w.dunItemSlot - 1] > 0)
                                     {
-                                        printf(0x1dc2f20 /* "throw !!\n" */);
+                                        printf("throw !!\n");
                                         if (w.dunTarget)
                                         {
                                             bombInfo().throwStep = 1;
@@ -1083,7 +1083,7 @@ namespace dc::game
                                         MoveCheck.from(0x1db39f4)(dataSlotPos, g_velo_2, vector12, moveCheckInfo, n1_Alloc, w.dunMoveCount, n);
                                         int dunMoveCount = w.dunMoveCount;
                                         if (dunMoveCount >= 400)
-                                            printf(0x1dc2f30 /* "er -> %d\n" */, dunMoveCount);
+                                            printf("er -> %d\n", dunMoveCount);
                                         sceVu0SubVector(ref_off, vector12, dataSlotPos);
                                         Float velY = velo().velY;
                                         veloOld().y = velY;
@@ -1171,7 +1171,7 @@ namespace dc::game
                                         MoveCheck.from(0x1db3ea0)(dataSlotPos, g_velo_2, vector13, moveCheckInfo2, n1_Alloc, w.dunMoveCount, n);
                                         int dunMoveCount = w.dunMoveCount;
                                         if (dunMoveCount >= 400)
-                                            printf(0x1dc2f30 /* "er -> %d\n" */, dunMoveCount);
+                                            printf("er -> %d\n", dunMoveCount);
                                         sceVu0SubVector(ref_off, vector13, dataSlotPos);
                                         Float velY = velo().velY;
                                         veloOld().y = velY;
@@ -1421,7 +1421,7 @@ namespace dc::game
                     MoveCheck.from(0x1db5c10)(dataSlotPos, g_velo_2, vector17, moveCheckInfo3, n1_Alloc, w.dunMoveCount, n);
                     int dunMoveCount = w.dunMoveCount;
                     if (dunMoveCount >= 400)
-                        printf(0x1dc2f30 /* "er -> %d\n" */, dunMoveCount);
+                        printf("er -> %d\n", dunMoveCount);
                     sceVu0SubVector(ref_off, vector17, dataSlotPos);
                     Float velY = velo().velY;
                     veloOld().y = velY;
@@ -1580,7 +1580,7 @@ namespace dc::game
                         btEventInfo().clearEvent = -1;
                         btEventInfo().clearReload = 0;
                         btActStatus().attackProtect = 0;
-                        printf(0x1dc2f10 /* "dead script !!\n" */);
+                        printf("dead script !!\n");
                         dunMode = 400;
                         flag2 = 1;
                     }
@@ -1749,7 +1749,7 @@ namespace dc::game
                 }
                 else
                 {
-                    CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, 0x1dc2fa0 /* "dcol1" */);
+                    CWeaponEffect_InitSet(g_CWeaponFx, w.dunPlayerChara->rootFrame, "dcol0", "dcol1");
                     SetWeaponAttachStatus(w.nowWeaponHave);
                     SetWeaponColor();
                     autoCamTrial();
@@ -1981,7 +1981,7 @@ namespace dc::game
                 dngMessMan().pending = 0;
                 w.dunHudFlag3 = 1;
                 w.dunHudFlag4 = 1;
-                printf(0x1dc2fb8 /* "itemno = %d\n" */, actItemSlot);
+                printf("itemno = %d\n", actItemSlot);
                 w.dunMode = 530;
                 DelActiveItem(actItemSlot + 1);
                 autoCamTrial();
@@ -2230,7 +2230,7 @@ namespace dc::game
             newChangeFx().motion.state.time = 1.0f;
             w.dunSeStopped = 1;
             SndSeSeqAllStop();
-            printf(0x1dc2fa8 /* "se stop !!\n" */);
+            printf("se stop !!\n");
             if (btActStatus().charaChanged)
             {
                 btActStatus().attackGuard = 160;
@@ -2308,14 +2308,14 @@ namespace dc::game
             BtSystemScriptInit();
             if (!btEventInfo().scriptReload)
             {
-                printf(0x1dc2f40 /* "********** system mem !!!\n" */);
+                printf("********** system mem !!!\n");
                 btCashBuffer().base = btScriptWorkBuffer().base;
                 btCashBuffer().size = 100000;
                 btCashBuffer().used = 0;
             }
             if (btEventInfo().scriptReload)
             {
-                printf(0x1dc2f60 /* "********** ext mem !!!\n" */);
+                printf("********** ext mem !!!\n");
                 CTextureManager_DeleteTextureBlock(TexManager, 42);
                 CTextureManager_DeleteTextureBlock(TexManager, 38);
                 CTextureManager_CleanUpBuffer(TexManager);
@@ -2356,7 +2356,7 @@ namespace dc::game
                 dngMessMan().holdFrames = 0;
                 dngMessMan().pending = 1;
                 w.dunMode = 0;
-                printf(0x1dc2f78 /* "exit script\n" */);
+                printf("exit script\n");
                 if (edEventInfo().result == 8)
                     w.dunExitFloor = 1;
             }
@@ -2416,7 +2416,7 @@ namespace dc::game
                     w.dunFloorTitleStep = -96;
                     w.dunFloorTitleFrame = 0;
                     w.dunMode = 0;
-                    printf(0x1dc2f88 /* "go dungeon\n" */);
+                    printf("go dungeon\n");
                     break;
                 case 5:
                     btEventInfo().request = 0;

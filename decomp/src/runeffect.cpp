@@ -28,8 +28,8 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0xc0);
         Pointer<SpriteRgba> spriteRgba(frame + 0xfc);
         World &w = world();
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0f0 /* "fx_foot" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0f8 /* "fx_foot2" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "fx_foot", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "fx_foot2", -1);
         if (!texture)
             return;
         if (!texture2)

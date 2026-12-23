@@ -4,6 +4,7 @@
 
 #include "dc/decomp/guest.h"
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/texts.h"
 
 #include <compare>
 #include <cstddef>
@@ -108,6 +109,8 @@ namespace dc::decomp
         constexpr Address(uint32_t a) : address(a) {}
         constexpr Address(int a) : address(static_cast<uint32_t>(a)) {}
         constexpr Address(std::nullptr_t) {}
+        // One of the game's texts (texts.h).
+        consteval Address(const char *text, const char *file = __builtin_FILE()) : address(textAddress(text, file)) {}
         template <typename T>
         constexpr Address(Pointer<T> p) : address(p.address) {}
     };

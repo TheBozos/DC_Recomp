@@ -32,8 +32,8 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x80);
         World &w = world();
         copyBytes(frame + 0x70, 0x1dd77b0, 16);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddeb68 /* "i01e01" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddeb70 /* "i01e01_a" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "i01e01", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "i01e01_a", -1);
         if (!texture)
             return;
         if (!texture2)
@@ -70,8 +70,8 @@ namespace dc::game
         else
             w.titleTexAnimPhase = 0.0f;
         w.titleTexAnimFrame = fptosi(w.titleTexAnimPhase);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddf9e8 /* "e01b23" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddf9f0 /* "e01b22" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "e01b23", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "e01b22", -1);
         if (!texture)
             return;
         if (!texture2)
@@ -105,8 +105,8 @@ namespace dc::game
         else
             w.cloudScroll = cloudScroll - 0.5f;
         w.cloudScrollLine = fptosi(w.cloudScroll);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dddf90 /* "cloud" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1dddf98 /* "cloudan" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "cloud", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "cloudan", -1);
         if (!texture)
             return;
         if (!texture2)

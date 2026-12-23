@@ -287,7 +287,7 @@ namespace dc::game
             mapRecords++;
         }
         callAt<void>(chara2->vtable->setPositionXyz, chara2, mapRecordCount, Float(mapRecords->point.x), Float(mapRecords->point.y), Float(mapRecords->point.z));
-        printf(0x29b320 /* "%f %f %f\n" */, Double(mapRecords->point.x), Double(mapRecords->point.y), Double(mapRecords->point.z));
+        printf("%f %f %f\n", Double(mapRecords->point.x), Double(mapRecords->point.y), Double(mapRecords->point.z));
         Float angleLimit = AngleLimit(3.141592f + mapRecords->dir.y);
         chara2->vtable->setRotationXyz(chara2, Float(0.0f), Float(angleLimit), Float(0.0f));
     }
@@ -450,8 +450,8 @@ namespace dc::game
         else
             w.setTexAnimTime = 0.0f;
         w.setTexAnimCount = fptosi(w.setTexAnimTime);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29b368 /* "i01e01_a" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29b378 /* "i01e01" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "i01e01_a", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "i01e01", -1);
         if (!texture)
             return;
         if (!texture2)
@@ -468,7 +468,7 @@ namespace dc::game
     DC_FUNCTION(0x19fed0, "CommandCD__FPPv", int, CommandCD2, (Pointer<Pointer<int>> args))
     {
         GetEditDataDir(g_CurrentDir_4);
-        strcat(g_CurrentDir_4, 0x29b420 /* "in/" */);
+        strcat(g_CurrentDir_4, "in/");
         return strcat(g_CurrentDir_4, *args);
     }
 

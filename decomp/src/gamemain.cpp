@@ -442,7 +442,7 @@ namespace dc::game
         CTextureManager_EnterTextureFile(TexManager, texdata);
         CTextureManager_LoadTextureBlock(TexManager, -1, world().readBuffer);
         MGSetBGColor2(0.0f, 0.0f, 128.0f, 128.0f);
-        menuDebugFont().texName = 0x2994a0 /* "frame_buff" */;
+        menuDebugFont().texName = Address("frame_buff").address;
         menuDebugFont().x = 16;
         menuDebugFont().y = 16;
         menuDebugFont().boxW = 256;
@@ -508,42 +508,42 @@ namespace dc::game
         screenRect->height = Float(Float::raw(0x5a)).bits;
         int n = Fader_Get(g_Fade, 128);
         int vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, n & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x5f)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row0Alpha = Fader_Get(g_Fade, langsetAlpha().row0Alpha);
         vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row0Alpha & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, row0Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x9c)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row1Alpha = Fader_Get(g_Fade, langsetAlpha().row1Alpha);
         vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row1Alpha & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, row1Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0xd9)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row2Alpha = Fader_Get(g_Fade, langsetAlpha().row2Alpha);
         vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row2Alpha & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, row2Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x116)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row3Alpha = Fader_Get(g_Fade, langsetAlpha().row3Alpha);
         vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row3Alpha & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, row3Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x153)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
         int row4Alpha = Fader_Get(g_Fade, langsetAlpha().row4Alpha);
         vif1Packet = GetVif1Packet();
-        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row4Alpha & 255);
+        set2DSprite4(vif1Packet, CTextureManager_GetTexture2(TexManager, "lang_set", -1), screenRect, screenRect, row4Alpha & 255);
     }
 
     // Fader::In(): a leaf (no calls).

@@ -52,7 +52,7 @@ namespace dc::game
                 break;
             case 5:
                 w.menuUserStatus = CSaveData_GetDngStatus(w.menuSaveData);
-                w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29db68 /* "stayfram" */, -1).address;
+                w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayfram", -1).address;
                 CGamePad_MenuModeOn(GamePad, 120);
                 arg = 61440;
                 buffer2 = 30;
@@ -69,28 +69,28 @@ namespace dc::game
                 buffer2 = 0;
                 if (CSaveData_VisitMap(w.saveDataPtr, arg, 0) > 0)
                 {
-                    printf(0x29db78 /* "clear!!!!\n" */, arg, 0);
+                    printf("clear!!!!\n", arg, 0);
                     if (!CSaveData_VisitMap(w.saveDataPtr, menuGrobalMapNoTbl().mapNos[15] <= 0, 0))
                         goto L2;
                     int mapNos = menuGrobalMapNoTbl().mapNos[15];
                     CSaveData_VisitMap(w.saveDataPtr, mapNos, 1);
-                    printf(0x29db90 /* "demon shaft On!!!!!\n" */, mapNos, 1);
+                    printf("demon shaft On!!!!!\n", mapNos, 1);
                     goto L2;
                 }
             }
             configData = CSaveData_GetConfigData(w.saveDataPtr);
             if (!configData->config14)
-                printf(0x29dba8 /* "not clear \n" */, arg, buffer2);
+                printf("not clear \n", arg, buffer2);
             if (CSaveData_QuestDungeon(w.saveDataPtr, 5, 0) <= 0)
-                printf(0x29dbc0 /* "not toki no kairou\n" */, 5, 0);
+                printf("not toki no kairou\n", 5, 0);
         L2:
-            printf(0x29dbd8 /* "MapNo = %d\n" */, w.mapNo);
+            printf("MapNo = %d\n", w.mapNo);
             w.mapEscape = -1;
             w.menuMove.map = MapNoTransFunc(w.mapNo);
             w.menuMove.mapHalf = w.menuMove.map;
             w.menuMove.loadedMap = IsLoadMapNo();
-            printf(0x29dbf0 /* "Now select map = %d\n" */, w.menuMove.map);
-            printf(0x29dc10 /* "Now Load MapNo = %d\n" */, w.menuMove.loadedMap);
+            printf("Now select map = %d\n", w.menuMove.map);
+            printf("Now Load MapNo = %d\n", w.menuMove.loadedMap);
             w.worldMapEntry = TownOrDngPos + w.menuMove.map;
             w.menuMove.argument = argument;
             int menuCalcBufAlignment = MenuCalcBufAlignment(n);
@@ -753,7 +753,7 @@ namespace dc::game
         if (ReadBGSync())
             return 0;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        copyBytes(values, 0x2937e0 /* "w_map_1%d.img" */, 64);
+        copyBytes(values, "w_map_1%d.img", 64);
         sprintf(packFile, values, w.menuMove.loadedMap + 1);
         sprintf(name, bytes, w.menuMove.loadedMap + 1);
         copyBlock(textureFileEntry, 0x293820, 60, 16);
@@ -762,9 +762,9 @@ namespace dc::game
         textureFileEntry2->slot = argument;
         textureFileEntry3->slot = argument;
         textureFileEntry4->slot = argument;
-        textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29dd30 /* "w_map_02.img" */, 0);
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, "w_map_02.img", 0);
         textureFileEntry3->name = GetPackFile2(readBGFile->data, packFile, 0);
-        textureFileEntry4->name = GetPackFile2(readBGFile->data, 0x29dd40 /* "menumove.img" */, 0);
+        textureFileEntry4->name = GetPackFile2(readBGFile->data, "menumove.img", 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
         copyBytes(values2, 0x2a20c0, 8);
         values2[0] = w.menuMove.argument;
@@ -772,9 +772,9 @@ namespace dc::game
         CTextureManager_CleanUpTextureList(TexManager);
         BtlMenuTexBlockEnter();
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-        w.worldMapTexture = CTextureManager_GetTexture2(TexManager, 0x29dd50 /* "menumove" */, -1).address;
+        w.worldMapTexture = CTextureManager_GetTexture2(TexManager, "menumove", -1).address;
         if (w.menuMove.mode == 5)
-            InitMenuMesSet(5, GetPackFile2(readBGFile->data, 0x29d5b8 /* "allmenu.mes" */, 0));
+            InitMenuMesSet(5, GetPackFile2(readBGFile->data, "allmenu.mes", 0));
         int base = readBGFile->data + (((((readBGFile->size >> 6) + 1) << 6) >> 4) << 4);
         CCharacter_Initialize(MenuCharaFrame);
         menuExCashBuffer().base = base;
@@ -875,7 +875,7 @@ namespace dc::game
                     TownOrDngPos[map].open = 1;
                 Pointer<CFrame> frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + map);
                 if (!frame2)
-                    printf(0x29dc30 /* "%d is NULL nothing\n" */, map);
+                    printf("%d is NULL nothing\n", map);
                 else
                 {
                     Get3DPosTo2DPos(frame2, AddressOf(getTownOrDngPosFrame, screen[0]));
@@ -898,7 +898,7 @@ namespace dc::game
         if (loadedMap >= 6)
             return;
         GetPathReadDifferntLang(path);
-        strcat(path, 0x29dd00 /* "map/" */);
+        strcat(path, "map/");
         uint64_t pack = worldMapPacks().pack45;
         copyBytes(values, 0x2937c0, 16);
         *Pointer<uint64_t>(values.address + 16) = pack;

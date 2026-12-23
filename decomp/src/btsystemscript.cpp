@@ -35,7 +35,7 @@ namespace dc::game
         Pointer<char> file(frame + 0x10);
         Pointer<FileSize> fileSize(frame + 0x3c);
         World &w = world();
-        sprintf(file, 0x29bcb0 /* "dun/script/d0%d/event.stb" */, n + 1);
+        sprintf(file, "dun/script/d0%d/event.stb", n + 1);
         btSystemScriptFileBuffer().used = 0;
         w.btSystemScript = btSystemScriptFileBuffer().base + (btSystemScriptFileBuffer().used << 4);
         LoadFile(file, w.btSystemScript, fileSize);
@@ -298,7 +298,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         World &w = world();
         int stackInt = GetStackInt2(args);
         int atraTipNowHave = GetAtraTipNowHave(stackInt, w.dunStatus->dungeon);
-        printf(0x29bd28 /* "%d,%d --> %d\n" */, stackInt, w.dunStatus->dungeon, atraTipNowHave);
+        printf("%d,%d --> %d\n", stackInt, w.dunStatus->dungeon, atraTipNowHave);
         SetStack3(args + 1, atraTipNowHave);
         return 1;
     }
@@ -307,7 +307,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bc990, "_GET_NOW_USER_ID__FP12RS_STACKDATAi", int, _GET_NOW_USER_ID, (Pointer<ScriptStackData> args, int argCount))
     {
         int chara = world().dunStatus->chara;
-        printf(0x29bd38 /* "get id = %d\n" */, chara);
+        printf("get id = %d\n", chara);
         SetStack3(args, chara);
         return 1;
     }
@@ -480,7 +480,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 objHDL->kind = 0;
                 return 1;
             }
-            printf(0x29bcd0 /* "******** Frame NotFount %s *******\n" */, stackString);
+            printf("******** Frame NotFount %s *******\n", stackString);
             objHDL->frame = nullptr;
             objHDL->kind = 0;
             return 1;
@@ -492,7 +492,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             objHDL->kind = 0;
             return 1;
         }
-        printf(0x29bd00 /* "******** All Frame NotFount %s *******\n" */, stackString);
+        printf("******** All Frame NotFount %s *******\n", stackString);
         objHDL->frame = nullptr;
         objHDL->kind = 0;
         return 1;
@@ -506,7 +506,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL = GetObjHDL(stackInt);
         if (stackInt2 < 0 || stackInt2 >= 4)
         {
-            printf(0x29bd48 /* "over err\n" */);
+            printf("over err\n");
             return 1;
         }
         Pointer<DngMap> nowDngMap = world().nowDngMap;
@@ -694,7 +694,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> pos(frame + 0xf0);
         Pointer<FMatrix> matrix(frame + 0x100);
         Pointer<FMatrix> matrix2(frame + 0x140);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         pos->w = 1.0f;
         for (int alpha = 0; turn(alpha < 32); alpha++)
@@ -847,7 +847,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<int> intVector4(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> pos(frame + 0xe0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, AddressOf(self, position));
         pos->w = 1.0f;
         for (int offset = 0; turn(offset < 32); offset++)
@@ -984,7 +984,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> vector2(frame + 0x100);
         Pointer<IntRect> intRect(frame + 0x120);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "element", -1);
         sceVu0CopyVector(vector, self->anchor);
         for (int alpha = 0; turn(alpha < self->count); alpha++)
         {
@@ -1063,7 +1063,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         if (stackInt >= 0 && stackInt < 32)
             return BtObjHdl + stackInt;
-        printf(0x29bc90 /* "** obj hdl err **\n" */);
+        printf("** obj hdl err **\n");
         return nullptr;
     }
 
@@ -1339,7 +1339,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             {
                 if (ext_func_info_2[i].no == ext_func_info_2[i2].no)
                 {
-                    printf(0x29bd60 /* "same ext_func_no!!!\n" */, ext_func_info_2[i].no, i2, i * 8, func);
+                    printf("same ext_func_no!!!\n", ext_func_info_2[i].no, i2, i * 8, func);
                     for (;;)
                         loopTurned();
                 }
@@ -1347,7 +1347,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (ext_func_info_2[i].no >= 0 && ext_func_info_2[i].no < 1500)
                 ext_func[ext_func_info_2[i].no] = func;
             else
-                printf(0x29bd80 /* "ext func over!!" */);
+                printf("ext func over!!");
             i++;
         }
     }
@@ -1397,7 +1397,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             i2++;
             if (i2 >= 128)
             {
-                printf(0x29bde0 /* "err itembox list \n" */, i2, floor2);
+                printf("err itembox list \n", i2, floor2);
                 return -1;
             }
             loopTurned();

@@ -119,7 +119,7 @@ namespace dc::game
         }
         else
         {
-            getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out);
+            getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out);
             getCharacterVector(out2, 0.0f);
         }
         sceVu0CopyVector(direction, out2);
@@ -146,7 +146,7 @@ namespace dc::game
             w.ozumondEffectTimer = 0;
             if (!still)
             {
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, "dcol0");
                 CSHOT_EFFECT_Set(w.dunShotEffect, out, out2, -1, -1, 0, frame2, -1);
             }
         }
@@ -215,7 +215,7 @@ namespace dc::game
             }
             else
             {
-                getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out);
+                getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out);
                 getCharacterVector(vector, 0.0f);
             }
             sceVu0CopyVector(vector2, vector);
@@ -292,7 +292,7 @@ namespace dc::game
                 }
                 else
                 {
-                    getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out);
+                    getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out);
                     getCharacterVector(direction, 0.0f);
                 }
                 CSHOT_FIREBAR_Init(g_OzumondFire, out, direction, 0, 0);
@@ -330,7 +330,7 @@ namespace dc::game
         }
         else
         {
-            getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out2);
+            getFramePos(w.dunPlayerChara->rootFrame, "dcol0", out2);
             getCharacterVector(direction2, 0.0f);
         }
         CSHOT_FIREBAR_Set(g_OzumondFire, out2, direction2, attack, w.nowWeaponHave->element);

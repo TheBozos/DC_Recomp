@@ -8,12 +8,15 @@ originals (decomp/README.md, "Verifying"): what the check cannot see in a routin
 - data: one of the game's own data (globals.h) the routine names and the original forms no address in it.
 - called less: fewer calls of a function than the original has (code written twice makes for more, never for fewer; two
   cases of a switch joined into one make for fewer too).
+- text: a text the routine names whose address (texts.h) the original never forms; a row of texts.h that is not what the
+  game keeps there (the build's dc.elf and the overlays').
 
 One line a finding, then the count of routines read; --where: the source's line first.
 """
 import collections
 import os
 import re
+import struct
 import sys
 
 
@@ -60,6 +63,29 @@ def formed(body):
     return out
 
 
+TEXT = r'"((?:[^"\\]|\\.)*)"'
+
+
+def unescape(text):
+    """The bytes of a C text."""
+    named = {'n': 10, 't': 9, 'r': 13}
+    return re.sub(r'\\([0-7]{1,3}|.)', lambda m: chr(int(m[1], 8) if m[1][0] in '01234567' else named.get(m[1], ord(m[1]))), text).encode('latin-1')
+
+
+def images(gen):
+    """The program's and the overlays' bytes: [(name, address, bytes)]."""
+    out = []
+    for name in ('dc', 'title', 'dun'):
+        d = open(os.path.join(gen, name + '.elf'), 'rb').read()
+        start, = struct.unpack_from('<I', d, 28)
+        size, count = struct.unpack_from('<HH', d, 42)
+        for i in range(count):
+            kind, offset, address, _, length = struct.unpack_from('<5I', d, start + i * size)
+            if kind == 1:
+                out.append((name, address, d[offset:offset + length]))
+    return out
+
+
 def routines(text):
     for d in re.finditer(r'^    DC_(OVERLAY_)?FUNCTION\(', text, re.M):
         i, depth = d.end(), 1
@@ -79,9 +105,14 @@ def main(src, gen, where):
     for m in re.finditer(r' (\w+)\{0x([0-9a-f]+)\};', read(os.path.join(inc, 'globals.h'))):
         data[m[1]] = int(m[2], 16)
     world = {m[1]: int(m[2], 16) for m in re.finditer(r'(\w+)(?:\[\w+\])*(?: = [^;]*|\{[^;]*\})?;\s*// was 0x([0-9A-F]+)', read(os.path.join(inc, 'world.h')))}
+    texts = {(m[1], m[2]): int(m[3], 16) for m in re.finditer(r'\{' + TEXT + r', "(\w*)", 0x([0-9a-f]+)\}', read(os.path.join(inc, 'texts.h')))}
     starts = sorted(set(data.values()))
     bodies = generated(gen)
     n, found = 0, []
+    kept = images(gen)
+    for (text, file), x in texts.items():
+        if not any(b[x - a:].startswith(unescape(text) + b'\0') for _, a, b in kept if a <= x < a + len(b)):
+            found.append(f'text texts.h: "{text}" is not at {x:#x}')
     for name in sorted(os.listdir(src)):
         if not name.endswith('.cpp'):
             continue
@@ -94,6 +125,7 @@ def main(src, gen, where):
                 found.append(f'{at}nobody {a[3]}')
                 continue
             n += 1
+            literal = [m[1] for m in re.finditer(r'//[^\n]*|/\*.*?\*/|' + TEXT, code) if m[1] is not None]
             code = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\]|\\.)*"', '', code)
             theirs = collections.Counter(int(x, 16) for x in re.findall(r'bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\)', body))
             theirs.update(int(x, 16) for x in re.findall(r'ctx->pc = 0x([0-9a-f]+)u;[^\n]*bozo_(?:jump|tail)', body))
@@ -107,6 +139,10 @@ def main(src, gen, where):
                 back[x].append(w)
             say = lambda x: back[x][0] if back.get(x) else f'{x:#x}'
             known = formed(body)
+            for t in sorted(set(literal)):
+                x = texts.get((t, name[:-4]), texts.get((t, '')))
+                if x is None or x not in known:
+                    found.append(f'{at}text {a[3]}: "{t}"')
             for x in ours:
                 if x not in theirs and x not in known:
                     found.append(f'{at}calls {a[3]}: {say(x)}, its original does not')

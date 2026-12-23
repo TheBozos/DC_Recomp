@@ -45,7 +45,7 @@ namespace dc::game
             return;
         int edDebugFrame = w.edDebugFrame;
         w.edDebugFrame = edDebugFrame + 1;
-        sprintf(s, 0x29a268 /* "%d\n" */, edDebugFrame);
+        sprintf(s, "%d\n", edDebugFrame);
         EdDPrint(s);
         if (!w.edDebugOn)
         {
@@ -75,7 +75,7 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        int sceOpen2 = sceOpen(0x29a270 /* "host0:debug.txt" */, 1538);
+        int sceOpen2 = sceOpen("host0:debug.txt", 1538);
         if (sceOpen2 < 0)
             return;
         sceWrite(sceOpen2, int(AddressOf(w.edDebugFont, text).address), w.edDebugFont->textLen);
@@ -102,7 +102,7 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        sprintf(s, 0x29a280 /* "%s %7.2f,%7.2f,%7.2f\n" */, name, Double(*v), Double(v[1]), Double(v[2]));
+        sprintf(s, "%s %7.2f,%7.2f,%7.2f\n", name, Double(*v), Double(v[1]), Double(v[2]));
         AddStr(w.edDebugFont, s);
     }
 

@@ -36,7 +36,7 @@ namespace dc::game
         Pointer<int> values(frame + 0x50);
         Pointer<int> values2(frame + 0x60);
         World &w = world();
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dc33c8 /* "d01e04" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "d01e04", -1);
         setbilinear(0);
         pos[3] = 1.0f;
         if (MGRotTransPers3DSprite(values, values2, pos, x, y, 0))

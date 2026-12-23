@@ -211,7 +211,7 @@ namespace dc::game
                     return -1;
                 default:
                     self->doneBytes += *value;
-                    printf(0x29e6f0 /* "read size = %d\n" */, self->totalBytes);
+                    printf("read size = %d\n", self->totalBytes);
                     if (self->doneBytes < self->totalBytes)
                         break;
                     if (!sceMcClose(self->fd))
@@ -239,7 +239,7 @@ namespace dc::game
                 case 1:
                     return -1;
                 default:
-                    if (!sceMcOpen(self->port, 1, 0x29e700 /* "icon.sys" */, 514))
+                    if (!sceMcOpen(self->port, 1, "icon.sys", 514))
                     {
                         w.mcDirFile = -1;
                         self->step++;
@@ -263,7 +263,7 @@ namespace dc::game
                 case 0:
                     break;
                 case 1:
-                    printf(0x29e710 /* "open error = %d\n" */, *value);
+                    printf("open error = %d\n", *value);
                     return -1;
                 default:
                     self->fd = *value;
@@ -411,17 +411,17 @@ namespace dc::game
     {
         int menuLangFlag = GetMenuLangFlag();
         if (menuLangFlag != 1 && !menuLangFlag)
-            strcpy(AddressOf(self, gameDir), 0x29e4d0 /* "BISCPS-15004dkcloud" */);
+            strcpy(AddressOf(self, gameDir), "BISCPS-15004dkcloud");
         else
-            strcpy(AddressOf(self, gameDir), 0x29e4f0 /* "BASCUS-97111dkcloud" */);
-        strcpy(AddressOf(self, fileName), 0x29e508 /* "darkcloud" */);
+            strcpy(AddressOf(self, gameDir), "BASCUS-97111dkcloud");
+        strcpy(AddressOf(self, fileName), "darkcloud");
         for (int i = 0; turn(i < 64); i++)
             self->currentDir[i] = 0;
         self->port = 0;
         self->fileNo = 0;
         self->fd = -1;
         memset(AddressOf(self, errorKind), 0, 20);
-        CMemoryCardAccess_SetVersion(self, 0x29e520 /* "darkcloudVer1.9" */);
+        CMemoryCardAccess_SetVersion(self, "darkcloudVer1.9");
         self->funcNo = 1;
         self->wordE0 = 61;
         self->step = 0;
@@ -436,7 +436,7 @@ namespace dc::game
         memset(AddressOf(self, files[0]), 0, 36);
         self->cards[0].present = 1;
         self->cards[1].present = 1;
-        printf(0x29e530 /* "SaveData size = %d\n" */, 0x131c0);
+        printf("SaveData size = %d\n", 0x131c0);
     }
 
     // void CMemoryCardAccess::SetFuncNo(int): the next card operation set.
@@ -604,7 +604,7 @@ namespace dc::game
         copyBlock(bytes3, 0x293dc0, 48, 16);
         copyBytes(values, 0x293df0, 16);
         memset(AddressOf(self, iconSys), 0, 964);
-        strcpy(AddressOf(self, iconSys), 0x29e5d8 /* "PS2D" */);
+        strcpy(AddressOf(self, iconSys), "PS2D");
         strcpy(AddressOf(self, iconSys.title[0]), 0x29e5e0);
         self->iconSys.offsLF = 20;
         self->iconSys.transRate = 96;
@@ -645,7 +645,7 @@ namespace dc::game
         mcSyncResult->result = 0;
         sceMcChdir(self->port, 1, 0x29e640, 0);
         sceMcSync(0, bytes2, mcSyncResult);
-        sceMcOpen(self->port, 1, 0x29e660 /* "test" */, 514);
+        sceMcOpen(self->port, 1, "test", 514);
         sceMcSync(0, bytes2, mcSyncResult);
         self->fd = mcSyncResult->result;
         sceMcWrite(self->fd, bytes.address, 0x76f800);
@@ -669,20 +669,20 @@ namespace dc::game
         Pointer<uint8_t> bytes3(frame + 0x150);
         sceMcChdir(self->port, 1, 0x29e640, 0x29e668);
         sceMcSync(0, mcSyncCommand, mcSyncResult);
-        printf(0x29e670 /* "move to dir\n" */);
+        printf("move to dir\n");
         do
         {
         } while (turn(!CMemoryCardAccess_MakeDir(self)));
-        printf(0x29e680 /* "create new dir\n" */);
+        printf("create new dir\n");
         for (int i = 0; turn(i < 12); i++)
         {
-            strcpy(bytes, 0x29e690 /* "BASCUS-97112dkcloud/" */);
+            strcpy(bytes, "BASCUS-97112dkcloud/");
             strcat(bytes, AddressOf(self, fileName));
-            strcat(bytes, 0x29e6a8 /* "%d" */);
+            strcat(bytes, "%d");
             sprintf(bytes, bytes, i);
-            strcpy(bytes2, 0x29e6b0 /* "BASCUS-97111dkcloud/" */);
+            strcpy(bytes2, "BASCUS-97111dkcloud/");
             strcat(bytes2, AddressOf(self, fileName));
-            strcat(bytes2, 0x29e6a8 /* "%d" */);
+            strcat(bytes2, "%d");
             sprintf(bytes2, bytes2, i);
             if (!sceMcOpen(self->port, 1, bytes, 1))
             {
@@ -690,7 +690,7 @@ namespace dc::game
                 if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                 {
                     int result = mcSyncResult->result;
-                    printf(0x29e6c8 /* "fname = %s\n" */, bytes);
+                    printf("fname = %s\n", bytes);
                     memset(self->readBuffer, 0, 0x136e7);
                     sceMcRead(result, self->readBuffer.address, 0x136a7);
                     sceMcSync(0, mcSyncCommand, mcSyncResult);
@@ -702,13 +702,13 @@ namespace dc::game
                         if (mcSyncCommand->command == 2 && (mcSyncCommand->command != 2 || mcSyncResult->result >= 0))
                         {
                             result = mcSyncResult->result;
-                            printf(0x29e6c8 /* "fname = %s\n" */, bytes2);
+                            printf("fname = %s\n", bytes2);
                             memset(bytes3, 0, 0x136e7);
                             sceMcWrite(result, self->readBuffer.address, 0x136a7);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
                             sceMcFlush(result);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
-                            printf(0x29e6d8 /* "save %d\n" */, i);
+                            printf("save %d\n", i);
                             sceMcClose(result);
                             sceMcSync(0, mcSyncCommand, mcSyncResult);
                         }
@@ -735,7 +735,7 @@ namespace dc::game
         {
         case 0:
             strcpy(bytes, AddressOf(self, fileName));
-            strcat(bytes, 0x29e6a8 /* "%d" */);
+            strcat(bytes, "%d");
             sprintf(bytes, bytes, errorFileNo);
             if (sceMcOpen(self->port, 1, bytes, 1))
                 return -1;
@@ -750,7 +750,7 @@ namespace dc::game
                 {
                     if (mcSyncResult->result != -4 && mcSyncResult->result != -2)
                         return -1;
-                    printf(0x29e788 /* "not found\n" */);
+                    printf("not found\n");
                     self->slots[errorFileNo].used = 0;
                     self->step += 3;
                     return 1;
@@ -775,7 +775,7 @@ namespace dc::game
                     self->waitCount++;
                     if (self->waitCount >= 101)
                     {
-                        printf(0x29e7a0 /* "getinfo read error \n" */);
+                        printf("getinfo read error \n");
                         if (sceMcClose(self->fd))
                             return -1;
                         self->step++;
@@ -800,7 +800,7 @@ namespace dc::game
                 Pointer<uint8_t> infoBuffer = self->infoBuffer.as<uint8_t>();
                 for (; turn(totalBytes < self->totalBytes); infoBuffer++, totalBytes++)
                 {
-                    if (!memcmp(infoBuffer, 0x29e508 /* "darkcloud" */, 9))
+                    if (!memcmp(infoBuffer, "darkcloud", 9))
                         break;
                 }
                 if (*infoBuffer == 'd' && strcmp(CMemoryCardAccess_GetVersion(self), infoBuffer))
@@ -816,7 +816,7 @@ namespace dc::game
                     self->errorKind = 3;
                     self->errorFileNo = self->fileNo;
                     self->step++;
-                    printf(0x29e7c0 /* "not enough size\n" */);
+                    printf("not enough size\n");
                     return 1;
                 }
                 self->slots[errorFileNo].used = 1;
@@ -855,9 +855,9 @@ namespace dc::game
         {
             if (!self->step)
             {
-                copyBlock(bytes, 0x293e00 /* "darkcloud%d" */, 64, 16);
+                copyBlock(bytes, "darkcloud%d", 64, 16);
                 sprintf(bytes, bytes, fileNo);
-                printf(0x29e888 /* "delete:%s\n" */, bytes);
+                printf("delete:%s\n", bytes);
                 if (!sceMcDelete(self->port, 1, bytes.address))
                     self->step++;
                 else
@@ -871,7 +871,7 @@ namespace dc::game
             self->waitCount++;
             if (self->waitCount >= 121)
             {
-                printf(0x29e898 /* "delete error \n" */);
+                printf("delete error \n");
                 return 1;
             }
         }
@@ -920,35 +920,35 @@ namespace dc::game
         {
         case -12:
         case -2:
-            printf(0x29e8f0 /* "mc is unformat\n" */, mcType);
+            printf("mc is unformat\n", mcType);
             self->errorKind = 6;
             break;
         case -8:
-            printf(0x29e970 /* "write failed\n" */, mcType);
+            printf("write failed\n", mcType);
             break;
         case -5:
-            printf(0x29e950 /* "not open by write mode \n" */, mcType);
+            printf("not open by write mode \n", mcType);
             break;
         case -4:
-            printf(0x29e930 /* "file not open or not exist\n" */, mcType);
+            printf("file not open or not exist\n", mcType);
             break;
         case -3:
-            printf(0x29e900 /* "memory is over or noting, break!\n" */, mcType);
+            printf("memory is over or noting, break!\n", mcType);
             self->errorKind = 4;
             break;
         }
         if (mcType < -10)
         {
             self->errorKind = 7;
-            printf(0x29e980 /* "not memory card or (read write)error = %d\n" */, mcType);
+            printf("not memory card or (read write)error = %d\n", mcType);
         }
         if (mcType >= 0)
             return;
-        printf(0x29e9b0 /* "result = %d\n" */, mcType);
+        printf("result = %d\n", mcType);
         self->errorFuncNo = CMemoryCardAccess_GetFuncNo(self);
         self->errorStep = self->step;
-        printf(0x29e9c0 /* "func = %d\n" */, self->errorFuncNo);
-        printf(0x29e9d0 /* "phase = %d\n" */, self->errorStep);
+        printf("func = %d\n", self->errorFuncNo);
+        printf("phase = %d\n", self->errorStep);
         self->errorFileNo = self->fileNo;
     }
 
@@ -980,7 +980,7 @@ namespace dc::game
                 else
                 {
                     sceMcSync(1, mcSyncCommand, mcSyncResult);
-                    printf(0x29e9e0 /* "dmy sync\n" */);
+                    printf("dmy sync\n");
                 }
             }
         }
@@ -1015,7 +1015,7 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<IntRect> intRect(frame + 0x60);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29e9f0 /* "stayframe" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
         *intRect = {x2, 40, 32, 32};
         if (a2)
             DrawObjectVibe(x + 5, y + 3, texture, intRect, 0, 100);

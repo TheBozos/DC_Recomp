@@ -117,7 +117,7 @@ namespace dc::game
         w.editMapWaterSurface = nullptr;
         w.editMapAreaRects = 0;
         w.editMapMotionParts = 0;
-        strcpy(w.editMapInfo, 0x29a7c8 /* "scene.scn" */);
+        strcpy(w.editMapInfo, "scene.scn");
         w.editMapInfo->skyFollow[0] = 1;
         w.editMapInfo->skyFollow[1] = 0;
         w.editMapInfo->skyFollow[2] = 1;
@@ -139,7 +139,7 @@ namespace dc::game
         w.editMapInfo->wind.w = 0.4f;
         for (int i = 0; turn(i < 16); i++)
             w.editMapInfo->peopleList[i] = -1;
-        if (!strcmp(text, 0x29a7d8 /* "cfb" */))
+        if (!strcmp(text, "cfb"))
         {
             w.editMapCompiled = 1;
             Pointer<int> words2(readBuffer);
@@ -931,7 +931,7 @@ namespace dc::game
         int editMapObjAnimes = w.editMapObjAnimes;
         if (w.editMapObjAnimes >= 128)
         {
-            printf(0x29a830 /* "obj_anime over!!!\n" */);
+            printf("obj_anime over!!!\n");
             return;
         }
         Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
@@ -980,7 +980,7 @@ namespace dc::game
         static constexpr uint32_t kTo[] = {80, 84, 88, 112, 116, 120, 96, 100, 104};
         if (w.editMapEntrances >= 256)
         {
-            printf(0x29a848 /* "event over!!!\n" */);
+            printf("event over!!!\n");
             return;
         }
         w.editMapEntrances--;
@@ -1037,7 +1037,7 @@ namespace dc::game
         int editMapEntrances = w.editMapEntrances;
         if (w.editMapEntrances >= 256)
         {
-            printf(0x29a848 /* "event over!!!\n" */);
+            printf("event over!!!\n");
             return;
         }
         Pointer<EditMapInfo> editMapInfo = w.editMapInfo;
@@ -1185,7 +1185,7 @@ namespace dc::game
     {
         World &w = world();
         w.editMapInfo->bgmNo = **args;
-        printf(0x29a858 /* "bgm = %d\n" */, w.editMapInfo->bgmNo);
+        printf("bgm = %d\n", w.editMapInfo->bgmNo);
     }
 
     // void CommandSOUND_SET(void **args): the map's sound set (+0x4C), printed.
@@ -1193,7 +1193,7 @@ namespace dc::game
     {
         World &w = world();
         w.editMapInfo->soundSet = **args;
-        printf(0x29a870 /* "sound set = %d\n" */, w.editMapInfo->soundSet);
+        printf("sound set = %d\n", w.editMapInfo->soundSet);
     }
 
     // void CommandREVERBE(void **args): the two reverbs: each a name looked up (strcasecmp) in the 11 names at
@@ -1222,8 +1222,8 @@ namespace dc::game
             w.editMapInfo->reverbDepth[int(n)] = *args[n * 2 + 1];
             if (n)
             {
-                printf(0x29a8f0 /* "rev0 = %s %d\n" */, rev[int(w.editMapInfo->reverbIndex[0])], w.editMapInfo->reverbDepth[0]);
-                printf(0x29a900 /* "rev1 = %s %d\n" */, rev[int(w.editMapInfo->reverbIndex[1])], w.editMapInfo->reverbDepth[1]);
+                printf("rev0 = %s %d\n", rev[int(w.editMapInfo->reverbIndex[0])], w.editMapInfo->reverbDepth[0]);
+                printf("rev1 = %s %d\n", rev[int(w.editMapInfo->reverbIndex[1])], w.editMapInfo->reverbDepth[1]);
                 return;
             }
             n = 1;
@@ -1465,13 +1465,13 @@ namespace dc::game
         int strlen2 = strlen(a1);
         if (a1[strlen2 - 3] != 112 || a1[strlen2 - 2] != 116 || a1[strlen2 - 1] != 115)
         {
-            sprintf(mapPartsInfo, 0x29a7f0 /* "%s0.mds" */, a1);
-            sprintf(AddressOf(mapPartsInfo, names[1]), 0x29a7f8 /* "%s1.mds" */, a1);
-            sprintf(AddressOf(mapPartsInfo, names[2]), 0x29a800 /* "%s2.mds" */, a1);
-            sprintf(AddressOf(mapPartsInfo, names[3]), 0x29a808 /* "%sm.mds" */, a1);
-            sprintf(AddressOf(mapPartsInfo, names[4]), 0x29a810 /* "%ss.mds" */, a1);
-            sprintf(AddressOf(mapPartsInfo, names[5]), 0x29a818 /* "%sa.mds" */, a1);
-            sprintf(AddressOf(mapPartsInfo, names[6]), 0x29a820 /* "%sk.mds" */, a1);
+            sprintf(mapPartsInfo, "%s0.mds", a1);
+            sprintf(AddressOf(mapPartsInfo, names[1]), "%s1.mds", a1);
+            sprintf(AddressOf(mapPartsInfo, names[2]), "%s2.mds", a1);
+            sprintf(AddressOf(mapPartsInfo, names[3]), "%sm.mds", a1);
+            sprintf(AddressOf(mapPartsInfo, names[4]), "%ss.mds", a1);
+            sprintf(AddressOf(mapPartsInfo, names[5]), "%sa.mds", a1);
+            sprintf(AddressOf(mapPartsInfo, names[6]), "%sk.mds", a1);
             return sprintf(AddressOf(mapPartsInfo, names[7]), 0x29a390);
         }
         Pointer<char> text = a1;
@@ -1479,7 +1479,7 @@ namespace dc::game
         {
             int n = *text;
             if (!n)
-                return sprintf(mapPartsInfo, 0x29a7e8 /* "%s" */, a1);
+                return sprintf(mapPartsInfo, "%s", a1);
             loopTurned();
             if (int8_t(n) == 46)
                 *text = 0;

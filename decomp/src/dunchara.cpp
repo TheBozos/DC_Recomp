@@ -38,9 +38,9 @@ namespace dc::game
             wEffectModelBuffer().used = 0;
         }
         if (!CSHOT_EFFECT_Entry2(CharaMainEffect, effect, pack, 16, WEffectModelBuffer, 6))
-            printf(0x1dc3130 /* "effect entry err!!\n" */);
+            printf("effect entry err!!\n");
         else
-            printf(0x1dc3150 /* "set eff sucsess !\n" */);
+            printf("set eff sucsess !\n");
         if (w.dunStatus->chara == 5)
             CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[9], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
         if (w.dunStatus->chara == 3)
@@ -87,7 +87,7 @@ namespace dc::game
         for (int i = 0; turn(i < 64); i++)
             CTexAnimeData_Initialize(CharaMainTexAnim + i * 88);
         CCharacter_InitializeTexAnime(CharaMain, CharaMainTexAnim, 64);
-        CCharacter_LoadPackData23(CharaMain, pack, 0x1dc3168 /* "base.cfg" */, CharaModelBuffer, 17, CharaModelBuffer, 0);
+        CCharacter_LoadPackData23(CharaMain, pack, "base.cfg", CharaModelBuffer, 17, CharaModelBuffer, 0);
         w.dunPlayerChara = nullptr;
         CCharacter_Initialize(CharaHand);
         if (chara2 == 1)
@@ -95,7 +95,7 @@ namespace dc::game
             CFrameAttr_construct(frameAttributes2);
             frameAttributes2->scissor = 1;
             frameAttributes2->byte09 = 0;
-            CCharacter_LoadPackData2(CharaHand, pack, 0x1dc3178 /* "hand_up.cfg" */, CharaModelBuffer, CharaModelBuffer, 0);
+            CCharacter_LoadPackData2(CharaHand, pack, "hand_up.cfg", CharaModelBuffer, CharaModelBuffer, 0);
             CFrame_SetAttr(charaHand().rootFrame, frameAttributes2, 1, 0);
         }
         if (chara2 == 3)
@@ -103,7 +103,7 @@ namespace dc::game
             CFrameAttr_construct(frameAttributes3);
             frameAttributes3->scissor = 1;
             frameAttributes3->byte09 = 0;
-            CCharacter_LoadPackData2(CharaHand, pack, 0x1dc3178 /* "hand_up.cfg" */, CharaModelBuffer, CharaModelBuffer, 0);
+            CCharacter_LoadPackData2(CharaHand, pack, "hand_up.cfg", CharaModelBuffer, CharaModelBuffer, 0);
             CFrame_SetAttr(charaHand().rootFrame, frameAttributes3, 1, 0);
         }
         CFrame_SetAttr(charaMain().rootFrame, frameAttributes, 1, 4);
@@ -118,7 +118,7 @@ namespace dc::game
         if (chara2 == 5)
         {
             copyBytes(values, 0x1dc2820 /* 0, 70, 0, 0, 70, 0 */, 24);
-            int packFile3 = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, packFile);
+            int packFile3 = GetPackFile2(pack, "c05w_h.img", packFile);
             int n = charaModelBuffer().base + (charaModelBuffer().used << 4);
             memcpy(n, packFile3, *packFile);
             *packFile = (((*packFile >> 6) + 1) << 6) >> 4;
@@ -126,7 +126,7 @@ namespace dc::game
             values[0] = n;
             CTextureManager_DeleteTextureBlock(TexManager, 70);
             CTextureManager_LoadTextureBlockEX(TexManager, 70, values);
-            packFile3 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, packFile);
+            packFile3 = GetPackFile2(pack, "mgan01.chr", packFile);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
             memcpy(w.dunCharaShotData, packFile3, *packFile);
             *packFile = (((*packFile >> 6) + 1) << 6) >> 4;
@@ -134,7 +134,7 @@ namespace dc::game
         }
         if (chara2 == 3)
         {
-            int packFile3 = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, packFile2);
+            int packFile3 = GetPackFile2(pack, "c05_f03.chr", packFile2);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
             memcpy(w.dunCharaShotData, packFile3, *packFile2);
             *packFile2 = (((*packFile2 >> 6) + 1) << 6) >> 4;

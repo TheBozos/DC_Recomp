@@ -37,7 +37,7 @@ namespace dc::game
             if (n)
             {
                 GetFileName(fileName, n);
-                printf(0x29b0f0 /* "%s\n" */, fileName);
+                printf("%s\n", fileName);
                 chr_file[i] = readBuffer;
                 LoadFileBG(fileName, chr_file[i], fileSize);
                 readBuffer += ((((fileSize->size >> 6) + 1) << 6) >> 4) << 4;

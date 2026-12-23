@@ -63,7 +63,7 @@ namespace dc::game
             readBGRequest->done = 1;
             return;
         }
-        printf(0x2990b8 /* "error at %s\n" */, AddressOf(readBGRequest, path[0]));
+        printf("error at %s\n", AddressOf(readBGRequest, path[0]));
         readBGRequest->readId = 0;
     }
 

@@ -62,7 +62,7 @@ namespace dc::game
         titleScript().initAct = 0;
         DataLoad();
         wait_now_loading_vsync();
-        CScript_Load(g_CScript_2, 0x1ddfe60 /* "rmdat/rmdat.scr" */);
+        CScript_Load(g_CScript_2, "rmdat/rmdat.scr");
         CDispFade_FadeInit(DispFade_3, 128.0f);
         CDispFade_FadeOutStart(DispFade_3, 128.0f, 0);
         w.rushEnding = 0;
@@ -187,7 +187,7 @@ namespace dc::game
             {
                 if (!w.rushStepTimer)
                 {
-                    Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfea0 /* "e04a5" */);
+                    Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, "e04a5");
                     if (frame2)
                     {
                         CFrame_GetLWMatrix(frame2, lWMatrix);
@@ -216,7 +216,7 @@ namespace dc::game
             }
             if (!act)
             {
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfe70 /* "c12a" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, "c12a");
                 int motionFrame = fptosi(OpChara[1].motion.state.time);
                 int rushFootWait = w.rushFootWait;
                 if (!rushFootWait)
@@ -239,7 +239,7 @@ namespace dc::game
             }
             else
             {
-                Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfea8 /* "chr_a" */);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, "chr_a");
                 int motionFrame = fptosi(OpChara[0].motion.state.time);
                 int rushFootWait = w.rushFootWait;
                 if (!rushFootWait)
@@ -723,9 +723,9 @@ namespace dc::game
         if (act == 1 || act == 3 || act == 5 || act == 7)
         {
             if (act != 7)
-                frame2 = CFrame_SearchFrame(OpChara[0].rootFrame, 0x1ddfef0 /* "weapon" */);
+                frame2 = CFrame_SearchFrame(OpChara[0].rootFrame, "weapon");
             else
-                frame2 = CFrame_SearchFrame(OpChara[1].rootFrame, 0x1ddfef0 /* "weapon" */);
+                frame2 = CFrame_SearchFrame(OpChara[1].rootFrame, "weapon");
             if (frame2)
             {
                 CFrame_GetLWMatrix(frame2, matrix);
@@ -743,7 +743,7 @@ namespace dc::game
                 titleScript().actors[7].on = 1;
             if (titleScript().actors[7].on)
             {
-                frame2 = CFrame_SearchFrame(OpChara[0].rootFrame, 0x1ddfef8 /* "dcol" */);
+                frame2 = CFrame_SearchFrame(OpChara[0].rootFrame, "dcol");
                 if (frame2)
                 {
                     CFrame_GetLWMatrix(frame2, matrix);

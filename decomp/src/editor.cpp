@@ -163,9 +163,9 @@ namespace dc::game
     {
         CFireOmni_FireStep(Fire);
         CCandleEffect_Step(Candle);
-        CCandleEffect_SetTexture(Candle, CTextureManager_GetTexture2(TexManager, 0x29a150 /* "rousoku" */, -1));
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a158 /* "lightling" */, -1);
-        CFireOmni_SetTexture(Fire, texture, CTextureManager_GetTexture2(TexManager, 0x29a168 /* "blender" */, -1));
+        CCandleEffect_SetTexture(Candle, CTextureManager_GetTexture2(TexManager, "rousoku", -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "lightling", -1);
+        CFireOmni_SetTexture(Fire, texture, CTextureManager_GetTexture2(TexManager, "blender", -1));
     }
 
     // EditEffectStep2(): it calls CFireOmni::FireCreate.

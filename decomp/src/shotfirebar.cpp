@@ -344,7 +344,7 @@ namespace dc::game
         Pointer<CollisionPoly> n1_Alloc(CDataAlloc2_1_Alloc(w.workBuffer, 1280));
         int setCollisionData2 = setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f);
         if (setCollisionData2 >= 256)
-            printf(0x29b4c0 /* "err %d\n" */, setCollisionData2);
+            printf("err %d\n", setCollisionData2);
         q->x = vector->x + *a2;
         q->y = vector->y + a2[1];
         q->z = vector->z + a2[2];
@@ -415,7 +415,7 @@ namespace dc::game
                 int i2 = n & 3;
                 if (n < 0 && i2)
                     i2 -= 4;
-                set3DCellModel2(AddressOf(self, pos[i]), 0x29b4c8 /* "basefx01" */, self->scale[i], i2 << 5, (n >> 2) << 5, 32, 32, 128);
+                set3DCellModel2(AddressOf(self, pos[i]), "basefx01", self->scale[i], i2 << 5, (n >> 2) << 5, 32, 32, 128);
             }
         }
     }
@@ -492,7 +492,7 @@ namespace dc::game
         self->lastPart = -1;
         Pointer<BtShotEffect> shotData = self->shotData;
         if (!shotData)
-            return printf(0x29b500 /* "******** shot err ***********\n" */, shotData, out2, userIds, element, a5, parent, steps);
+            return printf("******** shot err ***********\n", shotData, out2, userIds, element, a5, parent, steps);
         for (int partCount = 0; turn(partCount < self->partCount); partCount++)
         {
             if (!self->partOn[partCount])
@@ -726,7 +726,7 @@ namespace dc::game
         for (int i = 0; turn(i < 16); i++)
         {
             if (self[i + 64] >= 0)
-                set3DCellModel2(self + i * 4, 0x29b520 /* "basefx00" */, 5.0f, (2 - self[i + 64] / 6) << 4, 112, 16, 16, 128);
+                set3DCellModel2(self + i * 4, "basefx00", 5.0f, (2 - self[i + 64] / 6) << 4, 112, 16, 16, 128);
         }
     }
 
@@ -808,11 +808,11 @@ namespace dc::game
         Pointer<char> file(frame + 0x90);
         if (self->shotData)
             return 0;
-        sprintf(file, 0x29b4e0 /* "dun/effect/%s.chr" */, shotData, textureGroup, dataAlloc, partCount);
+        sprintf(file, "dun/effect/%s.chr", shotData, textureGroup, dataAlloc, partCount);
         LoadFile(file, readBuffer, 0);
         wait_now_loading_vsync();
         self->textureGroup = textureGroup;
-        sprintf(file, 0x29b4f8 /* "%s.cfg" */, shotData);
+        sprintf(file, "%s.cfg", shotData);
         self->chara.vtable->initialize(AddressOf(self, chara));
         self->chara.vtable->loadPackData3(AddressOf(self, chara), readBuffer, file, dataAlloc, self->textureGroup, dataAlloc, 1, 16);
         self->partCount = partCount;
@@ -902,7 +902,7 @@ namespace dc::game
         Pointer<char> text(frame + 0x90);
         if (self->shotData)
             return 0;
-        sprintf(text, 0x29b4f8 /* "%s.cfg" */, shotData, textureGroup, dataAlloc, partCount);
+        sprintf(text, "%s.cfg", shotData, textureGroup, dataAlloc, partCount);
         self->textureGroup = textureGroup;
         self->chara.vtable->initialize(AddressOf(self, chara));
         self->chara.vtable->loadPackData3(AddressOf(self, chara), dunCharaShotData, text, dataAlloc, textureGroup, dataAlloc, 1, 16);

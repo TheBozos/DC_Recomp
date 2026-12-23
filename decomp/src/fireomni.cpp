@@ -29,12 +29,12 @@ namespace dc::game
         Pointer<IntRect> intRect7(frame + 0xb0);
         Pointer<IntRect> intRect8(frame + 0xc0);
         Pointer<uint16_t> values(frame + 0xd0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "d01e02", -1);
         if (!texture)
             return;
         if (texture->kind != 1)
         {
-            texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+            texture = CTextureManager_GetTexture2(TexManager, "blender", -1);
             *Pointer<uint64_t>(frame + 0xd8) = texture->tex0;
             int flameFrame = fptosi(self->flameFrame);
             *intRect8 = {0, flameFrame << 6, 64, 64};
@@ -42,8 +42,8 @@ namespace dc::game
             int y = fptosi(self->scroll);
             *intRect6 = {0, y, 128, 64};
             *intRect5 = {0, 0, 128, 128};
-            texture = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
-            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+            texture = CTextureManager_GetTexture2(TexManager, "d01e03", -1);
+            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "d01e02", -1);
             blendTextuer(0, values[4] & 16383, (*Pointer<uint64_t>(frame + 0xd8) << 44) >> 58, (uint64_t(values[5]) << 54) >> 58, texture, intRect5, intRect6, texture2, intRect7, intRect8);
             return;
         }
@@ -51,15 +51,15 @@ namespace dc::game
         int i = flameFrame & 3;
         if (flameFrame < 0 && i)
             i -= 4;
-        texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "blender", -1);
         *values.as<uint64_t>() = texture->tex0;
         *intRect4 = {i << 6, (flameFrame >> 2) << 6, 64, 64};
         *intRect3 = {0, 0, 128, 128};
         int y = fptosi(self->scroll);
         *intRect2 = {0, y, 128, 64};
         *intRect = {0, 0, 128, 128};
-        texture = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "d01e03", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "d01e02", -1);
         blendTextuer(0, values[0] & 16383, (*values.as<uint64_t>() << 44) >> 58, (uint64_t(values[1]) << 54) >> 58, texture, intRect, intRect2, texture2, intRect3, intRect4);
     }
 
@@ -95,14 +95,14 @@ namespace dc::game
             h += y >> 1;
             y = 0;
         }
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "blender", -1);
         *values2.as<uint64_t>() = texture->tex0;
         *intRect3 = {0, 0, 64, 64};
         *intRect2 = {0, 0, w, h};
         *intRect = {x, y >> 1, w, h};
-        texture = CTextureManager_GetTexture2(TexManager, 0x29a0e8 /* "alpha01" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "alpha01", -1);
         blendTextuerTest(0, values2[0] & 16383, (*values2.as<uint64_t>() << 44) >> 58, (uint64_t(values2[1]) << 54) >> 58, intRect, texture, intRect2, intRect3, Float(intVector->z >> 4), self->rasterPhase);
-        set2DSprite(0, CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1), Rect(x, y, w, h << 1), Rect(1, 1, w - 2, h - 2));
+        set2DSprite(0, CTextureManager_GetTexture2(TexManager, "blender", -1), Rect(x, y, w, h << 1), Rect(1, 1, w - 2, h - 2));
     }
 
     // void CFireOmni::DrawFire(int, int, CCamera *, float *, float, int, float): the fire drawn: its flames as 3D
@@ -122,9 +122,9 @@ namespace dc::game
         if (!self->texSet)
         {
             if (!self->texture0)
-                self->texture0 = CTextureManager_GetTexture2(TexManager, 0x29a0d8 /* "lightling" */, -1);
+                self->texture0 = CTextureManager_GetTexture2(TexManager, "lightling", -1);
             if (!self->texture1)
-                self->texture1 = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+                self->texture1 = CTextureManager_GetTexture2(TexManager, "blender", -1);
         }
         CCamera_GetPos(camera2, pos);
         CCamera_GetRef(camera2, ref);

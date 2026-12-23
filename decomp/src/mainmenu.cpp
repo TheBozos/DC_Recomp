@@ -71,7 +71,7 @@ namespace dc::game
         w.menuModelBuffer = BtlMenuBufferSet(w.menuMode);
         w.menuModelBuffer = MenuCalcBufAlignment(w.menuModelBuffer);
         StartReadBG();
-        int loadFileBGMenuData = LoadFileBGMenuData(0x29d5f0 /* "dungeon/dunmenu5.pak" */, w.menuModelBuffer);
+        int loadFileBGMenuData = LoadFileBGMenuData("dungeon/dunmenu5.pak", w.menuModelBuffer);
         ReadBG();
         w.menuModelBuffer += ((loadFileBGMenuData >> 4) + 1) << 4;
         w.menuModelBuffer = MenuCalcBufAlignment(w.menuModelBuffer);
@@ -80,10 +80,10 @@ namespace dc::game
         w.menuWeaponModelRead = 0;
         MenuClsMes_InitMes(g_MenuMes);
         menuMes().workArea = w.menuModelBuffer;
-        printf(0x29d608 /* "msg work area\n" */);
+        printf("msg work area\n");
         w.menuModelBuffer += 272;
         w.menuModelBuffer = MenuCalcBufAlignment(w.menuModelBuffer);
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29d618 /* "stayframe" */, -1).address;
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         w.weaponIconTexture = nullptr;
         w.itemIconTexture = nullptr;
         w.mainMenuClearedB = 0;
@@ -159,15 +159,15 @@ namespace dc::game
         values[4] = battleMenuReadBlock;
         values[7] = battleMenuReadBlock;
         Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
-        values[6] = GetPackFile2(readBGFile->data, 0x29d598 /* "btlmenu.img" */, 0);
+        values[6] = GetPackFile2(readBGFile->data, "btlmenu.img", 0);
         copyBytes(values2, 0x2a2048, 8);
         values2[0] = w.battleMenuReadBlock;
         MenuTextureDelete(values2);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
         BtlMenuTexBlockEnter();
-        w.atoraMesFile = GetPackFile2(readBGFile->data, 0x29d5a8 /* "atrames.bin" */, 0);
-        int packFile = GetPackFile2(readBGFile->data, 0x29d5b8 /* "allmenu.mes" */, 0);
+        w.atoraMesFile = GetPackFile2(readBGFile->data, "atrames.bin", 0);
+        int packFile = GetPackFile2(readBGFile->data, "allmenu.mes", 0);
         InitMenuMesSet(0, packFile);
         commonMenuMes2().fitToText = 0;
         w.battleMenuReadEnd = 1;
@@ -796,7 +796,7 @@ namespace dc::game
         World &w = world();
         if (way < 0 || way >= 2)
             return -1;
-        copyBlock(values, 0x292fb0 /* "F" */, 64, 16);
+        copyBlock(values, "F", 64, 16);
         Float f = -224.0f;
         if (w.menuLanguage > 0)
             f = -258.0f;
@@ -980,12 +980,12 @@ namespace dc::game
                     CTextureManager_CleanUpTextureList(TexManager);
                     CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
                     BtlMenuTexBlockEnter();
-                    w.charaFaceTexture = CTextureManager_GetTexture2(TexManager, 0x29d4f8 /* "charaface" */, w.itemMenuTexBlock);
-                    w.btStatus2Texture = CTextureManager_GetTexture2(TexManager, 0x29d508 /* "btstatus2" */, w.itemMenuTexBlock);
-                    w.menuNoCharaTexture = CTextureManager_GetTexture2(TexManager, 0x29d788 /* "nonchara" */, w.itemMenuTexBlock);
-                    w.battleMenuAlphabetTexture = CTextureManager_GetTexture2(TexManager, 0x29d798 /* "alphabet" */, w.itemMenuTexBlock).address;
-                    w.battleMenuHiraTexture = CTextureManager_GetTexture2(TexManager, 0x29d7a8 /* "hira" */, w.itemMenuTexBlock).address;
-                    w.battleMenuKataTexture = CTextureManager_GetTexture2(TexManager, 0x29d7b0 /* "kata" */, w.itemMenuTexBlock).address;
+                    w.charaFaceTexture = CTextureManager_GetTexture2(TexManager, "charaface", w.itemMenuTexBlock);
+                    w.btStatus2Texture = CTextureManager_GetTexture2(TexManager, "btstatus2", w.itemMenuTexBlock);
+                    w.menuNoCharaTexture = CTextureManager_GetTexture2(TexManager, "nonchara", w.itemMenuTexBlock);
+                    w.battleMenuAlphabetTexture = CTextureManager_GetTexture2(TexManager, "alphabet", w.itemMenuTexBlock).address;
+                    w.battleMenuHiraTexture = CTextureManager_GetTexture2(TexManager, "hira", w.itemMenuTexBlock).address;
+                    w.battleMenuKataTexture = CTextureManager_GetTexture2(TexManager, "kata", w.itemMenuTexBlock).address;
                     w.itemMenuModelBuilt = 1;
                 }
                 int toFromSelect = ToFromSelect(0);
@@ -1016,8 +1016,8 @@ namespace dc::game
                     MenuTextureDelete(values3);
                     CTextureManager_CleanUpTextureList(TexManager);
                     BtlMenuTexBlockEnter();
-                    w.charaFaceTexture = CTextureManager_GetTexture2(TexManager, 0x29d4f8 /* "charaface" */, w.battleMenuReadBlock);
-                    w.btStatus2Texture = CTextureManager_GetTexture2(TexManager, 0x29d508 /* "btstatus2" */, w.battleMenuReadBlock);
+                    w.charaFaceTexture = CTextureManager_GetTexture2(TexManager, "charaface", w.battleMenuReadBlock);
+                    w.btStatus2Texture = CTextureManager_GetTexture2(TexManager, "btstatus2", w.battleMenuReadBlock);
                     w.battleMenuFlag = 0;
                 }
                 break;
@@ -1129,7 +1129,7 @@ namespace dc::game
         int x2 = fptosi(x - 144.0f);
         Float f = 1.0f + y;
         int n = fptosi(f - 24.0f);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29d4d8 /* "charastb" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "charastb", -1);
         DrawMenu2DSprite(texture, Rect(x2, n - 1, 256, 136), Rect(0, 0, 256, 136), alpha);
         copyBytes(screenRect, 0x292e90, 16);
         DrawMenuNumber(w.menuUserStatus->defense[chara2], x2 + 94, n + 114, texture, screenRect, 1, alpha);
@@ -1169,7 +1169,7 @@ namespace dc::game
     {
         World &w = world();
         StartReadBG();
-        LoadFileBGMenuData(0x29d748 /* "charatex.img" */, dest);
+        LoadFileBGMenuData("charatex.img", dest);
         ReadBG();
         w.itemMenuModelBuilt = 0;
         w.menuCharaRing.state = 1;
@@ -1254,7 +1254,7 @@ namespace dc::game
             MGSetGsALPHA(gsAlphaFields);
             *intRect2 = {0, 0, 128, 128};
             *intRect = {298, 50, 280, 280};
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29d7e0 /* "dgring" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "dgring", -1);
             DrawMenu2DSprite(texture, intRect, intRect2, (n3 * 7 * 20) >> 7);
             MGSetGsALPHA(0);
             switch (world().menuCharaRing.state)
@@ -1381,7 +1381,7 @@ namespace dc::game
                     charaFaceTexture = world().menuNoCharaTexture;
                     if (!SysChara[chara].slot)
                     {
-                        charaFaceTexture = CTextureManager_GetTexture2(TexManager, 0x29d7e8 /* "nonchara2" */, -1);
+                        charaFaceTexture = CTextureManager_GetTexture2(TexManager, "nonchara2", -1);
                         y = 12;
                         x = 12;
                         h = 106;
@@ -1799,7 +1799,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x230);
         argSpills->r4 = r4;
         int y = a1;
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29d4d8 /* "charastb" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "charastb", -1);
         int r = argSpills->r4 - 6;
         copyBytes(values, 0x2a2030, 8);
         Pointer<CDngStatusData> menuUserStatus = world().menuUserStatus;
@@ -1980,7 +1980,7 @@ namespace dc::game
         *intRect2 = {64, 128, 20, 24};
         *intRect3 = {120, 128, 8, 24};
         *intRect4 = {236, 80, 20, 20};
-        uint32_t texture = CTextureManager_GetTexture2(TexManager, 0x29d4f8 /* "charaface" */, -1).address;
+        uint32_t texture = CTextureManager_GetTexture2(TexManager, "charaface", -1).address;
         for (int i = 1; turn(i < 14); i++)
         {
             if (i == 8)
@@ -2499,7 +2499,7 @@ namespace dc::game
             return;
         int frameU = menuIconInfo->frameU;
         int frameV = menuIconInfo->frameV;
-        copyBytes(AddressOf(drawMainMenuIconFrame, iconSizes[0]), 0x2a21a8 /* "0" */, 8);
+        copyBytes(AddressOf(drawMainMenuIconFrame, iconSizes[0]), "0", 8);
         int w = drawMainMenuIconFrame->iconSizes[iconSize].w;
         int h = drawMainMenuIconFrame->iconSizes[iconSize].h;
         if (iconSize)
@@ -2588,7 +2588,7 @@ namespace dc::game
         setbilinear(0);
         MenuWorldTrans(MenuCamera);
         MenuTextureReload(w.battleMenuReadBlock);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29d4e8 /* "frame_image" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "frame_image", -1);
         texture->group = uint16_t(texture2->group);
         texture->width = uint16_t(texture2->width);
         texture->height = uint16_t(texture2->height);
@@ -2755,7 +2755,7 @@ namespace dc::game
     // BtlDrawSave(): it calls DrawMenuSave, setbilinear.
     DC_FUNCTION(0x1f5860, "BtlDrawSave__Fv", void, BtlDrawSave, ())
     {
-        DrawMenuSave(0x29d4e8 /* "frame_image" */);
+        DrawMenuSave("frame_image");
         setbilinear(0);
     }
 
@@ -3046,7 +3046,7 @@ namespace dc::game
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
         World &w = world();
-        CTextureManager_GetTexture2(TexManager, 0x29f1a8 /* "wepicon" */, -1);
+        CTextureManager_GetTexture2(TexManager, "wepicon", -1);
         if (item2 > 0 && item >= 91 && item < 95)
         {
             int x2 = x + 12;
@@ -3223,7 +3223,7 @@ namespace dc::game
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x299a78 /* "fukidashibase" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "fukidashibase", -1);
         *values.as<uint64_t>() = texture->tex0;
         sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(uint32_t((uint64_t(values[1]) << 54) >> 58)) << 24) | (uint64_t(uint32_t(values[0] & 16383) >> 5) | (uint64_t(uint32_t(int((*values.as<uint64_t>() << 44) >> 58))) << 16)));
         sceVif1PkCloseGifTag(vif1Packet);
@@ -3258,7 +3258,7 @@ namespace dc::game
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
         gsTestFields->alphaFail = (gsTestFields->alphaFail & -129) | 128;
         MGSetGsTEST(gsTestFields);
-        texture = CTextureManager_GetTexture2(TexManager, 0x299a88 /* "fuki256" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "fuki256", -1);
         for (int i = 0; turn(i < 4); i++)
         {
             for (int i2 = 0; turn(i2 < 5); i2++)

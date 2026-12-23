@@ -19,6 +19,7 @@ lives in native structures, not in the PS2's memory image.
 | `include/dc/decomp/functions.h` | Every function of the game by its name, with its parameters and result. |
 | `include/dc/decomp/records.h` | The game's classes and structures (about 800), every offset asserted, and the named objects of each type. |
 | `include/dc/decomp/globals.h` | The game's tables and buffers by name. |
+| `include/dc/decomp/texts.h` | The game's texts and where it keeps each: `printf("OK\n")` finds its address there when compiled. |
 | `include/dc/decomp/world.h`, `core/world.cpp` | The game's variables as one C++ struct, `World`. |
 | `include/dc/decomp/types.h` | `Float`, `Pointer<T>`, `Address`. |
 | `include/dc/decomp/game.h` | `DC_FUNCTION`, calls, locals with an address. |

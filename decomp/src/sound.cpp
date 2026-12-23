@@ -575,9 +575,9 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, 0x299fb0 /* "snd%d" */, no);
-        sprintf(a1, 0x299fc0 /* "sound/set/%s.snd" */, bytes);
-        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
+        sprintf(bytes, "snd%d", no);
+        sprintf(a1, "sound/set/%s.snd", bytes);
+        return sprintf(a2, "%s.txt", bytes);
     }
 
     // SndStopAllSe(): it calls CSound::Stop, SndAmbientInit, CSound::StopVoice.
@@ -820,9 +820,9 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, 0x299fd8 /* "voice%d" */, sndVoiceBgNo);
-        sprintf(a1, 0x299fe0 /* "sound/voice/%s.snd" */, bytes);
-        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
+        sprintf(bytes, "voice%d", sndVoiceBgNo);
+        sprintf(a1, "sound/voice/%s.snd", bytes);
+        return sprintf(a2, "%s.txt", bytes);
     }
 
     // GetSPInfo(int): a leaf (no calls).
@@ -838,9 +838,9 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        sprintf(bytes, 0x299ff8 /* "sp%d" */, sndSPSeBgNo);
-        sprintf(a1, 0x29a000 /* "sound/special/%s.snd" */, bytes);
-        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
+        sprintf(bytes, "sp%d", sndSPSeBgNo);
+        sprintf(a1, "sound/special/%s.snd", bytes);
+        return sprintf(a2, "%s.txt", bytes);
     }
 
     // SndSPSePlay(int, int): it calls GetSPInfo, CSound::SE_Play.

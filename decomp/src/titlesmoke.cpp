@@ -73,7 +73,7 @@ namespace dc::game
             effectParam->scaleVelX = 0.04f;
             effectParam->scaleVelY = 0.04f;
             effectParam->life = 120;
-            effectParam->texture = CTextureManager_GetTexture2(TexManager, 0x1ddddb8 /* "cloud2" */, -1).address;
+            effectParam->texture = CTextureManager_GetTexture2(TexManager, "cloud2", -1).address;
             *intRect = {0, 0, 128, 128};
             *Pointer<Quad>(frame + 0xe0) = *intRect.as<Quad>();
             effectParam->width = 30.0f;
@@ -122,8 +122,8 @@ namespace dc::game
         else
             w.titleScroll = titleScroll - 0.5f;
         w.titleScrollOffset = fptosi(w.titleScroll);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dddf80 /* "i01t06" */, -1);
-        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1dddf88 /* "i01t06a" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "i01t06", -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, "i01t06a", -1);
         if (!texture)
             return;
         if (!texture2)
@@ -194,7 +194,7 @@ namespace dc::game
                 Pointer<CEffectParam>(n)->scaleVelX = 0.04f;
                 Pointer<CEffectParam>(n)->scaleVelY = 0.04f;
                 Pointer<CEffectParam>(n)->life = 120;
-                *Pointer<uint32_t>(n + 188) = CTextureManager_GetTexture2(TexManager, 0x1ddf9b8 /* "gray smoke" */, -1).address;
+                *Pointer<uint32_t>(n + 188) = CTextureManager_GetTexture2(TexManager, "gray smoke", -1).address;
                 n3 = rand();
                 int i2 = n3 & 3;
                 if (n3 < 0 && i2)
@@ -269,7 +269,7 @@ namespace dc::game
         setTexAnim_title();
         MGGetFBuffTex(gsTex0Reg);
         *intRect = {0, 0, 640, 224};
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddf9c8 /* "water_buff" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "water_buff", -1);
         gsTex0Reg2->value = texture->tex0;
         MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
         CCamera_GetRef(OP_MainCamera, position);

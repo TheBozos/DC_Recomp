@@ -32,7 +32,7 @@ namespace dc::game
         CTextureManager_LoadTextureBlock(TexManager, -1, w.readBuffer);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 0.0f);
         if (sceMcInit())
-            printf(0x299590 /* "libmc initialize faild\n" */);
+            printf("libmc initialize faild\n");
         w.memCheckState = 0;
         w.memCheckWait = 2;
         w.memCheckA = 0;
@@ -48,7 +48,7 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0x0);
         World &w = world();
         uint32_t n = 32;
-        uint32_t name = 0x2995a8 /* "memory01" */;
+        Address name = "memory01";
         // A screen's return sites: from 0x12E280, GetTexture, 0x15BD00, the two pad checks.
         menuDebugFont().textLen = 0;
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
@@ -77,7 +77,7 @@ namespace dc::game
         }
         case 3:
             n = 48;
-            name = 0x2995b8 /* "memory02" */;
+            name = "memory02";
             [[fallthrough]];
         case 2:
         {
@@ -117,9 +117,9 @@ namespace dc::game
         CTextureManager_Initialize(TexManager, 16352);
         CTextureManager_EnterTextureFile(TexManager, texdata_3);
         CTextureManager_LoadTextureBlock(TexManager, -1, w.readBuffer);
-        LoadFileMenuData(0x299688 /* "stayframe.img" */, w.readBuffer);
+        LoadFileMenuData("stayframe.img", w.readBuffer);
         CTextureManager_EnterFixTextureZ(TexManager, w.readBuffer);
-        w.stayFrameTexture = CTextureManager_GetTexture2(TexManager, 0x299698 /* "stayframe" */, -1).address;
+        w.stayFrameTexture = CTextureManager_GetTexture2(TexManager, "stayframe", -1).address;
         ClsMes_SetBuff_system(CommonMenuMes2, w.systemMesEntry);
         editSystemMes().glyphBuf = MesWinTexBuff_01.as<char>();
         InitMenuSave(w.saveMenuMode, 1, w.readBuffer);

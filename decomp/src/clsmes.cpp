@@ -397,12 +397,12 @@ namespace dc::game
         if (self->numberSigned)
         {
             if (self->numbers[number] > 0)
-                sprintf(bytes, 0x299a68 /* "+%d\n" */, self->numbers[number], a3);
+                sprintf(bytes, "+%d\n", self->numbers[number], a3);
             else
-                sprintf(bytes, 0x299a70 /* "%d\n" */, self->numbers[number], a3);
+                sprintf(bytes, "%d\n", self->numbers[number], a3);
         }
         else
-            sprintf(bytes, 0x299a70 /* "%d\n" */, self->numbers[number], a3);
+            sprintf(bytes, "%d\n", self->numbers[number], a3);
         int strlen2 = strlen(bytes);
         for (int i = 0; turn(i < strlen2); i++)
         {
@@ -460,12 +460,12 @@ namespace dc::game
         {
             int number = self->number;
             if (number > 0)
-                sprintf(bytes, 0x299a68 /* "+%d\n" */, number);
+                sprintf(bytes, "+%d\n", number);
             else
-                sprintf(bytes, 0x299a70 /* "%d\n" */, self->number);
+                sprintf(bytes, "%d\n", self->number);
         }
         else
-            sprintf(bytes, 0x299a70 /* "%d\n" */, self->number);
+            sprintf(bytes, "%d\n", self->number);
         int strlen2 = strlen(bytes);
         for (int i = 0; turn(i < strlen2); i++)
         {
@@ -634,12 +634,12 @@ namespace dc::game
                         {
                             int number = self->number;
                             if (number > 0)
-                                sprintf(bytes, 0x299a68 /* "+%d\n" */, number);
+                                sprintf(bytes, "+%d\n", number);
                             else
-                                sprintf(bytes, 0x299a70 /* "%d\n" */, self->number);
+                                sprintf(bytes, "%d\n", self->number);
                         }
                         else
-                            sprintf(bytes, 0x299a70 /* "%d\n" */, self->number);
+                            sprintf(bytes, "%d\n", self->number);
                         if (self->numberNarrow)
                         {
                             int strlen2 = strlen(bytes) - 1;
@@ -664,12 +664,12 @@ namespace dc::game
                         if (self->numberSigned)
                         {
                             if (self->numbers[-1030 - n2] > 0)
-                                sprintf(bytes2, 0x299a68 /* "+%d\n" */, self->numbers[-1030 - n2]);
+                                sprintf(bytes2, "+%d\n", self->numbers[-1030 - n2]);
                             else
-                                sprintf(bytes2, 0x299a70 /* "%d\n" */, self->numbers[-1030 - n2]);
+                                sprintf(bytes2, "%d\n", self->numbers[-1030 - n2]);
                         }
                         else
-                            sprintf(bytes2, 0x299a70 /* "%d\n" */, self->numbers[-1030 - n2]);
+                            sprintf(bytes2, "%d\n", self->numbers[-1030 - n2]);
                         if (self->numberNarrow)
                         {
                             int strlen2 = strlen(bytes2) - 1;
@@ -1559,7 +1559,7 @@ namespace dc::game
         if (balloon)
         {
             ClsMes_MakeFukidashi(self, 0);
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x299a78 /* "fukidashibase" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "fukidashibase", -1);
             setbilinear(1);
             ClsMes_DrawMesWin_sub(self, texture, -1, -1, 0);
             ClsMes_DrawMesWin_sub(self, texture, 1, -1, 0);
@@ -1593,13 +1593,13 @@ namespace dc::game
                 }
                 if (!w.mesAbsDrawOff)
                 {
-                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x299b78 /* "stayframe" */, -1);
+                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "stayframe", -1);
                     MyMenuHelpWinDraw(*out, *out2, n2, n3, 128, 0, 0, texture);
                 }
             }
         }
         ClsMes_MyTextureMake(self);
-        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x299b88 /* "fontbase" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "fontbase", -1);
         if (!self->blinkClut)
             return;
         int pageFrames = self->pageFrames / 28;
@@ -1619,7 +1619,7 @@ namespace dc::game
         }
         SetClut(0, texture, self->blinkClut);
         self->pageFrames++;
-        texture = CTextureManager_GetTexture2(TexManager, 0x299b98 /* "gaiji" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "gaiji", -1);
         setbilinear(0);
         set2DSprite_Start(0, texture);
         for (int entriesDone = self->pageStart; turn(entriesDone < self->entriesDone); entriesDone++)
@@ -1728,7 +1728,7 @@ namespace dc::game
                 i -= 2;
             if (i)
             {
-                texture = CTextureManager_GetTexture2(TexManager, 0x299ba0 /* "syst04" */, -1);
+                texture = CTextureManager_GetTexture2(TexManager, "syst04", -1);
                 *intRect5 = {self->x + (int(self->cellW * self->cols) >> 1) - 8 + cellW, (self->y + self->cellH * self->rows) + n, 16, 16};
                 *intRect6 = {0, 0, 16, 16};
                 if (!w.mesAbsDrawOff)
@@ -1742,7 +1742,7 @@ namespace dc::game
         }
         if (self->bottomMark)
         {
-            texture = CTextureManager_GetTexture2(TexManager, 0x299ba0 /* "syst04" */, -1);
+            texture = CTextureManager_GetTexture2(TexManager, "syst04", -1);
             *intRect7 = {self->x + (int(self->cellW * self->cols) >> 1) - 8 + cellW, (self->y + self->cellH * self->rows) + n, 16, 16};
             *intRect8 = {0, 0, 16, 16};
             if (!w.mesAbsDrawOff)
@@ -1758,7 +1758,7 @@ namespace dc::game
             self->cursorY = 0;
             return;
         }
-        texture = CTextureManager_GetTexture2(TexManager, 0x299b98 /* "gaiji" */, -1);
+        texture = CTextureManager_GetTexture2(TexManager, "gaiji", -1);
         self->cursorY = int(self->cursorY + self->cellH * self->cursorLine) >> 1;
         int n2 = self->cursorY + self->y;
         *intRect9 = {self->x - 36 + cellW, n2 - 4 + n, 32, 32};

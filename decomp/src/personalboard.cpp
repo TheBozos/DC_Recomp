@@ -178,7 +178,7 @@ namespace dc::game
             // 1: the weapons, ten to a character (0xAA8 bytes each from + 0x450C); fp the character.
             int i = 0;
             uint32_t pbWeapons = AddressOf(w.pbWeapons, charaWeapons[0]).address;
-            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29f1a8 /* "wepicon" */, -1);
+            Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "wepicon", -1);
             if (texture)
             {
                 MenuTextureReload(texture->group);
@@ -222,7 +222,7 @@ namespace dc::game
                 MenuTextureReload(w.menuTexBlock);
             else
             {
-                Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29f1a8 /* "wepicon" */, -1);
+                Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, "wepicon", -1);
                 if (texture)
                 {
                     MenuTextureReload(texture->group);
@@ -276,7 +276,7 @@ namespace dc::game
         w.pbWeapons = pbWeapons;
         w.pbBoard = pbBoard;
         if (!w.perBrdTexture)
-            w.perBrdTexture = CTextureManager_GetTexture2(TexManager, 0x29f1c8 /* "perbrd" */, -1);
+            w.perBrdTexture = CTextureManager_GetTexture2(TexManager, "perbrd", -1);
         w.pbBoard->page = page;
         w.pbBoard->tab = tab;
         w.pbBoard->cursor = 0;
@@ -333,7 +333,7 @@ namespace dc::game
         Pointer<CTexture> retCTex = RetCTex(haveItemId, u, value);
         if (!retCTex)
             return;
-        DrawObjectVibe(x + 4, a1 + 2, CTextureManager_GetTexture2(TexManager, 0x29f1c0 /* "StayTex" */, -1), intRect, 0, 80);
+        DrawObjectVibe(x + 4, a1 + 2, CTextureManager_GetTexture2(TexManager, "StayTex", -1), intRect, 0, 80);
         *intRect2 = {*u, *value, 32, 32};
         DrawObjectVibe(x2 + 4, y + 2, retCTex, intRect2, 0, 80);
         DrawObjectVibe(x2, y, retCTex, intRect2, 128, 128);

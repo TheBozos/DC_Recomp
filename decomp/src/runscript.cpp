@@ -99,17 +99,17 @@ namespace dc::game
         int value = args->value;
         if (value < 0 || value >= self->extCount)
         {
-            printf(0x29f840 /* "not found ext %d\n" */, value, count2);
+            printf("not found ext %d\n", value, count2);
             return;
         }
         if (!self->extTable[value])
         {
-            printf(0x29f840 /* "not found ext %d\n" */, value, count2);
+            printf("not found ext %d\n", value, count2);
             return;
         }
         if (callAt<int>(uint32_t(self->extTable[value]), args + 1, count2 - 1, count2))
             return;
-        printf(0x29f860 /* "illegal function call ext %d\n" */, args->value);
+        printf("illegal function call ext %d\n", args->value);
     }
 
     // GetStackInt(RS_STACKDATA *): it calls fptosi.
@@ -143,13 +143,13 @@ namespace dc::game
             switch (int(arg->type))
             {
             case 0:
-                printf(0x29f7f0 /* "%d" */, arg->value);
+                printf("%d", arg->value);
                 break;
             case 1:
-                printf(0x29f800 /* "%f" */, Double(asFloat(arg->value)));
+                printf("%f", Double(asFloat(arg->value)));
                 break;
             case 2:
-                printf(0x29f7f8 /* "%s" */, arg->value);
+                printf("%s", arg->value);
                 break;
             }
             fflush(impurePtr().reent->stdoutFile);
@@ -166,7 +166,7 @@ namespace dc::game
         if (!w.openBook.shown)
             return;
         MenuTextureReload(w.openBook.textureBlock);
-        DrawFullSizePicture(CTextureManager_GetTexture2(TexManager, 0x29f738 /* "openbook" */, -1), 0, 0, 128);
+        DrawFullSizePicture(CTextureManager_GetTexture2(TexManager, "openbook", -1), 0, 0, 128);
         int step = w.openBook.step;
         if (uint32_t(step) >= 7)
             return;
@@ -194,14 +194,14 @@ namespace dc::game
     // runerror(const char *): it calls fprintf, exit.
     DC_FUNCTION(0x23d6c0, "runerror__FPCc", int, runerror, (Pointer<char> a0))
     {
-        fprintf(impurePtr().reent->stderrFile, 0x29f770 /* "RUNTIME ERROR: %s\n" */, a0);
+        fprintf(impurePtr().reent->stderrFile, "RUNTIME ERROR: %s\n", a0);
         return game_exit2(-1);
     }
 
     // stkoverflow(): it calls runerror.
     DC_FUNCTION(0x23d710, "stkoverflow__Fv", int, stkoverflow, ())
     {
-        return runerror(0x29f788 /* "stack overflow" */);
+        return runerror("stack overflow");
     }
 
     // chk_int(RS_STACKDATA, funcdata *): it calls fprintf, exit.
@@ -212,7 +212,7 @@ namespace dc::game
         scriptStackData.as<ScriptStackValue>()->packed = packed;
         if (!scriptStackData->type)
             return scriptStackData->value;
-        fprintf(impurePtr().reent->stderrFile, 0x29f7a0 /* "RUNTIME ERROR: %s: operand is not integer\n" */, scriptFunction->name);
+        fprintf(impurePtr().reent->stderrFile, "RUNTIME ERROR: %s: operand is not integer\n", scriptFunction->name);
         game_exit2(-1);
         return 0;
     }
@@ -220,13 +220,13 @@ namespace dc::game
     // divby0error(): it calls runerror.
     DC_FUNCTION(0x23d7f0, "divby0error__Fv", void, divby0error, ())
     {
-        runerror(0x29f7d0 /* "Divide by 0" */);
+        runerror("Divide by 0");
     }
 
     // modby0error(): it calls runerror.
     DC_FUNCTION(0x23d820, "modby0error__Fv", void, modby0error, ())
     {
-        runerror(0x29f7e0 /* "Modulo by 0" */);
+        runerror("Modulo by 0");
     }
 
     // CRunScript::push_str(char *): it calls CRunScript::check_stack.
@@ -322,7 +322,7 @@ namespace dc::game
         }
         if (!self->curFunc)
         {
-            printf(0x29f880 /* "not found program %d\n" */, id);
+            printf("not found program %d\n", id);
             return -1;
         }
         self->frameBase = Pointer<ScriptStackData>(self->stackTop.address - (self->curFunc->argCount << 3));
@@ -558,7 +558,7 @@ namespace dc::game
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) * Float(scriptStackData2->value));
                     else
                     {
-                        fprintf(impurePtr().reent->stderrFile, 0x29f960 /* "RUNTIME ERROR _MUL: %s: operand is not number\n" */, self->curFunc->name);
+                        fprintf(impurePtr().reent->stderrFile, "RUNTIME ERROR _MUL: %s: operand is not number\n", self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;

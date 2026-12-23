@@ -41,7 +41,7 @@ namespace dc::game
         w.monsterNameMes = nullptr;
         if (!mes)
         {
-            printf(0x29e1a0 /* "cls init failed\n" */, text, colours);
+            printf("cls init failed\n", text, colours);
             return;
         }
         w.monsterNameMes = mes;
